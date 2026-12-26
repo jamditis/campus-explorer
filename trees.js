@@ -165,15 +165,16 @@ export function createTrees(app, onChange = () => {}) {
   /** Take the trees out of a tile's scene before look.js decorates it. */
   function prepare(root) { found.set(root, takeTrees(root)); }
   const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, listed: false, known: false }), tiles.get(key));
-  /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. */
+  /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. Whether they are other trees than those that stood. */
   function bring(e, recs) {
-    const at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
+    const was = new Set(e.trees), at = new Map(), cell = (x, z) => `${Math.round(x)},${Math.round(z)}`; for (const t of e.trees) { const k = cell(t.base.x, t.base.z); at.has(k) ? at.get(k).push(t) : at.set(k, [t]); }
     e.trees = recs.map(r => {
       for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) for (const t of at.get(cell(r.base[0] + i, r.base[2] + j)) ?? []) {
         if (t.kind === r.kind && Math.abs(t.h - r.h) < 0.3 && Math.abs(t.wide - r.wide) < 0.05 && Math.hypot(t.base.x - r.base[0], t.base.z - r.base[2]) < 0.5) return t;
       }
       return admit(r);
     });
+    return !e.listed || e.trees.length !== was.size || e.trees.some(t => !was.has(t));
   }
   /** What crowdBook reckons a tree by. */
   const crownOf = t => [t.c.x, t.c.z, (t.s.x + t.s.z) / 2, t.c.y, t.base.y + t.h];
@@ -188,7 +189,7 @@ export function createTrees(app, onChange = () => {}) {
   /** `key` names the tile (its file), as in addLists. */
   function add(root, key) {
     ensureCards(); if (suns && !suns.length) suns = null;
-    const e = entry(key); e.full = root; bring(e, found.get(root) ?? []); e.known = true; relist();
+    const e = entry(key); e.full = root; if (bring(e, found.get(root) ?? [])) relist(); e.known = true;
     root.updateMatrixWorld(true);
     const beds = new Map(), low = [];
     root.traverse(o => {
@@ -208,11 +209,11 @@ export function createTrees(app, onChange = () => {}) {
     for (const [key, rows] of Object.entries(lists)) { const e = entry(key); e.listed = true; if (!e.known) e.trees = rowTrees(rows).map(admit); }
     relist(); update(true);
   }
-  /** Forget what was drawn of a tile that was dropped from memory. */
+  /** Forget what was drawn of a tile that was dropped from memory. The trees that its list shows stand on as they are. */
   function remove(root) {
     const under = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
     shrubs = shrubs.filter(sh => !under(sh.o)); plants.remove(under);
-    for (const [key, e] of tiles) if (e.full === root) { e.full = null; if (!e.listed) tiles.delete(key); relist(); update(true); }
+    for (const [key, e] of tiles) if (e.full === root) { e.full = null; if (!e.listed) { tiles.delete(key); relist(); update(true); } }
   }
 
   // ---- another place instead of the campus (viewer/ride.js) ----
@@ -411,6 +412,6 @@ export function createTrees(app, onChange = () => {}) {
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
     get cardsSettled() { return !!cards || failedCards; },
     /** Trees that stand, cards (one for each, also where its meshes draw all of it), shrub batches thinned, and what has grown (growntrees.js). */
-    get stats() { const all = standing(); return { trees: all.length, impostors: imp.count, down: all.reduce((a, t) => a + t.down, 0) / (all.length || 1), shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
+    get stats() { const all = standing(); return { trees: all.length, picks: pick, impostors: imp.count, down: all.reduce((a, t) => a + t.down, 0) / (all.length || 1), shrubsThinned: shrubs.filter(sh => sh.t.visible).length, plants: plants.stats, grown: grown?.stats ?? null }; },
   };
 }

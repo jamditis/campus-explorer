@@ -65,6 +65,7 @@ test('leaves and cards blend only into a target with samples: many GPUs draw not
     draw({ height: 256, samples: 0 }, m); assert.equal(m.blending, THREE.NoBlending); assert.equal(TARGET.value.y, 1);
     draw(null, m); assert.equal(m.blending, THREE.CustomBlending, 'on the page its alpha stays 1'); assert.equal(TARGET.value.y, 4); draw({ height: 256, samples: 2 }, m); assert.equal(m.blending, THREE.CustomBlending);
   }
+  readTarget({ getRenderTarget: () => null, getContextAttributes: () => null, domElement: { height: 600 } }, null, null, null, mats[0]); assert.equal(TARGET.value.y, 1, 'a chip that has just gone says nothing, and the frame under way ends');
   const wood = new THREE.MeshStandardMaterial(); draw({ height: 256, samples: 0 }, wood); assert.equal(wood.blending, THREE.NormalBlending); draw({ height: 256, samples: 0 }, new THREE.BufferGeometry()); // three.js hands a shadow's geometry over here
 });
 

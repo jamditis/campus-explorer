@@ -8,7 +8,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { MeshBVH, CENTER, acceleratedRaycast } from 'three-mesh-bvh';
 import { TILE_SIZE, orderTiles, nearestTiles, firstBatch, tileAt, boundsOf, squareDistance, inFrame, tilesInView, missingSquares, waitingTiles, shownInView, clearOf } from './schedule.js';
 import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare, sharedBytes, newBytes, freeMaterials, createMaterialShare, shareMaterials } from './texshare.js';
-import { nearFor, chooseTiles, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
+import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
@@ -21,7 +21,7 @@ import { fitImage, LITE_TEX } from './fit.js';
 import { createPictures } from './pictures.js';
 import { createLevels } from './levels.js';
 import { createLand } from './land-levels.js';
-import { squareAway } from './square-math.js';
+import { zoomOf, BASE_FOV } from './shot-math.js';
 import { stillScene, stillGroup, freeze } from './still.js';
 import { clockPart } from './clocks-math.js';
 import { isWideAndLow } from './land-math.js';
@@ -29,8 +29,8 @@ import { isWideAndLow } from './land-math.js';
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
 
 const FIRST_TILES = 4;       // centred tiles that must be in before the view is shown
-const PARALLEL = 3;          // tile downloads at once while streaming
-const LOOK_MS = 600;         // the way of the visitor is looked at so often, beside each camera move (lite profile)
+const PARALLEL = 3;          // tiles on their way at once while every tile is asked for; else near-math.js says
+const LOOK_MS = 600;         // the way of the visitor is looked at so often, beside each camera move
 const DROP_MS = 16;          // between two tiles that leave the memory: no more than one a frame
 const WARM_RADIUS = 250;     // metres round a still view whose collision is built in idle time
 const AHEAD = 60, AHEAD_MS = 3; // metres before a walker, and time in a frame, for collision that is built while walking
@@ -100,10 +100,11 @@ export function createWorld(app, prepare, release = () => {}) {
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // hidden NJ Transit ride: Newark has solids of its own, the campus's wait here
-  let near = null, begins = null;        // lite: { ring, cap } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
+  let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
+  let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
-  let profile = 'full'; // 'lite' (the tiles near the visitor, light versions) or 'full'; loadAll moves lite to full
+  let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
 
   // a square's shrub leaves (late), and what is not seen from the start (clearOf) for a walker there, are not ground to
@@ -144,7 +145,7 @@ export function createWorld(app, prepare, release = () => {}) {
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = viewing = false; levels.stop(); land.stop();
-    tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
+    tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -346,8 +347,8 @@ export function createWorld(app, prepare, release = () => {}) {
   const lendTextures = (root, max) => pictures.lend(new Map([...texturesOf(root)].map(t => [t, origins.get(t.source) ?? null])), small ? max : Infinity);
 
   // ---- the lighter levels of the squares (viewer/levels.js) ----
-  // They stand in for a square's full tiles until all of those are in, on a phone wherever the visitor is not near, and
-  // from the distance on where nobody can tell them apart. Collision and picks always use the full tiles.
+  // They stand in for a square's full tiles until all of those are in, wherever the visitor is not near, and from the
+  // distance on where nobody can tell them apart. Collision and picks use the full tiles.
   /** The shapes under `root` leave the page once the chip has them. Not those of the last level: that stands until the others are back after a lost context. */
   const lendShapes = root => {
     const gone = function () { this.array = null; };
@@ -375,12 +376,12 @@ export function createWorld(app, prepare, release = () => {}) {
       return { root, holds: contentsOf(root, f.file, texturesOf(root), pictureKey, pictureSizes, f.base ? 2 : 1) };
     }),
     allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear) may come later
-    stays: s => !near || squareAway(s, app.focus(_focus)) <= near.ring,
+    stays: () => { if (!near) return () => true; const r = ring(), at = points(r); return s => { const n = nearness({ square: s }, at, r); return n.far <= r || n.later < Infinity; }; },
     may: () => !away() && (flowing || viewing),
-    cap: () => near?.levels ?? Infinity,
+    cap: () => near?.levels ?? Infinity, views: () => views, only: () => narrow,
   });
   // The land round the campus has levels too, on the full profile (viewer/land-levels.js): a phone's ground (`lite`) is lighter than they are. They only
-  // spare the chip triangles, so they come once every tile is in
+  // spare the chip triangles, so they come once all that is asked for is in
   const land = createLand(app, {
     ...place, take: (tile, f, wanted) => takeLevel(f, nameOf(f.file), tile, wanted, root => root),
     tiles: () => (profile === 'full' ? tiles.filter(t => t.levels && t.cells && t.root) : []), may: () => complete && !away(),
@@ -433,27 +434,58 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   function dropStand(tile) { group.remove(tile.stand); free(tile.stand); release(tile.stand); tile.stand = null; }
 
-  // ---- the lite profile (phones): only the tiles near the visitor, by distance and under a cap (near-math.js) ----
+  // ---- the tiles near the visitor, by distance and under a cap (near-math.js), on both profiles; loadAll ends it ----
   // Beyond them the levels stand. A tile that no level stands in for (`alone`: a tower clock, trunks that a walker meets) stays.
-  const _focus = new THREE.Vector3(), _dir = new THREE.Vector3(), _last = new THREE.Vector3(Infinity, 0, 0), _eye = new THREE.Vector3(), _lead = new THREE.Vector3();
+  const _focus = new THREE.Vector3(), _dir = new THREE.Vector3(), _last = new THREE.Vector3(Infinity, 0, 0), _eye = new THREE.Vector3(), _lead = new THREE.Vector3(), _aim = new THREE.Vector3(), _aimed = new THREE.Vector3(); let _ring = 0;
   let way = createWay(), parked = null; // parked: the place in Newark that the visitor comes back from
   const sleep = ms => new Promise(r => setTimeout(r, ms));
-  const here = t => t.state === 'ready' || t.state === 'loading', holds = t => t.holds ?? guessContents(t, texSizes, f => resolveUri(base, f), pictureSizes);
+  const here = t => t.state === 'ready' || t.state === 'loading', holds = t => t.holds ?? guessContents(t, texSizes, f => resolveUri(base, f), pictureSizes, small);
   /** Whether the visitor is in Newark, or back and not yet set down on the campus: a place there says nothing about the campus, whose origin is the same. Of the campus nothing goes then, and nothing starts to load but the ground asked for by name. */
   function away() {
     if (parked && app.focus(_focus).distanceTo(parked) >= ASK_M) { parked = null; _last.x = Infinity; }
     return campusHeld || !!parked;
   }
+  /** Metres round the visitor within which the tiles are to be in: a phone's own (near-math.js), or as far as this screen shows the full tiles with the lens of `fov` degrees. */
+  const ring = (fov = Math.max(camera.fov, BASE_FOV)) => (near.byEye ? levels.reachAt(fov) + near.margin : near.ring);
+  /** The place whose way says where the visitor goes: the eye on a computer, in orbit too, else what the view turns round. */
+  const stand = () => (near.byEye && app.state.mode === 'orbit' ? camera.position : app.focus(_focus));
+  /** Whether what the camera looks at says what is needed: through a long lens, and while the film shows its views. Else a turn on the spot changes nothing. */
+  const looks = () => !!near.byEye && (narrow || zoomOf(camera.fov) > 1);
+  /** Where the visitor is and will be within the ring `r` (near-math.js pointsOf). */
+  function points(r) {
+    const { mode } = app.state, p = stand(), { byEye } = near; way.add(p.x, p.z, performance.now());
+    const focus = app.focus(_focus), lead = way.lead(r), zoom = byEye ? zoomOf(camera.fov) : 1;
+    // the opening view looks at the campus from afar, and most visits go on with a walk from the start: its squares are to be in
+    if (begins && (mode !== 'orbit' || Math.hypot(focus.x - begins.x, focus.z - begins.z) > KEEP * r)) begins = null;
+    const lens = looks() ? { zoom, only: narrow, sees: seesFrom(camera) } : null;
+    return pointsOf({ mode, focus, eye: camera.position, lead, reach: levels.reach, byEye, lens, begin: begins, views: views.map(v => ({ ...v, only: !v.around, ring: ring(v.fov) })) });
+  }
+  /** Whether a camera sees a box [x0, y0, z0, x1, y1, z1], as a function of the box. */
+  function seesFrom(cam) {
+    cam.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+    return b => f.intersectsBox(_viewBox.set(_lo.set(b[0], b[1], b[2]), _hi.set(b[3], b[4], b[5])));
+  }
   /** What is to be in memory now and what is to go (chooseTiles), or null when every tile stays. */
   function choose() {
     if (!near) return null;
-    const { mode } = app.state, { x, y, z } = app.focus(_focus); way.add(x, z, performance.now());
-    const at = p => (mode === 'orbit' ? { x: p.x, z: p.z, eye: camera.position, reach: levels.reach } : mode === 'fly' ? { x: p.x, y, z: p.z } : { x: p.x, z: p.z });
-    const points = [at({ x, z }), at(way.lead(near.ring))];
-    // the opening view looks at the campus from afar, and most visits go on with a walk from the start: its squares are to be in
-    if (begins && (mode !== 'orbit' || Math.hypot(x - begins.x, z - begins.z) > KEEP * near.ring)) begins = null;
-    if (begins) points.push(begins);
-    return chooseTiles(tiles, points, near, { has: here, asked: t => asked.has(t), parts: holds, bare: levels.bare });
+    const r = ring(); return chooseTiles(tiles, points(r), { ring: r, cap: near.cap }, { has: here, asked: t => asked.has(t), parts: holds, bare: levels.bare });
+  }
+  /**
+   * What the film or the tour is about to show: `list` of { position, target, fov, later, around }, in place of the last one. `later`: 1 for the next
+   * shot, 2 for what comes after: once all that is needed now is in, and only where the cap has room. `around`: the whole ring round that place counts,
+   * not the picture alone. `only`: nothing beside the picture on the screen and those views is needed. A phone does without: it keeps to its ring.
+   */
+  function foresee(list = [], { only = false } = {}) {
+    if (!near?.byEye) return;
+    views = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
+      return { x: v.position[0], y: v.position[1], z: v.position[2], fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
+    narrow = only; levels.pump(); ask(token, true);
+  }
+  /** Whether all that the views of `foresee` need, but for the later ones, is in, or will not come: failed, or no place for it under the cap. */
+  function foreseen() {
+    const now = views.filter(v => !v.later).map(v => ({ ...v, only: !v.around, ring: ring(v.fov) })); if (!near || !now.length) return true;
+    const { want } = choose(), r = ring();
+    return !levels.lacks && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
   }
   /** Whether a tile whose file is here is still to come into memory. */
   const stillNear = tile => !near || away() || !tile.center || choose().want.has(tile);
@@ -476,10 +508,12 @@ export function createWorld(app, prepare, release = () => {}) {
     trimFloor();
     app.emit('tile:gone', { tile });
   }
-  /** Keep PARALLEL tiles on their way while something is asked for. */
+  /** How many tiles may be on their way at once: `jobs` (near-math.js), but no more than PARALLEL while a view from above still waits for the town, which would share the line with them. */
+  const berths = () => (near && (app.state.mode !== 'orbit' || townIn()) ? near.jobs : PARALLEL);
+  /** Keep that many on their way while something is asked for. */
   function pump(my) {
     const mine = crew;
-    while (my === token && !campusHeld && mine.size < PARALLEL) {
+    while (my === token && !campusHeld && mine.size < berths()) {
       const t = nextTile(); if (!t) return;
       const job = loadTile(t, my).then(() => {
         mine.delete(job); pump(my); if (!mine.size) retryLater(my); // a tile that came due meanwhile
@@ -501,12 +535,16 @@ export function createWorld(app, prepare, release = () => {}) {
     };
     thinning ||= setTimeout(step);
   }
-  /** Ask again for what is near once the visitor, the eye or the place ahead of them has moved ASK_M, also while something loads. */
+  /**
+   * Ask again for what is near once the visitor, the eye or the place ahead of them has moved ASK_M, once a long lens has turned by a quarter
+   * of its picture, and on another size of the screen, also while something loads.
+   */
   function ask(my, now = false) {
     if (my !== token || !near || !(flowing || paused) || away()) return;
-    const p = app.focus(_focus); way.add(p.x, p.z, performance.now()); const { x, z } = way.lead(near.ring);
-    if (!now && p.distanceTo(_last) < ASK_M && camera.position.distanceTo(_eye) < ASK_M && Math.hypot(x - _lead.x, z - _lead.z) < ASK_M) return;
-    _last.copy(p); _eye.copy(camera.position); _lead.set(x, 0, z);
+    const r = ring(), at = stand(); way.add(at.x, at.z, performance.now()); const { x, z } = way.lead(r), p = app.focus(_focus);
+    if (looks()) camera.getWorldDirection(_aim).divideScalar(Math.tan(camera.fov * Math.PI / 360)); else _aim.set(0, 0, 0);
+    if (!now && _aim.distanceTo(_aimed) < 0.5 && p.distanceTo(_last) < ASK_M && camera.position.distanceTo(_eye) < ASK_M && Math.hypot(x - _lead.x, z - _lead.z) < ASK_M && Math.abs(r - _ring) < ASK_M) return;
+    _last.copy(p); _eye.copy(camera.position); _lead.set(x, 0, z); _ring = r; _aimed.copy(_aim);
     pump(my); thin(my);
   }
   const letGo = () => asked.letGo(performance.now(), near.cap, { isIn: t => t.state === 'ready', gaveUp: t => t.fails >= SETTLE_FAILS, bytes: list => bytesOf(list, holds) });
@@ -516,11 +554,11 @@ export function createWorld(app, prepare, release = () => {}) {
   function nextTile() {
     const named = asked.find(t => t.state === 'queued'); if (named) return named; // it stays asked for through failures and retries (letGo)
     if (paused || away()) return null; // data saver: only tiles someone asked for by name load
-    const want = choose()?.want, pending = tiles.filter(t => t.state === 'queued' && (!want || !t.center || want.has(t)));
+    const { want, rank } = choose() ?? {}, pending = tiles.filter(t => t.state === 'queued' && (!want || !t.center || want.has(t)));
     if (!pending.length) return null;
     app.focus(_focus); camera.getWorldDirection(_dir); _dir.y = 0;
-    const dir = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null, { x, z } = near ? way.lead(near.ring) : _focus;
-    const order = orderTiles(pending, { x, z }, dir && { x: dir.x, z: dir.z });
+    const side = _dir.lengthSq() > 1e-6 ? _dir.normalize() : null, dir = side && { x: side.x, z: side.z };
+    const order = near ? loadOrder(pending, rank, way.lead(ring()), dir) : orderTiles(pending, _focus, dir);
     // from above, what the view still misses comes first: the tiles round the campus with no square of their own (the
     // town, the far houses: 9 MB; the skirt, the ground, came in the first batch) and the squares in view, with nothing
     // standing in for them. For a walker the town comes last
@@ -536,11 +574,11 @@ export function createWorld(app, prepare, release = () => {}) {
   /**
    * Load the campus. Resolves when every tile is in (or failed). `limit` keeps only the N nearest centred tiles (testing).
    * `stream: false` stops after the first batch until `world.resume()` is called (data-saver connections).
-   * `profile` 'lite' (phones) keeps only the tiles near the visitor in memory (near-math.js: the ring and the cap that go
-   * with navigator.deviceMemory) and loads the light version of each tile that has one (the manifest's `lite`: the 4 km
-   * skirt, tools/web-export/skirt_lite.mjs); `loadAll` moves it to 'full'.
+   * Only the tiles near the visitor are kept in memory (near-math.js: the ring and the cap that go with the profile and with
+   * navigator.deviceMemory); `loadAll` ends that, and `whole` begins without it. `profile` 'lite' (phones) also loads the light
+   * version of each tile that has one (the manifest's `lite`: the 4 km skirt, tools/web-export/skirt_lite.mjs); `loadAll` moves it to 'full'.
    */
-  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full' } = {}) {
+  async function load({ limit = Infinity, stream = true, focus = null, begin = null, profile: start = 'full', whole = false } = {}) {
     dispose();
     const my = ++token; abort = new AbortController();
     base = './models/main/';
@@ -554,11 +592,13 @@ export function createWorld(app, prepare, release = () => {}) {
       const keep = new Set(nearestTiles(list, at, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
-    tiles = list; profile = start; small = lite; near = lite ? nearFor(navigator.deviceMemory) : null; begins = lite ? begin : null; hide = new Set(man.hide || []); texSizes = man.tex || {};
+    tiles = list; profile = start; small = lite; hide = new Set(man.hide || []); texSizes = man.tex || {};
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
     levels.start(tiles, limit < Infinity ? null : man.levels);
+    // without levels nothing would stand where a tile is not in: a computer takes the whole campus then
+    near = lite || (!whole && levels.squares.length) ? nearFor(navigator.deviceMemory, !lite) : null; begins = near && begin && { ...begin, ring: near.begin };
     app.emit('scene:start', { manifest: man, focus: at, base });
 
     // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
@@ -595,13 +635,13 @@ export function createWorld(app, prepare, release = () => {}) {
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });
   /**
-   * The one profile change, lite to full: drop the ring and the cap and load every tile, and the full version of each
-   * light one (each light version stays until its full version is in). Sends `profile`, then `scene:complete` when
-   * all of them are in: again if it came already.
+   * Drop the ring and the cap and load every tile, for good. On lite it is also the one profile change, lite to full: the full
+   * version of each light tile comes (each light version stays until its full version is in). Sends `profile`, then
+   * `scene:complete` when all of them are in: again if it came already.
    */
   async function loadAll() {
-    if (profile !== 'lite') return;
-    profile = 'full'; near = parked = null; clearInterval(watch);
+    if (!near) return;
+    profile = 'full'; near = parked = null; views = []; narrow = false; clearInterval(watch);
     app.emit('profile', { profile }); levels.pump();
     for (const t of tiles.filter(t => t.full)) {
       const full = { ...t.full, state: 'queued', root: null, got: 0, replaces: t };
@@ -701,19 +741,43 @@ export function createWorld(app, prepare, release = () => {}) {
     const vols = app.rooms?.volumes ?? [];
     return !vols.length || vols.some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
   };
-  function castDown(x, z, top, opts) {
-    const h = raycast(_o.set(x, top, z), DOWN, top + 500, opts); // down to 500 m below sea level
-    if (!h) return null;
-    const m = [].concat(h.object.material)[0];
-    return { y: h.point.y, ny: h.normal.y, name: h.object.name, mat: m?.name ?? '', cat: m?.userData.cat ?? '' };
+  const told = h => { if (!h) return null; const m = [].concat(h.object.material)[0]; return { y: h.point.y, ny: h.normal.y, name: h.object.name, mat: m?.name ?? '', cat: m?.userData.cat ?? '' }; };
+  const castDown = (x, z, top, opts) => told(raycast(_o.set(x, top, z), DOWN, top + 500, opts)); // down to 500 m below sea level
+  /**
+   * The same height as groundAt where the full tiles are not in: on the last level of the square, within 1 m. For what stands or looks there from afar (a label,
+   * the readout, the end of a flight), not for feet. null where the tiles are in, or before that level is.
+   */
+  function roughGroundAt(x, z) {
+    return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); return told(onLevel(c, top + 500)); }, skyTop());
   }
 
-  const _mouse = new THREE.Vector2(), _pickRay = new THREE.Raycaster();
-  function pick(clientX, clientY) {
-    const r = app.canvas.getBoundingClientRect();
-    _mouse.set(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1);
-    _pickRay.setFromCamera(_mouse, camera);
-    return raycast(_pickRay.ray.origin, _pickRay.ray.direction, 8000);
+  const PICK_M = 8000, PICK_MS = 15000; // how far a pick sees; the longest that an exact one waits for the tiles of what it meets
+  function rayAt(clientX, clientY) {
+    const r = app.canvas.getBoundingClientRect(), caster = new THREE.Raycaster(); caster.firstHitOnly = true;
+    caster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera); return caster;
+  }
+  /** What the ray meets first: of the full tiles, or, `rough`, of the last level where those are not in (levels.js meet). */
+  function firstOn(caster) {
+    const hit = raycast(caster.ray.origin, caster.ray.direction, PICK_M); return (guest ? null : onLevel(caster, hit?.distance ?? PICK_M)) ?? hit;
+  }
+  /** What the ray meets of the last level, within `far`, where the full tiles are not in: as raycast gives it. */
+  function onLevel(caster, far) {
+    const low = levels.meet(caster, far); if (!low) return null;
+    const normal = low.face.normal.clone().transformDirection(low.object.matrixWorld); if (normal.dot(caster.ray.direction) > 0) normal.negate();
+    return { point: low.point, normal, distance: low.distance, object: low.object, rough: true };
+  }
+  const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
+  /** The same on the full tiles: those of what the ray meets are asked for by name, and it is cast again when they are in. Where they do not come, `rough` as it is. */
+  async function pickExact(clientX, clientY) {
+    const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token; let hit = firstOn(caster);
+    while (hit?.rough && my === token) {
+      const { x, z } = hit.point; prioritize(x, z); while (!isLoaded(x, z) && performance.now() < end) await sleep(50);
+      if (my !== token) return null;
+      const next = firstOn(caster), same = next?.rough && next.point.distanceTo(hit.point) < 0.01; hit = next;
+      if (same && tilesAt(x, z).every(t => t.state === 'ready')) return raycast(caster.ray.origin, caster.ray.direction, PICK_M); // another tile of the square is still to come, none over this spot
+      if (same || performance.now() >= end) break;
+    }
+    return hit;
   }
 
   // ---- capsule against walls (walk mode) ----
@@ -845,6 +909,17 @@ export function createWorld(app, prepare, release = () => {}) {
     idle(tick);
   }
 
+  // a square can hold more than one tile (the two source models overlap in places)
+  /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
+  const isLoaded = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  function prioritize(x, z) {
+    if (guest) return;
+    // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
+    // that is in stays in
+    let out = false; for (const t of tilesAt(x, z)) { asked.add(t, performance.now()); out ||= t.state !== 'ready'; }
+    if (out && (paused || flowing)) pump(token);
+  }
+
   /** The centred tiles in the camera frustum, interiors left out, with how rough their squares look now. */
   function inView() {
     levels.look(); onlyNear = near && !levels.squares.length ? choose().want : null;
@@ -856,25 +931,23 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, dispose, raycast, groundAt, groundsAt, topAt, pick, pushOut, warm, unbuiltOver,
+    load, loadAll, foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
     /**
-     * On lite: the `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked
-     * for and not in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.
+     * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
+     * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.
      */
     get near() {
       const c = choose(), files = l => [...l].map(t => t.file);
-      return c && { ...near, held: bytesOf(tiles.filter(t => t.center && t.state === 'ready'), holds), waiting: files([...c.want].filter(t => t.state !== 'ready')), cut: files(c.cut) };
+      return c && { ...near, ring: ring(), held: bytesOf(tiles.filter(t => t.center && t.state === 'ready'), holds), waiting: files([...c.want].filter(t => t.state !== 'ready')), cut: files(c.cut) };
     },
-    get profile() { return profile; }, get townIn() { return townIn(); },
+    get profile() { return profile; }, /** Whether every tile is asked for, or in. */ get whole() { return !near; }, get townIn() { return townIn(); },
     updateLevels, refit, wholeLand: land.whole, get squares() { return levels.squares; }, get levels() { return allLevels(); }, get pictures() { return pictures.stats; },
     get tiles() { return tiles; },
     get group() { return group; },
     get progress() { return progress; },
     get paused() { return paused; },
     resume() { resume?.(); resume = null; },
-    // a square can hold more than one tile (the two source models overlap in places)
-    // ready, or failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on
-    isLoaded(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS); },
+    isLoaded, prioritize,
     /**
      * The tiles the camera sees now and how far they are: { ready, loaded, total } (bytes). A tile counts as in when its
      * square stands (schedule.js shownInView: the lite profile keeps only the tiles near the visitor), when it is ready, or
@@ -894,13 +967,6 @@ export function createWorld(app, prepare, release = () => {}) {
     viewWaiting() {
       return { paused, pumping: crew.size > 0, urgent: asked.filter(t => t.state !== 'ready').length, tiles: waitingTiles(inView(), shown, t => asked.has(t)) };
     },
-    prioritize(x, z) {
-      if (guest) return;
-      // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
-      // that is in stays in
-      let out = false; for (const t of tilesAt(x, z)) { asked.add(t, performance.now()); out ||= t.state !== 'ready'; }
-      if (out && (paused || flowing)) pump(token);
-    },
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
     /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
     isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
@@ -910,7 +976,7 @@ export function createWorld(app, prepare, release = () => {}) {
       group.visible = !campusHeld;
       if (floor) floor.visible = !campusHeld;
       if (campusHeld) return;
-      if (near) parked = app.focus(new THREE.Vector3()); // on lite the first step on the campus asks (away)
+      if (near) parked = app.focus(new THREE.Vector3()); // the first step on the campus asks (away)
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },

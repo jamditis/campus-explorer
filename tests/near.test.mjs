@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE, glb, campus, levelsOf } from './world-rig.mjs';
 import { TILE_SIZE } from '../viewer/schedule.js';
-import { SMALL, LARGE, nearFor, createWay, nearness, chooseTiles, bytesOf, contentsOf, createAsks, guessContents, pictureBytes, unreachableOnLite, KEEP } from '../viewer/near-math.js';
+import { SMALL, LARGE, DESK, ROOMY, nearFor, createWay, nearness, pointsOf, chooseTiles, loadOrder, LATER, bytesOf, contentsOf, createAsks, guessContents, pictureBytes, unreachableOnLite, detailWords, KEEP } from '../viewer/near-math.js';
 
 /** A square with one cell, its ground at `y`; a tile in it. */
 const plot = (i, j, y = 0) => { const x = i * TILE_SIZE, z = j * TILE_SIZE; return { errors: [0, 0.12, 0.25, 1], cells: [{ box: [x - 80, y, z - 80, x + 80, y, z + 80] }] }; };
@@ -15,6 +15,11 @@ const choose = (tiles, points, { ring = 120, cap = 1e9, here = [], parts = t => 
 test('a phone that reports 8 GB holds more; one that reports less, or nothing, as an iPhone, holds no more than nine files did', () => {
   assert.equal(nearFor(8), LARGE); assert.equal(nearFor(16), LARGE); for (const memory of [4, 2, 0.5, undefined]) assert.equal(nearFor(memory), SMALL);
   assert.ok(SMALL.cap <= 321e6 && SMALL.ring < LARGE.ring);
+});
+
+test('a computer holds more, the most where it reports 8 GB; its ring goes by the screen, so it has none here', () => {
+  assert.equal(nearFor(8, true), ROOMY); for (const memory of [undefined, 4]) assert.equal(nearFor(memory, true), DESK, 'Safari and Firefox do not say');
+  assert.ok(LARGE.cap < DESK.cap && DESK.cap < ROOMY.cap && DESK.levels < ROOMY.levels); assert.ok(DESK.byEye && ROOMY.byEye && DESK.ring === undefined);
 });
 
 test('the squares within the ring are asked for, the nearest first, and stay until one and a half rings', () => {
@@ -34,6 +39,12 @@ test('what lies ahead on the way counts as near', () => {
   way.add(900, 0, 9016); assert.equal(way.lead(120).x, 900, 'a jump is no way');
 });
 
+test('tiles load by the metres that brought them here: from the eye or from the place ahead, whichever is nearer; the town comes last', () => {
+  const tiles = row(8), town = { file: 'context.glb', bytes: 1 }, points = [{ x: 320, z: 0 }, { x: 640, z: 0 }], { want, rank } = choose(tiles, points, { ring: 300 }), order = loadOrder([town, ...want], rank, points[1], { x: 1, z: 0 });
+  assert.deepEqual(order.slice(0, 2).map(t => t.file).sort(), ['t_2_0.glb', 't_4_0.glb']); assert.equal(order.at(-1), town); // one who flies on is over square 2 now and over 4 in 5 s
+  const at = t => order.indexOf(tiles[t]); assert.ok(at(1) < at(6), 'beside the eye before what is two squares past the place ahead'); assert.ok(at(3) < at(1)); assert.ok(at(5) < at(1), 'as near each: ahead first');
+});
+
 test('the tiles of a square come and go together, by its nearest cell, wherever each of them lies', () => {
   const square = plot(0, 0), [a, b, c] = ['a.glb', 'b.glb', 'leaves.glb'].map((file, i) => tile(i, 0, { file, square, late: i === 2 })), at = x => ({ x, z: 0 });
   assert.equal(choose([a, b, c], at(-190)).want.size, 3); assert.equal(choose([a, b, c], at(-210)).want.size, 0); assert.deepEqual(files(choose([a, b, c], at(-210), { here: [b] }).want), ['b.glb'], 'past the ring nothing new comes');
@@ -51,6 +62,37 @@ test('in orbit the ring lies round what the eye looks at, and what a level is as
   assert.deepEqual(files(choose(tiles, look(400)).want), ['t_2_0.glb', 't_3_0.glb']); assert.equal(choose(tiles, look(1200)).want.size, 0);
   assert.deepEqual(files(choose(tiles, look(0)).want), ['t_2_0.glb']);
   assert.deepEqual(files(choose(tiles, look(-100)).want), ['t_2_0.glb'], 'it is on its way before the eye is so near that it shows'); assert.equal(choose(tiles, look(-160)).want.size, 0); assert.equal(nearness({ ...tiles[2], square: undefined }, [look(1200)]).far, 0);
+});
+
+test('on a computer the ring lies round the eye, in orbit too, and round the place ahead of it; a phone looks at the point that the orbit turns round', () => {
+  const eye = { x: 1, y: 90, z: 2 }, focus = { x: 300, y: 5, z: 40 }, lead = { x: 60, z: 2 }, of = more => pointsOf({ mode: 'orbit', focus, eye, lead, reach: 260, ...more });
+  assert.deepEqual(of({ byEye: true }), [{ x: 1, y: 90, z: 2 }, { x: 60, y: 90, z: 2 }]);
+  assert.deepEqual(of({}), [{ x: 300, z: 40, eye, reach: 260 }, { x: 60, z: 2, eye, reach: 260 }]);
+  for (const byEye of [true, false]) {
+    assert.deepEqual(of({ mode: 'walk', byEye }), [{ x: 300, z: 40 }, { x: 60, z: 2 }], 'on foot the height says nothing');
+    assert.deepEqual(of({ mode: 'fly', byEye }), [{ x: 300, y: 5, z: 40 }, { x: 60, y: 5, z: 2 }]);
+  }
+  const begin = { x: 0, z: 0, ring: 120 }, view = { x: 9, y: 9, z: 9, only: true }, lens = { zoom: 5, sees: () => true };
+  assert.deepEqual(of({ byEye: true, begin }).at(-1), begin); assert.deepEqual(of({ byEye: true, views: [view] }).length, 3);
+  assert.deepEqual(of({ byEye: true, lens }), [{ x: 1, y: 90, z: 2, ...lens }, { x: 60, y: 90, z: 2 }]);
+  assert.deepEqual(of({ byEye: true, lens: { ...lens, only: true }, views: [view] }), [{ x: 1, y: 90, z: 2, ...lens, only: true }, view], 'the film: nothing beside what it shows');
+});
+
+test('a long lens brings nearer what it looks at, a view that is to come counts by what it sees, and a point can have a ring of its own', () => {
+  const tiles = row(9), first = b => b[3] <= 4 * TILE_SIZE, far = (t, p) => nearness(t, [{ x: 0, y: 0, z: 0, ...p }], 200).far; // first: it sees the squares 0 to 3
+  assert.equal(far(tiles[3]), 400); assert.equal(far(tiles[3], { zoom: 4, sees: first }), 100); assert.equal(far(tiles[5], { zoom: 4, sees: first }), 720, 'beside the picture nothing is nearer');
+  assert.equal(far(tiles[5], { only: true, sees: first }), Infinity); assert.equal(far(tiles[1], { only: true, sees: first }), 80);
+  assert.equal(far(tiles[1], { ring: 100 }), 160); assert.equal(far(tiles[2], { ring: 100 }), 480);
+  const both = nearness(tiles[2], [{ x: 0, z: 0 }, { x: 320, z: 0, later: 1 }], 200); assert.deepEqual([both.far, both.later, both.ground], [240, LATER, 240]); assert.equal(nearness(tiles[2], [{ x: 900, z: 0, later: 1 }], 200).later, Infinity);
+});
+
+test('what the next view needs comes after all that this one needs, and before what only stays', () => {
+  const tiles = row(12), points = [{ x: 70, z: 0 }, { x: 9 * TILE_SIZE, z: 0, later: 1 }], here = [tiles[2]], ring = 120;
+  let c = choose(tiles, points, { ring, here }); assert.deepEqual(files(c.want), ['t_0_0.glb', 't_10_0.glb', 't_1_0.glb', 't_2_0.glb', 't_8_0.glb', 't_9_0.glb']);
+  assert.deepEqual([...c.want].map(t => tiles.indexOf(t)), [0, 1, 9, 8, 10, 2]); assert.ok(c.rank.get(tiles[1]) < c.rank.get(tiles[9]));
+  c = choose(tiles, points, { ring, here, cap: 50 }); assert.deepEqual(c.drop, [tiles[2]], 'it gives its place'); assert.equal(c.want.size, 5);
+  assert.deepEqual([...choose(tiles, [...points, { x: 5 * TILE_SIZE, z: 0, later: 2 }], { ring }).want].map(t => tiles.indexOf(t)), [0, 1, 9, 8, 10, 5, 4, 6], 'one view after the other');
+  c = choose(tiles, points, { ring, here, cap: 20 }); assert.deepEqual(files(c.want), ['t_0_0.glb', 't_1_0.glb']); assert.equal(c.cut.length, 3);
 });
 
 test('the cap holds: the nearest come first, what is in memory stays while it fits, the farthest goes first', () => {
@@ -97,6 +139,7 @@ test('what a tile holds: its arrays twice, each once, and its pictures with thei
   assert.deepEqual(all(), [['a.glb', 2 * (own + 10 * 64)], ['brick', pictureBytes(brick.image)]]); assert.equal(contentsOf(root, 'a.glb', [], null, sizes, 1)[0][1], own + 10 * 64); assert.ok(Math.abs(pictureBytes(brick.image) - 64 * 32 * 16 / 3) < 1e-6);
   brick.image = { width: 1, height: 1 }; assert.equal(all()[1][1], 64 * 32 * 16 / 3);
   const guess = guessContents({ file: 'b.glb', bytes: 100, tex: ['geo/x.bin', 'tex/brick.webp', 'tex/new.webp'] }, { 'geo/x.bin': 50 }, f => (f === 'tex/brick.webp' ? 'brick' : f), sizes);
+  const sharp = guessContents({ file: 'b.glb', bytes: 100, tex: ['tex/new.webp'] }, {}, f => f, sizes, false); assert.ok(sharp[0][1] > guess[0][1] * 100 / 150 && sharp[1][1] > guess[2][1], 'a computer keeps every pixel');
   assert.equal(guess[0][0], 'b.glb'); assert.ok(guess[0][1] > 300 && guess[0][1] < 1500); assert.deepEqual(guess[1], ['brick', 64 * 32 * 16 / 3]); assert.ok(guess[2][1] > 1e6);
 });
 
@@ -221,4 +264,121 @@ test('Load everything takes the ring and the cap away', async () => {
   const c = await campus(street(12)), { world } = c;
   try { await until(() => inNow(world) === '0 1'); world.holdCampus(true); world.holdCampus(false); // Newark did not come: the visitor has not moved
     await world.loadAll(); assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); await go(c, 5 * S); await rest(100); assert.ok(world.tiles.every(t => t.root)); } finally { c.close(); }
+});
+
+test('the info panel says what is loaded and offers the rest: near the view, the whole campus on its way, nothing left', () => {
+  const words = more => { const w = detailWords({ lite: false, whole: false, paused: false, share: 0.254, left: '90 MB', done: false, ...more }); return [w.line, w.button]; };
+  assert.deepEqual(words(), ['Full detail near the view', 'Load the full campus (90 MB)']); assert.deepEqual(words({ whole: true }), ['Loading the rest of the campus · 25%', null]);
+  assert.deepEqual(words({ whole: true, done: true }), [null, null]); assert.deepEqual(words({ done: true }), [null, null]); assert.deepEqual(words({ paused: true }), [null, 'Load the full campus (90 MB)']);
+  assert.deepEqual(words({ lite: true }), ['Lite mode: detail near the view only', 'Load everything']); assert.deepEqual(words({ lite: true, paused: true }), [null, 'Load everything']);
+});
+
+// ---- the same on a computer (the full profile). 50 degrees over 800 pixels: a square is drawn in full nearer than 206 m
+const desk = (n, more) => street(n, { profile: 'full', ...more }), settledNow = world => outlined(world) && !world.near.waiting.length;
+
+test('a computer holds the squares that its screen shows in full, and lets go of what is far', async () => {
+  const c = await campus(desk(14)), { app, world, asked } = c;
+  try {
+    await until(() => settledNow(world) && inNow(world) === '0 1 2'); const { ring, cap, cut } = world.near; assert.ok(Math.abs(ring - 225.9) < 0.1, `${ring}`); assert.deepEqual([cap, cut], [DESK.cap, []]);
+    assert.equal(asked.filter(f => f.startsWith('t_')).length, 4, 'the first four, for the first view'); await go(c, 6 * S); await until(() => settledNow(world) && /^4 5 6 7( 8)?$/.test(inNow(world))); assert.ok(world.squares.every(s => s.cells[0].now >= 0));
+    app.renderer.domElement.height = 1600; app.emit('quality'); await until(() => settledNow(world) && world.near.ring > 400 && inNow(world).startsWith('3 4 5 6 7 8 9')); // twice as sharp a screen, twice as far
+  } finally { c.close(); }
+});
+
+test('a computer has six tiles on their way at once, a phone three: at 120 m/s three do not keep up', async () => {
+  for (const [set, many] of [[desk(20), 6], [street(20), 3]]) {
+    const c = await campus(set), { app, world } = c, coming = () => world.tiles.filter(t => t.state === 'loading').length;
+    try {
+      await until(() => !world.near.waiting.length); assert.equal(coming(), 0); app.renderer.domElement.height = 2400; app.camera.position.x = 10 * S; app.emit('camera');
+      assert.equal(coming(), Math.min(many, world.near.waiting.length)); assert.equal(coming(), many); await until(() => !world.near.waiting.length);
+    } finally { c.close(); }
+  }
+});
+
+test('while the opening view waits for the town round the campus, a computer has three files on their way as a phone does, the town first', async () => {
+  const set = desk(3, { begin: { x: 0, z: 0 }, focus: new THREE.Vector3(), up: 900, wait: false }), more = Array.from({ length: 14 }, (_, i) => ({ file: `u_${i}.glb`, center: [S, 0] })); for (const t of [...more, { file: 'context.glb' }]) { set.tiles.push(t); set.files[t.file] = file; } set.levels.squares[1].tiles.push(...more.map(t => t.file));
+  const c = await campus(set), town = gate('context.glb'), { world } = c, coming = () => world.tiles.filter(t => t.state === 'loading').map(t => t.file); let most = 0; const look = setInterval(() => { if (town.asked) most = Math.max(most, coming().length); }, 1);
+  try { await until(() => town.asked); await until(() => coming().length === 1 && world.near.waiting.length === 0); assert.equal(most, 3); town.open(); await until(() => world.townIn); } finally { clearInterval(look); c.close(); }
+});
+
+test('without levels, with every tile asked for by name, and in a test of a few, no square goes: nothing would stand there', async () => {
+  for (const set of [desk(9, { levels: undefined }), desk(9, { whole: true })]) { const c = await campus(set), { world } = c; try { assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); } finally { c.close(); } }
+});
+
+test('from above the ring lies round the eye, and round the start of the walk until the opening view is left; a turn on the spot asks for nothing', async () => {
+  const look = new THREE.Vector3(), files = desk(16, { begin: { x: 0, z: 0 }, focus: look, up: 900 }), c = await campus(files), { app, world, asked } = c, eye = app.camera.position;
+  try {
+    await until(() => settledNow(world)); assert.match(inNow(world), /^0 1( |$)/); eye.set(8 * S, 100, 0); app.emit('camera'); await until(() => settledNow(world) && / 7 8 9$/.test(inNow(world))); assert.match(inNow(world), /^0 1 /, 'the target is still at the start');
+    const n = asked.length; for (const x of [-3, 6, 12]) { look.set(x * S / 4, 0, 40); app.camera.lookAt(look); app.emit('camera'); await rest(60); } assert.equal(asked.length, n);
+    look.x = 8 * S; app.emit('camera'); await until(() => inNow(world) === '7 8 9');
+  } finally { c.close(); }
+});
+
+test('Load the full campus works on a computer too: every tile comes and stays, and the campus is complete again', async () => {
+  const c = await campus(desk(12)), { app, world } = c; let told = 0, whole = 0; app.on('profile', () => { told++; }); app.on('scene:complete', () => { whole++; });
+  try { await until(() => settledNow(world)); assert.ok(!world.tiles[9].root); await world.loadAll(); assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); assert.deepEqual([told, whole], [1, 1]); await go(c, 5 * S); await rest(100); assert.ok(world.tiles.every(t => t.root)); await world.loadAll(); assert.deepEqual([told, whole], [1, 1]); } finally { c.close(); }
+});
+
+test('Load the full campus while data saver holds the rest back brings every tile', async () => {
+  const c = await campus(desk(12, { stream: false })), { app, world } = c; let whole = false; app.on('scene:complete', () => { whole = true; });
+  try { await until(() => world.paused); assert.equal(world.whole, false); world.loadAll(); world.resume(); await until(() => whole); assert.ok(world.whole && world.tiles.every(t => t.root)); } finally { c.close(); }
+});
+
+test('what the film is about to show comes while the shot before it runs, after what is needed now, with the levels that it needs; foreseen() says when it may start', async () => {
+  const c = await campus(desk(20)), { app, world, asked } = c, at = (x, more) => ({ position: [x * S, 20, 0], target: [x * S + 100, 0, 0], fov: 50, ...more });
+  try {
+    await until(() => settledNow(world)); const n = asked.length; assert.equal(world.foreseen(), true, 'nothing is foreseen');
+    world.foresee([at(8), at(14, { later: 1 })], { only: true }); assert.equal(world.foreseen(), false); await until(() => world.foreseen()); assert.ok([8, 9].every(i => world.tiles[i].root)); await until(() => settledNow(world) && [14, 15].every(i => world.tiles[i].root));
+    const order = asked.slice(n).filter(f => f.startsWith('t_')).map(f => +/\d+/.exec(f)[0]); assert.deepEqual(order.map(i => i < 12), [true, true, false, false], `${order}`); assert.ok(!order.includes(7), 'behind the eye of the shot'); assert.ok(world.squares[11].files[0].root, 'the first level where the shot sees one');
+    app.camera.position.x = 14 * S; app.camera.lookAt(15 * S, 0, 0); app.emit('camera'); world.foresee([at(14)], { only: true }); assert.equal(world.foreseen(), true); assert.equal(world.squares[14].cells[0].now, 0); assert.equal(world.squares[15].cells[0].now, 0, 'drawn in full at once');
+    world.foresee(); await until(() => settledNow(world) && /^(12 )?13 14 15( 16)?$/.test(inNow(world)));
+  } finally { c.close(); }
+});
+
+test('where the cap has no room for the place the user comes back to, the film keeps its first levels', async () => {
+  const was = { ...DESK }, c = await campus(desk(20)), { app, world } = c, at = (x, more) => ({ position: [x * S, 20, 0], target: [x * S + 100, 0, 0], fov: 50, ...more });
+  try {
+    const stand = x => { app.camera.position.x = x * S; app.emit('camera'); };
+    stand(14); await until(() => settledNow(world) && world.tiles[15].root); stand(0); await until(() => settledNow(world) && /^0 1( 2)?$/.test(inNow(world))); // what a tile holds is known once it was in
+    DESK.levels = 1; stand(0.1); await until(() => !world.squares[0].files[0].root); DESK.levels = was.levels; stand(0); await until(() => settledNow(world)); assert.ok(!world.squares[0].files[0].root, 'the full tiles stand there'); DESK.cap = 2.5 * world.near.held / inNow(world).split(' ').length;
+    const back = { position: app.camera.position.toArray(), target: [100, 0, 0], fov: 50, later: 2, around: true };
+    app.camera.position.set(14 * S, 20, 0); app.camera.lookAt(15 * S, 0, 0); app.emit('camera'); world.foresee([at(14), back], { only: true });
+    await until(() => settledNow(world) && !world.tiles[0].root); await until(() => world.squares[0].files[0].root);
+    app.camera.position.set(...back.position); app.camera.lookAt(...back.target); world.foresee(); app.emit('camera'); assert.equal(world.squares[0].cells[0].now, 1, 'not in its last level as the user comes back');
+  } finally { Object.assign(DESK, was); c.close(); }
+});
+
+test('a long lens asks for what it looks at from farther off, and for nothing beside it', async () => {
+  const c = await campus(desk(20)), { app, world } = c;
+  try {
+    await until(() => settledNow(world)); app.camera.fov = 12; app.camera.updateProjectionMatrix(); app.camera.lookAt(800, 2, 0); app.emit('camera'); await until(() => settledNow(world) && world.tiles[6].root); assert.ok(!world.tiles[7].root, 'to 206 m times 4.4');
+    app.camera.lookAt(-800, 2, 0); app.emit('camera'); await until(() => /^0 1( 2)?$/.test(inNow(world)));
+  } finally { c.close(); }
+});
+
+test('on a phone nothing is foreseen: it keeps to its ring', async () => {
+  const c = await campus(street(12)), { world } = c;
+  try { await until(() => inNow(world) === '0 1'); world.foresee([{ position: [8 * S, 20, 0], target: [9 * S, 0, 0], fov: 50 }], { only: true }); await rest(100); assert.equal(inNow(world), '0 1'); assert.equal(world.foreseen(), true); } finally { c.close(); }
+});
+
+test('a pick meets what stands where the full tiles are not in, and an exact one brings them first', async () => {
+  const S0 = S, tiles = Array.from({ length: 12 }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * S0, 0] })), files = {}; // a wall 4 m high in each square, 0.4 m nearer in the last level
+  for (const t of tiles) files[t.file] = glb({ parts: [{ name: 'Wall', at: [t.center[0], 2, 0], size: [1, 4, 40] }] });
+  const c = await campus({ profile: 'full', tiles, files, levels: levelsOf(tiles, files, (k, t, name) => glb({ parts: [{ name, at: [t.center[0], 2, 0], size: [1 + k * 0.8 / 3, 4, 40] }] })) }), { app, world } = c;
+  try {
+    await until(() => settledNow(world)); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(8.5 * S0, 2, 0); app.camera.lookAt(9 * S0, 2, 0); app.camera.updateMatrixWorld();
+    assert.equal(world.groundAt(9 * S0, 0), null); assert.ok(Math.abs(world.roughGroundAt(9 * S0, 0) - 4) < 1e-6); assert.equal(world.roughGroundAt(9 * S0 + 20, 0), null); assert.equal(world.roughGroundAt(0, 0), null, 'the full tile is in');
+    const seen = world.pick(100, 50); assert.ok(seen.rough); assert.ok(Math.abs(seen.point.x - (9 * S0 - 0.9)) < 1e-3, `${seen.point.x}`); assert.ok(seen.normal.x < -0.99);
+    const g = gate('t_9_0.glb'), exact = world.pickExact(100, 50); await until(() => g.asked); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld(); g.open(); // the visitor turns while it waits
+    const hit = await exact; assert.ok(!hit.rough); assert.ok(Math.abs(hit.point.x - (9 * S0 - 0.5)) < 1e-3, `${hit.point.x}`); assert.equal(hit.object.name, 'Wall');
+    app.camera.lookAt(8.5 * S0, 900, 0.1); app.camera.updateMatrixWorld(); assert.equal(await world.pickExact(100, 50), null);
+  } finally { c.close(); }
+});
+
+test('an exact pick of a square whose tile never comes gives what stands there', async () => {
+  const set = desk(3, { whole: true }), was = console.error; console.error = () => {}; set.files['t_1_0.glb'] = ''; const c = await campus({ ...set, wait: false }), { app, world } = c;
+  try {
+    await until(() => outlined(world) && world.tiles[1].fails); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(0, 2, 20); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld();
+    world.tiles[1].fails = 3; const hit = await world.pickExact(100, 50); assert.ok(hit); // both squares' walls stand at the origin in this set
+  } finally { console.error = was; c.close(); }
 });

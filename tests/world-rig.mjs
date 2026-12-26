@@ -64,11 +64,11 @@ export function levelsOf(tiles, files, make = (k, _, name) => glb({ parts: [{ na
 }
 
 /**
- * A world of `files` (name -> bytes) with the manifest `tiles` and `levels`, loaded. `prepare`, `release`, `profile`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
+ * A world of `files` (name -> bytes) with the manifest `tiles` and `levels`, loaded. `prepare`, `release`, `profile`, `whole`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
  * the camera stands `up` metres over `at`; `focus`: the place (Vector3) that an orbit view looks at; without it the camera walks; `renderer`: one of three.js (fake-gl.mjs).
  * `wait`: false gives the world back while it loads; `stream`: as world.load takes it.
  */
-export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, renderer = blind() }) {
+export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', whole = false, at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, renderer = blind() }) {
   const was = globalThis.fetch, asked = [];
   globalThis.fetch = async url => {
     const name = String(url.url ?? url).replace('./models/main/', ''); asked.push(name);
@@ -84,7 +84,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
   app.camera.position.set(at.x, up, at.z);
   const world = app.world = createWorld(app, prepare, release); app.on('camera', () => world.updateLevels()); // as scenery.js does
   const all = new Promise(r => app.on('scene:complete', r));
-  const loading = world.load({ focus: at, begin, stream, profile });
+  const loading = world.load({ focus: at, begin, stream, profile, whole });
   if (!wait) return { app, world, asked, close() { world.dispose(); globalThis.fetch = was; } };
   await loading; await all;
   for (let i = 0; i < 200 && world.levels.waiting.length; i++) await new Promise(r => setTimeout(r, 5));

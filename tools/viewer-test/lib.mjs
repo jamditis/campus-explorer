@@ -109,18 +109,18 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   return { browser, page, problems, get asked() { return asked; } };
 }
 
-/** Wait until the first tiles are in (`ready`) or every tile is in (`loaded`). */
+/** Wait until the first tiles are in (`ready`) or all that is asked for is (`loaded`: near the view; every tile with `?all` or `?tiles=N`). */
 export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus?.[f], flag, { polling: 500 });
 
 /**
  * In the page, once the viewer has started (`page.evaluate(viewTools)`): installs `window.__view`, the one wait every
  * check uses before it shoots or measures.
- * - `groundAt(x, z)`: the ground height there once its tile is in. The lite profile keeps only the tiles near the
- *   view, so the tile is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
+ * - `groundAt(x, z)`: the ground height there once its tile is in. Only the tiles near the view are kept, so the tile
+ *   is asked for first, as the walker's teleport does. Throws where there is nothing to stand on,
  *   and says so when no tile of the page covers the point (`?tiles=N` keeps only the N nearest tiles in its list).
- * - `settle(quietMs)`: every tile in (the first full load), the WebGL context not lost, the tiles under the view's
- *   focus in (the target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile or detail level
- *   downloading for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
+ * - `settle(quietMs)`: the first load over, the WebGL context not lost, the tiles under the view's focus in (the
+ *   target in orbit, the camera in fly, the walker in walk: `app.focus`), and no tile near the view still to come and
+ *   no tile or detail level downloading for `quietMs`; then a redraw and its two frames. A build from before the detail levels (the base of a
  *   comparison, shots.mjs) has far versions in their place.
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
  * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot (its name in
@@ -133,7 +133,8 @@ export function viewTools() {
   const c = window.__campus, app = c.app, w = app.world, gl = app.renderer.getContext(), focus = new c.THREE.Vector3();
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
   let polar = null;
-  const busy = () => { app.focus(focus); return gl.isContextLost() || w.levels?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  const comes = () => { const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
+  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   window.__view = {
     until,
     async groundAt(x, z) {

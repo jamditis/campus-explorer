@@ -570,6 +570,36 @@ try {
     } finally { await phone.browser.close(); }
   });
   await beginPart(4);
+  await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
+    // the step asks what the page holds and looks at no picture, so the chip takes all that is sent to it and draws nothing: in software each picture of the whole campus takes seconds
+    const init = () => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[n] = () => {}; };
+    const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init });
+    try {
+      const p = own.page; await waitFor(p, 'ready');
+      if (!await p.evaluate(() => window.__campus.app.world.squares.length)) { console.log('     this site has no detail levels, so a computer takes every tile (a checkout; CI tests the built site)'); return; }
+      await waitFor(p, 'loaded');
+      const near = () => p.evaluate(async () => {
+        const { squareAway } = await import('./viewer/square-math.js'), { world, camera: { position: eye } } = window.__campus.app, n = world.near, away = t => squareAway(t.square, eye), ground = t => squareAway(t.square, { x: eye.x, z: eye.z }), all = world.tiles.filter(t => t.square); // in the ring by the eye's height too, out of it over the ground
+        return { whole: world.whole, ring: Math.round(n.ring), held: n.held, cap: n.cap, waiting: n.waiting.length, levels: world.levels.waiting.length, files: all.filter(t => t.root).length, of: all.length, gone: all.filter(t => !t.root && ground(t) > 1.5 * n.ring).length,
+          missing: all.filter(t => !t.root && away(t) <= n.ring && !n.cut.includes(t.file)).map(t => t.file), far: all.filter(t => t.root && ground(t) > 1.5 * n.ring).map(t => t.file), empty: world.squares.filter(s => s.cells.some(c => c.now < 0)).map(s => s.at.join(' ')) };
+      });
+      const settled = async what => {
+        let n; for (let i = 0; i < 240; i++) { n = await near(); if (!n.waiting && !n.levels && !n.far.length) break; await p.waitForTimeout(500); }
+        console.log(`     ${what}: ${n.files} of ${n.of} files within ${n.ring} m and near it, ${Math.round(n.held / 1e6)} of ${Math.round(n.cap / 1e6)} MB`);
+        assert.deepEqual([n.whole, n.missing, n.far, n.empty], [false, [], [], []], `${what}: every tile asked for; tiles within the ring that are not in; tiles far off that are; squares with nothing in one of their cells`);
+        assert.ok(n.held <= n.cap && n.files && n.gone, `${what}: ${JSON.stringify(n)}`);
+      };
+      await settled('by the plaza');
+      assert.equal(await p.evaluate(() => document.getElementById('load-rest').hidden), false, 'the full profile has no button for the full campus');
+      await p.evaluate(() => window.__campus.goto(20, 190, -900, -60, 132, -160)); await settled('at the north end');
+      const [seen, exact] = await p.evaluate(async () => {
+        const { app, camera } = window.__campus, r = app.canvas.getBoundingClientRect(), at = [r.left + r.width / 2, r.top + r.height / 2]; camera.updateMatrixWorld();
+        const told = h => h && { rough: !!h.rough, name: h.object.name, x: h.point.x, y: h.point.y, z: h.point.z, in: app.world.isReady(h.point.x, h.point.z) }, seen = told(app.world.pick(...at)); return [seen, told(await app.world.pickExact(...at))];
+      });
+      assert.ok(seen?.rough && !seen.in, `the middle of the view far off: ${JSON.stringify(seen)}`); assert.ok(exact && !exact.rough && exact.in, `the same with its tiles: ${JSON.stringify(exact)}`);
+      assert.deepEqual(own.problems, [], 'the page reported problems');
+    } finally { await own.browser.close(); }
+  });
   await step('the film: a link opens on it, no shot of its library runs into anything, the lamps of its night shot glow, and the haze of a time lapse never jumps', async () => {
     // a page of its own with the phone's loader, which brings in the tiles round each shot
     const own = await open(`${base}?lite=1&quality=low&film=evening`, { width: 390, height: 844, touch: true });

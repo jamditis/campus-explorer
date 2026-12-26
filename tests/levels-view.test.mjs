@@ -25,7 +25,7 @@ const drawn = world => world.squares.map(s => {
 }).join(' ');
 
 test('every square stands in its last level first, then each asks for what the eye would tell apart, and nothing more', async () => {
-  const c = await campus(street(14)), { world, asked } = c;
+  const c = await campus(street(14, 1, { whole: true })), { world, asked } = c;
   try {
     await until(() => settled(world)); const levels = asked.filter(f => f.startsWith('levels/')), last = levels.map(f => f[7] === '3').lastIndexOf(true); assert.equal(last, 13, `${levels.slice(0, 20)}`);
     // 50 degrees over 800 pixels: the first level is as good from 206 m, the second from 429, the last from 1715
@@ -42,13 +42,13 @@ test('the full tiles of a square take over when all of them are in, and until th
 });
 
 test('where no level came, the tiles that are in show, also when one of the square is missing', async () => {
-  const set = street(3, 2), was = console.warn; for (const s of set.levels.squares) for (const f of s.files) set.files[f] = undefined; console.warn = () => {};
+  const set = street(3, 2, { whole: true }), was = console.warn; for (const s of set.levels.squares) for (const f of s.files) set.files[f] = undefined; console.warn = () => {};
   const c = await campus({ ...set, wait: false }), g = gate(u => u.endsWith('t_2_1.glb')), { world } = c;
   try { await until(() => world.tiles.filter(t => t.root).length === 5); assert.equal(drawn(world), '0 0 0'); assert.ok(world.squares[2].cells[0].now < 0); g.open(); await until(() => world.tiles[5].root); assert.equal(drawn(world), '0 0 0'); } finally { console.warn = was; c.close(); }
 });
 
 test('a level that did not come is asked for again, and a coarser one stands meanwhile', async () => {
-  const set = street(5), name = 'levels/2_s_4.glb', file = set.files[name]; set.files[name] = undefined; const was = console.warn; let told = 0; console.warn = () => { told++; };
+  const set = street(5, 1, { whole: true }), name = 'levels/2_s_4.glb', file = set.files[name]; set.files[name] = undefined; const was = console.warn; let told = 0; console.warn = () => { told++; };
   const c = await campus({ ...set, wait: false }), { world } = c;
   try {
     await until(() => world.squares[4]?.files[1].fails === 1); await until(() => drawn(world).endsWith('0')); assert.equal(told, 1); await until(() => world.levels.waiting.length === 1); assert.deepEqual(world.levels.waiting, [name]);
@@ -101,10 +101,15 @@ test('the shape of a level leaves the page once the chip has it, but the last on
 });
 
 test('no level loads while data saver holds the rest back, nor while Newark is shown', async () => {
-  const c = await campus(street(6, 1, { stream: false })), { world, asked } = c, n = () => asked.filter(f => f.startsWith('levels/')).length;
+  const c = await campus(street(6, 1, { stream: false, whole: true })), { world, asked } = c, n = () => asked.filter(f => f.startsWith('levels/')).length;
   try {
     await until(() => world.paused); go(c, 50); await rest(50); assert.equal(n(), 0); world.holdCampus(true); world.resume(); await rest(150); assert.equal(n(), 0); world.holdCampus(false); await until(() => settled(world)); assert.ok(n() >= 6);
   } finally { c.close(); }
+});
+
+test('the last level of every square comes, and the first view is ready, while the full tiles of the start are still on their way', async () => {
+  const eye = new THREE.Vector3(), c = await campus(street(14, 4, { wait: false, begin: { x: 0, z: 0 }, focus: eye, up: 300 })), g = gate(u => /t_1_\d/.test(u)), { world } = c;
+  try { await until(() => world.squares.length && world.squares.every(s => s.files[2].root)); await until(() => world.viewState().ready); assert.ok(world.tiles[4].state === 'loading' && !world.tiles[4].root); g.open(); await until(() => settled(world) && world.tiles[7].root); } finally { c.close(); }
 });
 
 test('Load everything takes the cap of the levels away too', async () => {

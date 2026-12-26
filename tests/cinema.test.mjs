@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ease, glide, planPlay, arcFor, walksFor, insideFor, poseAt, pathOf, spotsOf, idleBlock, restoreOf,
+  ease, glide, planPlay, arcFor, walksFor, insideFor, poseAt, pathOf, spotsOf, viewsOf, idleBlock, restoreOf,
   resample, smooth, frameWalk, LITE_REACH, opening, closing, lightInstant, railFor, nextProgramme,
 } from '../viewer/cinema-math.js';
 import { SHOTS, PROGRAMMES, WALKS } from '../viewer/film-shots.js';
@@ -186,6 +186,13 @@ test('the pose and the tiles of a library shot', () => {
   const at = ([x, z], [kx, , kz]) => assert.ok(Math.hypot(x - kx, z - kz) < 1e-6, `${x} ${z}`);
   at(spots[0], SHOTS.cole.pos[0]); at(spots[2], SHOTS.cole.pos.at(-1)); at(spots.at(-1), SHOTS.cole.look.at(-1));
   assert.ok(spots.length >= 5 && spots.flat().every(Number.isFinite));
+});
+
+test('what a shot looks at from its start to its end, through its lens, also before its ground is known', () => {
+  const s = { kind: 'keys', id: 'cole', ...SHOTS.cole }, views = viewsOf(s, { aspect: 16 / 9, later: 1 }); assert.equal(views.length, 5); assert.ok(views.every(v => v.later === 1 && v.fov > 1 && v.fov < 80));
+  assert.deepEqual(views[0].position, shotPose(SHOTS.cole, 0).position); assert.deepEqual(views[4].target, shotPose(SHOTS.cole, SHOTS.cole.seconds).target);
+  assert.ok(viewsOf(s, { aspect: 0.5 })[0].fov > views[0].fov, 'upright the lens is wider'); // as the player sets it (cinema.js apply)
+  const arc = viewsOf({ kind: 'arc', cx: 5, cz: 6, seconds: 20, radius: 100, height: 60, look: 8, a0: 0, sweep: 1, shrink: 0, drop: 0 }, { aspect: 2, floor: 130 }); assert.deepEqual([arc[0].position, arc[0].target, arc[0].fov, arc[0].later], [[5, 190, 106], [5, 138, 6], 50, 0]);
 });
 
 test('walks follow footways toward their building and end near it, several to choose from', () => {

@@ -15,7 +15,7 @@ import { sheds, trunkTone, JULY, BARE, LAYERS } from './treecards-math.js';
  */
 export const TARGET = { value: new THREE.Vector2(0, 1) };
 export function readTarget(renderer, scene, camera, geometry, material) {
-  const t = renderer.getRenderTarget(), n = Math.max(1, t ? t.samples : renderer.getContextAttributes().antialias ? 4 : 1);
+  const t = renderer.getRenderTarget(), n = Math.max(1, t ? t.samples : renderer.getContextAttributes()?.antialias ? 4 : 1);
   TARGET.value.set(1 / ((t ? t.height : renderer.domElement.height) * Math.sqrt(n)), n);
   if (material?.alphaToCoverage) material.blending = n > 1 ? THREE.CustomBlending : THREE.NoBlending;
 }

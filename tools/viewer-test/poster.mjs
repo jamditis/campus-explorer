@@ -44,8 +44,8 @@ try {
     const ctx = await browser.newContext({ viewport: s.viewport, deviceScaleFactor: s.scale, isMobile: !!s.mobile, hasTouch: !!s.mobile });
     const page = await ctx.newPage();
     page.setDefaultTimeout(10 * 60 * 1000);
-    // full quality (the desktop profile on both), so the still shows the finished campus
-    await page.goto(still(url + '?lite=0'));
+    // full quality (the desktop profile on both), so the still shows the finished campus; every tile first (`all`): in software this view waits more than ten minutes for its own
+    await page.goto(still(url + '?lite=0&all'));
     await page.waitForFunction(() => window.__campus?.loaded, null, { polling: 500 });
     // the settled view: every square in view in, in full or in a level, the levels of the rest landed, the town with
     // its trees, and the opening overlay lifted
@@ -59,7 +59,7 @@ try {
       app.invalidate(true);
     }, day);
     // the near trees grow for the day, and come in over some frames
-    await page.waitForFunction(() => { const { app, trees } = window.__campus; app.invalidate(); return app.treesIn() && trees.stats.grown.waiting === 0; }, null, { polling: 1000 });
+    await page.waitForFunction(() => { const { app, trees } = window.__campus, w = app.world; app.invalidate(); return app.treesIn() && trees.stats.grown.waiting === 0 && !w.levels.waiting.length; }, null, { polling: 1000 });
     await page.waitForTimeout(4000); // shadows, the last textures and labels settle
     const png = await page.screenshot({ type: 'png' });
     // webp in the page, at the highest quality under the size

@@ -40,7 +40,7 @@ test('an object that writes its own matrix is still seen beside the tiles: the s
 });
 
 test('the campus: no matrix is made for a tile in a picture, and what is not shown of a square is not walked', async () => {
-  const { app, world, close } = await campus({ files, tiles, levels });
+  const { app, world, close } = await campus({ files, tiles, levels, whole: true });
   try {
     assert.equal(world.levels.in, 1, 'all of its tiles are in: only the last level is asked for'); const { scene, camera } = app, at = name => scene.getObjectByName(name), near = at('t_0_0'), far = at('lv_3_t_0_0');
     picture(scene); assert.equal(made(scene), 0); assert.deepEqual(where(near.getObjectByName('Wall')), [10, 2, 0]);

@@ -182,7 +182,7 @@ async function sheet(browser, images, columns) {
   } finally { await page.close(); }
 }
 
-/** Open a group's page and wait until every tile is in. Returns { context, page, problems, crashed }. */
+/** Open a group's page and wait until what it asks for is in (the tiles near the view, or every tile with `all`). Returns { context, page, problems, crashed }. */
 async function openGroup(browser, job, build, group, t0) {
   const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
   const page = await context.newPage();

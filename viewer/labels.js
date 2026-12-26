@@ -1,5 +1,5 @@
 // Place-name labels drawn over the 3D view. Each label is a button in #overlay anchored 6 m above
-// the top of the model at its place; clicking it flies there. Room numbers (viewer/rooms.json) sit at
+// the top of the model at its place (of its last detail level where the tiles are not in, within 1 m); clicking it flies there. Room numbers (viewer/rooms.json) sit at
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
@@ -112,7 +112,8 @@ export function createLabels(app) {
         if (--l.checks <= 0) l.found = true; else l.nextTry = now + CONFIRM_MS;
       } else {
         l.nextTry = now + RETRY_MS;
-        const fallback = floorY() + ABOVE;
+        l.rough ??= app.world.roughGroundAt(l.place.x, l.place.z); // far off: the level that stands there
+        const fallback = (l.rough ?? floorY()) + ABOVE;
         if (!l.hit && l.anchor.y !== fallback) { l.anchor.y = fallback; dirty = true; }
       }
     }

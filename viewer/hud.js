@@ -159,10 +159,11 @@ export function createHud(app) {
   }
   function updateReadout() {
     const mode = app.state.mode;
-    let y = null;
+    let y = null, rough = false;
     if (mode === 'orbit') {
       _f.copy(controls.target);
       y = app.world.groundAt(_f.x, _f.z, null, { builtOnly: true }); // builtOnly: never stall a frame
+      if (y === null) { y = app.world.roughGroundAt(_f.x, _f.z); rough = true; } // the eye is far from it
     } else {
       _f.copy(mode === 'walk' && app.player.placed ? app.player.position : camera.position);
       y = _f.y;
@@ -170,7 +171,7 @@ export function createHud(app) {
     const { lat, lon } = localToLatLon(_f.x, _f.z);
     setText(where, 'where', mode === 'fly' ? 'Camera' : '');
     setText(latlon, 'latlon', formatLatLon(lat, lon));
-    setText(elev, 'elev', y === null ? '' : formatElevation(y));
+    setText(elev, 'elev', y === null ? '' : formatElevation(y, rough));
   }
 
   // ---- minimap picture ----
@@ -331,17 +332,16 @@ export function createHud(app) {
     const mode = app.state.mode;
     if (mode === 'orbit') {
       const t = controls.target, off = _d.copy(camera.position).sub(t);
-      const y = app.world.groundAt(x, z, null, { builtOnly: true }) ?? t.y;
+      const y = app.world.groundAt(x, z, null, { builtOnly: true }) ?? app.world.roughGroundAt(x, z) ?? t.y;
       const next = new THREE.Vector3(x, y, z);
       app.world.prioritize?.(x, z);
       app.flyTo({ position: next.clone().add(off), target: next }, { duration, land: true }); // land: keeps the camera above the ground there
     } else if (mode === 'walk') {
       // the same floor inside a building; a building with no inside to stand in: the open ground nearest outside it,
       // facing it, never its roof (#584); a parking deck's top level stands
-      const y = standY(app.rooms.volumes, x, z, app.player.position);
-      const out = outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz), { deck: isDeck(app.world.topAt(x, z)) });
-      if (!out) app.player.teleport(x, z, y);
-      else app.player.teleport(out.x, out.z).then(ok => { if (ok) app.player.faceToward(x, z); });
+      const y = standY(app.rooms.volumes, x, z, app.player.position), at = app.player.position;
+      const outside = () => outsideRoof(app.rooms.volumes, x, z, y, (px, pz) => app.world.groundsAt(px, pz), { deck: isDeck(app.world.topAt(x, z)) });
+      app.player.teleport(x, z, y, { outside }).then(ok => { if (ok && (at.x !== x || at.z !== z)) app.player.faceToward(x, z); });
     } else {
       camera.position.x = x; camera.position.z = z; app.invalidate();
     }

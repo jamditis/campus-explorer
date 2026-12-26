@@ -2,9 +2,9 @@
 // whole, or in each of its cells of 80 m the coarsest level that nobody can tell from them on this screen. viewer/square-math.js
 // says which and what comes next, viewer/world.js brings the files and holds the full tiles. docs/STATE-MACHINES.md "Detail levels"
 import * as THREE from 'three';
-import { pixelAngle } from './level-math.js';
+import { pixelAngle, levelFor } from './level-math.js';
 import { ROUGH, joinSquares, boxAway, pixelsOf, reachOf, drawIn, bareOf, roughOf, asksOf, stepsOf, chooseFiles, comesFirst } from './square-math.js';
-import { bytesOf } from './near-math.js';
+import { bytesOf, LATER } from './near-math.js';
 import { zoomOf } from './shot-math.js';
 import { retryWait } from './fetching.js';
 
@@ -15,14 +15,15 @@ const DROPS = 4;       // files that leave the memory in one go: all at once aft
 /**
  * @param app the shared app object
  * @param from what world.js does for the levels: `take(f, wanted)` brings file `f` to the chip and resolves with { root, holds }, or with null when nobody waits
- *   for it any more; `add(root)` and `drop(root)`: into the scene, out of the memory; `allIn(square)`: whether its full tiles can stand; `stays(square)`: whether
- *   those that are in stay there; `may()`: whether anything may load now; `cap()`: the bytes that the levels may hold
+ *   for it any more; `add(root)` and `drop(root)`: into the scene, out of the memory; `allIn(square)`: whether its full tiles can stand; `stays()`: which
+ *   squares keep those that are in, as a function of the square; `may()`: whether anything may load now; `cap()`: the bytes that the levels may hold;
+ *   `views()`: what is about to be shown (world.js foresee), [{ x, y, z, fov, sees(box), later }]; `only()`: nothing beside the picture and those views counts
  */
-export function createLevels(app, { take, add, drop, allIn, stays, may, cap }) {
+export function createLevels(app, { take, add, drop, allIn, stays, may, cap, views = () => [], only = () => false }) {
   const { camera, renderer } = app, frustum = new THREE.Frustum(), m4 = new THREE.Matrix4(), box = new THREE.Box3();
   let squares = [], files = [], jobs = new Set(), timer = 0, steps = 0; // steps: how much coarser than what the eye needs the levels are asked for, at the cap (stepsOf)
   /** The angle of a pixel of the picture as it is drawn now, and at the full resolution, which a slow GPU leaves while the view moves (pace.js). */
-  const drawn = () => pixelAngle(camera.fov, renderer.domElement.height || 800), full = () => drawn() * (app.look?.scale ?? 1);
+  const angleAt = fov => pixelAngle(fov, renderer.domElement.height || 800), sharpAt = fov => angleAt(fov) * (app.look?.scale ?? 1), drawn = () => angleAt(camera.fov), full = () => sharpAt(camera.fov);
   const isIn = s => k => (k ? !!s.files[k - 1].root : allIn(s)), awayOf = s => s.cells.map(c => boxAway(c.box, camera.position));
   const see = () => { camera.updateMatrixWorld(); frustum.setFromProjectionMatrix(m4.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)); };
   const seenOf = s => s.cells.map(({ box: b }) => frustum.intersectsBox(box.set(box.min.set(b[0], b[1], b[2]), box.max.set(b[3], b[4], b[5]))));
@@ -42,19 +43,31 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap }) {
   /** Which files are to be in memory, seen from here (square-math.js stepsOf, chooseFiles). */
   function plan() {
     see(); const sharp = full(), usual = sharp * zoomOf(camera.fov), most = cap();
-    const views = squares.map(s => ({ s, away: awayOf(s), seen: seenOf(s), stays: allIn(s) && stays(s) })), asks = n => views.map(v => asksOf(v.s, v.away, v.seen.includes(true) ? sharp : usual, n, v.stays));
+    const keeps = stays(), narrow = only(), coming = views().map(v => ({ ...v, angle: sharpAt(v.fov) })), none = s => s.cells.map(() => s.files.at(-1).k);
+    const looks = squares.map(s => ({ s, away: awayOf(s), seen: seenOf(s), stays: allIn(s) && keeps(s) }));
+    const asks = n => looks.map(v => (narrow && !v.seen.includes(true) ? none(v.s) : asksOf(v.s, v.away, v.seen.includes(true) ? sharp : usual, n, v.stays)));
     for (const f of files) f.holds = f.weight ?? [[f.file, f.bytes * UNPACKED[f.k]]];
-    steps = most < Infinity ? stepsOf(steps, n => { const a = asks(n); return bytesOf(views.flatMap(({ s }, i) => s.files.filter(f => f.base || a[i].includes(f.k))), f => f.holds); }, most) : 0;
+    steps = most < Infinity ? stepsOf(steps, n => { const a = asks(n); return bytesOf(looks.flatMap(({ s }, i) => s.files.filter(f => f.base || a[i].includes(f.k))), f => f.holds); }, most) : 0;
     asks(steps).forEach((levels, i) => {
-      const { s, away, seen } = views[i], isThere = isIn(s); s.cells.forEach((c, j) => { c.want = levels[j]; });
+      const { s, away, seen } = looks[i], isThere = isIn(s); s.cells.forEach((c, j) => { c.want = levels[j]; });
       for (const f of s.files) {
         // what a cell draws while the one it asks for is still to come counts as asked for
         const cells = s.cells.flatMap((c, j) => (c.want === f.k ? [j] : [])), used = s.cells.flatMap((c, j) => (c.want === f.k || (c.now === f.k && c.want && !isThere(c.want)) ? [away[j]] : []));
-        Object.assign(f, { away: Math.min(...used), spare: Math.min(...away), here: !!(f.root || f.job), seen: f.base ? seen.includes(true) : cells.some(j => seen[j]),
+        Object.assign(f, { away: Math.min(...used), later: Infinity, shown: false, spare: Math.min(...away), here: !!(f.root || f.job), seen: f.base ? seen.includes(true) : cells.some(j => seen[j]),
           off: Math.max(0, ...cells.map(j => pixelsOf(s.errors[s.cells[j].now], away[j], sharp))) });
       }
+      for (const v of coming) foresee(s, v);
     });
     return chooseFiles(files, most);
+  }
+  /**
+   * What a view that is about to be shown asks for in square `s`. Where it needs the full tiles those are on their way (near-math.js), and no level is asked for.
+   * But round the place the user comes back to (`around`), the last to get room, the first level is, until they are in.
+   */
+  function foresee(s, v) {
+    if (!s.cells.some(c => v.sees(c.box))) return;
+    const away = s.cells.map(c => boxAway(c.box, v)), needs = away.map(d => levelFor(d, s.errors, v.angle)); if (needs.includes(0) && (!v.around || allIn(s))) return;
+    needs.forEach((k, j) => { const f = s.files[Math.max(1, k) - 1]; if (v.later) f.later = Math.min(f.later, (v.later - 1) * LATER + away[j]); else { f.away = Math.min(f.away, away[j]); f.shown = true; } });
   }
   const holdsView = f => f.seen && (f.base || f.off > ROUGH);
   const missing = want => [...want].filter(f => !f.root && !f.job);
@@ -105,12 +118,30 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap }) {
       const { want } = plan(), angle = full(), comes = s => s.files.some(f => !f.root && want.has(f)) || s.cells.some(c => c.now < 0);
       for (const s of squares) s.rough = comes(s) ? roughOf(s, awayOf(s), angle, seenOf(s)) : 0;
     },
-    /** How many pixels a square would be off from here without its full tiles. */
-    bare: s => bareOf(s, awayOf(s), full(), isIn(s)),
+    /** How many pixels a square would be off from here without its full tiles; beside the picture of a long lens, as with the usual one. */
+    bare(s) { const zoom = zoomOf(camera.fov); if (zoom > 1) see(); return bareOf(s, awayOf(s), zoom > 1 && !seenOf(s).includes(true) ? full() * zoom : full(), isIn(s)); },
+    /**
+     * The first surface of the last level that the ray `caster` (THREE.Raycaster) meets nearer than `far`, in the squares whose full tiles are not all in, or null.
+     * Within 1 m of the real one: only this level keeps its shapes in the page.
+     */
+    meet(caster, far) {
+      let best = null;
+      for (const s of squares) {
+        const { parts } = s.files.at(-1); if (!parts || allIn(s)) continue;
+        for (const { q, box: b } of s.cells) {
+          const o = parts.get(q); if (!o || !caster.ray.intersectsBox(box.set(box.min.set(b[0], b[1], b[2]), box.max.set(b[3], b[4], b[5])).expandByScalar(1))) continue;
+          caster.near = 0; caster.far = best?.distance ?? far; const [hit] = caster.intersectObject(o, true); if (hit) best = hit;
+        }
+      }
+      return best;
+    },
     /** Whether something stands in every cell of a square. */
     stands: s => s.cells.every(c => c.now >= 0),
-    /** From so many metres on the first level is as good as the full tiles. */
+    /** From so many metres on the first level is as good as the full tiles; `reachAt(fov)`: with another lens. */
     get reach() { return squares.length ? reachOf(squares[0].errors[1], full()) : 0; },
+    reachAt: fov => (squares.length ? reachOf(squares[0].errors[1], sharpAt(fov)) : 0),
+    /** Whether a level that a view about to be shown needs (`views`, not the later ones) is still to come. */
+    get lacks() { const { want } = plan(); return files.some(f => f.shown && !f.root && want.has(f) && !f.fails); },
     get squares() { return squares; },
     /** `in`: files in memory; `loading`: on their way; `waiting`: asked for and not in; `cut`: those that find no place under the `cap`; `held`: bytes. */
     get stats() { const { want, cut } = plan(), here = files.filter(f => f.root); return { in: here.length, loading: jobs.size, waiting: [...want].filter(f => !f.root).map(f => f.file), cut: cut.map(f => f.file), held: chooseFiles(here.map(f => ({ ...f, base: true }))).held, cap: cap() }; },

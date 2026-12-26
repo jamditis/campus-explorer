@@ -6,7 +6,7 @@
 import { STEPS, STREET } from './route-math.js';
 import { inRing, edgeGap } from './rooms-math.js';
 import { SHOTS, PROGRAMMES, LITE, WALKS } from './film-shots.js';
-import { shotPose } from './shot-math.js';
+import { shotPose, lensFor, BASE_FOV } from './shot-math.js';
 
 const DEG = Math.PI / 180;
 /** Seconds with no input before the film starts by itself. */
@@ -340,6 +340,13 @@ export function poseAt(shot, t, still = false) {
 export function pathOf(shot, n = 8) {
   return Array.from({ length: n + 1 }, (_, i) => poseAt(shot, (shot.seconds * i) / n));
 }
+
+/**
+ * What a shot looks at from its start to its end, for world.foresee: its pose at the start and after each quarter, with the lens for a picture of this
+ * `aspect`. `floor`: the height of the ground under a shot that has not looked it up yet; `later`: as world.foresee takes it.
+ */
+export const viewsOf = (shot, { aspect, floor = 0, later = 0 }) => pathOf({ ...shot, base: shot.base ?? floor }, 4)
+  .map(({ position, target, fov }) => ({ position, target, fov: fov ? lensFor(fov, aspect) : BASE_FOV, later }));
 
 /** The [x, z] spots whose tiles a shot needs: the camera path's start, middle and end, and what it looks at (a library shot: at the start and the end). */
 export function spotsOf(shot) {
