@@ -4563,6 +4563,97 @@
      "z1": 144.86,
      "landing": [21.598, -1.75],
      "unverified": "two flights side by side with the landing at the east end (both signs); its steps are items (NE_stair_*), the block only tells the routes where it is"
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_0_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [2.662, 4.602],
+      [4.8, 4.082],
+      [5.012, 4.956],
+      [2.875, 5.476]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_1_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [3.182, 6.739],
+      [5.319, 6.22],
+      [5.532, 7.094],
+      [3.394, 7.614]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_2_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [3.431, 5.649],
+      [4.597, 5.366],
+      [4.763, 6.046],
+      [3.597, 6.33]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_3_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [5.582, 6.876],
+      [13.258, 5.011],
+      [13.613, 6.468],
+      [5.936, 8.334]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_4_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [6.286, 3.0],
+      [8.23, 2.528],
+      [8.466, 3.5],
+      [6.523, 3.972]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_5_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [6.935, 3.975],
+      [8.198, 3.668],
+      [8.363, 4.348],
+      [7.1, 4.655]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
+    },
+    {
+     "name": "SW_CCOM_F2_furniture_6_UNVERIFIED",
+     "kind": "furniture",
+     "open": true,
+     "ring": [
+      [8.427, 2.068],
+      [10.176, 1.643],
+      [10.766, 4.073],
+      [9.017, 4.498]
+     ],
+     "z0": 141.85,
+     "z1": 142.8
     }
    ],
    "solids": [

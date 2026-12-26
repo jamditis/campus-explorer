@@ -202,12 +202,6 @@
      "OA 2F table A top (UNVERIFIED)",
      "OA 2F table B frame (UNVERIFIED)",
      "OA 2F table B top (UNVERIFIED)",
-     "OA 2F tack board cork (UNVERIFIED)",
-     "OA 2F tack board flyers pb (UNVERIFIED)",
-     "OA 2F tack board flyers pg (UNVERIFIED)",
-     "OA 2F tack board flyers pw (UNVERIFIED)",
-     "OA 2F tack board frame (UNVERIFIED)",
-     "OA 2F tack board pins (UNVERIFIED)",
      "OB 2F planter SE leaves (UNVERIFIED)",
      "OB 2F planter SE mulch (UNVERIFIED)",
      "OB 2F planter SE pot (UNVERIFIED)",
@@ -245,6 +239,46 @@
       "colour": "#d99a2b"
      }
     }
+   },
+   {
+    "name": "lounge_board",
+    "objects": [
+     "OA 2F tack board cork (UNVERIFIED)",
+     "OA 2F tack board flyers pb (UNVERIFIED)",
+     "OA 2F tack board flyers pg (UNVERIFIED)",
+     "OA 2F tack board flyers pw (UNVERIFIED)",
+     "OA 2F tack board frame (UNVERIFIED)",
+     "OA 2F tack board pins (UNVERIFIED)"
+    ],
+    "fix": "ccom_adopt_fixes:apply",
+    "materials": {
+     "OE_wall_panel_wood_veneer_UNVERIFIED": {
+      "name": "SW_wood_lobby_veneer_UNVERIFIED",
+      "colour": "#8a5a34"
+     },
+     "OD_stair_rail_satin_stainless_UNVERIFIED": {
+      "name": "SW_metal_stair_rail_stainless_UNVERIFIED",
+      "colour": "#cfd1d3"
+     },
+     "OD_stair_nosing_aluminium_UNVERIFIED": {
+      "name": "SW_metal_stair_nosing_UNVERIFIED",
+      "colour": "#9a9c9e"
+     },
+     "NG_ottoman_orange": {
+      "name": "NG_ottoman_red_2",
+      "colour": "#9e2a2b"
+     },
+     "NG_ottoman_yellow": {
+      "name": "NG_ottoman_yellow_orange",
+      "colour": "#d99a2b"
+     }
+    },
+    "transform": {
+     "rotate_z_deg": -13.7,
+     "about": [0.0, 0.0],
+     "translate": [1.073, -2.988, 0.0]
+    },
+    "why": "the lounge's tack board, moved along the wall: it reached 0.6 m past the wall's end, across the way in"
    },
    {
     "name": "lounge_counter",
@@ -350,15 +384,6 @@
      "NH atrium N wall skirting",
      "NP horn-strobe atrium N wall W of stair (UNVERIFIED)",
      "NP manual pull station atrium S wall by front doors (UNVERIFIED",
-     "NP sprinkler 1F hallway 08 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 09 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 10 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 11 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 12 (UNVERIFIED)",
-     "NP sprinkler 1F hallway 13 (UNVERIFIED)",
-     "NP sprinkler S office 30 (UNVERIFIED)",
-     "NP sprinkler S office 31 (UNVERIFIED)",
-     "NP sprinkler S office 32 (UNVERIFIED)",
      "NP sprinkler atrium 00 (UNVERIFIED)",
      "NP sprinkler atrium 01 (UNVERIFIED)",
      "NP sprinkler atrium 02 (UNVERIFIED)",
@@ -587,49 +612,6 @@
     ],
     "why": "the main model's double-height east bay (balcony rail and fascia, the bay's walls, the floor 2 interior window, sprinklers) stood at the end of a short hallway, building u 9.3..13.1, with a grey daylight card for its window; Joe's photos (ccom_f1_east_photo1..5_joe_20261128) put it at the east facade at the end of one long lounge, and the floor 2 sign shades the north-east block (u 29.0..31.7, v 3.9..11.9) open to below: moved 19.3 m east along the building (after T1) so the balcony edge meets the floor 2 slab's edge at u 28.6; clipped to the shell. Which wall holds the floor 2 interior window (the photo looking west shows it on the west side, right of the balcony) is UNVERIFIED",
     "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess"
-   },
-   {
-    "name": "east_bay_floor1",
-    "objects": [
-     "NP sprinkler double-height east 22 (UNVERIFIED)",
-     "NP sprinkler double-height east 23 (UNVERIFIED)",
-     "NP sprinkler double-height east 24 (UNVERIFIED)",
-     "NP sprinkler double-height east 25 (UNVERIFIED)"
-    ],
-    "transform": {
-     "rotate_z_deg": -13.7,
-     "about": [0.0, 0.0],
-     "translate": [18.901, -7.335, -0.15]
-    },
-    "clip": [
-     {
-      "ring": [
-       [-24.058, -12.683],
-       [-11.771, -15.689],
-       [-12.379, -18.186],
-       [18.987, -25.811],
-       [20.853, -18.155],
-       [24.876, -19.136],
-       [28.573, -3.97],
-       [31.944, -4.792],
-       [34.565, 5.706],
-       [12.622, 10.736],
-       [17.571, 32.009],
-       [12.624, 33.081],
-       [13.018, 35.034],
-       [-0.258, 39.392],
-       [-10.761, 41.654],
-       [-14.704, 24.129],
-       [-16.462, 17.044],
-       [-18.682, 17.564],
-       [-20.926, 8.148],
-       [-19.115, 7.593]
-      ],
-      "keep": "inside"
-     }
-    ],
-    "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess",
-    "why": "the east bay's floor 1 objects, moved down 0.15 m onto floor 1 at 137.55; walls that reach the floor 2 slab or the ceiling stay where they are, on a base strip down to the floor (interior.json)"
    },
    {
     "name": "east_bay_furniture",
@@ -1331,6 +1313,21 @@
    "dd_SOUTH0_led_strip_0",
    "dd_SOUTH0_led_strip_1",
    "dd_SOUTH0_slot_diffuser"
+  ],
+  "sprinkler heads of the main model's hallway, offices and east bay: they hung 0.1 to 0.7 m under the ceilings built here": [
+   "NP sprinkler 1F hallway 08 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 09 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 10 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 11 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 12 (UNVERIFIED)",
+   "NP sprinkler 1F hallway 13 (UNVERIFIED)",
+   "NP sprinkler S office 30 (UNVERIFIED)",
+   "NP sprinkler S office 31 (UNVERIFIED)",
+   "NP sprinkler S office 32 (UNVERIFIED)",
+   "NP sprinkler double-height east 22 (UNVERIFIED)",
+   "NP sprinkler double-height east 23 (UNVERIFIED)",
+   "NP sprinkler double-height east 24 (UNVERIFIED)",
+   "NP sprinkler double-height east 25 (UNVERIFIED)"
   ]
  }
 }

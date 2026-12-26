@@ -94,8 +94,18 @@ class Inside(unittest.TestCase):
         self.assertGreater(len(rows), 180)
         self.assertGreater(middle(screen["boxes"][0][0])[1], max(rows) + 5)
 
+    def test_routes_go_round_the_lounge_s_furniture(self):
+        """It comes from the main model, so only these marks tell the routes that it is there."""
+        marks = [b for b in self.floors[1]["blocks"] if b["kind"] == "furniture"]
+        self.assertGreater(len(marks), 5)
+        for b in marks:
+            self.assertTrue(b["open"], "nothing is built from a mark")
+            j, i = self.grid.cell(*(sum(p[k] for p in b["ring"]) / len(b["ring"]) for k in (0, 1)))
+            self.assertFalse(self.masks[1][j * self.grid.nx + i], b["name"])
+
     def test_both_floors_have_the_same_stair_and_lift(self):
-        one, two = ({b["name"] for b in f["blocks"]} for f in self.floors)
+        cores = ("stair", "lift")
+        one, two = ({b["name"] for b in f["blocks"] if b["kind"] in cores} for f in self.floors)
         self.assertLessEqual(two, one)
         self.assertEqual(sum(b["kind"] == "stair" for b in self.floors[1]["blocks"]), 2)
         slab = self.floors[1]["slabs"][0]["ring"]
