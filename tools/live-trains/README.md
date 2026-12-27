@@ -54,7 +54,7 @@ No part of the relay has seen a real answer from NJ Transit. Check on a weekday:
 6. A train that has left the station stays in the feed for 30 minutes. If its row disappears earlier, it also disappears from the answer earlier.
 7. `start_date` after midnight is the service day. If it is the calendar's day, a cancelled train after midnight is left out.
 8. The header's `timestamp` is UTC and close to the present. With a wrong clock every answer is too old, and the Worker says 503.
-9. A train that is delayed does not skip the station by a mistake in the feed (`SKIPPED` or `NO_DATA` on its row).
+9. A train that stops at the station has no `SKIPPED` or `NO_DATA` on its row there.
 10. A refused token gives one of the three refusals above.
 
 Then replace the samples in `tests/live-trains/` with real ones. They hold no token.
