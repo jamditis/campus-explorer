@@ -1,8 +1,8 @@
 """Small flat patches on the ground: a visitor must be able to tell what each one is for.
 
-Scans and air photos show many pale squares that nobody could name. Drawn as bare slabs they look
-like stray tiles (Joe, 26 Dec. 2026), so a patch of unknown use stays out of the plans, and a slab
-that carries something is drawn together with it."""
+Scans and air photos show many pale squares that nobody could name, and drawn as bare slabs they
+look like stray tiles. So a patch of unknown use stays out of the plans, and a slab that carries
+something is drawn together with it. This rule is the agent's own choice (UNVERIFIED)."""
 
 import glob
 import json
