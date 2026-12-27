@@ -26,6 +26,11 @@ def uv(p):
     return c * p[0] - s * p[1], s * p[0] + c * p[1]
 
 
+def xy(u, v):
+    c, s = math.cos(TURN), math.sin(TURN)
+    return c * u + s * v, -s * u + c * v
+
+
 def middle(ring):
     pts = [uv(p) for p in ring]
     return tuple(sum(p[k] for p in pts) / len(pts) for k in (0, 1))
@@ -429,13 +434,106 @@ class Inside(unittest.TestCase):
                             near = math.dist(middle(ring), mid)
                             self.assertGreater(near, 0.45, f"{i['name']} in {w['name']}")
 
+    def test_a_wall_ends_at_the_outer_wall_and_not_before_it(self):
+        """A partition that stopped at the plan's inner line left a slot of 0.2 to 0.45 m beside the
+        outer wall, open into the next room. The glass stands 0.11 m inside the outer face."""
+        seen = 0
+        for f in self.floors:
+            keep = [k["ring"] for k in f["keep_out"]]
+            for w in rooms.met_runs(f):
+                for p in rooms.run_pieces(w, f["floor"], f["ceiling"], keep, rooms.shell(f)):
+                    for e in (p["p"], p["q"]):
+                        u, v = uv(e)
+                        gap, near = min(
+                            (build_indoor._seg_dist(*e, a, b), (uv(a), uv(b)))
+                            for a, b in rooms._edges(f["outline"])
+                        )
+                        east = min(near[0][0], near[1][0]) > 28.6 and 2.9 > v or u > 32
+                        north = v > 12.9 and u > 10 or u > 9 and v > 14
+                        if gap < 0.7 and (east or north):
+                            seen += 1
+                            self.assertLess(gap, 0.18, (w["name"], round(u, 2), round(v, 2)))
+        self.assertGreater(seen, 10)
+
+    def test_the_studio_s_frame_stands_in_its_glass_front(self):
+        """The glass moved to the lobby's edge; its rails and its head hung in the middle of the
+        studio, 1.35 m behind it."""
+        f = self.floors[0]
+        (front,) = [w for w in f["walls"] if "studio_front_glazed" in w["name"]]
+        u = uv(front["path"][0])[0]
+        parts = [i for i in f["items"] if "studio_front_" in i["name"]]
+        self.assertEqual(len(parts), 5)
+        for i in parts:
+            self.assertAlmostEqual(middle(i["ring"])[0], u, delta=0.03, msg=i["name"])
+        (lid,) = [i for i in f["items"] if "studio_lid" in i["name"]]
+        self.assertGreater(max(uv(p)[0] for p in lid["ring"]), u - 0.12)
+
+    def standing(self, f):
+        """The boxes of the walls that stand on a floor, and its piers, as rings."""
+        keep = [k["ring"] for k in f["keep_out"]]
+        out = [s["ring"] for s in f["solids"]]
+        for w in rooms.met_runs(f):
+            for p in rooms.run_pieces(w, f["floor"], f["ceiling"], keep, rooms.shell(f)):
+                if p["z0"] < f["floor"] + 0.1:
+                    out.append([c[:2] for c in rooms.box(p)[:4]])
+        return out
+
+    def test_screens_and_cabinets_stand_against_a_wall(self):
+        """Three screens hung up to 0.55 m before their wall, in the air."""
+        for f, raw in zip(self.floors, self.raw, strict=True):
+            walls = self.standing(f) + [f["outline"]]
+            for s in raw["fitout"]:
+                if s["kind"] in ("display", "cabinet"):
+                    gap = min(
+                        build_indoor._seg_dist(*s["at"], a, b)
+                        for r in walls
+                        for a, b in rooms._edges(r)
+                    )
+                    self.assertLess(gap, 0.17, (s["kind"], [round(c, 2) for c in uv(s["at"])]))
+
+    def test_a_carpet_goes_up_to_the_wall(self):
+        """A strip of the bare floor showed along the walls of seven rooms on floor 2."""
+        f, raw = self.floors[1], self.raw[1]
+        walls = self.standing(f)
+        rugs = [s["ring"] for s in raw["fitout"] if s["kind"] == "rug" and "ring" in s]
+        for ring in rugs:
+            mid = middle(ring)
+            for a, b in rooms._edges(ring):
+                for t in (0.35, 0.65):
+                    u, v = uv([a[k] + (b[k] - a[k]) * t for k in (0, 1)])
+                    long = math.dist(a, b)
+                    n = ((uv(b)[1] - uv(a)[1]) / long, (uv(a)[0] - uv(b)[0]) / long)
+                    if (u - mid[0]) * n[0] + (v - mid[1]) * n[1] < 0:
+                        n = (-n[0], -n[1])
+                    out = [xy(u + n[0] * d, v + n[1] * d) for d in (0.04, 0.12, 0.2, 0.3)]
+                    if any(geom.inside(r, *p) for r in walls for p in out):
+                        held = any(geom.inside(r, *out[0]) for r in walls + rugs)
+                        self.assertTrue(held, (round(u, 2), round(v, 2)))
+
+    def test_a_carpet_goes_up_to_the_outer_wall(self):
+        """Under the windows of fourteen rooms the bare floor showed, up to 0.6 m wide."""
+        for f, raw in zip(self.floors, self.raw, strict=True):
+            held = self.standing(f)
+            for ring in (s["ring"] for s in raw["fitout"] if s["kind"] == "rug" and "ring" in s):
+                for a, b in rooms._edges(ring):
+                    pts = [[a[k] + (b[k] - a[k]) * t for k in (0, 1)] for t in (0.1, 0.5, 0.9)]
+                    n = ((b[1] - a[1]) / math.dist(a, b), (a[0] - b[0]) / math.dist(a, b))
+                    out = [[pts[1][k] + n[k] * e for k in (0, 1)] for e in (0.06, -0.06)]
+                    for c, d in rooms._edges(f["shell"]):
+                        turn = (b[0] - a[0]) * (d[1] - c[1]) - (b[1] - a[1]) * (d[0] - c[0])
+                        if abs(turn) < 0.03 * math.dist(a, b) * math.dist(c, d):
+                            gap = [build_indoor._seg_dist(*p, c, d) for p in pts]
+                            wall = any(geom.inside(w, *spot) for w in held for spot in out)
+                            bare = max(gap) < 0.7 and min(gap) > 0.1 and not wall
+                            self.assertFalse(bare, (f["name"], [round(x, 2) for x in uv(pts[1])]))
+
     def test_furniture_stands_in_no_wall(self):
         for f in self.floors:
             keep = [k["ring"] for k in f["keep_out"]]
             walls = [
                 p
                 for w in f["walls"]
-                for p in rooms.run_pieces(w, f["floor"], f["ceiling"], keep, f["inside"])
+                for p in rooms.run_pieces(w, f["floor"], f["ceiling"], keep, rooms.shell(f))
                 if p["z0"] < f["floor"] + 0.5
             ]
             for i in f["items"]:

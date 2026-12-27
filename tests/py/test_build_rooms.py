@@ -70,7 +70,16 @@ class Build(unittest.TestCase):
     def test_the_volume_reaches_the_top_of_the_shell_that_holds_it(self):
         self.assertEqual(self.out["volumes"][0]["y1"], 110.5)
         alone = build_rooms.area("t", PLAN, PLACES, [])
-        self.assertEqual(alone["volumes"][0]["y1"], 107.0)  # no shell: the highest ceiling
+        # no shell: past the highest ceiling, for the viewer lights only what faces down in a
+        # volume's top half metre, and the walls under the ceiling are lit too
+        self.assertEqual(alone["volumes"][0]["y1"], 107.0 + build_rooms.LID)
+
+    def test_the_volume_reaches_down_to_the_floor_of_a_hall_with_steps(self):
+        hall = dict(kind="auditorium", at=[5, 5], face=0, half_width=3, depth=8)
+        plan = [dict(PLAN[1], fitout=[hall]), PLAN[0]]
+        (vol,) = build_rooms.area("t", plan, PLACES, SHELL)["volumes"]
+        self.assertEqual(vol["y0"], 100.0 + build_rooms.auditorium.BOTTOM)
+        self.assertEqual(vol["levels"][0]["y"], 100.0)
 
     def test_rooms_carry_their_floor_level_building_and_unverified_flag(self):
         rooms = {r["name"]: r for r in self.out["rooms"]}
@@ -137,6 +146,8 @@ class Built(unittest.TestCase):
         walks += [((u, 12.5), (u, 14.5), 137.6) for u in (11.0, 12.35, 17.85, 21.15, 28.7)]
         walks += [((33.0, v), (34.84, v), 139.0) for v in (20.0, 31.0, 34.8)]  # to the shell
         walks += [((30.0, 41.0), (39.74, 41.0), 139.0), ((15.0, 41.0), (4.92, 41.0), 139.0)]
+        walks += [((30.0, 41.0), (39.74, 41.0), 142.6)]  # the studio's wall right under its ceiling
+        walks += [((-16.0, 30.0), (-4.0, 30.0), 136.7)]  # the Presentation Hall's lowest floor
         for (u0, v0), (u1, v1), z in walks:
             n = round(max(abs(u1 - u0), abs(v1 - v0)) / 0.02)
             for k in range(n + 1):

@@ -144,6 +144,17 @@ class MetRuns(unittest.TestCase):
         self.assertEqual(a["path"][0], [2.0, 10.0])
         self.assertEqual(b["path"][-1], [4.0, 7.0])
 
+    def test_a_run_goes_on_to_the_shell_past_the_inner_line(self):
+        square = lambda a, b: [[a, a], [b, a], [b, b], [a, b]]  # noqa: E731
+        run = {"name": "w", "path": [[5, 5], [9.6, 5]], "thickness": 0.2}
+        f = dict(floor=0.0, ceiling=3.0, inside=square(0, 9.7), walls=[run])
+        self.assertAlmostEqual(rooms.met_runs(f)[0]["path"][1][0], 9.7)
+        f["shell"] = square(0, 10)
+        met = rooms.met_runs(f)[0]
+        self.assertAlmostEqual(met["path"][1][0], 10)
+        piece = rooms.run_pieces(met, 0.0, 3.0, [], rooms.shell(f))[0]
+        self.assertAlmostEqual(piece["q"][0], 10)
+
     def test_a_passage_wider_than_a_door_stays_open(self):
         walls = [{"path": [(0, 5), (10, 5)]}, {"path": [(5, 0), (5, 4.0)]}]
         self.assertEqual(list(rooms.met_runs(_floor(walls))[1]["path"][-1]), [5, 4.0])
@@ -155,6 +166,17 @@ class MetRuns(unittest.TestCase):
         _, short, closed = rooms.met_runs(_floor(walls))
         self.assertEqual(list(short["path"][-1]), [5, 4.6])  # the next thing ahead is 5 m on
         self.assertIs(closed, room)
+
+
+class Base(unittest.TestCase):
+    def test_a_pier_has_a_base_round_it_whichever_way_its_ring_runs(self):
+        """The dark base along a wall stopped where a pier stands before it."""
+        ring = [(0, 0), (2, 0), (2, 1), (0, 1)]
+        for r in (ring, ring[::-1]):
+            base = rooms.pier_base(r, 0.015)
+            xs, ys = [p[0] for p in base], [p[1] for p in base]
+            for got, want in ((min(xs), -0.015), (max(xs), 2.015), (min(ys), -0.015)):
+                self.assertAlmostEqual(got, want)
 
 
 class Region(unittest.TestCase):
@@ -292,9 +314,9 @@ class CcomPlan(unittest.TestCase):
         for f in self.floors:
             keep = [k["ring"] for k in f["keep_out"]]
             for run in f["walls"]:
-                for p in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"]):
+                for p in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, rooms.shell(f)):
                     mid = ((p["p"][0] + p["q"][0]) / 2, (p["p"][1] + p["q"][1]) / 2)
-                    self.assertTrue(geom.inside(f["inside"], *mid), run["name"])
+                    self.assertTrue(geom.inside(rooms.shell(f), *mid), run["name"])
                     self.assertFalse(any(geom.inside(k, *mid) for k in keep), run["name"])
             built = [b for b in f["blocks"] if not b.get("open")]  # an open block is only a place
             for item in built + f["solids"]:

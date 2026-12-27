@@ -13,8 +13,11 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / "tools" / "places"), str(ROOT / "blender" / "scripted")]
 
 import build_indoor  # noqa: E402  (puts blender/scripted on the path)
+import court_steps  # noqa: E402
 import geom  # noqa: E402
+import layout  # noqa: E402
 import rooms  # noqa: E402
+import terrain  # noqa: E402
 from ccom import link  # noqa: E402
 from facade.lines import frame  # noqa: E402
 from indoors import bodies, floors, uv, walk, xy  # noqa: E402
@@ -171,6 +174,41 @@ class Link(unittest.TestCase):
         ]
         self.assertNotIn(None, cells)
         self.assertEqual(len({lab[c] for c in cells}), 1)
+
+    def test_no_old_ground_inside_a_building_pulls_on_the_terrace(self):
+        """The paving meets a neighbour's ground at the footprint's edge. Before the link's doors
+        that edge runs along walls: the old terrain behind them is no neighbour."""
+        lay = {"free_edges": []}
+        area = json.loads((AREAS / "quads" / "footprint.json").read_text())
+        for e in area["free_edges"]:
+            lay["free_edges"].append(geom.expand(e["ring"], True))
+        edge = json.loads((AREAS / "quads" / "edge_heights.json").read_text())
+        for v in (-18.5, -21, -23.8, -25.2):
+            x, y = xy(-19, v)
+            pull = [
+                s
+                for s in edge["samples"]
+                if math.dist((x, y), s[:2]) < terrain.REACH and layout.meets_neighbour(lay, *s[:2])
+            ]
+            self.assertEqual(pull, [], f"v {v}")
+
+    def test_the_terrace_comes_up_to_the_doors_without_a_bump(self):
+        """Level along the doors, just under their sill; behind that an even fall to the plaza."""
+        ground = json.loads((AREAS / "quads" / "college_front.json").read_text())
+        paving = next(s for s in ground["surfaces"] if s["name"] == "cf paving before the link")
+        self.assertIn("field", paving, "the raw scan stands higher than the sill, then dips")
+        level = court_steps.Field(ground["fields"][paving["field"]])
+
+        def at(u, v):
+            return float(level(*xy(u, v))[0])
+
+        for v in (-17.9, -19, -20, -21, -22, -23, -24, -25, -25.4):
+            line = [at(-18.3 - 0.5 * i, v) for i in range(21)]
+            for z in line[:3]:
+                self.assertTrue(TERRACE - 0.02 <= z <= TERRACE + 0.02, (v, round(z, 3)))
+            for a, b, c in zip(line, line[1:], line[2:], strict=False):
+                self.assertLess(abs(a - 2 * b + c), 0.006, (v, "a bump"))
+                self.assertLess(abs(a - b) / 0.5, 0.04, (v, "too steep"))
 
 
 if __name__ == "__main__":

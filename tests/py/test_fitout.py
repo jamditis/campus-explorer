@@ -233,6 +233,17 @@ class Auditorium(unittest.TestCase):
             gap = max(b - a for a, b in zip(xs, xs[1:], strict=False))
             self.assertGreater(gap, 0.9, f"row {k}: no aisle")
 
+    def test_the_side_walls_have_no_slot(self):
+        """Between two slanted bays the plain wall behind them showed as a white line."""
+        for side in (-1, 1):
+            spans = sorted(
+                (min(y for _x, y in p["ring"]), max(y for _x, y in p["ring"]))
+                for p in self.by["side_wall"]
+                if p["ring"][0][0] * side > 0
+            )
+            for (_a, end), (start, _b) in zip(spans, spans[1:], strict=False):
+                self.assertLessEqual(start, end + 1e-6)
+
     def test_the_whole_hall_stays_inside_its_walls(self):
         for p in self.parts:
             for x, y in p["ring"]:

@@ -3,10 +3,11 @@
 Reads every scripted interior plan (blender/scripted/<area>/interior.json, its rough entries made
 into floors by blender/scripted/rough.py) whose objects are in the published tiles, through the
 plan's own label rule (blender/scripted/rooms.py `labels`), so no Blender is needed. Each area with
-an interior gives one volume: the floor outline, from the lowest floor up to the top of the shell
-building that holds it (the highest ceiling when there is none), with the floor levels and the
-highest interior ceiling. The name comes from the viewer place within the outline or from the
-rough plan when the building marker is outside that part of the floor.
+an interior gives one volume: the floor outline, from the lowest floor (the foot of a hall whose
+rows step down) up to the top of the shell building that holds it (LID over the highest ceiling when
+there is none), with the floor levels and the highest interior ceiling. The name comes from the
+viewer place within the outline or from the rough plan when the building marker is outside that part
+of the floor.
 
 Coordinates are written in the viewer frame: x east, y up, z = -model y, metres.
 
@@ -26,6 +27,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SCRIPTED = ROOT / "blender" / "scripted"
 sys.path.insert(0, str(SCRIPTED))
 
+import auditorium  # noqa: E402
 import layout  # noqa: E402
 import rooms  # noqa: E402
 import rough  # noqa: E402
@@ -50,6 +52,12 @@ def exported(floors, names):
 
 # The university's own short names (Joe's usage and the building's signs), for search
 SHORT = {"College of Communication and Media": "CCOM"}
+
+
+# The viewer lights only what faces down in a volume's top half metre (rooms-math.js interiorLit:
+# above it lie roofs). Without a shell the volume ends this far over the ceiling, so that the walls
+# are lit up to it.
+LID = 0.5
 
 
 def wall(outline, inner):
@@ -80,6 +88,12 @@ def _view(ring):
     return [[round(p[0], 2), round(-p[1], 2) + 0.0] for p in ring]
 
 
+def _lowest(f):
+    """A floor's height, or that of the foot of a hall whose rows step down from it."""
+    hall = any(s["kind"] == "auditorium" for s in f.get("fitout", []))
+    return round(f["floor"] + (auditorium.BOTTOM if hall else 0), 2)
+
+
 def area(name, floors, places, buildings, short=SHORT, rough_plan=False, part_of=None):
     """Volume and rooms of one area's interior plan (`floors`: the plan's `interiors` list).
 
@@ -106,8 +120,8 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False, part_of
         building=building,
         short=short.get(building, ""),
         ring=_view(outline),
-        y0=floors[0]["floor"],
-        y1=max(tops) if tops else max(f["ceiling"] for f in floors),
+        y0=min(_lowest(f) for f in floors),
+        y1=max(tops) if tops else max(f["ceiling"] for f in floors) + LID,
         ceiling=max(f["ceiling"] for f in floors),
         levels=[dict(floor=n, y=y) for n, y in sorted({(f["level"], f["floor"]) for f in floors})],
         # closed blocks (stair and lift cores): nobody stands inside one (rooms-math.js standY)
