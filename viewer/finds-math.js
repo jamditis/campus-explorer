@@ -7,7 +7,7 @@ export const LEAVE = 1.4;
 /** ...but no more than this many metres past its radius: a wide find's moment does not follow the walker 30 m on. */
 export const LEAVE_MAX = 12;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink'];
+export const MOMENTS = ['bell', 'hawk', 'piano', 'field-night', 'rink'];
 
 /** The places of finds.json that answer a walker: an id, a spot on the ground, a radius and a moment finds.js knows. */
 export function parseFinds(json) {
@@ -50,22 +50,6 @@ export function nearestDistance(finds, x, z) {
 }
 
 /**
- * The partials of one bell strike, our own: a minor-third church bell's hum, prime, tierce, quint and nominal
- * with their usual ratios to the prime, each with a gain and a decay time in seconds.
- */
-export function bellPartials(prime) {
-  return [
-    { f: prime * 0.5, gain: 0.5, decay: 6 },   // hum
-    { f: prime, gain: 0.7, decay: 4 },         // prime
-    { f: prime * 1.2, gain: 0.45, decay: 3 },  // tierce (minor third)
-    { f: prime * 1.5, gain: 0.25, decay: 2.2 },// quint
-    { f: prime * 2, gain: 0.35, decay: 1.6 },  // nominal
-    { f: prime * 2.5, gain: 0.12, decay: 0.9 },
-    { f: prime * 3.01, gain: 0.08, decay: 0.6 },
-  ];
-}
-
-/**
  * A hawk's circle over a find: the position after `t` seconds on a circle of `radius` metres, `height` metres up,
  * one turn in `period` seconds from the angle `phase` (radians from +x toward +z), with a slow rise and fall so the soaring reads as a thermal. Banked into the turn.
  */
@@ -81,37 +65,6 @@ export function hawkPose(t, { radius = 50, height = 50, period = 26, phase = 0 }
 export function duskLevel(elevation) {
   const t = Math.min(1, Math.max(0, (4 - elevation) / 6));
   return t * t * (3 - 2 * t);
-}
-
-/** Frequency of a MIDI note, A4 = 69 = 440 Hz. */
-export function midiHz(n) {
-  return 440 * 2 ** ((n - 69) / 12);
-}
-
-/** Metres of one walking step: footsteps sound once per step walked. */
-export function stepLength() {
-  return 0.75;
-}
-
-const SCALES = [[0, 2, 4, 5, 7, 9, 11, 12], [0, 2, 3, 5, 7, 8, 11, 12]]; // major, harmonic minor
-const ROOTS = [60, 62, 57, 64, 55, 59]; // C4, D4, A3, E4, G3, B3
-
-/**
- * The notes of practice run `i`: [midi, seconds, velocity] triples. Runs go round a small cycle: a scale up and down
- * in one key, the same with a stumble and a restart, then a broken chord, each in the next key of ROOTS.
- */
-export function practiceNotes(i) {
-  const root = ROOTS[Math.floor(i / 3) % ROOTS.length], scale = SCALES[Math.floor(i / 3) % 2];
-  const kind = i % 3;
-  const up = scale.map(d => root + d), run = [...up, ...up.slice(0, -1).reverse()];
-  if (kind === 0) return run.map((m, k) => [m, 0.26, 0.55 + 0.1 * Math.sin(k)]);
-  if (kind === 1) {
-    // a slip on the fifth note, a breath, and the run again from the top, a little slower
-    const slip = [...up.slice(0, 4), up[4] + 1].map(m => [m, 0.26, 0.55]);
-    return [...slip, [up[4] + 1, 0.5, 0], ...run.map(m => [m, 0.3, 0.5])];
-  }
-  const chord = [0, 2, 4, 7].map(k => up[k]);
-  return [...chord, ...chord.slice(0, -1).reverse(), ...chord].map(m => [m, 0.22, 0.5]);
 }
 
 /**

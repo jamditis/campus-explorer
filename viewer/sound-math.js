@@ -1,5 +1,5 @@
 // Pure. The ambient sound: which loops are heard and how loud, by season, sun, height and place; the single calls; what
-// walls do to the sound outside; the echo of a room; footsteps. viewer/sound.js, sound-life.js and sound-walk.js play it;
+// walls do to the sound outside. viewer/sound.js, sound-life.js and sound-walk.js play it;
 // docs/VIEWER.md "Ambient sound" explains the mix.
 
 /** The loops in viewer/sound/ that play outdoors. Which of them are heard follows the season, the sun and the place. */
@@ -91,15 +91,15 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
 }
 
 /**
- * Gain of the layers inside, and of the air of a room (`tone`, made in the browser). People are heard in the hours
+ * Gain of the layers inside. People are heard in the hours
  * when the buildings are open: far off in every room, close by in a lobby. UNVERIFIED levels.
  * @param {{ indoors: boolean, area?: number, hour?: number, weekday?: number }} at floor area of the room in square
  *   metres, hour of the day, day of the week (0: Sunday)
  */
 export function indoorGains({ indoors, area = 0, hour = 12, weekday = 1 }) {
-  if (!indoors) return { hall: 0, lobby: 0, tone: 0 };
+  if (!indoors) return { hall: 0, lobby: 0 };
   const busy = smoothstep(7, 9.5, hour) * (1 - smoothstep(20, 22.5, hour)) * (weekday === 0 || weekday === 6 ? 0.35 : 1);
-  return { hall: 0.05 + 0.3 * busy, lobby: 0.34 * busy * smoothstep(60, 220, area), tone: 0.05 };
+  return { hall: 0.05 + 0.3 * busy, lobby: 0.34 * busy * smoothstep(60, 220, area) };
 }
 
 /**
@@ -113,35 +113,10 @@ export function muffled({ indoors, roof = false, walls = 0, door = 0 }) {
 /** The gain and the low-pass frequency (Hz) of the sound outside for `muffled`. */
 export const throughWalls = m => ({ gain: 1 - 0.72 * m, hertz: 20000 * (420 / 20000) ** m });
 
-/** Size of the room round the walker from the distances to its walls (metres; none hit: null) and its height. */
-export function roomSize(walls, height) {
+/** Size of the room round the walker from the distances to its walls (metres; none hit: null). */
+export function roomSize(walls) {
   const r = walls.map(d => Math.min(25, d ?? 25)), area = Math.PI * (r.reduce((a, d) => a + d * d, 0) / (r.length || 1));
-  return { area, volume: area * height, closed: walls.filter(d => d != null && d < 25).length / (walls.length || 1) };
-}
-
-/**
- * The echo of a place: seconds until it is gone (60 dB) and its share beside the direct sound. A larger room rings
- * longer, carpet and cushions take it away, the open air gives a little back from the buildings.
- */
-export function echoOf({ indoors, roof = false, volume = 0, soft = false }) {
-  if (!indoors && !roof) return { name: 'open', seconds: 1.5, wet: 0.05 };
-  const [name, seconds] = volume < 110 ? ['small', 0.35] : volume < 900 ? ['room', 0.7] : ['hall', 1.5];
-  return { name: soft ? `${name}, soft` : name, seconds: soft ? seconds * 0.45 : seconds, wet: soft ? 0.08 : 0.22 };
-}
-
-/** Fill `channels` with a room's echo: noise that dies away over `seconds` and gets duller as it does. */
-export function fillEcho(channels, rate, seconds, random = Math.random) {
-  for (const d of channels) {
-    let low = 0, sum = 0;
-    for (let i = 0; i < d.length; i++) {
-      const t = i / rate / seconds, open = 0.75 * Math.exp(-2.5 * t) + 0.08;
-      low += open * (random() * 2 - 1 - low);
-      d[i] = low * 10 ** (-3 * t);
-      sum += d[i] * d[i];
-    }
-    const k = 1 / Math.sqrt(sum || 1);
-    for (let i = 0; i < d.length; i++) d[i] *= k; // the same loudness whatever its length
-  }
+  return { area, closed: walls.filter(d => d != null && d < 25).length / (walls.length || 1) };
 }
 
 /**
@@ -178,44 +153,6 @@ export function pickCall(calls, r) {
 
 /** Seconds until the next call: short on a spring morning, long in winter and at night. `r` from 0 to 1. */
 export const callGap = (calls, r) => (0.5 + r) * Math.min(45, 16 / Math.max(0.1, calls.reduce((a, c) => a + c.weight, 0)));
-
-/** The kind of ground a foot meets, from the material's category and name (cat.js). `white`: how much snow lies. */
-export function surfaceOf({ cat = '', mat = '' } = {}, { white = 0, wet = 0, indoors = false } = {}) {
-  if (!indoors && white > 0.45) return 'snow';
-  if (/carpet|rug/i.test(mat)) return 'carpet';
-  if (/gravel|ballast/i.test(mat) || cat === 'gravel') return 'gravel';
-  if (/grass|lawn|terrain|skirt/i.test(cat + mat) || cat === 'mulch') return 'grass';
-  if (cat === 'turf' || cat === 'track') return 'carpet';
-  if (cat === 'wood') return 'wood';
-  if (!indoors && wet > 0.5) return 'wet';
-  return indoors ? 'floor' : 'stone';
-}
-
-/**
- * The bursts of noise that make one step on a surface: [seconds after the foot, length, level, band-pass Hz, Q].
- * UNVERIFIED values. Steps in snow are a recording (viewer/sound/snow).
- */
-export const STEPS = {
-  stone: [[0, 0.018, 0.5, 1900, 0.9], [0, 0.05, 0.55, 150, 0.9], [0.085, 0.03, 0.16, 2600, 0.7]],
-  floor: [[0, 0.012, 0.6, 2500, 1.1], [0, 0.045, 0.5, 190, 1], [0.08, 0.022, 0.18, 3200, 0.8]],
-  wet: [[0, 0.02, 0.45, 1700, 0.8], [0, 0.05, 0.5, 150, 0.9], [0.015, 0.12, 0.22, 4800, 0.6], [0.09, 0.07, 0.12, 5600, 0.7]],
-  wood: [[0, 0.02, 0.4, 900, 1.2], [0, 0.08, 0.7, 120, 1.6], [0.09, 0.03, 0.14, 1500, 0.8]],
-  carpet: [[0, 0.06, 0.4, 130, 0.8], [0.01, 0.07, 0.06, 900, 0.5]],
-  grass: [[0, 0.09, 0.16, 2400, 0.4], [0.05, 0.12, 0.12, 4200, 0.4], [0, 0.06, 0.3, 110, 0.8]],
-  gravel: [[0, 0.05, 0.4, 2800, 0.5], [0.04, 0.07, 0.35, 3900, 0.5], [0.1, 0.05, 0.2, 2300, 0.5], [0, 0.05, 0.3, 130, 0.8]],
-};
-
-/** Where steps begin in a recording of someone walking: sample indices of its swells, at least `gap` seconds apart. */
-export function onsets(data, rate, gap = 0.35) {
-  const n = Math.max(1, Math.round(rate * 0.02)), level = [];
-  for (let i = 0; i + n <= data.length; i += n) { let s = 0; for (let k = i; k < i + n; k++) s += data[k] * data[k]; level.push(Math.sqrt(s / n)); }
-  const loud = [...level].sort((a, b) => a - b)[Math.floor(level.length * 0.8)] ?? 0, out = [];
-  let last = -Infinity;
-  for (let i = 1; i < level.length; i++) {
-    if (level[i] > loud && level[i - 1] <= loud && (i - last) * n >= gap * rate) { out.push(Math.max(0, (i - 1) * n)); last = i; }
-  }
-  return out;
-}
 
 /**
  * The part of a decoded loop to repeat: skips the silent samples an encoder adds at either end (AAC priming,

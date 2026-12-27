@@ -60,10 +60,19 @@ BEDS = {
         24,
     ),
     "train": (IA + "aporee_50783_57917/03Train3.mp3", 344.4, 5.6, (40, 1700), 24),
+    "rain": (IA + "aporee_58354_66946/HeavyRain20221003201957.mp3", 90.0, 30.0, (90, None), 32),
+    "crowd": (
+        IA + "aporee_65154_75249/football20240903162614.mp3",
+        29.2,
+        17.5,
+        (180, 3500),
+        24,
+    ),
+    "rink": (IA + "aporee_64255_74139/PatinoirePteMatchHockey.mp3", 18.0, 40.0, (120, 5000), 24),
 }
 
 # name: (source, [(from second, length), ...], (high-pass, low-pass) in Hz,
-#        noise gate floor in dB or None)
+#        noise gate floor in dB or None, (fade in, fade out) in seconds when not 0.03)
 CLIPS = {
     "robin": (
         NPS + "imr/avElement/yell-YELLAMRO20160506SM3.mp3",
@@ -100,7 +109,45 @@ CLIPS = {
     "killdeer": (NPS + "nri/avElement/nri-KILLDEER1.mp3", [(0.05, 3.4)], (1800, None), 10),
     "owl": (IA + "aporee_33635_38699/16092802.mp3", [(88.8, 3.0), (205.7, 2.6)], (290, 470), 14),
     "arrival": (IA + "aporee_50783_57917/03Train3.mp3", [(333.0, 25.0)], (60, None), None),
-    "snow": (IA + "aporee_26153_30236/snowwalkchewstreet.flac", [(37.0, 18.0)], (500, None), None),
+    # near, at a middle distance, far off: weather-sound.js takes one by the distance of a strike
+    "thunder": (
+        IA + "aporee_28772_33142/MKEStorm201507180748.mp3",
+        [(47.9, 24.0)],
+        (25, None),
+        None,
+        (0.02, 9.0),
+    ),
+    "roll": (NPS + "nri/avElement/nri-Thunder.mp3", [(2.2, 26.0)], (25, 1800), None, (0.3, 9.0)),
+    "rumble": (
+        NPS + "imr/avElement/yell-Thunderandbirds140704.mp3",
+        [(8.0, 20.0), (146.0, 20.0)],
+        (25, 900),
+        None,
+        (2.0, 8.0),
+    ),
+    "bell": (
+        IA + "aporee_26438_30528/HassBellTower.mp3",
+        [(74.9, 5.5)],
+        (180, 4500),
+        14,
+        (0.03, 3.5),
+    ),
+    "hawk": (
+        IA + "ecolore-hamont-bioacoustic-observation-3924/hamont-bioacoustic-observation-3924.flac",
+        [(15.35, 1.7), (7.9, 1.5)],
+        (1500, 8000),
+        8,
+        (0.1, 0.4),
+    ),
+    "piano": (
+        IA
+        + "OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg"
+        + "%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",
+        [(0.9, 73.0)],
+        (60, None),
+        None,
+        (0.03, 1.0),
+    ),
     "door": (
         IA + "aporee_22827_26494/MuseumFolkwangEingangDoopelturen.mp3",
         [(15.42, 1.0), (23.38, 1.1), (106.9, 1.0), (16.6, 1.0), (98.85, 1.0), (111.0, 1.0)],
@@ -179,13 +226,12 @@ def loop(x, length, fade):
     return out
 
 
-def edges(x, seconds=0.03):
-    """`x` faded in and out."""
-    k = int(seconds * RATE)
-    ramp = np.sin(np.linspace(0, np.pi / 2, k)) ** 2
+def edges(x, fade_in=0.03, fade_out=0.03):
+    """`x` faded in and out over so many seconds."""
     x = x.copy()
-    x[:k] *= ramp
-    x[-k:] *= ramp[::-1]
+    for part, seconds in ((x, fade_in), (x[::-1], fade_out)):
+        k = min(int(seconds * RATE), len(x))
+        part[:k] *= np.sin(np.linspace(0, np.pi / 2, k)) ** 2
     return x
 
 
@@ -240,16 +286,20 @@ def main():
         x = band(read(fetch(url, args.src), start, length + fade + 0.1), *cut)
         write(name, level(loop(x, length, fade), -20), kbit)
     table = OUT / "clips.json"
-    clips = json.loads(table.read_text()) if table.exists() else {}
+    old = json.loads(table.read_text()) if table.exists() else {}
+    clips = {name: takes for name, takes in old.items() if name in CLIPS}
     for name in (n for n in CLIPS if n in wanted):
-        url, takes, cut, floor = CLIPS[name]
+        url, takes, cut, floor, *fades = CLIPS[name]
         path, parts, at, clips[name] = fetch(url, args.src), [np.zeros(int(GAP * RATE))], GAP, []
         for start, length in takes:
             before = min(start, 1.5)
             x = band(read(path, start - before, length + before + 1.5), *cut)
             x = x if floor is None else gate(x, floor)
             x = x[int(before * RATE) :][: int(length * RATE)]
-            parts += [edges(level(x, -16, 0.05)), np.zeros(int(GAP * RATE))]
+            parts += [
+                edges(level(x, -16, 0.05), *(fades[0] if fades else ())),
+                np.zeros(int(GAP * RATE)),
+            ]
             clips[name].append([round(at, 3), round(len(x) / RATE, 3)])
             at += len(x) / RATE + GAP
         write(name, np.concatenate(parts), 32)

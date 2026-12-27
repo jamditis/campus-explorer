@@ -1,0 +1,44 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+globalThis.matchMedia = () => ({ matches: true }); // reduced motion: the hawk's shape stays out, its call does not
+const { createMoments } = await import('../viewer/finds-moments.js');
+
+/** The ambient sound as far as the moments use it: which recordings are asked for, what plays and what has stopped. */
+function stage(elevation = -10) {
+  const param = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } }), played = [], loops = [], ctx = { currentTime: 0 };
+  const node = more => ({ context: ctx, connect: n => n, disconnect() {}, ...more });
+  Object.assign(ctx, { createGain: () => node({ gain: param() }), createBiquadFilter: () => node({ frequency: param() }), createBufferSource() { const s = node({ start() { played.push(s); }, stop() { s.stopped = true; } }); return s; } });
+  const sound = {
+    state: 'playing', context: ctx, output: node(), async clip(name) { return { buf: name, takes: [[0, 5]] }; },
+    async loop(name) { const run = { name, gain: node({ gain: param() }), stop() { run.stopped = true; } }; loops.push(run); return run; },
+  };
+  const app = { THREE: { Vector3: class {} }, sound, sun: { elevation }, world: { profile: 'full' }, scene: { traverse() {} }, invalidate() {}, on: () => () => {} };
+  return { app, sound, played, loops, moments: createMoments(app) };
+}
+const soon = () => new Promise(r => setImmediate(r)), at = moment => ({ id: moment, moment, x: 0, z: 0, r: 20 });
+
+test('each moment plays its own recording, and none before the sound is on', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-27T17:00:00Z') }); // noon in Montclair
+  for (const moment of ['bell', 'piano', 'hawk']) {
+    const s = stage(), stop = s.moments.start(at(moment)); await soon(); assert.deepEqual(s.played.map(p => p.buffer), [moment]); stop();
+    const off = stage(); off.sound.state = 'off'; const end = off.moments.start(at(moment)); await soon(); assert.deepEqual(off.played, [], `${moment} with the sound off`); end();
+  }
+  const s = stage(), stop = s.moments.start(at('rink')); await soon(); t.mock.timers.tick(250); assert.equal(s.loops[0].name, 'rink'); assert.ok(s.loops[0].gain.gain.value > 0); assert.equal(s.loops.length, 1);
+  stop(); t.mock.timers.tick(3000); assert.ok(s.loops[0].stopped, 'it stops when the walker has left');
+});
+test('the crowd is heard at the field by night, not by day, with the lamps of the model or without', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+  for (const [elevation, heard] of [[-10, true], [30, false]]) {
+    const s = stage(elevation), stop = s.moments.start(at('field-night')); await soon(); t.mock.timers.tick(250); await soon(); t.mock.timers.tick(250);
+    assert.equal((s.loops[0]?.gain.gain.value ?? 0) > 0.1, heard); stop();
+  }
+});
+test('a loop that comes when the walker has left does not run on', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
+  const s = stage(), stop = s.moments.start(at('rink')); stop(); await soon(); assert.ok(s.loops[0].stopped);
+});
+test('nobody is at the piano at night', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-28T04:00:00Z') });
+  const s = stage(), stop = s.moments.start(at('piano')); await soon(); assert.deepEqual(s.played, []); stop();
+});

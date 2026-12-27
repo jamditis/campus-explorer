@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync, existsSync } from 'node:fs';
+import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import {
-  layerGains, roadDistance, streetSegments, loopBounds, joinSeam, smoothstep, season, indoorGains, muffled, throughWalls, roomSize, echoOf, fillEcho,
-  CALLS, callsNow, pickCall, callGap, surfaceOf, STEPS, onsets, LAYERS, PONDS, pondDistance, loudestTrain,
+  layerGains, roadDistance, streetSegments, loopBounds, joinSeam, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
+  CALLS, callsNow, pickCall, callGap, LAYERS, PONDS, pondDistance, loudestTrain,
 } from '../viewer/sound-math.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
@@ -47,7 +47,7 @@ test('nature layers fade with height; wind rises', () => {
 });
 
 test('people are heard inside while the buildings are open, the crowd only in a large room', () => {
-  assert.deepEqual(indoorGains({ indoors: false, area: 500, hour: 12 }), { hall: 0, lobby: 0, tone: 0 });
+  assert.deepEqual(indoorGains({ indoors: false, area: 500, hour: 12 }), { hall: 0, lobby: 0 });
   const noon = indoorGains({ indoors: true, area: 400, hour: 12 }), office = indoorGains({ indoors: true, area: 14, hour: 12 }), night = indoorGains({ indoors: true, area: 400, hour: 3 });
   assert.ok(noon.lobby > 0.3 && office.lobby === 0 && office.hall > 0.2 && night.lobby === 0 && night.hall < 0.1);
   assert.ok(indoorGains({ indoors: true, area: 400, hour: 12, weekday: 0 }).lobby < 0.5 * noon.lobby);
@@ -59,15 +59,9 @@ test('walls dull what is outside, an open door lets some of it in, a canopy hard
   near(throughWalls(0).hertz, 20000); near(throughWalls(1).hertz, 420, 1e-3); assert.ok(throughWalls(1).gain < 0.3 && throughWalls(0).gain === 1);
 });
 
-test('a larger room rings longer, carpet shortens it', () => {
-  const office = roomSize([2, 2, 2, 2], 2.7), lobby = roomSize([12, 9, 14, null], 7);
-  near(office.area, Math.PI * 4); assert.equal(office.closed, 1); assert.equal(lobby.closed, 0.75);
-  const seconds = more => echoOf({ indoors: true, ...more }).seconds;
-  assert.ok(seconds({ volume: office.volume }) < seconds({ volume: 400 }) && seconds({ volume: 400 }) < seconds({ volume: lobby.volume }));
-  assert.ok(seconds({ volume: 400, soft: true }) < 0.5 * seconds({ volume: 400 })); assert.equal(echoOf({ indoors: false }).name, 'open');
-  const d = new Float32Array(4000); let k = 1; fillEcho([d], 4000, 1, () => (k = (k * 16807) % 2147483647) / 2147483647);
-  const e = (a, b) => d.slice(a, b).reduce((s, v) => s + v * v, 0);
-  near(e(0, 4000), 1, 1e-3); assert.ok(e(0, 1000) > 50 * e(2000, 3000), 'it dies away');
+test('the size of a room comes from its walls', () => {
+  const office = roomSize([2, 2, 2, 2]), lobby = roomSize([12, 9, 14, null]);
+  near(office.area, Math.PI * 4); assert.equal(office.closed, 1); assert.equal(lobby.closed, 0.75); assert.ok(lobby.area > office.area);
 });
 
 test('the calls of the moment: by day, sun and place, never indoors, from high up or in heavy rain', () => {
@@ -82,26 +76,19 @@ test('the calls of the moment: by day, sun and place, never indoors, from high u
   assert.ok(callGap(list, 0.5) < callGap(winter, 0.5) && callGap(winter, 1) <= 67.5 && callGap(list, 0) > 1.5);
 });
 
-test('a step sounds of what the foot meets', () => {
-  const on = (cat, mat, more) => surfaceOf({ cat, mat }, more);
-  assert.equal(on('concrete', 'SW_concrete'), 'stone'); assert.equal(on('concrete', 'x', { wet: 1 }), 'wet'); assert.equal(on('concrete', 'x', { white: 1 }), 'snow');
-  assert.equal(on('grass', 'SW_lawn'), 'grass'); assert.equal(on('', 'SW_carpet_navy', { indoors: true }), 'carpet'); assert.equal(on('stone', 'SW_terrazzo', { indoors: true, white: 1, wet: 1 }), 'floor');
-  assert.equal(on('wood', 'SW_wood_stage', { indoors: true }), 'wood'); assert.equal(on('gravel', ''), 'gravel'); assert.equal(on(undefined, undefined), 'stone');
-  for (const kind of ['stone', 'floor', 'wet', 'wood', 'carpet', 'grass', 'gravel']) assert.ok(STEPS[kind].length >= 2, kind);
-});
-
-test('the steps in a recording are found, not the pauses', () => {
-  const rate = 1000, d = new Float32Array(5000).map((_, i) => (i % 700 >= 300 && i % 700 < 420 ? 0.8 : 0.01) * (i % 2 ? 1 : -1)), at = onsets(d, rate);
-  assert.equal(at.length, 7); for (const [i, a] of at.entries()) near(a, 300 + 700 * i, 25);
+test('every sound is a recording: the viewer makes none itself', () => {
+  const dir = new URL('../viewer/', import.meta.url);
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /createOscillator|OscillatorNode|\.createBuffer\(|new AudioBuffer\(/, f);
 });
 
 test('every loop and clip is there in both formats, and every call has takes inside its file', () => {
   const dir = new URL('../viewer/sound/', import.meta.url), clips = JSON.parse(readFileSync(new URL('clips.json', dir)));
-  for (const name of [...LAYERS, 'train', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
+  for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
   for (const c of CALLS) assert.ok(clips[c.name]?.length && clips[c.name].every(([a, s]) => a > 0 && s > 0.5), c.name);
+  for (const name of ['thunder', 'roll', 'rumble', 'bell', 'piano', 'hawk', 'arrival']) assert.ok(clips[name]?.length, name);
   assert.equal(clips.door.length % 2, 0, 'as many doors that open as doors that shut');
   const credits = readFileSync(new URL('CREDITS.md', dir), 'utf8');
-  for (const name of [...LAYERS, 'train', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
+  for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
 });
 
 test('traffic rises near a street and is quieter at night', () => {

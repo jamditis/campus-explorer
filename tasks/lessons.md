@@ -167,3 +167,8 @@ Rules learned from corrections. Read at the start of a session.
 
 - **Correction (Joe, on PR #621, [record](https://github.com/jamditis/campus-explorer/pull/622#issuecomment-7919417772)):** "I only answer questions via auq". I had again ended a report with a question in plain text, a rule this file has held since 2026-12-09; I had not read this file at the start of the session.
 - **Rule:** read `tasks/lessons.md` whole at the start of every session, before the first report to Joe, and check each report against it.
+
+## Sound is recorded, not made (2026-12-27)
+
+- **Correction (Joe, 27 December 2026, recorded in #721):** the footsteps that I had cut and mixed by meter sounded wrong at once to a person who listened, and no footsteps were asked for. Sounds must be real, natural recordings in the public domain or under Creative Commons.
+- **Rule:** no sound from oscillators or noise, and no sound that nobody asked for. I cannot hear: a spectrogram shows clicks, words and levels, not whether a sound is right, so Joe gets a clip of every new sound to listen to.
