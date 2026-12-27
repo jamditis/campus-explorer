@@ -1,6 +1,6 @@
 {
  "zone": "ccom_interior",
- "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (toilets, the way to the next building, a stage door), which is not drawn. No room is given a use in words. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The room 1000 block (south-west stair, two lifts) lies inside Morehead Hall's shell in the main model and is not built.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs; its front to the corridor is a guess. 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).",
+ "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (toilets, the way to the next building, a stage door), which is not drawn. No room is given a use in words. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The room 1000 block (south-west stair, two lifts) lies inside Morehead Hall's shell in the main model and is not built.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs; its front to the corridor is a guess. 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).",
  "interiors": [
   {
    "name": "CCOM_F1",
@@ -68,8 +68,8 @@
      "ring": [
       [-24.633, -12.434],
       [-12.535, -15.375],
-      [-7.883, 3.768],
-      [-19.957, 6.806]
+      [-7.481, 5.42],
+      [-19.579, 8.36]
      ],
      "objects": "the newsroom studio as the main model has it: studio floor, ceiling, lighting grid, set, anchor desk, U desks, cameras, video wall, bay and south walls and glazing (adopt.json as_is), and its north and south walls (newsroom_walls)",
      "why": "room 1002 (the studio) as the main model has it, up to the office stack's glass front at building u -8.5 (floor 1 sign); its back offices and mezzanine are left out and the stack is built here"
@@ -77,15 +77,15 @@
     {
      "name": "atrium_T1",
      "ring": [
-      [-19.21, 8.271],
+      [-19.579, 8.361],
       [-2.623, 4.239],
       [-2.533, 4.609],
       [-2.193, 4.526],
       [-0.164, 4.619],
       [2.772, 16.698],
-      [-15.137, 21.05],
-      [-15.987, 17.552],
-      [-16.901, 17.774]
+      [-13.825, 20.731],
+      [-14.675, 17.233],
+      [-17.27, 17.864]
      ],
      "objects": "the lobby over two floors: its stair, platforms, bridge, walls and lights are items, rails and writing of floor 1; benches, bins, sprinklers and the lights at the red wall come from the main model",
      "why": "the two-storey lobby, up to the wood wall and the vMix studio's glass front; the hallway east of it (building u -1.3) is built from the signs"
@@ -552,7 +552,7 @@
     {
      "name": "SW_CCOM_F1_lobby_N_UNVERIFIED",
      "path": [
-      [-15.322, 21.219],
+      [-13.913, 20.877],
       [2.557, 16.873]
      ],
      "thickness": 0.2,
@@ -568,27 +568,19 @@
     {
      "name": "SW_CCOM_F1_studio_front_glazed_UNVERIFIED",
      "path": [
-      [-16.052, 17.794],
-      [-15.249, 21.098]
+      [-14.74, 17.475],
+      [-13.937, 20.779]
      ],
      "thickness": 0.06,
      "glazed": true,
      "openings": [
       {
-       "at": [-15.816, 18.766],
-       "to": [-15.438, 20.321],
+       "at": [-14.504, 18.447],
+       "to": [-14.126, 20.002],
        "leaf": "left",
        "head": 2.3
       }
      ]
-    },
-    {
-     "name": "SW_CCOM_F1_studio_E_UNVERIFIED",
-     "path": [
-      [-15.202, 21.292],
-      [-15.024, 22.021]
-     ],
-     "thickness": 0.2
     },
     {
      "name": "SW_CCOM_F1_hall_way_W_UNVERIFIED",
@@ -652,7 +644,10 @@
      ],
      "z0": 137.15,
      "z1": 137.55,
-     "unverified": "level 137.40 from the main model's newsroom and corridor floors"
+     "unverified": "level 137.40 from the main model's newsroom and corridor floors",
+     "under": [
+      "newsroom"
+     ]
     },
     {
      "name": "SW_CCOM_F1_slab_notch_UNVERIFIED",
@@ -694,7 +689,8 @@
      "z1": 137.55,
      "under": [
       "atrium_T1",
-      "east_bay"
+      "east_bay",
+      "newsroom"
      ],
      "kind": "stone",
      "colour": "#dad7d0",
@@ -832,10 +828,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_UNVERIFIED",
      "ring": [
-      [-18.487, 8.198],
+      [-16.037, 7.602],
       [-7.458, 5.517],
-      [-7.449, 5.556],
-      [-18.477, 8.237]
+      [-7.448, 5.557],
+      [-16.027, 7.642]
      ],
      "z0": 137.55,
      "z1": 145.9,
@@ -846,10 +842,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_mullions_UNVERIFIED",
      "ring": [
-      [-18.547, 8.161],
-      [-18.45, 8.137],
-      [-18.417, 8.273],
-      [-18.514, 8.297]
+      [-16.097, 7.566],
+      [-16.0, 7.542],
+      [-15.967, 7.678],
+      [-16.064, 7.702]
      ],
      "z0": 137.55,
      "z1": 145.9,
@@ -857,17 +853,17 @@
      "colour": "#6e1d22",
      "unverified": "red mullions, spacing by eye, Joe's ledge photo",
      "repeat": {
-      "count": 10,
+      "count": 8,
       "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_glass_panels_UNVERIFIED",
      "ring": [
-      [-17.172, 7.971],
-      [-16.083, 7.706],
-      [-16.078, 7.726],
-      [-17.168, 7.99]
+      [-14.722, 7.376],
+      [-13.633, 7.111],
+      [-13.628, 7.131],
+      [-14.718, 7.395]
      ],
      "z0": 141.95,
      "z1": 143.0,
@@ -875,17 +871,17 @@
      "colour": "#f1efe9",
      "unverified": "Joe's photo 04 (#255), by eye: six white banners (Montclair News Lab, WMSC, Hawk Communications, The Montclarion, Hawk+, Red Hawk Sports Network) over the doors, bays 1 to 6; the band under the floor 2 transom is clear glass",
      "repeat": {
-      "count": 6,
+      "count": 4,
       "step": [1.225, -0.298, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_newsroom_banner_strips_UNVERIFIED",
      "ring": [
-      [-17.17, 7.981],
-      [-16.081, 7.716],
-      [-16.076, 7.736],
-      [-17.166, 8.0]
+      [-14.72, 7.386],
+      [-13.631, 7.121],
+      [-13.626, 7.141],
+      [-14.716, 7.405]
      ],
      "z0": 141.95,
      "z1": 142.12,
@@ -893,7 +889,7 @@
      "colour": "#c8232c",
      "unverified": "Joe's photo 04 (#255), by eye: the red college strip along the foot of each banner",
      "repeat": {
-      "count": 6,
+      "count": 4,
       "step": [1.225, -0.298, 0.0]
      }
     },
@@ -936,10 +932,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_west_low_UNVERIFIED",
      "ring": [
-      [-18.397, 8.269],
-      [-17.308, 8.004],
-      [-17.303, 8.024],
-      [-18.393, 8.288]
+      [-15.947, 7.674],
+      [-14.858, 7.409],
+      [-14.853, 7.429],
+      [-15.943, 7.693]
      ],
      "z0": 137.67,
      "z1": 138.75,
@@ -950,10 +946,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_frosted_west_high_UNVERIFIED",
      "ring": [
-      [-18.397, 8.269],
-      [-17.308, 8.004],
-      [-17.303, 8.024],
-      [-18.393, 8.288]
+      [-15.947, 7.674],
+      [-14.858, 7.409],
+      [-14.853, 7.429],
+      [-15.943, 7.693]
      ],
      "z0": 138.83,
      "z1": 139.95,
@@ -964,10 +960,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_0_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 137.55,
      "z1": 137.67,
@@ -978,10 +974,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_1_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 138.75,
      "z1": 138.83,
@@ -992,10 +988,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_2_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 139.95,
      "z1": 140.03,
@@ -1006,10 +1002,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_3_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 141.4,
      "z1": 141.9,
@@ -1020,10 +1016,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_4_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 143.05,
      "z1": 143.13,
@@ -1034,10 +1030,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_5_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 144.3,
      "z1": 144.38,
@@ -1048,10 +1044,10 @@
     {
      "name": "SW_CCOM_lobby_newsroom_glass_transom_6_UNVERIFIED",
      "ring": [
-      [-18.499, 8.149],
+      [-16.049, 7.554],
       [-7.47, 5.469],
       [-7.437, 5.605],
-      [-18.466, 8.285]
+      [-16.016, 7.69]
      ],
      "z0": 145.78,
      "z1": 145.9,
@@ -2211,7 +2207,7 @@
       [7.047, 34.924],
       [6.853, 34.971]
      ],
-     "z0": 137.15,
+     "z0": 136.5,
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#ebe9e4",
@@ -2472,9 +2468,9 @@
     {
      "name": "SW_CCOM_atrium_E_wall_S_head_UNVERIFIED",
      "ring": [
-      [-0.607, 3.852],
-      [-0.413, 3.805],
-      [-0.212, 4.631],
+      [-0.608, 3.852],
+      [-0.267, 3.769],
+      [-0.067, 4.596],
       [-0.407, 4.678]
      ],
      "z0": 144.9,
@@ -2640,10 +2636,12 @@
     {
      "name": "SW_CCOM_lobby_terrazzo_UNVERIFIED",
      "ring": [
-      [-18.517, 8.287],
-      [-0.54, 3.918],
+      [-19.162, 8.382],
+      [-0.554, 3.86],
       [2.582, 16.764],
-      [-15.395, 21.133]
+      [-13.908, 20.772],
+      [-14.734, 17.371],
+      [-16.853, 17.886]
      ],
      "z0": 137.55,
      "z1": 137.56,
@@ -2668,10 +2666,10 @@
     {
      "name": "SW_CCOM_lobby_light_lines_UNVERIFIED",
      "ring": [
-      [-16.94, 9.057],
-      [-16.863, 9.038],
-      [-14.407, 19.144],
-      [-14.484, 19.163]
+      [-14.9, 8.561],
+      [-14.822, 8.542],
+      [-12.366, 18.648],
+      [-12.444, 18.667]
      ],
      "z0": 145.96,
      "z1": 146.0,
@@ -2679,17 +2677,17 @@
      "colour": "#f6f7fb",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
      "repeat": {
-      "count": 8,
+      "count": 7,
       "step": [2.041, -0.496, 0.0]
      }
     },
     {
      "name": "SW_CCOM_lobby_slat_ceiling_UNVERIFIED",
      "ring": [
-      [-15.385, 19.69],
+      [-14.171, 19.395],
       [-0.809, 16.148],
-      [-0.786, 16.245],
-      [-15.362, 19.787]
+      [-0.785, 16.245],
+      [-14.147, 19.492]
      ],
      "z0": 145.86,
      "z1": 145.98,
@@ -2704,10 +2702,10 @@
     {
      "name": "SW_CCOM_lobby_N_wall_upper_UNVERIFIED",
      "ring": [
-      [-15.346, 21.122],
+      [-14.034, 20.803],
       [2.631, 16.753],
       [2.678, 16.947],
-      [-15.299, 21.316]
+      [-13.987, 20.997]
      ],
      "z0": 141.45,
      "z1": 146.0,
@@ -2718,38 +2716,360 @@
     {
      "name": "SW_CCOM_lobby_studio_wall_UNVERIFIED",
      "ring": [
-      [-16.196, 17.623],
-      [-16.002, 17.576],
-      [-15.104, 21.269],
-      [-15.299, 21.316]
+      [-14.884, 17.304],
+      [-14.69, 17.257],
+      [-13.793, 20.95],
+      [-13.987, 20.997]
      ],
      "z0": 141.45,
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#ebe9e4",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
     },
     {
      "name": "SW_CCOM_lobby_studio_pier_UNVERIFIED",
      "ring": [
       [-16.993, 17.817],
-      [-16.002, 17.576],
-      [-15.943, 17.819],
+      [-13.524, 16.974],
+      [-13.465, 17.217],
       [-16.934, 18.06]
      ],
      "z0": 137.55,
      "z1": 146.0,
      "kind": "plaster",
      "colour": "#ebe9e4",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_glass_over_UNVERIFIED",
+     "ring": [
+      [-15.301, 10.13],
+      [-15.281, 10.125],
+      [-14.103, 14.974],
+      [-14.122, 14.979]
+     ],
+     "z0": 139.95,
+     "z1": 146.0,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_glass_N_UNVERIFIED",
+     "ring": [
+      [-14.261, 14.405],
+      [-14.242, 14.401],
+      [-14.103, 14.974],
+      [-14.122, 14.979]
+     ],
+     "z0": 137.55,
+     "z1": 139.95,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_glass_S_UNVERIFIED",
+     "ring": [
+      [-15.301, 10.13],
+      [-15.281, 10.125],
+      [-15.142, 10.698],
+      [-15.161, 10.703]
+     ],
+     "z0": 137.55,
+     "z1": 139.95,
+     "kind": "glass",
+     "colour": "#9fb3bd",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_jamb_N_UNVERIFIED",
+     "ring": [
+      [-14.329, 14.422],
+      [-14.174, 14.384],
+      [-14.157, 14.452],
+      [-14.313, 14.49]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_jamb_S_UNVERIFIED",
+     "ring": [
+      [-15.246, 10.652],
+      [-15.09, 10.614],
+      [-15.074, 10.682],
+      [-15.229, 10.72]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_end_N_UNVERIFIED",
+     "ring": [
+      [-14.207, 14.927],
+      [-14.051, 14.889],
+      [-14.035, 14.957],
+      [-14.19, 14.995]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_end_S_UNVERIFIED",
+     "ring": [
+      [-15.369, 10.146],
+      [-15.213, 10.109],
+      [-15.197, 10.177],
+      [-15.352, 10.214]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_post_UNVERIFIED",
+     "ring": [
+      [-14.789, 12.53],
+      [-14.634, 12.492],
+      [-14.614, 12.574],
+      [-14.769, 12.612]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_mullion_0_UNVERIFIED",
+     "ring": [
+      [-14.558, 13.48],
+      [-14.403, 13.442],
+      [-14.386, 13.51],
+      [-14.542, 13.548]
+     ],
+     "z0": 139.95,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_mullion_1_UNVERIFIED",
+     "ring": [
+      [-15.017, 11.595],
+      [-14.861, 11.557],
+      [-14.845, 11.625],
+      [-15.0, 11.663]
+     ],
+     "z0": 139.95,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_transom_0_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 139.95,
+     "z1": 140.07,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_transom_1_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 141.53,
+     "z1": 141.6,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_transom_2_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 142.54,
+     "z1": 142.61,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_transom_3_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 144.24,
+     "z1": 144.31,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_transom_4_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 145.92,
+     "z1": 146.0,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_foot_N_UNVERIFIED",
+     "ring": [
+      [-14.32, 14.42],
+      [-14.184, 14.387],
+      [-14.044, 14.96],
+      [-14.18, 14.993]
+     ],
+     "z0": 137.55,
+     "z1": 137.67,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_foot_S_UNVERIFIED",
+     "ring": [
+      [-15.359, 10.144],
+      [-15.223, 10.111],
+      [-15.083, 10.684],
+      [-15.219, 10.717]
+     ],
+     "z0": 137.55,
+     "z1": 137.67,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_operator_UNVERIFIED",
+     "ring": [
+      [-15.074, 10.682],
+      [-14.957, 10.654],
+      [-14.517, 12.464],
+      [-14.634, 12.492]
+     ],
+     "z0": 139.97,
+     "z1": 140.13,
+     "kind": "metal",
+     "colour": "#c9ccce",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_wall_N_UNVERIFIED",
+     "ring": [
+      [-14.21, 15.0],
+      [-14.015, 14.953],
+      [-13.465, 17.217],
+      [-13.659, 17.264]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_wall_S_UNVERIFIED",
+     "ring": [
+      [-16.044, 7.45],
+      [-15.85, 7.403],
+      [-15.194, 10.104],
+      [-15.388, 10.151]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_wall_newsroom_UNVERIFIED",
+     "ring": [
+      [-19.331, 8.197],
+      [-15.862, 7.354],
+      [-15.791, 7.645],
+      [-19.26, 8.489]
+     ],
+     "z0": 137.55,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_base_N_UNVERIFIED",
+     "ring": [
+      [-14.015, 14.953],
+      [-14.001, 14.949],
+      [-13.447, 17.228],
+      [-13.461, 17.231]
+     ],
+     "z0": 137.55,
+     "z1": 137.65,
+     "kind": "metal",
+     "colour": "#a7a9ab",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_base_S_UNVERIFIED",
+     "ring": [
+      [-15.788, 7.66],
+      [-15.773, 7.657],
+      [-15.179, 10.1],
+      [-15.194, 10.104]
+     ],
+     "z0": 137.55,
+     "z1": 137.65,
+     "kind": "metal",
+     "colour": "#a7a9ab",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
     },
     {
      "name": "SW_CCOM_lobby_E_wall_over_UNVERIFIED",
      "ring": [
       [-0.407, 4.678],
-      [-0.212, 4.631],
-      [2.728, 16.729],
-      [2.534, 16.776]
+      [-0.067, 4.595],
+      [2.874, 16.694],
+      [2.533, 16.776]
      ],
      "z0": 144.84,
      "z1": 146.0,
@@ -2774,10 +3094,10 @@
     {
      "name": "SW_CCOM_lobby_wood_strips_W_UNVERIFIED",
      "ring": [
-      [-15.136, 21.055],
+      [-13.912, 20.757],
       [-13.562, 20.672],
       [-13.558, 20.687],
-      [-15.132, 21.07]
+      [-13.908, 20.772]
      ],
      "z0": 137.55,
      "z1": 146.0,
@@ -2834,10 +3154,10 @@
     {
      "name": "SW_CCOM_lobby_wood_panel_W_low_UNVERIFIED",
      "ring": [
-      [-15.121, 21.031],
-      [-13.615, 20.665],
-      [-13.61, 20.684],
-      [-15.116, 21.05]
+      [-13.897, 20.733],
+      [-13.595, 20.66],
+      [-13.591, 20.679],
+      [-13.892, 20.753]
      ],
      "z0": 137.65,
      "z1": 141.4,
@@ -2866,10 +3186,10 @@
     {
      "name": "SW_CCOM_lobby_wood_panel_W_high_UNVERIFIED",
      "ring": [
-      [-15.121, 21.031],
-      [-13.615, 20.665],
-      [-13.61, 20.684],
-      [-15.116, 21.05]
+      [-13.897, 20.733],
+      [-13.595, 20.66],
+      [-13.591, 20.679],
+      [-13.892, 20.753]
      ],
      "z0": 141.43,
      "z1": 145.97,
@@ -2908,10 +3228,10 @@
     {
      "name": "SW_CCOM_lobby_wood_base_W_UNVERIFIED",
      "ring": [
-      [-15.143, 21.026],
-      [-13.569, 20.643],
+      [-13.919, 20.728],
+      [-13.568, 20.643],
       [-13.566, 20.653],
-      [-15.141, 21.036]
+      [-13.916, 20.738]
      ],
      "z0": 137.55,
      "z1": 137.65,
@@ -3011,8 +3331,8 @@
     {
      "name": "SW_CCOM_lobby_stair_0_treads_UNVERIFIED",
      "ring": [
-      [-9.665, 13.669],
-      [-9.362, 13.596],
+      [-9.679, 13.611],
+      [-9.376, 13.537],
       [-8.878, 15.588],
       [-9.181, 15.661]
      ],
@@ -3055,15 +3375,15 @@
      ],
      "z0": 137.55,
      "z1": 138.6677,
-     "kind": "stone",
-     "colour": "#a3a19d",
+     "kind": "wood",
+     "colour": "#c39a63",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_1_top_UNVERIFIED",
      "ring": [
-      [-7.965, 13.256],
-      [-6.682, 12.944],
+      [-7.979, 13.198],
+      [-6.696, 12.886],
       [-6.198, 14.936],
       [-7.481, 15.248]
      ],
@@ -3109,10 +3429,10 @@
     {
      "name": "SW_CCOM_lobby_stair_1_treads_UNVERIFIED",
      "ring": [
-      [-6.702, 12.949],
-      [-6.399, 12.875],
+      [-6.716, 12.891],
+      [-6.413, 12.817],
       [-5.915, 14.867],
-      [-6.217, 14.941]
+      [-6.218, 14.941]
      ],
      "z0": 138.8331,
      "z1": 138.8731,
@@ -3153,15 +3473,15 @@
      ],
      "z0": 137.55,
      "z1": 139.8254,
-     "kind": "stone",
-     "colour": "#a3a19d",
+     "kind": "wood",
+     "colour": "#c39a63",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_2_top_UNVERIFIED",
      "ring": [
-      [-5.001, 12.536],
-      [-3.718, 12.224],
+      [-5.015, 12.477],
+      [-3.732, 12.166],
       [-3.234, 14.216],
       [-4.517, 14.528]
      ],
@@ -3186,28 +3506,48 @@
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
-     "name": "SW_CCOM_lobby_stair_2_body_UNVERIFIED",
+     "name": "SW_CCOM_lobby_stair_2_body_low_UNVERIFIED",
      "ring": [
       [-3.718, 12.224],
       [-3.435, 12.155],
       [-2.951, 14.147],
       [-3.234, 14.216]
      ],
-     "z0": 139.5808,
+     "z0": 137.55,
      "z1": 139.9908,
      "kind": "wood",
      "colour": "#c39a63",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)",
      "repeat": {
-      "count": 6,
-      "step": [0.283, -0.069, 0.16538]
+      "count": 2,
+      "step": [0.283, -0.069, 0.16538],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_2_body_UNVERIFIED",
+     "ring": [
+      [-3.152, 12.086],
+      [-2.868, 12.017],
+      [-2.384, 14.009],
+      [-2.667, 14.078]
+     ],
+     "z0": 139.92,
+     "z1": 140.3215,
+     "kind": "wood",
+     "colour": "#c39a63",
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)",
+     "repeat": {
+      "count": 4,
+      "step": [0.283, -0.069, 0.16538],
+      "keep_base": true
      }
     },
     {
      "name": "SW_CCOM_lobby_stair_2_treads_UNVERIFIED",
      "ring": [
-      [-3.738, 12.229],
-      [-3.435, 12.155],
+      [-3.752, 12.17],
+      [-3.449, 12.097],
       [-2.951, 14.147],
       [-3.254, 14.221]
      ],
@@ -3222,21 +3562,41 @@
      }
     },
     {
-     "name": "SW_CCOM_lobby_stair_2_side_UNVERIFIED",
+     "name": "SW_CCOM_lobby_stair_2_side_low_UNVERIFIED",
      "ring": [
       [-3.728, 12.185],
       [-3.444, 12.116],
       [-3.435, 12.155],
       [-3.718, 12.224]
      ],
-     "z0": 139.4308,
+     "z0": 137.55,
      "z1": 139.9908,
      "kind": "wood",
      "colour": "#8a4a2b",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)",
      "repeat": {
-      "count": 6,
-      "step": [0.283, -0.069, 0.16538]
+      "count": 2,
+      "step": [0.283, -0.069, 0.16538],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_2_side_UNVERIFIED",
+     "ring": [
+      [-3.161, 12.047],
+      [-2.878, 11.978],
+      [-2.868, 12.017],
+      [-3.152, 12.086]
+     ],
+     "z0": 139.92,
+     "z1": 140.3215,
+     "kind": "wood",
+     "colour": "#8a4a2b",
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)",
+     "repeat": {
+      "count": 4,
+      "step": [0.283, -0.069, 0.16538],
+      "keep_base": true
      }
     },
     {
@@ -3247,17 +3607,17 @@
       [0.215, 13.378],
       [-1.534, 13.803]
      ],
-     "z0": 140.6031,
+     "z0": 139.92,
      "z1": 140.9831,
-     "kind": "stone",
-     "colour": "#a3a19d",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "kind": "wood",
+     "colour": "#c39a63",
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)"
     },
     {
      "name": "SW_CCOM_lobby_stair_landing_3_top_UNVERIFIED",
      "ring": [
-      [-2.037, 11.815],
-      [-0.269, 11.386],
+      [-2.051, 11.757],
+      [-0.283, 11.327],
       [0.215, 13.378],
       [-1.553, 13.807]
      ],
@@ -3270,24 +3630,24 @@
     {
      "name": "SW_CCOM_lobby_stair_landing_3_side_UNVERIFIED",
      "ring": [
-      [-2.027, 11.772],
-      [-1.687, 11.689],
-      [-1.678, 11.728],
+      [-2.028, 11.772],
+      [-0.278, 11.347],
+      [-0.269, 11.386],
       [-2.018, 11.811]
      ],
-     "z0": 140.4231,
+     "z0": 139.92,
      "z1": 140.9831,
      "kind": "wood",
      "colour": "#8a4a2b",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)"
     },
     {
      "name": "SW_CCOM_lobby_stair_base_UNVERIFIED",
      "ring": [
       [-9.658, 13.616],
-      [-3.73, 12.175],
-      [-3.728, 12.185],
-      [-9.655, 13.626]
+      [-3.163, 12.037],
+      [-3.161, 12.048],
+      [-9.656, 13.626]
      ],
      "z0": 137.55,
      "z1": 137.65,
@@ -3298,30 +3658,44 @@
     {
      "name": "SW_CCOM_lobby_stair_end_UNVERIFIED",
      "ring": [
-      [-3.728, 12.185],
-      [-3.699, 12.178],
-      [-2.296, 17.95],
-      [-2.325, 17.957]
+      [-3.161, 12.047],
+      [-3.132, 12.04],
+      [-1.729, 17.812],
+      [-1.758, 17.819]
      ],
      "z0": 137.55,
-     "z1": 139.8154,
+     "z1": 139.92,
      "kind": "plaster",
      "colour": "#f1efe9",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "flat underside, end of the wood side: measured on a photograph of the lobby in the plane of the side (4 cm)"
     },
     {
      "name": "SW_CCOM_lobby_stair_store_door_UNVERIFIED",
      "ring": [
-      [-2.91, 15.423],
-      [-2.881, 15.416],
-      [-2.503, 16.971],
-      [-2.532, 16.978]
+      [-2.343, 15.285],
+      [-2.314, 15.278],
+      [-1.936, 16.833],
+      [-1.965, 16.84]
      ],
      "z0": 137.55,
      "z1": 139.65,
      "kind": "wood",
      "colour": "#8f5b45",
      "unverified": "the double door under the platforms on the level 1 plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_soffit_UNVERIFIED",
+     "ring": [
+      [-3.122, 12.079],
+      [-0.269, 11.386],
+      [1.125, 17.119],
+      [-1.729, 17.812]
+     ],
+     "z0": 139.905,
+     "z1": 139.92,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
      "name": "SW_CCOM_lobby_stair_turn_body_UNVERIFIED",
@@ -3331,14 +3705,15 @@
       [-0.269, 11.386],
       [-1.678, 11.728]
      ],
-     "z0": 140.6885,
+     "z0": 140.95,
      "z1": 141.1485,
      "kind": "wood",
      "colour": "#c39a63",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
      "repeat": {
       "count": 4,
-      "step": [-0.071, -0.292, 0.16538]
+      "step": [-0.071, -0.292, 0.16538],
+      "keep_base": true
      }
     },
     {
@@ -3367,7 +3742,7 @@
       [-1.678, 11.728],
       [-1.707, 11.735]
      ],
-     "z0": 140.42,
+     "z0": 140.95,
      "z1": 141.1485,
      "kind": "plaster",
      "colour": "#f1efe9",
@@ -3386,7 +3761,7 @@
       [-1.673, 11.747],
       [-1.702, 11.754]
      ],
-     "z0": 140.42,
+     "z0": 140.95,
      "z1": 141.0231,
      "kind": "plaster",
      "colour": "#f1efe9",
@@ -3407,6 +3782,34 @@
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
+     "name": "SW_CCOM_lobby_bridge_soffit_UNVERIFIED",
+     "ring": [
+      [-3.355, 4.829],
+      [-0.439, 4.12],
+      [0.954, 9.853],
+      [-1.961, 10.562]
+     ],
+     "z0": 140.95,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "photographs of the lobby of 26 Dec. 2026; size and place by eye"
+    },
+    {
+     "name": "SW_CCOM_lobby_stair_turn_soffit_UNVERIFIED",
+     "ring": [
+      [-1.99, 10.569],
+      [-0.504, 10.208],
+      [-0.23, 11.335],
+      [-1.716, 11.696]
+     ],
+     "z0": 140.93,
+     "z1": 140.95,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "photographs of the lobby of 26 Dec. 2026; size and place by eye"
+    },
+    {
      "name": "SW_CCOM_lobby_landing_wall_UNVERIFIED",
      "ring": [
       [-0.581, 10.227],
@@ -3414,7 +3817,7 @@
       [1.173, 17.107],
       [1.095, 17.126]
      ],
-     "z0": 140.55,
+     "z0": 139.92,
      "z1": 141.9,
      "kind": "plaster",
      "colour": "#f1efe9",
@@ -3447,14 +3850,15 @@
       [-1.347, 17.678],
       [-2.334, 17.918]
      ],
-     "z0": 139.7513,
+     "z0": 139.92,
      "z1": 140.1913,
      "kind": "stone",
      "colour": "#a3a19d",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
      "repeat": {
       "count": 2,
-      "step": [0.988, -0.24, 0.3859]
+      "step": [0.988, -0.24, 0.3859],
+      "keep_base": true
      }
     },
     {
@@ -3465,7 +3869,7 @@
       [1.115, 17.08],
       [-0.359, 17.438]
      ],
-     "z0": 140.5231,
+     "z0": 139.92,
      "z1": 140.9631,
      "kind": "stone",
      "colour": "#a3a19d",
@@ -3584,16 +3988,18 @@
     {
      "name": "SW_CCOM_lobby_entry_mat_UNVERIFIED",
      "ring": [
-      [-18.646, 10.295],
-      [-13.642, 9.078],
-      [-12.437, 14.034],
-      [-17.442, 15.25]
+      [-15.606, 8.321],
+      [-11.982, 7.44],
+      [-10.447, 13.756],
+      [-12.585, 14.276],
+      [-12.041, 16.511],
+      [-13.528, 16.872]
      ],
      "z0": 137.56,
      "z1": 137.57,
      "kind": "rubber",
      "colour": "#3a3b3e",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
      "name": "SW_CCOM_lobby_seat_0_UNVERIFIED",
@@ -3672,16 +4078,16 @@
     {
      "name": "SW_CCOM_lobby_wall_screen_UNVERIFIED",
      "ring": [
-      [-17.297, 16.399],
-      [-17.219, 16.38],
-      [-16.959, 17.449],
-      [-17.037, 17.467]
+      [-13.866, 15.565],
+      [-13.798, 15.548],
+      [-13.432, 17.055],
+      [-13.5, 17.071]
      ],
-     "z0": 139.0,
-     "z1": 139.65,
+     "z0": 139.35,
+     "z1": 140.22,
      "kind": "paint",
      "colour": "#c0142b",
-     "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
     },
     {
      "name": "SW_CCOM_studio_front_header_UNVERIFIED",
@@ -3794,6 +4200,188 @@
      "kind": "plaster",
      "colour": "#b0262c",
      "unverified": "the red wall of the first floor hallway, east of the glass of room 1011"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_light_UNVERIFIED",
+     "ring": [
+      [-17.521, 8.786],
+      [-17.443, 8.767],
+      [-15.506, 16.735],
+      [-15.584, 16.754]
+     ],
+     "z0": 145.96,
+     "z1": 146.0,
+     "kind": "paint",
+     "colour": "#f6f7fb",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_plaque_0_UNVERIFIED",
+     "ring": [
+      [-13.973, 15.128],
+      [-13.958, 15.124],
+      [-13.906, 15.338],
+      [-13.921, 15.341]
+     ],
+     "z0": 138.55,
+     "z1": 138.95,
+     "kind": "metal",
+     "colour": "#8b8f94",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_lobby_vestibule_plaque_1_UNVERIFIED",
+     "ring": [
+      [-13.831, 15.711],
+      [-13.816, 15.707],
+      [-13.698, 16.193],
+      [-13.713, 16.197]
+     ],
+     "z0": 138.65,
+     "z1": 138.95,
+     "kind": "metal",
+     "colour": "#8b8f94",
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
+    },
+    {
+     "name": "SW_CCOM_newsroom_ceiling_end_UNVERIFIED",
+     "ring": [
+      [-17.454, 6.094],
+      [-5.454, 3.178],
+      [-5.029, 4.927],
+      [-17.029, 7.844]
+     ],
+     "z0": 146.54,
+     "z1": 146.6,
+     "kind": "paint",
+     "colour": "#2a2c2f",
+     "unverified": "the newsroom's dark ceiling (adopt.json) ended 1.7 m before the glass wall; it goes on to it, with a wall over the glass"
+    },
+    {
+     "name": "SW_CCOM_newsroom_ceiling_header_UNVERIFIED",
+     "ring": [
+      [-17.029, 7.844],
+      [-0.607, 3.852],
+      [-0.584, 3.95],
+      [-17.006, 7.941]
+     ],
+     "z0": 145.99,
+     "z1": 146.6,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the newsroom's dark ceiling (adopt.json) ended 1.7 m before the glass wall; it goes on to it, with a wall over the glass"
+    },
+    {
+     "name": "SW_CCOM_lobby_S_wall_over_UNVERIFIED",
+     "ring": [
+      [-3.474, 4.549],
+      [-0.413, 3.805],
+      [-0.378, 3.951],
+      [-3.439, 4.695]
+     ],
+     "z0": 144.84,
+     "z1": 146.0,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the wall over the way from the bridge to the south corridor was missing"
+    },
+    {
+     "name": "SW_CCOM_newsroom_front_over_UNVERIFIED",
+     "ring": [
+      [-12.547, -15.423],
+      [-12.45, -15.447],
+      [-7.356, 5.513],
+      [-7.453, 5.537]
+     ],
+     "z0": 144.84,
+     "z1": 146.6,
+     "kind": "plaster",
+     "colour": "#ebe9e4",
+     "unverified": "the newsroom's dark ceiling (adopt.json) ended 1.7 m before the glass wall; it goes on to it, with a wall over the glass"
+    },
+    {
+     "name": "SW_CCOM_newsroom_ceiling_S_UNVERIFIED",
+     "ring": [
+      [-21.924, -13.144],
+      [-10.167, -16.002],
+      [-10.084, -15.662],
+      [-21.842, -12.804]
+     ],
+     "z0": 146.545,
+     "z1": 146.6,
+     "kind": "paint",
+     "colour": "#2a2c2f",
+     "unverified": "the newsroom's dark ceiling (adopt.json) ended 1.7 m before the glass wall; it goes on to it, with a wall over the glass"
+    },
+    {
+     "name": "SW_CCOM_floor_seam_newsroom_N_UNVERIFIED",
+     "ring": [
+      [-17.381, 5.974],
+      [-5.234, 3.022],
+      [-5.152, 3.362],
+      [-17.298, 6.314]
+     ],
+     "z0": 137.35,
+     "z1": 137.54,
+     "kind": "stone",
+     "colour": "#8b8a86",
+     "unverified": "the floors of two sources met with a crack; a strip a centimetre under them closes it"
+    },
+    {
+     "name": "SW_CCOM_floor_seam_newsroom_S_UNVERIFIED",
+     "ring": [
+      [-13.506, -15.345],
+      [-10.493, -16.077],
+      [-10.399, -15.688],
+      [-13.411, -14.956]
+     ],
+     "z0": 137.35,
+     "z1": 137.54,
+     "kind": "stone",
+     "colour": "#8b8a86",
+     "unverified": "the floors of two sources met with a crack; a strip a centimetre under them closes it"
+    },
+    {
+     "name": "SW_CCOM_studio_window_sill_UNVERIFIED",
+     "ring": [
+      [-16.237, 22.326],
+      [-14.682, 21.948],
+      [-14.64, 22.123],
+      [-16.194, 22.501]
+     ],
+     "z0": 138.7,
+     "z1": 138.87,
+     "kind": "plaster",
+     "colour": "#d8d6d0",
+     "unverified": "a slit stood open under the window frame"
+    },
+    {
+     "name": "SW_CCOM_entrance_post_UNVERIFIED",
+     "ring": [
+      [-18.29, 13.368],
+      [-18.164, 13.337],
+      [-18.138, 13.444],
+      [-18.264, 13.474]
+     ],
+     "z0": 137.55,
+     "z1": 139.97,
+     "kind": "metal",
+     "colour": "#6e1d22",
+     "unverified": "the outer doors stood two and two with an open slit between the pairs"
+    },
+    {
+     "name": "SW_CCOM_F1_toilets_corner_UNVERIFIED",
+     "ring": [
+      [12.131, 10.533],
+      [12.714, 10.391],
+      [12.766, 10.605],
+      [12.183, 10.747]
+     ],
+     "z0": 137.55,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#d6d0c6",
+     "unverified": "the wall runs on to the outer wall's corner"
     }
    ],
    "rooms": [
@@ -4441,9 +5029,9 @@
      "kind": "rug",
      "ring": [
       [-18.555, 18.505],
-      [-16.125, 17.915],
-      [-15.145, 21.948],
-      [-17.575, 22.538]
+      [-14.59, 17.542],
+      [-13.598, 21.623],
+      [-17.563, 22.586]
      ],
      "colour": "#c9a26b",
      "finish": "wood"
@@ -4470,6 +5058,13 @@
     {
      "kind": "light",
      "at": [-16.916, 20.165],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.5
+    },
+    {
+     "kind": "light",
+     "at": [-15.362, 19.787],
      "face": 76.34,
      "length": 2.4,
      "height": 3.5
@@ -4658,18 +5253,18 @@
     {
      "name": "SW_CCOM_lobby_words_wall_screen_UNVERIFIED",
      "text": "MONTCLAIR",
-     "from": [-17.183, 16.525],
-     "to": [-16.994, 17.303],
-     "z": 139.28,
-     "height": 0.13,
+     "from": [-13.751, 15.743],
+     "to": [-13.48, 16.86],
+     "z": 139.68,
+     "height": 0.17,
      "colour": "#eef2ff",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye"
     },
     {
      "name": "SW_CCOM_studio_words_0_0.1_UNVERIFIED",
      "text": "MONTCLAIR",
-     "from": [-15.883, 18.638],
-     "to": [-16.034, 18.016],
+     "from": [-14.571, 18.319],
+     "to": [-14.722, 17.697],
      "z": 138.98,
      "height": 0.1,
      "colour": "#f4f6f8",
@@ -4678,8 +5273,8 @@
     {
      "name": "SW_CCOM_studio_words_0_0.04_UNVERIFIED",
      "text": "STATE UNIVERSITY",
-     "from": [-15.883, 18.638],
-     "to": [-16.034, 18.016],
+     "from": [-14.571, 18.319],
+     "to": [-14.722, 17.697],
      "z": 138.92,
      "height": 0.04,
      "colour": "#f4f6f8",
@@ -4688,8 +5283,8 @@
     {
      "name": "SW_CCOM_studio_words_1_0.1_UNVERIFIED",
      "text": "MONTCLAIR",
-     "from": [-15.316, 20.97],
-     "to": [-15.443, 20.445],
+     "from": [-14.004, 20.651],
+     "to": [-14.131, 20.126],
      "z": 138.98,
      "height": 0.1,
      "colour": "#f4f6f8",
@@ -4698,8 +5293,8 @@
     {
      "name": "SW_CCOM_studio_words_1_0.04_UNVERIFIED",
      "text": "STATE UNIVERSITY",
-     "from": [-15.316, 20.97],
-     "to": [-15.443, 20.445],
+     "from": [-14.004, 20.651],
+     "to": [-14.131, 20.126],
      "z": 138.92,
      "height": 0.04,
      "colour": "#f4f6f8",
@@ -4708,13 +5303,69 @@
     {
      "name": "SW_CCOM_lobby_words_mat_UNVERIFIED",
      "text": "MONTCLAIR",
-     "from": [-13.672, 13.614],
-     "to": [-14.545, 10.018],
+     "from": [-12.095, 13.539],
+     "to": [-13.346, 8.389],
      "z": 137.57000000000002,
-     "height": 0.62,
+     "height": 0.8,
      "colour": "#8c2029",
      "unverified": "Joe's photographs of the lobby of 26 Dec. 2026; size and place by eye",
      "flat": true
+    }
+   ],
+   "swing_doors": [
+    {
+     "ring": [
+      [-15.291, 10.128],
+      [-14.319, 9.891],
+      [-13.141, 14.74],
+      [-14.112, 14.976]
+     ],
+     "doors": {
+      "building": "ccom_lobby",
+      "z0": 137.565,
+      "z1": 140.05,
+      "glass_back": 0.0,
+      "frame": "#6e1d22",
+      "leaf": {
+       "stile": 0.17,
+       "top": 0.17,
+       "foot": 0.33,
+       "thick": 0.05,
+       "bar": 1.0,
+       "pull": [0.85, 1.13]
+      },
+      "leaves": [
+       {
+        "name": "DOOR_ccom_lobby_B1",
+        "pair": "B",
+        "hinge": "at",
+        "at": [-14.252, 14.403],
+        "to": [-14.471, 13.502]
+       },
+       {
+        "name": "DOOR_ccom_lobby_B2",
+        "pair": "B",
+        "hinge": "at",
+        "at": [-14.692, 12.593],
+        "to": [-14.472, 13.495]
+       },
+       {
+        "name": "DOOR_ccom_lobby_A1",
+        "pair": "A",
+        "hinge": "at",
+        "at": [-14.711, 12.511],
+        "to": [-14.931, 11.61]
+       },
+       {
+        "name": "DOOR_ccom_lobby_A2",
+        "pair": "A",
+        "hinge": "at",
+        "at": [-15.151, 10.701],
+        "to": [-14.932, 11.602]
+       }
+      ]
+     },
+     "unverified": "the level 1 plan (both rows of doors, the walls beside them, the studio's front beside the hall's doors) and a photograph of the lobby from the bridge (bars, panes, door leaves); scaled to the shell, which is narrower than the plan"
     }
    ]
   },
@@ -4779,8 +5430,8 @@
      "ring": [
       [-24.633, -12.434],
       [-12.535, -15.375],
-      [-7.883, 3.768],
-      [-19.957, 6.806]
+      [-7.387, 5.809],
+      [-19.485, 8.749]
      ],
      "objects": "the newsroom's double-height volume over the studio: its lighting grid, cable trays and ceiling (adopt.json as_is)",
      "why": "the newsroom's double-height volume up to the office stack (floor 2 sign: open to below west of u -7.2)"
@@ -4788,13 +5439,13 @@
     {
      "name": "atrium_T1",
      "ring": [
-      [-19.12, 8.64],
+      [-19.49, 8.73],
       [-2.193, 4.526],
       [-0.164, 4.619],
       [2.772, 16.698],
-      [-15.137, 21.05],
-      [-15.987, 17.552],
-      [-16.901, 17.774]
+      [-13.825, 20.731],
+      [-14.675, 17.233],
+      [-17.27, 17.864]
      ],
      "objects": "the lobby over two floors: its stair, platforms, bridge, walls and lights are items, rails and writing of floor 1; benches, bins, sprinklers and the lights at the red wall come from the main model",
      "why": "the two-storey lobby, up to the wood wall and the vMix studio's glass front; the hallway east of it (building u -1.3) is built from the signs"
@@ -5497,24 +6148,24 @@
     {
      "name": "SW_CCOM_F2_slab_UNVERIFIED",
      "ring": [
-      [17.106, 31.553],
-      [6.834, 34.049],
+      [17.407, 31.737],
+      [6.893, 34.292],
       [-0.534, 3.732],
       [-7.433, 5.408],
       [-12.432, -15.163],
       [-11.35, -15.43],
-      [-11.926, -17.779],
-      [18.062, -24.945],
-      [19.84, -17.504],
-      [24.62, -18.67],
-      [27.763, -5.801],
+      [-11.951, -17.883],
+      [18.21, -25.09],
+      [19.987, -17.649],
+      [24.756, -18.819],
+      [27.911, -5.837],
       [21.401, -4.254],
       [22.187, -1.018],
       [31.923, -3.385],
       [31.947, -3.287],
       [28.673, -2.492],
-      [30.788, 6.214],
-      [12.2, 10.48]
+      [30.833, 6.399],
+      [12.487, 10.601]
      ],
      "z0": 141.45,
      "z1": 141.85,
@@ -5545,6 +6196,24 @@
      "kind": "stone",
      "colour": "#dad7d0",
      "unverified": "the bridge over the lobby's east side and its floor on to the wood wall, from the level 1 plan and Joe's photographs of the lobby of 26 Dec. 2026"
+    },
+    {
+     "name": "SW_CCOM_F2_slab_bay_UNVERIFIED",
+     "ring": [
+      [28.252, -3.799],
+      [31.701, -4.638],
+      [31.99, -3.452],
+      [28.54, -2.614]
+     ],
+     "z0": 141.45,
+     "z1": 141.85,
+     "under": [
+      "atrium_T1",
+      "east_bay"
+     ],
+     "unverified": "floor 2 up to the newsroom's open side, the lobby, the east bay and the stair (floor 2 sign); level from the main model; terrazzo by eye",
+     "kind": "stone",
+     "colour": "#dad7d0"
     }
    ],
    "blocks": [
@@ -5929,6 +6598,48 @@
      "kind": "metal",
      "colour": "#8a8d90",
      "unverified": "a sill under the balcony's glass rail"
+    },
+    {
+     "name": "SW_CCOM_F2_toilets_corner_UNVERIFIED",
+     "ring": [
+      [12.107, 10.436],
+      [12.69, 10.294],
+      [12.766, 10.605],
+      [12.183, 10.747]
+     ],
+     "z0": 141.85,
+     "z1": 144.86,
+     "kind": "plaster",
+     "colour": "#d6d0c6",
+     "unverified": "the wall runs on to the outer wall's corner"
+    },
+    {
+     "name": "SW_CCOM_F2_bay_ceiling_UNVERIFIED",
+     "ring": [
+      [28.238, -3.858],
+      [31.882, -4.743],
+      [33.79, 3.108],
+      [30.146, 3.994]
+     ],
+     "z0": 144.85,
+     "z1": 144.87,
+     "kind": "plaster",
+     "colour": "#eceae5",
+     "unverified": "the bay at the east end is open over both floors; its ceiling is taken level with the rest of floor 2"
+    },
+    {
+     "name": "SW_CCOM_F2_bay_ceiling_corner_UNVERIFIED",
+     "ring": [
+      [27.076, -8.639],
+      [27.396, -8.716],
+      [28.558, -3.936],
+      [28.238, -3.858]
+     ],
+     "z0": 144.85,
+     "z1": 144.87,
+     "kind": "plaster",
+     "colour": "#eceae5",
+     "unverified": "the ceiling goes on into the wall by the north-east stair"
     }
    ],
    "fitout": [

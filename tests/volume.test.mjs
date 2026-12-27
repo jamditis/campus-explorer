@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pattern, region, cutVolume, inset } from '../tools/web-export/volume.mjs';
+import { readFileSync } from 'node:fs';
+import { pattern, groundTest, region, cutVolume, inset } from '../tools/web-export/volume.mjs';
 
 const SQ = [[0, 0], [10, 0], [10, 10], [0, 10]];
 // a U: the square without a notch on its north side (x 4..6, y 5..10)
@@ -22,6 +23,32 @@ const used = (P, keep) => [...new Set(keep)].map(i => [P.X[i], P.Y[i], P.Z[i]]);
 test('a pattern of the plan files may ask for any case with a leading (?i)', () => {
   assert.ok(pattern('(?i)lawn|walk').test('Lawn_grass'));
   assert.ok(!pattern('lawn').test('Lawn_grass'));
+});
+
+const PATTERNS = JSON.parse(readFileSync(new URL('../blender/scripted/ground_patterns.json', import.meta.url), 'utf8'));
+
+test('ground is told by its names, and an interior keeps its own objects', () => {
+  const ground = groundTest(PATTERNS);
+  assert.ok(ground('SW_ground_quads_concrete_-1_-1', 'SW_concrete_base'));
+  assert.ok(ground('CM Campus plate', 'asphalt'));
+  assert.ok(!ground('Retaining wall by the walk', 'brick'));
+  // the seating platforms of a lobby and a patch of colour on a wall were taken for ground, and the lobby lost them
+  assert.ok(!ground('SW_CCOM_lobby_platform_high_body_UNVERIFIED', 'SW_stone_interior_a3a19d'));
+  assert.ok(!ground('SW_CCOM_F2_patch_c4452f_UNVERIFIED', 'SW_coat_interior_c4452f'));
+});
+
+test('no object of the College\'s interior is ground in the published tiles', () => {
+  const ground = groundTest(PATTERNS), own = [], taken = [];
+  for (const t of ['mbmb_t_-1_-1', 'mbpa_t_-1_0', 'pamb_t_0_-1', 'papa_t_0_0']) {
+    const b = readFileSync(new URL(`../models/main/sw_ccom${t}.glb`, import.meta.url));
+    const g = JSON.parse(b.subarray(20, 20 + b.readUInt32LE(12)));
+    for (const m of g.meshes) if (/^SW_CCOM_(lobby|F\d)_/.test(m.name)) for (const p of m.primitives) {
+      own.push(m.name);
+      if (ground(m.name, g.materials[p.material]?.name)) taken.push(m.name);
+    }
+  }
+  assert.ok(own.some(n => n.includes('lobby_platform')), 'the seating platforms are in the tiles');
+  assert.deepEqual(taken, []);
 });
 
 test('a triangle inside goes, one outside stays as it was', () => {

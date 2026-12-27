@@ -38,6 +38,13 @@ class Leaves(unittest.TestCase):
              ("DOOR_c", leaf("ccom_B", [[5.0, 20.0], [5.0, 21.0]]))], [])  # fmt: skip
         self.assertEqual([r["id"] for r in recs], ["ccom_A", "ccom_B"])
 
+    def test_a_door_inside_the_building_is_no_entrance(self):
+        # the second row of a vestibule opens for the walker, but no route starts at it
+        inner = {**leaf("ccom_lobby_A", [[8.7, 10.0], [8.7, 11.0]]), "inner": True}
+        outer = leaf("ccom_A", [[5.0, 10.0], [5.0, 11.0]])
+        recs = doors_index.records([("DOOR_a", outer), ("DOOR_i", inner)], [])
+        self.assertEqual([r["id"] for r in recs], ["ccom_A"])
+
     def test_a_pair_without_spans_spans_its_hinges_and_faces_out(self):
         # the published CCOM pair A (sw_t_-1_0.glb): hinged at both ends, opening west of the wall
         a1 = {"id": "ccom_main_A", "building": "ccom_main", "kind": "swing",
