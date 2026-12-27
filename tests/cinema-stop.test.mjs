@@ -30,7 +30,7 @@ function campus({ mode = 'orbit', date = null, weather = ['clear', 'default'], p
     rooms: { volumes: ['a', 'b', 'c'].map((id, i) => ({ id, building: 'Hall', ring: square, levels: [{ floor: String(i + 1), y: 130 }] })), rooms: [] }, state: { mode, ready: true, complete: true },
     weather: { names: ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'fog', 'snow'], name: weather[0], by: weather[1], ground: 'snow that still lies', ready: true,
       set(name, { by }) { this.name = this.ground = name; this.by = by; }, keep() { const { name, by, ground } = this; return () => Object.assign(this, { name, by, ground }); } },
-    trains: { plan: RUNS, at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
+    trains: { plan: RUNS, timetable: () => ({ west: [18 * 60] }), at: null, film(second) { this.at = second; } }, player: { busy: false, position: new THREE.Vector3(5, 130, 6) }, covered: false, sun: {}, toasts: [], toast(t) { this.toasts.push(t); },
     on(k, f) { (on.get(k) ?? on.set(k, new Set()).get(k)).add(f); }, off(k, f) { on.get(k)?.delete(f); }, emit(k, d) { for (const f of [...on.get(k) ?? []]) f(d); }, invalidate() {}, refreshView() {}, treesNear: () => [],
     focus: () => ({ x: 10, z: 20 }), setTime(d, { preset = false, live = false } = {}) { a.time = { date: d, preset, live }; }, resetTime() { a.setTime(new Date('2026-10-05T19:00:00Z'), { preset: true }); },
     putTime(t) { if (t.live) a.setTime(new Date('2026-12-23T17:00:00Z'), { live: true }); else if (t.preset) a.resetTime(); else a.setTime(t.date); },

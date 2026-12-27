@@ -70,6 +70,7 @@ test('captions are names of the campus, or say what is in view', () => {
   const others = new Set([
     'University Promenade', // docs/ROADMAP.md: the walk from the Science Quad to Morehead Hall
     'Street Crossing', // George Segal's seven figures west of Cole Hall
+    'Montclair State University station', // NJ Transit's name for it (njtransit.com, station list)
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
     'train', // the planner writes the train's own time here
   ]);
@@ -109,7 +110,7 @@ test('a programme goes one way through the day: no row is earlier than the one b
 });
 
 test('on every day of the year the sun of a row that stands still is high enough for its shadows, or has gone', () => {
-  const plan = planDay(json('finds.json').finds.find(f => f.timetable?.trains).timetable, parseTracks(json('tracks.json'))), seen = new Set();
+  const plan = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json'))), seen = new Set();
   const height = ms => sunPosition(new Date(ms), CAMPUS.lat, CAMPUS.lon).elevation;
   for (let day = 0; day < 396; day++) { // to the end of January 2027: winter plays on a day of its own
     const noon = new Date(Date.UTC(2026, 0, 1 + day, 17)), t = sunTimes(noon, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +t.sunrise, sunset: +t.sunset };
@@ -130,7 +131,7 @@ test('on every day of the year the sun of a row that stands still is high enough
 });
 
 test('the train is in each of its shots from the first seconds, whichever train of the year it is', () => {
-  const plan = planDay(json('finds.json').finds.find(f => f.timetable?.trains).timetable, parseTracks(json('tracks.json'))), { routes } = parseTracks(json('tracks.json'));
+  const plan = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json'))), { routes } = parseTracks(json('tracks.json'));
   const ids = PROGRAMMES.evening.rows.map(r => r.shot).filter(id => SHOTS[id]?.train !== undefined);
   assert.deepEqual(ids, ['line', 'approach', 'platform'], 'in the order the train passes them');
   ids.slice(1).forEach((id, i) => assert.ok(SHOTS[id].train >= SHOTS[ids[i]].train + SHOTS[ids[i]].seconds, `${id} begins after ${ids[i]} ends`));

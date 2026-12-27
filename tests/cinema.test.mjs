@@ -18,7 +18,7 @@ import { parseTracks, planDay, trainsOn } from '../viewer/trains-math.js';
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
 const seeded = (seed = 1) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 /** The day's trains, as trains.js plans them (app.trains.plan). */
-const RUNS = planDay(json('finds.json').finds.find(f => f.timetable?.trains).timetable, parseTracks(json('tracks.json')));
+const RUNS = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json')));
 const clock = (h, m) => (h * 60 + m) * 60; // seconds after midnight
 
 // a small campus: five buildings, a lawn, a car park, and a footway grid 10 m apart with one street row and one

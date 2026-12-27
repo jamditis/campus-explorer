@@ -1,10 +1,10 @@
 // The trains on the Montclair-Boonton Line (viewer/trains.js): where each one is at a second of the day. Pure: no
-// three, no DOM. The times are the station's weekday timetable in finds.json (NJ Transit), the tracks and their speed
-// limits viewer/tracks.json (OpenStreetMap). The timetable gives whole minutes at three stations; what a train does
+// three, no DOM. The times are the day's timetable (service.js, NJ Transit), the tracks and their speed limits
+// viewer/tracks.json (OpenStreetMap). The timetable gives whole minutes at three stations; what a train does
 // between them and beyond is worked out here and UNVERIFIED: how hard it speeds up and brakes, how long it stands, that
 // a train which ends here turns back as the next one that begins here or goes to Great Notch Yard, which side of the
 // platform it uses, and how many coaches it has.
-import { nextTrain, clockText, weekdayService } from './finds-math.js';
+import { lateBy } from './service.js';
 
 const ACCEL = 0.6, BRAKE = 0.7; // m/s², a loco-hauled suburban train's comfortable rates
 export const DWELL = 45; // seconds a through train stands
@@ -16,6 +16,8 @@ const YARD_STAND = 240, YARD_EARLY = 300; // seconds at the platform before goin
 const YARD_END = 150; // the middle of a train stands this far from the end of the yard track
 const FADE_M = 60, FADE_S = 6; // a train appears and goes over this length at the line's ends, this time in the yard
 const NODE_M = 5; // step of the speed curve
+const CATCH_UP = 0.5; // a train with new times goes at half or one and a half times its speed until it keeps them
+const LEAD_MAX = 600; // seconds: with more than this to make up it is put where it is
 
 /** viewer/tracks.json as routes { points, d (metres along at each point), length, limits, stops, away }. `away` is +1 when the route leads away from New York. */
 export function parseTracks(json) {
@@ -97,12 +99,15 @@ export function distanceAt(leg, time) {
 /**
  * A service day's trains as runs in seconds after midnight, first to last. A run: { train, dir, route, through, turns,
  * t0, t1, legs: [{ t0, t1, leg }], stops: [{ name, s, side, from, to, opens, shuts }], yard: 'to' | 'from' | null }.
- * Westbound trains arrive at their listed minute and eastbound trains leave at theirs, as the plaque says.
+ * Westbound trains arrive at their listed minute and eastbound trains leave at theirs, each as late as `news` says:
+ * { train: { late (seconds), cancelled } }, live from NJ Transit (service.js readLive). `time` is that second.
  */
-export function planDay(timetable, { routes }) {
-  const rows = dir => timetable.trains[dir].map(([train, heights, falls, arrives], i) => ({
-    train, time: timetable[dir][i] * 60, heights: heights === null ? null : heights * 60, through: falls !== null, arrives: arrives ? arrives * 60 : null,
-  }));
+export function planDay(timetable, { routes }, news = {}) {
+  const rows = dir => timetable.trains[dir].flatMap(([train, heights, falls, arrives], i) => {
+    if (news[train]?.cancelled) return [];
+    const late = lateBy(news[train], dir), at = m => m * 60 + late;
+    return [{ train, time: at(timetable[dir][i]), heights: heights === null ? null : at(heights), through: falls !== null, arrives: arrives ? at(arrives) : null }];
+  }).sort((a, b) => a.time - b.time);
   const west = rows('west'), east = rows('east'), busy = { Main: [], Yard: [] };
   const free = (face, from, to) => busy[face].every(([a, b]) => to + CLEAR <= a || b + CLEAR <= from);
   const take = (face, from, to) => { busy[face].push([from, to]); return face; };
@@ -124,7 +129,7 @@ export function planDay(timetable, { routes }) {
   return [...west.map(r => westRun(r, routes[`out${r.face}`])), ...east.map(r => eastRun(r, routes[`in${r.face}`]))].sort((a, b) => a.t0 - b.t0);
 }
 
-const run = (r, dir, route) => ({ train: r.train, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, yard: r.yard ?? null, legs: [], stops: [] });
+const run = (r, dir, route) => ({ train: r.train, time: r.time, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, yard: r.yard ?? null, legs: [], stops: [] });
 
 /** From New York: the end of the line, Montclair Heights, the station, and on to Little Falls or the yard. */
 function westRun(r, route) {
@@ -169,12 +174,13 @@ function eastRun(r, route) {
 /**
  * The trains on the line at `t` seconds of the service day: { run, train, dir, route, s (the train's middle, metres
  * along its route), speed (m/s), at ('msu', 'heights' or null), doors ({ side, open 0 to 1 } or null), fade (0 to 1) }.
+ * `lead` (train to seconds, from `carryOn`): how far a train is still ahead of its plan.
  */
-export function trainsOn(plan, t) {
+export function trainsOn(plan, clock, lead = null) {
   const out = [];
   for (const r of plan) {
-    if (t < r.t0) break; // sorted by t0
-    if (t >= r.t1) continue;
+    const t = clock + (lead?.get(r.train) ?? 0);
+    if (t < r.t0 || t >= r.t1) continue;
     const stop = r.stops.find(p => t >= p.from && t < p.to);
     const l = stop ? null : r.legs.find(g => t >= g.t0 && t < g.t1);
     // in the yard: before the first leg or after the last one
@@ -188,6 +194,26 @@ export function trainsOn(plan, t) {
   return out;
 }
 
+/**
+ * News that a train is later or earlier than its plan said must not make it jump on the track: how far each train on
+ * the line at `t` is then ahead of its new plan, as `lead` for trainsOn. `settle` takes it back to nothing.
+ */
+export function carryOn(before, after, t, lead = new Map()) {
+  const out = new Map(), now = new Set(trainsOn(before, t, lead).map(n => n.train));
+  for (const r of before) {
+    if (!now.has(r.train)) continue;
+    const next = after.find(n => n.train === r.train), by = next && (lead.get(r.train) ?? 0) + next.time - r.time;
+    if (by && Math.abs(by) <= LEAD_MAX) out.set(r.train, by);
+  }
+  return out;
+}
+
+/** `lead` after `dt` seconds: a train ahead of its plan runs slower and one behind it faster, until it keeps its time. */
+export function settle(lead, dt) {
+  for (const [train, by] of lead) { const left = Math.abs(by) - dt * CATCH_UP; if (left > 0) lead.set(train, Math.sign(by) * left); else lead.delete(train); }
+  return lead;
+}
+
 /** The doors of a standing train: they slide open once it stands and shut before it leaves, on the platform's side. */
 function doorsAt(stop, t) {
   const opening = stop.opens ? (t - stop.from - DOOR_WAIT) / DOOR_MOVE : 1, shutting = stop.shuts ? (stop.to - DOOR_SHUT + DOOR_MOVE - t) / DOOR_MOVE : 1;
@@ -196,17 +222,6 @@ function doorsAt(stop, t) {
 
 /** Which train stands at which stop, as one string; null while it moves. The same run stands at several stops, one after the other. */
 export const stopKey = t => t.at ? `${t.train} ${t.route} ${t.at}` : null;
-
-/**
- * Seconds after midnight of each service day a Montclair clock { day, minute, second, date } falls in: today's, and
- * last night's (past 24 h) while its late trains run. Empty when the weekday timetable runs on neither.
- */
-export function serviceSeconds({ day, minute, second = 0, date }) {
-  const now = minute * 60 + second, out = [];
-  if (weekdayService({ day, date })) out.push(now);
-  if (weekdayService({ day, date }, -1)) out.push(now + 86400);
-  return out;
-}
 
 /** Seconds until a train is on the line: 0 while one is, Infinity when none comes in this service day. */
 export function nextStart(plan, t) {
@@ -252,14 +267,4 @@ export function parseTrainClock(text) {
   const [y, mo, d, h, mi, s = 0] = m.slice(1).map(v => Number(v ?? 0)), date = new Date(Date.UTC(y, mo - 1, d));
   if (date.getUTCMonth() !== mo - 1 || date.getUTCDate() !== d || h > 23 || mi > 59 || s > 59) return null;
   return { day: date.getUTCDay(), minute: h * 60 + mi, second: s, date: text.slice(0, 10) };
-}
-
-/** The panel's line for the next train at the station, from the timetable and a Montclair clock; '' with an empty timetable. */
-export function trainRow(tt, clock) {
-  const n = nextTrain(tt, clock);
-  if (!n) return '';
-  const day = n.days <= 0 ? '' : n.days === 1 ? 'tomorrow ' : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(clock.day + n.days) % 7]} `;
-  if (!weekdayService(clock) && n.days > 0) return `No regular trains today. Next: ${day}${clockText(n.clock)}`;
-  const who = n.dir === 'east' ? 'to New York' : 'from New York';
-  return n.wait < 1 ? `Next train: ${who}, due now` : `Next train: ${who}, ${day}${clockText(n.clock)}${n.wait < 60 ? `, in ${n.wait} min` : ''}`;
 }

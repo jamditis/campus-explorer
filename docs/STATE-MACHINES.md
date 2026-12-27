@@ -445,7 +445,7 @@ Nothing is shown and nothing is kept on the device. Meeting a place starts its m
 
 ### Trains
 
-`viewer/trains.js` loads once, after the first `scene:ready` (`app.js`); if its data fails to load it returns null and the panel row stays hidden. Its clock is Montclair's wall clock, or a test clock (`?trainclock`, `?train=now`, `setClock`) that runs on from the time given, or while a film plays the second its row asks for (`film`), which runs on with the frames. Every train's place is a pure function of that clock (`trainsOn`, `viewer/trains-math.js`), so nothing builds up between frames: a hidden tab or a slept device shows the right trains at the next tick.
+`viewer/trains.js` loads once, after the first `scene:ready` (`app.js`); if its data fails to load it returns null and the panel row stays hidden. Its clock is Montclair's wall clock, or a test clock (`?trainclock`, `?train=now`, `setClock`) that runs on from the time given, or while a film plays the second its row asks for (`film`), which runs on with the frames. Every train's place is a function of that clock, the timetable of the date (`timetableOf`, `viewer/service.js`) and the live news (`trainsOn`, `viewer/trains-math.js`), so a hidden tab or a slept device shows the right trains at the next tick. The one thing kept between frames is `lead`: how far a train is still ahead of or behind new times it was given while on the line.
 
 ```mermaid
 stateDiagram-v2
@@ -461,6 +461,7 @@ stateDiagram-v2
 ```
 
 - **Frames:** in `running`, each tick places the trains, and asks for a frame (`app.redraw`) only when one in range and in the frustum has moved half a pixel, or its doors or fade have changed, since the last request. Whether buildings hide it is checked every 500 ms with the collision already built. `redraw` does nothing while a redraw is already due, and on a slow GPU it leaves three frame times free after each draw.
+- **Live news** (`viewer/live-trains.js`, off while its address is empty): asked every 30 s, or not at all when the page is hidden, the clock is a test clock, the visitor is in Newark or no train comes within 2 hours; after a failure 1, 2, 4, 8 and then every 10 minutes. An answer (`setLive`) makes new plans for the days it names (`dayPlan`); a train then on the line gets its `lead` (`carryOn`), which goes to nothing by half a second a second (`settle`). An answer more than 10 minutes old is dropped (`readLive`, looked at every 5 s), and the schedule holds again. `setClock` drops both.
 - **Reduced motion:** trains show only while `standing`, with the doors open. A film's still shot holds its train (`held`), and shows it wherever it stands.
 - **Minimap:** `app.renderPlain` hides the trains while it draws the pictures from above.
 - **Watch** (`#trains-watch`) changes to orbit mode if needed, then `app.flyTo` with `by: 'trains'`, so the tour stops as for any other move.
