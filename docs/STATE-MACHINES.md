@@ -72,7 +72,7 @@ A late answer never starts anything: each await is followed by a `gen` check.
 - **State:** `graph` (the parsed path map, fetched on first use), `loading` (its promise, dropped on failure so the next try fetches again), `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
 - **Events in:** a picked place or room (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while a map loaded stops at its `ask` check.
 - **A room:** a walker inside the room's building (`volumeAt` in `rooms.json`, at the walker's feet) starts at the node of the room they stand in (`roomHere`) when the plan draws a door into it (a doorless room's node lies outside its walls), else the nearest indoor node on their floor; anyone else gets the outdoor route to the entrance whose indoor walk to the room, added to the walk there, is shortest, counting only entrances cut into the model while the building has one. With no cut entrance the route ends at the entrance and the card tells the walk inside (`indoor.cut` false). A building with no indoor graph gets the route to the building (`buildingOnly`): a toast, a card note and an arrival message say it ends at the building.
-- **Event out:** `route { route, place, stepFree }` or `route null`.
+- **Event out:** `route { route, place, stepFree, again }` or `route null`; `again`: a new way for the same walk, asked by the navigation display when the walker left the old one.
 
 ```mermaid
 stateDiagram-v2
@@ -89,8 +89,8 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
-- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), `holdUntil` (no new route is looked for before this time, after none was found), `told` (the step a screen reader was last told), and whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, a `route` event closes it, except a new way of the same walk, `again`).
+- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the arrow and the marker (`viewer/nav-marker.js`) updated, the words five times a second. More than 5 m off the way, and not with follow me, a later part of the route within 4 m counts as progress (`rejoin`), not past a floor change still to do. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
 stateDiagram-v2
@@ -99,14 +99,14 @@ stateDiagram-v2
   guiding --> guiding: next turn passed, went in / new route
   guiding --> riding: within 2.5 m of a stair or lift landing on its floor
   riding --> guiding: teleport to the next floor's landing done (ride done) or cancelled (ride still to do)
-  guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s, not while a teleport places the walker
+  guiding --> rerouting: more than 10 m off the route for 0.8 s (with follow me 20 m plus the GPS accuracy, for 3 s), not while a teleport places the walker
   rerouting --> guiding: route.go from here
-  rerouting --> idle: no route from here
+  rerouting --> guiding: no route from here (the old one stays, the next look 5 s later)
   guiding --> arrived: within 10 m of the entrance (outdoors, `arrival` in `nav-math.js`, once: a mapped entrance is faced, "Entrance nearby"; a guessed one, or none, turns the walker to the building, "Entrance nearby (approximate)" or "No entrance is mapped here"; with Follow me on, no turn; the note gives no direction or distance, so it stays true as the visitor moves), or 3 m of the room on its floor with no ride left
   guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
-  arrived --> idle: route null
+  arrived --> idle: route null, or 12 s later
 ```
 **Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. A step refused at a closed building's outline counts as blocked, like a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
 ```mermaid
@@ -388,7 +388,7 @@ stateDiagram-v2
 ```
 
   In `flashing` the top and the middle lamps go on and off together every 2 s (`FLASH_S`) in 8 steps; the others burn. Each step asks for one frame (`app.redraw`) when a flashing lamp is inside the camera's view, whether or not a building hides it; otherwise for none, and the next frame drawn for another reason shows the step of that moment. When a slow GPU turns the frame down it is asked for again on the next tick. In `steady` and `off` nothing is asked for: `steady` takes one frame to light the flashing lamps in full.
-- **Panels:** the panel, the info panel (`#info`) and the help dialog keep their open state in the DOM (`hidden`, `open`). The panel shows the mode switch, Overview, Tour, Labels, Map and Share, and the next train with Watch (`viewer/trains.js`; hidden until it loads); Top view, Measure, Film, Photo, Keys, Show notes at places (added by `viewer/finds.js`) and quality sit under More (`#more`), the weather and the sunlight controls under Sun and weather (`#sky`): two `details` elements, closed on each load. The info panel opens from the `i` button at the bottom right or `I`, and closes on its close button, Escape, a pointer down outside it, or the button again; it holds the credits, the position readout (`viewer/hud.js` puts it in `#info-position`), the drawing stats, a Detail row while there is a stream state to show (lite mode or the rest of the campus loading, with Load everything or Load the full campus), "Model updated" with the export date, and the notes on the model in a closed "Model details" section. The short credit beside the button (`#credit`) is hidden for the session on the first pointer down or wheel on the view, when the panel opens, or five seconds after the overlay lifts (the overlay carries the same credits until then). The film's idle start waits while the overlay waits for the view. In walk mode on a phone with the minimap on, the HUD is folded to the compass: a tap on it toggles `open` on `.hud` (the minimap); leaving walk mode, turning the minimap off or a wider screen clears it. The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); its pictures from above are rendered only when the view is idle (`tryMap`), and the map canvas is composed from them and the paths at most 20 times a second while the view moves (`drawMap`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
+- **Panels:** the panel, the info panel (`#info`) and the help dialog keep their open state in the DOM (`hidden`, `open`). The panel shows the mode switch, Overview, Tour, Labels, Map and Share, and the next train with Watch (`viewer/trains.js`; hidden until it loads); Top view, Measure, Film, Keys and quality sit under More (`#more`), the weather and the sunlight controls under Sun and weather (`#sky`): two `details` elements, closed on each load. The info panel opens from the `i` button at the bottom right or `I`, and closes on its close button, Escape, a pointer down outside it, or the button again; it holds the credits, the position readout (`viewer/hud.js` puts it in `#info-position`), the drawing stats, a Detail row while there is a stream state to show (lite mode or the rest of the campus loading, with Load everything or Load the full campus), "Model updated" with the export date, and the notes on the model in a closed "Model details" section. The short credit beside the button (`#credit`) is hidden for the session on the first pointer down or wheel on the view, when the panel opens, or five seconds after the overlay lifts (the overlay carries the same credits until then). The film's idle start waits while the overlay waits for the view. In walk mode on a phone with the minimap on, the HUD is folded to the compass: a tap on it toggles `open` on `.hud` (the minimap); leaving walk mode, turning the minimap off or a wider screen clears it. The minimap's on state is in localStorage `campus-map` (`viewer/hud.js:88`); its pictures from above are rendered only when the view is idle (`tryMap`), and the map canvas is composed from them and the paths at most 20 times a second while the view moves (`drawMap`). Tools load after `scene:ready`; a tool that fails to load has its button disabled.
 
 ### Weather
 
@@ -431,19 +431,17 @@ The leaves (`state.bare`, 0 to 1) follow the snow on the ground, but no faster t
 
 ### Finds
 
-`viewer/finds.js` loads once, after the first `scene:ready` (`app.js`); if `finds.json` fails to load or holds no valid find, it returns null and nothing is shown. It then checks once, because a walk started from a share link may already stand at a find. The walker is at one find or none (`here`), and the module checks on `camera` and `mode` events only. Outside walk mode, while the walker is not yet placed, or during a teleport, `here` is none. While `here` is none, the check is skipped until a fast walker (8 m/s) could reach the nearest find (`nextAt`).
+`viewer/finds.js` loads once, after the first `scene:ready` (`app.js`); if `finds.json` fails to load, it returns null. It then checks once, because a walk started from a share link may already stand at a place. The walker is at one place or none (`here`), and the module checks on `camera` and `mode` events only. Outside walk mode, while the walker is not yet placed, or during a teleport, `here` is none. While `here` is none, the check is skipped until a fast walker (8 m/s) could reach the nearest place (`nextAt`).
 
 ```mermaid
 stateDiagram-v2
   [*] --> away
-  away --> at: walk mode, the walker within r of a find (plaque shown; found saved; bell or hawk)
-  at --> away: walker past min(1.4 r, r + 12 m), a mode change, a teleport, or the film starts (plaque fades; hawk removed)
-  at --> at: walker inside another find's r and past min(1.4 r, r + 12 m) of this one, or nearer that one by 0.15 radii (distance over radius)
+  away --> at: walk mode, the walker within r of a place (its moment starts)
+  at --> away: walker past min(1.4 r, r + 12 m), a mode change, a teleport, or the film starts (the moment ends)
+  at --> at: walker inside another place's r and past min(1.4 r, r + 12 m) of this one, or nearer that one by 0.15 radii (distance over radius)
 ```
 
-The plaque shows on entering a find only when notes at places are on and that find's plaque was not closed during this visit (`plaqueShows`, `finds-math.js`); otherwise the find is still entered and saved and its moment still starts. Its close button (×, `aria-label` Close, 44 px) or Escape while it shows (not from a text field or with a dialog open, whose Escape is theirs) hides it and adds the find to `closed`, kept in memory only, so a reload shows it again. The switch "Show notes at places" (in the notebook and in More, one state) is on by default; off is saved as `off` in localStorage `campus-finds-notes` and hides a plaque showing now, on removes the key and shows the current find's plaque if it is not closed. The plaque takes no pointer events except its close button and Source link, so a touch on it still reaches the view, the walk sticks and Jump.
-
-Found ids (`found`) only grow. They are kept in localStorage `campus-finds` as a JSON array; a failed read is an empty set, and ids no longer in the data are dropped on the next save. The notebook icon is hidden until `found` holds one id, then stays. Entering a find starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its master gain. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile. The station's moment shows the next train on the plaque, refreshed every 5 s, and plays one arrival per train that is due within a minute. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top. A hawk call already scheduled fades with its bus when the walker leaves.
+Nothing is shown and nothing is kept on the device. Meeting a place starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its `output`. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile; a hawk call already scheduled fades with its bus when the walker leaves. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top.
 
 ### Trains
 
@@ -470,14 +468,14 @@ stateDiagram-v2
 
 ### Ambient sound
 
-`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound` (`:19`); it is off by default. `why()` (`:29`) names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`, `:168`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`, `:127`). `sync` (`:107`) moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
+`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the first loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound`; it is off by default. `why()` names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`). `sync` moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
 
 ```mermaid
 stateDiagram-v2
   [*] --> off
   off --> starting: speaker button on, or a tap or key with the saved choice on (creates and resumes the AudioContext)
-  starting --> off: a loop fails to load (toast; the choice goes back to off)
-  starting --> playing: loops decoded and started, why() null (master fades in)
+  starting --> off: a first loop fails to load (toast; the choice goes back to off)
+  starting --> playing: the first loops decoded and started, why() null (master fades in)
   starting --> suspended: loops decoded, why() names a reason
   playing --> suspended: tab hidden, low battery, browser interruption (master fades out, then the context suspends)
   suspended --> playing: every reason gone (context resumed; after an interruption, at the next tap or key)
@@ -486,7 +484,22 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
-The AudioContext is created only inside a user gesture (`start`, `:76`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page (`:162`). The same gestures resume a context the browser interrupted. The loops load once (`loading`) and keep running while suspended; off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
+The AudioContext is created only inside a user gesture (`start`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page. The same gestures resume a context the browser interrupted. Off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
+
+Each loop (`beds`) has a small life of its own, driven by `mix`:
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> loading: its target gain is over 0.005
+  loading --> running: decoded (it glides to its target)
+  loading --> failed: fetch or decode fails (console warning)
+  failed --> loading: 60 s later, if still wanted
+  running --> stopped: target under 0.005 for 12 s (the decoded sound stays in memory)
+  stopped --> running: wanted again
+```
+
+The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (steps, doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, which echo a step gets, and whether the indoor loops are wanted. Steps and calls run only in `playing`.
 
 ## Pipeline
 

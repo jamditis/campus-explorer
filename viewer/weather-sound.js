@@ -21,11 +21,11 @@ export function createWeatherSound(app) {
   function hush() { roll?.disconnect(); roll = null; }
   return {
     hush,
-    /** `level`: the weather's rainS. Under a roof the walker hears it duller and softer. */
+    /** `level`: the weather's rainS. Under a roof the walker hears it duller and softer; in a room the walls do that to all that is outside (sound.js). */
     update(level, now) {
       if (!ready()) { hush(); playing = false; return; }
       if (playing && now - askedAt < ROOF_MS) return; askedAt = now;
-      roof = level > 0 && app.state.mode === 'walk' && !!app.world.raycast(eye.copy(app.camera.position), up, 60, { builtOnly: true });
+      roof = level > 0 && app.state.mode === 'walk' && !app.sound.indoors && !!app.world.raycast(eye.copy(app.camera.position), up, 60, { builtOnly: true });
       rain.gain.setTargetAtTime(RAIN_GAIN * level * (roof ? 0.4 : 1), ctx.currentTime, playing ? GLIDE : 0.05); playing = true; // switched on: at once
       tone.frequency.setTargetAtTime(roof ? 700 : 8000, ctx.currentTime, 0.25);
     },

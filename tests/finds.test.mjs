@@ -1,23 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseFinds, findAt, nearestDistance, readFound, writeFound, nextHint, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, nextTrain, clockText, trainLine, railHoliday, plaqueShows, readNotes, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { MOMENTS, parseFinds, findAt, nearestDistance, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, nextTrain, clockText, railHoliday, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
-const src = ['https://www.montclair.edu/'];
-const a = { id: 'a', title: 'A', text: 'Line a.', x: 0, z: 0, r: 10, sources: src, hint: 'near a' };
-const b = { id: 'b', title: 'B', text: 'Line b.', x: 100, z: 0, r: 20, sources: src, hint: 'near b', moment: 'bell' };
+const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'piano' };
+const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' };
 
-test('parseFinds keeps only finds with an id, place, text and an https source', () => {
-  const out = parseFinds({ finds: [a, b, { ...a }, { ...a, id: 'c', sources: ['http://x'] }, { ...a, id: 'd', r: 0 }, { ...a, id: 'e', text: ' ' }, { ...a, id: 'f', moment: 'fireworks' }] });
-  assert.deepEqual(out.map(f => f.id), ['a', 'b', 'f']);
-  assert.equal(out[1].moment, 'bell');
-  assert.equal(out[2].moment, null);
+test('parseFinds keeps the places that have a spot, a radius and a moment the viewer knows', () => {
+  const out = parseFinds({ finds: [a, b, { ...a }, { ...a, id: 'c', x: null }, { ...a, id: 'd', r: 0 }, { ...a, id: 'e', moment: 'fireworks' }, { ...a, id: 'f', moment: undefined }] });
+  assert.deepEqual(out, [{ id: 'a', x: 0, z: 0, r: 10, moment: 'piano' }, { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' }]);
   assert.deepEqual(parseFinds(null), []);
 });
 
 test('findAt hands over to a nearer find: Chapin from Cole Hall, the red hawk statue inside Cole Hall\'s circle', () => {
-  const src = ['https://example.org/'];
-  const mk = (id, x, z, r) => ({ id, place: id, x, z, r, title: id, text: id, hint: id, sources: src });
+  const mk = (id, x, z, r) => ({ id, x, z, r, moment: 'bell' });
   const finds = parseFinds({ finds: [mk('cole', -113, 95, 70), mk('chapin', -193, 189, 65), mk('statue', -175, 112, 22)] });
   const [cole, chapin, statue] = finds;
   // near Chapin's door
@@ -52,23 +48,6 @@ test('nearestDistance is the gap to the nearest radius, never below zero', () =>
   assert.equal(nearestDistance(finds, 50, 0), 30);
   assert.equal(nearestDistance(finds, 0, 0), 0);
   assert.equal(nearestDistance([], 0, 0), Infinity);
-});
-
-test('found ids survive a save and a reload; bad saved text is none', () => {
-  const finds = parseFinds({ finds: [a, b] });
-  const text = writeFound(finds, new Set(['b', 'gone', 'a']));
-  assert.equal(text, '["a","b"]');
-  assert.deepEqual([...readFound(text)], ['a', 'b']);
-  assert.equal(readFound('{').size, 0);
-  assert.equal(readFound(null).size, 0);
-  assert.equal(readFound('{"a":1}').size, 0);
-});
-
-test('nextHint is the nearest unfound find, and none once all are found', () => {
-  const finds = parseFinds({ finds: [a, b] });
-  assert.equal(nextHint(finds, new Set(), 90, 0), 'near b');
-  assert.equal(nextHint(finds, new Set(['b']), 90, 0), 'near a');
-  assert.equal(nextHint(finds, new Set(['a', 'b']), 0, 0), null);
 });
 
 test('bellPartials are positive, with the hum an octave under the prime', () => {
@@ -159,10 +138,7 @@ test('nextTrain: the next weekday train, late trains after midnight, nothing on 
   const n = nextTrain(tt, { day: 6, minute: 720 });
   assert.equal(n.days, 2); assert.equal(n.clock, 280);
   // on a weekend day the weekday timetable is not shown, but Friday night's late train still is
-  assert.equal(trainLine(n, 6), '');
-  assert.match(trainLine(nextTrain(tt, { day: 6, minute: 60 }), 6), /arrives from New York at 1:24 AM, in 24 min/);
   // Friday after the last train: Monday's first
-  assert.equal(trainLine(nextTrain(tt, { day: 5, minute: 1530 }), 5), 'Next train: leaves for New York Monday at 4:40 AM. NJ Transit weekday timetable; holidays differ.');
   assert.equal(nextTrain({ east: [], west: [] }, { day: 1, minute: 0 }), null);
 });
 
@@ -175,8 +151,6 @@ test('railHoliday and the timetable on major holidays', () => {
   assert.equal(eve.days, 1); assert.equal(eve.clock, 84); // Thursday's late train, after midnight, still runs
   const later = nextTrain(tt, { day: 5, minute: 120, date: '2026-12-25' });
   assert.equal(later.days, 3); assert.equal(later.clock, 280); // Monday Dec 28
-  assert.equal(trainLine(later, 5, '2026-12-25'), '');
-  assert.equal(trainLine(eve, 4, '2026-12-24').startsWith('Next train: arrives from New York'), true);
 });
 
 test('clockText and montclairClock read Montclair time', () => {
@@ -185,28 +159,21 @@ test('clockText and montclairClock read Montclair time', () => {
   assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30, date: '2026-12-18' });
 });
 
-test('finds.json: every find parses, has a source and sits on campus', () => {
+test('finds.json: every place stands on campus with its source, and the station has its timetable', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
-  const finds = parseFinds(json);
-  assert.equal(finds.length, json.finds.length);
-  assert.ok(finds.length >= 12 && finds.length <= 16);
-  for (const f of finds) assert.ok(Math.abs(f.x) < 1500 && Math.abs(f.z) < 1500, f.id);
-  // the totem stands inside a find, so a plaque tells what it is
+  assert.deepEqual(parseFinds(json).map(f => f.moment).sort(), [...MOMENTS].sort(), 'one place for each moment');
+  for (const f of json.finds) {
+    assert.ok(Math.abs(f.x) < 1500 && Math.abs(f.z) < 1500, f.id);
+    assert.ok(f.why && f.sources.length && f.sources.every(s => s.startsWith('https://')), `${f.id}: a reason and its source`);
+    assert.ok(!('title' in f || 'text' in f || 'hint' in f), `${f.id}: no notes`);
+  }
   for (const r of json.art.rocks) assert.ok(Math.abs(r.x) < 1500 && Math.abs(r.z) < 1500 && /^#[0-9a-f]{6}$|^$/.test(r.colour ?? ''), `rock ${r.id}`);
-  assert.ok(finds.some(f => Math.hypot(f.x - json.art.totem.x, f.z - json.art.totem.z) <= f.r));
-  const station = finds.find(f => f.moment === 'train');
-  assert.equal(station.timetable.east.length, 30); assert.equal(station.timetable.west.length, 34);
+  const { timetable } = json.finds.find(f => f.id === 'station');
+  assert.equal(timetable.east.length, 30); assert.equal(timetable.west.length, 34);
 });
 
-test('plaqueShows: a plaque shows unless closed during this visit or notes are off', () => {
-  assert.equal(plaqueShows('a'), true);
-  assert.equal(plaqueShows('a', { notes: true, closed: new Set(['b']) }), true);
-  assert.equal(plaqueShows('a', { notes: true, closed: new Set(['a']) }), false, 'closed: not again this visit');
-  assert.equal(plaqueShows('a', { notes: false, closed: new Set() }), false, 'notes off: no plaques at all');
+test('no picture button, plaque or notebook is left in the page', () => {
+  const read = f => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+  for (const f of ['index.html', 'style.css', 'app.js', 'viewer/ui.js', 'viewer/finds.js']) assert.doesNotMatch(read(f), /tool-photo|KeyP\b|finds-(plaque|notebook|notes)|getElementById\('finds'\)/, f);
 });
 
-test('readNotes: notes at places are on unless saved off', () => {
-  assert.equal(readNotes(null), true);
-  assert.equal(readNotes('on'), true);
-  assert.equal(readNotes('off'), false);
-});

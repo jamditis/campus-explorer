@@ -49,6 +49,7 @@ export function createDoors(app) {
       const want = walking && wantsOpen(d.at, app.player.position, { x: _look.x, z: _look.z }, d.s > 0);
       const s = walking ? stepOpen(d.s, want, dt) : 0; // outside walk mode every door is shut at once
       if (s === d.s) continue;
+      if (walking && (d.s === 0 || s === 0)) app.emit('door', { at: d.at, opening: d.s === 0 }); // heard (sound-walk.js)
       d.s = s; pose(d); moved = true;
     }
     if (moved) { app.look.invalidateShadows(); app.invalidate(); }
@@ -57,6 +58,8 @@ export function createDoors(app) {
   app.on('scene:start', () => doors.clear());
   app.on('frame', ({ dt }) => step(dt));
   return {
+    /** How far open (0 to 1) a door within `reach` metres of `p` lets the sound outside in: less the further off it is. */
+    openNear(p, reach) { let best = 0; for (const d of doors.values()) if (d.s > 0) best = Math.max(best, d.s * (1 - d.at.distanceTo(p) / reach)); return best; },
     /** How far open (0 to 1) the door `id` is, or null when no loaded tile has it. */
     open: id => doors.get(id)?.s ?? null,
     get count() { return doors.size; },

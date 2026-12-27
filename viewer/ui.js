@@ -1,4 +1,4 @@
-// Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, photo, share link
+// Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, share link
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
@@ -311,7 +311,12 @@ export function createUI(app) {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
       const kind = document.createElement('small'); kind.textContent = KIND[place.kind] ?? '';
-      li.append(name, kind);
+      // the other way to get there: a walk from the wide views, a flight while walking
+      const walking = app.state.mode === 'walk', other = document.createElement('button');
+      other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
+      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : 'Walking directions';
+      other.onclick = e => { e.stopPropagation(); choose(i, true); };
+      li.append(name, kind, other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -321,16 +326,17 @@ export function createUI(app) {
     list.hidden = !open; box.setAttribute('aria-expanded', open);
     if (open && cursor >= 0) box.setAttribute('aria-activedescendant', `search-option-${cursor}`); else box.removeAttribute('aria-activedescendant');
   }
-  function choose(i) {
+  function choose(i, other = false) {
     const r = results[i]; if (!r) return;
     box.value = r.place.name; results = []; cursor = -1; renderResults(); box.blur();
-    if (!tools.labels?.visible) toast(r.place.name);
-    app.goToPlace(r.place);
+    const walk = (app.state.mode === 'walk') !== other;
+    if (!walk && !tools.labels?.visible) toast(r.place.name); // the directions name the place themselves
+    if (walk) app.walkTo(r.place); else app.goToPlace(r.place);
   }
   box.oninput = () => { results = searchPlaces(searchPool(app.places, app.roomPlaces ?? [], box.value), box.value, 8); cursor = results.length ? 0 : -1; renderResults(); };
   box.onkeydown = e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderResults(); } e.preventDefault(); }
-    else if (e.key === 'Enter') { choose(Math.max(0, cursor)); e.preventDefault(); }
+    else if (e.key === 'Enter') { choose(Math.max(0, cursor), e.shiftKey); e.preventDefault(); }
     else if (e.key === 'Escape') { box.value = ''; results = []; renderResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
@@ -400,23 +406,6 @@ export function createUI(app) {
     catch { toast('Copy the address bar to share this view.'); }
   }
 
-  // ---- photo ----
-  function photo() {
-    app.look.update(app.state.mode === 'orbit' ? controls.target : null, true); app.look.render(false);
-    const w = canvas.width, h = canvas.height, out = document.createElement('canvas'); out.width = w; out.height = h;
-    const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); // same task as the draw, so the buffer is still there
-    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State University · Map data © OpenStreetMap contributors';
-    g.font = `${size}px system-ui, sans-serif`; g.textBaseline = 'bottom';
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - size * 1.9, g.measureText(text).width + size * 1.6, size * 1.9);
-    g.fillStyle = '#fff'; g.fillText(text, size * 0.8, h - size * 0.45);
-    out.toBlob(blob => {
-      if (!blob) return toast('Could not save the picture.');
-      const d = new Date(), a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `montclair-campus-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
-      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Picture saved.');
-    }, 'image/png');
-  }
-
   // ---- tools ----
   const press = (id, on) => { $(id).setAttribute('aria-pressed', !!on); $(id).classList.toggle('active', !!on); };
   // the trees by the date shown, or summer trees on every day
@@ -429,7 +418,7 @@ export function createUI(app) {
     measure: () => tools.measure?.setActive(!tools.measure.active),
     tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else tools.tour.start(); },
     cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else tools.cinema.start(); },
-    photo, share,
+    share,
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
   };
   for (const name of Object.keys(toggles)) $(`tool-${name}`).onclick = toggles[name];
@@ -534,7 +523,7 @@ export function createUI(app) {
   const KEYS = {
     Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
-    KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
+    KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },

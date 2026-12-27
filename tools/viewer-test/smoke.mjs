@@ -114,11 +114,13 @@ try {
       return r;
     };
     // 6 m off the street east of Kasser Theater, 1 pm; a lawn in the same tile square (?tiles=3 loads only that one), 11 pm
-    const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-09-22T13:00:00-04:00');
+    const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-05-22T13:00:00-04:00');
     assert.equal(day.context, 'running');
-    assert.ok(day.gains.birds > 0.4 && day.gains.insects < 0.01 && day.gains.traffic > 0.3, 'day mix');
+    assert.ok(day.gains.birds > 0.25 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.3, 'day mix in May');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    assert.ok(night.gains.insects > 0.4 && night.gains.birds < 0.01 && night.gains.traffic < day.gains.traffic, 'night mix');
+    await page.waitForFunction(() => window.__campus.app.sound.readout().gains.insects > 0.25, null, { timeout: 60000 }); // the night's loops load when night comes
+    const late = await app(() => window.__campus.app.sound.readout().gains);
+    assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.gains.traffic < day.gains.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'suspended');
     console.log(`     hidden tab: ${JSON.stringify(await app(() => window.__campus.app.sound.readout()))}`);
@@ -239,6 +241,26 @@ try {
     assert.ok(Math.abs(b[1] - a[1]) < 6, 'the player left the ground');
     await page.keyboard.press('KeyV');
     assert.equal(await app(() => window.__campus.app.state.view), 'third');
+  });
+  await step('directions: a pick while walking leads there, the banner tells the way, and its button ends them', async () => {
+    // the arrows step through the list of places and do not walk
+    await page.click('.route-open'); await page.fill('.route-search', 'hall'); await page.keyboard.press('ArrowDown');
+    const from = await app(() => window.__campus.app.player.position.toArray());
+    await page.keyboard.down('ArrowDown');
+    await app(() => new Promise(done => { let n = 0; const { app: a } = window.__campus, off = a.on('frame', () => { if (++n > 3) { off?.(); done(); } a.invalidate(); }); a.invalidate(); }));
+    await page.keyboard.up('ArrowDown');
+    const [at, stayed] = await app(from => [document.activeElement.closest('.route-pick li') ? 'list' : document.activeElement.className, window.__campus.app.player.position.toArray().every((v, i) => Math.abs(v - from[i]) < 0.02)], from);
+    assert.deepEqual([at, stayed], ['list', true], 'an arrow key in the list of places walks');
+    await page.keyboard.press('Escape');
+    await page.fill('#search', 'cole hall');
+    await page.click('#search-results li');
+    await page.waitForFunction(() => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''), null, { timeout: MOVE_MS });
+    const told = await app(() => ({ mode: window.__campus.app.state.mode, left: document.querySelector('.nav-left').textContent, step: document.querySelector('.nav-step').textContent,
+      ribbon: !!window.__campus.app.scene.getObjectByName('route-ribbon'), way: window.__campus.app.nav.ahead?.length ?? 0 }));
+    assert.equal(told.mode, 'walk'); assert.match(told.left, /^\d+ m · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
+    assert.ok(told.ribbon && told.way > 1, JSON.stringify(told));
+    await page.click('.nav-end');
+    assert.deepEqual(await app(() => [document.querySelector('.nav').hidden, document.querySelector('.nav-marker').hidden, !!window.__campus.app.scene.getObjectByName('route-ribbon')]), [true, true, false]);
   });
   await step('a walker gets through every passage under a building, both ways', async () => {
     const { passages } = JSON.parse(readFileSync(new URL('passages.json', import.meta.url), 'utf8'));

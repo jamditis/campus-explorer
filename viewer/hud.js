@@ -311,8 +311,23 @@ export function createHud(app) {
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
     }
+    const way = app.nav?.ahead;
+    if (way) drawWay(way, e, k, W, H);
     const due = mapOn && nearDue();
     if (due === 'moved' || (due && !timer)) schedule(500); // walked off the close picture: a new one once the view rests
+  }
+  /** The walking route still ahead, over the paths, and a dot where it ends: at the map's edge when that lies outside. */
+  function drawWay(way, e, k, W, H) {
+    const px = W / view.clientWidth;
+    sctx.setTransform(1, 0, 0, 1, 0, 0); sctx.lineCap = 'round'; sctx.lineJoin = 'round';
+    sctx.beginPath();
+    way.forEach(([x, z], i) => { sctx[i ? 'lineTo' : 'moveTo']((x - e.x0) * k, (z - e.z0) * k); });
+    sctx.strokeStyle = '#fff'; sctx.lineWidth = 6 * px; sctx.stroke();
+    sctx.strokeStyle = '#1868e8'; sctx.lineWidth = 3.5 * px; sctx.stroke();
+    const [gx, gz] = way.at(-1), m = 7 * px, cx = W / 2, cy = H / 2, dx = (gx - e.x0) * k - cx, dy = (gz - e.z0) * k - cy;
+    const f = Math.min(1, (cx - m) / Math.max(1e-6, Math.abs(dx)), (cy - m) / Math.max(1e-6, Math.abs(dy)));
+    sctx.beginPath(); sctx.arc(cx + dx * f, cy + dy * f, 4.5 * px, 0, 7);
+    sctx.fillStyle = '#1868e8'; sctx.fill(); sctx.strokeStyle = '#fff'; sctx.lineWidth = 2 * px; sctx.stroke();
   }
   function updateMarks(h = app.heading()) {
     if (!mapOn) return;
@@ -390,6 +405,7 @@ export function createHud(app) {
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
     app.on('tile', onTile),
+    app.on('route', () => { drawDue = true; app.invalidate(); }),
     app.on('level', ({ square }) => square.tiles.forEach(tile => onTile({ tile }))),
     app.on('scene:complete', onComplete),
     app.on('scene:start', () => { stale = nearStale = true; held = nearHeld = heldBy([]); }),

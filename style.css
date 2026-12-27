@@ -36,7 +36,10 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:50vh;overflow:auto;z-index:5}
 #search-results li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer}
 #search-results li[aria-selected=true],#search-results li:hover{background:#f3e4e4}
+#search-results li>span{flex:1;min-width:0}
 #search-results small{color:var(--muted);font-size:11px;flex:none}
+.result-other{flex:none;align-self:center;padding:3px 9px;border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
+.result-other:hover,.result-other:focus-visible{border-color:var(--accent);color:var(--accent)}
 
 /* ---- panel ---- */
 .panel{position:fixed;top:var(--gap);right:var(--gap);width:256px;max-height:calc(100% - 60px);overflow:auto;padding:12px;font-size:13px;top:max(var(--gap),env(safe-area-inset-top));right:max(var(--gap),env(safe-area-inset-right))}
@@ -390,8 +393,9 @@ body.cinema{cursor:none}
 .route-close{width:40px;border:1px solid var(--line);border-radius:8px;background:var(--card);font-size:20px;cursor:pointer}
 .route-free{display:flex;gap:6px;align-items:center;margin:8px 2px;color:var(--muted);font-size:12px}
 .route-results{list-style:none;margin:0;padding:0;max-height:40vh;overflow:auto}
-.route-results button{display:block;width:100%;text-align:left;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}
+.route-results button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;padding:10px 8px;border:0;border-top:1px solid var(--line);background:none;font:inherit;color:var(--ink);cursor:pointer}
 .route-results button:hover,.route-results button:focus-visible{background:color-mix(in srgb,#2f80ed 10%,transparent)}
+.route-far{flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
 .route-card{display:flex;flex-direction:column;gap:3px}
 .route-to{font-weight:600}
 .route-len{font-variant-numeric:tabular-nums}
@@ -399,16 +403,44 @@ body.cinema{cursor:none}
 .route-clear{align-self:flex-start;margin-top:4px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);font:inherit;cursor:pointer}
 .route-close:focus-visible,.route-clear:focus-visible,.route-search:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 /* Navigation HUD from viewer/nav.js: big arrow and next turn, readable on a phone held upright while walking. */
-.nav{pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;width:min(300px,calc(100vw - 24px));background:rgba(16,32,56,.86);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);font:15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.nav{position:relative;overflow:hidden;pointer-events:none;display:flex;align-items:center;gap:10px;padding:8px 12px 8px 8px;width:min(340px,calc(100vw - 24px));background:rgba(16,32,56,.9);color:#fff;border-radius:var(--radius);box-shadow:var(--shadow);font:15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .nav[hidden]{display:none}
 .nav-arrow{flex:none;width:44px;height:44px;fill:#5fb2ff;stroke:#fff;stroke-width:2;stroke-linejoin:round}
-.nav-text{display:flex;flex-direction:column;gap:2px;min-width:0}
+.nav-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .nav-step{font-weight:700;font-size:17px}
-.nav-left{font-variant-numeric:tabular-nums;opacity:.85}
+.nav-then{font-size:14px;opacity:.95}
+.nav-then:empty{display:none}
+.nav-left{font-size:13px;font-variant-numeric:tabular-nums;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nav.arrived .nav-left{white-space:normal}
+.nav-more{flex:none;align-self:flex-start;pointer-events:auto;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:18px;opacity:.85;cursor:pointer}
+.nav-more:focus-visible{outline:2px solid #fff;outline-offset:1px}
+.nav.arrived .nav-more{display:none}
+/* the banner already says where and how far: the card waits for a tap on it */
+.follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
+/* on a wide screen the banner stands at the top, in the middle, between the search card and the controls */
+@media (min-width:980px){.nav{position:fixed;top:12px;left:max(368px,calc(50% - 180px));width:min(360px,calc(100vw - 640px));min-width:320px}}
 .nav.arrived{background:rgba(22,96,52,.9)}
 .nav.arrived .nav-arrow{display:none}
-@media (prefers-reduced-motion:no-preference){.nav-arrow{transition:transform .2s ease-out}}
-.follow-icon,.nav-more{display:none}
+/* how much of the way is done, along the card's foot */
+.nav-bar{position:absolute;left:0;right:0;bottom:0;height:3px;background:#5fb2ff;transform:scaleX(0);transform-origin:left}
+.nav.arrived .nav-bar{display:none}
+.nav-end{pointer-events:auto;flex:none;align-self:flex-start;width:32px;height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:22px;line-height:1;opacity:.85;cursor:pointer}
+.nav-end:hover{background:rgba(255,255,255,.14);opacity:1}
+.nav-end:focus-visible{outline:2px solid #fff;outline-offset:1px}
+/* The marker over the place a route goes to (viewer/nav-marker.js): its foot on the place, or at the side to turn to. */
+.nav-marker{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;color:#fff;font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;will-change:transform}
+.nav-marker[hidden]{display:none}
+.nav-marker-name,.nav-marker-far{position:absolute;left:0;transform:translateX(-50%);max-width:180px;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.8)}
+.nav-marker-name{bottom:32px}
+.nav-marker-far{bottom:16px;font-weight:500;font-size:12px;font-variant-numeric:tabular-nums}
+.nav-marker i{position:absolute;left:-6px;bottom:0;width:12px;height:12px;box-sizing:border-box;border:2px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:#1868e8;box-shadow:0 1px 4px rgba(0,0,0,.6)}
+.nav-marker.left .nav-marker-name,.nav-marker.left .nav-marker-far{transform:none;left:-16px;text-align:left}
+.nav-marker.right .nav-marker-name,.nav-marker.right .nav-marker-far{transform:none;left:auto;right:-16px;text-align:right}
+.nav-marker.left i{border-radius:50% 0 50% 50%;transform:rotate(-135deg)}
+.nav-marker.right i{border-radius:50% 0 50% 50%;transform:rotate(45deg)}
+.follow-icon{display:none}
+/* the open picker's list lies over the compass and the map */
+.follow:has(.route-pick:not([hidden])){z-index:8}
 /* GPS following glides the walker: jumping does nothing, so the button goes */
 body.following .touch-jump{display:none}
 
@@ -421,10 +453,8 @@ body.following .touch-jump{display:none}
   body.walking .nav-arrow{width:32px;height:32px}
   body.walking .nav-step{font-size:15px}
   body.walking .nav-text{flex:1}
-  body.walking .nav-left{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  body.walking .nav-more{display:block;flex:none;min-width:32px;min-height:32px;padding:0;border:0;border-radius:8px;background:none;color:inherit;font-size:18px;opacity:.85;cursor:pointer}
-  body.walking .nav-more:focus-visible{outline:2px solid #fff;outline-offset:1px}
-  body.walking .nav.arrived .nav-more{display:none}
+  body.walking .nav-then{font-size:13px}
+  body.walking .nav-left{font-size:12px}
   body.walking .follow-btn{grid-row:2;width:44px;height:44px;min-height:44px;padding:0;border-radius:50%;display:grid;place-items:center}
   body.walking .follow-btn .follow-main,body.walking .follow-btn .follow-note{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   body.walking .follow-icon{display:block;width:20px;height:20px;fill:currentColor}
@@ -432,8 +462,6 @@ body.following .touch-jump{display:none}
   body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
   body.walking .follow-btn.follow-save{grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
-  /* the banner already says where and how far: the card waits for a tap on it */
-  body.walking .follow:has(.nav:not([hidden])):not(.route-open-card) .route-card{display:none}
   body.walking .hud:not(.open) .hud-map{display:none}
   body.walking .hud:not(.open) .hud-bearing{display:none}
   body.walking .hud:not(.open) .hud-compass{padding-right:3px}
@@ -451,50 +479,6 @@ body.following .touch-jump{display:none}
   .ride-board{bottom:calc(188px + env(safe-area-inset-bottom))}
 }
 
-/* ---- finds: a plaque at a place worth finding, and the field notebook (viewer/finds.js) ---- */
-.finds-plaque{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,calc(100vw - 2*var(--gap)));padding:12px 16px 10px;border-radius:6px;background:rgba(38,34,31,.9);color:#f3ede4;border:1px solid rgba(214,190,150,.45);box-shadow:0 4px 18px rgba(0,0,0,.28);opacity:0;pointer-events:none;z-index:6}
-.finds-plaque.shown{opacity:1}
-.finds-plaque h2{margin:0 0 4px;font-size:15px;font-weight:600;line-height:1.25;color:#f7e6c4}
-.finds-plaque p{margin:0;font-size:13.5px;line-height:1.45}
-.finds-plaque a{pointer-events:auto;display:inline-block;margin-top:6px;font-size:12px;color:#d8c39c}
-.finds-plaque a:focus-visible{outline:2px solid #f7e6c4;outline-offset:2px}
-.finds-plaque h2{padding-right:32px}
-.finds-close{pointer-events:auto;position:absolute;top:0;right:0;width:44px;height:44px;padding:0;display:grid;place-items:center;background:none;border:0;color:#d8c39c}
-.finds-close:hover{color:#f7e6c4}
-.finds-close:focus-visible{outline:2px solid #f7e6c4;outline-offset:-6px}
-.finds-notes{margin:10px 0 0}
-.tools .finds-notes{grid-column:span 3;margin:0}
-@media (prefers-reduced-motion:no-preference){.finds-plaque{transition:opacity .6s ease}}
-/* phones: above the touch Jump button (52 to 124 px up), and after 20 s only the title and the live line */
-@media (max-width:700px),(max-height:520px){
-  .finds-plaque{bottom:calc(136px + env(safe-area-inset-bottom));padding:10px 12px 8px}
-  .finds-plaque.brief{padding-bottom:10px}
-  .finds-plaque.brief h2{margin:0}
-  .finds-plaque.brief p:not(.finds-line),.finds-plaque.brief .finds-source{display:none}
-}
-.finds-notebook{width:min(520px,94vw)}
-.finds-intro{margin:0 0 10px;font-size:13px;color:var(--muted)}
-.finds-list{margin:0;padding:0 0 0 20px;max-height:55vh;overflow:auto}
-.finds-list li{margin:0 0 12px;font-size:13px;line-height:1.45}
-.finds-list h3{margin:0 0 2px;font-size:14px;color:var(--ink)}
-.finds-list p{margin:0}
-.finds-list a{font-size:12px;color:var(--accent)}
-.finds-hint{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:13px;font-style:italic;color:var(--muted)}
-/* the notebook icon sits after #sound in the header; on phones the header is one grid row, so the icons after it move one column */
-@media (max-width:700px),(max-height:520px){
-  #top:has(#finds:not([hidden])){grid-template-columns:auto 1fr auto auto auto auto}
-  #top:has(#finds:not([hidden])) #finds{grid-column:4;grid-row:1}
-  #top:has(#finds:not([hidden])) #fullscreen{grid-column:5}
-  #top:has(#finds:not([hidden])) #panel-toggle{grid-column:6}
-}
-@media (max-height:520px) and (min-width:560px){
-  #top:has(#finds:not([hidden])){grid-template-columns:auto minmax(120px,1fr) auto auto auto auto auto}
-  #top:has(#finds:not([hidden])) #finds{grid-column:5}
-  #top:has(#finds:not([hidden])) #fullscreen{grid-column:6}
-  #top:has(#finds:not([hidden])) #panel-toggle{grid-column:7}
-}
-.finds-plaque .finds-line{margin-top:6px;font-size:12.5px;color:#e9dcc4}
-
 /* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
    three icons, the mark goes (viewer/follow.js sets body.walking) ---- */
 @media (max-width:700px){
@@ -507,7 +491,7 @@ body.following .touch-jump{display:none}
   body.walking #mode-slot .mode button{flex:1 1 0;min-width:28px;max-width:40px;padding:0;display:grid;place-items:center}
   body.walking #mode-slot .mode button svg{display:block}
   body.walking #mode-slot .mode button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  body.walking #sound{order:3}body.walking #finds{order:4}body.walking #fullscreen{order:5}body.walking #panel-toggle{order:6}
+  body.walking #sound{order:3}body.walking #fullscreen{order:4}body.walking #panel-toggle{order:5}
   body.walking #search:not(:focus){width:36px;padding:0;color:transparent;cursor:pointer;
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%231c1d1f' stroke-width='1.8'/%3E%3Cpath d='M12.5 12.5l4.5 4.5' stroke='%231c1d1f' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}
   body.walking #search:not(:focus)::placeholder{color:transparent}

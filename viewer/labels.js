@@ -67,7 +67,7 @@ export function createLabels(app) {
       stem.className = 'lbl-stem';
       stem.setAttribute('aria-hidden', 'true');
       el.append(text, stem);
-      el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.goToPlace(place); });
+      el.addEventListener('click', () => { if (!room && text.textContent !== place.name) app.toast(place.name); app.pickPlace(place); });
       layer.appendChild(el);
       // a room's anchor is given (its floor plus ROOM_ABOVE): no ground lookup
       const anchor = new THREE.Vector3(place.x, room ? place.y + ROOM_ABOVE : floorY() + ABOVE, place.z);

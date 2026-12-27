@@ -1,4 +1,4 @@
-// Things a find's plaque points at that the campus tiles do not have yet (viewer/finds.js): Carol Brown Goldberg's
+// Art on the lawns that the campus tiles do not have (viewer/finds.js): Carol Brown Goldberg's
 // Secret Totem by Dickson Hall, and the painted rocks of the "Paint a Campus Rock" tradition by the Student Center and
 // the Red Hawk Diner. Meshes with vertex colours, one for the totem and one per 160 m square of rocks (six draw calls in all),
 // about 39,000 triangles, 720 for a small rock and 1,620 for a larger one.
