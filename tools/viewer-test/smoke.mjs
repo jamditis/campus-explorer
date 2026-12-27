@@ -242,6 +242,17 @@ try {
     await page.keyboard.press('KeyV');
     assert.equal(await app(() => window.__campus.app.state.view), 'third');
   });
+  await step('directions: a pick while walking leads there, the banner tells the way, and its button ends them', async () => {
+    await page.fill('#search', 'cole hall');
+    await page.click('#search-results li');
+    await page.waitForFunction(() => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''), null, { timeout: MOVE_MS });
+    const told = await app(() => ({ mode: window.__campus.app.state.mode, left: document.querySelector('.nav-left').textContent, step: document.querySelector('.nav-step').textContent,
+      ribbon: !!window.__campus.app.scene.getObjectByName('route-ribbon'), way: window.__campus.app.nav.ahead?.length ?? 0 }));
+    assert.equal(told.mode, 'walk'); assert.match(told.left, /^\d+ m · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
+    assert.ok(told.ribbon && told.way > 1, JSON.stringify(told));
+    await page.click('.nav-end');
+    assert.deepEqual(await app(() => [document.querySelector('.nav').hidden, document.querySelector('.nav-marker').hidden, !!window.__campus.app.scene.getObjectByName('route-ribbon')]), [true, true, false]);
+  });
   await step('a walker gets through every passage under a building, both ways', async () => {
     const { passages } = JSON.parse(readFileSync(new URL('passages.json', import.meta.url), 'utf8'));
     // a page of its own with the phone's loader, which brings in the tiles at each passage; this page has only the few of --tiles

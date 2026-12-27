@@ -238,6 +238,21 @@ app.goToPlace = (place, opts) => {
   app.world.prioritize(place.x, place.z); app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
+/** A place picked by its label or in the search: a walker is shown the way there, from anywhere else the view flies to it. */
+app.pickPlace = place => (app.state.mode === 'walk' && !app.away ? app.route.go(place) : app.goToPlace(place));
+/**
+ * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the
+ * campus's start; else where the view looks.
+ */
+app.walkTo = async place => {
+  if (app.away) return null;
+  if (app.state.mode !== 'walk') {
+    const at = app.state.mode === 'orbit' ? controls.target : camera.position;
+    if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
+    if (app.state.mode !== 'walk') return null; // a newer move took the view
+  }
+  return app.route.go(place);
+};
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already

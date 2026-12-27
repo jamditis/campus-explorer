@@ -119,3 +119,16 @@ export function nearestPlace(places, x, z, maxDistance = Infinity) {
   }
   return best;
 }
+
+/** The places most visitors look for: what the destination picker offers before anything is typed. */
+const SOUGHT = ['Student Center', 'Sprague Library', 'University Hall', 'Susan A. Cole Hall', 'Montclair State University', 'Student Recreation Center', 'Alexander Kasser Theater', 'Red Hawk Diner'];
+
+/**
+ * Places to offer a walker at (x, z) with an empty box: the last ones walked to first, then the sought ones, nearest
+ * first; not one the walker already stands at (within its radius).
+ */
+export function suggestPlaces(places, x, z, last = [], limit = 6) {
+  const away = p => Math.hypot(p.x - x, p.z - z), out = p => away(p) > (p.r || 10);
+  const sought = places.filter(p => SOUGHT.includes(p.name) && !last.includes(p)).sort((a, b) => away(a) - away(b));
+  return [...last, ...sought].filter(out).slice(0, limit);
+}

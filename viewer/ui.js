@@ -311,7 +311,12 @@ export function createUI(app) {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
       const kind = document.createElement('small'); kind.textContent = KIND[place.kind] ?? '';
-      li.append(name, kind);
+      // the other way to get there: a walk from the wide views, a flight while walking
+      const walking = app.state.mode === 'walk', other = document.createElement('button');
+      other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
+      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : 'Walking directions';
+      other.onclick = e => { e.stopPropagation(); choose(i, true); };
+      li.append(name, kind, other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -321,16 +326,17 @@ export function createUI(app) {
     list.hidden = !open; box.setAttribute('aria-expanded', open);
     if (open && cursor >= 0) box.setAttribute('aria-activedescendant', `search-option-${cursor}`); else box.removeAttribute('aria-activedescendant');
   }
-  function choose(i) {
+  function choose(i, other = false) {
     const r = results[i]; if (!r) return;
     box.value = r.place.name; results = []; cursor = -1; renderResults(); box.blur();
-    if (!tools.labels?.visible) toast(r.place.name);
-    app.goToPlace(r.place);
+    const walk = (app.state.mode === 'walk') !== other;
+    if (!walk && !tools.labels?.visible) toast(r.place.name); // the directions name the place themselves
+    if (walk) app.walkTo(r.place); else app.goToPlace(r.place);
   }
   box.oninput = () => { results = searchPlaces(searchPool(app.places, app.roomPlaces ?? [], box.value), box.value, 8); cursor = results.length ? 0 : -1; renderResults(); };
   box.onkeydown = e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderResults(); } e.preventDefault(); }
-    else if (e.key === 'Enter') { choose(Math.max(0, cursor)); e.preventDefault(); }
+    else if (e.key === 'Enter') { choose(Math.max(0, cursor), e.shiftKey); e.preventDefault(); }
     else if (e.key === 'Escape') { box.value = ''; results = []; renderResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { searchPlaces, nearestPlace, normalize } from '../viewer/places.js';
+import { searchPlaces, nearestPlace, normalize, suggestPlaces } from '../viewer/places.js';
 
 const place = (name, extra = {}) => ({
   name, kind: 'building', x: 0, z: 0, lat: 0, lon: 0, r: 10, osm: 'way/1', tags: {}, ...extra,
@@ -133,4 +133,17 @@ test('the published places: each short name and alt name finds its own building 
     ['School of Nursing / Graduate School', 'Partridge Hall'], ['The School of Nursing / The Graduate School', 'Partridge Hall']]) {
     assert.equal(searchPlaces(published, q)[0].place.name, name, q);
   }
+});
+
+test('an empty box offers the last places walked to, then the sought ones nearest first, never the one stood at', () => {
+  const { places } = JSON.parse(readFileSync(new URL('../viewer/places.json', import.meta.url)));
+  const by = name => places.find(p => p.name === name), cole = by('Susan A. Cole Hall');
+  const all = suggestPlaces(places, 0, 0, [], 99).map(p => p.name);
+  assert.equal(all.length, 8, `every sought name is a real place: ${all}`);
+  const far = suggestPlaces(places, 0, 0, [], 99).map(p => Math.hypot(p.x, p.z));
+  assert.deepEqual(far, [...far].sort((a, b) => a - b));
+  const field = by('Sprague Field'), offer = suggestPlaces(places, cole.x, cole.z, [field, by('University Hall')]);
+  assert.deepEqual(offer.slice(0, 2).map(p => p.name), ['Sprague Field', 'University Hall']);
+  assert.equal(offer.length, 6); assert.equal(new Set(offer).size, 6);
+  assert.ok(!offer.includes(cole));
 });

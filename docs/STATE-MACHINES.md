@@ -72,7 +72,7 @@ A late answer never starts anything: each await is followed by a `gen` check.
 - **State:** `graph` (the parsed path map, fetched on first use), `loading` (its promise, dropped on failure so the next try fetches again), `indoor` and `indoorLoading` (the indoor graphs, fetched the first time a room is picked, the same way), `current` (`{ route, place, stepFree }` or null), `ask` (a token bumped by each request and by `clear`).
 - **Events in:** a picked place or room (`go`); Clear; `mode` (leaving walk clears). A request that was cleared while a map loaded stops at its `ask` check.
 - **A room:** a walker inside the room's building (`volumeAt` in `rooms.json`, at the walker's feet) starts at the node of the room they stand in (`roomHere`) when the plan draws a door into it (a doorless room's node lies outside its walls), else the nearest indoor node on their floor; anyone else gets the outdoor route to the entrance whose indoor walk to the room, added to the walk there, is shortest, counting only entrances cut into the model while the building has one. With no cut entrance the route ends at the entrance and the card tells the walk inside (`indoor.cut` false). A building with no indoor graph gets the route to the building (`buildingOnly`): a toast, a card note and an arrival message say it ends at the building.
-- **Event out:** `route { route, place, stepFree }` or `route null`.
+- **Event out:** `route { route, place, stepFree, again }` or `route null`; `again`: a new way for the same walk, asked by the navigation display when the walker left the old one.
 
 ```mermaid
 stateDiagram-v2
@@ -89,8 +89,8 @@ stateDiagram-v2
 
 **Navigation display** (`viewer/nav.js`, `viewer/nav-math.js`): follows the `route` event.
 
-- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), and on a phone in walk mode whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, each `route` event closes it).
-- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the card text and arrow updated five times a second. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
+- **State:** `nav` (`{ line, turns, place, stepFree, s, seg, along, indoor, events, wall }` or null; `wall` is where along the line a wall across an outdoor route's last stretch stops the walker, null for none, undefined until looked for; `events` are the route's go-in and floor changes, each with `s` and `done`), `arrived`, `offSince` (when the walker first went off the route), `holdUntil` (no new route is looked for before this time, after none was found), `told` (the step a screen reader was last told), and whether the route card is open (`route-open-card` on the `.follow` box: a tap on the banner or its details button toggles it, a `route` event closes it, except a new way of the same walk, `again`).
+- **Each frame in walk mode:** progress along the route (`progress`, searched only up to 40 m past `s`, and on a room route only on the walker's floor), the walked part of the ribbon hidden (draw range), the arrow and the marker (`viewer/nav-marker.js`) updated, the words five times a second. More than 5 m off the way, and not with follow me, a later part of the route within 4 m counts as progress (`rejoin`), not past a floor change still to do. Within 2.5 m of the next stair or lift landing, on its floor, the walker rides it: `player.teleport` to the landing on the next floor. When that move succeeds, the ride is done and `s` moves past the hop; a cancelled or failed move leaves the ride to do.
 
 ```mermaid
 stateDiagram-v2
@@ -99,14 +99,14 @@ stateDiagram-v2
   guiding --> guiding: next turn passed, went in / new route
   guiding --> riding: within 2.5 m of a stair or lift landing on its floor
   riding --> guiding: teleport to the next floor's landing done (ride done) or cancelled (ride still to do)
-  guiding --> rerouting: more than 25 m (plus GPS accuracy) off the route for 3 s, not while a teleport places the walker
+  guiding --> rerouting: more than 10 m off the route for 0.8 s (with follow me 20 m plus the GPS accuracy, for 3 s), not while a teleport places the walker
   rerouting --> guiding: route.go from here
-  rerouting --> idle: no route from here
+  rerouting --> guiding: no route from here (the old one stays, the next look 5 s later)
   guiding --> arrived: within 10 m of the entrance (outdoors, `arrival` in `nav-math.js`, once: a mapped entrance is faced, "Entrance nearby"; a guessed one, or none, turns the walker to the building, "Entrance nearby (approximate)" or "No entrance is mapped here"; with Follow me on, no turn; the note gives no direction or distance, so it stays true as the visitor moves), or 3 m of the room on its floor with no ride left
   guiding --> arrived: within 10 m of the last open point before a wall across the route, more than 10 m short of the entrance (looked for once within 40 m of the end, with every tile on the way in)
   arrived --> guiding: new route
   guiding --> idle: route null (Clear, walk mode left)
-  arrived --> idle: route null
+  arrived --> idle: route null, or 12 s later
 ```
 **Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. A step refused at a closed building's outline counts as blocked, like a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
 ```mermaid

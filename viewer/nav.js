@@ -1,16 +1,17 @@
-// Navigation HUD for walking directions: a glowing ribbon on the ground ahead of the walker, a direction
-// arrow, the next turn or step (go in, take the stairs or lift), the distance and time left, and an arrival
-// message. Follows `route` events from viewer/route.js. A route to a room runs on indoors: its points carry
+// Navigation HUD for walking directions: a ribbon on the ground ahead of the walker, a direction arrow, the next
+// turn or step (go in, take the stairs or lift) with what stands there and the step after it, the distance and time
+// left, a marker over the place itself (viewer/nav-marker.js), and an arrival message. Follows `route` events from viewer/route.js. A route to a room runs on indoors: its points carry
 // the floor's height, and at a stair or lift landing the walker is taken to the landing on the next floor
 // (the plans model stair and lift cores as closed blocks). Cheap on the lite profile: one mesh with one small
-// texture, DOM updated 5 times a second.
+// texture; the words change 5 times a second, the arrow and the marker with every frame drawn.
 import * as THREE from 'three';
-import { polyline, progress, pointAt, turns, nextStep, roundDistance, arrowAngle, isHop, arrival } from './nav-math.js';
+import { polyline, progress, pointAt, turns, stepsAhead, landmark, rejoin, easeAngle, roundDistance, arrowAngle, isHop, arrival } from './nav-math.js';
+import { createMarker } from './nav-marker.js';
 import { walkMinutes } from './route-math.js';
 import { canvasTexture } from './canvas-texture.js';
 import { groundAhead } from './ground-math.js';
 
-const WIDTH = 1.4;      // ribbon width, metres
+const WIDTH = 1;      // ribbon width, metres
 const LIFT = 0.1;       // above the ground
 const DRAPE_M = 2;      // a ribbon point at least this often, so it follows the ground
 const CHEVRON_M = 2.5;  // one chevron every this many metres
@@ -19,19 +20,23 @@ const ARRIVE_M = 10;    // this close to the entrance is arrival
 const WALL_M = 40;      // this close to the end, look for a wall across the rest of an outdoor route
 const ARRIVE_ROOM_M = 3; // this close to a room's point, on its floor, is arrival
 const LANDING_M = 2.5;  // this close to a stair or lift landing, on its floor, rides it
-const OFF_M = 25;       // farther than this from the route (and the GPS accuracy) for OFF_S seconds: route again
-const OFF_S = 3;
+// farther than this from the route for this long: a new route from here. A phone's GPS wanders (its accuracy is added)
+const OFF = { model: { m: 10, s: 0.8 }, gps: { m: 20, s: 3 } };
+const FLOW = 0.7;       // chevrons a second that run along the ribbon, while frames are drawn
+const BEHIND_DEG = 125; // the route goes on this far round from the view: "Turn around"
+const DONE_MS = 12000;  // the arrival card goes by itself after this
 const UI_MS = 200;
 
 function chevronTexture() {
   const t = canvasTexture(64, g => {
-    // soft glow across the ribbon (u), bright chevron pointing along it (v up)
-    const glow = g.createLinearGradient(0, 0, 64, 0);
-    glow.addColorStop(0, 'rgba(70,160,255,0)'); glow.addColorStop(0.25, 'rgba(70,160,255,0.55)');
-    glow.addColorStop(0.75, 'rgba(70,160,255,0.55)'); glow.addColorStop(1, 'rgba(70,160,255,0)');
-    g.fillStyle = glow; g.fillRect(0, 0, 64, 64);
-    g.strokeStyle = 'rgba(235,248,255,0.95)'; g.lineWidth = 9; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(16, 46); g.lineTo(32, 22); g.lineTo(48, 46); g.stroke();
+    // a blue band with light edges (u across), a white chevron pointing along it (v up): seen on snow, on pale concrete
+    // and at night alike, which a glow added to the ground was not
+    const band = g.createLinearGradient(0, 0, 64, 0);
+    for (const [at, a] of [[0, 0], [0.06, 0.85], [0.94, 0.85], [1, 0]]) band.addColorStop(at, `rgba(24,104,232,${a})`);
+    g.fillStyle = band; g.fillRect(0, 0, 64, 64);
+    g.fillStyle = 'rgba(214,234,255,.9)'; g.fillRect(5, 0, 3, 64); g.fillRect(56, 0, 3, 64);
+    g.strokeStyle = '#fff'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.beginPath(); g.moveTo(19, 43); g.lineTo(32, 23); g.lineTo(45, 43); g.stroke();
   });
   t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -40,22 +45,28 @@ function chevronTexture() {
 export function createNav(app) {
   const { scene, world, player, camera } = app;
   const box = document.querySelector('.follow') ?? document.getElementById('overlay');
-  const hud = document.createElement('div'); hud.className = 'nav'; hud.hidden = true; hud.setAttribute('role', 'status');
+  const hud = document.createElement('div'); hud.className = 'nav'; hud.hidden = true;
   hud.innerHTML = `<svg class="nav-arrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 L40 40 L24 31 L8 40 Z"/></svg>
-    <div class="nav-text"><span class="nav-step"></span><span class="nav-left"></span></div><button type="button" class="nav-more" aria-label="Route details" aria-expanded="false">⋯</button>`;
+    <div class="nav-text"><span class="nav-step"></span><span class="nav-then"></span><span class="nav-left"></span></div><button type="button" class="nav-more" aria-label="Route details" aria-expanded="false">⋯</button>
+    <button type="button" class="nav-end" aria-label="End directions" title="End directions">×</button><i class="nav-bar"></i>`;
   box.append(hud);
-  const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), leftEl = hud.querySelector('.nav-left');
-  // on a phone the banner is the route: the route card (destination, notes, Clear route) opens from a tap on it, or
-  // from its details button (keyboard)
+  const arrow = hud.querySelector('.nav-arrow'), stepEl = hud.querySelector('.nav-step'), thenEl = hud.querySelector('.nav-then'), leftEl = hud.querySelector('.nav-left');
+  // the banner is the route: the route card (destination, notes, Clear route) opens from a tap on it, or from its
+  // details button (keyboard)
   const more = hud.querySelector('.nav-more');
   function showCard(on) { box.classList.toggle('route-open-card', on); more.setAttribute('aria-expanded', String(on)); }
   hud.onclick = () => showCard(!box.classList.contains('route-open-card'));
+  hud.querySelector('.nav-end').onclick = e => { e.stopPropagation(); app.route.clear(); };
+  const bar = hud.querySelector('.nav-bar'), marker = createMarker(app);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   const material = new THREE.MeshBasicMaterial({
-    map: chevronTexture(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    map: chevronTexture(), transparent: true, opacity: 0.8, depthWrite: false,
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide, fog: false, toneMapped: false,
   });
-  let mesh = null, nav = null, lastUi = 0, offSince = 0, arrived = false;
+  let mesh = null, nav = null, lastUi = 0, offSince = 0, arrived = false, angle = null, doneTimer = 0;
+  let told = '', holdUntil = 0; // the step a screen reader was last told; no new route is looked for before this time
+  const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
   function ribbon(points) {
     // drape: a point every DRAPE_M at the surface under it; indoors on the floor (`fy`), and no ribbon across a hop
@@ -112,12 +123,16 @@ export function createNav(app) {
   }
 
   app.on('route', r => {
-    showCard(false);
-    if (!r) { nav = null; hud.hidden = true; build(); return; }
+    if (!r?.again) showCard(false);
+    clearTimeout(doneTimer);
+    if (!r) { nav = null; hud.hidden = true; marker.hide(); build(); return; }
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
     nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
-    arrived = false; offSince = 0; hud.hidden = false; hud.classList.remove('arrived');
+    arrived = false; offSince = 0; angle = null; if (!r.again) told = ''; hud.hidden = false; hud.classList.remove('arrived');
+    // a new walk begins with the way ahead in view; with Follow me the phone's compass holds the view
+    const ahead = pointAt(line, Math.min(8, line.length));
+    if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
     build(); update(performance.now(), true);
   });
   app.on('tile', () => { if (nav) build(); });
@@ -148,7 +163,7 @@ export function createNav(app) {
   }
 
   const _dir = new THREE.Vector3();
-  function update(now, force = false) {
+  function update(now, force = false, dt = 0) {
     if (!nav) return;
     const from = player.guide ?? player.position, fy = player.position.y;
     const p = progress(nav.line, from.x, from.z, nav.seg, nav.s, 40, nav.indoor ? fy : null);
@@ -180,7 +195,7 @@ export function createNav(app) {
         arrived = true; hud.classList.add('arrived');
         stepEl.textContent = `You are at ${nav.place.name}`;
         leftEl.textContent = `The entrance is just past this wall, about ${roundDistance(nav.line.length - nav.wall)} ahead`;
-        app.say(`${stepEl.textContent}.`);
+        app.say(`${stepEl.textContent}.`); done();
         return;
       }
     }
@@ -211,28 +226,54 @@ export function createNav(app) {
         if (at.face) player.faceToward(at.face[0], at.face[1]);
       }
       app.say(`${stepEl.textContent}.`); // the green card shows it; a toast would repeat it over the view
+      done();
       return;
     }
     if (arrived) return;
-    // off the route for a while: route again from here
-    const slack = OFF_M + (app.follow?.accuracy ?? 0);
-    if (p.off > slack && !player.busy) { // not while a ride to the next floor is still placing the walker
+    // off the route: a short cut to a later part of it is progress; else, after a moment, a new route from here
+    const gps = !!app.follow?.active, off = gps ? OFF.gps : OFF.model;
+    if (p.off > off.m / 2 && !gps && !player.busy) {
+      const on = rejoin(nav.line, from.x, from.z, nav.s, nav.indoor ? fy : null);
+      // not past a floor change that is still to do
+      if (on && (!ride || on.s < ride.s)) { nav.s = on.s; nav.seg = on.seg; offSince = 0; trim(); return; }
+    }
+    if (p.off > off.m + (gps ? app.follow?.accuracy ?? 0 : 0) && !player.busy && now > holdUntil) { // not while a ride to the next floor is still placing the walker
       offSince ||= now;
-      if (now - offSince > OFF_S * 1000) { offSince = 0; app.route?.go(nav.place, { stepFree: nav.stepFree }); return; }
+      if (now - offSince > off.s * 1000) { offSince = 0; app.route?.go(nav.place, { stepFree: nav.stepFree, again: true }).then(r => { if (!r) holdUntil = performance.now() + 5000; }); return; }
     } else offSince = 0;
-    if (!force && now - lastUi < UI_MS) return;
-    lastUi = now;
-    const next = nextStep(nav.line, nav.turns, nav.s, nav.place.name, nav.events);
     // the arrow points along this floor: no further than the next stair or lift landing
     const [tx, tz] = pointAt(nav.line, Math.min(nav.s + AHEAD_M, ride ? ride.s : Infinity));
     camera.getWorldDirection(_dir);
     const view = (Math.atan2(_dir.x, -_dir.z) * 180 / Math.PI + 360) % 360;
-    arrow.style.transform = `rotate(${arrowAngle(from.x, from.z, tx, tz, view).toFixed(0)}deg)`;
-    stepEl.textContent = next.inM < 8 ? next.text : `${next.text} in ${roundDistance(next.inM)}`;
-    leftEl.textContent = `${roundDistance(left)} · ${walkMinutes(left)} min · ${nav.place.name}`;
+    const to = arrowAngle(from.x, from.z, tx, tz, view);
+    angle = angle === null || calm ? to : easeAngle(angle, to, dt);
+    arrow.style.transform = `rotate(${angle.toFixed(1)}deg)`;
+    // the marker stands over where this floor's way ends: the next stairs or lift, else the place itself
+    const goal = ride ? nav.line.pts[ride.index] : nav.line.pts.at(-1), metres = Math.hypot(from.x - goal[0], from.z - goal[1]);
+    if (nav.goalY === undefined || nav.goalOf !== goal) { nav.goalOf = goal; nav.goalY = Number.isFinite(goal[2]) ? goal[2] : world.groundAt(goal[0], goal[1], null, { builtOnly: true }) ?? undefined; }
+    marker.show(goal[0], nav.goalY ?? fy, goal[1], ride ? ride.text : nav.place.name, roundDistance(metres), metres);
+    if (!force && now - lastUi < UI_MS) return;
+    lastUi = now;
+    const [next, then] = stepsAhead(nav.line, nav.turns, nav.s, nav.place.name, nav.events, ([x, z]) => landmark(app.places ?? [], x, z, nav.place));
+    const step = next.angle || next.event || next.inM < 20 ? next.text : `Straight on to ${nav.place.name}`;
+    const round = Math.abs(to) > BEHIND_DEG && !gps;
+    put(stepEl, round ? 'Turn around' : next.inM < 8 ? step : `${roundDistance(next.inM)} · ${step}`);
+    if (step !== told) { told = step; app.say(`${step}, in ${roundDistance(next.inM)}.`); } // each step once, not each metre
+    put(thenEl, then ? `Then ${then.text[0].toLowerCase()}${then.text.slice(1)}` : '');
+    put(leftEl, `${roundDistance(left)} · ${walkMinutes(left)} min · ${nav.place.name}`);
+    bar.style.transform = `scaleX(${(nav.line.length ? nav.s / nav.line.length : 1).toFixed(3)})`;
+  }
+  /** Arrived: the ribbon and the marker go, and the card a little later, unless another route was asked for. */
+  function done() {
+    marker.hide(); put(thenEl, ''); if (mesh) mesh.visible = false;
+    const n = nav; doneTimer = setTimeout(() => { if (nav === n && arrived) app.route?.clear(); }, DONE_MS);
   }
 
-  app.on('frame', ({ time }) => { if (nav && app.state.mode === 'walk') update(time); });
+  app.on('frame', ({ time, dt = 0 }) => {
+    if (!nav || app.state.mode !== 'walk') return;
+    update(time, false, Math.min(dt, 0.1));
+    if (!calm) material.map.offset.y = (material.map.offset.y - Math.min(dt, 0.1) * FLOW) % 1;
+  });
 
-  return { get active() { return !!nav; } };
+  return { get active() { return !!nav; }, /** The way still ahead, for the minimap: [[x, z], ...], or null. */ get ahead() { return nav && !arrived ? [pointAt(nav.line, nav.s), ...nav.line.pts.filter((_, i) => nav.line.at[i] > nav.s)] : null; } };
 }

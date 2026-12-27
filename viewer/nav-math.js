@@ -104,6 +104,66 @@ export function nextStep(line, list, s, goal, events = []) {
   return { text: `Arrive at ${goal}`, inM: Math.max(0, line.length - s), angle: 0 };
 }
 
+/**
+ * The next thing and the one after it: [{ text, inM, s, angle, event }], one or two (the arrival last). `at` names what
+ * stands by a turn (its [x, z] on the line; see landmark), so the first turn reads "Turn right by Cole Hall".
+ */
+export function stepsAhead(line, list, s, goal, events = [], at = () => null) {
+  const one = nextStep(line, list, s, goal, events), out = [{ ...one, s: s + one.inM }], first = out[0];
+  if (first.angle) { const by = at(pointAt(line, first.s)); if (by) first.text += ` by ${by}`; }
+  if (first.angle || first.event) {
+    const on = first.s + 1.5; // past it, and past a turn told with it
+    const two = nextStep(line, list.filter(t => t.s > on), on, goal, events.filter(e => e !== first.event && !e.done && e.s > on));
+    if (two.angle || two.event) out.push({ ...two, s: on + two.inM });
+  }
+  return out;
+}
+
+/**
+ * What a turn at (x, z) is told by: the name of the building, landmark or field whose edge is nearest (`r` is a place's
+ * radius), within `reach` metres; a parking lot only when nothing else is. Null when nothing stands there. `goal`, the
+ * place walked to, is left out: "by Cole Hall" on the way to Cole Hall says nothing.
+ */
+export function landmark(places, x, z, goal = null, reach = 15) {
+  let best = null, least = Infinity;
+  for (const p of places) {
+    if (p === goal || p.name === goal?.name || p.kind === 'room') continue;
+    const gap = Math.max(0, Math.hypot(x - p.x, z - p.z) - (p.r || 10));
+    if (gap > reach) continue;
+    // inside two circles at once: the one whose middle is nearer for its size
+    const k = gap + Math.hypot(x - p.x, z - p.z) / (p.r || 10) + (p.kind === 'parking' ? 100 : 0);
+    if (k < least) { least = k; best = p; }
+  }
+  return best?.name ?? null;
+}
+
+/**
+ * A walker off the route who meets a later part of it (a short cut over a lawn): where, as `progress` gives it, or null
+ * when no later part lies within `within` metres. Never used with GPS, whose noise would skip a loop.
+ */
+export function rejoin(line, x, z, s, y = null, within = 4) {
+  const p = progress(line, x, z, 0, 0, Infinity, y);
+  return p.off <= within && p.s > s ? p : null;
+}
+
+/** `from` turned toward `to` (degrees) as a needle would in `dt` seconds: the short way round, quick, no overshoot. */
+export function easeAngle(from, to, dt, rate = 12) {
+  return from + turnOf(from, to) * (1 - Math.exp(-rate * Math.max(0, dt)));
+}
+
+/**
+ * Where on the screen (w by h pixels) the marker of a point stands. (nx, ny): the point projected (-1 to 1, y up);
+ * `behind`: it lies behind the camera. In view the marker stands on the point; else at the nearest side, `left` or `right`
+ * pixels in, kept between `top` and `bottom` so that it stands under no card or button. { x, y, side: 0, -1 (left) or 1 (right) }.
+ */
+export function markerAt(nx, ny, behind, w, h, { left = 28, right = 28, top = 120, bottom = 180 } = {}) {
+  const clampY = y => Math.min(Math.max(y, Math.min(top, h / 2)), Math.max(h - bottom, h / 2));
+  const x = (nx + 1) / 2 * w, y = (1 - ny) / 2 * h;
+  if (!behind && x >= left && x <= w - right) return { x, y: clampY(y), side: 0 };
+  const side = (behind ? -nx : nx) < 0 ? -1 : 1;
+  return { x: side < 0 ? left : w - right, y: clampY(behind ? h * 0.45 : y), side };
+}
+
 /** Rounded distance for the HUD: 5 m steps under 100 m, 10 m steps under 1 km, then km. */
 export function roundDistance(m) {
   if (m < 100) return `${Math.max(5, Math.round(m / 5) * 5)} m`;
