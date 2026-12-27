@@ -74,6 +74,7 @@ from redhawk import model as red_hawk
 from redhawkdeck import model as red_hawk_deck
 from reidhall import model as reid_hall
 from richardsonhall import model as richardson_hall
+from route46 import model as route46
 from russhall import model as russ_hall
 from samsplaceexterior import model as sams_place
 from schmitthall import model as schmitt_hall
@@ -201,6 +202,7 @@ EXTERIOR_MODELS = {
     "road_barrier": quad_junction.build_barrier,
     "road_blocks": quad_junction.build_blocks,
     "round_seat": cast_seats.build_seat,
+    "route46": route46.build,
     "ring_bench": arena_porch.build_ring_bench,
     "picnic_table": arena_porch.build_picnic,
     "edging_blocks": arena_porch.build_blocks,

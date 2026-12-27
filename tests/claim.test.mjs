@@ -44,6 +44,16 @@ test('a scripted tile is cut by the claims that are not its own, any other tile 
   assert.deepEqual(tileRules('sw_streetspamb_t_0_-1.glb', areas, claims), []);
 });
 
+test('an area that claims a claimant keeps its own ground there', () => {
+  // cloveeast claims overlook, and route46 a strip of cloveeast: cloveeast's cut must not take route46's ground away
+  const clove = { own: ownTile('cloveeast'), heirs: [ownTile('route46')] }, route = { own: ownTile('route46'), heirs: [] };
+  const claims = [clove, route];
+  assert.deepEqual(tileRules('sw_route46papi_t_0_8.glb', [], claims), []);
+  assert.deepEqual(tileRules('sw_cloveeastpapi_t_0_8.glb', [], claims), [route]);
+  assert.deepEqual(tileRules('sw_t_0_8.glb', [], claims), claims);
+  assert.deepEqual(tileRules('sw_trackbedpapi_t_0_8.glb', [], claims), claims);
+});
+
 test('the claim\'s hash does not depend on which areas are claimed', () => {
   const rules = { name: 'streets', footprint: [[0, 0], [1, 0], [1, 1]], clip: ['WS110'], tuck: 0.5 };
   const a = hashOf(claimRules({ ...rules, claim: ['normal'] })), b = hashOf(claimRules({ ...rules, claim: ['normal', 'descent'] }));

@@ -24,8 +24,10 @@ export const ownTile = name => new RegExp(`^sw_${name}(?:[mp][a-z]+){2}_t_-?\\d+
 export const claimRules = rules => ({ name: `${rules.name} claim`, footprint: rules.footprint, clip: [claimPattern(rules.name).source], drop: [], tuck: rules.tuck ?? 0.5 });
 
 /** Which areas' rules a tile is cut with: a scripted tile (sw_) only by the claims that are not its own; any other
- * tile by the areas. */
-export const tileRules = (f, areas, claims) => (f.startsWith('sw_') ? claims.filter(c => !c.own.test(f)) : areas);
+ * tile by the areas. An area may claim ground of a claimant (route46 a strip of cloveeast, which claims overlook):
+ * the claimant's cut leaves the tiles of such `heirs` alone, or it would take the new ground away again. */
+export const tileRules = (f, areas, claims) =>
+  (f.startsWith('sw_') ? claims.filter(c => ![c.own, ...(c.heirs ?? [])].some(own => own.test(f))) : areas);
 
 /** The scripted tiles that hold every area without tiles of its own. */
 const SHARED = /^sw_(t_-?\d+_-?\d+|context)\.glb$/;

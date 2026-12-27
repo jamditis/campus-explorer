@@ -114,6 +114,16 @@ class Dropped(unittest.TestCase):
         self.assertIsNone(network.opened([[0, 0], [10, 0]], False, [(4, 1.5, 2.0)]))
 
 
+class ClearOf(unittest.TestCase):
+    def test_an_area_keeps_its_ground_under_one_that_claims_it(self):
+        # the claim cuts it out of the tiles; cut here too, each new claimant would change the plan
+        names = {d.name for d in network.clear_of("interchange", [])}
+        self.assertNotIn("route46", names)
+        self.assertIn("overlook", names)
+        claimed = {d.name for d in network.clear_of("interchange", ["overlook"])}
+        self.assertNotIn("overlook", claimed)
+
+
 class StreetsOutput(unittest.TestCase):
     """What network.py wrote, as the build reads it."""
 

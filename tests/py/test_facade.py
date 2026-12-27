@@ -702,7 +702,7 @@ class Typed(unittest.TestCase):
         self.assertAlmostEqual(min(z), 100, delta=0.005)
 
     def test_every_letter_faces_the_reader(self):
-        for c in "ACFHIJLMNOPRSTUYabcefghiklmnorstvwxy/":
+        for c in "ABCDEFHIJLMNOPQRSTUYabcdefghiklmnorstvwxy457&'/":
             for ring in typed.word(c, (0, 0, 0), 0, 1, 1):
                 turn = sum(
                     a[0] * b[2] - a[2] * b[0]

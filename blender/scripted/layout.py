@@ -96,16 +96,29 @@ def claims(dirs):
     """Claimed area -> its claimants, over the plan folders `dirs`. An area may claim (supersede
     `claim`) the ground other scripted areas published first, inside its own footprint; the export
     cuts that ground out of their tiles (tools/web-export/claim.mjs). A claimant has tiles of its
-    own, so the cut never reaches its own ground; it claims only areas with ground, never itself,
-    never a claimant. Several areas may claim parts of a large one (`core`), each its own part: two
-    claimants may not lie over each other."""
+    own, so the cut never reaches its own ground; it claims only areas with ground, never itself.
+    A claimant may be claimed too (`route46` takes a strip of `cloveeast`, which claims `overlook`):
+    its own cut leaves the tiles of the areas that claim it alone, so claims may not run in a ring.
+    Several areas may claim parts of a large one (`core`), each its own part: two claimants may not
+    lie over each other."""
     found = {d.name: load(d) for d in dirs if (d / "footprint.json").exists()}
+
+    def under(name):
+        """The areas a claim reaches, and those their own claims reach."""
+        seen, todo = set(), list(found[name]["claim"])
+        while todo:
+            c = todo.pop()
+            if c in found and c not in seen:
+                seen.add(c)
+                todo += found[c]["claim"]
+        return seen
+
     out = {}
     for name, lay in found.items():
         for c in lay["claim"]:
             if not lay["own_tiles"]:
                 raise SystemExit(f"{name}: a claim needs own_tiles")
-            if c == name or c not in found or not found[c]["footprint"] or found[c]["claim"]:
+            if c not in found or not found[c]["footprint"] or name in under(name):
                 raise SystemExit(f"{name}: cannot claim {c}")
             for by in out.get(c, []):
                 mine, theirs = lay["footprint"], found[by]["footprint"]
