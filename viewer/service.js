@@ -105,9 +105,10 @@ export function trainRow(service, clock, live = null, stop) {
   return `Next train${stop ? ' here' : ''}: ${WAY[n.dir]}, ${when}${gone && `.${gone}`}`;
 }
 
-/** The small line under it: where the times come from, with the age of live data past a minute. */
-export function trainSource(live, now) {
-  if (!live) return 'By NJ Transit’s schedule for the day, not live; how the trains move between stations is approximate.';
+/** The small line under it: where its times come from, with the age of live data past a minute. Live only when NJ Transit has news of a train that it names. */
+export function trainSource(service, clock, live, now) {
+  const n = live && nextTrain(service, clock, live);
+  if (!n || (n.late === null && !n.cancelled.length)) return 'By NJ Transit’s schedule for the day, not live; how the trains move between stations is approximate.';
   const age = Math.floor((now - live.asOf) / 60000);
   return `Live from NJ Transit${age >= 1 ? `, ${age} min ago` : ''}; how the trains move between stations is approximate.`;
 }

@@ -99,7 +99,15 @@ test('readLive: the relay’s form, no older than 10 minutes, and nothing that i
   assert.deepEqual(live, { asOf: now - 30000, days: { '2026-12-28': { 6224: { late: 240, cancelled: false } }, '2026-12-27': { 6207: { late: 0, cancelled: true } } } });
   assert.equal(readLive(json, now + 10 * 60000), null, 'old'); assert.equal(readLive(json, now - 5 * 60000), null, 'from the future');
   for (const bad of [null, {}, { asOf: 'soon', trains: [] }, { asOf: json.asOf }, 'x']) assert.equal(readLive(bad, now), null);
-  assert.match(trainSource(live, now), /^Live from NJ Transit;/); assert.match(trainSource(live, now + 150000), /^Live from NJ Transit, 3 min ago;/); assert.match(trainSource(null, now), /not live/);
+});
+
+test('trainSource: live only when there is news of a train in the line above it', () => {
+  const now = Date.parse('2026-12-28T13:05:50Z'), clock = at('2026-12-28', 8, 5), next = nextTrain(service, clock).train;
+  const says = (news, later = 0) => trainSource(service, clock, news && { asOf: now - 30000, days: { '2026-12-28': news } }, now + later);
+  assert.match(says({ [next]: { late: 0, cancelled: false } }), /^Live from NJ Transit;/);
+  assert.match(says({ [next]: { late: 240, cancelled: false } }, 150000), /^Live from NJ Transit, 3 min ago;/);
+  assert.match(says({ [next]: { late: 0, cancelled: true } }), /^Live/, 'the line names the cancelled train');
+  assert.match(says({ 9999: { late: 240, cancelled: false } }), /not live/, 'news of other trains only'); assert.match(says({}), /not live/); assert.match(says(null), /not live/);
 });
 
 test('followTrains: asks only for a wanted train on a seen page, less often when the relay fails, and never without an address', async t => {

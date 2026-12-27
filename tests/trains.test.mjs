@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, carryOn, settle, consist, carPose, nextStart, parseTrainClock, CARS, DWELL, bareTrack, stopKey } from '../viewer/trains-math.js';
+import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, carryOn, settle, consist, carPose, nextStart, parseTrainClock, CARS, DWELL, bareTrack, stopKey, FORK } from '../viewer/trains-math.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from '../viewer/train-model.js';
 import { paintTrain, PLAN, REGION, SHEET, NUMBERS, NUMBER_STEP, uvAt } from '../viewer/train-paint.js';
@@ -209,6 +209,68 @@ test('a train that turns back stays at the platform through every news, until it
     }
   }
   assert.ok(halts > 100, `${halts} cases`);
+});
+
+test('news of one train moves no other: none goes away, jumps or changes its side of the platform', () => {
+  // the reviews of #717: at 6:24:59 train 204 stands here, from the yard, and is reported 10 minutes late. 6209 is on its way in and must stay
+  const at204 = at(6, 24, 59), news = planDay(timetable, tracks, { 204: { late: 600 } }, { plan, t: at204 }), lead = carryOn(plan, news, at204);
+  const seen = (p, t, lead) => trainsOn(p, t, lead).map(n => [n.train, n.at, ...pointAt(tracks.routes[n.route], n.s, []).map(v => Math.round(v))]).sort((a, b) => a[0] - b[0]);
+  assert.deepEqual(seen(plan, at204).map(n => n[0]), [204, 6209]); assert.deepEqual(seen(news, at204, lead), seen(plan, at204));
+  // the same for the others on the line, whatever train the news is of
+  let cases = 0; const a = [], b = [];
+  for (const r of plan.filter(r => !r.through)) for (const news of [{ late: 300 }, { late: 600 }, { late: 0, cancelled: true }]) for (let t = r.time - 2000; t < r.time + 600; t += 401) {
+    const before = trainsOn(plan, t).filter(n => n.train !== r.train); if (!before.length) continue;
+    const next = planDay(timetable, tracks, { [r.train]: news }, { plan, t }), after = trainsOn(next, t, carryOn(plan, next, t));
+    for (const n of before) {
+      const [x, , z] = pointAt(tracks.routes[n.route], n.s, a); cases++;
+      assert.ok(after.some(m => { const p = pointAt(tracks.routes[m.route], m.s, b); return Math.hypot(p[0] - x, p[2] - z) < 1.5; }),
+        `${n.train} (${n.route}, ${n.at ?? Math.round(n.s)}) when ${r.train} is ${news.cancelled ? 'cancelled' : `${news.late} s late`} at ${Math.floor(t / 3600)}:${Math.floor(t / 60) % 60}:${t % 60}`);
+    }
+  }
+  assert.ok(cases > 100, `${cases} cases`);
+});
+
+test('one train at a time at each side of the platform, whichever is late, and by the schedule as ever', () => {
+  const stands = p => p.map(r => ({ r, face: r.route.slice(-4), ...r.stops.find(s => s.name === 'msu') }));
+  const meets = (p, t) => {
+    const all = stands(p).filter(s => s.to > t);
+    for (const a of all) for (const b of all) if (a.from <= b.from && a !== b && a.face === b.face && a.r.turns !== b.r.train && b.from < a.to) return `${a.r.train} and ${b.r.train}, ${a.face}`;
+  };
+  assert.equal(meets(plan, 0), undefined);
+  for (const r of plan) for (const late of [60, 180, 300, 600]) { // known an hour before, as NJ Transit's news of a late train mostly is
+    const t = r.time - 3600; assert.equal(meets(planDay(timetable, tracks, { [r.train]: { late } }, { plan, t }), t), undefined, `${r.train} is ${late} s late`);
+  }
+  // both ways to the platform are one until FORK, where a train may still take either
+  const a = [], b = [], half = consist().length / 2;
+  for (let s = 0; s <= FORK + half; s += 20) { pointAt(tracks.routes.outMain, s, a); pointAt(tracks.routes.outYard, s, b); near(Math.hypot(a[0] - b[0], a[2] - b[2]), 0, 0.3, `${s} m`); }
+});
+
+test('a train that waits for a late departure stays, and so does one whose departure is cancelled, long enough to be seen to leave', () => {
+  const w = byNumber(6251)[0], t = at(15, 58); assert.equal(w.turns, 6246); // it came at 15:44 and leaves at 16:17
+  const late = planDay(timetable, tracks, { 6246: { late: 300 } }, { plan, t }); // more than the longest wait of a plan without news
+  assert.equal(late.find(r => r.train === 6251).turns, 6246);
+  const off = planDay(timetable, tracks, { 6246: { late: 0, cancelled: true } }, { plan, t }), goes = off.find(r => r.train === 6251);
+  assert.equal(goes.yard, 'to'); assert.equal(goes.stops.at(-1).to, t + DWELL);
+  assert.equal(planDay(timetable, tracks, { 6246: { late: 0, cancelled: true } }, { plan: off, t: t + 30 }).find(r => r.train === 6251).stops.at(-1).to, t + DWELL, 'the next news does not hold it');
+});
+
+test('a delay of exactly 10 minutes is made up like a shorter one, at any fraction of a second', () => {
+  // train 267 at 18:16:27, of the second review of #717: rounding made it slightly more than 600 s, and the train jumped
+  for (let f = 0; f < 1; f += 0.037) {
+    const t = at(18, 16, 27) + f, news = planDay(timetable, tracks, { 267: { late: 600 } }, { plan, t }), lead = carryOn(plan, news, t);
+    near(trainsOn(news, t, lead).find(n => n.train === 267)?.s, trainsOn(plan, t).find(n => n.train === 267).s, 0.01);
+  }
+});
+
+test('a train that has just left goes on when its departure is said to be late, and is there once', () => {
+  const t = at(6, 40, 25), news = planDay(timetable, tracks, { 6206: { late: 300 } }, { plan, t }), lead = carryOn(plan, news, t); // from 6209, left at 6:40
+  const here = clock => trainsOn(news, clock, lead).filter(n => n.train === 6206 || n.train === 6209);
+  let last = trainsOn(plan, t).find(n => n.train === 6206).s;
+  for (let clock = t; clock < t + 500; clock++) {
+    if (clock > t) settle(news, clock, lead, 1);
+    const now = here(clock); assert.deepEqual(now.map(n => n.train), [6206], `${clock - t} s later`);
+    assert.ok(now[0].s >= last - 0.01, 'never backwards'); last = now[0].s;
+  }
 });
 
 test('no two trains of any timetable share a platform face at one time', () => {
