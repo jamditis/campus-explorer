@@ -19,6 +19,7 @@ import kit
 import plants
 import seating
 import stand
+from facade.lines import block_rings
 
 
 def _slug(text):
@@ -389,6 +390,7 @@ def trees(lay, terrain, assets):
     # `crown` does
     # (a part placed by a point, like a cupola, has no outline)
     rings = [geom.expand(b["ring"], True) for b in lay["buildings"] + lay["stands"] if "ring" in b]
+    rings += [r for b in lay["buildings"] for r in block_rings(b)]
     lines = geom.fence_lines(lay["fences"], hedges=False)
     room = {id(p): geom.tree_room(*p["at"], rings, lines) for p in todo}
     for p in todo:

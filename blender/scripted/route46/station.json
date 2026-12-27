@@ -77,6 +77,7 @@
   },
   {
    "name": "Station_shop",
+   "walls_as": "_walls_UNVERIFIED",
    "style": "route46",
    "frame": {"origin": [225.6, 1340.8], "toward": [0.9435, -0.3315]},
    "evidence": "OpenStreetMap way 692422614 and the airborne laser scan (3DEP): outlines, roofs and rims; NJ 2020 ortho: the roof with its three dormers; six photographs by the owner from US 46, 27 December 2026: the front's west half with the middle gable, ribbed red roof, grey siding, white trim, porch roof, the tiger and MART",

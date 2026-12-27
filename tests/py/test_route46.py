@@ -11,14 +11,17 @@ from pathlib import Path
 
 SCRIPTED = Path(__file__).resolve().parents[2] / "blender" / "scripted"
 sys.path[:0] = [str(Path(__file__).parent), str(SCRIPTED)]
-for _name in ("bmesh", "bpy", "kit"):
+for _name in ("bmesh", "bpy", "mathutils", "kit", "ground"):
     sys.modules.setdefault(_name, types.ModuleType(_name))
+for _name in ("sheet_material", "sheet_uvs"):  # the facades' mesh maker takes them by name
+    if not hasattr(sys.modules["ground"], _name):
+        setattr(sys.modules["ground"], _name, None)
 
 import geom  # noqa: E402
 import layout  # noqa: E402
 import solids  # noqa: E402
 from facade import fittings, flathall  # noqa: E402
-from route46 import materials, sheets, signs  # noqa: E402
+from route46 import materials, model, sheets, signs  # noqa: E402
 
 FOLDER = SCRIPTED / "route46"
 BUILDERS = {"blocks": flathall, "parts": fittings, "roofs": sheets, "signs": signs}
@@ -40,6 +43,17 @@ LETTERS = {k for k in ALL if "letters" in k[2]}  # flat faces, as film on a boar
 def top(name, label):
     return max(p[2] for k, (made, _) in ALL.items() if k[0] == name and k[2] == label
                for ring in solids.faces_of(made) for p in ring)  # fmt: skip
+
+
+class Names(unittest.TestCase):
+    def test_an_object_with_a_guess_in_it_says_so(self):
+        # AGENTS.md rule 2: the sides that no photograph shows, and sizes scaled from a photograph
+        names = {n + label for n, plan in PLANS.items() for label, _, _ in model.pieces(plan)}
+        for part in ("HotPot_walls", "HotPot_sign_boards", "HotPot_sign_letters"):
+            self.assertIn(part + "_UNVERIFIED", names)
+        for part in ("McDonalds_walls", "Station_shop_walls"):
+            self.assertIn(part + "_UNVERIFIED", names)
+        self.assertIn("Station_canopy_walls", names, "its roof is measured")
 
 
 class Solids(unittest.TestCase):

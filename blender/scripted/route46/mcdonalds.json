@@ -4,6 +4,7 @@
  "buildings": [
   {
    "name": "McDonalds",
+   "walls_as": "_walls_UNVERIFIED",
    "style": "route46",
    "frame": {"origin": [189.8, 1360.5], "toward": [0.2985, 0.9544]},
    "evidence": "OpenStreetMap way 277909140 and the airborne laser scan (3DEP): outlines, roofs and rims; NJ 2020 ortho: the machines, the canopies, the awnings over the lane; six photographs by the owner from US 46, 27 December 2026: the front and the east corner with stone, brick, awnings, letters, beams and the door",

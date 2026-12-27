@@ -4,6 +4,7 @@
  "buildings": [
   {
    "name": "HotPot",
+   "walls_as": "_walls_UNVERIFIED",
    "style": "route46",
    "frame": {"origin": [112.5, 1371.5], "toward": [0.809, -0.588]},
    "evidence": "airborne laser scan (3DEP): outlines, roofs and rims; NJ 2020 ortho: the outline and what stands on the roofs; six photographs by the owner from US 46, 27 December 2026: red walls, yellow roofs, the two pyramids, the window band, the stone foot, the letters",
@@ -133,7 +134,7 @@
    "evidence": "NJ 2020 ortho: its place; six photographs by the owner from US 46, 27 December 2026: two boards, the upper one black over red, the lower one black and white with 475",
    "unverified": "Its sizes, scaled against the building behind it, and the pictures on the black board, which are left out.",
    "parts": {
-    "_boards": {
+    "_boards_UNVERIFIED": {
      "boxes": [
       {"what": "white", "at": [[0, 3.0], [-0.22, 0.22], [93.6, 96.6]]},
       {"what": "dark", "at": [[0.05, 2.95], [-0.25, 0.25], [95.7, 96.5]]},
@@ -145,18 +146,18 @@
     }
    },
    "signs": [
-    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, -0.29, 95.92], "toward": 0, "high": 0.34, "long": 2.6},
-    {"text": "Li's", "what": "white", "at": [1.5, -0.29, 94.45], "toward": 0, "high": 0.42, "long": 0.75},
-    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, -0.29, 93.9], "toward": 0, "high": 0.36, "long": 2.6},
-    {"text": "4", "what": "letter_red", "at": [1.8, -0.22039999999999998, 92.2], "toward": 0, "high": 0.75, "long": 0.6},
-    {"text": "7", "what": "letter_red", "at": [1.8, -0.22039999999999998, 91.1], "toward": 0, "high": 0.75, "long": 0.6},
-    {"text": "5", "what": "letter_red", "at": [1.8, -0.22039999999999998, 90.0], "toward": 0, "high": 0.75, "long": 0.6},
-    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, 0.29, 95.92], "toward": 180, "high": 0.34, "long": 2.6},
-    {"text": "Li's", "what": "white", "at": [1.5, 0.29, 94.45], "toward": 180, "high": 0.42, "long": 0.75},
-    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, 0.29, 93.9], "toward": 180, "high": 0.36, "long": 2.6},
-    {"text": "4", "what": "letter_red", "at": [1.8, 0.22039999999999998, 92.2], "toward": 180, "high": 0.75, "long": 0.6},
-    {"text": "7", "what": "letter_red", "at": [1.8, 0.22039999999999998, 91.1], "toward": 180, "high": 0.75, "long": 0.6},
-    {"text": "5", "what": "letter_red", "at": [1.8, 0.22039999999999998, 90.0], "toward": 180, "high": 0.75, "long": 0.6}
+    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, -0.29, 95.92], "toward": 0, "high": 0.34, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "Li's", "what": "white", "at": [1.5, -0.29, 94.45], "toward": 0, "high": 0.42, "long": 0.75, "part": "_letters_UNVERIFIED"},
+    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, -0.29, 93.9], "toward": 0, "high": 0.36, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "4", "what": "letter_red", "at": [1.8, -0.22039999999999998, 92.2], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "7", "what": "letter_red", "at": [1.8, -0.22039999999999998, 91.1], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "5", "what": "letter_red", "at": [1.8, -0.22039999999999998, 90.0], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, 0.29, 95.92], "toward": 180, "high": 0.34, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "Li's", "what": "white", "at": [1.5, 0.29, 94.45], "toward": 180, "high": 0.42, "long": 0.75, "part": "_letters_UNVERIFIED"},
+    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, 0.29, 93.9], "toward": 180, "high": 0.36, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "4", "what": "letter_red", "at": [1.8, 0.22039999999999998, 92.2], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "7", "what": "letter_red", "at": [1.8, 0.22039999999999998, 91.1], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "5", "what": "letter_red", "at": [1.8, 0.22039999999999998, 90.0], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"}
    ]
   }
  ]
