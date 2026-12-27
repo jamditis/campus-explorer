@@ -9,6 +9,13 @@ export function pattern(s) {
   return s.startsWith('(?i)') ? new RegExp(s.slice(4), 'i') : new RegExp(s);
 }
 
+/** Is a primitive the other sources' ground? By its mesh and material names (blender/scripted/ground_patterns.json). An
+ *  interior's own objects never are, whatever their names: interior.py gives them materials of their own. */
+export function groundTest(patterns) {
+  const [ground, not, interior] = ['ground', 'not_ground', 'interior_material'].map(k => pattern(patterns[k]));
+  return (mesh, material = '') => ground.test(`${mesh} ${material}`) && !not.test(mesh) && !interior.test(material);
+}
+
 /** The ring as cut uses it: moved by a fraction of a millimetre (so no corner of a mesh drawn on a round grid lies
  * exactly on it), its box, and an inside test. */
 export function region(ring) {

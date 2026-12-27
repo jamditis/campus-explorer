@@ -64,6 +64,19 @@ class Inside(unittest.TestCase):
                 self.assertIsNotNone(cell, f"{r['number']} stands in a wall or on furniture")
                 self.assertEqual(lab[cell], main, f"{r['number']} has no way in")
 
+    def test_the_radio_and_podcast_studios_are_named_and_have_a_microphone_for_each_seat(self):
+        """Floor 2: 2025 is the radio station's studio, 2021 and 2023 are for podcasts."""
+        names = {r["number"] for r in self.floors[1]["rooms"]}
+        want = {"2025 WMSC radio studio", "2021 Podcast studio", "2023 Podcast studio"}
+        self.assertLessEqual(want, names)
+        rings = dict(radio=(19.4, 23.4, -20.1, -15.3), a=(11.6, 14.6, -20.1, -17.1))
+        rings["b"] = (14.7, 18.6, -20.1, -17.1)
+        mics = [middle(r) for i in self.parts(1, "_mics_") for r, *_ in rooms.copies(i)]
+        for name, (u0, u1, v0, v1) in rings.items():
+            here = [m for m in mics if u0 < m[0] < u1 and v0 < m[1] < v1]
+            self.assertEqual(len(here), 4, name)
+        self.assertEqual(len(mics), 12)
+
     def test_the_lobby_is_open_to_the_corridor_beside_the_newsroom(self):
         """A wall used to close it, on both floors."""
         for k, mask in enumerate(self.masks):
@@ -227,19 +240,123 @@ class Inside(unittest.TestCase):
         self.assertGreater(min(m[1] for _z, _k, m in found), 14)  # along the wood wall
 
     def test_the_hall_and_the_studio_open_to_the_lobby(self):
-        """The Presentation Hall's doors stand in the wood wall's west end, the vMix studio's glass
-        front beside them looks east (Joe, 26 Dec. 2026)."""
+        """The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio's
+        glass front looks east right beside them (the level 1 plan)."""
         wall = self.wall_at(0, -10.0, 17.0)
         ((mid, width),) = [door(o) for o in wall["openings"]]
         self.assertAlmostEqual(mid[0], -17.1, delta=0.5)
         self.assertGreater(width, 1.5)
-        front = self.wall_at(0, -19.8, 14.0)
+        front = self.wall_at(0, -18.45, 14.0)
         self.assertTrue(front["glazed"])
         self.assertEqual(len(front["openings"]), 1)
         # no gap over the glass: wall from its head to the lobby's ceiling
         over = [i for i in self.parts(0, "lobby_studio_wall") if i["z1"] > 145.9]
         self.assertEqual(len(over), 1)
         self.assertLessEqual(over[0]["z0"], self.raw[0]["ceiling"])
+
+    def test_the_entrance_has_two_rows_of_doors(self):
+        """A vestibule: four leaves in a glass wall stand behind the four of the arched window."""
+        front = json.loads((AREA / "front.json").read_text())
+        (outer,) = [b["doors"] for b in front["buildings"] if b["name"] == "entrance"]
+        (inner,) = [d["doors"] for d in self.raw[0]["swing_doors"]]
+        for a, b in zip(outer["leaves"], inner["leaves"], strict=True):
+            for end in ("at", "to"):
+                (u0, v0), (u1, v1) = uv(a[end]), uv(b[end])
+                self.assertAlmostEqual(v0, v1, delta=0.02)
+                self.assertTrue(3.4 < u1 - u0 < 4.0, u1 - u0)
+        self.assertFalse(
+            {d["name"] for d in outer["leaves"]} & {d["name"] for d in inner["leaves"]}
+        )
+        # glass or wall in every other place of that line, from the floor to the ceiling
+        u = uv(inner["leaves"][0]["at"])[0]
+        solid = [c for i in self.parts(0, "lobby_") for c in rooms.copies(i)]
+        ends = [sorted(uv(d[e])[1] for e in ("at", "to")) for d in inner["leaves"]]
+        for k in range(48):
+            v = 3.75 + 0.2 * k
+            for z in (137.8, 139.5, 140.3, 142.0, 143.5, 145.0, 145.9):
+                if z < 140 and any(a - 0.05 < v < b + 0.05 for a, b in ends):
+                    continue
+                self.assertTrue(self.filled(solid, u, v, z), (v, z))
+        # the way in leads through both rows
+        c, s = math.cos(TURN), math.sin(TURN)
+        lab, _sizes = build_indoor._components(self.grid, self.masks[0])
+        at = [
+            build_indoor.nearest_cell(
+                self.grid, self.masks[0], c * x + s * 8.0, c * 8.0 - s * x, 0.3
+            )
+            for x in (-19.2, -14.0)
+        ]
+        self.assertEqual(lab[at[0]], lab[at[1]])
+
+    def filled(self, solid, u, v, z, near=0.08):
+        """Does a body of `solid` stand within `near` of this place, along u?"""
+        c, s = math.cos(TURN), math.sin(TURN)
+        for du in (0.0, near / 2, -near / 2, near, -near):
+            x, y = c * (u + du) + s * v, c * v - s * (u + du)
+            if any(z0 <= z <= z1 and geom.inside(r, x, y) for r, z0, z1 in solid):
+                return True
+        return False
+
+    def test_the_lobby_stair_is_closed_below_and_at_its_side(self):
+        """Under its upper flight the stair showed the backs of its steps, and the flight to the
+        bridge hung free. The flat underside and the end of the wood side are measured on a
+        photograph of the lobby (the side's plane, within 4 cm)."""
+        bodies = [
+            i for i in self.parts(0, "lobby_") if re.search("(stair|platform).*body", i["name"])
+        ]
+        flat = 137.55 + 2.37
+        under = {round(z0, 2) for i in bodies for _r, z0, _z1 in rooms.copies(i)}
+        self.assertEqual(len(under), 3, under)  # the floor, the flat underside, the bridge's
+        self.assertLess(min(abs(z - flat) for z in under), 0.05)
+        solid = [c for i in self.parts(0, "lobby_stair_") for c in rooms.copies(i)]
+        tops = [
+            c
+            for i in self.parts(0, "lobby_stair_")
+            if re.search("tread|landing_[0-9]_top", i["name"]) and "turn" not in i["name"]
+            for c in rooms.copies(i)
+        ]
+        self.assertEqual(len(tops), 21)
+        for ring, z0, _z1 in tops:
+            u = middle(ring)[0]
+            foot = 137.6 if u < -5.95 else flat + 0.05
+            z = foot
+            while z < z0:
+                self.assertTrue(self.filled(solid, u, 10.98, z, 0.02), (u, z))
+                z += 0.1
+            # the stone lies over the wood side
+            self.assertLess(min(uv(p)[1] for p in ring), 10.955)
+
+    def test_no_ceiling_hangs_in_an_open_space_and_none_is_missing(self):
+        """A strip of the floor 2 ceiling hung in the lobby before the newsroom's glass, and the
+        bay at the east end was open up to the roof's inside."""
+        ((_f, z, rings),) = [c for c in rooms.ceilings(self.floors) if c[0]["name"] == "CCOM_F2"]
+        c, s = math.cos(TURN), math.sin(TURN)
+
+        def low(u, v):
+            x, y = c * u + s * v, c * v - s * u
+            bodies = [b for i in self.floors[1]["items"] for b in rooms.copies(i)]
+            return any(geom.inside(r, x, y) for r in rings) or any(
+                abs(z0 - z) < 0.05 and geom.inside(r, x, y) for r, z0, _z1 in bodies
+            )
+
+        for v in (1.95, 2.5, 3.0, 3.6, 3.8, 9.0, 13.0):
+            self.assertFalse(low(-12.0, v), v)
+        for v in (7.0, 9.0, 11.0):  # beside the arched window
+            self.assertFalse(low(-20.63, v), v)
+        for u in (28.45, 30.0, 32.0):
+            for v in (4.1, 7.0, 10.9):
+                self.assertTrue(low(u, v), (u, v))
+
+    def test_no_gap_beside_the_toilets_wall(self):
+        """The wall south of the toilets ended 0.35 m before the outer wall's corner, on both
+        floors."""
+        for f, heights in zip(
+            self.floors, ((137.7, 139.5, 141.3), (142.0, 143.5, 144.8)), strict=True
+        ):
+            solid = [c for i in f["items"] for c in rooms.copies(i)]
+            for k in range(8):
+                for z in heights:
+                    self.assertTrue(self.filled(solid, 9.36 + 0.05 * k, 13.2, z, 0.02), (k, z))
 
     def test_furniture_keeps_clear_of_the_doors(self):
         """No desk or cabinet stands in a door's opening."""

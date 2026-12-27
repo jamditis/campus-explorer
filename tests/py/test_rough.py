@@ -133,8 +133,10 @@ class Floors(unittest.TestCase):
         # so its windows show a ceiling (rooms.ceilings)
         top = rooms.ceilings(self.floors)[-1]
         self.assertAlmostEqual(top[1], 112.0 - rooms.CEILING_DROP)
+        # from wall to wall, and into the walls, never out of them
         area = sum(geom.area(r) for r in top[2])
-        self.assertAlmostEqual(area, geom.area(self.floors[-1]["inside"]), delta=0.05)
+        self.assertGreaterEqual(area, abs(geom.area(self.floors[-1]["inside"])))
+        self.assertLessEqual(area, abs(geom.area(self.floors[-1]["outline"])) + 0.05)
 
     def test_cores_are_one_block_each_from_the_lowest_floor_to_the_roof(self):
         blocks = [b for f in self.floors for b in f["blocks"]]

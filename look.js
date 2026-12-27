@@ -1694,7 +1694,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   // Interior light: rooms get only sky and hemisphere light, so ceilings took the dark ground colour and walls
   // sat in shade. Every pixel inside a volume (interiorLit in rooms-math.js: inside the outline, more than the
-  // volume's edge from it (its wall, so window reveals stay outside), not the roof) gains an even warm-white indirect light, more on ceilings, less on floors
+  // volume's edge from it (its wall, so window reveals stay outside; ceilings go up to it), not the roof) gains an even warm-white indirect light, more on ceilings, less on floors
   // (ambientFactor). It is electric light: the same by day and by night, so after dark a building with rooms
   // reads as lit from inside. No light objects, no extra draws: a copy of each material of a mesh that reaches
   // into a volume, with the test in its shader.
@@ -1733,7 +1733,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 vec2 u = c - a; float t = clamp(dot(p.xz - a, u) / max(dot(u, u), 1e-9), 0.0, 1.0);
                 vec2 e = p.xz - a - u * t; d2 = min(d2, dot(e, e));
               }
-              if (odd && d2 > ce.y * ce.y) { inRough = ce.z; return sqrt(d2) - ce.y; }
+              if (odd && (ny < -0.5 || d2 > ce.y * ce.y)) { inRough = ce.z; return max(sqrt(d2) - ce.y, 0.0); }
             }
             return -1.0;
           }

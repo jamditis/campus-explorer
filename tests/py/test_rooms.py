@@ -200,6 +200,18 @@ class Ceilings(unittest.TestCase):
         self.assertTrue(any(geom.inside(r, 3, 3) for r in rings))
         self.assertFalse(any(geom.inside(r, 1, 1) for r in rings))
 
+    def test_a_ceiling_goes_into_the_outer_wall(self):
+        # it ended at the lining's line, a hand before the wall: from under it one saw the eaves
+        f = dict(_floor([], z=0.0), inside=[(0.4, 0.4), (9.6, 0.4), (9.6, 9.6), (0.4, 9.6)])
+        ((_f, _z, rings),) = rooms.ceilings([f])
+        self.assertTrue(any(geom.inside(r, 0.3, 5) for r in rings))
+        self.assertAlmostEqual(
+            sum(geom.area(r) for r in rings), (9.2 + 2 * rooms.CEILING_IN) ** 2, places=3
+        )
+        for r in rings:
+            for x, y in r:
+                self.assertTrue(-1e-6 <= x <= 10 + 1e-6 and -1e-6 <= y <= 10 + 1e-6)
+
     def test_every_interior_floor_has_a_ceiling(self):
         for plan in sorted(SCRIPTED.glob("*/interior.json")):
             for f, z, rings in rooms.ceilings(layout.load(plan.parent).get("interiors", [])):

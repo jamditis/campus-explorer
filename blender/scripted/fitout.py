@@ -12,6 +12,7 @@ is a guess by the room's size and its neighbours (UNVERIFIED) unless the plan's 
 import math
 
 import auditorium
+import broadcast
 
 MAPLE = "#d2b183"
 WHITE, OAK, DARK, STEEL = "#e9e8e4", "#b98f5e", "#2b2d31", "#a9abad"
@@ -127,6 +128,24 @@ def table(f, e):
         out += _chair(f.moved(-w / 2 - 0.25, 0.0, -90.0), colour, back)
         out += _chair(f.moved(w / 2 + 0.25, 0.0, 90.0), colour, back)
     return out
+
+
+def mic_table(f, e):
+    """A table for a recorded talk: `seats` chairs along each long side, each with a microphone on
+    a boom before it, and a small mixer at one end."""
+    e = {"width": 1.6, "depth": 0.85, "seats": 2, "top": broadcast.TOP, **e}
+    w, deep, n = e["width"], e["depth"], e["seats"]
+    out = table(f, e) + broadcast.mixer(f.moved(w / 2 - 0.44, 0.0, 90.0), w=0.36)
+    for i in range(n):
+        s = (i - (n - 1) / 2) * w / n
+        out += broadcast.microphone(f.moved(s, -deep / 2))
+        out += broadcast.microphone(f.moved(s, deep / 2, 180.0))
+    return out
+
+
+def radio_desk(f, e):
+    """The desk of a radio host with guests across it (broadcast.py)."""
+    return broadcast.radio_desk(f, e, lambda g: _chair(g, e.get("chair", DARK)))
 
 
 def _round_table(f, w, deep, finish):
@@ -271,15 +290,15 @@ STRIPES = 0.42  # from one thin stripe of a carpet to the next
 
 
 def rug(f, e):
-    """A floor finish 1 cm thick: `width` by `depth` round `at`, or the plan's own `ring`. The
-    first may have thin `stripes` across its width: colours, one after the other."""
+    """A floor finish 1 cm thick: `width` by `depth` round `at`, or the plan's own `ring`. It may
+    have thin `stripes` across its width: colours, one after the other."""
     colour = e.get("colour", "#5f6670")
     name = "floor_" + colour[1:]
-    if e.get("ring"):
-        ring = [tuple(p[:2]) for p in e["ring"]]
-        return [(name, e.get("finish", "rubber"), colour, ring, f.z, f.z + 0.01)]
     w, deep = e.get("width", 3.0) / 2, e.get("depth", 2.0) / 2
     out = [f.box(-w, w, -deep, deep, 0.0, 0.01, name, e.get("finish", "rubber"), colour)]
+    if e.get("ring"):
+        ring = [tuple(p[:2]) for p in e["ring"]]
+        out = [(name, e.get("finish", "rubber"), colour, ring, f.z, f.z + 0.01)]
     tints = e.get("stripes", [])
     for i in range(int(2 * w / STRIPES) if tints else 0):
         s, tint = -w + (i + 0.5) * STRIPES, tints[i % len(tints)]
@@ -312,6 +331,8 @@ KINDS = {
     "desk": desk,
     "table": table,
     "bench": bench,
+    "mic_table": mic_table,
+    "radio_desk": radio_desk,
     "sofa": sofa,
     "low_table": low_table,
     "cabinet": cabinet,

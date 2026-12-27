@@ -60,6 +60,30 @@ class GlassWall(unittest.TestCase):
         self.assertGreater(handle["t"], leaf["t"])  # it stands off on both sides
 
 
+class Base(unittest.TestCase):
+    """The dark base of a floor's walls."""
+
+    piece = {"p": (0.0, 0.0), "q": (10.0, 0.0), "z0": 4.0, "z1": 7.0, "t": 0.15}
+
+    def test_it_runs_along_a_wall_that_stands_on_the_floor(self):
+        f = {"floor": 4.0, "blocks": []}
+        self.assertEqual(rooms.standing(f, self.piece), [self.piece])
+        self.assertEqual(rooms.standing(f, dict(self.piece, z0=6.1)), [])  # over a door
+
+    def test_it_does_not_run_along_a_stairwell(self):
+        well = [[3.0, 0.1], [6.0, 0.1], [6.0, 3.0], [3.0, 3.0]]  # the wall stands beside it
+        f = {"floor": 4.0, "blocks": [{"kind": "stair", "ring": well, "z0": 0.0, "z1": 7.0}]}
+        a, half, b = rooms.standing(f, self.piece)
+        self.assertAlmostEqual(a["q"][0], 3.0)
+        self.assertAlmostEqual(b["p"][0], 6.0)
+        # the wall's other side, away from the well, keeps its base
+        self.assertAlmostEqual(half["p"][1] - half["t"] / 2, -0.075)
+        self.assertAlmostEqual(half["p"][1] + half["t"] / 2, 0.0)
+        # on the floor where the stair starts it goes on
+        low = dict(self.piece, z0=0.0)
+        self.assertEqual(rooms.standing(dict(f, floor=0.0), low), [low])
+
+
 class Handrail(unittest.TestCase):
     def test_a_guard_up_a_stair_keeps_its_height_over_the_nosings(self):
         out = handrail.parts(dict(path=[[0, 0, 0], [3, 0, 2], [5, 0, 2]]))

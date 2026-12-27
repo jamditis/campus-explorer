@@ -17,6 +17,7 @@ PAIR = 1.3  # an open door wider than this has two leaves
 # it points at is carried on to meet it: narrower than any door, so the gap is a drawing error
 MEET = 0.8
 CEILING_DROP = 0.01  # a floor's ceiling hangs this far under its `ceiling`, clear of the slab above
+CEILING_IN = 0.12  # and goes this far into the outer walls, so that no crack is left along them
 
 
 def _cuts(p, q, ring):
@@ -151,6 +152,37 @@ def run_pieces(run, z0, z1, keep_out=(), inside=None):
                     out.append(dict(p=a, q=b, t=LEAF, z0=za, z1=zb, door=True, wall=t))
                 else:
                     out.append(dict(p=a, q=b, t=t, z0=za, z1=zb))
+    return out
+
+
+def standing(f, piece, reach=0.4):
+    """The parts of a wall piece that stand on the floor of `f`, for the base along them: none of a
+    piece over a door, and beside a stairwell (a `stair` block that comes up from the floor below,
+    within `reach` of the wall) only the half of the wall on its other side."""
+    if piece["z0"] > f["floor"] + 0.01:
+        return []
+    wells = [b["ring"] for b in f["blocks"] if b["kind"] == "stair" and b["z0"] < f["floor"] - 1]
+    p, q, t = piece["p"], piece["q"], piece["t"]
+    d = math.dist(p, q)
+    n = (-(q[1] - p[1]) / d, (q[0] - p[0]) / d)
+
+    def at(s, off):
+        return tuple(p[k] + (q[k] - p[k]) * s + n[k] * off for k in (0, 1))
+
+    cuts = [_cuts(at(0, o), at(1, o), w) for o in (reach, -reach) for w in wells]
+    ts = sorted({0.0, 1.0, *[s for c in cuts for s in c]})
+    out = []
+    for s0, s1 in zip(ts, ts[1:], strict=False):
+        if (s1 - s0) * d < 1e-6:
+            continue
+        free = [
+            side
+            for side in (1, -1)
+            if not any(geom.inside(w, *at((s0 + s1) / 2, side * reach)) for w in wells)
+        ]
+        off = free[0] * t / 4 if len(free) == 1 else 0.0
+        if free:
+            out.append(dict(piece, p=at(s0, off), q=at(s1, off), t=t * len(free) / 2))
     return out
 
 
@@ -400,13 +432,16 @@ def ceilings(floors):
     out = []
     for f in floors:
         keep = [k["ring"] for k in f.get("keep_out", [])]
-        shell = f.get("inside") or f["outline"]
+        shell, walls = f["outline"], None
+        if f.get("inside"):
+            wide = CEILING_IN if geom.area(f["inside"]) < 0 else -CEILING_IN
+            shell, walls = geom.offset(f["inside"], wide, closed=True), [f["outline"]]
         above = [
             g
             for g in floors
             if g["floor"] > f["floor"] + 0.5 and overlaps(g["outline"], [f["outline"]])
         ]
-        rings = region(shell, keep + [g.get("inside") or g["outline"] for g in above])
+        rings = region(shell, keep + [g.get("inside") or g["outline"] for g in above], walls)
         if above:
             nxt = min(g["floor"] for g in above)
             slabs = [s for g in above if g["floor"] == nxt for s in g["slabs"]]

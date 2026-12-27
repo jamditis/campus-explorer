@@ -146,9 +146,9 @@ export function roomPlaces(data) {
   }));
 }
 
-/** What a search looks through: numbered rooms join the places only when the query has a digit; a room with a name is a place like the others. */
+/** What a search looks through: rooms with only a number join the places only when the query has a digit; a room with a name is a place like the others. */
 export function searchPool(places, rooms, query) {
-  return places.concat(/\d/.test(query ?? '') ? rooms : rooms.filter(r => !/\d/.test(r.number)));
+  return places.concat(/\d/.test(query ?? '') ? rooms : rooms.filter(r => /[a-z]{3}/i.test(r.number)));
 }
 
 /** Height to start walking from when walk mode starts: the storey the camera is on (orbit, fly), else none. */
@@ -181,19 +181,20 @@ export const ROOM_HERE = 5;
  * Does the point (with world normal y `ny`) take the interior light (look.js, same rule in GLSL)? Inside
  * the outline and more than its edge (EDGE when it has none) from it, from just below the lowest floor to the top of the shell (in its
  * top half metre only surfaces facing down: the roof's underside, not the parapets), and not a surface
- * facing up above the interior ceiling (the roof).
+ * facing up above the interior ceiling (the roof). A surface facing down takes it up to the outline: a
+ * ceiling reaches a wall that is thinner than the edge.
  */
 export function interiorLit(v, x, y, z, ny) {
   if (y < v.y0 - 0.3 || y > v.y1) return false;
   if (y > v.y1 - 0.5 && ny > -0.5) return false; // the top half metre: parapets, but the roof's underside is lit
   if (ny > 0.5 && y > v.ceiling + 0.5) return false;
-  return inRing(v.ring, x, z) && edgeGap(v.ring, x, z) > (v.edge ?? EDGE);
+  return inRing(v.ring, x, z) && (ny < -0.5 || edgeGap(v.ring, x, z) > (v.edge ?? EDGE));
 }
 
 /** How far (metres) a point that takes the interior light (interiorLit) lies in from the rooms' edge (the outline moved
  * its edge inward), or -1 where it takes none: a rough interior's sky light falls off with it (look.js, same in GLSL). */
 export function interiorDepth(v, x, y, z, ny) {
-  return interiorLit(v, x, y, z, ny) ? edgeGap(v.ring, x, z) - (v.edge ?? EDGE) : -1;
+  return interiorLit(v, x, y, z, ny) ? Math.max(edgeGap(v.ring, x, z) - (v.edge ?? EDGE), 0) : -1;
 }
 
 /** Sky light left in a rough interior at `depth` metres in from its edge: the full outdoor sky light at the edge,

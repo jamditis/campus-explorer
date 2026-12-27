@@ -104,6 +104,8 @@ test('rooms join the search only for a query with a digit', () => {
   assert.equal(searchPool(places, rooms, '2001').length, 4);
   const named = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: 'vMix studio' }, ...DATA.rooms] }));
   assert.deepEqual(searchPool(places, named, 'studio').map(p => p.name), ['Test Hall', 'TH vMix studio'], 'a room with a name');
+  const both = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: '2025 Radio studio' }, { ...DATA.rooms[0], name: '2010A' }] }));
+  assert.deepEqual(searchPool(places, both, 'radio').map(p => p.name), ['Test Hall', 'TH 2025 Radio studio'], 'a room with a number and a name');
 });
 
 test('walk starts on the storey the camera is on, from orbit and from fly', () => {
@@ -199,6 +201,10 @@ test('interior light: inside the ring, away from the outer wall face, not on the
   // a volume's own edge (its plan's wall): a window reveal 0.3 m in from a 0.4 m wall's outer face stays unlit
   assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.7, 101, -5, 0), false);
   assert.equal(interiorLit({ ...v, edge: 0.4 }, 19.5, 101, -5, 0), true);
+  // a ceiling goes on to a wall thinner than the edge: no dark strip along it
+  assert.equal(interiorLit(v, 19.9, 104, -5, -1), true);
+  assert.equal(interiorDepth(v, 19.9, 104, -5, -1), 0);
+  assert.equal(interiorLit(v, 20.1, 104, -5, -1), false, 'a soffit outside stays outside');
 });
 
 test('interior light is strongest on ceilings and weakest on floors', () => {

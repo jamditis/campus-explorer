@@ -35,9 +35,12 @@ def leaf_records(leaves):
     `id` make one door: its opening spans the extremes of their `span`s along the wall, at the
     lowest `sill`, facing the leaves' `facing`, entering the leaves' `plan`. Leaves built before
     `span` was recorded: a pair's hinges are the opening's ends and its facing follows from a
-    leaf's `open` (massing.door_swing); a single leaf gives its hinge as `at` and no width."""
+    leaf's `open` (massing.door_swing); a single leaf gives its hinge as `at` and no width. A leaf
+    marked `inner` (a vestibule's second row) opens for the walker but is no entrance."""
     out = {}
     for name, d in sorted(leaves):
+        if d.get("inner"):
+            continue
         r = out.setdefault(
             d["id"],
             {"id": d["id"], "building": d.get("building"), "kind": d.get("kind", "swing"), "pts": [],

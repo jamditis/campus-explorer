@@ -3,12 +3,13 @@ glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object 
 A shut door is a wood leaf in a maroon frame; an open one too, or glass in a frame on a floor with
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
 gets a dark base where its walls meet the floor. `rails` are glass guards (handrail.py), `writing`
-words on the walls (writing.py).
+words on the walls (writing.py), `swing_doors` doors that open for the walker as an entrance's do.
 
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
 """
 
+import building
 import geom
 import handrail
 import kit
@@ -66,10 +67,10 @@ def _frame(leaf):
 
 def _skirt(f, piece):
     """A floor with `skirting`: a dark base along a wall piece that stands on the floor."""
-    if not f.get("skirting") or piece["z0"] > f["floor"] + 0.01:
+    if not f.get("skirting"):
         return []
     top = min(piece["z0"] + SKIRT_H, piece["z1"])
-    return [dict(piece, t=piece["t"] + 2 * SKIRT_PROUD, z1=top)]
+    return [dict(s, t=s["t"] + 2 * SKIRT_PROUD, z1=top) for s in rooms.standing(f, piece)]
 
 
 def _boxes(b, pieces, spec):
@@ -137,6 +138,19 @@ def _writing(f):
     return out
 
 
+def _swing_doors(f):
+    """The leaves of a floor's `swing_doors` (a vestibule's second row): each entry has a `ring`, on
+    whose edge the leaves stand, and `doors` as a building's entrance has them (building.py,
+    door_leaves). They open for the walker; `inner` keeps them out of the list of entrances
+    (tools/web-export/doors_index.py)."""
+    out = []
+    for part in f.get("swing_doors", []):
+        for leaf in building.door_leaves(part, part["doors"]["building"]):
+            leaf["door"] = {**leaf["door"].to_dict(), "inner": True}
+            out.append(leaf)
+    return out
+
+
 def floor(f, ceiling=None):
     """Objects of one floor: {"walls", "slabs", "blocks", "solids", ...} as rooms.py reads them;
     `ceiling`: (z, rings) of its ceiling (rooms.ceilings), one face each, facing down."""
@@ -190,7 +204,7 @@ def floor(f, ceiling=None):
         for ring, z0, z1 in rooms.copies(s):
             _add(b, *rooms.prism(ring, z0, z1), m)
         out.append(b.finish(recalc=False))
-    out += _rails(f) + _writing(f)
+    out += _rails(f) + _writing(f) + _swing_doors(f)
     if ceiling and ceiling[1]:
         z, rings = ceiling
         b = kit.Builder(f"SW_{f['name']}_ceiling_UNVERIFIED")

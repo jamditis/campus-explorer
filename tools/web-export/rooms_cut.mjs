@@ -4,7 +4,7 @@
 // z), its wall `edge` (outline to the lining), its level 1 floor `levels[0].y` and its top `ceiling`. The rooms are the
 // outline moved `edge` inward, from FLOOR_DROP under level 1 up to the ceiling; a ground triangle in there goes, cut
 // exactly at the lining and at both levels (volume.mjs). Ground is what edge.py takes for ground
-// (blender/scripted/ground_patterns.json); buildings, their parts and the interiors' own objects stay. Runs on the
+// (blender/scripted/ground_patterns.json); buildings, their parts and the interiors' own objects (told by their materials) stay. Runs on the
 // committed tiles' copies in _site, so every export (the hourly sessions', the door sessions', the scripted build's)
 // gets it without a tile change.
 //   node rooms_cut.mjs viewer/rooms.json blender/scripted/ground_patterns.json MODELS_DIR
@@ -13,7 +13,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { getBounds } from '@gltf-transform/functions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { pattern, region, cutVolume, inset } from './volume.mjs';
+import { groundTest, region, cutVolume, inset } from './volume.mjs';
 import { toModel, boxMeets, rewrite } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -21,8 +21,8 @@ import { keepShared, sharedRefs } from './tex.mjs';
 const FLOOR_DROP = 0.1;
 const [roomsFile, groundFile, dir] = process.argv.slice(2);
 if (!roomsFile || !groundFile || !dir) { console.error('usage: node rooms_cut.mjs ROOMS.json GROUND_PATTERNS.json MODELS_DIR'); process.exit(2); }
-const pat = JSON.parse(readFileSync(groundFile, 'utf8')), GROUND = pattern(pat.ground), NOT_GROUND = pattern(pat.not_ground);
-const isGround = (mesh, prim) => GROUND.test(`${mesh.getName()} ${prim.getMaterial()?.getName() ?? ''}`) && !NOT_GROUND.test(mesh.getName());
+const byName = groundTest(JSON.parse(readFileSync(groundFile, 'utf8')));
+const isGround = (mesh, prim) => byName(mesh.getName(), prim.getMaterial()?.getName());
 const vols = (JSON.parse(readFileSync(roomsFile, 'utf8')).volumes ?? []).map(v => {
   const ring = inset(v.ring.map(([x, z]) => [x, -z]), v.edge ?? 0); // model frame: y north = -z
   return { id: v.id, reg: region(ring), above: v.levels[0].y - FLOOR_DROP, below: v.ceiling ?? v.y1 };
