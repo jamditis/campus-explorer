@@ -143,7 +143,7 @@ class Behind(unittest.TestCase):
     def test_the_roofs_lie_where_the_scan_has_them(self):
         halls_, hall = PLANS["halls"], PLANS["memorial"]
         roofs_ = {b["label"]: b.get("roof", b["z"][1]) for b in halls_["blocks"] + hall["blocks"]}
-        for label, z in (("_well", 141.35), ("_north_hall", 144.35), ("_south_block_roof", 144.70),
+        for label, z in (("_well", 141.35), ("_north_hall", 144.35), ("_south_block", 144.70),
                          ("_south_hall", 144.38), ("_auditorium", 150.20), ("_annex", 145.43),
                          ("_stage_tower", 156.03), ("_north_annex", 142.70)):  # fmt: skip
             self.assertAlmostEqual(roofs_[label], z, delta=0.02, msg=label)

@@ -52,22 +52,19 @@
     {"label": "_east_basement_UNVERIFIED", "ring": [[8.2, 41.0], [47.85, 41.0], [47.85, 43.6], [8.2, 43.6]], "z": [134.2, 137.4], "top": "tan"},
     {
      "label": "_south_block",
-     "ring": [[47.85, 15.8], [71.4, 15.8], [71.4, 20.8], [72.4, 20.8], [72.4, 46.1], [47.85, 46.1]],
-     "z": [134.2, 142.1],
-     "top": "tan",
-     "windows": [{"side": 4, "at": [[49.0, 46.1], [70.6, 46.1]], "z": [138.1, 140.95], "pitch": 1.05, "rails": [139.0]}]
-    },
-    {
-     "label": "_south_block_roof",
      "ring": [[47.85, 15.8], [71.4, 15.8], [71.4, 20.8], [72.4, 20.8], [72.4, 50.95], [47.85, 50.95]],
-     "z": [142.1, 144.84],
+     "z": [134.2, 144.84],
      "roof": 144.7,
      "inset": [0, 0.25, 0.25, 0.25, 0.25, 0.25],
      "top": "tan",
+     "hollow": {"z": [137.35, 142.75], "wall": 0.15, "sides": [0, 1, 2, {"side": 3, "at": [[72.4, 45.85], [72.4, 50.95]]}, {"side": 3, "at": [[72.4, 20.8], [72.4, 45.85]], "z": [141.05, 142.75]}, 4, 5]},
      "windows": [{"side": 4, "at": [[48.6, 50.95], [71.2, 50.95]], "z": [142.8, 144.62], "pitch": 1.0, "rails": [144.3]}],
      "seams": [{"s": [48.2, 70.2], "u": [36.6, 37.2]}, {"s": [69.7, 70.2], "u": [27.0, 36.55]}]
     },
-    {"label": "_south_well", "ring": [[72.4, 20.8], [93.0, 20.8], [93.0, 25.4], [72.4, 25.4]], "z": [137.0, 141.31], "top": "tan"},
+    {"label": "_south_well", "ring": [[72.4, 20.8], [93.0, 20.8], [93.0, 25.4], [72.4, 25.4]], "z": [137.0, 141.31], "top": "tan",
+     "hollow": {"z": [137.35, 141.05], "wall": 0.15, "sides": [0, 1], "openings": [
+      {"side": 0, "at": [[77.15, 20.8], [79.45, 20.8]], "z": [137.35, 140.6]},
+      {"side": 1, "at": [[93.0, 21.55], [93.0, 22.55]], "z": [137.35, 139.75]}, {"side": 1, "at": [[93.0, 22.95], [93.0, 23.85]], "z": [137.35, 139.75]}]}},
     {
      "label": "_south_hall",
      "ring": [[72.4, 25.4], [93.0, 25.4], [93.0, 41.2], [72.4, 41.2]],
@@ -75,6 +72,9 @@
      "roof": 144.38,
      "inset": [0.2, 0, 0.2, 0],
      "top": "tan",
+     "hollow": {"z": [137.35, 141.05], "wall": 0.15, "sides": [1], "openings": [
+      {"side": 1, "at": [[93.0, 28.45], [93.0, 29.35]], "z": [137.35, 139.75]}, {"side": 1, "at": [[93.0, 31.75], [93.0, 32.65]], "z": [137.35, 139.75]},
+      {"side": 1, "at": [[93.0, 39.25], [93.0, 40.25]], "z": [137.35, 139.75]}]},
      "windows": [{"side": 2, "at": [[73.3, 41.2], [89.4, 41.2]], "z": [141.75, 144.1], "pitch": 1.0}],
      "edge": {"in": 0.23, "high": 0.16, "what": "white", "paths": [[[92.97, 41.2], [72.43, 41.2]], [[72.43, 25.4], [92.97, 25.4]]]}
     },
@@ -84,14 +84,15 @@
      "ring": [[72.4, 41.2], [93.0, 41.2], [93.0, 43.3], [94.2, 43.3], [94.2, 46.0], [72.4, 46.0]],
      "z": [134.2, 141.29],
      "top": "tan",
+     "hollow": {"z": [137.35, 141.05], "wall": 0.15, "sides": [1, 2, 3, 4]},
      "windows": [
-      {"side": 4, "at": [[74.0, 46.0], [79.0, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "rails": [139.0]},
-      {"side": 4, "at": [[81.0, 46.0], [89.0, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "rails": [139.0]}
+      {"side": 4, "at": [[77.4, 46.0], [82.7, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "open": true, "rails": [139.0]},
+      {"side": 4, "at": [[83.3, 46.0], [88.0, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "open": true, "rails": [139.0]}
      ]
     }
    ],
-   "evidence": "Outlines and roof levels: 2023 laser scan (edges 1 to 5 cm). Bands of windows, the brick over the lobby and the dark seams in the roofs: aerial photographs of 2016 to 2025.",
-   "unverified": "What trees hide to the east: the storeys under the roofs, the columns, the basement wall. The number of lights in each band."
+   "evidence": "Outlines and roof levels: 2023 laser scan (edges 1 to 5 cm). Bands of windows, the brick over the lobby and the dark seams in the roofs: aerial photographs of 2016 to 2025. The openings into the rooms of `lifehallinside/`: the university's level 1 plan.",
+   "unverified": "What trees hide to the east: the storeys under the roofs, the columns, the basement wall; that the studios' lower east wall stands under the roof's edge (as the level 1 plan draws it). The number of lights in each band."
   }
  ]
 }

@@ -1,0 +1,47 @@
+{
+ "doors": [
+  {
+   "id": "ccomlink_A",
+   "building": "ccomlink",
+   "kind": "swing",
+   "at": [
+    -22.518,
+    -13.541,
+    136.05
+   ],
+   "facing": 283.4,
+   "width": 1.011,
+   "height": 2.255,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_ccomlink_A1"
+   ],
+   "entrance": {
+    "plan": "ccomlink"
+   }
+  },
+  {
+   "id": "ccomlink_B",
+   "building": "ccomlink",
+   "kind": "swing",
+   "at": [
+    -23.752,
+    -18.701,
+    136.05
+   ],
+   "facing": 283.4,
+   "width": 1.9,
+   "height": 2.255,
+   "level": null,
+   "step_free": null,
+   "leaves": [
+    "DOOR_ccomlink_B1",
+    "DOOR_ccomlink_B2"
+   ],
+   "entrance": {
+    "plan": "ccomlink"
+   }
+  }
+ ]
+}

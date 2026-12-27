@@ -9,6 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_rooms  # noqa: E402
+from indoors import xy  # noqa: E402
 
 RING = [[0, 0], [20, 0], [20, 10], [0, 10]]
 
@@ -91,18 +92,58 @@ class Build(unittest.TestCase):
         self.assertEqual(out["volumes"][0]["building"], "Far Hall")
         self.assertEqual({r["building"] for r in out["rooms"]}, {"Far Hall"})
 
+    def test_a_part_of_a_building_has_its_name(self):
+        out = build_rooms.area("t_east", PLAN, PLACES, SHELL, part_of="Far Hall")
+        self.assertEqual(out["volumes"][0]["building"], "Far Hall")
+        self.assertEqual({r["building"] for r in out["rooms"]}, {"Far Hall"})
+
 
 class Built(unittest.TestCase):
     def test_the_built_file_holds_rooms_inside_their_volumes(self):
         data = build_rooms.build()
-        vols = {v["building"]: v for v in data["volumes"]}
+        vols = {}
+        for v in data["volumes"]:  # a building can have parts with a plan of their own
+            vols.setdefault(v["building"], []).append(v)
         self.assertTrue(data["rooms"])
         for r in data["rooms"]:
-            v = vols[r["building"]]
-            self.assertIn(r["floor"], [lv["floor"] for lv in v["levels"]])
-            self.assertTrue(build_rooms.inside(v["ring"], r["x"], r["z"]), r["name"])
-            self.assertTrue(v["y0"] <= r["y"] < v["y1"])
+            around = [
+                v for v in vols[r["building"]] if build_rooms.inside(v["ring"], r["x"], r["z"])
+            ]
+            self.assertTrue(around, r["name"])
+            self.assertIn(r["floor"], [lv["floor"] for v in around for lv in v["levels"]])
+            self.assertTrue(any(v["y0"] <= r["y"] < v["y1"] for v in around), r["name"])
 
+    def test_no_floor_lies_in_the_dark_where_two_volumes_meet(self):
+        """Along a walk from one volume of a building into the next, and up to the inner face of its
+        shell, every point takes the interior light (interiorLit in viewer/rooms-math.js); the
+        shell's outer face takes none."""
+        volumes = build_rooms.build()["volumes"]
+
+        def lit(u, v, z):
+            x, y = xy(u, v)
+            for o in volumes:
+                if o["y0"] - 0.3 <= z <= o["y1"] - 0.5 and build_rooms.inside(o["ring"], x, -y):
+                    gap = min(
+                        build_rooms.wall([a, b], [(x, -y)])
+                        for a, b in zip(o["ring"], o["ring"][1:] + o["ring"][:1], strict=True)
+                    )
+                    if gap >= (o.get("edge") or 0.2):
+                        return True
+            return False
+
+        walks = [((-9.0, -19.6), (-7.0, -19.6), z) for z in (136.7, 141.0)]
+        walks += [((-7.0, -19.6), (-5.0, -19.6), z) for z in (137.4, 141.7)]  # up the steps
+        walks += [((8.5, 28.3), (11.0, 28.3), 137.6), ((21.2, 34.0), (21.2, 58.5), 137.6)]
+        walks += [((u, 12.5), (u, 14.5), 137.6) for u in (11.0, 12.35, 17.85, 21.15, 28.7)]
+        walks += [((33.0, v), (34.84, v), 139.0) for v in (20.0, 31.0, 34.8)]  # to the shell
+        walks += [((30.0, 41.0), (39.74, 41.0), 139.0), ((15.0, 41.0), (4.92, 41.0), 139.0)]
+        for (u0, v0), (u1, v1), z in walks:
+            n = round(max(abs(u1 - u0), abs(v1 - v0)) / 0.02)
+            for k in range(n + 1):
+                u, v = u0 + (u1 - u0) * k / n, v0 + (v1 - v0) * k / n
+                self.assertTrue(lit(u, v, z), (round(u, 2), round(v, 2), z))
+        for u, v in ((34.99, 31.0), (39.9, 41.0), (4.75, 41.0), (30.0, 58.76), (33.8, 13.53)):
+            self.assertFalse(lit(u, v, 139.0), (u, v))
 
     def test_a_closed_building_has_no_volume_or_rooms_and_its_door_is_outside(self):
         data = build_rooms.build()

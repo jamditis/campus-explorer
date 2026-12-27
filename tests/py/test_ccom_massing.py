@@ -205,8 +205,10 @@ class CcomShellPlan(unittest.TestCase):
         # the loading dock's two doors on the south wall, the edges behind the measured west and
         # north walls, which are open from end to end, and two beside Life Hall, where the rooms
         # reach on under that building's roof (z 144.7) and the upper wall stands further back
+        # and the short west wall in the south, where both corridors go on into the link; the
+        # north wall and the side beside Life Hall have the doors and the corridor into its rooms
         n = len(ring)
-        self.assertEqual(sorted(ops), [2, *range(10, n)])
+        self.assertEqual(sorted(ops), [1, 2, *range(8, n)])
         self.assertEqual({o[3] for k in (10, 11) for o in ops[k]}, {144.87, 148.0})
         for k in range(12, n):
             long = math.dist(ring[k], ring[(k + 1) % n])

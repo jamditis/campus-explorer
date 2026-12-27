@@ -48,19 +48,19 @@
     {
       "name": "link", "style": "ccom_exterior",
       "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
-      "evidence": "The glazed link to Morehead Hall. Heights and depths from the 2023 LiDAR (+-3 cm): terrace 136.03, ledges of the glazing 138.30, 139.82 and 141.37 from u 3.5, lower roof 143.32, sill of the upper window 143.74, upper roof 146.5 to 146.6 up to s 30.05. Lights, doors and kerb from the drone photograph laid on those planes (its own place there set right on the LiDAR's edges, +-6 cm). Morehead Hall's north wall from that hall's own plan (s 32.17).",
-      "unverified": "What stands behind the glass, the depth of the glazing bars behind their noses, the part of the upper window's wall that the wing's corner hides in the photograph (s 24.4 to 25.1), and how deep the block behind is.",
+      "evidence": "The glazed link to Morehead Hall. Heights and depths from the 2023 LiDAR (+-3 cm): terrace 136.03, ledges of the glazing 138.30, 139.82 and 141.37 from u 3.5, lower roof 143.32, sill of the upper window 143.74, upper roof 146.5 to 146.6 up to s 30.05. Lights, doors and kerb from the drone photograph laid on those planes (its own place there set right on the LiDAR's edges, +-6 cm). Morehead Hall's north wall from that hall's own plan (s 32.17). The pale surface behind two of the lights is the white wall of the lift core (both floor signs).",
+      "unverified": "The depth of the glazing bars behind their noses, the part of the upper window's wall that the wing's corner hides in the photograph (s 24.4 to 25.1), how deep the block is, and the glazing on the yard: both floor signs draw glass with posts there, its heights are a guess.",
       "ring": [[-22.3214, -12.7148], [-24.1435, -20.3401], [-13.542, -22.8734], [-11.7199, -15.2481]],
-      "s": [24.42, 32.26], "u": [3.5, 14.4], "room": 24.88, "joint": 4.1, "deep": 6.2, "foot": 135.4, "floor": 136.03,
+      "s": [24.42, 32.26], "u": [3.5, 14.4], "room": 24.88, "joint": 4.1, "well": 27.45, "joined": 27.27, "thick": 0.2, "foot": 135.4, "floor": 136.03,
       "lining": {"s": [24.66, 24.76], "u": [4.12, 11.1], "z": [137.4, 146.97]},
       "glass": {
         "s": [24.66, 32.12], "top": 143.12, "head": 138.265, "sill": 136.21, "bar": 0.1, "d": [0.0, 0.34], "pane": 0.1,
-        "posts": [25.83, 26.81, 27.76, 28.69, 29.57, 30.57, 31.58], "between": [0, 4], "curtains": [1, 2], "rows": [139.2, 139.785, 141.335, 142.82],
-        "leaf": {"d": [0.09, 0.14], "stile": 0.16, "foot": 0.33, "top": 0.16}
+        "posts": [25.83, 26.81, 27.76, 28.69, 29.57, 30.57, 31.58], "between": [0, 4], "rows": [139.2, 139.785, 141.335, 142.82]
       },
+      "east": {"s0": 27.3, "sill": 136.45, "bar": 0.1, "d": [-0.14, 0.0], "posts": [28.3, 29.29, 30.28, 31.27], "rows": [138.27, 142.3], "band": [139.88, 140.22]},
       "lid": {"z": [143.1, 143.32], "out": 0.02},
       "upper": {
-        "u": 3.75, "s1": 30.03, "top": 146.6, "roof": 146.5, "thick": 0.35, "bar": 0.07,
+        "u": 3.75, "s1": 30.03, "over": 144.84, "top": 146.6, "roof": 146.5, "thick": 0.35, "bar": 0.07,
         "glass": [25.1, 29.62, 143.74, 146.21], "posts": [26.0, 26.88, 27.75, 28.63], "rows": [145.0, 145.52]
       }
     }

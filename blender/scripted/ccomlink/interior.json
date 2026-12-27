@@ -1,0 +1,1022 @@
+{
+ "zone": "ccomlink_interior",
+ "notes": "The rooms of the glazed link between the College of Communication and Media and Morehead Hall (its outside: ccom/roofs.json, `link`), from Joe's two floor signs of the College and the university's level 1 plan. A visitor comes in from the terrace by the pair of doors into a hallway: the way into Morehead Hall is on the right, the lift core with room 1000 and two lifts on the left, and at the far end five steps, a landing and five steps lead up to the College's floor 1, from where the corridor goes to the loading dock. The single door leads into the stair hall: nine steps up to floor 1, and two flights of thirteen from there to floor 2. The upper hallway lies over the lower one, with the same steps up to floor 2, and stops before the glass front (floor 2 sign).\n\nWhat is a guess (UNVERIFIED): heights. The link's floor lies level with the terrace (136.03, 2023 scan), the upper one ten steps under the College's floor 2 (140.20), which agrees with the sills of Morehead Hall's upper windows. The shell is 1 to 2 m narrower than the signs, so the hallway, the core and the flights are fitted to it in the order and the proportions of the signs. Finishes, lamps, door leaves. The doors to Morehead Hall and to room 1000 are shut, and so is the core: nothing is drawn behind them.\n\nThe College's floors 1 and 2 reach into the link up to the head of the stairs (`F1_floor`, `F2_floor`); the steps at the east end lie partly in the College's south corridor, whose own slabs leave the well open (ccom/interior.json).",
+ "interiors": [
+  {
+   "name": "CCOMLINK_F1",
+   "level": 1,
+   "floor": 136.03,
+   "ceiling": 139.9,
+   "building": "College link to Morehead Hall",
+   "evidence": "Joe's photographs of the floor signs of floors 1 and 2 (28 Nov. and 26 Dec. 2026), the university's level 1 plan (Broadcast and Media Operations, rental spaces page; reference only, not in this repository)",
+   "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+   "outline": [
+    [-22.389, -12.98],
+    [-24.147, -20.343],
+    [-13.544, -22.868],
+    [-12.37, -18.039],
+    [-12.312, -18.053],
+    [-12.234, -17.732],
+    [-10.242, -18.217],
+    [-9.989, -17.177],
+    [-11.981, -16.693],
+    [-11.709, -15.575]
+   ],
+   "inside": [
+    [-22.125, -13.291],
+    [-23.82, -20.268],
+    [-13.656, -22.738],
+    [-12.428, -17.685],
+    [-10.283, -18.176],
+    [-10.049, -17.214],
+    [-12.022, -16.734],
+    [-11.795, -15.801]
+   ],
+   "keep_out": [],
+   "solids": [],
+   "walls": [],
+   "slabs": [
+    {
+     "name": "SW_CCOMLINK_F1_slab_UNVERIFIED",
+     "ring": [
+      [-23.844, -20.365],
+      [-13.544, -22.868],
+      [-11.824, -15.794],
+      [-22.125, -13.291]
+     ],
+     "z0": 135.42,
+     "z1": 136.03,
+     "kind": "stone",
+     "colour": "#dad7d0"
+    }
+   ],
+   "blocks": [
+    {
+     "name": "SW_CCOMLINK_lift_UNVERIFIED",
+     "kind": "lift",
+     "open": true,
+     "ring": [
+      [-19.598, -18.392],
+      [-17.46, -18.912],
+      [-17.011, -17.065],
+      [-19.149, -16.546]
+     ],
+     "z0": 136.03,
+     "z1": 143.1,
+     "landing": [-18.671, -19.235],
+     "unverified": "the west lift of the core: it tells the routes where one changes floors"
+    }
+   ],
+   "items": [
+    {
+     "name": "SW_CCOMLINK_F1_well_steps_W_UNVERIFIED",
+     "ring": [
+      [-10.57, -18.127],
+      [-10.288, -18.195],
+      [-10.049, -17.214],
+      [-10.331, -17.145]
+     ],
+     "z0": 135.9,
+     "z1": 137.398,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 4,
+      "step": [-0.282, 0.068, -0.152],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_F1_well_landing_UNVERIFIED",
+     "ring": [
+      [-13.562, -17.904],
+      [-12.405, -18.185],
+      [-12.051, -16.727],
+      [-13.207, -16.446]
+     ],
+     "z0": 135.9,
+     "z1": 136.79,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_well_landing_E_UNVERIFIED",
+     "ring": [
+      [-12.29, -17.709],
+      [-11.415, -17.921],
+      [-11.177, -16.94],
+      [-12.051, -16.727]
+     ],
+     "z0": 135.9,
+     "z1": 136.79,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_well_steps_S_UNVERIFIED",
+     "ring": [
+      [-13.63, -18.185],
+      [-12.61, -18.433],
+      [-12.541, -18.152],
+      [-13.562, -17.904]
+     ],
+     "z0": 135.9,
+     "z1": 136.638,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 4,
+      "step": [-0.068, -0.282, -0.152],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_F1_well_side_N_UNVERIFIED",
+     "ring": [
+      [-13.207, -16.446],
+      [-10.049, -17.214],
+      [-10.038, -17.165],
+      [-13.196, -16.398]
+     ],
+     "z0": 135.9,
+     "z1": 137.15,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_well_side_W_UNVERIFIED",
+     "ring": [
+      [-13.61, -17.892],
+      [-13.562, -17.904],
+      [-13.196, -16.398],
+      [-13.244, -16.386]
+     ],
+     "z0": 135.9,
+     "z1": 137.15,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_floor_UNVERIFIED",
+     "ring": [
+      [-17.206, -17.018],
+      [-13.562, -17.904],
+      [-12.981, -15.513],
+      [-16.625, -14.628]
+     ],
+     "z0": 137.15,
+     "z1": 137.55,
+     "kind": "stone",
+     "colour": "#dad7d0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_floor_E_UNVERIFIED",
+     "ring": [
+      [-13.207, -16.446],
+      [-12.051, -16.727],
+      [-11.824, -15.794],
+      [-12.981, -15.513]
+     ],
+     "z0": 137.15,
+     "z1": 137.55,
+     "kind": "stone",
+     "colour": "#dad7d0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_stair_down_UNVERIFIED",
+     "ring": [
+      [-17.478, -16.952],
+      [-17.206, -17.018],
+      [-16.927, -15.871],
+      [-17.199, -15.805]
+     ],
+     "z0": 135.93,
+     "z1": 137.3811,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 8,
+      "step": [-0.272, 0.066, -0.16889],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_stair_up_low_UNVERIFIED",
+     "ring": [
+      [-17.161, -15.65],
+      [-16.889, -15.716],
+      [-16.625, -14.628],
+      [-16.897, -14.562]
+     ],
+     "z0": 137.15,
+     "z1": 137.7154,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 8,
+      "step": [-0.272, 0.066, 0.16538],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_stair_up_high_UNVERIFIED",
+     "ring": [
+      [-19.338, -15.121],
+      [-19.066, -15.187],
+      [-18.801, -14.099],
+      [-19.073, -14.033]
+     ],
+     "z0": 138.6785,
+     "z1": 139.0385,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 4,
+      "step": [-0.272, 0.066, 0.16538]
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_stair_store_UNVERIFIED",
+     "ring": [
+      [-19.08, -15.245],
+      [-16.903, -15.774],
+      [-16.625, -14.628],
+      [-18.801, -14.099]
+     ],
+     "z0": 135.93,
+     "z1": 137.15,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_stair_store_front_UNVERIFIED",
+     "ring": [
+      [-17.254, -17.006],
+      [-17.206, -17.018],
+      [-16.625, -14.628],
+      [-16.673, -14.616]
+     ],
+     "z0": 135.93,
+     "z1": 137.15,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_stair_landing_UNVERIFIED",
+     "ring": [
+      [-21.87, -15.885],
+      [-20.471, -16.225],
+      [-19.89, -13.834],
+      [-21.289, -13.494]
+     ],
+     "z0": 139.4,
+     "z1": 139.7,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_wall_W_UNVERIFIED",
+     "ring": [
+      [-15.817, -16.172],
+      [-15.671, -16.208],
+      [-15.361, -14.935],
+      [-15.507, -14.899]
+     ],
+     "z0": 137.55,
+     "z1": 141.41,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_wall_W_end_UNVERIFIED",
+     "ring": [
+      [-16.088, -17.29],
+      [-15.942, -17.325],
+      [-15.919, -17.228],
+      [-16.065, -17.192]
+     ],
+     "z0": 137.55,
+     "z1": 141.41,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_wall_W_over_UNVERIFIED",
+     "ring": [
+      [-16.065, -17.192],
+      [-15.919, -17.228],
+      [-15.671, -16.208],
+      [-15.817, -16.172]
+     ],
+     "z0": 139.7,
+     "z1": 141.41,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_core_UNVERIFIED",
+     "ring": [
+      [-22.999, -17.565],
+      [-14.01, -19.75],
+      [-13.562, -17.904],
+      [-22.55, -15.719]
+     ],
+     "z0": 135.93,
+     "z1": 146.31,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    }
+   ],
+   "rails": [
+    {
+     "name": "SW_CCOMLINK_rail_down_UNVERIFIED",
+     "path": [
+      [-16.934, -15.901, 137.55],
+      [-19.111, -15.372, 136.199]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "hold": -1
+    },
+    {
+     "name": "SW_CCOMLINK_rail_up_UNVERIFIED",
+     "path": [
+      [-16.882, -15.687, 137.55],
+      [-20.147, -14.893, 139.7]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "hold": 1
+    },
+    {
+     "name": "SW_CCOMLINK_rail_landing_UNVERIFIED",
+     "path": [
+      [-21.836, -15.872, 139.7],
+      [-21.265, -13.521, 139.7]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_rail_F1_well_UNVERIFIED",
+     "path": [
+      [-10.057, -17.16, 137.55],
+      [-13.244, -16.386, 137.55],
+      [-13.606, -17.872, 137.55]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "hold": -1
+    }
+   ],
+   "swing_doors": [
+    {
+     "ring": [
+      [-22.321, -12.715],
+      [-24.144, -20.34],
+      [-13.542, -22.873],
+      [-11.72, -15.248]
+     ],
+     "inner": false,
+     "doors": {
+      "building": "ccomlink",
+      "plan": "ccomlink",
+      "z0": 136.05,
+      "z1": 138.305,
+      "glass_back": 0.115,
+      "frame": "#762c28",
+      "leaf": {
+       "stile": 0.16,
+       "top": 0.16,
+       "foot": 0.33,
+       "thick": 0.05,
+       "bar": 1.0,
+       "pull": [0.85, 1.13]
+      },
+      "leaves": [
+       {
+        "name": "DOOR_ccomlink_A1",
+        "pair": "A",
+        "hinge": "at",
+        "at": [-22.402, -13.05],
+        "to": [-22.636, -14.033]
+       },
+       {
+        "name": "DOOR_ccomlink_B1",
+        "pair": "B",
+        "hinge": "at",
+        "at": [-23.531, -17.777],
+        "to": [-23.751, -18.697]
+       },
+       {
+        "name": "DOOR_ccomlink_B2",
+        "pair": "B",
+        "hinge": "at",
+        "at": [-23.973, -19.625],
+        "to": [-23.753, -18.705]
+       }
+      ]
+     },
+     "unverified": "doors of the glazed front from the drone photograph (roofs.json, link); that they swing out and their pulls are a guess"
+    }
+   ],
+   "rooms": [
+    {
+     "number": "1000",
+     "at": [-21.356, -18.428]
+    }
+   ],
+   "fitout": [
+    {
+     "kind": "panel",
+     "at": [-21.25, -17.991],
+     "face": 256.34,
+     "base": 0,
+     "width": 1.0899999999999999,
+     "height": 2.17,
+     "depth": 0.03,
+     "colour": "#592d28"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.25, -17.991],
+     "face": 256.34,
+     "base": 0.01,
+     "width": 0.938,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.885, -18.079],
+     "face": 256.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "lift_door",
+     "at": [-18.529, -18.652],
+     "face": 256.34,
+     "base": 0.0
+    },
+    {
+     "kind": "lift_door",
+     "at": [-15.322, -19.431],
+     "face": 256.34,
+     "base": 0.0
+    },
+    {
+     "kind": "panel",
+     "at": [-20.944, -20.967],
+     "face": 76.34,
+     "base": 0,
+     "width": 1.94,
+     "height": 2.17,
+     "depth": 0.03,
+     "colour": "#592d28"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.381, -20.861],
+     "face": 76.34,
+     "base": 0.01,
+     "width": 0.888,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.041, -20.943],
+     "face": 76.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.507, -21.073],
+     "face": 76.34,
+     "base": 0.01,
+     "width": 0.888,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.847, -20.991],
+     "face": 76.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "lift_door",
+     "at": [-14.874, -17.585],
+     "face": 76.34,
+     "base": 1.52
+    },
+    {
+     "kind": "light",
+     "at": [-20.706, -19.563],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 3.84
+    },
+    {
+     "kind": "light",
+     "at": [-17.693, -20.296],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 3.84
+    },
+    {
+     "kind": "light",
+     "at": [-14.681, -21.028],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 3.84
+    },
+    {
+     "kind": "light",
+     "at": [-14.304, -15.665],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 5.375
+    }
+   ]
+  },
+  {
+   "name": "CCOMLINK_F2",
+   "level": 2,
+   "floor": 140.2,
+   "ceiling": 146.32,
+   "building": "College link to Morehead Hall",
+   "evidence": "Joe's photographs of the floor signs of floors 1 and 2 (28 Nov. and 26 Dec. 2026), the university's level 1 plan (Broadcast and Media Operations, rental spaces page; reference only, not in this repository)",
+   "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+   "outline": [
+    [-22.389, -12.98],
+    [-24.147, -20.343],
+    [-13.544, -22.868],
+    [-12.37, -18.039],
+    [-12.312, -18.053],
+    [-12.234, -17.732],
+    [-10.242, -18.217],
+    [-9.989, -17.177],
+    [-11.981, -16.693],
+    [-11.709, -15.575]
+   ],
+   "inside": [
+    [-22.125, -13.291],
+    [-23.82, -20.268],
+    [-13.656, -22.738],
+    [-12.428, -17.685],
+    [-10.283, -18.176],
+    [-10.049, -17.214],
+    [-12.022, -16.734],
+    [-11.795, -15.801]
+   ],
+   "keep_out": [],
+   "solids": [],
+   "walls": [],
+   "slabs": [
+    {
+     "name": "SW_CCOMLINK_F2_slab_UNVERIFIED",
+     "ring": [
+      [-22.892, -20.514],
+      [-13.661, -22.758],
+      [-12.99, -19.998],
+      [-22.221, -17.754]
+     ],
+     "z0": 139.9,
+     "z1": 140.2,
+     "kind": "stone",
+     "colour": "#dad7d0"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_slab_E_UNVERIFIED",
+     "ring": [
+      [-14.01, -19.75],
+      [-12.99, -19.998],
+      [-12.815, -19.279],
+      [-13.836, -19.031]
+     ],
+     "z0": 139.9,
+     "z1": 140.2,
+     "kind": "stone",
+     "colour": "#dad7d0"
+    }
+   ],
+   "blocks": [],
+   "items": [
+    {
+     "name": "SW_CCOMLINK_F2_well_steps_W_UNVERIFIED",
+     "ring": [
+      [-10.57, -18.127],
+      [-10.288, -18.195],
+      [-10.049, -17.214],
+      [-10.331, -17.145]
+     ],
+     "z0": 140.7,
+     "z1": 141.685,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 4,
+      "step": [-0.282, 0.068, -0.165],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_F2_well_landing_UNVERIFIED",
+     "ring": [
+      [-13.562, -17.904],
+      [-12.405, -18.185],
+      [-12.051, -16.727],
+      [-13.207, -16.446]
+     ],
+     "z0": 140.7,
+     "z1": 141.025,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_well_landing_E_UNVERIFIED",
+     "ring": [
+      [-12.29, -17.709],
+      [-11.415, -17.921],
+      [-11.177, -16.94],
+      [-12.051, -16.727]
+     ],
+     "z0": 140.7,
+     "z1": 141.025,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_well_steps_S_UNVERIFIED",
+     "ring": [
+      [-13.63, -18.185],
+      [-12.61, -18.433],
+      [-12.541, -18.152],
+      [-13.562, -17.904]
+     ],
+     "z0": 139.9,
+     "z1": 140.86,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 4,
+      "step": [-0.068, -0.282, -0.165],
+      "keep_base": true
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_F2_well_side_N_UNVERIFIED",
+     "ring": [
+      [-13.207, -16.446],
+      [-10.049, -17.214],
+      [-10.038, -17.165],
+      [-13.196, -16.398]
+     ],
+     "z0": 140.7,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_well_side_W_UNVERIFIED",
+     "ring": [
+      [-13.61, -17.892],
+      [-13.562, -17.904],
+      [-13.196, -16.398],
+      [-13.244, -16.386]
+     ],
+     "z0": 140.7,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_floor_UNVERIFIED",
+     "ring": [
+      [-17.206, -17.018],
+      [-13.562, -17.904],
+      [-12.981, -15.513],
+      [-16.625, -14.628]
+     ],
+     "z0": 141.45,
+     "z1": 141.85,
+     "kind": "stone",
+     "colour": "#dad7d0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F2_floor_E_UNVERIFIED",
+     "ring": [
+      [-13.207, -16.446],
+      [-12.051, -16.727],
+      [-11.824, -15.794],
+      [-12.981, -15.513]
+     ],
+     "z0": 141.45,
+     "z1": 141.85,
+     "kind": "stone",
+     "colour": "#dad7d0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_ceiling_UNVERIFIED",
+     "ring": [
+      [-17.206, -17.018],
+      [-13.562, -17.904],
+      [-12.981, -15.513],
+      [-16.625, -14.628]
+     ],
+     "z0": 141.41,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#eceae5",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_F1_ceiling_E_UNVERIFIED",
+     "ring": [
+      [-13.207, -16.446],
+      [-12.051, -16.727],
+      [-11.824, -15.794],
+      [-12.981, -15.513]
+     ],
+     "z0": 141.41,
+     "z1": 141.45,
+     "kind": "plaster",
+     "colour": "#eceae5",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_stair_on_UNVERIFIED",
+     "ring": [
+      [-20.471, -16.225],
+      [-20.199, -16.291],
+      [-19.92, -15.144],
+      [-20.192, -15.078]
+     ],
+     "z0": 139.5054,
+     "z1": 139.8654,
+     "kind": "concrete",
+     "colour": "#b8b6b0",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "repeat": {
+      "count": 12,
+      "step": [0.272, -0.066, 0.16538]
+     }
+    },
+    {
+     "name": "SW_CCOMLINK_F2_wall_W_UNVERIFIED",
+     "ring": [
+      [-15.805, -16.124],
+      [-15.659, -16.159],
+      [-15.361, -14.935],
+      [-15.507, -14.899]
+     ],
+     "z0": 141.85,
+     "z1": 146.32,
+     "kind": "plaster",
+     "colour": "#f1efe9",
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    }
+   ],
+   "rails": [
+    {
+     "name": "SW_CCOMLINK_rail_on_UNVERIFIED",
+     "path": [
+      [-20.199, -15.107, 139.7],
+      [-16.934, -15.901, 141.85]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "hold": 1
+    },
+    {
+     "name": "SW_CCOMLINK_rail_F2_head_UNVERIFIED",
+     "path": [
+      [-16.6, -14.654, 141.85],
+      [-16.905, -15.908, 141.85]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    },
+    {
+     "name": "SW_CCOMLINK_rail_F2_well_UNVERIFIED",
+     "path": [
+      [-10.057, -17.16, 141.85],
+      [-13.244, -16.386, 141.85],
+      [-13.606, -17.872, 141.85]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step",
+     "hold": -1
+    },
+    {
+     "name": "SW_CCOMLINK_rail_F2_glass_UNVERIFIED",
+     "path": [
+      [-22.197, -17.781, 140.2],
+      [-22.854, -20.482, 140.2]
+     ],
+     "unverified": "both floor signs of the College (Joe), fitted to the shell, which is 1 to 2 m narrower than they draw it; heights from the terrace, the College's floors and an even step"
+    }
+   ],
+   "rooms": [],
+   "fitout": [
+    {
+     "kind": "panel",
+     "at": [-21.25, -17.991],
+     "face": 256.34,
+     "base": 0,
+     "width": 1.0899999999999999,
+     "height": 2.17,
+     "depth": 0.03,
+     "colour": "#592d28"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.25, -17.991],
+     "face": 256.34,
+     "base": 0.01,
+     "width": 0.938,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.885, -18.079],
+     "face": 256.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "lift_door",
+     "at": [-18.529, -18.652],
+     "face": 256.34,
+     "base": 0.0
+    },
+    {
+     "kind": "lift_door",
+     "at": [-15.322, -19.431],
+     "face": 256.34,
+     "base": 0.0
+    },
+    {
+     "kind": "panel",
+     "at": [-20.944, -20.967],
+     "face": 76.34,
+     "base": 0,
+     "width": 1.94,
+     "height": 2.17,
+     "depth": 0.03,
+     "colour": "#592d28"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.381, -20.861],
+     "face": 76.34,
+     "base": 0.01,
+     "width": 0.888,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-21.041, -20.943],
+     "face": 76.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.507, -21.073],
+     "face": 76.34,
+     "base": 0.01,
+     "width": 0.888,
+     "height": 2.09,
+     "depth": 0.045,
+     "colour": "#8f5b45",
+     "finish": "wood"
+    },
+    {
+     "kind": "panel",
+     "at": [-20.847, -20.991],
+     "face": 76.34,
+     "base": 0.95,
+     "width": 0.03,
+     "height": 0.2,
+     "depth": 0.09,
+     "colour": "#b9bcbf",
+     "finish": "metal"
+    },
+    {
+     "kind": "lift_door",
+     "at": [-14.874, -17.585],
+     "face": 76.34,
+     "base": 1.65
+    },
+    {
+     "kind": "light",
+     "at": [-20.706, -19.563],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 2.885
+    },
+    {
+     "kind": "light",
+     "at": [-17.693, -20.296],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 2.885
+    },
+    {
+     "kind": "light",
+     "at": [-14.681, -21.028],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 2.885
+    },
+    {
+     "kind": "light",
+     "at": [-20.615, -14.955],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 6.1
+    },
+    {
+     "kind": "light",
+     "at": [-17.7, -15.663],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 6.1
+    },
+    {
+     "kind": "light",
+     "at": [-14.493, -16.442],
+     "face": -13.66,
+     "length": 1.2,
+     "width": 0.3,
+     "height": 6.1
+    }
+   ]
+  }
+ ]
+}
