@@ -1,0 +1,46 @@
+# Sample from public sources, not yet checked with a login. See README.md.
+# Monday 28 December 2026, 08:05:20 in New York.
+header { gtfs_realtime_version: "2.0" timestamp: 1798463120 }
+# 08:03, four minutes late, as NJ Transit's test feed gives trains: ADDED, no trip_id, the number in the entity id
+entity { id: "6214" trip_update { trip { route_id: "8" schedule_relationship: ADDED }
+  stop_time_update { stop_sequence: 1 stop_id: "38081" departure { delay: 240 time: 1798463220 } stop_time_properties { stop_headsign: "Track:1" } }
+  stop_time_update { stop_sequence: 2 stop_id: "38417" arrival { delay: 240 time: 1798463400 } } } }
+# 07:41, on time, 24 minutes ago
+entity { id: "6213" trip_update { trip { trip_id: "125" start_date: "20261228" }
+  stop_time_update { stop_id: "38081" arrival { delay: 0 time: 1798461660 } } } }
+# 07:17, half an hour late: it left 18 minutes ago
+entity { id: "6210" trip_update { trip { trip_id: "85" }
+  stop_time_update { stop_id: "38081" departure { delay: 1800 time: 1798462020 } } } }
+# 07:10: it left 54 minutes ago
+entity { id: "208" trip_update { trip { trip_id: "88" }
+  stop_time_update { stop_id: "38081" departure { delay: 60 time: 1798459860 } } } }
+# 07:50, a minute early; the entity id has no leading zero
+entity { id: "212" trip_update { trip { trip_id: "89" }
+  stop_time_update { stop_id: "38081" departure { delay: -60 time: 1798462140 } } } }
+# 08:19, with a time and no delay
+entity { id: "6215" trip_update { trip { trip_id: "129" }
+  stop_time_update { stop_id: "38081" arrival { time: 1798464090 } } } }
+# 09:54, with a delay and no time
+entity { id: "6227" trip_update { trip { trip_id: "130" start_date: "20261228" }
+  stop_time_update { stop_id: "38081" arrival { delay: 600 } } } }
+# 08:14, no live data for the station
+entity { id: "1006" trip_update { trip { trip_id: "56" }
+  stop_time_update { stop_id: "38081" schedule_relationship: NO_DATA } } }
+# 08:55, cancelled
+entity { id: "6216" trip_update { trip { trip_id: "97" start_date: "20261228" schedule_relationship: CANCELED } } }
+# 10:02, cancelled tomorrow, not today
+entity { id: "6222" trip_update { trip { trip_id: "98" start_date: "20261229" schedule_relationship: CANCELED } } }
+# 09:06, every stop skipped
+entity { id: "6219" trip_update { trip { trip_id: "133" }
+  stop_time_update { stop_id: "38081" schedule_relationship: SKIPPED }
+  stop_time_update { stop_id: "38417" schedule_relationship: SKIPPED } } }
+# 09:41, runs but passes the station
+entity { id: "1074" trip_update { trip { trip_id: "57" }
+  stop_time_update { stop_id: "38081" schedule_relationship: SKIPPED }
+  stop_time_update { stop_id: "38417" arrival { delay: 0 time: 1798469000 } } } }
+# 11:27, more than three hours ahead
+entity { id: "6233" trip_update { trip { trip_id: "134" }
+  stop_time_update { stop_id: "38081" arrival { delay: 0 time: 1798475220 } } } }
+# A train of another line
+entity { id: "3863" trip_update { trip { trip_id: "1326" }
+  stop_time_update { stop_id: "105" departure { delay: 120 time: 1798463220 } } } }
