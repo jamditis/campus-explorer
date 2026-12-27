@@ -96,7 +96,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `clocks/dial.py`, `clocks/model.py` | Dials and hands of the tower clocks as flat shapes (pure, tested), and the build of each hand as an object of its own |
 | `rooms.py`, `interior.py` | Interiors from floor plans: partitions with door openings, glass walls and doors, slabs, ceilings, room numbers (pure part tested) |
 | `writing.py`, `handrail.py` | Words on an inside wall (capitals, or somebody's own hand from a file) and glass guards along a stair (pure, tested) |
-| `fitout.py`, `auditorium.py`, `broadcast.py` | Furniture of a floor from its `fitout` list, a hall with fanned seats, a stage and a screen, and what a radio or podcast studio has on its desks, as boxes (pure, tested) |
+| `fitout.py`, `office.py`, `auditorium.py`, `broadcast.py` | Furniture of a floor from its `fitout` list, what stands in an office beside its desks, a hall with fanned seats, a stage and a screen, and what a radio or podcast studio has on its desks, as boxes (pure, tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
 | `tools/places/build_rooms.py`, `build_indoor.py` | `viewer/rooms.json` and `viewer/indoor.json` from the interior plans, the tiles and the door index (`models/main/doors`); `site.sh` runs them |

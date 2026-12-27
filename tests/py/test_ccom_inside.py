@@ -77,6 +77,58 @@ class Inside(unittest.TestCase):
             self.assertEqual(len(here), 4, name)
         self.assertEqual(len(mics), 12)
 
+    def test_office_2012_stands_as_on_its_photographs(self):
+        """Positions solved from five photographs together (within 0.3 m), in the building's own
+        axes: the room as it is in use, not as on the day of the move."""
+        fit = [(x["kind"], uv(x["at"]), x) for x in self.raw[1]["fitout"] if x.get("at")]
+        here = [(k, p, x) for k, p, x in fit if -8.5 < p[0] < -3.3 and -2.15 < p[1] < 3.7]
+        kinds = lambda name: [(p, x) for k, p, x in here if k == name]  # noqa: E731
+        desks = [(p, x["face"] + 13.66) for p, x in kinds("desk") if x.get("seat", 1)]
+        for at, face in (
+            ((-7.35, -1.33), 270),  # beside the newsroom's glass
+            ((-7.17, 2.8), 0),  # behind the partition
+            ((-5.6, 2.93), 90),  # the art's
+            ((-4.1, 2.2), 0),  # at the wall to the corridor
+        ):
+            near = [d for d in desks if math.dist(d[0], at) < 0.3 and abs(d[1] - face) < 1]
+            self.assertEqual(len(near), 1, at)
+        self.assertEqual(len(desks), 4)
+        ((at, table),) = kinds("table")
+        self.assertLess(math.dist(at, (-6.6, 0.97)), 0.3)
+        self.assertEqual(table["legs"], "pipe")
+        self.assertAlmostEqual(table["face"] % 180, 166.34, places=1)  # its length runs north
+        self.assertEqual(len(kinds("chair")), 4, "four chairs at the table")
+        ((at, files),) = [x for x in kinds("files") if x[1]["width"] > 1]
+        self.assertLess(math.dist(at, (-5.3, -2.1)), 0.2)
+        self.assertLess(files["height"], 1.4)
+        ((at, screen),) = kinds("display")
+        self.assertLess(math.dist(at, (-5.79, -2.1)), 0.2)
+        self.assertGreater(screen["height"], files["height"])
+        (art,) = [(p, x) for k, p, x in here if len(x.get("patches", [])) > 5]
+        self.assertLess(math.dist(art[0], (-5.73, 3.64)), 0.2)
+        self.assertLess(art[1]["base"] + art[1]["height"], 2.0)
+        for kind, n in (("fridge", 1), ("printer", 1), ("laptop", 2)):
+            self.assertEqual(len(kinds(kind)), n, kind)
+
+    def test_office_2012_is_closed_to_the_corridor_by_a_white_wall_and_a_white_door(self):
+        for v in (-1.9, 0.0, 1.5, 3.4):
+            self.assertFalse(self.wall_at(1, -3.35, v).get("glazed"), v)
+        self.assertTrue(self.wall_at(1, -3.35, -4.5)["glazed"], "room 2006 keeps its glass")
+        (o,) = self.wall_at(1, -3.35, 2.0)["openings"]
+        self.assertTrue(o["paint"].startswith("#e"))
+        self.assertEqual(o["leaf"], "left")
+
+    def test_the_glass_to_the_newsroom_has_one_set_of_posts_and_a_wall_over_it(self):
+        (run,) = [w for w in self.raw[1]["walls"] if "stack_W_glazed" in w["name"]]
+        named = {i["name"]: i for f in self.raw for i in f["items"]}
+        posts = named["SW_CCOM_newsroom_upper_mullions_UNVERIFIED"]
+        self.assertNotIn("bars", run, "the posts are the newsroom's own")
+        self.assertAlmostEqual(run["top"], posts["z1"] - self.raw[1]["floor"], places=2)
+        self.assertLessEqual(math.dist((0, 0), posts["repeat"]["step"][:2]), 1.65)
+        for k in (3, 4, 5):  # foot, head and the low rail: on to the pilaster in 2012
+            rail = named[f"SW_CCOM_newsroom_front_transom_{k}_UNVERIFIED"]
+            self.assertGreater(max(uv(p)[1] for p in rail["ring"]), 3.35)
+
     def test_the_lobby_is_open_to_the_corridor_beside_the_newsroom(self):
         """A wall used to close it, on both floors."""
         for k, mask in enumerate(self.masks):
@@ -202,8 +254,8 @@ class Inside(unittest.TestCase):
             self.assertEqual(f["doors"], "glass")
             for w in f["walls"]:
                 for o in w.get("openings", []):
-                    if o.get("wood"):
-                        self.assertRegex(w["name"], "stair|_hall_|lobby_N")
+                    if o.get("wood") or o.get("paint"):  # 2012: its own white door (photograph)
+                        self.assertRegex(w["name"], "stair|_hall_|lobby_N|2012")
 
     def test_room_2012_is_a_closed_office_with_a_door_to_the_corridor(self):
         for k in range(15):

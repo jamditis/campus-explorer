@@ -81,8 +81,18 @@ def _boxes(b, pieces, spec):
 def _open_doors(b, f, run, keep):
     """The leaves and frames of a run's doors that stand open."""
     z0 = f.get("top", f["floor"])
-    wood = [o for o in run.get("openings", []) if o.get("wood") or f.get("doors") != "glass"]
-    glass = [o for o in run.get("openings", []) if o not in wood]
+    painted = [o for o in run.get("openings", []) if o.get("paint")]  # its own colour, a knob
+    for o in painted:
+        spec = ("paint", "interior_" + o["paint"][1:], o["paint"], 0.6)
+        one = dict(run, openings=[o])
+        for leaf in rooms.leaves(one, z0, keep, f["inside"]):
+            _boxes(b, [leaf], spec)
+            _boxes(b, [rooms.knob(leaf)], STEEL)
+        for hole in rooms.door_frames(one, z0, keep, f["inside"]):
+            _boxes(b, _frame(hole), spec)
+    run = dict(run, openings=[o for o in run.get("openings", []) if o not in painted])
+    wood = [o for o in run["openings"] if o.get("wood") or f.get("doors") != "glass"]
+    glass = [o for o in run["openings"] if o not in wood]
     if run.get("glazed") and not run.get("bars"):  # a leaf of the same glass
         _boxes(b, rooms.leaves(run, z0, keep, f["inside"]), GLASS)
         wood = glass = []

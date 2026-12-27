@@ -13,7 +13,7 @@ import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
 import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
-import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE } from './viewer/rooms-math.js';
+import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q } from './viewer/farview-math.js';
@@ -1775,6 +1775,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 reflectedLight.directDiffuse = vec3(0.0); reflectedLight.directSpecular = vec3(0.0);
                 reflectedLight.indirectDiffuse *= day; lamp = ${IN_LAMP.toFixed(2)};
               }
+              // rooms-math roomSky: under a ceiling the sky's light comes in by the windows and off the white walls: as strong, but
+              // without most of its blue, which a floor, facing up, would take whole; a mirror shows the room too
+              const vec3 lum = vec3(0.2126, 0.7152, 0.0722); vec3 own = max(material.diffuseColor, vec3(1e-3));
+              vec3 sky = reflectedLight.indirectDiffuse / own;
+              reflectedLight.indirectDiffuse = own * mix(vec3(dot(sky, lum)), sky, ${ROOM_BLUE.toFixed(2)});
+              reflectedLight.indirectSpecular = mix(vec3(dot(reflectedLight.indirectSpecular, lum)), reflectedLight.indirectSpecular, ${ROOM_BLUE.toFixed(2)});
               reflectedLight.indirectDiffuse += material.diffuseColor * inLight * lamp * (Nw.y < -0.5 ? 1.0 : Nw.y > 0.5 ? 0.55 : 0.8);
             }
           }`);

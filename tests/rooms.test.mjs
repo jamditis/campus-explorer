@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { builtRooms } from './built-rooms.mjs';
 import {
   parseRooms, closedDoor, closedStops, inRing, ringGap, inVolume, volumeGap, nearVolumes, volumeAt, floorAt, visibleRooms,
-  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
+  roomPlaces, searchPool, walkStartY, standY, roofed, openGroundNear, outsideRoof, keepAim, isDeck, INTERIOR_REACH, interiorLit, interiorDepth, roughDaylight, roomSky, packVolumes, VOL_TEX_W, shellInside, ambientFactor, roomHere, sightPass, sightPending,
 } from '../viewer/rooms-math.js';
 
 // a 20 x 10 m building in viewer metres, floors at 100 and 104, roof at 110
@@ -182,6 +182,15 @@ test('the built rooms file parses, and every room lies in its volume', () => {
     const v = data.volumes.find(x => x.building === r.building);
     assert.ok(v && inRing(v.ring, r.x, r.z), r.name);
   }
+});
+
+test('under a ceiling the sky\'s light keeps its strength and loses most of its blue', () => {
+  const lum = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2], sky = [0.45, 0.62, 1.0], room = roomSky(sky);
+  assert.ok(Math.abs(lum(room) - lum(sky)) < 1e-9, 'as strong as before');
+  const cast = c => Math.max(...c) - Math.min(...c);
+  assert.ok(cast(room) < 0.25 * cast(sky), 'nearly white');
+  assert.ok(room[2] > room[0], 'still daylight');
+  assert.deepEqual(roomSky([0.5, 0.5, 0.5]).map(x => +x.toFixed(9)), [0.5, 0.5, 0.5]);
 });
 
 test('interior light: inside the ring, away from the outer wall face, not on the roof', () => {

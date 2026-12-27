@@ -13,6 +13,7 @@ import math
 
 import auditorium
 import broadcast
+import office
 
 MAPLE = "#d2b183"
 WHITE, OAK, DARK, STEEL = "#e9e8e4", "#b98f5e", "#2b2d31", "#a9abad"
@@ -53,9 +54,19 @@ class Frame:
         return (part, kind, colour, ring, self.z + z0, self.z + z1)
 
 
-def _chair(f, colour=GREY, back=None):
-    """A chair on a column, its sitter looking ahead; `back`: the back's own colour."""
+def _chair(f, colour=GREY, back=None, star=False):
+    """A chair on a column, its sitter looking ahead; `back`: the back's own colour; with `star` it
+    stands on five arms, as an office chair does."""
     rest = ("back" if back else "seat", "plastic", back or colour)
+    if star:
+        return [
+            f.box(-0.24, 0.24, -0.22, 0.24, 0.43, 0.50, "seat", "plastic", colour),
+            f.box(-0.22, 0.22, -0.27, -0.23, 0.56, 1.02, *rest),
+            f.box(-0.03, 0.03, -0.27, -0.22, 0.45, 0.60, *rest),
+            *(f.box(s - 0.02, s + 0.02, -0.05, 0.0, 0.46, 0.67, *rest) for s in (-0.27, 0.27)),
+            *(f.box(s - 0.04, s + 0.04, -0.13, 0.12, 0.67, 0.70, *rest) for s in (-0.27, 0.27)),
+            *office.star(f),
+        ]
     return [
         f.box(-0.23, 0.23, -0.22, 0.22, 0.42, 0.48, "seat", "plastic", colour),
         f.box(-0.21, 0.21, -0.25, -0.21, 0.52, 0.90, *rest),
@@ -80,14 +91,16 @@ def _pedestal(f, s, deep):
 
 
 def desk(f, e):
-    """A desk with a monitor (`monitor`: 0 for none) and its chair. With `drawers` it has a light
-    wood top on two sets of drawers; `screen` is the height of a grey panel behind it."""
+    """A desk with a monitor (`monitor`: 0 for none) and its chair, white or with a light `wood`
+    top; with `drawers` that top lies on two sets of drawers. `screen` is the height of a grey
+    panel behind it; `seat` 0 leaves the chair out (the other arm of an L)."""
     w, deep = e.get("width", 1.5), e.get("depth", 0.72)
     if e.get("drawers"):
         out = [f.box(-w / 2, w / 2, 0.0, deep, 0.70, 0.73, "maple", "wood", MAPLE)]
         out += _pedestal(f, -w / 2 + 0.24, deep) + _pedestal(f, w / 2 - 0.24, deep)
     else:
-        out = [f.box(-w / 2, w / 2, 0.0, deep, 0.70, 0.73, "top", "plastic", WHITE)]
+        top = ("maple", "wood", MAPLE) if e.get("wood") else ("top", "plastic", WHITE)
+        out = [f.box(-w / 2, w / 2, 0.0, deep, 0.70, 0.73, *top)]
         for s in (-w / 2 + 0.02, w / 2 - 0.05):
             out.append(f.box(s, s + 0.03, 0.05, deep - 0.05, 0.0, 0.70, "metal", "metal", STEEL))
     if e.get("screen"):
@@ -96,13 +109,16 @@ def desk(f, e):
     n = e.get("monitor", 1)
     for i in range(n):
         out += _monitor(f.moved((i - (n - 1) / 2) * 0.6, deep - 0.25))
-    return out + _chair(f.moved(0.0, -0.28), e.get("chair", GREY), e.get("back"))
+    if not e.get("seat", 1):
+        return out
+    return out + _chair(f.moved(0.0, -0.28), e.get("chair", GREY), e.get("back"), e.get("star"))
 
 
 def table(f, e):
     """A table with `seats` chairs along each long side (0: none) and `ends` at its short ends.
     `top` is its colour when it is not of wood; a `round` one stands with one end to a wall and has
-    a half circle at the other (to the right of `face`)."""
+    a half circle at the other (to the right of `face`). With `legs` "pipe" it is two dark wood tops
+    on black pipes."""
     w, deep, n = e.get("width", 1.8), e.get("depth", 0.9), e.get("seats", 3)
     colour, back = e.get("chair", GREY), e.get("back")
     finish = ("top", "plastic", e["top"]) if e.get("top") else ("wood", "wood", OAK)
@@ -115,11 +131,13 @@ def table(f, e):
                 f.moved(-w / 2 + (i + 0.6) * w / n, side * (deep / 2 + 0.22), turn), colour, back
             )
         ]
-    out = [f.box(-w / 2, w / 2, -deep / 2, deep / 2, 0.71, 0.75, *finish)]
-    for s in (-w / 2 + 0.25, w / 2 - 0.31):
-        out.append(
-            f.box(s, s + 0.06, -deep / 2 + 0.1, deep / 2 - 0.1, 0.0, 0.71, "metal", "metal", STEEL)
-        )
+    if e.get("legs") == "pipe":
+        out = office.pipe_table(f, w, deep)
+    else:
+        out = [f.box(-w / 2, w / 2, -deep / 2, deep / 2, 0.71, 0.75, *finish)]
+        for s in (-w / 2 + 0.25, w / 2 - 0.31):
+            leg = (s, s + 0.06, -deep / 2 + 0.1, deep / 2 - 0.1, 0.0, 0.71)
+            out.append(f.box(*leg, "metal", "metal", STEEL))
     for i in range(n):
         s = (i - (n - 1) / 2) * w / n
         out += _chair(f.moved(s, -deep / 2 - 0.22), colour, back)
@@ -173,10 +191,23 @@ def panel(f, e):
         r = 0.03
         rail = ("dark", "metal", DARK) if e["frame"] == "dark" else ("metal", "metal", STEEL)
         out.append(f.box(-w / 2 - r, w / 2 + r, 0.0, d - 0.005, z - r, z + h + r, *rail))
+    laid = []  # none share a plane where they overlap: a patch lies before the ones it covers
     for s, up, wide, tall, tint in e.get("patches", []):
         patch = ("patch_" + tint[1:], "paint", tint)
-        out.append(f.box(s - wide / 2, s + wide / 2, d, d + 0.003, z + up, z + up + tall, *patch))
+        under = [
+            n
+            for x, y, w1, h1, n in laid
+            if abs(s - x) < (wide + w1) / 2 and up < y + h1 and y < up + tall
+        ]
+        laid.append((s, up, wide, tall, max(under, default=0) + 1))
+        front = d + 0.003 * laid[-1][4]
+        out.append(f.box(s - wide / 2, s + wide / 2, d, front, z + up, z + up + tall, *patch))
     return out
+
+
+def chair(f, e):
+    """A chair on its own, its sitter looking along `face`."""
+    return _chair(f, e.get("colour", GREY), e.get("back"), e.get("star"))
 
 
 def bench(f, e):
@@ -239,9 +270,10 @@ def display(f, e):
 
 
 def light(f, e):
-    """A strip of light, `length` along `face`, its top `height` over the floor."""
-    half, z = e.get("length", 2.4) / 2, e.get("height", 2.9)
-    return [f.box(-0.06, 0.06, -half, half, z - 0.03, z, "light", "paint", "#f6f7fb")]
+    """A strip of light, `length` along `face`, its top `height` over the floor; with `width` a
+    panel in the ceiling."""
+    half, z, w = e.get("length", 2.4) / 2, e.get("height", 2.9), e.get("width", 0.12) / 2
+    return [f.box(-w, w, -half, half, z - 0.03, z, "light", "paint", "#f6f7fb")]
 
 
 def lift_door(f, e):
@@ -291,7 +323,7 @@ STRIPES = 0.42  # from one thin stripe of a carpet to the next
 
 def rug(f, e):
     """A floor finish 1 cm thick: `width` by `depth` round `at`, or the plan's own `ring`. It may
-    have thin `stripes` across its width: colours, one after the other."""
+    have thin `stripes` across its width: colours, one after the other, `pitch` apart."""
     colour = e.get("colour", "#5f6670")
     name = "floor_" + colour[1:]
     w, deep = e.get("width", 3.0) / 2, e.get("depth", 2.0) / 2
@@ -299,11 +331,12 @@ def rug(f, e):
     if e.get("ring"):
         ring = [tuple(p[:2]) for p in e["ring"]]
         out = [(name, e.get("finish", "rubber"), colour, ring, f.z, f.z + 0.01)]
-    tints = e.get("stripes", [])
-    for i in range(int(2 * w / STRIPES) if tints else 0):
-        s, tint = -w + (i + 0.5) * STRIPES, tints[i % len(tints)]
+    tints, pitch = e.get("stripes", []), e.get("pitch", STRIPES)
+    thin = min(0.015, 0.08 * pitch)
+    for i in range(int(2 * w / pitch) if tints else 0):
+        s, tint = -w + (i + 0.5) * pitch, tints[i % len(tints)]
         line = ("stripe_" + tint[1:], "rubber", tint)
-        out.append(f.box(s - 0.015, s + 0.015, -deep, deep, 0.01, 0.013, *line))
+        out.append(f.box(s - thin, s + thin, -deep, deep, 0.01, 0.013, *line))
     return out
 
 
@@ -331,6 +364,12 @@ KINDS = {
     "desk": desk,
     "table": table,
     "bench": bench,
+    "chair": chair,
+    "plant": office.plant,
+    "files": office.files,
+    "fridge": office.fridge,
+    "printer": office.printer,
+    "laptop": office.laptop,
     "mic_table": mic_table,
     "radio_desk": radio_desk,
     "sofa": sofa,
