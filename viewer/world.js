@@ -448,7 +448,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The place whose way says where the visitor goes: the eye on a computer, in orbit too, else what the view turns round. */
   const stand = () => (near.byEye && app.state.mode === 'orbit' ? camera.position : app.focus(_focus));
   /** Whether what the camera looks at says what is needed: through a long lens, and while the film shows its views. Else a turn on the spot changes nothing. */
-  const looks = () => !!near.byEye && (narrow || zoomOf(camera.fov) > 1);
+  const looks = () => narrow || !!near.byEye && zoomOf(camera.fov) > 1;
   /** Where the visitor is and will be within the ring `r` (near-math.js pointsOf). */
   function points(r) {
     const { mode } = app.state, p = stand(), { byEye } = near; way.add(p.x, p.z, performance.now());
@@ -456,8 +456,10 @@ export function createWorld(app, prepare, release = () => {}) {
     // the opening view looks at the campus from afar, and most visits go on with a walk from the start: its squares are to be in
     if (begins && (mode !== 'orbit' || Math.hypot(focus.x - begins.x, focus.z - begins.z) > KEEP * r)) begins = null;
     const lens = looks() ? { zoom, only: narrow, sees: seesFrom(camera) } : null;
-    return pointsOf({ mode, focus, eye: camera.position, lead, reach: levels.reach, byEye, lens, begin: begins, views: views.map(v => ({ ...v, only: !v.around, ring: ring(v.fov) })) });
+    return pointsOf({ mode, focus, eye: camera.position, lead, reach: levels.reach, byEye, lens, begin: begins, views: views.flatMap(viewPoints) });
   }
+  /** A view of `foresee` as points: round its eye, and on a phone, whose ring is small, round what it looks at too. */
+  const viewPoints = v => { const p = { ...v, only: !v.around, ring: ring(v.fov) }; return near.byEye ? [p] : [p, { ...p, x: v.aim[0], y: undefined, z: v.aim[2], eye: { x: v.x, y: v.y, z: v.z }, reach: levels.reach }]; };
   /** Whether a camera sees a box [x0, y0, z0, x1, y1, z1], as a function of the box. */
   function seesFrom(cam) {
     cam.updateMatrixWorld(); const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
@@ -471,17 +473,17 @@ export function createWorld(app, prepare, release = () => {}) {
   /**
    * What the film or the tour is about to show: `list` of { position, target, fov, later, around }, in place of the last one. `later`: 1 for the next
    * shot, 2 for what comes after: once all that is needed now is in, and only where the cap has room. `around`: the whole ring round that place counts,
-   * not the picture alone. `only`: nothing beside the picture on the screen and those views is needed. A phone does without: it keeps to its ring.
+   * not the picture alone. `only`: nothing beside the picture on the screen and those views is needed. A phone does the same within its own ring and cap.
    */
   function foresee(list = [], { only = false } = {}) {
-    if (!near?.byEye) return;
+    if (!near) return;
     views = list.map(v => { const cam = new THREE.PerspectiveCamera(v.fov, camera.aspect, 0.5, camera.far); cam.position.set(...v.position); cam.lookAt(...v.target);
-      return { x: v.position[0], y: v.position[1], z: v.position[2], fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
+      return { x: v.position[0], y: v.position[1], z: v.position[2], aim: v.target, fov: v.fov, later: v.later ?? 0, around: !!v.around, sees: v.around ? () => true : seesFrom(cam) }; });
     narrow = only; levels.pump(); ask(token, true);
   }
   /** Whether all that the views of `foresee` need, but for the later ones, is in, or will not come: failed, or no place for it under the cap. */
   function foreseen() {
-    const now = views.filter(v => !v.later).map(v => ({ ...v, only: !v.around, ring: ring(v.fov) })); if (!near || !now.length) return true;
+    const now = views.filter(v => !v.later).flatMap(viewPoints); if (!near || !now.length) return true;
     const { want } = choose(), r = ring();
     return !levels.lacks && ![...want].some(t => t.state !== 'ready' && !(t.fails >= SETTLE_FAILS) && nearness(t, now, r).far <= r);
   }

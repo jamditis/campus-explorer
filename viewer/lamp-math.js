@@ -49,17 +49,21 @@ const KINDS = [
   [/lamp_bulb/i, { id: 'bulb', size: 0.55, rgb: [1, 0.9, 0.75], light: 0.06, h: 3.6, strung: true }], // festoon lights: one bulb of a string
   [/lamp_slot/i, { id: 'slot', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.25, h: 0.9 }], // bollard
   [/lamp_uplight/i, { id: 'uplight', size: 0.7, rgb: [1, 0.92, 0.78], light: 0.15, h: 1.2 }], // let into a floor before a wall
+  // the masts of the sports fields: dark until a game is on (look.js setFloods). `h`: from the top lamp to the foot, by the mast
+  ...[[/Yogi_Stadium/i, 'stadium', 32, 0.08], [/light_mast/i, 'mast', 19, 0.33], [/./, 'flood', 25, 0.36]]
+    .map(([of, id, h, light]) => [/flood_lens|floodlight_glass/i, { id, size: 2.6, rgb: [1, 1, 1], light, h, of, field: true }]),
   [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
 ];
 export const LAMP_POST = POST;
+const MAST_LOW = 8.5; // metres over its foot at which a mast's light stands in the lamp map
 const LONG = 3; // metres: longer glass is a pane or a strip, not a lamp
 
 /** The kind of light whose glass has this material name, in an object of this name; null when it is no lamp. */
 export function lampKind(name, object = '') {
-  const kind = KINDS.find(([re]) => re.test(name ?? ''))?.[1] ?? null;
+  const kind = KINDS.find(([re, k]) => re.test(name ?? '') && (!k.of || k.of.test(object || '-')))?.[1] ?? null;
   return kind?.named && !/lamp/i.test(object) ? null : kind;
 }
 
@@ -180,16 +184,23 @@ export function beaconsUp(elevation, { near, fog }) {
  *   bulb, and the lights they throw on the ground
  */
 export function lampsOf(meshes) {
-  const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(); // strung: kind -> its bulbs
+  const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
   for (const { name, glass, xyz, index = null } of meshes) {
     const kind = xyz && lampKind(glass, name); if (!kind) continue;
-    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
+    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
+    if (kind.field) masts.set(kind, (masts.get(kind) ?? []).concat(heads));
     if (kind.strung) strung.set(kind, (strung.get(kind) ?? []).concat(heads));
     for (let i = 0; i < each.length; i += 3) glows.push({ at: each.slice(i, i + 3), kind });
   }
   const own = onePerPost(posts); for (let i = 0; i < own.length; i += 3) glows.push({ at: own.slice(i, i + 3), kind: POST });
-  const lights = glows.filter(l => !l.kind.strung && l.kind.light).map(l => ({ ...l, k: l.kind.light }));
+  const lights = glows.filter(l => !l.kind.strung && !l.kind.field && l.kind.light).map(l => ({ ...l, k: l.kind.light }));
   for (const [kind, bulbs] of strung) for (const c of clusters(bulbs, 1.6)) lights.push({ at: c.at, kind, k: Math.min(1, kind.light * c.n) });
+  // a mast's lamps are one light. The lamp map holds the light of what hangs up to 9 m over the ground (lamp-glsl.js): it
+  // stands that low there, with the reach of its real height
+  for (const [kind, heads] of masts) {
+    const tops = onePerPost(heads, 6), n = tops.length / 3, share = Math.min(7, kind.light * heads.length / 3 / n);
+    for (let i = 0; i < tops.length; i += 3) lights.push({ at: [tops[i], tops[i + 1] - kind.h + MAST_LOW, tops[i + 2]], kind, k: share });
+  }
   return { glows, lights };
 }
 
@@ -229,23 +240,20 @@ export function poolAt(r, h) {
  */
 export function paintLamps(lamps, { x, z, size, px }, out, half = v => v) {
   out.fill(0);
+  if (sums?.length !== 5 * px * px) sums = new Float32Array(5 * px * px); else sums.fill(0);
   const m = size / px, middle = px / 2 - 0.5;
-  const near = lamps.map(({ at, k, h }) => ({ u: (at[0] - x) / m + middle, v: (at[2] - z) / m + middle, y: at[1], k, h, r: reachOf(h) / m }))
-    .filter(l => l.u + l.r > 0 && l.v + l.r > 0 && l.u - l.r < px - 1 && l.v - l.r < px - 1);
-  near.forEach((l, n) => {
-    const all = [l, ...near.filter((o, i) => i !== n && Math.hypot(o.u - l.u, o.v - l.v) < o.r + l.r)];
-    const first = new Set(near.slice(0, n).filter(o => all.includes(o))); // a texel is worked out once, by the first lamp that reaches it
-    for (let j = Math.max(0, Math.ceil(l.v - l.r)); j <= Math.min(px - 1, l.v + l.r); j++) for (let i = Math.max(0, Math.ceil(l.u - l.r)); i <= Math.min(px - 1, l.u + l.r); i++) {
-      let light = 0, sum = 0, toX = 0, toZ = 0, y = 0;
-      for (const o of all) {
-        const a = o.u - i, b = o.v - j, e = o.k * poolAt(Math.hypot(a, b) * m, o.h), w = e * e;
-        if (!e) { if (o === l) break; continue; }
-        if (first.has(o)) { light = 0; break; }
-        light += e; sum += w; toX += w * a; toZ += w * b; y += w * o.y;
-      }
-      if (!light) continue;
-      const t = 4 * (j * px + i); out[t] = half(toX / sum * m); out[t + 1] = half(toZ / sum * m); out[t + 2] = half(y / sum); out[t + 3] = half(light);
+  // lamp by lamp onto the texels it reaches (a mast reaches 100 m and more, over many others), then each texel's mean
+  for (const { at, k, h } of lamps) {
+    const u = (at[0] - x) / m + middle, v = (at[2] - z) / m + middle, r = reachOf(h) / m;
+    for (let j = Math.max(0, Math.ceil(v - r)); j <= Math.min(px - 1, v + r); j++) for (let i = Math.max(0, Math.ceil(u - r)); i <= Math.min(px - 1, u + r); i++) {
+      const a = u - i, b = v - j, e = k * poolAt(Math.hypot(a, b) * m, h), w = e * e; if (!w) continue;
+      const s = 5 * (j * px + i); sums[s] += e; sums[s + 1] += w; sums[s + 2] += w * a; sums[s + 3] += w * b; sums[s + 4] += w * at[1];
     }
-  });
+  }
+  for (let n = 0; n < px * px; n++) {
+    const s = 5 * n, t = 4 * n, w = sums[s + 1]; if (!w) continue;
+    out[t] = half(sums[s + 2] / w * m); out[t + 1] = half(sums[s + 3] / w * m); out[t + 2] = half(sums[s + 4] / w); out[t + 3] = half(sums[s]);
+  }
   return out;
 }
+let sums = null; // of each texel: the light, its weights, and by weight the way to the lamp (texels) and the lamp's height

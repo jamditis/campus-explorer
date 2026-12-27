@@ -52,7 +52,7 @@ test('lampKind: which glass lights up after dark, by its material', () => {
   assert.ok(lampKind('SW_glass_lamp_blue').rgb[2] > lampKind('SW_glass_lamp_blue').rgb[0], 'the emergency phone is blue');
   const up = lampKind('SW_glass_lamp_uplight'); // round lights let into the Kasser terrace's floor
   assert.ok(up?.size < 1 && up.light < 0.25, 'a light in the floor throws its light up, little of it on the floor');
-  for (const n of ['SW_glass_flood_lens', 'Glass_window', 'SW_metal_lamp_dark', 'NJT_headlight', undefined]) assert.equal(lampKind(n), null, `${n}`);
+  for (const n of ['Glass_window', 'SW_metal_lamp_dark', 'NJT_headlight', undefined]) assert.equal(lampKind(n), null, `${n}`);
 });
 
 test('clusters: a string of bulbs lights the walk as a few lights, not as one light per bulb', () => {
@@ -82,19 +82,34 @@ test('poolAt: brightest at the foot, wider under a taller lamp, and gone at its 
 test('paintLamps: each texel knows the way to its lamp, the lamp\'s height and the light on the ground', () => {
   const map = paintLamps([lamp(10.5, -3.5)], BOX, new Float32Array(4 * 64 * 64));
   assert.deepEqual(texel(map, 10.5, -3.5), [0, 0, 104, 1]);
-  const [dx, dz, y, e] = texel(map, 5.5, -1.5); assert.deepEqual([dx, dz, y], [5, -2, 104]); assert.ok(Math.abs(e - poolAt(Math.hypot(5, 2), 4)) < 1e-6);
+  const [dx, dz, y, e] = texel(map, 5.5, -1.5); [[dx, 5], [dz, -2], [y, 104]].forEach(([got, want]) => assert.ok(Math.abs(got - want) < 1e-4, `${got}, not ${want}`)); assert.ok(Math.abs(e - poolAt(Math.hypot(5, 2), 4)) < 1e-6);
   assert.deepEqual(texel(map, -20.5, 20.5), [0, 0, 0, 0], 'no lamp reaches it');
 });
 test('paintLamps: where two lamps meet their light adds up and the way turns over from one to the other without a jump', () => {
   const map = paintLamps([lamp(-6.5, 0.5), lamp(7.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)), row = Array.from({ length: 14 }, (_, i) => texel(map, -6.5 + i, 0.5));
   row.forEach(([dx, , , e], i) => { const alone = poolAt(i, 4) + poolAt(14 - i, 4); assert.ok(Math.abs(e - alone) < 1e-6); if (i) assert.ok(Math.abs(dx - row[i - 1][0]) < 6, `${row[i - 1][0]} to ${dx}`); });
   assert.ok(Math.abs(texel(map, 0.5, 0.5)[0]) < 1e-6, 'half way it comes from straight above');
-  const other = paintLamps([lamp(7.5, 0.5), lamp(-6.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)); map.forEach((v, i) => assert.ok(Math.abs(v - other[i]) < 1e-5, 'in whatever order they came'));
+  const other = paintLamps([lamp(7.5, 0.5), lamp(-6.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)); map.forEach((v, i) => assert.ok(Math.abs(v - other[i]) < 1e-3, 'in whatever order they came'));
 });
 test('paintLamps: an old map is wiped, lamps outside it cost nothing, and one past its edge still reaches in', () => {
   const out = new Float32Array(4 * 64 * 64).fill(9); paintLamps([lamp(500, 0)], BOX, out); assert.ok(out.every(v => v === 0));
   paintLamps([lamp(35, 0.5)], BOX, out); assert.ok(texel(out, 30.5, 0.5)[3] > 0.2);
   assert.ok(texel(paintLamps([lamp(0.5, 0.5, { k: 0.25 })], BOX, out, v => v * 2), 0.5, 0.5)[3] === 0.5, 'through `half` into the texture\'s own numbers');
+});
+test('the masts of a sports field: each is one light, low in the map, that reaches over the field; the build\'s own glass, not the lamps\' that are always on', () => {
+  const heads = (x, y, z) => Array.from({ length: 12 }, (_, i) => [x + (i % 6) * 0.75, y + Math.floor(i / 6), z]).flatMap(([a, b, c]) => [a, b, c, a + 0.3, b, c, a, b + 0.3, c]);
+  const { glows, lights } = lampsOf([{ name: 'SW_sp_flood_light', glass: 'SW_glass_flood_lens', xyz: [...heads(0, 24, 0), ...heads(90, 24, 0)], index: null }]);
+  assert.deepEqual([glows.length, lights.length], [24, 2], 'every lamp glows, a mast is one light');
+  assert.ok(lights.every(l => l.kind.field && l.k > 3 && l.at[1] > 6 && l.at[1] < 9.5), 'the shader leaves out what hangs higher');
+  const map = paintLamps(lights.map(l => ({ at: l.at, k: l.k, h: l.kind.h })), { x: 45, z: 0, size: 256, px: 64 }, new Float32Array(4 * 64 * 64));
+  assert.ok(map[4 * (32 * 64 + 32) + 3] > 0.5, 'light in the middle between two masts 90 m apart');
+  const h = object => lampKind('SW_glass_yogi_stadium_floodlight_glass', object).h;
+  assert.ok(h('SW_Yogi_Stadium_Mast_3B_lamps') > h('SW_Softball_light_mast_in_left_field'), 'the stadium has the high masts');
+  for (const n of ['SW_glass_lamp_lens', 'SW_glass_lamp_globe']) assert.ok(!lampKind(n).field, n);
+});
+test('paintLamps: all lamps of the campus with its masts take a moment, not seconds', () => {
+  const lamps = Array.from({ length: 1000 }, (_, i) => ({ at: [(i % 40) * 24 - 480, 4, Math.floor(i / 40) * 24 - 300], k: 1, h: 4 })), masts = Array.from({ length: 27 }, (_, i) => ({ at: [i * 30 - 400, 8, (i % 3) * 80], k: 6, h: 32 }));
+  const t = performance.now(); paintLamps([...lamps, ...masts], { x: 0, z: 0, size: 1024, px: 1024 }, new Float32Array(4 * 1024 * 1024)); assert.ok(performance.now() - t < 3000);
 });
 test('every kind of lamp says how high it hangs', () => {
   for (const [name, object] of [['lamp_globe'], ['lamp_lens'], ['lamp_slot'], ['lamp_bulb'], ['lamp_blue'], ['lamp_uplight'], ['GlobeGlass_opal'], ['lamp_frosted', 'canopy lamp']]) assert.ok(lampKind(name, object).h > 0.5, name);

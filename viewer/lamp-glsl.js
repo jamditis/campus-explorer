@@ -18,7 +18,7 @@ if ( lampBox.w > 0.0 ) {
     vec4 l = texture2D( lampMap[ 0 ], lampUv + 0.5 );
     float e = l.w * lampBox.w * ( 1.0 - smoothstep( 0.44, 0.5, lampEdge ) ), up = l.z - lampP.y; // how far the lamp hangs over this point
     if ( e > 0.002 && up < 18.0 ) {
-      vec3 to = normalize( vec3( l.x, up, l.y ) );
+      vec3 to = normalize( vec3( l.x, up > 0.0 ? max( up, 0.6 * length( l.xy ) ) : up, l.y ) ); // never from lower than 30 degrees: a mast stands low in the map, and light from so low lays a white glaze on grass seen from the ground
       e /= max( abs( to.y ), 0.35 ); // the map holds what level ground gets: what faces the lamp gets more
       e /= 1.0 + max( - up, 0.0 ) * max( - up, 0.0 ) / 25.0; // crowns and upper floors, over the lamp
       e *= 1.0 - smoothstep( 9.0, 18.0, up ); // a road below the terrace that the lamp stands on

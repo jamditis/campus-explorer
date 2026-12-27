@@ -356,9 +356,13 @@ test('a long lens asks for what it looks at from farther off, and for nothing be
   } finally { c.close(); }
 });
 
-test('on a phone nothing is foreseen: it keeps to its ring', async () => {
-  const c = await campus(street(12)), { world } = c;
-  try { await until(() => inNow(world) === '0 1'); world.foresee([{ position: [8 * S, 20, 0], target: [9 * S, 0, 0], fov: 50 }], { only: true }); await rest(100); assert.equal(inNow(world), '0 1'); assert.equal(world.foreseen(), true); } finally { c.close(); }
+test('a phone too brings what the film shows, round the camera and round what it looks at, within its own ring and only what is in the picture', async () => {
+  const c = await campus(street(12)), { world } = c, list = () => inNow(world).split(' ').map(Number);
+  try {
+    await until(() => inNow(world) === '0 1'); world.foresee([{ position: [6 * S, 20, 0], target: [8 * S, 0, 0], fov: 50 }], { only: true });
+    await until(() => world.foreseen() && list().includes(8)); assert.ok(list().includes(7), inNow(world)); assert.ok(!list().some(n => (n > 1 && n < 6) || n > 9), `behind the camera: ${inNow(world)}`);
+    world.foresee(); await until(() => inNow(world) === '0 1'); assert.equal(world.foreseen(), true);
+  } finally { c.close(); }
 });
 
 test('a pick meets what stands where the full tiles are not in, and an exact one brings them first', async () => {

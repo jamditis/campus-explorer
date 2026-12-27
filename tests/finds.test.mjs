@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MOMENTS, parseFinds, findAt, nearestDistance, hawkPose, duskLevel, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { MOMENTS, parseFinds, findAt, nearestDistance, hawkPose, duskLevel, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'piano' };
 const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' };
@@ -69,14 +69,6 @@ test('duskLevel: off by day, on at night, eased through dusk', () => {
   assert.equal(duskLevel(30), 0); assert.equal(duskLevel(4), 0);
   assert.equal(duskLevel(-2), 1); assert.equal(duskLevel(-20), 1);
   assert.ok(Math.abs(duskLevel(1) - 0.5) < 1e-9);
-});
-
-test('clusterTops: one head per pole, at the top band only', () => {
-  const pole = (x, z, top) => [[x, 0, z], [x, top - 5, z], [x - 0.5, top, z], [x + 0.5, top - 0.4, z]];
-  const heads = clusterTops([...pole(0, 0, 20), ...pole(30, 0, 22)], { band: 1, radius: 3 });
-  assert.equal(heads.length, 2);
-  const h = heads.find(p => p[0] > 10);
-  assert.ok(Math.abs(h[1] - 21.8) < 1e-9 && Math.abs(h[0] - 30) < 1e-9);
 });
 
 test('rockShape: the same rock every time, larger words make larger rocks, and none is a ball', () => {

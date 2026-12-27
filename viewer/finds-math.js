@@ -67,20 +67,6 @@ export function duskLevel(elevation) {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * Heads of lamp posts from the points of their meshes: points within `band` metres of the highest point of
- * their own column (`radius` metres across) are grouped, and each group's centre is one head. Pure: [x, y, z] arrays.
- */
-export function clusterTops(points, { band = 1, radius = 3 } = {}) {
-  const sorted = [...points].sort((a, b) => b[1] - a[1]), heads = [];
-  for (const p of sorted) {
-    const h = heads.find(g => Math.hypot(g.x - p[0], g.z - p[2]) <= radius);
-    if (!h) heads.push({ x: p[0], z: p[2], top: p[1], sum: [p[0], p[1], p[2]], n: 1 });
-    else if (h.top - p[1] <= band) { h.sum[0] += p[0]; h.sum[1] += p[1]; h.sum[2] += p[2]; h.n++; }
-  }
-  return heads.map(h => h.sum.map(v => v / h.n));
-}
-
 /** A small seeded random generator (mulberry32): the same rock gets the same shape on every visit. */
 function seeded(seed) {
   let a = seed >>> 0;

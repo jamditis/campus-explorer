@@ -1,18 +1,14 @@
-// Film: the idle screensaver's plan. A programme (film-shots.js) becomes rows, each one shot in one light and one
-// weather. Most shots are the library's own; some are made from the place list (viewer/places.json), the interiors
-// (viewer/rooms.json) and the path network (viewer/paths.json), so that no two plays are the same. Pure, no imports
-// from three: viewer/cinema.js plays the rows and checks each generated shot against the built collision before it
-// shows it. Positions are viewer metres (x east, y up, -z grid north).
+// Film: the shots made from the campus data, round a place of viewer/places.json, in an interior of viewer/rooms.json or
+// along the paths of viewer/paths.json, the poses of every shot, the film's train, and when the film may start by itself.
+// viewer/film-plan.js draws a film from them and the library (film-shots.js). Pure, no imports from three:
+// viewer/cinema.js plays the rows and checks each made shot against the built collision before it shows it. Positions are viewer metres (x east, y up, -z grid north).
 import { STEPS, STREET } from './route-math.js';
 import { inRing, edgeGap } from './rooms-math.js';
-import { SHOTS, PROGRAMMES, LITE, LITE_LIGHT, WALKS } from './film-shots.js';
 import { shotPose, lensFor, BASE_FOV } from './shot-math.js';
 
 const DEG = Math.PI / 180;
 /** Seconds with no input before the film starts by itself. */
 export const IDLE_SECONDS = 30;
-/** The lite profile keeps the tiles near the orbit target (near-math.js) and those of the shot (spotsOf): its shots stay this close to where the user was. */
-export const LITE_REACH = 350;
 /** Eye height of the ground-level and interior shots. */
 export const EYE = 1.65;
 
@@ -27,38 +23,30 @@ export function ease(t) {
 /** A screensaver move: mostly eased, with a third of its mean speed left at each end so a cross-fade carries it. */
 export const glide = t => 0.35 * Math.min(1, Math.max(0, t)) + 0.65 * ease(t);
 
-/** The campus centre the opening circles. */
-const CENTRE = [-60, -120];
-
-/** The lite profile's opening: a slow arc round `focus` (where the user was), low enough that the tiles it needs are in. */
-export function opening(focus = null) {
-  const [cx, cz] = focus ?? CENTRE;
-  return { kind: 'arc', caption: 'Montclair State University', seconds: 30, cx, cz, radius: 360, height: 210, look: 10, a0: -25 * DEG, sweep: 40 * DEG, shrink: 0.12, drop: 0.15 };
-}
-
-/** Its closing: night falls over the campus and the lamps come on. */
-export function closing(focus = null) {
-  const [cx, cz] = focus ?? CENTRE;
-  return { kind: 'arc', caption: 'Montclair State University after dark', seconds: 30, cx, cz, radius: 260, height: 140, look: 8, a0: 20 * DEG, sweep: -40 * DEG, shrink: 0.1, drop: 0.1 };
-}
-
 // ---- generated shots ----
 
 /** Places a shot may be about: buildings, landmarks and sports grounds big enough to fill a frame, but not where the campus is heated, repaired and run. */
 export const subjects = places => (places ?? []).filter(p => ['building', 'landmark', 'sports'].includes(p.kind) && p.r >= 15 && !/\b(Plant|Maint\w*|Facilities|Police|Yard)\b/.test(p.name));
 
 /**
- * A landmark flyover: a slow arc round the place, sun side first (the camera south to south-west of it at golden
- * hour, the sun in the west). Radius and height grow with the place.
+ * Camera moves round a place, each a part of a circle whose radius and height change: `orbit` round it, `rise` up and away from it until its
+ * neighbours are in the picture, `dive` down to it from high up, `plan` from straight above, turning. They stay on the side of the sun: south to
+ * west of it, in the morning south to east. Radius and height grow with the place.
  */
-export function arcFor(place, rng = Math.random) {
-  const radius = Math.min(220, Math.max(80, place.r * 2.4 + 30));
-  const dir = rng() < 0.5 ? 1 : -1;
-  return {
-    kind: 'arc', caption: place.name, seconds: 26, subject: place, cx: place.x, cz: place.z,
-    radius, height: radius * (0.55 + 0.15 * rng()), look: Math.min(12, place.r * 0.2),
-    a0: (-50 + 50 * rng()) * DEG - dir * 18 * DEG, sweep: dir * 36 * DEG, shrink: 0.1, drop: 0.12,
-  };
+const MOVES = {
+  orbit: (r, u) => ({ seconds: 26, radius: Math.min(220, Math.max(80, r * 2.4 + 30)), high: 0.5 + 0.2 * u, sweep: 56, shrink: 0.12, drop: 0.12 }),
+  rise: (r, u) => ({ seconds: 24, radius: r * 1.5 + 40, high: 0.55, sweep: 14 + 16 * u, shrink: -1.1, drop: -1.7 }),
+  dive: (r, u) => ({ seconds: 24, radius: r * 3 + 120, high: 0.75, sweep: 20 + 20 * u, shrink: 0.5, drop: 0.55 }),
+  plan: (r, u) => ({ seconds: 22, radius: 22, high: Math.max(110, r * 3) / 22, sweep: 50 + 20 * u, shrink: 0.2, drop: 0.3 }),
+};
+/** A move round a place: one of MOVES, the others its alternates, should something stand in its way. */
+export function moveFor(place, rng = Math.random, { morning = false } = {}) {
+  const side = morning ? 1 : -1, list = Object.values(MOVES).map(m => [rng(), m]).sort((a, b) => a[0] - b[0]).map(([, move]) => {
+    const { high, sweep, ...m } = move(place.r, rng()), dir = rng() < 0.5 ? 1 : -1;
+    return { kind: 'arc', theme: 'made', caption: place.name, subject: place, cx: place.x, cz: place.z, ...m, height: m.radius * high,
+      look: Math.min(12, place.r * 0.2), a0: (side * 50 * rng() - dir * sweep / 2) * DEG, sweep: dir * sweep * DEG };
+  });
+  return { ...list[0], alternates: list.slice(1) };
 }
 
 const usable = e => !(e.flags & (STEPS | STREET)); // footways, no steps: a glide does not climb stairs
@@ -225,101 +213,6 @@ export function railFor(runs, sunset) {
   }
   return at === null ? null : { at, light: ['set', Math.min(-14.2, (at - sunset) / 60)] };
 }
-
-/**
- * The next programme. `played`: those shown since the page opened, the last one last. The first of a film (`lead`) follows
- * the weather that is on (`now`): rain gives the front. After that each programme that can play has its turn before one
- * comes again. `weathers`: what the viewer has; `preset` false: the user chose a day, in `month`, and winter keeps to its months.
- */
-export function nextProgramme(played, { weathers = [], now = null, month = 9, preset = true, lead = !played.length } = {}, rng = Math.random) {
-  const has = id => PROGRAMMES[id].needs.every(w => weathers.includes(w)), ids = Object.keys(PROGRAMMES);
-  const own = lead && ids.find(id => PROGRAMMES[id].needs.includes(now) && has(id));
-  if (own) return own;
-  // the first film of a visit: the evening, or the season's own programme, so that two visits do not begin alike
-  if (!played.length) { const first = ['evening', ...ids.filter(id => PROGRAMMES[id].months?.includes(month) && has(id))]; return first[Math.floor(rng() * first.length)]; }
-  const fits = ids.filter(id => id !== played.at(-1) && has(id) && (preset || !PROGRAMMES[id].months || PROGRAMMES[id].months.includes(month)));
-  const fresh = fits.filter(id => !played.includes(id));
-  if (fresh.length) return fresh[Math.floor(rng() * fresh.length)];
-  return fits.sort((a, b) => played.lastIndexOf(a) - played.lastIndexOf(b))[0] ?? 'evening';
-}
-
-/** The lite profile's one programme, near `focus`: its opening, up to three groups of library shots within reach (those shown longest ago, `seen`, the nearest first), three generated ones and its closing. */
-function liteRows(focus, seen) {
-  const c = focus ?? CENTRE, gap = g => Math.max(...g.map(id => Math.hypot(SHOTS[id].pos[0][0] - c[0], SHOTS[id].pos[0][2] - c[1])));
-  const near = LITE.filter(g => gap(g) <= LITE_REACH).sort((a, b) => seen.lastIndexOf(a[0]) - seen.lastIndexOf(b[0]) || gap(a) - gap(b)).slice(0, 3).flat()
-    .map(id => ({ shot: id, light: LITE_LIGHT[id], join: id === 'cole' ? 'match' : undefined }));
-  const minute = r => (r.light ?? SHOTS[r.shot].light)[1];
-  return [{ made: opening(focus), light: ['set', -78] },
-    ...[...near, { slot: 'walk', light: ['set', -36] }, { slot: 'arc', light: ['set', -30] }, { slot: 'inside', light: ['set', -20] }].sort((a, b) => minute(a) - minute(b)),
-    { made: closing(focus), light: ['set', 5, 90] }];
-}
-
-/**
- * The rows with one shot each: a row that names several takes the one shown longest ago (`seen`: every shot of the film so
- * far, in order), one not shown yet before all others, a random one among equals.
- */
-export function chosen(rows, seen = [], rng = Math.random) {
-  return rows.map(r => {
-    if (!Array.isArray(r.shot)) return r;
-    const last = r.shot.map(s => seen.lastIndexOf(s)), least = Math.min(...last), free = r.shot.filter((_, i) => last[i] === least);
-    return { ...r, shot: free[Math.floor(rng() * free.length)] };
-  });
-}
-
-/**
- * One play: the rows of a programme, [{ shot, light, train, weather, after, turn, join }]. `light` as in film-shots.js;
- * `train`: seconds after midnight of the train's day at the shot's start, or null; `weather`: one or two names, null on
- * lite (the user's own stays). A slot takes a place of its kind near the last shot (a random one of the three nearest not
- * used yet), so the camera moves round the campus by neighbours. It takes one that no other row shows while there is one,
- * and never goes into a building where one of the programme's own shots stands. `rail`: railFor's answer with a `caption`;
- * without it the train's rows are left out. `seen`: the shots shown before (chosen). `lite`: only places within LITE_REACH of `focus`.
- */
-export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [] } = {}) {
-  const near = p => !lite || !focus || Math.hypot(p.x - focus[0], p.z - focus[1]) <= LITE_REACH;
-  const plan = lite ? liteRows(focus, seen) : chosen(PROGRAMMES[id].rows, seen, rng), own = plan.filter(r => r.shot).map(r => SHOTS[r.shot]);
-  const pool = subjects(places).filter(near), used = new Set(), shown = new Set(own.map(s => s.caption)), nameOf = p => p.name ?? p.v.building;
-  const filmed = v => own.some(({ pos: [[x, y, z]] }) => inRing(v.ring, x, z) && y < Math.max(...v.levels.map(l => l.y)) + 5); // from inside, not from over its roof
-  const main = v => volumes.find(o => o.building === v.building) === v; // a building's later volumes are its back rooms (`part_of`)
-  const rooms = volumes.filter(v => main(v) && !filmed(v)).flatMap(v => v.levels.map(l => ({ v, l, x: ringMid(v.ring, 0), z: ringMid(v.ring, 1) }))).filter(near);
-  let at = lite && focus ? { x: focus[0], z: focus[1] } : { x: CENTRE[0], z: CENTRE[1] };
-  const byGap = o => (a, b) => Math.hypot(a.x - o.x, a.z - o.z) - Math.hypot(b.x - o.x, b.z - o.z);
-  const pick = list => {
-    const free = list.filter(p => !used.has(p)).sort(byGap(at)), other = free.filter(p => !shown.has(nameOf(p))), from = other.length ? other : free;
-    return from.length ? from[Math.floor(rng() * Math.min(3, from.length))] : null;
-  };
-  const slot = kind => {
-    const planned = kind === 'walk' ? WALKS.filter(id => !shown.has(SHOTS[id].caption) && near({ x: SHOTS[id].pos[0][0], z: SHOTS[id].pos[0][2] })) : [];
-    if (planned.length) { const id = planned[Math.floor(rng() * planned.length)]; shown.add(SHOTS[id].caption); return { kind: 'keys', id, ...SHOTS[id] }; }
-    // a walk heads for a building, a face to look at; an arc may circle a quad or a field with its buildings round it
-    const p = pick(kind === 'inside' ? rooms : kind === 'walk' ? pool.filter(q => q.kind === 'building') : pool);
-    if (!p) return null;
-    used.add(p); shown.add(nameOf(p)); at = p;
-    if (kind === 'inside') {
-      // the other storeys not used yet, nearest first, are its fallbacks: a storey with nothing to show (no glass,
-      // void or opening in view) is skipped for the next
-      const lists = [p, ...rooms.filter(q => !used.has(q)).sort(byGap(p))]
-        .map(q => insideFor(q.v, q.l, roomList.filter(r => r.building === q.v.building && r.floor === q.l.floor))).filter(c => c.length);
-      return lists.length ? { ...lists[0][0], alternates: lists[0].slice(1), fallbacks: lists.slice(1) } : null;
-    }
-    const walks = kind === 'walk' ? walksFor(graph, p, rng) : [];
-    return walks.length ? { ...walks[0], alternates: walks.slice(1) } : arcFor(p, rng);
-  };
-  const rows = [];
-  for (const r of plan) {
-    let shot = r.made ?? (r.shot ? { kind: 'keys', id: r.shot, ...SHOTS[r.shot] } : slot(r.slot)), light = r.light ?? shot?.light, train = null;
-    if (!shot) continue;
-    if (light === 'train') {
-      if (!rail) continue;
-      light = rail.light; train = rail.at + shot.train;
-      if (shot.caption === 'train') shot = { ...shot, caption: rail.caption };
-    }
-    if (shot.kind === 'keys') at = { x: shot.pos.at(-1)[0], z: shot.pos.at(-1)[2] };
-    rows.push({ shot, light, train, weather: lite ? null : [].concat(r.weather ?? 'clear'), after: r.after ?? null, turn: r.turn ?? [1, 6], join: r.join ?? 'dissolve' });
-  }
-  return rows;
-}
-
-const ringMid = (ring, k) => ring.reduce((s, p) => s + p[k], 0) / ring.length;
 
 // ---- poses ----
 

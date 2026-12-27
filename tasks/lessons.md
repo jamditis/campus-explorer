@@ -172,3 +172,10 @@ Rules learned from corrections. Read at the start of a session.
 
 - **Correction (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721)):** the footsteps that I had cut and mixed by meter sounded wrong at once to a person who listened, and no footsteps were asked for. Sounds must be real, natural recordings in the public domain or under Creative Commons.
 - **Rule:** no sound from oscillators or noise, and no sound that nobody asked for. I cannot hear: a spectrogram shows clicks, words and levels, not whether a sound is right, so Joe gets a clip of every new sound to listen to.
+
+## A film shows the whole campus, and a wish names the result (2026-12-27)
+
+- **Correction (Joe, 27 December 2026, [recorded in #722](https://github.com/jamditis/campus-explorer/pull/722)):** the film mode circled round one part of the campus and began the same way each time. I had checked each shot, and not what a visitor sees over several films from one place.
+- **Rule:** check a thing that plays by itself as it is lived: several runs one after the other, from more than one place, and look at where they go and how they begin.
+- **Correction (the same day):** I took "not shiny and plastic" about the grass as "matte". It named what must not be seen, and left the way open.
+- **Rule:** hold to the result that was asked for, and do not turn it into a method or a limit that nobody set.

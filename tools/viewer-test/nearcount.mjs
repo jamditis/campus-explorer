@@ -5,7 +5,7 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { chooseTiles, pointsOf, bytesOf, DESK, ROOMY, LATER } from '../../viewer/near-math.js';
+import { chooseTiles, pointsOf, bytesOf, SMALL, LARGE, DESK, ROOMY, LATER } from '../../viewer/near-math.js';
 import { joinSquares, reachOf, squareAway, pixelsOf } from '../../viewer/square-math.js';
 import { pixelAngle } from '../../viewer/level-math.js';
 import { hasCentre, squareDistance } from '../../viewer/schedule.js';
@@ -64,30 +64,39 @@ async function main(site, caps) {
       console.log(`  cap ${mb(cap)} MB: some find no place at ${(100 * off.length / places.length).toFixed(1)} % of them${off.length ? `, such a square is ${Math.max(...off).toFixed(2)} pixels off at the most` : ''}`);
     }
   }
-  await film(site, tiles, parts, error, caps);
+  for (const how of [...caps.map(cap => ({ ring: DESK.margin, cap })), SMALL, LARGE]) await film(site, tiles, parts, error, how);
 }
 
-/** For each programme of the film, how much of what a shot sees is still to come when it starts, though it had all the time of the one before it: what the cap leaves out until then. */
-async function film(site, tiles, parts, error, caps, height = 1350, aspect = 1.6) {
+/**
+ * Three films of each programme, one after the other: how much of what a shot sees is still to come when it starts, though it had all the time of the
+ * one before it (what the cap leaves out until then), and how much the films load. `near`: a phone's ring and cap (near-math.js), or a computer's cap.
+ */
+async function film(site, tiles, parts, error, near) {
+  const phone = near.jobs !== undefined, [height, aspect] = phone ? [1200, 2.1] : [1350, 1.6];
   globalThis.self ??= globalThis; const THREE = await import('../../vendor/three.module.js');
-  const { PROGRAMMES } = await import('../../viewer/film-shots.js'), { planPlay, viewsOf } = await import('../../viewer/cinema-math.js'), { parseRooms } = await import('../../viewer/rooms-math.js'), { parsePaths } = await import('../../viewer/route-math.js');
+  const { PROGRAMMES } = await import('../../viewer/film-shots.js'), { planPlay } = await import('../../viewer/film-plan.js'), { viewsOf } = await import('../../viewer/cinema-math.js'), { parseRooms } = await import('../../viewer/rooms-math.js'), { parsePaths } = await import('../../viewer/route-math.js');
   const read = f => JSON.parse(readFileSync(join(site, 'viewer', f))), { places } = read('places.json'), { rooms, volumes } = parseRooms(read('rooms.json')), graph = parsePaths(read('paths.json')), box = new THREE.Box3();
-  const ringAt = fov => reachOf(error, pixelAngle(fov, height)) + DESK.margin, ring = ringAt(LENS.orbit);
-  const pointAt = ({ position, target, fov, later }) => { // as world.js foresee
+  const reach = fov => reachOf(error, pixelAngle(fov, height)), ringAt = fov => (phone ? near.ring : reach(fov) + near.ring), ring = ringAt(LENS.orbit), { cap } = near;
+  const pointsAt = ({ position, target, fov, later }) => { // as world.js foresee
     const cam = new THREE.PerspectiveCamera(fov, aspect, 0.5, 33000); cam.position.set(...position); cam.lookAt(...target); cam.updateMatrixWorld();
     const f = new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse)), [x, y, z] = position;
-    return { x, y, z, ring: ringAt(fov), only: true, later, sees: b => (box.min.fromArray(b), box.max.fromArray(b, 3), f.intersectsBox(box)) };
+    const p = { x, y, z, ring: ringAt(fov), only: true, later, sees: b => (box.min.fromArray(b), box.max.fromArray(b, 3), f.intersectsBox(box)) };
+    return phone ? [p, { ...p, x: target[0], y: undefined, z: target[2], eye: { x, y, z }, reach: reach(LENS.orbit) }] : [p];
   };
-  for (const cap of caps) for (const id of Object.keys(PROGRAMMES)) {
-    let seed = 0.31, here = new Set(); const rng = () => (seed = (seed * 9301 + 0.49297) % 1), line = [];
-    const rows = planPlay({ id, places, volumes, rooms, graph, rng, focus: [START.x, START.z], rail: { at: 60000, light: ['set', -14.2], caption: '' } });
-    for (const [i, { shot }] of rows.entries()) {
-      const how = { aspect, floor: 130 }, next = rows[i + 1]?.shot, points = [...viewsOf(shot, how), ...(next ? viewsOf(next, { ...how, later: 1 }) : [])].map(pointAt);
-      const { want, rank } = chooseTiles(tiles, points, { ring, cap }, { has: t => here.has(t), parts: t => parts.get(t) ?? [] }), late = [...want].filter(t => rank.get(t) < LATER && !here.has(t));
-      if (i && late.length) line.push(`${shot.id ?? shot.kind} ${late.length} files, ${(late.reduce((n, t) => n + t.bytes, 0) / 1e6).toFixed(1)} MB`);
-      here = want;
+  let seed = 0.31, seen = []; const rng = () => (seed = (seed * 9301 + 0.49297) % 1);
+  console.log(`\nthe film on a ${phone ? 'phone' : 'computer'}, ring ${Math.round(ring)} m, cap ${mb(cap)} MB:`);
+  for (const id of Object.keys(PROGRAMMES)) {
+    const late = [], loaded = new Set(); let shots = 0, most = 0, here = new Set();
+    for (let n = 0; n < 3; n++) {
+      const rows = planPlay({ id, places, volumes, rooms, graph, rng, seen, lite: phone, focus: [START.x, START.z], rail: { at: 60000, light: ['set', -14.2], caption: '' } }); seen.push(...rows.flatMap(r => r.shot.id ?? [])); shots += rows.length;
+      for (const [i, { shot }] of rows.entries()) {
+        const how = { aspect, floor: 130 }, next = rows[i + 1]?.shot, points = [...viewsOf(shot, how), ...(next ? viewsOf(next, { ...how, later: 1 }) : [])].flatMap(pointsAt);
+        const { want, rank } = chooseTiles(tiles, points, { ring, cap }, { has: t => here.has(t), parts: t => parts.get(t) ?? [] }), come = [...want].filter(t => rank.get(t) < LATER && !here.has(t));
+        if (i && come.length) late.push(come.reduce((m, t) => m + t.bytes, 0) / 1e6);
+        here = want; most = Math.max(most, bytesOf([...want], t => parts.get(t) ?? [])); for (const t of want) loaded.add(t);
+      }
     }
-    console.log(`${id === Object.keys(PROGRAMMES)[0] ? '\n' : ''}film "${id}", cap ${mb(cap)} MB, still to come as a shot starts (after the first): ${line.join('; ') || 'nothing'}`);
+    console.log(`  ${id}: ${shots} shots of three films load ${mb([...loaded].reduce((m, t) => m + t.bytes, 0))} MB, ${mb(most)} MB in memory at the most; ${late.length} shots still wait for something as they start, ${Math.max(0, ...late).toFixed(1)} MB at the most`);
   }
 }
 
