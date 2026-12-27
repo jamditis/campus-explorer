@@ -92,7 +92,7 @@ export const SHOTS = {
   stadium: { caption: 'Yogi Berra Stadium', seconds: 20, fov: 40, light: ['set', -75], shadow: 110,
     pos: [[202, 118.6, -958], [184, 121.5, -984]], look: [[94, 127, -1150], [90, 126, -1150]] },
   coleyard: { caption: 'Susan A. Cole Hall', seconds: 18, fov: 46, light: ['rise', 200], shadow: 110,
-    pos: [[-97, 138, 36], [-103.4, 137.1, 58.2]], look: [[-107, 141, 84], [-107, 142.5, 84]] },
+    pos: [[-97, 138, 36], [-99.8, 137.6, 45.6]], look: [[-107, 141, 84], [-106.4, 143, 84]] },
   // after dark
   diner: { caption: 'Red Hawk Diner', seconds: 16, fov: 46, light: ['set', 50],
     pos: [[-40, 142.2, -349], [-24, 141.6, -350]], look: [[-26, 145, -377], [-25, 145, -377]] },
