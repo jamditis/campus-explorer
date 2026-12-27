@@ -1,0 +1,19 @@
+# The login is not here: `wrangler secret put NJT_USERNAME` and `wrangler secret put NJT_PASSWORD`.
+name = "campus-explorer-live-trains"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "LIVE"
+class_name = "LiveTrains"
+
+# The free plan has only the SQLite kind of Durable Object.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["LiveTrains"]
+
+# Invocation logs would hold visitors' requests.
+[observability]
+enabled = false

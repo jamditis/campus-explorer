@@ -1,0 +1,8 @@
+# Sample from public sources, not yet checked with a login. See README.md.
+# Tuesday 29 December 2026, 00:36:00 in New York. The last trains of Monday are out.
+header { gtfs_realtime_version: "2.0" timestamp: 1798522560 }
+# 24:33 of Monday, five minutes late, with the calendar's date
+entity { id: "6299" trip_update { trip { trip_id: "132" start_date: "20261229" }
+  stop_time_update { stop_id: "38081" arrival { delay: 300 time: 1798522680 } } } }
+# 25:24 of Monday, cancelled, without a date
+entity { id: "6201" trip_update { trip { trip_id: "108" schedule_relationship: CANCELED } } }

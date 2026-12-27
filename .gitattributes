@@ -16,3 +16,4 @@ vendor/** linguist-vendored
 # The session archive is generated history, collapse it in PR diffs.
 blender/montclair-state/scripts/** linguist-generated
 models/** linguist-generated
+*.pb binary
