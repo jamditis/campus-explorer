@@ -476,7 +476,21 @@ body.following .touch-jump{display:none}
 .ride-card button{font:inherit;font-size:13px;padding:6px 10px;border-radius:4px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
 .ride-card[hidden],.ride-board[hidden]{display:none}
 @media (max-width:700px),(max-height:520px){
-  .ride-board{bottom:calc(188px + env(safe-area-inset-bottom))}
+  .ride-board,#ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}
+}
+/* In Newark the way back (viewer/ride-home.js) stands where the campus search is; what works only on the campus goes. */
+body.in-newark :is(.search,.follow,#trains-row,#tool-share,#tool-labels,#tool-map,#tool-tour,#tool-cinema){display:none}
+.ride-home{position:relative;min-width:0}
+.ride-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 12px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;white-space:nowrap}
+.ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.ride-choice p{margin:0;font-size:13px;color:var(--muted)}
+.ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
+#ride-stops{position:absolute;left:0;top:calc(100% + 6px);width:max-content;min-width:100%;max-width:calc(100vw - 2*var(--gap));z-index:8}
+#ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}
+@media (max-width:700px),(max-height:520px){.ride-home{grid-column:2;grid-row:1}}
+@media (max-width:700px){
+  body.walking .ride-home{order:1;flex:none}
+  body.walking .ride-long{display:none}
 }
 
 /* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
