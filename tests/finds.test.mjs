@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MOMENTS, parseFinds, findAt, nearestDistance, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, nextTrain, clockText, railHoliday, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { MOMENTS, parseFinds, findAt, nearestDistance, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'piano' };
 const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' };
@@ -129,37 +129,13 @@ test('totemParts: the figure stands 120 inches over its plinth', () => {
   assert.ok(Math.abs(figure - top(plinth) - 3.048) < 0.03, `${figure - top(plinth)}`);
 });
 
-test('nextTrain: the next weekday train, late trains after midnight, nothing on weekends', () => {
-  const tt = { east: [280, 400], west: [1146, 1524] }; // 4:40 AM, 6:40 AM; 7:06 PM, 1:24 AM after midnight
-  assert.deepEqual(nextTrain(tt, { day: 1, minute: 390 }), { dir: 'east', wait: 10, clock: 400, days: 0 });
-  // Saturday 1:00 AM: Friday night's last train still runs
-  assert.deepEqual(nextTrain(tt, { day: 6, minute: 60 }), { dir: 'west', wait: 24, clock: 84, days: 0 });
-  // Saturday noon: nothing until Monday's first train
-  const n = nextTrain(tt, { day: 6, minute: 720 });
-  assert.equal(n.days, 2); assert.equal(n.clock, 280);
-  // on a weekend day the weekday timetable is not shown, but Friday night's late train still is
-  // Friday after the last train: Monday's first
-  assert.equal(nextTrain({ east: [], west: [] }, { day: 1, minute: 0 }), null);
-});
-
-test('railHoliday and the timetable on major holidays', () => {
-  for (const d of ['2027-01-01', '2027-01-18', '2027-02-15', '2027-03-26', '2026-04-03', '2027-05-31', '2027-07-04', '2027-09-06', '2027-10-11', '2027-11-11', '2027-11-25', '2027-11-26', '2026-11-27', '2026-12-25']) assert.ok(railHoliday(d), d);
-  for (const d of ['2026-12-24', '2027-01-11', '2027-03-25', '2027-03-29', '2027-05-24', '2027-09-13', '2027-10-04', '2027-11-18', '2027-11-19', '2027-12-03']) assert.ok(!railHoliday(d), d);
-  const tt = { east: [280, 400], west: [1146, 1524] };
-  // Thursday Dec 24 2026, 8 PM; Christmas is the Friday
-  const eve = nextTrain(tt, { day: 4, minute: 1200, date: '2026-12-24' });
-  assert.equal(eve.days, 1); assert.equal(eve.clock, 84); // Thursday's late train, after midnight, still runs
-  const later = nextTrain(tt, { day: 5, minute: 120, date: '2026-12-25' });
-  assert.equal(later.days, 3); assert.equal(later.clock, 280); // Monday Dec 28
-});
-
 test('clockText and montclairClock read Montclair time', () => {
   assert.deepEqual([0, 59, 720, 1439].map(clockText), ['12:00 AM', '12:59 AM', '12:00 PM', '11:59 PM']);
   // 18 December 2026, 23:30 UTC is 6:30 PM on a Friday in Montclair (EST)
   assert.deepEqual(montclairClock(new Date(Date.UTC(2026, 11, 18, 23, 30))), { day: 5, minute: 18 * 60 + 30, date: '2026-12-18' });
 });
 
-test('finds.json: every place stands on campus with its source, and the station has its timetable', () => {
+test('finds.json: every place stands on campus with its source', () => {
   const json = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8'));
   assert.deepEqual(parseFinds(json).map(f => f.moment).sort(), [...MOMENTS].sort(), 'one place for each moment');
   for (const f of json.finds) {
@@ -168,8 +144,6 @@ test('finds.json: every place stands on campus with its source, and the station 
     assert.ok(!('title' in f || 'text' in f || 'hint' in f), `${f.id}: no notes`);
   }
   for (const r of json.art.rocks) assert.ok(Math.abs(r.x) < 1500 && Math.abs(r.z) < 1500 && /^#[0-9a-f]{6}$|^$/.test(r.colour ?? ''), `rock ${r.id}`);
-  const { timetable } = json.finds.find(f => f.id === 'station');
-  assert.equal(timetable.east.length, 30); assert.equal(timetable.west.length, 34);
 });
 
 test('no picture button, plaque or notebook is left in the page', () => {

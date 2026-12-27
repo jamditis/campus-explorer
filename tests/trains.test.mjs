@@ -1,35 +1,36 @@
-// The trains' maths: where each train of NJ Transit's weekday timetable is at a second of the day (viewer/trains-math.js).
+// The trains' maths: where each train of a day's timetable (NJ Transit) is at a second of the day (viewer/trains-math.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, serviceSeconds, consist, carPose, nextStart, parseTrainClock, trainRow, CARS, DWELL, bareTrack, stopKey } from '../viewer/trains-math.js';
+import { parseTracks, pointAt, travel, distanceAt, planDay, trainsOn, carryOn, settle, consist, carPose, nextStart, parseTrainClock, CARS, DWELL, bareTrack, stopKey } from '../viewer/trains-math.js';
 import * as THREE from '../vendor/three.module.js';
 import { buildTrainModel, BODY, LAMPS, LEAVES } from '../viewer/train-model.js';
 import { paintTrain, PLAN, REGION, SHEET, NUMBERS, NUMBER_STEP, uvAt } from '../viewer/train-paint.js';
-import { montclairClock } from '../viewer/finds-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
 const tracks = parseTracks(read('tracks.json'));
-const timetable = read('finds.json').finds.find(f => f.id === 'station').timetable;
+const service = read('service.json'), [timetable] = service.timetables;
 const plan = planDay(timetable, tracks);
 const at = (h, m, s = 0) => (h * 60 + m) * 60 + s;
 const byNumber = n => plan.filter(r => r.train === n);
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg ?? ''} ${a} is not within ${tol} of ${b}`);
 
-test('the timetable has one row of detail for each time the plaque shows', () => {
-  for (const dir of ['east', 'west']) assert.equal(timetable.trains[dir].length, timetable[dir].length);
-  const numbers = [...timetable.trains.east, ...timetable.trains.west].map(r => r[0]);
-  assert.equal(new Set(numbers).size, numbers.length);
-  timetable.trains.east.forEach(([, heights, falls], i) => {
-    const t = timetable.east[i];
-    assert.ok(heights === null || (heights > t && heights - t <= 5)); // on toward New York
-    assert.ok(falls === null || (t - falls >= 5 && t - falls <= 8));
-  });
-  timetable.trains.west.forEach(([, heights, falls], i) => {
-    const t = timetable.west[i];
-    assert.ok(heights === null || (t > heights && t - heights <= 10));
-    assert.ok(falls === null || (falls - t >= 5 && falls - t <= 8));
-  });
+test('every timetable has one row of detail for each time', () => {
+  for (const { trains, ...times } of service.timetables) {
+    for (const dir of ['east', 'west']) assert.equal(trains[dir].length, times[dir].length);
+    const numbers = [...trains.east, ...trains.west].map(r => r[0]);
+    assert.equal(new Set(numbers).size, numbers.length);
+    trains.east.forEach(([, heights, falls], i) => {
+      const t = times.east[i];
+      assert.ok(heights === null || (heights > t && heights - t <= 5)); // on toward New York
+      assert.ok(falls === null || (t - falls >= 5 && t - falls <= 8));
+    });
+    trains.west.forEach(([, heights, falls], i) => {
+      const t = times.west[i];
+      assert.ok(heights === null || (t > heights && t - heights <= 10));
+      assert.ok(falls === null || (falls - t >= 5 && falls - t <= 8));
+    });
+  }
 });
 
 test('pointAt: along the line, and straight on past its ends', () => {
@@ -147,13 +148,74 @@ test('trains fade at the ends of the line, never near the campus', () => {
   }
 });
 
-test('serviceSeconds: the service day of a moment, past midnight too, none on weekends and holidays', () => {
-  const clock = s => { const d = new Date(s); return { ...montclairClock(d), second: d.getSeconds() }; };
-  assert.deepEqual(serviceSeconds(clock('2026-12-22T17:07:30-05:00')), [at(17, 7, 30), at(41, 7, 30)]); // Tuesday; and Monday's late trains
-  assert.deepEqual(serviceSeconds(clock('2026-12-26T00:30:00-05:00')), []); // Saturday after Christmas Day
-  assert.deepEqual(serviceSeconds(clock('2026-12-19T00:30:00-05:00')), [at(24, 30)]); // Friday night's trains still run
-  assert.deepEqual(serviceSeconds(clock('2026-12-20T12:00:00-05:00')), []); // Sunday
-  assert.deepEqual(serviceSeconds(clock('2026-12-21T05:00:00-05:00')), [at(5, 0)]); // Monday: nothing ran on Sunday
+test('a late train is late everywhere on the line, a cancelled one is not there, and the others keep their time', () => {
+  const late = planDay(timetable, tracks, { 1003: { late: 300 }, 6253: { cancelled: true, late: 0 }, 6200: { late: -120 } });
+  const find = (p, n) => p.find(r => r.train === n), was = find(plan, 1003), is = find(late, 1003);
+  assert.equal(is.time - was.time, 300);
+  is.stops.forEach((s, i) => near(s.from - was.stops[i].from, 300, 0.01, s.name));
+  assert.equal(find(late, 6253), undefined); assert.equal(late.length, plan.length - 1);
+  assert.equal(find(late, 6200).time, find(plan, 6200).time, 'a departure waits for its minute');
+  assert.deepEqual(find(late, 1001).stops, find(plan, 1001).stops);
+  for (let i = 1; i < late.length; i++) assert.ok(late[i].t0 >= late[i - 1].t0, 'first to last');
+});
+
+test('news of a delay moves no train on the track: it runs slower and waits at its stops until it keeps its new time', () => {
+  const later = planDay(timetable, tracks, { 1003: { late: 90 } }), t = byNumber(1003)[0].t0 + 60;
+  const on = (p, at, lead) => trainsOn(p, at, lead).find(n => n.train === 1003), s = (...a) => on(...a)?.s;
+  const lead = carryOn(plan, later, t);
+  assert.deepEqual([...lead], [[1003, 90]]);
+  near(s(later, t, lead), s(plan, t), 0.01, 'in the same place');
+  let last = on(later, t, lead), n = 0;
+  for (; lead.size; n++) {
+    const now = t + n + 1; settle(later, now, lead, 1); const here = on(later, now, lead);
+    assert.ok(here.s >= last.s - 1e-9, 'never backwards');
+    if (last.at && !here.at) assert.ok(now >= here.run.stops.find(p => p.name === last.at).to - 1, 'it leaves a stop at its new time, not before');
+    last = here;
+  }
+  assert.ok(n > 90 && n <= 180, `${n} s: at half speed for twice the delay, or less with a stop to wait at`);
+  // good news: the train makes it up, and does not jump ahead
+  const back = carryOn(later, plan, t + 300);
+  near(s(plan, t + 300, back), s(later, t + 300), 0.01);
+  assert.deepEqual([...carryOn(plan, planDay(timetable, tracks, { 1003: { late: 3600 } }), t)], [], 'an hour late: it is put where it is');
+  assert.deepEqual([...carryOn(plan, planDay(timetable, tracks, { 1003: { late: 0, cancelled: true } }), t)], []);
+});
+
+test('a train that turns back stays at the platform through every news, until it leaves as the next one', () => {
+  // the case of the review of #717: at 17:03 train 6253 stands here, to leave as 6252, and is reported 3 minutes late
+  const w = byNumber(6253)[0], late = planDay(timetable, tracks, { 6253: { late: 180 } });
+  assert.ok(w.turns === 6252 && w.stops.at(-1).from < at(17, 3) && w.t1 === at(17, 5, 30));
+  const lead = carryOn(plan, late, at(17, 3)), here = clock => trainsOn(late, clock, lead).filter(n => n.at === 'msu' && n.route.endsWith(w.route.slice(-4))).map(n => n.train);
+  assert.deepEqual(here(at(17, 3)), [6253]);
+  let halts = 0;
+  for (const w of plan.filter(r => r.turns)) {
+    const e = byNumber(w.turns)[0], comes = w.stops.at(-1).from;
+    for (const t of [comes - 40, comes + 1, comes + 100, w.t1 - 1, w.t1 + 30]) for (const [a, b] of [[60, 0], [180, 0], [0, 60], [0, 400], [180, 180]]) {
+      const news = planDay(timetable, tracks, { [w.train]: { late: a }, [e.train]: { late: b } });
+      const next = news.find(r => r.train === w.train), leaves = news.find(r => r.train === e.train).time;
+      if (next.turns !== e.train) continue; // too late to turn back: another train leaves in its place
+      for (const [p, q] of [[plan, news], [news, plan]]) {
+        const out = q === news ? leaves : e.time, lead = carryOn(p, q, t), pair = clock => trainsOn(q, clock, lead).filter(n => n.train === w.train || n.train === e.train);
+        let last = trainsOn(p, t).find(n => n.train === w.train || n.train === e.train); if (!last) continue;
+        halts++;
+        for (let clock = t; clock <= out + 3; clock++) {
+          if (clock > t) settle(q, clock, lead, 1);
+          const now = pair(clock), what = `${w.train} ${a} s, ${e.train} ${b} s late, news ${t - comes} s after it came, ${clock - t} s later`;
+          assert.equal(now.length, 1, `${what}: one train`);
+          if (last.at === 'msu') assert.ok(now[0].at === 'msu' || clock >= out, `${what}: it stands`);
+          if (last.at === 'msu' && clock < out - 5) assert.ok(now[0].doors.open >= last.doors.open - 1e-6, `${what}: its doors stay open`);
+          last = now[0];
+        }
+      }
+    }
+  }
+  assert.ok(halts > 100, `${halts} cases`);
+});
+
+test('no two trains of any timetable share a platform face at one time', () => {
+  for (const [k, tt] of service.timetables.entries()) {
+    const stands = planDay(tt, tracks).flatMap(r => r.stops.filter(s => s.name === 'msu').map(s => ({ ...s, train: r.train, turns: r.turns, face: r.route.slice(-4) }))).sort((a, b) => a.from - b.from);
+    for (let i = 1; i < stands.length; i++) for (const a of stands.slice(0, i)) if (a.face === stands[i].face && a.turns !== stands[i].train) assert.ok(a.to <= stands[i].from, `timetable ${k}: ${a.train} and ${stands[i].train}`);
+  }
 });
 
 test('nextStart: how long the line stays empty', () => {
@@ -208,17 +270,6 @@ test('parseTrainClock: a wall time in Montclair, or the next train', () => {
   assert.deepEqual(parseTrainClock('2026-12-22T17:07'), { day: 2, minute: 1027, second: 0, date: '2026-12-22' });
   assert.deepEqual(parseTrainClock('2026-12-22T17:07:45').second, 45);
   for (const bad of [null, '', 'soon', '2026-13-01T10:00', '2026-02-30T10:00', '2026-12-22T24:00']) assert.equal(parseTrainClock(bad), null);
-});
-
-test('trainRow: one short line for the panel', () => {
-  const tt = { east: [400], west: [1040] };
-  assert.equal(trainRow(tt, { day: 2, minute: 390, date: '2026-12-22' }), 'Next train: to New York, 6:40 AM, in 10 min');
-  assert.equal(trainRow(tt, { day: 2, minute: 1040, date: '2026-12-22' }), 'Next train: from New York, due now');
-  assert.equal(trainRow(tt, { day: 2, minute: 500, date: '2026-12-22' }), 'Next train: from New York, 5:20 PM');
-  assert.equal(trainRow(tt, { day: 2, minute: 1300, date: '2026-12-22' }), 'Next train: to New York, tomorrow 6:40 AM');
-  assert.equal(trainRow(tt, { day: 6, minute: 600, date: '2026-12-19' }), 'No regular trains today. Next: Monday 6:40 AM');
-  assert.equal(trainRow(tt, { day: 5, minute: 600, date: '2026-12-25' }), 'No regular trains today. Next: Monday 6:40 AM');
-  assert.equal(trainRow({ east: [], west: [] }, { day: 1, minute: 0 }), '');
 });
 
 test('stopKey: a train that jumped to its next stop while the page slept gets new collision boxes', () => {

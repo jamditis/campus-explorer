@@ -1,0 +1,42 @@
+// The way back from Newark (viewer/ride.js), on the screen in every mode: a button at the top, in the place of the campus
+// search, that opens the stops to choose from; and beside the standing train the same stops over the lower edge.
+
+const ARROW = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M11.5 4 5.5 10l6 6M6 10h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+/** `stops`: { id: { name } }; `ride(id)` starts the ride to a stop. */
+export function createRideHome({ stops, ride }) {
+  const box = document.createElement('div'); box.id = 'ride-home'; box.className = 'ride-home'; box.hidden = true;
+  const main = button(''); main.className = 'ride-back';
+  main.innerHTML = `${ARROW}<span><span class="ride-long">Back to </span>Montclair</span>`;
+  main.title = 'Back to Montclair (B)'; main.setAttribute('aria-label', 'Back to Montclair'); main.setAttribute('aria-controls', 'ride-stops');
+  const list = group('ride-stops', 'Ride to'), near = group('ride-near', 'Board the train to');
+  box.append(main, list);
+  document.getElementById('top')?.append(box); document.body.append(near);
+
+  function button(text) { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; return b; }
+  function group(id, text) {
+    const g = document.createElement('div'), p = document.createElement('p'); g.id = id; g.className = 'ride-choice'; g.hidden = true; p.id = `${id}-name`; p.textContent = text;
+    g.setAttribute('role', 'group'); g.setAttribute('aria-labelledby', p.id); g.append(p);
+    for (const [stop, { name }] of Object.entries(stops)) { const b = button(name); b.dataset.stop = stop; b.addEventListener('click', () => { open(false); ride(stop); }); g.append(b); }
+    return g;
+  }
+  function open(on, focus = false) {
+    list.hidden = !on; main.setAttribute('aria-expanded', on);
+    if (on && focus) { document.exitPointerLock?.(); list.querySelector('button').focus(); }
+  }
+  open(false);
+  main.addEventListener('click', () => open(list.hidden));
+  document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) open(false); });
+  document.addEventListener('keydown', e => {
+    if (box.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if (e.code === 'KeyB') { e.preventDefault(); open(list.hidden, true); }
+    else if (e.key === 'Escape' && !list.hidden) { open(false); main.focus(); }
+    else if (e.key === 'Enter' && !near.hidden && !e.target.closest?.('button, a, summary')) { e.preventDefault(); near.querySelector('button').click(); }
+  });
+  return {
+    /** Newark is shown, or not (nor during a ride). */
+    show(on) { box.hidden = !on; if (!on) { open(false); near.hidden = true; } },
+    /** The walker stands beside the train back. */
+    beside(on) { if (near.hidden === on) near.hidden = !on; },
+  };
+}

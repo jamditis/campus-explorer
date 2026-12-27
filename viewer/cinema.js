@@ -13,7 +13,7 @@ import { inRing, ringGap } from './rooms-math.js';
 import { planPlay, nextProgramme, railFor, lightInstant, poseAt, pathOf, spotsOf, viewsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
 import { PROGRAMMES } from './film-shots.js';
 import { lensFor } from './shot-math.js';
-import { montclairClock, weekdayService, clockText } from './finds-math.js';
+import { montclairClock, clockText } from './finds-math.js';
 
 const LOAD_WAIT_MS = 8000;      // longest wait for the tiles under a shot; a generated shot whose tiles are not in is skipped
 const AGAIN_WAIT_MS = 2000;     // the same for what a shot will show, once one of the shots before it has waited in vain
@@ -441,8 +441,8 @@ export function createCinema(app) {
   function plan(id) {
     const own = PROGRAMMES[id]?.date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
-    // the timetable is a weekday's: on another day the caption names no train
-    if (rail) rail.caption = weekdayService(c) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
+    // its train is an ordinary weekday's: on a day it does not run the caption names no train
+    if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.at / 60) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
     const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }

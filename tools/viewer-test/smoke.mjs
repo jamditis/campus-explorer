@@ -371,8 +371,17 @@ try {
     await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
     await page.click('#trains-watch');
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 25, t.z + 1075) < 15; });
+    // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel says so
+    await app(() => {
+      const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:17:20');
+      trains.setLive({ asOf: new Date().toISOString(), trains: [{ train: '1003', day: '20261222', late: 360, cancelled: false }] });
+    });
+    await page.waitForFunction(() => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 });
+    const said = await app(() => document.getElementById('trains-row').textContent);
+    assert.match(said, /Live from NJ Transit/); assert.doesNotMatch(said, /from New York, 4:18 PM/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
+    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*No trains here today\. Next: tomorrow 4:40 AM .*not live/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
       const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
@@ -579,15 +588,22 @@ try {
       // the hidden ride (viewer/ride.js) there and back: Newark's own trees stand there and few triangles draw; then the walker is on the platform, the campus's trees stand, and nothing of Newark stays
       await p.waitForFunction(() => window.__campus.ride, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride did not load after the trains'));
       const rode = await p.evaluate(async () => {
-        const { app: a, ride, trees } = window.__campus, { LANDING: l } = await import('./viewer/ride-math.js'), { renderer: r, look } = a, own = trees.stats.trees;
+        const { app: a, ride, trees } = window.__campus, { STOPS: { msu: l } } = await import('./viewer/ride-math.js'), { renderer: r, look } = a, own = trees.stats.trees;
         const draw = () => { look.render(false); look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return r.info.render.triangles; }; // two pictures: the first can draw the shadow map too
         await ride.go('newark'); const there = { away: a.away, trees: trees.stats.trees, triangles: draw() };
-        await ride.go('home'); const q = a.player.position; return { own, there, away: a.away, trees: trees.stats.trees, off: Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z), left: !!a.scene.getObjectByName('newark') };
+        await ride.go('msu'); const q = a.player.position; return { own, there, away: a.away, trees: trees.stats.trees, off: Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z), left: !!a.scene.getObjectByName('newark') };
       });
       console.log(`     the ride: ${JSON.stringify(rode)}`); const { there } = rode;
       assert.equal(there.away, 'newark'); assert.ok(there.trees > 0 && there.trees !== rode.own, 'the trees of Newark do not stand there'); assert.ok(there.triangles < 1.5e6, `${there.triangles} triangles in Newark`);
       assert.deepEqual([rode.away, rode.left], [null, false], 'the campus is not back as it was'); assert.ok(Math.abs(rode.trees - rode.own) < 0.05 * rode.own, `${rode.trees} trees on the campus, ${rode.own} before the ride`); // the list of a square can come in between
       assert.ok(rode.off < 0.5, `the ride home ends ${rode.off} m from its place on the platform`);
+      // a second trip without a reload, and the way home on the screen: from the wide view, by its button, to the other stop
+      await p.evaluate(async () => { await window.__campus.ride.go('newark'); await window.__campus.app.setMode('orbit'); });
+      const back = p.locator('#ride-home .ride-back'); assert.ok((await back.boundingBox()).height >= 44, 'the way back is too small for a finger');
+      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('#ride-card button'); // skip the ride itself
+      await p.waitForFunction(() => !window.__campus.app.away && document.getElementById('ride-card').hidden, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Newark'));
+      const stands = await p.evaluate(async () => { const { app: a } = window.__campus, { STOPS: { heights: s } } = await import('./viewer/ride-math.js'), q = a.player.position; return { mode: a.state.mode, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), shown: !document.getElementById('ride-home').hidden }; });
+      assert.ok(stands.mode === 'walk' && stands.off < 0.5 && !stands.shown, `Montclair Heights: ${JSON.stringify(stands)}`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });

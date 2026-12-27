@@ -1,9 +1,11 @@
-// NJ Transit trains on the campus's own railway, by the real weekday timetable and the clock in Montclair. Loaded once,
-// after the campus (app.js). Where each train is comes from trains-math.js (pure, tested), its shape from
-// train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
+// NJ Transit trains on the campus's own railway, by NJ Transit's schedule for the day (service.js), as late as the live
+// data says (live-trains.js), and the clock in Montclair. Loaded once, after the campus (app.js). Where each train is
+// comes from trains-math.js (pure, tested), its shape from train-model.js. All trains share nine draw calls: one instanced mesh per kind of part, and the lamps' glow.
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
-import { parseTracks, planDay, trainsOn, serviceSeconds, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock, trainRow } from './trains-math.js';
+import { parseTracks, planDay, trainsOn, carryOn, settle, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock } from './trains-math.js';
+import { timetableOf, serviceDays, nextTrain, readLive, trainRow, trainSource } from './service.js';
+import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
 import { canvasTexture } from './canvas-texture.js';
@@ -18,19 +20,21 @@ const HIDDEN_MS = 500; // how often to check whether buildings hide a train
 const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus redraws the shadow map, this often
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
+const SOON = 120; // minutes before a train from which its live news is asked for
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
 // Watch looks from over the platform's south end along both tracks (chosen from pictures: trees hide the sides)
 const STATION = { x: -25, y: 107.5, z: -1075 }, WATCH = { x: -33, y: 120, z: -960 };
 
 export async function createTrains(app, params) {
   const { THREE } = app;
-  let tracks, timetable;
+  let tracks, service, plan;
   try {
-    const [a, b] = await Promise.all(['tracks', 'finds'].map(async f => (await fetch(`./viewer/${f}.json`)).json()));
-    tracks = parseTracks(a); timetable = b.finds.find(f => f.timetable?.trains).timetable;
+    const [a, b] = await Promise.all(['tracks', 'service'].map(async f => (await fetch(`./viewer/${f}.json`)).json()));
+    tracks = parseTracks(a); service = b; plan = planDay(service.timetables[0], tracks); // the ordinary weekday's, for the film
   } catch { return null; }
-  const plan = planDay(timetable, tracks), { cars } = consist();
+  const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const [row, text, source, button] = ['row', 'next', 'source', 'watch'].map(k => document.getElementById(`trains-${k}`));
 
   // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
   // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
@@ -38,6 +42,7 @@ export async function createTrains(app, params) {
   function setClock(text) {
     const t = parseTrainClock(text);
     testMs = t && Date.parse(`${t.date}T00:00:00Z`) + (t.minute * 60 + t.second) * 1000; askedAt = Date.now(); sleepUntil = 0;
+    plans.clear(); setLive(null); // another time: other days, and what is live now is not
   }
   function clock() {
     const now = Date.now();
@@ -46,12 +51,27 @@ export async function createTrains(app, params) {
     return { day: d.getUTCDay(), minute: d.getUTCHours() * 60 + d.getUTCMinutes(), second: d.getUTCSeconds() + d.getUTCMilliseconds() / 1000, date: d.toISOString().slice(0, 10) };
   }
 
+  // ---- each day's trains, and what the relay says of them ----
+  const plans = new Map(); // service day -> { plan, of (what `live` was then), news (text), lead: trains ahead of their new times }
+  let answer = null, live = null; // the relay's last answer, and what of it still holds
+  function dayPlan(date) {
+    const had = plans.get(date);
+    if (had && had.of === live) return had;
+    const news = live?.days[date] ?? {}, text = JSON.stringify(news);
+    if (had?.news === text) { had.of = live; return had; }
+    const tt = timetableOf(service, date), next = { plan: tt ? planDay(tt, tracks, news) : [], of: live, news: text, lead: new Map() };
+    if (had) next.lead = carryOn(had.plan, next.plan, serviceDays(clock()).find(d => d.date === date)?.t ?? -1, had.lead);
+    plans.set(date, next); state.clear();
+    for (const d of plans.keys()) if (plans.size > 3 && d !== date) plans.delete(d);
+    return next;
+  }
+  /** What the relay answered (its form: service.js readLive), or null for the schedule alone. It holds for 10 minutes. */
+  function setLive(json) { answer = json; live = readLive(json, Date.now()); sleepUntil = 0; tell(); }
   let sleepUntil = 0;
-  // the film (cinema.js) runs a train of its own: a second of the weekday service it starts from, or `held` stands at.
+  // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
   // The panel's row keeps the real clock
   let filmAt = null;
   function film(second, { held = false } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held }; sleepUntil = 0; }
-  setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
 
   // ---- the meshes ----
   const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false; group.userData.noShelter = true;
@@ -205,7 +225,7 @@ export async function createTrains(app, params) {
   }
 
   // ---- every frame, and nothing at all while the line is empty ----
-  let last = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
+  let last = 0, settledAt = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
     if (app.away) { group.visible = false; beyond.visible = false; return; }
     if (!beyond.visible) beyond.visible = true;
@@ -214,14 +234,17 @@ export async function createTrains(app, params) {
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
     if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
-    const days = filmAt ? [filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000)] : serviceSeconds(clock()), before = list.length;
-    list = days.flatMap(t => trainsOn(plan, t));
+    const days = filmAt ? [{ plan, t: filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000) }]
+      : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
+    settledAt = now;
+    const before = list.length;
+    list = days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
     // reduced motion: a train shows only while it stands at a platform, or where the film holds it
     if (calm && !filmAt?.held) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
     setSolids(list);
     if (!list.length) {
       if (before) { draw(list); state.clear(); app.look.invalidateShadows(); app.invalidate(); }
-      sleepUntil = now + (calm ? 1000 : Math.min(SLEEP_MAX, ...days.map(t => nextStart(plan, t) * 1000)));
+      sleepUntil = now + (calm ? 1000 : Math.min(SLEEP_MAX, ...days.map(d => nextStart(d.plan, d.t) * 1000)));
       return;
     }
     glow.material.size = (1.2 + 2.6 * uniforms.trainNight.value) * zoomOf(app.camera.fov); // as large in the scene through any lens
@@ -241,9 +264,21 @@ export async function createTrains(app, params) {
   app.on('frame', ({ time }) => step(time));
 
   // ---- the panel: when the next train comes, and a place to watch it from ----
-  const row = document.getElementById('trains-row'), text = document.getElementById('trains-next'), button = document.getElementById('trains-watch');
-  function tell() { const t = trainRow(timetable, clock()); if (t !== text.textContent) { text.textContent = t; row.hidden = !t; } }
-  tell(); setInterval(tell, 5000);
+  function tell() {
+    const was = live, now = Date.now();
+    live = readLive(answer, now); // it ages
+    if (was && !live) sleepUntil = 0;
+    const t = trainRow(service, clock(), live), from = trainSource(live, now);
+    if (t !== text.textContent) { text.textContent = t; row.hidden = !t; }
+    if (from !== source.textContent) source.textContent = from;
+  }
+  setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
+  setInterval(tell, 5000);
+  // the relay is asked while the clock is the real one and a train comes within two hours, or one came just now
+  if (testMs === null) followTrains({
+    wanted: () => testMs === null && !app.away && (list.length > 0 || (nextTrain(service, clock(), live)?.wait ?? Infinity) <= SOON),
+    take: json => { if (testMs === null) setLive(json); },
+  });
   function watch() {
     app.world.prioritize(STATION.x, STATION.z);
     return app.flyTo({ position: new THREE.Vector3(WATCH.x, WATCH.y, WATCH.z), target: new THREE.Vector3(STATION.x, STATION.y, STATION.z) }, { by: 'trains' });
@@ -251,10 +286,12 @@ export async function createTrains(app, params) {
   button.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(); });
 
   return {
-    clock, watch, plan, tracks,
+    clock, watch, plan, tracks, setLive,
+    /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */
+    timetable: date => timetableOf(service, date),
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
     setClock,
-    /** The film's trains: those of `second` (after midnight, a weekday) and on, or held there; null gives the clock back. */
+    /** The film's trains: those of `second` (after midnight, an ordinary weekday) and on, or held there; null gives the clock back. */
     film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },

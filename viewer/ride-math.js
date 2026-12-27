@@ -4,21 +4,26 @@
 /** Metres from a standing car at which the boarding prompt shows. */
 export const BOARD_M = 14;
 /**
- * Where the ride home sets the visitor down: on the platform between the two tracks, north of its stairs, beside every train that stops; looking along it to
- * the station's bridge. `y` is its floor in the model (tests/ride-view.test.mjs reads it from the tiles).
+ * The stops the ride goes from and home to, by their names in trains-math.js, and where each sets the visitor down: a
+ * spot on the platform beside every train that stops, looking along it. At the campus station between the two tracks,
+ * north of the stairs, toward the station's bridge; at Montclair Heights on the side of the trains from New York,
+ * toward the campus. `y` is the platform's floor in the model (tests/ride-view.test.mjs reads it from the tiles).
  */
-export const LANDING = { x: -23.7, y: 108.63, z: -1106.2, face: { x: -32.4, z: -1057 } };
+export const STOPS = {
+  msu: { name: 'Montclair State University', x: -23.7, y: 108.63, z: -1106.2, face: { x: -32.4, z: -1057 } },
+  heights: { name: 'Montclair Heights', x: -444.4, y: 115.1, z: 298.2, face: { x: -440, z: 260 } },
+};
 /** Seconds the ride animation lasts when the visitor does not skip. */
 export const RIDE_S = 9;
 
 /**
- * The standing train at Montclair State whose cars hold a walker at (x, z), or null.
+ * The train standing at one of the stops whose cars hold a walker at (x, z), or null.
  * `carsOf(train)` returns [{ x, z }, ...] for that train's cars.
  */
 export function boardingTrain(trains, x, z, carsOf, reach = BOARD_M) {
   let best = null, bestD = reach;
   for (const t of trains || []) {
-    if (t.at !== 'msu') continue;
+    if (!STOPS[t.at]) continue;
     for (const c of carsOf(t)) {
       const d = Math.hypot(x - c.x, z - c.z);
       if (d < bestD) { bestD = d; best = t; }
