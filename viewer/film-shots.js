@@ -70,7 +70,36 @@ export const SHOTS = {
   // in the sun: 37 minutes before sunset its terraces are one dark shade
   amphitheatre: { caption: 'Amphitheater', seconds: 18, fov: 46, light: ['set', -76], shadow: 110,
     pos: [[-183, 138.8, -3.5], [-186, 142, -2], [-190, 147, 0]], look: [[-170, 137, -20], [-171, 138, -22], [-172, 139, -26]] },
+  // from over the roofs of Kasser and Cole Hall toward the red tiles of its two cupolas
+  cupolas: { caption: 'Susan A. Cole Hall', seconds: 18, fov: 12, light: ['set', -51], far: true, near: 3,
+    pos: [[-215, 170, 20], [-211, 170.6, 17]], look: [[-133, 164.6, 77], [-132.1, 170, 75.95]] },
+  seats: { caption: 'Amphitheater', seconds: 14, fov: 46, light: ['set', -240], shadow: 110,
+    pos: [[-190, 142, 2], [-186, 141, 1]], look: [[-170, 136, -20], [-168, 136, -21]] },
+  // straight down, rising: the ring of brick before Cole Hall, and the lawn's walks as a drawing
+  above: { caption: 'Susan A. Cole Hall', seconds: 16, fov: 50, light: ['set', -400], shadow: 110,
+    pos: [[-103.5, 150, 56.7], [-103.5, 178, 56.7]], look: [[-103.5, 136, 56], [-103.5, 136, 56]] },
+  lawn: { caption: 'University Hall', seconds: 16, fov: 50, light: ['set', -250], shadow: 110,
+    pos: [[-146, 190, -191], [-146, 228, -191]], look: [[-146, 140, -192], [-146, 140, -192]] },
+  // its clock shows the time of the film
+  clock: { caption: 'University Hall', seconds: 14, fov: 11, light: ['set', -90], far: true, near: 3,
+    pos: [[-128, 174, -232], [-121, 175.5, -232.5]], look: [[-124.5, 175, -285.25], [-124.5, 175, -285.25]] },
+  hawk: { caption: 'The Red Hawk', seconds: 16, fov: 40, light: ['set', -126], shadow: 110, ahead: 3,
+    pos: [[-191, 129.9, 116.2], [-187.9, 129.75, 118]], look: [[-185.8, 131.9, 111.2], [-186, 131.9, 111.4]] },
+  gates: { caption: 'Chapin Hall', seconds: 20, fov: 34, light: ['rise', 90], shadow: 110,
+    pos: [[-256, 120.5, 287], [-252, 121, 273]], look: [[-236, 123.8, 200], [-230, 124.4, 180]] },
+  field: { caption: 'Sprague Field', seconds: 18, fov: 48, light: ['set', -120], shadow: 110,
+    pos: [[-338, 131, 226], [-334, 127, 214]], look: [[-336, 117, 170], [-336, 117, 160]] },
+  stadium: { caption: 'Yogi Berra Stadium', seconds: 20, fov: 40, light: ['set', -75], shadow: 110,
+    pos: [[202, 118.6, -958], [184, 121.5, -984]], look: [[94, 127, -1150], [90, 126, -1150]] },
+  coleyard: { caption: 'Susan A. Cole Hall', seconds: 18, fov: 46, light: ['rise', 200], shadow: 110,
+    pos: [[-97, 138, 36], [-99.8, 137.6, 45.6]], look: [[-107, 141, 84], [-106.4, 143, 84]] },
   // after dark
+  diner: { caption: 'Red Hawk Diner', seconds: 16, fov: 46, light: ['set', 50],
+    pos: [[-40, 142.2, -349], [-24, 141.6, -350]], look: [[-26, 145, -377], [-25, 145, -377]] },
+  carparc: { caption: 'CarParc Diem', seconds: 18, fov: 36, light: ['set', 54],
+    pos: [[15.62, 127.59, -493.37], [24.98, 127.26, -522.02]], look: [[33.94, 127.34, -548.44], [43.86, 126.39, -576.7]] },
+  windows: { caption: 'Dinallo Heights', seconds: 18, fov: 40, light: ['set', 58],
+    pos: [[141.4, 137.2, -543], [144, 136.34, -562]], look: [[111, 140.5, -588], [118, 140, -609]] },
   lamps: { caption: 'University Promenade', seconds: 16, fov: 34, light: ['set', 22],
     pos: [[-14.5, 140.3, -71], [-17.6, 140.2, -59]], look: [[-21.4, 140.4, -43.9], [-24.4, 140.3, -31.8]] },
   // from the lobby's side of the inner row of doors
@@ -84,19 +113,21 @@ const RAIL = weather => ['line', 'approach', 'platform'].map(shot => ({ shot, we
 /**
  * The programmes. Each goes one way through the day (the train comes when it comes), begins and ends with a strong picture, and
  * puts unlike shots side by side: far and near, from above and at eye level. A row is one shot in one light and one weather:
- *   shot      a name in SHOTS, or `slot`: a kind, another shot each time: 'walk', one of WALKS; 'inside' or 'arc', made from the
+ *   shot      a name in SHOTS, or several: each time the one shown longest ago (cinema-math.js chosen), or `slot`: a kind, another shot each time: 'walk', one of WALKS; 'inside' or 'arc', made from the
  *             campus data while the film runs
  *   light     if not the shot's own
  *   weather   clear if left out; two names: the second begins while the shot plays, `turn` [seconds in, seconds it takes]
  *   after     the weather that has just ended: its snow or its wet ground still lies (weather.js set)
  *   join      'match': a slower, even cross-fade between two frames of the same shape
- * needs: weathers the viewer must have. date: always this day. months: with a date of the user's own, only in these.
+ * needs: weathers the viewer must have. date: always this day. months: with a date of the user's own only in these, and in
+ * these also as the first film of a visit.
  */
 export const PROGRAMMES = {
   evening: { needs: [], rows: [
-    { shot: 'city' }, ...RAIL('clear'), { shot: 'roofs' }, { shot: 'pad' }, { shot: 'cole', join: 'match' }, { shot: 'promenade' }, { shot: 'figures' }, { shot: 'portico' },
+    { shot: 'city' }, ...RAIL('clear'), { shot: ['roofs', 'clock'], light: ['set', -76] }, { shot: 'pad' }, { shot: 'cole', join: 'match' }, { shot: 'promenade' },
+    { shot: ['figures', 'seats'], light: ['set', -55] }, { shot: ['portico', 'cupolas'], light: ['set', -50] },
     { slot: 'inside', light: ['set', -46] }, { slot: 'arc', light: ['set', -42] }, { slot: 'walk', light: ['set', -40] }, { shot: 'land' },
-    { shot: 'tower' }, { shot: 'lamps' }, { shot: 'atrium' }, { shot: 'mast' },
+    { shot: 'tower' }, { shot: ['lamps', 'diner'], light: ['set', 22] }, { shot: 'atrium' }, { shot: 'mast' },
   ] },
   front: { needs: ['cloudy', 'overcast', 'rain', 'storm'], rows: [
     { shot: 'land', light: ['set', -75], weather: ['cloudy', 'overcast'], turn: [2, 12] }, { shot: 'portico', light: ['set', -70], weather: ['overcast', 'rain'] },
@@ -112,6 +143,27 @@ export const PROGRAMMES = {
     { shot: 'cole', light: ['rise', 49], weather: 'fog', join: 'match' }, { shot: 'promenade', light: ['rise', 52], weather: 'fog' },
     { shot: 'portico', light: ['rise', 54], weather: 'fog' }, { shot: 'land', light: ['rise', 58], weather: ['fog', 'clear'], turn: [2, 24] },
   ] },
+  // a day in the young leaves, from the sun behind Manhattan to the last light
+  spring: { needs: [], date: '2027-04-28', months: [3, 4, 5], rows: [
+    { shot: 'sunrise' }, { shot: 'gates' }, { slot: 'walk', light: ['rise', 110] }, { shot: 'promenade', light: ['rise', 130] }, { slot: 'inside', light: ['rise', 150] },
+    { shot: 'coleyard' }, { shot: 'above' }, { shot: 'seats' }, ...RAIL('clear'), { shot: 'roofs' }, { shot: 'portico' }, { shot: 'land' },
+  ] },
+  // a hot day that ends in a thunderstorm
+  summer: { needs: ['cloudy', 'overcast', 'rain', 'storm'], date: '2026-07-10', months: [6, 7, 8], rows: [
+    { shot: 'lawn' }, { shot: 'seats' }, { shot: 'field' }, { shot: 'stadium', weather: ['clear', 'cloudy'], turn: [2, 12] },
+    { shot: 'land', light: ['set', -66], weather: ['cloudy', 'overcast'], turn: [2, 12] }, { shot: 'portico', light: ['set', -58], weather: 'rain' },
+    ...RAIL('rain'), { shot: 'atrium', light: ['set', 18], weather: 'rain' }, { shot: 'tower', light: ['set', 30], weather: 'storm' },
+    { shot: 'windows', weather: 'rain' }, { shot: 'mast', light: ['set', 64, 110], after: 'rain' },
+  ] },
+  autumn: { needs: [], date: '2026-10-24', months: [9, 10, 11], rows: [
+    { shot: 'lawn' }, { shot: 'hawk' }, { shot: 'field' }, { shot: 'clock' }, ...RAIL('clear'), { shot: 'roofs' }, { shot: 'promenade' }, { shot: 'cupolas' },
+    { slot: 'inside', light: ['set', -46] }, { slot: 'walk', light: ['set', -40] }, { shot: 'land' }, { shot: 'diner' }, { shot: 'windows' },
+  ] },
+  // from the last light on: rain comes, goes, and leaves wet streets
+  night: { needs: ['rain'], rows: [
+    { shot: 'tower' }, { shot: 'lamps' }, { shot: 'atrium' }, { shot: 'diner', weather: 'rain' }, { shot: 'carparc', weather: 'rain' },
+    { shot: 'windows', after: 'rain' }, { shot: 'mast', light: ['set', 76, 118] },
+  ] },
   winter: { needs: ['overcast', 'snow'], date: '2027-01-12', months: [12, 1, 2, 3], rows: [
     { shot: 'sunrise', after: 'snow' }, { shot: 'land', light: ['rise', 30], after: 'snow' },
     { shot: 'amphitheatre', light: ['set', -62], weather: ['overcast', 'snow'], after: 'snow' }, { shot: 'cole', light: ['set', -58], weather: 'snow' },
@@ -124,4 +176,6 @@ export const PROGRAMMES = {
 export const WALKS = ['cels', 'dickson', 'sprague', 'russ'];
 
 /** Shots of a few squares, as a phone holds them in full (near-math.js); those that belong together are one group. */
-export const LITE = [['pad', 'cole'], ['figures'], ['portico'], ['amphitheatre']];
+export const LITE = [['pad', 'cole'], ['figures'], ['portico'], ['amphitheatre'], ['hawk'], ['coleyard']];
+/** Their light there, when it is not the shot's own: a phone's film goes from 78 minutes before sunset into the night. */
+export const LITE_LIGHT = { hawk: ['set', -70], coleyard: ['set', -60] };

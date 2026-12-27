@@ -82,7 +82,7 @@ test('a stop while the film looks for an interior: its answer comes too late and
   const rows = PROGRAMMES.evening.rows, last = rows[rows.findIndex(r => r.slot === 'inside') - 1].shot; // it shows until the interior is found
   for (let n = 0; n < 12; n++) {
     let left = n;
-    await stopped(users[0], 'evening', a => a.cinema.phase === 'joining' && a.world.warmed > 0 && a.cinema.row?.shot.id === last && left-- === 0);
+    await stopped(users[0], 'evening', a => a.cinema.phase === 'joining' && a.world.warmed > 0 && [last].flat().includes(a.cinema.row?.shot.id) && left-- === 0);
   }
 });
 test('a hidden tab, the wheel and a gamepad stop it in the same way', async () => {
@@ -156,4 +156,13 @@ test('the first shot of the next programme is known before the last shot of this
   const a = campus(); a.cinema.start({ programme: 'fog' }); await a.micro(); const last = PROGRAMMES.fog.rows.length; let rows = 0, row = null, seen = null;
   for (let i = 0; i < 20000 && rows <= last; i++, await a.step()) if (a.cinema.phase === 'playing' && a.cinema.row !== row) { row = a.cinema.row; if (++rows === last) seen = a.world.seen.at(-1).views[5].position; }
   assert.ok(seen); assert.deepEqual(a.world.seen.at(-1).views[0].position, seen);
+});
+test('only a shot that played counts as shown: a stop in the middle leaves the rest of the programme new', async () => {
+  const a = campus(), played = [];
+  a.cinema.start({ programme: 'evening' }); await a.micro();
+  while (played.length < 3) { await a.step(); const id = a.cinema.phase === 'playing' && a.cinema.row.shot.id; if (id && id !== played.at(-1)) played.push(id); }
+  assert.deepEqual(a.cinema.seen, played);
+  page.get('keydown').forEach(f => f({ code: 'KeyX' })); await a.micro();
+  for (let i = 0; i < 60; i++) await a.step();
+  assert.deepEqual(a.cinema.seen, played);
 });

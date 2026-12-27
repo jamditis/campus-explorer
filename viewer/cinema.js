@@ -39,6 +39,7 @@ export function createCinema(app) {
   // phase: 'off' | 'starting' (waiting for a walker to land) | 'joining' (frozen frame, next shot loading) | 'playing'
   let phase = 'off', token = 0, asked = 0, shot = null, row = null, t0 = 0, before = null, startedAt = 0, turned = false;
   const skips = [], joins = []; // the last shots that failed their checks, with the reason, and the last joins in ms (tests read them)
+  const seen = []; // the library's shots that played since then, so that a row with several takes another each time
   const played = []; // the programmes shown since the page opened, so that each has its turn
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'level', 'scene:complete']) app.on(e, () => { came++; });
@@ -369,6 +370,7 @@ export function createCinema(app) {
         hide(false); await draws(2); if (my !== token) return null;
         shot = c; row = r; turned = false; t0 = performance.now(); phase = 'playing';
         if (r.train !== null && !calm) app.trains?.film(r.train); // in step with the shot, not with the wait before it
+        if (c.id) seen.push(c.id); if (seen.length > 200) seen.shift(); // what played, not what was planned: a stop leaves the rest new
         joins.push(Math.round(t0 - from)); if (joins.length > 20) joins.shift();
         name.textContent = c.caption ?? ''; if (c.caption) replay(name); else name.classList.remove('show');
         dissolve(r.join);
@@ -438,12 +440,12 @@ export function createCinema(app) {
   }
 
   /** The rows of a programme (null: the lite profile's) on its own day, or on the day shown, and that day's sun: { rows, sun }. */
-  function plan(id) {
+  function plan(id, last) { // `last`: the shot that plays while this is planned
     const own = PROGRAMMES[id]?.date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
     if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.at / 60) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
-    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail });
+    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail, seen: [...seen, last] });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
@@ -453,15 +455,15 @@ export function createCinema(app) {
     // the trains load last (app.js): a film in the page's first seconds waits a little, or it plays without its own
     for (let i = 0; i < 20 && !lite && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
-    const choose = lead => { // the first programme of each film follows the user's weather
+    const choose = (lead, last) => { // the first programme of each film follows the user's weather
       const id = lite ? null : wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
-      wanted = null; if (id) played.push(id); if (played.length > 8) played.shift();
-      return plan(id);
+      wanted = null; if (id) played.push(id); if (played.length > 16) played.shift();
+      return plan(id, last);
     };
     for (let play = choose(true), after; ; play = after) {
       const { rows } = play; sun = play.sun; let shown = 0;
       for (const [i, r] of rows.entries()) {
-        if (i === rows.length - 1) after = choose(false); // before the last shot plays, which brings what the first one after it needs
+        if (i === rows.length - 1) after = choose(false, r.shot.id); // before the last shot plays, which brings what the first one after it needs
         const s = await show(r, (rows[i + 1] ?? after.rows[0])?.shot, my); // an alternate has its own length
         if (s) { shown++; await hold(s, my); }
         if (my !== token) return;
@@ -596,6 +598,8 @@ export function createCinema(app) {
     get skips() { return [...skips]; },
     /** How long the last joins took, ms: from the frozen frame to the next shot's start. */
     get joins() { return [...joins]; },
+    /** The library's shots that played, in order: a row that names several takes the one shown longest ago. */
+    get seen() { return [...seen]; },
     /** The row that plays, or null: { shot, light, train, weather, ... } (cinema-math.js planPlay), for tests. */
     get row() { return row; },
     /**

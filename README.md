@@ -60,7 +60,7 @@ The campus is one scene. The nearest tiles load first and the rest stream in whi
 - **Weather to choose.** Clear, cloudy, overcast, rain, storm, snow or fog, each easing into the next: puddles on the lots, snow on the roofs, fog in the valley, a rainbow when rain clears under a low sun.
 - **Measure.** Click points on the model for distance, horizontal run, height difference, slope and bearing. The values are taken on the model.
 - **Tour.** A guided tour of the main buildings.
-- **Film.** A slow screensaver (N, or by itself after 30 seconds with no input) in four programmes: a clear evening, a rain front, fog that lifts and a snowy January day, at the real sunset or sunrise. Long lenses set the campus before Manhattan, a train comes in, the lamps come on; between them flyovers and walks that differ each time. Any input stops it and gives the view back.
+- **Film.** A slow screensaver (N, or by itself after 30 seconds with no input) in eight programmes: a clear evening, a rain front, fog that lifts, a day in spring, summer and autumn, a night, and a snowy January day, at the real sunset or sunrise. Long lenses set the campus before Manhattan, a train comes in, the lamps come on; between them flyovers and walks that differ each time. Any input stops it and gives the view back.
 - **Clocks.** The clocks on University Hall's tower and on the tower of the NJ Transit deck show the time of the campus: the real one, or the one you pick.
 - **Trains.** NJ Transit's trains run past the campus by the schedule of the day, weekends and holidays included, and the clock in Montclair. The panel shows the next one; Watch takes you to the platform.
 - **Share.** The address bar always holds a link to the exact view; Photo saves a picture.
