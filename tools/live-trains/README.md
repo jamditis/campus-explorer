@@ -17,12 +17,12 @@ The tests are in `tests/live-trains.test.mjs`, the samples in `tests/live-trains
 - That one request is either for a token or for the trains. After a new deploy, or after NJ Transit refuses the token, the first visit gets the token and a visit 30 seconds later gets the trains. Until then the answer is the last good one, or 503.
 - The object keeps the token and makes a new one only after a refusal (`Invalid token.`, `Null` or status 401).
 - After two failures in a row to get a token that works, it stops until the next full hour. It asks for at most 5 tokens in a New York day.
-- When a request for the trains fails, the last good answer stays with its old `asOf`. When `asOf` is more than 10 minutes old, the answer is 503.
+- When a request for the trains fails for another reason, the token stays and the next request comes 30 seconds later. The last good answer stays with its old `asOf`. When `asOf` is more than 10 minutes old, the answer is 503.
 - It logs nothing. A visitor's address does not reach the object.
 
 A train is in the answer when its scheduled time is at most 3 hours ahead and its expected time is at most 30 minutes ago. The service day ends at 03:00: no train stops here between 01:24 and 04:40.
 
-`cancelled` is true when the trip is `CANCELED` or `DELETED`, or when it skips every stop. Its `late` is then 0. A train that runs and skips only this station is left out, because the format has no field for it.
+`cancelled` is true when the trip is `CANCELED` or `DELETED`. Its `late` is then 0. A train with `SKIPPED` at this station is left out: the feed may give only some of a trip's stops, so skipped stops do not prove that the train does not run.
 
 ## Why the GTFS-RT trip updates
 
@@ -49,11 +49,11 @@ No part of the relay has seen a real answer from NJ Transit. Check on a weekday:
 1. The entity id is the train number (`block_id`) for every trip, also for those with a `trip_id`.
 2. The rows of the station have `stop_id` 38081.
 3. The rows have a `delay` in seconds, and it agrees with `time`. Without a `delay` the relay takes `time` minus the schedule in `schedule.js`.
-4. A cancelled train is in the feed as `CANCELED`. The manual says that the feed is "not for scheduled trips that have not left their origin", so a train cancelled before it starts may be missing. If it is, read the cancellation from `getAlerts` or from the station's train list.
+4. A cancelled train is in the feed as `CANCELED`, not only with `SKIPPED` at its stops. The manual says that the feed is "not for scheduled trips that have not left their origin", so a train cancelled before it starts may be missing. If it is, read the cancellation from `getAlerts` or from the station's train list.
 5. For the same reason, see how long before its start a train from this station is in the feed. Until then the viewer has only its schedule.
 6. A train that has left the station stays in the feed for 30 minutes. If its row disappears earlier, it also disappears from the answer earlier.
 7. `start_date` after midnight is the service day. If it is the calendar's day, a cancelled train after midnight is left out.
-8. The header's `timestamp` is UTC and close to the present. With a wrong clock every answer is too old, and the Worker says 503.
+8. The header's `timestamp` is UTC and close to the present. The relay refuses data without a time or from the future, and data older than 10 minutes gives 503.
 9. A train that stops at the station has no `SKIPPED` or `NO_DATA` on its row there.
 10. A refused token gives one of the three refusals above.
 

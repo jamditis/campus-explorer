@@ -36,13 +36,15 @@ export async function getTrains(token, now) {
 export function readFeed(bytes, now) {
   const feed = message(bytes), header = message(feed.get(1)[0]);
   const at = Number(header.get(3)?.[0] ?? 0) * 1000;
+  // Without a time of its own the data could be of any age, and the ten minutes would never end.
+  if (!(at > 0) || at > now + MIN) throw new Error('no time in the feed');
   const trains = new Map();
   for (const e of feed.get(2) ?? []) {
     const t = readTrain(message(e), now);
     // One number can be there twice, cancelled and running again: the train that runs counts.
     if (t && !(t.cancelled && trains.has(t.train + t.day))) trains.set(t.train + t.day, t);
   }
-  return { asOf: at > 0 ? Math.min(at, now) : now, trains: [...trains.values()] };
+  return { asOf: Math.min(at, now), trains: [...trains.values()] };
 }
 
 function readTrain(entity, now) {
@@ -50,13 +52,9 @@ function readTrain(entity, now) {
   if (!NUMBER.test(id) || !update || Number(entity.get(2)?.[0] ?? 0)) return null;
   const train = id.padStart(4, '0'), u = message(update), trip = message(u.get(1)[0]);
   const date = text(trip.get(3)), relation = Number(trip.get(4)?.[0] ?? 0);
-  const stops = (u.get(2) ?? []).map(message), how = s => Number(s.get(5)?.[0] ?? 0);
-  // CANCELED or DELETED, or SKIPPED at every stop
-  if (relation === 3 || relation === 7 || (stops.length && stops.every(s => how(s) === 1))) {
-    return entry(train, planned(train, date, now), 0, true, now);
-  }
-  const stop = stops.find(s => text(s.get(4)) === STATION);
-  if (!stop || how(stop) !== 0) return null;
+  if (relation === 3 || relation === 7) return entry(train, planned(train, date, now), 0, true, now); // CANCELED, DELETED
+  const stop = (u.get(2) ?? []).map(message).find(s => text(s.get(4)) === STATION);
+  if (!stop || Number(stop.get(5)?.[0] ?? 0) !== 0) return null; // SKIPPED or NO_DATA
   for (const f of [3, 2]) { // the departure, else the arrival
     const event = message(stop.get(f)?.[0] ?? new Uint8Array());
     const delay = event.get(1)?.[0], time = Number(event.get(2)?.[0] ?? 0) * 1000;

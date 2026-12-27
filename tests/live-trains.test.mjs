@@ -55,10 +55,10 @@ test('the answer has the fixed format, with the trains of the sample', async t =
   const r = relay(t), res = await r.start();
   assert.equal(res.status, 200);
   const train = (train, late, cancelled = false) => ({ train, day: '20261228', late, cancelled });
-  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 1074 passes, 6233 is too far ahead, 3863 is on another line.
+  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 1074 and 6219 skip the station, 6233 is too far ahead, 3863 is on another line.
   assert.deepEqual(res.json(), { asOf: '2026-12-28T13:05:20Z', trains: [
     train('6214', 240), train('6213', 0), train('6210', 1800), train('0212', -60), train('6215', 150), train('6227', 600),
-    train('6216', 0, true), train('6219', 0, true),
+    train('6216', 0, true),
   ] });
 });
 test('a train after midnight has the day before', () => {
@@ -98,9 +98,14 @@ test('a new token that never works counts as a failure too', async t => {
   for (let i = 0; i < 100; i++) { r.wait(30 * S); await r.visit(); }
   assert.deepEqual(r.asked, ['getToken', 'getTripUpdates', 'getToken', 'getTripUpdates']);
 });
+test('data from the future is refused', () => {
+  assert.throws(() => readFeed(sample('morning'), MORNING - 60 * MIN));
+});
 test('the last good answer stays for 10 minutes with its old time, then 503', async t => {
-  const r = relay(t), first = await r.start();
-  for (const bad of [() => { throw new Error('secret-upstream-text'); }, () => new Response('secret-upstream-text', { status: 503 }), () => new Response(sample('morning').subarray(0, 300)), () => new Response('')]) {
+  const r = relay(t), first = await r.start(), dated = sample('morning');
+  const undated = new Uint8Array([10, 5, 10, 3, ...Buffer.from('2.0'), ...dated.subarray(2 + dated[1])]);
+  assert.throws(() => readFeed(undated, MORNING), /no time/);
+  for (const bad of [() => { throw new Error('secret-upstream-text'); }, () => new Response('secret-upstream-text', { status: 503 }), () => new Response(sample('morning').subarray(0, 300)), () => new Response(undated), () => new Response('')]) {
     r.reply = bad; r.wait(30 * S); assert.equal((await r.visit()).body, first.body);
   }
   r.wait(Date.parse('2026-12-28T13:15:20Z') - Date.now()); assert.equal((await r.visit()).body, first.body);

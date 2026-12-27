@@ -30,7 +30,7 @@ entity { id: "1006" trip_update { trip { trip_id: "56" }
 entity { id: "6216" trip_update { trip { trip_id: "97" start_date: "20261228" schedule_relationship: CANCELED } } }
 # 10:02, cancelled tomorrow, not today
 entity { id: "6222" trip_update { trip { trip_id: "98" start_date: "20261229" schedule_relationship: CANCELED } } }
-# 09:06, every stop skipped
+# 09:06, every stop in the feed skipped
 entity { id: "6219" trip_update { trip { trip_id: "133" }
   stop_time_update { stop_id: "38081" schedule_relationship: SKIPPED }
   stop_time_update { stop_id: "38417" schedule_relationship: SKIPPED } } }
