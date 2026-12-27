@@ -68,6 +68,17 @@ test('a big mesh gets its collision part by part, where someone asks, and a hit 
   } finally { close(); }
 });
 
+test('glass holds the walker out, inside a building with rooms too; it is open only while no rooms are known', async () => {
+  const pane = { files: { 't_0_0.glb': glb({ materials: [{ name: 'Glass', extras: { glass: true } }], parts: [{ name: 'Pane', at: [0, 1, 0], size: [2, 2, 2] }] }) }, tiles: [{ file: 't_0_0.glb', center: [0, 0] }] };
+  const { app, world, close } = await campus(pane), out = new THREE.Vector3(), pushed = () => world.pushOut(new THREE.Vector3(1.2, 0.8, 0), new THREE.Vector3(1.2, 1.4, 0), 0.3, out.set(0, 0, 0));
+  const rooms = x => [{ building: 'b', y0: 0, y1: 3, levels: [{ y: 0, name: '1' }], ring: [[x - 9, -9], [x + 9, -9], [x + 9, 9], [x - 9, 9]] }];
+  try {
+    assert.ok(!pushed(), 'no rooms yet: nobody knows which building one can go into');
+    app.rooms = { volumes: rooms(0) }; assert.ok(pushed(), 'a partition between two rooms'); assert.ok(Math.abs(out.x - 0.1) < 1e-3, `out ${out.x}`);
+    app.rooms = { volumes: rooms(100) }; assert.ok(pushed(), 'the window of a shell');
+  } finally { close(); }
+});
+
 test('collision is built before a walker, not for one who flies or stands, and in idle time only once the view is still', async () => {
   const { app, world, close } = await campus({ ...lawn(), idle: false }), frames = (n, dx) => { for (let i = 0; i < n; i++) { app.camera.position.x += dx; app.emit('camera'); } };
   try {

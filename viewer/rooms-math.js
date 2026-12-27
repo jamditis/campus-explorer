@@ -146,9 +146,9 @@ export function roomPlaces(data) {
   }));
 }
 
-/** What a search looks through: rooms join the places only when the query has a digit. */
+/** What a search looks through: numbered rooms join the places only when the query has a digit; a room with a name is a place like the others. */
 export function searchPool(places, rooms, query) {
-  return /\d/.test(query ?? '') ? places.concat(rooms) : places;
+  return places.concat(/\d/.test(query ?? '') ? rooms : rooms.filter(r => !/\d/.test(r.number)));
 }
 
 /** Height to start walking from when walk mode starts: the storey the camera is on (orbit, fly), else none. */
