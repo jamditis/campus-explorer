@@ -160,10 +160,10 @@ def walkable(f, grid, lowest, blocks=None):
         mask = bytearray(a & b for a, b in zip(mask, on, strict=True))
     keep = [k["ring"] for k in f.get("keep_out", [])]
     for run in rooms.met_runs(f):  # the walls as the build makes them (ends carried on)
-        for piece in rooms.run_pieces(run, z, f["ceiling"], keep, f.get("inside")):
+        for piece in rooms.run_pieces(run, z, f["ceiling"], keep, rooms.shell(f)):
             if _blocks_body(piece["z0"], piece["z1"], z):
                 grid.block_segment(mask, piece["p"], piece["q"], piece["t"] / 2)
-        for leaf in rooms.leaves(run, z, keep, f.get("inside")):  # doors that stand open
+        for leaf in rooms.leaves(run, z, keep, rooms.shell(f)):  # doors that stand open
             grid.block_segment(mask, leaf["p"], leaf["q"], leaf["t"] / 2)
     for b in f.get("blocks", []) if blocks is None else blocks:
         if _blocks_body(b["z0"], b["z1"], z):

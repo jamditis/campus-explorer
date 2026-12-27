@@ -186,6 +186,11 @@ def standing(f, piece, reach=0.4):
     return out
 
 
+def pier_base(ring, proud):
+    """The ring of the dark base round a pier: its outline, `proud` metres further out."""
+    return geom.offset(ring, proud if geom.area(ring) < 0 else -proud, closed=True)
+
+
 def leaves(run, z0, keep_out=(), inside=None):
     """The leaves of a run's doors that stand open: an opening with `leaf` "left" or "right" (of
     the path) has one, hung on its first jamb and swung back square to the wall on that side; one
@@ -314,16 +319,22 @@ def _edges(ring):
     return list(zip(ring, ring[1:] + ring[:1], strict=True))
 
 
+def shell(f):
+    """The line the walls of a floor end at: the outer wall's own inner face and its glass (`shell`)
+    where the plan gives one, else its inner line `inside`."""
+    return f.get("shell") or f.get("inside")
+
+
 def met_runs(f, reach=MEET):
     """The floor's wall runs, each open end that stops short of what it points at carried on to it.
 
     An end of an open run (not a closed path, not inside a keep-out) is moved along its last
     segment to the first thing the ray meets: another run's centre line (only its pieces that
-    stand on the floor, so a door opening is passed by), the shell's inner line (`inside`), the
+    stand on the floor, so a door opening is passed by), the outer wall (`shell`), the
     edge of a pier, a block or a keep-out. It moves only when the clear gap (to the other wall's
     face) is under `reach`; a wider gap is a passage and stays."""
     keep = [k["ring"] for k in f.get("keep_out", [])]
-    inside = f.get("inside")
+    inside = shell(f)
     z = f["floor"]
     standing = [
         [

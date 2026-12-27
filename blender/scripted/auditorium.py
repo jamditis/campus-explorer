@@ -108,7 +108,7 @@ def _seats(w):
 def _sides(w, depth):
     """Three slanted bays a side, dark, with blades of light in stepped groups."""
     out = []
-    bays = ((0.0, 5.0), (5.0, 10.4), (10.8, depth - 2.2))
+    bays = ((0.0, 5.0), (5.0, 10.8), (10.8, depth - 2.2))
     for side in (-1, 1):
         for b, (d0, d1) in enumerate(bays):
             a, z = (w, d0), (w - 0.9, d1)

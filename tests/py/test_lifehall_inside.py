@@ -114,6 +114,26 @@ class Inside(unittest.TestCase):
         for u in (11.0, 12.35, 17.85, 21.15, 28.7):
             self.go((u, 11.5), (u, 15.0))
 
+    def test_the_south_rooms_end_at_a_wall_from_end_to_end(self):
+        """At the east end the room was open to the hollow behind it."""
+        south = [b for b in self.own if "row_S" in b[0] and b[2] < 140.0 < b[3]]
+        for k in range(249):
+            at = xy(9.95 + k * 0.1, 13.79)
+            self.assertTrue(any(geom.inside(b[1], *at) for b in south), k)
+
+    def test_the_lounge_shows_no_wall_of_life_hall(self):
+        """Life Hall's wall stands in the plane of the lounge's east wall: outside the College's
+        ring, so it took the light of the open air, a grey strip in the room."""
+        labels = {b["label"] for b in HALLS["blocks"]}
+        for k in range(11):
+            for step in range(100):
+                at = xy(31.5 + step * 0.01, 12.4 + k * 0.1)
+                here = {b[0] for b in self.bodies if b[2] < 139.5 < b[3] and geom.inside(b[1], *at)}
+                if here:
+                    break
+            self.assertTrue(here, k)
+            self.assertFalse(here & labels, (k, step, here))
+
     def test_every_room_is_on_the_college_s_graph(self):
         """A route to a studio leads through the College's own doors."""
         plan = json.loads((AREAS / "ccom" / "interior.json").read_text())

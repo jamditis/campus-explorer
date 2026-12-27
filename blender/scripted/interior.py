@@ -2,8 +2,9 @@
 glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
 A shut door is a wood leaf in a maroon frame; an open one too, or glass in a frame on a floor with
 `"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
-gets a dark base where its walls meet the floor. `rails` are glass guards (handrail.py), `writing`
-words on the walls (writing.py), `swing_doors` doors that open for the walker as an entrance's do.
+gets a dark base where its walls and piers meet the floor. `rails` are glass guards (handrail.py),
+`writing` words on the walls (writing.py), `swing_doors` doors that open for the walker as an
+entrance's do.
 
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
@@ -33,7 +34,7 @@ BARS = ("metal", "interior_6e1d22", "#6e1d22", 0.5)
 STEEL = ("metal", "interior_c9ccce", "#c9ccce", 0.35)
 # a floor's `skirting`: a dark base where its walls meet the floor (UNVERIFIED)
 SKIRT = ("paint", "interior_skirting", "#3a3633", 0.6)
-SKIRT_H, SKIRT_PROUD = 0.1, 0.015
+SKIRT_H, SKIRT_PROUD = 0.08, 0.015  # over the finished floor; before the wall
 BLOCK = {"stair": ("concrete", "interior_stair", "#b8b6b0", 0.85), "lift": WALL}
 # white lay-in tile, as in Joe's CCOM photos (#255); every interior floor gets one (UNVERIFIED)
 CEILING = ("plaster", "interior_ceiling", "#eceae5", 0.9)
@@ -69,7 +70,7 @@ def _skirt(f, piece):
     """A floor with `skirting`: a dark base along a wall piece that stands on the floor."""
     if not f.get("skirting"):
         return []
-    top = min(piece["z0"] + SKIRT_H, piece["z1"])
+    top = min(f.get("top", piece["z0"]) + SKIRT_H, piece["z1"])
     return [dict(s, t=s["t"] + 2 * SKIRT_PROUD, z1=top) for s in rooms.standing(f, piece)]
 
 
@@ -85,22 +86,22 @@ def _open_doors(b, f, run, keep):
     for o in painted:
         spec = ("paint", "interior_" + o["paint"][1:], o["paint"], 0.6)
         one = dict(run, openings=[o])
-        for leaf in rooms.leaves(one, z0, keep, f["inside"]):
+        for leaf in rooms.leaves(one, z0, keep, rooms.shell(f)):
             _boxes(b, [leaf], spec)
             _boxes(b, [rooms.knob(leaf)], STEEL)
-        for hole in rooms.door_frames(one, z0, keep, f["inside"]):
+        for hole in rooms.door_frames(one, z0, keep, rooms.shell(f)):
             _boxes(b, _frame(hole), spec)
     run = dict(run, openings=[o for o in run.get("openings", []) if o not in painted])
     wood = [o for o in run["openings"] if o.get("wood") or f.get("doors") != "glass"]
     glass = [o for o in run["openings"] if o not in wood]
     if run.get("glazed") and not run.get("bars"):  # a leaf of the same glass
-        _boxes(b, rooms.leaves(run, z0, keep, f["inside"]), GLASS)
+        _boxes(b, rooms.leaves(run, z0, keep, rooms.shell(f)), GLASS)
         wood = glass = []
-    _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, f["inside"]), DOOR)
-    for leaf in rooms.leaves(dict(run, openings=glass), z0, keep, f["inside"]):
+    _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, rooms.shell(f)), DOOR)
+    for leaf in rooms.leaves(dict(run, openings=glass), z0, keep, rooms.shell(f)):
         for pieces, spec in zip(rooms.glass_leaf(leaf), (GLASS, BARS, STEEL), strict=True):
             _boxes(b, pieces, spec)
-    for hole in rooms.door_frames(run, z0, keep, f["inside"]):
+    for hole in rooms.door_frames(run, z0, keep, rooms.shell(f)):
         _boxes(b, _frame(hole), FRAME)
 
 
@@ -178,7 +179,7 @@ def floor(f, ceiling=None):
         b = kit.Builder(f"SW_{f['name']}_{kind}_UNVERIFIED")
         m = _mat(GLASS if kind == "glazing" else WALL)
         for run in runs:
-            pieces = rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"])
+            pieces = rooms.run_pieces(run, f["floor"], f["ceiling"], keep, rooms.shell(f))
             if kind == "glazing":  # a shut door in it is glass too
                 parts = rooms.glass_wall(run, pieces, f["floor"])
                 for made, spec in zip(parts, (GLASS, BARS, WALL), strict=True):
@@ -228,6 +229,9 @@ def floor(f, ceiling=None):
         b = kit.Builder(f"SW_{f['name']}_piers_UNVERIFIED")
         for s in f["solids"]:
             _add(b, *rooms.prism(s["ring"], f["floor"], f["ceiling"]), _mat(WALL))
+            if f.get("skirting"):
+                base, top = rooms.pier_base(s["ring"], SKIRT_PROUD), f.get("top", f["floor"])
+                _add(b, *rooms.prism(base, f["floor"], top + SKIRT_H), _mat(SKIRT))
         out.append(b.finish(recalc=False))
     return out
 
