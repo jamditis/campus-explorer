@@ -57,14 +57,6 @@
    "colour": "#4d4139",
    "evidence": "aerial photographs of 2016 and 2017",
    "unverified": "its south edge lies in the shadow of the deck"
-  },
-  {
-   "name": "slab on the north lawn",
-   "kind": "concrete",
-   "ring": [[-83.446, 1084.836], [-80.988, 1083.116], [-79.554, 1085.164], [-82.012, 1086.884]],
-   "field": "lawn_west",
-   "layer": 5,
-   "evidence": "aerial photographs of 2016 and 2017"
   }
  ],
  "buildings": [

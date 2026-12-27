@@ -311,17 +311,6 @@
    "evidence": "NJ 2020 ortho"
   },
   {
-   "name": "st west pad",
-   "kind": "concrete",
-   "ring": [
-    [-45.5, 345.2],
-    [-43.5, 345.5],
-    [-43.5, 343.5],
-    [-45.5, 343.5]
-   ],
-   "evidence": "NJ 2020 ortho"
-  },
-  {
    "name": "st diagonal walk",
    "kind": "concrete",
    "ring": [
