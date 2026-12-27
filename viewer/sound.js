@@ -1,13 +1,20 @@
-// Ambient sound: opt-in looped field recordings (birds by day, insects after dark, traffic near streets, wind),
-// mixed by gain from the sun, the camera's height and its distance to the nearest street (viewer/sound-math.js).
+// Ambient sound, opt-in: field recordings and a few sounds made in the browser, mixed from the season, the sun, the
+// place and the walls round the visitor (viewer/sound-math.js). This module has the states, the loops and the way out:
+//   what sounds outdoors -> `outside` (a low-pass: walls) -> master; what sounds in the room -> `inside` -> master.
+// sound-life.js (single calls, trains) and sound-walk.js (footsteps, doors, the room's echo) load with the first start.
 // States and their changes: docs/STATE-MACHINES.md "Ambient sound". Sources and licences: viewer/sound/CREDITS.md.
-import { LAYERS, joinSeam, layerGains, loopBounds, roadDistance, streetSegments } from './sound-math.js';
+import { LAYERS, INDOORS, joinSeam, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls } from './sound-math.js';
+import { zonedParts } from './sun.js';
+import { dayOf } from './season-math.js';
 
 const KEY = 'campus-sound';
 const FADE = 0.25;      // seconds, time constant of a master fade in or out
 const GLIDE = 0.8;      // seconds, time constant of a layer gain change
 const MIX_MS = 250;     // at most this often the layer gains are worked out again
 const GROUND_MS = 500;  // and the ground under the camera looked up (fly mode)
+const IDLE_MS = 12000;   // a loop that nobody hears for this long stops (its sound stays in memory)
+const RETRY_MS = 60000; // a loop that did not load is asked for again after this
+const SPREAD = 0.7;      // each loop plays twice, half its length apart, this far to the left and to the right
 const GESTURES = ['pointerup', 'keydown', 'touchend'];
 
 /**
@@ -19,12 +26,13 @@ export function createSound(app) {
   let on = (() => { try { return localStorage.getItem(KEY) === 'on'; } catch { return false; } })();
   /** @type {'off'|'starting'|'playing'|'suspended'} */
   let state = 'off';
-  let ctx = null, master = null, loading = null, segs = new Float32Array(0);
-  const layerGain = {}, target = Object.fromEntries(LAYERS.map(k => [k, 0]));
+  let ctx = null, master = null, outside = null, wall = null, inside = null, loading = null, segs = new Float32Array(0);
+  let life = null, walk = null; // sound-life.js, sound-walk.js
+  const beds = {}, target = Object.fromEntries(LAYERS.map(k => [k, 0])); // beds: name -> { buf, gain, sources, quietAt, failedAt }
   let interrupted = false; // the browser suspended the context (a phone call, another app's audio)
   let selfSuspend = false; // the suspend under way is ours
   let filmQuiet = false;   // the film started while the sound was not playing: stay silent until it stops
-  let mixAt = 0, groundAt = 0, height = 30, road = Infinity, timer = 0;
+  let mixAt = 0, groundAt = 0, height = 30, road = Infinity, timer = 0, ready = false;
 
   const why = () => document.hidden ? 'tab hidden' : app.batteryLow ? 'low battery' : filmQuiet ? 'film' : interrupted ? 'interrupted' : null;
 
@@ -40,6 +48,7 @@ export function createSound(app) {
           : state === 'suspended' ? `Sound paused (${why() ?? 'paused'})` : 'Sound on. Turn off ambient sound';
   }
 
+  /** A file of viewer/sound/ as an audio buffer. */
   async function decode(name) {
     const opus = new Audio().canPlayType('audio/webm; codecs="opus"') !== '';
     for (const ext of opus ? ['webm', 'm4a'] : ['m4a']) {
@@ -56,20 +65,42 @@ export function createSound(app) {
     try { segs = streetSegments(await (await fetch('./viewer/paths.json')).json()); } catch { /* tried again at the next start */ }
   }
 
+  /** The loop `name`, loaded and running, silent. */
+  async function open(name) {
+    const bed = beds[name] ??= { buf: null, gain: null, sources: [], quietAt: 0, failedAt: -Infinity, coming: null };
+    if (!bed.buf) {
+      bed.coming ??= decode(name).finally(() => { bed.coming = null; });
+      const buf = await bed.coming;
+      if (!bed.buf) {
+        bed.bounds = loopBounds(buf.getChannelData(0));
+        for (let ch = 0; ch < buf.numberOfChannels; ch++) joinSeam(buf.getChannelData(ch), bed.bounds);
+        bed.buf = buf;
+      }
+    }
+    if (bed.gain) return;
+    const { start, end } = bed.bounds, from = start / bed.buf.sampleRate, to = end / bed.buf.sampleRate, wide = !!ctx.createStereoPanner;
+    bed.gain = ctx.createGain(); bed.gain.gain.value = 0; bed.quietAt = 0;
+    bed.gain.connect(INDOORS.includes(name) ? inside : outside);
+    for (const side of wide ? [-1, 1] : [0]) {
+      const src = ctx.createBufferSource(); src.buffer = bed.buf; src.loop = true; src.loopStart = from; src.loopEnd = to;
+      if (side) { const pan = ctx.createStereoPanner(); pan.pan.value = side * SPREAD; src.connect(pan).connect(bed.gain); } else src.connect(bed.gain);
+      src.start(0, side > 0 ? (from + to) / 2 : from);
+      bed.sources.push(src);
+    }
+  }
+  function close(bed) { for (const s of bed.sources) { s.stop(); s.disconnect(); } bed.sources = []; bed.gain.disconnect(); bed.gain = null; }
+
+  /** The loops the mix asks for now, then the parts that need the campus round them. */
   async function load() {
     loadStreets();
-    const buffers = await Promise.all(LAYERS.map(decode));
-    LAYERS.forEach((name, i) => {
-      const buf = buffers[i], bounds = loopBounds(buf.getChannelData(0)), { start, end } = bounds;
-      for (let ch = 0; ch < buf.numberOfChannels; ch++) joinSeam(buf.getChannelData(ch), bounds);
-      const src = ctx.createBufferSource(), g = ctx.createGain();
-      src.buffer = buf; src.loop = true;
-      src.loopStart = start / buf.sampleRate; src.loopEnd = end / buf.sampleRate;
-      g.gain.value = 0;
-      src.connect(g).connect(master);
-      src.start(0, src.loopStart);
-      layerGain[name] = g;
-    });
+    mix(true);
+    await Promise.all(LAYERS.filter(k => target[k] > 0.005).map(open));
+    ready = true;
+    Promise.all([import('./sound-life.js'), import('./sound-walk.js')]).then(([a, b]) => {
+      const bus = { ctx, outside, inside, decode, get playing() { return state === 'playing'; }, get height() { return height; } };
+      walk = b.createSoundWalk(app, bus); bus.echo = walk.echo; life = a.createSoundLife(app, bus);
+      mix(true);
+    }).catch(e => console.warn('sound:', e));
   }
 
   /** Create the context and start loading. Called inside a user gesture (autoplay rules). */
@@ -79,6 +110,9 @@ export function createSound(app) {
       if (!AC) { on = false; save(); render(); app.toast('This browser cannot play sound'); return; }
       ctx = new AC();
       master = ctx.createGain(); master.gain.value = 0; master.connect(ctx.destination);
+      outside = ctx.createBiquadFilter(); outside.type = 'lowpass'; outside.frequency.value = 20000; outside.Q.value = 0.3;
+      wall = ctx.createGain(); outside.connect(wall).connect(master);
+      inside = ctx.createGain(); inside.connect(master);
       ctx.addEventListener('statechange', onContextState);
     }
     ctx.resume().catch(() => {});
@@ -106,7 +140,7 @@ export function createSound(app) {
   /** Move between playing and suspended from the current facts. */
   function sync() {
     if (!ctx || state === 'off' || !on) return;
-    if (state === 'starting' && !Object.keys(layerGain).length) return;
+    if (state === 'starting' && !ready) return;
     if (why()) {
       if (state !== 'suspended') { state = 'suspended'; fadeTo(0); quietThenSuspend(() => state === 'suspended'); }
     } else if (state !== 'playing') {
@@ -132,7 +166,7 @@ export function createSound(app) {
 
   /** Work out the layer gains for the camera and the sun, and glide to them. */
   function mix(force = false) {
-    if (!ctx || !Object.keys(layerGain).length) return;
+    if (!ctx) return;
     const now = performance.now();
     if (!force && now - mixAt < MIX_MS) return;
     mixAt = now;
@@ -147,10 +181,31 @@ export function createSound(app) {
       if (y != null) height = c.y - y;
     }
     road = roadDistance(c.x, c.z, segs);
-    Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road }));
+    const p = zonedParts(app.time?.date ?? new Date()), day = dayOf(p.month, p.day), room = walk?.room(force) ?? null;
+    Object.assign(target, layerGains({ elevation: app.sun?.elevation ?? 30, height, road, day, pond: pondDistance(c.x, c.z) }));
     const w = app.weather?.state.s; // the weather's share of each layer: all 1 when clear
-    if (w) { target.birds *= w.birdS; target.insects *= w.bugS; target.traffic *= w.roadS; target.wind = Math.min(1, target.wind * w.windS); }
-    for (const k of LAYERS) layerGain[k].gain.setTargetAtTime(target[k], ctx.currentTime, force ? 0.05 : GLIDE);
+    if (w) {
+      for (const k of ['birds', 'spring', 'winter']) target[k] *= w.birdS;
+      for (const k of ['cicadas', 'insects', 'crickets', 'peepers']) target[k] *= w.bugS;
+      target.traffic *= w.roadS;
+      for (const k of ['leaves', 'dry', 'wind']) target[k] = Math.min(1, target[k] * w.windS);
+    }
+    const { hall, lobby } = indoorGains({ indoors: !!room?.indoors, area: room?.area, hour: p.hour + p.minute / 60, weekday: new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay() });
+    target.hall = hall; target.lobby = lobby;
+    const glide = force ? 0.05 : GLIDE, behind = throughWalls(room?.muffled ?? 0);
+    wall.gain.setTargetAtTime(behind.gain, ctx.currentTime, force ? 0.05 : 0.25);
+    outside.frequency.setTargetAtTime(behind.hertz, ctx.currentTime, force ? 0.05 : 0.25);
+    for (const k of LAYERS) {
+      const bed = beds[k], on = target[k] > 0.005;
+      if (bed?.gain) {
+        bed.gain.gain.setTargetAtTime(on ? target[k] : 0, ctx.currentTime, glide);
+        if (on) bed.quietAt = 0;
+        else if (!bed.quietAt) bed.quietAt = now;
+        else if (now - bed.quietAt > IDLE_MS) close(bed);
+      } else if (on && ready && !(bed?.coming) && now - (bed?.failedAt ?? -Infinity) > RETRY_MS) {
+        open(k).then(() => mix(), e => { beds[k].failedAt = performance.now(); console.warn('sound:', e); });
+      }
+    }
   }
 
   function toggle() {
@@ -176,13 +231,18 @@ export function createSound(app) {
     get state() { return state; },
     get on() { return on; },
     toggle,
-    /** The audio context and the master gain, once started: other modules' sounds (finds.js) follow its fades. */
-    get context() { return ctx; }, get output() { return master; },
+    /** The audio context and the way in for what sounds outdoors, once started: other modules' sounds (finds.js, weather-sound.js) follow its fades and walls. */
+    get context() { return ctx; }, get output() { return outside; },
+    /** Whether the walker is in a room, where the walls already dull what is outside (weather-sound.js). */
+    get indoors() { return !!walk?.last.indoors; },
+    /** The walker's own sounds (finds-moments.js gives the amphitheatre's echo to them). */
+    get walk() { return walk; }, get life() { return life; },
     /** The numbers behind the mix, for tests and the headless proof. */
     readout() {
       return {
         state, context: ctx?.state ?? null, master: master?.gain.value ?? 0, why: why(), height, road,
-        target: { ...target }, gains: Object.fromEntries(LAYERS.map(k => [k, layerGain[k]?.gain.value ?? 0])),
+        target: { ...target }, gains: Object.fromEntries(LAYERS.map(k => [k, beds[k]?.gain?.gain.value ?? 0])),
+        wall: { gain: wall?.gain.value ?? 1, hertz: outside?.frequency.value ?? 20000 }, room: walk ? { ...walk.last } : null, calls: life?.heard ?? [], steps: walk?.steps ?? 0,
       };
     },
   };

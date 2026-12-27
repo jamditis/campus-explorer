@@ -1377,7 +1377,7 @@ forever. A hidden tab stops it.
 
 ## Finds
 
-`viewer/finds.js` loads once, after `scene:ready` (`app.js`), with its data `viewer/finds.json`: 12 to 16 real places, each with a short line of text stated by the source links beside it (`finds-math.js` drops a find without an https source) and a one-line hint. In walk mode a find is met within its radius `r` and left at 1.4 times it, or 12 m past it for a wide one (so a plaque does not follow the walker down the next path); where circles overlap, the find nearest in radii (distance over radius) takes over once it is 0.15 radii nearer than the current one, so Chapin Hall is met at its door though Cole Hall's circle reaches it, and the red hawk statue inside Cole Hall's circle at its spot; a quiet plaque shows its line and first source while you stand there (on a phone above the touch Jump button, and after 20 s only its title and any live line, so the ground ahead stays clear; the notebook keeps the text). The plaque's × (or Escape) closes it for that place until the page reloads, and "Show notes at places" (in the notebook and under More, kept on the device as `campus-finds-notes`) turns plaques off altogether; either way finds are still met and saved. The check runs on `camera` and `mode` events only, and while every find is far it waits as long as a fast walker (8 m/s) needs to reach the nearest one, so nothing runs far from them. Found ids are kept in `localStorage` (`campus-finds`) on the device; the notebook icon beside the sound button, shown from the first find on, lists them with their sources and gives the hint of the nearest one not yet found. Seven finds have a moment made for the place (`viewer/finds-moments.js`); each runs only while the walker stands at its find and stops when they leave. Every sound is synthesised in the browser and goes through the ambient sound's master gain, so it is silent until the sound is on and follows its fades and pauses; it joins in if the sound is turned on while you stand there. `bell` (Cole Hall): one soft strike on arrival. `piano` (Chapin Hall): scales and broken chords practised behind a window, 9 AM to 9 PM Montclair time. `footsteps` (the amphitheatre): a step for every 0.75 m walked, with a slap-back echo off the tiers. `field-night` (Sprague Field): at dusk (`duskLevel`, the sun below 4°) the model's light-pole heads glow (found by name in the scene, one `Points` draw call) and a warm pool lies on the turf (one draw call), with a crowd's murmur. `rink` (the ice arena): skates and a puck, muffled by the walls. `hawk` (the TV Tower): a hawk shape circles 25 m up on a 70 m circle for a minute, low enough to show in a level walk view (one draw call, not with reduced motion or on the lite profile), and its call. `train` (the station): a line on the plaque gives the next train by NJ Transit's weekday timetable (in `finds.json`, effective December 6, 2026; Montclair time on the device's clock); on Saturday, Sunday and the twelve holidays NJ Transit names for its holiday schedule (`railHoliday`) that timetable does not run, so the line is left out unless a train of last night's service is still due, and a train is heard coming in, standing and leaving when one is due. No moment uses a recording.
+`viewer/finds.js` loads once, after `scene:ready` (`app.js`), with its data `viewer/finds.json`: 12 to 16 real places, each with a short line of text stated by the source links beside it (`finds-math.js` drops a find without an https source) and a one-line hint. In walk mode a find is met within its radius `r` and left at 1.4 times it, or 12 m past it for a wide one (so a plaque does not follow the walker down the next path); where circles overlap, the find nearest in radii (distance over radius) takes over once it is 0.15 radii nearer than the current one, so Chapin Hall is met at its door though Cole Hall's circle reaches it, and the red hawk statue inside Cole Hall's circle at its spot; a quiet plaque shows its line and first source while you stand there (on a phone above the touch Jump button, and after 20 s only its title and any live line, so the ground ahead stays clear; the notebook keeps the text). The plaque's × (or Escape) closes it for that place until the page reloads, and "Show notes at places" (in the notebook and under More, kept on the device as `campus-finds-notes`) turns plaques off altogether; either way finds are still met and saved. The check runs on `camera` and `mode` events only, and while every find is far it waits as long as a fast walker (8 m/s) needs to reach the nearest one, so nothing runs far from them. Found ids are kept in `localStorage` (`campus-finds`) on the device; the notebook icon beside the sound button, shown from the first find on, lists them with their sources and gives the hint of the nearest one not yet found. Seven finds have a moment made for the place (`viewer/finds-moments.js`); each runs only while the walker stands at its find and stops when they leave. Every sound of a moment is synthesised in the browser and goes through the ambient sound's way out, so it is silent until the sound is on and follows its fades and pauses; it joins in if the sound is turned on while you stand there. `bell` (Cole Hall): one soft strike on arrival. `piano` (Chapin Hall): scales and broken chords practised behind a window, 9 AM to 9 PM Montclair time. `footsteps` (the amphitheatre): the walker's own steps (`viewer/sound-walk.js`) get a slap-back echo off the tiers. `field-night` (Sprague Field): at dusk (`duskLevel`, the sun below 4°) the model's light-pole heads glow (found by name in the scene, one `Points` draw call) and a warm pool lies on the turf (one draw call), with a crowd's murmur. `rink` (the ice arena): skates and a puck, muffled by the walls. `hawk` (the TV Tower): a hawk shape circles 25 m up on a 70 m circle for a minute, low enough to show in a level walk view (one draw call, not with reduced motion or on the lite profile), and its call. `train` (the station): a line on the plaque gives the next train by NJ Transit's weekday timetable (in `finds.json`, effective December 6, 2026; Montclair time on the device's clock); on Saturday, Sunday and the twelve holidays NJ Transit names for its holiday schedule (`railHoliday`) that timetable does not run, so the line is left out unless a train of last night's service is still due. The trains themselves sound wherever they run ("Ambient sound"). No moment uses a recording.
 
 `viewer/finds-art.js` adds what two plaques point at that the tiles lack, from `finds.json` `art`: Secret Totem (one mesh, about 800 triangles, from the artist's dimensions; its spot UNVERIFIED) and 35 painted rocks from the university's Campus Rocks map near the Student Center and the Diner (one mesh per 160 m square, 720 to 1,620 triangles a rock: an angular boulder cut by flat faces, `finds-math.js` `rockShape`, as three photographs show them, with bare stone at the foot and in worn patches; each leans with the slope and is sunk until no part of its foot is over the ground). Each stands on the ground once the tile under it is in, and is stood again if that tile had failed its retries and comes in later; the walker collides with both (`world.addSolid`). Visitors never read UNVERIFIED or other working words: the totem's plaque says its spot is approximate and the quarry's that the rocks' sizes are; the word itself is in `finds.json` (`art.about`) and the mesh names.
 
@@ -1400,24 +1400,50 @@ forever. A hidden tab stops it.
 
 ## Ambient sound
 
-`viewer/sound.js` plays ambient sound behind the speaker button at the top. It is off by default; the choice is
-kept in localStorage. Four mono loops of public-domain field recordings (`viewer/sound/CREDITS.md`) run at once
-through one AudioContext, each through its own gain node, and the mix moves by gain only:
+`viewer/sound.js` plays the campus's sound behind the speaker button at the top. It is off by default; the choice is
+kept in localStorage. Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
+low-pass filter and a gain that stand for the walls, and what sounds in the room through `inside`.
 
-- birds by day, from civil dawn (sun 6 degrees under the horizon) to full at 4 degrees up;
-- insects after dark, from the sun 10 degrees under the horizon, fading out as it reaches the horizon, so the two
-  overlap at dusk;
-- both fade as the camera rises, full at 40 m over the ground and gone at 400 m;
-- traffic: a faint hum everywhere that rises within about 100 m of a street (inverse distance from the camera to
-  the nearest street segment of `viewer/paths.json`, the camera's height counted in), half as loud at night;
-- wind under everything, louder high up.
+**Loops** (public-domain field recordings, `viewer/sound/CREDITS.md`). `layerGains` in `viewer/sound-math.js` sets each
+loop's gain from the day of the year, the sun, the height and the place; `season` holds the days (UNVERIFIED, set from
+what these animals do in New Jersey, not measured on the campus):
 
-The gains follow the sun of the time shown, so the film's clock moves them too. `layerGains` in
-`viewer/sound-math.js` holds the numbers. The gains are worked out again on a camera move (at most four times a
-second, and once a second while the sound plays so the last move counts; the height over the orbit target in orbit, eye height in walk, and over the built collision under the camera, twice a second, in fly) and on a new sun position, and glide to
-the new value. The browser loads one format: Opus in WebM where it plays it, else AAC (Safari on iOS); if
-decoding the Opus file fails it falls back to AAC. Each loop repeats between `loopBounds`, which skips the silence
-an encoder adds at either end, and `joinSeam` ramps its last 256 samples to meet its first (no click at the join).
+| Loop | When |
+|---|---|
+| `spring`, `birds`, `winter` | by day; most at sunrise (`birds`); April and May, spring to autumn, November to March |
+| `cicadas` | July to September, most in the heat of the afternoon |
+| `insects`, `crickets` | after dark, summer and to October |
+| `peepers` | spring nights, loud at the two ponds (`PONDS`), faint elsewhere |
+| `leaves`, `dry` | trees in leaf; dry leaves in autumn; more in wind |
+| `traffic` | a faint hum everywhere that rises within about 100 m of a street (`viewer/paths.json`), half as loud at night |
+| `wind` | under everything, louder high up |
+| `hall`, `lobby` | indoors, while the buildings are open; the crowd only in a large room, fewer at weekends |
+
+Animals fade as the camera rises, full at 40 m over the ground and gone at 400 m. The weather's shares apply on top.
+A loop is fetched the first time its gain is over 0.005 and stops 12 s after it falls under that. It plays twice, half
+its length apart, to the left and to the right.
+
+**Single calls** (`viewer/sound-life.js`): a robin, a song sparrow, a jay, a crow, a flicker, a killdeer, red-winged
+blackbirds at the ponds, geese overhead, an owl on winter nights. `callsNow` lists what can be heard now and `callGap`
+says when the next comes. A call comes from a real tree near the visitor (`app.treesNear`) through a panner, so it has a
+direction and a distance. The nearest running train within 900 m is heard from where it is, and one that slows into the
+station with its bell and brakes.
+
+**The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
+0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
+door; a deck or a canopy counts by how closed its sides are. The room's size and floor choose the echo (`echoOf`). Steps
+sound of the ground the foot meets (`surfaceOf`: stone, wet stone, hall floor, wood, carpet, grass, gravel, snow), and
+entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
+
+All levels are UNVERIFIED: set by meter from the recordings, not measured on the campus.
+
+The gains follow the sun and the date of the time shown, so the film's clock moves them too. They are worked out again on
+a camera move (at most four times a second, and once a second while the sound plays so the last move counts; the height
+over the orbit target in orbit, eye height in walk, and over the built collision under the camera, twice a second, in
+fly) and on a new sun position, and glide to the new value. The browser loads one format: Opus in WebM where it plays it,
+else AAC (Safari on iOS); if decoding the Opus file fails it falls back to AAC. Each loop repeats between `loopBounds`,
+which skips the silence an encoder adds at either end, and `joinSeam` ramps its last 256 samples to meet its first (no
+click at the join).
 
 Autoplay rules: the AudioContext is created only on a tap or key. With the saved choice on, the sound starts at
 the first tap or key on the page. A hidden tab, a low battery (the sway rule), and a browser interruption (a phone

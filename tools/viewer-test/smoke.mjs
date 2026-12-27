@@ -114,11 +114,13 @@ try {
       return r;
     };
     // 6 m off the street east of Kasser Theater, 1 pm; a lawn in the same tile square (?tiles=3 loads only that one), 11 pm
-    const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-09-22T13:00:00-04:00');
+    const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-05-22T13:00:00-04:00');
     assert.equal(day.context, 'running');
-    assert.ok(day.gains.birds > 0.4 && day.gains.insects < 0.01 && day.gains.traffic > 0.3, 'day mix');
+    assert.ok(day.gains.birds > 0.25 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.3, 'day mix in May');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    assert.ok(night.gains.insects > 0.4 && night.gains.birds < 0.01 && night.gains.traffic < day.gains.traffic, 'night mix');
+    await page.waitForFunction(() => window.__campus.app.sound.readout().gains.insects > 0.25, null, { timeout: 60000 }); // the night's loops load when night comes
+    const late = await app(() => window.__campus.app.sound.readout().gains);
+    assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.gains.traffic < day.gains.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
     await page.waitForFunction(() => window.__campus.app.sound.readout().context === 'suspended');
     console.log(`     hidden tab: ${JSON.stringify(await app(() => window.__campus.app.sound.readout()))}`);

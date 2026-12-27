@@ -2,7 +2,7 @@
 // in the browser, played through the ambient sound's master gain (viewer/sound.js), so it is silent until the sound
 // is on and follows its fades and pauses. A moment runs only while the walker stands at its find; `start` returns
 // the function that ends it. Motion is left out with reduced motion; the hawk shape is left out on the lite profile.
-import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, stepLength, clusterTops, montclairClock, nextTrain, trainLine } from './finds-math.js';
+import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, clusterTops, montclairClock, nextTrain, trainLine } from './finds-math.js';
 
 const TICK_MS = 250;
 
@@ -110,28 +110,16 @@ export function createMoments(app) {
     }, () => retire(bus));
   }
 
-  // ---- the amphitheatre: your footsteps come back off the stone tiers ----
+  // ---- the amphitheatre: your footsteps (sound-walk.js) come back off the stone tiers, with a darker tail ----
   function footsteps() {
-    let bus = null, echo = [], last = null, walked = 0;
+    let steps = null, echo = [];
     return loop(a => {
-      if (!a) return;
-      if (!bus) {
-        // dry steps, and a short slap-back from the tiers with a darker tail
-        bus = chain(a.ctx, a.out, 0.5);
-        const delay = a.ctx.createDelay(1), fb = a.ctx.createGain(), wet = chain(a.ctx, a.out, 0.55, [['lowpass', 2400]]);
-        delay.delayTime.value = 0.19; fb.gain.value = 0.32;
-        bus.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet);
-        echo = [delay, fb, wet];
-      }
-      const p = app.player.focus;
-      if (last && app.player.grounded) walked += Math.hypot(p.x - last.x, p.z - last.z);
-      last = { x: p.x, z: p.z };
-      const stride = stepLength();
-      // a runner covers about 1.75 m in a tick: every whole stride is a step, spread over the next tick
-      const steps = Math.min(4, Math.floor(walked / stride));
-      walked %= stride; // strides past the cap (after a pause in the sound) are dropped, not played later
-      for (let i = 0; i < steps; i++) burst(a.ctx, bus, a.ctx.currentTime + 0.02 + i * 0.25 / steps, { level: 0.45, dur: 0.06, filters: [['highpass', 180], ['lowpass', 1500]] });
-    }, () => retire(bus, echo));
+      if (!a || steps || !app.sound.walk) return;
+      const delay = a.ctx.createDelay(1), fb = a.ctx.createGain(), wet = chain(a.ctx, a.out, 0.55, [['lowpass', 2400]]);
+      delay.delayTime.value = 0.19; fb.gain.value = 0.32;
+      steps = app.sound.walk.out; steps.connect(delay); delay.connect(fb).connect(delay); delay.connect(wet);
+      echo = [wet, delay, fb];
+    }, () => { if (!steps) return; steps.disconnect(echo[1]); retire(echo[0], echo.slice(1)); });
   }
 
   // ---- Sprague Field at dusk: the field lights come on and a crowd murmurs ----
@@ -239,36 +227,13 @@ export function createMoments(app) {
 
   // ---- the station: the next train by the real timetable, and a train that pulls in when one is due ----
   function train(f, ui) {
-    let lineAt = 0, heard = null;
-    const sounds = []; // two trains can be due a minute apart (4:17 and 4:18 PM)
+    let lineAt = 0;
     return loop((a, now) => {
       if (now < lineAt) return;
       lineAt = now + 5000;
       const clock = app.trains?.clock() ?? montclairClock(new Date()), next = nextTrain(f.timetable, clock);
-      ui.line(trainLine(next, clock.day, clock.date));
-      // a train due within the minute: hear it come in, stand and go (once per train)
-      if (a && next && next.wait <= 1 && heard !== next.clock) { heard = next.clock; sounds.push(trainSound(a)); }
-    }, () => { for (const t of sounds) retire(t.bus, [], t.sources); }); // walking off fades every train out
-  }
-  /** A train coming in, standing and leaving, on its own bus: returns the bus and its sources so leaving can end it. */
-  function trainSound(a) {
-    const { ctx } = a, t = ctx.currentTime, out = chain(ctx, a.out, 1), sources = [];
-    const rumble = chain(ctx, out, 0, [['lowpass', 160]]), clatter = chain(ctx, out, 0, [['bandpass', 420, 1.2]]);
-    const r = noiseSource(ctx), c = noiseSource(ctx);
-    r.connect(rumble); c.connect(clatter); r.start(t); c.start(t); sources.push(r, c);
-    // in over 25 s, brakes, a stand of 30 s at the platform, out over 25 s
-    rumble.gain.setValueAtTime(0, t); rumble.gain.linearRampToValueAtTime(0.5, t + 25); rumble.gain.linearRampToValueAtTime(0.12, t + 30);
-    rumble.gain.linearRampToValueAtTime(0.12, t + 58); rumble.gain.linearRampToValueAtTime(0.45, t + 66); rumble.gain.linearRampToValueAtTime(0, t + 85);
-    clatter.gain.setValueAtTime(0, t); clatter.gain.linearRampToValueAtTime(0.06, t + 24); clatter.gain.linearRampToValueAtTime(0, t + 30);
-    clatter.gain.setValueAtTime(0, t + 60); clatter.gain.linearRampToValueAtTime(0.05, t + 68); clatter.gain.linearRampToValueAtTime(0, t + 85);
-    for (const fq of [2950, 3610]) { // the brakes' squeal as it stops
-      const o = ctx.createOscillator(), g = chain(ctx, out, 0);
-      o.frequency.value = fq; o.connect(g);
-      g.gain.setValueAtTime(0, t + 25); g.gain.linearRampToValueAtTime(0.012, t + 26.5); g.gain.linearRampToValueAtTime(0, t + 29.5);
-      o.start(t + 25); o.stop(t + 30); sources.push(o);
-    }
-    r.stop(t + 86); c.stop(t + 86);
-    return { bus: out, sources };
+      ui.line(trainLine(next, clock.day, clock.date)); // the train itself is heard where it runs (sound-life.js)
+    });
   }
 
   // ---- helpers ----

@@ -1,10 +1,12 @@
 # Ambient sound: sources and licences
 
-The viewer's ambient sound (`viewer/sound.js`) plays four loops cut from field recordings made by people with
-microphones. Every recording is in the public domain: the Public Domain Mark 1.0, chosen by the uploader on
+The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`) plays loops and single calls cut from field
+recordings made by people with microphones. Every recording is in the public domain: the Public Domain Mark 1.0, chosen by the uploader on
 radio aporee ::: maps and kept on the Internet Archive, or a work of the US government. None needs a credit;
-they are credited here anyway. Each licence was checked on the item's own page on 2026-11-29, the day the files
-were fetched.
+they are credited here anyway. Each licence was checked on the item's own page on the day the file
+was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-27 for all others.
+
+## Loops
 
 | File | Recording | Recordist (as listed) | Source | Licence |
 |---|---|---|---|---|
@@ -12,30 +14,56 @@ were fetched.
 | `insects` | "Downe, NJ, USA - night field crossing" (2016-08-22, 9:30 pm), file `16082202mp3.mp3`, 434 to 461 s | soma611 | https://archive.org/details/aporee_33186_38154 | Public Domain Mark 1.0 |
 | `traffic` | "Lithuania, the hum of highway" (2020-04-18), file `birdswithdistantroad.flac`, 148 to 175 s | alas23/sala | https://archive.org/details/aporee_48508_55214 | Public Domain Mark 1.0 |
 | `wind` | "Soundscape - Lower Geyser Basin (Strong Wind)", Yellowstone National Park Sound Library (2015-03-21), file `03-Soundscape---Lower-Geyser-Basin-Strong-Wind.mp3`, 170 to 197 s | NPS / Peter Comley | https://archive.org/details/nps-yell-sounds-soundscapes | Public domain, work of the US government (17 U.S.C. 105) |
+| `spring` | spring peepers' pond and song birds: "Mount Tabor, New Jersey 07878 - Pond Life" (2020-04-08), file `PondLife.flac`, 35.4 to 72.4 s | nlowrey | https://archive.org/details/aporee_50393_57477 | Public Domain Mark 1.0 |
+| `cicadas` | cicadas: "6103B Falls Rd, Baltimore - Sounds of the Forest" (2023-09-13), file `STE00320230913210415.flac`, 20 to 42 s | zjiang02 | https://archive.org/details/aporee_61614_70865 | Public Domain Mark 1.0 |
+| `crickets` | crickets of late summer: "179 N 8th St, Brooklyn, New York - 1071 cicadas and sirens" (2023-09-04), file `1071ABNEWYORKcicadasandsirenson230904labourdayat0230.flac`, 9.5 to 33.5 s | Piotrek Zyla | https://archive.org/details/aporee_63701_73371 | Public Domain Mark 1.0 |
+| `peepers` | spring frogs at night: "Commercial Township, NJ, USA - spring frogs" (2007-03-17), file `03Track3leospeepers.mp3`, 25.2 to 38.8 s | soma611 | https://archive.org/details/aporee_27503_31706 | Public Domain Mark 1.0 |
+| `winter` | a wood in fresh snow: "Vassar College, Poughkeepsie - Vassar Farm, fresh snow, sunny afternoon, sounds in the woods" (2015-02-22), file `VassarFarm1230Feb222015FreshSnowSunnyAfternoon.mp3`, 19.5 to 53.5 s | jochenette | https://archive.org/details/aporee_27276_31427 | Public Domain Mark 1.0 |
+| `leaves` | leaves in the wind: "CM1152, 7000, Portugal - Poplar leaves in the wind" (2017-08-22), file `HPChouposdacharcadavinha21ago17.mp3`, 62.5 to 82.5 s | evoralocaltours | https://archive.org/details/aporee_37709_43165 | Public Domain Mark 1.0 |
+| `dry` | dry leaves: "Lithuania, Utena, dried leaves" (2013-03-16), file `lapai1450.mp3`, 10 to 32 s | alas23/sala | https://archive.org/details/aporee_16988_19781 | Public Domain Mark 1.0 |
+| `hall` | a quiet public hall: "Stauffer Library - Stauffer Library, Lobby" (2018-03-20), file `ZOOM230001.flac`, 25.5 to 61.5 s | ecology | https://archive.org/details/aporee_39541_45194 | Public Domain Mark 1.0 |
+| `lobby` | people in an arts building's lobby: "Baker Arts Center Lobby, Muhlenberg College, Allentown - CA Galleria, concert intermission" (2014-12-01), file `CAgalleriaAcapellaholidayconcertintermission.flac`, 72 to 100 s | Jared Loeb | https://archive.org/details/aporee_16652_30316 | Public Domain Mark 1.0 |
+| `train` | a train that passes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 344.4 to 350 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
+
+## Single calls and noises
+
+One file holds all takes of a name; `clips.json` says where each take is.
+
+| File | Recording | Recordist (as listed) | Source | Licence |
+|---|---|---|---|---|
+| `robin` | American robin: National Park Service sound clip `yell-YELLAMRO20160506SM3.mp3`, 7.8 to 13.9 s, 18 to 23.3 s, 26.3 to 34 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `sparrow` | song sparrow: "Mount Tabor, New Jersey 07878 - Pond Life" (2020-04-08), file `PondLife.flac`, 40.8 to 44.7 s, 52.2 to 56 s, 61.1 to 64.2 s | nlowrey | https://archive.org/details/aporee_50393_57477 | Public Domain Mark 1.0 |
+| `jay` | blue jay: "Upper Deerfield Township, NJ, USA - park drive" (2016-12-04), file `lakeside.mp3`, 92.7 to 94.8 s, 100.5 to 102.8 s, 107.1 to 109.9 s | soma611 | https://archive.org/details/aporee_34263_39390 | Public Domain Mark 1.0 |
+| `crow` | American crow: "South Hill, NY, USA - Creek with crows" (2021-10-20), file `OUTRO024.mp3`, 10.9 to 12.4 s | eperkins1 | https://archive.org/details/aporee_54704_62561 | Public Domain Mark 1.0 |
+| `redwing` | red-winged blackbird: National Park Service sound clip `yell-YELLredwingedblackbird20150427.mp3`, 4.7 to 6 s, 9.7 to 10.8 s, 16 to 17.8 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `geese` | Canada geese: National Park Service sound clip `yell-YELLCAGE20160914T04ms.mp3`, 8.3 to 16.9 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `flicker` | northern flicker: National Park Service sound clip `nri-NorthernFlickerYOSE.mp3`, 0.1 to 4.1 s | National Park Service | https://www.nps.gov/subjects/sound/gallery.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `killdeer` | killdeer: National Park Service sound clip `nri-KILLDEER1.mp3`, 0.05 to 3.45 s | National Park Service | https://www.nps.gov/subjects/sound/gallery.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `owl` | great horned owl: "Commercial Township, NJ, USA - night field crossing ll" (2016-09-28), file `16092802.mp3`, 88.8 to 91.8 s, 205.7 to 208.3 s | soma611 | https://archive.org/details/aporee_33635_38699 | Public Domain Mark 1.0 |
+| `arrival` | a train that comes in, bell and brakes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 333 to 358 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
+| `snow` | steps in snow: "Muhlenberg College Hillel, Allentown - Walking through snow on Chew Street" (2014-11-30), file `snowwalkchewstreet.flac`, 37 to 55 s | brandan.skahill | https://archive.org/details/aporee_26153_30236 | Public Domain Mark 1.0 |
+| `door` | an entrance's double door, three times open and three times shut: "Südviertel, Essen - essen, museum folkwang, entry, double door" (2014-04-26), file `MuseumFolkwangEingangDoopelturen.mp3`, 15.42 to 16.42 s, 23.38 to 24.48 s, 106.9 to 107.9 s, 16.6 to 17.6 s, 98.85 to 99.85 s, 111 to 112 s | Frank Schulte | https://archive.org/details/aporee_22827_26494 | Public Domain Mark 1.0 |
 
 Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/. The Yellowstone sound library page
 (https://www.nps.gov/yell/learn/photosmultimedia/soundlibrary.htm) asks for a credit to the "National Park
-Service" where appropriate: this file gives it.
+Service" where appropriate, and so does its gallery of park sounds
+(https://www.nps.gov/subjects/sound/gallery.htm): this file gives it.
 
-## How the loops are made
+## How the files are made
 
-Each loop is mono, cut from the stretch of its recording with the steadiest level and fewest sudden sounds
-(scanned second by second), filtered, levelled to -20 dBFS RMS (peaks under -1 dBFS) and made seamless by
-cross-fading the 3 s after its end into its start (equal power). Filters: birds and insects high-passed at 900 Hz
-and 1.2 kHz (no wind rumble or traffic under them); traffic low-passed at 650 Hz (the birds in that recording
-go, the distant road stays); wind low-passed at 1 kHz.
+`python tools/sound/cut.py --src DIR` makes every file but the first four from its recording: `DIR` keeps the downloads
+and stays outside the repository. The stretches, filters and levels are in that program's two tables.
 
-Each loop is stored twice: Opus in WebM (`.webm`, 24 kbit/s for birds and insects, 16 kbit/s for traffic and
-wind) and AAC in MP4 (`.m4a`, same rates) for browsers without Opus (Safari on iOS); both at 48 kHz.
+- **Loops** are mono, cut from a stretch with a steady level and few sudden sounds, filtered (no wind rumble or traffic
+  under the insects and birds), levelled to -20 dBFS RMS with peaks under -1 dBFS, and made seamless: the 3 s after the
+  end fade into the start (equal power). The recordings of rooms are chosen so that no word can be made out.
+- **Single calls** are filtered to the bird's own band, and the steady background under them is turned down.
+- Everything is stored twice: Opus in WebM (`.webm`) and AAC in MP4 (`.m4a`) for browsers without Opus (Safari on iOS).
+  All `.webm` files together have 1.7 MB, all `.m4a` files 1.6 MB.
 
-| Loop | Length | `.webm` | `.m4a` |
-|---|---|---|---|
-| birds | 30 s | 90,335 B | 87,891 B |
-| insects | 24 s | 81,040 B | 77,429 B |
-| traffic | 24 s | 55,555 B | 54,251 B |
-| wind | 24 s | 53,418 B | 53,634 B |
-| all eight files | | | 553,553 B |
+A browser loads one format, only after the sound is turned on, and only the files that the season, the hour and the place
+ask for.
 
-A browser loads one format: 280 kB (Opus) or 273 kB (AAC), and only after the sound is turned on.
-
-The sounds of the finds (`viewer/finds-moments.js`: the bell, the piano, footsteps, the crowd, the rink, the hawk's call and the train) are synthesised in the browser from oscillators and noise; they use no recording.
+Made in the browser from oscillators and noise, with no recording: the bell, the piano, the crowd, the rink and the hawk's
+call (`viewer/finds-moments.js`), rain and thunder (`viewer/weather-sound.js`), footsteps on every ground but snow, a room's
+echo and the hum of its air (`viewer/sound-walk.js`).

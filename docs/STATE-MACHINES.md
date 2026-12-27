@@ -443,7 +443,7 @@ stateDiagram-v2
 
 The plaque shows on entering a find only when notes at places are on and that find's plaque was not closed during this visit (`plaqueShows`, `finds-math.js`); otherwise the find is still entered and saved and its moment still starts. Its close button (×, `aria-label` Close, 44 px) or Escape while it shows (not from a text field or with a dialog open, whose Escape is theirs) hides it and adds the find to `closed`, kept in memory only, so a reload shows it again. The switch "Show notes at places" (in the notebook and in More, one state) is on by default; off is saved as `off` in localStorage `campus-finds-notes` and hides a plaque showing now, on removes the key and shows the current find's plaque if it is not closed. The plaque takes no pointer events except its close button and Source link, so a touch on it still reaches the view, the walk sticks and Jump.
 
-Found ids (`found`) only grow. They are kept in localStorage `campus-finds` as a JSON array; a failed read is an empty set, and ids no longer in the data are dropped on the next save. The notebook icon is hidden until `found` holds one id, then stays. Entering a find starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its master gain. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile. The station's moment shows the next train on the plaque, refreshed every 5 s, and plays one arrival per train that is due within a minute. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top. A hawk call already scheduled fades with its bus when the walker leaves.
+Found ids (`found`) only grow. They are kept in localStorage `campus-finds` as a JSON array; a failed read is an empty set, and ids no longer in the data are dropped on the next save. The notebook icon is hidden until `found` holds one id, then stays. Entering a find starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its `output`. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile. The station's moment shows the next train on the plaque, refreshed every 5 s. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top. A hawk call already scheduled fades with its bus when the walker leaves.
 
 ### Trains
 
@@ -470,14 +470,14 @@ stateDiagram-v2
 
 ### Ambient sound
 
-`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound` (`:19`); it is off by default. `why()` (`:29`) names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`, `:168`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`, `:127`). `sync` (`:107`) moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
+`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the first loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound`; it is off by default. `why()` names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`). `sync` moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
 
 ```mermaid
 stateDiagram-v2
   [*] --> off
   off --> starting: speaker button on, or a tap or key with the saved choice on (creates and resumes the AudioContext)
-  starting --> off: a loop fails to load (toast; the choice goes back to off)
-  starting --> playing: loops decoded and started, why() null (master fades in)
+  starting --> off: a first loop fails to load (toast; the choice goes back to off)
+  starting --> playing: the first loops decoded and started, why() null (master fades in)
   starting --> suspended: loops decoded, why() names a reason
   playing --> suspended: tab hidden, low battery, browser interruption (master fades out, then the context suspends)
   suspended --> playing: every reason gone (context resumed; after an interruption, at the next tap or key)
@@ -486,7 +486,22 @@ stateDiagram-v2
   starting --> off: speaker button off
 ```
 
-The AudioContext is created only inside a user gesture (`start`, `:76`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page (`:162`). The same gestures resume a context the browser interrupted. The loops load once (`loading`) and keep running while suspended; off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
+The AudioContext is created only inside a user gesture (`start`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page. The same gestures resume a context the browser interrupted. Off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
+
+Each loop (`beds`) has a small life of its own, driven by `mix`:
+
+```mermaid
+stateDiagram-v2
+  [*] --> absent
+  absent --> loading: its target gain is over 0.005
+  loading --> running: decoded (it glides to its target)
+  loading --> failed: fetch or decode fails (console warning)
+  failed --> loading: 60 s later, if still wanted
+  running --> stopped: target under 0.005 for 12 s (the decoded sound stays in memory)
+  stopped --> running: wanted again
+```
+
+The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (steps, doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, which echo a step gets, and whether the indoor loops are wanted. Steps and calls run only in `playing`.
 
 ## Pipeline
 
