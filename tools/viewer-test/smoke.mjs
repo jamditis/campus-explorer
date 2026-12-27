@@ -381,7 +381,7 @@ try {
     assert.match(said, /Live from NJ Transit/); assert.doesNotMatch(said, /from New York, 4:18 PM/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
-    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*No trains here today\. Next: Monday .*not live/);
+    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*No trains here today\. Next: tomorrow 4:40 AM .*not live/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
       const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
