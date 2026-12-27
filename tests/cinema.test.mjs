@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   ease, glide, planPlay, arcFor, walksFor, insideFor, poseAt, pathOf, spotsOf, viewsOf, idleBlock, restoreOf,
-  resample, smooth, frameWalk, LITE_REACH, opening, closing, lightInstant, railFor, nextProgramme,
+  resample, smooth, frameWalk, LITE_REACH, opening, closing, lightInstant, railFor, chosen, nextProgramme,
 } from '../viewer/cinema-math.js';
 import { SHOTS, PROGRAMMES, WALKS } from '../viewer/film-shots.js';
 import { shotPose } from '../viewer/shot-math.js';
@@ -61,11 +61,11 @@ test('a programme: its shots in their order, each with a light, a weather and a 
     assert.equal(rows.length, programme.rows.length, id);
     rows.forEach((r, i) => {
       const want = programme.rows[i];
-      if (want.shot) { assert.equal(r.shot.kind, 'keys'); assert.equal(r.shot.id, want.shot); }
+      if (want.shot) { assert.equal(r.shot.kind, 'keys'); assert.ok([want.shot].flat().includes(r.shot.id), `${id} row ${i}: ${r.shot.id}`); }
       else if (want.slot === 'walk') assert.ok(r.shot.kind === 'keys' && WALKS.includes(r.shot.id), `${id} row ${i}: one of the film's own walks`);
       else assert.equal(r.shot.kind, want.slot, `${id} row ${i}`);
       assert.ok(['set', 'rise'].includes(r.light[0]) && r.shot.seconds > 0 && r.weather.length >= 1 && r.join, id);
-      assert.equal(r.train !== null, want.shot !== undefined && SHOTS[want.shot].light === 'train', `${id} ${want.shot}: a train`);
+      assert.equal(r.train !== null, want.shot !== undefined && SHOTS[r.shot.id].light === 'train', `${id} ${want.shot}: a train`);
       const p = poseAt(r.shot, 1);
       assert.ok([...p.position, ...p.target].every(Number.isFinite));
       if (r.shot.subject?.name) assert.notEqual(r.shot.subject.kind, 'parking');
@@ -131,13 +131,15 @@ test('the train of the film: the through train from New York nearest to 45 minut
 
 test('programmes take turns: each that can play once before one comes again; the first follows the weather that is on', () => {
   const all = ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'snow', 'fog'], played = [], rng = seeded(5);
-  for (let i = 0; i < 8; i++) played.push(nextProgramme(played, { weathers: all }, rng));
-  assert.equal(played[0], 'evening'); assert.equal(new Set(played.slice(0, 4)).size, 4); assert.deepEqual(played.slice(4), played.slice(0, 4));
+  const n = Object.keys(PROGRAMMES).length; for (let i = 0; i < 2 * n; i++) played.push(nextProgramme(played, { weathers: all }, rng));
+  assert.equal(new Set(played.slice(0, n)).size, n); assert.deepEqual(played.slice(n), played.slice(0, n));
+  const firsts = month => new Set(Array.from({ length: 40 }, () => nextProgramme([], { weathers: all, month }, rng)));
+  assert.deepEqual([...firsts(10)].sort(), ['autumn', 'evening'], 'the evening or the season\'s own programme, not always the same'); assert.deepEqual([...firsts(4)].sort(), ['evening', 'spring']);
   assert.equal(nextProgramme([], { weathers: all, now: 'rain' }), 'front'); assert.equal(nextProgramme([], { weathers: all, now: 'fog' }), 'fog');
   // the second film of a page too: `lead` marks the first programme of each
   assert.equal(nextProgramme(['evening', 'front'], { weathers: all, now: 'rain', lead: true }), 'front');
   assert.notEqual(nextProgramme(['evening', 'front'], { weathers: all, now: 'rain' }), 'front');
-  assert.equal(nextProgramme(['evening'], {}), 'evening', 'without weather only the evening can play');
+  assert.deepEqual([...new Set(Array.from({ length: 40 }, () => nextProgramme(['evening'], {}, rng)))].sort(), ['autumn', 'spring'], 'without weather only the clear ones can play');
   for (let i = 0; i < 9; i++) assert.notEqual(nextProgramme(['evening'], { weathers: all, preset: false, month: 7 }, rng), 'winter', 'no snow for a user who set a day in July');
 });
 
@@ -311,4 +313,13 @@ test('stop gives back the time and the view it found', () => {
   assert.deepEqual(restoreOf({ mode: 'walk', walker }), { pose: 'walk', walkAt: walker });
   assert.deepEqual(restoreOf({ mode: 'fly' }), { pose: 'fly', walkAt: null });
   assert.deepEqual(restoreOf({ mode: 'walk', walker }, true), { pose: null, walkAt: null }, 'a mode key keeps the view');
+});
+
+test('a row with several shots takes the one shown longest ago, so the film shows all of them before one comes again', () => {
+  const rows = [{ shot: ['a', 'b', 'c'] }, { shot: 'd' }, { slot: 'walk' }], rng = seeded(2), seen = [];
+  for (let i = 0; i < 6; i++) { const [r, d, w] = chosen(rows, seen, rng); assert.equal(d.shot, 'd'); assert.equal(w.slot, 'walk'); seen.push(r.shot); }
+  assert.equal(new Set(seen.slice(0, 3)).size, 3); assert.deepEqual(seen.slice(3), seen.slice(0, 3));
+  // a phone's film too: its three groups of library shots are others the next time, while there are others near
+  const lite = seen => planPlay({ places: json('places.json').places, lite: true, focus: [-130, 40], rng: seeded(1), seen }).filter(r => r.shot.id).map(r => r.shot.id), one = lite([]);
+  assert.ok(lite(one).some(id => !one.includes(id)), one.join());
 });

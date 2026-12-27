@@ -1228,7 +1228,7 @@ start (the hand leaving the button). The film is a view owner (see "View owner")
 follow me; the tour, measure or follow me starting, a move another module asks for, or a mode switch stops it where the view
 then is, giving back all but the pose and the mode.
 
-**Shots are data.** `SHOTS` in `viewer/film-shots.js` holds the film's own 22 shots, each chosen from renders: keys for the
+**Shots are data.** `SHOTS` in `viewer/film-shots.js` holds the film's own 35 shots, each chosen from renders: keys for the
 camera and for the point it looks at, its seconds, its lens in degrees (or `hold`, a dolly zoom: the subject keeps its size
 while the city grows behind it), its light in minutes from sunrise or sunset, and what else it needs. The file's head
 explains every field. `shotPose` (`viewer/shot-math.js`) turns a shot and a time into a pose: centripetal splines walked by
@@ -1243,11 +1243,17 @@ with the train or without.
 | `evening` | A clear evening on the day shown: University Hall and the skyline, a train that comes in, the Alumni Green from over the theatre, Life Hall's round paving that becomes the ring before Cole Hall, the promenade, the white figures of Street Crossing on the plaza, the theatre, a flyover, a walk, the whole campus with Manhattan behind it in the last sun, the College of Communication and Media as the lamps come on, the skyline after dark |
 | `front` | Cloud closes in over the whole campus, rain begins while the camera walks along the arcade, the campus and the train in rain; a clear hour with mist in the valley and, near the equinoxes, a rainbow over it; the lamps in rain, a storm over the tower, and a clear night sky after it |
 | `fog` | The lamps before sunrise, the campus over low fog in the first light, its places in fog. It gets lighter all the way, and in the last shot the fog lifts off the campus until Manhattan stands behind it |
+| `spring` | 28 April 2027, from the sun behind Midtown to the last light: the way in between Chapin and Panzer, a walk, the promenade, Cole Hall's yard at eye level and straight down, the amphitheatre, the train, the theatre |
+| `summer` | 10 July 2026, a hot day that ends in a thunderstorm: University Hall's lawn from above, the amphitheatre, Sprague Field; over the baseball stadium the first clouds come, then rain, the train in rain, a storm over the tower, lit windows, and a clear night |
+| `autumn` | 24 October 2026, in full colour: the lawn from above, the Red Hawk, Sprague Field, University Hall's clock, the train, the promenade, Cole Hall's cupolas, a walk, and after dark the diner and lit windows |
+| `night` | On the day shown, from the last light on: the tower, the lamps, the atrium, then rain on the streets, the diner, the parking deck and the residence halls, and a clear night over the skyline |
 | `winter` | 12 January 2027: the sun rises behind Midtown over a land white from the night. Under a grey sky new snow begins to fall on the amphitheatre as the camera rises; then the campus, the train, the tower and the lamps in snow |
 
-The first film of a page is `evening`, or the programme of the weather the user has on (rain gives `front`). After it each
-programme has its turn before one comes again (`nextProgramme`); `winter` has a day of its own, so with a date the user set
-it plays only from December to March, and a programme whose weather the viewer does not have is left out. The rows play one
+The first film of a page is `evening` or the season's own programme, or the programme of the weather the user has on (rain
+gives `front`). After it each programme has its turn before one comes again (`nextProgramme`); the seasons have days of their
+own, so with a date the user set they play only in their months, and a programme whose weather the viewer does not have is
+left out. A row can name several shots: it takes the one shown longest ago since the page opened (`chosen`), so the evening
+differs from one time to the next, and a phone's film takes other groups of shots near the visitor each time. The rows play one
 after another; a row whose shot cannot show is skipped. Once 20 minutes have gone the film stops at the end of its programme.
 
 A programme goes one way through the day (`tests/film-shots.test.mjs` holds it to that; only the train comes when it comes),

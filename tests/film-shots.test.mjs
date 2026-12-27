@@ -69,6 +69,7 @@ test('captions are names of the campus, or say what is in view', () => {
   const names = new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.map(f => f.place)]);
   const others = new Set([
     'University Promenade', // docs/ROADMAP.md: the walk from the Science Quad to Morehead Hall
+    'The Red Hawk', // the bronze hawk with its wings up beside the stairs to Cole Hall
     'Street Crossing', // George Segal's seven figures west of Cole Hall
     'Montclair State University station', // NJ Transit's name for it (njtransit.com, station list)
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
@@ -77,9 +78,12 @@ test('captions are names of the campus, or say what is in view', () => {
   for (const [id, s] of Object.entries(SHOTS)) if (s.caption !== null) assert.ok(names.has(s.caption) || others.has(s.caption), `${id}: ${s.caption}`);
 });
 
+/** The rows of a programme, one for each shot that a row can take. */
+const takes = p => p.rows.flatMap(r => [r.shot].flat().map(shot => ({ ...r, shot })));
+
 test('programmes: every row is a shot of the library or a kind the planner can make, in weathers the programme asks for', () => {
   for (const [id, p] of Object.entries(PROGRAMMES)) {
-    for (const r of p.rows) {
+    for (const r of takes(p)) {
       assert.ok(r.slot ? ['walk', 'inside', 'arc'].includes(r.slot) : SHOTS[r.shot], `${id}: ${r.shot ?? r.slot}`);
       for (const w of [r.weather ?? 'clear', r.after ?? 'clear'].flat()) {
         assert.ok(NAMES.includes(w), `${id}: no weather ${w}`);
@@ -99,7 +103,7 @@ test('programmes: every row is a shot of the library or a kind the planner can m
 test('a programme goes one way through the day: no row is earlier than the one before it, and no shot comes twice', () => {
   for (const [id, p] of Object.entries(PROGRAMMES)) {
     let last = -Infinity;
-    for (const r of p.rows) {
+    for (const r of takes(p)) {
       const light = r.light ?? SHOTS[r.shot].light; if (light === 'train') continue; // the train comes when it comes
       const at = m => (light[0] === 'rise' ? m - 1440 : m); // minutes from sunset, the morning first
       assert.ok(at(light[1]) >= last, `${id} ${r.shot ?? r.slot}: ${light.join(' ')} is before the light of the row before it`);
@@ -112,14 +116,14 @@ test('a programme goes one way through the day: no row is earlier than the one b
 test('on every day of the year the sun of a row that stands still is high enough for its shadows, or has gone', () => {
   const plan = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json'))), seen = new Set();
   const height = ms => sunPosition(new Date(ms), CAMPUS.lat, CAMPUS.lon).elevation;
-  for (let day = 0; day < 396; day++) { // to the end of January 2027: winter plays on a day of its own
+  for (let day = 0; day < 500; day++) { // to the middle of May 2027: some programmes play on a day of their own
     const noon = new Date(Date.UTC(2026, 0, 1 + day, 17)), t = sunTimes(noon, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +t.sunrise, sunset: +t.sunset };
     const rail = railFor(plan, montclairClock(t.sunset).minute * 60);
     assert.ok(rail, `a train on day ${day}`);
     for (const [id, p] of Object.entries(PROGRAMMES)) {
       if (p.date && p.date !== noon.toISOString().slice(0, 10)) continue;
       seen.add(id);
-      for (const r of p.rows) {
+      for (const r of takes(p)) {
         const own = r.light ?? SHOTS[r.shot].light, light = own === 'train' ? rail.light : own, what = `${id} ${r.shot ?? r.slot}, day ${day}`;
         if (light.length > 2) continue; // a time lapse goes through sunset
         const up = height(lightInstant(light, 0, sun));
@@ -151,7 +155,7 @@ test('the train is in each of its shots from the first seconds, whichever train 
 
 test('the pose file of the film holds every row of every programme that shows a shot of the library, as it is, and every walk', () => {
   const poses = JSON.parse(readFileSync(new URL('../tools/viewer-test/poses/film.json', import.meta.url)));
-  const rows = Object.entries(PROGRAMMES).flatMap(([id, p]) => p.rows.filter(r => r.shot)
+  const rows = Object.entries(PROGRAMMES).flatMap(([id, p]) => takes(p).filter(r => r.shot)
     .map(({ shot, join, ...row }) => ({ name: `${id}_${shot}`, strip: { film: shot, ...row, ...(p.date && { date: p.date }) } })))
     .concat(WALKS.map(id => ({ name: `walk_${id}`, strip: { film: id } })));
   assert.deepEqual(poses, rows, 'write the rows of viewer/film-shots.js into it again');

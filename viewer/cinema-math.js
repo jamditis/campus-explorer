@@ -5,7 +5,7 @@
 // shows it. Positions are viewer metres (x east, y up, -z grid north).
 import { STEPS, STREET } from './route-math.js';
 import { inRing, edgeGap } from './rooms-math.js';
-import { SHOTS, PROGRAMMES, LITE, WALKS } from './film-shots.js';
+import { SHOTS, PROGRAMMES, LITE, LITE_LIGHT, WALKS } from './film-shots.js';
 import { shotPose, lensFor, BASE_FOV } from './shot-math.js';
 
 const DEG = Math.PI / 180;
@@ -235,21 +235,35 @@ export function nextProgramme(played, { weathers = [], now = null, month = 9, pr
   const has = id => PROGRAMMES[id].needs.every(w => weathers.includes(w)), ids = Object.keys(PROGRAMMES);
   const own = lead && ids.find(id => PROGRAMMES[id].needs.includes(now) && has(id));
   if (own) return own;
-  if (!played.length) return 'evening';
+  // the first film of a visit: the evening, or the season's own programme, so that two visits do not begin alike
+  if (!played.length) { const first = ['evening', ...ids.filter(id => PROGRAMMES[id].months?.includes(month) && has(id))]; return first[Math.floor(rng() * first.length)]; }
   const fits = ids.filter(id => id !== played.at(-1) && has(id) && (preset || !PROGRAMMES[id].months || PROGRAMMES[id].months.includes(month)));
   const fresh = fits.filter(id => !played.includes(id));
   if (fresh.length) return fresh[Math.floor(rng() * fresh.length)];
   return fits.sort((a, b) => played.lastIndexOf(a) - played.lastIndexOf(b))[0] ?? 'evening';
 }
 
-/** The lite profile's one programme, near `focus`: its opening, up to three groups of library shots within reach, three generated ones and its closing. */
-function liteRows(focus) {
+/** The lite profile's one programme, near `focus`: its opening, up to three groups of library shots within reach (those shown longest ago, `seen`, the nearest first), three generated ones and its closing. */
+function liteRows(focus, seen) {
   const c = focus ?? CENTRE, gap = g => Math.max(...g.map(id => Math.hypot(SHOTS[id].pos[0][0] - c[0], SHOTS[id].pos[0][2] - c[1])));
-  const near = LITE.filter(g => gap(g) <= LITE_REACH).sort((a, b) => gap(a) - gap(b)).slice(0, 3).flat().map(id => ({ shot: id, join: id === 'cole' ? 'match' : undefined }));
+  const near = LITE.filter(g => gap(g) <= LITE_REACH).sort((a, b) => seen.lastIndexOf(a[0]) - seen.lastIndexOf(b[0]) || gap(a) - gap(b)).slice(0, 3).flat()
+    .map(id => ({ shot: id, light: LITE_LIGHT[id], join: id === 'cole' ? 'match' : undefined }));
   const minute = r => (r.light ?? SHOTS[r.shot].light)[1];
   return [{ made: opening(focus), light: ['set', -78] },
     ...[...near, { slot: 'walk', light: ['set', -36] }, { slot: 'arc', light: ['set', -30] }, { slot: 'inside', light: ['set', -20] }].sort((a, b) => minute(a) - minute(b)),
     { made: closing(focus), light: ['set', 5, 90] }];
+}
+
+/**
+ * The rows with one shot each: a row that names several takes the one shown longest ago (`seen`: every shot of the film so
+ * far, in order), one not shown yet before all others, a random one among equals.
+ */
+export function chosen(rows, seen = [], rng = Math.random) {
+  return rows.map(r => {
+    if (!Array.isArray(r.shot)) return r;
+    const last = r.shot.map(s => seen.lastIndexOf(s)), least = Math.min(...last), free = r.shot.filter((_, i) => last[i] === least);
+    return { ...r, shot: free[Math.floor(rng() * free.length)] };
+  });
 }
 
 /**
@@ -258,11 +272,11 @@ function liteRows(focus) {
  * lite (the user's own stays). A slot takes a place of its kind near the last shot (a random one of the three nearest not
  * used yet), so the camera moves round the campus by neighbours. It takes one that no other row shows while there is one,
  * and never goes into a building where one of the programme's own shots stands. `rail`: railFor's answer with a `caption`;
- * without it the train's rows are left out. `lite`: only places within LITE_REACH of `focus`.
+ * without it the train's rows are left out. `seen`: the shots shown before (chosen). `lite`: only places within LITE_REACH of `focus`.
  */
-export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null } = {}) {
+export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roomList = [], graph = null, rng = Math.random, lite = false, focus = null, rail = null, seen = [] } = {}) {
   const near = p => !lite || !focus || Math.hypot(p.x - focus[0], p.z - focus[1]) <= LITE_REACH;
-  const plan = lite ? liteRows(focus) : PROGRAMMES[id].rows, own = plan.filter(r => r.shot).map(r => SHOTS[r.shot]);
+  const plan = lite ? liteRows(focus, seen) : chosen(PROGRAMMES[id].rows, seen, rng), own = plan.filter(r => r.shot).map(r => SHOTS[r.shot]);
   const pool = subjects(places).filter(near), used = new Set(), shown = new Set(own.map(s => s.caption)), nameOf = p => p.name ?? p.v.building;
   const filmed = v => own.some(({ pos: [[x, y, z]] }) => inRing(v.ring, x, z) && y < Math.max(...v.levels.map(l => l.y)) + 5); // from inside, not from over its roof
   const main = v => volumes.find(o => o.building === v.building) === v; // a building's later volumes are its back rooms (`part_of`)

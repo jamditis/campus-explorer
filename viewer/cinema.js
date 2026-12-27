@@ -39,6 +39,7 @@ export function createCinema(app) {
   // phase: 'off' | 'starting' (waiting for a walker to land) | 'joining' (frozen frame, next shot loading) | 'playing'
   let phase = 'off', token = 0, asked = 0, shot = null, row = null, t0 = 0, before = null, startedAt = 0, turned = false;
   const skips = [], joins = []; // the last shots that failed their checks, with the reason, and the last joins in ms (tests read them)
+  const seen = []; // every shot of the library shown since then, so that a row with several takes another each time
   const played = []; // the programmes shown since the page opened, so that each has its turn
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'level', 'scene:complete']) app.on(e, () => { came++; });
@@ -443,7 +444,9 @@ export function createCinema(app) {
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
     if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.at / 60) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
-    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail });
+    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail, seen });
+    for (const r of rows) if (r.shot.id) seen.push(r.shot.id);
+    if (seen.length > 200) seen.splice(0, seen.length - 200);
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
@@ -455,7 +458,7 @@ export function createCinema(app) {
     if (my !== token) return;
     const choose = lead => { // the first programme of each film follows the user's weather
       const id = lite ? null : wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
-      wanted = null; if (id) played.push(id); if (played.length > 8) played.shift();
+      wanted = null; if (id) played.push(id); if (played.length > 16) played.shift();
       return plan(id);
     };
     for (let play = choose(true), after; ; play = after) {
