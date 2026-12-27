@@ -66,18 +66,19 @@ export function serviceDays({ minute, second = 0, date }) {
 }
 
 /**
- * The next train at the station from a Montclair clock: { train, dir ('east' toward New York), wait (minutes), clock
+ * The next train at the station (`stop` 'msu'; 'heights' for Montclair Heights, where some go past) from a Montclair clock: { train, dir ('east' toward New York), wait (minutes), clock
  * (its minute of the day, as it is expected), days (ahead), late (minutes, null without live news), cancelled: the
  * trains before it that do not run, [{ dir, clock }] }. Null when none is known.
  */
-export function nextTrain(service, { minute, date }, live = null) {
+export function nextTrain(service, { minute, date }, live = null, stop = 'msu') {
   const clockOf = at => ((at % 1440) + 1440) % 1440, rows = [];
   // day after day from last night's, whose trains run past midnight; a late one can come after the first of the next day
   for (let k = -1; k <= AHEAD; k++) {
     const on = addDays(date, k), tt = timetableOf(service, on);
     for (const dir of ['east', 'west']) (tt?.[dir] ?? []).forEach((t, i) => {
-      const train = tt.trains?.[dir][i]?.[0], news = live?.days[on]?.[train], late = news ? Math.round(lateBy(news, dir) / 60) : null;
-      const at = k * 1440 + t + (late ?? 0);
+      const [train, heights] = tt.trains?.[dir][i] ?? [], news = live?.days[on]?.[train], late = news ? Math.round(lateBy(news, dir) / 60) : null;
+      const due = stop === 'heights' ? heights : t; if (due == null) return; // it does not stop there
+      const at = k * 1440 + due + (late ?? 0);
       if (at >= minute) rows.push({ train, dir, at, late, off: news?.cancelled === true });
     });
     rows.sort((a, b) => a.at - b.at);
@@ -92,16 +93,16 @@ export function nextTrain(service, { minute, date }, live = null) {
 const WAY = { east: 'to New York', west: 'from New York' };
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-/** The panel's line for the next train at the station; '' when none is known. */
-export function trainRow(service, clock, live = null) {
-  const n = nextTrain(service, clock, live);
+/** The panel's line for the next train at the station, or the one a walker on the platform of `stop` reads; '' when none is known. */
+export function trainRow(service, clock, live = null, stop) {
+  const n = nextTrain(service, clock, live, stop);
   if (!n) return '';
   const day = n.days <= 0 ? '' : n.days === 1 ? 'tomorrow ' : `${DAYS[(clock.day + n.days) % 7]} `;
   if (n.days > 0 && !timetableOf(service, clock.date)) return `No trains here today. Next: ${day}${clockText(n.clock)}`;
   const news = n.late === null ? '' : n.late >= 1 ? `, ${n.late} min late` : n.late <= -1 ? `, ${-n.late} min early` : ', on time';
   const gone = n.cancelled.map(c => ` The ${clockText(c.clock)} ${WAY[c.dir]} is cancelled.`).join('');
   const when = n.wait < 1 ? `due now${news}` : `${day}${clockText(n.clock)}${news}${n.wait < 60 ? `, in ${n.wait} min` : ''}`;
-  return `Next train: ${WAY[n.dir]}, ${when}${gone && `.${gone}`}`;
+  return `Next train${stop ? ' here' : ''}: ${WAY[n.dir]}, ${when}${gone && `.${gone}`}`;
 }
 
 /** The small line under it: where the times come from, with the age of live data past a minute. */

@@ -32,6 +32,9 @@ export function boardingTrain(trains, x, z, carsOf, reach = BOARD_M) {
   return best;
 }
 
+/** Where a train stands at the stops, on every track there: [{ at, cars: [{ x, z }, ...] }], for a platform with no train at it. */
+export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name, stops }) => Object.keys(STOPS).map(at => ({ at, cars: carsOf({ route: name, s: stops[at].at }) })));
+
 /** Whether a walker at (x, z) is close enough to board the return train at `spot`. */
 export function nearReturn(x, z, spot, reach = BOARD_M) {
   return !!spot && Math.hypot(x - spot.x, z - spot.z) <= reach;
