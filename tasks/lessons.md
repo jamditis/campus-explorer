@@ -170,5 +170,5 @@ Rules learned from corrections. Read at the start of a session.
 
 ## Sound is recorded, not made (2026-12-27)
 
-- **Correction (Joe, 27 December 2026, recorded in #721):** the footsteps that I had cut and mixed by meter sounded wrong at once to a person who listened, and no footsteps were asked for. Sounds must be real, natural recordings in the public domain or under Creative Commons.
+- **Correction (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721)):** the footsteps that I had cut and mixed by meter sounded wrong at once to a person who listened, and no footsteps were asked for. Sounds must be real, natural recordings in the public domain or under Creative Commons.
 - **Rule:** no sound from oscillators or noise, and no sound that nobody asked for. I cannot hear: a spectrogram shows clicks, words and levels, not whether a sound is right, so Joe gets a clip of every new sound to listen to.

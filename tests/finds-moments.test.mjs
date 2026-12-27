@@ -5,16 +5,16 @@ globalThis.matchMedia = () => ({ matches: true }); // reduced motion: the hawk's
 const { createMoments } = await import('../viewer/finds-moments.js');
 
 /** The ambient sound as far as the moments use it: which recordings are asked for, what plays and what has stopped. */
-function stage(elevation = -10) {
-  const param = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } }), played = [], loops = [], ctx = { currentTime: 0 };
+function stage(elevation = -10, { late = null, fails = 0 } = {}) {
+  const param = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } }), played = [], loops = [], ctx = { currentTime: 0, asked: 0, buses: 0 };
   const node = more => ({ context: ctx, connect: n => n, disconnect() {}, ...more });
-  Object.assign(ctx, { createGain: () => node({ gain: param() }), createBiquadFilter: () => node({ frequency: param() }), createBufferSource() { const s = node({ start() { played.push(s); }, stop() { s.stopped = true; } }); return s; } });
+  Object.assign(ctx, { createGain: () => (ctx.buses++, node({ gain: param() })), createBiquadFilter: () => node({ frequency: param() }), createBufferSource() { const s = node({ start() { played.push(s); }, stop() { s.stopped = true; } }); return s; } });
   const sound = {
-    state: 'playing', context: ctx, output: node(), async clip(name) { return { buf: name, takes: [[0, 5]] }; },
-    async loop(name) { const run = { name, gain: node({ gain: param() }), stop() { run.stopped = true; } }; loops.push(run); return run; },
+    state: 'playing', context: ctx, output: node(), async clip(name) { await late; return { buf: name, takes: [[0, 5]] }; },
+    async loop(name) { ctx.asked++; if (fails-- > 0) throw new Error('not there'); const run = { name, gain: node({ gain: param() }), stop() { run.stopped = true; } }; loops.push(run); return run; },
   };
   const app = { THREE: { Vector3: class {} }, sound, sun: { elevation }, world: { profile: 'full' }, scene: { traverse() {} }, invalidate() {}, on: () => () => {} };
-  return { app, sound, played, loops, moments: createMoments(app) };
+  return { app, ctx, sound, played, loops, moments: createMoments(app) };
 }
 const soon = () => new Promise(r => setImmediate(r)), at = moment => ({ id: moment, moment, x: 0, z: 0, r: 20 });
 
@@ -41,4 +41,14 @@ test('a loop that comes when the walker has left does not run on', async t => {
 test('nobody is at the piano at night', async t => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-28T04:00:00Z') });
   const s = stage(), stop = s.moments.start(at('piano')); await soon(); assert.deepEqual(s.played, []); stop();
+});
+test('a stroke or a call whose recording comes when the walker has left is not heard', async () => {
+  for (const moment of ['bell', 'hawk']) {
+    let there; const s = stage(-10, { late: new Promise(r => { there = r; }) }), stop = s.moments.start(at(moment)); stop(); there(); await soon(); assert.deepEqual(s.played, [], moment);
+  }
+});
+test('a loop that does not load is asked for again after a minute, through the same nodes', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] }); let now = 0; t.mock.method(performance, 'now', () => now); t.mock.method(console, 'warn', () => {});
+  const s = stage(-10, { fails: 1 }), stop = s.moments.start(at('rink')), wait = async seconds => { for (let i = 0; i < seconds * 4; i++) { now += 250; t.mock.timers.tick(250); await soon(); } };
+  await wait(10); assert.deepEqual([s.ctx.asked, s.ctx.buses], [1, 1]); await wait(60); assert.deepEqual([s.ctx.asked, s.ctx.buses], [2, 1]); assert.ok(s.loops[0].gain.gain.value > 0); stop();
 });

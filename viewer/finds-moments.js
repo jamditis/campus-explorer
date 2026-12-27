@@ -5,6 +5,7 @@
 import { hawkPose, duskLevel, clusterTops } from './finds-math.js';
 
 const TICK_MS = 250;
+const RETRY_MS = 60000; // a loop that did not load is asked for again after this
 
 export function createMoments(app) {
   const { THREE } = app;
@@ -59,12 +60,12 @@ export function createMoments(app) {
 
   /** A recorded loop that sounds while the walker stays, as loud as `level()` says. `filters`: what stands between. */
   function bed(name, level, filters = [], end = () => {}) {
-    let run = null, bus = null, gone = false, asked = false;
-    return loop(a => {
+    let run = null, bus = null, gone = false, next = 0;
+    return loop((a, now) => {
       if (!a) return;
-      if (!asked) {
-        asked = true; bus = chain(a.ctx, a.out, 1, filters);
-        a.sound.loop(name, bus).then(r => { if (gone) r.stop(); else run = r; }, e => { asked = false; console.warn('sound:', e); });
+      if (!run && now >= next) {
+        next = Infinity; bus ??= chain(a.ctx, a.out, 1, filters);
+        a.sound.loop(name, bus).then(r => { if (gone) r.stop(); else run = r; }, e => { next = performance.now() + RETRY_MS; console.warn('sound:', e); });
       }
       run?.gain.gain.setTargetAtTime(level(), a.ctx.currentTime, 1.2);
     }, () => { gone = true; end(); retire(bus, [], run ? [run] : []); });
@@ -73,8 +74,8 @@ export function createMoments(app) {
   // ---- Cole Hall: the tower's bell, one strike as you arrive ----
   function bell() {
     const a = audio(); if (!a) return () => {};
-    const out = chain(a.ctx, a.out, 0.45); play(a, 'bell', out);
-    return () => {};
+    let gone = false; play(a, 'bell', chain(a.ctx, a.out, 0.45), () => gone);
+    return () => { gone = true; }; // a stroke that sounds rings out
   }
 
   // ---- Chapin Hall: someone at the piano behind a window, by day ----
@@ -128,7 +129,7 @@ export function createMoments(app) {
   // 14 to 23 degrees up; from the edge of the find (40 m out) it is under 25 for about three quarters of the circle
   const HAWK = { radius: 70, height: 25 };
   function hawk(f) {
-    let mesh = null, off = null, nextCry = 0, bus = null;
+    let mesh = null, off = null, nextCry = 0, bus = null, gone = false;
     if (!calm && app.world.profile !== 'lite') {
       const y = app.world.groundAt(f.x, f.z, null, { builtOnly: true }) ?? app.camera.position.y;
       const shape = new THREE.Shape([[0, 0.25], [0.35, 0.05], [1.2, 0.12], [0.35, -0.12], [0.1, -0.45], [-0.1, -0.45], [-0.35, -0.12], [-1.2, 0.12], [-0.35, 0.05]].map(([u, v]) => new THREE.Vector2(u, v)));
@@ -156,8 +157,8 @@ export function createMoments(app) {
       if (t < nextCry) return;
       nextCry = t + 14 + Math.random() * 12;
       bus ??= chain(a.ctx, a.out, 0.35); // its own bus, so leaving fades out a call that sounds
-      play(a, 'hawk', bus);
-    }, () => retire(bus));
+      play(a, 'hawk', bus, () => gone);
+    }, () => { gone = true; retire(bus); });
     return () => { stop(); drop(); };
   }
 
