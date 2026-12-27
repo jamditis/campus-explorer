@@ -61,8 +61,10 @@ export class LiveTrains {
       if (!s.token) this.failed(now);
     } else {
       const answer = await getTrains(s.token, now);
-      if (answer) Object.assign(s, { answer, tokenWorked: true, failures: 0 });
-      else {
+      if (answer) {
+        Object.assign(s, { tokenWorked: true, failures: 0 });
+        if (!(s.answer?.asOf > answer.asOf)) s.answer = answer; // older data never takes the place of newer
+      } else {
         s.token = null;
         if (!s.tokenWorked) this.failed(now); // a new token that never worked; an old one just ran out
       }

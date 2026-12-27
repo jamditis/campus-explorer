@@ -112,6 +112,12 @@ test('the last good answer stays for 10 minutes with its old time, then 503', as
   r.wait(S); const res = await r.visit();
   assert.equal(res.status, 503); assert.equal(res.headers.get('cache-control'), 'no-store');
 });
+test('older data does not take the place of newer', async t => {
+  const r = relay(t); r.reply = (good => (m, f) => (m === 'getToken' ? good(m, f) : new Response(sample('midnight'))))(r.reply);
+  r.wait(Date.parse('2026-12-29T05:36:05Z') - Date.now()); const newer = await r.start(); assert.equal(newer.status, 200);
+  r.reply = () => new Response(sample('morning')); r.wait(30 * S); const res = await r.visit();
+  assert.equal(r.count('getTripUpdates'), 2); assert.equal(res.body, newer.body);
+});
 test('no error text, token or login in an answer or a log', async t => {
   const r = relay(t); await r.start(); const good = r.reply;
   for (const bad of [() => { throw new Error('secret-upstream-text the-password'); }, (m, f) => new Response(JSON.stringify(f), { status: 500 }), () => new Response('secret-upstream-text')]) {
