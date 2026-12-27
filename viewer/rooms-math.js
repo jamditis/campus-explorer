@@ -217,6 +217,14 @@ export function shellInside(v, x, y, z) {
   return inRing(v.ring, x, z) || edgeGap(v.ring, x, z) <= SHELL_GRACE;
 }
 
+/** The share of the sky's colour that its light keeps inside a room. */
+export const ROOM_BLUE = 0.2;
+/** The sky's light under a ceiling: in by the windows and off white walls, as strong, without most of its blue. */
+export function roomSky(rgb) {
+  const lum = 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  return rgb.map(c => lum + (c - lum) * ROOM_BLUE);
+}
+
 /** Share of the interior light a surface takes by its world normal y: ceilings all, walls 0.8, floors 0.55. */
 export function ambientFactor(ny) {
   return ny < -0.5 ? 1 : ny > 0.5 ? 0.55 : 0.8;

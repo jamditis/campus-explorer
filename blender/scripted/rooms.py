@@ -288,6 +288,12 @@ def glass_leaf(leaf):
     return [pane], frame, [_stretch(leaf, d - 0.055, d - 0.03, z0 + 0.8, z0 + 1.2, t + 0.09)]
 
 
+def knob(leaf):
+    """The knobs on both faces of an open door's leaf, as one piece through it."""
+    d, z = math.dist(leaf["p"], leaf["q"]), leaf["z0"] + 0.95
+    return _stretch(leaf, d - 0.09, d - 0.04, z, z + 0.05, leaf["t"] + 0.12)
+
+
 def _within(p, ring):
     return geom.inside([tuple(v[:2]) for v in ring], *p)
 
