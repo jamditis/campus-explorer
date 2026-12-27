@@ -106,7 +106,7 @@ export function distanceAt(leg, time) {
  * Westbound trains arrive at their listed minute and eastbound trains leave at theirs, each as late as `news` says:
  * { train: { late (seconds), cancelled } }, live from NJ Transit (service.js readLive). `time` is that second.
  * `had`, { plan, t, lead }: the plan until now, at which second, and what `carryOn` said then. What a train did by then
- * stays so in the new plan: where it came from, that it went to the yard, and its side of the platform.
+ * stays so in the new plan: where it came from, that it left, and its side of the platform.
  */
 export function planDay(timetable, { routes }, news = {}, had = null) {
   const did = had ? doneBy(had) : new Map();
@@ -131,13 +131,13 @@ export function planDay(timetable, { routes }, news = {}, had = null) {
     if (w && e.time - w.time >= TURN_MIN) turn(w, e);
   }
   for (const e of east) {
-    if (e.through || back.has(e) || did.get(e.train)?.yard) continue;
-    const w = west.findLast(r => !r.through && !back.has(r) && !did.get(r.train)?.yard && e.time - r.time >= TURN_MIN && e.time - r.time <= TURN_MAX && (free('Yard', r.time, e.time) || free('Main', r.time, e.time)));
+    if (e.through || back.has(e) || did.get(e.train)?.alone) continue;
+    const w = west.findLast(r => !r.through && !back.has(r) && !did.get(r.train)?.alone && e.time - r.time >= TURN_MIN && e.time - r.time <= TURN_MAX && (free('Yard', r.time, e.time) || free('Main', r.time, e.time)));
     if (w) turn(w, e);
   }
   // the others come from Great Notch Yard or go there, by the yard's side of the platform
   for (const r of west) if (!r.leaves) { r.leaves = Math.max(r.time + YARD_STAND, did.get(r.train)?.leaves ?? 0); r.face = did.get(r.train)?.face ?? 'Yard'; r.yard = r.face === 'Yard' ? 'to' : undefined; }
-  for (const r of east) if (r.comes === undefined) { r.comes = r.time - YARD_EARLY; r.yard = 'from'; r.face = 'Yard'; }
+  for (const r of east) if (r.comes === undefined) { r.comes = r.time - YARD_EARLY; r.face = did.get(r.train)?.face ?? 'Yard'; r.yard = r.face === 'Yard' ? 'from' : undefined; }
   share(west, east, did);
   return [...west.map(r => westRun(r, routes[`out${r.face}`])), ...east.map(r => eastRun(r, routes[`in${r.face}`]))].sort((a, b) => a.t0 - b.t0);
 }
@@ -172,7 +172,7 @@ function share(west, east, did) {
 
 /**
  * What the trains of a plan did by its second `t`: train to { from and turns (the train it was before it turned back,
- * and is after), yard (it came from there or went there), leaves (one that stands here: for the yard, not before this
+ * and is after), alone (it came here or left with no turn), leaves (one that stands here: for the yard, not before this
  * second), here (it came to the platform), face (its side, once its track is the one to that side) }.
  */
 function doneBy({ plan, t, lead }) {
@@ -181,7 +181,7 @@ function doneBy({ plan, t, lead }) {
     const now = t + (lead?.get(r.train) ?? 0);
     if (now < r.t0) continue; // not on the line yet
     const { from, to } = r.stops.find(p => p.name === 'msu'), west = r.dir === 'west', here = now >= from, ends = west && !r.through && here;
-    out.set(r.train, { from: r.from, turns: r.turns, yard: r.yard === 'from' || (r.yard === 'to' && now >= to), leaves: !ends ? 0 : !r.turns ? to : t < to + HAND_OVER ? t + DWELL : 0,
+    out.set(r.train, { from: r.from, turns: r.turns, alone: west ? !r.turns && now >= to : !r.from, leaves: !ends ? 0 : !r.turns ? to : t < to + HAND_OVER ? t + DWELL : 0,
       here, face: west && !here && on.get(r.train) < FORK ? undefined : r.route.endsWith('Main') ? 'Main' : 'Yard' });
   }
   return out;

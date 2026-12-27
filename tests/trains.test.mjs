@@ -230,6 +230,20 @@ test('news of one train moves no other: none goes away, jumps or changes its sid
   assert.ok(cases > 100, `${cases} cases`);
 });
 
+test('the next news leaves a train on the side that the news before gave it', () => {
+  // the review of #720: with 204 a quarter of an hour late, 6206 comes to the other side, and a second more put it back on the yard's side
+  const seen = n => [n.at ?? 'runs', ...pointAt(tracks.routes[n.route], n.s, []).map(v => Math.round(v))];
+  let moved = 0;
+  for (const [late, train, from, to] of [[204, 6206, at(6, 26), at(6, 50)], [212, 6214, at(7, 54), at(8, 6)]]) for (let t = from; t < to; t += 60) {
+    const one = planDay(timetable, tracks, { [late]: { late: 900 } }, { plan, t: from - 600 }), n = trainsOn(one, t).find(n => n.train === train); if (!n) continue;
+    for (const more of [901, 960]) {
+      const two = planDay(timetable, tracks, { [late]: { late: more } }, { plan: one, t }), m = trainsOn(two, t, carryOn(one, two, t)).find(n => n.train === train);
+      moved += n.route === 'inMain'; assert.equal(m?.route, n.route, `${train} at ${Math.floor(t / 3600)}:${Math.floor(t / 60) % 60}, ${more} s`); assert.deepEqual(seen(m), seen(n));
+    }
+  }
+  assert.ok(moved > 10, `${moved} cases on the other side`);
+});
+
 test('one train at a time at each side of the platform, whichever is late, and by the schedule as ever', () => {
   const stands = p => p.map(r => ({ r, face: r.route.slice(-4), ...r.stops.find(s => s.name === 'msu') }));
   const meets = (p, t) => {
