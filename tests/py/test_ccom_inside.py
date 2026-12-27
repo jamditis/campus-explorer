@@ -64,6 +64,19 @@ class Inside(unittest.TestCase):
                 self.assertIsNotNone(cell, f"{r['number']} stands in a wall or on furniture")
                 self.assertEqual(lab[cell], main, f"{r['number']} has no way in")
 
+    def test_the_radio_and_podcast_studios_are_named_and_have_a_microphone_for_each_seat(self):
+        """Floor 2: 2025 is the radio station's studio, 2021 and 2023 are for podcasts."""
+        names = {r["number"] for r in self.floors[1]["rooms"]}
+        want = {"2025 WMSC radio studio", "2021 Podcast studio", "2023 Podcast studio"}
+        self.assertLessEqual(want, names)
+        rings = dict(radio=(19.4, 23.4, -20.1, -15.3), a=(11.6, 14.6, -20.1, -17.1))
+        rings["b"] = (14.7, 18.6, -20.1, -17.1)
+        mics = [middle(r) for i in self.parts(1, "_mics_") for r, *_ in rooms.copies(i)]
+        for name, (u0, u1, v0, v1) in rings.items():
+            here = [m for m in mics if u0 < m[0] < u1 and v0 < m[1] < v1]
+            self.assertEqual(len(here), 4, name)
+        self.assertEqual(len(mics), 12)
+
     def test_the_lobby_is_open_to_the_corridor_beside_the_newsroom(self):
         """A wall used to close it, on both floors."""
         for k, mask in enumerate(self.masks):

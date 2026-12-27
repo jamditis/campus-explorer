@@ -63,6 +63,40 @@ class Furniture(unittest.TestCase):
         seat = next(i for i in items if "seat" in i["name"])
         self.assertLess(max(y for _x, y in seat["boxes"][0][0]), 0.0)
 
+    def test_a_microphone_hangs_before_every_seat_of_a_studio_table(self):
+        f = fitout.furnish(floor(dict(kind="mic_table", at=[0, 0], face=90.0, seats=2)))
+        mics = [b for i in f["items"] if "_mics_" in i["name"] for b in rooms.copies(i)]
+        seats = [b for i in f["items"] if "_seat_" in i["name"] for b in rooms.copies(i)]
+        cushions = [ring for ring, z0, _ in seats if z0 < 10.5]
+        self.assertEqual((len(mics), len(cushions)), (4, 4))
+        for ring in cushions:
+            x, y = (sum(p[k] for p in ring) / 4 for k in (0, 1))
+            near = min(
+                math.dist((x, y), [sum(p[k] for p in m) / 4 for k in (0, 1)]) for m, *_ in mics
+            )
+            self.assertLess(near, 0.6, "the microphone is within reach of the sitter")
+
+    def test_the_host_of_a_radio_desk_sits_before_the_mixer_and_the_guests_look_back(self):
+        f = fitout.furnish(floor(dict(kind="radio_desk", at=[0, 0], face=90.0, guests=3)))
+
+        def of(n):
+            return [b for i in f["items"] if n in i["name"] for b in rooms.copies(i)]
+
+        self.assertEqual(len(of("_mics_")), 4)
+        host = [r for r, z0, _ in of("_seat_") if z0 < 10.5 and max(p[1] for p in r) < 0]
+        guests = [r for r, z0, _ in of("_seat_") if z0 < 10.5 and min(p[1] for p in r) > 0.8]
+        self.assertEqual((len(host), len(guests)), (1, 3))
+        mixer = of("_console_")[0][0]
+        self.assertLess(max(p[1] for p in mixer), 0.8)
+        self.assertGreater(min(p[1] for p in mixer), 0.0)
+
+    def test_a_carpet_of_its_own_outline_may_have_stripes_too(self):
+        ring = [[-2, -2], [2, -2], [2, 2], [-2, 2]]
+        more = dict(at=[0, 0], face=0, width=3.8, depth=3.8, stripes=["#112233"])
+        f = fitout.furnish(floor(dict(kind="rug", ring=ring, colour="#5f6670", **more)))
+        self.assertTrue([i for i in f["items"] if "stripe_112233" in i["name"]])
+        self.assertTrue([i for i in f["items"] if "floor_5f6670" in i["name"]])
+
     def test_a_u_of_desks_is_open_on_the_side_it_faces(self):
         f = floor(dict(kind="u_desk", at=[0.0, 0.0], face=270.0, width=8.0, depth=7.0))
         rings = [r for r, z0, z1 in boxes(f)]
