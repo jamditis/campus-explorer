@@ -159,6 +159,25 @@ class Landings(unittest.TestCase):
             self.assertLess(math.dist((pts[i][0], -pts[i][1]), at), 0.3)
 
 
+class Parts(unittest.TestCase):
+    """A plan that is part of another area's building: its rooms lie on one graph with it."""
+
+    def test_a_route_from_the_main_plan_s_door_leads_into_the_part(self):
+        east = [[30, 0], [42, 0], [42, 12], [30, 12]]
+        shut = dict(floor(1, 100.05, [("P1", [36, 9])]), outline=east, walls=[])
+        plan = json.loads(json.dumps(PLAN))
+        doors = [dict(id="t_west", building="t", at=(0.0, 6.0), z=100.0)]
+        alone = build_indoor.building("t", plan, doors, PLACES)
+        whole = build_indoor.building("t", plan, doors, PLACES, [shut])
+        self.assertNotIn("P1", [r["name"] for r in alone["rooms"]])
+        (room,) = [r for r in whole["rooms"] if r["name"] == "P1"]
+        self.assertTrue(room["door"])
+        pts, _adj = graph(whole)
+        self.assertEqual(pts[room["node"]][2], 1)
+        self.assertLess(walk(whole, whole["entrances"][0]["node"], room["node"])[0], 50)
+        self.assertEqual(whole["levels"], alone["levels"])
+
+
 class OpenDoors(unittest.TestCase):
     def test_a_route_goes_round_the_leaf_of_an_open_door(self):
         """The leaf is solid in the model: it hangs at (15, 1.5) and points to the west."""

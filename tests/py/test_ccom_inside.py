@@ -19,7 +19,6 @@ import writing  # noqa: E402
 
 AREA = ROOT / "blender" / "scripted" / "ccom"
 TURN = math.radians(13.66)  # the building's own axes: u along its south wall, v along its west wall
-NOT_BUILT = {"1000"}  # the block in Morehead Hall's shell
 
 
 def uv(p):
@@ -58,8 +57,6 @@ class Inside(unittest.TestCase):
             lab, sizes = build_indoor._components(self.grid, mask)
             main = max(range(len(sizes)), key=sizes.__getitem__)
             for r in f["rooms"]:
-                if r["number"] in NOT_BUILT:
-                    continue
                 cell = build_indoor.nearest_cell(self.grid, mask, *r["at"], reach=0.3)
                 self.assertIsNotNone(cell, f"{r['number']} stands in a wall or on furniture")
                 self.assertEqual(lab[cell], main, f"{r['number']} has no way in")
@@ -216,6 +213,11 @@ class Inside(unittest.TestCase):
         f = self.floors[0]
         solid = [s["ring"] for s in f["slabs"] if abs(s["z1"] - f["floor"]) < 0.05]
         solid += [k["ring"] for k in f["keep_out"] if k["name"] == "newsroom"]
+        # the steps down to the link to Morehead Hall lie in the south corridor (test_ccom_link.py)
+        steps = json.loads((AREA.parent / "ccomlink" / "interior.json").read_text())["interiors"]
+        for i in steps[0]["items"]:
+            if "_F1_well_" in i["name"]:
+                solid += [ring for ring, _z0, _z1 in rooms.copies(i)]
         for i in self.parts(0, "_hall_"):
             if re.search("hall_(tier|back_aisle|front_floor|stage_body)", i["name"]):
                 solid += [ring for ring, _z0, _z1 in rooms.copies(i)]
@@ -255,7 +257,7 @@ class Inside(unittest.TestCase):
             for w in f["walls"]:
                 for o in w.get("openings", []):
                     if o.get("wood") or o.get("paint"):  # 2012: its own white door (photograph)
-                        self.assertRegex(w["name"], "stair|_hall_|lobby_N|2012")
+                        self.assertRegex(w["name"], "stair|_hall_|lobby_N|2012|restrooms")
 
     def test_room_2012_is_a_closed_office_with_a_door_to_the_corridor(self):
         for k in range(15):
@@ -448,6 +450,46 @@ class Inside(unittest.TestCase):
                         for w in walls:
                             gap = build_indoor._seg_dist(x, y, w["p"], w["q"]) - w["t"] / 2
                             self.assertGreater(gap, -0.03, (i["name"], uv((x, y))))
+
+    def sets(self, floor, kind):
+        """The furniture of one kind on a floor of the raw plan: (u, v) and the entry."""
+        return [(uv(e["at"]), e) for e in self.raw[floor]["fitout"] if e["kind"] == kind]
+
+    def test_both_floors_have_restrooms_behind_wood_doors(self):
+        """Two rooms a floor. The level 1 plan draws eight and three stalls."""
+        for floor, stalls, end in ((0, [3, 8], 27.1), (1, [3, 3], 19.4)):
+            here = [s for s in self.sets(floor, "stalls") if 3 < s[0][0] < 9 and 9 < s[0][1] < end]
+            self.assertEqual(sorted(e["stalls"] for _at, e in here), stalls)
+            self.assertEqual(len(self.sets(floor, "basins")), 2)
+            doors = [
+                o
+                for w in self.raw[floor]["walls"]
+                if "_restrooms_" in w["name"]
+                for o in w.get("openings", [])
+            ]
+            self.assertEqual([(o["wood"], "shut" in o) for o in doors], [(True, False)] * 2)
+            self.assertIn(
+                f"Restrooms, floor {floor + 1}", [r["number"] for r in self.raw[floor]["rooms"]]
+            )
+
+    def test_room_2050_is_a_computer_lab_behind_glass(self):
+        """At the end of the way on from the stairs: glass and a glass door in front, computers
+        round the walls, the middle open, two screens on the wall opposite the door."""
+        front = self.wall_at(1, -0.5, 19.35)
+        self.assertTrue(front["glazed"])
+        (way,) = front["openings"]
+        self.assertFalse(way.get("shut") or way.get("wood"))
+        room = [i for i in self.sets(1, "desk") if -1.4 < i[0][0] < 9.4 and i[0][1] > 19.4]
+        self.assertGreater(sum(e.get("count", 1) for _at, e in room), 20)
+        white = [at for at, e in self.sets(1, "panel") if at[1] > 33.9 and e["colour"] == "#f4f4f1"]
+        self.assertEqual(len(white), 2)
+        for i in self.floors[1]["items"]:
+            if "boxes" not in i or re.search("_(floor|light)_", i["name"]):
+                continue
+            for ring, z0, _z1 in rooms.copies(i):
+                u, v = middle(ring)
+                if z0 < self.floors[1]["floor"] + 2.0:  # the lamps hang over it
+                    self.assertFalse(1.5 < u < 6.3 and 22.0 < v < 31.0, (i["name"], u, v))
 
 
 if __name__ == "__main__":

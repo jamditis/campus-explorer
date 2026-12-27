@@ -80,15 +80,16 @@ def _view(ring):
     return [[round(p[0], 2), round(-p[1], 2) + 0.0] for p in ring]
 
 
-def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
+def area(name, floors, places, buildings, short=SHORT, rough_plan=False, part_of=None):
     """Volume and rooms of one area's interior plan (`floors`: the plan's `interiors` list).
 
     `places`: viewer places ({name, kind, x, z}); `buildings`: the area's shell buildings
-    ({ring, top}) in model metres. Returns {"volumes": [one], "rooms": [...]}.
+    ({ring, top}) in model metres; `part_of`: the name of the building this plan is a part of.
+    Returns {"volumes": [one], "rooms": [...]}.
     """
     floors = sorted(floors, key=lambda f: f["level"])
     outline = [p[:2] for p in floors[0]["outline"]]
-    building = next(
+    building = part_of or next(
         (
             p["name"]
             for p in places
@@ -108,7 +109,7 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
         y0=floors[0]["floor"],
         y1=max(tops) if tops else max(f["ceiling"] for f in floors),
         ceiling=max(f["ceiling"] for f in floors),
-        levels=[dict(floor=f["level"], y=f["floor"]) for f in floors],
+        levels=[dict(floor=n, y=y) for n, y in sorted({(f["level"], f["floor"]) for f in floors})],
         # closed blocks (stair and lift cores): nobody stands inside one (rooms-math.js standY)
         blocks=[
             dict(ring=_view(b["ring"]), y0=b["z0"], y1=b["z1"])
@@ -138,6 +139,13 @@ def area(name, floors, places, buildings, short=SHORT, rough_plan=False):
     return dict(volumes=[volume], rooms=out)
 
 
+def plans(scripted=SCRIPTED):
+    """Every interior plan as (file, data); a plan that is `part_of` another area's building (its
+    folder's name) comes after the others."""
+    found = [(p, json.loads(p.read_text())) for p in Path(scripted).glob("*/interior.json")]
+    return sorted(found, key=lambda one: ("part_of" in one[1], one[0]))
+
+
 def build(
     scripted=SCRIPTED, places_file=ROOT / "viewer" / "places.json", tiles=ROOT / "models" / "main"
 ):
@@ -154,9 +162,8 @@ def build(
         rooms=[],
         closed=[],
     )
-    shut = layout.closed()
-    for plan in sorted(Path(scripted).glob("*/interior.json")):
-        data = json.loads(plan.read_text())
+    shut, named = layout.closed(), {}
+    for plan, data in plans(scripted):
         floors = rough.expand(data)
         if plan.parent.name in shut:  # a closed building: no volume, no rooms; its outline and door
             entry = shut[plan.parent.name]
@@ -176,7 +183,18 @@ def build(
         buildings = []
         for other in sorted(plan.parent.glob("*.json")):
             buildings += json.loads(other.read_text()).get("buildings", [])
-        one = area(plan.parent.name, floors, places, buildings, rough_plan=bool(data.get("rough")))
+        whole = data.get("part_of")
+        if whole and whole not in named:  # its building is not in the tiles
+            continue
+        one = area(
+            plan.parent.name,
+            floors,
+            places,
+            buildings,
+            rough_plan=bool(data.get("rough")),
+            part_of=named.get(whole),
+        )
+        named[plan.parent.name] = one["volumes"][0]["building"]
         out["volumes"] += one["volumes"]
         out["rooms"] += one["rooms"]
     return out

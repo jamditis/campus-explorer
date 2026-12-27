@@ -413,8 +413,10 @@ def connectors(floors):
     return [c for c in cores if len(c["levels"]) > 1]
 
 
-def building(name, plan, doors, places):
-    """The indoor graph of one area's interior, or None when it has no room to walk to."""
+def building(name, plan, doors, places, parts=()):
+    """The indoor graph of one area's interior, or None when it has no room to walk to. `parts`:
+    floors of other plans that are part of this building (`part_of`); each joins the floor of its
+    level, so a walk leads on where the two plans meet."""
     floors = sorted(rough.expand(plan), key=lambda f: f["level"])
     if not any(f.get("rooms") for f in floors):
         return None
@@ -423,7 +425,7 @@ def building(name, plan, doors, places):
     place = next(
         (p for p in places if p.get("name") == vol["building"] and p.get("kind") == "building"), {}
     )
-    grid = Grid([p for f in floors for p in f["outline"]])
+    grid = Grid([p for f in [*floors, *parts] for p in f["outline"]])
     cores = connectors(floors)
     ents = entrances(plan, doors, outline)
     for e in ents:  # a cut door's floor: the level nearest its sill
@@ -443,7 +445,11 @@ def building(name, plan, doors, places):
     room_nodes, ent_nodes = [], []
     for k, f in enumerate(floors):
         lv = f["level"]
+        more = [p for p in parts if p["level"] == lv]
         mask = walkable(f, grid, k == 0, [b for g in floors for b in g.get("blocks", [])])
+        for p in more:
+            other = walkable(p, grid, k == 0)
+            mask = bytearray(a | b for a, b in zip(mask, other, strict=True))
         lab, sizes = _components(grid, mask)
         main = max(range(len(sizes)), key=sizes.__getitem__) if sizes else -2
         sources, targets = [], []
@@ -474,7 +480,7 @@ def building(name, plan, doors, places):
         # a room the plan draws with no door (its own cells are walled off from every entrance and
         # landing): the route ends at the nearest reachable point
         reached = {lab[s] for s in sources}
-        for r in f.get("rooms", []):
+        for r in [r for g in (f, *more) for r in g.get("rooms", [])]:
             own = nearest_cell(grid, mask, *r["at"][:2])
             door = own is not None and lab[own] in reached
             if not door:
@@ -546,14 +552,21 @@ def build(
         buildings=[],
     )
     shut = build_rooms.layout.closed()
-    for plan_file in sorted(Path(scripted).glob("*/interior.json")):
+    plans, parts = build_rooms.plans(scripted), {}
+    for _file, plan in plans:
+        floors = rough.expand(plan)
+        if "part_of" in plan and build_rooms.exported(floors, names):
+            parts.setdefault(plan["part_of"], []).extend(floors)
+    for plan_file, plan in plans:
         if plan_file.parent.name in shut:  # a closed building has no way in
             continue
-        plan = json.loads(plan_file.read_text())
+        if "part_of" in plan:
+            continue
         floors = rough.expand(plan)
         if not floors or not build_rooms.exported(floors, names):
             continue
-        one = building(plan_file.parent.name, plan, doors, places)
+        area = plan_file.parent.name
+        one = building(area, plan, doors, places, parts.get(area, ()))
         if one:
             out["buildings"].append(one)
     return out

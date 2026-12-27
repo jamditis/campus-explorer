@@ -14,6 +14,8 @@ import math
 import auditorium
 import broadcast
 import office
+import restroom
+import studio
 
 MAPLE = "#d2b183"
 WHITE, OAK, DARK, STEEL = "#e9e8e4", "#b98f5e", "#2b2d31", "#a9abad"
@@ -277,16 +279,18 @@ def light(f, e):
 
 
 def lift_door(f, e):
-    """The two steel leaves and the maroon frame of a lift on the wall behind `at`."""
+    """The two steel leaves and the maroon frame of a lift on the wall behind `at`, `base` over the
+    floor (the floor of a landing half a storey up)."""
     maroon = ("frame", "paint", "#592d28")
     steel = ("steel", "metal", "#b9bcbf")
+    z = e.get("base", 0.0)
     return [
-        f.box(-0.62, -0.55, 0.0, 0.05, 0.0, 2.2, *maroon),
-        f.box(0.55, 0.62, 0.0, 0.05, 0.0, 2.2, *maroon),
-        f.box(-0.55, 0.55, 0.0, 0.05, 2.13, 2.2, *maroon),
-        f.box(-0.55, -0.005, 0.0, 0.03, 0.0, 2.13, *steel),
-        f.box(0.005, 0.55, 0.0, 0.03, 0.0, 2.13, *steel),
-        f.box(0.72, 0.82, 0.0, 0.02, 1.0, 1.2, *steel),
+        f.box(-0.62, -0.55, 0.0, 0.05, z, z + 2.2, *maroon),
+        f.box(0.55, 0.62, 0.0, 0.05, z, z + 2.2, *maroon),
+        f.box(-0.55, 0.55, 0.0, 0.05, z + 2.13, z + 2.2, *maroon),
+        f.box(-0.55, -0.005, 0.0, 0.03, z, z + 2.13, *steel),
+        f.box(0.005, 0.55, 0.0, 0.03, z, z + 2.13, *steel),
+        f.box(0.72, 0.82, 0.0, 0.02, z + 1.0, z + 1.2, *steel),
     ]
 
 
@@ -381,6 +385,8 @@ KINDS = {
     "lift_door": lift_door,
     "u_desk": u_desk,
     "rug": rug,
+    **restroom.KINDS,
+    **studio.KINDS,
 }
 
 

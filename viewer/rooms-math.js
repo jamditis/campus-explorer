@@ -128,11 +128,14 @@ export function floorAt(levels, y) {
 export function visibleRooms(data, cam, mode, { reach = ROOM_REACH } = {}) {
   const out = [], state = new Map();
   for (const v of data.volumes) {
-    state.set(v.building, { floor: floorAt(v.levels, cam.y), ok: mode === 'walk' || inVolume(v, cam.x, cam.y, cam.z) });
+    const s = state.get(v.building) ?? { levels: [], ok: mode === 'walk' }; // a building may have rooms in more than one volume
+    s.levels = [...s.levels, ...v.levels].sort((a, b) => a.y - b.y); s.ok ||= inVolume(v, cam.x, cam.y, cam.z);
+    state.set(v.building, s);
   }
+  for (const s of state.values()) s.floor = floorAt(s.levels, cam.y);
   data.rooms.forEach((r, i) => {
     const s = state.get(r.building);
-    if (s && s.ok && s.floor === r.floor && Math.hypot(r.x - cam.x, r.z - cam.z) <= reach) out.push(i);
+    if (s?.ok && s.floor === r.floor && Math.hypot(r.x - cam.x, r.z - cam.z) <= reach) out.push(i);
   });
   return out;
 }

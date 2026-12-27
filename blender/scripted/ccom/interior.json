@@ -1,6 +1,6 @@
 {
  "zone": "ccom_interior",
- "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (toilets, the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The room 1000 block (south-west stair, two lifts) lies inside Morehead Hall's shell in the main model and is not built.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs; its front to the corridor is a guess. 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).",
+ "notes": "The inside of the College of Communication and Media, floors 1 and 2, from Joe's two floor signs (photographs of 28 Nov. and 26 Dec. 2026) and the university's own level 1 plan with its door swings (Broadcast and Media Operations, rental spaces page; reference only, not in this repository). The floor 1 sign and the level 1 plan have north up; the floor 2 sign is turned 180 degrees. The level 1 plan was laid on the shell by the newsroom's office walls, the floor 2 sign on the level 1 plan by the columns, the lift and the stair that both floors share (within 0.4 m), so the walls of the two floors stand over each other. Where the shell is narrower than the signs (front.json: the west and south walls stand 1 to 2 m further in), the rooms along it are less deep.\n\nWhat the evidence gives: every wall, the doors and the way they swing (floor 1 from the level 1 plan, floor 2 from the gaps on the sign), the newsroom open over two floors with the glass fronts of 1002A to 1002B3 and 2002 to 2012 on it, the corridor from the lobby past them, the studios 2007 to 2010 with their slanted corners and angled glass, the north-east stair and lift, the open bay at the east end, and the Presentation Hall. The hall lies as on the level 1 plan: the stage with its screen at the north end, three fanned blocks of seats that step down to it, the control room behind the last row with the ways in at both ends; seats, stage, screen and colours from the university's figures and photograph (auditorium.py). The door marked 1040 in the wood wall is Joe's photo 02 (#255).\n\nWhat is a guess (UNVERIFIED): the furniture (`fitout`, fitout.py), placed by the size of each room; heights; floor finishes; the hall's drop; what stands behind the shut doors north of the hallway (the way to the next building, a stage door), which is not drawn. Three rooms of floor 2 have a use in words, from Joe's answer of 27 Dec. 2026: 2025 is the radio station's studio (WMSC), 2021 and 2023 are podcast studios. The host's desk with its mixer, the booms, the rack and the grey wall panels follow the university's photograph of the radio studio (Broadcast and Media Operations, rental spaces page: \"seating and mics for four\"; reference only, not in this repository); where they stand in the room, and all of the two podcast rooms, is a guess. Room 2012 stands as on five photographs of it, whose cameras were solved together from the ceiling's lines, the posts of the glass, the desks and the known size of the screen (5 pixels; positions within 0.3 m): a solid white wall and a white door to the corridor, a pier in the north-east corner, the picture behind the desk at the north wall; boxes and other loose things are left out (Joe, 27 Dec. 2026). No other room is given a use in words but the vMix studio on floor 1. The labs of Joe's photographs and rooms 2107 and 2109 stay out (#255). The south-west corner, with room 1000, two lifts, a stair and the way to Morehead Hall, is a plan of its own (ccomlink/interior.json): the south corridor is open to it on both floors, and its slabs leave the well of the steps down to the link open.\n\nThe newsroom's desks stand in a U that opens to the anchor desk at the south end (Joe, 26 Dec. 2026). Its set, cameras, lights and long table, and the lounge's furniture are the main model's (adopt.json). The lobby comes from Joe's photo from the floor 2 ledge and photos 01 to 06 of #255: the two-storey glass wall into the newsroom with dark red mullions and white panels, the red feature wall with its screen and donor tiles, the stair in two flights along the wood wall with seating steps, terrazzo and the walk-off mat. Exterior: front.json, roofs.json and ccom_shell.json. Floor 1 is one level at 137.55 (Joe); its wall runs start 2 cm under it, on the office stack's slab, and `top` is the level its furniture stands on. The university's photograph shows no lettering that is drawn here.\n\nThe lobby (Joe's photographs and words of 26 Dec. 2026): it reaches 3 m further north than the main model had it, to the wood wall with the screen; the level 1 plan and the bay in the shell's north-west corner agree. The stair has three flights of seven risers with a landing after each; from the third landing five risers turn south up to the bridge. North of it nine platforms climb along the wood wall (wood, wood, stone, three times; every third one is level with a landing). The Presentation Hall's doors stand in the wood wall's west end, and the vMix studio has the corner bay with a glass front that looks east, right beside them. The stair is closed: wood side down to the floor, a white wall at its end, one flat underside from there on, and the short flight stands on the bridge's.\n\nThe entrance is a vestibule (level 1 plan; photograph from the bridge): behind the arched window's four doors stands a glass wall up to the ceiling with four more, 3.6 m further in; `swing_doors` are its leaves, which open for the walker. White wall stands on both sides of the glass, the newsroom's glass begins at it. The hall is 1.9 m shorter for it (15.4 m). Room 1011 has glass on its west side up to the column and on its north side up to the pier, as the floor 1 sign draws it. The doors of offices and classrooms are glass. The office 2012 was an open lounge until lately: its furniture stands as on Joe's photographs; its front to the corridor is a guess. 2002, 2004 and 2006 are conference rooms: the table comes out from the north wall under the screen, a whiteboard hangs on the south wall. The words on the lounge's board are Joe's own hand (handwriting.json).\n\nThe restrooms: on floor 1 walls, doors, basins, stalls and urinals stand as the university's level 1 plan draws them; on floor 2 the sign shows the way in, the south room's walls and its counter, and the part north of v 13, which the sign cuts off, repeats floor 1. Room 2050 is the computer lab (Joe, 27 Dec. 2026, recorded in #710: on the left at the top of the stairs, glass walls and a glass door, computers round the walls, open in the middle, two projector screens on the wall opposite the door). Its place and size are what is left of the shell there; the number of desks is a guess. The corridor behind the pair of doors by the restrooms leads into Life Hall, to the offices, control rooms and studios of Broadcast and Media Operations (lifehallinside/interior.json), as the university's level 1 plan draws it; the five doors in the north wall of the lounge's side lead into its south row of rooms.",
  "interiors": [
   {
    "name": "CCOM_F1",
@@ -18,9 +18,9 @@
     [-17.795, 17.583],
     [-20.052, 8.139],
     [-17.594, 7.551],
-    [-24.603, -21.783],
-    [-13.88, -24.41],
-    [-12.358, -18.088],
+    [-22.545, -13.199],
+    [-11.841, -15.8],
+    [-12.394, -18.074],
     [-10.567, -18.515],
     [18.319, -25.418],
     [20.109, -17.926],
@@ -45,8 +45,8 @@
     [-19.225, 8.291],
     [-16.851, 7.724],
     [-21.769, -12.857],
-    [-11.35, -15.43],
-    [-11.926, -17.779],
+    [-11.713, -15.338],
+    [-12.285, -17.689],
     [-10.476, -18.126],
     [18.062, -24.945],
     [19.84, -17.504],
@@ -509,25 +509,93 @@
      "name": "SW_CCOM_F1_way_north_E_UNVERIFIED",
      "path": [
       [6.324, 12.047],
-      [7.788, 18.072],
-      [9.634, 17.623],
-      [10.154, 19.761],
-      [8.308, 20.21],
       [10.386, 28.761]
      ],
      "thickness": 0.2,
      "openings": [
       {
-       "at": [8.177, 17.977],
-       "to": [9.051, 17.765],
-       "shut": true
+       "at": [7.765, 17.975],
+       "to": [8.39, 20.55],
+       "head": 2.6
       },
       {
-       "at": [9.571, 19.903],
-       "to": [8.696, 20.115],
-       "shut": true
+       "at": [9.654, 25.748],
+       "to": [10.126, 27.692],
+       "leaf": "right"
       }
      ]
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_way_S_UNVERIFIED",
+     "path": [
+      [7.41, 16.517],
+      [9.208, 16.08]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_way_N_UNVERIFIED",
+     "path": [
+      [8.768, 22.105],
+      [10.566, 21.668]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_way_E_S_UNVERIFIED",
+     "path": [
+      [9.208, 16.08],
+      [9.905, 18.947]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [9.239, 16.207],
+       "to": [9.458, 17.11],
+       "leaf": "left",
+       "wood": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_way_E_N_UNVERIFIED",
+     "path": [
+      [10.566, 21.668],
+      [9.905, 18.947]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [10.535, 21.541],
+       "to": [10.316, 20.638],
+       "leaf": "left",
+       "wood": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_between_UNVERIFIED",
+     "path": [
+      [9.905, 18.947],
+      [12.917, 18.215]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_E_UNVERIFIED",
+     "path": [
+      [11.134, 10.878],
+      [14.417, 24.385]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F1_restrooms_N_UNVERIFIED",
+     "path": [
+      [9.607, 25.554],
+      [14.417, 24.385]
+     ],
+     "thickness": 0.15
     },
     {
      "name": "SW_CCOM_F1_way_north_N_UNVERIFIED",
@@ -621,6 +689,29 @@
        "wood": true
       }
      ]
+    },
+    {
+     "name": "SW_CCOM_F1_way_life_N_UNVERIFIED",
+     "path": [
+      [10.197, 27.983],
+      [16.416, 26.472]
+     ],
+     "thickness": 0.2,
+     "openings": [
+      {
+       "at": [12.529, 27.417],
+       "to": [14.278, 26.992],
+       "shut": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F1_way_life_S_UNVERIFIED",
+     "path": [
+      [14.368, 24.397],
+      [15.826, 24.043]
+     ],
+     "thickness": 0.15
     }
    ],
    "slabs": [
@@ -629,7 +720,6 @@
      "kind": "stone",
      "colour": "#dad7d0",
      "ring": [
-      [-11.251, -18.218],
       [18.172, -25.246],
       [19.945, -17.824],
       [24.801, -19.015],
@@ -639,8 +729,9 @@
       [-17.027, 7.727],
       [-17.397, 6.163],
       [-5.245, 3.189],
-      [-9.912, -16.012],
-      [-10.67, -15.828]
+      [-10.195, -17.178],
+      [-10.049, -17.214],
+      [-10.347, -18.438]
      ],
      "z0": 137.15,
      "z1": 137.55,
@@ -654,10 +745,10 @@
      "kind": "stone",
      "colour": "#dad7d0",
      "ring": [
-      [-12.265, -17.976],
-      [-11.253, -18.218],
-      [-10.68, -15.87],
-      [-11.69, -15.63]
+      [-12.051, -16.727],
+      [-10.195, -17.178],
+      [-9.912, -16.012],
+      [-11.78, -15.61]
      ],
      "z0": 137.15,
      "z1": 137.55,
@@ -4414,10 +4505,6 @@
    ],
    "rooms": [
     {
-     "number": "1000",
-     "at": [-22.75, -17.84]
-    },
-    {
      "number": "1002",
      "at": [-13.857, -6.203]
     },
@@ -4488,6 +4575,10 @@
     {
      "number": "vMix studio",
      "at": [-17.053, 18.758]
+    },
+    {
+     "number": "Restrooms, floor 1",
+     "at": [9.114, 19.293]
     }
    ],
    "fitout": [
@@ -4874,19 +4965,19 @@
     },
     {
      "kind": "sofa",
-     "at": [17.286, 8.457],
+     "at": [23.019, 7.064],
      "face": 256.34,
-     "count": 3,
-     "pitch": 3.6,
+     "count": 2,
+     "pitch": 11.8,
      "width": 2.2,
      "colour": "#8b8f94"
     },
     {
      "kind": "low_table",
-     "at": [16.979, 7.194],
+     "at": [22.712, 5.8],
      "face": 256.34,
-     "count": 3,
-     "pitch": 3.6
+     "count": 2,
+     "pitch": 11.8
     },
     {
      "kind": "sofa",
@@ -5103,6 +5194,114 @@
      "face": 76.34,
      "length": 2.0,
      "height": 3.4
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [6.445, 12.121],
+      [11.09, 10.992],
+      [12.136, 15.297],
+      [7.491, 16.426]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [9.259, 15.996],
+      [12.136, 15.297],
+      [12.832, 18.163],
+      [9.956, 18.862]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [9.989, 18.998],
+      [12.865, 18.299],
+      [13.527, 21.02],
+      [10.65, 21.719]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [8.882, 22.149],
+      [13.527, 21.02],
+      [14.332, 24.334],
+      [9.687, 25.462]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "basins",
+     "at": [6.976, 14.307],
+     "face": -13.66,
+     "basins": 5,
+     "width": 4.1
+    },
+    {
+     "kind": "stalls",
+     "at": [11.954, 14.59],
+     "face": 166.34,
+     "stalls": 8,
+     "pitch": 0.91,
+     "depth": 1.55
+    },
+    {
+     "kind": "basins",
+     "at": [9.29, 23.83],
+     "face": -13.66,
+     "basins": 4,
+     "width": 3.2
+    },
+    {
+     "kind": "stalls",
+     "at": [13.193, 19.691],
+     "face": 166.34,
+     "stalls": 3,
+     "pitch": 0.91,
+     "depth": 1.55
+    },
+    {
+     "kind": "urinals",
+     "at": [13.937, 22.752],
+     "face": 166.34,
+     "urinals": 4
+    },
+    {
+     "kind": "light",
+     "at": [9.102, 13.739],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.267, 17.264],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [10.976, 20.179],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
+    },
+    {
+     "kind": "light",
+     "at": [11.44, 23.359],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 3.87
     }
    ],
    "top": 137.55,
@@ -5412,9 +5611,9 @@
     [-17.795, 17.583],
     [-20.052, 8.139],
     [-17.594, 7.551],
-    [-24.603, -21.783],
-    [-13.88, -24.41],
-    [-12.358, -18.088],
+    [-22.545, -13.199],
+    [-11.841, -15.8],
+    [-12.394, -18.074],
     [-10.567, -18.515],
     [18.319, -25.418],
     [20.109, -17.926],
@@ -5437,8 +5636,8 @@
     [-19.225, 8.291],
     [-16.851, 7.724],
     [-21.769, -12.857],
-    [-11.35, -15.43],
-    [-11.926, -17.779],
+    [-11.713, -15.338],
+    [-12.285, -17.689],
     [-10.476, -18.126],
     [18.062, -24.945],
     [19.84, -17.504],
@@ -6162,26 +6361,108 @@
      "thickness": 0.2,
      "openings": [
       {
-       "at": [6.088, 11.076],
-       "to": [6.3, 11.95],
-       "shut": true
+       "at": [6.076, 11.027],
+       "to": [6.655, 13.408],
+       "head": 2.6
       }
      ]
     },
     {
-     "name": "SW_CCOM_F2_way_north_N_UNVERIFIED",
+     "name": "SW_CCOM_F2_restrooms_way_S_UNVERIFIED",
      "path": [
-      [3.209, 19.133],
-      [7.776, 18.023]
+      [6.052, 10.93],
+      [7.801, 10.505]
      ],
      "thickness": 0.15,
      "openings": [
       {
-       "at": [5.056, 18.685],
-       "to": [5.93, 18.472],
-       "shut": true
+       "at": [6.684, 10.776],
+       "to": [7.559, 10.564],
+       "leaf": "right",
+       "wood": true
       }
      ]
+    },
+    {
+     "name": "SW_CCOM_F2_restrooms_way_N_UNVERIFIED",
+     "path": [
+      [6.678, 13.505],
+      [8.427, 13.08]
+     ],
+     "thickness": 0.15,
+     "openings": [
+      {
+       "at": [7.31, 13.351],
+       "to": [8.184, 13.139],
+       "leaf": "left",
+       "wood": true
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_restrooms_way_E_UNVERIFIED",
+     "path": [
+      [7.801, 10.505],
+      [8.427, 13.08]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_restrooms_between_UNVERIFIED",
+     "path": [
+      [8.116, 11.797],
+      [11.517, 10.971]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_restrooms_E_UNVERIFIED",
+     "path": [
+      [11.353, 10.722],
+      [12.829, 16.795]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2050_S_glazed_UNVERIFIED",
+     "path": [
+      [3.209, 19.133],
+      [7.776, 18.023]
+     ],
+     "thickness": 0.06,
+     "glazed": true,
+     "bars": 1.2,
+     "openings": [
+      {
+       "at": [4.958, 18.708],
+       "to": [5.93, 18.472],
+       "leaf": "left"
+      }
+     ]
+    },
+    {
+     "name": "SW_CCOM_F2_2050_S_UNVERIFIED",
+     "path": [
+      [7.776, 18.023],
+      [13.655, 16.595]
+     ],
+     "thickness": 0.15
+    },
+    {
+     "name": "SW_CCOM_F2_2050_W_UNVERIFIED",
+     "path": [
+      [3.209, 19.133],
+      [6.693, 33.466]
+     ],
+     "thickness": 0.2
+    },
+    {
+     "name": "SW_CCOM_F2_2050_N_UNVERIFIED",
+     "path": [
+      [6.693, 33.466],
+      [17.139, 30.927]
+     ],
+     "thickness": 0.2
     }
    ],
    "slabs": [
@@ -6193,8 +6474,10 @@
       [-0.534, 3.732],
       [-7.433, 5.408],
       [-12.432, -15.163],
-      [-11.35, -15.43],
-      [-11.951, -17.883],
+      [-11.713, -15.338],
+      [-12.051, -16.727],
+      [-10.049, -17.214],
+      [-10.309, -18.283],
       [18.21, -25.09],
       [19.987, -17.649],
       [24.756, -18.819],
@@ -6640,6 +6923,14 @@
     {
      "number": "2035",
      "at": [19.776, -5.012]
+    },
+    {
+     "number": "2050 Computer lab",
+     "at": [10.284, 25.801]
+    },
+    {
+     "number": "Restrooms, floor 2",
+     "at": [7.246, 12.029]
     }
    ],
    "items": [
@@ -6712,6 +7003,20 @@
      "kind": "plaster",
      "colour": "#eceae5",
      "unverified": "the window units' dark lower panels were seen from inside; a wall stands before them up to the pale part"
+    },
+    {
+     "name": "SW_CCOM_F2_restrooms_shaft_UNVERIFIED",
+     "ring": [
+      [8.887, 7.771],
+      [10.49, 7.381],
+      [10.625, 7.935],
+      [9.021, 8.325]
+     ],
+     "z0": 141.85,
+     "z1": 144.86,
+     "kind": "plaster",
+     "colour": "#d6d0c6",
+     "unverified": "the shaft in the corner of the restrooms (floor 2 sign)"
     }
    ],
    "fitout": [
@@ -8485,6 +8790,262 @@
      "at": [3.948, -6.62],
      "face": -13.66,
      "length": 6,
+     "height": 2.98
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [5.59, 8.603],
+      [10.448, 7.422],
+      [10.989, 9.648],
+      [6.131, 10.828]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [7.86, 10.408],
+      [10.989, 9.648],
+      [11.303, 10.94],
+      [8.174, 11.7]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [8.212, 11.856],
+      [11.341, 11.096],
+      [11.65, 12.368],
+      [8.522, 13.129]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [6.792, 13.549],
+      [11.65, 12.368],
+      [12.713, 16.741],
+      [7.855, 17.922]
+     ],
+     "colour": "#b9bab6",
+     "finish": "stone"
+    },
+    {
+     "kind": "basins",
+     "at": [7.242, 8.202],
+     "face": 76.34,
+     "basins": 4,
+     "width": 3.3
+    },
+    {
+     "kind": "stalls",
+     "at": [10.94, 9.444],
+     "face": 166.34,
+     "stalls": 3,
+     "pitch": 0.95,
+     "depth": 1.5
+    },
+    {
+     "kind": "basins",
+     "at": [7.319, 15.716],
+     "face": -13.66,
+     "basins": 4,
+     "width": 3.4
+    },
+    {
+     "kind": "stalls",
+     "at": [11.705, 12.592],
+     "face": 166.34,
+     "stalls": 3,
+     "pitch": 0.95,
+     "depth": 1.5
+    },
+    {
+     "kind": "urinals",
+     "at": [12.378, 15.361],
+     "face": 166.34,
+     "urinals": 3
+    },
+    {
+     "kind": "light",
+     "at": [8.039, 9.366],
+     "face": -13.66,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [9.078, 13.642],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [9.645, 15.974],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "rug",
+     "ring": [
+      [3.325, 19.187],
+      [13.499, 16.715],
+      [16.94, 30.873],
+      [6.766, 33.345]
+     ],
+     "colour": "#5d5f63"
+    },
+    {
+     "kind": "desk",
+     "at": [5.879, 26.563],
+     "face": 166.34,
+     "count": 10,
+     "pitch": 1.35,
+     "width": 1.3,
+     "depth": 0.7,
+     "chair": "#1d1e20",
+     "star": true
+    },
+    {
+     "kind": "desk",
+     "at": [14.615, 24.44],
+     "face": -13.66,
+     "count": 10,
+     "pitch": 1.35,
+     "width": 1.3,
+     "depth": 0.7,
+     "chair": "#1d1e20",
+     "star": true
+    },
+    {
+     "kind": "desk",
+     "at": [10.059, 18.312],
+     "face": 256.34,
+     "count": 3,
+     "pitch": 1.35,
+     "width": 1.3,
+     "depth": 0.7,
+     "chair": "#1d1e20",
+     "star": true
+    },
+    {
+     "kind": "desk",
+     "at": [11.563, 30.893],
+     "face": 256.34,
+     "width": 1.3,
+     "depth": 0.7,
+     "chair": "#1d1e20",
+     "star": true
+    },
+    {
+     "kind": "panel",
+     "at": [9.536, 32.672],
+     "face": 256.34,
+     "base": 0.95,
+     "width": 3.5,
+     "height": 1.9,
+     "depth": 0.03,
+     "colour": "#1d1e20"
+    },
+    {
+     "kind": "panel",
+     "at": [14.2, 31.539],
+     "face": 256.34,
+     "base": 0.95,
+     "width": 3.5,
+     "height": 1.9,
+     "depth": 0.03,
+     "colour": "#1d1e20"
+    },
+    {
+     "kind": "panel",
+     "at": [9.536, 32.672],
+     "face": 256.34,
+     "base": 1.0,
+     "width": 3.4,
+     "height": 1.8,
+     "depth": 0.04,
+     "colour": "#f4f4f1"
+    },
+    {
+     "kind": "panel",
+     "at": [14.2, 31.539],
+     "face": 256.34,
+     "base": 1.0,
+     "width": 3.4,
+     "height": 1.8,
+     "depth": 0.04,
+     "colour": "#f4f4f1"
+    },
+    {
+     "kind": "light",
+     "at": [6.409, 21.289],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [9.032, 20.651],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [11.656, 20.013],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [7.306, 24.981],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [9.93, 24.344],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [12.553, 23.706],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [8.204, 28.674],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [10.827, 28.036],
+     "face": 76.34,
+     "length": 2.4,
+     "height": 2.98
+    },
+    {
+     "kind": "light",
+     "at": [13.451, 27.398],
+     "face": 76.34,
+     "length": 2.4,
      "height": 2.98
     }
    ],

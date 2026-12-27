@@ -118,6 +118,13 @@
     15
    ],
    "openings": [
+    {"at": [15.925, 24.049], "to": [16.489, 26.321], "z0": 137.0, "z1": 140.6, "why": "the corridor of floor 1 goes on into Life Hall (lifehallinside/interior.json)"},
+    {"at": [14.348, 10.34], "to": [13.373, 10.564], "z0": 137.0, "z1": 139.72, "why": "a door into the south row of rooms of Broadcast and Media Operations in Life Hall"},
+    {"at": [15.615, 10.05], "to": [14.738, 10.251], "z0": 137.0, "z1": 139.72, "why": "a door into the south row of rooms of Broadcast and Media Operations in Life Hall"},
+    {"at": [20.976, 8.821], "to": [20.099, 9.022], "z0": 137.0, "z1": 139.72, "why": "a door into the south row of rooms of Broadcast and Media Operations in Life Hall"},
+    {"at": [24.193, 8.084], "to": [23.316, 8.285], "z0": 137.0, "z1": 139.72, "why": "a door into the south row of rooms of Broadcast and Media Operations in Life Hall"},
+    {"at": [31.602, 6.385], "to": [30.627, 6.609], "z0": 137.0, "z1": 139.72, "why": "a door into the south row of rooms of Broadcast and Media Operations in Life Hall"},
+    {"at": [-11.771, -15.689], "to": [-12.348, -18.09], "z0": 133.0, "z1": 144.86, "why": "the corridors of floors 1 and 2 go on into the glazed link (ccomlink/interior.json); the link's own wall closes the storey over them"},
     {
      "at": [
       12.623,

@@ -152,11 +152,12 @@ def _swing_doors(f):
     """The leaves of a floor's `swing_doors` (a vestibule's second row): each entry has a `ring`, on
     whose edge the leaves stand, and `doors` as a building's entrance has them (building.py,
     door_leaves). They open for the walker; `inner` keeps them out of the list of entrances
-    (tools/web-export/doors_index.py)."""
+    (tools/web-export/doors_index.py), and an entry with `"inner": false` is an entrance."""
     out = []
     for part in f.get("swing_doors", []):
         for leaf in building.door_leaves(part, part["doors"]["building"]):
-            leaf["door"] = {**leaf["door"].to_dict(), "inner": True}
+            if part.get("inner", True):
+                leaf["door"] = {**leaf["door"].to_dict(), "inner": True}
             out.append(leaf)
     return out
 

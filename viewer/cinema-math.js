@@ -265,7 +265,8 @@ export function planPlay({ id = 'evening', places = [], volumes = [], rooms: roo
   const plan = lite ? liteRows(focus) : PROGRAMMES[id].rows, own = plan.filter(r => r.shot).map(r => SHOTS[r.shot]);
   const pool = subjects(places).filter(near), used = new Set(), shown = new Set(own.map(s => s.caption)), nameOf = p => p.name ?? p.v.building;
   const filmed = v => own.some(({ pos: [[x, y, z]] }) => inRing(v.ring, x, z) && y < Math.max(...v.levels.map(l => l.y)) + 5); // from inside, not from over its roof
-  const rooms = volumes.filter(v => !filmed(v)).flatMap(v => v.levels.map(l => ({ v, l, x: ringMid(v.ring, 0), z: ringMid(v.ring, 1) }))).filter(near);
+  const main = v => volumes.find(o => o.building === v.building) === v; // a building's later volumes are its back rooms (`part_of`)
+  const rooms = volumes.filter(v => main(v) && !filmed(v)).flatMap(v => v.levels.map(l => ({ v, l, x: ringMid(v.ring, 0), z: ringMid(v.ring, 1) }))).filter(near);
   let at = lite && focus ? { x: focus[0], z: focus[1] } : { x: CENTRE[0], z: CENTRE[1] };
   const byGap = o => (a, b) => Math.hypot(a.x - o.x, a.z - o.z) - Math.hypot(b.x - o.x, b.z - o.z);
   const pick = list => {

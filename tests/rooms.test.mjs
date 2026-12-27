@@ -73,6 +73,15 @@ test('the floor comes from the camera height against the levels', () => {
   assert.equal(floorAt([], 99), null);
 });
 
+test('a building with a second volume keeps the labels of all its floors', () => {
+  // a part of the building in the house next door, with rooms on floor 1 only
+  const part = { ...V, id: 'part', ring: V.ring.map(([x, z]) => [x + 100, z]), levels: [V.levels[0]] };
+  for (const volumes of [[V, part], [part, V]]) {
+    assert.deepEqual(visibleRooms({ ...D, volumes }, { x: 6, y: 105.65, z: -5 }, 'orbit'), [1, 2]);
+    assert.deepEqual(visibleRooms({ ...D, volumes }, { x: 6, y: 101.65, z: -5 }, 'fly'), [0]);
+  }
+});
+
 test('room labels show for the floor you are on, near, in walk mode or inside', () => {
   const at = (x, y, z) => ({ x, y, z });
   // inside on floor 2, orbit: both floor 2 rooms within 20 m
@@ -175,12 +184,11 @@ test('a back face inside the shell or on its outline is the shell seen from insi
   assert.equal(shellInside(V, 5, 111, -5), false); // above it
 });
 
-test('the built rooms file parses, and every room lies in its volume', () => {
+test('the built rooms file parses, and every room lies in a volume of its building', () => {
   const data = parseRooms(builtRooms());
   assert.ok(data.volumes.length >= 1 && data.rooms.length >= 1);
   for (const r of data.rooms) {
-    const v = data.volumes.find(x => x.building === r.building);
-    assert.ok(v && inRing(v.ring, r.x, r.z), r.name);
+    assert.ok(data.volumes.some(v => v.building === r.building && inRing(v.ring, r.x, r.z)), r.name);
   }
 });
 
