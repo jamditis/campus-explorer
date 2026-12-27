@@ -1,7 +1,7 @@
 // The hidden train ride's maths (viewer/ride-math.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardingTrain, nearReturn, ridePose, easeRide, BOARD_M, STOPS } from '../viewer/ride-math.js';
+import { boardingTrain, berths, nearReturn, ridePose, easeRide, BOARD_M, STOPS } from '../viewer/ride-math.js';
 
 test('boardingTrain: only a train standing at one of the stops, and only when the walker is near a car', () => {
   const cars = t => t.cars;
@@ -14,6 +14,14 @@ test('boardingTrain: only a train standing at one of the stops, and only when th
   assert.equal(boardingTrain([standing], 0, 0, cars), standing);
   assert.equal(boardingTrain([standing], 40, 40, cars), null);
   assert.equal(boardingTrain([standing], 3, 20, cars), standing);
+});
+
+test('berths: where a train would stand at both stops, on every track, so the platform is known with no train there', () => {
+  const routes = Object.fromEntries(['inMain', 'outYard'].map((name, i) => [name, { name, stops: { msu: { at: 100 + i }, heights: { at: 200 + i }, falls: { at: 300 } } }]));
+  const all = berths(routes, ({ route, s }) => [{ x: s, z: route === 'inMain' ? 0 : 10 }]);
+  assert.deepEqual(all.map(b => [b.at, b.cars[0]]), [['msu', { x: 100, z: 0 }], ['heights', { x: 200, z: 0 }], ['msu', { x: 101, z: 10 }], ['heights', { x: 201, z: 10 }]]);
+  const at = (x, z) => boardingTrain(all, x, z, b => b.cars)?.at ?? null;
+  assert.deepEqual([at(105, 4), at(196, 4), at(150, 4)], ['msu', 'heights', null]);
 });
 
 test('nearReturn: the Broad Street boarding spot', () => {

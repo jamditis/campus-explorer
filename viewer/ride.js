@@ -3,7 +3,7 @@
 // stay in the same Three.js scene but hidden, and campus-only per-frame work pauses. Returning disposes Newark.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { boardingTrain, nearReturn, ridePose, easeRide, RIDE_S, STOPS } from './ride-math.js';
+import { boardingTrain, berths, nearReturn, ridePose, easeRide, RIDE_S, STOPS } from './ride-math.js';
 import { createRideHome } from './ride-home.js';
 import { carPose, consist, pointAt } from './trains-math.js';
 import { buildTrainModel } from './train-model.js';
@@ -29,8 +29,9 @@ export async function createRide(app, { trees }) {
   const card = el('div', { id: 'ride-card', className: 'ride-card', hidden: true });
   const cardText = el('p'), skipBtn = el('button', { type: 'button' });
   skipBtn.textContent = 'Skip';
+  const next = el('p', { id: 'ride-next', className: 'ride-board', hidden: true }); // on a platform with no train at it: when the next one comes
   card.append(cardText, skipBtn);
-  document.body.append(prompt, card);
+  document.body.append(prompt, next, card);
   skipBtn.addEventListener('click', () => { skip = true; });
   prompt.addEventListener('click', () => board());
   const home = createRideHome({ stops: STOPS, ride: rideBack });
@@ -48,11 +49,23 @@ export async function createRide(app, { trees }) {
       return { x: p.x, z: p.z };
     });
   }
-  function standing() {
+  /** The first of `trains` (a train, or a berth: where one would stand) that the walker is beside, or null. */
+  function beside(trains, cars) {
     if (!app.trains || app.away || riding) return null;
     if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) return null;
     const p = app.player.position;
-    return boardingTrain(app.trains.now, p.x, p.z, carsOf);
+    return boardingTrain(trains(), p.x, p.z, cars);
+  }
+  const standing = () => beside(() => app.trains.now, carsOf);
+  let places = null, told = { stop: null, at: 0 };
+  /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */
+  function showNext(wanted) {
+    const stop = (wanted && beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at) || null, now = performance.now();
+    if (stop === told.stop && now - told.at < 4900) return;
+    told = { stop, at: now };
+    const text = stop ? app.trains.next(stop) : '';
+    if (text !== next.textContent) next.textContent = text;
+    next.hidden = !text;
   }
   function showPrompt(text) {
     if (!text) { prompt.hidden = true; return; }
@@ -66,12 +79,13 @@ export async function createRide(app, { trees }) {
       home.beside(app.state.mode === 'walk' && app.player.placed && !app.player.busy && nearReturn(p.x, p.z, meta.returnBoarding));
       return;
     }
-    showPrompt(standing() ? 'Board the train to Newark' : '');
+    const here = standing();
+    showPrompt(here ? 'Board the train to Newark' : ''); showNext(!here);
   }
 
   /** One ride, with its card on the screen until it is over, however it ends. */
   async function trip(to, go) {
-    riding = true; skip = false; showPrompt(''); home.show(false);
+    riding = true; skip = false; showPrompt(''); showNext(false); home.show(false);
     card.hidden = false; cardText.textContent = `Riding to ${to}`; skipBtn.textContent = 'Skip';
     try { await go(); } finally { riding = false; card.hidden = true; home.show(app.away === 'newark'); check(); }
   }
@@ -277,6 +291,7 @@ export async function createRide(app, { trees }) {
   app.on('camera', check);
   app.on('mode', check);
   app.on('frame', check);
+  app.on('trains', check); // with no train on the line nothing moves, so no frame comes
   check();
 
   return {

@@ -371,14 +371,14 @@ try {
     await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
     await page.click('#trains-watch');
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 25, t.z + 1075) < 15; });
-    // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel says so
+    // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
     await app(() => {
-      const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:17:20');
+      const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
       trains.setLive({ asOf: new Date().toISOString(), trains: [{ train: '1003', day: '20261222', late: 360, cancelled: false }] });
     });
     await page.waitForFunction(() => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 });
     const said = await app(() => document.getElementById('trains-row').textContent);
-    assert.match(said, /Live from NJ Transit/); assert.doesNotMatch(said, /from New York, 4:18 PM/);
+    assert.match(said, /from New York, 4:24 PM, 6 min late/); assert.match(said, /Live from NJ Transit/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
     assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*No trains here today\. Next: tomorrow 4:40 AM .*not live/);

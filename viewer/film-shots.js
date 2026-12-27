@@ -145,8 +145,8 @@ export const PROGRAMMES = {
   ] },
   // a day in the young leaves, from the sun behind Manhattan to the last light
   spring: { needs: [], date: '2027-04-28', months: [3, 4, 5], rows: [
-    { shot: 'sunrise' }, { shot: 'gates' }, { slot: 'walk', light: ['rise', 110] }, { shot: 'promenade', light: ['rise', 130] }, { slot: 'inside', light: ['rise', 150] },
-    { shot: 'coleyard' }, { shot: 'above' }, { shot: 'seats' }, ...RAIL('clear'), { shot: 'roofs' }, { shot: 'portico' }, { shot: 'land' },
+    { shot: 'sunrise' }, { shot: 'gates' }, { shot: 'promenade', light: ['rise', 130] }, { slot: 'inside', light: ['rise', 150] },
+    { shot: 'coleyard' }, { shot: 'above' }, { shot: 'seats' }, ...RAIL('clear'), { shot: 'roofs' }, { slot: 'walk', light: ['set', -60] }, { shot: 'portico' }, { shot: 'land' },
   ] },
   // a hot day that ends in a thunderstorm
   summer: { needs: ['cloudy', 'overcast', 'rain', 'storm'], date: '2026-07-10', months: [6, 7, 8], rows: [

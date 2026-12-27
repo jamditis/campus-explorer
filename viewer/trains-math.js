@@ -12,6 +12,9 @@ const DOOR_WAIT = 1.5, DOOR_MOVE = 2.5, DOOR_SHUT = 4; // seconds: after the sto
 const TURN_MIN = 5 * 60, TURN_MAX = 35 * 60; // a train turns back when the next departure is this long after it arrives
 const HAND_OVER = 90; // ...and becomes that departure this long before it leaves
 const CLEAR = 150; // seconds a platform face stays free between two trains
+const GAP = 60; // ...and at least, when trains are late
+// a westbound train's way to either side of the platform is the same until its middle is here, metres along its route
+export const FORK = 2780;
 const YARD_STAND = 240, YARD_EARLY = 300; // seconds at the platform before going to the yard, and after coming from it
 const YARD_END = 150; // the middle of a train stands this far from the end of the yard track
 const FADE_M = 60, FADE_S = 6; // a train appears and goes over this length at the line's ends, this time in the yard
@@ -102,8 +105,11 @@ export function distanceAt(leg, time) {
  * t0, t1, legs: [{ t0, t1, leg }], stops: [{ name, s, side, from, to, opens, shuts }], yard: 'to' | 'from' | null }.
  * Westbound trains arrive at their listed minute and eastbound trains leave at theirs, each as late as `news` says:
  * { train: { late (seconds), cancelled } }, live from NJ Transit (service.js readLive). `time` is that second.
+ * `had`, { plan, t, lead }: the plan until now, at which second, and what `carryOn` said then. What a train did by then
+ * stays so in the new plan: where it came from, that it left, and its side of the platform.
  */
-export function planDay(timetable, { routes }, news = {}) {
+export function planDay(timetable, { routes }, news = {}, had = null) {
+  const did = had ? doneBy(had) : new Map();
   const rows = dir => timetable.trains[dir].flatMap(([train, heights, falls, arrives], i) => {
     if (news[train]?.cancelled) return [];
     const late = lateBy(news[train], dir), at = m => m * 60 + late;
@@ -115,19 +121,70 @@ export function planDay(timetable, { routes }, news = {}) {
   for (const r of west) if (r.through) { r.leaves = r.time + DWELL; r.face = take('Main', r.time, r.leaves); }
   for (const r of east) if (r.through) { r.comes = Math.min(r.arrives ?? r.time, r.time - DWELL); r.face = take('Main', r.comes, r.time); }
   // a train that begins here is the last one to end here long enough before it, so no train waits over another's arrival
-  const back = new Map();
-  for (const e of east) {
-    if (e.through) continue;
-    const w = west.findLast(r => !r.through && !back.has(r) && e.time - r.time >= TURN_MIN && e.time - r.time <= TURN_MAX && (free('Yard', r.time, e.time) || free('Main', r.time, e.time)));
-    if (!w) continue;
-    back.set(w, e);
-    e.face = w.face = take(free('Yard', w.time, e.time) ? 'Yard' : 'Main', w.time, e.time);
+  const back = new Set(), turn = (w, e) => {
+    back.add(w).add(e); w.next = e;
+    e.face = w.face = take(did.get(w.train)?.face ?? (!free('Yard', w.time, e.time) && free('Main', w.time, e.time) ? 'Main' : 'Yard'), w.time, e.time);
     w.turns = e.train; w.leaves = e.comes = e.time - HAND_OVER; e.from = w.train;
+  };
+  for (const e of east) {
+    const w = west.find(r => did.get(r.train)?.turns === e.train || r.train === did.get(e.train)?.from);
+    if (w && e.time - w.time >= TURN_MIN) turn(w, e);
+  }
+  for (const e of east) {
+    if (e.through || back.has(e) || did.get(e.train)?.alone) continue;
+    const w = west.findLast(r => !r.through && !back.has(r) && !did.get(r.train)?.alone && e.time - r.time >= TURN_MIN && e.time - r.time <= TURN_MAX && (free('Yard', r.time, e.time) || free('Main', r.time, e.time)));
+    if (w) turn(w, e);
   }
   // the others come from Great Notch Yard or go there, by the yard's side of the platform
-  for (const r of west) if (!r.leaves) { r.leaves = r.time + YARD_STAND; r.yard = 'to'; r.face = take('Yard', r.time, r.leaves); }
-  for (const r of east) if (r.comes === undefined) { r.comes = r.time - YARD_EARLY; r.yard = 'from'; r.face = take('Yard', r.comes, r.time); }
+  for (const r of west) if (!r.leaves) { r.leaves = Math.max(r.time + YARD_STAND, did.get(r.train)?.leaves ?? 0); r.face = did.get(r.train)?.face ?? 'Yard'; r.yard = r.face === 'Yard' ? 'to' : undefined; }
+  for (const r of east) if (r.comes === undefined) { r.comes = r.time - YARD_EARLY; r.face = did.get(r.train)?.face ?? 'Yard'; r.yard = r.face === 'Yard' ? 'from' : undefined; }
+  share(west, east, did);
   return [...west.map(r => westRun(r, routes[`out${r.face}`])), ...east.map(r => eastRun(r, routes[`in${r.face}`]))].sort((a, b) => a.t0 - b.t0);
+}
+
+/**
+ * One train at a time at each side of the platform, also when some are late. One that finds its side taken comes from
+ * the yard later or leaves for it sooner, takes the other side (its run is then to or from the line's end, not the
+ * yard), or waits until its side is free, a westbound one at Montclair Heights if it stops there.
+ */
+function share(west, east, did) {
+  const stands = [...west.map(w => ({ w, e: w.next })), ...east.filter(e => !e.from).map(e => ({ e }))].map(({ w, e }) => {
+    const it = w ?? e, done = did.get(it.train);
+    return { w, e, it, rank: done?.here ? 0 : it.through ? 1 : 2, side: done?.face, get from() { return w ? w.time : e.comes; }, get to() { return e ? e.time : w.leaves; } };
+  }).sort((a, b) => a.rank - b.rank || a.from - b.from);
+  const set = [], taken = (s, face, from = s.from, to = s.to) => set.find(o => o.it.face === face && from < o.to + GAP && o.from < to + GAP);
+  const untilFree = (s, face) => { let wait = 0; for (let o; (o = taken(s, face, s.from + wait, s.to + wait));) wait = o.to + GAP - s.from; return wait; };
+  const put = (s, face) => { for (const r of [s.w, s.e]) if (r) { r.face = face; if (face === 'Main') r.yard = undefined; } };
+  for (const s of stands) {
+    const { w, e, it } = s, other = it.face === 'Yard' ? 'Main' : 'Yard';
+    let by = s.rank && taken(s, it.face);
+    if (by && e && !w && it.yard && by.to + GAP + DWELL <= e.time && !taken(s, 'Yard', by.to + GAP)) { e.comes = by.to + GAP; by = null; }
+    if (by && w && !e && it.yard && !taken(s, 'Yard', s.from, s.from + DWELL)) { w.leaves = s.from + DWELL; by = null; }
+    if (by) {
+      const waits = [it.face, ...it.through || s.side ? [] : [other]].map(face => ({ face, wait: untilFree(s, face) })), { face, wait } = waits.reduce((a, b) => b.wait < a.wait ? b : a);
+      put(s, face);
+      if (w) { w.time += wait; w.leaves += wait; } else { e.comes += wait; e.time = Math.max(e.time, e.comes + DWELL); }
+      if (w && e) { e.time = Math.max(e.time, w.time + HAND_OVER + DWELL); w.leaves = e.comes = e.time - HAND_OVER; }
+    }
+    set.push(s);
+  }
+}
+
+/**
+ * What the trains of a plan did by its second `t`: train to { from and turns (the train it was before it turned back,
+ * and is after), alone (it came here or left with no turn), leaves (one that stands here: for the yard, not before this
+ * second), here (it came to the platform), face (its side, once its track is the one to that side) }.
+ */
+function doneBy({ plan, t, lead }) {
+  const out = new Map(), on = new Map(trainsOn(plan, t, lead).map(n => [n.train, n.s]));
+  for (const r of plan) {
+    const now = t + (lead?.get(r.train) ?? 0);
+    if (now < r.t0) continue; // not on the line yet
+    const { from, to } = r.stops.find(p => p.name === 'msu'), west = r.dir === 'west', here = now >= from, ends = west && !r.through && here;
+    out.set(r.train, { from: r.from, turns: r.turns, alone: west ? !r.turns && now >= to : !r.from, leaves: !ends ? 0 : !r.turns ? to : t < to + HAND_OVER ? t + DWELL : 0,
+      here, face: west && !here && on.get(r.train) < FORK ? undefined : r.route.endsWith('Main') ? 'Main' : 'Yard' });
+  }
+  return out;
 }
 
 const run = (r, dir, route) => ({ train: r.train, time: r.time, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, from: r.from ?? null, yard: r.yard ?? null, legs: [], stops: [] });
@@ -181,7 +238,7 @@ export function trainsOn(plan, clock, lead = null) {
   const out = [];
   for (const r of plan) {
     const t = clock + (lead?.get(r.train) ?? 0);
-    if (t < r.t0 || t >= r.t1 || (r.turns && clock >= r.t1)) continue; // from t1 on it is the train that it turns into
+    if (t < r.t0 || t >= r.t1 || (r.turns && clock + (lead?.get(r.turns) ?? 0) >= r.t1)) continue; // from t1 on it is the train that it turns into
     const stop = r.stops.find(p => t >= p.from && t < p.to);
     const l = stop ? null : r.legs.find(g => t >= g.t0 && t < g.t1);
     // in the yard: before the first leg or after the last one
@@ -203,13 +260,23 @@ export function carryOn(before, after, t, lead = new Map()) {
   const out = new Map(), find = train => after.find(r => r.train === train);
   for (const n of trainsOn(before, t, lead)) {
     let next = find(n.train);
-    // a train that turns back is one train with two numbers: the new plan says which one it has now
-    if (next?.from && t < next.t0) next = find(next.from); else if (next?.turns && t >= next.t1) next = find(next.turns);
+    // a train that turns back is one train with two numbers: the new plan says which one it has now, unless it has left
+    if (next?.from && t < next.t0 && n.at === 'msu') next = find(next.from); else if (next?.turns && t >= next.t1) next = find(next.turns);
     if (!next) continue;
-    const was = t + (lead.get(n.train) ?? 0), by = (n.at ? standsOn(n, next, was, t) : was + next.time - n.run.time) - t;
-    if (by && Math.abs(by) <= LEAD_MAX) out.set(next.train, by);
+    const was = t + (lead.get(n.train) ?? 0), by = (n.at ? standsOn(n, next, was, t) : runsOn(n, next, was)) - t;
+    if (by && Math.abs(by) < LEAD_MAX + 1) out.set(next.train, by);
   }
   return out;
+}
+
+/** The second of its new plan at which a train that runs is where it is: as much later as the plan is, or found on its new legs when these differ. */
+function runsOn({ run, s }, next, was) {
+  const at = was + next.time - run.time, same = trainsOn([next], at)[0];
+  if (same && !same.at && Math.abs(same.s - s) < 0.01) return at;
+  const l = next.legs.find(g => s >= g.leg.s[0] && s <= g.leg.s.at(-1)); if (!l) return at;
+  let lo = 0, hi = l.t1 - l.t0;
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (distanceAt(l.leg, mid) < s) lo = mid; else hi = mid; }
+  return l.t0 + lo;
 }
 
 /** The second of its new plan, `t` if it can be, at which a train that stands goes on standing, with its doors as they are. */

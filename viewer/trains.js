@@ -59,8 +59,9 @@ export async function createTrains(app, params) {
     if (had && had.of === live) return had;
     const news = live?.days[date] ?? {}, text = JSON.stringify(news);
     if (had?.news === text) { had.of = live; return had; }
-    const tt = timetableOf(service, date), next = { plan: tt ? planDay(tt, tracks, news) : [], of: live, news: text, lead: new Map() };
-    if (had) next.lead = carryOn(had.plan, next.plan, serviceDays(clock()).find(d => d.date === date)?.t ?? -1, had.lead);
+    const tt = timetableOf(service, date), t = serviceDays(clock()).find(d => d.date === date)?.t ?? -1;
+    const next = { plan: tt ? planDay(tt, tracks, news, had && { ...had, t }) : [], of: live, news: text, lead: new Map() };
+    if (had) next.lead = carryOn(had.plan, next.plan, t, had.lead);
     plans.set(date, next); state.clear();
     for (const d of plans.keys()) if (plans.size > 3 && d !== date) plans.delete(d);
     return next;
@@ -268,9 +269,10 @@ export async function createTrains(app, params) {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
     if (was && !live) sleepUntil = 0;
-    const t = trainRow(service, clock(), live), from = trainSource(live, now);
+    const t = trainRow(service, clock(), live), from = trainSource(service, clock(), live, now);
     if (t !== text.textContent) { text.textContent = t; row.hidden = !t; }
     if (from !== source.textContent) source.textContent = from;
+    app.emit('trains'); // the line at the platform follows (ride.js)
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
   setInterval(tell, 5000);
@@ -287,6 +289,8 @@ export async function createTrains(app, params) {
 
   return {
     clock, watch, plan, tracks, setLive,
+    /** The line for the next train at 'msu' or 'heights' (service.js trainRow), for a walker on its platform. */
+    next: stop => trainRow(service, clock(), live, stop),
     /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */
     timetable: date => timetableOf(service, date),
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
