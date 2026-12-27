@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle, arrival, stepsAhead, landmark, rejoin, easeAngle, markerAt } from '../viewer/nav-math.js';
+import { bearing, isHop, polyline, progress, pointAt, turns, turnWords, nextStep, roundDistance, arrowAngle, arrival, stepsAhead, landmark, rejoin, easeAngle, markerAt, sameStep } from '../viewer/nav-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -153,4 +153,12 @@ test('the marker stands on its point in view, and at the side to turn to when it
   assert.equal(markerAt(0, 0.98, false, 400, 800).y, 120, 'under the banner');
   assert.equal(markerAt(0, -0.98, false, 400, 800).y, 620, 'over the walk controls');
   assert.equal(markerAt(0, 0.9, false, 800, 200).y, 100, 'a low screen keeps it in the middle');
+});
+
+test('two turns with the same words are two steps to tell; one turn seen from nearer is not', () => {
+  const at = s => ({ text: 'Slight right', s });
+  assert.ok(!sameStep(null, at(800)), 'the first step of a route');
+  assert.ok(sameStep(at(800), at(800.0000001)), 'the same turn, some metres on');
+  assert.ok(!sameStep(at(800), at(887)), 'the next turn, with the same words');
+  assert.ok(!sameStep(at(800), { text: 'Turn left', s: 800 }));
 });

@@ -241,3 +241,19 @@ export function joinSeam(data, { start, end }, n = 256) {
   const delta = data[start] - data[end - 1];
   for (let k = 0; k < n; k++) data[end - n + k] += delta * (k + 1) / n;
 }
+
+// ---- the trains ----
+export const TRAIN = { m: 900, ref: 22, rolloff: 1.15 }; // heard to here; how its sound falls off with distance (a panner's inverse law)
+/**
+ * The train that is heard rolling, of `trains` ({ speed in m/s, d: metres away }): the loudest one, and how loud it is at
+ * its own place (0 to 1). A train that stands makes no rolling sound, so it does not hide one that comes. Null for silence.
+ */
+export function loudestTrain(trains) {
+  let best = null, most = 0;
+  for (const t of trains) {
+    if (t.d >= TRAIN.m) continue;
+    const level = Math.min(1, t.speed / 15), heard = level * TRAIN.ref / (TRAIN.ref + TRAIN.rolloff * Math.max(0, t.d - TRAIN.ref));
+    if (heard > most) { most = heard; best = { train: t, level }; }
+  }
+  return best;
+}

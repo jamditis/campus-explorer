@@ -243,6 +243,15 @@ try {
     assert.equal(await app(() => window.__campus.app.state.view), 'third');
   });
   await step('directions: a pick while walking leads there, the banner tells the way, and its button ends them', async () => {
+    // the arrows step through the list of places and do not walk
+    await page.click('.route-open'); await page.fill('.route-search', 'hall'); await page.keyboard.press('ArrowDown');
+    const from = await app(() => window.__campus.app.player.position.toArray());
+    await page.keyboard.down('ArrowDown');
+    await app(() => new Promise(done => { let n = 0; const { app: a } = window.__campus, off = a.on('frame', () => { if (++n > 3) { off?.(); done(); } a.invalidate(); }); a.invalidate(); }));
+    await page.keyboard.up('ArrowDown');
+    const [at, stayed] = await app(from => [document.activeElement.closest('.route-pick li') ? 'list' : document.activeElement.className, window.__campus.app.player.position.toArray().every((v, i) => Math.abs(v - from[i]) < 0.02)], from);
+    assert.deepEqual([at, stayed], ['list', true], 'an arrow key in the list of places walks');
+    await page.keyboard.press('Escape');
     await page.fill('#search', 'cole hall');
     await page.click('#search-results li');
     await page.waitForFunction(() => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''), null, { timeout: MOVE_MS });

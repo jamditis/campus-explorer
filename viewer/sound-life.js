@@ -1,13 +1,13 @@
 // What is heard now and then, each from its own place: birds in the trees near the visitor and at the ponds, geese
 // overhead, an owl at night (which and when: CALLS in sound-math.js), and the trains where they run. Loaded by sound.js
 // with the first start; everything goes through the way in for outdoor sounds, so walls dull it.
-import { callGap, callsNow, pickCall, pondDistance, PONDS } from './sound-math.js';
+import { callGap, callsNow, loudestTrain, pickCall, pondDistance, PONDS, TRAIN } from './sound-math.js';
 import { pointAt } from './trains-math.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 48], FAR = [40, 110]; // metres to a tree with a caller in it
-const TRAIN_M = 900, STATION = { x: -25, z: -1075 }, ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
+const STATION = { x: -25, z: -1075 }, ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
 const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5, ECHO = 0.22; // UNVERIFIED levels
 
 export function createSoundLife(app, bus) {
@@ -87,27 +87,25 @@ export function createSoundLife(app, bus) {
     if (one) call(one).catch(e => console.warn('sound:', e));
   }
 
-  // ---- the trains: the nearest one that runs, where it is; one that comes in is heard with its bell and brakes ----
+  // ---- the trains: the loudest one that runs, where it is; one that comes in is heard with its bell and brakes ----
   const _a = [0, 0, 0];
   function trains() {
     const c = app.camera.position, all = app.away ? [] : app.trains?.now ?? [];
-    let best = null, near = TRAIN_M;
-    for (const t of all) {
+    const near = all.map(t => {
       pointAt(app.trains.tracks.routes[t.route], t.s, _a);
       const d = Math.hypot(_a[0] - c.x, _a[2] - c.z), out = Math.hypot(_a[0] - STATION.x, _a[2] - STATION.z), was = arrived.get(t.train);
-      if (d < near) { near = d; best = { t, at: [..._a] }; }
-      if (was === 'in') { if (out > ARRIVES + 100) arrived.delete(t.train); continue; }
-      if (d < TRAIN_M && t.speed > 2 && out < ARRIVES && was != null && out < was) { arrived.set(t.train, 'in'); arrival([..._a]); } else arrived.set(t.train, out);
-    }
-    const level = best ? TRAIN_LEVEL * Math.min(1, best.t.speed / 15) : 0;
+      if (was === 'in') { if (out > ARRIVES + 100) arrived.delete(t.train); } else if (d < TRAIN.m && t.speed > 2 && out < ARRIVES && was != null && out < was) { arrived.set(t.train, 'in'); arrival([..._a]); } else arrived.set(t.train, out);
+      return { speed: t.speed, d, at: [..._a] };
+    }), best = loudestTrain(near);
+    const level = best ? TRAIN_LEVEL * best.level : 0, at = best?.train.at;
     if (level > 0.02 && !train) {
-      train = { g: ctx.createGain(), p: panner(...best.at, 22, 1.15), src: null }; train.g.gain.value = 0; train.g.connect(train.p).connect(bus.outside);
+      train = { g: ctx.createGain(), p: panner(...at, TRAIN.ref, TRAIN.rolloff), src: null }; train.g.gain.value = 0; train.g.connect(train.p).connect(bus.outside);
       const mine = train;
       bus.decode('train').then(buf => { if (train !== mine) return; const src = mine.src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0.06; src.loopEnd = 5.56; src.connect(mine.g); src.start(0, 0.06); }, e => console.warn('sound:', e));
     }
     if (!train) return;
     train.g.gain.setTargetAtTime(level, ctx.currentTime, 0.5);
-    if (best) { place(train.p, ...best.at, 0.25); if (train.src) train.src.playbackRate.setTargetAtTime(0.75 + 0.3 * Math.min(1, best.t.speed / 20), ctx.currentTime, 0.5); } else { train.src?.stop(ctx.currentTime + 2); train = null; }
+    if (best) { place(train.p, ...at, 0.25); if (train.src) train.src.playbackRate.setTargetAtTime(0.75 + 0.3 * Math.min(1, best.train.speed / 20), ctx.currentTime, 0.5); } else { train.src?.stop(ctx.currentTime + 2); train = null; }
   }
   async function arrival(at) {
     const { buf, takes: [[from, seconds]] } = await clip('arrival'); if (!bus.playing) return;

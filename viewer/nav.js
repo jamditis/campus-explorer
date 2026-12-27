@@ -5,7 +5,7 @@
 // (the plans model stair and lift cores as closed blocks). Cheap on the lite profile: one mesh with one small
 // texture; the words change 5 times a second, the arrow and the marker with every frame drawn.
 import * as THREE from 'three';
-import { polyline, progress, pointAt, turns, stepsAhead, landmark, rejoin, easeAngle, roundDistance, arrowAngle, isHop, arrival } from './nav-math.js';
+import { polyline, progress, pointAt, turns, stepsAhead, landmark, rejoin, easeAngle, roundDistance, arrowAngle, isHop, arrival, sameStep } from './nav-math.js';
 import { createMarker } from './nav-marker.js';
 import { walkMinutes } from './route-math.js';
 import { canvasTexture } from './canvas-texture.js';
@@ -65,7 +65,7 @@ export function createNav(app) {
     polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, side: THREE.DoubleSide, fog: false, toneMapped: false,
   });
   let mesh = null, nav = null, lastUi = 0, offSince = 0, arrived = false, angle = null, doneTimer = 0;
-  let told = '', holdUntil = 0; // the step a screen reader was last told; no new route is looked for before this time
+  let told = null, holdUntil = 0; // the step a screen reader was last told; no new route is looked for before this time
   const put = (el, text) => { if (el.textContent !== text) el.textContent = text; };
 
   function ribbon(points) {
@@ -129,7 +129,7 @@ export function createNav(app) {
     const line = polyline(r.route.points), indoor = r.route.indoor ?? null;
     const events = (indoor?.events ?? []).map(e => ({ ...e, s: line.at[e.index], done: false }));
     nav = { line, turns: turns(line), place: r.place, stepFree: r.stepFree, s: 0, seg: 0, along: null, indoor, events, wall: undefined, goal: r.route.goal };
-    arrived = false; offSince = 0; angle = null; if (!r.again) told = ''; hud.hidden = false; hud.classList.remove('arrived');
+    arrived = false; offSince = 0; angle = null; if (!r.again) told = null; hud.hidden = false; hud.classList.remove('arrived');
     // a new walk begins with the way ahead in view; with Follow me the phone's compass holds the view
     const ahead = pointAt(line, Math.min(8, line.length));
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
@@ -258,7 +258,7 @@ export function createNav(app) {
     const step = next.angle || next.event || next.inM < 20 ? next.text : `Straight on to ${nav.place.name}`;
     const round = Math.abs(to) > BEHIND_DEG && !gps;
     put(stepEl, round ? 'Turn around' : next.inM < 8 ? step : `${roundDistance(next.inM)} · ${step}`);
-    if (step !== told) { told = step; app.say(`${step}, in ${roundDistance(next.inM)}.`); } // each step once, not each metre
+    if (!sameStep(told, { text: step, s: next.s })) { told = { text: step, s: next.s }; app.say(`${step}, in ${roundDistance(next.inM)}.`); } // each step once, not each metre
     put(thenEl, then ? `Then ${then.text[0].toLowerCase()}${then.text.slice(1)}` : '');
     put(leftEl, `${roundDistance(left)} · ${walkMinutes(left)} min · ${nav.place.name}`);
     bar.style.transform = `scaleX(${(nav.line.length ? nav.s / nav.line.length : 1).toFixed(3)})`;

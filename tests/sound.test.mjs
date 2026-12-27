@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
 import {
   layerGains, roadDistance, streetSegments, loopBounds, joinSeam, smoothstep, season, indoorGains, muffled, throughWalls, roomSize, echoOf, fillEcho,
-  CALLS, callsNow, pickCall, callGap, surfaceOf, STEPS, onsets, LAYERS, PONDS, pondDistance,
+  CALLS, callsNow, pickCall, callGap, surfaceOf, STEPS, onsets, LAYERS, PONDS, pondDistance, loudestTrain,
 } from '../viewer/sound-math.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
@@ -129,4 +129,14 @@ test('the seam ramp makes the last sample meet the first, leaving the rest', () 
   const d = new Float32Array([0, 0.4, 0.1, 0.1, 0.1, 0.1, -0.5, 0]);
   joinSeam(d, { start: 1, end: 7 }, 2);
   near(d[6], 0.4); near(d[5], 0.1 + 0.45); near(d[4], 0.1); near(d[1], 0.4);
+});
+
+test('the train heard is the loudest one, so one that stands does not silence one that comes', () => {
+  const stands = { speed: 0, d: 28 }, comes = { speed: 15.6, d: 189 }, far = { speed: 20, d: 600 };
+  assert.equal(loudestTrain([stands, comes, far]).train, comes);
+  assert.equal(loudestTrain([stands, far, comes]).train, comes, 'in any order');
+  assert.ok(loudestTrain([{ speed: 3, d: 25 }, comes]).train.d === 25, 'a slow train beside the walker is louder than a fast one far off');
+  assert.equal(loudestTrain([stands]), null, 'a train that stands makes no rolling sound');
+  assert.equal(loudestTrain([{ speed: 20, d: 1000 }]), null, 'too far');
+  assert.equal(loudestTrain([]), null);
 });

@@ -119,6 +119,9 @@ export function stepsAhead(line, list, s, goal, events = [], at = () => null) {
   return out;
 }
 
+/** Is `next` ({ text, s }: the words, metres along the route) the step told last? Two turns can have the same words. */
+export const sameStep = (told, next) => !!told && told.text === next.text && Math.abs(told.s - next.s) < 2;
+
 /**
  * What a turn at (x, z) is told by: the name of the building, landmark or field whose edge is nearest (`r` is a place's
  * radius), within `reach` metres; a parking lot only when nothing else is. Null when nothing stands there. `goal`, the
