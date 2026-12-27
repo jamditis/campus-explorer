@@ -197,6 +197,65 @@ def door_frames(run, z0, keep_out=(), inside=None):
     return out
 
 
+BAR, BASE, HEAD = 0.06, 0.12, 0.1  # a glass wall's posts and transoms; its foot and head rails
+STILE, KICK = 0.07, 0.2  # a glass door's stiles and top rail; its bottom rail
+
+
+def _stretch(piece, s0, s1, z0, z1, t):
+    """The part of a piece between two distances along it and two heights, `t` thick."""
+    (px, py), (qx, qy) = piece["p"], piece["q"]
+    d = math.dist((px, py), (qx, qy))
+    ux, uy = (qx - px) / d, (qy - py) / d
+    p, q = ((px + ux * s, py + uy * s) for s in (s0, s1))
+    return dict(p=p, q=q, t=t, z0=z0, z1=z1)
+
+
+def glass_wall(run, pieces, z0):
+    """A glazed run's pieces with its frame: (panes, bars, wall). `bars` on the run is the widest
+    gap between two posts; there are posts at the ends and beside the doors, a rail at the foot, one
+    at the head and one at the doors' height. With `top` (metres over the floor `z0`) the glass ends
+    there and wall stands on it. A run without either is glass from floor to ceiling."""
+    gap, top = run.get("bars"), run.get("top")
+    limit = z0 + top if top else math.inf
+    head = z0 + min(
+        (o.get("head") or DOOR_HEAD for o in run.get("openings", [])), default=DOOR_HEAD
+    )
+    panes, bars, wall = [], [], []
+    for pc in pieces:
+        if pc["z1"] > limit:
+            over = max(pc["z0"], limit)
+            wall.append(dict(pc, t=run.get("over", WALL), z0=over))
+            if pc["z0"] >= limit:
+                continue
+            pc = dict(pc, z1=limit)
+        panes.append(pc)
+        if not gap:
+            continue
+        d, foot = math.dist(pc["p"], pc["q"]), pc["z0"] <= z0 + 0.01
+        n, t = max(1, math.ceil((d - BAR) / gap - 1e-9)), pc["t"] + 0.05
+        for i in range(n + 1):
+            s = i * (d - BAR) / n
+            bars.append(_stretch(pc, s, s + BAR, pc["z0"], pc["z1"], t))
+        bars.append(_stretch(pc, 0, d, pc["z1"] - HEAD, pc["z1"], t))
+        bars.append(_stretch(pc, 0, d, pc["z0"], pc["z0"] + (BASE if foot else BAR), t))
+        if foot and head < pc["z1"] - HEAD - BAR:
+            bars.append(_stretch(pc, 0, d, head, head + BAR, t))
+    return panes, bars, wall
+
+
+def glass_leaf(leaf):
+    """An open door's leaf as (panes, frame, handles): glass in a painted frame."""
+    d, z0, z1, t = math.dist(leaf["p"], leaf["q"]), leaf["z0"] + 0.01, leaf["z1"], leaf["t"]
+    pane = _stretch(leaf, STILE, d - STILE, z0 + KICK, z1 - STILE, 0.012)
+    frame = [
+        _stretch(leaf, 0, STILE, z0, z1, t),
+        _stretch(leaf, d - STILE, d, z0, z1, t),
+        _stretch(leaf, STILE, d - STILE, z0, z0 + KICK, t),
+        _stretch(leaf, STILE, d - STILE, z1 - STILE, z1, t),
+    ]
+    return [pane], frame, [_stretch(leaf, d - 0.055, d - 0.03, z0 + 0.8, z0 + 1.2, t + 0.09)]
+
+
 def _within(p, ring):
     return geom.inside([tuple(v[:2]) for v in ring], *p)
 
@@ -399,6 +458,10 @@ def copies(item):
         z1 = item["z1"] + k * dz
         out.append((ring, item["z0"] if rep.get("keep_base") else item["z0"] + k * dz, z1))
     return out
+
+
+# the outward faces of a box from its eight corners, the lower four first, anticlockwise from above
+SIX = [(3, 2, 1, 0), (4, 5, 6, 7), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)]
 
 
 def box_mesh(corners):

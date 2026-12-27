@@ -102,6 +102,8 @@ test('rooms join the search only for a query with a digit', () => {
   assert.equal(searchPool(places, rooms, 'test').length, 1);
   assert.equal(searchPool(places, rooms, 'TH 2001').length, 4);
   assert.equal(searchPool(places, rooms, '2001').length, 4);
+  const named = roomPlaces(parseRooms({ ...DATA, rooms: [{ ...DATA.rooms[0], name: 'vMix studio' }, ...DATA.rooms] }));
+  assert.deepEqual(searchPool(places, named, 'studio').map(p => p.name), ['Test Hall', 'TH vMix studio'], 'a room with a name');
 });
 
 test('walk starts on the storey the camera is on, from orbit and from fly', () => {

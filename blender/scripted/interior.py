@@ -1,15 +1,21 @@
 """Interiors from a plan's `interiors` list (see rooms.py and <area>/interior.json): partitions,
 glazed partitions, slabs, ceilings, stair and lift blocks and piers, one object per floor and kind.
-A shut door is a wood leaf in a maroon frame; a floor with `"skirting": true` gets a dark base
-where its walls meet the floor.
+A shut door is a wood leaf in a maroon frame; an open one too, or glass in a frame on a floor with
+`"doors": "glass"` (an opening with `"wood": true` keeps the wood). A floor with `"skirting": true`
+gets a dark base where its walls meet the floor. `rails` are glass guards (handrail.py), `writing`
+words on the walls (writing.py).
 
 Colours are neutral (white walls, grey floors): the source is a floor plan, which gives no
 finishes. Every object is UNVERIFIED (positions from a sign plan, heights not on it).
 """
 
 import geom
+import handrail
 import kit
 import rooms
+import writing
+from mathutils import Vector
+from mathutils.geometry import tessellate_polygon
 
 # warm white in the range of the published CCOM interior's walls (0.66 to 0.74 linear)
 WALL = ("plaster", "interior_wall", "#d6d0c6", 0.9)
@@ -20,6 +26,10 @@ SLAB = ("concrete", "interior_floor", "#a4a4a0", 0.8)
 DOOR = ("wood", "interior_door", "#8f5b45", 0.6)
 FRAME = ("paint", "interior_592d28", "#592d28", 0.6)
 FRAME_W = 0.06  # a door frame's jambs and head, metres
+# the posts and rails of a glass wall and of a glass door: the dark red of Joe's photographs of the
+# corridor beside the newsroom
+BARS = ("metal", "interior_6e1d22", "#6e1d22", 0.5)
+STEEL = ("metal", "interior_c9ccce", "#c9ccce", 0.35)
 # a floor's `skirting`: a dark base where its walls meet the floor (UNVERIFIED)
 SKIRT = ("paint", "interior_skirting", "#3a3633", 0.6)
 SKIRT_H, SKIRT_PROUD = 0.1, 0.015
@@ -54,12 +64,77 @@ def _frame(leaf):
     ]
 
 
-def _skirt(f, piece, kind):
+def _skirt(f, piece):
     """A floor with `skirting`: a dark base along a wall piece that stands on the floor."""
-    if not f.get("skirting") or kind != "walls" or piece["z0"] > f["floor"] + 0.01:
+    if not f.get("skirting") or piece["z0"] > f["floor"] + 0.01:
         return []
     top = min(piece["z0"] + SKIRT_H, piece["z1"])
     return [dict(piece, t=piece["t"] + 2 * SKIRT_PROUD, z1=top)]
+
+
+def _boxes(b, pieces, spec):
+    for piece in pieces:
+        _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(spec))
+
+
+def _open_doors(b, f, run, keep):
+    """The leaves and frames of a run's doors that stand open."""
+    z0 = f.get("top", f["floor"])
+    wood = [o for o in run.get("openings", []) if o.get("wood") or f.get("doors") != "glass"]
+    glass = [o for o in run.get("openings", []) if o not in wood]
+    if run.get("glazed") and not run.get("bars"):  # a leaf of the same glass
+        _boxes(b, rooms.leaves(run, z0, keep, f["inside"]), GLASS)
+        wood = glass = []
+    _boxes(b, rooms.leaves(dict(run, openings=wood), z0, keep, f["inside"]), DOOR)
+    for leaf in rooms.leaves(dict(run, openings=glass), z0, keep, f["inside"]):
+        for pieces, spec in zip(rooms.glass_leaf(leaf), (GLASS, BARS, STEEL), strict=True):
+            _boxes(b, pieces, spec)
+    for hole in rooms.door_frames(run, z0, keep, f["inside"]):
+        _boxes(b, _frame(hole), FRAME)
+
+
+def _rails(f):
+    """A floor's glass guards, one object each."""
+    out = []
+    for spec in f.get("rails", []):
+        b, made = kit.Builder(spec["name"]), handrail.parts(spec)
+        steel = _mat(STEEL)
+        for foot, head in made["posts"]:
+            b.beam(foot, head, handrail.SIDE, 0.02, steel)
+        for r, runs in ((0.024, made["rails"]), (0.02, made["holds"])):
+            for p, q in runs:
+                b.tube(p, q, r, steel, sides=6)
+        for pane in made["panes"]:
+            _add(b, pane, rooms.SIX, _mat(GLASS))
+        out.append(b.finish(recalc=False))
+    return out
+
+
+def _filled(shape):
+    """The faces of an outline with holes, wound as the outline."""
+    if len(shape) == 1 and len(shape[0]) == 4:
+        return [range(4)]
+    faces = tessellate_polygon([[Vector(p) for p in ring] for ring in shape])
+    verts = [Vector(p) for ring in shape for p in ring]
+
+    def turn(ring):  # twice the area as a vector
+        return sum((a.cross(b) for a, b in zip(ring, ring[1:] + ring[:1], strict=False)), Vector())
+
+    out = turn([Vector(p) for p in shape[0]])
+    return [t if turn([verts[i] for i in t]).dot(out) > 0 else t[::-1] for t in faces]
+
+
+def _writing(f):
+    """The words on a floor's walls, one object each."""
+    out = []
+    for spec in f.get("writing", []):
+        b = kit.Builder(spec["name"])
+        m = _mat((spec.get("kind", "paint"), "interior_" + spec["colour"][1:], spec["colour"], 0.6))
+        for shape in writing.pieces(spec):
+            verts = [p for ring in shape for p in ring]
+            _add(b, verts, _filled(shape), m)
+        out.append(b.finish(recalc=False))
+    return out
 
 
 def floor(f, ceiling=None):
@@ -78,18 +153,18 @@ def floor(f, ceiling=None):
         b = kit.Builder(f"SW_{f['name']}_{kind}_UNVERIFIED")
         m = _mat(GLASS if kind == "glazing" else WALL)
         for run in runs:
-            for piece in rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"]):
-                # a shut door's leaf: wood in a frame in a wall, glass in glazing
-                leaf = piece.get("door") and kind == "walls"
+            pieces = rooms.run_pieces(run, f["floor"], f["ceiling"], keep, f["inside"])
+            if kind == "glazing":  # a shut door in it is glass too
+                parts = rooms.glass_wall(run, pieces, f["floor"])
+                for made, spec in zip(parts, (GLASS, BARS, WALL), strict=True):
+                    _boxes(b, made, spec)
+                pieces = []
+            for piece in pieces:
+                leaf = piece.get("door")  # a shut door's leaf: wood in a frame
                 _add(b, *rooms.box_mesh(rooms.box(piece)), _mat(DOOR) if leaf else m)
-                for part in _frame(piece) if leaf else _skirt(f, piece, kind):
-                    _add(b, *rooms.box_mesh(rooms.box(part)), _mat(FRAME if leaf else SKIRT))
-            z0 = f.get("top", f["floor"])
-            for piece in rooms.leaves(run, z0, keep, f["inside"]):  # doors that stand open
-                _add(b, *rooms.box_mesh(rooms.box(piece)), m if kind == "glazing" else _mat(DOOR))
-            for hole in rooms.door_frames(run, z0, keep, f["inside"]):
-                for part in _frame(hole):
-                    _add(b, *rooms.box_mesh(rooms.box(part)), _mat(FRAME))
+                edge = _frame(piece) if leaf else _skirt(f, piece)
+                _boxes(b, edge, FRAME if leaf else SKIRT)
+            _open_doors(b, f, run, keep)
         if b.mats:
             out.append(b.finish(recalc=False))
     for s in f["slabs"]:
@@ -115,6 +190,7 @@ def floor(f, ceiling=None):
         for ring, z0, z1 in rooms.copies(s):
             _add(b, *rooms.prism(ring, z0, z1), m)
         out.append(b.finish(recalc=False))
+    out += _rails(f) + _writing(f)
     if ceiling and ceiling[1]:
         z, rings = ceiling
         b = kit.Builder(f"SW_{f['name']}_ceiling_UNVERIFIED")

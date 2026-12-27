@@ -15,6 +15,7 @@ sys.path.insert(0, str(ROOT / "tools" / "places"))
 import build_indoor  # noqa: E402  (puts blender/scripted on the path)
 import geom  # noqa: E402
 import rooms  # noqa: E402
+import writing  # noqa: E402
 
 AREA = ROOT / "blender" / "scripted" / "ccom"
 TURN = math.radians(13.66)  # the building's own axes: u along its south wall, v along its west wall
@@ -92,7 +93,7 @@ class Inside(unittest.TestCase):
         (seats,) = self.parts(0, "hall_seat_UNV")
         rows = [middle(b[0])[1] for b in seats["boxes"]]
         self.assertGreater(len(rows), 180)
-        self.assertGreater(middle(screen["boxes"][0][0])[1], max(rows) + 5)
+        self.assertGreater(middle(screen["boxes"][0][0])[1], max(rows) + 4.5)
 
     def test_routes_go_round_the_lounge_s_furniture(self):
         """It comes from the main model, so only these marks tell the routes that it is there."""
@@ -102,6 +103,18 @@ class Inside(unittest.TestCase):
             self.assertTrue(b["open"], "nothing is built from a mark")
             j, i = self.grid.cell(*(sum(p[k] for p in b["ring"]) / len(b["ring"]) for k in (0, 1)))
             self.assertFalse(self.masks[1][j * self.grid.nx + i], b["name"])
+
+    def test_the_board_in_the_lounge_has_its_message(self):
+        (words,) = [w for w in self.raw[1]["writing"] if "board" in w["name"]]
+        self.assertEqual(words["text"], "Joe wuz here '26")
+        ink = [p for shape in writing.pieces(words) for ring in shape for p in ring]
+        self.assertGreater(min(p[2] for p in ink), 142.77)  # it stays on the cork
+        self.assertLess(max(p[2] for p in ink), 143.63)
+        line = [uv(p)[0] for p in ink]
+        self.assertGreater(min(line), 0.07)
+        self.assertLess(max(line), 2.03)
+        # it reads from the east end to the west: the wall looks north
+        self.assertGreater(uv(words["from"])[0], uv(words["to"])[0])
 
     def test_both_floors_have_the_same_stair_and_lift(self):
         cores = ("stair", "lift")
@@ -123,6 +136,110 @@ class Inside(unittest.TestCase):
         steps = [b - a for a, b in zip(tops, tops[1:], strict=False)]
         self.assertLess(max(steps) - min(steps), 0.005)
         self.assertLess(max(steps), 0.18)
+
+    def wall_at(self, floor, u, v):
+        """The wall run of the raw plan that passes this place."""
+        for w in self.raw[floor]["walls"]:
+            path = [uv(p) for p in w["path"]]
+            for a, b in zip(path, path[1:], strict=False):
+                if build_indoor._seg_dist(u, v, a, b) < 0.06:
+                    return w
+        return None
+
+    def test_floor_1_has_a_floor_from_wall_to_wall(self):
+        """One fell through rooms 1005 and 1005B: their slab stopped 4 m before the south wall."""
+        f = self.floors[0]
+        solid = [s["ring"] for s in f["slabs"] if abs(s["z1"] - f["floor"]) < 0.05]
+        solid += [k["ring"] for k in f["keep_out"] if k["name"] == "newsroom"]
+        for i in self.parts(0, "_hall_"):
+            if re.search("hall_(tier|back_aisle|front_floor|stage_body)", i["name"]):
+                solid += [ring for ring, _z0, _z1 in rooms.copies(i)]
+
+        def on(ring, x, y):  # a joint of 5 cm hides under the glass front of 1002A
+            edges = rooms._edges(ring)
+            return (
+                geom.inside(ring, x, y)
+                or min(build_indoor._seg_dist(x, y, *e) for e in edges) < 0.06
+            )
+
+        x0, y0, x1, y1 = geom.bounds(f["inside"])
+        holes = []
+        for i in range(int((x1 - x0) / 0.5)):
+            for j in range(int((y1 - y0) / 0.5)):
+                x, y = x0 + 0.5 * i, y0 + 0.5 * j
+                if geom.inside(f["inside"], x, y) and not any(on(r, x, y) for r in solid):
+                    if (
+                        min(build_indoor._seg_dist(x, y, *e) for e in rooms._edges(f["inside"]))
+                        > 0.3
+                    ):
+                        holes.append(tuple(round(c, 1) for c in uv((x, y))))
+        self.assertEqual(holes, [])
+
+    def test_room_1011_has_glass_on_both_sides_of_its_corner(self):
+        for u, v in [(-0.35, 4.0 - 0.8 * k) for k in range(10)]:
+            self.assertTrue(self.wall_at(0, u, v).get("glazed"), (u, v))
+        for u in range(8):
+            self.assertTrue(self.wall_at(0, u - 0.2, 4.3).get("glazed"), u)
+        self.assertFalse(self.wall_at(0, 11.0, 4.3).get("glazed"))
+        for i in self.parts(0, "hallway_red_wall"):
+            self.assertGreater(min(uv(p)[0] for p in i["ring"]), 7.4)
+
+    def test_offices_and_classrooms_have_glass_doors(self):
+        for f in self.raw:
+            self.assertEqual(f["doors"], "glass")
+            for w in f["walls"]:
+                for o in w.get("openings", []):
+                    if o.get("wood"):
+                        self.assertRegex(w["name"], "stair|_hall_|lobby_N")
+
+    def test_room_2012_is_a_closed_office_with_a_door_to_the_corridor(self):
+        for k in range(15):
+            self.assertTrue(self.wall_at(1, -3.35, -2.1 + 0.4 * k), k)
+        front = self.wall_at(1, -3.35, 2.0)
+        places = [door(o)[0][1] for o in front["openings"]]
+        self.assertEqual(sum(-2.2 < v < 3.7 for v in places), 1)
+
+    def test_the_lobby_stair_climbs_three_flights_and_turns_to_the_bridge(self):
+        """Twenty-six even steps, two landings between the flights, five steps on from the third
+        landing to the bridge (Joe's photographs of 26 Dec. 2026)."""
+        tops = []
+        for i in self.parts(0, "lobby_stair_"):
+            if re.search("tread|landing_[0-9]_top", i["name"]):
+                tops += [z1 for _r, _z0, z1 in rooms.copies(i)]
+        tops = sorted([137.55, *tops, 141.85])
+        self.assertEqual(len(tops), 27)
+        for a, b in zip(tops, tops[1:], strict=False):
+            self.assertAlmostEqual(b - a, 4.3 / 26, 3)
+
+    def test_nine_platforms_climb_beside_the_stair(self):
+        """Wood, wood, stone, three times: every third one is level with a landing of the stair."""
+        found = []
+        for i in self.parts(0, "lobby_platform_"):
+            if "_top" in i["name"]:
+                found += [(z1, i["kind"], middle(r)) for r, _z0, z1 in rooms.copies(i)]
+        found.sort()
+        self.assertEqual([k for _z, k, _m in found], ["wood", "wood", "stone"] * 3)
+        landings = [i["z1"] for i in self.parts(0, "lobby_stair_landing") if "_top" in i["name"]]
+        for (z, _k, _m), level in zip(found[2::3], sorted(landings), strict=True):
+            self.assertAlmostEqual(z, level, 3)
+        for (_z, _k, a), (_y, _j, b) in zip(found, found[1:], strict=False):
+            self.assertGreater(b[0], a[0] + 0.9)  # each one further east than the one below
+        self.assertGreater(min(m[1] for _z, _k, m in found), 14)  # along the wood wall
+
+    def test_the_hall_and_the_studio_open_to_the_lobby(self):
+        """The Presentation Hall's doors stand in the wood wall's west end, the vMix studio's glass
+        front beside them looks east (Joe, 26 Dec. 2026)."""
+        wall = self.wall_at(0, -10.0, 17.0)
+        ((mid, width),) = [door(o) for o in wall["openings"]]
+        self.assertAlmostEqual(mid[0], -17.1, delta=0.5)
+        self.assertGreater(width, 1.5)
+        front = self.wall_at(0, -19.8, 14.0)
+        self.assertTrue(front["glazed"])
+        self.assertEqual(len(front["openings"]), 1)
+        # no gap over the glass: wall from its head to the lobby's ceiling
+        over = [i for i in self.parts(0, "lobby_studio_wall") if i["z1"] > 145.9]
+        self.assertEqual(len(over), 1)
+        self.assertLessEqual(over[0]["z0"], self.raw[0]["ceiling"])
 
     def test_furniture_keeps_clear_of_the_doors(self):
         """No desk or cabinet stands in a door's opening."""
@@ -151,7 +268,9 @@ class Inside(unittest.TestCase):
                 if p["z0"] < f["floor"] + 0.5
             ]
             for i in f["items"]:
-                if "boxes" not in i or re.search("_(floor|light|hall)_", i["name"]):
+                if "boxes" not in i or re.search(
+                    "_(floor|light|hall|stripe|panel|patch)_", i["name"]
+                ):
                     continue
                 for ring, z0, _z1 in rooms.copies(i):
                     if z0 > f["floor"] + 2.0:

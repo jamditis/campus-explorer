@@ -61,7 +61,7 @@ export function createLabels(app) {
       el.title = room ? ROOM_TITLE : sourceTitle(place);
       const text = document.createElement('span');
       text.className = 'lbl-text';
-      text.textContent = room ? place.name.split(' ').pop() : labelText(place.name); // the number alone: the building is around you
+      text.textContent = room ? place.number : labelText(place.name); // the number alone: the building is around you
       if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', `${text.textContent}, ${place.name}`); el.title = `${place.name}. ${el.title}`; }
       const stem = document.createElement('span');
       stem.className = 'lbl-stem';

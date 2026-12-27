@@ -15,7 +15,6 @@ import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload } from './upload.js';
-import { inVolume } from './rooms-math.js';
 import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { createPictures } from './pictures.js';
@@ -160,8 +159,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (m?.userData.leaf) return; // you walk through foliage
-      // glass: rays and picks look through it, but it holds the walker out of a building, except near a building
-      // with an interior (pushOut): a shell has nothing inside to walk into (#295)
+      // glass: rays and picks look through it, but it is a wall to the walker (pushOut)
       const glass = !!m?.userData.glass;
       const g = o.geometry; if (!g.boundingBox) g.computeBoundingBox();
       const tris = (g.index ? g.index.count : g.attributes.position.count) / 3;
@@ -736,11 +734,9 @@ export function createWorld(app, prepare, release = () => {}) {
   /** The first surface from the sky down at (x, z): { y, ny, name (the object), mat (its material), cat } or null. */
   function topAt(x, z, opts) { return castDown(x, z, skyTop(), opts); }
   const skyTop = () => (isFinite(app.bounds.max.y) ? app.bounds.max.y + 50 : 1000);
-  const throughGlass = p => {
-    if (guest) return false;
-    const vols = app.rooms?.volumes ?? [];
-    return !vols.length || vols.some(v => inVolume(v, p.x, p.y, p.z, GLASS_DOOR_REACH));
-  };
+  // glass is a wall, inside a building with rooms too: its doors open (doors.js, or stand open in the plan). Only while no rooms
+  // are known (?interiors=0, a failed rooms.json, or before it arrives) nobody can tell a shell from a building one goes into
+  const throughGlass = () => !guest && !app.rooms?.volumes?.length;
   const told = h => { if (!h) return null; const m = [].concat(h.object.material)[0]; return { y: h.point.y, ny: h.normal.y, name: h.object.name, mat: m?.name ?? '', cat: m?.userData.cat ?? '' }; };
   const castDown = (x, z, top, opts) => told(raycast(_o.set(x, top, z), DOWN, top + 500, opts)); // down to 500 m below sea level
   /**
@@ -783,11 +779,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
   const _frustum = new THREE.Frustum(), _viewProj = new THREE.Matrix4(), _viewBox = new THREE.Box3(), _lo = new THREE.Vector3(), _hi = new THREE.Vector3();
-  const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3(), _gp = new THREE.Vector3();
-  // metres round an interior volume within which its glass (entrance doors, storefronts) stays open to the walker
-  const GLASS_DOOR_REACH = 2;
-  // with no volumes (?interiors=0, a failed rooms.json, or before it arrives) no building is known to be a shell, so
-  // glass stays open everywhere
+  const _tp = new THREE.Vector3(), _cp = new THREE.Vector3(), _tn = new THREE.Vector3();
   /**
    * Push a vertical capsule (world space, `a` bottom sphere centre, `b` top) out of steep surfaces.
    * Adds the horizontal correction to `out` and returns true if it touched a wall. Floors are left to the ground ray.
@@ -811,9 +803,7 @@ export function createWorld(app, prepare, release = () => {}) {
           if (Math.abs(_tn.y) > 0.6) return; // floor or soffit
           const d = tri.closestPointToSegment(_seg, _tp, _cp);
           if (d >= r) return;
-          // glass of a building with an interior lets the walker in (its rooms.json volume, read now: it loads after
-          // the first tiles); a shell's glass is a wall (throughGlass)
-          if (c.glass && throughGlass(_gp.copy(_tp).applyMatrix4(mw))) return;
+          if (c.glass && throughGlass()) return;
           _cp.sub(_tp); _cp.y = 0; // walls only push sideways
           if (_cp.lengthSq() < 1e-12) return;
           _cp.normalize().multiplyScalar(r - d);
