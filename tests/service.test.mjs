@@ -55,6 +55,9 @@ test('nextTrain with live news: late trains come later, cancelled ones not at al
   const off = nextTrain(service, at('2026-12-22', 6, 30), news({ '2026-12-22': { 10: { late: 0, cancelled: true } } }));
   assert.deepEqual([off.train, off.cancelled], [21, [{ dir: 'east', clock: 400 }]]);
   assert.equal(nextTrain(service, at('2026-12-22', 6, 30), news({ '2026-12-21': { 10: { late: 610, cancelled: false } } })).late, null, 'the news of another day');
+  // last night's last train, hours late, comes after this morning's first
+  const both = nextTrain(service, at('2026-12-22', 23, 45), news({ '2026-12-22': { 23: { late: 6 * 3600, cancelled: false } } }));
+  assert.deepEqual([both.train, both.clock, both.days], [10, 400, 1], '06:40, before the one of 01:24 that comes at 07:24');
   assert.equal(lateBy({ late: -90 }, 'east'), 0, 'a departure waits for its minute'); assert.equal(lateBy({ late: -90 }, 'west'), -90);
 });
 
@@ -101,4 +104,20 @@ test('followTrains: asks only for a wanted train on a seen page, less often when
   page.hidden = false; ok = false; await pass(60000); assert.equal(calls.length, 3);
   await pass(59000); assert.equal(calls.length, 3); await pass(1000); assert.equal(calls.length, 4); await pass(60000); assert.equal(calls.length, 4, 'longer after each failure'); await pass(60000); assert.equal(calls.length, 5);
   assert.equal(got.length, 2); relay.stop(); ok = true; await pass(3600000); assert.equal(calls.length, 5);
+});
+
+test('followTrains: one request and one timer at a time, also when the page is seen again while an answer is awaited', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  let seen; const page = { hidden: false, addEventListener: (_, f) => { seen = f; }, removeEventListener() {} }, had = globalThis.document; globalThis.document = page;
+  t.after(() => { globalThis.document = had; });
+  const open = []; let calls = 0; const get = () => { calls++; return new Promise(r => open.push(() => r({ ok: true, json: async () => ({}) }))); };
+  const pass = async ms => { t.mock.timers.tick(ms); for (let i = 0; i < 8; i++) await Promise.resolve(); };
+  const relay = followTrains({ url: 'https://relay.test/msu.json', wanted: () => true, take() {}, get });
+  await pass(0); assert.equal(calls, 1);
+  seen(); await pass(1000); assert.equal(calls, 1, 'the first answer is still awaited');
+  open.pop()(); await pass(0); await pass(29000); assert.equal(calls, 1);
+  await pass(1000); assert.equal(calls, 2); open.pop()(); await pass(0);
+  seen(); seen(); await pass(300); assert.equal(calls, 3, 'seen again: at once'); open.pop()(); await pass(0);
+  await pass(30000); assert.equal(calls, 4, 'one timer goes on'); open.pop()(); await pass(0);
+  relay.stop(); await pass(3600000); assert.equal(calls, 4, 'stopped for good');
 });

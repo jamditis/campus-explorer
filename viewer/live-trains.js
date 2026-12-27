@@ -11,9 +11,9 @@ const EVERY = 30000, IDLE = 60000, WAIT = 10000, SLOWEST = 10 * 60000; // ms
  */
 export function followTrains({ url = RELAY, wanted, take, get = fetch }) {
   if (!url) return { stop() {} };
-  let timer = 0, failed = 0, stopped = false;
+  let timer = 0, failed = 0, stopped = false, asking = false; // one request and one timer at a time
   async function ask() {
-    let next = IDLE;
+    let next = IDLE; asking = true;
     if (!document.hidden && wanted()) {
       try {
         const r = await get(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(WAIT) });
@@ -23,10 +23,11 @@ export function followTrains({ url = RELAY, wanted, take, get = fetch }) {
         failed = 0; next = EVERY; take(json);
       } catch { failed++; next = Math.min(SLOWEST, EVERY * 2 ** failed); }
     }
+    asking = false;
     if (!stopped) timer = setTimeout(ask, next);
   }
-  // a page seen again asks at once, unless the relay is failing: then its wait goes on
-  const seen = () => { if (document.hidden || failed || stopped) return; clearTimeout(timer); timer = setTimeout(ask, 300); };
+  // a page seen again asks at once, unless an answer is awaited or the relay is failing: then its wait goes on
+  const seen = () => { if (document.hidden || asking || failed || stopped) return; clearTimeout(timer); timer = setTimeout(ask, 300); };
   document.addEventListener('visibilitychange', seen);
   ask();
   return { stop() { stopped = true; clearTimeout(timer); document.removeEventListener('visibilitychange', seen); } };

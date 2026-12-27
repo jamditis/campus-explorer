@@ -235,7 +235,7 @@ export async function createTrains(app, params) {
     if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
     const days = filmAt ? [{ plan, t: filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000) }]
-      : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.lead, (now - settledAt) / 1000); return { ...d, t }; });
+      : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
     settledAt = now;
     const before = list.length;
     list = days.flatMap(d => trainsOn(d.plan, d.t, d.lead));

@@ -16,6 +16,7 @@ const YARD_STAND = 240, YARD_EARLY = 300; // seconds at the platform before goin
 const YARD_END = 150; // the middle of a train stands this far from the end of the yard track
 const FADE_M = 60, FADE_S = 6; // a train appears and goes over this length at the line's ends, this time in the yard
 const NODE_M = 5; // step of the speed curve
+const DOORS_OPEN = DOOR_WAIT + DOOR_MOVE;
 const CATCH_UP = 0.5; // a train with new times goes at half or one and a half times its speed until it keeps them
 const LEAD_MAX = 600; // seconds: with more than this to make up it is put where it is
 
@@ -129,7 +130,7 @@ export function planDay(timetable, { routes }, news = {}) {
   return [...west.map(r => westRun(r, routes[`out${r.face}`])), ...east.map(r => eastRun(r, routes[`in${r.face}`]))].sort((a, b) => a.t0 - b.t0);
 }
 
-const run = (r, dir, route) => ({ train: r.train, time: r.time, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, yard: r.yard ?? null, legs: [], stops: [] });
+const run = (r, dir, route) => ({ train: r.train, time: r.time, dir, route: route.name, length: route.length, through: r.through, turns: r.turns ?? null, from: r.from ?? null, yard: r.yard ?? null, legs: [], stops: [] });
 
 /** From New York: the end of the line, Montclair Heights, the station, and on to Little Falls or the yard. */
 function westRun(r, route) {
@@ -180,7 +181,7 @@ export function trainsOn(plan, clock, lead = null) {
   const out = [];
   for (const r of plan) {
     const t = clock + (lead?.get(r.train) ?? 0);
-    if (t < r.t0 || t >= r.t1) continue;
+    if (t < r.t0 || t >= r.t1 || (r.turns && clock >= r.t1)) continue; // from t1 on it is the train that it turns into
     const stop = r.stops.find(p => t >= p.from && t < p.to);
     const l = stop ? null : r.legs.find(g => t >= g.t0 && t < g.t1);
     // in the yard: before the first leg or after the last one
@@ -199,18 +200,36 @@ export function trainsOn(plan, clock, lead = null) {
  * the line at `t` is then ahead of its new plan, as `lead` for trainsOn. `settle` takes it back to nothing.
  */
 export function carryOn(before, after, t, lead = new Map()) {
-  const out = new Map(), now = new Set(trainsOn(before, t, lead).map(n => n.train));
-  for (const r of before) {
-    if (!now.has(r.train)) continue;
-    const next = after.find(n => n.train === r.train), by = next && (lead.get(r.train) ?? 0) + next.time - r.time;
-    if (by && Math.abs(by) <= LEAD_MAX) out.set(r.train, by);
+  const out = new Map(), find = train => after.find(r => r.train === train);
+  for (const n of trainsOn(before, t, lead)) {
+    let next = find(n.train);
+    // a train that turns back is one train with two numbers: the new plan says which one it has now
+    if (next?.from && t < next.t0) next = find(next.from); else if (next?.turns && t >= next.t1) next = find(next.turns);
+    if (!next) continue;
+    const was = t + (lead.get(n.train) ?? 0), by = (n.at ? standsOn(n, next, was, t) : was + next.time - n.run.time) - t;
+    if (by && Math.abs(by) <= LEAD_MAX) out.set(next.train, by);
   }
   return out;
 }
 
-/** `lead` after `dt` seconds: a train ahead of its plan runs slower and one behind it faster, until it keeps its time. */
-export function settle(lead, dt) {
-  for (const [train, by] of lead) { const left = Math.abs(by) - dt * CATCH_UP; if (left > 0) lead.set(train, Math.sign(by) * left); else lead.delete(train); }
+/** The second of its new plan, `t` if it can be, at which a train that stands goes on standing, with its doors as they are. */
+function standsOn({ run, at }, next, was, t) {
+  const here = p => p.name === at, p = run.stops.find(here), q = next.stops.find(here);
+  const since = q.opens ? (p.opens ? Math.min(was - p.from, DOORS_OPEN) : DOORS_OPEN) : 0, left = q.shuts ? (p.shuts ? Math.min(p.to - was, DOOR_SHUT) : DOOR_SHUT) : 0;
+  return Math.min(Math.max(t, q.from + since), q.to - left);
+}
+
+/**
+ * `lead` at `clock`, `dt` seconds after it was last settled: a train ahead of its plan runs slower and waits where it
+ * stops, one behind it runs faster, until it keeps its time.
+ */
+export function settle(plan, clock, lead, dt) {
+  if (!lead.size) return lead;
+  const stand = new Set(trainsOn(plan, clock - dt, lead).filter(n => n.at).map(n => n.train));
+  for (const [train, by] of lead) {
+    const left = Math.abs(by) - dt * (by > 0 && stand.has(train) ? 1 : CATCH_UP);
+    if (left > 0) lead.set(train, Math.sign(by) * left); else lead.delete(train);
+  }
   return lead;
 }
 

@@ -71,18 +71,18 @@ export function serviceDays({ minute, second = 0, date }) {
  * trains before it that do not run, [{ dir, clock }] }. Null when none is known.
  */
 export function nextTrain(service, { minute, date }, live = null) {
-  const clockOf = at => ((at % 1440) + 1440) % 1440;
-  for (let k = 0; k <= AHEAD; k++) {
-    // a day's trains and those of the night before it that run past midnight, in the order they are expected
-    const rows = [k - 1, k].flatMap(j => {
-      const on = addDays(date, j), tt = timetableOf(service, on);
-      return ['east', 'west'].flatMap(dir => (tt?.[dir] ?? []).map((t, i) => {
-        const train = tt.trains?.[dir][i]?.[0], news = live?.days[on]?.[train], late = news ? Math.round(lateBy(news, dir) / 60) : null;
-        return { train, dir, at: j * 1440 + t + (late ?? 0), late, off: news?.cancelled === true };
-      }));
-    }).filter(r => r.at >= minute).sort((a, b) => a.at - b.at);
+  const clockOf = at => ((at % 1440) + 1440) % 1440, rows = [];
+  // day after day from last night's, whose trains run past midnight; a late one can come after the first of the next day
+  for (let k = -1; k <= AHEAD; k++) {
+    const on = addDays(date, k), tt = timetableOf(service, on);
+    for (const dir of ['east', 'west']) (tt?.[dir] ?? []).forEach((t, i) => {
+      const train = tt.trains?.[dir][i]?.[0], news = live?.days[on]?.[train], late = news ? Math.round(lateBy(news, dir) / 60) : null;
+      const at = k * 1440 + t + (late ?? 0);
+      if (at >= minute) rows.push({ train, dir, at, late, off: news?.cancelled === true });
+    });
+    rows.sort((a, b) => a.at - b.at);
     const n = rows.find(r => !r.off);
-    if (!n) continue;
+    if (!n || (n.at >= (k + 1) * 1440 && k < AHEAD)) continue; // none yet, or the next day can have one before it
     const cancelled = rows.slice(0, rows.indexOf(n)).map(r => ({ dir: r.dir, clock: clockOf(r.at) }));
     return { train: n.train, dir: n.dir, wait: n.at - minute, clock: clockOf(n.at), days: Math.floor(n.at / 1440), late: n.late, cancelled };
   }

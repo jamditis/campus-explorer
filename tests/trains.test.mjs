@@ -159,20 +159,56 @@ test('a late train is late everywhere on the line, a cancelled one is not there,
   for (let i = 1; i < late.length; i++) assert.ok(late[i].t0 >= late[i - 1].t0, 'first to last');
 });
 
-test('news of a delay moves no train on the track: it runs slower until it keeps its new time', () => {
+test('news of a delay moves no train on the track: it runs slower and waits at its stops until it keeps its new time', () => {
   const later = planDay(timetable, tracks, { 1003: { late: 90 } }), t = byNumber(1003)[0].t0 + 60;
-  const s = (p, at, lead) => trainsOn(p, at, lead).find(n => n.train === 1003)?.s;
+  const on = (p, at, lead) => trainsOn(p, at, lead).find(n => n.train === 1003), s = (...a) => on(...a)?.s;
   const lead = carryOn(plan, later, t);
   assert.deepEqual([...lead], [[1003, 90]]);
   near(s(later, t, lead), s(plan, t), 0.01, 'in the same place');
-  let last = s(later, t, lead), n = 0;
-  for (; lead.size; n++) { settle(lead, 1); const here = s(later, t + n + 1, lead); assert.ok(here >= last - 1e-9, 'never backwards'); last = here; }
-  assert.equal(n, 180, 'at half speed for twice the delay');
+  let last = on(later, t, lead), n = 0;
+  for (; lead.size; n++) {
+    const now = t + n + 1; settle(later, now, lead, 1); const here = on(later, now, lead);
+    assert.ok(here.s >= last.s - 1e-9, 'never backwards');
+    if (last.at && !here.at) assert.ok(now >= here.run.stops.find(p => p.name === last.at).to - 1, 'it leaves a stop at its new time, not before');
+    last = here;
+  }
+  assert.ok(n > 90 && n <= 180, `${n} s: at half speed for twice the delay, or less with a stop to wait at`);
   // good news: the train makes it up, and does not jump ahead
   const back = carryOn(later, plan, t + 300);
   near(s(plan, t + 300, back), s(later, t + 300), 0.01);
   assert.deepEqual([...carryOn(plan, planDay(timetable, tracks, { 1003: { late: 3600 } }), t)], [], 'an hour late: it is put where it is');
   assert.deepEqual([...carryOn(plan, planDay(timetable, tracks, { 1003: { late: 0, cancelled: true } }), t)], []);
+});
+
+test('a train that turns back stays at the platform through every news, until it leaves as the next one', () => {
+  // the case of the review of #717: at 17:03 train 6253 stands here, to leave as 6252, and is reported 3 minutes late
+  const w = byNumber(6253)[0], late = planDay(timetable, tracks, { 6253: { late: 180 } });
+  assert.ok(w.turns === 6252 && w.stops.at(-1).from < at(17, 3) && w.t1 === at(17, 5, 30));
+  const lead = carryOn(plan, late, at(17, 3)), here = clock => trainsOn(late, clock, lead).filter(n => n.at === 'msu' && n.route.endsWith(w.route.slice(-4))).map(n => n.train);
+  assert.deepEqual(here(at(17, 3)), [6253]);
+  let halts = 0;
+  for (const w of plan.filter(r => r.turns)) {
+    const e = byNumber(w.turns)[0], comes = w.stops.at(-1).from;
+    for (const t of [comes - 40, comes + 1, comes + 100, w.t1 - 1, w.t1 + 30]) for (const [a, b] of [[60, 0], [180, 0], [0, 60], [0, 400], [180, 180]]) {
+      const news = planDay(timetable, tracks, { [w.train]: { late: a }, [e.train]: { late: b } });
+      const next = news.find(r => r.train === w.train), leaves = news.find(r => r.train === e.train).time;
+      if (next.turns !== e.train) continue; // too late to turn back: another train leaves in its place
+      for (const [p, q] of [[plan, news], [news, plan]]) {
+        const out = q === news ? leaves : e.time, lead = carryOn(p, q, t), pair = clock => trainsOn(q, clock, lead).filter(n => n.train === w.train || n.train === e.train);
+        let last = trainsOn(p, t).find(n => n.train === w.train || n.train === e.train); if (!last) continue;
+        halts++;
+        for (let clock = t; clock <= out + 3; clock++) {
+          if (clock > t) settle(q, clock, lead, 1);
+          const now = pair(clock), what = `${w.train} ${a} s, ${e.train} ${b} s late, news ${t - comes} s after it came, ${clock - t} s later`;
+          assert.equal(now.length, 1, `${what}: one train`);
+          if (last.at === 'msu') assert.ok(now[0].at === 'msu' || clock >= out, `${what}: it stands`);
+          if (last.at === 'msu' && clock < out - 5) assert.ok(now[0].doors.open >= last.doors.open - 1e-6, `${what}: its doors stay open`);
+          last = now[0];
+        }
+      }
+    }
+  }
+  assert.ok(halts > 100, `${halts} cases`);
 });
 
 test('no two trains of any timetable share a platform face at one time', () => {
