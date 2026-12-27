@@ -1,5 +1,5 @@
 """Campus furniture: the walk lamps, bollards, festoon lights, strap benches, directories, emergency
-phones, flagpoles and café tables of the campus core.
+phones, flagpoles, café tables and stone game tables of the campus core.
 
 Every builder makes ONE object through `kit.Builder` and returns it. `at` is the point on the
 ground, `angle` is degrees anticlockwise from east: the way the thing faces, the way a flag blows,
@@ -412,6 +412,40 @@ def table_chairs(name, at, angle, chairs=4, *, umbrella=None, unverified=True):
     return b.finish(weld=0, recalc=False)
 
 
+def game_table(name, at, angle, *, unverified=True):
+    """A stone game table: a pale terrazzo top 0.9 m wide with cut corners and a chess board, on a
+    pedestal, and four fixed grey-green concrete seats round it, each with an open back. `angle`
+    is the way one side looks."""
+    b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
+    stone = kit.mat("concrete", "game_table_terrazzo", kit.srgb("#cbc6ba"), rough=0.5)
+    seat = kit.mat("concrete", "game_table_seat", kit.srgb("#8d968a"), rough=0.85)
+    dark = kit.mat("paint", "game_table_board", kit.srgb("#3d3f3e"), rough=0.5)
+    r, c, n = 0.45, 0.07, 8
+    rim = [(r, -r + c), (r, r - c), (r - c, r), (c - r, r)]
+    rim += [(-u, -v) for u, v in rim]
+    around = [(i, (i + 1) % n, (i + 1) % n + n, i + n) for i in range(n)]
+    v = [P(u, w, z) for z in (0.65, 0.73) for u, w in rim]
+    b.faces(v, [*around, tuple(range(n, 2 * n)), tuple(range(n))[::-1]], stone)
+    _lathe(b, at, ((0.24, -0.02), (0.22, 0.06), (0.13, 0.14), (0.13, 0.56), (0.24, 0.65)), stone)
+    s = 0.055  # a field of the board
+    for i in range(8):
+        for j in range(i % 2, 8, 2):
+            u, w = (i - 4) * s, (j - 4) * s
+            quad = [P(u, w, 0.733), P(u + s, w, 0.733), P(u + s, w + s, 0.733), P(u, w + s, 0.733)]
+            b.faces(quad, [(0, 1, 2, 3)], dark)
+    for k in range(4):
+        a = math.radians(angle + 90 * k)
+        Q = kit.placer(
+            (at[0] + 0.85 * math.cos(a), at[1] + 0.85 * math.sin(a), at[2]), angle + 90 * k
+        )
+        _lathe(b, Q(0, 0, 0), ((0.16, -0.02), (0.11, 0.08), (0.11, 0.3), (0.2, 0.4)), seat, sides=8)
+        b.box(Q(0, 0, 0.42), (0.42, 0.42, 0.06), seat, angle=angle + 90 * k)
+        for side in (-0.18, 0.18):  # the back stands away from the table, open in its middle
+            b.beam(Q(0.19, side, 0.42), Q(0.25, side, 0.72), 0.06, 0.06, seat)
+        b.beam(Q(0.25, -0.21, 0.72), Q(0.25, 0.21, 0.72), 0.06, 0.09, seat)
+    return b.finish(weld=0, recalc=False)
+
+
 # point kind of a plan -> its builder and the plan fields it takes
 KINDS = {
     "post_lamp": (post_lamp, ("height", "banner", "footing")),
@@ -421,6 +455,7 @@ KINDS = {
     "blue_light": (blue_light, ("height",)),
     "flagpole": (flagpole, ("height", "flags")),
     "table_chairs": (table_chairs, ("chairs", "umbrella")),
+    "game_table": (game_table, ()),
     "string_lights": (string_lights, ("height", "sag", "step", "posts")),
 }
 

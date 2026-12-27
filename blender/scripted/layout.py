@@ -361,7 +361,7 @@ POINT_KINDS = {
     "soccer_goal", "tree", "mast", "clump", "cafe_table", "litter_bin", "boulder",
     # furniture.py
     "post_lamp", "bollard", "strap_bench", "directory", "blue_light", "flagpole", "table_chairs",
-    "string_lights",
+    "string_lights", "game_table",
     # details.py
     "equipment_box", "cover", "post_sign", "hall_sign", "planter", "hydrant", "vent_pipe",
     "street_lamp", "garden_chair", "shelter", "flood_pole", "lettering",

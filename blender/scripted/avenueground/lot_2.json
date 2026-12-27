@@ -389,30 +389,6 @@
    "unverified": "the landing between the ramp and the walk"
   },
   {
-   "name": "av pad before number 14",
-   "kind": "concrete",
-   "ring": [
-    [
-     -176.6,
-     -306.3
-    ],
-    [
-     -173.6,
-     -307.4
-    ],
-    [
-     -174.4,
-     -309.8
-    ],
-    [
-     -177.3,
-     -308.8
-    ]
-   ],
-   "evidence": "ortho2020 (0.075 m)",
-   "unverified": "a pale pad under the ramp, its use not known"
-  },
-  {
    "name": "av landing of the ramp of number 10",
    "kind": "concrete",
    "ring": [

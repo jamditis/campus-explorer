@@ -390,7 +390,6 @@
   {"name": "gr rust round cover 1", "kind": "cover", "at": [-115.15, -14.6], "evidence": "LiDAR 2023 intensity; drone photos October 2024; aerial photo, autumn 2026", "length": 1.0, "colour": "#7d4b32"},
   {"name": "gr rust round cover 2", "kind": "cover", "at": [-139.7, -67.0], "evidence": "LiDAR 2023 intensity; drone photos October 2024; aerial photo, autumn 2026", "length": 1.0, "colour": "#7d4b32"},
   {"name": "gr rust round cover 3", "kind": "cover", "at": [-68.6, -26.7], "evidence": "LiDAR 2023 intensity; drone photos October 2024; aerial photo, autumn 2026", "length": 1.0, "colour": "#7d4b32"},
-  {"name": "gr round cover in the south-east lawn", "kind": "cover", "at": [-62.5, -66.8], "evidence": "LiDAR 2023 intensity; LiDAR 2023", "length": 1.0, "colour": "#8a8780", "unverified": "a lid or a flat stone"},
   {"name": "gr manhole 1", "kind": "cover", "at": [-132.6, 12.6], "evidence": "LiDAR 2023 intensity; aerial photo, autumn 2026", "length": 0.9, "colour": "#4a4744"},
   {"name": "gr manhole 2", "kind": "cover", "at": [-131.6, 9.35], "evidence": "LiDAR 2023 intensity; aerial photo, autumn 2026", "length": 0.9, "colour": "#4a4744"},
   {"name": "gr manhole 3", "kind": "cover", "at": [-138.0, 20.9], "evidence": "LiDAR 2023 intensity; aerial photo, autumn 2026", "length": 0.9, "colour": "#4a4744"},
