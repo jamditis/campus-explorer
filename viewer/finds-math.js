@@ -1,37 +1,22 @@
 // Things worth finding on a walk (viewer/finds.js). Pure: no imports, no DOM.
-// A find is a real place with a sourced line of text and, for some, a small moment of its own (a sound or a
-// sight). It is met in walk mode within `r` metres and stays met until the walker is LEAVE times as far away, or at
-// most LEAVE_MAX metres past its radius.
+// A find is a real place with a small moment of its own (a sound or a sight). It is met in walk mode within `r`
+// metres and stays met until the walker is LEAVE times as far away, or at most LEAVE_MAX metres past its radius.
 
 /** A walker this many times a find's radius away has left it. */
 export const LEAVE = 1.4;
-/** ...but no more than this many metres past its radius: a wide find's plaque does not follow the walker 30 m on. */
+/** ...but no more than this many metres past its radius: a wide find's moment does not follow the walker 30 m on. */
 export const LEAVE_MAX = 12;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink', 'train'];
+export const MOMENTS = ['bell', 'hawk', 'piano', 'footsteps', 'field-night', 'rink'];
 
-const isUrl = s => typeof s === 'string' && /^https:\/\/[^\s]+$/.test(s);
-const isText = s => typeof s === 'string' && s.trim().length > 0;
-
-/**
- * The finds of finds.json that can be shown: an id, a place on the ground, a title, a line of text and at least
- * one https source. A find with a moment finds.js does not know keeps its text and loses the moment.
- */
+/** The places of finds.json that answer a walker: an id, a spot on the ground, a radius and a moment finds.js knows. */
 export function parseFinds(json) {
   const out = [], ids = new Set();
   for (const f of Array.isArray(json?.finds) ? json.finds : []) {
-    if (!f || !isText(f.id) || ids.has(f.id) || !isText(f.title) || !isText(f.text)) continue;
+    if (!f?.id || ids.has(f.id) || !MOMENTS.includes(f.moment)) continue;
     if (![f.x, f.z, f.r].every(Number.isFinite) || f.r <= 0) continue;
-    const sources = Array.isArray(f.sources) ? f.sources.filter(isUrl) : [];
-    if (!sources.length) continue;
     ids.add(f.id);
-    out.push({
-      id: f.id, title: f.title.trim(), text: f.text.trim(), x: f.x, z: f.z, r: f.r, sources,
-      hint: isText(f.hint) ? f.hint.trim() : null,
-      moment: MOMENTS.includes(f.moment) ? f.moment : null,
-      timetable: ['east', 'west'].every(k => Array.isArray(f.timetable?.[k]) && f.timetable[k].every(Number.isFinite))
-        ? { east: f.timetable.east, west: f.timetable.west } : null,
-    });
+    out.push({ id: f.id, x: f.x, z: f.z, r: f.r, moment: f.moment });
   }
   return out;
 }
@@ -62,40 +47,6 @@ export function nearestDistance(finds, x, z) {
   let d = Infinity;
   for (const f of finds) d = Math.min(d, Math.hypot(x - f.x, z - f.z) - f.r);
   return Math.max(0, d);
-}
-
-/** The found ids from their saved form (a JSON array of strings); anything else is none. */
-export function readFound(text) {
-  try {
-    const a = JSON.parse(text);
-    return new Set(Array.isArray(a) ? a.filter(s => typeof s === 'string') : []);
-  } catch { return new Set(); }
-}
-
-/** The saved form of the found ids: only ids that are still finds, in the data's order. */
-export function writeFound(finds, found) {
-  return JSON.stringify(finds.filter(f => found.has(f.id)).map(f => f.id));
-}
-
-/** Whether a find's plaque shows: notes at places on (the visitor's switch) and not closed during this visit. */
-export function plaqueShows(id, { notes = true, closed = new Set() } = {}) {
-  return notes && !closed.has(id);
-}
-
-/** The saved "Show notes at places" switch: on unless saved off. */
-export function readNotes(text) {
-  return text !== 'off';
-}
-
-/** The hint for what is still out there: the nearest find not yet found that has a hint, or null. */
-export function nextHint(finds, found, x, z) {
-  let best = null, bestD = Infinity;
-  for (const f of finds) {
-    if (found.has(f.id) || !f.hint) continue;
-    const d = Math.hypot(x - f.x, z - f.z);
-    if (d < bestD) { best = f; bestD = d; }
-  }
-  return best?.hint ?? null;
 }
 
 /**
@@ -318,20 +269,4 @@ export function nextTrain(tt, { day, minute, date }) {
 export function clockText(minutes) {
   const h = Math.floor(minutes / 60) % 24, m = minutes % 60;
   return `${h % 12 || 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`;
-}
-
-/**
- * The plaque's line for the next train, from nextTrain's answer, today's weekday and date. On a weekend day or a
- * major holiday the weekday timetable does not run, so the line is left out unless a train of last night's service is
- * still due.
- */
-export function trainLine(next, day, date) {
-  if (!next) return '';
-  if (!weekdayService({ day, date }) && next.days !== 0) return '';
-  const what = next.dir === 'east' ? 'leaves for New York' : 'arrives from New York';
-  const when = next.wait < 60 ? `at ${clockText(next.clock)}, ${next.wait ? `in ${next.wait} min` : 'due now'}`
-    : next.days <= 0 ? `at ${clockText(next.clock)}`
-      : next.days === 1 ? `tomorrow at ${clockText(next.clock)}`
-        : `${['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][(day + next.days) % 7]} at ${clockText(next.clock)}`;
-  return `Next train: ${what} ${when}. NJ Transit weekday timetable; holidays differ.`;
 }

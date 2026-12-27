@@ -2,7 +2,7 @@
 // in the browser, played through the ambient sound's master gain (viewer/sound.js), so it is silent until the sound
 // is on and follows its fades and pauses. A moment runs only while the walker stands at its find; `start` returns
 // the function that ends it. Motion is left out with reduced motion; the hawk shape is left out on the lite profile.
-import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, clusterTops, montclairClock, nextTrain, trainLine } from './finds-math.js';
+import { bellPartials, hawkPose, duskLevel, practiceNotes, midiHz, clusterTops } from './finds-math.js';
 
 const TICK_MS = 250;
 
@@ -225,17 +225,6 @@ export function createMoments(app) {
     return () => { stop(); drop(); };
   }
 
-  // ---- the station: the next train by the real timetable, and a train that pulls in when one is due ----
-  function train(f, ui) {
-    let lineAt = 0;
-    return loop((a, now) => {
-      if (now < lineAt) return;
-      lineAt = now + 5000;
-      const clock = app.trains?.clock() ?? montclairClock(new Date()), next = nextTrain(f.timetable, clock);
-      ui.line(trainLine(next, clock.day, clock.date)); // the train itself is heard where it runs (sound-life.js)
-    });
-  }
-
   // ---- helpers ----
   /** The hour on the device's clock in Montclair: the piano keeps real hours. */
   function localHour() {
@@ -292,6 +281,6 @@ export function createMoments(app) {
     return mesh;
   }
 
-  const MOMENTS = { bell, piano, footsteps, 'field-night': fieldNight, rink, hawk, train };
-  return { start: (f, ui) => MOMENTS[f.moment]?.(f, ui) ?? (() => {}) };
+  const MOMENTS = { bell, piano, footsteps, 'field-night': fieldNight, rink, hawk };
+  return { start: f => MOMENTS[f.moment]?.(f) ?? (() => {}) };
 }

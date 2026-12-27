@@ -530,7 +530,7 @@ app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
-// things worth finding on a walk (viewer/finds.js): loaded once, after the campus
+// places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {

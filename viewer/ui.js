@@ -1,4 +1,4 @@
-// Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, photo, share link
+// Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, share link
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
@@ -400,23 +400,6 @@ export function createUI(app) {
     catch { toast('Copy the address bar to share this view.'); }
   }
 
-  // ---- photo ----
-  function photo() {
-    app.look.update(app.state.mode === 'orbit' ? controls.target : null, true); app.look.render(false);
-    const w = canvas.width, h = canvas.height, out = document.createElement('canvas'); out.width = w; out.height = h;
-    const g = out.getContext('2d'); g.drawImage(canvas, 0, 0); // same task as the draw, so the buffer is still there
-    const size = Math.max(12, Math.round(h / 60)), text = 'Montclair State University · Map data © OpenStreetMap contributors';
-    g.font = `${size}px system-ui, sans-serif`; g.textBaseline = 'bottom';
-    g.fillStyle = 'rgba(0,0,0,.45)'; g.fillRect(0, h - size * 1.9, g.measureText(text).width + size * 1.6, size * 1.9);
-    g.fillStyle = '#fff'; g.fillText(text, size * 0.8, h - size * 0.45);
-    out.toBlob(blob => {
-      if (!blob) return toast('Could not save the picture.');
-      const d = new Date(), a = document.createElement('a');
-      a.href = URL.createObjectURL(blob); a.download = `montclair-campus-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.png`;
-      a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); toast('Picture saved.');
-    }, 'image/png');
-  }
-
   // ---- tools ----
   const press = (id, on) => { $(id).setAttribute('aria-pressed', !!on); $(id).classList.toggle('active', !!on); };
   // the trees by the date shown, or summer trees on every day
@@ -429,7 +412,7 @@ export function createUI(app) {
     measure: () => tools.measure?.setActive(!tools.measure.active),
     tour: () => { if (!tools.tour) return; if (tools.tour.running) tools.tour.stop(); else tools.tour.start(); },
     cinema: () => { if (!tools.cinema) return; if (tools.cinema.running) tools.cinema.stop(); else tools.cinema.start(); },
-    photo, share,
+    share,
     help: () => { const d = $('help-dialog'); if (d.open) d.close(); else d.showModal(); },
   };
   for (const name of Object.keys(toggles)) $(`tool-${name}`).onclick = toggles[name];
@@ -534,7 +517,7 @@ export function createUI(app) {
   const KEYS = {
     Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
-    KeyG: toggles.tour, KeyN: toggles.cinema, KeyP: photo, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
+    KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },

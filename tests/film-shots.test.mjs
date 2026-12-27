@@ -66,9 +66,10 @@ test('every shot is whole: a lens, a light, keys for the camera and for what it 
 });
 
 test('captions are names of the campus, or say what is in view', () => {
-  const names = new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.flatMap(f => [f.title, f.place])]);
+  const names = new Set([...json('places.json').places.map(p => p.name), ...json('finds.json').finds.map(f => f.place)]);
   const others = new Set([
     'University Promenade', // docs/ROADMAP.md: the walk from the Science Quad to Morehead Hall
+    'Street Crossing', // George Segal's seven figures west of Cole Hall
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
     'train', // the planner writes the train's own time here
   ]);
