@@ -1,0 +1,164 @@
+{
+ "zone": "route46_hotpot",
+ "notes": "Li's Hot Pot & BBQ, 475 US 46, from outside, with its covered stair and its sign. s runs south-east along the back, u north-east toward the road.",
+ "buildings": [
+  {
+   "name": "HotPot",
+   "walls_as": "_walls_UNVERIFIED",
+   "style": "route46",
+   "frame": {"origin": [112.5, 1371.5], "toward": [0.809, -0.588]},
+   "evidence": "airborne laser scan (3DEP): outlines, roofs and rims; NJ 2020 ortho: the outline and what stands on the roofs; six photographs by the owner from US 46, 27 December 2026: red walls, yellow roofs, the two pyramids, the window band, the stone foot, the letters",
+   "unverified": "The south and west sides, which no photograph shows: their yellow roofs follow the scan, they have no windows here. The sizes of the panes, the machines' looks, the screen on the low roof, and the doors under the flat awning.",
+   "walls": {"north": [28.0, 180], "tower_north": [28.6, 180], "tower_west": [8.0, 270], "tower_east": [12.0, 90], "low_east": [33.4, 90], "lobby_north": [20.3, 180], "west_tower_north": [13.6, 180], "west_tower_west": [-1.7, 270]},
+   "blocks": [
+    {"why": "the low kitchen wing", "s": [24.5, 33.4], "u": [2.8, 16.2], "z": [87.4, 94.0], "roof": 93.7, "rim": [0.25, 0.25, 0.25, 0], "what": "red_wall", "deck": "dark_deck", "cope": ["pale", 0.08, 0.04]},
+    {"why": "the middle under the lower deck", "s": [9.6, 25.0], "u": [0.9, 17.4], "z": [87.4, 94.45], "roof": 94.15, "rim": [0.25, 0.25, 0, 0], "what": "red_wall", "deck": "dark_deck", "cope": ["pale", 0.08, 0.04]},
+    {"why": "the west wing", "s": [0, 10.2], "u": [0.9, 11.6], "z": [87.4, 96.4], "roof": 95.1, "rim": [0.3, 0.3, 0.3, 0.3], "what": "red_wall", "deck": "dark_deck", "cope": ["yellow", 0.12, 0.06]},
+    {"why": "the lobby", "s": [3.1, 10.2], "u": [11.3, 20.3], "z": [87.4, 96.3], "roof": 95.8, "rim": [0, 0, 0.3, 0.3], "what": "red_wall", "deck": "dark_deck", "cope": ["yellow", 0.12, 0.06]},
+    {"why": "the dining room along the road", "s": [9.9, 25.0], "u": [17.1, 28.0], "z": [87.4, 96.4], "roof": 94.8, "rim": [0.3, 0.3, 0.3, 0.3], "what": "red_wall", "deck": "dark_deck", "cope": ["yellow", 0.12, 0.06]},
+    {"why": "the tower at the road", "s": [8.0, 12.0], "u": [24.6, 28.6], "z": [87.4, 96.1], "what": "red_wall"},
+    {"why": "the west tower", "s": [-1.7, 2.3], "u": [9.6, 13.6], "z": [87.4, 96.1], "what": "red_wall"},
+    {"why": "the way in at the head of the stair", "s": [2.3, 4.2], "u": [17.0, 20.6], "z": [87.4, 94.5], "what": "red_wall"}
+   ],
+   "bands": [
+    {"wall": "north", "at": [12.3, 14.9], "d": [-0.09, 0.1], "z": [87.4, 90.7], "what": "stone"},
+    {"wall": "north", "at": [15.4, 18.4], "d": [-0.09, 0.1], "z": [87.4, 90.7], "what": "stone"},
+    {"wall": "north", "at": [18.9, 21.8], "d": [-0.09, 0.1], "z": [87.4, 90.7], "what": "stone"},
+    {"wall": "north", "at": [22.3, 24.7], "d": [-0.09, 0.1], "z": [87.4, 90.7], "what": "stone"},
+    {"wall": "north", "at": [13.3, 14.1], "d": [-0.1, 0.05], "z": [89.6, 90.0], "what": "dark"},
+    {"wall": "north", "at": [16.5, 17.3], "d": [-0.1, 0.05], "z": [89.6, 90.0], "what": "dark"},
+    {"wall": "north", "at": [20.0, 20.8], "d": [-0.1, 0.05], "z": [89.6, 90.0], "what": "dark"},
+    {"wall": "tower_north", "at": [8.0, 12.0], "d": [-0.09, 0.1], "z": [87.4, 89.8], "what": "stone"},
+    {"wall": "tower_west", "at": [24.6, 28.6], "d": [-0.09, 0.1], "z": [87.4, 89.8], "what": "stone"},
+    {"wall": "north", "at": [12.0, 25.0], "d": [-0.04, 0.1], "z": [95.65, 96.2], "what": "dark"}
+   ],
+   "joint": [0.02, 0.015],
+   "joints": [],
+   "kinds": {"dining": {"deep": 0.12, "wide": 0.09, "lights": 5, "bar": 0.12, "what": "dark"}, "tower": {"deep": 0.12, "wide": 0.1, "lights": 2, "bar": 0.12, "what": "dark"}, "door": {"deep": 0.12, "wide": 0.09, "lights": 2, "bar": 0.1, "what": "dark"}},
+   "openings": [
+    {"wall": "north", "kind": "dining", "z": [91.5, 93.75], "at": [[12.4, 19.8]]},
+    {"wall": "tower_north", "kind": "tower", "z": [92.7, 95.6], "at": [[8.5, 11.5]]},
+    {"wall": "tower_north", "kind": "tower", "z": [90.1, 92.2], "at": [[8.5, 11.5]]},
+    {"wall": "tower_west", "kind": "tower", "z": [92.7, 95.6], "at": [[25.1, 28.1]]},
+    {"wall": "tower_west", "kind": "tower", "z": [90.1, 92.2], "at": [[25.1, 28.1]]},
+    {"wall": "west_tower_north", "kind": "tower", "z": [92.7, 95.6], "at": [[-1.2, 1.8]]},
+    {"wall": "lobby_north", "kind": "door", "z": [88.95, 91.2], "at": [[5.0, 7.0]]}
+   ],
+   "zones": {"_lobby_door_UNVERIFIED": {"s": [4.9, 7.1], "u": [20.0, 20.4], "z": [88.9, 91.3]}},
+   "roofs": [
+    {"what": "yellow", "ring": [[7.6, 24.2, 96.05], [12.4, 24.2, 96.05], [10.0, 26.6, 97.95]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[12.4, 24.2, 96.05], [12.4, 29.0, 96.05], [10.0, 26.6, 97.95]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[12.4, 29.0, 96.05], [7.6, 29.0, 96.05], [10.0, 26.6, 97.95]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[7.6, 29.0, 96.05], [7.6, 24.2, 96.05], [10.0, 26.6, 97.95]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[-2.1, 9.2, 96.05], [2.7, 9.2, 96.05], [0.30000000000000004, 11.6, 98.0]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[2.7, 9.2, 96.05], [2.7, 14.0, 96.05], [0.30000000000000004, 11.6, 98.0]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[2.7, 14.0, 96.05], [-2.1, 14.0, 96.05], [0.30000000000000004, 11.6, 98.0]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[-2.1, 14.0, 96.05], [-2.1, 9.2, 96.05], [0.30000000000000004, 11.6, 98.0]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[12.0, 28.0, 95.6], [25.0, 28.0, 95.6], [26.2, 29.6, 93.9], [12.0, 29.6, 93.9]], "thick": 0.1, "pitch": 0.45},
+    {"what": "yellow", "ring": [[25.0, 26.6, 95.6], [26.2, 26.6, 93.9], [26.2, 29.6, 93.9], [25.0, 28.0, 95.6]], "thick": 0.1, "pitch": 0.45},
+    {"what": "yellow", "ring": [[25.0, 22.8, 93.3], [28.2, 22.8, 92.4], [28.2, 26.4, 92.4], [25.0, 26.4, 93.3]], "thick": 0.1, "pitch": 0.45},
+    {"what": "yellow", "ring": [[4.3, 20.3, 91.9], [7.9, 20.3, 91.9], [7.9, 21.9, 91.5], [4.3, 21.9, 91.5]], "thick": 0.12, "pitch": 0.45},
+    {"what": "yellow", "ring": [[0.0, 0.9, 95.6], [-1.4, -0.6, 93.9], [9.6, -0.6, 93.9], [9.6, 0.9, 95.6]], "thick": 0.1, "pitch": 0.45, "part": "_far_roof_UNVERIFIED"},
+    {"what": "yellow", "ring": [[0.0, 0.9, 95.6], [0.0, 9.6, 95.6], [-1.4, 9.6, 93.9], [-1.4, -0.6, 93.9]], "thick": 0.1, "pitch": 0.45, "part": "_far_roof_UNVERIFIED"}
+   ],
+   "signs": [
+    {"text": "Li's Hot Pot & BBQ", "what": "white", "at": [6.6, 20.33, 95.1], "toward": 180, "high": 0.46, "long": 4.2}
+   ],
+   "parts": {
+    "_eaves": {
+     "boxes": [
+      {"what": "yellow", "at": [[12.0, 26.15], [28.0, 29.55], [93.72, 93.8]]},
+      {"what": "yellow", "at": [[25.0, 26.15], [26.6, 28.0], [93.72, 93.8]]},
+      {"what": "red_wall", "at": [[28.0, 28.15], [22.9, 23.05], [87.4, 92.4]]},
+      {"what": "red_wall", "at": [[28.0, 28.15], [26.15, 26.3], [87.4, 92.4]]}
+     ]
+    },
+    "_machines_UNVERIFIED": {
+     "boxes": [
+      {"what": "unit", "at": [[4, 5.2], [2.2, 3.9], [95.0, 96.0]]},
+      {"what": "unit", "at": [[11.9, 14.3], [17.9, 20.6], [94.7, 95.85]]},
+      {"what": "unit", "at": [[17.7, 20.0], [18.1, 20], [94.7, 95.8]]},
+      {"what": "unit", "at": [[16.4, 18], [14.4, 16.2], [94.05, 95.3]]},
+      {"what": "unit", "at": [[20.1, 22.4], [11.6, 13.4], [94.05, 95.4]]},
+      {"what": "unit", "at": [[19, 20.2], [6, 7.4], [94.05, 95.9]]},
+      {"what": "unit", "at": [[15, 16.8], [4.2, 6], [94.05, 95.2]]},
+      {"what": "tan", "at": [[28.4, 32.6], [10.9, 11.0], [93.6, 95.0]]},
+      {"what": "tan", "at": [[28.4, 28.5], [8.2, 11.0], [93.6, 95.0]]}
+     ],
+     "turned": [
+      {"what": "pale", "at": [12.2, 8.1], "profile": [[0.16, 94.05], [0.16, 94.7], [0.28, 94.75], [0.28, 94.95], [0.05, 95.0]]},
+      {"what": "pale", "at": [13.9, 9.6], "profile": [[0.16, 94.05], [0.16, 94.7], [0.28, 94.75], [0.28, 94.95], [0.05, 95.0]]},
+      {"what": "pale", "at": [17.2, 2.6], "profile": [[0.16, 94.05], [0.16, 94.7], [0.28, 94.75], [0.28, 94.95], [0.05, 95.0]]},
+      {"what": "pale", "at": [21.8, 3.2], "profile": [[0.16, 94.05], [0.16, 94.7], [0.28, 94.75], [0.28, 94.95], [0.05, 95.0]]},
+      {"what": "pale", "at": [22.9, 8.4], "profile": [[0.16, 94.05], [0.16, 94.7], [0.28, 94.75], [0.28, 94.95], [0.05, 95.0]]}
+     ]
+    }
+   }
+  },
+  {
+   "name": "HotPot_stair",
+   "style": "route46",
+   "frame": {"origin": [126.15, 1385.2], "toward": [0.0, 1.0]},
+   "evidence": "airborne laser scan (3DEP): outlines, roofs and rims and the NJ 2020 ortho: the roof's place and fall; six photographs by the owner from US 46, 27 December 2026: yellow gable roof on white posts over the way up from the road side",
+   "unverified": "The steps and rails under the roof, half hidden in the photographs: a flight with the fall of its roof.",
+   "roofs": [
+    {"what": "yellow", "ring": [[0, -1.8, 94.65], [6.5, -1.8, 92.35], [6.5, 0, 92.9], [0, 0, 95.2]], "thick": 0.1, "pitch": 0.45},
+    {"what": "yellow", "ring": [[0, 0, 95.2], [6.5, 0, 92.9], [6.5, 1.8, 92.35], [0, 1.8, 94.65]], "thick": 0.1, "pitch": 0.45}
+   ],
+   "parts": {
+    "_posts": {
+     "boxes": [
+      {"what": "white", "at": [[6.1, 6.25], [-1.6700000000000002, -1.53], [88.2, 92.4]]},
+      {"what": "white", "at": [[6.1, 6.25], [1.53, 1.6700000000000002], [88.2, 92.4]]},
+      {"what": "white", "at": [[3.1, 3.25], [-1.6700000000000002, -1.53], [88.2, 93.45]]},
+      {"what": "white", "at": [[3.1, 3.25], [1.53, 1.6700000000000002], [88.2, 93.45]]}
+     ]
+    },
+    "_steps_UNVERIFIED": {
+     "stairs": [
+      {"what": "concrete", "along": "s", "wide": [-1.45, 1.45], "at": [5.9, 88.75], "foot": 88.0, "going": -0.3, "rise": 0.17, "steps": 15, "top": -1.6}
+     ],
+     "rods": [
+      {"what": "pale", "r": 0.03, "at": [[5.9, -1.4, 89.8], [1.4, -1.4, 92.25], [0.0, -1.4, 92.25]]},
+      {"what": "pale", "r": 0.03, "at": [[5.9, 1.4, 89.8], [1.4, 1.4, 92.25], [0.0, 1.4, 92.25]]},
+      {"what": "pale", "r": 0.025, "at": [[5.8, -1.4, 88.8], [5.8, -1.4, 89.85]], "times": [5, -1.1, 0, 0.6]},
+      {"what": "pale", "r": 0.025, "at": [[5.8, 1.4, 88.8], [5.8, 1.4, 89.85]], "times": [5, -1.1, 0, 0.6]}
+     ]
+    }
+   }
+  },
+  {
+   "name": "HotPot_sign",
+   "style": "route46",
+   "frame": {"origin": [170.6, 1404.4], "toward": [0.36, 0.933]},
+   "evidence": "NJ 2020 ortho: its place; six photographs by the owner from US 46, 27 December 2026: two boards, the upper one black over red, the lower one black and white with 475",
+   "unverified": "Its sizes, scaled against the building behind it, and the pictures on the black board, which are left out.",
+   "parts": {
+    "_boards_UNVERIFIED": {
+     "boxes": [
+      {"what": "white", "at": [[0, 3.0], [-0.22, 0.22], [93.6, 96.6]]},
+      {"what": "dark", "at": [[0.05, 2.95], [-0.25, 0.25], [95.7, 96.5]]},
+      {"what": "sign_red", "at": [[0.05, 2.95], [-0.25, 0.25], [93.7, 95.65]]},
+      {"what": "white", "at": [[1.25, 2.35], [-0.18, 0.18], [88.6, 93.6]]},
+      {"what": "dark", "at": [[0.4, 1.2], [-0.16, 0.16], [89.0, 93.6]]},
+      {"what": "dark", "at": [[1.3, 1.6], [-0.1, 0.1], [87.2, 88.6]]}
+     ]
+    }
+   },
+   "signs": [
+    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, -0.29, 95.92], "toward": 0, "high": 0.34, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "Li's", "what": "white", "at": [1.5, -0.29, 94.45], "toward": 0, "high": 0.42, "long": 0.75, "part": "_letters_UNVERIFIED"},
+    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, -0.29, 93.9], "toward": 0, "high": 0.36, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "4", "what": "letter_red", "at": [1.8, -0.22039999999999998, 92.2], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "7", "what": "letter_red", "at": [1.8, -0.22039999999999998, 91.1], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "5", "what": "letter_red", "at": [1.8, -0.22039999999999998, 90.0], "toward": 0, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "ALL YOU CAN EAT", "what": "white", "at": [1.5, 0.29, 95.92], "toward": 180, "high": 0.34, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "Li's", "what": "white", "at": [1.5, 0.29, 94.45], "toward": 180, "high": 0.42, "long": 0.75, "part": "_letters_UNVERIFIED"},
+    {"text": "Hot Pot & BBQ", "what": "white", "at": [1.5, 0.29, 93.9], "toward": 180, "high": 0.36, "long": 2.6, "part": "_letters_UNVERIFIED"},
+    {"text": "4", "what": "letter_red", "at": [1.8, 0.22039999999999998, 92.2], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "7", "what": "letter_red", "at": [1.8, 0.22039999999999998, 91.1], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"},
+    {"text": "5", "what": "letter_red", "at": [1.8, 0.22039999999999998, 90.0], "toward": 180, "high": 0.75, "long": 0.6, "part": "_letters_UNVERIFIED"}
+   ]
+  }
+ ]
+}

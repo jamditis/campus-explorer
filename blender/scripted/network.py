@@ -37,7 +37,7 @@ network.json, in model metres (x east, y north):
            with "heading" (degrees from the frame's direction at its s) instead of "angle".
   outline  {"bands": [{frame, s: [a, b], left: [[s0, s1, t]], right: [[s0, s1, t]]}],
            "rings": [path], "gap": metres}: the footprint, the union of bands and rings, kept
-           `gap` clear of every area the streets area does not claim.
+           `gap` clear of every area the streets area does not claim and that does not claim it.
   roadworks  {profiles, walls, graded, unders, bridges, barriers, lines}: roads at heights of
            their own and what stands on them (README, grades.py, roadworks.py). `profile` in a
            street or fill names its height line in `profiles`; the plan gets a `roads` list of
@@ -353,9 +353,19 @@ def return_radius(spec):
     return r
 
 
+def clear_of(area, claim):
+    """The areas whose ground this one's footprint keeps clear of: all but those it claims and
+    those that claim it, whose cut takes its ground out of theirs (supersede.mjs)."""
+    import layout
+
+    dirs = [d for d in layout.areas() if d.name not in (area, *claim)]
+    return [d for d in dirs if (d / "footprint.json").exists()
+            and area not in layout.load(d)["claim"]]
+
+
 def footprint(area, spec, frames, claim):
-    """The footprint: bands along frames and rings, kept spec["gap"] clear of every area it does
-    not claim, simplified to 2 cm."""
+    """The footprint: bands along frames and rings, kept spec["gap"] clear of every area in
+    clear_of, simplified to 2 cm."""
     import layout
     from shapely.geometry import Polygon
     from shapely.ops import unary_union
@@ -374,9 +384,7 @@ def footprint(area, spec, frames, claim):
     parts += [Polygon(geom.expand(resolve(r), True)).buffer(0) for r in spec.get("rings", [])]
     shape = unary_union(parts)
     gap = spec["gap"]
-    for d in layout.areas():
-        if d.name in (area, *claim) or not (d / "footprint.json").exists():
-            continue
+    for d in clear_of(area, claim):
         ring = layout.load(d)["footprint"]
         if ring:
             shape = shape.difference(Polygon(ring).buffer(gap, join_style=2))

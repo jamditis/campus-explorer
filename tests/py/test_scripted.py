@@ -347,9 +347,10 @@ class OwnTiles(unittest.TestCase):
             if not lay["own_tiles"]:
                 continue
             for other in dirs:
-                if other == d or other.name in lay["claim"]:
+                over = layout.load(other)
+                if other == d or other.name in lay["claim"] or d.name in over["claim"]:
                     continue
-                ring = layout.load(other)["footprint"]
+                ring = over["footprint"]
                 near = min(geom.line_distance(ring, x, y, closed=True) for x, y in lay["footprint"])
                 near = min(
                     near,
@@ -408,6 +409,19 @@ class Claims(unittest.TestCase):
             root = Path(t)
             dirs = [self._plan(root, "a"), self._plan(root, "b", ["a"], own=False)]
             with self.assertRaises(SystemExit):
+                layout.claims(dirs)
+
+    def test_a_claimant_may_be_claimed_but_not_in_a_ring(self):
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            dirs = [self._plan(root, n, c) for n, c in (("a", []), ("b", ["a"]), ("c", ["b"]))]
+            self.assertEqual(layout.claims(dirs), {"a": ["b"], "b": ["c"]})
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            dirs = [self._plan(root, n, [c]) for n, c in (("a", "c"), ("b", "a"), ("c", "b"))]
+            with self.assertRaises(SystemExit):  # each would take the others' ground away
                 layout.claims(dirs)
 
 

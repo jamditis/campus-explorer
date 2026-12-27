@@ -67,8 +67,20 @@ def _shapes(c, f):
     stem, small = _box(0, PEN, 0, 1), _box(0, PEN, 0, LOW)
     if c == "A":
         return [_lean(0, 0.35, 0, 1), _lean(0.7, 0.35, 0, 1), _box(0.25, 0.65, 0.2, 0.36)]
+    if c == "B":
+        bowls = [
+            [(PEN, z1 - H), *_arc(0.42, (z0 + z1) / 2, 0.24, (z1 - z0) / 2 - H, 90, -90, f)]
+            + [(PEN, z0 + H)]
+            for z0, z1 in ((0, 0.58), (0.42, 1))
+        ]
+        return [stem, *_pull(bowls[0]), *_pull(bowls[1])]
     if c == "C":
         return _oval(0, 0.88, -0.01, 1.01, f, 40, 320)
+    if c == "D":
+        return [stem, *_pull([(PEN, 1 - H), *_arc(0.4, 0.5, 0.35, 0.5 - H, 90, -90, f), (PEN, H)])]
+    if c == "E":
+        bars = ((0, PEN, 0.66), (0.41, 0.41 + PEN, 0.6), (1 - PEN, 1, 0.66))
+        return [stem, *(_box(PEN, x, y0, y1) for y0, y1, x in bars)]
     if c == "F":
         return [stem, _box(PEN, 0.66, 1 - PEN, 1), _box(PEN, 0.58, 0.4, 0.4 + PEN)]
     if c == "H":
@@ -89,6 +101,8 @@ def _shapes(c, f):
     if c in "PR":
         bowl = [(PEN, 1 - H), *_arc(0.46, 0.72, 0.22, 0.19, 90, -90, f), (PEN, 0.53)]
         return [stem, *_pull(bowl), *([_lean(0.56, 0.36, 0, 0.46)] if c == "R" else [])]
+    if c == "Q":
+        return [*_oval(0, 0.94, -0.01, 1.01, f), _lean(0.74, 0.5, -0.08, 0.28)]
     if c == "S":
         return _snake(0.76, 1.01, f)
     if c == "T":
@@ -105,6 +119,8 @@ def _shapes(c, f):
         return [stem, *_oval(0, 0.68, 0, LOW, f, -145, 145)]
     if c == "c":
         return _oval(0, 0.68, 0, LOW, f, 45, 315)
+    if c == "d":
+        return [_box(0.5, 0.5 + PEN, 0, 1), *_oval(0, 0.68, 0, LOW, f, 35, 325)]
     if c == "e":
         return [*_oval(0, 0.7, 0, LOW, f, 8, 320), _box(0.17, 0.53, 0.3, 0.42)]
     if c == "f":
@@ -144,6 +160,21 @@ def _shapes(c, f):
     if c == "y":
         tail = _box(0.02, 0.24, -0.26, -0.11)
         return [_lean(0.24, 0, 0.02, LOW), _lean(0.135, 0.48, -0.26, LOW), tail]
+    if c == "4":
+        return [_box(0.42, 0.6, 0, 1), _lean(0, 0.36, 0.3, 1), _box(0, 0.74, 0.2, 0.36)]
+    if c == "5":
+        belly = [(0.1, 0.6), *_arc(0.33, 0.33, 0.25, 0.33 - H, 90, -150, f)]
+        return [_box(0.06, 0.06 + PEN, 0.5, 1), _box(0.24, 0.64, 1 - PEN, 1), *_pull(belly)]
+    if c == "7":
+        return [_box(0, 0.68, 1 - PEN, 1), _lean(0.12, 0.46, 0, 1 - PEN)]
+    if c == "&":
+        return [
+            *_oval(0.1, 0.56, 0.5, 1.01, f),
+            *_oval(0, 0.62, -0.01, 0.6, f),
+            _lean(0.62, 0.3, 0, 0.5),
+        ]
+    if c == "'":
+        return [_box(0, PEN, 0.68, 1)]
     if c == "/":
         return [_lean(0, 0.26, -0.03, 1.03, 0.13)]
     raise KeyError(c)

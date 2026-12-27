@@ -3,6 +3,7 @@
 Needs numpy and Pillow (the test is skipped where they are missing; CI installs them).
 """
 
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -140,6 +141,23 @@ class TreeRoom(unittest.TestCase):
         self.assertEqual(reach({}, 7.0, 3.0), 3.0)
         self.assertEqual(reach({}, 7.0, float("inf")), 7.0)
         self.assertEqual(reach(dict(crown=16.0, over_roofs=True), 7.0, 3.0), 8.0)
+
+    def test_a_building_drawn_as_blocks_in_its_own_frame_keeps_a_crown_out_too(self):
+        # the shop of the Exxon on US 46 and the maple behind it, whose crown went into its roof
+        from facade.lines import block_rings
+
+        area = ROOT / "blender" / "scripted" / "route46"
+        plan = {n: json.loads((area / f"{n}.json").read_text()) for n in ("station", "planting")}
+        shop = next(b for b in plan["station"]["buildings"] if b["name"] == "Station_shop")
+        rings = block_rings(shop)
+        self.assertEqual(len(rings), len(shop["blocks"]))
+        maple = next(p for p in plan["planting"]["points"] if p["name"] == "Tree_015")
+        room, _ = self.geom.tree_room(*maple["at"], rings, [])
+        self.assertAlmostEqual(room, 2.7, delta=0.1)
+        # blocks of another form (a ring, sizes of parts) are not read: such a building has its own
+        self.assertEqual(block_rings(dict(shop, blocks=[dict(ring=[[0, 0], [1, 0], [1, 1]])])), [])
+        self.assertEqual(block_rings(dict(shop, blocks={"south": 1})), [])
+        self.assertEqual(block_rings(dict(name="wall", ring=[[0, 0], [1, 0], [1, 1]])), [])
 
 
 if __name__ == "__main__":

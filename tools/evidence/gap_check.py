@@ -33,14 +33,15 @@ SMALL = 0.02  # m2 that two cuts may share: corners, rounding
 
 
 def outlines():
-    """Each area with tiles of its own: its outline, and the wider one it cuts other ground with."""
+    """Each area with tiles of its own: its outline, and the wider one it cuts other ground with.
+    Of an area that another one claims, what the claim leaves (supersede.mjs)."""
     import gaps
     import layout
     import supersede
     from shapely.geometry import Polygon
     from shapely.validation import make_valid
 
-    found = {}
+    found, claims = {}, []
     for plan in layout.areas():
         path = plan / "footprint.json"
         rules = json.loads(path.read_text()) if path.exists() else {}
@@ -51,6 +52,11 @@ def outlines():
         kept = supersede.closed_from_outside(plan.name)
         cut = gaps.closed(ring, lay["beside"], kept=kept)
         found[plan.name] = make_valid(Polygon(ring)), make_valid(Polygon(cut))
+        claims += [(plan.name, claimed) for claimed in lay["claim"]]
+    over = {name: outline for name, (outline, _) in found.items()}
+    for name, claimed in claims:
+        if claimed in found:
+            found[claimed] = tuple(shape.difference(over[name]) for shape in found[claimed])
     return found
 
 

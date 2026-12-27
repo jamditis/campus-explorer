@@ -16,6 +16,19 @@ def frame(plan):
     return lambda s, u, z: (x + (s * dx - u * dy) / n, y + (s * dy + u * dx) / n, z)
 
 
+def block_rings(plan):
+    """The outlines in the model of a building drawn as `blocks` in its own frame, each with its
+    `s` and `u` from and to; [] for a building whose parts have another form."""
+    blocks = plan.get("blocks")
+    if not isinstance(blocks, list) or "frame" not in plan:
+        return []
+    at = frame(plan)
+    return [
+        [at(s, u, 0.0)[:2] for s, u in ((s0, u0), (s1, u0), (s1, u1), (s0, u1))]
+        for (s0, s1), (u0, u1) in ((b["s"], b["u"]) for b in blocks if "s" in b and "u" in b)
+    ]
+
+
 def heading(degrees):
     """The unit vector that points `degrees` from +s toward +u."""
     return math.cos(math.radians(degrees)), math.sin(math.radians(degrees))

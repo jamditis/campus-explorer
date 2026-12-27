@@ -72,7 +72,8 @@ const areas = AREAS.filter(rules => !rules.skip && rules.footprint).map(prepare)
 const claims = AREAS.filter(rules => rules.claim?.length && rules.footprint).map(rules => {
   const c = claimRules(rules);
   KNOWN.add(hashOf(c));
-  return { ...prepare(c), own: ownTile(rules.name) };
+  const heirs = AREAS.filter(a => a.claim?.includes(rules.name)).map(a => ownTile(a.name));
+  return { ...prepare(c), own: ownTile(rules.name), heirs };
 }).filter(c => readdirSync(dir).some(f => c.own.test(f)));
 
 // ---------- volumes: an area that owns no ground (a building the scripted build rebuilds) ----------
