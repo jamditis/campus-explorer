@@ -83,7 +83,7 @@ export function checkChrome(version) {
  * for the weather (docs/VIEWER.md "The campus as it is now"), so that a check gives the same answer at every hour. Every
  * page a tool opens goes through this, but one that `open` gives a clock of its own.
  */
-export const still = url => { const u = new URL(url); if (!u.searchParams.has('live')) u.searchParams.set('live', '0'); return u.href; };
+export const still = url => { const u = new URL(url); if (!u.searchParams.has('live')) u.searchParams.set('live', '0'); u.searchParams.set('shaders', '1'); return u.href; };
 
 /**
  * Open the viewer in headless Chromium. Collects console errors, page errors and failed requests in `problems`.

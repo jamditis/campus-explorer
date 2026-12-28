@@ -107,6 +107,40 @@ test('no level loads while data saver holds the rest back, nor while Newark is s
   } finally { c.close(); }
 });
 
+/** A visit that opens on the view from above, straight down here, while it loads. */
+const opening = async (more = {}) => { const c = await campus(street(14, 4, { wait: false, begin: { x: 0, z: 0 }, focus: new THREE.Vector3(), up: 300, ...more })); c.app.camera.rotation.x = -Math.PI / 2; return c; };
+test('the opening view from above comes from the levels alone: the full tiles of the walk\'s start follow once it stands', async () => {
+  const c = await opening(), g = gate(u => u.includes('levels/')), { app, world, asked } = c, full = () => world.tiles.filter(t => t.state !== 'queued').length; let ready = 0; app.on('scene:ready', () => ready++);
+  try {
+    await until(() => ready && world.levels.loading); await rest(80); // a gate holds a download back before it is in `asked`
+    assert.equal(full(), 0); assert.equal(app.bounds.max.y, 4); // the heights that a view and the floor go by are there all the same
+    g.open(); await until(() => world.viewState().ready); await until(() => settled(world) && world.tiles[0].root); assert.ok(full() >= 4); assert.equal(new Set(asked).size, asked.length); // nothing twice
+  } finally { c.close(); }
+});
+test('for a visitor who asks to walk first, the squares of the start come before any level', async () => {
+  const c = await opening(), g = gate(u => /\/t_\d/.test(u)), { app, world, asked } = c; let there = false; app.on('scene:start', () => world.startIn().then(() => { there = true; }));
+  try {
+    await until(() => world.tiles[0]?.state === 'loading'); await rest(150);
+    assert.deepEqual([asked.filter(f => f.startsWith('levels/')), there], [[], false]); g.open(); await until(() => there); assert.ok(world.isLoaded(0, 0)); await until(() => world.viewState().ready && settled(world)); assert.equal(new Set(asked).size, asked.length);
+    await world.startIn(); assert.ok(world.levels.in > 0); // later it holds nothing up
+  } finally { c.close(); }
+});
+test('while a view is held up, or someone waits for tiles by name, the levels out of view leave them the line', async () => {
+  const c = await opening(), { app, world, asked } = c, view = gate(u => /1_s_1\.glb/.test(u)), named = gate(u => /\/t_9_/.test(u)); app.covered = true;
+  const far = () => asked.filter(f => f.startsWith('levels/') && +f.match(/_(\d+)\.glb/)[1] > 3).length; // 300 m up the view ends in the third square
+  try {
+    await until(() => world.levels.in > 2); await rest(150); assert.equal(far(), 0); assert.ok(!world.viewState().ready);
+    world.prioritize(9 * S, 0); view.open(); await until(() => world.viewState().ready); app.covered = false; await rest(150); assert.equal(far(), 0);
+    named.open(); await until(() => settled(world) && world.squares.every(s => s.files[2].root)); assert.equal(far() > 9, true); assert.equal(new Set(asked).size, asked.length);
+  } finally { c.close(); }
+});
+test('a shared view, and data saver, still have the squares round their place before the scene is ready', async () => {
+  for (const more of [{ begin: null }, { stream: false }]) {
+    const c = await opening(more), { app, world } = c; let first = null; app.on('scene:ready', () => { first = world.tiles.slice(0, 4).map(t => t.state); });
+    try { await until(() => first); assert.deepEqual(first, Array(4).fill('ready')); await world.startIn(); } finally { c.close(); }
+  }
+});
+
 test('the last level of every square comes, and the first view is ready, while the full tiles of the start are still on their way', async () => {
   const eye = new THREE.Vector3(), c = await campus(street(14, 4, { wait: false, begin: { x: 0, z: 0 }, focus: eye, up: 300 })), g = gate(u => /t_1_\d/.test(u)), { world } = c;
   try { await until(() => world.squares.length && world.squares.every(s => s.files[2].root)); await until(() => world.viewState().ready); assert.ok(world.tiles[4].state === 'loading' && !world.tiles[4].root); g.open(); await until(() => settled(world) && world.tiles[7].root); } finally { c.close(); }

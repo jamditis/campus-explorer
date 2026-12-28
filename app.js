@@ -44,6 +44,7 @@ const renderer = createStartupRenderer(
   document, () => location.reload(),
 );
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.debug.checkShaderErrors = params.has('shaders'); // reading each program's log makes the page wait for the graphics chip; the tests ask for it
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, 1, 0.5, 33000);
 camera.position.set(180, 480, 420);
