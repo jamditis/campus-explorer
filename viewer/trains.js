@@ -278,7 +278,7 @@ export async function createTrains(app, params) {
   setInterval(tell, 5000);
   // the relay is asked, unless ?live=0, while the clock is the real one and a train comes within the hour, or one came just now
   if (testMs === null && params.get('live') !== '0') followTrains({
-    wanted: () => testMs === null && !app.away && (list.length > 0 || (nextTrain(service, clock(), live)?.wait ?? Infinity) <= SOON),
+    wanted: () => testMs === null && !app.away && (list.length > 0 || [live, null].some(l => (nextTrain(service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
   function watch() {
