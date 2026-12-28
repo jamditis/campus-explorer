@@ -3,7 +3,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Euler, Vector3 } from '../vendor/three.module.js';
 import { campusTiles } from './campus-tiles.mjs';
-import { SHOTS, PROGRAMMES, LITE, WALKS } from '../viewer/film-shots.js';
+import { SHOTS, PROGRAMMES } from '../viewer/film-shots.js';
+import { HOURS, hoursOf, lightIn } from '../viewer/film-plan.js';
 import { shotPose } from '../viewer/shot-math.js';
 import { lightInstant, railFor } from '../viewer/cinema-math.js';
 import { sunTimes, sunPosition } from '../viewer/sun.js';
@@ -78,39 +79,26 @@ test('captions are names of the campus, or say what is in view', () => {
   for (const [id, s] of Object.entries(SHOTS)) if (s.caption !== null) assert.ok(names.has(s.caption) || others.has(s.caption), `${id}: ${s.caption}`);
 });
 
-/** The rows of a programme, one for each shot that a row can take. */
-const takes = p => p.rows.flatMap(r => [r.shot].flat().map(shot => ({ ...r, shot })));
-
-test('programmes: every row is a shot of the library or a kind the planner can make, in weathers the programme asks for', () => {
-  for (const [id, p] of Object.entries(PROGRAMMES)) {
-    for (const r of takes(p)) {
-      assert.ok(r.slot ? ['walk', 'inside', 'arc'].includes(r.slot) : SHOTS[r.shot], `${id}: ${r.shot ?? r.slot}`);
-      for (const w of [r.weather ?? 'clear', r.after ?? 'clear'].flat()) {
-        assert.ok(NAMES.includes(w), `${id}: no weather ${w}`);
-        assert.ok(w === 'clear' || p.needs.includes(w), `${id} needs ${w} and does not say so`);
-      }
-      if (r.turn) assert.ok(r.weather.length === 2 && r.turn[0] + r.turn[1] < SHOTS[r.shot].seconds, `${id} ${r.shot}: the change ends inside the shot`);
-    }
-    // a match needs the frame before it: Life Hall's round paving becomes Cole Hall's brick ring
-    p.rows.forEach((r, i) => { if (r.join === 'match') assert.deepEqual([p.rows[i - 1].shot, r.shot], ['pad', 'cole'], id); });
+test('every shot says what it shows and when it may play, so that the planner can draw it', () => {
+  const themes = new Set(['skyline', 'train', 'building', 'detail', 'art', 'stadium', 'lights', 'inside', 'place', 'plan', 'walk']);
+  for (const [id, s] of Object.entries(SHOTS)) {
+    assert.ok(themes.has(s.theme), `${id}: ${s.theme}`); for (const h of s.hours?.split(' ') ?? []) assert.ok(HOURS[h], `${id}: ${h}`);
+    for (const w of s.air ?? []) assert.ok(NAMES.includes(w), `${id}: ${w}`); if (s.then) assert.ok(SHOTS[s.then], `${id}: then ${s.then}`);
+    assert.ok(!s.floods || hoursOf(s).every(h => h === 'dusk' || h === 'night'), `${id}: floodlights by day`);
   }
-  assert.ok(PROGRAMMES.evening.needs.length === 0, 'one programme always plays');
-  for (const id of [...LITE.flat(), ...WALKS]) assert.ok(SHOTS[id] && !SHOTS[id].far, `${id} needs far more than a few squares`);
-  // the pictures of a walk (poses/film.json) are in the light it plays in
-  for (const id of WALKS) assert.deepEqual(SHOTS[id].light, PROGRAMMES.evening.rows.find(r => r.slot === 'walk').light, id);
+  const count = t => Object.values(SHOTS).filter(s => s.theme === t).length; for (const t of themes) assert.ok(count(t) >= 1, t);
+  for (const h of Object.keys(HOURS)) assert.ok(Object.values(SHOTS).filter(s => hoursOf(s).includes(h)).length >= 6, `${h}: too few to choose from`);
 });
 
-test('a programme goes one way through the day: no row is earlier than the one before it, and no shot comes twice', () => {
+test('a programme goes one way through its day, in weathers that it asks for', () => {
   for (const [id, p] of Object.entries(PROGRAMMES)) {
-    let last = -Infinity;
-    for (const r of takes(p)) {
-      const light = r.light ?? SHOTS[r.shot].light; if (light === 'train') continue; // the train comes when it comes
-      const at = m => (light[0] === 'rise' ? m - 1440 : m); // minutes from sunset, the morning first
-      assert.ok(at(light[1]) >= last, `${id} ${r.shot ?? r.slot}: ${light.join(' ')} is before the light of the row before it`);
-      last = at(light.at(-1));
+    const order = Object.keys(HOURS); let last = 0;
+    for (const a of p.acts) {
+      const at = order.indexOf(a.hour); assert.ok(at >= last, `${id}: ${a.hour}`); last = at; assert.ok(a.shots >= 1, id); assert.ok(!a.train || a.hour === 'gold', `${id}: the train comes before sunset`);
+      for (const w of [a.weather ?? 'clear', a.after ?? 'clear'].flat()) { assert.ok(NAMES.includes(w), `${id}: no weather ${w}`); assert.ok(w === 'clear' || p.needs.includes(w), `${id} needs ${w} and does not say so`); }
     }
-    const shots = p.rows.flatMap(r => r.shot ?? []); assert.equal(new Set(shots).size, shots.length, `${id}: a shot twice`);
   }
+  assert.ok(Object.values(PROGRAMMES).filter(p => !p.needs.length && !p.months).length, 'one programme always plays');
 });
 
 test('on every day of the year the sun of a row that stands still is high enough for its shadows, or has gone', () => {
@@ -123,11 +111,11 @@ test('on every day of the year the sun of a row that stands still is high enough
     for (const [id, p] of Object.entries(PROGRAMMES)) {
       if (p.date && p.date !== noon.toISOString().slice(0, 10)) continue;
       seen.add(id);
-      for (const r of takes(p)) {
-        const own = r.light ?? SHOTS[r.shot].light, light = own === 'train' ? rail.light : own, what = `${id} ${r.shot ?? r.slot}, day ${day}`;
+      const lights = [['the train', rail.light], ...p.acts.flatMap(({ hour }) => [[hour, HOURS[hour]], ...Object.entries(SHOTS).filter(([, s]) => s.light !== 'train' && hoursOf(s).includes(hour)).map(([name, s]) => [name, lightIn(s, hour)])])];
+      for (const [name, light] of lights) {
         if (light.length > 2) continue; // a time lapse goes through sunset
         const up = height(lightInstant(light, 0, sun));
-        assert.ok(sunClear(up) === 0 || Math.sin(up * D) > LOW_SUN, `${what}: the sun ${up.toFixed(1)} degrees up, too low for its shadows`);
+        assert.ok(sunClear(up) === 0 || Math.sin(up * D) > LOW_SUN, `${id} ${name}, day ${day}: the sun ${up.toFixed(1)} degrees up, too low for its shadows`);
       }
     }
   }
@@ -136,9 +124,6 @@ test('on every day of the year the sun of a row that stands still is high enough
 
 test('the train is in each of its shots from the first seconds, whichever train of the year it is', () => {
   const plan = planDay(json('service.json').timetables[0], parseTracks(json('tracks.json'))), { routes } = parseTracks(json('tracks.json'));
-  const ids = PROGRAMMES.evening.rows.map(r => r.shot).filter(id => SHOTS[id]?.train !== undefined);
-  assert.deepEqual(ids, ['line', 'approach', 'platform'], 'in the order the train passes them');
-  ids.slice(1).forEach((id, i) => assert.ok(SHOTS[id].train >= SHOTS[ids[i]].train + SHOTS[ids[i]].seconds, `${id} begins after ${ids[i]} ends`));
   const trains = new Set(); for (let set = 16.4; set < 20.6; set += 0.05) trains.add(railFor(plan, set * 3600).at);
   assert.ok(trains.size > 3);
   const loco = consist().cars[0];
@@ -153,10 +138,7 @@ test('the train is in each of its shots from the first seconds, whichever train 
   }
 });
 
-test('the pose file of the film holds every row of every programme that shows a shot of the library, as it is, and every walk', () => {
+test('the pose file of the film holds every shot of the library', () => {
   const poses = JSON.parse(readFileSync(new URL('../tools/viewer-test/poses/film.json', import.meta.url)));
-  const rows = Object.entries(PROGRAMMES).flatMap(([id, p]) => takes(p).filter(r => r.shot)
-    .map(({ shot, join, ...row }) => ({ name: `${id}_${shot}`, strip: { film: shot, ...row, ...(p.date && { date: p.date }) } })))
-    .concat(WALKS.map(id => ({ name: `walk_${id}`, strip: { film: id } })));
-  assert.deepEqual(poses, rows, 'write the rows of viewer/film-shots.js into it again');
+  assert.deepEqual(poses, Object.keys(SHOTS).map(id => ({ name: id, strip: { film: id } })), 'write the names of viewer/film-shots.js into it again');
 });

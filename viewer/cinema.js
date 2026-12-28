@@ -1,5 +1,6 @@
-// Film: an idle screensaver. A slow camera plays the programmes of film-shots.js as cinema-math.js plans them: each row
-// is one shot with its own lens, light and weather, and some with a train. It starts from the Film button (N) or by
+// Film: an idle screensaver. A slow camera plays films that film-plan.js draws anew each time from the library
+// (film-shots.js) and from the campus data: the first shot near the visitor, then the whole campus. Each row of a plan is
+// one shot with its own lens, light and weather, some with a train, some with the floodlights of a field on. It starts from the Film button (N) or by
 // itself after IDLE_SECONDS with no input; any input stops it and gives back the view, the mode, the time, the weather
 // and the trains. A shot made while the film runs is checked against the built collision before it shows and skipped
 // when it fails; the library's own are checked in CI (tools/viewer-test/smoke.mjs part 4).
@@ -10,7 +11,8 @@ import { compileReady } from './compile.js';
 import { sunTimes } from './sun.js';
 import { squareDistance } from './schedule.js';
 import { inRing, ringGap } from './rooms-math.js';
-import { planPlay, nextProgramme, railFor, lightInstant, poseAt, pathOf, spotsOf, viewsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
+import { planPlay, nextProgramme } from './film-plan.js';
+import { railFor, lightInstant, poseAt, pathOf, spotsOf, viewsOf, frameWalk, idleBlock, restoreOf, IDLE_SECONDS, EYE } from './cinema-math.js';
 import { PROGRAMMES } from './film-shots.js';
 import { lensFor } from './shot-math.js';
 import { montclairClock, clockText } from './finds-math.js';
@@ -25,6 +27,13 @@ const PLAY_LIMIT_MS = 20 * 60000; // after this the film stops and waits for inp
 const MOVE_GRACE_MS = 2000;     // pointer moves this soon after the start do not stop it (the hand leaving the button)
 const MOVE_PX = 12;             // a pointer move stops it only past this many pixels
 
+const STORE = 'campus-film', SEEN = 200, PLAYED = 16; // how much of what played is remembered
+/** What played on this device before: { seen, played }, names only. */
+function recall() {
+  const names = (list, most) => (Array.isArray(list) ? list.filter(n => typeof n === 'string').slice(-most) : []);
+  try { const { seen, played } = JSON.parse(localStorage.getItem(STORE)) ?? {}; return { seen: names(seen, SEEN), played: names(played, PLAYED) }; } catch { return { seen: [], played: [] }; }
+}
+
 /**
  * @param app the shared app object (see docs/VIEWER.md)
  * @returns {{ start(options?: { programme?: string }): void, stop(): void, watchIdle(facts: () => object): void, readonly running: boolean, readonly phase: string }}
@@ -37,10 +46,14 @@ export function createCinema(app) {
   const idleSeconds = params.has('idle') ? Number(params.get('idle')) || 0 : navigator.webdriver ? 0 : IDLE_SECONDS;
 
   // phase: 'off' | 'starting' (waiting for a walker to land) | 'joining' (frozen frame, next shot loading) | 'playing'
-  let phase = 'off', token = 0, asked = 0, shot = null, row = null, t0 = 0, before = null, startedAt = 0, turned = false;
+  let phase = 'off', token = 0, asked = 0, shot = null, row = null, rowsNow = [], t0 = 0, before = null, startedAt = 0, turned = false;
   const skips = [], joins = []; // the last shots that failed their checks, with the reason, and the last joins in ms (tests read them)
-  const seen = []; // the library's shots that played since then, so that a row with several takes another each time
-  const played = []; // the programmes shown since the page opened, so that each has its turn
+  // the library's shots and the programmes that played, in order, kept on the device so that the next film, today or next week, shows what is new to this visitor first
+  const { seen, played } = recall();
+  function keep() {
+    seen.splice(0, seen.length - SEEN); played.splice(0, played.length - PLAYED);
+    try { localStorage.setItem(STORE, JSON.stringify({ seen, played })); } catch { /* private mode */ }
+  }
   let came = 0, compiled = -1; // counts what joins the campus, and how much of it had come by the last compile (compileNew)
   for (const e of ['tile', 'level', 'scene:complete']) app.on(e, () => { came++; });
   let sun = null, gaveUp = false, moveFrom = null, polar = controls.maxPolarAngle, graph, wanted = null;
@@ -351,7 +364,7 @@ export function createCinema(app) {
       const tries = s.kind === 'inside' ? await roomy(list, my) : list;
       if (my !== token) return null; // also when none of them is any good: the view is the user's again
       for (const c of tries) {
-        // the camera goes to the shot behind the frozen frame: the lite profile keeps the tiles near the orbit target, and those asked for below
+        // the camera goes to the shot behind the frozen frame: a phone keeps the tiles near the orbit target, and those asked for below
         c.base ??= floor(); apply(poseAt(c, 0)); app.invalidate(); expect(c, next);
         const missing = await tilesOf(c, my); if (my !== token) return null;
         // the candidates on an interior's storey all stand in one building: without its tile none of them can play
@@ -370,7 +383,7 @@ export function createCinema(app) {
         hide(false); await draws(2); if (my !== token) return null;
         shot = c; row = r; turned = false; t0 = performance.now(); phase = 'playing';
         if (r.train !== null && !calm) app.trains?.film(r.train); // in step with the shot, not with the wait before it
-        if (c.id) seen.push(c.id); if (seen.length > 200) seen.shift(); // what played, not what was planned: a stop leaves the rest new
+        if (c.id) { seen.push(c.id); keep(); } // what played, not what was planned: a stop leaves the rest new
         joins.push(Math.round(t0 - from)); if (joins.length > 20) joins.shift();
         name.textContent = c.caption ?? ''; if (c.caption) replay(name); else name.classList.remove('show');
         dissolve(r.join);
@@ -381,16 +394,16 @@ export function createCinema(app) {
     return null;
   }
 
-  /** Ask for all that shot `c` looks at from its start to its end, while it plays for what `next` does, then for the place the user comes back to. A phone does without. */
+  /** Ask for all that shot `c` looks at from its start to its end, while it plays for what `next` does, then for the place the user comes back to. */
   function expect(c, next) {
     const how = { aspect: camera.aspect, floor: floor() }, { position, target, fov } = before;
     app.world.foresee([...viewsOf(c, how), ...(next ? viewsOf(next, { ...how, later: 1 }) : []), { position: position.toArray(), target: target.toArray(), fov, later: 2, around: true }], { only: true });
   }
   /** Waits for the tiles a shot needs (LOAD_WAIT_MS at most). True when it cannot do without one that is not there. */
   async function tilesOf(c, my) {
-    // all that the shot will show is to be in before it starts (world.foresee). Where nothing is foreseen, on a phone and with every tile asked for, the big
-    // views, which look over the whole campus, wait for all that is asked for. But once a film, and not while data saver holds the rest back: they show without it too
-    const { world } = app, big = c.far || !(c.subject || c.kind === 'keys'), ahead = world.profile === 'full' && !world.whole, waits = (ahead || big && !gaveUp) && !world.paused;
+    // all that the shot will show is to be in before it starts (world.foresee). Where nothing is foreseen, with every tile asked for, the big views, which
+    // look over the whole campus, wait for all that is asked for. But once a film, and not while data saver holds the rest back: they show without it too
+    const { world } = app, big = c.far || !(c.subject || c.kind === 'keys'), ahead = !world.whole, waits = (ahead || big && !gaveUp) && !world.paused;
     const all = () => !waits || (ahead ? world.foreseen() : app.state.complete), soon = performance.now() + (gaveUp ? AGAIN_WAIT_MS : LOAD_WAIT_MS);
     const spots = spotsOf(c), until = performance.now() + LOAD_WAIT_MS, loaded = () => spots.every(([x, z]) => app.world.isLoaded(x, z)), stands = () => app.world.paused || app.world.viewState().ready;
     for (;;) {
@@ -415,7 +428,7 @@ export function createCinema(app) {
     app.look.setFilm(true);
     app.look.setLapse(r.light.length === 3 && !calm ? q => lapseTo(r.light, q) : null);
     app.setTime(new Date(lightInstant(r.light, k, sun)));
-    app.look.setShadowHalf(s.shadow ?? null);
+    app.look.setShadowHalf(s.shadow ?? null); app.look.setFloods(!!r.floods);
     app.trains?.film(r.train === null ? null : r.train + k * s.seconds, { held: calm });
   }
   /** Resolves after `n` drawn frames, or after DRAW_WAIT_MS. */
@@ -439,29 +452,29 @@ export function createCinema(app) {
     compiled = came; return compileReady(app.renderer, app.scene, camera, null, { into: app.look.drawTarget });
   }
 
-  /** The rows of a programme (null: the lite profile's) on its own day, or on the day shown, and that day's sun: { rows, sun }. */
-  function plan(id, last) { // `last`: the shot that plays while this is planned
-    const own = PROGRAMMES[id]?.date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
+  /** A film of programme `id` on its own day, or on the day shown, and that day's sun: { rows, sun }. */
+  function plan(id, last, first) { // `last`: the shot that plays while this is planned; `first`: the film that begins near the visitor
+    const own = PROGRAMMES[id].date, day = own ? new Date(`${own}T17:00:00Z`) : before.time.date, t = sunTimes(day, CAMPUS.lat, CAMPUS.lon);
     const c = montclairClock(t.sunset), rail = railFor(app.trains?.plan, c.minute * 60);
     // its train is an ordinary weekday's: on a day it does not run the caption names no train
     if (rail) rail.caption = app.trains.timetable(c.date)?.west.includes(rail.at / 60) ? `The ${clockText(rail.at / 60)} from New York` : 'The Montclair-Boonton Line';
-    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: !id, focus: before.focus, rail, seen: [...seen, last] });
+    const rows = planPlay({ id, places: app.places, volumes: app.rooms.volumes, rooms: app.rooms.rooms, graph, lite: app.world.profile === 'lite', focus: first ? before.focus : null, rail, seen: last ? [...seen, last] : seen });
     return { rows, sun: { sunrise: t.sunrise.getTime(), sunset: t.sunset.getTime() } };
   }
 
   async function run(my) {
-    const lite = app.world.profile === 'lite', date = montclairClock(before.time.date).date;
+    const date = montclairClock(before.time.date).date;
     graph ??= await app.route?.loadGraph?.() ?? null;
     // the trains load last (app.js): a film in the page's first seconds waits a little, or it plays without its own
-    for (let i = 0; i < 20 && !lite && app.trains === undefined && my === token; i++) await sleep(100);
+    for (let i = 0; i < 20 && app.trains === undefined && my === token; i++) await sleep(100);
     if (my !== token) return;
     const choose = (lead, last) => { // the first programme of each film follows the user's weather
-      const id = lite ? null : wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
-      wanted = null; if (id) played.push(id); if (played.length > 16) played.shift();
-      return plan(id, last);
+      const id = wanted ?? nextProgramme(played, { weathers: app.weather?.names, now: before.weather?.name, lead, preset: before.time.preset || before.time.live, month: Number(date.slice(5, 7)) });
+      wanted = null; played.push(id); keep();
+      return plan(id, last, lead);
     };
     for (let play = choose(true), after; ; play = after) {
-      const { rows } = play; sun = play.sun; let shown = 0;
+      const { rows } = play; rowsNow = rows; sun = play.sun; let shown = 0;
       for (const [i, r] of rows.entries()) {
         if (i === rows.length - 1) after = choose(false, r.shot.id); // before the last shot plays, which brings what the first one after it needs
         const s = await show(r, (rows[i + 1] ?? after.rows[0])?.shot, my); // an alternate has its own length
@@ -509,7 +522,7 @@ export function createCinema(app) {
     const go = () => {
       if (my !== asked) return;
       freeze(); // the user's own view, to dissolve from
-      hint.textContent = `Any key, click or touch stops the film. Its light${app.world.profile === 'lite' ? ' is' : ', weather and trains are'} staged.`;
+      hint.textContent = `Any key, click or touch stops the film. Its light, weather and trains are staged.`;
       root.hidden = false; replay(hint);
       document.body.classList.add('cinema'); controls.enabled = false;
       // an eye-level shot may look up at a building on higher ground: orbit's polar limit is lifted while the film plays
@@ -530,9 +543,9 @@ export function createCinema(app) {
   function stop({ keepView = false, rest = false } = {}) {
     if (phase === 'starting') { asked++; phase = 'off'; app.view.release('film'); return; }
     if (!running()) return;
-    phase = 'off'; token++; shot = row = null; hide(false);
+    phase = 'off'; token++; shot = row = null; rowsNow = []; hide(false);
     app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
-    app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFilm(false); app.trains?.film(null);
+    app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFloods(false); app.look.setFilm(false); app.trains?.film(null);
     app.view.release('film'); // before the restore below switches the mode back
     root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');
     document.body.classList.remove('cinema'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = polar;
@@ -600,8 +613,10 @@ export function createCinema(app) {
     get joins() { return [...joins]; },
     /** The library's shots that played, in order: a row that names several takes the one shown longest ago. */
     get seen() { return [...seen]; },
-    /** The row that plays, or null: { shot, light, train, weather, ... } (cinema-math.js planPlay), for tests. */
+    /** The row that plays, or null: { shot, light, train, weather, ... } (film-plan.js planPlay), for tests. */
     get row() { return row; },
+    /** All rows of the film that plays, for tests. */
+    get rows() { return [...rowsNow]; },
     /**
      * Run a shot's checks (tiles asked for, collision built): null when it passes, else the reason. A generated shot's as
      * a play would; a library shot's ({ kind: 'keys', id, ...SHOTS[id] }) for the smoke test.

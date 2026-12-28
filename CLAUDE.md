@@ -55,7 +55,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
 | `viewer/hud.js`, `viewer/map-picture.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap (its picture is read back without holding up the view); place labels |
 | `viewer/measure.js` | Measuring tool |
-| `viewer/cinema.js`, `viewer/film-shots.js` | Film: the idle screensaver; the player, and its shots and programmes as plain data (plan in `cinema-math.js`) |
+| `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: loops by season, hour and place; single calls in real trees and the running trains; doors, walls that dull the outside. Real recordings only (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |
 | `viewer/finds.js`, `finds.json`, `finds-moments.js`, `finds-art.js` | Places that answer a walker: a moment made for five of them (bell, piano, field lights and crowd, rink, hawk), Secret Totem and the painted rocks; no notes, nothing kept on the device; loaded after the campus |
 | `viewer/trains.js`, `trains-math.js` (pure), `train-model.js`, `train-paint.js`, `tracks.json` | NJ Transit trains on the campus's railway by the schedule of the day and Montclair's clock, with "Watch" in the panel; the track lines come from `tools/places/build_tracks.py`; `?trainclock=` and `?train=now` test it |

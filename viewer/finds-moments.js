@@ -2,7 +2,7 @@
 // (viewer/sound/CREDITS.md) played through the ambient sound's way out (viewer/sound.js), so it is silent until the sound
 // is on and follows its fades and pauses. A moment runs only while the walker stands at its find; `start` returns
 // the function that ends it. Motion is left out with reduced motion; the hawk shape is left out on the lite profile.
-import { hawkPose, duskLevel, clusterTops } from './finds-math.js';
+import { hawkPose, duskLevel } from './finds-math.js';
 
 const TICK_MS = 250;
 const RETRY_MS = 60000; // a loop that did not load is asked for again after this
@@ -92,33 +92,9 @@ export function createMoments(app) {
   }
 
   // ---- Sprague Field at dusk: the field lights come on and a crowd murmurs ----
-  function fieldNight(f) {
-    let glow = null, pool = null, lit = 0, lamps = [], scanAt = 0;
-    const dusk = () => duskLevel(app.sun?.elevation ?? 30), crowd = bed('crowd', () => 0.5 * dusk(), [['lowpass', 1600]]); // across the field: no word is heard
-    const lights = loop((a, now) => {
-      // the pole meshes only; looked for again while poles in tiles still loading may be missing
-      if (lamps.length < 4 && now >= scanAt) {
-        scanAt = now + 3000;
-        const found = lampHeads(/field_?light_?pole|light_Sprague_E_(head|luminaires)/i, f, 150);
-        if (found.length > lamps.length) {
-          lamps = found;
-          if (glow) { app.scene.remove(glow); glow.geometry.dispose(); glow.material.dispose(); glow = null; }
-        }
-      }
-      const want = dusk();
-      lit = calm ? want : lit + (want - lit) * 0.15; // the lamps warm up over a few seconds (at once with reduced motion)
-      if (lamps.length) {
-        glow ??= glowPoints(lamps);
-        pool ??= lightPool(f);
-        glow.material.opacity = lit; glow.visible = lit > 0.01;
-        if (pool) { pool.material.opacity = lit * 0.95; pool.visible = lit > 0.01; }
-        app.invalidate();
-      }
-    }, () => {
-      for (const m of [glow, pool]) if (m) { app.scene.remove(m); m.geometry.dispose(); m.material.dispose(); }
-      app.invalidate();
-    });
-    return () => { crowd(); lights(); };
+  function fieldNight() {
+    app.look.setFloods(true); // from dusk on, as the lamps of the campus (lamp-math.js lampsUp)
+    return bed('crowd', () => 0.5 * duskLevel(app.sun?.elevation ?? 30), [['lowpass', 1600]], () => app.look.setFloods(false)); // across the field: no word is heard
   }
 
   // ---- the ice arena: a hockey game behind the walls ----
@@ -167,55 +143,6 @@ export function createMoments(app) {
   function localHour() {
     const h = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
     return Number(h);
-  }
-  /** The tops of the light poles the model has near a find: the highest vertices of meshes whose name matches. */
-  function lampHeads(re, f, within) {
-    const pts = [], v = new THREE.Vector3();
-    app.scene.traverse(o => {
-      if (!o.isMesh || !re.test(o.name) || !o.geometry?.attributes?.position) return;
-      o.updateWorldMatrix(true, false);
-      const pos = o.geometry.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        v.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
-        if (Math.hypot(v.x - f.x, v.z - f.z) <= within) pts.push([v.x, v.y, v.z]);
-      }
-    });
-    // a pole's mesh can carry other joined parts (footings): keep only heads standing 15 m or more over the ground
-    return clusterTops(pts, { band: 1.2, radius: 4 }).filter(([x, y, z]) => {
-      const g = app.world.isLoaded(x, z) ? app.world.groundAt(x, z) : null;
-      return g != null && y - g >= 15;
-    });
-  }
-  /** One draw call: a soft warm point at each lamp head, drawn over the haze. */
-  function glowPoints(heads) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.Float32BufferAttribute(heads.flat(), 3));
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(255,250,235,1)'); grad.addColorStop(0.25, 'rgba(255,236,200,.55)'); grad.addColorStop(1, 'rgba(255,230,190,0)');
-    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c);
-    const mat = new THREE.PointsMaterial({ map: tex, size: 9, sizeAttenuation: true, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending });
-    const pts = new THREE.Points(geo, mat); pts.visible = false;
-    const dispose = mat.dispose.bind(mat); mat.dispose = () => { tex.dispose(); dispose(); };
-    app.scene.add(pts);
-    return pts;
-  }
-
-  /** The lit field under the lamps: a soft warm disc laid on the turf, one draw call, added over what is there. */
-  function lightPool(f) {
-    const y = app.world.groundAt(f.x, f.z); if (y == null) return null;
-    const c = document.createElement('canvas'); c.width = c.height = 64;
-    const g = c.getContext('2d'), grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    grad.addColorStop(0, 'rgba(255,248,232,1)'); grad.addColorStop(0.7, 'rgba(255,244,222,.9)'); grad.addColorStop(1, 'rgba(255,240,210,0)');
-    g.fillStyle = grad; g.fillRect(0, 0, 64, 64);
-    const tex = new THREE.CanvasTexture(c);
-    const mat = new THREE.MeshBasicMaterial({ map: tex, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 });
-    const dispose = mat.dispose.bind(mat); mat.dispose = () => { tex.dispose(); dispose(); };
-    const geo = new THREE.PlaneGeometry(130, 90); geo.rotateX(-Math.PI / 2);
-    const mesh = new THREE.Mesh(geo, mat); mesh.position.set(f.x, y + 0.08, f.z); mesh.visible = false;
-    app.scene.add(mesh);
-    return mesh;
   }
 
   const MOMENTS = { bell, piano, 'field-night': fieldNight, rink, hawk };

@@ -171,8 +171,9 @@ const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
 // shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
 // at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
-// cream toward the sun (#227). UNVERIFIED shares, set by eye against those photos; open water keeps its reflection
-export const SPEC = { grass: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
+// cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
+// shares, set by eye against those photos; open water keeps its reflection
+export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
 const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
 // drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
@@ -742,11 +743,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }), dress: m => throughWeather(m, 0.12, true, true) });
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
+  let floods = false; // the masts of the sports fields are on
+  /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
+  function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
   let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
   function showLamps() {
-    const all = [...lamps.values()], heads = all.flatMap(l => l.glows), glows = heads.filter(l => !l.kind.beacon), g = glow.geometry;
+    const all = [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
-    lights = all.flatMap(l => l.lights); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
+    lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(glows.flatMap(l => l.kind.rgb), 3));
@@ -777,7 +781,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The light of the lamps for a view on `at` (null: again at the last point, after the lamps or the light changed). */
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
-    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + (litSurface(m.name) || GLASS_LIT) * lampK;
+    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + (litSurface(m.name) || (lampKind(m.name)?.field && !floods ? 0 : GLASS_LIT)) * lampK;
     LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
     if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;
@@ -1956,7 +1960,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

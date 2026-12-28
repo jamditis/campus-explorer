@@ -13,7 +13,7 @@ function stage(elevation = -10, { late = null, fails = 0 } = {}) {
     state: 'playing', context: ctx, output: node(), async clip(name) { await late; return { buf: name, takes: [[0, 5]] }; },
     async loop(name) { ctx.asked++; if (fails-- > 0) throw new Error('not there'); const run = { name, gain: node({ gain: param() }), stop() { run.stopped = true; } }; loops.push(run); return run; },
   };
-  const app = { THREE: { Vector3: class {} }, sound, sun: { elevation }, world: { profile: 'full' }, scene: { traverse() {} }, invalidate() {}, on: () => () => {} };
+  const app = { THREE: {}, sound, sun: { elevation }, world: { profile: 'full' }, look: { setFloods(on) { app.floods = on; } }, invalidate() {}, on: () => () => {} };
   return { app, ctx, sound, played, loops, moments: createMoments(app) };
 }
 const soon = () => new Promise(r => setImmediate(r)), at = moment => ({ id: moment, moment, x: 0, z: 0, r: 20 });
@@ -27,11 +27,11 @@ test('each moment plays its own recording, and none before the sound is on', asy
   const s = stage(), stop = s.moments.start(at('rink')); await soon(); t.mock.timers.tick(250); assert.equal(s.loops[0].name, 'rink'); assert.ok(s.loops[0].gain.gain.value > 0); assert.equal(s.loops.length, 1);
   stop(); t.mock.timers.tick(3000); assert.ok(s.loops[0].stopped, 'it stops when the walker has left');
 });
-test('the crowd is heard at the field by night, not by day, with the lamps of the model or without', async t => {
+test('the crowd is heard at the field by night, not by day, and the floodlights are on while the visit lasts', async t => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   for (const [elevation, heard] of [[-10, true], [30, false]]) {
     const s = stage(elevation), stop = s.moments.start(at('field-night')); await soon(); t.mock.timers.tick(250); await soon(); t.mock.timers.tick(250);
-    assert.equal((s.loops[0]?.gain.gain.value ?? 0) > 0.1, heard); stop();
+    assert.equal((s.loops[0]?.gain.gain.value ?? 0) > 0.1, heard); assert.equal(s.app.floods, true); stop(); assert.equal(s.app.floods, false);
   }
 });
 test('a loop that comes when the walker has left does not run on', async t => {

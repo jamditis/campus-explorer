@@ -204,9 +204,10 @@ try {
       // sunset, dusk and night: one key light and one map of the lamps serve every hour
       for (const t of ['T21:30', 'T21:40', 'T22:00', 'T23:30']) { a.setTime(new Date(`2026-12-22${t}:00Z`)); draw(); }
       programs.push(draw());
-      const heads = Object.values(a.manifest.lamps ?? {}).reduce((n, k) => n + k.glows.length / 3, 0), drawn = name => { const o = a.scene.getObjectByName(name); return o.visible ? o.geometry.attributes.position.count : 0; }, red = drawn('beacon_glow'), shown = drawn('lamp_glow') + red; // the towers' red lamps are points of their own (viewer/beacons.js)
+      const { unpackLamps } = await import('./viewer/lamp-math.js'), all = unpackLamps(a.manifest.lamps ?? {}).glows, heads = all.length, fields = all.filter(l => l.kind.field).length, drawn = name => { const o = a.scene.getObjectByName(name); return o.visible ? o.geometry.attributes.position.count : 0; }, red = drawn('beacon_glow'), shown = drawn('lamp_glow') + red; // the towers' red lamps are points of their own (viewer/beacons.js)
+      a.look.setFloods(true); draw(); const lit = drawn('lamp_glow') + red; a.look.setFloods(false);
       a.resetTime();
-      return { programs, waits, wet: w.state.wet, name: w.name, heads, shown, red };
+      return { programs, waits, wet: w.state.wet, name: w.name, heads, fields, shown, lit, red };
     });
     assert.ok(r.programs, `not drawn: ${JSON.stringify(r)}`);
     console.log(`     programs: ${JSON.stringify(r.programs)}, waits in s: ${JSON.stringify(r.waits)}`);
@@ -215,7 +216,8 @@ try {
     assert.equal(two.all, one.all, 'the weather compiled shaders again in its second round');
     assert.ok(dark.lit - two.lit <= 8, `nightfall compiled ${dark.lit - two.lit} of the campus's materials again`);
     assert.deepEqual([r.name, r.wet], ['clear', 0]);
-    assert.ok(r.heads > 200, `the site lists ${r.heads} lamps`); assert.equal(r.shown, r.heads, 'after dark every lamp of the campus shines, not only those of the tiles near the eye'); assert.ok(r.red > 0, 'the red lamps of the TV tower are dark at night');
+    assert.ok(r.heads > 200, `the site lists ${r.heads} lamps`); assert.equal(r.shown, r.heads - r.fields, 'after dark every lamp of the campus shines, not only those of the tiles near the eye; the floodlights wait for a film or a walker');
+    assert.ok(r.fields > 0); assert.equal(r.lit, r.heads, 'the floodlights are on when they are asked for'); assert.ok(r.red > 0, 'the red lamps of the TV tower are dark at night');
     await page.keyboard.press('KeyU');
     assert.equal(await app(() => window.__campus.app.weather.name), 'cloudy');
     await page.keyboard.press('Shift+KeyU');
@@ -464,7 +466,7 @@ try {
       return { mode: a.state.mode, position: c.position.toArray().map(v => r(v)), target: o.target.toArray().map(v => r(v)), fov: Math.round(c.fov), near: c.near, polar: r(o.maxPolarAngle),
         time: +a.time.date, preset: a.time.preset, weather: [a.weather.name, a.weather.by], trains: a.trains.now.length, covered: a.covered };
     });
-    // a user's own view, time and weather. The rain asks for the weather front, whose first shot has a lens, a near plane, a light and a sky of its own
+    // a user's own view, time and weather. The rain asks for a film with rain in it, whose first shot, drawn anew each time, has a light and a sky of its own
     await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' });
       // the lens at once: from walk mode's (the step before) it comes back over about ten frames, and in software a frame takes seconds
       a.setLens(50); a.setLens(null); });
@@ -473,11 +475,11 @@ try {
     const before = await state();
     await app(() => window.__campus.tools.cinema.start());
     await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'playing', null, { timeout: 180000 }).catch(() => assert.fail('no shot of the film played'));
-    const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { id: r.shot.id, near: r.shot.near, weather: [...r.weather] }; });
-    assert.deepEqual([row.id, film.near, film.weather[1], row.weather], ['land', row.near, 'film', ['cloudy', 'overcast']], 'the user’s rain begins the weather front');
-    // the shot turns from the first to the second after two seconds, which a slow machine is past when it is asked
+    const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { shot: r.shot.id ?? r.shot.caption, weather: [...r.weather], rain: window.__campus.tools.cinema.rows.some(q => q.weather.includes('rain')) }; });
+    assert.deepEqual([film.weather[1], row.rain], ['film', true], `the user’s rain begins a film with rain in it: ${JSON.stringify(row)}`);
+    // of two weathers the second begins after two seconds, which a slow machine is past when it is asked
     assert.ok(row.weather.includes(film.weather[0]), `the shot has the weather of its plan: ${film.weather[0]}`);
-    assert.ok(film.fov < 49 && film.time !== before.time && film.mode === 'orbit', `the shot has its own lens and light: ${JSON.stringify(film)}`);
+    assert.ok(film.time !== before.time && film.mode === 'orbit' && JSON.stringify(film.position) !== JSON.stringify(before.position), `the shot has its own view and light: ${JSON.stringify(film)}`);
     assert.equal(film.covered, false, 'the shot is drawn'); // nothing is, behind the still of a join
     await page.keyboard.press('KeyX'); // any key
     await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'off', null, { timeout: 60000 });
@@ -651,8 +653,10 @@ try {
       const { hits } = await p.evaluate(async () => {
         const { app, controls, camera, tools } = window.__campus, { SHOTS } = await import('./viewer/film-shots.js'), { shotPose } = await import('./viewer/shot-math.js'), hits = [];
         const { lightInstant } = await import('./viewer/cinema-math.js'), { sunTimes } = await import('./viewer/sun.js'), { CAMPUS } = await import('./viewer/geo.js');
-        for (const [id, s] of Object.entries(SHOTS)) {
-          const at = [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position), [x, y, z] = at[1];
+        const left = Object.entries(SHOTS).map(([id, s]) => ({ id, s, at: [0, 0.5, 1].map(k => shotPose(s, k * s.seconds).position) }));
+        for (let here = left[0].at[1]; left.length;) { // each time the shot nearest to the last one, so the tiles of an area load once
+          const off = left.map(({ at: [, m] }) => Math.hypot(m[0] - here[0], m[2] - here[2]));
+          const [{ id, s, at }] = left.splice(off.indexOf(Math.min(...off)), 1), [x, y, z] = here = at[1];
           camera.position.set(x, y + 60, z + 60); controls.target.set(x, y, z); app.invalidate(); // the loader keeps the tiles near the target
           const end = performance.now() + 60000;
           await window.__view.until(() => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)) || performance.now() > end; });

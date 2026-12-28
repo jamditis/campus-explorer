@@ -125,8 +125,8 @@ export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus
  * - `until(ok)`: resolves when `ok()` is true, checked every 250 ms.
  * - `film(id, k, { light, weather, turn, after, date })`: the view at share `k` of a film shot (its name in
  *   viewer/film-shots.js, or its data, to try a shot that is not in there yet) with its lens, light, shadow box and
- *   train, held still. `date`: a day (YYYY-MM-DD, the shown one without it); the rest as in a programme's row (of two
- *   weathers the second once its change has ended). The caller waits (`settle`) and takes the picture; `film(null)`
+ *   train, held still. `date`: a day (YYYY-MM-DD, the shown one without it); the rest as in a row of film-plan.js planPlay (of two
+ *   weathers the second once its change has ended), without it the shot's own light and the first weather it is made for. The caller waits (`settle`) and takes the picture; `film(null)`
  *   gives back the lens, the light, the weather and the trains.
  */
 export function viewTools() {
@@ -152,7 +152,7 @@ export function viewTools() {
     async film(id, k = 0, { light = null, weather = null, turn = [1, 6], after = null, date = null } = {}) {
       const { camera, controls } = c, look = app.look;
       if (id === null) {
-        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); app.weather.set('clear', { seconds: 0 }); app.resetTime();
+        app.setLens(null); look.setLapse(null); look.setShadowHalf(null); app.trains?.film(null); look.setFloods?.(false); app.weather.set('clear', { seconds: 0 }); app.resetTime();
         if (polar !== null) { controls.maxPolarAngle = polar; polar = null; }
         return;
       }
@@ -163,14 +163,14 @@ export function viewTools() {
       if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
       const rail = s.train === undefined ? null : railFor(app.trains?.plan, montclairClock(day.sunset).minute * 60);
       polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up
-      const [first, second] = [].concat(weather ?? 'clear'), gone = k * s.seconds - turn[0];
+      const [first, second] = [].concat(weather ?? s.air?.[0] ?? 'clear'), gone = k * s.seconds - turn[0];
       app.weather.set(first, { seconds: 0, after });
       if (second && gone > 0) { app.weather.set(second, { seconds: turn[1] }); app.weather.step(gone / 40, 40); } // as far on as the film has it by then
       const L = light ?? (s.light === 'train' ? rail.light : s.light), at = q => new Date(lightInstant(L, q, sun));
       look.setLapse(L.length === 3 ? q => app.setTime(at(q), { step: true }) : null); app.setTime(at(k)); // as cinema.js `stage`
       app.trains?.film(rail && rail.at + s.train + k * s.seconds, { held: true });
       const p = shotPose(s, k * s.seconds), fov = lensFor(p.fov, camera.aspect);
-      look.setShadowHalf(s.shadow ?? null); app.setLens(fov, { near: p.near });
+      look.setShadowHalf(s.shadow ?? null); look.setFloods?.(!!s.floods); app.setLens(fov, { near: p.near });
       camera.position.set(...p.position); controls.target.set(...p.target); camera.lookAt(controls.target); app.refreshView();
     },
   };
