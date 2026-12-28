@@ -3,6 +3,7 @@
 // is on and follows its fades and pauses. A moment runs only while the walker stands at its find; `start` returns
 // the function that ends it. Motion is left out with reduced motion; the hawk shape is left out on the lite profile.
 import { hawkPose, duskLevel } from './finds-math.js';
+import { LEVELS, bedGain, clipGain, fromAfar } from './sound-levels.js';
 
 const TICK_MS = 250;
 const RETRY_MS = 60000; // a loop that did not load is asked for again after this
@@ -78,7 +79,7 @@ export function createMoments(app) {
       if (!a || now < next) return; // a paused context keeps its place in the recording
       const h = localHour();
       if (h < 9 || h >= 21) return; // practice rooms are quiet at night
-      bus ??= chain(a.ctx, a.out, 0.4, [['lowpass', 2600], ['highpass', 160]]); // through the glass
+      bus ??= chain(a.ctx, a.out, clipGain(LEVELS.practice), [['lowpass', 2600], ['highpass', 160]]); // through the glass
       next = Infinity;
       play(a, ['practice', 'singers'][turn++ % 2], bus, () => gone).then(s => { src = s; if (s) s.onended = () => { s.disconnect(); next = performance.now() + 5000 + 5000 * Math.random(); }; else next = performance.now() + 30000; });
     }, () => { gone = true; retire(bus, [], src ? [src] : []); });
@@ -87,11 +88,11 @@ export function createMoments(app) {
   // ---- Sprague Field at dusk: the field lights come on and a crowd murmurs ----
   function fieldNight() {
     app.look.setFloods(true); // from dusk on, as the lamps of the campus (lamp-math.js lampsUp)
-    return bed('crowd', () => 0.5 * duskLevel(app.sun?.elevation ?? 30), [['lowpass', 1600]], () => app.look.setFloods(false)); // across the field: no word is heard
+    return bed('crowd', () => bedGain(LEVELS.crowd) * duskLevel(app.sun?.elevation ?? 30), [['lowpass', 1600]], () => app.look.setFloods(false)); // across the field: no word is heard
   }
 
   // ---- the ice arena: a hockey game behind the walls ----
-  const rink = () => bed('rink', () => 0.5, [['lowpass', 2600]]);
+  const rink = () => bed('rink', () => bedGain(LEVELS.rink), [['lowpass', 2600]]);
 
   // ---- the TV Tower: a red-tailed hawk circles over the mast, and calls ----
   // low and wide enough for a level walk view (50 degrees tall, so 25 above the horizon): from the mast the hawk flies
@@ -125,7 +126,7 @@ export function createMoments(app) {
       const t = a.ctx.currentTime;
       if (t < nextCry) return;
       nextCry = t + 14 + Math.random() * 12;
-      bus ??= chain(a.ctx, a.out, 0.35); // its own bus, so leaving fades out a call that sounds
+      bus ??= chain(a.ctx, a.out, clipGain(fromAfar(LEVELS.hawk, HAWK.radius))); // its own bus, so leaving fades out a call that sounds
       play(a, 'hawk', bus, () => gone);
     }, () => { gone = true; retire(bus); });
     return () => { stop(); drop(); };

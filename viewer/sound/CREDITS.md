@@ -1,32 +1,36 @@
 # Ambient sound: sources and licences
 
-The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`) plays loops and single calls cut from field
-recordings made by people with microphones. No sound is made in the browser. All recordings but one are free of
+The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`, `weather-sound.js`) plays beds and single calls cut
+from field recordings made by people with microphones. No sound is made in the browser. All recordings but five are free of
 copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, or a
-work of the US government. None of those needs a credit; they are credited here anyway. The hawk's call is under
-CC BY 4.0, which asks for the credit that its row gives. Each licence was checked on the item's own page on the day the file
-was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-28 for `practice` and
-`singers`, 2026-12-27 for all others.
+work of the US government. None of those needs a credit; they are credited here anyway. The calls `hawk`,
+`wren`, `nuthatch`, `woodpecker` and `crows` are under CC BY 4.0, which asks for the credit that their rows give. Each licence
+was checked on the item's own page on the day the file was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`;
+2026-12-28 for `practice`, `singers`, `room`, `vent`, `rain`, `drops`, `pane`, `wren`, `nuthatch`, `woodpecker` and `crows`;
+2026-12-27 for all others.
 
-## Loops
+## Beds
 
 | File | Recording | Recordist (as listed) | Source | Licence |
 |---|---|---|---|---|
-| `birds` | "Town of Fishkill, New York - Morning birds in Fishkill" (2026-05-16, sunrise), file `081626OldTownRoadExt.mp3`, 64 to 97 s | plenilunix | https://archive.org/details/aporee_72177_84281 | Public Domain Mark 1.0 |
-| `insects` | "Downe, NJ, USA - night field crossing" (2016-08-22, 9:30 pm), file `16082202mp3.mp3`, 434 to 461 s | soma611 | https://archive.org/details/aporee_33186_38154 | Public Domain Mark 1.0 |
-| `traffic` | "Lithuania, the hum of highway" (2020-04-18), file `birdswithdistantroad.flac`, 148 to 175 s | alas23/sala | https://archive.org/details/aporee_48508_55214 | Public Domain Mark 1.0 |
-| `wind` | "Soundscape - Lower Geyser Basin (Strong Wind)", Yellowstone National Park Sound Library (2015-03-21), file `03-Soundscape---Lower-Geyser-Basin-Strong-Wind.mp3`, 170 to 197 s | NPS / Peter Comley | https://archive.org/details/nps-yell-sounds-soundscapes | Public domain, work of the US government (17 U.S.C. 105) |
-| `spring` | spring peepers' pond and song birds: "Mount Tabor, New Jersey 07878 - Pond Life" (2020-04-08), file `PondLife.flac`, 35.4 to 72.4 s | nlowrey | https://archive.org/details/aporee_50393_57477 | Public Domain Mark 1.0 |
-| `cicadas` | cicadas: "6103B Falls Rd, Baltimore - Sounds of the Forest" (2023-09-13), file `STE00320230913210415.flac`, 20 to 42 s | zjiang02 | https://archive.org/details/aporee_61614_70865 | Public Domain Mark 1.0 |
-| `crickets` | crickets of late summer: "179 N 8th St, Brooklyn, New York - 1071 cicadas and sirens" (2023-09-04), file `1071ABNEWYORKcicadasandsirenson230904labourdayat0230.flac`, 9.5 to 33.5 s | Piotrek Zyla | https://archive.org/details/aporee_63701_73371 | Public Domain Mark 1.0 |
-| `peepers` | spring frogs at night: "Commercial Township, NJ, USA - spring frogs" (2007-03-17), file `03Track3leospeepers.mp3`, 25.2 to 38.8 s | soma611 | https://archive.org/details/aporee_27503_31706 | Public Domain Mark 1.0 |
-| `winter` | a wood in fresh snow: "Vassar College, Poughkeepsie - Vassar Farm, fresh snow, sunny afternoon, sounds in the woods" (2015-02-22), file `VassarFarm1230Feb222015FreshSnowSunnyAfternoon.mp3`, 19.5 to 53.5 s | jochenette | https://archive.org/details/aporee_27276_31427 | Public Domain Mark 1.0 |
-| `leaves` | leaves in the wind: "CM1152, 7000, Portugal - Poplar leaves in the wind" (2017-08-22), file `HPChouposdacharcadavinha21ago17.mp3`, 62.5 to 82.5 s | evoralocaltours | https://archive.org/details/aporee_37709_43165 | Public Domain Mark 1.0 |
-| `dry` | dry leaves: "Lithuania, Utena, dried leaves" (2013-03-16), file `lapai1450.mp3`, 10 to 32 s | alas23/sala | https://archive.org/details/aporee_16988_19781 | Public Domain Mark 1.0 |
-| `hall` | a quiet public hall: "Stauffer Library - Stauffer Library, Lobby" (2018-03-20), file `ZOOM230001.flac`, 25.5 to 61.5 s | ecology | https://archive.org/details/aporee_39541_45194 | Public Domain Mark 1.0 |
-| `lobby` | people in an arts building's lobby: "Baker Arts Center Lobby, Muhlenberg College, Allentown - CA Galleria, concert intermission" (2014-12-01), file `CAgalleriaAcapellaholidayconcertintermission.flac`, 72 to 100 s | Jared Loeb | https://archive.org/details/aporee_16652_30316 | Public Domain Mark 1.0 |
+| `birds` | "Town of Fishkill, New York - Morning birds in Fishkill" (2026-05-16, sunrise), file `081626OldTownRoadExt.mp3`, 38.5 to 100.5 s | plenilunix | https://archive.org/details/aporee_72177_84281 | Public Domain Mark 1.0 |
+| `insects` | "Downe, NJ, USA - night field crossing" (2016-08-22, 9:30 pm), file `16082202mp3.mp3`, 434 to 474 s | soma611 | https://archive.org/details/aporee_33186_38154 | Public Domain Mark 1.0 |
+| `traffic` | "Lithuania, the hum of highway" (2020-04-18), file `birdswithdistantroad.flac`, 25 to 70 s | alas23/sala | https://archive.org/details/aporee_48508_55214 | Public Domain Mark 1.0 |
+| `wind` | "Soundscape - Lower Geyser Basin (Strong Wind)", Yellowstone National Park Sound Library (2015-03-21), file `03-Soundscape---Lower-Geyser-Basin-Strong-Wind.mp3`, 150 to 210 s | NPS / Peter Comley | https://archive.org/details/nps-yell-sounds-soundscapes | Public domain, work of the US government (17 U.S.C. 105) |
+| `spring` | spring peepers' pond and song birds: "Mount Tabor, New Jersey 07878 - Pond Life" (2020-04-08), file `PondLife.flac`, 20 to 80 s | nlowrey | https://archive.org/details/aporee_50393_57477 | Public Domain Mark 1.0 |
+| `cicadas` | cicadas: "6103B Falls Rd, Baltimore - Sounds of the Forest" (2023-09-13), file `STE00320230913210415.flac`, 8 to 53 s | zjiang02 | https://archive.org/details/aporee_61614_70865 | Public Domain Mark 1.0 |
+| `crickets` | crickets of late summer: "179 N 8th St, Brooklyn, New York - 1071 cicadas and sirens" (2023-09-04), file `1071ABNEWYORKcicadasandsirenson230904labourdayat0230.flac`, 9.5 to 45.5 s | Piotrek Zyla | https://archive.org/details/aporee_63701_73371 | Public Domain Mark 1.0 |
+| `peepers` | spring frogs at night: "Commercial Township, NJ, USA - spring frogs" (2007-03-17), file `03Track3leospeepers.mp3`, 8 to 42 s | soma611 | https://archive.org/details/aporee_27503_31706 | Public Domain Mark 1.0 |
+| `winter` | a wood in fresh snow: "Vassar College, Poughkeepsie - Vassar Farm, fresh snow, sunny afternoon, sounds in the woods" (2015-02-22), file `VassarFarm1230Feb222015FreshSnowSunnyAfternoon.mp3`, 3 to 61 s | jochenette | https://archive.org/details/aporee_27276_31427 | Public Domain Mark 1.0 |
+| `leaves` | leaves in the wind: "CM1152, 7000, Portugal - Poplar leaves in the wind" (2017-08-22), file `HPChouposdacharcadavinha21ago17.mp3`, 62 to 97 s | evoralocaltours | https://archive.org/details/aporee_37709_43165 | Public Domain Mark 1.0 |
+| `dry` | dry leaves: "Lithuania, Utena, dried leaves" (2013-03-16), file `lapai1450.mp3`, 62 to 107 s | alas23/sala | https://archive.org/details/aporee_16988_19781 | Public Domain Mark 1.0 |
+| `room` | the air of an empty stair hall in a film school: "Amsterdam, Noord-Holland, Nederland - Reverberant Staircase Netherlands Filmacademy" (2025-11-14), file `AmsterdamFilmacademyStaircaseBinaural.wav`, 1.5 to 32.5 s | Jillis Molenaar | https://archive.org/details/aporee_70256_81861 | Public Domain Mark 1.0 |
+| `vent` | the ventilation of a quiet room: "Old Town, Klausenburg, Rumänien - Cluj-Napoca - hotel room, ventilation" (2013-11-22), file `ClujHotelTranssylvaniaZimmerVentilation.mp3`, 64 to 82 s | Frank Schulte | https://archive.org/details/aporee_21178_24604 | Public Domain Mark 1.0 |
 | `train` | a train that passes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 344.4 to 350 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
-| `rain` | steady heavy rain: "Ericavej 6, 8250 Egå, Danmark - Heavy Rain" (2017-07-14), file `HeavyRain20221003201957.mp3`, 90 to 120 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58354_66946 | Public Domain Mark 1.0 |
+| `rain` | soft rain on leaves: "4WVP+JF Tranekær, Danmark - Langeland sound of rain on leaves" (2008-05-23), file `Langelandsoundofrainonleaves.mp3`, 44 to 114 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58350_66941 | Public Domain Mark 1.0 |
+| `drops` | rain and drops under the trees before a college hall: "New Paltz, NY 12561, USA - Rain Under Trees" (2016-10-27), file `Oct27Rain112116857PM.mp3`, 8 to 68 s | tdoak08 | https://archive.org/details/aporee_34166_39273 | Public Domain Mark 1.0 |
+| `downpour` | a heavy shower: "Ericavej 6, 8250 Egå, Danmark - Heavy Rain" (2017-07-14), file `HeavyRain20221003201957.mp3`, 18 to 68 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58354_66946 | Public Domain Mark 1.0 |
+| `pane` | rain on a roof window, heard in the room: "Dekerta 2, Kraków, Poland - (739 UNI) Rain drops on a roof window" (2021-04-03), file `739UNIKRAKOWDekertaraindropsontheroofwindowglass2104030063.wav`, 15 to 75 s | Piotrek Zyla | https://archive.org/details/aporee_51783_60423 | Public Domain Mark 1.0 |
 | `crowd` | the crowd at a football match, through the fence: "TUIL Stadium, Tromsdalen - Stadium ambience" (2024-06-08), file `football20240903162614.mp3`, 29.2 to 46.7 s | anguscarlyle | https://archive.org/details/aporee_65154_75249 | Public Domain Mark 1.0 |
 | `rink` | a children's ice hockey match: "Patinoire Michel Raffoux, Dunkerque - Ambiance - Petite patinoire - Le match de Hockey" (2024-05-22), file `PatinoirePteMatchHockey.mp3`, 18 to 58 s | Jean-François Cavro | https://archive.org/details/aporee_64255_74139 | Public Domain Mark 1.0 |
 
@@ -53,6 +57,10 @@ One file holds all takes of a name; `clips.json` says where each take is.
 | `practice` | an instrument practised in a conservatory, heard on its stairs, two passages: "Vigo, Galicia, España - CONSERVATORY STAIRS" (2026-01-28), file `ESCALERAS20260428123628.flac`, 33 to 78 s and 82 to 130 s | jimena_cabrera | https://archive.org/details/aporee_71918_83986 | Public Domain Mark 1.0 |
 | `singers` | singers who rehearse before their exams, windows open: "Tirana Conservatory, Albania - Simultaneous rehearsals and sounds from outside" (2009-07-12), file `tiranaconservatory.mp3`, 41 to 79 s | Kathrin Grenzdörffer | https://archive.org/details/aporee_13789_16096 | Public Domain Mark 1.0 |
 | `hawk` | red-tailed hawk: "HAMBIO #3924: Red-tailed Hawk; Hairy Woodpecker; Wild Turkey @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3924.flac`, 15.35 to 17.05 s, 7.9 to 9.4 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3924 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `wren` | Carolina wren: "HAMBIO #2234: Carolina Wren @ Cartwright Nature Sanctuary" (2018-12-15), file `hamont-bioacoustic-observation-2234.flac`, 5.85 to 7.25 s, 9.1 to 10.5 s, 12.3 to 13.8 s, 19.1 to 21.1 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-2234 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `nuthatch` | white-breasted nuthatch: "HAMBIO #3782: White-breasted Nuthatch @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3782.flac`, 8.2 to 9.9 s, 21.6 to 23.5 s, 25.9 to 28.9 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3782 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `woodpecker` | downy woodpecker: "HAMBIO #3678: Downy Woodpecker @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3678.flac`, 2.85 to 4.35 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3678 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `crows` | American crows: "HAMBIO #1004: American Crow @ Spooky Hollow Nature Sanctuary" (2019-01-03), file `hamont-bioacoustic-observation-1004.flac`, 3.3 to 7.4 s, 13.5 to 15.9 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-1004 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `door` | an entrance's double door, three times open and three times shut: "Südviertel, Essen - essen, museum folkwang, entry, double door" (2014-04-26), file `MuseumFolkwangEingangDoopelturen.mp3`, 15.42 to 16.42 s, 23.38 to 24.48 s, 106.9 to 107.9 s, 16.6 to 17.6 s, 98.85 to 99.85 s, 111 to 112 s | Frank Schulte | https://archive.org/details/aporee_22827_26494 | Public Domain Mark 1.0 |
 
 Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/. The Yellowstone sound library page
@@ -62,15 +70,17 @@ Service" where appropriate, and so does its gallery of park sounds
 
 ## How the files are made
 
-`python tools/sound/cut.py --src DIR` makes every file but the first four from its recording: `DIR` keeps the downloads
+`python tools/sound/cut.py --src DIR` makes every file from its recording: `DIR` keeps the downloads
 and stays outside the repository. The stretches, filters and levels are in that program's two tables.
 
-- **Loops** are mono, cut from a stretch with a steady level and few sudden sounds, filtered (no wind rumble or traffic
-  under the insects and birds), levelled to -20 dBFS RMS with peaks under -1 dBFS, and made seamless: the 3 s after the
-  end fade into the start (equal power). The recordings of rooms are chosen so that no word can be made out.
-- **Single calls** are filtered to the bird's own band, and the steady background under them is turned down.
+- **Beds** are mono, cut from a stretch without voices or sudden sounds, filtered (no wind rumble or traffic under the
+  insects and birds), their sudden peaks tamed, and all as loud as each other to the ear: -23 LUFS (ITU-R BS.1770-4) with peaks
+  under -2 dBFS; one with peaks that cannot be tamed further stays quieter. They are not made seamless: `viewer/sound-bed.js`
+  plays passages of them in a random order, each faded into the next. In `crowd` and `rink` no word can be made out.
+- **Single calls** are filtered to the bird's own band, the steady background under them is turned down, and the loudest 0.4 s of each
+  has -20 LUFS. How loud a sound is in the viewer comes from `viewer/sound-levels.js`, not from its file.
 - Everything is stored twice: Opus in WebM (`.webm`) and AAC in MP4 (`.m4a`) for browsers without Opus (Safari on iOS).
-  All `.webm` files together have 2.8 MB, all `.m4a` files 2.7 MB.
+  All `.webm` files together have 5.4 MB, all `.m4a` files 5.5 MB.
 
 A browser loads one format, only after the sound is turned on, and only the files that the season, the hour and the place
 ask for.

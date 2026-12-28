@@ -174,6 +174,15 @@ Rules learned from corrections. Read at the start of a session.
 - **Rule:** no sound from oscillators or noise, and no sound that nobody asked for. I cannot hear: a spectrogram shows clicks, words and levels, not whether a sound is right, so Joe gets a clip of every new sound to listen to.
 - **Rule (Joe, 27 December 2026, [recorded in #723](https://github.com/jamditis/campus-explorer/pull/723)):** a sound that belongs to a place is one that can be heard at that place. A studio performance of Bach stood for students at practice, and a bell answered an arrival though the real one strikes the hours. Find out what is heard there, or ask, before choosing the recording; mark what stays assumed UNVERIFIED.
 
+## A mix is measured as it is heard (2026-12-28)
+
+- **Correction (Joe, 28 December 2026, [recorded in #725](https://github.com/jamditis/campus-explorer/pull/725)):** the sounds were real now, but steady rain was harsh, loops could be heard as loops, levels did not sit together, and the empty College had busy halls and talking students. I had set each file by its RMS level and each gain by itself, and never measured a whole scene.
+- **Rule:** make every recording equally loud first (LUFS), then set the balance with the gains alone, then render whole scenes with the real modules and measure them: loudness, how much it moves, and how much a scene repeats itself.
+- **Correction (the same day, the same pull request):** I took "levelling" as "all recordings equally loud". What was meant is a layered mix: each sound with the loudness it has beside the others, a far bird softer than a near one, the wind under both. It was named for birds and meant for every sound.
+- **Rule:** equal loudness is only how files are stored. The balance comes from one table of real loudness and one law of distance for all sounds (`viewer/sound-levels.js`), and each layer is measured alone as well as in the scene.
+- **Rule:** an example in a request stands for its class: find the rule behind it and apply it everywhere. And look for the known way first; sound designers have solved this before.
+- **Rule:** a sound needs something in the scene that makes it. People are heard only where the model shows an event with people.
+
 ## A film shows the whole campus, and a wish names the result (2026-12-27)
 
 - **Correction (Joe, 27 December 2026, [recorded in #722](https://github.com/jamditis/campus-explorer/pull/722)):** the film mode circled round one part of the campus and began the same way each time. I had checked each shot, and not what a visitor sees over several films from one place.

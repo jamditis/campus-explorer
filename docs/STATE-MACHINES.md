@@ -470,15 +470,15 @@ stateDiagram-v2
 
 ### Ambient sound
 
-`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the first loops are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound`; it is off by default. `why()` names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`). `sync` moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
+`viewer/sound.js` has four states in `state`: `off`, `starting` (the AudioContext exists and the first beds are loading), `playing` and `suspended` (silent, context suspended). The user's choice is `on`, kept in localStorage `campus-sound`; it is off by default. `why()` names what silences the sound: a hidden tab, a low battery (`app.batteryLow`, the sway rule), the film started while the sound was not playing (`filmQuiet`), or the browser interrupted the context (a phone call, another app's audio; `onContextState`). `sync` moves between `playing` and `suspended` from those facts; it runs on `visibilitychange`, `cinema`, every context state change and once a second while the sound is on.
 
 ```mermaid
 stateDiagram-v2
   [*] --> off
   off --> starting: speaker button on, or a tap or key with the saved choice on (creates and resumes the AudioContext)
-  starting --> off: a first loop fails to load (toast; the choice goes back to off)
-  starting --> playing: the first loops decoded and started, why() null (master fades in)
-  starting --> suspended: loops decoded, why() names a reason
+  starting --> off: a first bed fails to load (toast; the choice goes back to off)
+  starting --> playing: the first beds decoded and started, why() null (master fades in)
+  starting --> suspended: beds decoded, why() names a reason
   playing --> suspended: tab hidden, low battery, browser interruption (master fades out, then the context suspends)
   suspended --> playing: every reason gone (context resumed; after an interruption, at the next tap or key)
   playing --> off: speaker button off
@@ -488,7 +488,7 @@ stateDiagram-v2
 
 The AudioContext is created only inside a user gesture (`start`): the speaker button, or with the saved choice on, the next `pointerup`, `keydown` or `touchend` on the page. The same gestures resume a context the browser interrupted. Off and suspended fade the master gain to 0 and then suspend the context. The film never starts the sound: one that starts while the sound is off or starting keeps it silent until it stops; one that starts while it plays keeps it playing.
 
-Each loop (`beds`) has a small life of its own, driven by `mix`:
+Each bed (`beds`) has a small life of its own, driven by `mix`:
 
 ```mermaid
 stateDiagram-v2
@@ -499,9 +499,12 @@ stateDiagram-v2
   failed --> loading: 60 s later, if still wanted
   running --> stopped: target under 0.005 for 12 s (the decoded sound stays in memory)
   stopped --> running: wanted again
+  stopped --> absent: not wanted for 2 minutes (the decoded sound leaves the memory)
 ```
 
-The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor loops are wanted. Calls run only in `playing`, and so does the bell of Cole Hall (`bell`, `strokes` in `sound-math.js`): each tick compares the hour with the last look's; when a full hour in Montclair has passed within the last 5 s, the campus goes by the clock (`app.time.live`) and the visitor is not on the way to Newark, it strikes 1 to 12. The last look is kept at any other time too, so an hour that passed under a chosen time is not struck later.
+While a bed runs, `sound-bed.js` lays its next passages out once a second, so that six seconds are always ahead. The recordings of other modules (`loop`: the rain, a crowd, a train) leave the memory 2 minutes after the last one that plays them stops; each of the four recordings of rain (`weather-sound.js`) stops 12 s after it falls silent and starts again with the next shower.
+
+The first beds decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first beds; when they fail, the beds play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor beds are wanted. Calls run only in `playing`, and so does the bell of Cole Hall (`bell`, `strokes` in `sound-math.js`): each tick compares the hour with the last look's; when a full hour in Montclair has passed within the last 5 s, the campus goes by the clock (`app.time.live`) and the visitor is not on the way to Newark, it strikes 1 to 12. The last look is kept at any other time too, so an hour that passed under a chosen time is not struck later.
 
 ## Pipeline
 

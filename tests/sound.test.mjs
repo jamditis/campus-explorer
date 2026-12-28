@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync, existsSync } from 'node:fs';
 import {
-  layerGains, roadDistance, streetSegments, loopBounds, joinSeam, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
-  CALLS, callsNow, pickCall, callGap, LAYERS, PONDS, pondDistance, loudestTrain,
+  layerGains, roadDistance, streetSegments, loopBounds, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
+  CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, loudestTrain, breath, passage, rainMix, waver,
 } from '../viewer/sound-math.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
@@ -32,7 +32,7 @@ test('birds sing most round sunrise; day and night overlap at dusk; the frogs ar
   const dusk = layerGains({ height: 2, road: 500, day: JULY, elevation: -3 });
   assert.ok(dusk.birds > 0.05 && dusk.insects > 0.05);
   const frogs = pond => layerGains({ height: 2, road: 500, day: APRIL, elevation: -20, pond }).peepers;
-  assert.ok(frogs(30) > 0.45 && frogs(300) < 0.3 * frogs(30) && frogs(1500) < 0.04);
+  assert.ok(frogs(30) > 1.5 * dusk.insects && frogs(300) < 0.3 * frogs(30) && frogs(1500) < 0.06);
   near(pondDistance(PONDS[0][0] + 3, PONDS[0][1] + 4), 5);
 });
 
@@ -43,14 +43,44 @@ test('a season goes over New Year, and is whole between its days', () => {
 
 test('nature layers fade with height; wind rises', () => {
   const low = layerGains({ elevation: 30, height: 2, road: 500 }), high = layerGains({ elevation: 30, height: 450, road: 500 });
-  near(high.birds, 0); assert.ok(high.wind > low.wind); near(low.wind, 0.16);
+  near(high.birds, 0); assert.ok(high.wind > 2 * low.wind && low.wind < 0.5 * low.birds);
 });
 
-test('people are heard inside while the buildings are open, the crowd only in a large room', () => {
-  assert.deepEqual(indoorGains({ indoors: false, area: 500, hour: 12 }), { hall: 0, lobby: 0 });
-  const noon = indoorGains({ indoors: true, area: 400, hour: 12 }), office = indoorGains({ indoors: true, area: 14, hour: 12 }), night = indoorGains({ indoors: true, area: 400, hour: 3 });
-  assert.ok(noon.lobby > 0.3 && office.lobby === 0 && office.hall > 0.2 && night.lobby === 0 && night.hall < 0.1);
-  assert.ok(indoorGains({ indoors: true, area: 400, hour: 12, weekday: 0 }).lobby < 0.5 * noon.lobby);
+test('a building that nobody is in has only its own air: the same by day and by night, more of it in a large room', () => {
+  assert.deepEqual(INDOORS, ['room', 'vent']); assert.deepEqual(indoorGains({ indoors: false, area: 500 }), { room: 0, vent: 0 });
+  const lobby = indoorGains({ indoors: true, area: 400 }), office = indoorGains({ indoors: true, area: 14 });
+  assert.ok(lobby.room > 1.4 * office.room && office.vent > lobby.vent);
+  for (const g of [lobby, office]) assert.ok(g.room + g.vent < 0.5 * layerGains({ elevation: 10, height: 2, road: 500, day: MAY }).birds, 'quiet: well under the birds outside');
+});
+
+test('every layer swells and falls on its own, smoothly, and what the wind moves does so together', () => {
+  for (const name of LAYERS) {
+    const v = Array.from({ length: 14400 }, (_, t) => breath(name, t / 4)), db = v.map(x => 20 * Math.log10(x));
+    assert.ok(Math.max(...db) - Math.min(...db) > 1.2 && Math.max(...db) < 8 && Math.min(...db) > -8, name);
+    assert.ok(v.every((x, i) => !i || Math.abs(db[i] - db[i - 1]) < 0.8), `${name} never jumps`);
+    assert.ok(Math.abs(db.reduce((a, x) => a + x, 0) / db.length) < 1.2, `${name} stays round its own level`);
+  }
+  for (let t = 0; t < 90; t += 3) assert.equal(Math.sign(breath('wind', t) - 1), Math.sign(breath('leaves', t) - 1));
+  assert.notEqual(breath('birds', 40), breath('winter', 40)); assert.equal(waver(7.3, 2), waver(7.3, 2));
+});
+
+test('the passages of a recording have no order: inside it, long enough to fade, never twice from the same place', () => {
+  let before = null; const starts = new Set();
+  for (let i = 0; i < 500; i++) {
+    const [at, seconds] = passage(40, before, (i * 0.618034) % 1, (i * 0.41421) % 1);
+    assert.ok(at >= 0 && at + seconds <= 40 + 1e-9 && seconds >= 14 && seconds <= 16, `${at} ${seconds}`);
+    if (before != null) assert.ok(Math.abs(at - before) > 4, 'away from the last one'); before = at; starts.add(Math.round(at));
+  }
+  assert.ok(starts.size > 15); const [at, seconds] = passage(5, 1, 0.999, 1); assert.ok(at + seconds <= 5 + 1e-9);
+});
+
+test('the rain: soft at first, the heavy shower only when it falls hard; drops under a tree; taps on the window of a room', () => {
+  const sum = m => Object.values(m).reduce((a, v) => a + v, 0), rain = rainMix({ level: 1 }), storm = rainMix({ level: 1.5 });
+  assert.equal(sum(rainMix({ level: 0, sway: 1, trees: true, indoors: true })), 0);
+  assert.ok(rain.rain > 5 * rain.downpour && storm.downpour > storm.rain); assert.ok(rainMix({ level: 1, sway: 1 }).downpour > 0.3, 'a swell of the rain turns into a shower');
+  assert.ok(rainMix({ level: 1, sway: -1 }).rain < 0.4 * rain.rain, 'and it nearly stops');
+  assert.ok(rainMix({ level: 1, trees: true }).drops > 2 * rain.drops && rainMix({ level: 1, height: 100 }).drops === 0);
+  assert.ok(sum(rainMix({ level: 1, roof: true })) < 0.7 * sum(rain)); assert.equal(rain.pane, 0); assert.ok(rainMix({ level: 1, indoors: true }).pane > 0.1);
 });
 
 test('walls dull what is outside, an open door lets some of it in, a canopy hardly changes it', () => {
@@ -81,21 +111,21 @@ test('every sound is a recording: the viewer makes none itself', () => {
   for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /createOscillator|OscillatorNode|\.createBuffer\(|new AudioBuffer\(/, f);
 });
 
-test('every loop and clip is there in both formats, and every call has takes inside its file', () => {
+test('every bed and clip is there in both formats, and every call has takes inside its file', () => {
   const dir = new URL('../viewer/sound/', import.meta.url), clips = JSON.parse(readFileSync(new URL('clips.json', dir)));
-  for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
+  for (const name of [...LAYERS, 'train', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
   for (const c of CALLS) assert.ok(clips[c.name]?.length && clips[c.name].every(([a, s]) => a > 0 && s > 0.5), c.name);
   for (const name of ['thunder', 'roll', 'rumble', 'bell', 'practice', 'singers', 'hawk', 'arrival']) assert.ok(clips[name]?.length, name);
   assert.equal(clips.door.length % 2, 0, 'as many doors that open as doors that shut');
   const credits = readFileSync(new URL('CREDITS.md', dir), 'utf8');
-  for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
+  for (const name of [...LAYERS, 'train', 'rain', 'drops', 'downpour', 'pane', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);
 });
 
 test('traffic rises near a street and is quieter at night', () => {
   const at = road => layerGains({ elevation: 30, height: 2, road }).traffic;
-  near(at(5), 0.5); assert.ok(at(50) < at(5) && at(400) < at(50)); assert.ok(at(1e6) >= 0.05);
-  near(layerGains({ elevation: -30, height: 2, road: 5 }).traffic, 0.25);
-  near(at(Infinity), 0.05, 1e-3);
+  assert.ok(at(50) < at(5) && at(400) < at(50) && at(5) > 2 * at(1e6)); near(at(5), at(0));
+  assert.ok(layerGains({ elevation: -30, height: 2, road: 5 }).traffic < 0.65 * at(5));
+  assert.ok(at(Infinity) > 0.05, 'a hum everywhere'); near(at(Infinity), at(1e6), 1e-3);
 });
 
 test('street segments and distance to them', () => {
@@ -110,12 +140,6 @@ test('loop bounds skip encoder silence at both ends only', () => {
   const d = new Float32Array([0, 0, 0.5, 0, -0.5, 0.2, 0, 0]);
   assert.deepEqual(loopBounds(d), { start: 2, end: 6 });
   assert.deepEqual(loopBounds(d, 1), { start: 1, end: 7 });
-});
-
-test('the seam ramp makes the last sample meet the first, leaving the rest', () => {
-  const d = new Float32Array([0, 0.4, 0.1, 0.1, 0.1, 0.1, -0.5, 0]);
-  joinSeam(d, { start: 1, end: 7 }, 2);
-  near(d[6], 0.4); near(d[5], 0.1 + 0.45); near(d[4], 0.1); near(d[1], 0.4);
 });
 
 test('the train heard is the loudest one, so one that stands does not silence one that comes', () => {
