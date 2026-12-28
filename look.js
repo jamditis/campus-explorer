@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, TWIG, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -618,23 +618,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
   // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
   const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
-  const fineTwigs = new WeakMap(); // by the picture as it came
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
     m.roughness = Math.max(m.roughness, 0.9); // a leaf is matt
-    if (m.map && twigLeaf(m.name)) { // the same picture, drawn finer
-      let t = fineTwigs.get(m.map); if (!t) { t = m.map.clone(); t.repeat.setScalar(TWIG.fine); t.offset.fromArray(TWIG.core).multiplyScalar(1 - TWIG.fine); fineTwigs.set(m.map, t); }
-      m.map = t;
-    }
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.leaf) }; sh.uniforms.lfOwn = { value: ownLeaf(m.name) ? 1 : 0 }; sh.uniforms.lfUv = { value: new THREE.Vector3(...leafUv(m.name)) };
       // one number per plant (its instance's or its mesh's origin), for the spread of greens from one to the next
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying float vLfSeed;')
+        .replace('#include <common>', '#include <common>\nuniform vec3 lfUv; varying float vLfSeed;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
+          #ifdef USE_MAP
+            vMapUv = vMapUv * lfUv.x + lfUv.yz; // in the shader, not in a copy of the texture, which pictures.js would not know
+          #endif
           #ifdef USE_INSTANCING
             vec3 lfO = (modelMatrix * (instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0))).xyz;
           #else

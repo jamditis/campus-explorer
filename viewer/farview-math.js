@@ -89,6 +89,8 @@ export const ownLeaf = name => /^SW_foliage_clump_/i.test(name ?? '');
  * dark core takes its colour from ([u, v] in the file), so that the core stays covered. */
 export const twigLeaf = name => /^SW_foliage_clump_(\w*_twig|red|green|cushion|bedding|hedge_evergreen)$/i.test(name ?? '');
 export const TWIG = { fine: 2, core: [0.3, 0.81] };
+/** Where a leaf material takes its picture: [scale, u, v], for `place * scale + (u, v)`. */
+export const leafUv = name => (twigLeaf(name) ? [TWIG.fine, ...TWIG.core.map(v => v * (1 - TWIG.fine))] : [1, 0, 0]);
 /**
  * The albedo of woods drawn on the ground (linear): two greens mixed crown to crown, and a yellower one for some. Flat ground in the sun with not quite half the light of a leaf (treecards-math.js
  * GREEN) looks as light as a wood of crowns with the dark between them (treecards.js AMONG), and ground mirrors more of the blue sky than leaves do, so its green has less blue: the trees that stand 800 to 1600 m off and the
