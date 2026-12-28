@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { BufferAttribute, Quaternion, Matrix4, Vector3 } from '../vendor/three.module.js';
-import { toNormalizedInt16, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isInside, isWhite, hasClock } from '../tools/web-export/pack.mjs';
+import { toNormalizedInt16, linearPart, instanceShift, unitQuats, fewestBits, decodeUnit, isInside, isWhite, hasClock, gridExp } from '../tools/web-export/pack.mjs';
 
 test('instance rotations stored as normalized int16 decode to the same turn in three.js', () => {
   const qs = [[0, 0, 0, 1], [0, 0.3826834, 0, 0.9238795], [0.1, -0.7, 0.2, 0.6782330], [0, -1, 0, 0]];
@@ -93,4 +93,21 @@ test('the detail levels leave out rooms, not the floors that lie outdoors', () =
     'SW_concrete_dickson_entrance_floor',
     '',
   ]) assert.ok(!isInside(name), name);
+});
+
+test('positions on the grid decode to within half a step, and a second run moves nothing', () => {
+  const values = Float32Array.from({ length: 3000 }, (_, i) => Math.sin(i * 12.9898) * 1400);
+  const { words, floats } = gridExp(values, 11);
+  // as the EXPONENTIAL filter of EXT_meshopt_compression decodes a word: 24 bits of mantissa, 8 of exponent, both signed
+  assert.deepEqual(Float32Array.from(words, w => ((w << 8) >> 8) * 2 ** (w >> 24)), floats);
+  values.forEach((v, i) => assert.ok(Math.abs(floats[i] - v) <= 2 ** -12, `${v} -> ${floats[i]}`));
+  assert.deepEqual(gridExp(floats, 11).words, words);
+});
+
+test('a far point moves no more than the last step of its own float, and equal points stay equal', () => {
+  const ulp = v => 2 ** (Math.floor(Math.log2(Math.abs(v))) - 23);
+  const far = Float32Array.of(9000.123, -70000.5, 123456.789, 4095.9999, 5200.77);
+  gridExp(far, 11).floats.forEach((v, i) => assert.ok(Math.abs(v - far[i]) <= ulp(far[i]), `${far[i]} -> ${v}`));
+  const seam = Float32Array.of(12.3456789, 98.7654321), other = Float32Array.of(98.7654321, 12.3456789);
+  assert.equal(gridExp(seam, 11).floats[0], gridExp(other, 11).floats[1], 'two tiles that share an edge still share it');
 });
