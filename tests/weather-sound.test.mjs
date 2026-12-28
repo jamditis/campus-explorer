@@ -49,11 +49,13 @@ test('each recording of rain is asked for when it is first heard, and again when
 });
 test('a storm pours, rain does not all the time: it swells and falls; under a tree it drips, in a room it taps on the window', async () => {
   const rain = stage(), storm = stage(), tree = stage({ tree: true }), room = stage({ indoors: true });
-  for (const s of [rain, tree, room]) { s.run(1, 1); await soon(); } storm.run(1, 1.5); await soon();
-  const v = []; for (let i = 0; i < 90; i++) { rain.run(2, 1); await soon(); v.push(rain.loud('rain').v); }
-  assert.ok(Math.max(...v) > 1.5 * Math.min(...v), 'never the same for long'); assert.ok(v.every((x, i) => !i || Math.abs(x - v[i - 1]) < 0.12), 'and never a jump');
-  assert.ok(storm.loud('downpour').v > 0.3); assert.ok(tree.loud('drops').v > 0.2);
-  assert.ok(room.loud('pane').v > 0.05); assert.equal(room.loops.find(l => l.name === 'pane').out.out[0], room.app.sound.room, 'the window is in the room: no wall dulls it'); assert.ok(!rain.asked.includes('pane'));
+  for (const s of [tree, room]) { s.run(1, 1); await soon(); }
+  // the swells start anywhere, so what is said of them is said of three minutes
+  const over = async (s, level, name) => { const v = []; for (let i = 0; i < 90; i++) { s.run(2, level); await soon(); v.push(s.loud(name).v); } return v; }, mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  const v = await over(rain, 1, 'rain'), pour = await over(storm, 1.5, 'downpour'), drip = await over(tree, 1, 'drops'), open = await over(stage(), 1, 'drops');
+  assert.ok(Math.max(...v) > 1.5 * Math.min(...v), 'never the same for long'); assert.ok(v.every((x, i) => !i || Math.abs(x - v[i - 1]) < 0.15), 'and never a jump');
+  assert.ok(Math.max(...pour) > 1.3 * Math.max(...v), 'a storm at its hardest is louder than rain at its hardest'); assert.ok(mean(drip) > 1.8 * mean(open), 'it drips from a tree');
+  assert.ok(mean(await over(room, 1, 'pane')) > 0.05); assert.equal(room.loops.find(l => l.name === 'pane').out.out[0], room.app.sound.room, 'the window is in the room: no wall dulls it'); assert.ok(!rain.asked.includes('pane'));
 });
 test('rain that is over stops playing, and is there again with the next shower', async () => {
   const a = stage(); a.run(3, 1); await soon(); a.run(20, 0); assert.ok(a.loops.length && a.loops.every(l => l.stopped)); const n = a.asked.length; a.run(2, 1); await soon(); assert.ok(a.asked.length > n && a.loops.some(l => !l.stopped));

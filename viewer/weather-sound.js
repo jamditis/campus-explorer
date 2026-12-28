@@ -1,6 +1,7 @@
 // Rain and thunder, from recordings (viewer/sound/CREDITS.md). They play through the ambient sound's way out
 // (viewer/sound.js), so they are silent until the sound is on and follow its fades and pauses.
 import { rainMix, waver } from './sound-math.js';
+import { clipGain, strikeLevel } from './sound-levels.js';
 
 const SPEED = 343, ROOF_MS = 500, GLIDE = 1.5; // m/s; how often a walker looks for a roof; seconds
 const TREE_M = 7; // a tree this near stands over the visitor: its leaves drip
@@ -58,7 +59,7 @@ export function createWeatherSound(app) {
         const { buf, takes } = await app.sound.clip(STRIKES.find(([to]) => km < to)[1]);
         if (roll !== mine) return; // taken back while it loaded
         const [from, seconds] = takes[Math.floor(Math.random() * takes.length)], src = ctx.createBufferSource(), air = lowpass(9000 / (1 + km / 2)), g = ctx.createGain();
-        src.buffer = buf; g.gain.value = 2.2 * power / (1 + km / 6); // the air takes the high tones first
+        src.buffer = buf; g.gain.value = clipGain(strikeLevel(km, power)); // the air takes the high tones first
         src.connect(air).connect(g).connect(mine); src.start(Math.max(at, ctx.currentTime), from, seconds);
         src.onended = () => { for (const n of [src, air, g]) n.disconnect(); };
       } catch (e) { console.warn('sound:', e); }

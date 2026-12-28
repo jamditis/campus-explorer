@@ -2,9 +2,10 @@
 // takes from `room()` how much the walls dull what is outside. The walker's own steps make no sound. Loaded by sound.js
 // with the first start.
 import { muffled, roomSize } from './sound-math.js';
+import { LEVELS, clipGain, fromAfar } from './sound-levels.js';
 import { volumeAt } from './rooms-math.js';
 
-const LOOK_MS = 400, REACH = 25, DOOR_LEVEL = 0.5, DOOR_M = 7; // UNVERIFIED level
+const LOOK_MS = 400, REACH = 25;
 const OPEN = { indoors: false, roof: false, muffled: 0, area: 0, walls: 0, door: 0 };
 
 export function createSoundWalk(app, bus) {
@@ -38,7 +39,7 @@ export function createSoundWalk(app, bus) {
     if (!bus.playing || far > 30) return;
     bus.clip('door').then(k => {
       const half = k.takes.length / 2, [start, seconds] = k.takes[Math.floor(Math.random() * half) + (opening ? 0 : half)]; // the first half opens, the second shuts
-      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = k.buf; g.gain.value = DOOR_LEVEL * Math.min(1, DOOR_M / Math.max(1, far)) * (opening ? 0.6 : 1);
+      const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = k.buf; g.gain.value = clipGain(fromAfar(LEVELS.door, far) - (opening ? 7 : 0)); // it opens softly and falls shut
       src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { src.disconnect(); g.disconnect(); };
     }, e => console.warn('sound:', e));
   });

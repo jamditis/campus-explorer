@@ -117,8 +117,8 @@ try {
     const day = await mix('day by a street', [-230.5, 56.7, 5, 1.4], '2026-05-22T13:00:00-04:00');
     assert.equal(day.context, 'running');
     // `target` is the mix of the place and the hour; `gains` swell and fall round it (`breath`), by 5 dB at most here
-    assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.25, 'day mix in May');
-    assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.12, 'and it is heard');
+    assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.2, 'day mix in May');
+    assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.1, 'and it is heard');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
     await page.waitForFunction(() => window.__campus.app.sound.readout().gains.insects > 0.25, null, { timeout: 60000 }); // the night's loops load when night comes
     const late = await app(() => window.__campus.app.sound.readout().gains);

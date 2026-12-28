@@ -16,13 +16,14 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.ndimage import maximum_filter1d, uniform_filter, uniform_filter1d
 from scipy.signal import butter, istft, lfilter, sosfiltfilt, stft
 
 RATE = 48000
 OUT = Path(__file__).resolve().parents[2] / "viewer" / "sound"
 LOUDNESS = -23.0  # LUFS of every bed
-CEILING = -2.0  # dBFS of the highest peak of a bed
+CALL = -20.0  # LUFS of the loudest 0.4 s of every take of a clip
+CEILING = -2.0  # dBFS of the highest peak
 CREST = (
     17.0,
     14.0,
@@ -133,13 +134,13 @@ CLIPS = {
         NPS + "imr/avElement/yell-YELLAMRO20160506SM3.mp3",
         [(7.8, 6.1), (18.0, 5.3), (26.3, 7.7)],
         (1700, 6000),
-        10,
+        16,
     ),
     "sparrow": (
         IA + "aporee_50393_57477/PondLife.flac",
         [(40.8, 3.9), (52.2, 3.8), (61.1, 3.1)],
         (3950, 7500),
-        10,
+        16,
     ),
     "jay": (
         IA + "aporee_34263_39390/lakeside.mp3",
@@ -159,10 +160,29 @@ CLIPS = {
         [(8.3, 8.6)],
         (250, None),
         None,
+        (0.3, 1.8),
     ),
-    "flicker": (NPS + "nri/avElement/nri-NorthernFlickerYOSE.mp3", [(0.1, 4.0)], (1900, None), 8),
-    "killdeer": (NPS + "nri/avElement/nri-KILLDEER1.mp3", [(0.05, 3.4)], (1800, None), 10),
-    "owl": (IA + "aporee_33635_38699/16092802.mp3", [(88.8, 3.0), (205.7, 2.6)], (290, 470), 14),
+    "flicker": (
+        NPS + "nri/avElement/nri-NorthernFlickerYOSE.mp3",
+        [(0.1, 4.0)],
+        (1900, None),
+        8,
+        (0.05, 0.9),
+    ),
+    "killdeer": (
+        NPS + "nri/avElement/nri-KILLDEER1.mp3",
+        [(0.05, 3.4)],
+        (1800, None),
+        10,
+        (0.03, 0.3),
+    ),
+    "owl": (
+        IA + "aporee_33635_38699/16092802.mp3",
+        [(88.8, 3.0), (205.7, 2.6)],
+        (290, 470),
+        14,
+        (0.15, 0.4),
+    ),
     "arrival": (IA + "aporee_50783_57917/03Train3.mp3", [(333.0, 25.0)], (60, None), None),
     # near, at a middle distance, far off: weather-sound.js takes one by the distance of a strike
     "thunder": (
@@ -184,18 +204,18 @@ CLIPS = {
         HB.format(2234),
         [(5.85, 1.4), (9.1, 1.4), (12.3, 1.5), (19.1, 2.0)],
         (1900, 4200),
-        14,
+        20,
         (0.1, 0.3),
     ),
     "nuthatch": (
         HB.format(3782),
         [(8.2, 1.7), (21.6, 1.9), (25.9, 3.0)],
         (1850, 2400),
-        12,
+        20,
         (0.1, 0.3),
     ),
-    "woodpecker": (HB.format(3678), [(2.85, 1.5)], (5600, 8600), 10, (0.05, 0.2)),
-    "crows": (HB.format(1004), [(3.3, 4.1), (13.5, 2.4)], (1050, 2000), 12, (0.1, 0.4)),
+    "woodpecker": (HB.format(3678), [(2.85, 1.5)], (5600, 8600), 20, (0.05, 0.2)),
+    "crows": (HB.format(1004), [(3.3, 4.1), (13.5, 2.4)], (1050, 2000), 18, (0.1, 0.4)),
     "bell": (
         IA + "aporee_26438_30528/HassBellTower.mp3",
         [(74.9, 5.5)],
@@ -264,36 +284,29 @@ def band(x, high, low):
 
 
 def gate(x, floor_db):
-    """`x` with its steady background up to `floor_db` lower.
+    """`x` with the steady noise behind the call taken down, tone by tone, by `floor_db` at most.
 
-    Each frequency's own quiet level is its background.
+    The noise of each tone is what its quiet moments have. Without this a far bird brings a patch
+    of hiss that starts and stops with it.
     """
-    _, _, z = stft(x, RATE, nperseg=2048, noverlap=1536)
-    size = np.abs(z)
-    noise = np.percentile(size, 30, axis=1, keepdims=True) * 1.8 + 1e-9
-    gain = np.clip(1 - (noise / (size + 1e-9)) ** 2, 10 ** (-floor_db / 20), 1)
-    kernel = np.ones(5) / 5
-    gain = np.apply_along_axis(np.convolve, 1, gain, kernel, mode="same")
-    gain = np.apply_along_axis(np.convolve, 0, gain, np.ones(3) / 3, mode="same")
-    return istft(z * gain, RATE, nperseg=2048, noverlap=1536)[1][: len(x)]
+    _, _, z = stft(x, RATE, nperseg=1024, noverlap=768)
+    power = uniform_filter(np.abs(z) ** 2, (3, 7))
+    noise = uniform_filter1d(np.percentile(power, 30, axis=1), 5)[:, None]
+    keep = np.clip(1 - 2.5 * noise / (power + 1e-20), 10 ** (-floor_db / 20), 1)
+    y = istft(z * uniform_filter(keep, (3, 5)), RATE, nperseg=1024, noverlap=768)[1]
+    return np.pad(y, (0, max(0, len(x) - len(y))))[: len(x)]
 
 
-def level(x, target_db, window):
-    """`x` at `target_db` RMS of its loudest `window` seconds, peaks under -1 dBFS."""
-    n = int(window * RATE)
-    power = np.convolve(x**2, np.ones(n) / n, mode="same").max()
-    x = x * 10 ** (target_db / 20) / np.sqrt(power + 1e-12)
-    return x * min(1, 10 ** (-1 / 20) / np.abs(x).max())
-
-
-def loudness(x):
-    """The loudness of `x` in LUFS (ITU-R BS.1770-4), which follows the ear."""
+def loudness(x, loudest=False):
+    """The loudness of `x`, or of its loudest 0.4 s, in LUFS (ITU-R BS.1770-4)."""
     y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], SHELF, x)
     y = lfilter([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621], y)
     size, step = int(0.4 * RATE), int(0.1 * RATE)
     total = np.concatenate([[0.0], np.cumsum(y**2)])
     at = np.arange(0, max(1, len(y) - size), step)
     power = (total[np.minimum(at + size, len(y))] - total[at]) / size
+    if loudest:
+        return -0.691 + 10 * np.log10(power.max() + 1e-12)
     power = power[power > 10 ** ((-70 + 0.691) / 10)]
     if not len(power):
         return -np.inf
@@ -309,11 +322,11 @@ def tame(x, crest_db):
     return x * np.convolve(gain, smooth / smooth.sum(), mode="same")
 
 
-def master(x):
-    """A bed as loud as every other, its sudden peaks tamed until they stay under the ceiling."""
+def master(x, target=LOUDNESS, loudest=False):
+    """`x` at `target` LUFS, its sudden peaks tamed until they stay under the ceiling."""
     for crest in CREST:
         y = tame(x, crest)
-        y = y * 10 ** ((LOUDNESS - loudness(y)) / 20)
+        y = y * 10 ** ((target - loudness(y, loudest)) / 20)
         if np.abs(y).max() <= 10 ** (CEILING / 20):
             break
     return y * min(1, 10 ** (CEILING / 20) / np.abs(y).max())
@@ -389,7 +402,7 @@ def main():
             x = x if floor is None else gate(x, floor)
             x = x[int(before * RATE) :][: int(length * RATE)]
             parts += [
-                edges(level(x, -16, 0.05), *(fades[0] if fades else ())),
+                edges(master(x, CALL, loudest=True), *(fades[0] if fades else ())),
                 np.zeros(int(GAP * RATE)),
             ]
             clips[name].append([round(at, 3), round(len(x) / RATE, 3)])

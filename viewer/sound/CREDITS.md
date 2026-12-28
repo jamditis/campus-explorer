@@ -77,7 +77,8 @@ and stays outside the repository. The stretches, filters and levels are in that 
   insects and birds), their sudden peaks tamed, and all as loud as each other to the ear: -23 LUFS (ITU-R BS.1770-4) with peaks
   under -2 dBFS; one with peaks that cannot be tamed further stays quieter. They are not made seamless: `viewer/sound-bed.js`
   plays passages of them in a random order, each faded into the next. In `crowd` and `rink` no word can be made out.
-- **Single calls** are filtered to the bird's own band, and the steady background under them is turned down.
+- **Single calls** are filtered to the bird's own band, the steady background under them is turned down, and the loudest 0.4 s of each
+  has -20 LUFS. How loud a sound is in the viewer comes from `viewer/sound-levels.js`, not from its file.
 - Everything is stored twice: Opus in WebM (`.webm`) and AAC in MP4 (`.m4a`) for browsers without Opus (Safari on iOS).
   All `.webm` files together have 5.4 MB, all `.m4a` files 5.5 MB.
 

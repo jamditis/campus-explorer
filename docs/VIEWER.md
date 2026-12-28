@@ -1455,7 +1455,7 @@ what these animals do in New Jersey, not measured on the campus):
 | `insects`, `crickets` | after dark, summer and to October |
 | `peepers` | spring nights, loud at the two ponds (`PONDS`), faint elsewhere |
 | `leaves`, `dry` | trees in leaf; dry leaves in autumn; more in wind |
-| `traffic` | a faint hum everywhere that rises within about 100 m of a street (`viewer/paths.json`), half as loud at night |
+| `traffic` | a faint hum everywhere that rises within about 100 m of a street (`viewer/paths.json`), 8 dB softer at night |
 | `wind` | under everything, louder high up |
 | `room`, `vent` | indoors: the air of a large empty hall, the ventilation of a small room (`indoorGains`) |
 
@@ -1464,7 +1464,7 @@ A bed is fetched the first time its gain is over 0.005, stops 12 s after it fall
 minutes more.
 
 **No people without people.** The buildings stand empty, so nobody is heard in them: no voices, no steps, no busy hall (Joe,
-28 December 2026, [recorded in #NNN](https://github.com/jamditis/campus-explorer/pull/NNN)). The crowd at Sprague Field at dusk, the match in the ice arena and the practice at
+28 December 2026, [recorded in #725](https://github.com/jamditis/campus-explorer/pull/725)). The crowd at Sprague Field at dusk, the match in the ice arena and the practice at
 Chapin Hall belong to "Finds".
 
 **No loops to the ear.** `viewer/sound-bed.js` plays each recording as two voices, to the left and to the right. Each voice plays
@@ -1472,11 +1472,24 @@ passages of up to 16 s from random places (`passage`), each 3 % faster or slower
 power; six seconds are always laid out ahead. On top of that each bed's gain swells and falls by itself (`breath`), by 1 to 7 dB over
 9 to 24 s, and the leaves with the wind.
 
-**The mix.** Every bed file is equally loud (-23 LUFS), so the gains in `layerGains` alone set the balance. The master goes through
+**The mix is layered: each sound as loud as it is beside the others** (Joe, 28 December 2026, [recorded in #725](https://github.com/jamditis/campus-explorer/pull/725)).
+No module sets a loudness of its own. `viewer/sound-levels.js` holds one table for every recording, `LEVELS`, in dB(A) as in the
+world: light wind 28, leaves 30, a spring chorus 50, a wren 65 and a crow 70 at 10 m, a train 88, near thunder 97. A few are known from
+published figures (the file names them); the others are UNVERIFIED, set between those. One law leads from there to a gain:
+
+- **Distance** (`fromAfar`): 6 dB less for each doubling, and a little more for the air. It holds for each call, the train, the bell, the
+  doors, the hawk; the air also takes the high tones of what is far.
+- **The loudspeaker** (`played`): the world has 100 dB between a leaf and thunder, a room with a loudspeaker about 30. So 10 dB in the world are 6 dB
+  here, over 60 dB(A) 3 dB, and nothing goes over -11 LUFS. The order stays, the steps are smaller. HDR audio in games does the same.
+- **Depth** (`DEPTH`, `viewer/sound-bed.js`): in one recording too, not every bird is as near as the next. Each passage has its own distance: near and
+  clear, or up to 14 dB softer and dull. A sound that is all round, such as the air of a room, has none.
+
+The recordings are stored equally loud (beds -23 LUFS, calls -20 LUFS at their loudest 0.4 s), only so that the table means the same for each.
+To change a balance, change its line in `LEVELS`; to add a sound, add its line (a test asks for it). The master goes through
 one gentle compressor (`GLUE`): thunder or a near call pushes the rest down a little and nothing clips; `TRIM` takes its make-up gain
-back. Measured with the real modules in an offline audio context, 40 to 100 s for each scene: a spring dawn -24 LUFS, a July afternoon -24,
-a summer night -26, a winter day -27, rain -26, a storm -21, the College's lobby -35, an office -37, each within about 2 dB
-from one visit to the next.
+back. Measured with the real modules in an offline audio context, 40 to 100 s for each scene: a spring dawn -26 LUFS, a July afternoon -23,
+a summer night -26, a winter day -27, rain -27, a storm -19, the College's lobby -35, an office -36. Alone, in the spring dawn: birds near and
+far -27 (from -43 to -17 as they come and go), the street 12 m away -31, wind and leaves -36.
 
 **Single calls** (`viewer/sound-life.js`): a robin, a song sparrow, a wren, a nuthatch, a woodpecker, a jay, crows, a flicker, a killdeer, red-winged
 blackbirds at the ponds, geese overhead, an owl on winter nights. `callsNow` lists what can be heard now and `callGap`

@@ -2,6 +2,7 @@
 // walls do to the sound outside. viewer/sound.js, sound-life.js and sound-walk.js play it;
 // docs/VIEWER.md "Ambient sound" explains the mix.
 import { zonedParts } from './sun.js';
+import { LEVELS, bedGain, fromAfar, together } from './sound-levels.js';
 
 /** The recordings in viewer/sound/ that run on outdoors. Which of them are heard follows the season, the sun and the place. */
 export const OUTDOORS = ['birds', 'spring', 'cicadas', 'insects', 'crickets', 'peepers', 'winter', 'leaves', 'dry', 'traffic', 'wind'];
@@ -53,9 +54,11 @@ export function season(day, a, b, c, d) {
 /** Metres from (x, z) to the nearer pond's middle. */
 export const pondDistance = (x, z) => Math.min(...PONDS.map(([px, pz]) => Math.hypot(x - px, z - pz)));
 
+const full = Object.fromEntries(Object.entries(LEVELS).map(([name, db]) => [name, bedGain(db)])); // the gain of each where it is fully there
+
 /**
- * Gain of each outdoor layer (0 to 1, before the master gain). The seasons are those of northern New Jersey; days and
- * levels are UNVERIFIED.
+ * Gain of each outdoor layer: how loud it is where it is fully there (sound-levels.js), times how much of it there is now.
+ * The seasons are those of northern New Jersey; their days are UNVERIFIED.
  * - by day: birds from April to July (fullest round sunrise), fewer until October; white-throated sparrows and robins
  *   at a pond in spring; cicadas on high-summer days; a still winter with a few far birds;
  * - after dark: a summer field of insects from June to October, crickets with them from late July; spring peepers from
@@ -63,8 +66,8 @@ export const pondDistance = (x, z) => Math.min(...PONDS.map(([px, pz]) => Math.h
  * - day and night sounds overlap at dusk and dawn, and all of them fade as the camera rises: full at 40 m over the
  *   ground, gone at 400 m;
  * - leaves rustle while the trees have them, dry ones in late autumn;
- * - traffic: a faint hum everywhere that rises within about 100 m of a street (inverse distance, the camera's
- *   height counted in), half as loud at night;
+ * - traffic: a faint hum everywhere that rises within about 100 m of a street (the camera's height counted in),
+ *   8 dB softer at night;
  * - wind: under everything, louder high up.
  * @param {{ elevation: number, height: number, road: number, day?: number, pond?: number }} at sun elevation in degrees,
  *   camera height over the ground, distance to the nearest street and to the nearer pond in metres, day of the year
@@ -73,21 +76,21 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
   const h = Math.max(0, height || 0);
   const light = smoothstep(-6, 4, elevation), dark = 1 - smoothstep(-10, 0, elevation);
   const ground = 1 - smoothstep(40, 400, h);
-  const near = Math.min(1, 25 / Math.max(25, Math.hypot(isFinite(road) ? road : 1e6, h)));
+  const street = Math.hypot(isFinite(road) ? road : 1e5, h);
   const chorus = 0.6 + 0.4 * (1 - smoothstep(6, 30, elevation)); // birds sing most round sunrise and sunset
   const pool = Math.min(1, 70 / Math.max(70, isFinite(pond) ? pond : 1e6)) ** 1.5;
   return {
-    birds: 0.5 * light * ground * chorus * (0.3 * season(day, 60, 90, 285, 320) + 0.7 * season(day, 85, 115, 190, 220)),
-    spring: 0.42 * light * ground * season(day, 72, 90, 122, 138),
-    cicadas: 0.3 * smoothstep(8, 25, elevation) * ground * season(day, 185, 200, 245, 268),
-    insects: 0.38 * dark * ground * season(day, 150, 180, 272, 300),
-    crickets: 0.2 * dark * ground * season(day, 203, 218, 265, 288),
-    peepers: 0.6 * dark * ground * season(day, 70, 84, 128, 145) * (0.05 + 0.95 * pool),
-    winter: 0.2 * light * ground * season(day, 310, 340, 425, 445),
-    leaves: 0.14 * ground * season(day, 112, 135, 295, 322),
-    dry: 0.13 * ground * season(day, 288, 305, 335, 356),
-    traffic: (0.06 + 0.24 * near) * (0.5 + 0.5 * light),
-    wind: 0.14 + 0.3 * smoothstep(30, 500, h),
+    birds: full.birds * light * ground * chorus * (0.3 * season(day, 60, 90, 285, 320) + 0.7 * season(day, 85, 115, 190, 220)),
+    spring: full.spring * light * ground * season(day, 72, 90, 122, 138),
+    cicadas: full.cicadas * smoothstep(8, 25, elevation) * ground * season(day, 185, 200, 245, 268),
+    insects: full.insects * dark * ground * season(day, 150, 180, 272, 300),
+    crickets: full.crickets * dark * ground * season(day, 203, 218, 265, 288),
+    peepers: full.peepers * dark * ground * season(day, 70, 84, 128, 145) * (0.05 + 0.95 * pool),
+    winter: full.winter * light * ground * season(day, 310, 340, 425, 445),
+    leaves: full.leaves * ground * season(day, 112, 135, 295, 322),
+    dry: full.dry * ground * season(day, 288, 305, 335, 356),
+    traffic: bedGain(together(LEVELS.hum, fromAfar(LEVELS.traffic, Math.max(10, street))) - 8 * (1 - light)),
+    wind: bedGain(LEVELS.wind + 16 * smoothstep(30, 500, h)),
   };
 }
 
@@ -99,7 +102,7 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
 export function indoorGains({ indoors, area = 0 }) {
   if (!indoors) return { room: 0, vent: 0 };
   const large = smoothstep(20, 200, area);
-  return { room: 0.05 + 0.08 * large, vent: 0.07 - 0.03 * large };
+  return { room: bedGain(LEVELS.room - 6 * (1 - large)), vent: bedGain(LEVELS.vent - 6 * large) };
 }
 
 // ---- nothing outdoors stands still: every layer swells and falls on its own, and what the wind moves does so together ----
@@ -134,7 +137,7 @@ export function passage(length, before, r, q) {
 /**
  * The rain: soft rain on leaves, single drops near the ear, and the heavy shower that comes only when it falls hard. It
  * swells and falls with `sway` (-1 to 1). Under a roof the drops are farther off; in a room they tap on the windows
- * (`pane`), and the walls dull the rest (sound.js). UNVERIFIED levels.
+ * (`pane`), and the walls dull the rest (sound.js). How loud each is: sound-levels.js.
  * @param {{ level: number, sway?: number, height?: number, trees?: boolean, roof?: boolean, indoors?: boolean }} at the weather's rainS,
  *   camera height over the ground, whether a tree stands over the visitor
  */
@@ -142,10 +145,10 @@ export function rainMix({ level, sway = 0, height = 2, trees = false, roof = fal
   const fall = Math.max(0, level) * (1 + 0.75 * sway), heavy = smoothstep(0.95, 1.8, fall), near = 1 - smoothstep(8, 60, height);
   const under = roof ? 0.6 : 1;
   return {
-    rain: 0.32 * Math.min(1.3, fall) * (1 - 0.35 * heavy) * under,
-    drops: 0.42 * Math.min(1, fall) * near * (trees ? 1 : 0.4) * (1 - 0.5 * heavy) * (roof ? 0.4 : 1),
-    downpour: 0.5 * heavy * under,
-    pane: indoors ? 0.13 * Math.min(1.3, fall) : 0,
+    rain: full.rain * 0.85 * Math.min(1.3, fall) * (1 - 0.35 * heavy) * under,
+    drops: full.drops * Math.min(1, fall) * near * (trees ? 1 : 0.4) * (1 - 0.5 * heavy) * (roof ? 0.4 : 1),
+    downpour: full.downpour * heavy * under,
+    pane: indoors ? full.pane * Math.min(1.3, fall) : 0,
   };
 }
 
@@ -172,19 +175,19 @@ export function roomSize(walls) {
  * tree. UNVERIFIED days and weights.
  */
 export const CALLS = [
-  { name: 'robin', days: [68, 85, 200, 225], sun: [-7, 40], often: 1.2, where: 'tree', gain: 0.8, bout: 4 },
-  { name: 'sparrow', days: [275, 295, 485, 498], sun: [-5, 60], often: 0.3, where: 'tree', gain: 0.6, bout: 3 },
-  { name: 'jay', days: [-60, -30, 400, 430], sun: [0, 90], often: 0.35, where: 'tree', gain: 0.8, bout: 1 },
-  { name: 'crow', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.3, where: 'far tree', gain: 1, bout: 2 },
-  { name: 'crows', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.2, where: 'far tree', gain: 0.9 },
-  { name: 'wren', days: [-60, -30, 400, 430], sun: [-4, 50], often: 0.3, where: 'tree', gain: 0.6, bout: 4 },
-  { name: 'nuthatch', days: [-60, -30, 400, 430], sun: [2, 60], often: 0.3, where: 'tree', gain: 0.45, bout: 2 },
-  { name: 'woodpecker', days: [-60, -30, 400, 430], sun: [2, 90], often: 0.2, where: 'tree', gain: 0.45 },
-  { name: 'flicker', days: [75, 90, 170, 200], sun: [2, 90], often: 0.4, where: 'tree', gain: 0.7 },
-  { name: 'killdeer', days: [70, 85, 190, 215], sun: [-4, 90], often: 0.25, where: 'sky', gain: 0.7 },
-  { name: 'geese', days: [-60, -30, 400, 430], sun: [-6, 90], often: 0.18, where: 'sky', gain: 1 },
-  { name: 'redwing', days: [62, 75, 180, 205], sun: [-3, 90], often: 1.5, where: 'pond', gain: 0.9, bout: 3 },
-  { name: 'owl', days: [285, 310, 420, 445], sun: [-90, -9], often: 0.5, where: 'far tree', gain: 1.4, bout: 2 },
+  { name: 'robin', days: [68, 85, 200, 225], sun: [-7, 40], often: 1.2, where: 'tree', bout: 4 },
+  { name: 'sparrow', days: [275, 295, 485, 498], sun: [-5, 60], often: 0.3, where: 'tree', bout: 3 },
+  { name: 'jay', days: [-60, -30, 400, 430], sun: [0, 90], often: 0.35, where: 'tree', bout: 1 },
+  { name: 'crow', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.3, where: 'far tree', bout: 2 },
+  { name: 'crows', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.2, where: 'far tree' },
+  { name: 'wren', days: [-60, -30, 400, 430], sun: [-4, 50], often: 0.3, where: 'tree', bout: 4 },
+  { name: 'nuthatch', days: [-60, -30, 400, 430], sun: [2, 60], often: 0.3, where: 'tree', bout: 2 },
+  { name: 'woodpecker', days: [-60, -30, 400, 430], sun: [2, 90], often: 0.2, where: 'tree' },
+  { name: 'flicker', days: [75, 90, 170, 200], sun: [2, 90], often: 0.4, where: 'tree' },
+  { name: 'killdeer', days: [70, 85, 190, 215], sun: [-4, 90], often: 0.25, where: 'sky' },
+  { name: 'geese', days: [-60, -30, 400, 430], sun: [-6, 90], often: 0.18, where: 'sky' },
+  { name: 'redwing', days: [62, 75, 180, 205], sun: [-3, 90], often: 1.5, where: 'pond', bout: 3 },
+  { name: 'owl', days: [285, 310, 420, 445], sun: [-90, -9], often: 0.5, where: 'far tree', bout: 2 },
 ];
 
 /** The calls to be heard now, with their weight: none from high up, in heavy rain or snow, or behind walls. */
@@ -222,12 +225,10 @@ export function loopBounds(data, max = 4096, floor = 1e-4) {
 // ---- the trains ----
 /**
  * The bell in the south gable of Susan A. Cole Hall (blender/scripted/coleexterior/front.json `bell`): it strikes the
- * hour, one stroke for each. `every`: seconds between two strokes; `ref`, `rolloff`: how it falls off with distance (a
- * panner's inverse law), so that it carries over the campus. That it strikes, and how often, is the maintainer's word;
- * the stroke and its pace are those of the bell tower in the recording (viewer/sound/CREDITS.md), and the reach is set by
- * eye: UNVERIFIED for Cole Hall.
+ * hour, one stroke for each. `every`: seconds between two strokes. That it strikes, and how often, is the maintainer's word;
+ * the stroke and its pace are those of the bell tower in the recording (viewer/sound/CREDITS.md): UNVERIFIED for Cole Hall.
  */
-export const BELL = { at: [-116.4, 149.8, 108.5], every: 3, ref: 50, rolloff: 0.9 };
+export const BELL = { at: [-116.4, 149.8, 108.5], every: 3 };
 const HOUR_MS = 3600000, LATE_MS = 5000;
 /** Strokes due at `now` (ms) when the last look was at `last`: 1 to 12 just after a full hour in Montclair, else 0. */
 export function strokes(last, now) {
@@ -235,17 +236,17 @@ export function strokes(last, now) {
   return zonedParts(new Date(now)).hour % 12 || 12;
 }
 
-export const TRAIN = { m: 900, ref: 22, rolloff: 1.15 }; // heard to here; how its sound falls off with distance (a panner's inverse law)
+export const TRAIN = { m: 900 }; // heard to here
 /**
- * The train that is heard rolling, of `trains` ({ speed in m/s, d: metres away }): the loudest one, and how loud it is at
- * its own place (0 to 1). A train that stands makes no rolling sound, so it does not hide one that comes. Null for silence.
+ * The train that is heard rolling, of `trains` ({ speed in m/s, d: metres away }): the loudest one, and how loud it is 10 m
+ * from it in dB(A). A train that stands makes no rolling sound, so it does not hide one that comes. Null for silence.
  */
 export function loudestTrain(trains) {
-  let best = null, most = 0;
+  let best = null, most = -Infinity;
   for (const t of trains) {
-    if (t.d >= TRAIN.m) continue;
-    const level = Math.min(1, t.speed / 15), heard = level * TRAIN.ref / (TRAIN.ref + TRAIN.rolloff * Math.max(0, t.d - TRAIN.ref));
-    if (heard > most) { most = heard; best = { train: t, level }; }
+    if (t.d >= TRAIN.m || t.speed < 0.3) continue;
+    const db = LEVELS.train + 20 * Math.log10(Math.min(1, t.speed / 15)), heard = fromAfar(db, t.d);
+    if (heard > most) { most = heard; best = { train: t, db }; }
   }
   return best;
 }

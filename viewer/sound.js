@@ -6,6 +6,7 @@
 // States and their changes: docs/STATE-MACHINES.md "Ambient sound". Sources and licences: viewer/sound/CREDITS.md.
 import { LAYERS, INDOORS, breath, layerGains, indoorGains, loopBounds, pondDistance, roadDistance, streetSegments, throughWalls } from './sound-math.js';
 import { createBed } from './sound-bed.js';
+import { DEPTH } from './sound-levels.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
@@ -77,16 +78,16 @@ export function createSound(app) {
   /** A recording that runs on, and the part of it to use. */
   async function loopOf(name) { const buf = await decode(name); return { buf, bounds: loopBounds(buf.getChannelData(0)) }; }
   const running = new Set(); // every bed that plays, to lay out what comes next
-  /** The recording running into `out`, silent (sound-bed.js). */
-  function runLoop(recording, out) {
-    const bed = createBed(ctx, recording, out); running.add(bed);
+  /** The recording `name` running into `out`, silent (sound-bed.js). */
+  function runLoop(name, recording, out) {
+    const bed = createBed(ctx, recording, out, DEPTH[name]); running.add(bed);
     return { ...bed, stop() { running.delete(bed); bed.stop(); } };
   }
   const extra = new Map(); // the recordings of other modules (the rain, a crowd): name -> { recording, users, idleAt }
   /** The loop `name` for another module, running into `out` and silent until its gain is raised. */
   async function loop(name, out = outside) {
     if (!extra.has(name)) extra.set(name, { users: new Set(), idleAt: performance.now(), recording: loopOf(name).catch(e => { extra.delete(name); throw e; }) });
-    const of = extra.get(name), run = runLoop(await of.recording, out); of.users.add(run);
+    const of = extra.get(name), run = runLoop(name, await of.recording, out); of.users.add(run);
     return { ...run, stop() { of.users.delete(run); of.idleAt = performance.now(); run.stop(); } };
   }
   /** Once a second: what comes next in each running loop, and recordings that nobody has used for long go from memory. */
@@ -108,7 +109,7 @@ export function createSound(app) {
       bed.loop = await bed.coming;
     }
     if (bed.run) return;
-    bed.run = runLoop(bed.loop, INDOORS.includes(name) ? inside : outside); bed.quietAt = 0;
+    bed.run = runLoop(name, bed.loop, INDOORS.includes(name) ? inside : outside); bed.quietAt = 0;
   }
   function close(bed) { bed.run.stop(); bed.run = null; }
 

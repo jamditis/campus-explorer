@@ -32,7 +32,7 @@ test('birds sing most round sunrise; day and night overlap at dusk; the frogs ar
   const dusk = layerGains({ height: 2, road: 500, day: JULY, elevation: -3 });
   assert.ok(dusk.birds > 0.05 && dusk.insects > 0.05);
   const frogs = pond => layerGains({ height: 2, road: 500, day: APRIL, elevation: -20, pond }).peepers;
-  assert.ok(frogs(30) > 0.55 && frogs(300) < 0.3 * frogs(30) && frogs(1500) < 0.04);
+  assert.ok(frogs(30) > 1.5 * dusk.insects && frogs(300) < 0.3 * frogs(30) && frogs(1500) < 0.06);
   near(pondDistance(PONDS[0][0] + 3, PONDS[0][1] + 4), 5);
 });
 
@@ -43,14 +43,14 @@ test('a season goes over New Year, and is whole between its days', () => {
 
 test('nature layers fade with height; wind rises', () => {
   const low = layerGains({ elevation: 30, height: 2, road: 500 }), high = layerGains({ elevation: 30, height: 450, road: 500 });
-  near(high.birds, 0); assert.ok(high.wind > low.wind); near(low.wind, 0.14);
+  near(high.birds, 0); assert.ok(high.wind > 2 * low.wind && low.wind < 0.5 * low.birds);
 });
 
 test('a building that nobody is in has only its own air: the same by day and by night, more of it in a large room', () => {
   assert.deepEqual(INDOORS, ['room', 'vent']); assert.deepEqual(indoorGains({ indoors: false, area: 500 }), { room: 0, vent: 0 });
   const lobby = indoorGains({ indoors: true, area: 400 }), office = indoorGains({ indoors: true, area: 14 });
-  assert.ok(lobby.room > 2 * office.room && office.vent > lobby.vent);
-  for (const g of [lobby, office]) assert.ok(g.room + g.vent < 0.2, 'quiet: well under the birds outside');
+  assert.ok(lobby.room > 1.4 * office.room && office.vent > lobby.vent);
+  for (const g of [lobby, office]) assert.ok(g.room + g.vent < 0.5 * layerGains({ elevation: 10, height: 2, road: 500, day: MAY }).birds, 'quiet: well under the birds outside');
 });
 
 test('every layer swells and falls on its own, smoothly, and what the wind moves does so together', () => {
@@ -123,9 +123,9 @@ test('every bed and clip is there in both formats, and every call has takes insi
 
 test('traffic rises near a street and is quieter at night', () => {
   const at = road => layerGains({ elevation: 30, height: 2, road }).traffic;
-  near(at(5), 0.3); assert.ok(at(50) < at(5) && at(400) < at(50)); assert.ok(at(1e6) >= 0.05);
-  near(layerGains({ elevation: -30, height: 2, road: 5 }).traffic, 0.15);
-  near(at(Infinity), 0.06, 1e-3);
+  assert.ok(at(50) < at(5) && at(400) < at(50) && at(5) > 2 * at(1e6)); near(at(5), at(0));
+  assert.ok(layerGains({ elevation: -30, height: 2, road: 5 }).traffic < 0.65 * at(5));
+  assert.ok(at(Infinity) > 0.05, 'a hum everywhere'); near(at(Infinity), at(1e6), 1e-3);
 });
 
 test('street segments and distance to them', () => {
