@@ -73,6 +73,7 @@ test('captions are names of the campus, or say what is in view', () => {
     'The Red Hawk', // the bronze hawk with its wings up beside the stairs to Cole Hall
     'Street Crossing', // George Segal's seven figures west of Cole Hall
     'Montclair State University station', // NJ Transit's name for it (njtransit.com, station list)
+    'US 46', // the highway below Overlook Terrace, with its signs
     'Toward Manhattan, 20 km east', 'The skyline after dark', 'Sunrise behind Manhattan',
     'train', // the planner writes the train's own time here
   ]);

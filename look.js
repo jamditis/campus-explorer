@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, TWIG, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -618,10 +618,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // between leaves. Each leaf's normal is bent most of the way to world up, whichever face is seen: a crown reads
   // lit from the sky above and darker where the sun's shadow map puts it in its own shade ---
   const LEAF_UP = 0.65; // share of world up in a leaf's normal (UNVERIFIED: set by eye against the walk shots)
+  const fineTwigs = new WeakMap(); // by the picture as it came
   function leafLight(m) {
     if (!m || m.userData.leafLight) return;
     m.userData.leafLight = true;
     m.roughness = Math.max(m.roughness, 0.9); // a leaf is matt
+    if (m.map && twigLeaf(m.name)) { // the same picture, drawn finer
+      let t = fineTwigs.get(m.map); if (!t) { t = m.map.clone(); t.repeat.setScalar(TWIG.fine); t.offset.fromArray(TWIG.core).multiplyScalar(1 - TWIG.fine); fineTwigs.set(m.map, t); }
+      m.map = t;
+    }
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
@@ -651,6 +656,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             float lfL = clamp(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 0.0, 0.45);
             vec3 lfG = mix(vec3(${LEAF_DEEP.join(', ')}), vec3(${LEAF_MID.join(', ')}), smoothstep(0.02, 0.32, lfL)); // farview-math.js leafGreen
             diffuseColor.rgb = mix(lfG, diffuseColor.rgb, lfOwn) * (0.85 + 0.3 * fract(vLfSeed * 7.13)); // ownLeaf: the plan's colour
+            #ifdef USE_MAP
+              if (lfOwn > 0.5 && max(fwidth(vMapUv.x), fwidth(vMapUv.y)) < 1e-6) diffuseColor.rgb *= 0.35; // a bed plant's core has one place of the picture: the shade inside the plant (plants.py)
+            #endif
           }`)
         // a leaf card seen edge-on is at a grazing angle, where Fresnel makes any surface a mirror: with its normal
         // bent toward the sky (LEAF_UP) that mirrored the sun as a warm grey sheen over the green
@@ -661,6 +669,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     };
     m.customProgramCacheKey = () => key + '_leaflight';
     m.needsUpdate = true;
+  }
+
+  // A statue's bronze is a mirror more than a colour, and three.js dims the sky light for walls (environmentIntensity): in
+  // the shade the Red Hawk stood black. It takes the sky whole, as glass does
+  const STATUE_RE = /^SW_metal_(red_hawk_|catcher_bronze|finley_sculpture_bronze)/i;
+  function statue(m) {
+    if (m.userData.statue) return;
+    m.userData.statue = true; const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+    m.onBeforeCompile = (sh, r) => { base.call(m, sh, r); sh.fragmentShader = sh.fragmentShader.replace('#include <lights_fragment_maps>', '#include <lights_fragment_maps>\n        radiance *= 0.765 * wxGround.z; // as the glass\n'); };
+    m.customProgramCacheKey = () => key + '_statue'; m.needsUpdate = true;
   }
 
   /** `floor`: the lowest leaf height in the mesh's own (quantized) space, where the crown starts to bend. */
@@ -1932,6 +1950,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // a line of paint that is a mesh of its own holds as little snow as the road under it
         if (!cat && /(road|line|edge)_yellow|yellow_line|tactile|(stall|hatch)_paint/i.test(m.name || '')) m.onBeforeCompile = sh => { sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.asphalt) }; };
         if (m.userData.leaf) leafLight(m);
+        if (STATUE_RE.test(m.name)) statue(m);
         const shrub = shrubPart(m.name || ''); if (shrub === 'body') roundOff(o.geometry); if (shrub && !m.userData.shrub) { m.userData.shrub = true; (m.userData.leaf ? shrubLeaf : shrubBody)(m); }
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains

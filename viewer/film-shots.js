@@ -179,6 +179,8 @@ export const SHOTS = {
     pos: [[-236.4, 126, -525.3], [-227.4, 166, -515.3]], look: [[-270, 140, -549], [-270, 172, -549]] },
   overlook: { caption: 'Overlook Corporate Center', theme: 'lights', hours: 'night', seconds: 20, fov: 56, light: ['set', 34],
     pos: [[52, 142, -1178], [70, 158, -1170]], look: [[142, 134, -1258], [142, 134, -1258]] },
+  us46: { caption: 'US 46', theme: 'lights', hours: 'night', seconds: 24, fov: 44, light: ['set', 45],
+    pos: [[205, 97, -1418], [246, 94, -1406]], look: [[262, 92, -1352], [284, 91.5, -1362]] },
   // more of the train, and one more room
   // beside the train, over the trees
   follow: { caption: null, theme: 'train', seconds: 28, fov: 40, light: 'train', train: -58, far: true, near: 3,

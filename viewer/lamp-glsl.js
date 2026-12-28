@@ -17,6 +17,7 @@ if ( lampBox.w > 0.0 ) {
   if ( lampEdge < 0.5 ) {
     vec4 l = texture2D( lampMap[ 0 ], lampUv + 0.5 );
     float e = l.w * lampBox.w * ( 1.0 - smoothstep( 0.44, 0.5, lampEdge ) ), up = l.z - lampP.y; // how far the lamp hangs over this point
+    e /= 1.0 + 0.8 * e * wxGround.y; // snow throws all light back: a camera closes for it, and the grain of the snow stays. Here, on what level ground gets, and not further down, where the lamp's angle is in it
     if ( e > 0.002 && up < 18.0 ) {
       vec3 to = normalize( vec3( l.x, up > 0.0 ? max( up, 0.6 * length( l.xy ) ) : up, l.y ) ); // never from lower than 30 degrees: a mast stands low in the map, and light from so low lays a white glaze on grass seen from the ground
       e /= max( abs( to.y ), 0.35 ); // the map holds what level ground gets: what faces the lamp gets more

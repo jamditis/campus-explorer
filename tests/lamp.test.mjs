@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
+import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -91,6 +91,10 @@ test('paintLamps: where two lamps meet their light adds up and the way turns ove
   assert.ok(Math.abs(texel(map, 0.5, 0.5)[0]) < 1e-6, 'half way it comes from straight above');
   const other = paintLamps([lamp(7.5, 0.5), lamp(-6.5, 0.5)], BOX, new Float32Array(4 * 64 * 64)); map.forEach((v, i) => assert.ok(Math.abs(v - other[i]) < 1e-3, 'in whatever order they came'));
 });
+test('evenLight: one lamp is as it was, and what many add up to grows slower and stops', () => {
+  assert.equal(evenLight(0.7), 0.7); assert.ok(Math.abs(evenLight(1.2001) - 1.2001) < 1e-4, 'no edge'); assert.ok(evenLight(9) < 2.1); assert.ok(evenLight(9) > evenLight(2.7) && evenLight(2.7) > evenLight(1.5));
+  const seven = paintLamps([lamp(0.5, 0.5, { k: 7 })], BOX, new Float32Array(4 * 64 * 64)); assert.ok(texel(seven, 0.5, 0.5)[3] < 2.1, 'the seats at the foot of a mast');
+});
 test('paintLamps: an old map is wiped, lamps outside it cost nothing, and one past its edge still reaches in', () => {
   const out = new Float32Array(4 * 64 * 64).fill(9); paintLamps([lamp(500, 0)], BOX, out); assert.ok(out.every(v => v === 0));
   paintLamps([lamp(35, 0.5)], BOX, out); assert.ok(texel(out, 30.5, 0.5)[3] > 0.2);
@@ -150,7 +154,9 @@ test('lampsUp: the lamps are on at sunset at full strength, and off by day', () 
 test('litSurface: a deck\'s tubes outshine what they light, and no other surface glows', () => {
   const [tube, sign, wall] = ['SW_plaster_deck_lit_tube', 'SW_plaster_deck_lit_exit', 'SW_concrete_deck_lit_slab'].map(litSurface);
   assert.ok(tube > sign && sign > wall && wall > 0, `${tube} ${sign} ${wall}`);
-  for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', undefined]) assert.equal(litSurface(name), 0);
+  for (const name of ['SW_concrete_red_hawk_deck_wall', 'SW_glass_lamp_globe', 'SW_plaster_station_grey_siding', undefined]) assert.equal(litSurface(name), 0);
+  assert.ok(litSurface('SW_plastic_station_lit_board_white') > litSurface('SW_metal_station_lit_white') && litSurface('SW_metal_station_lit_white') > 0, 'the signs on US 46 outshine what the pump roof lights');
+  assert.ok(litSurface('SW_plastic_burger_golden_arch') > 1); assert.equal(lampKind('SW_plastic_lamp_canopy_lens', 'SW_Route46_Station_canopy_canopy_lamp').id, 'canopy');
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
 });
 

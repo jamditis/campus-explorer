@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, TWIG, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -63,6 +63,9 @@ test('shrubs, trees and the woods beyond keep to one green', () => {
 
 test('a bed plant keeps the colour of its plan; trees and the older shrubs take the leaf greens', () => {
   for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_straw', 'SW_foliage_clump_green.001']) assert.equal(ownLeaf(n), true, n);
+  for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_green', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_hedge_evergreen']) assert.equal(twigLeaf(n), true, n);
+  for (const n of ['SW_foliage_clump_straw', 'SW_foliage_clump_8a8a4e_blades', 'SW_foliage_clump_cone', 'SW_foliage_hedge_core', undefined]) assert.equal(twigLeaf(n), false, String(n)); // other pictures, whose leaves have their size
+  for (const v of TWIG.core) assert.ok(Math.abs(v * TWIG.fine + v * (1 - TWIG.fine) - v) < 1e-12, 'the core keeps its place of the picture');
   for (const n of ['Leaf_RedMaple', 'ShrubLeafCard_Boxwood', 'needle_WhitePine', 'SW_foliage_hedge', 'SW_foliage_blossom_ffffff', '', undefined]) assert.equal(ownLeaf(n), false, String(n));
 });
 
