@@ -53,6 +53,7 @@ const KINDS = [
   ...[[/Yogi_Stadium/i, 'stadium', 32, 0.08], [/light_mast/i, 'mast', 19, 0.33], [/./, 'flood', 25, 0.36]]
     .map(([of, id, h, light]) => [/flood_lens|floodlight_glass/i, { id, size: 2.6, rgb: [1, 1, 1], light, h, of, field: true }]),
   [/lamp_beacon/i, { id: 'beacon', size: 3, rgb: [1, 0.02, 0.01], light: 0, h: 40, beacon: true }], // a tower's red obstruction lamp: drawn by beacons.js, lights nothing
+  [/lamp_canopy/i, { id: 'canopy', size: 1.1, rgb: [1, 1, 1], light: 0.55, h: 4.5, strung: true }], // let into the roof over a gas station's pumps
   [/lamp_lens/i, { ...POST, id: 'lens', h: 7.2 }], // car parks and streets
   [/lamp_globe|globeglass_opal/i, POST],
   [/lamp_frosted/i, { id: 'frosted', size: 0.9, rgb: [1, 0.95, 0.85], light: 0.12, h: 3, strung: true, named: true }], // canopy lights; the same glass is in windows
@@ -67,10 +68,11 @@ export function lampKind(name, object = '') {
   return kind?.named && !/lamp/i.test(object) ? null : kind;
 }
 
-// Surfaces a parking deck's own lamps light after dark, by the material the build gives them (redhawkdeck/materials.py,
-// names with `deck_lit`): how bright each shows, in shares of its own colour. The tubes and signs are the light
+// Surfaces that a parking deck's or a gas station's own lamps light after dark, by the material the build gives them
+// (redhawkdeck/materials.py, route46/materials.py: names with `deck_lit`, `station_lit`): how bright each shows, in shares of its own colour. The tubes and signs are the light
 // itself; walls, slabs and ceilings show the light that falls on them. UNVERIFIED looks, set by eye.
-const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45]];
+const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_lit_/i, 0.45],
+  [/station_lit_board|burger_(golden_arch|sign_red|lit_letters)/i, 1.1], [/station_lit_/i, 0.6]]; // the lit signs of the places on US 46, and what stands under the station's lit roof
 
 /** How bright a surface with this material shows at night by the building's own lamps; 0: no such surface. */
 export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
@@ -252,8 +254,12 @@ export function paintLamps(lamps, { x, z, size, px }, out, half = v => v) {
   }
   for (let n = 0; n < px * px; n++) {
     const s = 5 * n, t = 4 * n, w = sums[s + 1]; if (!w) continue;
-    out[t] = half(sums[s + 2] / w * m); out[t + 1] = half(sums[s + 3] / w * m); out[t + 2] = half(sums[s + 4] / w); out[t + 3] = half(sums[s]);
+    out[t] = half(sums[s + 2] / w * m); out[t + 1] = half(sums[s + 3] / w * m); out[t + 2] = half(sums[s + 4] / w); out[t + 3] = half(evenLight(sums[s]));
   }
   return out;
 }
+/** Light that many lamps add up to on one place. Floodlights are aimed so that the light lies even on the field: what
+ *  stands at the foot of a mast (the seats, a walk) gets little more than the field, and never twice what one lamp gives.
+ *  UNVERIFIED: the numbers are set by eye. */
+export const evenLight = e => e <= 1.2 ? e : 1.2 + (e - 1.2) / (1 + (e - 1.2) / 0.9);
 let sums = null; // of each texel: the light, its weights, and by weight the way to the lamp (texels) and the lamp's height

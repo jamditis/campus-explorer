@@ -1,6 +1,7 @@
 // The pictures of the tiles: decoded once while a tile uses the file, let go once the GPU has them, and back after a lost context.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
 import { Texture, SRGBColorSpace } from '../vendor/three.module.js';
 import { glb } from './world-rig.mjs';
 
@@ -81,4 +82,9 @@ test('a picture inside a tile is read from the tile again', async () => {
   const get = async url => new Response(url === 't.glb' ? file : new Uint8Array([7, 7]), { status: url === 'none' ? 404 : 200 }), bytes = async o => [...new Uint8Array(await (await pictureAt(o, get)).arrayBuffer())];
   assert.deepEqual(await bytes({ url: 't.glb', image: 1 }), [9, 8, 7]); assert.deepEqual(await bytes({ url: 't.glb', image: 0 }), [1, 2, 3, 4, 5]); assert.equal((await pictureAt({ url: 't.glb', image: 0 }, get)).type, 'image/webp');
   assert.deepEqual(await bytes({ url: 'tex/a.webp' }), [7, 7]); await assert.rejects(bytes({ url: 'none' }));
+});
+
+test('no part of the viewer copies the texture of a tile: a copy would keep the picture, which only the first one lets go', () => {
+  const files = ['look.js', ...readdirSync(new URL('../viewer/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)];
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /[mM]ap\.clone\(/, f);
 });

@@ -17,6 +17,7 @@ MATERIALS = {
     "stripe": ("plastic", "burger_awning_stripe", "#f2b22c", 0.6, 0),
     "cream": ("plastic", "burger_awning_cream", "#f3ebd2", 0.6, 0),
     "sign_red": ("plastic", "burger_sign_red", "#b01f2a", 0.5, 0),
+    "sign_white": ("plastic", "burger_lit_letters", "#efeeea", 0.5, 0),  # lit at night, UNVERIFIED
     "pale_deck": ("rubber", "roadside_pale_roof", "#a9aca3", 0.95, 0),
     # the Exxon station and its shop
     "grey_wall": ("plaster", "station_grey_siding", "#4b4f54", 0.85, 0),
@@ -24,6 +25,16 @@ MATERIALS = {
     "canopy_deck": ("rubber", "station_canopy_roof", "#8a5145", 0.95, 0),
     "letter_red": ("plastic", "station_red_letters", "#d0202e", 0.45, 0),
     "tiger": ("plastic", "station_orange_disc", "#d9772b", 0.5, 0),
+    # what the lamps under its roof light at night, and its lit boards (viewer/lamp-math.js `LIT`):
+    # the names with `station_lit`; colours read off three photographs taken at night
+    "station_white": ("metal", "station_lit_white", "#e4e5e3", 0.5, 0.05),
+    "station_red": ("plastic", "station_lit_red", "#d5202f", 0.45, 0),
+    "station_blue": ("plastic", "station_lit_blue", "#2348b8", 0.45, 0),
+    "station_pale_blue": ("plastic", "station_lit_pale_blue", "#a9bfe0", 0.45, 0),
+    "station_orange": ("plastic", "station_lit_board_orange", "#e07a28", 0.5, 0),
+    "station_green": ("plastic", "station_lit_board_green", "#2f8f4e", 0.5, 0),
+    "station_bright": ("plastic", "station_lit_board_white", "#f0f0ee", 0.5, 0),
+    "station_lamp": ("plastic", "lamp_canopy_lens", "#f4f3ee", 0.3, 0),
     # all of them
     "white": ("metal", "roadside_white_metal", "#e6e5e0", 0.5, 0.05),
     "pale": ("metal", "roadside_pale_metal", "#bfc2c0", 0.5, 0.15),

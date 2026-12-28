@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -63,6 +63,11 @@ test('shrubs, trees and the woods beyond keep to one green', () => {
 
 test('a bed plant keeps the colour of its plan; trees and the older shrubs take the leaf greens', () => {
   for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_straw', 'SW_foliage_clump_green.001']) assert.equal(ownLeaf(n), true, n);
+  for (const n of ['SW_foliage_clump_red', 'SW_foliage_clump_green', 'SW_foliage_clump_c3c9c2_twig', 'SW_foliage_clump_hedge_evergreen']) assert.equal(twigLeaf(n), true, n);
+  for (const n of ['SW_foliage_clump_straw', 'SW_foliage_clump_8a8a4e_blades', 'SW_foliage_clump_cone', 'SW_foliage_hedge_core', undefined]) assert.equal(twigLeaf(n), false, String(n)); // other pictures, whose leaves have their size
+  const [k, u, v] = leafUv('SW_foliage_clump_red'); assert.equal(k, TWIG.fine);
+  assert.ok(Math.abs(TWIG.core[0] * k + u - TWIG.core[0]) < 1e-12 && Math.abs(TWIG.core[1] * k + v - TWIG.core[1]) < 1e-12, 'the core keeps its place of the picture');
+  assert.deepEqual(leafUv('Leaf_RedMaple'), [1, 0, 0], 'other leaves lie as their file has them');
   for (const n of ['Leaf_RedMaple', 'ShrubLeafCard_Boxwood', 'needle_WhitePine', 'SW_foliage_hedge', 'SW_foliage_blossom_ffffff', '', undefined]) assert.equal(ownLeaf(n), false, String(n));
 });
 

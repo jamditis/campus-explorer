@@ -63,6 +63,7 @@
   { "name": "festoonin", "strip": { "film": "festoonin" } },
   { "name": "tvtower", "strip": { "film": "tvtower" } },
   { "name": "overlook", "strip": { "film": "overlook" } },
+  { "name": "us46", "strip": { "film": "us46" } },
   { "name": "follow", "strip": { "film": "follow" } },
   { "name": "doors", "strip": { "film": "doors" } },
   { "name": "depart", "strip": { "film": "depart" } },

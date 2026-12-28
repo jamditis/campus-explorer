@@ -72,8 +72,8 @@
     {"what": "cream", "ring": [[24.4, -0.6, 90.9], [24.7, -0.6, 90.9], [24.7, 0.4, 90.1], [24.4, 0.4, 90.1]], "thick": 0.05, "part": "_lane_awnings_UNVERIFIED"}
    ],
    "signs": [
-    {"text": "McDonald's", "what": "white", "at": [29.95, -5.8, 92.6], "toward": 90, "high": 1.0, "long": 5.6, "part": "_letters"},
-    {"text": "McDonald's", "what": "white", "at": [12.0, -13.55, 92.3], "toward": 0, "high": 0.6, "long": 3.2, "part": "_letters"},
+    {"text": "McDonald's", "what": "sign_white", "at": [29.95, -5.8, 92.6], "toward": 90, "high": 1.0, "long": 5.6, "part": "_letters"},
+    {"text": "McDonald's", "what": "sign_white", "at": [12.0, -13.55, 92.3], "toward": 0, "high": 0.6, "long": 3.2, "part": "_letters"},
     {"arches": {"at": [30.28, -2.5, 90.7], "toward": 90, "wide": 1.35, "high": 1.25, "pen": 0.17, "deep": 0.12}, "what": "arch", "part": "_arches"},
     {"arches": {"at": [24.6, -14.47, 89.0], "toward": 0, "wide": 1.1, "high": 1.1, "pen": 0.14, "deep": 0.1}, "what": "arch", "part": "_arches"}
    ],
@@ -129,8 +129,8 @@
    "unverified": "The small white board's words, which are left out.",
    "signs": [
     {"arches": {"at": [1.6, 0, 94.6], "toward": 0, "wide": 3.1, "high": 3.5, "pen": 0.42, "deep": 0.5}, "what": "arch", "part": "_arches"},
-    {"text": "McDonald's", "what": "white", "at": [1.6, -0.34, 94.0], "toward": 0, "high": 0.62, "long": 2.75},
-    {"text": "McDonald's", "what": "white", "at": [1.6, 0.34, 94.0], "toward": 180, "high": 0.62, "long": 2.75}
+    {"text": "McDonald's", "what": "sign_white", "at": [1.6, -0.34, 94.0], "toward": 0, "high": 0.62, "long": 2.75},
+    {"text": "McDonald's", "what": "sign_white", "at": [1.6, 0.34, 94.0], "toward": 180, "high": 0.62, "long": 2.75}
    ],
    "parts": {
     "_boards": {
