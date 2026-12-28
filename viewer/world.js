@@ -102,6 +102,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
+  let bringStart = null, hurried = false; // bringStart: loads the squares of the walk's start ahead of the opening view (startIn), until that stands; hurried: a walker waits for them, and no level starts meanwhile
   let watch = 0, thinning = 0, complete = false; // complete: this run sent scene:complete
   let profile = 'full'; // 'lite' (light versions, a phone's ring and cap) or 'full'; loadAll moves lite to full
   let small = false; // this run started lite: textures within LITE_TEX for the whole run, after loadAll too (fitTextures)
@@ -143,7 +144,7 @@ export function createWorld(app, prepare, release = () => {}) {
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
-    floorWanted = viewing = false; levels.stop(); land.stop();
+    floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
     tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
@@ -375,7 +376,9 @@ export function createWorld(app, prepare, release = () => {}) {
     }),
     allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear) may come later
     stays: () => { if (!near) return () => true; const r = ring(), at = points(r); return s => { const n = nearness({ square: s }, at, r); return n.far <= r || n.later < Infinity; }; },
-    may: () => !away() && (flowing || viewing),
+    may: () => !away() && !hurried && (flowing || viewing),
+    // the opening view from above is still covered, or someone waits for tiles by name: the levels out of view take none of the line
+    spare: () => (app.covered && app.state.mode === 'orbit' && !app.view?.owner && (viewing || !townIn())) || !!asked.find(t => (t.state === 'queued' || t.state === 'loading') && !(t.fails >= SETTLE_FAILS)),
     cap: () => near?.levels ?? Infinity, views: () => views, only: () => narrow,
   });
   // The land round the campus has levels too, on the full profile (viewer/land-levels.js): a phone's ground (`lite`) is lighter than they are. They only
@@ -599,26 +602,38 @@ export function createWorld(app, prepare, release = () => {}) {
     levels.start(tiles, limit < Infinity ? null : man.levels);
     // without levels nothing would stand where a tile is not in: a computer takes the whole campus then
     near = lite || (!whole && levels.squares.length) ? nearFor(navigator.deviceMemory, !lite) : null; begins = near && begin && { ...begin, ring: near.begin };
-    app.emit('scene:start', { manifest: man, focus: at, base });
 
     // the squares round where the visitor begins (the walk's start, unless a shared view names a place) come first
     // (a shared view can look down on that square, so nothing is left out for one)
     const first = firstBatch(tiles, begin ?? at, FIRST_TILES, { stay: !stream || !begin });
-    progress.first = first.reduce((s, t) => s + t.bytes, 0) + sharedBytes(first, texSizes);
-    for (const t of first) asked.add(t, performance.now()); // the view waits for them, wherever it looks
-    await Promise.all(first.map(t => loadTile(t, my)));
+    // but the opening view from above draws none of the walk's squares in full: there the ground opens the scene, the levels
+    // in view come next, and then those squares, or ahead of the levels for a visitor who asks to walk (startIn)
+    const walk = begin && stream && levels.squares.length ? first.filter(t => t.center) : [], ground = first.filter(t => !walk.includes(t));
+    // the heights of the start, which the floor, the frustum of a view and the flight limit go by, are known before its tiles are in
+    for (const { box } of new Set(walk.flatMap(t => t.square?.cells ?? []))) { app.bounds.min.y = Math.min(app.bounds.min.y, box[1]); app.bounds.max.y = Math.max(app.bounds.max.y, box[4]); }
+    progress.first = ground.reduce((s, t) => s + t.bytes, 0) + sharedBytes(ground, texSizes);
+    const bring = async list => {
+      for (const t of list) asked.add(t, performance.now()); // the view waits for them, wherever it looks
+      await Promise.all(list.map(t => loadTile(t, my)));
+      if (my === token) for (const t of list) asked.delete(t);
+    };
+    let walked = null; bringStart = () => (walked ??= bring(walk).then(() => { if (my === token) bringStart = null; }));
+    app.emit('scene:start', { manifest: man, focus: at, base });
+    await bring(ground);
+    const fails = list => list.length > 0 && !list.some(t => t.state === 'ready'); // the retry timer may have queued them again
+    if (my === token && fails(ground)) await bringStart?.();
     if (my !== token) return;
-    for (const t of first) asked.delete(t);
-    if (first.length && !first.some(t => t.state === 'ready')) throw first[0].error; // the retry timer may have queued them again
+    if (fails(ground) && fails(first)) throw first[0].error;
     home(at);
     floorWanted = true; addFloor();
     app.emit('scene:ready');
     if (stream) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
-      viewing = true; await Promise.all([lite && man.town && loadTown(man.town, my), levels.viewed(() => my === token)]);
+      viewing = true; if (hurried) await bringStart?.();
+      if (my === token) await Promise.all([lite && man.town && loadTown(man.town, my), levels.viewed(() => my === token)]);
     }
     if (my !== token) return;
-    viewing = false;
+    viewing = false; bringStart = null; // from here the stream takes the walk's squares: they count as near while the opening view stands
 
     if (near) watch = setInterval(() => ask(my, letGo()), LOOK_MS); // for a view that no frame draws, and for one that has come to rest
     if (!stream && tiles.some(t => t.state === 'queued')) {
@@ -631,6 +646,12 @@ export function createWorld(app, prepare, release = () => {}) {
     await pumped(my);
     if (my !== token) return;
     complete = true; app.emit('scene:complete'); land.pump();
+  }
+  /** For a visitor who asks to walk before the opening view stands: the squares round the walk's start come now, ahead of the levels of that view. Resolves when they are in or have failed; later, at once. */
+  async function startIn() {
+    if (!bringStart) return;
+    const my = token; hurried = true; await bringStart();
+    if (my === token) { hurried = false; levels.pump(); }
   }
   /** A tile's light version: its own entry with the light file, the full entry kept for `loadAll`. */
   const lightOf = t => ({ ...t, file: t.lite, bytes: t.lite_bytes, tex: undefined, cells: undefined, levels: undefined, full: t });
@@ -923,7 +944,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
+    load, loadAll, startIn, foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
     /**
      * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
      * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.

@@ -25,7 +25,7 @@ const step = async (name, fn) => {
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
 // The loader must have the whole first view (every square in view, in full or in one of its levels) within 30 s of `ready`. The
-// overlay no longer waits for it: it uncovers on the first frame after `ready` (the start squares and the ground), and
+// overlay of a shared view on foot does not wait for it: it uncovers on the first frame after `ready` (the first batch), and
 // in software that first draw holds the page's thread for a minute or more (50 to 110 s measured on a Pi 5), so the
 // view is checked from the page's own events, not polled from here. The overlay lifts after that draw, so that wait
 // has the page's own limit. The time taken is printed.

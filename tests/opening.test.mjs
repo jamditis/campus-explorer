@@ -75,9 +75,9 @@ test('the six stills are there under the names that the page asks for, small eno
   assert.deepEqual([...new Set(css.match(/(?<=url\(viewer\/)poster-[a-z-]+\.webp/g))].sort(), all); assert.deepEqual(readdirSync(viewer).filter(f => f.startsWith('poster-')).sort(), all);
   for (const f of all) { const b = readFileSync(new URL(f, viewer)); assert.equal(b.toString('latin1', 8, 12), 'WEBP', f); assert.ok(b.length <= 92 * 1024, `${f}: ${b.length}`); }
 });
-test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather', () => {
+test('every page a tool opens holds the campus still in time, so no check depends on the hour or asks for the weather, and tells of a shader that fails', () => {
   const tools = new URL('../tools/', import.meta.url), files = readdirSync(tools, { recursive: true }).filter(f => f.endsWith('.mjs') && !f.includes('node_modules'));
   const opens = files.flatMap(f => [...readFileSync(new URL(f, tools), 'utf8').matchAll(/\bpage\.goto\(.*/g)].map(m => [f, m[0]]));
   assert.ok(opens.length >= 7, `${opens.length} found`); for (const [f, line] of opens) assert.match(line, /\bstill\(/, `${f}: ${line}`);
-  assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1');
+  assert.equal(still('http://x/?a=1#v=1'), 'http://x/?a=1&live=0&shaders=1#v=1'); assert.equal(still('http://x/?live=1'), 'http://x/?live=1&shaders=1');
 });

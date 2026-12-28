@@ -8,7 +8,7 @@ import { bytesOf, LATER } from './near-math.js';
 import { zoomOf } from './shot-math.js';
 import { retryWait } from './fetching.js';
 
-const PARALLEL = 3;    // files on their way at once
+const PARALLEL = 3, COVERED = 8; // files on their way at once, and while nothing is drawn yet: no frame can be late then, and the line is to be full while the page unpacks
 const UNPACKED = [0, 11, 8, 5]; // what a byte of a file of each level comes to in memory, picture and all, before the file is in: the means of the campus's levels
 const DROPS = 4;       // files that leave the memory in one go: all at once after a jump is a long frame
 
@@ -17,9 +17,10 @@ const DROPS = 4;       // files that leave the memory in one go: all at once aft
  * @param from what world.js does for the levels: `take(f, wanted)` brings file `f` to the chip and resolves with { root, holds }, or with null when nobody waits
  *   for it any more; `add(root)` and `drop(root)`: into the scene, out of the memory; `allIn(square)`: whether its full tiles can stand; `stays()`: which
  *   squares keep those that are in, as a function of the square; `may()`: whether anything may load now; `cap()`: the bytes that the levels may hold;
+ *   `spare()`: whether something waits for the line, so that no file comes but those that the view on the screen is held for;
  *   `views()`: what is about to be shown (world.js foresee), [{ x, y, z, fov, sees(box), later }]; `only()`: nothing beside the picture and those views counts
  */
-export function createLevels(app, { take, add, drop, allIn, stays, may, cap, views = () => [], only = () => false }) {
+export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spare = () => false, views = () => [], only = () => false }) {
   const { camera, renderer } = app, frustum = new THREE.Frustum(), m4 = new THREE.Matrix4(), box = new THREE.Box3();
   let squares = [], files = [], jobs = new Set(), timer = 0, steps = 0; // steps: how much coarser than what the eye needs the levels are asked for, at the cap (stepsOf)
   /** The angle of a pixel of the picture as it is drawn now, and at the full resolution, which a slow GPU leaves while the view moves (pace.js). */
@@ -77,7 +78,8 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, vie
     clearTimeout(timer); timer = 0; if (!files.length || !may()) return;
     const { want, drop: out } = plan(), now = performance.now(), go = out.filter(f => f.root), next = missing(want), again = Math.min(...next.map(f => f.wait ?? 0).filter(at => at > now));
     for (const f of go.slice(0, DROPS)) { const { root } = f; f.root = f.parts = null; if (update()) app.look?.mapChanged?.(true); drop(root); }
-    for (const f of next.filter(f => !(f.wait > now)).sort(comesFirst).slice(0, Math.max(0, PARALLEL - jobs.size))) bring(f);
+    const due = next.filter(f => !(f.wait > now)), most = app.covered ? COVERED : PARALLEL;
+    for (const f of (spare() ? due.filter(holdsView) : due).sort(comesFirst).slice(0, Math.max(0, most - jobs.size))) bring(f);
     if (go.length > DROPS || again < Infinity) timer = setTimeout(pump, go.length > DROPS ? 16 : again - now);
   }
   function bring(f) {

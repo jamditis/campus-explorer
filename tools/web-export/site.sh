@@ -51,6 +51,8 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
+# every script of the start in the page's head, so that the browser asks for all of them at once
+node "$W/preload.mjs" "$OUT"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
 # each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
 # them, so a deploy that changes only models keeps the installed worker

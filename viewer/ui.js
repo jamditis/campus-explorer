@@ -51,6 +51,9 @@ export function createUI(app) {
   let asked = window.campusAsked ?? null, poster = document.documentElement.classList.contains('poster');
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
+  // what the first view still waits for, reckoned ten times a second at the most: frames and bytes come far oftener, and it goes over every square
+  let viewIs = null, viewAt = -Infinity;
+  const viewNow = () => { const now = performance.now(); if (now - viewAt > 100) { viewIs = app.world.viewState(); viewAt = now; } return viewIs; };
   function loadText(text) { if ($('load-text').textContent !== text) $('load-text').textContent = text; }
   function watchStall() {
     clearInterval(stallTimer);
@@ -83,10 +86,10 @@ export function createUI(app) {
     $('load-bar').value = f;
     if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
   }
-  function showView() { if (waiting) { const v = app.world.viewState(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
+  function showView() { if (waiting) { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
-  // the overlay is opaque, so no frame is drawn under it until the squares round the start and the ground are in
-  // (the first batch, scene:ready) and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
+  // the overlay is opaque, so no frame is drawn under it until the ground is in, and for a shared view the squares round it
+  // (the first batch, scene:ready), and the trees have their pictures: then one draw, and it lifts on that. A walk or fly view waits for nothing else: a
   // square not in yet shows the land-coloured floor under the campus (world.js) until a level of it, then its full
   // tiles, land. A view from above shows the whole campus, so it waits until it is settled (every square in view stands,
   // or has settled after its retries, or data saver paused): the poster, a shared view, and a page the
@@ -94,7 +97,7 @@ export function createUI(app) {
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses).
-  const settled = () => app.world.paused || app.world.viewState().ready && (!poster || app.townIn());
+  const settled = () => app.world.paused || viewNow().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && app.treesIn() && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -108,6 +111,7 @@ export function createUI(app) {
     for (const [id, words] of [['stream', line], ['load-rest', button]]) { $(id).hidden = !words; if (words && !$(id).dataset.armed) $(id).textContent = words; }
   });
   app.on('scene:start', ({ manifest }) => {
+    if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
     clearTimeout(liftTimer); load.hidden = false; load.classList.remove('lift', 'failed'); $('error').hidden = true; $('load-bar').value = 0;
     lastBytes = -1; lastBytesAt = performance.now(); waiting = false; cover(true); watchStall();
     // the newest source model's date only ("November 30, 2026"); `exported` is the site build's time, which every deploy moves
@@ -125,13 +129,13 @@ export function createUI(app) {
     if (chose || start0 || installed()) { dropPoster(); asked = null; }
     if (chose) applyView(start0, { pose: false });
     else if (!applyView(start0)) {
-      if (installed()) { jump(app.overviewPose()); app.walkIn(); }
+      if (installed()) { jump(app.overviewPose()); app.world.startIn().then(() => app.walkIn()); }
       else if (poster || asked) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
       else if (welcomeDue()) { greet = settleFrom(app.arrivalPose()); jump(greet); }
       else jump(app.overviewPose());
     }
     app.hold.run(loadTools);
-    waiting = true; // the overlay lifts on a drawn frame of that view once its tiles are in
+    waiting = true; viewAt = -Infinity; // the overlay lifts on a drawn frame of that view once its tiles are in
     // Walk was tapped while the start squares loaded: what the first view does without (app.hold) waits until the
     // walker stands; any other view needs it now
     if (asked === 'walk') walkNow(); else app.hold.open();
@@ -198,13 +202,13 @@ export function createUI(app) {
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
     // still under the overlay: straight to eye level at the plaza, then it lifts on the first frame of the walker
-    app.walkIn({ glide: false }).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
+    app.world.startIn().then(() => app.walkIn({ glide: false })).then(() => { if (waiting && app.state.mode === 'walk') uncover(); }).finally(app.hold.open);
   }
   function enter(way) {
     endWelcome();
     if (!app.covered) { if (way === 'walk') walkNow(); return; } // the settle goes on into the arrival view
     asked = way; dropPoster(); // from here the bar is what the visitor sees
-    if (way === 'walk' && app.state.ready) walkNow();
+    if (way === 'walk') { if (app.state.ready) walkNow(); else app.world.startIn(); }
   }
   $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
   function dropPoster() {

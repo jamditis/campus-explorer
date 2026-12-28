@@ -187,7 +187,8 @@ export function createScenery(app) {
   }
   app.on('tile:error', () => { if (app.world.townIn) loadFarTrees(); }); // the town's last tile settled after its retries
   app.on('tile:gone', () => { tufts.forget(); app.invalidate(); }); // look.js forget() knows whether it threw a shadow
-  app.on('scene:ready', () => app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e)))); // nothing in the first view waits for it: the trees are cards till then
+  // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
+  const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
   app.on('scene:complete', () => {
     if (app.world.profile !== 'lite') loadFarTrees(); // Load everything (world.loadAll) sends this again
   });

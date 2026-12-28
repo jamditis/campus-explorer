@@ -230,7 +230,7 @@ app = {
 | `places` | none | `app.places` is ready. |
 | `progress` | `{ loaded, total, tiles, count, first }` | Download progress in bytes and tiles. |
 | `bytes` | none | A chunk of a detail level or of the light town came in (not counted in `progress`). |
-| `scene:ready` | none | The first tiles are in and the view is interactive. |
+| `scene:ready` | none | The first batch is in (the ground; for a shared view also the squares round it) and the view is interactive. |
 | `tile` | `{ tile }` | One tile was added to the scene. Its objects stand still (`viewer/still.js`): three.js does not bring their matrices up again. A module that moves one writes its `matrix` and calls its `updateMatrixWorld(true)`, as `doors.js` (through `world.refit`) and `clocks.js` do. |
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
 | `scene:complete` | none | What is asked for is in: the tiles near the visitor, or every one (`world.whole`). Sent again after `world.loadAll`. |
@@ -280,6 +280,7 @@ world.viewState()                // -> { ready, loaded, total }: the centred til
 world.viewWaiting()              // -> { paused, pumping, urgent, tiles }: what holds viewState().ready. urgent: how many tiles are asked for first; tiles: each one in view not shown, with file, state, fails, got and bytes, far ('loading' or 'none') and farFails, and whether it is urgent. The smoke test prints it when the first view is late (#620)
 world.prioritize(x, z)           // -> load the tiles that cover (x, z) next, and keep them for a minute after the last ask and the last of them came in, whatever the ring says
 world.pictures                   // -> { files, here, sent }: shared image files in use, textures whose picture the page still has, and those whose picture only the GPU has
+world.startIn()                  // -> a promise: the squares round the walk's start are in, or have failed. Before the opening view stands it brings them ahead of that view's levels
 world.warm(x, z, radius)         // -> a promise: every BVH within the radius built, 6 ms in a task
 world.updateLevels()             // -> show in each cell of the campus what is right from here of what is in memory, and ask for what is missing; true when something changed
 world.squares                    // -> the campus's squares: { at, tiles, errors, cells: [{ q, box, now }], files: [{ file, k, root }] }; `now`: 0 the full tiles, 1 to 3 a level, -1 nothing yet
@@ -298,6 +299,19 @@ world.near                       // { ring, cap, held, waiting, cut }, or null w
 Leaf cards and instanced meshes (trees, lamps) are not solid. Rays and picks pass through glass. For the walker, glass is a wall, inside a building with rooms too: its entrance doors open (`doors.js`) and the doors inside stand open in the model. With no interior volumes (`?interiors=0`, a failed `rooms.json`, or before it arrives; read at each contact) all glass stays open. Instanced meshes, instanced window glazing among them, have no collision at all.
 
 The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray, a push of the walker's capsule or a check for unbuilt collision tests the boxes on its way and not all 8,000. A collision tree (BVH) is made of at most 3,000 triangles (`PART_TRIS`): a bigger mesh comes apart into compact parts the first time something needs its tree, a mesh of more than 60,000 triangles (`SPLIT_TRIS`) when it arrives, and each part has a tree of its own, so one is built only where someone is. A hit still names the mesh of the tile. Trees are built at three times: ahead of a walker, 3 ms in a frame, for what comes next within 60 m on the way (`buildAhead`; the sides count three times as far, what lies behind six times); in idle time, within 250 m of a view that has stood still for 400 ms (`warmIdle`); and when a ray or a push without `builtOnly` meets one that is not there yet. A flight builds none.
+
+### The first picture
+
+A visit that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
+
+Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache, before and after this order:
+
+| | Line | First picture | Downloaded until then |
+|---|---|---|---|
+| Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 37.2 s, now 19.6 s | 37.8 MB, now 19.9 MB |
+| Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 17.2 s, now 11.4 s | 48.9 MB, now 35.1 MB |
+
+The price: who taps Walk around campus on that phone line just after the picture has come waits up to 14 s for the full tiles; before, these came ahead of the picture. A tap in the first seconds takes as long as before (19 s). One visit each.
 
 ### Tiles near the visitor
 
@@ -844,7 +858,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   tree that is no instance stays as a solid that nobody sees (`SOLID`): a walker still meets its trunk and a ray still finds bark.
 - **Cards first.** The first view needs the cards' pictures and nothing else of the trees: `loadCards` asks for them with the first
   tiles, and `viewer/ui.js` lifts the cover when they are in too. Until a form has grown, its trees are cards at every distance.
-  After `scene:ready` (on lite, once the view stands: `app.hold`) `trees.grow()` loads `viewer/growntrees.js`. It grows each form
+  Once the first picture is drawn (`drawn`, `app.hold`) `trees.grow()` loads `viewer/growntrees.js`. It grows each form
   in idle time, 6 ms at a time (`SLICE_MS`: more where a frame takes long), those of the trees nearest the eye first. A form that has grown comes in over its cards, at the
   same place and size and in the same light.
 - **The change-over.** A tree that crosses the distance of the table goes over in 0.4 s (`SWAP_S`, `viewer/treelod-math.js`): meshes and card
