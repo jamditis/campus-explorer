@@ -172,6 +172,7 @@ Rules learned from corrections. Read at the start of a session.
 
 - **Correction (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721)):** the footsteps that I had cut and mixed by meter sounded wrong at once to a person who listened, and no footsteps were asked for. Sounds must be real, natural recordings in the public domain or under Creative Commons.
 - **Rule:** no sound from oscillators or noise, and no sound that nobody asked for. I cannot hear: a spectrogram shows clicks, words and levels, not whether a sound is right, so Joe gets a clip of every new sound to listen to.
+- **Rule (Joe, 27 December 2026, [recorded in #723](https://github.com/jamditis/campus-explorer/pull/723)):** a sound that belongs to a place is one that can be heard at that place. A studio performance of Bach stood for students at practice, and a bell answered an arrival though the real one strikes the hours. Find out what is heard there, or ask, before choosing the recording; mark what stays assumed UNVERIFIED.
 
 ## A film shows the whole campus, and a wish names the result (2026-12-27)
 

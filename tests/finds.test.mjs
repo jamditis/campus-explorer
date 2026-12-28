@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { MOMENTS, parseFinds, findAt, nearestDistance, hawkPose, duskLevel, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
-const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'piano' };
-const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' };
+const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'practice' };
+const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'rink' };
 
 test('parseFinds keeps the places that have a spot, a radius and a moment the viewer knows', () => {
   const out = parseFinds({ finds: [a, b, { ...a }, { ...a, id: 'c', x: null }, { ...a, id: 'd', r: 0 }, { ...a, id: 'e', moment: 'fireworks' }, { ...a, id: 'f', moment: undefined }] });
-  assert.deepEqual(out, [{ id: 'a', x: 0, z: 0, r: 10, moment: 'piano' }, { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' }]);
+  assert.deepEqual(out, [{ id: 'a', x: 0, z: 0, r: 10, moment: 'practice' }, { id: 'b', x: 100, z: 0, r: 20, moment: 'rink' }]);
   assert.deepEqual(parseFinds(null), []);
 });
 
 test('findAt hands over to a nearer find: Chapin from Cole Hall, the red hawk statue inside Cole Hall\'s circle', () => {
-  const mk = (id, x, z, r) => ({ id, x, z, r, moment: 'bell' });
+  const mk = (id, x, z, r) => ({ id, x, z, r, moment: 'rink' });
   const finds = parseFinds({ finds: [mk('cole', -113, 95, 70), mk('chapin', -193, 189, 65), mk('statue', -175, 112, 22)] });
   const [cole, chapin, statue] = finds;
   // near Chapin's door

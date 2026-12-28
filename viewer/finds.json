@@ -2,18 +2,6 @@
  "about": "Places that answer a walker with a sound or a sight (viewer/finds.js). `why` is stated by the sources; x and z are viewer metres at the place's centre (viewer/places.json), r the radius in metres where a walker meets it.",
  "finds": [
   {
-   "id": "cole-bell",
-   "place": "Susan A. Cole Hall",
-   "x": -113,
-   "z": 95,
-   "r": 70,
-   "why": "Its tower keeps an antique mission bell.",
-   "sources": [
-    "https://web.archive.org/web/20241227130205/https://www.montclair.edu/magazine-archive/fall-winter-2020/college-hall-redux/"
-   ],
-   "moment": "bell"
-  },
-  {
    "id": "chapin",
    "place": "Chapin Hall",
    "x": -193,
@@ -23,7 +11,7 @@
    "sources": [
     "https://web.archive.org/web/20260710072110/https://www.montclair.edu/john-j-cali-school-of-music/about-the-cali-school/"
    ],
-   "moment": "piano"
+   "moment": "practice"
   },
   {
    "id": "sprague-field",

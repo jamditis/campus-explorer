@@ -71,23 +71,16 @@ export function createMoments(app) {
     }, () => { gone = true; end(); retire(bus, [], run ? [run] : []); });
   }
 
-  // ---- Cole Hall: the tower's bell, one strike as you arrive ----
-  function bell() {
-    const a = audio(); if (!a) return () => {};
-    let gone = false; play(a, 'bell', chain(a.ctx, a.out, 0.45), () => gone);
-    return () => { gone = true; }; // a stroke that sounds rings out
-  }
-
-  // ---- Chapin Hall: someone at the piano behind a window, by day ----
-  function piano() {
-    let bus = null, src = null, next = 0, gone = false;
+  // ---- Chapin Hall: students practise behind the windows, by day; an instrument, then singers, and so on ----
+  function practice() {
+    let bus = null, src = null, next = 0, gone = false, turn = Math.floor(2 * Math.random());
     return loop((a, now) => {
-      if (!a || now < next) return; // a paused context keeps its place in the piece
+      if (!a || now < next) return; // a paused context keeps its place in the recording
       const h = localHour();
       if (h < 9 || h >= 21) return; // practice rooms are quiet at night
-      bus ??= chain(a.ctx, a.out, 0.4, [['lowpass', 1800], ['highpass', 160]]); // through the glass
+      bus ??= chain(a.ctx, a.out, 0.4, [['lowpass', 2600], ['highpass', 160]]); // through the glass
       next = Infinity;
-      play(a, 'piano', bus, () => gone).then(s => { src = s; if (s) s.onended = () => { s.disconnect(); next = performance.now() + 5000 + 5000 * Math.random(); }; else next = performance.now() + 30000; });
+      play(a, ['practice', 'singers'][turn++ % 2], bus, () => gone).then(s => { src = s; if (s) s.onended = () => { s.disconnect(); next = performance.now() + 5000 + 5000 * Math.random(); }; else next = performance.now() + 30000; });
     }, () => { gone = true; retire(bus, [], src ? [src] : []); });
   }
 
@@ -139,12 +132,12 @@ export function createMoments(app) {
   }
 
   // ---- helpers ----
-  /** The hour on the device's clock in Montclair: the piano keeps real hours. */
+  /** The hour on the device's clock in Montclair: practice keeps real hours. */
   function localHour() {
     const h = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', hour: 'numeric', hourCycle: 'h23' }).format(new Date());
     return Number(h);
   }
 
-  const MOMENTS = { bell, piano, 'field-night': fieldNight, rink, hawk };
+  const MOMENTS = { practice, 'field-night': fieldNight, rink, hawk };
   return { start: f => MOMENTS[f.moment]?.(f) ?? (() => {}) };
 }

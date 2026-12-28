@@ -501,7 +501,7 @@ stateDiagram-v2
   stopped --> running: wanted again
 ```
 
-The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor loops are wanted. Calls run only in `playing`.
+The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor loops are wanted. Calls run only in `playing`, and so does the bell of Cole Hall (`bell`, `strokes` in `sound-math.js`): each tick compares the hour with the last look's; when a full hour in Montclair has passed within the last 5 s, the campus goes by the clock (`app.time.live`) and the visitor is not on the way to Newark, it strikes 1 to 12. The last look is kept at any other time too, so an hour that passed under a chosen time is not struck later.
 
 ## Pipeline
 

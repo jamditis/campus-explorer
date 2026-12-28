@@ -1,4 +1,4 @@
-// Places that answer a walker: a bell, a piano behind a window, the lights over the field at dusk
+// Places that answer a walker: practice behind a window, the lights over the field at dusk
 // (viewer/finds-moments.js), and the art on the lawns the tiles lack (viewer/finds-art.js). Met in walk mode only.
 // Loaded after the campus (app.js). Nothing runs while you are far from every place: the check waits for the
 // camera to move, and less often the farther the nearest place is. Data and sources: viewer/finds.json.

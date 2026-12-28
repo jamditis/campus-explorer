@@ -2,10 +2,11 @@
 
 The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`) plays loops and single calls cut from field
 recordings made by people with microphones. No sound is made in the browser. All recordings but one are free of
-copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, a
-work of the US government, or CC0. None of those needs a credit; they are credited here anyway. The hawk's call is under
+copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, or a
+work of the US government. None of those needs a credit; they are credited here anyway. The hawk's call is under
 CC BY 4.0, which asks for the credit that its row gives. Each licence was checked on the item's own page on the day the file
-was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-27 for all others.
+was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-28 for `practice` and
+`singers`, 2026-12-27 for all others.
 
 ## Loops
 
@@ -49,7 +50,8 @@ One file holds all takes of a name; `clips.json` says where each take is.
 | `roll` | thunder at a middle distance: National Park Service sound clip `nri-Thunder.mp3`, 2.2 to 28.2 s | National Park Service | https://www.nps.gov/subjects/sound/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `rumble` | thunder far off: National Park Service sound clip `yell-Thunderandbirds140704.mp3`, 8 to 28 s, 146 to 166 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `bell` | the last stroke of twelve of a college's bell tower: "Muhlenberg College, Allentown, PA - Haas Bell Tower from Parents' Plaza" (2014-12-03), file `HassBellTower.mp3`, 74.9 to 80.4 s | kc245683 | https://archive.org/details/aporee_26438_30528 | Public Domain Mark 1.0 |
-| `piano` | Johann Sebastian Bach, Goldberg Variations BWV 988, the aria's first half: "The Open Goldberg Variations" (2012-05-28), file `01 Aria.mp3`, 0.9 to 73.9 s | Kimiko Ishizaka | https://archive.org/details/OpenGoldbergVariations | CC0 1.0 |
+| `practice` | an instrument practised in a conservatory, heard on its stairs, two passages: "Vigo, Galicia, España - CONSERVATORY STAIRS" (2026-01-28), file `ESCALERAS20260428123628.flac`, 33 to 78 s and 82 to 130 s | jimena_cabrera | https://archive.org/details/aporee_71918_83986 | Public Domain Mark 1.0 |
+| `singers` | singers who rehearse before their exams, windows open: "Tirana Conservatory, Albania - Simultaneous rehearsals and sounds from outside" (2009-07-12), file `tiranaconservatory.mp3`, 41 to 79 s | Kathrin Grenzdörffer | https://archive.org/details/aporee_13789_16096 | Public Domain Mark 1.0 |
 | `hawk` | red-tailed hawk: "HAMBIO #3924: Red-tailed Hawk; Hairy Woodpecker; Wild Turkey @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3924.flac`, 15.35 to 17.05 s, 7.9 to 9.4 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3924 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `door` | an entrance's double door, three times open and three times shut: "Südviertel, Essen - essen, museum folkwang, entry, double door" (2014-04-26), file `MuseumFolkwangEingangDoopelturen.mp3`, 15.42 to 16.42 s, 23.38 to 24.48 s, 106.9 to 107.9 s, 16.6 to 17.6 s, 98.85 to 99.85 s, 111 to 112 s | Frank Schulte | https://archive.org/details/aporee_22827_26494 | Public Domain Mark 1.0 |
 

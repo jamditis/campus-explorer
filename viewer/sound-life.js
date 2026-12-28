@@ -1,14 +1,15 @@
 // What is heard now and then, each from its own place: birds in the trees near the visitor and at the ponds, geese
-// overhead, an owl at night (which and when: CALLS in sound-math.js), and the trains where they run. Loaded by sound.js
+// overhead, an owl at night (which and when: CALLS in sound-math.js), the trains where they run, and Cole Hall's bell at
+// each full hour. Loaded by sound.js
 // with the first start; everything goes through the way in for outdoor sounds, so walls dull it.
-import { callGap, callsNow, loudestTrain, pickCall, pondDistance, PONDS, TRAIN } from './sound-math.js';
+import { BELL, callGap, callsNow, loudestTrain, pickCall, pondDistance, PONDS, strokes, TRAIN } from './sound-math.js';
 import { pointAt } from './trains-math.js';
 import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 48], FAR = [40, 110]; // metres to a tree with a caller in it
 const STATION = { x: -25, z: -1075 }, ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
-const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5; // UNVERIFIED levels
+const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5, BELL_LEVEL = 0.9; // UNVERIFIED levels
 
 export function createSoundLife(app, bus) {
   const { ctx, clip } = bus, heard = [], rnd = (a, b) => a + (b - a) * Math.random();
@@ -107,8 +108,26 @@ export function createSoundLife(app, bus) {
     heard.push({ name: 'arrival', at: at.map(Math.round) });
   }
 
-  const tick = () => { if (!bus.playing) return; listen(); calls(); trains(); };
+  // ---- the bell of Cole Hall: at each full hour while the campus goes by the clock; a chosen time stands still ----
+  let looked = Date.now();
+  function bell() {
+    const now = Date.now(), n = app.time?.live && !app.away ? strokes(looked, now) : 0; looked = now;
+    if (n) strike(n).catch(e => console.warn('sound:', e));
+  }
+  async function strike(n) {
+    const { buf, takes: [[from, seconds]] } = await clip('bell'); if (!bus.playing) return;
+    const eye = app.camera.position, d = Math.hypot(BELL.at[0] - eye.x, BELL.at[1] - eye.y, BELL.at[2] - eye.z);
+    const g = ctx.createGain(), air = ctx.createBiquadFilter(), p = panner(...BELL.at, BELL.ref, BELL.rolloff), t = ctx.currentTime + 0.05;
+    g.gain.value = BELL_LEVEL; air.type = 'lowpass'; air.frequency.value = 16000 / (1 + d / 150); g.connect(air).connect(p).connect(bus.outside);
+    for (let i = 0; i < n; i++) {
+      const src = ctx.createBufferSource(); src.buffer = buf; src.connect(g); src.start(t + i * BELL.every, from, seconds);
+      src.onended = () => { src.disconnect(); if (i === n - 1) for (const k of [g, air, p]) k.disconnect(); };
+    }
+    heard.push({ name: 'bell', at: BELL.at.map(Math.round), strokes: n });
+  }
+
+  const tick = () => { if (!bus.playing) return; listen(); calls(); trains(); bell(); };
   app.on('camera', () => { if (bus.playing) listen(); });
   setInterval(tick, TICK_MS);
-  return { heard, call: name => { const c = callsNow({ day: 172, elevation: 20, height: 2 }).find(k => k.name === name); return c && call(c); } };
+  return { heard, strike, call: name => { const c = callsNow({ day: 172, elevation: 20, height: 2 }).find(k => k.name === name); return c && call(c); } };
 }
