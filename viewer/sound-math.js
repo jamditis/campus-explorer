@@ -1,6 +1,7 @@
 // Pure. The ambient sound: which loops are heard and how loud, by season, sun, height and place; the single calls; what
 // walls do to the sound outside. viewer/sound.js, sound-life.js and sound-walk.js play it;
 // docs/VIEWER.md "Ambient sound" explains the mix.
+import { zonedParts } from './sun.js';
 
 /** The loops in viewer/sound/ that play outdoors. Which of them are heard follows the season, the sun and the place. */
 export const OUTDOORS = ['birds', 'spring', 'cicadas', 'insects', 'crickets', 'peepers', 'winter', 'leaves', 'dry', 'traffic', 'wind'];
@@ -180,6 +181,21 @@ export function joinSeam(data, { start, end }, n = 256) {
 }
 
 // ---- the trains ----
+/**
+ * The bell in the south gable of Susan A. Cole Hall (blender/scripted/coleexterior/front.json `bell`): it strikes the
+ * hour, one stroke for each. `every`: seconds between two strokes; `ref`, `rolloff`: how it falls off with distance (a
+ * panner's inverse law), so that it carries over the campus. That it strikes, and how often, is the maintainer's word;
+ * the stroke and its pace are those of the bell tower in the recording (viewer/sound/CREDITS.md), and the reach is set by
+ * eye: UNVERIFIED for Cole Hall.
+ */
+export const BELL = { at: [-116.4, 149.8, 108.5], every: 3, ref: 50, rolloff: 0.9 };
+const HOUR_MS = 3600000, LATE_MS = 5000;
+/** Strokes due at `now` (ms) when the last look was at `last`: 1 to 12 just after a full hour in Montclair, else 0. */
+export function strokes(last, now) {
+  if (Math.floor(last / HOUR_MS) === Math.floor(now / HOUR_MS) || now % HOUR_MS > LATE_MS) return 0;
+  return zonedParts(new Date(now)).hour % 12 || 12;
+}
+
 export const TRAIN = { m: 900, ref: 22, rolloff: 1.15 }; // heard to here; how its sound falls off with distance (a panner's inverse law)
 /**
  * The train that is heard rolling, of `trains` ({ speed in m/s, d: metres away }): the loudest one, and how loud it is at

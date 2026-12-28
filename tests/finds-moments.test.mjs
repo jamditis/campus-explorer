@@ -20,7 +20,7 @@ const soon = () => new Promise(r => setImmediate(r)), at = moment => ({ id: mome
 
 test('each moment plays its own recording, and none before the sound is on', async t => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-27T17:00:00Z') }); // noon in Montclair
-  for (const moment of ['bell', 'piano', 'hawk']) {
+  for (const moment of ['hawk']) {
     const s = stage(), stop = s.moments.start(at(moment)); await soon(); assert.deepEqual(s.played.map(p => p.buffer), [moment]); stop();
     const off = stage(); off.sound.state = 'off'; const end = off.moments.start(at(moment)); await soon(); assert.deepEqual(off.played, [], `${moment} with the sound off`); end();
   }
@@ -38,12 +38,19 @@ test('a loop that comes when the walker has left does not run on', async t => {
   t.mock.timers.enable({ apis: ['setInterval', 'setTimeout'] });
   const s = stage(), stop = s.moments.start(at('rink')); stop(); await soon(); assert.ok(s.loops[0].stopped);
 });
-test('nobody is at the piano at night', async t => {
-  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-28T04:00:00Z') });
-  const s = stage(), stop = s.moments.start(at('piano')); await soon(); assert.deepEqual(s.played, []); stop();
+test('by day an instrument and singers practise at Chapin Hall, one after the other with a pause', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-27T17:00:00Z') }); let now = 0; t.mock.method(performance, 'now', () => now);
+  const s = stage(), stop = s.moments.start(at('practice')), step = async ms => { now += ms; t.mock.timers.tick(250); await soon(); }; await soon();
+  assert.equal(s.played.length, 1); await step(20000); assert.equal(s.played.length, 1, 'one at a time');
+  s.played[0].onended(); await step(4000); assert.equal(s.played.length, 1, 'a pause'); await step(7000); assert.equal(s.played.length, 2);
+  assert.deepEqual(s.played.map(p => p.buffer).sort(), ['practice', 'singers']); stop();
 });
-test('a stroke or a call whose recording comes when the walker has left is not heard', async () => {
-  for (const moment of ['bell', 'hawk']) {
+test('nobody practises at night', async t => {
+  t.mock.timers.enable({ apis: ['setInterval', 'setTimeout', 'Date'], now: Date.parse('2026-12-28T04:00:00Z') });
+  const s = stage(), stop = s.moments.start(at('practice')); await soon(); assert.deepEqual(s.played, []); stop();
+});
+test('a call whose recording comes when the walker has left is not heard', async () => {
+  for (const moment of ['hawk']) {
     let there; const s = stage(-10, { late: new Promise(r => { there = r; }) }), stop = s.moments.start(at(moment)); stop(); there(); await soon(); assert.deepEqual(s.played, [], moment);
   }
 });

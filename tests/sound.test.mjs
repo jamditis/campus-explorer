@@ -85,7 +85,7 @@ test('every loop and clip is there in both formats, and every call has takes ins
   const dir = new URL('../viewer/sound/', import.meta.url), clips = JSON.parse(readFileSync(new URL('clips.json', dir)));
   for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) for (const ext of ['webm', 'm4a']) assert.ok(existsSync(new URL(`${name}.${ext}`, dir)), `${name}.${ext}`);
   for (const c of CALLS) assert.ok(clips[c.name]?.length && clips[c.name].every(([a, s]) => a > 0 && s > 0.5), c.name);
-  for (const name of ['thunder', 'roll', 'rumble', 'bell', 'piano', 'hawk', 'arrival']) assert.ok(clips[name]?.length, name);
+  for (const name of ['thunder', 'roll', 'rumble', 'bell', 'practice', 'singers', 'hawk', 'arrival']) assert.ok(clips[name]?.length, name);
   assert.equal(clips.door.length % 2, 0, 'as many doors that open as doors that shut');
   const credits = readFileSync(new URL('CREDITS.md', dir), 'utf8');
   for (const name of [...LAYERS, 'train', 'rain', 'crowd', 'rink', ...Object.keys(clips)]) assert.ok(credits.includes('`' + name + '`'), `${name} has its source in CREDITS.md`);

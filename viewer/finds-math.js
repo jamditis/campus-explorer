@@ -7,7 +7,7 @@ export const LEAVE = 1.4;
 /** ...but no more than this many metres past its radius: a wide find's moment does not follow the walker 30 m on. */
 export const LEAVE_MAX = 12;
 /** The moments finds.js knows how to make. */
-export const MOMENTS = ['bell', 'hawk', 'piano', 'field-night', 'rink'];
+export const MOMENTS = ['hawk', 'practice', 'field-night', 'rink'];
 
 /** The places of finds.json that answer a walker: an id, a spot on the ground, a radius and a moment finds.js knows. */
 export function parseFinds(json) {

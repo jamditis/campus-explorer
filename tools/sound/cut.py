@@ -139,14 +139,19 @@ CLIPS = {
         8,
         (0.1, 0.4),
     ),
-    "piano": (
-        IA
-        + "OpenGoldbergVariations/Kimiko%20Ishizaka%20-%20J.S.%20Bach-%20-Open-%20Goldberg"
-        + "%20Variations%2C%20BWV%20988%20%28Piano%29%20-%2001%20Aria.mp3",
-        [(0.9, 73.0)],
-        (60, None),
+    "practice": (
+        IA + "aporee_71918_83986/ESCALERAS20260428123628.flac",
+        [(33.0, 45.0), (82.0, 48.0)],
+        (160, 5000),
         None,
-        (0.03, 1.0),
+        (1.0, 2.0),
+    ),
+    "singers": (
+        IA + "aporee_13789_16096/tiranaconservatory.mp3",
+        [(41.0, 38.0)],
+        (200, 5000),
+        None,
+        (1.0, 2.0),
     ),
     "door": (
         IA + "aporee_22827_26494/MuseumFolkwangEingangDoopelturen.mp3",
