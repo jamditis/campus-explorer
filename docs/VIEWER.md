@@ -149,9 +149,10 @@ viewer/hud.js       Compass, scale bar, minimap; the position readout in the inf
 viewer/map-picture.js The minimap's pictures: the model from above, toned as the canvas is, its pixels read back without a wait
 viewer/labels.js    Place labels drawn over the 3D view
 viewer/measure.js   Distance and height measuring tool
-viewer/sound.js     Ambient sound: opt-in loops of birds, insects, traffic and wind, mixed by the sun, height and streets
-viewer/sound-math.js Pure. The ambient mix: layer gains, distance to the nearest street, loop bounds
-viewer/sound/       The loops (Opus in WebM, AAC in M4A) and CREDITS.md (sources, licences, how they are cut)
+viewer/sound.js     Ambient sound: opt-in recordings of birds, insects, traffic and wind, mixed by the sun, height and streets
+viewer/sound-bed.js One recording that runs on in passages picked at random, so nothing repeats
+viewer/sound-math.js Pure. The ambient mix: layer gains and their swells, passages, rain, distance to the nearest street
+viewer/sound/       The recordings (Opus in WebM, AAC in M4A) and CREDITS.md (sources, licences, how they are cut)
 viewer/ui.js        Panel wiring, search box, keyboard shortcuts, help, toasts, share link
 tests/              node --test unit tests for the pure modules
 tools/viewer-test/  Headless browser smoke test and the screenshot tool (shots.mjs)
@@ -1208,7 +1209,8 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   York, whose red lights pulse with the frames that are drawn. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still
   change. Lightning is left out with reduced motion; its flashes are 7 s or more apart, two pulses at most.
 - **Sound** (`viewer/weather-sound.js`): recordings of rain, of a near strike, of thunder at a middle distance and far off, through the ambient sound's gain, so silent until
-  that is on, and as loud as the weather is then. Thunder comes with the speed of sound, up to 50 s after its flash; a cut to other weather, or the speaker going off,
+  that is on, and as loud as the weather is then. `rainMix` (`viewer/sound-math.js`) mixes four recordings of rain: soft rain on leaves (`rain`), single drops, most under a tree within 7 m
+  (`drops`), a heavy shower (`downpour`), and rain on the window of the room the walker is in (`pane`). The rain swells and falls without a pattern, so steady rain turns into a shower and back; how much is UNVERIFIED. Thunder comes with the speed of sound, up to 50 s after its flash; a cut to other weather, or the speaker going off,
   takes back what is on its way (`hush`). Birds, insects and traffic give way (`STATES` `birdS`, `bugS`, `roadS`, `windS`).
 
 ## View owner
@@ -1442,11 +1444,11 @@ synthesised, and the walker's steps make no sound (Joe, 27 December 2026, [recor
 the modules to the first). Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
 low-pass filter and a gain that stand for the walls, and what sounds in the room through `inside`.
 
-**Loops** (field recordings, `viewer/sound/CREDITS.md`). `layerGains` in `viewer/sound-math.js` sets each
-loop's gain from the day of the year, the sun, the height and the place; `season` holds the days (UNVERIFIED, set from
+**Beds** (field recordings, `viewer/sound/CREDITS.md`). `layerGains` in `viewer/sound-math.js` sets each
+bed's gain from the day of the year, the sun, the height and the place; `season` holds the days (UNVERIFIED, set from
 what these animals do in New Jersey, not measured on the campus):
 
-| Loop | When |
+| Bed | When |
 |---|---|
 | `spring`, `birds`, `winter` | by day; most at sunrise (`birds`); April and May, spring to autumn, November to March |
 | `cicadas` | July to September, most in the heat of the afternoon |
@@ -1455,15 +1457,31 @@ what these animals do in New Jersey, not measured on the campus):
 | `leaves`, `dry` | trees in leaf; dry leaves in autumn; more in wind |
 | `traffic` | a faint hum everywhere that rises within about 100 m of a street (`viewer/paths.json`), half as loud at night |
 | `wind` | under everything, louder high up |
-| `hall`, `lobby` | indoors, while the buildings are open; the crowd only in a large room, fewer at weekends |
+| `room`, `vent` | indoors: the air of a large empty hall, the ventilation of a small room (`indoorGains`) |
 
 Animals fade as the camera rises, full at 40 m over the ground and gone at 400 m. The weather's shares apply on top.
-A loop is fetched the first time its gain is over 0.005 and stops 12 s after it falls under that. It plays twice, half
-its length apart, to the left and to the right.
+A bed is fetched the first time its gain is over 0.005, stops 12 s after it falls under that, and leaves the memory after 2
+minutes more.
 
-**Single calls** (`viewer/sound-life.js`): a robin, a song sparrow, a jay, a crow, a flicker, a killdeer, red-winged
+**No people without people.** The buildings stand empty, so nobody is heard in them: no voices, no steps, no busy hall (Joe,
+28 December 2026, [recorded in #NNN](https://github.com/jamditis/campus-explorer/pull/NNN)). The crowd at Sprague Field at dusk, the match in the ice arena and the practice at
+Chapin Hall belong to "Finds".
+
+**No loops to the ear.** `viewer/sound-bed.js` plays each recording as two voices, to the left and to the right. Each voice plays
+passages of up to 16 s from random places (`passage`), each 3 % faster or slower at most, faded one into the next with equal
+power; six seconds are always laid out ahead. On top of that each bed's gain swells and falls by itself (`breath`), by 1 to 7 dB over
+9 to 24 s, and the leaves with the wind.
+
+**The mix.** Every bed file is equally loud (-23 LUFS), so the gains in `layerGains` alone set the balance. The master goes through
+one gentle compressor (`GLUE`): thunder or a near call pushes the rest down a little and nothing clips; `TRIM` takes its make-up gain
+back. Measured with the real modules in an offline audio context, 40 to 100 s for each scene: a spring dawn -24 LUFS, a July afternoon -24,
+a summer night -26, a winter day -27, rain -26, a storm -21, the College's lobby -35, an office -37, each within about 2 dB
+from one visit to the next.
+
+**Single calls** (`viewer/sound-life.js`): a robin, a song sparrow, a wren, a nuthatch, a woodpecker, a jay, crows, a flicker, a killdeer, red-winged
 blackbirds at the ponds, geese overhead, an owl on winter nights. `callsNow` lists what can be heard now and `callGap`
-says when the next comes. A call comes from a real tree near the visitor (`app.treesNear`) through a panner, so it has a
+says when the next comes. A bird sings on from the same tree for a few calls (`bout`), never the same take twice in a row, some loud and
+some soft. A call comes from a real tree near the visitor (`app.treesNear`) through a panner, so it has a
 direction and a distance. The nearest running train within 900 m is heard from where it is, and one that slows into the
 station with its bell and brakes.
 
@@ -1487,9 +1505,8 @@ The gains follow the sun and the date of the time shown, so the film's clock mov
 a camera move (at most four times a second, and once a second while the sound plays so the last move counts; the height
 over the orbit target in orbit, eye height in walk, and over the built collision under the camera, twice a second, in
 fly) and on a new sun position, and glide to the new value. The browser loads one format: Opus in WebM where it plays it,
-else AAC (Safari on iOS); if decoding the Opus file fails it falls back to AAC. Each loop repeats between `loopBounds`,
-which skips the silence an encoder adds at either end, and `joinSeam` ramps its last 256 samples to meet its first (no
-click at the join).
+else AAC (Safari on iOS); if decoding the Opus file fails it falls back to AAC. The passages stay inside `loopBounds`,
+which skips the silence an encoder adds at either end.
 
 Autoplay rules: the AudioContext is created only on a tap or key. With the saved choice on, the sound starts at
 the first tap or key on the page. A hidden tab, a low battery (the sway rule), and a browser interruption (a phone

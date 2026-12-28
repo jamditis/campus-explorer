@@ -3,10 +3,10 @@
 // docs/VIEWER.md "Ambient sound" explains the mix.
 import { zonedParts } from './sun.js';
 
-/** The loops in viewer/sound/ that play outdoors. Which of them are heard follows the season, the sun and the place. */
+/** The recordings in viewer/sound/ that run on outdoors. Which of them are heard follows the season, the sun and the place. */
 export const OUTDOORS = ['birds', 'spring', 'cicadas', 'insects', 'crickets', 'peepers', 'winter', 'leaves', 'dry', 'traffic', 'wind'];
-/** The loops heard inside a building. */
-export const INDOORS = ['hall', 'lobby'];
+/** The quiet of a building that nobody is in: the air of a large room, and a vent. */
+export const INDOORS = ['room', 'vent'];
 export const LAYERS = [...OUTDOORS, ...INDOORS];
 /** The two ponds west of Lot 45 (blender/scripted/ponds), in viewer x, z. */
 export const PONDS = [[-345, -1315], [-442, -1227]];
@@ -77,30 +77,76 @@ export function layerGains({ elevation, height, road, day = 172, pond = Infinity
   const chorus = 0.6 + 0.4 * (1 - smoothstep(6, 30, elevation)); // birds sing most round sunrise and sunset
   const pool = Math.min(1, 70 / Math.max(70, isFinite(pond) ? pond : 1e6)) ** 1.5;
   return {
-    birds: 0.55 * light * ground * chorus * (0.3 * season(day, 60, 90, 285, 320) + 0.7 * season(day, 85, 115, 190, 220)),
-    spring: 0.34 * light * ground * season(day, 72, 90, 122, 138),
+    birds: 0.5 * light * ground * chorus * (0.3 * season(day, 60, 90, 285, 320) + 0.7 * season(day, 85, 115, 190, 220)),
+    spring: 0.42 * light * ground * season(day, 72, 90, 122, 138),
     cicadas: 0.3 * smoothstep(8, 25, elevation) * ground * season(day, 185, 200, 245, 268),
-    insects: 0.42 * dark * ground * season(day, 150, 180, 272, 300),
+    insects: 0.38 * dark * ground * season(day, 150, 180, 272, 300),
     crickets: 0.2 * dark * ground * season(day, 203, 218, 265, 288),
-    peepers: 0.5 * dark * ground * season(day, 70, 84, 128, 145) * (0.05 + 0.95 * pool),
-    winter: 0.26 * light * ground * season(day, 310, 340, 425, 445),
-    leaves: 0.15 * ground * season(day, 112, 135, 295, 322),
+    peepers: 0.6 * dark * ground * season(day, 70, 84, 128, 145) * (0.05 + 0.95 * pool),
+    winter: 0.2 * light * ground * season(day, 310, 340, 425, 445),
+    leaves: 0.14 * ground * season(day, 112, 135, 295, 322),
     dry: 0.13 * ground * season(day, 288, 305, 335, 356),
-    traffic: (0.05 + 0.45 * near) * (0.5 + 0.5 * light),
-    wind: 0.16 + 0.3 * smoothstep(30, 500, h),
+    traffic: (0.06 + 0.24 * near) * (0.5 + 0.5 * light),
+    wind: 0.14 + 0.3 * smoothstep(30, 500, h),
   };
 }
 
 /**
- * Gain of the layers inside. People are heard in the hours
- * when the buildings are open: far off in every room, close by in a lobby. UNVERIFIED levels.
- * @param {{ indoors: boolean, area?: number, hour?: number, weekday?: number }} at floor area of the room in square
- *   metres, hour of the day, day of the week (0: Sunday)
+ * Gain of the layers inside: only the air of the building. The buildings of the model are empty, so nobody is heard in
+ * them. A large room has more air, a small one more of the vent. UNVERIFIED levels.
+ * @param {{ indoors: boolean, area?: number }} at floor area of the room in square metres
  */
-export function indoorGains({ indoors, area = 0, hour = 12, weekday = 1 }) {
-  if (!indoors) return { hall: 0, lobby: 0 };
-  const busy = smoothstep(7, 9.5, hour) * (1 - smoothstep(20, 22.5, hour)) * (weekday === 0 || weekday === 6 ? 0.35 : 1);
-  return { hall: 0.05 + 0.3 * busy, lobby: 0.34 * busy * smoothstep(60, 220, area) };
+export function indoorGains({ indoors, area = 0 }) {
+  if (!indoors) return { room: 0, vent: 0 };
+  const large = smoothstep(20, 200, area);
+  return { room: 0.05 + 0.08 * large, vent: 0.07 - 0.03 * large };
+}
+
+// ---- nothing outdoors stands still: every layer swells and falls on its own, and what the wind moves does so together ----
+/** Slow, even noise from -1 to 1: a new value each second of `t`, smooth between them, the same for the same `seed`. */
+export function waver(t, seed) {
+  const at = n => { const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453; return 2 * (x - Math.floor(x)) - 1; };
+  const n = Math.floor(t), k = smoothstep(0, 1, t - n);
+  return at(n) * (1 - k) + at(n + 1) * k;
+}
+/** Of each layer: decibels up and down, seconds from one swell to the next, and which noise. UNVERIFIED. */
+const BREATH = {
+  wind: [6, 9, 1], leaves: [7, 9, 1], dry: [7, 9, 1], birds: [3, 14, 2], spring: [3, 17, 3], winter: [4, 19, 4], cicadas: [6, 21, 5],
+  insects: [2.5, 16, 6], crickets: [2.5, 13, 7], peepers: [4, 24, 8], traffic: [5, 12, 9], room: [1, 15, 10], vent: [1, 23, 11],
+};
+/** The share of the layer `name` at `t` seconds: round 1. */
+export function breath(name, t) {
+  const [db, seconds, seed] = BREATH[name];
+  return 10 ** (db * waver(t / seconds, seed) / 20);
+}
+
+/**
+ * The passage of a recording of `length` seconds to play next: [from, seconds]. It is 35 to 65 % of the recording and at
+ * most 16 s long, and never starts near the place where the last one, `before`, did. `r` and `q` from 0 to 1.
+ */
+export function passage(length, before, r, q) {
+  const seconds = Math.min(16, length * (0.35 + 0.3 * q)), room = length - seconds;
+  if (before == null) return [r * room, seconds];
+  const apart = 0.2 * room, left = Math.max(0, before - apart), right = Math.max(0, room - before - apart), at = r * (left + right);
+  return [at < left ? at : Math.min(room, at - left + before + apart), seconds];
+}
+
+/**
+ * The rain: soft rain on leaves, single drops near the ear, and the heavy shower that comes only when it falls hard. It
+ * swells and falls with `sway` (-1 to 1). Under a roof the drops are farther off; in a room they tap on the windows
+ * (`pane`), and the walls dull the rest (sound.js). UNVERIFIED levels.
+ * @param {{ level: number, sway?: number, height?: number, trees?: boolean, roof?: boolean, indoors?: boolean }} at the weather's rainS,
+ *   camera height over the ground, whether a tree stands over the visitor
+ */
+export function rainMix({ level, sway = 0, height = 2, trees = false, roof = false, indoors = false }) {
+  const fall = Math.max(0, level) * (1 + 0.75 * sway), heavy = smoothstep(0.95, 1.8, fall), near = 1 - smoothstep(8, 60, height);
+  const under = roof ? 0.6 : 1;
+  return {
+    rain: 0.32 * Math.min(1.3, fall) * (1 - 0.35 * heavy) * under,
+    drops: 0.42 * Math.min(1, fall) * near * (trees ? 1 : 0.4) * (1 - 0.5 * heavy) * (roof ? 0.4 : 1),
+    downpour: 0.5 * heavy * under,
+    pane: indoors ? 0.13 * Math.min(1.3, fall) : 0,
+  };
 }
 
 /**
@@ -122,18 +168,23 @@ export function roomSize(walls) {
 
 /**
  * Single calls, each from a place of its own: `days` as in season(), `sun` the elevations between which it is heard,
- * `often` its weight among the calls of the moment, `where` it sits. UNVERIFIED days and weights.
+ * `often` its weight among the calls of the moment, `where` it sits, `bout` how often at most it calls again from the same
+ * tree. UNVERIFIED days and weights.
  */
 export const CALLS = [
-  { name: 'robin', days: [68, 85, 200, 225], sun: [-7, 40], often: 1.2, where: 'tree', gain: 0.8 },
-  { name: 'sparrow', days: [275, 295, 485, 498], sun: [-5, 60], often: 0.5, where: 'tree', gain: 0.6 },
-  { name: 'jay', days: [-60, -30, 400, 430], sun: [0, 90], often: 0.6, where: 'tree', gain: 0.9 },
-  { name: 'crow', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.6, where: 'far tree', gain: 1 },
+  { name: 'robin', days: [68, 85, 200, 225], sun: [-7, 40], often: 1.2, where: 'tree', gain: 0.8, bout: 4 },
+  { name: 'sparrow', days: [275, 295, 485, 498], sun: [-5, 60], often: 0.3, where: 'tree', gain: 0.6, bout: 3 },
+  { name: 'jay', days: [-60, -30, 400, 430], sun: [0, 90], often: 0.35, where: 'tree', gain: 0.8, bout: 1 },
+  { name: 'crow', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.3, where: 'far tree', gain: 1, bout: 2 },
+  { name: 'crows', days: [-60, -30, 400, 430], sun: [-4, 90], often: 0.2, where: 'far tree', gain: 0.9 },
+  { name: 'wren', days: [-60, -30, 400, 430], sun: [-4, 50], often: 0.3, where: 'tree', gain: 0.6, bout: 4 },
+  { name: 'nuthatch', days: [-60, -30, 400, 430], sun: [2, 60], often: 0.3, where: 'tree', gain: 0.45, bout: 2 },
+  { name: 'woodpecker', days: [-60, -30, 400, 430], sun: [2, 90], often: 0.2, where: 'tree', gain: 0.45 },
   { name: 'flicker', days: [75, 90, 170, 200], sun: [2, 90], often: 0.4, where: 'tree', gain: 0.7 },
   { name: 'killdeer', days: [70, 85, 190, 215], sun: [-4, 90], often: 0.25, where: 'sky', gain: 0.7 },
   { name: 'geese', days: [-60, -30, 400, 430], sun: [-6, 90], often: 0.18, where: 'sky', gain: 1 },
-  { name: 'redwing', days: [62, 75, 180, 205], sun: [-3, 90], often: 1.5, where: 'pond', gain: 0.9 },
-  { name: 'owl', days: [285, 310, 420, 445], sun: [-90, -9], often: 0.5, where: 'far tree', gain: 1.4 },
+  { name: 'redwing', days: [62, 75, 180, 205], sun: [-3, 90], often: 1.5, where: 'pond', gain: 0.9, bout: 3 },
+  { name: 'owl', days: [285, 310, 420, 445], sun: [-90, -9], often: 0.5, where: 'far tree', gain: 1.4, bout: 2 },
 ];
 
 /** The calls to be heard now, with their weight: none from high up, in heavy rain or snow, or behind walls. */
@@ -153,11 +204,11 @@ export function pickCall(calls, r) {
 }
 
 /** Seconds until the next call: short on a spring morning, long in winter and at night. `r` from 0 to 1. */
-export const callGap = (calls, r) => (0.5 + r) * Math.min(45, 16 / Math.max(0.1, calls.reduce((a, c) => a + c.weight, 0)));
+export const callGap = (calls, r) => (0.5 + r) * Math.min(45, 28 / Math.max(0.1, calls.reduce((a, c) => a + c.weight, 0)));
 
 /**
- * The part of a decoded loop to repeat: skips the silent samples an encoder adds at either end (AAC priming,
- * Opus padding), up to `max` samples each side, so the loop has no gap.
+ * The part of a decoded recording to use: skips the silent samples an encoder adds at either end (AAC priming,
+ * Opus padding), up to `max` samples each side.
  * @param {Float32Array} data one channel
  * @returns {{ start: number, end: number }} sample indices, end exclusive
  */
@@ -166,18 +217,6 @@ export function loopBounds(data, max = 4096, floor = 1e-4) {
   while (start < max && start < end - 1 && Math.abs(data[start]) < floor) start++;
   while (data.length - end < max && end > start + 1 && Math.abs(data[end - 1]) < floor) end--;
   return { start, end };
-}
-
-/**
- * Join the loop's end to its start: ramps the last `n` samples so the last one meets the first, which removes the
- * click a lossy codec leaves at the edges of a file. Changes `data` in place.
- * @param {Float32Array} data one channel
- * @param {{ start: number, end: number }} bounds from loopBounds
- */
-export function joinSeam(data, { start, end }, n = 256) {
-  n = Math.min(n, end - start);
-  const delta = data[start] - data[end - 1];
-  for (let k = 0; k < n; k++) data[end - n + k] += delta * (k + 1) / n;
 }
 
 // ---- the trains ----

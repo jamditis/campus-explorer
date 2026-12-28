@@ -1,10 +1,11 @@
-"""Cut the viewer's sound files (viewer/sound/) from public-domain recordings.
+"""Cut the viewer's sound files (viewer/sound/) from field recordings.
 
     python tools/sound/cut.py --src DIR [--only NAME ...]
 
 `DIR` keeps the downloaded recordings and stays outside the repository. Each entry of `BEDS` becomes
-a seamless mono loop, each entry of `CLIPS` a file with one or more takes and their places in
-`viewer/sound/clips.json`. The sources and their licences are in viewer/sound/CREDITS.md.
+a mono stretch of steady sound that `viewer/sound-bed.js` plays in passages, each entry of `CLIPS` a
+file with one or more takes and their places in `viewer/sound/clips.json`. The sources and their
+licences are in viewer/sound/CREDITS.md.
 Needs ffmpeg (libopus), numpy and scipy.
 """
 
@@ -15,52 +16,106 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
-from scipy.signal import butter, istft, sosfiltfilt, stft
+from scipy.ndimage import maximum_filter1d, uniform_filter1d
+from scipy.signal import butter, istft, lfilter, sosfiltfilt, stft
 
 RATE = 48000
 OUT = Path(__file__).resolve().parents[2] / "viewer" / "sound"
-FADE = 3.0  # seconds of cross-fade that make a loop seamless
+LOUDNESS = -23.0  # LUFS of every bed
+CEILING = -2.0  # dBFS of the highest peak of a bed
+CREST = (
+    17.0,
+    14.0,
+    11.0,
+)  # dB that a sudden noise may stand over the sound round it, first try first
+SHELF = [1.0, -1.69065929318241, 0.73248077421585]  # of the loudness filter, at 48 kHz
 GAP = 0.15  # silence round each take of a clip: a codec's delay never cuts into one
 IA = "https://archive.org/download/"
 NPS = "https://www.nps.gov/nps-audiovideo/legacy/mp3/"
+HB = IA + "ecolore-hamont-bioacoustic-observation-{0}/hamont-bioacoustic-observation-{0}.flac"
 
-# name: (source, from second, loop length, (high-pass, low-pass) in Hz, kbit/s)
+# name: (source, from second, length, (high-pass, low-pass) in Hz, kbit/s)
 BEDS = {
-    "spring": (IA + "aporee_50393_57477/PondLife.flac", 35.4, 37.0, (2200, None), 24),
-    "cicadas": (IA + "aporee_61614_70865/STE00320230913210415.flac", 20.0, 22.0, (3300, None), 24),
+    "birds": (IA + "aporee_72177_84281/081626OldTownRoadExt.mp3", 38.5, 62.0, (1800, 12000), 32),
+    "insects": (IA + "aporee_33186_38154/16082202mp3.mp3", 434.0, 40.0, (2000, 9000), 32),
+    "traffic": (IA + "aporee_48508_55214/birdswithdistantroad.flac", 25.0, 45.0, (90, 1500), 24),
+    "wind": (
+        IA + "nps-yell-sounds-soundscapes/03-Soundscape---Lower-Geyser-Basin-Strong-Wind.mp3",
+        150.0,
+        60.0,
+        (80, 4000),
+        24,
+    ),
+    "spring": (IA + "aporee_50393_57477/PondLife.flac", 20.0, 60.0, (2200, 12000), 32),
+    "cicadas": (
+        IA + "aporee_61614_70865/STE00320230913210415.flac",
+        8.0,
+        45.0,
+        (3300, 9000),
+        32,
+    ),
     "crickets": (
         IA + "aporee_63701_73371/1071ABNEWYORKcicadasandsirenson230904labourdayat0230.flac",
         9.5,
-        24.0,
-        (2700, None),
-        24,
+        36.0,
+        (2700, 9000),
+        32,
     ),
-    "peepers": (IA + "aporee_27503_31706/03Track3leospeepers.mp3", 25.2, 13.6, (700, None), 24),
+    "peepers": (IA + "aporee_27503_31706/03Track3leospeepers.mp3", 8.0, 34.0, (700, 7000), 32),
     "winter": (
         IA + "aporee_27276_31427/VassarFarm1230Feb222015FreshSnowSunnyAfternoon.mp3",
-        19.5,
-        34.0,
-        (900, None),
-        24,
+        3.0,
+        58.0,
+        (900, 8000),
+        32,
     ),
     "leaves": (
         IA + "aporee_37709_43165/HPChouposdacharcadavinha21ago17.mp3",
-        62.5,
-        20.0,
-        (500, None),
+        62.0,
+        35.0,
+        (450, 9000),
+        32,
+    ),
+    "dry": (IA + "aporee_16988_19781/lapai1450.mp3", 62.0, 45.0, (900, 10000), 32),
+    "room": (
+        IA + "aporee_70256_81861/AmsterdamFilmacademyStaircaseBinaural.wav",
+        1.5,
+        31.0,
+        (70, 3000),
         24,
     ),
-    "dry": (IA + "aporee_16988_19781/lapai1450.mp3", 10.0, 22.0, (1100, None), 24),
-    "hall": (IA + "aporee_39541_45194/ZOOM230001.flac", 25.5, 36.0, (120, 7000), 24),
-    "lobby": (
-        IA + "aporee_16652_30316/CAgalleriaAcapellaholidayconcertintermission.flac",
-        72.0,
-        28.0,
-        (150, 7000),
+    "vent": (
+        IA + "aporee_21178_24604/ClujHotelTranssylvaniaZimmerVentilation.mp3",
+        64.0,
+        18.0,
+        (90, 3000),
         24,
     ),
     "train": (IA + "aporee_50783_57917/03Train3.mp3", 344.4, 5.6, (40, 1700), 24),
-    "rain": (IA + "aporee_58354_66946/HeavyRain20221003201957.mp3", 90.0, 30.0, (90, None), 32),
+    # soft rain on leaves, single drops under trees near the ear, a heavy shower, and rain on a
+    # window as it is heard in a room
+    "rain": (
+        IA + "aporee_58350_66941/Langelandsoundofrainonleaves.mp3",
+        44.0,
+        70.0,
+        (150, 8500),
+        48,
+    ),
+    "drops": (IA + "aporee_34166_39273/Oct27Rain112116857PM.mp3", 8.0, 60.0, (250, 8000), 48),
+    "downpour": (
+        IA + "aporee_58354_66946/HeavyRain20221003201957.mp3",
+        18.0,
+        50.0,
+        (90, 5500),
+        48,
+    ),
+    "pane": (
+        IA + "aporee_51783_60423/739UNIKRAKOWDekertaraindropsontheroofwindowglass2104030063.wav",
+        15.0,
+        60.0,
+        (120, 7000),
+        40,
+    ),
     "crowd": (
         IA + "aporee_65154_75249/football20240903162614.mp3",
         29.2,
@@ -125,6 +180,22 @@ CLIPS = {
         None,
         (2.0, 8.0),
     ),
+    "wren": (
+        HB.format(2234),
+        [(5.85, 1.4), (9.1, 1.4), (12.3, 1.5), (19.1, 2.0)],
+        (1900, 4200),
+        14,
+        (0.1, 0.3),
+    ),
+    "nuthatch": (
+        HB.format(3782),
+        [(8.2, 1.7), (21.6, 1.9), (25.9, 3.0)],
+        (1850, 2400),
+        12,
+        (0.1, 0.3),
+    ),
+    "woodpecker": (HB.format(3678), [(2.85, 1.5)], (5600, 8600), 10, (0.05, 0.2)),
+    "crows": (HB.format(1004), [(3.3, 4.1), (13.5, 2.4)], (1050, 2000), 12, (0.1, 0.4)),
     "bell": (
         IA + "aporee_26438_30528/HassBellTower.mp3",
         [(74.9, 5.5)],
@@ -133,7 +204,7 @@ CLIPS = {
         (0.03, 3.5),
     ),
     "hawk": (
-        IA + "ecolore-hamont-bioacoustic-observation-3924/hamont-bioacoustic-observation-3924.flac",
+        HB.format(3924),
         [(15.35, 1.7), (7.9, 1.5)],
         (1500, 8000),
         8,
@@ -207,28 +278,45 @@ def gate(x, floor_db):
     return istft(z * gain, RATE, nperseg=2048, noverlap=1536)[1][: len(x)]
 
 
-def level(x, target_db, window=None):
-    """`x` at `target_db` RMS (of its loudest `window` seconds when given), peaks under -1 dBFS."""
-    if window:
-        n = int(window * RATE)
-        power = np.convolve(x**2, np.ones(n) / n, mode="same").max()
-    else:
-        power = np.mean(x**2)
+def level(x, target_db, window):
+    """`x` at `target_db` RMS of its loudest `window` seconds, peaks under -1 dBFS."""
+    n = int(window * RATE)
+    power = np.convolve(x**2, np.ones(n) / n, mode="same").max()
     x = x * 10 ** (target_db / 20) / np.sqrt(power + 1e-12)
     return x * min(1, 10 ** (-1 / 20) / np.abs(x).max())
 
 
-def loop(x, length, fade):
-    """`x` as a seamless loop of `length` seconds.
+def loudness(x):
+    """The loudness of `x` in LUFS (ITU-R BS.1770-4), which follows the ear."""
+    y = lfilter([1.53512485958697, -2.69169618940638, 1.19839281085285], SHELF, x)
+    y = lfilter([1.0, -2.0, 1.0], [1.0, -1.99004745483398, 0.99007225036621], y)
+    size, step = int(0.4 * RATE), int(0.1 * RATE)
+    total = np.concatenate([[0.0], np.cumsum(y**2)])
+    at = np.arange(0, max(1, len(y) - size), step)
+    power = (total[np.minimum(at + size, len(y))] - total[at]) / size
+    power = power[power > 10 ** ((-70 + 0.691) / 10)]
+    if not len(power):
+        return -np.inf
+    return -0.691 + 10 * np.log10(power[power > power.mean() / 10].mean())
 
-    What follows its end fades into its start (equal power).
-    """
-    n, k = int(length * RATE), int(fade * RATE)
-    out = x[:n].copy()
-    t = np.linspace(0, np.pi / 2, k)
-    tail = x[n : n + k]
-    out[:k] = out[:k] * np.sin(t) + tail * np.cos(t)
-    return out
+
+def tame(x, crest_db):
+    """`x` with its sudden peaks at most `crest_db` over the sound round them."""
+    round_it = np.sqrt(np.maximum(0, uniform_filter1d(x**2, RATE // 2)) + 1e-12)
+    over = np.abs(x) / (round_it * 10 ** (crest_db / 20))
+    gain = 1 / np.maximum(1, maximum_filter1d(over, int(0.006 * RATE)))
+    smooth = np.hanning(int(0.006 * RATE))
+    return x * np.convolve(gain, smooth / smooth.sum(), mode="same")
+
+
+def master(x):
+    """A bed as loud as every other, its sudden peaks tamed until they stay under the ceiling."""
+    for crest in CREST:
+        y = tame(x, crest)
+        y = y * 10 ** ((LOUDNESS - loudness(y)) / 20)
+        if np.abs(y).max() <= 10 ** (CEILING / 20):
+            break
+    return y * min(1, 10 ** (CEILING / 20) / np.abs(y).max())
 
 
 def edges(x, fade_in=0.03, fade_out=0.03):
@@ -287,9 +375,8 @@ def main():
     wanted = args.only or [*BEDS, *CLIPS]
     for name in (n for n in BEDS if n in wanted):
         url, start, length, cut, kbit = BEDS[name]
-        fade = min(FADE, length / 4)
-        x = band(read(fetch(url, args.src), start, length + fade + 0.1), *cut)
-        write(name, level(loop(x, length, fade), -20), kbit)
+        x = band(read(fetch(url, args.src), start - 0.5, length + 1), *cut)[RATE // 2 :]
+        write(name, master(x[: int(length * RATE)]), kbit)
     table = OUT / "clips.json"
     old = json.loads(table.read_text()) if table.exists() else {}
     clips = {name: takes for name, takes in old.items() if name in CLIPS}

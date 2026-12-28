@@ -13,7 +13,8 @@ const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5, BELL_LEVEL = 0.9; // UNVERIFIED level
 
 export function createSoundLife(app, bus) {
   const { ctx, clip } = bus, heard = [], rnd = (a, b) => a + (b - a) * Math.random();
-  let next = ctx.currentTime + 3, train = null;
+  let next = ctx.currentTime + 3, train = null, bout = null; // bout: the caller that goes on from its tree, and how often
+  const lastTake = new Map(); // name -> the take heard last
   const arrived = new Map(); // train -> its distance to the station at the last look, or 'in'
 
   /** Set an audio parameter that older Safari only has as a method of its owner. */
@@ -56,13 +57,15 @@ export function createSoundLife(app, bus) {
     return { from: [c.x + far * Math.cos(turn), floor + 9, c.z + far * Math.sin(turn)] };
   }
 
-  async function call(c) {
+  async function call(c, at = spot(c.where)) {
     const { buf, takes } = await clip(c.name);
     if (!bus.playing) return;
-    const [from, seconds] = takes[Math.floor(Math.random() * takes.length)], { from: a, to } = spot(c.where), t = ctx.currentTime + 0.05;
+    let k = Math.floor(Math.random() * takes.length); if (takes.length > 1 && k === lastTake.get(c.name)) k = (k + 1) % takes.length;
+    lastTake.set(c.name, k);
+    const [from, seconds] = takes[k], { from: a, to } = at, t = ctx.currentTime + 0.05;
     const src = ctx.createBufferSource(), g = ctx.createGain(), air = ctx.createBiquadFilter(), p = panner(...a, 12, 0.9), eye = app.camera.position;
     const d = Math.hypot(a[0] - eye.x, a[1] - eye.y, a[2] - eye.z);
-    src.buffer = buf; src.playbackRate.value = rnd(0.97, 1.03); g.gain.value = CALL_LEVEL * c.gain * rnd(0.7, 1);
+    src.buffer = buf; src.playbackRate.value = rnd(0.97, 1.03); g.gain.value = CALL_LEVEL * c.gain * rnd(0.45, 1);
     air.type = 'lowpass'; air.frequency.value = 16000 / (1 + d / 60); // air and leaves take the high tones first
     src.connect(air).connect(g).connect(p).connect(bus.outside);
     if (to && p.positionX) [p.positionX, p.positionY, p.positionZ].forEach((k, i) => { k.setValueAtTime(a[i], t); k.linearRampToValueAtTime(to[i], t + seconds); });
@@ -75,9 +78,12 @@ export function createSoundLife(app, bus) {
     if (ctx.currentTime < next) return;
     const c = app.camera.position, d = zonedParts(app.time?.date ?? new Date()), s = app.weather?.state.s;
     const list = callsNow({ day: dayOf(d.month, d.day), elevation: app.sun?.elevation ?? 30, height: bus.height, pond: pondDistance(c.x, c.z), falling: Math.min(1, (s?.rain ?? 0) + (s?.snow ?? 0)), indoors: !!app.sound.indoors || !!app.away });
-    next = ctx.currentTime + (list.length ? callGap(list, Math.random()) : 5);
-    const one = pickCall(list, Math.random());
-    if (one) call(one).catch(e => console.warn('sound:', e));
+    const again = bout && list.find(k => k.name === bout.name); // a bird sings on from its tree for a while
+    const one = again ?? pickCall(list, Math.random()), at = again ? bout.at : one && spot(one.where);
+    if (!again) bout = one?.bout ? { name: one.name, at, left: Math.floor(rnd(0, one.bout + 1)) } : null; else bout.left--;
+    if (!bout?.left) bout = null;
+    next = ctx.currentTime + (!list.length ? 5 : bout ? rnd(4, 11) : callGap(list, Math.random()));
+    if (one) call(one, at).catch(e => console.warn('sound:', e));
   }
 
   // ---- the trains: the loudest one that runs, where it is; one that comes in is heard with its bell and brakes ----
@@ -92,13 +98,13 @@ export function createSoundLife(app, bus) {
     }), best = loudestTrain(near);
     const level = best ? TRAIN_LEVEL * best.level : 0, at = best?.train.at;
     if (level > 0.02 && !train) {
-      train = { g: ctx.createGain(), p: panner(...at, TRAIN.ref, TRAIN.rolloff), src: null }; train.g.gain.value = 0; train.g.connect(train.p).connect(bus.outside);
+      train = { g: ctx.createGain(), p: panner(...at, TRAIN.ref, TRAIN.rolloff), run: null }; train.g.gain.value = 0; train.g.connect(train.p).connect(bus.outside);
       const mine = train;
-      bus.decode('train').then(buf => { if (train !== mine) return; const src = mine.src = ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopStart = 0.06; src.loopEnd = 5.56; src.connect(mine.g); src.start(0, 0.06); }, e => console.warn('sound:', e));
+      bus.loop('train', mine.g).then(run => { if (train !== mine) { run.stop(); return; } mine.run = run; run.gain.gain.value = 1; }, e => console.warn('sound:', e));
     }
     if (!train) return;
     train.g.gain.setTargetAtTime(level, ctx.currentTime, 0.5);
-    if (best) { place(train.p, ...at, 0.25); if (train.src) train.src.playbackRate.setTargetAtTime(0.75 + 0.3 * Math.min(1, best.train.speed / 20), ctx.currentTime, 0.5); } else { train.src?.stop(ctx.currentTime + 2); train = null; }
+    if (best) { place(train.p, ...at, 0.25); train.run?.rate(0.75 + 0.3 * Math.min(1, best.train.speed / 20)); } else { const { run, g, p } = train; train = null; setTimeout(() => { run?.stop(); g.disconnect(); p.disconnect(); }, 2500); }
   }
   async function arrival(at) {
     const { buf, takes: [[from, seconds]] } = await clip('arrival'); if (!bus.playing) return;
