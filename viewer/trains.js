@@ -20,7 +20,7 @@ const HIDDEN_MS = 500; // how often to check whether buildings hide a train
 const SHADOW_M = 220, SHADOW_MS = 100; // a train this near the view's focus redraws the shadow map, this often
 const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, and the pantograph's base
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
-const SOON = 120; // minutes before a train from which its live news is asked for
+const SOON = 60; // minutes before a train from which its live news is asked for
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
 // Watch looks from over the platform's south end along both tracks (chosen from pictures: trees hide the sides)
 const STATION = { x: -25, y: 107.5, z: -1075 }, WATCH = { x: -33, y: 120, z: -960 };
@@ -276,9 +276,9 @@ export async function createTrains(app, params) {
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));
   setInterval(tell, 5000);
-  // the relay is asked while the clock is the real one and a train comes within two hours, or one came just now
-  if (testMs === null) followTrains({
-    wanted: () => testMs === null && !app.away && (list.length > 0 || (nextTrain(service, clock(), live)?.wait ?? Infinity) <= SOON),
+  // the relay is asked, unless ?live=0, while the clock is the real one and a train comes within the hour, or one came just now
+  if (testMs === null && params.get('live') !== '0') followTrains({
+    wanted: () => testMs === null && !app.away && (list.length > 0 || [live, null].some(l => (nextTrain(service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
   function watch() {

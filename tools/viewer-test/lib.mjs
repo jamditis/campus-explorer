@@ -105,6 +105,7 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
     await page.addInitScript(at => { const D = Date, gone = Date.parse(at) - D.now(); globalThis.Date = class extends D { constructor(...a) { super(...(a.length ? a : [D.now() + gone])); } static now() { return D.now() + gone; } }; }, now);
     await context.route('https://api.weather.gov/**', r => { asked++; return r.fulfill({ contentType: 'application/geo+json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ type: 'FeatureCollection', features: reports }) }); });
   }
+  await context.route('https://*.workers.dev/**', r => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' })); // no live trains in a check
   await page.goto(now ? url : still(url));
   return { browser, page, problems, get asked() { return asked; } };
 }

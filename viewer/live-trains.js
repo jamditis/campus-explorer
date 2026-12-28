@@ -1,9 +1,9 @@
 // The live delays of NJ Transit's trains, from the relay in tools/live-trains (its form: `readLive` in service.js).
-// It asks only while the page is seen and a train is near in time: every 30 s, as often as the relay itself asks NJ
-// Transit. When it does not answer, the trains go on by the schedule, and it asks less and less often.
-export const RELAY = ''; // the relay's address, https://…/msu.json; empty until it is deployed: nothing is asked
+// It asks only while the page is seen and a train is near in time: every minute. The relay asks NJ
+// Transit at most every two minutes for all visitors together. When it does not answer, the trains go on by the schedule, and it asks less and less often.
+export const RELAY = 'https://campus-explorer-live-trains.jamditis.workers.dev/msu.json'; // the deployed relay; empty: nothing is asked
 
-const EVERY = 30000, IDLE = 60000, WAIT = 10000, SLOWEST = 10 * 60000; // ms
+const EVERY = 60000, WAIT = 10000, SLOWEST = 10 * 60000; // ms
 
 /**
  * Ask `url` for the delays: `wanted()` says whether a train is near enough in time, `take(json)` gets each answer.
@@ -13,15 +13,15 @@ export function followTrains({ url = RELAY, wanted, take, get = fetch }) {
   if (!url) return { stop() {} };
   let timer = 0, failed = 0, stopped = false, asking = false; // one request and one timer at a time
   async function ask() {
-    let next = IDLE; asking = true;
+    let next = EVERY; asking = true;
     if (!document.hidden && wanted()) {
       try {
         const r = await get(url, { credentials: 'omit', referrerPolicy: 'no-referrer', signal: AbortSignal.timeout(WAIT) });
         if (!r.ok) throw new Error(`${r.status}`);
         const json = await r.json();
         if (stopped) return;
-        failed = 0; next = EVERY; take(json);
-      } catch { failed++; next = Math.min(SLOWEST, EVERY * 2 ** failed); }
+        failed = 0; take(json);
+      } catch { next = Math.min(SLOWEST, EVERY * 2 ** failed++); }
     }
     asking = false;
     if (!stopped) timer = setTimeout(ask, next);
