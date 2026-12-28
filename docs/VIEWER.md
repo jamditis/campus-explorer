@@ -39,7 +39,7 @@ viewer/weather-glsl.js Pure. The weather's shader text and where it goes in thre
 viewer/noise-math.js Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers:
                       one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines
 viewer/precip.js    Falling rain and snow, and splashes; loaded with the first rain or snow
-viewer/weather-sound.js Rain and thunder, made in the browser; loaded with the first rain
+viewer/weather-sound.js Rain and thunder, from recordings; loaded with the first rain
 viewer/tree-grow-math.js Pure. How each species grows at three ages, a tree of it as triangles (bare, or its wood under leaves), which form stands for a tree of a tile, and where in a tile such trees stand
 viewer/crown-math.js Pure. The leaves of a grown tree: sprays on its last twigs, how open the crown is at each of them, their cards as triangles, the greens of the species
 viewer/leaf-math.js Pure. The leaf pictures, drawn in code: one atlas of sprays for all species, whose smaller pictures cover the same share
@@ -1197,7 +1197,7 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   than 2 of 255 in a second (`drawRate`). The film draws its clouds 8 times a second (4), and so does a night view toward New
   York, whose red lights pulse with the frames that are drawn. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still
   change. Lightning is left out with reduced motion; its flashes are 7 s or more apart, two pulses at most.
-- **Sound** (`viewer/weather-sound.js`): rain and thunder made in the browser, through the ambient sound's gain, so silent until
+- **Sound** (`viewer/weather-sound.js`): recordings of rain, of a near strike, of thunder at a middle distance and far off, through the ambient sound's gain, so silent until
   that is on, and as loud as the weather is then. Thunder comes with the speed of sound, up to 50 s after its flash; a cut to other weather, or the speaker going off,
   takes back what is on its way (`hush`). Birds, insects and traffic give way (`STATES` `birdS`, `bugS`, `roadS`, `windS`).
 
@@ -1388,7 +1388,7 @@ forever. A hidden tab stops it.
 
 ## Finds
 
-`viewer/finds.js` loads once, after `scene:ready` (`app.js`), with its data `viewer/finds.json`: six real places that answer a walker, each with the reason and its sources (`why`, `sources`; nothing of it is shown). In walk mode a place is met within its radius `r` and left at 1.4 times it, or 12 m past it for a wide one; where circles overlap, the place nearest in radii (distance over radius) takes over once it is 0.15 radii nearer than the current one, so Chapin Hall is met at its door though Cole Hall's circle reaches it. The check runs on `camera` and `mode` events only, and while every place is far it waits as long as a fast walker (8 m/s) needs to reach the nearest one, so nothing runs far from them. There are no plaques, no notebook and nothing kept on the device: the viewer had them until the maintainer took them out (Joe, 27 December 2026, recorded in #716). Each place has a moment made for it (`viewer/finds-moments.js`); it runs only while the walker stands there and stops when they leave. Every sound of a moment is synthesised in the browser and goes through the ambient sound's way out, so it is silent until the sound is on and follows its fades and pauses; it joins in if the sound is turned on while you stand there. `bell` (Cole Hall): one soft strike on arrival. `piano` (Chapin Hall): scales and broken chords practised behind a window, 9 AM to 9 PM Montclair time. `footsteps` (the amphitheatre): the walker's own steps (`viewer/sound-walk.js`) get a slap-back echo off the tiers. `field-night` (Sprague Field): at dusk (`duskLevel`, the sun below 4°) the model's light-pole heads glow (found by name in the scene, one `Points` draw call) and a warm pool lies on the turf (one draw call), with a crowd's murmur. `rink` (the ice arena): skates and a puck, muffled by the walls. `hawk` (the TV Tower): a hawk shape circles 25 m up on a 70 m circle for a minute, low enough to show in a level walk view (one draw call, not with reduced motion or on the lite profile), and its call. No moment uses a recording.
+`viewer/finds.js` loads once, after `scene:ready` (`app.js`), with its data `viewer/finds.json`: five real places that answer a walker, each with the reason and its sources (`why`, `sources`; nothing of it is shown). In walk mode a place is met within its radius `r` and left at 1.4 times it, or 12 m past it for a wide one; where circles overlap, the place nearest in radii (distance over radius) takes over once it is 0.15 radii nearer than the current one, so Chapin Hall is met at its door though Cole Hall's circle reaches it. The check runs on `camera` and `mode` events only, and while every place is far it waits as long as a fast walker (8 m/s) needs to reach the nearest one, so nothing runs far from them. There are no plaques, no notebook and nothing kept on the device: the viewer had them until the maintainer took them out (Joe, 27 December 2026, recorded in #716). Each place has a moment made for it (`viewer/finds-moments.js`); it runs only while the walker stands there and stops when they leave. Every sound of a moment is a recording (`viewer/sound/CREDITS.md`) and goes through the ambient sound's way out, so it is silent until the sound is on and follows its fades and pauses; it joins in if the sound is turned on while you stand there. `bell` (Cole Hall): one stroke of a college's bell tower on arrival. `piano` (Chapin Hall): Bach's Goldberg aria behind a window, with pauses, 9 AM to 9 PM Montclair time. `field-night` (Sprague Field): at dusk (`duskLevel`, the sun below 4°) the model's light-pole heads glow (found by name in the scene, one `Points` draw call) and a warm pool lies on the turf (one draw call), with a crowd across the field. `rink` (the ice arena): an ice hockey match, muffled by the walls. `hawk` (the TV Tower): a hawk shape circles 25 m up on a 70 m circle for a minute, low enough to show in a level walk view (one draw call, not with reduced motion or on the lite profile), and its call.
 
 `viewer/finds-art.js` adds the art on the lawns that the tiles lack, from `finds.json` `art`: Secret Totem (one mesh, about 800 triangles, from the artist's dimensions; its spot UNVERIFIED) and 35 painted rocks from the university's Campus Rocks map near the Student Center and the Diner (one mesh per 160 m square, 720 to 1,620 triangles a rock: an angular boulder cut by flat faces, `finds-math.js` `rockShape`, as three photographs show them, with bare stone at the foot and in worn patches; each leans with the slope and is sunk until no part of its foot is over the ground). Each stands on the ground once the tile under it is in, and is stood again if that tile had failed its retries and comes in later; the walker collides with both (`world.addSolid`). Visitors never read UNVERIFIED or other working words: the totem's plaque says its spot is approximate and the quarry's that the rocks' sizes are; the word itself is in `finds.json` (`art.about`) and the mesh names.
 
@@ -1416,10 +1416,12 @@ forever. A hidden tab stops it.
 ## Ambient sound
 
 `viewer/sound.js` plays the campus's sound behind the speaker button at the top. It is off by default; the choice is
-kept in localStorage. Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
+kept in localStorage. Every sound is a real recording, free of copyright or under a Creative Commons licence; nothing is
+synthesised, and the walker's steps make no sound (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721); `tests/sound.test.mjs` holds
+the modules to the first). Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
 low-pass filter and a gain that stand for the walls, and what sounds in the room through `inside`.
 
-**Loops** (public-domain field recordings, `viewer/sound/CREDITS.md`). `layerGains` in `viewer/sound-math.js` sets each
+**Loops** (field recordings, `viewer/sound/CREDITS.md`). `layerGains` in `viewer/sound-math.js` sets each
 loop's gain from the day of the year, the sun, the height and the place; `season` holds the days (UNVERIFIED, set from
 what these animals do in New Jersey, not measured on the campus):
 
@@ -1446,9 +1448,11 @@ station with its bell and brakes.
 
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
 0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
-door; a deck or a canopy counts by how closed its sides are. The room's size and floor choose the echo (`echoOf`). Steps
-sound of the ground the foot meets (`surfaceOf`: stone, wet stone, hall floor, wood, carpet, grass, gravel, snow), and
-entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
+door; a deck or a canopy counts by how closed its sides are. Entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
+
+**For other modules** the sound gives its recordings: `clip(name)`, the takes of a single sound, and `loop(name, out)`, a loop
+that runs into `out`, silent until its gain is raised. The rain and the thunder (`viewer/weather-sound.js`) and the moments of
+"Finds" use them; each file is fetched the first time it is wanted.
 
 All levels are UNVERIFIED: set by meter from the recordings, not measured on the campus.
 

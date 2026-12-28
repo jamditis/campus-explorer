@@ -38,19 +38,6 @@
    "moment": "field-night"
   },
   {
-   "id": "amphitheater",
-   "place": "Amphitheater",
-   "x": -173,
-   "z": -15,
-   "r": 32,
-   "why": "The Works Progress Administration started building it in 1935.",
-   "sources": [
-    "https://livingnewdeal.org/sites/montclair-state-university-amphitheater-montclair-nj/",
-    "https://inside.montclair.edu/colleges-schools-research/arts/performance-operations-and-venue-rentals/college-arts-venue-listing"
-   ],
-   "moment": "footsteps"
-  },
-  {
    "id": "hawks",
    "place": "TV Tower",
    "x": -270,

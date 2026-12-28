@@ -442,7 +442,7 @@ stateDiagram-v2
   at --> at: walker inside another place's r and past min(1.4 r, r + 12 m) of this one, or nearer that one by 0.15 radii (distance over radius)
 ```
 
-Nothing is shown and nothing is kept on the device. Meeting a place starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its `output`. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile; a hawk call already scheduled fades with its bus when the walker leaves. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top.
+Nothing is shown and nothing is kept on the device. Meeting a place starts its moment (`finds-moments.js`); leaving ends it, fading its sound out and then stopping its sources and disconnecting its nodes. A moment's loop ticks every 250 ms and makes sound only while `app.sound.state` is `playing`, through its `output`. The hawk shape lives at most 60 s, or until the walker leaves; it does not start with reduced motion or on the lite profile; a hawk call that sounds fades with its bus when the walker leaves. The art in `finds-art.js` (the totem, the rocks per 160 m square) is added once each piece's ground can be read, checked again at each `tile` event, and stays. A piece stood while a tile under it had only settled after failing (`isLoaded` but not `isReady`) is built again on the real ground when that tile comes in; each piece is a collider (`world.addSolid`), taken out while it is rebuilt so its ground is not its own top.
 
 ### Trains
 
@@ -501,7 +501,7 @@ stateDiagram-v2
   stopped --> running: wanted again
 ```
 
-The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (steps, doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, which echo a step gets, and whether the indoor loops are wanted. Steps and calls run only in `playing`.
+The first loops decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first loops; when they fail, the loops play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor loops are wanted. Calls run only in `playing`.
 
 ## Pipeline
 

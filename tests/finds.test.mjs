@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { MOMENTS, parseFinds, findAt, nearestDistance, bellPartials, hawkPose, duskLevel, midiHz, practiceNotes, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
+import { MOMENTS, parseFinds, findAt, nearestDistance, hawkPose, duskLevel, clusterTops, rockPaint, rockPoint, rockShape, totemParts, montclairClock, clockText, LEAVE, LEAVE_MAX, SWITCH } from '../viewer/finds-math.js';
 
 const a = { id: 'a', x: 0, z: 0, r: 10, moment: 'piano' };
 const b = { id: 'b', x: 100, z: 0, r: 20, moment: 'bell' };
@@ -50,12 +50,6 @@ test('nearestDistance is the gap to the nearest radius, never below zero', () =>
   assert.equal(nearestDistance([], 0, 0), Infinity);
 });
 
-test('bellPartials are positive, with the hum an octave under the prime', () => {
-  const p = bellPartials(220);
-  assert.equal(p[0].f, 110);
-  assert.ok(p.every(x => x.f > 0 && x.gain > 0 && x.decay > 0));
-});
-
 test('hawkPose circles at its radius and turns the nose along the path', () => {
   for (const t of [0, 3, 11]) {
     const h = hawkPose(t, { radius: 40, period: 26 }), h2 = hawkPose(t + 0.01, { radius: 40, period: 26 });
@@ -75,19 +69,6 @@ test('duskLevel: off by day, on at night, eased through dusk', () => {
   assert.equal(duskLevel(30), 0); assert.equal(duskLevel(4), 0);
   assert.equal(duskLevel(-2), 1); assert.equal(duskLevel(-20), 1);
   assert.ok(Math.abs(duskLevel(1) - 0.5) < 1e-9);
-});
-
-test('midiHz: A4 is 440 Hz and an octave doubles', () => {
-  assert.equal(midiHz(69), 440); assert.ok(Math.abs(midiHz(81) - 880) < 1e-9);
-});
-
-test('practiceNotes: every run is playable notes in a piano middle range', () => {
-  for (let i = 0; i < 18; i++) {
-    const n = practiceNotes(i);
-    assert.ok(n.length >= 8, `run ${i}`);
-    for (const [m, d, v] of n) assert.ok(m >= 48 && m <= 84 && d > 0 && v >= 0 && v <= 1, `run ${i}`);
-  }
-  assert.notDeepEqual(practiceNotes(0), practiceNotes(3)); // the key moves on
 });
 
 test('clusterTops: one head per pole, at the top band only', () => {

@@ -1,9 +1,10 @@
 # Ambient sound: sources and licences
 
 The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`) plays loops and single calls cut from field
-recordings made by people with microphones. Every recording is in the public domain: the Public Domain Mark 1.0, chosen by the uploader on
-radio aporee ::: maps and kept on the Internet Archive, or a work of the US government. None needs a credit;
-they are credited here anyway. Each licence was checked on the item's own page on the day the file
+recordings made by people with microphones. No sound is made in the browser. All recordings but one are free of
+copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, a
+work of the US government, or CC0. None of those needs a credit; they are credited here anyway. The hawk's call is under
+CC BY 4.0, which asks for the credit that its row gives. Each licence was checked on the item's own page on the day the file
 was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-27 for all others.
 
 ## Loops
@@ -24,6 +25,9 @@ was fetched: 2026-11-29 for `birds`, `insects`, `traffic` and `wind`, 2026-12-27
 | `hall` | a quiet public hall: "Stauffer Library - Stauffer Library, Lobby" (2018-03-20), file `ZOOM230001.flac`, 25.5 to 61.5 s | ecology | https://archive.org/details/aporee_39541_45194 | Public Domain Mark 1.0 |
 | `lobby` | people in an arts building's lobby: "Baker Arts Center Lobby, Muhlenberg College, Allentown - CA Galleria, concert intermission" (2014-12-01), file `CAgalleriaAcapellaholidayconcertintermission.flac`, 72 to 100 s | Jared Loeb | https://archive.org/details/aporee_16652_30316 | Public Domain Mark 1.0 |
 | `train` | a train that passes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 344.4 to 350 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
+| `rain` | steady heavy rain: "Ericavej 6, 8250 Egå, Danmark - Heavy Rain" (2017-07-14), file `HeavyRain20221003201957.mp3`, 90 to 120 s | audiotraction (Øivind Weingaarde) | https://archive.org/details/aporee_58354_66946 | Public Domain Mark 1.0 |
+| `crowd` | the crowd at a football match, through the fence: "TUIL Stadium, Tromsdalen - Stadium ambience" (2024-06-08), file `football20240903162614.mp3`, 29.2 to 46.7 s | anguscarlyle | https://archive.org/details/aporee_65154_75249 | Public Domain Mark 1.0 |
+| `rink` | a children's ice hockey match: "Patinoire Michel Raffoux, Dunkerque - Ambiance - Petite patinoire - Le match de Hockey" (2024-05-22), file `PatinoirePteMatchHockey.mp3`, 18 to 58 s | Jean-François Cavro | https://archive.org/details/aporee_64255_74139 | Public Domain Mark 1.0 |
 
 ## Single calls and noises
 
@@ -41,7 +45,12 @@ One file holds all takes of a name; `clips.json` says where each take is.
 | `killdeer` | killdeer: National Park Service sound clip `nri-KILLDEER1.mp3`, 0.05 to 3.45 s | National Park Service | https://www.nps.gov/subjects/sound/gallery.htm | Public domain, work of the US government (17 U.S.C. 105) |
 | `owl` | great horned owl: "Commercial Township, NJ, USA - night field crossing ll" (2016-09-28), file `16092802.mp3`, 88.8 to 91.8 s, 205.7 to 208.3 s | soma611 | https://archive.org/details/aporee_33635_38699 | Public Domain Mark 1.0 |
 | `arrival` | a train that comes in, bell and brakes: "Edmonds Train Depot - Train #3: Edmonds Depot" (2019-07-23), file `03Train3.mp3`, 333 to 358 s | rcarlberg | https://archive.org/details/aporee_50783_57917 | Public Domain Mark 1.0 |
-| `snow` | steps in snow: "Muhlenberg College Hillel, Allentown - Walking through snow on Chew Street" (2014-11-30), file `snowwalkchewstreet.flac`, 37 to 55 s | brandan.skahill | https://archive.org/details/aporee_26153_30236 | Public Domain Mark 1.0 |
+| `thunder` | a near strike with its roll: "Eastside, Milwaukee, WI, USA - thunderstorm, WLD 2015" (2015-07-18), file `MKEStorm201507180748.mp3`, 47.9 to 71.9 s | The Green Lama | https://archive.org/details/aporee_28772_33142 | Public Domain Mark 1.0 |
+| `roll` | thunder at a middle distance: National Park Service sound clip `nri-Thunder.mp3`, 2.2 to 28.2 s | National Park Service | https://www.nps.gov/subjects/sound/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `rumble` | thunder far off: National Park Service sound clip `yell-Thunderandbirds140704.mp3`, 8 to 28 s, 146 to 166 s | National Park Service | https://www.nps.gov/yell/learn/photosmultimedia/sounds-thunder.htm | Public domain, work of the US government (17 U.S.C. 105) |
+| `bell` | the last stroke of twelve of a college's bell tower: "Muhlenberg College, Allentown, PA - Haas Bell Tower from Parents' Plaza" (2014-12-03), file `HassBellTower.mp3`, 74.9 to 80.4 s | kc245683 | https://archive.org/details/aporee_26438_30528 | Public Domain Mark 1.0 |
+| `piano` | Johann Sebastian Bach, Goldberg Variations BWV 988, the aria's first half: "The Open Goldberg Variations" (2012-05-28), file `01 Aria.mp3`, 0.9 to 73.9 s | Kimiko Ishizaka | https://archive.org/details/OpenGoldbergVariations | CC0 1.0 |
+| `hawk` | red-tailed hawk: "HAMBIO #3924: Red-tailed Hawk; Hairy Woodpecker; Wild Turkey @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3924.flac`, 15.35 to 17.05 s, 7.9 to 9.4 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3924 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `door` | an entrance's double door, three times open and three times shut: "Südviertel, Essen - essen, museum folkwang, entry, double door" (2014-04-26), file `MuseumFolkwangEingangDoopelturen.mp3`, 15.42 to 16.42 s, 23.38 to 24.48 s, 106.9 to 107.9 s, 16.6 to 17.6 s, 98.85 to 99.85 s, 111 to 112 s | Frank Schulte | https://archive.org/details/aporee_22827_26494 | Public Domain Mark 1.0 |
 
 Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/. The Yellowstone sound library page
@@ -59,11 +68,7 @@ and stays outside the repository. The stretches, filters and levels are in that 
   end fade into the start (equal power). The recordings of rooms are chosen so that no word can be made out.
 - **Single calls** are filtered to the bird's own band, and the steady background under them is turned down.
 - Everything is stored twice: Opus in WebM (`.webm`) and AAC in MP4 (`.m4a`) for browsers without Opus (Safari on iOS).
-  All `.webm` files together have 1.7 MB, all `.m4a` files 1.6 MB.
+  All `.webm` files together have 2.8 MB, all `.m4a` files 2.7 MB.
 
 A browser loads one format, only after the sound is turned on, and only the files that the season, the hour and the place
 ask for.
-
-Made in the browser from oscillators and noise, with no recording: the bell, the piano, the crowd, the rink and the hawk's
-call (`viewer/finds-moments.js`), rain and thunder (`viewer/weather-sound.js`), footsteps on every ground but snow, a room's
-echo and the hum of its air (`viewer/sound-walk.js`).

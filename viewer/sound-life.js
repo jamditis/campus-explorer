@@ -8,20 +8,13 @@ import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 48], FAR = [40, 110]; // metres to a tree with a caller in it
 const STATION = { x: -25, z: -1075 }, ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
-const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5, ECHO = 0.22; // UNVERIFIED levels
+const TRAIN_LEVEL = 0.9, CALL_LEVEL = 0.5; // UNVERIFIED levels
 
 export function createSoundLife(app, bus) {
-  const { ctx } = bus, heard = [], clips = new Map(), rnd = (a, b) => a + (b - a) * Math.random();
-  let next = ctx.currentTime + 3, table = null, train = null;
+  const { ctx, clip } = bus, heard = [], rnd = (a, b) => a + (b - a) * Math.random();
+  let next = ctx.currentTime + 3, train = null;
   const arrived = new Map(); // train -> its distance to the station at the last look, or 'in'
 
-  /** The takes of a clip: { buf, takes: [[from, seconds], ...] }. A failed one is tried again the next time. */
-  async function clip(name) {
-    table ??= fetch('./viewer/sound/clips.json').then(r => { if (!r.ok) throw new Error(`${r.status} clips.json`); return r.json(); }).catch(e => { table = null; throw e; });
-    if (!clips.has(name)) clips.set(name, bus.decode(name).catch(e => { clips.delete(name); throw e; }));
-    const [takes, buf] = await Promise.all([table, clips.get(name)]);
-    return { buf, takes: takes[name] };
-  }
   /** Set an audio parameter that older Safari only has as a method of its owner. */
   function place(node, x, y, z, glide = 0) {
     if (!node.positionX) { node.setPosition(x, y, z); return; }
@@ -71,10 +64,9 @@ export function createSoundLife(app, bus) {
     src.buffer = buf; src.playbackRate.value = rnd(0.97, 1.03); g.gain.value = CALL_LEVEL * c.gain * rnd(0.7, 1);
     air.type = 'lowpass'; air.frequency.value = 16000 / (1 + d / 60); // air and leaves take the high tones first
     src.connect(air).connect(g).connect(p).connect(bus.outside);
-    const send = ctx.createGain(); send.gain.value = ECHO; p.connect(send); if (bus.echo) send.connect(bus.echo);
     if (to && p.positionX) [p.positionX, p.positionY, p.positionZ].forEach((k, i) => { k.setValueAtTime(a[i], t); k.linearRampToValueAtTime(to[i], t + seconds); });
     src.start(t, from, seconds);
-    src.onended = () => { for (const n of [src, air, g, p, send]) n.disconnect(); };
+    src.onended = () => { for (const n of [src, air, g, p]) n.disconnect(); };
     heard.push({ name: c.name, at: a.map(Math.round) }); if (heard.length > 12) heard.shift();
   }
 
