@@ -22,7 +22,7 @@ The tests are in `tests/live-trains.test.mjs`, the samples in `tests/live-trains
 
 A train is in the answer when its scheduled time is at most 3 hours ahead and its expected time is at most 30 minutes ago. The service day ends at 03:00: no train stops here between 01:24 and 04:40.
 
-`cancelled` is true when the trip is `CANCELED` or `DELETED`. Its `late` is then 0. A train with `SKIPPED` at this station is left out: the feed may give only some of a trip's stops, so skipped stops do not prove that the train does not run.
+`cancelled` is true when the trip is `CANCELED` or `DELETED`, or when its stop at this station is `SKIPPED`. Its `late` is then 0. A train that breaks down on its way stays `SCHEDULED` in the feed, and the stops it no longer reaches are `SKIPPED`. Stops that a train has passed are not.
 
 ## Why the GTFS-RT trip updates
 
@@ -42,22 +42,22 @@ What the public sources say, read on 27 December 2026:
 | On a snapshot of the test feed, 35 of 44 trips were `ADDED` without a `trip_id`, and the entity id was the train number, sometimes without its leading zero | [TracksideTransport/NJT-GTFS-RT-Enhanced](https://github.com/TracksideTransport/NJT-GTFS-RT-Enhanced) |
 | Field numbers | [gtfs-realtime.proto](https://github.com/google/transit/blob/master/gtfs-realtime/proto/gtfs-realtime.proto) |
 
-## Check after the first sign-in
+## Checked with a login
 
-No part of the relay has seen a real answer from NJ Transit. Check on a weekday:
+On Monday 28 December 2026, 17:12 to 17:15 in New York, with 117 trips in the feed:
 
-1. The entity id is the train number (`block_id`) for every trip, also for those with a `trip_id`.
+1. Every entity id is the train number in four digits, and every trip has a `trip_id`.
 2. The rows of the station have `stop_id` 38081.
-3. The rows have a `delay` in seconds, and it agrees with `time`. Without a `delay` the relay takes `time` minus the schedule in `schedule.js`.
-4. A cancelled train is in the feed as `CANCELED`, not only with `SKIPPED` at its stops. The manual says that the feed is "not for scheduled trips that have not left their origin", so a train cancelled before it starts may be missing. If it is, read the cancellation from `getAlerts` or from the station's train list.
-5. For the same reason, see how long before its start a train from this station is in the feed. Until then the viewer has only its schedule.
-6. A train that has left the station stays in the feed for 30 minutes. If its row disappears earlier, it also disappears from the answer earlier.
-7. `start_date` after midnight is the service day. If it is the calendar's day, a cancelled train after midnight is left out.
-8. The header's `timestamp` is UTC and close to the present. The relay refuses data without a time or from the future, and data older than 10 minutes gives 503.
-9. A train that stops at the station has no `SKIPPED` or `NO_DATA` on its row there.
-10. A refused token gives one of the three refusals above.
+3. All 1,575 rows have a `delay` in seconds.
+4. A cancelled train is in the feed as `CANCELED`, also before it starts: train 262 was there 87 minutes before its time.
+5. A train that runs on time appears only about when it starts. Until then the viewer has its schedule.
+6. A train that has left the station stays in the feed: train 6246 was still there 55 minutes later.
+7. The header's `timestamp` was at most a few seconds old.
+8. Of 101 trips that were not cancelled, 8 had `SKIPPED` stops. NJ Transit's alerts say that one of them, train 1003, was cancelled on its way.
+9. The refusal of a wrong login has status 500 and `errorMessage`.
+10. The deployed relay agreed with NJ Transit's departure board (`TrainData`) for the three trains in both: 1079 (519 seconds late), 1055 (on time) and 262 (cancelled).
 
-Then replace the samples in `tests/live-trains/` with real ones. They hold no token.
+Not seen yet: `start_date` after midnight, `ADDED` trips, and the refusal of a token that ran out. The samples in `tests/live-trains/` are still made by hand.
 
 ## Limits of Cloudflare's free plan
 

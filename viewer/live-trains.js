@@ -1,7 +1,7 @@
 // The live delays of NJ Transit's trains, from the relay in tools/live-trains (its form: `readLive` in service.js).
 // It asks only while the page is seen and a train is near in time: every 30 s, as often as the relay itself asks NJ
 // Transit. When it does not answer, the trains go on by the schedule, and it asks less and less often.
-export const RELAY = ''; // the relay's address, https://…/msu.json; empty until it is deployed: nothing is asked
+export const RELAY = 'https://campus-explorer-live-trains.jamditis.workers.dev/msu.json'; // the deployed relay; empty: nothing is asked
 
 const EVERY = 30000, IDLE = 60000, WAIT = 10000, SLOWEST = 10 * 60000; // ms
 

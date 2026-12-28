@@ -55,10 +55,10 @@ test('the answer has the fixed format, with the trains of the sample', async t =
   const r = relay(t), res = await r.start();
   assert.equal(res.status, 200);
   const train = (train, late, cancelled = false) => ({ train, day: '20261228', late, cancelled });
-  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 1074 and 6219 skip the station, 6233 is too far ahead, 3863 is on another line.
+  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 6233 is too far ahead, 3863 is on another line.
   assert.deepEqual(res.json(), { asOf: '2026-12-28T13:05:20Z', trains: [
     train('6214', 240), train('6213', 0), train('6210', 1800), train('0212', -60), train('6215', 150), train('6227', 600),
-    train('6216', 0, true),
+    train('6216', 0, true), train('6219', 0, true), train('1074', 0, true), // 1074 and 6219 skip the station
   ] });
 });
 test('a train after midnight has the day before', () => {
