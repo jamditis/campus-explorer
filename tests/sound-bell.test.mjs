@@ -16,7 +16,7 @@ test('strokes: one for each hour in Montclair, once, just after the full hour', 
 });
 
 /** sound-life.js with an audio context that only takes notes. */
-function stage(t, now, { live = true } = {}) {
+function stage(t, now, { live = true, clip = async () => ({ buf: 'bell', takes: [[0.15, 5.5]] }) } = {}) {
   t.mock.timers.enable({ apis: ['setInterval', 'Date'], now });
   const starts = [], made = [], param = () => ({ value: 0, setTargetAtTime(v) { this.value = v; } });
   const node = kind => { const n = { kind, gain: param(), frequency: param(), playbackRate: param(), positionX: param(), positionY: param(), positionZ: param(), connect: o => o, disconnect() {}, start: (...a) => starts.push(a), stop() {} }; made.push(n); return n; };
@@ -24,7 +24,7 @@ function stage(t, now, { live = true } = {}) {
   class Vector3 { set() { return this; } clone() { return this; } applyQuaternion() { return this; } }
   const camera = { position: { x: 0, y: 140, z: 0 }, quaternion: {}, getWorldDirection() {} };
   const app = { THREE: { Vector3 }, camera, world: { profile: 'full' }, time: { live, date: new Date(now) }, sound: {}, trains: { now: [] }, treesNear: () => [], on() {} };
-  const bus = { ctx, playing: true, height: 2, outside: {}, clip: async () => ({ buf: 'bell', takes: [[0.15, 5.5]] }) };
+  const bus = { ctx, playing: true, height: 2, outside: {}, clip };
   const life = createSoundLife(app, bus);
   return { app, bus, life, starts, made, go: async ms => { for (let i = 0; i < ms; i += 250) { t.mock.timers.tick(250); await new Promise(r => setImmediate(r)); } } };
 }
@@ -40,5 +40,12 @@ test('at three it strikes three times, evenly, from its place on the hall', asyn
 test('it does not strike for a time the visitor chose, on the way to Newark, or with the sound off', async t => {
   for (const off of [s => { s.app.time.live = false; }, s => { s.app.away = true; }, s => { s.bus.playing = false; }]) {
     const s = stage(t, at('2026-12-27T19:59:58Z')); off(s); await s.go(4000); assert.deepEqual(rung(s), []); t.mock.timers.reset();
+  }
+});
+test('a recording that comes too late does not strike: the hour is past, or the visitor chose a time or left', async t => {
+  for (const [wait, off, rings] of [[1000, () => {}, [3]], [60000, () => {}, []], [1000, s => { s.app.time.live = false; }, []], [1000, s => { s.app.away = 'newark'; }, []]]) {
+    let send; const s = stage(t, at('2026-12-27T19:59:58Z'), { clip: () => new Promise(f => { send = () => f({ buf: 'bell', takes: [[0.15, 5.5]] }); }) });
+    await s.go(2500); off(s); await s.go(wait); send(); await s.go(500);
+    assert.deepEqual(rung(s).map(h => h.strokes), rings, `after ${wait} ms`); t.mock.timers.reset();
   }
 });

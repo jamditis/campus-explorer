@@ -111,11 +111,12 @@ export function createSoundLife(app, bus) {
   // ---- the bell of Cole Hall: at each full hour while the campus goes by the clock; a chosen time stands still ----
   let looked = Date.now();
   function bell() {
-    const now = Date.now(), n = app.time?.live && !app.away ? strokes(looked, now) : 0; looked = now;
-    if (n) strike(n).catch(e => console.warn('sound:', e));
+    const since = looked, due = () => app.time?.live && !app.away ? strokes(since, Date.now()) : 0, n = due(); looked = Date.now();
+    if (n) strike(n, due).catch(e => console.warn('sound:', e));
   }
-  async function strike(n) {
-    const { buf, takes: [[from, seconds]] } = await clip('bell'); if (!bus.playing) return;
+  /** `due`: asked again when the recording is there, which a slow line can make late. */
+  async function strike(n, due = () => true) {
+    const { buf, takes: [[from, seconds]] } = await clip('bell'); if (!bus.playing || !due()) return;
     const eye = app.camera.position, d = Math.hypot(BELL.at[0] - eye.x, BELL.at[1] - eye.y, BELL.at[2] - eye.z);
     const g = ctx.createGain(), air = ctx.createBiquadFilter(), p = panner(...BELL.at, BELL.ref, BELL.rolloff), t = ctx.currentTime + 0.05;
     g.gain.value = BELL_LEVEL; air.type = 'lowpass'; air.frequency.value = 16000 / (1 + d / 150); g.connect(air).connect(p).connect(bus.outside);

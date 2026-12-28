@@ -1466,8 +1466,8 @@ station with its bell and brakes.
 **The hour bell** (`BELL`, `strokes` in `viewer/sound-math.js`): while the campus goes by the clock, the bell in the south
 gable of Cole Hall strikes the full hours, one stroke for each: three at 3, twelve at noon and at midnight (Joe,
 27 December 2026, [recorded in #723](https://github.com/jamditis/campus-explorer/pull/723)). It is heard from its place, so it is loud on the lawn before the hall and
-faint at the stadium, and through walls inside. A time that the visitor chose stands still, so nothing strikes then. The
-stroke is another college's bell tower, and how far it carries is UNVERIFIED.
+faint at the stadium, and through walls inside. A time that the visitor chose stands still, so nothing strikes then, and
+a recording that comes more than 5 s after the hour is not played. The stroke is another college's bell tower, and how far it carries is UNVERIFIED.
 
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
 0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
