@@ -53,11 +53,11 @@ function readTrain(entity, now) {
   const train = id.padStart(4, '0'), u = message(update), trip = message(u.get(1)[0]);
   const date = text(trip.get(3)), relation = Number(trip.get(4)?.[0] ?? 0);
   if (relation === 3 || relation === 7) return entry(train, planned(train, date, now), 0, true, now); // CANCELED, DELETED
-  const stop = (u.get(2) ?? []).map(message).find(s => text(s.get(4)) === STATION);
-  const service = Number(stop?.get(5)?.[0] ?? 0);
+  const stops = (u.get(2) ?? []).map(message), at = stops.findIndex(s => text(s.get(4)) === STATION), stop = stops[at];
+  const service = s => Number(s.get(5)?.[0] ?? 0);
   // A train that breaks down on its way keeps running in the feed, and the stops it no longer reaches are SKIPPED.
-  if (service === 1) return entry(train, planned(train, date, now), 0, true, now);
-  if (!stop || service) return null; // NO_DATA
+  if (stop && stops.slice(at).every(s => service(s) === 1)) return entry(train, planned(train, date, now), 0, true, now);
+  if (!stop || service(stop)) return null; // it only passes this station, or NO_DATA
   for (const f of [3, 2]) { // the departure, else the arrival
     const event = message(stop.get(f)?.[0] ?? new Uint8Array());
     const delay = event.get(1)?.[0], time = Number(event.get(2)?.[0] ?? 0) * 1000;

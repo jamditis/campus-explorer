@@ -13,16 +13,16 @@ The tests are in `tests/live-trains.test.mjs`, the samples in `tests/live-trains
 
 ## How it asks NJ Transit
 
-- One Durable Object serves all visitors. It makes at most one request in 30 seconds, and none when nobody visits.
+- One Durable Object serves all visitors. It asks for the trains at most once in two minutes, and never when nobody visits: the viewer shows whole minutes.
 - That one request is either for a token or for the trains. After a new deploy, or after NJ Transit refuses the token, the first visit gets the token and a visit 30 seconds later gets the trains. Until then the answer is the last good one, or 503.
 - The object keeps the token and makes a new one only after a refusal (`Invalid token.`, `Null` or status 401).
 - After two failures in a row to get a token that works, it stops until the next full hour. It asks for at most 5 tokens in a New York day.
-- When a request for the trains fails for another reason, the token stays and the next request comes 30 seconds later. The last good answer stays with its old `asOf`. When `asOf` is more than 10 minutes old, the answer is 503.
+- When a request for the trains fails for another reason, the token stays and the next request comes two minutes later. The last good answer stays with its old `asOf`. When `asOf` is more than 10 minutes old, the answer is 503.
 - It logs nothing. A visitor's address does not reach the object.
 
 A train is in the answer when its scheduled time is at most 3 hours ahead and its expected time is at most 30 minutes ago. The service day ends at 03:00: no train stops here between 01:24 and 04:40.
 
-`cancelled` is true when the trip is `CANCELED` or `DELETED`, or when its stop at this station is `SKIPPED`. Its `late` is then 0. A train that breaks down on its way stays `SCHEDULED` in the feed, and the stops it no longer reaches are `SKIPPED`. Stops that a train has passed are not.
+`cancelled` is true when the trip is `CANCELED` or `DELETED`, or when this station and every stop after it are `SKIPPED`. Its `late` is then 0. A train that breaks down on its way stays `SCHEDULED` in the feed, and the stops it no longer reaches are `SKIPPED`. Stops that a train has passed are not. A train that skips only this station is left out.
 
 ## Why the GTFS-RT trip updates
 
@@ -69,11 +69,11 @@ From Cloudflare's pages on [Workers](https://developers.cloudflare.com/workers/p
 | Durable Object requests | 100,000 a day | one for each visitor's request |
 | CPU time of a Worker request | 10 ms | a few milliseconds, UNVERIFIED on Cloudflare |
 | Durable Object time | 13,000 GB-s a day | 10,800 GB-s (128 MB for 24 hours) |
-| Rows written | 100,000 a day | 5,760 (two for each of 2,880 requests) |
+| Rows written | 100,000 a day | 1,440 (two for each of 720 requests) |
 | Rows read | 5,000,000 a day | one for each start of the object |
 | Stored data | 5 GB | a few KB |
 
-The free plan has only Durable Objects with SQLite storage (`new_sqlite_classes`). A viewer that asks every 30 seconds makes 120 requests an hour, so the limit is about 830 hours of open viewers a day. Above it visitors get an error, and the viewer goes back to the schedule. Workers KV allows 1,000 writes a day, which is too few.
+The free plan has only Durable Objects with SQLite storage (`new_sqlite_classes`). A viewer asks every minute, and only when a train comes within the hour. That is at most 60 requests an hour, so the limit is about 1,660 hours of open viewers a day. Above it visitors get an error, and the viewer goes back to the schedule. Workers KV allows 1,000 writes a day, which is too few.
 
 ## Deploy
 

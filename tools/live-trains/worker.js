@@ -2,7 +2,8 @@
 import { getToken, getTrains, newYorkDay } from './njtransit.js';
 
 const SITE = 'https://jamditis.github.io';
-const EVERY = 30000, KEEP = 10 * 60000, HOUR = 3600000, TOKENS_A_DAY = 5;
+// The viewer shows whole minutes. Only the first request with a new token comes sooner, so that a visitor waits less.
+const EVERY = 2 * 60000, NEW_TOKEN = 30000, KEEP = 10 * 60000, HOUR = 3600000, TOKENS_A_DAY = 5;
 
 export default {
   async fetch(request, env) {
@@ -41,11 +42,11 @@ export class LiveTrains {
     return Response.json({ asOf: new Date(a.asOf).toISOString().replace('.000Z', 'Z'), trains: a.trains });
   }
 
-  /** At most one request to NJ Transit, and none within 30 seconds of the last: for a token if there is none, else for the trains. */
+  /** At most one request to NJ Transit, and none within EVERY of the last: for a token if there is none, else for the trains. */
   async ask() {
     const s = this.state ??= await this.storage.get('state') ?? { askedAt: 0, failures: 0, stopUntil: 0, tokenDay: '', tokens: 0 };
     const now = Date.now(), { NJT_USERNAME, NJT_PASSWORD } = this.env;
-    if (now - s.askedAt < EVERY || !NJT_USERNAME || !NJT_PASSWORD) return;
+    if (now - s.askedAt < (s.token && !s.tokenWorked ? NEW_TOKEN : EVERY) || !NJT_USERNAME || !NJT_PASSWORD) return;
     if (!s.token) {
       const day = newYorkDay(now); // NJ Transit counts from midnight
       if (s.tokenDay !== day) Object.assign(s, { tokenDay: day, tokens: 0 });

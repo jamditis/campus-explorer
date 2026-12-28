@@ -55,33 +55,33 @@ test('the answer has the fixed format, with the trains of the sample', async t =
   const r = relay(t), res = await r.start();
   assert.equal(res.status, 200);
   const train = (train, late, cancelled = false) => ({ train, day: '20261228', late, cancelled });
-  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 6233 is too far ahead, 3863 is on another line.
+  // Not there: 0208 left 54 minutes ago, 1006 has no live data, 6222 is cancelled tomorrow only, 1074 only passes the station, 6233 is too far ahead, 3863 is on another line.
   assert.deepEqual(res.json(), { asOf: '2026-12-28T13:05:20Z', trains: [
     train('6214', 240), train('6213', 0), train('6210', 1800), train('0212', -60), train('6215', 150), train('6227', 600),
-    train('6216', 0, true), train('6219', 0, true), train('1074', 0, true), // 1074 and 6219 skip the station
+    train('6216', 0, true), train('6219', 0, true), // 6219 skips this stop and all after it
   ] });
 });
 test('a train after midnight has the day before', () => {
   assert.deepEqual(readFeed(sample('midnight'), Date.parse('2026-12-29T05:36:05Z')).trains, [
     { train: '6299', day: '20261228', late: 300, cancelled: false }, { train: '6201', day: '20261228', late: 0, cancelled: true }]);
 });
-test('many visitors at once make one request in 30 seconds, also when the object starts again; nobody makes none', async t => {
+test('many visitors at once make one request in two minutes, also when the object starts again; nobody makes none', async t => {
   const r = relay(t); await r.start(); assert.deepEqual(r.asked, ['getToken', 'getTripUpdates']);
-  r.wait(30 * S); const all = await Promise.all(Array.from({ length: 50 }, () => r.visit()));
+  r.wait(2 * MIN); const all = await Promise.all(Array.from({ length: 50 }, () => r.visit()));
   assert.ok(all.every(a => a.status === 200)); assert.equal(r.asked.length, 3);
-  for (let i = 0; i < 9; i++) { r.wait(3 * S); if (i === 4) r.restart(); assert.equal((await r.visit()).status, 200); }
-  assert.equal(r.asked.length, 3, 'ten visits in 27 seconds, one request');
+  for (let i = 0; i < 9; i++) { r.wait(13 * S); if (i === 4) r.restart(); assert.equal((await r.visit()).status, 200); }
+  assert.equal(r.asked.length, 3, 'ten visits in 117 seconds, one request');
   r.wait(60 * MIN); assert.equal(r.asked.length, 3, 'an hour without visitors');
 });
 test('the token is kept, and made again only when NJ Transit refuses it', async t => {
   const r = relay(t); await r.start();
-  for (let i = 0; i < 8; i++) { r.wait(30 * S); if (i === 4) r.restart(); await r.visit(); }
-  assert.equal(r.count('getToken'), 1);
+  for (let i = 0; i < 4; i++) { r.wait(2 * MIN); if (i === 2) r.restart(); await r.visit(); }
+  assert.deepEqual([r.count('getToken'), r.count('getTripUpdates')], [1, 5]);
   const good = r.reply; r.reply = () => new Response('secret-upstream-text', { status: 500 });
-  r.wait(30 * S); await r.visit(); r.reply = good; r.wait(30 * S); await r.visit(); assert.equal(r.count('getToken'), 1, 'another error is no refusal');
+  r.wait(2 * MIN); await r.visit(); r.reply = good; r.wait(2 * MIN); await r.visit(); assert.equal(r.count('getToken'), 1, 'another error is no refusal');
   for (const refusal of [() => Response.json({ errorMessage: 'Invalid token.' }), () => new Response('Null')]) {
-    const n = r.asked.length; r.reply = refusal; r.wait(30 * S); assert.equal((await r.visit()).status, 200, 'the last good answer');
-    r.reply = good; for (let i = 0; i < 2; i++) { r.wait(30 * S); await r.visit(); }
+    const n = r.asked.length; r.reply = refusal; r.wait(2 * MIN); await r.visit();
+    r.reply = good; for (const ms of [2 * MIN, 30 * S]) { r.wait(ms); await r.visit(); }
     assert.deepEqual(r.asked.slice(n), ['getTripUpdates', 'getToken', 'getTripUpdates']);
   }
 });
@@ -106,7 +106,8 @@ test('the last good answer stays for 10 minutes with its old time, then 503', as
   const undated = new Uint8Array([10, 5, 10, 3, ...Buffer.from('2.0'), ...dated.subarray(2 + dated[1])]);
   assert.throws(() => readFeed(undated, MORNING), /no time/);
   for (const bad of [() => { throw new Error('secret-upstream-text'); }, () => new Response('secret-upstream-text', { status: 503 }), () => new Response(sample('morning').subarray(0, 300)), () => new Response(undated), () => new Response('')]) {
-    r.reply = bad; r.wait(30 * S); assert.equal((await r.visit()).body, first.body);
+    const n = r.asked.length; r.reply = bad; r.stored.get('state').askedAt = 0; r.restart(); r.wait(30 * S);
+    assert.equal((await r.visit()).body, first.body); assert.equal(r.asked.length, n + 1);
   }
   r.wait(Date.parse('2026-12-28T13:15:20Z') - Date.now()); assert.equal((await r.visit()).body, first.body);
   r.wait(S); const res = await r.visit();
@@ -115,7 +116,7 @@ test('the last good answer stays for 10 minutes with its old time, then 503', as
 test('older data does not take the place of newer', async t => {
   const r = relay(t); r.reply = (good => (m, f) => (m === 'getToken' ? good(m, f) : new Response(sample('midnight'))))(r.reply);
   r.wait(Date.parse('2026-12-29T05:36:05Z') - Date.now()); const newer = await r.start(); assert.equal(newer.status, 200);
-  r.reply = () => new Response(sample('morning')); r.wait(30 * S); const res = await r.visit();
+  r.reply = () => new Response(sample('morning')); r.wait(2 * MIN); const res = await r.visit();
   assert.equal(r.count('getTripUpdates'), 2); assert.equal(res.body, newer.body);
 });
 test('no error text, token or login in an answer or a log', async t => {

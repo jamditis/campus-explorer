@@ -121,8 +121,8 @@ test('followTrains: asks only for a wanted train on a seen page, less often when
   assert.ok(RELAY === '' || /^https:\/\/[^/]+\/msu\.json$/.test(RELAY));
   const relay = followTrains({ url: 'https://relay.test/msu.json', wanted: () => wanted, take: j => got.push(j), get });
   await pass(0); assert.deepEqual(got, [{ n: 1 }]); assert.equal(calls[0][1].credentials, 'omit'); assert.equal(calls[0][1].referrerPolicy, 'no-referrer');
-  await pass(29000); assert.equal(calls.length, 1); await pass(1000); assert.equal(calls.length, 2);
-  wanted = false; await pass(30000); await pass(60000); assert.equal(calls.length, 2, 'no train is near');
+  await pass(59000); assert.equal(calls.length, 1); await pass(1000); assert.equal(calls.length, 2);
+  wanted = false; await pass(60000); await pass(60000); assert.equal(calls.length, 2, 'no train is near');
   wanted = true; page.hidden = true; await pass(60000); assert.equal(calls.length, 2, 'the page is hidden');
   page.hidden = false; ok = false; await pass(60000); assert.equal(calls.length, 3);
   await pass(59000); assert.equal(calls.length, 3); await pass(1000); assert.equal(calls.length, 4); await pass(60000); assert.equal(calls.length, 4, 'longer after each failure'); await pass(60000); assert.equal(calls.length, 5);
@@ -138,9 +138,9 @@ test('followTrains: one request and one timer at a time, also when the page is s
   const relay = followTrains({ url: 'https://relay.test/msu.json', wanted: () => true, take() {}, get });
   await pass(0); assert.equal(calls, 1);
   seen(); await pass(1000); assert.equal(calls, 1, 'the first answer is still awaited');
-  open.pop()(); await pass(0); await pass(29000); assert.equal(calls, 1);
+  open.pop()(); await pass(0); await pass(59000); assert.equal(calls, 1);
   await pass(1000); assert.equal(calls, 2); open.pop()(); await pass(0);
   seen(); seen(); await pass(300); assert.equal(calls, 3, 'seen again: at once'); open.pop()(); await pass(0);
-  await pass(30000); assert.equal(calls, 4, 'one timer goes on'); open.pop()(); await pass(0);
+  await pass(60000); assert.equal(calls, 4, 'one timer goes on'); open.pop()(); await pass(0);
   relay.stop(); await pass(3600000); assert.equal(calls, 4, 'stopped for good');
 });
