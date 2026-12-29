@@ -121,6 +121,6 @@ export function finishMetal(name, mat) {
 /** Whether an asphalt material shows the main model's paint layers (models/main/paint.json). The scripted ground
  * (SW_...) carries the markings of its own plan: a layer drawn on it too shows a second set of stripes beside them. */
 export const takesPaintLayers = name => !/^SW_/.test(name ?? '');
-/** Whether an asphalt carries its own paint, on a sheet (blender/scripted/paint.py) or on its points (tools/newark):
+/** Whether an asphalt carries its own paint, on a sheet (blender/scripted/paint.py) or on its points (tools/town):
  * it is drawn in the tones it was made with, and coloured paint keeps its colour. */
 export const hasOwnPaint = name => /_painted_/.test(name ?? '');

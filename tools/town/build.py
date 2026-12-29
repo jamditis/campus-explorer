@@ -1,12 +1,13 @@
-"""Downtown Newark for the hidden train ride: the plan (plan.py) as a model.
+"""A place of the town kit: its plan (plan.py) as a model.
 
-usage: python tools/newark/build.py PLAN.json LOOKS.json FAR.json OUT.glb
+usage: python tools/town/build.py PLACE_DIR OUT.glb
 
-LOOKS.json holds what each building looks like, by its OpenStreetMap id. What it does not hold gets
-a usual look for its height and use (UNVERIFIED). Needs shapely; tools/web-export/newark_pack.mjs
-makes the file small.
+PLACE_DIR/own.py builds what is particular to the place. PLACE_DIR/looks.json holds what each
+building looks like, by its OpenStreetMap id; what it does not hold gets a usual look for its height
+and use (UNVERIFIED). Needs shapely; tools/web-export/newark_pack.mjs makes the file small.
 """
 
+import importlib
 import json
 import math
 import sys
@@ -19,8 +20,6 @@ import looks
 import mesh as mesh_math
 import outskirts
 import shapely
-import station
-import stationkit
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
@@ -48,8 +47,8 @@ DECK = {
 class Plan:
     """The plan with its heights as functions."""
 
-    def __init__(self, data):
-        self.d = data
+    def __init__(self, data, own):
+        self.d, self.own = data, own  # own: the module of the place's own buildings
         self.x0, self.y0, self.x1, self.y1 = data["box"]
 
     def z(self, x, y):
@@ -89,7 +88,7 @@ def lay(m, face, mat, z, up=None):
 def ground(m, p, holes, hidden):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
-    d["pave"] = d["pave"].union(station.plaza())
+    d["pave"] = d["pave"].union(p.own.plaza())
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -183,7 +182,7 @@ def tracks(m, p):
             if key == "rails":
                 for k in steps(s.length, 0.62):
                     q, r = s.interpolate(k), s.interpolate(min(s.length, k + 0.3))
-                    if math.dist((q.x, q.y), stationkit.CENTRE) > 190 or q.distance(r) < 0.1:
+                    if math.dist((q.x, q.y), p.own.CENTRE) > 190 or q.distance(r) < 0.1:
                         continue
                     u = ((r.x - q.x) / q.distance(r), (r.y - q.y) / q.distance(r))
                     zz = z(q.x, q.y)
@@ -254,7 +253,7 @@ def roof(m, ring, z, top, mat, coping):
 
 def buildings(m, p, table, road, route):
     """Every body of every building: walls by the side they look at, a roof, its plant."""
-    rows = [b for b in p.d["buildings"] if b["id"] not in stationkit.OWN]
+    rows = [b for b in p.d["buildings"] if b["id"] not in p.own.OWN]
     solid = []
     for b in rows:
         look = looks.of(b, table.get(b["id"]))
@@ -341,39 +340,45 @@ def tree_list(p):
     return {"kinds": kinds, "rows": rows}
 
 
-def main(plan, table, far, out):
-    p = Plan(json.loads(Path(plan).read_text()))
-    table = json.loads(Path(table).read_text()) if Path(table).exists() else {}
-    m = mesh_math.Mesh()
+def read(folder, name):
+    path = Path(folder) / f"{name}.json"
+    return json.loads(path.read_text()) if path.exists() else {}
+
+
+def main(folder, out):
+    sys.path.insert(0, str(folder))
+    where, table = read(folder, "place"), read(folder, "looks")
+    p = Plan(read(folder, "plan"), importlib.import_module("own"))
+    m = mesh_math.Mesh(place=where["name"], mark=where["mark"])
     road = p.shape("road")
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets)
     rail_z = tracks(m, p)
-    holes = unary_union([station.holes(), *(Polygon(b["body"][0][0]).buffer(0)
-                         for b in p.d["buildings"] if b["id"] not in stationkit.OWN)])  # fmt: skip
-    ground(m, p, holes, unary_union([hidden, station.raised()]).buffer(-0.02))
+    holes = unary_union([p.own.holes(), *(Polygon(b["body"][0][0]).buffer(0)
+                         for b in p.d["buildings"] if b["id"] not in p.own.OWN)])  # fmt: skip
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
-    route = LineString(stationkit.ROUTE)
+    route = LineString(p.own.ROUTE)
     print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
     n = m.triangles()
-    station.build(m, p, rail_z)
+    p.own.build(m, p, rail_z)
     with m.inferred():
         print("signals, lamps", furniture.build(m, p, road, route))
-    print("station", m.triangles() - n)
+    print("own buildings", m.triangles() - n)
     n = m.triangles()
     # the river and the parks lie where the map has them
     with m.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made = outskirts.build(m, p, json.loads(Path(far).read_text()), lay)
+        made = outskirts.build(m, p, read(folder, "far"), lay)
     print(made, "far", m.triangles() - n)
     print("all", m.triangles())
     mesh_math.write_glb(
         m,
         out,
-        {"treeList": tree_list(p), "place": station.place(p, rail_z)},
-        "campus-explorer tools/newark",
+        {"treeList": tree_list(p), "place": p.own.place(p, rail_z)},
+        "campus-explorer tools/town",
     )
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:5])
+    main(*sys.argv[1:3])

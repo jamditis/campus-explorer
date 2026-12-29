@@ -1,7 +1,8 @@
-"""The city round downtown Newark, to 1.8 km: ground, main streets, river, parks and every building
+"""The country round a place, to 1.8 km: ground, main streets, river, parks and every building
 as a plain body, so that the streets do not end at a void.
 
-usage: python tools/newark/far.py EVIDENCE_DIR OUT.json     (EVIDENCE_DIR/far/*.osm: OpenStreetMap)
+usage: python tools/town/far.py PLACE_DIR EVIDENCE_DIR     (reads EVIDENCE_DIR/far/*.osm, writes
+PLACE_DIR/far.json)
 
 Outlines from OpenStreetMap, ground from the USGS 3DEP elevation model. Heights of buildings from
 their OpenStreetMap tags; without a tag a usual height for the use and size (UNVERIFIED).
@@ -27,11 +28,11 @@ WIDE = {"motorway": 15, "motorway_link": 7, "trunk": 14, "primary": 14, "seconda
 MAIN = {"motorway", "motorway_link", "trunk", "primary", "secondary", "tertiary", "primary_link"}
 
 
-def samples(points, cache):
+def samples(points, origin, cache):
     """Ground heights in metres at (x, y) of the plan's frame, kept in `cache`."""
     if cache.exists():
         return json.loads(cache.read_text())
-    e0, n0 = plan.ORIGIN[0] + plan.E0 / plan.FT, plan.ORIGIN[1] + plan.N0 / plan.FT
+    e0, n0 = origin[0] + plan.E0 / plan.FT, origin[1] + plan.N0 / plan.FT
     to = Transformer.from_crs(6527, 4326, always_xy=True).transform
     out = []
     for i in range(0, len(points), 400):
@@ -66,15 +67,15 @@ def height(t, size):
     return 9.5 if size < 600 else 8.0 if use in ("industrial", "warehouse") else 11.0
 
 
-def main(evidence, out):
-    ev = Path(evidence)
-    ways, rels, _ = plan.read_osm(ev / "far")
-    core = box(*plan.BOX)
-    x0, y0, x1, y1 = plan.BOX
+def main(folder, evidence):
+    where, out, ev = plan.read_place(folder), Path(folder) / "far.json", Path(evidence)
+    ways, rels, _ = plan.read_osm(ev / "far", where["origin"])
+    core = box(*where["box"])
+    x0, y0, x1, y1 = where["box"]
     reach = core.buffer(REACH, quad_segs=4)
     nx, ny = [round((b - a + 2 * REACH) / STEP) + 1 for a, b in ((x0, x1), (y0, y1))]
     grid = [(x0 - REACH + i * STEP, y0 - REACH + j * STEP) for j in range(ny) for i in range(nx)]
-    z = samples(grid, ev / "far" / "dem.json")
+    z = samples(grid, where["origin"], ev / "far" / "dem.json")
 
     def union(want):
         return unary_union([q for _, q, t in plan.areas(ways, rels, want)]).intersection(reach)
@@ -102,8 +103,8 @@ def main(evidence, out):
     slim = lambda g: plan.rounded(g.difference(core).simplify(1.2), 1)  # noqa: E731
     data = dict(reach=REACH, step=STEP, nx=nx, ny=ny, z=z, river=slim(river),
                 green=slim(green.difference(river)), road=slim(roads), buildings=rows)  # fmt: skip
-    Path(out).write_text(json.dumps(data, separators=(",", ":")))
-    print({k: len(v) for k, v in data.items() if hasattr(v, "__len__")}, Path(out).stat().st_size,
+    out.write_text(json.dumps(data, separators=(",", ":")))
+    print({k: len(v) for k, v in data.items() if hasattr(v, "__len__")}, out.stat().st_size,
           "no height:", sum(v is None for v in z))  # fmt: skip
 
 

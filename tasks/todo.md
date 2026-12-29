@@ -1,3 +1,32 @@
+# Bloomfield (2026-12-29)
+
+The maintainer asked for the Bloomfield College campus of Montclair State University, and later for the whole town. His choices: a visible button and the train lead there; the campus and the town center in detail; public photographs first; both stations, Bloomfield and Glen Ridge.
+
+## Facts
+
+- The college quad lies at about (108, -7229) in the model's frame, Bloomfield station at (-212, -7465), 0.4 km from it, Glen Ridge station at (-603, -6632), 0.9 km from it. Both are on the Montclair-Boonton Line.
+- First box: x -760 to 620, y -7600 to -6480. OpenStreetMap names 25 college buildings; the 2023 LiDAR has 13 points per m2; the 2020 aerial is there.
+- The Newark kit (`tools/newark/`) makes streets, walks, crossings, lots, trees and buildings with flat roofs from the scan and the map. Only `ORIGIN` and `BOX` tie the plan to Newark.
+
+## Design
+
+- `tools/town/` is the shared kit (moved from `tools/newark/`), `tools/town/<place>/` holds what belongs to one place: `place.json` (origin, box), `plan.json`, `looks.json`, `far.json`, its own buildings.
+- Bloomfield stands at its true coordinates, cut into squares of 160 m with a manifest of its own (`models/bloomfield/manifest.json`), so a new part of the town is new squares and nothing old is built again. The viewer's tile loader takes the folder. The campus's manifest and first load do not change.
+- New in the kit: pitched roofs fitted to the scan (gable, hip, cross gable, dormers), wood siding and porches, lawns told from paving by the aerial's colour.
+- One look per building in `looks.json` with its source; a guess is UNVERIFIED. No interiors.
+
+## Steps, one pull request each
+
+- [ ] 1. Kit: `tools/town/`, place file, Newark's model byte for byte the same
+- [ ] 2. Kit: roofs, siding, porches, lawns, squares; the first plan of Bloomfield
+- [ ] 3. Viewer: Bloomfield as a place (loader, limits, map, labels, search), the button; opens to visitors when the campus looks right
+- [ ] 4. College buildings in detail: Seibert, Knox, Richards, Voorhees, Jarvie, Schweitzer, Talbott, Clee, College Hall, library, Westminster Arts Center, gymnasium, Franklin Street hall, the offices in houses
+- [ ] 5. Town center in detail: Town Green, churches, public library, Broad Street, Bloomfield Avenue
+- [ ] 6. Bloomfield and Glen Ridge stations, their tracks, the train's stops there
+- [ ] 7. The rest of the town, part by part
+
+---
+
 # Streets as one network (2026-12-09)
 
 Joe's ask ([record](https://github.com/jamditis/campus-explorer/pull/390#issuecomment-7560914642)), after the Valley Road and Normal Avenue junction came out as a mess in #388: "part of the problem is you're trying to create individual roads and then connect them all instead of treating the road system itself as an individual unit". In the question dialog he chose one `streets` area (every public street from centre lines and cross sections, junctions from one union, one owner; the other areas give up their street parts) and a junction-first rollout (first PR: the network code and the Valley Road and Normal Avenue corridor; later PRs add streets one by one).

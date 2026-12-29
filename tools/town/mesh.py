@@ -28,7 +28,7 @@ SHARED = {
     "wall": "wall_{}",
     "trim": "trim_{}",
     "roof": "roof_{}",
-    "painted": "SW_{}_painted_newark",
+    "painted": "SW_{}_painted_{}",
 }
 # the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint
 ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99a2e"}
@@ -37,8 +37,9 @@ ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99
 class Mesh:
     """Faces in cells of `cell` metres, so that the viewer can leave out what is not in view."""
 
-    def __init__(self, cell=200.0):
+    def __init__(self, cell=200.0, place="newark", mark="NW"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
+        self.place, self.mark = place, mark  # in the names of shared materials and of nodes
 
     def named(self, name, extras=None):
         """What is added next is a node of its own with this name (None: no longer)."""
@@ -145,7 +146,8 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         mesh.parts.items(), key=lambda e: (e[0][:3], e[0][3] or (), e[0][4])
     ):
         kind = name.split("_")[0]
-        key = (cat, SHARED[kind].format(cat), None) if kind in SHARED else (cat, name, colour)
+        shared = kind in SHARED and SHARED[kind].format(cat, mesh.place)
+        key = (cat, shared, None) if shared else (cat, name, colour)
         if own:
             i = j = 0
         ps, ns, cs, ix = joined.setdefault((key, i, j, own, guess), ([], [], [], []))
@@ -181,7 +183,7 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         meshes.append({"primitives": [{"attributes": at, "indices": index,
                                        "material": mat_i[mat]}]})  # fmt: skip
         label = f"{name}_UNVERIFIED" if guess else name
-        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"NW_{label}_{i}_{j}"}
+        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"{mesh.mark}_{label}_{i}_{j}"}
         if own and own[1] != "{}":
             node["extras"] = json.loads(own[1])
         nodes.append(node)

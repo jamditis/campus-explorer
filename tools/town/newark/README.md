@@ -17,28 +17,12 @@ UNVERIFIED, and marked so in the scripts and in `looks.json`: the look of every 
 
 | File | What it does |
 |---|---|
-| `plan.py`, `plan.json` | The survey and the map as one plan of downtown (needs the evidence folder) |
-| `far.py`, `far.json` | The city round it, to 1.8 km (needs the evidence folder) |
-| `looks.json`, `looks.py` | What each building looks like: the table and the usual looks |
-| `build.py` | Entry point: plan, far plan and looks to one raw model |
-| `station.py`, `platforms.py`, `stationkit.py` | Broad Street Station: the building with its clock tower; platforms, stair, wires; frame, levels and shared parts |
-| `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
-| `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far city; helpers |
-| `mesh.py` | Faces to a GLB file, y up (pure) |
-| `tools/web-export/newark_pack.mjs` | Makes the file small, writes `viewer/newark.json` (track, place of the train, start, limits, size and hash) |
+| `place.json` | Its name, origin and box |
+| `plan.json`, `far.json` | The survey and the map as one plan; the city round it, to 1.8 km |
+| `looks.json` | What each known building looks like, with its source |
+| `own.py`, `station.py`, `platforms.py`, `stationkit.py` | Broad Street Station: what the kit asks of it; the building with its clock tower; platforms, stair, wires; frame, levels and shared parts |
 
-## Build
-
-`plan.json` and `far.json` are in the repository, so a build needs no survey data:
-
-```sh
-python3 -m venv /tmp/nw && /tmp/nw/bin/pip install shapely numpy matplotlib
-/tmp/nw/bin/python tools/newark/build.py tools/newark/plan.json tools/newark/looks.json tools/newark/far.json /tmp/newark-raw.glb
-(cd tools/web-export && npm ci)
-node tools/web-export/newark_pack.mjs /tmp/newark-raw.glb models/newark/newark.glb viewer/newark.json
-```
-
-To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and run `plan.py FOLDER plan.json` and `far.py FOLDER far.json`. That folder never goes into the repository.
+The kit that builds it, and the steps, are in [`tools/town/`](../README.md).
 
 ## Checks
 

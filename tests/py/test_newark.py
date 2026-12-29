@@ -1,4 +1,4 @@
-"""The generator of downtown Newark (tools/newark): the parts that need no survey and no shapely."""
+"""The generator of downtown Newark (tools/town): the parts that need no survey and no shapely."""
 
 import importlib.util
 import json
@@ -10,7 +10,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-TOOL = ROOT / "tools" / "newark"
+TOOL = ROOT / "tools" / "town"
+PLACE = TOOL / "newark"
 
 
 def load(name):
@@ -144,8 +145,8 @@ class Walls(unittest.TestCase):
 
 class Looks(unittest.TestCase):
     def test_every_known_building_is_in_the_plan_and_says_where_its_look_comes_from(self):
-        table = json.loads((TOOL / "looks.json").read_text())
-        ids = {b["id"] for b in json.loads((TOOL / "plan.json").read_text())["buildings"]}
+        table = json.loads((PLACE / "looks.json").read_text())
+        ids = {b["id"] for b in json.loads((PLACE / "plan.json").read_text())["buildings"]}
         self.assertEqual(set(table) - ids, set())
         for k, v in table.items():
             self.assertTrue(v["src"] or v.get("unverified"), f"{k} {v['name']}")

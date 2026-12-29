@@ -1,4 +1,4 @@
-// The raw model of tools/newark/build.py as the file the viewer loads: points shared, meshopt, 16-bit places.
+// The raw model of tools/town/build.py as the file the viewer loads: points shared, meshopt, 16-bit places.
 //   node tools/web-export/newark_pack.mjs RAW.glb OUT.glb NEWARK.json      (writes the json: the file's size and hash, and what the viewer needs of the place)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';

@@ -1,6 +1,8 @@
-"""Downtown Newark from public data: streets, walks, lawns, decks, buildings and trees as one plan.
+"""A part of a town from public data: streets, walks, lawns, decks, buildings and trees as one plan.
 
-usage: python tools/newark/plan.py EVIDENCE_DIR OUT.json
+usage: python tools/town/plan.py PLACE_DIR EVIDENCE_DIR     (writes PLACE_DIR/plan.json)
+
+PLACE_DIR/place.json holds the place: its origin, in metres of the campus's frame, and its box.
 
 EVIDENCE_DIR (never in the repository) holds `osm/map*.osm` (OpenStreetMap, ODbL, from
 https://api.openstreetmap.org/api/0.6/map?bbox=...) and `lid/lidar.npz` (USGS 3DEP point cloud,
@@ -28,15 +30,18 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 E0, N0, FT = 575880.0, 738340.0, 3937 / 1200
-ORIGIN = (2300.0, -13100.0)
-BOX = (-430, -700, 430, 800)
 CAR = {"primary", "secondary", "tertiary", "residential", "unclassified", "primary_link",
        "secondary_link", "tertiary_link", "living_street"}  # fmt: skip
 FAST = {"motorway", "motorway_link"}
 TREES = ["HoneyLocust", "LondonPlane", "PinOak", "RedMaple"]
 
 
-def read_osm(folder):
+def read_place(folder):
+    """The place of a folder: name, title, mark, origin, box."""
+    return json.loads((Path(folder) / "place.json").read_text())
+
+
+def read_osm(folder, origin):
     """{id: (points, tags)} of the ways, relations and tagged nodes, in the plan's frame."""
     to = Transformer.from_crs(4326, 6527, always_xy=True).transform
     nodes, ways, rels, points = {}, {}, {}, {}
@@ -54,7 +59,7 @@ def read_osm(folder):
                                       for m in e.findall("member")], tags)  # fmt: skip
     ids = list(nodes)
     x, y = to([nodes[i][0] for i in ids], [nodes[i][1] for i in ids])
-    at = {i: ((a - E0) / FT - ORIGIN[0], (b - N0) / FT - ORIGIN[1])
+    at = {i: ((a - E0) / FT - origin[0], (b - N0) / FT - origin[1])
           for i, a, b in zip(ids, x, y, strict=True)}  # fmt: skip
     return (
         {k: ([at[n] for n in ns if n in at], t) for k, (ns, t) in ways.items()},
@@ -293,7 +298,7 @@ def lines(strips, places, road):
     return [unary_union(g).intersection(road) for g in good]
 
 
-def decks(ways, z_at):
+def decks(ways, z_at, frame):
     """Railway and freeway on their banks and bridges: outline and heights along their lines."""
     out = {}
     for kind in ("rail", "freeway"):
@@ -302,7 +307,7 @@ def decks(ways, z_at):
             rail = t.get("railway") == "rail"
             if len(p) < 2 or not (rail if kind == "rail" else t.get("highway") in FAST):
                 continue
-            line = LineString(p).intersection(box(*BOX).buffer(30))
+            line = LineString(p).intersection(frame.buffer(30))
             if line.is_empty:
                 continue
             wide = 2.7 if rail else int(float(t.get("lanes", 1))) * 3.7 / 2 + 1.9
@@ -319,7 +324,7 @@ def decks(ways, z_at):
             _, k = cKDTree(s[:, :2]).query(s[:, :2], k=min(7, len(s)))
             s[:, 2] = np.median(s[k, 2], axis=1)
         shape = unary_union(shapes).buffer(2.2, join_style="mitre").buffer(-2.2, join_style="mitre")
-        out[kind] = (shape.intersection(box(*BOX)), s)
+        out[kind] = (shape.intersection(frame), s)
     out["freeway"] = (out["freeway"][0].difference(out["rail"][0].buffer(0.6)), out["freeway"][1])
     return out
 
@@ -416,16 +421,16 @@ def volumes(q, x, y, z, ground):
     return out
 
 
-def trees(x, y, z, nret, ground, blocked):
+def trees(x, y, z, nret, ground, blocked, bounds):
     """Trees from the crowns in the scan: [x, y, height, crown radius, kind]. A crown is a top with
     returns all round it at many heights; a pole or a wire is not."""
     h = z - ground(x, y)
-    m = (h > 2.5) & (h < 32) & shapely.contains_xy(box(*BOX), x, y)
+    m = (h > 2.5) & (h < 32) & shapely.contains_xy(box(*bounds), x, y)
     m[m] = ~shapely.contains_xy(blocked, x[m], y[m])
     x, y, h, nret = x[m], y[m], h[m], nret[m]
     crown = cKDTree(np.c_[x, y])
-    i, j = np.floor(x - BOX[0]).astype(int), np.floor(y - BOX[1]).astype(int)
-    top = np.zeros((BOX[3] - BOX[1] + 1, BOX[2] - BOX[0] + 1))
+    i, j = np.floor(x - bounds[0]).astype(int), np.floor(y - bounds[1]).astype(int)
+    top = np.zeros((bounds[3] - bounds[1] + 1, bounds[2] - bounds[0] + 1))
     order = np.argsort(h)
     top[j[order], i[order]] = h[order]
     who = np.full(top.shape, -1)
@@ -475,11 +480,13 @@ def rounded(geom, nd=2):
             for g in geoms if g.geom_type == "Polygon" and g.area > 0.05]  # fmt: skip
 
 
-def main(evidence, out):
-    ev, frame = Path(evidence), box(*BOX)
-    ways, rels, nodes = read_osm(ev / "osm")
+def main(folder, evidence):
+    where, out = read_place(folder), Path(folder) / "plan.json"
+    ev, origin, bounds = Path(evidence), where["origin"], where["box"]
+    frame = box(*bounds)
+    ways, rels, nodes = read_osm(ev / "osm", origin)
     pts = np.load(ev / "lid" / "lidar.npz")["pts"]
-    x, y, z, cls = pts[:, 0] - ORIGIN[0], pts[:, 1] - ORIGIN[1], pts[:, 2], pts[:, 3]
+    x, y, z, cls = pts[:, 0] - origin[0], pts[:, 1] - origin[1], pts[:, 2], pts[:, 3]
     every = cKDTree(np.c_[x, y])
 
     def z_at(px, py, r=1.4):
@@ -492,10 +499,11 @@ def main(evidence, out):
              if g.area > 25 and frame.contains(g.centroid)]  # fmt: skip
     built.sort(key=lambda b: -b[1].area)
     houses = unary_union([q for _, q, _ in built])
-    deck = decks(ways, z_at)
+    deck = decks(ways, z_at, frame)
     banks = unary_union([d[0] for d in deck.values()])
     soil = (cls == 2) & ~shapely.contains_xy(unary_union([banks, houses]).buffer(2.0), x, y)
-    ground = Heights(grid_of(x[soil], y[soil], z[soil], BOX, 5, "median", 1.1), BOX[0], BOX[1], 5)
+    net = grid_of(x[soil], y[soil], z[soil], bounds, 5, "median", 1.1)
+    ground = Heights(net, bounds[0], bounds[1], 5)
 
     road, strips = streets(ways)
     road = road.intersection(frame).difference(houses.buffer(0.4))
@@ -568,9 +576,9 @@ def main(evidence, out):
 
     floor = lighter(dict(road=road, pave=pave, lawn=lawn, lot=lot, yard=yard))
     plan = dict(
-        origin=ORIGIN, box=BOX, step=10,
-        ground=[[round(float(v), 2) for v in ground(np.arange(BOX[0], BOX[2] + 1, 10), yy)]
-                for yy in range(BOX[1], BOX[3] + 1, 10)],
+        origin=origin, box=bounds, step=10,
+        ground=[[round(float(v), 2) for v in ground(np.arange(bounds[0], bounds[2] + 1, 10), yy)]
+                for yy in range(bounds[1], bounds[3] + 1, 10)],
         **{k: rounded(q) for k, q in floor.items()},
         white=rounded(white), yellow=rounded(yellow), stall=rounded(marks),
         decks={k: dict(area=rounded(q), z=[[round(float(v), 2) for v in p] for p in s
@@ -587,15 +595,15 @@ def main(evidence, out):
         buildings=bodies,
         kinds=TREES,
         trees=trees(x, y, z, pts[:, 5], ground,
-                    unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-2.5)])),
+                    unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-2.5)]), bounds),
         lamps=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
                if t.get("highway") == "street_lamp" and frame.contains(Point(p))],
         signals=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
                  if t.get("highway") == "traffic_signals" and frame.contains(Point(p))],
     )  # fmt: skip
-    Path(out).write_text(json.dumps(plan, separators=(",", ":")))
+    out.write_text(json.dumps(plan, separators=(",", ":")))
     print({k: (len(v) if hasattr(v, "__len__") else v) for k, v in plan.items()},
-          Path(out).stat().st_size)  # fmt: skip
+          out.stat().st_size)  # fmt: skip
 
 
 if __name__ == "__main__":

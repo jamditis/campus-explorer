@@ -45,10 +45,19 @@ EPT = os.environ.get(
 SCAN = os.environ.get(
     "SCAN",
     "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NJ_NE6County_B23/"
-    "NJ_NE6Co_1_B23/LAZ/USGS_LPC_NJ_NE6County_B23_{}.laz",
+    "NJ_NE6Co_{}_B23/LAZ/USGS_LPC_NJ_NE6County_B23_{}.laz",
 )
-# the tiles that hold the campus, by their south-west corners (EPSG:6527, 5,000 ft squares)
-SCAN_TILES = {(570000, 735000): "J5D5", (575000, 735000): "J5D6"}
+# the tiles that hold the campus and the middle of Bloomfield, by their south-west corners
+# (EPSG:6527, 5,000 ft squares), and those that lie in the survey's second part
+SCAN_TILES = {
+    (570000, 735000): "J5D5",
+    (575000, 735000): "J5D6",
+    (570000, 715000): "J6B5",
+    (575000, 715000): "J6B6",
+    (570000, 710000): "J6B9",
+    (575000, 710000): "J6B10",
+}
+SCAN_PART_TWO = {"J6B10"}
 # the 2023 survey reads this much higher than the 2017 one on asphalt that has not changed (m)
 SCAN_LEVEL = 0.089
 OVERPASS = (
@@ -197,7 +206,7 @@ def scan(name, x0, y0, x1, y1, cell=0.5):
         path = tiles / f"{n}.laz"
         if not path.exists():
             part = path.with_suffix(".part")
-            ask = urllib.request.Request(SCAN.format(n), headers=UA)
+            ask = urllib.request.Request(SCAN.format(2 if n in SCAN_PART_TWO else 1, n), headers=UA)
             with urllib.request.urlopen(ask, timeout=180) as r, open(part, "wb") as f:
                 while block := r.read(1 << 20):
                     f.write(block)
