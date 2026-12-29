@@ -272,10 +272,17 @@ export function createHud(app) {
   }
   /** A tile came in: the pictures that do not show it yet are old. */
   function onTile({ tile }) {
+    if (app.away) return; // hidden: leaving the other place asks for new pictures
     const whole = addsToMap(tile, held, 1), close = !!nearFor && addsToMap(tile, nearHeld, 2, nearFor);
     if (whole) stale = true;
     if (close) nearStale = true;
     if (whole || close) schedule(250);
+  }
+  /** Another place is there in whole (`fresh`: the old pictures show a place that is gone), or one more part of it. */
+  function onGround({ fresh }) {
+    stale = nearStale = drawDue = true; held = nearHeld = heldBy([]);
+    if (fresh) { ext = near = nearFor = null; rush = true; }
+    schedule(fresh ? 0 : 250);
   }
   function onComplete() { stale = true; nearStale = true; rush = true; schedule(0); }
 
@@ -302,7 +309,7 @@ export function createHud(app) {
     if (ext || near) {
       sctx.fillStyle = 'rgba(244,242,236,.15)'; sctx.fillRect(0, 0, W, H); // a light veil so the paths and the arrow lead
     }
-    if (walks) {
+    if (walks && !app.away) { // the campus's own
       const px = W / view.clientWidth; // device pixels per CSS pixel
       sctx.setTransform(k, 0, 0, k, -e.x0 * k, -e.z0 * k);
       sctx.lineCap = 'round'; sctx.lineJoin = 'round';
@@ -407,7 +414,7 @@ export function createHud(app) {
     app.on('tile', onTile),
     app.on('route', () => { drawDue = true; app.invalidate(); }),
     app.on('level', ({ square }) => square.tiles.forEach(tile => onTile({ tile }))),
-    app.on('scene:complete', onComplete),
+    app.on('scene:complete', onComplete), app.on('ground', onGround),
     app.on('scene:start', () => { stale = nearStale = true; held = nearHeld = heldBy([]); }),
   ];
   updateMarks(updateCompass());

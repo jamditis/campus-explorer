@@ -24,8 +24,8 @@ export function createAway(app, { trees }) {
     app.limit = { ...limit }; app.home = { x: spawn.x, z: spawn.z };
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
     app.named = !!places?.length;
-    if (app.named) { document.body.classList.add('named'); name(places, []); } else app.tools?.labels?.setVisible(false);
-    app.tools?.hud?.setMap(false);
+    if (app.named) { document.body.classList.add('named'); name(places, []); } else { app.tools?.labels?.setVisible(false); app.tools?.hud?.setMap(false); }
+    app.emit('ground', { fresh: true }); // the map is of this place now
     const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
     app.player.faceToward(lookAt.x, lookAt.z);
@@ -41,7 +41,7 @@ export function createAway(app, { trees }) {
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
   /** One more root of the place that is shown. */
-  function add(root) { take(root); show(); }
+  function add(root) { take(root); show(); app.emit('ground', { fresh: false }); }
 
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
@@ -49,13 +49,13 @@ export function createAway(app, { trees }) {
     roots = []; app.away = null; document.body.classList.remove('away', 'named'); delete document.body.dataset.away; app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
-      if (app.named) name(saved.places, saved.rooms); app.named = false;
+      const { named } = app; if (named) name(saved.places, saved.rooms); app.named = false;
       if (saved.labels) app.tools?.labels?.setVisible(true);
-      if (saved.map) app.tools?.hud?.setMap(true);
+      if (saved.map && !named) app.tools?.hud?.setMap(true); // a named place has the map too: on or off as the visitor left it
       saved = null;
     }
     look(stop); for (const [o, v] of held) o.visible = v;
-    held = []; app.world.holdCampus(false); trees.leave();
+    held = []; app.world.holdCampus(false); trees.leave(); app.emit('ground', { fresh: true });
     app.look.invalidateShadows(); app.invalidate();
   }
   /** The eye of a visitor who stands at `stop`, looking along the platform. */

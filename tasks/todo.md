@@ -19,7 +19,7 @@ The maintainer asked for the Bloomfield College campus of Montclair State Univer
 
 - [ ] 1. Kit: `tools/town/`, place file, Newark's model byte for byte the same
 - [ ] 2. Kit: roofs, siding, porches, lawns, squares (done); the first plan of Bloomfield (state: docs/HANDOVER.md, "Now: Bloomfield")
-- [ ] 3. Viewer: Bloomfield as a place (loader, limits, labels, search, the button: done and live); the map is left
+- [ ] 3. Viewer: Bloomfield as a place (loader, limits, labels, search, the map, the button: done); walking directions are left
 - [ ] 4. College buildings in detail: Seibert, Knox, Richards, Voorhees, Jarvie, Schweitzer, Talbott, Clee, College Hall, library, Westminster Arts Center, gymnasium, Franklin Street hall, the offices in houses
 - [ ] 5. Town center in detail: Town Green, churches, public library, Broad Street, Bloomfield Avenue
 - [x] 6. Bloomfield and Glen Ridge stations, their tracks, the train's stops there

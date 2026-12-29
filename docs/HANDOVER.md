@@ -30,7 +30,8 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
 
 1. Done: the trains of the day run through both stations, and the train ride goes to Bloomfield and back
    (`viewer/ride.js`, `viewer/town-trains.js`, `tools/town/bloomfield/rails.py`).
-2. The map (M) of Bloomfield: labels and search already know its places (`tools/town/bloomfield/names.py`).
+2. Done: the map (M) shows Bloomfield (`viewer/hud.js`, event `ground`). Walking directions in the town are left: they
+   need its paths and entrances, as `tools/places/build_paths.py` makes them for the campus.
 3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.

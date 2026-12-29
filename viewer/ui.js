@@ -520,13 +520,13 @@ export function createUI(app) {
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else if (!app.away || app.named) { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
   };
-  const CAMPUS_KEYS = new Set(['KeyM', 'KeyG', 'KeyN', 'KeyK']); // map, tour, film and links know only the campus
+  const CAMPUS_KEYS = new Set(['KeyG', 'KeyN', 'KeyK']), NAMED_KEYS = new Set(['KeyL', 'KeyM']); // tour, film and links know only the campus; names and map a place with names
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && !e.code.startsWith('Bracket')) return;
     const t = e.target;
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName))) return;
     if ($('help-dialog').open) return;
-    const fn = KEYS[e.code]; if (!fn || (app.away && (CAMPUS_KEYS.has(e.code) || (e.code === 'KeyL' && !app.named)))) return;
+    const fn = KEYS[e.code]; if (!fn || (app.away && (CAMPUS_KEYS.has(e.code) || (NAMED_KEYS.has(e.code) && !app.named)))) return;
     fn(e); e.preventDefault();
   });
 
