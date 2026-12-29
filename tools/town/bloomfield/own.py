@@ -40,6 +40,9 @@ def plaza():
     return Polygon()
 
 
+NET = 40  # metres between the heights of the plain ground (plain)
+
+
 def build(m, p, _rail_z):
     landmarks.build(m, p)
     station.build(m, p)
@@ -49,6 +52,14 @@ def build(m, p, _rail_z):
 def detail(_shape):
     """How finely a house with a sloping roof is drawn (houses.py)."""
     return 2
+
+
+def plain(p, x0, z0):
+    """The town's ground as a coarse net: what shows of a square until its file is there."""
+    wide = range(p.x0, p.x1 + 1, NET)
+    y = [round(p.z(x, y), 1) for y in range(p.y1, p.y0 - 1, -NET) for x in wide]
+    origin = [ORIGIN[0], -ORIGIN[1]]
+    return {"origin": origin, "x0": x0, "z0": z0, "step": NET, "wide": len(wide), "y": y}
 
 
 def place(p, rail_z):
@@ -71,5 +82,6 @@ def place(p, rail_z):
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
         "places": names.places(p.d["buildings"], [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
                                ORIGIN),
+        "ground": plain(p, x0, z0),
         "routes": rails.routes(p.d["rails"], rail_z, ORIGIN),
     }  # fmt: skip
