@@ -6,8 +6,7 @@ import unittest
 
 from test_town_houses import mesh
 
-if importlib.util.find_spec("shapely") is None:
-    raise unittest.SkipTest("needs shapely")
+HAS_SHAPELY = importlib.util.find_spec("shapely") is not None
 
 MAT = ("concrete", "x", "#808080")
 
@@ -30,7 +29,7 @@ def frame():
                 sys.modules[n] = m
 
 
-Frame = frame().Frame
+Frame = frame().Frame if HAS_SHAPELY else None
 
 
 def area(m, wanted):
@@ -50,6 +49,7 @@ def area(m, wanted):
     return out
 
 
+@unittest.skipUnless(HAS_SHAPELY, "needs shapely")
 class TheFrame(unittest.TestCase):
     def test_an_arch_leaves_its_opening_free_on_both_faces(self):
         m = mesh.Mesh()
