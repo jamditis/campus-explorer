@@ -39,6 +39,15 @@ class Part:
                "shed_n": h, "shed_s": h, "shed_e": w, "shed_w": w}[self.kind]  # fmt: skip
         return self.low + self.rise * run
 
+    def ridge(self, a, b):
+        """Where the wall from `a` to `b` passes under the ridge, or None."""
+        axis = {"ridge_y": 0, "ridge_x": 1}.get(self.kind)
+        if axis is None or abs(b[axis] - a[axis]) < 0.05:
+            return None
+        middle = (self.x0 + self.x1, self.y0 + self.y1)[axis] / 2
+        t = (middle - a[axis]) / (b[axis] - a[axis])
+        return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) if 0 < t < 1 else None
+
     def side(self, s, inset=True):
         """The two ends of the wall on a side, anticlockwise round the part."""
         o = self.over if inset else dict.fromkeys(SIDES, 0.0)
@@ -214,8 +223,8 @@ class House:
     def wall(self, p, ends, against, detail, door):
         """A piece of wall up to the roof over it; over a lower neighbour only what shows."""
         (a, b), tops = ends, [p.z(*e) for e in ends]
-        mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        peak = p.z(*mid)
+        ridge = p.ridge(a, b)
+        peak = p.z(*ridge) if ridge else max(tops)
         eaves = min(tops) if p.kind != "flat" else p.low - 0.05
         if against:
             foot = min(against.z(*a), against.z(*b)) - 0.3
@@ -224,11 +233,12 @@ class House:
         else:
             foot = min(self.ground(*self.xy(*a)), self.ground(*self.xy(*b))) - self.low - 0.3
         w = Wall(self.m, self.xy(*a), self.xy(*b), self.mats)
-        if peak > max(tops) + 0.05:
-            self.face([(*a, eaves), (*b, eaves), (*mid, peak)], "wall")
-        elif abs(tops[0] - tops[1]) > 0.05:
-            high = a if tops[0] > tops[1] else b
-            self.face([(*a, eaves), (*b, eaves), (*high, max(tops))], "wall")
+        line = [(*b, tops[1]), (*a, tops[0])]  # the wall's top follows the roof, over a ridge too
+        if ridge and p.z(*ridge) > max(tops) + 0.02:
+            line.insert(1, (*ridge, p.z(*ridge)))
+        gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
+        if len(gable) > 2:
+            self.face(gable, "wall")
         z = self.low
         if not against:
             w.flat(0, w.len, z + foot, z + BASE, "base", 0.03)

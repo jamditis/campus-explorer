@@ -65,6 +65,17 @@ class Houses(unittest.TestCase):
                 self.assertTrue(0.3 < x < 7.7 and 0.3 < y < 11.7)
                 self.assertLessEqual(z, 10 + p.z(x, y) + 0.01)
 
+    def test_a_gable_that_a_wing_cuts_in_two_is_closed_up_to_the_roof(self):
+        wing = [0, 2.5, -3, 0, "flat", 3.0, 0.0]
+        p, area = houses.Part(GABLE), 0.0
+        for t, n in faces(built([GABLE, wing]), "wall"):
+            if n[1] < -0.9 and all(abs(q[1] - p.over["s"]) < 0.01 for q in t):
+                (ax, _, az), (bx, _, bz), (cx, _, cz) = t
+                if min(az, bz, cz) >= p.z(p.over["w"], 0) + 10 - 0.01:
+                    area += abs((bx - ax) * (cz - az) - (cx - ax) * (bz - az)) / 2
+        half = 4 - p.over["w"]
+        self.assertAlmostEqual(area, 0.8 * half * half, places=2)
+
     def test_a_low_roof_on_the_street_side_is_an_open_porch(self):
         porch = [0, 8, -2.5, 0, "shed_n", 3.0, 0.2]
         m = built([GABLE, porch], street=lambda x, y: y + 20)

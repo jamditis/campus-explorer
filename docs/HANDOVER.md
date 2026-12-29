@@ -15,19 +15,19 @@ part. Everything is on the pull request "Bloomfield (in work)". **Do not merge i
 - The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place, with sloping roofs, siding,
   porches, lawns, squares of the map, and the country round it.
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 35 known buildings and their
-  sources, `far.json`; `plan.json` when it is there: see "Next").
+  sources, `far.json`, `plan.json`).
 - The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, the switch
   "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
 - Round forms for the known buildings: `tools/town/forms.py` (towers, cones, columns, pillared fronts). Nothing uses it yet.
 
 **Not done, in this order:**
 
-1. `plan.json`, if it is not in the folder. It needs the survey, which is never in the repository. Into one folder EV
+1. Nothing: `plan.json` is in the folder (1,380 buildings, 4,761 trees). To make it new it needs the survey, which is never in the repository. Into one folder EV
    (box in the campus's frame: x -740 to 580, y -7620 to -6460): `lid/lidar.npz` with `fetch.py scan` (the four squares
    J6B5, J6B6, J6B9, J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `map2.osm`, `st/structures.json`
    with `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
-   `python tools/town/plan.py tools/town/bloomfield EV` (some minutes, 3 GB of memory).
-2. Build and pack (the commands are in the kit's README), then look at it from the ground and from above. The files go to
+   `python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory).
+2. **Start here.** Build and pack (the build ran once and gives about 1.3 million triangles; packing has not run yet; the commands are in the kit's README), then look at it from the ground and from above. The files go to
    `models/bloomfield/` and `viewer/bloomfield.json`. The viewer's button fails with a message until they are there.
    Not yet checked in a browser: the button, the way back, and Newark's ride after the move to `away.js`.
 3. Look for trees in the roadway and for loose patches of drives in back yards. The rules against both (`beside`, drives
@@ -41,12 +41,9 @@ part. Everything is on the pull request "Bloomfield (in work)". **Do not merge i
 6. Labels, map and search for Bloomfield's own places.
 7. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
 
-**Fault that the maintainer showed on 29 December, not fixed:** a brick house on which the roof stands off its gable wall,
-so that one sees through between them. The picture shows: a brick gable end with one small window, a blue-green slate roof
-(about #4b5d5d at midday), a brick chimney at the ridge, a dormer behind, a low roof of the same slate before it, and a
-blue-grey roof on the house behind. The gable's wall starts about 0.9 m in from the corner of the eave, so the
-wall's triangle is smaller than the roof's. The house is not found yet: it is not one of the houses on Valley Road
-(`valleyhouses`, `valleybank`: their colours do not fit). When it is found, look for the same fault on all gables.
+**Fault that the maintainer showed on 29 December, corrected in the generator:** a brick house in the first test picture had a
+gap between its roof and its gable wall. Where a wing cut the gable, each piece of wall had a triangle of its own in the place
+of a line under the roof (`houses.py` `wall`, test in `tests/py/test_town_houses.py`). Look at gables in the first build.
 
 **Also open:** #571 can be closed when #740 is live; #557 and #574 need a look at each place; Morehead Hall stays shut inside
 until the maintainer says otherwise.
