@@ -22,8 +22,12 @@ const WIRE = 5.56, ROOF = 4.28; // the contact wire over the rails as modelled, 
 const NOW = '2026-12-22T16:16:45'; // ?train=now: a busy minute of a weekday, two trains at the platform
 const SOON = 60; // minutes before a train from which its live news is asked for
 const NONE = '2026-12-20T12:00'; // a Sunday, no trains: ?capture without a train clock, so two pictures of a view can be compared
-// Watch looks from over the platform's south end along both tracks (chosen from pictures: trees hide the sides)
-const STATION = { x: -25, y: 107.5, z: -1075 }, WATCH = { x: -33, y: 120, z: -960 };
+// Watch looks along both tracks: at the campus station from over the platform's south end, at Montclair Heights from over
+// the level crossing at its north end (chosen from pictures: trees hide the sides)
+const WATCH = {
+  msu: { position: [-33, 120, -960], target: [-25, 107.5, -1075] },
+  heights: { position: [-425, 127, 196], target: [-450, 115, 286] },
+};
 
 export async function createTrains(app, params) {
   const { THREE } = app;
@@ -34,7 +38,7 @@ export async function createTrains(app, params) {
   } catch { return null; }
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [row, text, button] = ['row', 'next', 'watch'].map(k => document.getElementById(`trains-${k}`));
+  const [row, text, places] = ['row', 'next', 'watch'].map(k => document.getElementById(`trains-${k}`));
 
   // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
   // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
@@ -280,11 +284,13 @@ export async function createTrains(app, params) {
     wanted: () => testMs === null && !app.away && (list.length > 0 || [live, null].some(l => (nextTrain(service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
-  function watch() {
-    app.world.prioritize(STATION.x, STATION.z);
-    return app.flyTo({ position: new THREE.Vector3(WATCH.x, WATCH.y, WATCH.z), target: new THREE.Vector3(STATION.x, STATION.y, STATION.z) }, { by: 'trains' });
+  /** Move the view to where the trains of a station ('msu' or 'heights') are seen best. */
+  function watch(stop = 'msu') {
+    const { position, target } = WATCH[stop];
+    app.world.prioritize(target[0], target[2]);
+    return app.flyTo({ position: new THREE.Vector3(...position), target: new THREE.Vector3(...target) }, { by: 'trains' });
   }
-  button.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(); });
+  for (const b of places.querySelectorAll('button')) b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(b.dataset.stop); });
 
   return {
     clock, watch, plan, tracks, setLive,

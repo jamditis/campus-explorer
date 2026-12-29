@@ -142,7 +142,7 @@ app.flyTo = (pose, opts = {}) => {
 };
 /**
  * Who drives the view (viewer/view-owner.js, docs/STATE-MACHINES.md "View owner"): null (the user), 'tour', 'film',
- * 'measure' or 'follow'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
+ * 'measure', 'follow' or 'ride'. Taking it stops the owner before and stops any eased move with its landing (cam.cancel); a
  * move, a mode switch or input on the view that the owner did not make gives it back to the user. Emits `view`.
  */
 app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit('view', d) });

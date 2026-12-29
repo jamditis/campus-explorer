@@ -9,7 +9,7 @@ import { zonedParts } from './sun.js';
 import { dayOf } from './season-math.js';
 
 const TICK_MS = 250, NEAR = [9, 70], FAR = [45, 140]; // metres to a tree with a caller in it
-const STATION = { x: -25, z: -1075 }, ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
+const STATIONS = [{ x: -25, z: -1075 }, { x: -449, z: 286 }], ARRIVES = 190; // from here a slowing train is heard with its bell and brakes
 const AIR_M = 60; // over so many metres the air and the leaves take half of the high tones
 
 export function createSoundLife(app, bus) {
@@ -99,10 +99,11 @@ export function createSoundLife(app, bus) {
   const _a = [0, 0, 0];
   function trains() {
     const c = app.camera.position, all = app.away ? [] : app.trains?.now ?? [];
+    for (const k of arrived.keys()) if (!all.some(t => t.train === k)) arrived.delete(k); // the next ride brings the same train in again
     const near = all.map(t => {
       pointAt(app.trains.tracks.routes[t.route], t.s, _a);
-      const d = Math.hypot(_a[0] - c.x, _a[2] - c.z), out = Math.hypot(_a[0] - STATION.x, _a[2] - STATION.z), was = arrived.get(t.train);
-      if (was === 'in') { if (out > ARRIVES + 100) arrived.delete(t.train); } else if (d < TRAIN.m && t.speed > 2 && out < ARRIVES && was != null && out < was) { arrived.set(t.train, 'in'); arrival([..._a]); } else arrived.set(t.train, out);
+      const d = Math.hypot(_a[0] - c.x, _a[2] - c.z), was = arrived.get(t.train), outs = STATIONS.map(s => Math.hypot(_a[0] - s.x, _a[2] - s.z)), out = Math.min(...outs);
+      if (was === 'in') { if (out > ARRIVES + 100) arrived.delete(t.train); } else if (d < TRAIN.m && t.speed > 2 && out < ARRIVES && was != null && out < was) { arrived.set(t.train, 'in'); arrival([..._a], STATIONS[outs.indexOf(out)]); } else arrived.set(t.train, out);
       return { speed: t.speed, d, at: [..._a] };
     }), best = loudestTrain(near);
     if (best && !train) {
@@ -113,9 +114,9 @@ export function createSoundLife(app, bus) {
     if (best) { train.s.db = best.db; train.s.move(best.train.at); train.run?.rate(0.75 + 0.3 * Math.min(1, best.train.speed / 20)); return; }
     const { run, s } = train; train = null; run?.gain.gain.setTargetAtTime(0, ctx.currentTime, 0.5); setTimeout(() => { run?.stop(); s.end(); }, 2500);
   }
-  async function arrival(at) {
+  async function arrival(at, station) {
     const { buf, takes: [[from, seconds]] } = await clip('arrival'); if (!bus.playing) return;
-    const src = ctx.createBufferSource(), s = put([at[0], at[1] + 3, at[2]], LEVELS.arrival, { air: 150, to: [STATION.x, at[1] + 3, STATION.z], seconds: 12 });
+    const src = ctx.createBufferSource(), s = put([at[0], at[1] + 3, at[2]], LEVELS.arrival, { air: 150, to: [station.x, at[1] + 3, station.z], seconds: 12 });
     src.buffer = buf; src.connect(s.in); src.start(0, from, seconds); src.onended = () => { src.disconnect(); s.end(); };
     heard.push({ name: 'arrival', at: at.map(Math.round) });
   }

@@ -95,8 +95,10 @@ export function createWorld(app, prepare, release = () => {}) {
     const H = TILE_SIZE / 2, left = missingSquares(tiles, t => t.state === 'ready' || (!!t.square && levels.stands(t.square)));
     const key = left.join(';'); if (floor.userData.left === key) return;
     floor.userData.left = key; floor.geometry.dispose();
-    floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); floor.visible = left.length > 0;
+    floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); showFloor();
   }
+  /** It has squares to cover, and the campus shows (in Newark it would lie 87 m over the city). */
+  const showFloor = () => { if (floor) floor.visible = !campusHeld && floor.userData.left !== ''; };
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // hidden NJ Transit ride: Newark has solids of its own, the campus's wait here
@@ -1000,7 +1002,7 @@ export function createWorld(app, prepare, release = () => {}) {
     holdCampus(on) {
       campusHeld = !!on;
       group.visible = !campusHeld;
-      if (floor) floor.visible = !campusHeld;
+      showFloor();
       if (campusHeld) return;
       if (near) parked = app.focus(new THREE.Vector3()); // the first step on the campus asks (away)
       else if (flowing) pump(token);

@@ -373,8 +373,9 @@ try {
     await page.waitForFunction(() => window.__campus.app.trains, null, { timeout: 60000 });
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // train 1003 from New York stands from 4:18 PM
     await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
-    await page.click('#trains-watch');
-    await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 25, t.z + 1075) < 15; });
+    const watch = async (stop, x, z) => { await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
+    await watch('heights', -450, 286); await watch('msu', -25, -1075);
+    await page.waitForFunction(() => document.getElementById('ride-board')?.hidden === false, null, { timeout: 60000 }).catch(() => assert.fail('the watched train does not offer the ride to Newark'));
     // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
     await app(() => {
       const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
@@ -606,8 +607,8 @@ try {
       // a second trip without a reload, and the way home on the screen: from the wide view, by its button, to the other stop
       await p.evaluate(async () => { await window.__campus.ride.go('newark'); await window.__campus.app.setMode('orbit'); });
       const back = p.locator('#ride-home .ride-back'); assert.ok((await back.boundingBox()).height >= 44, 'the way back is too small for a finger');
-      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('#ride-card button'); // skip the ride itself
-      await p.waitForFunction(() => !window.__campus.app.away && document.getElementById('ride-card').hidden, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Newark'));
+      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('.ride-skip', { timeout: PHONE_MS }); // the scene of the train that comes in
+      await p.waitForFunction(() => !window.__campus.app.away && document.getElementById('ride-film').hidden, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Newark'));
       const stands = await p.evaluate(async () => { const { app: a } = window.__campus, { STOPS: { heights: s } } = await import('./viewer/ride-math.js'), q = a.player.position; return { mode: a.state.mode, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), shown: !document.getElementById('ride-home').hidden }; });
       assert.ok(stands.mode === 'walk' && stands.off < 0.5 && !stands.shown, `Montclair Heights: ${JSON.stringify(stands)}`);
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
