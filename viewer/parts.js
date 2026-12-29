@@ -8,7 +8,8 @@ import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
 
 const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
-const TONES = 256;                // colours of a page: one byte of a point names its own
+const TONES = 256;                // colours of a table: one byte of a point names its own
+const CLOSE = 80 ** 2;            // a page nearer than this, metres squared, is drawn in its turn from near to far; those beyond it material by material
 
 /** The layers of a part's mesh: they say where it stands, as ever, but only one who asks for all layers meets it, and a camera does not. */
 class Named extends THREE.Layers {
@@ -73,7 +74,12 @@ export function createParts(renderer, scene) {
     gl.bindBuffer(target, b); gl.bufferData(target, bytes, gl.STATIC_DRAW); gl.bindBuffer(target, null); gl.bindVertexArray(was);
     return b;
   }
-  function newPage(kind, points, corners) {
+  /** A table of colours and the material that reads it: the pages of a kind share it, so that three.js sets their material once for all of them. */
+  function newTable(kind) {
+    const tones = new THREE.DataTexture(new Float32Array(TONES * 8), TONES, 2, THREE.RGBAFormat, THREE.FloatType); tones.needsUpdate = true;
+    const table = { tones, tone: new Map(), material: dress(kind.of, tones), pages: 0, near: Infinity }; kind.tables.push(table); return table; // near: how far the nearest of its pages in the view is of those that are not CLOSE, squared
+  }
+  function newPage(kind, table, points, corners) {
     const { layout } = kind, stride = layout.size, vb = buffer(points * stride), ib = buffer(corners * 2, gl.ELEMENT_ARRAY_BUFFER), g = new THREE.BufferGeometry();
     const views = new Map(), view = T => { // three.js reads one type from one buffer: a view of the same buffer for each
       if (!views.has(T)) { const size = T.BYTES_PER_ELEMENT; views.set(T, { isGLBufferAttribute: true, buffer: vb, type: GL_TYPE.get(T), elementSize: size, stride: stride / size, count: points, version: 0, size }); }
@@ -82,14 +88,13 @@ export function createParts(renderer, scene) {
     for (const [name, n, T, norm, at] of layout.rows) { const v = view(T); g.setAttribute(name, new THREE.InterleavedBufferAttribute(v, n, at / v.size, norm)); }
     g.setIndex(new THREE.GLBufferAttribute(ib, gl.UNSIGNED_SHORT, 1, 2, corners));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
-    const tones = new THREE.DataTexture(new Float32Array(TONES * 8), TONES, 2, THREE.RGBAFormat, THREE.FloatType); tones.needsUpdate = true;
-    const material = dress(kind.of, tones), mesh = new THREE.Mesh(g, material); mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true;
+    const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true;
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
-    const page = { kind, vb, ib, views, mesh, tones, tone: new Map(), points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
+    const page = { kind, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
     mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
     home.add(mesh); kind.pages.push(page); return page;
   }
-  /** The material of a page: that of its first part, but the colour, the roughness and the share of metal come from the table. */
+  /** The material of a kind's pages: that of its first part, but the colour, the roughness and the share of metal come from the table. */
   function dress(m, tones) {
     const p = m.clone(), hook = m.onBeforeCompile, key = m.customProgramCacheKey(); p.name = m.name; p.color.set(1, 1, 1);
     p.onBeforeCompile = (sh, r) => {
@@ -101,7 +106,8 @@ export function createParts(renderer, scene) {
     return p;
   }
   function closePage(page) {
-    const { kind, mesh, tones } = page; home.remove(mesh); mesh.geometry.dispose(); mesh.material.dispose(); tones.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
+    const { kind, table, mesh } = page; home.remove(mesh); mesh.geometry.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
+    if (!--table.pages) { kind.tables.splice(kind.tables.indexOf(table), 1); table.material.dispose(); table.tones.dispose(); }
     kind.pages.splice(kind.pages.indexOf(page), 1); closeKind(kind);
   }
   function closeKind(kind) { if (!kind.pages.length && !kind.wait) { kinds.delete(kind.key); kind.stand.material.dispose(); kind.stand.geometry.dispose(); } }
@@ -116,24 +122,24 @@ export function createParts(renderer, scene) {
   function kindOf(o) {
     const m = o.material; if (!looks.has(m)) looks.set(m, lookOf(m, renderer, shared)); const look = looks.get(m); if (look === null) return null;
     const layout = layoutOf(o), key = `${layout.key}|${look}`;
-    if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], points: 0, corners: 0, wait: 0, waitCorners: 0, stand: standIn(m, o) }); // points, corners: those it has; wait: those still to come
+    if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], tables: [], points: 0, corners: 0, wait: 0, waitCorners: 0, stand: standIn(m, o) }); // points, corners: those it has; wait: those still to come
     return kinds.get(key);
   }
-  /** The number of the part's colour, roughness and share of metal in `page`, or -1 when its table is full. */
-  function toneIn(page, m) {
-    const key = `${m.color.r},${m.color.g},${m.color.b},${m.roughness},${m.metalness}`; let i = page.tone.get(key);
-    if (i === undefined) { if (page.tone.size === TONES) return -1; i = page.tone.size; page.tone.set(key, i); page.tones.image.data.set([m.color.r, m.color.g, m.color.b, m.roughness], i * 4); page.tones.image.data[(TONES + i) * 4] = m.metalness; page.tones.needsUpdate = true; }
+  /** The number of the part's colour, roughness and share of metal in `table`, or -1 when that is full. */
+  function toneIn(table, m) {
+    const key = `${m.color.r},${m.color.g},${m.color.b},${m.roughness},${m.metalness}`; let i = table.tone.get(key);
+    if (i === undefined) { if (table.tone.size === TONES) return -1; i = table.tone.size; table.tone.set(key, i); table.tones.image.data.set([m.color.r, m.color.g, m.color.b, m.roughness], i * 4); table.tones.image.data[(TONES + i) * 4] = m.metalness; table.tones.needsUpdate = true; }
     return i;
   }
   /** Room for `n` points and `c` corners of kind `k`: { page, at, cat, tone }. */
   function roomIn(k, m, n, c) {
     for (const page of k.pages) {
-      if (page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page, m); if (tone < 0) continue;
+      if (page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
       const at = page.points.take(n); if (at < 0) continue; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
       return { page, at, cat, tone };
     }
     const points = Math.min(MOST, Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil(1.05 * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the kind has on the whole
-    const page = newPage(k, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(page, m) };
+    const table = k.tables.find(t => toneIn(t, m) >= 0) ?? newTable(k), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
   }
   const sizeOf = g => [g.attributes.position.count, g.index?.count ?? g.attributes.position.count], ball = new THREE.Sphere(), v = new THREE.Vector3();
   /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), so the numbers are taken as they lie, without three.js's getters: a third less time. */
@@ -196,13 +202,15 @@ export function createParts(renderer, scene) {
       if (n === out.from.length) for (const k of ['from', 'count']) { const more = new Int32Array(n * 2); more.set(out[k]); out[k] = more; }
       out.from[n] = p.cat; out.count[n++] = p.c; end = p.cat + p.c;
     }
-    out.n = n; page.mesh.visible = n > 0; if (eye) page.mesh.near = near;
+    out.n = n; page.mesh.visible = n > 0; if (eye && n) { page.mesh.near = near; if (near >= CLOSE && near < page.table.near) page.table.near = near; }
   }
-  const each = (f, name, casts, eye) => { up.clear(); for (const { pages } of kinds.values()) for (const page of pages) list(page, page[name], f, casts, eye); };
-  // The pages first, by the nearest middle of their parts in the view, near to far: what stands behind is hidden then and its colour never reckoned. In three.js's own
+  const each = (f, name, casts, eye) => { up.clear(); for (const { pages, tables } of kinds.values()) { if (eye) for (const t of tables) t.near = Infinity; for (const page of pages) list(page, page[name], f, casts, eye); } };
+  // The pages first, by the nearest middle of their parts in the view, near to far: what stands behind is hidden then and its colour never reckoned. Beyond 80 m the
+  // pages of one table come together, where the nearest of them stands, and their material is set once: 87 times in place of 213 on the quad, and no pixel is shaded more often for it (over the whole way it was 8 % more). In three.js's own
   // order, by material, the chip shaded each pixel of the plaza 2.2 times, with every mesh a draw of its own 1.6 times, and so 1.5 times (solid things only). The rest goes in three.js's order.
   // Instanced meshes stand together there: in the pass that draws the normals (High) all share one material, and each change between the two kinds has its program worked out anew.
-  renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (a.object.near ?? Infinity) - (b.object.near ?? Infinity) || !!a.object.isInstancedMesh - !!b.object.isInstancedMesh || a.material.id - b.material.id || a.z - b.z || a.id - b.id);
+  const kin = ({ object: { near, table } }) => (near < CLOSE ? near : table?.near ?? Number.MAX_VALUE);
+  renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || kin(a) - kin(b) || !!a.object.isInstancedMesh - !!b.object.isInstancedMesh || a.material.id - b.material.id || (a.object.near ?? 0) - (b.object.near ?? 0) || a.z - b.z || a.id - b.id);
   function first({ mesh }, l) { const { drawRange } = mesh.geometry; drawRange.start = l.from[0]; drawRange.count = l.count[0]; }
   /** The other runs, right after three.js drew the first one: the program, the buffers and the material still stand. */
   function rest({ from, count, n }) {
