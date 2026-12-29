@@ -792,6 +792,15 @@ the decoded values, and records them in the node's extras (`inst_bits`) so a lat
 bits and the error does not add up. A rotation batch with quaternions off unit length (some shrub leaf cards: the
 filter stores unit quaternions, and normalizing one moves its card by more than 1 mm) keeps its 16-bit values.
 
+Then `pos_grid.mjs` stores the positions of the full tiles, the light ones and the land on a grid of 2^-11 m through the
+same EXPONENTIAL filter. They were raw floats, and the last bits of a float are noise that no compression shortens:
+positions were 79 % of the bytes that a visitor's browser takes in tiles. No point moves more than 0.25 mm along an axis
+on the campus: a mesh that its node or its instances make larger (the land round the campus is stored in units of
+1,980 m) gets a grid as much finer. The far ground, 12 km wide, moves by no more than the last step of its own floats,
+1 mm. A point that two tiles share stays shared. Measured on the site of 28 December 2026, in gzip bytes as GitHub Pages
+sends them: full tiles 66.4 to 50.5 MB, light tiles 2.9 to 2.7 MB, land 7.1 to 6.0 MB. The viewer has the same Float32 attributes as before, decoded by the same
+workers. The detail levels hold 16-bit positions already.
+
 Scenery runs only when the camera moved. Before each picture of a moving view `scenery.js` asks `trees.follow()` whether the last pick of trees and plants still holds that picture (see "What draws" under "Trees and shrubs"); four times a second it looks round: detail levels, grass tufts, the ground under a flyer. While the hidden ride shows Newark only the trees are looked after. `app.refreshView()` does all of it at once, with a new shadow map.
 
 **The shadow map is drawn again only for a change that it shows** (`look.js` `update`, Medium and High). At once: the light has turned, the box has moved (below), a tile or a detail level has come into the box or left it (`mapChanged()`, `standing`), a door or a train moves (`invalidateShadows()`), trees have grown, one enters a building and its rooms show. With the next map, or when the view rests (`atRest`: nobody sees it move), or after 4 s (`throwsLater`): something that has become large enough to show, or small enough not to, a detail level that takes the place of another or of the full tiles, or gives it back (`mapChanged(true)`; `landSwapped()` for the land's ground), a tree that goes over to its card. A turn on the spot changes nothing on foot; in flight the box may follow it. What throws a shadow is chosen for the box and not for the picture: the tiles stand in the scene, and the trees and plants give a list of meshes for the frustum of the light (`look.setCasters`, `castInto` in `trees.js`) that stand in the scene for the shadow pass alone.

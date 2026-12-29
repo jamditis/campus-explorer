@@ -177,6 +177,8 @@ node leaves.mjs "$S" | tail -1
 # 4e. instance transforms through meshopt's filters again (inst_filter.mjs, every vertex within 1 mm): the steps above
 # write tiles through gltf-transform, which stores them as plain floats (leaf files included)
 node inst_filter.mjs "$S"/*.glb | tail -1
+# 4f. positions on a grid of 2^-11 m (pos_grid.mjs): a quarter fewer bytes to download, no point moves over 0.25 mm
+node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1

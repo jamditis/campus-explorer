@@ -93,6 +93,21 @@ export function decodeUnit(values) {
   return out;
 }
 
+/**
+ * Floats on a grid of 2^-bits, as the words of the EXPONENTIAL filter (24-bit mantissa, 8-bit exponent) and as what
+ * they decode to. Every value has the same exponent, so its bytes compress; one too large for the mantissa (4 km at 11
+ * bits) gets the next exponent that holds it, and moves by no more than the last step of its own float.
+ */
+export function gridExp(values, bits) {
+  const words = new Int32Array(values.length), floats = new Float32Array(values.length);
+  for (let i = 0; i < values.length; i++) {
+    let e = -bits, m = Math.round(values[i] * 2 ** bits);
+    while (Math.abs(m) >= 2 ** 23) m = Math.round(values[i] * 2 ** -(++e));
+    words[i] = (m & 0xffffff) | (e << 24); floats[i] = m * 2 ** e;
+  }
+  return { words, floats };
+}
+
 /** The first of `candidates` (bit counts, fewest first) whose error `err(bits)` is within `tol`, else null. */
 export function fewestBits(candidates, err, tol) {
   for (const b of candidates) if (err(b) <= tol) return b;
