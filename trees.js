@@ -70,6 +70,7 @@ export function createTrees(app, onChange = () => {}) {
   const { scene, camera } = app;
   const tiles = new Map(); // a tile's file -> { trees, full, listed, known }: its trees, its scene while it is in memory, whether a list of them came (addLists), and whether they are the tile's own
   const found = new WeakMap(); // a scene -> the records of the trees that were taken out of it
+  const LISTS_MS = 200; let fresh = 0; // the timer for the lists that came and are not laid out yet (addLists)
   let list = [], shrubs = [], last = 0, eye = null, pick = 0; // the trees that stand on the campus now; eye: where the camera was at the last pick
   let guest = null; // the trees of another place while that is shown (visit); null: the campus is
   const standing = () => guest ?? list;
@@ -207,10 +208,12 @@ export function createTrees(app, onChange = () => {}) {
   }
   /** The trees of tiles that need not be in memory: they stand from here on. `lists`: a tile's file -> its list (trees-math.js treeRows), as each level of a square has them. */
   function addLists(lists) {
-    if (!lists) return; ensureCards();
-    for (const [key, rows] of Object.entries(lists)) { const e = entry(key); if (e.listed) continue; e.listed = true; if (!e.known) e.trees = rowTrees(rows).map(admit); } // each level of a square brings them
-    relist(); update(true);
+    if (!lists) return; ensureCards(); let come = false;
+    for (const [key, rows] of Object.entries(lists)) { const e = entry(key); if (e.listed) continue; e.listed = come = true; if (!e.known) e.trees = rowTrees(rows).map(admit); } // each level of a square brings them
+    if (come) fresh ||= setTimeout(layLists, LISTS_MS);
   }
+  /** The trees of the lists that came since the last layout take their places: all are laid out anew each time, so lists that come close together wait for each other. */
+  function layLists() { if (fresh) { update(true); onChange(true); } }
   /** Forget what was drawn of a tile that was dropped from memory. The trees that its list shows stand on as they are. */
   function remove(root) {
     const under = o => { for (let p = o; p; p = p.parent) if (p === root) return true; return false; };
@@ -329,7 +332,7 @@ export function createTrees(app, onChange = () => {}) {
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
-    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (mapped) { mapped = false; dressFar(); }
+    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); } if (mapped) { mapped = false; dressFar(); }
     if (still) rate = [0, 0, 0]; aim();
     const cp = camera.position, name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
     const cut = still || !eye || eye.distanceTo(cp) > jump; jump = 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; nearest = Infinity; // cut: a jump to another place, and no way there
@@ -408,7 +411,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, remove, visit, leave, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, leave, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */

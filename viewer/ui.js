@@ -92,7 +92,7 @@ export function createUI(app) {
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
   // after its retries (on lite the ground's light stand-in and the houses).
   const settled = () => app.world.paused || viewNow().ready && (!poster || app.townIn());
-  app.on('frame', () => { if (waiting && app.covered && app.treesIn() && (!poster && app.state.mode !== 'orbit' || settled())) uncover(); });
+  app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // A level that failed can settle and move the bar, but only one that is in counts as new data.
