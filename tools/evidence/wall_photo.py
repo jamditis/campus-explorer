@@ -1,6 +1,6 @@
 """Measure a wall on a photograph with OpenCV.
 
-    python tools/evidence/facade.py PHOTO OUT.png WIDTH HEIGHT X,Y X,Y X,Y X,Y
+    python tools/evidence/wall_photo.py PHOTO OUT.png WIDTH HEIGHT X,Y X,Y X,Y X,Y
 
 The four points are the corners in the photograph of a rectangle on the wall: above left, above
 right, below right, below left. WIDTH and HEIGHT are that rectangle's size in metres (from the scan

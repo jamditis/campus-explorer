@@ -89,7 +89,7 @@ export function createLabels(app) {
   }
 
   function measure(all = false) {
-    if (!visible || app.away) return;
+    if (!visible || (app.away && !app.named)) return;
     for (const l of labels) if (all || !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
   }
 
@@ -111,7 +111,7 @@ export function createLabels(app) {
       } else {
         l.nextTry = now + RETRY_MS;
         l.rough ??= app.world.roughGroundAt(l.place.x, l.place.z); // far off: the level that stands there
-        const fallback = (l.rough ?? floorY()) + ABOVE;
+        const fallback = (l.rough ?? l.place.floor ?? floorY()) + ABOVE;
         if (!l.hit && l.anchor.y !== fallback) { l.anchor.y = fallback; dirty = true; }
       }
     }

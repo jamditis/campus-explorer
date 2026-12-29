@@ -29,6 +29,375 @@
    7600
   ]
  },
+ "places": [
+  {
+   "name": "Bloomfield College Gymnasium",
+   "kind": "building",
+   "x": 325.6,
+   "z": 7211.3,
+   "floor": 39.5,
+   "r": 18.1,
+   "osm": "way/786603381"
+  },
+  {
+   "name": "Bloomfield Fire Headquarters",
+   "kind": "building",
+   "x": 268.2,
+   "z": 7562.1,
+   "floor": 37.55,
+   "r": 13.7,
+   "osm": "way/1202455763"
+  },
+  {
+   "name": "Bloomfield Presbyterian Church",
+   "kind": "building",
+   "x": 100.3,
+   "z": 6761.2,
+   "floor": 42.47,
+   "r": 20.7,
+   "osm": "way/1071175226"
+  },
+  {
+   "name": "Bloomfield Public Library",
+   "kind": "building",
+   "x": -60.5,
+   "z": 7038,
+   "floor": 40.79,
+   "r": 21.1,
+   "osm": "way/1071175227"
+  },
+  {
+   "name": "Bloomfield station",
+   "kind": "station",
+   "x": -212,
+   "z": 7465,
+   "floor": 41.3,
+   "r": 30
+  },
+  {
+   "name": "Business Division",
+   "kind": "building",
+   "x": 232.6,
+   "z": 7304.2,
+   "floor": 39.87,
+   "r": 7.6,
+   "osm": "way/1288467577"
+  },
+  {
+   "name": "Center for Career Development",
+   "kind": "building",
+   "x": 153,
+   "z": 7273,
+   "floor": 39.72,
+   "r": 5.4,
+   "osm": "way/786595800"
+  },
+  {
+   "name": "Center for Technology and Creativity",
+   "kind": "building",
+   "x": 237.7,
+   "z": 7204,
+   "floor": 40.11,
+   "r": 18.2,
+   "osm": "way/786603392"
+  },
+  {
+   "name": "Central School",
+   "kind": "building",
+   "x": -376.4,
+   "z": 6631.2,
+   "floor": 50.49,
+   "r": 18.8,
+   "osm": "way/289098555"
+  },
+  {
+   "name": "Christ Episcopal Church",
+   "kind": "building",
+   "x": -309.6,
+   "z": 6803.3,
+   "floor": 44.06,
+   "r": 22.1,
+   "osm": "way/1432281695"
+  },
+  {
+   "name": "Clee Hall",
+   "kind": "building",
+   "x": 142.2,
+   "z": 7184.2,
+   "floor": 40.17,
+   "r": 11.9,
+   "osm": "way/786595802"
+  },
+  {
+   "name": "College Hall",
+   "kind": "building",
+   "x": 366.6,
+   "z": 7137.4,
+   "floor": 38.95,
+   "r": 24.5,
+   "osm": "way/786603389"
+  },
+  {
+   "name": "College library",
+   "kind": "building",
+   "x": 265,
+   "z": 7207.8,
+   "floor": 39.76,
+   "r": 16.8,
+   "osm": "way/786603393"
+  },
+  {
+   "name": "First Baptist Church",
+   "kind": "building",
+   "x": 104.8,
+   "z": 7434.3,
+   "floor": 38.68,
+   "r": 18.6,
+   "osm": "way/1238387530"
+  },
+  {
+   "name": "Francis M. McLaughlin Division of Nursing",
+   "kind": "building",
+   "x": 269.3,
+   "z": 7239.9,
+   "floor": 39.65,
+   "r": 7.2,
+   "osm": "way/1288467582"
+  },
+  {
+   "name": "Franklin Street Residence Hall",
+   "kind": "building",
+   "x": 32,
+   "z": 7272.3,
+   "floor": 39.38,
+   "r": 25.3,
+   "osm": "way/786595789"
+  },
+  {
+   "name": "Glen Ridge Board of Education Office",
+   "kind": "building",
+   "x": -387.9,
+   "z": 6540.1,
+   "floor": 57.67,
+   "r": 7.1,
+   "osm": "way/1500282990"
+  },
+  {
+   "name": "Glen Ridge Borough Hall",
+   "kind": "building",
+   "x": -550.3,
+   "z": 6494.6,
+   "floor": 60.18,
+   "r": 13.2,
+   "osm": "way/289099358"
+  },
+  {
+   "name": "Glen Ridge Public Library",
+   "kind": "building",
+   "x": -533,
+   "z": 6510.8,
+   "floor": 59.12,
+   "r": 9.6,
+   "osm": "way/289099356"
+  },
+  {
+   "name": "Glen Ridge station",
+   "kind": "station",
+   "x": -606,
+   "z": 6618,
+   "floor": 54.6,
+   "r": 30
+  },
+  {
+   "name": "Information Technology",
+   "kind": "building",
+   "x": 300.3,
+   "z": 7148.8,
+   "floor": 39.37,
+   "r": 8.9,
+   "osm": "way/1288467567"
+  },
+  {
+   "name": "Jarvie Hall",
+   "kind": "building",
+   "x": 99.8,
+   "z": 7290.4,
+   "floor": 39.62,
+   "r": 7.8,
+   "osm": "way/786595798"
+  },
+  {
+   "name": "Knox Hall",
+   "kind": "building",
+   "x": 74.9,
+   "z": 7224.1,
+   "floor": 40.21,
+   "r": 11.9,
+   "osm": "way/786595795"
+  },
+  {
+   "name": "Nardiello Hall",
+   "kind": "building",
+   "x": -130.6,
+   "z": 7053.2,
+   "floor": 39.99,
+   "r": 10.9,
+   "osm": "way/1202455718"
+  },
+  {
+   "name": "Office of Academic Affairs",
+   "kind": "building",
+   "x": 317.6,
+   "z": 7239.1,
+   "floor": 39.41,
+   "r": 6.5,
+   "osm": "way/786603387"
+  },
+  {
+   "name": "Office of Enrollment Management, Admissions, & Marketing",
+   "kind": "building",
+   "x": 92,
+   "z": 7133.5,
+   "floor": 40.35,
+   "r": 8.7,
+   "osm": "way/786603380"
+  },
+  {
+   "name": "Office of Institutional Advancement",
+   "kind": "building",
+   "x": 264.4,
+   "z": 7263,
+   "floor": 39.88,
+   "r": 7.8,
+   "osm": "way/1288467581"
+  },
+  {
+   "name": "Park United Methodist Church",
+   "kind": "building",
+   "x": -16.2,
+   "z": 6924.1,
+   "floor": 41.42,
+   "r": 17.8,
+   "osm": "way/1289161184"
+  },
+  {
+   "name": "Physical Plant, Office of International Education",
+   "kind": "building",
+   "x": 120.3,
+   "z": 7140.5,
+   "floor": 39.9,
+   "r": 8.2,
+   "osm": "way/786603379"
+  },
+  {
+   "name": "Residence Hall",
+   "kind": "building",
+   "x": 97,
+   "z": 7069,
+   "floor": 40.47,
+   "r": 14.3,
+   "osm": "way/1288467568"
+  },
+  {
+   "name": "Residence Hall",
+   "kind": "building",
+   "x": 139.3,
+   "z": 7127.9,
+   "floor": 39.62,
+   "r": 12.4,
+   "osm": "way/786603378"
+  },
+  {
+   "name": "Richards Hall",
+   "kind": "building",
+   "x": 83.5,
+   "z": 7249.7,
+   "floor": 39.92,
+   "r": 7.9,
+   "osm": "way/786595796"
+  },
+  {
+   "name": "Ridgewood Avenue School",
+   "kind": "building",
+   "x": -446.4,
+   "z": 6567.8,
+   "floor": 59.07,
+   "r": 42.4,
+   "osm": "way/288998225"
+  },
+  {
+   "name": "Sacred Heart School",
+   "kind": "building",
+   "x": -181.4,
+   "z": 7004.8,
+   "floor": 40.71,
+   "r": 22.7,
+   "osm": "way/1202455719"
+  },
+  {
+   "name": "Schweitzer Hall",
+   "kind": "building",
+   "x": 131.8,
+   "z": 7259.4,
+   "floor": 40.14,
+   "r": 16.4,
+   "osm": "way/786595799"
+  },
+  {
+   "name": "Seibert Hall",
+   "kind": "building",
+   "x": 68.3,
+   "z": 7188.8,
+   "floor": 40.16,
+   "r": 9.6,
+   "osm": "way/786595794"
+  },
+  {
+   "name": "Social/Behavioral Sciences Division",
+   "kind": "building",
+   "x": 215.1,
+   "z": 7306.9,
+   "floor": 39.87,
+   "r": 7,
+   "osm": "way/1288467576"
+  },
+  {
+   "name": "St. John's Lutheran Church",
+   "kind": "building",
+   "x": 187.1,
+   "z": 7197.7,
+   "floor": 40.15,
+   "r": 14.2,
+   "osm": "way/1288159040"
+  },
+  {
+   "name": "Talbott Hall",
+   "kind": "building",
+   "x": 142,
+   "z": 7217.7,
+   "floor": 40.5,
+   "r": 12.1,
+   "osm": "way/786595801"
+  },
+  {
+   "name": "Voorhees Hall",
+   "kind": "building",
+   "x": 90.6,
+   "z": 7272.5,
+   "floor": 39.61,
+   "r": 7.6,
+   "osm": "way/786595797"
+  },
+  {
+   "name": "Westminster Arts Center",
+   "kind": "building",
+   "x": 134.7,
+   "z": 7310,
+   "floor": 39.69,
+   "r": 21.8,
+   "osm": "way/1288160285"
+  }
+ ],
  "far": {
   "file": "bloomfield_far.glb",
   "bytes": 1520548,

@@ -1,6 +1,6 @@
 """The two long street sides of the Franklin Street Residence Hall.
 
-The bays are measured with tools/evidence/facade.py on the builder's photograph of the west side
+The bays are measured with tools/evidence/wall_photo.py on the builder's photograph of the west side
 (looks.json names it), the wall's length and height taken from the scan: a brick block with two
 slim windows and a cream top storey every 13.3 m, and between the blocks three storeys of wide
 windows over grey metal, each under a sunshade. UNVERIFIED: how far the blocks stand out, and that

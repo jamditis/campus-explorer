@@ -1,9 +1,13 @@
 """The frame of one building (tools/town/frame.py): a wall with an arch, bars, sheets."""
 
+import importlib.util
 import math
 import unittest
 
 from test_town_houses import mesh
+
+if importlib.util.find_spec("shapely") is None:
+    raise unittest.SkipTest("needs shapely")
 
 MAT = ("concrete", "x", "#808080")
 

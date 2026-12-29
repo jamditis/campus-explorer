@@ -20,7 +20,7 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
   "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
 - The first whole build is in `models/bloomfield/` (16 MB in 73 files) and has been looked at from above and from the
   streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
-  Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), the residence hall's long sides (`franklin.py`, measured on a photograph with `tools/evidence/facade.py`, the way to go on for other fronts), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
+  Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), the residence hall's long sides (`franklin.py`, measured on a photograph with `tools/evidence/wall_photo.py`, the way to go on for other fronts), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
   under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
 - Tried in a browser: Bloomfield and back from fly and from walk, the ways in on a phone screen, a visit where a file fails, Newark and back.
 - The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
@@ -29,7 +29,7 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
 **Not done, in this order:**
 
 1. Trains at the stations, and Bloomfield as a stop of the ride.
-2. Labels, map and search for Bloomfield's own places.
+2. The map (M) of Bloomfield: labels and search already know its places (`tools/town/bloomfield/names.py`).
 3. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
 4. The rest of the town: a larger `box` in `place.json`, and more squares.
 

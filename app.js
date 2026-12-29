@@ -237,9 +237,10 @@ app.topPose = () => {
 };
 /** Fly to a place from places.json, keeping the current heading so the move is easy to follow. */
 app.goToPlace = (place, opts) => {
-  if (app.away) return;
+  if (app.away && !app.named) return;
   if (place.kind === 'room') return goToRoom(place, opts);
-  app.world.prioritize(place.x, place.z); app.emit('place', { place });
+  if (!app.away) app.world.prioritize(place.x, place.z);
+  app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
 /** A place picked by its label or in the search: a walker is shown the way there, from anywhere else the view flies to it. */
@@ -265,7 +266,7 @@ app.walkTo = async place => {
  */
 app.placePose = (place, from = 'heading') => {
   const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? floor;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const dist = Math.max(70, (place.r || 20) * 2.4);

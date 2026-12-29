@@ -1,4 +1,4 @@
-"""tools/evidence/facade.py: a wall seen at a slant comes out straight, its windows in metres."""
+"""tools/evidence/wall_photo.py: a wall seen at a slant comes out straight, windows in metres."""
 
 import importlib.util
 import unittest
@@ -9,13 +9,13 @@ try:
     import numpy as np
 except ImportError:
     cv2 = None
-TOOL = Path(__file__).resolve().parents[2] / "tools" / "evidence" / "facade.py"
+TOOL = Path(__file__).resolve().parents[2] / "tools" / "evidence" / "wall_photo.py"
 
 
 @unittest.skipIf(cv2 is None, "needs OpenCV")
 class Facade(unittest.TestCase):
     def test_windows_on_a_slanting_photograph_are_measured(self):
-        spec = importlib.util.spec_from_file_location("facade_tool", TOOL)
+        spec = importlib.util.spec_from_file_location("wall_photo_tool", TOOL)
         tool = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(tool)
         # a brick wall of 20 x 8 m with two rows of five windows, 1.2 x 1.8 m, 3.5 m apart

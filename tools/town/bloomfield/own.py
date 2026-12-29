@@ -3,6 +3,7 @@
 
 import glenridge
 import landmarks
+import names
 import station
 from shapely.geometry import Polygon
 from station import holes
@@ -18,6 +19,7 @@ FAR = {
 ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
 CENTRE = (-212.0, -425.0)  # Bloomfield station
+STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 
@@ -55,4 +57,6 @@ def place(p, _rail_z):
                   "lookAt": {"x": tx + dx, "y": z + 4, "z": -ty - dy}},
         "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5, "y1": 420},
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
+        "places": names.places(p.d["buildings"], [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
+                               ORIGIN),
     }  # fmt: skip
