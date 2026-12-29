@@ -202,8 +202,8 @@ def gable(t, c, out):
     t.face([p(-0.95, 0.2, 50.75), p(0.95, 0.2, 50.75), p(0, 0.2, 51.65)], WHITE)
     for s in (-1, 1):
         q = [p(s * 0.95, 0.3, 50.75), p(0, 0.3, 51.7), p(0, -1.3, 51.7), p(s * 0.95, -1.3, 50.75)]
-        t.face(q[::-1] if s < 0 else q, SLATE)
-        t.face(q if s < 0 else q[::-1], WHITE)
+        t.face(q if s < 0 else q[::-1], SLATE)
+        t.face(q[::-1] if s < 0 else q, WHITE)
 
 
 def stairs(t, e0, e1, n, top, count, deep=0.3, north=1, foot=STREET):

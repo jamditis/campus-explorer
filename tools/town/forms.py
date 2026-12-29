@@ -91,8 +91,8 @@ def hood(m, at, z, deep, slate, trim):
         eave, ridge = (1.15, z - 0.22), (0.0, z + 0.85)
         q = [(*at(s * w, d), h) for (w, h), d in
              ((eave, 0.25), (ridge, 0.25), (ridge, -2 * deep), (eave, -2 * deep))]  # fmt: skip
-        m.poly(q[::-1] if s < 0 else q, slate)
-        m.poly(q if s < 0 else q[::-1], trim)
+        m.poly(q if s < 0 else q[::-1], slate)
+        m.poly(q[::-1] if s < 0 else q, trim)
 
 
 def mansard(m, corners, z0, z1, inset, bays, mats, hoods=False):

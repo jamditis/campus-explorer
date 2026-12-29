@@ -24,7 +24,13 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 
 1. The live-trains relay must be deployed again, for the lateness of trains that stop only at Bloomfield
    ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
-2. More fronts measured on a photograph, as the residence hall's (`franklin.py`, `tools/evidence/wall_photo.py`).
+2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
+   each building are in `looks.json` (`src`).
+   - By hand: the Center for Technology and Creativity (`techcenter.py`), Franklin Street Residence Hall (`franklin.py`),
+     Knox Hall, Seibert Hall, Jarvie Hall and the churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
+   - Next: Richards Hall (portico, arched attic window), Westminster Arts Center, College Hall, the library, Schweitzer, Clee
+     and Talbott Halls, the gymnasium. For the last six a photograph of each side is still needed.
+   - Then the ground round them: walks, steps, hedges.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
 4. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because

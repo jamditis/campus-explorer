@@ -77,6 +77,13 @@ class Forms(unittest.TestCase):
             if mat == "glass":
                 self.assertGreater(outwards(pts, (5, 4))[0], 0)
 
+    def test_a_hood_over_a_dormer_has_a_top_that_looks_up(self):
+        m = Faces()
+        forms.hood(m, lambda x, y: (x, -y), 10, 0.75, "slate", "trim")
+        tops = [outwards(pts, (0, 0))[1] for pts, mat in m.rows if mat == "slate"]
+        self.assertEqual(len(tops), 2)
+        self.assertGreater(min(tops), 0)
+
 
 if __name__ == "__main__":
     unittest.main()

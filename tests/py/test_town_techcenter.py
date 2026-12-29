@@ -39,6 +39,11 @@ class TechCenter(unittest.TestCase):
         near = techcenter.footprint().buffer(9)
         self.assertEqual([p for p in self.points if not near.contains(Point(p[:2]))], [])
 
+    def test_no_slates_look_down(self):
+        down = [n for key, (_, nrm, _) in self.m.parts.items() if key[0] == techcenter.SLATE
+                for n in nrm if n[2] < -0.01]  # fmt: skip
+        self.assertEqual(down, [])
+
     def test_what_no_photograph_shows_is_marked(self):
         self.assertIn(True, {key[4] for key in self.m.parts})
 

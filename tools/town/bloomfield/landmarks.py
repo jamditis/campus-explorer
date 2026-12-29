@@ -239,6 +239,36 @@ def seibert(m, row):
     porch(m, wall_of(row, ring_[:2], 0.5, 9.4), low, iron, white)
 
 
+def portico(m, row, y0, y1, eaves, rise, count, wall=0.35):
+    """A white pillared porch with a gable before a house's west door, in the frame of its parts.
+    UNVERIFIED: how far it stands out."""
+    (x, y), (ux, uy), low = row["at"], row["turn"], row["low"]
+    at = lambda a, b: (x + ux * a - uy * b, y + uy * a + ux * b)  # noqa: E731
+    white, step = ("wood", "trim_f2efe6", "#f2efe6"), stone("#b5afa2")
+    wide, out = y1 - y0, 1.6 - wall
+    m.prism([at(-out, y0), at(wall, y0), at(wall, y1), at(-out, y1)], low - 0.3, low + 0.55, step)
+    for k in range(3):
+        c = at(-out - 0.15 - 0.3 * k, (y0 + y1) / 2)
+        m.box(c, (-uy, ux), (0.9, 0.15), low - 0.3, low + 0.41 - 0.14 * k, step)
+    a, b = at(wall, y1), at(wall, y0)
+    front(m, a, b, out + 0.15, low + 0.55, low + eaves, rise, count, 0.13,
+          (white, white, white, ("shingle", "roof_7d7a74", "#7d7a74")))  # fmt: skip
+    w = Wall(m, a, b, {"trim": white, "door": ("wood", "door", "#3a2f28"), "glass": GLASS})
+    s = wide / 2
+    w.slab(s - 1.0, s + 1.0, low + 0.55, low + 3.0, 0.08, "trim")
+    w.flat(s - 0.45, s + 0.45, low + 0.55, low + 2.65, "door", 0.1)
+    for k in (s - 0.9, s + 0.52):
+        w.flat(k, k + 0.38, low + 1.2, low + 2.65, "glass", 0.1)
+
+
+def jarvie(m, row):
+    portico(m, row, 9.0, 12.0, 3.35, 0.95, 2)
+
+
+def richards(m, row):
+    portico(m, row, 5.9, 9.7, 4.4, 1.0, 4, 1.15)
+
+
 def library(m, row):
     """The four columns of the way in from Broad Street."""
     a, b = wall_of(row, row["body"][0][0][:2], 0.5, 9.0)
@@ -247,9 +277,17 @@ def library(m, row):
 
 
 SEIBERT = 11.4  # looks.json `top`: where Seibert Hall's slates begin
-TOWERS = {"1071175226": presbyterian, "1288160285": arts, "1289161184": methodist,
-          "786595789": franklin, "786595795": knox, "786595794": seibert,
-          "1071175227": library}  # fmt: skip
+TOWERS = {
+    "1071175226": presbyterian,
+    "1288160285": arts,
+    "1289161184": methodist,
+    "786595789": franklin,
+    "786595795": knox,
+    "786595794": seibert,
+    "786595798": jarvie,
+    "786595796": richards,
+    "1071175227": library,
+}
 
 
 def build(m, p):

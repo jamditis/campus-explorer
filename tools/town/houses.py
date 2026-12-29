@@ -251,6 +251,8 @@ class House:
         if eaves - foot < 0.2:
             return
         n = max(1, round((eaves - BASE) / 2.85)) if eaves - BASE > 2.0 else 0
+        if n > 1:
+            n = self.row.get("storeys", n)
         with self.m.inferred(lambda mat: mat[1].startswith(("trim", "window", "door"))):
             self.windows(w, z, foot, eaves, n, detail, door, bool(against))
             if peak - eaves > 2.6 and w.len > 5:  # the window of the attic
@@ -261,13 +263,14 @@ class House:
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
             return
-        mids, bw = bays_of(w.len, 2.9, 0.4)
+        mids, bw = bays_of(w.len, self.row.get("bay", 2.9), 0.4)
         storey = (eaves - BASE) / n
+        tall = 1.45 * (max(1.0, storey / 2.85) if "storeys" in self.row else 1.0)
         for k in range(n):
             z0, z1 = max(foot, BASE + storey * k), BASE + storey * (k + 1)
             if z1 <= foot + 0.05:
                 continue
-            h0, h1 = BASE + storey * k + 0.8, min(BASE + storey * k + 2.25, z1 - 0.3)
+            h0, h1 = BASE + storey * k + 0.8, min(BASE + storey * k + 0.8 + tall, z1 - 0.3)
             wide = min(0.95, bw - 0.5)
             leaf = None
             if door and k == 0 and mids:
@@ -293,6 +296,10 @@ class House:
             w.flat(*r, "trim", 0.035)
         if detail > 1:
             w.flat(a, b, (c + d) / 2 - 0.03, (c + d) / 2 + 0.03, "trim", -0.05)
+        if "shutter" in self.mats:
+            for r in ((a - k - 0.42, a - k), (b + k, b + k + 0.42)):
+                if r[0] > 0.05 and r[1] < w.len - 0.05:
+                    w.slab(*r, c - 0.05, d + 0.05, 0.05, "shutter")
 
     def porch(self, p, main):
         """A floor on its foundation, posts along the open sides, rails between them, steps."""

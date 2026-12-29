@@ -121,6 +121,27 @@ class Looks(unittest.TestCase):
             mats, guess = looks.home_mats(b, table), looks.guessed(b, table)
             self.assertEqual({k for k in ("wall", "base", "roof") if mats[k] not in guess}, sure)
 
+    def test_what_the_table_knows_of_a_house_stands_over_the_fit(self):
+        looks, b = KIT["looks"], {"id": "s1_2", "parts": ["fit"], "low": 3}
+        self.assertEqual(looks.shaped(b, None), b)
+        got = looks.shaped(b, {"parts": ["known"], "bay": 2.5, "wall": ["brick", "#8a4b3c"]})
+        self.assertEqual(got, {"id": "s1_2", "parts": ["known"], "low": 3, "bay": 2.5})
+
+    def test_shutters_stand_on_both_sides_of_a_window(self):
+        looks = KIT["looks"]
+        known = {"shutters": "#eceae2"}
+        mats = looks.home_mats({"id": "s1_2"}, known)
+        self.assertNotIn(mats["shutter"], looks.guessed({"id": "s1_2"}, known))
+        self.assertNotIn("shutter", looks.home_mats({"id": "s1_2"}, None))
+        m = mesh.Mesh(160, "town", "T")
+        house = houses.House(m, {"low": 0, "at": [0, 0], "turn": [1, 0], "parts": []}, mats, None)
+        house.window(KIT["facade"].Wall(m, (0, 0), (4, 0), mats), 1.5, 2.5, 1, 2, 1)
+        xs = [p[0] for key, (pos, _, _) in m.parts.items() if key[0] == mats["shutter"]
+              for p in pos]  # fmt: skip
+        self.assertEqual((sum(x < 1.5 for x in xs), sum(x > 2.5 for x in xs)),
+                         (len(xs) // 2, len(xs) // 2))  # fmt: skip
+        self.assertGreater(len(xs), 0)
+
 
 if __name__ == "__main__":
     unittest.main()
