@@ -1,6 +1,6 @@
 # Live train delays
 
-A Cloudflare Worker that gives the viewer the delays of the NJ Transit trains at Montclair State University station (`stop_id` 38081). NJ Transit gives live data only for a login, and only to a server. A static site has no place for a login. The specification is [issue #711](https://github.com/jamditis/campus-explorer/issues/711).
+A Cloudflare Worker that gives the viewer the delays of the NJ Transit trains at Montclair State University station (`stop_id` 38081), and at Bloomfield (`stop_id` 19) for the trains that do not stop at the campus. NJ Transit gives live data only for a login, and only to a server. A static site has no place for a login. The specification is [issue #711](https://github.com/jamditis/campus-explorer/issues/711).
 
 | File | What it does |
 |---|---|
@@ -20,7 +20,7 @@ The tests are in `tests/live-trains.test.mjs`, the samples in `tests/live-trains
 - When a request for the trains fails for another reason, the token stays and the next request comes two minutes later. The last good answer stays with its old `asOf`. When `asOf` is more than 10 minutes old, the answer is 503.
 - It logs nothing. A visitor's address does not reach the object.
 
-A train is in the answer when its scheduled time is at most 3 hours ahead and its expected time is at most 30 minutes ago. The service day ends at 03:00: no train stops here between 01:24 and 04:40.
+A train is in the answer when its scheduled time is at most 3 hours ahead and its expected time is at most 30 minutes ago. The service day ends at 04:00: no train stops at either station between 03:22 and 04:40.
 
 `cancelled` is true when the trip is `CANCELED` or `DELETED`, or when this station and every stop after it are `SKIPPED`. Its `late` is then 0. A train that breaks down on its way stays `SCHEDULED` in the feed, and the stops it no longer reaches are `SKIPPED`. Stops that a train has passed are not. A train that skips only this station is left out.
 
@@ -93,6 +93,6 @@ To try it on your machine, put the two values in `.dev.vars` (git ignores it), t
 When NJ Transit changes the timetable, write `schedule.js` again:
 
 ```sh
-curl -O https://www.njtransit.com/rail_data.zip
+curl -O https://content.njtransit.com/sites/default/files/developers-resources/rail_data.zip
 python3 build_schedule.py rail_data.zip
 ```

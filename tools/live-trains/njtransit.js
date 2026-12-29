@@ -3,7 +3,7 @@
 import { SCHEDULE } from './schedule.js';
 
 const BASE = 'https://raildata.njtransit.com/api/GTFSRT/';
-const STATION = '38081';
+const STATIONS = ['38081', '19']; // Montclair State University; else Bloomfield, where trains stop that never come to the campus
 const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
 const NUMBER = /^\d{1,4}$/;
 
@@ -53,11 +53,11 @@ function readTrain(entity, now) {
   const train = id.padStart(4, '0'), u = message(update), trip = message(u.get(1)[0]);
   const date = text(trip.get(3)), relation = Number(trip.get(4)?.[0] ?? 0);
   if (relation === 3 || relation === 7) return entry(train, planned(train, date, now), 0, true, now); // CANCELED, DELETED
-  const stops = (u.get(2) ?? []).map(message), at = stops.findIndex(s => text(s.get(4)) === STATION), stop = stops[at];
+  const stops = (u.get(2) ?? []).map(message), at = STATIONS.map(id => stops.findIndex(s => text(s.get(4)) === id)).find(i => i >= 0) ?? -1, stop = stops[at];
   const service = s => Number(s.get(5)?.[0] ?? 0);
   // A train that breaks down on its way keeps running in the feed, and the stops it no longer reaches are SKIPPED.
   if (stop && stops.slice(at).every(s => service(s) === 1)) return entry(train, planned(train, date, now), 0, true, now);
-  if (!stop || service(stop)) return null; // it only passes this station, or NO_DATA
+  if (!stop || service(stop)) return null; // it passes both stations, or NO_DATA
   for (const f of [3, 2]) { // the departure, else the arrival
     const event = message(stop.get(f)?.[0] ?? new Uint8Array());
     const delay = event.get(1)?.[0], time = Number(event.get(2)?.[0] ?? 0) * 1000;
@@ -71,8 +71,8 @@ function readTrain(entity, now) {
 /** One train of the answer; null outside the window. `plan` is its scheduled moment at the station. */
 function entry(train, plan, late, cancelled, now) {
   if (!plan || plan > now + 3 * HOUR || plan + late * 1000 < now - 30 * MIN) return null;
-  // No train stops here between 01:24 and 04:40, so a service day ends at 03:00.
-  return { train, day: newYorkDay(plan - 3 * HOUR), late, cancelled };
+  // No train stops at either station between 03:22 and 04:40, so a service day ends at 04:00.
+  return { train, day: newYorkDay(plan - 4 * HOUR), late, cancelled };
 }
 
 /** The scheduled moment of a train on service day `date`, or without one the nearest to `near`. Null for an unknown train. */

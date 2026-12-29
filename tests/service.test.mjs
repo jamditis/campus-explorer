@@ -22,7 +22,7 @@ test('service.json: a timetable for every date it holds, and the ordinary weekda
   for (const t of real.timetables) for (const dir of ['east', 'west']) assert.deepEqual(t[dir], [...t[dir]].sort((a, b) => a - b), 'in the order of the day');
   const often = real.timetables.map((_, k) => dates.filter(d => real.days[d] === k).length);
   assert.equal(Math.max(...often), often[0]);
-  assert.match(real.source, /^https:\/\/www\.njtransit\.com\//);
+  assert.match(real.source, /^https:\/\/content\.njtransit\.com\//);
 });
 
 test('timetableOf: the schedule of the date; past its end the ordinary weekday, and none on weekends and holidays', () => {

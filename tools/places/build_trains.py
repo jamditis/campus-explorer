@@ -1,4 +1,5 @@
-"""Write viewer/service.json: the trains of every day at Montclair State University station.
+"""Write the trains of every day: at Montclair State University station (viewer/service.json) and at
+Bloomfield and Glen Ridge (viewer/bloomfield-trains.json).
 
     python3 tools/places/build_trains.py [--zip rail_data.zip]
 
@@ -18,10 +19,11 @@ import urllib.request
 import zipfile
 from collections import defaultdict
 
-URL = "https://www.njtransit.com/rail_data.zip"
-OUT = pathlib.Path(__file__).resolve().parents[2] / "viewer" / "service.json"
+URL = "https://content.njtransit.com/sites/default/files/developers-resources/rail_data.zip"
+VIEWER = pathlib.Path(__file__).resolve().parents[2] / "viewer"
 # stop_id of this station, Montclair Heights and Little Falls
 STATION, HEIGHTS, FALLS = "38081", "89", "72"
+BLOOMFIELD, GLEN_RIDGE = "19", "50"
 ABOUT = (
     "The trains of every day at Montclair State University station, from NJ Transit's open rail "
     "schedule (GTFS). Written by tools/places/build_trains.py. Times are minutes after midnight "
@@ -31,6 +33,12 @@ ABOUT = (
     "minute at Little Falls (null: begins or ends here) and, for a train from Little Falls, the "
     "minute it arrives here. days: which timetable a date runs, null for none; the first is the "
     "ordinary weekday's."
+)
+ABOUT_TOWN = (
+    "The trains of every day at Bloomfield and Glen Ridge stations, from NJ Transit's open rail "
+    "schedule (GTFS), in the form of service.json. Written by tools/places/build_trains.py. "
+    "east (toward New York) and west: the minute at Bloomfield; trains: [train number, minute at "
+    "Glen Ridge] in the same order; null where a train does not stop."
 )
 
 
@@ -66,17 +74,33 @@ def timetable(calls):
     return out
 
 
-def service(archive):
-    """{ from, to, timetables, days }: the timetables, and which of them each date runs."""
+def town_timetable(calls):
+    """One day's trains at Bloomfield and Glen Ridge, in the form town-trains.js planTown reads."""
+    out = {"east": [], "west": [], "trains": {"east": [], "west": []}}
+    for east, way in ((True, "east"), (False, "west")):
+        rows = [
+            ([stops[s][1] if s in stops else None for s in (BLOOMFIELD, GLEN_RIDGE)], int(train))
+            for train, toward, stops in calls
+            if toward == east
+        ]
+        rows.sort(key=lambda r: (min(m for m in r[0] if m is not None), r[1]))
+        out[way] = [at[0] for at, _ in rows]
+        out["trains"][way] = [[train, at[1]] for at, train in rows]
+    return out
+
+
+def service(archive, stations=(STATION,), beside=(HEIGHTS, FALLS), form=timetable):
+    """{ from, to, timetables, days }: the timetables, and which of them each date runs, of the
+    trains that stop at one of the `stations`; `form` makes a day's timetable of them."""
     trips = {t["trip_id"]: t for t in table(archive, "trips.txt")}
     stops = defaultdict(dict)
     for r in table(archive, "stop_times.txt"):
-        if r["stop_id"] in (STATION, HEIGHTS, FALLS):
+        if r["stop_id"] in (*stations, *beside):
             at = minute(r["arrival_time"]), minute(r["departure_time"])
             stops[r["trip_id"]][r["stop_id"]] = at
     calls = defaultdict(list)
     for trip, at in stops.items():
-        if STATION in at:
+        if any(s in at for s in stations):
             t = trips[trip]
             calls[t["service_id"]].append((t["block_id"], t["direction_id"] == "0", at))
     running, dates = defaultdict(list), set()
@@ -87,7 +111,7 @@ def service(archive):
     seen = defaultdict(list)
     for date in sorted(dates):
         trains = running[date]
-        seen[json.dumps(timetable(trains)) if trains else None].append(date)
+        seen[json.dumps(form(trains)) if trains else None].append(date)
     last = max(d for k, days in seen.items() if k for d in days)
     # after the line's last day the schedule is not out yet
     closed = [d for d in seen.pop(None, []) if d < last]
@@ -115,18 +139,26 @@ def main():
         request = urllib.request.Request(URL, headers={"User-Agent": "places-builder/1.0"})
         with urllib.request.urlopen(request, timeout=120) as answer:
             data = answer.read()
-    found = service(zipfile.ZipFile(io.BytesIO(data)))
+    archive = zipfile.ZipFile(io.BytesIO(data))
+    write("service.json", ABOUT, service(archive))
+    town = service(archive, (BLOOMFIELD, GLEN_RIDGE), (), town_timetable)
+    write("bloomfield-trains.json", ABOUT_TOWN, town)
+
+
+def write(name, about, found):
+    """One file for the viewer, with each timetable on one line."""
     if not found["timetables"] or len(found["timetables"][0]["east"]) < 20:
-        raise SystemExit("the schedule has no ordinary weekday at this station: nothing written")
-    out = {"about": ABOUT, "source": URL, "fetched": datetime.date.today().isoformat(), **found}
+        raise SystemExit(f"the schedule has no ordinary weekday for {name}: it is not written")
+    out = {"about": about, "source": URL, "fetched": datetime.date.today().isoformat(), **found}
     text = json.dumps(out, indent=1)
-    for i, t in enumerate(found["timetables"]):  # one timetable on one line
+    for i, t in enumerate(found["timetables"]):
         long = json.dumps(t, indent=1).replace("\n", "\n  ")
         text = text.replace(long, json.dumps(t, separators=(",", ":")), 1)
         days = sum(v == i for v in found["days"].values())
         print(f"timetable {i}: {len(t['east'])} east, {len(t['west'])} west, {days} days")
-    OUT.write_text(text + "\n")
-    print(f"{OUT.name}: {found['from']} to {found['to']}, {OUT.stat().st_size} bytes")
+    path = VIEWER / name
+    path.write_text(text + "\n")
+    print(f"{name}: {found['from']} to {found['to']}, {path.stat().st_size} bytes")
 
 
 if __name__ == "__main__":

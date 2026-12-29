@@ -1,6 +1,6 @@
 {
  "about": "The trains of every day at Montclair State University station, from NJ Transit's open rail schedule (GTFS). Written by tools/places/build_trains.py. Times are minutes after midnight of the service day (past 1440 is after midnight). East: trains leaving toward Newark, Hoboken and New York; west: trains arriving from New York. trains: one row for each time, in the same order: train number, minute at Montclair Heights (null: does not stop there), minute at Little Falls (null: begins or ends here) and, for a train from Little Falls, the minute it arrives here. days: which timetable a date runs, null for none; the first is the ordinary weekday's.",
- "source": "https://www.njtransit.com/rail_data.zip",
+ "source": "https://content.njtransit.com/sites/default/files/developers-resources/rail_data.zip",
  "fetched": "2026-12-27",
  "from": "2026-12-02",
  "to": "2027-04-30",

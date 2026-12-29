@@ -563,11 +563,16 @@ app.sound = createSound(app);
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
-app.toBloomfield = async () => { town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })); await (await town).go(); };
-app.toMontclair = async () => { if (app.away === 'bloomfield') await (await town).leave(); };
+/** Resolves to false when its code did not come: asked for again the next time. */
+app.toBloomfield = async how => {
+  town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere }));
+  let there; try { there = await town; } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
+  await there.go(how); return true;
+};
+app.toMontclair = async stop => { if (app.away === 'bloomfield') await (await town).leave(stop); };
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
-  app.trains = t;
+  app.trains = t; app.emit('trains:there'); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
   return import('./viewer/ride.js').then(m => m.createRide(app, { away: elsewhere })).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });

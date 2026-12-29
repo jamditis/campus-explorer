@@ -1,6 +1,6 @@
 # Bloomfield (2026-12-29)
 
-The maintainer asked for the Bloomfield College campus of Montclair State University, and later for the whole town. His choices ([#741](https://github.com/jamditis/campus-explorer/pull/741)): a visible button and the train lead there; the campus and the town center in detail; public photographs first; both stations, Bloomfield and Glen Ridge.
+The maintainer asked for the Bloomfield College campus of Montclair State University, and later for the whole town. The choices ([#741](https://github.com/jamditis/campus-explorer/pull/741)): a visible button and the train lead there; the campus and the town center in detail; public photographs first; both stations, Bloomfield and Glen Ridge.
 
 ## Facts
 
@@ -19,10 +19,10 @@ The maintainer asked for the Bloomfield College campus of Montclair State Univer
 
 - [ ] 1. Kit: `tools/town/`, place file, Newark's model byte for byte the same
 - [ ] 2. Kit: roofs, siding, porches, lawns, squares (done); the first plan of Bloomfield (state: docs/HANDOVER.md, "Now: Bloomfield")
-- [ ] 3. (code written, not seen in a browser) Viewer: Bloomfield as a place (loader, limits, map, labels, search), the button; opens to visitors when the campus looks right
+- [ ] 3. Viewer: Bloomfield as a place (loader, limits, labels, search, the map, the button: done); walking directions are left
 - [ ] 4. College buildings in detail: Seibert, Knox, Richards, Voorhees, Jarvie, Schweitzer, Talbott, Clee, College Hall, library, Westminster Arts Center, gymnasium, Franklin Street hall, the offices in houses
 - [ ] 5. Town center in detail: Town Green, churches, public library, Broad Street, Bloomfield Avenue
-- [ ] 6. Bloomfield and Glen Ridge stations, their tracks, the train's stops there
+- [x] 6. Bloomfield and Glen Ridge stations, their tracks, the train's stops there
 - [ ] 7. The rest of the town, part by part
 
 ---

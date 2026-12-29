@@ -471,8 +471,10 @@ button.ride-board:hover{background:#181615;border-color:#fff}
 p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
 .ride-board:focus-visible,.ride-skip:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ride-board[hidden]{display:none}
+#ride-town{margin-bottom:56px}
 @media (hover:none),(pointer:coarse){
   :is(.ride-board,.ride-back,#ride-near) kbd{display:none}
+  #ride-town{margin-bottom:64px}
   button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}
 }
 @media (max-width:700px),(max-height:520px){
@@ -492,8 +494,8 @@ body.riding>:not(#viewer):not(#ride-film):not(#toast){display:none!important}
 /* In Newark the way back (viewer/ride-home.js) stands where the campus search is; what works only on the campus goes. */
 .ride-back kbd{display:grid;place-items:center;min-width:20px;height:20px;border-radius:4px;background:rgba(255,255,255,.92);color:#181615;font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body[data-away=newark] #campuses{display:none}
-body.away:not(.named) :is(.search,#tool-labels){display:none}
-body.away :is(#reset,#load-rest,.follow,#trains-row,#tool-share,#tool-map,#tool-tour,#tool-cinema){display:none}
+body.away:not(.named) :is(.search,#tool-labels,#tool-map){display:none}
+body.away :is(#reset,#load-rest,.follow,#trains-row,#tool-share,#tool-tour,#tool-cinema){display:none}
 .ride-home{position:relative;min-width:0}
 .ride-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 12px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;white-space:nowrap}
 .ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
