@@ -55,6 +55,9 @@ class Forms(unittest.TestCase):
         for pts, mat in m.rows:
             if mat == "roof":
                 self.assertGreater(outwards(pts, (5, -1.5))[1], 0)
+        # the roof stands out over the field: white on white has no shape without it
+        under = [p for p, mat in m.rows if mat == "b" and outwards(p, (5, -1.5))[1] < -0.1]
+        self.assertEqual(len(under), 2)
 
     def test_a_mansard_leans_in_on_every_side(self):
         class Boxed(Faces):
@@ -76,6 +79,13 @@ class Forms(unittest.TestCase):
         for pts, mat in m.rows:
             if mat == "glass":
                 self.assertGreater(outwards(pts, (5, 4))[0], 0)
+
+    def test_a_hood_over_a_dormer_has_a_top_that_looks_up(self):
+        m = Faces()
+        forms.hood(m, lambda x, y: (x, -y), 10, 0.75, "slate", "trim")
+        tops = [outwards(pts, (0, 0))[1] for pts, mat in m.rows if mat == "slate"]
+        self.assertEqual(len(tops), 2)
+        self.assertGreater(min(tops), 0)
 
 
 if __name__ == "__main__":

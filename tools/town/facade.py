@@ -23,7 +23,7 @@ import math
 STYLE = {
     "bay": 3.6, "win": (1.3, 1.9), "sill": 0.8, "group": 1, "reveal": 0.18, "pier": None,
     "bands": False, "cornice": (0.7, 0.45), "arch": False, "glazing": "sash", "shop": True,
-    "curtain": False, "parapet": 0.9, "base": None, "storey": 3.7,
+    "curtain": False, "sills": False, "parapet": 0.9, "base": None, "storey": 3.7,
 }  # fmt: skip
 
 
@@ -224,6 +224,9 @@ def wall(mesh, a, b, low, high, mats, style, side="street", near=2, floors=None,
                 w.flat(s0, s1, a0, a1, "glass", 0.04)
         else:
             w.row(z0, z1, holes, detail, st["reveal"], st["glazing"], arch)
+            for s0, s1, a0, a1 in holes if st["sills"] and detail > 1 else []:
+                w.slab(s0 - 0.08, s1 + 0.08, a0 - 0.13, a0, 0.07, "trim")
+                w.flat(s0 - 0.08, s1 + 0.08, a1, a1 + 0.2, "trim", 0.02)
         if st["bands"] and k and detail and side == "street":
             w.slab(0, w.len, z0 - 0.12, z0 + 0.12, 0.1, "trim", ends=False)
     detail = near

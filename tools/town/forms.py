@@ -82,11 +82,28 @@ def front(m, a, b, out, z0, eaves, rise, count, r, mats):
         edge = [(*p, eaves - 0.18), (*lip, eaves + rise - 0.13), (*lip, eaves + rise + 0.05),
                 (*p, eaves)]  # fmt: skip
         m.poly(edge if left else edge[::-1], beam)
+        # the underside of the roof before the gable: the dark line that shows its shape
+        foot = at(-o if left else d + o, out)
+        under = [(*lip, eaves + rise - 0.13), (*p, eaves - 0.18), (*foot, eaves - 0.18),
+                 (*top0, eaves + rise - 0.13)]  # fmt: skip
+        m.poly(under if left else under[::-1], beam)
 
 
-def mansard(m, corners, z0, z1, inset, bays, mats):
+def hood(m, at, z, deep, slate, trim):
+    """The little gable over a dormer: `at` gives plan points, along the wall and out from it."""
+    m.poly([(*at(-0.85, -0.15), z), (*at(0.85, -0.15), z), (*at(0, -0.15), z + 0.75)], trim)
+    for s in (-1, 1):
+        eave, ridge = (1.15, z - 0.22), (0.0, z + 0.85)
+        q = [(*at(s * w, d), h) for (w, h), d in
+             ((eave, 0.25), (ridge, 0.25), (ridge, -2 * deep), (eave, -2 * deep))]  # fmt: skip
+        m.poly(q if s < 0 else q[::-1], slate)
+        m.poly(q[::-1] if s < 0 else q, trim)
+
+
+def mansard(m, corners, z0, z1, inset, bays, mats, hoods=False):
     """A steep roof storey on the plan `corners` (four, anticlockwise), with one dormer in each of
-    `bays` on every side in turn. `mats`: slate, trim, glass, the flat top."""
+    `bays` on every side in turn; `hoods`: each under a small gable, not flat. `mats`: slate, trim,
+    glass, the flat top."""
     slate, trim, glass, flat = mats
     n = len(corners)
     sides = [(corners[i], corners[(i + 1) % n]) for i in range(n)]
@@ -106,7 +123,11 @@ def mansard(m, corners, z0, z1, inset, bays, mats):
                 a[0] + u[0] * (s + x) + w[0] * y, a[1] + u[1] * (s + x) + w[1] * y)  # fmt: skip
             low, high, deep = z0 + 0.35, z0 + 0.35 + 0.66 * (z1 - z0), inset / 2
             m.box(at(0, -deep), u, (0.85, deep - 0.15), low, high, trim)
-            m.box(at(0, -deep), u, (1.0, deep), high, high + 0.18, trim, True)
+            if hoods:
+                hood(m, at, high, deep, slate, trim)
+            else:
+                m.box(at(0, -deep), u, (1.0, deep), high, high + 0.18, trim, True)
+            m.box(at(0, -0.11), u, (0.6, 0.03), (low + high) / 2, (low + high) / 2 + 0.06, trim)
             f = [(*at(-0.55, -0.13), low + 0.25), (*at(0.55, -0.13), low + 0.25),
                  (*at(0.55, -0.13), high - 0.2), (*at(-0.55, -0.13), high - 0.2)]  # fmt: skip
             m.poly(f, glass)

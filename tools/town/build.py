@@ -325,7 +325,11 @@ def buildings(m, p, table, road, route):
                             low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
                         away = mid.distance(route)
                         lod = 2 if away < 45 and side == "street" else 1 if away < 120 else 0
+                        if b.get("use") == "college":
+                            lod = 2  # the campus is what one comes to see
                         if math.dist(a, bb) > look.get("by_hand", math.inf):
+                            if look.get("open"):
+                                continue
                             side, party = "party", math.inf  # the place builds this side itself
                         use = style if low is None else style | {"shop": False}
                         if low is None:
@@ -392,11 +396,14 @@ def main(folder, out):
     sys.path.insert(0, str(folder))
     where, table = read(folder, "place"), read(folder, "looks")
     p = Plan(read(folder, "plan"), importlib.import_module("own"))
+    p.d["buildings"] = [looks.shaped(b, table.get(b["id"])) for b in p.d["buildings"]]
     m = mesh_math.Mesh(where.get("square", 200.0), where["name"], where["mark"])
     road = p.shape("road")
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets, road.union(p.shape("pave")))
     rail_z = tracks(m, p)
+    own = p.own.holes().buffer(0.4)  # no tree grows through what the place builds itself
+    p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([p.own.holes(), *(footprint(b) for b in p.d["buildings"]
                                           if b["id"] not in p.own.OWN)])  # fmt: skip
     ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))

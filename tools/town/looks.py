@@ -77,6 +77,13 @@ HOMES = [
 DOORS = ["#5a2a26", "#26323f", "#e8e6df", "#2f4236", "#3b2d24"]
 
 
+def shaped(b, known):
+    """A house's plan row with the roofs, dormers, chimneys, bays and storeys that the table knows
+    better than the fit to the scan (plan.py)."""
+    better = ("parts", "dormers", "chimneys", "bay", "storeys")
+    return b | {k: known[k] for k in better if k in (known or {})}
+
+
 def home_mats(b, known):
     """The materials of a house with a sloping roof: its roof's colour is the aerial's, its walls a
     usual kind (UNVERIFIED) unless the table knows them."""
@@ -89,9 +96,10 @@ def home_mats(b, known):
     roof = known.get("roof") or b.get("tone") or "#5b5a58"
     out = mats(kind, colour, trim, "#3a3a3c", known.get("frame", trim),
                known.get("base") or ("concrete", "#9b978e"))  # fmt: skip
-    cat = known.get("roofing", "shingle")
+    cat, shut = known.get("roofing", "shingle"), known.get("shutters")
     return out | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
+                  **({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}),
                   "floor": ("concrete", "trim_a9a59b", "#a9a59b"),
                   "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
@@ -100,11 +108,11 @@ def guessed(b, known):
     """Which of a house's materials are only usual ones, not known from a source."""
     known = known or {}
     given = set() if known.get("unverified") else {k for k in ("wall", "trim", "door", "base")
-                                                   if known.get(k)}  # fmt: skip
+                                                   if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
     table = home_mats(b, known)
-    return {v for k, v in table.items() if k not in given} - {table[k] for k in given}
+    return {v for k, v in table.items() if k not in given} - {table[k] for k in given if k in table}
 
 
 def kind_of(high, area, use):
@@ -147,6 +155,7 @@ def of(b, known):
         out["floors"] = known["floors"]
     if known.get("by_hand"):  # sides longer than this the place builds itself
         out["by_hand"] = known["by_hand"]
+        out["open"] = known.get("open")  # without a flat wall behind what it builds
     if known.get("top"):
         out["top"] = known["top"]
     return out

@@ -1,16 +1,17 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
-(station.py, glenridge.py), its towers (landmarks.py) and what the viewer needs to know of it."""
+(station.py, glenridge.py), its towers (landmarks.py),
+two college buildings (techcenter.py, westminster.py) and what the viewer needs to know of it."""
 
 import glenridge
 import landmarks
 import names
 import rails
 import station
-from shapely.geometry import Polygon
-from station import holes
+import techcenter
+import westminster
 
-__all__ = ["holes", "track"]
-OWN = station.OWN | glenridge.OWN
+__all__ = ["track"]
+OWN = station.OWN | glenridge.OWN | {techcenter.ID, westminster.ID, westminster.PORCH}
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
 FAR = {
@@ -28,6 +29,10 @@ STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 
+def holes():
+    return station.holes() | techcenter.footprint() | westminster.footprint()
+
+
 def raised():
     return station.raised().union(glenridge.raised())
 
@@ -37,7 +42,7 @@ def level(x, y, z):
 
 
 def plaza():
-    return Polygon()
+    return techcenter.plaza()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
@@ -47,6 +52,8 @@ def build(m, p, _rail_z):
     landmarks.build(m, p)
     station.build(m, p)
     glenridge.build(m, p)
+    techcenter.build(m, p)
+    westminster.build(m, p)
 
 
 def detail(_shape):
