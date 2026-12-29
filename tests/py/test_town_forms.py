@@ -55,6 +55,9 @@ class Forms(unittest.TestCase):
         for pts, mat in m.rows:
             if mat == "roof":
                 self.assertGreater(outwards(pts, (5, -1.5))[1], 0)
+        # the roof stands out over the field: white on white has no shape without it
+        under = [p for p, mat in m.rows if mat == "b" and outwards(p, (5, -1.5))[1] < -0.1]
+        self.assertEqual(len(under), 2)
 
     def test_a_mansard_leans_in_on_every_side(self):
         class Boxed(Faces):

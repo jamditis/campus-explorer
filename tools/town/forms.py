@@ -82,6 +82,11 @@ def front(m, a, b, out, z0, eaves, rise, count, r, mats):
         edge = [(*p, eaves - 0.18), (*lip, eaves + rise - 0.13), (*lip, eaves + rise + 0.05),
                 (*p, eaves)]  # fmt: skip
         m.poly(edge if left else edge[::-1], beam)
+        # the underside of the roof before the gable: the dark line that shows its shape
+        foot = at(-o if left else d + o, out)
+        under = [(*lip, eaves + rise - 0.13), (*p, eaves - 0.18), (*foot, eaves - 0.18),
+                 (*top0, eaves + rise - 0.13)]  # fmt: skip
+        m.poly(under if left else under[::-1], beam)
 
 
 def hood(m, at, z, deep, slate, trim):
