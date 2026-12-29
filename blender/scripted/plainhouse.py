@@ -10,7 +10,8 @@ the roof's upper side there. The walls stand `over` inside the edges."""
 import math
 
 SLAB = 0.16  # m, upright, from a roof's upper side to its underside
-BASE = 0.35  # m of masonry above the ground
+BASE = 0.35  # m of masonry above the ground at least
+UNDER = 0.2  # m that the masonry ends under the ground floor, also where a slope shows more of it
 SUNK = 0.5  # m that the walls go on below the ground, if the plan gives no `sunk` for a slope
 STOREY = 2.75  # m from floor to floor
 LIFT = 0.6  # m, the ground floor over the ground
@@ -179,7 +180,7 @@ def slab(block, roof, trim):
     return [(k, [block.at(*p) for p in (ring[::-1] if turned else ring)]) for k, ring in faces]
 
 
-def body(block, wall, base):
+def body(block, wall, base, floor):
     """The walls of a block up into its roof, closed above and below; `base` is the material of a
     masonry foot, or None for walls that go down into the ground (10 triangles less a block)."""
     (s0, s1), (u0, u1) = block.walls()
@@ -194,7 +195,7 @@ def body(block, wall, base):
     if "foot" in block.plan:  # a dormer stands in the roof below it
         ring = [(v0, block.foot), (v1, block.foot), *top[::-1]]
         return extruded(ring, (w0, w1), block.at, [wall] * (len(ring) + 1))
-    b, f = block.foot + BASE, block.sunk
+    b, f = max(block.foot + BASE, floor - UNDER), block.sunk
     if not base:
         ring = [(v0, f), (v1, f), *top[::-1]]
         return extruded(ring, (w0, w1), block.at, [wall] * (len(ring) + 1))
@@ -416,7 +417,7 @@ def parts(house):
         cover = b.plan.get("cover", "flat_roof" if b.kind == "flat" else roof)
         shell += slab(b, cover, trim)
         if "posts" not in b.plan:
-            shell += body(b, b.plan.get("wall", wall), base)
+            shell += body(b, b.plan.get("wall", wall), base, floor)
             continue
         deck = b.plan.get("level", floor - 0.1)
         if deck > b.foot:

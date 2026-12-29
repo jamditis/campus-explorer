@@ -172,8 +172,8 @@ def string_lights(
         for k in range(m + 1):
             x, y, z = hang((k + 0.5) / (m + 1))
             _lathe(b, (x, y, z - 0.03), ((0.022, -0.02), (0.022, 0.03)), wire, sides=4)
-            ball = ((0.0, -0.1), (0.034, -0.075), (0.036, -0.04), (0.018, -0.012))
-            _lathe(b, (x, y, z - 0.03), ball, bulb, sides=5)
+            ball = ((0.0, -0.1), (0.021, -0.093), (0.034, -0.075), (0.036, -0.045), (0.018, -0.012))
+            _lathe(b, (x, y, z - 0.03), ball, bulb, sides=9)
     return b.finish(weld=0, recalc=False)
 
 

@@ -4,6 +4,7 @@
  "buildings": [
   {
    "name": "vh house a",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -312,6 +313,7 @@
   },
   {
    "name": "vh house b",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -470,6 +472,7 @@
   },
   {
    "name": "vh house c",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -742,6 +745,7 @@
   },
   {
    "name": "vh house d",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -955,6 +959,7 @@
   },
   {
    "name": "vh house e",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1428,6 +1433,7 @@
   },
   {
    "name": "vh house f",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1607,6 +1613,7 @@
   },
   {
    "name": "vh house g",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1732,6 +1739,7 @@
   },
   {
    "name": "vh house h",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1897,6 +1905,7 @@
   },
   {
    "name": "vh house i",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2238,6 +2247,7 @@
   },
   {
    "name": "vh house j",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2303,6 +2313,7 @@
   },
   {
    "name": "vh house k",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2314,7 +2325,7 @@
      0.878
     ]
    },
-   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour; lidar2023 and ortho2020: no chimney, 16 returns lie on the bare roof where one was drawn",
    "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 104.78,
    "wall": "cream",
@@ -2356,19 +2367,6 @@
      ]
     }
    ],
-   "chimneys": [
-    {
-     "at": [
-      3.7,
-      6.9
-     ],
-     "size": [
-      1.2,
-      0.7
-     ],
-     "top": 0.0
-    }
-   ],
    "doors": [
     {
      "face": "front",
@@ -2397,6 +2395,7 @@
   },
   {
    "name": "vh house l",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2540,6 +2539,7 @@
   },
   {
    "name": "vh house m",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2654,6 +2654,7 @@
   },
   {
    "name": "vh house n",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2731,6 +2732,7 @@
   },
   {
    "name": "vh house o",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2877,6 +2879,7 @@
   },
   {
    "name": "vh house p",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3157,6 +3160,7 @@
   },
   {
    "name": "vh house q",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3331,6 +3335,7 @@
   },
   {
    "name": "vh house r",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3499,6 +3504,7 @@
   },
   {
    "name": "vh house s",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3644,12 +3650,6 @@
         114.25,
         1.05,
         1.4
-       ],
-       [
-        8.3,
-        111.4,
-        1.05,
-        1.3
        ]
       ],
       "back": [
@@ -3796,6 +3796,7 @@
   },
   {
    "name": "vh house t",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3962,6 +3963,7 @@
   },
   {
    "name": "vh house u",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4110,6 +4112,7 @@
   },
   {
    "name": "vh house v",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4275,6 +4278,7 @@
   },
   {
    "name": "vh house w",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4436,6 +4440,7 @@
   },
   {
    "name": "vh house x",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4575,6 +4580,7 @@
   },
   {
    "name": "vh house y",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4784,6 +4790,7 @@
   },
   {
    "name": "vh house z",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4929,6 +4936,7 @@
   },
   {
    "name": "vh house aa",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [

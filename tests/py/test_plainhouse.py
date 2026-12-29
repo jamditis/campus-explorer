@@ -1,6 +1,7 @@
 """Plain houses (plainhouse.py): closed solids that look out, their roofs at the heights the plan
 gives, few triangles, and windows and doors that lie on their walls."""
 
+import json
 import math
 import sys
 import unittest
@@ -108,6 +109,49 @@ class PlainHouse(unittest.TestCase):
             for i, j in ((0.13, 0.21), (0.37, 0.81), (0.61, 0.33), (0.87, 0.58)):
                 s, u = s0 + i * (s1 - s0), u0 + j * (u1 - u0)
                 self.assertAlmostEqual(block.height(s, u), height(roof, s, u), places=6)
+
+    def test_the_masonry_foot_ends_just_under_the_ground_floor(self):
+        """Also on a slope, where the floor lies far over the ground of the low side: a wall that
+        runs into the lawn there without a foot makes the house look sunk."""
+        for floor, top in ((50.6, 50.4), (52.3, 52.1), (50.3, 50.35)):
+            house = PLAIN | {"base": "base", "floor": floor, "chimneys": [], "doors": []}
+            wall = [
+                z
+                for key, faces in plainhouse.parts(house)[0][1]
+                if key == "white"
+                for f in faces
+                for _, _, z in f
+            ]
+            self.assertAlmostEqual(min(wall), top, places=6)
+
+    def test_every_house_on_valley_road_stands_on_a_masonry_foot(self):
+        for area in ("valleyhouses", "valleybank"):
+            plan = json.loads((SCRIPTED / area / "houses.json").read_text(encoding="utf-8"))
+            for house in plan["buildings"]:
+                if house.get("style") == "plain_house" and " house " in house["name"]:
+                    self.assertEqual(house.get("base"), "base", house["name"])
+
+    def test_every_chimney_ends_over_its_roof_and_no_house_goes_deep_into_the_ground(self):
+        """In every plan of the campus: a chimney with its top at 0 went 109 m down (#729)."""
+        checked = 0
+        for path in sorted(SCRIPTED.glob("*/houses.json")):
+            for house in json.loads(path.read_text(encoding="utf-8"))["buildings"]:
+                if house.get("style") != "plain_house":
+                    continue
+                checked += 1
+                blocks = plainhouse.blocks_of(house)
+                for c in house.get("chimneys", ()):
+                    roofs = [h for b in blocks if (h := b.height(*c["at"])) is not None]
+                    self.assertGreater(c["top"], max(roofs, default=house["foot"]), house["name"])
+                faces = (
+                    f
+                    for _, groups, _ in plainhouse.parts(house)
+                    for _, some in groups
+                    for f in some
+                )
+                deep = min(z for face in faces for _, _, z in face)
+                self.assertGreater(deep, house["foot"] - 3.5, house["name"])
+        self.assertGreater(checked, 40)
 
     def test_a_plain_house_has_few_triangles(self):
         self.assertLessEqual(plainhouse.triangles(PLAIN), 260)

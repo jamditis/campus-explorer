@@ -80,7 +80,7 @@ class ValleyRoad(unittest.TestCase):
         count = [plainhouse.triangles(h) for h in self.houses.values()]
         self.assertEqual(len(count), 42)
         self.assertLess(max(count), 1100)  # the corner house at Woodlawn Avenue
-        self.assertLess(sum(count) / len(count), 380)
+        self.assertLess(sum(count) / len(count), 385)  # 8 of them for each block's masonry foot
 
     def doors(self):
         """(house, door, wall, sill, ground, foot of its steps in the model) of each front door."""

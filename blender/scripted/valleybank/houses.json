@@ -4,6 +4,7 @@
  "buildings": [
   {
    "name": "vb house a",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -303,6 +304,7 @@
   },
   {
    "name": "vb house b",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -886,6 +888,7 @@
   },
   {
    "name": "vb house c",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1011,6 +1014,7 @@
   },
   {
    "name": "vb house d",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1109,6 +1113,7 @@
   },
   {
    "name": "vb house e",
+   "base": "base",
    "style": "plain_house",
    "frame": {
     "origin": [
