@@ -129,10 +129,36 @@ test('while a view is held up, or someone waits for tiles by name, the levels ou
   const c = await opening(), { app, world, asked } = c, view = gate(u => /1_s_1\.glb/.test(u)), named = gate(u => /\/t_9_/.test(u)); app.covered = true;
   const far = () => asked.filter(f => f.startsWith('levels/') && +f.match(/_(\d+)\.glb/)[1] > 3).length; // 300 m up the view ends in the third square
   try {
-    await until(() => world.levels.in > 2); await rest(150); assert.equal(far(), 0); assert.ok(!world.viewState().ready);
+    await until(() => world.levels.in > 0); await rest(150); assert.equal(far(), 0); assert.ok(!world.viewState().ready);
     world.prioritize(9 * S, 0); view.open(); await until(() => world.viewState().ready); app.covered = false; await rest(150); assert.equal(far(), 0);
     named.open(); await until(() => settled(world) && world.squares.every(s => s.files[2].root)); assert.equal(far() > 9, true); assert.equal(new Set(asked).size, asked.length);
   } finally { c.close(); }
+});
+test('while the loading picture covers the view, no coarser level comes for a square that is to show a finer one: nobody would see it', async () => {
+  const c = await opening(), { app, world, asked } = c, fine = gate(u => /1_s_1\.glb/.test(u)), last = () => asked.filter(f => /^levels\/3_s_[012]\./.test(f)).length; app.covered = true;
+  try {
+    await until(() => world.levels.in > 0); await rest(150); assert.equal(last(), 0); assert.ok(!world.viewState().ready);
+    fine.open(); await until(() => world.viewState().ready); assert.ok(world.squares[1].files[0].root);
+    app.covered = false; await until(() => settled(world) && last() === 3); assert.equal(new Set(asked).size, asked.length); // they come when a walker may need them, and for the rays
+  } finally { c.close(); }
+});
+test('until the last level of a square is in, its finer one tells the heights and keeps its shapes in the page for that; then they leave', async () => {
+  const f = fakeGl(); f.canvas.height = 800; const renderer = new THREE.WebGLRenderer({ canvas: f.canvas, context: f.gl }), c = await opening({ renderer }), { app, world } = c, base = gate(u => /3_s_0\.glb/.test(u)), full = gate(u => /\/t_\d/.test(u)); app.covered = true;
+  const s = () => world.squares[0], fine = () => s().files.find(g => g.root && !g.base), shape = () => { let a; fine().root.traverse(o => { a ??= o.geometry?.attributes.position; }); return (a.data ?? a).array; };
+  try {
+    await until(() => s() && fine() && world.viewState().ready); assert.ok(!s().files[2].root); assert.ok(shape()); assert.ok(Math.abs(world.roughGroundAt(0, 0) - 4) < 0.01);
+    app.covered = false; base.open(); await until(() => s().files[2].root); assert.equal(fine() && shape(), null); assert.ok(Math.abs(world.roughGroundAt(0, 0) - 4) < 0.01);
+  } finally { full.open(); c.close(); }
+});
+test('when the finer level does not come, the coarser one does, before the full tiles, and the view opens', async () => {
+  const was = console.warn; console.warn = () => {}; const set = street(14, 4, { wait: false, begin: { x: 0, z: 0 }, focus: new THREE.Vector3(), up: 300 }); set.files['levels/1_s_1.glb'] = undefined;
+  const c = await campus(set), { app, world, asked } = c; app.covered = true; app.camera.rotation.x = -Math.PI / 2;
+  try { await until(() => world.squares[1]?.files[0].fails && world.viewState().ready); const at = asked.indexOf('levels/3_s_1.glb'); assert.ok(at >= 0 && at < asked.indexOf('t_1_0.glb')); assert.ok(world.squares[1].cells[0].now >= 0); } finally { console.warn = was; c.close(); }
+});
+test('what stands round the campus with no square of its own is on its way before the last level of the opening view is in', async () => {
+  const set = street(14, 4, { wait: false, begin: { x: 0, z: 0 }, focus: new THREE.Vector3(), up: 300 }); set.tiles.push({ file: 'far_houses.glb' }); set.files['far_houses.glb'] = wall;
+  const c = await campus(set), { app, world, asked } = c, fine = gate(u => /1_s_1\.glb/.test(u)); app.covered = true; app.camera.rotation.x = -Math.PI / 2;
+  try { await until(() => asked.includes('far_houses.glb')); assert.ok(!world.viewState().ready && !world.squares[1].files[0].root); fine.open(); await until(() => world.townIn && world.viewState().ready); assert.equal(new Set(asked).size, asked.length); } finally { c.close(); }
 });
 test('a shared view, and data saver, still have the squares round their place before the scene is ready', async () => {
   for (const more of [{ begin: null }, { stream: false }]) {

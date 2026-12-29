@@ -81,3 +81,13 @@ test('`into`: the compile sees the target the scene will be drawn into, and the 
   await compileReady(r(true), {}, {}, null, { into });
   assert.equal(target, 'screen', 'put back when the compile throws');
 });
+
+test('what a shadow map is drawn with is compiled for the lights of the scene, as three.js draws it: the picture builds no shader again', async () => {
+  const { THREE } = await import('./world-rig.mjs'), { fakeGl } = await import('./fake-gl.mjs'), { shadeOf } = await import('../viewer/compile.js');
+  const f = fakeGl(), renderer = new THREE.WebGLRenderer({ canvas: f.canvas, context: f.gl }), scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(50, 1, 0.1, 100); renderer.shadowMap.enabled = true;
+  const sun = new THREE.DirectionalLight(); sun.castShadow = true; sun.position.set(3, 9, 4); scene.add(sun, sun.target, new THREE.HemisphereLight()); scene.fog = new THREE.Fog(0xffffff, 1, 90);
+  const wall = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ side: THREE.DoubleSide })); wall.castShadow = wall.receiveShadow = true; wall.position.z = -5; scene.add(wall);
+  const shade = new THREE.Mesh(wall.geometry, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })), one = new THREE.WebGLRenderTarget(1, 1), n = () => f.sent.programs;
+  await compileReady(renderer, scene, camera, scene, { into: null }); const walls = n(); await compileReady(renderer, new THREE.Group().add(shade), camera, shadeOf(scene), { into: one }); assert.equal(n(), walls + 1);
+  renderer.render(scene, camera); assert.equal(n(), walls + 1); assert.ok(f.sent.draws.length >= 2); // the wall in the map and in the picture
+});

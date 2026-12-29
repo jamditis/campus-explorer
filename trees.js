@@ -139,10 +139,12 @@ export function createTrees(app, onChange = () => {}) {
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
       const { rows } = a.meta; cards = { ...a, mat: cardMaterial(a.meta, a.maps, sun), depth: cardMaterial(a.meta, a.maps, sun, { depth: true }) };
-      wear(dressed && winter ? winter : cards); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
+      const look = dressed && winter ? winter : cards; wear(look); if (app.covered) ahead(look, a.maps); imp.visible = true; for (const t of known()) { t.row = rowOf(rows, t); ballOf(t); } stale = true;
       if (farPending) addFar(farPending); update(true); onChange(true); return cards;
     }, e => { coming = null; failedCards = true; console.warn('tree cards:', e); onChange(false); throw e; });
   }
+  /** While the first view is still covered its largest pictures and slowest shaders, those of the trees, go to the graphics chip: the first draw would stand still for them. */
+  function ahead(look, maps) { warm(look); for (const t of Object.values(maps)) app.renderer.initTexture(t); }
   let failedCards = false;
   const ensureCards = () => { failedCards = false; cardsIn().catch(() => {}); };
   /** All cards in one look: the summer's, or the one that can lose its leaves. */
@@ -271,7 +273,7 @@ export function createTrees(app, onChange = () => {}) {
     if (turned || Math.abs(k - picked) > 0.04 || (k === 1 && picked < 1)) { update(true); if (turned) onChange(true); }
   }
   const as = (o, material) => Object.assign(Object.create(o), { material });
-  const warm = () => Promise.all([app.look.warm([as(imp, winter.mat)]), app.look.warm([as(imp, winter.depth)], true)]); // compiled before they draw: no still picture on the way
+  const warm = ({ mat, depth } = winter) => Promise.all([app.look.warm([as(imp, mat)]), app.look.warm([as(imp, depth)], true)]); // compiled before they draw: no still picture on the way
   /** Ready for a snow: the picture of the trees without leaves for the cards, and the wood of those in reach. Resolves with { warm(), busy }, for weather.js. */
   async function bareTrees() {
     cold = true; await Promise.all([bareIn(), grow()]); setGrown(); update(true); await warm(); update(true);

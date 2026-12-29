@@ -350,13 +350,17 @@ export function createWorld(app, prepare, release = () => {}) {
   // ---- the lighter levels of the squares (viewer/levels.js) ----
   // They stand in for a square's full tiles until all of those are in, wherever the visitor is not near, and from the
   // distance on where nobody can tell them apart. Collision and picks use the full tiles.
-  /** The shapes under `root` leave the page once the chip has them. Not those of the last level: that stands until the others are back after a lost context. */
-  const lendShapes = root => {
-    const gone = function () { this.array = null; };
+  /**
+   * The shapes under `root`, a level of a square, leave the page once the chip has them and the square's `last` level is in: heights and picks take that one, and
+   * this one before (levels.js meet). Returns what lets go of them then. The last level keeps its own: it stands until the others are back after a lost context.
+   */
+  const lendShapes = (root, last) => {
+    const kept = [], gone = function () { if (last.root) this.array = null; else kept.push(this); };
     root.traverse(o => {
       const g = o.geometry; if (!g) return; if (!g.boundingSphere) g.computeBoundingSphere();
       for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUpload(gone);
     });
+    return () => { for (const a of kept.splice(0)) a.array = null; };
   };
   /** File `f` of a level, called `name`, brought to the chip: as `done(root)` says, or null when nobody waits for it any more. `of`: the square or the tile that it stands for. */
   async function takeLevel(f, name, of, wanted, done) {
@@ -373,8 +377,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const place = { add: root => group.add(root), drop: root => { group.remove(root); free(root); release(root); } };
   const levels = createLevels(app, {
     ...place, take: (f, wanted) => takeLevel(f, `lv_${nameOf(f.file)}`, f.square, wanted, root => {
-      if (!f.base) lendShapes(root);
-      return { root, holds: contentsOf(root, f.file, texturesOf(root), pictureKey, pictureSizes, f.base ? 2 : 1) };
+      return { root, letGo: f.base ? null : lendShapes(root, f.square.files.at(-1)), holds: contentsOf(root, f.file, texturesOf(root), pictureKey, pictureSizes, f.base ? 2 : 1) };
     }),
     allIn: s => { const { x, z } = camera.position; return s.tiles.every(t => t.state === 'ready' || t.late || (t.clear && (s.cells[0].now === 0 || clearOf(t, x, z)))); }, // what is not seen from the start (clear) may come later
     stays: () => { if (!near) return () => true; const r = ring(), at = points(r); return s => { const n = nearness({ square: s }, at, r); return n.far <= r || n.later < Infinity; }; },
@@ -629,10 +632,15 @@ export function createWorld(app, prepare, release = () => {}) {
     home(at);
     floorWanted = true; addFloor();
     app.emit('scene:ready');
+    let rest = [];
     if (stream) {
       // the levels of the squares in view first, so the land under the missing ones is soon covered. Data saver: only the first batch
       viewing = true; if (hurried) await bringStart?.();
-      if (my === token) await Promise.all([lite && man.town && loadTown(man.town, my), levels.viewed(() => my === token)]);
+      // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
+      // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
+      const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) : !t.stand)).map(t => loadTile(t, my)); };
+      const town = async () => { if (lite && man.town) await loadTown(man.town, my); if (my === token && app.covered && app.state.mode === 'orbit' && !hurried) rest = bare(); };
+      if (my === token) await Promise.all([town(), levels.viewed(() => my === token)]);
     }
     if (my !== token) return;
     viewing = false; bringStart = null; // from here the stream takes the walk's squares: they count as near while the opening view stands
@@ -645,7 +653,7 @@ export function createWorld(app, prepare, release = () => {}) {
       paused = false; app.emit('progress', progress);
     }
     flowing = true; levels.pump(); // the rest of the levels come beside the full tiles
-    await pumped(my);
+    await Promise.all([pumped(my), ...rest]);
     if (my !== token) return;
     complete = true; app.emit('scene:complete'); land.pump();
   }

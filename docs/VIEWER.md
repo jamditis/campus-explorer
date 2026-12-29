@@ -141,7 +141,7 @@ viewer/draw-count.js Pure. The triangles of a whole frame, all its passes togeth
 viewer/upload.js    New tiles go to the graphics chip in steps, before they join the scene; its line is pure
 viewer/parts.js     One draw for many parts: plain solid meshes of all tiles in shared buffers (pages), one set for each kind of material
 viewer/slots.js     Pure. Room in a page: taken by a part, given back when its tile goes
-viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw
+viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw. shadeOf(scene): the target for shadow materials, which three.js compiles for the lights of the scene
 viewer/cinema.js    Film: the idle screensaver; plays a programme shot by shot (light, weather, train, lens), starts after 30 s idle
 viewer/film-shots.js Plain data. The film's library of shots, and its programmes: the hours and weathers of a film
 viewer/film-plan.js Pure. Draws each film anew from the library and the campus data: near the visitor first, then the whole campus, what was not seen first

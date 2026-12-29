@@ -37,3 +37,6 @@ export function compileReady(renderer, scene, camera, target = null, {
     check();
   });
 }
+
+/** `scene` as its shadow map sees it, the `target` of a compile of shadow materials: three.js counts the lights for them too, but knows no fog and no sky there. */
+export const shadeOf = scene => Object.assign(Object.create(scene), { fog: null, environment: null });
