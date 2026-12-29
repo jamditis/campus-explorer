@@ -21,7 +21,8 @@ import looks
 import mesh as mesh_math
 import outskirts
 import shapely
-from shapely.geometry import LineString, Point, Polygon
+from shapely.affinity import affine_transform
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from shapes import cdt, edges, faces_of
@@ -50,6 +51,7 @@ class Plan:
 
     def __init__(self, data, own):
         self.d, self.own = data, own  # own: the module of the place's own buildings
+        self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
 
     def z(self, x, y):
@@ -59,7 +61,8 @@ class Plan:
         i, j = int(u), int(v)
         a, b = u - i, v - j
         low = g[j][i] * (1 - a) + g[j][i + 1] * a
-        return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+        z = low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+        return self.level(x, y, z) if self.level else z
 
     def up(self, x, y):
         """The ground's normal."""
@@ -353,6 +356,16 @@ def read(folder, name):
     return json.loads(path.read_text()) if path.exists() else {}
 
 
+def footprint(b):
+    """The ground that a building covers whole: the walls of a house stand in from its eaves, and
+    there is ground between two of its wings."""
+    if "parts" not in b:
+        return Polygon(b["body"][0][0]).buffer(0)
+    (x, y), (ux, uy) = b["at"], b["turn"]
+    rows = [box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre") for r in b["parts"]]
+    return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
+
+
 def main(folder, out):
     sys.path.insert(0, str(folder))
     where, table = read(folder, "place"), read(folder, "looks")
@@ -362,8 +375,8 @@ def main(folder, out):
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets)
     rail_z = tracks(m, p)
-    holes = unary_union([p.own.holes(), *(Polygon(b["body"][0][0]).buffer(0)
-                         for b in p.d["buildings"] if b["id"] not in p.own.OWN)])  # fmt: skip
+    holes = unary_union([p.own.holes(), *(footprint(b) for b in p.d["buildings"]
+                                          if b["id"] not in p.own.OWN)])  # fmt: skip
     ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)

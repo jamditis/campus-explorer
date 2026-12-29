@@ -13,6 +13,9 @@ from facade import Wall, bays_of
 
 OVER = 0.35  # how far the eaves stand out from the wall
 EDGE = 0.2  # the depth of the eaves' board
+PROUD = (
+    1.2  # how far a dormer may stand over the ridge (a cupola); what is higher is something else
+)
 BASE = 0.55  # the foundation over the ground
 SIDES = ("s", "e", "n", "w")
 RISES = {"ridge_x": "sn", "ridge_y": "ew", "hip": "senw", "shed_n": "s", "shed_s": "n",
@@ -156,8 +159,10 @@ class House:
             for x, y, top in self.row.get("chimneys", []):
                 self.m.box(self.xy(x, y), self.u, (0.42, 0.3), self.low + 2, self.low + top,
                            self.mats["chimney"])  # fmt: skip
+        ridge = max(p.top() for p in self.parts)
         for d in self.row.get("dormers", []):
-            self.dormer(d)
+            if d[5] < ridge + PROUD:  # higher than that it is a tree or a steeple
+                self.dormer(d)
 
     def front(self, p):
         """The side of a part that looks at the street."""
@@ -241,7 +246,7 @@ class House:
             self.face(gable, "wall")
         z = self.low
         if not against:
-            w.flat(0, w.len, z + foot, z + BASE, "base", 0.03)
+            w.flat(0, w.len, z + foot, z + BASE, "base")
             foot = BASE
         if eaves - foot < 0.2:
             return

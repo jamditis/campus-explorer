@@ -76,6 +76,11 @@ class Houses(unittest.TestCase):
         half = 4 - p.over["w"]
         self.assertAlmostEqual(area, 0.8 * half * half, places=2)
 
+    def test_the_foot_of_the_house_closes_at_its_corners(self):
+        found = faces(built([GABLE]), "base")
+        ends = {(round(x, 2), round(y, 2)) for t, _ in found for x, y, _ in t}
+        self.assertEqual(len(ends), 4)  # two walls share each corner
+
     def test_a_low_roof_on_the_street_side_is_an_open_porch(self):
         porch = [0, 8, -2.5, 0, "shed_n", 3.0, 0.2]
         m = built([GABLE, porch], street=lambda x, y: y + 20)

@@ -42,10 +42,11 @@ def column(m, c, r, z0, z1, mat, n=12):
                   (r * 1.3, z1 - k * 0.5), (r * 1.3, z1)], mat, n)  # fmt: skip
 
 
-def openings(m, c, r, n, z0, z1, share, mat, turn=0.0, proud=0.04):
-    """Glass or dark openings, one in each of the `n` sides of a drum, `share` of the side wide."""
+def openings(m, c, r, n, z0, z1, share, mat, turn=0.0, proud=0.04, every=1):
+    """Glass or dark openings, one in each of the `n` sides of a drum, `share` of the side wide;
+    `every` 2 leaves each second side without one."""
     a = ring(c, r + proud, n, turn)
-    for i in range(n):
+    for i in range(0, n, every):
         (ax, ay), (bx, by) = a[i], a[(i + 1) % n]
         k = (1 - share) / 2
         p = (ax + (bx - ax) * k, ay + (by - ay) * k)
