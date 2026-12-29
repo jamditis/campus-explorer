@@ -7,7 +7,7 @@ const ARROW = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true
 export function createRideHome({ stops, ride }) {
   const box = document.createElement('div'); box.id = 'ride-home'; box.className = 'ride-home'; box.hidden = true;
   const main = button(''); main.className = 'ride-back';
-  main.innerHTML = `${ARROW}<span><span class="ride-long">Back to </span>Montclair</span>`;
+  main.innerHTML = `${ARROW}<span><span class="ride-long">Back to </span>Montclair</span><kbd aria-hidden="true">B</kbd>`;
   main.title = 'Back to Montclair (B)'; main.setAttribute('aria-label', 'Back to Montclair'); main.setAttribute('aria-controls', 'ride-stops');
   const list = group('ride-stops', 'Ride to'), near = group('ride-near', 'Board the train to');
   box.append(main, list);

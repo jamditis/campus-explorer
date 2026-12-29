@@ -1,7 +1,7 @@
 // The hidden train ride's maths (viewer/ride-math.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardingTrain, berths, nearReturn, ridePose, easeRide, BOARD_M, STOPS } from '../viewer/ride-math.js';
+import { boardingTrain, berths, nearReturn, watchedTrain, BOARD_M, STOPS } from '../viewer/ride-math.js';
 
 test('boardingTrain: only a train standing at one of the stops, and only when the walker is near a car', () => {
   const cars = t => t.cars;
@@ -32,19 +32,11 @@ test('nearReturn: the Broad Street boarding spot', () => {
   assert.equal(nearReturn(0, 0, null), false);
 });
 
-test('ridePose: starts beside the train and looks ahead along the ride', () => {
-  const at = s => ({ x: 0, y: 10, z: s, yaw: 0 });
-  const a = ridePose(0, 100, 40, at), b = ridePose(1, 100, 40, at);
-  assert.equal(a.z, 100);
-  assert.equal(b.z, 40);
-  assert.ok(a.y > 10);
-  assert.ok(b.tz < b.z); // looking on toward the end of the ride (s decreases)
-});
-
-test('easeRide: stays in 0 to 1 and is still at the ends', () => {
-  assert.equal(easeRide(0), 0);
-  assert.equal(easeRide(1), 1);
-  assert.ok(easeRide(0.5) > 0.4 && easeRide(0.5) < 0.6);
-  assert.equal(easeRide(-1), 0);
-  assert.equal(easeRide(2), 1);
+test('watchedTrain: the train that stands at the station the wide view looks at, and at no other', () => {
+  const at = name => ({ at: name }), { msu, heights } = STOPS, eye = { x: msu.x - 8, z: msu.z + 140 };
+  assert.equal(watchedTrain([at(null), at('heights')], msu, eye), null, 'a train that runs, or stands elsewhere');
+  const here = at('msu'); assert.equal(watchedTrain([at('heights'), here], { x: msu.x, z: msu.z + 30 }, eye), here);
+  assert.equal(watchedTrain([here], { x: msu.x + 90, z: msu.z }, eye), null, 'the view looks past the station');
+  assert.equal(watchedTrain([here], msu, { x: msu.x, z: msu.z + 900 }), null, 'from far away');
+  assert.equal(watchedTrain([here], heights, heights), null); assert.equal(watchedTrain(undefined, msu, eye), null);
 });

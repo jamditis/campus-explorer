@@ -56,8 +56,9 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #panel-body>.row button,.tools-main button{min-height:36px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 #panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
 #load-rest{width:100%;min-height:36px;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
-#trains-row{display:flex;align-items:center;gap:8px;margin-top:8px}#trains-row[hidden]{display:none}
-#trains-row p{flex:1;min-width:0;margin:0;font-size:13px;line-height:1.35}#trains-watch{flex:none;min-height:36px;font-size:13px}
+#trains-row{margin-top:8px}#trains-row[hidden]{display:none}
+#trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}#trains-watch-name{flex:0 0 100%}
+#trains-watch button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
 #more,#sky{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}#sky+#more{margin-top:4px}
 #more>summary,#sky>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
 #more>summary::-webkit-details-marker,#sky>summary::-webkit-details-marker{display:none}
@@ -461,18 +462,33 @@ body.following .touch-jump{display:none}
   body.walking .touch-jump{min-width:56px;min-height:56px}
 }
 
-/* ---- hidden train ride (viewer/ride.js): a boarding prompt at the platform, and the ride card ---- */
-.ride-board{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;padding:10px 16px;border-radius:6px;background:rgba(38,34,31,.92);color:#f3ede4;border:1px solid rgba(214,190,150,.45);font:inherit;font-size:14px;cursor:pointer}
-p.ride-board{margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;pointer-events:none;cursor:default}
-.ride-board:focus-visible{outline:2px solid #f7e6c4;outline-offset:2px}
-.ride-card{position:fixed;left:50%;bottom:calc(44px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:21;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:6px;background:#1c1d1f;color:#fff}
-.ride-card p{margin:0;font-size:14px}
-.ride-card button{font:inherit;font-size:13px;padding:6px 10px;border-radius:4px;border:1px solid #fff;background:transparent;color:#fff;cursor:pointer}
-.ride-card[hidden],.ride-board[hidden]{display:none}
+/* ---- hidden train ride (viewer/ride.js): what to do beside a train, and the cutscene's black with its bars (viewer/ride-film.js) ---- */
+.ride-board{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:10px;min-height:44px;padding:8px 16px;border-radius:8px;background:rgba(24,22,21,.9);color:#fff;border:1px solid rgba(255,255,255,.28);box-shadow:var(--shadow);font:600 16px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;cursor:pointer}
+.ride-board kbd{display:grid;place-items:center;min-width:26px;height:26px;padding:0 6px;box-sizing:border-box;border-radius:5px;background:#fff;color:#181615;box-shadow:0 2px 0 rgba(255,255,255,.45);font:700 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button.ride-board:hover{background:#181615;border-color:#fff}
+p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
+.ride-board:focus-visible,.ride-skip:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.ride-board[hidden]{display:none}
+@media (hover:none),(pointer:coarse){
+  .ride-board kbd,.ride-back kbd{display:none}
+  button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}
+}
 @media (max-width:700px),(max-height:520px){
   .ride-board,#ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}
 }
+body.riding>:not(#viewer):not(#ride-film):not(#toast){display:none!important}
+.ride-film{position:fixed;inset:0;z-index:40}
+.ride-film[hidden]{display:none}
+.ride-film.play::before,.ride-film.play::after{content:"";position:absolute;left:0;right:0;height:9vh;background:#000}
+.ride-film::before{top:0}
+.ride-film::after{bottom:0}
+.ride-black{position:absolute;inset:0;z-index:1;display:grid;place-items:center;background:#000;opacity:0;transition:opacity .45s linear}
+.ride-film.dark .ride-black{opacity:1}
+.ride-name{margin:0;padding:0 24px;color:#f2efe8;text-align:center;font-size:clamp(24px,3.4vw,44px);letter-spacing:.02em}
+.ride-skip{position:absolute;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2;min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:#fff;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 3px #000;cursor:pointer}
+.ride-skip[hidden]{display:none}
 /* In Newark the way back (viewer/ride-home.js) stands where the campus search is; what works only on the campus goes. */
+.ride-back kbd{display:grid;place-items:center;min-width:20px;height:20px;border-radius:4px;background:rgba(255,255,255,.92);color:#181615;font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 body.in-newark :is(.search,.follow,#trains-row,#tool-share,#tool-labels,#tool-map,#tool-tour,#tool-cinema){display:none}
 .ride-home{position:relative;min-width:0}
 .ride-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 12px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;white-space:nowrap}

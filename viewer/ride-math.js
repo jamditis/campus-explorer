@@ -1,5 +1,4 @@
-// Pure. The hidden train ride: when a walker can board, how near a standing train is, and the ride's camera
-// along a track. No three, no DOM.
+// Pure. The hidden train ride: its stops, and when a visitor can board. No three, no DOM.
 
 /** Metres from a standing car at which the boarding prompt shows. */
 export const BOARD_M = 14;
@@ -13,9 +12,6 @@ export const STOPS = {
   msu: { name: 'Montclair State University', x: -23.7, y: 108.63, z: -1106.2, face: { x: -32.4, z: -1057 } },
   heights: { name: 'Montclair Heights', x: -444.4, y: 115.1, z: 298.2, face: { x: -440, z: 260 } },
 };
-/** Seconds the ride animation lasts when the visitor does not skip. */
-export const RIDE_S = 9;
-
 /**
  * The train standing at one of the stops whose cars hold a walker at (x, z), or null.
  * `carsOf(train)` returns [{ x, z }, ...] for that train's cars.
@@ -32,6 +28,12 @@ export function boardingTrain(trains, x, z, carsOf, reach = BOARD_M) {
   return best;
 }
 
+/** The train that stands at the stop which the wide view looks at (its middle within 60 m, its eye within 260 m), or null. */
+export function watchedTrain(trains, target, eye) {
+  const seen = p => Math.hypot(target.x - p.x, target.z - p.z) < 60 && Math.hypot(eye.x - p.x, eye.z - p.z) < 260;
+  return (trains || []).find(t => STOPS[t.at] && seen(STOPS[t.at])) ?? null;
+}
+
 /** Where a train stands at the stops, on every track there: [{ at, cars: [{ x, z }, ...] }], for a platform with no train at it. */
 export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name, stops }) => Object.keys(STOPS).map(at => ({ at, cars: carsOf({ route: name, s: stops[at].at }) })));
 
@@ -39,26 +41,3 @@ export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name,
 export function nearReturn(x, z, spot, reach = BOARD_M) {
   return !!spot && Math.hypot(x - spot.x, z - spot.z) <= reach;
 }
-
-/**
- * A camera pose `u` of the way (0 to 1) along a ride. `at(s)` gives { x, y, z, yaw } on the track.
- * The camera sits beside the train, a little above the rails, looking along the direction of travel.
- */
-export function ridePose(u, s0, s1, at) {
-  const t = Math.min(1, Math.max(0, u)), s = s0 + (s1 - s0) * t;
-  const p = at(s), ahead = at(s + Math.sign(s1 - s0 || 1) * 18);
-  const side = 4.2, up = 3.4;
-  const yaw = p.yaw ?? Math.atan2(ahead.x - p.x, ahead.z - p.z);
-  return {
-    x: p.x + Math.cos(yaw) * side,
-    y: p.y + up,
-    z: p.z - Math.sin(yaw) * side,
-    tx: ahead.x, ty: ahead.y + 2.2, tz: ahead.z,
-  };
-}
-
-/** Ease 0 to 1 with a slow start and end. */
-export const easeRide = t => {
-  const u = Math.min(1, Math.max(0, t));
-  return u * u * (3 - 2 * u);
-};

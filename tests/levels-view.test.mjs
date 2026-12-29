@@ -185,6 +185,9 @@ test('a campus without levels: a computer draws the tiles, a phone those near th
   try {
     app.camera.lookAt(1000, 2, 0); await until(() => world.tiles.flatMap((t, i) => (t.root ? [i] : [])).join() === '0,1'); assert.equal(world.viewState().ready, true); assert.ok(floor().visible);
     go(c, 8 * S); await until(() => world.tiles[8].root && !world.tiles[0].root); assert.equal(floor().geometry.attributes.position.count, 4 * world.tiles.filter(t => !t.root).length);
+    // Newark lies 87 m under it: a square that comes or goes there must not bring it back
+    world.holdCampus(true); assert.equal(floor().visible, false); const [t] = world.tiles.filter(t => t.root), { root } = t; t.state = 'queued'; app.emit('level'); assert.equal(floor().visible, false, 'the campus\'s floor over Newark');
+    t.state = 'ready'; t.root = root; world.holdCampus(false); assert.ok(floor().visible, 'and it is back with the campus');
   } finally { c.close(); }
 });
 
