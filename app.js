@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLook } from './look.js';
 import { createHold } from './viewer/hold.js';
 import { createWorld } from './viewer/world.js';
+import { createParts } from './viewer/parts.js';
 import { createScenery } from './viewer/scenery.js';
 import { createSky } from './viewer/sky.js';
 import { createWeather } from './viewer/weather.js';
@@ -120,7 +121,8 @@ let frameMs = 16, lazyAt = 0, drew = false, drawnAt = 0; // smoothed time of a d
 const pace = createPace({ fixed: params.has('capture') }); // how often and how sharp the loop draws
 const loop = createTicker({ pace, run, idle: idles });
 
-app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold);
+app.parts = createParts(renderer, scene);
+app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold, app.parts);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });

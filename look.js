@@ -230,7 +230,7 @@ const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(
 CROWN.userData.shared = true; // stays when a tile leaves (texshare.js freeMaterials)
 
 /** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
-export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold()) {
+export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposureAt(90);
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -870,13 +870,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane; and leave
     // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476); and the trees'
     // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass
+    // It walks what is shown and puts back what it hid: the pass's own walks over every object, two a picture,
+    // were a quarter of the script time of a picture on High (measured at the plaza)
+    const left = [], through = m => (Array.isArray(m) ? m.every(x => x?.transparent) : m?.transparent);
     gtao.overrideVisibility = function () {
-      const cache = this._visibilityCache;
-      this.scene.traverse(o => {
-        cache.set(o, o.visible);
-        if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && [].concat(o.material).every(m => m?.transparent))) o.visible = false;
-      });
+      parts?.keep(true);
+      this.scene.traverseVisible(o => { if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && through(o.material))) { left.push(o); o.visible = false; } });
     };
+    gtao.restoreVisibility = () => { parts?.keep(false); for (const o of left) o.visible = true; left.length = 0; };
     // The occlusion is laid over the finished picture, so a crown before a wall would show the wall's: it is laid only where the picture shows what it was reckoned of
     const laid = gtao.blendMaterial, pass = gtao.render; Object.assign(laid.uniforms, { tShown: { value: null }, tDepth: { value: gtao.normalRenderTarget.depthTexture }, reach: { value: new THREE.Vector2() } });
     laid.fragmentShader = laid.fragmentShader.replace('void main() {', `uniform highp sampler2D tShown, tDepth; uniform vec2 reach;
@@ -1448,7 +1449,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const casters = new THREE.Group(), none = casters.children; let thrown = null; casters.name = 'shadow_casters'; casters.visible = false; scene.add(casters);
   const lay = sun.shadow.updateMatrices;
   sun.shadow.updateMatrices = function (...light) {
-    lay.apply(this, light);
+    lay.apply(this, light); parts?.forShadow(this.getFrustum());
     if (thrown) { casters.children = thrown(this.getFrustum()); casters.visible = true; } // borrowed, not re-parented
   };
   const clear = scene.onAfterRender = () => { casters.visible = false; casters.children = none; };
@@ -1491,7 +1492,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (!jumped && now - mapMs < 500) { mapTimer ||= setTimeout(() => { mapTimer = 0; onChange(); }, 500); return; } // later, but surely: a still view asks for no frame
     const was = renderer.getRenderTarget(), shadow = sun.shadow.needsUpdate, hid = [], shown = [];
     for (const it of items) if (!it.o.visible && it.r > 1) { it.o.visible = true; shown.push(it.o); } // a porch too small for this view is a roof all the same
-    scene.traverseVisible(o => { if (noShelter(o)) { hid.push(o); o.visible = false; } });
+    scene.traverseVisible(o => { if (!o.userData.page && noShelter(o)) { hid.push(o); o.visible = false; } }); // a page (parts.js) shows what of its parts stands
     mapCam.left = mapCam.bottom = -mapM / 2; mapCam.right = mapCam.top = mapM / 2; mapCam.updateProjectionMatrix();
     mapCam.position.set(c[0], top, c[1]); mapCam.lookAt(c[0], top - 1, c[1]); mapCam.updateMatrixWorld();
     sun.shadow.needsUpdate = false; scene.overrideMaterial = mapMat; // the shadow map waits for the frame it belongs to
@@ -1693,7 +1694,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     });
     const pack = packVolumes(interiors);
     giUniforms.giTex.value.dispose(); giUniforms.giTex.value = giTexture(pack); giUniforms.giN.value = pack.n;
-    for (const root of decorated) claim(root);
+    for (const root of decorated) { claim(root); parts?.again(root); }
     cull(true); shadowDirty = true; onChange();
   }
   // `other`: the material is another model's, not the scripted build's whose rooms the volume is (sw_ tiles). In

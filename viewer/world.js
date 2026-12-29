@@ -45,7 +45,7 @@ const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeo
  * @param release called with (root) when a tile is dropped from memory
  */
 export function createWorld(app, prepare, release = () => {}) {
-  const { renderer, scene, camera } = app;
+  const { renderer, scene, camera, parts } = app;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const upload = createUpload(app); // the way to the graphics chip, in steps
   // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
@@ -54,6 +54,7 @@ export function createWorld(app, prepare, release = () => {}) {
   loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; });
   renderer.domElement.addEventListener('webglcontextrestored', async () => {
     levels.restore(); // before the first picture: it cannot send a shape that has left the page
+    parts.restore();
     await pictures.restore();
     app.look?.invalidateShadows(); app.invalidate(true); // leaves throw their shadow by their picture, and those drawn at once had none
   });
@@ -130,7 +131,7 @@ export function createWorld(app, prepare, release = () => {}) {
   let texSizes = {}, texSeen = new Set();
 
   function free(root) {
-    const mats = new Set();
+    parts.release(root); const mats = new Set();
     root.traverse(o => {
       if (!o.isMesh) return;
       o.geometry.boundsTree = null; o.geometry.dispose();
@@ -141,7 +142,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   function dispose() {
     token++; abort?.abort(); abort = null; clearInterval(watch); clearTimeout(thinning); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
-    freeMaterials(materials.clear(), MATERIAL_MAPS, textures); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
+    freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
@@ -213,7 +214,8 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Compile the shaders of what is under `root` and send it to the graphics chip before it joins the scene, so that adding it stalls no frame. */
   async function toChip(root, wanted) {
-    await compileReady(renderer, root, camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
+    parts.plan(root);
+    await compileReady(renderer, parts.toCompile(root), camera, scene, { into: app.look?.drawTarget }); // what it cannot compile is compiled on first draw
     await upload.send(root, texturesOf(root), wanted);
   }
 
@@ -767,12 +769,12 @@ export function createWorld(app, prepare, release = () => {}) {
    * the readout, the end of a flight), not for feet. null where the tiles are in, or before that level is.
    */
   function roughGroundAt(x, z) {
-    return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); return told(onLevel(c, top + 500)); }, skyTop());
+    return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); c.layers.enableAll(); return told(onLevel(c, top + 500)); }, skyTop());
   }
 
   const PICK_M = 8000, PICK_MS = 15000; // how far a pick sees; the longest that an exact one waits for the tiles of what it meets
   function rayAt(clientX, clientY) {
-    const r = app.canvas.getBoundingClientRect(), caster = new THREE.Raycaster(); caster.firstHitOnly = true;
+    const r = app.canvas.getBoundingClientRect(), caster = new THREE.Raycaster(); caster.firstHitOnly = true; caster.layers.enableAll(); // the parts of a page are met too (parts.js)
     caster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera); return caster;
   }
   /** What the ray meets first: of the full tiles, or, `rough`, of the last level where those are not in (levels.js meet). */

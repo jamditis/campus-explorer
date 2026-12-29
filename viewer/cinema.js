@@ -449,7 +449,7 @@ export function createCinema(app) {
   /** Compile what has come to the campus since the last time, in parallel and behind the still: the first draw of a shot would do it in one go, with no input handled. */
   function compileNew() {
     if (compiled === came) return null;
-    compiled = came; return compileReady(app.renderer, app.scene, camera, null, { into: app.look.drawTarget });
+    compiled = came; return compileReady(app.renderer, app.parts.toCompile(app.scene), camera, app.scene, { into: app.look.drawTarget });
   }
 
   /** A film of programme `id` on its own day, or on the day shown, and that day's sun: { rows, sun }. */
