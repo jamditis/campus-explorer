@@ -4,6 +4,7 @@
  "buildings": [
   {
    "name": "vh house a",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -16,7 +17,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; photograph of 2017-07-19 and ortho2020: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 105.91,
    "wall": "pale_blue",
    "roof": "roof_mid_grey",
@@ -312,6 +313,7 @@
   },
   {
    "name": "vh house b",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -324,7 +326,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 106.76,
    "wall": "white",
    "roof": "roof_grey",
@@ -470,6 +472,7 @@
   },
   {
    "name": "vh house c",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -482,7 +485,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the south door: ortho2020: a pale way from the public walk to it",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 106.57,
    "wall": "white",
    "roof": "roof_grey",
@@ -742,6 +745,7 @@
   },
   {
    "name": "vh house d",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -754,7 +758,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the door: naip2023 and ortho2020: a pale strip and a step before the front gable",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 104.6,
    "wall": "white",
    "roof": "roof_grey",
@@ -955,6 +959,7 @@
   },
   {
    "name": "vh house e",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -967,7 +972,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; photograph of 2017-07-19 and ortho2020: the colours; ortho2020: a second garden walk ends at the north end of the porch",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 107.3,
    "wall": "white",
    "roof": "roof_brown_grey",
@@ -1428,6 +1433,7 @@
   },
   {
    "name": "vh house f",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1440,7 +1446,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; ortho2020: a landing at the west end of the porch, where the steps are",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 102.72,
    "wall": "white",
    "roof": "roof_dark_grey",
@@ -1607,6 +1613,7 @@
   },
   {
    "name": "vh house g",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1619,7 +1626,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 101.49,
    "wall": "white",
    "roof": "roof_grey",
@@ -1732,6 +1739,7 @@
   },
   {
    "name": "vh house h",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1744,7 +1752,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 100.39,
    "wall": "white",
    "roof": "roof_grey",
@@ -1897,6 +1905,7 @@
   },
   {
    "name": "vh house i",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -1909,7 +1918,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 108.8,
    "wall": "white",
    "roof": "roof_dark_grey",
@@ -2238,6 +2247,7 @@
   },
   {
    "name": "vh house j",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2250,7 +2260,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 108.27,
    "wall": "white",
    "roof": "roof_grey",
@@ -2303,6 +2313,7 @@
   },
   {
    "name": "vh house k",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2314,8 +2325,8 @@
      0.878
     ]
    },
-   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour; lidar2023 and ortho2020: no chimney, 16 returns lie on the bare roof where one was drawn",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 104.78,
    "wall": "cream",
    "roof": "roof_grey",
@@ -2356,19 +2367,6 @@
      ]
     }
    ],
-   "chimneys": [
-    {
-     "at": [
-      3.7,
-      6.9
-     ],
-     "size": [
-      1.2,
-      0.7
-     ],
-     "top": 0.0
-    }
-   ],
    "doors": [
     {
      "face": "front",
@@ -2397,6 +2395,7 @@
   },
   {
    "name": "vh house l",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2409,7 +2408,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 104.16,
    "wall": "beige",
    "roof": "roof_brown_grey",
@@ -2540,6 +2539,7 @@
   },
   {
    "name": "vh house m",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2552,7 +2552,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 101.74,
    "wall": "beige",
    "roof": "roof_mid_grey",
@@ -2654,6 +2654,7 @@
   },
   {
    "name": "vh house n",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2666,7 +2667,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 100.52,
    "wall": "white",
    "roof": "roof_grey",
@@ -2731,6 +2732,7 @@
   },
   {
    "name": "vh house o",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2743,7 +2745,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 99.63,
    "wall": "pale_blue",
    "roof": "roof_mid_grey",
@@ -2877,6 +2879,7 @@
   },
   {
    "name": "vh house p",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -2889,7 +2892,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 111.11,
    "wall": "cream",
    "roof": "roof_mid_grey",
@@ -3157,6 +3160,7 @@
   },
   {
    "name": "vh house q",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3169,7 +3173,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 101.65,
    "wall": "white",
    "roof": "roof_grey",
@@ -3331,6 +3335,7 @@
   },
   {
    "name": "vh house r",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3343,7 +3348,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 112.26,
    "wall": "cream",
    "roof": "roof_grey",
@@ -3446,7 +3451,7 @@
      "roof": "hip",
      "along": "u",
      "eaves": [
-      111.16,
+      115.65,
       115.65
      ],
      "ridge": 116.72,
@@ -3499,6 +3504,7 @@
   },
   {
    "name": "vh house s",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3511,7 +3517,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; 2023 scan: a flat deck at 113.1 behind it, over the level terrace",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by; what stands under the deck",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by; what stands under the deck",
    "foot": 112.9,
    "wall": "white",
    "roof": "roof_grey",
@@ -3644,12 +3650,6 @@
         114.25,
         1.05,
         1.4
-       ],
-       [
-        8.3,
-        111.4,
-        1.05,
-        1.3
        ]
       ],
       "back": [
@@ -3796,6 +3796,7 @@
   },
   {
    "name": "vh house t",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3808,7 +3809,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 102.48,
    "wall": "white",
    "roof": "roof_grey",
@@ -3962,6 +3963,7 @@
   },
   {
    "name": "vh house u",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -3974,7 +3976,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 102.09,
    "wall": "white",
    "roof": "roof_mid_grey",
@@ -4110,6 +4112,7 @@
   },
   {
    "name": "vh house v",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4122,7 +4125,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 101.9,
    "wall": "white",
    "roof": "roof_mid_grey",
@@ -4275,6 +4278,7 @@
   },
   {
    "name": "vh house w",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4287,7 +4291,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 107.99,
    "wall": "pale_blue",
    "roof": "roof_mid_grey",
@@ -4436,6 +4440,7 @@
   },
   {
    "name": "vh house x",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4448,7 +4453,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 106.86,
    "wall": "cream",
    "roof": "roof_grey",
@@ -4575,6 +4580,7 @@
   },
   {
    "name": "vh house y",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4587,7 +4593,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 104.16,
    "wall": "white",
    "roof": "roof_mid_grey",
@@ -4784,6 +4790,7 @@
   },
   {
    "name": "vh house z",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4796,7 +4803,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the colours",
-   "unverified": "windows, doors, porch posts and steps: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps: no picture shows them near by",
    "foot": 103.53,
    "wall": "white",
    "roof": "roof_grey",
@@ -4929,6 +4936,7 @@
   },
   {
    "name": "vh house aa",
+   "base": "foundation",
    "style": "plain_house",
    "frame": {
     "origin": [
@@ -4941,7 +4949,7 @@
     ]
    },
    "evidence": "lidar2023: the roof's edges, slopes and heights; ortho2020 and naip2023: the roof's colour; the place of the door: ortho2020: its garden walk ends there",
-   "unverified": "windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
+   "unverified": "the height and colour of the foundation, windows, doors, porch posts and steps, the colour of the walls: no picture shows them near by",
    "foot": 102.95,
    "wall": "beige",
    "roof": "roof_brown_grey",
