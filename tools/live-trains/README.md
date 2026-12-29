@@ -93,6 +93,6 @@ To try it on your machine, put the two values in `.dev.vars` (git ignores it), t
 When NJ Transit changes the timetable, write `schedule.js` again:
 
 ```sh
-curl -O https://www.njtransit.com/rail_data.zip
+curl -O https://content.njtransit.com/sites/default/files/developers-resources/rail_data.zip
 python3 build_schedule.py rail_data.zip
 ```

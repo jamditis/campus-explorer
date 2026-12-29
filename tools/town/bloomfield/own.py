@@ -4,6 +4,7 @@
 import glenridge
 import landmarks
 import names
+import rails
 import station
 from shapely.geometry import Polygon
 from station import holes
@@ -46,7 +47,7 @@ def detail(_shape):
     return 2
 
 
-def place(p, _rail_z):
+def place(p, rail_z):
     """What the viewer needs to know of the place, in the frame of the campus (y up, z south)."""
     dx, dy = ORIGIN
     x0, x1, z0, z1 = p.x0 + dx, p.x1 + dx, -p.y1 - dy, -p.y0 - dy
@@ -59,4 +60,5 @@ def place(p, _rail_z):
         "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
         "places": names.places(p.d["buildings"], [(*s, round(p.z(*s[1:]), 1)) for s in STATIONS],
                                ORIGIN),
+        "routes": rails.routes(p.d["rails"], rail_z, ORIGIN),
     }  # fmt: skip

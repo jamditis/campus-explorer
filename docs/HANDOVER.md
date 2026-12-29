@@ -7,7 +7,7 @@ Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../C
 ## Now: Bloomfield (29 December 2026)
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
-Ridge), later the whole town. His choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
+Ridge), later the whole town. The choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
 part. Everything is on the pull request [#741](https://github.com/jamditis/campus-explorer/pull/741).
 
 **Done (code, tests pass):**
@@ -28,9 +28,12 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
 
 **Not done, in this order:**
 
-1. Trains at the stations, and Bloomfield as a stop of the ride.
+1. Bloomfield as a stop of the train ride. The trains of the day already run through both stations
+   (`viewer/town-trains.js`, `tools/town/bloomfield/rails.py`).
 2. The map (M) of Bloomfield: labels and search already know its places (`tools/town/bloomfield/names.py`).
-3. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
+   small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
+   750) in pictures before the new file goes in.
 4. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no

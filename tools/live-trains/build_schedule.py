@@ -1,6 +1,6 @@
 """Write schedule.js: when each train stops at Montclair State University by the open schedule.
 
-    curl -O https://www.njtransit.com/rail_data.zip
+    curl -O https://content.njtransit.com/sites/default/files/developers-resources/rail_data.zip
     python3 tools/live-trains/build_schedule.py rail_data.zip
 
 Run it again when NJ Transit changes the timetable.

@@ -66,7 +66,7 @@ export function serviceDays({ minute, second = 0, date }) {
 }
 
 /**
- * The next train at the station (`stop` 'msu'; 'heights' for Montclair Heights, where some go past) from a Montclair clock: { train, dir ('east' toward New York), wait (minutes), clock
+ * The next train at a file's first station (service.json: 'msu', bloomfield-trains.json: 'bloomfield'), or for `stop` 'heights' or 'glenridge' at its other one, where some go past, from a Montclair clock: { train, dir ('east' toward New York), wait (minutes), clock
  * (its minute of the day, as it is expected), days (ahead), late (minutes, null without live news), cancelled: the
  * trains before it that do not run, [{ dir, clock }] }. Null when none is known.
  */
@@ -77,7 +77,7 @@ export function nextTrain(service, { minute, date }, live = null, stop = 'msu') 
     const on = addDays(date, k), tt = timetableOf(service, on);
     for (const dir of ['east', 'west']) (tt?.[dir] ?? []).forEach((t, i) => {
       const [train, heights] = tt.trains?.[dir][i] ?? [], news = live?.days[on]?.[train], late = news ? Math.round(lateBy(news, dir) / 60) : null;
-      const due = stop === 'heights' ? heights : t; if (due == null) return; // it does not stop there
+      const due = stop === 'heights' || stop === 'glenridge' ? heights : t; if (due == null) return; // it does not stop there
       const at = k * 1440 + due + (late ?? 0);
       if (at >= minute) rows.push({ train, dir, at, late, off: news?.cancelled === true });
     });

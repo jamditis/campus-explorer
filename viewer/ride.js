@@ -118,7 +118,7 @@ export async function createRide(app, { away }) {
   }
 
   async function enterNewark() {
-    const placed = () => app.trains?.visit(rails, second => newarkTrain(meta.stand, second)); // the train back stands at the platform
+    const placed = () => app.trains?.visit({ routes: { newark: rails }, trainAt: second => newarkTrain(meta.stand, second) }); // the train back stands at the platform
     await away.enter({ id: 'newark', ...meta, placed }, [newark]);
     app.say('Newark Broad Street station.');
   }

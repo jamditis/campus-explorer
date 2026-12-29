@@ -36,7 +36,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
-| `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/newark.json`, `viewer/bloomfield.json`): start, limits, sizes and hashes |
+| `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/newark.json`, `viewer/bloomfield.json`): start, limits, sizes and hashes; for Bloomfield also its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`) |
 
 ## Build
 

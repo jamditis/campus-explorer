@@ -67,10 +67,22 @@ class BuildTrains(unittest.TestCase):
         self.assertEqual(week["trains"]["west"], [[1001, 885, 894], [6201, None, None]])
         self.assertEqual((eve["east"], eve["west"]), ([280], []))
 
+    def test_the_town(self):
+        calls = [
+            ("1074", True, {"50": (599, 599), "19": (602, 602)}),
+            ("204", True, {"50": (402, 402), "19": (405, 405)}),
+            ("1003", False, {"19": (958, 958)}),
+        ]
+        out = build_trains.town_timetable(calls)
+        self.assertEqual((out["east"], out["west"]), ([405, 602], [958]))
+        self.assertEqual(out["trains"]["east"], [[204, 402], [1074, 599]])
+        self.assertEqual(out["trains"]["west"], [[1003, None]])
+
     def test_the_committed_file(self):
-        out = json.loads((ROOT / "viewer" / "service.json").read_text())
-        self.assertEqual(out["source"], build_trains.URL)
-        self.assertGreaterEqual(len(out["timetables"][0]["east"]), 20)
+        for name in ("service.json", "bloomfield-trains.json"):
+            out = json.loads((ROOT / "viewer" / name).read_text())
+            self.assertEqual(out["source"], build_trains.URL)
+            self.assertGreaterEqual(len(out["timetables"][0]["east"]), 20)
 
 
 if __name__ == "__main__":

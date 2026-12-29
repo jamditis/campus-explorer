@@ -6,6 +6,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { beginWith, campusReady, inLines } from './bloomfield-math.js';
 import { compileReady } from './compile.js';
 import { rideFilm } from './ride-film.js';
+import { planTown } from './town-trains.js';
+import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4; // files on their way at the same time
 
@@ -13,7 +15,7 @@ const BASE = './models/bloomfield/', LINES = 4; // files on their way at the sam
 export function createBloomfield(app, { away }) {
   const film = rideFilm(app); // the black cover
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  let meta = null, trip = 0, busy = false, back = null; // trip: a new number ends what still loads; back: the view that the visitor came from
+  let meta = null, line = null, trip = 0, busy = false, back = null; // trip: a new number ends what still loads; back: the view that the visitor came from
 
   async function fetchRoot({ file, sha256 }) {
     const got = await fetch(`${BASE}${file}?v=${sha256.slice(0, 12)}`);
@@ -33,16 +35,20 @@ export function createBloomfield(app, { away }) {
     await film.cover('Bloomfield');
     try {
       await campusReady(app); // the start card's button can come before the campus is in
-      meta ??= await (await fetch('./viewer/bloomfield.json')).json();
+      if (!line) {
+        const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(async f => (await fetch(`./viewer/${f}.json`)).json()));
+        const { routes } = parseTracks(town); // its trains (trains.js visit)
+        meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
+      }
       const { first, rest } = beginWith(meta.squares, meta.spawn);
       await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
-      await away.enter({ id: 'bloomfield', ...meta }, roots);
+      await away.enter({ id: 'bloomfield', ...meta, placed: () => app.trains?.visit(line) }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
       app.say('Bloomfield.');
       follow(rest, my);
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
-      if (app.away) away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); else roots.forEach(away.drop);
+      if (app.away) home(); else roots.forEach(away.drop);
       await restore();
     } finally { busy = false; await film.end(); }
   }
@@ -55,12 +61,13 @@ export function createBloomfield(app, { away }) {
     };
     await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
+  function home() { app.trains?.visit(null); away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); }
   /** Back to the campus, to the view that the visitor came from. */
   async function leave() {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; trip++; document.exitPointerLock?.();
     await film.cover('Montclair');
-    try { away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); await restore(); } finally { busy = false; await film.end(); }
+    try { home(); await restore(); } finally { busy = false; await film.end(); }
   }
   async function restore() {
     const { mode, eye, look, aim, at } = back;
