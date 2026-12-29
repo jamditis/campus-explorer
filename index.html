@@ -61,9 +61,9 @@ try {
   <div class="brand">
     <img class="brand-mark" src="./viewer/crest.svg" alt="" width="30" height="30">
     <div class="brand-text"><h1>Montclair State University</h1></div>
-    <button type="button" id="sound" class="icon" aria-pressed="false" aria-label="Ambient sound" title="Sound off. Turn on ambient sound"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="waves" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M13.5 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+    <button type="button" id="sound" class="icon" aria-pressed="false" aria-label="Ambient sound" title="Sound"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8h3l4-3.5v11L6 12H3z" fill="currentColor"/><path class="waves" d="M13 7.5a3.5 3.5 0 0 1 0 5M15.5 5a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="mute" d="M13.5 8l4 4m0-4l-4 4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
     <button type="button" id="fullscreen" class="icon" aria-pressed="false" aria-label="Full screen" title="Full screen (F)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 8V3h5M12 3h5v5M17 12v5h-5M8 17H3v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-    <button type="button" id="panel-toggle" class="icon" aria-expanded="true" aria-controls="panel" aria-label="Controls" title="Show or hide the controls"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
+    <button type="button" id="panel-toggle" class="icon" aria-expanded="true" aria-controls="panel" aria-label="Controls" title="Controls"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
   <div class="search" role="search">
     <input id="search" type="search" placeholder="Find a building or lot" autocomplete="off" spellcheck="false" role="combobox" aria-label="Find a place on campus" aria-controls="search-results" aria-expanded="false" aria-autocomplete="list">
@@ -91,16 +91,16 @@ try {
       <div class="row"><button type="button" id="jump">Jump</button><button type="button" id="respawn">Back to start</button></div>
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
-    <p id="help">Drag to orbit · Scroll to zoom · Right-drag to pan</p>
     <div class="row"><button type="button" id="reset"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M10 3 2.5 7.5 10 12l7.5-4.5zM2.5 12.5 10 17l7.5-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Overview</span></button><button type="button" id="tool-tour" aria-pressed="false" title="Guided tour (G)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M4 17V3m0 1h10l-2 3.5 2 3.5H4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Tour</span></button></div>
     <div class="tools tools-main" role="group" aria-label="Tools">
       <button type="button" id="tool-labels" aria-pressed="false" title="Place names (L)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M3 4h8l6 6-7 7-7-7zM7 8h.01" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Labels</span></button>
       <button type="button" id="tool-map" aria-pressed="false" title="Map (M)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M2.5 5 7 3l6 2 4.5-2v12L13 17l-6-2-4.5 2zM7 3v12M13 5v12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Map</span></button>
-      <button type="button" id="tool-share" title="Copy a link to this view (K)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 12a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.5 5.5M12 8a3.5 3.5 0 0 0-5 0l-2.5 2.5a3.5 3.5 0 0 0 5 5l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>
+      <button type="button" id="tool-share" title="Copy link (K)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M8 12a3.5 3.5 0 0 0 5 0l2.5-2.5a3.5 3.5 0 0 0-5-5L9.5 5.5M12 8a3.5 3.5 0 0 0-5 0l-2.5 2.5a3.5 3.5 0 0 0 5 5l1-1" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Share</span></button>
     </div>
+    <button type="button" id="load-rest" hidden></button>
     <div id="trains-row" hidden>
-      <p><span id="trains-next"></span> <small id="trains-source"></small></p>
-      <button type="button" id="trains-watch" aria-label="Watch the campus station" title="Go to the campus station and watch the trains (NJ Transit)">Watch</button>
+      <p id="trains-next"></p>
+      <button type="button" id="trains-watch" aria-label="Watch the campus station">Watch</button>
     </div>
     <details id="sky">
       <summary id="sky-now">Sun and weather</summary>
@@ -111,29 +111,29 @@ try {
         <input type="range" id="sun-time" min="0" max="1435" step="5" value="885" aria-label="Time of day">
         <div class="row">
           <input type="date" id="sun-date" aria-label="Date" min="2000-01-01" max="2099-12-31">
-          <button type="button" id="sun-now" aria-pressed="false" title="The sun as it stands in Montclair now, moving on with the clock">Now</button>
-          <button type="button" id="sun-reset" aria-pressed="false" title="A bright afternoon: 22 September 2026, 2:45 pm">Afternoon</button>
+          <button type="button" id="sun-now" aria-pressed="false">Now</button>
+          <button type="button" id="sun-reset" aria-pressed="false">Afternoon</button>
         </div>
         <p id="sun-readout" role="status" aria-live="off"></p>
       </fieldset>
       <fieldset class="sun">
         <legend>Trees</legend>
         <div class="row">
-          <button type="button" id="trees-date" aria-pressed="true" title="Bare in winter, young leaves in spring, colours in autumn">By the date</button>
-          <button type="button" id="trees-summer" aria-pressed="false" title="Green on every day of the year">Summer</button>
+          <button type="button" id="trees-date" aria-pressed="true">By the date</button>
+          <button type="button" id="trees-summer" aria-pressed="false">Summer</button>
         </div>
       </fieldset>
     </details>
     <details id="more">
       <summary>More</summary>
       <div class="tools" role="group" aria-label="More tools">
-        <button type="button" id="topview" title="Straight down (T)">Top view</button>
-        <button type="button" id="tool-measure" aria-pressed="false" title="Measure distances and heights (R)">Measure</button>
-        <button type="button" id="tool-cinema" aria-pressed="false" title="Film: a slow screensaver over the campus, by light and weather (N). Starts by itself after 30 seconds with no input">Film</button>
-        <button type="button" id="tool-help" title="Keyboard and controls (?)">Keys</button>
+        <button type="button" id="topview" title="Top view (T)">Top view</button>
+        <button type="button" id="tool-measure" aria-pressed="false" title="Measure (R)">Measure</button>
+        <button type="button" id="tool-cinema" aria-pressed="false" title="Film (N)">Film</button>
+        <button type="button" id="tool-help" title="Controls (?)">Controls</button>
       </div>
       <label class="label" for="quality">Quality</label>
-      <select id="quality"><option value="low">Low · fastest</option><option value="medium">Medium · shadows</option><option value="high">High · shadows, ambient occlusion, sharp</option></select>
+      <select id="quality"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select>
     </details>
   </div>
 </section>
@@ -149,7 +149,7 @@ try {
 <section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
   <img class="welcome-crest" src="./viewer/crest.svg" alt="" width="56" height="56">
   <h2 id="welcome-title">Montclair State University</h2>
-  <p>An open 3D model of the campus.<span id="welcome-now"></span></p>
+  <p id="welcome-now"></p>
   <div class="welcome-actions">
     <button type="button" id="welcome-walk" class="primary">Walk around campus</button>
     <button type="button" id="welcome-above">Look from above</button>
@@ -187,21 +187,22 @@ if (document.documentElement.classList.contains('poster')) {
 </div>
 <section id="info" class="card" aria-labelledby="info-title" hidden>
   <div class="info-head"><h2 id="info-title">About this map</h2><button type="button" id="info-close" class="icon" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
-  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings beyond the campus © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · the towers of New York and the buildings before them © OpenStreetMap contributors, <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a>. Selected surface and leaf textures from <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0); other leaf atlases are authored for this project. Elevation from NJ and USGS LiDAR.</p>
+  <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · skyline © <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
+  <p>Surfaces: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) · Heights: NJ and USGS LiDAR · Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, Caldwell airport · Trains: NJ Transit</p>
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
-    <dt class="stream-row">Detail</dt><dd class="stream-row"><span id="stream" hidden></span> <button type="button" id="load-rest" hidden>Load the full campus</button></dd>
   </dl>
   <p id="model-updated"></p>
   <details>
-    <summary>Model details</summary>
-    <p>North campus and Sprague Library with Café Diem come from their own source files and are placed at their real coordinates, so the whole campus is one scene. Beyond the campus, land cover and woods come from OpenStreetMap, and buildings are real footprints from OpenStreetMap and Microsoft’s Global ML Building Footprints, raised to heights measured by USGS LiDAR where it covers them; no buildings are invented there. Farther out, on the plain between the campus and New York, the large buildings, masts and chimneys are the real ones, and rows of houses and trees stand along the real streets and in the real woods, as high as the LiDAR measured them; which single house or tree stands where in a row is an estimate. The towers of New York, Jersey City and Newark on the horizon are the real ones, from Overture Maps, New York City’s open data and the FAA’s measured heights, as the city stands in December 2026; many of their colours, and which of their windows are lit, are estimates.</p>
-    <p>The browser edition simplifies the Blender model: materials become the model’s own colours over tileable CC0 textures mapped in world space, lot markings are painted from the model’s own line work, trees are thinned and become simple crowns with distance, far tiles are swapped for lighter versions, small details fade out with distance, lawn grass is reduced to short tufts near the camera, and some interiors are left out. It does not change the original model.</p>
-    <p>The campus opens at the time and in the weather it is in Montclair. For the weather, your browser asks the <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a> for the newest report from the airport in Caldwell, 4 miles west of the campus. The request holds nothing about you or what you look at; like every web server, theirs sees your internet address. Without a report the sky is clear. A weather you choose in the panel is made up for the view, and nobody is asked while it shows.</p>
-    <p>The trains run by NJ Transit’s schedule, and late when they are late. When a train is near in time, your browser asks the campus explorer’s own small server on Cloudflare for the delays, in the same way.</p>
-    <p>Sunlight uses the real position of the sun over the campus for the date and time shown. Latitude, longitude and elevation come from the model’s New Jersey State Plane frame (EPSG:6527) and NJ LiDAR. Measurements are taken on the model.</p>
-    <p>Place positions and most names are from OpenStreetMap; a few names are the university's own (hover a label to see which). Walk mode follows the modelled ground and stops at solid walls. Trees and small details do not block you.</p>
+    <summary>Notes</summary>
+    <ul>
+      <li>Estimates: room positions and routes inside, some entrances, trains between stations, houses and trees far off, colours and lit windows of the skyline.</li>
+      <li>Weather you pick, and the light, weather and trains of a film, are made up.</li>
+      <li>Your location and compass stay on your device.</li>
+      <li>Weather comes from the National Weather Service, train delays from our server at Cloudflare. Both see your internet address, not what you look at.</li>
+      <li>This is a lighter copy of the full Blender model.</li>
+    </ul>
   </details>
 </section>
 <script type="module" src="./app.js"></script>

@@ -189,3 +189,10 @@ Rules learned from corrections. Read at the start of a session.
 - **Rule:** check a thing that plays by itself as it is lived: several runs one after the other, from more than one place, and look at where they go and how they begin.
 - **Correction (the same day):** I took "not shiny and plastic" about the grass as "matte". It named what must not be seen, and left the way open.
 - **Rule:** hold to the result that was asked for, and do not turn it into a method or a limit that nobody set.
+
+## The interface explained itself too much (2026-12-28)
+
+- **Correction (Joe, 28 December 2026, recorded in the pull request "Fewer words on the screen"):** the train line on a phone took five lines, three of them on where the times come from and how exact they are. Such lines stood all over the viewer.
+- **Rule:** a control shows its name, a readout its value. If it needs an explanation, change the control. Sources, estimates and privacy stand once, short, in the info box.
+- **Correction (the same day):** the button that loads the whole campus stood in the info box, where nobody looks for it.
+- **Rule:** what a visitor can do stands in the panel; the info box holds only what they can read.

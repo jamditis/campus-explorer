@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { addDays, railHoliday, timetableOf, readLive, lateBy, serviceDays, nextTrain, trainRow, trainSource } from '../viewer/service.js';
+import { addDays, railHoliday, timetableOf, readLive, lateBy, serviceDays, nextTrain, trainRow } from '../viewer/service.js';
 import { followTrains, RELAY } from '../viewer/live-trains.js';
 
 const real = JSON.parse(readFileSync(new URL('../viewer/service.json', import.meta.url)));
@@ -55,11 +55,11 @@ test('nextTrain and trainRow at Montclair Heights: its own minutes, and only the
   const s = { timetables: [tt], days: { '2026-12-22': 0, '2026-12-25': null, '2026-12-26': null, '2026-12-27': null } };
   const row = (h, m, live) => trainRow(s, at('2026-12-22', h, m), live && news({ '2026-12-22': live }), 'heights');
   assert.deepEqual([nextTrain(s, at('2026-12-22', 6, 30)).train, nextTrain(s, at('2026-12-22', 6, 30), null, 'heights').train], [10, 12]);
-  assert.equal(row(6, 30), 'Next train here: to New York, 7:13 AM, in 43 min');
-  assert.equal(row(17, 0), 'Next train here: from New York, 5:16 PM, in 16 min');
-  assert.equal(row(17, 0, { 21: { late: 300, cancelled: false } }), 'Next train here: from New York, 5:21 PM, 5 min late, in 21 min');
-  assert.equal(trainRow(s, at('2026-12-26', 10, 0), null, 'heights'), 'No trains here today. Next: Monday 7:13 AM');
-  assert.equal(trainRow(s, at('2026-12-22', 6, 30), null, 'msu'), 'Next train here: to New York, 6:40 AM, in 10 min', 'the panel names the campus station only: on a platform it is its own');
+  assert.equal(row(6, 30), 'Train to New York in 43 min');
+  assert.equal(row(17, 0), 'Train from New York in 16 min');
+  assert.equal(row(17, 0, { 21: { late: 300, cancelled: false } }), 'Train from New York in 21 min, 5 min late');
+  assert.equal(trainRow(s, at('2026-12-26', 10, 0), null, 'heights'), 'Train to New York Monday 7:13 AM');
+  assert.equal(trainRow(s, at('2026-12-22', 6, 30), null, 'msu'), 'Train to New York in 10 min', 'the panel names the campus station only: on a platform it is its own');
   // the real timetables: every train that has a minute there is found at it
   for (const t of real.timetables) assert.ok(t.trains.east.some(r => r[1] !== null) && t.trains.west.some(r => r[1] !== null));
 });
@@ -78,15 +78,15 @@ test('nextTrain with live news: late trains come later, cancelled ones not at al
 
 test('trainRow: one short line for the panel', () => {
   const row = (d, h, m, live) => trainRow(service, at(d, h, m), live && news({ [d]: live }));
-  assert.equal(row('2026-12-22', 6, 30), 'Next train: to New York, 6:40 AM, in 10 min');
-  assert.equal(row('2026-12-22', 17, 20), 'Next train: from New York, due now');
-  assert.equal(row('2026-12-22', 8, 20), 'Next train: from New York, 5:20 PM');
-  assert.equal(row('2026-12-23', 2, 0), 'Next train: to New York, 6:40 AM');
-  assert.equal(row('2026-12-24', 21, 40), 'Next train: to New York, Monday 6:40 AM');
-  assert.equal(row('2026-12-26', 10, 0), 'No trains here today. Next: Monday 6:40 AM');
-  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 240, cancelled: false } }), 'Next train: to New York, 6:44 AM, 4 min late, in 14 min');
-  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 12, cancelled: false } }), 'Next train: to New York, 6:40 AM, on time, in 10 min');
-  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 0, cancelled: true } }), 'Next train: from New York, 5:20 PM. The 6:40 AM to New York is cancelled.');
+  assert.equal(row('2026-12-22', 6, 30), 'Train to New York in 10 min');
+  assert.equal(row('2026-12-22', 17, 20), 'Train from New York now');
+  assert.equal(row('2026-12-22', 8, 20), 'Train from New York 5:20 PM');
+  assert.equal(row('2026-12-23', 2, 0), 'Train to New York 6:40 AM');
+  assert.equal(row('2026-12-24', 21, 40), 'Train to New York Monday 6:40 AM');
+  assert.equal(row('2026-12-26', 10, 0), 'Train to New York Monday 6:40 AM');
+  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 240, cancelled: false } }), 'Train to New York in 14 min, 4 min late');
+  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 12, cancelled: false } }), 'Train to New York in 10 min');
+  assert.equal(row('2026-12-22', 6, 30, { 10: { late: 0, cancelled: true } }), 'Train from New York 5:20 PM · 6:40 AM cancelled');
   assert.equal(trainRow({ timetables: [], days: {} }, at('2026-12-22', 6, 30)), '');
 });
 
@@ -99,15 +99,6 @@ test('readLive: the relay’s form, no older than 10 minutes, and nothing that i
   assert.deepEqual(live, { asOf: now - 30000, days: { '2026-12-28': { 6224: { late: 240, cancelled: false } }, '2026-12-27': { 6207: { late: 0, cancelled: true } } } });
   assert.equal(readLive(json, now + 10 * 60000), null, 'old'); assert.equal(readLive(json, now - 5 * 60000), null, 'from the future');
   for (const bad of [null, {}, { asOf: 'soon', trains: [] }, { asOf: json.asOf }, 'x']) assert.equal(readLive(bad, now), null);
-});
-
-test('trainSource: live only when there is news of a train in the line above it', () => {
-  const now = Date.parse('2026-12-28T13:05:50Z'), clock = at('2026-12-28', 8, 5), next = nextTrain(service, clock).train;
-  const says = (news, later = 0) => trainSource(service, clock, news && { asOf: now - 30000, days: { '2026-12-28': news } }, now + later);
-  assert.match(says({ [next]: { late: 0, cancelled: false } }), /^Live from NJ Transit;/);
-  assert.match(says({ [next]: { late: 240, cancelled: false } }, 150000), /^Live from NJ Transit, 3 min ago;/);
-  assert.match(says({ [next]: { late: 0, cancelled: true } }), /^Live/, 'the line names the cancelled train');
-  assert.match(says({ 9999: { late: 240, cancelled: false } }), /not live/, 'news of other trains only'); assert.match(says({}), /not live/); assert.match(says(null), /not live/);
 });
 
 test('followTrains: asks only for a wanted train on a seen page, less often when the relay fails, and never without an address', async t => {

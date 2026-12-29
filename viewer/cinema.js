@@ -60,11 +60,10 @@ export function createCinema(app) {
 
   const root = document.createElement('div');
   root.className = 'cine'; root.hidden = true;
-  root.innerHTML = `<canvas class="cine-still"></canvas><p class="cine-name" aria-live="polite"></p>
-    <p class="cine-hint"></p>`;
+  root.innerHTML = `<canvas class="cine-still"></canvas><p class="cine-name" aria-live="polite"></p>`;
   (document.getElementById('overlay') || document.body).appendChild(root);
   const still = root.querySelector('.cine-still'), stillCtx = still.getContext('2d');
-  const name = root.querySelector('.cine-name'), hint = root.querySelector('.cine-hint');
+  const name = root.querySelector('.cine-name');
 
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const floor = () => (isFinite(app.bounds.min.y) ? app.bounds.min.y : 120);
@@ -522,8 +521,7 @@ export function createCinema(app) {
     const go = () => {
       if (my !== asked) return;
       freeze(); // the user's own view, to dissolve from
-      hint.textContent = `Any key, click or touch stops the film. Its light, weather and trains are staged.`;
-      root.hidden = false; replay(hint);
+      root.hidden = false;
       document.body.classList.add('cinema'); controls.enabled = false;
       // an eye-level shot may look up at a building on higher ground: orbit's polar limit is lifted while the film plays
       polar = controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01;
@@ -547,7 +545,7 @@ export function createCinema(app) {
     app.setLens(null, { ease: keepView }); // a mode key keeps the view, so its lens eases to the mode's
     app.look.setLapse(null); app.look.setShadowHalf(null); app.look.setFloods(false); app.look.setFilm(false); app.trains?.film(null);
     app.view.release('film'); // before the restore below switches the mode back
-    root.hidden = true; still.style.opacity = '0'; name.classList.remove('show'); hint.classList.remove('show');
+    root.hidden = true; still.style.opacity = '0'; name.classList.remove('show');
     document.body.classList.remove('cinema'); controls.enabled = app.state.mode === 'orbit'; controls.maxPolarAngle = polar;
     if (rest) armed = false;
     const b = before; before = null;

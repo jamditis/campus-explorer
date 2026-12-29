@@ -106,15 +106,8 @@ export function tourCaption(place, index, count) {
   const details = [];
   if (KIND_TEXT[place?.kind]) details.push(KIND_TEXT[place.kind]);
   const start = place?.tags?.start_date;
-  if (typeof start === 'string' && start.trim()) details.push(`OpenStreetMap start date: ${start.trim()}`);
-  return { title: place?.name ?? '', counter: `${index + 1} of ${count}`, details, source: 'Names from OpenStreetMap' };
-}
-
-/** The tooltip that says where a label's name comes from. */
-export function sourceTitle(place) {
-  // a name the university uses where OpenStreetMap has another (tools/places/build_places.py NAMES): only the position is OSM's
-  if (place?.name_from === 'university') return `Name from the university; position from OpenStreetMap (${place.osm})`;
-  return place?.osm ? `Name and position from OpenStreetMap (${place.osm})` : 'Name and position from OpenStreetMap';
+  if (typeof start === 'string' && start.trim()) details.push(`Built ${start.trim()}`);
+  return { title: place?.name ?? '', counter: `${index + 1} of ${count}`, details };
 }
 
 /**

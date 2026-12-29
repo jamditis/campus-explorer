@@ -7,19 +7,14 @@ import { searchPool } from './rooms-math.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { noteOf } from './weather-now.js';
-import { compassPoint } from './geo.js';
 import { zonedDate, zonedParts } from './sun.js';
-import { detailWords } from './near-math.js';
+import { detailWords, downloadOf } from './near-math.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
 const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room' };
-const HELP = {
-  orbit: { keyboard: 'Drag to orbit · Scroll to zoom · Right-drag to pan', touch: 'Drag to orbit · Pinch to zoom · Two fingers to pan', gamepad: 'Drag to orbit · Scroll to zoom · Right-drag to pan' },
-  fly: { keyboard: 'Click the view to look (Esc to release) · W A S D move · Q and E down and up · Shift faster · Scroll changes speed', touch: 'Left thumb moves · Right thumb looks · Up and Down buttons', gamepad: 'Left stick moves · Right stick looks · Bumpers down and up' },
-  walk: { keyboard: 'Click the view to look (Esc to release) · W A S D walk · Shift run · Space jump · V changes view', touch: 'Left thumb walks · Right thumb looks · Push the stick to its edge to run', gamepad: 'Left stick walks · Right stick looks · A jumps · B runs' },
-};
+const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
 export function createUI(app) {
   const { camera, controls, canvas } = app;
@@ -39,7 +34,6 @@ export function createUI(app) {
   // ---- loading: the overlay covers the model until the tiles the first view shows are in and drawn, says so when no
   // data arrives, and stays up behind the error card when the campus cannot open. The bar is the first batch's bytes
   // (to a quarter), then the bytes of the tiles in view. ----
-  const mb = b => `${Math.round(b / 1e6)} MB`;
   // whether the last input was a key (focus moved for the visitor shows its ring then) or a pointer (no red frame
   // round the whole view after a tap or click)
   let viaKeys = false;
@@ -62,7 +56,7 @@ export function createUI(app) {
       if (quiet < STALL_MS) return;
       // once the first tiles are in there is a campus to show: the rest keeps loading into it
       if (waiting) uncover();
-      else loadText(`No data for ${Math.round(quiet / 1000)} s. Still trying; check the connection.`);
+      else loadText('Slow connection…');
     }, 1000);
   }
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
@@ -84,7 +78,7 @@ export function createUI(app) {
   cover(true); lastBytesAt = performance.now(); watchStall(); // the manifest itself may not arrive
   function showLoad(f) {
     $('load-bar').value = f;
-    if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading the campus… ${Math.round(f * 100)}%` : 'Drawing the first view…');
+    if (performance.now() - lastBytesAt < STALL_MS) loadText(f < 1 ? `Loading… ${Math.round(f * 100)}%` : 'Almost there…');
   }
   function showView() { if (waiting) { const v = viewNow(); showLoad(0.25 + 0.75 * (v.total ? v.loaded / v.total : 1)); } }
   app.on('drawn', () => { if (waiting) lift(); });
@@ -107,8 +101,8 @@ export function createUI(app) {
     if (p.loaded !== lastBytes) { lastBytes = p.loaded; lastBytesAt = performance.now(); }
     if (!app.state.ready) { showLoad(p.first ? Math.min(1, p.loaded / p.first) / 4 : 0); return; }
     showView();
-    const { profile, whole, paused } = app.world, { line, button } = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: mb(p.total - p.loaded), done: p.tiles >= p.count });
-    for (const [id, words] of [['stream', line], ['load-rest', button]]) { $(id).hidden = !words; if (words && !$(id).dataset.armed) $(id).textContent = words; }
+    const { profile, whole, paused, fuller } = app.world, rest = detailWords({ lite: profile === 'lite', whole, paused, share: p.loaded / p.total, left: downloadOf(p.total - p.loaded + fuller), done: p.tiles >= p.count });
+    $('load-rest').hidden = !rest; if (rest) { $('load-rest').textContent = rest.text; $('load-rest').disabled = rest.busy; }
   });
   app.on('scene:start', ({ manifest }) => {
     if (asked === 'walk' || installed() && !start0) app.world.startIn(); // the walk's squares ahead of the view from above
@@ -140,26 +134,23 @@ export function createUI(app) {
     // walker stands; any other view needs it now
     if (asked === 'walk') walkNow(); else app.hold.open();
   });
-  app.on('scene:complete', () => { if (app.world.whole) { $('stream').hidden = true; $('load-rest').hidden = true; } });
+  app.on('scene:complete', () => { if (app.world.whole) $('load-rest').hidden = true; });
   // a phone can run out of graphics memory; say so instead of leaving a frozen picture
   let lost = false;
   canvas.addEventListener('webglcontextlost', e => {
-    e.preventDefault(); lost = true; $('error').hidden = false; $('error-title').textContent = 'The browser ran out of graphics memory';
-    $('error-text').textContent = 'Reload to try again in lite mode, which keeps only the part of the campus near the view.';
+    e.preventDefault(); lost = true; $('error').hidden = false; $('error-title').textContent = 'Out of graphics memory';
+    $('error-text').textContent = 'Reload with less detail.';
     $('retry').onclick = () => { const u = new URL(location.href); u.searchParams.set('lite', '1'); u.searchParams.set('quality', 'low'); location.href = u; };
   });
   // the browser gave the context back (look.js bakes the sky light again): the view works, so the message goes
   canvas.addEventListener('webglcontextrestored', () => { if (lost) { lost = false; $('error').hidden = true; $('retry').onclick = () => app.load(); } });
   app.on('scene:error', ({ error }) => {
     clearInterval(stallTimer); load.classList.add('failed'); loadText('The campus did not open.'); $('error').hidden = false; $('error-text').textContent = String(error.message || error); });
-  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast(`Part of the campus did not load (${tile.file}). Trying again.`); });
+  app.on('tile:error', ({ tile }) => { if (tile.fails === 1) toast('Part of the campus did not load. Trying again…'); });
   $('retry').onclick = () => app.load();
   $('load-rest').onclick = () => {
-    if (app.world.profile === 'full') { app.world.loadAll(); app.world.resume(); return; } // resume: data saver held the rest back
-    if (app.world.paused) { $('load-rest').hidden = true; return app.world.resume(); }
-    // leaving lite mode loads about 200 MB: make the user say so twice on a phone
-    if ($('load-rest').dataset.armed) { delete $('load-rest').dataset.armed; app.world.loadAll(); }
-    else { $('load-rest').dataset.armed = '1'; $('load-rest').textContent = `Tap again to load ${mb(app.world.progress.total)}`; setTimeout(() => { delete $('load-rest').dataset.armed; app.emit('progress', app.world.progress); }, 4000); }
+    if (app.world.profile === 'full' || !app.world.paused) app.world.loadAll();
+    app.world.resume(); // data saver held the rest back
   };
 
   // through flyTo, so a camera move in progress is cancelled and cannot overwrite the pose on the next frame
@@ -189,10 +180,10 @@ export function createUI(app) {
     keepWelcome();
     if (had) canvas.focus({ preventScroll: true, focusVisible: viaKeys }); // the view's ring only after the keyboard
   }
-  // the card says what light the view is in, and after dark offers the day
+  // the card gives the time and the weather that the view shows, and after dark offers the day
   function welcomeNow() {
     const { live, date } = app.time, p = zonedParts(date), r = app.weatherNow.on ? app.weatherNow.report : null;
-    const now = live ? ` Now in Montclair: ${fmtTime(p.hour, p.minute)}${r ? `, ${r.words}${r.temp === null ? '' : `, ${r.temp} °F`}` : ''}.` : '';
+    const now = live ? `${fmtTime(p.hour, p.minute)}${r ? ` · ${r.words}${r.temp === null ? '' : ` · ${r.temp} °F`}` : ''}` : '';
     $('welcome-now').textContent = now.replace(/ (?=[ap]m|°F)/g, '\u00a0'); // no line starts with "pm" or "°F"
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
   }
@@ -225,21 +216,18 @@ export function createUI(app) {
   $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----
-  const setHelp = () => { $('help').textContent = HELP[app.state.mode][app.input.kind] ?? HELP[app.state.mode].keyboard; };
   app.on('mode', ({ mode, view }) => {
     for (const id of ['orbit', 'fly', 'walk']) { $(id).classList.toggle('active', id === mode); $(id).setAttribute('aria-pressed', id === mode); }
     for (const [id, v] of [['view-first', 'first'], ['view-third', 'third']]) { $(id).classList.toggle('active', v === view); $(id).setAttribute('aria-pressed', v === view); }
     $('flight-controls').hidden = mode !== 'fly'; $('walk-controls').hidden = mode !== 'walk';
     document.body.dataset.mode = mode;
-    setHelp();
   });
-  app.input.onChange(setHelp);
-  // the first walk on this device says how to move once, in the words of its own controls
+  // the first walk or flight on this device says once how to move, in the words of its own controls
   app.on('mode', ({ mode }) => {
-    if (mode !== 'walk') return;
+    if (mode === 'orbit') return;
     try { if (localStorage.getItem('campus-walk-hint') === '1') return; localStorage.setItem('campus-walk-hint', '1'); } catch { return; }
     const kind = matchMedia('(pointer: coarse)').matches ? 'touch' : app.input.kind;
-    toast(HELP.walk[kind] ?? HELP.walk.keyboard, 7000); // long enough to read after the glide down
+    toast(HINT[kind] ?? HINT.keyboard, 7000); // long enough to read after the glide down
   });
   for (const id of ['orbit', 'fly', 'walk']) $(id).onclick = () => app.setMode(id);
   $('view-first').onclick = () => app.setView('first'); $('view-third').onclick = () => app.setView('third');
@@ -265,14 +253,13 @@ export function createUI(app) {
   });
 
   // ---- sunlight ----
-  app.on('sun', ({ azimuth, elevation, date, preset, live, step }) => {
+  app.on('sun', ({ date, preset, live, step }) => {
     if (step) return; // a time lapse of the film: the panel is out of sight
     const p = zonedParts(date);
     $('sun-time').value = p.hour * 60 + p.minute; $('sun-date').value = `${p.year}-${pad(p.month)}-${pad(p.day)}`;
-    const where = elevation >= 0 ? `sun ${Math.round(elevation)}° up in the ${compassPoint(azimuth)}` : `sun ${Math.round(-elevation)}° below the horizon`;
-    $('sun-readout').textContent = `${fmtTime(p.hour, p.minute)} in Montclair · ${where}`;
+    $('sun-readout').textContent = fmtTime(p.hour, p.minute);
     press('sun-now', live); press('sun-reset', preset);
-    $('sun-time').setAttribute('aria-valuetext', `${fmtTime(p.hour, p.minute)}, ${where}`);
+    $('sun-time').setAttribute('aria-valuetext', fmtTime(p.hour, p.minute));
   });
   function sunFromInputs() {
     const [year, month, day] = ($('sun-date').value || '2026-09-22').split('-').map(Number), min = +$('sun-time').value;
@@ -286,25 +273,21 @@ export function createUI(app) {
 
   // ---- weather, over the sunlight controls: as it is in Montclair now, or one made up for the view ----
   const WEATHER = { now: 'Now', clear: 'Clear', cloudy: 'Cloudy', overcast: 'Overcast', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog' };
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'); // then rain ends in one step, and leaves no rainbow behind
   const skyNow = () => {
     const p = zonedParts(app.time.date), name = app.weather.name, now = app.weatherNow, chosen = now.on ? 'now' : name;
     $('sky-now').textContent = `Sun and weather · ${fmtTime(p.hour, p.minute)}, ${WEATHER[name].toLowerCase()}`;
     for (const b of $('weather').children) { const on = b.dataset.weather === chosen; b.setAttribute('aria-pressed', on); b.classList.toggle('active', on); }
-    const wet = name === 'rain' || name === 'storm', el = app.sun?.elevation ?? 0, r = now.report && zonedParts(new Date(now.report.at));
-    $('weather-note').textContent = !now.on && wet && !calm.matches && el > 1 && el < 36 ? 'Clear the rain while the sun is low for a rainbow.' : noteOf(now, r && fmtTime(r.hour, r.minute));
+    $('weather-note').textContent = noteOf(now);
   };
   const setWeather = name => (name === 'now' ? app.weatherNow.follow() : app.weather.set(name)), weathers = ['now', ...app.weather.names];
   for (const name of weathers) {
     const b = document.createElement('button'); b.type = 'button'; b.dataset.weather = name; b.textContent = WEATHER[name];
-    if (name === 'now') b.title = 'The weather in Montclair as it is now, from the National Weather Service';
-    if (name === 'storm') b.title = 'Thunderstorm, with lightning flashes';
     b.onclick = () => setWeather(name); $('weather').append(b);
   }
   app.on('weather', skyNow); app.on('weather:now', skyNow); app.on('sun', ({ step }) => { if (!step) skyNow(); });
   function nextWeather(step) {
     const name = weathers[(weathers.indexOf(app.weatherNow.on ? 'now' : app.weather.name) + step + weathers.length) % weathers.length];
-    setWeather(name); toast(`Weather: ${name === 'now' ? 'as it is now' : WEATHER[name].toLowerCase()}`);
+    setWeather(name); toast(`Weather: ${WEATHER[name].toLowerCase()}`);
   }
 
   // ---- search ----
@@ -406,8 +389,8 @@ export function createUI(app) {
   addEventListener('hashchange', () => { clearTimeout(hashTimer); applyView(decodeView(location.hash)); });
   async function share() {
     writeHash({ shared: true });
-    try { await navigator.clipboard.writeText(location.href); toast(app.follow?.private ? 'Link copied. It leaves out your location.' : 'Link to this view copied.'); }
-    catch { toast('Copy the address bar to share this view.'); }
+    try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }
+    catch { toast('Copy the link from the address bar'); }
   }
 
   // ---- tools ----
@@ -516,8 +499,7 @@ export function createUI(app) {
         return;
       } catch { /* refused: fall through to hiding the interface */ }
     }
-    const on = document.body.classList.toggle('immersive');
-    if (on && !installed()) toast('Interface hidden. For true full screen, add this page to your Home Screen.');
+    document.body.classList.toggle('immersive');
     showFull();
   }
   $('fullscreen').onclick = fullscreen; $('immersive-exit').onclick = fullscreen;
@@ -545,7 +527,7 @@ export function createUI(app) {
   return {
     tools,
     start() {
-      setHelp(); applyDay(start0);
+      applyDay(start0);
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       app.load({ view: start0 });

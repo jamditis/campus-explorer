@@ -4,7 +4,7 @@
 // The app draws on demand: while no train is on the line this module sleeps until the next one; while one is, it asks
 // for a frame only when a train in view, not hidden behind buildings, has moved about half a pixel since the last one.
 import { parseTracks, planDay, trainsOn, carryOn, settle, nextStart, consist, carPose, pointAt, bareTrack, stopKey, parseTrainClock } from './trains-math.js';
-import { timetableOf, serviceDays, nextTrain, readLive, trainRow, trainSource } from './service.js';
+import { timetableOf, serviceDays, nextTrain, readLive, trainRow } from './service.js';
 import { followTrains } from './live-trains.js';
 import { montclairClock, duskLevel } from './finds-math.js';
 import { zoomOf, paceDue } from './shot-math.js';
@@ -34,7 +34,7 @@ export async function createTrains(app, params) {
   } catch { return null; }
   const { cars } = consist();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [row, text, source, button] = ['row', 'next', 'source', 'watch'].map(k => document.getElementById(`trains-${k}`));
+  const [row, text, button] = ['row', 'next', 'watch'].map(k => document.getElementById(`trains-${k}`));
 
   // ---- the clock: the wall clock in Montclair, or a test time that runs on from when the page asked for it ----
   // the test time as if it were UTC, so adding seconds rolls the date over; no daylight change in between
@@ -269,9 +269,8 @@ export async function createTrains(app, params) {
     const was = live, now = Date.now();
     live = readLive(answer, now); // it ages
     if (was && !live) sleepUntil = 0;
-    const t = trainRow(service, clock(), live), from = trainSource(service, clock(), live, now);
+    const t = trainRow(service, clock(), live);
     if (t !== text.textContent) { text.textContent = t; row.hidden = !t; }
-    if (from !== source.textContent) source.textContent = from;
     app.emit('trains'); // the line at the platform follows (ride.js)
   }
   setClock(params.get('train') === 'now' ? NOW : params.get('trainclock') ?? (params.has('capture') ? NONE : null));

@@ -108,9 +108,9 @@ test('arrival: a mapped door is faced, a guessed or missing one turns to the bui
   assert.deepEqual(arrival(0, 0, 0, -8, { building: B }), { face: [0, -8], note: 'Entrance nearby' });
   assert.deepEqual(arrival(0, 0, 1, 1, { building: B }), { face: null, note: 'Entrance nearby' }, 'at the door: no turn');
   assert.deepEqual(arrival(0, 0, 0, -8, { building: B, turn: false }), { face: null, note: 'Entrance nearby' }, 'Follow me: no turn');
-  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, mapped: false }), { face: B, note: 'Entrance nearby (approximate)' });
-  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false }), { face: B, note: 'No entrance is mapped here' });
-  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false, turn: false }), { face: null, note: 'No entrance is mapped here' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, mapped: false }), { face: B, note: '' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false }), { face: B, note: '' });
+  assert.deepEqual(arrival(0, 0, 0, -8, { building: B, entrance: false, turn: false }), { face: null, note: '' });
 });
 
 test('the next step names what stands at the turn, and the step after it is told with it', () => {

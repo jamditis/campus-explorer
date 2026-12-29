@@ -3,7 +3,7 @@
 // a fixed height above their floor and show only near, on the camera's floor, in walk mode or inside.
 // Layout runs only when the camera moved, writes transforms only, and never reads layout in the frame path (sizes are measured once per label).
 import * as THREE from 'three';
-import { labelPriority, distanceOpacity, inRange, labelReach, declutter, sourceTitle, labelText } from './labels-math.js';
+import { labelPriority, distanceOpacity, inRange, labelReach, declutter, labelText } from './labels-math.js';
 import { visibleRooms, roomHere, sightPass, sightPending, volumeAt } from './rooms-math.js';
 
 const STORE = 'campus-labels';
@@ -17,7 +17,6 @@ const CONFIRM_MS = 4000;    // wait between confirming lookups for a place that 
 const CONFIRMS = 3;         // hits needed before a place stops being asked
 const HIGHLIGHT_MS = 6000;
 const ROOM_ABOVE = 2.1;      // room numbers: metres above their floor, about a door head
-const ROOM_TITLE = 'Room number from the building\'s signs or plans. Its position is read off a building plan and may be a little off.';
 const BLOCKERS = '#top, #panel, .follow'; // fixed interface cards that cover the view (.follow holds the route and navigation cards)
 
 /**
@@ -58,11 +57,10 @@ export function createLabels(app) {
       const el = document.createElement('button');
       el.type = 'button';
       el.className = `lbl lbl-${place.kind || 'place'}`;
-      el.title = room ? ROOM_TITLE : sourceTitle(place);
       const text = document.createElement('span');
       text.className = 'lbl-text';
       text.textContent = room ? place.number : labelText(place.name); // the number alone: the building is around you
-      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', `${text.textContent}, ${place.name}`); el.title = `${place.name}. ${el.title}`; }
+      if (!room && text.textContent !== place.name) { el.setAttribute('aria-label', `${text.textContent}, ${place.name}`); el.title = place.name; }
       const stem = document.createElement('span');
       stem.className = 'lbl-stem';
       stem.setAttribute('aria-hidden', 'true');

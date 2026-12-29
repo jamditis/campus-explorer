@@ -98,17 +98,8 @@ export function trainRow(service, clock, live = null, stop) {
   const n = nextTrain(service, clock, live, stop);
   if (!n) return '';
   const day = n.days <= 0 ? '' : n.days === 1 ? 'tomorrow ' : `${DAYS[(clock.day + n.days) % 7]} `;
-  if (n.days > 0 && !timetableOf(service, clock.date)) return `No trains here today. Next: ${day}${clockText(n.clock)}`;
-  const news = n.late === null ? '' : n.late >= 1 ? `, ${n.late} min late` : n.late <= -1 ? `, ${-n.late} min early` : ', on time';
-  const gone = n.cancelled.map(c => ` The ${clockText(c.clock)} ${WAY[c.dir]} is cancelled.`).join('');
-  const when = n.wait < 1 ? `due now${news}` : `${day}${clockText(n.clock)}${news}${n.wait < 60 ? `, in ${n.wait} min` : ''}`;
-  return `Next train${stop ? ' here' : ''}: ${WAY[n.dir]}, ${when}${gone && `.${gone}`}`;
-}
-
-/** The small line under it: where its times come from, with the age of live data past a minute. Live only when NJ Transit has news of a train that it names. */
-export function trainSource(service, clock, live, now) {
-  const n = live && nextTrain(service, clock, live);
-  if (!n || (n.late === null && !n.cancelled.length)) return 'By NJ Transit’s schedule for the day, not live; how the trains move between stations is approximate.';
-  const age = Math.floor((now - live.asOf) / 60000);
-  return `Live from NJ Transit${age >= 1 ? `, ${age} min ago` : ''}; how the trains move between stations is approximate.`;
+  const news = n.late === null ? '' : n.late >= 1 ? `, ${n.late} min late` : n.late <= -1 ? `, ${-n.late} min early` : '';
+  const gone = n.cancelled.map(c => ` · ${clockText(c.clock)} cancelled`).join('');
+  const when = n.wait < 1 ? 'now' : n.wait < 60 ? `in ${n.wait} min` : `${day}${clockText(n.clock)}`;
+  return `Train ${WAY[n.dir]} ${when}${news}${gone}`;
 }

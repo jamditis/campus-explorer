@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  labelPriority, distanceOpacity, inRange, labelReach, declutter, selectStops, tourCaption, sourceTitle, southWestOffset, TOUR_NAMES,
+  labelPriority, distanceOpacity, inRange, labelReach, declutter, selectStops, tourCaption, southWestOffset, TOUR_NAMES,
 } from '../viewer/labels-math.js';
 
 test('priority ranks kind, then size, then nearness', () => {
@@ -96,14 +96,8 @@ test('tour caption uses only OpenStreetMap facts', () => {
   const c = tourCaption({ name: 'Life Hall', kind: 'building', tags: { start_date: '1908' } }, 2, 15);
   assert.equal(c.title, 'Life Hall');
   assert.equal(c.counter, '3 of 15');
-  assert.deepEqual(c.details, ['Building', 'OpenStreetMap start date: 1908']);
-  assert.equal(c.source, 'Names from OpenStreetMap');
+  assert.deepEqual(c.details, ['Building', 'Built 1908']);
   assert.deepEqual(tourCaption({ name: 'X', kind: 'parking', tags: {} }, 0, 1).details, ['Parking']);
-});
-
-test('source title cites the OSM element', () => {
-  assert.equal(sourceTitle({ osm: 'way/123' }), 'Name and position from OpenStreetMap (way/123)');
-  assert.equal(sourceTitle({ osm: 'way/9', name_from: 'university' }), 'Name from the university; position from OpenStreetMap (way/9)');
 });
 
 test('south-west offset sits west and south of the target', () => {

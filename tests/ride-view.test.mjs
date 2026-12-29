@@ -54,7 +54,7 @@ test('a train to Newark that does not get there leaves the visitor on the platfo
   try {
     app.trains = { tracks: { routes }, now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
     assert.ok(await player.teleport(x, z, y)); const warn = console.warn; console.warn = () => {}; try { await ride.board(); } finally { console.warn = warn; }
-    assert.ok(!app.away && !app.scene.getObjectByName('newark')); assert.match(told.at(-1), /back on the platform/); assert.equal(app.state.mode, 'walk');
+    assert.ok(!app.away && !app.scene.getObjectByName('newark')); assert.match(told.at(-1), /did not leave/); assert.equal(app.state.mode, 'walk');
     assert.ok(player.placed && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
   } finally { c.close(); }
 });

@@ -124,15 +124,15 @@ test('back to now while the answer is on its way: the weather chosen stays until
   await a.answer(RAIN); assert.equal(a.weather.name, 'rain');
 });
 
-test('the panel says what it is and whose word it is', () => {
-  const at = '4:05 pm', r = { name: 'rain', words: 'light rain', temp: 46, at: NOW };
-  assert.equal(noteOf({ on: true, asking: false, report: r }, at), 'Light rain, 46 °F at 4:05 pm. National Weather Service, Caldwell airport.');
-  assert.equal(noteOf({ on: true, asking: true, report: r }, at), 'Light rain, 46 °F at 4:05 pm. National Weather Service, Caldwell airport.', 'a report in hand stands while the next is asked for');
-  assert.equal(noteOf({ on: true, asking: false, report: { ...r, temp: null } }, at), 'Light rain at 4:05 pm. National Weather Service, Caldwell airport.');
-  assert.equal(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 3.1, gust: 9.3, from: 30 } } }, at), 'Light rain, 46 °F, wind 7 mph at 4:05 pm. National Weather Service, Caldwell airport.');
-  assert.match(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 0, gust: 0, from: 0 } } }, at), /, no wind at/);
-  assert.match(noteOf({ on: true, asking: true, report: null }), /^Asking the National Weather Service/); assert.match(noteOf({ on: true, asking: false, report: null }), /no report/i);
-  assert.match(noteOf({ on: false, asking: false, report: r }, at), /made up/i);
+test('the panel says the weather of now, and nothing of one that was picked', () => {
+  const r = { name: 'rain', words: 'light rain', temp: 46, at: NOW };
+  assert.equal(noteOf({ on: true, asking: false, report: r }), 'Light rain, 46 °F');
+  assert.equal(noteOf({ on: true, asking: true, report: r }), 'Light rain, 46 °F', 'a report in hand stands while the next is asked for');
+  assert.equal(noteOf({ on: true, asking: false, report: { ...r, temp: null } }), 'Light rain');
+  assert.equal(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 3.1, gust: 9.3, from: 30 } } }), 'Light rain, 46 °F, wind 7 mph');
+  assert.match(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 0, gust: 0, from: 0 } } }), /, no wind$/);
+  assert.equal(noteOf({ on: true, asking: true, report: null }), ''); assert.match(noteOf({ on: true, asking: false, report: null }), /^No weather report/);
+  assert.equal(noteOf({ on: false, asking: false, report: r }), '');
 });
 test('the wind of a report: metres a second, its gusts and its bearing, as far as the instrument tells', () => {
   const q = (unit, value) => ({ unitCode: `wmoUnit:${unit}`, value }), wind = (speed, from, gust) => windOf({ windSpeed: q('km_h-1', speed), windDirection: q('degree_(angle)', from), windGust: q('km_h-1', gust) });
