@@ -12,6 +12,8 @@ ortho (NJOGIS WMS)
        NJ_NE6County_B23, 13 returns per m2), whole tiles of up to 400 MB kept in DATA/tiles
        python tools/evidence/fetch.py osm   NAME X0 Y0 X1 Y1              OpenStreetMap (Overpass
        API, ODbL)
+       python tools/evidence/fetch.py structures NAME X0 Y0 X1 Y1         building outlines with
+       their use (USA Structures, FEMA and ORNL, CC BY 4.0), for the buildings OpenStreetMap lacks
 
 Outputs: DATA/NAME/ortho2020.png + ortho2020.json (bounds, metres per pixel),
          DATA/NAME/lidar.npz (points x, y, z, cls, ret, nret; grids dsm, last, ground on CELL_M
@@ -19,7 +21,8 @@ Outputs: DATA/NAME/ortho2020.png + ortho2020.json (bounds, metres per pixel),
          scan writes the same lidar.npz (its points alone, `pts` column 6 = 2023) and
          DATA/NAME/intensity2023.png + .json: how bright each 0.2 m of the ground sent the laser
          back, which tells kinds of paving apart,
-         DATA/NAME/osm.json (elements with local x, y added to every node).
+         DATA/NAME/osm.json (elements with local x, y added to every node),
+         DATA/NAME/structures.json ({id: {ring, use, height}}, model metres; no addresses).
 Needs pillow; lidar and scan need laspy[lazrs], numpy and pyproj; osm needs pyproj.
 """
 
@@ -45,10 +48,19 @@ EPT = os.environ.get(
 SCAN = os.environ.get(
     "SCAN",
     "https://rockyweb.usgs.gov/vdelivery/Datasets/Staged/Elevation/LPC/Projects/NJ_NE6County_B23/"
-    "NJ_NE6Co_1_B23/LAZ/USGS_LPC_NJ_NE6County_B23_{}.laz",
+    "NJ_NE6Co_{}_B23/LAZ/USGS_LPC_NJ_NE6County_B23_{}.laz",
 )
-# the tiles that hold the campus, by their south-west corners (EPSG:6527, 5,000 ft squares)
-SCAN_TILES = {(570000, 735000): "J5D5", (575000, 735000): "J5D6"}
+# the tiles that hold the campus and the middle of Bloomfield, by their south-west corners
+# (EPSG:6527, 5,000 ft squares), and those that lie in the survey's second part
+SCAN_TILES = {
+    (570000, 735000): "J5D5",
+    (575000, 735000): "J5D6",
+    (570000, 715000): "J6B5",
+    (575000, 715000): "J6B6",
+    (570000, 710000): "J6B9",
+    (575000, 710000): "J6B10",
+}
+SCAN_PART_TWO = {"J6B10"}
 # the 2023 survey reads this much higher than the 2017 one on asphalt that has not changed (m)
 SCAN_LEVEL = 0.089
 OVERPASS = (
@@ -57,6 +69,10 @@ OVERPASS = (
     "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 )
 OSM_API = "https://api.openstreetmap.org/api/0.6/map.json"
+STRUCTURES = (
+    "https://services2.arcgis.com/FiaPA4ga0iQKduv3/arcgis/rest/services/"
+    "USA_Structures_View/FeatureServer/0/query"
+)
 UA = {"User-Agent": "campus-model-evidence/1.0"}
 REPO = Path(__file__).resolve().parents[2]
 
@@ -197,7 +213,7 @@ def scan(name, x0, y0, x1, y1, cell=0.5):
         path = tiles / f"{n}.laz"
         if not path.exists():
             part = path.with_suffix(".part")
-            ask = urllib.request.Request(SCAN.format(n), headers=UA)
+            ask = urllib.request.Request(SCAN.format(2 if n in SCAN_PART_TWO else 1, n), headers=UA)
             with urllib.request.urlopen(ask, timeout=180) as r, open(part, "wb") as f:
                 while block := r.read(1 << 20):
                     f.write(block)
@@ -377,8 +393,39 @@ def osm(name, x0, y0, x1, y1):
     )
 
 
+def structures(name, x0, y0, x1, y1):
+    """The outlines of USA Structures that touch the box, by their build id, with the kind of use
+    and the height in metres that the data set gives."""
+    corners = {
+        "xmin": E0 + x0 * FT,
+        "ymin": N0 + y0 * FT,
+        "xmax": E0 + x1 * FT,
+        "ymax": N0 + y1 * FT,
+    }
+    ask = {"where": "1=1", "geometry": json.dumps(corners), "geometryType": "esriGeometryEnvelope",
+           "inSR": 6527, "outSR": 6527, "spatialRel": "esriSpatialRelIntersects", "f": "json",
+           "outFields": "BUILD_ID,OCC_CLS,PRIM_OCC,HEIGHT",
+           "orderByFields": "BUILD_ID"}  # fmt: skip
+    out, more = {}, True
+    while more:
+        page = ask | {"resultOffset": len(out)}
+        data = json.loads(get(STRUCTURES, data=urllib.parse.urlencode(page).encode()))
+        if "error" in data:
+            raise OSError(data["error"])
+        for f in data["features"]:
+            a = f["attributes"]
+            ring = max(f["geometry"]["rings"], key=len)
+            out[a["BUILD_ID"]] = {
+                "ring": [[round((e - E0) / FT, 2), round((n - N0) / FT, 2)] for e, n in ring],
+                "use": [a["OCC_CLS"], a["PRIM_OCC"]], "height": a["HEIGHT"]}  # fmt: skip
+        more = data.get("exceededTransferLimit", False) and data["features"]
+    d = out_dir(name)
+    json.dump(out, open(d / "structures.json", "w"))
+    print("structures", d / "structures.json", len(out), "outlines (FEMA, ORNL, CC BY 4.0)")
+
+
 if __name__ == "__main__":
-    kinds = {"ortho": ortho, "lidar": lidar, "scan": scan, "osm": osm}
+    kinds = {"ortho": ortho, "lidar": lidar, "scan": scan, "osm": osm, "structures": structures}
     if len(sys.argv) < 7 or sys.argv[1] not in kinds:
         sys.exit(__doc__)
     kind, name = sys.argv[1], sys.argv[2]

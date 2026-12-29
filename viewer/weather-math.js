@@ -256,7 +256,7 @@ export const SURFACE = {
   '': [0.80, 0.50, 2, 0.85],
   asphalt: [0.45, 0.22, 0.660, 0.30], concrete: [0.52, 0.27, 0.704, 0.45], pavers: [0.55, 0.24, 0.680, 0.45], rooftile: [0.70, 0.45, 2, 1],
   grass: [0.85, 0.75, 2, 1.2], turf: [0.85, 0.70, 2, 1.2], mulch: [0.60, 0.70, 2, 0.85], gravel: [0.65, 0.60, 2, 0.85], stone: [0.65, 0.30, 2, 0.70],
-  brick: [0.70, 0.60, 2, 0.85], plaster: [0.85, 0.70, 2, 0.85], ribbed: [0.80, 0.60, 2, 0.85], metal: [1, 0.45, 2, 0.60], wood: [0.65, 0.45, 2, 0.70],
+  brick: [0.70, 0.60, 2, 0.85], plaster: [0.85, 0.70, 2, 0.85], ribbed: [0.80, 0.60, 2, 0.85], siding: [0.80, 0.50, 2, 0.85], shingle: [0.60, 0.60, 2, 1], metal: [1, 0.45, 2, 0.60], wood: [0.65, 0.45, 2, 0.70],
   bark: [0.60, 0.70, 2, 0.55], water: [1, 1, 2, 0], leaf: [1, 0.70, 2, 0.5], crown: [1, 0.90, 2, 0.35], needle: [1, 0.70, 2, 0.8],
 };
 /** How much of the snow on its boughs an evergreen shows, by how high the eye is over it (-1 right below, 1 right above): it lies on them, so from below one sees their dark side. UNVERIFIED, by eye. */

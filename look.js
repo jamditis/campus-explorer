@@ -150,6 +150,8 @@ const CATS = {
   flagstone: { ...inCode('flagstone'), k: 0.85 },
   octagon: { ...inCode('octagon'), k: 0.85 },
   ribbed: { ...inCode('ribbed'), k: 0.6 },
+  siding: { ...inCode('siding'), k: 0.8 },
+  shingle: { ...inCode('shingle'), k: 0.9 },
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -159,7 +161,7 @@ const CATS = {
   wood: { file: 'wood', size: 1.2, k: 0.7 },
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
+const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
@@ -171,13 +173,13 @@ const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
 // shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
+const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
 // drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
+const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
+const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0], siding: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
 
 // the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
 // drone photographs of Cole Hall: from tile to tile the light differs by 5 % and red against green by 6 % (standard
@@ -759,15 +761,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }), dress: m => throughWeather(m, 0.12, true, true) });
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
-  let guest = null; // the root of the ride's other place, while it is shown (ride.js)
-  /** Only the lamps of `root` shine: it is no tile, so the site's list does not know them. null: the campus's again. */
-  function visit(root) { guest = root; if (root) addLamps(root); else showLamps(); }
+  let guest = null; // the roots of another place, while it is shown (viewer/away.js)
+  /** Only the lamps of `roots` shine: they are no tiles, so the site's list does not know them. null: the campus's again. */
+  function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r); showLamps(); }
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
   let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
   function showLamps() {
-    const all = guest ? [lamps.get(guest)].filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
+    const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
     if (glows.length) {
@@ -821,7 +823,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** Light the lamps of a tile after dark: their glass, and with `heads` the light round each. */
   function addLamps(root, heads = true) {
-    const listed = lampList && root !== guest;
+    const listed = lampList && !guest?.includes(root);
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
     root.traverse(o => {
       if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {

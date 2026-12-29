@@ -1,0 +1,1056 @@
+{
+ "about": "Bloomfield, New Jersey, with Montclair State University's Bloomfield campus (viewer/bloomfield.js), written by tools/web-export/town_pack.mjs in the frame of the campus.",
+ "spawn": {
+  "x": 40,
+  "y": 39.84,
+  "z": 7208,
+  "lookAt": {
+   "x": 27,
+   "y": 43.84,
+   "z": 7233
+  }
+ },
+ "limit": {
+  "x0": -715,
+  "x1": 555,
+  "z0": 6485,
+  "z1": 7595,
+  "y1": 420
+ },
+ "bounds": {
+  "min": [
+   -720,
+   0,
+   6480
+  ],
+  "max": [
+   560,
+   160,
+   7600
+  ]
+ },
+ "places": [
+  {
+   "name": "Bloomfield College Gymnasium",
+   "kind": "building",
+   "x": 325.6,
+   "z": 7211.3,
+   "floor": 39.5,
+   "r": 18.1,
+   "osm": "way/786603381"
+  },
+  {
+   "name": "Bloomfield Fire Headquarters",
+   "kind": "building",
+   "x": 268.2,
+   "z": 7562.1,
+   "floor": 37.55,
+   "r": 13.7,
+   "osm": "way/1202455763"
+  },
+  {
+   "name": "Bloomfield Presbyterian Church",
+   "kind": "building",
+   "x": 100.3,
+   "z": 6761.2,
+   "floor": 42.47,
+   "r": 20.7,
+   "osm": "way/1071175226"
+  },
+  {
+   "name": "Bloomfield Public Library",
+   "kind": "building",
+   "x": -60.5,
+   "z": 7038,
+   "floor": 40.79,
+   "r": 21.1,
+   "osm": "way/1071175227"
+  },
+  {
+   "name": "Bloomfield station",
+   "kind": "station",
+   "x": -212,
+   "z": 7465,
+   "floor": 41.3,
+   "r": 30
+  },
+  {
+   "name": "Business Division",
+   "kind": "building",
+   "x": 232.6,
+   "z": 7304.2,
+   "floor": 39.87,
+   "r": 7.6,
+   "osm": "way/1288467577"
+  },
+  {
+   "name": "Center for Career Development",
+   "kind": "building",
+   "x": 153,
+   "z": 7273,
+   "floor": 39.72,
+   "r": 5.4,
+   "osm": "way/786595800"
+  },
+  {
+   "name": "Center for Technology and Creativity",
+   "kind": "building",
+   "x": 237.7,
+   "z": 7204,
+   "floor": 40.11,
+   "r": 18.2,
+   "osm": "way/786603392"
+  },
+  {
+   "name": "Central School",
+   "kind": "building",
+   "x": -376.4,
+   "z": 6631.2,
+   "floor": 50.49,
+   "r": 18.8,
+   "osm": "way/289098555"
+  },
+  {
+   "name": "Christ Episcopal Church",
+   "kind": "building",
+   "x": -309.6,
+   "z": 6803.3,
+   "floor": 44.06,
+   "r": 22.1,
+   "osm": "way/1432281695"
+  },
+  {
+   "name": "Clee Hall",
+   "kind": "building",
+   "x": 142.2,
+   "z": 7184.2,
+   "floor": 40.17,
+   "r": 11.9,
+   "osm": "way/786595802"
+  },
+  {
+   "name": "College Hall",
+   "kind": "building",
+   "x": 366.6,
+   "z": 7137.4,
+   "floor": 38.95,
+   "r": 24.5,
+   "osm": "way/786603389"
+  },
+  {
+   "name": "College library",
+   "kind": "building",
+   "x": 265,
+   "z": 7207.8,
+   "floor": 39.76,
+   "r": 16.8,
+   "osm": "way/786603393"
+  },
+  {
+   "name": "First Baptist Church",
+   "kind": "building",
+   "x": 104.8,
+   "z": 7434.3,
+   "floor": 38.68,
+   "r": 18.6,
+   "osm": "way/1238387530"
+  },
+  {
+   "name": "Francis M. McLaughlin Division of Nursing",
+   "kind": "building",
+   "x": 269.3,
+   "z": 7239.9,
+   "floor": 39.65,
+   "r": 7.2,
+   "osm": "way/1288467582"
+  },
+  {
+   "name": "Franklin Street Residence Hall",
+   "kind": "building",
+   "x": 32,
+   "z": 7272.3,
+   "floor": 39.38,
+   "r": 25.3,
+   "osm": "way/786595789"
+  },
+  {
+   "name": "Glen Ridge Board of Education Office",
+   "kind": "building",
+   "x": -387.9,
+   "z": 6540.1,
+   "floor": 57.67,
+   "r": 7.1,
+   "osm": "way/1500282990"
+  },
+  {
+   "name": "Glen Ridge Borough Hall",
+   "kind": "building",
+   "x": -550.3,
+   "z": 6494.6,
+   "floor": 60.18,
+   "r": 13.2,
+   "osm": "way/289099358"
+  },
+  {
+   "name": "Glen Ridge Public Library",
+   "kind": "building",
+   "x": -533,
+   "z": 6510.8,
+   "floor": 59.12,
+   "r": 9.6,
+   "osm": "way/289099356"
+  },
+  {
+   "name": "Glen Ridge station",
+   "kind": "station",
+   "x": -606,
+   "z": 6618,
+   "floor": 54.6,
+   "r": 30
+  },
+  {
+   "name": "Information Technology",
+   "kind": "building",
+   "x": 300.3,
+   "z": 7148.8,
+   "floor": 39.37,
+   "r": 8.9,
+   "osm": "way/1288467567"
+  },
+  {
+   "name": "Jarvie Hall",
+   "kind": "building",
+   "x": 99.8,
+   "z": 7290.4,
+   "floor": 39.62,
+   "r": 7.8,
+   "osm": "way/786595798"
+  },
+  {
+   "name": "Knox Hall",
+   "kind": "building",
+   "x": 74.9,
+   "z": 7224.1,
+   "floor": 40.21,
+   "r": 11.9,
+   "osm": "way/786595795"
+  },
+  {
+   "name": "Nardiello Hall",
+   "kind": "building",
+   "x": -130.6,
+   "z": 7053.2,
+   "floor": 39.99,
+   "r": 10.9,
+   "osm": "way/1202455718"
+  },
+  {
+   "name": "Office of Academic Affairs",
+   "kind": "building",
+   "x": 317.6,
+   "z": 7239.1,
+   "floor": 39.41,
+   "r": 6.5,
+   "osm": "way/786603387"
+  },
+  {
+   "name": "Office of Enrollment Management, Admissions, & Marketing",
+   "kind": "building",
+   "x": 92,
+   "z": 7133.5,
+   "floor": 40.35,
+   "r": 8.7,
+   "osm": "way/786603380"
+  },
+  {
+   "name": "Office of Institutional Advancement",
+   "kind": "building",
+   "x": 264.4,
+   "z": 7263,
+   "floor": 39.88,
+   "r": 7.8,
+   "osm": "way/1288467581"
+  },
+  {
+   "name": "Park United Methodist Church",
+   "kind": "building",
+   "x": -16.2,
+   "z": 6924.1,
+   "floor": 41.42,
+   "r": 17.8,
+   "osm": "way/1289161184"
+  },
+  {
+   "name": "Physical Plant, Office of International Education",
+   "kind": "building",
+   "x": 120.3,
+   "z": 7140.5,
+   "floor": 39.9,
+   "r": 8.2,
+   "osm": "way/786603379"
+  },
+  {
+   "name": "Residence Hall",
+   "kind": "building",
+   "x": 97,
+   "z": 7069,
+   "floor": 40.47,
+   "r": 14.3,
+   "osm": "way/1288467568"
+  },
+  {
+   "name": "Residence Hall",
+   "kind": "building",
+   "x": 139.3,
+   "z": 7127.9,
+   "floor": 39.62,
+   "r": 12.4,
+   "osm": "way/786603378"
+  },
+  {
+   "name": "Richards Hall",
+   "kind": "building",
+   "x": 83.5,
+   "z": 7249.7,
+   "floor": 39.92,
+   "r": 7.9,
+   "osm": "way/786595796"
+  },
+  {
+   "name": "Ridgewood Avenue School",
+   "kind": "building",
+   "x": -446.4,
+   "z": 6567.8,
+   "floor": 59.07,
+   "r": 42.4,
+   "osm": "way/288998225"
+  },
+  {
+   "name": "Sacred Heart School",
+   "kind": "building",
+   "x": -181.4,
+   "z": 7004.8,
+   "floor": 40.71,
+   "r": 22.7,
+   "osm": "way/1202455719"
+  },
+  {
+   "name": "Schweitzer Hall",
+   "kind": "building",
+   "x": 131.8,
+   "z": 7259.4,
+   "floor": 40.14,
+   "r": 16.4,
+   "osm": "way/786595799"
+  },
+  {
+   "name": "Seibert Hall",
+   "kind": "building",
+   "x": 68.3,
+   "z": 7188.8,
+   "floor": 40.16,
+   "r": 9.6,
+   "osm": "way/786595794"
+  },
+  {
+   "name": "Social/Behavioral Sciences Division",
+   "kind": "building",
+   "x": 215.1,
+   "z": 7306.9,
+   "floor": 39.87,
+   "r": 7,
+   "osm": "way/1288467576"
+  },
+  {
+   "name": "St. John's Lutheran Church",
+   "kind": "building",
+   "x": 187.1,
+   "z": 7197.7,
+   "floor": 40.15,
+   "r": 14.2,
+   "osm": "way/1288159040"
+  },
+  {
+   "name": "Talbott Hall",
+   "kind": "building",
+   "x": 142,
+   "z": 7217.7,
+   "floor": 40.5,
+   "r": 12.1,
+   "osm": "way/786595801"
+  },
+  {
+   "name": "Voorhees Hall",
+   "kind": "building",
+   "x": 90.6,
+   "z": 7272.5,
+   "floor": 39.61,
+   "r": 7.6,
+   "osm": "way/786595797"
+  },
+  {
+   "name": "Westminster Arts Center",
+   "kind": "building",
+   "x": 134.7,
+   "z": 7310,
+   "floor": 39.69,
+   "r": 21.8,
+   "osm": "way/1288160285"
+  }
+ ],
+ "far": {
+  "file": "bloomfield_far.glb",
+  "bytes": 1520548,
+  "sha256": "0c610c6af3244c77a3435fb454b0c046b9e0efaf00e44f53c481a4dc043c0cb1"
+ },
+ "squares": [
+  {
+   "file": "bloomfield_-1_-1.glb",
+   "bytes": 199940,
+   "sha256": "a7e0892835daec0e66cda1415b379f6c66e04af92c5ac8e68311648a0c270a91",
+   "at": [
+    -88,
+    7133
+   ]
+  },
+  {
+   "file": "bloomfield_-1_-2.glb",
+   "bytes": 443788,
+   "sha256": "b873a2fed903250c11f6f75c49e781cab512729d4bc159b9ae178b4ef939da48",
+   "at": [
+    -99,
+    7276
+   ]
+  },
+  {
+   "file": "bloomfield_-1_-3.glb",
+   "bytes": 268660,
+   "sha256": "04442a939c45d394651ac0304d2d6e9c1d53b35a5c7b92dcf2ae097adf6ba9a3",
+   "at": [
+    -84,
+    7426
+   ]
+  },
+  {
+   "file": "bloomfield_-1_-4.glb",
+   "bytes": 135784,
+   "sha256": "0f9d9ec7f524794445ff7e8d1414f0f0804a6c250d5f7d8126e79c74697067ca",
+   "at": [
+    -69,
+    7508
+   ]
+  },
+  {
+   "file": "bloomfield_-1_0.glb",
+   "bytes": 329540,
+   "sha256": "e43c6a2389c7e6976183ce5f3bc2ebbcc03ee3ede0d962add1546598bfd3bd04",
+   "at": [
+    -81,
+    6967
+   ]
+  },
+  {
+   "file": "bloomfield_-1_1.glb",
+   "bytes": 236744,
+   "sha256": "c7c3522e16241496ad2ac406e89638d297b4c6567e22ec56885c2c7984ccf75f",
+   "at": [
+    -71,
+    6773
+   ]
+  },
+  {
+   "file": "bloomfield_-1_2.glb",
+   "bytes": 258796,
+   "sha256": "24c1986f6f7941a7d28a371729c89e11009911b33751929998773719921f30b5",
+   "at": [
+    -85,
+    6643
+   ]
+  },
+  {
+   "file": "bloomfield_-1_3.glb",
+   "bytes": 108140,
+   "sha256": "9cf634c325095ed951974537747306a74f42a4b1d4bc1e283723a5ef33863216",
+   "at": [
+    -71,
+    6523
+   ]
+  },
+  {
+   "file": "bloomfield_-2_-1.glb",
+   "bytes": 341048,
+   "sha256": "2389ded0e8411d04635c922e7a16a04e0587a05271713572d4345b16bef62270",
+   "at": [
+    -237,
+    7127
+   ]
+  },
+  {
+   "file": "bloomfield_-2_-2.glb",
+   "bytes": 268148,
+   "sha256": "59d33edc8beda4b7bda4d9a577eff6863efe21cc1ff2200ea7d116aa31cabdbf",
+   "at": [
+    -235,
+    7282
+   ]
+  },
+  {
+   "file": "bloomfield_-2_-3.glb",
+   "bytes": 405560,
+   "sha256": "e5a3b221abce2ade7ea054cb15b89b4ac5d5c8c2f8b9c5c05193e314f88ad0fb",
+   "at": [
+    -197,
+    7467
+   ]
+  },
+  {
+   "file": "bloomfield_-2_-4.glb",
+   "bytes": 149752,
+   "sha256": "385414681f6c92886df3c4933d7e27ead5b86c67caddf509c2e2b540d88f8867",
+   "at": [
+    -240,
+    7535
+   ]
+  },
+  {
+   "file": "bloomfield_-2_0.glb",
+   "bytes": 258736,
+   "sha256": "8fdc14b8526c500002b12f5bed0cc0701fe877e9ff4d4c7528ee71482419bc4c",
+   "at": [
+    -243,
+    6953
+   ]
+  },
+  {
+   "file": "bloomfield_-2_1.glb",
+   "bytes": 211944,
+   "sha256": "556b07ea3acac3f24c75fab2720f33e93fdbb2cf71f3286979dd2a12699962c8",
+   "at": [
+    -251,
+    6801
+   ]
+  },
+  {
+   "file": "bloomfield_-2_2.glb",
+   "bytes": 449764,
+   "sha256": "ddbda2da6f413b6a96c8620c100601ce112239a01963b94eda6b7b470a7cfcbe",
+   "at": [
+    -238,
+    6649
+   ]
+  },
+  {
+   "file": "bloomfield_-2_3.glb",
+   "bytes": 113000,
+   "sha256": "f0f3cfca6a27504467a8f240525c9a1efb5eb86bf6ac11874bdfc76fc7dde363",
+   "at": [
+    -240,
+    6523
+   ]
+  },
+  {
+   "file": "bloomfield_-3_-1.glb",
+   "bytes": 276220,
+   "sha256": "c4c5dd8c1589112610445a32122bf6c8b08c651b6dc639483beb3dc8a47d9a4a",
+   "at": [
+    -402,
+    7120
+   ]
+  },
+  {
+   "file": "bloomfield_-3_-2.glb",
+   "bytes": 317452,
+   "sha256": "e85fa220e8626d9b3343569e729c52fc377ef19f1d522ac904672fc296ad4ded",
+   "at": [
+    -405,
+    7285
+   ]
+  },
+  {
+   "file": "bloomfield_-3_-3.glb",
+   "bytes": 343604,
+   "sha256": "b064b40f268b5531e25b485349fb9e445367dbf84010dcc65eb5ed488f5d1c9a",
+   "at": [
+    -405,
+    7437
+   ]
+  },
+  {
+   "file": "bloomfield_-3_-4.glb",
+   "bytes": 149696,
+   "sha256": "0aa278621662434eca6a393a4d3868b60de7bd4251fc99c8cde60da63bd3d5ec",
+   "at": [
+    -403,
+    7555
+   ]
+  },
+  {
+   "file": "bloomfield_-3_0.glb",
+   "bytes": 167508,
+   "sha256": "de78719c964f34c940ba9c446aafa2b6d6fc1f995383f4b588169342bc7363ec",
+   "at": [
+    -399,
+    6963
+   ]
+  },
+  {
+   "file": "bloomfield_-3_1.glb",
+   "bytes": 175396,
+   "sha256": "609076cd7447c1304be9e92d9f1bba73da74dea97f16fcfeb9937064ae5ee011",
+   "at": [
+    -390,
+    6787
+   ]
+  },
+  {
+   "file": "bloomfield_-3_2.glb",
+   "bytes": 136868,
+   "sha256": "ce740b5059ee18e51a22b90d18f01b2846a8d88dea89e0ba09a426e488c4c247",
+   "at": [
+    -384,
+    6647
+   ]
+  },
+  {
+   "file": "bloomfield_-3_3.glb",
+   "bytes": 141036,
+   "sha256": "1abcc3c7ffe8e5c894311058b90d07ad75b7c4ced90d34f919cce4f9870c171c",
+   "at": [
+    -405,
+    6536
+   ]
+  },
+  {
+   "file": "bloomfield_-4_-1.glb",
+   "bytes": 283732,
+   "sha256": "8c8a32a44e6bf6d6b91dd79e45a14a3e83b189a48255375d9a17a1fcc7d21054",
+   "at": [
+    -564,
+    7120
+   ]
+  },
+  {
+   "file": "bloomfield_-4_-2.glb",
+   "bytes": 310292,
+   "sha256": "09130319c0d12d4eac609d040c889d38c44f16d232e51924b578a0f7dabfd16e",
+   "at": [
+    -559,
+    7285
+   ]
+  },
+  {
+   "file": "bloomfield_-4_-3.glb",
+   "bytes": 262904,
+   "sha256": "5b0e8b83e68880cbc217e842f91dd90049699b4c76c16960212b2072335c0a6a",
+   "at": [
+    -562,
+    7446
+   ]
+  },
+  {
+   "file": "bloomfield_-4_-4.glb",
+   "bytes": 183000,
+   "sha256": "745c49d435447d1631d6d0f4009827b68b6adc2feb06bdacd3baaa42f52651b8",
+   "at": [
+    -562,
+    7556
+   ]
+  },
+  {
+   "file": "bloomfield_-4_0.glb",
+   "bytes": 233280,
+   "sha256": "efcfe47d14df63b913f554da544f629101c4452d3d404986c46317da21002d5e",
+   "at": [
+    -559,
+    6961
+   ]
+  },
+  {
+   "file": "bloomfield_-4_1.glb",
+   "bytes": 194600,
+   "sha256": "3e6c00c19fba0e542a7282425998fc19efab20d62b13b8c852781004f84f54a3",
+   "at": [
+    -561,
+    6804
+   ]
+  },
+  {
+   "file": "bloomfield_-4_2.glb",
+   "bytes": 174920,
+   "sha256": "02e52db0aec5031ed3ef6c7002301592dfc08120de0ab90f146737ace8d76aae",
+   "at": [
+    -537,
+    6640
+   ]
+  },
+  {
+   "file": "bloomfield_-4_3.glb",
+   "bytes": 101140,
+   "sha256": "cc58a6d7e557746a14f246b7de414ec9724f93edd7f8064b3eb9f5466ee2ceee",
+   "at": [
+    -562,
+    6522
+   ]
+  },
+  {
+   "file": "bloomfield_-5_-1.glb",
+   "bytes": 133096,
+   "sha256": "1da6e5864dbdec559bd196c9a72ced3917f5f63823dd50e59ecfa8316a9b0704",
+   "at": [
+    -675,
+    7118
+   ]
+  },
+  {
+   "file": "bloomfield_-5_-2.glb",
+   "bytes": 118236,
+   "sha256": "f776cdf43acee2e5f820dd365bee7db19f20c0b4c53975a751479950feaeb2f1",
+   "at": [
+    -676,
+    7279
+   ]
+  },
+  {
+   "file": "bloomfield_-5_-3.glb",
+   "bytes": 170240,
+   "sha256": "87b76b3c76aa40e9db901ef36f5fbfc92384ca658983e943d9bedeb0caa65425",
+   "at": [
+    -676,
+    7440
+   ]
+  },
+  {
+   "file": "bloomfield_-5_-4.glb",
+   "bytes": 84564,
+   "sha256": "3414b7b47d29d8e73c6de1f4ead88c19bcc71861bd8fb7a37dfc57247b4fe91c",
+   "at": [
+    -676,
+    7558
+   ]
+  },
+  {
+   "file": "bloomfield_-5_0.glb",
+   "bytes": 136272,
+   "sha256": "a7e04f83f91d31b9d53d1606b9014e4e009e15bcd09d5b2945560504cc29647e",
+   "at": [
+    -675,
+    6960
+   ]
+  },
+  {
+   "file": "bloomfield_-5_1.glb",
+   "bytes": 98816,
+   "sha256": "c571431fce0c6e677316ce0a510f74b81e351e857258c10f819a2ea7cd6cbec0",
+   "at": [
+    -676,
+    6805
+   ]
+  },
+  {
+   "file": "bloomfield_-5_2.glb",
+   "bytes": 98188,
+   "sha256": "24ab9b3ef20390d89db1865009f56f68ea7e4f1858db5154431d6a207e7407db",
+   "at": [
+    -674,
+    6640
+   ]
+  },
+  {
+   "file": "bloomfield_-5_3.glb",
+   "bytes": 40468,
+   "sha256": "787ad82fe3753d77017741e3578f1e38d4ea3641f5a0f9ce4274ba5c1ffabb7b",
+   "at": [
+    -676,
+    6522
+   ]
+  },
+  {
+   "file": "bloomfield_0_-1.glb",
+   "bytes": 268748,
+   "sha256": "861bda648722b0ed97e238f278aecfb9e740a480c8cb33ffed5a0983354022b0",
+   "at": [
+    79,
+    7116
+   ]
+  },
+  {
+   "file": "bloomfield_0_-2.glb",
+   "bytes": 392744,
+   "sha256": "fc2aed8beac2376c5d18b34fc99d4822156e60f422a6174d0d8ebea02b33050c",
+   "at": [
+    81,
+    7286
+   ]
+  },
+  {
+   "file": "bloomfield_0_-3.glb",
+   "bytes": 224496,
+   "sha256": "12f39fc7509747b7a09e4c3b41cd531317a09186596c6ddf2e39d239d2fd4cf7",
+   "at": [
+    85,
+    7438
+   ]
+  },
+  {
+   "file": "bloomfield_0_-4.glb",
+   "bytes": 63276,
+   "sha256": "ffc87fdfb3b89f36db9dbc08df0eca8884ad4f5a4080deb7491238db064308fe",
+   "at": [
+    84,
+    7571
+   ]
+  },
+  {
+   "file": "bloomfield_0_0.glb",
+   "bytes": 194256,
+   "sha256": "12ab6a21919b5fab75735534daec1263e53203d75c685eb5d4a8ad537c42709a",
+   "at": [
+    75,
+    6960
+   ]
+  },
+  {
+   "file": "bloomfield_0_1.glb",
+   "bytes": 182700,
+   "sha256": "b5cfee44f71690cb11ccbe62507fda1b9c37ca90cecd6f8959aed97ddc23cf27",
+   "at": [
+    71,
+    6791
+   ]
+  },
+  {
+   "file": "bloomfield_0_2.glb",
+   "bytes": 225096,
+   "sha256": "a4620aefae7ad4f9527ca42c39dfa7e69f5c804524d2f07fafde0c5b502e7fde",
+   "at": [
+    76,
+    6644
+   ]
+  },
+  {
+   "file": "bloomfield_0_3.glb",
+   "bytes": 171484,
+   "sha256": "86eb96c0ef283c594dc2558d3b991a698225b7b3e08f83d3761a681cabf2abca",
+   "at": [
+    76,
+    6540
+   ]
+  },
+  {
+   "file": "bloomfield_1_-1.glb",
+   "bytes": 218680,
+   "sha256": "5e8b7380024d2bdc8dde6df36d4198c1af46010ac73e81a6936657387197413d",
+   "at": [
+    239,
+    7130
+   ]
+  },
+  {
+   "file": "bloomfield_1_-2.glb",
+   "bytes": 308816,
+   "sha256": "de3c6646eff1a1e889e17a3e1d25503f4a020180c522642adeaf2b58984141cf",
+   "at": [
+    243,
+    7279
+   ]
+  },
+  {
+   "file": "bloomfield_1_-3.glb",
+   "bytes": 266620,
+   "sha256": "1f4a75648fb1378b5e3e27a94f2c707b8cfd2fd7bfce920f10673cf592428e2e",
+   "at": [
+    233,
+    7450
+   ]
+  },
+  {
+   "file": "bloomfield_1_-4.glb",
+   "bytes": 88828,
+   "sha256": "44dad3ca86855d5d46a9fbfb08ce3533600eb5a1382fb4a242f2ea5da7ec7a8b",
+   "at": [
+    233,
+    7558
+   ]
+  },
+  {
+   "file": "bloomfield_1_0.glb",
+   "bytes": 218000,
+   "sha256": "8928e059948d0b51be4ddc68f163f6e4a0ca36a36cc7529b51b29d669c28c81f",
+   "at": [
+    236,
+    6968
+   ]
+  },
+  {
+   "file": "bloomfield_1_1.glb",
+   "bytes": 266380,
+   "sha256": "a70677bc55dc6a0ce62b38b60f406ceabb0549118cc896d3fb72993288bc00ef",
+   "at": [
+    240,
+    6798
+   ]
+  },
+  {
+   "file": "bloomfield_1_2.glb",
+   "bytes": 235296,
+   "sha256": "116b79ad1856284459f110dedefddb1c34034928c35c0ef98a94527c2b61db70",
+   "at": [
+    240,
+    6640
+   ]
+  },
+  {
+   "file": "bloomfield_1_3.glb",
+   "bytes": 138504,
+   "sha256": "570083b536dc82c90223ac13577894c736a2345673745e3f8ae619e3162d7e05",
+   "at": [
+    240,
+    6523
+   ]
+  },
+  {
+   "file": "bloomfield_2_-1.glb",
+   "bytes": 236164,
+   "sha256": "8b7262c4f04ffa54c4e6f21eda948aa8589845f4524ff81fe7f727e5210a4aa4",
+   "at": [
+    399,
+    7131
+   ]
+  },
+  {
+   "file": "bloomfield_2_-2.glb",
+   "bytes": 209120,
+   "sha256": "a8e9cc46d8477ce1f2e0d45710675b2dfc369fc0578e3ead53615848cae66b09",
+   "at": [
+    395,
+    7283
+   ]
+  },
+  {
+   "file": "bloomfield_2_-3.glb",
+   "bytes": 181384,
+   "sha256": "7852aa21eee6d6f986ef26530d5d92f86ca15fc7eee35dc146628bff794082e9",
+   "at": [
+    408,
+    7438
+   ]
+  },
+  {
+   "file": "bloomfield_2_-4.glb",
+   "bytes": 88892,
+   "sha256": "8aea057cc9b041463540ef2a0c9efa2e527ec22e9af054c56530fda09b83ae5e",
+   "at": [
+    400,
+    7555
+   ]
+  },
+  {
+   "file": "bloomfield_2_0.glb",
+   "bytes": 279428,
+   "sha256": "7f2d03e4552caca4a0c4b4bd7ff751f129a8ce0c69eeadd5f2c3a30f28a87a8e",
+   "at": [
+    402,
+    6959
+   ]
+  },
+  {
+   "file": "bloomfield_2_1.glb",
+   "bytes": 293196,
+   "sha256": "fe33711a166d553fc805ce131782ab0d5004c0ef9c8b27b758abe44887ec82a0",
+   "at": [
+    395,
+    6805
+   ]
+  },
+  {
+   "file": "bloomfield_2_2.glb",
+   "bytes": 296656,
+   "sha256": "fd5ab021bb856608ec385307b158a64fc98f19abcb5f6d142c8ff714adf1a930",
+   "at": [
+    399,
+    6640
+   ]
+  },
+  {
+   "file": "bloomfield_2_3.glb",
+   "bytes": 186508,
+   "sha256": "105c677a877bd24de1b1fc8877f0fb6ff9958177b131effcee99b62b0cf05fd6",
+   "at": [
+    401,
+    6525
+   ]
+  },
+  {
+   "file": "bloomfield_3_-1.glb",
+   "bytes": 100852,
+   "sha256": "e54ea019923a6dd9bde8b7a6944612d8043a873da09ddbf8acbb22d8f5831156",
+   "at": [
+    513,
+    7105
+   ]
+  },
+  {
+   "file": "bloomfield_3_-2.glb",
+   "bytes": 126180,
+   "sha256": "fe25b7e28f9c6e575e0f7bde8dd90b7ccd439e30e3b246dde202b116cb09f4a6",
+   "at": [
+    513,
+    7277
+   ]
+  },
+  {
+   "file": "bloomfield_3_-3.glb",
+   "bytes": 127320,
+   "sha256": "4f6a9b162f0e2a567689db7d5dbde25e12f1ad5b20b9dbc3c5099e2086a882a6",
+   "at": [
+    516,
+    7462
+   ]
+  },
+  {
+   "file": "bloomfield_3_-4.glb",
+   "bytes": 71132,
+   "sha256": "2fd46a17db2407afd882b5023991a4e78f7e9b1d493e2335b5c50633b136d7d2",
+   "at": [
+    513,
+    7556
+   ]
+  },
+  {
+   "file": "bloomfield_3_0.glb",
+   "bytes": 58056,
+   "sha256": "ba23d57b0134a3ae681191abe226449df36a70c4d38b5bbb508ffa2be18decb1",
+   "at": [
+    518,
+    6963
+   ]
+  },
+  {
+   "file": "bloomfield_3_1.glb",
+   "bytes": 41100,
+   "sha256": "6abe42923b5f5074d1adc2a07c4f22f295d03a19b6cb423629c96303c48d59bc",
+   "at": [
+    519,
+    6798
+   ]
+  },
+  {
+   "file": "bloomfield_3_2.glb",
+   "bytes": 101476,
+   "sha256": "79a9d4bdc0396055731e3be74a7a14a7310ea6d99f8eb01c1e7fc2ca5855d66d",
+   "at": [
+    514,
+    6640
+   ]
+  },
+  {
+   "file": "bloomfield_3_3.glb",
+   "bytes": 42004,
+   "sha256": "3639e4ff9ab253d27c9efa18ad5dcbc88355b9d4997eaece79bf07d026bd8656",
+   "at": [
+    518,
+    6518
+   ]
+  }
+ ]
+}

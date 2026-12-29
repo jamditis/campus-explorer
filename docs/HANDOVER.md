@@ -4,6 +4,45 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
+## Now: Bloomfield (29 December 2026)
+
+The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
+Ridge), later the whole town. His choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
+part. Everything is on the pull request [#741](https://github.com/jamditis/campus-explorer/pull/741).
+
+**Done (code, tests pass):**
+
+- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place, with sloping roofs, siding,
+  porches, lawns, squares of the map, and the country round it.
+- The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 35 known buildings and their
+  sources, `far.json`, `plan.json`).
+- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, the switch
+  "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
+- The first whole build is in `models/bloomfield/` (16 MB in 73 files) and has been looked at from above and from the
+  streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
+  Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), the residence hall's long sides (`franklin.py`, measured on a photograph with `tools/evidence/wall_photo.py`, the way to go on for other fronts), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
+  under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
+- Tried in a browser: Bloomfield and back from fly and from walk, the ways in on a phone screen, a visit where a file fails, Newark and back.
+- The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
+  or a file that does not load; names of guessed finishes; the source of the decisions).
+
+**Not done, in this order:**
+
+1. Trains at the stations, and Bloomfield as a stop of the ride.
+2. The map (M) of Bloomfield: labels and search already know its places (`tools/town/bloomfield/names.py`).
+3. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+4. The rest of the town: a larger `box` in `place.json`, and more squares.
+
+**To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
+survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
+in the campus's frame: x -740 to 580, y -7620 to -6460): `lid/lidar.npz` with `fetch.py scan` (the four squares J6B5, J6B6, J6B9,
+J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `map2.osm`, `st/structures.json` with
+`fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
+`python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory).
+
+**Also open:** #557 and #574 need a look at each place; Morehead Hall stays shut inside
+until the maintainer says otherwise.
+
 ## Where it stands (25 December 2026)
 
 - **Campus sections.** The survey of the core campus against the 2020 aerial gave twelve places. All twelve are built: the

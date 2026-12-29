@@ -226,7 +226,7 @@ export function createTrees(app, onChange = () => {}) {
    * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's: the two places have
    * the same origin. Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
-  function visit(root) { guest = (found.get(root) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
+  function visit(roots) { guest = roots.flatMap(r => found.get(r) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = null; grown?.keep(list); turn(); }
   function turn() { stale = true; if (far) far.visible = !guest; ensureCards(); update(true); }

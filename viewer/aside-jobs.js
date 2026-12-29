@@ -1,6 +1,7 @@
 // Work that needs seconds of a phone's processor in one piece: done in a worker (aside-worker.js), or on the page where there is none (aside.js).
 import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './pavers-math.js';
 import { RIB, ribPixels } from './ribs-math.js';
+import { SHINGLE, SIDING, shinglePixels, sidingPixels } from './cladding-math.js';
 import { TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
 import { wavePicture } from './water-math.js';
@@ -18,6 +19,8 @@ export const PICTURES = {
   flagstone: inRelief(FLAG, flagstonePixels), // named so too: the amphitheatre's stage
   octagon: inRelief(OCTAGON, octagonPixels), // and so: the court before the Student Center
   ribbed: inRelief(RIB, ribPixels), // Student Center precast ribs
+  siding: inRelief(SIDING, sidingPixels), // the wooden houses of the towns, and their roofs
+  shingle: inRelief(SHINGLE, shinglePixels),
 };
 
 const drawn = new Map(); // a picture whose normals were not asked for yet: they are made of it

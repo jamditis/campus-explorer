@@ -37,6 +37,7 @@ import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
 import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
+import { createAway } from './viewer/away.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -236,9 +237,10 @@ app.topPose = () => {
 };
 /** Fly to a place from places.json, keeping the current heading so the move is easy to follow. */
 app.goToPlace = (place, opts) => {
-  if (app.away) return;
+  if (app.away && !app.named) return;
   if (place.kind === 'room') return goToRoom(place, opts);
-  app.world.prioritize(place.x, place.z); app.emit('place', { place });
+  if (!app.away) app.world.prioritize(place.x, place.z);
+  app.emit('place', { place });
   return app.flyTo(app.placePose(place), { ...opts, land: true });
 };
 /** A place picked by its label or in the search: a walker is shown the way there, from anywhere else the view flies to it. */
@@ -264,7 +266,7 @@ app.walkTo = async place => {
  */
 app.placePose = (place, from = 'heading') => {
   const w = app.world, floor = isFinite(app.bounds.min.y) ? app.bounds.min.y + 20 : 130;
-  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? floor;
+  const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
   const dist = Math.max(70, (place.r || 20) * 2.4);
@@ -552,17 +554,22 @@ const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
 const offline = startOffline(app, params);
+const elsewhere = createAway(app, { trees: scenery.trees });
 app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+/** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
+let town = null;
+app.toBloomfield = async () => { town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })); await (await town).go(); };
+app.toMontclair = async () => { if (app.away === 'bloomfield') await (await town).leave(); };
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
   app.trains = t;
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app, { trees: scenery.trees })).then(r => { app.ride = r; }, e => console.warn(e));
+  return import('./viewer/ride.js').then(m => m.createRide(app, { away: elsewhere })).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();

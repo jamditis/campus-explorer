@@ -1,0 +1,144 @@
+"""The city round downtown (far.py's plan) as faces: ground, main streets, parks and river in one
+net, and plain bodies for the buildings, the taller ones with a dark band for each row of windows.
+Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no building its own."""
+
+import math
+import zlib
+
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
+from shapely.prepared import prep
+from shapes import faces_of
+
+MATS = {
+    "river": ("water", "far_river", "#3d4a49"),
+    "road": ("", "far_road", "#55565a"),
+    "green": ("grass", "far_green", "#5f7a43"),
+    "town": ("", "far_town", "#7d786f"),
+}
+WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
+ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
+BLEND, SINK = 160.0, 0.35
+
+
+class Land:
+    """Ground heights outside the plan: the elevation model, led over to the plan's at its edge."""
+
+    def __init__(self, p, far):
+        self.p, self.f = p, far
+        self.x0, self.y0 = p.x0 - far["reach"], p.y0 - far["reach"]
+        z, n = far["z"], far["nx"]
+        low = min(v for v in z if v is not None)
+        self.grid = [[z[j * n + i] if z[j * n + i] is not None else low for i in range(n)]
+                     for j in range(far["ny"])]  # fmt: skip
+
+    def dem(self, x, y):
+        s, g = self.f["step"], self.grid
+        u = min(max((x - self.x0) / s, 0), len(g[0]) - 1.001)
+        v = min(max((y - self.y0) / s, 0), len(g) - 1.001)
+        i, j = int(u), int(v)
+        a, b = u - i, v - j
+        low = g[j][i] * (1 - a) + g[j][i + 1] * a
+        return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+
+    def z(self, x, y):
+        p = self.p
+        cx, cy = min(max(x, p.x0), p.x1), min(max(y, p.y0), p.y1)
+        w = max(0.0, 1 - math.hypot(x - cx, y - cy) / BLEND)
+        return self.dem(x, y) + w * (p.z(cx, cy) - self.dem(cx, cy)) - SINK * w
+
+
+def wanted(area, away):
+    """A small house far off is under a pixel: it stays out."""
+    return area > (45 if away < 450 else 110 if away < 900 else 260)
+
+
+def homes(m, ring, foot, eaves, wall, roof):
+    """A house of four corners with a ridge along it."""
+    if math.dist(ring[0], ring[1]) < math.dist(ring[1], ring[2]):
+        ring = [*ring[1:], ring[0]]
+    a, b, c, d = ring
+    rise = 0.38 * math.dist(b, c)
+    s = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2, eaves + rise)
+    e = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2, eaves + rise)
+    m.prism(ring, foot, eaves, wall, False, False)
+    m.poly([(*a, eaves), (*b, eaves), e, s], roof)
+    m.poly([(*c, eaves), (*d, eaves), s, e], roof)
+    m.poly([(*d, eaves), (*a, eaves), s], wall)
+    m.poly([(*b, eaves), (*c, eaves), e], wall)
+
+
+def garden(rows, blocked, land, inner):
+    """Trees between the houses of the far streets, by the numbers of the houses: how many stand
+    there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
+    out, shut = [], prep(blocked)
+    for i, (x, y) in enumerate(rows):
+        for k in range(3):
+            h = zlib.crc32(f"{i}/{k}/{x:.0f}".encode())
+            turn, off = h % 628 / 100, 9 + h // 700 % 11
+            q = (x + math.cos(turn) * off, y + math.sin(turn) * off)
+            if shut.contains(Point(q)) or inner.contains(Point(q)):
+                continue
+            tall = 9 + h // 9000 % 11
+            out.append([round(q[0], 1), round(q[1], 1), tall, round(1.6 + 0.2 * tall, 1), h % 4,
+                        round(land.z(*q), 2)])  # fmt: skip
+    return out
+
+
+def build(m, p, far, lay):
+    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground]."""
+    own = getattr(p.own, "FAR", {})
+    mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
+    land, core = Land(p, far), box(p.x0, p.y0, p.x1, p.y1)
+    reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
+    shapes = {"core": inner}
+    for key in ("river", "road", "green"):
+        shapes[key] = p.shape(key, far)
+    old, m.cell = m.cell, 1500.0
+    bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
+    disc = core.buffer(reach, quad_segs=6)
+    shapes["out"] = box(*bounds).difference(disc)
+    for face, name in faces_of(shapes, bounds, far["step"]):
+        if name not in ("core", "out"):
+            drop = 1.2 if name == "river" else 0.0
+            lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
+    rail = unary_union([LineString(r) for r in p.d["rails"]]).buffer(12)
+    n, near = 0, []
+    for i, (ring, tall) in enumerate(far["buildings"]):
+        poly = Polygon(ring)
+        c = poly.centroid
+        if not wanted(poly.area, core.distance(Point(c))) or poly.intersects(rail):
+            continue
+        n += 1
+        foot = min(land.z(*q) for q in ring) - 0.5
+        top = land.z(c.x, c.y) + tall
+        wall = ("", "wall_far", walls[(i * 7 + i // 5) % len(walls)])
+        roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
+        if own and len(ring) == 4 and poly.area < 420:
+            homes(m, ring, foot, top - 1.5, wall, roof)
+            near.append((c.x, c.y))
+            continue
+        m.prism(ring, foot, top, wall, False, False)
+        m.poly([(*q, top) for q in ring], roof)
+        if tall > 13:
+            bands(m, ring, land.z(c.x, c.y), tall)
+    m.cell = old
+    shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
+    blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
+    return n, garden(near, blocked, land, core)
+
+
+def bands(m, ring, z, tall):
+    """The rows of windows of a tall far building: one dark strip for each floor and wall."""
+    floors = round(tall / 3.6)
+    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        d = math.hypot(bx - ax, by - ay)
+        if d < 8:
+            continue
+        ux, uy = (bx - ax) / d, (by - ay) / d
+        nx, ny = uy * 0.2, -ux * 0.2
+        a, b = (ax + ux * 1.5 + nx, ay + uy * 1.5 + ny), (bx - ux * 1.5 + nx, by - uy * 1.5 + ny)
+        for k in range(floors):
+            low = z + tall * (k + 0.32) / floors
+            high = low + tall * 0.38 / floors
+            m.poly([(*a, low), (*b, low), (*b, high), (*a, high)], ("", "trim_far", "#4b5157"))

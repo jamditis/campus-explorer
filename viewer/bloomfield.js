@@ -1,0 +1,73 @@
+// Bloomfield, with Montclair State University's Bloomfield campus: a town of its own in the campus's scene (away.js), in the
+// campus's frame, 7 km south of it. It comes in squares of the map (viewer/bloomfield.json, tools/town/bloomfield): under the
+// cover those round the place where the visitor begins and the far country, then the others, the nearest first.
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { beginWith, campusReady, inLines } from './bloomfield-math.js';
+import { compileReady } from './compile.js';
+import { rideFilm } from './ride-film.js';
+
+const BASE = './models/bloomfield/', LINES = 4; // files on their way at the same time
+
+/** `away`: another place in the campus's scene (away.js). */
+export function createBloomfield(app, { away }) {
+  const film = rideFilm(app); // the black cover
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  let meta = null, trip = 0, busy = false, back = null; // trip: a new number ends what still loads; back: the view that the visitor came from
+
+  async function fetchRoot({ file, sha256 }) {
+    const got = await fetch(`${BASE}${file}?v=${sha256.slice(0, 12)}`);
+    if (!got.ok) throw new Error(`${file}: ${got.status}`);
+    const { scene } = await loader.parseAsync(await got.arrayBuffer(), BASE);
+    scene.name = file.replace('.glb', ''); return scene;
+  }
+
+  /** From the campus to the town. */
+  async function go() {
+    if (busy || app.away) return;
+    busy = true; const my = ++trip;
+    const { mode } = app.state, eye = app.camera.position.clone(), look = app.camera.quaternion.clone(), aim = app.controls.target.clone(), at = app.player.position.clone();
+    back = { mode, eye, look, aim, at };
+    app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
+    const roots = [];
+    await film.cover('Bloomfield');
+    try {
+      await campusReady(app); // the start card's button can come before the campus is in
+      meta ??= await (await fetch('./viewer/bloomfield.json')).json();
+      const { first, rest } = beginWith(meta.squares, meta.spawn);
+      await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
+      await away.enter({ id: 'bloomfield', ...meta }, roots);
+      for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
+      app.say('Bloomfield.');
+      follow(rest, my);
+    } catch (e) {
+      console.warn(e); app.toast('Bloomfield did not load. Try again.');
+      if (app.away) away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); else roots.forEach(away.drop);
+      await restore();
+    } finally { busy = false; await film.end(); }
+  }
+  /** The other squares; one that does not come is tried once more at the end. */
+  async function follow(rest, my) {
+    const failed = [];
+    const bring = async f => {
+      if (my !== trip) return;
+      try { const root = await fetchRoot(f); if (my !== trip) return; away.dress(root); away.add(root); } catch (e) { console.warn(e); failed.push(f); }
+    };
+    await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
+  }
+  /** Back to the campus, to the view that the visitor came from. */
+  async function leave() {
+    if (busy || app.away !== 'bloomfield') return;
+    busy = true; trip++; document.exitPointerLock?.();
+    await film.cover('Montclair');
+    try { away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); await restore(); } finally { busy = false; await film.end(); }
+  }
+  async function restore() {
+    const { mode, eye, look, aim, at } = back;
+    app.camera.position.copy(eye); app.camera.quaternion.copy(look); app.camera.updateMatrixWorld(); // the walker and the flyer look where the camera does
+    await app.setMode(mode, mode === 'walk' ? { at: { x: at.x, y: at.y, z: at.z } } : undefined);
+    if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
+    app.invalidate();
+  }
+  return { go, leave, get busy() { return busy; } };
+}

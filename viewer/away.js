@@ -1,0 +1,91 @@
+// Another place in the campus's scene: Newark (viewer/ride.js) or Bloomfield (viewer/bloomfield.js). Its roots stand in the same
+// Three.js scene; the campus's groups stay in it but hidden, and the campus's per-frame work pauses. One place at a time.
+
+// what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
+const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
+const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
+
+/** `trees`: the trees of the page (trees.js). */
+export function createAway(app, { trees }) {
+  let held = [], saved = null, roots = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
+
+  /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
+  function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); app.look.decorate(root); }
+
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name, if any) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`. */
+  async function enter({ id, bounds, limit, spawn, placed, places }, list) {
+    saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, labels: app.tools?.labels?.visible, places: app.places, rooms: app.roomPlaces, map: app.tools?.hud?.map };
+    held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
+    app.world.holdCampus(true); app.world.useGuest();
+    app.away = id; document.body.classList.add('away'); document.body.dataset.away = id; app.emit('away', { place: id }); roots = [];
+    for (const root of list) take(root);
+    placed?.(); show();
+    app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
+    app.limit = { ...limit }; app.home = { x: spawn.x, z: spawn.z };
+    app.spawn = () => ({ ...spawn, face: spawn.lookAt });
+    app.named = !!places?.length;
+    if (app.named) { document.body.classList.add('named'); name(places, []); } else app.tools?.labels?.setVisible(false);
+    app.tools?.hud?.setMap(false);
+    const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
+    await app.setMode('walk', { at: { x, y, z } });
+    app.player.faceToward(lookAt.x, lookAt.z);
+    app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));
+    app.player.refresh();
+  }
+  /** What the labels and the search know. */
+  function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
+  function take(root) {
+    root.visible = true; if (!root.parent) app.scene.add(root);
+    root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); roots.push(root);
+  }
+  /** The trees and the lamps of all the roots, and a new shadow map. */
+  function show() { app.look.visit(roots); trees.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
+  /** One more root of the place that is shown. */
+  function add(root) { take(root); show(); }
+
+  /** The other place goes for good, and the campus comes back with the eye at `stop`. */
+  function leave(stop) {
+    app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
+    roots = []; app.away = null; document.body.classList.remove('away', 'named'); delete document.body.dataset.away; app.emit('away', { place: null });
+    if (saved) {
+      app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
+      if (app.named) name(saved.places, saved.rooms); app.named = false;
+      if (saved.labels) app.tools?.labels?.setVisible(true);
+      if (saved.map) app.tools?.hud?.setMap(true);
+      saved = null;
+    }
+    look(stop); for (const [o, v] of held) o.visible = v;
+    held = []; app.world.holdCampus(false); trees.leave();
+    app.look.invalidateShadows(); app.invalidate();
+  }
+  /** The eye of a visitor who stands at `stop`, looking along the platform. */
+  function look({ x, y, z, face }) {
+    const eye = y + 1.65;
+    app.camera.position.set(x, eye, z); app.camera.lookAt(face.x, eye, face.z);
+  }
+  /**
+   * The visitor stands at `stop` of the campus. The platform's floor is known by its height, not asked for from above, where the canopy lies over it. A phone does not hold the
+   * platform yet, only the squares near the visitor: the walk waits for it (player.js teleport), and the eye is there before that, as the other place lies under the campus's ground.
+   */
+  async function land(stop) {
+    const { name, x, y, z } = stop;
+    look(stop); await app.setMode('walk', { at: { x, y, z } }); // the walker looks where the camera does
+    const p = app.player.position; // where the campus begins, if the platform's files did not come
+    if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say(`${name} station.`);
+  }
+
+  function dispose(root) {
+    app.clocks.forget(root); app.look.forget(root);
+    root.traverse(o => {
+      if (!o.isMesh) return;
+      o.geometry?.dispose();
+      for (const m of [].concat(o.material)) {
+        if (!m) continue;
+        for (const k of PICTURES) m[k]?.dispose();
+        m.dispose();
+      }
+    });
+    app.scene.remove(root);
+  }
+  return { dress, enter, add, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+}
