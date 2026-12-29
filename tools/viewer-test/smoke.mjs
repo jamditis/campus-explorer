@@ -608,7 +608,7 @@ try {
       // a second trip without a reload, and the way home on the screen: from the wide view, by its button, to the other stop
       await p.evaluate(async () => { await window.__campus.ride.go('newark'); await window.__campus.app.setMode('orbit'); });
       const back = p.locator('#ride-home .ride-back'); assert.ok((await back.boundingBox()).height >= 44, 'the way back is too small for a finger');
-      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('.ride-skip', { timeout: PHONE_MS }); // the scene of the train that comes in
+      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('.ride-skip', { timeout: PHONE_MS }); // the scene of the train that leaves Newark
       await p.waitForFunction(() => !window.__campus.app.away && document.getElementById('ride-film').hidden, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Newark'));
       const stands = await p.evaluate(async () => { const { app: a } = window.__campus, { STOPS: { heights: s } } = await import('./viewer/ride-math.js'), q = a.player.position; return { mode: a.state.mode, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), shown: !document.getElementById('ride-home').hidden }; });
       assert.ok(stands.mode === 'walk' && stands.off < 0.5 && !stands.shown, `Montclair Heights: ${JSON.stringify(stands)}`);

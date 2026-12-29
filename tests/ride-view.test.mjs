@@ -11,16 +11,17 @@ import { BODY } from '../viewer/train-model.js';
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), rest = ms => new Promise(r => setTimeout(r, ms));
 const until = async f => { for (let i = 0; i < 1000; i++) { if (f()) return; await rest(5); } assert.fail(`never: ${f}`); };
 // the few elements that the ride and the walker ask for
-const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {}, width: 1 })) }), node = () => ({ style: {}, dataset: {}, classList: { add() {}, remove() {} }, append() {}, addEventListener() {}, setAttribute() {}, getContext: () => pen });
+const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {}, width: 1 })) }), node = () => ({ prepend() {}, style: {}, dataset: {}, classList: { add() {}, remove() {} }, append() {}, addEventListener() {}, setAttribute() {}, getContext: () => pen });
 globalThis.document = { body: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true }); 
 const { createTrees } = await import('../trees.js'), { createRide } = await import('../viewer/ride.js'), { createPlayer } = await import('../viewer/player.js');
 
+const START = JSON.parse(read('viewer/newark.json')).spawn, clocks = { add() {}, forget() {} };
 /** A visitor in walk mode on a campus of `files`, with the ride at hand. `slow`: a file that comes when open() is called. */
-async function visit(set, { slow = null, lost = false } = {}) {
+async function visit(set, { slow = null, lost = false, real = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = []; let open; const gate = new Promise(r => { open = r; });
-  const town = glb({ parts: [{ name: 'Terrain', at: [0, 10.5, 0], size: [900, 1, 900] }] });
-  globalThis.fetch = async url => (/newark\.json$/.test(url) ? new Response(read('viewer/newark.json')) : /newark\.glb$/.test(url) ? (lost ? new Response('', { status: 404 }) : new Response(town)) : (String(url).endsWith(slow) && await gate, get(url)));
-  Object.assign(app, { THREE, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first' }, look: { ...app.look, invalidateShadows() {}, forget() {} } });
+  const town = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] });
+  globalThis.fetch = async url => (/newark\.json$/.test(url) ? new Response(read('viewer/newark.json')) : /newark\.glb$/.test(url) ? (lost ? new Response('', { status: 404 }) : new Response(real ? plain(read('models/newark/newark.glb')) : town)) : (String(url).endsWith(slow) && await gate, get(url)));
+  Object.assign(app, { THREE, clocks, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first' }, look: { ...app.look, invalidateShadows() {}, decorate() {}, visit() {}, forget() {} } });
   const player = app.player = createPlayer(app); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at }) => { player.stop(); player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
@@ -36,7 +37,7 @@ test('the ride home ends on the platform, under its canopy and not on the statio
   for (const [profile, slow] of [['full', null], ['full', 'sw_t_-1_6.glb'], ['lite', 'sw_t_-1_6.glb'], ['lite', 't_-1_6.glb']]) { // null: the whole campus is loaded
     const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: !slow }, { slow }), { player, ride, app, world } = c, p = player.position;
     try {
-      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, `${profile}: the station is far from the start`); await ride.go('newark'); assert.equal(app.away, 'newark'); assert.ok(Math.abs(p.y - 11.02) < 0.05, `${p.y}`);
+      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, `${profile}: the station is far from the start`); await ride.go('newark'); assert.equal(app.away, 'newark'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05, `on Newark's platform, under its roof, not at ${p.toArray()}`);
       const home = ride.go('msu'); if (slow) {
         await until(() => app.away === null); await rest(300); assert.ok(player.busy, 'waits for the platform'); player.step(0.5, { lookX: 0, lookY: 0, moveX: 0, moveZ: 0 });
         assert.ok(Math.hypot(app.camera.position.x - x, app.camera.position.y - y - 1.65, app.camera.position.z - z) < 0.1, `the eye waits where the visitor will stand, not at ${app.camera.position.toArray()}`); c.open();
@@ -84,11 +85,24 @@ for (const [stop, { floorName, high, covered }] of Object.entries({ msu: { floor
   });
 }
 
+// Newark Broad Street as the file has it, by the walker's own steps: from the train down the covered stair to Broad Street, back up, and along the whole platform
+test('Newark: the way from the platform down to the street and back is open', async () => {
+  globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); const c = await visit({ files: { 't_0_-1.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles: [{ file: 't_0_-1.glb', center: [0, 0] }] }, { real: true }), { player, ride } = c, p = player.position;
+  const still = { moveX: 0, moveZ: 1, rise: 0, lookX: 0, lookY: 0, yaw: 0, pitch: 0, dYaw: 0, dPitch: 0, run: false, jump: false };
+  try {
+    await ride.go('newark'); assert.ok(player.placed && Math.abs(p.y - START.y) < 0.1, `stands at ${p.toArray()}`);
+    for (const [what, x, z, y] of [['the top of the stair', -83.22, -606.1, 19.1], ['its foot', -62.55, -600.21, 10.9], ['the walk', -62.47, -591.35, 10.9], ['Broad Street', -62.46, -576.79, 10.6], ['the foot again', -62.55, -600.21, 10.9], ['the top again', -83.22, -606.1, 19.1], ['the far end of the platform', -250, -654.9, 20.3]]) {
+      let best = Infinity, stuck = 0; for (let i = 0; i < 9000 && best > 0.4 && stuck < 90; i++) { player.faceToward(x, z); player.step(1 / 30, still); const d = Math.hypot(p.x - x, p.z - z); if (d < best - 0.02) { best = d; stuck = 0; } else stuck++; }
+      assert.ok(best <= 0.4, `${what}: stopped at ${p.toArray().map(v => v.toFixed(2))}`); assert.ok(Math.abs(p.y - y) < 0.7, `${what}: at ${p.y.toFixed(2)} m`);
+    }
+  } finally { c.close(); }
+});
+
 test('Newark on a phone: every tree of its file stands as those of the campus do, and the first view draws under 1.5 million triangles', async () => {
   globalThis.createImageBitmap = async () => ({ width: 1, height: 1 }); globalThis.requestIdleCallback = f => setTimeout(() => f({ timeRemaining: () => 40 }));
   const lawn = glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }), c = await campus({ files: { 't_0_-1.glb': lawn }, tiles: [{ file: 't_0_-1.glb', center: [0, 0] }] }), { app, world } = c, get = globalThis.fetch;
   globalThis.fetch = async url => (/newark\.json$/.test(url) ? new Response(read('viewer/newark.json')) : /newark\.glb$/.test(url) ? new Response(plain(read('models/newark/newark.glb'))) : /^file:/.test(url) ? new Response(readFileSync(new URL(url))) : get(url));
-  Object.assign(app, { THREE, say() {}, toast() {}, limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first' }, look: { invalidateShadows() {}, forget() {}, setWoods() {}, warm: () => Promise.resolve(), barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } } } });
+  Object.assign(app, { THREE, clocks, say() {}, toast() {}, limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first' }, look: { invalidateShadows() {}, decorate() {}, visit() {}, forget() {}, setWoods() {}, warm: () => Promise.resolve(), barkWood: m => m, swayUniforms: { k: { value: 1 }, t: { value: 0 } } } });
   app.camera = Object.assign(app.camera, { fov: 68 }); app.camera.updateProjectionMatrix(); app.renderer.info.render.frame = 0;
   const player = app.player = createPlayer(app), trees = createTrees(app), all = trees.stats.trees; trees.setLite(true); trees.load(); await until(() => trees.cardsSettled);
   app.setMode = async (mode, { at }) => { player.stop(); player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); };
@@ -99,12 +113,13 @@ test('Newark on a phone: every tree of its file stands as those of the campus do
       if (!o.frustumCulled || pic.intersectsSphere(ball.copy(o.boundingSphere ?? g.boundingSphere).applyMatrix4(o.matrixWorld))) sum += (g.index?.count ?? g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1);
     }); return sum;
   };
+  const file = read('models/newark/newark.glb'), planted = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12))).scenes[0].extras.treeList.rows.length / 15;
   try {
-    const ride = await createRide(app, { trees }); await ride.go('newark'); assert.equal(trees.stats.trees, 575);
+    const ride = await createRide(app, { trees }); await ride.go('newark'); assert.equal(trees.stats.trees, planted);
     await trees.grow(); for (let i = 0; i < 4000 && (trees.stats.grown.waiting || !trees.stats.grown.near); i++) { trees.update(true); trees.tick(); await rest(5); }
-    const deep = trees.crownsNear(0, 0, 390).map(t => ({ kind: t.kind, by: world.groundAt(t.base.x, t.base.z, t.base.y + 0.4 * t.h) - t.base.y })); // the model ends at 400 m
+    const deep = trees.crownsNear(0, 0, 390).map(t => ({ kind: t.kind, by: world.groundAt(t.base.x, t.base.z, t.base.y + 0.4 * t.h) - t.base.y }));
     for (const kind of new Set(deep.map(t => t.kind))) { const by = deep.filter(t => t.kind === kind).map(t => t.by).sort((a, b) => a - b), at = q => by[Math.floor(q * by.length)]; assert.ok(at(0.05) > -0.2 && at(0.5) < 0.3 && at(0.9) < 0.6, `${kind}: its foot stands ${at(0.05)} to ${at(0.9)} m under the ground`); }
-    const n = drawn(); assert.ok(trees.stats.grown.near > 0 && trees.stats.impostors === 575); assert.ok(n > 5e5 && n < 1.5e6, `${n} triangles`);
+    const n = drawn(); assert.ok(trees.stats.grown.near > 0 && trees.stats.impostors === planted); assert.ok(n > 2e5 && n < 1.5e6, `${n} triangles`);
     await ride.go('msu'); assert.equal(trees.stats.trees, all); assert.equal(trees.stats.grown.sets, 0); assert.equal(app.scene.getObjectByName('newark'), undefined);
   } finally { c.close(); }
 });

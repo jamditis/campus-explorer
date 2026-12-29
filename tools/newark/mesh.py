@@ -1,0 +1,206 @@
+"""Triangles by material and place, and a glTF binary of them. Pure: no numpy, no shapely.
+
+Model metres: x east, y north, z up (NAVD88). The file is y up, with z = -y, as every tile of the
+viewer. A material is (category, name, colour): the category (`cat` in the extras) tells the
+viewer which texture to draw (look.js CATS), so the file holds no pictures and no texture
+coordinates. Materials whose name starts with a kind of SHARED are one material in the file, with
+the colour on the points: a city of a hundred wall colours is then a few draws for each cell. The
+street is one of them: its lines and crossings are paint in the asphalt itself (AGENTS.md rule 7).
+"""
+
+import json
+import math
+import struct
+from contextlib import contextmanager
+
+
+def _hex(c):
+    """sRGB '#rrggbb' as linear RGB."""
+    v = [int(c[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    return [x / 12.92 if x <= 0.04045 else ((x + 0.055) / 1.055) ** 2.4 for x in v]
+
+
+ROUGH = {"glass": 0.1, "metal": 0.5, "stone": 0.8}
+
+
+# `kind_...` in a material's name -> its name in the file; `_painted_`: viewer/tone.js hasOwnPaint
+SHARED = {
+    "wall": "wall_{}",
+    "trim": "trim_{}",
+    "roof": "roof_{}",
+    "painted": "SW_{}_painted_newark",
+}
+# the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint
+ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99a2e"}
+
+
+class Mesh:
+    """Faces in cells of `cell` metres, so that the viewer can leave out what is not in view."""
+
+    def __init__(self, cell=200.0):
+        self.cell, self.parts, self.own, self.guess = cell, {}, None, None
+
+    def named(self, name, extras=None):
+        """What is added next is a node of its own with this name (None: no longer)."""
+        self.own = name and (name, json.dumps(extras or {}, sort_keys=True))
+
+    @contextmanager
+    def inferred(self, which=lambda mat: True):
+        """What is added inside is a guess, or only what `which` says of its material: it goes in
+        nodes of its own, with UNVERIFIED in their names."""
+        old, self.guess = self.guess, lambda mat: which(mat) or bool(old and old(mat))
+        try:
+            yield
+        finally:
+            self.guess = old
+
+    def _part(self, mat, x, y):
+        guess = bool(self.guess and self.guess(mat))
+        key = (mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own, guess)
+        return self.parts.setdefault(key, ([], [], []))
+
+    def poly(self, pts, mat):
+        """A flat convex face, anticlockwise from outside."""
+        n = normal(pts)
+        if n is None:
+            return
+        pos, nrm, idx = self._part(mat, pts[0][0], pts[0][1])
+        k = len(pos)
+        pos.extend(pts)
+        nrm.extend([n] * len(pts))
+        for i in range(1, len(pts) - 1):
+            idx.extend((k, k + i, k + i + 1))
+
+    def tris(self, pts, faces, mat, normals=None):
+        """Triangles that share points, with a normal for each point (up when none is given)."""
+        if not faces:
+            return
+        c = faces[0][0]
+        pos, nrm, idx = self._part(mat, pts[c][0], pts[c][1])
+        k = len(pos)
+        pos.extend(pts)
+        nrm.extend(normals or [(0.0, 0.0, 1.0)] * len(pts))
+        for f in faces:
+            idx.extend(k + i for i in f)
+
+    def box(self, c, ux, half, z0, z1, mat, bottom=False, top=True):
+        """An upright box round `c`, its length along the unit vector `ux`; `half`: half its
+        length and half its width."""
+        vx = (-ux[1], ux[0])
+        ring = [
+            (
+                c[0] + ux[0] * half[0] * s + vx[0] * half[1] * t,
+                c[1] + ux[1] * half[0] * s + vx[1] * half[1] * t,
+            )
+            for s, t in ((-1, -1), (1, -1), (1, 1), (-1, 1))
+        ]
+        self.prism(ring, z0, z1, mat, bottom=bottom, top=top)
+
+    def prism(self, ring, z0, z1, mat, bottom=False, top=True):
+        """Walls, top and bottom of a convex ring (anticlockwise)."""
+        n = len(ring)
+        for i in range(n):
+            a, b = ring[i], ring[(i + 1) % n]
+            self.poly([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], mat)
+        if top:
+            self.poly([(*p, z1) for p in ring], mat)
+        if bottom:
+            self.poly([(*p, z0) for p in reversed(ring)], mat)
+
+    def triangles(self):
+        return sum(len(p[2]) for p in self.parts.values()) // 3
+
+
+def normal(pts):
+    """The unit normal of a flat face (Newell), None for one without area."""
+    x = y = z = 0.0
+    for (ax, ay, az), (bx, by, bz) in zip(pts, [*pts[1:], pts[0]], strict=True):
+        x += (ay - by) * (az + bz)
+        y += (az - bz) * (ax + bx)
+        z += (ax - bx) * (ay + by)
+    length = math.sqrt(x * x + y * y + z * z)
+    return None if length < 1e-9 else (x / length, y / length, z / length)
+
+
+def write_glb(mesh, path, scene_extras=None, about=""):
+    """One mesh for each material and cell; positions as floats (the packing step makes them
+    small)."""
+    mats, mat_i, meshes, nodes, acc, views, blob = [], {}, [], [], [], [], bytearray()
+
+    def put(data, target, count, kind, comp, lo=None, hi=None):
+        while len(blob) % 4:
+            blob.append(0)
+        views.append(
+            {"buffer": 0, "byteOffset": len(blob), "byteLength": len(data), "target": target}
+        )
+        blob.extend(data)
+        a = {"bufferView": len(views) - 1, "componentType": comp, "count": count, "type": kind}
+        if lo:
+            a |= {"min": lo, "max": hi}
+        acc.append(a)
+        return len(acc) - 1
+
+    joined = {}
+    for ((cat, name, colour), i, j, own, guess), (pos, nrm, idx) in sorted(
+        mesh.parts.items(), key=lambda e: (e[0][:3], e[0][3] or (), e[0][4])
+    ):
+        kind = name.split("_")[0]
+        key = (cat, SHARED[kind].format(cat), None) if kind in SHARED else (cat, name, colour)
+        if own:
+            i = j = 0
+        ps, ns, cs, ix = joined.setdefault((key, i, j, own, guess), ([], [], [], []))
+        ix.extend(k + len(ps) for k in idx)
+        ps.extend(pos)
+        ns.extend(nrm)
+        if kind in SHARED:
+            cs.extend([(*(round(65535 * v) for v in _hex(colour)), 65535)] * len(pos))
+    for (mat, i, j, own, guess), (pos, nrm, cols, idx) in joined.items():
+        cat, name, colour = mat
+        if mat not in mat_i:
+            mat_i[mat] = len(mats)
+            extras = {"cat": cat} | ({"glass": True} if cat == "glass" else {})
+            base = [round(v, 4) for v in _hex(colour)] if colour else [1, 1, 1]
+            pbr = {"baseColorFactor": [*base, 1], "metallicFactor": 0}
+            pbr["roughnessFactor"] = ROUGH.get(cat, 0.9)
+            mats.append({"name": name, "extras": extras, "pbrMetallicRoughness": pbr})
+        p = [(x, z, -y) for x, y, z in pos]
+        lo, hi = [min(v[k] for v in p) for k in range(3)], [max(v[k] for v in p) for k in range(3)]
+        flat = [v for q in p for v in q]
+        n = [v for x, y, z in nrm for v in (x, z, -y)]
+        f32 = [struct.unpack("<f", struct.pack("<f", v))[0] for v in (*lo, *hi)]
+        at = {
+            "POSITION": put(struct.pack(f"<{len(flat)}f", *flat), 34962, len(p), "VEC3", 5126,
+                            f32[:3], f32[3:]),
+            "NORMAL": put(struct.pack(f"<{len(n)}f", *n), 34962, len(p), "VEC3", 5126),
+        }  # fmt: skip
+        if cols:
+            c = [v for q in cols for v in q]
+            at["COLOR_0"] = put(struct.pack(f"<{len(c)}H", *c), 34962, len(p), "VEC4", 5123)
+            acc[at["COLOR_0"]]["normalized"] = True
+        index = put(struct.pack(f"<{len(idx)}I", *idx), 34963, len(idx), "SCALAR", 5125)
+        meshes.append({"primitives": [{"attributes": at, "indices": index,
+                                       "material": mat_i[mat]}]})  # fmt: skip
+        label = f"{name}_UNVERIFIED" if guess else name
+        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"NW_{label}_{i}_{j}"}
+        if own and own[1] != "{}":
+            node["extras"] = json.loads(own[1])
+        nodes.append(node)
+    scene = {"nodes": list(range(len(nodes)))} | ({"extras": scene_extras} if scene_extras else {})
+    gltf = {
+        "asset": {"version": "2.0", "generator": about},
+        "scene": 0,
+        "scenes": [scene],
+        "nodes": nodes,
+        "meshes": meshes,
+        "materials": mats,
+        "accessors": acc,
+        "bufferViews": views,
+        "buffers": [{"byteLength": len(blob)}],
+    }
+    head = json.dumps(gltf, separators=(",", ":")).encode()
+    head += b" " * (-len(head) % 4)
+    blob.extend(b"\0" * (-len(blob) % 4))
+    with open(path, "wb") as f:
+        f.write(struct.pack("<4sII", b"glTF", 2, 28 + len(head) + len(blob)))
+        f.write(struct.pack("<I4s", len(head), b"JSON") + head)
+        f.write(struct.pack("<I4s", len(blob), b"BIN\0") + blob)

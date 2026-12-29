@@ -1,44 +1,41 @@
 // The cutscenes of the ride (viewer/ride-scenes.js) against the ordinary weekday's trains: a real train of the plan is
-// alone in each, it does what the scene is about, and the camera keeps clear of it.
+// alone in each (in Newark the one train of ride-math.js), it leaves, and the camera keeps clear of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
-import { STOPS } from '../viewer/ride-math.js';
+import { STOPS, newarkTrain } from '../viewer/ride-math.js';
 import { parseTracks, planDay, trainsOn, consist, carPose, pointAt } from '../viewer/trains-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url)));
-const tracks = parseTracks(read('tracks')), plan = planDay(read('service').timetables[0], tracks), { cars } = consist();
-const each = f => { for (const stop of Object.keys(STOPS)) for (const what of ['leave', 'come']) f(SCENES[stop][what], `${what} ${stop}`, what, stop); };
+const newark = read('newark'), tracks = parseTracks(read('tracks'));
+tracks.routes.newark = parseTracks({ routes: { newark: { points: newark.track.flat() } } }).routes.newark;
+const plan = planDay(read('service').timetables[0], tracks), { cars } = consist();
+const each = f => { for (const from of Object.keys(SCENES)) f(SCENES[from], from); };
 /** The one train of `shot`, `t` seconds into it, where its cars are, and the camera. */
 function look(shot, t) {
-  const on = trainsOn(plan, sceneAt(plan, shot) + t); assert.equal(on.length, 1, `${on.length} trains on the line`);
+  const on = shot.stop === 'newark' ? [newarkTrain(newark.stand, shot.t + t)] : trainsOn(plan, sceneAt(plan, shot) + t); assert.equal(on.length, 1, `${on.length} trains on the line`);
   const [train] = on, route = tracks.routes[train.route], at = along => pointAt(route, train.s + along, []);
   return { train, cars: cars.map(c => carPose(route, train.s, c, {})), cam: scenePose(shot, t, at) };
 }
 const away = ({ x, z }, [cx, , cz]) => Math.hypot(x - cx, z - cz);
 
-test('each stop has a train that leaves for Newark and one that comes from there, on the track that its scene names', () => {
-  each((shots, name, what, stop) => {
-    assert.ok(shots.length >= 1, name);
+test('each stop, and Newark, has a train that leaves on the track that its scene names', () => {
+  assert.deepEqual(Object.keys(SCENES), [...Object.keys(STOPS), 'newark']);
+  each((shots, name) => {
     for (const s of shots) {
-      const run = sceneRun(plan, s); assert.equal(run.route, s.route, name); assert.ok(run.stops.some(p => p.name === stop), name);
-      assert.equal(run.dir, what === 'leave' ? 'east' : 'west', name);
+      if (name !== 'newark') { const run = sceneRun(plan, s); assert.deepEqual([run.route, run.dir], [s.route, 'east'], name); assert.ok(run.stops.some(p => p.name === name), name); }
       for (let t = 0; t <= s.seconds; t += 0.5) look(s, t); // alone from the first picture to the last
     }
-    const long = shots.reduce((n, s) => n + s.seconds, 0); assert.ok(long <= (what === 'leave' ? 15 : 10), `${name} lasts ${long} s`);
+    const long = shots.reduce((n, s) => n + s.seconds, 0); assert.ok(long <= 15, `${name} lasts ${long} s`);
   });
 });
 
-test('the train that leaves stands at first and is away at the end; the one that comes gets nearer and slows down', () => {
-  each((shots, name, what) => {
-    const first = look(shots[0], 0), end = look(shots.at(-1), shots.at(-1).seconds), near = f => Math.min(...f.cars.map(c => away(c, f.cam.position)));
-    if (what === 'leave') {
-      assert.equal(first.train.speed, 0, name); assert.ok(end.train.speed > 8, `${name}: ${end.train.speed} m/s`);
-      const start = look(shots.at(-1), 0); assert.ok(Math.max(...end.cars.map(c => away(c, end.cam.position))) > Math.max(...start.cars.map(c => away(c, start.cam.position))) + 40, `${name}: it goes off into the distance`);
-    } else {
-      const middle = f => away(f.cars[3], f.cam.position); assert.ok(middle(end) < middle(first) - 40 || near(end) < 12, name); assert.ok(end.train.speed < first.train.speed && end.train.speed > 0.5, `${name}: still rolling when the picture goes`);
-    }
+test('the train stands at first and is away at the end', () => {
+  each((shots, name) => {
+    const first = look(shots[0], 0), start = look(shots.at(-1), 0), end = look(shots.at(-1), shots.at(-1).seconds), far = f => Math.max(...f.cars.map(c => away(c, f.cam.position)));
+    assert.equal(first.train.speed, 0, name); assert.ok(end.train.speed > 8, `${name}: ${end.train.speed} m/s`);
+    assert.ok(far(end) > far(start) + 40, `${name}: it goes off into the distance`);
   });
 });
 

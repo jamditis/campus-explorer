@@ -62,6 +62,13 @@ test('a walker sent to a building far off, whose tiles are not in yet, stands ou
   assert.equal(await player.teleport(100, 0, null, { outside: () => null }), true); assert.equal(player.position.x, 100); // nothing to go round
 });
 
+test('back to the start: only the start itself has a known height, home and the middle take the ground that is there', async () => {
+  const { app, player } = await start('walk'); app.home = new THREE.Vector3(40, 0, 40); app.world.groundAt = (x, z, from) => (from === null || from >= 100 ? 100 : null); // ground at 100 m
+  assert.equal(await player.respawn(), true); assert.deepEqual([player.position.x, Math.round(player.position.y), player.position.z], [40, 100, 40]);
+  app.spawn = () => ({ x: 7, y: 100.3, z: 7, face: { x: 0, z: 0 } }); app.world.groundAt = (x, z, from) => (from === null ? 109 : 100); // a roof over the platform
+  assert.equal(await player.respawn(), true); assert.equal(Math.round(player.position.y), 100);
+});
+
 test('a walk to another place in the meantime ends the first one, also between the building and the ground outside it', async () => {
   const { app, player } = await start('walk'); let warmed = 0, second = null; app.world.warm = async () => { if (++warmed === 2) second = player.teleport(5, 5); };
   assert.equal(await player.teleport(900, 0, null, { outside: () => ({ x: 930, z: 0 }) }), null); assert.equal(await second, true); assert.deepEqual([player.position.x, player.position.z], [5, 5]);

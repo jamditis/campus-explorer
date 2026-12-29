@@ -1,0 +1,110 @@
+"""What a building of the plan looks like: by the table of known ones (looks.json), else a usual
+look for its height and use, chosen by its number so that it is the same in every build
+(UNVERIFIED). Pure."""
+
+import zlib
+
+ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
+SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
+CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
+       "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
+       "stucco": "plaster"}  # fmt: skip
+KINDS = {
+    "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
+                           cornice=(0.6, 0.4), bands=False),
+                walls=[("brick", "#8a4a3a"), ("brick", "#a4624a"), ("stucco", "#c9bda6"),
+                       ("brownstone", "#7a5644")]),
+    "shop": dict(style=dict(bay=2.7, win=(1.25, 1.9), storey=3.7, cornice=(0.8, 0.5)),
+                 walls=[("brick", "#9a5140"), ("brick", "#b98d63"), ("limestone", "#cbbfa8"),
+                        ("brick", "#7e3f35"), ("stucco", "#d6cdbb")]),
+    "loft": dict(style=dict(bay=4.6, win=(1.45, 2.1), group=2, storey=4.0, pier=(0.7, 0.22),
+                            cornice=(1.0, 0.6), bands=True),
+                 walls=[("brick", "#a8765a"), ("limestone", "#cfc4ae"), ("brick", "#8c4c3c"),
+                        ("terracotta", "#d8cfbd")]),
+    "tower": dict(style=dict(bay=3.4, win=(1.2, 1.9), storey=3.8, pier=(0.6, 0.3),
+                             cornice=(1.4, 0.7)),
+                  walls=[("limestone", "#cdc3b0"), ("brick", "#b79a7a"), ("concrete", "#b9b4a8")]),
+    "office": dict(style=dict(bay=3.0, win=(2.6, 1.9), storey=3.9, sill=0.95, glazing="pane",
+                              cornice=None, shop=False),
+                   walls=[("concrete", "#b4afa5"), ("brick", "#9c8468")]),
+    "glass": dict(style=dict(bay=1.6, storey=3.9, curtain=True, cornice=None, shop=False,
+                             parapet=1.2),
+                  walls=[("glass", "#5d6b73")]),
+    "garage": dict(style=dict(bay=8.5, win=(7.6, 1.5), storey=3.1, sill=1.15, glazing="pane",
+                              cornice=None, shop=False, reveal=0.5, parapet=1.1),
+                   walls=[("concrete", "#b7b2a7"), ("brick", "#a58a6d")]),
+    "plain": dict(style=dict(bay=6.0, win=(1.6, 1.2), storey=4.2, sill=1.6, glazing="pane",
+                             cornice=None, shop=False),
+                  walls=[("brick", "#93705a"), ("concrete", "#aaa69c"), ("metal", "#9aa0a2")]),
+    "church": dict(style=dict(bay=4.4, win=(1.5, 5.0), storey=9.0, sill=2.2, arch=True, base=9.0,
+                              glazing="grid", cornice=None, shop=False, parapet=0.3),
+                   walls=[("brownstone", "#6f4f42")]),
+}  # fmt: skip
+PLANT = dict(bay=50, shop=False, cornice=None, parapet=0.0, win=(0, 0))
+
+
+def muted(colour, k=0.38):
+    """A brick's colour as the viewer needs it: its light and its brick texture add red."""
+    v = [int(colour[i : i + 2], 16) for i in (1, 3, 5)]
+    y = 0.3 * v[0] + 0.59 * v[1] + 0.11 * v[2]
+    return "#" + "".join(f"{min(255, round((c + (y - c) * k) * 1.04)):02x}" for c in v)
+
+
+def material(kind, colour):
+    colour = muted(colour) if kind in ("brick", "brownstone") else colour
+    return (CAT[kind], f"wall_{kind}_{colour[1:]}", colour)
+
+
+def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
+    w = material(wall, colour)
+    return {"wall": w, "base": material(*base) if base else w,
+            "trim": ("concrete", "trim_" + trim[1:], trim),
+            "frame": ("metal", "trim_" + frame[1:], frame),
+            "sign": ("metal", "trim_" + sign[1:], sign),
+            "glass": ("glass", "window", "#2b3640")}  # fmt: skip
+
+
+PLANT_MATS = mats("metal", "#8f9292", "#8f9292", "#8f9292")
+
+
+def kind_of(high, area, use):
+    """The usual kind for a height in metres, an outline in square metres and a use."""
+    if use in ("parking", "garage"):
+        return "garage"
+    if use in ("house", "terrace", "detached", "semidetached_house") and high < 16:
+        return "row"
+    if use in ("industrial", "warehouse", "service", "garages", "shed"):
+        return "plain"
+    if high < 6 and area < 700:
+        return "shop"
+    if high < 13:
+        return "shop" if area < 900 else "plain"
+    if high < 34:
+        return "loft" if area < 6000 else "office"
+    return "tower"
+
+
+def of(b, known):
+    """The look of one building: {kind, style, mats, roof, floors, top}."""
+    ring = b["body"][0][0]
+    area = abs(sum(p[0] * q[1] - q[0] * p[1]
+                   for p, q in zip(ring, [*ring[1:], ring[0]], strict=True))) / 2  # fmt: skip
+    top = max((t for _, t in b["body"] if t is not None), default=b["low"] + 7)
+    h = zlib.crc32(b["id"].encode())
+    known = known or {}
+    kind = known.get("kind") or kind_of(top - b["low"], area, b.get("use", "yes"))
+    k = KINDS[kind]
+    wall, colour = known.get("wall") or k["walls"][h % len(k["walls"])]
+    out = dict(kind=kind, style=k["style"] | known.get("style", {}),
+               mats=mats(wall, colour, known.get("trim", "#bdb5a4"),
+                         known.get("sign", SIGNS[h // 7 % len(SIGNS)]),
+                         known.get("frame", "#3a3d40"), known.get("base")),
+               roof=("concrete", "roof_" + (r := known.get("roof", ROOFS[h // 3 % len(ROOFS)]))[1:],
+                     r))  # fmt: skip
+    if b.get("floors", "").isdigit():
+        out["floors"] = int(b["floors"])
+    if known.get("floors"):
+        out["floors"] = known["floors"]
+    if known.get("top"):
+        out["top"] = known["top"]
+    return out
