@@ -85,11 +85,17 @@ export async function createRide(app, { away }) {
     const t = riding || app.away ? null : standing();
     if (!t) return;
     const { mode } = app.state, { x, y, z } = app.player.position, eye = app.camera.position.clone(), turn = app.camera.quaternion.clone(), aim = app.controls.target.clone();
+    /** Back to where the visitor boarded: the place did not load. */
+    const stay = async () => {
+      app.camera.position.copy(eye); app.camera.quaternion.copy(turn); app.controls.target.copy(aim);
+      if (mode === 'walk') await app.setMode('walk', { at: { x, y, z } });
+    };
     await trip(async () => {
       app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
       if (to === 'Bloomfield') { // it covers the page itself, and brings the visitor back here if it does not load
         await film.cover(); await film.play(SCENES[t.at], to);
-        await app.toBloomfield({ arrive: true, from: { mode, eye, look: turn, aim, at: { x, y, z } } }); return;
+        if (!await app.toBloomfield({ arrive: true, from: { mode, eye, look: turn, aim, at: { x, y, z } } })) { await stay(); await film.end(); }
+        return;
       }
       const load = loadNewark(); load.catch(() => {}); // told below, after the scene
       await film.cover(); await film.play(SCENES[t.at], 'Newark');
@@ -99,10 +105,7 @@ export async function createRide(app, { away }) {
       } catch (e) {
         console.warn(e); app.toast('The train did not leave. Try again.');
         if (app.away) { leaveNewark(STOPS[t.at]); await away.land(STOPS[t.at]); }
-        else {
-          app.camera.position.copy(eye); app.camera.quaternion.copy(turn); app.controls.target.copy(aim);
-          if (mode === 'walk') await app.setMode('walk', { at: { x, y, z } });
-        }
+        else await stay();
       } finally { await film.end(); }
     });
   }

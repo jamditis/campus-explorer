@@ -30,9 +30,10 @@ test('a train never jumps between two seconds', () => {
   for (const r of plan) for (let t = r.t0; t < r.t1 - 1; t++) assert.ok(Math.abs(trainsOn([r], t + 1)[0].s - trainsOn([r], t)[0].s) < 25);
 });
 
-test('no two trains are on the same track within a train of each other', () => {
-  for (let t = 4 * 3600; t < 26 * 3600; t += 10) {
-    const on = trainsOn(plan, t);
+test('no two trains are on the same track within a train of each other, also when some are late', () => {
+  const late = [10, 20, 45].map(min => planTown(day, tracks, Object.fromEntries(plan.filter((_, i) => i % 3 === 0).map(r => [r.train, { late: min * 60 }]))));
+  for (const runs of [plan, planTown(day, tracks, { 208: { late: 600 } }), ...late]) for (let t = 4 * 3600; t < 26 * 3600; t += 10) {
+    const on = trainsOn(runs, t);
     for (const a of on) for (const b of on) if (a !== b && a.route === b.route) assert.ok(Math.abs(a.s - b.s) > 220, `${a.train} ${b.train} ${t}`);
   }
 });

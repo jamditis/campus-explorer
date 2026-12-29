@@ -24,6 +24,8 @@ export function createBloomfield(app, { away }) {
     scene.name = file.replace('.glb', ''); return scene;
   }
 
+  app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains.visit(line); }); // they came after the visitor
+
   /** From the campus to the town; `arrive`: by train, onto the platform; `from`: the view to come back to, if not the one now. */
   async function go({ arrive = false, from = null } = {}) {
     if (busy || app.away) return;

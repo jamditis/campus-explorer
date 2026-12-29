@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import worker, { LiveTrains } from '../tools/live-trains/worker.js';
 import { readFeed } from '../tools/live-trains/njtransit.js';
+import { SCHEDULE } from '../tools/live-trains/schedule.js';
 
 const sample = name => new Uint8Array(readFileSync(new URL(`live-trains/${name}.pb`, import.meta.url)));
 const MORNING = Date.parse('2026-12-28T13:05:25Z'), S = 1000, MIN = 60 * S;
@@ -60,6 +61,15 @@ test('the answer has the fixed format, with the trains of the sample', async t =
     train('6214', 240), train('6213', 0), train('6210', 1800), train('0212', -60), train('6215', 150), train('6227', 600),
     train('6216', 0, true), train('6219', 0, true), // 6219 skips this stop and all after it
   ] });
+});
+test('a train that stops at Bloomfield and never at the campus is in the answer, by its own time there', () => {
+  const varint = n => { const b = []; do { b.push(n % 128 + (n > 127 ? 128 : 0)); n = Math.floor(n / 128); } while (n); return b; };
+  const put = (field, v) => (typeof v === 'number' ? [...varint(field * 8), ...varint(v)] : [...varint(field * 8 + 2), ...varint(v.length), ...v]), text = s => [...Buffer.from(s)];
+  const now = Date.parse('2027-01-09T14:00:00Z'), train = '0514'; // a Saturday
+  const stop = id => put(2, [...put(4, text(id)), ...put(3, put(1, 240))]), trip = more => put(1, [...put(3, text('20270109')), ...more]);
+  const feed = update => new Uint8Array([...put(1, put(3, now / 1000)), ...put(2, [...put(1, text(train)), ...put(3, update)])]), read = update => readFeed(feed(update), now).trains;
+  assert.ok(SCHEDULE[train]); assert.deepEqual(read([...trip([]), ...stop('50'), ...stop('19')]), [{ train, day: '20270109', late: 240, cancelled: false }]);
+  assert.deepEqual(read(trip(put(4, 3))), [{ train, day: '20270109', late: 0, cancelled: true }]); assert.deepEqual(read([...trip([]), ...stop('50')]), []);
 });
 test('a train after midnight has the day before', () => {
   assert.deepEqual(readFeed(sample('midnight'), Date.parse('2026-12-29T05:36:05Z')).trains, [
