@@ -57,8 +57,8 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #panel-body>.row button svg,.tools-main button svg{flex:none;opacity:.85}
 #load-rest{width:100%;min-height:36px;font-size:13px;margin-top:6px;font-variant-numeric:tabular-nums}
 #trains-row{margin-top:8px}#trains-row[hidden]{display:none}
-#trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;align-items:center;gap:4px;font-size:13px}
-#trains-watch button{flex:1 1 auto;min-height:36px;padding:0 4px;font-size:13px;white-space:nowrap}
+#trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}#trains-watch-name{flex:0 0 100%}
+#trains-watch button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
 #more,#sky{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}#sky+#more{margin-top:4px}
 #more>summary,#sky>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
 #more>summary::-webkit-details-marker,#sky>summary::-webkit-details-marker{display:none}
