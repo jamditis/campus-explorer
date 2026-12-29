@@ -1,9 +1,10 @@
 """Capitals drawn as strokes, for lettering inlaid in paving or fixed to a wall: no font file, the
 same shapes in every build. Pure, tested in tests/py/test_letters.py.
 
-A text becomes flat four-cornered pieces in its own plane: x along the line with 0 at its middle, y
-up from the letters' feet, in metres. `placer` lays that plane on the ground, straight or bent round
-a circle. The letters follow a thin geometric face (Futura and its kin): round G and U, a pointed M.
+A text (capitals, and a sign's wheelchair and arrow) becomes flat four-cornered pieces in its own
+plane: x along the line with 0 at its middle, y up from the letters' feet, in metres. `placer` lays
+that plane on the ground, straight or bent round a circle. The letters follow a thin geometric face
+(Futura and its kin): round G and U, a pointed M.
 """
 
 import math
@@ -56,6 +57,13 @@ GLYPHS = {
     ".": (T, [[(H, 0), (H, T)]]),
     "X": (0.7, [[(0.07, 0), (0.63, 1)], [(0.63, 0), (0.07, 1)]]),
     "Y": (0.76, [[(0.38, 0), (0.38, 0.46)], [(0.38, 0.4), (0.07, 1)], [(0.38, 0.4), (0.69, 1)]]),
+    # the wheelchair and the arrow of a sign
+    "\u267f": (0.86, [_arc(0.32, 0.9, 0.1 - H, 0, 360), [(0.33, 0.76), (0.35, 0.36)],
+                  [(0.35, 0.56), (0.6, 0.56)], [(0.35, 0.36), (0.66, 0.36)],
+                  [(0.62, 0.4), (0.74, 0.08)], [(0.7, 0.1), (0.86, 0.14)],
+                  _arc(0.3, 0.3, 0.3 - H, 125, 345)]),
+    "\u2192": (2.3, [[(0, 0.44), (2.1, 0.44)], [(0, 0.56), (2.1, 0.56)],
+                 [(1.7, 0.955), (2.26, 0.5)], [(1.7, 0.045), (2.26, 0.5)]]),
 }  # fmt: skip
 
 

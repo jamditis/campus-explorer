@@ -342,12 +342,14 @@ def _flag(b, P, top, kind, length):
             piece([rim[1][k], rim[1][k + 1], rim[0][k + 1], rim[0][k]], "white", 0.005)
 
 
-def flagpole(name, at, angle, height=10.0, *, flags=("us",), unverified=True):
-    """A dark tapered flagpole with a ball on top and its `flags` one under the other, all blowing
-    the way of `angle`: `us`, `nj` (New Jersey), `msu` (the university's white flag) or `seal` (its
-    red one with the round seal)."""
+def flagpole(name, at, angle, height=10.0, *, flags=("us",), colour=None, unverified=True):
+    """A tapered flagpole, dark or in its own `colour`, with a ball on top and its `flags` one under
+    the other, all blowing the way of `angle`: `us`, `nj` (New Jersey), `msu` (the university's
+    white flag) or `seal` (its red one with the round seal)."""
     b, P, H = kit.Builder(_name(name, unverified)), kit.placer(at, angle), height
     pole = kit.mat("metal", "flagpole_bronze", kit.srgb("#3a322c"), rough=0.4, metal=0.5)
+    if colour:
+        pole = kit.mat("metal", f"flagpole_{colour[1:]}", kit.srgb(colour), rough=0.45)
     shaft = ((0.16, -0.05), (0.16, 0.05), (0.085, 0.12), (0.08, H * 0.4), (0.045, H - 0.1))
     _lathe(b, at, shaft, pole, sides=10)
     ball = (
@@ -453,7 +455,7 @@ KINDS = {
     "strap_bench": (strap_bench, ("length",)),
     "directory": (directory, ("height", "width")),
     "blue_light": (blue_light, ("height",)),
-    "flagpole": (flagpole, ("height", "flags")),
+    "flagpole": (flagpole, ("height", "flags", "colour")),
     "table_chairs": (table_chairs, ("chairs", "umbrella")),
     "game_table": (game_table, ()),
     "string_lights": (string_lights, ("height", "sag", "step", "posts")),

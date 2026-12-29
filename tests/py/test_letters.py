@@ -33,6 +33,12 @@ class Letters(unittest.TestCase):
                 self.assertEqual(len(ring), 4)
                 self.assertGreater(geom.area(ring), 0, msg=c)
 
+    def test_the_marks_of_a_sign_to_an_entrance(self):
+        head = max(p[1] for ring in letters.pieces("\u267f", 1.0) for p in ring)
+        self.assertAlmostEqual(head, 1, delta=0.02)
+        tip = max(p for ring in letters.pieces("\u2192", 1.0) for p in ring)
+        self.assertAlmostEqual(tip[1], 0.5, delta=0.15)
+
     def test_a_line_reads_from_left_to_right_and_stands_in_its_middle(self):
         x0, x1, y0, y1 = box(letters.pieces("KASSER THEATER", 0.6))
         self.assertAlmostEqual(x0, -x1, delta=0.02)

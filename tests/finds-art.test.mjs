@@ -6,6 +6,7 @@ import { readFileSync } from 'node:fs';
 register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three');
 const { createArt } = await import('../viewer/finds-art.js');
+const { rockCoat } = await import('../viewer/finds-math.js');
 const { rocks } = JSON.parse(readFileSync(new URL('../viewer/finds.json', import.meta.url), 'utf8')).art;
 
 /** The rocks' meshes on the ground `height(x, z)`. */
@@ -32,4 +33,15 @@ test('no rock floats over a slope: all round its outline its skin goes into the 
     assert.equal(under.size, 12, `rock ${rock.id} at a slope of ${steep}: ${[...under].sort()}`);
     assert.ok(top > 0.2, `rock ${rock.id} at a slope of ${steep} shows ${top.toFixed(2)} m`);
   }
+});
+
+test('a rock with several coats shows each of them in patches, the same on every visit', () => {
+  const share = [0, 0, 0, 0], N = 4000;
+  for (let i = 0; i < N; i++) { // points spread over the half above the ground
+    const y = (i + 0.5) / N, a = i * 2.39996, r = Math.sqrt(1 - y * y), k = rockCoat(247, [r * Math.cos(a), y, r * Math.sin(a)], 4);
+    share[k]++;
+  }
+  for (const n of share) assert.ok(n / N > 0.08 && n / N < 0.55, `shares ${share.map(n => (n / N).toFixed(2))}`);
+  assert.equal(rockCoat(247, [0.3, 0.6, 0.2], 4), rockCoat(247, [0.3, 0.6, 0.2], 4));
+  assert.equal(rockCoat(3, [0.3, 0.6, 0.2], 1), 0);
 });

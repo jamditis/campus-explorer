@@ -122,6 +122,18 @@ export function rockPaint(id, [x, y, z], up) {
   return soft(0.04, 0.16, up + rough * 0.16) * (1 - soft(0.24, 0.34, rough) * 0.85);
 }
 
+/** Which of its `n` coats of paint shows at the point [x, y, z] of a rock (y up, as a share of its height): each student's coat covers a patch with a ragged edge. */
+export function rockCoat(id, [x, y, z], n) {
+  if (n < 2) return 0;
+  const from = seeded(id * 104729 + 7)() * 7; let best = 0, low = Infinity;
+  for (let k = 0; k < n; k++) { // every second coat low, the others over the shoulder and the top
+    const up = k % 2 ? 0.8 : 0.3, turn = from + k * 2 * Math.PI / n, out = k % 2 ? 0.45 : 0.95;
+    const far = Math.hypot(x - out * Math.cos(turn), (y - up) * 1.2, z - out * Math.sin(turn)) + 0.05 * Math.sin(x * 9 + k) * Math.sin(y * 11 + k * 2) + 0.04 * Math.sin(z * 13 + k * 3);
+    if (far < low) { low = far; best = k; }
+  }
+  return best;
+}
+
 const RED = '#b8402d', GRANITE = '#18181a', CONCRETE = '#b5b1a8', SOCKET = '#3a1a14';
 
 /**
