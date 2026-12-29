@@ -51,7 +51,7 @@
   }
  ],
  "art": {
-  "about": "Art on the lawns that the tiles lack (finds-art.js). The totem's size is the artist's (120 x 34 x 12.5 in); its spot on the lawn west of Dickson Hall is UNVERIFIED, read from published photos (Dickson's brick behind it, Pittser Field's stands to the left). The rocks are the university's Campus Rocks map (Center for Student Involvement) near the Student Center, the Red Hawk Diner, University Hall, Calcia Hall, Science Hall and the Drop In Center; a colour named in a rock's description is used, otherwise the colour is UNVERIFIED (grey when the map lists the rock as unpainted).",
+  "about": "Art on the lawns that the tiles lack (finds-art.js). The totem's size is the artist's (120 x 34 x 12.5 in); its spot on the lawn west of Dickson Hall is UNVERIFIED, read from published photos (Dickson's brick behind it, Pittser Field's stands to the left). The rocks are the university's Campus Rocks map (Center for Student Involvement) near the Student Center, the Red Hawk Diner, University Hall, Calcia Hall, Science Hall and the Drop In Center; a colour named in a rock's description is used, otherwise the colour is UNVERIFIED (grey when the map lists the rock as unpainted). Rock 247 lies where the 2023 LiDAR has it and has the six coats of a photograph of October 2018; which it shows from the north-west; its other side is UNVERIFIED.",
   "sources": [
    "https://carolbrowngoldberg.com/work/sculpture-installations/",
    "https://newjerseyisthebest.com/secret-totem-at-montclair-university/",
@@ -303,10 +303,10 @@
    },
    {
     "id": 247,
-    "x": 25.62,
-    "z": -255.23,
+    "x": 25.85,
+    "z": -254.6,
     "size": "large",
-    "colour": "#ecebe6"
+    "colours": ["#ecebe6", "#96301f", "#3fc79a", "#e6cf2c", "#7a4a96", "#7fb6dc"]
    }
   ]
  }

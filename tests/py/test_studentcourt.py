@@ -93,6 +93,27 @@ class Levels(unittest.TestCase):
         kinds = {p["kind"] for p in self.lay["points"]}
         self.assertFalse(kinds & {"gate", "boulder"}, "the painted rocks are in viewer/finds.json")
 
+    def test_the_three_flagpoles_stand_as_the_aerial_and_the_scan_have_them(self):
+        """The middle pole on its slab, before the two others and as far from the one as from the
+        other; the painted rock (viewer/finds.json) free beside them."""
+        poles = {p["name"]: p["at"] for p in self.lay["points"] if p["kind"] == "flagpole"}
+        self.assertEqual(len(poles), 3)
+        west, middle, east = sorted(poles.values())
+        self.assertAlmostEqual(math.dist(west, middle), math.dist(middle, east), delta=0.4)
+        slab = next(s for s in self.lay["surfaces"] if s["name"] == "sc slab of the flagpole")
+        self.assertTrue(geom.inside(slab["ring"], *middle))
+        rocks = json.loads((ROOT / "viewer/finds.json").read_text())["art"]["rocks"]
+        for r in rocks:
+            for at in poles.values():
+                self.assertGreater(math.dist((r["x"], -r["z"]), at), 1.6, r["id"])
+
+    def test_the_sign_to_the_level_entrance_stands_beside_the_planter(self):
+        sign = next(p for p in self.lay["points"] if p["kind"] == "post_sign")
+        name = "sc end planter wall foot opening"
+        ring = next(s["ring"] for s in self.lay["surfaces"] if s["name"] == name)
+        self.assertFalse(geom.inside(ring, *sign["at"]))
+        self.assertLess(min(math.dist(sign["at"], p) for p in ring), 0.4)
+
     def test_it_keeps_clear_of_its_neighbours_with_tiles_of_their_own(self):
         own = footprint("studentcourt")
         for area in ("quads", "quadplaza", "scterrace"):

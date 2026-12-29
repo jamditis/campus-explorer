@@ -367,6 +367,12 @@ class Points(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "point 'f': a flag is one of"):
             layout.check_point({"name": "f", "kind": "flagpole", "flags": ["usa"]})
 
+    def test_a_sign_prints_only_lines_it_has_strokes_for(self):
+        sign = {"name": "s", "kind": "post_sign", "lines": [["\u267f", 0.1], ["ENTRANCE", 0.03]]}
+        layout.check_point(sign)
+        with self.assertRaises(ValueError):
+            layout.check_point({**sign, "lines": [["EXIT \u2191", 0.03]]})
+
     def test_a_wire_joins_two_poles_that_exist(self):
         lights = {"name": "walk", "kind": "string_lights", "poles": [[0, 0], [5, 0]]}
         layout.check_point({**lights, "wires": [[0, 1]]})

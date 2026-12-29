@@ -271,11 +271,13 @@ def lettering(name, p, ground):
 
 
 def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1f1ee", word=None,
-              back=False, unverified=True):  # fmt: skip
+              back=False, band=None, lines=None, unverified=True):  # fmt: skip
     """A small sign (a parking rule, a crossing) on one square grey post: the plate is `width` wide
     and `board` high, its top at `height`, and faces `angle`. Two bars stand for its lettering.
     With a `word` the plate has eight sides and the white word across it (a stop sign); with `back`
-    its back is bare metal like the post, for a sign that people see from behind."""
+    its back is bare metal like the post, for a sign that people see from behind. `lines` of
+    [text, height] stand white on the plate instead of the bars, spread over it under a `band` of
+    another colour along its top."""
     b, H = kit.Builder(_name(name, unverified)), height
     plate = kit.mat("sign", f"plate_{colour[1:]}", kit.srgb(colour), rough=0.45)
     _box(b, at, angle, (-0.025, 0.025), (-0.025, 0.025), (-0.05, H - 0.04), _m("galv"))
@@ -298,6 +300,19 @@ def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1
             b.faces(v, [(0, 1, 2, 3)], white)
         return b.finish(weld=0, recalc=False)
     _box(b, at, angle, (0.022, 0.032), (-width / 2, width / 2), (H - board, H), plate)
+    if band:
+        strip = kit.mat("sign", f"plate_{band[1:]}", kit.srgb(band), rough=0.45)
+        _box(b, at, angle, (0.021, 0.033), (-width / 2, width / 2), (H - 0.18 * board, H), strip)
+    if lines:
+        P, top = kit.placer(at, angle), H - (0.18 * board if band else 0)
+        gap = (top - (H - board) - sum(high for _, high in lines)) / (len(lines) + 1)
+        for text, high in lines:  # the reader in front has the line's start left
+            top -= gap + high
+            rings = letters.pieces(text, high)
+            fit = min(1.0, 0.44 * width / max(x for ring in rings for x, _ in ring))
+            for ring in rings:
+                b.faces([P(0.0335, x * fit, top + y) for x, y in ring], [(0, 1, 2, 3)], _m("xbuck"))
+        return b.finish(weld=0, recalc=False)
     for lo, hi, half in ((0.58, 0.76, 0.36), (0.26, 0.38, 0.3)):
         bar = (H - board + lo * board, H - board + hi * board)
         _box(b, at, angle, (0.03, 0.034), (-half * width, half * width), bar, _m("board"))
@@ -466,7 +481,10 @@ def shelter(name, at, angle, length=3.6, width=1.5, height=2.5, *, colour="#2a2b
 KINDS = {
     "equipment_box": (equipment_box, ("length", "width", "height", "colour", "footing")),
     "cover": (cover, ("length", "width", "colour")),
-    "post_sign": (post_sign, ("width", "board", "height", "colour", "word", "back")),
+    "post_sign": (
+        post_sign,
+        ("width", "board", "height", "colour", "word", "back", "band", "lines"),
+    ),
     "hall_sign": (hall_sign, ("width", "board", "clear", "words", "band", "colour")),
     "planter": (planter, ("width", "height", "colour", "square")),
     "hydrant": (hydrant, ("height", "colour")),

@@ -1,9 +1,9 @@
 // Art on the lawns that the campus tiles do not have (viewer/finds.js): Carol Brown Goldberg's
 // Secret Totem by Dickson Hall, and the painted rocks of the "Paint a Campus Rock" tradition by the Student Center and
 // the Red Hawk Diner. Meshes with vertex colours, one for the totem and one per 160 m square of rocks (six draw calls in all),
-// about 39,000 triangles, 720 for a small rock and 1,620 for a larger one.
+// about 46,000 triangles: 720 for a small rock, 1,620 for a larger one, 8,820 for the one with several coats.
 // Data and sources: viewer/finds.json ("art"). Each piece stands on the ground once the tile under it has loaded.
-import { rockPaint, rockPoint, rockRough, rockShape, totemParts } from './finds-math.js';
+import { rockCoat, rockPaint, rockPoint, rockRough, rockShape, totemParts } from './finds-math.js';
 
 export function createArt(app, art) {
   const { THREE } = app;
@@ -72,7 +72,7 @@ export function createArt(app, art) {
     return mesh;
   }
 
-  // ---- the painted rocks: angular boulders set into the ground, each in its one painted colour over the bare stone ----
+  // ---- the painted rocks: angular boulders set into the ground, each in its painted colour, or in several, over the bare stone ----
   const STONE = new THREE.Color('#77736b');
   const skin = (s, to) => { const k = 1 + rockRough(s.id, to); return rockPoint(s, to).at.map(v => v * k); };
   const up = new THREE.Vector3(0, 1, 0), LEAN = 0.4; // radians: how far a rock leans with the slope it lies on
@@ -80,8 +80,8 @@ export function createArt(app, art) {
     const parts = [];
     for (const r of list) {
       const y = ground(r.x, r.z); if (y == null) return null; // wait until every rock has its ground
-      const s = rockShape(r.id, r.size), paint = new THREE.Color(r.colour ?? '#8d8a84'), c = new THREE.Color();
-      const geo = new THREE.IcosahedronGeometry(1, r.size === 'small' ? 5 : 8), p = geo.attributes.position, n = geo.attributes.normal, col = new Float32Array(p.count * 3), same = new Map();
+      const s = rockShape(r.id, r.size), coats = (r.colours ?? [r.colour ?? '#8d8a84']).map(v => new THREE.Color(v)), c = new THREE.Color();
+      const geo = new THREE.IcosahedronGeometry(1, coats.length > 1 ? 20 : r.size === 'small' ? 5 : 8), p = geo.attributes.position, n = geo.attributes.normal, col = new Float32Array(p.count * 3), same = new Map();
       for (let i = 0; i < p.count; i++) {
         // six triangles share a corner: it is worked out once
         const to = [p.getX(i), p.getY(i), p.getZ(i)], key = to.map(v => Math.round(v * 1e4)).join(), was = same.get(key);
@@ -92,7 +92,8 @@ export function createArt(app, art) {
         const [x, y, z] = to, side = Math.abs(y) < 0.9 ? [z, 0, -x] : [0, -z, y], l = Math.hypot(...side), e = side.map(v => v / l), f = [y * e[2] - z * e[1], z * e[0] - x * e[2], x * e[1] - y * e[0]];
         const A = skin(s, to.map((v, k) => v + 0.03 * e[k])), B = skin(s, to.map((v, k) => v + 0.03 * f[k]));
         const N = new THREE.Vector3(...A.map((v, k) => v - at[k])).cross(new THREE.Vector3(...B.map((v, k) => v - at[k]))).normalize(); if (N.dot(new THREE.Vector3(...to)) < 0) N.negate();
-        c.lerpColors(STONE, paint, rockPaint(r.id, at.map(v => v / s.h), at[1] / s.h)).toArray(col, i * 3);
+        const on = at.map(v => v / s.h);
+        c.lerpColors(STONE, coats[rockCoat(r.id, on, coats.length)], rockPaint(r.id, on, on[1])).toArray(col, i * 3);
         p.setXYZ(i, ...at); n.setXYZ(i, N.x, N.y, N.z);
       }
       geo.setAttribute('color', new THREE.BufferAttribute(col, 3));

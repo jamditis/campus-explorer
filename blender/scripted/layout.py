@@ -436,6 +436,8 @@ def check_point(p):
                     raise ValueError(f"point {p.get('name')!r}: {key} {c!r} is no colour")
     if p["kind"] == "flagpole" and not set(p.get("flags", ())) <= FLAGS:
         raise ValueError(f"point {p.get('name')!r}: a flag is one of {sorted(FLAGS)}")
+    for text, height in p.get("lines", ()):
+        letters.pieces(text, height)
     if p["kind"] == "lettering":
         letters.pieces(p["text"], p["height"], p.get("places"))
     if p["kind"] == "string_lights":
