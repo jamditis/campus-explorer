@@ -205,10 +205,10 @@ export function createTrees(app, onChange = () => {}) {
     for (const o of low) if (!o.userData.treeLod) shrubs.push(thinned(o));
     update(true);
   }
-  /** The trees of tiles that need not be in memory: they stand from here on. `lists`: a tile's file -> its list (trees-math.js treeRows), as the last level of a square has them. */
+  /** The trees of tiles that need not be in memory: they stand from here on. `lists`: a tile's file -> its list (trees-math.js treeRows), as each level of a square has them. */
   function addLists(lists) {
     if (!lists) return; ensureCards();
-    for (const [key, rows] of Object.entries(lists)) { const e = entry(key); e.listed = true; if (!e.known) e.trees = rowTrees(rows).map(admit); }
+    for (const [key, rows] of Object.entries(lists)) { const e = entry(key); if (e.listed) continue; e.listed = true; if (!e.known) e.trees = rowTrees(rows).map(admit); } // each level of a square brings them
     relist(); update(true);
   }
   /** Forget what was drawn of a tile that was dropped from memory. The trees that its list shows stand on as they are. */

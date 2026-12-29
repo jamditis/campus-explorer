@@ -638,7 +638,7 @@ export function createWorld(app, prepare, release = () => {}) {
       viewing = true; if (hurried) await bringStart?.();
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
-      const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) : !t.stand)).map(t => loadTile(t, my)); };
+      const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
       const town = async () => { if (lite && man.town) await loadTown(man.town, my); if (my === token && app.covered && app.state.mode === 'orbit' && !hurried) rest = bare(); };
       if (my === token) await Promise.all([town(), levels.viewed(() => my === token)]);
     }

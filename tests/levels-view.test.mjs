@@ -188,6 +188,11 @@ test('a campus without levels: a computer draws the tiles, a phone those near th
   } finally { c.close(); }
 });
 
+test('a campus without levels: a phone whose first view from above shows many tiles brings only those that it will hold', async () => {
+  const { tiles, files } = street(14), c = await campus({ tiles, files, profile: 'lite', wait: false, begin: { x: 0, z: 0 }, focus: new THREE.Vector3(), up: 1200 }), { app, world, asked } = c; app.covered = true; app.camera.rotation.x = -Math.PI / 2;
+  try { await until(() => world.tiles.some(t => t.root)); await rest(200); assert.deepEqual(asked.filter(f => /^t_/.test(f)).sort(), world.tiles.filter(t => t.root).map(t => t.file).sort()); } finally { c.close(); }
+});
+
 test('the floor lies under the squares where nothing stands yet, and under none of them in the end', async () => {
   const c = await campus(street(9, 1, { profile: 'lite', wait: false })), g = gate(u => u.includes('levels/3_s_7')), { app, world } = c, floor = () => app.scene.getObjectByName('floor');
   try { await until(() => floor()?.visible && floor().geometry.attributes.position.count === 4); g.open(); await until(() => !floor().visible); } finally { c.close(); }
