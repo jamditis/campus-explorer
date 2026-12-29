@@ -19,3 +19,6 @@ test('a message says what happened, in one short line', () => {
     for (const [, , t] of read(f).matchAll(/\btoast\((['`])(.*?)\1/g)) assert.ok(t.length <= 50, `${f}: ${t}`);
 });
 test('the info box is short too', () => { const n = words(part('info')).split(' ').length; assert.ok(n <= 150, `${n} words`); });
+test('follow me shows the measured accuracy, never the guessed compass correction', () => {
+  for (const [, t] of read('viewer/follow.js').matchAll(/\bsay\((.*)\);/g)) assert.doesNotMatch(t, /correct|compass|°/, t);
+});

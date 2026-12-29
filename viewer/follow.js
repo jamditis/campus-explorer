@@ -38,8 +38,6 @@ export function createFollow(app) {
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
   const say = text => { info.textContent = text; };
-  // inferred, never measured (createCourseCheck's known limit)
-  const corrected = () => (Math.abs(correction) >= 2 ? ` · compass ${correction > 0 ? '−' : '+'}${Math.round(Math.abs(correction))}°` : '');
 
   function onOrient(e) {
     const angle = screen.orientation?.angle ?? window.orientation ?? 0;
@@ -70,7 +68,7 @@ export function createFollow(app) {
     const s = track.add(p.timestamp / 1000, x, z, acc);
     aim = aimAt(s.x, s.z, standY(app.rooms.volumes, s.x, s.z, player.position), placed ? player.position.y : null, aim); // once per fix: the frames glide to it
     if (wantHeading !== null) course.fix(p.timestamp / 1000, p.coords.heading, p.coords.speed, acc, wantHeading);
-    say(`±${Math.round(acc)} m${corrected()}`);
+    say(`±${Math.round(acc)} m`);
     if (!placed && !placing) place(s.x, s.z);
     // the level to walk on (ground, a deck, a floor): nearest the phone's altitude when that is good, else the walker's own
     // read at the walker's own point: a level there other than its own is another storey over the same spot (a deck,
