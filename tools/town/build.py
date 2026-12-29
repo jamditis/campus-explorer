@@ -397,6 +397,8 @@ def main(folder, out):
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets, road.union(p.shape("pave")))
     rail_z = tracks(m, p)
+    own = p.own.holes().buffer(0.4)  # no tree grows through what the place builds itself
+    p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([p.own.holes(), *(footprint(b) for b in p.d["buildings"]
                                           if b["id"] not in p.own.OWN)])  # fmt: skip
     ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
