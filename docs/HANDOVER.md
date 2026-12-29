@@ -44,7 +44,7 @@ J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `m
 `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
 `python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory).
 
-**Also open:** #557 and #574 need a look at each place; Morehead Hall stays shut inside
+**Also open:** #574 (the Recreation Center's lobby needs a new drawing from photographs); Morehead Hall stays shut inside
 until the maintainer says otherwise.
 
 ## Where it stands (25 December 2026)
