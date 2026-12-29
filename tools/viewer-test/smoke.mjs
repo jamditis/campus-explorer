@@ -1,7 +1,7 @@
 // Headless smoke test of the viewer: loads a few tiles, exercises every mode and tool, and fails on
 // any console error, page error or failed request.
-//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3|4]
-// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the four at the same time. Without it
+//   node tools/viewer-test/smoke.mjs [--tiles N] [--url URL] [--part 1|2|3|4|5]
+// --part runs the steps of one part (beginPart), each part on a page of its own; CI runs the five at the same time. Without it
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { open, serve, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
-assert.ok(part === null || [1, 2, 3, 4].includes(part), `--part ${flag('--part')}: 1, 2, 3 or 4`);
+assert.ok(part === null || [1, 2, 3, 4, 5].includes(part), `--part ${flag('--part')}: 1, 2, 3, 4 or 5`);
 const server = flag('--url') ? null : await serve();
 const base = flag('--url') ?? server.url;
 // --tiles keeps the N tiles nearest the view. The link aims the view at the heart of the campus
@@ -94,7 +94,7 @@ try {
     // the overlay ignores pointer events; a control inside it must still take a click
     assert.match(await app(() => { const b = document.querySelector('.hud-compass').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.closest('button')?.className ?? 'nothing'; }), /hud-compass/);
   });
-  await beginPart(4); // these two with the film's part, the shortest: part 1 ran into the job's 30 minutes
+  await beginPart(4); // these two not in part 1: it ran into the job's 30 minutes
   await step('ambient sound: off until tapped, then follows the sun, the street and the tab', async () => {
     assert.equal(await app(() => window.__campus.app.sound.state), 'off');
     await page.click('#sound');
@@ -650,6 +650,7 @@ try {
       assert.deepEqual(own.problems, [], 'the page reported problems');
     } finally { await own.browser.close(); }
   });
+  await beginPart(5); // the film alone: 10 to 20 minutes by the runner's speed, and part 4 ran into the job's 30
   await step('the film: a link opens on it, no shot of its library runs into anything, the lamps of its night shot glow, and the haze of a time lapse never jumps', async () => {
     // a page of its own with the phone's loader, which brings in the tiles round each shot
     const own = await open(`${base}?lite=1&quality=low&film=evening`, { width: 390, height: 844, touch: true });
