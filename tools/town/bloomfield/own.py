@@ -9,6 +9,8 @@ FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
 }
+ORIGIN = (0.0, -7040.0)  # place.json
+START = ((108.0, -189.0), (108.0, -150.0))  # the college quad, and what the visitor sees first
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
@@ -35,5 +37,14 @@ def detail(_shape):
 
 
 def place(p, _rail_z):
-    """What the viewer needs to know of the place."""
-    return {"bounds": {"min": [p.x0, 0, -p.y1], "max": [p.x1, 160, -p.y0]}}
+    """What the viewer needs to know of the place, in the frame of the campus (y up, z south)."""
+    dx, dy = ORIGIN
+    x0, x1, z0, z1 = p.x0 + dx, p.x1 + dx, -p.y1 - dy, -p.y0 - dy
+    (x, y), (tx, ty) = START
+    z = round(p.z(x, y), 2)
+    return {
+        "spawn": {"x": x + dx, "y": z, "z": -y - dy,
+                  "lookAt": {"x": tx + dx, "y": z + 4, "z": -ty - dy}},
+        "limit": {"x0": x0 + 5, "x1": x1 - 5, "z0": z0 + 5, "z1": z1 - 5, "y1": 420},
+        "bounds": {"min": [x0, 0, z0], "max": [x1, 160, z1]},
+    }  # fmt: skip

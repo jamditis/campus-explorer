@@ -40,10 +40,10 @@ def brightness(x, y, value, bounds):
     n, total = np.zeros((ny, nx)), np.zeros((ny, nx))
     np.add.at(n, (j[m], i[m]), 1)
     np.add.at(total, (j[m], i[m]), value[m])
+    out = np.full((ny, nx), np.nan)
     for sigma in (0.6, 1.5, 5):
         w, t = gaussian_filter(n, sigma), gaussian_filter(total, sigma)
-        got = np.where(w > 1e-3, t / np.maximum(w, 1e-3), np.nan)
-        out = got if sigma == 0.6 else np.where(np.isnan(out), got, out)  # noqa: F821
+        out = np.where(np.isnan(out) & (w > 1e-3), t / np.maximum(w, 1e-3), out)
     return np.nan_to_num(out, nan=float(np.nanmedian(out)))
 
 

@@ -5,11 +5,13 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { beginWith } from './bloomfield-math.js';
 import { compileReady } from './compile.js';
+import { rideFilm } from './ride-film.js';
 
 const BASE = './models/bloomfield/', LINES = 4; // files on their way at the same time
 
-/** `away`: another place in the campus's scene (away.js); `film`: the black cover (ride-film.js). */
-export function createBloomfield(app, { away, film }) {
+/** `away`: another place in the campus's scene (away.js). */
+export function createBloomfield(app, { away }) {
+  const film = rideFilm(app); // the black cover
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let meta = null, trip = 0, busy = false, back = null; // trip: a new number ends what still loads; back: the view that the visitor came from
 
@@ -31,12 +33,13 @@ export function createBloomfield(app, { away, film }) {
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     await film.cover('Bloomfield');
     try {
+      await app.whenReady(); // the start card's button can come before the campus is in
       meta ??= await (await fetch('./viewer/bloomfield.json')).json();
       const { first, rest } = beginWith(meta.squares, meta.spawn), roots = [];
       await lines([meta.far, ...first], async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
       await away.enter({ id: 'bloomfield', ...meta }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
-      app.say('Bloomfield.'); app.emit('away', { place: 'bloomfield' });
+      app.say('Bloomfield.');
       follow(rest, my);
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
@@ -58,7 +61,7 @@ export function createBloomfield(app, { away, film }) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; trip++; document.exitPointerLock?.();
     await film.cover('Montclair');
-    try { away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); app.emit('away', { place: null }); await restore(); } finally { busy = false; await film.end(); }
+    try { away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); await restore(); } finally { busy = false; await film.end(); }
   }
   async function restore() {
     const { mode, eye, aim, at } = back;

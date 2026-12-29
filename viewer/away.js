@@ -17,7 +17,7 @@ export function createAway(app, { trees }) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, labels: app.tools?.labels?.visible, map: app.tools?.hud?.map };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
     app.world.holdCampus(true); app.world.useGuest();
-    app.away = id; document.body.classList.add('away'); roots = [];
+    app.away = id; document.body.classList.add('away'); document.body.dataset.away = id; app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
@@ -42,7 +42,7 @@ export function createAway(app, { trees }) {
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    roots = []; app.away = null; document.body.classList.remove('away');
+    roots = []; app.away = null; document.body.classList.remove('away'); delete document.body.dataset.away; app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       if (saved.labels) app.tools?.labels?.setVisible(true);

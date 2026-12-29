@@ -6,7 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { boardingTrain, watchedTrain, berths, carDistance, newarkTrain, BOARD_M, STOPS } from './ride-math.js';
 import { SCENES } from './ride-scenes.js';
-import { createRideFilm } from './ride-film.js';
+import { rideFilm } from './ride-film.js';
 import { createRideHome } from './ride-home.js';
 import { carPose, consist, parseTracks } from './trains-math.js';
 import { compileReady } from './compile.js';
@@ -24,7 +24,7 @@ export async function createRide(app, { away }) {
   prompt.innerHTML = '<kbd>E</kbd><span>Board to Newark</span>'; // the key shows where there is a keyboard (style.css)
   const next = el('p', { id: 'ride-next', className: 'ride-board', hidden: true }); // on a platform with no train at it: when the next one comes
   document.body.append(prompt, next);
-  const film = createRideFilm(app);
+  const film = rideFilm(app);
   prompt.addEventListener('click', () => board());
   const home = createRideHome({ stops: STOPS, ride: rideBack });
   document.addEventListener('keydown', e => {

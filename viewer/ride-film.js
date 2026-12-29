@@ -10,6 +10,10 @@ const FADE = 450; // ms; style.css .ride-film has the same
 const NAME_MS = 1100; // a name on the black stays readable for this long
 const READY_MS = 9000; // so long a scene waits for its station; one that a visitor has walked to is there
 
+let made = null;
+/** The one cover of the page: the ride and Bloomfield (bloomfield.js) share it. */
+export const rideFilm = app => (made ??= createRideFilm(app));
+
 export function createRideFilm(app) {
   const { camera, controls } = app, calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const make = (tag, className) => { const e = document.createElement(tag); e.className = className; return e; };

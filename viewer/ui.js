@@ -13,7 +13,8 @@ import { detailWords, downloadOf } from './near-math.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
-const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room' };
+const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus' };
+const BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
 export function createUI(app) {
@@ -202,6 +203,10 @@ export function createUI(app) {
     if (way === 'walk') { if (app.state.ready) walkNow(); else app.world.startIn(); }
   }
   $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
+  $('welcome-bloomfield').onclick = () => { enter('above'); app.toBloomfield(); };
+  // the two campuses: one switch, which shows where the visitor is
+  $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
+  app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
   function dropPoster() {
     if (!poster) return;
     poster = false; document.documentElement.classList.remove('poster');
@@ -303,7 +308,7 @@ export function createUI(app) {
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind, other);
+      li.append(name, kind); if (place !== BLOOMFIELD) li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
@@ -316,11 +321,12 @@ export function createUI(app) {
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
     box.value = r.place.name; results = []; cursor = -1; renderResults(); box.blur();
+    if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     const walk = (app.state.mode === 'walk') !== other;
     if (!walk && !tools.labels?.visible) toast(r.place.name); // the directions name the place themselves
     if (walk) app.walkTo(r.place); else app.goToPlace(r.place);
   }
-  box.oninput = () => { results = searchPlaces(searchPool(app.places, app.roomPlaces ?? [], box.value), box.value, 8); cursor = results.length ? 0 : -1; renderResults(); };
+  box.oninput = () => { results = searchPlaces([BLOOMFIELD, ...searchPool(app.places, app.roomPlaces ?? [], box.value)], box.value, 8); cursor = results.length ? 0 : -1; renderResults(); };
   box.onkeydown = e => {
     if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderResults(); } e.preventDefault(); }
     else if (e.key === 'Enter') { choose(Math.max(0, cursor), e.shiftKey); e.preventDefault(); }

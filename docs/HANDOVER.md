@@ -4,6 +4,53 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
+## Now: Bloomfield (29 December 2026, in work)
+
+The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
+Ridge), later the whole town. His choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
+part. Everything is on the pull request "Bloomfield (in work)". **Do not merge it before the town has been looked at.**
+
+**Done (code, tests pass):**
+
+- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place, with sloping roofs, siding,
+  porches, lawns, squares of the map, and the country round it.
+- The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 35 known buildings and their
+  sources, `far.json`; `plan.json` when it is there: see "Next").
+- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, the switch
+  "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
+- Round forms for the known buildings: `tools/town/forms.py` (towers, cones, columns, pillared fronts). Nothing uses it yet.
+
+**Not done, in this order:**
+
+1. `plan.json`, if it is not in the folder. It needs the survey, which is never in the repository. Into one folder EV
+   (box in the campus's frame: x -740 to 580, y -7620 to -6460): `lid/lidar.npz` with `fetch.py scan` (the four squares
+   J6B5, J6B6, J6B9, J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `map2.osm`, `st/structures.json`
+   with `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
+   `python tools/town/plan.py tools/town/bloomfield EV` (some minutes, 3 GB of memory).
+2. Build and pack (the commands are in the kit's README), then look at it from the ground and from above. The files go to
+   `models/bloomfield/` and `viewer/bloomfield.json`. The viewer's button fails with a message until they are there.
+   Not yet checked in a browser: the button, the way back, and Newark's ride after the move to `away.js`.
+3. Look for trees in the roadway and for loose patches of drives in back yards. The rules against both (`beside`, drives
+   that must touch a street, in `plan.py`) are new and nobody has seen their result.
+4. The known buildings by hand, in `own.py` with `forms.py`: Franklin Street Residence Hall (round corner tower under a wide
+   flat disc), Westminster Arts Center (round tower, open belfry, red cone), the Presbyterian church (white belfry and
+   spire), Knox Hall (six two-storey columns), Seibert Hall (mansard, iron portico), the public library (four columns).
+5. The stations, on tracks from OpenStreetMap (platforms: ways 535108968, 535108970, 533421082, 533421083). Bloomfield:
+   raised tracks, concrete building with a drive-through arch, green tile, half-butterfly canopies 386 and 174 feet long.
+   Glen Ridge: stone, steep gables, bell-cast eaves over a porch. Then trains and the stop on the ride.
+6. Labels, map and search for Bloomfield's own places.
+7. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+
+**Fault that the maintainer showed on 29 December, not fixed:** a brick house on which the roof stands off its gable wall,
+so that one sees through between them. The picture shows: a brick gable end with one small window, a blue-green slate roof
+(about #4b5d5d at midday), a brick chimney at the ridge, a dormer behind, a low roof of the same slate before it, and a
+blue-grey roof on the house behind. The gable's wall starts about 0.9 m in from the corner of the eave, so the
+wall's triangle is smaller than the roof's. The house is not found yet: it is not one of the houses on Valley Road
+(`valleyhouses`, `valleybank`: their colours do not fit). When it is found, look for the same fault on all gables.
+
+**Also open:** #571 can be closed when #740 is live; #557 and #574 need a look at each place; Morehead Hall stays shut inside
+until the maintainer says otherwise.
+
 ## Where it stands (25 December 2026)
 
 - **Campus sections.** The survey of the core campus against the 2020 aerial gave twelve places. All twelve are built: the
