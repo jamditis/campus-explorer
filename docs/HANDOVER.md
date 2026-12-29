@@ -4,11 +4,11 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
-## Now: Bloomfield (29 December 2026, in work)
+## Now: Bloomfield (29 December 2026)
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
 Ridge), later the whole town. His choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
-part. Everything is on the pull request [#741](https://github.com/jamditis/campus-explorer/pull/741). **Do not merge it before the town has been looked at.**
+part. Everything is on the pull request [#741](https://github.com/jamditis/campus-explorer/pull/741).
 
 **Done (code, tests pass):**
 
@@ -22,17 +22,16 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
   streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
   Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), the residence hall's long sides (`franklin.py`, measured on a photograph with `tools/evidence/facade.py`, the way to go on for other fronts), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
   under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
-- Tried in a browser: Bloomfield and back from fly and from walk, a visit where a file fails, Newark and back.
+- Tried in a browser: Bloomfield and back from fly and from walk, the ways in on a phone screen, a visit where a file fails, Newark and back.
 - The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
   or a file that does not load; names of guessed finishes; the source of the decisions).
 
 **Not done, in this order:**
 
-1. **Before the merge.** Try the two buttons and the search entry at a phone size.
-2. Trains at the stations, and Bloomfield as a stop of the ride.
-3. Labels, map and search for Bloomfield's own places.
-4. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
-5. The rest of the town: a larger `box` in `place.json`, and more squares.
+1. Trains at the stations, and Bloomfield as a stop of the ride.
+2. Labels, map and search for Bloomfield's own places.
+3. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+4. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
@@ -41,7 +40,7 @@ J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `m
 `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
 `python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory).
 
-**Also open:** #571 can be closed when #740 is live; #557 and #574 need a look at each place; Morehead Hall stays shut inside
+**Also open:** #557 and #574 need a look at each place; Morehead Hall stays shut inside
 until the maintainer says otherwise.
 
 ## Where it stands (25 December 2026)

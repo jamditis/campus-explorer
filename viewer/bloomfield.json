@@ -1,13 +1,13 @@
 {
  "about": "Bloomfield, New Jersey, with Montclair State University's Bloomfield campus (viewer/bloomfield.js), written by tools/web-export/town_pack.mjs in the frame of the campus.",
  "spawn": {
-  "x": 108,
-  "y": 40.55,
-  "z": 7229,
+  "x": 40,
+  "y": 39.84,
+  "z": 7208,
   "lookAt": {
-   "x": 108,
-   "y": 44.55,
-   "z": 7190
+   "x": 27,
+   "y": 43.84,
+   "z": 7233
   }
  },
  "limit": {

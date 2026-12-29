@@ -16,7 +16,7 @@ FAR = {
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
 }
 ORIGIN = (0.0, -7040.0)  # place.json
-START = ((108.0, -189.0), (108.0, -150.0))  # the college quad, and what the visitor sees first
+START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
