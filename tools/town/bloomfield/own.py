@@ -1,7 +1,9 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
 (station.py, glenridge.py), its towers (landmarks.py),
-two college buildings (techcenter.py, westminster.py) and what the viewer needs to know of it."""
+three college buildings
+(techcenter.py, westminster.py, collegehall.py) and what the viewer needs to know of it."""
 
+import collegehall
 import glenridge
 import landmarks
 import names
@@ -11,7 +13,9 @@ import techcenter
 import westminster
 
 __all__ = ["track"]
-OWN = station.OWN | glenridge.OWN | {techcenter.ID, westminster.ID, westminster.PORCH}
+OWN = (
+    station.OWN | glenridge.OWN | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID}
+)
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
 FAR = {
@@ -30,7 +34,9 @@ ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60
 
 
 def holes():
-    return station.holes() | techcenter.footprint() | westminster.footprint()
+    return (
+        station.holes() | techcenter.footprint() | westminster.footprint() | collegehall.footprint()
+    )
 
 
 def raised():
@@ -42,7 +48,11 @@ def level(x, y, z):
 
 
 def plaza():
-    return techcenter.plaza()
+    return techcenter.plaza() | collegehall.plaza()
+
+
+def stalls():
+    return collegehall.stalls()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
@@ -54,6 +64,7 @@ def build(m, p, _rail_z):
     glenridge.build(m, p)
     techcenter.build(m, p)
     westminster.build(m, p)
+    collegehall.build(m, p)
 
 
 def detail(_shape):
