@@ -562,7 +562,6 @@ app.sound = createSound(app);
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
-app.whenReady = () => (app.state.ready ? Promise.resolve() : new Promise(done => { const off = app.on('scene:ready', () => { off(); done(); }); }));
 app.toBloomfield = async () => { town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })); await (await town).go(); };
 app.toMontclair = async () => { if (app.away === 'bloomfield') await (await town).leave(); };
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way

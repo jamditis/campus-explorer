@@ -1,6 +1,6 @@
 # Bloomfield (2026-12-29)
 
-The maintainer asked for the Bloomfield College campus of Montclair State University, and later for the whole town. His choices: a visible button and the train lead there; the campus and the town center in detail; public photographs first; both stations, Bloomfield and Glen Ridge.
+The maintainer asked for the Bloomfield College campus of Montclair State University, and later for the whole town. His choices ([#741](https://github.com/jamditis/campus-explorer/pull/741)): a visible button and the train lead there; the campus and the town center in detail; public photographs first; both stations, Bloomfield and Glen Ridge.
 
 ## Facts
 

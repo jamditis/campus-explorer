@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("facade", "mesh", "houses")
+NAMES = ("facade", "mesh", "houses", "looks")
 
 
 def load():
@@ -111,6 +111,15 @@ class Houses(unittest.TestCase):
         ((pos, *_),) = got.parts.values()
         self.assertEqual({(round(x), round(y)) for x, y, _ in pos},
                          {(-11, -7031), (-9, -7031), (-9, -7029), (-11, -7029)})  # fmt: skip
+
+
+class Looks(unittest.TestCase):
+    def test_a_finish_that_no_source_gives_is_a_guess(self):
+        looks, b = KIT["looks"], {"id": "s1_2", "tone": "#606060"}
+        known = {"wall": ["brick", "#8a4b3c"], "roof": "#555555"}
+        for table, sure in ((None, {"roof"}), (known, {"roof", "wall"})):
+            mats, guess = looks.home_mats(b, table), looks.guessed(b, table)
+            self.assertEqual({k for k in ("wall", "base", "roof") if mats[k] not in guess}, sure)
 
 
 if __name__ == "__main__":

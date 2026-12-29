@@ -276,9 +276,11 @@ def buildings(m, p, table, road, route):
         look, first = b["look"], solid[n][0]
         count[look["kind"]] = count.get(look["kind"], 0) + 1
         if b.get("parts"):
-            home = houses.House(m, b, looks.home_mats(b, table.get(b["id"])), p.z,
+            known = table.get(b["id"])
+            home = houses.House(m, b, looks.home_mats(b, known), p.z,
                                 lambda x, y: road.distance(Point(x, y)))  # fmt: skip
-            home.build(p.own.detail(first))
+            with m.inferred(looks.guessed(b, known).__contains__):
+                home.build(p.own.detail(first))
             continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]

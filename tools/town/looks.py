@@ -96,6 +96,17 @@ def home_mats(b, known):
                   "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
 
+def guessed(b, known):
+    """Which of a house's materials are only usual ones, not known from a source."""
+    known = known or {}
+    given = set() if known.get("unverified") else {k for k in ("wall", "trim", "door", "base")
+                                                   if known.get(k)}  # fmt: skip
+    if known.get("roof") or b.get("tone"):
+        given.add("roof")
+    table = home_mats(b, known)
+    return {v for k, v in table.items() if k not in given} - {table[k] for k in given}
+
+
 def kind_of(high, area, use):
     """The usual kind for a height in metres, an outline in square metres and a use."""
     if use in ("parking", "garage"):

@@ -82,5 +82,5 @@ export function createAway(app, { trees }) {
     });
     app.scene.remove(root);
   }
-  return { dress, enter, add, leave, land };
+  return { dress, enter, add, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

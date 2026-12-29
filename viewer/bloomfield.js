@@ -3,7 +3,7 @@
 // cover those round the place where the visitor begins and the far country, then the others, the nearest first.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { beginWith } from './bloomfield-math.js';
+import { beginWith, campusReady, inLines } from './bloomfield-math.js';
 import { compileReady } from './compile.js';
 import { rideFilm } from './ride-film.js';
 
@@ -21,29 +21,28 @@ export function createBloomfield(app, { away }) {
     const { scene } = await loader.parseAsync(await got.arrayBuffer(), BASE);
     scene.name = file.replace('.glb', ''); return scene;
   }
-  /** Runs `job` for each of `list`, LINES at a time. */
-  async function lines(list, job) { const left = [...list]; await Promise.all(Array.from({ length: LINES }, async () => { while (left.length) await job(left.shift()); })); }
 
   /** From the campus to the town. */
   async function go() {
     if (busy || app.away) return;
     busy = true; const my = ++trip;
-    const { mode } = app.state, eye = app.camera.position.clone(), aim = app.controls.target.clone(), at = app.player.position.clone();
-    back = { mode, eye, aim, at };
+    const { mode } = app.state, eye = app.camera.position.clone(), look = app.camera.quaternion.clone(), aim = app.controls.target.clone(), at = app.player.position.clone();
+    back = { mode, eye, look, aim, at };
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
+    const roots = [];
     await film.cover('Bloomfield');
     try {
-      await app.whenReady(); // the start card's button can come before the campus is in
+      await campusReady(app); // the start card's button can come before the campus is in
       meta ??= await (await fetch('./viewer/bloomfield.json')).json();
-      const { first, rest } = beginWith(meta.squares, meta.spawn), roots = [];
-      await lines([meta.far, ...first], async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
+      const { first, rest } = beginWith(meta.squares, meta.spawn);
+      await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
       await away.enter({ id: 'bloomfield', ...meta }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
       app.say('Bloomfield.');
       follow(rest, my);
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
-      if (app.away) away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } });
+      if (app.away) away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); else roots.forEach(away.drop);
       await restore();
     } finally { busy = false; await film.end(); }
   }
@@ -54,7 +53,7 @@ export function createBloomfield(app, { away }) {
       if (my !== trip) return;
       try { const root = await fetchRoot(f); if (my !== trip) return; away.dress(root); away.add(root); } catch (e) { console.warn(e); failed.push(f); }
     };
-    await lines(rest, bring); await lines(failed.splice(0), bring);
+    await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
   /** Back to the campus, to the view that the visitor came from. */
   async function leave() {
@@ -64,10 +63,11 @@ export function createBloomfield(app, { away }) {
     try { away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); await restore(); } finally { busy = false; await film.end(); }
   }
   async function restore() {
-    const { mode, eye, aim, at } = back;
-    await app.setMode(mode === 'walk' ? 'walk' : 'orbit', mode === 'walk' ? { at: { x: at.x, y: at.y, z: at.z } } : undefined);
-    if (mode === 'walk') return;
-    app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); app.invalidate();
+    const { mode, eye, look, aim, at } = back;
+    app.camera.position.copy(eye); app.camera.quaternion.copy(look); app.camera.updateMatrixWorld(); // the walker and the flyer look where the camera does
+    await app.setMode(mode, mode === 'walk' ? { at: { x: at.x, y: at.y, z: at.z } } : undefined);
+    if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
+    app.invalidate();
   }
   return { go, leave, get busy() { return busy; } };
 }
