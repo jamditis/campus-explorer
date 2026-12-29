@@ -14,6 +14,7 @@ import plainhouse  # noqa: E402
 from facade.lines import Line  # noqa: E402
 from solids import bounds, faces_of, height, islands, loose, middle, openings, volume  # noqa: E402
 
+FOOT = "_foundation_UNVERIFIED"
 PLAIN = {
     "name": "plain",
     "frame": {"origin": [100, 200], "toward": [0, 1]},
@@ -35,7 +36,7 @@ PLAIN = {
     "chimneys": [{"at": [8, 4], "size": [0.6, 0.8], "top": 59.2}],
 }
 FULL = PLAIN | {
-    "base": "base",
+    "base": "foundation",
     "blocks": [
         {"s": [0, 10], "u": [0, 8], "eaves": [56, 55.5], "ridge": 59, "peak": 4.4},
         {"s": [6, 9.5], "u": [-2.5, 4], "along": "u", "eaves": 55.8, "ridge": 57.6},
@@ -74,7 +75,9 @@ def made(house):
 class PlainHouse(unittest.TestCase):
     def test_every_piece_is_a_closed_solid_that_looks_out(self):
         for house in (PLAIN, FULL):
-            for label, pieces in made(house).items():
+            groups = made(house)
+            groups["_shell"] += groups.pop(FOOT, [])  # the walls stand on it: one solid
+            for label, pieces in groups.items():
                 for solid in islands(faces_of(pieces)):
                     with self.subTest(house=house["name"], label=label, at=bounds(solid)):
                         self.assertEqual(loose(solid), [])
@@ -114,24 +117,47 @@ class PlainHouse(unittest.TestCase):
         """Also on a slope, where the floor lies far over the ground of the low side: a wall that
         runs into the lawn there without a foot makes the house look sunk."""
         for floor, top in ((50.6, 50.4), (52.3, 52.1), (50.3, 50.35)):
-            house = PLAIN | {"base": "base", "floor": floor, "chimneys": [], "doors": []}
-            wall = [
-                z
-                for key, faces in plainhouse.parts(house)[0][1]
-                if key == "white"
-                for f in faces
-                for _, _, z in f
-            ]
+            house = PLAIN | {"base": "foundation", "floor": floor, "chimneys": [], "doors": []}
+            pieces = made(house)
+            wall = [z for f in dict(pieces["_shell"])["white"] for _, _, z in f]
             self.assertAlmostEqual(min(wall), top, places=6)
+            foot = [z for _, some in pieces[FOOT] for f in some for _, _, z in f]
+            self.assertAlmostEqual(max(foot), top, places=6)
+
+    def test_no_foot_reaches_into_the_top_of_its_wall(self):
+        for area in ("valleyhouses", "valleybank"):
+            plan = json.loads((SCRIPTED / area / "houses.json").read_text(encoding="utf-8"))
+            for house in plan["buildings"]:
+                if not house.get("base"):
+                    continue
+                self.assertIn("foundation", house["unverified"], house["name"])
+                floor = house.get("floor", house["foot"] + plainhouse.LIFT)
+                for block in plainhouse.blocks_of(house):
+                    if "posts" in block.plan or "foot" in block.plan:
+                        continue
+                    faces = plainhouse.body(block, "white", "base", floor)
+                    foot = max(z for key, f in faces if key == "base" for _, _, z in f)
+                    top = [z for key, f in faces if key == "white" for _, _, z in f]
+                    wall = min(z for z in top if z > foot + 1e-6)
+                    self.assertAlmostEqual(min(top), foot, places=6, msg=house["name"])
+                    self.assertGreater(wall - foot, 1.0, house["name"])
+
+    def test_the_guessed_foot_is_no_part_of_the_measured_shell(self):
+        pieces = made(PLAIN | {"base": "foundation"})
+        self.assertNotIn("foundation", dict(pieces["_shell"]))
+        self.assertEqual(set(dict(pieces[FOOT])), {"foundation"})
+        self.assertIn("base", dict(pieces["_openings_UNVERIFIED"]), "steps are paving")
+        # so that the site build takes its underside for no paving (pave.mjs, NOT_PAVING)
+        self.assertIn("wall", plainhouse.MATERIALS["foundation"][1])
 
     def test_every_house_on_valley_road_stands_on_a_masonry_foot(self):
         for area in ("valleyhouses", "valleybank"):
             plan = json.loads((SCRIPTED / area / "houses.json").read_text(encoding="utf-8"))
             for house in plan["buildings"]:
                 if house.get("style") == "plain_house" and " house " in house["name"]:
-                    self.assertEqual(house.get("base"), "base", house["name"])
+                    self.assertEqual(house.get("base"), "foundation", house["name"])
 
-    def test_every_chimney_ends_over_its_roof_and_no_house_goes_deep_into_the_ground(self):
+    def test_roofs_and_chimneys_end_in_the_air_and_no_house_goes_deep_into_the_ground(self):
         """In every plan of the campus: a chimney with its top at 0 went 109 m down (#729)."""
         checked = 0
         for path in sorted(SCRIPTED.glob("*/houses.json")):
@@ -140,6 +166,10 @@ class PlainHouse(unittest.TestCase):
                     continue
                 checked += 1
                 blocks = plainhouse.blocks_of(house)
+                for b in blocks:  # an eave under the ground makes a tent of a wing's roof
+                    if "foot" not in b.plan:  # a dormer's is low over the roof it stands in
+                        low = min(z for _, z in b.line)
+                        self.assertGreater(low, b.foot + 1.5, house["name"])
                 for c in house.get("chimneys", ()):
                     roofs = [h for b in blocks if (h := b.height(*c["at"])) is not None]
                     self.assertGreater(c["top"], max(roofs, default=house["foot"]), house["name"])

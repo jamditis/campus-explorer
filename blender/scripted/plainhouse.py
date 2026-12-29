@@ -15,6 +15,7 @@ UNDER = 0.2  # m that the masonry ends under the ground floor, also where a slop
 SUNK = 0.5  # m that the walls go on below the ground, if the plan gives no `sunk` for a slope
 STOREY = 2.75  # m from floor to floor
 LIFT = 0.6  # m, the ground floor over the ground
+FOOT = "_foundation_UNVERIFIED"
 OVER = (0.35, 0.25)  # m, the roof before the wall at the eaves and at the gables
 WINDOW = {"wide": 1.05, "high": 1.5, "sill": 0.75}  # m, with the frame; the sill over the floor
 APART = {"front": 3.4, "right": 6.0, "back": 5.0, "left": 6.0}  # m from window to window
@@ -42,6 +43,9 @@ MATERIALS = {
     "red_door": ("metal", "avenue_red_brown_door", "#7a2e28", 0.5, 0),
     "white_door": ("metal", "avenue_white_door", "#dfe1de", 0.5, 0),
     "base": ("concrete", "avenue_foundation", "#9c9a92", 0.95, 0),
+    # as "base", but a wall by its name: the site build takes flat concrete for paving, and the
+    # underside of a foundation is none (tools/web-export/pave.mjs)
+    "foundation": ("concrete", "avenue_foundation_wall", "#9c9a92", 0.95, 0),
     "roof_dark_grey": ("plaster", "avenue_roof_dark_grey", "#3d4242", 0.95, 0),
     "roof_mid_grey": ("plaster", "avenue_roof_mid_grey", "#5f6365", 0.95, 0),
     "roof_brown_grey": ("plaster", "avenue_roof_brown_grey", "#756e62", 0.95, 0),
@@ -407,22 +411,24 @@ def _fit(block, face, place, wide, z):
 
 
 def parts(house):
-    """[(label, [(material key, faces), ...], [])]: the walls and roofs, and what hangs on them."""
+    """[(label, [(material key, faces), ...], [])]: the walls and roofs, their masonry foot, and
+    what hangs on them. No scan shows how high the foot reaches, so it is no part of the shell."""
     blocks = blocks_of(house)
     wall, trim = house.get("wall", "white"), house.get("trim", "trim")
     roof, base = house.get("roof", "roof_dark_grey"), house.get("base")
     floor = house.get("floor", house["foot"] + LIFT)
-    shell, more = [], []
+    shell, foot, more = [], [], []
     for b in blocks:
         cover = b.plan.get("cover", "flat_roof" if b.kind == "flat" else roof)
         shell += slab(b, cover, trim)
         if "posts" not in b.plan:
-            shell += body(b, b.plan.get("wall", wall), base, floor)
+            for piece in body(b, b.plan.get("wall", wall), base, floor):
+                (foot if piece[0] == base else shell).append(piece)
             continue
         deck = b.plan.get("level", floor - 0.1)
         if deck > b.foot:
             (s0, s1), (u0, u1) = b.plan.get("floor", (b.s, b.u))
-            more += box((s0, s1), (u0, u1), (b.sunk, deck), base or "base")
+            more += box((s0, s1), (u0, u1), (b.sunk, deck), "base")
         for s, u in b.plan["posts"]:
             z = b.height(s, u) - SLAB + 0.03, (deck if deck > b.foot else b.foot - 0.3)
             r = POST / 2
@@ -465,7 +471,7 @@ def parts(house):
         more += opening(w, place, z, wide, FRAME, "glass", trim, w.face in rails)
     return [
         (label, _gathered(faces), [])
-        for label, faces in (("_shell", shell), ("_openings_UNVERIFIED", more))
+        for label, faces in (("_shell", shell), (FOOT, foot), ("_openings_UNVERIFIED", more))
         if faces
     ]
 

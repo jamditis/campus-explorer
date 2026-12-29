@@ -50,8 +50,8 @@ test('each recording of rain is asked for when it is first heard, and again when
 test('a storm pours, rain does not all the time: it swells and falls; under a tree it drips, in a room it taps on the window', async () => {
   const rain = stage(), storm = stage(), tree = stage({ tree: true }), room = stage({ indoors: true });
   for (const s of [tree, room]) { s.run(1, 1); await soon(); }
-  // the swells start anywhere, so what is said of them is said of three minutes
-  const over = async (s, level, name) => { const v = []; for (let i = 0; i < 90; i++) { s.run(2, level); await soon(); v.push(s.loud(name).v); } return v; }, mean = v => v.reduce((a, b) => a + b, 0) / v.length;
+  // the swells start anywhere, so what is said of them is said of five minutes: three can pass without a swell
+  const over = async (s, level, name) => { const v = []; for (let i = 0; i < 150; i++) { s.run(2, level); await soon(); v.push(s.loud(name).v); } return v; }, mean = v => v.reduce((a, b) => a + b, 0) / v.length;
   const v = await over(rain, 1, 'rain'), pour = await over(storm, 1.5, 'downpour'), drip = await over(tree, 1, 'drops'), open = await over(stage(), 1, 'drops');
   assert.ok(Math.max(...v) > 1.5 * Math.min(...v), 'never the same for long'); assert.ok(v.every((x, i) => !i || Math.abs(x - v[i - 1]) < 0.15), 'and never a jump');
   assert.ok(Math.max(...pour) > 1.3 * Math.max(...v), 'a storm at its hardest is louder than rain at its hardest'); assert.ok(mean(drip) > 1.8 * mean(open), 'it drips from a tree');
