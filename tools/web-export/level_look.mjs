@@ -20,7 +20,7 @@ export const WARM = {
 };
 const PLAIN = [1, 1, 1, 0], WHITE = [1, 1, 1];
 export const LAWN = [0.309, 0.378, 0.162]; // look.js LAWN: setHSL(0.22, 0.4, 0.27), which three.js takes as linear light
-const WATER = [0.012, 0.03, 0.03], TURF = [0.03, 0.12, 0.04]; // look.js WATER; tone.js TURF
+const WATER = [0.012, 0.03, 0.03], TURF = [0.03, 0.12, 0.04]; // water-math.js TONE; tone.js TURF
 const PANE = [0.0116, 0.0194, 0.0273]; // look.js: a window's own colour goes four fifths of the way to #1c262e
 const SHRUB = leafGreen(0.18); // viewer/shrubs.js GREEN
 const paned = c => c.map((v, i) => 0.2 * v + 0.8 * PANE[i]);

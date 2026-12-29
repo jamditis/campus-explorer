@@ -3,6 +3,7 @@ import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbo
 import { RIB, ribPixels } from './ribs-math.js';
 import { TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
+import { wavePicture } from './water-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -23,6 +24,8 @@ const drawn = new Map(); // a picture whose normals were not asked for yet: they
 export const JOBS = {
   picture({ name }) { const p = PICTURES[name].pixels(); drawn.set(name, p.slice()); return p; },
   normals({ name }) { const { pixels, normals } = PICTURES[name], n = normals(() => drawn.get(name) ?? pixels()); drawn.delete(name); return n; },
+  /** The square of waves on all water (water.js). */
+  waves: () => wavePicture(),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
 };

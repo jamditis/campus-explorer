@@ -443,7 +443,7 @@ function clampView() {
   if (app.state.mode === 'orbit') controls.target.copy(clampToLimit(controls.target, app.limit));
 }
 
-// ---- idle sway: in a storm the trees move while the view is still (look.js sway), and a flag near by waves in any
+// ---- idle sway: in a storm the trees move while the view is still (look.js sway), and a flag or water near by waves in any
 // weather. A slow redraw loop, 14 frames a second for the trees (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
 const lite = () => app.world.profile === 'lite';
@@ -461,11 +461,11 @@ navigator.getBattery?.().then(b => {
 app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
-/** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags near enough to see them wave (viewer/flags.js; on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
+/** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
 function swayFps() {
   if (app.weather.stopped || document.hidden || app.batteryLow || performance.now() >= swayUntil) return 0;
-  const { swaying, flags, swayUniforms: { k } } = app.look, trees = swaying ? (lite() ? 8 : 14) : 0;
-  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, innerHeight, lite(), between));
+  const { swaying, flags, water, swayUniforms: { k } } = app.look, trees = swaying ? (lite() ? 8 : 14) : 0;
+  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, innerHeight, lite(), between), water.rate(camera, innerHeight, lite(), between));
 }
 /** True while the idle sway loop runs (tests and the stats line). */
 app.swayIdle = () => swayFps() > 0;
