@@ -8,8 +8,8 @@
 // cutting), level_simplify.mjs (fewer triangles), level_panes.mjs (windows), level_plants.mjs (shrubs), level_sheets.mjs (markings), level_check.mjs
 // (the check that stops the build). site.sh runs it when the tiles are final and before their images and geometry are
 // shared: it needs them inside. No level holds rooms, parked trains, trunks that only stop the walker, stains, or the
-// trees, which the viewer grows; level 3 carries the tree list of every tile (scene extras `treeLists`, as trees_out.mjs
-// wrote it). A tile with a tower clock is in no level: the viewer keeps it
+// trees, which the viewer grows; each level carries the tree list of every tile (scene extras `treeLists`, as trees_out.mjs
+// wrote it, about 2 KB), since a first view takes the level that it needs and no other. A tile with a tower clock is in no level: the viewer keeps it
 // whole (extras `whole`, 0.1 MB in all), so the hands always turn, and the wall behind a dial keeps its place in every level.
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -110,7 +110,7 @@ export async function buildSquare(io, dir, sx, sy) {
   const boxes = [0, 1, 2, 3].map(q => boxAround(levels.map(l => l.cells[q].box()))), out = [];
   for (const [i, { cells, image }] of levels.entries()) {
     const extras = { square: { at: [sx, sy], level: i + 1, error: ERRORS[i], tiles, whole,
-      boxes: boxes.map(b => b && b.map((v, k) => +(v + middle[k % 3]).toFixed(2))) }, ...(i === 2 && { treeLists }) };
+      boxes: boxes.map(b => b && b.map((v, k) => +(v + middle[k % 3]).toFixed(2))) }, treeLists };
     out.push(await fileOf(io, cells, { name: `lv${i + 1}_${sx}_${sy}`, middle, image, pictures: sq.pictures, extras }));
   }
   return { files: out, stats: levels.map((l, i) => ({ ...l.stats, triangles: l.cells.reduce((s, c) => s + c.triangles, 0),

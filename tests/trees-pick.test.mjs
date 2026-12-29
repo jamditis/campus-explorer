@@ -104,3 +104,8 @@ test('an eye that walks sideways or back has every tree and plant at the edge of
     if (name === 'on') assert.ok(picks / secs <= 2, `${picks / secs} picks a second`);
   }
 });
+
+test('the list of a tile that another level of its square brings again changes nothing', async () => {
+  const p = await page(12), came = p.later.length; assert.equal(came, 12, 'each tree throws its shadow');
+  p.trees.addLists({ 'a.glb': p.root.userData.treeList }); assert.equal(p.later.length, came, 'none goes, none comes'); assert.equal(p.trees.stats.trees, 12);
+});

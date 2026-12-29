@@ -60,7 +60,7 @@ export function createScenery(app) {
 
   /** Called by the world for every tile, for each `level` of a square or of the land (`tile`: the square, the land's tile), and for what stands in for a tile (`standIn`: the light town), before it joins the scene. */
   function prepare(root, tile, { level = 0, standIn = false } = {}) {
-    // the last level brings the list of its square's trees (tools/web-export/levels.mjs): they stand without the full tiles
+    // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
       root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
       app.look.decorate(root, level); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;

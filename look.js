@@ -25,7 +25,7 @@ import { joinLamps } from './viewer/lamp-glsl.js';
 import { beaconGlow } from './viewer/beacons.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
-import { compileReady } from './viewer/compile.js';
+import { compileReady, shadeOf } from './viewer/compile.js';
 import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './viewer/pavers-math.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
@@ -890,8 +890,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
 
   // --- textures per category ---
   const texCache = {};
-  // the view may be still when a texture arrives
-  const fill = (t, url) => { loadInto(t, url).then(onChange, e => console.warn('texture did not load', e)); };
+  // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
+  const arrive = t => { renderer.initTexture(t); onChange(); };
+  const fill = (t, url) => { loadInto(t, url).then(arrive, e => console.warn('texture did not load', e)); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
   // only FIRST_CATS load.
@@ -906,8 +907,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (FIRST_CATS.has(c)) get(); else hold.run(get);
     return t;
   };
-  const texFor = c => texCache[c] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[c + '_n'] ??= CATS[c].drawN ? CATS[c].drawN() : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
+  // two categories may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
+  const picOf = c => CATS[c].file ?? c;
+  const texFor = c => texCache[picOf(c)] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
+  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawN ? CATS[c].drawN() : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -974,7 +977,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.format = format; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; onChange(); } }, e => {
+    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;
@@ -1504,6 +1507,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.box.value, { x: c[0], y: c[1], z: 1 / mapM, w: top }); mapAt = c; mapDirty = false; mapMs = now;
   }
   /** What the scene is drawn into: null for the page's canvas, on High the composer's first target. A compile must know (compile.js `into`). */
+  const plainShade = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })); // as three.js makes it for a wall (WebGLShadowMap): warm() has its shader built
   const drawTarget = () => (q.ao && composer ? composer.renderTarget1 : null);
   /** Draw one frame, at the full resolution or at `share` of it. Another share than the last frame's makes the drawing surface anew. */
   function render(share = 1) {
@@ -1988,11 +1992,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     /** The light a white drop sends on, linear: the sky's fill and a share of the key light. */
     skyLight: () => hemi.intensity / Math.PI * hemi.color.g + scene.environmentIntensity * 0.6 * WX.sky.value.z + 0.1 * sun.intensity,
     /** Compile what a module adds later before it is drawn: for the target the scene goes to (High draws into the composer's). What falls needs the height map too. */
-    warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a map with no fog and no lights
-      const g = new THREE.Group(); g.children = meshes; // borrowed, not re-parented
+    warm(meshes, shade = false) { // `shade`: meshes that wear their shadow material, drawn into a shadow map
+      const g = new THREE.Group(); g.children = [...meshes, shade ? plainShade : sky]; // borrowed, not re-parented; the sky and the shadow of a plain wall go along: no tile brings them
       if (shade) {
         const one = new THREE.WebGLRenderTarget(1, 1);
-        try { return compileReady(renderer, g, camera, new THREE.Scene(), { into: one }); } finally { one.dispose(); }
+        try { return compileReady(renderer, g, camera, shadeOf(scene), { into: one }); } finally { one.dispose(); }
       }
       const flat = new THREE.PlaneGeometry(), tinted = new THREE.InstancedMesh(flat, mapMat, 1); tinted.setColorAt(0, new THREE.Color());
       const map = compileReady(renderer, new THREE.Group().add(new THREE.Mesh(flat, mapMat), new THREE.InstancedMesh(flat, mapMat, 1), tinted), mapCam, scene, { into: mapTarget });

@@ -53,8 +53,9 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
       const { s, away, seen } = looks[i], isThere = isIn(s); s.cells.forEach((c, j) => { c.want = levels[j]; });
       for (const f of s.files) {
         // what a cell draws while the one it asks for is still to come counts as asked for
+        // Nobody sees a stand-in while the view is covered: there the last level holds it only where it is the right one, or the right one failed
         const cells = s.cells.flatMap((c, j) => (c.want === f.k ? [j] : [])), used = s.cells.flatMap((c, j) => (c.want === f.k || (c.now === f.k && c.want && !isThere(c.want)) ? [away[j]] : []));
-        Object.assign(f, { away: Math.min(...used), later: Infinity, shown: false, spare: Math.min(...away), here: !!(f.root || f.job), seen: f.base ? seen.includes(true) : cells.some(j => seen[j]),
+        Object.assign(f, { away: Math.min(...used), later: Infinity, shown: false, spare: Math.min(...away), here: !!(f.root || f.job), seen: f.base ? s.cells.some((c, j) => seen[j] && !(app.covered && c.want && c.want !== f.k && !s.files[c.want - 1].fails)) : cells.some(j => seen[j]),
           off: Math.max(0, ...cells.map(j => pixelsOf(s.errors[s.cells[j].now], away[j], sharp))) });
       }
       for (const v of coming) foresee(s, v);
@@ -77,7 +78,7 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
   function pump() {
     clearTimeout(timer); timer = 0; if (!files.length || !may()) return;
     const { want, drop: out } = plan(), now = performance.now(), go = out.filter(f => f.root), next = missing(want), again = Math.min(...next.map(f => f.wait ?? 0).filter(at => at > now));
-    for (const f of go.slice(0, DROPS)) { const { root } = f; f.root = f.parts = null; if (update()) app.look?.mapChanged?.(true); drop(root); }
+    for (const f of go.slice(0, DROPS)) { const { root } = f; f.root = f.parts = f.letGo = null; if (update()) app.look?.mapChanged?.(true); drop(root); }
     const due = next.filter(f => !(f.wait > now)), most = app.covered ? COVERED : PARALLEL;
     for (const f of (spare() ? due.filter(holdsView) : due).sort(comesFirst).slice(0, Math.max(0, most - jobs.size))) bring(f);
     if (go.length > DROPS || again < Infinity) timer = setTimeout(pump, go.length > DROPS ? 16 : again - now);
@@ -85,9 +86,9 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
   function bring(f) {
     const mine = jobs, job = f.job = take(f, () => mine === jobs).then(got => {
       if (mine !== jobs || !got) return;
-      f.root = got.root; f.weight = got.holds; f.fails = 0; f.parts = new Map(f.root.children.map(o => [+o.name.split('_').pop(), o]));
+      f.root = got.root; f.letGo = got.letGo; f.weight = got.holds; f.fails = 0; f.parts = new Map(f.root.children.map(o => [+o.name.split('_').pop(), o]));
       for (const o of f.parts.values()) o.visible = false;
-      add(f.root);
+      add(f.root); if (f.square.files.at(-1).root) for (const g of f.square.files) { g.letGo?.(); g.letGo = null; }
     }, e => {
       if (mine !== jobs || e.name === 'AbortError') return;
       f.fails = (f.fails ?? 0) + 1; f.wait = performance.now() + retryWait(f.fails); console.warn('level did not load', f.file, e);
@@ -106,7 +107,7 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
     update, pump,
     /** The WebGL context is back, and empty: the files whose shapes had left the page (world.js lendShapes) come again, and the last level stands meanwhile. */
     restore() {
-      for (const f of files) { const { root } = f; f.job = null; if (root && !f.base) { f.root = f.parts = null; drop(root); } }
+      for (const f of files) { const { root } = f; f.job = null; if (root && !f.base) { f.root = f.parts = f.letGo = null; drop(root); } }
       jobs = new Set(); update(); pump();
     },
     /** Resolves when no file that the view waits for is still to come: each has had its try. `alive()`: whether the run goes on. */
@@ -124,12 +125,12 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
     bare(s) { const zoom = zoomOf(camera.fov); if (zoom > 1) see(); return bareOf(s, awayOf(s), zoom > 1 && !seenOf(s).includes(true) ? full() * zoom : full(), isIn(s)); },
     /**
      * The first surface of the last level that the ray `caster` (THREE.Raycaster) meets nearer than `far`, in the squares whose full tiles are not all in, or null.
-     * Within 1 m of the real one: only this level keeps its shapes in the page.
+     * Within 1 m of the real one. Until that level is in, a finer one tells: it keeps its shapes in the page so long (`letGo`).
      */
     meet(caster, far) {
       let best = null;
       for (const s of squares) {
-        const { parts } = s.files.at(-1); if (!parts || allIn(s)) continue;
+        const { parts } = s.files.findLast(f => f.parts && (f.base || f.letGo)) ?? {}; if (!parts || allIn(s)) continue;
         for (const { q, box: b } of s.cells) {
           const o = parts.get(q); if (!o || !caster.ray.intersectsBox(box.set(box.min.set(b[0], b[1], b[2]), box.max.set(b[3], b[4], b[5])).expandByScalar(1))) continue;
           caster.near = 0; caster.far = best?.distance ?? far; const [hit] = caster.intersectObject(o, true); if (hit) best = hit;

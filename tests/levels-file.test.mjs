@@ -83,7 +83,7 @@ test('levels: the tiles of a square become one light file for each distance, wit
       const doc = await io.readBinary(bytes), scene = doc.getRoot().listScenes()[0], { square, treeLists } = scene.getExtras(), nodes = scene.listChildren();
       assert.deepEqual([square.at, square.level, square.error], [[0, 0], i + 1, ERRORS[i]]); assert.deepEqual(square.tiles, ['sw_road_t_0_0.glb', 't_0_0.glb']);
       assert.deepEqual(square.whole, ['sw_clocks_t_0_0.glb'], 'a tower clock keeps its tile');
-      assert.deepEqual(treeLists, i === 2 ? { 't_0_0.glb': { kinds: ['Oak'], rows: [[0, 1, 2, 3]] } } : undefined);
+      assert.deepEqual(treeLists, { 't_0_0.glb': { kinds: ['Oak'], rows: [[0, 1, 2, 3]] } }, 'whichever level comes first brings the trees');
       assert.deepEqual(nodes.map(n => n.getName()), [0, 1, 2, 3].map(q => `lv${i + 1}_0_0_${q}`));
       const names = new Set(doc.getRoot().listMaterials().map(m => m.getName()));
       assert.ok(![...names].some(n => /NJT|hand/.test(n)), 'no parked train, no hand of a clock');

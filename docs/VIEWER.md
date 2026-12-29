@@ -141,7 +141,7 @@ viewer/draw-count.js Pure. The triangles of a whole frame, all its passes togeth
 viewer/upload.js    New tiles go to the graphics chip in steps, before they join the scene; its line is pure
 viewer/parts.js     One draw for many parts: plain solid meshes of all tiles in shared buffers (pages), one set for each kind of material
 viewer/slots.js     Pure. Room in a page: taken by a part, given back when its tile goes
-viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw
+viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw. shadeOf(scene): the target for shadow materials, which three.js compiles for the lights of the scene
 viewer/cinema.js    Film: the idle screensaver; plays a programme shot by shot (light, weather, train, lens), starts after 30 s idle
 viewer/film-shots.js Plain data. The film's library of shots, and its programmes: the hours and weathers of a film
 viewer/film-plan.js Pure. Draws each film anew from the library and the campus data: near the visitor first, then the whole campus, what was not seen first
@@ -877,7 +877,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   `viewer/trees-math.js`): an instance of a tree mesh; a mesh that is one tree or a few joined ones (`treesOf` finds their crowns
   and trunks; a crown whose trunk stands far to one side counts as two trees); a line of a tile's tree list. The published tiles hold
   only the list: in the site build `tools/web-export/trees_out.mjs` runs this same code on each tile and on the land's own files (`context.glb`, before its light version is made), writes what it finds
-  (`treeRows`: kind, crown, foot, height, trunk, turn) into the tile, and `levels.mjs` into the last level of its square; it takes the tree meshes out, which
+  (`treeRows`: kind, crown, foot, height, trunk, turn) into the tile, and `levels.mjs` into each level of its square, so the trees come with the first one; it takes the tree meshes out, which
   were a third of all tile bytes. A plain tree's trunk stays as a bare solid (`Bark_tree`), not drawn, for the walker meets it. A tree whose foot
   hangs over the ground (on a bank the lowest ground under the trunk's edge counts, for the foot is flat) gets it onto the ground in the lists, and its top stays (`tools/web-export/trees_ground.mjs`): only the site build has all the ground at hand, a phone never has. The meshes are read only
   where the site build did not run (a local server on the checkout). What the file does not say (the
