@@ -196,3 +196,14 @@ Rules learned from corrections. Read at the start of a session.
 - **Rule:** a control shows its name, a readout its value. If it needs an explanation, change the control. Sources, estimates and privacy stand once, short, in the info box.
 - **Correction (the same day):** the button that loads the whole campus stood in the info box, where nobody looks for it.
 - **Rule:** what a visitor can do stands in the panel; the info box holds only what they can read.
+
+## An empty relief that every check passed (2026-12-29)
+
+- **Mistake (my own, found before a pull request):** the roof tiles' relief came out empty from the new worker, so roofs took the light wrongly. The tests compared the new code with itself, and so did the pictures.
+- **Rule:** compare a change that must not be seen with the live version, from several places, and test what a job gives against its known size and meaning, not only against a second run.
+
+## A Python test reads the viewer (29 December 2026)
+
+`tests/py/test_paving_tone.py` reads `look.js` as text. A change of the paving tables passed every viewer test here and failed in CI.
+
+**Rule:** after a change of `look.js`, `app.js` or a file of `viewer/`, run also the Python tests that name it: `grep -ln "look.js\|app.js\|\"viewer\"" tests/py/*.py`.

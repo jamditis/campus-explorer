@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { reliefPixels } from '../viewer/relief-math.js';
 import { PAVER, BRICK, HERRING, FLAG, OCTAGON, paverPixels, herringbonePixels, flagstonePixels, octagonPixels } from '../viewer/pavers-math.js';
 import { RIB, ribPixels } from '../viewer/ribs-math.js';
+import { PICTURES } from '../viewer/aside-jobs.js';
 
 const normal = (n, i) => [0, 1, 2].map(k => n[4 * i + k] / 127.5 - 1);
 /** RGBA pixels of a height field, px x px, its heights (0 to 255) in alpha. */
@@ -40,6 +41,5 @@ test('no surface takes its relief from how a picture changes from one pixel to t
   // near the camera that gave each pixel of a rail or a stone a light of its own, and joints torn edges
   const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
   assert.doesNotMatch(look, /dFd[xy]\(\s*tpH/);
-  const table = look.slice(look.indexOf('const CATS = {'), look.indexOf('\n};', look.indexOf('const CATS = {')));
-  for (const name of Object.keys(DRAWN)) assert.match(table, new RegExp(`^ {2}${name}: \\{ \\.\\.\\.inRelief\\(`, 'm'), `${name} has a normal map of its own heights`);
+  for (const name of Object.keys(DRAWN)) assert.equal(PICTURES[name].normals(PICTURES[name].pixels).length, PICTURES[name].w * PICTURES[name].h * 4, `${name} has a normal map of its own heights`);
 });

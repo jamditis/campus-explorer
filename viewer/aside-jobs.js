@@ -1,0 +1,28 @@
+// Work that needs seconds of a phone's processor in one piece: done in a worker (aside-worker.js), or on the page where there is none (aside.js).
+import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './pavers-math.js';
+import { RIB, ribPixels } from './ribs-math.js';
+import { TILE, tileNormals, tilePixels } from './roof-math.js';
+import { reliefPixels } from './relief-math.js';
+
+/** A picture drawn in code and the normal map of its own heights. */
+const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
+
+/** The pictures drawn in code: pixels wide and high, metres to a repeat, and how each is made. */
+export const PICTURES = {
+  brick: inRelief(BRICK, paverPixels),
+  square_block: inRelief(BLOCK, paverPixels), // brick named so: the ground floor of Dickson Hall
+  rooftile: { w: TILE.px, h: TILE.py, size: 1, pixels: () => tilePixels(), normals: () => tileNormals() }, // clay channel tiles; they lie on their slope, not on the world's axes
+  pavers: inRelief(PAVER, paverPixels),
+  herringbone: inRelief(HERRING, herringbonePixels), // pavers named so: the Alumni Green plaza
+  flagstone: inRelief(FLAG, flagstonePixels), // named so too: the amphitheatre's stage
+  octagon: inRelief(OCTAGON, octagonPixels), // and so: the court before the Student Center
+  ribbed: inRelief(RIB, ribPixels), // Student Center precast ribs
+};
+
+const drawn = new Map(); // a picture whose normals were not asked for yet: they are made of it
+export const JOBS = {
+  picture({ name }) { const p = PICTURES[name].pixels(); drawn.set(name, p.slice()); return p; },
+  normals({ name }) { const { pixels, normals } = PICTURES[name], n = normals(() => drawn.get(name) ?? pixels()); drawn.delete(name); return n; },
+  /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
+  async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
+};

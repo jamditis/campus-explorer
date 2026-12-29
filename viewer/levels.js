@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { pixelAngle, levelFor } from './level-math.js';
 import { ROUGH, joinSquares, boxAway, pixelsOf, reachOf, drawIn, bareOf, roughOf, asksOf, stepsOf, chooseFiles, comesFirst } from './square-math.js';
 import { bytesOf, LATER } from './near-math.js';
+import { dropOn, isDrop } from './drop.js';
 import { zoomOf } from './shot-math.js';
 import { retryWait } from './fetching.js';
 
@@ -133,7 +134,7 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
         const { parts } = s.files.findLast(f => f.parts && (f.base || f.letGo)) ?? {}; if (!parts || allIn(s)) continue;
         for (const { q, box: b } of s.cells) {
           const o = parts.get(q); if (!o || !caster.ray.intersectsBox(box.set(box.min.set(b[0], b[1], b[2]), box.max.set(b[3], b[4], b[5])).expandByScalar(1))) continue;
-          caster.near = 0; caster.far = best?.distance ?? far; const [hit] = caster.intersectObject(o, true); if (hit) best = hit;
+          caster.near = 0; caster.far = best?.distance ?? far; const hit = isDrop(caster.ray) ? dropOn(o, caster) : caster.intersectObject(o, true)[0]; if (hit) best = hit;
         }
       }
       return best;

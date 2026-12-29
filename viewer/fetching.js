@@ -36,7 +36,9 @@ export async function fetchBytes(url, { signal = null, onBytes = () => {}, stall
       if (done) break;
       chunks.push(value); onBytes(value.byteLength);
     }
-    return await new Blob(chunks).arrayBuffer();
+    const all = new Uint8Array(chunks.reduce((n, c) => n + c.byteLength, 0)); let at = 0; // a Blob would do it too, but by way of another process
+    for (const c of chunks) { all.set(c, at); at += c.byteLength; }
+    return all.buffer;
   } catch (e) {
     if (stalled) throw new Error(`${url}: no data for ${stall / 1000} s`);
     throw e;

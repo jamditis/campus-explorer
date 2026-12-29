@@ -92,7 +92,7 @@ const app = {
    */
   invalidate(lazy = false) {
     if (lazy && frameMs > SLOW_FRAME_MS) lazyAt ||= performance.now() + Math.min(LAZY_MAX_MS, frameMs * 6);
-    else { dirty = Math.max(dirty, 2); loop.rouse(); }
+    else { dirty = Math.max(dirty, lazy ? 1 : 2); loop.rouse(); }
   },
   /**
    * Ask for one plain frame, like the idle sway's (no forced cull): for something that moves by itself, a train. On a
@@ -122,7 +122,7 @@ const pace = createPace({ fixed: params.has('capture') }); // how often and how 
 const loop = createTicker({ pace, run, idle: idles });
 
 app.parts = createParts(renderer, scene);
-app.look = createLook(renderer, scene, camera, () => app.invalidate(), app.hold, app.parts);
+app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });
@@ -151,7 +151,7 @@ app.view = createViewOwner({ cancel: () => cam.cancel(), changed: d => app.emit(
 for (const type of ['pointerdown', 'wheel', 'touchstart']) canvas.addEventListener(type, () => app.view.input(), { passive: true });
 /** Stop any camera move without touching the pose, for modules that place the camera themselves. */
 app.cancelFly = (by = null) => { app.view.moved(by); app.emit('fly', { by }); cam.cancel(); };
-app.treesIn = () => scenery.trees.cardsSettled; // the pictures of the trees: the first view shows them, whatever they stand for later
+app.treesIn = () => { scenery.trees.layLists(); return scenery.trees.cardsSettled; }; // the pictures of the trees, and those whose list came: the first view shows them, whatever they stand for later
 app.townIn = () => app.world.townIn && (app.world.profile === 'lite' || scenery.farTreesIn); // the town round the campus, its houses and trees
 /** Tree crowns near (x, z) (trees.js crownsNear): the film's clearance checks. */
 app.treesNear = (x, z, r) => scenery.trees.crownsNear(x, z, r);
@@ -518,7 +518,7 @@ function run(now, woken) {
   if (drew) frameMs += (Math.min(now - last, 5000) - frameMs) * 0.3; // the frame after a draw arrives late on a slow GPU
   drew = false;
   const dt = Math.min((now - last) / 1000, woken ? pace.interval / 1000 : 0.1); last = now; // a movement starts at its first step, not at the last look
-  if (lazyAt && now >= lazyAt) { dirty = Math.max(dirty, 2); lazyAt = 0; }
+  if (lazyAt && now >= lazyAt) { dirty = Math.max(dirty, 1); lazyAt = 0; }
   const mode = app.state.mode;
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }

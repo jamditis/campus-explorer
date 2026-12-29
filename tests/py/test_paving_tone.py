@@ -57,7 +57,7 @@ class Tone(unittest.TestCase):
     def test_the_viewer_draws_every_bond(self):
         look = (ROOT / "look.js").read_text()
         for bond in {b for words in layout.BONDS.values() for b in words}:
-            self.assertRegex(look, rf"(?m)^  {bond}: \{{ \.\.\.inRelief\(")
+            self.assertRegex(look, rf"(?m)^  {bond}: \{{ \.\.\.inCode\('{bond}'\)")
             self.assertRegex(look, rf"pavers: /[^/]*\b{bond}\b[^/]*/i")
 
     def test_a_bond_the_viewer_does_not_draw_is_an_error(self):

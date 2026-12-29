@@ -109,3 +109,10 @@ test('the list of a tile that another level of its square brings again changes n
   const p = await page(12), came = p.later.length; assert.equal(came, 12, 'each tree throws its shadow');
   p.trees.addLists({ 'a.glb': p.root.userData.treeList }); assert.equal(p.later.length, came, 'none goes, none comes'); assert.equal(p.trees.stats.trees, 12);
 });
+
+test('lists that come close together are laid out once; before the first view, at once', async () => {
+  const p = await page(12), row = x => treeRows([treeRecord('RedMaple', standIn([x, 6, 0, 3, 4, 3, x, 0, 0, 5]))]), { picks } = p.trees.stats;
+  p.trees.addLists({ 'b.glb': row(60) }); p.trees.addLists({ 'c.glb': row(70) }); assert.deepEqual([p.trees.stats.picks, p.trees.stats.trees], [picks, 12]);
+  await wait(260); assert.deepEqual([p.trees.stats.picks, p.trees.stats.trees, p.cards.count], [picks + 1, 14, 14]);
+  p.trees.addLists({ 'd.glb': row(80) }); p.trees.layLists(); assert.equal(p.cards.count, 15); await wait(260); assert.equal(p.trees.stats.picks, picks + 2, 'and not again');
+});

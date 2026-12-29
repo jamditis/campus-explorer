@@ -26,16 +26,15 @@ import { beaconGlow } from './viewer/beacons.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady, shadeOf } from './viewer/compile.js';
-import { BLOCK, BRICK, FLAG, HERRING, OCTAGON, PAVER, flagstonePixels, herringbonePixels, octagonPixels, paverPixels } from './viewer/pavers-math.js';
+import { aside } from './viewer/aside.js';
+import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
-import { RIB, ribPixels } from './viewer/ribs-math.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
-import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
-import { reliefPixels } from './viewer/relief-math.js';
+import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { drawnAs } from './viewer/land-math.js';
@@ -121,19 +120,16 @@ for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.Shader
 for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
-/** Pixels drawn in code (viewer/*-math.js) as a repeating, mipmapped texture. */
-function drawn(pixels, w, h = w, space = THREE.SRGBColorSpace) {
-  const t = new THREE.DataTexture(pixels, w, h);
-  t.colorSpace = space; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture)`. */
+function drawn(name, normals, done) {
+  const { w: width, h: height } = PICTURES[name], t = new THREE.DataTexture(new Uint8Array(normals ? [128, 128, 251, 255] : [160, 160, 160, 175]), 1, 1);
+  t.colorSpace = normals ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
+  aside(normals ? 'normals' : 'picture', { name }).then(data => { t.dispose(); t.source = new THREE.Source({ data, width, height }); t.needsUpdate = true; done(t); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
   return t;
 }
-/** A picture drawn in code (viewer/pavers-math.js, viewer/ribs-math.js) and the normal map of its own heights, for CATS. */
-function inRelief(def, pixels) {
-  let own; const picture = () => own ??= pixels(def);
-  return { draw: () => drawn(picture(), def.px), drawN: () => drawn(reliefPixels(picture(), def.px, def.size, def.relief), def.px, def.px, THREE.NoColorSpace), size: def.size };
-}
+const inCode = name => ({ drawn: name, size: PICTURES[name].size });
 
 // the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
 // others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
@@ -144,17 +140,15 @@ const CATS = {
   asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
   concrete: { file: 'concrete', size: 2.5, k: 0.7 },
   // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
-  brick: { ...inRelief(BRICK, paverPixels), k: 0.9 },
-  square_block: { ...inRelief(BLOCK, paverPixels), k: 0.9 }, // brick named so: the ground floor of Dickson Hall
+  brick: { ...inCode('brick'), k: 0.9 },
+  square_block: { ...inCode('square_block'), k: 0.9 },
   plaster: { file: 'plaster', size: 3, k: 0.6 },
-  // clay channel tiles, drawn in code (viewer/roof-math.js); they lie on their slope, not on the world's axes
-  rooftile: { draw: () => drawn(tilePixels(), TILE.px, TILE.py), drawN: () => drawn(tileNormals(), TILE.px, TILE.py, THREE.NoColorSpace), size: 1, k: 1 },
-  pavers: { ...inRelief(PAVER, paverPixels), k: 0.85 }, // drawn in code (viewer/pavers-math.js)
-  // pavers named herringbone (the Alumni Green plaza): the same pavers in herringbone; every other table reads 'pavers'
-  herringbone: { ...inRelief(HERRING, herringbonePixels), k: 0.85 },
-  flagstone: { ...inRelief(FLAG, flagstonePixels), k: 0.85 }, // named so too: the amphitheatre's stage
-  octagon: { ...inRelief(OCTAGON, octagonPixels), k: 0.85 }, // and so: the court before the Student Center
-  ribbed: { ...inRelief(RIB, ribPixels), k: 0.6 }, // Student Center precast ribs, drawn in code (viewer/ribs-math.js)
+  rooftile: { ...inCode('rooftile'), k: 1 },
+  pavers: { ...inCode('pavers'), k: 0.85 },
+  herringbone: { ...inCode('herringbone'), k: 0.85 }, // every other table reads 'pavers', for it and the next two
+  flagstone: { ...inCode('flagstone'), k: 0.85 },
+  octagon: { ...inCode('octagon'), k: 0.85 },
+  ribbed: { ...inCode('ribbed'), k: 0.6 },
   grass: { file: 'grass', size: 2.4, k: 0.9 },
   turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
@@ -231,7 +225,7 @@ const GLOW_DIR2 = [Math.sin(168 * Math.PI / 180), 0, -Math.cos(168 * Math.PI / 1
 const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(...CROWN_GREEN[0]), roughness: .95 })); // the context model's sphere crowns, in the canopy's green
 CROWN.userData.shared = true; // stays when a tile leaves (texshare.js freeMaterials)
 
-/** `onChange` is called when something drawn changed without the camera moving (a texture arrived). */
+/** `onChange` is called when something drawn changed without the camera moving; with true for what came with an arriving tile or picture and can wait a moment (app.js invalidate). */
 export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposureAt(90);
@@ -786,7 +780,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const wide = mapSize(eyeUp(poolsAt), lampM, 1024, 2048); if (wide !== lampM) { lampM = wide; lampAt = null; }
     const [x, z] = mapFocus(camera.position, poolsAt, lampM), c = mapCentre(x, z, lampAt, lampM, lampPx), now = performance.now();
     if (c === lampAt && !lampDirty) return;
-    if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(); } }, 500); return; } // tiles come in one after the other
+    if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(true); } }, 500); return; } // tiles come in one after the other
     const t = LAMPS.map.value[0];
     if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(4 * lampPx * lampPx), width: lampPx, height: lampPx }; }
     paintLamps(lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })), { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat); // the map holds one colour: a blue phone keeps its glow alone
@@ -889,7 +883,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // --- textures per category ---
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
-  const arrive = t => { renderer.initTexture(t); onChange(); };
+  const arrive = t => { renderer.initTexture(t); onChange(true); };
   const fill = (t, url) => { loadInto(t, url).then(arrive, e => console.warn('texture did not load', e)); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
@@ -907,8 +901,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   };
   // two categories may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
   const picOf = c => CATS[c].file ?? c;
-  const texFor = c => texCache[picOf(c)] ??= CATS[c].draw ? CATS[c].draw() : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawN ? CATS[c].drawN() : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
+  const texFor = c => texCache[picOf(c)] ??= CATS[c].drawn ? drawn(c, false, arrive) : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
+  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawn ? drawn(c, true, arrive) : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -1490,7 +1484,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const [fx, fz] = mapFocus(camera.position, focus, mapM), c = mapCentre(fx, fz, mapAt, mapM, mapPx), top = Math.round(focus.y / 10) * 10 + MAP.top, now = performance.now();
     if (mapAt && c === mapAt && !mapDirty && Math.abs(top - WX.box.value.w) < 25) return;
     const jumped = !mapAt || Math.max(Math.abs(c[0] - mapAt[0]), Math.abs(c[1] - mapAt[1])) > mapM / 2; // a cut: the old map is of another place
-    if (!jumped && now - mapMs < 500) { mapTimer ||= setTimeout(() => { mapTimer = 0; onChange(); }, 500); return; } // later, but surely: a still view asks for no frame
+    if (!jumped && now - mapMs < 500) { mapTimer ||= setTimeout(() => { mapTimer = 0; onChange(true); }, 500); return; } // later, but surely: a still view asks for no frame
     const was = renderer.getRenderTarget(), shadow = sun.shadow.needsUpdate, hid = [], shown = [];
     for (const it of items) if (!it.o.visible && it.r > 1) { it.o.visible = true; shown.push(it.o); } // a porch too small for this view is a roof all the same
     scene.traverseVisible(o => { if (!o.userData.page && noShelter(o)) { hid.push(o); o.visible = false; } }); // a page (parts.js) shows what of its parts stands
