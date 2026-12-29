@@ -8,7 +8,7 @@ ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
        "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
-       "stucco": "plaster"}  # fmt: skip
+       "stucco": "plaster", "siding": "siding"}  # fmt: skip
 KINDS = {
     "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
                            cornice=(0.6, 0.4), bands=False),
@@ -65,6 +65,35 @@ def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
 
 
 PLANT_MATS = mats("metal", "#8f9292", "#8f9292", "#8f9292")
+
+
+HOMES = [
+    # wall, its colour, how often: what stands along the streets of the towns round the campus
+    ("siding", "#e4e2da", 5), ("siding", "#d9d2bf", 3), ("siding", "#aeb6b8", 3),
+    ("siding", "#8d9a94", 2), ("siding", "#c8bd9d", 2), ("siding", "#7d8b99", 2),
+    ("siding", "#9b8a72", 1), ("siding", "#6f7a68", 1), ("stucco", "#d8cfbb", 2),
+    ("brick", "#8c4f3f", 3), ("brick", "#9d6a52", 1), ("siding", "#7c4038", 1),
+]  # fmt: skip
+DOORS = ["#5a2a26", "#26323f", "#e8e6df", "#2f4236", "#3b2d24"]
+
+
+def home_mats(b, known):
+    """The materials of a house with a sloping roof: its roof's colour is the aerial's, its walls a
+    usual kind (UNVERIFIED) unless the table knows them."""
+    known, h = known or {}, zlib.crc32(b["id"].encode())
+    bag = [w[:2] for w in HOMES for _ in range(w[2])]
+    if b.get("use") in ("church", "apartments") and b.get("floors", "") not in ("1", "2"):
+        bag = [w for w in bag if w[0] == "brick"]
+    kind, colour = known.get("wall") or bag[h % len(bag)]
+    trim, door = known.get("trim", "#e9e7e0"), known.get("door", DOORS[h // 5 % len(DOORS)])
+    roof = known.get("roof") or b.get("tone") or "#5b5a58"
+    out = mats(kind, colour, trim, "#3a3a3c", known.get("frame", trim),
+               known.get("base") or ("concrete", "#9b978e"))  # fmt: skip
+    cat = known.get("roofing", "shingle")
+    return out | {"roof": (cat, "roof_" + roof[1:], roof),
+                  "door": ("metal", "trim_" + door[1:], door),
+                  "floor": ("concrete", "trim_a9a59b", "#a9a59b"),
+                  "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
 
 def kind_of(high, area, use):

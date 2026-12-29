@@ -16,10 +16,13 @@ without mapped sidewalks, lane lines, what a yard is paved with, the species of 
 
 import json
 import math
+import multiprocessing
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+import cover
+import houseplan
 import numpy as np
 import shapely
 from pyproj import Transformer
@@ -319,9 +322,11 @@ def decks(ways, z_at, frame):
                     z = z_at(c.x, c.y)
                     if z is not None:
                         samples.append((c.x, c.y, z))
-        s = np.array(samples)
-        for _ in range(3):  # each sample to the middle of its neighbours: no poles, no wires
-            _, k = cKDTree(s[:, :2]).query(s[:, :2], k=min(7, len(s)))
+        s = np.array(samples).reshape(-1, 3)
+        # each sample to the middle of its neighbours: no poles, no wires
+        for _ in range(3 if len(s) else 0):
+            near = range(1, min(7, len(s)) + 1)
+            _, k = cKDTree(s[:, :2]).query(s[:, :2], k=near)
             s[:, 2] = np.median(s[k, 2], axis=1)
         shape = unary_union(shapes).buffer(2.2, join_style="mitre").buffer(-2.2, join_style="mitre")
         out[kind] = (shape.intersection(frame), s)
@@ -455,6 +460,20 @@ def trees(x, y, z, nret, ground, blocked, bounds):
     return out
 
 
+def beside(rows, road, aside=0.9):
+    """The trees whose top hangs over the roadway, moved to where a trunk stands: past the kerb."""
+    kept, edge = [], road.buffer(aside)
+    for row in rows:
+        c = Point(row[:2])
+        if edge.contains(c):
+            q = edge.boundary.interpolate(edge.boundary.project(c))
+            if q.distance(c) > 5 or any(math.dist(q.coords[0], r[:2]) < 3 for r in kept):
+                continue
+            row = [round(q.x, 1), round(q.y, 1), *row[2:]]
+        kept.append(row)
+    return kept
+
+
 def lighter(areas, by=0.18):
     """The areas of the ground with fewer points; the edges that two of them share stay the same."""
     net = unary_union([shapely.set_precision(g.boundary, 0.01) for g in areas.values()])
@@ -466,8 +485,68 @@ def lighter(areas, by=0.18):
         k = next((parts[i][1] for i in tree.query(c) if parts[i][0].contains(c)), None)
         if k:
             faces[k].append(f)
-    slim = shapely.coverage_simplify([shapely.coverage_union_all(v) for v in faces.values()], by)
+    whole = [shapely.coverage_union_all(v) if v else Polygon() for v in faces.values()]
+    slim = shapely.coverage_simplify(whole, by)
     return dict(zip(faces, slim, strict=True))
+
+
+def roofed(built, x, y, z, look, ground, banks, bounds):
+    """{id: row} of the houses with sloping roofs, and of every roof that the map does not have."""
+    jobs = []
+    for k, q, _ in built:
+        x0, y0, x1, y1 = q.bounds
+        if q.area > 3000:
+            continue
+        i = look.query_ball_point([(x0 + x1) / 2, (y0 + y1) / 2], math.hypot(x1 - x0, y1 - y0) / 2)
+        i = np.array(i, int)
+        i = i[shapely.contains_xy(q.buffer(0.5), x[i], y[i])] if len(i) else i
+        if len(i) > 60:
+            jobs.append((k, i, frame_of(list(q.exterior.coords))))
+    taken = unary_union([banks, *(q for _, q, _ in built)])
+    for i in houseplan.clusters(x, y, taken, bounds):
+        jobs.append((f"s{x[i].mean():.0f}_{y[i].mean():.0f}", i, None))
+    global _one
+
+    def _one(job):
+        k, i, u = job
+        return k, houseplan.house(np.c_[x[i], y[i]], z[i], ground, u)
+
+    with multiprocessing.get_context("fork").Pool() as pool:
+        got = pool.map(_one, jobs, chunksize=4)
+    return {k: r[0] for k, r in got if r and (k.startswith("s") or r[1] > 0.4)}
+
+
+def tones(rows, colour, road, bounds):
+    """Each roof's colour from the aerial, in the light that gives a street the viewer's asphalt."""
+    street = np.median(colour[cover.cells(road.buffer(-1), bounds)], 0)
+    gain = np.array([0x5B, 0x5D, 0x61]) / np.maximum(street * 255, 1)
+    for row in rows:
+        q = Polygon(row["body"][0][0]).buffer(-0.6)
+        x0, y0, x1, y1 = q.bounds if not q.is_empty else (0, 0, 0, 0)
+        small = (x0, y0, x1, y1) = [math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)]
+        i, j = (round((a - b) / cover.STEP) for a, b in ((x0, bounds[0]), (y0, bounds[1])))
+        if q.is_empty or i < 0 or j < 0 or x1 > bounds[2] or y1 > bounds[3]:
+            continue
+        own = cover.cells(q, small)
+        part = colour[j : j + own.shape[0], i : i + own.shape[1]][own]
+        if len(part) > 8 and part.max() > 0:
+            c = np.percentile(part, 60, 0) * 255 * gain
+            c = np.clip((c + c.mean()) / 2, 38, 215).astype(int)  # haze and shade tint it
+            row["tone"] = "#" + "".join(f"{v:02x}" for v in c)
+
+
+def structures(ev, origin):
+    """[(outline, use)] of USA Structures, where the evidence has it: what kind of house a roof is
+    that OpenStreetMap does not have."""
+    words = {"Single Family Dwelling": "house", "Multi - Family Dwelling": "homes",
+             "Religious": "church", "Retail Trade": "retail"}  # fmt: skip
+    out = []
+    for path in ev.glob("*/structures.json"):
+        for v in json.loads(path.read_text()).values():
+            q = Polygon([(a - origin[0], b - origin[1]) for a, b in v["ring"]]).buffer(2)
+            use = words.get(v["use"][1], "yes")  # two families in one house is no block of flats
+            out.append((q, ("house" if q.area < 380 else "apartments") if use == "homes" else use))
+    return out
 
 
 def rounded(geom, nd=2):
@@ -498,12 +577,23 @@ def main(folder, evidence):
     built = [(k, g, t) for k, q, t in built for g in getattr(q, "geoms", [q])
              if g.area > 25 and frame.contains(g.centroid)]  # fmt: skip
     built.sort(key=lambda b: -b[1].area)
-    houses = unary_union([q for _, q, _ in built])
+    known = [q for _, q, _ in built]
+    houses = unary_union(known)
     deck = decks(ways, z_at, frame)
     banks = unary_union([d[0] for d in deck.values()])
     soil = (cls == 2) & ~shapely.contains_xy(unary_union([banks, houses]).buffer(2.0), x, y)
     net = grid_of(x[soil], y[soil], z[soil], bounds, 5, "median", 1.1)
     ground = Heights(net, bounds[0], bounds[1], 5)
+
+    roofs = cls == 6 if (cls == 6).any() else ~np.isin(cls, (2, 7, 9, 18))
+    rx, ry, rz = x[roofs], y[roofs], z[roofs]
+    look = cKDTree(np.c_[rx, ry])
+    homes = {}
+    if (cls == 6).any():  # houses with sloping roofs, and those that the map has not
+        homes = roofed(built, rx, ry, rz, look, ground, banks, bounds)
+        found = [Polygon(r["body"][0][0]).buffer(0) for r in homes.values()]
+        kept = [q for k, q, _ in built if k not in homes]
+        houses = unary_union(kept + found)
 
     road, strips = streets(ways)
     road = road.intersection(frame).difference(houses.buffer(0.4))
@@ -542,16 +632,37 @@ def main(folder, evidence):
     lawn = lawn.difference(road.buffer(2.6)).buffer(-0.4).buffer(0.4)
     pave = unary_union([pave, paths.intersection(free)]).difference(lawn)
     yard = free.difference(unary_union([pave, lawn]))
+    if len(list(ev.glob("*/ortho2020.json"))) and pts.shape[1] > 7:
+        soil = cls == 2
+        bright = cover.brightness(x[soil], y[soil], pts[soil, 7], bounds)
+        hard = cover.cells(unary_union([road, lots]).buffer(-0.7), bounds)
+        soft = cover.cells(lawn.buffer(-1.5), bounds)
+        score = cover.paved(cover.aerial(ev, origin, bounds), bright, hard, soft)
+        rest = cover.cells(yard.difference(lots), bounds)
+        hard = cover.shapes_of(cover.drives(score, ~rest), bounds).intersection(yard)
+        # a drive or a court joins the street; what lies loose behind a house is a shaded lawn
+        way = unary_union([road, pave, lots]).buffer(1.5)
+        hard = unary_union([g for g in getattr(hard, "geoms", [hard]) if g.intersects(way)])
+        green = yard.difference(unary_union([hard, lots])).buffer(-0.3).buffer(0.3)
+        lawn = unary_union([lawn, green])
+        yard = yard.difference(green)
     lot = lots.intersection(yard).buffer(-0.05).buffer(0.05)
     marks = unary_union(stalls(ways, lot))
     yard = yard.difference(lot)
 
     bodies = []
-    roofs = cls == 6 if (cls == 6).any() else ~np.isin(cls, (2, 7, 9, 18))
-    rx, ry, rz = x[roofs], y[roofs], z[roofs]
-    look = cKDTree(np.c_[rx, ry])
     taken = Polygon()
-    for k, q, t in built:
+    uses = structures(ev, origin)
+    names = dict(name="name", use="building", floors="building:levels", height="height")
+    for k, q, t in [*((k, None, {}) for k in homes if k not in {b[0] for b in built}), *built]:
+        tags = {a: t[b] for a, b in names.items() if b in t}
+        if k in homes:
+            row = dict(id=k) | homes[k] | tags
+            c = Polygon(row["body"][0][0]).representative_point()
+            if row.get("use", "yes") == "yes":
+                row["use"] = next((u for r, u in uses if r.contains(c)), "yes")
+            bodies.append(row)
+            continue
         q = q.difference(taken.buffer(0.02)) if taken.intersects(q) else q
         q = max(q.geoms, key=lambda e: e.area) if hasattr(q, "geoms") else q
         if q.is_empty or q.area < 25:
@@ -570,10 +681,10 @@ def main(folder, evidence):
         if not body:
             r = shapely.geometry.polygon.orient(q).exterior.coords[:-1]
             row["body"] = [[[[round(a, 2), round(b, 2)] for a, b in r], None]]
-        tags = dict(name="name", use="building", floors="building:levels", height="height")
-        row |= {a: t[b] for a, b in tags.items() if b in t}
-        bodies.append(row)
+        bodies.append(row | tags)
 
+    if list(ev.glob("*/ortho2020.json")):
+        tones(bodies, cover.aerial(ev, origin, bounds), road, bounds)
     floor = lighter(dict(road=road, pave=pave, lawn=lawn, lot=lot, yard=yard))
     plan = dict(
         origin=origin, box=bounds, step=10,
@@ -594,8 +705,10 @@ def main(folder, evidence):
               if g.geom_type == "LineString" and not g.is_empty],
         buildings=bodies,
         kinds=TREES,
-        trees=trees(x, y, z, pts[:, 5], ground,
-                    unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-2.5)]), bounds),
+        trees=beside(
+            trees(x, y, z, pts[:, 5], ground,
+                  unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-5)]), bounds),
+            road),
         lamps=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
                if t.get("highway") == "street_lamp" and frame.contains(Point(p))],
         signals=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes

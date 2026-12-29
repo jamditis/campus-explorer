@@ -3,6 +3,8 @@ as a plain body, so that the streets do not end at a void.
 
 usage: python tools/town/far.py PLACE_DIR EVIDENCE_DIR     (reads EVIDENCE_DIR/far/*.osm, writes
 PLACE_DIR/far.json)
+EVIDENCE_DIR/far/houses.json, if it is there, gives the buildings in the place of the map's: what
+tools/evidence/fetch.py structures writes.
 
 Outlines from OpenStreetMap, ground from the USGS 3DEP elevation model. Heights of buildings from
 their OpenStreetMap tags; without a tag a usual height for the use and size (UNVERIFIED).
@@ -59,7 +61,7 @@ def height(t, size):
             return float(t[key].split()[0].rstrip("m")) * k + more
         except (KeyError, ValueError):
             pass
-    use = t["building"]
+    use = t.get("building", "house")
     if use in ("house", "detached", "terrace", "semidetached_house", "garage", "shed", "garages"):
         return 9.0 if size > 60 else 3.5
     if use in ("apartments", "dormitory", "hospital"):
@@ -87,8 +89,20 @@ def main(folder, evidence):
     roads = unary_union([LineString(p).buffer(WIDE[t["highway"]] / 2, cap_style="flat", quad_segs=1)
                          for p, t in ways.values() if t.get("highway") in MAIN and len(p) > 1
                          and t.get("tunnel") != "yes"]).intersection(reach)  # fmt: skip
-    rows = []
-    for _, q, t in plan.areas(ways, rels, lambda t: t.get("building", "no") not in ("no", "roof")):
+    rows, houses = [], ev / "far" / "houses.json"
+    built = plan.areas(ways, rels, lambda t: t.get("building", "no") not in ("no", "roof"))
+    if houses.exists():  # a town of houses, which the map has only in part: USA Structures
+        dx, dy = where["origin"]
+        built = [
+            (
+                k,
+                shapely.Polygon([(a - dx, b - dy) for a, b in v["ring"]]).buffer(0),
+                {"height": str(v["height"])} if v["height"] else {},
+            )
+            for k, v in json.loads(houses.read_text()).items()
+            if len(v["ring"]) > 3
+        ]
+    for _, q, t in built:
         for g in getattr(q, "geoms", [q]):
             c = g.centroid
             if g.area < 45 or core.contains(c) or not reach.contains(c):

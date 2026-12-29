@@ -70,14 +70,14 @@ test('while another place is shown (the ride to Newark, which stands at the camp
   const cardsAt = () => Array.from({ length: p.cards.count }, (_, i) => `${Math.round(p.cards.instanceMatrix.array[i * 16 + 12])} ${Math.round(p.cards.instanceMatrix.array[i * 16 + 14])}`).sort(), kinds = list => [...new Set(list.map(o => /_(RedMaple|PinOak)_|clump/.exec(o.name)?.[0]))].sort();
   const here = p.cast().length, own = cardsAt(), forms = trees.stats.grown.forms, count = plants(); assert.ok(here > 0 && count > 0); assert.deepEqual(kinds(p.cast()), ['_RedMaple_', 'clump']);
   const at = [...Array.from({ length: 12 }, (_, i) => [20 * Math.sin(i), 20 * Math.cos(i)]), [300, 0]], town = place(at); trees.prepare(town); let left = 0; town.traverse(o => { if (o.isMesh) left++; }); assert.equal(left, 0, 'the trees of the file are not drawn');
-  trees.visit(town); assert.equal(trees.stats.trees, 13); assert.deepEqual(cardsAt(), at.map(q => q.map(Math.round).join(' ')).sort()); assert.equal(crownsIn(p.scene).length, 0); assert.equal(p.cast().length, 0, 'nothing of the campus throws a shadow there');
+  trees.visit([town]); assert.equal(trees.stats.trees, 13); assert.deepEqual(cardsAt(), at.map(q => q.map(Math.round).join(' ')).sort()); assert.equal(crownsIn(p.scene).length, 0); assert.equal(p.cast().length, 0, 'nothing of the campus throws a shadow there');
   await p.grown(); assert.deepEqual(kinds(crownsIn(p.scene)), ['_PinOak_']); assert.deepEqual(kinds(p.cast()), ['_PinOak_']); assert.ok(trees.stats.grown.forms > forms);
   trees.addLists({ 'b.glb': treeRows([treeRecord('RedMaple', standIn([90, 6, 0, 3, 4, 3, 90, 0, 0, 5]))]) }); assert.equal(p.cards.count, 13, 'what comes to the campus meanwhile waits there');
   await trees.setSeason({ day: 1, most: 1, woods: [], reach: () => [1, 1], of: (name, a, b, green) => ({ down: 1, colour: green }) }); assert.equal(trees.stats.down, 1, 'their season is that of the campus'); await trees.setSeason(null);
   const gone = []; p.scene.traverse(o => { if (/_PinOak_/.test(o.name)) o.geometry.addEventListener('dispose', () => gone.push(o.name)); }); assert.ok(gone.length === 0);
   trees.leave(); assert.deepEqual(cardsAt(), [...own, '90 0'].sort()); await p.grown(); assert.deepEqual(kinds(crownsIn(p.scene)), ['_RedMaple_']); assert.ok(gone.length > 0); assert.equal(trees.stats.grown.forms, forms); assert.equal(plants(), count);
   assert.ok(!p.scene.children.some(o => /_PinOak_/.test(o.name)), 'the meshes grown for the other place are gone'); assert.deepEqual(kinds(p.cast()), ['_RedMaple_', 'clump']);
-  trees.visit(town); const sets = trees.stats.grown.sets; await wait(20); assert.ok(trees.stats.grown.waiting > 0 && trees.stats.grown.sets === sets, 'one is growing'); trees.leave(); await p.grown(); await wait(50);
+  trees.visit([town]); const sets = trees.stats.grown.sets; await wait(20); assert.ok(trees.stats.grown.waiting > 0 && trees.stats.grown.sets === sets, 'one is growing'); trees.leave(); await p.grown(); await wait(50);
   assert.equal(trees.stats.grown.forms, forms); assert.ok(!p.scene.children.some(o => /_PinOak_/.test(o.name)), 'one that was still growing for the other place goes too');
 });
 

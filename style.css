@@ -489,7 +489,7 @@ body.riding>:not(#viewer):not(#ride-film):not(#toast){display:none!important}
 .ride-skip[hidden]{display:none}
 /* In Newark the way back (viewer/ride-home.js) stands where the campus search is; what works only on the campus goes. */
 .ride-back kbd{display:grid;place-items:center;min-width:20px;height:20px;border-radius:4px;background:rgba(255,255,255,.92);color:#181615;font:700 12px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-body.in-newark :is(.search,#reset,#load-rest,.follow,#trains-row,#tool-share,#tool-labels,#tool-map,#tool-tour,#tool-cinema){display:none}
+body.away :is(.search,#reset,#load-rest,.follow,#trains-row,#tool-share,#tool-labels,#tool-map,#tool-tour,#tool-cinema){display:none}
 .ride-home{position:relative;min-width:0}
 .ride-back{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;padding:0 12px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:14px;font-weight:600;white-space:nowrap}
 .ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}

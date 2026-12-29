@@ -1008,10 +1008,9 @@ export function createWorld(app, prepare, release = () => {}) {
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },
-    /** Collision, picks and ground height use `root` only, until clearGuest. */
-    useGuest(root) {
-      campusSolids ??= solids; solids = createSolids(); guest = root; collect(root);
-    },
+    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. */
+    useGuest() { campusSolids ??= solids; solids = createSolids(); guest = true; },
+    addGuest(root) { collect(root); },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; changes++;
     },

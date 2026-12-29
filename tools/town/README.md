@@ -27,7 +27,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
-| `tools/web-export/newark_pack.mjs` | Makes Newark's file small, writes `viewer/newark.json` (track, place of the train, start, limits, size and hash) |
+| `tools/web-export/town_pack.mjs` | Makes Newark's file small, writes `viewer/newark.json` (track, place of the train, start, limits, size and hash) |
 
 ## Build
 
@@ -37,7 +37,7 @@ The plans are in the repository, so a build needs no survey data:
 python3 -m venv /tmp/town && /tmp/town/bin/pip install shapely numpy matplotlib
 /tmp/town/bin/python tools/town/build.py tools/town/newark /tmp/newark-raw.glb
 (cd tools/web-export && npm ci)
-node tools/web-export/newark_pack.mjs /tmp/newark-raw.glb models/newark/newark.glb viewer/newark.json
+node tools/web-export/town_pack.mjs /tmp/newark-raw.glb models/newark/newark.glb viewer/newark.json
 ```
 
 To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and run `tools/town/plan.py PLACE FOLDER` and `tools/town/far.py PLACE FOLDER`. That folder never goes into the repository.

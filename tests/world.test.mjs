@@ -95,7 +95,7 @@ test('Newark has solids of its own while it is shown, and a tile that comes mean
   try {
     await until(() => outlined(world)); const last = world.tiles.at(-1), get = globalThis.fetch; let open, asked = false; const gate = new Promise(r => { open = r; }); assert.ok(!last.root); assert.equal(top(0).name, 'Roof');
     globalThis.fetch = async (url, o) => { if (String(url.url ?? url).endsWith(`main/${name}`)) { asked = true; await gate; } return get(url, o); };
-    app.camera.position.x = x; await until(() => asked); newark.updateMatrixWorld(); world.holdCampus(true); world.useGuest(newark); world.addSolid(train); assert.equal(top(0), train);
+    app.camera.position.x = x; await until(() => asked); newark.updateMatrixWorld(); world.holdCampus(true); world.useGuest(); world.addGuest(newark); world.addSolid(train); assert.equal(top(0), train);
     open(); await until(() => last.root); assert.equal(top(x), null, 'it is not in Newark'); world.removeSolid(train); assert.equal(top(0), newark);
     world.clearGuest(); world.holdCampus(false); assert.equal(top(x).name, 'Shed'); assert.notEqual(top(0), newark); globalThis.fetch = get;
   } finally { close(); }

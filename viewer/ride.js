@@ -1,7 +1,7 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to downtown Newark, and back to the stop the
 // visitor chooses (ride-home.js). Loaded after the trains (app.js). Cutscenes of the train (ride-film.js) stand for the way,
-// and one place gives way to the other under their black. newark.glb is fetched only when the visitor boards. While Newark is shown, Montclair's groups
-// stay in the same Three.js scene but hidden, and campus-only per-frame work pauses. Returning disposes Newark.
+// and one place gives way to the other under their black. newark.glb is fetched only when the visitor boards. While Newark is shown,
+// the campus waits in the same scene (away.js). Returning disposes Newark.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { boardingTrain, watchedTrain, berths, carDistance, newarkTrain, BOARD_M, STOPS } from './ride-math.js';
@@ -11,18 +11,14 @@ import { createRideHome } from './ride-home.js';
 import { carPose, consist, parseTracks } from './trains-math.js';
 import { compileReady } from './compile.js';
 
-// what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
-const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|newark|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
-
-/** `trees`: the trees of the page (trees.js). */
-export async function createRide(app, { trees }) {
+/** `away`: another place in the campus's scene (away.js). */
+export async function createRide(app, { away }) {
   const { THREE } = app;
   let meta;
   try { meta = await (await fetch('./viewer/newark.json')).json(); } catch { return null; }
 
   const { cars } = consist(), rails = parseTracks({ routes: { newark: { points: meta.track.flat() } } }).routes.newark;
-  let newark = null, loading = null, riding = false, held = [];
-  let saved = null; // Montclair bounds, limit, spawn, labels, map
+  let newark = null, loading = null, riding = false;
 
   const prompt = el('button', { type: 'button', id: 'ride-board', className: 'ride-board', hidden: true, 'aria-keyshortcuts': 'E' });
   prompt.innerHTML = '<kbd>E</kbd><span>Board to Newark</span>'; // the key shows where there is a keyboard (style.css)
@@ -95,7 +91,7 @@ export async function createRide(app, { trees }) {
         await compileReady(app.renderer, newark, app.camera, app.scene, { into: app.look.drawTarget }); // or the first picture stands still for its shaders
       } catch (e) {
         console.warn(e); app.toast('The train did not leave. Try again.');
-        if (app.away) { leaveNewark(STOPS[t.at]); await land(STOPS[t.at]); }
+        if (app.away) { leaveNewark(STOPS[t.at]); await away.land(STOPS[t.at]); }
         else {
           app.camera.position.copy(eye); app.camera.quaternion.copy(turn); app.controls.target.copy(aim);
           if (mode === 'walk') await app.setMode('walk', { at: { x, y, z } });
@@ -114,52 +110,16 @@ export async function createRide(app, { trees }) {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const gltf = await loader.parseAsync(buf, './models/newark/');
       const root = gltf.scene; root.name = 'newark'; root.visible = false;
-      trees.prepare(root); // its trees are drawn as those of the campus are: from the file comes only where each stands, how large it is and of what kind
-      app.look.decorate(root); // the campus's own materials: textures, wet and snow, the windows' lights
+      away.dress(root);
       newark = root;
       return root;
     })().catch(e => { loading = null; throw e; });
     return loading;
   }
 
-  function hideCampus() {
-    held = [];
-    for (const o of app.scene.children) {
-      if (KEEP(o)) continue;
-      held.push([o, o.visible]); o.visible = false;
-    }
-    app.world.holdCampus(true);
-  }
-  function showCampus() {
-    for (const [o, v] of held) o.visible = v;
-    held = [];
-    app.world.holdCampus(false);
-  }
-
   async function enterNewark() {
-    saved = {
-      bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home,
-      labels: app.tools?.labels?.visible, map: app.tools?.hud?.map,
-    };
-    hideCampus();
-    newark.visible = true;
-    if (!newark.parent) app.scene.add(newark);
-    newark.updateMatrixWorld(true);
-    app.world.useGuest(newark); app.clocks.add(newark); app.look.visit(newark);
-    app.trains?.visit(rails, second => newarkTrain(meta.stand, second)); // the train back stands at the platform
-    app.away = 'newark'; document.body.classList.add('in-newark'); trees.visit(newark);
-    app.bounds.min.set(...meta.bounds.min); app.bounds.max.set(...meta.bounds.max);
-    app.limit = { ...meta.limit };
-    app.home = { x: meta.spawn.x, z: meta.spawn.z };
-    app.spawn = () => ({ ...meta.spawn, face: meta.spawn.lookAt });
-    app.tools?.labels?.setVisible(false);
-    app.tools?.hud?.setMap(false);
-    app.look.invalidateShadows(); app.invalidate();
-    const { x, y, z, lookAt } = meta.spawn; // the platform's floor by its height: from above, its roof is the ground
-    await app.setMode('walk', { at: { x, y, z } });
-    app.player.faceToward(lookAt.x, lookAt.z);
-    app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));
-    app.player.refresh();
+    const placed = () => app.trains?.visit(rails, second => newarkTrain(meta.stand, second)); // the train back stands at the platform
+    await away.enter({ id: 'newark', ...meta, placed }, [newark]);
     app.say('Newark Broad Street station.');
   }
 
@@ -170,55 +130,12 @@ export async function createRide(app, { trees }) {
     await trip(async () => {
       document.exitPointerLock?.();
       await film.cover(); await film.play(SCENES.newark, to.name);
-      try { leaveNewark(to); await land(to); } finally { await film.end(); }
+      try { leaveNewark(to); await away.land(to); } finally { await film.end(); }
     });
   }
 
   /** Newark goes, and the campus comes back with the eye at `stop`. */
-  function leaveNewark(stop) {
-    app.trains?.visit(null); app.look.visit(null); app.clocks.forget(newark); app.world.clearGuest();
-    disposeNewark();
-    newark = null; loading = null;
-    app.away = null; document.body.classList.remove('in-newark');
-    if (saved) {
-      app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
-      if (saved.labels) app.tools?.labels?.setVisible(true);
-      if (saved.map) app.tools?.hud?.setMap(true);
-      saved = null;
-    }
-    look(stop); showCampus(); trees.leave();
-    app.look.invalidateShadows(); app.invalidate();
-  }
-  /** The eye of a visitor who stands at `stop`, looking along the platform. */
-  function look({ x, y, z, face }) {
-    const eye = y + 1.65;
-    app.camera.position.set(x, eye, z); app.camera.lookAt(face.x, eye, face.z);
-  }
-  /**
-   * The visitor stands at `stop`. The platform's floor is known by its height, not asked for from above, where the canopy lies over it. A phone does not hold the platform
-   * yet, only the squares near the visitor: the walk waits for it (player.js teleport), and the eye is there before that, as the place in Newark lies under the campus's ground.
-   */
-  async function land(stop) {
-    const { name, x, y, z } = stop;
-    look(stop); await app.setMode('walk', { at: { x, y, z } }); // the walker looks where the camera does
-    const p = app.player.position; // where the campus begins, if the platform's files did not come
-    if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say(`${name} station.`);
-  }
-
-  function disposeNewark() {
-    if (!newark) return;
-    app.look.forget(newark);
-    newark.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry?.dispose();
-      for (const m of [].concat(o.material)) {
-        if (!m) continue;
-        for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap']) m[k]?.dispose();
-        m.dispose();
-      }
-    });
-    app.scene.remove(newark);
-  }
+  function leaveNewark(stop) { app.trains?.visit(null); away.leave(stop); newark = null; loading = null; }
 
   app.on('camera', check);
   app.on('mode', check);
@@ -235,7 +152,7 @@ export async function createRide(app, { trees }) {
     /** Test hook: stand in Newark, or at a stop in Montclair, without a train or a cutscene. */
     async go(where) {
       if (where === 'newark') await trip(async () => { await loadNewark(); await enterNewark(); });
-      else if (app.away === 'newark') await trip(async () => { leaveNewark(STOPS[where]); await land(STOPS[where]); });
+      else if (app.away === 'newark') await trip(async () => { leaveNewark(STOPS[where]); await away.land(STOPS[where]); });
     },
   };
 }

@@ -2,7 +2,7 @@
  "file": "newark.glb",
  "bytes": 8983628,
  "sha256": "5f5a88fbdee85b333da978efb609b55db1df8f469dcdd089ec6cdb6e4a6c9782",
- "about": "Downtown Newark for the NJ Transit ride (viewer/ride.js), written by tools/web-export/newark_pack.mjs. Its own origin: Broad Street at Washington Park; x east, y up, z south, metres, NAVD88.",
+ "about": "Downtown Newark for the NJ Transit ride (viewer/ride.js), written by tools/web-export/town_pack.mjs. Its own origin: Broad Street at Washington Park; x east, y up, z south, metres, NAVD88.",
  "track": [
   [
    65.64,

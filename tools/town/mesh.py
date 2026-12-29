@@ -108,6 +108,16 @@ class Mesh:
         if bottom:
             self.poly([(*p, z0) for p in reversed(ring)], mat)
 
+    def square(self, i, j, origin):
+        """The part of cell (i, j) as a mesh, moved by `origin`: a square of the map. With
+        None, all of it."""
+        out = Mesh(self.cell, self.place, self.mark)
+        x, y = origin
+        for key, (pos, nrm, idx) in self.parts.items():
+            if i is None or key[1:3] == (i, j):
+                out.parts[key] = ([(p[0] + x, p[1] + y, p[2]) for p in pos], nrm, idx)
+        return out
+
     def triangles(self):
         return sum(len(p[2]) for p in self.parts.values()) // 3
 

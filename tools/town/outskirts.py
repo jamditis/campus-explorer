@@ -3,9 +3,11 @@ net, and plain bodies for the buildings, the taller ones with a dark band for ea
 Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no building its own."""
 
 import math
+import zlib
 
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
+from shapely.prepared import prep
 from shapes import faces_of
 
 MATS = {
@@ -51,7 +53,42 @@ def wanted(area, away):
     return area > (45 if away < 450 else 110 if away < 900 else 260)
 
 
+def homes(m, ring, foot, eaves, wall, roof):
+    """A house of four corners with a ridge along it."""
+    if math.dist(ring[0], ring[1]) < math.dist(ring[1], ring[2]):
+        ring = [*ring[1:], ring[0]]
+    a, b, c, d = ring
+    rise = 0.38 * math.dist(b, c)
+    s = ((a[0] + d[0]) / 2, (a[1] + d[1]) / 2, eaves + rise)
+    e = ((b[0] + c[0]) / 2, (b[1] + c[1]) / 2, eaves + rise)
+    m.prism(ring, foot, eaves, wall, False, False)
+    m.poly([(*a, eaves), (*b, eaves), e, s], roof)
+    m.poly([(*c, eaves), (*d, eaves), s, e], roof)
+    m.poly([(*d, eaves), (*a, eaves), s], wall)
+    m.poly([(*b, eaves), (*c, eaves), e], wall)
+
+
+def garden(rows, blocked, land, inner):
+    """Trees between the houses of the far streets, by the numbers of the houses: how many stand
+    there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
+    out, shut = [], prep(blocked)
+    for i, (x, y) in enumerate(rows):
+        for k in range(3):
+            h = zlib.crc32(f"{i}/{k}/{x:.0f}".encode())
+            turn, off = h % 628 / 100, 9 + h // 700 % 11
+            q = (x + math.cos(turn) * off, y + math.sin(turn) * off)
+            if shut.contains(Point(q)) or inner.contains(Point(q)):
+                continue
+            tall = 9 + h // 9000 % 11
+            out.append([round(q[0], 1), round(q[1], 1), tall, round(1.6 + 0.2 * tall, 1), h % 4,
+                        round(land.z(*q), 2)])  # fmt: skip
+    return out
+
+
 def build(m, p, far, lay):
+    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground]."""
+    own = getattr(p.own, "FAR", {})
+    mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
     land, core = Land(p, far), box(p.x0, p.y0, p.x1, p.y1)
     reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
     shapes = {"core": inner}
@@ -64,9 +101,9 @@ def build(m, p, far, lay):
     for face, name in faces_of(shapes, bounds, far["step"]):
         if name not in ("core", "out"):
             drop = 1.2 if name == "river" else 0.0
-            lay(m, face, MATS[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
+            lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
     rail = unary_union([LineString(r) for r in p.d["rails"]]).buffer(12)
-    n = 0
+    n, near = 0, []
     for i, (ring, tall) in enumerate(far["buildings"]):
         poly = Polygon(ring)
         c = poly.centroid
@@ -75,13 +112,20 @@ def build(m, p, far, lay):
         n += 1
         foot = min(land.z(*q) for q in ring) - 0.5
         top = land.z(c.x, c.y) + tall
-        wall = ("", "wall_far", WALLS[(i * 7 + i // 5) % len(WALLS)])
+        wall = ("", "wall_far", walls[(i * 7 + i // 5) % len(walls)])
+        roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
+        if own and len(ring) == 4 and poly.area < 420:
+            homes(m, ring, foot, top - 1.5, wall, roof)
+            near.append((c.x, c.y))
+            continue
         m.prism(ring, foot, top, wall, False, False)
-        m.poly([(*q, top) for q in ring], ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)]))
+        m.poly([(*q, top) for q in ring], roof)
         if tall > 13:
             bands(m, ring, land.z(c.x, c.y), tall)
     m.cell = old
-    return n
+    shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
+    blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
+    return n, garden(near, blocked, land, core)
 
 
 def bands(m, ring, z, tall):

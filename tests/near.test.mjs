@@ -223,7 +223,7 @@ test('a square asked for by name comes from anywhere and waits there', async () 
 test('nothing of the campus loads or goes while Newark is shown, and the place in Newark is no place on the campus', async () => {
   const c = await campus(street(12)), { app, world, asked } = c;
   try {
-    await until(() => inNow(world) === '0 1' && outlined(world)); const n = asked.length; world.holdCampus(true); world.useGuest(new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20))); await go(c, 5 * S); await rest(700); assert.equal(asked.length, n); assert.equal(inNow(world), '0 1');
+    await until(() => inNow(world) === '0 1' && outlined(world)); const n = asked.length; world.holdCampus(true); world.useGuest(); world.addGuest(new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20))); await go(c, 5 * S); await rest(700); assert.equal(asked.length, n); assert.equal(inNow(world), '0 1');
     world.clearGuest(); world.holdCampus(false); await rest(700); assert.equal(asked.length, n); assert.equal(inNow(world), '0 1'); app.camera.position.x = 8 * S; app.emit('camera'); await until(() => inNow(world) === '7 8 9');
   } finally { c.close(); }
 });

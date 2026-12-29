@@ -37,6 +37,7 @@ import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
 import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
+import { createAway } from './viewer/away.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -552,6 +553,7 @@ const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
 const offline = startOffline(app, params);
+const elsewhere = createAway(app, { trees: scenery.trees });
 app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);
@@ -562,7 +564,7 @@ const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => im
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
   app.trains = t;
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app, { trees: scenery.trees })).then(r => { app.ride = r; }, e => console.warn(e));
+  return import('./viewer/ride.js').then(m => m.createRide(app, { away: elsewhere })).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();

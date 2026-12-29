@@ -4,7 +4,7 @@ usage: python tools/town/build.py PLACE_DIR OUT.glb
 
 PLACE_DIR/own.py builds what is particular to the place. PLACE_DIR/looks.json holds what each
 building looks like, by its OpenStreetMap id; what it does not hold gets a usual look for its height
-and use (UNVERIFIED). Needs shapely; tools/web-export/newark_pack.mjs makes the file small.
+and use (UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
 """
 
 import importlib
@@ -16,6 +16,7 @@ from pathlib import Path
 
 import facade
 import furniture
+import houses
 import looks
 import mesh as mesh_math
 import outskirts
@@ -92,6 +93,7 @@ def ground(m, p, holes, hidden):
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
+    look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
         side = {}
         for f, name in faces_of(shapes, p.d["box"], CELL):
@@ -99,7 +101,7 @@ def ground(m, p, holes, hidden):
                 continue
             name = name or "yard"
             drop = KERB if name in low else 0.0
-            lay(m, f, GROUND[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
+            lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
             for a, b in edges(f):
                 side[(a, b)] = name in low
         for (a, b), is_low in side.items():
@@ -127,7 +129,8 @@ def decks(m, p, streets):
     for kind, d in p.d["decks"].items():
         shape = p.shape("area", d)
         z = deck_heights(d["z"])
-        under = [g for g in getattr(streets.intersection(shape), "geoms", [streets])
+        both = streets.intersection(shape)
+        under = [g for g in getattr(both, "geoms", [both])
                  if g.geom_type == "Polygon" and g.area > 20
                  and z(*g.centroid.coords[0]) - p.z(*g.centroid.coords[0]) > 3.4]  # fmt: skip
         gap = unary_union(under)
@@ -268,6 +271,12 @@ def buildings(m, p, table, road, route):
     count = {}
     for n, b in enumerate(rows):
         look, first = b["look"], solid[n][0]
+        count[look["kind"]] = count.get(look["kind"], 0) + 1
+        if b.get("parts"):
+            home = houses.House(m, b, looks.home_mats(b, table.get(b["id"])), p.z,
+                                lambda x, y: road.distance(Point(x, y)))  # fmt: skip
+            home.build(p.own.detail(first))
+            continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
         done = []
@@ -306,7 +315,6 @@ def buildings(m, p, table, road, route):
                 done.append((shape, top))
                 if not plant and far < 260:
                     units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
-        count[look["kind"]] = count.get(look["kind"], 0) + 1
     return count
 
 
@@ -327,12 +335,12 @@ def units(m, shape, z, key, taken):
                       looks.PLANT_MATS["wall"])  # fmt: skip
 
 
-def tree_list(p):
+def tree_list(p, trees):
     """The trees as the viewer's own list (viewer/trees-math.js rowTrees), y up."""
     kinds = p.d["kinds"]
     rows = []
-    for x, y, h, r, k in p.d["trees"]:
-        z = p.z(x, y)
+    for x, y, h, r, k, *at in trees:
+        z = at[0] if at else p.z(x, y)
         clear = min(2.6, h * 0.24)
         rows += [k, 0, x, round(z + clear + (h - clear) / 2, 3), -y, r, round((h - clear) / 2, 3),
                  r, x, round(z, 3), -y, h, r, round(clear, 3),
@@ -349,7 +357,7 @@ def main(folder, out):
     sys.path.insert(0, str(folder))
     where, table = read(folder, "place"), read(folder, "looks")
     p = Plan(read(folder, "plan"), importlib.import_module("own"))
-    m = mesh_math.Mesh(place=where["name"], mark=where["mark"])
+    m = mesh_math.Mesh(where.get("square", 200.0), where["name"], where["mark"])
     road = p.shape("road")
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets)
@@ -367,17 +375,45 @@ def main(folder, out):
         print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
     n = m.triangles()
+    far = read(folder, "far")
     # the river and the parks lie where the map has them
-    with m.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made = outskirts.build(m, p, read(folder, "far"), lay)
-    print(made, "far", m.triangles() - n)
+    apart = "square" in where
+    wide = mesh_math.Mesh(1500.0, where["name"], where["mark"]) if apart else m
+    with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
+        made, wild = outskirts.build(wide, p, far, lay) if far else (0, [])
+    print(made, "far buildings,", len(wild), "far trees,", wide.triangles() - (0 if apart else n))
     print("all", m.triangles())
-    mesh_math.write_glb(
-        m,
-        out,
-        {"treeList": tree_list(p), "place": p.own.place(p, rail_z)},
-        "campus-explorer tools/town",
-    )
+    about = "campus-explorer tools/town"
+    trees = tree_list(p, p.d["trees"] if apart else p.d["trees"] + wild)
+    here = {"about": where["about"]} | p.own.place(p, rail_z)
+    if not apart:
+        extras = {"treeList": trees, "place": here}
+        mesh_math.write_glb(m, out, extras, about)
+        return
+    # squares of the map: a file for each, in the frame of the campus
+    Path(out).mkdir(parents=True, exist_ok=True)
+    for i, j in sorted({k[1:3] for k in m.parts}):
+        own = squared(trees, i, j, m.cell, where["origin"])
+        extras = {"treeList": own} if own["rows"] else {}
+        path = Path(out) / f"{where['name']}_{i}_{j}.glb"
+        mesh_math.write_glb(m.square(i, j, where["origin"]), path, extras, about)
+    if far:
+        far_trees = squared(tree_list(p, wild), None, None, m.cell, where["origin"])
+        path = Path(out) / f"{where['name']}_far.glb"
+        shifted = wide.square(None, None, where["origin"])
+        mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
+    (Path(out) / "place.json").write_text(json.dumps(here))
+
+
+def squared(trees, i, j, cell, origin):
+    """The trees of one square, moved by `origin` (rows of 15 numbers, y up: tree_list)."""
+    rows, (x, y) = [], origin
+    for k in range(0, len(trees["rows"]), 15):
+        r = trees["rows"][k : k + 15]
+        if i is None or (math.floor(r[8] / cell), math.floor(-r[10] / cell)) == (i, j):
+            r[2], r[8], r[4], r[10] = r[2] + x, r[8] + x, r[4] - y, r[10] - y
+            rows += [round(v, 3) for v in r]
+    return {"kinds": trees["kinds"], "rows": rows}
 
 
 if __name__ == "__main__":
