@@ -32,6 +32,7 @@ import { SORTS, woodsOn } from './viewer/season-math.js';
 import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { RIB, ribPixels } from './viewer/ribs-math.js';
+import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, tilePixels, tileNormals, slopes } from './viewer/roof-math.js';
 import { reliefPixels } from './viewer/relief-math.js';
@@ -870,18 +871,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // both sides in its depth and normal pass: a wall drawn as one face (the scripted shells) seen from inside
     // is otherwise missing there, and the occlusion of what stands outside it (trees) shows on the wall
     gtao.normalMaterial.side = THREE.DoubleSide;
-    // that pass draws every mesh with one opaque material: leave out see-through glass (all its materials
-    // transparent), as the view does, so the occlusion is of what stands behind a pane, not of the pane; and leave
-    // out the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476); and the trees'
+    // that pass draws with one opaque material what the picture shows (viewer/again.js). See-through glass is not in it: the occlusion is of what stands behind a
+    // pane, not of the pane. Left out too: the sky's box, whose corners otherwise took occlusion and showed as cube seams in the sky (#476), and the trees'
     // cards and crowns (trees.js, growntrees.js), whose shaders stand each card and cut each leaf's outline, both lost in that pass
-    // It walks what is shown and puts back what it hid: the pass's own walks over every object, two a picture,
-    // were a quarter of the script time of a picture on High (measured at the plaza)
-    const left = [], through = m => (Array.isArray(m) ? m.every(x => x?.transparent) : m?.transparent);
-    gtao.overrideVisibility = function () {
-      parts?.keep(true);
-      this.scene.traverseVisible(o => { if (o === sky || o.isPoints || o.isLine || o.userData.treeCard || (o.isMesh && through(o.material))) { left.push(o); o.visible = false; } });
-    };
-    gtao.restoreVisibility = () => { parts?.keep(false); for (const o of left) o.visible = true; left.length = 0; };
+    const again = createAgain(renderer, scene); gtao.scene = again.scene;
+    gtao.overrideVisibility = () => again.list(o => o === sky || o.userData.treeCard); gtao.restoreVisibility = () => again.done();
     // The occlusion is laid over the finished picture, so a crown before a wall would show the wall's: it is laid only where the picture shows what it was reckoned of
     const laid = gtao.blendMaterial, pass = gtao.render; Object.assign(laid.uniforms, { tShown: { value: null }, tDepth: { value: gtao.normalRenderTarget.depthTexture }, reach: { value: new THREE.Vector2() } });
     laid.fragmentShader = laid.fragmentShader.replace('void main() {', `uniform highp sampler2D tShown, tDepth; uniform vec2 reach;
@@ -1584,6 +1578,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         // see-through and not glazing (fence fabric, netting) keeps its category and stays see-through
         else if (m.transparent) {
           m.depthWrite = false; m.userData.glass = !isSeeThroughSolid(m.name || '', m.userData.cat || '');
+          m.forceSinglePass = true; // three.js would draw it two times, back and front, and work its program out anew for each: a flat sheet looks the same
           // a decal (stain, drip, soft edge; the exporter's procedural masks, #272) lies on or a few mm off its surface:
           // drawn a little nearer, so it never flickers through it
           if (m.userData.cat === 'decal') { m.polygonOffset = true; m.polygonOffsetFactor = -1; m.polygonOffsetUnits = -4; }

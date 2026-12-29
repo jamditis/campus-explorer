@@ -121,11 +121,11 @@ test('the colours of the points go over as the tile has them, in their own kind 
   assert.deepEqual([0, 1, 2].flatMap(i => [...new Uint16Array(buffer, i * color.data.stride * 2 + color.offset * 2, 3)]), list); assert.ok(color.normalized);
 });
 
-test('the pass for the normals takes the list of the picture again, whatever a shadow map made of the pages between them; then each picture lists anew', () => {
-  const k = setup(), a = mesh(0, 0, 0), b = mesh(3, 0, 0); tile(k.scene, k.parts, a, b); const cam = camera();
+test('the pass for the normals draws the pages of the picture again, whatever a shadow map made of them between; then each picture lists anew', () => {
+  const k = setup(), a = mesh(0, 0, 0), b = mesh(3, 0, 0); tile(k.scene, k.parts, a, b); const cam = camera(), [page] = k.parts.home.children;
   assert.equal(draw(k, cam).length, 6); a.castShadow = b.castShadow = false;
-  k.parts.forShadow(new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))); assert.equal(k.parts.home.children[0].visible, false, 'nothing for the light');
-  k.parts.keep(true); assert.equal(draw(k, cam).length, 6, 'the same parts, though the light saw none'); k.parts.keep(false);
+  k.parts.forShadow(new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse))); assert.equal(page.visible, false, 'nothing for the light');
+  k.gl.draws.length = 0; page.onBeforeRender(); page.onAfterRender(); assert.equal(page.geometry.drawRange.count, 6, 'the same parts, though the light saw none (again.js shows the page)');
   a.visible = false; assert.equal(draw(k, cam).length, 3);
 });
 
@@ -169,4 +169,10 @@ test('a door leaf of several materials stays its own draws: the loader makes it 
   const s = setup(), leaf = new THREE.Group(), frame = mesh(0, 0, 0, {}, 'SW_DOOR_lobby_A1'), pull = mesh(0, 1, 0, { metalness: 1 }, 'SW_DOOR_lobby_A1_1'); leaf.name = 'DOOR_lobby_A1'; leaf.add(frame, pull);
   const root = new THREE.Group(), wall = mesh(3, 0, 0); root.add(leaf, wall); s.scene.add(root); s.parts.plan(root); for (const o of [frame, pull, wall]) s.parts.put(o);
   assert.equal(s.parts.stats.parts, 1); for (const o of [frame, pull]) assert.ok(o.layers.test(new THREE.Layers()), `the camera does not see ${o.name}`);
+});
+
+test('instanced meshes stand together: the pass that draws the normals has one material for all, and three.js works its program out anew at each change between the two kinds', () => {
+  const k = setup(), plain = [1, 3, 5].map(id => ({ object: mesh(0, 0, 0), id })), many = [2, 4, 6].map(id => ({ object: new THREE.InstancedMesh(plain[0].object.geometry, new THREE.MeshStandardMaterial(), 2), id }));
+  const items = [plain[0], many[0], plain[1], many[1], plain[2], many[2]].map(({ object, id }) => ({ object, id, z: id, material: { id }, groupOrder: 0, renderOrder: 0 }));
+  assert.deepEqual(items.sort(k.renderer.sort).map(i => i.id), [1, 3, 5, 2, 4, 6]);
 });

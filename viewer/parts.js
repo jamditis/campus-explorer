@@ -176,7 +176,6 @@ export function createParts(renderer, scene) {
 
   // ---- what a picture shows of them ----
   const sight = new THREE.Frustum(), matrix = new THREE.Matrix4(), eyeAt = new THREE.Vector3(), up = new Map(); // up: parent of parts -> whether it stands in the scene, for one list
-  let kept = false;
   /** The balls round the parts of `page`, four numbers each and in their order, and one round them all. */
   function ballsOf(page) {
     const { parts } = page, b = new Float32Array(parts.length * 4), box = new THREE.Box3(), one = new THREE.Box3(), all = new THREE.Sphere();
@@ -202,7 +201,8 @@ export function createParts(renderer, scene) {
   const each = (f, name, casts, eye) => { up.clear(); for (const { pages } of kinds.values()) for (const page of pages) list(page, page[name], f, casts, eye); };
   // The pages first, by the nearest middle of their parts in the view, near to far: what stands behind is hidden then and its colour never reckoned. In three.js's own
   // order, by material, the chip shaded each pixel of the plaza 2.2 times, with every mesh a draw of its own 1.6 times, and so 1.5 times (solid things only). The rest goes in three.js's order.
-  renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (a.object.near ?? Infinity) - (b.object.near ?? Infinity) || a.material.id - b.material.id || a.z - b.z || a.id - b.id);
+  // Instanced meshes stand together there: in the pass that draws the normals (High) all share one material, and each change between the two kinds has its program worked out anew.
+  renderer.setOpaqueSort((a, b) => a.groupOrder - b.groupOrder || a.renderOrder - b.renderOrder || (a.object.near ?? Infinity) - (b.object.near ?? Infinity) || !!a.object.isInstancedMesh - !!b.object.isInstancedMesh || a.material.id - b.material.id || a.z - b.z || a.id - b.id);
   function first({ mesh }, l) { const { drawRange } = mesh.geometry; drawRange.start = l.from[0]; drawRange.count = l.count[0]; }
   /** The other runs, right after three.js drew the first one: the program, the buffers and the material still stand. */
   function rest({ from, count, n }) {
@@ -212,16 +212,13 @@ export function createParts(renderer, scene) {
     const r = renderer.info.render; r.calls += at ? 1 : n - 1; r.triangles += sum / 3;
   }
   scene.onBeforeRender = (_, s, camera) => {
-    if (kept) for (const { pages } of kinds.values()) for (const { mesh, view } of pages) mesh.visible = view.n > 0; // a shadow map drawn meanwhile has set it for itself
-    else each(sight.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), 'view', false, eyeAt.setFromMatrixPosition(camera.matrixWorld));
+    each(sight.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), 'view', false, eyeAt.setFromMatrixPosition(camera.matrixWorld));
   };
 
   return {
     plan, put, home,
     /** What of the parts the light sees whose frustum is `f`; asked for when three.js has listed the picture and before it draws the shadow map (look.js). */
     forShadow(f) { each(f, 'shade', true); },
-    /** The next draws of the scene are for the same eye as the last one, and nothing of the parts changes between them: what it listed holds until `keep(false)` (look.js, the pass that draws the normals). */
-    keep(on) { kept = on; },
     /** What to compile for `root`, a tile or the scene (compile.js): its meshes that are no parts, and for a tile the pages of the kinds of those that are. */
     toCompile(root) {
       const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));
