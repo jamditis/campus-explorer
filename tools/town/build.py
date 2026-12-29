@@ -14,6 +14,7 @@ import sys
 import zlib
 from pathlib import Path
 
+import cuttings
 import facade
 import furniture
 import houses
@@ -21,6 +22,7 @@ import looks
 import mesh as mesh_math
 import outskirts
 import shapely
+from cuttings import deck_heights
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -113,25 +115,15 @@ def ground(m, p, holes, hidden):
                 m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
 
 
-def deck_heights(samples):
-    tree = STRtree([Point(s[0], s[1]) for s in samples])
-
-    def z(x, y):
-        i = tree.query_nearest(Point(x, y))[0]
-        near = tree.query(Point(x, y).buffer(16))
-        near = near if len(near) else [i]
-        w = [1 / (0.5 + math.dist((x, y), samples[k][:2])) ** 2 for k in near]
-        return sum(samples[k][2] * v for k, v in zip(near, w, strict=True)) / sum(w)
-
-    return z
-
-
-def decks(m, p, streets):
-    """Banks and bridges of the railway and the freeway. Returns what hides the ground."""
-    hidden = []
+def decks(m, p, streets, ways):
+    """Banks, cuttings and bridges of the railway and the freeway; the streets' bridges over them.
+    Returns what hides the ground."""
+    hidden, raised = [], p.own.raised()
     for kind, d in p.d["decks"].items():
         shape = p.shape("area", d)
-        z = deck_heights(d["z"])
+        d["z"], high = cuttings.lowered(d["z"])
+        z, over = deck_heights(d["z"]), cuttings.crossing(high, ways, shape)
+        span(m, p, over, shape)
         both = streets.intersection(shape)
         under = [g for g in getattr(both, "geoms", [both])
                  if g.geom_type == "Polygon" and g.area > 20
@@ -164,11 +156,33 @@ def decks(m, p, streets):
                 m.poly([(*b, zb), (*a, za), (*a, za + 0.9), (*b, zb + 0.9)], DECK["girder"])
             elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
                 top = 0.9 if kind == "freeway" else 0.25
-                m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, zb + top), (*a, za + top)],
-                       DECK["wall"])  # fmt: skip
-                m.poly([(*b, zb), (*a, za), (*a, za + top), (*b, zb + top)], DECK["wall"])
-        hidden.append(shape.difference(gap.buffer(0.01)))
+                if raised.distance(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) < 0.6:
+                    continue  # a platform stands there
+                # in a cutting the wall goes up to the ground
+                ta, tb = (
+                    max(za + top, ga + 0.4),
+                    max(zb + top, gb + 0.4),
+                )  # in a cutting: the ground
+                m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
+                m.poly([(*b, zb), (*a, za), (*a, ta), (*b, tb)], DECK["wall"])
+        hidden.append(shape.difference(unary_union([gap, over]).buffer(0.01)))
     return unary_union(hidden)
+
+
+def span(m, p, over, track):
+    """A street's bridge over a track: the ground is its top, this the rest of it."""
+    for g in getattr(over, "geoms", [over]):
+        if g.is_empty:
+            continue
+        for t in cdt(g):
+            m.poly([(*q, p.z(*q) - 1.2) for q in reversed(t)], DECK["girder"])
+        for a, b in edges(g):
+            mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+            if mid.distance(track.boundary) < 0.05:
+                continue  # it goes on beside the track
+            za, zb = p.z(*a), p.z(*b)
+            m.poly([(*a, za - 1.2), (*b, zb - 1.2), (*b, zb + 1.1), (*a, za + 1.1)], DECK["wall"])
+            m.poly([(*b, zb - 0.2), (*a, za - 0.2), (*a, za + 1.1), (*b, zb + 1.1)], DECK["wall"])
 
 
 def tracks(m, p):
@@ -177,6 +191,10 @@ def tracks(m, p):
     for key, lines in (("rails", p.d["rails"]), ("tram", p.d["tram"])):
         for line in lines:
             s = LineString(line)
+            if key == "rails" and hasattr(
+                p.own, "track"
+            ):  # the map's line, put where the scan has it
+                s = LineString([p.own.track(*q) for q in s.segmentize(5.0).coords])
             for off in (-0.7175, 0.7175):
                 path = s.parallel_offset(abs(off), "left" if off > 0 else "right")
                 for part in getattr(path, "geoms", [path]):
@@ -375,7 +393,7 @@ def main(folder, out):
     m = mesh_math.Mesh(where.get("square", 200.0), where["name"], where["mark"])
     road = p.shape("road")
     streets = road.buffer(5.2, join_style="mitre")
-    hidden = decks(m, p, streets)
+    hidden = decks(m, p, streets, road.union(p.shape("pave")))
     rail_z = tracks(m, p)
     holes = unary_union([p.own.holes(), *(footprint(b) for b in p.d["buildings"]
                                           if b["id"] not in p.own.OWN)])  # fmt: skip

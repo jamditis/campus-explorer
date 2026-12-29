@@ -20,26 +20,22 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
   "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
 - The first whole build is in `models/bloomfield/` (16 MB in 73 files) and has been looked at from above and from the
   streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
-  Franklin Street Residence Hall (`landmarks.py`), and Bloomfield station (`station.py`, measured in the scan).
+  Franklin Street Residence Hall (`landmarks.py`), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
+  under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
+- Tried in a browser: Bloomfield and back from fly and from walk, a visit where a file fails, Newark and back.
 - The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
   or a file that does not load; names of guessed finishes; the source of the decisions).
 
 **Not done, in this order:**
 
-1. **Before the merge.** Go to Bloomfield and back in a browser on a computer and a phone size, from orbit, fly and walk; ride to
-   Newark and back (its code moved to `away.js` and `ride-film.js`). Look for trees in the roadway and loose patches of drives
+1. **Before the merge.** Try the two buttons and the search entry at a phone size. Look for trees in the roadway and loose patches of drives
    in back yards (`beside` and the drives' rule in `plan.py`).
 2. The other known buildings, in `landmarks.py` with `forms.py`: Knox Hall (six two-storey columns), Seibert Hall (mansard,
    iron portico), the public library (four columns).
-3. Glen Ridge station. Measured in the scan, in a frame with its origin at (-590, 415) of the place and s along (0.605,
-   -0.796), v to the left of it: tracks at v -5 to 1, rail bed 51.4 to 52.8; platforms at v -10 to -6 and 2 to 6, level with the
-   bed; the street's bridge at s -5 to 23, 58.3 high; canopies at s -50 to 0 (v -10 to -6, 56.2 to 56.9 high) and s -22 to 0 (v 2 to 6,
-   56.1 high). The station house stands beside the bridge at the height of the street: stone, steep gables with round and
-   eyebrow windows, a bell-cast eave over a porch. Platforms in OpenStreetMap: ways 533421082 and 533421083.
-4. Trains at the station, and Bloomfield as a stop of the ride.
-5. Labels, map and search for Bloomfield's own places.
-6. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
-7. The rest of the town: a larger `box` in `place.json`, and more squares.
+3. Trains at the stations, and Bloomfield as a stop of the ride.
+4. Labels, map and search for Bloomfield's own places.
+5. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+6. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box

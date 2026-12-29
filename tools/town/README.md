@@ -31,7 +31,8 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `cover.py` | Lawn, drives and yards from the aerial (needs the evidence folder) |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
-| `bloomfield/landmarks.py`, `bloomfield/station.py` | Bloomfield's towers, and its station from the scan's measures; `own.py` calls them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |
+| `bloomfield/landmarks.py`, `station.py`, `glenridge.py` | Bloomfield's towers, and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
 | `mesh.py` | Faces to a GLB file, y up (pure) |

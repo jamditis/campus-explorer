@@ -37,8 +37,8 @@
  "squares": [
   {
    "file": "bloomfield_-1_-1.glb",
-   "bytes": 206200,
-   "sha256": "648cf68f305d59c12c7e9c55c9e40dd8abb4f87ea7ff19b9caf4e9a46ee92e07",
+   "bytes": 206204,
+   "sha256": "ab2f61c8af653bdf14f03ba9aa8147cd11b5f6edffc38f03a0fb069d1264a7d7",
    "at": [
     -88,
     7133
@@ -46,8 +46,8 @@
   },
   {
    "file": "bloomfield_-1_-2.glb",
-   "bytes": 525800,
-   "sha256": "0b256001a26d98c2dcc700db1e43090a217b1a0c418c47168a0b80385716fd4e",
+   "bytes": 525796,
+   "sha256": "3386b2eadaab3c08ddece1d08109b276abcdef92e8780acdfde960812e2a7f82",
    "at": [
     -99,
     7276
@@ -56,7 +56,7 @@
   {
    "file": "bloomfield_-1_-3.glb",
    "bytes": 305952,
-   "sha256": "f9fe3eebf70bd0aba59976cc4cd8e857db9d0d9edb9782382039a5e97cb58408",
+   "sha256": "13f24a8e1726d3c599022e1fef78662f129e545b0cd03ae7fbad16d4c81771e7",
    "at": [
     -84,
     7426
@@ -82,8 +82,8 @@
   },
   {
    "file": "bloomfield_-1_1.glb",
-   "bytes": 242816,
-   "sha256": "a16b9b4c9d759a14610ecd0b60ce9e324c14fae3ca824bd267b951aaa41603eb",
+   "bytes": 242820,
+   "sha256": "9f48da22658db530c2530895a548066a83b0c1769d012ede5fc10ee02bd1d33d",
    "at": [
     -71,
     6773
@@ -118,8 +118,8 @@
   },
   {
    "file": "bloomfield_-2_-2.glb",
-   "bytes": 281552,
-   "sha256": "01660f6542a197570a1584d7bd388e5aa784aeed959dbc8dc7d6003f4ddb369f",
+   "bytes": 281544,
+   "sha256": "b5282355a417a0273f896f1bf2bbcd32c0a7047d5c3fbdac936a8e803fe01f6a",
    "at": [
     -235,
     7282
@@ -127,8 +127,8 @@
   },
   {
    "file": "bloomfield_-2_-3.glb",
-   "bytes": 415468,
-   "sha256": "e8a824a14a2c58276c24ac090cae313edde4c97c840efeda2e14190ccca9975f",
+   "bytes": 413860,
+   "sha256": "3e6eab5e086c9f10c9488c6d93efb1332d3cb7d747da896a830f95ee86b1e92c",
    "at": [
     -197,
     7467
@@ -136,8 +136,8 @@
   },
   {
    "file": "bloomfield_-2_-4.glb",
-   "bytes": 159996,
-   "sha256": "0a2df6a5ef138376f56b62d5796a354ab2069ab4f9b1812c617449752a7f858e",
+   "bytes": 159472,
+   "sha256": "f74562819e592293e79d5271d3c4da6af28c630a93ffe2f572c04847325e68be",
    "at": [
     -240,
     7535
@@ -181,8 +181,8 @@
   },
   {
    "file": "bloomfield_-3_-1.glb",
-   "bytes": 276004,
-   "sha256": "27528005dc7017b8d6639b3b465a3cdc45c780af23cfc9653d9e3d6399ffe71b",
+   "bytes": 276000,
+   "sha256": "918d7dfe8a0bfcafb347131bbf23238522dec53af308e6b73140f587426c4f23",
    "at": [
     -402,
     7120
@@ -199,8 +199,8 @@
   },
   {
    "file": "bloomfield_-3_-3.glb",
-   "bytes": 362640,
-   "sha256": "ff006f9e958e157f204125ef123c92bd237df5bf6415b450c0ffa085a96c2baf",
+   "bytes": 362632,
+   "sha256": "f2350da0e5ff6c8c3b7b44f41c73c52aac202ac028aa80e5b24d9bd1ebf46a37",
    "at": [
     -405,
     7437
@@ -217,8 +217,8 @@
   },
   {
    "file": "bloomfield_-3_0.glb",
-   "bytes": 167096,
-   "sha256": "0e9e2839a7d4d747c77b0dc41b83182c97e5714795ea273e49e1e3e94c34c46d",
+   "bytes": 167168,
+   "sha256": "24056654e12612b019f42db2a9da19dfa4c3a9f12c66935518170e21b64c8b04",
    "at": [
     -399,
     6963
@@ -226,8 +226,8 @@
   },
   {
    "file": "bloomfield_-3_1.glb",
-   "bytes": 176744,
-   "sha256": "bb02173c4fad72cc5334516a6e612830944681ed30690dcec659d6b2c19daea5",
+   "bytes": 176756,
+   "sha256": "9f402dbd265e61e8b99e1ffa658b1a69876dfe12d6a37c9977d3d519649b2d31",
    "at": [
     -390,
     6787
@@ -281,7 +281,7 @@
   {
    "file": "bloomfield_-4_-4.glb",
    "bytes": 182724,
-   "sha256": "bd511bd5745a8260cba0ace15e2363ca4f6cea04d509de6210d1414648ca906f",
+   "sha256": "72c8b5a8cb138963f5ee06c7832d824de44d28381f8e38a5e23e1e20b8ab1a60",
    "at": [
     -562,
     7556
@@ -298,8 +298,8 @@
   },
   {
    "file": "bloomfield_-4_1.glb",
-   "bytes": 194504,
-   "sha256": "832d724368113a6ebaca7d1a01e62a14724a5ae7f7f343c928a89e1791bc3a0c",
+   "bytes": 194608,
+   "sha256": "0178216941f154bcc14524a7a69a8ee897bcca4d45d7dee86da720e53d2bdfdc",
    "at": [
     -561,
     6804
@@ -307,8 +307,8 @@
   },
   {
    "file": "bloomfield_-4_2.glb",
-   "bytes": 142840,
-   "sha256": "29c95c6e78f7701fefebbfce009fc7fd94192b240ad36bba0cc07233f5e802ed",
+   "bytes": 181716,
+   "sha256": "648b03d49c8c4f625f01d4541ccb4b0043ee1c0aede292f62fef91ac8450043c",
    "at": [
     -537,
     6640
@@ -316,8 +316,8 @@
   },
   {
    "file": "bloomfield_-4_3.glb",
-   "bytes": 100644,
-   "sha256": "c01729e417be03c29b15a09f3149da59d3a45b19ae20a3df341303a5a416168b",
+   "bytes": 100552,
+   "sha256": "63c55117b480f8d88c7c00b6d4c12a9518ab32b842f2ad72459df0829a438686",
    "at": [
     -562,
     6522
@@ -379,8 +379,8 @@
   },
   {
    "file": "bloomfield_-5_2.glb",
-   "bytes": 98076,
-   "sha256": "8e84613c5120c5769a3a0bafb0d6d8bccba76f0f24c7182aef929e008992c00b",
+   "bytes": 98172,
+   "sha256": "158d14067e0b813f77c236f19c40980587fdc29d67d880bafa370508172b117c",
    "at": [
     -674,
     6640
@@ -388,8 +388,8 @@
   },
   {
    "file": "bloomfield_-5_3.glb",
-   "bytes": 39588,
-   "sha256": "daa21c158196e86d6c27aa5b730d970e628a0c293b15f98bda1484f8fc36eca2",
+   "bytes": 40200,
+   "sha256": "2795186a22f66de182573f94c5886fdd3515a4a5ffeed2491a68a51ded6f94b1",
    "at": [
     -676,
     6522
@@ -398,7 +398,7 @@
   {
    "file": "bloomfield_0_-1.glb",
    "bytes": 269804,
-   "sha256": "e0663ca83fe5f8bc8fa87e8bf24eedde56a47eccce1415bb49471e6bcfd50b55",
+   "sha256": "2ebd1285dfba39848f847b6c02005e9648d909b7ab80b7486c157f749991e1fb",
    "at": [
     79,
     7116
@@ -416,7 +416,7 @@
   {
    "file": "bloomfield_0_-3.glb",
    "bytes": 271104,
-   "sha256": "c467da78fb1c4c19e871aa55a198c5a3e4d29e5b7987b6ec2c6ca636a66a4fd2",
+   "sha256": "c3cf5bcf317dafa6c8c76b7a23ff327c03f6abb2e028a42b11bf4e10fa87f03e",
    "at": [
     85,
     7438
@@ -460,8 +460,8 @@
   },
   {
    "file": "bloomfield_0_3.glb",
-   "bytes": 171480,
-   "sha256": "9d79087a5e187c9676a7119399e267a2fbcdf6db67a3140d4c7b2393c7bc35f8",
+   "bytes": 171484,
+   "sha256": "f4bf8652903659338738b768c7bd5c91b849be3038a6a7fc69e7209dec72a260",
    "at": [
     76,
     6540
@@ -469,8 +469,8 @@
   },
   {
    "file": "bloomfield_1_-1.glb",
-   "bytes": 232492,
-   "sha256": "3afed55316e561d8d6c962e44f237dd73382aab19a6daa8151043d80826d5aad",
+   "bytes": 232488,
+   "sha256": "43c9f04df57b1e65f2fdf69b1a34a29d6dffc813d858ff9005366219d23058e9",
    "at": [
     239,
     7130
@@ -496,8 +496,8 @@
   },
   {
    "file": "bloomfield_1_-4.glb",
-   "bytes": 107356,
-   "sha256": "82326e28984eaf3663475c6dcae507596d0b4310b33abec090316a5d7bfc902a",
+   "bytes": 107352,
+   "sha256": "045f5bc4861fb35548d6c747f974e7a6ed57401529d7b8982402a52638f512e3",
    "at": [
     233,
     7558
@@ -541,17 +541,17 @@
   },
   {
    "file": "bloomfield_2_-1.glb",
-   "bytes": 240936,
-   "sha256": "6078410f326da7685db3987fd71a300eef01fc33d9958cffde54111038e7d984",
+   "bytes": 243920,
+   "sha256": "86d056e22c7be5cd53a7112be75dd31d0dd189846ec4bdb5a127c80d32981a8f",
    "at": [
-    398,
+    399,
     7131
    ]
   },
   {
    "file": "bloomfield_2_-2.glb",
-   "bytes": 212820,
-   "sha256": "727224c0a3018408688211a3a646ae44d50e57f0c55622263eba21863ebae3ab",
+   "bytes": 212904,
+   "sha256": "b24fc69c54283936612f50190cc346a7cef0cdc56984dc56efef605ed2e0025d",
    "at": [
     395,
     7283
@@ -559,8 +559,8 @@
   },
   {
    "file": "bloomfield_2_-3.glb",
-   "bytes": 191760,
-   "sha256": "508b2441d3409a424121629679ed7fee514f0d23ca4b2f809e8aedf795a0e9b5",
+   "bytes": 194996,
+   "sha256": "7ef02358ae7bb904a38378fc09896bbe7be98de206ecf4f5a8d635182e70c4c3",
    "at": [
     408,
     7438
@@ -568,8 +568,8 @@
   },
   {
    "file": "bloomfield_2_-4.glb",
-   "bytes": 102596,
-   "sha256": "89c3dcfd7842a9337f5094614bbb53e5ef00b1d0b3aacbe4bf60e0486af70493",
+   "bytes": 102604,
+   "sha256": "679cc6f6083902bddd3acf0879968525193ada41520472311c20cf2c78d9f1b8",
    "at": [
     400,
     7555
@@ -577,8 +577,8 @@
   },
   {
    "file": "bloomfield_2_0.glb",
-   "bytes": 287512,
-   "sha256": "ab5aa9130d8d8eb9180e5400d6f5225ee1a7a7f36e9787bb186ee3ba4930ba7d",
+   "bytes": 287516,
+   "sha256": "34400fee8acaced77f7528e244c3d33399713fac9fc187f6461c170f1798d0be",
    "at": [
     402,
     6959
@@ -613,8 +613,8 @@
   },
   {
    "file": "bloomfield_3_-1.glb",
-   "bytes": 97924,
-   "sha256": "4421011cded8bb8a30f5f002cf38477128a5313e2503cc4858e8aafa8ec7c79e",
+   "bytes": 101904,
+   "sha256": "3408cc1460c263874f966b91c008d5b14d6b605d2919e74c5199edd43eefae75",
    "at": [
     513,
     7105
@@ -622,8 +622,8 @@
   },
   {
    "file": "bloomfield_3_-2.glb",
-   "bytes": 127624,
-   "sha256": "2771acda1813ea6bb3faa8dddc589c165428e3d1be62614623f1bb46ffbd6bf2",
+   "bytes": 127620,
+   "sha256": "ad1157ac6b1701ab842964336841562919c299eff8632602c97faed860d58219",
    "at": [
     513,
     7277
@@ -649,8 +649,8 @@
   },
   {
    "file": "bloomfield_3_0.glb",
-   "bytes": 63844,
-   "sha256": "dab8e3c529d4836f9fc44a62e54bad7c08c6acd80db3411b3d7e7e7031faa841",
+   "bytes": 63872,
+   "sha256": "68bebf74cb4b5773b384e26e3d53325719b5b59a2896be3f0f8ac50677751b8b",
    "at": [
     518,
     6963
@@ -659,7 +659,7 @@
   {
    "file": "bloomfield_3_1.glb",
    "bytes": 41144,
-   "sha256": "232397f5d775811c0bbda167f5fcadb826efbeac83639cc6b84dbdc2a506cfc9",
+   "sha256": "5bcbc0f5756d9860bd23ce165428f7ff9518bccd243cd17e366b009bf2dfeaca",
    "at": [
     519,
     6805

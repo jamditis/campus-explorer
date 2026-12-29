@@ -3,7 +3,7 @@
 import math
 import unittest
 
-from tests.py.test_town_houses import mesh
+from test_town_houses import mesh
 
 MAT = ("concrete", "x", "#808080")
 
@@ -12,7 +12,7 @@ def frame():
     import importlib
     import sys
 
-    from tests.py.test_town_houses import ROOT
+    from test_town_houses import ROOT
 
     old = {n: sys.modules.pop(n, None) for n in ("facade", "mesh", "shapes", "frame")}
     sys.path.insert(0, str(ROOT / "tools/town"))

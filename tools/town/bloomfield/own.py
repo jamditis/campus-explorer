@@ -1,12 +1,15 @@
-"""What is particular to Bloomfield (tools/town/build.py `own`): its station (station.py), its
-towers (landmarks.py) and what the viewer needs to know of it."""
+"""What is particular to Bloomfield (tools/town/build.py `own`): its two stations
+(station.py, glenridge.py), its towers (landmarks.py) and what the viewer needs to know of it."""
 
+import glenridge
 import landmarks
 import station
 from shapely.geometry import Polygon
-from station import OWN, holes, level, raised
+from station import holes
 
-__all__ = ["OWN", "holes", "level", "raised"]
+__all__ = ["holes", "track"]
+OWN = station.OWN | glenridge.OWN
+track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
@@ -18,6 +21,14 @@ CENTRE = (-212.0, -425.0)  # Bloomfield station
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
 
+def raised():
+    return station.raised().union(glenridge.raised())
+
+
+def level(x, y, z):
+    return glenridge.level(x, y, station.level(x, y, z))
+
+
 def plaza():
     return Polygon()
 
@@ -25,6 +36,7 @@ def plaza():
 def build(m, p, _rail_z):
     landmarks.build(m, p)
     station.build(m, p)
+    glenridge.build(m, p)
 
 
 def detail(_shape):
