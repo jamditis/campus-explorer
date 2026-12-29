@@ -34,7 +34,7 @@ test('each picture has its pixels and its normals, which are the same whether th
 test('the worker answers each message, and hands the numbers over', async () => {
   const sent = []; globalThis.self = globalThis; globalThis.postMessage = (m, t) => sent.push([m, t]); await import('../viewer/aside-worker.js'); assert.deepEqual(sent.shift(), [{ ready: true }, undefined]);
   await globalThis.onmessage({ data: { id: 3, job: 'picture', args: { name: 'ribbed' } } }); assert.equal(sent[0][0].id, 3); assert.equal(sent[0][1][0], sent[0][0].out.buffer);
-  await globalThis.onmessage({ data: { id: 4, job: 'none', args: {} } }); assert.ok(sent[1][0].error);
+  for (const job of ['none', 'constructor', 'toString']) { sent.length = 0; await globalThis.onmessage({ data: { id: 4, job, args: {} } }); assert.match(sent[0][0].error, new RegExp(`no job ${job}`)); }
 });
 
 const OAK = { name: 'PinOak', seed: undefined, age: 'grown', leafy: true, mids: [false, true] };
