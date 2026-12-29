@@ -506,8 +506,10 @@ try {
     }
   });
   assert.deepEqual(problems, [], 'the page reported problems');
-  // each wait in this step fails within 2 minutes and says which (a hang here once ran to the job's 30-minute limit)
+  // each wait in this step fails within 2 minutes (the Walk tap: 4) and says which (a hang here once ran to the job's 30-minute limit)
   const PHONE_MS = 120000;
+  // the first pictures on foot: 20 to 58 s on a machine that draws in software, over 120 s on the slowest CI machine, nearly all of it the drawing and not the page's script
+  const FOOT_MS = 240000;
   await step('phone profile: lite mode, touch controls, full screen, the ride there and back', async () => {
     // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
     // (it needs no frame while the view rests, as rain would)
@@ -522,7 +524,7 @@ try {
     const phone = await open(`${base}?lite=1&quality=low`, { width: 390, height: 844, touch: true, init, now: '2026-06-10T19:30:00Z', reports: [{ properties: fog }] });
     const p = phone.page;
     const inVain = what => async () => {
-      const said = p.evaluate(() => JSON.stringify({ heard: window.__heard.slice(-12), now: Math.round(performance.now()), full: !!document.fullscreenElement, body: document.body.className }));
+      const said = p.evaluate(() => { const { state, player, renderer } = window.__campus.app; return JSON.stringify({ heard: window.__heard.slice(-12), now: Math.round(performance.now()), full: !!document.fullscreenElement, body: document.body.className, mode: state.mode, busy: !!player.busy, pictures: renderer.info.render.frame }); });
       assert.fail(`phone profile: ${what}; the page: ${await Promise.race([said.catch(e => e.message), new Promise(r => setTimeout(r, 20000, 'no answer in 20 s'))])}`);
     };
     try {
@@ -550,7 +552,7 @@ try {
       await p.waitForSelector('#top', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the top bar did not show after the welcome tap'));
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');
-      await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the Walk tap did not reach walk mode with the walker placed'));
+      await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: FOOT_MS }).catch(inVain('the Walk tap did not reach walk mode with the walker placed'));
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the touch controls did not show after a touch on the view'));
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
