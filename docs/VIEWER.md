@@ -31,6 +31,7 @@ viewer/geo.js       Pure. Local metres <-> EPSG:6527 <-> WGS84 latitude/longitud
 viewer/sun.js       Pure. Solar azimuth and elevation for an instant and a place (NOAA equations)
 viewer/clock.js     The time the campus shows while nobody has chosen one: the clock's (see "The campus as it is now")
 viewer/clocks.js    The clocks on the towers show the time of the campus (see "Tower clocks")
+viewer/flags.js     The flags fly in the wind of the weather; the cloth in flags-math.js (see "Flags")
 viewer/clocks-math.js Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial
 viewer/weather-now.js The weather in Montclair now, from the National Weather Service: the one other host the viewer asks
 viewer/weather.js   The weather: which one, how far a change has come, what the ground keeps of it, when to draw (see "Weather")
@@ -210,7 +211,7 @@ app = {
   treesIn,           // the cards' pictures are in, or their load has failed: the cover waits for no more of the trees (viewer/ui.js)
   season, setSeason(on, { keep }), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
-  weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount }), hold(t), step(dt), clock(now), keep() }. See "Weather"
+  weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount, wind }), hold(t), step(dt), clock(now), wind(now), keep() }. See "Weather"
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"
   clocks,            // viewer/clocks.js: { count, forget(root) }. See "Tower clocks"
   sinceInput(),      // seconds since the last input: what moves by itself rests after a while
@@ -854,6 +855,21 @@ streaming in on a slow GPU are still drawn in batches). With `prefers-reduced-mo
 loop never runs; a change of that setting is followed at once. Cost: each idle frame is one full redraw of the view (on the lite profile at eye level by Susan A. Cole
 Hall: 498 draw calls, 2.8 M triangles), where before a still view drew nothing.
 
+### Flags
+
+The campus's flags (before Susan A. Cole Hall, at the field by Yogi Berra Drive, on Route 46) fly in the wind of the weather. The build lays each as a still shape (`blender/scripted/furniture.py`
+`flag_cloth`), one mesh for each colour. `viewer/flags.js` `dress` takes the flags of a tile when it comes (`look.js` `decorate`) and makes one mesh of them: every point knows how far along and
+down its flag it lies (`flags-math.js` `readFlags`), and the vertex shader lays it for the wind of the moment. A shape that is more than 4 mm off the build's own formula stays as it is, so a
+change of `flag_cloth` changes `BUILT` too (`tests/flags.test.mjs` compares the two).
+
+- **How it hangs** (`hang`): the cloth leans where its weight and the push of the air are in balance: about 45 degrees under level at 3.5 m/s, nearly level in a storm. Under 3 m/s it gathers (`folds`): limp in still air, in folds beside its pole. Waves
+  run along it, one for each two lengths of air that go by, so a stronger wind makes it beat faster. The cloth's weight, its drag and the folds are UNVERIFIED.
+- **The wind** (`weather.js` `wind`): `blow` and `puff` of the weather, the mean and its gusts in m/s, from the bearing 290. Under the actual weather they are the airport's own
+  numbers, with its bearing; when the wind shifts, the report names none, and 290 holds. The clouds, the rain and the snow go the same way. `windAt` makes the gusts, in beats that are UNVERIFIED.
+- **Pictures:** a still view draws for a flag only when it can be seen to move: 24 a second (15 on the lite profile) for one of 24 pixels or more, 8 from 8 pixels on, none for a smaller one, one out of view or behind
+  a wall (`rate`, `app.js` `swayFps`). It stops as the trees' sway does, on the lite profile after 45 s. A device that takes more than 80 ms for a picture, and a tool that takes stills (`?capture`), get none of these pictures: the flags stand there until the view moves. With `prefers-reduced-motion` the flags stand still in the mean wind.
+- **Shadow:** in the pose of the mean wind (the shadow map is drawn only when something changes); a new wind asks for a new map. The detail levels far off keep the build's still shape.
+
 ### Trees and shrubs
 
 A tree of the campus stands where a tile's file has one: its place, its foot, its height, the width of its crown and its
@@ -1165,7 +1181,7 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
   `by: 'live'`: what falls first, then fog that hides a kilometre, then the cloud (few clouds count as clear, scattered and
   broken ones as cloudy). Light and heavy rain and snow fall as such (`stateAt`), and what stopped within 45 minutes leaves
   the campus wet. It is there at once under the loading screen, else as a change of 6 s. It asks again every 10 minutes
-  while the page is in front. The panel names the report, its time and the service.
+  while the page is in front. The report's wind (`windOf`: speed, gusts, bearing) flies the flags and carries the clouds and what falls. The panel names the report, its wind and time, and the service.
 - **One other host.** Besides the trains' relay, `api.weather.gov` is the only host other than the page's own that the viewer asks, approved for this one
   use (Joe Amditis, 22 December 2026). The request is one fixed public address with no cookie, no page address
   (`no-referrer`) and nothing about the visitor or the view; the service sees the visitor's internet address and the site's
@@ -1206,7 +1222,7 @@ afternoon or the film's. `viewer/clocks.js` turns their hands; the pure parts ar
 or fog. It opens with the one over Montclair now (see above); one a visitor chooses is made up for the view, and the panel
 says so. The buttons are under Sun and weather, the key is U (Shift+U goes back in orbit, where Shift is no run key), and a link holds a chosen one as `w=rain`.
 
-`set(name, { seconds = 6, by = null, after = null, amount = 1 })` eases to a weather and emits `weather` `{ name, by }`; `seconds: 0` cuts to
+`set(name, { seconds = 6, by = null, after = null, amount = 1, wind = null })` eases to a weather and emits `weather` `{ name, by }`; `seconds: 0` cuts to
 it, ground and all. `after` goes with 0: as if that weather had stopped this moment, so `set('clear', { seconds: 0, after: 'rain' })`
 is a wet campus under a rainbow. `amount` makes rain or snow light (under 1) or heavy (over 1). `hold(t)` stops the weather's clock at `t` seconds for stills; `step(dt)` moves everything on by
 `dt` seconds, the change included, for films made frame by frame; `hold(null)` gives the clock back.

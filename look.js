@@ -38,6 +38,7 @@ import { reliefPixels } from './viewer/relief-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { drawnAs } from './viewer/land-math.js';
+import { createFlags } from './viewer/flags.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -465,6 +466,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   scene.add(sun, sun.target);
   const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
   let shadowDirty = true, elevation = 38, night = 0, hour = 19;
+  const flags = createFlags();
   const skyline = createSkyline(renderer, { through: { hazeShape: HAZE.shape, wxFog: WX.fog, wxGround: WX.ground, wxWoods: WXG.WOODS }, layer: WXG.LAYER }); // New York (viewer/skyline.js)
   // --- weather (viewer/weather.js calls setWeather; the numbers are in weather-math.js). Only uniform values, light
   // strengths, colours and the key light's direction change: never the set of lights, a define or castShadow, each of
@@ -715,6 +717,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** The film plays, or the teaser is drawn: the trees move in every weather, else only in a storm (weather-math.js treeWind). */
   function setFilm(on) { film = on; SWAY.wind.value = treeWind(wx.s.sway, film); }
+  /** The wind of the moment (weather.js wind) in the flags; under reduced motion they stand still in it. */
+  function setWind(w) { if (flags.blow(w, !SWAY.k.value)) shadowLate = true; }
   /** Advance the sway clock (seconds). */
   function setSway(t) {
     if (!SWAY.k.value) return; // reduced motion: the clock rests
@@ -1918,6 +1922,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
+    if (!level) flags.dress(root);
     fixMaterials(root);
     liftSportSurfaces(root); // before texturing: a cloned material does not keep its shader hook
     root.traverse(o => {
@@ -1978,11 +1983,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
     const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
-    items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
+    flags.forget(root); items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

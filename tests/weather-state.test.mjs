@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import { NAMES, STATES, SURFACE, front } from '../viewer/weather-math.js';
 import { joinChunks, SKY_OUT } from '../viewer/weather-glsl.js';
 
+const near = (a, b, by = 0.002) => assert.ok(Math.abs(a - b) <= by, `${a} is not ${b}`);
 let still = false; const listens = [];
 globalThis.matchMedia = () => ({ get matches() { return still; }, addEventListener(k, f) { listens.push(f); } });
 const { createWeather } = await import('../viewer/weather.js');
@@ -196,4 +197,18 @@ test('a GPU under 8 frames a second is spared the rain, though app.js caps the s
     for (let i = 0; i < fps * 12; i++) { a.t += 1000 / fps; a.emit('frame', { dt: Math.min(1 / fps, 0.1), time: a.t }); a.emit('drawn'); }
     assert.equal(a.share, share, `${fps} frames a second`);
   }
+});
+test('the wind: each weather has its own, and a report brings its strength and its bearing', () => {
+  const a = stage(), at = () => a.weather.wind(a.t); near(at().steady.speed, STATES.clear.blow); near(at().steady.way[0], 0.94);
+  a.weather.set('storm'); a.run(7); near(at().steady.speed, STATES.storm.blow);
+  a.weather.set('clear', { wind: { speed: 6, gust: 9, from: 180 } }); a.run(3); const half = at().steady.way; assert.ok(half[1] < 0.3 && half[1] > -0.99 && half[0] > 0.1, `it goes round: ${half}`);
+  a.run(4); near(at().steady.speed, 6); near(at().steady.way[0], 0, 1e-6); near(at().steady.way[1], -1, 1e-6); // from the south
+  a.weather.set('clear', { wind: { speed: 2, gust: 3, from: null } }); a.run(7); near(at().steady.way[0], 0.94);
+});
+test('the air that has gone by never jumps while the wind blows, and a still made twice is the same', () => {
+  const a = stage(); let gone = a.weather.wind(a.t).gone; for (let i = 0; i < 300; i++) { a.t += 33; const w = a.weather.wind(a.t); assert.ok(w.gone > gone && w.gone - gone < 0.4, `${w.gone - gone}`); gone = w.gone; }
+  a.weather.hold(12); const first = a.weather.wind(a.t); a.weather.hold(3); a.weather.wind(a.t); a.weather.hold(12); assert.deepEqual(a.weather.wind(a.t + 5000), first);
+});
+test('the film gives the wind back as it was', () => {
+  const a = stage(); a.weather.set('clear', { seconds: 0, wind: { speed: 6, gust: 9, from: 90 } }); const back = a.weather.keep(), was = a.weather.wind(a.t).steady; a.weather.set('storm', { seconds: 0 }); assert.notDeepEqual(a.weather.wind(a.t).steady, was); back(); assert.deepEqual(a.weather.wind(a.t).steady, was);
 });

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ASK_MS, REPORTS, createWeatherNow, getReports, noteOf, readReports } from '../viewer/weather-now.js';
+import { ASK_MS, REPORTS, createWeatherNow, getReports, noteOf, readReports, windOf } from '../viewer/weather-now.js';
 import { NAMES } from '../viewer/weather-math.js';
 
 const NOW = Date.parse('2026-12-22T21:10:00Z'), MIN = 60000;
@@ -129,6 +129,14 @@ test('the panel says what it is and whose word it is', () => {
   assert.equal(noteOf({ on: true, asking: false, report: r }, at), 'Light rain, 46 °F at 4:05 pm. National Weather Service, Caldwell airport.');
   assert.equal(noteOf({ on: true, asking: true, report: r }, at), 'Light rain, 46 °F at 4:05 pm. National Weather Service, Caldwell airport.', 'a report in hand stands while the next is asked for');
   assert.equal(noteOf({ on: true, asking: false, report: { ...r, temp: null } }, at), 'Light rain at 4:05 pm. National Weather Service, Caldwell airport.');
+  assert.equal(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 3.1, gust: 9.3, from: 30 } } }, at), 'Light rain, 46 °F, wind 7 mph at 4:05 pm. National Weather Service, Caldwell airport.');
+  assert.match(noteOf({ on: true, asking: false, report: { ...r, wind: { speed: 0, gust: 0, from: 0 } } }, at), /, no wind at/);
   assert.match(noteOf({ on: true, asking: true, report: null }), /^Asking the National Weather Service/); assert.match(noteOf({ on: true, asking: false, report: null }), /no report/i);
   assert.match(noteOf({ on: false, asking: false, report: r }, at), /made up/i);
+});
+test('the wind of a report: metres a second, its gusts and its bearing, as far as the instrument tells', () => {
+  const q = (unit, value) => ({ unitCode: `wmoUnit:${unit}`, value }), wind = (speed, from, gust) => windOf({ windSpeed: q('km_h-1', speed), windDirection: q('degree_(angle)', from), windGust: q('km_h-1', gust) });
+  assert.deepEqual(wind(18, 30, 36), { speed: 5, gust: 10, from: 30 }); assert.deepEqual(wind(18, null, null), { speed: 5, gust: 7.5, from: null }, 'it shifts, and names no gust'); assert.deepEqual(wind(0, 0, null), { speed: 0, gust: 0, from: 0 });
+  assert.equal(wind(null, 30, 36), null); assert.equal(windOf({}), null); assert.equal(read(report(5)).wind, null);
+  const r = report(5); r.properties.windSpeed = q('km_h-1', 36); assert.equal(read(r).wind.speed, 10);
 });

@@ -158,7 +158,7 @@ export function createWorld(app, prepare, release = () => {}) {
     const to = (tile && campusSolids) || solids; // a tile that finishes while Newark is shown belongs to the campus, not to the guest
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
-      if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand') return; // a clock's hands turn (clocks.js), high on a wall
+      if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand' || o.userData.waves) return; // a clock's hands turn (clocks.js), high on a wall; a flag waves (flags.js), high on its pole
       const m = Array.isArray(o.material) ? o.material[0] : o.material;
       if (m?.userData.leaf) return; // you walk through foliage
       // glass: rays and picks look through it, but it is a wall to the walker (pushOut)

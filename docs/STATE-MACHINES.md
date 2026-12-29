@@ -231,7 +231,9 @@ stateDiagram-v2
 - **Over 80 pictures a second** (a 90 Hz phone) the rate gives way before the resolution.
 - **The drawing surface** is made anew (`look.js` `applyScale`) 200 ms into a movement and at its settle frame, and only while the step is under 1. A shorter touch, and the glide after it, keep the full resolution. A still picture always has it. `app.look.render()` without a share draws at full resolution at once (the film's still, a photo, the tests).
 
-**Tree sway:** `look.swaying` is true in a storm and while the film plays (`weather-math.js` `treeWind`), never under reduced motion. In a storm the loop then redraws a still view 14 times a second (8 on lite) until 2 minutes after the last input, a hidden tab, a stopped weather or a low battery (`app.swayIdle`). In all other weather it asks for nothing.
+**Tree sway:** `look.swaying` is true in a storm and while the film plays (`weather-math.js` `treeWind`), never under reduced motion. In a storm the loop then redraws a still view 14 times a second (8 on lite) until 2 minutes after the last input, a hidden tab, a stopped weather or a low battery (`app.swayIdle`). In all other weather the trees ask for nothing.
+
+**Flags:** a flag that is seen to wave (`viewer/flags.js` `rate`: in the view, 8 pixels or longer, nothing solid before it) asks a still view for 8, 15 or 24 pictures a second in any weather, and stops with the trees' sway; on lite 45 s after the last input. Reduced motion: none, the flags stand in the mean wind. The wind (`weather.js` `wind`) goes from one weather's to the next with the change (`blow`, `puff`, `veer`); a new report of the airport is such a change, of 6 s.
 
 ### Tile loading
 

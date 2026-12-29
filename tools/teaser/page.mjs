@@ -295,6 +295,7 @@ export function installStage() {
     app.weather.hold(s.clock);
     const w = app.weather.state; Object.assign(w, { flash: s.flash?.light ?? 0, bolt: s.flash?.strike ?? null }); look.setWeather(w, false); // the film's own lightning, not the storm's
     look.setSway(s.sway);
+    look.setWind(app.weather.wind(0)); // the flags, by the weather's clock held above
   }
   /**
    * The shadows of a whole shot. The viewer draws its map again when something near changes, and a capture that begins again
