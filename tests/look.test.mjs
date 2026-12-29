@@ -197,3 +197,9 @@ test('the sky is drawn after everything solid, and what is seen through after th
   // three draws all that is `transparent` after all that is not: these stay in front of the sky by it
   for (const [f, n] of [['viewer/sky.js', 2], ['viewer/skyline.js', 2], ['viewer/precip.js', 1], ['viewer/beacons.js', 1]]) assert.equal(read(f).match(/transparent: true, (?:opacity: 0, )?depthWrite: false/g)?.length, n, f);
 });
+
+test('a see-through sheet with two sides is drawn once: three.js would draw it back and front and work its program out anew for each', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  const fence = look.match(/else if \(m\.transparent\) \{[\s\S]*?\n        \}/)[0]; assert.match(fence, /m\.forceSinglePass = true/, 'fence fabric, netting, stains');
+  for (const [line, name] of look.matchAll(/^.*?(\w+)\.transparent = true;.*DoubleSide.*$/gm)) assert.ok(line.includes(`${name}.forceSinglePass = true`), line.trim().slice(0, 120));
+});

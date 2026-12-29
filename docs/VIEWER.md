@@ -140,6 +140,7 @@ sw.js               Service worker: app shell per version, model files up to a b
 viewer/tour.js      Guided tour
 viewer/draw-count.js Pure. The triangles of a whole frame, all its passes together, for the stats line
 viewer/upload.js    New tiles go to the graphics chip in steps, before they join the scene; its line is pure
+viewer/again.js     The picture just drawn, once more with one material for all: the normals for the soft shadows in corners (High)
 viewer/parts.js     One draw for many parts: plain solid meshes of all tiles in shared buffers (pages), one set for each kind of material
 viewer/slots.js     Pure. Room in a page: taken by a part, given back when its tile goes
 viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw. shadeOf(scene): the target for shadow materials, which three.js compiles for the lights of the scene
@@ -357,7 +358,9 @@ A view of the campus holds thousands of plain solid meshes with hundreds of mate
 - **Near to far.** The pages are drawn before all other solid things, by the nearest middle of their parts in the view, near to far (`setOpaqueSort`), so that what stands behind is hidden when its turn comes and its colour is not reckoned. The order counts: measured at the plaza, each pixel of solid things was shaded 2.2 times with the pages in three.js's order, 1.6 times before there were pages, and 1.5 times near to far. Inside a small room it can be more than with single meshes, as a page spans near and far things.
 - **Without `WEBGL_multi_draw`** each run of parts is a draw of its own, still with nothing set anew between two.
 
-On High the pass that draws the normals has the same eye as the picture before it, so it takes the same lists again (`parts.keep`).
+On High the pass that draws the normals for the soft shadows in corners draws the picture again with one material for all. `viewer/again.js` gives it what three.js listed for the picture just drawn, pages too, in a scene of its own: no second walk over the objects of the campus, and nothing hidden and shown again. What it leaves out: see-through things, points and lines, the sky, the trees' cards and crowns.
+
+Two things keep three.js from working a shader program out anew in each picture. A see-through sheet with two sides (fence fabric, netting, stains) is drawn once (`forceSinglePass`), not back and front. And instanced meshes stand together in the order of drawing, since that pass shares its material between them and the others.
 
 The tests (`tests/parts.test.mjs`) draw into a stand-in that only remembers. Compare pictures of a new kind of material with the viewer before it: they must be equal.
 
