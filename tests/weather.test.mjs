@@ -181,3 +181,12 @@ test('the trees move in a storm and in the film, and stand still in all other we
     assert.equal(W.treeWind(s.sway, false), name === 'storm' ? s.sway : 0, name);
   }
 });
+test('the wind goes round the shorter side, and north is no jump', () => {
+  near(W.veer(350, 20, 0.5), 365, 1e-9); near(W.veer(20, 350, 0.5), 5, 1e-9); near(W.veer(290, 290, 0.3), 290, 1e-9); assert.deepEqual(W.veer(10, 200, 0), 10);
+  const [x, z] = W.downwind(0); near(x, 0, 1e-9); near(z, 1, 1e-9); // from the north it blows south: +z in the viewer
+});
+test('gusts swell to what the report names and fall off no further than a third under the mean', () => {
+  let lo = Infinity, hi = 0, sum = 0, n = 0, was = W.windAt(0, 4, 10).speed;
+  for (let t = 0; t < 600; t += 0.05) { const { speed, turn } = W.windAt(t, 4, 10); lo = Math.min(lo, speed); hi = Math.max(hi, speed); sum += speed; n++; assert.ok(Math.abs(speed - was) < 0.25, 'a gust comes on, it does not jump'); was = speed; assert.ok(Math.abs(turn) <= 11); }
+  assert.ok(lo > 2.6 && hi > 8.5 && hi <= 10, `${lo} to ${hi}`); assert.ok(sum / n > 3.6 && sum / n < 5.5, `${sum / n}`); assert.equal(W.windAt(5, 0, 0).speed, 0);
+});

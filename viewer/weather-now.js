@@ -39,10 +39,16 @@ function skyOf(p) {
   return { name, amount: 1, words };
 }
 
+/** The wind of a report in m/s: { speed, gust, from }, `from` a bearing or null when it shifts, `gust` half more than the wind when it names none. Null when the instrument gave no wind. */
+export function windOf(p) {
+  const speed = valueOf(p.windSpeed), from = valueOf(p.windDirection), gust = valueOf(p.windGust); if (speed === null || speed < 0) return null;
+  return { speed: speed / 3.6, gust: Math.max(gust === null ? 1.5 * speed : gust, speed) / 3.6, from };
+}
+
 /**
  * The weather of the newest report that says something, from the service's list. `after`: what stopped falling within
- * the last 45 minutes, so that the campus is still wet from it. `temp` in degrees Fahrenheit, `at` in ms.
- * @returns {{ name: string, amount: number, words: string, temp: number | null, at: number, after: string | null } | null}
+ * the last 45 minutes, so that the campus is still wet from it. `temp` in degrees Fahrenheit, `at` in ms, `wind` as windOf.
+ * @returns {{ name: string, amount: number, words: string, temp: number | null, at: number, after: string | null, wind: { speed: number, gust: number, from: number | null } | null } | null}
  */
 export function readReports(data, now = Date.now()) {
   const list = listOf(data?.features).map(f => f.properties).filter(p => listOf(p?.cloudLayers).length || listOf(p?.presentWeather).length)
@@ -50,15 +56,15 @@ export function readReports(data, now = Date.now()) {
   if (!list.length) return null;
   const [{ p, at }] = list, fall = fallOf(p), temp = valueOf(p.temperature);
   const was = fall ? null : list.filter(r => now - r.at < JUST_MS).map(r => fallOf(r.p)?.name).find(n => n && n !== 'fog') ?? null;
-  return { ...fall ?? skyOf(p), temp: temp === null ? null : Math.round(temp * 1.8 + 32), at, after: was };
+  return { ...fall ?? skyOf(p), temp: temp === null ? null : Math.round(temp * 1.8 + 32), at, after: was, wind: windOf(p) };
 }
 
 /** The panel's word on the weather shown. `clock`: the report's time in Montclair. */
 export function noteOf({ on, asking, report }, clock = '') {
   if (!on) return 'Made up for the view. Now shows the weather in Montclair as it is.';
   if (!report) return asking ? 'Asking the National Weather Service…' : 'No report from the National Weather Service just now, so the sky is clear.';
-  const { words, temp } = report;
-  return `${words[0].toUpperCase()}${words.slice(1)}${temp === null ? '' : `, ${temp} °F`} at ${clock}. National Weather Service, Caldwell airport.`;
+  const { words, temp, wind } = report, mph = wind && Math.round(wind.speed / 0.44704);
+  return `${words[0].toUpperCase()}${words.slice(1)}${temp === null ? '' : `, ${temp} °F`}${wind ? (mph ? `, wind ${mph} mph` : ', no wind') : ''} at ${clock}. National Weather Service, Caldwell airport.`;
 }
 
 /**
@@ -70,7 +76,7 @@ export function createWeatherNow(app, { get = getReports, now = Date.now } = {})
   const tell = () => app.emit('weather:now', { on, asking, report });
   /** The report over the campus: there at once while the loading screen hides it, else as a change to watch. */
   function show(seconds = app.covered || !app.state.ready ? 0 : 6) {
-    app.weather.set(report?.name ?? 'clear', { by: 'live', amount: report?.amount ?? 1, seconds, after: seconds ? null : report?.after ?? null });
+    app.weather.set(report?.name ?? 'clear', { by: 'live', amount: report?.amount ?? 1, wind: report?.wind ?? null, seconds, after: seconds ? null : report?.after ?? null });
   }
   async function ask() {
     askedAt = now(); asking = true; tell();

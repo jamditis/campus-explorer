@@ -33,7 +33,7 @@ export async function createPrecip(app) {
   await app.look.warm(all.map(p => p.m)); // three small programs, compiled before the first drop is drawn
   return {
     /** Move everything on by `dt`. The lean changes on the way, so the way is summed up, not worked out from the clock. */
-    advance(run, s, dt) { for (const [way, p] of [[run.rain, RAIN], [run.snow, SNOW]]) fallVelocity(p.speed, s.slant).forEach((v, i) => { way[i] += v * dt; }); },
+    advance(run, s, dt) { for (const [way, p] of [[run.rain, RAIN], [run.snow, SNOW]]) fallVelocity(p.speed, s.slant, run.way).forEach((v, i) => { way[i] += v * dt; }); },
     /** `w`: weather.js's live state; `share` 0 hides all; `run` holds the clock and, unless the clock is held, how far each has fallen. */
     update(w, share, run) {
       const s = w.s, c = app.camera, look = c.getWorldDirection(new THREE.Vector3()), lit = app.look.skyLight(), t = run.clock % 3600;
@@ -44,7 +44,7 @@ export async function createPrecip(app) {
         p.u.uFall.value = part * share; p.u.uTime.value = t;
         p.spec.color.forEach((v, i) => p.u.uColor.value.setComponent(i, v * lit));
         if (p === splash) continue; // they lie on the height map, wherever it has a top
-        const v = fallVelocity(p.spec.speed, s.slant), box = p.spec.box, ahead = p.u.uAhead.value.copy(look).multiplyScalar(fallAhead(c.fov, box[0]));
+        const v = fallVelocity(p.spec.speed, s.slant, w.way), box = p.spec.box, ahead = p.u.uAhead.value.copy(look).multiplyScalar(fallAhead(c.fov, box[0]));
         p.u.uShift.value.fromArray(shiftOf(way ?? v.map(a => a * run.clock), ahead.clone().add(c.position).toArray(), box)); p.u.uVel.value.fromArray(v); p.u.uSize.value.z = px;
       }
     },
