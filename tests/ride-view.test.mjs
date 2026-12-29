@@ -60,6 +60,18 @@ test('a train to Newark that does not get there leaves the visitor on the platfo
   } finally { c.close(); }
 });
 
+test('the same train goes to Bloomfield as well, and from its platform home to the stop that was chosen', async () => {
+  const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }) }, tiles = [{ file: name, center: [-80, -1040] }];
+  const c = await visit({ files, tiles, whole: true, at: { x, z } }), { player, ride, app } = c, { routes } = parseTracks(JSON.parse(read('viewer/tracks.json'))), went = [];
+  try {
+    app.trains = { tracks: { routes }, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
+    app.toBloomfield = async how => { went.push(how); app.away = 'bloomfield'; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
+    assert.ok(await player.teleport(x, z, y)); await ride.board('Bloomfield');
+    assert.ok(went[0].arrive && Math.hypot(went[0].from.at.x - x, went[0].from.at.z - z) < 0.05 && went[0].from.mode === 'walk', 'by train, and back to this platform when the town does not load');
+    await ride.board(); assert.equal(went.length, 1, 'no train goes on from Bloomfield to Newark'); await ride.rideBack('heights'); assert.equal(went[1], STOPS.heights); assert.equal(app.away, null);
+  } finally { c.close(); }
+});
+
 // what the model has at each stop: the name of its platform, how high it is over the rails, and a canopy over it or the open sky
 for (const [stop, { floorName, high, covered }] of Object.entries({ msu: { floorName: /platform/i, high: 1.2, covered: true }, heights: { floorName: /^SW_Montclair_Heights/, high: 0.3, covered: false } })) {
   test(`the place of the landing at ${STOPS[stop].name} in the committed tiles: the platform's floor with room over it and round it, the way it looks clear, beside every train that stops`, async () => {

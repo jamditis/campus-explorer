@@ -1,5 +1,5 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to downtown Newark, and back to the stop the
-// visitor chooses (ride-home.js). Loaded after the trains (app.js). Cutscenes of the train (ride-film.js) stand for the way,
+// visitor chooses (ride-home.js); or only as far as Bloomfield (bloomfield.js), and back from its two stations. Loaded after the trains (app.js). Cutscenes of the train (ride-film.js) stand for the way,
 // and one place gives way to the other under their black. newark.glb is fetched only when the visitor boards. While Newark is shown,
 // the campus waits in the same scene (away.js). Returning disposes Newark.
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -20,16 +20,18 @@ export async function createRide(app, { away }) {
   const { cars } = consist(), rails = parseTracks({ routes: { newark: { points: meta.track.flat() } } }).routes.newark;
   let newark = null, loading = null, riding = false;
 
-  const prompt = el('button', { type: 'button', id: 'ride-board', className: 'ride-board', hidden: true, 'aria-keyshortcuts': 'E' });
-  prompt.innerHTML = '<kbd>E</kbd><span>Board to Newark</span>'; // the key shows where there is a keyboard (style.css)
+  const button = (id, key, to) => { // the key shows where there is a keyboard (style.css)
+    const b = el('button', { type: 'button', id, className: 'ride-board', hidden: true, 'aria-keyshortcuts': key });
+    b.innerHTML = `<kbd>${key}</kbd><span>Board to ${to}</span>`; b.addEventListener('click', () => board(to)); return b;
+  };
+  const prompt = button('ride-board', 'E', 'Newark'), nearer = button('ride-town', 'B', 'Bloomfield');
   const next = el('p', { id: 'ride-next', className: 'ride-board', hidden: true }); // on a platform with no train at it: when the next one comes
-  document.body.append(prompt, next);
+  document.body.append(nearer, prompt, next);
   const film = rideFilm(app);
-  prompt.addEventListener('click', () => board());
   const home = createRideHome({ stops: STOPS, ride: rideBack });
   document.addEventListener('keydown', e => {
-    if (e.code !== 'KeyE' || prompt.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
-    e.preventDefault(); board();
+    if (!['KeyE', 'KeyB'].includes(e.code) || prompt.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    e.preventDefault(); board(e.code === 'KeyB' ? 'Bloomfield' : 'Newark');
   });
 
   function carsOf(t) {
@@ -41,7 +43,7 @@ export async function createRide(app, { away }) {
   }
   /** The first of `trains` (a train, or a berth: where one would stand) that the walker is beside, or null. */
   function beside(trains, cars) {
-    if (!app.trains || app.away || riding) return null;
+    if (!app.trains || riding) return null;
     if (app.state.mode !== 'walk' || !app.player.placed || app.player.busy) return null;
     const p = app.player.position;
     return boardingTrain(trains(), p.x, p.z, cars);
@@ -51,9 +53,10 @@ export async function createRide(app, { away }) {
     if (app.state.mode !== 'orbit') return beside(() => app.trains.now, carsOf);
     return !app.trains || app.away || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position);
   }
-  let places = null, told = { stop: null, at: 0 };
+  let places = null, of = null, told = { stop: null, at: 0 };
   /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */
   function showNext(wanted) {
+    if (of !== app.away) { of = app.away; places = null; } // Bloomfield has stations of its own
     const stop = (wanted && beside(() => places ??= berths(app.trains.tracks.routes, carsOf), b => b.cars)?.at) || null, now = performance.now();
     if (stop === told.stop && now - told.at < 4900) return;
     told = { stop, at: now };
@@ -69,21 +72,25 @@ export async function createRide(app, { away }) {
       return;
     }
     const here = standing();
-    prompt.hidden = !here; showNext(!here);
+    prompt.hidden = nearer.hidden = !here || !!app.away; home.beside(here && app.away); showNext(!here);
   }
 
   /** One trip: `go` ends under the black, and the place that it leads to shows when it is over, however it ends. */
   async function trip(go) {
-    riding = true; prompt.hidden = true; showNext(false); home.show(false);
+    riding = true; prompt.hidden = nearer.hidden = true; showNext(false); home.show(false);
     try { await go(); } finally { riding = false; home.show(app.away === 'newark'); check(); }
   }
 
-  async function board() {
-    const t = riding ? null : standing();
+  async function board(to = 'Newark') {
+    const t = riding || app.away ? null : standing();
     if (!t) return;
     const { mode } = app.state, { x, y, z } = app.player.position, eye = app.camera.position.clone(), turn = app.camera.quaternion.clone(), aim = app.controls.target.clone();
     await trip(async () => {
       app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
+      if (to === 'Bloomfield') { // it covers the page itself, and brings the visitor back here if it does not load
+        await film.cover(); await film.play(SCENES[t.at], to);
+        await app.toBloomfield({ arrive: true, from: { mode, eye, look: turn, aim, at: { x, y, z } } }); return;
+      }
       const load = loadNewark(); load.catch(() => {}); // told below, after the scene
       await film.cover(); await film.play(SCENES[t.at], 'Newark');
       try {
@@ -123,10 +130,11 @@ export async function createRide(app, { away }) {
     app.say('Newark Broad Street station.');
   }
 
-  /** From Newark to a stop of STOPS, from any place and mode. */
+  /** From Newark or Bloomfield to a stop of STOPS, from any place and mode. */
   async function rideBack(stop) {
-    if (riding || app.away !== 'newark') return;
+    if (riding || !app.away) return;
     const to = STOPS[stop];
+    if (app.away !== 'newark') { await trip(() => app.toMontclair(to)); return; }
     await trip(async () => {
       document.exitPointerLock?.();
       await film.cover(); await film.play(SCENES.newark, to.name);

@@ -13,13 +13,13 @@ export const STOPS = {
   heights: { name: 'Montclair Heights', x: -444.4, y: 115.1, z: 298.2, face: { x: -440, z: 260 } },
 };
 /**
- * The train standing at one of the stops whose cars hold a walker at (x, z), or null.
+ * The train standing at a stop whose cars hold a walker at (x, z), or null.
  * `carsOf(train)` returns [{ x, z }, ...] for that train's cars.
  */
 export function boardingTrain(trains, x, z, carsOf, reach = BOARD_M) {
   let best = null, bestD = reach;
   for (const t of trains || []) {
-    const d = STOPS[t.at] ? carDistance(carsOf(t), x, z) : Infinity;
+    const d = t.at ? carDistance(carsOf(t), x, z) : Infinity;
     if (d < bestD) { bestD = d; best = t; }
   }
   return best;
@@ -32,7 +32,7 @@ export function watchedTrain(trains, target, eye) {
 }
 
 /** Where a train stands at the stops, on every track there: [{ at, cars: [{ x, z }, ...] }], for a platform with no train at it. */
-export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name, stops }) => Object.keys(STOPS).map(at => ({ at, cars: carsOf({ route: name, s: stops[at].at }) })));
+export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name, stops }) => Object.entries(stops).map(([at, stop]) => ({ at, cars: carsOf({ route: name, s: stop.at }) })));
 
 /** Metres from (x, z) to the nearest of `cars`. */
 export const carDistance = (cars, x, z) => Math.min(...cars.map(c => Math.hypot(x - c.x, z - c.z)));

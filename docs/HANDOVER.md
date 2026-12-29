@@ -28,8 +28,8 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
 
 **Not done, in this order:**
 
-1. Bloomfield as a stop of the train ride. The trains of the day already run through both stations
-   (`viewer/town-trains.js`, `tools/town/bloomfield/rails.py`).
+1. Done: the trains of the day run through both stations, and the train ride goes to Bloomfield and back
+   (`viewer/ride.js`, `viewer/town-trains.js`, `tools/town/bloomfield/rails.py`).
 2. The map (M) of Bloomfield: labels and search already know its places (`tools/town/bloomfield/names.py`).
 3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to

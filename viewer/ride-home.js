@@ -1,5 +1,6 @@
-// The way back from Newark (viewer/ride.js), on the screen in every mode: a button at the top, in the place of the campus
-// search, that opens the stops to choose from; and beside the standing train the same stops over the lower edge.
+// The way back to the campus (viewer/ride.js). In Newark it is on the screen in every mode: a button at the top, in the place
+// of the campus search, that opens the stops to choose from. Beside a standing train, in Newark or Bloomfield, the same
+// stops are over the lower edge.
 
 const ARROW = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M11.5 4 5.5 10l6 6M6 10h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
@@ -30,13 +31,13 @@ export function createRideHome({ stops, ride }) {
   main.addEventListener('click', () => open(list.hidden));
   document.addEventListener('pointerdown', e => { if (!box.contains(e.target)) open(false); });
   document.addEventListener('keydown', e => {
-    if (box.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
-    if (e.code === 'KeyB') { e.preventDefault(); open(list.hidden, true); }
+    if ((box.hidden && near.hidden) || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if (e.code === 'KeyB' && !box.hidden) { e.preventDefault(); open(list.hidden, true); }
     else if (e.key === 'Escape' && !list.hidden) { open(false); main.focus(); }
     else { const stop = !near.hidden && Object.keys(KEYS).find(s => e.code === `Key${KEYS[s]}`); if (stop) { e.preventDefault(); near.querySelector(`[data-stop=${stop}]`).click(); } }
   });
   return {
-    /** Newark is shown, or not (nor during a ride). */
+    /** The button at the top: Newark is shown, or not (nor during a ride). */
     show(on) { box.hidden = !on; if (!on) { open(false); near.hidden = true; } },
     /** The walker stands beside the train back. */
     beside(on) { if (near.hidden === !!on) near.hidden = !on; },

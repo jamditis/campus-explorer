@@ -24,12 +24,12 @@ export function createBloomfield(app, { away }) {
     scene.name = file.replace('.glb', ''); return scene;
   }
 
-  /** From the campus to the town. */
-  async function go() {
+  /** From the campus to the town; `arrive`: by train, onto the platform; `from`: the view to come back to, if not the one now. */
+  async function go({ arrive = false, from = null } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip;
     const { mode } = app.state, eye = app.camera.position.clone(), look = app.camera.quaternion.clone(), aim = app.controls.target.clone(), at = app.player.position.clone();
-    back = { mode, eye, look, aim, at };
+    back = from ?? { mode, eye, look, aim, at };
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     const roots = [];
     await film.cover('Bloomfield');
@@ -40,9 +40,9 @@ export function createBloomfield(app, { away }) {
         const { routes } = parseTracks(town); // its trains (trains.js visit)
         meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
       }
-      const { first, rest } = beginWith(meta.squares, meta.spawn);
+      const spawn = arrive ? meta.platform : meta.spawn, { first, rest } = beginWith(meta.squares, spawn);
       await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
-      await away.enter({ id: 'bloomfield', ...meta, placed: () => app.trains?.visit(line) }, roots);
+      await away.enter({ id: 'bloomfield', ...meta, spawn, placed: () => app.trains?.visit(line) }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
       app.say('Bloomfield.');
       follow(rest, my);
@@ -61,13 +61,13 @@ export function createBloomfield(app, { away }) {
     };
     await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
-  function home() { app.trains?.visit(null); away.leave({ ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }); }
-  /** Back to the campus, to the view that the visitor came from. */
-  async function leave() {
+  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { app.trains?.visit(null); away.leave(stop); }
+  /** Back to the campus: to the view that the visitor came from, or by train to `stop` (ride-math.js STOPS). */
+  async function leave(stop) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; trip++; document.exitPointerLock?.();
-    await film.cover('Montclair');
-    try { home(); await restore(); } finally { busy = false; await film.end(); }
+    await film.cover(stop?.name ?? 'Montclair');
+    try { home(stop); await (stop ? away.land(stop) : restore()); } finally { busy = false; await film.end(); }
   }
   async function restore() {
     const { mode, eye, look, aim, at } = back;

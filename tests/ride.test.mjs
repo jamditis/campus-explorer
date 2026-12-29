@@ -3,12 +3,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { boardingTrain, berths, carDistance, newarkTrain, pulled, watchedTrain, STOPS } from '../viewer/ride-math.js';
 
-test('boardingTrain: only a train standing at one of the stops, and only when the walker is near a car', () => {
+test('boardingTrain: only a train standing at a stop, and only when the walker is near a car', () => {
   const cars = t => t.cars;
   const standing = { at: 'msu', cars: [{ x: 0, z: 0 }, { x: 0, z: 20 }] };
   const moving = { at: null, cars: [{ x: 0, z: 0 }] };
-  const heights = { at: 'heights', cars: [{ x: 100, z: 0 }] }, falls = { at: 'falls', cars: [{ x: 0, z: 0 }] };
-  assert.equal(boardingTrain([moving, falls], 0, 0, cars), null);
+  const heights = { at: 'heights', cars: [{ x: 100, z: 0 }] };
+  assert.equal(boardingTrain([moving], 0, 0, cars), null);
   assert.equal(boardingTrain([standing, heights], 100, 5, cars), heights);
   assert.deepEqual(Object.keys(STOPS), ['msu', 'heights'], 'the names trains-math.js gives them');
   assert.equal(boardingTrain([standing], 0, 0, cars), standing);
@@ -16,8 +16,8 @@ test('boardingTrain: only a train standing at one of the stops, and only when th
   assert.equal(boardingTrain([standing], 3, 20, cars), standing);
 });
 
-test('berths: where a train would stand at both stops, on every track, so the platform is known with no train there', () => {
-  const routes = Object.fromEntries(['inMain', 'outYard'].map((name, i) => [name, { name, stops: { msu: { at: 100 + i }, heights: { at: 200 + i }, falls: { at: 300 } } }]));
+test('berths: where a train would stand at every stop of the tracks, so the platform is known with no train there', () => {
+  const routes = Object.fromEntries(['inMain', 'outYard'].map((name, i) => [name, { name, stops: { msu: { at: 100 + i }, heights: { at: 200 + i } } }]));
   const all = berths(routes, ({ route, s }) => [{ x: s, z: route === 'inMain' ? 0 : 10 }]);
   assert.deepEqual(all.map(b => [b.at, b.cars[0]]), [['msu', { x: 100, z: 0 }], ['heights', { x: 200, z: 0 }], ['msu', { x: 101, z: 10 }], ['heights', { x: 201, z: 10 }]]);
   const at = (x, z) => boardingTrain(all, x, z, b => b.cars)?.at ?? null;

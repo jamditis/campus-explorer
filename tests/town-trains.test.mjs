@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { planTown } from '../viewer/town-trains.js';
-import { parseTracks, trainsOn, DWELL } from '../viewer/trains-math.js';
+import { berths, boardingTrain } from '../viewer/ride-math.js';
+import { parseTracks, trainsOn, consist, carPose, DWELL } from '../viewer/trains-math.js';
 import { nextTrain, timetableOf } from '../viewer/service.js';
 
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url)));
@@ -48,4 +49,11 @@ test('the next train at each station', () => {
   const at = { date: '2027-01-12', minute: 600, day: 2 };
   const b = nextTrain(service, at), g = nextTrain(service, at, null, 'glenridge');
   assert.equal(b.train, 1074); assert.equal(b.clock, 602); assert.equal(g.clock > 600, true); assert.notEqual(g.train, 1074); // 9:59: gone
+});
+
+test('the visitor who comes by train stands at Bloomfield station, beside the trains of both directions', () => {
+  const { x, z } = json('bloomfield').platform, cars = b => consist().cars.map(car => carPose(tracks.routes[b.route], b.s, car, {}));
+  const all = berths(tracks.routes, cars); assert.equal(all.length, 4);
+  for (const b of all.filter(b => b.at === 'bloomfield')) assert.equal(boardingTrain([b], x, z, b => b.cars), b);
+  assert.equal(boardingTrain(all.filter(b => b.at === 'glenridge'), x, z, b => b.cars), null);
 });
