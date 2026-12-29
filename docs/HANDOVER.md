@@ -20,7 +20,7 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
   "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
 - The first whole build is in `models/bloomfield/` (16 MB in 73 files) and has been looked at from above and from the
   streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
-  Franklin Street Residence Hall (`landmarks.py`), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
+  Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
   under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
 - Tried in a browser: Bloomfield and back from fly and from walk, a visit where a file fails, Newark and back.
 - The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
@@ -28,14 +28,11 @@ part. Everything is on the pull request [#741](https://github.com/jamditis/campu
 
 **Not done, in this order:**
 
-1. **Before the merge.** Try the two buttons and the search entry at a phone size. Look for trees in the roadway and loose patches of drives
-   in back yards (`beside` and the drives' rule in `plan.py`).
-2. The other known buildings, in `landmarks.py` with `forms.py`: Knox Hall (six two-storey columns), Seibert Hall (mansard,
-   iron portico), the public library (four columns).
-3. Trains at the stations, and Bloomfield as a stop of the ride.
-4. Labels, map and search for Bloomfield's own places.
-5. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
-6. The rest of the town: a larger `box` in `place.json`, and more squares.
+1. **Before the merge.** Try the two buttons and the search entry at a phone size.
+2. Trains at the stations, and Bloomfield as a stop of the ride.
+3. Labels, map and search for Bloomfield's own places.
+4. Build Newark again with the kit and compare it with `models/newark/newark.glb`: it must look the same.
+5. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box

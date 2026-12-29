@@ -35,6 +35,16 @@ class Cuttings(unittest.TestCase):
         self.assertAlmostEqual(over.area, 160, delta=1)
         self.assertTrue(self.kit.crossing([], ways, box(0, -5, 160, 5)).is_empty)
 
+    def test_a_dark_spot_in_a_lawn_is_no_drive(self):
+        lawn = box(0, 0, 40, 40).difference(box(10, 10, 13, 13)).difference(box(20, 36, 23, 40))
+        spot, drive = box(10, 10, 13, 13), box(20, 36, 23, 40)
+        spec = importlib.util.spec_from_file_location("town_shapes", KIT.with_name("shapes.py"))
+        shapes = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(shapes)
+        green, yard = shapes.scraps(lawn, spot.union(drive), box(0, 40, 40, 48))
+        self.assertAlmostEqual(yard.area, drive.area)
+        self.assertAlmostEqual(green.area, lawn.area + spot.area, delta=0.1)
+
 
 if __name__ == "__main__":
     unittest.main()

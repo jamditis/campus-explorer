@@ -82,3 +82,32 @@ def front(m, a, b, out, z0, eaves, rise, count, r, mats):
         edge = [(*p, eaves - 0.18), (*lip, eaves + rise - 0.13), (*lip, eaves + rise + 0.05),
                 (*p, eaves)]  # fmt: skip
         m.poly(edge if left else edge[::-1], beam)
+
+
+def mansard(m, corners, z0, z1, inset, bays, mats):
+    """A steep roof storey on the plan `corners` (four, anticlockwise), with one dormer in each of
+    `bays` on every side in turn. `mats`: slate, trim, glass, the flat top."""
+    slate, trim, glass, flat = mats
+    n = len(corners)
+    sides = [(corners[i], corners[(i + 1) % n]) for i in range(n)]
+    unit = [((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b)) for a, b in sides]
+    top = []
+    for i, c in enumerate(corners):
+        u, w = unit[i], unit[i - 1]  # inward along both sides that meet here
+        top.append((c[0] + (u[0] - w[0]) * inset, c[1] + (u[1] - w[1]) * inset))
+    for i in range(n):
+        j = (i + 1) % n
+        m.poly([(*corners[i], z0), (*corners[j], z0), (*top[j], z1), (*top[i], z1)], slate)
+        a, u, d = corners[i], unit[i], math.dist(*sides[i])
+        w = (u[1], -u[0])  # outward
+        for k in range(bays[i]):
+            s = d * (k + 0.5) / bays[i]
+            at = lambda x, y, s=s, a=a, u=u, w=w: (  # noqa: E731
+                a[0] + u[0] * (s + x) + w[0] * y, a[1] + u[1] * (s + x) + w[1] * y)  # fmt: skip
+            low, high, deep = z0 + 0.35, z0 + 0.35 + 0.66 * (z1 - z0), inset / 2
+            m.box(at(0, -deep), u, (0.85, deep - 0.15), low, high, trim)
+            m.box(at(0, -deep), u, (1.0, deep), high, high + 0.18, trim, True)
+            f = [(*at(-0.55, -0.13), low + 0.25), (*at(0.55, -0.13), low + 0.25),
+                 (*at(0.55, -0.13), high - 0.2), (*at(-0.55, -0.13), high - 0.2)]  # fmt: skip
+            m.poly(f, glass)
+    m.poly([(*q, z1) for q in top], flat)

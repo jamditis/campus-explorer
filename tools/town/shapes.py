@@ -50,3 +50,15 @@ def edges(face):
     for r in (f.exterior, *f.interiors):
         c = [(round(p[0], 3), round(p[1], 3)) for p in r.coords]
         yield from zip(c, c[1:], strict=False)
+
+
+def scraps(lawn, yard, ways, small=60.0):
+    """A small patch of paving in the middle of a lawn, away from every street, walk and lot, is a
+    dark spot in the aerial, not a drive: it goes to the lawn. Returns (lawn, yard)."""
+    near, green = ways.buffer(0.4), lawn.buffer(0.15)
+    take = lambda g: g.area < small and not g.intersects(near) and (  # noqa: E731
+        g.exterior.intersection(green).length > 0.5 * g.exterior.length)  # fmt: skip
+    parts = [g for g in getattr(yard, "geoms", [yard]) if g.geom_type == "Polygon"]
+    out = [g for g in parts if take(g)]
+    keep = [g for g in parts if not take(g)]
+    return unary_union([lawn, *(g.buffer(0.02) for g in out)]), unary_union(keep)

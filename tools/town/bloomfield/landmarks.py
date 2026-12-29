@@ -4,7 +4,7 @@ photographs (looks.json `src`), and what they do not show is marked UNVERIFIED."
 
 import math
 
-from forms import openings, ring, turned
+from forms import front, mansard, openings, ring, turned
 
 GLASS = ("glass", "window", "#2b3640")
 DARK = ("metal", "louvre", "#3b3f40")
@@ -108,8 +108,51 @@ def franklin(m, row):
     t.posts(r + 0.45, 14, (0.45, 0.12), 14.2, 15.05, cream)
 
 
+def wall_of(row, west, at, wide):
+    """A stretch `wide` metres long of the building's west wall, its middle `at` along it."""
+    a, b = west
+    d = math.dist(a, b)
+    u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
+    s = at * d - wide / 2
+    return (a[0] + u[0] * s, a[1] + u[1] * s), (a[0] + u[0] * (s + wide), a[1] + u[1] * (s + wide))
+
+
+def knox(m, row):
+    """Six columns two floors high, under the cornice. UNVERIFIED: how far they stand out."""
+    a, b = wall_of(row, row["body"][0][0][:2], 0.5, 15.0)
+    pale, low = stone("#d8d2c4"), row["low"]
+    m.prism([a, (a[0] - 2.1, a[1] + 0.2), (b[0] - 2.1, b[1] + 0.2), b], low - 0.8, low + 1.5, pale,
+            False, True)  # fmt: skip
+    front(m, a, b, 1.9, low + 1.5, low + 10.6, 0, 6, 0.42, (pale, pale, pale, pale))
+
+
+def seibert(m, row):
+    """The slate roof storey with its white dormers, and the iron porch before the west door."""
+    ring_, low = row["body"][0][0], row["low"]
+    white, iron = ("wood", "trim_ece8dc", "#ece8dc"), ("metal", "trim_2e3331", "#2e3331")
+    slate = ("shingle", "roof_4a4d52", "#4a4d52")
+    d = 0.35  # the cornice under the slates
+    (x0, y0), (x1, y1) = ring_[0], ring_[2]
+    c = ((x0 + x1) / 2, (y0 + y1) / 2)
+    wide = [(c[0] + (x - c[0]) * (1 + d / 8), c[1] + (y - c[1]) * (1 + d / 10)) for x, y in ring_]
+    m.prism(wide, low + SEIBERT - 0.1, low + SEIBERT + 0.35, white, True, True)
+    mansard(m, ring_, low + SEIBERT + 0.35, low + 15.4, 1.5, (7, 4, 7, 4),
+            (slate, white, GLASS, ("roof", "roof_8e8c86", "#8e8c86")))  # fmt: skip
+    a, b = wall_of(row, ring_[:2], 0.5, 4.6)
+    front(m, a, b, 2.2, low, low + 3.9, 0, 4, 0.08, (iron, iron, iron, iron))
+
+
+def library(m, row):
+    """The four columns of the way in from Broad Street."""
+    a, b = wall_of(row, row["body"][0][0][:2], 0.5, 9.0)
+    pale, low = stone("#eeeae0"), row["low"]
+    front(m, a, b, 1.6, low + 0.3, low + 6.6, 0, 4, 0.36, (pale, pale, pale, pale))
+
+
+SEIBERT = 11.4  # looks.json `top`: where Seibert Hall's slates begin
 TOWERS = {"1071175226": presbyterian, "1288160285": arts, "1289161184": methodist,
-          "786595789": franklin}  # fmt: skip
+          "786595789": franklin, "786595795": knox, "786595794": seibert,
+          "1071175227": library}  # fmt: skip
 
 
 def build(m, p):

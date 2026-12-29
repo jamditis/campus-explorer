@@ -56,6 +56,27 @@ class Forms(unittest.TestCase):
             if mat == "roof":
                 self.assertGreater(outwards(pts, (5, -1.5))[1], 0)
 
+    def test_a_mansard_leans_in_on_every_side(self):
+        class Boxed(Faces):
+            def box(self, *_a, **_k):
+                pass
+
+        m = Boxed()
+        forms.mansard(m, [(0, 0), (10, 0), (10, 8), (0, 8)], 3, 6, 1.5, (2, 1, 2, 1),
+                      ("slate", "trim", "glass", "flat"))  # fmt: skip
+        slates = [p for p, mat in m.rows if mat == "slate"]
+        self.assertEqual(len(slates), 4)
+        for pts in slates:
+            side, up = outwards(pts, (5, 4))
+            self.assertGreater(side, 0)
+            self.assertGreater(up, 0)
+        flat = next(p for p, mat in m.rows if mat == "flat")
+        self.assertEqual(sorted({(round(x, 6), round(y, 6)) for x, y, _ in flat}),
+                         [(1.5, 1.5), (1.5, 6.5), (8.5, 1.5), (8.5, 6.5)])  # fmt: skip
+        for pts, mat in m.rows:
+            if mat == "glass":
+                self.assertGreater(outwards(pts, (5, 4))[0], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

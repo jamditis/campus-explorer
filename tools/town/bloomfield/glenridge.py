@@ -57,7 +57,8 @@ def raised():
     """Where a platform is the ground; under the bridge the street is."""
     f = frame()
     under = box(BRIDGE[0], -40, BRIDGE[1], 40)
-    out = [platform(k).difference(under) for k in (-1, 1)]
+    bed = box(WEST[0], -7.0, WEST[1], 5.4)  # and the strip between it and the track
+    out = [q.difference(under) for q in (platform(-1), platform(1), bed)]
     parts = [g for q in out for g in getattr(q, "geoms", [q])]
     shape = Polygon()
     for g in parts:

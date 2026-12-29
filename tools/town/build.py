@@ -27,7 +27,7 @@ from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-from shapes import cdt, edges, faces_of
+from shapes import cdt, edges, faces_of, scraps
 
 KERB, CELL = 0.15, 15.0
 GROUND = {
@@ -95,6 +95,7 @@ def ground(m, p, holes, hidden):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     d["pave"] = d["pave"].union(p.own.plaza())
+    d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
