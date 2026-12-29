@@ -98,7 +98,7 @@ export function createSoundLife(app, bus) {
   // ---- the trains: the loudest one that runs, where it is; one that comes in is heard with its bell and brakes ----
   const _a = [0, 0, 0];
   function trains() {
-    const c = app.camera.position, all = app.away ? [] : app.trains?.now ?? [];
+    const c = app.camera.position, all = app.trains?.now ?? [];
     for (const k of arrived.keys()) if (!all.some(t => t.train === k)) arrived.delete(k); // the next ride brings the same train in again
     const near = all.map(t => {
       pointAt(app.trains.tracks.routes[t.route], t.s, _a);

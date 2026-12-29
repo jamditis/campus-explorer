@@ -77,6 +77,7 @@ export async function createTrains(app, params) {
   // The panel's row keeps the real clock
   let filmAt = null;
   function film(second, { held = false } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held }; sleepUntil = 0; }
+  const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
 
   // ---- the meshes ----
   const group = new THREE.Group(); group.name = 'trains_formation_and_running_UNVERIFIED'; group.visible = false; group.userData.noShelter = true;
@@ -230,20 +231,20 @@ export async function createTrains(app, params) {
   }
 
   // ---- every frame, and nothing at all while the line is empty ----
-  let last = 0, settledAt = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
+  let guest = null, last = 0, settledAt = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
-    if (app.away) { group.visible = false; beyond.visible = false; return; }
-    if (!beyond.visible) beyond.visible = true;
+    beyond.visible = !app.away;
+    if (app.away && !guest) { group.visible = false; return; }
     if (now < sleepUntil || app.covered) return;
     const lite = app.world.profile === 'lite';
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
     if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
-    const days = filmAt ? [{ plan, t: filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000) }]
+    const days = guest ? [] : filmAt ? [{ plan, t: filmSecond(now) }]
       : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
     settledAt = now;
     const before = list.length;
-    list = days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
+    list = guest ? [guest.trainAt(filmAt && filmSecond(now))] : days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
     // reduced motion: a train shows only while it stands at a platform, or where the film holds it
     if (calm && !filmAt?.held) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
     setSolids(list);
@@ -263,6 +264,15 @@ export async function createTrains(app, params) {
       for (const t of list) { pointAt(tracks.routes[t.route], t.s, _a); if (Math.hypot(_a[0] - _v.x, _a[2] - _v.z) < SHADOW_M) { shadowAt = now; app.look.invalidateShadows(); break; } }
     }
     if (app.redraw()) owed = false;
+  }
+  /**
+   * The ride's other place (ride.js): `route` is its track, as parseTracks makes one, and `trainAt(second)` the one train
+   * on it, in the form of trainsOn: null, it stands; else seconds of the film since it left. visit(null): the campus again.
+   */
+  function visit(route, trainAt) {
+    if (guest) delete tracks.routes[guest.route.name];
+    guest = route && { route, trainAt }; if (guest) tracks.routes[route.name] = route;
+    list = guest ? [trainAt(null)] : []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate();
   }
   const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; };
   app.on('sun', light); light();
@@ -293,7 +303,7 @@ export async function createTrains(app, params) {
   for (const b of places.querySelectorAll('button')) b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(b.dataset.stop); });
 
   return {
-    clock, watch, plan, tracks, setLive,
+    clock, watch, plan, tracks, setLive, visit,
     /** The line for the next train at 'msu' or 'heights' (service.js trainRow), for a walker on its platform. */
     next: stop => trainRow(service, clock(), live, stop),
     /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */

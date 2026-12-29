@@ -1,0 +1,369 @@
+"""Downtown Newark for the hidden train ride: the plan (plan.py) as a model.
+
+usage: python tools/newark/build.py PLAN.json LOOKS.json FAR.json OUT.glb
+
+LOOKS.json holds what each building looks like, by its OpenStreetMap id. What it does not hold gets
+a usual look for its height and use (UNVERIFIED). Needs shapely; tools/web-export/newark_pack.mjs
+makes the file small.
+"""
+
+import json
+import math
+import sys
+import zlib
+from pathlib import Path
+
+import facade
+import furniture
+import looks
+import mesh as mesh_math
+import outskirts
+import shapely
+import station
+import stationkit
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+from shapes import cdt, edges, faces_of
+
+KERB, CELL = 0.15, 15.0
+GROUND = {
+    "road": ("asphalt", "street_asphalt", "#55575a"),
+    "white": ("", "street_paint", "#d9d9d4"),
+    "stall": ("", "street_paint", "#d9d9d4"),
+    "yellow": ("", "street_yellow", "#c99a2e"),
+    "pave": ("concrete", "sidewalk", "#8d8982"),
+    "lawn": ("grass", "city_lawn", "#4b5d2c"),
+    "lot": ("asphalt", "lot_asphalt", "#5c5d5e"),
+    "yard": ("concrete", "yard_worn", "#77736c"),
+    "kerb": ("concrete", "kerb", "#8f8c85"),
+}
+DECK = {
+    "rail": ("gravel", "track_ballast", "#77716a"),
+    "freeway": ("asphalt", "freeway_asphalt", "#5d5e60"),
+    "wall": ("plaster", "bank_wall", "#8f897e"),
+    "girder": ("metal", "bridge_girder", "#4b5a52"),
+    "steel": ("metal", "rail_steel", "#6f665d"),
+    "tie": ("concrete", "rail_tie", "#7d776d"),
+}
+
+
+class Plan:
+    """The plan with its heights as functions."""
+
+    def __init__(self, data):
+        self.d = data
+        self.x0, self.y0, self.x1, self.y1 = data["box"]
+
+    def z(self, x, y):
+        g, s = self.d["ground"], self.d["step"]
+        u = min(max((x - self.x0) / s, 0), len(g[0]) - 1.001)
+        v = min(max((y - self.y0) / s, 0), len(g) - 1.001)
+        i, j = int(u), int(v)
+        a, b = u - i, v - j
+        low = g[j][i] * (1 - a) + g[j][i + 1] * a
+        return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
+
+    def up(self, x, y):
+        """The ground's normal."""
+        dx, dy = self.z(x + 3, y) - self.z(x - 3, y), self.z(x, y + 3) - self.z(x, y - 3)
+        n = math.sqrt(dx * dx + dy * dy + 36)
+        return -dx / n, -dy / n, 6 / n
+
+    def shape(self, key, src=None):
+        return unary_union([Polygon(p[0], p[1:]).buffer(0) for p in (src or self.d)[key]])
+
+
+def lay(m, face, mat, z, up=None):
+    """A face of the net as triangles on its heights."""
+    pts, idx, k = [], [], {}
+    for t in cdt(face):
+        f = []
+        for p in t:
+            q = (round(p[0], 3), round(p[1], 3))
+            if q not in k:
+                k[q] = len(pts)
+                pts.append((*q, z(*q)))
+            f.append(k[q])
+        idx.append(f)
+    m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
+
+
+def ground(m, p, holes, hidden):
+    """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
+    d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
+    d["pave"] = d["pave"].union(station.plaza())
+    shapes = {"hole": unary_union([holes, hidden]), **d}
+    low = {"road", "white", "yellow"}
+    side = {}
+    for f, name in faces_of(shapes, p.d["box"], CELL):
+        if name == "hole":
+            continue
+        name = name or "yard"
+        drop = KERB if name in low else 0.0
+        lay(m, f, GROUND[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
+        for a, b in edges(f):
+            side[(a, b)] = name in low
+    for (a, b), is_low in side.items():
+        if is_low and side.get((b, a)) is False:  # the kerb looks at the roadway, on the left
+            za, zb = p.z(*a), p.z(*b)
+            m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
+
+
+def deck_heights(samples):
+    tree = STRtree([Point(s[0], s[1]) for s in samples])
+
+    def z(x, y):
+        i = tree.query_nearest(Point(x, y))[0]
+        near = tree.query(Point(x, y).buffer(16))
+        near = near if len(near) else [i]
+        w = [1 / (0.5 + math.dist((x, y), samples[k][:2])) ** 2 for k in near]
+        return sum(samples[k][2] * v for k, v in zip(near, w, strict=True)) / sum(w)
+
+    return z
+
+
+def decks(m, p, streets):
+    """Banks and bridges of the railway and the freeway. Returns what hides the ground."""
+    hidden = []
+    for kind, d in p.d["decks"].items():
+        shape = p.shape("area", d)
+        z = deck_heights(d["z"])
+        under = [g for g in getattr(streets.intersection(shape), "geoms", [streets])
+                 if g.geom_type == "Polygon" and g.area > 20
+                 and z(*g.centroid.coords[0]) - p.z(*g.centroid.coords[0]) > 3.4]  # fmt: skip
+        gap = unary_union(under)
+        shapes = {"gap": gap, "bank": shape} if not gap.is_empty else {"bank": shape}
+        side, thick = {}, 1.5
+        for f, name in faces_of(shapes, p.d["box"], CELL):
+            if name is None:
+                continue
+            lay(m, f, DECK[kind], z)
+            if name == "gap":
+                r = [(a, b, z(a, b) - thick) for a, b in list(f.exterior.coords)[:-1]]
+                for t in cdt(f):
+                    m.poly([(a, b, z(a, b) - thick) for a, b in reversed(t)], DECK["girder"])
+                del r
+            for a, b in edges(f):
+                side[(a, b)] = name
+        for (a, b), name in side.items():
+            other = side.get((b, a))
+            if other == name or (name == "gap" and other):
+                continue
+            za, zb = z(*a), z(*b)
+            ga, gb = p.z(*a) - 0.3, p.z(*b) - 0.3
+            if other == "gap":  # an abutment under the bridge
+                m.poly([(*a, ga), (*b, gb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
+            elif name == "gap":
+                m.poly([(*a, za - thick), (*b, zb - thick), (*b, zb + 0.9), (*a, za + 0.9)],
+                       DECK["girder"])  # fmt: skip
+                m.poly([(*b, zb), (*a, za), (*a, za + 0.9), (*b, zb + 0.9)], DECK["girder"])
+            elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
+                top = 0.9 if kind == "freeway" else 0.25
+                m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, zb + top), (*a, za + top)],
+                       DECK["wall"])  # fmt: skip
+                m.poly([(*b, zb), (*a, za), (*a, za + top), (*b, zb + top)], DECK["wall"])
+        hidden.append(shape.difference(gap.buffer(0.01)))
+    return unary_union(hidden)
+
+
+def tracks(m, p):
+    """Rails and ties; the light rail's rails lie in the street."""
+    z = deck_heights(p.d["decks"]["rail"]["z"])
+    for key, lines in (("rails", p.d["rails"]), ("tram", p.d["tram"])):
+        for line in lines:
+            s = LineString(line)
+            for off in (-0.7175, 0.7175):
+                path = s.parallel_offset(abs(off), "left" if off > 0 else "right")
+                for part in getattr(path, "geoms", [path]):
+                    c = [q.coords[0] for q in (part.interpolate(k) for k in
+                         steps(part.length, 6.0))]  # fmt: skip
+                    for a, b in zip(c, c[1:], strict=False):
+                        beam(m, a, b, *((z(*a) + 0.02, z(*b) + 0.02, 0.19) if key == "rails" else
+                                        (p.z(*a) - 0.2, p.z(*b) - 0.2, 0.062)))  # fmt: skip
+            if key == "rails":
+                for k in steps(s.length, 0.62):
+                    q, r = s.interpolate(k), s.interpolate(min(s.length, k + 0.3))
+                    if math.dist((q.x, q.y), stationkit.CENTRE) > 190 or q.distance(r) < 0.1:
+                        continue
+                    u = ((r.x - q.x) / q.distance(r), (r.y - q.y) / q.distance(r))
+                    zz = z(q.x, q.y)
+                    m.box((q.x, q.y), u, (0.12, 1.25), zz - 0.1, zz + 0.05, DECK["tie"])
+    return z
+
+
+def steps(length, step):
+    n = max(1, round(length / step))
+    return [length * i / n for i in range(n + 1)]
+
+
+def beam(m, a, b, za, zb, tall, wide=0.07):
+    """A rail: top and both sides."""
+    d = math.dist(a, b)
+    if d < 1e-3:
+        return
+    n = (-(b[1] - a[1]) / d * wide / 2, (b[0] - a[0]) / d * wide / 2)
+    la, lb = (a[0] + n[0], a[1] + n[1]), (b[0] + n[0], b[1] + n[1])
+    ra, rb = (a[0] - n[0], a[1] - n[1]), (b[0] - n[0], b[1] - n[1])
+    s, ta, tb = DECK["steel"], za + tall, zb + tall
+    m.poly([(*ra, ta), (*rb, tb), (*lb, tb), (*la, ta)], s)
+    m.poly([(*ra, za), (*rb, zb), (*rb, tb), (*ra, ta)], s)
+    m.poly([(*lb, zb), (*la, za), (*la, ta), (*lb, tb)], s)
+
+
+def pieces(a, b, others):
+    """The parts of a wall by the neighbour that stands against each: [(a, b, its top)]."""
+    length = math.dist(a, b)
+    u = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
+    line = LineString([(a[0] + u[1] * 0.7, a[1] - u[0] * 0.7),
+                       (b[0] + u[1] * 0.7, b[1] - u[0] * 0.7)])  # fmt: skip
+    cuts, spans = {0.0, length}, []
+    for ring, top in others:
+        hit = ring.intersection(line)
+        for g in getattr(hit, "geoms", [hit]):
+            if g.geom_type != "LineString" or g.length < 0.6:
+                continue
+            s = sorted((q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] for q in g.coords)
+            s0, s1 = max(0.0, s[0]), min(length, s[-1])
+            s0, s1 = (0.0 if s0 < 0.8 else s0), (length if length - s1 < 0.8 else s1)
+            spans.append((s0, s1, top))
+            cuts |= {s0, s1}
+    cuts = sorted(cuts)
+    for s0, s1 in zip(cuts, cuts[1:], strict=False):
+        if s1 - s0 > 1e-6:
+            mid = (s0 + s1) / 2
+            top = max((t for c0, c1, t in spans if c0 <= mid <= c1), default=None)
+            yield ((a[0] + u[0] * s0, a[1] + u[1] * s0), (a[0] + u[0] * s1, a[1] + u[1] * s1), top)
+
+
+def roof(m, ring, z, top, mat, coping):
+    """A flat roof behind its parapet."""
+    outer = Polygon(ring)
+    inner = outer.buffer(-0.3, join_style="mitre")
+    if inner.is_empty or inner.geom_type != "Polygon" or top - z < 0.05:
+        for t in cdt(outer):
+            m.poly([(*q, top) for q in t], mat)
+        return
+    for t in cdt(inner):
+        m.poly([(*q, z) for q in t], mat)
+    for t in cdt(outer.difference(inner)):
+        m.poly([(*q, top) for q in t], coping)
+    for a, b in edges(inner):
+        m.poly([(*b, z), (*a, z), (*a, top), (*b, top)], coping)
+
+
+def buildings(m, p, table, road, route):
+    """Every body of every building: walls by the side they look at, a roof, its plant."""
+    rows = [b for b in p.d["buildings"] if b["id"] not in stationkit.OWN]
+    solid = []
+    for b in rows:
+        look = looks.of(b, table.get(b["id"]))
+        b["look"] = look
+        for body in b["body"]:
+            if body[1] is None or look.get("top"):
+                body[1] = b["low"] + (look.get("top") or 7.0)
+                b["body"] = [body]
+                break
+        solid.append((Polygon(b["body"][0][0]).buffer(0), b["body"][0][1]))
+    tree = STRtree([s for s, _ in solid])
+    count = {}
+    for n, b in enumerate(rows):
+        look, first = b["look"], solid[n][0]
+        far = first.distance(route)
+        near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
+        done = []
+        for ring, top in b["body"]:
+            shape = Polygon(ring)
+            c = shape.representative_point()
+            low = max((t for s, t in done if s.contains(c) and t < top), default=None)
+            plant = low is not None and (top - low < 6.5 or shape.area < 60)
+            style = looks.PLANT if plant else look["style"]
+            mats = looks.PLANT_MATS if plant else look["mats"]
+            r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
+            for a, bb in zip(r, r[1:], strict=False):
+                if math.dist(a, bb) < 0.05:
+                    continue
+                for s, e, party in pieces(a, bb, near if low is None else []):
+                    mid = Point((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
+                    foot = low if low is not None else min(p.z(*s), p.z(*e)) - 0.3
+                    side = "party" if party else "back" if plant else "street" if (
+                        low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
+                    away = mid.distance(route)
+                    lod = 2 if away < 45 and side == "street" else 1 if away < 120 else 0
+                    use = style if low is None else style | {"shop": False}
+                    if low is None:
+                        level = max(p.z(*s), p.z(*e))
+                        facade.Wall(m, s, e, mats).flat(0, math.dist(s, e), foot, level, "base")
+                        foot = level
+                    facade.wall(m, s, e, foot, top, mats, use, side, lod,
+                                look.get("floors") if len(b["body"]) == 1 else None,
+                                party)  # fmt: skip
+            par = (facade.STYLE | style)["parapet"]
+            roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
+            done.append((shape, top))
+            if not plant and far < 260:
+                units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
+        count[look["kind"]] = count.get(look["kind"], 0) + 1
+    return count
+
+
+def units(m, shape, z, key, taken):
+    """Air handlers on a large roof, set by the building's number (UNVERIFIED)."""
+    if shape.area < 260:
+        return
+    x0, y0, x1, y1 = shape.bounds
+    for k in range(min(6, int(shape.area // 300) + 1)):
+        h = zlib.crc32(f"{key}/{k}".encode())
+        q = Point(x0 + (x1 - x0) * (h % 997) / 997, y0 + (y1 - y0) * (h // 997 % 991) / 991)
+        w = 1.2 + h % 7 * 0.2
+        if shape.buffer(-3).contains(q) and all(t.distance(q) > 3 for t in taken):
+            a = h % 2 * math.pi / 2
+            m.box((q.x, q.y), (math.cos(a), math.sin(a)), (w, w * 0.6), z, z + 1.3 + h % 5 * 0.2,
+                  looks.PLANT_MATS["wall"])  # fmt: skip
+
+
+def tree_list(p):
+    """The trees as the viewer's own list (viewer/trees-math.js rowTrees), y up."""
+    kinds = p.d["kinds"]
+    rows = []
+    for x, y, h, r, k in p.d["trees"]:
+        z = p.z(x, y)
+        clear = min(2.6, h * 0.24)
+        rows += [k, 0, x, round(z + clear + (h - clear) / 2, 3), -y, r, round((h - clear) / 2, 3),
+                 r, x, round(z, 3), -y, h, r, round(clear, 3),
+                 round(zlib.crc32(f"{x}{y}".encode()) % 628 / 100, 2)]  # fmt: skip
+    return {"kinds": kinds, "rows": rows}
+
+
+def main(plan, table, far, out):
+    p = Plan(json.loads(Path(plan).read_text()))
+    table = json.loads(Path(table).read_text()) if Path(table).exists() else {}
+    m = mesh_math.Mesh()
+    road = p.shape("road")
+    streets = road.buffer(5.2, join_style="mitre")
+    hidden = decks(m, p, streets)
+    rail_z = tracks(m, p)
+    holes = unary_union([station.holes(), *(Polygon(b["body"][0][0]).buffer(0)
+                         for b in p.d["buildings"] if b["id"] not in stationkit.OWN)])  # fmt: skip
+    ground(m, p, holes, unary_union([hidden, station.raised()]).buffer(-0.02))
+    n = mesh_math.Mesh.triangles(m)
+    print("ground and decks", n)
+    route = LineString(stationkit.ROUTE)
+    print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
+    n = m.triangles()
+    station.build(m, p, rail_z)
+    print("signals, lamps", furniture.build(m, p, road, route))
+    print("station", m.triangles() - n)
+    n = m.triangles()
+    print(outskirts.build(m, p, json.loads(Path(far).read_text()), lay), "far", m.triangles() - n)
+    print("all", m.triangles())
+    mesh_math.write_glb(
+        m,
+        out,
+        {"treeList": tree_list(p), "place": station.place(p, rail_z)},
+        "campus-explorer tools/newark",
+    )
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:5])

@@ -759,12 +759,15 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }), dress: m => throughWeather(m, 0.12, true, true) });
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
+  let guest = null; // the root of the ride's other place, while it is shown (ride.js)
+  /** Only the lamps of `root` shine: it is no tile, so the site's list does not know them. null: the campus's again. */
+  function visit(root) { guest = root; if (root) addLamps(root); else showLamps(); }
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
   let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
   function showLamps() {
-    const all = [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
+    const all = guest ? [lamps.get(guest)].filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
     if (glows.length) {
@@ -818,10 +821,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   /** Light the lamps of a tile after dark: their glass, and with `heads` the light round each. */
   function addLamps(root, heads = true) {
+    const listed = lampList && root !== guest;
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
     root.traverse(o => {
       if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {
-        if (lampList || !heads) return;
+        if (listed || !heads) return;
         const bb = o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox), posts = [];
         for (let i = 0; i < o.count; i++) {
           o.getMatrixAt(i, m); m.premultiply(o.matrixWorld);
@@ -841,7 +845,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         glass.add(mat);
       }
       // an instanced post's glass: its place comes from the post above
-      if (kind && heads && !lampList && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (kind && heads && !listed && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
     });
     const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
     lamps.set(root, { ...l, glass }); showLamps();
@@ -1936,7 +1940,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, renderPlain, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

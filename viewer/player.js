@@ -204,7 +204,7 @@ export function createPlayer(app) {
     for (const start of [spawn, app.home, app.bounds.getCenter(new THREE.Vector3())]) {
       if (!start) continue;
       for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
-        const ok = await teleport(start.x + dx, start.z + dz);
+        const ok = await teleport(start.x + dx, start.z + dz, start.y ?? null);
         if (ok && start === spawn) faceToward(spawn.face.x, spawn.face.z);
         if (ok !== false) return ok; // arrived, or cancelled
       }

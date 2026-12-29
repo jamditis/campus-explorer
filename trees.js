@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
 import { woodsBare, woodsOn } from './viewer/season-math.js';
-import { farCells, crowdBook, raised, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
+import { farCells, crowdBook, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
@@ -224,9 +224,9 @@ export function createTrees(app, onChange = () => {}) {
   // ---- another place instead of the campus (viewer/ride.js) ----
   /**
    * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's: the two places have
-   * the same origin. Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back. `sunk`: by kind the share of their height by which its trees stand too deep in the ground.
+   * the same origin. Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
-  function visit(root, sunk = {}) { guest = (found.get(root) ?? []).map(r => admit(sunk[r.kind] ? raised(r, sunk[r.kind]) : r)); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
+  function visit(root) { guest = (found.get(root) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
   /** The campus again; what was grown for the other place alone goes. */
   function leave() { guest = null; grown?.keep(list); turn(); }
   function turn() { stale = true; if (far) far.visible = !guest; ensureCards(); update(true); }
