@@ -8,34 +8,29 @@ Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../C
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
 Ridge), later the whole town. The choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
-part. Everything is on the pull request [#741](https://github.com/jamditis/campus-explorer/pull/741).
+part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741) the town, its model and the ways in,
+[#742](https://github.com/jamditis/campus-explorer/pull/742) the trains of the day, the train ride and the map.
 
-**Done (code, tests pass):**
+**Where things are:**
 
-- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place, with sloping roofs, siding,
-  porches, lawns, squares of the map, and the country round it.
+- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place.
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 35 known buildings and their
-  sources, `far.json`, `plan.json`).
-- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, the switch
-  "Montclair | Bloomfield" in the panel, a button on the start card, an entry in the search.
-- The first whole build is in `models/bloomfield/` (16 MB in 73 files) and has been looked at from above and from the
-  streets. By hand so far: the towers of the Presbyterian church, Westminster Arts Center, Park United Methodist Church and
-  Franklin Street Residence Hall, the columns of Knox Hall and of the library, Seibert Hall's slate storey (`landmarks.py`), the residence hall's long sides (`franklin.py`, measured on a photograph with `tools/evidence/wall_photo.py`, the way to go on for other fronts), Bloomfield station (`station.py`) and Glen Ridge station in its cutting
-  under Ridgewood Avenue (`glenridge.py`), both measured in the scan.
-- Tried in a browser: Bloomfield and back from fly and from walk, the ways in on a phone screen, a visit where a file fails, Newark and back.
-- The review's six findings are corrected in the code (the gable that a wing cuts; the view and mode after a visit; a campus
-  or a file that does not load; names of guessed finishes; the source of the decisions).
+  sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`, `franklin.py`,
+  `station.py`, `glenridge.py`) and the railway (`rails.py`).
+- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
+  `viewer/ride.js`. The model is in `models/bloomfield/`.
 
 **Not done, in this order:**
 
-1. Done: the trains of the day run through both stations, and the train ride goes to Bloomfield and back
-   (`viewer/ride.js`, `viewer/town-trains.js`, `tools/town/bloomfield/rails.py`).
-2. Done: the map (M) shows Bloomfield (`viewer/hud.js`, event `ground`). Walking directions in the town are left: they
-   need its paths and entrances, as `tools/places/build_paths.py` makes them for the campus.
-3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
+1. The live-trains relay must be deployed again, for the lateness of trains that stop only at Bloomfield
+   ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
+2. More fronts measured on a photograph, as the residence hall's (`franklin.py`, `tools/evidence/wall_photo.py`).
+3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
+   campus.
+4. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
-4. The rest of the town: a larger `box` in `place.json`, and more squares.
+5. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box

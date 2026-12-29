@@ -11,6 +11,18 @@ export function beginWith(squares, { x, z }) {
   return { first: all.slice(0, n).map(a => a[1]), rest: all.slice(n).map(a => a[1]) };
 }
 
+/** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south; the file's name has the square's place, counted east and north from `origin`): { position, index }. */
+export function plainGround({ origin, x0, z0, step, wide, y }, { file }) {
+  const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
+  const span = (v, from, n) => { const a = (v - from) / step; return [Math.max(0, a), Math.min(n - 1, a + side)]; };
+  const [i0, i1] = span(origin[0] + east * 2 * HALF, x0, wide), [j0, j1] = span(origin[1] - (north + 1) * 2 * HALF, z0, rows), n = i1 - i0 + 1;
+  for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+    position.push(x0 + i * step, y[j * wide + i], z0 + j * step);
+    if (i < i1 && j < j1) { const a = (j - j0) * n + i - i0; index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
+  }
+  return { position, index };
+}
+
 /** Settles when the campus is in, or fails with the error that kept it away. `app`: state.ready and on(). */
 export function campusReady(app) {
   if (app.state.ready) return Promise.resolve();
