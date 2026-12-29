@@ -17,13 +17,15 @@ class Named extends THREE.Layers {
 }
 
 const plainHook = THREE.Object3D.prototype.onBeforeRender;
+/** Whether `o` moves in its tile: a leaf of a door (doors.js) or a hand of a clock (clocks.js). One of several materials is a group, and only the group has the name. */
+const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK)_/.test(p.name)) return true; return false; };
 const own = m => { for (const k in m) if (m[k]?.isTexture) return true; return false; };
 /** Whether the mesh `o` can be a part: one solid material without a picture of its own (a sign, a sheet of paint: hardly two meshes share one), points that stand still, nothing drawn in a way of its own. */
 export function canBePart(o) {
   const m = o.material, g = o.geometry, n = g?.attributes.normal;
   return !!o.isMesh && !o.isInstancedMesh && !o.isSkinnedMesh && !!m?.isMeshStandardMaterial && !m.transparent && !(m.transmission > 0) && !m.userData.sway && m.userData.lampDay === undefined
-    && !o.name.startsWith('DOOR_') && !o.renderOrder && o.receiveShadow && o.onBeforeRender === plainHook && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
-    && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m);
+    && !o.renderOrder && o.receiveShadow && o.onBeforeRender === plainHook && !o.customDepthMaterial && !g.morphAttributes.position && g.drawRange.count === Infinity
+    && g.attributes.position.count <= MOST && !!n && (n.array ?? n.data?.array) instanceof Int8Array && n.normalized && evenScale(o.matrixWorld) && (!m.vertexColors || !!g.attributes.color) && !own(m) && !moves(o);
 }
 /** Whether matrix `m` turns nothing and scales all three axes alike: the normals stay as they are. */
 export function evenScale({ elements: e }) {

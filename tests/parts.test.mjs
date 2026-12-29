@@ -158,3 +158,15 @@ test('points that a tile holds as whole numbers, among others and scaled, stand 
     want.forEach((p, i) => p.forEach((x, q) => assert.ok(Math.abs(f.getFloat32(i * position.data.stride * 4 + q * 4, true) - x) < 1e-4 * Math.max(1, Math.abs(x) / 1000), `${T.name} ${i} ${q}`)));
   }
 });
+
+test('a hand of a tower clock stays a draw of its own: the page would show it at twelve for good', async () => {
+  const s = setup(), { createClocks } = await import('../viewer/clocks.js'), hand = mesh(0, 0, 0, {}, 'CLOCK_tower_hour'), on = {}; hand.userData.clock = { id: 'tower', hand: 'hour', centre: [0, 0, 0], axis: [0, -1, 0] };
+  const root = tile(s.scene, s.parts, hand, mesh(3, 0, 0)); createClocks({ on: (k, f) => { on[k] = f; }, time: { date: new Date('2026-12-28T15:00:00-05:00') }, invalidate() {} }); on.tile({ tile: { root } });
+  assert.ok(Math.abs(hand.matrixWorld.elements[1]) > 0.9, 'three o\'clock: the hand is turned'); assert.ok(hand.layers.test(new THREE.Layers()), 'the camera does not see the hand'); assert.equal(s.parts.stats.parts, 1);
+});
+
+test('a door leaf of several materials stays its own draws: the loader makes it a group, and its meshes have other names', () => {
+  const s = setup(), leaf = new THREE.Group(), frame = mesh(0, 0, 0, {}, 'SW_DOOR_lobby_A1'), pull = mesh(0, 1, 0, { metalness: 1 }, 'SW_DOOR_lobby_A1_1'); leaf.name = 'DOOR_lobby_A1'; leaf.add(frame, pull);
+  const root = new THREE.Group(), wall = mesh(3, 0, 0); root.add(leaf, wall); s.scene.add(root); s.parts.plan(root); for (const o of [frame, pull, wall]) s.parts.put(o);
+  assert.equal(s.parts.stats.parts, 1); for (const o of [frame, pull]) assert.ok(o.layers.test(new THREE.Layers()), `the camera does not see ${o.name}`);
+});
