@@ -123,16 +123,21 @@ export function loadOrder(tiles, rank, at, dir = null) {
   return orderTiles(tiles, at, dir).sort((a, b) => (rank.get(a) ?? last) - (rank.get(b) ?? last));
 }
 
+/** What is left of the tile files on the way to the visitor: GitHub Pages sends them packed (gzip), 50.7 of 100.8 MB on 28 December 2026. */
+const PACKED = 0.5;
+/** The download of `bytes` of tiles, in words. */
+export const downloadOf = bytes => `${Math.max(1, Math.round(bytes * PACKED / 1e6))} MB`;
+
 /**
- * What the info panel says of the detail, and what its button offers, null for nothing: { line, button }. `lite`: the profile; `whole`: every tile is asked for;
+ * The panel's button for the whole campus: { text, busy }, null when there is nothing left to load. `lite`: the profile; `whole`: every tile is asked for;
  * `paused`: data saver holds the rest back; `share`: of the bytes that are in, 0 to 1; `left`: megabytes to come, as words; `done`: every tile is in.
  */
 export function detailWords({ lite, whole, paused, share, left, done }) {
-  const all = lite ? 'Load everything' : `Load the full campus (${left})`;
-  if (paused) return { line: null, button: all };
-  if (done && !lite) return { line: null, button: null };
-  if (whole) return { line: `Loading the rest of the campus · ${Math.round(share * 100)}%`, button: null };
-  return { line: lite ? 'Lite mode: detail near the view only' : 'Full detail near the view', button: all };
+  if (paused && lite) return { text: 'Load more detail', busy: false };
+  const all = { text: `Load full campus · ${left}`, busy: false };
+  if (paused) return all;
+  if (done && (whole || !lite)) return null;
+  return whole ? { text: `Loading full campus · ${Math.round(share * 100)}%`, busy: true } : all;
 }
 
 const ASKED_MS = 60000;  // how long a tile stays that someone asked for by name and has not asked for again

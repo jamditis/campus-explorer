@@ -59,12 +59,12 @@ export function readReports(data, now = Date.now()) {
   return { ...fall ?? skyOf(p), temp: temp === null ? null : Math.round(temp * 1.8 + 32), at, after: was, wind: windOf(p) };
 }
 
-/** The panel's word on the weather shown. `clock`: the report's time in Montclair. */
-export function noteOf({ on, asking, report }, clock = '') {
-  if (!on) return 'Made up for the view. Now shows the weather in Montclair as it is.';
-  if (!report) return asking ? 'Asking the National Weather Service…' : 'No report from the National Weather Service just now, so the sky is clear.';
+/** The panel's word on the weather shown; '' for one that the visitor picked. */
+export function noteOf({ on, asking, report }) {
+  if (!on) return '';
+  if (!report) return asking ? '' : 'No weather report right now';
   const { words, temp, wind } = report, mph = wind && Math.round(wind.speed / 0.44704);
-  return `${words[0].toUpperCase()}${words.slice(1)}${temp === null ? '' : `, ${temp} °F`}${wind ? (mph ? `, wind ${mph} mph` : ', no wind') : ''} at ${clock}. National Weather Service, Caldwell airport.`;
+  return `${words[0].toUpperCase()}${words.slice(1)}${temp === null ? '' : `, ${temp} °F`}${wind ? (mph ? `, wind ${mph} mph` : ', no wind') : ''}`;
 }
 
 /**

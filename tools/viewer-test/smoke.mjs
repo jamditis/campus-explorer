@@ -382,10 +382,10 @@ try {
     });
     await page.waitForFunction(() => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 });
     const said = await app(() => document.getElementById('trains-row').textContent);
-    assert.match(said, /from New York, 4:24 PM, 6 min late/); assert.match(said, /Live from NJ Transit/);
+    assert.match(said, /Train from New York in \d min, 6 min late/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
     await page.waitForFunction(() => window.__campus.app.trains.now.length === 0);
-    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*No trains here today\. Next: tomorrow 4:40 AM .*not live/);
+    assert.match(await app(() => document.getElementById('trains-row').textContent), /^\s*Train to New York tomorrow 4:40 AM\s/);
     // the film's own train (viewer/cinema.js), whatever the clock says: held 5 s after its stop its doors stand open
     await app(async () => {
       const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
@@ -530,8 +530,8 @@ try {
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
-      assert.equal(s.note, 'Fog, 62 °F at 3:25 pm. National Weather Service, Caldwell airport.');
-      assert.match(await p.textContent('#welcome-now'), /^ Now in Montclair: 3:3\d\spm, fog, 62\s°F\.$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
+      assert.equal(s.note, 'Fog, 62 °F');
+      assert.match(await p.textContent('#welcome-now'), /^3:3\d\spm · fog · 62\s°F$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
       const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
@@ -559,7 +559,7 @@ try {
       await p.tap('#info-toggle');
       // a tap returns before the browser sends its click, so wait for what the click does
       await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the info button does not show the position readout'));
-      assert.equal(await p.isVisible('#load-rest'), true, 'the lite profile has no Load everything button in the info panel');
+      assert.match(await p.evaluate(() => document.querySelector('#panel #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
       await p.tap('#info-close');
       await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(inVain('the close button does not close the info panel'));
       await p.tap('#fullscreen');

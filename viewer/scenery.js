@@ -174,7 +174,7 @@ export function createScenery(app) {
     // the new tile may be the ground under the camera: let the grass check ask again (one cheap ray, no redraw), and the next tufts all of theirs
     tufts.forget(); grassTries = 0; grassRetry = performance.now() + GRASS_RETRY_MS;
   });
-  /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite a share of them (`far_trees_lite`, farlite.mjs), after the first view; Load everything brings the rest. */
+  /** The town's trees (manifest `far_trees`), once a run, when the town is in. On lite a share of them (`far_trees_lite`, farlite.mjs), after the first view; Load full campus brings the rest. */
   function loadFarTrees() {
     const lite = app.world.profile === 'lite', file = lite ? manifest?.far_trees_lite : manifest?.far_trees, want = `${run} ${file ?? ''}`;
     if (farWant === want) return;
@@ -190,10 +190,10 @@ export function createScenery(app) {
   // from the first picture on: nothing in it waits for the grown trees (they are cards till then), and their work would hold it up
   const offGrow = app.on('drawn', () => { if (!app.state.ready) return; offGrow(); app.hold.run(() => trees.grow().catch(e => console.warn('grown trees:', e))); });
   app.on('scene:complete', () => {
-    if (app.world.profile !== 'lite') loadFarTrees(); // Load everything (world.loadAll) sends this again
+    if (app.world.profile !== 'lite') loadFarTrees(); // Load full campus (world.loadAll) sends this again
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
-  app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load everything: lite to full
+  app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load full campus: lite to full
   /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/ride.js) has none of them. */
   function lookRound(time) {
     last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }

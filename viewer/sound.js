@@ -48,10 +48,7 @@ export function createSound(app) {
     if (!btn) return;
     btn.setAttribute('aria-pressed', on);
     btn.classList.toggle('active', on);
-    btn.title = !on ? 'Sound off. Turn on ambient sound'
-      : state === 'off' ? 'Sound on: starts at your next tap or key'
-        : state === 'starting' ? 'Sound starting'
-          : state === 'suspended' ? `Sound paused (${why() ?? 'paused'})` : 'Sound on. Turn off ambient sound';
+    btn.title = on ? 'Sound on' : 'Sound off';
   }
 
   /** A file of viewer/sound/ as an audio buffer. */

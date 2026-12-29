@@ -324,7 +324,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   // A run that starts lite (phones): every texture within LITE_TEX (viewer/fit.js) before its first upload. The limit
-  // follows the device, so it stays after Load everything (loadAll), which needs it most; a run that starts full keeps
+  // follows the device, so it stays after Load full campus (loadAll), which needs it most; a run that starts full keeps
   // every pixel. The pictures in the files of the levels are smaller than that.
   async function fitTextures(root, max) {
     if (!small) return;
@@ -954,7 +954,10 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   return {
-    load, loadAll, startIn, foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
+    load, loadAll, startIn,
+    /** Bytes of the full versions that lite leaves out: `loadAll` brings them. */
+    get fuller() { return tiles.reduce((s, t) => s + (t.full?.bytes ?? 0), 0); },
+    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
     /**
      * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
      * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.

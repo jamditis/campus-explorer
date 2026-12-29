@@ -194,7 +194,7 @@ export function createNav(app) {
       if (Math.hypot(from.x - wx, from.z - wz) < ARRIVE_M) {
         arrived = true; hud.classList.add('arrived');
         stepEl.textContent = `You are at ${nav.place.name}`;
-        leftEl.textContent = `The entrance is just past this wall, about ${roundDistance(nav.line.length - nav.wall)} ahead`;
+        leftEl.textContent = `Entrance ${roundDistance(nav.line.length - nav.wall)} ahead`;
         app.say(`${stepEl.textContent}.`); done();
         return;
       }
@@ -205,16 +205,16 @@ export function createNav(app) {
       arrived = true; hud.classList.add('arrived');
       if (room && nav.indoor.door) {
         stepEl.textContent = `You have arrived at ${nav.place.name}`;
-        leftEl.textContent = `Floor ${nav.indoor.floor} · room position read off a plan, may be a little off`;
+        leftEl.textContent = `Floor ${nav.indoor.floor}`;
       } else if (room) {
         stepEl.textContent = `You are beside ${nav.place.name}`;
-        leftEl.textContent = `Floor ${nav.indoor.floor} · the plan shows no door into this room, and plans may be a little off`;
+        leftEl.textContent = `Floor ${nav.indoor.floor}`;
       } else if (nav.place.kind === 'room' && !nav.indoor) {
         stepEl.textContent = `You are at ${nav.place.building}`;
-        leftEl.textContent = `${nav.place.name} is inside; there is no indoor map for this building`;
+        leftEl.textContent = `${nav.place.name} is inside`;
       } else if (nav.indoor) {
         stepEl.textContent = `You are at the entrance of ${nav.indoor.building}`;
-        leftEl.textContent = `${nav.place.name} is on floor ${nav.indoor.floor}; the model has no door cut here yet`;
+        leftEl.textContent = `${nav.place.name} is on floor ${nav.indoor.floor}`;
       } else {
         // up to 10 m short of the end: turned to face the door when it is mapped, else the building, so the visitor sees
         // it; a guessed or missing entrance is not given a direction or distance (arrival, nav-math.js)

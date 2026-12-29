@@ -172,7 +172,7 @@ test('the last level of every square comes, and the first view is ready, while t
   try { await until(() => world.squares.length && world.squares.every(s => s.files[2].root)); await until(() => world.viewState().ready); assert.ok(world.tiles[4].state === 'loading' && !world.tiles[4].root); g.open(); await until(() => settled(world) && world.tiles[7].root); } finally { c.close(); }
 });
 
-test('Load everything takes the cap of the levels away too', async () => {
+test('Load full campus takes the cap of the levels away too', async () => {
   const was = { ...SMALL }; Object.assign(SMALL, { levels: 1 }); const c = await campus(street(8, 1, { profile: 'lite' })), { world } = c;
   try { await until(() => settled(world)); assert.equal(world.levels.in, 8); await world.loadAll(); await until(() => settled(world)); assert.equal(world.levels.cap, Infinity); assert.ok(world.levels.in > 8); } finally { Object.assign(SMALL, was); c.close(); }
 });

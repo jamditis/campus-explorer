@@ -176,17 +176,17 @@ export function createPlayer(app) {
     const ready = async () => {
       going.set(x, y ?? 0, z);
       if (!world.isLoaded(x, z)) {
-        status('Loading this part of the campus…'); world.prioritize(x, z);
+        status('Loading…'); world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
       }
-      status('Preparing the ground…');
+      status('Loading…');
       await world.warm(x, z, 45); return !cancelled();
     };
     try {
       if (!await ready()) return null;
       const out = outside?.(); if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2);
-      if (g === null) { status('Nothing to stand on there. Try a spot on the campus.'); return false; }
+      if (g === null) { status('Nothing to stand on there'); return false; }
       position.set(x, g + 0.02, z); vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset();
       basis(); place(0); app.invalidate();
       status('');

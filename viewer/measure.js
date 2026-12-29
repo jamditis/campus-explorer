@@ -7,7 +7,7 @@ import { isClick, pathTotals, formatRise, formatSlope, formatBearing } from './m
 
 const CORE_PX = 3, OUTLINE_PX = 6, DOT_PX = 4, DOT_OUTLINE_PX = 6;
 const ACCENT = '#b3282d';
-const HINT = 'Click two or more points on the model';
+const HINT = 'Pick two points';
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
 
 /**
@@ -100,7 +100,7 @@ export function createMeasure(app) {
   bar.setAttribute('role', 'toolbar'); bar.setAttribute('aria-label', 'Measure'); bar.hidden = true;
   const hint = el('p', 'msr-hint', HINT);
   const buttons = el('div', 'msr-buttons');
-  const undoBtn = button('Undo point', 'Undo the last point (Backspace or Z)', undo);
+  const undoBtn = button('Undo point', 'Undo (Z)', undo);
   const clearBtn = button('Clear', 'Clear the path', () => clear());
   const doneBtn = button('Done', 'Stop measuring (Escape)', () => setActive(false));
   doneBtn.classList.add('msr-done');
@@ -211,8 +211,8 @@ export function createMeasure(app) {
       busy = false; canvas.style.cursor = active ? 'crosshair' : savedCursor;
     }
     if (!active) return;
-    if (hit) add(hit.point); else app.toast('No model surface there');
-    if (hit?.rough) app.toast('The detail there did not load: this point can be 1 m off');
+    if (hit) add(hit.point); else app.toast('Nothing there to measure');
+    if (hit?.rough) app.toast('Rough point, ±1 m');
   }
 
   function onKey(e) {

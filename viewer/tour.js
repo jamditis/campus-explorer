@@ -39,8 +39,7 @@ export function createTour(app) {
         <button type="button" class="tour-prev">Previous</button>
         <button type="button" class="tour-next">Next</button>
         <button type="button" class="tour-stop">Stop tour</button>
-      </div>
-      <p class="tour-source">Names from OpenStreetMap</p>`;
+      </div>`;
     root.querySelector('.tour-prev').addEventListener('click', previous);
     root.querySelector('.tour-next').addEventListener('click', next);
     root.querySelector('.tour-stop').addEventListener('click', () => stop());
@@ -58,7 +57,6 @@ export function createTour(app) {
     const details = card.querySelector('.tour-details');
     details.textContent = c.details.join(' · ');
     details.hidden = !c.details.length;
-    card.querySelector('.tour-source').textContent = c.source;
     card.querySelector('.tour-prev').disabled = index === 0;
     card.querySelector('.tour-next').textContent = index === stops.length - 1 ? 'Finish' : 'Next';
   }
@@ -112,7 +110,7 @@ export function createTour(app) {
   /** Start the tour from the first stop: it takes the view (stopping whatever drove it) and needs orbit. */
   function start() {
     stops = selectStops(app.places, TOUR_NAMES);
-    if (!stops.length) { app.toast('No tour stops are loaded yet'); return; }
+    if (!stops.length) { app.toast('The tour is still loading'); return; }
     app.view.take('tour');
     if (app.state.mode !== 'orbit') app.setMode('orbit');
     running = true; index = 0;

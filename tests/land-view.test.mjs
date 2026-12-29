@@ -58,7 +58,7 @@ test('the shadow map hears of another level, and the levels leave with their til
   } finally { c.close(); }
 });
 
-test('a phone keeps its light ground and asks for no level; Load everything brings both', async () => {
+test('a phone keeps its light ground and asks for no level; Load full campus brings both', async () => {
   const c = await campus({ ...land({ lite: 'lite.glb', lite_bytes: 1000 }), profile: 'lite' }), { world, asked } = c;
   try {
     await rest(50); assert.equal(asked.filter(f => f.startsWith('land/')).length, 0); assert.equal(world.groundAt(0, 0), 5); assert.deepEqual(world.levels.land, []);

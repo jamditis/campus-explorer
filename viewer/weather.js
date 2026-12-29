@@ -68,7 +68,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
   function turn(share) { bearing = veer(...veers, share); const [x, z] = downwind(bearing); run.way[0] = x; run.way[1] = z; }
   function loadDrops() {
     if (dropsAsked) return; dropsAsked = true;
-    precip(failed).then(m => m.createPrecip(app)).then(p => { drops = p; push(false); app.invalidate(); }, e => { dropsAsked = false; failed++; console.warn('weather:', e); app.toast?.('The falling rain and snow did not load. Choose the weather again.'); });
+    precip(failed).then(m => m.createPrecip(app)).then(p => { drops = p; push(false); app.invalidate(); }, e => { dropsAsked = false; failed++; console.warn('weather:', e); app.toast?.('Rain and snow did not load'); });
   }
   function loadNoise() {
     if (noiseAsked) return; noiseAsked = true;

@@ -180,13 +180,13 @@ export function roundDistance(m) {
  * so it stays true as the visitor turns and walks on. `building`: the place's centre [x, z].
  * - a mapped entrance (OSM's, or a door the model has): face it (not within 3 m: already at it), "Entrance nearby";
  * - a guessed one (a path point near the building, build_paths.py; it may lie well off the door): face the building,
- *   "Entrance nearby (approximate)";
- * - no entrance (the nearest path point): face the building, "No entrance is mapped here".
+ *   no words: a guess is not told as a fact;
+ * - no entrance (the nearest path point): face the building, no words.
  * `turn` false (Follow me's compass holds the view): no turn.
  */
 export function arrival(x, z, ex, ez, { building = null, entrance = true, mapped = true, turn = true } = {}) {
   const face = !turn ? null : !entrance || !mapped ? building : Math.hypot(ex - x, ez - z) < 3 ? null : [ex, ez];
-  return { face, note: !entrance ? 'No entrance is mapped here' : mapped ? 'Entrance nearby' : 'Entrance nearby (approximate)' };
+  return { face, note: entrance && mapped ? 'Entrance nearby' : '' };
 }
 
 /** Angle in degrees to turn the HUD arrow: the target's bearing from the walker against the view's bearing (+ clockwise). */

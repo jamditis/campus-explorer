@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THREE, glb, campus, levelsOf } from './world-rig.mjs';
 import { TILE_SIZE } from '../viewer/schedule.js';
-import { SMALL, LARGE, DESK, ROOMY, nearFor, createWay, nearness, pointsOf, chooseTiles, loadOrder, LATER, bytesOf, contentsOf, createAsks, guessContents, pictureBytes, unreachableOnLite, detailWords, KEEP } from '../viewer/near-math.js';
+import { SMALL, LARGE, DESK, ROOMY, nearFor, createWay, nearness, pointsOf, chooseTiles, loadOrder, LATER, bytesOf, contentsOf, createAsks, guessContents, pictureBytes, unreachableOnLite, detailWords, downloadOf, KEEP } from '../viewer/near-math.js';
 
 /** A square with one cell, its ground at `y`; a tile in it. */
 const plot = (i, j, y = 0) => { const x = i * TILE_SIZE, z = j * TILE_SIZE; return { errors: [0, 0.12, 0.25, 1], cells: [{ box: [x - 80, y, z - 80, x + 80, y, z + 80] }] }; };
@@ -260,17 +260,18 @@ test('while data saver holds the rest back, the places that someone goes to do n
   } finally { Object.assign(SMALL, was); c.close(); }
 });
 
-test('Load everything takes the ring and the cap away', async () => {
+test('Load full campus takes the ring and the cap away', async () => {
   const c = await campus(street(12)), { world } = c;
   try { await until(() => inNow(world) === '0 1'); world.holdCampus(true); world.holdCampus(false); // Newark did not come: the visitor has not moved
     await world.loadAll(); assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); await go(c, 5 * S); await rest(100); assert.ok(world.tiles.every(t => t.root)); } finally { c.close(); }
 });
 
-test('the info panel says what is loaded and offers the rest: near the view, the whole campus on its way, nothing left', () => {
-  const words = more => { const w = detailWords({ lite: false, whole: false, paused: false, share: 0.254, left: '90 MB', done: false, ...more }); return [w.line, w.button]; };
-  assert.deepEqual(words(), ['Full detail near the view', 'Load the full campus (90 MB)']); assert.deepEqual(words({ whole: true }), ['Loading the rest of the campus · 25%', null]);
-  assert.deepEqual(words({ whole: true, done: true }), [null, null]); assert.deepEqual(words({ done: true }), [null, null]); assert.deepEqual(words({ paused: true }), [null, 'Load the full campus (90 MB)']);
-  assert.deepEqual(words({ lite: true }), ['Lite mode: detail near the view only', 'Load everything']); assert.deepEqual(words({ lite: true, paused: true }), [null, 'Load everything']);
+test('the panel offers the whole campus, says how far it is, and nothing once it is in', () => {
+  assert.equal(downloadOf(100.8e6), '50 MB', 'as the server sends it, packed');
+  const words = more => { const w = detailWords({ lite: false, whole: false, paused: false, share: 0.254, left: '90 MB', done: false, ...more }); return w && [w.text, w.busy]; };
+  assert.deepEqual(words(), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ whole: true }), ['Loading full campus · 25%', true]);
+  for (const over of [{ whole: true, done: true }, { done: true }, { lite: true, whole: true, done: true }]) assert.equal(words(over), null); assert.deepEqual(words({ paused: true }), ['Load full campus · 90 MB', false]);
+  for (const done of [false, true]) assert.deepEqual(words({ lite: true, done }), ['Load full campus · 90 MB', false]); assert.deepEqual(words({ lite: true, paused: true }), ['Load more detail', false]);
 });
 
 // ---- the same on a computer (the full profile). 50 degrees over 800 pixels: a square is drawn in full nearer than 206 m
@@ -314,12 +315,12 @@ test('from above the ring lies round the eye, and round the start of the walk un
   } finally { c.close(); }
 });
 
-test('Load the full campus works on a computer too: every tile comes and stays, and the campus is complete again', async () => {
+test('Load full campus works on a computer too: every tile comes and stays, and the campus is complete again', async () => {
   const c = await campus(desk(12)), { app, world } = c; let told = 0, whole = 0; app.on('profile', () => { told++; }); app.on('scene:complete', () => { whole++; });
   try { await until(() => settledNow(world)); assert.ok(!world.tiles[9].root); await world.loadAll(); assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); assert.deepEqual([told, whole], [1, 1]); await go(c, 5 * S); await rest(100); assert.ok(world.tiles.every(t => t.root)); await world.loadAll(); assert.deepEqual([told, whole], [1, 1]); } finally { c.close(); }
 });
 
-test('Load the full campus while data saver holds the rest back brings every tile', async () => {
+test('Load full campus while data saver holds the rest back brings every tile', async () => {
   const c = await campus(desk(12, { stream: false })), { app, world } = c; let whole = false; app.on('scene:complete', () => { whole = true; });
   try { await until(() => world.paused); assert.equal(world.whole, false); world.loadAll(); world.resume(); await until(() => whole); assert.ok(world.whole && world.tiles.every(t => t.root)); } finally { c.close(); }
 });

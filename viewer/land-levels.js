@@ -28,7 +28,7 @@ export function createLand(app, { tiles, take, add, drop, may }) {
     const own = byCell(root), files = levels.map(({ file, bytes }, i) => ({ file, bytes, k: i + 1 }));
     return { root, files, cells: cells.map((box, i) => ({ box, errors: landErrors(levels, i), now: 0, want: 0, parts: [own.get(i)] })) }; // parts: the meshes of each level that is in, first the tile's own
   };
-  /** What has left the memory takes its levels with it (Load everything never brings a tile twice, a new run all). */
+  /** What has left the memory takes its levels with it (Load full campus never brings a tile twice, a new run all). */
   function follow() {
     const here = tiles();
     for (const [tile, l] of lands) if (!here.includes(tile) || tile.root !== l.root) { lands.delete(tile); for (const f of l.files) if (f.root) drop(f.root); }

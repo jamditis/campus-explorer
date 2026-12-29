@@ -17,12 +17,12 @@ export function createRoute(app) {
   const box = document.querySelector('.follow') ?? document.getElementById('overlay');
   const open = document.createElement('button');
   open.type = 'button'; open.className = 'follow-btn route-open'; open.setAttribute('aria-expanded', 'false');
-  open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span><span class="follow-note">Walking directions</span>';
+  open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span>';
   open.setAttribute('aria-label', 'Go to a place');
   const pick = document.createElement('div'); pick.className = 'route-pick'; pick.hidden = true;
   pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Building, place or room" autocomplete="off" spellcheck="false" aria-label="Where to">
     <button type="button" class="route-close" aria-label="Close">×</button></div>
-    <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free (no stairs or steep slopes)</label>
+    <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free</label>
     <ul class="route-results" role="listbox" aria-label="Places"></ul>`;
   const card = document.createElement('div'); card.className = 'route-card'; card.hidden = true; card.setAttribute('aria-live', 'polite');
   box.append(open, pick, card);
@@ -58,7 +58,7 @@ export function createRoute(app) {
     list.replaceChildren(...places.map(place => {
       const li = document.createElement('li'); li.setAttribute('role', 'option');
       const b = document.createElement('button'); b.type = 'button';
-      const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far'); far.title = 'Straight line';
+      const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
       b.append(text(place.name), far);
       b.onclick = () => { showPick(false); go(place); };
       li.append(b); return li;
@@ -82,15 +82,10 @@ export function createRoute(app) {
     if (inside) {
       const rides = inside.events.filter(e => e.kind === STAIR || e.kind === LIFT).map(e => e.text);
       notes.push(...(rides.length ? rides : [`Floor ${inside.floor}`]));
-      if (!inside.cut) notes.push(`No door is cut into the model at the entrance yet: the route ends there. ${place.name} is on floor ${inside.floor}, about ${Math.round(inside.length)} m inside`);
-      if (!inside.door) notes.push('The plan shows no door into this room: the route ends beside it');
-      notes.push('Rooms, doors and stairs are read off plans and may be a little off');
-    } else if (r.buildingOnly) notes.push(`No indoor map for ${place.building}: the route ends at the building`);
-    else if (!r.goal.mapped) notes.push('Entrance approximate');
-    if (r.steps) notes.push('Has stairs');
-    if (r.steep) notes.push('Has steep stretches');
+    } else if (r.buildingOnly) notes.push(`As far as ${place.building}`);
+    if (r.steps) notes.push('Stairs');
+    if (r.steep) notes.push('Steep');
     if (stepFree) notes.push('Step-free');
-    if (r.offPath > 8) notes.push(`Starts at the nearest ${stepFree ? 'step-free ' : ''}path, ${Math.round(r.offPath)} m from you`);
     card.replaceChildren(
       text(`To ${place.name}`, 'route-to'),
       text(`${Math.round(r.length)} m · ${walkMinutes(r.length)} min walk`, 'route-len'),
@@ -108,7 +103,7 @@ export function createRoute(app) {
     // the walker's position is stale until walk mode has put them on the ground
     while (!player.guide && (!player.placed || player.busy) && my === ask && app.state.mode === 'walk') await new Promise(r => setTimeout(r, 150));
     if (my !== ask) return null; // cleared, or left walk mode, while the map loaded or the walker landed
-    if (!graph) { app.toast('The path map did not load.'); return null; }
+    if (!graph) { app.toast('Directions did not load'); return null; }
     const from = player.guide ?? player.position;
     let r = null;
     if (place.kind === 'room') {
@@ -125,7 +120,6 @@ export function createRoute(app) {
       if (r?.missing) {
         // no indoor map: to the building's entrance, as for any building
         const b = (app.places ?? []).find(p => p.kind === 'building' && p.name === place.building);
-        app.toast(`No indoor map for ${place.building}: the route ends at the building.`);
         r = b ? outdoor({ x: from.x, z: from.z }, b, { stepFree }) : null;
         if (r) r = { ...r, buildingOnly: true };
       }
@@ -133,7 +127,7 @@ export function createRoute(app) {
     if (!r && again) return null; // no way from this spot: the old route stays, and the next look may find one
     if (!r) {
       current = null;
-      const none = stepFree ? `No step-free route to ${place.name} on the path map.` : `No route to ${place.name}: you are away from the campus paths.`;
+      const none = stepFree ? `No step-free route to ${place.name}` : `No route to ${place.name}`;
       card.hidden = false; card.replaceChildren(text(none), clearButton());
       app.emit('route', null); return null;
     }

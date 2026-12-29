@@ -99,7 +99,7 @@ export async function createRide(app, { trees }) {
       const load = loadNewark(); load.catch(() => {}); // told below, after the ride
       await playRide(t);
       try { await load; await enterNewark(); } catch (e) {
-        console.warn(e); app.toast('The train to Newark did not get there. You are back on the platform: try again.');
+        console.warn(e); app.toast('The train did not leave. Try again.');
         if (app.away) await leaveNewark(STOPS[t.at]);
         else { app.camera.position.copy(eye); app.camera.quaternion.copy(turn); await app.setMode('walk', { at: { x, y, z } }); }
       }
@@ -196,7 +196,7 @@ export async function createRide(app, { trees }) {
     const eye = (app.world.groundAt(meta.spawn.x, meta.spawn.z) ?? meta.spawn.y) + 1.65;
     app.player.pitch = Math.atan2(meta.spawn.lookAt.y - eye, Math.hypot(meta.spawn.lookAt.x - meta.spawn.x, meta.spawn.lookAt.z - meta.spawn.z));
     app.player.refresh();
-    app.say('Downtown Newark. The button Back to Montclair, or B, takes you home.');
+    app.say('Downtown Newark.');
   }
 
   function placeReturnTrain() {
