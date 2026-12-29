@@ -32,6 +32,7 @@ viewer/sun.js       Pure. Solar azimuth and elevation for an instant and a place
 viewer/clock.js     The time the campus shows while nobody has chosen one: the clock's (see "The campus as it is now")
 viewer/clocks.js    The clocks on the towers show the time of the campus (see "Tower clocks")
 viewer/flags.js     The flags fly in the wind of the weather; the cloth in flags-math.js (see "Flags")
+viewer/water.js     Lakes, ponds and pools: waves that run with the wind, the sky and the woods mirrored; the waves in water-math.js (see "Water")
 viewer/clocks-math.js Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial
 viewer/weather-now.js The weather in Montclair now, from the National Weather Service: the one other host the viewer asks
 viewer/weather.js   The weather: which one, how far a change has come, what the ground keeps of it, when to draw (see "Weather")
@@ -261,7 +262,7 @@ app = {
 
 How often and how sharp a moving view is drawn is `viewer/pace.js` (docs/STATE-MACHINES.md "Frame loop"): an even 60 pictures a second on 60 and 120 Hz screens; on a device that cannot hold them first a lower resolution, if that makes its frames shorter, then an even slower rate down to 30. A hitch now and then changes neither. A still view is always sharp. `window.__campus.pace` shows the measured `refresh`, the `interval` from picture to picture (ms) and the `step` of the resolution.
 
-The loop does not draw when nothing changed, with three exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), and in a storm the idle tree sway (see "Tree sway"), which redraws a
+The loop does not draw when nothing changed, with four exceptions: a train in view that moves (see "Trains"), weather that moves (see "Weather"), flags and water that are seen to move (see "Flags" and "Water"), and in a storm the idle tree sway (see "Tree sway"), which redraws a
 still view 14 times a second (8 on the lite profile) for 2 minutes after the last input. If a module changes something visible that is not the camera (adds a mesh, moves a marker), it calls `app.invalidate()`. That also wakes the loop, which sleeps between two looks when a view has stood still for 15 s: a handler of `frame` is then called about 15 times a second, so whatever must start at once calls `app.invalidate()` or `app.redraw()` from its own event or timer. `app.invalidate(true)` is the lazy form for changes that can wait a moment, such as a tile that arrived: on a slow GPU the redraw is put off for a few frame times so that loading is not held up by drawing. DOM overlays do not need it.
 While `app.covered` is set (the loading overlay is up, `viewer/ui.js`, or the film's still hides the next shot as it loads, `viewer/cinema.js`) nothing is drawn.
 
@@ -388,7 +389,7 @@ The tiles are drawn in code (`viewer/roof-math.js`): one clay channel tile, 0.21
 
 A procedural mask that reads only the mesh UVs (UV Map or Texture Coordinate UV, through math, ramps and procedural textures), on a Principled Alpha or as the factor of a Mix Shader with a Transparent BSDF, is baked instead (#286). `export_web.py` (`mask_socket`, `uv_only`, `bake_mask`) renders it with Cycles as emission on a plane laid out in UV space, logged as `WEB baked`. A nearly binary mask (at most 20 % of its pixels between 0.1 and 0.9) exports as a cutout (`alphaMode` MASK, which `look.js` draws like a leaf card); a soft one as a `decal` with that image as its alpha. The bake covers the UV range of the meshes that use the material (`uv_box`), 512 px per UV unit up to 2048 px a side (so a range wider than 4 units gets fewer: about 277 px per unit for the 7.4-unit nets, and 128 at the 16-unit limit), and a Mapping node lays the image over that range (`KHR_texture_transform` in the tile), so a mask tiled past 0 to 1 keeps its period (the field's nets, UVs to 7.4). A range wider than 16 UV units (2048 px at 128 px per unit), such as UVs in metres along a long wall, is not baked and keeps the rule above (`WEB not baked`). The white pines' needle cards, the Café Diem planter's leaf cards, the field's nets and chain link and the UV-mapped drip stains are baked. A baked mask on a Mix Shader takes its colour from the visible shader, and its image is sampled through the UV layer the mask reads (the needle cards read `leafUV`). A baked cutout that is not foliage carries the extra `cutout`: `look.js` keeps it solid (collision, no sway or leaf light) and double-sided. A textured `decal` stays see-through in `look.js`, not cut like a leaf card.
 
-`water` is the scripted build's ponds and pools (material `SW_water_*`; `cat.js` files that name as water whatever the export said). It loads no texture: `look.js` gives it a fixed dark blue-green, roughness 0.06 and a stronger sky reflection than other surfaces, and bends its normal with four fixed wave trains in world space. The ripple has no clock, so a still view is not redrawn; it fades out where a pixel spans a large part of the shortest wave. Water reflects the sky only, not buildings or trees.
+`water` is the scripted build's ponds and pools and the town's lakes (material `SW_water_*`; `cat.js` files that name as water whatever the export said). See "Water" below.
 
 Other manifest fields the viewer uses:
 
@@ -448,11 +449,22 @@ The distances are for a picture 1372 pixels high (a phone of 915 points at 1.5 p
 
 What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile loads its light version `lite/skirt.glb`), `context.glb` (campus terrain, roads and paths, the far
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km),
-`skyline.glb` (New York; see "Skyline" below), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `far_trees.bin` and `landcover.webp`. Three
+`skyline.glb` (New York; see "Skyline" below), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `lakes.glb`, `far_trees.bin` and `landcover.webp`. Three
 facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a surface's own colour at 2 km, 59 %
 in red and 43 % in blue at 4 km, 30 % and 6 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as blue-grey
 shapes, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
+
+### The town's lakes
+
+`tools/web-export/lakes.json` holds Cedar Grove Reservoir and the pond west of Clove Road: their outlines from OpenStreetMap, their levels from
+the LiDAR. `lakes.mjs` (pure part `lake.mjs`) runs in the site build before the steps that make the skirt light and stand the town on it.
+
+- It cuts the skirt exactly at each outline and lays a bank there, from under the water up to the land. The reservoir's west dam is part of
+  that bank: its profile is measured on the 2014 LiDAR, and the skirt's points, about 10 m apart, miss it. A plain bed lies 2.5 m under the water.
+- `lakes.glb` (16 kB, both profiles) has the water's surface and the gatehouse in the reservoir, with its footbridge. The roof, the base and the
+  bridge are measured on the LiDAR and the 2020 aerial. The walls, the door and the windows are UNVERIFIED: no photograph shows them.
+- `ground_far.mjs` reads `lakes.glb` as it reads a campus tile, so the town's houses and trees that stood in the water go.
 
 ### The town: houses and trees round the campus
 
@@ -777,6 +789,7 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
 - `plain_lite.mjs`: the lite profile's plain, `lite/plain.glb`: every mast, and the rows, whole buildings and lamps that show
   most from the campus. `tools/skyline/plain.py` marks them (the lowest bit of their number), so the step only reads the mark.
+- `lakes.mjs`: the town's lakes, before all these steps. See "The town's lakes".
 - `ground_far.mjs`: the town (next section) on the ground the viewer draws, and nothing of it twice. Every campus tile's triangles
   are painted by kind into a 2 m grid (`tile_mask.mjs`), and `far_clear.mjs` asks it: a house goes when a fifth of its plan lies on a
   tile's building, a third on a road, pitch or water, or half on the ground of a scripted area; a tree goes when its trunk stands on
@@ -841,6 +854,21 @@ This is about the leaves that the tiles bring: shrubs, hedges, ivy and bed plant
 The leaf textures are khaki and go pale to near white where their alpha fades, so `leafLight` keeps only their light and dark and draws them in greens as light as those of the trees and a little less yellow (`LEAF_DEEP` to `LEAF_MID`), as the hedges and bushes before Chapin and Cole Halls are in photographs of summer 2026. Each plant is a little lighter or darker, by a number from its instance's origin. The bed plants of a scripted plan (`SW_foliage_clump_…`) keep the colour of their file instead (`farview-math.js` `ownLeaf`), because there the colour tells the plant: red barberry, silver lavender, straw grass. A leaf card seen edge-on is at a grazing angle, where Fresnel made it mirror the sun as a warm grey sheen; the leaves keep a tenth of their direct and a third of their sky reflection. The twigs on the bed plants of the scripted plans are drawn twice as fine as their files have them (`leafUv` in `viewer/farview-math.js`; in the shader, since a copy of the texture would keep its picture in memory), because the picture's leaf is 7 cm long and a barberry's is 2 to 3; the core of such a plant is dark, as the shade inside it.
 
 A shrub in the tiles is a body (`ShrubCore_…`, 320 triangles) with thousands of cards of 3 to 6 cm on it, each with a whole sheet of leaves in its picture: near by it looked like moss on a stone. `viewer/shrubs.js` draws one leaf on each card, an egg shape with a vein, or a twig of needles for yew, and lets the body wear leaves of the same size and green, one over the other and dark between them, in masses of a hand's width and more (`shrubBody`): the bushes that have no cards, as before Morehead Hall, and the clipped hedges of the scripted builds too. Toward the edge of a round body fewer leaves lie, so its corners do not show against the sky. The body's normals, one to a face in the files, are made round (`roundOff`). All of it is in the shaders, with no picture and no triangle more, and fades out where a leaf is about a pixel. In snow the shrubs hold as much white as needles do and their green is darker and greyer. `cat.js` `shrubPart` tells by the material's name what is what. The size and the shape of the leaves are UNVERIFIED.
+
+### Water
+
+`viewer/water.js` draws every water surface: the campus's ponds and pools, and the two lakes of the town (`lakes.glb`, see "The town's lakes").
+Its waves are one square of 256 x 256 points, made in code from a spectrum of wind waves (`water-math.js` `wavePicture`), so nothing is
+downloaded. A worker makes it (`aside.js`); until then the water is level.
+
+- **Motion.** Four copies of the square, 3 to 61 m wide, run over each other with the wind of the weather, each at the speed its main
+  waves have in deep water. A larger, slower pattern makes the streaks where gusts touch the water. The steepness follows the wind
+  (`slopeIn`: Cox and Munk's measure for the sea, with a quarter of its growth; UNVERIFIED for a lake). In rain, rings run out where drops fall.
+- **Mirror.** Water mirrors the sky, and the woods of its shore, which it reads from the map of the woods (`canopyMap`) at four distances
+  along the mirrored ray. It mirrors no buildings. What a pixel is too wide to show of the waves becomes roughness, so the sun's path on the water
+  is as wide as the waves are steep. Seen low, water shows mostly the slopes that lean to the eye, so it mirrors the sky higher up.
+- **A still view.** `rate` asks for 24 pictures a second (15 on lite) while water is in the view, a metre of it is 2 pixels or wider and no
+  building hides it. It stops as the flags do: 2 minutes after the last input, 45 s on lite, and none with reduced motion or a low battery.
 
 ### Tree sway
 

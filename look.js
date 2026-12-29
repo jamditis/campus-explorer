@@ -39,6 +39,7 @@ import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
+import { createWater } from './viewer/water.js';
 export { fixTone, fixCat };
 
 // --- haze (aerial perspective) for every material that takes fog: see haze-math.js transmittance ---
@@ -713,7 +714,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The film plays, or the teaser is drawn: the trees move in every weather, else only in a storm (weather-math.js treeWind). */
   function setFilm(on) { film = on; SWAY.wind.value = treeWind(wx.s.sway, film); }
   /** The wind of the moment (weather.js wind) in the flags; under reduced motion they stand still in it. */
-  function setWind(w) { if (flags.blow(w, !SWAY.k.value)) shadowLate = true; }
+  function setWind(w) { if (flags.blow(w, !SWAY.k.value)) shadowLate = true; water.flow(SWAY.time.value, w); }
   /** Advance the sway clock (seconds). */
   function setSway(t) {
     if (!SWAY.k.value) return; // reduced motion: the clock rests
@@ -946,6 +947,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     streetMap: { value: EMPTY },
     caSun: HAZE.sun, // the sun's bearing: crowns are lit on that side and shade the ground on the other
   };
+  const water = createWater(CANOPY_U, () => onChange(true)); // reservoirs, ponds and pools, with the woods round them mirrored (viewer/water.js)
   const LAND = {};
   /** The skirt's land cover map (manifest `landcover`): its file and half width (m), centred on the origin, and the street map of the same box. */
   function setLand(file, half, streets) {
@@ -1280,48 +1282,6 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
     m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '');
-    m.needsUpdate = true;
-  }
-
-  // --- water (the scripted build's ponds and pools): no texture to load. A dark blue-green, smooth
-  // surface that mirrors the sky, with a ripple in the normal from four fixed wave trains. The ripple
-  // has no clock, so a still view needs no redraw. The colour is set here, not taken from the export ---
-  const WATER = new THREE.Color(0.012, 0.03, 0.03); // linear: deep water reflects little of its own
-  function water(m) {
-    if (m.userData.tp) return;
-    m.userData.tp = 'water';
-    m.map = null; m.color.copy(WATER); m.roughness = 0.06; m.metalness = 0;
-    m.onBeforeCompile = sh => {
-      sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.water) };
-      sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWaPos; varying vec3 vWaNrm;')
-        .replace('#include <begin_vertex>', `#include <begin_vertex>
-          vWaPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-          vWaNrm = normalize(mat3(modelMatrix) * objectNormal);`);
-      sh.fragmentShader = sh.fragmentShader
-        .replace('#include <common>', `#include <common>
-          varying vec3 vWaPos; varying vec3 vWaNrm;
-          // slope of one wave train: direction d, wavelength l and height a in metres
-          vec2 waSlope(vec2 p, vec2 d, float l, float a) { float k = 6.2831853 / l; return d * (a * k * cos(k * dot(d, p))); }`)
-        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-          if (normalize(vWaNrm).y > 0.9) { // the level surface; the skirt along the footprint edge keeps its normal
-            vec2 p = vWaPos.xz;
-            p += 0.8 * vec2(sin(p.y * 0.23), sin(p.x * 0.19)); // bend the trains so they do not read as a grid
-            vec2 g = waSlope(p, vec2(0.866, 0.5), 3.1, 0.012) + waSlope(p, vec2(-0.342, 0.94), 2.3, 0.009)
-                   + waSlope(p, vec2(0.985, -0.174), 1.6, 0.006) + waSlope(p, vec2(-0.643, -0.766), 1.1, 0.004);
-            // fade out once a pixel spans a good part of the shortest wave (far off, grazing): no shimmer
-            g *= clamp(1.0 - (length(fwidth(vWaPos.xz)) - 0.1) / 0.3, 0.0, 1.0);
-            normal = normalize(mat3(viewMatrix) * normalize(vec3(-g.x, 1.0, -g.y)));
-          }`)
-        .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n          roughnessFactor = mix(roughnessFactor, 0.2, smoothstep(0.9, 1.0, wxGround.x)); // rain roughens it; calm again 9 s after')
-        // three.js r170 drives scene.environment by scene.environmentIntensity (0.34 here), not by the
-        // material: give water its sky reflection back
-        .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
-          #ifdef RE_IndirectSpecular
-            radiance *= 0.765 * wxGround.z; // 0.765 of the sky in every weather: 2.25 at an environmentIntensity of 0.34
-          #endif`);
-    };
-    m.customProgramCacheKey = () => 'water';
     m.needsUpdate = true;
   }
 
@@ -1934,7 +1894,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           m.color.lerp(new THREE.Color('#1c262e'), 0.8);
           m.transparent = false; m.opacity = 1; m.depthWrite = true; glassInterior(m);
         } else if (cat === 'water') {
-          water(m);
+          water.dress(m); water.add(root, o);
         } else if (cat && CATS[cat]) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
           // Every untextured lawn (aerial-draped ground, lawn copies, scripted lawns) is one lawn: the sources' own
@@ -1972,11 +1932,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
     const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
-    flags.forget(root); items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
+    flags.forget(root); water.forget(root); items = items.filter(stays); wide = wide.filter(stays); decorated.delete(root); if (lamps.delete(root)) showLamps();
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, renderPlain, decorate, forget, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off
