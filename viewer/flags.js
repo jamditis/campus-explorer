@@ -41,18 +41,21 @@ export function createFlags() {
     root.add(mesh); mesh.updateMatrixWorld(true); sets.set(root, { mesh, flags: flags.map(f => ({ ...f, at: new THREE.Vector3(f.x, f.top - 0.3 * f.length, f.z), hid: false, asked: -Infinity })) });
   }
 
+  const shaded = new THREE.Vector4(); // the steady wind that the shadow map in hand was drawn in
+  const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true; }; // a tile in memory is hidden while a detail level stands for it
   /** The wind of the moment (weather.js wind) moves the cloth; `still`: only the steady wind lays it, and it does not beat. True when the shadows want a new map. */
   function blow({ speed, way: [x, z], gone, steady: { speed: mean, way: [mx, mz] } }, still = false) {
     const lay = (u, sp, wx, wz, m) => { const a = airOf(sp, m); u.way.value.set(wx, wz, a.out, a.down); u.air.value.set(a.gone, a.high, a.turns); };
-    const was = steady.way.value.clone(); lay(steady, mean, mx, mz, 0); if (still) lay(wave, mean, mx, mz, 0); else lay(wave, speed, x, z, gone);
-    return sets.size > 0 && was.sub(steady.way.value).length() > 0.1;
+    lay(steady, mean, mx, mz, 0); if (still) lay(wave, mean, mx, mz, 0); else lay(wave, speed, x, z, gone);
+    if (sets.size && shaded.clone().sub(steady.way.value).length() <= 0.1) return false; // small steps add up to a turn
+    shaded.copy(steady.way.value); return sets.size > 0;
   }
   const seen = new THREE.Frustum(), seeing = new THREE.Matrix4(), ball = new THREE.Sphere();
   /** Pictures a second that a still view of `camera`, `height` pixels high, needs for the flags in it. `blocked(from, to)`: whether something solid stands between two points. */
   function rate(camera, height, lite, blocked = () => false, now = performance.now()) {
     if (!sets.size) return 0; let most = 0; const k = height * camera.projectionMatrix.elements[5] / 2, eye = camera.matrixWorld.elements;
     seen.setFromProjectionMatrix(seeing.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse));
-    for (const { flags } of sets.values()) for (const f of flags) {
+    for (const { mesh, flags } of sets.values()) if (shown(mesh)) for (const f of flags) {
       const fps = flagRate(k * f.length / Math.max(0.1, Math.hypot(eye[12] - f.x, eye[13] - f.top, eye[14] - f.z)), lite); if (fps <= most) continue;
       ball.center.copy(f.at); ball.radius = f.length; if (!seen.intersectsSphere(ball)) continue;
       if (now - f.asked > LOOK_MS) { f.asked = now; f.hid = blocked(camera.position, f.at); } if (!f.hid) most = fps;

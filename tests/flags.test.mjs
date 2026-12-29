@@ -57,6 +57,7 @@ test('the flags of a tile become one mesh, in their colours, that the wind lays'
   assert.ok(mesh.material.userData.sway && mesh.userData.waves && mesh.customDepthMaterial); for (const p of [[13, 140, 5], [10, 139, 8], [20, 135, 3.5]]) assert.ok(mesh.geometry.boundingSphere.containsPoint(new THREE.Vector3(...p)));
   const sh = { uniforms: {}, vertexShader: '#include <common>\n#include <beginnormal_vertex>\n#include <begin_vertex>', fragmentShader: '' }; mesh.material.onBeforeCompile(sh); assert.ok(sh.vertexShader.includes(FLAG_GLSL) && /objectNormal = flFace/.test(sh.vertexShader) && /transformed \+= flLay/.test(sh.vertexShader));
   assert.equal(flags.blow(steady(3)), true); assert.equal(flags.blow(steady(3)), false, 'the same wind, the same shadow'); assert.equal(flags.blow(steady(3, [0, 1])), true); assert.deepEqual(sh.uniforms.flWay.value.toArray().slice(0, 2), [0, 1]); assert.equal(sh.uniforms.flAir.value.x, 7);
+  let maps = 0; for (let k = 1; k <= 90; k++) maps += flags.blow(steady(3, [Math.sin(k * Math.PI / 90), Math.cos(k * Math.PI / 90)])); assert.ok(maps >= 15 && maps < 90, `half a turn in small steps asks for ${maps} shadow maps`);
   flags.blow({ ...steady(3), speed: 9, way: [0, 1] }, true); assert.equal(sh.uniforms.flAir.value.x, 0, 'reduced motion: the steady wind, and no beat'); assert.ok(Math.abs(sh.uniforms.flWay.value.z - Math.cos(hang(3))) < 1e-9);
   flags.forget(root); assert.equal(flags.count, 0);
 });
@@ -64,4 +65,5 @@ test('a still view asks for pictures for the flags it sees, and for none behind 
   const flags = createFlags(), { root } = tile([10, 140, 5, 2.9, 20]), cam = new THREE.PerspectiveCamera(50, 1.5, 0.5, 5000), look = (x, z) => { cam.position.set(x, 139, z); cam.updateMatrixWorld(); return cam; }; assert.equal(flags.rate(look(10, 25), 800, false), 0); flags.dress(root);
   let now = 5000; const rate = (...a) => flags.rate(...a, now += 2000); assert.equal(rate(look(10, 25), 800, false, undefined), 24); assert.equal(rate(look(10, 25), 800, true, undefined), 15); assert.equal(rate(look(10, 160), 800, false, undefined), 8); assert.equal(rate(look(10, 600), 800, false, undefined), 0);
   assert.equal(rate(look(10, -20), 800, false, undefined), 0); assert.equal(rate(look(10, 25), 800, false, () => true), 0);
+  root.visible = false; assert.equal(rate(look(10, 25), 800, false, undefined), 0, 'a detail level shows in place of the tile'); root.visible = true; assert.equal(rate(look(10, 25), 800, false, undefined), 24);
 });
