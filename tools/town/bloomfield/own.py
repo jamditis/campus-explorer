@@ -1,6 +1,6 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
 (station.py, glenridge.py), its towers (landmarks.py),
-a college building (techcenter.py) and what the viewer needs to know of it."""
+two college buildings (techcenter.py, westminster.py) and what the viewer needs to know of it."""
 
 import glenridge
 import landmarks
@@ -8,9 +8,10 @@ import names
 import rails
 import station
 import techcenter
+import westminster
 
 __all__ = ["track"]
-OWN = station.OWN | glenridge.OWN | {techcenter.ID}
+OWN = station.OWN | glenridge.OWN | {techcenter.ID, westminster.ID, westminster.PORCH}
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
 FAR = {
@@ -29,7 +30,7 @@ ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60
 
 
 def holes():
-    return station.holes().union(techcenter.footprint())
+    return station.holes() | techcenter.footprint() | westminster.footprint()
 
 
 def raised():
@@ -52,6 +53,7 @@ def build(m, p, _rail_z):
     station.build(m, p)
     glenridge.build(m, p)
     techcenter.build(m, p)
+    westminster.build(m, p)
 
 
 def detail(_shape):
