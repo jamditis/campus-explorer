@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, asphaltGain, asphaltTone } from '../viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, MEASURED, takesPaintLayers, hasOwnPaint, asphaltGain, asphaltTone } from '../viewer/tone.js';
 
 const color = (r, g, b) => ({
   r, g, b,
@@ -171,6 +171,11 @@ test('the paint layers of the main model stay off the ground that has a plan of 
   assert.equal(takesPaintLayers(undefined), true);
   assert.equal(takesPaintLayers('SW_asphalt_painted_quads_p510_0'), false);
   assert.equal(takesPaintLayers('SW_asphalt_plain'), false);
+});
+
+test('asphalt with its own paint keeps the tones it was made with', () => {
+  assert.equal(hasOwnPaint('SW_asphalt_painted_newark'), true); assert.equal(hasOwnPaint('SW_asphalt_painted_quads_p510_0'), true);
+  assert.equal(hasOwnPaint('freeway_asphalt'), false); assert.equal(hasOwnPaint(undefined), false);
 });
 
 test('a surface that stands many times takes its picture by the side that it has where it stands', () => {

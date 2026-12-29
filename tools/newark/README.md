@@ -11,7 +11,7 @@ The other end of the viewer's hidden train ride: Newark Broad Street Station, Br
 | The far ground | USGS 3DEP elevation model |
 | Material, floors and form of windows of 72 known buildings, and of the station | `looks.json`, with the page each was read on: mostly the National Register of Historic Places. Descriptions and photographs were read as reference; none is copied |
 
-UNVERIFIED, and marked so in the scripts and in `looks.json`: the look of every building that is not in `looks.json` (a usual one for its height and use), the windows of all of them, colours, lane lines, the width of streets without mapped walks, what yards are paved with, the species of trees, the form and places of street lamps, what stands on the platforms, and the heights of far buildings without a tag.
+UNVERIFIED, and marked so in the scripts and in `looks.json`: the look of every building that is not in `looks.json` (a usual one for its height and use), the windows of all of them, colours, lane lines, the width of streets without mapped walks, what yards are paved with, the species of trees, the form and places of street lamps, what stands on the platforms, and the heights of far buildings without a tag. In the model such parts are nodes of their own with `_UNVERIFIED` in their names (`Mesh.inferred`).
 
 ## Files
 

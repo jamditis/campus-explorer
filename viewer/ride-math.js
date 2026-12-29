@@ -43,8 +43,9 @@ export function pulled(t) {
   const up = TOP / PULL, k = Math.max(0, t);
   return k < up ? { s: PULL * k * k / 2, v: PULL * k } : { s: TOP * (k - up / 2), v: TOP };
 }
+const RUN = { train: '1', stops: [] }; // one for all: trains.js remembers by its run what it last drew of a train
 /** The train at Newark Broad Street whose middle stands `stand` metres along its track (the form of trains-math.js trainsOn): standing with its doors open, or `second` seconds after it left. */
 export function newarkTrain(stand, second = null) {
   const { s, v } = pulled(second ?? 0), train = 'newark';
-  return { run: { train: '1', stops: [] }, train, dir: 'west', route: 'newark', s: stand + s, speed: v, at: second === null ? 'newark' : null, doors: second === null ? { side: 'left', open: 1 } : null, fade: 1 };
+  return { run: RUN, train, dir: 'west', route: 'newark', s: stand + s, speed: v, at: second === null ? 'newark' : null, doors: second === null ? { side: 'left', open: 1 } : null, fade: 1 };
 }

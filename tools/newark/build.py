@@ -28,13 +28,10 @@ from shapes import cdt, edges, faces_of
 
 KERB, CELL = 0.15, 15.0
 GROUND = {
-    "road": ("asphalt", "street_asphalt", "#55575a"),
-    "white": ("", "street_paint", "#d9d9d4"),
-    "stall": ("", "street_paint", "#d9d9d4"),
-    "yellow": ("", "street_yellow", "#c99a2e"),
+    **{k: ("asphalt", "painted_street", c) for k, c in mesh_math.ROAD.items()},
+    "stall": ("asphalt", "painted_street", mesh_math.ROAD["white"]),
     "pave": ("concrete", "sidewalk", "#8d8982"),
     "lawn": ("grass", "city_lawn", "#4b5d2c"),
-    "lot": ("asphalt", "lot_asphalt", "#5c5d5e"),
     "yard": ("concrete", "yard_worn", "#77736c"),
     "kerb": ("concrete", "kerb", "#8f8c85"),
 }
@@ -95,19 +92,21 @@ def ground(m, p, holes, hidden):
     d["pave"] = d["pave"].union(station.plaza())
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
-    side = {}
-    for f, name in faces_of(shapes, p.d["box"], CELL):
-        if name == "hole":
-            continue
-        name = name or "yard"
-        drop = KERB if name in low else 0.0
-        lay(m, f, GROUND[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
-        for a, b in edges(f):
-            side[(a, b)] = name in low
-    for (a, b), is_low in side.items():
-        if is_low and side.get((b, a)) is False:  # the kerb looks at the roadway, on the left
-            za, zb = p.z(*a), p.z(*b)
-            m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
+    # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
+    with m.inferred(lambda mat: mat != GROUND["lawn"]):
+        side = {}
+        for f, name in faces_of(shapes, p.d["box"], CELL):
+            if name == "hole":
+                continue
+            name = name or "yard"
+            drop = KERB if name in low else 0.0
+            lay(m, f, GROUND[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
+            for a, b in edges(f):
+                side[(a, b)] = name in low
+        for (a, b), is_low in side.items():
+            if is_low and side.get((b, a)) is False:  # the kerb looks at the roadway, on the left
+                za, zb = p.z(*a), p.z(*b)
+                m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
 
 
 def deck_heights(samples):
@@ -188,7 +187,8 @@ def tracks(m, p):
                         continue
                     u = ((r.x - q.x) / q.distance(r), (r.y - q.y) / q.distance(r))
                     zz = z(q.x, q.y)
-                    m.box((q.x, q.y), u, (0.12, 1.25), zz - 0.1, zz + 0.05, DECK["tie"])
+                    with m.inferred():  # their spacing
+                        m.box((q.x, q.y), u, (0.12, 1.25), zz - 0.1, zz + 0.05, DECK["tie"])
     return z
 
 
@@ -272,37 +272,41 @@ def buildings(m, p, table, road, route):
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
         done = []
-        for ring, top in b["body"]:
-            shape = Polygon(ring)
-            c = shape.representative_point()
-            low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-            plant = low is not None and (top - low < 6.5 or shape.area < 60)
-            style = looks.PLANT if plant else look["style"]
-            mats = looks.PLANT_MATS if plant else look["mats"]
-            r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
-            for a, bb in zip(r, r[1:], strict=False):
-                if math.dist(a, bb) < 0.05:
-                    continue
-                for s, e, party in pieces(a, bb, near if low is None else []):
-                    mid = Point((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
-                    foot = low if low is not None else min(p.z(*s), p.z(*e)) - 0.3
-                    side = "party" if party else "back" if plant else "street" if (
-                        low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
-                    away = mid.distance(route)
-                    lod = 2 if away < 45 and side == "street" else 1 if away < 120 else 0
-                    use = style if low is None else style | {"shop": False}
-                    if low is None:
-                        level = max(p.z(*s), p.z(*e))
-                        facade.Wall(m, s, e, mats).flat(0, math.dist(s, e), foot, level, "base")
-                        foot = level
-                    facade.wall(m, s, e, foot, top, mats, use, side, lod,
-                                look.get("floors") if len(b["body"]) == 1 else None,
-                                party)  # fmt: skip
-            par = (facade.STYLE | style)["parapet"]
-            roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
-            done.append((shape, top))
-            if not plant and far < 260:
-                units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
+        known = table.get(b["id"])
+        sure = known and not known.get("unverified")
+        # a known building's windows are guesses too: how many, and where in the wall
+        with m.inferred((lambda mat: mat[0] == "glass") if sure else (lambda mat: True)):
+            for ring, top in b["body"]:
+                shape = Polygon(ring)
+                c = shape.representative_point()
+                low = max((t for s, t in done if s.contains(c) and t < top), default=None)
+                plant = low is not None and (top - low < 6.5 or shape.area < 60)
+                style = looks.PLANT if plant else look["style"]
+                mats = looks.PLANT_MATS if plant else look["mats"]
+                r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
+                for a, bb in zip(r, r[1:], strict=False):
+                    if math.dist(a, bb) < 0.05:
+                        continue
+                    for s, e, party in pieces(a, bb, near if low is None else []):
+                        mid = Point((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
+                        foot = low if low is not None else min(p.z(*s), p.z(*e)) - 0.3
+                        side = "party" if party else "back" if plant else "street" if (
+                            low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
+                        away = mid.distance(route)
+                        lod = 2 if away < 45 and side == "street" else 1 if away < 120 else 0
+                        use = style if low is None else style | {"shop": False}
+                        if low is None:
+                            level = max(p.z(*s), p.z(*e))
+                            facade.Wall(m, s, e, mats).flat(0, math.dist(s, e), foot, level, "base")
+                            foot = level
+                        facade.wall(m, s, e, foot, top, mats, use, side, lod,
+                                    look.get("floors") if len(b["body"]) == 1 else None,
+                                    party)  # fmt: skip
+                par = (facade.STYLE | style)["parapet"]
+                roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
+                done.append((shape, top))
+                if not plant and far < 260:
+                    units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
         count[look["kind"]] = count.get(look["kind"], 0) + 1
     return count
 
@@ -318,8 +322,10 @@ def units(m, shape, z, key, taken):
         w = 1.2 + h % 7 * 0.2
         if shape.buffer(-3).contains(q) and all(t.distance(q) > 3 for t in taken):
             a = h % 2 * math.pi / 2
-            m.box((q.x, q.y), (math.cos(a), math.sin(a)), (w, w * 0.6), z, z + 1.3 + h % 5 * 0.2,
-                  looks.PLANT_MATS["wall"])  # fmt: skip
+            tall = 1.3 + h % 5 * 0.2
+            with m.inferred():
+                m.box((q.x, q.y), (math.cos(a), math.sin(a)), (w, w * 0.6), z, z + tall,
+                      looks.PLANT_MATS["wall"])  # fmt: skip
 
 
 def tree_list(p):
@@ -352,10 +358,14 @@ def main(plan, table, far, out):
     print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
     n = m.triangles()
     station.build(m, p, rail_z)
-    print("signals, lamps", furniture.build(m, p, road, route))
+    with m.inferred():
+        print("signals, lamps", furniture.build(m, p, road, route))
     print("station", m.triangles() - n)
     n = m.triangles()
-    print(outskirts.build(m, p, json.loads(Path(far).read_text()), lay), "far", m.triangles() - n)
+    # the river and the parks lie where the map has them
+    with m.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
+        made = outskirts.build(m, p, json.loads(Path(far).read_text()), lay)
+    print(made, "far", m.triangles() - n)
     print("all", m.triangles())
     mesh_math.write_glb(
         m,

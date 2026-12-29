@@ -141,9 +141,9 @@ def main_block(k, p):
     )
     s.slab(0, s.len, 18.85, 19.15, 0.16, "trim")
     s = k.wall(-2.7, 15, -46, 15)
-    s.row(
-        18.9, eave, [(1.6 + 3.3 * i, 3.0 + 3.3 * i, 19.3, 21.9) for i in range(13)], 2, 0.2, "sash"
-    )
+    sash = [(1.6 + 3.3 * i, 3.0 + 3.3 * i, 19.3, 21.9) for i in range(13)]
+    with k.m.inferred(lambda mat: mat[0] == "glass"):  # no source shows this side
+        s.row(18.9, eave, sash, 2, 0.2, "sash")
     hip(
         k,
         -47.2,

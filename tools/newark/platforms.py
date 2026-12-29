@@ -101,6 +101,12 @@ def platforms(k, p, rail_z):
         post(k, p, u, v, 22.7, level(u), 0.1)
         for way in (-1, 1):
             k.bar((u, v, 21.7), (u, v + way * 1.6, 22.7), 0.035, RED)
+    with k.m.inferred():  # what stands and hangs on the platforms
+        things(k, path)
+
+
+def things(k, path):
+    """Lamps, name boards and benches."""
     for i in range(19):  # lamps under both roofs, between the posts
         u = -100 + i * 5.9
         w = lerp([(q[0], q[1]) for q in path], u)

@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, ASPHALT, asphaltGain } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, ASPHALT, asphaltGain } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
@@ -1170,14 +1170,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
     if (cat !== 'metal') m.metalness = 0;
     m.envMapIntensity = ENV[cat] ?? 0.5;
-    const isAsphalt = cat === 'asphalt';
-    if (isAsphalt && !m.map) {
+    const isAsphalt = cat === 'asphalt', painted = hasOwnPaint(m.name);
+    if (isAsphalt && !m.map && !painted) {
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;
     const layered = isAsphalt && takesPaintLayers(m.name);
-    const painted = /_painted_/.test(m.name); // a paint sheet of the southwest build (blender/southwest/paint.py)
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
       // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger

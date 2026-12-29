@@ -40,6 +40,17 @@ def area(a, b, c):
                       u[0] * v[1] - u[1] * v[0]) / 2  # fmt: skip
 
 
+def head(path):
+    """The description in a glTF binary."""
+    raw = path.read_bytes()
+    return json.loads(raw[20 : 20 + struct.unpack("<I", raw[12:16])[0]])
+
+
+def written(m, path):
+    mesh.write_glb(m, path)
+    return head(path)
+
+
 class Meshes(unittest.TestCase):
     def test_a_box_is_closed_and_faces_out(self):
         m = mesh.Mesh()
@@ -59,10 +70,8 @@ class Meshes(unittest.TestCase):
         m.named("CLOCK_x_hour", {"clock": {"hand": "hour"}})
         m.poly([(0, 0, 0), (1, 0, 0), (0, 0, 1)], ("", "ink", "#000000"))
         with tempfile.TemporaryDirectory() as d:
-            path = Path(d) / "x.glb"
-            mesh.write_glb(m, path, {"place": 1})
-            raw = path.read_bytes()
-        doc = json.loads(raw[20 : 20 + struct.unpack("<I", raw[12:16])[0]])
+            mesh.write_glb(m, Path(d) / "x.glb", {"place": 1})
+            doc = head(Path(d) / "x.glb")
         self.assertEqual([x["name"] for x in doc["materials"]].count("wall_brick"), 1)
         walls = next(n for n in doc["nodes"] if n["name"].startswith("NW_wall_brick"))
         at = doc["meshes"][walls["mesh"]]["primitives"][0]["attributes"]
@@ -71,6 +80,39 @@ class Meshes(unittest.TestCase):
         hand = next(n for n in doc["nodes"] if n["name"] == "CLOCK_x_hour")
         self.assertEqual(hand["extras"], {"clock": {"hand": "hour"}})
         self.assertEqual(doc["scenes"][0]["extras"], {"place": 1})
+
+    def test_road_and_paint_are_one_material_in_the_tones_of_the_viewer(self):
+        m = mesh.Mesh()
+        for x, (_, colour) in enumerate(mesh.ROAD.items()):
+            m.poly([(x, 0, 0), (x + 1, 0, 0), (x, 1, 0)], ("asphalt", "painted_street", colour))
+        with tempfile.TemporaryDirectory() as d:
+            doc = written(m, Path(d) / "x.glb")
+        self.assertEqual([x["name"] for x in doc["materials"]], ["SW_asphalt_painted_newark"])
+        self.assertEqual(len(doc["nodes"]), 1)
+        for name in ("road", "lot"):  # viewer/tone.js ASPHALT: drawn as they are
+            r, g, b = mesh._hex(mesh.ROAD[name])
+            self.assertTrue(0.108 < 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.19, name)
+
+    def test_what_was_inferred_says_so_in_its_name(self):
+        m, tri = mesh.Mesh(), [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        m.poly(tri, MATS["wall"])
+        with m.inferred():
+            m.poly(tri, MATS["wall"])
+        with m.inferred(lambda mat: mat[0] == "glass"):
+            m.poly(tri, MATS["glass"])
+            m.poly(tri, ("metal", "rail_steel", "#000000"))
+        with tempfile.TemporaryDirectory() as d:
+            names = sorted(n["name"] for n in written(m, Path(d) / "x.glb")["nodes"])
+        self.assertEqual(names, ["NW_rail_steel_0_0", "NW_wall_brick_0_0",
+                                 "NW_wall_brick_UNVERIFIED_0_0",
+                                 "NW_window_UNVERIFIED_0_0"])  # fmt: skip
+
+    def test_the_committed_model_names_what_was_inferred(self):
+        nodes = [n["name"] for n in head(ROOT / "models/newark/newark.glb")["nodes"]]
+        for kind in ("lamp_lens", "signal_red", "far_town", "SW_asphalt_painted_newark"):
+            mine = [n for n in nodes if n.startswith(f"NW_{kind}")]
+            self.assertTrue(mine and all("_UNVERIFIED" in n for n in mine), kind)
+        self.assertFalse([n for n in nodes if "street_paint" in n])
 
 
 class Walls(unittest.TestCase):

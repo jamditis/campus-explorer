@@ -111,8 +111,9 @@ class Kit:
 
 def post(k, p, u, v, top, foot=None, half=0.075):
     z = p.z(*xy(u, v)) if foot is None else foot
-    k.box(u - half, u + half, v - half, v + half, z, top, RED, top=False)
-    k.box(u - 0.16, u + 0.16, v - 0.16, v + 0.16, z, z + 0.35, RED)
+    with k.m.inferred():  # how far one stands from the next
+        k.box(u - half, u + half, v - half, v + half, z, top, RED, top=False)
+        k.box(u - 0.16, u + 0.16, v - 0.16, v + 0.16, z, z + 0.35, RED)
 
 
 def gable(k, path, mat=SHINGLE):

@@ -4,12 +4,14 @@ Model metres: x east, y north, z up (NAVD88). The file is y up, with z = -y, as 
 viewer. A material is (category, name, colour): the category (`cat` in the extras) tells the
 viewer which texture to draw (look.js CATS), so the file holds no pictures and no texture
 coordinates. Materials whose name starts with a kind of SHARED are one material in the file, with
-the colour on the points: a city of a hundred wall colours is then a few draws for each cell.
+the colour on the points: a city of a hundred wall colours is then a few draws for each cell. The
+street is one of them: its lines and crossings are paint in the asphalt itself (AGENTS.md rule 7).
 """
 
 import json
 import math
 import struct
+from contextlib import contextmanager
 
 
 def _hex(c):
@@ -21,21 +23,40 @@ def _hex(c):
 ROUGH = {"glass": 0.1, "metal": 0.5, "stone": 0.8}
 
 
-SHARED = ("wall", "trim", "roof")  # `kind_...` in a material's name
+# `kind_...` in a material's name -> its name in the file; `_painted_`: viewer/tone.js hasOwnPaint
+SHARED = {
+    "wall": "wall_{}",
+    "trim": "trim_{}",
+    "roof": "roof_{}",
+    "painted": "SW_{}_painted_newark",
+}
+# the street's colours: asphalt as the viewer draws it everywhere (tone.js ASPHALT.low), and paint
+ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99a2e"}
 
 
 class Mesh:
     """Faces in cells of `cell` metres, so that the viewer can leave out what is not in view."""
 
     def __init__(self, cell=200.0):
-        self.cell, self.parts, self.own = cell, {}, None
+        self.cell, self.parts, self.own, self.guess = cell, {}, None, None
 
     def named(self, name, extras=None):
         """What is added next is a node of its own with this name (None: no longer)."""
         self.own = name and (name, json.dumps(extras or {}, sort_keys=True))
 
+    @contextmanager
+    def inferred(self, which=lambda mat: True):
+        """What is added inside is a guess, or only what `which` says of its material: it goes in
+        nodes of its own, with UNVERIFIED in their names."""
+        old, self.guess = self.guess, lambda mat: which(mat) or bool(old and old(mat))
+        try:
+            yield
+        finally:
+            self.guess = old
+
     def _part(self, mat, x, y):
-        key = (mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own)
+        guess = bool(self.guess and self.guess(mat))
+        key = (mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own, guess)
         return self.parts.setdefault(key, ([], [], []))
 
     def poly(self, pts, mat):
@@ -120,20 +141,20 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         return len(acc) - 1
 
     joined = {}
-    for ((cat, name, colour), i, j, own), (pos, nrm, idx) in sorted(
-        mesh.parts.items(), key=lambda e: (e[0][:3], e[0][3] or ())
+    for ((cat, name, colour), i, j, own, guess), (pos, nrm, idx) in sorted(
+        mesh.parts.items(), key=lambda e: (e[0][:3], e[0][3] or (), e[0][4])
     ):
         kind = name.split("_")[0]
-        key = (cat, f"{kind}_{cat}", None) if kind in SHARED else (cat, name, colour)
+        key = (cat, SHARED[kind].format(cat), None) if kind in SHARED else (cat, name, colour)
         if own:
             i = j = 0
-        ps, ns, cs, ix = joined.setdefault((key, i, j, own), ([], [], [], []))
+        ps, ns, cs, ix = joined.setdefault((key, i, j, own, guess), ([], [], [], []))
         ix.extend(k + len(ps) for k in idx)
         ps.extend(pos)
         ns.extend(nrm)
         if kind in SHARED:
             cs.extend([(*(round(65535 * v) for v in _hex(colour)), 65535)] * len(pos))
-    for (mat, i, j, own), (pos, nrm, cols, idx) in joined.items():
+    for (mat, i, j, own, guess), (pos, nrm, cols, idx) in joined.items():
         cat, name, colour = mat
         if mat not in mat_i:
             mat_i[mat] = len(mats)
@@ -159,7 +180,8 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         index = put(struct.pack(f"<{len(idx)}I", *idx), 34963, len(idx), "SCALAR", 5125)
         meshes.append({"primitives": [{"attributes": at, "indices": index,
                                        "material": mat_i[mat]}]})  # fmt: skip
-        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"NW_{name}_{i}_{j}"}
+        label = f"{name}_UNVERIFIED" if guess else name
+        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"NW_{label}_{i}_{j}"}
         if own and own[1] != "{}":
             node["extras"] = json.loads(own[1])
         nodes.append(node)

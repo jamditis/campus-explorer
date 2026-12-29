@@ -26,6 +26,7 @@ test('berths: where a train would stand at both stops, on every track, so the pl
 
 test('the train at Newark stands with its doors open to the platform, and then pulls away without a jump', () => {
   const still = newarkTrain(240); assert.deepEqual([still.s, still.speed, still.at, still.doors], [240, 0, 'newark', { side: 'left', open: 1 }]);
+  assert.equal(newarkTrain(240).run, newarkTrain(240, 3).run, 'one run: trains.js remembers what it last drew by it');
   const shut = newarkTrain(240, -1); assert.deepEqual([shut.s, shut.speed, shut.at, shut.doors], [240, 0, null, null], 'a second before it leaves');
   let last = pulled(0); assert.deepEqual(last, { s: 0, v: 0 });
   for (let t = 0.1; t < 60; t += 0.1) { const now = pulled(t); assert.ok(now.v >= last.v && now.v - last.v < 0.06, `speed at ${t} s`); assert.ok(Math.abs(now.s - last.s - (now.v + last.v) * 0.05) < 0.01, `way at ${t} s`); last = now; }
