@@ -63,7 +63,7 @@ for f in sorted(glob.glob(S + "/*.glb")):
 named = {f for t in tiles for f in t.get("tex", [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0} | dict.fromkeys(
-    ("context.glb", "n_context.glb", "sw_context.glb", "far_houses.glb", "plain.glb", "skyline.glb"), 1
+    ("context.glb", "n_context.glb", "sw_context.glb", "far_houses.glb", "lakes.glb", "plain.glb", "skyline.glb"), 1
 )
 town = "lite/town.glb" if os.path.exists(S + "/lite/town.glb") else None  # town_lite.mjs
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))

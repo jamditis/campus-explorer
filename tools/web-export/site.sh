@@ -124,6 +124,8 @@ node trees_ground.mjs "$S"
 # (terrain_lite.mjs, lite/context.glb), then the far houses and far trees (ground_far.mjs): those that a tile has built too
 # go, the others stand on the lower of the two grounds, so on the ground in both profiles
 rm -rf "$S/lite"
+# the town's lakes first (lakes.mjs): the skirt cut at their shores, with their banks, and lakes.glb with the water
+node lakes.mjs "$S" | tail -1
 [ -e "$S/skirt.glb" ] && node skirt_lite.mjs "$S/skirt.glb" "$S/lite/skirt.glb" | tail -1
 # the lite profile's campus ground: context.glb with its LiDAR terrain thinned by distance from the paths (terrain_lite.mjs)
 node terrain_lite.mjs "$S/context.glb" "$S/lite/context.glb" "$OUT/viewer/paths.json"
