@@ -37,7 +37,7 @@ viewer/weather-now.js The weather in Montclair now, from the National Weather Se
 viewer/weather.js   The weather: which one, how far a change has come, what the ground keeps of it, when to draw (see "Weather")
 viewer/weather-math.js Pure. The seven weathers as numbers, how one eases into the next, the light, the ground, the storm
 viewer/weather-glsl.js Pure. The weather's shader text and where it goes in three's chunks
-viewer/aside.js     Work beside the page: jobs of a tenth of a second and more done in a worker (`aside-worker.js`; the jobs in `aside-jobs.js`)
+viewer/aside.js     Work beside the page: jobs of a tenth of a second and more done in a worker (`aside-worker.js`; the jobs in `aside-jobs.js`, those of a second and more in `aside-steps.js`)
 viewer/drop.js      The highest surface under a point on the detail levels, which have no collision tree: for the readout and the labels
 viewer/noise-math.js Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers:
                       one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines
@@ -47,7 +47,7 @@ viewer/tree-grow-math.js Pure. How each species grows at three ages, a tree of i
 viewer/crown-math.js Pure. The leaves of a grown tree: sprays on its last twigs, how open the crown is at each of them, their cards as triangles, the greens of the species
 viewer/leaf-math.js Pure. The leaf pictures, drawn in code: one atlas of sprays for all species, whose smaller pictures cover the same share
 viewer/leaves.js    How those leaves are drawn: texture, geometry, and the shader parts (shape, sway, light, shadow) as functions on a material
-viewer/growntrees.js The trees near the eye: grown in idle time after the first view, their meshes in leaf and bare, both by what the day asks for
+viewer/growntrees.js The trees near the eye: grown in a worker after the first view, their meshes in leaf and bare, both by what the day asks for
 viewer/season-math.js Pure. For a day of the year and a species: the share of the leaves that is down, and the colour of the rest; the same for the woods beyond (see "Trees and shrubs")
 viewer/haze-math.js Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky
 viewer/triplanar-math.js Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from
@@ -352,12 +352,12 @@ three.js sends a mesh and its pictures in the first frame that draws them. So th
 
 A view of the campus holds thousands of plain solid meshes with hundreds of materials. Each was a draw of its own, with its material set anew, and that was most of the work of a picture for the processor. When the colour, the roughness and the share of metal are left out, those materials are of about 80 kinds. `viewer/parts.js` puts the points of all meshes of a kind into the same buffers, a **page**, and one draw (`WEBGL_multi_draw`) shows those that the camera sees.
 
-- **The picture is the same.** The three numbers lie in a table of the page (256 colours, a small float texture), and each point names its entry. The shader takes them from there and does the same sums. The points are written where they stand on the campus, in the numbers that the tile has.
+- **The picture is the same.** The three numbers lie in a table (256 colours, a small float texture), and each point names its entry. The pages of a kind share one table and so one material; a kind with more colours gets another. The shader takes them from there and does the same sums. The points are written where they stand on the campus, in the numbers that the tile has.
 - **What is a part** (`canBePart`): a mesh with one solid `MeshStandardMaterial` that wears no picture of its own, stands still and is not turned. What stays a mesh: glass, leaves, lamps, what moves in its tile (the leaves of doors, the hands of the tower clocks), signs and paint sheets, instanced copies, everything that sets its own `onBeforeRender`.
 - **What a kind is** (`lookOf`): the text of every property of the material but those three, the key of its shader program, and the uniforms of its hook. A uniform object that the hook hands out again each time counts as itself, so what `look.js` changes for all (weather, wetness, season) reaches the page; one that it makes anew counts by its value. A property that is a function makes the mesh stand for itself.
 - **The mesh stays in its tile** and holds the state: `visible` (the cull of `look.js`, on the tile or on any parent), `castShadow` and the layers (`land-levels.js`) say each time what is drawn. Rays, collision and names work on it as before. No camera draws it: its layers answer only to one who asks for all of them, so a `Raycaster` that must meet it needs `layers.enableAll()`.
 - **For new code.** To change the colour of a tile's material after the tile is in the scene does not reach the page; put a new material on the mesh and call `app.parts.again(root)`, as `setInteriors` does. A walk over the scene meets both the meshes and the pages (`userData.page`): leave the pages alone and set `visible` on the meshes.
-- **Near to far.** The pages are drawn before all other solid things, by the nearest middle of their parts in the view, near to far (`setOpaqueSort`), so that what stands behind is hidden when its turn comes and its colour is not reckoned. The order counts: measured at the plaza, each pixel of solid things was shaded 2.2 times with the pages in three.js's order, 1.6 times before there were pages, and 1.5 times near to far. Inside a small room it can be more than with single meshes, as a page spans near and far things.
+- **Near to far.** The pages are drawn before all other solid things, by the nearest middle of their parts in the view (`setOpaqueSort`), near to far up to 80 m (`CLOSE`), so that what stands behind is hidden when its turn comes and its colour is not reckoned. The order counts: measured at the plaza, each pixel of solid things was shaded 2.2 times with the pages in three.js's order, 1.6 times before there were pages, and 1.5 times near to far. Beyond 80 m the pages of one material come one after the other, where the nearest of them stands, so that three.js sets it once: on the quad 87 materials in place of 213, with no pixel shaded more often; by material over the whole way it was 8 % more. Inside a small room it can be more than with single meshes, as a page spans near and far things.
 - **Without `WEBGL_multi_draw`** each run of parts is a draw of its own, still with nothing set anew between two.
 
 On High the pass that draws the normals for the soft shadows in corners draws the picture again with one material for all. `viewer/again.js` gives it what three.js listed for the picture just drawn, pages too, in a scene of its own: no second walk over the objects of the campus, and nothing hidden and shown again. What it leaves out: see-through things, points and lines, the sky, the trees' cards and crowns.
@@ -908,7 +908,7 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
 - **Cards first.** The first view needs the cards' pictures and nothing else of the trees: `loadCards` asks for them with the first
   tiles, and `viewer/ui.js` lifts the cover when they are in too. Until a form has grown, its trees are cards at every distance.
   Once the first picture is drawn (`drawn`, `app.hold`) `trees.grow()` loads `viewer/growntrees.js`. It grows each form
-  in idle time, 6 ms at a time (`SLICE_MS`: more where a frame takes long), those of the trees nearest the eye first. A form that has grown comes in over its cards, at the
+  in a worker (`asideLong`, `viewer/aside.js`), those of the trees nearest the eye first; where a browser starts none, in idle time on the page, 6 ms at a time (`SLICE_MS`: more where a frame takes long). A form that has grown comes in over its cards, at the
   same place and size and in the same light.
 - **The change-over.** A tree that crosses the distance of the table goes over in 0.4 s (`SWAP_S`, `viewer/treelod-math.js`): meshes and card
   share its pixels by one screen dither (`treeDither`, `viewer/treecards.js`), and no other tree is half changed, so a picture from a place where the eye rests

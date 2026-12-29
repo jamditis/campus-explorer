@@ -47,7 +47,7 @@ test('two walls of another colour are one page and one draw, each point where it
 
 test('the table of a page holds colour, roughness and share of metal as they are, to the last bit', () => {
   const s = setup(), a = mesh(0, 0, 0, { color: '#c86432', roughness: 0.37, metalness: 0.81 }); tile(s.scene, s.parts, a);
-  const [{ pages: [{ tones: { image: { data } } }] }] = s.parts.kinds.values(), { r, g, b } = a.material.color; assert.deepEqual([...data.slice(0, 4), data[1024]], [r, g, b, 0.37, 0.81].map(Math.fround));
+  const [{ pages: [{ table: { tones: { image: { data } } } }] }] = s.parts.kinds.values(), { r, g, b } = a.material.color; assert.deepEqual([...data.slice(0, 4), data[1024]], [r, g, b, 0.37, 0.81].map(Math.fround));
 });
 
 test('what differs in more than the numbers of the table goes to another page', () => {
@@ -136,7 +136,31 @@ test('a page out of the view is left alone whole, one that stands in it whole ne
   k.parts.release(root); k.scene.remove(root); assert.deepEqual(draw(k, cam), []); assert.deepEqual(draw(k), here);
 });
 
-test('pages are drawn near to far by the nearest middle of their parts in the view, before all else; the rest goes by its material, then near to far', () => {
+/** A wall of `n` triangles: too large for what is left of a small page. */
+function wide(n, look, z = 0) {
+  const o = mesh(0, 0, z, look), g = new THREE.BufferGeometry(), pos = new Float32Array(n * 9), nor = new Int8Array(n * 9); for (let i = 0; i < n * 3; i++) { pos[i * 3] = i % 3 === 1 ? 1 : 0; pos[i * 3 + 1] = i % 3 === 2 ? 1 : 0; pos[i * 3 + 2] = z; nor[i * 3 + 2] = 127; }
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 3, true)); o.geometry = g; return o;
+}
+
+test('the pages of a kind wear one material with one table: three.js sets a material anew only where the next draw has another', () => {
+  const k = setup(), a = tile(k.scene, k.parts, wide(600, { color: 0xff0000 })), b = tile(k.scene, k.parts, wide(600, { color: 0x00ff00 })); assert.equal(k.parts.stats.pages, 2);
+  const [p, q] = k.parts.home.children; assert.equal(p.material, q.material); assert.notEqual(p.geometry, q.geometry); assert.deepEqual([...new Set(draw(k).map(c => c.split(' ')[3]))], ['0', '1'], 'each part keeps its own colour');
+  let gone = 0; p.material.addEventListener('dispose', () => gone++); k.parts.release(a); assert.equal(gone, 0, 'the other page wears it still'); k.parts.release(b); assert.equal(gone, 1); assert.equal(k.parts.kinds.size, 0);
+});
+
+test('a kind with more colours than a table holds gets another table, and its material', () => {
+  const k = setup(), all = Array.from({ length: 300 }, (_, i) => mesh(i, 0, 0, { color: i + 1 })), root = tile(k.scene, k.parts, ...all);
+  assert.equal(k.parts.stats.pages, 2); assert.equal(new Set(k.parts.home.children.map(o => o.material)).size, 2); assert.equal(k.parts.stats.parts, 300);
+  const more = tile(k.scene, k.parts, wide(600, { color: 300 })); assert.equal(new Set(k.parts.home.children.map(o => o.material)).size, 2, 'the third page wears the material whose table has its colour'); k.parts.release(root); k.parts.release(more); assert.equal(k.parts.home.children.length, 0);
+});
+
+test('close pages are drawn near to far; beyond 80 m those of one material come one after the other, where the nearest of them stands', () => {
+  const k = setup(), both = { side: THREE.DoubleSide }; for (const [z, look] of [[-300, {}], [-200, both], [-100, {}], [-40, both], [-5, {}]]) tile(k.scene, k.parts, wide(600, look, z)); draw(k);
+  const item = object => ({ object, material: object.material, z: 0, id: object.id, groupOrder: 0, renderOrder: 0 }), line = k.parts.home.children.map(item).sort(k.renderer.sort).map(i => Math.round(Math.sqrt(i.object.near)));
+  assert.deepEqual(line, [15, 50, 110, 310, 210]);
+});
+
+test('pages of different materials are drawn near to far by the nearest middle of their parts in the view, before all else; the rest goes by its material, then near to far', () => {
   const k = setup(), far = mesh(0, 0, -300, { side: THREE.DoubleSide }), near = mesh(0, 0, -5), hidden = mesh(0, 0, 5, { side: THREE.DoubleSide }); hidden.visible = false; tile(k.scene, k.parts, far, hidden, near); draw(k);
   const item = (object, z = 0, id = object.id) => ({ object, material: object.material, z, id, groupOrder: 0, renderOrder: object.renderOrder }), page = p => item(k.parts.home.children.find(o => o.near === p));
   const [a, b] = [mesh(0, 0, 0), mesh(0, 0, 0)], sky = mesh(0, 0, 0); sky.renderOrder = 1; const deep = item(a, 0.9, 1), high = item(a, 0.2, 2), other = item(b, 0.1), nears = k.parts.home.children.map(o => o.near).sort((x, y) => x - y);

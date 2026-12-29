@@ -1,11 +1,9 @@
-// The grown trees in the scene. Each form (a kind of tree at an age, tree-grow-math.js formOf) is grown in the page once, in idle time, a few milliseconds at
-// a time, and drawn at every place that asks for it: as meshes near the eye (all its branches and leaves) and in the middle distance (a quarter of
-// them). Past the swap a tree is a card (treecards.js). trees.js says which tree stands where and what of it draws; this module grows what is asked for,
-// nearest first, and holds the places. Nothing here is on the way of the first view: until a form has grown, its trees are cards, with leaves or without.
+// The grown trees in the scene. Each form (a kind of tree at an age, tree-grow-math.js formOf) is grown once, in a worker (aside.js), and drawn at every
+// place that asks for it: as meshes near the eye (all its branches and leaves) and in the middle distance (a quarter of them). Past the swap a tree is a
+// card (treecards.js). trees.js says which tree stands where and what of it draws; this module grows what is asked for, nearest first, and holds the
+// places. Nothing here is on the way of the first view: until a form has grown, its trees are cards, with leaves or without.
 import * as THREE from 'three';
-import { grow, mesh } from './tree-grow-math.js';
-import { leavesOf, cards } from './crown-math.js';
-import { leafAtlas } from './leaf-math.js';
+import { asideLong } from './aside.js';
 import { leafTexture, leafGeometry, leafMaterial, leafDepth, woodShade, woodSway } from './leaves.js';
 import { fadeMesh, readTarget, TARGET, upload } from './treecards.js';
 import { TREE_NEAR, nearFor, swapTo, swapStep, swapBand } from './treelod-math.js';
@@ -153,20 +151,23 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     let f = forms.get(key); if (!f) forms.set(key, f = { key, name, age, seed, sheds: sheds(name), level: 0, sets: { leaf: null, bare: null }, asked: { leaf: Infinity, bare: Infinity } });
     return f;
   }
-  function* materials() {
-    const map = leafTexture(yield* leafAtlas()); yield;
+  async function materials() {
+    const map = leafTexture(await asideLong('leaves', {}, inIdle));
     kit = { leaf: fadeMesh(leafMaterial(map, { sway })), leafDepth: leafDepth(map), wood: woodMaterial(look), woodDepth: woodDepth() };
   }
   /** Grow one set of a form: its leaves with the wood under them ('leaf'), or the wood of the tree without leaves ('bare'). */
-  function* raise(f, what) {
-    if (!kit) yield* materials();
-    const tree = yield* grow(f.name, f.seed, f.age), s = yield* leavesOf(tree), open = s.open; f.level = tree.level; yield;
-    const crown = what === 'leaf' ? leafGeometry(yield* cards(s)) : null, at = [], buffers = new Set(); yield;
-    for (const mid of lite && crown ? [false] : [false, true]) { // on a phone a tree in leaf is a card before its middle version would draw
-      const parts = [[geometryOf(yield* mesh(tree, { mid, open, leafy: !!crown })), kit.wood, kit.woodDepth, false]]; yield;
-      if (crown) parts.push([crown[mid ? 'far' : 'near'], kit.leaf, kit.leafDepth, true]);
+  async function raise(f, what) {
+    if (!kit) await materials(); const leafy = what === 'leaf';
+    const shapes = await asideLong('tree', { name: f.name, seed: f.seed, age: f.age, leafy, mids: lite && leafy ? [false] : [false, true] }, inIdle); // on a phone a tree in leaf is a card before its middle version would draw
+    f.level = shapes.level; return inIdle(build(f, what, shapes));
+  }
+  function* build(f, what, { crown: leaves, wood }) {
+    const crown = leaves && leafGeometry(leaves), at = [], buffers = new Set(); yield;
+    for (const [i, branches] of wood.entries()) {
+      const parts = [[geometryOf(branches), kit.wood, kit.woodDepth, false]]; yield;
+      if (crown) parts.push([crown[i ? 'far' : 'near'], kit.leaf, kit.leafDepth, true]);
       for (const [g] of parts) { for (const a of [g.index, ...Object.values(g.attributes)]) buffers.add(a.data ?? a); lent(g); }
-      at.push(standOf(`${f.key}${mid ? '_mid' : ''}`, parts));
+      at.push(standOf(`${f.key}${i ? '_mid' : ''}`, parts));
     }
     const set = f.sets[what] = { f, what, at, bytes: [...buffers].reduce((n, b) => n + b.array.byteLength, 0), used: performance.now(), on: false };
     all.add(set); waiting.push(set); yield* warm(set); return set;
@@ -191,15 +192,15 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     }
     return best;
   }
-  function* growing() {
+  async function growing() {
     for (let job; (job = next());) {
-      const set = yield* raise(job.f, job.what); if (forms.get(job.f.key) !== job.f) drop(set); // forgotten meanwhile (keep)
-      trim(); spare(set); arrive(); yield;
+      const set = await raise(job.f, job.what); if (forms.get(job.f.key) !== job.f) drop(set); // forgotten meanwhile (keep)
+      trim(); spare(set); arrive();
     }
   }
   function work() {
     if (working || !next()) return; working = true;
-    inIdle(growing()).then(() => { working = false; arrive(); }, e => { working = false; console.warn('grown trees:', e); });
+    growing().then(() => { working = false; arrive(); }, e => { working = false; console.warn('grown trees:', e); });
   }
   const as = (o, material) => Object.assign(Object.create(o), { material });
   /** Compile what a set draws with before the first one is drawn, for the quality level of now: one program at a time, or it is a long task on a phone. */
@@ -342,7 +343,7 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
     get busy() { return [...forms.values()].some(f => f.asked.bare < Infinity && !f.sets.bare?.on); },
     get stats() {
       const n = (what, i) => [...all].reduce((a, s) => a + (s.what === what ? s.at[i]?.trees.length ?? 0 : 0), 0);
-      return { forms: forms.size, sets: all.size, bytes: [...all].reduce((a, s) => a + s.bytes, 0), waiting: works.length + waiting.length + moving.length, longest, near: n('leaf', 0), middle: n('leaf', 1), bareNear: n('bare', 0), bareMiddle: n('bare', 1) };
+      return { forms: forms.size, sets: all.size, bytes: [...all].reduce((a, s) => a + s.bytes, 0), waiting: Math.max(works.length, +working) + waiting.length + moving.length, longest, near: n('leaf', 0), middle: n('leaf', 1), bareNear: n('bare', 0), bareMiddle: n('bare', 1) };
     },
   };
 }

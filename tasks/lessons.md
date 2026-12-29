@@ -207,3 +207,9 @@ Rules learned from corrections. Read at the start of a session.
 `tests/py/test_paving_tone.py` reads `look.js` as text. A change of the paving tables passed every viewer test here and failed in CI.
 
 **Rule:** after a change of `look.js`, `app.js` or a file of `viewer/`, run also the Python tests that name it: `grep -ln "look.js\|app.js\|\"viewer\"" tests/py/*.py`.
+
+## A shorter order that shaded more (29 December 2026)
+
+One material after the other saved the processor work, and the graphics chip shaded 8 % more pixels for it. A second count of both, with the order near to far kept up to 80 m, gave the one without the other.
+
+**Rule:** a change of the drawing order is measured on both sides, material changes and shaded pixels, at three places or more.

@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { JOBS, PICTURES } from '../viewer/aside-jobs.js';
+import { STEPS, whole } from '../viewer/aside-steps.js';
 
 const rest = () => new Promise(r => setTimeout(r, 5));
 /** A fresh aside.js whose page has the class `Worker` (undefined: none). */
@@ -33,5 +34,23 @@ test('each picture has its pixels and its normals, which are the same whether th
 test('the worker answers each message, and hands the numbers over', async () => {
   const sent = []; globalThis.self = globalThis; globalThis.postMessage = (m, t) => sent.push([m, t]); await import('../viewer/aside-worker.js'); assert.deepEqual(sent.shift(), [{ ready: true }, undefined]);
   await globalThis.onmessage({ data: { id: 3, job: 'picture', args: { name: 'ribbed' } } }); assert.equal(sent[0][0].id, 3); assert.equal(sent[0][1][0], sent[0][0].out.buffer);
-  await globalThis.onmessage({ data: { id: 4, job: 'none', args: {} } }); assert.ok(sent[1][0].error);
+  for (const job of ['none', 'constructor', 'toString']) { sent.length = 0; await globalThis.onmessage({ data: { id: 4, job, args: {} } }); assert.match(sent[0][0].error, new RegExp(`no job ${job}`)); }
+});
+
+const OAK = { name: 'PinOak', seed: undefined, age: 'grown', leafy: true, mids: [false, true] };
+test('a tree grows in a worker of its own: a picture that a tile waits for does not stand behind it', async () => {
+  const { all, Worker } = workers(); globalThis.Worker = Worker; const { aside, asideLong } = await import(`../viewer/aside.js?${++n}`);
+  asideLong('tree', OAK); aside('picture', { name: 'brick' }); await rest(); assert.equal(all.length, 2); for (const w of all) w.onmessage({ data: { ready: true } }); await rest();
+  assert.deepEqual(all.map(w => w.sent.map(([m]) => m.job)), [['tree'], ['picture']]);
+});
+test('without a worker the page grows a tree in steps, as its caller runs them', async () => {
+  globalThis.Worker = undefined; const { asideLong } = await import(`../viewer/aside.js?${++n}`); let steps = 0;
+  const out = await asideLong('tree', OAK, async work => { let r; while (!(r = work.next()).done) steps++; return r.value; }); assert.ok(steps > 20, `${steps} steps`); assert.deepEqual(out, whole(STEPS.tree(OAK)));
+});
+test('the worker hands over a tree without a copy: each piece of memory once, and the leaves only when they are asked for', async () => {
+  const sent = []; globalThis.self = globalThis; globalThis.postMessage = (m, t) => sent.push([m, t]); await import(`../viewer/aside-worker.js?${++n}`); sent.length = 0;
+  await globalThis.onmessage({ data: { id: 1, job: 'tree', args: OAK } }); const [{ out, error }, moved] = sent[0]; assert.equal(error, undefined); assert.deepEqual(out, whole(STEPS.tree(OAK)));
+  const pieces = [out.crown, ...out.wood].flatMap(d => Object.values(d)).filter(ArrayBuffer.isView).map(a => a.buffer); assert.equal(out.wood.length, 2); assert.deepEqual(new Set(moved), new Set(pieces)); assert.equal(moved.length, new Set(moved).size);
+  assert.equal(structuredClone(out, { transfer: moved }).level, out.level, 'all of it can cross');
+  await globalThis.onmessage({ data: { id: 2, job: 'tree', args: { ...OAK, leafy: false, mids: [false] } } }); assert.equal(sent[1][0].out.crown, null); assert.equal(sent[1][0].out.wood.length, 1);
 });
