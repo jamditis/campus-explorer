@@ -8,7 +8,7 @@ import * as THREE from 'three';
 export const STEP = 4 * 2 ** 20, REST = 4 * STEP;
 const STILL_MS = 100;  // so long after a picture the view counts as at rest
 const PAUSE_MS = 8;    // between two steps then, so that the page can answer a touch
-const LEAST = 2 ** 15; // what a mesh counts at the least: a thousand little ones are few bytes and much work
+const LEAST = 2 ** 15, SMALL = 2 ** 12; // what a mesh counts at the least: a thousand little ones are few bytes and much work; SMALL: a part of a page (parts.js), which is less
 
 /** Things wait in line, a job of them at a time, and leave it in steps by size: `costOf(thing)`, 0 for what need not go; `send(things)` sends one step. Pure. */
 export function createLine(costOf, send) {
@@ -57,13 +57,14 @@ export function createUpload(app) {
   const dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
 
   function costOf(o) {
+    if (o.userData?.part) { const n = app.parts.costOf(o); return n && Math.max(SMALL, n); }
     if (o.isTexture) return !o.version || !o.image?.width || renderer.properties.get(o).__version === o.version ? 0 : o.image.width * o.image.height * 4;
     let n = 0; for (const a of partsOf(o)) if (!there.has(a)) n += a.array?.byteLength ?? 0;
     return n && Math.max(LEAST, n);
   }
   function send(things) {
     const meshes = [];
-    for (const t of things) if (t.isTexture) renderer.initTexture(t); else { meshes.push(t); for (const a of partsOf(t)) there.add(a); }
+    for (const t of things) if (t.isTexture) renderer.initTexture(t); else if (t.userData.part) app.parts.put(t); else { meshes.push(t); for (const a of partsOf(t)) there.add(a); }
     if (!meshes.length) return;
     const into = renderer.getRenderTarget(), { calls, triangles, points, lines } = renderer.info.render, was = meshes.map(o => [o, o.visible, o.frustumCulled]);
     for (const o of meshes) { o.visible = true; o.frustumCulled = false; }

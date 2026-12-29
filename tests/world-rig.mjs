@@ -12,6 +12,7 @@ export const THREE = await import('three');
 const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 MeshoptDecoder.useWorkers = undefined; // no workers here
 const { createWorld } = await import('../viewer/world.js');
+const { createParts } = await import('../viewer/parts.js');
 
 /**
  * A GLB of boxes. `parts`: { name, at: [x, y, z] (the middle), size: [x, y, z], mat (the index of its material), many (places of its copies: an
@@ -48,6 +49,7 @@ export function plain(bytes) {
 }
 
 /** A renderer that draws nothing. */
+const noParts = { plan() {}, put() {}, release() {}, clear() {}, restore() {}, toCompile: root => root }; // the pages of parts.js want a chip: under blind() every mesh stands for itself
 const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
 /**
@@ -81,6 +83,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
     on(name, f) { (on[name] ??= []).push(f); }, emit(name, e) { for (const f of on[name] ?? []) f(e); }, invalidate() {}, isIdle: () => app.idle,
     focus: v => v.copy(focus ?? app.camera.position), canvas: null,
   };
+  app.parts = renderer.getContext?.().createBuffer ? createParts(renderer, app.scene) : noParts;
   app.camera.position.set(at.x, up, at.z);
   const world = app.world = createWorld(app, prepare, release); app.on('camera', () => world.updateLevels()); // as scenery.js does
   const all = new Promise(r => app.on('scene:complete', r));

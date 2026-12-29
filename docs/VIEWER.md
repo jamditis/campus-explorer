@@ -139,6 +139,8 @@ sw.js               Service worker: app shell per version, model files up to a b
 viewer/tour.js      Guided tour
 viewer/draw-count.js Pure. The triangles of a whole frame, all its passes together, for the stats line
 viewer/upload.js    New tiles go to the graphics chip in steps, before they join the scene; its line is pure
+viewer/parts.js     One draw for many parts: plain solid meshes of all tiles in shared buffers (pages), one set for each kind of material
+viewer/slots.js     Pure. Room in a page: taken by a part, given back when its tile goes
 viewer/compile.js  Shader compiles that always settle (tiles, the film's joins): ready, gone or 30 s, never a throw
 viewer/cinema.js    Film: the idle screensaver; plays a programme shot by shot (light, weather, train, lens), starts after 30 s idle
 viewer/film-shots.js Plain data. The film's library of shots, and its programmes: the hours and weathers of a film
@@ -340,6 +342,23 @@ three.js sends a mesh and its pictures in the first frame that draws them. So th
 - What goes this way: full tiles, detail levels, the light town. What does not: the trees, the grass, the category textures and maps of `look.js`, trains, finds and Newark, which go in the first frame that draws them.
 - A tile goes to the chip as it arrives, also one whose square still stands in a level, so a turn finds all of it there. Its pictures leave the page for it (`viewer/pictures.js`): with the whole campus in, the page holds 1 MB of decoded pictures and 2.3 GB have gone to the chip, where 1.1 GB waited in the page and 1.1 GB had gone after a turn round at the start. The sum is the same but for the smaller copies of the pictures; a graphics card with memory of its own holds twice as much.
 - A picture larger than 1024 x 1024 is more than a step and goes alone. Only the full profile has such pictures: 140, the largest 20 MB.
+- A part of a page (next section) is written into its page by the same line. It counts 4 kB at the least, another mesh 32 kB.
+
+### One draw for many parts
+
+A view of the campus holds thousands of plain solid meshes with hundreds of materials. Each was a draw of its own, with its material set anew, and that was most of the work of a picture for the processor. When the colour, the roughness and the share of metal are left out, those materials are of about 80 kinds. `viewer/parts.js` puts the points of all meshes of a kind into the same buffers, a **page**, and one draw (`WEBGL_multi_draw`) shows those that the camera sees.
+
+- **The picture is the same.** The three numbers lie in a table of the page (256 colours, a small float texture), and each point names its entry. The shader takes them from there and does the same sums. The points are written where they stand on the campus, in the numbers that the tile has.
+- **What is a part** (`canBePart`): a mesh with one solid `MeshStandardMaterial` that wears no picture of its own, stands still and is not turned. What stays a mesh: glass, leaves, lamps, doors, signs and paint sheets, instanced copies, everything that sets its own `onBeforeRender`.
+- **What a kind is** (`lookOf`): the text of every property of the material but those three, the key of its shader program, and the uniforms of its hook. A uniform object that the hook hands out again each time counts as itself, so what `look.js` changes for all (weather, wetness, season) reaches the page; one that it makes anew counts by its value. A property that is a function makes the mesh stand for itself.
+- **The mesh stays in its tile** and holds the state: `visible` (the cull of `look.js`, on the tile or on any parent), `castShadow` and the layers (`land-levels.js`) say each time what is drawn. Rays, collision and names work on it as before. No camera draws it: its layers answer only to one who asks for all of them, so a `Raycaster` that must meet it needs `layers.enableAll()`.
+- **For new code.** To change the colour of a tile's material after the tile is in the scene does not reach the page; put a new material on the mesh and call `app.parts.again(root)`, as `setInteriors` does. A walk over the scene meets both the meshes and the pages (`userData.page`): leave the pages alone and set `visible` on the meshes.
+- **Near to far.** The pages are drawn before all other solid things, by the nearest middle of their parts in the view, near to far (`setOpaqueSort`), so that what stands behind is hidden when its turn comes and its colour is not reckoned. The order counts: measured at the plaza, each pixel of solid things was shaded 2.2 times with the pages in three.js's order, 1.6 times before there were pages, and 1.5 times near to far. Inside a small room it can be more than with single meshes, as a page spans near and far things.
+- **Without `WEBGL_multi_draw`** each run of parts is a draw of its own, still with nothing set anew between two.
+
+On High the pass that draws the normals has the same eye as the picture before it, so it takes the same lists again (`parts.keep`).
+
+The tests (`tests/parts.test.mjs`) draw into a stand-in that only remembers. Compare pictures of a new kind of material with the viewer before it: they must be equal.
 
 ## One campus
 
