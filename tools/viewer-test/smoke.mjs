@@ -614,7 +614,11 @@ try {
   await beginPart(4);
   await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
     // the step asks what the page holds and looks at no picture, so the chip takes all that is sent to it and draws nothing: in software each picture of the whole campus takes seconds
-    const init = () => { for (const n of ['drawElements', 'drawArrays', 'drawElementsInstanced', 'drawArraysInstanced']) WebGL2RenderingContext.prototype[n] = () => {}; };
+    // (every draw command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw)
+    const init = () => {
+      const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
+      still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
+    };
     const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init });
     try {
       const p = own.page; await waitFor(p, 'ready');
