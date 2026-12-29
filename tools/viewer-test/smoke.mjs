@@ -375,6 +375,7 @@ try {
     await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
     const watch = async (stop, x, z) => { await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
     await watch('heights', -450, 286); await watch('msu', -25, -1075);
+    await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // it stands for 45 s, and in software the two flights can take longer
     await page.waitForFunction(() => document.getElementById('ride-board')?.hidden === false, null, { timeout: 60000 }).catch(() => assert.fail('the watched train does not offer the ride to Newark'));
     // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
     await app(() => {
