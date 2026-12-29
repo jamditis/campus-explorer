@@ -168,7 +168,7 @@ def mansion(t):
     ]
     for w, low, high, sure in walls:
         with t.m.inferred(lambda mat, sure=sure: not sure):
-            w.slab(0, w.len, STREET - 0.4, ground, 0.05, "band", ends=False)
+            w.slab(-0.05, w.len + 0.05, STREET - 0.4, ground, 0.05, "band", ends=False)
             t.windows(w, ground, 48.45, [(*first, low, 0.95, True), (*second, high, 0.95, False)])
             corbels(w)
     door = walls[0][0]

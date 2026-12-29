@@ -14,7 +14,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). With `square` (metres), the place comes as one file for each square of the map |
 | `plan.json` | Written by `plan.py` from the evidence |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional) |
-| `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window) and `shutters` (their colour) |
+| `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
 | `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
 ## The kit

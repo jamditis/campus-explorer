@@ -27,9 +27,10 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), Franklin Street Residence Hall (`franklin.py`),
-     Knox Hall, Seibert Hall, Jarvie Hall and the churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
-   - Next: Richards Hall (portico, arched attic window), Westminster Arts Center, College Hall, the library, Schweitzer, Clee
-     and Talbott Halls, the gymnasium. For the last six a photograph of each side is still needed.
+     Knox, Seibert, Jarvie and Richards Halls and the churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
+   - Next: Westminster Arts Center (rough stone, tall arched windows, small porches with pointed roofs), College Hall, the
+     library, Schweitzer, Clee and Talbott Halls, the gymnasium. For the last six a photograph of each side is still needed;
+     a web search on 29 December 2026 found none that may be used as a source.
    - Then the ground round them: walks, steps, hedges.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.

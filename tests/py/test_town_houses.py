@@ -48,7 +48,52 @@ def faces(m, cat):
 GABLE = [0, 8, 0, 12, "ridge_y", 6.0, 0.8]
 
 
+def seen_into(m, z):
+    """Where a level ray along x or y first meets the back of a face: an open slit."""
+    tris = [t for (mat, *_) in m.parts for t, _ in faces(m, mat[0])]
+    out = []
+    for axis, way in ((0, 1), (0, -1), (1, 1), (1, -1)):
+        for k in range(96):
+            side, best = k * 0.17 - 0.97, None
+            for t in tris:
+                hit = crossing([(q[axis], q[1 - axis], q[2]) for q in t], side, z)
+                if hit and (best is None or way * hit[0] < way * best[0]):
+                    best = hit
+            if best and best[1] * way * (1 if axis == 0 else -1) > 0:
+                out.append((axis, way, round(side, 2), round(best[0], 2)))
+    return out
+
+
+def crossing(t, y, z):
+    """Where the line along the first axis at (y, z) meets a triangle, and which way it looks."""
+    (_, ay, az), (_, by, bz), (_, cy, cz) = t
+    area = (by - ay) * (cz - az) - (cy - ay) * (bz - az)
+    if abs(area) < 1e-9:
+        return None
+    u = ((y - ay) * (cz - az) - (cy - ay) * (z - az)) / area
+    v = ((by - ay) * (z - az) - (y - ay) * (bz - az)) / area
+    if u < 0 or v < 0 or u + v > 1:
+        return None
+    return t[0][0] + u * (t[1][0] - t[0][0]) + v * (t[2][0] - t[0][0]), area
+
+
 class Houses(unittest.TestCase):
+    def test_no_slit_where_two_wings_meet(self):
+        """The walls stand in from the eaves; between a house and its wing the strip was open."""
+        wings = {
+            "a low wing": [GABLE, [8, 12, 3, 8, "ridge_x", 3.0, 0.5]],
+            "a wing a little apart": [GABLE, [8.5, 12, 3, 8, "ridge_x", 3.0, 0.5]],
+            "a corner": [[0, 12, 1, 6.5, "ridge_x", 6, 0.4],
+                         [12, 15.5, 1, 12.5, "ridge_y", 4, 0.4]],
+            "one behind the other": [[0, 8, 0, 5, "ridge_x", 6, 0.8],
+                                     [2, 8, 5, 9, "ridge_x", 6, 0.8]],
+            "less than half each": [[0, 8, 0, 9, "hip", 6, 0.4], [8, 15, 6, 15, "hip", 6, 0.4]],
+        }  # fmt: skip
+        for name, parts in wings.items():
+            for z in (10.3, 11.6):
+                with self.subTest(name, z=z):
+                    self.assertEqual(seen_into(built(parts), z), [])
+
     def test_the_roof_looks_up_and_has_its_ridge(self):
         for kind in ("ridge_x", "ridge_y", "hip", "shed_n", "shed_w", "flat"):
             row = [0, 8, 0, 12, kind, 6.0, 0.8]

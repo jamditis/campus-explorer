@@ -111,6 +111,15 @@ def meet(parts):
                 p.over[s] = run if p.over[s] == 0 else p.over[s]
 
 
+def common(p, q, s):
+    """How far the walls of two parts stand face to face on the side `s` of the first, or None."""
+    axis = 0 if s in "sn" else 1
+    back = {"s": "n", "n": "s", "e": "w", "w": "e"}[s]
+    a, b = (sorted(e[axis] for e in part.side(k)) for part, k in ((p, s), (q, back)))
+    low, high = max(a[0], b[0]), min(a[1], b[1])
+    return (low, high) if high - low > 0.05 else None
+
+
 def _against(q):
     """The sides of a wing on which the slope of `q` rises away from it."""
     back = {"s": "n", "n": "s", "e": "w", "w": "e"}
@@ -155,6 +164,7 @@ class House:
                     self.porch(p, main)
             else:
                 self.walls(p, rest, detail, front if p is main else None, porches)
+                self.joints(p, porches)
         with self.m.inferred():
             for x, y, top in self.row.get("chimneys", []):
                 self.m.box(self.xy(x, y), self.u, (0.42, 0.3), self.low + 2, self.low + top,
@@ -212,10 +222,11 @@ class House:
             u = ((b[0] - a[0]) / length, (b[1] - a[1]) / length)
             axis = 0 if s in "sn" else 1
             spans = []
-            for c, d, q in p.next[s]:
-                if q in porches:
+            for _, _, q in p.next[s]:
+                shared = common(p, q, s)
+                if q in porches or not shared:
                     continue
-                e = sorted((k - a[axis]) * u[axis] for k in (c, d))
+                e = sorted((k - a[axis]) * u[axis] for k in shared)
                 spans.append((max(0.0, e[0]), min(length, e[1]), q))
             cuts = sorted({0.0, length, *(k for x in spans for k in x[:2])})
             for c, d in zip(cuts, cuts[1:], strict=False):
@@ -224,6 +235,24 @@ class House:
                 q = next((q for e, f, q in spans if e - 0.01 <= (c + d) / 2 <= f + 0.01), None)
                 ends = [(a[0] + u[0] * k, a[1] + u[1] * k) for k in (c, d)]
                 self.wall(p, ends, q, detail, front == s)
+
+    def joints(self, p, porches):
+        """The walls stand in from the eaves: what closes the strip between a part and the next one
+        in the east and north."""
+        for s, back in (("e", "w"), ("n", "s")):
+            axis = 1 if s == "e" else 0
+            for q in {id(n[2]): n[2] for n in p.next[s]}.values():
+                shared = common(p, q, s)
+                near, far = p.side(s)[0][1 - axis], q.side(back)[0][1 - axis]
+                if q in porches or not shared or far - near < 0.02:
+                    continue
+                for k, first in zip(shared, (near, far) if s == "e" else (far, near), strict=True):
+                    line = (first, near + far - first)
+                    a, b = ((t, k) if axis else (k, t) for t in line)
+                    top = [min(p.z(*e), q.z(*e)) for e in (a, b)]
+                    foot = min(self.ground(*self.xy(*e)) for e in (a, b)) - self.low - 0.3
+                    self.face([(*a, foot), (*b, foot), (*b, BASE), (*a, BASE)], "base")
+                    self.face([(*a, BASE), (*b, BASE), (*b, top[1]), (*a, top[0])], "wall")
 
     def wall(self, p, ends, against, detail, door):
         """A piece of wall up to the roof over it; over a lower neighbour only what shows."""
