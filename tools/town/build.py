@@ -157,13 +157,12 @@ def decks(m, p, streets, ways):
                 m.poly([(*b, zb), (*a, za), (*a, za + 0.9), (*b, zb + 0.9)], DECK["girder"])
             elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
                 top = 0.9 if kind == "freeway" else 0.25
-                if raised.distance(Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)) < 0.6:
+                mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+                if raised.distance(mid) < 0.6:
                     continue  # a platform stands there
-                # in a cutting the wall goes up to the ground
-                ta, tb = (
-                    max(za + top, ga + 0.4),
-                    max(zb + top, gb + 0.4),
-                )  # in a cutting: the ground
+                # in a cutting the wall goes up to the ground, under a bridge to its underside
+                lip = 0.1 if over.distance(mid) < 0.1 else 0.4
+                ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)
                 m.poly([(*a, min(ga, za)), (*b, min(gb, zb)), (*b, tb), (*a, ta)], DECK["wall"])
                 m.poly([(*b, zb), (*a, za), (*a, ta), (*b, tb)], DECK["wall"])
         hidden.append(shape.difference(unary_union([gap, over]).buffer(0.01)))
@@ -326,6 +325,8 @@ def buildings(m, p, table, road, route):
                             low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
                         away = mid.distance(route)
                         lod = 2 if away < 45 and side == "street" else 1 if away < 120 else 0
+                        if math.dist(a, bb) > look.get("by_hand", math.inf):
+                            side, party = "party", math.inf  # the place builds this side itself
                         use = style if low is None else style | {"shop": False}
                         if low is None:
                             level = max(p.z(*s), p.z(*e))

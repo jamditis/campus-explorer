@@ -35,6 +35,19 @@ class Cuttings(unittest.TestCase):
         self.assertAlmostEqual(over.area, 160, delta=1)
         self.assertTrue(self.kit.crossing([], ways, box(0, -5, 160, 5)).is_empty)
 
+    def test_the_edge_of_a_mapped_building_is_no_house(self):
+        path = KIT.with_name("shapes.py")
+        spec = importlib.util.spec_from_file_location("town_shapes", path)
+        kit = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(kit)
+        rows = [
+            ("hall", box(0, 0, 60, 30), True),
+            ("strip", box(0, -2.4, 60, -0.6), False),
+            ("wing", box(61, 0, 69, 12), False),  # a real annexe
+            ("shed", box(100, 0, 102.4, 5), False),  # stands alone
+        ]
+        self.assertEqual(kit.edge_strips(rows), {"strip"})
+
     def test_a_dark_spot_in_a_lawn_is_no_drive(self):
         lawn = box(0, 0, 40, 40).difference(box(10, 10, 13, 13)).difference(box(20, 36, 23, 40))
         spot, drive = box(10, 10, 13, 13), box(20, 36, 23, 40)

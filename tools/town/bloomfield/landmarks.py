@@ -5,6 +5,7 @@ photographs (looks.json `src`), and what they do not show is marked UNVERIFIED."
 import math
 
 from forms import front, mansard, openings, ring, turned
+from franklin import sides
 
 GLASS = ("glass", "window", "#2b3640")
 DARK = ("metal", "louvre", "#3b3f40")
@@ -106,6 +107,7 @@ def franklin(m, row):
     for z in (7.2, 9.2):  # the frames between the panes
         t.holes(r + 0.03, z, z + 0.16, 0.7, ("metal", "trim_f0efe9", "#f0efe9"), n)
     t.posts(r + 0.45, 14, (0.45, 0.12), 14.2, 15.05, cream)
+    sides(m, row)
 
 
 def wall_of(row, west, at, wide):

@@ -25,6 +25,7 @@ import cover
 import houseplan
 import numpy as np
 import shapely
+import shapes
 from pyproj import Transformer
 from scipy.ndimage import gaussian_filter, maximum_filter, median_filter
 from scipy.spatial import cKDTree
@@ -686,6 +687,8 @@ def main(folder, evidence):
     if list(ev.glob("*/ortho2020.json")):
         tones(bodies, cover.aerial(ev, origin, bounds), road, bounds)
     floor = lighter(dict(road=road, pave=pave, lawn=lawn, lot=lot, yard=yard))
+    edges = shapes.edge_strips([(b["id"], Polygon(b["body"][0][0]).buffer(0),
+                                 not b["id"].startswith("s")) for b in bodies])  # fmt: skip
     plan = dict(
         origin=origin, box=bounds, step=10,
         ground=[[round(float(v), 2) for v in ground(np.arange(bounds[0], bounds[2] + 1, 10), yy)]
@@ -703,7 +706,7 @@ def main(folder, evidence):
               for p, t in ways.values() if t.get("railway") == "light_rail" and len(p) > 1
               and t.get("tunnel") != "yes" for g in [LineString(p).intersection(frame)]
               if g.geom_type == "LineString" and not g.is_empty],
-        buildings=bodies,
+        buildings=[b for b in bodies if b["id"] not in edges],
         kinds=TREES,
         trees=beside(
             trees(x, y, z, pts[:, 5], ground,

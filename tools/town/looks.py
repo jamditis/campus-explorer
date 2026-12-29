@@ -145,6 +145,8 @@ def of(b, known):
         out["floors"] = int(b["floors"])
     if known.get("floors"):
         out["floors"] = known["floors"]
+    if known.get("by_hand"):  # sides longer than this the place builds itself
+        out["by_hand"] = known["by_hand"]
     if known.get("top"):
         out["top"] = known["top"]
     return out

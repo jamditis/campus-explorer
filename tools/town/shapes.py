@@ -62,3 +62,14 @@ def scraps(lawn, yard, ways, small=60.0):
     out = [g for g in parts if take(g)]
     keep = [g for g in parts if not take(g)]
     return unary_union([lawn, *(g.buffer(0.02) for g in out)]), unary_union(keep)
+
+
+def edge_strips(rows, wide=3.0, near=2.5):
+    """The ids of "buildings" that are only the edge of a mapped one: the scan's roof lies a little
+    off the map's outline, and what is left beside it is a strip not `wide` metres across. `rows`:
+    (id, outline, on the map or not)."""
+    known = [g for _, g, mapped in rows if mapped]
+    tree = STRtree(known)
+    return {k for k, g, mapped in rows
+            if not mapped and g.buffer(-wide / 2).is_empty
+            and len(tree.query(g, predicate="dwithin", distance=near))}  # fmt: skip
