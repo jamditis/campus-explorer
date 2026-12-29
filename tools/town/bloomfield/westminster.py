@@ -18,10 +18,10 @@ LOW = 39.6  # the ground; all heights below are over it
 OUT = 0.35  # how far the roof stands out over the wall
 STEPS = 10  # sides of a round end
 
-STONE = ("limestone", "wall_8e705b", "#8e705b")
+STONE = ("square_block", "wall_limestone_8e705b", "#8e705b")
 TRIM = ("limestone", "stone_7c6250", "#7c6250")
-TILE = ("rooftile", "roof_8a5246", "#8a5246")
-GUTTER = ("metal", "trim_b9b2a4", "#b9b2a4")
+TILE = ("shingle", "roof_8a5246", "#8a5246")
+GUTTER = ("metal", "gutter_5f4a3d", "#5f4a3d")
 PALE = ("roof", "roof_dedcd5", "#dedcd5")
 MATS = {"wall": STONE, "trim": TRIM, "band": TRIM, "frame": ("wood", "trim_4a3a30", "#4a3a30"),
         "glass": ("glass", "window", "#2b3640"), "door": ("wood", "door_b98d5c", "#b98d5c"),

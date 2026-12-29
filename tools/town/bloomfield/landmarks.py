@@ -68,7 +68,11 @@ def presbyterian(m, row):
 
 def arts(m, row):
     """Westminster Arts Center: a round tower with an open belfry under a red cone."""
-    t, wall, trim = Tower(m, row, (4.2, 7.5)), stone("#8e705b"), stone("#7c6250")
+    t, wall, trim = (
+        Tower(m, row, (4.2, 7.5)),
+        ("square_block", "wall_limestone_8e705b", "#8e705b"),
+        stone("#7c6250"),
+    )
     t.round([(2.9, -0.6), (2.8, 15.8)], wall)
     t.round([(2.8, 15.8), (3.0, 16.0), (3.0, 16.5), (0.0, 16.5)], trim)
     t.round([(1.5, 16.5), (1.5, 20.4)], ("limestone", "belfry_shade", "#4a3a30"), 16)
@@ -77,7 +81,7 @@ def arts(m, row):
         t.round([(2.42, z), (2.78, z), (2.78, z + 0.18), (2.42, z + 0.18)], trim)
     t.round([(0.0, 20.4), (2.95, 20.4), (2.95, 21.6), (3.1, 21.8), (3.1, 22.1)], wall)
     t.round([(3.1, 22.1), (2.05, 24.4), (1.4, 27.0), (0.75, 29.6), (0.1, 32.6), (0.0, 32.6)],
-            ("rooftile", "roof_8a5246", "#8a5246"))  # fmt: skip
+            ("shingle", "roof_8a5246", "#8a5246"))  # fmt: skip
     with m.inferred():
         t.holes(2.9, 7.2, 10.2, 0.75, GLASS, every=6)
         t.holes(2.86, 11.6, 14.6, 0.5, GLASS, every=3)

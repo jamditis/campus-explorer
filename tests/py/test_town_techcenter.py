@@ -9,10 +9,11 @@ from pathlib import Path
 HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib", "numpy"))
 TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
-    sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
+    sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield"), str(Path(__file__).parent)]
     import mesh
     import techcenter
     from shapely.geometry import Point, Polygon
+    from town_rays import seen_into
 
 
 @unittest.skipUnless(HAS_LIBS, "needs shapely, numpy and matplotlib")
@@ -43,6 +44,10 @@ class TechCenter(unittest.TestCase):
         down = [n for key, (_, nrm, _) in self.m.parts.items() if key[0] == techcenter.SLATE
                 for n in nrm if n[2] < -0.01]  # fmt: skip
         self.assertEqual(down, [])
+
+    def test_no_wall_is_missing_on_any_side(self):
+        # above the letters of the name and the steel screen, which stand free
+        self.assertEqual(seen_into(self.m, (42.0, 44.0, 47.0)), [])
 
     def test_what_no_photograph_shows_is_marked(self):
         self.assertIn(True, {key[4] for key in self.m.parts})

@@ -253,6 +253,13 @@ def links(t):
     w = t.wall((29.3, 32.3), (19.6, 32.3), dark)
     w.row(44.2, 48.5, [(s, s + 1.4, 45.4, 47.4) for s in (1.0, 3.9, 6.8)], 2, 0.12, "sash")
     t.box(19.6, 29.3, 26.0, 32.3, 48.3, 48.5, PALE)
+    with t.m.inferred():  # the east side: no photograph shows it
+        n = [2.0 + 3.7 * k for k in range(8)]
+        w = t.wall((29.3, 4.2), (29.3, 32.3), dark | {"wall": CREAM, "frame": GREEN})
+        w.row(STREET - 0.4, 44.2, [(s, s + 1.7, 41.0, 43.7) for s in n[:7]], 2, 0.12, "grid")
+        w = t.wall((29.3, 4.2), (29.3, 32.3), dark)
+        w.row(44.2, 48.4, [(s, s + 1.4, 45.4, 47.4) for s in n[:7]], 2, 0.12, "sash")
+        w.flat(0, 21.8, 48.4, ROOF, "wall")
     # the back block, one flat roof with its machines
     w = t.wall((16.8, 4.2), (29.3, 4.2), dark)
     w.row(FLOOR - 0.6, 49.1, [(8.0, 9.4, 45.0, 47.2)], 2, 0.12, "sash")
