@@ -4,7 +4,8 @@ of a bay with rows of them), and the parts round their front doors. Seen in the 
 2025: the groups of windows; thin dark posts on piers of dark brown brick, a white door with many
 small panes, a street wall of brick painted white (s-305_481); a corner bay on floor 2, a strip of
 carved wood over the double door (s-300_490); a strip of glass over the door (s-296_499). Seen from
-above, December 2026: pale chimneys. UNVERIFIED: all sizes, the single windows at the sides of the
+above in Google Earth, by eye, December 2026: pale chimneys, dark flat roofs of the porches and
+the back parts. UNVERIFIED: all sizes, the single windows at the sides of the
 rooms, the pattern of the carving, the ground floor of the corner bay of s-300_490."""
 
 import math
@@ -23,6 +24,7 @@ ROOMS = {  # id: the front of its room over the porch, [at, kind, more]
     "s-296_499": [0.5, "pair", {"w": 2.0}],
 }
 CHIMNEY = {"s-305_481": "#d0cabd", "s-300_490": "#d6d2c8", "s-296_499": "#cdbfae"}
+DARK = {"colors": {"roof": "#4b4e50"}}  # the flat roofs
 IDS = tuple(ROOMS)
 
 
@@ -31,6 +33,10 @@ class House(houses.House):
         super().__init__(m, row, *more)
         self.id, self.posts = row["id"], []
         self.mats["chimney"] = looks.material("brick", CHIMNEY[self.id])
+
+    def roof(self, p):
+        with self.painted(DARK if p.kind == "flat" else None):
+            super().roof(p)
 
     def before_a_door(self, q):
         """The kit asks this of every post that it is about to set: where the piers stand."""
