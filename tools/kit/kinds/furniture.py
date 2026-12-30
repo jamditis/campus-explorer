@@ -280,7 +280,8 @@ def bike_rack(s, lod):
 def fire_hydrant(s, lod, colour):
     """A dry-barrel hydrant as American streets have: a bolted flange at the ground, a round barrel,
     a flange and a domed bonnet with the five-sided nut on it, a hose cap to each side and the
-    large one toward the road (x), each on its chain. 0.78 m tall."""
+    large one toward the road (x), each on its chain. 0.78 m tall. The colours
+    are from photographs of the place, the form is the common one."""
     n, dark, worn = sides(lod, 20, 10, 6), shade(colour, 0.5), shade(colour, 0.86)
     foot = [(0.145, 0), (0.145, 0.03), (0.095, 0.035)]
     barrel = [(0.088, 0.09), (0.088, 0.36), (0.108, 0.39), (0.108, 0.53)]
@@ -333,7 +334,6 @@ def fire_hydrant(s, lod, colour):
     most=(1600, 560, 90),
     solid=(-0.2, -0.2, 0.2, 0.2, 0.8),
     reach=170,
-    unverified=False,
 )
 def hydrant(s, lod):
     """Yellow, as on Bloomfield Avenue."""
@@ -345,7 +345,6 @@ def hydrant(s, lod):
     most=(1600, 560, 90),
     solid=(-0.2, -0.2, 0.2, 0.2, 0.8),
     reach=170,
-    unverified=False,
 )
 def hydrant_cream(s, lod):
     """The same in worn cream white, as on Broad Street."""
@@ -491,7 +490,7 @@ def cafe_set(s, lod):
 @prop("cabinet_utility", most=(320, 60, 30), solid=(-0.24, -0.48, 0.24, 0.48, 1.1), reach=170)
 def cabinet_utility(s, lod):
     """A steel service cabinet at the back of a walk, on a concrete foot: two doors with louvres
-    toward the road (x), under a lid that sheds the rain."""
+    toward the walk (x), under a lid that sheds the rain."""
     paint = "#66755a"
     dark, lid = shade(paint, 0.45), shade(paint, 1.12)
     if lod < 2:
