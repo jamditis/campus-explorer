@@ -1,0 +1,3274 @@
+{
+ "s-552_-2": {
+  "front": "nw",
+  "parts": [
+   [
+    13.5,
+    23.5,
+    1,
+    11,
+    "ridge_x",
+    7.4,
+    0.8
+   ],
+   [
+    23.5,
+    25.8,
+    5.8,
+    11,
+    "ridge_x",
+    7.2,
+    1.0
+   ],
+   [
+    10,
+    13.5,
+    5,
+    10.5,
+    "ridge_x",
+    4.42,
+    0.53
+   ],
+   [
+    12,
+    18.3,
+    -0.8,
+    1,
+    "shed_n",
+    3.4,
+    0.3
+   ],
+   [
+    0,
+    8.8,
+    3,
+    11.5,
+    "ridge_y",
+    3.6,
+    0.5
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#d9d3bf"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    13.75,
+    5.25,
+    11.9
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "door": "#5a2a26",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.349,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.659,
+      "tall"
+     ],
+     [
+      0.866,
+      "tall"
+     ]
+    ],
+    "2": [
+     [
+      0.263,
+      "tall"
+     ],
+     [
+      0.418,
+      "tall"
+     ],
+     [
+      0.659,
+      "tall"
+     ],
+     [
+      0.866,
+      "tall"
+     ]
+    ],
+    "attic": [
+     [
+      0.427,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.1,
+       "sill": 0.5
+      }
+     ],
+     [
+      0.763,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.15,
+       "sill": 0.3
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.082,
+      "garage"
+     ],
+     [
+      0.241,
+      "garage"
+     ],
+     [
+      0.604,
+      "sash"
+     ],
+     [
+      0.823,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.604,
+      "sash"
+     ],
+     [
+      0.723,
+      "sash"
+     ],
+     [
+      0.843,
+      "sash"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.548,
+      "sash"
+     ],
+     [
+      0.408,
+      "sash"
+     ],
+     [
+      0.145,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.408,
+      "sash"
+     ],
+     [
+      0.145,
+      "sash"
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.711,
+      "sash"
+     ],
+     [
+      0.297,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.711,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.444,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.1,
+       "sill": 0.6
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.246,
+    "wide": 6.4,
+    "deep": 2.4,
+    "posts": "turned",
+    "roof": "shed"
+   },
+   {
+    "kind": "open",
+    "at": 0.819,
+    "wide": 5.2,
+    "deep": 1.9,
+    "posts": "turned",
+    "roof": "shed",
+    "side": "left"
+   }
+  ],
+  "bays": [
+   {
+    "side": "right",
+    "at": 0.257,
+    "wide": 2.4,
+    "deep": 0.75,
+    "floors": [
+     1.25
+    ],
+    "hangs": true,
+    "shape": "canted",
+    "roof": "gable",
+    "rise": 0.8
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "bays"
+  ]
+ },
+ "s-483_12": {
+  "front": "sw",
+  "parts": [
+   [
+    2.5,
+    8,
+    0,
+    10.5,
+    "ridge_y",
+    6.8,
+    1.0
+   ],
+   [
+    8,
+    14.5,
+    0.3,
+    10,
+    "ridge_x",
+    6.6,
+    0.55
+   ],
+   [
+    14.5,
+    17.5,
+    1.5,
+    9.5,
+    "flat",
+    3.93,
+    0
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#cfcabb"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.76,
+    "wide": 1.9,
+    "high": 1.3,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.24,
+    "wide": 1.9,
+    "high": 1.3,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "chimneys": [
+   [
+    5.25,
+    5.25,
+    10.6
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#c3bfb3",
+  "door": "#3d4a42",
+  "panes": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.852,
+      "tall"
+     ],
+     [
+      0.607,
+      "tall"
+     ],
+     [
+      0.26,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.852,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.148,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 10,
+    "deep": 2.4,
+    "posts": "turned",
+    "roof": "shed",
+    "rail": true
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "porches"
+  ]
+ },
+ "s-494_16": {
+  "front": "sw",
+  "parts": [
+   [
+    2.6,
+    14.2,
+    0,
+    11,
+    "gambrel_y",
+    3.65,
+    1.06
+   ],
+   [
+    14.2,
+    18.5,
+    0.5,
+    7,
+    "ridge_x",
+    5.6,
+    0.6
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#d8d9d2"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.675,
+    "wide": 3.4,
+    "high": 2.1,
+    "back": 0.75,
+    "roof": "hip",
+    "windows": 2
+   },
+   {
+    "side": "back",
+    "at": 0.84,
+    "wide": 2.6,
+    "high": 2.0,
+    "back": 0.75,
+    "roof": "shed",
+    "windows": 2
+   }
+  ],
+  "chimneys": [],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#75797a",
+  "door": "#5a2a26",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.879,
+      "sash"
+     ],
+     [
+      0.684,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.451,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.636,
+    "wide": 7.8,
+    "deep": 2.5,
+    "posts": "square",
+    "roof": "shed",
+    "height": 3.3
+   }
+  ],
+  "towers": [
+   {
+    "side": "front",
+    "at": 0.112,
+    "out": 0.35,
+    "wide": 3.0,
+    "shape": "round",
+    "high": 6.7,
+    "peak": 3.1,
+    "roof": "cone"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "windows"
+  ]
+ },
+ "s-630_17": {
+  "front": "se",
+  "parts": [
+   [
+    0,
+    11.5,
+    0,
+    8,
+    "ridge_x",
+    5.79,
+    0.86
+   ],
+   [
+    11.5,
+    14.5,
+    1.5,
+    7,
+    "shed_w",
+    5.69,
+    0.27
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#e2e0d6"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "left",
+    "at": 0.645,
+    "wide": 4.2,
+    "high": 1.3,
+    "back": 1.0,
+    "roof": "shed",
+    "windows": 2
+   }
+  ],
+  "chimneys": [
+   [
+    4.5,
+    2.75,
+    10.1
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "door": "#26323f",
+  "shutters": "#33453b",
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "returns": true,
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.733,
+      "pair"
+     ],
+     [
+      0.267,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.76,
+      "sash"
+     ],
+     [
+      0.24,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "small"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.105,
+      "sash"
+     ],
+     [
+      0.308,
+      "door",
+      {
+       "head": "pediment",
+       "light": 0.3
+      }
+     ],
+     [
+      0.598,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.105,
+      "sash"
+     ],
+     [
+      0.308,
+      "sash"
+     ],
+     [
+      0.598,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "side": "right",
+    "at": 0.308,
+    "wide": 2.2,
+    "deep": 1.3
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "shutters",
+   "porches"
+  ]
+ },
+ "s-618_29": {
+  "front": "se",
+  "parts": [
+   [
+    3.5,
+    14.5,
+    0,
+    9,
+    "ridge_x",
+    5.3,
+    0.86
+   ],
+   [
+    0,
+    3.5,
+    2,
+    8.5,
+    "shed_e",
+    4.6,
+    0.18
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#e6e3d8"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "left",
+    "at": 0.609,
+    "wide": 4.4,
+    "high": 1.3,
+    "back": 1.1,
+    "roof": "shed",
+    "windows": 2
+   }
+  ],
+  "chimneys": [
+   [
+    7.75,
+    6.25,
+    10
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#aba69a",
+  "door": "#5a2a26",
+  "shutters": "#3b4a55",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "returns": true,
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.271,
+      "pair"
+     ],
+     [
+      0.729,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.247,
+      "sash"
+     ],
+     [
+      0.753,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.2,
+       "sill": 0.6
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.322,
+      "sash"
+     ],
+     [
+      0.569,
+      "sash"
+     ],
+     [
+      0.873,
+      "door",
+      {
+       "light": 0.4
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.322,
+      "sash"
+     ],
+     [
+      0.583,
+      "sash"
+     ],
+     [
+      0.873,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "side": "left",
+    "at": 0.873,
+    "wide": 2.8,
+    "deep": 1.7,
+    "roof": "flat",
+    "posts": "round",
+    "rail": false,
+    "height": 2.95
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "shutters"
+  ]
+ },
+ "s-523_40": {
+  "front": "nw",
+  "parts": [
+   [
+    2.5,
+    13,
+    4.3,
+    14.3,
+    "ridge_x",
+    6.95,
+    0.84
+   ],
+   [
+    13,
+    17,
+    4.5,
+    14.3,
+    "flat",
+    4.32,
+    0
+   ],
+   [
+    7,
+    12,
+    1.5,
+    4.3,
+    "shed_n",
+    3.0,
+    0.2
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#c9ccbf"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "left",
+    "at": 0.651,
+    "wide": 3.4,
+    "high": 1.35,
+    "back": 0.1,
+    "roof": "gable",
+    "windows": 2
+   }
+  ],
+  "chimneys": [
+   [
+    5,
+    10.6,
+    12.2
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#8e8674"
+   ],
+   "2": [
+    "shingles",
+    "#b5b3a2"
+   ]
+  },
+  "door": "#4a2f2a",
+  "eaves": "brackets",
+  "bargeboard": true,
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.396,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.396,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.396,
+      "pair",
+      {
+       "sill": 0.7
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.396,
+    "wide": 9.6,
+    "deep": 2.4,
+    "posts": "turned",
+    "roof": "shed"
+   }
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.639,
+    "wide": 2.6,
+    "deep": 0.7,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "rise": 0.5
+   },
+   {
+    "side": "front",
+    "at": 0.152,
+    "wide": 2.6,
+    "deep": 0.7,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "rise": 0.5
+   },
+   {
+    "side": "left",
+    "at": 0.651,
+    "wide": 3,
+    "deep": 0.5,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "none"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-507_34": {
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#c9ccbf"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.73,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ },
+ "s-602_45": {
+  "front": "se",
+  "parts": [
+   [
+    3,
+    15.5,
+    0,
+    11.2,
+    "ridge_x",
+    7.2,
+    0.93
+   ],
+   [
+    9,
+    15,
+    11.2,
+    13.5,
+    "flat",
+    4.4,
+    0
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#dcd5c2"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.326,
+    "wide": 4.4,
+    "high": 1.8,
+    "back": 0.1,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "left",
+    "at": 0.436,
+    "wide": 2,
+    "high": 1.4,
+    "back": 0.8,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "chimneys": [
+   [
+    8.5,
+    7.4,
+    12.9
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#8b7b63"
+   ],
+   "2": [
+    "shingles",
+    "#b9ab8d"
+   ]
+  },
+  "door": "#5a2a26",
+  "returns": true,
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.873,
+      "tall"
+     ],
+     [
+      0.597,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.336,
+      "tall"
+     ]
+    ],
+    "2": [
+     [
+      0.889,
+      "sash"
+     ],
+     [
+      0.597,
+      "pair"
+     ],
+     [
+      0.305,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.597,
+      "glass",
+      {
+       "w": 2.7,
+       "h": 2.0,
+       "sill": 0.35
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.497,
+    "wide": 13,
+    "deep": 2.6,
+    "posts": "turned",
+    "roof": "shed",
+    "height": 3.4
+   },
+   {
+    "kind": "open",
+    "at": 0.758,
+    "wide": 5.8,
+    "deep": 2.2,
+    "posts": "turned",
+    "roof": "shed",
+    "side": "left",
+    "height": 3.4
+   },
+   {
+    "kind": "open",
+    "at": 0.597,
+    "wide": 2.9,
+    "deep": 2.9,
+    "posts": "turned",
+    "roof": "gable",
+    "rail": false,
+    "height": 3.5
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-622_49": {
+  "front": "se",
+  "wall": [
+   "siding",
+   "#dcd5c2"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.73,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ },
+ "s-488_50": {
+  "front": "nw",
+  "wall": [
+   "siding",
+   "#b9b7a4"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ },
+ "s-509_59": {
+  "front": "nw",
+  "parts": [
+   [
+    5,
+    15.5,
+    1,
+    9,
+    "ridge_x",
+    7.35,
+    0.98
+   ],
+   [
+    5.5,
+    10.5,
+    9,
+    12,
+    "ridge_y",
+    7.3,
+    1.15
+   ],
+   [
+    0,
+    5,
+    2,
+    7.5,
+    "ridge_x",
+    6.4,
+    0.8
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#b9b7a4"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    7,
+    5.9,
+    12.6
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#8f8b78"
+   ],
+   "2": [
+    "shingles",
+    "#a29f8b"
+   ]
+  },
+  "roof": "#7c7e7a",
+  "door": "#4a2f2a",
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.18,
+      "pair"
+     ],
+     [
+      0.49,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.16,
+      "sash"
+     ],
+     [
+      0.549,
+      "sash"
+     ],
+     [
+      0.888,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.354,
+      "pair",
+      {
+       "sill": 0.7
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 10.7,
+    "deep": 2.8,
+    "posts": "round",
+    "roof": "shed"
+   },
+   {
+    "kind": "open",
+    "at": 0.145,
+    "wide": 5,
+    "deep": 2.7,
+    "posts": "round",
+    "roof": "shed",
+    "side": "right"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-495_75": {
+  "front": "nw",
+  "parts": [
+   [
+    5,
+    17.3,
+    3.5,
+    13.5,
+    "ridge_x",
+    6.95,
+    0.86
+   ],
+   [
+    7.5,
+    11,
+    0.3,
+    3.5,
+    "shed_n",
+    3.4,
+    0.3
+   ],
+   [
+    1,
+    5,
+    9.5,
+    13.5,
+    "ridge_x",
+    3.81,
+    0.6
+   ],
+   [
+    3.5,
+    5,
+    4,
+    9.85,
+    "flat",
+    4.65,
+    0
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#d6cba8"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    9.25,
+    7.5,
+    12.2
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#a08d68"
+   ],
+   "2": [
+    "shingles",
+    "#c4b68f"
+   ]
+  },
+  "roof": "#7b706a",
+  "door": "#3d4a42",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.364,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.78,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.364,
+      "sash"
+     ],
+     [
+      0.764,
+      "flanked"
+     ]
+    ],
+    "attic": [
+     [
+      0.552,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.628,
+      "arch",
+      {
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.704,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.75
+      }
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.516,
+      "sash"
+     ],
+     [
+      0.132,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.604,
+      "sash",
+      {
+       "h": 1.35,
+       "sill": 1.1
+      }
+     ],
+     [
+      0.396,
+      "sash",
+      {
+       "h": 1.35,
+       "sill": 1.1
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.372,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.2,
+       "sill": 0.7
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 13,
+    "deep": 2.0,
+    "posts": "turned",
+    "roof": "shed",
+    "height": 3.3
+   },
+   {
+    "kind": "open",
+    "at": 0.817,
+    "wide": 6,
+    "deep": 2.9,
+    "posts": "turned",
+    "roof": "shed",
+    "side": "left",
+    "height": 3.3
+   },
+   {
+    "kind": "two",
+    "at": 0.364,
+    "wide": 2.7,
+    "deep": 1.8,
+    "roof": "gable",
+    "posts": "turned"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-576_90": {
+  "front": "sw",
+  "parts": [
+   [
+    2.5,
+    14,
+    1.5,
+    13,
+    "hip",
+    6.7,
+    0.78
+   ],
+   [
+    1,
+    2.5,
+    2.2,
+    8.3,
+    "ridge_x",
+    6.7,
+    1.0
+   ],
+   [
+    14,
+    16.5,
+    4,
+    12.5,
+    "ridge_x",
+    6.3,
+    0.82
+   ],
+   [
+    16.5,
+    21,
+    5.5,
+    12.5,
+    "hip",
+    3.6,
+    0.5
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#c2b79c"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "back",
+    "at": 0.355,
+    "wide": 3.4,
+    "high": 1.5,
+    "back": 0.8,
+    "roof": "gable",
+    "windows": 2
+   }
+  ],
+  "chimneys": [
+   [
+    9.5,
+    5.5,
+    12
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#7f7663"
+   ]
+  },
+  "roof": "#565b61",
+  "door": "#4a2f2a",
+  "eaves": "dentils",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.832,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.448,
+      "pair"
+     ],
+     [
+      0.277,
+      "sash"
+     ],
+     [
+      0.142,
+      "sash"
+     ],
+     [
+      0.049,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.842,
+      "sash"
+     ],
+     [
+      0.438,
+      "sash"
+     ],
+     [
+      0.277,
+      "sash"
+     ]
+    ],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.873,
+    "wide": 5.6,
+    "deep": 2.4,
+    "posts": "round",
+    "roof": "shed"
+   },
+   {
+    "kind": "open",
+    "at": 0.181,
+    "wide": 4.6,
+    "deep": 2.2,
+    "posts": "round",
+    "roof": "shed",
+    "side": "right"
+   }
+  ],
+  "towers": [
+   {
+    "side": "front",
+    "at": 0.64,
+    "out": 0.6,
+    "wide": 3.5,
+    "shape": "octagon",
+    "high": 7.9,
+    "peak": 3.2,
+    "roof": "cone"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "dormers"
+  ]
+ },
+ "s-482_93": {
+  "front": "nw",
+  "parts": [
+   [
+    1.2,
+    11,
+    4,
+    13.5,
+    "ridge_x",
+    6.69,
+    0.91
+   ],
+   [
+    11,
+    14,
+    4,
+    13.5,
+    "shed_w",
+    3.65,
+    0.5
+   ],
+   [
+    6.6,
+    9.4,
+    0.8,
+    4,
+    "shed_n",
+    3.4,
+    0.3
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#dfe0da"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    9.8,
+    9.25,
+    11.8
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#5f6468",
+  "door": "#26323f",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.621,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.213,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.621,
+      "sash"
+     ],
+     [
+      0.229,
+      "flanked"
+     ]
+    ],
+    "attic": [
+     [
+      0.446,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.367,
+      "arch",
+      {
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.288,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.75
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.496,
+    "wide": 12.6,
+    "deep": 2.0,
+    "posts": "turned",
+    "roof": "shed",
+    "height": 3.3
+   },
+   {
+    "kind": "open",
+    "at": 0.202,
+    "wide": 5,
+    "deep": 2.8,
+    "posts": "turned",
+    "roof": "shed",
+    "side": "right",
+    "height": 3.3
+   },
+   {
+    "kind": "two",
+    "at": 0.621,
+    "wide": 2.7,
+    "deep": 1.8,
+    "roof": "gable",
+    "posts": "turned"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-593_106": {
+  "front": "sw",
+  "parts": [
+   [
+    0,
+    9.5,
+    0,
+    8,
+    "ridge_x",
+    4.75,
+    1.3
+   ],
+   [
+    0.6,
+    9.5,
+    8,
+    11,
+    "shed_s",
+    2.95,
+    0.41
+   ],
+   [
+    11.5,
+    18.5,
+    4,
+    10,
+    "hip",
+    2.7,
+    0.48
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#a99f8a"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "front.1": [
+    "brick",
+    "#8f5545"
+   ]
+  },
+  "base": [
+   "brick",
+   "#8f5545"
+  ],
+  "base_high": 0.35,
+  "roof": "#8d8b85",
+  "door": "#4b3a2a",
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.85,
+      "pair"
+     ],
+     [
+      0.432,
+      "door",
+      {
+       "head": "pediment",
+       "light": 0.3
+      }
+     ],
+     [
+      0.102,
+      "sash",
+      {
+       "h": 1.3
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.801,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.25,
+       "sill": 0.45
+      }
+     ],
+     [
+      0.471,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.25,
+       "sill": 0.45
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.121,
+      "sash"
+     ],
+     [
+      0.346,
+      "sash"
+     ],
+     [
+      0.823,
+      "wide_garage"
+     ]
+    ],
+    "2": []
+   },
+   "left": {
+    "2": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.432,
+    "wide": 2.0,
+    "deep": 1.0
+   }
+  ],
+  "towers": [
+   {
+    "side": "front",
+    "at": 0.679,
+    "out": 0.3,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 4.3,
+    "peak": 0.7,
+    "roof": "cone",
+    "wall": [
+     "brick",
+     "#8f5545"
+    ]
+   },
+   {
+    "side": "front",
+    "at": 0.613,
+    "out": 0.3,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 4.3,
+    "peak": 0.7,
+    "roof": "cone",
+    "wall": [
+     "brick",
+     "#8f5545"
+    ]
+   },
+   {
+    "side": "front",
+    "at": 0.646,
+    "out": 0.3,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 10.7,
+    "peak": 0,
+    "roof": "flat",
+    "wall": [
+     "brick",
+     "#8f5545"
+    ]
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "panes"
+  ]
+ },
+ "s-579_104": {
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#c2b79c"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true,
+  "parts": [
+   [
+    0,
+    6.5,
+    1,
+    7,
+    "ridge_x",
+    2.35,
+    0.4
+   ]
+  ]
+ },
+ "s-554_117": {
+  "front": "se",
+  "parts": [
+   [
+    1,
+    7,
+    0.8,
+    8.5,
+    "ridge_x",
+    6.9,
+    0.92
+   ],
+   [
+    6,
+    13.5,
+    0,
+    12,
+    "ridge_y",
+    6.95,
+    0.9
+   ],
+   [
+    13.5,
+    16,
+    0.5,
+    8,
+    "flat",
+    3.93,
+    0
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#e4e1d6"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.141,
+    "wide": 1.9,
+    "high": 1.3,
+    "back": 0.6,
+    "roof": "gable",
+    "windows": 1
+   },
+   {
+    "side": "left",
+    "at": 0.859,
+    "wide": 1.9,
+    "high": 1.3,
+    "back": 0.6,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "chimneys": [
+   [
+    9.75,
+    6,
+    11.2
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#5e6163",
+  "door": "#4a2f2a",
+  "eaves": "brackets",
+  "bargeboard": true,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.774,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ],
+     [
+      0.465,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ],
+     [
+      0.146,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.774,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ],
+     [
+      0.465,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ],
+     [
+      0.128,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.619,
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.5,
+       "sill": 0.6
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.146,
+    "wide": 3.8,
+    "deep": 3.6,
+    "posts": "box",
+    "roof": "shed",
+    "height": 3.4
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "dormers",
+   "heads",
+   "porches"
+  ]
+ },
+ "s-530_124": {
+  "front": "se",
+  "parts": [
+   [
+    0,
+    12.5,
+    2,
+    11.5,
+    "ridge_x",
+    6.35,
+    0.74
+   ],
+   [
+    12.5,
+    15.5,
+    2,
+    10.5,
+    "flat",
+    6.3,
+    0
+   ],
+   [
+    0.7,
+    5.5,
+    0,
+    2,
+    "ridge_y",
+    6.2,
+    0.8
+   ]
+  ],
+  "wall": [
+   "stucco",
+   "#d8d0bb"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.597,
+    "wide": 3.8,
+    "high": 1.3,
+    "back": 1.1,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "chimneys": [
+   [
+    10.8,
+    6,
+    10.7
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "door": "#4b3a2a",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.864,
+      "triple"
+     ],
+     [
+      0.597,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.345,
+      "triple"
+     ],
+     [
+      0.092,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.864,
+      "pair"
+     ],
+     [
+      0.597,
+      "sash"
+     ],
+     [
+      0.345,
+      "pair"
+     ],
+     [
+      0.092,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.597,
+    "wide": 2.0,
+    "deep": 1.3
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "dormers"
+  ]
+ },
+ "s-610_129": {
+  "front": "sw",
+  "parts": [
+   [
+    5,
+    18.3,
+    2.8,
+    12.2,
+    "ridge_x",
+    7.3,
+    0.88
+   ],
+   [
+    7,
+    15.5,
+    12.2,
+    17,
+    "ridge_y",
+    6.8,
+    0.85
+   ],
+   [
+    2.5,
+    5,
+    2.8,
+    10,
+    "flat",
+    8.9,
+    0
+   ],
+   [
+    6,
+    15.5,
+    0.3,
+    2.8,
+    "shed_n",
+    3.45,
+    0.35
+   ],
+   [
+    1,
+    7,
+    10,
+    16,
+    "shed_e",
+    3.8,
+    0.17
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#bfb49a"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.539,
+    "wide": 2.2,
+    "high": 1.4,
+    "back": 0.8,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "chimneys": [
+   [
+    11,
+    6,
+    12.6
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#7d6d55"
+   ],
+   "2": [
+    "shingles",
+    "#a4937a"
+   ]
+  },
+  "roof": "#6b7177",
+  "door": "#5a2a26",
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.459,
+      "pair"
+     ],
+     [
+      0.847,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.409,
+      "sash"
+     ],
+     [
+      0.584,
+      "sash"
+     ],
+     [
+      0.872,
+      "pair"
+     ]
+    ],
+    "attic": [
+     [
+      0.369,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.428,
+      "arch",
+      {
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.487,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.9
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.866,
+    "wide": 4.7,
+    "deep": 3.1,
+    "posts": "square",
+    "roof": "shed"
+   }
+  ],
+  "towers": [
+   {
+    "side": "front",
+    "at": 0.178,
+    "out": 0,
+    "wide": 3.4,
+    "shape": "octagon",
+    "high": 7.8,
+    "peak": 3.4,
+    "roof": "cone"
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "dormers"
+  ]
+ },
+ "s-590_130": {
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#bfb49a"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.159,
+      "garage"
+     ],
+     [
+      0.461,
+      "garage"
+     ],
+     [
+      0.849,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true,
+  "parts": [
+   [
+    0,
+    8,
+    0.5,
+    8.3,
+    "ridge_y",
+    2.75,
+    0.5
+   ],
+   [
+    8,
+    12.3,
+    0.5,
+    6.3,
+    "ridge_y",
+    2.7,
+    0.45
+   ]
+  ],
+  "trim": "#efece3"
+ },
+ "s-549_131": {
+  "front": "se",
+  "wall": [
+   "stucco",
+   "#d8d0bb"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.73,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true,
+  "parts": [
+   [
+    0,
+    9.5,
+    0,
+    7.5,
+    "ridge_y",
+    2.7,
+    0.32
+   ]
+  ],
+  "roof": "#947a66"
+ },
+ "s-629_140": {
+  "front": "sw",
+  "parts": [
+   [
+    2.5,
+    14,
+    4,
+    13.5,
+    "hip",
+    7.1,
+    0.92
+   ],
+   [
+    3.1,
+    8,
+    6.75,
+    10.75,
+    "ridge_x",
+    8.6,
+    1.05
+   ],
+   [
+    14,
+    23,
+    4,
+    13,
+    "hip",
+    6.9,
+    0.3
+   ],
+   [
+    5.5,
+    13,
+    2.3,
+    4,
+    "flat",
+    6.6,
+    0
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#e4dfd0"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    8,
+    11.6,
+    12
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "roof": "#4d5358",
+  "door": "#3b2d24",
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.666,
+      "pair"
+     ],
+     [
+      0.41,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.154,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.685,
+      "sash"
+     ],
+     [
+      0.41,
+      "sash"
+     ],
+     [
+      0.135,
+      "sash"
+     ]
+    ],
+    "3": [],
+    "attic": [
+     [
+      0.485,
+      "sash",
+      {
+       "w": 0.5,
+       "h": 0.75,
+       "sill": 0.1
+      }
+     ],
+     [
+      0.41,
+      "arch",
+      {
+       "w": 0.8,
+       "h": 1.25,
+       "sill": 0.1
+      }
+     ],
+     [
+      0.336,
+      "sash",
+      {
+       "w": 0.5,
+       "h": 0.75,
+       "sill": 0.1
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.471,
+    "wide": 10.6,
+    "deep": 2.5,
+    "posts": "round",
+    "roof": "shed",
+    "height": 3.45
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys",
+   "panes"
+  ]
+ },
+ "s-520_140": {
+  "front": "se",
+  "parts": [
+   [
+    4.5,
+    14.7,
+    0,
+    11,
+    "ridge_y",
+    5.4,
+    0.7
+   ],
+   [
+    14.7,
+    15.7,
+    0,
+    1.3,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    1.3,
+    3.3,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    3.3,
+    4.5,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    4.5,
+    6.5,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    6.5,
+    7.7,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    7.7,
+    9.7,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    14.7,
+    15.7,
+    9.7,
+    11,
+    "shed_w",
+    3.05,
+    0.62
+   ],
+   [
+    0,
+    4.5,
+    4,
+    11,
+    "flat",
+    3.33,
+    0
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#b7b2a2"
+  ],
+  "trim": "#efece3",
+  "dormers": [],
+  "chimneys": [
+   [
+    8.25,
+    2.75,
+    10
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "door": "#2f4236",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.185,
+      "pair",
+      {
+       "w": 1.6
+      }
+     ],
+     [
+      0.489,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.793,
+      "pair",
+      {
+       "w": 1.6
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.185,
+      "pair"
+     ],
+     [
+      0.489,
+      "small"
+     ],
+     [
+      0.793,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.489,
+    "wide": 2.4,
+    "deep": 1.5
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-569_141": {
+  "front": "se",
+  "wall": [
+   "siding",
+   "#e4e1d6"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.203,
+      "garage"
+     ],
+     [
+      0.759,
+      "wide_garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true,
+  "trim": "#efece3"
+ },
+ "s-511_153": {
+  "front": "se",
+  "parts": [
+   [
+    5,
+    17.6,
+    3,
+    13,
+    "gambrel_y",
+    3.5,
+    0.97
+   ],
+   [
+    9,
+    16.8,
+    13,
+    16.5,
+    "flat",
+    5.9,
+    0
+   ],
+   [
+    0,
+    5,
+    4.5,
+    13,
+    "flat",
+    5.9,
+    0
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#e8e5db"
+  ],
+  "trim": "#efece3",
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.357,
+    "wide": 7.6,
+    "high": 2.2,
+    "back": 0.75,
+    "roof": "shed",
+    "windows": 4
+   },
+   {
+    "side": "back",
+    "at": 0.643,
+    "wide": 7.6,
+    "high": 2.2,
+    "back": 0.75,
+    "roof": "shed",
+    "windows": 4
+   }
+  ],
+  "chimneys": [
+   [
+    11.3,
+    12.3,
+    10.9
+   ]
+  ],
+  "window": "sash",
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "door": "#26323f",
+  "shutters": "#33453b",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.134,
+      "pair"
+     ],
+     [
+      0.357,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.579,
+      "pair"
+     ],
+     [
+      0.875,
+      "triple"
+     ]
+    ],
+    "2": [
+     [
+      0.875,
+      "triple"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.365,
+      "triple"
+     ],
+     [
+      0.155,
+      "triple"
+     ]
+    ],
+    "2": [
+     [
+      0.365,
+      "triple"
+     ],
+     [
+      0.155,
+      "triple"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.402,
+      "sash"
+     ],
+     [
+      0.577,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.357,
+    "wide": 2.0,
+    "deep": 1.3
+   },
+   {
+    "kind": "enclosed",
+    "side": "left",
+    "at": 0.886,
+    "wide": 4.6,
+    "deep": 3,
+    "roof": "hip",
+    "height": 3.1
+   }
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "chimneys"
+  ]
+ },
+ "s-611_151": {
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#e4dfd0"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.73,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ },
+ "s-572_159": {
+  "front": "ne",
+  "wall": [
+   "siding",
+   "#cfcabb"
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.73,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true,
+  "parts": [
+   [
+    1,
+    8.5,
+    0,
+    7,
+    "ridge_x",
+    2.45,
+    0.48
+   ]
+  ]
+ }
+}
