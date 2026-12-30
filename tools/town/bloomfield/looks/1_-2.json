@@ -1385,8 +1385,10 @@
      "pier": [
       "stucco",
       "#bba47f"
-     ]
-    }
+     ],
+     "trim": "#bba47f"
+    },
+    "height": 2.55
    }
   ],
   "panes": [

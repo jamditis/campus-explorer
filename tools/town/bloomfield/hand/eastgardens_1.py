@@ -3,8 +3,8 @@ Beach Street and New Street and a look cannot say: clipped bushes, cones and hed
 flower box, a big shrub in its autumn colours, a small fountain; on one apartment house the pale
 diamond in the raised parapet, on another the paired windows of its half basement. The eight
 houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json, 2_3.json).
-Seen in the street, October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the sizes,
-how many bushes, and how far they stand from the walls."""
+Seen in the street, October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the
+sizes, how many bushes, and how far they stand from the walls."""
 
 import json
 import math

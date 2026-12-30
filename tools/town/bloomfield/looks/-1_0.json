@@ -201,7 +201,8 @@
    "Bloomfield Green nomination 1977",
    "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277",
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Museum_of_the_Historical_Society_of_Bloomfield.jpg",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "coordinator's note, December 2026"
   ],
   "roof": "#4d4e51",
   "shutters": "#6f675e",
@@ -4357,8 +4358,12 @@
   "escapes": [
    {
     "side": "front",
-    "at": 0.575,
-    "wide": 3.2,
+    "at": 0.445,
+    "floors": [
+     3,
+     4
+    ],
+    "wide": 3.4,
     "color": "#202224"
    }
   ]

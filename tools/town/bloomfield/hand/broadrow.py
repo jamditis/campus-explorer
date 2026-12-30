@@ -12,7 +12,8 @@ UNVERIFIED: the windows of the sides, backs and side gables, the words of the si
 what was seen, and the plants.
 The grey ramp on the south side of 98 is at the edge of a photograph of the library
 (October 2024): its rails and its landing at the low wing's corner are seen, its length, its foot
-and the door that it leads to are guesses.
+and the door that it leads to are guesses. The five steps with rails, the orange-brown door of the
+wing and the brown stair to a door under a small roof in the north wall: seen, but not measured.
 """
 
 import math
@@ -39,6 +40,8 @@ RED = {**BASE, "wall": material("shingles", "#8c5048"), "shutter": WHITE, "slat"
        "cloth": ("wood", "door_6e2529", "#6e2529")}  # fmt: skip
 BRICK = {**RED, "wall": material("brick", "#93493c")}
 GREY = ("metal", "trim_b9bbbb", "#b9bbbb")
+OAK = ("wood", "door_a5623a", "#a5623a")
+BROWN = ("wood", "trim_6f4f38", "#6f4f38")
 PALE_STEP = ("concrete", "trim_c9c4b8", "#c9c4b8")
 CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
 # low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind
@@ -166,10 +169,15 @@ def number98(m, ground):
         f.face([(e, n, top + 0.16), (e, 0.7, top + 0.16), (e, 0.7, z(4.85))], WHITE, (way, 0, 0))
     hood(f, 6.9, -1.5, z)
     f.solid(6.0, 7.8, -2.6, -1.5, z(-0.5), z(0.75), PALE_STEP, True)
-    steps(f, 6.9, 0.85, 2.6, z(0.75), ground, 4, mat=PALE_STEP)
+    steps(f, 6.9, 0.85, 2.6, z(0.75), ground, 5, mat=PALE_STEP)
+    for e in (6.1, 7.7):
+        foot = ground(*f.at(e, -4.0)) + 0.05
+        balustrade(f, (e, -2.6), (e, -4.0), z(0.75), foot, WHITE, WHITE, 0.14, 0.85)
+        f.solid(e - 0.05, e + 0.05, -4.05, -3.95, foot - 0.2, foot + 0.95, WHITE)
     cuts, sizes = [z(-0.4), z(4.2), z(7.4)], ((0.42, z(1.35), z(3.1)), (0.42, z(5.1), z(6.85)))
     with m.inferred():
         plain(f, (12.4, 0.7), (12.4, 14.6), cuts, sizes, TAN)
+        side_door(f, z, ground)
         plain(f, (12.4, 14.6), (0, 14.6), cuts, sizes, TAN)
         plain(f, (0, 14.6), (0, 0.7), cuts, sizes, TAN)
         for a, b in (((12.4, 0.0), (12.4, 0.7)), ((0, 0.7), (0, 0.0))):
@@ -183,7 +191,7 @@ def number98(m, ground):
         plain(f, (12.4, 20.6), (7.0, 20.6), cuts[:2], sizes[:1], TAN)
         f.solid(7.0, 12.6, 14.6, 20.8, z(4.2), z(4.4), WHITE, True)
         f.flats([(7.0, 12.55, 14.6, 20.75)], z(4.41), FLAT)
-        w = wall(f, (-4.4, 2.0), (0, 2.0), TAN)
+        w = wall(f, (-4.4, 2.0), (0, 2.0), {**TAN, "door": OAK})
         hole = (2.5, 3.7, z(1.2), z(2.9))
         pierced(w, z(-0.4), z(3.5), [(0.47, 1.43, z(0.75), z(2.85)), hole])
         door(w, 0.95, z(0.75))
@@ -206,6 +214,27 @@ def number98(m, ground):
     with m.inferred():
         bushes(f, ground, ((0.8, -0.7, 0.6, 1.1), (2.6, -0.8, 0.55, 1.0), (4.4, -2.2, 0.5, 0.9),
                            (9.2, -2.2, 0.6, 1.1), (11.5, -0.8, 0.7, 1.3)))  # fmt: skip
+
+
+def side_door(f, z, ground):
+    """The door in the north wall under a small roof, at the head of a brown wooden stair."""
+    w = wall(f, (12.4, 0.7), (12.4, 14.6), TAN)
+    w.slab(2.2, 3.36, z(0.75), z(2.97), 0.05, "case")
+    w.slab(2.32, 3.24, z(0.78), z(2.85), 0.07, "door")
+    w.flat(2.5, 3.06, z(1.8), z(2.65), "glass", 0.075)
+    f.solid(12.4, 13.5, 2.8, 4.2, z(0.6), z(0.75), BROWN, True)
+    steps(f, 12.95, 0.5, -2.8, z(0.75), ground, 4, mat=BROWN)
+    foot = ground(*f.at(13.45, 1.7)) + 0.05
+    balustrade(f, (13.45, 4.15), (13.45, 2.8), z(0.75), z(0.75), BROWN, BROWN, 0.14, 0.9)
+    balustrade(f, (13.45, 2.8), (13.45, 1.7), z(0.75), foot, BROWN, BROWN, 0.14, 0.9)
+    for e, n, h in ((13.45, 4.15, 3.1), (13.45, 2.8, 3.1), (13.45, 1.7, 0.0)):
+        low = ground(*f.at(e, n))
+        f.solid(e - 0.05, e + 0.05, n - 0.05, n + 0.05, low - 0.2, z(h) if h else low + 1.0, BROWN)
+    f.solid(12.4, 13.6, 2.65, 4.3, z(3.1), z(3.2), WHITE, True)
+    f.face([(13.65, 2.6, z(3.21)), (13.65, 4.35, z(3.21)), (12.4, 4.35, z(3.65)),
+            (12.4, 2.6, z(3.65))], DARK, (1, 0, 2))  # fmt: skip
+    for n, way in ((2.65, -1), (4.3, 1)):
+        f.face([(12.4, n, z(3.2)), (13.6, n, z(3.2)), (12.4, n, z(3.64))], WHITE, (0, way, 0))
 
 
 def ramp(f, deck, ground):

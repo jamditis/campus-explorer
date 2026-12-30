@@ -98,21 +98,6 @@
    "right": {
     "1": [
      [
-      0.08333333333333333,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
-     [
       0.25,
       "triple",
       {
@@ -1135,11 +1120,11 @@
   "base_high": 0.12,
   "wall": [
    "siding",
-   "#d8cdbd"
+   "#e6dcc2"
   ],
   "trim": "#5a2c24",
   "roof": "#3f454c",
-  "door": "#a8623a",
+  "door": "#c07a48",
   "heads": "board",
   "shops": [
    {
@@ -1853,17 +1838,6 @@
     "kind": "none"
    }
   ],
-  "unverified": [
-   "front",
-   "parts",
-   "base_high",
-   "trim",
-   "roof",
-   "porches",
-   "the closed sides"
-  ],
-  "src": [
-   "seen in the street, October 2026"
-  ]
+  "unverified": true
  }
 }

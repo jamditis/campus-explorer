@@ -433,7 +433,7 @@
     "roof": "hip",
     "height": 3.4,
     "posts": "square",
-    "steps": 0.8,
+    "steps": 0.818,
     "colors": {
      "roof": "#7f8386",
      "trim": "#f3f3ee",

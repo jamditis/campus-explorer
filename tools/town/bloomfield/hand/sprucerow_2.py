@@ -2,27 +2,29 @@
 cannot say, as it was seen in the street in 2025: the clipped tip of a front gable and the white
 lattice under its porch (TIP), clipped balls (BALLS), bushes at the left (BUSHES), a flower bed
 and cone evergreens (CONES), shutters beside the windows of a gable (LEAVES), glazed porches
-without any (GLAZED), a picket fence with all its bars (FENCE). UNVERIFIED: the sizes, the number
-and the places of all of it."""
+without any (GLAZED), a picket fence with all its bars and a drive (FENCE). UNVERIFIED: the sizes,
+the number and the places of all of it."""
 
 import math
 from contextlib import contextmanager
 from pathlib import Path
 from types import SimpleNamespace
 
+import build as town
 import garden
 import houseparts
 import houses
 import looks
 import porches as fore
 from facade import Wall
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 TIP, CONES, BUSHES, BALLS = "1289150685", "1289150686", "1289150690", "1289150692"
 FENCE = "1289150687"
 GLAZED = {"1289150683", "1289150684"}
 LEAVES = {"1289150684": 0, "1289150688": 2}  # which of the parts has the gable
 IDS = {TIP, CONES, BUSHES, BALLS, FENCE} | GLAZED | set(LEAVES)
+DRIVE = (-6.5, 17.0, 11.0, 13.6)  # in the frame of its house: from the street, along the north side
 KNEE = 0.7  # the clip begins at this share of the way from the eaves to the ridge
 DARK, GREEN = looks.paint("#3a3935"), looks.paint("#43583a", "grass")
 BLOOM = [looks.paint(c) for c in ("#c25a6a", "#d9b23f", "#b48ac0", "#e4ded0")]
@@ -116,6 +118,19 @@ def plants(m, h, key):
             garden.flowers(m, spots, h.ground, BLOOM, 0.16)
 
 
+def drive(m, p, h):
+    """A paved strip beside the house from the roadway on, but for the sidewalk; a tree of the scan
+    whose trunk would stand in it goes."""
+    x0, x1, y0, y1 = DRIVE
+    ring = [h.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    strip = Polygon(ring).segmentize(1.0)
+    p.d["trees"] = [t for t in p.d["trees"] if not strip.contains(Point(t[:2]))]
+    free = strip.difference(p.shape("road").buffer(0.2).union(p.shape("pave")))
+    for g in getattr(free, "geoms", [free]):
+        if g.area > 0.5:
+            town.lay(m, g, town.GROUND["lot"], lambda x, y: p.z(x, y) + 0.03, p.up)
+
+
 def build(m, p):
     table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
     for b in p.d["buildings"]:
@@ -138,6 +153,8 @@ def build(m, p):
             for q in fences:
                 fore.fence(h, q, h.head)
             plants(m, h, b["id"])
+            if b["id"] == FENCE:
+                drive(m, p, h)
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

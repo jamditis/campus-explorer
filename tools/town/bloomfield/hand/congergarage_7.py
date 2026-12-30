@@ -47,8 +47,8 @@ def painted(m, low, roof, line):
     w = Face(m, FRONT[0], FRONT[1], mats)
     ends = [(min(at * WHOLE, w.len), h) for at, h in line] + [(w.len, line[-1][1])]
     for (a, h), (b, k) in zip(ends, ends[1:], strict=False):
-        if h == k and b - a > 0.2:
-            w.slab(a - 0.04, b + 0.04, roof + h - 0.08, roof + h + 0.1, 0.07, "edge", back=-0.36)
+        if h == k and b - a > 0.2:  # the slab covers the coping of the kit
+            w.slab(a - 0.04, b + 0.04, roof + h + 0.08, roof + h + 0.37, 0.12, "edge", back=-0.36)
             w.flat(a, b, roof + h - 0.36, roof + h - 0.28, "green", 0.03)
     mid = 0.334 * WHOLE
     w.sheet(Polygon(circle(mid, roof + 0.32, 0.46)), "green", 0.035)

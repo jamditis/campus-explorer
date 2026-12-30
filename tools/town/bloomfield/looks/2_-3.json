@@ -639,7 +639,7 @@
   "form": "hip",
   "wall": [
    "limestone",
-   "#e8e4d6"
+   "#fffdf4"
   ],
   "trim": "#e9e6dc",
   "roof": "#8b8f91",
@@ -2027,7 +2027,9 @@
    "panes",
    "windows.left",
    "windows.right",
-   "trim"
+   "trim",
+   "the material of the wall",
+   "how long the kerb wall is"
   ],
   "pier": [
    "brick",
@@ -2063,17 +2065,11 @@
    {
     "kind": "wall",
     "side": "front",
-    "out": 6.0,
+    "out": 4.5,
     "high": 0.3,
     "color": "#b3ada0",
-    "from": -0.05,
-    "to": 1.05,
-    "gaps": [
-     [
-      0.27,
-      1.8
-     ]
-    ]
+    "from": 0.48,
+    "to": 0.8
    }
   ],
   "src": [

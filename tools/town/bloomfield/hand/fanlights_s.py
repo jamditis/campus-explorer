@@ -1,6 +1,6 @@
-"""A house on Belleville Avenue: the kit's house from its look (looks/0_2.json), with what the
-photograph of 1977 (Bloomfield Green nomination) shows and a look cannot say: the fan panels over
-the ground floor and the triangular dormer.
+"""A house on Belleville Avenue: the kit's house from its look (looks/0_2.json), with what a look
+cannot say: the arched light over its door (seen in the street, October 2026) and the triangular
+dormer (photograph of 1977, Bloomfield Green nomination).
 And the arched fanlight over the door of a house on Elm Street (looks/1_1.json; seen in the
 street, October 2026)."""
 
@@ -9,7 +9,6 @@ from pathlib import Path
 
 import houses
 import looks
-import sides
 from facade import Wall
 
 FANS, LIGHT = "s157_332", "s201_221"
@@ -114,7 +113,5 @@ def build(m, p):
         x = home.wall_line(home.owner(home.head, home.groups[0][0], 1), home.head)
         w = Wall(m, home.xy(x, -lo), home.xy(x, -hi), mats)  # both fronts look along -x
         door, floor = home.groups[0][0] - lo, low + home.base
-        fan(w, door, floor + 2.1 + 0.16, 0.6)
-        at = next(q for q in sides.row_of(known, "front", 1) if q[1] == "flanked")
-        fan(w, (hi - lo) * at[0], floor + at[2]["sill"] + at[2]["h"] + 0.16, 0.6)
+        fan(w, door, floor + 2.1 + 0.16, 0.55, "glass")
         dormer(home, 5.0, 1.2, 1.15, 1.15)

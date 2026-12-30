@@ -208,6 +208,8 @@ def east_face(w):
     letters.write(w, "AVALON", 0.62, 3.25, 21.72, "ink", 0.34)
     w.slab(0.85, 1.55, 21.68, 22.38, 0.33, "ink")
     w.slab(0.5, 5.4, 20.35, 20.43, 0.75, "edge", back=0.67)
+    for s in (0.8, 2.9, 5.0):  # the arms that hold the bar of lamps
+        w.slab(s, s + 0.06, 20.36, 20.42, 0.7, "edge")
 
 
 def east_wash(w):

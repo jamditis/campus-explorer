@@ -652,11 +652,11 @@
   ],
   "front": "w",
   "wall": [
-   "brick",
-   "#774a3e"
+   "siding",
+   "#6b3a31"
   ],
   "trim": "#ecebe6",
-  "shutters": "#24403c",
+  "shutters": "#2c4a38",
   "door": "#5a2b26",
   "roof": "#55565a",
   "panes": [
@@ -668,9 +668,9 @@
   "dormers": [],
   "chimneys": [
    [
-    4.0,
-    5.5,
-    10.3
+    3.75,
+    4.2,
+    10.6
    ]
   ],
   "parts": [
@@ -837,7 +837,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Home_on_Park_Place.jpg",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "coordinator's note, December 2026"
   ],
   "bays": [
    {
