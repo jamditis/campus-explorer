@@ -1,0 +1,10 @@
+# A place to look at work before it goes live (README.md): the Worker of wrangler.toml at a test address
+name = "campus-explorer-preview"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[assets]
+directory = "../../.release"
+binding = "ASSETS"
+run_worker_first = ["/models/bloomfield/*", "/models/kit/*"]

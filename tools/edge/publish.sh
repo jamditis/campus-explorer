@@ -17,7 +17,7 @@ deploy() {
   rm -rf "$OUT"; mkdir -p "$OUT"
   for d in "$@"; do if [ -d "$d" ]; then cp -a --update=none "$d/." "$OUT/"; fi; done
   cp "$W/_headers" "$OUT/"
-  "$WRANGLER" deploy --config "$W/wrangler.toml" --message "$message"
+  "$WRANGLER" deploy --config "$W/${CONFIG:-wrangler.toml}" --message "$message"
 }
 
 name=${GITHUB_SHA:-by hand}

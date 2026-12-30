@@ -27,6 +27,8 @@ cd tools/edge && npx wrangler versions list && npx wrangler rollback VERSION_ID
 
 The next merge publishes `main` again, so revert the bad change as well.
 
+**To look at work before it goes live:** `CONFIG=preview.toml tools/edge/publish.sh _site`, by hand, puts a built site at `campus-explorer-preview.<account>.workers.dev`.
+
 ## The old address
 
 `old-address/` is all that `jamditis.github.io/campus-explorer` holds: a page that forwards to the same path, query and `#` part here, and a service worker that removes the stored site of a visitor who was there before. The `old address` workflow publishes it by hand, when it changes. Settings that a visitor's browser kept at the old address do not come along.
