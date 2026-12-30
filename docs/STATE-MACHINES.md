@@ -637,7 +637,7 @@ stateDiagram-v2
 15. **Positions on a grid:** `pos_grid.mjs` stores the positions of the tiles, the light files and the land on a grid of 2^-11 m through meshopt's EXPONENTIAL filter: a quarter fewer bytes to download, no point more than 0.25 mm along an axis from its place on the campus (a mesh that its node or instances make larger gets a finer grid). It checks each view as the decoder gives it back and stops the build when one differs. It runs before the share step for the same reason.
 16. **Share** images (`share_tex`) and geometry (`share_geo`), list every lamp (`lamps`, for the light after dark), write `manifest.json` (`manifest.py`: each source's label composed from its tiles' label files), then drop `labels/`, `hide.json` and `lamps.json` from `_site/`.
 17. **Start scripts:** `preload.mjs` writes a `modulepreload` link into the served `index.html` for every script that the page needs to start, behind the import map. The browser then asks for all of them in its first trip to the server; without the list it finds them step by step, as each script names the next. The build stops when a script names a file that is not there.
-18. **Check** no file is over 95 MB.
+18. **Check** no file is over 25 MiB, the most that Cloudflare takes.
 
 With the cache, only the squares whose tiles changed build their detail levels again. A tile PR touches only its tiles and their label files, so two tile PRs on different tiles do not collide.
 
@@ -740,6 +740,7 @@ stateDiagram-v2
   main_checks --> pages_build: all four required jobs pass
   main_checks --> deploy_blocked: a required job fails
   pages_build --> live: Pages publishes the built artifact
+  pages_build --> test_address: publish.sh puts the same build at Cloudflare
   site_dispatch --> standalone_build: dispatch site directly
   ci_green --> pr_open: a required check fails, push a fix
 ```
@@ -749,6 +750,7 @@ stateDiagram-v2
 - **Merge:** a PR is ready for merge when CI is green and the one review is done, at a named head SHA. The coordinator merges.
 - **Deploy:** A push to `main` runs the `checks` workflow. Its `pages` job calls `site` with deployment enabled after `lint`, `viewer`, `viewer-smoke` and `repo-guard` pass on that revision. When the merged files are the same as the pull request's (equal tree hash), its base never changed and its four checks are green, `affected` reports `passed`, and `lint` and the browser parts do not run a second time; in every other case they do. The called workflow builds `_site/`, uploads the artifact and publishes it with `actions/deploy-pages`. A revision goes live when Pages publishes the artifact. A failed prerequisite blocks deployment, and a run in progress on `main` finishes. A newer push waits behind it and replaces a run that is still waiting.
 - **At redhawk.world:** `tools/edge/worker.js` takes each file from Pages. A file with a hash in its name or in `?v=` is kept for a year, once its content fits the hash; every other file for a minute, so a revision is there at most a minute after it is live on Pages.
+- **At the test address of Cloudflare:** the `cloudflare` job of `site` publishes the same build as files of Cloudflare, beside redhawk.world (`tools/edge/publish.sh`, `tools/edge/README.md`). A release goes out in two steps: the last site with the new files beside it, then the new site with the files beside it that the last ten releases dropped. So a page asks for no file that is not there, while the release reaches every place and while an old page stays open.
 - **Manual run:** Dispatch `checks` on `main` to run the same prerequisites and publish after they pass. Dispatch `site` directly to build the site without publishing.
 
 ### Daily model release

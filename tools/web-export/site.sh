@@ -188,5 +188,5 @@ node share_geo.mjs "$S" | tail -1
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
 rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json"  # read into manifest.json; the viewer never fetches them
-find "$S" -size +95M | grep . && { echo "site: a file over 95 MB" >&2; exit 1; }
+find "$OUT" -size +25M | grep . && { echo "site: a file over 25 MiB, which Cloudflare does not take" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"
