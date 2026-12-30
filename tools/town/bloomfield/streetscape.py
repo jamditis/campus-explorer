@@ -85,6 +85,7 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("hydrant_cream", (22, 60), 0.65, 0),
     ("hydrant_cream", (35, 235), 0.65, 0),
     ("hydrant_cream", (63.5, -103), 0.65, 0),  # at the corner of Park Place and Liberty Street
+    ("hydrant_cream", (-311, 202), 0.65, 0),  # at the drive of Christ Church
     ("hydrant", (88, -300), 0.65, 0),
     ("hydrant", (-160, 125), 0.65, 0),
     ("hydrant", (-38, 386), 0.65, 0),
@@ -96,7 +97,8 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("bench", (12.0, -222.0), 0.95, 0),
 ]
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
-OWN_SHELTERS = [streetpark.SHELTER]  # stops whose shelter is drawn by hand
+# stops whose shelter is drawn by hand; the last has none (seen in October 2026)
+OWN_SHELTERS = [streetpark.SHELTER, (-345, 262)]
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
 TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
@@ -107,9 +109,11 @@ STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["stre
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 
 
-def parking(street, _q):
+def parking(street, q):
     """The share of the curb with a car at it (UNVERIFIED)."""
     if street["name"].startswith(NO_PARKING):
+        return 0
+    if q[0] < -300 and 195 < q[1] < 285:  # no lane for them beside Christ Church
         return 0
     return BUSY.get(street["name"], 0.42)
 
@@ -121,6 +125,8 @@ def hydrant(street):
 def lamp(name, q, out):
     """(kinds, metres between them) of a street's lamps on the side `out`, or None."""
     if name == "Bloomfield Avenue" and -20 < q[1] < 65:  # plain before the Sacred Heart School
+        return ["lamp_cobra"], 34
+    if name == "Bloomfield Avenue" and 195 < q[1] < 285:  # plain grey ones beside Christ Church
         return ["lamp_cobra"], 34
     if name == "Bloomfield Avenue":  # dark posts with bell shades toward Glen Ridge
         return (["lamp_goose"], 30) if q[1] > 130 else (COBRA, 34)

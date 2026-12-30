@@ -1,9 +1,7 @@
-"""Municipal Plaza: the town hall with its clock tower (1940), the post office (1934) and the fire
-headquarters.
+"""Municipal Plaza: the post office (1934) and the fire headquarters, and what these and the town
+hall (cityhall.py) share.
 
-Town hall: a postcard of the 1930s or 1940s (commons.wikimedia.org: Municipal building, Bloomfield,
-N. J. (8425254400).jpg) for the front, a photograph of 17 March 2010 (Bloomfield townhall rodunda
-jeh.jpg) for the tower. Post office: Bloomfield PO jeh.jpg. Fire headquarters: Bloomfield Fire HQ
+Post office: Bloomfield PO jeh.jpg. Fire headquarters: Bloomfield Fire HQ
 south jeh.jpg and west jeh.jpg. Fronts are set straight by their length in the plan; heights are
 from the 2023 scan. UNVERIFIED: the sides and backs that no picture shows, and the walls of the
 round hall beside the town hall.
@@ -16,15 +14,14 @@ import garden
 import letters
 from forms import column, turned
 from looks import material
-from openings import Face, arch, bar, circle, pane, ring_of
-from shapely import affinity
+from openings import Face, bar, circle, pane, ring_of
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
 
 POST_LOW = 36.91
-HALL, POST, FIRE = "1202455691", "786603408", "1202455763"
-IDS = {HALL, POST, FIRE}
+POST, FIRE = "786603408", "1202455763"
+IDS = {POST, FIRE}
 BRICK = material("brick", "#935647")
 TAN = material("brick", "#80584b")  # the fire headquarters
 DARKER = material("brick", "#874536")
@@ -48,7 +45,8 @@ BLUE = ("metal", "trim_24508f", "#24508f")
 CUT = ("", "stone_a59d8c", "#a59d8c")  # letters cut into stone, in their own shadow
 FLAG = {k: ("", "trim_" + c, "#" + c) for k, c in
         (("red", "b22234"), ("white", "f4f4f1"), ("blue", "3c3b6e"))}  # fmt: skip
-MATS = {"cut": CUT, "wall": BRICK, "band": DARKER, "trim": STONE, "white": WHITE, "frame": WHITE,
+MATS = {"cut": CUT, "pale": ("", "trim_8d8a83", "#8d8a83"), "wall": BRICK, "band": DARKER,
+        "trim": STONE, "white": WHITE, "frame": WHITE,
         "glass": GLASS, "bronze": BRONZE, "black": IRON, "red": RED, "step": STEP}  # fmt: skip
 
 FIRE_MATS = {**MATS, "wall": TAN}
@@ -84,10 +82,6 @@ class Site:
         self.m.poly([(*p, self.z(h)) for p in self.rect(s0, s1, d0, d1)], mat)
 
 
-def hall_site(m):
-    return Site(m, (172.24, -532.89), (135.9, -547.56), 36.97)
-
-
 def post_site(m):
     return Site(m, (91.72, -527.46), (131.55, -511.83), POST_LOW)
 
@@ -96,30 +90,8 @@ def fire_site(m):
     return Site(m, (250.57, -524.12), (275.11, -537.45), 37.55)
 
 
-ROUND = [
-    (181.57, -535.0),
-    (182.21, -536.57),
-    (180.0, -541.8),
-    (185.7, -544.01),
-    (187.34, -548.85),
-    (193.47, -551.65),
-    (196.72, -560.92),
-    (223.79, -550.0),
-    (222.82, -547.63),
-    (229.83, -544.8),
-    (225.2, -533.39),
-    (220.63, -535.24),
-    (215.04, -521.49),
-    (201.49, -515.53),
-    (187.76, -521.16),
-]
-REAR = [(148.05, -567.17), (154.78, -583.73), (155.74, -583.33), (159.36, -592.24),
-        (177.15, -585.06), (171.58, -571.38), (157.73, -576.98), (152.94, -565.2)]  # fmt: skip
-
-
 def footprint():
-    h, p, f = hall_site(None), post_site(None), fire_site(None)
-    hall = [h.rect(0, h.len, 0, 22.8), h.rect(8.6, 30.6, -3.6, 0), ROUND, REAR, link(h)]
+    p, f = post_site(None), fire_site(None)
     post = [[(85.56, -489.04), (88.47, -496.4), (80.73, -499.44), (81.52, -501.42),
              (78.96, -502.42), (88.04, -525.41), (90.53, -524.43), (91.72, -527.46),
              (131.55, -511.83), (130.67, -509.62), (132.78, -508.79), (122.54, -482.88),
@@ -127,11 +99,7 @@ def footprint():
     fire = [[(260.31, -506.31), (250.57, -524.12), (275.11, -537.45), (278.73, -530.83),
              (282.27, -532.75), (284.72, -528.28), (281.18, -526.36), (284.86, -519.64)],
             f.rect(12.1, 18.1, -0.5, 0)]  # fmt: skip
-    return unary_union([Polygon(r).buffer(0) for r in [*hall, *post, *fire]]).buffer(0.02)
-
-
-def link(h):
-    return h.rect(-9.8, 0, 5.4, 12.6)
+    return unary_union([Polygon(r).buffer(0) for r in [*post, *fire]]).buffer(0.02)
 
 
 def sash(w, s, half, foot, head, panes=(3, 4), mat="white", depth=0.18, stone="trim", key=True):
@@ -179,247 +147,19 @@ def coping(site, ring, h0, h1, mat=BRICK, cap=STONE, deep=0.35):
         m.poly([(*e, site.z(h0)), (*f, site.z(h0)), (*f, site.z(h1)), (*e, site.z(h1))], mat)
 
 
-# --- the town hall ---------------------------------------------------------------------------
-
-
-def balustrade(site, a, b, h, tall=0.95, posts=2, urns=True):
-    """White balusters between posts, from (s, d) a to b on the height h."""
-    m = site.m
-    p, q = site.at(*a), site.at(*b)
-    long = math.dist(p, q)
-    u = ((q[0] - p[0]) / long, (q[1] - p[1]) / long)
-    pt = lambda t: (p[0] + u[0] * t, p[1] + u[1] * t)  # noqa: E731
-    z = site.z(h)
-    m.box(pt(long / 2), u, (long / 2, 0.11), z, z + 0.14, WHITE)
-    m.box(pt(long / 2), u, (long / 2, 0.12), z + tall - 0.14, z + tall, WHITE, True)
-    for k in range(posts):
-        c = pt(long * k / (posts - 1))
-        m.box(c, u, (0.2, 0.2), z, z + tall + 0.08, WHITE)
-        if urns:
-            r = [(0.06, 0.08), (0.1, 0.2), (0.19, 0.42), (0.17, 0.58), (0.08, 0.64), (0.1, 0.7),
-                 (0.0, 0.86)]  # fmt: skip
-            turned(m, c, [(x, z + tall + y) for x, y in r], WHITE, 8)
-    n = round(long / 0.24)
-    for k in range(1, n):
-        m.box(pt(long * k / n), u, (0.045, 0.045), z + 0.14, z + tall - 0.14, WHITE, top=False)
-
-
-def hall_front(site):
-    z, f = site.z, site.len
-    side, floor, top = 9.0, 1.3, 11.0
-    for s0, s1 in ((0.0, side), (f - side, f)):
-        w = site.face((s0, 0), (s1, 0))
-        holes = []
-        for s in (2.75, 6.35) if s0 == 0 else (side - 6.35, side - 2.75):
-            holes.append(sash(w, s, 0.62, z(6.3), z(8.45)))
-            holes.append(sash(w, s, 0.62, z(1.55), z(3.7)))
-            ring = ring_of(s, z(4.1), 0.85, 1.05).intersection(box(-9, z(4.1), 99, z(99)))
-            w.raised(ring, "band", 0.03)
-            for k in (-1.0, 0.0, 1.0):
-                h = 4.02 if k else 5.05
-                w.slab(s + k * 0.98 - 0.1, s + k * 0.98 + 0.1, z(h), z(h + 0.24), 0.05, "white")
-            for k in range(9):  # the little white railing under the window
-                q = s - 0.6 + 0.15 * k
-                w.slab(q - 0.025, q + 0.025, z(0.55), z(1.35), 0.12, "white", back=0.07)
-            w.slab(s - 0.68, s + 0.68, z(1.35), z(1.43), 0.14, "white")
-        plain(w, z(-0.8), z(top), holes)
-        stripes(w, z(0.5), z(9.2))
-        w.slab(0, side, z(0.2), z(0.45), 0.07, "white")
-        w.slab(-0.05, side + 0.05, z(9.3), z(9.55), 0.12, "white")
-        w.slab(-0.2, side + 0.2, z(9.75), z(10.05), 0.3, "white")
-    for a, b in (((side, 0), (side, 3.2)), ((f - side, 3.2), (f - side, 0))):
-        site.face(a, b).flat(0, 3.2, z(-0.8), z(top), "wall")
-    w = site.face((side, 3.2), (f - side, 3.2))  # behind the columns
-    one = w.len / 5
-    holes = []
-    for k in range(5):
-        s = one * (k + 0.5)
-        holes.append(sash(w, s, 0.6, z(6.0), z(8.0)))
-        if k != 2:
-            holes.append(sash(w, s, 0.6, z(2.0), z(4.2)))
-    s = w.len / 2
-    door = pane(s, 0.95, z(floor), z(4.0))
-    w.surround(door, 0.28, 0.1, "white", z(floor))
-    w.slab(s - 1.5, s + 1.5, z(4.28), z(4.5), 0.4, "white")
-    w.bars(
-        door,
-        [
-            [(s, z(floor)), (s, z(3.4))],
-            [(s - 1, z(3.4)), (s + 1, z(3.4))],
-            [(s - 0.48, z(1.8)), (s - 0.48, z(3.4))],
-            [(s + 0.48, z(1.8)), (s + 0.48, z(3.4))],
-        ],
-        0.1,
-        "white",
-        0.2,
-        0.1,
-    )
-    plain(w, z(-0.8), z(10.0), [*holes, door])
-    site.block(side - 0.4, f - side + 0.4, -0.35, 3.2, -0.8, floor, STEP)
-    for k in range(7):
-        site.block(
-            side + 0.2,
-            f - side - 0.2,
-            -0.35 - 0.36 * (k + 1),
-            -0.35 - 0.36 * k + 0.02,
-            -0.8,
-            floor - 0.18 * (k + 1),
-            STEP,
-        )
-    for k in range(6):
-        s = side + 0.32 + (f - 2 * side - 0.64) * k / 5
-        if k in (0, 5):
-            site.block(s - 0.3, s + 0.3, -0.1, 0.45, floor, 8.6, WHITE)
-        else:
-            column(site.m, site.at(s, 0.15), 0.34, z(floor), z(8.6), WHITE, 16)
-    site.block(side - 0.05, f - side + 0.05, -0.25, 3.2, 8.6, 9.3, WHITE, True)
-    site.block(side - 0.05, f - side + 0.05, -0.5, 3.2, 9.3, 9.6, WHITE, True)
-    balustrade(site, (side + 0.2, -0.1), (f - side - 0.2, -0.1), 9.6, 1.1, 6)
-
-
-def caps(w, inside, line, half, deep):
-    """The white capping of a gable along a line, `deep` thick, with its back on the face inside."""
-    strip = LineString(line).buffer(half, cap_style="flat", join_style="mitre")
-    w.raised(strip, "white", 0.08, -deep)
-    back = affinity.scale(strip, -1, 1, origin=(w.len / 2, 0))
-    inside.sheet(back, "white", deep)
-
-
-def hall_body(site):
-    z, f, m = site.z, site.len, site.m
-    deep, side, top = 22.8, 9.0, 11.0
-    ridge, rm = 13.3, 11.0
-    with m.inferred():
-        for a, b in (((0, deep), (0, 0)), ((f, 0), (f, deep))):
-            w = site.face(a, b)
-            c = rm if b[1] else deep - rm
-            holes = [sash(w, s, 0.62, z(h), z(h + 2.15)) for s in (2.0, 4.6, deep - 4.6, deep - 2.0)
-                     for h in (1.55, 6.3)]  # fmt: skip
-            light = arch(c, 0.6, z(6.6), z(9.0))
-            w.bars(
-                light,
-                [[(c, z(6)), (c, z(9))], [(c - 1, z(7.4)), (c + 1, z(7.4))]],
-                0.05,
-                "white",
-                0.18,
-            )
-            w.surround(light, 0.14, 0.05, "white")
-            gable = [(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(top)), (c + 5.0, z(top)),
-                     (c + 1.4, z(13.6)), (c + 1.0, z(15.2)), (c - 1.0, z(15.2)), (c - 1.4, z(13.6)),
-                     (c - 5.0, z(top)), (0, z(top))]  # fmt: skip
-            w.skin(gable, [*holes, light], depth=0.18)
-            lo, hi = c - 6.8, c + 6.8  # what stands over the roofs inside
-            line = [(min(max(s, lo), hi), h) for s, h in gable[2:]]
-            back = Polygon([(lo, z(9.5)), (hi, z(9.5)), *line])
-            inside = site.face(b, a)
-            inside.sheet(affinity.scale(back, -1, 1, origin=(w.len / 2, 0)), "wall", 0.45)
-            caps(w, inside, gable[3:9], 0.1, 0.5)
-            w.slab(-0.05, w.len + 0.05, z(9.3), z(9.55), 0.12, "white")
-            w.slab(-0.2, w.len + 0.2, z(9.75), z(10.05), 0.3, "white")
-            stripes(w, z(0.5), z(9.2))
-        w = site.face((f, deep), (0, deep))
-        n = 10
-        holes = [sash(w, w.len * (k + 0.5) / n, 0.62, z(h), z(h + 2.15)) for k in range(n)
-                 for h in (1.55, 6.3)]  # fmt: skip
-        plain(w, z(-0.8), z(top), holes)
-    for s0, s1, h in ((0.45, side, 12.6), (side, f - side, ridge), (f - side, f - 0.45, 12.6)):
-        e = 10.0 if h == ridge else 10.4
-        half = 6.8 if h == ridge else 4.6
-        for k in (-1, 1):
-            q = [(*site.at(s0, rm + k * half), z(e)), (*site.at(s1, rm + k * half), z(e)),
-                 (*site.at(s1, rm), z(h)), (*site.at(s0, rm), z(h))]  # fmt: skip
-            m.poly(q if k < 0 else q[::-1], SLATE)
-    for s, k in ((side, 1), (f - side, -1)):  # the brick gables with chimneys over the inner walls
-        for a, b in (((s, 17.8), (s, 4.2)), ((s + k * 0.4, 4.2), (s + k * 0.4, 17.8))):
-            w = site.face(a, b) if k > 0 else site.face(b, a)
-            line = [(0, z(9.5)), (13.6, z(9.5)), (13.6, z(10.4)), (7.9, z(13.7)), (7.8, z(15.4)),
-                    (5.8, z(15.4)), (5.7, z(13.7)), (0, z(10.4))]  # fmt: skip
-            w.sheet(Polygon(line), "wall")
-        w = site.face((s, 17.8), (s, 4.2)) if k > 0 else site.face((s, 4.2), (s, 17.8))
-        line = [(0, z(10.4)), (5.7, z(13.7)), (5.8, z(15.4)), (7.8, z(15.4)), (7.9, z(13.7)),
-                (13.6, z(10.4))]  # fmt: skip
-        caps(w, Face(m, w.at(w.len, 0, 0)[:2], w.at(0, 0, 0)[:2], MATS), line, 0.09, 0.48)
-    site.lid(0.3, f - 0.3, 0.3, deep - 0.3, 10.0, PALE)
-    coping(site, [(0, 0), (side, 0), (side, 4.2), (0, 4.2)], 10.0, top)
-    coping(site, [(f - side, 0), (f, 0), (f, 4.2), (f - side, 4.2)], 10.0, top)
-    coping(site, [(0, 17.8), (f, 17.8), (f, deep), (0, deep)], 10.0, top)
-
-
-def hall_tower(site):
-    """The clock tower: a brick foot, a balustrade with urns, a stone stage with four dials, an open
-    eight-sided belfry, the gilt dome."""
-    m, z = site.m, site.z
-    s, d = site.len / 2, 11.6
-    c, turn = site.at(s, d), math.atan2(site.u[1], site.u[0])
-    h = 2.6
-    site.block(s - h, s + h, d - h, d + h, 11.0, 14.6, BRICK)
-    for k, (z0, z1) in enumerate(((14.6, 14.8), (14.8, 15.0))):
-        o = h + 0.15 * (k + 1)
-        site.block(s - o, s + o, d - o, d + o, z0, z1, WHITE, True)
-    ring = [(s - h, d - h), (s + h, d - h), (s + h, d + h), (s - h, d + h)]
-    for i in range(4):
-        balustrade(site, ring[i], ring[(i + 1) % 4], 15.0, 0.85, 2)
-    half, cut = 1.95, 0.5  # the stage of the dials: a square with its corners cut
-    out = [
-        (-half + cut, -half),
-        (half - cut, -half),
-        (half, -half + cut),
-        (half, half - cut),
-        (half - cut, half),
-        (-half + cut, half),
-        (-half, half - cut),
-        (-half, -half + cut),
-    ]
-    pts = lambda grow: [site.at(s + a * grow, d + b * grow) for a, b in out]  # noqa: E731
-    stage = [(1.0, 15.0, 18.05), (1.06, 18.05, 18.2), (1.13, 18.2, 18.35), (0.78, 18.35, 18.75)]
-    for grow, z0, z1 in stage:
-        m.prism(pts(grow), z(z0), z(z1), STONE, True)
-    for i in range(4):
-        a, b = (
-            site.at(s + out[2 * i][0], d + out[2 * i][1]),
-            site.at(s + out[2 * i + 1][0], d + out[2 * i + 1][1]),
-        )
-        dial(Face(m, a, b, MATS), z(16.7), "nwse"[i])
-    r = 1.27 / math.cos(math.pi / 8)
-    ring8 = [
-        (
-            c[0] + r * math.cos(turn + math.pi / 8 + math.pi * k / 4),
-            c[1] + r * math.sin(turn + math.pi / 8 + math.pi * k / 4),
-        )
-        for k in range(8)
-    ]
-    for k in range(8):
-        w = Face(m, ring8[k], ring8[(k + 1) % 8], MATS)
-        back = Face(m, ring8[(k + 1) % 8], ring8[k], MATS)
-        hole = arch(w.len / 2, w.len * 0.3, z(18.95), z(20.65), 6)
-        wall = Polygon(pane(w.len / 2, w.len / 2, z(18.75), z(21.05)))
-        w.sheet(wall.difference(Polygon(hole)), "trim")
-        back.sheet(wall.difference(Polygon(hole)), "trim", 0.2)
-        w.rim(Polygon(hole), "trim", -0.2, 0.0)
-        a = turn + math.pi / 8 + math.pi * k / 4  # a scroll at each foot
-        u = (math.cos(a), math.sin(a))
-        m.box((c[0] + u[0] * 1.5, c[1] + u[1] * 1.5), u, (0.16, 0.08), z(18.35), z(18.95), STONE)
-    a0 = turn + math.pi / 8
-    turned(m, c, [(1.25, z(18.75)), (0.0, z(18.76))], STONE, 8, a0)
-    turned(m, c, [(0.0, z(21.0)), (r, z(21.0)), (r + 0.1, z(21.05)), (r + 0.18, z(21.25)),
-                  (r + 0.18, z(21.35)), (r, z(21.4))], STONE, 8, a0)  # fmt: skip
-    turned(m, c, [(1.36, z(21.38)), (1.24, z(21.6)), (1.06, z(22.0)), (0.74, z(22.34)),
-                  (0.44, z(22.44))], GILT, 8, a0)  # fmt: skip
-    turned(m, c, [(0.42, z(22.4)), (0.2, z(22.75)), (0.17, z(22.9)), (0.22, z(22.95)),
-                  (0.08, z(23.05)), (0.09, z(23.15)), (0.13, z(23.3)), (0.0, z(23.65))],
-           STONE, 8, a0)  # fmt: skip
+# --- clock, flag, lamp, ground -----
 
 
 def dial(w, height, name, r=0.86):
     """A white dial with black numbers and hands that turn."""
     m, mid = w.m, w.len / 2
-    w.raised(ring_of(mid, height, r, r + 0.07), "black", 0.06)
+    w.raised(ring_of(mid, height, r, r + 0.035), "bronze", 0.05)
     m.named(f"SW_clock_bloomfield_hall_{name}_dial")
     m.poly([w.at(s, q, 0.03) for s, q in circle(mid, height, r, 24)], WHITE)
     for h in range(1, 13):
         t = math.radians(30 * h)
         at = mid + 0.76 * r * math.sin(t), height + 0.76 * r * math.cos(t) - 0.09
-        letters.write(w, str(h), 0.18, *at, "black", 0.035)
+        letters.write(w, str(h), 0.17, *at, "pale", 0.035, bold=False)
     x, y, up = w.at(mid, height, 0.04)
     centre = [round(x, 4), round(y - 7040.0, 4), round(up, 4)]
     axis = [round(w.n[0], 5), round(w.n[1], 5), 0]
@@ -459,6 +199,21 @@ def flag(m, c, top, turn, long=2.4):
             patch(t, t + 0.013, h, h + 0.022, "white", 0.012)
 
 
+def missing(m, c, top, turn, long=1.9):
+    """The black flag for the missing soldiers on the pole at `c`: its white disc, both sides."""
+    drop, u, v = long / 1.6, (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
+    on = lambda x, h, o: (c[0] + u[0] * x + v[0] * (o + 0.08 * math.sin(2.2 * x)),  # noqa: E731
+                          c[1] + u[1] * x + v[1] * (o + 0.08 * math.sin(2.2 * x)), top - h)
+    for k in range(5):
+        a, b = 0.05 + long * k / 5, 0.05 + long * (k + 1) / 5
+        q = [on(a, drop, 0), on(b, drop, 0), on(b, 0, 0), on(a, 0, 0)]
+        m.poly(q, IRON)
+        m.poly(q[::-1], IRON)
+    for o in (0.03, -0.03):
+        ring = [on(0.05 + x, h, o) for x, h in circle(long / 2, drop / 2, drop * 0.3, 12)]
+        m.poly(ring if o > 0 else ring[::-1], WHITE)
+
+
 def lantern(m, p, foot, tall=2.4):
     """A bronze post with a glass lantern under a cap."""
     top = foot + tall
@@ -473,39 +228,6 @@ def laid(m, p, ring, mat, lift=0.035):
     """A sheet on the ground as it lies."""
     for t in cdt(Polygon(ring).segmentize(2.0)):
         m.poly([(x, y, p.z(x, y) + lift) for x, y in t], mat)
-
-
-def forecourt(site, p):
-    """The plaza before the steps as the 2020 aerial shows it: light concrete, a strip of brick on
-    the axis between two planted squares, the ramp round its small lawn, the walk to the link; the
-    pole on the lawn left of them, a lamp at each end of the steps."""
-    m, z = site.m, site.z
-    beds = [(13.7, 18.1, -11.0, -6.8), (22.2, 26.6, -11.0, -6.8)]
-    whole = Polygon(site.rect(9.4, 31.6, -12.9, -2.8))
-    strip = Polygon(site.rect(18.4, 21.9, -12.9, -2.8))
-    holes = unary_union([Polygon(site.rect(*b)) for b in beds])
-    for part, mat in ((whole.difference(holes.union(strip)), PAVED), (strip, BRICKWAY)):
-        for t in cdt(part.segmentize(2.0)):
-            m.poly([(x, y, p.z(x, y) + 0.04) for x, y in t], mat)
-    laid(m, p, site.rect(-6.6, -5.1, -12.5, 5.4), PAVED)
-    for s0, s1, d0, d1 in beds:
-        garden.bed(m, site.rect(s0, s1, d0, d1), p.z, 0.05)
-    with m.inferred():  # what grows in the beds, the ramp's height, the lamps' pattern
-        for s0, _, d0, _ in beds:
-            for i in range(3):
-                for j in range(3):
-                    q = site.at(s0 + 0.8 + 1.4 * i, d0 + 0.75 + 1.35 * j)
-                    garden.bush(m, q, p.z(*q), 0.5, 0.6 + 0.12 * ((i + j) % 2))
-        way = [(9.4, -9.3), (4.0, -9.3), (4.0, -1.6), (9.2, -1.6)]
-        ramp(site, p, way, 0.7, 1.3)
-        for s in (8.6, site.len - 8.6):
-            q = site.at(s, -3.5)
-            lantern(m, q, p.z(*q) - 0.05, 3.0)
-        c = site.at(1.7, -7.1)
-        g = p.z(*c)
-        turned(m, c, [(0.55, g - 0.3), (0.3, g + 0.4), (0.1, g + 0.6), (0.05, z(12)),
-                      (0.0, z(12.1))], WHITE, 10)  # fmt: skip
-        flag(m, c, z(11.8), math.radians(35))
 
 
 def ramp(site, p, way, half, rise, low=0.03):
@@ -541,26 +263,6 @@ def ramp(site, p, way, half, rise, low=0.03):
                 t = k / n
                 x, y, g = q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t, h0 + (h1 - h0) * t
                 m.box((x, y), site.u, (0.025, 0.025), g - 0.02, g + 0.95, IRON)
-
-
-def annexes(site):
-    """The round hall, the link to it and the rear wing: plain brick with a stone band."""
-    m, z = site.m, site.z
-    with m.inferred():
-        for ring, top, roof in ((ROUND, 7.6, FLAT), (REAR, 11.9, PALE), (link(site), 4.6, PALE)):
-            ring = ring if Polygon(ring).exterior.is_ccw else ring[::-1]
-            for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
-                w = Face(m, a, b, MATS)
-                n = int(w.len / 3.4)
-                holes = [sash(w, w.len * (k + 0.5) / n, 0.7, z(h), z(h + 1.7), (2, 2), "bronze")
-                         for k in range(n) for h in (1.3, 4.6, 8.4) if h + 2.2 < top]  # fmt: skip
-                plain(w, z(-0.8), z(top), holes)
-                w.slab(0, w.len, z(top - 0.35), z(top), 0.1, "trim")
-                for t in cdt(Polygon(ring)):
-                    m.poly([(*p, z(top - 0.02)) for p in t], roof)
-        c = (201.3, -537.5)  # the round hall's low roof of slates
-        turned(m, c, [(18.0, z(7.6)), (0.6, z(9.4)), (0.0, z(9.4))], FLAT, 8, math.radians(22))
-        turned(m, c, [(1.0, z(9.3)), (0.9, z(9.8)), (0.0, z(10.3))], WHITE, 12)
 
 
 # --- the post office -------------------------------------------------------------------------
@@ -865,18 +567,7 @@ def fireman(m, site):
         m.box(site.at(17.9 + k, -3.45), site.u, (0.07, 0.09), g + 1.15, g + 1.85, STONE)
 
 
-def hall(m, p):
-    """The town hall with its tower, the round hall beside it and the flag."""
-    site = hall_site(m)
-    hall_front(site)
-    hall_body(site)
-    hall_tower(site)
-    annexes(site)
-    forecourt(site, p)
-
-
 def build(m, p):
-    hall(m, p)
     post(m, p)
     fire(m)
     apron(m, p)

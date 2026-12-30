@@ -929,15 +929,15 @@
   "front": "n",
   "wall": [
    "stucco",
-   "#e3d9bd"
+   "#cfac74"
   ],
-  "trim": "#5b2c26",
-  "frame": "#4a2f28",
-  "door": "#5b3426",
-  "roof": "#84817f",
+  "trim": "#4a3226",
+  "frame": "#3f2c22",
+  "door": "#8c2327",
+  "roof": "#7d7a77",
   "timbers": {
    "from": 2,
-   "color": "#5b2c26"
+   "color": "#4a3226"
   },
   "bargeboard": true,
   "panes": [
@@ -985,7 +985,23 @@
     0.38
    ]
   ],
-  "chimneys": [],
+  "chimneys": [
+   [
+    15.5,
+    2.75,
+    11.6
+   ],
+   [
+    11.25,
+    7.5,
+    12.4
+   ],
+   [
+    7.25,
+    12.5,
+    11.4
+   ]
+  ],
   "dormers": [
    [
     9,
@@ -995,42 +1011,6 @@
     "n",
     9.2
    ]
-  ],
-  "towers": [
-   {
-    "side": "front",
-    "at": 0.39,
-    "out": 0.15,
-    "wide": 0.69,
-    "shape": "square",
-    "high": 11.4,
-    "roof": "flat",
-    "windows": "small",
-    "wall": [
-     "fieldstone",
-     "#8f877a"
-    ],
-    "colors": {
-     "trim": "#cfc3ab"
-    }
-   },
-   {
-    "side": "front",
-    "at": 0.443,
-    "out": 0.15,
-    "wide": 0.69,
-    "shape": "square",
-    "high": 11.4,
-    "roof": "flat",
-    "windows": "small",
-    "wall": [
-     "fieldstone",
-     "#8f877a"
-    ],
-    "colors": {
-     "trim": "#cfc3ab"
-    }
-   }
   ],
   "windows": {
    "front": {
@@ -1091,7 +1071,13 @@
     "deep": 1.2,
     "hood": true
    }
-  ]
+  ],
+  "walls": {
+   "1": [
+    "fieldstone",
+    "#a08f7b"
+   ]
+  }
  },
  "s-260_289": {
   "unverified": [

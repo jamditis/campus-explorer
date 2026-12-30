@@ -1020,9 +1020,13 @@ def court(s):
             c, d = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), math.dist(a, b)
             if d < 0.05 or footprint().contains(Point(c)):
                 continue
-            z = p.z(*c)
-            u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
-            m.box(c, u, (d / 2 + 0.02, 0.08), z - 0.2, z + 0.16, PALE)
+            n = ((b[1] - a[1]) / d * 0.08, -(b[0] - a[0]) / d * 0.08)
+            r = [(e[0] + k * n[0], e[1] + k * n[1]) for e, k in ((a, 1), (b, 1), (b, -1), (a, -1))]
+            top = [(*e, p.z(*o) + 0.16) for e, o in zip(r, (a, b, b, a), strict=True)]
+            m.poly(top, PALE)
+            for i in range(4):
+                e, g = top[i], top[(i + 1) % 4]
+                m.poly([(*e[:2], e[2] - 0.4), (*g[:2], g[2] - 0.4), g, e], PALE)
     # play squares before the arches, two by six
     at, u = (-489.4, 463.6), (0.594, 0.804)
     v = (-u[1], u[0])
@@ -1127,7 +1131,12 @@ def street_wall(s):
         z = min(p.z(*a), p.z(*b))
         m.box(c, ((b[0] - a[0]) / d, (b[1] - a[1]) / d), (d / 2, 0.14), z - 0.3, z + 0.95, brown)
     stair(m, p, (-396.4, 463.8), (-389.4, 460.6), 2.0)
-    for a, b in (((-388.4, 463.0), (-398.0, 467.4)), ((-384.8, 470.4), (-394.4, 475.4))):
+    lane = [(-381.0, 478.4), (-383.4, 481.6), (-405.0, 491.4), (-403.0, 497.0), (-396.4, 495.0),
+            (-394.2, 492.0), (-380.0, 485.2), (-377.4, 486.6)]  # fmt: skip
+    civic.laid(m, p, lane if LinearRing(lane).is_ccw else lane[::-1], ASPHALT, 0.05)
+    for a, b in (((-381.6, 477.0), (-383.4, 481.4)), ((-383.4, 481.4), (-394.2, 486.4)),
+                 ((-394.2, 486.4), (-405.0, 491.4)), ((-380.0, 485.2), (-394.2, 492.0)),
+                 ((-394.2, 492.0), (-396.2, 494.6))):  # fmt: skip
         n = 4
         for k in range(n):
             e, f = ([a[i] + (b[i] - a[i]) * (k + j) / n for i in (0, 1)] for j in (0, 1))
@@ -1136,8 +1145,8 @@ def street_wall(s):
             low = min(p.z(*e), p.z(*f))
             u = ((f[0] - e[0]) / d, (f[1] - e[1]) / d)
             m.box(c, u, (d / 2 + 0.01, 0.15), low - 0.3, z + 1.5, PALE)
-    c, u = (-389.6, 468.4), (-0.446, -0.895)  # read by who drives down to the street
-    v = (0.895, -0.446)
+    c, u = (-390.0, 487.2), (-0.431, -0.902)  # read by who drives down to the street
+    v = (0.902, -0.431)
     for t in letters.word("STOP", 1.6)[0]:
         pts = [(c[0] + u[0] * a * 0.6 - v[0] * b, c[1] + u[1] * a * 0.6 - v[1] * b) for a, b in t]
         pts = pts if LinearRing(pts).is_ccw else pts[::-1]
