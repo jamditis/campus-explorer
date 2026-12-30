@@ -257,6 +257,27 @@ def solar(m, z, q, u):
     m.poly(ring[::-1], looks.paint("#22272e", "metal"))
 
 
+def flag(m, q, z, u):
+    """The flag in a light wind: thirteen stripes and the blue field, in three folds."""
+    stripes, high, wide = 13, 1.15, 1.9
+    n = (-u[1], u[0])
+
+    def at(a, b):
+        droop, sway = 0.42 * a, 0.12 * math.sin(a * 3.4)
+        return (q[0] + u[0] * (0.06 + a) + n[0] * sway, q[1] + u[1] * (0.06 + a) + n[1] * sway,
+                z - droop + b)  # fmt: skip
+
+    cuts = [0.0, 0.38, 0.76, 1.3, wide]
+    for k in range(stripes):
+        b0, b1 = high * k / stripes, high * (k + 1) / stripes
+        for a, c in zip(cuts, cuts[1:], strict=False):
+            blue = k >= 6 and c <= 0.77
+            mat = looks.paint("#2b3560" if blue else "#a83238" if k % 2 == 0 else "#ecebe7")
+            ring = [at(a, b0), at(c, b0), at(c, b1), at(a, b1)]
+            m.poly(ring, mat)
+            m.poly(ring[::-1], mat)
+
+
 def legacy(m, z, q, look):
     """The black board of the offices behind the car park, a gold mark over a gold word."""
     mats = Colors(back=looks.paint("#1d1f21"))
