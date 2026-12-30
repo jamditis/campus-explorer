@@ -14,6 +14,7 @@ import math
 import random
 
 import garden
+import kerbside
 import letters
 from forms import turned
 from openings import Face, arch, bar, pane, pointed, slope
@@ -607,6 +608,9 @@ def yard(m, p):
         for x, y, way in ((125.1, -388.6, 0.5), (128.7, -396.6, 0.5), (105.2, -413.6, -1.9),
                           (112.6, -416.0, -1.9)):  # fmt: skip
             p.props.put("meter_station", x, y, way, 0.3)
+    with m.inferred():  # a lamp with a banner on Washington Street, no pole before the turret
+        kerbside.keep_off(p, (135.8, -412.2, 3.0))
+        kerbside.put(p, "lamp_goose_banner", (119.5, -412.5))
     c, u = (112.4, -365.6), (-0.42, 0.907)  # beside the walk, square to Franklin Street
     g = p.z(*c)
     m.box(c, u, (1.25, 0.32), g - 0.3, g + 0.55, white)

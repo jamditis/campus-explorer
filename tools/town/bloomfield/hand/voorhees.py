@@ -10,6 +10,7 @@ UNVERIFIED: the south side and the back.
 import math
 
 import garden
+import kerbside
 from houseparts import balustrade, barrel, clad, hipped, pitch, porch, stairs, win
 from quad import Frame
 from shapely.ops import unary_union
@@ -79,6 +80,11 @@ def build(m, p):
                        (12.2, 1.15, 2.1), (14.0, 1.0, 1.6)):  # fmt: skip
         spot = f.at(-2.1, n)  # large round yews
         garden.bush(m, spot, p.z(*spot), r, high)
+    with m.inferred():  # UNVERIFIED: the places of the meter and of the pole with its solar panel
+        kerbside.put(p, "meter_station", f.at(-12.0, 9.0))
+        x, y, z = kerbside.pole(m, p, f.at(-12.0, 1.5), high=7.0)
+        m.box((x + 0.2, y - 0.2), (1.0, 0.0), (0.3, 0.3), z + 4.4, z + 4.44,
+              ("metal", "roof_1d2430", "#1d2430"), True)  # fmt: skip
 
 
 def pairs(s, z, wide=0.62, gap=0.84, rise=0.16, shut=True):
