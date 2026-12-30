@@ -1,10 +1,9 @@
 """Houses that the kit builds from their looks (looks/-3_-2.json), each with the one thing that a
-look cannot say: closed blue panels on the upper porch only, a wide flight of steps, steps at the
-left of a porch with the door in its middle, brick piers up to the roof, one brick pier among white
-posts, white lattice under a porch with dark rails at its steps, one arch over a triple window,
-pointed dormers, a ramp, flower boxes. Seen in the street, 2021 to 2026. UNVERIFIED: all sizes; at
-which corner the brick pier stands; on which floor the flower boxes hang; how long the ramp is, from
-which end it comes and the side door that it leads to."""
+look cannot say: closed blue panels on the upper porch only, a wide flight of steps, brick piers up
+to the roof, one brick pier among white posts, white lattice under a porch, one arch over the window
+in a gable, pointed dormers, a ramp, flower boxes, a small gable on a porch, roofs of several
+colours. Seen in the street, 2017 to 2026, and from above in Google Earth, by eye, December 2026.
+UNVERIFIED: all sizes."""
 
 import math
 from pathlib import Path
@@ -17,11 +16,15 @@ from facade import Wall
 from shapely.geometry import Point, Polygon
 
 PANELS, WIDE, PIERS, CORNER = "s-378_-286", "s-463_-187", "s-463_-267", "s-375_-252"
-ASIDE = "s-376_-271"
 LATTICE, ARCH, POINTED = "s-363_-161", "s-418_-234", "s-462_-173"
 RAMP, BOXES = "s-424_-309", "s-419_-262"
-IDS = (ASIDE, PANELS, WIDE, PIERS, CORNER, LATTICE, ARCH, POINTED, RAMP, BOXES)
-SURE = (PANELS, PIERS, WIDE)  # what is made here the notes say in full, but for its size
+GABLET = "s-366_-209"
+LATTICES = (LATTICE, "s-414_-221", "s-408_-183", "s-365_-193", "s-381_-300")
+TONES = {  # roofs of one outline in several colours: (kind, eaves of the part): colour
+    "s-439_-160": {("ridge_x", 2.5): "#8a5646", ("ridge_x", 2.6): "#a9adae"},
+    "s-419_-248": {("hip", 3.7): "#e6e2d6"},
+}
+IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, BOXES, GABLET, *LATTICES, *TONES)
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
 
@@ -32,21 +35,15 @@ class House(houses.House):
         super().set_doors(porches)
         if self.row["id"] == WIDE:  # the steps and the bay before them follow the group's width
             self.groups = [(t, 1.55) for t, _ in self.groups]
-        if self.row["id"] == ASIDE:
-            self.aside(porches)
+        if self.row["id"] == RAMP:  # the ramp's landing and the stairs right of it, one way in
+            lo, hi = self.extent[self.head]
+            t = lo + (hi - lo) * 0.76
+            self.groups = [(t - 1.6, fore.FREE), (t, fore.FREE)]
 
-    def aside(self, porches):
-        """The steps and the walk lie left in the porch, not before the door; none at its piece
-        round the corner."""
-        s = self.head
-        p = max(porches, key=lambda q: fore.OUT[s][0] * q.x1 + fore.OUT[s][1] * q.y1)
-        for q in porches:
-            q.piece = "" if q is p else "side"
-        lo, hi = sorted(self.sign(s) * k for k in ((p.x0, p.x1) if s in "sn" else (p.y0, p.y1)))
-        t, wall = lo + (hi - lo) * 0.17, self.wall_line(self.main, s)
-        self.groups = [(t, fore.FREE)]
-        t *= self.sign(s)
-        self.way = self.xy(*((t, wall) if s in "sn" else (wall, t)))
+    def roof(self, p):
+        tone = TONES.get(self.row["id"], {}).get((p.kind, p.low))
+        with self.painted({"colors": {"roof": tone}} if tone else None):
+            super().roof(p)
 
     def dormer(self, d, spec=None):
         if self.row["id"] == POINTED and spec and spec["side"] == "front":
@@ -117,16 +114,19 @@ def piers(h):
 
 
 def corner(h):
-    """One pier of brick at the right front corner, from the ground to the roof."""
+    """One pier of brick at the right front corner, from the ground to the roof, and a brick foot
+    at the left one."""
     p, open_ = porch_of(h)
     a, b, cuts, _ = open_[h.head]
     q = spot(a, b, h.head, fore.middles(cuts, math.dist(a, b), {})[-1])
     pillar(h, p, q, 0.26, h.ground(*h.xy(*q)) - 0.3)
+    c = h.xy(*spot(a, b, h.head, 0.14))
+    h.m.box(c, h.u, (0.27, 0.27), h.ground(*c) - 0.3, h.low + h.base + 0.02, h.mats["pier"])
 
 
 def lattice(h, step=0.26, wide=0.024):
-    """Crossed white laths before the dark under the porch, in a white frame; dark rails at its
-    steps."""
+    """Crossed white laths before the dark under the porch, in a white frame; on one house dark
+    rails at its steps."""
     _, open_ = porch_of(h)
     top = h.low + h.base - 0.12
     for a, b, *_ in open_.values():
@@ -147,6 +147,8 @@ def lattice(h, step=0.26, wide=0.024):
         w.flat(0, w.len, top - 0.1, top, "trim", 0.03)
         for s in (0.0, w.len - 0.1):
             w.flat(s, s + 0.1, foot, top, "trim", 0.03)
+    if h.row["id"] != LATTICE:
+        return
     a, b, *_ = open_[h.head]
     begin, away = h.sign(h.head) * a[0 if h.head in "sn" else 1], fore.OUT[h.head]
     h.mats = h.mats | {"rail": looks.paint("#3a3b3d", "metal")}
@@ -170,7 +172,7 @@ def wall_at(h, name, at, floor):
 
 
 def over_triple(h, rise=0.62, thick=0.15, n=14):
-    """One flat arch over all three lights of the window in the gable."""
+    """One flat arch over both lights of the window in the gable, a white rail before them."""
     at, _, more = sides.row_of(h.look, "front", "attic")[0]
     w, s, p = wall_at(h, "front", at, 2)
     half = more["w"] / 2 + 0.1
@@ -181,6 +183,12 @@ def over_triple(h, rise=0.62, thick=0.15, n=14):
         h.m.poly([w.at(s + r[0] * a, z + r[1] * c, o), w.at(s + half * a, z + rise * c, o),
                   w.at(s + half * b, z + rise * d, o), w.at(s + r[0] * b, z + r[1] * d, o)],
                  h.mats["trim"])  # fmt: skip
+    foot = z - more["h"] - 0.12
+    for lo, hi in ((0.0, 0.06), (0.5, 0.57)):
+        w.slab(s - half, s + half, foot + lo, foot + hi, 0.1, "trim")
+    for k in range(13):
+        t = s - half + 0.02 + (2 * half - 0.04) * k / 12
+        w.slab(t - 0.02, t + 0.02, foot, foot + 0.5, 0.08, "trim")
 
 
 def pointed(h, d, steep=1.75):
@@ -225,17 +233,18 @@ def pointed(h, d, steep=1.75):
         sides.flat_window(w, w.len / 2, h.low + foot + 0.32, 0.8, 1.15, h.look)
 
 
-def ramp(h, wide=1.05, gap=0.05, long=9.0):
-    """A grey deck with rails along the right side: up from behind to a landing at a side door
-    (before the house the road lies too near)."""
-    at = next(k for k, kind, _ in sides.row_of(h.look, "right", 1) if kind == "door")
-    w, s, _ = wall_at(h, "right", at, 1)
-    top, land, start = h.low + h.base - 0.03, s + 0.9, s + 0.9 + long
+def ramp(h, wide=1.05, gap=0.05, long=7.0):
+    """A grey deck with rails before the porch: from the pavement at the left up to a landing beside
+    the stairs."""
+    a, b, *_ = porch_of(h)[1][h.head]
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+    s = h.groups[0][0] - h.sign(h.head) * a[0 if h.head in "sn" else 1]
+    top, land, start = h.low + h.base - 0.01, s - 0.82, s - 0.82 - long
     deck, rail = looks.paint("#8f918f", "wood"), looks.paint("#a4a6a4", "wood")
     near, far = gap, gap + wide
     foot = h.ground(*w.at(start, 0, (near + far) / 2)[:2]) + 0.02
-    high = lambda t: foot + (top - foot) * min((start - t) / long, 1.0)  # noqa: E731
-    for t, u in ((s - 0.9, land), (land, start)):
+    high = lambda t: foot + (top - foot) * min((t - start) / long, 1.0)  # noqa: E731
+    for t, u in ((start, land), (land, s + 0.78)):
         c, d = high(t), high(u)
         for ring in (
             [(t, c, far), (u, d, far), (u, d, near), (t, c, near)],
@@ -244,17 +253,15 @@ def ramp(h, wide=1.05, gap=0.05, long=9.0):
             [(u, d - 0.22, near), (t, c - 0.22, near), (t, c, near), (u, d, near)],
         ):
             h.m.poly([w.at(*q) for q in ring], deck)
-        for o in (near + 0.04, far - 0.04) if t == land else (far - 0.04,):
+        for o in (near + 0.04, far - 0.04) if t == start else (far - 0.04,):
             bar(h, w, (t, c), (u, d), o, rail)
             n = max(1, round((u - t) / 1.5))
             for k in range(n + 1):
                 q = t + (u - t) * k / n
                 x = w.at(q, 0, o)[:2]
                 h.m.box(x, w.u, (0.045, 0.045), h.ground(*x) - 0.2, high(q) + 0.95, rail)
-    ends = w.at(s - 0.9, 0, 0)[:2], w.at(s - 0.9, 0, far)[:2]
-    e = Wall(h.m, *ends, h.mats | {"deck": deck})
-    e.flat(0, far, top - 0.22, top, "deck")
-    bar(h, e, (near, top), (far, top), -0.04, rail)
+    q = w.at(s, 0, wide / 2 + gap)[:2]  # the landing is closed below
+    h.m.box(q, w.u, (0.78, wide / 2 + 0.08), h.ground(*q) - 0.2, top - 0.02, deck)
 
 
 def bar(h, w, a, b, o, mat):
@@ -271,18 +278,37 @@ def bar(h, w, a, b, o, mat):
 
 
 def boxes(h):
-    """A red flower box under each of the two sashes of the upper floor."""
-    red = looks.paint("#b23a34", "wood")
-    for at, kind, more in sides.row_of(h.look, "front", 2):
-        w, s, p = wall_at(h, "front", at, 2)
+    """An orange-red flower box under each of the two sashes left of the porch."""
+    red = looks.paint("#c24a2e", "wood")
+    for at, kind, more in sides.row_of(h.look, "front", 1):
+        if kind == "door":
+            continue
+        w, s, _ = wall_at(h, "front", at, 1)
         wide, _, sill, _ = sides.size(kind, more)
         w.mats = w.mats | {"box": red}
-        z = h.low + h.base + h.storey(p) + sill - 0.12
+        z = h.low + h.base + sill - 0.12
         w.slab(s - wide / 2 - 0.1, s + wide / 2 + 0.1, z - 0.26, z, 0.26, "box")
 
 
-MADE = {PANELS: panels, PIERS: piers, CORNER: corner, LATTICE: lattice, ARCH: over_triple,
-        RAMP: ramp, BOXES: boxes}  # fmt: skip
+def gablet(h, half=1.35, rise=0.85):
+    """A small gable on the roof of the porch, over the way in."""
+    p, s, t = porch_of(h)[0], h.head, h.groups[0][0]
+    out, k = fore.OUT[s], 0 if s in "sn" else 1
+    edge = h.face_of(p, s) + (out[0] + out[1]) * 0.06
+    back = h.face_of(p, BACK[s])
+    at = lambda q, d, z: (*((h.sign(s) * q, d) if k == 0 else (d, h.sign(s) * q)), z)  # noqa: E731
+    z = p.low + 0.02
+    left, right, peak = (t - half, z), (t + half, z), (t, z + rise)
+    way = (*out, 0)
+    h.face(fore.outward([at(q, edge, e) for q, e in (left, right, peak)], way), "trim")
+    for (q, e), turn in ((left, -1), (right, 1)):
+        side = (turn * h.sign(s), 0, 1) if k == 0 else (0, turn * h.sign(s), 1)
+        ring = [at(q, edge, e), at(t, edge, z + rise), at(t, back, z + rise), at(q, back, e)]
+        h.face(fore.outward(ring, side), "roof")
+
+
+MADE = {PANELS: panels, PIERS: piers, CORNER: corner, ARCH: over_triple, RAMP: ramp, BOXES: boxes,
+        GABLET: gablet} | dict.fromkeys(LATTICES, lattice)  # fmt: skip
 
 
 def build(m, p):
@@ -296,10 +322,7 @@ def build(m, p):
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(detail)
         if detail and b["id"] in MADE:
-            with m.inferred(lambda mat, k=b["id"]: k not in SURE):
-                MADE[b["id"]](h)
+            MADE[b["id"]](h)
         if h.doorway:
-            if b["id"] == ASIDE:  # the walk begins at the steps
-                h.doorway = [*h.doorway[:2], h.way]
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts
