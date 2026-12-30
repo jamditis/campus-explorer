@@ -124,5 +124,9 @@
  {"name": "royal_front", "away": "bloomfield", "mode": "walk", "ground": [-85, 7262], "camera": [-85, 1.65, 7262], "target": [-120, 9.5, 7272], "fov": 68},
  {"name": "sixpoints_farrand", "away": "bloomfield", "mode": "walk", "ground": [-171, 7243], "camera": [-171, 1.65, 7243], "target": [-215, 6, 7255], "fov": 68},
  {"name": "washington110", "away": "bloomfield", "mode": "walk", "ground": [-203, 7490], "camera": [-203, 1.65, 7490], "target": [-240, 7, 7530], "fov": 68},
- {"name": "theatre", "away": "bloomfield", "mode": "walk", "ground": [16, 7447], "camera": [16, 1.65, 7447], "target": [0, 5, 7464], "fov": 68}
+ {"name": "theatre", "away": "bloomfield", "mode": "walk", "ground": [16, 7447], "camera": [16, 1.65, 7447], "target": [0, 5, 7464], "fov": 68},
+ {"name": "park_avenue", "away": "bloomfield", "mode": "walk", "camera": [-83, 1.7, 6792], "target": [-120, 4, 6850], "ground": [-83, 6792]},
+ {"name": "beach_street", "away": "bloomfield", "mode": "walk", "camera": [250, 1.7, 6800], "target": [215, 4, 6850], "ground": [250, 6800]},
+ {"name": "state_street_east", "away": "bloomfield", "mode": "walk", "camera": [389, 1.7, 7036], "target": [430, 4, 6980], "ground": [389, 7036]},
+ {"name": "avenue_west", "away": "bloomfield", "mode": "walk", "camera": [-270, 1.7, 7129], "target": [-230, 4, 7060], "ground": [-270, 7129]}
 ]
