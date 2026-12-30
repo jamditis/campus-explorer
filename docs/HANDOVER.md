@@ -67,8 +67,8 @@ in every merge.
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
-     Open: the triangular park at (-160, -90) with its brick shelter and flagpoles, the brick plaza at the six corners,
-     hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     The park at State Street and the tall sign at the six corners are drawn by hand (`streetpark.py`).
+     Open: the brick plaza with its curved wall at the six corners, hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
