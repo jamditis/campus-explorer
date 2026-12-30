@@ -217,6 +217,9 @@ def slates(w, eave, top, ends, dormers):
         foot = max(head - 0.46, eave + 0.12)
         lean = lambda z, j=j: -INSET * (z - eave - 0.1) / tall + 0.022 + 0.0015 * j  # noqa: E731
         out = 0.022 + 0.0015 * j
+        short = min(1.0, (head - foot) / 0.3)  # the lowest row, where the slope ends
+        if short < 0.1:
+            continue
         for k in range(-3, math.ceil(w.len / wide) + 3):
             s = (k + 0.5 * (j % 2)) * wide
             mid = s + wide / 2
@@ -226,7 +229,7 @@ def slates(w, eave, top, ends, dormers):
                 ends_ = [(0.0, 0.2), (0.5, 0.0), (1.0, 0.2)]
             else:
                 ends_ = [(0.0, 0.16), (0.28, 0.0), (0.72, 0.0), (1.0, 0.16)]
-            pts = [(s + 0.01 + (wide - 0.02) * x, foot + y) for x, y in ends_]
+            pts = [(s + 0.01 + (wide - 0.02) * x, foot + y * short) for x, y in ends_]
             pts += [(s + wide - 0.01, head), (s + 0.01, head)]
             # cut where the next slope begins
             pts = cut(pts, lambda x, z, out=out: x - (hip(e0, z, out) if e0 else 0.0))

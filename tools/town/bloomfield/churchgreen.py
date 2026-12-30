@@ -414,7 +414,7 @@ def hall(m):
     """The parish house: the stone hall with its cross gable, then two storeys of tan brick with a
     cream wing toward the green."""
     w0, e0, s0, n0 = HALL
-    low, mid = LOW - 0.6, 34.4
+    low, mid = LOW - 0.6, (s0 + n0) / 2
     stone, tan = (8.1, 12.7), (7.0, 12.1)  # eave and ridge
     # the stone hall
     w = face(m, (SPLIT, n0), (w0, n0))
