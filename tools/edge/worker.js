@@ -4,6 +4,8 @@ const PAGES = 'https://jamditis.github.io', ROOT = '/campus-explorer', HOME = 'r
 const YEAR = 'public, max-age=31536000, immutable';
 const HASHED = /^\/models\/main\/(tex|geo)\//; // names with a hash of what is in them (sw.js)
 
+const MODEL = /\.(glb|bin)$/; // GitHub sends them packed, half the size; Cloudflare does not on its own
+
 const hex = buffer => [...new Uint8Array(buffer)].map(b => b.toString(16).padStart(2, '0')).join('');
 
 /** An answer of GitHub Pages without the headers that speak of its own servers. */
@@ -32,18 +34,26 @@ export default {
     const out = clean(res, res.ok || res.status === 304 ? 'public, max-age=60' : 'no-store');
     // no-transform: Cloudflare else writes its analytics script into a page, and the site has none (SECURITY.md)
     if (/^text\/html/.test(res.headers.get('Content-Type') ?? '')) out.append('Cache-Control', 'no-transform');
+    if (res.status === 200 && MODEL.test(url.pathname)) out.set('Content-Encoding', 'gzip'); // the runtime packs it on the way
     return new Response(res.body, { status: res.status, headers: out });
   },
 };
 
-/** A file that never changes under its name. One whose content is not what `v` names (a release half way out) is given, but not kept. */
+/**
+ * A file that never changes under its name. One whose content is not what `v` names (a release half way out) is given, but not kept.
+ * A model is packed here once and kept so; Cloudflare unpacks it for a visitor who asks for it plain.
+ */
 async function forever(request, from, v, ctx) {
-  const key = new Request(request.url, { headers: request.headers }), kept = await caches.default.match(key);
-  if (kept) return request.method === 'HEAD' ? new Response(null, kept) : kept;
+  const key = new URL(request.url); key.searchParams.set('packed', '2');
+  const kept = await caches.default.match(new Request(key));
+  if (kept) return request.method === 'HEAD' ? new Response(null, kept) : new Response(kept.body, { headers: kept.headers, encodeBody: 'manual' });
   const res = await fetch(from, { redirect: 'manual', cf: { cacheTtl: 0 } });
   if (res.status !== 200) return new Response(null, { status: res.status < 400 ? 404 : res.status, headers: { 'Cache-Control': 'no-store' } });
-  const body = await res.arrayBuffer(), good = !v || hex(await crypto.subtle.digest('SHA-256', body)).startsWith(v);
-  const answer = new Response(body, { headers: clean(res, good ? YEAR : 'no-store') });
-  if (good) ctx.waitUntil(caches.default.put(new Request(request.url), answer.clone()));
-  return request.method === 'HEAD' ? new Response(null, answer) : answer;
+  const plain = await res.arrayBuffer(), good = !v || hex(await crypto.subtle.digest('SHA-256', plain)).startsWith(v);
+  const headers = clean(res, good ? YEAR : 'no-store'), packed = MODEL.test(new URL(from).pathname);
+  if (packed) headers.set('Content-Encoding', 'gzip');
+  const body = packed ? await new Response(new Blob([plain]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer() : plain;
+  const answer = () => new Response(body, { headers, encodeBody: 'manual' });
+  if (good) ctx.waitUntil(caches.default.put(new Request(key), answer()));
+  return request.method === 'HEAD' ? new Response(null, answer()) : answer();
 }

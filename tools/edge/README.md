@@ -9,6 +9,8 @@
 
 The site at `jamditis.github.io/campus-explorer` stays as it is. A release needs nothing here: it goes to GitHub Pages, and the worker finds it there.
 
+Each request runs the worker. The free plan of Cloudflare stops at 100,000 a day for the whole account, a few hundred first visits; the maintainer's account is on the paid plan (10 million a month).
+
 ## Deploy
 
 Only when `worker.js` changes, from a machine of the maintainer with his token in `CLOUDFLARE_API_TOKEN`:
