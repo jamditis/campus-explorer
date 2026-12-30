@@ -4728,13 +4728,14 @@
  },
  "s222_-384": {
   "unverified": [
-   "windows",
+   "base",
    "door",
-   "base"
+   "parts",
+   "windows"
   ],
   "front": "sw",
   "year": 1950,
-  "storeys": 2,
+  "storeys": 1,
   "base_high": 0.2,
   "parts": [
    [
@@ -4743,7 +4744,7 @@
     -0.3,
     7.2,
     "ridge_x",
-    5.45,
+    3.0,
     0.62
    ]
   ],
@@ -4752,42 +4753,31 @@
    "front": {
     "1": [
      [
-      0.228,
-      "sash"
-     ],
-     [
-      0.5064,
-      "door",
+      0.27,
+      "garage",
       {
-       "light": 0.6
+       "w": 2.7,
+       "h": 2.4
       }
      ],
      [
-      0.7875,
-      "sash"
-     ]
-    ],
-    "2": [
-     [
-      0.228,
-      "sash"
-     ],
-     [
-      0.7875,
-      "sash"
+      0.73,
+      "garage",
+      {
+       "w": 2.7,
+       "h": 2.4
+      }
      ]
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3
+    "1": []
    },
    "right": {
-    "1": 2
+    "1": []
    },
    "back": {
-    "1": 1,
-    "2": 1
+    "1": []
    }
   },
   "porches": [
@@ -4798,12 +4788,12 @@
   "dormers": [],
   "wall": [
    "siding",
-   "#dcc98f"
+   "#dfe4e5"
   ],
   "trim": "#eceae2",
   "door": "#4a372c",
   "roof": "#5e5f62",
-  "garage": "#e9e2cc",
+  "garage": "#d3d9db",
   "src": [
    "https://unearththevoyage.com/the-cozy-new-jersey-dinner-spot-where-steak-lovers-and-seafood-fans-both-win/",
    "seen in the street and from the air, view of 2025",

@@ -2360,11 +2360,11 @@
  "s179_-30": {
   "wall": [
    "block",
-   "#aaa79d"
+   "#b9b8b2"
   ],
   "base": [
    "block",
-   "#aaa79d"
+   "#b9b8b2"
   ],
   "parts": [
    [
@@ -2441,7 +2441,15 @@
     "attic": []
    },
    "right": {
-    "1": [],
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ],
     "attic": []
    },
    "left": {
@@ -2462,7 +2470,15 @@
   "chimneys": [],
   "trim": "#d6d2c6",
   "garage": "#cfcbc0",
-  "unverified": true
+  "unverified": [
+   "windows",
+   "trim",
+   "garage"
+  ],
+  "roof": "#4a4b4c",
+  "src": [
+   "seen from the air, view of 2025"
+  ]
  },
  "s200_-32": {
   "wall": [

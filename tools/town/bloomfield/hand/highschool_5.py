@@ -6,11 +6,12 @@ curved, one at each end, each with a tower of glass.
 The front of 1911: National Register nomination of Bloomfield Green, photograph of 1977. Outlines
 and heights: the 2023 scan and the 2020 aerial. The forecourt: the 2020 aerial. The colours, the
 windows, the entrance under the red letters, the glass and what stands before the walls are as seen
-by eye in October 2026 (State Street's south end: 2018 to 2021), the walls on Park Avenue, the red
-container, the gate and the south addition on Broad Street in December 2026: limestone in courses,
-a tall wall of glass at its north corner, the entrance between square piers under the red name, a
-second strip of glass, and a blind end. UNVERIFIED: every size of a window, a panel or a sign, the
-places along the south curve (within 3 m), and the inner court."""
+by eye in October 2026. Seen in December 2026: the doors, the shutters and the arched window on
+State Street, the walls on Park Avenue, the red container, the gate and the south addition on Broad
+Street: limestone in courses, a tall wall of glass at its north corner, the entrance between square
+piers under the red name, a second strip of glass, and a blind end. UNVERIFIED: every
+size of a window, a panel or a sign, the places along the south curve (within 3 m), and the inner
+court."""
 
 import json
 import math
@@ -589,9 +590,12 @@ def yard(m, p):
         m.box((a, b), way, (0.04, 0.04), g, g + 2.05, post)
 
 
+SHUTTERS = (4, 5)  # the bays of the south wing with a roller shutter
+
+
 def statestreet(m, p, low):
     """The old walls of State Street: the gymnasium wing with its brick piers and high windows, the
-    ground floor's shutters, the red door."""
+    ground floor's grey doors and shutters, the banded hall beside it."""
     ring = BODIES["hallssouth"][0]
     w = wall(m, ring[-1], ring[0])
     n, foot = 9, low - 1.2
@@ -602,9 +606,16 @@ def statestreet(m, p, low):
         s = 0.45 + (w.len - 0.9) * (k + 0.5) / n
         glazed(w, s - 1.35, s + 1.35, low + 3.7, low + 6.7, 3, 3)
         w.slab(s - 1.5, s + 1.5, low + 3.5, low + 3.7, 0.12, "stone")
-        if k in (1, 4, 7):
-            doors(w, s, p.z(*w.at(s, 0, 1)[:2]), 2, 2.2, "door", False)
-    fence(m, p)
+        z = p.z(*w.at(s, 0, 1)[:2])
+        if k in (1, 7):
+            doors(w, s, max(low, z) if k == 1 else z, 2, 2.2, "door", False)
+        if k in SHUTTERS:
+            w.slab(s - 1.5, s + 1.5, z, z + 2.7, 0.04, "steel")
+            for j in range(8):
+                w.slab(s - 1.5, s + 1.5, z + 0.3 + 0.3 * j, z + 0.33 + 0.3 * j, 0.07, "dark")
+            for v in (-1.7, 1.7):
+                m.box(w.at(s + v, 0, 0.6)[:2], (1, 0), (0.08, 0.08), z - 0.1, z + 1.05,
+                      DRESS["yellow"])  # fmt: skip
     ring = BODIES["pylon"][0]
     for a, b in zip(ring, ring[1:], strict=False):
         w = wall(m, a, b)
@@ -613,47 +624,102 @@ def statestreet(m, p, low):
             w.slab(0.2 + 0.6 * k, 0.5 + 0.6 * k, low + 11.6, low + 12.1, 0.13, "stone")
     w = wall(m, (-49.5, 272.2), (-52.0, 246.0))  # over the wing's roof
     glazed(w, 9.0, 11.2, low + 8.0, low + 11.2, 2, 3)
-    ring = BODIES["hallswest"][0]  # banded brick, two shutters
+    ring = BODIES["hallswest"][0]  # banded brick up to both sides of the arched window
     w = wall(m, ring[1], ring[2])
-    z = p.z(-61, 295) + 0.02
     for k in range(7):
-        w.slab(0, w.len, low + 0.4 + 0.95 * k, low + 0.55 + 0.95 * k, 0.05, "tan")
-    for s in (4.6, 10.6):
-        w.slab(s - 1.7, s + 1.7, z, z + 3.2, 0.04, "steel")
-        for k in range(9):
-            w.slab(s - 1.7, s + 1.7, z + 0.3 + 0.34 * k, z + 0.33 + 0.34 * k, 0.07, "dark")
-        for v in (-2.0, 2.0):
-            q = w.at(s + v, 0, 0.5)[:2]
-            m.box(q, (1, 0), (0.08, 0.08), z - 0.1, z + 1.05, DRESS["yellow"])
-    for s in (7.4, 13.8):  # waste containers
-        q = w.at(s, 0, 1.0)[:2]
-        m.box(q, (w.at(1, 0)[0] - w.at(0, 0)[0], w.at(1, 0)[1] - w.at(0, 0)[1]), (0.95, 0.65), z,
-              z + 1.35, DRESS["green"])  # fmt: skip
-    ring = BODIES["corner"][0]
+        for s0, s1 in ((0, w.len / 2 - 2.3), (w.len / 2 + 2.3, w.len)):
+            w.slab(s0, s1, low + 0.4 + 0.95 * k, low + 0.55 + 0.95 * k, 0.05, "tan")
+    ring = BODIES["corner"][0]  # the lamp over the red door
     w = wall(m, ring[3], ring[0])
-    z = p.z(*w.at(w.len / 2, 0, 1)[:2])
-    doors(w, w.len / 2, z, 1, 2.3, "reddoor", False)
-    w.slab(w.len / 2 - 0.12, w.len / 2 + 0.12, z + 2.6, z + 2.9, 0.3, "dark")
-    ring = BODIES["wings"][0]
-    w = wall(m, ring[-1], ring[0])
-    for s in (8.0, 21.0, 34.0):
-        doors(w, s, p.z(*w.at(s, 0, 1)[:2]), 2, 2.4)
+    w.slab(w.len / 2 - 0.12, w.len / 2 + 0.12, low + 2.6, low + 2.9, 0.3, "dark")
     for k in range(4):  # red tables and white chairs on the wide paving
-        c = (-52.6 - 0.12 * k + 1.0, 325.0 + 7.0 * k)
+        c = (-52.6 - 0.12 * k + 1.0, 328.5 + 6.0 * k)
         if p.props and p.props.clear(*c, 1.0):
             table(m, p, (c[0] - 1.2, c[1]), RED)
 
 
-def fence(m, p):
-    """A fence with black screens before the south wing."""
-    a, b = (-66.9, 262.0), (-65.4, 280.0)
-    for k in range(9):
-        q0, q1 = (tuple(a[i] + (b[i] - a[i]) * (k + j) / 9 for i in (0, 1)) for j in (0, 1))
-        z0, z1 = p.z(*q0), p.z(*q1)
-        rod(m, (*q0, z0 - 0.1), (*q0, z0 + 1.9), 0.03, STEEL)
-        q = [(*q0, z0 + 0.1), (*q1, z1 + 0.1), (*q1, z1 + 1.8), (*q0, z0 + 1.8)]
-        m.poly(q, DRESS["dark"])
-        m.poly(q[::-1], DRESS["dark"])
+def before_walls(m, p, low):
+    """What stands before the walls on State Street (a note from the street): the landing with its
+    steps and pipe rails at the grey doors, two green containers before the roller shutters, a rail
+    before the tall arched window, two brown benches beside the glazed door, the lawn sign between
+    two brick piers. UNVERIFIED: their places and sizes."""
+    rail, stone = looks.paint("#9a9fa0", "metal"), looks.material("concrete", "#b5afa3")
+    green, lid = looks.paint("#2f5a41", "metal"), looks.paint("#22272a", "metal")
+
+    def along(a, c, s, out):
+        n = math.dist(a, c)
+        u = ((c[0] - a[0]) / n, (c[1] - a[1]) / n)
+        return (a[0] + u[0] * s - u[1] * out, a[1] + u[1] * s + u[0] * out), u
+
+    def pipes(a, c, z0, z1):
+        n = math.dist(a, c)
+        u, mid = ((c[0] - a[0]) / n, (c[1] - a[1]) / n), ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+        for h in (z0 + (z1 - z0) * 0.5, z1):
+            m.box(mid, u, (n / 2, 0.025), h - 0.05, h, rail, bottom=True)
+        for k in range(max(2, round(n / 1.6) + 1)):
+            t = k / max(1, round(n / 1.6))
+            q = (a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t)
+            m.box(q, u, (0.025, 0.025), p.z(*q) - 0.1, z1, rail)
+
+    a, c = (-62.04, 281.01), (-65.89, 244.01)  # the low part in the south, from its north end
+    n = math.dist(a, c)
+    bay = lambda k: 0.45 + (n - 0.9) * (k + 0.5) / 9  # noqa: E731
+    landing = bay(1)
+    q, u = along(a, c, landing, -1.0)
+    g = p.z(*q)
+    if low > g + 0.1:
+        m.box(q, u, (1.7, 0.98), g - 0.2, low + 0.02, stone)
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):  # steps down to the south
+            spot, _ = along(a, c, landing + 1.7 + 0.15 + 0.3 * i, -1.0)
+            m.box(spot, u, (0.15, 0.98), g - 0.2, low - (low - g) * (i + 1) / (k + 1), stone)
+    ends = [along(a, c, landing + s, -1.93)[0] for s in (-1.66, 1.66)]
+    pipes(*ends, low, low + 1.0)
+    for s0 in map(bay, SHUTTERS):
+        q, u = along(a, c, s0, -2.6)
+        g = p.z(*q)
+        m.box(q, u, (0.95, 0.75), g + 0.1, g + 1.35, green, bottom=True)
+        m.box(q, u, (0.98, 0.78), g + 1.35, g + 1.45, lid)
+        for s in (-0.7, 0.7):
+            wheel, _ = along(a, c, s0 + s, -2.6)
+            m.box(wheel, u, (0.09, 0.6), g - 0.05, g + 0.12, lid)
+    a, c = (-58.82, 304.74), (-60.53, 286.9)  # the hall with the arched window
+    pipes(*(along(a, c, 8.95 + s, -1.0)[0] for s in (-3.4, 3.4)), low, low + 1.0)
+    w = Wall(m, a, c, {"bar": looks.paint("#eceae4", "metal")})
+    mid, spring, r = w.len / 2, low + 3.95, 2.05  # the fan of the arched window
+    w.flat(mid - r, mid + r, spring - 0.05, spring + 0.05, "bar", -0.09)
+    sides.ring(w, mid, spring, 0.75, 0.07, "bar", n=12, out=-0.09)
+    for k in range(1, 6):
+        x, y = math.cos(math.pi * k / 6), math.sin(math.pi * k / 6)
+        spoke = [(q * x - e * y, q * y + e * x) for q, e in
+                 ((0.75, -0.03), (r - 0.04, -0.03), (r - 0.04, 0.03), (0.75, 0.03))]  # fmt: skip
+        m.poly([w.at(mid + s, spring + z, -0.09) for s, z in spoke], w.mats["bar"])
+    for a, c, half in (
+        ((-44.2, 360.4), (-49.7, 309.6), 1.9),
+        ((-54.46, 319.2), (-55.42, 309.69), 0.9),
+    ):
+        n = math.dist(a, c)  # steps at the glazed door and at the red one
+        g = p.z(*along(a, c, n / 2, 0.8)[0])
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):
+            q, u = along(a, c, n / 2, (0.9 + 0.3 * (k - 1 - i)) / 2)
+            m.box(q, u, (half, (0.9 + 0.3 * (k - 1 - i)) / 2), g - 0.2,
+                  g + (low + 0.02 - g) * (i + 1) / k, stone)  # fmt: skip
+    a, c = (-44.2, 360.4), (-49.7, 309.6)  # the north block
+    n, brown = math.dist(a, c), looks.paint("#6b4a33")
+    for s in (-3.4, 3.4):
+        q, u = along(a, c, n * 0.5 + s, -1.3)
+        g = p.z(*q)
+        m.box(q, u, (0.75, 0.24), g + 0.36, g + 0.46, brown, bottom=True)
+        for d in (-0.5, 0.5):
+            leg, _ = along(a, c, n * 0.5 + s + d, -1.3)
+            m.box(leg, u, (0.06, 0.2), g - 0.05, g + 0.36, brown)
+    brick, white = looks.material("brick", "#a08f7a"), looks.paint("#e8e6df")
+    for s in (-1.2, 1.2):
+        q, u = along(a, c, n * 0.72 + s, -3.2)
+        m.box(q, u, (0.24, 0.24), p.z(*q) - 0.2, p.z(*q) + 1.5, brick)
+    q, u = along(a, c, n * 0.72, -3.2)
+    m.box(q, u, (0.97, 0.07), p.z(*q) + 0.4, p.z(*q) + 1.35, white, bottom=True)
 
 
 def table(m, p, c, mat):
@@ -863,6 +929,7 @@ def build(m, p):
         northcurve(m, low)
         greathall(m, p, low)
         statestreet(m, p, low)
+        before_walls(m, p, low)
         forecourt(m, p)
         plant(m, low)
     south_wing(m, p, low, BODIES["south"][1])
