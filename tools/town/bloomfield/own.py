@@ -119,6 +119,7 @@ def plaza():
         | grounds.plaza()
         | halls.plaza()
         | hall225.plaza()
+        | sacredheart.plaza()
         | esplanade.plaza()
         | decks
     )
