@@ -80,18 +80,12 @@
     12.5,
     16.2,
     "flat",
-    7.4,
+    6.4,
     0
    ]
   ],
   "dormers": [],
-  "chimneys": [
-   [
-    12.2,
-    0.2,
-    13.5
-   ]
-  ],
+  "chimneys": [],
   "heads": "stone",
   "panes": [
    2,
@@ -103,7 +97,7 @@
    "stucco",
    "#dfe2e2"
   ],
-  "door": "#5a1f22",
+  "door": "#232427",
   "windows": {
    "front": {
     "1": [],
@@ -114,15 +108,12 @@
    "left": {
     "1": [
      [
-      0.93,
-      "door",
-      {
-       "light": 0
-      }
+      0.3,
+      "door"
      ]
     ],
     "2": [],
-    "3": []
+    "3": 3
    },
    "right": {
     "1": [],
@@ -135,12 +126,15 @@
     ]
    },
    "back": {
-    "1": [],
-    "2": 3,
-    "3": 3
+    "1": 2,
+    "2": 2,
+    "3": 2
    }
   },
   "unverified": [
+   "roof",
+   "back",
+   "left",
    "the right side's doors",
    "the right side's upper openings"
   ],
@@ -151,10 +145,8 @@
    "https://www.mapillary.com/app/?pKey=985323998872730",
    "https://www.mapillary.com/app/?pKey=289147139550381",
    "https://www.mapillary.com/app/?pKey=293407785708397",
-   "https://www.mapillary.com/app/?pKey=273297157873918",
-   "seen in the street and from the air, view of 2025"
-  ],
-  "roof": "#4d555e"
+   "https://www.mapillary.com/app/?pKey=273297157873918"
+  ]
  },
  "s57_-340": {
   "wall": [

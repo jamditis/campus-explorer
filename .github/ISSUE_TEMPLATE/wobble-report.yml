@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for spotting it. Screenshots from the [live viewer](https://jamditis.github.io/campus-explorer/) or a render are perfect. Please don't attach photos you don't have the rights to share.
+        Thanks for spotting it. Screenshots from the [live viewer](https://redhawk.world/) or a render are perfect. Please don't attach photos you don't have the rights to share.
   - type: dropdown
     id: campus
     attributes:

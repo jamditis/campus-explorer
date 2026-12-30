@@ -4,7 +4,7 @@ Thanks for helping. There are two ways in.
 
 ## Path A: Report what looks wrong (no code needed)
 
-Open the [live viewer](https://jamditis.github.io/campus-explorer/), find something broken or off, take a screenshot, and file a [wobble or geometry report](https://github.com/jamditis/campus-explorer/issues/new?template=wobble-report.yml). Say where it is (building, lot, path, which side). If you know the real layout from a public source, such as an OSM way, Street View or an official campus map, link it.
+Open the [live viewer](https://redhawk.world/), find something broken or off, take a screenshot, and file a [wobble or geometry report](https://github.com/jamditis/campus-explorer/issues/new?template=wobble-report.yml). Say where it is (building, lot, path, which side). If you know the real layout from a public source, such as an OSM way, Street View or an official campus map, link it.
 
 Want a building, lot or campus added? Use the [area request form](https://github.com/jamditis/campus-explorer/issues/new?template=area-request.yml).
 

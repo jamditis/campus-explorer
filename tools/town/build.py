@@ -144,7 +144,8 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
-    p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
+    street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
+    p.laid = {k: d[k].difference(street) for k in ("pave", "lawn")} | {"road": street}  # for props
     if walks is not None:
         # to the millimetre: edges that nearly lie on each other break the exact overlay
         taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
@@ -661,10 +662,11 @@ def main(folder, out, window=None):
     walks = unary_union([w for _, w in front_walks(p, table, hand)[0]]) if street else None
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
     ground(m, p, holes, ends, hand, walks, where.get("square", 0))
+    p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     if street:
         props.species(p.d, street.MIX)
         p.props = props.Props(p)
-        p.props.ready(road, holes)
+        p.props.ready(p.laid["road"], holes)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
@@ -683,6 +685,9 @@ def main(folder, out, window=None):
         else:
             print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
+    astray = p.props.in_the_road() if p.props else []
+    for kind, x, y in astray:
+        print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
@@ -723,13 +728,16 @@ def main(folder, out, window=None):
         shifted = wide.square(None, None, where["origin"])
         mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free)
+    finish(free, astray)
 
 
-def finish(free):
-    """A town in squares with parts that hang in the air is not done (Newark's wires do hang)."""
+def finish(free, astray):
+    """A town in squares is not done with parts that hang in the air (Newark's wires do hang) or
+    with a pole in the roadway."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
+    if astray:
+        sys.exit(f"{len(astray)} props and trees stand in the road (props.py)")
 
 
 def squared(trees, i, j, cell, origin):
