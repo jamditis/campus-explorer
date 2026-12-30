@@ -2,6 +2,7 @@
 shutters, hipped and gabled roofs with their soffits, hipped dormers, porches with columns or posts,
 balustrades and wooden steps. Places are in a quad.Frame (e along the house, n across)."""
 
+import copy
 import math
 from types import SimpleNamespace
 
@@ -286,10 +287,12 @@ def pitch(f, low, high, n0, n1, roof, trim, thick=0.2):
 
 
 def porch(f, area, floor, eave, posts, mats, ground, steps, rise=0.55, out=0.35, half=0.08,
-          cap=True, ends=True, rail=True, skirt="lattice", brackets=None):  # fmt: skip
+          cap=True, ends=True, rail=True, skirt="lattice", brackets=None,
+          columns=False, piers=None):  # fmt: skip
     """A front porch before the wall at e = `area[1]`. `area`: (front, wall, n0, n1); `posts`: their
     places along n in the front row; `steps`: (n0, n1). Keys of `mats`: post, rail, white, floor,
-    roof, trim, pier, dark."""
+    roof, trim, pier, dark. `ends`: rails at the ends, or (right, left); `columns`: round posts;
+    `piers`: (half their width, top) of brick under the posts; `steps` may be None."""
     e0, e1, n0, n1 = area
     post, white, trim = mats["post"], mats["white"], mats["trim"]
     low = min(ground(*f.at(e0, n0)), ground(*f.at(e0, n1))) - 0.3
@@ -308,8 +311,16 @@ def porch(f, area, floor, eave, posts, mats, ground, steps, rise=0.55, out=0.35,
     row = [(e0 + half + 0.04, n) for n in posts]
     for e, n in row:
         f.solid(e - 0.2, e + 0.2, n - 0.2, n + 0.2, low, floor - 0.3, mats["pier"])
-        f.solid(e - half, e + half, n - half, n + half, floor, eave - 0.1, post)
-        if cap:
+        base = piers[1] if piers else floor
+        if piers:
+            f.solid(e - piers[0], e + piers[0], n - piers[0], n + piers[0], low, base, mats["pier"])
+            f.solid(e - piers[0] - 0.04, e + piers[0] + 0.04, n - piers[0] - 0.04,
+                    n + piers[0] + 0.04, base, base + 0.07, trim, True)  # fmt: skip
+        if columns:
+            pillar(f, (e, n), half, base, eave - 0.3, post)
+        else:
+            f.solid(e - half, e + half, n - half, n + half, base, eave - 0.1, post)
+        if cap and not columns:
             f.solid(
                 e - half * 1.5,
                 e + half * 1.5,
@@ -354,9 +365,10 @@ def porch(f, area, floor, eave, posts, mats, ground, steps, rise=0.55, out=0.35,
     f.face([(a, c, eave), (a, d, eave), t1, t0], mats["roof"], (-1, 0, 1))
     f.face([(a, c, eave), (e1, c, eave), t0], mats["roof"], (0, -1, 1))
     f.face([(a, d, eave), (e1, d, eave), t1], mats["roof"], (0, 1, 1))
+    both = ends if isinstance(ends, tuple) else (ends, ends)
     if rail:
         for p, q in zip(sorted(posts), sorted(posts)[1:], strict=False):
-            if p < sum(steps) / 2 < q:  # beside the steps
+            if steps and p < sum(steps) / 2 < q:  # beside the steps
                 for u, v in ((p, steps[0]), (steps[1], q)):
                     if v - u > 0.3:
                         balustrade(
@@ -366,10 +378,11 @@ def porch(f, area, floor, eave, posts, mats, ground, steps, rise=0.55, out=0.35,
                 balustrade(
                     f, (line, p + half), (line, q - half), floor, floor, mats["rail"], white, 0.14
                 )
-        if ends:
-            for n in (first, last):
+        if any(both):
+            for n in [k for k, on in zip((first, last), both, strict=True) if on]:
                 balustrade(f, (line + half, n), (e1, n), floor, floor, mats["rail"], white, 0.14)
-    stairs(f, (e0, *steps), floor, ground, mats)
+    if steps:
+        stairs(f, (e0, *steps), floor, ground, mats)
 
 
 def stairs(f, place, floor, ground, mats, rails=True, tread=0.3):
@@ -421,3 +434,58 @@ def barrel(f, e0, e1, mid, half, z, rise, roof, trim, thick=0.26, n=14):
         f.face([(e0, a, up(a) - thick), (e0, b, up(b) - thick), (e0, b, up(b)), (e0, a, up(a))],
                trim, (-1, 0, 0))  # fmt: skip
     return lambda q: up(q) - thick
+
+
+def turned(f, quarters):
+    """The same house seen from another side: a frame with the same corner, `quarters` turns to the
+    left. One turn: (e, n) there is (-n, e) here."""
+    out = copy.copy(f)
+    for _ in range(quarters % 4):
+        out.E, out.N = out.N, (-out.E[0], -out.E[1])
+    return out
+
+
+def peaked(f, front, back, sides, z, mats, wins=(), wall="wall", out=0.3, over=0.3, skin=None):
+    """A gabled dormer that looks along -e: its front and back along e, its two `sides` along n,
+    `z` its foot, eaves and ridge."""
+    (n0, n1), (foot, head, peak) = sides, z
+    top = [((n1 - n0) / 2, peak - 0.1)]
+    w = clad(f, (front, n1), (front, n0), mats, [(foot, head, wall)], wins, top, skin)
+    clad(f, (back, n1), (front, n1), mats, [(foot, head, wall)], skin=skin)
+    clad(f, (front, n0), (back, n0), mats, [(foot, head, wall)], skin=skin)
+    gabled(f, (front, back, n0, n1), out, head, peak, mats["roof"], mats["case"], "e", 0.18, over)
+    return w
+
+
+def scales(mat, dark, size=0.2):
+    """What draws a field of round-ended shingles (skin of clad): rows of them."""
+
+    def draw(w, shape):
+        for t in cdt(shape):
+            w.m.poly([w.at(*p) for p in t], dark)
+        s0, z0, s1, z1 = shape.bounds
+        rows = math.ceil((z1 - z0) / (size * 0.8))
+        for k in range(rows):
+            top = z1 - k * size * 0.8
+            for j in range(math.ceil((s1 - s0) / size) + 1):
+                s = s0 + (j - 0.5 * (k % 2)) * size
+                pts = [(s + 0.008, top), (s + 0.008, top - size * 0.5),
+                       (s + size * 0.3, top - size * 0.78), (s + size * 0.7, top - size * 0.78),
+                       (s + size - 0.008, top - size * 0.5),
+                       (s + size - 0.008, top)]  # fmt: skip
+                if shape.contains(Polygon(pts)):
+                    w.m.poly([w.at(x, z, 0.012) for x, z in pts], mat)
+
+    return draw
+
+
+def bay(f, ring, fields, mats, wins, roof=None):
+    """Walls along `ring` (e, n) from left to right; `wins`: one list for each wall; `roof`: the
+    height of a flat lid over it."""
+    for a, b, q in zip(ring, ring[1:], wins, strict=False):
+        w = clad(f, a, b, mats, fields, q, wide=0.08)
+        for s in (0, w.len - 0.07):
+            w.slab(s, s + 0.07, fields[0][0], fields[-1][1], 0.03, "case")
+    if roof:
+        f.face([(*p, roof) for p in ring], mats["roof"])
+        f.face([(*p, fields[0][0]) for p in ring], mats["case"], (0, 0, -1))

@@ -1,5 +1,5 @@
 """Seibert Hall, Knox Hall and the college's wooden houses in Bloomfield (seibert.py, knox.py,
-park1.py, park23.py, austin.py, voorhees.py, jarvie.py,
+park1.py, park23.py, austin.py, austin12.py, austin21.py, austin25.py, voorhees.py, jarvie.py,
 richards.py)."""
 
 import importlib.util
@@ -15,6 +15,9 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield"),
                     str(TOWN / "bloomfield" / "hand"), str(Path(__file__).parent)]  # fmt: skip
     import austin
+    import austin12
+    import austin21
+    import austin25
     import jarvie
     import knox
     import mesh
@@ -55,6 +58,12 @@ if HAS_LIBS:
         "23 Austin Place": (Part(ID=austin.BLUE, building=austin.house23,
                                  footprint=austin.footprint), [(192.9, -194.7, 51.2)],
                             (42.0, 45.0, 48.4)),
+        "25 Austin Place": (austin25, on(austin25, (8.45, 2.0, 53.6), (3.0, 4.2, 52.95),
+                                         (12.0, 6.45, 52.8)), (42.0, 45.4, 47.0)),
+        "21 Austin Place": (austin21, on(austin21, (5.0, 5.4, 52.1), (5.0, 12.0, 45.73),
+                                         (6.6, 8.0, 51.35)), (42.0, 44.9, 47.5)),
+        "12 Austin Place": (austin12, on(austin12, (3.0, 4.3, 50.3), (7.0, 1.5, 50.1)),
+                            (41.95, 44.6, 45.9)),
     }  # fmt: skip
 
 
@@ -71,8 +80,8 @@ class OldHalls(unittest.TestCase):
         for name, (module, _, _) in HALLS.items():
             row = next(b for b in plan["buildings"] if b["id"] == module.ID)
             shape = Polygon(row["body"][0][0])
-            # the map has the open corners beside the porches of these two in its outline
-            share = 0.88 if name in ("Voorhees Hall", "Richards Hall") else 0.93
+            # the map has the eaves, or the open corners beside the porches, of these in its outline
+            share = 0.88 if name in ("Voorhees Hall", "Richards Hall", "25 Austin Place") else 0.93
             part = shape.intersection(module.footprint()).area
             self.assertGreater(part, share * shape.area, name)
 

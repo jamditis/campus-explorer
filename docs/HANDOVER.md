@@ -34,8 +34,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
-     1 Park Place with the college's sign, 23 Park Place with its court, 19 and 23 Austin Place (`hand/seibert.py`,
-     `knox.py`, `park1.py`, `park23.py`, `austin.py`), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
+     1 Park Place with the college's sign, 23 Park Place with its court, 12, 19, 21, 23 and 25 Austin Place (`hand/seibert.py`,
+     `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
      `jarvie.py`, `richards.py`:
      the sides that photographs show; the others are guesses). Parts for more such houses (walls
      with arched windows and shutters, porches, steps, round roofs): `houseparts.py`. The other churches: `landmarks.py`.
