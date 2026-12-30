@@ -159,6 +159,56 @@ class Houses(unittest.TestCase):
         m, mats = house({"porches": [{"kind": "open", "wide": 8, "arches": "wall"}]})
         self.assertTrue(points(m, mats["wall"], lambda p: p[1] < -1.5 and 11.5 < p[2] < 13.5))
 
+    def test_two_slender_posts_stand_apart_under_their_arches(self):
+        spec = {"kind": "open", "wide": 8, "deep": 2.4, "posts": "round", "rail": False}
+        m, mats = house({"porches": [spec | {"pairs": True, "arches": "trim"}]})
+        low = points(m, mats["trim"], lambda p: p[1] < -1.5 and 10.8 < p[2] < 11.9)
+        self.assertFalse(low)  # nothing between the feet of the posts and where the arches spring
+        feet = sorted(
+            {p[0] for p in points(m, mats["trim"], lambda p: p[1] < -1.5 and p[2] < 10.6)}
+        )
+        gaps = [b - a for a, b in zip(feet, feet[1:], strict=False) if b - a > 0.1]
+        self.assertLess(min(gaps), 0.2)
+        self.assertGreater(max(gaps), 1.2)
+
+    def test_a_rail_reaches_the_posts(self):
+        m, mats = house({"porches": [{"kind": "open", "wide": 8, "posts": "turned"}],
+                         "windows": {"front": {"1": [[0.2, "door"]]}}})  # fmt: skip
+        rail = points(m, mats["trim"], lambda p: p[1] < -1.5 and abs(p[2] - 11.45) < 0.01)
+        post = [p[0] for p in points(m, mats["trim"], lambda p: p[1] < -1.5 and p[2] < 10.6)]
+        self.assertLess(min(abs(q - min(p[0] for p in rail if p[0] > 2)) for q in post), 0.07)
+
+    def test_steps_of_wood_are_open_below(self):
+        def built(kind):
+            spec = {"kind": "open", "wide": 4, "flight": 3.0}
+            spec["colors"] = {"steps": [kind, "#eeeeee"]}
+            m, _ = house({"base_high": 1.1, "porches": [spec]})
+            return points(m, looks.material(kind, "#eeeeee"), lambda p: p[1] > -3.2 and p[2] < 10)
+
+        self.assertTrue(built("concrete"))
+        self.assertFalse(built("wood"))
+
+    def test_a_closed_porch_has_whole_panes_and_a_low_wall(self):
+        red = ["shingles", "#993322"]
+        spec = {"kind": "enclosed", "wide": 6, "knee": red, "glazing": "picture",
+                "steps": False}  # fmt: skip
+        m, mats = house({"porches": [spec], "frame": "#123456"})
+        self.assertLess(max(p[2] for p in points(m, looks.material(*red))), 11.3)
+        self.assertFalse(points(m, mats["floor"]))
+        bars = points(m, mats["frame"], lambda p: p[1] < -1 and 11.9 < p[2] < 12.2)
+        self.assertFalse(bars)
+
+    def test_a_tower_can_have_a_window_in_every_free_face(self):
+        def panes(more):
+            tower = {"at": 0.0, "out": 0, "wide": 3.4, "shape": "octagon", "high": 6.2, **more}
+            m, mats = house({"towers": [tower], "windows": dict.fromkeys(sides.ORDER, [])})
+            return points(m, mats["glass"], lambda p: p[1] < 6)
+
+        front = lambda ps: [p for p in ps if p[1] < -1.2 and abs(p[0] - 0.35) < 0.6]  # noqa: E731
+        self.assertFalse(front(panes({})))
+        self.assertTrue(front(panes({"every": True})))
+        self.assertFalse([p for p in panes({"every": True}) if p[0] > 0.5 and p[1] > 0.5])
+
     def test_a_long_flight_of_steps_has_rails(self):
         def built(more):
             m, mats = house({"porches": [{"kind": "open", "wide": 4, "deep": 2, **more}]})

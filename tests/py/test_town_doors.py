@@ -25,7 +25,7 @@ def walked(row, known):
     home = houses.House(mesh.Mesh(), row, looks.home_mats(row, known), lambda x, y: row["low"])
     post, steps, row_on = porches.post, porches.steps, houses.House.row_on
 
-    def put_post(house, q, kind, z, top):
+    def put_post(house, q, kind, z, top, *_):
         seen["posts"] += [q] if kind != "none" and z < 1 else []
         return post(house, q, kind, z, top)
 
