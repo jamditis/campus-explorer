@@ -230,7 +230,7 @@ def roof(m):
     for wide, top, pts in DUCTS:
         for a, b in zip(pts, pts[1:], strict=False):
             bar(m, a, b, wide / 2, top - min(wide, 0.6), top, METAL, wide / 2)
-        for p in pts if top > 49.6 else ():
+        for p in pts if top - min(wide, 0.6) > ROOF + 0.25 else ():
             m.box(p, E, (0.05, 0.05), ROOF, top - 0.3, STEEL)
 
 
