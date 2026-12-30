@@ -8,6 +8,7 @@ UNVERIFIED: windows, doors, rails, the piers of the portal and the brick, which 
 
 import math
 
+import windows
 from collegehall import BLACK, MATS, STEP, TRIM, bar
 from facade import Wall, bays_of
 from looks import material
@@ -89,13 +90,14 @@ def walls(m):
                 holes = [(q - 0.8, q + 0.8, foot, head) for q in middles]
                 if z0 == FOOT:  # the basement shows only in the sunken area
                     holes = holes if b == (6.9, 39.3) else []
-                elif door:
+                front = []
+                if door and z0 != FOOT:
                     holes = [h for h in holes if h[1] < s - 3.0 or h[0] > s + 3.0]
                     if z0 == DOOR:
-                        holes = sorted([*holes, (s - 1.9, s + 1.9, DOOR + 0.02, 43.6)])
+                        front = [(s - 1.9, s + 1.9, DOOR + 0.02, 43.6)]
                     else:
                         holes = sorted([*holes, (s - 1.6, s + 1.6, 46.1, 48.2)])
-                w.row(z0, z1, holes, 2, 0.15, "sash")
+                windows.row(w, z0, z1, holes, front, (2, 4), z0 > FOOT)
         w.slab(0, w.len, DOOR - 0.15, DOOR + 0.05, 0.05, "band")
         w.slab(0, w.len, UPPER - 0.1, UPPER + 0.1, 0.05, "band")
         if not {a, b} <= {(e, n) for e in TOWER[:2] for n in TOWER[2:]}:

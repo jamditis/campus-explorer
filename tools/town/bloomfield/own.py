@@ -1,7 +1,8 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
-(station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
-westminster.py, collegehall.py, library.py, quad.py,
-halls.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
+(station.py, glenridge.py), its towers (landmarks.py), nine college buildings (techcenter.py,
+westminster.py, collegehall.py, library.py, halls.py,
+talbott.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs
+to know of it."""
 
 import json
 from pathlib import Path
@@ -14,6 +15,7 @@ import esplanade
 import glenridge
 import grounds
 import gymnasium
+import hall225
 import halls
 import landmarks
 import library
@@ -25,6 +27,7 @@ import rails
 import sacredheart
 import station
 import stjohns
+import talbott
 import techcenter
 import towngreen
 import westminster
@@ -37,8 +40,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | civic.IDS
-    | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
+    | {gymnasium.ID, stjohns.ID, hall225.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -71,11 +73,7 @@ def holes():
         | quad.footprint()
         | gymnasium.footprint()
         | stjohns.footprint()
-        | churchgreen.footprint()
-        | oldlibrary.footprint()
-        | parkchurch.footprint()
-        | sacredheart.footprint()
-        | civic.footprint()
+        | hall225.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -91,12 +89,15 @@ def level(x, y, z):
 
 def plaza():
     decks = unary_union([Polygon(r) for r in WATER["decks"]])  # round a pool, from the aerial
-    college = techcenter.plaza() | collegehall.plaza() | library.plaza() | halls.plaza()
-    return college | grounds.plaza() | esplanade.plaza() | decks
-
-
-def redraw(p, d):
-    return towngreen.redraw(p, d)
+    return (
+        techcenter.plaza()
+        | collegehall.plaza()
+        | library.plaza()
+        | grounds.plaza()
+        | halls.plaza()
+        | hall225.plaza()
+        | decks
+    )
 
 
 def stalls():
@@ -118,8 +119,9 @@ def build(m, p, _rail_z):
     westminster.build(m, p)
     collegehall.build(m, p)
     library.build(m, p)
-    quad.build(m, p)
+    talbott.build(m, p)
     halls.build(m, p)
+    hall225.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
     churchgreen.build(m, p)
