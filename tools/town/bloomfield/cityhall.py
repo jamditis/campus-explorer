@@ -11,6 +11,7 @@ import math
 
 import civic
 import garden
+import kerbside
 from civic import (
     FLAT,
     GLASS,
@@ -699,6 +700,15 @@ def hall(m, p):
     car_park(site, p)
 
 
+def kerb(p):
+    """The banner lamp of Municipal Plaza stands east of the town hall's front, not before its left
+    wing; the sign at the post office left of the ramp, not before the left door. UNVERIFIED: the
+    exact spots."""
+    kerbside.keep_off(p, (164.9, -519.4, 1.5), (110.7, -526.5, 1.5))
+    kerbside.put(p, "lamp_cobra_banner", (174.6, -518.0))
+
+
 def build(m, p):
     planted(p)
+    kerb(p)
     hall(m, p)
