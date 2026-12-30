@@ -881,6 +881,13 @@
    "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
    "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
    "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo"
+  ],
+  "escapes": [
+   {
+    "at": 0.255,
+    "wide": 4.6,
+    "color": "#4a3029"
+   }
   ]
  },
  "1238387563": {

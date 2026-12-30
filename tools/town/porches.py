@@ -473,18 +473,23 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
 
 def fence(house, spec, s):
     """A fence, a low wall or a hedge along a side of the house, `out` metres before its wall, from
-    `over` metres beyond one end to as much beyond the other, with a gap `gate` (a share)."""
+    `over` metres beyond one end to as much beyond the other, or `from` ... `to` (shares, also under
+    0 and over 1), with a gap `gate` (a share) and `gaps` [[at, metres], ...] for drives."""
     lo, hi = house.extent[s]
     over, away, sign = spec.get("over", 1.5), OUT[s], house.sign(s)
     p = house.owner(s, (lo + hi) / 2, 1)
     d = house.wall_line(p, s) + (away[0] + away[1]) * spec.get("out", 4.0)
-    a, b, kind, high = lo - over, hi + over, spec["kind"], spec.get("high", 1.0)
+    kind, high, share = spec["kind"], spec.get("high", 1.0), lambda at: lo + (hi - lo) * at
+    a = share(spec["from"]) if "from" in spec else lo - over
+    b = share(spec["to"]) if "to" in spec else hi + over
     usual = {"hedge": "#3f5230", "iron": "#26282a", "chain": "#8f9496", "wall": "#8d8578"}
     mat = house.solid(spec.get("color", usual.get(kind, "#e8e6df")), kind)
-    runs = [(a, b)]
-    if spec.get("gate") is not None:
-        g = lo + (hi - lo) * spec["gate"]
-        runs = [(a, g - 0.7), (g + 0.7, b)]
+    gaps = [*spec.get("gaps", []), *([[spec["gate"], 1.4]] if spec.get("gate") is not None else [])]
+    runs, c = [], a
+    for at, wide in sorted(gaps):
+        runs.append((c, min(b, share(at) - wide / 2)))
+        c = max(c, share(at) + wide / 2)
+    runs.append((c, b))
     spot = lambda t: house.xy(*((sign * t, d) if s in "sn" else (d, sign * t)))  # noqa: E731
     along = house.u if s in "sn" else house.v
     for c, e in runs:

@@ -1,19 +1,15 @@
-"""Two old brick buildings by the station whose fronts a look alone cannot say (NJDEP survey): the
-grocer's stable, whose gable stands behind a parapet with a raised middle and lower wings, and a
-walk-up with a fire escape. Their looks stand in looks/-1_-3.json. UNVERIFIED: how high the
-parapet is, on which side of the bay the fire escape hangs, and its form."""
+"""The grocer's stable by the station (NJDEP survey): its gable stands behind a parapet with a
+raised middle and lower wings, which a look alone cannot say. Its look stands in
+looks/-1_-3.json. UNVERIFIED: how high the parapet is."""
 
 from pathlib import Path
 
 import build as kit
-import fronts
 import houses
 import looks
-from facade import Wall
 from shapely.geometry import Point, Polygon
 
-STABLE, WALKUP = "786603410", "1238417722"
-IDS = (STABLE, WALKUP)
+ID = "786603410"
 DEEP, TALL = 1.2, 10.0  # of the stable's front, in metres
 
 
@@ -35,51 +31,14 @@ def stable(m, b, known, p, near, road):
     kit.block(m, p, flat, say, b["look"], near, road, 2)
 
 
-def escape(m, b, known, p, road):
-    """Landings before the windows right of the bay, a ladder between two, rails."""
-    front = kit.heading(b, known, road)
-    ring = list(Polygon(b["body"][0][0]).exterior.coords)
-    body = fronts.Block(m, ring, b["low"], b["body"][0][1], known, b["look"]["mats"], front)
-    wall = max((w for w in body.walls if w[2] == "front"), key=lambda w: w[4] - w[3])
-    w = Wall(m, *wall[:2], {"iron": looks.paint("#26282a", "metal")})
-    mid, half, deep = w.len * 0.83, 1.35, 1.0
-    floors = [b["low"] + z + 0.5 for z in body.levels(body.top - 0.6)[1:]]
-    for k, z in enumerate(floors):
-        w.slab(mid - half, mid + half, z, z + 0.07, deep, "iron")
-        for h in (0.5, 0.95):
-            w.slab(mid - half, mid + half, z + h, z + h + 0.04, deep, "iron", back=deep - 0.04)
-            for s in (mid - half, mid + half - 0.04):
-                w.slab(s, s + 0.04, z + h, z + h + 0.04, deep, "iron")
-        for i in range(10):
-            s = mid - half + (2 * half - 0.03) * i / 9
-            w.slab(s, s + 0.03, z, z + 0.95, deep, "iron", back=deep - 0.03)
-        if k:  # the steep stair from the landing under this one
-            low, way = floors[k - 1] + 0.07, 1 if k % 2 else -1
-            s0, s1 = mid - way * 1.1, mid + way * 0.75
-            for o in (0.45, 0.85):
-                line = [w.at(s0, low, o), w.at(s1, z, o), w.at(s1, z + 0.18, o),
-                        w.at(s0, low + 0.18, o)]  # fmt: skip
-                m.poly(line, w.mats["iron"])
-                m.poly(line[::-1], w.mats["iron"])
-            for i in range(1, 9):
-                s, t = s0 + (s1 - s0) * i / 9, low + (z - low) * i / 9 + 0.08
-                w.slab(s - 0.09, s + 0.09, t, t + 0.03, 0.85, "iron", back=0.45)
-
-
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
     all_ = {b["id"]: b for b in p.d["buildings"]}
-    for key in IDS:
-        if key not in all_:
-            continue
-        known, b = table[key], all_[key] | {"look": looks.of(all_[key], table[key])}
-        ground = Polygon(b["body"][0][0]).buffer(0)
-        near = [(Polygon(q["body"][0][0]).buffer(0), q["body"][0][1])
-                for k, q in all_.items() if k != key]  # fmt: skip
-        near = [q for q in near if q[0].distance(ground) < 2]
-        if key == STABLE:
-            stable(m, b, known, p, near, road)
-        else:
-            kit.block(m, p, b, known, b["look"], near, road, 2)
-            with m.inferred(lambda mat: True):
-                escape(m, b, known, p, road)
+    if ID not in all_:
+        return
+    known, b = table[ID], all_[ID] | {"look": looks.of(all_[ID], table[ID])}
+    ground = Polygon(b["body"][0][0]).buffer(0)
+    near = [(Polygon(q["body"][0][0]).buffer(0), q["body"][0][1])
+            for k, q in all_.items() if k != ID]  # fmt: skip
+    near = [q for q in near if q[0].distance(ground) < 2]
+    stable(m, b, known, p, near, road)

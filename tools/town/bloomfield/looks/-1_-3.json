@@ -3615,7 +3615,8 @@
    "roof",
    "windows",
    "shops",
-   "panes"
+   "panes",
+   "escapes"
   ],
   "wall": [
    "brick",
@@ -3881,6 +3882,13 @@
     "sides": [
      "front"
     ]
+   }
+  ],
+  "escapes": [
+   {
+    "at": 0.83,
+    "wide": 2.7,
+    "deep": 1.0
    }
   ]
  }

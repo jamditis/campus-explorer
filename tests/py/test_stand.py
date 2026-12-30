@@ -191,8 +191,9 @@ class BowlTop(unittest.TestCase):
     def test_block_outline_follows_the_slanted_ends_and_the_inset(self):
         # front edge along +x from (0, 0), 10 m; sides slanting out 0.25 m a metre on each end
         ring = [(0, 0), (10, 0), (12, 8), (-2, 8)]
-        spec = dict(walk=WALK, tiers=TIERS, aisles=AISLES, back=115.5, base=109.0, ring=ring,
-                    inset=0.2)
+        spec = dict(
+            walk=WALK, tiers=TIERS, aisles=AISLES, back=115.5, base=109.0, ring=ring, inset=0.2
+        )
         out = stand.bowl_outline(spec, (0.0, 0.0), 0.0, 10.0, 8.0)
         want = [(-0.05, 0.2), (10.05, 0.2), (12.0, 8.0), (-2.0, 8.0)]
         for (x, y), (wx, wy) in zip(out, want, strict=True):

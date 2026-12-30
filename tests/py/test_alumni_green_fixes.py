@@ -51,8 +51,11 @@ class Outline(unittest.TestCase):
         o, i = g.outline_uv(), g.outline_uv(g.RING)
         for p in i[1:-1]:
             self.assertAlmostEqual(dist(p, CUV), g.R - g.RING, places=9)
-        self.assertAlmostEqual(o[0][0] - i[0][0], g.RING / math.cos(
-            math.atan2(o[1][1] - o[0][1], o[1][0] - o[0][0]) - math.pi / 2), places=6)
+        self.assertAlmostEqual(
+            o[0][0] - i[0][0],
+            g.RING / math.cos(math.atan2(o[1][1] - o[0][1], o[1][0] - o[0][0]) - math.pi / 2),
+            places=6,
+        )
         for p in i:
             self.assertTrue(g.inside_uv(o, (p[0] * 0.999, p[1] * 0.999 + 0.0001)) or p[1] < 0)
 

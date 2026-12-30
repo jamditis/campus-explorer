@@ -106,8 +106,8 @@ def recolored(mats, colors):
     for k, c in colors.items():
         if k in ("wall", "base", "pier", "steps"):
             out[k] = material(*c)
-        elif k in mats:
-            cat, name, _ = mats[k]
+        elif k in mats or k == "casing":
+            cat, name, _ = mats.get(k, mats["trim"])
             out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
     return out
 
@@ -238,6 +238,13 @@ def shaped(b, known, year=None):
     return b | says
 
 
+def sometimes(known):
+    """The materials that a building has only where its look names them."""
+    shut, casing = known.get("shutters"), known.get("casing")
+    return ({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}) | (
+        {"casing": paint(casing)} if casing else {})  # fmt: skip
+
+
 YEAR = 1912  # when most of these streets were built, for a house of which no record tells
 
 
@@ -253,10 +260,9 @@ def home_mats(b, known):
     roof = known.get("roof") or b.get("tone") or "#5b5a58"
     out = mats(kind, colour, trim, "#3a3a3c", known.get("frame", trim),
                known.get("base") or ("concrete", "#9b978e"))  # fmt: skip
-    cat, shut = known.get("roofing", "shingle"), known.get("shutters")
-    return out | {"roof": (cat, "roof_" + roof[1:], roof),
+    cat = known.get("roofing", "shingle")
+    return out | sometimes(known) | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
-                  **({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}),
                   "floor": paint(known.get("floor", "#a9a59b")),
                   "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
@@ -308,7 +314,7 @@ def of(b, known):
     out = dict(kind=kind, style=k["style"] | known.get("style", {}),
                mats=mats(wall, colour, known.get("trim", "#bdb5a4"),
                          known.get("sign", SIGNS[h // 7 % len(SIGNS)]),
-                         known.get("frame", "#3a3d40"), known.get("base")),
+                         known.get("frame", "#3a3d40"), known.get("base")) | sometimes(known),
                roof=("concrete", "roof_" + (r := known.get("roof", ROOFS[h // 3 % len(ROOFS)]))[1:],
                      r))  # fmt: skip
     if b.get("floors", "").isdigit():

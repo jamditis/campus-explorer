@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib"))
-NAMES = ("facade", "mesh", "looks", "sides", "porches", "houses", "byhand")
+NAMES = ("facade", "mesh", "looks", "sides", "porches", "fittings", "houses", "byhand")
 if HAS_LIBS:
     NAMES += ("shapes", "letters", "fronts")
 
@@ -46,7 +46,7 @@ def house(known, parts=(PART,), year=1910, street=lambda x, y: y + 30):
 
 def shop(known, detail=2):
     m = mesh.Mesh()
-    mats = looks.mats("brick", "#8a4a3a", "#cccccc", "#222222")
+    mats = looks.mats("brick", "#8a4a3a", "#cccccc", "#222222") | looks.sometimes(known)
     block = KIT["fronts"].Block(m, RING, 10.0, 20.0, known, mats, (0, -1))
     block.build(lambda a, b: [(a, b, None)], lambda a, b: 9.7, detail, True)
     return m, mats

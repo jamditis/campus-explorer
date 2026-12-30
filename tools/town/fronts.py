@@ -4,6 +4,7 @@ one by one, sign bands, awnings, windows, bands of brick, cornices, parapets
 
 import math
 
+import fittings
 import letters
 import porches
 import sides
@@ -11,7 +12,25 @@ from facade import Wall, bays_of
 from looks import material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
-        "split", "pents"}  # fmt: skip
+        "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters"}  # fmt: skip
+
+
+class Spots:
+    """One piece of a wall for fittings.draw."""
+
+    def __init__(self, block, w, wall, s0):
+        self.block, self.w, self.wall, self.s0, self.mesh = block, w, wall, s0, w.m
+
+    def long(self, name):
+        lo, hi = self.block.extent[name]
+        return hi - lo
+
+    def __call__(self, name, at, floor):
+        lo, hi = self.block.extent.get(name, (0, 0))
+        t = lo + (hi - lo) * at
+        s = t - self.wall[3] - self.s0
+        there = -0.05 <= s <= self.w.len + 0.05 and self.block.seen(t, name, self.wall)
+        return (self.w, s) if there else None
 
 
 class Block:
@@ -130,7 +149,8 @@ class Block:
 
     def piece(self, w, wall, s0, z, low, roof, levels, party, detail, first):
         """One piece of a wall over `low`, from which the look's heights count."""
-        name, look = wall[2], self.look
+        name = wall[2]
+        look = self.look | {"shut": name == "front"}  # shutters hang on the front only
         party = party or -math.inf
         if first and low > z:
             own = sides.wall_of(look, name, 1)
@@ -175,6 +195,9 @@ class Block:
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
         name, look = wall[2], self.look
         lo, hi = self.extent.get(name, (0, 0))
+        told = look.get("unverified")
+        fittings.draw(look, (name,), Spots(self, w, wall, s0), low, levels, self.top,
+                      told if isinstance(told, list) else (), detail)  # fmt: skip
         look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
                        for k in ("bands", "pilasters", "bays", "cornices", "parapets")
                        if k in look}  # fmt: skip
