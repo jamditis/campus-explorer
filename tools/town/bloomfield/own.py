@@ -73,7 +73,8 @@ def level(x, y, z):
 
 
 def plaza():
-    return techcenter.plaza() | collegehall.plaza() | library.plaza() | grounds.plaza()
+    decks = unary_union([Polygon(r) for r in WATER["decks"]])  # round a pool, from the aerial
+    return techcenter.plaza() | collegehall.plaza() | library.plaza() | grounds.plaza() | decks
 
 
 def stalls():

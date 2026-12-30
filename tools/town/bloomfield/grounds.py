@@ -1,6 +1,6 @@
 """The ground round Bloomfield's campus halls that the map lacks, read from the 2020 aerial: walks,
-landings, the arched drive before Westminster Arts Center, and lawn where shadows were asphalt.
-"""
+landings, a drive, the arched drive before Westminster Arts Center, and lawn where shadows were
+asphalt."""
 
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -32,6 +32,7 @@ LANDINGS = [
     Point(64.5, -184.5).buffer(3.2),  # Knox Hall
     box(118.6, -184.5, 131.6, -173.4),  # Talbott Hall
     box(73.0, -166.0, 78.8, -163.6),  # between Seibert and Knox Halls
+    Polygon([(145.0, -239.9), (169.0, -238.9), (170.3, -247.5), (147.5, -248.0), (145.5, -246.5)]),
     Polygon([(114.0, -206.2), (119.2, -207.4), (119.0, -213.2), (116.4, -213.0)]),  # library
     Polygon([(97.5, -287.2), (103.5, -286.3), (103.8, -290.0), (109.0, -294.8), (103.4, -299.0),
              (99.0, -297.0)]),
