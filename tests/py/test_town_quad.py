@@ -15,6 +15,7 @@ if HAS_LIBS:
     import halls
     import mesh
     import quad
+    import talbott
     from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
 
@@ -24,7 +25,7 @@ if HAS_LIBS:
             (132.2, -143.2, 50.88), (138.0, -141.2, 51.88), (146.0, -154.0, 52.07),
             (152.5, -150.0, 50.32), (149.8, -149.1, 51.76), (148.0, -158.6, 39.27),
         ], (41.5, 45.5, 48.0, 49.7)),
-        quad.TALBOTT: (quad.build_talbott, [
+        quad.TALBOTT: (talbott.build_talbott, [
             (135.0, -178.0, 47.82), (149.5, -175.0, 48.76), (145.3, -179.0, 50.65),
             (128.5, -178.0, 41.98), (129.0, -188.0, 41.72), (127.2, -188.0, 41.35),
             (128.2, -170.9, 41.15), (131.5, -170.9, 41.93), (127.2, -170.0, 40.66),

@@ -1,31 +1,37 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
-(station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
-westminster.py, collegehall.py, library.py, quad.py,
-halls.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
+(station.py, glenridge.py), its towers (landmarks.py), nine college buildings (techcenter.py,
+westminster.py, collegehall.py, library.py, halls.py,
+talbott.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs
+to know of it."""
 
 import json
 from pathlib import Path
 
 import brook
 import churchgreen
+import civic
 import collegehall
 import esplanade
 import glenridge
 import grounds
 import gymnasium
+import hall225
 import halls
 import landmarks
 import library
 import names
 import oldlibrary
+import parkchurch
 import quad
 import rails
+import sacredheart
 import station
 import stjohns
+import talbott
 import techcenter
 import towngreen
 import westminster
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 __all__ = ["track"]
@@ -34,7 +40,9 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID}
+    | civic.IDS
+    | {gymnasium.ID, stjohns.ID, hall225.ID}
+    | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -48,6 +56,7 @@ PLATFORM = (
     (-228.0, -419.1),
     (-200.0, -432.0),
 )  # Bloomfield station's west side, where trains to New York stop
+NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
@@ -66,8 +75,12 @@ def holes():
         | quad.footprint()
         | gymnasium.footprint()
         | stjohns.footprint()
+        | hall225.footprint()
         | churchgreen.footprint()
         | oldlibrary.footprint()
+        | parkchurch.footprint()
+        | sacredheart.footprint()
+        | civic.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -83,8 +96,16 @@ def level(x, y, z):
 
 def plaza():
     decks = unary_union([Polygon(r) for r in WATER["decks"]])  # round a pool, from the aerial
-    college = techcenter.plaza() | collegehall.plaza() | library.plaza() | halls.plaza()
-    return college | grounds.plaza() | esplanade.plaza() | decks
+    return (
+        techcenter.plaza()
+        | collegehall.plaza()
+        | library.plaza()
+        | grounds.plaza()
+        | halls.plaza()
+        | hall225.plaza()
+        | esplanade.plaza()
+        | decks
+    )
 
 
 def redraw(p, d):
@@ -110,12 +131,16 @@ def build(m, p, _rail_z):
     westminster.build(m, p)
     collegehall.build(m, p)
     library.build(m, p)
-    quad.build(m, p)
+    talbott.build(m, p)
     halls.build(m, p)
+    hall225.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
     churchgreen.build(m, p)
     oldlibrary.build(m, p)
+    parkchurch.build(m, p)
+    sacredheart.build(m, p)
+    civic.build(m, p)
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
@@ -124,9 +149,9 @@ def build(m, p, _rail_z):
         brook.basin(m, p, ring)
 
 
-def detail(_shape):
+def detail(shape):
     """How finely a house with a sloping roof is drawn (houses.py)."""
-    return 2
+    return 2 if shape.distance(LineString(ROUTE)) < NEAR else 1
 
 
 def plain(p, x0, z0):

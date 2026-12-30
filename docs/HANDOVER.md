@@ -28,13 +28,15 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
-     College Hall, the library, Talbott Hall (`collegehall.py`, `library.py`, `quad.py`) and the gymnasium
-     (`gymnasium.py`); windows and doors of these four are guesses until there is a photograph. Bushes, beds, benches
-     and tables: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
+     225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
+     Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
+     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`); windows and doors of these three are guesses
+     (`windows.py`) until there is a photograph. Bushes, beds, benches,
+     tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
-     Hall are from the scan (`T_BANKS` in `quad.py`).
+     Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center: the Church on the Green (`churchgreen.py`) from the Historic American Buildings Survey's drawings.
    - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still

@@ -15,7 +15,10 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `plan.json` | Written by `plan.py` from the evidence |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional) |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
-| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
+| `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
+| `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers |
+| `years.json` | When each building was built, by its id (optional): what no look says follows the year and the width (`looks.py` `usual`), UNVERIFIED |
+| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
 ## The kit
 
@@ -34,12 +37,49 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |
-| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `franklin.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
-| `bloomfield/openings.py`, `churchgreen.py` | Walls with openings of any outline (round, pointed, circles) with their glass, tracery and dressed stones; the Church on the Green from its measured drawings of 1934 |
+| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `quad.py`, `halls.py`, `talbott.py`, `hall225.py`, `windows.py`, `garden.py`, `gymnasium.py`, `stjohns.py`, `grounds.py`, `franklin.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `bloomfield/openings.py`, `churchgreen.py`, `oldlibrary.py`, `esplanade.py`, `towngreen.py`, `parkchurch.py`, `sacredheart.py`, `civic.py` | The town center: walls with openings of any outline (round, pointed, circles) with their glass, tracery and dressed stones; the Church on the Green from its measured drawings of 1934; the library of 1927 with its paving; the green's walks and monuments (`redraw` in `own.py` replaces the survey's ground there); Park United Methodist Church; Sacred Heart Church; the town hall, the post office and the fire headquarters |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
+| `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
+| `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
+| `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
+| `byhand.py` | Finds the modules in a place's `hand/` |
+| `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
 | `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/newark.json`, `viewer/bloomfield.json`): start, limits, sizes and hashes; for Bloomfield also its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`) |
+
+## What a look can say
+
+Sides are `front`, `right`, `back` and `left`, as one sees the building from the street. `at` is a share of the whole side, 0 at
+its left end seen from outside. Every key is optional; a look that rests on no photograph has `"unverified": true`, any other
+names its source in `src`. The kit marks as UNVERIFIED what the look does not say.
+
+| Key | What it says |
+|---|---|
+| `front` | The way the front looks (`"n"`, `"sw"` ... or degrees), where the nearest street misleads |
+| `wall`, `walls` | `[kind, colour]`; `walls` by place: `"1"`, `"2+"`, `"front"`, `"front.1"`, `"gable"`, `"top"` (over the last floor). Kinds: brick, siding, shingles, boards (upright), stucco, limestone, brownstone, fieldstone, block, concrete, metal, glass |
+| `trim`, `frame`, `door`, `garage`, `shutters`, `roof`, `sill`, `base`, `pier`, `floor`, `rail` | Colours; `base` and `pier` (of a porch) as `[kind, colour]` |
+| `windows` | By side, then by floor (`"1"`, `"2"`, `"+"` for the others, `"attic"` for a gable): a number, `"3 pair"`, or `[[at, kind, {more}], ...]`; `[]` for none. The kinds and `more` are at the top of `sides.py` |
+| `panes`, `heads`, `window` | Bars `[columns, rows]` of the upper sash and of the lower one; heads in masonry (stone, brick, hood, pediment, none); the kind of the windows that no row names |
+| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch |
+| `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall}` |
+| `dormers` | `{side, at, wide, high, back, roof: gable or shed, windows}`, or rows as in the plan. They take the place of the scan's |
+| `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color}` |
+| `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first |
+| `shops` | `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
+| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline |
+
+## One square
+
+```sh
+/tmp/town/bin/python tools/town/square.py tools/town/bloomfield 0_-3 --build /tmp/sq --photos /tmp/photos
+node tools/viewer-test/preview.mjs /tmp/sq/0_-3.poses.json /tmp/sq/pictures /tmp/sq/0_-3.glb
+```
+
+The first prints the buildings with their sides and builds the square (5 s), the second draws each from the street, its photograph
+beside it. Work on a square goes into its own look file and modules only. The models are built from all of them in one step (below),
+so two squares never change the same file.
 
 ## Build
 

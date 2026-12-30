@@ -1,15 +1,16 @@
-"""The plans of the three halls round the lawn of Bloomfield's campus, and Talbott Hall, flat in
-two levels behind a terrace; Clee Hall and Schweitzer Hall are built by halls.py.
+"""The plans of the three halls round the lawn of Bloomfield's campus, and the frame they are built
+in; Clee Hall and Schweitzer Hall are built by halls.py, Talbott Hall by talbott.py.
 
-Every place and height is from the 2023 scan and the 2020 aerial; Talbott Hall's brick is as in
-looks.json. UNVERIFIED: its windows, doors and rails, which no photograph shows.
+Every place and height is from the 2023 scan and the 2020 aerial. UNVERIFIED: the windows, doors
+and rails that `Frame.walls` and `sides` draw.
 """
 
 import math
 
-from collegehall import BLACK, MATS, STEP, TRIM, bar
+import windows
+from collegehall import MATS, STEP, TRIM, bar
 from facade import Wall, bays_of
-from library import LAWN, UNIT, flat
+from library import flat
 from looks import material
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
@@ -54,10 +55,12 @@ class Frame:
     def solid(self, e0, e1, n0, n1, z0, z1, mat, bottom=False):
         self.m.prism([self.at(*p) for p in flat(e0, e1, n0, n1)], z0, z1, mat, bottom)
 
-    def walls(self, ring, levels, sills, top=None, bay=3.3, win=(1.3, 1.5), doors=(), skip=()):
+    def walls(self, ring, levels, sills, top=None, bay=3.3, win=(1.3, 1.5), doors=(), skip=(),
+              panes=(2, 2)):  # fmt: skip
         """Brick walls round `ring` (anticlockwise): a row of windows for each storey between
         `levels`, `sills` over its floor (None: no windows). `doors`: (wall, middle, half as wide,
-        foot, head). `top`: the top of a parapet over the last level."""
+        foot, head). `panes`: across and up in a window. `top`: the top of a parapet over the
+        last level."""
         for i, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
             w = Wall(self.m, self.at(*a), self.at(*b), {**MATS, "wall": BRICK})
             middles = bays_of(w.len, bay)[0] if w.len > 2.4 and i not in skip else []
@@ -74,8 +77,8 @@ class Frame:
                             if all(abs(s - d[1]) > d[2] + win[0] / 2 + 0.2 for d in here)
                         ]
                         holes = [(s - win[0] / 2, s + win[0] / 2, foot, head) for s in free]
-                    holes += [(s - h, s + h, foot, head) for _, s, h, foot, head in here]
-                    w.row(z0, z1, sorted(holes), 2, 0.14, "sash")
+                    front = [(s - h, s + h, foot, head) for _, s, h, foot, head in here]
+                    windows.row(w, z0, z1, holes, front, panes, True)
             if top:
                 rim(self, a, b, levels[-1], top)
 
@@ -118,7 +121,6 @@ T_BANKS = [
         (2, 40.8, 41.02, 41.4, 41.62, 41.75, 41.75), (5, 40.8, 41.0, 41.48, 41.72, 41.85, 41.9),
         (7, 40.72, 40.95, 41.3, 41.68, 41.9, 41.98)]),
 ]  # fmt: skip
-T_TREES = [(131.3, -172.1, 8.1, 3.3, 2, 41.9), (129.0, -185.3, 7.2, 3.3, 3, 41.7)]  # on the banks
 T_RAMP = (11.0, 23.5, -0.4, 1.25)  # down to the basement, along the south wall
 S_RING = [(0, 0), (28.4, 0), (28.4, 23.9), (15.5, 23.9), (15.5, 11.9), (0, 11.9)]
 S_LINK = [(-5.2, 0.2), (0.05, 0.0), (0.05, 11.7), (-8.4, 13.0), (-9.0, 6.2), (-5.2, 5.9)]
@@ -160,55 +162,3 @@ def sides(f, walls, ground):
                 foot = ta + (tb - ta) * k / count
                 f.solid(e - 0.03, e + 0.03, n - 0.03, n + 0.03, foot - 0.2, foot + 1.0, STEEL)
             bar(f.m, f.at(*a), f.at(*b), 0.03, max(ta, tb) + 0.95, max(ta, tb) + 1.02, STEEL)
-
-
-def bank(f, across, rows, ground):
-    """A planted slope from the walk up to the wall, as measured; its outer edges meet the lawn."""
-    pts = []
-    for n, *heights in rows:
-        level = [ground(*f.at(e, n)) - 0.02 for e in across]
-        out = n in (rows[0][0], rows[-1][0]) and not 6 < n < 18  # the other ends stand at the steps
-        z = level if out else [level[0], *heights[1:]]
-        pts.append([(e, n, h) for e, h in zip(across, z, strict=True)])
-    for low, high in zip(pts, pts[1:], strict=False):
-        for a, b, c, d in zip(low, low[1:], high[1:], high, strict=False):
-            f.face([a, b, c], LAWN)
-            f.face([a, c, d], LAWN)
-
-
-def build_talbott(m, ground):
-    f = talbott(m)
-    f.walls(T_RING, (LOW, 42.0, 44.9, 47.82), (None, 0.7, 0.8), 48.05, 3.0, (2.1, 1.7),
-            [(7, 3.2, 1.6, 42.02, 44.4), (7, 7.8, 1.6, 42.02, 44.4)])  # fmt: skip
-    f.flats([(-2.3, T_STEP, 6.7, 17.6), (-0.3, T_STEP, 17.6, 24.5), (-0.1, T_STEP, 0.1, 6.7)],
-            47.82, BLACK)  # fmt: skip
-    high = [(T_STEP, 1.25), (18.7, 1.2), (18.5, 24.3), (T_STEP, 24.5)]
-    m.prism([f.at(*p) for p in high], 47.7, 48.76, BRICK, top=False)
-    f.face([(*p, 48.76) for p in high], BLACK)
-    for a, b in zip(high, high[1:] + high[:1], strict=True):
-        rim(f, a, b, 48.76, 48.98)
-    for e0, e1, n0, n1, top in (
-        (3.1, 5.6, 3.6, 5.6, 49.7), (3.1, 5.7, 18.9, 20.9, 49.7), (10.9, 13.4, 10.4, 13.2, 50.65),
-        (7.6, 10.9, 12.0, 12.8, 49.7), (13.4, 15.0, 12.2, 13.2, 49.5), (7.4, 8.1, 2.4, 6.0, 49.0),
-    ):  # fmt: skip
-        f.solid(e0, e1, n0, n1, 47.8, top, UNIT)
-    e0, e1, n0, n1 = T_TERRACE
-    f.solid(e0, e1 + 0.05, n0, n1, LOW, 41.98, STEP)
-    low = ground(*f.at(e0 - 2, (n0 + n1) / 2))
-    count = 8
-    for k in range(1, count):
-        e = e0 - (k - 1) * 0.24
-        f.solid(e - 0.25, e, n0, n1, LOW, 41.98 - k * (41.98 - low) / count, STEP)
-    for b in T_BANKS:
-        bank(f, *b, ground)
-    foot = [(-2.0, n) for n in (6.7, 5, 2, 0)]  # south of the terrace the bank ends at a wall
-    with m.inferred():  # its material is a guess
-        for (e, a), (_, b), za, zb in zip(foot, foot[1:], (41.98, 41.9, 41.75), (41.9, 41.75, 41.0),
-                                          strict=False):  # fmt: skip
-            f.face([(e, a, LOW), (e, b, LOW), (e, b, zb), (e, a, za)], STEP, (1, 0, 0))
-    sides(f, well(f, T_RAMP, 38.8, 1.0)[:2], ground)
-
-
-def build(m, p):
-    build_talbott(m, p.z)
-    p.d["trees"] += T_TREES

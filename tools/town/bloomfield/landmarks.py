@@ -70,18 +70,6 @@ def arts(m, row):
         t.holes(2.86, 11.6, 14.6, 0.5, GLASS, every=3)
 
 
-def methodist(m, row):
-    """Park United Methodist Church: a square tower with a pinnacle on each corner."""
-    t, wall = Tower(m, row, (53.05, 18.0)), stone("#a39a8a")
-    t.square([(3.05, -0.6), (3.05, 22.6), (2.75, 22.6), (2.75, 21.9), (0.0, 21.9)], wall)
-    t.posts(2.95 * math.sqrt(2), 4, (0.55, 0.55), -0.6, 23.4, wall, math.pi / 4)
-    for x, y in ring(t.c, 2.95 * math.sqrt(2), 4, t.turn + math.pi / 4):
-        turned(m, (x, y), [(0.6, t.low + 23.4), (0.0, t.low + 25.4)], wall, 4, t.turn)
-    with m.inferred():
-        t.louvres(3.05, 14.6, 20.4, 0.36)
-        t.louvres(3.05, 6.2, 10.2, 0.24, GLASS)
-
-
 def franklin(m, row):
     """The round corner of the residence hall at the green: shops, three floors of glass between
     brick piers, and a wide cream disc on brackets."""
@@ -273,7 +261,6 @@ def richards(m, row):
 SEIBERT = 11.4  # looks.json `top`: where Seibert Hall's slates begin
 TOWERS = {
     "1288160285": arts,
-    "1289161184": methodist,
     "786595789": franklin,
     "786595795": knox,
     "786595794": seibert,

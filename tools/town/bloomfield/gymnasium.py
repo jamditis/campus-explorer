@@ -32,7 +32,7 @@ def footprint():
 def build(m, p):
     f = frame(m)
     ring = flat(0, WIDE, 0, LONG)
-    f.walls(ring, (LOW, 44.4, ROOF), (None, 0.8), None, 4.2, (2.4, 1.6), skip=(1,))
+    f.walls(ring, (LOW, 44.4, ROOF), (None, 0.8), None, 4.2, (2.4, 1.6), skip=(1,), panes=(4, 2))
     for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
         rim(f, a, b, ROOF, TOP)
     west = ROOF + 0.05

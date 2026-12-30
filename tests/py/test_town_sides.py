@@ -1,0 +1,213 @@
+"""What a look can say of a building (tools/town/sides.py, porches.py, fronts.py, byhand.py)."""
+
+import importlib
+import importlib.util
+import json
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib"))
+NAMES = ("facade", "mesh", "looks", "sides", "porches", "houses", "byhand")
+if HAS_LIBS:
+    NAMES += ("shapes", "letters", "fronts")
+
+
+def load():
+    """The kit's modules, which import one another by name; blender/scripted has names like them."""
+    old = {n: sys.modules.pop(n, None) for n in NAMES}
+    sys.path.insert(0, str(ROOT / "tools/town"))
+    try:
+        return {n: importlib.import_module(n) for n in NAMES}
+    finally:
+        sys.path.pop(0)
+        for n, m in old.items():
+            sys.modules.pop(n, None)
+            if m:
+                sys.modules[n] = m
+
+
+KIT = load()
+sides, looks, houses, mesh = (KIT[k] for k in ("sides", "looks", "houses", "mesh"))
+PART = [0, 8, 0, 12, "ridge_y", 6.3, 0.8]
+RING = [(0, 0), (10, 0), (10, 20), (0, 20), (0, 0)]
+
+
+def house(known, parts=(PART,), year=1910, street=lambda x, y: y + 30):
+    m = mesh.Mesh()
+    b = {"id": "s1_2", "low": 10.0, "at": [0, 0], "turn": [1, 0], "parts": [list(p) for p in parts]}
+    row = looks.shaped(b, known, year)
+    mats = looks.home_mats(row, known)
+    houses.House(m, row, mats, lambda x, y: 10.0, street).build()
+    return m, mats
+
+
+def shop(known, detail=2):
+    m = mesh.Mesh()
+    mats = looks.mats("brick", "#8a4a3a", "#cccccc", "#222222")
+    block = KIT["fronts"].Block(m, RING, 10.0, 20.0, known, mats, (0, -1))
+    block.build(lambda a, b: [(a, b, None)], lambda a, b: 9.7, detail, True)
+    return m, mats
+
+
+def points(m, mat, where=lambda p: True):
+    return [p for key, (pos, _, _) in m.parts.items() if key[0] == mat for p in pos if where(p)]
+
+
+class Rows(unittest.TestCase):
+    def test_a_row_is_a_number_a_text_or_a_list(self):
+        self.assertEqual([r[0] for r in sides.items(2)], [0.25, 0.75])
+        self.assertEqual({r[1] for r in sides.items("3 pair")}, {"pair"})
+        self.assertEqual(
+            sides.items([[0.7, "door"], [0.2, "arch", {"w": 2}]])[0][1:], ("arch", {"w": 2})
+        )
+        with self.assertRaises(ValueError):
+            sides.items([[0.5, "porthole"]])
+
+    def test_a_wall_by_side_and_floor(self):
+        look = {
+            "walls": {"front": ["brick", "a"], "2+": ["siding", "b"], "front.3": ["stucco", "c"]}
+        }
+        got = [(sides.wall_of(look, s, f) or [None] * 2)[1] for s, f in
+               (("front", 1), ("front", 2), ("front", 3), ("left", 1), ("left", 3))]  # fmt: skip
+        self.assertEqual(got, ["a", "a", "c", None, "b"])
+
+    def test_left_and_right_are_those_of_someone_in_the_street(self):
+        south = (0, -1)  # the front looks south: east is on the right of who looks at it
+        self.assertEqual(sides.side_of((1, 0), south), "right")
+        self.assertEqual(sides.side_of((-1, 0), south), "left")
+        self.assertEqual(sides.side_of((0, 1), south), "back")
+
+
+class Houses(unittest.TestCase):
+    def test_every_kind_of_opening_stands_in_the_wall_it_is_said_for(self):
+        for kind in sides.KINDS:
+            with self.subTest(kind):
+                row = {"1": [[0.3, kind]], "2": [], "attic": []}
+                bare = {"1": [], "2": [], "attic": []}
+                look = {"windows": {"front": row, "left": bare, "right": bare, "back": bare},
+                        "porches": [{"kind": "none"}], "wall": ["siding", "#ffffff"]}  # fmt: skip
+                m, mats = house(look)
+                name = "glass" if kind not in ("garage", "wide_garage", "vent", "blind") else {
+                    "vent": "trim", "blind": "head"}.get(kind, "garage")  # fmt: skip
+                got = points(m, mats[name], lambda p: p[1] < 1 and 10.6 < p[2] < 13.2)
+                self.assertTrue(got)
+                x = sum(p[0] for p in got) / len(got)
+                self.assertLess(abs(x - (0.35 + 0.3 * 7.3)), 0.6)
+
+    def test_a_look_stands_over_what_is_usual_and_the_guess_is_marked(self):
+        for known, marked in ((None, True), ({"porches": [{"kind": "open", "wide": 4}]}, False)):
+            m, mats = house(known)
+            keys = [k for k in m.parts if k[0] == mats["floor"]]
+            self.assertEqual({k[4] for k in keys}, {marked})
+
+    def test_each_kind_of_porch_and_its_place(self):
+        for kind in ("open", "enclosed", "two", "stoop"):
+            for at, low, high in ((0.0, -1, 4), (1.0, 4, 9)):
+                with self.subTest(kind, at=at):
+                    m, mats = house({"porches": [{"kind": kind, "wide": 3.0, "at": at}]})
+                    got = points(m, mats["floor"])
+                    self.assertTrue(got)
+                    self.assertTrue(all(low < p[0] < high and p[1] < 0.6 for p in got))
+        m, mats = house({"porches": [{"kind": "two", "wide": 6}]})
+        self.assertGreater(max(p[2] for p in points(m, mats["trim"], lambda p: p[1] < -1)), 15)
+
+    def test_a_bay_a_dormer_and_a_fence(self):
+        m, mats = house({"bays": [{"side": "left", "at": 0.5, "floors": [1, 2]}]})
+        self.assertTrue(points(m, mats["glass"], lambda p: p[0] < -0.3))
+        for roof in ("gable", "shed"):
+            look = {"dormers": [{"side": "right", "at": 0.5, "roof": roof, "windows": 2}]}
+            m, mats = house(look)
+            self.assertTrue(points(m, mats["glass"], lambda p: p[2] > 16.4 and p[0] > 5))
+        for kind in ("picket", "iron", "chain", "hedge", "wall", "board"):
+            m, _ = house({"fences": [{"kind": kind, "out": 4, "gate": 0.5}]})
+            got = [p for k, v in m.parts.items() if k[0][1].startswith("fence") for p in v[0]]
+            self.assertTrue(got)
+            self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
+
+    def test_the_front_that_the_look_says(self):
+        door = lambda known: points(house(known)[0], house(known)[1]["door"])  # noqa: E731
+        self.assertTrue(all(p[1] < 1 for p in door({})))
+        self.assertTrue(all(p[0] > 7 for p in door({"front": "e"})))
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely and matplotlib")
+class Fronts(unittest.TestCase):
+    LOOK = {
+        "floors": 3,
+        "shops": [
+            {"to": 0.5, "doors": [0.5], "stairs": [0.9], "recess": 0.8, "transom": 0.5,
+             "sign": {"text": "SHOP", "color": "#aa0000"}, "awning": {"color": "#00aa00"}},
+            {"from": 0.55, "shutter": True, "awning": {"kind": "round"}},
+        ],
+        "windows": {"front": {"2": "3 sash", "3": "2 arch"}, "right": {"+": []}},
+        "bands": [{"floor": 2, "color": "#dddddd"}],
+        "pilasters": [{"at": [0, 1]}],
+        "cornices": [{"kind": k, "z": 2.0 + n} for n, k in
+                     enumerate(("plain", "bracket", "dentil", "corbel", "tile", "cap"))],
+        "parapets": [{"line": [[0, 0], [0.3, 1], [0.7, 1], [1, 0]]}],
+        "bays": [{"at": 0.5, "floors": [3]}],
+    }  # fmt: skip
+
+    def test_a_front_said_part_by_part(self):
+        m, mats = shop(self.LOOK)
+        red, green = looks.paint("#aa0000", "metal"), looks.paint("#00aa00", "plaster")
+        self.assertTrue(all(p[0] < 5.01 for p in points(m, red)))
+        self.assertTrue(min(p[1] for p in points(m, green)) < -1)
+        self.assertGreater(max(p[2] for p in points(m, mats["wall"])), 20.9)
+        self.assertFalse(points(m, mats["glass"], lambda p: p[0] > 9.9 and p[1] > 1))
+
+    def test_a_front_has_no_open_slit(self):
+        """Every face of the front looks out: the wall and what lies in it cover the whole of it."""
+        look = {"floors": 2, "windows": {"front": {"1": [[0.2, "door"], [0.6, "arch"]], "2": 3}}}
+        m, mats = shop(look | {"cornices": []}, 1)
+        area = 0.0
+        for (mat, *_), (pos, nrm, idx) in m.parts.items():
+            for i in range(0, len(idx), 3):
+                a, b, c = (pos[k] for k in idx[i : i + 3])
+                if nrm[idx[i]][1] < -0.99 and max(a[1], b[1], c[1]) < 1 and mat in (
+                        mats["wall"], mats["glass"], mats["base"]):  # fmt: skip
+                    area += abs((b[0] - a[0]) * (c[2] - a[2]) - (c[0] - a[0]) * (b[2] - a[2])) / 2
+        self.assertAlmostEqual(area, 10 * 10.3, delta=0.6)  # the arch is a circle of flat pieces
+
+
+class Tables(unittest.TestCase):
+    def test_a_square_has_a_file_and_a_building_one_place(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "looks").mkdir()
+            (Path(d) / "looks.json").write_text(json.dumps({"1": {"name": "a"}}))
+            (Path(d) / "looks/0_0.json").write_text(json.dumps({"2": {"name": "b"}}))
+            self.assertEqual(set(looks.table(d)), {"1", "2"})
+            (Path(d) / "looks/0_1.json").write_text(json.dumps({"1": {}}))
+            with self.assertRaises(ValueError):
+                looks.table(d)
+
+    def test_a_module_in_the_folder_is_found_by_its_name(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / "hand").mkdir()
+            (Path(d) / "hand/mill.py").write_text('ID = "7"\n\n\ndef build(m, p):\n    pass\n')
+            got = KIT["byhand"].modules(d)
+            self.assertEqual(list(KIT["byhand"].owned(got)), ["7"])
+            (Path(d) / "hand/shed.py").write_text('IDS = {"7", "8"}\n')
+            with self.assertRaises(ValueError):
+                KIT["byhand"].owned(KIT["byhand"].modules(d))
+
+    def test_the_looks_of_bloomfield_say_only_what_the_kit_knows(self):
+        place = ROOT / "tools/town/bloomfield"
+        plan = {b["id"]: b for b in json.loads((place / "plan.json").read_text())["buildings"]}
+        said = [json.loads(f.read_text()) for f in (place / "looks").glob("*.json")]
+        looks.table(place)
+        for key, look in (e for table in said for e in table.items()):
+            with self.subTest(key):
+                self.assertIn(key, plan)
+                self.assertTrue(look.get("src") or look.get("unverified"))
+                for side, rows in (look.get("windows") or {}).items():
+                    self.assertIn(side, sides.ORDER)
+                    for row in rows.values() if isinstance(rows, dict) else [rows]:
+                        sides.items(row)
+
+
+if __name__ == "__main__":
+    unittest.main()

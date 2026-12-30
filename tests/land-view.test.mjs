@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { THREE, glb, campus } from './world-rig.mjs';
 
 const rest = ms => new Promise(r => setTimeout(r, ms)), W = 200, N = 8;
-const until = async (what, ms = 5000) => { for (const end = performance.now() + ms; !what();) { assert.ok(performance.now() < end, `not in time: ${what}`); await rest(5); } };
+/** Until `what()` holds: as many looks as `ms` has room for, and not the time itself, so that a busy machine, where each turn of the page takes longer, has as many turns. */
+const until = async (what, ms = 5000) => { for (let looks = ms / 5; !what(); looks--) { assert.ok(looks > 0, `not in time: ${what}`); await rest(5); } };
 /** A strip of N pieces of ground, W metres wide each, to the east; `up`: how high its top lies, so that a ray tells the levels apart. */
 const strip = (up, cells = [...Array(N).keys()], more = []) => glb({ parts: [...cells.map(i => ({ name: 'Ground', at: [i * W, up - 0.5, 0], size: [W, 1, W], extras: { land: 800, cell: i } })), ...more] });
 const ERR = [0.03, 0.12, 0.5, 2], name = err => `land/context_${err * 100}cm.glb`;
