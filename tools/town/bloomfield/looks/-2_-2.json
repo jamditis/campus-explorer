@@ -1,14 +1,14 @@
 {
  "s-235_-306": {
   "src": [
+   "seen in the street, October 2026",
    "https://www.montclair.edu/sites/default/files/2026-03/BCA-Pole-Banner-IMG_2092.jpg",
    "https://chapartners.com/wp-content/uploads/2023/12/SixPoints.jpg",
    "aerial 2020"
   ],
   "unverified": [
-   "the side to the railway",
-   "where its windows stand to the metre",
-   "that the banner photograph shows this end"
+   "the base on the side to the railway",
+   "where its windows stand to the metre"
   ]
  },
  "s-194_-193": {
@@ -39,7 +39,7 @@
   },
   "trim": "#d8d2c2",
   "roof": "#eeeeea",
-  "frame": "#7d5148",
+  "frame": "#8a6860",
   "parapet": 0.7,
   "heads": "none",
   "panes": [
@@ -59,57 +59,61 @@
     ],
     "head": 2.45,
     "closed": true
+   },
+   {
+    "from": 0.17,
+    "to": 0.27,
+    "doors": [],
+    "sill": 0.8,
+    "head": 2.6,
+    "pane": 1.0,
+    "frame": "#1f2022",
+    "pier": 0.1
+   },
+   {
+    "from": 0.308,
+    "to": 0.462,
+    "doors": [],
+    "sill": 0.8,
+    "head": 2.6,
+    "pane": 1.0,
+    "frame": "#1f2022",
+    "pier": 0.1
+   },
+   {
+    "from": 0.533,
+    "to": 0.687,
+    "doors": [],
+    "sill": 0.8,
+    "head": 2.6,
+    "pane": 1.0,
+    "frame": "#1f2022",
+    "pier": 0.1
+   },
+   {
+    "from": 0.725,
+    "to": 0.825,
+    "doors": [],
+    "sill": 0.8,
+    "head": 2.6,
+    "pane": 1.0,
+    "frame": "#1f2022",
+    "pier": 0.1
+   },
+   {
+    "from": 0.86,
+    "to": 0.96,
+    "doors": [],
+    "sill": 0.8,
+    "head": 2.6,
+    "pane": 1.0,
+    "frame": "#1f2022",
+    "pier": 0.1
    }
   ],
   "windows": {
    "front": {
-    "1": [
-     [
-      0.22,
-      "sash",
-      {
-       "w": 1.0,
-       "h": 1.8,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.385,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.8,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.61,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.8,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.775,
-      "sash",
-      {
-       "w": 1.0,
-       "h": 1.8,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.91,
-      "sash",
-      {
-       "w": 1.0,
-       "h": 1.8,
-       "sill": 0.8
-      }
-     ]
-    ],
+    "1": [],
     "2": [
      [
       0.09,
@@ -431,7 +435,11 @@
     ],
     "recess": 0.8,
     "head": 2.6,
-    "frame": "#1f2022"
+    "frame": "#1f2022",
+    "wall": [
+     "stucco",
+     "#ebe8de"
+    ]
    }
   ],
   "windows": {
@@ -467,15 +475,6 @@
     "color": "#75624e",
     "high": 0.14,
     "out": 0.08
-   },
-   {
-    "z": -0.4,
-    "color": "#dedac4",
-    "high": 1.7,
-    "out": 0.03,
-    "sides": [
-     "right"
-    ]
    }
   ],
   "cornices": [

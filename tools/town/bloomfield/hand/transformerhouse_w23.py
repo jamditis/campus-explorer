@@ -2,13 +2,15 @@
 (looks/-2_-3.json), and what the kit has no words for on its street side: three tall cream panels
 with round heads, in each a narrow blind grid high up and a dark half-round hood, like a quarter of
 a dome, at mid height; brick strips with a block at both corners, thin lines in the stucco. Before
-it the black fence between brick piers and the steel frames of the yard (all seen in the street,
-October 2026). UNVERIFIED: the measures, the number of frames and where they stand."""
+it the black fence between brick piers, shrubs and the steel frames of the yard (all seen in the
+street, October 2026). UNVERIFIED: the measures, the number of frames and shrubs and where they
+stand."""
 
 import math
 from pathlib import Path
 
 import build as kit
+import garden
 import looks
 from facade import Wall
 from shapely.geometry import Polygon
@@ -120,6 +122,15 @@ def switchgear(m, p, w):
               MATS["pale"])  # fmt: skip
 
 
+def shrubs(m, p, w):
+    """Low shrubs along the inner side of the fence."""
+    for s, back, r, high in ((-1.6, 1.0, 0.7, 1.3), (0.2, 1.2, 0.55, 1.0), (7.3, 1.1, 0.8, 1.5),
+                             (8.9, 1.0, 0.6, 1.1), (15.2, 1.2, 0.65, 1.2), (19.6, 1.0, 0.75, 1.4),
+                             (21.1, 1.1, 0.55, 1.0)):  # fmt: skip
+        x, y = w.at(s, 0, 11.6 - back)[:2]
+        garden.bush(m, (x, y), p.z(x, y) - 0.05, r, high)
+
+
 def build(m, p):
     all_, known = {b["id"]: b for b in p.d["buildings"]}, looks.table(Path(__file__).parents[1])[ID]
     b = all_[ID] | {"look": looks.of(all_[ID], known)}
@@ -150,3 +161,4 @@ def build(m, p):
     fence(m, p, w, 11.6)
     with m.inferred():
         switchgear(m, p, w)
+        shrubs(m, p, w)
