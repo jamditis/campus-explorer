@@ -92,7 +92,7 @@ class Green(unittest.TestCase):
             m, c = built(parkchurch), parkchurch
         heights = (0.4, 2.3, 4.1, 5.6, 7.6, 11.3, 13.2)
         self.closed(m, [c.z(h) for h in heights])
-        self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(15.75), delta=0.2)
+        self.assertAlmostEqual(top_at(m, *c.at(45, c.mid(45))), c.z(15.75), delta=0.2)
         self.assertAlmostEqual(top_at(m, *c.at(10.0, 3.0)), c.z(8.0), delta=0.4)
 
     def test_sacred_heart_is_closed_and_as_high_as_the_scan(self):
