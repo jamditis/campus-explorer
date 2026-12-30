@@ -2178,10 +2178,21 @@
    "siding",
    "#d5d3c8"
   ],
-  "roof": "#8c8f8c",
+  "roof": "#7c8580",
   "trim": "#e6e3da",
   "garage": "#dddad0",
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "windows",
+   "porches",
+   "wall",
+   "trim",
+   "garage"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-528_-545": {
   "front": "w",
@@ -2219,10 +2230,21 @@
    "siding",
    "#ddd4b2"
   ],
-  "roof": "#808581",
+  "roof": "#77807c",
   "trim": "#e6e3da",
   "garage": "#dddad0",
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "windows",
+   "porches",
+   "wall",
+   "trim",
+   "garage"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-610_-537": {
   "front": "nw",
@@ -2260,10 +2282,21 @@
    "stucco",
    "#d3c9b4"
   ],
-  "roof": "#6e5d54",
+  "roof": "#595252",
   "trim": "#e6e3da",
   "garage": "#dddad0",
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "windows",
+   "porches",
+   "wall",
+   "trim",
+   "garage"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-602_-522": {
   "front": "nw",
@@ -2338,10 +2371,21 @@
    "siding",
    "#b6bdae"
   ],
-  "roof": "#6c6b68",
+  "roof": "#5c5857",
   "trim": "#e6e3da",
   "garage": "#dddad0",
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "windows",
+   "porches",
+   "wall",
+   "trim",
+   "garage"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-512_-531": {
   "front": "w",

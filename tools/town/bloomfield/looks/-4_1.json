@@ -944,7 +944,21 @@
   "garage": "#e4e0d2",
   "year": 1887,
   "chimneys": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "trim",
+   "garage",
+   "year",
+   "chimneys",
+   "name",
+   "dormers",
+   "windows",
+   "porches",
+   "base_high"
+  ],
   "name": "carriage house",
   "dormers": [
    {
@@ -988,7 +1002,11 @@
     "side": "front"
    }
   ],
-  "base_high": 0.15
+  "base_high": 0.15,
+  "roof": "#41464e",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-534_244": {
   "front": 204,
@@ -1526,7 +1544,17 @@
   "trim": "#ece8dc",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1553,7 +1581,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#525658",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-605_189": {
   "front": 41,
@@ -1694,7 +1726,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1721,7 +1762,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#4b4c4d",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-540_293": {
   "front": 220,
@@ -1755,7 +1800,18 @@
   "name": "carriage house",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "name",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1791,7 +1847,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#5d5d59",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-566_312": {
   "front": 220,

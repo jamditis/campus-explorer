@@ -440,7 +440,17 @@
   "trim": "#f4f2ec",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -467,7 +477,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#524d4d",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-654_35": {
   "front": 220,
@@ -499,7 +513,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -522,7 +545,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#616965",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-655_50": {
   "front": 40,
@@ -554,7 +581,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -581,7 +617,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#454a50",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-640_52": {
   "front": 219,
