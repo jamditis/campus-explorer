@@ -24,6 +24,7 @@ import facade
 import fronts
 import frontwalks
 import houses
+import letters
 import looks
 import loose
 import mesh as mesh_math
@@ -716,6 +717,8 @@ def main(folder, out, window=None):
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
+    for text, x, y in letters.past:
+        print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
         p.props.rows = [r for r in p.props.rows if p.window.intersects(Point(r[1], r[2]))]
         extras = {"treeList": tree_list(p, []),

@@ -27,7 +27,6 @@ TOP, K = 64.93, 0.807  # the top of the parapet; metres to one of the photograph
 LANDING = 0.75  # over the pavement, the foot of the photograph's measures
 BRICK_LOW = 0.75  # over the ground at the front: the foot of the brick on the sides
 SHUT = "#efeee9"
-BLUE_SPRUCE = ("", "trim_5a736f", "#5a736f")
 SPRUCE = (9.6, 3.6)
 
 
@@ -174,7 +173,7 @@ def around(m, p, mats, top):
     m.box(spot(3.4, 12.0), U, (0.8, 0.8), top - 0.45, top + 0.5, looks.paint("#8d9092", "metal"))
     c = spot(*SPRUCE)
     p.d["trees"] = [q for q in p.d["trees"] if math.dist(q[:2], c) > 4]
-    garden.cypress(m, c, p.z(*c), 2.3, 8.8, BLUE_SPRUCE, 18, 26)
+    garden.conifer(p, c, 8.8, 2.3)
     c = spot(12.6, -0.6)
     z = p.z(*c)
     for k in (-0.7, 0.7):

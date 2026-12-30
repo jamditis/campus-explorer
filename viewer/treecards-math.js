@@ -62,8 +62,10 @@ export function farShape(kinds, k, across, high) {
   const [row, width] = fit[Math.min(fit.length - 1, Math.floor(k * fit.length))], wide = Math.min(STRETCH, Math.max(1 / STRETCH, want / width));
   return { row, wide, h: Math.min(high, across / (width * wide)) };
 }
-/** The atlas row for a campus tree: its kind at its age, else its kind. */
-export function rowOf(rows, { name, age }) {
+const LIKE = { BlueSpruce: 'NorwaySpruce' }; // a kind without a card of its own: far off it is this one in its own colour
+/** The atlas row for a tree: its kind at its age, else its kind, else the kind it is like. */
+export function rowOf(rows, { name: kind, age }) {
+  const name = LIKE[kind] ?? kind;
   const i = rows.findIndex(r => r.name === name && r.age === age); return i >= 0 ? i : rows.findIndex(r => r.name === name);
 }
 
@@ -74,7 +76,7 @@ export function rowOf(rows, { name, age }) {
  */
 export const GREEN = {
   AmericanBeech: [0.086, 0.129, 0.028], HoneyLocust: [0.097, 0.129, 0.026], LondonPlane: [0.092, 0.126, 0.027], PinOak: [0.085, 0.124, 0.028], RedMaple: [0.090, 0.129, 0.027], SugarMaple: [0.092, 0.134, 0.027],
-  Sweetgum: [0.087, 0.128, 0.027], TulipPoplar: [0.087, 0.122, 0.026], Cherry: [0.085, 0.126, 0.029], WhitePine: [0.068, 0.104, 0.043], NorwaySpruce: [0.066, 0.099, 0.035], OldCedar: [0.084, 0.119, 0.037],
+  Sweetgum: [0.087, 0.128, 0.027], TulipPoplar: [0.087, 0.122, 0.026], Cherry: [0.085, 0.126, 0.029], WhitePine: [0.068, 0.104, 0.043], NorwaySpruce: [0.066, 0.099, 0.035], OldCedar: [0.084, 0.119, 0.037], BlueSpruce: [0.080, 0.112, 0.090],
 };
 /** The leaves of one tree: its species' green, each tree a little lighter or darker, more yellow or more blue, by two numbers from 0 to 1. */
 export function leafColour(name, a, b, out = [0, 0, 0]) {
