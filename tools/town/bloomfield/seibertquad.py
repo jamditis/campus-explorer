@@ -13,11 +13,12 @@ from types import SimpleNamespace
 
 import garden
 from facade import Wall
-from houseparts import balustrade, lattice, rod, scales, stairs, turned
+from houseparts import balustrade, lattice, scales, stairs, turned
 from library import flat
 from quad import Frame
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
+from shapes import cdt
 
 CREAM, WHITE = ("wood", "trim_efe7cf", "#efe7cf"), ("wood", "trim_f3eddb", "#f3eddb")
 SHINGLE, DARK = ("shingle", "roof_5f646a", "#5f646a"), ("shingle", "roof_474b50", "#474b50")
@@ -156,13 +157,6 @@ def porch(m, a, b, floor, low, ground):
     for g, s in ((north, n(last)), (south, -n(first))):
         across = (0.05, DEEP) if g is north else (-DEEP, -0.05)
         stairs(g, (s, *across), floor, ground, MATS, True, 0.26)
-    # an iron rail before the way to the basement
-    z = foot(13.5, 4.0)
-    for up in (0.45, 0.9):
-        rod(f, (-4.0, n(10.8), z + up), (-4.0, n(17.0), z + up), 0.02, IRON)
-    for k in range(5):
-        s = 10.8 + 6.2 * k / 4
-        solid(s - 0.02, s + 0.02, 3.98, 4.02, z - 0.1, z + 0.92, IRON)
 
 
 def side(m, a, b, floor, low, ground):
@@ -225,10 +219,21 @@ def lawn(a, b):
 
 
 def outlines(quad, end):
-    """The ground that the porches stand on (under the stairs it goes on); `quad`, `end`:
-    the two walls."""
+    """The ground that the porches cover; `quad`, `end`: the two walls."""
     f, long = frame(None, *quad), math.dist(*quad)
     s = frame(None, *end)
     return unary_union([f.ring(flat(-DEEP, 0.01, long - POSTS[-1], long - POSTS[0])),
                         f.ring(flat(-LANDING[2], 0.01, long - LANDING[1], long - LANDING[0])),
                         s.ring(flat(-1.7, 0.01, 4.0, 12.2))])  # fmt: skip
+
+
+def under_porches(m, quad, end, ground):
+    """Bare earth under the porches, a hand past their outline."""
+    for t in cdt(outlines(quad, end).buffer(0.12, join_style="mitre").segmentize(2.0)):
+        m.poly([(x, y, ground(x, y) - 0.012) for x, y in t], garden.MULCH)
+
+
+def under(quad):
+    """Places under the long porch: no car or bin may stand on it."""
+    f, long = frame(None, *quad), math.dist(*quad)
+    return [f.at(-1.2, n) for n in range(1, math.floor(long))]

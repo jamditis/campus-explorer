@@ -73,13 +73,13 @@ AUSTIN = [
     ("utility_pole", (162.9, -133.4)),
     ("utility_pole_transformer", (160.3, -155.5)),
     ("utility_pole", (160.7, -184.2)),
-    ("utility_pole_lamp", (160.9, -188.4)),
-    ("utility_pole_transformer", (162.0, -205.2)),  # at the drive, with three transformers
+    ("utility_pole_lamp", (160.9, -188.4)),  # at the drive, with three transformers
     ("utility_pole_lamp", (166.4, -228.4)),
     ("utility_pole_transformer", (168.6, -247.6)),
     ("utility_pole", (172.6, -273.4)),
 ]
-THREE = 4  # the pole of the list with two more cans
+THREE = 3  # the pole of the list with a row of three cans; before the front of Schweitzer Hall,
+# between it and the next pole, no wires were seen
 KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
     ("hydrant", (-10, -375), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
@@ -245,12 +245,15 @@ def austin(s, m):
         if s.x.put(kind, *q, turn, 0.3):
             row.append((q, turn))
         if k == THREE:  # "wire": it hangs on the pole, which is no part of this mesh
-            for way in (-1, 1):
-                c = (q[0] + 0.42 * way * math.cos(turn), q[1] + 0.42 * way * math.sin(turn))
+            u, z = (math.cos(turn), math.sin(turn)), s.p.z(*q)
+            grey = ("metal", "wire", "#9a9f9f")
+            m.box((q[0] - u[1] * 0.3, q[1] + u[0] * 0.3), u, (0.95, 0.06), z + 9.05, z + 9.17,
+                  grey, True)  # fmt: skip
+            for way in (-0.68, 0, 0.68):
+                c = (q[0] + u[0] * way - u[1] * 0.42, q[1] + u[1] * way + u[0] * 0.42)
                 ring = Point(c).buffer(0.27, 3).exterior.coords[-2::-1]
-                z = s.p.z(*q)
-                m.prism(ring, z + 9.2, z + 10.2, ("metal", "wire", "#9a9f9f"), True)
-    s.wires += zip(row, row[1:], strict=False)
+                m.prism(ring, z + 9.17, z + 10.2, grey, True)
+    s.wires += [q for q in zip(row, row[1:], strict=False) if q[0][0] != AUSTIN[THREE][1]]
     return len(row)
 
 
