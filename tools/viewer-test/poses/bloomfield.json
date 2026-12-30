@@ -46,5 +46,20 @@
  {"name": "pp_41", "away": "bloomfield", "mode": "walk", "ground": [84, 6968], "camera": [84, 1.65, 6968], "target": [102, 5, 6969]},
  {"name": "pp_41_s", "away": "bloomfield", "mode": "walk", "ground": [90, 6982], "camera": [90, 1.65, 6982], "target": [103, 5, 6970]},
  {"name": "nh_front", "away": "bloomfield", "mode": "walk", "ground": [-101, 7049], "camera": [-101, 1.65, 7049], "target": [-117, 7, 7054.5]},
- {"name": "ss_front", "away": "bloomfield", "mode": "walk", "ground": [-228, 7027], "camera": [-228, 1.65, 7027], "target": [-206, 6, 7015.5]}
+ {"name": "ss_front", "away": "bloomfield", "mode": "walk", "ground": [-228, 7027], "camera": [-228, 1.65, 7027], "target": [-206, 6, 7015.5]},
+ {"name": "talbott", "away": "bloomfield", "mode": "walk", "ground": [112, 7224], "camera": [112, 1.65, 7224], "target": [134, 3.5, 7220]},
+ {"name": "seibert", "away": "bloomfield", "mode": "walk", "ground": [28.7, 7189.5], "camera": [28.7, 1.65, 7189.5], "target": [61, 6.5, 7188]},
+ {"name": "seibert_porch", "away": "bloomfield", "mode": "walk", "ground": [50, 7193], "camera": [50, 1.65, 7193], "target": [61, 3.2, 7186]},
+ {"name": "knox", "away": "bloomfield", "mode": "walk", "ground": [53.7, 7208.7], "camera": [53.7, 1.65, 7208.7], "target": [67, 5.5, 7222]},
+ {"name": "park1", "away": "bloomfield", "mode": "walk", "ground": [64.6, 7148], "camera": [64.6, 1.65, 7148], "target": [82, 3.6, 7134.6]},
+ {"name": "park1_porch", "away": "bloomfield", "mode": "walk", "ground": [72, 7132], "camera": [72, 1.65, 7132], "target": [84, 2.9, 7132]},
+ {"name": "park1_side", "away": "bloomfield", "mode": "walk", "ground": [75, 7152], "camera": [75, 1.65, 7152], "target": [88, 3.7, 7138]},
+ {"name": "austin23", "away": "bloomfield", "mode": "walk", "ground": [171.21, 7230.25], "camera": [171.21, 1.65, 7230.25], "target": [181.07, 4.7, 7235.14]},
+ {"name": "austin19", "away": "bloomfield", "mode": "walk", "ground": [183.07, 7285.2], "camera": [183.07, 1.65, 7285.2], "target": [192.75, 4.0, 7275.42]},
+ {"name": "ma_front", "away": "bloomfield", "mode": "walk", "ground": [80, 6844], "camera": [80, 1.65, 6844], "target": [98, 4.5, 6844.5]},
+ {"name": "ph_front", "away": "bloomfield", "mode": "walk", "ground": [90, 6803], "camera": [90, 1.65, 6803], "target": [108, 3.5, 6804.5]},
+ {"name": "th_ramp", "away": "bloomfield", "mode": "walk", "ground": [164, 7558], "camera": [164, 1.65, 7558], "target": [160, 4, 7575]},
+ {"name": "po_left", "away": "bloomfield", "mode": "walk", "ground": [91, 7576], "camera": [91, 1.65, 7576], "target": [108, 4, 7559]},
+ {"name": "fh_gates", "away": "bloomfield", "mode": "walk", "ground": [241, 7555], "camera": [241, 1.65, 7555], "target": [256, 4, 7555]},
+ {"name": "pk_sign", "away": "bloomfield", "mode": "walk", "ground": [25, 6922], "camera": [25, 1.65, 6922], "target": [10, 6, 6923]}
 ]

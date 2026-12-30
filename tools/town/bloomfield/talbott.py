@@ -18,13 +18,16 @@ from looks import material
 from quad import LOW, T_BANKS, T_RAMP, T_RING, T_STEP, T_TERRACE, rim, sides, talbott, well
 from techcenter import GLASS, STEEL
 
-BRICK = material("brick", "#875349")
+BRICK = material("brick", "#7b5145")
 STONE = ("concrete", "wall_bbb8b0", "#bbb8b0")
 SHADE = ("concrete", "trim_928f87", "#928f87")  # what the weather has darkened
 FRAME = ("metal", "trim_b9c4c6", "#b9c4c6")
 INK = ("metal", "trim_3b3a37", "#3b3a37")
 MATS = {"wall": BRICK, "stone": STONE, "shade": SHADE, "frame": FRAME, "glass": GLASS,
         "ink": INK, "trim": TRIM}  # fmt: skip
+GRILLE = ("metal", "trim_84878a", "#84878a")
+CYPRESS = ("wood", "trim_85852a", "#85852a")
+BARBERRY = ("wood", "trim_4f3630", "#4f3630")
 T_TREES = [(131.3, -172.1, 8.1, 3.3, 2, 41.9), (129.0, -185.3, 7.2, 3.3, 3, 41.7)]  # on the banks
 FLOOR, ROOF, WINGS, HIGH = 41.98, 47.82, 48.05, 48.62  # the landing, the roof, the walls' tops
 FRONT, PLAIN, SIDES = 7, (5, 9), (6, 8)  # walls of T_RING: the stone front, the wings, its ends
@@ -98,7 +101,8 @@ def front(w):
             w.flat(s, t, z, y, "frame", 0.06 - depth)
         w.slab(d0 + 0.05, d0 + 0.09, 42.8, 43.25, 0.14 - depth, "frame", back=0.06 - depth)
     w.flat(0, w.len, HEAD, CORNICE[0], "stone")
-    write(w, "GEORGE H. TALBOTT HALL", 0.26, (3.27 + 7.68) / 2, 47.17, "ink", 0.01)
+    write(w, "GEORGE H. TALBOTT HALL", 0.24, (3.27 + 7.68) / 2, 47.18, "ink", 0.01, bold=False,
+          face="DejaVu Serif")  # fmt: skip
     low, high = CORNICE
     w.slab(-0.04, w.len + 0.04, low, low + 0.1, 0.05, "stone")
     w.flat(0, w.len, low + 0.1, low + 0.2, "stone", 0.03)
@@ -194,10 +198,16 @@ def build_talbott(m, ground):
     for a, b in zip(high, high[1:] + high[:1], strict=True):
         rim(f, a, b, 48.76, 48.98)
     for e0, e1, n0, n1, top in (
-        (3.1, 5.6, 3.6, 5.6, 49.7), (3.1, 5.7, 18.9, 20.9, 49.7), (10.9, 13.4, 10.4, 13.2, 50.65),
+        (10.9, 13.4, 10.4, 13.2, 50.65),
         (7.6, 10.9, 12.0, 12.8, 49.7), (13.4, 15.0, 12.2, 13.2, 49.5), (7.4, 8.1, 2.4, 6.0, 49.0),
     ):  # fmt: skip
         f.solid(e0, e1, n0, n1, 47.8, top, UNIT)
+    for e0, e1, n in ((3.1, 5.6, 4.5), (3.1, 5.7, 19.9)):  # the two that show over the wings
+        f.solid(e0, e1, n - 0.85, n + 0.85, 47.8, 49.85, UNIT)
+        f.solid(e0 - 0.03, e0, n - 0.55, n + 0.7, 48.0, 49.72, GRILLE)
+        f.solid(e0 - 0.25, e0, n + 0.55, n + 0.95, 48.3, 49.5, UNIT)
+    for n in (6.9, 17.4):  # lamps on the front's corners
+        f.solid(-2.4, -2.0, n - 0.2, n + 0.2, HIGH, HIGH + 0.32, INK)
     steps(f, ground)
     for b in T_BANKS:
         bank(f, *b, ground)
@@ -210,8 +220,14 @@ def build_talbott(m, ground):
 
 
 def yard(m, ground):
-    """Low junipers beside the walk and green picnic tables before the steps, as in 2010."""
+    """As in 2010: the golden cypress and two dark bushes on the north bank, low junipers beside
+    the walk and green picnic tables before the steps."""
     f = talbott(m)
+    p = f.at(-3.4, 20.4)
+    garden.cypress(m, p, ground(*p) - 0.1, 1.25, 6.4, CYPRESS)
+    for n in (18.6, 22.3):
+        p = f.at(-3.2, n)
+        garden.bush(m, p, ground(*p) - 0.1, 1.05, 1.7, BARBERRY)
     with m.inferred():
         for n in (7.6, 8.6, 9.6, 14.8, 15.8, 16.8, 17.8):
             p = f.at(-9.4, n)

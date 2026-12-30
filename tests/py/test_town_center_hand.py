@@ -39,6 +39,13 @@ class Center(unittest.TestCase):
         self.closed(c.hall, c.hall_site, (1.0, 5.0, 11.0, 14.0), [(6.68, 15.0, 15.3)])
         self.closed(c.school, c.school_site, (2.0, 6.0, 9.0, 11.2, 14.0), [(9.93, 14.0, 16.7)])
 
+    def test_the_manse_and_the_parish_house(self):
+        c = made("manse")  # heights in feet
+        self.closed(
+            c.manse, c.manse_site, (2, 6, 9, 14, 18, 22, 26, 29, 33, 36), [(22, 15.17, 37.1)]
+        )
+        self.closed(c.parish, c.parish_site, (2, 6, 10, 13, 15, 17, 20, 24, 28), [])
+
 
 if __name__ == "__main__":
     unittest.main()

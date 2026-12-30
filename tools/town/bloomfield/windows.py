@@ -69,17 +69,17 @@ def entry(w, hole, depth=0.2):
             w.flat(s - 0.05, s + 0.05, z0, z1, "leaf", out + 0.014)
 
 
-def row(w, z0, z1, windows, doors=(), panes=(2, 2), lintel=False):
+def row(w, z0, z1, windows, doors=(), panes=(2, 2), lintel=False, wall="wall"):
     """The wall from z0 to z1 with its windows and glass doors, all as (s0, s1, foot, head)."""
     assert isinstance(w, Wall)
-    w.mats = {**w.mats, **MATS}
+    w.mats = {**MATS, **w.mats}
     s = 0.0
     for a, b, foot, head in sorted([*windows, *doors]):
-        w.flat(s, a, z0, z1, "wall")
-        w.flat(a, b, z0, foot, "wall")
-        w.flat(a, b, head, z1, "wall")
+        w.flat(s, a, z0, z1, wall)
+        w.flat(a, b, z0, foot, wall)
+        w.flat(a, b, head, z1, wall)
         s = b
-    w.flat(s, w.len, z0, z1, "wall")
+    w.flat(s, w.len, z0, z1, wall)
     for h in windows:
         window(w, h, *panes, lintel)
     for h in doors:
