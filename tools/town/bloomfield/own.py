@@ -134,7 +134,7 @@ def stalls():
 
 
 def green():
-    return grounds.green() | esplanade.green()
+    return grounds.green() | esplanade.green() | library.green()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
