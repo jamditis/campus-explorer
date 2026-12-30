@@ -33,8 +33,10 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`); windows and doors of these three are guesses
      (`windows.py`) until there is a photograph. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
-     (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
-     (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
+     (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
+     1 Park Place with the college's sign, 19 and 23 Austin Place (`hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`:
+     the sides that photographs show; the others are guesses), Jarvie and Richards Halls and the other
+     churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
      Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.

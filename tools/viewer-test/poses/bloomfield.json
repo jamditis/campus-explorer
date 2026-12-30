@@ -41,5 +41,14 @@
  {"name": "po_front", "away": "bloomfield", "mode": "walk", "ground": [121, 7583], "camera": [121, 1.65, 7583], "target": [111, 4, 7560]},
  {"name": "po_door", "away": "bloomfield", "mode": "walk", "ground": [110, 7575], "camera": [110, 1.65, 7575], "target": [111, 4, 7560]},
  {"name": "fh_west", "away": "bloomfield", "mode": "walk", "ground": [233, 7543], "camera": [233, 1.65, 7543], "target": [257, 5, 7556]},
- {"name": "fh_south", "away": "bloomfield", "mode": "walk", "ground": [252, 7591], "camera": [252, 1.65, 7591], "target": [265, 5, 7571]}
+ {"name": "fh_south", "away": "bloomfield", "mode": "walk", "ground": [252, 7591], "camera": [252, 1.65, 7591], "target": [265, 5, 7571]},
+ {"name": "talbott", "away": "bloomfield", "mode": "walk", "ground": [112, 7224], "camera": [112, 1.65, 7224], "target": [134, 3.5, 7220]},
+ {"name": "seibert", "away": "bloomfield", "mode": "walk", "ground": [28.7, 7189.5], "camera": [28.7, 1.65, 7189.5], "target": [61, 6.5, 7188]},
+ {"name": "seibert_porch", "away": "bloomfield", "mode": "walk", "ground": [50, 7193], "camera": [50, 1.65, 7193], "target": [61, 3.2, 7186]},
+ {"name": "knox", "away": "bloomfield", "mode": "walk", "ground": [53.7, 7208.7], "camera": [53.7, 1.65, 7208.7], "target": [67, 5.5, 7222]},
+ {"name": "park1", "away": "bloomfield", "mode": "walk", "ground": [64.6, 7148], "camera": [64.6, 1.65, 7148], "target": [82, 3.6, 7134.6]},
+ {"name": "park1_porch", "away": "bloomfield", "mode": "walk", "ground": [72, 7132], "camera": [72, 1.65, 7132], "target": [84, 2.9, 7132]},
+ {"name": "park1_side", "away": "bloomfield", "mode": "walk", "ground": [75, 7152], "camera": [75, 1.65, 7152], "target": [88, 3.7, 7138]},
+ {"name": "austin23", "away": "bloomfield", "mode": "walk", "ground": [171.21, 7230.25], "camera": [171.21, 1.65, 7230.25], "target": [181.07, 4.7, 7235.14]},
+ {"name": "austin19", "away": "bloomfield", "mode": "walk", "ground": [183.07, 7285.2], "camera": [183.07, 1.65, 7285.2], "target": [192.75, 4.0, 7275.42]}
 ]

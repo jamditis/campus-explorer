@@ -100,18 +100,20 @@ def lay(m, face, mat, z, up=None):
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
 
 
-def ground(m, p, holes, hidden):
+def ground(m, p, holes, hidden, hand=()):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
         d = p.own.redraw(p, d)
-    plaza = p.own.plaza()
+    plaza = p.own.plaza() | byhand.shapes(hand, "plaza")
     d["pave"], d["lawn"] = d["pave"].union(plaza), d["lawn"].difference(plaza)
     if hasattr(p.own, "stalls"):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
+    green = byhand.shapes(hand, "green")
     if hasattr(p.own, "green"):
-        d["lawn"] = d["lawn"].union(p.own.green().difference(d["road"] | d["pave"] | d["lot"]))
+        green = green | p.own.green()
+    d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -498,7 +500,7 @@ def main(folder, out, window=None):
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
