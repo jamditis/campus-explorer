@@ -2,7 +2,8 @@
 a limestone base, its lower half painted white, with windows under flat arches, brown brick over it
 and a higher tower at the corner.
 Outline and heights from the plan; the avenue's side and the entrance from a photograph of 2011
-(looks/-1_-2.json `src`), the Broad Street side after an old card, the rear is UNVERIFIED."""
+(looks/-1_-2.json `src`), the Broad Street side after an old card, the rear and the
+awnings from photographs of August 2018 (Mapillary, page 332425728321457 and its neighbours)."""
 
 import math
 
@@ -21,16 +22,33 @@ RING = [
 ]
 BASE, STOREY, MAIN, TOWER, DEEP = 9.0, 3.35, 30.0, 34.3, 14.2  # DEEP: of the tower along a side
 PAINT = 4.4  # the white paint on the base ends here
-STONE, BRICK = ("square_block", "wall_limestone_cfccc5", "#cfccc5"), material("brick", "#6b6a6b")
+STONE = ("square_block", "wall_limestone_d9d4bf", "#d9d4bf")
+BRICK = material("brick", "#7d7265")
 MATS = {
     "wall": STONE, "stone": STONE, "brick": BRICK, "plinth": material("concrete", "#7d848c"),
     "trim": paint("#cbc5b6"), "dark": paint("#7d6e60"), "frame": paint("#34383a", "metal"),
     "glass": ("glass", "window", "#2b3640"), "ink": paint("#35322e", "metal"),
-    "white": paint("#e4e4e0", "metal"), "paint": ("square_block", "wall_limestone_eceae3",
-    "#eceae3"),
+    "white": paint("#e4e4e0", "metal"), "paint": ("square_block", "wall_limestone_e9e6d8",
+    "#e9e6d8"),
+    "dark_green": paint("#24543a", "plaster"), "lime": paint("#9ab53d", "plaster"),
+    "blue": paint("#2f62b5", "plaster"),
     "bronze": paint("#3a2f28", "metal"),
     "sash": paint("#73808c", "metal"),
 }  # fmt: skip
+
+
+def awning(w, s, z, cloth):
+    """A sloped awning under the arch at s, over the shop's door."""
+    a, b, top, deep = s - 1.55, s + 1.55, z + 4.1, 1.25
+    line = [(0.02, top), (deep, top - 1.25), (deep, top - 1.45)]
+    for (o0, z0), (o1, z1) in zip(line, line[1:], strict=False):
+        face = [w.at(a, z1, o1), w.at(b, z1, o1), w.at(b, z0, o0), w.at(a, z0, o0)]
+        w.m.poly(face, w.mats[cloth])
+        w.m.poly(face[::-1], w.mats[cloth])
+    for q in (a, b):
+        end = [w.at(q, h, o) for o, h in line] + [w.at(q, top - 1.45, 0.02)]
+        w.m.poly(end, w.mats[cloth])
+        w.m.poly(end[::-1], w.mats[cloth])
 
 
 def holes(w, z0, z1, row, wall, glazing="sash", depth=0.22, arch=False, detail=2):
@@ -86,6 +104,9 @@ def side(m, a, b, low, flip):
             0.018,
         )
         end = s + 1.5
+    if not flip:  # the avenue's side, from the far end to the corner
+        for s, cloth in zip(arches, ("dark_green", "lime", "blue", "blue"), strict=True):
+            awning(w, s, z, cloth)
     p.flat(end, p.len, z + 1.6, z + big, "stone")
     p.flat(end, p.len, z + 1.6, z + PAINT, "paint", 0.012)
     p.flat(0, p.len, z + big, z + BASE, "stone")
@@ -314,17 +335,19 @@ def build(m, p):
         for s, t in ((d, e), (e, a)):
             w = Wall(m, s, t, MATS)
             w.flat(0, w.len, low - 0.6, low + BASE + STOREY, "brick")
-            mids = [w.len * (k + 0.5) / 4 for k in range(4)]
+            # single windows by the avenue; groups of three and pairs on the slanting part
+            if s == e:
+                row = [(w.len - 2.6, 0.95), (w.len - 6.6, 0.95)]
+                row += [(w.len - 10.2 + d, 0.8) for d in (-0.95, 0, 0.95)]
+            else:
+                row = [(w.len - 2.4 + d, 0.8) for d in (-0.95, 0, 0.95)]
+                row += [(w.len - 6.0 + d, 0.85) for d in (-0.5, 0.5)] + [(w.len - 9.4, 0.8)]
+            row = [q for q in row if q[0] > 0.8]
+            w.mats = w.mats | {"frame": MATS["sash"]}
             for k in range(1, 6):
                 f = low + BASE + STOREY * k
-                holes(
-                    w,
-                    f,
-                    f + STOREY,
-                    [(q, 0.95, f + 0.85, f + 2.6) for q in mids],
-                    "brick",
-                    detail=1,
-                )
+                now = [(q, wide, f + 0.85, f + 2.6) for q, wide in row]
+                holes(w, f, f + STOREY, sorted(now), "brick", detail=1)
             w.flat(0, w.len, low + BASE + 6 * STOREY, low + MAIN, "brick")
     flat = ("concrete", "roof_a9a7a1", "#a9a7a1")
     roof(m, [a, west, east, d, e], low + MAIN - 0.9, low + MAIN, flat, BRICK)

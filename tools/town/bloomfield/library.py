@@ -16,10 +16,12 @@ import garden
 import windows
 from collegehall import BLACK, MATS, STEP, TRIM, bar
 from facade import Wall, bays_of
+from forms import turned
 from houseparts import rod
 from looks import material
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
+from signs import plate
 from techcenter import GLASS, STEEL
 
 ID = "786603393"
@@ -48,12 +50,23 @@ MACHINES = [
 
 BRICK = material("brick", "#cd8261")
 ROOF = ("metal", "roof_b4bbb4", "#b4bbb4")
-GREEN = ("metal", "trim_233d30", "#233d30")
+GREEN = ("metal", "trim_2f6b66", "#2f6b66")
+
+LINTEL = ("concrete", "lintel_b7a297", "#b7a297")
 STONE = ("concrete", "trim_e2dccd", "#e2dccd")
 WHITE = ("plaster", "trim_efeee9", "#efeee9")
 UNIT = ("metal", "duct_c3cbc8", "#c3cbc8")
 LAWN = ("grass", "city_lawn", "#4b5d2c")
-LOOK = {**MATS, "wall": BRICK, "sash": GREEN, "stone": STONE, "trim": STONE, "leaf": GREEN}
+LOOK = {
+    **MATS,
+    "wall": BRICK,
+    "sash": GREEN,
+    "stone": STONE,
+    "trim": STONE,
+    "leaf": GREEN,
+    "lintel": LINTEL,
+    "white": WHITE,
+}
 GABLES = (2, 5, 14)  # walls under a gable: a group of two by two in stone
 SEEN = (4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15)  # walls to the two streets
 
@@ -74,8 +87,33 @@ def footprint():
 
 def plaza():
     """The paving from the steps to the sidewalk, and its arm to the north."""
-    return unary_union([Polygon([at(*p) for p in flat(*q)])
-                        for q in ((26.2, 34.5, 22.6, 31.0), (26.4, 29.0, 30.9, 38.6))])  # fmt: skip
+    parts = ((26.2, 34.5, 22.6, 31.0), (26.4, 29.0, 30.9, 38.6))
+    whole = unary_union([Polygon([at(*p) for p in flat(*q)]) for q in parts])
+    return whole.difference(SIGN_LAWN)
+
+
+def green():
+    """The piece of lawn before the steps, with the library's sign on it, and the edge beside the
+    paving."""
+    return SIGN_LAWN | Polygon([at(*p) for p in flat(26.4, 34.3, 21.0, 22.7)])
+
+
+SIGN_LAWN = Polygon([at(*p) for p in ((29.6, 26.6), (31.0, 24.0), (34.3, 24.0), (34.3, 29.4))])
+
+
+def board(m, z):
+    """LIBRARY on a white board between two posts, on the piece of lawn before the steps."""
+    a, b = at(31.6, 25.3), at(31.6, 27.2)
+    low = min(z(*a), z(*b))
+    for p in (a, b):
+        m.box(p, N, (0.07, 0.07), low - 0.2, low + 1.85, WHITE)
+        m.box(p, N, (0.095, 0.095), low + 1.85, low + 1.9, WHITE, True)
+        ball = ((0.0, 1.9), (0.075, 1.96), (0.075, 2.02), (0.0, 2.08))
+        turned(m, p, [(r, low + h) for r, h in ball], WHITE, 8)
+    for p, q in ((a, b), (b, a)):
+        w = Wall(m, p, q, LOOK)
+        mid = w.len / 2
+        plate(w, mid, low + 1.05, ("LIBRARY",), w.len - 0.24, 0.8, 0.19)
 
 
 def solid(m, e0, e1, n0, n1, z0, z1, mat, bottom=False):
@@ -130,14 +168,20 @@ def side(m, i, a, b):
         holes = [(q - half, q + half, foot, head) for q in middles]
         if z0 == FOOT:  # the basement shows only in the sunken area
             holes = holes if b == (6.9, 39.3) else []
-        front = []
-        if door and z0 != FOOT:
-            holes = [h for h in holes if h[1] < s - 3.6 or h[0] > s + 3.6]
-            if z0 == DOOR:
-                front = [(s - 1.9, s + 1.9, DOOR + 0.02, 43.6)]
-            else:
-                holes += [(s - 2.9, s - 0.4, foot, head), (s + 0.4, s + 2.9, foot, head)]
+        if door and z0 != FOOT:  # pairs of narrow windows, one alone beside the tower
+            narrow = [q + d for q in (4.9, 11.9) for d in (-0.85, 0.85)] + [s + 5.35]
+            holes = [(q - 0.6, q + 0.6, foot, head) for q in narrow]
+            front = [(s - 1.9, s + 1.9, DOOR + 0.02, 43.4)] if z0 == DOOR else []
+            if z0 == UPPER:  # three wider ones over the portal
+                holes += [(s + d - 0.85, s + d + 0.85, foot, head) for d in (-2.3, 0.0, 2.3)]
                 holes.sort()
+            windows.row(w, z0, z1, holes, front, (2, 4), True)
+            for a1, b1, _, h in holes:
+                w.slab(a1 - 0.12, b1 + 0.12, h, h + 0.24, 0.03, "lintel")
+                if b1 - a1 > 1.5:
+                    w.flat((a1 + b1) / 2 - 0.05, (a1 + b1) / 2 + 0.05, foot, h, "sash", -0.09)
+            continue
+        front = []
         if z0 == FOOT:
             windows.row(w, z0, z1, holes, front, (4, 1), False)
             continue
@@ -146,7 +190,19 @@ def side(m, i, a, b):
         if i in GABLES:
             framed(w, holes[0][0], holes[1][1], foot, head)
             w.flat(holes[0][1], holes[1][0], foot, head, "stone", 0.05)
-    w.slab(0, w.len, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
+    if door:  # the band stops at the portal
+        w.slab(0, s - 3.65, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
+        w.slab(s + 3.65, w.len, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
+    else:
+        w.slab(0, w.len, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
+    if tower and w.len > 3:  # stone from the foot to the cornice on both sides of its windows
+        for side in (-1, 1):
+            q = w.len / 2 + side * 1.75
+            w.slab(q - 0.25, q + 0.25, DOOR - 0.35, DECK - 0.05, 0.06, "stone")
+            w.slab(q - 0.25, q + 0.25, DECK + 0.2, CORNICE - 0.4, 0.06, "stone")
+        for z in (43.9, 48.1):
+            w.slab(w.len / 2 - 1.5, w.len / 2 + 1.5, z, z + 0.45, 0.04, "lintel")
+        w.slab(0, w.len, FOOT, DOOR - 0.35, 0.05, "stone")
     w.flat(0, w.len, DOOR - 0.35, DOOR - 0.1, "stone", 0.02)
     if not tower:
         bar(m, at(*a), at(*b), 0.22, DECK - 0.3, RIM, STONE, 0.1)
@@ -243,19 +299,28 @@ def tower(m):
 def entrance(m, z):
     """The portal, the landing with its steps, the raised bed along the front, the sunken area."""
     e0, e1, n0, n1 = LANDING
-    solid(m, 22.7, 23.85, 22.8, 30.0, 43.75, 45.0, STONE, True)  # the deep lintel
-    solid(m, 22.7, 23.8, 22.85, 29.95, 45.0, 45.5, BRICK)
-    solid(m, 22.7, 23.9, 22.75, 30.05, 45.5, 45.62, STONE, True)
-    for n in (23.45, 29.35):
-        solid(m, 22.7, 23.8, n - 0.6, n + 0.6, FOOT, 43.75, BRICK)
-        solid(m, 23.8, 23.92, n - 0.09, n + 0.09, 42.55, 42.95, WHITE, True)  # a lamp
+    low, high, crown, front = 24.15, 28.65, 43.75, 23.72
+    for a, b in ((22.75, low), (high, 30.05)):  # two broad piers of brick
+        solid(m, 22.7, 23.85, a, b, FOOT, 45.5, BRICK)
+        k = (a + b) / 2
+        solid(m, 23.85, 24.0, k - 0.14, k + 0.14, 42.5, 43.25, WHITE, True)  # a lamp
+        for h in (42.68, 42.9, 43.12):
+            solid(m, 23.85, 24.01, k - 0.145, k + 0.145, h, h + 0.025, STEEL, True)
+    half, mid, rise = (high - low) / 2, (low + high) / 2, 0.7
+    arch = [(mid + half * t / 8, crown - rise * (t / 8) ** 2) for t in range(-8, 9)]
+    for (a, x), (b, y) in zip(arch, arch[1:], strict=False):  # between them a shallow arch
+        face(m, [(front, a, x), (front, b, y), (front, b, 45.5), (front, a, 45.5)], STONE)
+        face(m, [(22.75, a, x), (22.75, b, y), (front, b, y), (front, a, x)], STONE)
+        face(m, [(front + 0.03, a, x), (front + 0.03, b, y), (front + 0.03, b, y + 0.12),
+                 (front + 0.03, a, x + 0.12)], TRIM)  # fmt: skip
+    solid(m, 22.7, 23.9, 22.7, 30.1, 45.5, 45.62, STONE, True)
     for n in (n0 + 0.1, n1 - 0.1):  # rails beside the steps
         f = SimpleNamespace(m=m, at=at)
         low = z(*at(26.6, n))
         for up in (0.5, 0.95):
-            rod(f, (e1 - 0.1, n, DOOR + up), (e1 + 1.3, n, low + up), 0.022, STEEL)
+            rod(f, (e1 - 0.1, n, DOOR + up), (e1 + 1.3, n, low + up), 0.025, GREEN)
         for e, foot in ((e1 - 0.1, DOOR), (e1 + 1.3, low)):
-            m.box(at(e, n), E, (0.025, 0.025), foot - 0.2, foot + 0.97, STEEL)
+            m.box(at(e, n), E, (0.03, 0.03), foot - 0.2, foot + 1.08, GREEN)
     solid(m, e0, e1, n0, n1, FOOT, DOOR, STEP)
     low = z(*at(26.6, (n0 + n1) / 2))
     count = 6
@@ -294,6 +359,7 @@ def build(m, p):
 def surround(m, p):
     """Young trees along Oakland Avenue, and benches on the side to Liberty Street."""
     p.d["trees"] += [(*at(35.2, n), 6.5, 2.2, k % 4) for k, n in enumerate((2.0, 11.0, 20.0, 35.5))]
+    board(m, p.z)
     for e in (8.4, 13.4):
         a, b = at(e - 0.9, 42.2), at(e + 0.9, 42.2)
         garden.bench(m, a, b, p.z(*a), garden.IRON, 1)

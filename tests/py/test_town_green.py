@@ -127,7 +127,9 @@ class Green(unittest.TestCase):
         p = build.Plan(d, own)
         p.taken = own.OWN | set(byhand.owned(byhand.modules(TOWN / "bloomfield")))
         with mock.patch.object(own, "detail", lambda shape: 0):  # the least that a house can have
-            build.buildings(mesh.Mesh(), p, table, p.shape("road"), LineString(own.ROUTE))
+            m = mesh.Mesh()
+            build.buildings(m, p, table, p.shape("road"), LineString(own.ROUTE))
+            build.enter(p, m.houses)
         old = len(d["trees"])
         build.off_the_porches(p)
         self.assertGreater(len(p.fronts), 500)

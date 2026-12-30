@@ -2,11 +2,11 @@
  "s-187_-387": {
   "year": 2016,
   "wall": [
-   "brick",
-   "#b49473"
+   "metal",
+   "#bba39d"
   ],
-  "trim": "#d6cfbf",
-  "frame": "#3c3f42",
+  "trim": "#e4e2dc",
+  "frame": "#e9e9e4",
   "door": "#3c3f42",
   "roof": "#d2d2cf",
   "base": [
@@ -23,31 +23,35 @@
   "heads": "none",
   "walls": {
    "1": [
-    "block",
-    "#a79f90"
+    "brick",
+    "#b49473"
    ],
    "top": [
-    "stucco",
-    "#cfcabd"
+    "metal",
+    "#bba39d"
    ]
   },
   "windows": {
    "front": {
     "1": [
      [
-      0.22,
-      "glass"
-     ],
-     [
       0.5,
-      "double",
+      "picture",
       {
-       "light": 0.8
+       "w": 6.0,
+       "h": 3.0,
+       "sill": 0.05,
+       "panes": [
+        1,
+        1,
+        1,
+        1
+       ]
       }
      ],
      [
-      0.78,
-      "glass"
+      0.88,
+      "door"
      ]
     ],
     "+": "3 pair"
@@ -65,7 +69,17 @@
     "+": "3 pair"
    }
   },
-  "unverified": true
+  "unverified": [
+   "roof",
+   "back",
+   "door",
+   "storeys",
+   "left"
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=305320044395028",
+   "https://www.mapillary.com/app/?pKey=325618858965763"
+  ]
  },
  "s-259_-337": {
   "wall": [

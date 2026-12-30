@@ -825,7 +825,7 @@ def yard(x, key, a, b, *doors):
                         face,
                         step / 2 - 0.15,
                         always=True,
-                        lie=step if kind != "hedge" else 0,
+                        lie=step,
                     )
                     count += 1
     for o, kind in ((-1.2, "cart_bin"), (-2.0, "cart_recycle")):  # beside the house, off the front
