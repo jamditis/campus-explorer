@@ -277,24 +277,79 @@ def bike_rack(s, lod):
             s.lathe([(0.07, 0), (0.07, 0.012), (0.03, 0.014)], "paint", SOFT, 10, (0, y))
 
 
+def fire_hydrant(s, lod, colour):
+    """A dry-barrel hydrant as American streets have: a bolted flange at the ground, a round barrel,
+    a flange and a domed bonnet with the five-sided nut on it, a hose cap to each side and the
+    large one toward the road (x), each on its chain. 0.78 m tall."""
+    n, dark, worn = sides(lod, 20, 10, 6), shade(colour, 0.5), shade(colour, 0.86)
+    foot = [(0.145, 0), (0.145, 0.03), (0.095, 0.035)]
+    barrel = [(0.088, 0.09), (0.088, 0.36), (0.108, 0.39), (0.108, 0.53)]
+    rim = [(0.142, 0.535), (0.142, 0.575), (0.118, 0.58)]
+    dome = [(0.114, 0.61), (0.098, 0.65), (0.07, 0.685), (0.04, 0.705), (0.032, 0.712)]
+    if lod == 2:
+        s.lathe([(0.14, 0), (0.088, 0.04), (0.108, 0.53)], "paint", colour, n)
+        s.lathe([(0.108, 0.53), (0.142, 0.55), (0.1, 0.65), (0, 0.76)], "paint", colour, n)
+    else:
+        s.lathe([*foot, *barrel, *rim], "paint", colour, n)
+        s.lathe([rim[-1], *(dome if lod == 0 else dome[1::2])], "paint", worn, n)
+        s.lathe([dome[-1] if lod == 0 else dome[3], (0.032, 0.73), (0, 0.73)], "paint", worn, n)
+        s.lathe([(0.021, 0.73), (0.017, 0.775), (0, 0.775)], "paint", dark, 5)
+    if lod == 0:
+        for z, r in ((0.03, 0.12), (0.575, 0.128)):
+            for i in range(8):
+                g = math.radians(22.5 + 45 * i)
+                s.lathe([(0.011, z - 0.002), (0.011, z + 0.012), (0, z + 0.012)], "paint", dark, 6,
+                        at=(r * math.cos(g), r * math.sin(g)))  # fmt: skip
+    # (turn, height, radius of the pipe, how far its cap stands out)
+    for turn, z, r, far in (
+        (0, 0.45, 0.066, 0.19),
+        (90, 0.465, 0.042, 0.17),
+        (-90, 0.465, 0.042, 0.17),
+    ):
+        m = sides(lod, 16, 8, 4)
+        with s.move(z=z, turn=turn):
+            if lod == 2:
+                s.tube([(0.08, 0, 0), (far, 0, 0)], r * 1.2, "paint", colour, m)
+                continue
+            s.tube([(0.07, 0, 0), (far - 0.055, 0, 0)], r, "paint", colour, m, caps=False)
+            s.tube(
+                [(far - 0.055, 0, 0), (far - 0.05, 0, 0), (far - 0.012, 0, 0), (far, 0, 0)],
+                [r * 1.08, r * 1.26, r * 1.26, r * 0.9],
+                "paint",
+                worn,
+                m,
+            )
+            s.tube([(far, 0, 0), (far + 0.028, 0, 0)], [0.018, 0.015], "paint", dark, 5)
+            if lod == 0:
+                s.tube(
+                    [(far - 0.03, r * 0.9, -r * 0.95), (far - 0.05, r * 0.8, -r * 1.9 - 0.02),
+                     (0.105, r * 0.5, -r * 1.9 - 0.02), (0.085, r * 0.3, -r * 1.3 - 0.01)],
+                    0.0035, "paint", dark, 4,
+                )  # fmt: skip
+
+
 @prop(
-    "hydrant", most=(900, 260, 60), solid=(-0.2, -0.2, 0.2, 0.2, 0.8), reach=170, unverified=False
+    "hydrant",
+    most=(1600, 560, 90),
+    solid=(-0.2, -0.2, 0.2, 0.2, 0.8),
+    reach=170,
+    unverified=False,
 )
 def hydrant(s, lod):
-    """Yellow, as on Bloomfield Avenue; the body is Poly Haven's fire_hydrant (CC0)."""
-    s.taken("fire_hydrant", lod, tint="#c9a227")
+    """Yellow, as on Bloomfield Avenue."""
+    fire_hydrant(s, lod, "#c9a227")
 
 
 @prop(
     "hydrant_cream",
-    most=(900, 260, 60),
+    most=(1600, 560, 90),
     solid=(-0.2, -0.2, 0.2, 0.2, 0.8),
     reach=170,
     unverified=False,
 )
 def hydrant_cream(s, lod):
     """The same in worn cream white, as on Broad Street."""
-    s.taken("fire_hydrant", lod, tint="#cfc6ad")
+    fire_hydrant(s, lod, "#cfc6ad")
 
 
 @prop(
@@ -395,13 +450,66 @@ def grate_tree(s, lod):
             )
 
 
-@prop("cafe_set", most=(1400, 420, 80), solid=(-0.7, -0.35, 0.7, 0.35, 0.75), reach=130)
+def bar(s, lod, a, b, r, colour):
+    """A thin square bar from a to b."""
+    s.tube([a, b], r, "paint", colour, 3 if lod == 2 else 4, caps=lod == 0)
+
+
+def slats(s, lod, a, b, wide, thick, count, colour):
+    """Boards across (y) from a to b, points of the x-z plane: `count` near, one board far off."""
+    long, turn = math.dist(a, b), math.degrees(math.atan2(a[1] - b[1], b[0] - a[0]))
+    k, gap = (count, 0.012) if lod == 0 else (1, 0)
+    with s.move(a[0], 0, a[1], pitch=turn):
+        for i in range(k):
+            s.box((long * (i + 0.5) / k, 0, 0), (long / k - gap, wide, thick), "paint", colour)
+
+
+@prop("cafe_set", most=(700, 190, 140), solid=(-0.7, -0.35, 0.7, 0.35, 0.75), reach=130)
 def cafe_set(s, lod):
-    """A table with two folding chairs (Poly Haven's outdoor_table_chair_set_01, CC0)."""
-    s.taken("outdoor_table_chair_set_01", lod)
+    """A square table with a folding chair on each side along the street (x): wooden slats on a
+    dark steel frame."""
+    wood, steel = "#9a6236", "#33373a"
+    slats(s, lod, (-0.33, 0.73), (0.33, 0.73), 0.66, 0.024, 8, wood)
+    for y in (-0.27, 0.27):
+        for k in (-1, 1):
+            bar(s, lod, (0.29 * k, y, 0), (-0.27 * k, y, 0.72), 0.013, steel)
+    if lod == 0:
+        for x, z in ((-0.225, 0.08), (0.225, 0.08), (-0.27, 0.71), (0.27, 0.71)):
+            bar(s, lod, (x, -0.27, z), (x, 0.27, z), 0.011, steel)
+    for turn in (0, 180):
+        with s.move(x=-0.62 if turn == 0 else 0.62, turn=turn):
+            for y in (-0.2, 0.2):  # one bar from the front foot to the top of the back, one across
+                bar(s, lod, (0.2, y, 0), (-0.22, y, 0.86), 0.012, steel)
+                bar(s, lod, (-0.22, y, 0), (0.19, y, 0.45), 0.012, steel)
+            slats(s, lod, (-0.18, 0.445), (0.2, 0.465), 0.38, 0.018, 6, wood)
+            slats(s, lod, (-0.115, 0.6), (-0.225, 0.83), 0.4, 0.016, 4, wood)
+            if lod == 0:
+                bar(s, lod, (0.15, -0.2, 0.1), (0.15, 0.2, 0.1), 0.01, steel)
+                bar(s, lod, (-0.16, -0.2, 0.07), (-0.16, 0.2, 0.07), 0.01, steel)
 
 
-@prop("cabinet_utility", most=(300, 120, 24), solid=(-0.24, -0.48, 0.24, 0.48, 1.1), reach=170)
+@prop("cabinet_utility", most=(320, 60, 30), solid=(-0.24, -0.48, 0.24, 0.48, 1.1), reach=170)
 def cabinet_utility(s, lod):
-    """A steel service cabinet at the back of a walk (Poly Haven's utility_box_02, CC0)."""
-    s.taken("utility_box_02", lod)
+    """A steel service cabinet at the back of a walk, on a concrete foot: two doors with louvres
+    toward the road (x), under a lid that sheds the rain."""
+    paint = "#66755a"
+    dark, lid = shade(paint, 0.45), shade(paint, 1.12)
+    if lod < 2:
+        s.box((0, 0, 0.06), (0.36, 0.86, 0.12), "paint", "#9a968d")
+    foot = 0.12 if lod < 2 else 0
+    s.box((0, 0, (foot + 1) / 2), (0.4, 0.9, 1 - foot), "paint", paint, 0.012 if lod == 0 else 0)
+    x, y = 0.235, 0.485
+    s.loft(
+        [
+            [(-x, k, 0.995), (x, k, 0.995), (x, k, 1.03), (0, k, 1.1), (-x, k, 1.03)][::-1]
+            for k in (-y, y)
+        ],
+        "paint",
+        lid,
+    )
+    if lod == 0:
+        s.box((0.2, 0, 0.56), (0.006, 0.012, 0.82), "paint", dark)
+        s.box((0.205, 0.045, 0.6), (0.03, 0.022, 0.13), "paint", "#2b2e30", 0.006)
+        for side in (-1, 1):
+            for z in (0.24, 0.27, 0.3, 0.82, 0.85, 0.88):
+                s.box((0.2, side * 0.225, z), (0.008, 0.26, 0.012), "paint", dark)
