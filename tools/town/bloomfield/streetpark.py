@@ -1,6 +1,6 @@
 """What stands at two corners of Bloomfield Avenue: the small park at State Street with its three
-flagpoles, its welcome sign and the bus shelter with a red hip roof, and the tall sign of the shops
-at the six corners.
+flagpoles, its welcome sign and the bus shelter with a red hip roof, the tall sign of the shops at
+the six corners and the low curved wall beside it.
 
 From street-level photographs of 6 August 2018 and 26 July 2018 (tools/kit/CREDITS.md): places by
 the crossing of two sight lines, within 5 m. UNVERIFIED: all sizes, the two flags beside the one of
@@ -22,12 +22,14 @@ GREEN = ("wood", "trim_2f5a41", "#2f5a41")
 RED = ("roof", "roof_8e3a36", "#8e3a36")
 BRICK = material("brick", "#8a5a48")
 SLAB = material("concrete", "#a9a59b")
+COPING = ("stone", "trim_c9c3b4", "#c9c3b4")
 GLASS = ("glass", "window", "#2b3640")
 POLES = [((-130.5, -93.5), 9.0, "#e9e6da"), ((-133.4, -97.2), 11.0, None),
          ((-136.9, -101.2), 9.0, "#d8c480")]  # fmt: skip
 WELCOME, SHELTER = (-140.5, -99.0), (-131.2, -118.6)
 ALONG = (0.48, -0.877)  # the avenue's way to the south-east
 SHOPS = (-21.5, -383.5)  # the sight line passes 10 m from here, inside a building of the plan
+CORNER, LOOK = (-28.4, -375.2), (0.3, 0.954)  # the low wall at Glenwood Avenue, the way it faces
 TREES = [(-128, -104), (-134, -107), (-124, -106), (-122, -101), (-128.5, -109.5),
          (-133, -112.5), (-126, -115)]  # fmt: skip
 PANELS = [("#c23b36", 0.62), ("#f0eee6", 0.62), ("#2f5f93", 0.45), ("#f0eee6", 0.45),
@@ -37,7 +39,8 @@ PANELS = [("#c23b36", 0.62), ("#f0eee6", 0.62), ("#2f5f93", 0.45), ("#f0eee6", 0
 def spots():
     """(x, y, radius) of what the props keep away from."""
     shelter = [(SHELTER[0] + ALONG[0] * s, SHELTER[1] + ALONG[1] * s, 1.9) for s in (-1.5, 1.5)]
-    return [(*q, 0.5) for q, *_ in POLES] + [(*WELCOME, 0.9), (*SHOPS, 1.9), *shelter]
+    return [(*q, 0.5) for q, *_ in POLES] + [(*WELCOME, 0.9), (*SHOPS, 1.9), *shelter,
+                                             (*CORNER, 2.6)]  # fmt: skip
 
 
 def pole(m, z0, q, high, cloth):
@@ -92,6 +95,41 @@ def shelter(m, p):
     m.poly([low[3], low[0], high[0]], RED)
 
 
+def corner(m, p):
+    """The low brick wall on a shallow curve, a stone coping that rises over its middle to a round
+    plaque."""
+    u, z = (LOOK[1], -LOOK[0]), p.z(*CORNER)
+    half, bow, n = 2.5, 0.7, 10
+
+    def at(k, back):
+        s = half * (2 * k / n - 1)
+        t = -bow * (s / half) ** 2 + back  # its ends come forward
+        return (CORNER[0] + u[0] * s - LOOK[0] * t, CORNER[1] + u[1] * s - LOOK[1] * t)
+
+    top = [z + 0.75 + 0.6 * math.exp(-((4.4 * (k / n - 0.5)) ** 2)) for k in range(n + 1)]
+    for foot, high, a, b, mat in ((-0.3, 0.0, 0.0, 0.32, BRICK), (0.0, 0.1, -0.05, 0.37, COPING)):
+        for k in range(n):
+            q = [at(k, a), at(k + 1, a), at(k + 1, b), at(k, b)]
+            low = (z + foot,) * 2 if mat is BRICK else (top[k], top[k + 1])
+            up = (top[k] + high, top[k + 1] + high)
+            m.poly([(*q[1], low[1]), (*q[0], low[0]), (*q[0], up[0]), (*q[1], up[1])], mat)
+            m.poly([(*q[3], low[0]), (*q[2], low[1]), (*q[2], up[1]), (*q[3], up[0])], mat)
+            m.poly([(*q[1], up[1]), (*q[0], up[0]), (*q[3], up[0]), (*q[2], up[1])], mat)
+        for k, order in ((0, (0, 1)), (n, (1, 0))):
+            ends = [at(k, a), at(k, b)]
+            low = z + foot if mat is BRICK else top[k]
+            e, f = (ends[i] for i in order)
+            m.poly([(*e, low), (*f, low), (*f, top[k] + high), (*e, top[k] + high)], mat)
+    for r, out, mat in ((0.36, 0.03, COPING), (0.29, 0.05, RED)):
+        ring = []
+        for k in range(16):
+            t = math.tau * k / 16
+            s = r * math.cos(t)
+            ring.append((CORNER[0] - u[0] * s + LOOK[0] * out, CORNER[1] - u[1] * s + LOOK[1] * out,
+                         z + 0.86 + r * math.sin(t)))  # fmt: skip
+        m.poly(ring, mat)
+
+
 def board(m, p, at, face, wide, foot, top, mats):
     """A two-sided board on two posts that looks along `face`; returns both sides as walls."""
     d = math.hypot(*face)
@@ -133,6 +171,7 @@ def build(m, p):
             pole(m, p.z(*q), q, high, cloth)
         shelter(m, p)
         signs(m, p)
+        corner(m, p)
 
 
 def plant(p):
