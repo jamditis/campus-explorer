@@ -66,3 +66,9 @@ test('the camera comes in at once and goes out gently, and a body it comes close
   let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = reach(near, 1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.34 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
   assert.equal(solidity(3), 1); assert.equal(solidity(0.4), 0); assert.ok(solidity(0.8) > 0 && solidity(0.8) < 1);
 });
+
+test('a file that fails leaves the one that is there, and the next try puts the new one in its place', async () => {
+  const { avatar, group } = await stand(), meshes = () => { const l = []; group.traverse(o => { if (o.isMesh) l.push(o); }); return l; }, was = meshes()[0], real = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: false, status: 503 }); await assert.rejects(avatar.wear('hoodie'), /503/); globalThis.fetch = real; assert.deepEqual(meshes(), [was]);
+  await avatar.wear('hoodie'); assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
+});
