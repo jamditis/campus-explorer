@@ -1,8 +1,7 @@
-"""The one-storey shops between Washington Street and Franklin Street: the high white panel over the
-shop on Franklin Street with its box sign, and the grey side wall that rises behind the corner. The
-rest is the kit's, as the look says it (looks/0_-2.json). After photographs of August 2018, which
-show only the north corner. UNVERIFIED: every height, how far the high part of the side wall runs and
-how far the panel does."""
+"""Low shops that reaches back to Franklin Street: the high white panel over its front there with
+a box sign, and the grey side wall that rises behind the corner. The rest is the kit's, as the
+look says it (looks/0_-2.json). After photographs of August 2018, which show only the north corner.
+UNVERIFIED: every height, how far the high part of the side wall runs and how far the panel does."""
 
 from pathlib import Path
 
@@ -45,9 +44,9 @@ def street(m, low, top):
     s, z = w.len - 4.0, low + 3.4
     w.slab(s - 0.06, s + 0.06, z + 1.1, z + 1.22, 0.75, "box", back=0.45)
     w.slab(s - 0.06, s + 0.06, z + 0.25, z + 0.37, 0.75, "box", back=0.45)
-    w.slab(s - 0.175, s + 0.175, z, z + 1.5, 2.1, "box", back=0.7)
-    m.poly([w.at(s + 0.175, z, 0.7), w.at(s - 0.175, z, 0.7), w.at(s - 0.175, z + 1.5, 0.7),
-            w.at(s + 0.175, z + 1.5, 0.7)], MATS["box"])  # fmt: skip
+    w.slab(s - 0.175, s + 0.175, z, z + 1.4, 1.85, "box", back=0.7)
+    m.poly([w.at(s + 0.175, z, 0.7), w.at(s - 0.175, z, 0.7), w.at(s - 0.175, z + 1.4, 0.7),
+            w.at(s + 0.175, z + 1.4, 0.7)], MATS["box"])  # fmt: skip
 
 
 def behind(w, line, mat):

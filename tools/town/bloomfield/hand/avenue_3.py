@@ -84,10 +84,11 @@ def block(m, p, b, known, near, road):
                 continue
             for s, t, party in kit.pieces(a, e, near):
                 v = Wall(m, s, t, mats)
-                body.piece(v, q, math.dist(a, s), min(p.z(*s), p.z(*t)) - 0.3, whole - 0.6,
+                body.piece(v, q, math.dist(a, s), min(p.z(*s), p.z(*t)) - 0.3, b["low"], whole - 0.6,
                            body.levels(whole - 0.6), party, 1, True)  # fmt: skip
         v = Wall(m, *w[:2], mats)
-        body.piece(v, w, 0.0, level + HEAD, whole - 0.6, body.levels(whole - 0.6), None, 2, False)
+        body.piece(v, w, 0.0, level + HEAD, b["low"], whole - 0.6,
+                   body.levels(whole - 0.6), None, 2, False)  # fmt: skip
         kit.roof(m, ring[:-1], whole - 0.6, whole, look["roof"], look["mats"]["trim"])
     n, foot = street.len, min(p.z(*w[0]), p.z(*w[1])) - 0.3
     s0, s1 = n * SHARE[0], n * SHARE[1]

@@ -1558,7 +1558,8 @@
   "unverified": [
    "door"
   ],
-  "shutters": "#8d9498"
+  "shutters": "#8d9498",
+  "base_high": 0.8
  },
  "1289132304": {
   "front": "s",
