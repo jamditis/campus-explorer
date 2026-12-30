@@ -82,6 +82,8 @@ both sides), build and pack once, run all tests, take the same views before and 
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
 5. The rest of the town: a larger `box` in `place.json`, and more squares.
+6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
+   profile is about half of it. Give that step a part of its own before the town grows more.
 
 **The squares of Bloomfield** (30 December 2026, train 5). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
@@ -122,6 +124,9 @@ How to go on:
    - The large school at the west edge (-5_2) lies outside the plan but for its corner: the rest is a plain block of
      `far.json` without windows. Move the plan's edge, or draw it by hand.
    - A wide roof of kind `shed_*` on a building of one part leaves a slit at the top of its high wall.
+   - Shadows begin up to 0.8 m from the foot of what throws them, so hedges and cars seem to float on hilly streets. They
+     stand on the ground (measured in the tiles); the cause is `sun.shadow.bias` in `look.js` (0.0002 of a depth of 3,990 m).
+     It is Montclair's setting too: change it with pictures of both places.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    neutral words (SHOES, GRILL), never the name of a shop or of a person.
 

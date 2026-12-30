@@ -309,7 +309,8 @@ class Streets:
                         and o / 4 > 2.2), None)  # fmt: skip
                     if off:
                         at, _ = c.at(s, off + back)
-                        if self.x.clear(*at, 0.15):
+                        wide = Point(at).buffer(0.36 if "hedge" in kind else 0.05)
+                        if self.x.clear(*at, 0.15) and self.x.lawn.contains(wide):
                             n += self.x.put(kind, *at, t + math.pi / 2, 0.0, always=True)
         return n
 
@@ -818,10 +819,11 @@ def yard(x, key, a, b, *doors):
         if kind and out > 3.2:
             for k in range(-int((way + 1) / step) - 1, int((d - way + 1) / step) + 1):
                 s = way + (1.0 + step * k if k >= 0 else -1.0 + step * (k + 1) - step) + step / 2
-                q = at(s, out - 0.75)
-                if all(
-                    lawn(at(s + e, out - 0.75)) for e in (-step / 2 + 0.1, 0, step / 2 - 0.1)
-                ) and x.clear(*q, 0.35):
+                q, deep = at(s, out - 0.75), 0.36 if kind == "hedge" else 0.05
+                e = step / 2 if kind == "hedge" else step / 2 - 0.1
+                foot = [(s - e, -deep), (s + e, -deep), (s + e, deep), (s - e, deep)]
+                foot = Polygon([at(a, out - 0.75 + b) for a, b in foot])
+                if x.lawn.contains(foot) and x.clear(*q, 0.35):  # not over a walk or a drive
                     x.put(
                         kind,
                         *q,
