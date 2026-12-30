@@ -5,7 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { open, serve, viewTools, waitFor } from './lib.mjs';
+import { comes, hides, open, serve, shows, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -24,33 +24,18 @@ const step = async (name, fn) => {
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
-// The loader must have the whole first view (every square in view, in full or in one of its levels) within 30 s of `ready`. The
-// overlay of a shared view on foot does not wait for it: it uncovers on the first frame after `ready` (the first batch), and
-// in software that first draw holds the page's thread for a minute or more (50 to 110 s measured on a Pi 5), so the
-// view is checked from the page's own events, not polled from here. The overlay lifts after that draw, so that wait
-// has the page's own limit. The time taken is printed.
-const VIEW_MS = 30000; // longest measured on a Pi 5 with the main page open beside it: about 20 s
+// Every limit below is in seconds in which the page answers (lib.mjs `comes`): in software one picture can hold the page's thread for a minute
+// or more (50 to 110 s measured on a Pi 5), and a limit on the wall clock then fails a page that does all it should.
+// The loader has the whole first view (every square in view, in full or in one of its levels) soon after `ready`; the time taken is printed. The overlay of a
+// shared view on foot does not wait for it: it uncovers on the first frame after `ready` (the first batch).
+const VIEW_S = 30;
 const viewReady = async pg => {
   await waitFor(pg, 'ready');
-  const ms = await pg.evaluate(limit => new Promise((done, fail) => {
-    const { app: a } = window.__campus, t = performance.now(), offs = [];
-    // the elapsed time decides, not the timer: work on the page's thread can hold the timer past the limit
-    const check = () => {
-      const ms = Math.round(performance.now() - t), v = a.world.viewState();
-      if (!v.ready && ms < limit) return;
-      offs.forEach(off => off()); clearTimeout(timer);
-      if (v.ready && ms <= limit) done(ms);
-      else {
-        // the tiles that still hold it, so a failure names its cause (#620); a throw here would leave the wait hanging
-        let waiting; try { waiting = JSON.stringify(a.world.viewWaiting()); } catch (e) { waiting = `unknown (${e.message})`; }
-        fail(new Error(`the first view ${v.ready ? 'took' : 'was not in after'} ${ms} ms from ready, limit ${limit} ms: ${JSON.stringify(v)}; waiting: ${waiting}`));
-      }
-    };
-    const timer = setTimeout(check, limit + 1);
-    for (const e of ['frame', 'tile', 'far']) offs.push(a.on(e, check));
-    check();
-  }), VIEW_MS);
-  console.log(`     first view in ${(ms / 1000).toFixed(1)} s after ready`);
+  const t = Date.now();
+  // the tiles that still hold it, so a failure names its cause (#620)
+  await comes(pg, VIEW_S, async () => assert.fail(`the first view was not in: ${await pg.evaluate(() => { const { world } = window.__campus.app; return JSON.stringify([world.viewState(), world.viewWaiting()]); })}`),
+    () => window.__campus.app.world.viewState().ready);
+  console.log(`     first view in ${((Date.now() - t) / 1000).toFixed(1)} s after ready`);
   await pg.waitForSelector('#load', { state: 'hidden' });
 };
 // The main page draws everything once (the second step); after that each page draws what the steps use. In software a
@@ -76,7 +61,7 @@ const beginPart = async n => {
   at = n;
   if (n > 1 && part === n) { await waitFor(page, 'loaded'); await lighten(page, FAR.full); }
 };
-const MOVE_MS = 180000; // longest wait for a held key to move the view
+const MOVE_S = 180; // longest wait for a held key to move the view
 let failed = false;
 try {
   await step('first tiles arrive and the view is usable', async () => {
@@ -116,7 +101,7 @@ try {
         c.app.setTime(new Date(time)); c.goto(x, y, z, x + dx, y, z + dz);
       }, [x, z, dx, dz, time]);
       // the mix takes the new place with the first frame drawn there, which a busy machine draws late; the glide starts then
-      await page.waitForFunction(road => window.__campus.app.sound.readout().road !== road, before, { timeout: 120000 });
+      await comes(page, 120, 'the mix did not take the new place', road => window.__campus.app.sound.readout().road !== road, before);
       await settle(5000);
       const r = await app(() => window.__campus.app.sound.readout());
       console.log(`     ${name}: ${JSON.stringify(r)}`);
@@ -129,7 +114,7 @@ try {
     assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.2, 'day mix in May');
     assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.1, 'and it is heard');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    await page.waitForFunction(() => window.__campus.app.sound.readout().gains.insects > 0.25, null, { timeout: 60000 }); // the night's loops load when night comes
+    await comes(page, 60, 'no insects at night', () => window.__campus.app.sound.readout().gains.insects > 0.25); // the night's loops load when night comes
     const late = await app(() => window.__campus.app.sound.readout().gains);
     assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.target.traffic < day.target.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -163,7 +148,7 @@ try {
   });
   await beginPart(2); // and this with part 2
   await step('the trees follow the date, or stand in summer green', async () => {
-    const down = until => page.waitForFunction(k => { const d = window.__campus.trees.stats.down; return k ? d > 0.6 : d === 0; }, until, { polling: 200, timeout: 60000 });
+    const down = until => comes(page, 60, `the leaves are not ${until ? 'down' : 'on the trees'}`, k => { const d = window.__campus.trees.stats.down; return k ? d > 0.6 : d === 0; }, until);
     const date = v => app(d => { const e = document.getElementById('sun-date'); e.value = d; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
     assert.equal(await app(() => window.__campus.app.season), true, 'by the date as the page opens');
     await down(false); await date('2026-12-21'); await down(true);
@@ -187,13 +172,13 @@ try {
           // precip.js is in and compiled; before the first snow the trees' winter pictures are drawn and the bare trees in reach grow, which takes a software renderer minutes
           // the pictures sent before stand in front of the compile, and trees grow one after the other: a slow renderer takes minutes for them, so the wait
           // fails when nothing new comes for four minutes, not after a fixed time. No drain here: it would hold the page while the trees want to grow
-          const from = performance.now(); let was = '', step = from;
+          const from = window.__answered(); let was = '', step = from;
           while (!w.ready) {
-            const g = grown(), is = `${g?.sets} ${g?.waiting}`, now = performance.now(); if (is !== was) { was = is; step = now; }
+            const g = grown(), is = `${g?.sets} ${g?.waiting}`, now = window.__answered(); if (is !== was) { was = is; step = now; }
             if (now - step > 240000 || now - from > 600000) return { late: name, seconds: Math.round((now - from) / 1000), still: Math.round((now - step) / 1000), grown: g };
             await new Promise(f => setTimeout(f, 200));
           }
-          waits[name] = Math.max(waits[name] ?? 0, Math.round((performance.now() - from) / 1000));
+          waits[name] = Math.max(waits[name] ?? 0, Math.round((window.__answered() - from) / 1000));
           draw();
         }
         programs.push(draw());
@@ -202,15 +187,15 @@ try {
       // grow. Each of these comes in with a new picture, which stands behind the ones already sent: so the wait fails when
       // nothing moves on over ten new pictures, not after a fixed time: a tree takes three or four to come in, and each can take the renderer half a minute
       w.set('rain', { seconds: 0 }); w.hold(5); drain();
-      const began = performance.now(); let was = '', step = began, pictures = 0; const count = a.on('drawn', () => { pictures++; });
+      const began = window.__answered(); let was = '', step = began, pictures = 0; const count = a.on('drawn', () => { pictures++; });
       while (grown()?.waiting) {
-        const { sets, waiting } = grown(), is = `${sets} ${waiting}`, now = performance.now(); if (is !== was) { was = is; step = now; pictures = 0; }
+        const { sets, waiting } = grown(), is = `${sets} ${waiting}`, now = window.__answered(); if (is !== was) { was = is; step = now; pictures = 0; }
         if ((now - step > 120000 && pictures > 10) || now - began > 480000) return { growing: grown(), pictures, seconds: Math.round((now - began) / 1000) };
         await new Promise(f => setTimeout(f, 200)); drain();
       }
       count();
-      let last = performance.now(); const off = a.on('drawn', () => { last = performance.now(); });
-      for (const end = last + 60000; performance.now() - last < 3000;) { if (performance.now() > end) return { restless: 'rain' }; await new Promise(f => setTimeout(f, 100)); }
+      let last = window.__answered(); const off = a.on('drawn', () => { last = window.__answered(); });
+      for (const end = last + 60000; window.__answered() - last < 3000;) { if (window.__answered() > end) return { restless: 'rain' }; await new Promise(f => setTimeout(f, 100)); }
       off(); w.set('clear', { seconds: 0 }); w.hold(null);
       // sunset, dusk and night: one key light and one map of the lamps serve every hour
       for (const t of ['T21:30', 'T21:40', 'T22:00', 'T23:30']) { a.setTime(new Date(`2026-12-22${t}:00Z`)); draw(); }
@@ -248,8 +233,8 @@ try {
     assert.ok(a[1] > 100 && a[1] < 170, `feet at ${a[1]}`);
     // hold the key until the player has moved: software rendering can take seconds per frame
     await page.keyboard.down('KeyW');
-    await page.waitForFunction(([x, z]) => { const p = window.__campus.app.player.position; return Math.hypot(p.x - x, p.z - z) > 0.5; }, [a[0], a[2]], { timeout: MOVE_MS })
-      .catch(() => assert.fail('the player did not move')).finally(() => page.keyboard.up('KeyW'));
+    await comes(page, MOVE_S, 'the player did not move', ([x, z]) => { const p = window.__campus.app.player.position; return Math.hypot(p.x - x, p.z - z) > 0.5; }, [a[0], a[2]])
+      .finally(() => page.keyboard.up('KeyW'));
     const b = await app(() => window.__campus.app.player.position.toArray());
     assert.ok(Math.abs(b[1] - a[1]) < 6, 'the player left the ground');
     await page.keyboard.press('KeyV');
@@ -267,7 +252,7 @@ try {
     await page.keyboard.press('Escape');
     await page.fill('#search', 'cole hall');
     await page.click('#search-results li');
-    await page.waitForFunction(() => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''), null, { timeout: MOVE_MS });
+    await comes(page, MOVE_S, 'the banner does not tell the way', () => / · /.test(document.querySelector('.nav-left')?.textContent ?? ''));
     const told = await app(() => ({ mode: window.__campus.app.state.mode, left: document.querySelector('.nav-left').textContent, step: document.querySelector('.nav-step').textContent,
       ribbon: !!window.__campus.app.scene.getObjectByName('route-ribbon'), way: window.__campus.app.nav.ahead?.length ?? 0 }));
     assert.equal(told.mode, 'walk'); assert.match(told.left, /^\d+ m · \d+ min · Susan A\. Cole Hall$/); assert.ok(told.step.length > 5, told.step);
@@ -310,18 +295,17 @@ try {
     await page.keyboard.press('Digit2');
     const a = await app(() => window.__campus.camera.position.toArray());
     await page.keyboard.down('KeyW');
-    await page.waitForFunction(([x, y, z]) => { const p = window.__campus.camera.position; return Math.hypot(p.x - x, p.y - y, p.z - z) > 2; }, a, { timeout: MOVE_MS })
-      .catch(() => assert.fail('the camera did not move')).finally(() => page.keyboard.up('KeyW'));
+    await comes(page, MOVE_S, 'the camera did not move', ([x, y, z]) => { const p = window.__campus.camera.position; return Math.hypot(p.x - x, p.y - y, p.z - z) > 2; }, a)
+      .finally(() => page.keyboard.up('KeyW'));
     await page.keyboard.press('Digit1');
     assert.equal(await app(() => window.__campus.app.state.mode), 'orbit');
   });
   await step('tools toggle', async () => {
     for (const [key, id] of [['KeyL', 'tool-labels'], ['KeyM', 'tool-map'], ['KeyR', 'tool-measure']]) {
-      const before = await page.getAttribute(`#${id}`, 'aria-pressed');
-      // the key toggles the tool, the same key again toggles it back; a software frame can hold the page for seconds
-      const pressed = (same, msg) => page.waitForFunction(([id, was, same]) => (document.getElementById(id).getAttribute('aria-pressed') === was) === same, [id, before, same], { timeout: 30000 }).catch(() => assert.fail(msg));
-      await page.keyboard.press(key); await pressed(false, `${id} did not toggle`);
-      await page.keyboard.press(key); await pressed(true, `${id} did not toggle back`);
+      // the button has its new state when the press returns, so it is read at once, however long the next picture takes
+      const pressed = () => page.getAttribute(`#${id}`, 'aria-pressed'), before = await pressed();
+      await page.keyboard.press(key); assert.notEqual(await pressed(), before, `${id} did not toggle`);
+      await page.keyboard.press(key); assert.equal(await pressed(), before, `${id} did not toggle back`);
     }
   });
   await step('cancelling a walk leaves the camera where it was', async () => {
@@ -340,7 +324,7 @@ try {
   await step('the share link restores the view', async () => {
     await app(() => window.__campus.goto(-120, 260, 140, -180, 130, 60));
     // the link is written a moment after the view stops changing
-    await page.waitForFunction(() => /c=-120\.0,260\.0,140\.0/.test(location.hash), null, { timeout: MOVE_MS }).catch(() => assert.fail('the address bar did not get the view'));
+    await comes(page, MOVE_S, 'the address bar did not get the view', () => /c=-120\.0,260\.0,140\.0/.test(location.hash));
     const hash = await app(() => location.hash);
     await app(() => window.__campus.goto(0, 500, 0, 0, 120, -1));
     await app(h => { location.hash = '#x'; location.hash = h; }, hash);
@@ -379,19 +363,19 @@ try {
     assert.equal(w.drawn, 0, `${w.drawn} frames drawn in 3 s while idle (${w.ticks} loop ticks)`);
   });
   await step('a train stops at the campus by the timetable, and Watch flies there', async () => {
-    await page.waitForFunction(() => window.__campus.app.trains, null, { timeout: 60000 });
+    await comes(page, 60, 'the trains did not load', () => !!window.__campus.app.trains);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // train 1003 from New York stands from 4:18 PM
-    await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 }).catch(() => assert.fail('no train stands at the station'));
+    await comes(page, 60, 'no train stands at the station', () => window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'));
     const watch = async (stop, x, z) => { await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
     await watch('heights', -450, 286); await watch('msu', -25, -1075);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // it stands for 45 s, and in software the two flights can take longer
-    await page.waitForFunction(() => document.getElementById('ride-board')?.hidden === false, null, { timeout: 60000 }).catch(() => assert.fail('the watched train does not offer the ride to Bloomfield'));
+    await comes(page, 60, 'the watched train does not offer the ride to Bloomfield', () => document.getElementById('ride-board')?.hidden === false);
     // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
     await app(() => {
       const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
       trains.setLive({ asOf: new Date().toISOString(), trains: [{ train: '1003', day: '20261222', late: 360, cancelled: false }] });
     });
-    await page.waitForFunction(() => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'), null, { timeout: 60000 });
+    await comes(page, 60, 'the late train stands at the station', () => !window.__campus.app.trains.now.some(t => t.train === 1003 && t.at === 'msu'));
     const said = await app(() => document.getElementById('trains-row').textContent);
     assert.match(said, /Train from New York in \d min, 6 min late/);
     await app(t => window.__campus.app.trains.setClock(t), NO_TRAINS);
@@ -402,9 +386,9 @@ try {
       const { trains } = window.__campus.app, { railFor } = await import('./viewer/cinema-math.js');
       trains.film(railFor(trains.plan, 19 * 3600).at + 5, { held: true });
     });
-    await page.waitForFunction(() => window.__campus.app.trains.now.some(t => t.dir === 'west' && t.at === 'msu' && t.doors?.open === 1), null, { timeout: 60000 }).catch(() => assert.fail('the film holds no train at the station'));
+    await comes(page, 60, 'the film holds no train at the station', () => window.__campus.app.trains.now.some(t => t.dir === 'west' && t.at === 'msu' && t.doors?.open === 1));
     await app(() => window.__campus.app.trains.film(null));
-    await page.waitForFunction(() => window.__campus.app.trains.now.length === 0, null, { timeout: 60000 }).catch(() => assert.fail('the film’s train stayed after the film'));
+    await comes(page, 60, 'the film’s train stayed after the film', () => window.__campus.app.trains.now.length === 0);
   });
   await beginPart(3);
   await step('one owner of the view: the tour stops the film, input stops a landing, follow me and the tour hand over', async () => {
@@ -431,11 +415,11 @@ try {
       await lp.mouse.down();
       await lp.mouse.move(x + 72, y + 18, { steps: 3 });
       await lp.mouse.up();
-      await lp.waitForFunction(position => {
+      await comes(lp, 30, 'the view did not answer an orbit drag', position => {
         const { app: a, camera } = window.__campus;
         return !a.renderer.getContext().isContextLost()
           && camera.position.toArray().some((value, i) => Math.abs(value - position[i]) > .05);
-      }, initial, { timeout: 30000 });
+      }, initial);
       console.log('     plain desktop view selected lite and responded to an orbit drag');
       await lighten(lp, FAR.lite);
       await lp.route(/\.glb(\?|$)/, async r => { await new Promise(t => setTimeout(t, 5000)); await r.continue().catch(() => {}); });
@@ -465,7 +449,7 @@ try {
     s = await state();
     assert.deepEqual([s.owner, s.tour], [null, false], 'leaving orbit gives the view back from the tour');
     await app(() => window.__campus.app.follow.start());
-    await page.waitForFunction(() => window.__campus.app.follow.active, null, { polling: 200, timeout: 30000 });
+    await comes(page, 30, 'follow me did not start', () => window.__campus.app.follow.active);
     assert.equal((await state()).owner, 'follow');
     await app(() => window.__campus.tools.tour.start());
     s = await state();
@@ -483,11 +467,11 @@ try {
     await app(() => { const { app: a, goto } = window.__campus; goto(-120, 260, 140, -200, 130, 80); a.setTime(new Date('2026-10-05T10:00:00-04:00')); a.weather.set('rain', { seconds: 0, by: 'user' });
       // the lens at once: from walk mode's (the step before) it comes back over about ten frames, and in software a frame takes seconds
       a.setLens(50); a.setLens(null); });
-    await page.waitForFunction(() => { const { app: a, camera: c } = window.__campus; return a.trains && a.weather.ready && Math.abs(c.fov - 50) < 0.06; }, null, { timeout: 180000 })
-      .catch(async () => assert.fail(`the view did not come to rest: ${await app(() => { const { app: a, camera: c } = window.__campus; return JSON.stringify({ trains: !!a.trains, rain: a.weather.ready, fov: c.fov, draws: a.renderer.info.render.frame }); })}`));
+    await comes(page, 180, async () => assert.fail(`the view did not come to rest: ${await app(() => { const { app: a, camera: c } = window.__campus; return JSON.stringify({ trains: !!a.trains, rain: a.weather.ready, fov: c.fov, draws: a.renderer.info.render.frame }); })}`),
+      () => { const { app: a, camera: c } = window.__campus; return !!a.trains && a.weather.ready && Math.abs(c.fov - 50) < 0.06; });
     const before = await state();
     await app(() => window.__campus.tools.cinema.start());
-    await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'playing', null, { timeout: 180000 }).catch(() => assert.fail('no shot of the film played'));
+    await comes(page, 180, 'no shot of the film played', () => window.__campus.tools.cinema.phase === 'playing');
     const film = await state(), row = await app(() => { const { row: r } = window.__campus.tools.cinema; return { shot: r.shot.id ?? r.shot.caption, weather: [...r.weather], rain: window.__campus.tools.cinema.rows.some(q => q.weather.includes('rain')) }; });
     assert.deepEqual([film.weather[1], row.rain], ['film', true], `the user’s rain begins a film with rain in it: ${JSON.stringify(row)}`);
     // of two weathers the second begins after two seconds, which a slow machine is past when it is asked
@@ -495,21 +479,20 @@ try {
     assert.ok(film.time !== before.time && film.mode === 'orbit' && JSON.stringify(film.position) !== JSON.stringify(before.position), `the shot has its own view and light: ${JSON.stringify(film)}`);
     assert.equal(film.covered, false, 'the shot is drawn'); // nothing is, behind the still of a join
     await page.keyboard.press('KeyX'); // any key
-    await page.waitForFunction(() => window.__campus.tools.cinema.phase === 'off', null, { timeout: 60000 });
+    await comes(page, 60, 'a key did not stop the film', () => window.__campus.tools.cinema.phase === 'off');
     assert.deepEqual(await state(), before);
     await app(() => { const { app: a } = window.__campus; a.resetTime(); a.weather.set('clear', { seconds: 0 }); });
     // the rain drew without a stop: the frames sent so far are done before the next step, or its waits stand behind them
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
   await step('phone size, and no button of the panel loses part of its word at any width', async () => {
-    const PANEL_MS = 120000;
     await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
     for (const width of [1280, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
-      await page.waitForSelector('#panel-toggle', { state: 'visible', timeout: PANEL_MS }).catch(() => assert.fail(`the panel’s button did not show at ${width} px`));
-      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle', { timeout: PANEL_MS });
-      await page.waitForSelector('#sun-now', { state: 'visible', timeout: PANEL_MS }).catch(() => assert.fail(`the panel did not open at ${width} px`));
+      await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
+      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle');
+      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sun-now');
       assert.deepEqual(await app(() => {
         const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
         return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);
@@ -517,10 +500,10 @@ try {
     }
   });
   assert.deepEqual(problems, [], 'the page reported problems');
-  // each wait in this step fails within 2 minutes (the Walk tap: 4) and says which (a hang here once ran to the job's 30-minute limit)
-  const PHONE_MS = 120000;
+  // each wait in this step ends after 2 minutes in which the page answers (the Walk tap: 4) and says which
+  const PHONE_S = 120;
   // the first pictures on foot: 20 to 58 s on a machine that draws in software, over 120 s on the slowest CI machine, nearly all of it the drawing and not the page's script
-  const FOOT_MS = 240000;
+  const FOOT_S = 240;
   await step('phone profile: lite mode, touch controls, full screen, the ride there and back', async () => {
     // opened as a visitor opens it: half past three on a June afternoon, with the airport in Caldwell reporting fog
     // (it needs no frame while the view rests, as rain would)
@@ -548,35 +531,35 @@ try {
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
       const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
-      await pick('clear'); await p.waitForFunction(() => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on, null, { timeout: PHONE_MS }).catch(() => assert.fail('a chosen weather is not in the address'));
+      await pick('clear'); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
       await pick('now'); s = await sky(); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
-      await p.waitForSelector('#welcome', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the welcome card did not show'));
+      await comes(p, PHONE_S, 'phone profile: the welcome card did not show', shows, '#welcome');
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
       await p.tap('#welcome-above');
       assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
         const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
         return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
       }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
-      await p.waitForSelector('#top', { state: 'visible', timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the top bar did not show after the welcome tap'));
+      await comes(p, PHONE_S, 'phone profile: the top bar did not show after the welcome tap', shows, '#top');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.tap('#walk');
-      await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy, null, { timeout: FOOT_MS }).catch(inVain('the Walk tap did not reach walk mode with the walker placed'));
+      await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
-      await p.waitForSelector('.touch-jump', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the touch controls did not show after a touch on the view'));
+      await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
       // a tap returns before the browser sends its click, so wait for what the click does
-      await p.waitForSelector('.hud-readout', { state: 'visible', timeout: PHONE_MS }).catch(inVain('the info button does not show the position readout'));
+      await comes(p, PHONE_S, inVain('the info button does not show the position readout'), shows, '.hud-readout');
       assert.match(await p.evaluate(() => document.querySelector('#panel #load-rest:not([hidden])')?.textContent), /^Load full campus · \d+ MB$/);
       await p.tap('#info-close');
-      await p.waitForSelector('#info', { state: 'hidden', timeout: PHONE_MS }).catch(inVain('the close button does not close the info panel'));
+      await comes(p, PHONE_S, inVain('the close button does not close the info panel'), hides, '#info');
       await p.tap('#fullscreen');
-      await p.waitForFunction(() => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true', null, { timeout: PHONE_MS }).catch(inVain('the full screen button did not turn on'));
+      await comes(p, PHONE_S, inVain('the full screen button did not turn on'), () => document.getElementById('fullscreen').getAttribute('aria-pressed') === 'true');
       // the tiles in memory stay under the cap, and every square within the ring is in (viewer/near-math.js) but those that find no place
       // under the cap, none of them near; what lies past one and a half rings goes, one at a time, unless nothing would stand in for it
       const near = () => p.evaluate(async () => {
@@ -592,7 +575,7 @@ try {
       assert.deepEqual(n.empty, [], 'squares with nothing in one of their cells'); assert.ok(n.levels.held <= n.levels.cap, `the levels hold ${n.levels.held} bytes`);
       assert.ok(!(n.cut < 60), `the cap leaves out a tile ${n.cut} m from the walker`);
       // the tower clocks show the time of the campus; a phone holds all four, as no level has them
-      await p.waitForFunction(() => window.__campus.app.clocks.count === 4, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the four tower clocks are not in memory'));
+      await comes(p, PHONE_S, 'phone profile: the four tower clocks are not in memory', () => window.__campus.app.clocks.count === 4);
       assert.deepEqual(await p.evaluate(() => {
         const { app: a } = window.__campus, seen = []; a.setTime(new Date('2026-06-10T19:43:00Z')); // 3:43 pm
         a.world.group.traverse(o => {
@@ -603,7 +586,7 @@ try {
         return { hands: seen.length, at: [...new Set(seen)].sort() };
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
       // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, and with a train from there to the other stop: the town's own trees stand there, then the campus's again, and nothing of the town stays
-      await p.waitForFunction(() => window.__campus.ride, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride did not load after the trains'));
+      await comes(p, PHONE_S, 'phone profile: the ride did not load after the trains', () => !!window.__campus.ride);
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
       const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
         const { app: a, trees } = window.__campus, { STOPS } = await import('./viewer/ride-math.js'), s = STOPS[stop] ?? (await (await fetch('./viewer/bloomfield.json')).json()).platform, q = a.player.position;
@@ -612,17 +595,17 @@ try {
       /** Sets the trains' clock to a train that stands there, and taps `button` as soon as it shows; gives its height. */
       const boards = async (clock, button) => {
         await p.evaluate(t => window.__campus.app.trains.setClock(t), clock);
-        const h = await p.waitForFunction(q => { const b = document.querySelector(q), { height } = b.getBoundingClientRect(); if (!height) return null; b.click(); return height; }, button, { timeout: PHONE_MS }).catch(() => assert.fail(`phone profile: no train to board, ${button}`));
-        assert.ok(await h.jsonValue() >= 44, `${button} is too small for a finger`);
+        const height = await comes(p, PHONE_S, `phone profile: no train to board, ${button}`, q => { const b = document.querySelector(q), { height } = b.getBoundingClientRect(); if (!height) return null; b.click(); return height; }, button);
+        assert.ok(height >= 44, `${button} is too small for a finger`);
       };
       await p.evaluate(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
       const own = await stands('msu'); assert.ok(own.off < 0.5, `not on the platform: ${JSON.stringify(own)}`);
-      await boards('2026-12-22T16:18:05', '#ride-board'); await p.click('.ride-skip', { timeout: PHONE_MS });
-      await p.waitForFunction(`window.__campus.app.away === 'bloomfield' && ${film}`, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride does not come to Bloomfield'));
+      await boards('2026-12-22T16:18:05', '#ride-board'); await comes(p, PHONE_S, 'phone profile: the ride has no button to skip it', shows, '.ride-skip'); await p.click('.ride-skip');
+      await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
       await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
-      await p.waitForFunction(`!window.__campus.app.away && ${film}`, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Bloomfield'));
+      await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
       const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
@@ -665,7 +648,7 @@ try {
     try {
       const p = own.page;
       await waitFor(p, 'loaded'); await lighten(p, FAR.lite);
-      await p.waitForFunction(() => window.__campus.tools.cinema?.running, null, { timeout: 180000 }).catch(() => assert.fail('?film= did not start the film'));
+      await comes(p, 180, '?film= did not start the film', () => window.__campus.tools.cinema?.running);
       assert.equal(await p.evaluate(() => new URL(location.href).searchParams.has('film')), false, 'a reload would start the film again');
       await p.evaluate(() => window.__campus.tools.cinema.stop());
       await p.evaluate(viewTools);
@@ -677,8 +660,7 @@ try {
           const off = left.map(({ at: [, m] }) => Math.hypot(m[0] - here[0], m[2] - here[2]));
           const [{ id, s, at }] = left.splice(off.indexOf(Math.min(...off)), 1), [x, y, z] = here = at[1];
           camera.position.set(x, y + 60, z + 60); controls.target.set(x, y, z); app.invalidate(); // the loader keeps the tiles near the target
-          const end = performance.now() + 60000;
-          await window.__view.until(() => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)) || performance.now() > end; });
+          await window.__within(60, () => { for (const [px, , pz] of at) app.world.prioritize(px, pz); return at.every(([px, , pz]) => app.world.isLoaded(px, pz)); });
           const why = await tools.cinema.check({ kind: 'keys', id, ...s });
           if (why) hits.push(`${id}: ${why}`);
           if (id === 'lamps') { // the row of posts along the walk south of the College of Communication and Media

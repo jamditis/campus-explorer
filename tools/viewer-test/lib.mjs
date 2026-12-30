@@ -99,6 +99,7 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   page.on('pageerror', e => problems.push(`page error: ${e.message}`));
   page.on('requestfailed', r => { if (r.failure()?.errorText !== 'net::ERR_ABORTED') problems.push(`request failed: ${r.url()}`); });
   page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
+  await page.addInitScript(pageClock);
   if (init) await page.addInitScript(init);
   let asked = 0;
   if (now) {
@@ -109,6 +110,40 @@ export async function open(url, { width = 1280, height = 800, touch = false, ini
   await page.goto(now ? url : still(url));
   return { browser, page, problems, get asked() { return asked; } };
 }
+
+/**
+ * In every page that `open` opens: a clock of the time in which the page answers. One picture drawn in software can hold the page's thread
+ * for half a minute, and nothing on the page can change or be read in that time (#783: a button was called dead that had been
+ * pressed before the picture began). So a held thread counts for a second at most, and a slow machine only takes longer.
+ * - `__answered()`: that time so far, in ms.
+ * - `__within(seconds, ok, arg)`: what `ok(arg)` gives once it is true, or null after that many seconds of this clock.
+ */
+export function pageClock() {
+  let ms = 0, last = performance.now();
+  setInterval(() => { const now = performance.now(); ms += Math.min(now - last, 1000); last = now; }, 100);
+  window.__answered = () => ms;
+  window.__within = async (seconds, ok, arg) => {
+    for (const from = ms; ;) {
+      const got = await ok(arg);
+      if (got) return got;
+      if (ms - from > seconds * 1000) return null;
+      await new Promise(next => setTimeout(next, 100));
+    }
+  };
+}
+/**
+ * Wait until `ok(arg)`, a function for the page (or its text), gives something true there, and give that back. `what` says what did not come: a text, or a
+ * function that throws. The limit is in seconds in which the page answers (`pageClock`), so it ends a wait in vain and not a slow one.
+ */
+export async function comes(page, seconds, what, ok, arg = null) {
+  const got = await page.evaluate(`window.__within(${seconds}, ${ok}, ${JSON.stringify(arg)})`);
+  if (got) return got;
+  if (typeof what === 'function') await what();
+  throw new Error(`${what} (the page answered for ${seconds} s)`);
+}
+/** For `comes`: an element shows, or does not. */
+export const shows = q => { const e = document.querySelector(q), b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0 && getComputedStyle(e).visibility === 'visible'; };
+export const hides = q => { const e = document.querySelector(q), b = e?.getBoundingClientRect(); return !b || !(b.width > 0 && b.height > 0) || getComputedStyle(e).visibility !== 'visible'; };
 
 /** Wait until the first tiles are in (`ready`) or all that is asked for is (`loaded`: near the view; every tile with `?all` or `?tiles=N`). */
 export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus?.[f], flag, { polling: 500 });
