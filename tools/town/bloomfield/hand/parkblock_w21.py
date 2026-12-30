@@ -523,11 +523,9 @@ def build(m, p):
     if BLOCK in rows:
         b, known = rows[BLOCK], table[BLOCK]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)
-        door_band(m, b, known, road)
     if ESCAPE in rows:
         b, known = rows[ESCAPE], table[ESCAPE]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)
-        door_band(m, b, known, road)
         fire_escape(m, (-205.66, 290.1), (-209.32, 277.08), 1.75,
                     [b["low"] + z + 0.5 for z in known["levels"][1:]], up=-1)  # fmt: skip
     if DIAMONDS in rows:
