@@ -317,21 +317,6 @@ def behind(h):
             m.box(k, h.u, (0.07, 0.07), h.ground(*k) - 0.2, z, WHITE)
 
 
-def black_flag(m, p):
-    """The second flag on the pole, black, under the first; the round foot of the pole."""
-    (x, y), z = POLE, p.z(*POLE)
-    way, long, tall, top = (0.82, 0.57), 1.5, 0.85, z + 8.2
-    for k in range(6):
-        quad = []
-        for s, h in ((long * k / 6, tall), (long * (k + 1) / 6, tall), (long * (k + 1) / 6, 0),
-                     (long * k / 6, 0)):  # fmt: skip
-            v, t = 0.1 * math.sin(s * 3.2) * min(1.0, s), s + 0.1
-            quad.append((x + way[0] * t - way[1] * v, y + way[1] * t + way[0] * v,
-                         top - h - 0.12 * s))  # fmt: skip
-        m.poly(quad, BLACK)
-        m.poly(quad[::-1], BLACK)
-
-
 def cupola(h):
     m, low = h.m, h.low
     p = h.parts[0]
@@ -416,7 +401,7 @@ def build(m, p):
     ramp(h, w, p)
     steps(h, w, p)
     towngreen.flagpole(m, p, POLE, 9.6, 0.5)
-    black_flag(m, p)
+    towngreen.black_flag(m, p, POLE, 8.2)
     lunettes(h)
     with m.inferred():
         behind(h)

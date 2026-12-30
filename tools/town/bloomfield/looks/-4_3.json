@@ -15,10 +15,28 @@
     26,
     33.6,
     0,
+    4,
+    "shed_n",
+    7.32,
+    0.49
+   ],
+   [
+    26,
+    33.6,
+    11,
     15,
-    "ridge_x",
-    7.4,
-    0.32
+    "shed_s",
+    7.32,
+    0.48
+   ],
+   [
+    26,
+    33.6,
+    4,
+    11,
+    "flat",
+    8.84,
+    0
    ],
    [
     6.5,
@@ -32,13 +50,13 @@
   ],
   "wall": [
    "brick",
-   "#bb9f74"
+   "#c4a87c"
   ],
   "panes": [
    3,
-   2,
    3,
-   2
+   3,
+   3
   ],
   "name": "borough hall",
   "trim": "#d9cfb8",
@@ -46,11 +64,11 @@
   "door": "#4d3f33",
   "sill": "#d9cfb8",
   "base": [
-   "limestone",
-   "#c9c0ab"
+   "concrete",
+   "#cfc7b4"
   ],
-  "roof": "#7c3a28",
-  "roofing": "shingle",
+  "roof": "#97553f",
+  "roofing": "rooftile",
   "year": 1931,
   "eaves": "brackets",
   "heads": "stone",
@@ -59,10 +77,10 @@
   "src": [
    "https://commons.wikimedia.org/wiki/File:GRborohall.jpg",
    "https://commons.wikimedia.org/wiki/File:Glen_Ridge_Boro_Hall_jeh.JPG",
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen in the street, October and December 2026"
   ],
   "unverified": [
-   "front",
    "sill"
   ],
   "dormers": [],
@@ -76,7 +94,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -86,7 +104,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -96,7 +114,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -106,7 +124,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -116,7 +134,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -126,7 +144,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -136,7 +154,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ],
      [
@@ -146,7 +164,7 @@
        "w": 1.15,
        "h": 2.3,
        "sill": 0.8,
-       "head": "hood"
+       "head": "none"
       }
      ]
     ],
@@ -231,7 +249,8 @@
     "kind": "none",
     "side": "front"
    }
-  ]
+  ],
+  "casing": "#3a332d"
  },
  "289099356": {
   "front": 128,
@@ -242,46 +261,43 @@
     0,
     21.5,
     "hip",
-    8.6,
+    9.4,
     0.45
    ]
   ],
   "wall": [
    "brick",
-   "#b59a74"
+   "#d3c19c"
   ],
   "panes": [
+   4,
    3,
-   2,
-   3,
-   2
+   4,
+   3
   ],
   "name": "library",
   "trim": "#d9cfb8",
-  "frame": "#e9e3d3",
-  "door": "#4d3f33",
+  "frame": "#e4e2d0",
+  "door": "#54695a",
   "sill": "#d9cfb8",
   "base": [
-   "limestone",
-   "#c9c0ab"
+   "brick",
+   "#d3c19c"
   ],
-  "roof": "#7c3a28",
+  "roof": "#97553f",
   "year": 1918,
   "eaves": "brackets",
   "heads": "stone",
-  "base_high": 0.9,
+  "base_high": 0.12,
   "storeys": 2,
   "chimneys": [],
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen in the street, October and December 2026"
   ],
   "unverified": [
-   "front",
-   "frame",
-   "door",
-   "sill",
-   "base",
-   "panes"
+   "windows.right",
+   "windows.back"
   ],
   "dormers": [],
   "windows": {
@@ -292,7 +308,7 @@
       "square",
       {
        "w": 1.2,
-       "h": 1.15,
+       "h": 1.3,
        "sill": 1.3
       }
      ],
@@ -301,7 +317,7 @@
       "square",
       {
        "w": 1.2,
-       "h": 1.15,
+       "h": 1.3,
        "sill": 1.3
       }
      ],
@@ -310,7 +326,7 @@
       "double",
       {
        "light": 0.6,
-       "h": 2.4
+       "h": 2.3
       }
      ],
      [
@@ -318,7 +334,7 @@
       "square",
       {
        "w": 1.2,
-       "h": 1.15,
+       "h": 1.3,
        "sill": 1.3
       }
      ],
@@ -327,7 +343,7 @@
       "square",
       {
        "w": 1.2,
-       "h": 1.15,
+       "h": 1.3,
        "sill": 1.3
       }
      ]
@@ -338,8 +354,14 @@
       "arch",
       {
        "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
+       "h": 3.0,
+       "sill": 0.7,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
       }
      ],
      [
@@ -347,8 +369,14 @@
       "arch",
       {
        "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
+       "h": 3.0,
+       "sill": 0.7,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
       }
      ],
      [
@@ -356,8 +384,14 @@
       "arch",
       {
        "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
+       "h": 3.0,
+       "sill": 0.7,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
       }
      ],
      [
@@ -365,8 +399,14 @@
       "arch",
       {
        "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
+       "h": 3.0,
+       "sill": 0.7,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
       }
      ],
      [
@@ -374,8 +414,14 @@
       "arch",
       {
        "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
+       "h": 3.0,
+       "sill": 0.7,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
       }
      ]
     ]
@@ -383,119 +429,85 @@
    "left": {
     "1": [
      [
-      0.178,
-      "square"
+      0.32,
+      "sash",
+      {
+       "w": 1.35,
+       "h": 1.9,
+       "sill": 2.3,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
      ],
      [
-      0.496,
-      "square"
-     ],
-     [
-      0.815,
-      "square"
+      0.71,
+      "sash",
+      {
+       "w": 1.35,
+       "h": 1.9,
+       "sill": 2.3,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
      ]
     ],
-    "2": [
-     [
-      0.178,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ],
-     [
-      0.496,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ],
-     [
-      0.815,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ]
-    ]
+    "2": []
    },
    "right": {
-    "1": [
-     [
-      0.822,
-      "square"
-     ],
-     [
-      0.504,
-      "square"
-     ],
-     [
-      0.185,
-      "square"
-     ]
-    ],
-    "2": [
-     [
-      0.822,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ],
-     [
-      0.504,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ],
-     [
-      0.185,
-      "arch",
-      {
-       "w": 1.7,
-       "h": 2.75,
-       "sill": 0.55
-      }
-     ]
-    ]
+    "1": [],
+    "2": []
    }
   },
   "porches": [
    {
-    "kind": "stoop",
-    "side": "front",
-    "at": 0.5,
-    "wide": 3.6,
-    "deep": 1.7
+    "kind": "none",
+    "side": "front"
    }
-  ]
+  ],
+  "roofing": "rooftile",
+  "casing": "#dddcc8"
  },
  "s-575_556": {
   "front": 301,
   "parts": [
    [
     0,
-    24,
+    14.5,
     0,
-    12.4,
+    10.4,
     "hip",
     7.4,
     0.42
    ],
    [
+    14.5,
+    23.5,
+    0,
+    13.2,
+    "hip",
+    7.9,
+    0.42
+   ],
+   [
+    23.5,
+    28.5,
+    1,
+    10.5,
+    "hip",
+    4.3,
+    0.4
+   ],
+   [
     17,
-    24,
+    23.5,
     -5,
     0,
     "ridge_y",
@@ -514,93 +526,195 @@
   ],
   "wall": [
    "brick",
-   "#bb9f74"
+   "#c4a87c"
   ],
   "panes": [
-   1,
-   1,
-   1,
-   1
+   3,
+   2,
+   3,
+   2
   ],
-  "name": "borough hall annex",
+  "name": "police and fire house",
   "storeys": 2,
   "trim": "#d9cfb8",
-  "frame": "#e9e3d3",
-  "door": "#4d3f33",
+  "frame": "#332e2a",
+  "door": "#2f2a26",
   "base": [
-   "limestone",
-   "#c9c0ab"
+   "brick",
+   "#c4a87c"
   ],
-  "garage": "#8a2f28",
-  "roof": "#7c3a28",
+  "garage": "#e9e1c8",
+  "roof": "#97553f",
   "year": 1931,
   "heads": "stone",
   "eaves": "brackets",
   "chimneys": [],
-  "unverified": true,
+  "unverified": [
+   "windows.left",
+   "windows.back"
+  ],
   "dormers": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.886,
-      "sash"
-     ],
-     [
-      0.736,
-      "sash"
-     ],
-     [
-      0.564,
+      0.0877,
       "garage",
       {
-       "w": 3.2,
-       "h": 3
+       "w": 2.7,
+       "h": 2.3
       }
      ],
      [
-      0.388,
+      0.2526,
       "garage",
       {
        "w": 3.2,
-       "h": 3
+       "h": 2.75
       }
      ],
      [
-      0.2,
-      "door"
+      0.4175,
+      "garage",
+      {
+       "w": 3.2,
+       "h": 2.75
+      }
      ],
      [
-      0.079,
-      "sash"
+      0.5649,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.8
+      }
+     ],
+     [
+      0.6596,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.8
+      }
+     ],
+     [
+      0.7544,
+      "double",
+      {
+       "w": 1.6,
+       "h": 2.5,
+       "light": 0.8
+      }
+     ],
+     [
+      0.8456,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.8
+      }
+     ],
+     [
+      0.9404,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.8
+      }
      ]
     ],
     "2": [
      [
-      0.886,
-      "pair"
+      0.2421,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.1,
+       "sill": 0.4
+      }
      ],
      [
-      0.736,
-      "pair"
+      0.3351,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.1,
+       "sill": 0.4
+      }
      ],
      [
-      0.564,
-      "pair"
+      0.4281,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.1,
+       "sill": 0.4
+      }
      ],
      [
-      0.388,
-      "pair"
+      0.5649,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.6
+      }
      ],
      [
-      0.2,
-      "pair"
+      0.6596,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.6
+      }
      ],
      [
-      0.079,
-      "pair"
+      0.7544,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.6
+      }
+     ],
+     [
+      0.8456,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.6
+      }
+     ],
+     [
+      0.9404,
+      "sash",
+      {
+       "w": 1.1,
+       "h": 1.6
+      }
      ]
     ]
+   },
+   "right": {
+    "1": [
+     [
+      0.2523,
+      "tall",
+      {
+       "w": 1.2,
+       "h": 2.3,
+       "sill": 0.8
+      }
+     ],
+     [
+      0.4685,
+      "tall",
+      {
+       "w": 1.2,
+       "h": 2.3,
+       "sill": 0.8
+      }
+     ]
+    ],
+    "2": []
    }
   },
   "porches": [
@@ -609,7 +723,13 @@
     "side": "front"
    }
   ],
-  "base_high": 0.15
+  "base_high": 0.75,
+  "roofing": "rooftile",
+  "casing": "#332e2a",
+  "src": [
+   "seen in the street, October and December 2026",
+   "aerial 2020"
+  ]
  },
  "s-537_547": {
   "front": 136,
