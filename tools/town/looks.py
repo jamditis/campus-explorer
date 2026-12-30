@@ -137,23 +137,35 @@ def usual(b, year):
     return look | {"windows": {"front": {"1": row}}, "porches": [{"kind": "stoop", "at": 0.62}]}
 
 
+def unsure(known, every):
+    """The keys of a look that rest on no source: `unverified` names them, or is true for all."""
+    told = (known or {}).get("unverified")
+    if told is True:
+        return set(every if every is not None else ("wall", "trim", "door", "base", "shutter"))
+    return set(told or ())
+
+
 def shaped(b, known, year=None):
     """A house's plan row with its look: what the table knows, over what is usual for its year
-    (`says`; `usual`: the names of what is only that), and the roofs, dormers, chimneys, bays and
-    storeys that the table knows better than the fit to the scan (plan.py)."""
+    (`says`; `usual`: the names of what is only that; `given`: of what the table has), and the
+    roofs, dormers, chimneys, bays and storeys that the table knows better than the fit to the
+    scan (plan.py)."""
     known = known or {}
     better = ("parts", "chimneys", "bay", "storeys")
     b = b | {k: known[k] for k in better if k in known}
     if known.get("dormers") and isinstance(known["dormers"][0], list):  # rows as the scan has them
         b = b | {"dormers": known["dormers"]}
         known = {k: v for k, v in known.items() if k != "dormers"}
+    if known.get("flat"):  # the scan's roofs are wrong: a flat one over the whole outline
+        b = {k: v for k, v in b.items() if k not in ("parts", "dormers", "chimneys")}
     if "parts" not in b:
         return b
     guess = usual(b, known.get("year") or year or YEAR)
     if "wall" in known or "walls" in known:
         guess.pop("wall")
-    keys = set(guess) - set(known) if not known.get("unverified") else set(guess) | set(known)
-    return b | {"says": guess | known, "usual": frozenset(keys)}
+    keys = set(guess) - set(known) | unsure(known, set(guess) | set(known))
+    says = {"says": guess | known, "usual": frozenset(keys), "given": frozenset(known)}
+    return b | says
 
 
 YEAR = 1912  # when most of these streets were built, for a house of which no record tells
@@ -185,12 +197,12 @@ def home_mats(b, known):
 def guessed(b, known):
     """Which of a house's materials are only usual ones, not known from a source."""
     known = known or {}
-    given = set() if known.get("unverified") else {k for k in ("wall", "trim", "door", "base")
+    given = {k for k in {"wall", "trim", "door", "base"} - unsure(known, None)
                                                    if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
     table = home_mats(b, known)
-    walls = known.get("walls", {}).values() if known.get("unverified") else ()
+    walls = known.get("walls", {}).values() if "walls" in unsure(known, ["walls"]) else ()
     usual_ = {v for k, v in table.items() if k not in given}
     return {material(*w) for w in walls} | usual_ - {table[k] for k in given if k in table}
 

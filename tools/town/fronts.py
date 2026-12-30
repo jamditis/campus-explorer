@@ -141,34 +141,9 @@ class Block:
     def shops(self, w, wall, s0, z0, z1, detail, row):
         """The storefronts on this piece of the ground floor; the wall between them. Whether there
         were any."""
-        name = wall[2]
-        lo, hi = self.extent.get(name, (0, 0))
-        found = []
-        for q in self.look.get("shops") or []:
-            if q.get("side", "front") != name:
-                continue
-            a, b = (
-                lo + (hi - lo) * q.get(k, d) - wall[3] - s0 for k, d in (("from", 0), ("to", 1))
-            )
-            mid = (max(a, 0) + min(b, w.len)) / 2
-            if min(b, w.len) - max(a, 0) > 1.2 and self.seen(wall[3] + s0 + mid, name, wall):
-                found.append((max(a, 0.0), min(b, w.len), q))
-        if not found:
-            return False
-        end = 0.0
-        for a, b, q in sorted(found, key=lambda f: f[0]):
-            self.between(w, end, a, z0, z1, row, detail)
-            storefront(w, a, b, z0, z1, q, detail)
-            end = b
-        self.between(w, end, w.len, z0, z1, row, detail)
-        return True
-
-    def between(self, w, a, b, z0, z1, row, detail):
-        if b - a < 0.02:
-            return
-        part = Wall(self.m, w.at(a, 0)[:2], w.at(b, 0)[:2], w.mats)
-        here = [(s - a, kind, more) for s, kind, more in row if a < s < b]
-        sides.strip(part, z0, z1, here, self.look, detail)
+        name, t0 = wall[2], wall[3] + s0
+        return shops(w, self.look, name, self.extent.get(name, (0, 0)), t0, z0, z1, detail, row,
+                     lambda t: self.seen(t, name, wall))  # fmt: skip
 
     def trimmings(self, w, wall, s0, levels, roof, detail):
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
@@ -204,6 +179,8 @@ class Block:
                 and self.seen(t, name, wall)
             ):
                 floors = q.get("floors", [2])
+                if min(floors) > len(levels):  # a low body has not so many floors
+                    continue
                 z0 = low + levels[min(floors) - 1]
                 z1 = low + levels[max(floors)] if max(floors) < len(levels) else roof
                 spec = q | ({"paint": material(*q["wall"])} if "wall" in q else {})
@@ -215,6 +192,32 @@ class Block:
         for q in look.get("parapets", []):
             if here(q):
                 gable(w, q, lo - wall[3] - s0, hi - wall[3] - s0, self.top)
+
+
+def shops(w, look, name, extent, t0, z0, z1, detail, row, seen=lambda t: True):
+    """The storefronts of a look on a piece of the ground floor that begins at `t0` of its side;
+    the wall between them. Whether there were any."""
+    lo, hi = extent
+    found = []
+    for q in look.get("shops") or []:
+        if q.get("side", "front") != name:
+            continue
+        a, b = (lo + (hi - lo) * q.get(k, d) - t0 for k, d in (("from", 0), ("to", 1)))
+        a, b = max(a, 0.0), min(b, w.len)
+        if b - a > 1.2 and seen(t0 + (a + b) / 2):
+            found.append((a, b, q))
+    if not found:
+        return False
+    end = 0.0
+    for a, b, q in [*sorted(found, key=lambda f: f[0]), (w.len, w.len, None)]:
+        if a - end > 0.02:
+            part = Wall(w.m, w.at(end, 0)[:2], w.at(a, 0)[:2], w.mats)
+            here = [(s - end, kind, more) for s, kind, more in row if end < s < a]
+            sides.strip(part, z0, z1, here, look, detail)
+        if q:
+            storefront(w, a, b, z0, z1, q, detail)
+        end = b
+    return True
 
 
 def cornice(w, q, top, detail):
