@@ -634,10 +634,17 @@
   ]
  },
  "1238417700": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "roof",
+   "parapet",
+   "shops",
+   "windows",
+   "cornices"
+  ],
   "wall": [
-   "brick",
-   "#a5745a"
+   "stucco",
+   "#ab8d58"
   ],
   "trim": "#d6cfbf",
   "roof": "#9e9b9e",
@@ -699,6 +706,9 @@
    {
     "kind": "cap"
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "786595791": {

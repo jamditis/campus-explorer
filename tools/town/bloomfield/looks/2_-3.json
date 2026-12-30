@@ -1674,7 +1674,9 @@
    "walls",
    "trim",
    "door",
-   "windows"
+   "windows",
+   "porches",
+   "chimneys"
   ]
  },
  "s467_-451": {

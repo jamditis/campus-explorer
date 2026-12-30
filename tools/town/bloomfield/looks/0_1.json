@@ -445,8 +445,7 @@
    ]
   ],
   "unverified": [
-   "roof",
-   "chimneys"
+   "roof"
   ]
  },
  "s154_211": {
@@ -596,7 +595,8 @@
    "trim",
    "door",
    "chimneys",
-   "porches"
+   "porches",
+   "dormers"
   ],
   "front": "n",
   "storeys": 2,
@@ -951,7 +951,9 @@
    "door",
    "shutters",
    "windows",
-   "chimneys"
+   "chimneys",
+   "panes",
+   "wall"
   ],
   "front": "s",
   "storeys": 2,

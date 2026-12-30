@@ -7,7 +7,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "porches"
   ],
   "wall": [
    "brick",
@@ -214,7 +215,8 @@
    "door",
    "frame",
    "roof",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -1455,17 +1457,14 @@
  },
  "1238417684": {
   "unverified": [
-   "trim",
    "door",
-   "frame",
    "roof",
-   "windows",
-   "shops"
+   "windows"
   ],
   "front": "ne",
   "wall": [
    "brick",
-   "#f0dcae"
+   "#a5835f"
   ],
   "trim": "#e8dcbc",
   "floors": 3,
@@ -1487,12 +1486,23 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#2f4640",
+     "color": "#24402f",
      "high": 0.65
     },
     "awning": {
-     "color": "#47564f"
-    }
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ]
    },
    {
     "from": 0.27,
@@ -1501,7 +1511,16 @@
     "stairs": [
      0.5
     ],
-    "closed": true
+    "closed": true,
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ]
    },
    {
     "from": 0.33,
@@ -1511,8 +1530,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#70302b",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1523,8 +1556,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#3c4a5e",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1535,8 +1582,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#6a5a3c",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1548,8 +1609,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#2f4640",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    }
   ],
@@ -1628,7 +1703,8 @@
    }
   ],
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "walls": {
    "right": [
@@ -1659,8 +1735,8 @@
     "to": 11.7,
     "from": 4.95,
     "wall": [
-     "limestone",
-     "#e8dcbc"
+     "brick",
+     "#a5835f"
     ],
     "sides": [
      "front"
@@ -1881,8 +1957,8 @@
     "to": 11.7,
     "from": 4.95,
     "wall": [
-     "limestone",
-     "#e8dcbc"
+     "brick",
+     "#a5835f"
     ],
     "sides": [
      "left"
@@ -2015,7 +2091,8 @@
      "left"
     ]
    }
-  ]
+  ],
+  "frame": "#2b2d2c"
  },
  "1238417717": {
   "unverified": [
@@ -2024,7 +2101,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -2678,7 +2756,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -3429,7 +3508,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -3692,7 +3772,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",

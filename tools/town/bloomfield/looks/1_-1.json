@@ -996,14 +996,14 @@
     "1": [
      [
       0.17,
-      "tall",
+      "arch",
       {
        "h": 2.15
       }
      ],
      [
       0.47,
-      "tall",
+      "arch",
       {
        "h": 2.15
       }
@@ -1021,15 +1021,30 @@
     "+": [
      [
       0.17,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ],
      [
       0.5,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ],
      [
       0.83,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ]
     ]
    },
@@ -1077,7 +1092,6 @@
   "unverified": [
    "base",
    "frame",
-   "heads",
    "walls",
    "window",
    "windows"
@@ -1317,7 +1331,7 @@
  "786603388": {
   "wall": [
    "siding",
-   "#d8d6cd"
+   "#e6d9a4"
   ],
   "trim": "#ecebe5",
   "door": "#5a2a26",
@@ -1436,7 +1450,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "https://jnatoli.com/?p=1350"
   ],
   "unverified": [
    "chimneys",
@@ -1447,7 +1462,6 @@
    "porches",
    "shutters",
    "trim",
-   "wall",
    "window",
    "windows"
   ]
@@ -1718,7 +1732,6 @@
    "roof",
    "sill",
    "trim",
-   "wall",
    "window",
    "windows"
   ]
