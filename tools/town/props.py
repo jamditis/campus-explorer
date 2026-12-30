@@ -780,7 +780,7 @@ def yard(x, key, a, b, *doors):
     at = lambda s, o: (a[0] + u[0] * s + n[0] * o, a[1] + u[1] * s + n[1] * o)  # noqa: E731
     ways = [(q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] for q in doors] or [d / 2]
     way = ways[0]
-    lawn = lambda q: x.lawn.contains(Point(q))  # noqa: E731
+    lawn = lambda q, r=0.3: x.lawn.contains(Point(q).buffer(r))  # noqa: E731
     look, count = pick(YARDS, "yard", key), 0
     for k in range(int((d - 0.8) / 1.25)):
         s = 0.9 + 1.25 * k
@@ -802,7 +802,7 @@ def yard(x, key, a, b, *doors):
         count += x.put(kind, *q, dice(key, k) * math.tau, 0.5, scale=size)
     for s in (0.5, d - 0.5):  # an upright one at a corner
         q = at(s, 1.0)
-        if dice("corner", key, s) < 0.16 and lawn(q):
+        if dice("corner", key, s) < 0.16 and lawn(q, 0.4):
             count += x.put(
                 "arborvitae", *q, dice(key, s) * 6, 0.55, scale=0.7 + 0.5 * dice(key, "a", s)
             )
@@ -833,10 +833,13 @@ def yard(x, key, a, b, *doors):
                         lie=step,
                     )
                     count += 1
-    for o, kind in ((-1.2, "cart_bin"), (-2.0, "cart_recycle")):  # beside the house, off the front
-        q = at(-0.75, o) if dice("bin", key) < 0.5 else at(d + 0.75, o)
-        if dice("carts", key) < 0.45:
-            count += x.put(kind, *q, face, 0.35)
+    # the carts, beside the house and off the front, on the side that has no drive or walk
+    carts = ((-1.2, "cart_bin"), (-2.0, "cart_recycle"))
+    sides = (-0.75, d + 0.75) if dice("bin", key) < 0.5 else (d + 0.75, -0.75)
+    side = next((s for s in sides if all(lawn(at(s, o)) for o, _ in carts)), None)
+    if side is not None and dice("carts", key) < 0.45:
+        for o, kind in carts:
+            count += x.put(kind, *at(side, o), face, 0.35)
     if doors and dice("pot", key) < 0.3:
         for e in (-0.85, 0.85):
             count += x.put("steps_pot", *at(way + e, 0.4), 0, 0.2)
