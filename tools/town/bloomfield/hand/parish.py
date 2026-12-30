@@ -1,8 +1,10 @@
 """The two old schools of Sacred Heart parish, from photographs on Wikimedia Commons: the stone
 one of 1882, now Nardiello Hall, on State Street (Bloomfield Historic District - Nardiello
 Hall.jpg), and the brick one on Bloomfield Avenue (Essex Jr Academy Bloomfield jeh.JPG, March
-2010). Places are from the plan, heights from the 2023 scan. UNVERIFIED: the sides and backs that no
-picture shows."""
+2010); the school's north-west side with its round-headed windows, the belvederes and the wing
+behind from street photographs of August 2018 (Mapillary), the chimney from the 2020 aerial. Places
+are from the plan, heights from the 2023 scan. UNVERIFIED: the sides and backs that no picture
+shows."""
 
 import math
 
@@ -18,12 +20,13 @@ HALL, SCHOOL = "1202455718", "1202455719"
 IDS = {HALL, SCHOOL}
 RUBBLE = ("stone", "wall_stone_80655a", "#80655a")
 EDGE = material("brick", "#8a4433")
-BRICK = material("brick", "#80513f")
+BRICK = material("brick", "#75574a")
+AMBER = ("metal", "trim_4d3f2d", "#4d3f2d")
 STONE = ("", "stone_d0c9b8", "#d0c9b8")
 WHITE = ("", "trim_e4dfcf", "#e4dfcf")
 GLASS = ("glass", "window", "#2b3640")
 SLATE = ("shingle", "roof_4d565c", "#4d565c")
-TILE = ("shingle", "roof_633a31", "#633a31")
+TILE = ("shingle", "roof_6e4336", "#6e4336")
 FLAT = ("roof", "roof_4a4c4d", "#4a4c4d")
 RED = ("wood", "door_6d1f26", "#6d1f26")
 BROWN = ("metal", "trim_6a5a4e", "#6a5a4e")
@@ -32,7 +35,7 @@ IRON = ("metal", "trim_1c1d1f", "#1c1d1f")
 STEP = ("concrete", "trim_9d9a8e", "#9d9a8e")
 MATS = {"wall": RUBBLE, "edge": EDGE, "trim": STONE, "frame": WHITE, "glass": GLASS, "red": RED,
         "brown": BROWN, "mauve": MAUVE, "iron": IRON, "step": STEP}  # fmt: skip
-BRICKS = {**MATS, "wall": BRICK}
+BRICKS = {**MATS, "wall": BRICK, "amber": AMBER}
 
 NORTH, SOUTH = (-211.85, 32.34), (-202.38, 14.88)  # the school's front
 SCHOOL_RING = [(-180.64, 13.59), (-147.8, 31.4), (-155.12, 44.9), (-156.44, 44.19),
@@ -205,16 +208,21 @@ def school(m):
         w.slab(-0.15, w.len + 0.15, z(8.25), z(8.45), 0.2, "trim")
     front(site, mid, p0, p1, z, top)
     ring = SCHOOL_RING
-    with m.inferred():
-        for i, a in enumerate(ring):
-            b = ring[(i + 1) % len(ring)]
-            if a == NORTH:
+    for i, a in enumerate(ring):
+        b = ring[(i + 1) % len(ring)]
+        if a == NORTH:
+            continue
+        w = Face(m, a, b, BRICKS)
+        with m.inferred(lambda mat, i=i: i not in (8, 9, 12, len(ring) - 1)):  # seen: these four
+            if i in (12, 14):
+                flank(w, z, top, i == 12)
                 continue
-            w = Face(m, a, b, BRICKS)
             n = int(w.len / 3.1)
             head = 11.95 if i in (0, 1, 2, 3, 4) else top
             rows = ((0.7, 2.1), (4.4, 6.4), (8.2, 10.1))
-            if i == len(ring) - 1:  # the wing on the avenue: three windows side by side
+            if i == 8:  # the end of the wing behind: two windows on each floor
+                spots = [w.len - 9.1, w.len - 3.0]
+            elif i in (9, len(ring) - 1):  # to the avenue: three windows side by side
                 spots = [w.len / 2 + k * 1.45 for k in (-1, 0, 1)]
             else:
                 spots = [w.len * (k + 0.5) / n for k in range(n)]
@@ -222,15 +230,44 @@ def school(m):
             w.skin(pane(w.len / 2, w.len / 2, z(-0.8), z(head)), holes, "wall", 0.2)
             if i < 5:
                 w.slab(0, w.len, z(head), z(head + 0.15), 0.08, "trim", back=-0.35)
-        for t in cdt(Polygon([ring[0], *ring[1:6]])):
-            m.poly([(*p, z(11.6)) for p in t], FLAT)
-        # the hipped roofs of red tiles: over the front block, and over the long bar behind it
-        hip(site, (-1.0, f + 1.0, -1.0, 22.0), 11.75, 0.45, 1)
-        hip(site, (-9.8, f + 12.5, 17.6, 37.0), 11.75, 0.45, 0)
-        for s0, s1 in ((f - 0.2, f + 2.9), (-2.9, 0.2)):
-            tower(site, s0, s1, 15.4, 18.6, 14.4)
+    for t in cdt(Polygon([ring[0], *ring[1:6]])):
+        m.poly([(*p, z(11.6)) for p in t], FLAT)
+    # the hipped roofs of red tiles: over the front block, and over the long bar behind it
+    hip(site, (-1.0, f + 1.0, -1.0, 22.0), 11.75, 0.45, 1)
+    hip(site, (-15.5, f + 12.5, 17.6, 37.0), 11.75, 0.45, 0)
+    for s0, s1 in ((f - 0.2, f + 2.9), (-2.9, 0.2)):
+        tower(site, s0, s1, 15.4, 18.6, 14.4)
+    m.box((-183.2, 52.2), site.u, (0.6, 0.6), z(11.0), z(14.6), BRICK)
     steps(site, mid)
     yard(site, mid)
+
+
+def flank(w, z, top, north):
+    """A side of the front block: next to the avenue a stone roundel over a small window, then two
+    tall round-headed windows of dark coloured glass; the front's bands run on between them."""
+    at = (lambda t: w.len - t) if north else (lambda t: t)
+    s, tall, half = at(2.7), sorted((at(7.9), at(12.9))), 1.25
+    small = lift(w, z, s, 0.5, 4.7, 6.8, (3, 4))
+    w.slab(s - 0.14, s + 0.14, z(6.8), z(7.2), 0.07, "trim")
+    w.surround(small, 0.13, 0.03, "wall")
+    big = [arch(q, half, z(4.9), z(9.45), 14) for q in tall]
+    w.skin(pane(w.len / 2, w.len / 2, z(-0.8), z(top)), [small, *big], "wall", 0.2)
+    plinth(w, z)
+    for q, hole in zip(tall, big, strict=True):
+        w.sheet(Polygon(hole), "amber", -0.18)
+        lines = [[(q + d, z(4.9)), (q + d, z(9.4))] for d in (-0.42, 0.42)]
+        lines += [[(q - half, z(h)), (q + half, z(h))] for h in (6.0, 7.1, 8.2)]
+        w.bars(hole, lines, 0.07, "brown", 0.2, 0.09)
+        w.raised(ring_of(q, z(8.2), half, half + 0.5).intersection(
+            box(0, z(8.2), w.len, z(top))), "wall", 0.07)  # fmt: skip
+        w.slab(q - 0.17, q + 0.17, z(9.45), z(10.05), 0.14, "trim")
+        w.slab(q - half - 0.15, q + half + 0.15, z(4.7), z(4.9), 0.1, "trim")
+    ends = [0.0, *(e for q in tall for e in (q - half - 0.5, q + half + 0.5)), w.len]
+    for a, b in zip(ends[::2], ends[1::2], strict=True):
+        w.slab(a, b, z(7.75), z(7.95), 0.1, "trim")
+        w.slab(a, b, z(8.25), z(8.45), 0.2, "trim")
+    w.sheet(Polygon(circle(s, z(9.4), 0.62, 28)), "trim", 0.06)
+    w.raised(ring_of(s, z(9.4), 0.6, 0.72), "trim", 0.1)
 
 
 def front(site, mid, p0, p1, z, top):
@@ -322,7 +359,9 @@ def tower(site, s0, s1, d0, d1, top):
     for i in range(4):
         a, b = ring[i], ring[(i + 1) % 4]
         w, back = site.face(a, b, BRICKS), site.face(b, a, BRICKS)
-        hole = Polygon(arch(w.len / 2, 0.62, z(11.9), z(13.7)))
+        c = w.len / 2
+        hole = Polygon(arch(c - 0.56, 0.4, z(11.95), z(13.75))).union(
+            Polygon(arch(c + 0.56, 0.4, z(11.95), z(13.75))))  # fmt: skip
         wall = Polygon(pane(w.len / 2, w.len / 2, z(-0.8), z(top)))
         light = [lift(w, z, w.len / 2, 0.45, h, h + 1.6) for h in (4.4, 8.2)] if i < 2 else []
         for q in light:
@@ -335,6 +374,9 @@ def tower(site, s0, s1, d0, d1, top):
             Polygon(pane(w.len / 2, w.len / 2, z(11.5), z(top))).difference(hole), "wall", 0.3
         )
         w.slab(0, w.len, z(11.5), z(11.7), 0.08, "trim")
+        for q, wide in ((c, 0.15), (c - 1.2, 0.2), (c + 1.2, 0.2)):  # pale stones on the piers
+            w.slab(q - wide, q + wide, z(13.2), z(13.35), 0.05, "trim")
+            w.flat(q - 0.09, q + 0.09, z(11.7), z(13.2), "trim", 0.03)
     m.poly([(*site.at(*q), z(11.6)) for q in ring], FLAT)
     o, c = 0.45, ((s0 + s1) / 2, (d0 + d1) / 2)
     e = [(s0 - o, d0 - o), (s1 + o, d0 - o), (s1 + o, d1 + o), (s0 - o, d1 + o)]
@@ -344,6 +386,8 @@ def tower(site, s0, s1, d0, d1, top):
         w = site.face(e[i], e[(i + 1) % 4], BRICKS)
         w.flat(0, w.len, z(top - 0.18), z(top), "brown")
     m.poly([(*site.at(*q), z(top - 0.18)) for q in e][::-1], BROWN)
+    m.box(site.at(*c), site.u, (0.04, 0.04), z(top + 0.9), z(top + 2.2), IRON)
+    m.box(site.at(*c), site.u, (0.3, 0.04), z(top + 1.65), z(top + 1.75), IRON, True)
 
 
 def steps(site, mid):

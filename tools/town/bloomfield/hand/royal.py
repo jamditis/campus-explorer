@@ -170,17 +170,18 @@ def spot(s, d):
 MATS = {
     "wall": looks.material("siding", "#a9adaf"),
     "white": looks.material("metal", "#dedbd2"),
-    "red": looks.material("siding", "#96564d"),
+    "red": looks.material("siding", "#805f70"),
     "board": looks.material("siding", "#c6c6c1"),
     "black": looks.material("brick", "#565960"),
-    "brown": looks.material("brick", "#a87a5e"),
+    "brown": looks.material("brick", "#8c6252"),
     "navy": looks.material("siding", "#626d79"),
     "grey": looks.material("siding", "#c6c8c7"),
     "smoke": looks.material("siding", "#8a8f93"),
     "cream": looks.paint("#d6cbb2"),
     "pale": looks.paint("#dcd8cd"),
     "cap": looks.paint("#d9d5ca"),
-    "orange": looks.paint("#a8472f"),
+    "orange": looks.paint("#8c4046"),
+    "rust": looks.paint("#b0693f"),
     "band": looks.paint("#5d6066"),
     "frame": looks.paint("#202327", "metal"),
     "rail": looks.paint("#d3d5d4", "metal"),
@@ -300,9 +301,11 @@ def ward_wing(w):  # from d 20.4 to 77.2
         (*q(41.8, 57.0), "grey", [(*q(42.8, 45.0), 3), (*q(47.6, 49.4), 2), (*q(51.4, 53.3), 2),
                                   (*q(54.4, 56.4), 2)], None),
         (*q(57.0, 62.0), "navy", [], q(58.2, 61.6)),
-        (*q(62.0, 77.2), "grey", [(*q(64.0, 65.8), 2), (*q(68.0, 70.6), 3), (*q(73.2, 75.4), 2)],
-         None),
+        (*q(62.0, 70.4), "grey", [(*q(64.0, 65.8), 2)], None),
+        # the slate corner to Farrand Street; its width read off the photograph's far end
+        (*q(70.4, 77.2), "navy", [(*q(71.3, 73.0), 2)], None),
     ])  # fmt: skip
+    w.slab(66.5 - d, w.len + 0.4, WING + 0.05, WING + 0.25, 0.4, "rust", back=-0.4)
 
 
 def bay(m, k):
@@ -396,12 +399,14 @@ def house_row(w):
         if k not in (2, 6):  # the doors stand in the joints
             w.flat(b + 0.02, b + 0.78, -0.4, 2.2, "frame", -0.66)
     g = w.part(36.6 - d, 46.8 - d, -0.35)
-    g.pierced(-1.2, 7.9, [(0.8, g.len - 0.8, -1.2, 3.1)], "smoke", 5.0)
-    g.slab(0, g.len, 7.7, 8.0, 0.1, "cap")
-    g.slab(0.6, g.len - 0.6, 3.15, 3.75, 0.08, "band")
+    mid = g.len / 2
+    ways = [(0.5, mid - 0.35, -1.2, 3.1), (mid + 0.35, g.len - 0.5, -1.2, 3.1)]
+    g.pierced(-1.2, 7.9, ways, "black", 5.0)
+    g.slab(0, g.len, 6.85, 7.95, 0.08, "cream")
+    g.slab(0, g.len, 7.95, 8.15, 0.16, "cap")
     for k in range(4):
         s = g.len * (k + 0.5) / 4
-        g.win(s - 0.85, s + 0.85, 4.5, 6.5, 2, 0)
+        g.win(s - 0.7, s + 0.7, 4.5, 6.75, 2, 0)
     g.slab(0, g.len, 8.85, 8.93, -0.05, "iron", back=-0.12)
 
 
@@ -446,6 +451,28 @@ def panels(w):
         plan.append((a + each * 0.68, a + each, "navy", [(a + each * 0.76, a + each * 0.93, 2)],
                      None))  # fmt: skip
     wing(w, plan)
+
+
+def farrand_wing(w):
+    """Farrand Street from Ward Street on, as the notes on a picture from the air have it: a slate
+    corner with an orange frame round one narrow column of windows, then pale panels with double
+    windows, slate again and a stack of balconies at the far end (the places UNVERIFIED)."""
+    first = w.len > 25
+    n = 6 if first else 4
+    a, b = (3.8, w.len) if first else (0.0, w.len - 6.6)
+    each = (b - a) / n
+    panes = [(a + each * (k + 0.5) - 0.95, a + each * (k + 0.5) + 0.95, 2) for k in range(n)]
+    plan = [(a, b, "grey", panes, None)]
+    if first:
+        plan.insert(0, (0, a, "navy", [(1.25, 2.55, 2)], None))
+    else:
+        plan += [(b, b + 2.4, "navy", [(b + 0.6, b + 1.9, 2)], None),
+                 (b + 2.4, w.len, "navy", [], (b + 2.9, w.len - 0.3))]  # fmt: skip
+    wing(w, plan)
+    if first:
+        for p, q in ((0.55, 0.8), (3.0, 3.25)):
+            w.slab(p, q, FLOORS[0], WING, 0.14, "rust")
+        w.slab(0.55, 3.25, WING - 0.3, WING + 0.25, 0.4, "rust")
 
 
 def court(top, z0=11.3):
@@ -549,7 +576,8 @@ def build(m, p):
                 court(TOP, 11.4 if k < 5 else 8.0)(w)
     # the wing of six floors
     wing_ring = [
-        (spot(-1.0, 20.4), ward_wing), (spot(-1.0, 77.2), panels), (spot(26.0, 77.2), panels),
+        (spot(-1.0, 20.4), ward_wing), (spot(-1.0, 77.2), farrand_wing),
+        (spot(26.0, 77.2), farrand_wing),
         ((-169.0, -268.0), panels), ((-170.7, -278.6), panels), ((-175.6, -281.9), panels),
         ((-174.3, -297.0), panels), ((-172.9, -316.0), panels), ((-159.4, -320.4), panels),
         ((-154.0, -306.6), court(WING, 7.6)), ((-153.3, -290.3), court(WING, 0)),
