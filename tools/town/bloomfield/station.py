@@ -1,11 +1,18 @@
-"""Bloomfield station: raised tracks, a concrete base with a deck, the gabled block with its round
-arches, two platform roofs and the shelter across the tracks. Every length and height is from the
-2023 scan; forms and colours are from photographs and the state's survey of the station. UNVERIFIED:
-what stands on the platforms, and the doors and windows of the block."""
+"""Bloomfield station: raised tracks, a base of raw concrete with a terrace, the gabled pavilion,
+two platform roofs and the house across the tracks. Every length and height is from the 2023 scan;
+forms and colours are as seen in the street in October 2026 and from the state's survey of the
+station. The bridge at its north end is in stationbridge.py. UNVERIFIED: what stands on the
+platforms, and the doors and windows toward the tracks."""
 
+import math
+
+import garden
 import looks
+import stationbridge
 from frame import Frame
+from openings import Face
 from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
 
 # s runs south along the tracks, v to the street
 ORIGIN, TURN = (-212.0, -425.0), (0.2726, -0.9621)  # s: south along the tracks, v: to the street
@@ -33,18 +40,33 @@ BLOCK = (-2.7, 5.7, -1.9, 9.8)
 RIDGE, HIGH = 6.6, 51.7
 SHELTER = (1.0, 25.0, -23.2, -16.1)
 
-WALL = ("concrete", "station_concrete", "#a48f75")
-TRIM = ("concrete", "station_trim", "#8f7c65")
-GREEN = ("rooftile", "roof_3a5f48", "#3a5f48")
-WOOD = ("wood", "station_rafters", "#8a6d49")
-COPPER = ("metal", "station_copper", "#6fa3a0")
+WALL = ("concrete", "station_concrete", "#8a8276")  # raw, with dark pebbles, never painted
+TRIM = ("concrete", "station_trim", "#968e82")
+DARK = ("concrete", "station_streak", "#6b645b")
+PALE = ("concrete", "station_bleached", "#a59e93")
+COURSES = ("brick", "station_courses", "#6f6257")
+TILE = ("rooftile", "roof_2c342d", "#2c342d")
+FELT = ("metal", "roof_4b525a", "#4b525a")
+SHEET = ("metal", "roof_8b978a", "#8b978a")
+GUTTER = ("metal", "station_gutter", "#93b3ac")
+WOOD = ("wood", "station_rafters", "#6d5a45")
+STEEL = ("metal", "station_steel", "#6a2f2b")
+WHITE = ("metal", "station_white", "#dcdad2")
+BOARD = ("wood", "station_boards", "#a8906c")
 BLACK = ("metal", "station_fence", "#232527")
 RUST = ("metal", "station_gantry", "#6d3f38")
 PAVED = ("asphalt", "platform_asphalt", "#5a5958")
+WORN = ("concrete", "station_terrace", "#837e73")
+STONES = ("gravel", "station_stones", "#b5b1a8")
+CREEPER = ("grass", "BF_shrub_creeper", "#7a2f27")
 YELLOW = ("", "platform_edge", "#d2a92c")
 GLASS = ("glass", "window", "#2b3640")
-MATS = looks.mats("concrete", "#a48f75", "#8f7c65", "#8f7c65", "#3b4a40")
-
+MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
+    "wall": WALL, "trim": TRIM, "dark": DARK, "pale": PALE, "courses": COURSES, "steel": STEEL,
+    "white": WHITE, "shut": ("wood", "station_shut", "#b4afa3"), "board": BOARD, "green": ("wood", "trim_3f6b4c", "#3f6b4c"),
+    "blue": ("concrete", "station_ornament", "#7d93a3"), "red": ("", "trim_b3262b", "#b3262b"),
+    "stone": ("concrete", "station_step", "#8d877d")}  # fmt: skip
+MIDDLE = 1.5  # the street door, in the pavilion's axis
 
 def shape(pts):
     f = Frame(None, ORIGIN, TURN)
@@ -64,7 +86,7 @@ def raised():
     out = shape(rect(*BASE))
     for q in (WEST, EAST):
         out = out.union(shape(q).buffer(0))
-    return out
+    return unary_union([out, *stationbridge.raised()])
 
 
 def level(x, y, z):
@@ -81,12 +103,15 @@ def build(m, p):
     f = Frame(m, ORIGIN, TURN)
     platforms(f, p)
     base(f)
+    door(f)
+    foot(f, p)
     block(f)
     for s0, wing in ((5.7, 1), (-2.7, -1)):
         side(f, s0, wing)
     canopy(f, -56.0, 64.0, 25, -16.2, 45.0, -11.1, 46.65)
     canopy(f, -24.5, 28.6, 11, 1.7, 45.05, -3.1, 46.25)
     shelter(f)
+    stationbridge.build(f, p)
     with m.inferred():
         for s in (-70, -28, 40, 92):
             gantry(f, s)
@@ -130,43 +155,168 @@ def lamp(f, s, v):
     f.box((s - 0.22, s + 0.22), (c - 0.22, c + 0.22), (FLOOR + 3.95, FLOOR + 4.08), BLACK, True)
 
 
+def bays():
+    """Where the piers of the street wall stand, along s: the door's bay is the widest."""
+    s0, s1 = BASE[:2]
+    a, b = MIDDLE - 4.3, MIDDLE + 4.3
+    south, north = [b + (s1 - 0.4 - b) * k / 5 for k in range(6)], []
+    north = [a - (a - s0 - 0.4) * k / 4 for k in range(5)]
+    return sorted(north + south)
+
+
 def base(f):
-    """Eleven bays between piers, the door in the middle one under a copper canopy."""
+    """The street wall: between piers a parapet of upright ribs, a band, a sunk panel and a sloped
+    foot. On top of it the terrace."""
     s0, s1, v0, v1 = BASE
     top = DECK + 1.0
-    f.sheet(PAVED, box(s0, v0, s1, v1 - 0.3), lambda s, v: DECK)
+    f.sheet(WORN, box(s0, v0, s1, v1 - 0.3), lambda s, v: DECK)
+    for k in range(26):  # moss and weeds in the cracks
+        s, v = s0 + 1 + (k * 7.3) % (s1 - s0 - 2), 7.4 + 1.9 * abs(math.sin(k * 2.1))
+        if not -7.6 < s < 10.6 or v > 10.2:
+            wide = 0.12 + 0.1 * abs(math.sin(k * 1.3))
+            long = 0.5 + abs(math.sin(k * 3.1))
+            f.face(garden.BODY, (s, v, DECK + 0.02), (s + long, v + 0.2, DECK + 0.02),
+                   (s + long, v + 0.2 + wide, DECK + 0.02), (s, v + wide, DECK + 0.02))  # fmt: skip
     for a, b in (((s1, v1), (s0, v1)), ((s0, v1), (s0, v1 - 5)), ((s1, v1 - 5), (s1, v1))):
         w = f.wall(a, b, MATS)
         w.flat(0, w.len, STREET - 0.6, top, "wall")
-        inner = f.wall(b, a, MATS)
-        inner.flat(0, w.len, DECK, top, "wall", -0.3)
-        w.slab(0, w.len, top - 0.02, top + 0.14, 0.1, "trim", back=-0.36)
-        w.slab(0, w.len, STREET + 2.55, STREET + 2.75, 0.07, "trim")
+        f.wall(b, a, MATS).flat(0, w.len, DECK, top, "wall", 0.3)
+        w.slab(0, w.len, top - 0.02, top + 0.14, 0.12, "trim", back=-0.36)
     front = f.wall((s1, v1), (s0, v1), MATS)
-    bay = front.len / 11
-    for i in range(12):
-        c = min(max(i * bay, 0.35), front.len - 0.35)
-        front.slab(c - 0.35, c + 0.35, STREET - 0.6, top + 0.2, 0.26, "trim")
-    with f.m.inferred():
-        mid = front.len / 2 - 1.0
-        for c in (mid - 3.4, mid - 5.6, mid + 3.4):
-            front.slab(c - 0.55, c + 0.55, STREET + 0.9, STREET + 2.4, 0.05, "frame")
-            front.flat(c - 0.45, c + 0.45, STREET + 1.0, STREET + 2.3, "glass", 0.07)
-        front.slab(mid - 1.1, mid + 1.1, STREET + 0.45, STREET + 2.75, 0.06, "frame")
-        for k in (-1.0, 0.05):
-            front.flat(mid + k, mid + k + 0.95, STREET + 0.5, STREET + 2.65, "glass", 0.08)
-        for i in range(3):
-            front.slab(mid - 2.6, mid + 2.6, STREET - 0.3, STREET + 0.45 - 0.15 * i, 1.5 + 0.35 * i,
-                       "trim")  # fmt: skip
-        s, z = s1 - mid, STREET + 3.0
-        f.box((s - 3, s + 3), (v1, v1 + 2.6), (z, z + 0.32), COPPER, True)
-        for e in (-2.8, 2.8):
-            f.bar((s + e, v1 + 0.05, z + 1.9), (s + e, v1 + 2.4, z + 0.32), 0.03, BLACK)
+    at = [s1 - s for s in bays()][::-1]
+    for c in at:
+        front.slab(c - 0.36, c + 0.36, STREET - 0.6, top + 0.26, 0.3, "wall", -0.4)
+        front.m.poly([front.at(c + 0.36, DECK, -0.4), front.at(c - 0.36, DECK, -0.4),
+                      front.at(c - 0.36, top + 0.26, -0.4), front.at(c + 0.36, top + 0.26, -0.4)],
+                     WALL)  # fmt: skip
+        ring = [(c - 0.36, 0.3), (c + 0.36, 0.3), (c + 0.36, -0.4), (c - 0.36, -0.4)]
+        peak = front.at(c, top + 0.44, -0.05)
+        for q, r in zip(ring, ring[1:] + ring[:1], strict=True):  # its bevelled head
+            f.m.poly([front.at(q[0], top + 0.26, q[1]), front.at(r[0], top + 0.26, r[1]), peak],
+                     PALE)  # fmt: skip
+    for i, (a, b) in enumerate(zip(at, at[1:], strict=False)):
+        a, b = a + 0.36, b - 0.36
+        n = round((b - a) / 0.3)
+        for k in range(n):
+            c = a + (b - a) * (k + 0.5) / n
+            front.slab(c - 0.075, c + 0.075, top - 0.78, top - 0.04, 0.11, "trim", under=False)
+        front.slab(a, b, top - 0.98, top - 0.78, 0.17, "trim")
+        streaks(front, a, b, top - 0.98, STREET + 0.8, i)
+        if abs(s1 - MIDDLE - (a + b) / 2) < 1:
+            continue
+        for c, d in ((a, a + 0.32), (b - 0.32, b)):  # the frame round the sunk panel
+            front.slab(c, d, STREET + 0.7, top - 0.98, 0.1, "wall")
+        front.slab(a, b, top - 1.3, top - 0.98, 0.1, "wall")
+        lo, hi = STREET - 0.5, STREET + 0.75
+        f.m.poly([front.at(a, lo, 0.42), front.at(b, lo, 0.42), front.at(b, hi, 0.1),
+                  front.at(a, hi, 0.1)], WALL)  # fmt: skip
+
+
+def streaks(w, a, b, high, low, seed):
+    """Pale and dark runs that the rain has left on the concrete."""
+    n = int((b - a) / 0.55)
+    for k in range(n):
+        q = seed * 5.1 + k
+        c = a + 0.4 + (b - a - 0.9) * k / n + 0.15 * math.sin(q * 2.3)
+        deep = (high - low) * (0.25 + 0.7 * abs(math.sin(q * 1.7)))
+        wide = 0.04 + 0.11 * abs(math.sin(q * 3.7))
+        w.flat(c, c + wide, high - deep, high, "pale" if k % 3 else "dark", 0.006)
+
+
+def door(f):
+    """The street door, shut with boards, in a frame of dark red metal; the steel frame that is left
+    of its canopy; the builder's fence round both stands in foot()."""
+    s0, s1, _, v1 = BASE
+    w = Face(f.m, f.xy(s1, v1), f.xy(s0, v1), MATS)
+    mid = s1 - MIDDLE
+    for i in range(3):
+        w.slab(mid - 2.3, mid + 2.3, STREET - 0.3, STREET + 0.45 - 0.15 * i, 0.9 + 0.36 * i,
+               "stone")  # fmt: skip
+    lo, hi = STREET + 0.45, STREET + 3.0
+    w.slab(mid - 1.65, mid + 1.65, lo, hi, 0.05, "steel")
+    for k in range(3):
+        a = mid - 1.5 + 1.01 * k
+        w.flat(a, a + 0.97, lo + 0.05, hi - 0.15, "board", 0.06)
+    w.flat(mid - 0.45, mid + 0.45, lo + 1.0, lo + 1.9, "white", 0.07)
+    for k in (-1, 1):  # the sign's cross
+        pts = [(-0.38, -0.3 * k - 0.07), (0.38, 0.3 * k - 0.07), (0.38, 0.3 * k + 0.07),
+               (-0.38, -0.3 * k + 0.07)]  # fmt: skip
+        f.m.poly([w.at(mid + x, lo + 1.45 + z, 0.08) for x, z in pts], MATS["red"])
+    for k in (-1, 1):
+        c, z = mid + 2.45 * k, STREET + 2.0
+        frame = box(c - 0.62, z - 0.62, c + 0.62, z + 0.62)
+        w.raised(frame.difference(frame.buffer(-0.13, join_style="mitre")), "trim", 0.07)
+        for i in range(9):
+            t = 2 * math.pi * i / 8
+            r = 0.3 if i < 8 else 0.0
+            disc = [(c + r * math.cos(t) + 0.09 * math.cos(math.pi * j / 3),
+                     z + r * math.sin(t) + 0.09 * math.sin(math.pi * j / 3))
+                    for j in range(6)]  # fmt: skip
+            f.m.poly([w.at(x, y, 0.02) for x, y in disc], MATS["blue"])
+        for c in (mid + 5.5 * k, mid + 7.0 * k):  # the narrow windows
+            w.slab(c - 0.45, c + 0.45, STREET + 1.0, STREET + 2.75, 0.13, "green")
+            w.flat(c - 0.36, c + 0.36, STREET + 1.1, STREET + 2.65, "shut", 0.14)
+        side = MIDDLE + 3.5 * k  # a foot that curves out, and the pierced bracket on it
+        curve = [(0.0, 41.4), (0.34, 41.4), (0.42, 40.3), (0.62, 39.4), (1.0, 38.7), (1.15, 37.8),
+                 (0.0, 37.8)]  # fmt: skip
+        upright(f, side, v1, curve, 0.28, WALL)
+        lace = Polygon([(0.0, 41.4), (0.45, 41.4), (1.3, 41.75), (2.6, 41.95), (4.2, 42.0),
+                        (4.2, 42.45), (0.0, 42.45)])  # fmt: skip
+        holes = [box(-0.09, -0.09, 0.09, 0.09)] * 9
+        for i, h in enumerate(holes):
+            x, y = 0.4 + 0.44 * i, 42.22 - 0.02 * (i % 2)
+            lace = lace.difference(
+                Polygon([(x + a, y + b) for a, b in list(h.exterior.coords)[:-1]]))  # fmt: skip
+        upright(f, side, v1, lace, 0.05, WHITE)
+        a, b = (side, v1 + 4.0, 42.45), (MIDDLE + 3.6 * k, v1 + 0.05, 46.4)
+        f.bar(a, b, 0.025, WHITE)
+        f.box((b[0] - 0.14, b[0] + 0.14), (v1 - 0.25, v1 + 0.08), (46.2, 46.6), BLACK)
+    for i in range(5):
+        v, z = v1 + 0.5 + 0.85 * i, 41.95 + 0.14 * i
+        f.box((MIDDLE - 3.55, MIDDLE + 3.55), (v - 0.08, v + 0.08), (z, z + 0.28), STEEL, True)
+
+
+def upright(f, s, v, shape, half, mat):
+    """An upright plate across the street wall: `shape` is (metres before the wall, height)."""
+    g = shape if hasattr(shape, "exterior") else Polygon(shape)
+    for k in (1, -1):
+        a, b = (f.xy(s, v), f.xy(s, v + 1)) if k > 0 else (f.xy(s, v + 1), f.xy(s, v))
+        w = Face(f.m, a, b, {"it": mat})
+        ring = lambda r: [(x if k > 0 else 1 - x, z) for x, z in r.coords]  # noqa: B023, E731
+        h = Polygon(ring(g.exterior), [ring(i) for i in g.interiors])
+        w.sheet(h, "it", half)
+        if k > 0:
+            w.rim(h, "it", half, -half)
+
+
+def foot(f, p):
+    """Before the wall: broken stones, the builder's fence, short striped posts. No tree here."""
+    s0, s1, _, v1 = BASE
+    z = lambda s, v: p.z(*f.xy(s, v)) + 0.03  # noqa: E731
+    strip = box(s0, v1, s1, v1 + 1.25).difference(box(MIDDLE - 2.4, v1, MIDDLE + 2.4, v1 + 2))
+    f.sheet(STONES, strip, z)
+    props = getattr(p, "props", None)
+    if not props:
+        return
+    for k in range(16):
+        props.hold(*f.xy(s0 - 1 + 3.7 * k, v1 + 2.6), 1.9)
+    turn = math.atan2(TURN[1], TURN[0])
+    for k in range(5):  # chain link before the canopy, and at both its sides
+        props.put("fence_chain", *f.xy(MIDDLE - 4.8 + 2.4 * k, v1 + 4.6), turn, always=True)
+    for s in (MIDDLE - 6.0, MIDDLE + 6.0):
+        for v in (v1 + 1.2, v1 + 3.4):
+            props.put("fence_chain", *f.xy(s, v), turn + math.pi / 2, always=True)
+    for s in (-14.0, -9.5, 12.5, 17.0, 21.5):
+        x = f.xy(s, v1 + 5.6)
+        for i in range(5):
+            r = garden.ring_of(x, 0.06)
+            f.m.prism(r, p.z(*x) - 0.1 + 0.2 * i, p.z(*x) + 0.1 + 0.2 * i,
+                      WHITE if i % 2 else BLACK)  # fmt: skip
 
 
 def block(f):
-    """The gabled block: a hall at the tracks and, toward the street, a way for carriages through
-    round arches in both gables and in the side."""
+    """The gabled pavilion: a hall at the tracks and, toward the street, a way for carriages through
+    round arches in both gables; its front is one wide square opening under a straight beam."""
     s0, s1, v0, v1 = BLOCK
     way, low, far = 4.3, 47.0, 48.4  # where the hall ends; the eaves at the tracks and the street
     gable = [(0.0, low + 0.35), (RIDGE - v0, HIGH + 0.45), (v1 - v0, far + 0.35)]
@@ -174,39 +324,46 @@ def block(f):
     f.pierced((s1, v0), (s1, v1), DECK - 0.1, gable, (mid, half, DECK + 3.0), 0.45, WALL)
     turned = [(v1 - v0 - t, z) for t, z in reversed(gable)]
     f.pierced((s0, v1), (s0, v0), DECK - 0.1, turned, (v1 - v0 - mid, half, DECK + 3.0), 0.45, WALL)
-    side = [(0.0, far), (s1 - s0, far)]
-    f.pierced((s1, v1), (s0, v1), DECK - 0.1, side, ((s1 - s0) / 2, 2.7, DECK + 2.7), 0.45, WALL)
-    for s, k in ((s1, 1), (s0, -1)):  # the copings on the gables
+    for s, k in ((s1, -1), (s0, 1)):  # corner piers, their shoulders over the eave
+        f.box(sorted((s, s + 0.95 * k)), (v1 - 0.95, v1 + 0.02), (DECK - 0.1, far - 0.5), WALL)
+        f.box(sorted((s - 0.12 * k, s + 0.6 * k)), (v1 - 0.4, v1 + 0.75), (47.2, 48.75), WALL, True)
+    f.box((s0 + 0.95, s1 - 0.95), (v1 - 0.7, v1 + 0.02), (46.75, far - 0.3), WALL, True)
+    for i in range(11):  # brackets under the eave
+        c = s0 + 0.95 + (s1 - s0 - 1.9) * i / 10
+        f.box((c - 0.11, c + 0.11), (v1, v1 + 0.45), (47.5, 47.78), TRIM, True)
+    for s, k in ((s1, 1), (s0, -1)):  # the copings on the gables, higher than the tiles
         for (a, za), (b, zb) in zip(gable, gable[1:], strict=False):
             pts = [(s + 0.1 * k, v0 + a, za), (s + 0.1 * k, v0 + b, zb), (s - 0.55 * k, v0 + b, zb),
                    (s - 0.55 * k, v0 + a, za)]  # fmt: skip
-            up = [(x, y, z + 0.14) for x, y, z in pts]
-            f.face(GREEN, *(up if k > 0 else up[::-1]))
+            up = [(x, y, z + 0.2) for x, y, z in pts]
+            f.face(TRIM, *(up if k > 0 else up[::-1]))
+            f.face(DARK, *(pts[::-1] if k > 0 else pts))
             for i in (0, 2):
                 q = [pts[i], pts[i + 1], up[i + 1], up[i]]
-                f.face(GREEN, *(q if k > 0 else q[::-1]))
-    e, g = s0 + 0.4, s1 - 0.4
-    f.face(
-        GREEN,
-        (e, v0 - 0.4, low - 0.2),
-        (g, v0 - 0.4, low - 0.2),
-        (g, RIDGE, HIGH),
-        (e, RIDGE, HIGH),
-    )
-    f.face(
-        GREEN,
-        (g, v1 + 0.3, far - 0.2),
-        (e, v1 + 0.3, far - 0.2),
-        (e, RIDGE, HIGH),
-        (g, RIDGE, HIGH),
-    )
+                f.face(TRIM, *(q if k > 0 else q[::-1]))
+    e, g, lip = s0 + 0.4, s1 - 0.4, v1 + 0.62
+    slope = lambda v: HIGH - (HIGH - far) * (v - RIDGE) / (v1 - RIDGE)  # noqa: E731
+    f.face(TILE, (e, v0 - 0.4, low - 0.2), (g, v0 - 0.4, low - 0.2), (g, RIDGE, HIGH),
+           (e, RIDGE, HIGH))  # fmt: skip
+    f.face(TILE, (g, lip, slope(lip)), (e, lip, slope(lip)), (e, RIDGE, HIGH), (g, RIDGE, HIGH))
+    f.face(DARK, (e, lip, slope(lip) - 0.1), (g, lip, slope(lip) - 0.1), (g, v1 - 0.3, far - 0.1),
+           (e, v1 - 0.3, far - 0.1))  # fmt: skip
+    z = slope(lip)
+    f.box((s0 + 0.6, s1 - 0.6), (lip - 0.02, lip + 0.13), (z - 0.16, z + 0.02), GUTTER, True)
+    back = lambda v: low - 0.2 + (HIGH - low + 0.2) * (v - v0 + 0.4) / (RIDGE - v0 + 0.4)  # noqa: E731
+    for i, (s, v, wide, long) in enumerate(((-1.6, 0.2, 2.1, 1.6), (1.2, 2.2, 1.7, 2.4),
+            (3.0, -0.9, 2.0, 1.5), (-0.4, 3.4, 1.2, 1.3), (3.6, 3.6, 1.4, 1.9))):  # fmt: skip
+        f.face(PALE if i % 2 else FELT, *((a, b, back(b) + 0.03) for a, b in  # patches
+               ((s, v), (s + wide, v), (s + wide, v + long), (s, v + long))))  # fmt: skip
     f.face(WOOD, (e, way, far - 0.5), (e, v1, far - 0.5), (g, v1, far - 0.5), (g, way, far - 0.5))
     w = f.wall((s0, v0), (s1, v0), MATS)  # to the tracks
     w.flat(0, w.len, DECK - 0.1, low, "wall")
     d = f.wall((g, way), (e, way), MATS)  # to the way through
-    d.flat(0, d.len, DECK - 0.1, far - 0.5, "wall")
+    d.flat(0, d.len, DECK - 0.1, far - 0.5, "courses")
+    for a, b in ((0.5, d.len / 2), (d.len - 0.5, d.len / 2)):  # a low pointed moulding over a door
+        f.bar((g - a, way + 0.05, 45.3), (g - b, way + 0.05, 46.2), 0.09, TRIM)
     with f.m.inferred():
-        for wall, spans in ((w, ((0.9, 2.1), (3.2, 5.2), (6.3, 7.5))), (d, ((2.7, 4.9),))):
+        for wall, spans in ((w, ((0.9, 2.1), (3.2, 5.2), (6.3, 7.5))), (d, ((2.6, 4.9),))):
             for a, b in spans:
                 tall = 2.5 if b - a > 1.5 else 2.3
                 wall.slab(a - 0.12, b + 0.12, DECK, DECK + tall + 0.12, 0.05, "frame")
@@ -221,10 +378,14 @@ def side(f, s, way):
     pts = [(e, v0, DECK - 0.1), (e, v1, DECK - 0.1), (e, v1, low), (e, ridge, high), (e, v0, low)]
     f.face(WALL, *(pts if way > 0 else pts[::-1]))
     for (a, za), (b, zb) in zip(end, end[1:], strict=False):  # roof, and the coping over it
-        for x0, x1, lift in ((s, e, 0.0), (e - way * 0.45, e + way * 0.12, 0.42)):
+        for x0, x1, lift in ((s, e, 0.0), (e - way * 0.45, e + way * 0.12, 0.6)):
             q = [(x1, a, za + lift), (x1, b, zb + lift), (x0, b, zb + lift), (x0, a, za + lift)]
-            f.face(GREEN, *(q if way > 0 else q[::-1]))
+            f.face(TRIM if lift else TILE, *(q if way > 0 else q[::-1]))
             if lift:
+                f.face(DARK, *([(x, y, h - lift - 0.1) for x, y, h in q][:: -1 if way > 0 else 1]))
+                y, h = (a, za) if b == ridge else (b, zb)  # the coping's end over the eave
+                q = [(x0, y, h - 0.1), (x1, y, h - 0.1), (x1, y, h + lift), (x0, y, h + lift)]
+                f.face(TRIM, *(q if (way > 0) == (y == v0) else q[::-1]))
                 for x, turn in ((x1, way), (x0, -way)):
                     q = [(x, a, za - 0.1), (x, b, zb - 0.1), (x, b, zb + lift), (x, a, za + lift)]
                     f.face(WALL, *(q if turn > 0 else q[::-1]))
@@ -251,11 +412,11 @@ def canopy(f, s0, s1, bays, v0, z0, v1, z1):
         a, b = s0 + i * step, s0 + (i + 1) * step
         top = [(a, v0, z0), (b, v0, z0), (b, v1, z1), (a, v1, z1)]
         low = [(x, y, z - 0.22) for x, y, z in top]
-        f.face(GREEN, *(top if k > 0 else top[::-1]))
+        f.face(FELT, *(top if k > 0 else top[::-1]))
         f.face(WOOD, *(low[::-1] if k > 0 else low))
         for j, turn in ((0, 1), (2, 1)):
             q = [low[j], low[j + 1], top[j + 1], top[j]]
-            f.face(GREEN, *(q if k * turn > 0 else q[::-1]))
+            f.face(PALE, *(q if k * turn > 0 else q[::-1]))
         if not (BLOCK[0] - 5 < (a + b) / 2 < BLOCK[1] + 5 and v0 > 0):
             f.box((a, b), (pier - 0.12, pier + 0.12), (FLOOR - 0.35, FLOOR + 1.0), WALL)
     for i in range(bays + 1):
@@ -263,7 +424,7 @@ def canopy(f, s0, s1, bays, v0, z0, v1, z1):
         if i in (0, bays):
             e = s0 if i == 0 else s1
             q = [(e, v0, z0 - 0.22), (e, v1, z1 - 0.22), (e, v1, z1), (e, v0, z0)]
-            f.face(GREEN, *(q if (i > 0) == (k > 0) else q[::-1]))
+            f.face(PALE, *(q if (i > 0) == (k > 0) else q[::-1]))
         f.box((s - 0.2, s + 0.2), (pier - 0.28, pier + 0.28), (FLOOR - 0.35, at(pier) - 0.2), WALL)
         f.bar((s, v0 + k * 0.1, at(v0) - 0.32), (s, v1 - k * 0.1, at(v1) - 0.32), 0.1, WOOD)
         f.bar((s, pier, at(pier) - 1.1), (s, pier + k * 1.9, at(pier + k * 1.9) - 0.4), 0.08, WOOD)
@@ -281,13 +442,21 @@ def shelter(f):
             q = [(s + 0.15 * k, a, za), (s + 0.15 * k, b, zb), (s - 0.4 * k, b, zb),
                  (s - 0.4 * k, a, za)]  # fmt: skip
             up = [(x, y, z + 0.3) for x, y, z in q]
-            f.face(GREEN, *(up if k > 0 else up[::-1]))
+            f.face(TRIM, *(up if k > 0 else up[::-1]))
             for i in (0, 2):
                 e = [q[i], q[i + 1], up[i + 1], up[i]]
                 f.face(WALL, *(e if k > 0 else e[::-1]))
-    f.face(GREEN, (s0, v0 - 0.3, low - 0.15), (s1, v0 - 0.3, low - 0.15), (s1, ridge, high),
+    f.face(SHEET, (s0, v0 - 0.3, low - 0.15), (s1, v0 - 0.3, low - 0.15), (s1, ridge, high),
            (s0, ridge, high))  # fmt: skip
-    f.face(GREEN, (s1, v1, low), (s0, v1, low), (s0, ridge, high), (s1, ridge, high))
+    f.face(SHEET, (s1, v1, low), (s0, v1, low), (s0, ridge, high), (s1, ridge, high))
+    for i in range(31):  # the fine ribs of its sheets
+        s = s0 + 0.6 + (s1 - s0 - 1.2) * i / 30
+        for a, za, b, zb in ((v0 - 0.3, low - 0.15, ridge, high), (ridge, high, v1, low)):
+            f.bar((s, a, za + 0.02), (s, b, zb + 0.02), 0.025, SHEET)
+    for i in range(9):  # red creeper on the north gable
+        v, r = v0 + 0.7 + 0.72 * i, 0.75 + 0.25 * math.sin(i * 2.3)
+        z = 43.0 + 1.6 * math.sin(math.pi * (i + 0.5) / 9)
+        garden.bush(f.m, f.xy(s0 - 0.15, v), z - 1.6, r, 2.6 * r, CREEPER)
     west, east = f.wall((s0, v0), (s1, v0), MATS), f.wall((s1, v1), (s0, v1), MATS)
     west.flat(0, west.len, foot, low, "wall")
     west.slab(0, west.len, 42.1, 42.3, 0.08, "trim")
