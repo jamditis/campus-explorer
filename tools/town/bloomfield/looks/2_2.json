@@ -671,15 +671,15 @@
       }
      ],
      [
-      0.287,
-      "pair"
-     ],
-     [
-      0.096,
+      0.3,
       "door",
       {
        "light": 0.5
       }
+     ],
+     [
+      0.11,
+      "pair"
      ]
     ]
    }
@@ -695,11 +695,10 @@
     "height": 3.05
    },
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.186,
     "wide": 6.8,
     "deep": 2.1,
-    "posts": "square",
     "roof": "shed",
     "height": 3.05
    }
@@ -717,20 +716,20 @@
    {
     "side": "front",
     "at": 0.186,
-    "wide": 5.4,
+    "wide": 3.8,
     "high": 1.75,
     "back": 0.45,
     "roof": "shed",
-    "windows": 3
+    "windows": 2
    },
    {
     "side": "back",
     "at": 0.186,
-    "wide": 5.4,
+    "wide": 3.8,
     "high": 1.75,
     "back": 0.45,
     "roof": "shed",
-    "windows": 3
+    "windows": 2
    },
    {
     "side": "back",
@@ -1118,7 +1117,10 @@
      ],
      [
       0.5,
-      "sash"
+      "door",
+      {
+       "light": 0.5
+      }
      ],
      [
       0.704,

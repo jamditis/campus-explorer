@@ -1,7 +1,9 @@
-"""The post office of 1936 in Glen Ridge: the frieze with its letters, the arched doorway and the
-cupola, measured on a photograph (Glen_Ridge_PO_jeh.JPG on Wikimedia Commons). The house itself is
-the one of its look (looks/-4_2.json)."""
+"""The post office of 1936 in Glen Ridge: the frieze with its letters, the arched doorway, the
+cupola and the paving before the door, measured on a photograph (Glen_Ridge_PO_jeh.JPG on Wikimedia
+Commons). The cornice and the frieze cross the gables too (the National Register). The house itself
+is the one of its look (looks/-4_2.json)."""
 
+import json
 import math
 from pathlib import Path
 
@@ -11,13 +13,36 @@ import looks
 import sides
 from facade import Wall
 from forms import ring, turned
+from shapely.geometry import Polygon
 
 ID = "s-594_351"
 WHITE = looks.paint("#f3f2ed")
 COPPER = ("metal", "trim_6f8f82", "#6f8f82")
 GREEN = looks.paint("#34453e")
+LOUVRE = looks.paint("#5b7a74")
+SLAT = looks.paint("#38504b")
 ARCH = looks.material("brick", "#8a5444")
 INK = looks.paint("#2c2d2e", "metal")
+PLAN = json.loads((Path(__file__).parents[1] / "plan.json").read_text())["buildings"]
+ROW = next(b for b in PLAN if b["id"] == ID)
+
+
+def area(x0, x1, y0, y1):
+    (x, y), (ux, uy) = ROW["at"], ROW["turn"]
+    return Polygon(
+        [(x + ux * s - uy * t, y + uy * s + ux * t)
+         for s, t in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    )  # fmt: skip
+
+
+def plaza():
+    """The pale paving from the sidewalk to the steps."""
+    return area(-9.0, 0.3, 7.3, 14.3)
+
+
+def green():
+    """The lawn on both sides of it, where the plan has asphalt."""
+    return area(-9.0, 0.3, 0.0, 21.5).difference(plaza())
 
 
 def lights(w, a, b, c, d, cols, rows, out, wide=0.03):
@@ -118,6 +143,36 @@ def doorway(h, w):
         w.slab(t - 0.1, t + 0.1, z + 1.95, z + 2.45, 0.24, "iron")
 
 
+def vane(m, c, along, z):
+    """The weathervane: a ball and over it a long thin arrow."""
+    turn = [math.pi * k / 6 for k in range(7)]
+    ball = [(0.09 * math.sin(t), z - 0.09 * math.cos(t)) for t in turn]
+    turned(m, c, ball, COPPER, 10)
+    m.box(c, along, (0.5, 0.009), z + 0.5, z + 0.518, COPPER, bottom=True)
+    y = z + 0.509
+    head = [(0.44, y - 0.07), (0.66, y), (0.44, y + 0.07)]
+    tail = [(-0.62, y - 0.08), (-0.4, y - 0.02), (-0.4, y + 0.02), (-0.62, y + 0.08), (-0.55, y)]
+    for piece in (head, tail):
+        pts = [(c[0] + along[0] * s, c[1] + along[1] * s, q) for s, q in piece]
+        m.poly(pts, COPPER)
+        m.poly(pts[::-1], COPPER)
+
+
+def pediment(h, s):
+    """The box cornice with its dentils and the frieze across the foot of a gable."""
+    p = h.parts[0]
+    a, b = p.side(s)
+    w, z = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), h.low + p.low
+    front = 0.35  # the eaves of the front
+    lo, hi = (-front, w.len) if s == "s" else (0.0, w.len + front)
+    w.slab(lo, hi, z - 0.2, z, 0.35, "trim")
+    w.slab(max(lo, -0.07), min(hi, w.len + 0.07), z - 0.95, z - 0.2, 0.07, "trim")
+    n = round(w.len / 0.32)
+    for k in range(n):
+        t = w.len * (k + 0.5) / n
+        w.slab(t - 0.07, t + 0.07, z - 0.32, z - 0.2, 0.12, "trim")
+
+
 def cupola(h):
     m, low = h.m, h.low
     p = h.parts[0]
@@ -145,20 +200,26 @@ def cupola(h):
         [
             (0.88 * k, top + 2.6),
             (0.4 * k, top + 2.95),
-            (0.16 * k, top + 3.4),
-            (0.05, top + 3.8),
-            (0.025, top + 4.9),
-            (0, top + 4.95),
+            (0.16 * k, top + 3.35),
+            (0.03, top + 3.7),
+            (0.018, top + 4.85),
+            (0, top + 4.9),
         ],
         COPPER,
         4,
         turn,
     )
-    m.box((c[0], c[1]), h.v, (0.32, 0.015), top + 4.45, top + 4.5, COPPER, bottom=True)
+    t = math.atan2(h.v[1], h.v[0]) + 0.5  # not square to the roof, as the wind has it
+    vane(m, c, (math.cos(t), math.sin(t)), top + 3.78)
     pts = ring(c, 0.72 * k, 4, turn)
     for i in range(4):
-        w = Wall(m, pts[i], pts[(i + 1) % 4], h.mats | {"glass": GREEN})
-        sides.flat_window(w, w.len / 2, top + 0.85, 0.55, 1.25, h.look, "arch", panes=False)
+        w = Wall(m, pts[i], pts[(i + 1) % 4], h.mats | {"glass": LOUVRE, "slat": SLAT})
+        s, z = w.len / 2, top + 0.85
+        sides.flat_window(w, s, z, 0.55, 1.25, h.look, "arch", panes=False)
+        for k in range(1, 13):  # the louvres
+            y = 0.095 * k
+            half = 0.27 if y < 0.97 else math.sqrt(max(0.0, 0.27**2 - (y - 0.97) ** 2))
+            w.flat(s - half, s + half, z + y - 0.016, z + y + 0.016, "slat", 0.032)
 
 
 def build(m, p):
@@ -175,6 +236,8 @@ def build(m, p):
     z = h.low + h.parts[0].low
     w.slab(-0.05, w.len + 0.05, z - 0.95, z - 0.2, 0.07, "trim")
     letters.write(w, "UNITED STATES POST OFFICE", 0.24, w.len * 0.52, z - 0.75, "ink", 0.09)
+    pediment(h, "s")
+    pediment(h, "n")
     windows(h, w)
     doorway(h, w)
     cupola(h)

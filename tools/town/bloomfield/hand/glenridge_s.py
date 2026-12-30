@@ -25,7 +25,8 @@ EDGE = {  # where the plan's edge cuts the outline: a corner and the direction o
 # pent roofs: (part, side, height); arch: (part, side); fan: (side, at, height, out); recess: how
 # far
 # the ground floor stands back under the main roof, with the look's porch in it; cornice: the dormer
-# that has one; screen: the part that is a screened porch; corner: the front porch carried back
+# that has one; screen: the part that is a screened porch; room: the enclosed part of a porch is a
+# part of the look, with windows and no door of its own; corner: the front porch carried back
 # to the wing (x0, x1, y0, y1, its roof); down: the garage doors that lie lower
 MORE = {
     "s-553_186": {"pent": [(0, "e", 5.75)], "pediment": [("e", 3.6, 2.0, 2.85, 2.85)]},
@@ -42,7 +43,7 @@ MORE = {
     "s-655_50": {"down": [0.25, 0.75]},
     "s-665_33": {"down": [0.256, 0.744]},
     "s-534_244": {"arch": [(1, "w")]},
-    "s-555_263": {"fan": ("e", 5.8, 3.0, 2.78)},
+    "s-555_263": {"fan": ("e", 5.8, 3.0, 2.78), "room": True},
     "s-642_1": {"pediment": [("w", 3.4, 2.5, 3.55, 3.15, 0.24)]},
     "s-651_155": {"corner": (3.0, 10.0, 10.6, 14.0, 3.9)},
     "s-700_15": {"round": (17.0, 12.0, 2.1, 12, 3.4)},
@@ -401,6 +402,8 @@ def build(m, p):
         if back:  # the porch is drawn by hand, and the front wall stands back under the roof
             b = b | {"says": b["says"] | {"porches": [{"kind": "none"}]}}
         h = houses.House(m, b, looks.home_mats(b, known), p.z, near)
+        if "room" in MORE[b["id"]]:  # low and narrow at the street, but closed: not a porch
+            h.is_porch = lambda *_: False
         if back:
             h.main.over[h.front(h.main)] = back
         with m.inferred(looks.guessed(b, known).__contains__):
