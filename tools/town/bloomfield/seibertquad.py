@@ -207,9 +207,10 @@ def lawn(a, b):
 
 
 def outlines(quad, end):
-    """The ground that the porches and their stairs stand on; `quad`, `end`: the two walls."""
+    """The ground that the porches stand on (under the stairs it goes on); `quad`, `end`:
+    the two walls."""
     f, long = frame(None, *quad), math.dist(*quad)
     s = frame(None, *end)
-    return unary_union([f.ring(flat(-DEEP, 0.01, long - 22.7, long - 1.2)),
+    return unary_union([f.ring(flat(-DEEP, 0.01, long - POSTS[-1], long - POSTS[0])),
                         f.ring(flat(-LANDING[2], 0.01, long - LANDING[1], long - LANDING[0])),
                         s.ring(flat(-1.7, 0.01, 4.0, 12.2))])  # fmt: skip

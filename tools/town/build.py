@@ -9,6 +9,7 @@ when each was built. What they do not hold gets a usual look for its year, heigh
 (UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
 """
 
+import copy
 import importlib
 import json
 import math
@@ -311,6 +312,28 @@ def roof(m, ring, z, top, mat, coping):
         m.poly([(*b, z), (*a, z), (*a, top), (*b, top)], coping)
 
 
+def uncovered(hand, p):
+    """The places inside the outlines of the modules by hand over which they draw nothing: a court,
+    the foot of a stair. The ground goes on there. Each module builds once into a mesh that nobody
+    keeps, with a plan of its own."""
+    trial = copy.copy(p)
+    for key, value in vars(p).items():
+        if isinstance(value, dict | list | set):
+            setattr(trial, key, copy.deepcopy(value))
+    out = []
+    for q in hand:
+        if not hasattr(q, "footprint"):
+            continue
+        m = mesh_math.Mesh()
+        q.build(m, trial)
+        faces = [Polygon([pos[k][:2] for k in idx[i : i + 3]])
+                 for pos, nrm, idx in m.parts.values() for i in range(0, len(idx), 3)
+                 if nrm[idx[i]][2] > 0.05]  # fmt: skip
+        over = unary_union([f.buffer(0.02) for f in faces if f.area > 1e-5])
+        out.append(q.footprint().difference(over).buffer(-0.04).buffer(0.06))
+    return unary_union(out)
+
+
 def off_the_porches(p):
     """No tree stands in a porch or a bay: their outlines are known when the houses are built."""
     if p.fronts:
@@ -538,7 +561,8 @@ def main(folder, out, window=None):
     rail_z = tracks(m, p)
     made = [q.footprint() for q in hand if hasattr(q, "footprint")]
     drawn = {k for q in hand if hasattr(q, "footprint") for k in byhand.ids(q)} | p.own.OWN
-    made = unary_union([p.own.holes(), *made])
+    bare = uncovered([*hand, *getattr(p.own, "BUILT", ())], p)
+    made = unary_union([p.own.holes(), *made]).difference(bare)
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])

@@ -7,6 +7,7 @@ import json
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib", "numpy"))
 TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
@@ -17,6 +18,7 @@ if HAS_LIBS:
     import looks
     import mesh
     import own
+    from shapely.geometry import box
     from town_rays import slits, top_at
 
 
@@ -59,6 +61,17 @@ class Center(unittest.TestCase):
                 module.build(m, build.Plan(d | {"trees": list(d["trees"])}, own))
                 with self.subTest(module.__name__):
                     self.assertTrue(any(key[4] for key in m.parts))
+
+    def test_the_ground_goes_on_where_a_module_draws_nothing(self):
+        def drawn(m, _p):
+            m.poly([(0, 0, 9), (10, 0, 9), (10, 6, 9), (0, 6, 9)], ("roof", "r", "#808080"))
+            m.poly([(0, 6, 9), (0, 8, 9), (10, 8, 9), (10, 6, 9)], ("roof", "r", "#808080"))  # seen
+            # from below only: from above one looks through it
+
+        fake = SimpleNamespace(footprint=lambda: box(0, 0, 10, 10), build=drawn)
+        got = build.uncovered([fake, SimpleNamespace(build=drawn)], SimpleNamespace(trees=[1]))
+        self.assertAlmostEqual(got.area, 40, delta=2)
+        self.assertTrue(got.covers(box(1, 6.5, 9, 9.5)))
 
     def test_park_place(self):
         c = made("parkplace")
