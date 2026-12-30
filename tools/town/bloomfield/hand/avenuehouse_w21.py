@@ -119,6 +119,13 @@ def hall(m, p, all_, known):
     roof = [CUT[3], CORNER[0], CORNER[1], CORNER[2], CUT[4]]  # over the entrance
     m.poly([(*q, z + 0.05) for q in roof[::-1]], white)
     m.poly([(*q, top - 0.55) for q in roof], looks.paint("#2f3235"))
+    paving, floor = looks.material("concrete", "#b5b1a8"), Polygon(roof)
+    least = min(p.z(x, y) for x, y in roof)
+    for k in range(3):  # the floor before the entrance and the steps down from it
+        if k and low - 0.16 * k < least:
+            break
+        ring = list(floor.buffer(0.2 + 0.32 * k, join_style=2).exterior.coords)[:-1]
+        m.prism(ring, least - 0.4, low - 0.16 * k + 0.01, paving)
     for x, y in COLUMNS:
         ring = [(x + 0.24 * math.cos(k * math.tau / 14), y + 0.24 * math.sin(k * math.tau / 14))
                 for k in range(14)]  # fmt: skip

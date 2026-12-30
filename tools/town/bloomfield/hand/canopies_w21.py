@@ -7,6 +7,8 @@ import math
 
 import looks
 from facade import Wall
+from shapely import constrained_delaunay_triangles
+from shapely.geometry import Polygon
 
 SHEET, TENT = IDS = ("s-213_-69", "s-226_-63")
 
@@ -19,11 +21,23 @@ def build(m, p):
         u = b["turn"]
         at = lambda x, y, b=b, u=u: (b["at"][0] + u[0] * x - u[1] * y,  # noqa: E731
                                      b["at"][1] + u[1] * x + u[0] * y)  # fmt: skip
+        floor(m, p, b["body"][0][0])
         if b["id"] == SHEET:
             sheet(m, p, b["low"], at, u, (3.2, 14.8, 2.2, 7.3), 1.95, 2.5, white, iron)
         else:
             sheet(m, p, b["low"], at, u, (14.5, 27.6, 1.4, 9.6), 2.35, 3.15, white, iron)
             half_round(m, p, b["low"], at, (8.4, 14.0, 2.6, 9.4), 2.4)
+
+
+def floor(m, p, outline):
+    """The yard's asphalt under the roofs: the town's ground leaves out every building's outline."""
+    dark = looks.material("concrete", "#55524e")
+    ring = Polygon(outline).buffer(0.05, join_style=2)
+    for q in constrained_delaunay_triangles(ring).geoms:
+        line = list(q.exterior.coords)[:3]
+        if not q.exterior.is_ccw:
+            line = line[::-1]
+        m.poly([(x, y, p.z(x, y) + 0.02) for x, y in line], dark)
 
 
 def both(m, ring, mat):
