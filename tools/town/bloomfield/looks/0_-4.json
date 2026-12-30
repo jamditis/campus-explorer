@@ -1,7 +1,7 @@
 {
  "1238387562": {
   "unverified": [
-   "the small roof unit left of the white box"
+   "form"
   ],
   "name": "IHOP",
   "wall": [
@@ -196,6 +196,9 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ],
   "roofing": "ribbed",
-  "dormers": []
+  "dormers": [],
+  "guesses": [
+   "the small roof unit left of the white box"
+  ]
  }
 }

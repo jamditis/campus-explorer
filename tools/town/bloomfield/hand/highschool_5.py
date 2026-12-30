@@ -6,8 +6,12 @@ curved, one at each end, each with a tower of glass.
 The front of 1911: National Register nomination of Bloomfield Green, photograph of 1977. Outlines
 and heights: the 2023 scan and the 2020 aerial. The forecourt: the 2020 aerial. The colours, the
 windows, the entrance under the red letters, the glass and what stands before the walls are as seen
-by eye in October 2026 (State Street's south end and Park Avenue: 2018 to 2021). UNVERIFIED: every
-size of a window, a panel or a sign, and the inner court."""
+by eye in October 2026. Seen in December 2026: the doors, the shutters and the arched window on
+State Street, the walls on Park Avenue, the red container, the gate and the south addition on Broad
+Street: limestone in courses, a tall wall of glass at its north corner, the entrance between square
+piers under the red name, a second strip of glass, and a blind end. UNVERIFIED: every
+size of a window, a panel or a sign, the places along the south curve (within 3 m), and the inner
+court."""
 
 import json
 import math
@@ -21,6 +25,7 @@ import letters
 import looks
 import sides
 from facade import Wall
+from letters import word, write
 from openings import bar
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -77,7 +82,6 @@ def resampled(ring, i, j, n):
 
 
 NORTH, SOUTH = resampled(NORTH, 1, 11, 8), resampled(SOUTH, 3, 13, 8)
-GLASS = [(15.6, 289.4), (23.0, 288.4), (23.7, 294.4), (16.2, 297.2)]
 GLASSNORTH = [(-3.6, 366.0), (0.9, 365.6), (1.3, 370.2), (-3.3, 370.7)]
 CURVES = {
     "north": (1, 9, (0, 1, 2, 3, 4, 5, 6, 7)),
@@ -108,7 +112,6 @@ BODIES = {
     "cornernorth": ([(-47.63, 353.59), (-44.95, 353.3), (-44.25, 359.85), (-46.81, 360.13)], 19.4),
     "corner": ([(-55.42, 309.69), (-49.6, 309.1), (-48.7, 318.6), (-54.46, 319.2)], 21.0),
     "pylon": ([(-53.4, 243.6), (-53.4, 236.6), (-49.6, 236.2), (-49.6, 243.2)], 13.4),
-    "glass": (GLASS, 17.3),
     "glassnorth": (GLASSNORTH, 17.9),
 }  # fmt: skip
 
@@ -360,37 +363,102 @@ def written(m, ring, i, j, mid, text, high, z, mat):
             letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1)
 
 
-def southcurve(m, p, low):
-    """The entrance of today: glass at the left, the blank curve with the red letters over the
-    doors, a tower of glass at the right."""
-    w = wall(m, SOUTH[2], SOUTH[3])  # the end wall toward the hall
-    bands(w, 0.3, w.len - 0.3, low)
-    doors(w, w.len * 0.55, low + 0.02, 4)
-    w = wall(m, SOUTH[3], SOUTH[4])  # and the first piece of the curve
-    bands(w, 0.4, w.len - 0.5, low)
-    panel(w, 0.5, w.len - 0.6, low + 0.35, low + 2.9, ("BLOOMFIELD HIGH SCHOOL", "Bengals"))
-    written(m, SOUTH, 3, 11, 25.5, "BLOOMFIELD HIGH SCHOOL", 1.25, low + 7.0, "red")
-    written(m, SOUTH, 3, 11, 25.5, "HOME OF THE BENGALS", 0.62, low + 5.5, "red")
-    for k in (6, 7):  # the wide opening of the doors
-        w = wall(m, SOUTH[k], SOUTH[k + 1])
-        w.flat(0, w.len, low, low + 3.5, "shade", 0.08)
-        glazed(w, 0.1, w.len - 0.1, low + 0.05, low + 3.3, 5, 1, out=0.1)
-        doors(w, w.len / 2, low + 0.03, 2, 2.3)
-        w.slab(0, w.len, low + 3.5, low + 4.1, 0.35, "stone")
-    for k, s in ((6, 0.0), (7, 0.0), (8, 0.0)):
-        q = SOUTH[k]
-        n = math.hypot(q[0] - 4, q[1] - 270)
-        c = (q[0] + (q[0] - 4) / n * 0.3, q[1] + (q[1] - 270) / n * 0.3 + s)
-        m.box(c, (0.0, 1.0), (0.4, 0.4), low - 0.3, low + 4.1, DRESS["stone"], True)
-    for i in range(4):
-        w = wall(m, GLASS[i], GLASS[(i + 1) % 4])
-        if i in (1, 2, 0):
-            glazed(w, 0.05, w.len - 0.05, low + 0.1, low + 16.9, max(3, round(w.len / 1.2)), 12,
-                   "alu", 0.04, (2, 5, 8, 11))  # fmt: skip
-        w.slab(0, w.len, low - 0.4, low + 1.0, 0.12, "footing")
-    w = wall(m, GLASS[1], GLASS[2])
-    panel(w, 0.6, w.len - 0.4, low + 1.05, low + 3.6, ("BLOOMFIELD", "HIGH SCHOOL"), "red")
-    tiger(m, (26.6, 292.2), p.z(26.6, 292.2))
+def pane(w, s0, s1, z0, z1, every=1.25, floors=()):
+    """A wall of glass in thin white bars, a white strip at each floor."""
+    w.flat(s0, s1, z0, z1, "sky", 0.1)
+    for s, t in ((s0, s0 + 0.09), (s1 - 0.09, s1)):
+        w.slab(s, t, z0, z1, 0.17, "frame")
+    for a, b in ((z0, z0 + 0.09), (z1 - 0.09, z1)):
+        w.slab(s0, s1, a, b, 0.17, "frame")
+    n = max(1, round((s1 - s0) / every))
+    for k in range(1, n):
+        s = s0 + (s1 - s0) * k / n
+        w.flat(s - 0.035, s + 0.035, z0, z1, "frame", 0.16)
+    z = z0 + 1.45
+    while z < z1 - 0.6:
+        w.flat(s0, s1, z - 0.03, z + 0.03, "frame", 0.16)
+        z += 1.45
+    for z in floors:
+        w.flat(s0, s1, z, z + 0.55, "strip", 0.13)
+
+
+def red_board(w, s0, s1, z0, lines):
+    """The school's red sheet on the glass; `lines`: (text, height, foot, ink, face)."""
+    w.flat(s0, s1, z0, z0 + 2.5, "red", 0.18)
+    for text, high, foot, wide, face in lines:
+        write(w, text, high, (s0 + s1) / 2, z0 + foot, "white", 0.21, wide, face=face)
+    n = max(1, round((s1 - s0) / 1.25))
+    for k in range(1, n):
+        s = s0 + (s1 - s0) * k / n
+        w.flat(s - 0.02, s + 0.02, z0, z0 + 2.5, "frame", 0.195)
+
+
+def south_wing(m, p, low, high):
+    """The curved wall on Broad Street, from its blind south end to the glass at the north corner,
+    and the brown wall that runs back from there with two columns of narrow windows."""
+    paint = looks.paint
+    mats = {"stone": looks.material("concrete", "#cfc8b9"), "joint": paint("#aaa292"),
+            "dark": paint("#a59c8c"), "frame": paint("#dfe2e2", "metal"),
+            "sky": ("glass", "window_blue", "#51697c"), "strip": paint("#c3ccd0", "metal"),
+            "red": paint("#7f2433"), "ink": paint("#9d2b38"), "white": paint("#eceae6"),
+            "glass": ("glass", "window", "#2b3640"), "brown": paint("#938978"),
+            "steel": paint("#83898b", "metal")}  # fmt: skip
+    walls = [Wall(m, a, b, mats) for a, b in zip(SOUTH[3:11], SOUTH[4:12], strict=True)]
+    top = low + high
+    floors = [low + z for z in (4.35, 8.85, 13.35)]
+    for w in walls:
+        for k in range(22):  # the courses
+            z = low + 0.75 + 0.82 * k
+            w.flat(0, w.len, z, z + 0.045, "joint", 0.02)
+        for z in (5.0, 9.6, 14.2):
+            w.flat(0, w.len, low + z, low + z + 0.3, "dark", 0.03)
+        w.slab(0, w.len, top - 0.35, top + 0.05, 0.14, "stone")
+    ground = [min(p.z(*w.at(s, 0, 0.6)[:2]) for s in (0, w.len)) for w in walls]
+    # the strip of glass before the blind end, under a thin roof
+    w, g = walls[2], ground[2]
+    pane(w, 0.3, w.len, g + 0.9, top - 1.5, floors=floors)
+    red_board(w, 1.4, w.len - 0.2, g + 0.95, [("BLOOMFIELD", 0.52, 1.5, 0.8, "DejaVu Sans"),
+              ("HIGH SCHOOL", 0.16, 1.2, 1.0, "DejaVu Sans"),
+              ("Bengals", 0.55, 0.35, 0.9, "DejaVu Serif")])  # fmt: skip
+    # the entrance: glass doors far back between square piers, a beam of stone over them
+    for w, g in zip(walls[3:6], ground[3:6], strict=True):
+        w.flat(0, w.len, g, g + 3.35, "glass", 0.1)
+        n = 5
+        for k in range(n + 1):
+            s = w.len * k / n
+            w.flat(s - 0.05, s + 0.05, g, g + 3.35, "steel", 0.13)
+        w.flat(0, w.len, g + 2.35, g + 2.45, "steel", 0.13)
+        w.slab(0, w.len, g + 3.35, g + 4.05, 0.62, "stone")
+        for s in (0.45, w.len / 2, w.len - 0.45):
+            w.slab(s - 0.45, s + 0.45, g - 0.3, g + 3.35, 0.6, "stone")
+            for k in range(4):
+                w.flat(s - 0.45, s + 0.45, g + 0.7 + 0.75 * k, g + 0.74 + 0.75 * k, "joint", 0.625)
+    for w, text, small, way in ((walls[4], "BLOOMFIELD", "HOME OF THE", 1),
+                                (walls[5], "HIGH SCHOOL", "BENGALS", -1)):  # fmt: skip
+        g = ground[4]
+        wide = word(text, 0.68, face="DejaVu Serif")[1] * 0.98
+        s = w.len - 0.25 - wide / 2 if way > 0 else 0.25 + wide / 2
+        write(w, text, 0.68, s, g + 6.75, "ink", 0.12, 0.98, face="DejaVu Serif")
+        wide = word(small, 0.34, face="DejaVu Serif")[1]
+        s = w.len - 0.12 - wide / 2 if way > 0 else 0.12 + wide / 2
+        write(w, small, 0.34, s, g + 5.85, "ink", 0.12, face="DejaVu Serif")
+    # the tall glass at the corner, which turns into the wall to the north
+    for w, g in zip(walls[6:], ground[6:], strict=True):
+        pane(w, 0.0, w.len, g + 0.9, top - 0.9, floors=floors)
+    red_board(walls[6], 0.4, 5.6, ground[6] + 0.95,
+              [("BLOOMFIELD", 0.62, 1.15, 0.85, "DejaVu Sans"),
+               ("HIGH SCHOOL", 0.26, 0.65, 1.0, "DejaVu Sans")])  # fmt: skip
+    w = Wall(m, SOUTH[11], SOUTH[12], mats)
+    g = p.z(*w.at(3, 0, 0.6)[:2])
+    w.slab(0, w.len, g - 0.3, top + 0.05, 0.07, "brown")
+    pane(w, 0.0, 5.2, g + 0.9, top - 0.9, floors=floors)
+    red_board(w, 0.3, 5.0, g + 0.95, [("HOME OF THE", 0.2, 1.85, 1.0, "DejaVu Sans"),
+              ("Bengals", 0.85, 0.65, 0.95, "DejaVu Serif")])  # fmt: skip
+    for s in (6.4, 10.4):
+        for z in (1.6, 5.6, 10.1, 14.6):
+            w.slab(s - 0.45, s + 0.45, g + z, g + z + 2.5, 0.1, "frame")
+            w.flat(s - 0.37, s + 0.37, g + z + 0.08, g + z + 2.42, "sky", 0.125)
+            w.flat(s - 0.37, s + 0.37, g + z + 1.2, g + z + 1.27, "frame", 0.15)
 
 
 def tiger(m, c, z):
@@ -428,52 +496,106 @@ def northcurve(m, low):
 
 
 def greathall(m, p, low):
-    """The hall without windows: ribbed courses below, light panels in darker frames above."""
+    """The east side of the hall without windows: ribbed courses below, light panels above."""
     ring = BODIES["gym"][0]
-    for a, b, n, stop in ((ring[0], ring[1], 7, 1.0), (ring[1], ring[2], 4, 0.6)):
-        w = wall(m, a, b)
-        e = w.len * stop
-        for k in range(9):
-            w.slab(0, e, low + 0.5 + 0.7 * k, low + 0.62 + 0.7 * k, 0.07, "tan")
-        w.slab(0, e, low + 6.9, low + 7.4, 0.1, "tan")
-        for k in range(n):
-            for z in (7.7, 12.0, 16.3):
-                s = e * k / n
-                w.slab(s + 0.45, s + e / n - 0.45, low + z, low + z + 3.8, 0.06, "light")
+    w = wall(m, ring[1], ring[2])
+    e = w.len * 0.6
+    for k in range(9):
+        w.slab(0, e, low + 0.5 + 0.7 * k, low + 0.62 + 0.7 * k, 0.07, "tan")
+    w.slab(0, e, low + 6.9, low + 7.4, 0.1, "tan")
+    for k in range(4):
+        for z in (7.7, 12.0, 16.3):
+            s = e * k / 4
+            w.slab(s + 0.45, s + e / 4 - 0.45, low + z, low + z + 3.8, 0.06, "light")
     w.slab(0, e, low + 20.1, low + 20.2, 1.3, "alu")
-    w = wall(m, ring[0], ring[1])
-    for s in (12.0, 30.0):  # toward Park Avenue
-        z = p.z(*w.at(s, 0, 1)[:2])
-        doors(w, s, z, 2, 2.2, "steel", False)
-        w.slab(s - 1.6, s + 1.6, z + 2.6, z + 2.72, 1.3, "alu")
-        for h in (4.2, 8.6):
-            glazed(w, s - 0.4, s + 0.4, low + h, low + h + 2.6, 1, 2)
-    w.slab(20.4, 22.0, low + 1.4, low + 2.9, 0.06, "steel")
+
+
+def gym_wall(m, low):
+    """The gymnasium's wall on Park Avenue: courses with sunk joints below, a thin raised grid
+    above, three large white louvres, the metal eave, and an awning over each steel door."""
+    a, c = BODIES["gym"][0][:2]
+    w = Wall(m, a, c, {
+        "joint": looks.paint("#847b6d"), "grid": looks.paint("#c6bba7"),
+        "white": looks.paint("#e9e8e4"),
+        "slat": looks.paint("#8d8d8a"), "steel": looks.paint("#b9bcbc", "metal")})  # fmt: skip
+    for k in range(7):
+        w.flat(0, w.len, low + 0.75 + 0.8 * k, low + 0.81 + 0.8 * k, "joint", 0.015)
+    for z in (6.2, 11.2, 16.2):
+        w.slab(0, w.len, low + z, low + z + 0.08, 0.025, "grid")
+    for k in range(7):
+        s = 0.06 + (w.len - 0.18) * k / 6
+        w.slab(s, s + 0.08, low + 6.3, low + 19.8, 0.025, "grid")
+    for x in (0.323, 0.46, 0.589):  # shares of the wall from its west end
+        s = w.len * x
+        w.slab(s - 1.25, s + 1.25, low + 7.7, low + 10.9, 0.08, "white")
+        for k in range(16):
+            z = low + 7.85 + 0.185 * k
+            w.flat(s - 1.13, s + 1.13, z, z + 0.075, "slat", 0.09)
+    w.slab(-0.3, w.len + 0.3, low + 20.35, low + 20.55, 1.15, "white", under=True)
+    for k in range(28):
+        s = 0.2 + (w.len - 0.5) * k / 27
+        w.slab(s, s + 0.12, low + 20.1, low + 20.36, 1.05, "white")
+    for x in (0.33, 0.57):
+        s = w.len * x
+        w.slab(s - 2.1, s + 2.1, low + 2.95, low + 3.1, 1.5, "steel", under=True)
+        for e in (s - 2.05, s + 1.95):
+            w.slab(e, e + 0.1, low + 2.8, low + 3.5, 0.12, "steel")
+
+
+def yellow_wall(m, low):
+    """The hall of golden brick beside it: white panels between the windows of each strip, a duct
+    of bare metal over a door, a louvre and white boards."""
+    ring = BODIES["halls"][0]
+    w = Wall(m, ring[1], ring[2], {
+        "white": looks.paint("#efeeea"), "duct": looks.paint("#8fa0ab", "metal"),
+        "slat": looks.paint("#8d8d8a"), "ink": looks.paint("#b5463c")})  # fmt: skip
+    for x, rows in ((0.26, 1), (0.47, 1), (0.76, 2), (0.83, 2)):
+        s = w.len * x
+        for z0, z1 in ((6.62, 8.28), (3.12, 4.48))[:rows]:
+            w.slab(s - 0.72, s + 0.72, low + z0, low + z1, 0.03, "white")
+    s = w.len * 0.62
+    w.slab(s - 0.9, s + 0.7, low + 2.95, low + 3.95, 0.95, "duct", under=True)
+    w.slab(s - 0.9, s + 4.2, low + 3.95, low + 4.3, 0.6, "duct", under=True)
+    s = w.len * 0.385
+    w.slab(s - 0.65, s + 0.65, low + 2.75, low + 3.5, 0.06, "white")
     for k in range(6):
-        w.slab(20.5, 21.9, low + 1.5 + 0.23 * k, low + 1.56 + 0.23 * k, 0.12, "dark")
+        w.flat(s - 0.55, s + 0.55, low + 2.83 + 0.11 * k, low + 2.88 + 0.11 * k, "slat", 0.07)
+    for x, wide, z0, z1 in ((0.27, 0.8, 2.65, 3.15), (0.5, 0.7, 2.75, 3.25), (0.7, 1.3, 1.2, 2.6)):
+        s = w.len * x
+        w.slab(s - wide / 2, s + wide / 2, low + z0, low + z1, 0.05, "white")
 
 
-def parkavenue(m, p, low):
-    """The west part toward Park Avenue: a plain wall with strips of glass from foot to roof."""
-    w = wall(m, (-49.6, 236.2), (-24.79, 234.1))
-    z = p.z(-38, 233)
-    for s in (4.6, 9.6, 19.4, 21.6):
-        glazed(w, s - 0.6, s + 0.6, z + 0.5, low + 10.9, 1, 8, pale=(2, 5))
-    for s in (7.1, 14.5, 23.6):
-        doors(w, s, z, 1, 2.2, "door", False)
-        w.slab(s - 0.8, s + 0.8, z + 2.5, z + 2.6, 1.0, "alu", back=-0.6)
-    for s0, s1 in ((10.8, 13.4), (15.6, 18.6)):  # beds with stakes
-        ring = [w.at(s, 0, o)[:2] for s, o in ((s0, 0.5), (s1, 0.5), (s1, 1.7), (s0, 1.7))]
-        garden.bed(m, ring, p.z, 0.04)
-        for k in range(3):
-            q = w.at(s0 + 0.5 + (s1 - s0 - 1) * k / 2, 0, 1.1)[:2]
-            rod(m, (*q, p.z(*q)), (*q, p.z(*q) + 1.1), 0.025, ("wood", "trim_9a7f5a", "#9a7f5a"))
-            garden.bush(m, (q[0] + 0.3, q[1]), p.z(*q), 0.28, 0.5)
+def yard(m, p):
+    """What stands before the low part at the corner of State Street: a red shipping container with
+    its doors to the west, and a screened gate of black wire."""
+    red, dark = looks.paint("#8f2a37", "metal"), looks.paint("#74212c", "metal")
+    u, mid = (0.985, -0.174), (-57.6, 239.9)
+    z = p.z(*mid) + 0.12
+    m.box(mid, u, (3.03, 1.2), z, z + 2.55, red, bottom=True)
+    v = (-u[1], u[0])
+    spot = lambda s, t: (mid[0] + u[0] * s + v[0] * t, mid[1] + u[1] * s + v[1] * t)  # noqa: E731
+    for k in range(20):  # the ribs of the long side to the street
+        m.box(spot(-2.8 + 0.295 * k, -1.21), u, (0.075, 0.03), z + 0.17, z + 2.4, dark)
+    for t in (-0.95, -0.35, 0.35, 0.95):  # the rods of the doors
+        m.box(spot(-3.05, t), u, (0.03, 0.03), z + 0.1, z + 2.45, looks.paint("#b9a5a3", "metal"))
+    for h in (0.45, 1.2, 1.95):
+        m.box(spot(-3.05, 0), u, (0.025, 1.1), z + h, z + h + 0.09, dark)
+    mesh, post = looks.paint("#2b2d2e"), looks.paint("#8f9496", "metal")
+    line = [(-60.9, 239.2), (-63.4, 239.7), (-66.0, 240.2), (-66.2, 243.6)]
+    for (a, b), (c, d) in zip(line, line[1:], strict=False):
+        n = math.dist((a, b), (c, d))
+        way, at = ((c - a) / n, (d - b) / n), ((a + c) / 2, (b + d) / 2)
+        g = p.z(*at)
+        m.box(at, way, (n / 2 - 0.05, 0.02), g + 0.08, g + 1.95, mesh)
+        m.box((a, b), way, (0.04, 0.04), g, g + 2.05, post)
+
+
+SHUTTERS = (4, 5)  # the bays of the south wing with a roller shutter
 
 
 def statestreet(m, p, low):
     """The old walls of State Street: the gymnasium wing with its brick piers and high windows, the
-    ground floor's shutters, the red door."""
+    ground floor's grey doors and shutters, the banded hall beside it."""
     ring = BODIES["hallssouth"][0]
     w = wall(m, ring[-1], ring[0])
     n, foot = 9, low - 1.2
@@ -484,9 +606,16 @@ def statestreet(m, p, low):
         s = 0.45 + (w.len - 0.9) * (k + 0.5) / n
         glazed(w, s - 1.35, s + 1.35, low + 3.7, low + 6.7, 3, 3)
         w.slab(s - 1.5, s + 1.5, low + 3.5, low + 3.7, 0.12, "stone")
-        if k in (1, 4, 7):
-            doors(w, s, p.z(*w.at(s, 0, 1)[:2]), 2, 2.2, "door", False)
-    fence(m, p)
+        z = p.z(*w.at(s, 0, 1)[:2])
+        if k in (1, 7):
+            doors(w, s, max(low, z) if k == 1 else z, 2, 2.2, "door", False)
+        if k in SHUTTERS:
+            w.slab(s - 1.5, s + 1.5, z, z + 2.7, 0.04, "steel")
+            for j in range(8):
+                w.slab(s - 1.5, s + 1.5, z + 0.3 + 0.3 * j, z + 0.33 + 0.3 * j, 0.07, "dark")
+            for v in (-1.7, 1.7):
+                m.box(w.at(s + v, 0, 0.6)[:2], (1, 0), (0.08, 0.08), z - 0.1, z + 1.05,
+                      DRESS["yellow"])  # fmt: skip
     ring = BODIES["pylon"][0]
     for a, b in zip(ring, ring[1:], strict=False):
         w = wall(m, a, b)
@@ -495,47 +624,102 @@ def statestreet(m, p, low):
             w.slab(0.2 + 0.6 * k, 0.5 + 0.6 * k, low + 11.6, low + 12.1, 0.13, "stone")
     w = wall(m, (-49.5, 272.2), (-52.0, 246.0))  # over the wing's roof
     glazed(w, 9.0, 11.2, low + 8.0, low + 11.2, 2, 3)
-    ring = BODIES["hallswest"][0]  # banded brick, two shutters
+    ring = BODIES["hallswest"][0]  # banded brick up to both sides of the arched window
     w = wall(m, ring[1], ring[2])
-    z = p.z(-61, 295) + 0.02
     for k in range(7):
-        w.slab(0, w.len, low + 0.4 + 0.95 * k, low + 0.55 + 0.95 * k, 0.05, "tan")
-    for s in (4.6, 10.6):
-        w.slab(s - 1.7, s + 1.7, z, z + 3.2, 0.04, "steel")
-        for k in range(9):
-            w.slab(s - 1.7, s + 1.7, z + 0.3 + 0.34 * k, z + 0.33 + 0.34 * k, 0.07, "dark")
-        for v in (-2.0, 2.0):
-            q = w.at(s + v, 0, 0.5)[:2]
-            m.box(q, (1, 0), (0.08, 0.08), z - 0.1, z + 1.05, DRESS["yellow"])
-    for s in (7.4, 13.8):  # waste containers
-        q = w.at(s, 0, 1.0)[:2]
-        m.box(q, (w.at(1, 0)[0] - w.at(0, 0)[0], w.at(1, 0)[1] - w.at(0, 0)[1]), (0.95, 0.65), z,
-              z + 1.35, DRESS["green"])  # fmt: skip
-    ring = BODIES["corner"][0]
+        for s0, s1 in ((0, w.len / 2 - 2.3), (w.len / 2 + 2.3, w.len)):
+            w.slab(s0, s1, low + 0.4 + 0.95 * k, low + 0.55 + 0.95 * k, 0.05, "tan")
+    ring = BODIES["corner"][0]  # the lamp over the red door
     w = wall(m, ring[3], ring[0])
-    z = p.z(*w.at(w.len / 2, 0, 1)[:2])
-    doors(w, w.len / 2, z, 1, 2.3, "reddoor", False)
-    w.slab(w.len / 2 - 0.12, w.len / 2 + 0.12, z + 2.6, z + 2.9, 0.3, "dark")
-    ring = BODIES["wings"][0]
-    w = wall(m, ring[-1], ring[0])
-    for s in (8.0, 21.0, 34.0):
-        doors(w, s, p.z(*w.at(s, 0, 1)[:2]), 2, 2.4)
+    w.slab(w.len / 2 - 0.12, w.len / 2 + 0.12, low + 2.6, low + 2.9, 0.3, "dark")
     for k in range(4):  # red tables and white chairs on the wide paving
-        c = (-52.6 - 0.12 * k + 1.0, 325.0 + 7.0 * k)
+        c = (-52.6 - 0.12 * k + 1.0, 328.5 + 6.0 * k)
         if p.props and p.props.clear(*c, 1.0):
             table(m, p, (c[0] - 1.2, c[1]), RED)
 
 
-def fence(m, p):
-    """A fence with black screens before the south wing."""
-    a, b = (-66.9, 262.0), (-65.4, 280.0)
-    for k in range(9):
-        q0, q1 = (tuple(a[i] + (b[i] - a[i]) * (k + j) / 9 for i in (0, 1)) for j in (0, 1))
-        z0, z1 = p.z(*q0), p.z(*q1)
-        rod(m, (*q0, z0 - 0.1), (*q0, z0 + 1.9), 0.03, STEEL)
-        q = [(*q0, z0 + 0.1), (*q1, z1 + 0.1), (*q1, z1 + 1.8), (*q0, z0 + 1.8)]
-        m.poly(q, DRESS["dark"])
-        m.poly(q[::-1], DRESS["dark"])
+def before_walls(m, p, low):
+    """What stands before the walls on State Street (a note from the street): the landing with its
+    steps and pipe rails at the grey doors, two green containers before the roller shutters, a rail
+    before the tall arched window, two brown benches beside the glazed door, the lawn sign between
+    two brick piers. UNVERIFIED: their places and sizes."""
+    rail, stone = looks.paint("#9a9fa0", "metal"), looks.material("concrete", "#b5afa3")
+    green, lid = looks.paint("#2f5a41", "metal"), looks.paint("#22272a", "metal")
+
+    def along(a, c, s, out):
+        n = math.dist(a, c)
+        u = ((c[0] - a[0]) / n, (c[1] - a[1]) / n)
+        return (a[0] + u[0] * s - u[1] * out, a[1] + u[1] * s + u[0] * out), u
+
+    def pipes(a, c, z0, z1):
+        n = math.dist(a, c)
+        u, mid = ((c[0] - a[0]) / n, (c[1] - a[1]) / n), ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+        for h in (z0 + (z1 - z0) * 0.5, z1):
+            m.box(mid, u, (n / 2, 0.025), h - 0.05, h, rail, bottom=True)
+        for k in range(max(2, round(n / 1.6) + 1)):
+            t = k / max(1, round(n / 1.6))
+            q = (a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t)
+            m.box(q, u, (0.025, 0.025), p.z(*q) - 0.1, z1, rail)
+
+    a, c = (-62.04, 281.01), (-65.89, 244.01)  # the low part in the south, from its north end
+    n = math.dist(a, c)
+    bay = lambda k: 0.45 + (n - 0.9) * (k + 0.5) / 9  # noqa: E731
+    landing = bay(1)
+    q, u = along(a, c, landing, -1.0)
+    g = p.z(*q)
+    if low > g + 0.1:
+        m.box(q, u, (1.7, 0.98), g - 0.2, low + 0.02, stone)
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):  # steps down to the south
+            spot, _ = along(a, c, landing + 1.7 + 0.15 + 0.3 * i, -1.0)
+            m.box(spot, u, (0.15, 0.98), g - 0.2, low - (low - g) * (i + 1) / (k + 1), stone)
+    ends = [along(a, c, landing + s, -1.93)[0] for s in (-1.66, 1.66)]
+    pipes(*ends, low, low + 1.0)
+    for s0 in map(bay, SHUTTERS):
+        q, u = along(a, c, s0, -2.6)
+        g = p.z(*q)
+        m.box(q, u, (0.95, 0.75), g + 0.1, g + 1.35, green, bottom=True)
+        m.box(q, u, (0.98, 0.78), g + 1.35, g + 1.45, lid)
+        for s in (-0.7, 0.7):
+            wheel, _ = along(a, c, s0 + s, -2.6)
+            m.box(wheel, u, (0.09, 0.6), g - 0.05, g + 0.12, lid)
+    a, c = (-58.82, 304.74), (-60.53, 286.9)  # the hall with the arched window
+    pipes(*(along(a, c, 8.95 + s, -1.0)[0] for s in (-3.4, 3.4)), low, low + 1.0)
+    w = Wall(m, a, c, {"bar": looks.paint("#eceae4", "metal")})
+    mid, spring, r = w.len / 2, low + 3.95, 2.05  # the fan of the arched window
+    w.flat(mid - r, mid + r, spring - 0.05, spring + 0.05, "bar", -0.09)
+    sides.ring(w, mid, spring, 0.75, 0.07, "bar", n=12, out=-0.09)
+    for k in range(1, 6):
+        x, y = math.cos(math.pi * k / 6), math.sin(math.pi * k / 6)
+        spoke = [(q * x - e * y, q * y + e * x) for q, e in
+                 ((0.75, -0.03), (r - 0.04, -0.03), (r - 0.04, 0.03), (0.75, 0.03))]  # fmt: skip
+        m.poly([w.at(mid + s, spring + z, -0.09) for s, z in spoke], w.mats["bar"])
+    for a, c, half in (
+        ((-44.2, 360.4), (-49.7, 309.6), 1.9),
+        ((-54.46, 319.2), (-55.42, 309.69), 0.9),
+    ):
+        n = math.dist(a, c)  # steps at the glazed door and at the red one
+        g = p.z(*along(a, c, n / 2, 0.8)[0])
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):
+            q, u = along(a, c, n / 2, (0.9 + 0.3 * (k - 1 - i)) / 2)
+            m.box(q, u, (half, (0.9 + 0.3 * (k - 1 - i)) / 2), g - 0.2,
+                  g + (low + 0.02 - g) * (i + 1) / k, stone)  # fmt: skip
+    a, c = (-44.2, 360.4), (-49.7, 309.6)  # the north block
+    n, brown = math.dist(a, c), looks.paint("#6b4a33")
+    for s in (-3.4, 3.4):
+        q, u = along(a, c, n * 0.5 + s, -1.3)
+        g = p.z(*q)
+        m.box(q, u, (0.75, 0.24), g + 0.36, g + 0.46, brown, bottom=True)
+        for d in (-0.5, 0.5):
+            leg, _ = along(a, c, n * 0.5 + s + d, -1.3)
+            m.box(leg, u, (0.06, 0.2), g - 0.05, g + 0.36, brown)
+    brick, white = looks.material("brick", "#a08f7a"), looks.paint("#e8e6df")
+    for s in (-1.2, 1.2):
+        q, u = along(a, c, n * 0.72 + s, -3.2)
+        m.box(q, u, (0.24, 0.24), p.z(*q) - 0.2, p.z(*q) + 1.5, brick)
+    q, u = along(a, c, n * 0.72, -3.2)
+    m.box(q, u, (0.97, 0.07), p.z(*q) + 0.4, p.z(*q) + 1.35, white, bottom=True)
 
 
 def table(m, p, c, mat):
@@ -556,7 +740,7 @@ LAWNS = [
     [(22.0, 299.6), (31.6, 299.0), (33.6, 317.6), (20.4, 317.8), (20.2, 303.0)],
     [(26.0, 334.8), (36.2, 334.8), (37.6, 351.6), (30.8, 358.4), (26.4, 354.6)],
 ]
-POLE = (30.6, 324.0)
+POLE, TIGER = (30.6, 324.0), (29.4, 298.0)
 
 
 def green():
@@ -565,16 +749,22 @@ def green():
 
 
 def plaza():
-    """The paving of the forecourt, and the strip from the curve to the curb."""
+    """The paving of the forecourt, the strip from the curve to the curb, and
+    the strip on Park Avenue."""
     before = Polygon([(10, 300), (17, 296), (19, 288), (22, 270), (25.6, 248), (27, 247),
                       (30.6, 247), (34.6, 262),
                       (35.6, 280), (34.0, 296), (36, 317), (40.6, 350),
                       (34, 359), (16, 356)])  # fmt: skip
-    return before.union(WALK).difference(green()).difference(footprint().buffer(0.1))
+    south = Polygon([(-65.6, 243.6), (-65.6, 234.4), (-41.0, 229.6), (-41.0, 235.4), (-52.6, 236.8),
+                     (-52.3, 243.0)])  # fmt: skip
+    return (
+        unary_union([before, WALK, south]).difference(green()).difference(footprint().buffer(0.1))
+    )
 
 
 def forecourt(m, p):
-    """What stands between the old front, the entrance and Broad Street."""
+    """What stands between the old front, the entrance and Broad Street, but for the sign with the
+    screen, the bench and the bin at the curb (broadstreet.py)."""
     for ring in LAWNS:  # a low clipped hedge toward the street
         a, b = ring[1], ring[2]
         garden.hedge(m, (a[0] - 0.6, a[1] + 1.0), (b[0] - 0.6, b[1] - 1.0), p.z, 0.7, 0.65)
@@ -594,7 +784,6 @@ def forecourt(m, p):
     civic.flag(m, POLE, top - 0.2, 0.9)
     long_board(m, p, (28.6, 309.0), 5.4, ("BLOOMFIELD HIGH SCHOOL",))
     pier_sign(m, p)
-    corner_sign(m, p)
     for c in ((22.4, 337.0), (22.6, 341.0), (22.0, 314.4)):
         table(m, p, c, RED)
     for c, u in (((21.0, 331.6), (0.0, 1.0)), ((21.0, 321.0), (0.0, 1.0)),
@@ -607,8 +796,7 @@ def forecourt(m, p):
                                 ("planter_town", 30.2, 282.0, 0, 0.7),
                                 ("planter_town", 30.8, 262.4, 0, 0.7),
                                 ("planter_town", 30.8, 272.0, 0, 0.7),
-                                ("bin_town", 32.4, 277.6, 0, 0.4),
-                                ("mailbox_street", 34.2, 285.4, 0, 0.5)):  # fmt: skip
+                                ("bin_town", 32.4, 277.6, 0, 0.4)):  # fmt: skip
         if p.props:
             p.props.put(kind, x, y, turn, r)
     for k in range(5):
@@ -662,28 +850,6 @@ def pier_sign(m, p):
     spots = [(c[0] + 0.7 * s + u[0] * 0.3 * k, c[1] + u[1] * 0.3 * k)
              for s in (-1, 1) for k in range(-5, 6)]  # fmt: skip
     garden.flowers(m, spots, p.z, [REDS, WHITE], 0.13)
-
-
-def corner_sign(m, p):
-    """The school's sign at the corner of Belleville Avenue: brick, a board of lights, the name."""
-    c, u = (35.0, 353.4), (0.72, -0.694)
-    a, b = ((c[0] + u[0] * k * 1.9, c[1] + u[1] * k * 1.9) for k in (-1, 1))
-    z = p.z(*c)
-    m.box(c, u, (2.05, 0.35), z - 0.2, z + 0.8, looks.material("brick", "#9a5a48"))
-    m.box(c, u, (2.12, 0.42), z + 0.8, z + 0.9, DRESS["stone"], True)
-    m.box(c, u, (1.9, 0.2), z + 0.9, z + 2.1, DRESS["shade"])
-    m.box(c, u, (1.9, 0.18), z + 2.1, z + 3.0, WHITE)
-    for i, j in ((b, a), (a, b)):
-        w = wall(m, i, j)
-        w.slab(0.1, w.len - 0.1, z + 2.2, z + 2.9, 0.22, "red")
-        letters.write(w, "BLOOMFIELD HIGH", 0.24, w.len / 2, z + 2.4, "white", 0.23)
-        letters.write(w, "GO BENGALS", 0.26, w.len / 2, z + 1.35, "gold", 0.21)
-    for k in (-2.9, 2.9):
-        q = (c[0] + u[0] * k, c[1] + u[1] * k)
-        garden.bush(m, q, p.z(*q), 0.5, 0.8)
-    spots = [(c[0] - u[1] * 0.8 * s + u[0] * 0.3 * k, c[1] + u[0] * 0.8 * s + u[1] * 0.3 * k)
-             for s in (-1, 1) for k in range(-6, 7)]  # fmt: skip
-    garden.flowers(m, spots, p.z, [WHITE], 0.13)
 
 
 def planted(p):
@@ -759,10 +925,14 @@ def build(m, p):
             joints(m, low, known, mats | {"joint": looks.paint(known["joints"]["color"])})
             dress(m, p, low, mats)
     with m.inferred():
-        southcurve(m, p, low)
+        tiger(m, TIGER, p.z(*TIGER))
         northcurve(m, low)
         greathall(m, p, low)
-        parkavenue(m, p, low)
         statestreet(m, p, low)
+        before_walls(m, p, low)
         forecourt(m, p)
         plant(m, low)
+    south_wing(m, p, low, BODIES["south"][1])
+    gym_wall(m, low)
+    yellow_wall(m, low)
+    yard(m, p)

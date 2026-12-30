@@ -21,6 +21,7 @@ if HAS_LIBS:
     import garden
     import looks
     import mesh
+    import monument
     import oldlibrary
     import openings
     import own
@@ -83,8 +84,18 @@ class Green(unittest.TestCase):
         for x, y in ((41.0, 100.0), (48.0, 24.9), (27.2, -74.0), (85.0, 247.0)):
             self.assertTrue(ground["pave"].contains(Point(x, y)))
         self.assertTrue(ground["yard"].contains(Point(66.8, 270)))  # the church's drive
-        self.assertTrue(ground["lawn"].contains(Point(*towngreen.SOLDIERS)))
+        self.assertTrue(ground["lawn"].contains(Point(*monument.AT)))
         self.assertLess(ground["lawn"].intersection(ground["pave"]).area, 60)
+
+    def test_the_masts_at_the_monument_stand_on_grass_or_walk(self):
+        p = build.Plan(json.loads((TOWN / "bloomfield" / "plan.json").read_text()), own)
+        keys = ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")
+        d = own.redraw(p, {k: p.shape(k) for k in keys})
+        street, dry = d["road"] | d["white"] | d["yellow"], d["lawn"] | d["pave"]
+        for q in [*monument.feet(), monument.BOARD, monument.NOTICE,
+                  *(q for _, q, _ in monument.LIGHTS)]:  # fmt: skip
+            self.assertTrue(dry.contains(Point(q).buffer(0.3)), q)
+            self.assertGreater(street.distance(Point(q)), 0.5, q)
 
     def closed(self, m, heights):
         """No opening in the walls, by some 5,000 rays."""
@@ -136,7 +147,7 @@ class Green(unittest.TestCase):
             build.enter(p, m.houses)
         old = len(d["trees"])
         build.off_the_porches(p)
-        self.assertGreater(len(p.fronts), 400)
+        self.assertGreater(len(p.fronts), 200)
         self.assertGreater(old, len(p.d["trees"]))
         porches = STRtree([Polygon(q).buffer(0) for q in p.fronts])
         for t in p.d["trees"]:

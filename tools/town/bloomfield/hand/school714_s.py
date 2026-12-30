@@ -4,9 +4,11 @@ module covers it).
 
 Outlines: the edges of the roofs on the aerial of 2020 and in the scan of 2023. Heights of the roofs
 and of the ground at the walls: the scan. The upright fins along the street, every 1.5 m or 1.7 m:
-the aerial. Brown brick, two storeys, flat roofs: the Glen Ridge nomination; the scan shows a third
-storey on the south wing. UNVERIFIED: every window and door, the colours of the fins and frames, and
-the slope of the ground between the walls and the far country."""
+the aerial. Two storeys, flat roofs: the Glen Ridge nomination; the scan shows a third storey on the
+south wing. Buff brick, the white edge of the roofs, the tall dark windows between the fins, the
+glazed stair and the small windows beside it, the red stone wall at the street: a drive along the
+street, December 2026. UNVERIFIED: the windows and doors of the other sides, the far end of the
+stone wall, and the slope of the ground between the walls and the far country."""
 
 import copy
 import json
@@ -27,7 +29,9 @@ HERE = Path(__file__).parent.parent
 # middle, d metres behind the north wing's front
 AT, TURN = (-734.0, 303.0), math.radians(49.5)
 REACH = 14.0  # how far the bank round the walls goes
-CLEAR = "#b9b4a8"
+CLEAR = "#b3a58d"  # the fins are of the wall's own brick
+# the red stone wall along the pavement, up the street from the junction
+LINE = ((-664.5, 362.6), (-689.0, 391.2))
 
 
 def xy(s, d):
@@ -76,9 +80,9 @@ def fins(ring, a, b, pitch):
     n = round((b - a) / pitch)
     line = [a + (b - a) * k / n for k in range(n + 1)]
     gaps = [(p + q) / 2 for p, q in zip(line, line[1:], strict=False)]
-    pane = {"w": 1.02, "h": 2.1, "sill": 0.75, "panes": [1, 1, 1, 1]}
+    pane = {"w": 0.86, "h": 2.75, "sill": 0.45, "panes": [1, 1, 1, 1]}
     row = [[at, "sash", pane] for at in shares(ring, "front", gaps)]
-    fin = {"at": shares(ring, "front", line), "wide": 0.22, "out": 0.4,
+    fin = {"at": shares(ring, "front", line), "wide": 0.42, "out": 0.3,
            "wall": ["concrete", CLEAR]}  # fmt: skip
     return row, [fin]
 
@@ -94,14 +98,19 @@ def bodies():
     south, south_fins = fins(STEP, -89.8, -69.2, 1.72)
     leg = rows(MIDDLE, "front", (-57, -48))
     door = lambda ring, side, at: [[shares(ring, side, [at])[0], "double", {"light": 0.8}]]  # noqa: E731
-    side_n = rows(NORTH, "right", (20, 27, 36))
+    side_n = [
+        [at, "sash", {"w": 0.8, "h": 1.7}]
+        for at in shares(NORTH, "right", (17.6, 20, 22.4, 24.8, 27.2))
+    ]
+    stair = [[shares(NORTH, "right", [10.9])[0], "glass", {"w": 3.2, "h": 3.4, "sill": 0.35,
+              "leaves": 3}]]  # fmt: skip
     side_s = (-12, -5, 2, 9, 16, 23, 30, 37)
     blank = {k: [] for k in ("front", "right", "back", "left")}
     return [
         (NORTH, 63.1, 70.94, {"floors": 2, "pilasters": north_fins, "windows": {
             "front": {"1": door(NORTH, "front", 3.9) + [r for r in north if r[0] > 0.12],
                       "2": north},
-            "right": {"1": door(NORTH, "right", 5), "2": rows(NORTH, "right", (4.5,)) + side_n},
+            "right": {"1": door(NORTH, "right", 5) + stair, "2": stair + side_n},
             "back": {"1": [], "2": rows(NORTH, "back", (19, 26, 33, 40))}, "left": []}}),
         (MIDDLE, 66.3, 74.25, {"floors": 2, "pilasters": middle_fins, "windows": {
             "front": {"1": middle + leg + door(MIDDLE, "front", -52.4), "2": middle + leg},
@@ -179,7 +188,33 @@ def bank(m, p, ground):
                 m.poly([(x, y, z(x, y)) for x, y in t], lawn)
 
 
+def street_wall(m, p):
+    """Red sandstone in steps, higher and higher as the lawn behind it rises."""
+    (ax, ay), (bx, by) = LINE
+    long = math.dist(*LINE)
+    u, n = ((bx - ax) / long, (by - ay) / long), 9
+    reds = [looks.paint(c, "concrete") for c in ("#8a4a3b", "#7a4035", "#955546", "#6f3b33")]
+    cap, step = looks.paint("#7c5a4e", "concrete"), long / n
+    for k in range(n):
+        mid = (ax + u[0] * step * (k + 0.5), ay + u[1] * step * (k + 0.5))
+        ends = [p.z(mid[0] + u[0] * e, mid[1] + u[1] * e) for e in (-step / 2, step / 2)]
+        top = max(ends) + 0.35 + 0.65 * k / (n - 1)
+        with m.inferred(lambda _, k=k: k > 5):
+            z, j = min(ends) - 0.3, 0
+            m.box(mid, u, (step / 2, 0.17), z, top, looks.paint("#a08f84", "concrete"))
+            while z < top - 0.05:  # courses of long blocks, a pale joint between them
+                up, cut = min(z + 0.3, top), (0.0, 0.38, 0.7, 1.0) if j % 2 else (0.0, 0.55, 1.0)
+                for i, (a, b) in enumerate(zip(cut, cut[1:], strict=False)):
+                    c = step * ((a + b) / 2 - 0.5)
+                    m.box((mid[0] + u[0] * c, mid[1] + u[1] * c), u,
+                          (step * (b - a) / 2 - 0.008, 0.19), z + 0.008, up - 0.008,
+                          reds[(i * 3 + j + k * 5) % 4])  # fmt: skip
+                z, j = up, j + 1
+            m.box(mid, u, (step / 2, 0.23), top, top + 0.08, cap, bottom=True)
+
+
 def build(m, p):
+    street_wall(m, p)
     b = next(q for q in p.d["buildings"] if q["id"] == ID)
     b = {k: v for k, v in b.items() if k not in ("parts", "dormers", "chimneys")}
     known = looks.table(HERE)[ID]
@@ -193,6 +228,14 @@ def build(m, p):
         row = b | {"low": low, "body": [[[list(q) for q in shape.exterior.coords][:-1], top]]}
         near = [(s, t) for s, _, t, _ in whole if s is not shape]
         town.block(own, trial, row, look, looks.of(row, look), near, p.shape("road"), detail)
+    white = looks.paint("#e4e4df", "concrete")
+    for ring, _, top, _ in bodies():  # the thin white edge of the roofs
+        k = top
+        for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
+            c, long = xy((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), math.dist(a, b)
+            p1, p2 = xy(*a), xy(*b)
+            u = ((p2[0] - p1[0]) / long, (p2[1] - p1[1]) / long)
+            own.box(c, u, (long / 2 + 0.06, 0.06), k - 0.14, k + 0.1, white, bottom=True)
     with own.inferred():
         bank(own, p, ground)
         for (s, d), half in (((-77.5, 14), (4.3, 3.6)), ((-73.5, -4), (2.3, 4.2))):

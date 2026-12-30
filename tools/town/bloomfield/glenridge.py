@@ -343,7 +343,7 @@ def before_house(f, floor):
     rail(f, (-15.5, -9.9), (-51.5, -9.9), floor, BLACK, 1.1)
     for way in (-1, 1):
         for s in range(-57, 60, 9):
-            q = [(s, 2.3), (s + 9, 2.3), (s + 9, 3.52), (s, 3.52)]
+            q = [(s, 2.0), (s + 9, 2.0), (s + 9, 3.52), (s, 3.52)]
             q = [(a, between(MIDDLE, a) + v * way, floor(a, 0) - RISE - 0.04) for a, v in q]
             f.face(BALLAST, *(q if way > 0 else q[::-1]))
 

@@ -202,8 +202,9 @@
     "+": "2 sash"
    },
    "right": {
-    "1": "2 sash",
-    "+": "2 sash"
+    "1": 1,
+    "+": "2 sash",
+    "2": 1
    }
   },
   "porches": [
@@ -223,7 +224,6 @@
   "unverified": [
    "year",
    "windows.left",
-   "windows.right",
    "windows.back"
   ],
   "shutters": "#26292a",
@@ -237,7 +237,8 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289150684": {
@@ -1344,13 +1345,14 @@
     "attic": [
      [
       0.35,
-      "sash"
+      "small"
      ],
      [
       0.65,
-      "sash"
+      "small"
      ]
-    ]
+    ],
+    "2": 3
    },
    "back": {
     "1": [
@@ -1396,8 +1398,7 @@
   ],
   "unverified": [
    "year",
-   "windows.left",
-   "windows.right"
+   "windows.left"
   ],
   "roof": "#8f7463",
   "pents": [
@@ -2048,6 +2049,10 @@
    "right": {
     "1": 2,
     "attic": 2
+   },
+   "back": {
+    "1": [],
+    "2": 1
    }
   },
   "porches": [
@@ -2070,8 +2075,7 @@
   ],
   "unverified": [
    "windows.left",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "src": [
    "Bloomfield Green nomination 1977",
@@ -3443,6 +3447,15 @@
       "pair"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.85,
+      "pair"
+     ]
+    ],
+    "2": 1
    }
   },
   "porches": [
@@ -3469,8 +3482,7 @@
   ],
   "unverified": [
    "windows.left",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "src": [
    "Bloomfield Green nomination 1977",
@@ -4325,7 +4337,6 @@
   "unverified": [
    "front",
    "wall",
-   "porches",
    "windows",
    "house",
    "door"
@@ -4425,10 +4436,7 @@
   "base_high": 0.15,
   "unverified": [
    "base_high",
-   "trim",
-   "garage",
-   "windows",
-   "porches"
+   "trim"
   ],
   "trim": "#efeee9",
   "garage": "#e8e7e1",
@@ -4560,7 +4568,6 @@
   "eaves": "rafters",
   "unverified": [
    "wall",
-   "porches",
    "windows",
    "eaves",
    "door"
@@ -4727,10 +4734,6 @@
     "attic": []
    }
   },
-  "unverified": [
-   "porches",
-   "door"
-  ],
   "roof": "#535e69",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
@@ -4783,7 +4786,6 @@
   "unverified": [
    "front",
    "wall",
-   "porches",
    "windows",
    "door"
   ],
@@ -4830,10 +4832,6 @@
     "attic": []
    }
   },
-  "unverified": [
-   "porches",
-   "door"
-  ],
   "roof": "#736a5f",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
@@ -5102,10 +5100,6 @@
     "attic": []
    }
   },
-  "unverified": [
-   "porches",
-   "door"
-  ],
   "roof": "#6d7986",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
@@ -5150,7 +5144,6 @@
   "garage": "#cfcdc4",
   "unverified": [
    "front",
-   "porches",
    "windows",
    "garage",
    "door"

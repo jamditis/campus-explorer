@@ -15,6 +15,7 @@ import math
 import random
 
 import garden
+import kerbside
 from facade import Wall, bays_of
 from letters import write
 from library import flat
@@ -556,3 +557,6 @@ def build(m, p):
     chapel(f, p.z)
     garden_(f, p)
     trees(p)
+    with m.inferred():  # the hydrant stands before the next house, no pole before the church
+        kerbside.keep_off(p, (186.7, -132.0, 2.5))
+        kerbside.put(p, "hydrant", (196.0, -133.0))

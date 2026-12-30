@@ -221,7 +221,8 @@
  },
  "786603400": {
   "unverified": [
-   "right"
+   "windows.right",
+   "walls.right"
   ],
   "front": "w",
   "wall": [
@@ -372,9 +373,6 @@
   "roof": "#2f3032"
  },
  "786603398": {
-  "unverified": [
-   "windows.back"
-  ],
   "front": "w",
   "wall": [
    "brick",
@@ -435,16 +433,8 @@
    "left": [],
    "back": [
     [
-     0.25,
-     "double"
-    ],
-    [
      0.6,
-     "square"
-    ],
-    [
-     0.8,
-     "square"
+     "door"
     ]
    ]
   },
@@ -452,6 +442,10 @@
    "front": [
     "boards",
     "#42342b"
+   ],
+   "back": [
+    "stucco",
+    "#e2dfd6"
    ]
   },
   "src": [

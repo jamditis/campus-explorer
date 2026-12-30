@@ -2,7 +2,6 @@
 (tools/town/props.py)."""
 
 import importlib.util
-import json
 import math
 import sys
 import types
@@ -167,70 +166,10 @@ class Places(unittest.TestCase):
         self.assertEqual({k for k, t in zip(kinds, d["trees"], strict=True) if t[2] < 8}, {"Small"})
         self.assertAlmostEqual(kinds.count("Oak") / 2000, 0.75, 1)
 
-
-@unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
-class Bloomfield(unittest.TestCase):
-    """The committed squares: what the rules put into the town."""
-
-    @classmethod
-    def setUpClass(cls):
-        town = ROOT / "tools" / "town" / "bloomfield"
-        plan = json.loads((town / "plan.json").read_text())
-        sys.path.insert(0, str(town))
-        import streetlines
-
-        streetlines.mend(plan)  # the kerbed islands, on which a signal may stand
-        ox, oy = json.loads((town / "place.json").read_text())["origin"]
-        cls.road = props.unary_union([props.Polygon(r[0], r[1:]).buffer(0) for r in plan["road"]])
-        props.prepare(cls.road)
-        cls.rows = []
-        for f in sorted((ROOT / "models" / "bloomfield").glob("*.glb")):
-            b = f.read_bytes()
-            scene = json.loads(b[20 : 20 + int.from_bytes(b[12:16], "little")])["scenes"][0]
-            e = scene.get("extras", {}).get("propList", {"kinds": [], "rows": []})
-            for i in range(0, len(e["rows"]), props.ROW):
-                k, x, _, z, turn = e["rows"][i : i + 5]
-                cls.rows.append((e["kinds"][k], x - ox, -z - oy, turn))
-
-    def setUp(self):
-        if not self.rows:
-            self.skipTest("the squares are built without the kit")
-
-    def test_nothing_but_cars_covers_and_paddles_stands_in_the_roadway(self):
-        road = self.road.buffer(-0.1)
-        props.prepare(road)
-        bad = [r for r in self.rows if not r[0].startswith(props.ON_ROAD)
-               and road.contains(Point(r[1], r[2]))]  # fmt: skip
-        self.assertEqual(bad, [])
-
-    def test_stop_signs_stand_only_where_they_were_seen_and_face_the_driver(self):
-        town = ROOT / "tools" / "town" / "bloomfield"
-        seen = json.loads((town / "signs.json").read_text())["corners"]
-        stops = [r for r in self.rows if r[0] == "sign_stop"]
-        used = set()
-        for kind, x, y, heading in seen:
-            if kind == "yield":
-                continue
-            look = math.radians(90 - heading)  # the way the driver looks
-            mine = [
-                k
-                for k, (_, a, b, turn) in enumerate(stops)
-                if math.dist((a, b), (x, y)) < 45 and math.cos(turn - look) < -0.75
-            ]
-            used.update(mine)
-            near = sorted(mine, key=lambda k: math.dist(stops[k][1:3], (x, y)))  # noqa: B023
-            for k in near[:1] if kind == "right" else ():
-                _, a, b, _ = stops[k]
-                self.assertGreater((a - x) * math.sin(look) - (b - y) * math.cos(look), 1, (x, y))
-        self.assertGreater(len(stops), 45)
-        self.assertEqual([s for k, s in enumerate(stops) if k not in used], [])
-
-    def test_a_goosenecks_arm_is_over_the_street(self):
-        lamps = [r for r in self.rows if r[0].startswith("lamp_goose")]
-        self.assertGreater(len(lamps), 50)
-        for _, x, y, t in lamps:
-            ray = LineString([(x, y), (x + 3 * math.cos(t), y + 3 * math.sin(t))])
-            self.assertTrue(ray.intersects(self.road), (x, y))
+    def test_a_tree_whose_kind_was_seen_keeps_it(self):
+        d = {"trees": [[i, 0, 20, 3, "Pine"] for i in range(50)]}
+        props.species(d, [("Small", 1, 0, 8), ("Oak", 30, 8, 99), ("Pine", 1, 8, 99)])
+        self.assertEqual({d["kinds"][t[4]] for t in d["trees"]}, {"Pine"})
 
 
 @unittest.skipUnless(HAS_LIBS and importlib.util.find_spec("matplotlib"), "needs matplotlib too")

@@ -55,7 +55,7 @@ class DoorsTest(unittest.TestCase):
             plan = json.loads((folder / "plan.json").read_text())
             years = folder / "years.json"
             years = json.loads(years.read_text()) if years.exists() else {}
-            table, count = looks.table(folder), 0
+            table, count, houses_ = looks.table(folder), 0, 0
             sys.path[:0] = [str(TOWN), str(folder)]
             try:
                 own = set(byhand.owned(byhand.modules(folder)))  # built by a module
@@ -69,6 +69,7 @@ class DoorsTest(unittest.TestCase):
                 if "parts" not in row:
                     continue
                 home, seen = walked(row, known)
+                houses_ += 1
                 s = home.head
                 sign, axis = home.sign(s), 0 if s in "sn" else 1
                 posts = [sign * q[axis] for q in seen["posts"]
@@ -91,7 +92,8 @@ class DoorsTest(unittest.TestCase):
                             count += 1
                             off = min((abs(t - k) for k in steps), default=9)
                             self.assertLess(off, 0.1, "the steps beside the door")
-            self.assertGreater(count, 350)
+            # most houses of the kit have their door behind steps: the check above has met them
+            self.assertGreater(count, 0.4 * houses_)
 
 
 if __name__ == "__main__":

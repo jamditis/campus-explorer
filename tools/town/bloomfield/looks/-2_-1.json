@@ -2347,10 +2347,10 @@
     "pier": 0.25
    },
    {
-    "from": 0.74,
+    "from": 0.76,
     "to": 0.98,
     "doors": [],
-    "pane": 2.4,
+    "pane": 1.1,
     "sill": 0.45,
     "head": 2.75,
     "frame": "#1f2123",
@@ -2360,10 +2360,6 @@
   "windows": {
    "front": {
     "1": [
-     [
-      0.335,
-      "door"
-     ],
      [
       0.45,
       "garage",
@@ -2418,15 +2414,6 @@
     "color": "#ddd6c0",
     "high": 1.0,
     "out": 0.04,
-    "sides": [
-     "left"
-    ]
-   },
-   {
-    "z": 3.2,
-    "color": "#27406f",
-    "high": 0.8,
-    "out": 0.05,
     "sides": [
      "left"
     ]
@@ -3878,6 +3865,9 @@
    "back": []
   },
   "unverified": [
+   "door"
+  ],
+  "guesses": [
    "the width of the door"
   ]
  }

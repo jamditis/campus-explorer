@@ -7,6 +7,7 @@ to know of it."""
 import json
 from pathlib import Path
 
+import broadstreet
 import brook
 import churchgreen
 import cityhall
@@ -20,8 +21,10 @@ import hall225
 import halls
 import landmarks
 import library
+import monument
 import names
 import oldlibrary
+import parkavenue
 import parkchurch
 import parkway
 import policehq
@@ -48,13 +51,14 @@ OWN = (
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
     | civic.IDS
-    | {cityhall.ID, cityhall.TOWER}
+    | {cityhall.ID, cityhall.REAR_TOWER}
     | {gymnasium.ID, stjohns.ID, hall225.ID}
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
 GROUND = {
-    "brick": sixcorners.PAVER,
+    **sixcorners.GROUND,
+    **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
 }
@@ -70,6 +74,7 @@ PLATFORM = (
     (-228.0, -419.1),
     (-200.0, -432.0),
 )  # Bloomfield station's west side, where trains to New York stop
+SUNK = {"setts"}  # ground that lies as low as the roadway
 NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
@@ -134,13 +139,20 @@ def plaza():
 def mend(d):
     """The plan before anything is built on it: roadways as wide as the aerial shows them."""
     streetlines.mend(d)
+    streetpark.mend(d)
     glenridge.mend(d)
 
 
 def redraw(p, d):
     d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    return sixcorners.redraw(d, streetscape.CENTER)
+    d = sixcorners.redraw(broadstreet.redraw(parkavenue.redraw(d)), streetscape.CENTER)
+    return monument.paint(streetpark.redraw(d))
+
+
+def grown(d):
+    parkavenue.grown(d)
+    broadstreet.grown(d)
 
 
 def paint(kind):
@@ -184,6 +196,7 @@ def build(m, p, _rail_z):
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
+    monument.build(m, p)
     parkway.build(m, p)
     streetpark.build(m, p)
     sixcorners.build(m, p)

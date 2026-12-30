@@ -446,6 +446,27 @@ def fence(m, ground):
                 )
 
 
+def lantern(m, c):
+    """The small lantern on the ridge: eight sides with two rows of louvres under a cone with a
+    knob. UNVERIFIED: the count of slats."""
+    z, r = LOW + 13.5, 0.85
+    turned(m, c, [(r, z), (r, z + 3.1), (r + 0.15, z + 3.2)], TRIM, 8)
+    turned(m, c, [(r + 0.05, z + 2.05), (r + 0.05, z + 2.17)], TRIM, 8)
+    turned(m, c, [(r + 0.15, z + 3.2), (0.0, z + 4.5)], TILE, 8)
+    theatre.knob(m, c, z + 4.45, 0.12)
+    ring = [(c[0] + r * math.cos(k * math.pi / 4), c[1] + r * math.sin(k * math.pi / 4))
+            for k in range(8)]  # fmt: skip
+    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+        w = Wall(m, a, b, MATS)
+        for foot in (z + 1.15, z + 2.27):
+            s0, s1, high = 0.12, w.len - 0.12, 0.8
+            w.flat(s0, s1, foot, foot + high, "shade", 0.01)
+            for k in range(4):  # each slat leans out at its foot
+                low = foot + 0.02 + k * high / 4
+                m.poly([w.at(s0, low, 0.05), w.at(s1, low, 0.05), w.at(s1, low + 0.12, 0.015),
+                        w.at(s0, low + 0.12, 0.015)], TRIM)  # fmt: skip
+
+
 def footprint():
     """The ground that the buildings cover whole."""
     shapes = [Polygon(outline(a, c, r - OUT - 0.1, bow)) for a, c, r, _, _, _, bow, *_ in WINGS]
@@ -544,5 +565,4 @@ def build(m, p):
         part(m)
     austin(m, ground)
     top = (115.3, -276.2)
-    turned(m, top, [(0.85, LOW + 13.5), (0.85, LOW + 16.6), (1.0, LOW + 16.7)], TRIM, 8)
-    turned(m, top, [(1.0, LOW + 16.7), (0.0, LOW + 18.4)], TILE, 8)
+    lantern(m, top)

@@ -445,7 +445,7 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "the places of the front's windows"
+   "windows.front"
   ],
   "escapes": [
    {
@@ -486,7 +486,27 @@
     "brick",
     "#aa9a80"
    ]
-  }
+  },
+  "guesses": [
+   "the places of the front's windows"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0,
+     1
+    ],
+    "wide": 1.5,
+    "out": 0.04,
+    "sides": [
+     "front"
+    ],
+    "wall": [
+     "brick",
+     "#b3a78f"
+    ]
+   }
+  ]
  },
  "1202455761": {
   "front": "n",

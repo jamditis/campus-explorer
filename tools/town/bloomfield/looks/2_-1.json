@@ -3976,7 +3976,6 @@
    "wall",
    "trim",
    "garage",
-   "porches",
    "windows",
    "door"
   ],
@@ -4032,7 +4031,8 @@
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289150700": {
@@ -4099,7 +4099,6 @@
    "wall",
    "trim",
    "garage",
-   "porches",
    "windows",
    "front",
    "door"
@@ -4155,7 +4154,8 @@
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  }
 }

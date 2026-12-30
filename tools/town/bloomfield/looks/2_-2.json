@@ -1308,7 +1308,6 @@
  },
  "1289150663": {
   "unverified": [
-   "which house of the row it is",
    "windows.right",
    "windows.back"
   ],
@@ -1437,7 +1436,10 @@
    2
   ],
   "rail": "#2c2e30",
-  "roof": "#765a51"
+  "roof": "#765a51",
+  "guesses": [
+   "which house of the row it is"
+  ]
  },
  "1289150662": {
   "unverified": [
@@ -1675,8 +1677,7 @@
  "1289150664": {
   "unverified": [
    "windows.left",
-   "windows.back",
-   "windows.right"
+   "windows.back"
   ],
   "front": "w",
   "parts": [
@@ -1737,24 +1738,8 @@
     ]
    },
    "right": {
-    "1": [
-     [
-      0.15,
-      "tall"
-     ],
-     [
-      0.38,
-      "tall"
-     ],
-     [
-      0.62,
-      "tall"
-     ],
-     [
-      0.85,
-      "tall"
-     ]
-    ]
+    "1": 2,
+    "2": 2
    }
   },
   "porches": [
@@ -1787,7 +1772,8 @@
   "frame": "#efeee8",
   "src": [
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ],
   "trim": "#efeee8",
   "base": [
@@ -1799,9 +1785,10 @@
  },
  "1289150665": {
   "unverified": [
-   "windows",
    "door",
-   "windows.front.1"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "front": "w",
   "parts": [
@@ -1890,7 +1877,8 @@
   "roof": "#76818d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "1289150666": {
@@ -2276,8 +2264,6 @@
  },
  "1289150670": {
   "unverified": [
-   "front",
-   "windows",
    "base",
    "trim"
   ],
@@ -2334,7 +2320,8 @@
   "dormers": [],
   "roof": "#4b4d50",
   "src": [
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "s413_-275": {
@@ -2727,7 +2714,6 @@
   "unverified": [
    "front",
    "windows",
-   "porches",
    "garage",
    "base",
    "door"
@@ -2795,7 +2781,8 @@
   "roof": "#8d7861",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "1288467561": {
@@ -3265,7 +3252,24 @@
     ]
    },
    "right": 3,
-   "back": 2
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "small"
+     ],
+     [
+      0.65,
+      "small"
+     ]
+    ]
+   }
   },
   "parts": [
    [
@@ -3366,11 +3370,11 @@
    "NJDEP survey",
    "https://jnatoli.com/?p=1350",
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "bays": [
    {
@@ -3397,6 +3401,77 @@
     "shape": "canted",
     "roof": "flat"
    }
+  ]
+ },
+ "s344_-193": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#ecebe6"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#cfd2d1",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "garage",
+   "windows"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
+ },
+ "s348_-192": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#ecebe6"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#d9dbd9",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "windows"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  }
 }

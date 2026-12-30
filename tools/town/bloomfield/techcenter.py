@@ -9,6 +9,7 @@ windows on the south side, what stands under the porch behind its glass, and whi
 import math
 import random
 
+import firstbaptist
 import garden
 import letters
 from facade import Wall
@@ -569,6 +570,16 @@ def forecourt(m, ground):
         garden.bench(m, at(e - 0.95, 37.6), at(e + 0.95, 37.6), ground(*c), garden.GREY, -1)
 
 
+def verge(m, p):
+    """The grass between the sidewalk and the kerb of Liberty Street, broken by the paved drive
+    before the glass link. UNVERIFIED: its width and where the drive's edges lie."""
+    lawn = ("grass", "city_lawn", "#4b5d2c")
+    kerb = lambda x, o: (x - 0.096 * o, -136.05 - 0.096 * (x - 236.0) - o)  # noqa: E731
+    for a, b in ((233.0, 245.4), (255.2, 261.0)):
+        ring_ = [kerb(b, 0.0), kerb(a, 0.0), kerb(a, 1.25), kerb(b, 1.25)]
+        firstbaptist.turf(m, p.z, Polygon(ring_), lawn)
+
+
 def trees(p):
     """One very big broad tree at the kerb before the sign and one small tree before the link."""
     kinds, mine = p.d["kinds"], Polygon([at(*q) for q in ((-2, 36), (31, 36), (31, 48), (-2, 48))])
@@ -587,3 +598,5 @@ def build(m, p):
         planting(m, p.z)
         forecourt(m, p.z)
         trees(p)
+        with m.inferred():
+            verge(m, p)

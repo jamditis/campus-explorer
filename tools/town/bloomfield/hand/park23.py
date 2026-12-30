@@ -12,6 +12,7 @@ back sides, and what stands behind the north house.
 import math
 import random
 
+import firstbaptist
 import garden
 from houseparts import cased, gabled, rod, wall
 from letters import write
@@ -170,6 +171,8 @@ def building(m, ground):
 def build(m, p):
     building(m, p.z)
     f = frame(m)
+    with m.inferred():
+        firstbaptist.turf(m, p.z, green(), ("grass", "city_lawn", "#4b5d2c"))
     here = footprint().buffer(0.6)
     p.d["trees"] = [t for t in p.d["trees"] if not here.contains(Point(t[:2]))]
     p.d["trees"].append([*f.at(-5.0, 24.0), 8.5, 3.4, p.d["kinds"].index("RedMaple")])

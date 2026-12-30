@@ -59,7 +59,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 Sides are `front`, `right`, `back` and `left`, as one sees the building from the street. `at` is a share of the whole side, 0 at
 its left end seen from outside. The front doors are the `door`s of the front's first floor: the posts of a porch stand beside them, the steps lie before them
 (`tests/py/test_town_doors.py`). Every key is optional; a look that rests on no photograph has `"unverified": true`, any other
-names its source in `src`, and `"unverified": ["trim", "door"]` names those of its keys that the source does not give. The kit marks as UNVERIFIED what the look does not say.
+names its source in `src`, and `"unverified": ["trim", "door"]` names those of its keys that the source does not give, on one side also as `"windows.left"`; a word that is no key stops the build, and what needs a sentence stands in `guesses`, which nothing reads. The kit marks as UNVERIFIED what the look does not say.
 
 | Key | What it says |
 |---|---|
