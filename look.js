@@ -1185,7 +1185,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpScale = { value: 1 / (def.size * (cat === 'gravel' && /river/i.test(m.name) ? 3 : 1)) };
       sh.uniforms.tpK = { value: def.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
-      sh.uniforms.tpMacro = def.draw ? { value: 0 } : macroUniform;
+      sh.uniforms.tpMacro = def.drawn ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
       if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(pattern) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
       if (layered) Object.assign(sh.uniforms, paintUniforms);
