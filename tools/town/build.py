@@ -181,7 +181,8 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
         p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB)
     creases = [*p.dip.lines()] if p.dip else []
     if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
-        stone = areas(lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower))
+        stone = lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower)
+        stone = areas(stone.intersection(box(p.x0, p.y0, p.x1, p.y1)))  # none across a street's end
         first = [k for k in shapes if k == "hole" or k in low]
         shapes = {k: shapes[k] for k in first} | {"kerb": stone} | shapes
 
