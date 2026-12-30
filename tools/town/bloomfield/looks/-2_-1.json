@@ -1,0 +1,3338 @@
+{
+ "s-279_-143": {
+  "src": [
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "wall"
+  ],
+  "flat": true,
+  "top": 10.9,
+  "front": "ne",
+  "floors": 3,
+  "wall": [
+   "stucco",
+   "#c5bdab"
+  ],
+  "walls": {
+   "1": [
+    "concrete",
+    "#b1a998"
+   ]
+  },
+  "trim": "#d8d2c4",
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "heads": "none",
+  "parapet": 0.5,
+  "roof": "#77787a",
+  "pilasters": [
+   {
+    "at": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "wide": 0.75,
+    "out": 0.28,
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.05,
+     0.1,
+     0.15,
+     0.2,
+     0.25,
+     0.3,
+     0.35,
+     0.4,
+     0.45,
+     0.5,
+     0.55,
+     0.6,
+     0.65,
+     0.7,
+     0.75,
+     0.8,
+     0.85,
+     0.9,
+     0.95,
+     1.0
+    ],
+    "wide": 0.75,
+    "out": 0.28,
+    "sides": [
+     "back"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1.0
+    ],
+    "wide": 0.75,
+    "out": 0.28,
+    "sides": [
+     "left"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1.0
+    ],
+    "wide": 0.75,
+    "out": 0.28,
+    "sides": [
+     "right"
+    ]
+   }
+  ],
+  "bands": [
+   {
+    "z": 9.9,
+    "color": "#c5bdab",
+    "high": 1.0,
+    "out": 0.28,
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.025,
+      "pair"
+     ],
+     [
+      0.075,
+      "pair"
+     ],
+     [
+      0.125,
+      "pair"
+     ],
+     [
+      0.175,
+      "pair"
+     ],
+     [
+      0.225,
+      "pair"
+     ],
+     [
+      0.275,
+      "pair"
+     ],
+     [
+      0.325,
+      "double"
+     ],
+     [
+      0.375,
+      "pair"
+     ],
+     [
+      0.425,
+      "pair"
+     ],
+     [
+      0.475,
+      "pair"
+     ],
+     [
+      0.525,
+      "pair"
+     ],
+     [
+      0.575,
+      "pair"
+     ],
+     [
+      0.625,
+      "pair"
+     ],
+     [
+      0.675,
+      "pair"
+     ],
+     [
+      0.725,
+      "garage"
+     ],
+     [
+      0.775,
+      "pair"
+     ],
+     [
+      0.825,
+      "pair"
+     ],
+     [
+      0.875,
+      "pair"
+     ],
+     [
+      0.925,
+      "pair"
+     ],
+     [
+      0.975,
+      "pair"
+     ]
+    ],
+    "+": "20 pair"
+   },
+   "left": {
+    "+": "8 pair"
+   },
+   "right": {
+    "+": "8 pair"
+   },
+   "back": {
+    "+": "20 pair"
+   }
+  },
+  "cornices": [
+   {
+    "kind": "cap"
+   }
+  ]
+ },
+ "s-221_-131": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "door",
+   "roof"
+  ],
+  "flat": true,
+  "top": 12.3,
+  "front": "sw",
+  "floors": 1,
+  "parapet": 0.5,
+  "wall": [
+   "concrete",
+   "#c9bfa8"
+  ],
+  "walls": {
+   "top": [
+    "concrete",
+    "#a08c6e"
+   ]
+  },
+  "trim": "#8f8168",
+  "frame": "#2c2e30",
+  "heads": "none",
+  "sill": "#b7a88a",
+  "roof": "#b4b0ac",
+  "pilasters": [
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1
+    ],
+    "wide": 1.0,
+    "out": 0.1,
+    "wall": [
+     "concrete",
+     "#aa977a"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1
+    ],
+    "wide": 1.0,
+    "out": 0.1,
+    "wall": [
+     "concrete",
+     "#aa977a"
+    ],
+    "sides": [
+     "left"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1
+    ],
+    "wide": 1.0,
+    "out": 0.1,
+    "wall": [
+     "concrete",
+     "#aa977a"
+    ],
+    "sides": [
+     "right"
+    ]
+   },
+   {
+    "at": [
+     0.0,
+     0.125,
+     0.25,
+     0.375,
+     0.5,
+     0.625,
+     0.75,
+     0.875,
+     1
+    ],
+    "wide": 1.0,
+    "out": 0.1,
+    "wall": [
+     "concrete",
+     "#aa977a"
+    ],
+    "sides": [
+     "back"
+    ]
+   }
+  ],
+  "bands": [
+   {
+    "z": 10.2,
+    "color": "#a08c6e",
+    "high": 2.1,
+    "out": 0.22,
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ],
+  "windows": {
+   "front": [
+    [
+     0.0385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.0865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.1635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.3365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.6635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.8365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4375,
+     "glass",
+     {
+      "w": 2.6,
+      "h": 2.7,
+      "sill": 0.05
+     }
+    ]
+   ],
+   "left": [
+    [
+     0.0385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.0865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.1635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.3365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.6635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.8365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ]
+   ],
+   "right": [
+    [
+     0.0385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.0865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.1635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.3365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.6635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.8365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ]
+   ],
+   "back": [
+    [
+     0.0385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.0865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.1635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.2885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.3365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.4615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5385,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.5865,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.6635,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7115,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.7885,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.8365,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9135,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ],
+    [
+     0.9615,
+     "picture",
+     {
+      "w": 0.95,
+      "h": 9.3,
+      "sill": 0.45
+     }
+    ]
+   ]
+  },
+  "cornices": [
+   {
+    "kind": "none"
+   }
+  ]
+ },
+ "s-319_-66": {
+  "unverified": true,
+  "dormers": [],
+  "front": "e",
+  "parts": [
+   [
+    0.3,
+    19.2,
+    0.3,
+    8.2,
+    "flat",
+    3.6,
+    0
+   ]
+  ],
+  "wall": [
+   "block",
+   "#c9c4b6"
+  ],
+  "roof": "#c9c6c4",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "garage"
+     ],
+     [
+      0.34,
+      "garage"
+     ],
+     [
+      0.55,
+      "garage"
+     ],
+     [
+      0.72,
+      "door"
+     ],
+     [
+      0.88,
+      "pair"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "door": "#4c5560",
+  "base_high": 0.12
+ },
+ "s-213_-69": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "roof",
+   "door",
+   "windows"
+  ],
+  "dormers": [],
+  "front": "sw",
+  "parts": [
+   [
+    3.2,
+    14.8,
+    2.2,
+    7.3,
+    "ridge_x",
+    2.0,
+    0.25
+   ]
+  ],
+  "wall": [
+   "metal",
+   "#b4b8ba"
+  ],
+  "roof": "#a9adb0",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "double",
+      {
+       "w": 1.5,
+       "h": 1.65
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "door": "#b9bcb8",
+  "base_high": 0.08
+ },
+ "s-226_-63": {
+  "unverified": true,
+  "dormers": [],
+  "front": "sw",
+  "parts": [
+   [
+    8,
+    14.5,
+    2,
+    10,
+    "ridge_x",
+    2.4,
+    0.3
+   ],
+   [
+    14.5,
+    27.8,
+    1.2,
+    9.8,
+    "flat",
+    3.1,
+    0
+   ]
+  ],
+  "wall": [
+   "metal",
+   "#cfd0ca"
+  ],
+  "roof": "#d8d8d6",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 3.2,
+       "h": 2.1
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  }
+ },
+ "s-300_-48": {
+  "unverified": true,
+  "dormers": [],
+  "front": "se",
+  "parts": [
+   [
+    2.4,
+    32.8,
+    0.2,
+    14.5,
+    "flat",
+    3.6,
+    0
+   ],
+   [
+    0.6,
+    29.4,
+    14.5,
+    26.6,
+    "ridge_x",
+    3.6,
+    0.35
+   ]
+  ],
+  "wall": [
+   "stucco",
+   "#d3cdbf"
+  ],
+  "roof": "#8a8a8b",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "pair"
+     ],
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.33,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 2.6
+      }
+     ],
+     [
+      0.47,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 2.6
+      }
+     ],
+     [
+      0.61,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 2.6
+      }
+     ],
+     [
+      0.77,
+      "triple"
+     ],
+     [
+      0.91,
+      "triple"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": "4 pair",
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "base_high": 0.12,
+  "door": "#4a5058",
+  "walls": {
+   "back": [
+    "brick",
+    "#94574a"
+   ],
+   "left": [
+    "brick",
+    "#94574a"
+   ]
+  }
+ },
+ "s-254_-37": {
+  "unverified": true,
+  "dormers": [],
+  "front": "sw",
+  "parts": [
+   [
+    0,
+    7,
+    0,
+    5.5,
+    "ridge_x",
+    2.5,
+    0.45
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#d9d8d0"
+  ],
+  "roof": "#64676b",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  }
+ },
+ "s-279_-25": {
+  "unverified": true,
+  "dormers": [],
+  "front": "n",
+  "parts": [
+   [
+    0,
+    7,
+    0,
+    5.5,
+    "ridge_x",
+    2.3,
+    0.5
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#a39c8c"
+  ],
+  "roof": "#6a6c69",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "trim": "#eceae2",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  }
+ },
+ "s-233_-21": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "panes",
+   "base",
+   "chimneys",
+   "frame"
+  ],
+  "dormers": [],
+  "front": "ne",
+  "wall": [
+   "siding",
+   "#d6cfba"
+  ],
+  "trim": "#f1eee4",
+  "door": "#4a2c24",
+  "roof": "#64676c",
+  "eaves": "brackets",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#b5ab92"
+   ]
+  },
+  "parts": [
+   [
+    3.2,
+    14.8,
+    3.2,
+    9.8,
+    "ridge_x",
+    6.9,
+    1.1
+   ],
+   [
+    0.2,
+    3.2,
+    0.2,
+    5.7,
+    "flat",
+    4.62,
+    0
+   ],
+   [
+    3.2,
+    8.4,
+    0.2,
+    3.2,
+    "flat",
+    4.62,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    9.5,
+    5.6,
+    12.0
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.8,
+      "ribbon",
+      {
+       "w": 2.4,
+       "h": 1.9,
+       "sill": 0.7,
+       "leaves": 4
+      }
+     ],
+     [
+      0.555,
+      "door",
+      {
+       "light": 0.7
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.53,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.323,
+      "pair"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.13,
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.9,
+       "sill": 0.7,
+       "leaves": 4
+      }
+     ],
+     [
+      0.35,
+      "triple",
+      {
+       "w": 2.1,
+       "h": 1.9,
+       "sill": 0.7
+      }
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
+     ]
+    ],
+    "2": 4
+   },
+   "left": {
+    "1": [
+     [
+      0.45,
+      "sash"
+     ],
+     [
+      0.65,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.22,
+    "wide": 2.7,
+    "deep": 0.8,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip"
+   }
+  ]
+ },
+ "s-300_-15": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "panes",
+   "base",
+   "chimneys",
+   "frame"
+  ],
+  "dormers": [],
+  "front": "n",
+  "wall": [
+   "boards",
+   "#a5aca3"
+  ],
+  "walls": {
+   "1": [
+    "siding",
+    "#d9d5c8"
+   ]
+  },
+  "trim": "#efede4",
+  "door": "#3b2d24",
+  "roof": "#50555b",
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    14.5,
+    0.2,
+    6.8,
+    "gambrel_x",
+    6.0,
+    1.3
+   ],
+   [
+    0.3,
+    2.5,
+    0.4,
+    6.6,
+    "flat",
+    5.7,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    7.5,
+    1.6,
+    11.0
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.68,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.27,
+      "sash"
+     ],
+     [
+      0.73,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "wide": 6.3,
+    "deep": 2.3,
+    "height": 3.5,
+    "roof": "shed",
+    "posts": "square"
+   },
+   {
+    "kind": "open",
+    "side": "right",
+    "wide": 3.2,
+    "deep": 2.3,
+    "at": 0,
+    "height": 3.5,
+    "roof": "flat",
+    "posts": "square"
+   }
+  ]
+ },
+ "s-287_-11": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "panes",
+   "base",
+   "chimneys",
+   "frame"
+  ],
+  "dormers": [
+   {
+    "side": "left",
+    "at": 0.5,
+    "wide": 3.2,
+    "high": 1.5,
+    "back": 0.6,
+    "roof": "hip",
+    "windows": 2
+   },
+   {
+    "side": "right",
+    "at": 0.5,
+    "wide": 3.2,
+    "high": 1.5,
+    "back": 0.6,
+    "roof": "hip",
+    "windows": 2
+   }
+  ],
+  "front": "n",
+  "wall": [
+   "fieldstone",
+   "#b3a894"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#9b9585"
+   ]
+  },
+  "trim": "#f0ede3",
+  "door": "#5a2a26",
+  "roof": "#716f6b",
+  "heads": "none",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    13.6,
+    0.3,
+    9.7,
+    "gambrel_x",
+    6.0,
+    1.05
+   ]
+  ],
+  "chimneys": [
+   [
+    9.5,
+    5.0,
+    12.0
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.26,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.7,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.26,
+      "sash"
+     ],
+     [
+      0.74,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.38,
+      "sash"
+     ],
+     [
+      0.62,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "wide": 8.8,
+    "deep": 2.3,
+    "roof": "hip",
+    "posts": "round"
+   }
+  ]
+ },
+ "s-256_-3": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "panes",
+   "base",
+   "chimneys",
+   "frame"
+  ],
+  "dormers": [],
+  "front": "n",
+  "wall": [
+   "shingles",
+   "#8d7f6c"
+  ],
+  "parts": [
+   [
+    0.4,
+    9.2,
+    2.5,
+    12,
+    "ridge_y",
+    6.3,
+    0.82
+   ],
+   [
+    10.6,
+    18.7,
+    2.5,
+    11.7,
+    "ridge_x",
+    6.4,
+    0.86
+   ],
+   [
+    19.8,
+    28.1,
+    2.6,
+    12.3,
+    "ridge_y",
+    6.4,
+    1.0
+   ],
+   [
+    29.2,
+    37.3,
+    2.5,
+    11.7,
+    "ridge_x",
+    6.4,
+    0.86
+   ],
+   [
+    39.8,
+    47.2,
+    2.6,
+    11.7,
+    "gambrel_y",
+    5.95,
+    1.33
+   ]
+  ],
+  "chimneys": []
+ },
+ "s-316_-17": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "roof",
+   "panes",
+   "base",
+   "chimneys",
+   "frame"
+  ],
+  "dormers": [],
+  "front": "n",
+  "wall": [
+   "siding",
+   "#b7b39f"
+  ],
+  "parts": [
+   [
+    9.4,
+    16.3,
+    0.4,
+    10.7,
+    "ridge_x",
+    6.4,
+    0.86
+   ],
+   [
+    0.4,
+    8.1,
+    0.4,
+    10.7,
+    "ridge_y",
+    6.25,
+    1.05
+   ]
+  ],
+  "chimneys": []
+ },
+ "1238417711": {
+  "unverified": true,
+  "front": "ne",
+  "wall": [
+   "brick",
+   "#a88468"
+  ],
+  "walls": {
+   "1": [
+    "block",
+    "#6d6c69"
+   ],
+   "4+": [
+    "metal",
+    "#8f959a"
+   ]
+  },
+  "trim": "#d9d6cd",
+  "frame": "#303336",
+  "floors": 4,
+  "base_high": 4.3,
+  "parapet": 0.8,
+  "heads": "none",
+  "window": "pair",
+  "bay": 4.2,
+  "shops": [
+   {
+    "from": 0.03,
+    "to": 0.4,
+    "doors": [
+     0.5
+    ],
+    "base": [
+     "block",
+     "#6d6c69"
+    ],
+    "sill": 0.4,
+    "head": 3.2,
+    "sign": {
+     "color": "#3d4043",
+     "high": 0.5
+    }
+   },
+   {
+    "from": 0.72,
+    "to": 0.97,
+    "doors": [
+     0.7
+    ],
+    "sill": 0.4,
+    "head": 3.2,
+    "sign": {
+     "color": "#3d4043",
+     "high": 0.5
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.56,
+      "wide_garage",
+      {
+       "h": 2.7
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "pair"
+     ],
+     [
+      0.24,
+      "pair"
+     ],
+     [
+      0.42,
+      "triple"
+     ],
+     [
+      0.58,
+      "triple"
+     ],
+     [
+      0.76,
+      "pair"
+     ],
+     [
+      0.92,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "garage": "#55595c",
+  "bands": [
+   {
+    "floor": 2,
+    "color": "#d9d6cd",
+    "high": 0.25,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   },
+   {
+    "floor": 4,
+    "color": "#d9d6cd",
+    "high": 0.18,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "cap",
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ]
+ },
+ "1238417707": {
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "windows",
+   "door",
+   "roof"
+  ],
+  "front": "ne",
+  "wall": [
+   "stucco",
+   "#e3e4e0"
+  ],
+  "trim": "#eceeec",
+  "floors": 1,
+  "parapet": 0.7,
+  "roof": "#c1b9be",
+  "shops": [
+   {
+    "from": 0,
+    "to": 0.34,
+    "doors": [
+     0.8
+    ],
+    "sign": {
+     "color": "#3a6290",
+     "high": 0.8
+    }
+   },
+   {
+    "from": 0.34,
+    "to": 0.67,
+    "doors": [
+     0.2
+    ],
+    "sign": {
+     "color": "#3a6290",
+     "high": 0.8
+    }
+   },
+   {
+    "from": 0.67,
+    "to": 1,
+    "doors": [
+     0.5
+    ],
+    "sign": {
+     "color": "#3a6290",
+     "high": 0.8
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": []
+   },
+   "left": {
+    "1": []
+   },
+   "right": {
+    "1": []
+   },
+   "back": {
+    "1": [
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.6,
+      "garage"
+     ]
+    ]
+   }
+  },
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#4a6f98"
+   }
+  ]
+ },
+ "1238417708": {
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "windows",
+   "door",
+   "trim",
+   "roof"
+  ],
+  "dormers": [],
+  "front": "ne",
+  "wall": [
+   "brick",
+   "#974e3e"
+  ],
+  "trim": "#ddd6c6",
+  "roof": "#cfcfcd",
+  "door": "#33404a",
+  "heads": "stone",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "chimneys": [],
+  "storeys": 3,
+  "parts": [
+   [
+    20.4,
+    29.4,
+    0.2,
+    18.4,
+    "flat",
+    8.4,
+    0
+   ],
+   [
+    17,
+    20.4,
+    0.2,
+    21.8,
+    "flat",
+    5.4,
+    0
+   ],
+   [
+    0.2,
+    17,
+    0.2,
+    21.8,
+    "ridge_x",
+    5.1,
+    0.3
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "shops": [
+   {
+    "from": 0.02,
+    "to": 0.4,
+    "doors": [
+     0.5
+    ],
+    "head": 2.3,
+    "sign": {
+     "color": "#6b3a32",
+     "high": 0.35,
+     "text": "BAGELS"
+    }
+   },
+   {
+    "from": 0.42,
+    "to": 0.84,
+    "doors": [
+     0.5
+    ],
+    "stairs": [
+     0.95
+    ],
+    "head": 2.3,
+    "sign": {
+     "color": "#4a4d50",
+     "high": 0.35
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [],
+    "2": [
+     [
+      0.12,
+      "pair"
+     ],
+     [
+      0.32,
+      "pair"
+     ],
+     [
+      0.52,
+      "pair"
+     ],
+     [
+      0.72,
+      "pair"
+     ]
+    ],
+    "3": [
+     [
+      0.12,
+      "pair"
+     ],
+     [
+      0.32,
+      "pair"
+     ],
+     [
+      0.52,
+      "pair"
+     ],
+     [
+      0.72,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.3,
+      "sash"
+     ],
+     [
+      0.7,
+      "garage"
+     ]
+    ],
+    "2": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.22,
+      "sash"
+     ]
+    ],
+    "3": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.22,
+      "sash"
+     ]
+    ]
+   },
+   "right": {
+    "1": [],
+    "2": [
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ],
+    "3": [
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ]
+   },
+   "back": {
+    "+": [],
+    "attic": []
+   }
+  }
+ },
+ "1126027207": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "roof"
+  ],
+  "dormers": [],
+  "front": "ne",
+  "base_high": 0.12,
+  "storeys": 1,
+  "wall": [
+   "brick",
+   "#667080"
+  ],
+  "walls": {
+   "front.gable": [
+    "boards",
+    "#2d2e32"
+   ],
+   "back": [
+    "block",
+    "#e2e1da"
+   ],
+   "back.gable": [
+    "boards",
+    "#e2e1da"
+   ]
+  },
+  "trim": "#38393c",
+  "frame": "#8a3436",
+  "door": "#8c3033",
+  "garage": "#b9bbbb",
+  "roof": "#8b8a8a",
+  "heads": "none",
+  "sill": "#7a3a3a",
+  "chimneys": [],
+  "parts": [
+   [
+    0,
+    37.5,
+    0,
+    16,
+    "ridge_x",
+    4.5,
+    0.34
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "double",
+      {
+       "w": 3.4,
+       "h": 3.3
+      }
+     ],
+     [
+      0.475,
+      "garage",
+      {
+       "w": 1.25,
+       "h": 2.2
+      }
+     ],
+     [
+      0.75,
+      "picture",
+      {
+       "w": 2.7,
+       "h": 1.4,
+       "sill": 1.15
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.17,
+      "sash"
+     ],
+     [
+      0.42,
+      "door"
+     ],
+     [
+      0.66,
+      "garage",
+      {
+       "w": 3.8,
+       "h": 3.0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": []
+   },
+   "right": {
+    "1": []
+   }
+  }
+ },
+ "1238417713": {
+  "unverified": true,
+  "front": "sw",
+  "wall": [
+   "limestone",
+   "#cfcabd"
+  ],
+  "trim": "#e6e4de",
+  "frame": "#2f3235",
+  "floors": 1,
+  "parapet": 0.6,
+  "roof": "#42474f",
+  "shops": [
+   {
+    "from": 0.04,
+    "to": 0.96,
+    "doors": [
+     0.8
+    ],
+    "sill": 0.35,
+    "head": 2.9,
+    "sign": {
+     "color": "#3b4a5c",
+     "high": 0.6
+    }
+   },
+   {
+    "side": "right",
+    "from": 0.5,
+    "to": 0.97,
+    "doors": [
+     0.25
+    ],
+    "sill": 0.35,
+    "head": 2.9,
+    "sign": {
+     "color": "#3b4a5c",
+     "high": 0.6
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": []
+   },
+   "right": {
+    "1": [
+     [
+      0.2,
+      "picture"
+     ],
+     [
+      0.36,
+      "picture"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.75,
+      "picture"
+     ],
+     [
+      0.9,
+      "picture"
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ]
+   }
+  },
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#e6e4de",
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ],
+  "bands": [
+   {
+    "z": 3.9,
+    "color": "#3a3d42",
+    "high": 0.65,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ]
+ },
+ "1238417709": {
+  "unverified": true,
+  "front": "ne",
+  "wall": [
+   "brick",
+   "#b08d6c"
+  ],
+  "trim": "#ddd8ca",
+  "floors": 1,
+  "parapet": 0.6,
+  "roof": "#c8c1c6",
+  "shops": [
+   {
+    "from": 0.03,
+    "to": 0.5,
+    "doors": [
+     0.7
+    ],
+    "frame": "#8f9294",
+    "awning": {
+     "color": "#3b4a44",
+     "deep": 0.9
+    },
+    "sign": {
+     "color": "#dad6ca",
+     "high": 0.6
+    }
+   },
+   {
+    "from": 0.5,
+    "to": 0.97,
+    "doors": [
+     0.32
+    ],
+    "frame": "#8f9294",
+    "sign": {
+     "color": "#dad6ca",
+     "high": 0.6
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": []
+   },
+   "left": {
+    "1": [
+     [
+      0.35,
+      "door"
+     ],
+     [
+      0.62,
+      "door"
+     ],
+     [
+      0.8,
+      "picture"
+     ]
+    ]
+   },
+   "right": {
+    "1": []
+   },
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ]
+   }
+  },
+  "cornices": [
+   {
+    "kind": "cap"
+   }
+  ]
+ },
+ "1238417712": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "roof"
+  ],
+  "front": "ne",
+  "wall": [
+   "brick",
+   "#a9acad"
+  ],
+  "trim": "#b9b8b1",
+  "frame": "#7c3436",
+  "floors": 1,
+  "parapet": 0.5,
+  "roof": "#d7d7d7",
+  "heads": "none",
+  "shops": [
+   {
+    "from": 0.035,
+    "to": 0.3,
+    "doors": [
+     0.85
+    ],
+    "sill": 0.45,
+    "head": 2.6,
+    "frame": "#c9cac8",
+    "base": [
+     "boards",
+     "#c3c4c0"
+    ],
+    "sign": {
+     "color": "#e8e6e2",
+     "ink": "#8f3a55",
+     "text": "WIRELESS",
+     "high": 0.75,
+     "z": 3.05
+    }
+   },
+   {
+    "from": 0.6,
+    "to": 0.79,
+    "doors": [
+     0.45
+    ],
+    "sill": 0.45,
+    "head": 2.6,
+    "frame": "#7c3436"
+   },
+   {
+    "from": 0.83,
+    "to": 0.98,
+    "doors": [
+     0.6
+    ],
+    "sill": 0.45,
+    "head": 2.6,
+    "frame": "#7c3436"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": []
+   },
+   "left": {
+    "1": []
+   },
+   "right": {
+    "1": []
+   },
+   "back": {
+    "1": [
+     [
+      0.7,
+      "garage"
+     ],
+     [
+      0.4,
+      "door"
+     ]
+    ]
+   }
+  },
+  "pilasters": [
+   {
+    "at": [
+     0,
+     1
+    ],
+    "wide": 0.55,
+    "out": 0.16
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "dentil",
+    "high": 0.55,
+    "deep": 0.42,
+    "color": "#b9b8b1"
+   }
+  ]
+ },
+ "1238417714": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "windows",
+   "door",
+   "shops",
+   "panes"
+  ],
+  "dormers": [],
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#e3e4df"
+  ],
+  "trim": "#eff0ec",
+  "door": "#4a5058",
+  "roof": "#5f6366",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "chimneys": [
+   [
+    8,
+    12.6,
+    9.7
+   ],
+   [
+    8,
+    3,
+    9.6
+   ]
+  ],
+  "parts": [
+   [
+    1.2,
+    14.8,
+    0.3,
+    15.6,
+    "ridge_y",
+    6.5,
+    0.33
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "shops": [
+   {
+    "from": 0.03,
+    "to": 0.46,
+    "doors": [
+     0.8
+    ],
+    "sill": 0.6,
+    "head": 2.5,
+    "base": [
+     "siding",
+     "#e3e4df"
+    ],
+    "frame": "#e8e8e4",
+    "sign": {
+     "color": "#6d6470",
+     "text": "SPA",
+     "high": 0.5
+    }
+   },
+   {
+    "from": 0.5,
+    "to": 0.97,
+    "doors": [
+     0.25,
+     0.75
+    ],
+    "sill": 0.6,
+    "head": 2.5,
+    "base": [
+     "siding",
+     "#e3e4df"
+    ],
+    "frame": "#e8e8e4",
+    "sign": {
+     "color": "#7d8285",
+     "high": 0.5
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [],
+    "2": [
+     [
+      0.09,
+      "sash"
+     ],
+     [
+      0.32,
+      "ribbon",
+      {
+       "w": 4.4,
+       "h": 1.45,
+       "sill": 0.75,
+       "leaves": 4
+      }
+     ],
+     [
+      0.54,
+      "sash"
+     ],
+     [
+      0.79,
+      "ribbon",
+      {
+       "w": 4.0,
+       "h": 1.2,
+       "sill": 0.75,
+       "leaves": 5
+      }
+     ]
+    ]
+   },
+   "left": {
+    "attic": [
+     [
+      0.5,
+      "vent"
+     ]
+    ]
+   },
+   "right": {
+    "attic": [
+     [
+      0.5,
+      "vent"
+     ]
+    ]
+   }
+  }
+ },
+ "1238417715": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "roof",
+   "door",
+   "panes",
+   "windows"
+  ],
+  "dormers": [],
+  "front": "ne",
+  "wall": [
+   "siding",
+   "#e8e7e1"
+  ],
+  "trim": "#f4f3ee",
+  "door": "#7a4a30",
+  "roof": "#625447",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "chimneys": [
+   [
+    13.2,
+    4.8,
+    11.0
+   ]
+  ],
+  "returns": true,
+  "parts": [
+   [
+    5.4,
+    17.6,
+    0.3,
+    8.7,
+    "ridge_y",
+    6.9,
+    0.55
+   ],
+   [
+    17.6,
+    25.8,
+    2.7,
+    8.8,
+    "ridge_x",
+    6.9,
+    0.85
+   ],
+   [
+    0.3,
+    5.4,
+    0.3,
+    8.2,
+    "flat",
+    6.6,
+    0
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.155,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.72,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.155,
+      "sash"
+     ],
+     [
+      0.55,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.71,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.3,
+      "sash"
+     ],
+     [
+      0.42,
+      "sash"
+     ],
+     [
+      0.6,
+      "sash"
+     ],
+     [
+      0.76,
+      "sash"
+     ],
+     [
+      0.92,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.36,
+      "sash"
+     ],
+     [
+      0.43,
+      "sash"
+     ],
+     [
+      0.58,
+      "sash"
+     ],
+     [
+      0.78,
+      "sash"
+     ],
+     [
+      0.92,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.44,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "side": "front",
+    "wide": 3.1,
+    "deep": 5.2,
+    "at": 0,
+    "height": 3.5,
+    "roof": "hip",
+    "posts": "box",
+    "steps": 0.45
+   }
+  ]
+ },
+ "1238417710": {
+  "unverified": true,
+  "dormers": [],
+  "front": "ne",
+  "wall": [
+   "siding",
+   "#c9ccc6"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#a3aaa6"
+   ]
+  },
+  "trim": "#ecebe4",
+  "door": "#4a2c24",
+  "roof": "#6a696b",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "chimneys": [
+   [
+    8,
+    2.5,
+    10.6
+   ]
+  ],
+  "returns": true,
+  "parts": [
+   [
+    4,
+    15,
+    0.2,
+    9.8,
+    "ridge_x",
+    6.1,
+    0.75
+   ],
+   [
+    15,
+    17.8,
+    0.2,
+    9.8,
+    "flat",
+    4.62,
+    0
+   ],
+   [
+    0.3,
+    4,
+    2.6,
+    9.8,
+    "flat",
+    5.0,
+    0
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "shops": [
+   {
+    "from": 0.02,
+    "to": 0.44,
+    "doors": [
+     0.7
+    ],
+    "sign": {
+     "color": "#6d3b35",
+     "high": 0.6
+    }
+   },
+   {
+    "from": 0.44,
+    "to": 0.98,
+    "doors": [
+     0.25
+    ],
+    "stairs": [
+     0.88
+    ],
+    "sign": {
+     "color": "#3f5560",
+     "high": 0.6
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [],
+    "2": [],
+    "attic": [
+     [
+      0.5,
+      "triple"
+     ]
+    ]
+   }
+  }
+ },
+ "1126027206": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "door",
+   "panes"
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.27,
+    "wide": 2.7,
+    "high": 1.75,
+    "back": 0.3,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "front",
+    "at": 0.73,
+    "wide": 2.7,
+    "high": 1.75,
+    "back": 0.3,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "back",
+    "at": 0.5,
+    "wide": 9.4,
+    "high": 2.3,
+    "back": 0.3,
+    "roof": "shed",
+    "windows": 4
+   }
+  ],
+  "front": "ne",
+  "base_high": 0.12,
+  "wall": [
+   "siding",
+   "#e1e1dc"
+  ],
+  "trim": "#efeee9",
+  "roof": "#76787a",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "chimneys": [],
+  "parts": [
+   [
+    0.2,
+    8.4,
+    0.2,
+    10.8,
+    "gambrel_y",
+    5.7,
+    1.0
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "garage": "#e4e3dd",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage"
+     ],
+     [
+      0.68,
+      "garage"
+     ],
+     [
+      0.91,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.27,
+      "pair"
+     ],
+     [
+      0.73,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": 3
+   }
+  }
+ },
+ "1126027205": {
+  "src": [
+   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+  ],
+  "unverified": [
+   "door"
+  ],
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.6,
+    "wide": 2.8,
+    "high": 1.7,
+    "back": 0.1,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "front": "sw",
+  "base_high": 0.12,
+  "wall": [
+   "siding",
+   "#e6e5de"
+  ],
+  "walls": {
+   "1": [
+    "block",
+    "#36639a"
+   ],
+   "front.gable": [
+    "siding",
+    "#e6e5de"
+   ],
+   "back.gable": [
+    "siding",
+    "#e6e5de"
+   ]
+  },
+  "trim": "#e9e7df",
+  "roof": "#b0955f",
+  "chimneys": [],
+  "parts": [
+   [
+    0.2,
+    11.3,
+    0.2,
+    6.4,
+    "gambrel_x",
+    2.9,
+    1.13
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "square",
+      {
+       "w": 0.8,
+       "h": 0.95,
+       "sill": 1.1
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.13,
+      "sash"
+     ],
+     [
+      0.45,
+      "small"
+     ],
+     [
+      0.82,
+      "door"
+     ]
+    ]
+   },
+   "left": {
+    "1": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  }
+ }
+}
