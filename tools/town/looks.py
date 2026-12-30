@@ -267,6 +267,7 @@ def home_mats(b, known):
                   "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
                   **({"rail": paint(known["rail"], "metal")} if "rail" in known else {}),
+                  **({"sill": paint(known["sill"])} if "sill" in known else {}),
                   "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
 

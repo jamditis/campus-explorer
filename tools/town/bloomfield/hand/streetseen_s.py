@@ -81,7 +81,7 @@ def build(m, p):
 def wall(m, ring, mats, x, y):
     """The wall whose middle is nearest to a place."""
     a, b = min(zip(ring, ring[1:], strict=False),
-               key=lambda e: math.dist(((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2), (x, y)))  # fmt: skip
+               key=lambda e: math.dist(((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2), (x, y)))  # fmt: skip  # noqa: E501
     return Wall(m, a, b, mats)
 
 
@@ -143,10 +143,17 @@ def mansard(m, p, ring, b, known, mats):
                   for d, e in ((a, v), (v, c)))  # fmt: skip
         k = 1 + n1[0] * n2[0] + n1[1] * n2[1]
         out.append(((n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k))
-    line = lambda d, z: [(v[0] + o[0] * d, v[1] + o[1] * d, z) for v, o in zip(pts, out, strict=True)]  # noqa: E731, E501
+    line = lambda d, z: [  # noqa: E731
+        (v[0] + o[0] * d, v[1] + o[1] * d, z) for v, o in zip(pts, out, strict=True)
+    ]  # noqa: E731, E501
     top, foot = b["body"][0][1] + 0.02, b["low"] + 2.7
     roof, edge = ("shingle", "roof_" + known["roof"][1:], known["roof"]), looks.paint(known["trim"])
-    walls, under, fascia, high = line(0, foot), line(0.75, foot), line(0.75, foot + 0.16), line(0, top)
+    walls, under, fascia, high = (
+        line(0, foot),
+        line(0.75, foot),
+        line(0.75, foot + 0.16),
+        line(0, top),
+    )
     for low, up, mat in ((walls, under, edge), (under, fascia, edge), (fascia, high, roof)):
         for i in range(n):
             j = (i + 1) % n

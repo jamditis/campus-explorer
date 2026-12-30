@@ -367,6 +367,21 @@ class Fronts(unittest.TestCase):
         x = {round(p[0], 1) for p in points(m, mats["glass"], lambda p: p[1] < 1 and p[0] < 9)}
         self.assertEqual(x, {3.9, 4.9, 7.5, 8.5})  # 4.9 lay on the corner at 5
 
+    def test_a_door_keeps_its_place_and_the_window_beside_it_gives_way(self):
+        row = [[0.4, "triple"], [0.55, "door"], [0.9, "sash"]]
+        sides.missed.clear()
+        m, _ = house({"wall": ["siding", "#dddddd"], "windows": {"front": {"1": row}}})
+        self.assertIn("triple", [k for k, _ in sides.missed])
+        self.assertNotIn("door", [k for k, _ in sides.missed])
+        self.assertTrue(m.houses[0].groups)
+
+    @unittest.skipUnless(HAS_LIBS, "shapely and matplotlib are needed")
+    def test_a_parapet_line_ends_with_its_wall(self):
+        cut = KIT["fronts"].cut
+        self.assertEqual(cut([(-2, 0), (2, 1), (6, 1)], 4), [(0.0, 0.5), (2, 1), (4, 1.0)])
+        self.assertEqual(cut([(0, 1), (3, 1), (3, 2), (5, 2)], 5), [(0, 1), (3, 1), (3, 2), (5, 2)])
+        self.assertEqual(cut([(5, 1), (8, 1)], 4), [])
+
     def test_a_front_has_no_open_slit(self):
         """Every face of the front looks out: the wall and what lies in it cover the whole of it."""
         look = {"floors": 2, "windows": {"front": {"1": [[0.2, "door"], [0.6, "arch"]], "2": 3}}}

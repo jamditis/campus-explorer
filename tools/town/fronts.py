@@ -357,13 +357,29 @@ def pediment(w, q, s, top):
             put(*[at(a, y), at(a, y, deep), at(a, y + thick, deep), at(a, y + thick)][::turn])
 
 
+def cut(line, end):
+    """What a line of (place, height) has between 0 and `end`, with the heights where it is cut."""
+    out = []
+    for (a, ha), (b, hb) in zip(line, line[1:], strict=False):
+        if b < 0 or a > end or b < a:
+            continue
+        at = lambda s, a=a, b=b, ha=ha, hb=hb: ha + (hb - ha) * (s - a) / (b - a)  # noqa: E731
+        for q in ((a, ha) if a >= 0 else (0.0, at(0.0)), (b, hb) if b <= end else (end, at(end))):
+            if not out or q != out[-1]:
+                out.append(q)
+    return out
+
+
 def gable(w, q, lo, hi, top):
     """The outline of a parapet over the roof: `line`, [(share of the side, metres)]."""
     line = [(lo + (hi - lo) * at, h) for at, h in q["line"]]
     mats = w.mats | ({"wall": material(*q["wall"])} if "wall" in q else {})
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
+    line = cut(line, w.len)
+    if len(line) < 2:
+        return
     for (a, ha), (b, hb) in zip(line, line[1:], strict=False):
-        if b - a < 0.02 or b < 0 or a > w.len or max(ha, hb) < 0.02:
+        if b - a < 0.02 or max(ha, hb) < 0.02:
             continue
         put, at = w.m.poly, w.at
         put([at(a, top), at(b, top), at(b, top + hb), at(a, top + ha)], w.mats["wall"])

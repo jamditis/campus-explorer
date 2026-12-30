@@ -253,7 +253,7 @@ class Flush(houses.House):
         ]
 
 
-def pier(house, q, kind, z, top):
+def pier(house, q, kind, z, top, round_=0.14):
     """A porch post as the second house has it: clad like the wall from the floor to the roof."""
     house.m.box(house.xy(*q), house.u, (0.24, 0.24), house.low + z, house.low + top,
                 house.mats["pier"])  # fmt: skip
