@@ -29,7 +29,7 @@
    "stucco",
    "#dfe2e2"
   ],
-  "trim": "#cfd3d3",
+  "trim": "#e6e8e8",
   "storeys": 3,
   "front": "ne",
   "porches": [
@@ -100,12 +100,7 @@
   "door": "#232427",
   "windows": {
    "front": {
-    "1": [
-     [
-      0.8,
-      "door"
-     ]
-    ],
+    "1": [],
     "2": [],
     "3": [],
     "attic": []
@@ -121,16 +116,7 @@
     "3": 3
    },
    "right": {
-    "1": [
-     [
-      0.24,
-      "door"
-     ],
-     [
-      0.7,
-      "picture"
-     ]
-    ],
+    "1": [],
     "2": [],
     "3": [
      [
@@ -153,35 +139,8 @@
    "the right side's upper openings"
   ],
   "frame": "#3a3d40",
-  "walls": {
-   "right.1": [
-    "stucco",
-    "#6e6a64"
-   ]
-  },
-  "shops": [
-   {
-    "side": "front",
-    "from": 0.2,
-    "to": 0.42,
-    "doors": [
-     0.5
-    ],
-    "sill": 0.4,
-    "head": 2.6,
-    "frame": "#232427",
-    "wall": [
-     "stucco",
-     "#dfe2e2"
-    ],
-    "awning": {
-     "kind": "round",
-     "color": "#1d1e20",
-     "high": 1.0,
-     "deep": 2.3
-    }
-   }
-  ],
+  "walls": {},
+  "shops": [],
   "src": [
    "https://www.mapillary.com/app/?pKey=985323998872730",
    "https://www.mapillary.com/app/?pKey=289147139550381",

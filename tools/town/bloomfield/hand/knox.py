@@ -29,16 +29,19 @@ ID = "786595795"
 MAIN = [(66.45, -173.36), (64.29, -195.19), (79.47, -196.68), (81.03, -174.7)]
 WING = [(77.24, -168.96), (70.63, -168.32), (70.1, -173.71), (76.71, -174.27)]
 BEHIND = [(79.96, -191.62), (86.47, -192.27), (87.67, -180.2), (80.56, -179.51)]
-BRICK = material("brick", "#d9cdab")
-STONE = ("concrete", "wall_d2cec3", "#d2cec3")
+BRICK = material("brick", "#ead8b0")
+STONE = ("concrete", "wall_d9d3c4", "#d9d3c4")
 SHADE = ("concrete", "trim_a9a598", "#a9a598")
 IRON = ("metal", "trim_2e3331", "#2e3331")
 ROOF = ("roof", "roof_77756f", "#77756f")
 UNIT = ("metal", "duct_c3cbc8", "#c3cbc8")
+YEW = ("", "BF_shrub_mass_yew", "#243522")
 GLOBE = ("glass", "lamp_globe", "#f4f1e4")
 MATS = {"wall": BRICK, "trim": STONE, "glass": GLASS, "iron": IRON, "shade": SHADE,
         "lead": ("metal", "trim_4b4a4a", "#4b4a4a"), "red": ("plaster", "trim_a3203c", "#a3203c"),
-        "white": ("plaster", "trim_efeee9", "#efeee9")}  # fmt: skip
+        "white": ("plaster", "trim_efeee9", "#efeee9"),
+        "sash": ("plaster", "trim_f4f2ec", "#f4f2ec"), "unit": UNIT,
+        "blind": ("plaster", "trim_c9c6bc", "#c9c6bc")}  # fmt: skip
 LOW, FLOOR, BEAM, CORNICE, ATTIC = 38.9, 41.67, 49.25, 50.2, 50.95
 COPING, TOP, DECK = 53.05, 53.74, 53.2
 CORNER, DEEP = 1.95, 1.15  # how long the solid corners are, how deep the recess
@@ -67,10 +70,11 @@ def pair(w, s, hole, wide=1.9, transom=None):
     a, b, d = s - wide / 2, s + wide / 2, 0.14
     windows.reveal(w, a, b, z0, z1, d, "trim")
     w.flat(a, b, z0, z1, "glass", -d)
+    w.flat(a, b, z1 - 0.38 * (z1 - z0), z1, "blind", 0.008 - d)
     out, top = 0.03 - d, transom or z1
-    windows.frame(w, a, b, z0, z1, out, 0.07, 1, 1, "sash")
-    w.flat(s - 0.08, s + 0.08, z0, z1, "sash", out + 0.02)
-    w.flat(a, b, (z0 + top) / 2 - 0.03, (z0 + top) / 2 + 0.03, "sash", out)
+    windows.frame(w, a, b, z0, z1, out, 0.11, 1, 1, "sash")
+    w.flat(s - 0.1, s + 0.1, z0, z1, "sash", out + 0.02)
+    w.flat(a, b, (z0 + top) / 2 - 0.045, (z0 + top) / 2 + 0.045, "sash", out)
     if transom:
         w.flat(a, b, transom - 0.07, transom + 0.07, "sash", out + 0.025)
     for q in (s - wide / 4, s + wide / 4):  # the thin bars of the upper sashes
@@ -189,6 +193,10 @@ def front(m, ground):
         m.box(c, f.u, (0.42, 0.38), BEAM - 0.3, BEAM - 0.14, STONE, True)
     cornices(f)
     attic(f, middles)
+    for k, way in ((0, 1), (1, -1), (3, 1), (4, 1)):  # the air units in the attic's windows
+        s = middles[k] + 0.47 * way
+        f.slab(s - 0.33, s + 0.33, HIGH[0] + 0.04, HIGH[0] + 0.46, 0.22, "unit", back=-0.15)
+    f.slab(0, f.len, CORNICE + 0.8, CORNICE + 0.83, 0.62, "iron", back=0.6)  # a cable
     stairs(f, ground)
 
 
@@ -230,10 +238,7 @@ def stairs(f, ground):
     for way in (-1, 1):
         a, b = sorted((s + way * 1.5, s + way * 2.15))
         solid(a, b, 0, 1.56, LOW, FLOOR - 0.05, STONE)
-        c = f.at((a + b) / 2, 0, 1.0)[:2]
-        m.prism(garden.ring_of(c, 0.15), FLOOR - 0.05, FLOOR + 0.35, IRON)
-        m.prism(garden.ring_of(c, 0.05), FLOOR + 0.35, FLOOR + 1.95, IRON)
-        lantern(m, c, FLOOR + 1.95)
+    lantern(m, f.at(s - 1.35, 0, -DEEP + 0.25)[:2], FLOOR + 1.9)  # a small lamp left of the door
     end = 0.9 + (count - 1) * tread
     for t in (-1.35, 1.35):
         for up in (0.45, 0.9):
@@ -265,13 +270,21 @@ def planting(m, p, f):
     spot = lambda s, o: f.at(s, 0, o)[:2]  # noqa: E731
     foot = lambda at: p.z(*at) - 0.05  # noqa: E731
     half = f.len / 2
-    for at, r, high in ((spot(1.4, 1.7), 1.5, 3.8), ((66.0, -170.6), 1.15, 4.6)):
-        yew(m, at, foot(at), r, high)
+    for s in (half - 3.6, half + 3.6):  # a dark round yew on each side of the stair
+        garden.bush(m, spot(s, 2.0), foot(spot(s, 2.0)), 1.5, 3.0, YEW)
+    for k, (s, o, r, high) in enumerate((  # loose shrubs at the left corner
+        (0.6, 1.3, 0.9, 1.9), (1.9, 1.7, 0.8, 1.5), (-0.6, 1.0, 0.85, 1.7), (3.0, 1.4, 0.7, 1.3),
+        (0.7, 2.6, 0.65, 1.0))):  # fmt: skip
+        garden.bush(m, spot(s, o), foot(spot(s, o)), r, high, LIME if k % 3 == 2 else garden.BODY)
+    for k in range(6):  # dark evergreens, one wall of them, hide the right end up to the attic
+        s, o = f.len - 3.4 + 1.15 * k, 1.9 + 0.8 * (k % 2)
+        garden.cypress(m, spot(s, o), foot(spot(s, o)), 1.9 + 0.2 * (k % 3),
+                       (9.2, 11.4, 10.3, 12.0, 10.8, 9.5)[k], YEW, 14, 14)  # fmt: skip
+        garden.bush(m, spot(s + 0.5, o + 1.1), foot(spot(s + 0.5, o + 1.1)), 1.1,
+                    (4.2, 6.1, 5.0)[k % 3], YEW)  # fmt: skip
     for s, o, r, high, *mat in (
-        (6.9, 1.5, 1.0, 2.3), (half + 4.4, 1.5, 1.15, 2.6), (5.3, 2.0, 0.6, 1.0, PURPLE),
-        (4.2, 1.6, 0.65, 1.1, PURPLE), (half + 7.6, 1.7, 0.65, 1.1, PURPLE),
-        (half + 8.8, 1.6, 0.6, 1.0, PURPLE), (6.6, 3.1, 0.55, 0.75, LIME),
-        (7.5, 3.2, 0.55, 0.75, LIME),
+        (4.4, 1.6, 0.65, 1.1), (5.3, 1.9, 0.6, 1.0), (half + 6.4, 1.6, 0.7, 1.2),
+        (half + 7.6, 1.7, 0.75, 1.25), (6.6, 3.1, 0.55, 0.75, LIME), (7.5, 3.2, 0.55, 0.75, LIME),
         (half + 3.6, 3.2, 0.6, 0.8, LIME), (half + 4.7, 3.2, 0.6, 0.8, LIME),
         (half + 5.8, 3.1, 0.6, 0.8, LIME)):  # fmt: skip
         at = spot(s, o)
@@ -367,6 +380,8 @@ def building(m, ground):
 
 def build(m, p):
     building(m, p.z)
+    p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], (62.0, -198.0)) > 4.6]
+    p.d["trees"].append([*ISLAND, 4.6, 1.9, p.d["kinds"].index("HoneyLocust")])
     f = Wall(None, *MAIN[:2], {})
     for a, b in ((0.2, f.len / 2 - 2.7), (f.len / 2 + 2.7, f.len - 0.2)):
         ring = ((a, 0, 0), (a, 0, 3.0), (b, 0, 4.1), (b, 0, 0))

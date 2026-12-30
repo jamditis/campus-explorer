@@ -16,13 +16,16 @@ from techcenter import GLASS
 ID = "786595796"
 WHITE = ("plaster", "trim_ecebe4", "#ecebe4")
 DARK = ("wood", "trim_3a3532", "#3a3532")
-RED = ("wood", "trim_8e2a26", "#8e2a26")
-OCHRE = ("wood", "trim_b39468", "#b39468")
+RED = ("wood", "trim_74352b", "#74352b")
+OCHRE = ("wood", "trim_ddd4ba", "#ddd4ba")
+TAN = ("wood", "trim_cdbb93", "#cdbb93")
 GREY = ("concrete", "trim_a19c92", "#a19c92")
+CABINET = ("metal", "trim_8d9290", "#8d9290")
 ROOF = ("shingle", "roof_4e4f51", "#4e4f51")
 CHIMNEY = ("brick", "wall_brick_7d4c3d", "#7d4c3d")
-MATS = {"wall": ("siding", "wall_siding_828b78", "#828b78"), "case": WHITE, "sash": WHITE,
-        "glass": GLASS, "trim": WHITE, "base": GREY, "ochre": OCHRE, "red": RED, "dark": DARK,
+MATS = {"wall": ("siding", "wall_siding_969d90", "#969d90"), "case": WHITE, "sash": WHITE,
+        "glass": GLASS, "trim": WHITE, "base": GREY, "ochre": OCHRE, "tan": TAN, "red": RED,
+        "dark": DARK,
         "white": ("siding", "wall_siding_e6e4da", "#e6e4da")}  # fmt: skip
 PORCH = {"white": GREY, "floor": GREY, "rail": DARK}
 LOW, FLOOR, EAVE = 39.2, 40.75, 48.75
@@ -71,6 +74,16 @@ def caps(w, wins):
                    "case")  # fmt: skip
 
 
+def tan(w, wins):
+    """Frames of cream and tan round the windows of the white side."""
+    for q in wins:
+        a, b = q.s - q.wide / 2, q.s + q.wide / 2
+        for s in (a - 0.1, b):
+            w.slab(s, s + 0.1, q.z0, q.z1, 0.06, "tan")
+        w.slab(a - 0.1, b + 0.1, q.z1, q.z1 + 0.1, 0.07, "tan")
+        w.slab(a - 0.14, b + 0.14, q.z0 - 0.08, q.z0, 0.09, "tan")
+
+
 def eave(w, gap=None):
     """The frieze and its row of small brackets."""
     w.slab(0, w.len, EAVE - 0.5, EAVE - 0.2, 0.03, "case")
@@ -115,7 +128,9 @@ def others(f):
     caps(w, rows(2.4, 7.6))
     eave(w)
     boards(f, (E1, N0), (E1, N1), rows(8.4))
-    w = boards(f, (E0, N0), (E1, N0), rows(2.2), [(CROSS[0] - E0, CROSS[1] - 0.1)])
+    wins = [*rows(2.2), win(1.6, 0.8, 39.75, 40.25), win(8.6, 0.8, 39.75, 40.25)]
+    w = boards(f, (E0, N0), (E1, N0), wins, [(CROSS[0] - E0, CROSS[1] - 0.1)], "white")
+    tan(w, wins)
     eave(w, (BAY[0][0] - E0, BAY[3][0] - E0))
 
 
@@ -124,12 +139,14 @@ def white(f):
     for a, b in zip(BAY, BAY[1:], strict=False):
         d = ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** 0.5
         front = d > 2
-        wins = [win(d / 2, 1.7 if front else 0.75, *z, (1, 2), front) for z in (UP, DOWN)]
+        spots = (d / 2 - 0.55, d / 2 + 0.55) if front else (d / 2,)
+        wins = [win(s, 0.72, *z, (1, 2)) for s in spots for z in ((44.72, 46.7), (41.25, 43.45))]
         fields = [(LOW, 40.45, "base")]
         for z0, z1, mat in ((40.45, 41.2, "ochre"), (41.2, 43.5, "white"), (43.5, 44.65, "ochre"),
                             (44.65, 46.7, "white"), (46.7, 47.7, "ochre")):  # fmt: skip
             fields.append((z0, z1, mat))
         w = clad(f, a, b, MATS, fields, wins)
+        tan(w, wins)
         for z in (40.45, 41.12, 43.5, 44.57, 46.72, 47.55):
             w.slab(0, d, z, z + 0.09, 0.04, "case")
         for s in (0, d - 0.1):
@@ -236,3 +253,7 @@ def build(m, p):
     for n, r, high in ((3.2, 1.0, 1.5), (5.0, 0.8, 1.1), (11.0, 0.9, 1.3), (12.8, 1.1, 1.7)):
         spot = f.at(0.4, n)
         garden.bush(m, spot, p.z(*spot), r, high)
+    with m.inferred():  # a cabinet of grey metal and a black bin on the lawn
+        c = f.at(-4.6, 3.4)
+        m.box(c, (1.0, 0.0), (0.45, 0.3), p.z(*c) - 0.1, p.z(*c) + 1.15, CABINET)
+        garden.bin_(m, f.at(-5.8, 5.0), p.z(*f.at(-5.8, 5.0)))
