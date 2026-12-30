@@ -8,7 +8,7 @@ from pathlib import Path
 import build as town
 import houses
 import looks
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
 
 ID = "s367_244"
@@ -26,11 +26,11 @@ def walk(m, p, h, wide):
     hit = ray.intersection(pave)
     if hit.is_empty:
         return
-    end = ray.project(hit.interpolate(0) if hit.geom_type == "LineString" else hit.representative_point())
-    print(ID, h.row["id"], "len", end, hit.geom_type)
-    strip = LineString([door, ray.interpolate(end + 0.6)]).buffer(wide / 2, cap_style="flat")
+    end = ray.interpolate(Point(door).distance(hit) + 0.6)  # the near side of the street
+    strip = LineString([door, end]).buffer(wide / 2, cap_style="flat")
     strip = strip.difference(unary_union([pave, *(Polygon(q).buffer(0) for q in h.fronts)]))
-    for g in getattr(strip.segmentize(0.8), "geoms", [strip.segmentize(0.8)]):
+    strip = strip.segmentize(0.8)  # it follows the ground
+    for g in getattr(strip, "geoms", [strip]):
         if g.area > 0.1:
             town.lay(m, g, RED, lambda x, y: p.z(x, y) + 0.025, p.up)
 

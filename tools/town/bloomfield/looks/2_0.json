@@ -2400,6 +2400,7 @@
    }
   ],
   "unverified": [
+   "trim",
    "door"
   ],
   "src": [
@@ -2552,6 +2553,7 @@
    }
   ],
   "unverified": [
+   "trim",
    "door",
    "window",
    "windows"
@@ -2648,8 +2650,10 @@
    }
   ],
   "unverified": [
+   "trim",
    "door",
-   "panes"
+   "panes",
+   "windows"
   ],
   "src": [
    "Bloomfield Green nomination 1977",
@@ -3079,12 +3083,39 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.52,
-    "wide": 11.0,
+    "at": 0.225,
+    "wide": 2.75,
     "high": 2.1,
     "back": 0.9,
     "roof": "shed",
-    "windows": 4
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.422,
+    "wide": 2.75,
+    "high": 2.1,
+    "back": 0.9,
+    "roof": "shed",
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.618,
+    "wide": 2.75,
+    "high": 2.1,
+    "back": 0.9,
+    "roof": "shed",
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.815,
+    "wide": 2.75,
+    "high": 2.1,
+    "back": 0.9,
+    "roof": "shed",
+    "windows": 1
    }
   ],
   "fences": [

@@ -1,9 +1,13 @@
-"""Seven houses between Monroe Place, Spruce Street and Beach Street: the kit's houses from their
+"""Eight houses between Monroe Place, Spruce Street and Beach Street: the kit's houses from their
 looks (looks/2_0.json), with what was seen in the street (October 2026 and views of 2025) and a look
 cannot say: clipped and big round bushes (BUSHES), a blue spruce and the two brown glass doors side
-by side in a closed porch (SPRUCE), a chimney of white stone (STONE). UNVERIFIED: the sizes and the
-exact places of the bushes, the spruce and the two doors."""
+by side in a closed porch (SPRUCE), a chimney of white stone (STONE), a row of cone evergreens and
+white lattice under the small porch (CONES, s438_152). The tree of the plan at RED, before
+1289161171, is made the red maple of the street note. UNVERIFIED: the sizes and the exact places of
+the bushes, the spruce and the two doors; the number, size and places of the cones (the aerial of
+2020 shows only a line of green there)."""
 
+import math
 from pathlib import Path
 
 import garden
@@ -21,9 +25,13 @@ BUSHES = {  # in the plan: east, north, radius, height
     "1289161175": [(396.0, 125.0, 1.1, 1.7), (403.4, 124.4, 1.2, 1.8)],
     "1289161141": [(401.2, 38.8, 1.9, 2.4), (398.2, 41.8, 0.9, 1.5)],
 }
-IDS = {SPRUCE, STONE, *BUSHES}
-NEEDLES = ("grass", "spruce_6f9096", "#6f9096")
-WHITE = ("fieldstone", "#d6d3ca")
+CONES = "s438_152"
+ROW = [(433.5, 146.4), (436.0, 145.6), (438.5, 144.8), (441.0, 144.0), (443.5, 143.2), (446.0, 142.4)]
+IDS = {SPRUCE, STONE, CONES, *BUSHES}
+RED = (350.3, 126.5)
+NEEDLES = looks.paint("#5b767a")
+GREEN = looks.paint("#3f5a3c")
+WHITE = ("fieldstone", "#ffffff")
 
 
 def twin_doors(h):
@@ -42,6 +50,9 @@ def twin_doors(h):
 
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
+    for t in p.d["trees"] if "RedMaple" in p.d["kinds"] else ():
+        if math.dist(t[:2], RED) < 1.0:
+            t[4] = p.d["kinds"].index("RedMaple")
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
             continue
@@ -56,6 +67,15 @@ def build(m, p):
         with m.inferred():
             for x, y, r, high in BUSHES.get(me, []):
                 garden.bush(m, (x, y), p.z(x, y) - 0.05, r, high)
+            if me == CONES:
+                from hand_stateyards_s import front, lattice
+
+                w, _ = front(h)
+                porch = known["porches"][0]
+                a, b = (w.len * porch["at"] + k * porch["wide"] / 2 for k in (-1, 1))
+                lattice(h, Wall(m, w.at(a, 0, 0)[:2], w.at(b, 0, 0)[:2], w.mats), porch["deep"])
+                for q in ROW:
+                    garden.cypress(m, q, p.z(*q) - 0.05, 0.7, 4.0, GREEN)
             if me == SPRUCE:
                 twin_doors(h)
                 at = (402.3, 72.3)
