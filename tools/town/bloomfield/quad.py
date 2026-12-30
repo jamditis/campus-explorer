@@ -260,9 +260,10 @@ def build_talbott(m, ground):
     for b in T_BANKS:
         bank(f, *b, ground)
     foot = [(-2.0, n) for n in (6.7, 5, 2, 0)]  # south of the terrace the bank ends at a wall
-    for (e, a), (_, b), za, zb in zip(foot, foot[1:], (41.98, 41.9, 41.75), (41.9, 41.75, 41.0),
-                                      strict=False):  # fmt: skip
-        f.face([(e, a, LOW), (e, b, LOW), (e, b, zb), (e, a, za)], STEP, (1, 0, 0))
+    with m.inferred():  # its material is a guess
+        for (e, a), (_, b), za, zb in zip(foot, foot[1:], (41.98, 41.9, 41.75), (41.9, 41.75, 41.0),
+                                          strict=False):  # fmt: skip
+            f.face([(e, a, LOW), (e, b, LOW), (e, b, zb), (e, a, za)], STEP, (1, 0, 0))
     sides(f, well(f, T_RAMP, 38.8, 1.0)[:2], ground)
 
 
