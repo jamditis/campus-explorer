@@ -62,19 +62,41 @@ def porch(h, k):
         n = max(1, round(math.dist(p, q) / 2.6))
         runs.append((s, p, q, [math.dist(p, q) * j / n for j in range(n + 1)], ()))
     for s, p, q, where, open_ in runs:
-        fore.bay(h, (at(*p), at(*q)), s, where, open_, floor, lambda *_: e, {"posts": k["posts"]})
+        fore.bay(
+            h,
+            (at(*p), at(*q)),
+            s,
+            where,
+            open_,
+            floor,
+            lambda *_: e,
+            {"posts": k["posts"], "rail": "wall"},
+        )
     for t, half in doors:
         fore.steps(h, at(S - i - t, D - i), front, half - 0.1)
 
 
 def bands(h):
-    """Two cream bands across the front gable, at its foot and under its peak."""
+    """Two dark green bands across the front gable, at its foot and under its peak."""
     p = h.main
     a, b = p.side(h.head)
-    w, slope = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), p.rise
+    green = h.mats | {"band": looks.paint("#38503f")}
+    w, slope = Wall(h.m, h.xy(*a), h.xy(*b), green), p.rise
     for z, high in ((p.low + 0.05, 0.22), (p.low + 2.75, 0.18)):
         d = max(0.0, (z + high - p.z(*a)) / slope)
-        w.slab(d, w.len - d, h.low + z, h.low + z + high, 0.05, "trim")
+        w.slab(d, w.len - d, h.low + z, h.low + z + high, 0.05, "band")
+
+
+def skylight(h, x=10.6, y=6.6):
+    """A small one on the left slope, behind the dormer (seen from above, December 2026)."""
+    for half, up, mat in ((0.4, 0.07, "trim"), (0.32, 0.09, "glass")):
+        ring = [
+            (x - half, y - half),
+            (x + half, y - half),
+            (x + half, y + half),
+            (x - half, y + half),
+        ]
+        h.face([(*q, h.main.z(*q) + up) for q in ring], mat)
 
 
 def build(m, p):
@@ -87,6 +109,10 @@ def build(m, p):
         with m.inferred():
             porch(h, IDS[b["id"]])
             bands(h)
+            skylight(h)
+            x, y = 8.8, 2.6  # a metal pipe on the right slope
+            z = h.low + h.main.z(x, y)
+            m.box(h.xy(x, y), h.u, (0.09, 0.09), z - 0.3, z + 1.8, looks.paint("#9a9e9f", "metal"))
         if h.doorway:  # the walk to its door, as for the kit's houses
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

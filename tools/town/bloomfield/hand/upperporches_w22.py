@@ -19,16 +19,15 @@ from shapely.geometry import Point, Polygon
 PANES, GABLE, STAIR, WIDE, STAR = "s-220_467", "s-273_450", "s-310_472", "s-287_422", "s-233_434"
 BOXES = ("s-207_412", "s-259_374", "s-227_362")  # the last under the window of the front wall
 WHITE = "#ece9e1"
+BOX = {"s-207_412": "#6d2527"}  # dark red, the others are of wood painted white
 # id: where it stands along the front, how wide and deep, from which height, how far to its roof
 UPPER = {
-    "s-277_441": {"at": 0.5, "wide": 5.6, "deep": 2.0, "z": 3.65, "tall": 2.85, "bays": 2,
+    "s-277_441": {"at": 0.5, "wide": 5.6, "deep": 2.0, "z": 3.65, "tall": 2.85, "bays": 1,
                   "posts": "pier", "arches": "trim", "rise": 0.7, "rail": "wall"},
     "s-258_478": {"at": 0.5, "wide": 5.4, "deep": 2.0, "z": 3.65, "tall": 2.8, "bays": 1,
                   "posts": "box", "arches": "trim", "rise": 0.55, "rail": True},
-    "s-262_469": {"at": 0.5, "wide": 7.0, "deep": 2.3, "z": 3.65, "tall": 2.8, "bays": 3,
+    "s-262_469": {"at": 0.32, "wide": 4.2, "deep": 2.3, "z": 3.65, "tall": 2.8, "bays": 2,
                   "posts": "round", "pairs": True, "rail": True},
-    "s-306_385": {"at": 0.64, "wide": 4.4, "deep": 2.0, "z": 3.4, "tall": 2.8, "bays": 2,
-                  "posts": "square", "rail": True},
 }  # fmt: skip
 IDS = (*UPPER, PANES, GABLE, STAIR, WIDE, STAR, *BOXES)
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
@@ -132,10 +131,10 @@ def diamonds(h, out, step=0.3, wide=0.028):
                 h.m.poly([w.at(t, z0 + z, out) for t, z in ring], h.mats["frame"])
 
 
-def flower_box(w, s0, s1, z):
+def flower_box(w, s0, s1, z, colour=WHITE):
     """A long box under a window whose sill lies at `z`, with leaves and red flowers."""
     v = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], w.mats | {
-        "box": looks.paint(WHITE, "wood"), "leaf": looks.paint("#4d6b35", "grass"),
+        "box": looks.paint(colour, "wood"), "leaf": looks.paint("#4d6b35", "grass"),
         "bloom": looks.paint("#c22f31", "grass")})  # fmt: skip
     z -= 0.16
     v.slab(s0, s1, z - 0.24, z, 0.3, "box", back=0.03)
@@ -160,15 +159,15 @@ def boxes(h):
     if h.row["id"] != BOXES[-1]:
         for side, w, s0, s1 in panes(h):
             if side == h.head:
-                flower_box(w, s0, s1, z)
+                flower_box(w, s0, s1, z, BOX.get(h.row["id"], WHITE))
         return
-    at, kind, more = next(q for q in sides.row_of(h.look, "front", 1) if q[1] == "picture")
+    at, kind, more = next(q for q in sides.row_of(h.look, "front", 1) if q[1] == "pair")
     w, s = wall_at(h, at)
     half = sides.size(kind, more)[0] / 2
     flower_box(w, s - half, s + half, z)
 
 
-def star(h, at=0.4, r=0.3):
+def star(h, at=0.6, r=0.3):
     """A star of five points between the door and the window."""
     w, s = wall_at(h, at)
     z, mat = h.low + h.base + 1.75, looks.paint("#5c4232", "metal")

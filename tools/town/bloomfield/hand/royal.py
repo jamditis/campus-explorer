@@ -172,7 +172,7 @@ MATS = {
     "white": looks.material("metal", "#dedbd2"),
     "red": looks.material("siding", "#805f70"),
     "board": looks.material("siding", "#c6c6c1"),
-    "black": looks.material("brick", "#565960"),
+    "black": looks.material("brick", "#545b66"),
     "brown": looks.material("brick", "#8c6252"),
     "navy": looks.material("siding", "#626d79"),
     "grey": looks.material("siding", "#c6c8c7"),
