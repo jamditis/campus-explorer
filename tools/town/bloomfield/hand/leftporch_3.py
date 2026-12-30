@@ -1,8 +1,8 @@
 """A house whose porch runs round its front left corner under one roof, as the scan and the aerial
-of 2020
-show it: the kit ends each porch at the corner. The kit's house from its look (looks/-4_-4.json),
-the porch
-drawn here in one piece with one flight of steps at the front doors. UNVERIFIED: posts, rails, steps."""  # noqa: E501
+of 2020 show it: the kit ends each porch at the corner. The kit's house from its look
+(looks/-4_-4.json), the porch drawn here in one piece with one flight of steps at the front door,
+and the bands of its gable. Its posts and the bands: seen in the street, view of 2024. UNVERIFIED:
+rails, steps, all sizes."""
 
 import math
 from pathlib import Path
@@ -10,14 +10,15 @@ from pathlib import Path
 import houses
 import looks
 import porches as fore
+from facade import Wall
 from shapely.geometry import Polygon
 
 # `wide`: how far the porch goes along the front from the corner; `deep` before the front wall,
 # `side` before
 # the side wall, `back` along it; the height of its eaves over the ground, what its roof rises
 # to the wall
-IDS = {"s-625_-514": {"wide": 6.65, "deep": 2.7, "side": 2.6, "back": 2.25, "low": 3.6, "rise": 0.6,
-                      "posts": "turned"}}  # fmt: skip
+IDS = {"s-625_-514": {"wide": 5.0, "deep": 2.7, "side": 2.6, "back": 2.25, "low": 3.6, "rise": 0.6,
+                      "posts": "square"}}  # fmt: skip
 EDGE, IN = 0.18, 0.25
 
 
@@ -66,6 +67,16 @@ def porch(h, k):
         fore.steps(h, at(S - i - t, D - i), front, half - 0.1)
 
 
+def bands(h):
+    """Two cream bands across the front gable, at its foot and under its peak."""
+    p = h.main
+    a, b = p.side(h.head)
+    w, slope = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), p.rise
+    for z, high in ((p.low + 0.05, 0.22), (p.low + 2.75, 0.18)):
+        d = max(0.0, (z + high - p.z(*a)) / slope)
+        w.slab(d, w.len - d, h.low + z, h.low + z + high, 0.05, "trim")
+
+
 def build(m, p):
     table = looks.table(Path(__file__).parent.parent)
     for b in (q for q in p.d["buildings"] if q["id"] in IDS):
@@ -75,6 +86,7 @@ def build(m, p):
         h.build(p.own.detail(Polygon(b["body"][0][0])))
         with m.inferred():
             porch(h, IDS[b["id"]])
+            bands(h)
         if h.doorway:  # the walk to its door, as for the kit's houses
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

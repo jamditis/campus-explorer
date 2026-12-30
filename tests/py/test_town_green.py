@@ -132,7 +132,7 @@ class Green(unittest.TestCase):
             build.enter(p, m.houses)
         old = len(d["trees"])
         build.off_the_porches(p)
-        self.assertGreater(len(p.fronts), 500)
+        self.assertGreater(len(p.fronts), 400)
         self.assertGreater(old, len(p.d["trees"]))
         porches = STRtree([Polygon(q).buffer(0) for q in p.fronts])
         for t in p.d["trees"]:

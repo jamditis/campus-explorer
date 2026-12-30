@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import furniture
+import glenridge
 import mesh
 import props
 import sixcorners
@@ -98,6 +99,14 @@ BEACONS = [
 SEEN = [
     ("sign_school", (-67.5, 238.5), 282),  # Park Avenue at State Street
     ("sign_hump", (-103.0, 243.5), 282),
+    # the crossing before Glen Ridge station: flashing signs at both ends, posts beside it
+    ("sign_crossing_lamps", (-600.4, 401.4), 225),
+    ("sign_crossing_lamps", (-594.0, 387.8), 45),
+    *(
+        ("post_flex", at, 45)
+        for at in ((-601.6, 400.2), (-604.8, 397.0), (-589.6, 392.2), (-592.8, 389.0))
+    ),
+    ("lamp_double", (-606.4, 395.4), 45),  # at the corner of Darwin Place
 ]
 STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
@@ -297,6 +306,7 @@ def build(m, p, streets):
         ("green", lambda: green(x)),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
+        ("Glen Ridge station", lambda: glenridge.plant(p)),
         ("bus stops", s.stops),
         ("flashing lights", lambda: beacons(x, m)),
         ("corner signs", s.corner_signs),

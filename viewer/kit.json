@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1216644,
- "sha256": "863a9a0cb8f320a440077662d36ea437a49509bfa881e739cd9451956991534c",
+ "bytes": 1248908,
+ "sha256": "479d43eeadee1615ef62aef2410e1c8abd14a1da916fb1d7d721bf6ad70e8c15",
  "kinds": {
   "arborvitae": {
    "reach": 260,
@@ -443,6 +443,29 @@
     ]
    }
   },
+  "lamp_double": {
+   "reach": 420,
+   "tris": [
+    580,
+    284,
+    72
+   ],
+   "solid": [
+    -0.17,
+    -0.17,
+    0.17,
+    0.17,
+    8.4
+   ],
+   "lamp": {
+    "glass": "lens",
+    "at": [
+     0,
+     8,
+     0
+    ]
+   }
+  },
   "lamp_goose": {
    "reach": 380,
    "tris": [
@@ -603,6 +626,21 @@
     0.7
    ]
   },
+  "post_flex": {
+   "reach": 120,
+   "tris": [
+    130,
+    86,
+    16
+   ],
+   "solid": [
+    -0.05,
+    -0.05,
+    0.05,
+    0.05,
+    1
+   ]
+  },
   "shelter_bus": {
    "reach": 280,
    "tris": [
@@ -685,6 +723,21 @@
     0.05,
     0.05,
     3.2
+   ]
+  },
+  "sign_crossing_lamps": {
+   "reach": 200,
+   "tris": [
+    343,
+    209,
+    64
+   ],
+   "solid": [
+    -0.05,
+    -0.05,
+    0.05,
+    0.05,
+    3.9
    ]
   },
   "sign_hump": {

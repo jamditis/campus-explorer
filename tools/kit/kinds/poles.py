@@ -322,6 +322,21 @@ def lamp_cobra(s, lod):
         lamp_arm(s, 2.4, 0.62, lod)
 
 
+@prop("lamp_double", most=(1500, 380, 80), solid=(-0.17, -0.17, 0.17, 0.17, 8.4), reach=420)
+def lamp_double(s, lod):
+    """A tall black street lamp with a curved arm to each side, as at the corner of Darwin Place and
+    Ridgewood Avenue. UNVERIFIED: its sizes."""
+    n = (14, 8, 4)[lod]
+    turned(s, [(0.13, 0), (0.13, 0.5), (0.085, 0.75), (0.055, 8.0)], BLACK, n)
+    for k in (0, 180):
+        with s.move(0, 0, 7.6, turn=k):
+            path = [(0, 0, 0), (0.12, 0, 0.45), (0.55, 0, 0.78), (1.1, 0, 0.72), (1.45, 0, 0.5)]
+            path = path if lod < 2 else [path[0], path[2], path[4]]
+            rod(s, path, 0.03, BLACK, (8, 5, 3)[lod], caps=False)
+            with s.move(1.4, 0, 0.45):
+                led_head(s, lod)
+
+
 @prop("utility_pole", most=WIRE_SIZES, solid=(-0.16, -0.16, 0.16, 0.16, 11.9), reach=420)
 def utility_pole(s, lod):
     """A wood pole of 11.9 m out of the ground with one 2.44 m crossarm: the usual 45 ft

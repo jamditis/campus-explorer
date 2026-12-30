@@ -457,6 +457,50 @@ def walker(lod, y, z, h):
     return [[(y + p * h, z + q * h) for p, q in o] for o in polys]
 
 
+@prop("sign_crossing_lamps", most=(1100, 300, 70), solid=(*POST, 3.9), reach=200)
+def sign_crossing_lamps(s, lod):
+    """A flashing walk crossing: the walker and the arrow of sign_crossing on a black post, a bar
+    with two yellow lamps between them (shown lit) and a small solar panel on top, as before Glen
+    Ridge station in 2026. UNVERIFIED: its sizes."""
+    lime, black, z = "#bfd730", "#1e2022", 6 * 12 * INCH
+    edge = (0.5 * INCH, 0.625 * INCH, BLACK)
+    s.box((-0.035, 0, 1.9), (0.06, 0.06, 3.8), "paint", black)
+    pointer = arrow((0.14, z + 9.4 * INCH), (-0.14, z + 2.4 * INCH), 1.7 * INCH, 4.6 * INCH)
+    face(s, lod, sheet(24 * INCH, 12 * INCH, 1.5 * INCH, lod, z=z), lime,
+         [(pointer, BLACK, False)], edge)  # fmt: skip
+    bar = z + 12 * INCH + 0.09
+    s.box((0.025, 0, bar), (0.06, 0.61, 0.11), "paint", black)
+    for y in (-0.19, 0.19):
+        s.poly([(0.058, y + a * 0.09, bar + b * 0.035)
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "paint", "#ffd75e")  # fmt: skip
+    half = 15 * INCH * math.sqrt(2)
+    mid = bar + 0.08 + half
+    half -= 0.012 if lod == 2 else 0
+    o = [(0, mid - half, 0.045), (half, mid, 0.045), (0, mid + half, 0.045), (-half, mid, 0.045)]
+    if lod == 2:
+        man = [([rect(-0.1, mid - 0.27, 0.1, mid + 0.27)], mix(lime, BLACK, 0.6), False)]
+    else:
+        man = [(walker(lod, 0, mid - 0.275, 0.55), BLACK, False)]
+    face(s, lod, bend(o, (4, 2, 0)[lod], True), lime, man, edge)
+    with s.move(-0.035, 0, 3.86, pitch=-35):
+        s.box((0, 0, 0), (0.34, 0.42, 0.03), "paint", "#1b2a44")
+
+
+@prop("post_flex", most=(300, 90, 24), solid=(-0.05, -0.05, 0.05, 0.05, 1.0), reach=120)
+def post_flex(s, lod):
+    """A flexible post beside a crossing, orange with two white bands, a metre high. UNVERIFIED: its
+    height."""
+    n = (12, 8, 4)[lod]
+    rows = [(0.0, "#ee6a24"), (0.55, "#f2f1ec"), (0.67, "#ee6a24"), (0.78, "#f2f1ec"),
+            (0.9, "#ee6a24"), (1.0, None)]  # fmt: skip
+    if lod == 2:
+        rows = [(0.0, "#ee6a24"), (0.55, "#f0a98a"), (1.0, None)]
+    around = lambda z: [(0.04 * math.cos(2 * math.pi * k / n), 0.04 * math.sin(2 * math.pi * k / n), z)  # noqa: E731, E501
+                        for k in range(n)]  # fmt: skip
+    for (a, ink), (b, _) in zip(rows, rows[1:], strict=False):
+        s.loft([around(a), around(b)], "paint", ink, caps=(False, b == 1.0 and lod < 2))
+
+
 @prop("sign_crossing", most=SMALL, solid=(*POST, 3.2), reach=160)
 def sign_crossing(s, lod):
     """A walk crossing: W11-2, a diamond 30 inches on its side in fluorescent yellow-green, over the
