@@ -5,7 +5,8 @@ cone-shaped bushes at the steps of a porch and a wooden deck behind the house, a
 black fire stair in the inner corner of a wing, a red awning over the way into a closed porch, a low
 wing in colours of its own, a white roof on a back part, a dark edge round the flat roof of a porch
 with white posts, a small window that stands on its corner. Seen in the street, view of 2025 and
-October 2026, and from above, December 2026; the place of the two bushes from the aerial of 2020.
+October 2026, and from above in Google Earth, by eye, December 2026;
+the place of the two bushes from the aerial of 2020.
 UNVERIFIED: all sizes, where the evergreen stands."""
 
 import math

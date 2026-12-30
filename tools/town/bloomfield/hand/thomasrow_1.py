@@ -2,7 +2,8 @@
 the plan and two in another; here each is a house of its own, with its own colours.
 
 Walls, trims, front windows and doors, porches, stoops and chimneys were seen in the street (views
-of 2020 and October 2026), the roofs' colours from above (December 2026). Places and heights are
+of 2020 and October 2026), the roofs' colours from above
+(Google Earth, by eye, December 2026). Places and heights are
 from the 2023 scan and the 2020 aerial. UNVERIFIED: the windows at the sides and behind, how far the
 creeper climbs, and all sizes of what the scan does not show."""
 

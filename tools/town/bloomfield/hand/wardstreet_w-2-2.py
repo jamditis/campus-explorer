@@ -3,7 +3,8 @@ each the kit's block as its look says it (looks/-2_-2.json), with what a look ca
 the street, October 2026: the stone lozenge and squares in the stepped parapets, the stair tower
 set back at the right end of the taller shop, its brick chimney, the advertising board on its
 frame, the slanted bands of ribbed siding over the station shop's glass with stripes on its sign.
-Seen from above, December 2026, and on the 2020 aerial: the machines on the roofs.
+Seen from above in Google Earth, by eye, December 2026, and on the 2020 aerial: the
+machines on the roofs.
 UNVERIFIED: the size of the lift box and of the chimney, how far the tower lies back, how the
 board's frame is made, how steep the slanted bands are. The signs say what the house
 is, not its name."""

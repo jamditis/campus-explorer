@@ -5,8 +5,9 @@ of a double porch; an upper floor that stands out a little; a wide eave; white l
 porch; a striped awning as the roof of a porch; the wires of a chain fence;
 evergreens and clipped trees before a front; shutters at an attic window; a gable with a clipped
 top; a low wing at a side; letter boxes; posts under two small roofs. Seen in the
-street, view of 2024. And what stands on their roofs or behind them, seen from above, December
-2026: roofs of two colours, pipes, skylights, chimneys of another brick, a pergola, a canopy.
+street, view of 2024. And what stands on their roofs or behind them, seen from above in
+Google Earth, by eye, December 2026: roofs of two colours, pipes, skylights, chimneys of another
+brick, a pergola, a canopy.
 UNVERIFIED: all sizes, how much of the gable is clipped, the awning's second colour, and where each
 plant, pipe and skylight stands."""
 

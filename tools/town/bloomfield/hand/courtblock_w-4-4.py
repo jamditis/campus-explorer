@@ -3,8 +3,9 @@
 fences beside its car park, and the gravel beds at the walk with their low grasses. Seen in the
 street, October 2026, with the way in at the middle of the court's back wall under a pitched canopy,
 two side doors under small hoods, grey panels under the middle windows and a low white fence; its
-white roof and the four roof houses each with a low lean-to of glass: seen from above, December
-2026; the bushes in the court, the car park's edges and the walk: aerial of 2020. UNVERIFIED: all
+white roof and the four roof houses each with a low lean-to of glass: seen from above in Google
+Earth, by eye, December 2026; the bushes in the court, the car park's edges and the walk: aerial
+of 2020. UNVERIFIED: all
 sizes, where the beds, the side doors and the low fence lie, how long the two canopies are."""
 
 import math

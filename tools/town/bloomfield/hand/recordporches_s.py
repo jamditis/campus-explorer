@@ -7,7 +7,7 @@ apart and rafter ends, lattice between paired posts, shutters beside an arched a
 of red brick, a gambrel's shed dormer as wide as the house, a painted band between two floors, an
 open porch between two houses.
 Sources: Glen Ridge nomination, 1978-80; seen in the street, 2020 to 2026;
-seen from above, 2026.
+seen from above in Google Earth, by eye, December 2026.
 Two outlines of the plan hold two houses each (`TWO`): their looks say `split`.
 UNVERIFIED: the sizes of all, and where these sources are silent."""
 

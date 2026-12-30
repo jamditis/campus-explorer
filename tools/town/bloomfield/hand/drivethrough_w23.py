@@ -1,7 +1,8 @@
 """The passage part of the large new block of flats beside its parking deck: an open way for cars,
 two storeys high, with a pier between its two lanes and a curved green sign over the right one; over
 it three rows of windows in plum-red sheets and one in pale boards (seen in the street, October
-2026; the roof and its machines seen from above). Outline and height are the laser scan's, the
+2026; the roof and its machines seen from above in
+Google Earth, by eye). Outline and height are the laser scan's, the
 floors those of its neighbour (avalon.py). The plum sheets turn the corner toward the parking deck
 (frames of 2018); at the other end a strip of pale boards with pairs of windows stands a little
 forward. UNVERIFIED: the back, how wide that strip is, how far the plum goes round the corner, what

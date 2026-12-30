@@ -110,7 +110,7 @@ def checker(h, w, step=0.32):
 
 
 def skylight(h, x=10.6, y=6.6):
-    """A small one on the left slope, behind the dormer (seen from above, December 2026)."""
+    """A small one on the left slope, behind the dormer (seen in Google Earth, December 2026)."""
     for half, up, mat in ((0.4, 0.07, "trim"), (0.32, 0.09, "glass")):
         ring = [
             (x - half, y - half),
