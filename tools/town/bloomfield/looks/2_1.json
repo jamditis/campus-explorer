@@ -973,6 +973,17 @@
     "roof": "shed",
     "windows": 2
    }
+  ],
+  "chimneys": [
+   [
+    5.6,
+    5.7,
+    11.3,
+    [
+     "brick",
+     "#6e5244"
+    ]
+   ]
   ]
  },
  "s335_282": {
@@ -1102,9 +1113,6 @@
   ],
   "base_high": 0.95,
   "rail": "#d3d4cf",
-  "unverified": [
-   "chimneys"
-  ],
   "roof": "#86766a",
   "dormers": [
    {
@@ -2289,7 +2297,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#494c51",
   "fences": [
@@ -2307,7 +2316,11 @@
    [
     0.8,
     5.0,
-    8.2
+    8.2,
+    [
+     "brick",
+     "#dedbd3"
+    ]
    ]
   ]
  },
@@ -3234,7 +3247,11 @@
    [
     4.75,
     0.75,
-    9.7
+    9.7,
+    [
+     "brick",
+     "#e4e1da"
+    ]
    ]
   ],
   "storeys": 2,
@@ -3392,7 +3409,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#5d6a5c",
   "rail": "#4b4d4e",
@@ -3406,9 +3424,6 @@
     "back": 0.8,
     "windows": 1
    }
-  ],
-  "unverified": [
-   "windows.left"
   ]
  },
  "s408_229": {
@@ -3754,7 +3769,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
    "seen in the street, October 2026",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#a3adb5",
   "rail": "#25282a",
@@ -3766,12 +3782,12 @@
    [
     3.75,
     6.75,
-    8.9
+    8.9,
+    [
+     "brick",
+     "#cfc8ba"
+    ]
    ]
-  ],
-  "unverified": [
-   "windows.left",
-   "windows.right"
   ]
  },
  "s405_259": {
@@ -4684,7 +4700,11 @@
    [
     8.5,
     9.0,
-    10.3
+    10.3,
+    [
+     "brick",
+     "#968c7e"
+    ]
    ]
   ],
   "storeys": 2,
@@ -4833,14 +4853,10 @@
   "shut": false,
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ],
-  "wings": true,
-  "unverified": [
-   "windows.left",
-   "windows.right",
-   "windows.back"
-  ]
+  "wings": true
  },
  "s445_317": {
   "front": "n",
@@ -5062,7 +5078,8 @@
   "src": [
    "seen in the street, view of 2025",
    "seen in the street, view of 2024",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#75615a",
   "bargeboard": true,
@@ -5071,12 +5088,12 @@
    [
     10,
     3.9,
-    12.7
+    12.7,
+    [
+     "brick",
+     "#6e5244"
+    ]
    ]
-  ],
-  "unverified": [
-   "windows.left",
-   "windows.back"
   ]
  },
  "s465_316": {
@@ -5105,7 +5122,11 @@
    [
     7.75,
     2.75,
-    11.9
+    11.9,
+    [
+     "brick",
+     "#4b4340"
+    ]
    ]
   ],
   "storeys": 2,
@@ -5319,12 +5340,11 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ],
   "rail": "#25272a",
   "unverified": [
-   "windows.left",
-   "windows.front.1",
    "porches"
   ]
  },

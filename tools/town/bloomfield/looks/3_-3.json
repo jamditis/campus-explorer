@@ -196,7 +196,6 @@
   "unverified": [
    "parts",
    "base_high",
-   "chimneys",
    "dormers",
    "windows",
    "wall",
@@ -899,7 +898,6 @@
    "year",
    "returns",
    "panes",
-   "chimneys",
    "windows",
    "fences"
   ],

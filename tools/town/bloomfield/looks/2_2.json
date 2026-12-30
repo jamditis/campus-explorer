@@ -924,7 +924,6 @@
    "porches",
    "trim",
    "form",
-   "chimneys",
    "windows"
   ],
   "panes": [
@@ -1394,7 +1393,11 @@
    [
     5.6,
     5.4,
-    10.4
+    10.4,
+    [
+     "brick",
+     "#7d6c60"
+    ]
    ]
   ],
   "trim": "#f4f2ec",
@@ -1483,7 +1486,8 @@
   "src": [
    "seen in the street, view of 2025",
    "seen in the street, October 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#6b757e"
  },
@@ -1663,7 +1667,11 @@
    [
     8.6,
     3.0,
-    9.4
+    9.4,
+    [
+     "brick",
+     "#4d4542"
+    ]
    ]
   ],
   "door": "#f0eee8",
@@ -1726,7 +1734,8 @@
   "src": [
    "seen in the street, view of 2025",
    "seen in the street, October 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ],
   "fences": [
    {
@@ -2732,7 +2741,6 @@
    "#d6c8a6"
   ],
   "unverified": [
-   "chimneys",
    "window",
    "windows"
   ],
@@ -3028,7 +3036,11 @@
    [
     6,
     4.2,
-    9.9
+    9.9,
+    [
+     "brick",
+     "#54423c"
+    ]
    ]
   ],
   "door": "#2e2621",
@@ -3096,7 +3108,8 @@
   "roof": "#66676a",
   "src": [
    "seen in the street, October 2026",
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "chimney colour from the street and air notes"
   ]
  },
  "s460_464": {
@@ -3159,7 +3172,11 @@
    [
     4.5,
     7.4,
-    9.6
+    9.6,
+    [
+     "brick",
+     "#544640"
+    ]
    ]
   ],
   "window": "tall",
@@ -3245,7 +3262,8 @@
   "roof": "#545558",
   "src": [
    "seen in the street, October 2026",
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "chimney colour from the street and air notes"
   ],
   "rail": "#26282a"
  },
@@ -3505,12 +3523,17 @@
    [
     7.0,
     3.5,
-    11.7
+    11.7,
+    [
+     "brick",
+     "#8f8b85"
+    ]
    ]
   ],
   "src": [
    "seen in the street, view of 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ]
  },
  "s356_475": {

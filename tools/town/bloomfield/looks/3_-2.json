@@ -249,7 +249,11 @@
    [
     4.3,
     6.75,
-    7.8
+    7.8,
+    [
+     "brick",
+     "#4d4542"
+    ]
    ]
   ],
   "porches": [
@@ -350,7 +354,8 @@
   ],
   "src": [
    "seen in the street, view of 2018",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ]
  },
  "s559_-258": {
@@ -550,13 +555,18 @@
    [
     4.25,
     9.6,
-    8.9
+    8.9,
+    [
+     "brick",
+     "#543a32"
+    ]
    ]
   ],
   "frame": "#efede6",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ]
  },
  "s526_-214": {

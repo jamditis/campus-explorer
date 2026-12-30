@@ -87,14 +87,6 @@
     "steps": false
    }
   ],
-  "unverified": [
-   "windows.left",
-   "windows.back",
-   "windows.right.1",
-   "windows.right.2",
-   "dormers.back",
-   "chimneys"
-  ],
   "front": "w",
   "panes": [
    1,
@@ -146,12 +138,17 @@
    [
     9.61,
     4.43,
-    10.6
+    10.6,
+    [
+     "brick",
+     "#7d6c60"
+    ]
    ]
   ],
   "src": [
    "seen in the street, October 2026",
-   "laser scan of 2023 (roof)"
+   "laser scan of 2023 (roof)",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#4a4c4e",
   "fences": [
@@ -381,7 +378,6 @@
   "unverified": [
    "panes",
    "returns",
-   "chimneys",
    "dormers"
   ],
   "front": "e",
@@ -544,7 +540,11 @@
    [
     7,
     4,
-    9.1
+    9.1,
+    [
+     "brick",
+     "#dcd9d2"
+    ]
    ]
   ],
   "dormers": [
@@ -572,7 +572,8 @@
    "seen in the street, view of 2026",
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street, October 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ],
   "shutters": "#f0eee8",
   "rail": "#26282a"
@@ -807,7 +808,6 @@
   ],
   "unverified": [
    "returns",
-   "chimneys",
    "dormers",
    "windows"
   ],
@@ -2036,7 +2036,11 @@
    [
     17.75,
     2.9,
-    9.0
+    9.0,
+    [
+     "brick",
+     "#5b524c"
+    ]
    ]
   ],
   "dormers": [
@@ -2073,7 +2077,8 @@
   ],
   "src": [
    "seen in the street, October 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "chimney colour from the street and air notes"
   ],
   "rail": "#7a4a36"
  },
@@ -2670,10 +2675,6 @@
    "#e9e7e0"
   ],
   "unverified": [
-   "windows.front.1",
-   "windows.left",
-   "windows.right",
-   "windows.back",
    "panes",
    "parts"
   ],
@@ -2891,7 +2892,11 @@
    [
     6.7,
     6.75,
-    9.0
+    9.0,
+    [
+     "brick",
+     "#a07a5c"
+    ]
    ]
   ],
   "roof": "#5d5b59",
@@ -2911,7 +2916,8 @@
   "src": [
    "seen in the street, October 2026",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "laser scan of 2023 (roof)"
+   "laser scan of 2023 (roof)",
+   "chimney colour from the street and air notes"
   ],
   "wings": true
  },
@@ -3003,10 +3009,6 @@
   ],
   "unverified": [
    "parts",
-   "windows.left",
-   "windows.right",
-   "windows.back",
-   "chimneys",
    "roof"
   ],
   "front": "w",
@@ -3051,12 +3053,17 @@
    [
     5.42,
     5.07,
-    10.2
+    10.2,
+    [
+     "brick",
+     "#4d4542"
+    ]
    ]
   ],
   "src": [
    "seen in the street, October 2026",
-   "laser scan of 2023 (roof)"
+   "laser scan of 2023 (roof)",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#80847f",
   "bays": [
@@ -3236,11 +3243,7 @@
    }
   ],
   "unverified": [
-   "walls.left",
-   "base",
-   "windows.left",
-   "windows.right",
-   "windows.back"
+   "base"
   ],
   "front": "w",
   "dormers": [],
@@ -3259,7 +3262,11 @@
    [
     8.5,
     9.4,
-    9.8
+    9.8,
+    [
+     "brick",
+     "#9a9084"
+    ]
    ]
   ],
   "walls": {
@@ -3282,7 +3289,8 @@
   },
   "src": [
    "seen in the street, October 2026",
-   "laser scan of 2023 (roof)"
+   "laser scan of 2023 (roof)",
+   "chimney colour from the street and air notes"
   ],
   "roof": "#665d54",
   "base_high": 1.5,
