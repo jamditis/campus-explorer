@@ -1260,11 +1260,12 @@
  },
  "1289132278": {
   "unverified": [
-   "wall",
+   "trim",
    "door",
    "chimneys",
    "panes",
-   "windows"
+   "windows",
+   "the number of windows in the dormer"
   ],
   "front": "n",
   "parts": [
@@ -1373,12 +1374,19 @@
   "porches": [
    {
     "kind": "open",
-    "wide": 2.8,
-    "deep": 1.8,
-    "posts": "round",
-    "roof": "gable",
+    "wide": 7.4,
+    "deep": 2.1,
+    "posts": "pier",
+    "roof": "shed",
     "rail": false,
-    "at": 0.481
+    "at": 0.5,
+    "colors": {
+     "roof": "#453d38",
+     "pier": [
+      "stucco",
+      "#bba47f"
+     ]
+    }
    }
   ],
   "panes": [
@@ -1389,27 +1397,18 @@
   ],
   "wall": [
    "siding",
-   "#e4e2da"
+   "#c2ab86"
   ],
   "door": "#5a2a26",
   "dormers": [
    {
     "side": "front",
-    "at": 0.3,
-    "wide": 2.9,
+    "at": 0.5,
+    "wide": 6.9,
     "high": 2.25,
-    "back": 0.6,
+    "back": 0.3,
     "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "front",
-    "at": 0.7,
-    "wide": 2.9,
-    "high": 2.25,
-    "back": 0.6,
-    "roof": "shed",
-    "windows": 2
+    "windows": 4
    },
    {
     "side": "back",
@@ -1422,7 +1421,15 @@
    }
   ],
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, view of 2026"
+  ],
+  "roof": "#6a5140",
+  "shutters": "#6b2c2b",
+  "trim": "#e9e2d0",
+  "pier": [
+   "stucco",
+   "#bba47f"
   ]
  },
  "1288467574": {

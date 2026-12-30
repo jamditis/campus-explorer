@@ -2722,7 +2722,7 @@
   ],
   "storeys": 2,
   "wall": [
-   "brick",
+   "siding",
    "#e9e7e0"
   ],
   "trim": "#ece8dc",
@@ -2745,18 +2745,23 @@
   "roof": "#6f5145",
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, view of 2013"
+   "seen in the street, view of 2013",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "chimneys",
    "door",
-   "dormers",
    "panes",
-   "parts",
    "porches",
    "trim",
    "windows"
-  ]
+  ],
+  "walls": {
+   "left": [
+    "brick",
+    "#8d4c3f"
+   ]
+  },
+  "heads": "none"
  },
  "s283_258": {
   "front": "s",

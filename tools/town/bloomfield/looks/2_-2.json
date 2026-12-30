@@ -32,13 +32,6 @@
   ],
   "parapet": 0.8,
   "sill": "#dbd2bb",
-  "bands": [
-   {
-    "z": 1.35,
-    "color": "#dbd2bb",
-    "high": 0.28
-   }
-  ],
   "cornices": [
    {
     "kind": "corbel",
@@ -286,9 +279,9 @@
   "pilasters": [
    {
     "at": [
-     0.216
+     0.22
     ],
-    "wide": 9.2,
+    "wide": 9.4,
     "out": 0.07,
     "from": 0,
     "to": 1.35,
@@ -302,9 +295,9 @@
    },
    {
     "at": [
-     0.784
+     0.78
     ],
-    "wide": 9.2,
+    "wide": 9.4,
     "out": 0.07,
     "from": 0,
     "to": 1.35,
@@ -350,6 +343,39 @@
      "left",
      "right",
      "back"
+    ]
+   },
+   {
+    "at": [
+     0.22,
+     0.78
+    ],
+    "wide": 9.4,
+    "out": 0.09,
+    "from": 1.35,
+    "to": 1.63,
+    "wall": [
+     "concrete",
+     "#dbd2bb"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.5
+    ],
+    "wide": 2.6,
+    "out": 0.07,
+    "from": 0,
+    "to": 0.1,
+    "wall": [
+     "concrete",
+     "#b3aea2"
+    ],
+    "sides": [
+     "front"
     ]
    }
   ]

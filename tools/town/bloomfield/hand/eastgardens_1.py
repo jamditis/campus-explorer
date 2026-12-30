@@ -1,6 +1,7 @@
-"""What stands before ten buildings of Park Place, Monroe Place, Elm Street and Church Street East
-and a look cannot say: clipped bushes, cones and hedges, a flagpole, a flower box, a big shrub in
-its autumn colours; on one apartment house the pale diamond in the raised parapet. The seven
+"""What stands before twelve buildings of Park Place, Monroe Place, Elm Street, Church Street East,
+Beach Street and New Street and a look cannot say: clipped bushes, cones and hedges, a flagpole, a
+flower box, a big shrub in its autumn colours, a small fountain; on one apartment house the pale
+diamond in the raised parapet, on another the paired windows of its half basement. The seven
 houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json). Seen in the street,
 October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the sizes, how many
 bushes, and how far they stand from the walls."""
@@ -13,6 +14,7 @@ import garden
 import houses
 import looks
 from facade import Wall
+from greenkit import GLASS
 from shapely.geometry import Point
 
 IDS = {
@@ -32,6 +34,8 @@ AT = {
     "1202455754": ((151.4, 42.54), (-0.093, -0.996)),
     "1289132258": ((127.39, 15.07), (0.09, 0.996)),
     "1289161159": ((111.75, 90.86), (-0.996, 0.089)),
+    "1289161168": ((265.3, 129.45), (0.083, 0.997)),
+    "s398_513": ((397.66, 507.9), (-0.108, -0.994)),
 }
 # (metres right of the front's middle, seen from the street; metres before it), radius, height
 BUSHES = {
@@ -40,10 +44,12 @@ BUSHES = {
     "s265_211": [((-2.6, 2.4), 1.1, 1.6)],
     "s201_221": [((-0.9, 3.0), 1.3, 2.2), ((4.4, 3.0), 1.3, 2.2)],
     "1202455754": [((x, 1.1), 0.5, 0.85) for x in (-4.7, -3.3, 3.3, 4.7)],
+    "1289161168": [((x, 1.0), 0.55, 0.95) for x in (-4.6, -3.2, -1.8, 1.8, 3.2, 4.6)],
 }  # fmt: skip
 CONES = {
     "s209_287": [((-4.5, 1.2), 0.6, 2.9), ((-1.2, 1.2), 0.6, 2.9)],
     "1289132258": [((-2.0, 1.1), 0.55, 2.3), ((2.0, 1.1), 0.55, 2.3)],
+    "s398_513": [((-7.3, 1.4), 0.75, 5.0), ((-5.9, 1.7), 0.75, 4.6)],
 }
 HEDGES = {  # from, to, metres before the wall, height
     "s283_207": [(-4.5, -1.4, 0.9, 0.75), (1.4, 4.5, 0.9, 0.75)],
@@ -84,6 +90,28 @@ def diamond(m, top):
            PALE)  # fmt: skip
 
 
+def fountain(m, at, z):
+    """A small white one: a basin, a stem, a bowl."""
+    for r, z0, z1 in ((0.6, -0.1, 0.35), (0.12, 0.35, 0.85), (0.34, 0.85, 0.97)):
+        ring = [(at[0] + r * math.cos(math.tau * k / 12), at[1] + r * math.sin(math.tau * k / 12))
+                for k in range(12)]  # fmt: skip
+        m.prism(ring, z + z0, z + z1, PALE if r < 0.2 else WHITE)
+
+
+def cellar(m, b, known):
+    """The paired windows of the half basement, just over the lawn, under the first floor."""
+    w = Wall(m, (139.0, 14.02), (115.78, 16.12), {})
+    for at, kind, _ in known["windows"]["front"]["1"]:
+        if kind == "pair":
+            s, z = at * w.len, b["low"]
+            m.poly([w.at(s + i, z + j, 0.02) for i, j in ((-0.95, 0.3), (0.95, 0.3), (0.95, 1.15),
+                                                          (-0.95, 1.15))], WHITE)  # fmt: skip
+            for i in (-0.86, 0.04):
+                m.poly([w.at(s + i + k, z + j, 0.035) for k, j in ((0, 0.38), (0.82, 0.38),
+                                                                  (0.82, 1.07), (0, 1.07))],
+                       GLASS)  # fmt: skip
+
+
 def house(m, p, b, known, year, road):
     """The kit's house as its look says it."""
     b = looks.shaped(b, known, year)
@@ -122,5 +150,10 @@ def build(m, p):
                                ((1.9, 14.5), 1.1, 1.8)):  # fmt: skip
                 at = spot("1289161159", *q)
                 garden.bush(m, at, p.z(*at) - 0.1, r, high, AUTUMN)
+        if "s398_513" in here:
+            at = spot("s398_513", 2.6, 3.8)
+            fountain(m, at, p.z(*at))
+        if "1289132258" in here:
+            cellar(m, here["1289132258"], table["1289132258"])
         if FLATS in here:
             diamond(m, here[FLATS]["body"][0][1])

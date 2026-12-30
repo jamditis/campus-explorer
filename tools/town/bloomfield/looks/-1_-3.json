@@ -229,10 +229,13 @@
  "786603411": {
   "unverified": [
    "roof",
-   "shops",
    "panes",
+   "shops.doors",
    "the door itself (only its frame was seen)",
-   "whether the window groups stand out"
+   "whether the window groups stand out",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "brick",
@@ -378,7 +381,9 @@
    "door",
    "frame",
    "roof",
-   "shops"
+   "shops.doors",
+   "wall",
+   "windows.back"
   ],
   "top": 5.0,
   "wall": [
@@ -480,10 +485,9 @@
    "roof",
    "door",
    "frame",
-   "back",
-   "the left side",
-   "the outline of the front (steps in it)",
-   "the right half's shop windows"
+   "windows.back",
+   "windows.left",
+   "the outline of the front (a step between its two blocks)"
   ],
   "wall": [
    "stucco",
@@ -548,21 +552,21 @@
     ],
     "recess": 1.2,
     "sill": 0.5,
-    "pane": 2.3
+    "pane": 1.75
    },
    {
     "from": 0.51,
     "to": 0.735,
     "doors": [],
     "sill": 0.5,
-    "pane": 2.4
+    "pane": 1.9
    },
    {
     "from": 0.735,
     "to": 0.96,
     "doors": [],
     "sill": 0.5,
-    "pane": 2.4
+    "pane": 1.9
    }
   ],
   "cornices": [
@@ -2452,7 +2456,7 @@
        "w": 1.8,
        "h": 1.75,
        "sill": 0.75,
-       "head": "none"
+       "head": "stone"
       }
      ],
      [
@@ -2462,7 +2466,7 @@
        "w": 0.85,
        "h": 1.75,
        "sill": 0.75,
-       "head": "hood"
+       "head": "stone"
       }
      ],
      [
@@ -2472,7 +2476,7 @@
        "w": 1.8,
        "h": 1.75,
        "sill": 0.75,
-       "head": "none"
+       "head": "stone"
       }
      ]
     ]
@@ -2992,7 +2996,7 @@
    }
   ],
   "door": "#24483c",
-  "frame": "#3a3b3c",
+  "frame": "#e6e6e0",
   "walls": {
    "right": [
     "brick",
@@ -3096,7 +3100,7 @@
        "w": 1.8,
        "h": 1.75,
        "sill": 0.75,
-       "head": "none"
+       "head": "stone"
       }
      ],
      [
@@ -3106,7 +3110,7 @@
        "w": 0.85,
        "h": 1.75,
        "sill": 0.75,
-       "head": "hood"
+       "head": "stone"
       }
      ],
      [
@@ -3116,7 +3120,7 @@
        "w": 1.8,
        "h": 1.75,
        "sill": 0.75,
-       "head": "none"
+       "head": "stone"
       }
      ]
     ]
@@ -4183,18 +4187,18 @@
     "+": [
      [
       0.193,
-      "triple",
+      "pair",
       {
-       "w": 2.75,
+       "w": 2.3,
        "h": 1.7,
        "sill": 0.75
       }
      ],
      [
       0.807,
-      "triple",
+      "pair",
       {
-       "w": 2.75,
+       "w": 2.3,
        "h": 1.7,
        "sill": 0.75
       }

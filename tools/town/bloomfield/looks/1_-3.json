@@ -5112,7 +5112,8 @@
    "https://www.mapillary.com/app/?pKey=146139847491926",
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_Bloomfield_College_3.jpg",
    "https://img.nj.gov/imagerywms/Natural2020",
-   "seen in the street, view of 2026"
+   "seen in the street, view of 2026",
+   "seen in the street, October 2026"
   ],
   "front": "n",
   "year": 1950,
@@ -5559,7 +5560,7 @@
        "h": 2.25,
        "light": 0.6,
        "surround": "#eceae3",
-       "head": "pediment"
+       "head": "hood"
       }
      ],
      [
@@ -5586,7 +5587,7 @@
        "h": 2.25,
        "light": 0.6,
        "surround": "#eceae3",
-       "head": "pediment"
+       "head": "hood"
       }
      ],
      [
@@ -5596,6 +5597,260 @@
      [
       0.93,
       "sash"
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.0227,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.0682,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.1136,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.1591,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.2045,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.25,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.2955,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.3409,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.3864,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.4318,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.4773,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.5227,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.5682,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.6136,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.6591,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.7045,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.75,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.7955,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.8409,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.8864,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.9318,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ],
+     [
+      0.9773,
+      "garage",
+      {
+       "w": 2.45,
+       "h": 2.05
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.0278,
+      "sash"
+     ],
+     [
+      0.0833,
+      "pair"
+     ],
+     [
+      0.1389,
+      "pair"
+     ],
+     [
+      0.1944,
+      "sash"
+     ],
+     [
+      0.25,
+      "pair"
+     ],
+     [
+      0.3056,
+      "pair"
+     ],
+     [
+      0.3611,
+      "sash"
+     ],
+     [
+      0.4167,
+      "pair"
+     ],
+     [
+      0.4722,
+      "pair"
+     ],
+     [
+      0.5278,
+      "sash"
+     ],
+     [
+      0.5833,
+      "pair"
+     ],
+     [
+      0.6389,
+      "pair"
+     ],
+     [
+      0.6944,
+      "sash"
+     ],
+     [
+      0.75,
+      "pair"
+     ],
+     [
+      0.8056,
+      "pair"
+     ],
+     [
+      0.8611,
+      "sash"
+     ],
+     [
+      0.9167,
+      "pair"
+     ],
+     [
+      0.9722,
+      "pair"
      ]
     ]
    }
@@ -5616,40 +5871,54 @@
   "escapes": [
    {
     "side": "front",
-    "at": 0.25,
-    "wide": 4.2,
+    "at": 0.415,
+    "wide": 2.8,
     "deep": 1.1,
     "color": "#202224"
    },
    {
     "side": "front",
-    "at": 0.828,
-    "wide": 4.2,
+    "at": 0.545,
+    "wide": 2.8,
     "deep": 1.1,
     "color": "#202224"
+   },
+   {
+    "side": "back",
+    "at": 0.42,
+    "wide": 3.8,
+    "deep": 1.1,
+    "color": "#7c4733"
+   },
+   {
+    "side": "back",
+    "at": 0.58,
+    "wide": 3.8,
+    "deep": 1.1,
+    "color": "#7c4733"
    }
   ],
   "casing": "#2b2c2e",
   "unverified": [
-   "escapes",
-   "windows.right"
-  ]
+   "windows.right",
+   "the number of garage doors and windows at the back",
+   "levels"
+  ],
+  "garage": "#5a3029"
  },
  "1202455600": {
   "unverified": [
-   "wall",
    "trim",
    "garage",
    "windows",
    "heads",
-   "cornices",
    "parapet"
   ],
   "front": "n",
   "year": 1950,
   "wall": [
    "brick",
-   "#8a5140"
+   "#785343"
   ],
   "trim": "#ddd8cb",
   "garage": "#dcd9d0",
@@ -5839,7 +6108,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#c6c0b2",
+    "color": "#e9e6dd",
     "sides": [
      "front",
      "left",
@@ -5850,7 +6119,8 @@
   ],
   "roof": "#3c3e44",
   "src": [
-   "https://img.nj.gov/imagerywms/Natural2020"
+   "https://img.nj.gov/imagerywms/Natural2020",
+   "seen in the street, October 2026"
   ]
  },
  "s223_-389": {

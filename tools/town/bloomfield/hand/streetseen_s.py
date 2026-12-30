@@ -122,15 +122,15 @@ def grill(m, p, ring, b, known, mats):
     long, deep, n = 12.0, 3.2, 5
     brick, floor = looks.material("brick", "#8b4a3b"), looks.paint("#a9a297")
     for k in range(n):
-        stand(w, p, long * (k + 0.5) / n, deep / 2, (long / n / 2, deep / 2), 0.12, floor)
-        stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.15), 0.4, brick)
-        for up in (0.6, 0.98):
+        stand(w, p, long * (k + 0.5) / n, deep / 2, (long / n / 2, deep / 2), 1.0, floor)
+        stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.15), 1.25, brick)
+        for up in (1.45, 1.83):
             stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.02), up + 0.05, IRON, up)
         for j in range(1, 16):
-            stand(w, p, long * (k + j / 16) / n, deep, (0.01, 0.01), 1.0, IRON, 0.4)
+            stand(w, p, long * (k + j / 16) / n, deep, (0.01, 0.01), 1.85, IRON, 1.25)
     for k in range(n + 1):
-        stand(w, p, long * k / n, deep, (0.24, 0.24), 1.25, brick)
-        stand(w, p, long * k / n, deep, (0.29, 0.29), 1.34, looks.paint("#d8d1bf"), 1.25)
+        stand(w, p, long * k / n, deep, (0.24, 0.24), 2.1, brick)
+        stand(w, p, long * k / n, deep, (0.29, 0.29), 2.19, looks.paint("#d8d1bf"), 2.1)
 
 
 def mansard(m, p, ring, b, known, mats):

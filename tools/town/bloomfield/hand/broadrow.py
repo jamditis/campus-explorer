@@ -6,8 +6,9 @@ Walls, eaves, ridges and porch roofs are from the 2023 scan. The fronts are afte
 of the Town Green in the district's National Register nomination (1977). Of numbers 98 and 102 as
 seen in the street, October 2026: the colours, the round hood on posts over the door of 98 and its
 shutters; the red shingles, the brick front with its band of windows, sign and awning, the paired
-window and the cross-piece in the gable, the picket fence of 102. UNVERIFIED: the paint of 106, the
-windows of the sides, backs and side gables, the words of the sign, the sizes of what was seen, and
+window and the cross-piece in the gable, the picket fence of 102. Of 106: the white-cream
+boards, the open balcony over the glazed porch, the gabled hood at the right, the picket fence.
+UNVERIFIED: the windows of the sides, backs and side gables, the words of the sign, the sizes of what was seen, and
 the plants. The grey ramp on the south side of 98 is at the edge of a photograph of the library
 (October 2024): its rails and its landing at the low wing's corner are seen, its length, its foot
 and the door that it leads to are guesses.
@@ -74,7 +75,7 @@ def footprint():
 def plaza():
     """The walks to the sidewalk."""
     rings = []
-    for key, e, a in ((ORIEL, 6.9, -2.8), (SAGE, 5.9, -4.5), (PALE, 15.1, -4.6)):
+    for key, e, a in ((ORIEL, 6.9, -2.8), (SAGE, 5.9, -4.5), (PALE, 19.6, -4.6)):
         f = frame(key)
         rings.append(f.ring([(e - 0.7, -8.5), (e + 0.7, -8.5), (e + 0.7, a), (e - 0.7, a)]))
     return unary_union(rings)
@@ -300,7 +301,10 @@ def gabled_house(m, ground, key, mats):
     porch(f, z, BRICK if key == SAGE else mats, key, n0)
     if key == SAGE:
         shopfront(f, z, ground)
-    mid = p0 + (6.3 if key == SAGE else 1.1)
+    else:
+        for a, b in (((13.4, -7.35), (18.7, -7.35)), ((20.5, -7.35), (22.8, -7.35))):
+            pickets(f, a, b, ground)
+    mid = p0 + (6.3 if key == SAGE else 5.6)
     steps(f, mid, 0.75, -edge, z(0.75), ground, 4)
     cuts, sizes = [z(-0.4), z(4.2), eave], ((0.42, z(1.35), z(3.1)), (0.42, z(5.0), z(6.75)))
     with m.inferred():
@@ -320,7 +324,7 @@ def gabled_house(m, ground, key, mats):
             chimney(f, 20.9, 1.2, z(7.8), z(9.7), (0.35, 0.5))
         spots = ((p0 + 0.7, 0.55, 1.0), (p0 + 2.4, 0.6, 1.1), (p0 + 4.2, 0.5, 0.9))
         if key == PALE:
-            spots = ((p0 + 2.8, 0.55, 1.0), (p0 + 4.4, 0.6, 1.1), (p0 + 6.0, 0.5, 0.9))
+            spots = ((p0 + 0.7, 0.55, 1.0), (p0 + 2.4, 0.6, 1.1), (p0 + 4.0, 0.5, 0.9))
         bushes(f, ground, [(e, edge - 0.75, r, h) for e, r, h in spots])
 
 
@@ -365,10 +369,10 @@ def pickets(f, a, b, ground, high=1.0):
 def porch(f, z, mats, key, n0):
     """The closed porch: a row of windows over boards; number 106's has a second floor."""
     p0, p1, edge, top = TWO[key][2]
-    way_in = 6.3 if key == SAGE else 1.1
+    way_in = 6.3 if key == SAGE else 5.6
     w = wall(f, (p0, edge), (p1, edge), mats)
     wide = p1 - p0
-    free = (0.35, way_in - 0.75) if key == SAGE else (way_in + 0.75, wide - 0.35)
+    free = (0.35, way_in - 0.75)
     n = round((free[1] - free[0]) / 0.95)
     pane = (free[1] - free[0]) / n
     holes = [(free[0] + pane * k + 0.09, free[0] + pane * (k + 1) - 0.09, z(1.45), z(3.0))
@@ -379,31 +383,51 @@ def porch(f, z, mats, key, n0):
         cased(w, h, (2, 3), wide=0.07)
     door(w, way_in, z(0.75))
     if top > 5:
-        k = round((wide - 0.6) / 0.98)
-        step = (wide - 0.6) / k
-        up = [(0.3 + step * i + 0.09, 0.3 + step * (i + 1) - 0.09, z(4.6), z(6.1))
-              for i in range(k)]  # fmt: skip
-        pierced(w, first, z(top), up)
-        for h in up:
-            cased(w, h, (2, 3), wide=0.07)
-        w.slab(0, wide, first, z(3.65), 0.05, "case")
-    boards(w, z(-0.4), z(top) - 0.05)
+        balcony(f, z, (p0, p1, edge, n0), top)
+        entrance(f, z, p0 + way_in, edge)
+    boards(w, z(-0.4), first - 0.05 if top > 5 else z(top) - 0.05)
     for a, b in (((p1, edge), (p1, n0)), ((p0, n0), (p0, edge))):
         s = wall(f, a, b, mats)
         cut = [(0.45, s.len - 0.35, z(1.45), z(3.0))]
         pierced(s, z(-0.4), first, cut)
         cased(s, cut[0], (3, 3), wide=0.07)
-        if top > 5:
-            cut = [(0.45, s.len - 0.35, z(4.6), z(6.1))]
-            pierced(s, first, z(top), cut)
-            cased(s, cut[0], (3, 3), wide=0.07)
-        boards(s, z(-0.4), z(top) - 0.05)
+        boards(s, z(-0.4), first - 0.05 if top > 5 else z(top) - 0.05)
     out, rise = 0.25, 0.55
     f.solid(p0 - out, p1 + out, edge - out, n0, z(top) - 0.12, z(top) + 0.06, WHITE, True)
     a, b, n, foot, head = p0 - out, p1 + out, edge - out, z(top) + 0.07, z(top) + rise
     f.face([(a, n, foot), (b, n, foot), (b - 0.9, n0, head), (a + 0.9, n0, head)], ROOF, (0, -1, 2))
     f.face([(b, n, foot), (b, n0, foot), (b - 0.9, n0, head)], ROOF, (1, 0, 2))
     f.face([(a, n0, foot), (a, n, foot), (a + 0.9, n0, head)], ROOF, (-1, 0, 2))
+
+
+def balcony(f, z, box, top):
+    """The open upper floor of number 106's porch: its floor, posts under the roof, a white rail."""
+    a, b, n0, n1 = box
+    f.solid(a - 0.1, b + 0.1, n0 - 0.1, n1, z(3.4), z(3.65), WHITE, True)
+    for k in range(4):
+        e = a + 0.07 + (b - a - 0.14) * k / 3
+        f.solid(e - 0.07, e + 0.07, n0, n0 + 0.14, z(3.65), z(top) - 0.12, WHITE)
+    count, side = round((b - a) / 0.15), round((n1 - n0) / 0.15)
+    for low, high in ((3.75, 3.82), (4.5, 4.58)):
+        f.solid(a, b, n0 + 0.04, n0 + 0.1, z(low), z(high), WHITE, True)
+        for e in (a + 0.04, b - 0.1):
+            f.solid(e, e + 0.06, n0, n1, z(low), z(high), WHITE, True)
+    for k in range(1, count):
+        e = a + (b - a) * k / count
+        f.solid(e - 0.018, e + 0.018, n0 + 0.05, n0 + 0.09, z(3.82), z(4.5), WHITE)
+    for k in range(1, side):
+        n = n0 + (n1 - n0) * k / side
+        for e in (a + 0.05, b - 0.09):
+            f.solid(e, e + 0.04, n - 0.018, n + 0.018, z(3.82), z(4.5), WHITE)
+
+
+def entrance(f, z, mid, edge, half=0.85, deep=1.0):
+    """The small gabled hood on two posts over number 106's door."""
+    n = edge - deep
+    for e in (mid - half, mid + half):
+        f.solid(e - 0.06, e + 0.06, n + 0.04, n + 0.16, z(-0.6), z(2.98), WHITE)
+    gable(f, (mid - half, n), (mid + half, n), z(2.98), z(3.5), CREAM)
+    gabled(f, (mid - half, mid + half, n, edge), 0.12, z(2.98), z(3.52), ROOF, WHITE, "n", 0.1)
 
 
 def build(m, p):

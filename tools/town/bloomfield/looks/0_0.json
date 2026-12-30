@@ -346,12 +346,10 @@
  },
  "1289132258": {
   "unverified": [
-   "trim",
    "levels",
    "panes",
    "bands",
    "cornices",
-   "parapets",
    "windows.left",
    "windows.right",
    "windows.back"

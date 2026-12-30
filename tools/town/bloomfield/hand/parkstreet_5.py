@@ -1,10 +1,9 @@
-"""Two apartment houses by the green of which a look says all but a few pieces (looks/-1_0.json):
-the one beside the church, with its flat pointed (Tudor) doorway and its fire escape, and its twin
-west of it: a high stone basement, corner stones round every window, a pointed stone doorway with a
-carved balcony over it, steps with iron rails, a low hedge, an iron fence before the court between.
+"""Two apartment houses by the green, twins, of which a look says all but a few pieces
+(looks/-1_0.json): a high stone basement, corner stones round every window, a pointed stone doorway
+with a carved balcony over it, steps with iron rails, a low hedge, an iron fence before the court
+between them.
 
-The east one: what shows of it beside the church on photographs of 2010 and 2024. The west one: seen
-in the street, view of 2017. UNVERIFIED: every size."""
+Both seen in the street, view of 2017. UNVERIFIED: every size."""
 
 import json
 from pathlib import Path
@@ -60,8 +59,8 @@ def corner_stones(f, rows, levels, low):
                     f.flat(s, e, foot + high * k, foot + high * (k + 1) - 0.015, "stone", 0.03)
 
 
-def grand(m, p, b, known, road, detail):
-    town.block(m, p, b, known, looks.of(b, known), [], road, detail)
+def grand(m, p, b, known, near, road, detail):
+    town.block(m, p, b, known, looks.of(b, known), near, road, detail)
     ring, low = b["body"][0][0], b["low"]
     mats = looks.of(b, known)["mats"] | {
         "iron": ("metal", "trim_26282a", "#26282a"),
@@ -121,6 +120,8 @@ def grand(m, p, b, known, road, detail):
         for k in range(n):
             c = f.at(s + (e - s) * (k + 0.5) / n, 0, 1.3)[:2]
             m.box(c, f.u, ((e - s) / n / 2, 0.35), p.z(*c) - 0.3, p.z(*c) + 0.7, mats["hedge"])
+    if b["id"] != GRAND:
+        return
     s, e = f.len + 0.1, f.len + 7.1
     c = f.at((s + e) / 2, 0, -0.3)[:2]
     foot = p.z(*c)
@@ -132,75 +133,13 @@ def grand(m, p, b, known, road, detail):
         m.box(c, f.u, (half, half), p.z(*c) - 0.1, foot + 1.35, mats["iron"])
 
 
-def apartments(m, p, b, known, near, road, detail):
-    town.block(m, p, b, known, looks.of(b, known), near, road, detail)
-    ring = b["body"][0][0]
-    mats = looks.of(b, known)["mats"] | {
-        "iron": ("metal", "trim_3a2f2b", "#3a2f2b"),
-        # fmt: skip
-        "stone": looks.material("limestone", "#dcd3bd"),
-    }
-    f = Face(m, ring[1], ring[2], mats)  # the south front, from the west
-    low, mid = b["low"], 0.43 * f.len
-    with m.inferred():
-        # the doorway: a stone front before the wall with a flat pointed arch in it
-        doorway(f, mid, low)
-        # the fire escape: a balcony on each upper floor before the paired windows, stairs between
-        a, c, deep = 0.55 * f.len, 0.7 * f.len, 1.05
-        rows = [low + z + 0.35 for z in known["levels"][1:]]
-        for z in rows:
-            f.slab(a, c, z - 0.07, z, deep, "iron")
-            for z1 in (z + 0.5, z + 0.95):
-                m.box(
-                    f.at((a + c) / 2, 0, deep)[:2],
-                    f.u,
-                    ((c - a) / 2, 0.02),
-                    z1 - 0.04,
-                    z1,
-                    mats["iron"],
-                    bottom=True,
-                )
-                for s in (a, c):
-                    m.box(
-                        f.at(s, 0, deep / 2)[:2],
-                        f.u,
-                        (0.02, deep / 2),
-                        z1 - 0.04,
-                        z1,
-                        mats["iron"],
-                        bottom=True,
-                    )
-            for k in range(9):
-                m.box(
-                    f.at(a + (c - a) * k / 8, 0, deep)[:2],
-                    f.u,
-                    (0.015, 0.015),
-                    z,
-                    z + 0.95,
-                    mats["iron"],
-                )
-        for z0, z1 in zip(rows, rows[1:], strict=False):
-            for o in (0.45, 0.95):
-                s0, s1 = a + 0.5, c - 0.6
-                for lift in (0.0, 0.5):
-                    q = [f.at(s0, z0 + lift, o), f.at(s1, z1 + lift, o),
-                    f.at(s1, z1 + lift + 0.1, o),
-                         f.at(s0, z0 + lift + 0.1, o)]  # fmt: skip
-                    m.poly(q, mats["iron"])
-                    m.poly(q[::-1], mats["iron"])
-            for k in range(1, 12):
-                t = k / 12
-                m.box(f.at(s0 + (s1 - s0) * t, 0, 0.7)[:2], f.u, (0.12, 0.25), z0 + (z1 - z0) * t,
-                      z0 + (z1 - z0) * t + 0.03, mats["iron"], bottom=True)  # fmt: skip
-
-
 def build(m, p):
     table, road = json.loads(FILE.read_text()), p.shape("road")
     rows = {b["id"]: b for b in p.d["buildings"]}
     if GRAND in rows:
         b = rows[GRAND]
         near = Polygon(b["body"][0][0]).distance(LineString(p.own.ROUTE)) < p.own.NEAR
-        grand(m, p, b, table[GRAND], road, 2 if near else 1)
+        grand(m, p, b, table[GRAND], [], road, 2 if near else 1)
     if FLATS in rows:
         b, whole = rows[FLATS], Polygon(rows[FLATS]["body"][0][0])
         near = [
@@ -210,4 +149,4 @@ def build(m, p):
             if k != FLATS and q["body"][0][1] and Polygon(q["body"][0][0]).distance(whole) < 2
         ]
         detail = 2 if whole.distance(LineString(p.own.ROUTE)) < p.own.NEAR else 1
-        apartments(m, p, b, table[FLATS], near, road, detail)
+        grand(m, p, b, table[FLATS], near, road, detail)
