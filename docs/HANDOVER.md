@@ -38,7 +38,7 @@ in every merge.
    ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
 2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
    each building are in `looks.json` (`src`).
-   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
+   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`; its doors, turret, porch and tower: `theatre.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
