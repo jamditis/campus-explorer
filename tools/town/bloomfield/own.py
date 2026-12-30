@@ -7,6 +7,7 @@ to know of it."""
 import json
 from pathlib import Path
 
+import broadstreet
 import brook
 import churchgreen
 import civic
@@ -134,11 +135,12 @@ def mend(d):
 
 def redraw(p, d):
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    return sixcorners.redraw(parkavenue.redraw(d), streetscape.CENTER)
+    return sixcorners.redraw(broadstreet.redraw(parkavenue.redraw(d)), streetscape.CENTER)
 
 
 def grown(d):
     parkavenue.grown(d)
+    broadstreet.grown(d)
 
 
 def paint(kind):

@@ -1,21 +1,23 @@
 """Four houses near Broad Street and Belleville Avenue: the kit's houses from their looks
-(looks/0_2.json), with what a look cannot say: the two steep pointed dormers of the shop house,
-the shutters of its attic window, its timber terrace, the panes and panels of its black doors and
-the white brick round its shop (SPIRES); the sign board that stands on the pent roof (BOARD); the
+(looks/0_2.json), with what a look cannot say: the timber terrace of the shop
+house, the panes and panels of its black doors and
+the white brick round its shop, the words on its red awning, the iron fence of its yard (SPIRES);
+the sign board on the pent roof and the black wall round the corner (BOARD); the
 black roof of the closed porch, the black dormers, the black chimney, the round bed and the white
 flagpole on the lawn (LAWN); and a flat top of its own colour within a shingled mansard (BAND).
-All of it was seen in the street in October 2026; the pale flat top is from New Jersey's aerial
-photograph of 2020.
-UNVERIFIED: the sizes, the words on the board, and where on the lawn the bed and the pole stand."""
+All of it was seen in the street, October and December 2026; the pale flat
+top is from New Jersey's aerial photograph of 2020.
+UNVERIFIED: the sizes, and where on the lawn the bed and the pole stand."""
 
 import math
 from pathlib import Path
 
+import broadstreet
 import garden
 import houses
 import looks
-import sides
 from facade import Wall
+from letters import write
 from shapely.geometry import Point
 
 SPIRES, LAWN, BAND, BOARD = "s44_408", "s40_456", "1316392825", "s37_423"
@@ -26,63 +28,6 @@ BLACK = ("shingle", "roof_2e2f32", "#2e2f32")
 TIMBER = looks.paint("#4a3a2e", "wood")
 STONE = ("concrete", "trim_b9b4a8", "#b9b4a8")
 BED, POLE = (57.6, 454.4), (57.6, 450.6)
-
-
-class Spires(houses.House):
-    """Dormers under steep pointed hips, with a pair of windows between small shutters."""
-
-    def dormer(self, d, spec=None):
-        x0, x1, y0, y1, s, _ = d
-        p = next(q for q in self.solids if q.kind.startswith("ridge"))
-        face = {"e": x1, "w": x0, "n": y1, "s": y0}[s]
-        out = 1 if s in "en" else -1
-        a, b = (y0, y1) if s in "ew" else (x0, x1)
-        spot = lambda t, f: (f, t) if s in "ew" else (t, f)  # noqa: E731
-        mid, foot = (a + b) / 2, p.z(*spot((a + b) / 2, face)) - 0.1
-        eaves, peak = foot + 1.45, foot + 1.45 + 1.1 * (b - a)
-        edge = {"e": p.x1, "w": p.x0, "n": p.y1, "s": p.y0}[s]
-        reach = lambda z: edge - out * min(p.run_to(min(z, p.top()) - p.low), 5.0)  # noqa: E731
-        self.face([(*spot(a, face), foot), (*spot(b, face), foot), (*spot(b, face), eaves),
-                   (*spot(a, face), eaves)][:: 1 if s in "es" else -1],
-                  "wall")  # fmt: skip
-        for t, way in ((a, 1), (b, -1)):
-            cheek = [
-                (*spot(t, face), foot),
-                (*spot(t, face), eaves),
-                (*spot(t, reach(eaves)), eaves),
-            ]
-            wide = t - way * 0.16  # the roof stands out over the cheeks and the front
-            low = eaves - 0.16 * 2.1
-            tip = (*spot(mid, face - out * (b - a) / 2), peak)
-            slope = [(*spot(wide, face + out * 0.16), low), tip,
-                     (*spot(mid, reach(peak)), peak), (*spot(wide, reach(low)), low)]  # fmt: skip
-            hip = [slope[0], (*spot(mid, face + out * 0.16), low), tip]
-            board = [(x, y, z - 0.18) for x, y, z in hip[:2]] + hip[1::-1]
-            for ring, mat in ((cheek, "wall"), (slope, "roof"), (hip, "roof"), (board, "trim")):
-                self.face(ring, mat)
-                self.face(ring[::-1], mat)
-        c = self.xy(*spot(mid, face - out * (b - a) / 2))  # the finial
-        self.m.box(c, self.u, (0.04, 0.04), self.low + peak - 0.1, self.low + peak + 0.5,
-                   self.mats["trim"])  # fmt: skip
-        ends = [self.xy(*spot(t, face)) for t in ((a, b) if s in "es" else (b, a))]
-        w = Wall(self.m, *ends, self.mats)
-        z = self.low + foot + 0.35
-        sides.flat_window(w, w.len / 2, z, 0.95, 0.95, self.look, "pair")
-        for t in (w.len / 2 - 0.82, w.len / 2 + 0.6):
-            w.slab(t, t + 0.22, z - 0.03, z + 0.98, 0.05, "shutter")
-
-
-    def attic(self, w, name, t0, z, eaves, peak, s):
-        super().attic(w, name, t0, z, eaves, peak, s)
-        lo, hi = self.extent[s]
-        row = sides.row_of(self.look, name, "attic") if name == "right" else None
-        for at, kind, more in row or []:
-            m, half = lo + (hi - lo) * at - t0, more.get("w", 2.2) / 2 + 0.13
-            foot = z + eaves + more.get("sill", 0.4)
-            if kind == "triple" and half + 0.3 < m < w.len - half - 0.3:
-                for a in (m - half - 0.3, m + half):
-                    w.slab(a, a + 0.3, foot - 0.04, foot + more.get("h", 1.15) + 0.04, 0.05,
-                           "shutter")  # fmt: skip
 
 
 def front(h, more):
@@ -145,13 +90,53 @@ def shop(h):
         beam(s - 0.02, s + 0.1, 0.02, deep - 0.08, deck + 0.95, deck + 1.0)
 
 
+def awning(h):
+    """The words on the red cloth over the shop, and the iron fence of the small yard beside it."""
+    white = {"white": looks.paint("#eeece6"), "iron": looks.paint("#232527", "metal")}
+    p, w, a, b = front(h, white)
+    q = h.look["awnings"][0]
+    z, high, deep = h.low + h.base + q["z"], q["high"], q["deep"]
+    on = lambda k: (z - high * k, deep * k + 0.03)  # noqa: E731
+    c, d = p.side(h.side_named("right"))
+    v = Wall(h.m, h.xy(*c), h.xy(*d), h.mats | white)
+    wide = min(v.len, 0.22 * v.len + 1.0)
+    broadstreet.lettered(v, "PIT BBQ", 0.44, wide * 0.58, on(0.72), on(0.24), "white", 0.8,
+                         face="DejaVu Serif")  # fmt: skip
+    broadstreet.lettered(v, "THE", 0.18, wide * 0.1, on(0.6), on(0.36), "white", 0.8)
+    broadstreet.lettered(w, "PORTUGUESE BBQ", 0.3, a + 0.62 * (b - a), on(0.66), on(0.3), "white",
+                         0.9, face="DejaVu Serif")  # fmt: skip
+    broadstreet.lettered(w, "TAKE OUT - CATERING", 0.13, a + 0.62 * (b - a), on(0.92), on(0.76),
+                         "white")  # fmt: skip
+    for k in range(17):  # the yard to the north
+        s, o = 2.2 + 0.2 * k, 2.6
+        x, y, _ = v.at(s, 0, o)
+        g = h.ground(x, y)
+        h.m.box((x, y), v.u, (0.012, 0.012), g, g + 1.1, white["iron"])
+    x, y, _ = v.at(3.8, 0, 2.6)
+    g = h.ground(x, y)
+    for z0 in (0.12, 1.02):
+        h.m.box((x, y), v.u, (1.65, 0.015), g + z0, g + z0 + 0.05, white["iron"])
+
+
 def board(h):
-    """The long white sign board, upright on the slope of the pent roof; its words are not drawn."""
-    _, w, a, b = front(h, {})
+    """The white sign board, upright on the slope of the pent roof; and round the corner the black
+    wall of the shop with a wide picture in it."""
+    p, w, a, b = front(h, {"ink": looks.paint("#26272a"), "white": looks.paint("#eceae3")})
     q = h.look["pents"][0]
-    z = h.low + q["z"] + q["rise"] * (1 - 0.48 / q["deep"])
-    h.m.box(w.at((a + b) / 2, 0, 0.45)[:2], w.u, ((b - a) / 2 - 0.2, 0.03), z - 0.02, z + 0.5,
-            looks.paint("#eceae3"), bottom=True)  # fmt: skip
+    z, mid, half = h.low + q["z"] + 0.42, a + 0.42 * (b - a), 2.35
+    w.slab(mid - half, mid + half, z, z + 0.78, 0.72, "ink", back=0.5)
+    w.flat(mid - half + 0.06, mid + half - 0.06, z + 0.06, z + 0.72, "white", 0.73)
+    write(w, "ARGONNE CLEANERS", 0.38, mid, z + 0.2, "ink", 0.75, 0.84)
+    c, d = p.side(h.side_named("right"))
+    black = looks.paint("#25272a")
+    v = Wall(h.m, h.xy(*c), h.xy(*d), {"black": black,
+             "poster": looks.paint("#b9b39a"), "face": looks.paint("#8a8f86")})  # fmt: skip
+    z, end = h.low + q["z"], 5.4
+    v.slab(0, end, z - 3.4, z + 0.05, 0.05, "black")
+    v.flat(1.2, 3.5, z - 1.95, z - 0.75, "poster", 0.07)
+    for s0, s1 in ((1.45, 2.0), (2.5, 3.2)):
+        v.flat(s0, s1, z - 1.75, z - 1.0, "face", 0.08)
+    v.slab(0, end, z + 0.05, z + q["rise"], 0.09, "black")
 
 
 class Band(houses.House):
@@ -195,8 +180,9 @@ def lawn(m, p):
         r = 0.78 if k < 6 else 0.0
         garden.bush(m, (BED[0] + r * math.cos(t), BED[1] + r * math.sin(t)), z + 0.15, 0.26, 0.4)
     z = p.z(*POLE)
-    for r, z0, z1 in ((0.14, -0.2, 0.25), (0.055, 0.25, 8.0), (0.1, 8.0, 8.14)):
+    for r, z0, z1 in ((0.14, -0.2, 0.25), (0.06, 0.25, 10.2), (0.11, 10.2, 10.36)):
         m.prism(garden.ring_of(POLE, r), z + z0, z + z1, WHITE)
+    broadstreet.flag(m, POLE, z + 8.9, (-0.36, -0.93))
 
 
 def build(m, p):
@@ -205,7 +191,7 @@ def build(m, p):
         if b["id"] not in IDS:
             continue
         known = table[b["id"]]
-        kind = {SPIRES: Spires, BAND: Band, LAWN: Porch}.get(b["id"], houses.House)
+        kind = {BAND: Band, LAWN: Porch}.get(b["id"], houses.House)
         b = looks.shaped(b, known)
         mats = looks.home_mats(b, known) | {"top": TOP}
         if b["id"] == LAWN:
@@ -220,6 +206,8 @@ def build(m, p):
         p.fronts += h.fronts
         if b["id"] in (SPIRES, BOARD):
             {SPIRES: shop, BOARD: board}[b["id"]](h)
+            if b["id"] == SPIRES:
+                awning(h)
         if b["id"] == LAWN:
             with m.inferred():
                 lawn(m, p)

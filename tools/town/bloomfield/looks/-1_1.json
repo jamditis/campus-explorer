@@ -13,8 +13,6 @@
    "frame",
    "door",
    "sign",
-   "walls of the south addition",
-   "windows of the south addition",
    "the other sides of the gymnasium and the halls"
   ],
   "front": "e",
@@ -1352,13 +1350,13 @@
     "front": "e",
     "wall": [
      "concrete",
-     "#d8d2c8"
+     "#cfc8b9"
     ],
     "base": [
-     "fieldstone",
-     "#948b80"
+     "concrete",
+     "#c3bcad"
     ],
-    "trim": "#a89f92",
+    "trim": "#d2ccbe",
     "frame": "#e8e6df",
     "heads": "none",
     "sill": "#a39988",
@@ -1388,85 +1386,25 @@
       "color": "#d4d0c4"
      }
     ],
-    "bands": [
-     {
-      "z": 4.45,
-      "color": "#b3aa9d",
-      "high": 0.5,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
+    "bands": [],
+    "windows": {
+     "front": {
+      "1": [],
+      "+": []
      },
-     {
-      "z": 8.95,
-      "color": "#b3aa9d",
-      "high": 0.5,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
+     "left": {
+      "1": [],
+      "+": []
      },
-     {
-      "z": 13.45,
-      "color": "#b3aa9d",
-      "high": 0.5,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
+     "right": {
+      "1": [],
+      "+": []
      },
-     {
-      "z": 17.6,
-      "color": "#b3aa9d",
-      "high": 0.5,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
-     },
-     {
-      "z": -0.2,
-      "color": "#9a9287",
-      "high": 1.9,
-      "out": 0.06,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
+     "back": {
+      "1": [],
+      "+": []
      }
-    ],
-    "windows_of_the_curve": [
-     {
-      "w": 2.4,
-      "h": 1.5,
-      "sill": 2.2
-     },
-     {
-      "w": 2.4,
-      "h": 2.5,
-      "sill": 1.0
-     }
-    ]
+    }
    },
    "gym": {
     "front": "s",

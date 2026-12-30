@@ -9,6 +9,7 @@ import math
 import sys
 from pathlib import Path
 
+import broadstreet
 import furniture
 import glenridge
 import mesh
@@ -135,6 +136,8 @@ def lamp(name, q, out):
         return ["lamp_cobra"], 36
     if name == "Lackawanna Place":
         return (GOOSE[:3], 20) if out[0] > 0.3 else None
+    if name == "Broad Street" and broadstreet.lamp_here(q):
+        return None
     if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
         return (["lamp_cobra"], 45) if out[0] > 0.3 else None
     if name == "Franklin Street":
@@ -225,7 +228,8 @@ def wired(name, q):
     """Whether a street has poles and wires: none round the green, whose photographs show none."""
     if name.startswith(("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka")):
         return False
-    if name == "Park Avenue":  # its poles are known (parkavenue.py)
+    # the poles of the one are known (parkavenue.py), the other has steel lamps (broadstreet.py)
+    if name in ("Park Avenue", "Broad Street"):
         return False
     if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
         return False
@@ -304,6 +308,8 @@ def build(m, p, streets):
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
+        if math.dist(to, broadstreet.JUNCTION) < 15:
+            continue  # its masts are known (broadstreet.py)
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
@@ -312,6 +318,7 @@ def build(m, p, streets):
             "Park Avenue",
             lambda: parkavenue.plant(s, m, p, ("asphalt", "painted_street", mesh.ROAD["yellow"])),
         ),
+        ("Broad Street", lambda: broadstreet.plant(s, m, p)),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
         ("Glen Ridge station", lambda: glenridge.plant(p)),
@@ -337,7 +344,7 @@ def build(m, p, streets):
         ("poles", s.poles),
         ("parkway lamps", s.parkway),
         ("shops", s.shops),
-        ("small signs", s.small_signs),
+        ("small signs", lambda: broadstreet.without(x, s.small_signs)),
         ("cars at the curb", s.parked),
         ("cars in lots", s.lots),
         ("drives", lambda: props.driveways(x, p)),

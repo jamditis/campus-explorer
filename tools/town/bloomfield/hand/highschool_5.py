@@ -12,8 +12,10 @@ under each, a foot of rough stone). The State Street side: photographs of August
 (the corner pavilions as high as the wing, blank brick under the windows of the north addition, a
 low strip south of the pavilion). Outlines and heights: the 2023 scan and the 2020 aerial.
 The walls on Park Avenue, the red container and the gate: seen in the street, December 2026.
-UNVERIFIED: every colour of the south addition and its windows; that the south curve is like the
-north one; the other sides of the gymnasium and the halls; the backs."""
+The south addition on Broad Street: seen in the street, December 2026: limestone in courses, a
+tall wall of glass at its north corner, the entrance between square piers under the red name, a
+second strip of glass, and a blind end. UNVERIFIED: its places along the curve (within 3 m); the
+other sides of the gymnasium and the halls; the backs."""
 
 import json
 import math
@@ -25,6 +27,7 @@ import letters
 import looks
 import sides
 from facade import Wall
+from letters import word, write
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
@@ -82,7 +85,6 @@ def resampled(ring, i, j, n):
 NORTH, SOUTH = resampled(NORTH, 1, 11, 8), resampled(SOUTH, 3, 13, 8)
 CURVES = {
     "north": (1, 9, (0, 1, 2)),
-    "south": (3, 11, range(8)),
 }  # its pieces, and which have a low row
 
 
@@ -109,7 +111,7 @@ BODIES = {
     "corner": ([(-55.42, 309.69), (-49.6, 309.1), (-48.7, 318.6), (-54.46, 319.2)], 19.4),
 }  # fmt: skip
 
-SEEN = ("front", "north")  # what a photograph shows; the others' colours and windows are guesses
+SEEN = ("front", "north", "south")  # seen; the others' colours and windows are guesses
 
 
 def one_each(ring, name, front, low, high):
@@ -231,6 +233,104 @@ def dress(m, p, low, mats):
         m.poly(face, mats["tiles"])
 
 
+def pane(w, s0, s1, z0, z1, every=1.25, floors=()):
+    """A wall of glass in thin white bars, a white strip at each floor."""
+    w.flat(s0, s1, z0, z1, "sky", 0.1)
+    for s, t in ((s0, s0 + 0.09), (s1 - 0.09, s1)):
+        w.slab(s, t, z0, z1, 0.17, "frame")
+    for a, b in ((z0, z0 + 0.09), (z1 - 0.09, z1)):
+        w.slab(s0, s1, a, b, 0.17, "frame")
+    n = max(1, round((s1 - s0) / every))
+    for k in range(1, n):
+        s = s0 + (s1 - s0) * k / n
+        w.flat(s - 0.035, s + 0.035, z0, z1, "frame", 0.16)
+    z = z0 + 1.45
+    while z < z1 - 0.6:
+        w.flat(s0, s1, z - 0.03, z + 0.03, "frame", 0.16)
+        z += 1.45
+    for z in floors:
+        w.flat(s0, s1, z, z + 0.55, "strip", 0.13)
+
+
+def red_board(w, s0, s1, z0, lines):
+    """The school's red sheet on the glass; `lines`: (text, height, foot, ink, face)."""
+    w.flat(s0, s1, z0, z0 + 2.5, "red", 0.18)
+    for text, high, foot, wide, face in lines:
+        write(w, text, high, (s0 + s1) / 2, z0 + foot, "white", 0.21, wide, face=face)
+    n = max(1, round((s1 - s0) / 1.25))
+    for k in range(1, n):
+        s = s0 + (s1 - s0) * k / n
+        w.flat(s - 0.02, s + 0.02, z0, z0 + 2.5, "frame", 0.195)
+
+
+def south_wing(m, p, low, high):
+    """The curved wall on Broad Street, from its blind south end to the glass at the north corner,
+    and the brown wall that runs back from there with two columns of narrow windows."""
+    paint = looks.paint
+    mats = {"stone": looks.material("concrete", "#cfc8b9"), "joint": paint("#aaa292"),
+            "dark": paint("#a59c8c"), "frame": paint("#dfe2e2", "metal"),
+            "sky": ("glass", "window_blue", "#51697c"), "strip": paint("#c3ccd0", "metal"),
+            "red": paint("#7f2433"), "ink": paint("#9d2b38"), "white": paint("#eceae6"),
+            "glass": ("glass", "window", "#2b3640"), "brown": paint("#938978"),
+            "steel": paint("#83898b", "metal")}  # fmt: skip
+    walls = [Wall(m, a, b, mats) for a, b in zip(SOUTH[3:11], SOUTH[4:12], strict=True)]
+    top = low + high
+    floors = [low + z for z in (4.35, 8.85, 13.35)]
+    for w in walls:
+        for k in range(22):  # the courses
+            z = low + 0.75 + 0.82 * k
+            w.flat(0, w.len, z, z + 0.045, "joint", 0.02)
+        for z in (5.0, 9.6, 14.2):
+            w.flat(0, w.len, low + z, low + z + 0.3, "dark", 0.03)
+        w.slab(0, w.len, top - 0.35, top + 0.05, 0.14, "stone")
+    ground = [min(p.z(*w.at(s, 0, 0.6)[:2]) for s in (0, w.len)) for w in walls]
+    # the strip of glass before the blind end, under a thin roof
+    w, g = walls[2], ground[2]
+    pane(w, 0.3, w.len, g + 0.9, top - 1.5, floors=floors)
+    red_board(w, 1.4, w.len - 0.2, g + 0.95, [("BLOOMFIELD", 0.52, 1.5, 0.8, "DejaVu Sans"),
+              ("HIGH SCHOOL", 0.16, 1.2, 1.0, "DejaVu Sans"),
+              ("Bengals", 0.55, 0.35, 0.9, "DejaVu Serif")])  # fmt: skip
+    # the entrance: glass doors far back between square piers, a beam of stone over them
+    for w, g in zip(walls[3:6], ground[3:6], strict=True):
+        w.flat(0, w.len, g, g + 3.35, "glass", 0.1)
+        n = 5
+        for k in range(n + 1):
+            s = w.len * k / n
+            w.flat(s - 0.05, s + 0.05, g, g + 3.35, "steel", 0.13)
+        w.flat(0, w.len, g + 2.35, g + 2.45, "steel", 0.13)
+        w.slab(0, w.len, g + 3.35, g + 4.05, 0.62, "stone")
+        for s in (0.45, w.len / 2, w.len - 0.45):
+            w.slab(s - 0.45, s + 0.45, g - 0.3, g + 3.35, 0.6, "stone")
+            for k in range(4):
+                w.flat(s - 0.45, s + 0.45, g + 0.7 + 0.75 * k, g + 0.74 + 0.75 * k, "joint", 0.625)
+    for w, text, small, way in ((walls[4], "BLOOMFIELD", "HOME OF THE", 1),
+                                (walls[5], "HIGH SCHOOL", "BENGALS", -1)):  # fmt: skip
+        g = ground[4]
+        wide = word(text, 0.68, face="DejaVu Serif")[1] * 0.98
+        s = w.len - 0.25 - wide / 2 if way > 0 else 0.25 + wide / 2
+        write(w, text, 0.68, s, g + 6.75, "ink", 0.12, 0.98, face="DejaVu Serif")
+        wide = word(small, 0.34, face="DejaVu Serif")[1]
+        s = w.len - 0.12 - wide / 2 if way > 0 else 0.12 + wide / 2
+        write(w, small, 0.34, s, g + 5.85, "ink", 0.12, face="DejaVu Serif")
+    # the tall glass at the corner, which turns into the wall to the north
+    for w, g in zip(walls[6:], ground[6:], strict=True):
+        pane(w, 0.0, w.len, g + 0.9, top - 0.9, floors=floors)
+    red_board(walls[6], 0.4, 5.6, ground[6] + 0.95,
+              [("BLOOMFIELD", 0.62, 1.15, 0.85, "DejaVu Sans"),
+               ("HIGH SCHOOL", 0.26, 0.65, 1.0, "DejaVu Sans")])  # fmt: skip
+    w = Wall(m, SOUTH[11], SOUTH[12], mats)
+    g = p.z(*w.at(3, 0, 0.6)[:2])
+    w.slab(0, w.len, g - 0.3, top + 0.05, 0.07, "brown")
+    pane(w, 0.0, 5.2, g + 0.9, top - 0.9, floors=floors)
+    red_board(w, 0.3, 5.0, g + 0.95, [("HOME OF THE", 0.2, 1.85, 1.0, "DejaVu Sans"),
+              ("Bengals", 0.85, 0.65, 0.95, "DejaVu Serif")])  # fmt: skip
+    for s in (6.4, 10.4):
+        for z in (1.6, 5.6, 10.1, 14.6):
+            w.slab(s - 0.45, s + 0.45, g + z, g + z + 2.5, 0.1, "frame")
+            w.flat(s - 0.37, s + 0.37, g + z + 0.08, g + z + 2.42, "sky", 0.125)
+            w.flat(s - 0.37, s + 0.37, g + z + 1.2, g + z + 1.27, "frame", 0.15)
+
+
 def gym_wall(m, low):
     """The gymnasium's wall on Park Avenue: courses with sunk joints below, a thin raised grid
     above, three large white louvres, the metal eave, and an awning over each steel door."""
@@ -344,6 +444,7 @@ def build(m, p):
                 "tiles": ("rooftile", "roof_9a5b48", "#9a5b48")}  # fmt: skip
             joints(m, low, known, mats | {"joint": looks.paint(known["joints"]["color"])})
             dress(m, p, low, mats)
+    south_wing(m, p, low, BODIES["south"][1])
     gym_wall(m, low)
     yellow_wall(m, low)
     yard(m, p)
