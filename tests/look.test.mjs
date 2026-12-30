@@ -208,3 +208,9 @@ test('a see-through sheet with two sides is drawn once: three.js would draw it b
   const fence = look.match(/else if \(m\.transparent\) \{[\s\S]*?\n        \}/)[0]; assert.match(fence, /m\.forceSinglePass = true/, 'fence fabric, netting, stains');
   for (const [line, name] of look.matchAll(/^.*?(\w+)\.transparent = true;.*DoubleSide.*$/gm)) assert.ok(line.includes(`${name}.forceSinglePass = true`), line.trim().slice(0, 120));
 });
+
+test('the shader reads only fields that the table of surfaces has: a drawn picture gets no large-scale mix', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
+  for (const [, field] of look.matchAll(/\bdef\.(\w+)/g)) assert.ok(['drawn', 'file', 'size', 'k'].includes(field), `def.${field}`);
+  assert.match(look, /tpMacro = def\.drawn \? \{ value: 0 \}/);
+});
