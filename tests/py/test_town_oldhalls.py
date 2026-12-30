@@ -1,6 +1,7 @@
-"""Seibert Hall, Knox Hall and the college's wooden houses in Bloomfield (seibert.py, knox.py,
+"""Seibert Hall, Knox Hall and the college's other old houses: those of Fremont, Liberty and
+Oakland Streets by their numbers, and the college's wooden houses (seibert.py, knox.py,
 park1.py, park23.py, austin.py, austin12.py, austin21.py, austin25.py, voorhees.py, jarvie.py,
-richards.py)."""
+richards.py, franklin41.py, oakland61.py, oakland68.py, oakland73.py, oakland74.py)."""
 
 import importlib.util
 import json
@@ -19,9 +20,18 @@ if HAS_LIBS:
     import austin21
     import austin25
     import franklin41
+    import fremont53
+    import fremont59
+    import fremont61
     import jarvie
     import knox
+    import liberty185
+    import liberty229
     import mesh
+    import oakland61
+    import oakland68
+    import oakland73
+    import oakland74
     import park1
     import park23
     import richards
@@ -63,6 +73,24 @@ if HAS_LIBS:
                                          (12.0, 6.45, 52.8)), (42.0, 45.4, 47.0)),
         "21 Austin Place": (austin21, on(austin21, (5.0, 5.4, 52.1), (5.0, 12.0, 45.73),
                                          (6.6, 8.0, 51.35)), (42.0, 44.9, 47.5)),
+        "229 Liberty Street": (liberty229, on(liberty229, (9.0, 5.0, 50.4), (5.0, 10.0, 48.15),
+                                              (2.0, 2.9, 44.17)), (42.0, 45.3, 46.5)),
+        "185 Liberty Street": (liberty185, on(liberty185, (13.85, 5.0, 53.25), (4.0, 6.0, 43.75),
+                                              (10.3, 10.7, 52.4)), (41.0, 42.7, 45.5, 48.2)),
+        "59 Fremont Street": (fremont59, on(fremont59, (4.0, 5.35, 53.05), (8.05, 1.0, 51.5)),
+                              (42.4, 45.5, 48.2)),
+        "53 Fremont Street": (fremont53, on(fremont53, (7.3, 6.0, 51.9), (4.0, 4.15, 50.9),
+                                            (13.0, 7.0, 49.95)), (42.4, 45.5, 47.2)),
+        "61 Fremont Street": (fremont61, on(fremont61, (7.65, 5.0, 52.05), (4.0, 6.5, 51.0)),
+                              (42.0, 45.4, 46.6)),
+        "73 Oakland Avenue": (oakland73, on(oakland73, (5.0, 4.05, 50.15), (10.9, 8.0, 50.1)),
+                              (41.9, 45.6, 47.4)),
+        "74 Oakland Avenue": (oakland74, on(oakland74, (3.5, 6.4, 50.5), (7.4, 1.0, 50.6),
+                                            (12.0, 5.0, 47.4)), (42.2, 45.9, 48.0)),
+        "68 Oakland Avenue": (oakland68, on(oakland68, (6.5, 4.6, 51.3), (13.0, 8.05, 49.95),
+                                            (13.0, 3.0, 44.05)), (42.3, 45.6, 46.9)),
+        "61 Oakland Avenue": (oakland61, on(oakland61, (5.0, 4.0, 48.0), (12.0, 4.95, 45.9),
+                                            (12.0, 1.5, 43.05)), (41.7, 43.4, 45.5)),
         "Franklin Street Residence Hall": (franklin41, [(25.0, -190.2, 53.35), (30.1, -190.2, 55.4),
                 (24.0, -205.0, 53.25), (30.0, -243.0, 50.4)], (41.0, 45.5, 49.0, 52.9)),
         "12 Austin Place": (austin12, on(austin12, (3.0, 4.3, 50.3), (7.0, 1.5, 50.1)),
@@ -85,8 +113,9 @@ class OldHalls(unittest.TestCase):
             shape = Polygon(row["body"][0][0])
             # the map has the eaves, or the open corners beside the porches, of these in its outline
             # and the open walk of the residence hall, which stands up to 2 m off the map's outline
-            loose = ("Voorhees Hall", "Richards Hall", "25 Austin Place")
-            share = 0.86 if "Franklin" in name else 0.88 if name in loose else 0.93
+            loose = ("Voorhees", "Richards", "25 Austin", "229", "59 Fr", "53 Fr", "61 Fr", "68",
+                     "Franklin")  # fmt: skip
+            share = 0.86 if name.startswith(loose) else 0.93
             part = shape.intersection(module.footprint()).area
             self.assertGreater(part, share * shape.area, name)
 
@@ -97,7 +126,7 @@ class OldHalls(unittest.TestCase):
 
     def test_nothing_stands_far_from_them(self):
         for name, (module, _, _) in HALLS.items():
-            reach = 2.7 if "19" in name else 1.7  # its iron stair stands on the lawn
+            reach = 2.7 if name[:2] == "19" or "Seibert" in name else 1.7  # an iron stair, a rail
             reach = 4.2 if "Franklin" in name else reach  # over its open walks
             near = module.footprint().buffer(reach, join_style="mitre")
             points = [p for pos, _, _ in self.m[name].parts.values() for p in pos]

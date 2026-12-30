@@ -5,6 +5,7 @@ import importlib.util
 import json
 import math
 import sys
+import types
 import unittest
 from pathlib import Path
 
@@ -89,6 +90,36 @@ class Places(unittest.TestCase):
             self.assertAlmostEqual(
                 math.cos(turn), 1 if q[1] < 0 else -1, 2, "they drive on the right"
             )
+
+    def streets(self, homes=(), white=()):
+        """The rules on that street, with a front walk at x = 60 on its north side."""
+        p = self.x.p
+        p.homes, p.d["white"] = homes, white
+        p.laid = {"pave": p.shape("pave").union(box(59, 9, 61, 20))}
+        self.x.ready(box(0, -5, 100, 5), box(0, 25, 100, 30))
+        rows = [{"line": [[0, 0], [100, 0]], "name": "Main Street", "kind": "primary"}]
+        look = types.SimpleNamespace(CENTER=Point(500, 500).buffer(1))
+        return props.Streets(self.x, {"streets": rows, "crossing": []}, look)
+
+    def test_the_curb_is_free_before_a_front_walk_and_a_house_door(self):
+        s = self.streets(homes=[("a", (12, 20), (20, 20), (16, 20))])
+        c = next(c for c in s.curbs if c.len > 90 and c.at(50, 1)[0][1] > 0)
+        at = lambda x: c.line.project(Point(x, 5))  # noqa: E731
+        self.assertTrue(s.front(c, at(60)))
+        self.assertTrue(s.front(c, at(57), 3.2))
+        self.assertFalse(s.front(c, at(40), 3.2))
+        s.fronts()
+        for x, free in ((60, False), (16, False), (40, True)):
+            self.assertEqual(self.x.clear(x, 5.6, 0.3), free, x)
+
+    def test_a_crossing_has_a_plate_at_both_ends_on_the_walks(self):
+        bars = [[[[49, y], [51.9, y], [51.9, y + 0.5], [49, y + 0.5]]] for y in range(-4, 4)]
+        s, got = self.streets(white=bars), []
+        n = s.plates(types.SimpleNamespace(poly=lambda pts, _: got.append(pts)), "red")
+        self.assertEqual(n, 2)
+        for pts in got:
+            for x, y, _ in pts:
+                self.assertTrue(5 < abs(y) < 6.5 and 49 < x < 52, (x, y))
 
     def test_the_kinds_of_trees_fit_their_heights_and_their_shares(self):
         d = {"trees": [[i * 1.7, i * 0.9, 5 if i % 2 else 20, 3, 0] for i in range(4000)]}

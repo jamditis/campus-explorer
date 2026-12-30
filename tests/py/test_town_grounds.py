@@ -3,6 +3,7 @@
 import importlib.util
 import json
 import sys
+import types
 import unittest
 from pathlib import Path
 
@@ -60,6 +61,34 @@ class Grounds(unittest.TestCase):
         for x, y in drives + lawns:
             want = "asphalt" if (x, y) in drives else "grass"
             self.assertEqual(self.kind(x, y)[0], want, f"{x}, {y}")
+
+
+    def test_the_curb_is_whole_where_a_crossings_paint_touches_it(self):
+        """A sliver between the paint and the curb, too thin for the net, once left a hole."""
+        from shapely.geometry import box
+
+        class Street(build.Plan):
+            def shape(self, kind):
+                own_ = {
+                    "road": box(80, -200, 110, -190),
+                    "white": Polygon(
+                        [(90, -200), (90.1, -199.99), (90.2, -200)]
+                        + [(91, -200), (91, -190), (90, -190)]
+                    ),
+                    "pave": box(80, -190, 110, -186).union(box(80, -204, 110, -200)),
+                }
+                return own_.get(kind, Polygon())
+
+        plain = types.SimpleNamespace(plaza=Polygon)
+        d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
+        d["box"] = [80, -204, 110, -186]
+        m = mesh.Mesh()
+        build.ground(m, Street(d, plain), Polygon(), Polygon())
+        long = 0.0
+        for key, (pos, _, _) in m.parts.items():
+            if key[0] == build.GROUND["kerb"]:
+                long += sum(abs(pos[i + 2][0] - pos[i][0]) for i in range(0, len(pos), 4))
+        self.assertAlmostEqual(long, 60.0, 1)
 
 
 if __name__ == "__main__":

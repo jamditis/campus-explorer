@@ -386,14 +386,14 @@ def porch(f, area, floor, eave, posts, mats, ground, steps, rise=0.55, out=0.35,
 
 
 def stairs(f, place, floor, ground, mats, rails=True, tread=0.3):
-    """Wooden steps down toward the street from the porch's edge at `place` (e, n0, n1)."""
+    """Steps (`step`, or white wood) down to the street from the porch's edge (e, n0, n1)."""
     e0, n0, n1 = place
-    foot = ground(*f.at(e0 - 1.6, (n0 + n1) / 2))
+    foot, step = ground(*f.at(e0 - 1.6, (n0 + n1) / 2)), mats.get("step", mats["white"])
     count = max(2, round((floor - foot) / 0.175))
     rise = (floor - foot) / count
     for k in range(1, count):
         e = e0 - tread * (k - 1)
-        f.solid(e - tread, e, n0, n1, foot - 0.3, floor - k * rise - 0.04, mats["white"])
+        f.solid(e - tread, e, n0, n1, foot - 0.3, floor - k * rise - 0.04, step)
         top = floor - k * rise
         f.solid(e - tread - 0.03, e, n0 - 0.02, n1 + 0.02, top - 0.04, top, mats["floor"], True)
     if rails:
