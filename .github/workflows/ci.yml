@@ -19,10 +19,41 @@ concurrency:
 jobs:
   affected:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      checks: read
+      pull-requests: read
     outputs:
+      passed: ${{ steps.passed.outputs.passed }}
       docs-only: ${{ steps.scope.outputs.docs-only }}
       skip-viewer-code: ${{ steps.scope.outputs.skip-viewer-code }}
     steps:
+      - name: Did these same files pass in their pull request
+        # a merge ran the browser parts a second time on the files that had just passed, and the site waited 25 minutes for it.
+        # The tree hash names every file: only an equal tree with green checks counts, and a failed read means a full run
+        id: passed
+        if: github.event_name == 'push'
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          repo="repos/$GITHUB_REPOSITORY"
+          read -r pull head < <(gh api "$repo/commits/$GITHUB_SHA/pulls" --jq "[.[] | select(.merge_commit_sha == \"$GITHUB_SHA\")][0] // empty | \"\(.number) \(.head.sha)\"")
+          test -n "$head"
+          # a pull request that changed its base keeps the checks of the old base: they tested other files
+          moved=$(gh api --paginate "$repo/issues/$pull/events" --jq '.[] | select(.event | test("base")) | .event')
+          test -z "$moved"
+          here=$(gh api "$repo/git/commits/$GITHUB_SHA" --jq .tree.sha)
+          there=$(gh api "$repo/git/commits/$head" --jq .tree.sha)
+          echo "merged $here, pull request $there"
+          test "$here" = "$there"
+          for check in lint viewer viewer-smoke repo-guard; do
+            state=$(gh api "$repo/commits/$head/check-runs?check_name=$check&filter=latest" --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion // empty')
+            echo "$check: $state"
+            test "$state" = success
+          done
+          echo 'passed=true' >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@v7
         id: checkout
         if: github.event_name == 'pull_request'
@@ -78,7 +109,7 @@ jobs:
   lint:
     name: lint
     needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     # the same tests took from 257 to 437 s on GitHub's machines, and on main once more than 8 minutes: the deploy waited for nothing
     timeout-minutes: 15
@@ -147,7 +178,7 @@ jobs:
     # one job builds the site that the four browser parts test: a build is 6 to 15 minutes, by the runner and the cache
     name: viewer-smoke site
     needs: affected
-    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' }}
+    if: ${{ !cancelled() && needs.affected.outputs.docs-only != 'true' && needs.affected.outputs.passed != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -218,7 +249,7 @@ jobs:
           node tools/viewer-test/smoke.mjs --part ${{ matrix.part }}
 
   viewer-smoke:
-    # This required check reports even when a docs-only PR has no smoke parts.
+    # This required check reports even when a docs-only PR, or a merge of files that already passed, has no smoke parts.
     name: viewer-smoke
     if: always()
     needs: [affected, viewer-smoke-part]
@@ -227,13 +258,14 @@ jobs:
     steps:
       - name: Every part passed
         run: |
-          if [[ "$RESULT" == skipped && "$DOCS_ONLY" == true ]]; then
+          if [[ "$RESULT" == skipped && ( "$DOCS_ONLY" == true || "$PASSED" == true ) ]]; then
             exit 0
           fi
           test "$RESULT" = success
         env:
           RESULT: ${{ needs.viewer-smoke-part.result }}
           DOCS_ONLY: ${{ needs.affected.outputs.docs-only }}
+          PASSED: ${{ needs.affected.outputs.passed }}
 
   repo-guard:
     name: repo-guard
@@ -245,8 +277,9 @@ jobs:
         run: python3 tools/ci/repo_guard.py
 
   pages:
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-    needs: [lint, viewer, viewer-smoke, repo-guard]
+    # lint is skipped, not failed, when these files passed in their pull request
+    if: ${{ !cancelled() && !failure() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && (needs.lint.result == 'success' || needs.affected.outputs.passed == 'true') }}
+    needs: [affected, lint, viewer, viewer-smoke, repo-guard]
     uses: ./.github/workflows/pages.yml
     with:
       deploy: true
