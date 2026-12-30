@@ -46,6 +46,7 @@ ON_ROAD = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
 class Props:
     def __init__(self, p):
         self.p, self.rows, self.spots, self.last = p, [], {}, None
+        self.kinds = kinds()
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -78,6 +79,8 @@ class Props:
     def put(self, kind, x, y, turn, r=0.3, scale=1.0, tint=-1, lie=0.0, always=False, on=None):
         """A prop that faces `turn` (radians), if its spot is free. `lie`: over so many metres it
         lies on the slope. `on`: the spot of what carries it, whose ground gives its height."""
+        if kind not in self.kinds:
+            raise KeyError(f"the kit has no {kind} (viewer/kit.json)")
         if not always and not self.clear(x, y, r):
             return False
         self.hold(x, y, r)

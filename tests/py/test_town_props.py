@@ -73,6 +73,10 @@ class Places(unittest.TestCase):
         self.x.p.d["trees"].append([30.0, 0.0, 9, 3, 0])
         self.assertEqual(self.x.in_the_road(), [("signal_mast", 50, 4.5), ("tree", 30.0, 0.0)])
 
+    def test_a_prop_that_the_kit_does_not_have_stops_the_build(self):
+        with self.assertRaises(KeyError):
+            self.x.put("mailbox", 50, 7, 0)
+
     def test_what_hangs_from_a_mast_has_the_height_of_its_foot(self):
         self.x.put("beacon_head", 40, 0, 0, always=True, on=(47, 6))
         self.assertAlmostEqual(self.x.rows[-1][3], 4.7)

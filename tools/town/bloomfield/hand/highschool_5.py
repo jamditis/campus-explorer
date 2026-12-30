@@ -608,7 +608,7 @@ def forecourt(m, p):
                                 ("planter_town", 30.8, 262.4, 0, 0.7),
                                 ("planter_town", 30.8, 272.0, 0, 0.7),
                                 ("bin_town", 32.4, 277.6, 0, 0.4),
-                                ("mailbox", 34.2, 285.4, 0, 0.5)):  # fmt: skip
+                                ("mailbox_street", 34.2, 285.4, 0, 0.5)):  # fmt: skip
         if p.props:
             p.props.put(kind, x, y, turn, r)
     for k in range(5):
