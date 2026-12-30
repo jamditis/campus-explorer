@@ -224,7 +224,8 @@
    "trim",
    "porches",
    "front",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#474b53",
   "src": [

@@ -1284,7 +1284,8 @@
    "parts",
    "chimneys",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -1480,7 +1481,8 @@
    "parts",
    "porches",
    "dormers",
-   "windows"
+   "windows",
+   "door"
   ],
   "house": true,
   "wall": [
@@ -1967,7 +1969,8 @@
    "garage",
    "porches",
    "parts",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2273,7 +2276,8 @@
    "garage",
    "porches",
    "parts",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2326,7 +2330,8 @@
    "garage",
    "porches",
    "parts",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2375,7 +2380,8 @@
    "trim",
    "garage",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "parts": [
    [
@@ -2429,7 +2435,8 @@
    "trim",
    "garage",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "shingles",
@@ -2473,7 +2480,8 @@
    "trim",
    "garage",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2554,7 +2562,8 @@
    "garage",
    "porches",
    "parts",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",

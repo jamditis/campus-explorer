@@ -301,7 +301,8 @@
    "garage",
    "windows",
    "porches",
-   "front"
+   "front",
+   "door"
   ],
   "front": "n",
   "src": [
@@ -353,7 +354,8 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"

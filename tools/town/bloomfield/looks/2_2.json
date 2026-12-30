@@ -746,7 +746,8 @@
    "trim",
    "form",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -983,7 +984,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3144,7 +3146,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3202,7 +3205,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3256,7 +3260,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3464,7 +3469,8 @@
    "porches",
    "trim",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,

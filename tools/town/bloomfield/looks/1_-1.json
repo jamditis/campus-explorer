@@ -2295,7 +2295,8 @@
    "dormers",
    "chimneys",
    "trim",
-   "garage"
+   "garage",
+   "door"
   ],
   "roof": "#494c51",
   "src": [
@@ -2373,7 +2374,8 @@
    "porches",
    "dormers",
    "chimneys",
-   "trim"
+   "trim",
+   "door"
   ],
   "roof": "#7a7164",
   "src": [
@@ -2452,7 +2454,8 @@
    "dormers",
    "chimneys",
    "trim",
-   "garage"
+   "garage",
+   "door"
   ],
   "roof": "#6b726e",
   "src": [
@@ -2595,7 +2598,8 @@
    "dormers",
    "chimneys",
    "trim",
-   "garage"
+   "garage",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"

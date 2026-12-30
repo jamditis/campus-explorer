@@ -1733,7 +1733,8 @@
    "chimneys",
    "windows",
    "porches",
-   "base_high"
+   "base_high",
+   "door"
   ],
   "front": "e",
   "wall": [

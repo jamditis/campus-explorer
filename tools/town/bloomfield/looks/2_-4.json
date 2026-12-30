@@ -69,7 +69,8 @@
    "dormers",
    "windows",
    "porches",
-   "storeys"
+   "storeys",
+   "door"
   ],
   "roof": "#8e968e",
   "storeys": 2,

@@ -7,7 +7,8 @@
    "garage",
    "chimneys",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "front": "w",
   "wall": [
@@ -134,7 +135,8 @@
    "garage",
    "dormers",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "front": "s",
   "wall": [

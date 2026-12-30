@@ -109,7 +109,8 @@
    "windows",
    "porches",
    "dormers",
-   "chimneys"
+   "chimneys",
+   "door"
   ],
   "roof": "#979b95",
   "src": [
@@ -189,7 +190,8 @@
    "windows",
    "porches",
    "dormers",
-   "chimneys"
+   "chimneys",
+   "door"
   ],
   "roof": "#909690",
   "src": [

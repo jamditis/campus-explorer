@@ -7,7 +7,8 @@
    "porches",
    "chimneys",
    "windows",
-   "base_high"
+   "base_high",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2805,7 +2806,8 @@
    "chimneys",
    "windows",
    "front",
-   "parts"
+   "parts",
+   "door"
   ],
   "wall": [
    "siding",
@@ -2923,7 +2925,8 @@
    "chimneys",
    "windows",
    "front",
-   "parts"
+   "parts",
+   "door"
   ],
   "wall": [
    "shingles",

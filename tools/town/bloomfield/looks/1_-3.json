@@ -3797,7 +3797,8 @@
    "chimneys",
    "wall",
    "garage",
-   "trim"
+   "trim",
+   "door"
   ],
   "front": "e",
   "windows": {
@@ -3851,7 +3852,8 @@
    "wall",
    "garage",
    "trim",
-   "parts"
+   "parts",
+   "door"
   ],
   "front": "e",
   "windows": {
@@ -3905,7 +3907,8 @@
    "chimneys",
    "wall",
    "garage",
-   "trim"
+   "trim",
+   "door"
   ],
   "front": "sw",
   "windows": {
@@ -3958,7 +3961,8 @@
    "chimneys",
    "wall",
    "garage",
-   "trim"
+   "trim",
+   "door"
   ],
   "front": "n",
   "windows": {
@@ -4005,7 +4009,8 @@
    "wall",
    "garage",
    "trim",
-   "parts"
+   "parts",
+   "door"
   ],
   "front": "n",
   "windows": {
@@ -4070,7 +4075,8 @@
    "wall",
    "garage",
    "trim",
-   "parts"
+   "parts",
+   "door"
   ],
   "front": "n",
   "windows": {
@@ -4124,7 +4130,8 @@
    "chimneys",
    "wall",
    "garage",
-   "trim"
+   "trim",
+   "door"
   ],
   "front": "e",
   "windows": {

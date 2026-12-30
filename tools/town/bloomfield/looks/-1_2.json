@@ -59,7 +59,8 @@
    "floors",
    "parapet",
    "windows",
-   "cornices"
+   "cornices",
+   "door"
   ],
   "front": "n",
   "wall": [
@@ -1136,7 +1137,8 @@
    "wall",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "front": "e",
   "wall": [

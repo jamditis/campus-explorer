@@ -4734,7 +4734,8 @@
    "floors",
    "parapet",
    "cornices",
-   "windows"
+   "windows",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -4850,7 +4851,8 @@
    "trim",
    "porches",
    "base_high",
-   "windows"
+   "windows",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -4907,7 +4909,8 @@
    "trim",
    "porches",
    "base_high",
-   "windows"
+   "windows",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -4953,7 +4956,8 @@
    "wall",
    "trim",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#989e98",
   "src": [
@@ -5000,7 +5004,8 @@
    "wall",
    "trim",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#888d85",
   "src": [
@@ -5077,7 +5082,8 @@
    "floors",
    "parapet",
    "cornices",
-   "windows"
+   "windows",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -5158,7 +5164,8 @@
    "floors",
    "parapet",
    "windows",
-   "cornices"
+   "cornices",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"

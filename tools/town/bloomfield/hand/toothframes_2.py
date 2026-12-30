@@ -9,6 +9,7 @@ import build as town
 import looks
 import sides
 from shapely.geometry import LineString, Polygon
+from shapely.geometry.polygon import orient
 
 ID = "1202455638"
 STONE = looks.paint("#dbd2bb")
@@ -28,18 +29,17 @@ def build(m, p):
     near = [q for q in near if q[0].distance(ground) < 2]
     detail = 2 if ground.distance(LineString(p.own.ROUTE)) < p.own.NEAR else 1
     town.block(m, p, b, known, look, near, p.shape("road"), detail)
-    ring, top = b["body"][0][0], b["body"][0][1]
+    ring, top = list(orient(ground).exterior.coords), b["body"][0][1]
     mats = look["mats"] | {"stone": STONE}
     way = town.heading(b, known, p.shape("road"))
     body = town.fronts.Block(m, ring, b["low"], top, known, mats, way)
-    a, c, *_ = max((w for w in body.walls if w[2] == "front"), key=lambda w: w[4] - w[3])
-    wall = next(w for w in body.walls if w[0] == a and w[1] == c)
-    w = town.fronts.Wall(m, a, c, mats)
-    for k, level in enumerate(known["levels"]):
-        for s, kind, more in body.row(wall, k + 1, 0.0) or []:
-            wide, tall, sill, _ = sides.size(kind, more)
-            z = b["low"] + level + sill
-            (door if kind in sides.DOORS else frame)(w, s - wide / 2, s + wide / 2, z, z + tall)
+    for wall in [w for w in body.walls if w[2] == "front"]:
+        w = town.fronts.Wall(m, wall[0], wall[1], mats)
+        for k, level in enumerate(known["levels"]):
+            for s, kind, more in body.row(wall, k + 1, 0.0) or []:
+                wide, tall, sill, _ = sides.size(kind, more)
+                z, half = b["low"] + level + sill, wide / 2
+                (door if kind in sides.DOORS else frame)(w, s - half, s + half, z, z + tall)
 
 
 def frame(w, a, b, z0, z1):

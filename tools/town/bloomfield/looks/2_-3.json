@@ -291,7 +291,8 @@
    "parapet",
    "heads",
    "windows",
-   "cornices"
+   "cornices",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -402,7 +403,8 @@
    "parapet",
    "heads",
    "windows",
-   "cornices"
+   "cornices",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -2043,7 +2045,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#606564",
   "src": [
@@ -2098,7 +2101,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#888f8b",
   "src": [
@@ -2157,7 +2161,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#63625a",
   "src": [
@@ -2320,7 +2325,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#636361",
   "src": [
@@ -2378,7 +2384,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#74726b",
   "src": [

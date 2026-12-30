@@ -2772,7 +2772,8 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#9aa29a",
   "src": [
@@ -2837,7 +2838,8 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#4c4e54",
   "src": [
@@ -2889,7 +2891,8 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
@@ -3580,7 +3583,8 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "door"
   ],
   "roof": "#676c6a",
   "src": [

@@ -486,7 +486,8 @@
    "porches",
    "chimneys",
    "windows",
-   "parts"
+   "parts",
+   "door"
   ],
   "wall": [
    "siding",

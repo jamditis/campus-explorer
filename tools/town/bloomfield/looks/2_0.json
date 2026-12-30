@@ -3141,7 +3141,8 @@
    "wall",
    "porches",
    "windows",
-   "house"
+   "house",
+   "door"
   ],
   "roof": "#7b7f77",
   "src": [
@@ -3268,7 +3269,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#6e6964",
   "src": [
@@ -3319,7 +3321,8 @@
    "wall",
    "porches",
    "windows",
-   "eaves"
+   "eaves",
+   "door"
   ],
   "roof": "#606260",
   "src": [
@@ -3448,7 +3451,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#5c5d5c",
   "src": [
@@ -3501,7 +3505,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#55585b",
   "src": [
@@ -3550,7 +3555,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#736a5f",
   "src": [
@@ -3599,7 +3605,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#848882",
   "src": [
@@ -3648,7 +3655,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#5a5655",
   "src": [
@@ -3697,7 +3705,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#595f60",
   "src": [
@@ -3746,7 +3755,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#8e7e6e",
   "src": [
@@ -3795,7 +3805,8 @@
    "front",
    "wall",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "roof": "#757673",
   "src": [
@@ -3842,7 +3853,8 @@
    "wall",
    "porches",
    "windows",
-   "garage"
+   "garage",
+   "door"
   ],
   "roof": "#484e55",
   "src": [

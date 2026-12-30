@@ -1501,7 +1501,8 @@
    "wall",
    "garage",
    "base",
-   "dormers"
+   "dormers",
+   "door"
   ],
   "front": "e",
   "parts": [

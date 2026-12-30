@@ -638,7 +638,8 @@
    "wall",
    "trim",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -687,7 +688,8 @@
    "wall",
    "trim",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
@@ -736,7 +738,8 @@
    "wall",
    "trim",
    "porches",
-   "windows"
+   "windows",
+   "door"
   ],
   "wall": [
    "siding",
