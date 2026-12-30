@@ -105,7 +105,7 @@ def roof_and_coolers(h):
 
 def coolers(h):
     """Air-conditioners in windows of the southern side of s454_384."""
-    for x, z in ((7.1, 1.6), (9.9, 4.3), (4.3, 4.3)):
+    for x, z in ((7.1, 1.9), (9.9, 4.45), (4.3, 4.45)):
         h.m.box(h.xy(x, 11.75), h.u, (0.31, 0.2), h.low + z, h.low + z + 0.42, WHITE, bottom=True)
 
 
@@ -132,7 +132,8 @@ def build(m, p):
             m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y))
         )
         with m.inferred(looks.guessed(b, known).__contains__):
-            h.build(p.own.detail(Point(b["at"])))
+            # its front is near the street: detail 2 draws the bars of six over six
+            h.build(2 if me == "s420_459" else p.own.detail(Point(b["at"])))
         with m.inferred():
             MORE[me](h)
         if h.doorway:
