@@ -43,24 +43,12 @@ if MERGE:
             continue
         if GROUND.search(n):
             gsrc[n] = (x0, x1, y0, y1)
-            occ.update(
-                cells(x0, x1, y0, y1)
-            )  # main ground: its whole footprint (object-level rules)
+            occ.update(cells(x0, x1, y0, y1))  # main ground: its whole footprint (object-level rules)
             if v["t"] == "MESH":
-                mground[n] = v["bb"][
-                    :4
-                ]  # exact footprint for terrain trimming (export_web rasterises these)
+                mground[n] = v["bb"][:4]  # exact footprint for terrain trimming (export_web rasterises these)
         elif v["t"] == "MESH" and v["tri"] > 50 and w < 150 and not TREE.search(n):
             bld.update(cells(x0, x1, y0, y1))  # main buildings and site features
-    print(
-        "merge: main ground covers",
-        len(occ),
-        "cells, main buildings",
-        len(bld),
-        "cells of",
-        CELL,
-        "m",
-    )
+    print("merge: main ground covers", len(occ), "cells, main buildings", len(bld), "cells of", CELL, "m")
 CLIPPED = re.compile(r"terrain|apron", re.I)
 DROP = re.compile(r"skirt|Context_", re.I)
 ch = collections.defaultdict(list)
@@ -69,11 +57,7 @@ group_box = {}
 for v in d.values():
     if v.get("tile"):
         b, (x0, x1, y0, y1) = group_box.get(v["tile"]), v["bb"][:4]
-        group_box[v["tile"]] = (
-            [x0, x1, y0, y1]
-            if b is None
-            else [min(b[0], x0), max(b[1], x1), min(b[2], y0), max(b[3], y1)]
-        )
+        group_box[v["tile"]] = [x0, x1, y0, y1] if b is None else [min(b[0], x0), max(b[1], x1), min(b[2], y0), max(b[3], y1)]
 group_centre = {k: ((b[0] + b[1]) / 2, (b[2] + b[3]) / 2) for k, b in group_box.items()}
 skipped = []
 merged_out = collections.Counter()
@@ -114,16 +98,8 @@ if MERGE:
     # Only surfaces the merge keeps count (judged against the full main occupancy, so dropping main ground
     # below can only keep more of them).
     SPORT = re.compile(r"turf|court|track_surface|pitch_surface", re.I)
-    sport = [
-        v["bb"]
-        for n, v in d.items()
-        if v["v"]
-        and v["t"] == "MESH"
-        and SPORT.search(n)
-        and not skips(n)
-        and merge_reason(n, v) is None
-        and (v["bb"][1] - v["bb"][0]) * (v["bb"][3] - v["bb"][2]) > 500
-    ]
+    sport = [v["bb"] for n, v in d.items() if v["v"] and v["t"] == "MESH" and SPORT.search(n) and not skips(n)
+             and merge_reason(n, v) is None and (v["bb"][1] - v["bb"][0]) * (v["bb"][3] - v["bb"][2]) > 500]
 
     def inside(b, s):
         ix = max(0.0, min(b[1], s[1]) - max(b[0], s[0]))
@@ -135,9 +111,7 @@ if MERGE:
         zs = (s[4] + s[5]) / 2
         return z0 < zs - 0.3 and z1 > zs + 0.3
 
-    hide_main = sorted(
-        n for n, b in mground.items() if any(inside(b, s) > 0.9 and crosses(n, s) for s in sport)
-    )
+    hide_main = sorted(n for n, b in mground.items() if any(inside(b, s) > 0.9 and crosses(n, s) for s in sport))
     print("merge: main ground superseded by north sports surfaces", hide_main)
     if hide_main:
         # dropped in the viewer, so it neither trims the north terrain nor blocks north ground under it
@@ -147,10 +121,7 @@ if MERGE:
         occ = set()
         for x0, x1, y0, y1 in gsrc.values():
             occ.update(cells(x0, x1, y0, y1))
-    json.dump(
-        dict(cell=CELL, cells=sorted(occ), ground=mground, hide_main=hide_main),
-        open(WORK + "/clip.json", "w"),
-    )
+    json.dump(dict(cell=CELL, cells=sorted(occ), ground=mground, hide_main=hide_main), open(WORK + "/clip.json", "w"))
 for n, v in d.items():
     if not v["v"]:
         continue
@@ -170,9 +141,7 @@ for n, v in d.items():
         cx = (x0 + x1) / 2
         cy = (y0 + y1) / 2
         w = max(x1 - x0, y1 - y0)
-        key = PREFIX + (
-            "context" if w > 350 else "t_%d_%d" % (math.floor(cx / TILE), math.floor(cy / TILE))
-        )
+        key = PREFIX + ("context" if w > 350 else "t_%d_%d" % (math.floor(cx / TILE), math.floor(cy / TILE)))
     elif n.startswith("Context_skirt"):
         key = "skirt"  # real-elevation 4 km far-field terrain, exported with its skirt_under GN
     elif not v.get("tile") and (w > 350 or n.startswith(("BD_", "MID_"))):
@@ -180,9 +149,7 @@ for n, v in d.items():
     else:
         cx = (x0 + x1) / 2
         cy = (y0 + y1) / 2
-        if v.get(
-            "tile"
-        ):  # a tile group from the build: one tile, in the cell of the group's centre
+        if v.get("tile"):  # a tile group from the build: one tile, in the cell of the group's centre
             cx, cy = group_centre[v["tile"]]
         # PREFIX: "" for main, "sw_" for the scripted build; a group gets its own tile on the same grid
         # (sw_in_<area>_t_<x>_<y>: an interior-only area)

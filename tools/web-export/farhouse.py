@@ -21,23 +21,10 @@ import numpy as np
 WALL, ROOF = 0, 1
 # linear colours of the houses on Normal Avenue and Valley Road that have plans of their own (blender/scripted/plainhouse.py
 # MATERIALS), so that a street goes on in the same tones: dark grey, middle grey, grey, brown, brown grey, a white membrane
-ROOFS = [
-    (0.047, 0.054, 0.054),
-    (0.115, 0.125, 0.130),
-    (0.235, 0.258, 0.235),
-    (0.105, 0.069, 0.055),
-    (0.178, 0.156, 0.122),
-    (0.55, 0.55, 0.53),
-]
+ROOFS = [(0.047, 0.054, 0.054), (0.115, 0.125, 0.130), (0.235, 0.258, 0.235), (0.105, 0.069, 0.055), (0.178, 0.156, 0.122), (0.55, 0.55, 0.53)]
 # white, cream, beige, pale blue, red brown, slate blue: so many of twelve as among the 37 houses on Valley Road
-WALLS = (
-    [(0.77, 0.78, 0.76)] * 6
-    + [(0.69, 0.67, 0.55)] * 2
-    + [(0.64, 0.49, 0.36), (0.54, 0.61, 0.62), (0.25, 0.10, 0.065), (0.11, 0.17, 0.23)]
-)
-STREET = (
-    0.15  # the light that an old asphalt street sends back: what the aerial's grey is read against
-)
+WALLS = [(0.77, 0.78, 0.76)] * 6 + [(0.69, 0.67, 0.55)] * 2 + [(0.64, 0.49, 0.36), (0.54, 0.61, 0.62), (0.25, 0.10, 0.065), (0.11, 0.17, 0.23)]
+STREET = 0.15  # the light that an old asphalt street sends back: what the aerial's grey is read against
 SNAP = 1.0  # m: corners nearer to each other than this along a side are one: the outlines are drawn from pictures
 WING = 9.0  # m2: a smaller part of an outline is left out
 OVERHANG = 0.35  # m, eaves and gable ends (UNVERIFIED: usual for such houses, not measured)
@@ -66,10 +53,7 @@ def tone(rgb, street):
     """Which of ROOFS a roof is, from its colour in an aerial photograph and that of the streets in the same picture (0 to 255):
     their asphalt has a known light, and its hue is the picture's cast."""
     k, m = sum(rgb) / 3, sum(street) / 3
-    light, warm = (
-        STREET * (k / m) ** 2.2,
-        (rgb[0] - rgb[2]) / max(k, 1) - (street[0] - street[2]) / m,
-    )
+    light, warm = STREET * (k / m) ** 2.2, (rgb[0] - rgb[2]) / max(k, 1) - (street[0] - street[2]) / m
     if light > 0.4:
         return 5
     if warm > 0.12:
@@ -147,10 +131,7 @@ def rectangles(ring, most=3):
                 for j0 in range(m):
                     for j1 in range(j0 + 1, m + 1):
                         size = (xs[i1] - xs[i0]) * (ys[j1] - ys[j0])
-                        if (
-                            size > best
-                            and taken[i1][j1] - taken[i0][j1] - taken[i1][j0] + taken[i0][j0] == 0
-                        ):
+                        if size > best and taken[i1][j1] - taken[i0][j1] - taken[i1][j0] + taken[i0][j0] == 0:
                             best, at = size, (i0, i1, j0, j1)
         if at is None:
             break
@@ -203,11 +184,7 @@ def roof_of(r, x, y, z):
         return r, Roof("flat", level, level)
     best, out = np.inf, None
     # a hip or a ridge across the house has to be clearly closer: a gable along it is the usual roof here
-    for kind, q, a, b, extra in (
-        ("gable", r, u, v, 1.0),
-        ("hip", r, u, v, 1.12),
-        ("gable", across(r), v, -u, 1.12),
-    ):
+    for kind, q, a, b, extra in (("gable", r, u, v, 1.0), ("hip", r, u, v, 1.12), ("gable", across(r), v, -u, 1.12)):
         t, ok, k = _rise(kind, q, a, b), np.ones(len(z), bool), None
         for _ in range(4):
             if ok.sum() < 6 or np.ptp(t[ok]) < 0.2:
@@ -218,13 +195,8 @@ def roof_of(r, x, y, z):
         if k is None or k[1] < 1.8 or not SHALLOW < k[0] / q.side < STEEP:
             continue
         if float(np.median(off)) * extra < best:
-            best, out = (
-                float(np.median(off)) * extra,
-                (q, Roof(kind, float(k[1]), float(k[0] + k[1]))),
-            )
-    if (
-        out is None
-    ):  # gables on several sides, or leaves over all of it: a plain one between its low and its high points
+            best, out = float(np.median(off)) * extra, (q, Roof(kind, float(k[1]), float(k[0] + k[1])))
+    if out is None:  # gables on several sides, or leaves over all of it: a plain one between its low and its high points
         low, high = (float(np.percentile(z, p)) for p in (10, 85))
         low = min(max(low, high - r.side * 0.84, 2.2), high - r.side * SHALLOW)
         out = r, Roof("gable", low, high) if low > 1.8 else guess_roof(r, level)
@@ -249,9 +221,7 @@ def joined(main, wing):
     u, v = local(main, wing.x, wing.y)
     same = abs(math.cos(wing.angle - main.angle)) > 0.7
     reach = (wing.half, wing.side) if same else (wing.side, wing.half)
-    ends = (
-        abs(u) - reach[0] > main.half - SNAP - 0.01
-    )  # it stands at an end of the house, not at a long side
+    ends = abs(u) - reach[0] > main.half - SNAP - 0.01  # it stands at an end of the house, not at a long side
     if same != ends:
         return wing, 0
     # up to the house's ridge from its side, just past the wall at its end
@@ -259,9 +229,7 @@ def joined(main, wing):
     if outer - inner <= 2 * wing.half:
         return wing, 0
     mid = (inner + outer) / 2
-    x, y = (
-        corner(main, math.copysign(mid, u), v) if ends else corner(main, u, math.copysign(mid, v))
-    )
+    x, y = corner(main, math.copysign(mid, u), v) if ends else corner(main, u, math.copysign(mid, v))
     out = Rect(x, y, wing.angle, (outer - inner) / 2, wing.side)
     return out, 1 if local(out, wing.x, wing.y)[0] < 0 else -1
 
@@ -277,9 +245,7 @@ def block(r, roof, foot, open_end=0):
         return (*corner(r, u, v), z)
 
     out = []
-    for side, (u0, v0, u1, v1) in enumerate(
-        ((-n, -m, n, -m), (n, -m, n, m), (n, m, -n, m), (-n, m, -n, -m))
-    ):
+    for side, (u0, v0, u1, v1) in enumerate(((-n, -m, n, -m), (n, -m, n, m), (n, m, -n, m), (-n, m, -n, -m))):
         if (side == 1 and open_end == 1) or (side == 3 and open_end == -1):
             continue
         a, b = p(u0, v0, e), p(u1, v1, e)
@@ -292,23 +258,12 @@ def block(r, roof, foot, open_end=0):
         return [*out, (ROOF, [p(-n, -m, t), p(n, -m, t), p(n, m, t), p(-n, m, t)])]
     d = e - (t - e) / m * o  # the eave's edge hangs lower than the top of the wall
     if roof.kind == "hip":
-        a, b, c, q = (
-            p(-n - o, -m - o, d),
-            p(n + o, -m - o, d),
-            p(n + o, m + o, d),
-            p(-n - o, m + o, d),
-        )
+        a, b, c, q = p(-n - o, -m - o, d), p(n + o, -m - o, d), p(n + o, m + o, d), p(-n - o, m + o, d)
         if n - m < 0.3:
             tip = p(0, 0, t)
             return [*out, *((ROOF, [*edge, tip]) for edge in ((a, b), (b, c), (c, q), (q, a)))]
         left, right = p(m - n, 0, t), p(n - m, 0, t)
-        return [
-            *out,
-            (ROOF, [a, b, right, left]),
-            (ROOF, [b, c, right]),
-            (ROOF, [c, q, left, right]),
-            (ROOF, [q, a, left]),
-        ]
+        return [*out, (ROOF, [a, b, right, left]), (ROOF, [b, c, right]), (ROOF, [c, q, left, right]), (ROOF, [q, a, left])]
     u0, u1 = -n - (0 if open_end == -1 else o), n + (0 if open_end == 1 else o)
     out.append((ROOF, [p(u0, -m - o, d), p(u1, -m - o, d), p(u1, 0, t), p(u0, 0, t)]))
     out.append((ROOF, [p(u1, m + o, d), p(u0, m + o, d), p(u0, 0, t), p(u1, 0, t)]))
@@ -363,10 +318,7 @@ def straight(ring, tol=0.35):
 def slab(ring, height, foot):
     """A flat-roofed building over its whole outline: faces as `block` gives them."""
     p, top = straight(ring), foot + height
-    out = [
-        (WALL, [(*a, foot), (*b, foot), (*b, top), (*a, top)])
-        for a, b in zip(p, [*p[1:], p[0]], strict=True)
-    ]
+    out = [(WALL, [(*a, foot), (*b, foot), (*b, top), (*a, top)]) for a, b in zip(p, [*p[1:], p[0]], strict=True)]
     return out + [(ROOF, [(*p[k], top) for k in t]) for t in ear_clip(p)]
 
 

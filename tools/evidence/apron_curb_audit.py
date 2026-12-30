@@ -4,7 +4,6 @@ Run from the repository with python3 tools/evidence/apron_curb_audit.py.
 This reads plan geometry only. A hit is not proof of a real-world curb cut
 or of a step in the published mesh; establish both from site evidence.
 """
-
 import json
 import sys
 from pathlib import Path

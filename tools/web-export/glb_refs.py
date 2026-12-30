@@ -57,26 +57,14 @@ def level_squares(base):
             continue
         q = gltf_json(os.path.join(folder, f))["scenes"][0]["extras"]["square"]
         errors[q["level"]] = q["error"]
-        late = [
-            n for n in ("leaves_" + t for t in q["tiles"]) if os.path.exists(os.path.join(base, n))
-        ]
-        e = squares.setdefault(
-            tuple(q["at"]),
-            dict(at=q["at"], tiles=q["tiles"] + late, whole=q["whole"], files={}, bytes={}),
-        )
-        e["files"][q["level"]], e["bytes"][q["level"]] = (
-            "levels/" + f,
-            os.path.getsize(os.path.join(folder, f)),
-        )
+        late = [n for n in ("leaves_" + t for t in q["tiles"]) if os.path.exists(os.path.join(base, n))]
+        e = squares.setdefault(tuple(q["at"]), dict(at=q["at"], tiles=q["tiles"] + late, whole=q["whole"], files={}, bytes={}))
+        e["files"][q["level"]], e["bytes"][q["level"]] = "levels/" + f, os.path.getsize(os.path.join(folder, f))
         e["cells"] = [dict(q=i, box=b) for i, b in enumerate(q["boxes"]) if b]
     for e in squares.values():
         for k in ("files", "bytes"):
             e[k] = [e[k][i] for i in sorted(errors)]
-    return (
-        dict(errors=[errors[i] for i in sorted(errors)], squares=list(squares.values()))
-        if squares
-        else None
-    )
+    return dict(errors=[errors[i] for i in sorted(errors)], squares=list(squares.values())) if squares else None
 
 
 def shared_bytes(tiles, sizes):
@@ -102,9 +90,7 @@ def _matrix(node):
         [2 * (qx * qz - qy * qw), 2 * (qy * qz + qx * qw), 1 - 2 * (qx * qx + qy * qy)],
     ]
     t = (tx, ty, tz)
-    return [[rot[r][0] * sx, rot[r][1] * sy, rot[r][2] * sz, t[r]] for r in range(3)] + [
-        [0, 0, 0, 1]
-    ]
+    return [[rot[r][0] * sx, rot[r][1] * sy, rot[r][2] * sz, t[r]] for r in range(3)] + [[0, 0, 0, 1]]
 
 
 def _mul(a, b):
