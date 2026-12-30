@@ -157,11 +157,12 @@ const CATS = {
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
   gravel: { file: 'gravel', size: 1.5, k: 0.8 },
   stone: { file: 'stone', size: 1.8, k: 0.6 },
+  rubble: { ...inCode('rubble'), k: 0.9 },
   metal: { file: 'metal', size: 1, k: 0.35 },
   wood: { file: 'wood', size: 1.2, k: 0.7 },
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
+const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, rubble: 0.9, metal: 0.45, wood: 0.8, bark: 0.95 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
@@ -173,7 +174,7 @@ const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
 // shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
+const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, rubble: 0.3, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
 // drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
 const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
