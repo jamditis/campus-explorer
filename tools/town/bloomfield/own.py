@@ -47,7 +47,10 @@ OWN = (
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
-GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
+GROUND = {
+    "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
+    "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
+}
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
@@ -67,6 +70,10 @@ ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60
 
 # Toney's Brook between its walls, from the scan of 2023, and the pools of the map
 WATER = json.loads(Path(__file__).with_name("water.json").read_text())
+
+# those of the modules below that draw all of their footprint themselves (build.uncovered)
+BUILT = (techcenter, westminster, hall225, stjohns, churchgreen, oldlibrary, parkchurch,
+         sacredheart, civic)  # fmt: skip
 
 
 def holes():
@@ -114,7 +121,7 @@ def plaza():
 
 
 def redraw(p, d):
-    return towngreen.redraw(p, d)
+    return streetscape.crossings(p, towngreen.redraw(p, d))
 
 
 def paint(kind):

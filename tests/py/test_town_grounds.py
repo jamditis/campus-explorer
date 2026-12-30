@@ -45,7 +45,8 @@ class Grounds(unittest.TestCase):
                 self.assertTrue(any(abs(a - x) + abs(b - y) < 0.01 for a, b, _ in pos))
 
     def test_walks_are_paved_and_shadows_are_lawn(self):
-        pave, lawn = build.GROUND["pave"], build.GROUND["lawn"]
+        mats = build.GROUND | own.GROUND  # the town's own pavement
+        pave, lawn = mats["pave"], mats["lawn"]
         for x, y in ((123.41, -150.3), (139.31, -279.7), (131.51, -287.3), (124.2, -289.8)):
             self.assertEqual(self.kind(x, y), pave, f"{x}, {y}")
         for x, y in ((130.1, -200.3), (143.1, -288.1), (136.2, -278.3)):

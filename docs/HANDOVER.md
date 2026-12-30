@@ -4,12 +4,19 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
-## Now: Bloomfield (29 December 2026)
+## Now: Bloomfield (30 December 2026)
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
 Ridge), later the whole town. The choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
 part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741) the town, its model and the ways in,
 [#742](https://github.com/jamditis/campus-explorer/pull/742) the trains of the day, the train ride and the map.
+
+The maintainer wants the town tile by tile and building by building as like the real one as the Montclair campus. The night
+of 29 December brought it there in "trains": source branches of several workers merged on one branch, the tiles built once,
+one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
+[#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761)
+and what follows them). Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
+in every merge.
 
 **Where things are:**
 
@@ -17,6 +24,11 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
   sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
+- Buildings by hand: `tools/town/bloomfield/hand/`, one module each (`ID` or `IDS`, `build(m, p)`, and if needed
+  `footprint()`, `plaza()`, `green()`). They cannot import one another; what they share is one folder up (`houseparts.py`,
+  `greenkit.py`, `openings.py`). Buildings that a table describes: `looks/<x>_<y>.json`, a file for each square of 160 m.
+  What a source does not show is built inside `m.inferred()`, which puts UNVERIFIED into its name.
+- Pictures: `tools/viewer-test/poses/bloomfield.json`. In a walking view all heights are counted from the ground.
 - The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
   `viewer/ride.js`. The model is in `models/bloomfield/`.
 
@@ -28,13 +40,14 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
+     the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
      (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`hand/franklin41.py`:
      both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
-     (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
+     (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell and its quad porch (`seibertquad.py`), Knox Hall,
      1 Park Place with the college's sign, 23 Park Place with its court, 12, 19, 21, 23 and 25 Austin Place (`hand/seibert.py`,
      `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`),
      61, 68, 73 and 74 Oakland Avenue, 53, 59 and 61 Fremont Street, 185 and 229 Liberty Street
@@ -45,13 +58,17 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
      Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
-   - Town center: the Church on the Green (`churchgreen.py`) from the Historic American Buildings Survey's drawings.
-   - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
-     needed; a web search on 29 December 2026 found none that may be used as a source.
+   - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
+     schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
+   - Squares: 39 of 72 are done. The others have the usual look of their year and kind (`years.json`), all UNVERIFIED.
+   - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
+     nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
    - Then the ground round them: walks, steps, hedges.
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
-     Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
+     Open: the triangular park at (-160, -90) with its brick shelter and flagpoles, the brick plaza at the six corners,
+     hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.

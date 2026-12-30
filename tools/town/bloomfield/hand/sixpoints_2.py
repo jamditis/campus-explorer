@@ -128,4 +128,5 @@ def build(m, p):
                 kit.roof(m, r[:-1], top - par, top, look["roof"], look["mats"]["trim"])
                 first = first or Polygon(ring)
         if key == THEATRE:
-            theatre_front(m, b, look["mats"], p.z)
+            with m.inferred():  # seen, not measured: every size is a guess
+                theatre_front(m, b, look["mats"], p.z)

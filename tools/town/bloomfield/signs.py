@@ -13,6 +13,7 @@ from letters import write
 CREAM = ("wood", "trim_ebe7d5", "#ebe7d5")
 WHITE = ("plaster", "trim_f1efe6", "#f1efe6")
 RED = ("wood", "trim_9c2a35", "#9c2a35")
+RIM = ("wood", "trim_8a3540", "#8a3540")
 DARK = ("wood", "trim_4a4844", "#4a4844")
 GOLD = ("metal", "trim_c9a545", "#c9a545")
 STONE = ("concrete", "trim_7d625a", "#7d625a")  # brownstone
@@ -20,9 +21,27 @@ ROUGH = ("concrete", "trim_6c534c", "#6c534c")
 MATS = {"red": RED, "gold": GOLD, "dark": DARK}
 
 
-def sign(m, ground, at, along, pier=True):
+def plate(w, s, z, text, wide=1.5, high=0.5, letters=0.1):
+    """The name of a hall on its wall: a cream board with a curved head and a dark red rim, its foot
+    at z. `text`: one or two lines."""
+    half = [(0.5, 0.0), (0.465, 0.52), (0.43, 0.54), (0.42, 0.62), (0.33, 0.66), (0.22, 0.8),
+            (0.1, 0.96)]  # fmt: skip
+    ring = [*half, (0.0, 1.0), *((-x, y) for x, y in reversed(half))]
+    for grow, mat, out in ((0.03, RIM, 0.03), (0.0, CREAM, 0.04)):
+        a, b = wide + 2 * grow, high + 2 * grow
+        w.m.poly([w.at(s + x * a, z - grow + y * b, out) for x, y in ring], mat)
+    c = (s, z + high * 0.78)
+    w.m.poly([w.at(c[0] + 0.05 * math.cos(math.pi * k / 5), c[1] + 0.05 * math.sin(math.pi * k / 5),
+                   0.045) for k in range(10)], RIM)  # fmt: skip
+    ink = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], MATS)
+    for k, line in enumerate(reversed(text)):
+        foot = z + high * (0.2 if len(text) == 1 else 0.1) + k * letters * 1.35
+        write(ink, line, letters, s, foot, "dark", 0.045, 0.8, bold=False, face="DejaVu Serif")
+
+
+def sign(m, ground, at, along, pier=True, over=()):
     """The board with its middle at `at`; `along`: the unit vector from its left to its right end as
-    one reads it."""
+    one reads it; `over`: small lines over the college's name."""
     u, back = along, (-along[1], along[0])
     spot = lambda s, t: (at[0] + u[0] * s + back[0] * t, at[1] + u[1] * s + back[1] * t)  # noqa: E731
     low = ground(*at)
@@ -33,8 +52,12 @@ def sign(m, ground, at, along, pier=True):
     w = Wall(m, spot(-1.5, 0), spot(1.5, 0), MATS)
     w.flat(0.06, 2.94, base + 0.06, top - 0.06, "red", 0.01)
     font = {"wide": 0.66, "face": "DejaVu Serif"}
-    write(w, "BLOOMFIELD", 0.21, 0.95, base + 0.5, "gold", 0.03, **font)
-    write(w, "COLLEGE", 0.21, 0.95, base + 0.19, "gold", 0.03, **font)
+    down = 0.09 if over else 0.0
+    write(w, "BLOOMFIELD", 0.21 - down / 4, 0.95, base + 0.5 - down, "gold", 0.03, **font)
+    write(w, "COLLEGE", 0.21 - down / 4, 0.95, base + 0.19 - down / 2, "gold", 0.03, **font)
+    for k, line in enumerate(over):
+        write(w, line, 0.07, 0.95, base + 0.75 - 0.1 * k, "gold", 0.03, 0.8)
+    m.box(spot(0, 0.1), u, (1.56, 0.15), top, top + 0.05, CREAM, True)
     c = (2.3, base + 0.62)
     for r, mat, out in ((0.5, WHITE, 0.03), (0.45, RED, 0.04)):
         ring = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t))
