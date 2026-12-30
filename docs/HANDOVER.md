@@ -43,9 +43,9 @@ both sides), build and pack once, run all tests, take the same views before and 
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
-     Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
-     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
-     imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
+     Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall and the library
+     (`collegehall.py`, `library.py`: their fronts from photographs, the other sides guesses) and the gymnasium (`gymnasium.py`:
+     its street side as seen by eye in street-level imagery). Sizes are from the scan. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`hand/franklin41.py`:
      both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell and its quad porch (`seibertquad.py`), Knox Hall,
@@ -65,7 +65,12 @@ both sides), build and pack once, run all tests, take the same views before and 
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
-   - Then the ground round them: walks, steps, hedges.
+   - Next on the campus, in this order: College Hall's front has four doors (dark, two red, dark), the model has three bays; the
+     gymnasium, once a photograph turns up (none is public); cone-shaped shrubs and beds of red and white flowers before Knox Hall
+     (they are in a photograph of September 2023); joints in the walks and the black benches of the quad; thin dark slivers at
+     lawn corners near Franklin Street; the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
+     (786603386) and the student affairs house (786603388), which no photograph shows for certain. The college's bell stands
+     once, before Seibert Hall (`hand/seibert.py`).
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
