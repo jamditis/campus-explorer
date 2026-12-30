@@ -882,12 +882,12 @@
   "unverified": [
    "windows",
    "base",
-   "towers"
+   "the chimneys at the side"
   ],
   "front": "n",
   "wall": [
    "stucco",
-   "#e3d9bd"
+   "#d9c69f"
   ],
   "trim": "#5b2c26",
   "frame": "#4a2f28",
@@ -967,35 +967,35 @@
    {
     "side": "front",
     "at": 0.39,
-    "out": 0.15,
+    "out": 0.3,
     "wide": 0.69,
     "shape": "square",
     "high": 11.4,
     "roof": "flat",
     "windows": "small",
     "wall": [
-     "brick",
-     "#80584a"
+     "fieldstone",
+     "#8f877a"
     ],
     "colors": {
-     "trim": "#cfc3ab"
+     "trim": "#d3cab5"
     }
    },
    {
     "side": "front",
     "at": 0.443,
-    "out": 0.15,
+    "out": 0.3,
     "wide": 0.69,
     "shape": "square",
     "high": 11.4,
     "roof": "flat",
     "windows": "small",
     "wall": [
-     "brick",
-     "#80584a"
+     "fieldstone",
+     "#8f877a"
     ],
     "colors": {
-     "trim": "#cfc3ab"
+     "trim": "#d3cab5"
     }
    },
    {
@@ -1132,6 +1132,16 @@
      "roof": "#8a4434"
     }
    }
+  ],
+  "walls": {
+   "1": [
+    "stucco",
+    "#d9c69f"
+   ]
+  },
+  "base": [
+   "fieldstone",
+   "#8f877a"
   ]
  },
  "s-260_289": {

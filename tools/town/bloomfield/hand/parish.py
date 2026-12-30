@@ -441,8 +441,8 @@ def front(site, mid, p0, p1, z, top):
         tip = [(e, h), (c + 1.38 * math.cos(t), z(8.45) + 1.38 * math.sin(t))]
         back.raised(LineString(tip).buffer(0.05, cap_style="flat"), "trim", deep - 0.05)
     turned(m, back.at(c, 0, 0.75)[:2], [(0.0, z(8.02)), (0.14, z(8.08)), (0.17, z(8.2)),
-                                       (0.1, z(8.34)), (0.0, z(8.36))], WHITE, 10)  # fmt: skip
-    m.box(back.at(c, 0, 0.75)[:2], site.u, (0.012, 0.012), z(8.3), z(9.98), IRON)  # its rod
+                                       (0.1, z(8.34)), (0.015, z(8.36)),
+                                       (0.015, z(9.98))], WHITE, 10)  # fmt: skip
     for a, b in (((p0, 0), (p0, deep)), ((p1, deep), (p1, 0))):
         side = site.face(a, b, BRICKS)
         side.flat(0, deep, z(-0.8), z(7.5), "wall")

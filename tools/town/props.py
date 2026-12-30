@@ -39,6 +39,10 @@ def pick(rows, *key):
     return rows[int(dice(*key) * len(rows))]
 
 
+# what belongs in a roadway: cars, covers, the paddles at a crossing, lights over it
+ON_ROAD = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
+
+
 class Props:
     def __init__(self, p):
         self.p, self.rows, self.spots, self.last = p, [], {}, None
@@ -90,6 +94,14 @@ class Props:
             tint = int(tint[1:], 16)
         self.rows.append([kind, x, y, z, turn, scale, tint, pitch, roll])
         return True
+
+    def in_the_road(self, deep=0.1):
+        """[(kind, x, y)] of what stands upright `deep` metres or more inside the roadway."""
+        road = self.road.buffer(-deep)
+        prepare(road)
+        feet = [r[:3] for r in self.rows if not r[0].startswith(ON_ROAD)]
+        feet += [("tree", *t[:2]) for t in self.p.d["trees"]]
+        return [q for q in feet if road.contains(Point(q[1], q[2]))]
 
     def car(self, x, y, turn, *key, kind=None):
         kind = kind or pick(CARS, "car", *key)

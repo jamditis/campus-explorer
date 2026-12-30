@@ -66,7 +66,7 @@ def globe(m, p, foot):
 def corners(p):
     """The foot of each traffic signal, on the walk at the kerb, and the point of the road that its
     arm goes toward."""
-    walk, out = p.shape("pave"), []
+    walk, out = getattr(p, "laid", {}).get("pave") or p.shape("pave"), []
     for x, y in p.d["signals"]:
         q = nearest_points(Point(x, y), walk)[1]
         d = q.distance(Point(x, y))

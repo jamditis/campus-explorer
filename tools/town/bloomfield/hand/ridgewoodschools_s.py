@@ -20,6 +20,7 @@ size of a window and the places on its playground."""
 import math
 
 import civic
+import entrances
 import fronts
 import garden
 import houses
@@ -63,7 +64,7 @@ class Site:
             self.pale = ["brick", BRICK2]
             self.mats |= {"base": self.mats["wall"], "edge": looks.paint("#3a3632", "metal")}
         if brick == BRICK:
-            self.pale, self.sash, pale = ["brick", BRICK], "#ece8dc", looks.paint("#e3dac4")
+            self.pale, self.sash, pale = ["brick", BRICK], "#4f3a2c", looks.paint("#e3dac4")
             self.mats |= {
                 "base": self.mats["wall"],
                 "sill": looks.paint("#cdbea0"),
@@ -88,8 +89,10 @@ class Site:
     def way(self, x, y):
         return (self.u[0] * x + self.v[0] * y, self.u[1] * x + self.v[1] * y)
 
-    def block(self, ring, top, look, crown=None, front=(-1, 0), foot=None, bare=False):
-        """A body with a flat roof behind a parapet, or with a crown of tiles (`run`, `rise`)."""
+    def block(self, ring, top, look, crown=None, front=(-1, 0), foot=None, bare=False, **k):
+        """A body with a flat roof behind a parapet, or with a crown of tiles (`run`, `rise`).
+        `only`: just these of its sides; `mats`: materials of its own; `sink`: how far its walls
+        go into the ground."""
         from build import roof
 
         ring = list(Polygon(ring).exterior.coords)
@@ -101,11 +104,14 @@ class Site:
             look = {"cornices": []} | look
         elif not crown:
             look = {"cornices": [{"kind": "cap", "sides": SIDES}]} | look
-        b = fronts.Block(self.m, out, base, self.low + top, look, self.mats, self.way(*front))
+        b = fronts.Block(
+            self.m, out, base, self.low + top, look, self.mats | k.get("mats", {}), self.way(*front)
+        )
+        b.walls = [w for w in b.walls if w[2] in k.get("only", SIDES)]
         z = self.p.z
         b.build(
             lambda s, e: [(s, e, None)],
-            (lambda s, e: min(z(*s), z(*e), self.low) - 0.3)
+            (lambda s, e: min(z(*s), z(*e), self.low) - k.get("sink", 0.3))
             if foot is None
             else (lambda s, e: base),
             2,
@@ -354,19 +360,108 @@ UPPER = {"w": 1.45, "h": 2.02, "sill": 0.42} | PANES
 STEP = 2.26  # from window to window in a group of three
 THREE = (-STEP, 0.0, STEP)
 
+# the long wall to Bloomfield Avenue: groups of wide windows, high ones through both upper floors,
+# narrow ones, doors, and the pieces that step forward (their middles along the wall)
+WIDE = [9.2 + 2.2 * k for k in range(5)] + [39.2 + 2.2 * k for k in range(4)]
+HIGH, NARROW, FOOT_DOORS = [22.7, 33.6, 35.9], [20.4, 48.1, 50.1], [21.0, 49.1]
+AHEAD, FORTH = [(24.6, 31.8, 28.2), (53.4, 61.9, 57.0)], 0.45
+BROAD = {"w": 1.95}
+SLIM = {"w": 0.75}
 
-def dressed(s, a, b, groups, plain, low):
+
+def spans(length, gaps):
+    """What is left of a wall between `gaps` [(from, to)]."""
+    out, s = [], 0.0
+    for a, b in sorted(gaps):
+        out.append((s, a))
+        s = b
+    return [q for q in [*out, (s, length)] if q[1] - q[0] > 0.05]
+
+
+def panes(w, c, half, z0, z1, mat, cols, rows, arch=False, out=-0.128):
+    """The frame of one leaf and its small panes, in front of the kit's glass."""
+    top, o = z1 - half if arch else z1, out
+    for a in (c - half, c + half - 0.06):
+        w.flat(a, a + 0.06, z0, top, mat, o)
+    w.flat(c - half + 0.06, c + half - 0.06, z0, z0 + 0.06, mat, o)
+    if arch:
+        sides.ring(w, c, top, half - 0.06, 0.06, mat, n=8, out=o)
+    else:
+        w.flat(c - half + 0.06, c + half - 0.06, z1 - 0.06, z1, mat, o)
+    for k in range(1, cols):
+        s = c - half + 2 * half * k / cols
+        up = top + (math.sqrt(max(half**2 - (s - c) ** 2, 0.0)) if arch else 0.0)
+        w.flat(s - 0.018, s + 0.018, z0 + 0.06, up - 0.05, mat, o)
+    for k in range(1, rows + 1 if arch else rows):
+        z = z0 + (top - z0) * k / rows
+        w.flat(c - half + 0.06, c + half - 0.06, z - 0.018, z + 0.018, mat, o)
+
+
+def round_door(w, c, half, z0, z1, mat, cols=2, foot=0.7):
+    """Two leaves with small panes under half-round glass, in a round-headed opening."""
+    top, o = z1 - half, -0.1
+    sides.leaves(w, c - half, c + half, z0, top - 0.05, 2, o, mat, 0.1, foot)
+    w.flat(c - half, c + half, top - 0.05, top + 0.05, mat, o + 0.01)
+    for e in (c - half, c):
+        for k in range(1, cols):
+            s = e + 0.1 + (half - 0.2) * k / cols
+            w.flat(s - 0.018, s + 0.018, z0 + foot, top - 0.15, mat, o)
+        n = max(2, round((top - z0 - foot) / 0.4))
+        for k in range(1, n):
+            z = z0 + foot + (top - 0.15 - z0 - foot) * k / n
+            w.flat(e + 0.1, e + half - 0.1, z - 0.018, z + 0.018, mat, o)
+    sides.ring(w, c, top, half - 0.07, 0.07, mat, n=10, out=o)
+    for k in range(1, 4):
+        a = math.pi * k / 4
+        p, q = (math.cos(a), math.sin(a)), (-math.sin(a) * 0.02, math.cos(a) * 0.02)
+        r = half - 0.07
+        ends = [(q[0], q[1]), (-q[0], -q[1]), (r * p[0] - q[0], r * p[1] - q[1])]
+        ends.append((r * p[0] + q[0], r * p[1] + q[1]))
+        w.m.poly([w.at(c + x, top + z, o) for x, z in ends], w.mats[mat])
+
+
+def upper_sashes(w, low, rows):
+    """White upper sashes with small panes in the dark frames of the Ridgewood Avenue School."""
+    tops = [3.0, 8.0, SOFFIT]
+    for floor, level, top in zip("123", (0.0, 3.0, 8.0), tops, strict=True):
+        for at, kind, more in rows.get(floor, []):
+            if kind != "sash" or more.get("low"):
+                continue
+            z0 = level + more["sill"]
+            z1, wide = min(z0 + more["h"], top - 0.16), more["w"]
+            cols = 4 if wide > 1.2 else 2
+            mid, half = (z0 + z1) / 2 + 0.03, wide / 2 - 0.05
+            panes(w, w.len * at, half, low + mid, low + z1, "white", cols, 3)
+
+
+def steps(s, w, c, wide, foot, deep=1.0, rails=True):
+    """Steps from a door's sill down to the ground before it."""
+    ground = min(s.p.z(*w.at(c, 0, d)[:2]) for d in (deep, deep + 0.9))
+    n = round((foot - ground) / entrances.RISE)
+    if n > 0:
+        v = entrances.colours(w, stone=CONCRETE, iron=IRON)
+        said = {"wide": wide, "deep": deep, "rail": IRON[2] if rails else False}
+        entrances.steps(said, v, c, wide / 2, foot, ground, n, 2)
+
+
+def dressed(s, a, b, groups, plain, low, doors=(), high=()):
     """The stones of a wing's wall from a to b: a plinth, the string under the top windows, lintels
     on the ground floor (`low`), a blind lunette with a roundel over each window of `groups` (the
-    middles of threes) and flat lintels over the `plain` ones of the main floor."""
+    middles of threes) and flat lintels over the `plain` ones of the main floor. A window is its
+    middle, or that and half its width. No plinth runs before `doors`, no string over the windows
+    that go through two floors (`high`)."""
     w, z = s.wall(a, b), s.low
-    w.slab(0, w.len, z - 0.4, z + 0.28, 0.07, "stone", ends=False)
-    w.slab(0, w.len, z + 8.24, z + 8.41, 0.1, "stone", ends=False)
-    for q in low:
-        w.slab(q - 0.92, q + 0.92, z + 1.77, z + 2.17, 0.04, "stone")
-    for q in plain:
-        w.slab(q - 0.85, q + 0.85, z + 6.47, z + 6.8, 0.04, "stone")
-        w.slab(q - 0.85, q + 0.85, z + 3.45, z + 3.62, 0.08, "stone")
+    for e, f in spans(w.len, [(q - 0.9, q + 0.9) for q in doors]):
+        w.slab(e, f, z - 0.4, z + 0.28, 0.07, "stone")
+    for e, f in spans(w.len, [(q - 0.82, q + 0.82) for q in high]):
+        w.slab(e, f, z + 8.24, z + 8.41, 0.1, "stone")
+    for q, half in (q if isinstance(q, tuple) else (q, 0.92) for q in low):
+        w.slab(q - half, q + half, z + 1.77, z + 2.17, 0.04, "stone")
+    for q, half in (q if isinstance(q, tuple) else (q, 0.72) for q in plain):
+        if half:
+            half += 0.13
+            w.slab(q - half, q + half, z + 6.47, z + 6.8, 0.04, "stone")
+            w.slab(q - half, q + half, z + 3.45, z + 3.62, 0.08, "stone")
     for g in groups:
         w.slab(g - STEP - 0.9, g + STEP + 0.9, z + 3.42, z + 3.62, 0.09, "stone")
         for q in (g + d for d in THREE):
@@ -383,6 +478,54 @@ def dressed(s, a, b, groups, plain, low):
             w.slab(q - 0.4, q + 0.4, z + 6.47, z + 6.62, 0.14, "stone")
 
 
+def bloomfield_side(s, y0):
+    """The outer wall of the south wing with its mixed windows."""
+    low = s.low
+    pairs = [(q, 0.975) for q in WIDE] + [(q, 0.375) for q in NARROW]
+    corner = [4.8 + d for d in THREE]
+    at = lambda q, more: [q / LONG, "sash", more]  # noqa: E731
+    tall = {"w": 1.6, "h": 4.3, "sill": 0.62, "panes": [4, 5, 1, 1], "head": "none", "low": True}
+    rows = {
+        "1": [at(q, GROUND) for q in corner]
+        + [at(q, GROUND | BROAD) for q in WIDE]
+        + [[q / LONG, "arch", {"w": 1.5, "h": 2.75, "sill": 0.05}] for q in FOOT_DOORS],
+        "2": [at(q, MAIN) for q in corner]
+        + [at(q, MAIN | BROAD) for q in WIDE]
+        + [at(q, MAIN | SLIM | {"panes": [2, 3, 1, 1]}) for q in NARROW]
+        + [at(q, tall) for q in HIGH],
+        "3": [at(q, UPPER) for q in corner]
+        + [at(q, UPPER | BROAD) for q in WIDE]
+        + [at(q, UPPER | SLIM | {"panes": [2, 3, 1, 1]}) for q in NARROW]
+        + [at(q, UPPER | {"w": 1.6, "h": 2.35, "sill": 0.1}) for q in HIGH],
+    }
+    w = s.wall((0, y0), (LONG, y0))
+    upper_sashes(w, low, rows)
+    plain = [*pairs, *((q, 0.0) for q in HIGH)]
+    low_ = [(q, 0.92) for q in corner] + [(q, 1.1) for q in WIDE]
+    dressed(s, (0, y0), (LONG, y0), [4.8], plain, low_, FOOT_DOORS, HIGH)
+    for q in HIGH:
+        w.slab(q - 0.8, q + 0.8, low + 3.45, low + 3.62, 0.08, "stone")
+        w.slab(q - 0.8, q + 0.8, low + 7.82, low + 8.12, 0.075, "frame")
+        w.slab(q - 0.95, q + 0.95, low + 10.46, low + 10.52, 0.04, "stone")
+    for q in FOOT_DOORS:
+        round_door(w, q, 0.75, low + 0.05, low + 2.8, "door")
+        steps(s, w, q, 2.2, low + 0.05)
+    for x0, x1, mid in AHEAD:
+        long = x1 - x0
+        ring = [(x0, y0 - FORTH), (x1, y0 - FORTH), (x1, y0 + 0.1), (x0, y0 + 0.1)]
+        three = [[(mid - x0 + d) / long, "sash"] for d in THREE]
+        own = {str(k + 1): [[*q, e] for q in three] for k, e in enumerate((GROUND, MAIN, UPPER))}
+        blind = {k: {"+": []} for k in ("front", "back")}
+        look = {"levels": [0.0, 3.0, 8.0], "windows": {"right": own, **blind}}
+        s.block(ring, SOFFIT, look, bare=True, only=("front", "right", "back"))
+        upper_sashes(s.wall(ring[0], ring[1]), low, own)
+        at_ = [long * q[0] for q in three]
+        dressed(s, ring[0], ring[1], [mid - x0], [], at_)
+        for a, b in ((ring[1], ring[2]), (ring[3], ring[0])):
+            dressed(s, a, b, [], [], [])
+    return rows
+
+
 def wing(s, y0, y1, out):
     """A wing of three floors; `out` -1: its outer side looks south, 1: north."""
     wide, last = y1 - y0, LONG
@@ -390,19 +533,20 @@ def wing(s, y0, y1, out):
     front = [wide / 2 + d for d in THREE]
     groups = [4.8, 28.2, 57.0]
     plain = [10.8 + 2.8 * k for k in range(5)] + [34.4 + 2.8 * k for k in range(7)]
-    if out > 0:  # the later parts stand against its beginning
-        groups = groups[1:]
-        plain = [q for q in plain if q > 13.5]
+    groups = groups[1:]  # the later parts stand against the beginning of the north wing
+    plain = [q for q in plain if q > 13.5]
     main = sorted(plain + [g + d for g in groups for d in THREE])
     top = sorted({*main, *(2.54 + 2.26 * k for k in range(3)), 10.8, 13.6})
     court = [33.6, 36.7, 39.8]
-    turn = (lambda q: sorted(last - k for k in q)) if out > 0 else list
+    turn = lambda q: sorted(last - k for k in q)  # noqa: E731
     turn2 = list if out > 0 else (lambda q: sorted(last - k for k in q))
     outer = {
         "1": row(turn(main), GROUND, last),
         "2": row(turn(main), MAIN, last),
         "3": row(turn(top), UPPER, last),
     }
+    if out < 0:
+        outer = bloomfield_side(s, y0)
     inner = {
         "1": row(turn2(court), GROUND, last),
         "2": row(turn2(court), MAIN, last),
@@ -428,10 +572,13 @@ def wing(s, y0, y1, out):
         bare=True,
     )
     a, b, c, d = (0, y0), (last, y0), (last, y1), (0, y1)
+    for e, f, some in ((d, a, ends), (b, c, ends), (c, d, inner if out < 0 else outer)):
+        upper_sashes(s.wall(e, f), s.low, some)
+    if out > 0:
+        upper_sashes(s.wall(a, b), s.low, inner)
     dressed(s, d, a, [wide / 2], [], front)
     dressed(s, b, c, [wide / 2], [], front)
     if out < 0:
-        dressed(s, a, b, groups, plain, main)
         dressed(s, c, d, [], turn2(court), turn2(court))
     else:
         dressed(s, c, d, turn(groups), turn(plain), turn(main))
@@ -759,7 +906,7 @@ def ridgewood(m, p):
     screen(t)
     north_entrance(s)
     low_arches(s)
-    side_doors(s)
+    coolers(s)
     roof_plant(s)
     court(s)
     bank(s)
@@ -768,6 +915,7 @@ def ridgewood(m, p):
 
 
 CREAM, NORTHERN = "#d8c6a2", "#cbb48c"
+IRON = looks.paint("#26282a", "metal")
 CONCRETE = ("concrete", "stone_b9ab98", "#b9ab98")
 PALE = ("concrete", "stone_dedbd2", "#dedbd2")
 ASPHALT = ("concrete", "lane_84837f", "#84837f")
@@ -949,22 +1097,10 @@ def low_arches(s):
     w.slab(7.15, 9.05, z - 0.1, z + 2.1, 0.06, "door")
 
 
-def side_doors(s):
-    """Two arched doors at the foot of the wall toward Bloomfield Avenue, air conditioners."""
-    w, z, m = s.wall((0, LEGS[0][0]), (LONG, LEGS[0][0])), s.low, s.m
-    for c in (16.4, 46.6):
-        half, spring = 0.95, 1.55
-        ring = [(c + half * math.cos(math.pi * k / 10),
-                 z + spring + half * math.sin(math.pi * k / 10))
-                for k in range(11)]  # fmt: skip
-        body = [(c - half, z - 0.3), (c + half, z - 0.3), *ring]
-        m.poly([w.at(q, h, 0.1) for q, h in body], s.mats["door"])
-        for d in (-0.45, 0.45):
-            w.flat(c + d - 0.3, c + d + 0.3, z + 0.7, z + 1.5, "glass", 0.11)
-        sides.ring(w, c, z + spring, half, 0.28, "stone", n=10, out=0.13)
-        for d in (-half - 0.28, half):
-            w.slab(c + d, c + d + 0.28, z - 0.3, z + spring, 0.13, "stone")
-    for c in (13.6, 19.2, 36.0, 39.8, 47.4):
+def coolers(s):
+    """Air conditioners in windows of the wall toward Bloomfield Avenue."""
+    w, z = s.wall((0, LEGS[0][0]), (LONG, LEGS[0][0])), s.low
+    for c in (WIDE[1], WIDE[3], WIDE[6], WIDE[7]):
         w.slab(c - 0.35, c + 0.35, z + 3.7, z + 4.15, 0.45, "white")
 
 
@@ -1003,7 +1139,9 @@ def green():
     street = Polygon([(-411.0, 418.0), (-402.6, 436.0), (-392.4, 456.6), (-396.0, 460.0),
                       (-403.0, 447.0), (-408.0, 445.6), (-416.0, 432.4), (-419.4, 428.0),
                       (-424.0, 419.0)])  # fmt: skip
-    return unary_union([Polygon(COURT).difference(lane), street]).difference(footprint())
+    edge = LineString(COURT[1:3]).buffer(3.8, cap_style="flat")  # up to the sidewalk
+    court = unary_union([Polygon(COURT), edge])
+    return unary_union([court.difference(lane), street]).difference(footprint())
 
 
 def court(s):
@@ -1051,6 +1189,10 @@ def court(s):
            looks.paint("#c79a3a", "metal"), 8)  # fmt: skip
     civic.flag(m, ROUND, z + 11.8, 0.7)
     stair(m, p, (-507.4, 485.4), (-510.2, 487.4), 3.0, 5)
+    (x, y), u = (-510.2, 487.4), (-0.814, 0.581)  # from the foot of the steps to the sidewalk
+    foot = [(x + u[0] * d - u[1] * e, y + u[1] * d + u[0] * e)
+            for d, e in ((-0.1, -1.5), (3.6, -1.5), (3.6, 1.5), (-0.1, 1.5))]  # fmt: skip
+    civic.laid(m, p, foot[::-1], PALE, 0.03)
     civic.laid(m, p, [(-509.4, 489.0), (-507.0, 485.8), (-505.4, 484.0), (-507.0, 482.0),
                       (-509.4, 483.6), (-511.6, 486.0)], PALE, 0.03)  # fmt: skip
     for q in ((-509.0, 482.4), (-505.6, 488.0), (-511.4, 484.2), (-507.6, 490.0)):
