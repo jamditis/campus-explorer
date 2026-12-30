@@ -13,6 +13,7 @@ import math
 import random
 
 import garden
+import kerbside
 import letters
 from forms import turned
 from openings import Face, bar, circle, pane, pointed, ring_of, slope
@@ -759,3 +760,5 @@ def build(m, p):
     house(m)
     board(m, p)
     trees(p)
+    with m.inferred():
+        kerbside.put(p, "lamp_goose_banner", (15.0, 130.0))  # at the corner of Broad Street
