@@ -84,6 +84,7 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("hydrant", (-10, -375), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
     ("hydrant_cream", (35, 235), 0.65, 0),
+    ("hydrant_cream", (63.5, -103), 0.65, 0),  # at the corner of Park Place and Liberty Street
     ("hydrant", (88, -300), 0.65, 0),
     ("hydrant", (-160, 125), 0.65, 0),
     ("hydrant", (-38, 386), 0.65, 0),
@@ -94,7 +95,7 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("sign_crossing", (10.0, -236.0), 0.6, 0),
     ("bench", (12.0, -222.0), 0.95, 0),
 ]
-SHELTERS = [(20, -35), (160, -455), (85, -555)]
+SHELTERS = [(16, -66), (160, -455), (85, -555)]
 OWN_SHELTERS = [streetpark.SHELTER]  # stops whose shelter is drawn by hand
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
@@ -223,6 +224,8 @@ def wired(name, q):
     ):
         return False
     if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
+        return False
+    if q[0] < -370 and 340 < q[1] < 530:  # nor before the two schools of Glen Ridge
         return False
     return not (-30 < q[0] < 100 and -125 < q[1] < 300)
 
