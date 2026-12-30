@@ -43,6 +43,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
+| `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
@@ -62,26 +63,32 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | Key | What it says |
 |---|---|
 | `front` | The way the front looks (`"n"`, `"sw"` ... or degrees), where the nearest street misleads. On a flat building a point of the compass means its longest wall that looks about there; degrees are taken as they are |
-| `wall`, `walls` | `[kind, colour]`; `walls` by place: `"1"`, `"2+"`, `"front"`, `"front.1"`, `"gable"`, `"top"` (over the last floor). Kinds: brick, siding, shingles, boards (upright), stucco, limestone, brownstone, fieldstone, block, concrete, metal, glass |
-| `trim`, `frame`, `door`, `garage`, `shutters`, `roof`, `sill`, `base`, `pier`, `floor`, `rail` | Colours; `base` and `pier` (of a porch) as `[kind, colour]` |
+| `wall`, `walls` | `[kind, colour]`; `walls` by place: `"1"`, `"2+"`, `"front"`, `"front.1"`, `"gable"`, `"top"` (over the last floor). Kinds: brick, siding, shingles, boards (upright), stucco, limestone, brownstone, fieldstone (rough stones with joints), block, concrete, metal, glass |
+| `trim`, `casing`, `frame`, `door`, `garage`, `shutters`, `roof`, `sill`, `base`, `pier`, `floor`, `rail` | Colours; `base` and `pier` (of a porch) as `[kind, colour]`. `casing`: the boards round windows and doors where they differ from the `trim` (eaves, porches). On a flat building the shutters hang on the front only; a window elsewhere has them with `{"shutters": true}` |
 | `windows` | By side, then by floor (`"1"`, `"2"`, `"+"` for the others, `"attic"` for a gable): a number, `"3 pair"`, or `[[at, kind, {more}], ...]`; `[]` for none. The kinds and `more` are at the top of `sides.py` |
 | `panes`, `heads`, `window` | Bars `[columns, rows]` of the upper sash and of the lower one; heads in masonry (stone, brick, hood, pediment, none); the kind of the windows that no row names |
-| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch. `pairs`: two slender posts at each place; `arches`: `trim` or `wall`, round arches between the posts, `rise` their height. `wrap`: `left` or `right`, the porch goes on round that corner for `along` metres. A stoop's `hood` has a `roof` (shed, gable, flat, round), a `rise` and, if `brackets`, two brackets |
+| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch. `pairs`: two slender posts at each place; `arches`: `trim` or `wall`, round arches between the posts, `rise` their height. `wrap`: `left` or `right`, the porch goes on round that corner for `along` metres. `steps`: where they lie, a share of the porch, or `false` for none. `flight`: the steps, also those of a stoop, run so many metres out, with a rail at both sides. A stoop's `hood` has a `roof` (shed, gable, flat, round), a `rise` and, if `brackets`, two brackets |
 | `pents` | `{side, from, to, z, deep, rise}`: narrow roofs along a wall, without `z` over the ground floor |
-| `split` | Houses side by side in one outline, from left to right along the front: `[{to, wall, roof, trim, door, shutters, base}, ...]`, `to` a share of the front (the last has none); what a row does not say it has from the look |
-| `colors` | In a porch, stoop, bay, tower, dormer or pent roof: colours of its own, `{roof, trim, wall, base, pier}` |
-| `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall}` |
-| `dormers` | `{side, at, wide, high, back, roof: gable, shed or eyebrow (a wave of the roof over a low window), windows}`, or rows as in the plan. They take the place of the scan's |
-| `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color}` |
+| `split` | Houses side by side in one outline, from left to right along the front: `[{to, wall, roof, trim, door, shutters, base}, ...]`, `to` a share of the front (the last has none); what a row does not say it has from the look. On a flat building `only: "front"` keeps a row's colours off the other sides |
+| `colors` | In a porch, stoop, bay, tower, dormer or pent roof: colours of its own, `{roof, trim, wall, base, pier, steps}`; `steps` as `[kind, colour]` |
+| `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall, under}`, `under` the colour of its sloped underside |
+| `dormers` | `{side, at, wide, high, back, roof: gable, hip, shed or eyebrow (a wave of the roof over a low window), windows}`, or rows as in the plan. They take the place of the scan's |
+| `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color, from, to, gaps}`: `from` and `to` are shares of the side, also under 0 and over 1 (a front yard's fence along the right side: `side: right, from: -0.4, to: 0`); `gaps` for drives: `[[at, metres], ...]` |
+| `escapes` | Iron fire escapes: `{side, at, floors: [2, 3], wide, deep, first, color}`; without `floors` on all but the first; `first`: one more landing so many metres over the ground |
+| `quoins` | Corner stones: `{sides, at: [0, 1], color, high, from, to}`, `at` the corners as shares of a side; without `sides` round the whole building |
+| `blades` | Boards on a bracket out from the wall: `{side, at, z, wide, high, color, ink, text}`, `text` a line or a list of lines |
+| `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge) and the words of a shop's `awning` |
+| `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
+| `wings` | `true`: low parts of the scan at the street are rooms, not porches |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
 | `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`. A part's own kinds: `ridge_x`, `ridge_y`, `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |
 | `towers` | `{side, at, out, wide, shape: round, octagon, square or rounded (square with round corners), high (its eaves), peak (its roof), roof: cone, dome or flat, windows, wall}`; at 0 or 1 it stands on the corner |
 | `timbers` | Half-timbering from a floor up: `{from: 2, color}` |
 | `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
-| `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
-| `shops` | On flat and on sloping roofs. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
-| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
+| `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first; `down`: how far the pavement before a flat building's front lies under the plan's foot of it, so that its doors and shops stand on the pavement and the front's heights count from there. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
+| `shops` | On flat and on sloping roofs. An awning's `stripe` is a second colour, in stripes `step` metres wide. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, stripe, step, deep, high}, shutter, closed}` |
+| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to, flutes}`, `flutes` the number of grooves; `{kind: plain, bracket, dentil, corbel, tile, cap, pediment or none, high, deep, color}`, a `pediment` (a curve broken in its middle, over a window) with `at`, `wide`, `gap` and `z`, its top; a `tile` with `slate: true` has flat slates; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
 
 ## One square
 

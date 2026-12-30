@@ -4726,7 +4726,11 @@
     "wide": 7.2,
     "deep": 2.0,
     "roof": "hip",
-    "posts": "turned"
+    "posts": "turned",
+    "colors": {
+     "trim": "#5f4a3b",
+     "floor": "#6f5847"
+    }
    }
   ],
   "bays": [

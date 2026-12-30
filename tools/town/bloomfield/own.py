@@ -26,8 +26,10 @@ import parkway
 import quad
 import rails
 import sacredheart
+import sixcorners
 import station
 import stjohns
+import streetlines
 import streetpark
 import streetscape
 import talbott
@@ -49,6 +51,7 @@ OWN = (
 )
 track = glenridge.track
 GROUND = {
+    "brick": sixcorners.PAVER,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
 }
@@ -121,8 +124,14 @@ def plaza():
     )
 
 
+def mend(d):
+    """The plan before anything is built on it: roadways as wide as the aerial shows them."""
+    streetlines.mend(d)
+
+
 def redraw(p, d):
-    return streetscape.crossings(p, towngreen.redraw(p, d))
+    d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
+    return sixcorners.redraw(d, streetscape.CENTER)
 
 
 def paint(kind):
@@ -166,6 +175,7 @@ def build(m, p, _rail_z):
     towngreen.build(m, p)
     parkway.build(m, p)
     streetpark.build(m, p)
+    sixcorners.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)

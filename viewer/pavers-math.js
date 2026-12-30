@@ -82,7 +82,10 @@ export function herringbonePixels({ size, px, block, joint, spread, tone: base, 
 // grid that repeats, so the tile is seamless. Each stone has its own lightness and leans tan or blue-grey.
 export const FLAG = { size: 4.2, px: 384, cells: 6, jitter: 0.36, joint: 0.03, relief: 0.016, spread: 0.14, warm: 0.065, tone: 157, seam: 196 };
 
-/** RGBA pixels of one tile of flagstones, px x px, seamless; alpha as paverPixels. */
+/** The "rubble" texture: walls of rough stones about 30 cm across, laid as they came, in dull mortar (the towns' churches and foundations); sizes UNVERIFIED. */
+export const RUBBLE = { size: 2.7, px: 384, cells: 9, jitter: 0.33, joint: 0.022, relief: 0.02, spread: 0.15, warm: 0.07, tone: 163, seam: 124 };
+
+/** RGBA pixels of one tile of flagstones (or of RUBBLE), px x px, seamless; alpha as paverPixels. */
 export function flagstonePixels({ size, px, cells, jitter, joint, spread, warm, tone: base, seam: mortar } = FLAG) {
   const wrap = v => ((v % cells) + cells) % cells, cell = px / cells, half = joint * px / size / 2;
   const seed = (cx, cy) => {

@@ -1,7 +1,8 @@
-"""Two low buildings by the park at State Street, built by the kit from their looks (looks/-1_-1.json),
-each with one thing that no look can say: the State Street Building's name in two lines of dark
-letters on the raised middle of its parapet (photographs of August 2018), and the low red gable over
-the door of the brick building at the corner of Liberty Street (picture in a letting flyer).
+"""Two low buildings by the park at State Street, built by the kit from their looks
+(looks/-1_-1.json), each with one thing that no look can say: the State Street Building's name in
+two lines of dark letters on the raised middle of its parapet (photographs of August 2018), and the
+low red gable over the door of the brick building at the corner of Liberty Street (picture in a
+letting flyer).
 UNVERIFIED: the sizes of both."""
 
 from pathlib import Path

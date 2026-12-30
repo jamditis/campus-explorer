@@ -1,15 +1,16 @@
 """The old stone house of the restaurant on Franklin Street: the kit's house from its look in
 looks/1_-3.json, and what a look cannot say, after the photographs of 2026 that the look names:
 the board on two white posts before its west gable, stone on that gable alone, the lean-to with the
-way in from the drive, and along the sidewalk the low slate wall, the picket fence and the three red
+way in from the drive and white words on its north wall, the white windows of the gables under dark
+red arches, the roofs of the dormers, and along the sidewalk the low slate wall, the picket fence and the three red
 pillars. UNVERIFIED: how far the board stands from the wall; the length of the fence and the place
-of its opening; the size of the lean-to and its east side. The white letters on the lean-to cannot
-be read and are left out."""
+of its opening; the size of the lean-to and its east side."""
 
 import math
 
 import letters
 import looks
+import sides
 from facade import Wall
 from houses import OVER, House
 from shapely.geometry import LineString, Point, Polygon
@@ -86,11 +87,15 @@ def leanto(h):
         "cream": looks.paint("#d8cfb8"),
         "roof": looks.paint(CAP),
         "step": h.mats["floor"],
+        "ink": looks.paint("#eeece6"),
     }
     north = Wall(h.m, h.xy(x1, y1), h.xy(x0, y1), mats)
     west = Wall(h.m, h.xy(x0, y1), h.xy(x0, y0), mats)
     east = Wall(h.m, h.xy(x1, y0), h.xy(x1, y1), mats)
     north.flat(0, north.len, foot, low, "wall")
+    for text, tall, z in (("ENTRANCE", 0.08, 2.24), ("THINK OF", 0.3, 1.75), ("SOMEONE", 0.3, 1.38),
+                          ("YOU LOVE", 0.3, 1.01)):  # fmt: skip
+        letters.write(north, text, tall, 0.55 * north.len, floor + z, "ink", bold=False, wide=0.9)
     for w, za, zb in ((west, low, high), (east, high, low)):
         h.m.poly([w.at(0, foot), w.at(w.len, foot), w.at(w.len, zb), w.at(0, za)], mats["wall"])
     west.flat(0.35, 2.3, floor, floor + 2.15, "dark", 0.02)
@@ -108,6 +113,72 @@ def leanto(h):
         h.m.box(mid, h.u, (0.5, deep / 2 - 0.1), foot, z, mats["step"])
     h.m.box(h.xy(x0 - 0.95, y1 - 0.08), h.u, (0.95, 0.08), foot, floor + 1.0, mats["wall"])
     h.m.box(h.xy(x0 - 1.95, y1 - 0.08), h.u, (0.07, 0.12), foot, floor + 1.05, mats["red"])
+
+
+def gables(h):
+    """The windows of three gables again in white, for a look has one colour for them and for the
+    red boards; over the middle one a blank half circle in a dark red arch; deep boards along the
+    roof."""
+    from hand_franklinhouses_3 import arch  # byhand.py has loaded every module by now
+
+    mid = next(p for p in h.parts if p.kind == "ridge_y")
+    wing = min((p for p in h.parts if p.kind == "ridge_x"), key=lambda p: p.x0)
+    mats = h.mats | {"red": h.mats["trim"], "trim": h.mats["frame"]}
+    for p, s, fill in ((mid, "s", "#414a53"), (mid, "n", "#414a53"), (wing, "w", "#8a5539")):
+        name, (a, b) = h.name_of(s), p.side(s)
+        w = Wall(h.m, h.xy(*a), h.xy(*b), mats | {"fill": looks.paint(fill)})
+        w = Wall(h.m, w.at(0, 0, 0.02)[:2], w.at(w.len, 0, 0.02)[:2], w.mats)
+        eaves, (lo, hi) = h.low + min(p.z(*a), p.z(*b)), h.extent[s]
+        for at, kind, more in sides.items(h.look["windows"][name]["attic"]):
+            c, wide, tall = lo + (hi - lo) * at - h.line(p, s)[0], more["w"], more["h"]
+            z = eaves + more["sill"]
+            sides.flat_window(w, c, z, wide, tall, h.look, kind)
+            if kind != "sash":
+                continue
+            for k in range(1, n := 5 if name == "back" else 3):
+                q = c - wide / 2 + wide * k / n
+                w.flat(q - 0.012, q + 0.012, z, z + tall, "frame", 0.03)
+            for k in (1, 3):
+                w.flat(c - wide / 2, c + wide / 2, z + tall * k / 4 - 0.012,
+                       z + tall * k / 4 + 0.012, "frame", 0.03)  # fmt: skip
+            half, top = wide / 2 + 0.1, z + tall + 0.1
+            high = 0.36 if name == "back" else half
+            middle, oval = c, top + high + 0.7
+            arch(w, c, top, half, high, "fill", 0.02)
+            arch(w, c, top, half, high, "red", 0.045, 0.22)
+        if name == "back":  # a blank oval over it
+            for low in (0, math.pi):
+                turn = [low + math.pi * k / 8 for k in range(9)]
+                for r, t in zip(turn, turn[1:], strict=False):
+                    ring = [(i * math.cos(q), j * math.sin(q))
+                            for i, j, q in ((0.3, 0.34, r), (0.4, 0.44, r), (0.4, 0.44, t),
+                                            (0.3, 0.34, t))]  # fmt: skip
+                    w.m.poly([w.at(middle + x, oval + y, 0.03) for x, y in ring], w.mats["red"])
+        a, b = p.side(s, inset=False)
+        w, top = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), p.ridge(a, b)
+        line = [(0, p.z(*a)), (math.dist(a, top), p.z(*top)), (w.len, p.z(*b))]
+        for (c, y), (d, z) in zip(line, line[1:], strict=False):
+            q = [(c, y - 0.36), (d, z - 0.36), (d, z), (c, y)]
+            w.m.poly([w.at(e, h.low + f, 0.012) for e, f in q], w.mats["trim"])
+
+
+def hoods(h):
+    """The roofs of the dormers stand out over their windows, with a dark red edge."""
+    red, f, o, e = h.mats["trim"], 0.25, 0.15, 0.16
+    for spec in h.look["dormers"]:
+        x0, x1, y0, y1, s, top = h.dormer_row(spec)
+        a, b = ((x0, y0), (x1, y0)) if s == "s" else ((x1, y1), (x0, y1))
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+        zt, m = h.low + top + 0.03, w.len / 2
+        zl = zt - 0.6 * (m + o)
+        for side in (-1, 1):
+            put = lambda q, mat, side=side: w.m.poly(  # noqa: E731
+                [w.at(m + side * c, z, d) for c, z, d in (q if side > 0 else q[::-1])], mat)  # fmt: skip
+            roof = [(0, zt, f), (m + o, zl, f), (m + o, zl, -0.8), (0, zt, -0.8)]
+            put(roof, h.mats["roof"])
+            put([(c, z - e, d) for c, z, d in roof[::-1]], red)
+            put([(0, zt - e, f), (m + o, zl - e, f), (m + o, zl, f), (0, zt, f)], red)
+            put([(m + o, zl - e, f), (m + o, zl - e, -0.8), (m + o, zl, -0.8), (m + o, zl, f)], red)
 
 
 def board(h):
@@ -159,6 +230,8 @@ def build(m, p):
     with m.inferred(looks.guessed(b, known).__contains__):
         h.build(p.own.detail(Polygon(b["body"][0][0])))
         skirts(h)
+    gables(h)
+    hoods(h)
     board(h)
     street(h)
     with m.inferred():

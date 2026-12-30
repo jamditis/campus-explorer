@@ -2323,8 +2323,7 @@
    "roof",
    "parapet",
    "heads",
-   "windows",
-   "pilasters"
+   "windows"
   ],
   "wall": [
    "brick",
@@ -2364,23 +2363,17 @@
     "from": 0.8,
     "doors": [],
     "stairs": [
-     0.5
+     0.8
     ],
     "head": 2.6,
-    "wall": [
-     "metal",
-     "#232527"
-    ]
+    "pier": 0.12,
+    "closed": true
    }
   ],
   "windows": {
    "front": {
-    "2": [
-     [
-      0.87,
-      "tall"
-     ]
-    ]
+    "2": [],
+    "3": []
    },
    "left": [],
    "right": [],
@@ -2391,7 +2384,8 @@
       "door"
      ]
     ],
-    "+": 2
+    "2": 2,
+    "3": []
    }
   },
   "cornices": [
@@ -2399,7 +2393,8 @@
     "kind": "tile",
     "high": 1.15,
     "deep": 0.55,
-    "color": "#59626b"
+    "color": "#5a554f",
+    "slate": true
    }
   ],
   "src": [
@@ -2407,7 +2402,7 @@
   ],
   "bays": [
    {
-    "at": 0.42,
+    "at": 0.4,
     "wide": 4.0,
     "deep": 0.7,
     "floors": [
@@ -2418,26 +2413,25 @@
     "wall": [
      "metal",
      "#4a4e52"
-    ]
+    ],
+    "under": "#4a4e52"
    }
   ],
   "levels": [
    0,
-   4.6
+   4.6,
+   8.0
   ],
-  "pilasters": [
+  "split": [
    {
-    "at": [
-     0.42
-    ],
-    "wide": 1.1,
-    "out": 0.05,
-    "from": 8.3,
-    "to": 9.1,
+    "to": 0.8
+   },
+   {
     "wall": [
-     "limestone",
-     "#d8d2c2"
-    ]
+     "brick",
+     "#4d3630"
+    ],
+    "only": "front"
    }
   ]
  },

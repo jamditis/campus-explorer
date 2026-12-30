@@ -61,6 +61,8 @@ class Plan:
 
     def __init__(self, data, own):
         self.d, self.own = data, own  # own: the module of the place's own buildings
+        if hasattr(own, "mend"):  # what the survey has wrong
+            own.mend(data)
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)

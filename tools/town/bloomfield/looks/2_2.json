@@ -1549,17 +1549,23 @@
     "at": 0.486,
     "wide": 7.7,
     "deep": 2.3,
-    "roof": "shed",
-    "wall": [
-     "siding",
-     "#f2f1ec"
-    ]
+    "roof": "shed"
    }
   ],
   "shutters": "#8e2f2c",
   "trim": "#f2f1ec",
   "src": [
    "seen in the street, view of 2025"
+  ],
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 4.25,
+    "high": 1.5,
+    "gate": 0.72,
+    "over": 0.6
+   }
   ]
  },
  "s419_425": {
@@ -2175,7 +2181,7 @@
     "at": 0.8,
     "hood": true,
     "roof": "gable",
-    "wide": 1.8,
+    "wide": 1.7,
     "deep": 1.3
    }
   ],

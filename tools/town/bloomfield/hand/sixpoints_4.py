@@ -468,8 +468,9 @@ def disc_front(w, z):  # 1238417693: discs of terracotta in the cornice
 
 def dated_front(w, z):  # 1206976363: the stone with the year, the scallops of the awning
     n = w.len
-    w.slab(n / 2 - 0.62, n / 2 + 0.62, z + 9.02, z + 9.5, 0.05, "stone")
-    letters.write(w, "1889", 0.3, n / 2, z + 9.11, "ink", 0.06)
+    s = n * 0.4  # over the bay window
+    w.slab(s - 0.62, s + 0.62, z + 8.5, z + 9.02, 0.05, "stone")
+    letters.write(w, "1889", 0.3, s, z + 8.61, "ink", 0.06)
     a, b = 0.13, n * 0.8 - 0.13
     k = round((b - a) / 0.32)
     for i in range(k):

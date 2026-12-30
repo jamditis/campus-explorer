@@ -1,9 +1,8 @@
 """Old brick buildings by the station whose fronts a look alone cannot say (NJDEP survey): the
-grocer's stable, whose gable stands behind a parapet with a raised middle and lower wings, three
-walk-ups with a fire escape, which hang as photographs in the township's plan of 2008 show them (the
-looks name it), with the yellow arches and the balls of the two alike, and the arch on the shop
-house beside them. Their looks stand in looks/-1_-3.json. UNVERIFIED: how high the stable's parapet
-is, how the rails of the fire escapes are made, over which window the green awning hangs."""
+grocer's stable, whose gable stands behind a parapet with a raised middle and lower wings, the
+yellow arches and the balls of the two alike, and the arch on the shop house beside them. Their
+looks stand in looks/-1_-3.json. UNVERIFIED: how high the stable's parapet is, over which window
+the green awning hangs."""
 
 import math
 from pathlib import Path
@@ -16,15 +15,9 @@ from facade import Wall
 from openings import Face
 from shapely.geometry import Point, Polygon
 
-STABLE, WALKUP, ARCHED = "786603410", "1238417722", "1238417721"
+STABLE, ARCHED = "786603410", "1238417721"
 TWINS = "1238417716", "1238417717"
-# where a fire escape hangs: share of the front, half its width, how far out, its colour
-HANGS = {
-    WALKUP: (0.5, 3.1, 1.6, "#4f7466"),
-    TWINS[0]: (0.62, 2.4, 1.0, "#26282a"),
-    TWINS[1]: (0.63, 2.2, 1.0, "#26282a"),
-}
-IDS = (STABLE, WALKUP, ARCHED, *TWINS)
+IDS = (STABLE, ARCHED, *TWINS)
 DEEP, TALL = 1.2, 10.0  # of the stable's front, in metres
 
 
@@ -105,39 +98,6 @@ def alike(m, b, known, road):
                         for r, z, t in ((r0, z0, c), (r0, z0, d), (r1, z1, d), (r1, z1, c))], mat)  # fmt: skip
 
 
-def escape(m, b, known, p, road):
-    """Landings before the windows of the upper floors, a ladder between two, rails."""
-    front = kit.heading(b, known, road)
-    ring = list(Polygon(b["body"][0][0]).exterior.coords)
-    body = fronts.Block(m, ring, b["low"], b["body"][0][1], known, b["look"]["mats"], front)
-    wall = max((w for w in body.walls if w[2] == "front"), key=lambda w: w[4] - w[3])
-    share, half, deep, color = HANGS[b["id"]]
-    w = Wall(m, *wall[:2], {"iron": looks.paint(color, "metal")})
-    mid = w.len * share
-    floors = [b["low"] + z + 0.5 for z in body.levels(body.top - 0.6)[1:]]
-    for k, z in enumerate(floors):
-        w.slab(mid - half, mid + half, z, z + 0.07, deep, "iron")
-        for h in (0.5, 0.95):
-            w.slab(mid - half, mid + half, z + h, z + h + 0.04, deep, "iron", back=deep - 0.04)
-            for s in (mid - half, mid + half - 0.04):
-                w.slab(s, s + 0.04, z + h, z + h + 0.04, deep, "iron")
-        n = round(half * 7)
-        for i in range(n + 1):
-            s = mid - half + (2 * half - 0.03) * i / n
-            w.slab(s, s + 0.03, z, z + 0.95, deep, "iron", back=deep - 0.03)
-        if k:  # the steep stair from the landing under this one
-            low, way = floors[k - 1] + 0.07, 1 if k % 2 else -1
-            s0, s1 = mid - way * 1.1, mid + way * 0.75
-            for o in (deep - 0.55, deep - 0.15):
-                line = [w.at(s0, low, o), w.at(s1, z, o), w.at(s1, z + 0.18, o),
-                        w.at(s0, low + 0.18, o)]  # fmt: skip
-                m.poly(line, w.mats["iron"])
-                m.poly(line[::-1], w.mats["iron"])
-            for i in range(1, 9):
-                s, t = s0 + (s1 - s0) * i / 9, low + (z - low) * i / 9 + 0.08
-                w.slab(s - 0.09, s + 0.09, t, t + 0.03, deep - 0.15, "iron", back=deep - 0.55)
-
-
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
     all_ = {b["id"]: b for b in p.d["buildings"]}
@@ -168,5 +128,3 @@ def build(m, p):
                     side.slab(s, e, b["low"] - 0.3, b["low"] + 3.7, 0.05, "pink")
                 side.slab(0.45, 1.25, b["low"] - 0.3, b["low"] + 0.8, 0.05, "pink")
                 side.slab(0.45, 1.25, b["low"] + 3.0, b["low"] + 3.7, 0.05, "pink")
-            with m.inferred(lambda mat: True):
-                escape(m, b, known, p, road)

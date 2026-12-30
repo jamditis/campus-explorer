@@ -1944,7 +1944,7 @@
   ]
  },
  "s-419_-248": {
-  "base_high": 0.8,
+  "base_high": 1.1,
   "wall": [
    "siding",
    "#e8e8e4"
@@ -2021,7 +2021,8 @@
    "window",
    "roof",
    "bays",
-   "windows"
+   "windows",
+   "base_high"
   ],
   "window": "tall",
   "roof": "#6c6e70",
@@ -2081,7 +2082,14 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "turned"
+    "posts": "turned",
+    "flight": 3.0,
+    "colors": {
+     "steps": [
+      "boards",
+      "#efeee9"
+     ]
+    }
    }
   ],
   "src": [

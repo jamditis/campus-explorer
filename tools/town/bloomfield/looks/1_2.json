@@ -412,9 +412,17 @@
    {
     "kind": "iron",
     "side": "front",
-    "out": 4.5,
+    "out": 7.5,
     "high": 1.1,
-    "color": "#1f2122"
+    "color": "#1f2122",
+    "gate": 0.42
+   },
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 6.8,
+    "high": 1.35,
+    "gate": 0.42
    }
   ]
  },
@@ -571,8 +579,7 @@
    "base",
    "panes",
    "chimneys",
-   "windows",
-   "porches"
+   "windows"
   ],
   "front": "n",
   "wall": [
@@ -616,9 +623,9 @@
    {
     "side": "front",
     "at": 0.5,
-    "wide": 8.6,
-    "high": 2.35,
-    "back": 0.75,
+    "wide": 9.6,
+    "high": 2.4,
+    "back": 0.6,
     "roof": "shed",
     "windows": 3
    },
@@ -725,7 +732,10 @@
     "kind": "stoop",
     "at": 0.5,
     "hood": true,
-    "roof": "gable"
+    "roof": "round",
+    "rise": 0.62,
+    "wide": 1.8,
+    "deep": 1.1
    }
   ]
  },
