@@ -47,6 +47,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `byhand.py` | Finds the modules in a place's `hand/` |
 | `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
+| `props.py`, `streetmap.py`, `bloomfield/streetscape.py` | What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). A square of the model gets only a list of places; the models are the [street kit](../kit/README.md)'s. A place without a `streetscape.py` (Newark) keeps the lamps and signals of `furniture.py` |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
 | `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/newark.json`, `viewer/bloomfield.json`): start, limits, sizes and hashes; for Bloomfield also its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`) |
 

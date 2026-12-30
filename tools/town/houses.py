@@ -206,6 +206,8 @@ class House:
         self.base = self.look.get("base_high") or (LOW if self.on_the_ground() else BASE)
         self.main = max(self.parts, key=lambda p: (p.x1 - p.x0) * (p.y1 - p.y0) * p.top())
         self.fine = 2
+        self.doorway = None  # the wall at the street: its ends and its doors (props.py)
+        self.fronts = []  # outlines of what stands out at the ground: porches, bays
 
     def on_the_ground(self):
         """Whether one drives or walks in without a step: a garage, a shop."""
@@ -463,6 +465,10 @@ class House:
             foot = min(self.ground(*self.xy(*e)) for e in (a, b)) - 0.3
         look = spec | ({"paint": self.paint(spec["wall"])} if "wall" in spec else {})
         top = min(z1 - 0.1, p.low - (0.0 if p.kind != "flat" else 0.05))
+        if min(floors) == 1:
+            c, half = t - self.line(p, s)[0], spec.get("wide", 2.6) / 2
+            box = ((c - half, 0), (c + half, 0), (c + half, 1.0), (c - half, 1.0))
+            self.fronts.append([w.at(e, 0, out)[:2] for e, out in box])
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
 
@@ -724,6 +730,9 @@ class House:
                 own = sides.wall_of(self.look, name, k + 1)
                 w.mats = self.mats | ({"wall": self.paint(own)} if own else {})
                 row = self.row_on(p, s, name, k + 1, t0, w.len)
+                leaves = [t for t, kind, _ in row if kind in DOORS]
+                if leaves and k == 0 and name == "front":
+                    self.doorway = [w.at(t, 0)[:2] for t in (0, w.len, *leaves)]
                 if (
                     not k
                     and not against
