@@ -13,6 +13,7 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import build
     import churchgreen
+    import civic
     import mesh
     import oldlibrary
     import openings
@@ -87,6 +88,19 @@ class Green(unittest.TestCase):
         m, c = built(sacredheart), sacredheart
         self.assertEqual(seen_into(m, [c.z(h) for h in (0.4, 2.3, 4.1, 6.0, 10.0, 13.4, 25.5)]), [])
         self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(17.9), delta=0.3)
+
+    def test_the_buildings_of_municipal_plaza_are_closed_and_as_high_as_the_scan(self):
+        for part, site, heights, tops in (
+            (civic.hall, civic.hall_site, (2.4, 7.2, 15.0, 22.0), [(16.0, 11.0, 13.32)]),
+            (civic.post, civic.post_site, (2.0, 5.3, 7.3), [(20.0, 12.0, 8.58)]),
+            (civic.fire, civic.fire_site, (1.6, 7.4, 9.7), ((8.0, 10.0, 9.25), (24.3, 13.0, 13.4))),
+        ):  # fmt: skip
+            m = mesh.Mesh()
+            part(m)
+            at = site(m)
+            self.assertEqual(seen_into(m, [at.z(h) for h in heights]), [])
+            for s, d, h in tops:
+                self.assertAlmostEqual(top_at(m, *at.at(s, d)), at.z(h), delta=0.3)
 
 
 if __name__ == "__main__":

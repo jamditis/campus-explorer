@@ -8,6 +8,7 @@ from pathlib import Path
 
 import brook
 import churchgreen
+import civic
 import collegehall
 import esplanade
 import glenridge
@@ -36,6 +37,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
+    | civic.IDS
     | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
@@ -72,6 +74,7 @@ def holes():
         | oldlibrary.footprint()
         | parkchurch.footprint()
         | sacredheart.footprint()
+        | civic.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -122,6 +125,7 @@ def build(m, p, _rail_z):
     oldlibrary.build(m, p)
     parkchurch.build(m, p)
     sacredheart.build(m, p)
+    civic.build(m, p)
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)

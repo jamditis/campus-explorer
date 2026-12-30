@@ -35,5 +35,11 @@
  {"name": "pk_tower", "away": "bloomfield", "mode": "walk", "ground": [20, 6909], "camera": [20, 1.65, 6909], "target": [8, 9, 6918]},
  {"name": "sh_corner", "away": "bloomfield", "mode": "walk", "ground": [12, 7152], "camera": [12, 1.65, 7152], "target": [-16, 14, 7126]},
  {"name": "sh_door", "away": "bloomfield", "mode": "walk", "ground": [6, 7118], "camera": [6, 1.65, 7118], "target": [-14, 4, 7120]},
- {"name": "sh_north", "away": "bloomfield", "mode": "walk", "ground": [4, 7086], "camera": [4, 1.65, 7086], "target": [-16, 8, 7112]}
+ {"name": "sh_north", "away": "bloomfield", "mode": "walk", "ground": [4, 7086], "camera": [4, 1.65, 7086], "target": [-16, 8, 7112]},
+ {"name": "th_front", "away": "bloomfield", "mode": "walk", "ground": [143, 7553], "camera": [143, 1.65, 7553], "target": [154, 7, 7581]},
+ {"name": "th_tower", "away": "bloomfield", "mode": "walk", "ground": [136, 7562], "camera": [136, 1.65, 7562], "target": [157, 17, 7592]},
+ {"name": "po_front", "away": "bloomfield", "mode": "walk", "ground": [121, 7583], "camera": [121, 1.65, 7583], "target": [111, 4, 7560]},
+ {"name": "po_door", "away": "bloomfield", "mode": "walk", "ground": [110, 7575], "camera": [110, 1.65, 7575], "target": [111, 4, 7560]},
+ {"name": "fh_west", "away": "bloomfield", "mode": "walk", "ground": [233, 7543], "camera": [233, 1.65, 7543], "target": [257, 5, 7556]},
+ {"name": "fh_south", "away": "bloomfield", "mode": "walk", "ground": [252, 7591], "camera": [252, 1.65, 7591], "target": [265, 5, 7571]}
 ]
