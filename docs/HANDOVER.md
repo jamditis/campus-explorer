@@ -15,8 +15,8 @@ The maintainer wants the town tile by tile and building by building as like the 
 of 29 December brought it there in "trains": source branches of several workers merged on one branch, the tiles built once,
 one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761),
-[#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763)
-and train 6, the last of that night). Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
+[#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
+[#764](https://github.com/jamditis/campus-explorer/pull/764)), and it goes on with train 7. Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
 in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -87,7 +87,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 6). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 7). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
@@ -143,8 +143,6 @@ How to go on:
      It is Montclair's setting too: change it with pictures of both places.
    - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
-   - A hairline crack crosses Broad Street at x = 0, where two squares meet: each file rounds its points alone. The remedy in
-     work on `bloomprops/kit` is a strip under the edges of the ground (`build.ground`).
    - 1316392820 and 1316392821 are twin blocks with equal colors. White panels lie on the roof of s285_525.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    neutral words (SHOES, GRILL), never the name of a shop or of a person.

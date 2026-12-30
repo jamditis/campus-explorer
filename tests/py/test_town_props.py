@@ -65,6 +65,20 @@ class Places(unittest.TestCase):
         self.assertFalse(self.x.put("bench", 50.4, 7, 0))
         self.assertEqual(len(self.x.rows), 1)
 
+    def test_the_carts_of_a_house_keep_off_its_drive(self):
+        """The side of the house with lawn gets them; with drives on both sides there are none."""
+        for lawns, west in ((box(0, -4, 30, 20), True), (box(40, -4, 60, 20), False), (None, None)):
+            stood = 0
+            for key in range(40):
+                x = props.Props(Plan())
+                x.ready(box(0, -20, 100, -10), box(30, 9, 40, 20))
+                x.lawn = lawns or box(200, 200, 201, 201)
+                props.yard(x, f"w{key}", (30, 9), (40, 9), (35, 9))
+                carts = [r for r in x.rows if r[0].startswith("cart")]
+                stood += len(carts)
+                self.assertTrue(all((r[1] < 30) == west for r in carts), carts)
+            self.assertEqual(stood > 0, lawns is not None)
+
     def test_a_prop_on_a_slope_lies_on_it(self):
         self.x.put("hatch_storm", 40, 0, 0, lie=2.0)
         self.x.put("hatch_storm", 60, 0, math.pi / 2, lie=2.0)
