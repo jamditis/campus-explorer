@@ -25,9 +25,9 @@ HALF, OUT = 0.07, 0.025  # of a strip: half its width, how far it stands before 
 class House(houses.House):
     """A house of the kit with the one thing more that its id asks for."""
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         if self.row["id"] not in STACKS:
-            super().chimney(x, y, top)
+            super().chimney(x, y, top, mat)
             return
         s = self.side_named("left")
         out = porches.OUT[s]
