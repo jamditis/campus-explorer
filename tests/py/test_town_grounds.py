@@ -93,12 +93,13 @@ class Grounds(unittest.TestCase):
     def test_doors_and_porches_of_houses_by_hand_are_known(self):
         """What stands round a house (props.py) looks for its door and porch, whoever drew it."""
         m, p = mesh.Mesh(), type("P", (), {"homes": [], "fronts": []})()
-        a = type("H", (), {"row": {"id": "a"}, "doorway": [(0, 0), (5, 0), (2, 0)], "fronts": [[1]]})
+        way = [(0, 0), (5, 0), (2, 0)]
+        a = type("H", (), {"row": {"id": "a"}, "doorway": way, "fronts": [[1]]})
         b = type("H", (), {"row": {"id": "b"}, "doorway": None, "fronts": []})
         m.houses += [a, b]
         build.enter(p, m.houses)
         build.enter(p, m.houses)  # a second time adds nothing
-        self.assertEqual(p.homes, [("a", (0, 0), (5, 0), (2, 0))])
+        self.assertEqual(p.homes, [("a", *way)])
         self.assertEqual(p.fronts, [[1]])
 
 
