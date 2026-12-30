@@ -94,7 +94,8 @@ def strip(w, z0, z1, row, look, detail, floor=0.0):
         a, b = max(s - wide / 2, 0.08), min(s + wide / 2, w.len - 0.08)
         h0 = z0 + floor + sill
         h1 = min(h0 + tall, z1 - (0.16 if kind not in LAID else 0.0))
-        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or a < end + 0.05 or h0 < z0 - 1e-6:
+        h0 = max(h0, z0)  # where the pavement lies over the floor, the door begins at the pavement
+        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or a < end + 0.05:
             continue  # it does not fit there
         end = b
         (laid if kind in LAID else holes).append((a, b, h0, h1, kind == "arch", kind, more))
