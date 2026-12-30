@@ -15,7 +15,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `plan.json` | Written by `plan.py` from the evidence |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional) |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
-| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
+| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `stalls` (optional: painted lines of parking stalls), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
 ## The kit
 
@@ -32,7 +32,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |
-| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `franklin.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
+| `bloomfield/landmarks.py`, `techcenter.py`, `westminster.py`, `collegehall.py`, `library.py`, `franklin.py`, `station.py`, `glenridge.py` | Bloomfield's towers and halls, a street side measured on a photograph (`by_hand` in `looks.json` keeps the kit's windows off sides longer than that, with `open` its wall too; measure with `tools/evidence/wall_photo.py`), and the two stations from the scan's measures; `own.py` calls them. `track` in `own.py` puts the map's tracks where the scan has them. `level` in `own.py` corrects the ground where the plan's net is too coarse (a retaining wall) |
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
