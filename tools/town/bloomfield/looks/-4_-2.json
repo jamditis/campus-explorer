@@ -3945,42 +3945,6 @@
    "#8f8066"
   ],
   "trim": "#e3dccb",
-  "door": "#33463c",
-  "panes": [
-   3,
-   1,
-   1,
-   1
-  ],
-  "eaves": "rafters",
-  "storeys": 2,
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.4869,
-      "pair"
-     ]
-    ],
-    "2": [
-     [
-      0.4869,
-      "pair"
-     ]
-    ],
-    "3": []
-   }
-  },
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.3823,
-    "wide": 3.8,
-    "back": 0.7,
-    "high": 1.7,
-    "windows": 2
-   }
-  ],
   "unverified": true,
   "parts": [
    [
@@ -3993,6 +3957,35 @@
     0.35
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

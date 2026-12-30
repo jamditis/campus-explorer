@@ -22,6 +22,13 @@
    "front": {
     "1": [
      [
+      0.14,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
       0.4638,
       "tall"
      ],
@@ -32,7 +39,7 @@
     ],
     "2": [
      [
-      0.0182,
+      0.14,
       "tall"
      ],
      [
@@ -46,7 +53,7 @@
     ],
     "attic": [
      [
-      0.0348,
+      0.3,
       "sash",
       {
        "w": 0.75,
@@ -138,6 +145,14 @@
    }
   },
   "porches": [
+   {
+    "kind": "open",
+    "at": 0.3,
+    "wide": 3.2,
+    "deep": 2.4,
+    "posts": "turned",
+    "roof": "shed"
+   },
    {
     "kind": "open",
     "at": 0.6991,
@@ -3231,19 +3246,8 @@
    "siding",
    "#d9d3c1"
   ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
   "trim": "#efede6",
-  "door": "#3b2d24",
-  "eaves": "rafters",
   "year": 1912,
-  "src": [
-   "Glen Ridge nomination 1978-80"
-  ],
   "unverified": [
    "chimneys",
    "door",
@@ -3251,25 +3255,9 @@
    "panes",
    "roof",
    "trim",
-   "wall"
+   "wall",
+   "windows"
   ],
-  "dormers": [],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.6853,
-      "triple"
-     ]
-    ],
-    "2": [
-     [
-      0.6099,
-      "pair"
-     ]
-    ]
-   }
-  },
   "parts": [
    [
     0.47,
@@ -3281,6 +3269,39 @@
     0.33
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

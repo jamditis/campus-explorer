@@ -3713,128 +3713,6 @@
    "#d9d3bf"
   ],
   "trim": "#efece3",
-  "dormers": [],
-  "window": "sash",
-  "src": [
-   "Glen Ridge nomination 1978-80"
-  ],
-  "door": "#5a2a26",
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.1821,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.5716,
-      "tall"
-     ],
-     [
-      0.8316,
-      "tall"
-     ]
-    ],
-    "2": [
-     [
-      0.074,
-      "tall"
-     ],
-     [
-      0.2688,
-      "tall"
-     ],
-     [
-      0.5716,
-      "tall"
-     ],
-     [
-      0.8316,
-      "tall"
-     ]
-    ],
-    "attic": [
-     [
-      0.2801,
-      "sash",
-      {
-       "w": 0.75,
-       "h": 1.1,
-       "sill": 0.5
-      }
-     ],
-     [
-      0.7022,
-      "sash",
-      {
-       "w": 0.85,
-       "h": 1.15,
-       "sill": 0.3
-      }
-     ]
-    ]
-   },
-   "left": {
-    "1": [
-     [
-      0.2541,
-      "garage"
-     ],
-     [
-      0.7468,
-      "garage"
-     ]
-    ]
-   },
-   "back": {
-    "1": [
-     [
-      0.8933,
-      "sash"
-     ],
-     [
-      0.3732,
-      "sash"
-     ]
-    ],
-    "2": [
-     [
-      0.8933,
-      "sash"
-     ]
-    ],
-    "attic": [
-     [
-      0.5578,
-      "sash",
-      {
-       "w": 0.75,
-       "h": 1.1,
-       "sill": 0.6
-      }
-     ]
-    ]
-   }
-  },
-  "porches": [
-   {
-    "kind": "open",
-    "at": 0.0527,
-    "wide": 6.4,
-    "deep": 2.4,
-    "posts": "turned",
-    "roof": "shed"
-   }
-  ],
   "unverified": [
    "bays",
    "chimneys",
@@ -3855,6 +3733,38 @@
     0.5
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [
+     [
+      0.2541,
+      "garage"
+     ],
+     [
+      0.7468,
+      "garage"
+     ]
+    ]
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

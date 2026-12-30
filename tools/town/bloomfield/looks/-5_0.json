@@ -644,18 +644,9 @@
    "siding",
    "#c8c4b2"
   ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
   "trim": "#efece2",
-  "door": "#2f4236",
   "year": 1900,
   "unverified": true,
-  "dormers": [],
-  "windows": {},
   "parts": [
    [
     -0.31,
@@ -667,7 +658,40 @@
     0.72
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  },
  "s-641_71": {
   "front": 44,
@@ -1495,57 +1519,9 @@
    "siding",
    "#c8c4b2"
   ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
   "trim": "#efece2",
-  "door": "#2f4236",
   "year": 1900,
   "unverified": true,
-  "dormers": [],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.2339,
-      "pair"
-     ],
-     [
-      0.5005,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.767,
-      "pair"
-     ]
-    ],
-    "attic": [
-     [
-      0.3795,
-      "sash"
-     ],
-     [
-      0.6058,
-      "sash"
-     ]
-    ]
-   }
-  },
-  "porches": [
-   {
-    "kind": "stoop",
-    "side": "front",
-    "at": 0.5005,
-    "hood": true,
-    "roof": "gable"
-   }
-  ],
   "parts": [
    [
     -0.13,
@@ -1557,7 +1533,40 @@
     1.02
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  },
  "s-705_67": {
   "front": 40,
@@ -1565,57 +1574,9 @@
    "siding",
    "#c8c4b2"
   ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
   "trim": "#efece2",
-  "door": "#2f4236",
   "year": 1900,
   "unverified": true,
-  "dormers": [],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.2699,
-      "pair"
-     ],
-     [
-      0.5775,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.885,
-      "pair"
-     ]
-    ],
-    "attic": [
-     [
-      0.4379,
-      "sash"
-     ],
-     [
-      0.699,
-      "sash"
-     ]
-    ]
-   }
-  },
-  "porches": [
-   {
-    "kind": "stoop",
-    "side": "front",
-    "at": 0.5775,
-    "hood": true,
-    "roof": "gable"
-   }
-  ],
   "parts": [
    [
     -0.01,
@@ -1627,6 +1588,39 @@
     0.5
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

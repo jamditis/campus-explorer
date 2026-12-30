@@ -1362,33 +1362,7 @@
    "siding",
    "#d9d9d1"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#c9c8bd"
-   ]
-  },
   "trim": "#efede6",
-  "garage": "#e6e3da",
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.3067,
-      "sash"
-     ],
-     [
-      0.6946,
-      "pair"
-     ]
-    ]
-   }
-  },
-  "porches": [
-   {
-    "kind": "none"
-   }
-  ],
   "unverified": true,
   "parts": [
    [
@@ -1401,6 +1375,39 @@
     0.5
    ]
   ],
-  "chimneys": []
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }
