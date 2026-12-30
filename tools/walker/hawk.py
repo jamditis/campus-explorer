@@ -145,11 +145,12 @@ def feather(part, colours, root, along, normal, length, width, weigh, curl=0.0, 
 
 # the trunk: height, middle (y), half width, half depth
 BODY = [
-    (0.77, -0.02, 0.07, 0.07),
-    (0.82, -0.025, 0.135, 0.125),
-    (0.9, -0.035, 0.18, 0.165),
-    (1.0, -0.05, 0.2, 0.185),
-    (1.12, -0.06, 0.21, 0.195),
+    (0.67, -0.02, 0.08, 0.08),
+    (0.72, -0.025, 0.145, 0.135),
+    (0.81, -0.035, 0.193, 0.178),
+    (0.92, -0.045, 0.211, 0.195),
+    (1.02, -0.055, 0.216, 0.2),
+    (1.12, -0.06, 0.214, 0.198),
     (1.24, -0.06, 0.205, 0.185),
     (1.34, -0.05, 0.185, 0.16),
     (1.43, -0.045, 0.15, 0.135),
@@ -175,9 +176,9 @@ def on_body(turn, z, out=0.0):
 
 def plumage():
     """Rows of feathers over the trunk, each row over the one below."""
-    out, rows = [], 13
+    out, rows = [], 15
     for r in range(rows):
-        z = 0.93 + r * (1.5 - 0.93) / (rows - 1)
+        z = 0.81 + r * (1.5 - 0.81) / (rows - 1)
         cy, rx, ry = section(z)
         count = max(10, round(TAU * (rx + ry) / 2 / 0.078))
         for i in range(count):
@@ -188,7 +189,7 @@ def plumage():
             pick = (i * 7 + r * 5) % 4
             if front > 0.35:  # the breast: cream, a belt of dark streaks low on it, as the bird has
                 cols = ["cream"]
-                if (1.0 < z < 1.2 and pick != 1) or (z < 1.36 and pick == 0):
+                if (0.95 < z < 1.18 and pick != 1) or (z < 1.36 and pick == 0):
                     out += feather(
                         "streak",
                         ["streak"],
@@ -437,18 +438,20 @@ def limb(side):
             (s * 0.118, -0.05, 0.84),
             (s * 0.122, -0.06, 0.72),
             (s * 0.122, -0.07, 0.6),
-            (s * 0.12, -0.07, 0.5),
-            (s * 0.12, -0.06, 0.41),
+            (s * 0.122, -0.072, 0.48),
+            (s * 0.12, -0.068, 0.37),
+            (s * 0.12, -0.058, 0.27),
         ],
-        [0.095, 0.108, 0.103, 0.085, 0.062, 0.034],
+        [0.1, 0.122, 0.133, 0.13, 0.112, 0.08, 0.036],
         w,
-        n=12,
+        n=14,
     )
-    for r in range(5):
-        z = 0.84 - r * 0.085
-        rad, cy = (0.108, 0.105, 0.097, 0.084, 0.068)[r], (-0.05, -0.058, -0.065, -0.07, -0.07)[r]
-        for i in range(9):
-            a = TAU * (i + 0.5 * (r % 2)) / 9
+    for r in range(6):
+        z = 0.8 - r * 0.085
+        rad = (0.126, 0.134, 0.134, 0.126, 0.11, 0.084)[r]
+        cy = (-0.053, -0.06, -0.067, -0.071, -0.072, -0.068)[r]
+        for i in range(10):
+            a = TAU * (i + 0.5 * (r % 2)) / 10
             n = Vector((sin(a), -cos(a), 0))
             tone = ["cream", "tan"] if n.y < -0.2 else ["rust", "bark" if i % 2 else "rust"]
             out += feather(
@@ -457,8 +460,8 @@ def limb(side):
                 Vector((s * 0.12, cy, z)) + n * rad,
                 Vector((0, 0, -1)) + n * 0.03,
                 n,
-                0.125,
-                0.09,
+                0.13,
+                0.1,
                 w,
                 curl=0.05,
                 steps=3,
@@ -467,13 +470,13 @@ def limb(side):
         "shank",
         "scale",
         [
-            (s * 0.12, -0.062, 0.46),
-            (s * 0.12, -0.055, 0.3),
+            (s * 0.12, -0.058, 0.36),
+            (s * 0.12, -0.05, 0.25),
             (s * 0.12, -0.04, 0.14),
             (s * 0.12, -0.037, 0.06),
             (s * 0.12, -0.04, 0.025),
         ],
-        [0.03, 0.026, 0.025, 0.033, 0.03],
+        [0.036, 0.033, 0.032, 0.039, 0.034],
         w,
         n=8,
     )
@@ -513,7 +516,7 @@ def tail():
     for layer, count, long in ((0, 7, 0.44), (1, 4, 0.2)):
         for i in range(count):
             k = (i - (count - 1) / 2) / max(1, (count - 1) / 2)
-            root = Vector((k * 0.055, 0.105 - 0.012 * abs(k) + 0.022 * layer, 0.935 - 0.004 * i))
+            root = Vector((k * 0.055, 0.13 - 0.012 * abs(k) + 0.022 * layer, 0.9 - 0.004 * i))
             way = Vector((k * 0.26, 0.62, -1.0))
             up = Vector((k * 0.25, 1.0, 0.6))
             tones = (
