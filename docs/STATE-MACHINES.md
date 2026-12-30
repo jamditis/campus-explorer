@@ -566,6 +566,25 @@ On a host with no `/workspace`, run it through `tools/web-export/workspace.sh`, 
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Detail levels, shared images and geometry, tree lists, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 
+### Town build (`tools/town/build.py`, `tools/town/square.py`)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  reading --> drawing: plan, looks and the modules by hand read
+  reading --> stopped: two modules draw one building, or a building stands in two files of looks
+  drawing --> stopped: a rule or a module places a prop that the kit does not have (KeyError from Props.put), no file written
+  drawing --> checking: ground, buildings and props are laid
+  checking --> writing: each part that hangs in the air, prop or tree in the roadway is printed
+  writing --> done: one square (square.py) or a town in one file (Newark), whatever the check found
+  writing --> done: a town in squares (Bloomfield), and the check found nothing
+  writing --> failed: a town in squares, and the check found something; all files are written, the exit code is 1
+  done --> packed: town_pack.mjs, by hand
+```
+
+- **What each mode enforces:** the check runs in all three. It ends the run with an error only in the whole build of a place whose `place.json` has `square` (`finish`): first for loose parts (`loose.py`), else for props and trees in the roadway (`Props.in_the_road`). `square.py` and a town in one file print the findings and go on; Newark's wires do hang. A place without a `streetscape.py` has no props of the kit, so neither the roadway check nor the check of the kit's names (`viewer/kit.json`) applies to it.
+- **After a failed build** the raw files lie in the output folder, and nothing keeps `town_pack.mjs` from packing them: pack only after exit code 0.
+
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
 1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. A plan with `part_of` (`lifehallinside`: the storey of Life Hall that belongs to the College) gets a volume of its own under the name of that area's building; such plans come after all others (`plans`), so a building's first volume is its own. The tiles' `doors/<tile>.json` are merged into `viewer/doors.json`; the per-tile files stay. `build_indoor.py` writes `viewer/indoor.json` from the interior plans and the same door files, one graph per building: it first collects the floors of the exported `part_of` plans by the area they name, writes no building for them, and joins each to the floor of that area's plan with its number, so a walk goes on from one plan into the other. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").

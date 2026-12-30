@@ -121,6 +121,12 @@ def apron(m, a, b, z, mat, at, deep=0.12):
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
 
 
+def areas(g):
+    """The polygons of a shape without the loose lines and points that an overlay leaves."""
+    return unary_union([q for q in shapely.get_parts(g, return_index=False)
+                        if q.geom_type == "Polygon"])  # fmt: skip
+
+
 def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest;
     `square`: the side of the squares that get a file each."""
@@ -138,9 +144,13 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
-    p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
+    street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
+    p.laid = {k: d[k].difference(street) for k in ("pave", "lawn")} | {"road": street}  # for props
     if walks is not None:
-        d["pave"] = d["pave"].union(walks.difference(d["road"] | d["lot"] | d["yard"]))
+        # to the millimetre: edges that nearly lie on each other break the exact overlay
+        taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
+        new = areas(walks.difference(taken, grid_size=0.001))
+        d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -531,6 +541,8 @@ def block(m, p, b, known, look, near, road, detail):
     roofs = []  # how high the roof of each body lies
     if "sill" in known:
         mats["sill"] = looks.paint(known["sill"])
+    if "pier" in known:
+        mats["pier"] = looks.material(*known["pier"])
     tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
     whole = max(tall, default=b["body"][0][1])
     for ring, top in b["body"]:
@@ -650,10 +662,11 @@ def main(folder, out, window=None):
     walks = unary_union([w for _, w in front_walks(p, table, hand)[0]]) if street else None
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
     ground(m, p, holes, ends, hand, walks, where.get("square", 0))
+    p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     if street:
         props.species(p.d, street.MIX)
         p.props = props.Props(p)
-        p.props.ready(road, holes)
+        p.props.ready(p.laid["road"], holes)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
@@ -672,6 +685,9 @@ def main(folder, out, window=None):
         else:
             print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
+    astray = p.props.in_the_road() if p.props else []
+    for kind, x, y in astray:
+        print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
@@ -685,7 +701,9 @@ def main(folder, out, window=None):
     apart = "square" in where
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"]) if apart else m
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made, wild = outskirts.build(wide, p, far, lay, own) if far else (0, [])
+        houses = [Polygon(b["body"][0][0]).buffer(0) for b in p.d["buildings"]]
+        stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
+        made, wild = outskirts.build(wide, p, far, lay, stands) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles() - (0 if apart else n))
     print("all", m.triangles())
     about = "campus-explorer tools/town"
@@ -710,13 +728,16 @@ def main(folder, out, window=None):
         shifted = wide.square(None, None, where["origin"])
         mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free)
+    finish(free, astray)
 
 
-def finish(free):
-    """A town in squares with parts that hang in the air is not done (Newark's wires do hang)."""
+def finish(free, astray):
+    """A town in squares is not done with parts that hang in the air (Newark's wires do hang) or
+    with a pole in the roadway."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
+    if astray:
+        sys.exit(f"{len(astray)} props and trees stand in the road (props.py)")
 
 
 def squared(trees, i, j, cell, origin):

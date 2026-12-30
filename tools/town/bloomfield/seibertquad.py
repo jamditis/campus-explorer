@@ -13,13 +13,14 @@ from types import SimpleNamespace
 
 import garden
 from facade import Wall
-from houseparts import balustrade, lattice, rod, scales, stairs, turned
+from houseparts import balustrade, lattice, scales, stairs, turned
 from library import flat
 from quad import Frame
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
+from shapes import cdt
 
-CREAM, WHITE = ("wood", "trim_dcd2b2", "#dcd2b2"), ("wood", "trim_e6dfc8", "#e6dfc8")
+CREAM, WHITE = ("wood", "trim_efe7cf", "#efe7cf"), ("wood", "trim_f3eddb", "#f3eddb")
 SHINGLE, DARK = ("shingle", "roof_5f646a", "#5f646a"), ("shingle", "roof_474b50", "#474b50")
 BOARDS, SHADE = ("wood", "trim_9b9484", "#9b9484"), ("wood", "trim_37332d", "#37332d")
 STONE, BROWN = ("concrete", "trim_6f544b", "#6f544b"), ("wood", "trim_6a4032", "#6a4032")
@@ -31,7 +32,7 @@ UNITS = [(0, 1, 1), (0, 4, 0), (1, 1, 1), (1, 3, 0), (1, 4, 1), (1, 4, 0), (1, 5
          (2, 2, 0), (2, 5, 0)]  # fmt: skip
 POSTS = [4.1, 6.4, 8.6, 10.75, 12.8, 14.7, 16.55, 18.2, 19.85]
 DEEP, OUT = 1.85, 2.15  # the porch's floor, the edge of its roof
-EAVE, HIGH = 45.05, 46.0
+EAVE, HIGH = 45.05, 45.62
 LANDING = (16.8, 18.75, 3.7)
 MATS = {"rail": CREAM, "white": CREAM, "floor": BOARDS, "step": STONE}
 
@@ -156,13 +157,6 @@ def porch(m, a, b, floor, low, ground):
     for g, s in ((north, n(last)), (south, -n(first))):
         across = (0.05, DEEP) if g is north else (-DEEP, -0.05)
         stairs(g, (s, *across), floor, ground, MATS, True, 0.26)
-    # an iron rail before the way to the basement
-    z = foot(13.5, 4.0)
-    for up in (0.45, 0.9):
-        rod(f, (-4.0, n(10.8), z + up), (-4.0, n(17.0), z + up), 0.02, IRON)
-    for k in range(5):
-        s = 10.8 + 6.2 * k / 4
-        solid(s - 0.02, s + 0.02, 3.98, 4.02, z - 0.1, z + 0.92, IRON)
 
 
 def side(m, a, b, floor, low, ground):
@@ -171,19 +165,16 @@ def side(m, a, b, floor, low, ground):
     n0, n1 = 4.0, 9.6  # the scan's, from the quad's corner
     f.solid(-1.7, 0, n0, n1, floor - 0.2, floor, BOARDS, True)
     f.solid(-1.6, -1.5, n0, n1, floor - 0.45, floor - 0.2, CREAM, True)
-    f.solid(-1.95, 0, n0 - 0.3, n1 + 0.3, EAVE - 0.25, EAVE, CREAM, True)
-    f.face([(-1.95, n0 - 0.3, EAVE), (-1.95, n1 + 0.3, EAVE), (0, n1 + 0.1, 45.6),
-            (0, n0 - 0.1, 45.6)], DARK, (-1, 0, 1))  # fmt: skip
-    f.face([(-1.95, n0 - 0.3, EAVE), (0, n0 - 0.3, EAVE), (0, n0 - 0.1, 45.6)], DARK, (0, -1, 0.3))
-    f.face([(-1.95, n1 + 0.3, EAVE), (0, n1 + 0.3, EAVE), (0, n1 + 0.1, 45.6)], DARK, (0, 1, 0.3))
+    # a low hood, almost flat, with a cream edge
+    f.solid(-1.95, 0, n0 - 0.3, n1 + 0.3, EAVE - 0.22, EAVE, CREAM, True)
+    f.solid(-1.85, 0, n0 - 0.2, n1 + 0.2, EAVE, EAVE + 0.06, DARK)
     posts = (n0 + 0.2, (n0 + n1) / 2, n1 - 0.2)
-    for n in posts:
-        f.solid(-1.65, -1.35, n - 0.15, n + 0.15, low, floor - 0.2, STONE)
-        f.solid(-1.64, -1.36, n - 0.14, n + 0.14, floor, EAVE - 0.25, CREAM)
-        f.solid(-1.69, -1.31, n - 0.19, n + 0.19, EAVE - 0.42, EAVE - 0.25, CREAM, True)
+    for n in posts:  # slim columns, open posts under the floor
+        f.solid(-1.58, -1.42, n - 0.08, n + 0.08, low, floor - 0.2, CREAM)
+        f.solid(-1.57, -1.43, n - 0.07, n + 0.07, floor, EAVE - 0.22, CREAM)
+        f.solid(-1.62, -1.38, n - 0.12, n + 0.12, EAVE - 0.34, EAVE - 0.22, CREAM, True)
     for p, q in zip(posts, posts[1:], strict=False):
-        balustrade(f, (-1.5, p + 0.14), (-1.5, q - 0.14), floor, floor, CREAM, CREAM, 0.14)
-        lattice(f, (-1.55, q - 0.15), (-1.55, p + 0.15), low + 0.9, floor - 0.45, CREAM)
+        balustrade(f, (-1.5, p + 0.07), (-1.5, q - 0.07), floor, floor, CREAM, CREAM, 0.14)
     balustrade(f, (-1.36, n0 + 0.2), (0, n0 + 0.2), floor, floor, CREAM, CREAM, 0.14)
     stairs(turned(f, 3), (-n1, -1.6, -0.1), floor, ground, MATS, True, 0.27)
 
@@ -211,13 +202,13 @@ def flowers(m, a, b, ground):
     garden.bed(m, ring, ground)
     spots = [(BED[0] + r * math.cos(t), BED[1] + r * 0.92 * math.sin(t))
              for r in (2.05, 1.75) for t in (math.pi * k / 26 for k in range(52))]  # fmt: skip
-    colours = [("leaf", f"flower_{c}", "#" + c) for c in ("c23a35", "d9713e", "e2b7c0")]
-    garden.flowers(m, spots, ground, colours, 0.13)
+    garden.flowers(m, spots, ground, BLOOMS, 0.13)
 
 
 # the wall along the drive, north end and south end (2020 aerial); the benches, from its north end;
 # the middle of the bed round the tree
 WALL, SEATS, BED = ((84.35, -131.0), (82.4, -156.0)), (3.2, 14.6), (85.0, -158.3)
+BLOOMS = [("leaf", f"flower_{c}", "#" + c) for c in ("c23a35", "f1ece2", "c8323a")]
 PAINTED, RED = ("concrete", "trim_b4625d", "#b4625d"), ("metal", "trim_8f2a30", "#8f2a30")
 
 
@@ -228,10 +219,21 @@ def lawn(a, b):
 
 
 def outlines(quad, end):
-    """The ground that the porches stand on (under the stairs it goes on); `quad`, `end`:
-    the two walls."""
+    """The ground that the porches cover; `quad`, `end`: the two walls."""
     f, long = frame(None, *quad), math.dist(*quad)
     s = frame(None, *end)
     return unary_union([f.ring(flat(-DEEP, 0.01, long - POSTS[-1], long - POSTS[0])),
                         f.ring(flat(-LANDING[2], 0.01, long - LANDING[1], long - LANDING[0])),
                         s.ring(flat(-1.7, 0.01, 4.0, 12.2))])  # fmt: skip
+
+
+def under_porches(m, quad, end, ground):
+    """Bare earth under the porches, a hand past their outline."""
+    for t in cdt(outlines(quad, end).buffer(0.12, join_style="mitre").segmentize(2.0)):
+        m.poly([(x, y, ground(x, y) - 0.012) for x, y in t], garden.MULCH)
+
+
+def under(quad):
+    """Places under the long porch: no car or bin may stand on it."""
+    f, long = frame(None, *quad), math.dist(*quad)
+    return [f.at(-1.2, n) for n in range(1, math.floor(long))]

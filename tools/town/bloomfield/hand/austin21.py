@@ -1,10 +1,11 @@
-"""21 Austin Place (about 1890), one of the college's houses: grey shingles over grey-beige boards,
+"""21 Austin Place (about 1890), one of the college's houses: grey-violet shingles over grey boards,
 a steep roof that sweeps down to the north over the ground floor, and a wide porch whose left half
 is closed in with windows on red brick.
 
 Roofs and places are from the 2023 scan. The front's north half is from the university's photograph
 of the house beside it (8 November 2023); the open half with its paired columns and the blue window
-frames were seen in street-level imagery, October 2026, by eye. UNVERIFIED: the other sides.
+frames and the tone of the shingles were seen in the street, October 2026.
+UNVERIFIED: the other sides.
 """
 
 import garden
@@ -21,8 +22,8 @@ BLUE = ("wood", "trim_33466a", "#33466a")
 ROOF = ("shingle", "roof_46484d", "#46484d")
 BRICK = ("brick", "wall_brick_74392f", "#74392f")
 STONE = ("concrete", "trim_a19c92", "#a19c92")
-MATS = {"wall": ("siding", "wall_siding_c9c5b6", "#c9c5b6"), "case": CREAM, "sash": WHITE,
-        "scale": ("siding", "wall_siding_a9b1b3", "#a9b1b3"), "glass": GLASS, "trim": CREAM,
+MATS = {"wall": ("siding", "wall_siding_bcb8af", "#bcb8af"), "case": CREAM, "sash": WHITE,
+        "scale": ("siding", "wall_siding_92919a", "#92919a"), "glass": GLASS, "trim": CREAM,
         "roof": ROOF, "blue": BLUE, "base": BRICK,
         "door": ("wood", "trim_4a3527", "#4a3527")}  # fmt: skip
 LOW, FLOOR, RIDGE = 39.4, 40.95, 52.1

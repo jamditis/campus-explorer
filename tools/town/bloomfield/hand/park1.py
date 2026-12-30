@@ -1,4 +1,4 @@
-"""1 Park Place, the admissions office of Bloomfield's campus: a wooden house in pale yellow boards
+"""1 Park Place, the admissions office of Bloomfield's campus: a wooden house in white boards
 with a hipped roof, two hipped dormers, black shutters and a porch on round columns along its whole
 front; before it on the corner the college's sign beside a brownstone pier.
 
@@ -21,7 +21,7 @@ from signs import sign
 from techcenter import GLASS
 
 ID = "786603380"
-BOARDS = material("siding", "#e5d8aa")
+BOARDS = material("siding", "#f1efe8")
 CREAM = ("wood", "trim_ebe7d5", "#ebe7d5")
 WHITE = ("plaster", "trim_f1efe6", "#f1efe6")
 BLACK = ("wood", "trim_24272b", "#24272b")
@@ -286,20 +286,27 @@ def plants(m, ground):
                           (-3.3, 14.2, 0.6, 0.9)):  # fmt: skip
         p = f.at(e, n)
         garden.bush(m, p, ground(*p) - 0.05, r, high)
-    for dx, dy, r, high, *mat in ((-0.4, -2.9, 0.85, 1.15), (-0.8, 0.8, 0.45, 0.65, PURPLE),
-                                  (-0.65, -0.2, 0.4, 0.5), (-0.8, -1.3, 0.5, 0.7, PURPLE),
-                                  (0.9, -3.2, 0.7, 1.1)):  # fmt: skip
+    for dx, dy, r, high, *mat in ((-0.7, -2.6, 0.45, 0.5), (-0.8, 0.8, 0.45, 0.45, PURPLE),
+                                  (-0.75, -0.3, 0.42, 0.45), (-0.8, -1.4, 0.45, 0.5)):  # fmt: skip
         p = (x + dx, y + dy)
         garden.bush(m, p, ground(*p) - 0.05, r, high, *mat)
     p = (x - 0.1, y + 2.6)
     garden.grass(m, p, ground(*p), 1.15, 1.75, BLADE, PLUME, 190)
     wave = lambda k, t: math.sin(k * t)  # noqa: E731
-    spots = [
-        (x - 1.38 + 0.26 * (k % 2) + 0.07 * wave(k, 2.1), y - 3.4 + k * 0.13) for k in range(54)
-    ]
+    spots = []
     for n0 in (0.6, 9.8):
         spots += [f.at(PORCH - 1.2 + 0.22 * wave(k, 1.9), n0 + 0.17 * k) for k in range(31)]
     garden.flowers(m, spots, ground, BLOOM)
+    for k in range(24):  # the low picket fence at the right, white
+        c = f.at(PORCH, -0.2 - 0.16 * k)
+        z = ground(*c)
+        m.box(c, (0.0, 1.0), (0.045, 0.012), z + 0.05, z + 0.86, WHITE)
+    a, b = f.at(PORCH + 0.03, -0.1), f.at(PORCH + 0.03, -4.0)
+    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    u = ((b[0] - a[0]) / math.dist(a, b), (b[1] - a[1]) / math.dist(a, b))
+    for up in (0.25, 0.65):
+        z = ground(*mid) + up
+        m.box(mid, u, (math.dist(a, b) / 2, 0.02), z, z + 0.07, WHITE, True)
 
 
 def building(m, ground):

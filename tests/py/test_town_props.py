@@ -67,6 +67,20 @@ class Places(unittest.TestCase):
         self.assertFalse(self.x.put("bench", 50.4, 7, 0))
         self.assertEqual(len(self.x.rows), 1)
 
+    def test_a_pole_or_a_tree_in_the_roadway_is_found_and_a_car_is_not(self):
+        for kind, x, y in (("signal_mast", 50, 4.5), ("signal_mast", 60, 5.5), ("car_suv", 70, 3)):
+            self.x.put(kind, x, y, 0, always=True)
+        self.x.p.d["trees"].append([30.0, 0.0, 9, 3, 0])
+        self.assertEqual(self.x.in_the_road(), [("signal_mast", 50, 4.5), ("tree", 30.0, 0.0)])
+
+    def test_a_prop_that_the_kit_does_not_have_stops_the_build(self):
+        with self.assertRaises(KeyError):
+            self.x.put("mailbox", 50, 7, 0)
+
+    def test_what_hangs_from_a_mast_has_the_height_of_its_foot(self):
+        self.x.put("beacon_head", 40, 0, 0, always=True, on=(47, 6))
+        self.assertAlmostEqual(self.x.rows[-1][3], 4.7)
+
     def test_the_carts_of_a_house_keep_off_its_drive(self):
         """The side of the house with lawn gets them; with drives on both sides there are none."""
         for lawns, west in ((box(0, -4, 30, 20), True), (box(40, -4, 60, 20), False), (None, None)):
@@ -185,8 +199,7 @@ class Bloomfield(unittest.TestCase):
     def test_nothing_but_cars_covers_and_paddles_stands_in_the_roadway(self):
         road = self.road.buffer(-0.1)
         props.prepare(road)
-        on = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
-        bad = [r for r in self.rows if not r[0].startswith(on)
+        bad = [r for r in self.rows if not r[0].startswith(props.ON_ROAD)
                and road.contains(Point(r[1], r[2]))]  # fmt: skip
         self.assertEqual(bad, [])
 

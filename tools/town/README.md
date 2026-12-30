@@ -11,7 +11,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 
 | File | What it holds |
 |---|---|
-| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). With `square` (metres), the place comes as one file for each square of the map. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls |
+| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). With `square` (metres), the place comes as one file for each square of the map. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py` |
 | `plan.json` | Written by `plan.py` from the evidence |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
@@ -80,6 +80,8 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `quoins` | Corner stones: `{sides, at: [0, 1], color, high, from, to}`, `at` the corners as shares of a side; without `sides` round the whole building |
 | `blades` | Boards on a bracket out from the wall: `{side, at, z, wide, high, color, ink, text}`, `text` a line or a list of lines |
 | `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge) and the words of a shop's `awning` |
+| `chimney` | `[kind, colour]` of the chimneys of a house; without it brown-red brick. A row of `chimneys` (`[x, y, top]`) takes a colour of its own as a fourth value |
+| `slope` | The colour of the front slope of a house's roof where it differs from the others |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
 | `wings` | `true`: low parts of the scan at the street are rooms, not porches |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
@@ -118,4 +120,4 @@ mkdir /tmp/bloomfield && /tmp/town/bin/python tools/town/build.py tools/town/blo
 node tools/web-export/town_pack.mjs /tmp/bloomfield models/bloomfield viewer/bloomfield.json
 ```
 
-To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and for a town of houses also the outlines of USA Structures (`fetch.py structures`, to `st/` and `far/houses.json`), run `tools/town/plan.py PLACE FOLDER` and `tools/town/far.py PLACE FOLDER`. `plan.py PLACE FOLDER --houses` makes only the houses new and leaves streets, lawns and trees as they are. That folder never goes into the repository.
+To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and for a town of houses also the outlines of USA Structures (`fetch.py structures`, to `st/` and `far/houses.json`), run `tools/town/plan.py PLACE FOLDER` and `tools/town/far.py PLACE FOLDER`. `plan.py PLACE FOLDER --houses` makes only the houses new and leaves streets, lawns and trees as they are. A house that stands across the edge of the `box` is whole in the plan, and the far town leaves it out. A house keeps its row until a third of its outline changes, and its name when only its middle moves. That folder never goes into the repository.

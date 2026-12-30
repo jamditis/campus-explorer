@@ -1,8 +1,10 @@
 """The low bank beside the shops on Bloomfield Avenue: one broad roof of brown shingles, sloped only
-at its edge, over a small house of tan brick, a corner entrance behind white columns and two lanes
-for cars. Street photographs of August 2018 (its look names them) show the south and east sides,
-the 2020 aerial the flat black middle of the roof and the lanes that pass under it. UNVERIFIED: the
-north and west sides, the window at the lanes; the photographs show it before the works ended."""
+at its edge, over a small house of orange-red brick, a corner entrance behind white columns and two
+lanes for cars. Street photographs of August 2018 (its look names them) show the south and east
+sides, the 2020 aerial the flat black middle of the roof, the lanes that pass under it and the sign
+on the lawn. Brick, pale gable, wide white window group and red sign post are as seen in the street,
+October 2026, after the works of the photographs. UNVERIFIED: the north and west sides, the window
+at the lanes, on which side gable and group stand, the sizes of the sign."""
 
 import looks
 from facade import Wall
@@ -14,11 +16,14 @@ RING = [(0, 0), (12.99, 0), (12.99, 10.86), (8.05, 10.75), (8.05, 9.75), (0, 9.7
 EAVES, TOP, STEEP, IN = 46.0, 47.17, 1.45, 0.55
 HOUSE = 8.05  # where the brick house begins, metres from the west
 FLOOR = 43.4
-MATS = looks.mats("brick", "#a98c78", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
-    "roof": ("shingle", "roof_6d6055", "#6d6055"),
+POST = (-305.8, 143.4)  # the red sign on the lawn, its place from the aerial
+MATS = looks.mats("brick", "#ad6048", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
+    "roof": ("shingle", "roof_6e5344", "#6e5344"),
     "flat": looks.paint("#303538"),
     "floor": looks.paint("#c9c6bd"),
     "door": looks.paint("#3a3f42", "metal"),
+    "pale": looks.paint("#e6dfcf"),
+    "red": looks.paint("#a8322a", "metal"),
 }
 
 
@@ -65,6 +70,34 @@ def cased(w, s, z0, wide, tall):
     w.slab(a - 0.4, b + 0.4, z0 - 0.2, z0 - 0.08, 0.1, "trim")
 
 
+def gable(m):
+    """The small pale gable over the entrance, its roof running back into the broad one."""
+    a, b, z0, z1 = HOUSE + 0.2, 12.65, EAVES - 0.05, TOP - 0.05
+    mid, deep = (a + b) / 2, STEEP + 0.1
+    w = Wall(m, spot(a, -0.06), spot(b, -0.06), MATS)
+    m.poly([(*spot(a, -0.06), z0), (*spot(b, -0.06), z0), (*spot(mid, -0.06), z1)], MATS["pale"])
+    w.flat(0, w.len, z0 - 0.2, z0, "trim", 0.03)
+    for s, way in ((a - 0.15, 1), (b + 0.15, -1)):
+        low, top = z0 - 0.05, z1 + 0.05
+        rim = [(*spot(s, -0.22), low), (*spot(mid, -0.22), top)]
+        back = [(*spot(mid, deep), top), (*spot(s, 0.0), low)]
+        m.poly((rim + back)[::way], MATS["roof"])
+        m.poly([(x, y, z - 0.03) for x, y, z in rim + back][::-way], MATS["trim"])
+        edge = [(x, y, z - 0.16) for x, y, z in rim]
+        m.poly([*edge, *rim[::-1]][::way], MATS["trim"])
+
+
+def post(m, p):
+    """The red sign post on the lawn toward the avenue, without words."""
+    with m.inferred():
+        x, y = POST
+        foot = p.z(x, y)
+        for s in (-0.95, 0.95):
+            c = x + U[0] * s, y + U[1] * s
+            m.box(c, U, (0.08, 0.08), foot - 0.2, foot + 2.3, MATS["red"])
+        m.box((x, y), U, (1.1, 0.12), foot + 1.2, foot + 2.2, MATS["red"], bottom=True)
+
+
 def build(m, p):
     roof(m)
     foot, back = 42.2, 2.1  # the entrance lies `back` metres behind the front
@@ -75,7 +108,14 @@ def build(m, p):
     for h in holes:
         cased(east, (h[0] + h[1]) / 2, h[2], 1.0, h[3] - h[2])
     south = Wall(m, spot(HOUSE, IN + back), spot(x1, IN + back), MATS)
-    south.row(FLOOR, EAVES - 0.2, [(1.2, 3.1, FLOOR, FLOOR + 2.15)], 1, 0.12, "pane")
+    group = [(0.35, 1.02, FLOOR + 0.5, FLOOR + 2.15), (1.2, 3.1, FLOOR, FLOOR + 2.15),
+             (3.28, 3.95, FLOOR + 0.5, FLOOR + 2.15)]  # fmt: skip
+    south.row(FLOOR, EAVES - 0.2, group, 1, 0.12, "pane")
+    for a, b, z, _ in group:  # one broad white frame round the doors and the lights beside them
+        for s in (a - 0.09, b - 0.09):
+            south.slab(s, s + 0.18, z, FLOOR + 2.15, 0.05, "trim")
+        south.slab(a, b, z - 0.1, z, 0.05, "trim")
+    south.slab(0.26, 4.04, FLOOR + 2.15, FLOOR + 2.33, 0.05, "trim")
     for s in (1.2, 2.09, 2.98):
         south.flat(s, s + 0.12, FLOOR, FLOOR + 2.15, "door", -0.08)
     for z in (0.0, 2.03):
@@ -88,6 +128,9 @@ def build(m, p):
                 MATS["floor"])  # fmt: skip
     board = Wall(m, spot(HOUSE + 0.2, IN), spot(x1, IN), MATS)
     board.slab(1.0, 3.6, EAVES - 0.86, EAVES - 0.24, 0.0, "sign", back=-0.08)
+    with m.inferred():  # on which side it stands is a guess
+        gable(m)
+    post(m, p)
     inner = Wall(m, spot(x1 - 0.2, IN + back), spot(x1 - 0.2, IN), MATS)
     inner.flat(0, back, FLOOR, EAVES - 0.2, "wall")
     with m.inferred():

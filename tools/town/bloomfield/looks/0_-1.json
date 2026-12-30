@@ -5,7 +5,6 @@
    "wall",
    "trim",
    "garage",
-   "chimneys",
    "porches",
    "windows",
    "door"
@@ -124,16 +123,15 @@
    "back": []
   },
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s111_-87": {
   "unverified": [
    "front",
-   "wall",
    "trim",
    "garage",
-   "dormers",
    "porches",
    "windows",
    "door"
@@ -156,12 +154,11 @@
    "front": {
     "1": [
      [
-      0.27,
-      "garage"
-     ],
-     [
-      0.73,
-      "garage"
+      0.5,
+      "garage",
+      {
+       "w": 4.6
+      }
      ]
     ]
    },
@@ -184,18 +181,15 @@
    "back": []
   },
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "1202455716": {
   "unverified": [
-   "sill",
-   "levels",
-   "panes",
-   "windows",
-   "roof",
-   "escapes",
-   "entrances"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "brick",
@@ -204,7 +198,7 @@
   "trim": "#e2ddcf",
   "frame": "#eeece5",
   "sill": "#c9c0ac",
-  "roof": "#c9c8c4",
+  "roof": "#e4e4e0",
   "levels": [
    0,
    4.6,
@@ -214,8 +208,8 @@
   "parapet": 0.3,
   "heads": "brick",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -232,15 +226,8 @@
       }
      ],
      [
-      0.255,
-      "sash",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.369,
-      "sash",
+      0.312,
+      "pair",
       {
        "sill": 1.95
       }
@@ -257,15 +244,8 @@
       }
      ],
      [
-      0.606,
-      "sash",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.719,
-      "sash",
+      0.662,
+      "pair",
       {
        "sill": 1.95
       }
@@ -458,7 +438,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "bays": [
    {
@@ -513,28 +494,6 @@
     "wall": [
      "boards",
      "#2c2826"
-    ]
-   }
-  ],
-  "escapes": [
-   {
-    "side": "front",
-    "at": 0.369,
-    "wide": 3.2,
-    "color": "#202224",
-    "floors": [
-     2,
-     3
-    ]
-   },
-   {
-    "side": "front",
-    "at": 0.606,
-    "wide": 3.2,
-    "color": "#202224",
-    "floors": [
-     2,
-     3
     ]
    }
   ],

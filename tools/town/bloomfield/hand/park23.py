@@ -25,20 +25,20 @@ ID = "1288467568"
 WHITE = ("plaster", "trim_eeede8", "#eeede8")
 BLACK = ("metal", "trim_24272a", "#24272a")
 STEEL = ("metal", "trim_a9adb0", "#a9adb0")
-DOOR = ("wood", "trim_5b2320", "#5b2320")
+DOOR = ("wood", "trim_7a2723", "#7a2723")
 SLAB = ("concrete", "trim_b9b1a2", "#b9b1a2")
 ROOF = ("shingle", "roof_55565a", "#55565a")
 FLAT = ("concrete", "roof_8f9092", "#8f9092")
 CHIMNEY = ("brick", "wall_brick_7d4c3d", "#7d4c3d")
-NAVY = ("siding", "wall_siding_2f3a4c", "#2f3a4c")
-STONES = [("stone", f"wall_fieldstone_{c}", f"#{c}") for c in ("5d5d62", "716f73", "87848a")]
-MATS = {"wall": NAVY, "case": WHITE, "sash": WHITE, "glass": GLASS, "trim": WHITE, "door": DOOR,
-        "grey": ("plaster", "wall_stucco_7d8a95", "#7d8a95"), "ink": BLACK,
+PANEL = ("plaster", "wall_panel_69717a", "#69717a")
+STONES = [("stone", f"wall_fieldstone_{c}", f"#{c}") for c in ("7f7d7c", "979390", "b0aba4")]
+MATS = {"wall": PANEL, "case": WHITE, "sash": WHITE, "glass": GLASS, "trim": WHITE, "door": DOOR,
+        "grey": ("plaster", "wall_stucco_a2afb9", "#a2afb9"), "ink": BLACK,
         "white": ("plaster", "wall_stucco_d9d6d0", "#d9d6d0"),
         "pale": ("siding", "wall_siding_e4e3df", "#e4e3df"),
         "tan": ("siding", "wall_siding_b8a483", "#b8a483"),
         "shingle": ("shingle", "roof_44454a", "#44454a"),
-        "mortar": ("stone", "wall_fieldstone_a8a49e", "#a8a49e")}  # fmt: skip
+        "mortar": ("stone", "wall_fieldstone_c6c1b8", "#c6c1b8")}  # fmt: skip
 LOW, BAND, EAVE, FLOOR = 39.3, 44.1, 47.65, 41.55
 BAY = [(11.2, 9.8), (12.2, 10.55), (12.2, 12.35), (11.2, 13.1)]
 LANDING = (11.1, 12.9, 16.9, 23.7)
@@ -59,14 +59,21 @@ def footprint():
              (0.8, 11.2, 9.1, 28.0), (0.3, 14.9, 27.8, 37.0), (0.3, 10.6, 36.9, 39.5),
              (10.5, 19.5, 34.9, 40.0), (14.8, 24.7, 25.3, 35.1), (19.4, 24.7, 35.0, 37.4),
              (11.1, 12.7, 23.5, 25.8), (12.7, 14.9, 25.6, 30.3),
-             LANDING, RAMP, (12.8, 14.6, *STEPS), (-1.5, 0.4, 31.0, 39.5)]  # fmt: skip
+             LANDING, RAMP, (12.8, 14.6, *STEPS), (-1.5, 0.4, 33.4, 39.5),
+             (-2.3, 0.4, 31.5, 33.3)]  # fmt: skip
     return unary_union([f.ring(BAY), *(rect(f, *q) for q in parts)]).buffer(0)
 
 
 def plaza():
     """The court of concrete, and the walk from the street."""
     f = frame()
-    return unary_union([rect(f, 12.0, 25.6, 16.0, 23.6), rect(f, -8.5, -1.4, 31.3, 32.8)])
+    return unary_union([rect(f, 12.0, 25.6, 16.0, 23.6), rect(f, -8.5, -2.25, 31.6, 33.2)])
+
+
+def green():
+    """The grass verge at the kerb of Park Place (UNVERIFIED: its width)."""
+    a, b = (75.3, -21.0), (73.0, -46.0)
+    return Polygon([a, b, (b[0] + 1.5, b[1] - 0.1), (a[0] + 1.5, a[1] - 0.1)])
 
 
 def ashlar(w, shape):
@@ -165,10 +172,14 @@ def build(m, p):
     f = frame(m)
     here = footprint().buffer(0.6)
     p.d["trees"] = [t for t in p.d["trees"] if not here.contains(Point(t[:2]))]
+    p.d["trees"].append([*f.at(-5.0, 24.0), 8.5, 3.4, p.d["kinds"].index("RedMaple")])
     garden.hedge(m, f.at(-0.75, 0.2), f.at(-0.75, 9.6), p.z, 1.0, 1.05)
-    for at, r, high in ((10.6, 0.8, 1.2), (12.0, 0.75, 1.1), (13.4, 0.8, 1.2), (14.9, 0.7, 1.0),
-                        (19.0, 0.85, 1.35), (23.1, 0.5, 0.9), (27.0, 0.6, 0.8), (28.6, 0.7, 0.8),
-                        (30.2, 0.6, 0.7)):  # fmt: skip
+    for k in range(9):  # dense shrubs along the whole wing, cones between the round ones
+        spot = f.at(0.0, 10.9 + 2.1 * k)
+        garden.cypress(m, spot, p.z(*spot), 0.6, 2.0 + 0.3 * (k % 3), garden.BODY, 10, 9)
+    for at, r, high in ((10.0, 0.8, 1.2), (12.0, 0.8, 1.15), (14.1, 0.85, 1.25), (16.2, 0.8, 1.1),
+                        (18.3, 0.85, 1.35), (20.4, 0.8, 1.15), (22.5, 0.8, 1.2), (24.6, 0.8, 1.1),
+                        (26.7, 0.75, 1.0), (28.6, 0.7, 0.8), (30.2, 0.6, 0.7)):  # fmt: skip
         spot = f.at(-0.35 if at > 27.5 else -0.1, at)
         garden.bush(m, spot, p.z(*spot), r, high)
 
@@ -248,6 +259,8 @@ def link(f):
     f.face([(*q, 44.0) for q in eave], WHITE, (0, 0, -1))
     white = [(LOW, 50.7, "white")]
     face(f, (e1 + 0.02, 16.5), (e1 + 0.02, 20.0), white)
+    for q, r in (((e1 - 0.1, 16.5), (e1 + 0.02, 16.5)), ((e1 + 0.02, 20.0), (e1 - 0.1, 20.0))):
+        face(f, q, r, [(LOW, EAVE, "white")])  # it stands 2 cm before the walls beside it
     face(f, (e1 + 0.02, 20.0), (8.0, 20.0), [(EAVE, 50.7, "white")])
     face(f, (8.0, 20.0), (8.0, 16.5), [(EAVE, 50.7, "white")])
     face(f, (8.0, 16.5), (e1 + 0.02, 16.5), [(EAVE, 50.7, "white")])
@@ -288,9 +301,8 @@ def north(f):
     e0, e1, n0, n1 = 0.3, 14.8, 27.8, 37.0
     s = lambda n: n1 - n  # noqa: E731
     w = face(f, (e0, n1), (e0, n0), [(LOW, EAVE, "stone")], [
-        two(s(35.9), 1.5, 45.3, 47.0), (s(32.9), 1.5, 44.75, 47.3, (1, 2), True),
-        two(s(29.9), 1.5, 45.3, 46.9), many(s(33.7), 2.9, 41.9, 43.6, 4),
-        many(s(30.0), 2.9, 41.9, 43.6, 4),
+        (s(34.45), 1.15, 44.72, 47.0, (1, 1), True), two(s(29.9), 1.5, 45.3, 46.9),
+        many(s(29.8), 2.6, 41.9, 43.6, 3),
     ])  # fmt: skip
     face(f, (e0, n0), (0.8, n0), [(LOW, EAVE, "stone")])
     # the steep gable to the street
@@ -320,17 +332,26 @@ def north(f):
         lid(f, block, 47.7)
         shell(f, (2.4, 10.5, 37.0, 39.4), 44.4, "stone")
     lid(f, (-1.4, 10.5, 37.0, 39.45), 44.68, 0.05, 0.26)
-    lid(f, (-1.4, 0.35, 31.0, 37.05), 44.68, 0.05, 0.26)
+    lid(f, (-1.4, 0.35, 33.45, 37.05), 44.68, 0.05, 0.26)
     f.solid(-0.35, e0, n0, 31.0, 44.45, 44.62, WHITE, True)
-    f.solid(-1.35, 2.4, 31.2, 39.35, LOW, 41.0, SLAB)
-    f.solid(-1.7, -1.35, 31.3, 32.8, LOW, 40.78, SLAB)
-    for n in (31.3, 35.2, 37.1, 39.2):
-        f.solid(-1.3, -1.12, n - 0.09, n + 0.09, 41.0, 44.45, BLACK)
-    f.solid(e0, 2.4, 37.0, 37.12, 41.0, 44.45, MATS["mortar"])
-    w = wall(f, (2.4, 39.3), (2.4, 37.0), MATS)
-    w.slab(0.7, 1.65, 41.02, 43.2, 0.03, "door")
-    for q in ((0.58, 0.7, 41.0, 43.32), (1.65, 1.77, 41.0, 43.32), (0.58, 1.77, 43.2, 43.32)):
-        w.slab(*q, 0.05, "case")
+    # the closed sun room with its long band of windows, and the door beside it
+    a, b, c = -1.35, 33.5, 39.35
+    face(f, (a, c), (a, b), [(LOW, 44.45, "stone")], [many((c - b) / 2, 4.9, 42.05, 43.75, 7)])
+    face(f, (a, b), (e0, b), [(LOW, 44.45, "stone")], [one((e0 - a) / 2, 1.0, 42.05, 43.75)])
+    face(f, (2.4, c), (a, c), [(LOW, 44.45, "stone")], [many(1.9, 2.6, 42.05, 43.75, 3)])
+    n, floor = 32.4, 41.05
+    door = s(n)
+    w.slab(door - 0.8, door + 0.8, floor, 43.75, 0.07, "case")
+    w.slab(door - 0.47, door + 0.47, floor + 0.02, 43.2, 0.1, "door")
+    w.flat(door - 0.45, door + 0.45, 43.3, 43.6, "glass", 0.075)
+    f.solid(-0.9, e0, 31.6, 33.2, LOW, floor, SLAB)
+    for k in range(1, 5):
+        f.solid(-0.9 - 0.33 * k, -0.9 - 0.33 * (k - 1), 31.6, 33.2, LOW, floor - 0.17 * k, SLAB)
+    for q in (31.68, 33.12):
+        for up in (0.5, 0.92):
+            rod(f, (-0.85, q, floor + up), (-2.15, q, floor - 0.68 + up), 0.022, BLACK)
+        for e, z in ((-0.85, floor), (-2.15, floor - 0.68)):
+            f.solid(e - 0.025, e + 0.025, q - 0.025, q + 0.025, z - 0.1, z + 0.94, BLACK)
     spout(f, e0 - 0.08, 31.6, 40.3, 44.4)
 
 

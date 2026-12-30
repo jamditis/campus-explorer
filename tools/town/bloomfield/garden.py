@@ -5,7 +5,7 @@ and bins, as triangles. The names of the leaves' materials tell the viewer to dr
 import math
 
 from furniture import GLOBE
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from shapes import cdt
 
 BODY = ("grass", "BF_shrub_mass", "#3f5a2b")
@@ -16,6 +16,8 @@ BLUE = ("metal", "trim_1f55a8", "#1f55a8")
 RED = ("wood", "trim_8e2a2c", "#8e2a2c")
 GREEN = ("metal", "trim_1f4a3a", "#1f4a3a")
 GREY = ("metal", "trim_8d9290", "#8d9290")
+CANNA = ("", "trim_4d2f30", "#4d2f30")
+SCARLET, BLOOM = ("", "trim_b3262b", "#b3262b"), ("", "trim_f1eee6", "#f1eee6")
 SIDES, ROWS = 10, 5
 
 
@@ -164,3 +166,48 @@ def flowers(m, spots, z, mats, r=0.1):
             m.poly([a, b, c, d], mat)
             m.poly([d, c, (x, y, low + high)], mat)
             m.poly([(a[0], a[1], low), (b[0], b[1], low), b, a], BODY)
+
+
+def cannas(m, c, z, r=0.75, n=16):
+    """Tall dark-leaved cannas with red heads."""
+    for k in range(n):
+        a, q = k * 2.4, r * math.sqrt((k + 0.4) / n)
+        x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a)
+        high = 1.15 + 0.25 * math.sin(k * 1.9)
+        for i in range(4):
+            t = a + 1.7 * i
+            u = (math.cos(t), math.sin(t))
+            h0 = z + high * (0.15 + 0.18 * i)
+            foot, tip = (x, y, h0), (x + u[0] * 0.34, y + u[1] * 0.34, h0 + 0.42)
+            e0, e1 = ((x + u[0] * 0.18 - u[1] * e, y + u[1] * 0.18 + u[0] * e, h0 + 0.24)
+                    for e in (0.09, -0.09))  # fmt: skip
+            m.poly([foot, e1, tip, e0], CANNA)
+            m.poly([foot, e0, tip, e1], CANNA)
+        if k % 2:
+            m.box((x, y), (1, 0), (0.05, 0.05), z + high, z + high + 0.2, SCARLET)
+
+
+def in_bloom(m, ring, z, step=0.32):
+    """A bed full of low red and white flowers over their leaves, close together."""
+    g = Polygon(ring)
+    inner = g.buffer(-0.2)
+    for t in cdt(g.segmentize(3.0)):
+        m.poly([(x, y, z(x, y) + 0.05) for x, y in t], MULCH)
+    for t in cdt(inner.segmentize(3.0)):
+        m.poly([(x, y, z(x, y) + 0.1) for x, y in t], BODY)
+    x0, y0, x1, y1 = g.bounds
+    n = 0
+    for i in range(int((x1 - x0) / step) + 1):
+        for j in range(int((y1 - y0) / step) + 1):
+            n += 1
+            x = x0 + step * (i + 0.5 * (j % 2)) + 0.06 * math.sin(n * 2.3)
+            y = y0 + step * j + 0.06 * math.sin(n * 3.7)
+            if not inner.contains(Point(x, y)):
+                continue
+            low, r = z(x, y) + 0.09, 0.15 + 0.025 * math.sin(n * 1.9)
+            top = (x, y, low + 0.13 + 0.04 * math.sin(n * 5.1))
+            mat = BLOOM if n * 7 // 3 % 3 == 0 else SCARLET
+            pts = [(x + r * math.cos(1.2566 * k + n), y + r * math.sin(1.2566 * k + n), low)
+                   for k in range(5)]  # fmt: skip
+            for a, b in zip(pts, pts[1:] + pts[:1], strict=True):
+                m.poly([a, b, top], mat)

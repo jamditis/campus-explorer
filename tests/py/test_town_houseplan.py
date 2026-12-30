@@ -10,6 +10,9 @@ LIBS = all(importlib.util.find_spec(n) for n in ("numpy", "scipy", "shapely"))
 if LIBS:
     import houseplan
     import numpy as np
+PLAN = LIBS and importlib.util.find_spec("pyproj")
+if PLAN:
+    import plan
 
 
 def roof(x0, x1, y0, y1, eaves, ridge):
@@ -51,6 +54,42 @@ class Neighbours(unittest.TestCase):
         part = lambda x0, x1: [x0, x1, 0, 9, "flat", 6, 0]  # noqa: E731
         row = {"at": [0, 0], "turn": [1, 0], "parts": [part(0, 7), part(7, 12), part(14, 20)]}
         self.assertEqual(len(houseplan.pieces(row)), 2)
+
+
+def row(x0, y0, x1, y1):
+    return {"body": [[[[x0, y0], [x1, y0], [x1, y1], [x0, y1]], 9.0]]}
+
+
+@unittest.skipUnless(PLAN, "needs pyproj too")
+class Edge(unittest.TestCase):
+    """The houses at the edge of the plan's box, and those that the scan does not show."""
+
+    BOX = (0, 0, 100, 100)
+
+    def test_a_house_across_the_edge_is_the_plans_and_a_neighbour_beyond_it_is_not(self):
+        self.assertTrue(plan.within(row(98, 10, 110, 20), self.BOX))
+        self.assertFalse(plan.within(row(101, 10, 110, 20), self.BOX))
+
+    def test_a_house_across_the_edge_has_its_name_from_what_lies_inside(self):
+        x, y = np.array([96.0, 98.0, 108.0]), np.array([10.0, 12.0, 40.0])
+        self.assertEqual(plan.called(x, y, self.BOX), "s97_11")
+
+    def test_a_house_keeps_its_name_when_its_middle_moves_or_another_gets_there(self):
+        old = {"s5_5": row(0, 0, 10, 10), "s50_50": row(45, 45, 55, 55)}
+        homes = {"s6_5": row(0, 0, 12, 10), "s50_50": row(45, 57, 55, 67),
+                 "s50_49": row(45, 44, 55, 55)}  # fmt: skip
+        got = plan.named(homes, old)
+        self.assertEqual(got["s5_5"], homes["s6_5"])
+        self.assertEqual(got["s50_50"], homes["s50_49"])
+        self.assertEqual(got["s50_62"], homes["s50_50"])
+        self.assertEqual(len(got), 3)
+
+    def test_a_shed_measured_by_hand_is_a_row_like_the_scans(self):
+        got = plan.shed(10, 20, 6, 4, 90, 2.4, 0.5, "ridge_x", lambda x, y: 30.0)
+        ring, top = got["body"][0]
+        self.assertEqual(top, 30 + 2.4 + 0.5 * 2)
+        self.assertEqual({tuple(q) for q in ring}, {(12, 17), (12, 23), (8, 23), (8, 17)})
+        self.assertEqual(got["at"], ring[0])
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from pathlib import Path
 
 import brook
 import churchgreen
+import cityhall
 import civic
 import collegehall
 import esplanade
@@ -23,6 +24,7 @@ import names
 import oldlibrary
 import parkchurch
 import parkway
+import policehq
 import quad
 import rails
 import sacredheart
@@ -46,6 +48,7 @@ OWN = (
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
     | civic.IDS
+    | {cityhall.ID, cityhall.TOWER}
     | {gymnasium.ID, stjohns.ID, hall225.ID}
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
@@ -77,7 +80,7 @@ WATER = json.loads(Path(__file__).with_name("water.json").read_text())
 
 # those of the modules below that draw all of their footprint themselves (build.uncovered)
 BUILT = (techcenter, westminster, hall225, stjohns, churchgreen, oldlibrary, parkchurch,
-         sacredheart, civic)  # fmt: skip
+         sacredheart, civic, cityhall)  # fmt: skip
 
 
 def holes():
@@ -96,6 +99,8 @@ def holes():
         | parkchurch.footprint()
         | sacredheart.footprint()
         | civic.footprint()
+        | cityhall.footprint()
+        | policehq.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -119,6 +124,7 @@ def plaza():
         | grounds.plaza()
         | halls.plaza()
         | hall225.plaza()
+        | sacredheart.plaza()
         | esplanade.plaza()
         | glenridge.plaza()
         | decks
@@ -132,6 +138,7 @@ def mend(d):
 
 
 def redraw(p, d):
+    d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
     return sixcorners.redraw(d, streetscape.CENTER)
 
@@ -172,6 +179,8 @@ def build(m, p, _rail_z):
     parkchurch.build(m, p)
     sacredheart.build(m, p)
     civic.build(m, p)
+    cityhall.build(m, p)
+    policehq.build(m, p)
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
