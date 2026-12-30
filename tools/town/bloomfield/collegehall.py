@@ -1,6 +1,7 @@
-"""College Hall of Bloomfield (1968): pale concrete, sixteen slender fins across the south front over
-a low storey, narrow bronze windows between them, a thin flat roof that stands out; broad steps up
-to two pairs of crimson doors on the middle floor, and a sunken court with curved tiers beside them.
+"""College Hall of Bloomfield (1968): pale concrete, sixteen slender fins across the south front
+over a low storey, narrow bronze windows between them, a thin flat roof that stands out; broad
+steps up to two pairs of crimson doors on the middle floor, and a sunken court with curved tiers
+beside them.
 
 Every place and height is from the 2023 scan and the 2020 aerial. The front was seen in street-level
 imagery, November 2020, by eye: its forms, colours and numbers are from there, its sizes are fitted
