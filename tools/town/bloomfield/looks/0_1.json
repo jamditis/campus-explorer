@@ -1170,67 +1170,6 @@
    }
   ]
  },
- "s151_310": {
-  "unverified": true,
-  "front": "n",
-  "wall": [
-   "siding",
-   "#b7b2a4"
-  ],
-  "trim": "#e4e1d6",
-  "roof": "#766f6d",
-  "garage": "#8f8a7c",
-  "chimneys": [],
-  "parts": [
-   [
-    48,
-    56,
-    11.5,
-    18.5,
-    "ridge_y",
-    2.75,
-    0.47
-   ],
-   [
-    56,
-    59.5,
-    11.5,
-    15,
-    "flat",
-    2.6,
-    0
-   ]
-  ],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.47,
-      "garage",
-      {
-       "w": 2.4
-      }
-     ],
-     [
-      0.82,
-      "garage",
-      {
-       "w": 2.4
-      }
-     ]
-    ],
-    "attic": []
-   },
-   "left": [],
-   "right": [],
-   "back": []
-  },
-  "porches": [
-   {
-    "kind": "none"
-   }
-  ]
- },
  "1075613363": {
   "src": [
    "https://commons.wikimedia.org/wiki/File:First_Presbyterian_Church_on-the-Green,_Parish_House,_Bloomfield,_Essex_County,_NJ_HABS_NJ,7-BLOFI,3-_(sheet_3_of_6).png",

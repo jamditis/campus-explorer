@@ -314,21 +314,79 @@
   "unverified": true
  },
  "s559_33": {
+  "front": 37,
   "flat": true,
-  "floors": 1,
-  "top": 6.4,
+  "floors": 2,
   "wall": [
    "stucco",
    "#c9c6bc"
   ],
   "trim": "#d6d3c9",
-  "roof": "#d2d2cd",
+  "frame": "#e6e4dc",
+  "door": "#4a4d50",
+  "roof": "#e2e3df",
+  "heads": "none",
   "parapet": 0.3,
   "windows": {
-   "front": [],
-   "left": [],
-   "right": [],
-   "back": []
+   "front": {
+    "1": [
+     [
+      0.1,
+      "picture"
+     ],
+     [
+      0.28,
+      "door",
+      {
+       "light": 0.6
+      }
+     ],
+     [
+      0.46,
+      "picture"
+     ],
+     [
+      0.66,
+      "picture"
+     ],
+     [
+      0.86,
+      "picture"
+     ]
+    ],
+    "2": "5 pair"
+   },
+   "left": {
+    "1": [
+     [
+      0.7,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.7,
+      "pair"
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.35,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ],
+    "2": "5 sash"
+   },
+   "right": {
+    "1": [],
+    "2": "2 sash"
+   }
   },
   "cornices": [
    {
@@ -342,6 +400,20 @@
     ]
    }
   ],
-  "unverified": true
+  "src": [
+   "aerial of 2020 and scan of 2023: outline, height, white roof",
+   "parcel records: offices and a dwelling, 1946"
+  ],
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "frame",
+   "door",
+   "heads",
+   "parapet",
+   "windows",
+   "cornices"
+  ]
  }
 }

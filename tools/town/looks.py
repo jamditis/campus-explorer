@@ -11,7 +11,7 @@ SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
        "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
        "stucco": "plaster", "siding": "siding", "shingles": "siding", "boards": "ribbed",
-       "fieldstone": "rubble", "block": "concrete"}  # fmt: skip
+        "fieldstone": "rubble", "block": "concrete", "wood": "wood"}  # fmt: skip
 KINDS = {
     "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
                            cornice=(0.6, 0.4), bands=False),

@@ -824,27 +824,15 @@
    "front": {
     "1": [
      [
-      0.08333333333333333,
+      0.1469,
       "garage"
      ],
      [
-      0.25,
+      0.4407,
       "garage"
      ],
      [
-      0.4166666666666667,
-      "garage"
-     ],
-     [
-      0.5833333333333334,
-      "garage"
-     ],
-     [
-      0.75,
-      "garage"
-     ],
-     [
-      0.9166666666666666,
+      0.7345,
       "garage"
      ]
     ],
@@ -866,6 +854,17 @@
   "front": "e",
   "src": [
    "seen in the street, October 2026"
+  ],
+  "parts": [
+   [
+    -0.28,
+    12.22,
+    -0.19,
+    7.81,
+    "hip",
+    2.34,
+    0.42
+   ]
   ]
  },
  "s13_476": {
@@ -954,37 +953,19 @@
   ],
   "parts": [
    [
-    1.5,
-    11.2,
-    3.5,
-    15,
-    "ridge_x",
+    3.46,
+    14.96,
+    0.82,
+    10.52,
+    "ridge_y",
     5.9,
     0.9
    ],
    [
-    12.5,
-    22,
-    3.5,
-    15,
-    "ridge_x",
-    5.9,
-    0.9
-   ],
-   [
-    2.5,
-    10.5,
-    0,
-    3.5,
-    "flat",
-    5.6,
-    0
-   ],
-   [
-    13.2,
-    21.5,
-    0,
-    3.5,
+    -0.04,
+    3.46,
+    1.67,
+    9.67,
     "flat",
     5.6,
     0
@@ -993,16 +974,7 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.23,
-    "wide": 6.2,
-    "high": 1.75,
-    "back": 0.8,
-    "roof": "shed",
-    "windows": 3
-   },
-   {
-    "side": "front",
-    "at": 0.765,
+    "at": 0.4996,
     "wide": 6.2,
     "high": 1.75,
     "back": 0.8,
@@ -1011,16 +983,7 @@
    },
    {
     "side": "back",
-    "at": 0.77,
-    "wide": 6.2,
-    "high": 1.75,
-    "back": 0.8,
-    "roof": "shed",
-    "windows": 3
-   },
-   {
-    "side": "back",
-    "at": 0.235,
+    "at": 0.5004,
     "wide": 6.2,
     "high": 1.75,
     "back": 0.8,
@@ -1028,140 +991,72 @@
     "windows": 3
    }
   ],
-  "chimneys": [
-   [
-    16.2,
-    4.6,
-    12.0
-   ]
-  ],
+  "chimneys": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.33,
+      0.0786,
+      "triple"
+     ],
+     [
+      0.3848,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.42,
-      "sash"
-     ],
-     [
-      0.6,
+      0.5634,
       "door",
       {
        "light": 0.5
       }
+     ],
+     [
+      0.8951,
+      "pair"
      ]
     ],
     "2": [
      [
-      0.1,
-      "pair",
-      {
-       "shutters": true
-      }
+      0.1552,
+      "pair"
      ],
      [
-      0.23,
+      0.4869,
       "small",
       {
        "shutters": false
       }
      ],
      [
-      0.36,
-      "pair"
-     ],
-     [
-      0.63,
-      "pair"
-     ],
-     [
-      0.76,
-      "small",
-      {
-       "shutters": false
-      }
-     ],
-     [
-      0.9,
+      0.8441,
       "pair"
      ]
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.35,
-      "pair"
-     ]
-    ]
+    "1": 1,
+    "2": 1
    },
    "right": {
-    "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.65,
-      "pair"
-     ]
-    ]
+    "1": 1,
+    "2": 1
    },
    "back": {
-    "1": 4,
-    "2": 5
+    "1": 2,
+    "2": 2
    }
   },
   "porches": [
    {
-    "kind": "enclosed",
-    "at": 0.12,
-    "wide": 4.2,
-    "deep": 1.6,
-    "roof": "flat",
-    "steps": false
-   },
-   {
-    "kind": "enclosed",
-    "at": 0.83,
-    "wide": 6.6,
-    "deep": 3.0,
-    "roof": "flat",
-    "steps": false
-   },
-   {
-    "kind": "stoop",
-    "at": 0.33,
-    "wide": 1.8,
-    "deep": 1.1,
-    "hood": true,
-    "roof": "gable",
-    "colors": {
-     "steps": [
-      "concrete",
-      "#c9c4b8"
-     ]
-    }
-   },
-   {
-    "kind": "stoop",
-    "at": 0.6,
-    "wide": 1.8,
-    "deep": 1.1,
-    "hood": true,
-    "roof": "gable",
-    "colors": {
-     "steps": [
-      "brick",
-      "#7d4a3e"
-     ]
-    }
+    "kind": "open",
+    "at": 0.5124,
+    "wide": 8,
+    "deep": 2.8,
+    "roof": "shed",
+    "posts": "box"
    }
   ]
  },
@@ -3654,6 +3549,200 @@
     "gate": 0.5,
     "over": -0.5
    }
+  ]
+ },
+ "s94_413": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "door",
+   "porches",
+   "shutters",
+   "trim",
+   "wall",
+   "walls",
+   "windows"
+  ],
+  "front": "w",
+  "wall": [
+   "siding",
+   "#e2ded0"
+  ],
+  "trim": "#f0eee7",
+  "door": "#3b2d24",
+  "shutters": "#3d4a44",
+  "base": [
+   "block",
+   "#9f9a90"
+  ],
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5315,
+    "wide": 6.2,
+    "high": 1.75,
+    "back": 0.8,
+    "roof": "shed",
+    "windows": 3
+   },
+   {
+    "side": "back",
+    "at": 0.4685,
+    "wide": 6.2,
+    "high": 1.75,
+    "back": 0.8,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1385,
+      "pair"
+     ],
+     [
+      0.5315,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.9,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.2122,
+      "pair",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.5315,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8509,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": 1,
+    "2": 1
+   },
+   "right": {
+    "1": 1,
+    "2": 1
+   },
+   "back": {
+    "1": 2,
+    "2": 2
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5315,
+    "wide": 4.2,
+    "deep": 1.7,
+    "roof": "gable",
+    "posts": "square"
+   }
+  ],
+  "parts": [
+   [
+    3.32,
+    14.82,
+    -0.27,
+    9.23,
+    "ridge_y",
+    5.9,
+    0.9
+   ],
+   [
+    -0.18,
+    3.32,
+    0.23,
+    8.53,
+    "flat",
+    5.6,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    4.42,
+    5.53,
+    12.0
+   ]
+  ]
+ },
+ "s10_461": {
+  "unverified": true,
+  "wall": [
+   "brick",
+   "#93594a"
+  ],
+  "trim": "#e2dfd6",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.3735,
+      "garage"
+     ],
+     [
+      0.7912,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "front": "e",
+  "parts": [
+   [
+    -0.08,
+    8.92,
+    -0.1,
+    7.9,
+    "ridge_y",
+    2.49,
+    0.4
+   ]
   ]
  }
 }

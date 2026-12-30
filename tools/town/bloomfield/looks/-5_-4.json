@@ -769,15 +769,13 @@
    }
   ]
  },
- "s-698_-491": {
+ "s-701_-495": {
   "wall": [
    "siding",
    "#c9c2b0"
   ],
-  "roof": "#45494c",
   "trim": "#e4e0d4",
   "garage": "#d9d6cb",
-  "chimneys": [],
   "porches": [
    {
     "kind": "none"
@@ -808,18 +806,19 @@
    "right": [],
    "back": []
   },
+  "unverified": true,
+  "base_high": -0.18,
   "parts": [
    [
-    0,
-    6.5,
-    0,
-    7.5,
-    "ridge_y",
+    0.32,
+    7.82,
+    -0.36,
+    6.14,
+    "ridge_x",
     2.45,
     0.46
    ]
   ],
-  "unverified": true,
-  "base_high": -0.18
+  "chimneys": []
  }
 }

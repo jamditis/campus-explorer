@@ -1,5 +1,5 @@
 """Houses that the plan holds in one outline, each with a roof of its own colour: the kit's
-houses from their looks (looks/-1_3.json, looks/1_3.json), which have one colour for all.
+houses from their looks, which have one colour for all.
 `ROWS` says where in the frame of the plan each house ends and what it has for itself. The
 roofs' colours are from the aerial of 2020.
 
@@ -22,16 +22,6 @@ ENTRY, PANED = "s-39_542", "s207_534"
 # id: (the axis along the row, [(where the house ends, what it has for itself), ...])
 ROWS = {
     ENTRY: (1, [(10.5, {"roof": "#7d8a85"}), (99, {"roof": "#c3c5c1"})]),
-    "s-9_483": (0, [
-        (9.25, {"roof": "#a5a6a3"}),
-        (99, {"roof": "#666d6b", "wall": ["siding", "#c5cbc3"], "door": "#34453d"}),
-    ]),
-    "s-40_516": (0, [(12.7, {"roof": "#929594"}), (99, {"roof": "#94826f"})]),
-    "s285_525": (0, [
-        (7.6, {"roof": "#4a4d51"}),
-        (15.5, {"roof": "#878c8b", "wall": ["siding", "#c3cbcd"], "door": "#2f3d4a"}),
-        (99, {"roof": "#8b7e70", "wall": ["siding", "#d6cbb0"], "door": "#3d4a3c"}),
-    ]),
     PANED: (0, [(99, {})]),
 }  # fmt: skip
 IDS = set(ROWS)

@@ -5391,5 +5391,65 @@
   "chimneys": [],
   "roof": "#655650",
   "unverified": true
+ },
+ "s161_314": {
+  "unverified": true,
+  "front": "n",
+  "wall": [
+   "siding",
+   "#b7b2a4"
+  ],
+  "trim": "#e4e1d6",
+  "garage": "#8f8a7c",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.47,
+      "garage",
+      {
+       "w": 2.4
+      }
+     ],
+     [
+      0.82,
+      "garage",
+      {
+       "w": 2.4
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "parts": [
+   [
+    -0.23,
+    7.77,
+    0.25,
+    7.25,
+    "ridge_y",
+    2.75,
+    0.47
+   ],
+   [
+    7.91,
+    11.41,
+    0.8,
+    4.3,
+    "flat",
+    2.6,
+    0
+   ]
+  ],
+  "chimneys": []
  }
 }

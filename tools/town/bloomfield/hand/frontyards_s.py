@@ -14,11 +14,12 @@ import houses
 import looks
 import porches as fore
 from facade import Wall
-from shapely.geometry import Point
+from shapely.geometry import Point, Polygon
 
 STAIRS, IRON, OVAL, WOODEN = "s304_328", "s290_327", "s420_415", "s456_399"
 IDS = {STAIRS, IRON, OVAL, WOODEN}
 EVERGREEN = (442.2, 397.0)  # the tree of the scan before WOODEN, 13.7 m high
+FRONT = Polygon([(286.4, 335.8), (295.7, 335.2), (295.4, 330.4), (286.1, 331.0)])  # before IRON
 WOOD = ("wood", "trim_8a7257", "#8a7257")
 
 
@@ -55,18 +56,18 @@ def last_posts(h, q):
         h.m.box(c, h.u, (0.04, 0.04), z - 0.2, z + q["high"], mat)
 
 
-def landing(h, deep, rest=1.05):
-    """The kit's steps before the door become two flights: half of them, a landing, the others."""
+def landing(h, deep, tread=0.3, rest=1.2):
+    """Two flights before the door in place of the kit's one, which they cover: as many low steps
+    above a landing as below it."""
     t, along = h.groups[0][0], h.u if h.head in "sn" else h.v
     drop = h.low + h.base - h.ground(*h.xy(*spot(h, t, deep + 0.9)))
-    n = max(2, math.ceil(drop / 0.19) - 1)
-    first = n // 2  # the last step of the upper flight is the landing
-    d = deep + 0.28 * (first - 1)
-    for k in range(first, n + 1):
-        long = rest if k == first else 0.28
+    half = max(3, math.ceil(drop / 2 / 0.17))  # the rises of one flight
+    d = deep
+    for k in range(1, 2 * half):
+        long = rest if k == half else tread
         c = h.xy(*spot(h, t, d + long / 2))
         h.m.box(c, along, (0.8, long / 2), h.ground(*c) - 0.2,
-                h.low + h.base - k * drop / (n + 1), h.mats["floor"])  # fmt: skip
+                h.low + h.base - k * drop / (2 * half), h.mats["floor"])  # fmt: skip
         d += long
 
 
@@ -102,6 +103,12 @@ def oval(h):
         ring = [(1 + r * math.cos(math.tau * j / 20), z + 1.2 + high * math.sin(math.tau * j / 20))
                 for j in range(20)]  # fmt: skip
         h.m.poly([w.at(*q, off) for q in ring], h.mats[mat])
+
+
+def green():
+    """The front yard of IRON is lawn up to the walls: the scan's front stands further out than the
+    look's, and the plan has no ground under it."""
+    return FRONT
 
 
 def build(m, p):

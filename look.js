@@ -460,7 +460,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const SUN_HIGH = new THREE.Color('#ffe0b5'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
   const sun = new THREE.DirectionalLight(SUN_HIGH, 3.5);
-  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
+  sun.shadow.normalBias = 0.04; // its bias goes with the size of the box (aimShadows)
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
   const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
@@ -1397,7 +1397,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (box.moved) shadowDirty = true;
     const { reach } = box, sc = sun.shadow.camera, texel = 2 * reach / box.px;
     if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
-    sun.shadow.bias = keyTop ? -(0.4 + 0.7 * texel) / 3990 : -0.0002; // the overhead light grazes nothing but slopes: 0.4 m and most of a texel
+    // how far behind its caster a shadow begins, in metres along the light over the box's depth: near the eye the map is fine, and a hedge's shadow must
+    // meet its foot; 0.8 m, right for the widest boxes, left cars and hedges floating. The overhead light grazes nothing but slopes: 0.4 m and most of a texel
+    sun.shadow.bias = -(keyTop ? 0.4 + 0.7 * texel : Math.min(0.8, 0.06 + 0.8 * texel)) / 3990;
     sun.target.position.fromArray(box.at); sun.position.copy(sun.target.position).addScaledVector(keyDir, 1500);
   }
   /** Tell the shader where the shadows end. A box that is not the one laid here (tools/teaser/page.mjs lays its own) has them to its edge. */
