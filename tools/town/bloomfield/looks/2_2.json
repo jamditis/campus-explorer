@@ -973,9 +973,15 @@
   "front": "w",
   "wall": [
    "siding",
-   "#dcd6c6"
+   "#dfe6ea"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -1010,7 +1016,10 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "src": [
+   "seen from the air, October 2026"
+  ]
  },
  "s454_384": {
   "front": "w",
