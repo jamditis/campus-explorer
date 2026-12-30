@@ -7,6 +7,7 @@ MATERIALS = {
     "frame": ("wood", "morehead_frame", "#64523e", 0.55, 0),
     "oriel": ("wood", "morehead_oriel", "#584a47", 0.55, 0),
     "door": ("wood", "morehead_door", "#2c231e", 0.5, 0),
+    "steel": ("metal", "morehead_steel_door", "#5b5e5a", 0.5, 0.2),
     "lead": ("metal", "morehead_door_metal", "#a3a19b", 0.45, 0.4),
     "seam": ("metal", "morehead_valley", "#77756f", 0.6, 0.2),
     "carved": ("wood", "morehead_carved", "#4a3022", 0.6, 0),

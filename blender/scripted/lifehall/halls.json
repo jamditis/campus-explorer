@@ -37,19 +37,13 @@
      "brick": {"path": [[0.55, 28.6], [0.55, 25.2], [17.2, 25.2]], "z": [141.2, 144.28], "out": 0.02},
      "seams": [{"s": [14.3, 47.8], "u": [37.6, 38.2]}, {"s": [14.3, 14.8], "u": [25.5, 37.55]}]
     },
-    {
-     "label": "_east_strip_UNVERIFIED",
-     "ring": [[7.9, 41.17], [47.85, 41.17], [47.85, 46.15], [6.35, 46.15]],
-     "z": [137.35, 141.28],
-     "top": "tan",
-     "windows": [{"side": 2, "at": [[9.5, 46.15], [46.9, 46.15]], "z": [138.1, 140.95], "pitch": 1.05, "rails": [139.0]}],
-     "columns": {
-      "half": 0.18,
-      "z": [134.2, 137.4],
-      "at": [[7.2, 45.75], [13.8, 45.75], [18.6, 45.75], [23.4, 45.75], [28.2, 45.75], [33.0, 45.75], [37.8, 45.75], [42.6, 45.75]]
-     }
-    },
-    {"label": "_east_basement_UNVERIFIED", "ring": [[8.2, 41.0], [47.85, 41.0], [47.85, 43.6], [8.2, 43.6]], "z": [134.2, 137.4], "top": "tan"},
+    {"label": "_wing", "ring": [[7.9, 41.17], [47.85, 41.17], [47.85, 45.6], [24.1, 45.6], [24.1, 43.2], [7.25, 43.2]], "z": [137.35, 141.2], "top": "tan"},
+    {"label": "_wing_roof", "ring": [[7.9, 41.2], [47.85, 41.2], [47.85, 46.15], [6.35, 46.15]], "z": [141.1, 141.29], "wall": "white", "top": "tan"},
+    {"label": "_wing_floor", "ring": [[24.02, 41.3], [47.85, 41.3], [47.85, 46.15], [24.02, 46.15]], "z": [137.28, 137.72], "wall": "base", "top": "base"},
+    {"label": "_porch_floor", "ring": [[7.9, 41.3], [24.1, 41.3], [24.1, 46.15], [6.4, 46.15]], "z": [137.2, 137.52], "wall": "base", "top": "base"},
+    {"label": "_porch_landing_UNVERIFIED", "ring": [[11.99, 46.15], [13.75, 46.15], [13.91, 46.31], [13.03, 47.19]], "z": [135.9, 137.52], "wall": "base", "top": "base"},
+    {"label": "_wing_basement", "ring": [[24.9, 41.0], [47.85, 41.0], [47.85, 44.55], [24.9, 44.55]], "z": [134.2, 137.4], "wall": "base", "top": "tan"},
+    {"label": "_porch_foot", "ring": [[8.2, 41.0], [24.9, 41.0], [24.9, 45.95], [6.5, 45.95]], "z": [134.2, 137.4], "wall": "base", "top": "tan"},
     {
      "label": "_south_block",
      "ring": [[47.85, 15.8], [71.4, 15.8], [71.4, 20.8], [72.4, 20.8], [72.4, 50.95], [47.85, 50.95]],
@@ -58,7 +52,6 @@
      "inset": [0, 0.25, 0.25, 0.25, 0.25, 0.25],
      "top": "tan",
      "hollow": {"z": [137.35, 142.75], "wall": 0.15, "sides": [0, 1, 2, {"side": 3, "at": [[72.4, 45.85], [72.4, 50.95]]}, {"side": 3, "at": [[72.4, 20.8], [72.4, 45.85]], "z": [141.05, 142.75]}, 4, 5]},
-     "windows": [{"side": 4, "at": [[48.6, 50.95], [71.2, 50.95]], "z": [142.8, 144.62], "pitch": 1.0, "rails": [144.3]}],
      "seams": [{"s": [48.2, 70.2], "u": [36.6, 37.2]}, {"s": [69.7, 70.2], "u": [27.0, 36.55]}]
     },
     {"label": "_south_well", "ring": [[72.4, 20.8], [93.0, 20.8], [93.0, 25.4], [72.4, 25.4]], "z": [137.0, 141.31], "top": "tan",
@@ -80,19 +73,21 @@
     },
     {"label": "_south_roof_box", "ring": [[91.3, 28.2], [92.9, 28.2], [92.9, 33.2], [91.3, 33.2]], "z": [144.3, 145.8], "top": "deck"},
     {
-     "label": "_south_east_strip_UNVERIFIED",
-     "ring": [[72.4, 41.2], [93.0, 41.2], [93.0, 43.3], [94.2, 43.3], [94.2, 46.0], [72.4, 46.0]],
-     "z": [134.2, 141.29],
+     "label": "_south_east_strip",
+     "ring": [[72.4, 41.2], [93.0, 41.2], [93.0, 42.4], [94.2, 42.4], [94.2, 46.0], [72.4, 46.0]],
+     "z": [137.12, 141.29],
      "top": "tan",
      "hollow": {"z": [137.35, 141.05], "wall": 0.15, "sides": [1, 2, 3, 4]},
      "windows": [
-      {"side": 4, "at": [[77.4, 46.0], [82.7, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "open": true, "rails": [139.0]},
-      {"side": 4, "at": [[83.3, 46.0], [88.0, 46.0]], "z": [138.1, 140.95], "pitch": 1.0, "open": true, "rails": [139.0]}
+      {"side": 3, "at": [[94.2, 43.05], [94.2, 44.82]], "z": [138.45, 140.2], "posts": [43.94], "open": true, "frame": "frame"},
+      {"side": 4, "at": [[89.29, 46.0], [78.6, 46.0]], "z": [137.5, 140.8], "posts": [88.05, 86.84, 85.62, 84.4, 83.17, 81.95, 80.72, 79.5], "open": true, "frame": "frame", "rails": [140.15]}
      ]
-    }
+    },
+    {"label": "_south_east_slab", "ring": [[72.4, 45.9], [94.2, 45.9], [94.2, 46.03], [72.4, 46.03]], "z": [137.1, 137.47], "wall": "base", "top": "base"},
+    {"label": "_south_east_foot", "ring": [[72.4, 41.2], [93.0, 41.2], [93.0, 42.4], [94.17, 42.4], [94.17, 44.85], [72.4, 44.85]], "z": [134.2, 137.2], "wall": "base", "top": "tan"}
    ],
-   "evidence": "Outlines and roof levels: 2023 laser scan (edges 1 to 5 cm). Bands of windows, the brick over the lobby and the dark seams in the roofs: aerial photographs of 2016 to 2025. The openings into the rooms of `lifehallinside/`: the university's level 1 plan.",
-   "unverified": "What trees hide to the east: the storeys under the roofs, the columns, the basement wall; that the studios' lower east wall stands under the roof's edge (as the level 1 plan draws it). The number of lights in each band."
+   "evidence": "Outlines and roof levels: 2023 laser scan (edges 1 to 5 cm). Bands of windows, the brick over the lobby and the dark seams in the roofs: aerial photographs of 2016 to 2025. The south-east strip with its windows and the wing: photographs of 30 December 2026 from the service lane (5 to 15 cm). The openings into the rooms of `lifehallinside/`: the university's level 1 plan.",
+   "unverified": "The number of lights in each band over the roofs."
   }
  ]
 }

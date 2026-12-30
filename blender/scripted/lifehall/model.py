@@ -4,7 +4,7 @@ materials and their place."""
 from facade import mesh
 from facade.lines import frame
 
-from . import halls, links, machines, memorial, pavilion, roofs, tower
+from . import east, halls, links, machines, memorial, pavilion, roofs, tower
 from .materials import MATERIALS
 
 PARTS = {
@@ -14,6 +14,7 @@ PARTS = {
     "tower_roof": roofs,
     "pavilion_roof": roofs,
     "halls": halls,
+    "east": east,
     "memorial": memorial,
     "roof_machines": machines,
 }
