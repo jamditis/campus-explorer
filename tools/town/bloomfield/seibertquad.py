@@ -4,7 +4,8 @@ the glass doors on it, and the small porch at the south end.
 Places along the wall are measured on the university's photograph of June 2024, taken nearly square
 to it; how far the porches and the landing stand out, and their roofs' heights, are the 2023 scan's.
 The red wall along the drive is in that photograph and one of October 2024, its line from the 2020
-aerial. UNVERIFIED: the south porch's floor, rails and steps, which the photograph shows from its edge.
+aerial. UNVERIFIED: the south porch's floor, rails and steps, which the photograph shows from its
+edge.
 """
 
 import math
