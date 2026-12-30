@@ -94,6 +94,8 @@ def lay(m, face, mat, z, up=None):
 def ground(m, p, holes, hidden):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
+    if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
+        d = p.own.redraw(p, d)
     plaza = p.own.plaza()
     d["pave"], d["lawn"] = d["pave"].union(plaza), d["lawn"].difference(plaza)
     if hasattr(p.own, "stalls"):

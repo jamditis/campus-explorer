@@ -17,7 +17,8 @@ if HAS_LIBS:
     import oldlibrary
     import openings
     import own
-    from shapely.geometry import Polygon
+    import towngreen
+    from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
 
 
@@ -58,6 +59,21 @@ class Green(unittest.TestCase):
                 )
             )
         )
+
+    def test_the_walks_of_the_green_are_smooth_and_no_tree_stands_on_them(self):
+        d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
+        p = build.Plan(d, own)
+        keys = ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")
+        ground = towngreen.redraw(p, {k: p.shape(k) for k in keys})
+        walks = towngreen.walks()
+        self.assertTrue(walks.is_valid)
+        on = [t[:2] for t in p.d["trees"] if walks.contains(Point(t[0], t[1]))]
+        self.assertEqual(on, [])
+        for x, y in ((41.0, 100.0), (48.0, 24.9), (27.2, -74.0), (85.0, 247.0)):
+            self.assertTrue(ground["pave"].contains(Point(x, y)))
+        self.assertTrue(ground["yard"].contains(Point(66.8, 270)))  # the church's drive
+        self.assertTrue(ground["lawn"].contains(Point(*towngreen.SOLDIERS)))
+        self.assertLess(ground["lawn"].intersection(ground["pave"]).area, 60)
 
 
 if __name__ == "__main__":

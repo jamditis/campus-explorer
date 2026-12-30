@@ -23,5 +23,11 @@
  {"name": "lib_front", "away": "bloomfield", "mode": "walk", "ground": [14, 7023.5], "camera": [14, 1.65, 7023.5], "target": [-5, 5, 7021.1]},
  {"name": "lib_door", "away": "bloomfield", "mode": "walk", "ground": [4.5, 7025], "camera": [4.5, 1.65, 7025], "target": [-6, 3.5, 7020.7]},
  {"name": "lib_nw", "away": "bloomfield", "mode": "walk", "ground": [10, 7002], "camera": [10, 1.65, 7002], "target": [-6, 5, 7018]},
- {"name": "espl", "away": "bloomfield", "mode": "walk", "ground": [8, 7052], "camera": [8, 1.65, 7052], "target": [-14, 2, 7040]}
+ {"name": "espl", "away": "bloomfield", "mode": "walk", "ground": [8, 7052], "camera": [8, 1.65, 7052], "target": [-14, 2, 7040]},
+ {"name": "gr_soldiers", "away": "bloomfield", "mode": "walk", "ground": [-3, 7180], "camera": [-3, 1.65, 7180], "target": [12.3, 4, 7188.6]},
+ {"name": "gr_corner", "away": "bloomfield", "mode": "walk", "ground": [13, 7144], "camera": [13, 1.65, 7144], "target": [24, 1.5, 7132]},
+ {"name": "gr_path", "away": "bloomfield", "mode": "walk", "ground": [20, 7130], "camera": [20, 1.65, 7130], "target": [44, 2, 7078]},
+ {"name": "gr_pole", "away": "bloomfield", "mode": "walk", "ground": [30, 7137], "camera": [30, 1.65, 7137], "target": [37, 5, 7128]},
+ {"name": "gr_bell", "away": "bloomfield", "mode": "walk", "ground": [46, 7178], "camera": [46, 1.65, 7178], "target": [54, 1, 7182]},
+ {"name": "gr_fore", "away": "bloomfield", "mode": "walk", "ground": [70, 6802], "camera": [70, 1.65, 6802], "target": [98, 1, 6793]}
 ]

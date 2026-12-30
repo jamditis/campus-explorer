@@ -23,6 +23,7 @@ import rails
 import station
 import stjohns
 import techcenter
+import towngreen
 import westminster
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
@@ -86,6 +87,10 @@ def plaza():
     return college | grounds.plaza() | esplanade.plaza() | decks
 
 
+def redraw(p, d):
+    return towngreen.redraw(p, d)
+
+
 def stalls():
     return collegehall.stalls()
 
@@ -113,6 +118,7 @@ def build(m, p, _rail_z):
     oldlibrary.build(m, p)
     grounds.build(m, p)
     esplanade.build(m, p)
+    towngreen.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
