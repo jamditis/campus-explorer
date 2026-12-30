@@ -206,14 +206,7 @@
    "front": {
     "1": [
      [
-      0.66,
-      "door",
-      {
-       "light": 0.6
-      }
-     ],
-     [
-      0.805,
+      0.72,
       "door",
       {
        "light": 0.6
@@ -260,7 +253,7 @@
      ],
      "steps": [
       "concrete",
-      "#9b807c"
+      "#b8a389"
      ]
     }
    }
@@ -951,26 +944,7 @@
       }
      ]
     ],
-    "2": [
-     [
-      0.325,
-      "small",
-      {
-       "w": 0.75,
-       "h": 1.2,
-       "sill": 1.0
-      }
-     ],
-     [
-      0.6952,
-      "small",
-      {
-       "w": 0.75,
-       "h": 1.2,
-       "sill": 1.0
-      }
-     ]
-    ]
+    "2": []
    }
   },
   "porches": [
@@ -1006,7 +980,8 @@
       "#6c8aa6"
      ]
     },
-    "flight": 1.2
+    "flight": 1.2,
+    "rail": "wall"
    }
   ],
   "wall": [
@@ -1080,7 +1055,33 @@
    "aerial 2020 (roof)",
    "seen from above, December 2026"
   ],
-  "rail": "#1f2123"
+  "rail": "#1f2123",
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.325,
+    "wide": 2.2,
+    "deep": 0.69,
+    "floors": [
+     2
+    ],
+    "shape": "square",
+    "roof": "flat",
+    "windows": "small"
+   },
+   {
+    "side": "front",
+    "at": 0.6952,
+    "wide": 2.2,
+    "deep": 0.69,
+    "floors": [
+     2
+    ],
+    "shape": "square",
+    "roof": "flat",
+    "windows": "small"
+   }
+  ]
  },
  "s-547_-540": {
   "front": "w",
@@ -1108,19 +1109,25 @@
    "front": {
     "1": [
      [
-      0.24,
+      0.27,
       "door",
       {
-       "light": 0.4
+       "light": 0.5
       }
      ],
      [
-      0.55,
-      "sash"
+      0.52,
+      "sash",
+      {
+       "w": 0.65
+      }
      ],
      [
-      0.82,
-      "sash"
+      0.78,
+      "pair",
+      {
+       "w": 1.6
+      }
      ]
     ],
     "2": [
@@ -1187,7 +1194,7 @@
    "#96a8a5"
   ],
   "roof": "#5f493b",
-  "door": "#33383c",
+  "door": "#2e2622",
   "trim": "#e9ddbd",
   "dormers": [
    {
@@ -1812,10 +1819,10 @@
     "attic": [
      [
       0.7,
-      "sash",
+      "pair",
       {
        "sill": 0.9,
-       "h": 1.3
+       "h": 1.2
       }
      ]
     ]
@@ -2106,6 +2113,18 @@
       }
      ]
     ]
+   },
+   "right": {
+    "attic": [
+     [
+      0.355,
+      "sash",
+      {
+       "sill": 0.7,
+       "h": 1.1
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -2150,12 +2169,6 @@
    1
   ],
   "storeys": 2,
-  "walls": {
-   "right": [
-    "siding",
-    "#bcc5cd"
-   ]
-  },
   "src": [
    "seen in the street, view of 2024",
    "aerial 2020 (shape of the roof)",
@@ -2171,12 +2184,12 @@
     "floors": [
      1
     ],
-    "shape": "square",
-    "wall": [
-     "siding",
-     "#bcc5cd"
-    ]
+    "shape": "square"
    }
+  ],
+  "base_high": 0.9,
+  "unverified": [
+   "base_high"
   ]
  },
  "s-633_-527": {
@@ -2338,6 +2351,10 @@
   "base": [
    "fieldstone",
    "#7d6656"
+  ],
+  "base_high": 1.05,
+  "unverified": [
+   "base_high"
   ]
  },
  "s-625_-514": {
@@ -2465,7 +2482,6 @@
    1
   ],
   "storeys": 2,
-  "bargeboard": true,
   "frame": "#8fa3b0",
   "bays": [
    {
@@ -2480,9 +2496,6 @@
     "shape": "canted",
     "roof": "hip"
    }
-  ],
-  "unverified": [
-   "bargeboard"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -3272,25 +3285,34 @@
    "front": {
     "1": [
      [
-      0.05900000000000001,
+      0.049,
       "small",
       {}
      ],
      [
-      0.164,
-      "tall",
-      {
-       "w": 1.0
-      }
+      0.109,
+      "sash"
      ],
      [
-      0.269,
+      0.164,
+      "small",
+      {}
+     ],
+     [
+      0.219,
+      "sash"
+     ],
+     [
+      0.279,
       "small",
       {}
      ],
      [
       0.4026,
-      "pair"
+      "pair",
+      {
+       "w": 2.3
+      }
      ],
      [
       0.4821,
@@ -3303,47 +3325,65 @@
      ],
      [
       0.5615,
-      "pair"
+      "pair",
+      {
+       "w": 2.3
+      }
      ],
      [
-      0.672,
+      0.662,
       "small",
       {}
      ],
      [
-      0.777,
-      "tall",
-      {
-       "w": 1.0
-      }
+      0.722,
+      "sash"
      ],
      [
-      0.882,
+      0.777,
+      "small",
+      {}
+     ],
+     [
+      0.832,
+      "sash"
+     ],
+     [
+      0.892,
       "small",
       {}
      ]
     ],
     "+": [
      [
-      0.05900000000000001,
+      0.049,
       "small",
       {}
      ],
      [
-      0.164,
-      "tall",
-      {
-       "w": 1.0
-      }
+      0.109,
+      "sash"
      ],
      [
-      0.269,
+      0.164,
+      "small",
+      {}
+     ],
+     [
+      0.219,
+      "sash"
+     ],
+     [
+      0.279,
       "small",
       {}
      ],
      [
       0.4026,
-      "pair"
+      "pair",
+      {
+       "w": 2.3
+      }
      ],
      [
       0.4821,
@@ -3351,22 +3391,31 @@
      ],
      [
       0.5615,
-      "pair"
+      "pair",
+      {
+       "w": 2.3
+      }
      ],
      [
-      0.672,
+      0.662,
       "small",
       {}
      ],
      [
-      0.777,
-      "tall",
-      {
-       "w": 1.0
-      }
+      0.722,
+      "sash"
      ],
      [
-      0.882,
+      0.777,
+      "small",
+      {}
+     ],
+     [
+      0.832,
+      "sash"
+     ],
+     [
+      0.892,
       "small",
       {}
      ]
@@ -3398,8 +3447,8 @@
      4,
      5
     ],
-    "wide": 3.4,
-    "color": "#1f2123"
+    "wide": 7.2,
+    "color": "#7c3a28"
    },
    {
     "side": "front",
@@ -3410,12 +3459,24 @@
      4,
      5
     ],
-    "wide": 3.4,
-    "color": "#1f2123"
+    "wide": 7.2,
+    "color": "#7c3a28"
+   },
+   {
+    "side": "right",
+    "at": 0.574,
+    "floors": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "wide": 4.4,
+    "color": "#7c3a28"
    }
   ],
   "unverified": [
-   "windows",
+   "windows.front.1",
    "sill",
    "base"
   ],

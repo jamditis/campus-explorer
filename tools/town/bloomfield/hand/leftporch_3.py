@@ -1,8 +1,8 @@
 """A house whose porch runs round its front left corner under one roof, as the scan and the aerial
 of 2020 show it: the kit ends each porch at the corner. The kit's house from its look
 (looks/-4_-4.json), the porch drawn here in one piece with one flight of steps at the front door,
-and the bands of its gable. Its posts and the bands: seen in the street, view of 2024. UNVERIFIED:
-rails, steps, all sizes."""
+and the bands of its gable with the small squares along its rakes. Its posts, the bands and the
+squares: seen in the street, view of 2024. UNVERIFIED: rails, steps, all sizes."""
 
 import math
 from pathlib import Path
@@ -85,6 +85,28 @@ def bands(h):
     for z, high in ((p.low + 0.05, 0.22), (p.low + 2.75, 0.18)):
         d = max(0.0, (z + high - p.z(*a)) / slope)
         w.slab(d, w.len - d, h.low + z, h.low + z + high, 0.05, "band")
+
+    checker(h, w)
+
+
+def checker(h, w, step=0.32):
+    """Under both rakes a dark board with a row of small pale squares."""
+    p, half, long = h.main, w.len / 2, math.hypot(1, h.main.rise)
+    foot = h.low + p.z(*p.side(h.head)[0])
+    w.mats = w.mats | {"dark": looks.paint("#2f3a35")}
+
+    def strip(way, a, b, down, up, mat, out):
+        ring = [(a, foot + a * p.rise - q) for q in (up, down)]
+        ring += [(b, foot + b * p.rise - q) for q in (down, up)]
+        ring = [w.at(half + way * (half - s), z, out) for s, z in ring]
+        w.m.poly(ring if way < 0 else ring[::-1], mat)
+
+    for way in (-1, 1):  # the left rake, the right one
+        strip(way, 0.0, half - 0.02, 0.42, 0.02, w.mats["dark"], 0.06)
+        n = int(half * long / step)
+        for k in range(n):
+            a = half * (k + 0.25) / n
+            strip(way, a, a + 0.5 * half / n, 0.32, 0.14, w.mats["trim"], 0.075)
 
 
 def skylight(h, x=10.6, y=6.6):

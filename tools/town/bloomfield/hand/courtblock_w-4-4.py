@@ -1,10 +1,11 @@
 """A block of flats round a court that opens to the street: the kit draws its walls from its look
 (looks/-4_-4.json); by hand its brick roof houses, the canopies in the court with their posts, the
 fences beside its car park, and the gravel beds at the walk with their low grasses. Seen in the
-street, October 2026; its white roof, the four roof houses each with a low lean-to of glass, the
-pitched canopy: seen from above, December 2026; the canopy's place, the bushes in the court, the
-car park's edges and the walk: aerial of 2020. UNVERIFIED: all sizes, where the beds lie, how long
-the canopy along the west wing is, and the door at the end of the other one."""
+street, October 2026, with the way in at the middle of the court's back wall under a pitched canopy,
+two side doors under small hoods, grey panels under the middle windows and a low white fence; its
+white roof and the four roof houses each with a low lean-to of glass: seen from above, December
+2026; the bushes in the court, the car park's edges and the walk: aerial of 2020. UNVERIFIED: all
+sizes, where the beds, the side doors and the low fence lie, how long the two canopies are."""
 
 import math
 from pathlib import Path
@@ -18,13 +19,17 @@ from shapes import cdt
 
 ID = "1202455538"
 COURT = ((-500.75, -479.0), (-501.6, -496.0))  # the west wing's wall at the court
-DOOR = (-486.8, -519.0)  # the way in from the court, in the east wing's wall
+DOOR = (-494.5, -529.2)  # the way in, in the middle of the court's back wall
+BACK = ((-487.33, -529.56), (-503.25, -528.77))  # that wall
+WINGS = (((-486.32, -509.48), (-487.33, -529.56)), ((-503.25, -528.77), (-502.25, -508.87)))
+LEVELS = (3.03, 6.06, 9.09, 12.12)
 FENCES = (("#f1f0ea", 1.5, (-483.0, -441.0), (-476.2, -473.0)),
           ("#a5875f", 1.7, (-517.6, -447.5), (-518.6, -474.0)))  # fmt: skip
 BED = ((-498.2, -440.75), (-516.0, -444.95))  # along the walk, west of the way in
 # the roof houses, 3 m square, and which way the low skylight beside each runs
 HEADS = (((-511.2, -492.2), (1, 0)), ((-513.2, -514.0), (1, 0)), ((-477.6, -518.9), (-1, 0)),
          ((-495.6, -539.9), (0, 1)))  # fmt: skip
+LOW = (((-487.2, -517.6), (-492.4, -517.4)), ((-496.2, -517.2), (-502.3, -516.9)))
 BUSHES = ((-498.0, -496.3), (-493.7, -496.8), (-490.9, -500.5), (-488.5, -503.7), (-491.0, -506.4),
           (-491.8, -510.3), (-492.0, -513.5), (-493.3, -515.6), (-495.2, -489.3))  # fmt: skip
 GRAVEL = ("gravel", "bed_gravel", "#a59c8e")
@@ -106,6 +111,26 @@ def head(m, c, way, top, high, wall):
         m.poly(ring if o < 0 else ring[::-1], SHADE)
 
 
+def court(m, p, mats, low):
+    """Grey panels under the windows in the middle of the back wall; a side door under a small
+    grey hood on the inner wall of each wing, near the back."""
+    mats = mats | {
+        "panel": looks.paint("#8d9294", "metal"),
+        "hood": looks.paint("#8d9294", "metal"),
+    }
+    w = Wall(m, *BACK, mats)
+    s = math.dist(BACK[0], DOOR)
+    for z in LEVELS:
+        w.slab(s - 0.95, s + 0.95, low + z + 0.12, low + z + 0.78, 0.04, "panel")
+    for a, b in WINGS:
+        w = Wall(m, a, b, mats)
+        s = w.len - 3.6 if b[1] < a[1] else 3.6
+        z = p.z(*w.at(s, 0, 0.5)[:2])
+        w.slab(s - 0.6, s + 0.6, z - 0.3, z + 2.25, 0.06, "trim")
+        w.flat(s - 0.46, s + 0.46, z + 0.06, z + 2.12, "door", 0.08)
+        w.slab(s - 0.95, s + 0.95, z + 2.5, z + 2.64, 1.1, "hood", under=True)
+
+
 def build(m, p):
     b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
     if b is None:
@@ -121,12 +146,10 @@ def build(m, p):
     with m.inferred():
         canopy(m, p, COURT[1], COURT[0], 1.9, 2.6, WHITE, False)
         x, y = DOOR
-        canopy(m, p, (x + 0.05, y - 1.3), (x - 8.5, y - 0.9), 2.6, 2.75, PALE, True)
-        w = Wall(m, (x + 0.04, y + 1.25), (x - 0.08, y - 1.25), look["mats"])
-        z = p.z(x - 1, y)
-        w.slab(0, w.len, z - 0.3, z + 2.5, 0.1, "trim")
-        for s in (0.28, 1.29):
-            w.flat(s, s + 0.94, z + 0.1, z + 2.25, "glass", 0.12)
+        canopy(m, p, (x - 1.3, y + 0.05), (x - 0.95, y + 7.0), 2.6, 2.75, PALE, True)
+        court(m, p, look["mats"], b["low"])
+        for a, c in LOW:
+            fence(m, p, WHITE[2], 0.8, a, c)
         for f in FENCES:
             fence(m, p, *f)
         bed(m, p, *BED)

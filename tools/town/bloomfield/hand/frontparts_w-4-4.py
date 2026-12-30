@@ -3,11 +3,12 @@ look cannot say: a porch let into the wall under a large gable, with rough stone
 garage doors in a high base and a low street wall with a brick top; windows round the upper floor
 of a double porch; an upper floor that stands out a little; a wide eave; white lattice under a
 porch; a striped awning as the roof of a porch; the wires of a chain fence;
-evergreens and clipped trees before a front; shutters at an attic window. Seen in the
+evergreens and clipped trees before a front; shutters at an attic window; a gable with a clipped
+top; a low wing at a side; letter boxes; posts under two small roofs. Seen in the
 street, view of 2024. And what stands on their roofs or behind them, seen from above, December
 2026: roofs of two colours, pipes, skylights, chimneys of another brick, a pergola, a canopy.
-UNVERIFIED: all sizes, the awning's second colour, and where each plant, pipe and skylight
-stands."""
+UNVERIFIED: all sizes, how much of the gable is clipped, the awning's second colour, and where each
+plant, pipe and skylight stands."""
 
 import math
 from pathlib import Path
@@ -20,9 +21,9 @@ import sides
 from facade import Wall
 from shapely.geometry import Point, Polygon
 
+CLIP = 0.8  # the clip of a gable begins at this share of the way from the eaves to the ridge
 RECESS, GARAGES, JUT = "s-633_-527", "s-585_-502", "s-579_-487"
 GLAZED = {
-    "s-547_-540": True,
     "s-586_-549": False,
 }  # whether the wall under the panes is the house's
 AWNING, FENCED = "s-584_-539", "s-538_-484"
@@ -53,6 +54,31 @@ PALES = {"s-640_-540": "#4d4744", "s-617_-501": "#b39a88", "s-548_-527": "#a58a6
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
 
+class Clipped(houses.Part):
+    """A ridge along x whose end at the street leans in at the top."""
+
+    def knee(self):
+        return (self.y1 - self.y0) / 2 * CLIP
+
+    def z(self, x, y):
+        side = min(y - self.y0, self.y1 - y)
+        return self.low + self.rise * min(side, self.knee() + max(x - self.x0, 0.0))
+
+    def knees(self, a, b):
+        if abs(b[1] - a[1]) < 0.05 or min(a[0], b[0]) > self.x0 + 1:
+            return []
+        far = self.knee() + max(a[0] - self.x0, 0.0)
+        ts = sorted((k - a[1]) / (b[1] - a[1]) for k in (self.y0 + far, self.y1 - far))
+        return [(a[0], a[1] + (b[1] - a[1]) * t) for t in ts if 0 < t < 1]
+
+    def planes(self):
+        mid, far, x = (self.y0 + self.y1) / 2, self.knee(), self.x0
+        e, f = (x + (self.y1 - self.y0) / 2 - far, mid), (self.x1, mid)
+        s0, s1 = (x, self.y0 + far), (x, self.y1 - far)
+        return [[(x, self.y0), (self.x1, self.y0), f, e, s0],
+                [(self.x1, self.y1), (x, self.y1), s1, e, f], [s1, s0, e]]  # fmt: skip
+
+
 class House(houses.House):
     """A house of the kit; the one with the recess has the wall under its gable of its own."""
 
@@ -74,9 +100,10 @@ class House(houses.House):
         w, z = Wall(self.m, self.xy(*ends[0]), self.xy(*ends[1]), self.mats), self.low
         t0, z0, z1 = self.line(p, s)[0], z + self.base, z + p.low
         foot = min(self.ground(*q) for q in (w.at(0, 0)[:2], w.at(w.len, 0)[:2])) - 0.3
-        top, mid = p.top(), p.ridge(*ends)
+        top = p.top()
+        knees = [(*self.xy(*q), z + p.z(*q)) for q in p.knees(*ends)]
         paint = self.paint(self.look["walls"]["gable"])
-        self.m.poly([w.at(0, z1), w.at(w.len, z1), (*self.xy(*mid), z + top)], paint)
+        self.m.poly([w.at(0, z1), w.at(w.len, z1), *knees[::-1]], paint)
         self.attic(w, "front", t0, z, p.low, top, s)
         w.flat(0, w.len, foot, z0, "base")
         door = min(self.doors.values()) - t0
@@ -87,6 +114,11 @@ class House(houses.House):
             here = [(q - c, k, more) for q, k, more in row if c < q < d and k not in sides.DOORS]
             sides.strip(v, z0, z1, here, self.look, detail)
         w.flat(a, b, head, z1, "casing")
+        for lift, mat in ((0.0, self.mats["trim"]), (0.07, self.mats["roof"])):  # its pent roof
+            c, d, near, far = a - 0.1, w.len + 0.1, z1 - 0.12 + lift, z1 - 0.38 + lift
+            ring = [w.at(c, far, 0.55), w.at(d, far, 0.55), w.at(d, near), w.at(c, near)]
+            self.m.poly(ring if lift else ring[::-1], mat)
+        w.flat(a - 0.1, w.len + 0.1, z1 - 0.38, z1 - 0.31, "trim", 0.55)
         self.m.poly([w.at(a, z0), w.at(b, z0), w.at(b, z0, -deep), w.at(a, z0, -deep)],
                     self.mats["floor"])  # fmt: skip
         self.m.poly([w.at(a, head, -deep), w.at(b, head, -deep), w.at(b, head), w.at(a, head)],
@@ -259,6 +291,17 @@ def wires(h, detail):
                     h.m.poly(ring[::-1], mat)
 
 
+def corner_porches(h, detail, half=0.78):
+    """White posts under the low roof at each of the two doors, and the fence at the street."""
+    wires(h, detail)
+    w, z = front(h), h.low + h.base
+    begin = h.line(h.main, h.head)[0]
+    for t, _ in h.groups:
+        for side in (-half, half):
+            q = w.at(t - begin + side, 0, 0.9)[:2]
+            h.m.box(q, w.u, (0.06, 0.06), z - 0.05, z + 2.35, h.mats["trim"])
+
+
 def planted(h, share, out):
     """A place before the front, `share` of its width from the left, and the ground there."""
     w = front(h)
@@ -388,14 +431,42 @@ def bands(h):
             w.slab(t - 0.05, t + 0.05, z, z + 1.45, 0.03, "trim", back=-0.1)
 
 
+def boxes(h, detail):
+    """The screens of the upper porch, and two black letter boxes beside the one door."""
+    glazed(h, detail)
+    a, b, door = h.doorway
+    w = Wall(h.m, a, b, h.mats | {"black": looks.paint("#1f2123", "metal")})
+    s, z = math.dist(a, door), h.low + h.base + 1.25
+    for k in (0.8, 1.12):
+        w.slab(s + k - 0.11, s + k + 0.11, z, z + 0.3, 0.1, "black")
+
+
+def low_wing(h, detail):
+    """The shutters in the gable, and the low blue wing at the left side, set back."""
+    attic_shutters(h, detail)
+    x0, x1, y0, y1 = 4.4, 7.2, 8.0, 9.9
+    ring = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+    foot = min(h.ground(*h.xy(*q)) for q in ring) - 0.3
+    c, low = h.xy((x0 + x1) / 2, (y0 + y1) / 2), h.low + 2.6
+    h.m.box(c, h.u, ((x1 - x0) / 2, (y1 - y0) / 2), foot, low, h.mats["wall"])
+    e = 0.2
+    a, b, d, f = ((x0 - e, y0), (x1 + e, y0), (x1 + e, y1 + e), (x0 - e, y1 + e))
+    h.face([(*a, 3.15), (*f, 2.6), (*d, 2.6), (*b, 3.15)][::-1], "roof")
+    h.face([(*f, 2.6), (*f, 2.45), (*d, 2.45), (*d, 2.6)][::-1], "trim")
+    for p, q in ((a, f), (b, d)):
+        ring = [(*p, 3.15), (*p, 2.45), (*q, 2.45), (*q, 2.6)]
+        h.face(ring, "wall")
+        h.face(ring[::-1], "wall")
+
+
 MADE = {
     GARAGES: garages,
     JUT: clipped,
     AWNING: awning,
-    FENCED: wires,
+    FENCED: corner_porches,
     CONES: hedged,
-    SHUTTERED: attic_shutters,
-    **dict.fromkeys(GLAZED, glazed),
+    SHUTTERED: low_wing,
+    **dict.fromkeys(GLAZED, boxes),
 }
 
 
@@ -409,6 +480,8 @@ def build(m, p):
         detail = p.own.detail(Polygon(b["body"][0][0]))
         if b["id"] in PALES:
             h.mats["chimney"] = looks.material("brick", PALES[b["id"]])
+        if b["id"] == RECESS:
+            next(q for q in h.parts if q.kind == "ridge_x").__class__ = Clipped
         if b["id"] == GARAGES:
             for q in h.parts:
                 q.over = {s: q.over[s] + MORE_EAVE for s in "senw"}
