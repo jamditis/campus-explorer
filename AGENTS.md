@@ -88,7 +88,11 @@ run the reference and offline link checks and the repository guard. PRs
 that only change those docs, the Blender session archive, or generated
 tiles and tile labels skip JavaScript syntax and HTML validation. Modeling
 and tile changes still run the viewer unit tests and browser smoke tests.
-The test workflow runs all four checks on pushes to main, workflow
-changes, and when path classification is unavailable.
+The test workflow runs all four checks on workflow changes, when path
+classification is unavailable, and on pushes to main. One exception on
+main: when the merged files are the same as the pull request's (equal tree
+hash), the pull request never changed its base, and its four checks are
+green, `lint` and the browser parts do not run a second time (the tests of
+the same files held each publish back by 20 minutes).
 
 `blender-smoke` (installs Blender 4.5 and runs `blender/smoke_test.py`) and CodeQL `analyze` also run but are not required. Address review feedback, verify the fix, and resolve its conversation before merge. Inspect both ordinary bot comments and review threads. Don't add a path filter to `ci.yml` that could strand a required check.
