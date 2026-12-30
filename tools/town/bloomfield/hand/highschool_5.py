@@ -827,7 +827,7 @@ def long_board(m, p, c, wide, lines):
     for i, j in ((a, b), (b, a)):
         w = wall(m, i, j)
         w.slab(0, w.len, z + 0.5, z + 1.45, 0.04, "red")
-        letters.write(w, lines[0], 0.225, w.len / 2, z + 0.8, "white", 0.05)
+        letters.write(w, lines[0], 0.2, w.len / 2, z + 0.8, "white", 0.05)
 
 
 def pier_sign(m, p):

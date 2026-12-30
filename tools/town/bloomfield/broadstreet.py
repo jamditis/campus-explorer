@@ -303,7 +303,7 @@ def school_sign(m, z, q, look):
         w.flat(s + 0.4, s, z, z + 2.35, "stone", -0.2)
     w.slab(-0.15, w.len + 0.15, z + 2.35, z + 2.85, 0.26, "stone", back=-0.26)
     w.flat(w.len + 0.15, -0.15, z + 2.35, z + 2.85, "stone", -0.26)
-    write(w, "BLOOMFIELD HIGH SCHOOL", 0.2, w.len / 2, z + 2.49, "#4a4740", 0.27, 0.95)
+    write(w, "BLOOMFIELD HIGH SCHOOL", 0.17, w.len / 2, z + 2.51, "#4a4740", 0.27, 0.95)
     w.slab(0.4, w.len - 0.4, z + 0.75, z + 2.3, 0.12, "screen", back=-0.12)
     w.flat(w.len - 0.4, 0.4, z + 0.75, z + 2.3, "screen", -0.12)
     w.flat(0.5, w.len - 0.5, z + 0.85, z + 2.2, "#c0243c", 0.13)
