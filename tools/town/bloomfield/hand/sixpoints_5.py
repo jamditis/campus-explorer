@@ -408,8 +408,8 @@ def church(m, p, b, known, road):
         "levels": [0, 4.5], "parapet": 0.5,
         "windows": BARE | {"front": {
             "1": [[0.802, "double", {"w": 1.7, "h": 2.3, "head": "none"}]],
-            "2": [[0.802, "picture", LANCET | {"w": 1.0, "h": 1.5, "sill": 0.7, "lights": 2, "low": True,  # noqa: E501
-                                              "rows": 2}]]}},
+            "2": [[0.802, "picture", LANCET | {"w": 1.0, "h": 1.5, "sill": 0.7, "lights": 2,
+                                              "low": True, "rows": 2}]]}},
         "bands": [{"z": 7.7, "color": trim, "high": 0.2, "out": 0.08,
                    "sides": ["front", "right"]}],
         "cornices": [], "parapets": [{"line": crenels(7, 1), "sides": ["front"]},
@@ -462,16 +462,21 @@ def church(m, p, b, known, road):
 
 def hall(m, p, b, known, road, detail):
     """The hall as its look says it; its white front stands as a thick gable over the roof, a round
-    ventilator behind it, one tall grey panel high at the rear of its side (photographs of August
-    2018). UNVERIFIED: the sizes."""
+    ventilator behind it, a side box that is grey over its whole height above the ground floor and a
+    small grey panel over it (photographs of August 2018, the box's height from the scan).
+    UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
     grey, white = looks.paint("#8f918e"), looks.paint("#e6e8e8")
     mats = h.mats | {"board": grey, "fascia": looks.paint("#2e3032", "metal"), "cap": white}
     w = Wall(m, h.xy(32, 12.5), h.xy(18, 12.5), mats)
     w.slab(0.0, 5.0, h.low + 2.6, h.low + 2.9, 0.12, "fascia")
     with m.inferred():
-        w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
-        w.flat(12.1, 13.1, h.low + 6.9, h.low + 9.1, "board", 0.045)
+        w.flat(6.0, 7.2, h.low + 7.5, h.low + 9.0, "trim", 0.03)
+        w.flat(6.1, 7.1, h.low + 7.6, h.low + 8.9, "board", 0.045)
+    x0, x1, y0, y1, _, top, _ = next(q for q in known["parts"] if q[:4] == [18, 27, 12.5, 16.2])
+    for a, e in (((x1, y0), (x1, y1)), ((x1, y1), (x0, y1))):
+        w = Wall(m, h.xy(*a), h.xy(*e), mats)
+        w.flat(0, w.len, h.low + 2.6, h.low + top, "board", 0.03)
     x0, x1, y0, y1, _, eave, rise = known["parts"][0]
     f = Face(m, h.xy(x1 - 0.3, y0 + 0.3), h.xy(x1 - 0.3, y1 - 0.3), mats)
     n, eave, deep, up = f.len, h.low + eave, 2.0, 0.65

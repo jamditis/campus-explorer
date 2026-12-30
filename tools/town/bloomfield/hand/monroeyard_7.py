@@ -1,12 +1,10 @@
 """The two ranges of garages behind Monroe Place, with the paved yard between them that the 2020
-aerial shows: the
-kit's building as its look says it (looks/1_-1.json), and the rows of doors that look into the
-yard, which a look
-cannot say (it reaches only the outermost wall of a side). And the house on Liberty Street with a
-garage under
-its wing, whose door goes down to the drive: the kit sets it on the house's foundation. UNVERIFIED:
-the doors, and how
-many."""
+aerial shows: the kit's building as its look says it (looks/1_-1.json), and the rows of doors on
+their long walls. Two rows look into the yard, which a look cannot say (it reaches only the
+outermost wall of a side). The outer one of the east range faces the car park and was seen from
+Liberty Street (view of 2025). And the house on Liberty Street with a garage under its wing,
+whose door goes down to the drive: the kit sets it on the house's foundation. UNVERIFIED: how
+many doors there are, and which of them stand open."""
 
 from pathlib import Path
 
@@ -18,7 +16,9 @@ from shapely.geometry import Point
 ID = "s325_-56"
 IDS = {"786603388"}
 GABLES = (7.4, 11.5, 23.1)  # the middles of the doors on the north, by x of the frame
-YARD = [("e", 6.5), ("w", 16.2)]  # the long walls on the yard: side of the frame, x
+# The long walls with doors: side of the frame, x. The first faces the car park and Liberty Street,
+# the others the yard.
+YARD = [("w", 0.0), ("e", 6.5), ("w", 16.2)]
 WIDE, HIGH, EACH = 2.4, 2.1, 2.85
 
 

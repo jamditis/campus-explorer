@@ -80,7 +80,7 @@
     12.5,
     16.2,
     "flat",
-    6.4,
+    7.4,
     0
    ]
   ],
@@ -219,7 +219,18 @@
    ],
    "back": []
   },
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "porches",
+   "front",
+   "windows",
+   "door"
+  ],
+  "roof": "#474b53",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s72_-438": {
   "wall": [
@@ -1733,7 +1744,8 @@
   "unverified": [
    "roof",
    "back",
-   "the number of front windows"
+   "the number of front windows",
+   "the shops' signs (seen in 2018 and 2019)"
   ],
   "wall": [
    "siding",
@@ -1747,17 +1759,40 @@
   "shops": [
    {
     "from": 0.03,
-    "to": 0.97,
+    "to": 0.47,
     "doors": [
-     0.5
+     0.7
     ],
     "recess": 0.7,
     "sill": 0.25,
     "head": 3.0,
-    "frame": "#2d3134",
+    "frame": "#8d9290",
+    "wall": [
+     "stucco",
+     "#e4e3dc"
+    ],
     "sign": {
-     "color": "#33363a",
-     "high": 0.75
+     "color": "#6b2a2c",
+     "high": 0.6
+    }
+   },
+   {
+    "from": 0.51,
+    "to": 0.97,
+    "doors": [
+     0.4
+    ],
+    "recess": 0.7,
+    "sill": 0.25,
+    "head": 3.0,
+    "frame": "#1f2022",
+    "wall": [
+     "boards",
+     "#1f2022"
+    ],
+    "sign": {
+     "color": "#1f2022",
+     "high": 0.8
     }
    }
   ],
@@ -1856,42 +1891,49 @@
   "roof": "#d7d7d7",
   "shops": [
    {
-    "from": 0.03,
-    "to": 0.4,
+    "from": 0.02,
+    "to": 0.41,
     "doors": [],
-    "head": 2.6,
-    "sill": 0.4,
+    "head": 2.9,
+    "sill": 0.3,
     "pane": 2.2,
     "frame": "#8d9290",
     "awning": {
-     "color": "#4d6f98",
+     "color": "#4f6f96",
      "high": 0.55,
-     "deep": 1.0
-    }
+     "deep": 1.0,
+     "stripe": "#8b9fb8",
+     "step": 0.12
+    },
+    "pier": 0.12
    },
    {
-    "from": 0.4,
-    "to": 0.62,
+    "from": 0.41,
+    "to": 0.61,
     "doors": [
      0.5
     ],
-    "recess": 1.0,
-    "head": 2.6,
-    "frame": "#8d9290"
+    "recess": 1.8,
+    "head": 2.9,
+    "frame": "#8d9290",
+    "pier": 0.12
    },
    {
-    "from": 0.62,
-    "to": 0.97,
+    "from": 0.61,
+    "to": 0.98,
     "doors": [],
-    "head": 2.6,
-    "sill": 0.4,
+    "head": 2.9,
+    "sill": 0.3,
     "pane": 2.2,
     "frame": "#8d9290",
     "awning": {
-     "color": "#4d6f98",
+     "color": "#4f6f96",
      "high": 0.55,
-     "deep": 1.0
-    }
+     "deep": 1.0,
+     "stripe": "#8b9fb8",
+     "step": 0.12
+    },
+    "pier": 0.12
    }
   ],
   "windows": {
@@ -1965,8 +2007,8 @@
     "#dfe1dc"
    ],
    "front.1": [
-    "brick",
-    "#e4e5df"
+    "metal",
+    "#dfe1dc"
    ]
   }
  },
@@ -2412,8 +2454,8 @@
    "roof",
    "back",
    "the sides",
-   "places on the front",
-   "the door",
+   "door",
+   "windows",
    "how deep the shop is"
   ]
  }

@@ -53,7 +53,7 @@ MATS = {
     "night": ("", "trim_1b1f22", "#1b1f22"),
 }
 
-SIDING = material("siding", "#e9e3c4")
+SIDING = material("siding", "#ece6cf")
 OLIVE = ("wood", "trim_8d886d", "#8d886d")
 DEEP = ("wood", "trim_6f6b55", "#6f6b55")
 SLATE = ("shingle", "roof_7d847f", "#7d847f")

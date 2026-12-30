@@ -5,7 +5,15 @@
    "siding",
    "#d6cfb8"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -50,7 +58,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#737773",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s484_434": {
   "front": "w",
@@ -116,7 +128,15 @@
    "siding",
    "#b4bdc0"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -154,7 +174,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#9a9e98",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1285862682": {
   "front": "e",
@@ -207,18 +231,28 @@
   ],
   "wall": [
    "brick",
-   "#94543f"
+   "#99503e"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "panes",
+   "bay",
+   "sills",
+   "year",
+   "chimneys",
+   "windows",
+   "porches"
+  ],
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "trim": "#ebe8df",
-  "door": "#2f4236",
-  "roof": "#63676a",
+  "trim": "#efede5",
+  "door": "#6f7e8b",
+  "roof": "#4c5053",
   "bay": 3.3,
   "window": "sash",
   "sills": true,
@@ -370,6 +404,10 @@
     "wide": 1.9,
     "deep": 1.2
    }
+  ],
+  "storeys": 2,
+  "src": [
+   "seen in the street, view of 2026"
   ]
  },
  "1285862684": {
@@ -396,20 +434,15 @@
   ],
   "wall": [
    "brick",
-   "#94543f"
+   "#8a5140"
   ],
   "unverified": [
-   "front",
    "parts",
-   "wall",
    "panes",
-   "trim",
    "door",
    "bay",
-   "window",
    "sills",
    "year",
-   "dormers",
    "chimneys",
    "windows",
    "porches"
@@ -420,14 +453,30 @@
    1,
    1
   ],
-  "trim": "#ebe8df",
+  "trim": "#ece9e0",
   "door": "#2f4236",
-  "roof": "#63676a",
+  "roof": "#777b7e",
   "bay": 3.3,
   "window": "sash",
   "sills": true,
   "year": 1946,
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.355,
+    "wide": 6.0,
+    "high": 0.05,
+    "back": 0,
+    "roof": "gable",
+    "windows": 0,
+    "colors": {
+     "wall": [
+      "boards",
+      "#e9e6dd"
+     ]
+    }
+   }
+  ],
   "chimneys": [],
   "windows": {
    "front": {
@@ -456,21 +505,27 @@
       0.179,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "surround": "#efece4",
+       "head": "pediment"
       }
      ],
      [
       0.543,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "surround": "#efece4",
+       "head": "pediment"
       }
      ],
      [
       0.863,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "surround": "#efece4",
+       "head": "pediment"
       }
      ]
     ],
@@ -514,42 +569,54 @@
    {
     "kind": "stoop",
     "at": 0.179,
-    "hood": true,
-    "roof": "gable",
+    "hood": false,
     "wide": 1.9,
     "deep": 1.2
    },
    {
     "kind": "stoop",
     "at": 0.543,
-    "hood": true,
-    "roof": "gable",
+    "hood": false,
     "wide": 1.9,
     "deep": 1.2
    },
    {
     "kind": "stoop",
     "at": 0.863,
-    "hood": true,
-    "roof": "gable",
+    "hood": false,
     "wide": 1.9,
     "deep": 1.2
    }
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
-  ]
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, October 2026"
+  ],
+  "storeys": 2,
+  "walls": {
+   "gable": [
+    "boards",
+    "#e9e6dd"
+   ]
+  }
  },
  "1285862683": {
   "front": "e",
   "wall": [
    "brick",
-   "#94543f"
+   "#8d5543"
   ],
-  "unverified": true,
-  "trim": "#ebe8df",
+  "unverified": [
+   "front",
+   "door",
+   "year"
+  ],
+  "trim": "#ece9e0",
   "door": "#2f4236",
-  "roof": "#63676a",
-  "year": 1946
+  "roof": "#74787c",
+  "year": 1946,
+  "src": [
+   "seen in the street, October 2026"
+  ]
  }
 }

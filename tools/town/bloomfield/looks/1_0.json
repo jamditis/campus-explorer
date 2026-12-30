@@ -3,13 +3,14 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "Bloomfield Green nomination 1977, photograph",
-   "seen in the street, October 2026"
+   "seen in the street, view of 2025"
   ],
   "unverified": [
    "roof",
    "door",
    "trim",
-   "base"
+   "base",
+   "windows.front"
   ],
   "wall": [
    "siding",
@@ -101,19 +102,6 @@
     "solid": false
    }
   ],
-  "towers": [
-   {
-    "side": "front",
-    "at": 0.13,
-    "out": 0.2,
-    "wide": 3.3,
-    "shape": "round",
-    "high": 7.0,
-    "peak": 2.9,
-    "roof": "cone",
-    "windows": "sash"
-   }
-  ],
   "bays": [
    {
     "side": "right",
@@ -130,6 +118,10 @@
   "windows": {
    "front": {
     "1": [
+     [
+      0.17,
+      "tall"
+     ],
      [
       0.38,
       "tall"
@@ -154,6 +146,10 @@
      ]
     ],
     "2": [
+     [
+      0.2,
+      "sash"
+     ],
      [
       0.45,
       "sash"
@@ -250,14 +246,22 @@
   }
  },
  "1289161165": {
-  "unverified": true,
+  "unverified": [
+   "base_high",
+   "wall",
+   "trim",
+   "garage",
+   "door",
+   "porches",
+   "windows"
+  ],
   "base_high": 0.12,
   "wall": [
    "siding",
    "#e6e3da"
   ],
   "trim": "#efede6",
-  "roof": "#45464b",
+  "roof": "#4d4a4f",
   "garage": "#d9d6cc",
   "door": "#3a3f3c",
   "porches": [
@@ -317,27 +321,32 @@
     ]
    },
    "back": 3
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161170": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph"
+   "Bloomfield Green nomination 1977, photograph",
+   "seen in the street, view of 2025"
   ],
   "unverified": [
-   "roof",
    "door",
    "trim",
-   "pier",
    "panes",
-   "base"
+   "base",
+   "dormers.left",
+   "dormers.right",
+   "windows"
   ],
   "wall": [
    "siding",
-   "#eceae4"
+   "#d5c190"
   ],
   "trim": "#f3f1ec",
-  "roof": "#57524f",
+  "roof": "#4c3c33",
   "door": "#4a3a32",
   "base": [
    "brick",
@@ -389,11 +398,6 @@
   ],
   "chimneys": [
    [
-    3.7,
-    6.0,
-    11.4
-   ],
-   [
     15.6,
     7.8,
     12.6
@@ -401,19 +405,22 @@
   ],
   "porches": [
    {
-    "kind": "enclosed"
+    "kind": "open",
+    "posts": "square"
    },
    {
-    "kind": "enclosed"
+    "kind": "open",
+    "posts": "square"
    },
    {
-    "kind": "enclosed"
+    "kind": "open",
+    "posts": "square"
    }
   ],
   "dormers": [
    {
     "side": "front",
-    "at": 0.22,
+    "at": 0.3,
     "wide": 2.9,
     "high": 1.7,
     "back": 1.2,
@@ -422,16 +429,7 @@
    },
    {
     "side": "front",
-    "at": 0.48,
-    "wide": 2.9,
-    "high": 1.7,
-    "back": 1.2,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "front",
-    "at": 0.74,
+    "at": 0.7,
     "wide": 2.9,
     "high": 1.7,
     "back": 1.2,
@@ -515,7 +513,16 @@
     ]
    },
    "right": {
-    "1": [],
+    "1": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.42,
+      "sash"
+     ]
+    ],
     "2": [
      [
       0.2,
@@ -528,15 +535,11 @@
     ]
    },
    "left": {
-    "1": [
-     [
-      0.2,
-      "sash"
-     ]
-    ],
+    "1": 3,
     "2": 3
    }
-  }
+  },
+  "shutters": "#74392f"
  },
  "s317_110": {
   "unverified": true,
@@ -608,7 +611,8 @@
  "1289161169": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph"
+   "Bloomfield Green nomination 1977, photograph",
+   "seen in the street, view of 2025"
   ],
   "unverified": [
    "roof",
@@ -886,28 +890,25 @@
  },
  "1289161168": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, view of 2025"
   ],
   "unverified": [
-   "wall",
    "trim",
    "roof",
    "door",
    "windows",
    "porches",
-   "dormers",
-   "shutters",
-   "panes",
-   "chimneys"
+   "panes"
   ],
   "wall": [
    "siding",
-   "#dfdccf"
+   "#e9e7de"
   ],
   "trim": "#f0eee7",
   "roof": "#6a686a",
   "door": "#6b2f2c",
-  "shutters": "#3c4a44",
+  "shutters": "#2c3335",
   "panes": [
    3,
    2,
@@ -920,9 +921,9 @@
     15.5,
     0.0,
     7.5,
-    "gambrel_x",
-    3.25,
-    1.24
+    "ridge_x",
+    5.4,
+    0.6
    ],
    [
     15.5,
@@ -931,7 +932,7 @@
     6.8,
     "ridge_x",
     2.9,
-    0.9
+    0.6
    ],
    [
     0.0,
@@ -940,72 +941,17 @@
     6.0,
     "ridge_x",
     2.8,
-    0.6
+    0.5
    ]
   ],
   "chimneys": [
    [
-    15.0,
-    3.8,
-    8.7
+    4.5,
+    3.75,
+    9.0
    ]
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.336,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "front",
-    "at": 0.5,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.664,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "back",
-    "at": 0.664,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "back",
-    "at": 0.5,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "back",
-    "at": 0.336,
-    "wide": 3.2,
-    "high": 2.1,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   }
-  ],
+  "dormers": [],
   "porches": [
    {
     "kind": "stoop",
@@ -1019,8 +965,11 @@
    "front": {
     "1": [
      [
-      0.103,
-      "pair"
+      0.105,
+      "garage",
+      {
+       "w": 2.6
+      }
      ],
      [
       0.287,
@@ -1046,6 +995,28 @@
       0.897,
       "pair"
      ]
+    ],
+    "2": [
+     [
+      0.26,
+      "sash"
+     ],
+     [
+      0.385,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.615,
+      "sash"
+     ],
+     [
+      0.74,
+      "sash"
+     ]
     ]
    },
    "left": {
@@ -1055,12 +1026,8 @@
       "pair"
      ]
     ],
-    "attic": [
-     [
-      0.5,
-      "sash"
-     ]
-    ]
+    "2": 2,
+    "attic": []
    },
    "right": {
     "1": [
@@ -1068,28 +1035,34 @@
       0.5,
       "pair"
      ]
-    ]
+    ],
+    "2": 2,
+    "attic": []
+   },
+   "back": {
+    "1": 5,
+    "2": 4
    }
-  }
+  },
+  "garage": "#3b4d63",
+  "storeys": 2
  },
  "1289161166": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, view of 2025"
   ],
   "unverified": [
-   "wall",
-   "walls",
    "trim",
    "door",
    "windows",
-   "porches",
    "returns",
    "panes",
    "chimneys"
   ],
   "wall": [
    "siding",
-   "#c9cec6"
+   "#d2d5d3"
   ],
   "trim": "#eeece4",
   "roof": "#363d45",
@@ -1130,9 +1103,9 @@
   ],
   "dormers": [],
   "walls": {
-   "gable": [
-    "shingles",
-    "#a9b3a8"
+   "1": [
+    "brick",
+    "#7c4636"
    ]
   },
   "towers": [
@@ -1143,43 +1116,56 @@
     "wide": 3.3,
     "shape": "octagon",
     "high": 7.5,
-    "peak": 3.4,
+    "peak": 3.0,
     "roof": "cone",
     "windows": "sash",
     "wall": [
      "siding",
-     "#c9cec6"
+     "#d2d5d3"
+    ],
+    "colors": {
+     "roof": "#6e747a"
+    }
+   },
+   {
+    "side": "front",
+    "at": 0.964,
+    "out": -0.3,
+    "wide": 3.42,
+    "shape": "octagon",
+    "high": 3.85,
+    "roof": "flat",
+    "windows": "sash",
+    "wall": [
+     "brick",
+     "#7c4636"
     ]
    }
   ],
   "porches": [
    {
     "kind": "open",
-    "at": 0.318,
-    "wide": 6.8,
-    "deep": 2.2,
-    "posts": "turned",
-    "roof": "hip"
+    "at": 0.71,
+    "wide": 2.9,
+    "deep": 2.8,
+    "posts": "square",
+    "roof": "shed"
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.127,
-      "tall"
-     ],
-     [
-      0.282,
-      "tall"
-     ],
-     [
-      0.491,
-      "door"
-     ],
-     [
-      0.714,
+      0.17,
       "sash"
+     ],
+     [
+      0.44,
+      "sash"
+     ],
+     [
+      0.72,
+      "door"
      ]
     ],
     "2": [
@@ -1188,11 +1174,11 @@
       "sash"
      ],
      [
-      0.473,
+      0.46,
       "sash"
      ],
      [
-      0.714,
+      0.72,
       "sash"
      ]
     ],
@@ -1264,16 +1250,41 @@
      ]
     ]
    }
-  }
+  },
+  "shutters": "#2f3539",
+  "rail": "#f0efe9",
+  "fences": [
+   {
+    "kind": "hedge",
+    "out": 17.6,
+    "high": 0.95,
+    "from": -0.02,
+    "to": 1.4,
+    "gaps": [
+     [
+      0.72,
+      1.6
+     ]
+    ]
+   }
+  ]
  },
  "s215_120": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "parts",
+   "chimneys",
+   "porches",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
    "#c9cec6"
   ],
   "trim": "#eeece4",
-  "roof": "#4f5357",
+  "roof": "#474848",
   "parts": [
    [
     0.0,
@@ -1326,28 +1337,31 @@
    "right": {
     "1": 1
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161167": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, view of 2025"
   ],
   "unverified": [
-   "wall",
    "trim",
-   "roof",
    "door",
    "windows",
    "porches",
    "panes",
-   "chimneys"
+   "chimneys",
+   "fences"
   ],
   "wall": [
-   "siding",
-   "#e3dcc6"
+   "stucco",
+   "#c8b18b"
   ],
   "trim": "#f0eee6",
-  "roof": "#66666a",
+  "roof": "#4d3d33",
   "door": "#2f4238",
   "panes": [
    3,
@@ -1449,17 +1463,45 @@
      ]
     ]
    }
-  }
+  },
+  "timbers": {
+   "from": 1,
+   "color": "#43342a"
+  },
+  "fences": [
+   {
+    "kind": "hedge",
+    "out": 20.0,
+    "high": 1.2,
+    "from": -0.3,
+    "to": 0.98,
+    "gaps": [
+     [
+      0.38,
+      1.6
+     ]
+    ]
+   }
+  ]
  },
  "s246_114": {
-  "unverified": true,
+  "unverified": [
+   "house",
+   "wall",
+   "trim",
+   "parts",
+   "porches",
+   "dormers",
+   "windows",
+   "door"
+  ],
   "house": true,
   "wall": [
    "siding",
    "#e3dcc6"
   ],
   "trim": "#f0eee6",
-  "roof": "#6a6a6c",
+  "roof": "#6b6a64",
   "parts": [
    [
     0.0,
@@ -1508,27 +1550,30 @@
    "right": {
     "1": 1
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161148": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "roof",
    "trim",
    "door",
-   "windows",
-   "walls",
    "base",
    "eaves",
    "panes",
-   "chimneys",
-   "wall"
+   "windows.left",
+   "windows.right",
+   "windows.front.1"
   ],
   "wall": [
    "stucco",
-   "#ded5c0"
+   "#e2d8bf"
   ],
   "trim": "#e6dcc6",
   "roof": "#6c5a52",
@@ -1537,15 +1582,9 @@
    "fieldstone",
    "#8a847a"
   ],
-  "walls": {
-   "1": [
-    "shingles",
-    "#7d6650"
-   ]
-  },
   "timbers": {
    "from": 2,
-   "color": "#4a382d"
+   "color": "#5a4333"
   },
   "eaves": "rafters",
   "panes": [
@@ -1596,28 +1635,34 @@
    [
     1.4,
     8.6,
-    10.6
+    11.6
    ]
   ],
   "dormers": [
    {
     "side": "front",
-    "at": 0.42,
-    "wide": 3.2,
-    "high": 1.15,
-    "back": 1.5,
-    "roof": "gable",
-    "windows": 2
+    "at": 0.5,
+    "wide": 4.2,
+    "high": 2.4,
+    "back": 0.9,
+    "roof": "hip",
+    "windows": 4
    }
   ],
   "porches": [
    {
     "kind": "open",
-    "posts": "round"
-   },
-   {
-    "kind": "open",
-    "posts": "round"
+    "at": 0.76,
+    "wide": 5.6,
+    "deep": 2.3,
+    "height": 3.7,
+    "wrap": "right",
+    "along": 6.6,
+    "posts": "box",
+    "roof": "flat",
+    "colors": {
+     "trim": "#46362c"
+    }
    }
   ],
   "windows": {
@@ -1625,25 +1670,49 @@
     "1": [
      [
       0.24,
-      "triple"
+      "ribbon",
+      {
+       "w": 3.2,
+       "h": 1.5,
+       "sill": 0.8,
+       "leaves": 4
+      }
      ],
      [
-      0.66,
+      0.62,
       "door"
      ],
      [
-      0.86,
-      "sash"
+      0.84,
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.5,
+       "sill": 0.8,
+       "leaves": 4
+      }
      ]
     ],
     "2": [
      [
       0.25,
-      "pair"
+      "ribbon",
+      {
+       "w": 3.2,
+       "h": 1.4,
+       "sill": 0.8,
+       "leaves": 4
+      }
      ],
      [
       0.75,
-      "pair"
+      "ribbon",
+      {
+       "w": 3.2,
+       "h": 1.4,
+       "sill": 0.8,
+       "leaves": 4
+      }
      ]
     ]
    },
@@ -1655,29 +1724,31 @@
     "1": 3,
     "2": 3
    }
-  }
+  },
+  "casing": "#46362c",
+  "frame": "#46362c"
  },
  "1289161150": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
    "trim",
    "roof",
    "door",
-   "windows",
-   "porches",
-   "bays",
-   "returns",
+   "base",
    "panes",
-   "chimneys"
+   "chimneys",
+   "windows.left",
+   "windows.right",
+   "fences"
   ],
   "wall": [
    "siding",
-   "#e6dcb8"
+   "#e6e8e8"
   ],
-  "trim": "#f2efe4",
+  "trim": "#f1f1ed",
   "roof": "#7b7e80",
   "door": "#5b2b2b",
   "base": [
@@ -1690,7 +1761,6 @@
    2,
    1
   ],
-  "returns": true,
   "parts": [
    [
     0.0,
@@ -1731,10 +1801,11 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.16,
+    "side": "left",
+    "at": 0.86,
     "wide": 2.8,
     "deep": 1.6,
-    "posts": "turned",
+    "posts": "square",
     "roof": "hip"
    }
   ],
@@ -1742,83 +1813,110 @@
    "front": {
     "1": [
      [
-      0.17,
-      "door"
+      0.3,
+      "arch",
+      {
+       "h": 2.1
+      }
      ],
      [
-      0.52,
-      "tall"
-     ],
-     [
-      0.8,
-      "tall"
+      0.7,
+      "arch",
+      {
+       "h": 2.1
+      }
      ]
     ],
     "2": [
      [
-      0.2,
-      "sash"
+      0.3,
+      "arch"
      ],
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.8,
-      "sash"
+      0.7,
+      "arch"
      ]
     ],
     "attic": [
      [
-      0.42,
+      0.43,
       "arch",
       {
-       "w": 0.65,
+       "w": 0.6,
        "h": 1.3,
-       "sill": 0.7
+       "sill": 0.6
       }
      ],
      [
-      0.58,
+      0.57,
       "arch",
       {
-       "w": 0.65,
+       "w": 0.6,
        "h": 1.3,
-       "sill": 0.7
+       "sill": 0.6
       }
      ]
     ]
    },
    "left": {
-    "1": 4,
+    "1": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.35,
+      "sash"
+     ],
+     [
+      0.6,
+      "sash"
+     ],
+     [
+      0.86,
+      "door"
+     ]
+    ],
     "2": 4
    },
    "right": {
     "1": 4,
     "2": 4
    }
-  }
+  },
+  "casing": "#7e92a3",
+  "frame": "#7e92a3",
+  "bargeboard": true,
+  "fences": [
+   {
+    "kind": "hedge",
+    "out": 8.6,
+    "high": 0.9,
+    "from": 0.3,
+    "to": 1.15
+   }
+  ]
  },
  "1289161151": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
-   "trim",
    "roof",
    "door",
-   "attic",
    "eaves",
    "base",
    "panes",
-   "chimneys"
+   "chimneys",
+   "windows.left",
+   "windows.right"
   ],
   "wall": [
    "siding",
-   "#eeebe2"
+   "#efe9d9"
   ],
-  "trim": "#f5f3ee",
+  "trim": "#f6f4ee",
   "roof": "#474d54",
   "door": "#27382f",
   "base": [
@@ -1868,10 +1966,18 @@
   "porches": [
    {
     "kind": "open",
-    "deep": 2.0,
-    "wide": 8.3,
+    "at": 0.81,
+    "wide": 2.4,
+    "deep": 1.5,
     "posts": "square",
-    "roof": "hip"
+    "roof": "gable",
+    "rail": false,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4f40"
+     ]
+    }
    }
   ],
   "windows": {
@@ -1899,21 +2005,21 @@
     "2": "3 arch",
     "attic": [
      [
-      0.41,
+      0.43,
       "arch",
       {
-       "w": 0.65,
-       "h": 1.4,
-       "sill": 0.4
+       "w": 0.5,
+       "h": 1.1,
+       "sill": 0.6
       }
      ],
      [
-      0.59,
+      0.57,
       "arch",
       {
-       "w": 0.65,
-       "h": 1.4,
-       "sill": 0.4
+       "w": 0.5,
+       "h": 1.1,
+       "sill": 0.6
       }
      ]
     ]
@@ -1926,16 +2032,36 @@
     "1": "4 arch",
     "2": "4 arch"
    }
-  }
+  },
+  "bays": [
+   {
+    "side": "left",
+    "at": 0.72,
+    "wide": 2.7,
+    "deep": 0.9,
+    "floors": [
+     1
+    ],
+    "roof": "hip"
+   }
+  ]
  },
  "1289161152": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "parts",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
    "#dedbd0"
   ],
   "trim": "#efede6",
-  "roof": "#74716f",
+  "roof": "#666560",
   "garage": "#eceae4",
   "porches": [
    {
@@ -1970,28 +2096,29 @@
    "right": {
     "1": 1
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161153": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
    "trim",
-   "roof",
    "door",
-   "windows",
-   "porches",
    "panes",
-   "chimneys"
+   "windows.left",
+   "windows.right"
   ],
   "wall": [
    "siding",
-   "#c9d2d6"
+   "#e9eae7"
   ],
   "trim": "#f1f1ed",
-  "roof": "#6b7072",
+  "roof": "#73777a",
   "door": "#33455a",
   "parts": [
    [
@@ -2027,58 +2154,65 @@
     5.25,
     4.0,
     10.0
-   ],
-   [
-    5.25,
-    9.5,
-    9.6
    ]
   ],
   "porches": [
    {
     "kind": "open",
-    "at": 0.24,
-    "wide": 3.8,
+    "side": "left",
+    "at": 0.87,
+    "wide": 3.2,
     "deep": 1.6,
     "posts": "square",
-    "roof": "shed"
+    "roof": "hip",
+    "colors": {
+     "roof": "#45474a"
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.18,
-      "door"
-     ],
-     [
-      0.33,
-      "door"
+      0.27,
+      "sash"
      ],
      [
       0.73,
-      "pair"
+      "sash"
      ]
     ],
     "2": [
      [
-      0.24,
+      0.27,
       "sash"
      ],
      [
-      0.75,
+      0.73,
       "sash"
      ]
     ],
-    "attic": [
-     [
-      0.52,
-      "sash"
-     ]
-    ]
+    "attic": []
    },
    "left": {
-    "1": 4,
+    "1": [
+     [
+      0.15,
+      "sash"
+     ],
+     [
+      0.48,
+      "sash"
+     ],
+     [
+      0.64,
+      "sash"
+     ],
+     [
+      0.87,
+      "door"
+     ]
+    ],
     "2": 4,
     "attic": [
      [
@@ -2095,24 +2229,25 @@
  },
  "1289161154": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
    "trim",
    "roof",
-   "door",
-   "porches",
    "chimneys",
-   "windows"
+   "bays",
+   "windows",
+   "fences",
+   "porches"
   ],
   "wall": [
    "siding",
-   "#e8dfc8"
+   "#cdccd6"
   ],
   "trim": "#f1eee4",
   "roof": "#7a7e7e",
-  "door": "#7a3030",
+  "door": "#75877f",
   "parts": [
    [
     0.0,
@@ -2120,8 +2255,8 @@
     0.0,
     10.0,
     "ridge_y",
-    5.6,
-    0.6
+    4.3,
+    0.86
    ],
    [
     9.4,
@@ -2130,7 +2265,7 @@
     11.5,
     "ridge_x",
     3.4,
-    0.78
+    0.72
    ],
    [
     0.0,
@@ -2138,7 +2273,7 @@
     10.0,
     12.5,
     "flat",
-    3.8,
+    3.7,
     0.0
    ]
   ],
@@ -2165,73 +2300,87 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.1,
-    "wide": 1.8,
-    "hood": true,
-    "roof": "gable"
-   },
-   {
-    "kind": "stoop",
-    "at": 0.65,
-    "wide": 1.8,
-    "hood": true,
-    "roof": "gable"
+    "at": 0.87,
+    "wide": 1.7,
+    "deep": 1.0
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.1,
-      "door"
-     ],
-     [
-      0.65,
-      "door"
-     ],
-     [
-      0.87,
-      "sash"
-     ]
-    ],
-    "2": [
-     [
       0.12,
       "sash"
      ],
      [
-      0.38,
+      0.64,
       "sash"
      ],
      [
-      0.63,
-      "sash"
+      0.87,
+      "door"
      ]
     ],
     "attic": [
      [
-      0.377,
-      "sash"
+      0.29,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.3,
+       "sill": 0.65
+      }
+     ],
+     [
+      0.465,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.3,
+       "sill": 0.65
+      }
      ]
     ]
    },
    "left": {
-    "1": 4,
-    "2": 4
+    "1": 4
    },
    "right": {
     "1": 3
    }
-  }
+  },
+  "storeys": 1,
+  "fences": [
+   {
+    "kind": "hedge",
+    "out": 9.0,
+    "high": 0.9,
+    "from": 0.25,
+    "to": 1.02,
+    "gaps": [
+     [
+      0.87,
+      1.6
+     ]
+    ]
+   }
+  ]
  },
  "1289161155": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "garage",
+   "porches",
+   "parts",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
-   "#e2dac4"
+   "#e9e8e2"
   ],
   "trim": "#efece2",
-  "roof": "#626468",
+  "roof": "#5c5e5e",
   "garage": "#ebe8de",
   "porches": [
    {
@@ -2265,16 +2414,28 @@
    },
    "right": [],
    "back": []
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, October 2026"
+  ]
  },
  "s190_54": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "parts",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
    "#ddd5bf"
   ],
   "trim": "#efece2",
-  "roof": "#5b5d60",
+  "roof": "#555755",
   "garage": "#ebe8de",
   "porches": [
    {
@@ -2304,10 +2465,21 @@
    },
    "left": [],
    "back": []
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161149": {
-  "unverified": true,
+  "unverified": [
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "windows",
+   "door"
+  ],
   "parts": [
    [
     0.0,
@@ -2324,7 +2496,7 @@
    "#cfc6ae"
   ],
   "trim": "#ece8dc",
-  "roof": "#5c5558",
+  "roof": "#5b5454",
   "garage": "#e6e2d6",
   "porches": [
    {
@@ -2349,16 +2521,26 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s261_61": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "windows",
+   "door"
+  ],
   "wall": [
    "shingles",
    "#85705b"
   ],
   "trim": "#d9d0bd",
-  "roof": "#67595a",
+  "roof": "#595751",
   "garage": "#ddd6c6",
   "porches": [
    {
@@ -2384,16 +2566,26 @@
    "right": {
     "1": 2
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s296_89": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
    "#e9e7e0"
   ],
   "trim": "#f0eee8",
-  "roof": "#565a60",
+  "roof": "#4c4e51",
   "garage": "#eceae4",
   "porches": [
    {
@@ -2419,7 +2611,10 @@
    "right": {
     "1": 1
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s270_90": {
   "unverified": true,
@@ -2458,13 +2653,21 @@
   }
  },
  "s311_50": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "parts",
+   "windows",
+   "door"
+  ],
   "wall": [
    "siding",
    "#d6d2c4"
   ],
   "trim": "#edeae0",
-  "roof": "#77797a",
+  "roof": "#606361",
   "garage": "#e5e2d8",
   "porches": [
    {
@@ -2499,36 +2702,34 @@
    "right": {
     "1": 1
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161147": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
-   "walls",
    "trim",
    "roof",
    "door",
-   "windows",
-   "porches",
    "panes",
-   "chimneys"
+   "chimneys",
+   "the dormer at the back",
+   "windows.front.2",
+   "windows.left",
+   "windows.right"
   ],
   "wall": [
    "siding",
-   "#dcd3b6"
+   "#dbdcd8"
   ],
-  "trim": "#f1ede0",
+  "trim": "#efeeea",
   "roof": "#9a9894",
   "door": "#5a2a2a",
-  "walls": {
-   "gable": [
-    "shingles",
-    "#b79f78"
-   ]
-  },
   "panes": [
    2,
    1,
@@ -2541,9 +2742,9 @@
     8.8,
     3.0,
     13.0,
-    "ridge_x",
-    7.1,
-    0.8
+    "hip",
+    6.5,
+    0.95
    ],
    [
     0.0,
@@ -2551,7 +2752,7 @@
     0.0,
     3.0,
     "flat",
-    3.9,
+    3.7,
     0.0
    ],
    [
@@ -2560,7 +2761,7 @@
     13.0,
     15.5,
     "flat",
-    4.18,
+    3.9,
     0.0
    ]
   ],
@@ -2574,43 +2775,48 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.6,
-    "wide": 4.6,
-    "high": 1.6,
-    "back": 0.5,
-    "roof": "gable",
-    "windows": 2
+    "at": 0.5,
+    "wide": 5.2,
+    "high": 1.75,
+    "back": 0.7,
+    "roof": "shed",
+    "windows": 4
    },
    {
     "side": "back",
-    "at": 0.68,
-    "wide": 3.8,
-    "high": 1.9,
-    "back": 0.7,
+    "at": 0.5,
+    "wide": 2.4,
+    "high": 1.6,
+    "back": 0.8,
     "roof": "shed",
     "windows": 2
    }
   ],
   "porches": [
    {
-    "kind": "open",
-    "posts": "turned"
+    "kind": "enclosed",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4b3e"
+     ]
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.22,
-      "pair"
+      0.2,
+      "sash"
      ],
      [
-      0.6,
+      0.5,
       "door"
      ],
      [
-      0.76,
-      "door"
+      0.8,
+      "sash"
      ]
     ],
     "2": [
@@ -2619,47 +2825,32 @@
       "pair"
      ],
      [
-      0.74,
+      0.73,
       "pair"
      ]
     ]
    },
    "left": {
     "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.42,
-      "sash"
-     ],
-     [
-      0.58,
-      "sash"
-     ]
-    ]
+    "2": 3
    },
    "right": {
     "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.42,
-      "sash"
-     ],
-     [
-      0.58,
-      "sash"
-     ]
-    ]
+    "2": 3
    }
-  }
+  },
+  "base": [
+   "concrete",
+   "#5d7a96"
+  ],
+  "storeys": 2
  },
  "1289161146": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
    "trim",
    "roof",
    "door",
@@ -2669,7 +2860,7 @@
   ],
   "wall": [
    "siding",
-   "#b9c3c4"
+   "#e8dcbd"
   ],
   "trim": "#f1f0ea",
   "roof": "#64676c",
@@ -2739,11 +2930,21 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "round"
-   },
-   {
-    "kind": "open",
-    "posts": "round"
+    "at": 0.5,
+    "wide": 8.2,
+    "deep": 2.5,
+    "wrap": "right",
+    "along": 6.0,
+    "posts": "round",
+    "roof": "shed",
+    "solid": false,
+    "colors": {
+     "roof": "#6e6057",
+     "steps": [
+      "wood",
+      "#6b4c39"
+     ]
+    }
    }
   ],
   "windows": {
@@ -2777,171 +2978,125 @@
     "1": 3,
     "2": 3
    }
-  }
+  },
+  "shutters": "#2e4638"
  },
  "1202455755": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
    "trim",
-   "roof",
-   "door",
-   "windows",
-   "porches",
-   "dormers",
-   "walls",
-   "chimneys"
+   "panes",
+   "porches.hood",
+   "chimneys",
+   "dormers.left",
+   "dormers.right",
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "sill",
+   "windows.back"
   ],
   "house": true,
   "wall": [
-   "siding",
-   "#dedbd1"
+   "shingles",
+   "#5f564f"
   ],
   "walls": {
    "1": [
     "brick",
-    "#a0705a"
+    "#e9e6de"
    ]
   },
-  "trim": "#e9e5da",
-  "roof": "#6d7072",
-  "door": "#4a5a50",
+  "trim": "#efede6",
+  "roof": "#5f564f",
+  "door": "#dddbd3",
   "parts": [
    [
-    0.0,
+    0,
     12.5,
-    0.0,
+    0,
     13.5,
     "mansard",
     3.9,
-    3.4
+    2.9
+   ],
+   [
+    0.9,
+    11.6,
+    0.9,
+    12.6,
+    "hip",
+    6.7,
+    0.34
    ]
   ],
   "chimneys": [
    [
     1.2,
     7.75,
-    8.4
+    8.9
    ]
   ],
   "dormers": [
-   {
-    "side": "front",
-    "at": 0.14,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.38,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.62,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.86,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "left",
-    "at": 0.14,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "left",
-    "at": 0.38,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "left",
-    "at": 0.62,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "left",
-    "at": 0.86,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.14,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.38,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.62,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.86,
-    "wide": 1.5,
-    "high": 1.7,
-    "back": 0.1,
-    "roof": "shed",
-    "windows": 1
-   }
+   [
+    1.4,
+    4.4,
+    0.4,
+    1.0,
+    "s",
+    6.55
+   ],
+   [
+    8.1,
+    11.1,
+    0.4,
+    1.0,
+    "s",
+    6.55
+   ],
+   [
+    0.4,
+    1.0,
+    2.4,
+    4.4,
+    "w",
+    6.55
+   ],
+   [
+    0.4,
+    1.0,
+    8.6,
+    10.6,
+    "w",
+    6.55
+   ],
+   [
+    11.5,
+    12.1,
+    2.4,
+    4.4,
+    "e",
+    6.55
+   ],
+   [
+    11.5,
+    12.1,
+    8.6,
+    10.6,
+    "e",
+    6.55
+   ]
   ],
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.46,
+    "at": 0.5,
     "wide": 3.2,
     "deep": 1.4,
+    "rail": true,
     "hood": true,
     "roof": "flat"
    }
@@ -2951,52 +3106,78 @@
     "1": [
      [
       0.17,
-      "triple"
+      "pair",
+      {
+       "w": 2.1
+      }
      ],
      [
-      0.41,
-      "door"
+      0.44,
+      "door",
+      {
+       "light": 0.35
+      }
      ],
      [
-      0.51,
-      "door"
+      0.56,
+      "door",
+      {
+       "light": 0.35
+      }
      ],
      [
-      0.8,
-      "triple"
+      0.83,
+      "pair",
+      {
+       "w": 2.1
+      }
      ]
-    ]
+    ],
+    "2": []
    },
    "left": {
-    "1": 4
+    "1": 4,
+    "2": []
    },
    "right": {
-    "1": 4
+    "1": 4,
+    "2": []
+   },
+   "back": {
+    "1": 4,
+    "2": []
    }
-  }
+  },
+  "rail": "#2a2b2d",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "storeys": 2,
+  "dormer": "shed",
+  "sill": "#e9e6de"
  },
  "1202455756": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "wall",
-   "trim",
    "roof",
    "door",
    "windows",
    "cornices",
-   "bands",
    "heads",
-   "base",
    "panes",
    "parapet"
   ],
   "wall": [
    "brick",
-   "#91604c"
+   "#74402f"
   ],
-  "trim": "#d9d2c0",
+  "trim": "#d6cfbe",
   "roof": "#6f7679",
   "door": "#3b4a42",
   "floors": 5,
@@ -3054,7 +3235,12 @@
      ],
      [
       0.51,
-      "double"
+      "double",
+      {
+       "w": 2.3,
+       "h": 2.4,
+       "light": 0.85
+      }
      ],
      [
       0.58,
@@ -3113,14 +3299,25 @@
   },
   "bands": [
    {
+    "z": 0.0,
+    "color": "#c9c1ae",
+    "high": 0.95,
+    "out": 0.06,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   },
+   {
     "floor": 2,
-    "color": "#d9d2c0",
-    "high": 0.3
+    "color": "#cfc7b4",
+    "high": 0.2
    },
    {
     "floor": 5,
-    "color": "#d9d2c0",
-    "high": 0.2
+    "color": "#cfc7b4",
+    "high": 0.16
    }
   ],
   "cornices": [
@@ -3129,6 +3326,21 @@
     "color": "#d9d2c0",
     "high": 0.7,
     "deep": 0.4
+   }
+  ],
+  "frame": "#eceae4",
+  "escapes": [
+   {
+    "side": "front",
+    "at": 0.585,
+    "floors": [
+     2,
+     3,
+     4,
+     5
+    ],
+    "wide": 2.4,
+    "deep": 1.0
    }
   ]
  }

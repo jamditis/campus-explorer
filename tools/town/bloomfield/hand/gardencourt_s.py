@@ -1,8 +1,9 @@
 """The middle block of the garden apartments of 1946: five wings of two floors under gabled roofs
-round two courts. The plan has only its outline, and a look with `parts` needs a house that the scan
-has measured, so the wings stand here as parts of a houses.House. UNVERIFIED: wall, windows, doors;
-the wings and their roofs follow the outline, the aerial of 2020 and the measured blocks beside
-it."""
+round two courts, red-brown brick with white boards in the gables and white door surrounds under a
+pediment, seen in the street in 2026. The plan has only its outline, and a look with `parts` needs
+a house that the scan has measured, so the wings stand here as parts of a houses.House.
+UNVERIFIED: windows, where the doors and the front gables stand; the wings and their roofs follow
+the outline, the aerial of 2020 and the measured blocks beside it."""
 
 import houses
 import looks
@@ -12,10 +13,17 @@ from shapely.ops import unary_union
 
 ID = "1285862683"
 AT, TURN = [551.677, 371.193], [0.15749, 0.98752]
+BOARDS = ["boards", "#e9e6dd"]
+DOOR = {"light": 0.5, "surround": "#efece4", "head": "pediment"}
 LOOK = {
     "bay": 3.3,
     "chimneys": [],
     "door": "#2f4236",
+    "dormers": [
+        {"side": "front", "at": at, "wide": 6.0, "high": 0.05, "back": 0, "roof": "gable",
+         "windows": 0, "colors": {"wall": BOARDS}}
+        for at in (0.85, 0.51, 0.149)
+    ],
     "front": "e",
     "panes": [1, 1, 1, 1],
     "parts": [
@@ -26,15 +34,16 @@ LOOK = {
         [0.0, 21.0, 1.56, 10.27, "ridge_x", 5.7, 0.62],
     ],
     "porches": [
-        {"at": 0.85, "deep": 1.2, "hood": True, "kind": "stoop", "roof": "gable", "wide": 1.9},
-        {"at": 0.51, "deep": 1.2, "hood": True, "kind": "stoop", "roof": "gable", "wide": 1.9},
-        {"at": 0.149, "deep": 1.2, "hood": True, "kind": "stoop", "roof": "gable", "wide": 1.9},
+        {"at": 0.85, "deep": 1.2, "hood": False, "kind": "stoop", "wide": 1.9},
+        {"at": 0.51, "deep": 1.2, "hood": False, "kind": "stoop", "wide": 1.9},
+        {"at": 0.149, "deep": 1.2, "hood": False, "kind": "stoop", "wide": 1.9},
     ],
-    "roof": "#63676a",
+    "roof": "#74787c",
     "sills": True,
-    "trim": "#ebe8df",
-    "unverified": True,
-    "wall": ["brick", "#94543f"],
+    "trim": "#ece9e0",
+    "unverified": ["parts", "door", "windows", "porches", "dormers", "panes"],
+    "wall": ["brick", "#8d5543"],
+    "walls": {"gable": BOARDS},
     "window": "sash",
     "windows": {
         "front": {
@@ -57,9 +66,9 @@ LOOK = {
                 [0.881, "sash"],
                 [0.929, "pair"],
                 [0.976, "sash"],
-                [0.85, "door", {"light": 0.5}],
-                [0.51, "door", {"light": 0.5}],
-                [0.149, "door", {"light": 0.5}],
+                [0.85, "door", DOOR],
+                [0.51, "door", DOOR],
+                [0.149, "door", DOOR],
             ],
             "2": [
                 [0.024, "sash"],

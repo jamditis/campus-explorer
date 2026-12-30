@@ -1,7 +1,8 @@
 """Three buildings by the Six Points whose bodies the plan's outlines do not tell: the old theatre
 (front, hall and stage house), a shop house with a low side piece, and the corner house whose
 notched back must stay plain. Their looks stand in looks/-1_-3.json; here are only the bodies.
-UNVERIFIED: all that the looks do not know."""
+UNVERIFIED: all that the looks do not know; the size of the chimney
+on the shop house's right wall."""
 
 from pathlib import Path
 
@@ -26,6 +27,10 @@ def bodies(b):
     if b["id"] == THEATRE:
         return [(rows[45.2], 45.2, None), (rows[47.69], 47.69, 45.2), (rows[50.07], 50.07, 45.2)]
     return [(rows[40.75], 40.75, None), (rows[48.61], 48.61, 40.75)]
+
+
+def body_top(b):
+    return max(top for _, top, _ in bodies(b))
 
 
 def plain_notches(body):
@@ -146,6 +151,17 @@ def build(m, p):
             for a, e, h0, h1 in ((-0.56, -0.45, 0, 2.75), (0.45, 0.56, 0, 2.75),
                                  (-0.56, 0.56, 2.65, 2.75), (-0.45, 0.45, 2.1, 2.2)):  # fmt: skip
                 w.slab(s + a, s + e, b["low"] + h0, b["low"] + h1, 0.05, "green", back=-0.1)
+            # the chimney on the right wall, from photographs of 2018 and the scan
+            side = max((q for q in body.walls if q[2] == "right"), key=lambda q: q[4] - q[3])
+            w, top = Wall(m, *side[:2], {}), body_top(b)
+            with m.inferred():
+                for wide, z0, z1, mat in ((0.5, top - 1.0, top + 1.05, "#7a5647"),
+                                          (0.56, top + 1.05, top + 1.17, "#4d3a33")):  # fmt: skip
+                    s, o = 2.5, wide - 0.5
+                    ring = [w.at(s + i, 0, j)[:2] for i, j in (
+                            (-wide, 0.03 + o), (-wide, -0.7 - o),
+                            (wide, -0.7 - o), (wide, 0.03 + o))]  # fmt: skip
+                    m.prism(ring[::-1], z0, z1, looks.material("brick", mat))
         if key == THEATRE:
             with m.inferred():  # seen, not measured: every size is a guess
                 theatre_front(m, b, look["mats"], p.z)
