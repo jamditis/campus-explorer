@@ -1,11 +1,12 @@
 """Two houses that the plan has no outline for, beside s-397_-101 and s-430_-4: the scan has their
-roofs (they stood among the parts of those two), the 2020 aerial shows them. The eastern one is in
-the Glen Ridge nomination of 1978-80: two storeys, frame, asbestos shingles, gable end to the
-street. UNVERIFIED: all else of both but the places, heights and colours of their roofs.
+roofs (they stood among the parts of those two), the 2020 aerial shows them. The eastern one stays
+a plain usual house, UNVERIFIED but for the place, height and colour of its roof. The western one is
+seen in the street, view of 2020; what that view does not give is named in WEST_LOOK.
 
 And the house s-414_-43, whose look stands in looks/-3_-1.json: the same nomination gives it a
-recessed corner porch with round-arched openings, which a look cannot say. UNVERIFIED: how deep the
-porch is, how many arches it has, its door and its window.
+recessed corner porch with round-arched openings, which a look cannot say. In the street (view of
+2020) a front gambrel with a bay under it stands at the left, so the porch is put at the right.
+UNVERIFIED: that corner, how deep the porch is, how many arches it has, its door and its window.
 
 `BANK` are two outlines on the edge of the railway's bank, 2 m wide. The aerial shows no building
 there, only the bank, so nothing is drawn for them."""
@@ -33,12 +34,10 @@ EAST = {"id": "beside_s-397_-101", "low": 38.63, "at": [-387.08, -93.3], "use": 
                   [7.4, 11.4, 9.6, 14.1, "ridge_y", 5.9, 1.6],
                   [12.6, 16.3, 11.0, 17.5, "ridge_x", 3.3, 0.55]]}  # fmt: skip
 EAST_LOOK = {
-    "src": [NOMINATION], "year": 1903, "front": "e", "storeys": 2, "chimneys": [], "dormers": [],
-    "unverified": ["trim", "door", "windows", "porches", "bays", "base"],
-    "wall": ["shingles", "#d9d8cf"], "trim": "#f0eee6", "door": "#5b3630", "roof": "#c3c6bd",
+    "unverified": True, "front": "e", "storeys": 2, "chimneys": [], "dormers": [],
+    "wall": ["siding", "#d9d8cf"], "trim": "#f0eee6", "door": "#5b3630", "roof": "#c3c6bd",
     "porches": [{"kind": "open", "at": 0.5, "wide": 6.8, "deep": 2.4, "roof": "hip",
                  "posts": "square"}],
-    "bays": [{"side": "left", "at": 0.7, "wide": 2.4, "deep": 0.7, "floors": [1]}],
     "windows": {"front": {"1": [[0.24, "door", {"light": 0.5}], [0.66, "pair"]],
                           "2": [[0.25, "sash"], [0.75, "sash"]],
                           "attic": [[0.5, "sash", {"h": 1.2}]]}},
@@ -49,14 +48,16 @@ WEST = {"id": "beside_s-430_-4", "low": 42.44, "at": [-448.76, -7.48], "use": "h
         "parts": [[0.0, 6.3, 3.0, 13.0, "ridge_y", 6.0, 1.24],
                   [6.0, 8.9, 5.5, 12.5, "flat", 3.9, 0.0]]}  # fmt: skip
 WEST_LOOK = {
-    "unverified": True, "year": 1905, "front": "s", "base_high": 1.05, "storeys": 2,
-    "chimneys": [], "dormers": [],
-    "wall": ["siding", "#d3d6d2"], "trim": "#f1efe8", "door": "#33433b", "roof": "#6d7072",
-    "porches": [{"kind": "open", "at": 0.33, "wide": 5.6, "deep": 2.1, "roof": "shed",
-                 "posts": "square"}],
-    "windows": {"front": {"1": [[0.17, "door", {"light": 0.5}], [0.47, "pair"], [0.85, "pair"]],
+    "src": ["seen in the street, view of 2020", "aerial 2020"],
+    "unverified": ["trim", "door", "base", "windows"],
+    "year": 1905, "front": "s", "base_high": 1.05, "storeys": 2, "chimneys": [], "dormers": [],
+    "wall": ["siding", "#efede6"], "trim": "#f1efe8", "door": "#33433b", "roof": "#6d7072",
+    "shutters": "#2f4a3a",
+    "porches": [{"kind": "stoop", "at": 0.58, "wide": 1.7,
+                 "colors": {"steps": ["boards", "#4d6b52"]}}],
+    "windows": {"front": {"1": [[0.25, "pair"], [0.58, "door", {"light": 0.5}]],
                           "2": [[0.18, "sash"], [0.5, "sash"]],
-                          "attic": [[0.34, "sash", {"h": 1.2}]]}},
+                          "attic": [[0.34, "pair", {"w": 1.3, "h": 1.0}]]}},
 }  # fmt: skip
 
 
@@ -74,7 +75,7 @@ def footprint():
 
 
 class Recess(houses.House):
-    """A house with an open porch cut out of the ground floor at its front left corner, behind two
+    """A house with an open porch cut out of the ground floor at its front right corner, behind two
     arches at the front and one at the side. Its front looks along -x of its own frame."""
 
     DEEP, WIDE, THICK, CEILING = 2.55, 3.9, 0.22, 3.4  # metres; the ceiling over the ground
@@ -85,14 +86,16 @@ class Recess(houses.House):
             return super().wall(p, s, ends, against or (self.main if p.low > 5 else None), detail)
         (ax, ay), (bx, by) = ends
         if s == "w":
-            cut = (ax, ay - self.WIDE)
-            self.arcade(p, ends[0], cut)
-            self.room(ax, ay, detail)
-            return super().wall(p, s, [cut, ends[1]], against, detail)
-        if s == "n":
-            cut = (bx + self.DEEP, by)
+            cut = (bx, by + self.WIDE)
+            if ay <= cut[1]:  # a piece of the front beside another wing
+                raise ValueError("the porch needs one wall as wide as itself")
             self.arcade(p, cut, ends[1])
+            self.room(bx, by + self.WIDE, detail)
             return super().wall(p, s, [ends[0], cut], against, detail)
+        if s == "s":
+            cut = (ax + self.DEEP, ay)
+            self.arcade(p, ends[0], cut)
+            return super().wall(p, s, [cut, ends[1]], against, detail)
         return super().wall(p, s, ends, against, detail)
 
     def arcade(self, p, a, b):
@@ -122,7 +125,7 @@ class Recess(houses.House):
             )
         r, spring = self.ARCH / 2, floor + self.HEAD - self.ARCH / 2
         turn = [math.pi * k / 12 for k in range(13)]
-        lo, hi = (t, w.len) if front else (0.0, w.len - t)  # of the inner face
+        lo, hi = (0.0, w.len - t) if front else (t, w.len)  # of the inner face
         for out, first, last in ((0.0, 0.0, w.len), (-t, lo, hi)):
             put = lambda mat, *q, o=out: self.m.poly(  # noqa: E731
                 [w.at(*e, o) for e in (q if o == 0 else q[::-1])], self.mats[mat]
@@ -158,7 +161,7 @@ class Recess(houses.House):
             if foot > floor:
                 w.slab(c - r - 0.13, c + r + 0.13, foot - 0.08, foot, 0.07, "trim", back=-t - 0.03)
         if front:
-            ends = [w.at(0, 0)[:2], self.xy(a[0], self.main.side("w")[1][1])]
+            ends = [self.xy(a[0], self.main.side("w")[0][1]), w.at(w.len, 0)[:2]]
             self.doorway = [*ends, w.at(way, 0)[:2]]
 
     def room(self, x, y, detail):
@@ -172,7 +175,7 @@ class Recess(houses.House):
         door = y + next(iter(self.doors.values()))
         row = [(door - 1.75, "sash", {}), (door, "door", {"light": 0.5})]
         sides.strip(back, self.low + base, self.low + high, row, self.look, detail)
-        beside = Wall(self.m, self.xy(x1, y0), self.xy(x, y0), self.mats)
+        beside = Wall(self.m, self.xy(x, y), self.xy(x1, y), self.mats)
         beside.flat(0, beside.len, self.low + base, self.low + high, "wall")
 
 

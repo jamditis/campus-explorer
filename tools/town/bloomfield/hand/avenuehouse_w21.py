@@ -1,9 +1,11 @@
 """Two neighbours on Bloomfield Avenue, each the kit's as its look says it (looks/-2_-1.json) with
 what a look cannot say. The white house with two gables: its red-brown brick steps with a thin dark
 railing on both sides and the low hedge from them to its right end (street photographs of 2018).
-The white hall beside it: the dark red words on its back wall, over the band and the large window
-(photograph of 3 October 2024, which shows only the end of the words).
-UNVERIFIED: how many steps, the hedge's height and distance, the first letters of the words."""
+The brick hall beside it: the high white panels over its walls, standing out all round but at the
+back (seen in the street, October 2026), and the dark red words on its back wall, over the band and
+the large window (photograph of 3 October 2024, which shows only the end of the words).
+UNVERIFIED: how many steps, the hedge's height and distance, the first letters of the words, how
+far the white panels stand out."""
 
 import math
 from pathlib import Path
@@ -90,6 +92,12 @@ def hall(m, p, all_, known):
         ring = ring[::-1]
     block = fronts.Block(m, ring, b["low"], b["body"][0][1], known, {},
                          fronts.sides.compass(known["front"]))  # fmt: skip
+    white, top = looks.paint("#eff0ee", "metal"), b["body"][0][1]
+    for s, e, name, *_ in block.walls:
+        if name != "back":
+            w = Wall(m, s, e, {"white": white})
+            w.slab(-0.34, w.len + 0.34, b["low"] + 3.05, top + 0.12, 0.35, "white", under=True,
+                   back=-0.3)  # fmt: skip
     lo, hi = block.extent["back"]
     at, _, more = known["windows"]["back"]["1"][1]
     t = lo + (hi - lo) * at

@@ -1,18 +1,17 @@
-"""Three neighbours on Bloomfield Avenue, each the kit's as its look says it (looks/-2_-1.json) with
-what a look cannot say. The low brick hall, from photographs in an application to the planning board
-(June 2025): the board over
-the entrance, the box and the dark red frame of its shutter, the frame of the large window, the two
-leaves of the red door, and the blue strip on the rear wall. The board is left without its name.
-Its tall sign on a dark post in a low brick planter at the walk, from street photographs of 2018,
-without its words. The house beside it: the close white balusters of its porch, from the same
-photographs as the hall; its block at the avenue in cream panels with their joints on three sides,
-the three wide windows of its long sides, the two window bands, the glazing up the slope of the
-gable, the dark recessed glazing between piers, the pale door and the sign line, from four street
-photographs of 2018. The house at
-the corner: the bracketed cornice of the Glen Ridge nomination (1978-80, entry 308) up its two
-gables, where the kit hangs no brackets (its ridge runs along the avenue: aerial of 2020).
-UNVERIFIED: the strip's height, the size of the balusters and brackets, how far the tall sign stands
-from the wall, the metres of the panels and of the openings between them."""
+"""Three neighbours on Bloomfield Avenue, each the kit's as its look says it (looks/-2_-1.json)
+with what a look cannot say. The low brick hall, from photographs in an application to the planning
+board (June 2025): the board over the entrance, the box and the dark red frame of its shutter, the
+frame of the large window, the two leaves of the red door, and the blue strip on the rear wall. The
+board is left without its name. Its tall sign on a dark post in a low brick planter at the walk,
+from street photographs of 2018, without its words. The house beside it: the close white balusters
+of its porch, from the same photographs as the hall; its block at the avenue in cream panels with
+their joints on three sides, the three wide windows of its long sides, the two window bands, the
+glazing up the slope of the gable (dark: seen in the street, October 2026), the dark recessed
+glazing between piers, the pale door and the sign line, from four street photographs of 2018. The
+house at the corner: the bracketed cornice of the Glen Ridge nomination (1978-80, entry 308) up its
+two gables, where the kit hangs no brackets (its ridge runs along the avenue: aerial of 2020).
+UNVERIFIED: the strip's height, the size of the balusters and brackets, how far the tall sign
+stands from the wall, the metres of the panels and of the openings between them."""
 
 import math
 from pathlib import Path
@@ -39,7 +38,7 @@ class Panelled(houses.House):
         self.mats = old | {
             "wall": looks.material("stucco", "#dccfb4"), "joint": looks.paint("#a89b80"),
             "blind": looks.paint("#cdd6d2"), "sign": looks.paint("#a9615a"),
-            "leaf": looks.paint("#dedbd0", "metal"),
+            "leaf": looks.paint("#dedbd0", "metal"), "dark": looks.paint("#343b40"),
             "green": ("grass", "hedge_4d6b3c", "#4d6b3c")}  # fmt: skip
         if against or s == "w":
             super().wall(p, s, ends, against, detail)
@@ -85,7 +84,7 @@ class Panelled(houses.House):
         peak = p.z(*p.ridge(a, b))
         w.m.poly([w.at(0, top), w.at(long, top), w.at(mid, z + peak)], self.mats["wall"])
         for way in (-1, 1):  # two lights that fall from the middle post with the roof
-            for grow, mat, out in ((0.08, "trim", 0.02), (0.0, "blind", 0.035)):
+            for grow, mat, out in ((0.08, "trim", 0.02), (0.0, "dark", 0.035)):
                 x0, x1, low = 0.12 - grow, 1.2 + grow, top + 0.15 - grow
                 line = [(x0 + (x1 - x0) * math.sin(math.pi / 2 * k / 6),
                          low + 0.3 + (1.2 + 2 * grow) * math.cos(math.pi / 2 * k / 6))
@@ -158,7 +157,7 @@ def brackets(m, home):
 
 def hall(m, home, look, p_z):
     mats = {"red": looks.paint("#7a2c2f"), "joint": looks.paint("#4a1c1f"),
-            "cream": looks.paint("#ddcfac"), "edge": looks.paint("#8f7f5c"),
+            "cream": looks.paint("#26272a"), "edge": looks.paint("#8a3436"),
             "blue": looks.paint("#36639a")}  # fmt: skip
     part = home.main
     side = lambda s: Wall(m, *(home.xy(*q) for q in part.side(s)), mats)  # noqa: E731

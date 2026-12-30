@@ -50,14 +50,18 @@ def build(m, p):
             m.poly(line[::-1], mats["iron"])
         for h in (z + 0.4, top - 0.8):
             w.slab(0, w.len, h, h + 0.1, -0.25, "iron", back=-0.33)
-    front(m, b["body"][0][0], b["low"])
+    front(m, b["body"][0][0], b["low"], known)
 
 
-def front(m, ring, low):
-    """The rental shop's long sign, and the scrolls at the left end of the cornice."""
+def front(m, ring, low, known):
+    """The rental shop's long sign, its two doors in colours of their own, and the scrolls at the left end of the cornice."""
     mats = {"back": looks.paint("#2b3350", "metal"), "red": looks.paint("#a63a38", "metal"),
             "ink": looks.paint("#f2f0ea", "metal"), "scroll": looks.paint("#b9b8b1")}  # fmt: skip
     w = Wall(m, ring[5], ring[0], mats)
+    for at, kind, more in known["windows"]["front"]["1"]:
+        if kind == "door":
+            w.mats["leaf"] = looks.paint(more["color"], "metal")
+            w.flat(w.len * at - 0.49, w.len * at + 0.49, low, low + 2.1, "leaf", -0.12)
     end = w.len - 0.55 - 0.14  # clear of the pier at the corner
     z, cuts = low + 2.95, [w.len * 0.6 + (end - w.len * 0.6) * k for k in (0, 0.32, 0.67, 1)]
     w.slab(cuts[0] - 0.06, cuts[-1] + 0.06, z - 0.05, z + 0.75, 0.14, "back")

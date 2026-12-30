@@ -1,6 +1,7 @@
 """The low workshop on Farrand Street: the kit's house as its look says it (looks/-2_-1.json), its
 flat front roofs white and the shallow roof behind them dark, as on the aerial of 2020; the kit has
-one colour for all roofs of a house."""
+one colour for all roofs of a house. Its black walls and the long pent roof on brown posts are the
+look's (seen in the street, view of 2018)."""
 
 from pathlib import Path
 

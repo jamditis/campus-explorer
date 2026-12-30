@@ -218,7 +218,7 @@ def corner(m, p, f, c, s, inner, high):
     """The open recess under the upper floor: dark within, the stucco over its side opening cut on
     a slant from the corner down to the wall."""
     mats = {"dark": looks.paint("#38322d"), "floor": looks.paint("#8f8a80"),
-            "wall": looks.material("stucco", "#ddd3c1")}  # fmt: skip
+            "wall": looks.material("stucco", "#d3d1ca")}  # fmt: skip
     for a, e in ((f, inner), (inner, s)):
         w = houses.Wall(m, a, e, mats)
         w.flat(0, w.len, min(p.z(*a), p.z(*e)) - 0.2, high, "dark", 0.01)
