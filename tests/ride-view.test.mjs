@@ -25,7 +25,7 @@ async function visit(set, { slow = null, lost = false, real = false } = {}) {
   const player = app.player = createPlayer(app); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at }) => { player.stop(); player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
-  return { ...c, player, said, told, ride: await createRide(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, leave() {} } }) }), open, close() { open(); c.close(); } };
+  return { ...c, player, said, told, ride: await createRide(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, leave() {} }, props: { dress() {}, visit() {} } }) }), open, close() { open(); c.close(); } };
 }
 /** Where the walker looks, level. */
 const ahead = p => [-Math.sin(p.yaw), -Math.cos(p.yaw)], along = ({ x, z, face }) => { const d = Math.hypot(face.x - x, face.z - z); return [(face.x - x) / d, (face.z - z) / d]; };
@@ -138,7 +138,7 @@ test('Newark on a phone: every tree of its file stands as those of the campus do
   };
   const file = read('models/newark/newark.glb'), planted = JSON.parse(file.subarray(20, 20 + file.readUInt32LE(12))).scenes[0].extras.treeList.rows.length / 15;
   try {
-    const ride = await createRide(app, { away: createAway(app, { trees }) }); await ride.go('newark'); assert.equal(trees.stats.trees, planted);
+    const ride = await createRide(app, { away: createAway(app, { trees, props: { dress() {}, visit() {} } }) }); await ride.go('newark'); assert.equal(trees.stats.trees, planted);
     await trees.grow(); for (let i = 0; i < 4000 && (trees.stats.grown.waiting || !trees.stats.grown.near); i++) { trees.update(true); trees.tick(); await rest(5); }
     const deep = trees.crownsNear(0, 0, 390).map(t => ({ kind: t.kind, by: world.groundAt(t.base.x, t.base.z, t.base.y + 0.4 * t.h) - t.base.y }));
     for (const kind of new Set(deep.map(t => t.kind))) { const by = deep.filter(t => t.kind === kind).map(t => t.by).sort((a, b) => a - b), at = q => by[Math.floor(q * by.length)]; assert.ok(at(0.05) > -0.2 && at(0.5) < 0.3 && at(0.9) < 0.6, `${kind}: its foot stands ${at(0.05)} to ${at(0.9)} m under the ground`); }

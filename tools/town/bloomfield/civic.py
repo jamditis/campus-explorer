@@ -40,7 +40,15 @@ PALE = ("roof", "roof_a39f94", "#a39f94")
 BELL = ("metal", "trim_8a8272", "#8a8272")
 GILT = ("metal", "trim_c79a3a", "#c79a3a")
 RED = ("wood", "door_6d1f22", "#6d1f22")
-MATS = {"wall": BRICK, "band": DARKER, "trim": STONE, "white": WHITE, "frame": WHITE,
+PAVED = ("concrete", "sidewalk", "#aaa59a")  # the light concrete of the town hall's plaza
+APRON = ("concrete", "sidewalk", "#a5a39c")
+BRICKWAY = material("brick", "#a3776a")
+YELLOW = ("concrete", "trim_c99a2e", "#c99a2e")
+BLUE = ("metal", "trim_24508f", "#24508f")
+CUT = ("", "stone_a59d8c", "#a59d8c")  # letters cut into stone, in their own shadow
+FLAG = {k: ("", "trim_" + c, "#" + c) for k, c in
+        (("red", "b22234"), ("white", "f4f4f1"), ("blue", "3c3b6e"))}  # fmt: skip
+MATS = {"cut": CUT, "wall": BRICK, "band": DARKER, "trim": STONE, "white": WHITE, "frame": WHITE,
         "glass": GLASS, "bronze": BRONZE, "black": IRON, "red": RED, "step": STEP}  # fmt: skip
 
 FIRE_MATS = {**MATS, "wall": TAN}
@@ -423,16 +431,116 @@ def dial(w, height, name, r=0.86):
     m.named(None)
 
 
-def pole(site):
-    """The flag's pole on the lawn left of the steps, as on the postcard."""
-    c, z = site.at(6.0, -8.5), site.z
-    turned(
-        site.m,
-        c,
-        [(0.55, z(-0.5)), (0.3, z(0.3)), (0.1, z(0.5)), (0.05, z(12)), (0.0, z(12.1))],
-        WHITE,
-        10,
-    )
+def flag(m, c, top, turn, long=2.4):
+    """The flag of the United States on a pole at `c`, flying the way of `turn`: thirteen stripes,
+    the blue field with rows of stars, waves that grow toward its free end."""
+    drop, n = long / 1.7, 15
+    u, v = (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
+
+    def on(t, h, off=0.0):
+        x, y = 0.05 + 0.96 * long * t, 0.1 * long * t * math.sin(2.4 * math.pi * t) + off
+        return (c[0] + u[0] * x + v[0] * y, c[1] + u[1] * x + v[1] * y,
+                top - 0.16 * drop * t * t - drop * h)  # fmt: skip
+
+    def patch(t0, t1, h0, h1, mat, off=0.0):
+        q = [(t0, h1), (t1, h1), (t1, h0), (t0, h0)]
+        m.poly([on(*p, -off) for p in q], FLAG[mat])
+        m.poly([on(*p, off) for p in q[::-1]], FLAG[mat])
+
+    for i in range(n):
+        t0, t1 = i / n, (i + 1) / n
+        for j in range(7 if i < 6 else 0, 13):
+            patch(t0, t1, j / 13, (j + 1) / 13, "white" if j % 2 else "red")
+        if i < 6:
+            patch(t0, t1, 0.0, 7 / 13, "blue")
+    for r in range(9):
+        for k in range(6 - r % 2):
+            t, h = 0.022 + (k + 0.5 * (r % 2)) * 0.064, 0.034 + r * 0.056
+            patch(t, t + 0.013, h, h + 0.022, "white", 0.012)
+
+
+def lantern(m, p, foot, tall=2.4):
+    """A bronze post with a glass lantern under a cap."""
+    top = foot + tall
+    turned(m, p, [(0.3, foot), (0.24, foot + 0.2), (0.08, foot + 0.35), (0.06, top - 0.1),
+                  (0.13, top), (0.0, top + 0.02)], BRONZE, 8)  # fmt: skip
+    turned(m, p, [(0.15, top), (0.23, top + 0.65), (0.0, top + 0.66)],
+           ("glass", "lamp_globe", "#f3eedf"), 8)  # fmt: skip
+    turned(m, p, [(0.27, top + 0.65), (0.1, top + 0.9), (0.0, top + 1.1)], BRONZE, 8)
+
+
+def laid(m, p, ring, mat, lift=0.035):
+    """A sheet on the ground as it lies."""
+    for t in cdt(Polygon(ring).segmentize(2.0)):
+        m.poly([(x, y, p.z(x, y) + lift) for x, y in t], mat)
+
+
+def forecourt(site, p):
+    """The plaza before the steps as the 2020 aerial shows it: light concrete, a strip of brick on
+    the axis between two planted squares, the ramp round its small lawn, the walk to the link; the
+    pole on the lawn left of them, a lamp at each end of the steps."""
+    m, z = site.m, site.z
+    beds = [(13.7, 18.1, -11.0, -6.8), (22.2, 26.6, -11.0, -6.8)]
+    whole = Polygon(site.rect(9.4, 31.6, -12.9, -2.8))
+    strip = Polygon(site.rect(18.4, 21.9, -12.9, -2.8))
+    holes = unary_union([Polygon(site.rect(*b)) for b in beds])
+    for part, mat in ((whole.difference(holes.union(strip)), PAVED), (strip, BRICKWAY)):
+        for t in cdt(part.segmentize(2.0)):
+            m.poly([(x, y, p.z(x, y) + 0.04) for x, y in t], mat)
+    laid(m, p, site.rect(-6.6, -5.1, -12.5, 5.4), PAVED)
+    for s0, s1, d0, d1 in beds:
+        garden.bed(m, site.rect(s0, s1, d0, d1), p.z, 0.05)
+    with m.inferred():  # what grows in the beds, the ramp's height, the lamps' pattern
+        for s0, _, d0, _ in beds:
+            for i in range(3):
+                for j in range(3):
+                    q = site.at(s0 + 0.8 + 1.4 * i, d0 + 0.75 + 1.35 * j)
+                    garden.bush(m, q, p.z(*q), 0.5, 0.6 + 0.12 * ((i + j) % 2))
+        way = [(9.4, -9.3), (4.0, -9.3), (4.0, -1.6), (9.2, -1.6)]
+        ramp(site, p, way, 0.7, 1.3)
+        for s in (8.6, site.len - 8.6):
+            q = site.at(s, -3.5)
+            lantern(m, q, p.z(*q) - 0.05, 3.0)
+        c = site.at(1.7, -7.1)
+        g = p.z(*c)
+        turned(m, c, [(0.55, g - 0.3), (0.3, g + 0.4), (0.1, g + 0.6), (0.05, z(12)),
+                      (0.0, z(12.1))], WHITE, 10)  # fmt: skip
+        flag(m, c, z(11.8), math.radians(35))
+
+
+def ramp(site, p, way, half, rise, low=0.03):
+    """A ramp of concrete with rails along the points `way` (s, d), from the ground up to `rise`."""
+    m, z = site.m, site.z
+    long = [0.0]
+    for a, b in zip(way, way[1:], strict=False):
+        long.append(long[-1] + math.dist(a, b))
+    start = p.z(*site.at(*way[0])) + low
+    up = lambda t: start + (z(rise) - start) * t / long[-1]  # noqa: E731
+    left = list(LineString(way).offset_curve(half, join_style="mitre").coords)
+    right = list(LineString(way).offset_curve(-half, join_style="mitre").coords)
+    for i in range(len(way) - 1):
+        h0, h1 = up(long[i]), up(long[i + 1])
+        a, b, c, d = (site.at(*q) for q in (left[i], left[i + 1], right[i + 1], right[i]))
+        for ring in (
+            [(*d, h0), (*c, h1), (*b, h1), (*a, h0)],
+            [(*a, h0), (*b, h1), (*c, h1), (*d, h0)],
+        ):
+            if (ring[1][0] - ring[0][0]) * (ring[2][1] - ring[1][1]) > (ring[1][1] - ring[0][1]) * (
+                ring[2][0] - ring[1][0]
+            ):
+                m.poly(ring, STEP)
+        for q, r in ((a, b), (d, c)):
+            foot = min(p.z(*q), p.z(*r)) - 0.3
+            for f in ([(*q, foot), (*r, foot), (*r, h1), (*q, h0)],):
+                m.poly(f, STEP)
+                m.poly(f[::-1], STEP)
+            for h in (0.55, 0.95):
+                bar(m, (*q, h0 + h), (*r, h1 + h), 0.026, IRON)
+            n = max(1, round(math.dist(q, r) / 1.4))
+            for k in range(n + 1):
+                t = k / n
+                x, y, g = q[0] + (r[0] - q[0]) * t, q[1] + (r[1] - q[1]) * t, h0 + (h1 - h0) * t
+                m.box((x, y), site.u, (0.025, 0.025), g - 0.02, g + 0.95, IRON)
 
 
 def annexes(site):
@@ -458,12 +566,30 @@ def annexes(site):
 # --- the post office -------------------------------------------------------------------------
 
 
-def post(m):
+def mailbox(m, c, u, g):
+    """The blue box of the mail at the curb: four legs, a round top, the flap toward the street."""
+    n = (-u[1], u[0])
+    for a in (-0.22, 0.22):
+        for b in (-0.2, 0.2):
+            q = (c[0] + u[0] * a + n[0] * b, c[1] + u[1] * a + n[1] * b)
+            m.box(q, u, (0.03, 0.03), g, g + 0.2, BLUE)
+    arc = [(0.27 * math.cos(math.pi * k / 8), g + 0.98 + 0.27 * math.sin(math.pi * k / 8))
+           for k in range(9)]  # fmt: skip
+    side = [(-0.27, g + 0.16), (0.27, g + 0.16), *arc]
+    on = lambda a, b, h: (c[0] + u[0] * a + n[0] * b, c[1] + u[1] * a + n[1] * b, h)  # noqa: E731
+    m.poly([on(0.28, b, h) for b, h in side], BLUE)
+    m.poly([on(-0.28, b, h) for b, h in side[::-1]], BLUE)
+    for (b0, h0), (b1, h1) in zip(side, [*side[1:], side[0]], strict=True):
+        m.poly([on(-0.28, b0, h0), on(-0.28, b1, h1), on(0.28, b1, h1), on(0.28, b0, h0)][::-1],
+               BLUE)  # fmt: skip
+    m.box(on(0, -0.27, 0)[:2], u, (0.17, 0.02), g + 0.55, g + 0.8, WHITE)
+
+
+def post(m, p):
     """Seven bays of paired columns in pale stone between two brick ends, over broad steps."""
     site = post_site(m)
     z = site.z
     c0, c1, floor, beam, top = 5.9, 34.3, 1.25, 6.75, 9.2
-    f = site.len
     one = (c1 - c0) / 7
     for s0, s1 in ((0.0, c0), (c1, site.len)):  # the brick ends
         w = site.face((s0, 0), (s1, 0))
@@ -510,44 +636,20 @@ def post(m):
         )
     for s in (a - 0.45, b + 0.45):  # a block and a bronze lamp on each side of the steps
         site.block(s - 0.45, s + 0.45, -3.2, -1.6, -0.8, floor - 0.05, STONE)
-        p = site.at(s, -2.6)
-        turned(
-            m,
-            p,
-            [
-                (0.3, z(1.2)),
-                (0.24, z(1.4)),
-                (0.08, z(1.55)),
-                (0.06, z(3.5)),
-                (0.13, z(3.6)),
-                (0.0, z(3.62)),
-            ],
-            BRONZE,
-            8,
-        )
-        turned(m, p, [(0.15, z(3.6)), (0.23, z(4.25)), (0.0, z(4.26))],
-               ("glass", "lamp_globe", "#f3eedf"), 8)  # fmt: skip
-        turned(m, p, [(0.27, z(4.25)), (0.1, z(4.5)), (0.0, z(4.7))], BRONZE, 8)
+        lantern(m, site.at(s, -2.6), z(1.2))
     for s in (a, b):
-        p, q = (*site.at(s, -1.5), z(floor + 0.9)), (*site.at(s, -4.0), z(0.95))
-        bar(m, p, q, 0.025, IRON)
+        up, q = (*site.at(s, -1.5), z(floor + 0.9)), (*site.at(s, -4.0), z(0.95))
+        bar(m, up, q, 0.025, IRON)
         for t in (0.0, 0.5, 1.0):
-            r = [p[i] + (q[i] - p[i]) * t for i in range(3)]
+            r = [up[i] + (q[i] - up[i]) * t for i in range(3)]
             m.box(r[:2], site.u, (0.02, 0.02), r[2] - 0.92, r[2], IRON)
-    with m.inferred():  # evergreens before the end bays, the rail of the ramp
-        for t in (2.0, 3.6, 5.4, f - 5.4, f - 3.6, f - 2.0):
-            garden.bush(m, site.at(t, -1.9), z(-0.15), 0.95, 1.9)
-        for h in (0.55, 1.0):
-            bar(
-                m,
-                (*site.at(0.4, -3.4), z(h - 0.1)),
-                (*site.at(a - 1.0, -3.4), z(h + 0.6)),
-                0.02,
-                IRON,
-            )
-        for k in range(8):
-            t = 0.4 + (a - 1.4) * k / 7
-            m.box(site.at(t, -3.4), site.u, (0.02, 0.02), z(-0.4), z(0.9 + 0.6 * k / 7), IRON)
+    with m.inferred():  # the yews before the end bays, the ramp along the left of the front
+        for t, r, h in ((8.9, 1.3, 2.7), (10.8, 1.2, 2.4), (29.0, 1.4, 2.5), (31.6, 1.35, 2.2),
+                        (34.6, 1.3, 2.3), (37.4, 1.3, 2.0)):  # fmt: skip
+            garden.bush(m, site.at(t, -2.2), z(-0.15), r, h)
+        ramp(site, p, [(0.3, -4.3), (a - 1.7, -4.3), (a - 1.7, -1.9)], 0.65, floor)
+        c = site.at(a - 0.6, -7.2)
+        mailbox(m, c, site.u, p.z(*c) + 0.03)
     for k in range(1, 7):
         for d in (-0.4, 0.4):
             c = site.at(c0 + one * k + d, 0.45)
@@ -632,7 +734,13 @@ def fire(m):
     plain(w, z(-0.8), z(top), holes, 0.2)
     stripes(w, z(1.0), z(8.3), 0.8)
     w.slab(0, w.len, z(8.4), z(8.9), 0.06, "trim")
-    letters.write(w, "BLOOMFIELD FIRE HEADQUARTERS", 0.26, w.len / 2, z(8.52), "bronze", 0.075)
+    letters.write(w, "BLOOMFIELD FIRE HEADQUARTERS", 0.26, w.len / 2, z(8.52), "cut", 0.066)
+    for s in (0.6, 5.2, 9.98, 14.82, 19.6):  # lamps on goosenecks between the gates
+        q = w.at(s, z(3.6), 0.0)
+        bar(m, q, w.at(s, z(3.95), 0.3), 0.022, IRON)
+        bar(m, w.at(s, z(3.95), 0.3), w.at(s, z(3.78), 0.45), 0.022, IRON)
+        turned(m, w.at(s, 0, 0.45)[:2], [(0.0, z(3.52)), (0.17, z(3.54)), (0.15, z(3.62)),
+                                         (0.05, z(3.8)), (0.0, z(3.82))], IRON, 8)  # fmt: skip
     mid = w.len / 2
     w.slab(mid - 0.8, mid + 0.8, z(9.4), z(10.45), 0.08, "trim")
     for q in (-0.45, 0.0, 0.45):  # figures on the stone panel
@@ -716,6 +824,7 @@ def fire(m):
         g = z(-0.15)
         turned(m, c, [(0.3, g), (0.12, g + 0.35), (0.09, g + 5), (0.05, g + 11), (0.0, g + 11.1)],
                WHITE, 10)  # fmt: skip
+        flag(m, c, g + 10.8, math.radians(20))
         b = site.at(2.6, -4.2)
         m.box(b, site.u, (0.75, 0.4), g - 0.2, g + 0.3, STONE)
         for k in (-0.62, 0.62):
@@ -723,6 +832,21 @@ def fire(m):
         m.box(b, site.u, (0.72, 0.07), g + 1.65, g + 1.78, IRON, True)
         turned(m, b, [(0.46, g + 0.62), (0.42, g + 0.72), (0.32, g + 1.0), (0.26, g + 1.4),
                       (0.12, g + 1.6), (0.0, g + 1.62)], BELL, 14)  # fmt: skip
+
+
+def apron(m, p):
+    """The light concrete before the gates, out to the walk, with yellow lines between the bays."""
+    ring = [(260.45, -506.1), (262.3, -502.0), (255.0, -501.6), (247.0, -502.6), (241.0, -505.6),
+            (238.6, -510.0), (239.4, -517.0), (243.6, -526.6), (247.4, -527.0),
+            (250.45, -524.3)]  # fmt: skip
+    laid(m, p, ring, APRON, 0.055)
+    a, b = (260.31, -506.31), (250.57, -524.12)
+    u = ((b[0] - a[0]) / 20.3, (b[1] - a[1]) / 20.3)
+    n = (u[1], -u[0])
+    on = lambda s, d: (a[0] + u[0] * s + n[0] * d, a[1] + u[1] * s + n[1] * d)  # noqa: E731
+    for s in (0.3, 5.2, 9.98, 14.82, 19.9):
+        laid(m, p, [on(s - 0.06, 0.6), on(s + 0.06, 0.6), on(s + 0.06, 10.5), on(s - 0.06, 10.5)],
+             YELLOW, 0.075)  # fmt: skip
 
 
 def fireman(m, site):
@@ -741,20 +865,20 @@ def fireman(m, site):
         m.box(site.at(17.9 + k, -3.45), site.u, (0.07, 0.09), g + 1.15, g + 1.85, STONE)
 
 
-def hall(m):
+def hall(m, p):
     """The town hall with its tower, the round hall beside it and the flag."""
     site = hall_site(m)
     hall_front(site)
     hall_body(site)
     hall_tower(site)
     annexes(site)
-    with m.inferred():
-        pole(site)
+    forecourt(site, p)
 
 
-def build(m, _p):
-    hall(m)
-    post(m)
+def build(m, p):
+    hall(m, p)
+    post(m, p)
     fire(m)
+    apron(m, p)
     with m.inferred():
         fireman(m, fire_site(m))

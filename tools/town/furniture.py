@@ -63,20 +63,27 @@ def globe(m, p, foot):
     m.box(foot, (1, 0), (0.16, 0.16), z + 3.4, z + 3.85, GLOBE, bottom=True)
 
 
-def build(m, p, road, route):
-    """All of it; returns how many signals and lamps."""
-    walk = p.shape("pave")
-    corners = []
+def corners(p):
+    """The foot of each traffic signal, on the walk at the kerb, and the point of the road that its
+    arm goes toward."""
+    walk, out = p.shape("pave"), []
     for x, y in p.d["signals"]:
         q = nearest_points(Point(x, y), walk)[1]
         d = q.distance(Point(x, y))
-        if d > 14 or any(math.dist(q.coords[0], c) < 3 for c in corners):
+        if d > 14 or any(math.dist(q.coords[0], c[0]) < 3 for c in out):
             continue
         u = ((q.x - x) / d, (q.y - y) / d) if d > 0.5 else (1.0, 0.0)
         foot = (q.x + u[0] * 0.6, q.y + u[1] * 0.6)
         if walk.contains(Point(foot)):
-            corners.append(foot)
-            signal(m, p, foot, (x, y) if d > 0.5 else (x - 5, y))
+            out.append((foot, (x, y) if d > 0.5 else (x - 5, y)))
+    return out
+
+
+def build(m, p, road, route):
+    """All of it; returns how many signals and lamps."""
+    walk, lights = p.shape("pave"), corners(p)
+    for foot, to in lights:
+        signal(m, p, foot, to)
     trunks = STRtree([Point(t[0], t[1]) for t in p.d["trees"]])
     feet, near = [], route.buffer(NEAR)
     for g in getattr(road, "geoms", [road]):
@@ -92,11 +99,11 @@ def build(m, p, road, route):
                     foot = (a.x + n[0] * 0.7, a.y + n[1] * 0.7)
                     over = LineString([(a.x - n[0] * k, a.y - n[1] * k) for k in (1, 3)])
                     free = all(math.dist(foot, f) > SPACING for f in feet)
-                    free = free and all(math.dist(foot, c) > 8 for c in corners)
+                    free = free and all(math.dist(foot, c) > 8 for c, _ in lights)
                     free = free and not len(trunks.query(Point(foot).buffer(1.6)))
                     if free and walk.contains(Point(foot)) and road.contains(over):
                         feet.append(foot)
                         lamp(m, p, foot, (-n[0], -n[1]))
     for q in p.d["lamps"]:
         globe(m, p, q)
-    return len(corners), len(feet)
+    return len(lights), len(feet)

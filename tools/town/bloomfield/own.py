@@ -27,6 +27,7 @@ import rails
 import sacredheart
 import station
 import stjohns
+import streetscape
 import talbott
 import techcenter
 import towngreen
@@ -34,7 +35,7 @@ import westminster
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-__all__ = ["track"]
+__all__ = ["streetscape", "track"]
 OWN = (
     station.OWN
     | glenridge.OWN
@@ -100,6 +101,7 @@ def plaza():
         techcenter.plaza()
         | collegehall.plaza()
         | library.plaza()
+        | gymnasium.plaza()
         | grounds.plaza()
         | halls.plaza()
         | hall225.plaza()
@@ -130,11 +132,14 @@ def build(m, p, _rail_z):
     techcenter.build(m, p)
     westminster.build(m, p)
     collegehall.build(m, p)
+    collegehall.surround(m, p)
     library.build(m, p)
+    library.surround(m, p)
     talbott.build(m, p)
     halls.build(m, p)
     hall225.build(m, p)
     gymnasium.build(m, p)
+    gymnasium.surround(m, p)
     stjohns.build(m, p)
     churchgreen.build(m, p)
     oldlibrary.build(m, p)

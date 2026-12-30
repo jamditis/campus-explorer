@@ -25,6 +25,7 @@ import houses
 import looks
 import mesh as mesh_math
 import outskirts
+import props
 import shapely
 import sides
 from cuttings import deck_heights
@@ -61,6 +62,9 @@ class Plan:
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
+        self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
+        self.fronts = []  # outlines of their porches and bays
+        self.props = None  # props.Props of a place with a streetscape.py
 
     def z(self, x, y):
         g, s = self.d["ground"], self.d["step"]
@@ -100,18 +104,20 @@ def lay(m, face, mat, z, up=None):
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
 
 
-def ground(m, p, holes, hidden):
+def ground(m, p, holes, hidden, hand=()):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
         d = p.own.redraw(p, d)
-    plaza = p.own.plaza()
+    plaza = p.own.plaza() | byhand.shapes(hand, "plaza")
     d["pave"], d["lawn"] = d["pave"].union(plaza), d["lawn"].difference(plaza)
     if hasattr(p.own, "stalls"):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
+    green = byhand.shapes(hand, "green")
     if hasattr(p.own, "green"):
-        d["lawn"] = d["lawn"].union(p.own.green().difference(d["road"] | d["pave"] | d["lot"]))
+        green = green | p.own.green()
+    d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -317,6 +323,9 @@ def buildings(m, p, table, road, route):
                                 lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(b, known).__contains__):
                 home.build(p.own.detail(first))
+            if home.doorway:
+                p.homes.append((b["id"], *home.doorway))
+            p.fronts += home.fronts
             continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
@@ -512,7 +521,12 @@ def main(folder, out, window=None):
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand)
+    street = getattr(p.own, "streetscape", None)
+    if street:
+        props.species(p.d, street.MIX)
+        p.props = props.Props(p)
+        p.props.ready(road, holes)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
@@ -522,7 +536,10 @@ def main(folder, out, window=None):
     for q in hand:
         q.build(m, p)
     with m.inferred():
-        print("signals, lamps", furniture.build(m, p, road, route))
+        if street:
+            print("props", street.build(m, p, read(folder, "streets")))
+        else:
+            print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
     n = m.triangles()
     if window:
@@ -549,6 +566,8 @@ def main(folder, out, window=None):
     for i, j in sorted({k[1:3] for k in m.parts}):
         own = squared(trees, i, j, m.cell, where["origin"])
         extras = {"treeList": own} if own["rows"] else {}
+        put = p.props.square(i, j, m.cell, where["origin"]) if p.props else {"rows": []}
+        extras |= {"propList": put} if put["rows"] else {}
         path = Path(out) / f"{where['name']}_{i}_{j}.glb"
         mesh_math.write_glb(m.square(i, j, where["origin"]), path, extras, about)
     if far:

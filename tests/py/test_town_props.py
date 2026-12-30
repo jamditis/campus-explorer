@@ -1,0 +1,142 @@
+"""What stands along a town's streets: the kit's forms (tools/kit) and where the rules put them
+(tools/town/props.py)."""
+
+import importlib.util
+import json
+import math
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "numpy"))
+if HAS_LIBS:
+    sys.path.insert(0, str(ROOT / "tools" / "town"))
+    import props
+    from shapely.geometry import LineString, Point, box
+
+    spec = importlib.util.spec_from_file_location("kit_build", ROOT / "tools" / "kit" / "build.py")
+    kit = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(ROOT / "tools" / "kit"))
+    spec.loader.exec_module(kit)
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
+class Kit(unittest.TestCase):
+    def test_every_prop_stands_on_the_ground_within_its_triangles(self):
+        for name, e in kit.load().items():
+            for lod in range(3):
+                with self.subTest(prop=name, lod=lod):
+                    s = kit.make(e, lod)
+                    self.assertLessEqual(s.count(), e["most"][lod])
+                    low = min(float(p[..., 2].min()) for p, *_ in s.done().values())
+                    self.assertLess(abs(low), 0.35, "floats or is sunk")
+
+    def test_the_viewers_table_is_of_this_kit(self):
+        self.assertEqual(sorted(kit.load()), sorted(props.kinds()))
+
+
+class Plan:
+    """A street 10 m wide and 100 m long between two walks, with a house's wall at y = 9."""
+
+    def __init__(self):
+        self.d = {"trees": [[20.0, 6.0, 9, 3, 0]]}
+
+    def shape(self, kind):
+        if kind == "pave":
+            return box(0, 5, 100, 9).union(box(0, -9, 100, -5))
+        return box(200, 200, 201, 201)
+
+    def z(self, x, _y):
+        return 0.1 * x
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
+class Places(unittest.TestCase):
+    def setUp(self):
+        self.x = props.Props(Plan())
+        self.x.ready(box(0, -5, 100, 5), box(0, 9, 100, 20))
+
+    def test_nothing_stands_in_a_trunk_a_wall_or_another_prop(self):
+        self.assertFalse(self.x.put("bench", 20.3, 6.0, 0))
+        self.assertFalse(self.x.put("bench", 50, 8.9, 0))
+        self.assertTrue(self.x.put("bench", 50, 7, 0))
+        self.assertFalse(self.x.put("bench", 50.4, 7, 0))
+        self.assertEqual(len(self.x.rows), 1)
+
+    def test_a_prop_on_a_slope_lies_on_it(self):
+        self.x.put("hatch_storm", 40, 0, 0, lie=2.0)
+        self.x.put("hatch_storm", 60, 0, math.pi / 2, lie=2.0)
+        (*_, uphill, _), (*_, flat, side) = self.x.rows
+        self.assertAlmostEqual(uphill, -math.atan(0.1), 3)
+        self.assertAlmostEqual(flat, 0, 3)
+        self.assertLess(side, 0, "its left, to the west, lies lower")
+
+    def test_a_squares_list_is_in_the_viewers_axes(self):
+        self.x.put("bench", 50, 7, 1.0)
+        self.x.put("bench", 90, 7, 1.0)
+        one = self.x.square(0, 0, 80, (1000, 2000))
+        self.assertEqual(one["kinds"], ["bench"])
+        self.assertEqual(one["rows"], [0, 1050, 5, -2007, 1, 1, -1, 0, 0])
+
+    def test_a_curb_has_its_walk_outside_and_the_traffic_beside_it_ahead(self):
+        rows = [{"line": [[0, 0], [100, 0]], "name": "Main Street", "kind": "primary"}]
+        for c in props.curbs(self.x.road, rows):
+            if c.len < 90:
+                continue
+            q, turn = c.at(50, 1.0)
+            self.assertAlmostEqual(self.x.road.distance(Point(q)), 1.0, 2)
+            self.assertAlmostEqual(
+                math.cos(turn), 1 if q[1] < 0 else -1, 2, "they drive on the right"
+            )
+
+    def test_the_kinds_of_trees_fit_their_heights_and_their_shares(self):
+        d = {"trees": [[i * 1.7, i * 0.9, 5 if i % 2 else 20, 3, 0] for i in range(4000)]}
+        props.species(d, [("Small", 1, 0, 8), ("Oak", 3, 8, 99), ("Pine", 1, 8, 99)])
+        kinds = [d["kinds"][t[4]] for t in d["trees"]]
+        self.assertEqual({k for k, t in zip(kinds, d["trees"], strict=True) if t[2] < 8}, {"Small"})
+        self.assertAlmostEqual(kinds.count("Oak") / 2000, 0.75, 1)
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
+class Bloomfield(unittest.TestCase):
+    """The committed squares: what the rules put into the town."""
+
+    @classmethod
+    def setUpClass(cls):
+        town = ROOT / "tools" / "town" / "bloomfield"
+        plan = json.loads((town / "plan.json").read_text())
+        ox, oy = json.loads((town / "place.json").read_text())["origin"]
+        cls.road = props.unary_union([props.Polygon(r[0], r[1:]).buffer(0) for r in plan["road"]])
+        props.prepare(cls.road)
+        cls.rows = []
+        for f in sorted((ROOT / "models" / "bloomfield").glob("*.glb")):
+            b = f.read_bytes()
+            scene = json.loads(b[20 : 20 + int.from_bytes(b[12:16], "little")])["scenes"][0]
+            e = scene.get("extras", {}).get("propList", {"kinds": [], "rows": []})
+            for i in range(0, len(e["rows"]), props.ROW):
+                k, x, _, z, turn = e["rows"][i : i + 5]
+                cls.rows.append((e["kinds"][k], x - ox, -z - oy, turn))
+
+    def setUp(self):
+        if not self.rows:
+            self.skipTest("the squares are built without the kit")
+
+    def test_nothing_but_cars_and_covers_stands_in_the_roadway(self):
+        road = self.road.buffer(-0.1)
+        props.prepare(road)
+        on = ("car_", "manhole", "hatch_storm")
+        bad = [r for r in self.rows if not r[0].startswith(on)
+               and road.contains(Point(r[1], r[2]))]  # fmt: skip
+        self.assertEqual(bad, [])
+
+    def test_a_goosenecks_arm_is_over_the_street(self):
+        lamps = [r for r in self.rows if r[0].startswith("lamp_goose")]
+        self.assertGreater(len(lamps), 50)
+        for _, x, y, t in lamps:
+            ray = LineString([(x, y), (x + 3 * math.cos(t), y + 3 * math.sin(t))])
+            self.assertTrue(ray.intersects(self.road), (x, y))
+
+
+if __name__ == "__main__":
+    unittest.main()

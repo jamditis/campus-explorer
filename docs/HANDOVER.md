@@ -30,11 +30,14 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
-     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`); windows and doors of these three are guesses
-     (`windows.py`) until there is a photograph. Bushes, beds, benches,
+     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
+     imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
-     (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
-     (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
+     (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
+     1 Park Place with the college's sign, 23 Park Place with its court, 19 and 23 Austin Place (`hand/seibert.py`,
+     `knox.py`, `park1.py`, `park23.py`, `austin.py`:
+     the sides that photographs show; the others are guesses), Jarvie and Richards Halls and the other
+     churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
      Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
@@ -42,6 +45,10 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
      needed; a web search on 29 December 2026 found none that may be used as a source.
    - Then the ground round them: walks, steps, hedges.
+   - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
+     `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
+     Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
 4. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
