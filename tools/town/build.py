@@ -121,6 +121,12 @@ def apron(m, a, b, z, mat, at, deep=0.12):
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
 
 
+def areas(g):
+    """The polygons of a shape without the loose lines and points that an overlay leaves."""
+    return unary_union([q for q in shapely.get_parts(g, return_index=False)
+                        if q.geom_type == "Polygon"])  # fmt: skip
+
+
 def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest;
     `square`: the side of the squares that get a file each."""
@@ -141,8 +147,9 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
     if walks is not None:
         # to the millimetre: edges that nearly lie on each other break the exact overlay
-        taken = d["road"] | d["lot"] | d["yard"]
-        d["pave"] = d["pave"].union(walks.difference(taken, grid_size=0.001), grid_size=0.001)
+        taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
+        new = areas(walks.difference(taken, grid_size=0.001))
+        d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
