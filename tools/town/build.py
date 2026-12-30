@@ -531,6 +531,8 @@ def block(m, p, b, known, look, near, road, detail):
     roofs = []  # how high the roof of each body lies
     if "sill" in known:
         mats["sill"] = looks.paint(known["sill"])
+    if "pier" in known:
+        mats["pier"] = looks.material(*known["pier"])
     tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
     whole = max(tall, default=b["body"][0][1])
     for ring, top in b["body"]:

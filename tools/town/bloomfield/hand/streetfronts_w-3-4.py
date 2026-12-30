@@ -91,6 +91,8 @@ def vented(h):
     for q in (a, b):  # the face of the gable stands in from the eaves
         q[k] -= way * 0.25
     mid = p.ridge(a, b)
+    if not mid:  # the square beside it, built alone, has too little of the street to know the front
+        return
     w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
     vent(w, w.len / 2, h.low + (p.low + p.z(*mid)) / 2 - 0.08, 0.17)
     x, y, top = h.look["chimneys"][0]
