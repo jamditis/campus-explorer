@@ -78,4 +78,5 @@ def one(m, p, all_, i):
             for k, q in all_.items() if k != i]  # fmt: skip
     near = [q for q in near if q[0].distance(ground) < 2]
     kit.block(m, p, b, known, b["look"], near, road, 2)
-    escape(m, b, known, p, road)
+    with m.inferred():  # the place on the wall is a guess
+        escape(m, b, known, p, road)

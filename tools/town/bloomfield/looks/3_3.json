@@ -308,6 +308,20 @@
     "color": "#d9d5ca"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "frame",
+   "door",
+   "garage",
+   "floors",
+   "shops",
+   "windows",
+   "cornices"
+  ],
+  "roof": "#4c4b51",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  }
 }

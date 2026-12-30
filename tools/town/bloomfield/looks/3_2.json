@@ -398,7 +398,22 @@
    "brick",
    "#94543f"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "trim",
+   "door",
+   "bay",
+   "window",
+   "sills",
+   "year",
+   "dormers",
+   "chimneys",
+   "windows",
+   "porches"
+  ],
   "panes": [
    1,
    1,
@@ -520,6 +535,9 @@
     "wide": 1.9,
     "deep": 1.2
    }
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "1285862683": {
