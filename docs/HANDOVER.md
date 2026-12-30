@@ -30,8 +30,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
-     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`); windows and doors of these three are guesses
-     (`windows.py`) until there is a photograph. Bushes, beds, benches,
+     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
+     imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
      1 Park Place with the college's sign, 19 and 23 Austin Place (`hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`:

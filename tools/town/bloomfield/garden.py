@@ -40,9 +40,8 @@ def bush(m, at, z, r, high, mat=BODY):
     m.tris(pts, faces, mat, normals)
 
 
-def cypress(m, at, z, r, high, mat):
+def cypress(m, at, z, r, high, mat, sides=16, tiers=20):
     """A narrow evergreen, `r` its radius near the foot: tiers of boughs, uneven all round."""
-    sides, tiers = 16, 20
     for k in range(tiers):
         t = k / (tiers + 0.6)
         foot, wide = high * t, r * (0.8 + 0.2 * min(1, t * 5)) * (1 - t**1.6) ** 0.8
