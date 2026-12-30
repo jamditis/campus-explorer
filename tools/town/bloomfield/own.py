@@ -51,7 +51,7 @@ OWN = (
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
     | civic.IDS
-    | {cityhall.ID, cityhall.TOWER}
+    | {cityhall.ID, cityhall.REAR_TOWER}
     | {gymnasium.ID, stjohns.ID, hall225.ID}
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )

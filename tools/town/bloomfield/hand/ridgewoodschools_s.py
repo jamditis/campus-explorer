@@ -104,9 +104,9 @@ class Site:
             look = {"cornices": []} | look
         elif not crown:
             look = {"cornices": [{"kind": "cap", "sides": SIDES}]} | look
-        b = fronts.Block(
-            self.m, out, base, self.low + top, look, self.mats | k.get("mats", {}), self.way(*front)
-        )
+        own = {q: looks.material(*look[q]) for q in ("wall", "base") if q in look}
+        mats = self.mats | own | k.get("mats", {})
+        b = fronts.Block(self.m, out, base, self.low + top, look, mats, self.way(*front))
         b.walls = [w for w in b.walls if w[2] in k.get("only", SIDES)]
         z = self.p.z
         b.build(

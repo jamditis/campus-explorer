@@ -167,6 +167,11 @@ class Places(unittest.TestCase):
         self.assertEqual({k for k, t in zip(kinds, d["trees"], strict=True) if t[2] < 8}, {"Small"})
         self.assertAlmostEqual(kinds.count("Oak") / 2000, 0.75, 1)
 
+    def test_a_tree_whose_kind_was_seen_keeps_it(self):
+        d = {"trees": [[i, 0, 20, 3, "Pine"] for i in range(50)]}
+        props.species(d, [("Small", 1, 0, 8), ("Oak", 30, 8, 99), ("Pine", 1, 8, 99)])
+        self.assertEqual({d["kinds"][t[4]] for t in d["trees"]}, {"Pine"})
+
 
 @unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
 class Bloomfield(unittest.TestCase):

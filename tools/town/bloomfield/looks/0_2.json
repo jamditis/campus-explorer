@@ -392,10 +392,10 @@
   ],
   "unverified": [
    "panes",
-   "right",
-   "left",
    "windows.right",
+   "walls.right",
    "windows.left",
+   "walls.left",
    "windows.back",
    "base"
   ],
@@ -4016,8 +4016,8 @@
  },
  "1316392822": {
   "unverified": [
-   "right",
    "windows.right",
+   "walls.right",
    "windows.back"
   ],
   "front": "e",

@@ -34,7 +34,7 @@ from shapely.ops import unary_union
 from shapes import cdt
 
 ID = "1202455691"
-TOWER = "s175_-558"  # the stair tower behind, which the plan has as a house (rear)
+REAR_TOWER = "s175_-558"  # the stair tower behind, which the plan has as a house (rear)
 BRICK = material("brick", "#b06c53")
 BAND = material("brick", "#9c5742")
 LIME = ("", "trim_cfc3ac", "#cfc3ac")  # limestone with sixty years of weather on it
@@ -63,13 +63,13 @@ REAR = [(148.05, -567.17), (154.78, -583.73), (155.74, -583.33), (159.36, -592.2
 HOUSE = [(165.46, -573.86), (171.15, -587.48), (177.15, -585.06), (171.58, -571.38)]
 BRIDGE = (-7.86, -3.9, 9.6, 14.0)  # over the walk to the car park
 STAIR = (-3.9, 0.0, 8.0, 16.0)
-TOWER = (2.6, 8.4, DEEP, 29.7)  # the square brick stairs behind the east wing
+STAIRWELL = (2.6, 8.4, DEEP, 29.7)  # the square brick stairs behind the east wing
 
 
 def footprint():
     h = site_of(None)
-    rings = [h.rect(0, h.len, 0, DEEP), h.rect(8.6, 30.6, -4.4, 0), h.rect(*STAIR), h.rect(*TOWER),
-             REAR, HOUSE]  # fmt: skip
+    rings = [h.rect(0, h.len, 0, DEEP), h.rect(8.6, 30.6, -4.4, 0), h.rect(*STAIR),
+             h.rect(*STAIRWELL), REAR, HOUSE]  # fmt: skip
     return unary_union([Polygon(r).buffer(0) for r in rings]).buffer(0.02)
 
 
@@ -409,7 +409,7 @@ def rear(site):
                 for h in (1.55, 6.3):
                     holes.append(sash(w, s, 0.62, z(h), z(h + 2.15), (4, 4), "bronze"))
         plain(w, z(LOW), z(top), holes)
-    s0, s1, d0, d1 = TOWER
+    s0, s1, d0, d1 = STAIRWELL
     for a, b in (((s0, d0), (s0, d1)), ((s0, d1), (s1, d1)), ((s1, d1), (s1, d0))):
         w = face(site, b, a)
         holes = []
@@ -704,9 +704,10 @@ def planted(p):
         kinds.append("NorwaySpruce")
     gone = Polygon(h.rect(-7.6, 37.0, -14.0, 24.0))
     d["trees"] = [t for t in d["trees"] if not gone.contains(Point(t[:2]))]
-    fir = kinds.index("NorwaySpruce")
+    fir, red = kinds.index("NorwaySpruce"), kinds.index("RedMaple")
     for s, e, high, r, k in ((41.4, 0.6, 19.0, 3.6, fir), (44.0, 7.5, 18.0, 3.6, fir),
-                             (15.6, -10.2, 3.2, 1.0, 0), (23.7, -10.2, 3.2, 1.0, 0)):  # fmt: skip
+                             (15.6, -10.2, 3.2, 1.0, red),
+                             (23.7, -10.2, 3.2, 1.0, red)):  # fmt: skip
         d["trees"].append([*h.at(s, e), high, r, k])
 
 

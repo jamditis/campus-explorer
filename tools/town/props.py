@@ -815,10 +815,14 @@ class Streets:
 
 def species(d, mix, seed="kind"):
     """The kinds of the plan's trees by their shares in the town: `mix` [(name, share, least height,
-    most height)]. The survey knows how tall a tree is and not its kind (UNVERIFIED)."""
+    most height)]. The survey knows how tall a tree is and not its kind (UNVERIFIED); a tree whose
+    kind somebody saw has its name in the row and keeps it."""
     names = [m[0] for m in mix]
     d["kinds"] = names
     for t in d["trees"]:
+        if isinstance(t[4], str):
+            t[4] = names.index(t[4])
+            continue
         fit = [(i, m[1]) for i, m in enumerate(mix) if m[2] <= t[2] < m[3]]
         left = dice(seed, *t[:2]) * sum(w for _, w in fit)
         for i, w in fit:

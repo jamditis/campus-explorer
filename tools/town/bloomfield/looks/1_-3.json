@@ -6347,7 +6347,7 @@
   ],
   "casing": "#2b2c2e",
   "unverified": [
-   "the number of garage doors and windows at the back"
+   "windows.back"
   ],
   "garage": "#5a3029",
   "bands": [
@@ -6369,6 +6369,9 @@
     "out": 0.03,
     "color": "#6b392d"
    }
+  ],
+  "guesses": [
+   "the number of garage doors and windows at the back"
   ]
  },
  "1202455600": {

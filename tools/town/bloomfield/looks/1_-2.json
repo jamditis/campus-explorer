@@ -2,7 +2,7 @@
  "1288467579": {
   "unverified": [
    "windows.back",
-   "the number of windows in the dormer"
+   "dormers"
   ],
   "front": "e",
   "parts": [
@@ -336,6 +336,9 @@
     "high": 0.75,
     "gate": 0.482
    }
+  ],
+  "guesses": [
+   "the number of windows in the dormer"
   ]
  },
  "1288467578": {
@@ -1672,11 +1675,8 @@
    "base",
    "trim",
    "roof",
-   "the number of doors over three",
-   "walls.back",
-   "windows.left",
-   "windows.right",
-   "windows.back"
+   "windows",
+   "walls.back"
   ],
   "front": "w",
   "parts": [
@@ -1741,6 +1741,9 @@
   "src": [
    "seen in the street, October 2026",
    "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "guesses": [
+   "the number of doors over three"
   ]
  },
  "s209_-247": {
@@ -1806,7 +1809,7 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "the places of the front's windows"
+   "windows.front"
   ],
   "wall": [
    "brick",
@@ -2295,6 +2298,9 @@
      "left"
     ]
    }
+  ],
+  "guesses": [
+   "the places of the front's windows"
   ]
  }
 }

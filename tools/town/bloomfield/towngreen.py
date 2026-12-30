@@ -181,9 +181,7 @@ def redraw(p, d):
         if not old.contains(q):
             rows.append([round(q.x, 2), round(q.y, 2), *t[2:]])
     rows += [[*t, 0] for t in monument.TREES]
-    if "NorwaySpruce" not in p.d["kinds"]:
-        p.d["kinds"].append("NorwaySpruce")
-    rows.append([*SPRUCE, 11.0, 3.4, p.d["kinds"].index("NorwaySpruce")])
+    rows.append([*SPRUCE, 11.0, 3.4, "NorwaySpruce"])  # its kind was seen
     rows.append([33.6, -92.0, 4.6, 1.9, 0])  # the small trimmed one at the pole
     p.d["trees"] = rows
     return d

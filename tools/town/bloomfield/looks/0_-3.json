@@ -6,10 +6,8 @@
    "https://firstbaptistbloomfield.org/"
   ],
   "unverified": [
-   "the wing's windows",
-   "the back",
-   "colours of the glass",
-   "sizes of the openings"
+   "windows",
+   "walls.back"
   ],
   "wall": [
    "limestone",
@@ -22,6 +20,12 @@
   "base": [
    "limestone",
    "#93897d"
+  ],
+  "guesses": [
+   "the wing's windows",
+   "the back",
+   "colours of the glass",
+   "sizes of the openings"
   ]
  },
  "1238387535": {
@@ -133,10 +137,12 @@
   },
   "unverified": [
    "roof",
-   "back",
-   "left",
-   "the right side's doors",
-   "the right side's upper openings"
+   "windows.back",
+   "walls.back",
+   "windows.left",
+   "walls.left",
+   "windows.right.1",
+   "windows.right.+"
   ],
   "frame": "#3a3d40",
   "walls": {},
@@ -146,6 +152,10 @@
    "https://www.mapillary.com/app/?pKey=289147139550381",
    "https://www.mapillary.com/app/?pKey=293407785708397",
    "https://www.mapillary.com/app/?pKey=273297157873918"
+  ],
+  "guesses": [
+   "the right side's doors",
+   "the right side's upper openings"
   ]
  },
  "s57_-340": {
@@ -713,7 +723,8 @@
    }
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "pilasters": [
    {
@@ -1137,8 +1148,10 @@
    }
   ],
   "unverified": [
-   "back",
-   "right"
+   "windows.back",
+   "walls.back",
+   "windows.right",
+   "walls.right"
   ],
   "src": [
    "seen from the road, December 2026",
@@ -1580,7 +1593,8 @@
    }
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "src": [
    "seen from the road, December 2026",
@@ -1720,7 +1734,8 @@
    }
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "frame": "#e9e9e3",
   "src": [
@@ -1832,7 +1847,8 @@
    }
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "frame": "#e9e9e3",
   "src": [
@@ -1909,7 +1925,8 @@
    }
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=963811774365846",
@@ -1993,7 +2010,8 @@
   ],
   "bands": [],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "walls": {
    "right": [
@@ -2268,6 +2286,9 @@
    ]
   },
   "unverified": [
+   "form"
+  ],
+  "guesses": [
    "how far back the high front goes"
   ]
  },
@@ -2442,13 +2463,20 @@
    "shutters": "#26282a"
   },
   "unverified": [
-   "back",
-   "the sides"
+   "windows.back",
+   "walls.back",
+   "windows.left",
+   "walls.left",
+   "windows.right",
+   "walls.right"
   ],
   "door": "#4a332a",
   "src": [
    "seen in the street, October 2026",
    "seen in the street and from the air, view of 2025"
+  ],
+  "guesses": [
+   "the sides"
   ]
  },
  "1238387533": {
@@ -2584,7 +2612,17 @@
    "seen in the street and from the air, view of 2025"
   ],
   "unverified": [
-   "back",
+   "windows.back",
+   "walls.back",
+   "windows.left",
+   "walls.left",
+   "windows.right",
+   "walls.right",
+   "windows.front",
+   "shops",
+   "bays"
+  ],
+  "guesses": [
    "the sides",
    "places on the front",
    "how deep the shop is",
@@ -2747,7 +2785,15 @@
    "seen in the street and from the air, view of 2025"
   ],
   "unverified": [
-   "back",
+   "windows.back",
+   "walls.back",
+   "windows.left",
+   "walls.left",
+   "windows.right",
+   "walls.right",
+   "shops"
+  ],
+  "guesses": [
    "the sides",
    "how deep the shop is"
   ]

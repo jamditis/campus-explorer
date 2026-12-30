@@ -7,6 +7,10 @@
    "aerial 2020"
   ],
   "unverified": [
+   "base",
+   "windows"
+  ],
+  "guesses": [
    "the base on the side to the railway",
    "where its windows stand to the metre"
   ]
@@ -355,16 +359,18 @@
    }
   ],
   "unverified": [
-   "windows.back",
    "walls.back",
-   "sizes of the windows",
-   "size of the lift box and the chimney"
+   "windows"
   ],
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026",
    "https://www.mapillary.com/app/?pKey=857845341746733",
    "aerial 2020"
+  ],
+  "guesses": [
+   "sizes of the windows",
+   "size of the lift box and the chimney"
   ]
  },
  "1238417703": {
@@ -512,16 +518,18 @@
    }
   ],
   "unverified": [
-   "windows.left",
    "walls.left",
-   "sizes of the windows",
-   "frame of the advertising board"
+   "windows"
   ],
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026",
    "https://www.mapillary.com/app/?pKey=857845341746733",
    "aerial 2020"
+  ],
+  "guesses": [
+   "sizes of the windows",
+   "frame of the advertising board"
   ]
  },
  "1238417704": {
@@ -704,12 +712,15 @@
   "unverified": [
    "windows.back",
    "walls.back",
-   "slope of the bands over the glass"
+   "bands"
   ],
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020"
+  ],
+  "guesses": [
+   "slope of the bands over the glass"
   ]
  },
  "s-312_-289": {
@@ -718,6 +729,10 @@
    "laser scan 2023"
   ],
   "unverified": [
+   "wall",
+   "trim"
+  ],
+  "guesses": [
    "steel",
    "shapes of the machines",
    "colours"

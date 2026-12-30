@@ -1087,7 +1087,7 @@ def trees(p):
         p._civic = True
         site = post_site(None)
         for d in (11.0, 15.2, 19.6, 24.0):
-            p.d["trees"].append([*site.at(-5.2, d), 5.2, 1.7, 0])
+            p.d["trees"].append([*site.at(-5.2, d), 5.2, 1.7, p.d["kinds"].index("RedMaple")])
 
 
 def build(m, p):

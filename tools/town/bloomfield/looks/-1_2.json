@@ -270,7 +270,7 @@
    "windows.back",
    "base",
    "panes",
-   "the glazed upper porch"
+   "porches"
   ],
   "front": "e",
   "wall": [
@@ -419,13 +419,21 @@
   ],
   "src": [
    "seen in the street and from the air, views of 2024 to 2026"
+  ],
+  "guesses": [
+   "the glazed upper porch"
   ]
  },
  "s-81_406": {
   "unverified": [
-   "the sides and the back",
-   "the window of the first floor",
-   "the porch's size and rail"
+   "windows.left",
+   "walls.left",
+   "windows.right",
+   "walls.right",
+   "windows.back",
+   "walls.back",
+   "windows.front.1",
+   "porches"
   ],
   "front": "ne",
   "wall": [
@@ -541,7 +549,12 @@
    "seen in the street, October 2026",
    "seen in the street and from the air, views of 2024 to 2026"
   ],
-  "rail": "#5b6873"
+  "rail": "#5b6873",
+  "guesses": [
+   "the sides and the back",
+   "the window of the first floor",
+   "the porch's size and rail"
+  ]
  },
  "s-92_411": {
   "unverified": [
@@ -684,7 +697,7 @@
   "unverified": [
    "base",
    "panes",
-   "the fence's place, height and gate",
+   "fences",
    "windows.right",
    "windows.back"
   ],
@@ -911,6 +924,9 @@
   "src": [
    "seen in the street, October 2026",
    "seen in the street and from the air, views of 2024 to 2026"
+  ],
+  "guesses": [
+   "the fence's place, height and gate"
   ]
  },
  "s-20_421": {
@@ -1437,12 +1453,15 @@
  "s-121_466": {
   "unverified": [
    "door",
-   "the sides and the back",
-   "colour of the trim",
-   "sizes and places of the fence, the pier and the gates",
-   "the",
-   "tower's",
-   "size"
+   "windows.left",
+   "walls.left",
+   "windows.right",
+   "walls.right",
+   "windows.back",
+   "walls.back",
+   "trim",
+   "fences",
+   "towers"
   ],
   "front": "sw",
   "wall": [
@@ -1600,6 +1619,12 @@
      "#a6a0ae"
     ]
    }
+  ],
+  "guesses": [
+   "the sides and the back",
+   "colour of the trim",
+   "sizes and places of the fence, the pier and the gates",
+   "the tower's size"
   ]
  },
  "1202455739": {

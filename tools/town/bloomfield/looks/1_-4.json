@@ -445,7 +445,7 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "the places of the front's windows"
+   "windows.front"
   ],
   "escapes": [
    {
@@ -486,7 +486,10 @@
     "brick",
     "#aa9a80"
    ]
-  }
+  },
+  "guesses": [
+   "the places of the front's windows"
+  ]
  },
  "1202455761": {
   "front": "n",

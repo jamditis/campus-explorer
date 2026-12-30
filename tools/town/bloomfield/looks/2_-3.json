@@ -641,6 +641,9 @@
    "seen in the street, October 2026"
   ],
   "unverified": [
+   "windows.front.1"
+  ],
+  "guesses": [
    "the windows of the first floor"
   ]
  },
@@ -763,8 +766,6 @@
    "seen from the air, view of 2025"
   ],
   "unverified": [
-   "hood",
-   "how long the walls along the walk are",
    "windows.front",
    "windows.back"
   ],
@@ -787,6 +788,10 @@
     "to": -0.12,
     "color": "#8a4a3c"
    }
+  ],
+  "guesses": [
+   "hood",
+   "how long the walls along the walk are"
   ]
  },
  "1289132311": {
@@ -1945,7 +1950,7 @@
    "seen from the air, view of 2025"
   ],
   "unverified": [
-   "how long the fence is",
+   "fences",
    "windows.left",
    "windows.right"
   ],
@@ -1985,6 +1990,9 @@
      "roof": "#8a968c"
     }
    }
+  ],
+  "guesses": [
+   "how long the fence is"
   ]
  },
  "s467_-451": {
@@ -2365,8 +2373,7 @@
    }
   ],
   "unverified": [
-   "year",
-   "how long the kerb wall is"
+   "year"
   ],
   "pier": [
    "brick",
@@ -2434,6 +2441,9 @@
     3.4,
     11.6
    ]
+  ],
+  "guesses": [
+   "how long the kerb wall is"
   ]
  },
  "s334_-442": {

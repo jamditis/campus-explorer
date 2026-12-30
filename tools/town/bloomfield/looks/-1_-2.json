@@ -275,7 +275,8 @@
    "seen in the street, December 2026"
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "brick",
@@ -943,7 +944,8 @@
  },
  "1238417699": {
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "stucco",
@@ -1400,7 +1402,8 @@
  },
  "1238417700": {
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "stucco",
@@ -1565,7 +1568,8 @@
  },
  "786595791": {
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "stucco",
@@ -2742,9 +2746,9 @@
   ],
   "unverified": [
    "levels",
-   "right",
-   "the",
-   "signs"
+   "windows.right",
+   "walls.right",
+   "shops"
   ],
   "wall": [
    "brick",
@@ -2954,6 +2958,9 @@
     ],
     "flutes": 3
    }
+  ],
+  "guesses": [
+   "the signs"
   ]
  },
  "1206976363": {

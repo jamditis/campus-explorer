@@ -877,7 +877,7 @@
    }
   ],
   "unverified": [
-   "how the side parapets step",
+   "parapets",
    "windows.left"
   ],
   "sill": "#ecebe5",
@@ -1008,6 +1008,9 @@
     "wide": 2.2,
     "color": "#d6d2c8"
    }
+  ],
+  "guesses": [
+   "how the side parapets step"
   ]
  },
  "1238387575": {

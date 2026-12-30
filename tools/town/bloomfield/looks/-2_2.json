@@ -1225,7 +1225,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "ornament",
    "returns",
    "windows"
   ],
@@ -1345,7 +1344,10 @@
     ]
    }
   },
-  "roof": "#a5392f"
+  "roof": "#a5392f",
+  "guesses": [
+   "ornament"
+  ]
  },
  "s-262_469": {
   "src": [

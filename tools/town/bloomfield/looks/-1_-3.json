@@ -288,7 +288,6 @@
  },
  "786603411": {
   "unverified": [
-   "whether the window groups stand out",
    "windows.back"
   ],
   "wall": [
@@ -471,6 +470,9 @@
     "side": "back",
     "at": 0.5
    }
+  ],
+  "guesses": [
+   "whether the window groups stand out"
   ]
  },
  "786603412": {
@@ -583,7 +585,7 @@
  },
  "786603413": {
   "unverified": [
-   "the outline of the front (a step between its two blocks)"
+   "form"
   ],
   "wall": [
    "stucco",
@@ -941,6 +943,9 @@
      "left"
     ]
    }
+  ],
+  "guesses": [
+   "the outline of the front (a step between its two blocks)"
   ]
  },
  "786603414": {
@@ -1404,7 +1409,8 @@
  },
  "786603417": {
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "brick",
@@ -1814,7 +1820,8 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "back"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "brick",
@@ -1960,7 +1967,7 @@
    "seen in the street, December 2026"
   ],
   "unverified": [
-   "sizes on the front"
+   "windows.front"
   ],
   "wall": [
    "brick",
@@ -2022,13 +2029,15 @@
      "left"
     ]
    }
+  ],
+  "guesses": [
+   "sizes on the front"
   ]
  },
  "786603423": {
   "unverified": [
-   "back",
-   "how deep the entrance lies",
-   "the stair house on the roof (from the 2020 aerial and the scan)"
+   "windows.back",
+   "walls.back"
   ],
   "wall": [
    "stucco",
@@ -2257,6 +2266,10 @@
    5.4,
    9.2,
    13.0
+  ],
+  "guesses": [
+   "how deep the entrance lies",
+   "the stair house on the roof (from the 2020 aerial and the scan)"
   ]
  },
  "s-35_-432": {
@@ -2966,10 +2979,12 @@
  },
  "1238417717": {
   "unverified": [
-   "left",
-   "back",
-   "colours of the signs and the awning (seen about 2008)",
-   "sizes of the fire escapes"
+   "windows.left",
+   "walls.left",
+   "windows.back",
+   "walls.back",
+   "shops",
+   "escapes"
   ],
   "wall": [
    "brick",
@@ -3606,14 +3621,18 @@
     "deep": 1.0,
     "color": "#26282a"
    }
+  ],
+  "guesses": [
+   "colours of the signs and the awning (seen about 2008)",
+   "sizes of the fire escapes"
   ]
  },
  "1238417716": {
   "unverified": [
    "windows.right",
    "windows.back",
-   "colours of the shops and their signs (seen about 2008)",
-   "sizes of the fire escapes"
+   "shops",
+   "escapes"
   ],
   "wall": [
    "brick",
@@ -4208,7 +4227,11 @@
     "brick",
     "#6f4738"
    ]
-  }
+  },
+  "guesses": [
+   "colours of the shops and their signs (seen about 2008)",
+   "sizes of the fire escapes"
+  ]
  },
  "1238417720": {
   "wall": [
@@ -4384,9 +4407,8 @@
  },
  "1238417721": {
   "unverified": [
-   "left",
-   "how far the white paint goes",
-   "which window has the green awning"
+   "windows.left",
+   "walls"
   ],
   "wall": [
    "brick",
@@ -4717,14 +4739,20 @@
     "brick",
     "#b2603f"
    ]
-  }
+  },
+  "guesses": [
+   "how far the white paint goes",
+   "which window has the green awning"
+  ]
  },
  "1238417722": {
   "unverified": [
-   "right",
-   "back",
-   "the right shop's door",
-   "sizes of the fire escapes"
+   "windows.right",
+   "walls.right",
+   "windows.back",
+   "walls.back",
+   "shops",
+   "escapes"
   ],
   "wall": [
    "brick",
@@ -4955,6 +4983,10 @@
     "brick",
     "#b99e78"
    ]
-  }
+  },
+  "guesses": [
+   "the right shop's door",
+   "sizes of the fire escapes"
+  ]
  }
 }

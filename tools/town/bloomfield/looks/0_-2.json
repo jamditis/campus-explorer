@@ -221,7 +221,8 @@
  },
  "786603400": {
   "unverified": [
-   "right"
+   "windows.right",
+   "walls.right"
   ],
   "front": "w",
   "wall": [

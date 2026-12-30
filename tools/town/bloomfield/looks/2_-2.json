@@ -1308,7 +1308,6 @@
  },
  "1289150663": {
   "unverified": [
-   "which house of the row it is",
    "windows.right",
    "windows.back"
   ],
@@ -1437,7 +1436,10 @@
    2
   ],
   "rail": "#2c2e30",
-  "roof": "#765a51"
+  "roof": "#765a51",
+  "guesses": [
+   "which house of the row it is"
+  ]
  },
  "1289150662": {
   "unverified": [

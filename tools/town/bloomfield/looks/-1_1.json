@@ -10,9 +10,7 @@
   ],
   "unverified": [
    "roof",
-   "sign",
-   "walls of the inner court",
-   "sizes of the windows"
+   "windows"
   ],
   "front": "e",
   "material": "limestone, granite blocks and tan brick",
@@ -2154,7 +2152,12 @@
      "back": []
     }
    }
-  }
+  },
+  "guesses": [
+   "sign",
+   "walls of the inner court",
+   "sizes of the windows"
+  ]
  },
  "s-145_221": {
   "trim": "#ddd4be",
@@ -2536,7 +2539,7 @@
   },
   "unverified": [
    "walls.back",
-   "the first band",
+   "bands",
    "house_beside",
    "windows.back"
   ],
@@ -2632,6 +2635,9 @@
      "front"
     ]
    }
+  ],
+  "guesses": [
+   "the first band"
   ]
  },
  "1202455744": {

@@ -1583,7 +1583,8 @@
    }
   ],
   "unverified": [
-   "left"
+   "windows.left",
+   "walls.left"
   ],
   "sill": "#8a4534",
   "src": [
@@ -2070,7 +2071,8 @@
    }
   ],
   "unverified": [
-   "right"
+   "windows.right",
+   "walls.right"
   ],
   "sill": "#8a4534",
   "src": [
@@ -2669,7 +2671,8 @@
    "seen in the street, December 2026"
   ],
   "unverified": [
-   "right"
+   "windows.right",
+   "walls.right"
   ],
   "roof": "#dcdcd8"
  },
@@ -2869,6 +2872,9 @@
    "windows.right",
    "windows.back",
    "base",
+   "timbers"
+  ],
+  "guesses": [
    "timbers: the half timbering is not drawn"
   ]
  }
