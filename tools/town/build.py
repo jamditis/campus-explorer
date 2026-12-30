@@ -697,8 +697,12 @@ def main(folder, out, window=None):
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     n = m.triangles()
     if window:
-        mesh_math.write_glb(m.square(None, None, where["origin"]), out,
-                            {"treeList": tree_list(p, [])}, "tools/town/square.py")  # fmt: skip
+        extras = {"treeList": tree_list(p, [])}
+        if p.props:
+            p.props.rows = [r for r in p.props.rows if p.window.intersects(Point(r[1], r[2]))]
+            extras["propList"] = p.props.square(None, None, m.cell, where["origin"])
+        mesh_math.write_glb(m.square(None, None, where["origin"]), out, extras,
+                            "tools/town/square.py")  # fmt: skip
         return
     far = read(folder, "far")
     # the river and the parks lie where the map has them
