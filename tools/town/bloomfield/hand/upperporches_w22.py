@@ -181,10 +181,15 @@ def star(h, at=0.6, r=0.3):
 def parapets(h, thick=0.07):
     """Closed sides at the stair before the porch, over the kit's open rails."""
     s, away = h.head, fore.OUT[h.head]
-    a, run = porch_lines(h)[s][0], h.look["porches"][0]["flight"]
+    (a, b), spec = porch_lines(h)[s], h.look["porches"][0]
+    run, share = spec["flight"], spec.get("steps")
     mat, along = looks.paint("#a8412f", "wood"), h.u if s in "sn" else h.v
-    for t, half in h.groups:
-        t *= h.sign(s)
+    if share is None:
+        ways = [(t * h.sign(s), half) for t, half in h.groups]
+    else:  # the look says where on the porch the stair lies, not before the door
+        k = 0 if s in "sn" else 1
+        ways = [(a[k] + (b[k] - a[k]) * share, fore.FREE)]
+    for t, half in ways:
         mid = (t, a[1]) if s in "sn" else (a[0], t)
         spot = lambda d, e, m=mid: h.xy(m[0] + away[0] * d + away[1] * e,  # noqa: E731
                                         m[1] + away[1] * d + away[0] * e)  # fmt: skip
