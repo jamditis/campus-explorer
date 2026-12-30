@@ -16,7 +16,8 @@
    "https://commons.wikimedia.org/wiki/File:Frank_M_Leo_Assc_Bldg_Bloomfield_jeh.jpg",
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=2880683775539771",
-   "https://www.mapillary.com/app/?pKey=818374232405424"
+   "https://www.mapillary.com/app/?pKey=818374232405424",
+   "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "limestone",
@@ -241,7 +242,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=818374232405424",
    "https://www.mapillary.com/app/?pKey=890137301532499",
-   "https://www.mapillary.com/app/?pKey=1116438228767990"
+   "https://www.mapillary.com/app/?pKey=1116438228767990",
+   "seen in the street and from the air, view of 2025"
   ],
   "unverified": [
    "back"
@@ -251,7 +253,7 @@
    "#7b6657"
   ],
   "trim": "#6b2a34",
-  "roof": "#b8b2b7",
+  "roof": "#c9cacb",
   "floors": 1,
   "parapet": 0.5,
   "walls": {
@@ -345,9 +347,6 @@
   ]
  },
  "1238417688": {
-  "unverified": [
-   "back"
-  ],
   "wall": [
    "siding",
    "#ebe4c4"
@@ -364,6 +363,10 @@
    "1": [
     "siding",
     "#dde0d4"
+   ],
+   "back": [
+    "siding",
+    "#e6e6e0"
    ]
   },
   "base": [
@@ -441,7 +444,8 @@
    "https://www.mapillary.com/app/?pKey=772466053411140",
    "https://www.mapillary.com/app/?pKey=890137301532499",
    "https://www.mapillary.com/app/?pKey=880362769187539",
-   "https://www.mapillary.com/app/?pKey=166072325452962"
+   "https://www.mapillary.com/app/?pKey=166072325452962",
+   "seen in the street and from the air, view of 2025"
   ],
   "door": "#2c2d30"
  },
@@ -450,10 +454,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=880362769187539",
    "https://www.mapillary.com/app/?pKey=890137301532499",
-   "https://www.mapillary.com/app/?pKey=772466053411140"
-  ],
-  "unverified": [
-   "back"
+   "https://www.mapillary.com/app/?pKey=772466053411140",
+   "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "brick",
@@ -654,7 +656,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=482260323007083",
    "https://www.mapillary.com/app/?pKey=772466053411140",
-   "https://www.mapillary.com/app/?pKey=876561503070440"
+   "https://www.mapillary.com/app/?pKey=876561503070440",
+   "seen in the street and from the air, view of 2025"
   ],
   "pilasters": [
    {
@@ -743,7 +746,8 @@
   ],
   "src": [
    "seen in the street, October 2026",
-   "https://www.mapillary.com/app/?pKey=482260323007083"
+   "https://www.mapillary.com/app/?pKey=482260323007083",
+   "seen in the street and from the air, view of 2025"
   ],
   "walls": {
    "front": [
@@ -1330,7 +1334,8 @@
    "https://www.mapillary.com/app/?pKey=1194746941038715",
    "https://www.mapillary.com/app/?pKey=3931971886884339",
    "https://www.mapillary.com/app/?pKey=373876224022209",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "frame": "#e6e8e6",
   "walls": {
@@ -1349,7 +1354,7 @@
    "#d2a94a"
   ],
   "trim": "#c19a42",
-  "roof": "#d9d8d3",
+  "roof": "#dededa",
   "floors": 1,
   "parapet": 1.4,
   "shops": [
@@ -1426,7 +1431,8 @@
    "https://www.mapillary.com/app/?pKey=907956776534913",
    "https://www.mapillary.com/app/?pKey=349857009891118",
    "https://www.mapillary.com/app/?pKey=256838006189205",
-   "https://www.mapillary.com/app/?pKey=308502044179165"
+   "https://www.mapillary.com/app/?pKey=308502044179165",
+   "seen in the street and from the air, view of 2025"
   ],
   "walls": {
    "front": [
@@ -1513,7 +1519,7 @@
    "#a99c88"
   ],
   "trim": "#d8d2c2",
-  "roof": "#41444a",
+  "roof": "#44474c",
   "floors": 2,
   "base_high": 4.0,
   "parapet": 0.8,
@@ -1651,7 +1657,8 @@
   "src": [
    "https://www.mapillary.com/app/?pKey=876561503070440",
    "https://www.mapillary.com/app/?pKey=482260323007083",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "pilasters": [
    {
@@ -1880,14 +1887,15 @@
    "https://www.mapillary.com/app/?pKey=880362769187539",
    "https://www.mapillary.com/app/?pKey=890137301532499",
    "https://www.mapillary.com/app/?pKey=876561503070440",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "brick",
    "#94523f"
   ],
   "trim": "#d6cdb6",
-  "roof": "#d7d7d7",
+  "roof": "#4a4c50",
   "floors": 2,
   "base_high": 4.4,
   "parapet": 0.8,
@@ -2122,9 +2130,13 @@
      [
       0.3,
       "door"
+     ],
+     [
+      0.6,
+      "sash"
      ]
     ],
-    "+": 2
+    "2": []
    }
   },
   "bands": [
@@ -2188,10 +2200,8 @@
    "NJDEP survey",
    "https://www.mapillary.com/app/?pKey=890137301532499",
    "https://www.mapillary.com/app/?pKey=1116438228767990",
-   "seen in the street, October 2026"
-  ],
-  "unverified": [
-   "back"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "brick",
@@ -2418,16 +2428,12 @@
   "frame": "#2a2c2e"
  },
  "1238417685": {
-  "unverified": [
-   "roof",
-   "back"
-  ],
   "wall": [
    "stucco",
    "#d8d2be"
   ],
   "trim": "#d8d2be",
-  "roof": "#45494f",
+  "roof": "#dededa",
   "floors": 1,
   "parapet": 1.0,
   "shops": [
@@ -2439,13 +2445,17 @@
     ],
     "head": 2.75,
     "sill": 0.35,
-    "frame": "#e3e3dc",
+    "frame": "#9b9d9c",
     "sign": {
      "color": "#8f2b2f",
      "high": 0.55,
      "from": 0.12,
      "to": 0.88
-    }
+    },
+    "base": [
+     "fieldstone",
+     "#5d534c"
+    ]
    },
    {
     "from": 0.2,
@@ -2455,13 +2465,17 @@
     ],
     "head": 2.75,
     "sill": 0.35,
-    "frame": "#e3e3dc",
+    "frame": "#9b9d9c",
     "sign": {
      "color": "#8f2b2f",
      "high": 0.55,
      "from": 0.12,
      "to": 0.88
-    }
+    },
+    "base": [
+     "fieldstone",
+     "#5d534c"
+    ]
    },
    {
     "from": 0.4,
@@ -2471,13 +2485,17 @@
     ],
     "head": 2.75,
     "sill": 0.35,
-    "frame": "#e3e3dc",
+    "frame": "#9b9d9c",
     "sign": {
      "color": "#8f2b2f",
      "high": 0.55,
      "from": 0.12,
      "to": 0.88
-    }
+    },
+    "base": [
+     "fieldstone",
+     "#5d534c"
+    ]
    },
    {
     "from": 0.6000000000000001,
@@ -2487,13 +2505,17 @@
     ],
     "head": 2.75,
     "sill": 0.35,
-    "frame": "#e3e3dc",
+    "frame": "#9b9d9c",
     "sign": {
      "color": "#33406b",
      "high": 0.55,
      "from": 0.12,
      "to": 0.88
-    }
+    },
+    "base": [
+     "fieldstone",
+     "#5d534c"
+    ]
    },
    {
     "from": 0.8,
@@ -2503,13 +2525,17 @@
     ],
     "head": 2.75,
     "sill": 0.35,
-    "frame": "#e3e3dc",
+    "frame": "#9b9d9c",
     "sign": {
      "color": "#2f4a40",
      "high": 0.55,
      "from": 0.12,
      "to": 0.88
-    }
+    },
+    "base": [
+     "fieldstone",
+     "#5d534c"
+    ]
    }
   ],
   "windows": {
@@ -2534,28 +2560,145 @@
   "src": [
    "https://www.mapillary.com/app/?pKey=1116438228767990",
    "https://www.mapillary.com/app/?pKey=763992980965830",
-   "https://www.mapillary.com/app/?pKey=2880683775539771"
+   "https://www.mapillary.com/app/?pKey=2880683775539771",
+   "seen in the street and from the air, view of 2025"
   ],
   "bands": [
    {
     "z": 3.52,
-    "color": "#2e2f31",
-    "high": 0.14,
-    "out": 0.12
+    "color": "#2f2826",
+    "high": 0.3,
+    "out": 0.22
+   }
+  ],
+  "walls": {
+   "back": [
+    "stucco",
+    "#e3e2dc"
+   ]
+  },
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0
+     ],
+     [
+      0.05000000000000002,
+      0
+     ],
+     [
+      0.05100000000000002,
+      0.225
+     ],
+     [
+      0.1,
+      0.225
+     ],
+     [
+      0.101,
+      0.45
+     ],
+     [
+      0.23900000000000002,
+      0.45
+     ],
+     [
+      0.24000000000000002,
+      0.225
+     ],
+     [
+      0.28900000000000003,
+      0.225
+     ],
+     [
+      0.29000000000000004,
+      0
+     ],
+     [
+      0.38,
+      0
+     ],
+     [
+      0.381,
+      0.4
+     ],
+     [
+      0.43,
+      0.4
+     ],
+     [
+      0.431,
+      0.8
+     ],
+     [
+      0.569,
+      0.8
+     ],
+     [
+      0.5700000000000001,
+      0.4
+     ],
+     [
+      0.619,
+      0.4
+     ],
+     [
+      0.62,
+      0
+     ],
+     [
+      0.71,
+      0
+     ],
+     [
+      0.711,
+      0.225
+     ],
+     [
+      0.76,
+      0.225
+     ],
+     [
+      0.7609999999999999,
+      0.45
+     ],
+     [
+      0.899,
+      0.45
+     ],
+     [
+      0.8999999999999999,
+      0.225
+     ],
+     [
+      0.949,
+      0.225
+     ],
+     [
+      0.95,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
    }
   ]
  },
  "1238417723": {
   "src": [
    "NJDEP survey",
-   "https://www.mapillary.com/app/?pKey=559282195040991"
+   "https://www.mapillary.com/app/?pKey=559282195040991",
+   "seen in the street and from the air, view of 2025"
   ],
   "unverified": [
-   "trim",
-   "roof",
    "levels",
-   "shops",
-   "right"
+   "right",
+   "the",
+   "signs"
   ],
   "wall": [
    "brick",
@@ -2586,34 +2729,60 @@
    "back": [
     "brick",
     "#8a4e40"
+   ],
+   "front.1": [
+    "limestone",
+    "#e4e2da"
    ]
   },
   "shops": [
    {
-    "to": 0.76,
+    "to": 0.34,
     "doors": [
-     0.5
+     0.7
     ],
-    "recess": 0.8,
+    "head": 3.1,
     "transom": 0.5,
-    "head": 2.9,
-    "sign": {
-     "color": "#40525c",
-     "high": 0.65
-    },
-    "awning": {
-     "color": "#5e2831",
-     "high": 0.8,
-     "deep": 1.0
-    }
+    "frame": "#1f2022",
+    "wall": [
+     "limestone",
+     "#e4e2da"
+    ],
+    "base": [
+     "limestone",
+     "#e4e2da"
+    ]
    },
    {
-    "from": 0.76,
+    "from": 0.36,
+    "to": 0.74,
+    "doors": [],
+    "head": 3.1,
+    "sill": 0.45,
+    "pane": 2.2,
+    "frame": "#1f2022",
+    "wall": [
+     "limestone",
+     "#e4e2da"
+    ],
+    "base": [
+     "limestone",
+     "#e4e2da"
+    ]
+   },
+   {
+    "from": 0.78,
+    "to": 0.97,
     "doors": [],
     "stairs": [
      0.5
     ],
-    "head": 2.6
+    "closed": true,
+    "head": 2.7,
+    "wall": [
+     "limestone",
+     "#e4e2da"
+    ]
    }
   ],
   "windows": {
@@ -2720,21 +2889,37 @@
     "z": 11.9
    }
   ],
-  "frame": "#e6e6e0"
+  "frame": "#e6e6e0",
+  "door": "#1f2022",
+  "pilasters": [
+   {
+    "at": [
+     0.02,
+     0.35,
+     0.76,
+     0.98
+    ],
+    "wide": 0.45,
+    "out": 0.14,
+    "to": 3.95,
+    "wall": [
+     "limestone",
+     "#e4e2da"
+    ],
+    "flutes": 3
+   }
+  ]
  },
  "1206976363": {
   "unverified": [
-   "roof",
-   "windows.back",
-   "windows.right",
-   "walls.right"
+   "windows.back"
   ],
   "wall": [
    "brick",
    "#87402f"
   ],
   "trim": "#53606b",
-  "roof": "#40454c",
+  "roof": "#dededa",
   "floors": 3,
   "base_high": 4.1,
   "parapet": 0.6,
@@ -2839,7 +3024,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "bays": [
    {
@@ -2887,21 +3073,24 @@
     "deep": 1.0,
     "color": "#e9e8e2"
    }
-  ]
+  ],
+  "walls": {
+   "right": [
+    "stucco",
+    "#8d7f70"
+   ]
+  }
  },
  "1238417690": {
   "unverified": [
-   "roof",
-   "windows.left",
-   "windows.back",
-   "windows.right"
+   "windows.left"
   ],
   "wall": [
    "stucco",
    "#bab9b3"
   ],
   "trim": "#e6e3d9",
-  "roof": "#8d8a84",
+  "roof": "#dededa",
   "floors": 3,
   "base_high": 3.8,
   "parapet": 0.5,
@@ -2980,7 +3169,27 @@
     "1": [],
     "+": 3
    },
-   "right": [],
+   "right": {
+    "1": [],
+    "+": [
+     [
+      0.12,
+      "small"
+     ],
+     [
+      0.28,
+      "small"
+     ],
+     [
+      0.44,
+      "small"
+     ],
+     [
+      0.6,
+      "small"
+     ]
+    ]
+   },
    "back": {
     "1": [
      [
@@ -2998,7 +3207,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "pilasters": [
    {
@@ -3041,7 +3251,6 @@
  },
  "1238417691": {
   "unverified": [
-   "roof",
    "windows.back"
   ],
   "wall": [
@@ -3049,7 +3258,7 @@
    "#505458"
   ],
   "trim": "#44484b",
-  "roof": "#828085",
+  "roof": "#d3d2cf",
   "floors": 1,
   "parapet": 0.8,
   "shops": [
@@ -3100,7 +3309,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "bands": [
    {
@@ -3125,7 +3335,6 @@
  },
  "1238417692": {
   "unverified": [
-   "roof",
    "windows.back"
   ],
   "wall": [
@@ -3133,7 +3342,7 @@
    "#b56e5e"
   ],
   "trim": "#dedbd0",
-  "roof": "#6f83a3",
+  "roof": "#cfcfcb",
   "floors": 2,
   "base_high": 4.4,
   "parapet": 0.5,
@@ -3193,7 +3402,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "walls": {
    "front.1": [
@@ -3204,11 +3414,7 @@
  },
  "1238417693": {
   "unverified": [
-   "roof",
-   "windows.right",
-   "windows.back",
-   "door",
-   "walls.right"
+   "windows.back"
   ],
   "wall": [
    "brick",
@@ -3339,7 +3545,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "door": "#ece9e0",
   "frame": "#3b332b",
@@ -3347,11 +3554,10 @@
   "sill": "#cbc3b2",
   "bands": [
    {
-    "z": 10.0,
-    "color": "#92744f",
-    "high": 0.18,
+    "z": 9.65,
+    "color": "#4a3428",
+    "high": 0.65,
     "out": 0.05,
-    "mat": "brick",
     "body": 1
    }
   ],
@@ -3359,8 +3565,37 @@
    "front.1": [
     "stucco",
     "#e2d8bf"
+   ],
+   "left": [
+    "brick",
+    "#6d352c"
+   ],
+   "right": [
+    "brick",
+    "#6d352c"
    ]
-  }
+  },
+  "pilasters": [
+   {
+    "at": [
+     0.08,
+     0.248,
+     0.416,
+     0.584,
+     0.752,
+     0.92
+    ],
+    "wide": 0.5,
+    "out": 0.08,
+    "from": 9.72,
+    "to": 10.22,
+    "wall": [
+     "stucco",
+     "#b5654a"
+    ],
+    "body": 1
+   }
+  ]
  },
  "1238417694": {
   "unverified": [
@@ -3428,7 +3663,8 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, view of 2025"
   ],
   "walls": {
    "front.1": [
@@ -3452,14 +3688,15 @@
  "1238417695": {
   "src": [
    "seen in the street, October 2026",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "brick",
    "#7b4137"
   ],
   "trim": "#eceae3",
-  "roof": "#64656a",
+  "roof": "#3a3c40",
   "floors": 2,
   "base_high": 4.5,
   "parapet": 0.5,

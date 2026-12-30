@@ -10,7 +10,7 @@
   "sill": "#c9b48e",
   "frame": "#e8e5dc",
   "door": "#332c28",
-  "heads": "brick",
+  "heads": "none",
   "base": [
    "brick",
    "#a88c66"
