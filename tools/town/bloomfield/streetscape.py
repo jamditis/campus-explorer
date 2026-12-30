@@ -372,6 +372,8 @@ def build(m, p, streets):
             continue  # their masts stand where they were seen
         if math.dist(to, broadstreet.JUNCTION) < 15:
             continue  # its masts are known (broadstreet.py)
+        if math.dist(foot, streetpark.MAST[0]) < 3:
+            continue
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
