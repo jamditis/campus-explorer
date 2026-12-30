@@ -19,6 +19,7 @@ from pathlib import Path
 
 import byhand
 import cuttings
+import dips
 import facade
 import fronts
 import frontwalks
@@ -71,6 +72,8 @@ class Plan:
         self.fronts = []  # outlines of their porches and bays
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
+        self.net = None  # the ground as drawn (`dips.Net`)
+        self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props of a place with a streetscape.py
 
     def z(self, x, y):
@@ -82,6 +85,10 @@ class Plan:
         low = g[j][i] * (1 - a) + g[j][i + 1] * a
         z = low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
         return self.level(x, y, z) if self.level else z
+
+    def top(self, x, y):
+        """The height of the walks and lawns: `z`, and lower where the kerb goes down."""
+        return self.z(x, y) - (self.dip(x, y) if self.dip else 0.0)
 
     def up(self, x, y):
         """The ground's normal."""
@@ -96,8 +103,9 @@ class Plan:
         return unary_union(all_)
 
 
-def lay(m, face, mat, z, up=None):
-    """A face of the net as triangles on its heights. Returns the point that gives its cell."""
+def lay(m, face, mat, z, up=None, net=None):
+    """A face of the net as triangles on its heights. Returns the point that gives its cell. `net`:
+    a list that takes the triangles."""
     pts, idx, k = [], [], {}
     for t in cdt(face):
         f = []
@@ -109,6 +117,8 @@ def lay(m, face, mat, z, up=None):
             f.append(k[q])
         idx.append(f)
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
+    if net is not None:
+        net += [[pts[i] for i in f] for f in idx]
     return pts[idx[0][0]] if idx else None
 
 
@@ -155,26 +165,36 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
+    lower = unary_union([d[k] for k in low]).buffer(0.01)
+    if hasattr(p.own, "streetscape"):
+        yards = d["yard"] | d["lot"]
+        p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB)
+    creases = [*p.dip.lines()] if p.dip else []
+
+    def sunk(x, y):
+        return p.z(x, y) - KERB
+
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
-        side, whose, plan = {}, {}, box(p.x0, p.y0, p.x1, p.y1)
-        for f, name in faces_of(shapes, p.window.bounds, CELL):
+        side, whose, net = {}, {}, []
+        plan = box(p.x0, p.y0, p.x1, p.y1)
+        for f, name in faces_of(shapes, p.window.bounds, CELL, creases):
             if name == "hole":
                 continue
             if name is None:  # past the plan's edge a walk or a street goes on over the grass
                 name = "yard" if plan.contains(f.representative_point()) else "lawn"
-            drop = KERB if name in low else 0.0
-            at = lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
+            level = sunk if name in low else p.top
+            at = lay(m, f, look[name], level, p.up, net)
             for a, b in edges(f):
                 side[(a, b)] = name in low
                 if square and at and a != b:
-                    whose[(a, b)] = (at[0] // square, at[1] // square), at, drop, look[name]
-        for (a, b), (own, at, drop, mat) in whose.items():
+                    whose[(a, b)] = (at[0] // square, at[1] // square), at, level, look[name]
+        for (a, b), (own, at, level, mat) in whose.items():
             if whose.get((b, a), (own,))[0] != own:
-                apron(m, a, b, lambda x, y, drop=drop: p.z(x, y) - drop, mat, at)
-        lower = unary_union([d[k] for k in low]).buffer(0.01)
+                apron(m, a, b, level, mat, at)
         inside = p.window.buffer(-0.1)
         shapely.prepare(lower)
         p.sunk = lower, KERB
+        p.net = dips.Net(net)
 
         def ends(a, b):
             """Whether the roadway ends at an edge that has only a sliver beside it."""
@@ -186,8 +206,8 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
             other = side.get((b, a))
             # the kerb looks at the roadway, on the left
             if is_low and (other is False or (other is None and ends(a, b))):
-                za, zb = p.z(*a), p.z(*b)
-                m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
+                foot = [(*a, sunk(*a)), (*b, sunk(*b))]
+                m.poly([foot[0], (*a, p.top(*a)), (*b, p.top(*b)), foot[1]], GROUND["kerb"])
 
 
 def decks(m, p, streets, ways):
