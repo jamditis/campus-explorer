@@ -281,7 +281,8 @@ DRESS = {"glass": ("glass", "glass", "#3c4850"), "dark": ("metal", "trim_2b2f33"
          "stone": ("concrete", "wall_ded8ca", "#ded8ca"),
          "tan": ("concrete", "wall_b99c72", "#b99c72"),
          "light": ("concrete", "wall_dbc8a4", "#dbc8a4"),
-         "brick": looks.material("brick", "#cda171"), "door": ("", "trim_4a4d50", "#4a4d50"),
+         "brick": looks.material("brick", "#cda171"), "footing": looks.material("brick", "#a58564"),
+         "door": ("", "trim_4a4d50", "#4a4d50"),
          "reddoor": ("", "trim_a3262b", "#a3262b"), "green": ("metal", "trim_2f5a43", "#2f5a43"),
          "yellow": ("", "trim_d8b12c", "#d8b12c"),
          "gold": ("", "trim_e0a53a", "#e0a53a")}  # fmt: skip
@@ -380,16 +381,19 @@ def southcurve(m, p, low):
         if i in (1, 2, 0):
             glazed(w, 0.05, w.len - 0.05, low + 0.1, low + 16.9, max(3, round(w.len / 1.2)), 12,
                    "alu", 0.04, (2, 5, 8, 11))  # fmt: skip
+        w.slab(0, w.len, low - 0.4, low + 1.0, 0.12, "footing")
     w = wall(m, GLASS[1], GLASS[2])
-    panel(w, 0.6, w.len - 0.4, low + 0.4, low + 3.1, ("BLOOMFIELD", "HIGH SCHOOL"), "red")
+    panel(w, 0.6, w.len - 0.4, low + 1.05, low + 3.6, ("BLOOMFIELD", "HIGH SCHOOL"), "red")
     tiger(m, (26.6, 292.2), p.z(26.6, 292.2))
 
 
 def tiger(m, c, z):
-    """The school's tiger on its block of stone, as plain masses."""
+    """The school's tiger of dark striped bronze on a low wall of rough stone, as plain masses."""
     u, v = (0.0, -1.0), (1.0, 0.0)
-    fur, dark = ("", "trim_c9782e", "#c9782e"), ("", "trim_2a2320", "#2a2320")
-    m.box(c, u, (1.05, 0.5), z - 0.2, z + 0.9, DRESS["stone"])
+    fur, dark = ("metal", "trim_8a5a34", "#8a5a34"), ("", "trim_2a2320", "#2a2320")
+    rough = looks.material("limestone", "#8d8a84")
+    m.box(c, u, (1.9, 0.5), z - 0.2, z + 0.82, rough)
+    m.box(c, u, (1.96, 0.56), z + 0.82, z + 0.9, DRESS["stone"], True)
     at = lambda s, t: (c[0] + u[0] * s + v[0] * t, c[1] + u[1] * s + v[1] * t)  # noqa: E731
     for s, t in ((0.55, 0.16), (0.55, -0.16), (-0.5, 0.16), (-0.5, -0.16)):
         rod(m, (*at(s, t), z + 0.9), (*at(s - 0.05, t), z + 1.45), 0.08, fur)
@@ -556,8 +560,8 @@ def green():
 
 def plaza():
     """The paving of the forecourt, and the strip from the curve to the curb."""
-    before = Polygon([(10, 300), (20, 298), (26, 290), (28, 270), (27, 247), (30.6, 247),
-                      (34.6, 262),
+    before = Polygon([(10, 300), (17, 296), (19, 288), (22, 270), (25.6, 248), (27, 247),
+                      (30.6, 247), (34.6, 262),
                       (35.6, 280), (34.0, 296), (36, 317), (40.6, 350),
                       (34, 359), (16, 356)])  # fmt: skip
     return before.union(WALK).difference(green()).difference(footprint().buffer(0.1))
@@ -583,6 +587,7 @@ def forecourt(m, p):
     forms.turned(m, POLE, [(0.0, top), (0.12, top + 0.13), (0.0, top + 0.26)], DRESS["gold"], 8)
     civic.flag(m, POLE, top - 0.2, 0.9)
     long_board(m, p, (28.6, 309.0), 5.4, ("BLOOMFIELD HIGH SCHOOL",))
+    pier_sign(m, p)
     corner_sign(m, p)
     for c in ((22.4, 337.0), (22.6, 341.0), (22.0, 314.4)):
         table(m, p, c, RED)
@@ -611,6 +616,10 @@ def seat(m, p, c, u):
     m.box(c, u, (0.9, 0.22), z + 0.42, z + 0.46, RED, True)
     back = (c[0] + n[0] * 0.24, c[1] + n[1] * 0.24)
     m.box(back, u, (0.9, 0.02), z + 0.55, z + 0.9, RED, True)
+    for a, b in ((-1, 1), (1, -1)):  # the words cut in its back
+        ends = ((back[0] + u[0] * k * 0.9, back[1] + u[1] * k * 0.9) for k in (a, b))
+        w = wall(m, *ends)
+        letters.write(w, "CLASS OF 2020", 0.13, w.len / 2, z + 0.64, "shade", 0.025)
     for s in (-0.8, 0.8):
         q = (c[0] + u[0] * s, c[1] + u[1] * s)
         m.box(q, n, (0.24, 0.025), z, z + 0.42, INK)
@@ -628,7 +637,25 @@ def long_board(m, p, c, wide, lines):
     for i, j in ((a, b), (b, a)):
         w = wall(m, i, j)
         w.slab(0, w.len, z + 0.5, z + 1.45, 0.04, "red")
-        letters.write(w, lines[0], 0.27, w.len / 2, z + 0.8, "white", 0.05)
+        letters.write(w, lines[0], 0.225, w.len / 2, z + 0.8, "white", 0.05)
+
+
+def pier_sign(m, p):
+    """Before the long board: a low grey-green board with raised letters between two brick piers."""
+    c, u = (30.4, 308.8), (0.11, 0.994)
+    z, brick = p.z(*c), looks.material("brick", "#8a5546")
+    for k in (-1.9, 1.9):
+        q = (c[0] + u[0] * k, c[1] + u[1] * k)
+        m.box(q, u, (0.28, 0.28), z - 0.2, z + 1.35, brick)
+        m.box(q, u, (0.33, 0.33), z + 1.35, z + 1.43, DRESS["stone"], True)
+    m.box(c, u, (1.62, 0.06), z + 0.55, z + 1.15, ("metal", "trim_7f8f85", "#7f8f85"), True)
+    for k in (-1, 1):
+        ends = ((c[0] + u[0] * k * v, c[1] + u[1] * k * v) for v in (-1.6, 1.6))
+        w = wall(m, *ends)
+        letters.write(w, "BLOOMFIELD HIGH SCHOOL", 0.14, 1.6, z + 0.79, "stone", 0.08)
+    spots = [(c[0] + 0.7 * s + u[0] * 0.3 * k, c[1] + u[1] * 0.3 * k)
+             for s in (-1, 1) for k in range(-5, 6)]  # fmt: skip
+    garden.flowers(m, spots, p.z, [REDS, WHITE], 0.13)
 
 
 def corner_sign(m, p):
