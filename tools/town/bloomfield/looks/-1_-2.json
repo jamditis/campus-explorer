@@ -697,7 +697,8 @@
     "wall": [
      "fieldstone",
      "#6e655d"
-    ]
+    ],
+    "from": -0.25
    }
   ],
   "casing": "#e8e8e4",

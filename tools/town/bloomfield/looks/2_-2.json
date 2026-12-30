@@ -1267,7 +1267,6 @@
     "posts": "square",
     "at": 0.3,
     "roof": "hip",
-    "steps": 0.78,
     "flight": 1.6,
     "colors": {
      "steps": [
@@ -1971,7 +1970,6 @@
     "posts": "turned",
     "at": 0.47,
     "roof": "shed",
-    "steps": 0.85,
     "flight": 1.6,
     "colors": {
      "steps": [
@@ -2919,8 +2917,7 @@
       "#9a9a97"
      ],
      "roof": "#9b9d9d"
-    },
-    "steps": 0.8
+    }
    }
   ],
   "storeys": 2,

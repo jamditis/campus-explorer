@@ -1258,8 +1258,7 @@
       "boards",
       "#7a6550"
      ]
-    },
-    "steps": 0.35
+    }
    }
   ],
   "panes": [
@@ -1743,8 +1742,10 @@
  },
  "1202455640": {
   "unverified": [
+   "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "the places of the front's windows"
   ],
   "wall": [
    "brick",

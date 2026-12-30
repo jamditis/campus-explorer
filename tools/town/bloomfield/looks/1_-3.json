@@ -946,7 +946,6 @@
     "roof": "shed",
     "posts": "round",
     "rail": false,
-    "steps": 0.85,
     "colors": {
      "steps": [
       "brick",
@@ -4543,7 +4542,8 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, view of 2025"
-  ]
+  ],
+  "base_high": 0.15
  },
  "1289132291": {
   "unverified": [

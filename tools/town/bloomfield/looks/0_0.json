@@ -823,17 +823,14 @@
  "1202455754": {
   "unverified": [
    "trim",
-   "chimneys",
-   "dormers.left",
-   "dormers.right",
    "windows.left",
    "windows.right",
    "windows.back"
   ],
   "front": "s",
   "wall": [
-   "shingles",
-   "#54575a"
+   "siding",
+   "#2d3850"
   ],
   "walls": {
    "1": [
@@ -843,7 +840,7 @@
   },
   "trim": "#f0eee6",
   "door": "#96562f",
-  "roof": "#54575a",
+  "roof": "#505c69",
   "panes": [
    1,
    1,
@@ -854,21 +851,12 @@
   "parts": [
    [
     0,
-    12,
+    12.3,
     0,
     13.5,
-    "mansard",
-    3.9,
-    3.0
-   ],
-   [
-    0.9,
-    11.1,
-    0.9,
-    12.6,
-    "flat",
-    6.8,
-    0
+    "hip",
+    6.3,
+    0.62
    ]
   ],
   "chimneys": [],
@@ -898,19 +886,38 @@
       }
      ]
     ],
-    "2": []
+    "2": [
+     [
+      0.23,
+      "pair",
+      {
+       "w": 2.0,
+       "h": 1.9,
+       "sill": 0.5
+      }
+     ],
+     [
+      0.77,
+      "pair",
+      {
+       "w": 2.0,
+       "h": 1.9,
+       "sill": 0.5
+      }
+     ]
+    ]
    },
    "left": {
     "1": 3,
-    "2": []
+    "2": 2
    },
    "right": {
     "1": 3,
-    "2": []
+    "2": 1
    },
    "back": {
     "1": 3,
-    "2": []
+    "2": 3
    }
   },
   "porches": [
@@ -929,78 +936,12 @@
     }
    }
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.23,
-    "wide": 3.0,
-    "high": 2.3,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 3,
-    "colors": {
-     "wall": [
-      "siding",
-      "#e9e6de"
-     ]
-    }
-   },
-   {
-    "side": "front",
-    "at": 0.77,
-    "wide": 3.0,
-    "high": 2.3,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 3,
-    "colors": {
-     "wall": [
-      "siding",
-      "#e9e6de"
-     ]
-    }
-   },
-   {
-    "side": "left",
-    "at": 0.25,
-    "wide": 2.0,
-    "high": 2.2,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "left",
-    "at": 0.72,
-    "wide": 2.0,
-    "high": 2.2,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.25,
-    "wide": 2.0,
-    "high": 2.2,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 1
-   },
-   {
-    "side": "right",
-    "at": 0.72,
-    "wide": 2.0,
-    "high": 2.2,
-    "back": 0.2,
-    "roof": "shed",
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289161163": {
