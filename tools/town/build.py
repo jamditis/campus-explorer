@@ -64,6 +64,7 @@ class Plan:
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
         self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
         self.fronts = []  # outlines of their porches and bays
+        self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.props = None  # props.Props of a place with a streetscape.py
 
     def z(self, x, y):
@@ -118,6 +119,7 @@ def ground(m, p, holes, hidden, hand=()):
     if hasattr(p.own, "green"):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
+    p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -132,8 +134,20 @@ def ground(m, p, holes, hidden, hand=()):
             lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
             for a, b in edges(f):
                 side[(a, b)] = name in low
+        lower = unary_union([d[k] for k in low]).buffer(0.01)
+        inside = p.window.buffer(-0.1)
+        shapely.prepare(lower)
+
+        def ends(a, b):
+            """Whether the roadway ends at an edge that has only a sliver beside it."""
+            u = 0.04 / (math.dist(a, b) or 1.0)
+            c = Point((a[0] + b[0]) / 2 + (b[1] - a[1]) * u, (a[1] + b[1]) / 2 - (b[0] - a[0]) * u)
+            return inside.contains(c) and not lower.contains(c)
+
         for (a, b), is_low in side.items():
-            if is_low and side.get((b, a)) is False:  # the kerb looks at the roadway, on the left
+            other = side.get((b, a))
+            # the kerb looks at the roadway, on the left
+            if is_low and (other is False or (other is None and ends(a, b))):
                 za, zb = p.z(*a), p.z(*b)
                 m.poly([(*a, za - KERB), (*a, za), (*b, zb), (*b, zb - KERB)], GROUND["kerb"])
 

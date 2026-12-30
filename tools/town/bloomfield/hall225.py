@@ -4,7 +4,9 @@ glass between brick piers.
 
 The outline and the top are the plan's (2023 scan). The east side is measured on a photograph of
 https://inside.montclair.edu/campus-life-and-recreation/residence-life/residence-halls, its camera
-fitted to the wings' corners. UNVERIFIED: the depth of the lobby, all other sides and the roof.
+fitted to the wings' corners. The front to Liberty Street and the paint of the west side are from a
+photograph by the university (autumn 2025). UNVERIFIED: the depth of the lobby, the north side, the
+windows of the west side and the roof.
 """
 
 import garden
@@ -21,14 +23,17 @@ from techcenter import GLASS
 ID = "786603378"
 BRICK = material("brick", "#a9503f")
 PIER = material("brick", "#8c4a3c")
+OLD, PAINT = material("brick", "#927d73"), material("brick", "#d8694c")
 STONE = ("square_block", "wall_cbc3b1", "#cbc3b1")
 CREAM = material("stucco", "#dccda5")
+LIME = ("limestone", "wall_d3cbbb", "#d3cbbb")
 WHITE = ("plaster", "trim_d5d6c8", "#d5d6c8")
 GREEN = ("metal", "trim_24463d", "#24463d")
 ROOF = ("concrete", "roof_929195", "#929195")
 STEEL = ("metal", "trim_9aa2a2", "#9aa2a2")
-MATS = {"wall": BRICK, "pier": PIER, "stone": STONE, "cream": CREAM, "trim": WHITE, "glass": GLASS,
-        "frame": GREEN, "steel": STEEL}  # fmt: skip
+MATS = {"wall": BRICK, "pier": PIER, "old": OLD, "paint": PAINT, "lime": LIME, "stone": STONE,
+        "cream": CREAM, "trim": WHITE, "glass": GLASS, "frame": GREEN, "steel": STEEL,
+        "iron": ("metal", "trim_262624", "#262624")}  # fmt: skip
 LOW, TOP, DECK = 38.6, 55.26, 54.5
 WINDOWS = [(42.15, 44.0), (45.1, 46.7), (48.05, 49.7), (51.05, 52.65)]  # foot and head, each floor
 BANDS = (44.41, 53.2)
@@ -43,8 +48,8 @@ EAST = [(0.0, 0.0), (SOUTH, 0.0), (SOUTH, BAY), (STONES[0], BAY), (STONES[0], BA
 MIDDLE, HALF = 18.2, 7.1  # of the lobby
 PANES = [(-6.6, -5.75), (-5.15, -4.35), (-3.75, -2.95), (-2.3, -1.5), (-0.98, 0.98), (1.5, 2.3),
          (2.95, 3.75), (4.35, 5.15), (5.75, 6.6)]  # fmt: skip
-STREET = [2.2, 5.0, 7.79, 10.58, 13.38]  # the windows toward Liberty Street, from the west
-ENTRY = 0.95  # half the width of the door under the middle ones, on the path's line in the aerial
+STREET = [2.45, 6.1, 9.5, 13.1]  # the windows toward Liberty Street, from the west
+DOOR, ENTRY = 7.79, 1.15  # the door between them, on the path's line in the aerial; half its width
 FLOOR, SILL, HEAD, CROWN = 40.0, 40.75, 44.1, 44.75
 
 
@@ -100,11 +105,12 @@ def window(w, s, z0, z1, wide, out=0.0, pair=True, grille=True):
 def wall(f, a, b, mat, top, columns=(), wide=1.85, floors=WINDOWS, bands=BANDS, crown=0.18,
          door=None):  # fmt: skip
     """A wall from a to b with the same windows on `floors` in every column; the lowest floor has
-    none over the `door`."""
+    only those far from the `door`."""
     w = Wall(f.m, f.at(*a), f.at(*b), MATS)
     z = LOW
     for k, (z0, z1) in enumerate(floors if columns else []):
-        holes = [(s - wide / 2, s + wide / 2) for s in columns if k or s != door]
+        here = [s for s in columns if k or door is None or abs(s - door) > 3]
+        holes = [(s - wide / 2, s + wide / 2) for s in here]
         w.flat(0, w.len, z, z0, mat)
         s = 0.0
         for s0, s1 in holes:
@@ -206,22 +212,45 @@ def building(m):
         for a, b in zip(WEST, WEST[1:], strict=False):
             length = Polygon([f.at(*a), f.at(*b), f.at(*b)]).length / 2
             if length > 0.1:
-                south = a[0] == b[0] == 0.0
-                columns = STREET if south else spread(length) if length > 4 else ()
-                wall(f, a, b, "wall", TOP, columns, door=STREET[2] if south else None)
+                if a[0] or b[0]:  # the front to the street is known
+                    mat = "paint" if a[1] > 0 and b[1] > 0 else "wall"
+                    wall(f, a, b, mat, TOP, spread(length) if length > 4 else ())
         f.flats([(0, SOUTH, 0, 15.5), (NORTH, 36.7, 0, 15.5), (SOUTH, NORTH, BAY, 12.55)], DECK,
                 ROOF)  # fmt: skip
         for s0, s1, d0, d1, top in ((11.8, 14.6, 6.4, 8.2, 56.0), (17.5, 19.2, 4.0, 9.5, 55.9),
                                     (22.0, 23.5, 8.0, 10.0, 55.6), (4.0, 6.0, 9.0, 12.0, 55.5),
                                     (30.0, 31.4, 4.0, 5.5, 55.7)):  # fmt: skip
             f.solid(s0, s1, d0, d1, DECK, top, UNIT)
-        # the door to Liberty Street
-        deep = WEST[-2][1] - STREET[2]
-        door = Wall(m, f.at(-0.03, deep + ENTRY), f.at(-0.03, deep - ENTRY), MATS)
-        door.flat(0, door.len, LOW, 42.2, "frame")
-        for s in (ENTRY - 0.42, ENTRY + 0.42):
-            door.flat(s - 0.34, s + 0.34, 40.2, 42.05, "glass", 0.02)
-        door.slab(-0.3, door.len + 0.3, 42.2, 42.42, 1.2, "steel")
+    liberty(f)
+
+
+def liberty(f):
+    """The front to Liberty Street: old brown brick, and a black door in a tall stone frame."""
+    w = wall(f, WEST[-2], WEST[-1], "old", TOP, STREET, door=DOOR)
+    for s in (STREET[0], STREET[-1]):  # the stone heads of the lowest windows
+        w.slab(s - 1.12, s + 1.12, 44.02, 44.28, 0.07, "lime")
+    a, b, low = DOOR - ENTRY, DOOR + ENTRY, 39.6
+    w.flat(a, b, low, 42.6, "frame", 0.03)
+    for s in (DOOR - 0.45, DOOR + 0.45):
+        w.slab(s - 0.4, s + 0.4, low, 41.95, 0.06, "iron")
+        w.flat(s - 0.28, s + 0.28, 40.1, 41.8, "glass", 0.065)
+    for s0, s1 in ((a, a + 0.22), (b - 0.22, b)):
+        w.flat(s0 + 0.04, s1 - 0.02, 40.1, 41.95, "glass", 0.035)
+    w.flat(a, b, 42.0, 42.6, "iron", 0.05)
+    write(w, "225", 0.26, DOOR, 42.16, "trim", 0.07)
+    for s0, s1 in ((a - 0.55, a), (b, b + 0.55)):  # the posts of the frame and their heads
+        w.slab(s0, s1, low - 0.6, 43.35, 0.2, "lime")
+        w.slab(s0 - 0.05, s1 + 0.05, low - 0.6, low + 0.35, 0.26, "lime")
+        w.slab(s0 + 0.08, s1 - 0.08, 43.35, 43.75, 0.22, "lime")
+        w.slab(s0 + 0.02, s1 - 0.02, 43.75, 43.85, 0.27, "lime")
+        w.slab((s0 + s1) / 2 - 0.08, (s0 + s1) / 2 + 0.08, 41.5, 41.95, 0.36, "iron", back=0.2)
+    w.slab(a, b, 42.6, 43.2, 0.16, "lime")
+    w.slab(a - 0.6, b + 0.6, 43.2, 43.35, 0.28, "lime")
+    w.slab(DOOR - 0.4, DOOR + 0.4, 43.35, 43.95, 0.22, "lime")
+    # the low brick walls before the front
+    for s0, s1 in ((0.2, a - 0.9), (b + 0.9, w.len - 0.2)):
+        w.slab(s0, s1, LOW, 40.1, 2.0, "old", back=1.7)
+        w.slab(s0 - 0.05, s1 + 0.05, 40.1, 40.2, 2.05, "lime", back=1.65)
 
 
 def yard(m, ground):

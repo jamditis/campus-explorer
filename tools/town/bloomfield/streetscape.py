@@ -106,6 +106,7 @@ def build(m, p, streets):
         ("corner signs", s.corner_signs),
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
+        ("spots kept free", s.fronts),
         ("young trees", lambda: s.trees(YOUNG)),
         ("poles", s.poles),
         ("parkway lamps", s.parkway),
@@ -121,5 +122,6 @@ def build(m, p, streets):
     ):
         count[name] = rule()
     count["yellow curb"] = s.paint(m, ("asphalt", "painted_street", mesh.ROAD["yellow"]))
+    count["crossing plates"] = s.plates(m, ("concrete", "tactile_plate", "#8a3a2c"))
     s.string(m, props.kinds()["utility_pole"]["wires"], ("metal", "wire", "#25272a"))
     return count, len(x.rows)

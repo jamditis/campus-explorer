@@ -28,7 +28,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
-     225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
+     225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
      (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
@@ -36,7 +36,9 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
      1 Park Place with the college's sign, 23 Park Place with its court, 12, 19, 21, 23 and 25 Austin Place (`hand/seibert.py`,
-     `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
+     `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`),
+     61, 68, 73 and 74 Oakland Avenue, 53, 59 and 61 Fremont Street, 185 and 229 Liberty Street
+     (`hand/oakland61.py` and so on; `woodhouse.py` has what such houses share), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
      `jarvie.py`, `richards.py`:
      the sides that photographs show; the others are guesses). Parts for more such houses (walls
      with arched windows and shutters, porches, steps, round roofs): `houseparts.py`. The other churches: `landmarks.py`.
