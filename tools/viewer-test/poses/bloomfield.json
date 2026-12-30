@@ -162,5 +162,6 @@
  {"name": "avenue_648", "away": "bloomfield", "mode": "walk", "ground": [-160, 7145], "camera": [-160, 1.7, 7145], "target": [-168, 4, 7154]},
  {"name": "park_avenue_brick", "away": "bloomfield", "mode": "walk", "ground": [-136.5, 6791.2], "camera": [-136.5, 1.7, 6791.2], "target": [-132.4, 4, 6768.8]},
  {"name": "sixpoints_wall", "away": "bloomfield", "mode": "walk", "ground": [-27, 7408], "camera": [-27, 1.65, 7408], "target": [-28.4, 2.5, 7415.2], "fov": 75},
- {"name": "hedge_walk", "away": "bloomfield", "mode": "walk", "ground": [-497.5, 7055.5], "camera": [-497.5, 1.65, 7055.5], "target": [-507, 1, 7059], "fov": 75}
+ {"name": "hedge_walk", "away": "bloomfield", "mode": "walk", "ground": [-497.5, 7055.5], "camera": [-497.5, 1.65, 7055.5], "target": [-507, 1, 7059], "fov": 75},
+ {"name": "pink_house", "away": "bloomfield", "mode": "walk", "ground": [135.0, 6681.9], "camera": [135.0, 1.65, 6681.9], "target": [136.1, 4, 6646.9], "fov": 80}
 ]
