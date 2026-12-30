@@ -3,12 +3,13 @@
 import { Document, NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { meshopt } from '@gltf-transform/functions';
-import { MeshoptEncoder } from 'meshoptimizer';
+import { MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 const [raw, out] = process.argv.slice(2);
-await MeshoptEncoder.ready;
+await MeshoptEncoder.ready; await MeshoptSimplifier.ready;
+const SHADE = 0.3, SHADE_OFF = 0.02; // the share of the triangles that throws the shadow, and how far off it may be, as a share of the height
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.encoder': MeshoptEncoder });
 mkdirSync(out, { recursive: true });
 for (const file of readdirSync(raw).filter(f => f.endsWith('.json')).sort()) {
@@ -29,6 +30,10 @@ for (const file of readdirSync(raw).filter(f => f.endsWith('.json')).sort()) {
     track(nodes[0], 'translation', 'VEC3', c.hips); bones.forEach((b, i) => track(nodes[i], 'rotation', 'VEC4', c.turns[b.name]));
   }
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 13, quantizeNormal: 8, quantizeColor: 8, quantizeWeight: 8 }));
+  // the same points in fewer triangles: what the viewer draws into the shadow map (viewer/avatar.js)
+  const place = prim.getAttribute('POSITION'), points = new Float32Array(3 * place.getCount()); for (let i = 0; i < place.getCount(); i++) points.set(place.getElement(i, []), 3 * i);
+  const [thin] = MeshoptSimplifier.simplify(new Uint32Array(prim.getIndices().getArray()), points, 3, Math.round(mesh.triangles * SHADE) * 3, SHADE_OFF, ['Prune']);
+  doc.getRoot().listMeshes()[0].addPrimitive(prim.clone().setIndices(put('SCALAR', new Uint16Array(thin))));
   await io.write(join(out, `${name}.glb`), doc);
-  console.log(`${name}.glb: ${readFileSync(join(out, `${name}.glb`)).length} bytes, ${mesh.triangles} triangles`);
+  console.log(`${name}.glb: ${readFileSync(join(out, `${name}.glb`)).length} bytes, ${mesh.triangles} triangles, ${thin.length / 3} for the shadow`);
 }

@@ -33,7 +33,8 @@ test('a cycle of the mixed clips covers the ground it goes over, at every speed'
 test('each character is one draw under 15,000 triangles and 200 KB, and an unknown choice is the first', async () => {
   for (const id of ['hawk', 'hoodie', 'tee']) {
     assert.ok(statSync(file(`models/walkers/${id}.glb`)).size < 200e3); const { group } = await stand(undefined, id), meshes = []; group.traverse(o => { if (o.isMesh) meshes.push(o); });
-    assert.equal(meshes.length, 1); assert.ok(meshes[0].geometry.index.count / 3 < 15000); assert.equal(walkerOf(id), id);
+    assert.equal(meshes.length, 1); const g = meshes[0].geometry, whole = g.drawRange.count; assert.ok(whole / 3 < 15000);
+    meshes[0].onBeforeShadow(); assert.ok(g.drawRange.start === whole && g.drawRange.count < whole * 0.45 && whole + g.drawRange.count === g.index.count); meshes[0].onAfterShadow(); assert.deepEqual(g.drawRange, { start: 0, count: whole }); // the shadow map takes fewer triangles assert.equal(walkerOf(id), id);
   }
   assert.equal(walkerOf('nobody'), 'hawk'); assert.equal(walkerOf(null), 'hawk');
 });

@@ -1631,7 +1631,7 @@ Search results, place labels and the guided tour fly to a place through `app.pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 125 to 155 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 135 to 165 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
@@ -1644,6 +1644,7 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 155 KB), not the pag
   gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
+- **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.

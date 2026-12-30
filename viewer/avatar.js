@@ -27,12 +27,20 @@ export function createAvatar(app, group) {
         .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (wkFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= wkFade) discard;');
     };
   }
+  /** The file's second mesh is the same points in fewer triangles: one body with both, and the shadow map takes the few. */
+  function shadowOf(root) {
+    const [mesh, few] = root.getObjectsByProperty('isSkinnedMesh', true), g = mesh.geometry, whole = g.index.count, less = few.geometry.index.count;
+    const index = new Uint16Array(whole + less); index.set(g.index.array); index.set(few.geometry.index.array, whole);
+    g.setIndex(new THREE.BufferAttribute(index, 1)); g.setDrawRange(0, whole); few.removeFromParent(); few.material.dispose();
+    mesh.onBeforeShadow = () => g.setDrawRange(whole, less); mesh.onAfterShadow = () => g.setDrawRange(0, whole);
+  }
   /** The character `id` (avatar-math.js) in place of the one that is there, which stays until the new one is in. */
   async function wear(id) {
     const my = ++asked; if (body?.id === id) return;
     const got = await fetch(`./models/walkers/${id}.glb`); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
     const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (my !== asked) return;
     const root = gltf.scene, bone = {}, mixer = new THREE.AnimationMixer(root), clips = {}, { strides } = root.userData;
+    shadowOf(root);
     root.traverse(o => { if (o.isBone) bone[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; thins(o.material); } });
     for (const c of gltf.animations) { const a = clips[c.name] = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); }
     if (body) { inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
