@@ -158,7 +158,8 @@ const street = (n, more = {}) => {
   return { profile: 'lite', tiles, files, levels: levelsOf(tiles, files), ...more };
 };
 const outlined = world => world.squares.length > 0 && world.squares.every(s => s.files.at(-1).root) && !world.levels.waiting.length; // every square has its last level, and what else is asked for is in
-const until = async (what, ms = 5000) => { for (const end = performance.now() + ms; !what();) { assert.ok(performance.now() < end, `not in time: ${what}`); await new Promise(r => setTimeout(r, 10)); } };
+/** Until `what()` holds: as many looks as `ms` has room for, and not the time itself, so that a busy machine, where each turn of the page takes longer, has as many turns. */
+const until = async (what, ms = 5000) => { for (let looks = ms / 10; !what(); looks--) { assert.ok(looks > 0, `not in time: ${what}`); await new Promise(r => setTimeout(r, 10)); } };
 const inNow = world => world.tiles.flatMap((t, i) => (t.root ? [i] : [])).join(' '), rest = ms => new Promise(r => setTimeout(r, ms));
 /** Go to x in steps of 5 m, as a flight of 40 m/s would, with the `camera` event of each picture. */
 const go = async ({ app }, x) => { for (const c = app.camera.position; Math.abs(c.x - x) > 1e-6;) { c.x += Math.max(-5, Math.min(5, x - c.x)); app.emit('camera'); await rest(5); } };

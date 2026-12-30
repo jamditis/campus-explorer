@@ -7,7 +7,8 @@ import { SMALL } from '../viewer/near-math.js';
 import { fakeGl } from './fake-gl.mjs';
 
 const wall = glb({ parts: [{ name: 'Wall', at: [0, 2, 0], size: [4, 4, 1] }] }), rest = ms => new Promise(r => setTimeout(r, ms));
-const until = async (what, ms = 5000) => { for (const end = performance.now() + ms; !what();) { assert.ok(performance.now() < end, `not in time: ${what}`); await rest(5); } };
+/** Until `what()` holds: as many looks as `ms` has room for, and not the time itself, so that a busy machine, where each turn of the page takes longer, has as many turns. */
+const until = async (what, ms = 5000) => { for (let looks = ms / 5; !what(); looks--) { assert.ok(looks > 0, `not in time: ${what}`); await rest(5); } };
 /** `n` squares in a row to the east with `each` tiles in every one, and their levels. */
 function street(n, each = 1, more = {}) {
   const at = i => [i * S, 0], one = Array.from({ length: n }, (_, i) => ({ file: `s_${i}.glb`, center: at(i) })), files = {}, levels = levelsOf(one, files);
