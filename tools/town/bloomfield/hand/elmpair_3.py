@@ -3,8 +3,8 @@ East: the
 brick one from its look (looks/1_1.json) and, north of it, the lower one with the gambrel roof that
 the
 nomination of 1977 names, from the look below. Seen in the street in October 2026: the white wall,
-the dark roof and the one dormer of the lower house, the open carport between the two. UNVERIFIED: the
-rest of the lower house, as its look says."""
+the dark roof and the one dormer of the lower house, the open carport between the two.
+UNVERIFIED: the rest of the lower house, as its look says."""
 
 from pathlib import Path
 
@@ -26,9 +26,10 @@ SECOND = {
                  "windows": 1}],
     "porches": [{"kind": "stoop", "at": 0.47, "hood": True, "roof": "gable", "wide": 2.1,
     "deep": 1.3},
-                {"kind": "open", "side": "right", "at": 0.36, "wide": 7.5, "deep": 7.4, "roof": "flat",
-                 "posts": "square", "rail": False},  # the carport between the two
-                {"kind": "enclosed", "side": "left", "at": 0.25, "wide": 3.6, "deep": 1.8, "roof": "gable"}],
+                {"kind": "open", "side": "right", "at": 0.36, "wide": 7.5, "deep": 7.4,
+                 "roof": "flat", "posts": "square", "rail": False},  # the carport between the two
+                {"kind": "enclosed", "side": "left", "at": 0.25, "wide": 3.6, "deep": 1.8,
+                 "roof": "gable"}],
     "src": ["seen in the street, October 2026"],
     "unverified": ["trim", "shutters", "door", "panes", "returns", "chimneys", "windows", "porches"],  # noqa: E501
 }  # fmt: skip

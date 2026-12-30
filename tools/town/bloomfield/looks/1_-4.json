@@ -53,8 +53,7 @@
        "w": 1.8,
        "h": 2.4,
        "sill": 0.6,
-       "light": 0.7,
-       "head": "pediment"
+       "light": 0.7
       }
      ],
      [
@@ -441,7 +440,8 @@
   "src": [
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
    "https://www.mapillary.com/app/?pKey=224828565705214",
-   "https://www.mapillary.com/app/?pKey=386882095853569"
+   "https://www.mapillary.com/app/?pKey=386882095853569",
+   "seen in the street, view of 2024"
   ],
   "unverified": [
    "door",
@@ -462,6 +462,18 @@
     "at": 0.5628,
     "wide": 2.2,
     "color": "#d6cfc0"
+   }
+  ],
+  "awnings": [
+   {
+    "side": "front",
+    "from": 0.4675,
+    "to": 0.6581,
+    "z": 4.05,
+    "kind": "round",
+    "color": "#263352",
+    "high": 1.15,
+    "deep": 1.5
    }
   ]
  },

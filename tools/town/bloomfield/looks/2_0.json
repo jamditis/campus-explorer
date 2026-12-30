@@ -4027,10 +4027,10 @@
   "unverified": true
  },
  "s453_63": {
-  "front": "e",
+  "front": "w",
   "wall": [
    "siding",
-   "#dcd9cc"
+   "#e5e4de"
   ],
   "porches": [
    {
@@ -4042,7 +4042,10 @@
     "1": [
      [
       0.5,
-      "door"
+      "garage",
+      {
+       "w": 2.4
+      }
      ]
     ],
     "attic": []
@@ -4061,8 +4064,19 @@
    }
   },
   "base_high": 0.15,
-  "door": "#6b5a48",
-  "unverified": true
+  "unverified": [
+   "front",
+   "base_high",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "trim": "#efeee9",
+  "garage": "#e8e7e1",
+  "src": [
+   "seen in the street, view of 2025"
+  ]
  },
  "s452_75": {
   "front": "w",

@@ -52,8 +52,12 @@
    "front": {
     "1": [
      [
+      0.1609,
+      "triple"
+     ],
+     [
       0.4354,
-      "pair"
+      "sash"
      ],
      [
       0.6631,
@@ -64,11 +68,7 @@
      ],
      [
       0.8908,
-      "pair"
-     ],
-     [
-      0.1609,
-      "triple"
+      "sash"
      ]
     ],
     "2": [
@@ -172,11 +172,12 @@
    {
     "side": "front",
     "at": 0.6631,
-    "kind": "stoop",
-    "hood": true,
+    "kind": "open",
+    "posts": "round",
     "roof": "gable",
-    "wide": 2.1,
-    "deep": 1.3
+    "wide": 2.0,
+    "deep": 1.3,
+    "rail": false
    }
   ],
   "storeys": 2,
@@ -201,20 +202,17 @@
     9.0
    ]
   ],
-  "returns": true,
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street, October 2025"
   ],
   "unverified": [
    "chimneys",
-   "dormers",
-   "panes",
    "parts",
-   "porches",
-   "returns",
-   "trim",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ]
  },
  "s279_175": {

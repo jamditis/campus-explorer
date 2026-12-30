@@ -2306,7 +2306,9 @@
  "1206976363": {
   "unverified": [
    "roof",
-   "windows.back"
+   "windows.back",
+   "windows.right",
+   "walls.right"
   ],
   "wall": [
    "brick",
@@ -2472,7 +2474,8 @@
   "unverified": [
    "roof",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "windows.right"
   ],
   "wall": [
    "stucco",
@@ -2614,7 +2617,8 @@
     }
    }
   ],
-  "sill": "#d6d1c3"
+  "sill": "#d6d1c3",
+  "frame": "#ecebe6"
  },
  "1238417691": {
   "unverified": [
@@ -2771,13 +2775,21 @@
   ],
   "src": [
    "seen in the street, October 2026"
-  ]
+  ],
+  "walls": {
+   "front.1": [
+    "limestone",
+    "#dedbd0"
+   ]
+  }
  },
  "1238417693": {
   "unverified": [
    "roof",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "door",
+   "walls.right"
   ],
   "wall": [
    "brick",
@@ -2923,7 +2935,13 @@
     "mat": "brick",
     "body": 1
    }
-  ]
+  ],
+  "walls": {
+   "front.1": [
+    "stucco",
+    "#e2d8bf"
+   ]
+  }
  },
  "1238417694": {
   "unverified": [

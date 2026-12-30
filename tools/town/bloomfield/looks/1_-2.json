@@ -2086,7 +2086,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, view of 2024"
+   "seen in the street, view of 2024",
+   "seen in the street, October 2026"
   ],
   "base": [
    "concrete",
@@ -2168,6 +2169,16 @@
     "wide": 2.2,
     "color": "#d6cfc0"
    }
-  ]
+  ],
+  "walls": {
+   "left": [
+    "brick",
+    "#a99b86"
+   ],
+   "back": [
+    "brick",
+    "#85563f"
+   ]
+  }
  }
 }
