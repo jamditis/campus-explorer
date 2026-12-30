@@ -2332,47 +2332,6 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
- "s-95_-320": {
-  "unverified": [
-   "front",
-   "wall",
-   "chimneys",
-   "windows",
-   "porches",
-   "base_high",
-   "door"
-  ],
-  "front": "e",
-  "wall": [
-   "block",
-   "#99938a"
-  ],
-  "roof": "#4c535b",
-  "chimneys": [],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.5,
-      "garage"
-     ]
-    ],
-    "attic": []
-   },
-   "right": [],
-   "left": [],
-   "back": []
-  },
-  "porches": [
-   {
-    "kind": "none"
-   }
-  ],
-  "base_high": 0.03,
-  "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
-  ]
- },
  "1238417684": {
   "front": "ne",
   "wall": [
