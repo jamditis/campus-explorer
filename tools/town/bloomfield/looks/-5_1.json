@@ -201,7 +201,7 @@
    "siding",
    "#d3ccb6"
   ],
-  "roof": "#5a5d5e",
+  "roof": "#5c5e5a",
   "trim": "#efede6",
   "garage": "#dedbd2",
   "chimneys": [],
@@ -238,7 +238,20 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-661_199": {
   "front": "sw",
@@ -266,7 +279,7 @@
    "siding",
    "#dcd8c8"
   ],
-  "roof": "#7f817f",
+  "roof": "#717773",
   "trim": "#efede6",
   "garage": "#dedbd2",
   "chimneys": [],
@@ -299,7 +312,20 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-711_209": {
   "front": "nw",
@@ -561,27 +587,6 @@
  },
  "s-660_219": {
   "front": "nw",
-  "parts": [
-   [
-    0,
-    9.2,
-    0,
-    12.5,
-    "ridge_y",
-    2.83,
-    0.88
-   ],
-   [
-    9,
-    20,
-    6.5,
-    13.5,
-    "ridge_x",
-    2.45,
-    0.5
-   ]
-  ],
-  "chimneys": [],
   "wall": [
    "siding",
    "#d9d9d1"
@@ -599,25 +604,17 @@
    "front": {
     "1": [
      [
-      0.117,
+      0.2657,
       "garage"
      ],
      [
-      0.319,
+      0.7243,
       "garage"
-     ],
-     [
-      0.63,
-      "sash"
-     ],
-     [
-      0.837,
-      "pair"
      ]
     ],
     "attic": [
      [
-      0.22,
+      0.4995,
       "pair"
      ]
     ]
@@ -628,7 +625,19 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": true,
+  "parts": [
+   [
+    -0.11,
+    12.39,
+    0.32,
+    9.52,
+    "ridge_x",
+    2.83,
+    0.88
+   ]
+  ],
+  "chimneys": []
  },
  "s-691_230": {
   "front": "nw",
@@ -1372,5 +1381,59 @@
    "bargeboard",
    "chimneys"
   ]
+ },
+ "s-663_212": {
+  "front": "nw",
+  "wall": [
+   "siding",
+   "#d9d9d1"
+  ],
+  "trim": "#efede6",
+  "unverified": true,
+  "parts": [
+   [
+    -0.17,
+    10.83,
+    -0.11,
+    6.89,
+    "ridge_x",
+    2.45,
+    0.5
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

@@ -1,0 +1,30 @@
+"""The low workshop on Farrand Street: the kit's house as its look says it (looks/-2_-1.json), its
+flat front roofs white and the shallow roof behind them dark, as on the aerial of 2020; the kit has
+one colour for all roofs of a house."""
+
+from pathlib import Path
+
+import build as kit
+import houses
+import looks
+from shapely.geometry import Point
+
+ID = "s-300_-48"
+
+
+class Two(houses.House):
+    def roof(self, p):
+        mats = self.mats
+        if p.kind == "flat":
+            self.mats = mats | {"roof": looks.paint("#dedfdb")}
+        super().roof(p)
+        self.mats = mats
+
+
+def build(m, p):
+    b, road = next(q for q in p.d["buildings"] if q["id"] == ID), p.shape("road")
+    look = looks.table(Path(__file__).parents[1])[ID]
+    row = looks.shaped({k: v for k, v in b.items() if k != "dormers"}, look, 1920)
+    home = Two(m, row, looks.home_mats(row, look), p.z, lambda x, y: road.distance(Point(x, y)))
+    with m.inferred(looks.guessed(row, look).__contains__):
+        home.build(p.own.detail(kit.Polygon(b["body"][0][0])))

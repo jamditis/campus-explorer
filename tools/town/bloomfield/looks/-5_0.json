@@ -440,7 +440,17 @@
   "trim": "#f4f2ec",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -467,7 +477,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#524d4d",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-654_35": {
   "front": 220,
@@ -499,7 +513,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -522,7 +545,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#616965",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-655_50": {
   "front": 40,
@@ -554,7 +581,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -581,7 +617,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#454a50",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-640_52": {
   "front": 219,
@@ -640,92 +680,58 @@
  },
  "s-701_67": {
   "front": 40,
-  "parts": [
-   [
-    9.3,
-    17.5,
-    0,
-    9,
-    "ridge_y",
-    3.41,
-    1.02
-   ],
-   [
-    0,
-    9.3,
-    8.5,
-    15.5,
-    "ridge_x",
-    2.75,
-    0.72
-   ],
-   [
-    9.3,
-    16.5,
-    9,
-    15,
-    "hip",
-    2.9,
-    0.5
-   ]
-  ],
   "wall": [
    "siding",
    "#c8c4b2"
   ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
   "trim": "#efece2",
-  "door": "#2f4236",
   "year": 1900,
-  "chimneys": [],
   "unverified": true,
-  "name": "house at the back of the lots",
-  "dormers": [],
+  "parts": [
+   [
+    -0.31,
+    8.99,
+    -0.09,
+    6.91,
+    "ridge_x",
+    2.75,
+    0.72
+   ]
+  ],
   "windows": {
    "front": {
     "1": [
      [
-      0.658,
-      "pair"
+      0.25,
+      "garage"
      ],
      [
-      0.777,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.896,
-      "pair"
+      0.75,
+      "garage"
      ]
     ],
-    "attic": [
-     [
-      0.723,
-      "sash"
-     ],
-     [
-      0.824,
-      "sash"
-     ]
-    ]
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
    }
   },
   "porches": [
    {
-    "kind": "stoop",
-    "side": "front",
-    "at": 0.777,
-    "hood": true,
-    "roof": "gable"
+    "kind": "none"
    }
-  ]
+  ],
+  "chimneys": [],
+  "dormers": []
  },
  "s-641_71": {
   "front": 44,
@@ -1546,5 +1552,115 @@
     "at": 0.5
    }
   ]
+ },
+ "s-700_73": {
+  "front": 40,
+  "wall": [
+   "siding",
+   "#c8c4b2"
+  ],
+  "trim": "#efece2",
+  "year": 1900,
+  "unverified": true,
+  "parts": [
+   [
+    -0.13,
+    8.07,
+    -0.1,
+    8.9,
+    "ridge_y",
+    3.41,
+    1.02
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
+ },
+ "s-705_67": {
+  "front": 40,
+  "wall": [
+   "siding",
+   "#c8c4b2"
+  ],
+  "trim": "#efece2",
+  "year": 1900,
+  "unverified": true,
+  "parts": [
+   [
+    -0.01,
+    7.19,
+    0.89,
+    6.89,
+    "hip",
+    2.9,
+    0.5
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

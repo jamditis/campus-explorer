@@ -4,7 +4,8 @@
    "door",
    "trim",
    "windows",
-   "porches"
+   "porches",
+   "the middle dormer"
   ],
   "name": "IHOP",
   "wall": [
@@ -14,7 +15,7 @@
   "trim": "#e2dccd",
   "frame": "#5b4a3c",
   "door": "#4b382c",
-  "roof": "#3c51a0",
+  "roof": "#5268a8",
   "front": "se",
   "windows": {
    "front": {
@@ -149,11 +150,22 @@
    "back": [
     "stucco",
     "#cfc3ab"
+   ],
+   "right.1": [
+    "stucco",
+    "#cfc3ab"
+   ],
+   "gable": [
+    "boards",
+    "#a4633d"
    ]
   },
   "src": [
    "https://www.mapillary.com/app/?pKey=762188337781740",
-   "https://www.mapillary.com/app/?pKey=963811774365846"
-  ]
+   "https://www.mapillary.com/app/?pKey=963811774365846",
+   "https://www.mapillary.com/app/?pKey=280786640277112",
+   "https://www.mapillary.com/app/?pKey=527361604960625"
+  ],
+  "roofing": "ribbed"
  }
 }

@@ -534,7 +534,17 @@
     0.25
    ]
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows",
+   "porches",
+   "parts"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s490_-556": {
   "wall": [
@@ -1208,6 +1218,21 @@
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "floors",
+   "wall",
+   "trim",
+   "frame",
+   "door",
+   "garage",
+   "sill",
+   "parapet",
+   "windows",
+   "bands",
+   "cornices"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  }
 }

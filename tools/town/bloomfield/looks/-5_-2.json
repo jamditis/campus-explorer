@@ -28,7 +28,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#8b8e86",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-703_-304": {
   "front": "se",
@@ -280,25 +289,25 @@
    }
   ],
   "unverified": true,
-  "parts": [
-   [
-    0,
-    5.5,
-    0,
-    10.5,
-    "ridge_y",
-    3.6,
-    0.85
-   ]
-  ],
-  "chimneys": [],
   "walls": {
    "gable": [
     "shingles",
     "#8a6f56"
    ]
   },
-  "base_high": 0.12
+  "base_high": 0.12,
+  "parts": [
+   [
+    -0.12,
+    10.38,
+    -0.36,
+    5.14,
+    "ridge_x",
+    3.6,
+    0.85
+   ]
+  ],
+  "chimneys": []
  },
  "s-651_-222": {
   "front": "ne",

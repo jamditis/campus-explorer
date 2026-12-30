@@ -61,6 +61,8 @@ class Plan:
 
     def __init__(self, data, own):
         self.d, self.own = data, own  # own: the module of the place's own buildings
+        if hasattr(own, "mend"):  # what the survey has wrong
+            own.mend(data)
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
@@ -485,10 +487,20 @@ def is_plant(tall, shape, whole):
 
 
 def heading(b, known, road):
-    """The way a building's front looks: as the look says, else the long wall nearest a street."""
-    if known and known.get("front") is not None:
-        return sides.compass(known["front"])
+    """The way a building's front looks: as the look says, else the long wall nearest a street. A
+    point of the compass means the longest wall that looks about there: windows laid along another
+    line slip off a wall that stands askew. Degrees are taken as they are."""
     r = list(shapely.geometry.polygon.orient(Polygon(b["body"][0][0])).exterior.coords)
+    if known and known.get("front") is not None:
+        x, y = way = sides.compass(known["front"])
+        long = {}
+        for a, c in zip(r, r[1:], strict=False) if isinstance(known["front"], str) else ():
+            d = math.dist(a, c)
+            n = ((c[1] - a[1]) / max(d, 0.01), -(c[0] - a[0]) / max(d, 0.01))
+            if d > 1 and n[0] * x + n[1] * y > 0.77:  # within 40 degrees
+                key = round(math.degrees(math.atan2(*n)) / 3)
+                long[key] = max(long.get(key, (0.0, n)), (long.get(key, (0.0,))[0] + d, n))
+        return max(long.values())[1] if long else way
     best = None
     for a, c in zip(r, r[1:], strict=False):
         d = math.dist(a, c)
@@ -656,7 +668,7 @@ def main(folder, out, window=None):
     apart = "square" in where
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"]) if apart else m
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made, wild = outskirts.build(wide, p, far, lay) if far else (0, [])
+        made, wild = outskirts.build(wide, p, far, lay, own) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles() - (0 if apart else n))
     print("all", m.triangles())
     about = "campus-explorer tools/town"

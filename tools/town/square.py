@@ -157,6 +157,8 @@ def main():
     if args.build:
         args.build.mkdir(parents=True, exist_ok=True)
         build.main(args.place, args.build / f"{args.square}.glb", window)
+        for kind, (x, y, z) in sides.missed:
+            print(f"no room for a {kind} at {x:.1f},{y:.1f}, {z:.1f} m over the sea")
         (args.build / f"{args.square}.poses.json").write_text(json.dumps(views, indent=1))
         print(len(views), "views")
 

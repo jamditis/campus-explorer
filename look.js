@@ -157,11 +157,12 @@ const CATS = {
   mulch: { file: 'mulch', size: 1.6, k: 0.9 },
   gravel: { file: 'gravel', size: 1.5, k: 0.8 },
   stone: { file: 'stone', size: 1.8, k: 0.6 },
+  rubble: { ...inCode('rubble'), k: 0.9 },
   metal: { file: 'metal', size: 1, k: 0.35 },
   wood: { file: 'wood', size: 1.2, k: 0.7 },
   bark: { file: 'bark', size: 1.0, k: 0.8 },
 };
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, metal: 0.45, wood: 0.8, bark: 0.95 };
+const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, rubble: 0.9, metal: 0.45, wood: 0.8, bark: 0.95 };
 // image-based (sky) reflection: rough ground and masonry reflect little of it
 // the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
 // that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
@@ -173,10 +174,10 @@ const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
 // cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
 // shares, set by eye against those photos; open water keeps its reflection
 export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
+const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, rubble: 0.3, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
 // tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
 // drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, wood: 0.7, bark: 1.2 };
+const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, rubble: 1, wood: 0.7, bark: 1.2 };
 // slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
 // [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
 const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0], siding: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
@@ -459,7 +460,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const SUN_HIGH = new THREE.Color('#ffe0b5'), SUN_LOW = new THREE.Color('#ff9a4d');
   const hemi = new THREE.HemisphereLight(SKY_DAY, SOIL_DAY, 0.3); scene.add(hemi);
   const sun = new THREE.DirectionalLight(SUN_HIGH, 3.5);
-  sun.shadow.bias = -0.0002; sun.shadow.normalBias = 0.04;
+  sun.shadow.normalBias = 0.04; // its bias goes with the size of the box (aimShadows)
   sun.shadow.autoUpdate = false; // the scene is static: redraw the shadow map only when something changed
   scene.add(sun, sun.target);
   const NIGHT = new THREE.Color('#bcc8e2'); // the key light's colour after dark (weather-math.js keyDirection). UNVERIFIED, by eye
@@ -1396,7 +1397,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (box.moved) shadowDirty = true;
     const { reach } = box, sc = sun.shadow.camera, texel = 2 * reach / box.px;
     if (sc.right !== reach) { sc.left = -reach; sc.right = reach; sc.top = reach; sc.bottom = -reach; sc.near = 10; sc.far = 4000; sc.updateProjectionMatrix(); }
-    sun.shadow.bias = keyTop ? -(0.4 + 0.7 * texel) / 3990 : -0.0002; // the overhead light grazes nothing but slopes: 0.4 m and most of a texel
+    // how far behind its caster a shadow begins, in metres along the light over the box's depth: near the eye the map is fine, and a hedge's shadow must
+    // meet its foot; 0.8 m, right for the widest boxes, left cars and hedges floating. The overhead light grazes nothing but slopes: 0.4 m and most of a texel
+    sun.shadow.bias = -(keyTop ? 0.4 + 0.7 * texel : Math.min(0.8, 0.06 + 0.8 * texel)) / 3990;
     sun.target.position.fromArray(box.at); sun.position.copy(sun.target.position).addScaledVector(keyDir, 1500);
   }
   /** Tell the shader where the shadows end. A box that is not the one laid here (tools/teaser/page.mjs lays its own) has them to its edge. */

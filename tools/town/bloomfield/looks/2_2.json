@@ -43,7 +43,6 @@
    "panes",
    "shutters",
    "chimneys",
-   "roof",
    "front"
   ],
   "panes": [
@@ -64,7 +63,8 @@
   "shutters": "#3c4a42",
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "New Jersey's aerial photograph of 2020 (roof)"
   ],
   "year": 1928,
   "base": [
@@ -138,7 +138,8 @@
     "wide": 2.0,
     "deep": 1.3
    }
-  ]
+  ],
+  "roof": "#4f5458"
  },
  "s331_327": {
   "front": "n",
@@ -183,7 +184,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, view of 2024"
+   "seen in the street, view of 2024",
+   "New Jersey's aerial photograph of 2020 (roof)"
   ],
   "year": 1928,
   "base": [
@@ -238,191 +240,74 @@
     ]
    }
   ],
-  "shutters": "#c79a4a"
+  "shutters": "#c79a4a",
+  "roof": "#8d7d6c"
  },
  "s462_356": {
   "front": "s",
-  "parts": [
-   [
-    0,
-    10,
-    0,
-    11.5,
-    "hip",
-    6.45,
-    0.82
-   ],
-   [
-    11.5,
-    22,
-    0,
-    11.5,
-    "hip",
-    6.45,
-    0.8
-   ],
-   [
-    22.6,
-    31.8,
-    1,
-    11.6,
-    "ridge_x",
-    6.45,
-    0.66
-   ]
-  ],
   "wall": [
    "siding",
-   "#ddd6c2"
+   "#ecebe6"
   ],
-  "unverified": true,
+  "unverified": [
+   "eaves",
+   "panes",
+   "trim"
+  ],
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "chimneys": [
-   [
-    4.6,
-    3.6,
-    11.4
-   ],
-   [
-    16.4,
-    3.8,
-    11.3
-   ],
-   [
-    31,
-    5.9,
-    10.6
-   ]
-  ],
   "trim": "#f0eee7",
-  "door": "#5a2a26",
-  "roof": "#85827d",
+  "door": "#ecebe6",
+  "roof": "#4c4744",
   "eaves": "rafters",
   "dormers": [
-   [
-    3.9,
-    6.1,
-    9.1,
-    10.1,
-    "n",
-    9.6
-   ],
-   [
-    0.9,
-    1.9,
-    4.6,
-    7,
-    "w",
-    9.2
-   ],
-   [
-    8.1,
-    9.1,
-    4.6,
-    7,
-    "e",
-    9.2
-   ],
-   [
-    15.7,
-    17.9,
-    9.1,
-    10.1,
-    "n",
-    9.6
-   ],
-   [
-    12.4,
-    13.4,
-    4.6,
-    7,
-    "w",
-    9.2
-   ],
-   [
-    25.0,
-    29.4,
-    9.4,
-    10.4,
-    "n",
-    9.4
-   ]
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 2.4,
+    "high": 1.4,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 2,
+    "colors": {
+     "trim": "#6a3a33"
+    }
+   }
   ],
-  "dormer": "gable",
   "windows": {
    "front": {
     "1": [
      [
-      0.947,
-      "door",
+      0.36,
+      "double",
       {
-       "light": 0.5
+       "light": 0.6
       }
      ],
      [
-      0.812,
-      "pair"
-     ],
-     [
-      0.577,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.436,
-      "pair"
-     ],
-     [
-      0.22,
-      "pair"
-     ],
-     [
-      0.137,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.053,
+      0.74,
       "pair"
      ]
     ],
     "2": [
      [
-      0.928,
+      0.2,
       "sash"
      ],
      [
-      0.773,
-      "pair"
+      0.5,
+      "small",
+      {
+       "shutters": false
+      }
      ],
      [
-      0.561,
+      0.8,
       "sash"
-     ],
-     [
-      0.4,
-      "pair"
-     ],
-     [
-      0.22,
-      "pair"
-     ],
-     [
-      0.137,
-      "small"
-     ],
-     [
-      0.053,
-      "pair"
      ]
     ]
    }
@@ -430,35 +315,35 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.85,
-    "wide": 8.9,
-    "deep": 2.4,
-    "posts": "square",
-    "roof": "hip"
-   },
-   {
-    "kind": "open",
-    "at": 0.473,
+    "at": 0.5,
     "wide": 9.6,
     "deep": 2.4,
-    "posts": "square",
-    "roof": "hip"
-   },
-   {
-    "kind": "stoop",
-    "at": 0.137,
-    "hood": true,
-    "roof": "gable",
-    "wide": 2
-   },
-   {
-    "kind": "enclosed",
-    "side": "left",
-    "at": 0.55,
-    "wide": 6,
-    "deep": 3.0,
-    "roof": "hip"
+    "roof": "hip",
+    "posts": "box",
+    "pairs": true
    }
+  ],
+  "parts": [
+   [
+    -0.04,
+    11.46,
+    0.66,
+    11.16,
+    "hip",
+    6.45,
+    0.8
+   ]
+  ],
+  "chimneys": [
+   [
+    3.75,
+    6.21,
+    11.3
+   ]
+  ],
+  "shutters": "#6a3a33",
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s413_356": {
@@ -594,146 +479,84 @@
  },
  "s417_372": {
   "front": "e",
-  "parts": [
-   [
-    2,
-    11.5,
-    0,
-    7.5,
-    "gambrel_y",
-    3.5,
-    1.16
-   ],
-   [
-    2,
-    11.5,
-    11.5,
-    19,
-    "gambrel_y",
-    3.5,
-    1.12
-   ],
-   [
-    14.5,
-    20.5,
-    5,
-    9.5,
-    "ridge_x",
-    2.4,
-    0.4
-   ]
-  ],
   "wall": [
    "siding",
-   "#e6e4dc"
+   "#c9ccc9"
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "trim"
+  ],
   "panes": [
    3,
    1,
    1,
    1
   ],
-  "chimneys": [
-   [
-    6.75,
-    0.9,
-    10
-   ],
-   [
-    6.75,
-    18.1,
-    9.8
-   ]
-  ],
   "trim": "#f3f1ec",
   "door": "#2f4236",
-  "roof": "#6f6f73",
+  "roof": "#85878a",
   "year": 1923,
   "windows": {
    "front": {
     "1": [
      [
-      0.915,
+      0.42,
       "pair"
      ],
      [
-      0.724,
+      0.84,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.3,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.11,
-      "pair"
      ]
     ]
    }
   },
+  "dormers": [],
+  "parts": [
+   [
+    1.99,
+    11.49,
+    0.04,
+    7.54,
+    "gambrel_y",
+    3.5,
+    1.16
+   ],
+   [
+    14.42,
+    20.42,
+    5.24,
+    9.74,
+    "ridge_x",
+    2.4,
+    0.4
+   ]
+  ],
+  "chimneys": [
+   [
+    6.79,
+    0.94,
+    10
+   ]
+  ],
+  "shutters": "#6a3a33",
   "porches": [
    {
     "kind": "open",
-    "at": 0.814,
-    "wide": 6.8,
-    "deep": 2.1,
-    "posts": "square",
+    "at": 0.8,
+    "wide": 2.8,
+    "deep": 1.8,
     "roof": "shed",
-    "height": 3.05
-   },
-   {
-    "kind": "enclosed",
-    "at": 0.186,
-    "wide": 6.8,
-    "deep": 2.1,
-    "roof": "shed",
-    "height": 3.05
+    "posts": "square"
    }
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.814,
-    "wide": 5.4,
-    "high": 1.75,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 3
-   },
-   {
-    "side": "front",
-    "at": 0.186,
-    "wide": 3.8,
-    "high": 1.75,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "back",
-    "at": 0.186,
-    "wide": 3.8,
-    "high": 1.75,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 2
-   },
-   {
-    "side": "back",
-    "at": 0.814,
-    "wide": 5.4,
-    "high": 1.75,
-    "back": 0.45,
-    "roof": "shed",
-    "windows": 3
-   }
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s393_372": {
@@ -1166,7 +989,15 @@
    "siding",
    "#cfc9ba"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -1204,7 +1035,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#4a4d52",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s418_395": {
   "front": "e",
@@ -1534,17 +1369,23 @@
     "at": 0.486,
     "wide": 7.7,
     "deep": 2.3,
-    "roof": "shed",
-    "wall": [
-     "siding",
-     "#f2f1ec"
-    ]
+    "roof": "shed"
    }
   ],
   "shutters": "#8e2f2c",
   "trim": "#f2f1ec",
   "src": [
    "seen in the street, view of 2025"
+  ],
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 4.25,
+    "high": 1.5,
+    "gate": 0.72,
+    "over": 0.6
+   }
   ]
  },
  "s419_425": {
@@ -1677,7 +1518,21 @@
    "shingles",
    "#8c8570"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "window",
+   "chimneys",
+   "door",
+   "eaves",
+   "year",
+   "walls",
+   "dormers",
+   "windows",
+   "porches"
+  ],
   "panes": [
    3,
    1,
@@ -1769,6 +1624,10 @@
     "posts": "pier",
     "roof": "hip"
    }
+  ],
+  "roof": "#62676a",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s420_459": {
@@ -1806,7 +1665,21 @@
    "siding",
    "#eceae2"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "window",
+   "chimneys",
+   "year",
+   "returns",
+   "shutters",
+   "base",
+   "door",
+   "windows",
+   "porches"
+  ],
   "panes": [
    3,
    2,
@@ -1891,6 +1764,10 @@
     "rail": false,
     "height": 3.2
    }
+  ],
+  "roof": "#5c6166",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s422_472": {
@@ -2062,7 +1939,8 @@
    "chimneys",
    "roof",
    "door",
-   "returns"
+   "returns",
+   "windows"
   ],
   "panes": [
    1,
@@ -2124,7 +2002,7 @@
     "at": 0.8,
     "hood": true,
     "roof": "gable",
-    "wide": 1.8,
+    "wide": 1.7,
     "deep": 1.3
    }
   ],
@@ -2623,7 +2501,20 @@
    "siding",
    "#d5cdb4"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "chimneys",
+   "window",
+   "bargeboard",
+   "door",
+   "trim",
+   "windows",
+   "porches",
+   "bays"
+  ],
   "panes": [
    2,
    1,
@@ -2715,52 +2606,32 @@
     ],
     "roof": "hip"
    }
+  ],
+  "roof": "#545558",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s374_469": {
   "front": "n",
-  "parts": [
-   [
-    3.5,
-    20.5,
-    0,
-    9.5,
-    "hip",
-    5.9,
-    0.82
-   ],
-   [
-    2.5,
-    14.5,
-    12,
-    21.5,
-    "hip",
-    6.2,
-    0.84
-   ]
-  ],
   "wall": [
    "siding",
-   "#dfe0da"
+   "#6b635b"
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "porches",
+   "roof",
+   "window",
+   "windows"
+  ],
   "panes": [
    1,
    1,
    1,
    1
-  ],
-  "chimneys": [
-   [
-    8,
-    5.6,
-    10.9
-   ],
-   [
-    10.5,
-    16.75,
-    11.1
-   ]
   ],
   "roof": "#4a5056",
   "door": "#5a2a26",
@@ -2768,94 +2639,49 @@
   "year": 1887,
   "dormers": [
    [
-    5.3,
-    6.3,
-    3.65,
-    5.85,
-    "w",
+    15.66,
+    16.66,
+    4.9,
+    7.1,
+    "e",
     9.4
    ],
    [
-    12,
-    14.4,
-    0.9,
+    7.45,
+    9.85,
+    8.59,
+    9.59,
+    "n",
+    9.0
+   ],
+   [
+    7.69,
+    10.09,
     1.9,
+    2.9,
     "s",
     9.0
-   ],
-   [
-    12,
-    14.4,
-    7.6,
-    8.6,
-    "n",
-    9.0
-   ],
-   [
-    4.1,
-    5.1,
-    15.65,
-    17.85,
-    "w",
-    9.5
-   ],
-   [
-    7.3,
-    9.6,
-    13.5,
-    14.5,
-    "s",
-    9.2
-   ],
-   [
-    7.3,
-    9.6,
-    19,
-    20,
-    "n",
-    9.2
    ]
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.637,
+      0.142,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.692,
+      0.272,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.877,
-      "triple",
-      {
-       "w": 2.4
-      }
-     ],
-     [
-      0.06,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.115,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.31,
+      0.7093,
       "triple",
       {
        "w": 2.4
@@ -2864,19 +2690,11 @@
     ],
     "2": [
      [
-      0.661,
+      0.1987,
       "tall"
      ],
      [
-      0.892,
-      "pair"
-     ],
-     [
-      0.084,
-      "sash"
-     ],
-     [
-      0.31,
+      0.7447,
       "pair"
      ]
     ]
@@ -2885,74 +2703,57 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.788,
+    "at": 0.4989,
     "wide": 8.8,
     "deep": 2.6,
     "posts": "turned",
     "roof": "hip"
-   },
-   {
-    "kind": "open",
-    "at": 0.212,
-    "wide": 8.7,
-    "deep": 2.4,
-    "posts": "square",
-    "roof": "hip"
    }
+  ],
+  "parts": [
+   [
+    1.47,
+    18.47,
+    1.04,
+    10.54,
+    "hip",
+    5.9,
+    0.82
+   ]
+  ],
+  "chimneys": [
+   [
+    14.0,
+    5.08,
+    10.9
+   ]
+  ],
+  "trim": "#efede6",
+  "src": [
+   "seen in the street, view of 2026"
   ]
  },
  "s396_471": {
   "front": "n",
-  "parts": [
-   [
-    3,
-    12.5,
-    1.2,
-    11.3,
-    "gambrel_x",
-    6.1,
-    0.88
-   ],
-   [
-    20,
-    26.5,
-    4,
-    11.3,
-    "ridge_x",
-    2.3,
-    0.4
-   ]
-  ],
   "wall": [
-   "siding",
-   "#d9d4c4"
+   "shingles",
+   "#5c5b69"
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "panes",
+   "pier",
+   "porches",
+   "windows"
+  ],
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "chimneys": [
-   [
-    9,
-    7.6,
-    11.4
-   ]
-  ],
   "door": "#2f4236",
   "year": 1912,
-  "walls": {
-   "2+": [
-    "shingles",
-    "#8a928c"
-   ],
-   "gable": [
-    "shingles",
-    "#8a928c"
-   ]
-  },
   "windows": {
    "front": {
     "1": [
@@ -3002,6 +2803,29 @@
   "pier": [
    "brick",
    "#8c5a48"
+  ],
+  "parts": [
+   [
+    3.71,
+    13.21,
+    -1.36,
+    8.74,
+    "gambrel_x",
+    6.1,
+    0.88
+   ]
+  ],
+  "chimneys": [
+   [
+    7.95,
+    1.92,
+    11.4
+   ]
+  ],
+  "trim": "#efede6",
+  "frame": "#efede6",
+  "src": [
+   "seen in the street, view of 2026"
   ]
  },
  "s356_475": {
@@ -3117,128 +2941,89 @@
  },
  "s333_478": {
   "front": "n",
-  "parts": [
-   [
-    1,
-    9,
-    1.5,
-    14.5,
-    "ridge_y",
-    6.2,
-    0.5
-   ],
-   [
-    13.5,
-    28,
-    3.5,
-    13,
-    "ridge_x",
-    3.5,
-    0.52
-   ],
-   [
-    17,
-    23.5,
-    1,
-    3.5,
-    "ridge_y",
-    3.5,
-    0.7
-   ]
-  ],
   "wall": [
    "siding",
-   "#e4e2da"
+   "#b3a790"
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "panes"
+  ],
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "chimneys": [
-   [
-    4.5,
-    8.5,
-    9.4
-   ],
-   [
-    26,
-    8.8,
-    7.2
-   ]
-  ],
-  "door": "#5a2a26",
-  "roof": "#7a7c7f",
+  "door": "#33404a",
+  "roof": "#6b5443",
   "windows": {
    "front": {
     "1": [
      [
-      0.04,
+      0.86,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.188,
-      "pair"
-     ],
-     [
-      0.527,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.719,
+      0.5,
       "picture"
      ],
      [
-      0.937,
+      0.16,
       "pair"
      ]
     ],
-    "2": [
-     [
-      0.051,
-      "sash"
-     ],
-     [
-      0.215,
-      "sash"
-     ]
-    ],
-    "attic": [
-     [
-      0.139,
-      "sash"
-     ],
-     [
-      0.719,
-      "vent"
-     ]
-    ]
+    "attic": []
    }
   },
   "porches": [
    {
     "kind": "open",
-    "at": 0.139,
-    "wide": 7.0,
-    "deep": 2.0,
-    "posts": "turned",
-    "roof": "shed"
-   },
-   {
-    "kind": "stoop",
-    "at": 0.527,
-    "hood": true,
+    "at": 0.86,
+    "wide": 2.6,
+    "deep": 1.5,
     "roof": "gable",
-    "wide": 1.8
+    "posts": "square",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a5148"
+     ]
+    }
    }
+  ],
+  "parts": [
+   [
+    3.0,
+    12.5,
+    -0.22,
+    14.28,
+    "ridge_y",
+    3.5,
+    0.52
+   ],
+   [
+    1.25,
+    3.75,
+    0.85,
+    7.35,
+    "ridge_x",
+    3.5,
+    0.7
+   ]
+  ],
+  "chimneys": [
+   [
+    11.14,
+    2.99,
+    7.2
+   ]
+  ],
+  "src": [
+   "seen in the street, view of 2026"
   ]
  },
  "s376_395": {
@@ -3403,7 +3188,14 @@
    "siding",
    "#cdd0cc"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -3438,7 +3230,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#4d5157",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s395_447": {
   "front": "e",
@@ -3446,7 +3242,14 @@
    "shingles",
    "#8c8570"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -3485,7 +3288,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#646769",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s383_446": {
   "front": "n",
@@ -3686,7 +3493,15 @@
    "siding",
    "#cbbf9f"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "door",
+   "chimneys",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -3737,6 +3552,483 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#43474f",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
+ },
+ "s472_356": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#ddd6c2"
+  ],
+  "unverified": true,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "trim": "#f0eee7",
+  "door": "#5a2a26",
+  "eaves": "rafters",
+  "dormers": [
+   [
+    8.68,
+    9.68,
+    3.85,
+    6.05,
+    "e",
+    9.6
+   ],
+   [
+    4.08,
+    6.48,
+    7.94,
+    8.94,
+    "n",
+    9.2
+   ],
+   [
+    4.29,
+    6.69,
+    0.74,
+    1.74,
+    "s",
+    9.2
+   ]
+  ],
+  "dormer": "gable",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.8228,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.3713,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.7592,
+      "sash"
+     ],
+     [
+      0.2409,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.4984,
+    "wide": 8.9,
+    "deep": 2.4,
+    "posts": "square",
+    "roof": "hip"
+   },
+   {
+    "kind": "enclosed",
+    "side": "left",
+    "at": 0.5551,
+    "wide": 6,
+    "deep": 3.0,
+    "roof": "hip"
+   }
+  ],
+  "parts": [
+   [
+    -0.41,
+    11.09,
+    -0.16,
+    9.84,
+    "hip",
+    6.45,
+    0.82
+   ]
+  ],
+  "chimneys": [
+   [
+    3.17,
+    5.17,
+    11.4
+   ]
+  ],
+  "roof": "#8b928d"
+ },
+ "s450_357": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#bcc5c1"
+  ],
+  "unverified": true,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "trim": "#f0eee7",
+  "door": "#2f4236",
+  "eaves": "rafters",
+  "dormers": [
+   [
+    5.81,
+    10.21,
+    1.33,
+    2.33,
+    "s",
+    9.4
+   ]
+  ],
+  "dormer": "gable",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.8049,
+      "pair"
+     ],
+     [
+      0.5013,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.1939,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.8049,
+      "pair"
+     ],
+     [
+      0.5013,
+      "small"
+     ],
+     [
+      0.1939,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5013,
+    "hood": true,
+    "roof": "gable",
+    "wide": 2
+   },
+   {
+    "kind": "enclosed",
+    "side": "left",
+    "at": 0.5045,
+    "wide": 6,
+    "deep": 3.0,
+    "roof": "hip"
+   }
+  ],
+  "parts": [
+   [
+    3.2,
+    12.4,
+    0.12,
+    10.72,
+    "ridge_x",
+    6.45,
+    0.66
+   ]
+  ],
+  "chimneys": [
+   [
+    3.98,
+    5.6,
+    10.6
+   ]
+  ],
+  "roof": "#74787a",
+  "slope": "#bdbeb8"
+ },
+ "s418_366": {
+  "front": "e",
+  "wall": [
+   "siding",
+   "#ebeae5"
+  ],
+  "unverified": [
+   "dormers",
+   "panes",
+   "roof",
+   "trim"
+  ],
+  "panes": [
+   3,
+   1,
+   1,
+   1
+  ],
+  "trim": "#f3f1ec",
+  "door": "#a3262a",
+  "year": 1923,
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.8,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "enclosed",
+    "at": 0.5,
+    "deep": 2.2,
+    "roof": "shed",
+    "wide": 6.8,
+    "height": 3.05,
+    "colors": {
+     "steps": [
+      "brick",
+      "#7a4338"
+     ]
+    }
+   }
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5006,
+    "wide": 3.8,
+    "high": 1.75,
+    "back": 0.45,
+    "roof": "shed",
+    "windows": 2
+   },
+   {
+    "side": "back",
+    "at": 0.4994,
+    "wide": 5.4,
+    "high": 1.75,
+    "back": 0.45,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "parts": [
+   [
+    -0.31,
+    9.19,
+    -0.22,
+    7.28,
+    "gambrel_y",
+    3.5,
+    1.12
+   ]
+  ],
+  "chimneys": [
+   [
+    4.53,
+    0.68,
+    9.8
+   ]
+  ],
+  "roof": "#a3a49e",
+  "shutters": "#7c8a80",
+  "src": [
+   "seen in the street, October 2026"
+  ]
+ },
+ "s381_470": {
+  "front": "n",
+  "wall": [
+   "siding",
+   "#cdc5ab"
+  ],
+  "unverified": true,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "door": "#2f4236",
+  "window": "tall",
+  "year": 1887,
+  "dormers": [
+   [
+    4.08,
+    5.08,
+    3.77,
+    5.97,
+    "w",
+    9.5
+   ],
+   [
+    7.25,
+    9.55,
+    1.57,
+    2.57,
+    "s",
+    9.2
+   ],
+   [
+    7.31,
+    9.61,
+    7.07,
+    8.07,
+    "n",
+    9.2
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1418,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.2718,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.7327,
+      "triple",
+      {
+       "w": 2.4
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.1985,
+      "sash"
+     ],
+     [
+      0.7327,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5011,
+    "wide": 8.7,
+    "deep": 2.4,
+    "posts": "square",
+    "roof": "hip"
+   }
+  ],
+  "parts": [
+   [
+    2.48,
+    14.48,
+    0.07,
+    9.57,
+    "hip",
+    6.2,
+    0.84
+   ]
+  ],
+  "chimneys": [
+   [
+    10.48,
+    4.8,
+    11.1
+   ]
+  ],
+  "roof": "#9c9689"
+ },
+ "s401_462": {
+  "front": "n",
+  "wall": [
+   "siding",
+   "#d9d4c4"
+  ],
+  "unverified": true,
+  "year": 1912,
+  "parts": [
+   [
+    3.04,
+    10.34,
+    -0.49,
+    6.01,
+    "ridge_y",
+    2.3,
+    0.4
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

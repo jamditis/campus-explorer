@@ -251,7 +251,8 @@
    "dormers",
    "chimneys",
    "windows",
-   "porches"
+   "porches",
+   "bays"
   ],
   "front": "n",
   "wall": [
@@ -412,9 +413,17 @@
    {
     "kind": "iron",
     "side": "front",
-    "out": 4.5,
+    "out": 7.5,
     "high": 1.1,
-    "color": "#1f2122"
+    "color": "#1f2122",
+    "gate": 0.42
+   },
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 6.8,
+    "high": 1.35,
+    "gate": 0.42
    }
   ]
  },
@@ -571,8 +580,7 @@
    "base",
    "panes",
    "chimneys",
-   "windows",
-   "porches"
+   "windows"
   ],
   "front": "n",
   "wall": [
@@ -616,9 +624,9 @@
    {
     "side": "front",
     "at": 0.5,
-    "wide": 8.6,
-    "high": 2.35,
-    "back": 0.75,
+    "wide": 9.6,
+    "high": 2.4,
+    "back": 0.6,
     "roof": "shed",
     "windows": 3
    },
@@ -725,7 +733,10 @@
     "kind": "stoop",
     "at": 0.5,
     "hood": true,
-    "roof": "gable"
+    "roof": "round",
+    "rise": 0.62,
+    "wide": 1.8,
+    "deep": 1.1
    }
   ]
  },
@@ -884,11 +895,7 @@
   "unverified": [
    "trim",
    "shutters",
-   "base",
-   "panes",
-   "chimneys",
-   "dormers",
-   "porches"
+   "base"
   ],
   "name": "Lyons/Schuyler House",
   "front": "n",
@@ -1116,12 +1123,15 @@
  },
  "s173_333": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "trim",
-   "windows"
+   "windows",
+   "porches",
+   "chimneys"
   ],
   "front": "n",
   "wall": [
@@ -1167,6 +1177,11 @@
     8,
     5.8,
     10.6
+   ],
+   [
+    3.4,
+    12.4,
+    8.5
    ]
   ],
   "windows": {
@@ -1227,8 +1242,10 @@
     "attic": [
      [
       0.62,
-      "pair",
+      "sash",
       {
+       "w": 0.8,
+       "h": 1.1,
        "sill": 0.8
       }
      ]
@@ -2956,7 +2973,8 @@
  },
  "s230_387": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
@@ -3276,12 +3294,15 @@
  },
  "s191_386": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "trim",
-   "base"
+   "base",
+   "parts",
+   "porches"
   ],
   "name": "Sheldon House",
   "front": "s",
@@ -3341,6 +3362,15 @@
     "flat",
     4.27,
     0
+   ],
+   [
+    0,
+    2.9,
+    0.4,
+    14,
+    "flat",
+    4.65,
+    0
    ]
   ],
   "chimneys": [
@@ -3358,7 +3388,7 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.8,
+    "at": 0.829,
     "wide": 2.0,
     "high": 1.6,
     "back": 0.9,
@@ -3370,50 +3400,67 @@
    "front": {
     "1": [
      [
-      0.1,
-      "sash"
+      0.083,
+      "sash",
+      {
+       "w": 1.0,
+       "panes": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
      ],
      [
-      0.26,
-      "sash"
+      0.3,
+      "pair",
+      {
+       "panes": [
+        2,
+        1,
+        1,
+        1
+       ]
+      }
      ],
      [
-      0.5,
+      0.571,
       "double",
       {
        "light": 0.5
       }
      ],
      [
-      0.68,
+      0.726,
       "tall"
      ],
      [
-      0.86,
+      0.88,
       "tall"
      ]
     ],
     "2": [
      [
-      0.183,
+      0.3,
       "tall"
      ],
      [
-      0.5,
+      0.571,
       "tall"
      ],
      [
-      0.68,
+      0.726,
       "tall"
      ],
      [
-      0.86,
+      0.88,
       "tall"
      ]
     ],
     "attic": [
      [
-      0.155,
+      0.276,
       "sash",
       {
        "w": 0.32,
@@ -3422,7 +3469,7 @@
       }
      ],
      [
-      0.183,
+      0.3,
       "arch",
       {
        "w": 0.55,
@@ -3431,7 +3478,7 @@
       }
      ],
      [
-      0.211,
+      0.324,
       "sash",
       {
        "w": 0.32,
@@ -3459,7 +3506,7 @@
   "bays": [
    {
     "side": "front",
-    "at": 0.183,
+    "at": 0.3,
     "wide": 2.9,
     "deep": 0.8,
     "floors": [
@@ -3472,21 +3519,14 @@
   ],
   "porches": [
    {
-    "kind": "enclosed",
-    "at": 0.12,
-    "wide": 5,
-    "deep": 3.6,
-    "height": 4.1,
-    "roof": "flat"
-   },
-   {
     "kind": "open",
-    "at": 0.67,
-    "wide": 10.2,
+    "at": 1.0,
+    "wide": 14.4,
     "deep": 4.4,
-    "height": 4.1,
+    "height": 4.65,
     "roof": "flat",
-    "posts": "box"
+    "posts": "square",
+    "rail": "iron"
    }
   ]
  }

@@ -64,10 +64,8 @@
   ],
   "src": [
    "https://commons.wikimedia.org/wiki/File:Glen_Ridge_PO_jeh.JPG",
-   "Glen Ridge nomination 1978-80"
-  ],
-  "unverified": [
-   "front"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020"
   ],
   "dormers": [],
   "windows": {
@@ -160,6 +158,11 @@
     "wide": 3.2,
     "deep": 1.3
    }
+  ],
+  "unverified": [
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ]
  },
  "1202455730": {
@@ -168,114 +171,25 @@
   "year": 1912,
   "wall": [
    "brick",
-   "#8f5f4e"
+   "#8d5a4d"
   ],
-  "trim": "#e6e0d1",
+  "trim": "#e9e5da",
+  "base": [
+   "concrete",
+   "#b3ada0"
+  ],
   "door": "#3b2d24",
-  "roof": "#c9c8c4",
-  "levels": [
-   3.35,
-   6.35
-  ],
-  "parapet": 0.9,
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.2,
-      "tall",
-      {
-       "h": 1.8
-      }
-     ],
-     [
-      0.5,
-      "double",
-      {
-       "h": 2.3,
-       "light": 0.8
-      }
-     ],
-     [
-      0.8,
-      "tall",
-      {
-       "h": 1.8
-      }
-     ]
-    ],
-    "2": [
-     [
-      0.2,
-      "sash"
-     ],
-     [
-      0.5,
-      "arch",
-      {
-       "w": 2.2,
-       "h": 1.6,
-       "sill": 0.3
-      }
-     ],
-     [
-      0.8,
-      "sash"
-     ]
-    ]
-   },
-   "left": {
-    "1": 5,
-    "2": 5
-   },
-   "right": {
-    "1": 5,
-    "2": 5
-   },
-   "back": {
-    "1": [],
-    "2": 2
-   }
-  },
-  "pilasters": [
-   {
-    "at": [
-     0.06,
-     0.34,
-     0.66,
-     0.94
-    ],
-    "wide": 0.55,
-    "out": 0.16,
-    "from": 3.2,
-    "to": 8.75
-   }
-  ],
-  "bands": [
-   {
-    "z": 8.75,
-    "high": 0.55,
-    "color": "#e6e0d1",
-    "out": 0.1
-   }
-  ],
-  "cornices": [
-   {
-    "kind": "dentil",
-    "high": 0.5,
-    "deep": 0.5,
-    "color": "#e6e0d1"
-   }
-  ],
+  "sill": "#e4e0d5",
+  "roof": "#dcdad2",
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020",
+   "https://subwaynut.com/njt/montclair_boonton/glen_ridge/index.php"
   ],
   "unverified": [
-   "front",
-   "wall",
-   "trim",
    "door",
-   "roof"
+   "base",
+   "shutters"
   ]
  },
  "1427130138": {
@@ -283,9 +197,9 @@
   "parts": [
    [
     9.5,
-    28,
+    27.0,
     1,
-    11.5,
+    11.1,
     "hip",
     5.9,
     0.86
@@ -311,7 +225,7 @@
   ],
   "wall": [
    "brownstone",
-   "#7d6455"
+   "#9b7d6a"
   ],
   "panes": [
    1,
@@ -332,46 +246,44 @@
   "sill": "#a08672",
   "heads": "stone",
   "year": 1888,
-  "chimneys": [],
+  "chimneys": [
+   [
+    21.7,
+    8.9,
+    12.0
+   ]
+  ],
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020"
   ],
   "unverified": [
-   "front",
+   "wall",
+   "base",
    "trim",
    "frame",
    "door",
    "sill",
-   "roof",
-   "chimneys",
-   "panes"
+   "windows.left",
+   "windows.front"
   ],
   "dormers": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.196,
+      0.158,
       "sash"
      ],
      [
-      0.416,
+      0.295,
       "double",
       {
        "light": 0.5
       }
      ]
     ],
-    "2": [
-     [
-      0.196,
-      "pair"
-     ],
-     [
-      0.416,
-      "sash"
-     ]
-    ]
+    "2": []
    },
    "left": {
     "1": [
@@ -413,104 +325,79 @@
       "sash"
      ]
     ]
+   },
+   "right": {
+    "1": [
+     [
+      0.22,
+      "sash"
+     ],
+     [
+      0.38,
+      "sash"
+     ],
+     [
+      0.55,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.377,
+      "ribbon",
+      {
+       "w": 4.2,
+       "h": 1.85,
+       "sill": 0.5,
+       "leaves": 4,
+       "panes": [
+        2,
+        1,
+        2,
+        1
+       ]
+      }
+     ]
+    ]
    }
   },
   "porches": [
    {
-    "kind": "stoop",
-    "side": "front",
-    "at": 0.416
+    "kind": "none"
    }
   ],
   "towers": [
    {
     "side": "front",
-    "at": 0.72,
-    "out": -0.4,
-    "wide": 4.6,
+    "at": 0.679,
+    "out": -1.7,
+    "wide": 5.0,
     "shape": "octagon",
-    "high": 6.9,
-    "peak": 2.6,
+    "high": 5.9,
+    "peak": 3.0,
     "roof": "cone",
     "windows": "sash"
    }
+  ],
+  "roof": "#74766d",
+  "base": [
+   "brownstone",
+   "#9b7d6a"
   ]
  },
  "1510704089": {
   "front": 50,
-  "parts": [
-   [
-    0,
-    4,
-    0,
-    7.5,
-    "ridge_y",
-    2.15,
-    0.36
-   ]
-  ],
-  "wall": [
-   "fieldstone",
-   "#8d8172"
-  ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
-  "trim": "#5b4a3c",
-  "roof": "#6d6664",
   "name": "shelter",
-  "unverified": true,
-  "chimneys": [],
-  "dormers": [],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.257,
-      "glass",
-      {
-       "w": 1.9,
-       "h": 1.75,
-       "sill": 0.1,
-       "leaves": 1
-      }
-     ],
-     [
-      0.743,
-      "glass",
-      {
-       "w": 1.9,
-       "h": 1.75,
-       "sill": 0.1,
-       "leaves": 1
-      }
-     ]
-    ],
-    "attic": []
-   },
-   "left": {
-    "1": [],
-    "attic": []
-   },
-   "right": {
-    "1": [],
-    "attic": []
-   },
-   "back": {
-    "1": [],
-    "attic": []
-   }
-  },
-  "porches": [
-   {
-    "kind": "none",
-    "side": "front"
-   }
+  "wall": [
+   "boards",
+   "#4b3833"
   ],
-  "base_high": 0.12
+  "trim": "#a5494b",
+  "roof": "#8d5c5a",
+  "src": [
+   "Mapillary, August 2018",
+   "aerial 2020"
+  ]
  },
  "s-526_382": {
   "name": "gazebo",
@@ -521,7 +408,8 @@
   "trim": "#f4f3ee",
   "roof": "#565b5e",
   "src": [
-   "https://commons.wikimedia.org/wiki/File:Toneys_Brook_gazebo_Glen_Ridge_jeh.JPG"
+   "https://commons.wikimedia.org/wiki/File:Toneys_Brook_gazebo_Glen_Ridge_jeh.JPG",
+   "aerial 2020"
   ]
  }
 }

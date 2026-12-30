@@ -269,13 +269,28 @@
     "roof": "flat"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "storeys",
+   "parts",
+   "wall",
+   "trim",
+   "door",
+   "base",
+   "panes",
+   "windows",
+   "porches",
+   "walls"
+  ],
   "walls": {
    "gable": [
     "shingles",
     "#b8a988"
    ]
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s553_-436": {
   "front": "s",
@@ -415,8 +430,21 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
-  "roof": "#8f7a69"
+  "unverified": [
+   "front",
+   "base_high",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "roof": "#8f7a69",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s549_-414": {
   "front": "s",
@@ -830,8 +858,26 @@
     "wide": 2.4
    }
   ],
-  "unverified": true,
-  "shutters": "#46545c"
+  "unverified": [
+   "front",
+   "year",
+   "storeys",
+   "dormers",
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "garage",
+   "base_high",
+   "rail",
+   "windows",
+   "porches",
+   "shutters"
+  ],
+  "shutters": "#46545c",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1202455480": {
   "front": "n",
@@ -915,77 +961,34 @@
     "wide": 2.4
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "year",
+   "storeys",
+   "dormers",
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "garage",
+   "base_high",
+   "rail",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s554_-337": {
   "front": "n",
   "year": 1890,
   "storeys": 2,
-  "parts": [
-   [
-    7,
-    14,
-    4.5,
-    12,
-    "ridge_x",
-    5.9,
-    0.71
-   ],
-   [
-    11.5,
-    16.5,
-    0,
-    4.5,
-    "ridge_x",
-    5.9,
-    0.75
-   ],
-   [
-    1.5,
-    11.5,
-    0,
-    4.5,
-    "flat",
-    6.1,
-    0
-   ],
-   [
-    1.5,
-    7,
-    4.5,
-    11,
-    "flat",
-    5.9,
-    0
-   ],
-   [
-    14,
-    16.4,
-    5,
-    12,
-    "flat",
-    3.3,
-    0
-   ]
-  ],
-  "chimneys": [
-   [
-    7.75,
-    1.5,
-    8.6
-   ]
-  ],
   "dormers": [],
   "wall": [
    "siding",
-   "#cfd3cb"
+   "#a9b7c2"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a8b0a2"
-   ]
-  },
   "trim": "#efede4",
   "roof": "#8d7769",
   "door": "#5a2f2a",
@@ -1003,51 +1006,86 @@
    "front": {
     "1": [
      [
-      0.18,
-      "pair"
-     ],
-     [
-      0.56,
+      0.3126,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.82,
+      0.7915,
       "sash"
      ]
     ],
     "2": [
      [
-      0.18,
-      "pair"
-     ],
-     [
-      0.55,
+      0.2942,
       "sash"
      ],
      [
-      0.82,
+      0.7915,
       "sash"
      ]
     ],
     "attic": []
    },
    "left": {
-    "+": 2
+    "+": 1
    },
    "right": {
-    "+": 4
+    "+": 1
    }
   },
   "porches": [
    {
-    "kind": "open",
-    "posts": "turned"
+    "kind": "stoop",
+    "at": 0.31,
+    "hood": true,
+    "roof": "shed"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "base",
+   "door",
+   "dormers",
+   "panes",
+   "roof",
+   "trim",
+   "windows"
+  ],
+  "parts": [
+   [
+    5.43,
+    12.43,
+    0.08,
+    7.58,
+    "ridge_x",
+    5.9,
+    0.71
+   ],
+   [
+    -0.09,
+    5.41,
+    0.52,
+    7.02,
+    "flat",
+    5.9,
+    0
+   ],
+   [
+    12.44,
+    14.84,
+    0.25,
+    7.25,
+    "flat",
+    3.3,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "src": [
+   "seen in the street, view of 2007"
+  ]
  },
  "1202338387": {
   "front": "w",
@@ -1171,7 +1209,22 @@
     "color": "#c9c4b7"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "floors",
+   "wall",
+   "trim",
+   "frame",
+   "garage",
+   "door",
+   "parapet",
+   "heads",
+   "windows",
+   "cornices"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s560_-390": {
   "front": "w",
@@ -1278,7 +1331,18 @@
     "roof": "gable"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "dormers",
+   "chimneys",
+   "trim",
+   "windows",
+   "porches",
+   "wall",
+   "storeys",
+   "door",
+   "parts"
+  ],
   "wall": [
    "siding",
    "#c5c2b2"
@@ -1295,6 +1359,64 @@
     "hip",
     5.7,
     0.75
+   ]
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
+ },
+ "s559_-336": {
+  "front": "n",
+  "year": 1890,
+  "dormers": [],
+  "wall": [
+   "siding",
+   "#cfd3cb"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#a8b0a2"
+   ]
+  },
+  "trim": "#efede4",
+  "door": "#5a2f2a",
+  "base": [
+   "brick",
+   "#80584a"
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "unverified": true,
+  "parts": [
+   [
+    11.5,
+    16.5,
+    -0.0,
+    4.5,
+    "ridge_x",
+    5.9,
+    0.75
+   ],
+   [
+    1.5,
+    11.5,
+    -0.01,
+    4.49,
+    "flat",
+    6.1,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    7.75,
+    1.5,
+    8.6
    ]
   ]
  }

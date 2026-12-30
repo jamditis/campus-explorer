@@ -22,7 +22,7 @@ ROOF = ("shingle", "roof_5f5e60", "#5f5e60")
 DOOR = ("wood", "door_4b2e2a", "#4b2e2a")
 BASE = {"case": WHITE, "sash": WHITE, "glass": GLASS, "shutter": BLACK, "slat": SLAT, "door": DOOR,
         "stone": STONE, "roof": ROOF}  # fmt: skip
-TAN = {**BASE, "wall": material("siding", "#c9c0ab")}
+TAN = {**BASE, "wall": material("siding", "#7d7d7a")}  # dark grey in a photograph of 2024
 GREEN = {**BASE, "wall": material("siding", "#b3baa9")}
 CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
 # low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind

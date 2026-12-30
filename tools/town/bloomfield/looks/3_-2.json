@@ -292,67 +292,35 @@
   }
  },
  "s550_-232": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "garage",
+   "panes",
+   "porches",
+   "roof",
+   "windows"
+  ],
   "front": "s",
   "wall": [
-   "siding",
-   "#e6e4dc"
+   "shingles",
+   "#927056"
   ],
-  "trim": "#ebe8df",
+  "trim": "#efede6",
   "door": "#50392c",
   "roof": "#8a8a8b",
   "garage": "#b9b4a6",
   "base_high": 0.2,
   "storeys": 2,
-  "chimneys": [],
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "parts": [
-   [
-    6.8,
-    15.4,
-    7.1,
-    16.4,
-    "ridge_y",
-    5.6,
-    0.55
-   ],
-   [
-    0,
-    3.4,
-    2.5,
-    13.5,
-    "shed_w",
-    7.4,
-    0.5
-   ],
-   [
-    18,
-    24.5,
-    0,
-    6.5,
-    "flat",
-    2.4,
-    0
-   ],
-   [
-    18,
-    21,
-    6.5,
-    13,
-    "flat",
-    2.3,
-    0
-   ]
-  ],
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.46,
+    "at": 0.6415,
     "hood": true,
     "roof": "gable",
     "wide": 1.8
@@ -362,11 +330,11 @@
    "front": {
     "1": [
      [
-      0.07,
+      0.0976,
       "small"
      ],
      [
-      0.204,
+      0.2845,
       "garage",
       {
        "w": 2.4,
@@ -374,50 +342,69 @@
       }
      ],
      [
-      0.46,
+      0.6415,
       "door",
       {
        "light": 0.4
       }
      ],
      [
-      0.62,
+      0.8647,
       "pair"
-     ],
-     [
-      0.9,
-      "door",
-      {
-       "light": 0.4
-      }
-     ],
-     [
-      0.963,
-      "sash"
      ]
     ],
     "2": [
      [
-      0.45,
+      0.6276,
       "sash"
      ],
      [
-      0.65,
-      "sash"
-     ],
-     [
-      0.93,
+      0.9065,
       "sash"
      ]
     ],
     "attic": [
      [
-      0.547,
+      0.7629,
       "sash"
      ]
     ]
    }
-  }
+  },
+  "parts": [
+   [
+    -0.05,
+    8.55,
+    2.62,
+    11.92,
+    "ridge_y",
+    5.6,
+    0.55
+   ],
+   [
+    13.67,
+    20.17,
+    0.18,
+    6.68,
+    "flat",
+    2.4,
+    0
+   ],
+   [
+    11.27,
+    14.27,
+    5.47,
+    11.97,
+    "flat",
+    2.3,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "frame": "#efede6",
+  "src": [
+   "seen in the street, view of 2025"
+  ]
  },
  "s526_-214": {
   "unverified": true,
@@ -491,7 +478,15 @@
   }
  },
  "s554_-211": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "chimneys",
+   "windows",
+   "parts"
+  ],
   "wall": [
    "siding",
    "#b3ab98"
@@ -536,6 +531,9 @@
     2.6,
     0.55
    ]
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s529_-178": {
@@ -741,7 +739,16 @@
   }
  },
  "1202455482": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "shutters",
+   "parts",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#dfdbcb"
@@ -821,7 +828,10 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1202455479": {
   "unverified": true,
@@ -907,7 +917,17 @@
   }
  },
  "1202455477": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "shutters",
+   "parts",
+   "porches",
+   "windows",
+   "base_high"
+  ],
   "wall": [
    "siding",
    "#d9cfb8"
@@ -991,7 +1011,10 @@
     ]
    }
   },
-  "base_high": 0.35
+  "base_high": 0.35,
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1202455478": {
   "unverified": true,
@@ -1064,5 +1087,59 @@
     ]
    }
   }
+ },
+ "s558_-230": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#e6e4dc"
+  ],
+  "trim": "#ebe8df",
+  "door": "#50392c",
+  "garage": "#b9b4a6",
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.11,
+      "door",
+      {
+       "light": 0.4
+      }
+     ],
+     [
+      0.6707,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.377,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "parts": [
+   [
+    2.55,
+    13.55,
+    3.8,
+    7.2,
+    "shed_n",
+    7.4,
+    0.5
+   ]
+  ],
+  "chimneys": []
  }
 }

@@ -6,11 +6,21 @@ import math
 import numpy as np
 import shapely
 from roofs import CELL, parts_of, surface, top_of
-from scipy.ndimage import binary_closing, find_objects, generic_filter, label
+from scipy.ndimage import (
+    binary_closing,
+    binary_dilation,
+    distance_transform_edt,
+    find_objects,
+    generic_filter,
+    label,
+)
+from shapely.affinity import affine_transform
 from shapely.geometry import MultiPoint, Polygon, box
 from shapely.ops import unary_union
 
 LOWEST = 1.8  # metres: an eave lower than this is no roof of a house
+FINE, APART = 0.4, 25.0  # the cells in which a gap is looked for; the least roof of a neighbour, m2
+PIECE = 18.0  # square metres: a loose piece of a cluster this large is a building of its own
 
 
 def clusters(x, y, taken, bounds):
@@ -28,6 +38,57 @@ def clusters(x, y, taken, bounds):
     order = np.argsort(who, kind="stable")
     ends = np.flatnonzero(np.diff(who[order])) + 1
     return [free[g] for g in np.split(order, ends) if len(g) > 60]
+
+
+def apart(points, under):
+    """The points of each of several houses side by side whose eaves almost touch: between two of
+    them the scan sees the ground or a wall, `under` the eaves. Arrays of their numbers."""
+    corner = points.min(0) - 2 * FINE
+    cell = lambda p: np.floor((p - corner) / FINE).astype(int)  # noqa: E731
+    size = cell(points.max(0)) + 3
+    full, low = np.zeros(size, bool), np.zeros(size, bool)
+    full[tuple(cell(points).T)] = True
+    full = binary_closing(full, np.ones((5, 5)))
+    i = cell(under)
+    i = i[((i >= 0) & (i < size)).all(1)]
+    low[tuple(i.T)] = True
+    names, n = label(full & ~binary_dilation(low, np.ones((3, 3))))
+    areas = np.bincount(names.ravel(), minlength=n + 1) * FINE * FINE
+    big = [k for k in range(1, n + 1) if areas[k] >= APART]
+    if len(big) < 2:
+        return [np.arange(len(points))]
+    bare = ~np.isin(names, big)
+    where = distance_transform_edt(bare, return_distances=False, return_indices=True)
+    who = names[tuple(where)][tuple(cell(points).T)]
+    return [np.flatnonzero(who == k) for k in big]
+
+
+def houses(points, z, ground, under):
+    """[(numbers of its points, row)] of the houses of one cluster of roofs, the largest first."""
+    out = []
+    for i in apart(points, under):
+        got = house(points[i], z[i], ground) if len(i) > 60 else None
+        if not got:
+            continue
+        loose = pieces(got[0])
+        if len(loose) > 1:
+            far = np.array([shapely.distance(q, shapely.points(points[i])) for q in loose])
+            for k in range(len(loose)):
+                j = i[far.argmin(0) == k]
+                part = house(points[j], z[j], ground) if len(j) > 60 else None
+                out += [(j, part[0])] if part else []
+        else:
+            out.append((i, got[0]))
+    return sorted(out, key=lambda e: -Polygon(e[1]["body"][0][0]).area)
+
+
+def pieces(row):
+    """The outlines of a house's parts where they stand apart from one another."""
+    (x, y), (a, b) = row["at"], row["turn"]
+    rects = [box(p[0], p[2], p[1], p[3]).buffer(0.3, join_style="mitre") for p in row["parts"]]
+    whole = unary_union(rects).buffer(-0.62, join_style="mitre")
+    whole = [g for g in getattr(whole, "geoms", [whole]) if g.area >= PIECE]
+    return [affine_transform(g, [a, -b, b, a, x, y]) for g in whole]
 
 
 def turned(points, u):

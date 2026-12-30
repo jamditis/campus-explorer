@@ -11,7 +11,7 @@ SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
        "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
        "stucco": "plaster", "siding": "siding", "shingles": "siding", "boards": "ribbed",
-       "fieldstone": "stone", "block": "concrete"}  # fmt: skip
+        "fieldstone": "rubble", "block": "concrete", "wood": "wood"}  # fmt: skip
 KINDS = {
     "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
                            cornice=(0.6, 0.4), bands=False),
@@ -88,6 +88,28 @@ def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
 
 
 PLANT_MATS = mats("metal", "#8f9292", "#8f9292", "#8f9292")
+
+
+def swaps(mats, zones):
+    """For each house of one outline (`split` of a look) which of the outline's materials it has in
+    another colour, {mat: mat}."""
+    out = []
+    for q in zones:
+        own = recolored(mats, q | ({"shutter": q["shutters"]} if "shutters" in q else {}))
+        out.append({mats[k]: own[k] for k in own if k in mats and own[k] != mats[k]})
+    return out
+
+
+def recolored(mats, colors):
+    """The materials with colours of their own: walls, base, pier and steps as [kind, colour]."""
+    out = dict(mats)
+    for k, c in colors.items():
+        if k in ("wall", "base", "pier", "steps"):
+            out[k] = material(*c)
+        elif k in mats or k == "casing":
+            cat, name, _ = mats.get(k, mats["trim"])
+            out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
+    return out
 
 
 DOORS = ["#5a2a26", "#26323f", "#e8e6df", "#2f4236", "#3b2d24"]
@@ -216,6 +238,13 @@ def shaped(b, known, year=None):
     return b | says
 
 
+def sometimes(known):
+    """The materials that a building has only where its look names them."""
+    shut, casing = known.get("shutters"), known.get("casing")
+    return ({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}) | (
+        {"casing": paint(casing)} if casing else {})  # fmt: skip
+
+
 YEAR = 1912  # when most of these streets were built, for a house of which no record tells
 
 
@@ -231,14 +260,14 @@ def home_mats(b, known):
     roof = known.get("roof") or b.get("tone") or "#5b5a58"
     out = mats(kind, colour, trim, "#3a3a3c", known.get("frame", trim),
                known.get("base") or ("concrete", "#9b978e"))  # fmt: skip
-    cat, shut = known.get("roofing", "shingle"), known.get("shutters")
-    return out | {"roof": (cat, "roof_" + roof[1:], roof),
+    cat = known.get("roofing", "shingle")
+    return out | sometimes(known) | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
-                  **({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}),
                   "floor": paint(known.get("floor", "#a9a59b")),
                   "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
                   **({"rail": paint(known["rail"], "metal")} if "rail" in known else {}),
+                  **({"sill": paint(known["sill"])} if "sill" in known else {}),
                   "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
 
@@ -286,7 +315,7 @@ def of(b, known):
     out = dict(kind=kind, style=k["style"] | known.get("style", {}),
                mats=mats(wall, colour, known.get("trim", "#bdb5a4"),
                          known.get("sign", SIGNS[h // 7 % len(SIGNS)]),
-                         known.get("frame", "#3a3d40"), known.get("base")),
+                         known.get("frame", "#3a3d40"), known.get("base")) | sometimes(known),
                roof=("concrete", "roof_" + (r := known.get("roof", ROOFS[h // 3 % len(ROOFS)]))[1:],
                      r))  # fmt: skip
     if b.get("floors", "").isdigit():
