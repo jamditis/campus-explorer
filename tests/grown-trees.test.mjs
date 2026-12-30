@@ -10,20 +10,21 @@ register('./three-hook.mjs', import.meta.url);
 globalThis.requestIdleCallback = f => setImmediate(f);
 const THREE = await import('three'), { createGrownTrees } = await import('../viewer/growntrees.js');
 
-test('a tree is its card until its form has grown, comes in over it, and goes over to it and back where it crosses the distance', async () => {
+test('a tree is its card until its form has grown, comes in over it, and goes over to it and back where it crosses the distance', async ctx => {
+  let now = 1000; ctx.mock.method(performance, 'now', () => now); // the clock goes on by a frame with each tick, however long the machine takes for it
   const scene = new THREE.Scene(), wait = ms => new Promise(f => setTimeout(f, ms)); let fresh = 0;
   const look = { barkWood: m => m, warm: () => Promise.resolve(), swayUniforms: { k: { value: 1 }, t: { value: 0 } } };
   const g = createGrownTrees({ renderer: { domElement: { addEventListener() {} } }, scene, look }, f => { if (f) fresh++; pick(d); }); g.set({ lite: true, bareNear: 50 });
   const t = { name: 'RedMaple', age: 'young', seed: 22, key: 'RedMaple_young_22', sheds: true, down: 0, m: new Float32Array(16), colour: [0, 0, 0], clear: 0.1, c: new THREE.Vector3(), form: null, inLeaf: 0, inWood: 0, toLeaf: 0, toWood: 0, stripped: 0 };
-  let d = 30, card = 0; const pick = (at, cut = false) => { d = at; g.begin({ leaf: SWAP.lite, wood: swapBand('lite', 0) }); g.ask(t, d, true); g.put(t, d, cut); g.end(); }, tick = () => g.tick(() => { card++; });
+  let d = 30, card = 0; const pick = (at, cut = false) => { d = at; g.begin({ leaf: SWAP.lite, wood: swapBand('lite', 0) }); g.ask(t, d, true); g.put(t, d, cut); g.end(); }, tick = () => { now += 1000 / 60; return g.tick(() => { card++; }); };
   const drawn = () => scene.children.filter(o => o.visible && o.count).length;
   pick(30); assert.equal(t.inLeaf, 0); assert.equal(drawn(), 0);
   for (let i = 0; i < 600 && !fresh; i++) { await wait(10); tick(); } assert.equal(fresh, 1, 'the shadows are drawn once more when it is there');
   assert.ok(t.inLeaf > 0 && t.inLeaf < 0.1, `it begins as its card: ${t.inLeaf}`); assert.equal(drawn(), 2, 'its wood and its leaves');
-  const go = async to => { const t0 = performance.now(); let was = t.inLeaf, n = 0; while (t.inLeaf !== to && n++ < 200) { await wait(5); tick(); assert.ok(to ? t.inLeaf >= was : t.inLeaf <= was); was = t.inLeaf; } return (performance.now() - t0) / 1000; };
-  let s = await go(1); assert.ok(s > 0.9 * SWAP_S && s < SWAP_S + 0.3, `${s} s`); assert.ok(card > 5, 'its card has followed'); pick(30); assert.equal(drawn(), 2); assert.equal(tick(), 0, 'and nothing moves any more');
+  const go = to => { const from = now; let was = t.inLeaf, n = 0; while (t.inLeaf !== to && n++ < 200) { tick(); assert.ok(to ? t.inLeaf >= was : t.inLeaf <= was); was = t.inLeaf; } return (now - from) / 1000; };
+  let s = go(1); assert.ok(s > 0.9 * SWAP_S && s < SWAP_S + 0.05, `${s} s`); assert.ok(card > 5, 'its card has followed'); pick(30); assert.equal(drawn(), 2); assert.equal(tick(), 0, 'and nothing moves any more');
   pick(SWAP.lite.at + 1); assert.equal(t.toLeaf, 1, 'not yet'); pick(SWAP.lite.at + 2); assert.equal(t.toLeaf, 0); assert.equal(t.inLeaf, 1, 'its meshes draw it on until they are gone');
-  s = await go(0); assert.ok(s > 0.9 * SWAP_S && s < SWAP_S + 0.3, `${s} s`); pick(SWAP.lite.at + 2); assert.equal(drawn(), 0);
+  s = go(0); assert.ok(s > 0.9 * SWAP_S && s < SWAP_S + 0.05, `${s} s`); pick(SWAP.lite.at + 2); assert.equal(drawn(), 0);
   pick(SWAP.lite.at - 1); assert.equal(t.inLeaf, 0); pick(SWAP.lite.at - 2, true); assert.equal(t.inLeaf, 1, 'the eye has come from elsewhere: it is there at once'); assert.equal(drawn(), 2);
   assert.equal(g.stats.near, 1); assert.equal(g.stats.waiting, 0);
 });

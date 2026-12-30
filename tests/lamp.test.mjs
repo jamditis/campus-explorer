@@ -111,9 +111,13 @@ test('the masts of a sports field: each is one light, low in the map, that reach
   assert.ok(h('SW_Yogi_Stadium_Mast_3B_lamps') > h('SW_Softball_light_mast_in_left_field'), 'the stadium has the high masts');
   for (const n of ['SW_glass_lamp_lens', 'SW_glass_lamp_globe']) assert.ok(!lampKind(n).field, n);
 });
-test('paintLamps: all lamps of the campus with its masts take a moment, not seconds', () => {
+test('paintLamps: all lamps of the campus with its masts take a moment, not seconds: each is worked out only where it reaches, and each texel is written once', () => {
   const lamps = Array.from({ length: 1000 }, (_, i) => ({ at: [(i % 40) * 24 - 480, 4, Math.floor(i / 40) * 24 - 300], k: 1, h: 4 })), masts = Array.from({ length: 27 }, (_, i) => ({ at: [i * 30 - 400, 8, (i % 3) * 80], k: 6, h: 32 }));
-  const t = performance.now(); paintLamps([...lamps, ...masts], { x: 0, z: 0, size: 1024, px: 1024 }, new Float32Array(4 * 1024 * 1024)); assert.ok(performance.now() - t < 3000);
+  // the work is counted, not timed: a distance (Math.hypot) for each texel that a lamp looks at, four numbers (`half`) for each that is lit
+  const all = [...lamps, ...masts], px = 1024, { hypot } = Math; let looks = 0, writes = 0; Math.hypot = (a, b) => { looks++; return hypot(a, b); };
+  try { paintLamps(all, { x: 0, z: 0, size: 1024, px }, new Float32Array(4 * px * px), v => { writes++; return v; }); } finally { Math.hypot = hypot; }
+  const most = all.reduce((n, l) => n + (2 * reachOf(l.h) + 1) ** 2, 0); assert.ok(looks > 0 && looks <= most, `${looks} of ${most}`); assert.ok(most < all.length * px * px / 100, 'a hundredth of every lamp on every texel');
+  assert.ok(writes > 0 && writes <= 4 * px * px, `${writes}`);
 });
 test('every kind of lamp says how high it hangs', () => {
   for (const [name, object] of [['lamp_globe'], ['lamp_lens'], ['lamp_slot'], ['lamp_bulb'], ['lamp_blue'], ['lamp_uplight'], ['GlobeGlass_opal'], ['lamp_frosted', 'canopy lamp']]) assert.ok(lampKind(name, object).h > 0.5, name);
