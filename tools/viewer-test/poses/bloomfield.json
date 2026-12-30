@@ -58,5 +58,11 @@
  {"name": "gymnasium_corner", "away": "bloomfield", "mode": "walk", "ground": [302.11, 7173.12], "camera": [302.11, 1.65, 7173.12], "target": [321.36, 3.1, 7194.81]},
  {"name": "park23", "away": "bloomfield", "mode": "walk", "ground": [66.38, 7088.98], "camera": [66.38, 1.65, 7088.98], "target": [86.55, 4.6, 7075.59]},
  {"name": "park23_north", "away": "bloomfield", "mode": "walk", "ground": [73.89, 7046.45], "camera": [73.89, 1.65, 7046.45], "target": [90.02, 4.6, 7057.81]},
- {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]}
+ {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]},
+ {"name": "voorhees", "away": "bloomfield", "mode": "walk", "ground": [73.99, 7280.35], "camera": [73.99, 1.65, 7280.35], "target": [85.47, 5.05, 7275.38]},
+ {"name": "voorhees_corner", "away": "bloomfield", "mode": "walk", "ground": [74.57, 7268.77], "camera": [74.57, 1.65, 7268.77], "target": [85.9, 5.15, 7272.79]},
+ {"name": "jarvie", "away": "bloomfield", "mode": "walk", "ground": [80.64, 7298.49], "camera": [80.64, 1.65, 7298.49], "target": [94.37, 4.9, 7292.46]},
+ {"name": "jarvie_corner", "away": "bloomfield", "mode": "walk", "ground": [80.98, 7286.82], "camera": [80.98, 1.65, 7286.82], "target": [95.47, 5.4, 7292.47]},
+ {"name": "richards", "away": "bloomfield", "mode": "walk", "ground": [61.25, 7251.65], "camera": [61.25, 1.65, 7251.65], "target": [75.18, 5.05, 7250.28]},
+ {"name": "richards_corner", "away": "bloomfield", "mode": "walk", "ground": [65.15, 7240.21], "camera": [65.15, 1.65, 7240.21], "target": [78.17, 5.05, 7249.99]}
 ]
