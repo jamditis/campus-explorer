@@ -702,7 +702,7 @@ class Typed(unittest.TestCase):
         self.assertAlmostEqual(min(z), 100, delta=0.005)
 
     def test_every_letter_faces_the_reader(self):
-        for c in "ABCDEFHIJLMNOPQRSTUYabcdefghiklmnorstvwxy457&'/":
+        for c in "ABCDEFGHIJKLMNOPQRSTUWYabcdefghiklmnorstuvwxy23457&'./":
             for ring in typed.word(c, (0, 0, 0), 0, 1, 1):
                 turn = sum(
                     a[0] * b[2] - a[2] * b[0]
@@ -712,7 +712,7 @@ class Typed(unittest.TestCase):
                     self.assertGreater(turn, 1e-4)
 
     def test_small_letters_are_lower(self):
-        for c in "acemnorsvwx":
+        for c in "acemnorsuvwx":
             top = max(p[2] for ring in typed.word(c, (0, 0, 0), 0, 1, 1) for p in ring)
             with self.subTest(c):
                 self.assertAlmostEqual(top, typed.LOW, delta=0.03)
