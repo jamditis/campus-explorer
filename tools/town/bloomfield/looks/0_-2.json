@@ -159,13 +159,19 @@
   ]
  },
  "786603401": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "parapet",
+   "shops",
+   "cornices",
+   "windows"
+  ],
   "front": "w",
   "wall": [
    "stucco",
-   "#c4bdae"
+   "#e8e7e2"
   ],
-  "trim": "#e0dbd0",
+  "trim": "#dcdad3",
   "floors": 1,
   "parapet": 0.45,
   "shops": [
@@ -206,7 +212,11 @@
      "small"
     ]
    ]
-  }
+  },
+  "roof": "#c9c8c4",
+  "src": [
+   "seen in the street, October 2026"
+  ]
  },
  "786603400": {
   "unverified": [

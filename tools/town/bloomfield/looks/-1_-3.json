@@ -561,13 +561,22 @@
   ]
  },
  "786603414": {
-  "unverified": true,
+  "unverified": [
+   "top",
+   "trim",
+   "parapet",
+   "roof",
+   "heads",
+   "panes",
+   "cornices",
+   "frame"
+  ],
   "top": 9.9,
   "wall": [
    "brick",
-   "#a5694f"
+   "#824f3f"
   ],
-  "trim": "#d9d0bc",
+  "trim": "#e4dfd2",
   "floors": 2,
   "base_high": 4.5,
   "parapet": 1.0,
@@ -582,38 +591,48 @@
   "shops": [
    {
     "from": 0,
-    "to": 0.8,
+    "to": 1,
     "doors": [
      0.5
     ],
-    "recess": 0.9,
-    "transom": 0.55,
+    "frame": "#1f2021",
+    "base": [
+     "boards",
+     "#1f2021"
+    ],
+    "wall": [
+     "boards",
+     "#1f2021"
+    ],
     "sign": {
-     "color": "#3d4b44",
+     "color": "#1f2021",
      "high": 0.7
     }
-   },
-   {
-    "from": 0.8,
-    "to": 1,
-    "stairs": [
-     0.5
-    ],
-    "doors": [],
-    "closed": true
    }
   ],
   "windows": {
    "front": {
     "1": [],
-    "2": "3 triple"
+    "2": [
+     [
+      0.17,
+      "sash"
+     ],
+     [
+      0.5,
+      "triple",
+      {
+       "w": 3.0
+      }
+     ],
+     [
+      0.83,
+      "sash"
+     ]
+    ]
    },
    "right": {
     "1": [
-     [
-      0.1,
-      "picture"
-     ],
      [
       0.88,
       "door"
@@ -632,72 +651,37 @@
     "2": 3
    }
   },
-  "bands": [
-   {
-    "floor": 2,
-    "color": "#d9d0bc",
-    "high": 0.25,
-    "sides": [
-     "front",
-     "right"
-    ]
-   }
-  ],
-  "pilasters": [
-   {
-    "at": [
-     0,
-     0.333,
-     0.667,
-     1
-    ],
-    "wide": 0.45,
-    "from": 4.7
-   }
-  ],
   "cornices": [
    {
-    "kind": "corbel",
-    "high": 0.5,
-    "deep": 0.25
+    "kind": "cap",
+    "color": "#cfc7b4"
    }
   ],
-  "parapets": [
-   {
-    "line": [
-     [
-      0.36,
-      0
-     ],
-     [
-      0.4,
-      0.6
-     ],
-     [
-      0.6,
-      0.6
-     ],
-     [
-      0.64,
-      0
-     ]
-    ]
-   }
+  "frame": "#eeebe2",
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "786603415": {
-  "unverified": true,
+  "unverified": [
+   "top",
+   "trim",
+   "roof",
+   "window",
+   "panes",
+   "cornices"
+  ],
   "top": 12.9,
   "wall": [
    "brick",
-   "#90604f"
+   "#8a4e3f"
   ],
-  "trim": "#c4b698",
+  "trim": "#ddd5c2",
   "floors": 3,
   "base_high": 4.2,
   "roof": "#55575a",
-  "window": "tall",
-  "heads": "hood",
+  "window": "sash",
+  "heads": "stone",
   "panes": [
    1,
    1,
@@ -709,24 +693,20 @@
     "from": 0,
     "to": 1,
     "doors": [
-     0.35
+     0.5
     ],
     "stairs": [
      0.9
     ],
     "recess": 0.7,
     "transom": 0.5,
-    "base": [
-     "boards",
-     "#4a5148"
-    ],
-    "frame": "#4a5148",
     "sign": {
-     "color": "#4a5148",
+     "color": "#e6dfcb",
      "high": 0.6
     },
     "awning": {
-     "color": "#4d5a51",
+     "kind": "slope",
+     "color": "#3f7a55",
      "to": 0.8
     }
    }
@@ -734,7 +714,7 @@
   "windows": {
    "front": {
     "1": [],
-    "+": "3 tall"
+    "+": "3 sash"
    },
    "right": {
     "1": [],
@@ -756,59 +736,51 @@
   },
   "cornices": [
    {
-    "kind": "bracket",
-    "color": "#6b6552",
-    "high": 1.1,
-    "deep": 0.7,
-    "step": 0.8
+    "kind": "cap",
+    "color": "#ddd5c2"
    }
+  ],
+  "bands": [
+   {
+    "floor": 2,
+    "color": "#e6dfcb",
+    "high": 0.4
+   }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "786603416": {
-  "unverified": true,
+  "unverified": [
+   "top",
+   "trim",
+   "parapet",
+   "roof",
+   "shops",
+   "windows",
+   "cornices"
+  ],
   "top": 4.7,
   "wall": [
    "stucco",
-   "#c9bda5"
+   "#3b3a3b"
   ],
-  "trim": "#a89d88",
+  "trim": "#2c2c2e",
   "floors": 1,
   "parapet": 0.9,
   "roof": "#55575a",
   "shops": [
    {
-    "from": 0.0,
-    "to": 0.3333333333333333,
-    "doors": [
-     0.3
-    ],
-    "sill": 0.4,
-    "sign": {
-     "color": "#33475c",
-     "high": 0.75
-    }
-   },
-   {
-    "from": 0.3333333333333333,
-    "to": 0.6666666666666666,
+    "from": 0,
+    "to": 1,
     "doors": [
      0.5
     ],
     "sill": 0.4,
+    "frame": "#232426",
     "sign": {
-     "color": "#6d3430",
-     "high": 0.75
-    }
-   },
-   {
-    "from": 0.6666666666666666,
-    "to": 1.0,
-    "doors": [
-     0.6
-    ],
-    "sill": 0.4,
-    "sign": {
-     "color": "#4f5b4a",
+     "color": "#c8455a",
      "high": 0.75
     }
    },
@@ -816,14 +788,9 @@
     "from": 0,
     "to": 1,
     "side": "left",
-    "doors": [
-     0.5
-    ],
-    "sill": 0.4,
-    "sign": {
-     "color": "#4f5b4a",
-     "high": 0.75
-    }
+    "doors": [],
+    "sill": 0.6,
+    "frame": "#232426"
    }
   ],
   "windows": {
@@ -846,6 +813,9 @@
      "left"
     ]
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "786603417": {
@@ -2749,19 +2719,19 @@
  },
  "1238417716": {
   "unverified": [
-   "trim",
-   "door",
-   "frame",
    "roof",
-   "windows",
+   "heads",
+   "panes",
    "shops",
-   "panes"
+   "windows",
+   "bands",
+   "cornices"
   ],
   "wall": [
    "brick",
-   "#c4804f"
+   "#9b4f3d"
   ],
-  "trim": "#cbc0a6",
+  "trim": "#e2d8c0",
   "floors": 3,
   "base_high": 4.0,
   "roof": "#c0bdb8",
@@ -2872,230 +2842,10 @@
    }
   ],
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "pilasters": [
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 4.781,
-    "from": 4.35,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 5.212,
-    "from": 4.781,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 5.642,
-    "from": 5.212,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 6.073,
-    "from": 5.642,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 6.504,
-    "from": 6.073,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 6.935,
-    "from": 6.504,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 7.365,
-    "from": 6.935,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 7.796,
-    "from": 7.365,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 8.227,
-    "from": 7.796,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 8.658,
-    "from": 8.227,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 9.088,
-    "from": 8.658,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.75,
-    "out": 0.05,
-    "to": 9.519,
-    "from": 9.088,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
-   {
-    "at": [
-     0,
-     1
-    ],
-    "wide": 0.48,
-    "out": 0.05,
-    "to": 9.95,
-    "from": 9.519,
-    "wall": [
-     "brick",
-     "#dcc07c"
-    ],
-    "sides": [
-     "front"
-    ]
-   },
    {
     "at": [
      1
@@ -3396,31 +3146,47 @@
     "sides": [
      "front"
     ]
+   },
+   {
+    "at": [
+     0.0,
+     1.0
+    ],
+    "wide": 0.6,
+    "out": 0.08,
+    "wall": [
+     "limestone",
+     "#e2d8c0"
+    ]
    }
   ]
  },
  "1238417720": {
-  "unverified": true,
+  "unverified": [
+   "parapet",
+   "roof",
+   "windows",
+   "pilasters"
+  ],
   "wall": [
    "brick",
-   "#b39372"
+   "#99503f"
   ],
-  "trim": "#cfc6b2",
+  "trim": "#e6dcc4",
   "floors": 1,
   "parapet": 0.8,
   "roof": "#55575a",
   "shops": [
    {
-    "from": 0,
-    "to": 1,
+    "from": 0.04,
+    "to": 0.96,
     "doors": [
-     0.5
+     0.12
     ],
-    "recess": 0.8,
-    "sill": 0.45,
+    "sill": 0.5,
     "sign": {
-     "color": "#4a3a55",
-     "high": 0.65
+     "color": "#2c2a2c",
+     "high": 0.6
     }
    }
   ],
@@ -3438,44 +3204,76 @@
   },
   "cornices": [
    {
-    "kind": "cap",
-    "color": "#cfc6b2"
+    "kind": "dentil",
+    "color": "#e6dcc4",
+    "high": 0.7,
+    "deep": 0.45
    }
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.02,
+     0.98
+    ],
+    "wide": 0.5,
+    "out": 0.12,
+    "wall": [
+     "limestone",
+     "#e6dcc4"
+    ]
+   }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "1238417719": {
-  "unverified": true,
+  "unverified": [
+   "top",
+   "trim",
+   "parapet",
+   "windows",
+   "cornices"
+  ],
   "top": 4.2,
   "wall": [
    "brick",
-   "#a87f60"
+   "#9c8062"
   ],
-  "trim": "#cfc6b2",
+  "trim": "#4a4742",
   "floors": 1,
   "parapet": 0.8,
   "roof": "#6f6e6d",
   "shops": [
    {
     "from": 0,
-    "to": 0.5,
+    "to": 0.55,
     "doors": [
-     0.75
+     0.15
+    ],
+    "recess": 0.7,
+    "sill": 0.5,
+    "base": [
+     "brick",
+     "#cdbd9f"
     ],
     "sign": {
-     "color": "#37505a",
-     "high": 0.6
+     "color": "#ded6c4",
+     "ink": "#3a2a24",
+     "high": 0.5,
+     "text": "BUTCHER SHOP"
     }
    },
    {
-    "from": 0.5,
-    "to": 1,
+    "from": 0.62,
+    "to": 0.96,
     "doors": [
-     0.25
+     0.5
     ],
-    "sign": {
-     "color": "#6f3a30",
-     "high": 0.6
-    }
+    "sill": 0.0,
+    "frame": "#a4552f",
+    "closed": true
    }
   ],
   "windows": {
@@ -3492,26 +3290,27 @@
   },
   "cornices": [
    {
-    "kind": "corbel",
-    "high": 0.3,
-    "deep": 0.14,
-    "rows": 3
+    "kind": "cap",
+    "color": "#3a3836"
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "1238417721": {
   "unverified": [
    "trim",
-   "door",
-   "frame",
+   "parapet",
    "roof",
-   "windows",
-   "shops",
-   "panes"
+   "heads",
+   "panes",
+   "pilasters",
+   "bands"
   ],
   "wall": [
    "brick",
-   "#c4804f"
+   "#b2603f"
   ],
   "trim": "#d6ccb7",
   "floors": 2,
@@ -3528,31 +3327,30 @@
   "shops": [
    {
     "from": 0,
-    "to": 0.5,
+    "to": 0.84,
     "doors": [
-     0.6
+     0.5
     ],
-    "recess": 0.9,
-    "transom": 0.6,
-    "head": 3.1,
+    "sill": 0.5,
+    "frame": "#26282a",
     "sign": {
-     "color": "#33473d",
-     "high": 0.75
+     "color": "#3f8c8a",
+     "high": 0.4
+    },
+    "awning": {
+     "kind": "slope",
+     "color": "#2a2b2d"
     }
    },
    {
-    "from": 0.5,
+    "from": 0.86,
     "to": 1,
-    "doors": [
-     0.4
+    "stairs": [
+     0.5
     ],
-    "recess": 0.9,
-    "transom": 0.6,
-    "head": 3.1,
-    "sign": {
-     "color": "#54402e",
-     "high": 0.75
-    }
+    "doors": [],
+    "closed": true,
+    "frame": "#2f7d7c"
    }
   ],
   "windows": {
@@ -3719,26 +3517,14 @@
   "cornices": [
    {
     "kind": "tile",
-    "z": 9.05,
-    "high": 1.15,
-    "deep": 0.75,
-    "color": "#a14f36"
-   },
-   {
-    "kind": "bracket",
-    "z": 7.86,
-    "high": 0.42,
-    "deep": 0.62,
-    "step": 1.2,
-    "color": "#d6ccb7"
-   },
-   {
-    "kind": "cap",
-    "color": "#d6ccb7"
+    "color": "#9b4a32",
+    "high": 0.8,
+    "deep": 0.8
    }
   ],
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "bands": [
    {

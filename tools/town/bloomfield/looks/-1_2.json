@@ -959,16 +959,24 @@
   ]
  },
  "s-50_461": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "roof",
+   "panes",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
   "front": "e",
   "wall": [
    "siding",
-   "#e6e4da"
+   "#d9d5c8"
   ],
-  "trim": "#f3f1ea",
+  "trim": "#efede6",
   "door": "#7a2e28",
   "roof": "#64676b",
-  "shutters": "#3c4a50",
   "panes": [
    3,
    2,
@@ -981,9 +989,9 @@
     9.5,
     0,
     9.5,
-    "ridge_y",
-    6.0,
-    0.55
+    "ridge_x",
+    4.7,
+    0.85
    ]
   ],
   "chimneys": [
@@ -1046,6 +1054,9 @@
     "hood": true,
     "roof": "gable"
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "s-49_449": {
