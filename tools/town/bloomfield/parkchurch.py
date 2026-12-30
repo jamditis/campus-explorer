@@ -143,7 +143,7 @@ def gable(m):
     w.skin(outline, holes, depth=0.45)
     cope = LineString([(0, roof(0)), (mid, roof(mid)), (w.len, roof(w.len))])
     w.raised(cope.buffer(0.17, join_style="mitre", cap_style="flat"), "trim", 0.16, -0.45)
-    back = [(s, h) for s, h in outline[2:]]  # its back, over the roof
+    back = [(s, h + 0.23) for s, h in outline[2:]]  # its back, over the roof
     m.poly([w.at(s, h, -0.52) for s, h in [*back, (w.len, z(9.5))][::-1]], GRANITE)
     w.slab(0, w.len, z(1.0), z(1.2), 0.12, "trim")
     for a, b in ((1.4, mid - 3.2), (mid + 3.2, w.len)):
