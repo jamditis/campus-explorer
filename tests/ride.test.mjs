@@ -1,7 +1,7 @@
 // The hidden train ride's maths (viewer/ride-math.js).
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { boardingTrain, berths, carDistance, newarkTrain, pulled, watchedTrain, STOPS } from '../viewer/ride-math.js';
+import { boardingTrain, berths, watchedTrain, STOPS } from '../viewer/ride-math.js';
 
 test('boardingTrain: only a train standing at a stop, and only when the walker is near a car', () => {
   const cars = t => t.cars;
@@ -22,16 +22,6 @@ test('berths: where a train would stand at every stop of the tracks, so the plat
   assert.deepEqual(all.map(b => [b.at, b.cars[0]]), [['msu', { x: 100, z: 0 }], ['heights', { x: 200, z: 0 }], ['msu', { x: 101, z: 10 }], ['heights', { x: 201, z: 10 }]]);
   const at = (x, z) => boardingTrain(all, x, z, b => b.cars)?.at ?? null;
   assert.deepEqual([at(105, 4), at(196, 4), at(150, 4)], ['msu', 'heights', null]);
-});
-
-test('the train at Newark stands with its doors open to the platform, and then pulls away without a jump', () => {
-  const still = newarkTrain(240); assert.deepEqual([still.s, still.speed, still.at, still.doors], [240, 0, 'newark', { side: 'left', open: 1 }]);
-  assert.equal(newarkTrain(240).run, newarkTrain(240, 3).run, 'one run: trains.js remembers what it last drew by it');
-  const shut = newarkTrain(240, -1); assert.deepEqual([shut.s, shut.speed, shut.at, shut.doors], [240, 0, null, null], 'a second before it leaves');
-  let last = pulled(0); assert.deepEqual(last, { s: 0, v: 0 });
-  for (let t = 0.1; t < 60; t += 0.1) { const now = pulled(t); assert.ok(now.v >= last.v && now.v - last.v < 0.06, `speed at ${t} s`); assert.ok(Math.abs(now.s - last.s - (now.v + last.v) * 0.05) < 0.01, `way at ${t} s`); last = now; }
-  assert.equal(last.v, 14);
-  assert.equal(carDistance([{ x: 0, z: 0 }, { x: 30, z: 4 }], 30, 0), 4);
 });
 
 test('watchedTrain: the train that stands at the station the wide view looks at, and at no other', () => {

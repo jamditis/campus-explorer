@@ -238,7 +238,6 @@ app.topPose = () => {
 };
 /** Fly to a place from places.json, keeping the current heading so the move is easy to follow. */
 app.goToPlace = (place, opts) => {
-  if (app.away && !app.named) return;
   if (place.kind === 'room') return goToRoom(place, opts);
   if (!app.away) app.world.prioritize(place.x, place.z);
   app.emit('place', { place });
@@ -575,7 +574,7 @@ app.toMontclair = async stop => { if (app.away === 'bloomfield') await (await to
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
   app.trains = t; app.emit('trains:there'); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app, { away: elsewhere })).then(r => { app.ride = r; }, e => console.warn(e));
+  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();

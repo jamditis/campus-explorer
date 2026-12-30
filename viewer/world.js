@@ -97,11 +97,11 @@ export function createWorld(app, prepare, release = () => {}) {
     floor.userData.left = key; floor.geometry.dispose();
     floor.geometry = floorGeometry(left.map(([x, z]) => [x - H, z - H, x + H, z + H])); showFloor();
   }
-  /** It has squares to cover, and the campus shows (in Newark it would lie 87 m over the city). */
+  /** It has squares to cover, and the campus shows (another place has ground of its own). */
   const showFloor = () => { if (floor) floor.visible = !campusHeld && floor.userData.left !== ''; };
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
-  let campusHeld = false, campusSolids = null, guest = null; // hidden NJ Transit ride: Newark has solids of its own, the campus's wait here
+  let campusHeld = false, campusSolids = null, guest = null; // another place (away.js) has solids of its own, the campus's wait here
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
@@ -157,7 +157,7 @@ export function createWorld(app, prepare, release = () => {}) {
   function file(c, n) { c.file.add(c, n); const l = solidOf.get(c.of); if (l) l.push(c); else solidOf.set(c.of, [c]); }
   function collect(root, tile = null) {
     changes++;
-    const to = (tile && campusSolids) || solids; // a tile that finishes while Newark is shown belongs to the campus, not to the guest
+    const to = (tile && campusSolids) || solids; // a tile that finishes while another place is shown belongs to the campus, not to the guest
     root.traverse(o => {
       // not `visible`: screen-size culling flips that every frame
       if (!o.isMesh || o.isInstancedMesh || o.userData.filler || clockPart(o.name) === 'hand' || o.userData.waves) return; // a clock's hands turn (clocks.js), high on a wall; a flag waves (flags.js), high on its pole
@@ -445,10 +445,10 @@ export function createWorld(app, prepare, release = () => {}) {
   // ---- the tiles near the visitor, by distance and under a cap (near-math.js), on both profiles; loadAll ends it ----
   // Beyond them the levels stand. A tile that no level stands in for (`alone`: a tower clock, trunks that a walker meets) stays.
   const _focus = new THREE.Vector3(), _dir = new THREE.Vector3(), _last = new THREE.Vector3(Infinity, 0, 0), _eye = new THREE.Vector3(), _lead = new THREE.Vector3(), _aim = new THREE.Vector3(), _aimed = new THREE.Vector3(); let _ring = 0;
-  let way = createWay(), parked = null; // parked: the place in Newark that the visitor comes back from
+  let way = createWay(), parked = null; // parked: the spot in another place that the visitor comes back from
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   const here = t => t.state === 'ready' || t.state === 'loading', holds = t => t.holds ?? guessContents(t, texSizes, f => resolveUri(base, f), pictureSizes, small);
-  /** Whether the visitor is in Newark, or back and not yet set down on the campus: a place there says nothing about the campus, whose origin is the same. Of the campus nothing goes then, and nothing starts to load but the ground asked for by name. */
+  /** Whether the visitor is in another place (away.js), or back and not yet set down on the campus: a spot there says nothing about the campus. Of the campus nothing goes then, and nothing starts to load but the ground asked for by name. */
   function away() {
     if (parked && app.focus(_focus).distanceTo(parked) >= ASK_M) { parked = null; _last.x = Infinity; }
     return campusHeld || !!parked;
@@ -998,7 +998,7 @@ export function createWorld(app, prepare, release = () => {}) {
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
     /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
     isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
-    /** Hide the campus and stop streaming while a guest world (Newark) is shown. */
+    /** Hide the campus and stop streaming while another place (away.js) is shown. */
     holdCampus(on) {
       campusHeld = !!on;
       group.visible = !campusHeld;

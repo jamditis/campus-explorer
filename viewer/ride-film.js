@@ -2,7 +2,6 @@
 // shots of ride-scenes.js, played live: a train of the timetable with its sound, in the light and weather of the moment.
 // Under the cover the other place loads, with its name on the black.
 import { sceneAt, scenePose, sceneRun } from './ride-scenes.js';
-import { newarkTrain } from './ride-math.js';
 import { lensFor } from './shot-math.js';
 import { pointAt, trainsOn } from './trains-math.js';
 
@@ -51,12 +50,12 @@ export function createRideFilm(app) {
     const timer = setTimeout(stop, 1500); app.on('drawn', on); app.invalidate();
   });
 
-  /** The second at which shot `s` begins: of the timetable, or since the train left Newark. */
-  const starts = s => (s.stop === 'newark' ? s.t : sceneAt(app.trains.plan, s));
+  /** The second of the timetable at which shot `s` begins. */
+  const starts = s => sceneAt(app.trains.plan, s);
   /** The camera `t` seconds into shot `s`. */
   function pose(s, t) {
     const { plan, tracks } = app.trains, at = starts(s) + t;
-    const train = s.stop === 'newark' ? newarkTrain(app.ride.stand, at) : trainsOn([sceneRun(plan, s)], at)[0];
+    const [train] = trainsOn([sceneRun(plan, s)], at);
     const p = scenePose(s, t, m => pointAt(tracks.routes[s.route], (train?.s ?? 0) + m, []));
     return { ...p, fov: lensFor(p.fov, camera.aspect) };
   }
@@ -79,9 +78,9 @@ export function createRideFilm(app) {
     try {
       root.classList.add('play'); app.look.setFilm(true); cut(shots[0], true);
       const eye = (s, t) => { const { position, target, fov } = pose(s, t); return { position, target, fov }; };
-      if (!app.away) app.world.foresee(shots.flatMap(s => [eye(s, 0), eye(s, s.seconds)]), { only: true }); // Newark is one file, and it is there
+      app.world.foresee(shots.flatMap(s => [eye(s, 0), eye(s, s.seconds)]), { only: true });
       const until = performance.now() + READY_MS, slow = setTimeout(() => { name.textContent ||= 'Loading…'; }, 1200);
-      while (!over && !app.away && performance.now() < until && !(app.world.foreseen() && app.world.viewState().ready)) await sleep(100);
+      while (!over && performance.now() < until && !(app.world.foreseen() && app.world.viewState().ready)) await sleep(100);
       clearTimeout(slow); app.refreshView(); await uncover();
       for (const [i, s] of shots.entries()) {
         if (over) break;

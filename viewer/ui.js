@@ -518,15 +518,15 @@ export function createUI(app) {
     KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
-    Slash: e => { if (e.shiftKey) toggles.help(); else if (!app.away || app.named) { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
+    Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
   };
-  const CAMPUS_KEYS = new Set(['KeyG', 'KeyN', 'KeyK']), NAMED_KEYS = new Set(['KeyL', 'KeyM']); // tour, film and links know only the campus; names and map a place with names
+  const CAMPUS_KEYS = new Set(['KeyG', 'KeyN', 'KeyK']); // tour, film and links know only the campus
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && !e.code.startsWith('Bracket')) return;
     const t = e.target;
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName))) return;
     if ($('help-dialog').open) return;
-    const fn = KEYS[e.code]; if (!fn || (app.away && (CAMPUS_KEYS.has(e.code) || (NAMED_KEYS.has(e.code) && !app.named)))) return;
+    const fn = KEYS[e.code]; if (!fn || (app.away && CAMPUS_KEYS.has(e.code))) return;
     fn(e); e.preventDefault();
   });
 
