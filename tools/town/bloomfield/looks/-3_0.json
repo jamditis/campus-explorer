@@ -212,8 +212,7 @@
    "panes",
    "base",
    "chimneys",
-   "frame",
-   "porches"
+   "frame"
   ],
   "dormers": [
    {
@@ -924,8 +923,6 @@
    "windows",
    "roof",
    "panes",
-   "base",
-   "chimneys",
    "frame",
    "porches"
   ],

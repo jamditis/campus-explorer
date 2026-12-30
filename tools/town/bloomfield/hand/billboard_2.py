@@ -38,17 +38,18 @@ def build(m, p):
         w.slab(s0, s1, z, top, 0.0, "back", under=True, back=-0.25)
         w.flat(s0, s1, z, top, "trim", 0.01)
         w.flat(s0 + 0.12, s1 - 0.12, z + 0.12, top - 0.12, mat, 0.02)
-    w.slab(0, w.len, z - 0.35, z - 0.28, 0.55, "iron", under=True)  # the walk before the boards
-    n = 6
-    for k in range(n):
-        s = 0.4 + (w.len - 0.8) * k / (n - 1)
-        w.slab(s - 0.06, s + 0.06, roof, top - 0.3, -0.25, "iron", back=-0.37)
-        line = [w.at(s, roof, -DEEP), w.at(s, roof + 0.14, -DEEP),
-                w.at(s, top - 0.5, -0.37), w.at(s, top - 0.64, -0.37)]  # fmt: skip
-        m.poly(line, mats["iron"])
-        m.poly(line[::-1], mats["iron"])
-    for h in (z + 0.4, top - 0.8):
-        w.slab(0, w.len, h, h + 0.1, -0.25, "iron", back=-0.33)
+    with m.inferred():
+        w.slab(0, w.len, z - 0.35, z - 0.28, 0.55, "iron", under=True)  # the walk before the boards
+        n = 6
+        for k in range(n):
+            s = 0.4 + (w.len - 0.8) * k / (n - 1)
+            w.slab(s - 0.06, s + 0.06, roof, top - 0.3, -0.25, "iron", back=-0.37)
+            line = [w.at(s, roof, -DEEP), w.at(s, roof + 0.14, -DEEP),
+                    w.at(s, top - 0.5, -0.37), w.at(s, top - 0.64, -0.37)]  # fmt: skip
+            m.poly(line, mats["iron"])
+            m.poly(line[::-1], mats["iron"])
+        for h in (z + 0.4, top - 0.8):
+            w.slab(0, w.len, h, h + 0.1, -0.25, "iron", back=-0.33)
     front(m, b["body"][0][0], b["low"])
 
 

@@ -75,3 +75,7 @@ test('the kit leaves no lamp of its own behind: the lamps of the campus are as m
   await createProps(app).load();
   assert.deepEqual(seen, [], 'the kit came'); assert.equal(lamps.size, 1);
 });
+
+test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {
+  for (const p of JSON.parse(read('tools/viewer-test/poses/bloomfield.json'))) if (p.mode === 'walk' && p.ground) assert.ok(p.camera[1] < 30 && p.target[1] < 30, `${p.name} looks at ${p.target[1]} m over the ground`);
+});

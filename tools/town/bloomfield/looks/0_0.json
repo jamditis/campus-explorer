@@ -9,7 +9,8 @@
    "bands",
    "cornices",
    "parapets",
-   "windows"
+   "windows",
+   "wall"
   ],
   "wall": [
    "brick",
@@ -335,7 +336,8 @@
    "bands",
    "cornices",
    "parapets",
-   "windows"
+   "windows",
+   "wall"
   ],
   "wall": [
    "brick",
@@ -622,7 +624,8 @@
    "chimneys",
    "panes",
    "porches",
-   "windows"
+   "windows",
+   "wall"
   ],
   "front": "w",
   "wall": [
@@ -826,7 +829,8 @@
    "panes",
    "windows",
    "porches",
-   "chimneys"
+   "chimneys",
+   "dormers"
   ],
   "front": "s",
   "wall": [

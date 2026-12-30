@@ -195,7 +195,9 @@
    "windows",
    "porches",
    "roof",
-   "chimneys"
+   "chimneys",
+   "panes",
+   "wall"
   ]
  },
  "s-279_27": {
@@ -381,7 +383,10 @@
    "windows",
    "porches",
    "roof",
-   "chimneys"
+   "chimneys",
+   "panes",
+   "dormers",
+   "wall"
   ]
  },
  "s-267_30": {
@@ -557,7 +562,9 @@
    "base",
    "windows",
    "roof",
-   "chimneys"
+   "chimneys",
+   "panes",
+   "wall"
   ]
  },
  "s-253_34": {
@@ -721,7 +728,8 @@
    "base",
    "windows",
    "roof",
-   "chimneys"
+   "chimneys",
+   "panes"
   ]
  },
  "s-296_42": {
@@ -1214,20 +1222,7 @@
   "unverified": true
  },
  "1289202472": {
-  "src": [
-   "NJDEP survey"
-  ],
-  "unverified": [
-   "walls",
-   "trim",
-   "roof",
-   "windows",
-   "door",
-   "base",
-   "porches",
-   "chimneys",
-   "garage"
-  ],
+  "unverified": true,
   "front": "s",
   "wall": [
    "brick",
