@@ -2,7 +2,7 @@
 """Runs the Python tests (tests/py) one process per file, as many at a time as there are cores.
 
 `python3 -m unittest discover -s tests/py` runs the same tests one after the other: with a plan and
-a builder for each building that came to 8 minutes. CI also shares the files between machines (--part).
+a builder for each building that came to 8 minutes. CI also shares the files between jobs (--part).
 
     python3 tools/ci/py_tests.py [--jobs N] [--part K/N] [NAME ...]    NAME: a part of a file's name
 """
@@ -43,7 +43,7 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ask.add_argument("names", nargs="*")
     ask.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
-    ask.add_argument("--part", default="1/1", help="K/N: every Nth file from the Kth, large files first")
+    ask.add_argument("--part", default="1/1", help="K/N: every Nth file from the Kth, by size")
     args = ask.parse_args()
     part, parts = map(int, args.part.split("/"))
     if not 1 <= part <= parts:
