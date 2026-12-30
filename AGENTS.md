@@ -79,7 +79,7 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 
 `.github/workflows/ci.yml` (`checks`) reports four required results on every PR and main push:
 
-- `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, and `bash -n` on shell scripts.
+- `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, `bash -n` on shell scripts, and green only when the four `python-tests part N` jobs are: they share the files of `tests/py/`.
 - `viewer`: JavaScript syntax, unit tests (`node --test`), HTML validation, local reference and model manifest checks, and an offline link check.
 - `viewer-smoke`: green when the four `viewer-smoke part N` jobs are. `viewer-smoke site` builds the site once; each part takes it and runs its steps of `tools/viewer-test/smoke.mjs` in headless Chrome (sandbox on, software WebGL).
 - `repo-guard`: blocks `.blend` files, reference photos, imagery, rasters, secrets and files over 95 MB.
