@@ -2,7 +2,8 @@
 cannot say: two clipped yellow-green bushes in white pots (POTS), a flag at a porch (FLAG), two
 green garden chairs (CHAIRS), a red Japanese maple where the scan has a small tree (MAPLE), and
 maples among the scan's trees (MAPLES), and the big spruce before 1289150673 (SPRUCE) in place of
-the broadleaf tree that the plan has there (BROADLEAF). The three houses of IDS are the kit's own,
+the broadleaf tree that the plan has there (BROADLEAF). The garage door of 1289150672 (GARAGE) goes
+down to the ground here: the kit ends it at the height of the house's foundation. The three houses of IDS are the kit's own,
 from their looks. Seen in the street in October 2026 and in views of 2025. UNVERIFIED: the sizes,
 how far they stand from the walls, which of the scan's trees are the maples, and the size and the
 place of the spruce (13 m high, 2.1 m in radius)."""
@@ -27,6 +28,9 @@ AT = {
 MAPLE, BESIDE = (385.1, -13.9), "1289132272"
 MAPLES = ((350.8, -2.7), (325.6, -0.2), (384.9, -37.4))
 SPRUCE, BROADLEAF, BEHIND = (410.4, -98.2), (412.0, -98.2), "1289150673"
+# the foot of its middle, the way along the wall, half its width, the top of the foundation
+GARAGE = "1289150672"
+DRIVE = ((409.4603, -120.9405), (0.10122, 0.99486), 1.15, 39.12)
 NEEDLES = looks.paint("#4a6350")
 WHITE, CHAIR = looks.paint("#eceae4"), looks.paint("#5b8a5f", "wood")
 LIME = ("leaf", "flower_8f9d45", "#8f9d45")
@@ -40,6 +44,18 @@ def spot(key, right, out):
     """A place so many metres right of the front's middle, seen from the street, and before it."""
     (x, y), (nx, ny) = AT[key]
     return x - ny * right + nx * out, y + nx * right + ny * out
+
+
+def garage(m, p):
+    """The lowest panels of the door, before the foundation, with the boards at its sides."""
+    at, along, half, top = DRIVE
+    foot = p.z(*at) - 0.1
+    m.box(at, along, (half, 0.02), foot, top, looks.paint("#efeee9", "metal"))
+    for z in (top, top - 0.41):
+        m.box(at, along, (half, 0.03), z - 0.012, z + 0.012, looks.paint("#26282a", "metal"))
+    for side in (-half - 0.055, half + 0.055):
+        c = (at[0] + along[0] * side, at[1] + along[1] * side)
+        m.box(c, along, (0.055, 0.035), foot, top, WHITE)
 
 
 def ring(at, r, n=10):
@@ -109,6 +125,8 @@ def build(m, p):
             maple(m, p.z(*MAPLE))
         if BEHIND in here:
             garden.cypress(m, SPRUCE, p.z(*SPRUCE) - 0.05, 2.1, 13.0, NEEDLES)
+        if GARAGE in here:
+            garage(m, p)
         if POTS in here:
             for right in (-3.05, -0.75):
                 at = spot(POTS, right, 0.55)
