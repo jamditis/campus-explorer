@@ -429,7 +429,7 @@ def northcurve(m, low):
 
 
 def greathall(m, p, low):
-    """The east side of the hall without windows: ribbed courses below, light panels in darker frames above."""
+    """The east side of the hall without windows: ribbed courses below, light panels above."""
     ring = BODIES["gym"][0]
     w = wall(m, ring[1], ring[2])
     e = w.len * 0.6
