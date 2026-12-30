@@ -1553,7 +1553,17 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
   // outside the pane stays solid as it does on a building with no interior.
   const LIT = { value: 0.6 }, WINDOW_LIT = 0.95; // the share of rooms with their light on (setSun); how bright a full one is (UNVERIFIED, by eye)
+  // The panes of the town kit (tools/town, its only material named so): shop windows a storey high, which one even
+  // sheen leaves flat and grey. They mirror a street by the direction of the mirrored ray alone: the road low down,
+  // roofs of uneven height, the sky above them (the roofs are nobody's, UNVERIFIED).
+  const PANE_STREET = `
+              vec3 giR = reflect(V, Nw); float giA = atan(giR.z, giR.x) * 7.0, giC = floor(giA), giT = giA - giC;
+              vec2 giH = fract(sin(vec2(giC, giC + 1.0) * 12.9898) * 43758.5453);
+              float roof = 0.16 + 0.2 * mix(giH.x, giH.y, smoothstep(0.42, 0.58, giT));
+              float up = smoothstep(roof - 0.05, roof + 0.05, giR.y), wallUp = smoothstep(-0.1, 0.02, giR.y);
+              sheen = mix(mix(0.3, 0.72, wallUp), 1.55 + 0.9 * clamp(giR.y - roof, 0.0, 0.6), up);`;
   function glassInterior(m, vol = 0) {
+    const town = m.name === 'window';
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
@@ -1615,7 +1625,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               totalEmissiveRadiance += col * (1.0 - fres);
               // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
               // black holes: they get more of the sheen.
-              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);
+              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? PANE_STREET : ''}
               totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
             }
           }`);
@@ -1624,7 +1634,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (vol >= 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
           if (giIn) gl_FragColor.a = mix(${vol === 3 ? '0.35' : '0.16'}, 0.92, giFres);`);
     };
-    m.customProgramCacheKey = () => 'glass_interior' + (vol ? '_vol' + vol : '');
+    m.customProgramCacheKey = () => 'glass_interior' + (town ? '_town' : '') + (vol ? '_vol' + vol : '');
     m.needsUpdate = true;
   }
 

@@ -2,8 +2,6 @@
 
 from functools import cache
 
-from matplotlib.font_manager import FontProperties
-from matplotlib.textpath import TextPath
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapes import cdt
@@ -13,6 +11,10 @@ from shapes import cdt
 def word(text, height, bold=True, face="DejaVu Sans"):
     """Triangles [(x, y) * 3] of a line of text with capitals `height` high, its middle at 0, its
     foot on y = 0; and its width."""
+    # only here: the kit and the tests of its other parts load without matplotlib (as in the CI)
+    from matplotlib.font_manager import FontProperties
+    from matplotlib.textpath import TextPath
+
     font = FontProperties(family=face, weight="bold" if bold else "normal")
     path = TextPath((0, 0), text, size=10, prop=font)
     path.interpolation_steps = 1

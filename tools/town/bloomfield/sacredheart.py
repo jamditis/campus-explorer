@@ -1,7 +1,9 @@
 """Sacred Heart Church, 72 Broad Street (Jeremiah O'Rourke, 1892), at the corner of Liberty Street.
 
 The front is read off two photographs (commons.wikimedia.org: Bloomfield Historic District - Sacred
-Heart Church.jpg, taken from the green nearly square to the front; Sacred Heart RCC Bloomfield
+Heart Church.jpg, taken from the green nearly square to the front, which also shows gold brick
+in the fields of the gable, the north tower and the belfry between red-brown frames;
+Sacred Heart RCC Bloomfield
 jeh.JPG): both towers, the gable, the great arch with its three lights, the doors. The scale is from
 the height of the gable in the 2023 scan; place and roofs are from the scan and the 2020 aerial.
 So are the eaves and tips of both towers. UNVERIFIED: the side and rear windows, the depth of the
@@ -26,7 +28,7 @@ SMALL = (FRONT - 2.4, 19.55, 2.4)
 FLOOR = 1.6  # the doors, over the pavement
 SOUTH, NORTH = 3.4, 21.8  # the nave's walls
 BRICK = material("brick", "#99694f")
-TAN = material("brick", "#b2946d")
+TAN = material("brick", "#b98f57")
 RED = material("brick", "#854a3b")
 STONE = ("square_block", "wall_limestone_a08f84", "#a08f84")
 TRIM = ("concrete", "trim_a89a8c", "#a89a8c")
@@ -206,8 +208,14 @@ def small(m):
             holes += [light(w, mid + d, 0.38, 6.4, 8.4) for d in (-0.62, 0.62)]
         if i == 1:
             holes.append(door(w, mid, 0.95, 4.4, (0.18, 0.3, 0.12)))
-        w.skin([(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(top)), (0, z(top))], holes, depth=0.4)
-        corbels(w, 13.5, 0.5, w.len - 0.5)
+        w.skin([(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(top)), (0, z(top))], holes, "tan",
+               depth=0.4, reveal="wall")  # fmt: skip
+        lower = box(0, z(-0.8), w.len, z(5.6))
+        w.sheet(lower.difference(unary_union([Polygon(h) for h in holes])), "wall", 0.02)
+        for s in (0.0, w.len - 0.62):  # red-brown strips frame the gold fields
+            w.slab(s, s + 0.62, z(5.6), z(14.4), 0.1, "wall")
+        w.slab(0, w.len, z(14.6), z(15.0), 0.06, "wall")
+        corbels(w, 13.5, 0.62, w.len - 0.62)
         for h0, h1, out in ((9.3, 9.5, 0.1), (14.4, 14.6, 0.12), (15.0, 15.4, 0.2)):
             w.slab(0, w.len, z(h0), z(h1), out, "red" if h1 < 16 else "wall")
     spire(m, (ce, cn), h, 15.4, 22.0, False, 1.0)
@@ -224,8 +232,10 @@ def gable(m):
     holes += [door(w, mid, 1.35, 5.1, (0.2, 0.34, 0.14)), light(w, mid, 0.33, 14.6, 15.8, 0.24)]
     outline = [(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(roof(w.len))), (mid, z(18.6)),
                (0, z(roof(0)))]  # fmt: skip
-    w.skin(outline, holes, depth=0.4)
+    w.skin(outline, holes, "tan", depth=0.4, reveal="wall")
     cut = unary_union([Polygon(h).buffer(0.3) for h in holes])
+    lower = box(0, z(-0.8), w.len, z(6.0)).difference(unary_union([Polygon(h) for h in holes]))
+    w.sheet(lower, "wall", 0.015)
     field = unary_union([ring_of(mid, z(10.9), 0.0, 3.0).intersection(box(-9, z(10.9), 99, z(99))),
                          box(mid - 3.0, z(8.4), mid + 3.0, z(10.9))])  # fmt: skip
     w.sheet(field.difference(cut), "tan", 0.02)
@@ -237,7 +247,7 @@ def gable(m):
     upper = upper.difference(ring_of(mid, z(10.9), 0.0, 3.5, 40).union(cut))
     w.sheet(upper, "tan", 0.02)
     rake = LineString([(0, z(roof(0))), (mid, z(18.6)), (w.len, z(roof(w.len)))])
-    w.raised(rake.buffer(0.55, join_style="mitre", cap_style="flat").intersection(
+    w.raised(rake.buffer(0.95, join_style="mitre", cap_style="flat").intersection(
         Polygon(outline).buffer(0.05)), "red", 0.14)  # fmt: skip
     w.raised(rake.buffer(0.12, join_style="mitre", cap_style="flat"), "trim", 0.24, -0.4)
     m.poly([w.at(s, h, -0.48) for s, h in outline[2:][::-1]], BRICK)  # its back, over the roof
@@ -254,7 +264,7 @@ def body(m):
     c0, c1 = SHAPES["cross"][:2]
     eave_s, eave_n = RIDGE - (MID - SOUTH) * PITCH, RIDGE - (NORTH - MID) * PITCH
     with m.inferred():
-        for a, b, eave in (((e0, SOUTH), (e1 - 4, SOUTH), eave_s), ((e1 - 4, NORTH), (e0, NORTH),
+        for a, b, eave in (((e0, SOUTH), (e1 - 3.5, SOUTH), eave_s), ((e1 - 4, NORTH), (e0, NORTH),
                                                                   eave_n)):  # fmt: skip
             w = face(m, a, b)
             n = round(w.len / 4.2)

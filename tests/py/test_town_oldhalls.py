@@ -1,5 +1,6 @@
 """Seibert Hall, Knox Hall and the college's wooden houses in Bloomfield (seibert.py, knox.py,
-park1.py, park23.py, austin.py)."""
+park1.py, park23.py, austin.py, austin12.py, austin21.py, austin25.py, voorhees.py, jarvie.py,
+richards.py)."""
 
 import importlib.util
 import json
@@ -14,13 +15,23 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield"),
                     str(TOWN / "bloomfield" / "hand"), str(Path(__file__).parent)]  # fmt: skip
     import austin
+    import austin12
+    import austin21
+    import austin25
+    import franklin41
+    import jarvie
     import knox
     import mesh
     import park1
     import park23
+    import richards
     import seibert
+    import voorhees
     from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
+
+    def on(module, *places):
+        return [(*module.frame().at(e, n), z) for e, n, z in places]
 
     # hall: (module, places and heights of the roof, heights of the level rays)
     HALLS = {
@@ -30,17 +41,32 @@ if HAS_LIBS:
                       (40.6, 43.0, 47.0, 49.6, 52.0)),
         "1 Park Place": (park1, [(89.5, -93.3, 51.7), (99.0, -97.0, 44.8)],
                          (43.0, 46.2, 49.3)),
-        "23 Park Place": (park23, [
-            (*park23.frame().at(e, n), z) for e, n, z in (
+        "23 Park Place": (park23, on(park23,
                 (6.5, 3.0, 52.2), (8.0, 34.0, 51.86), (22.0, 30.0, 47.72), (12.0, 24.6, 51.16),
                 (6.0, 14.0, 50.4), (10.0, 18.0, 50.9), (3.0, 38.2, 44.68),
-            )], (42.6, 45.5, 47.2)),
+            ), (42.6, 45.5, 47.2)),
+        "Voorhees Hall": (voorhees, on(voorhees, (5.3, 1.5, 49.25), (2.0, 5.85, 49.2),
+                                       (10.2, 8.6, 50.3), (13.0, 2.9, 47.95), (6.0, 12.4, 44.0)),
+                          (41.9, 45.0, 47.2)),
+        "Jarvie Hall": (jarvie, on(jarvie, (5.3, 8.0, 50.1), (2.0, 12.2, 48.7), (12.0, 10.0, 49.85),
+                                   (5.0, 1.5, 43.35), (14.0, 14.0, 43.8)), (41.9, 45.0, 48.3)),
+        "Richards Hall": (richards, on(richards, (8.0, 7.95, 51.0), (6.0, 3.0, 50.8),
+                                       (14.0, 5.35, 49.6), (18.0, 4.55, 45.95)),
+                          (42.2, 45.6, 48.0)),
         "19 Austin Place": (Part(ID=austin.GREEN, building=austin.house19,
                                  footprint=austin.footprint), [(201.0, -231.8, 50.45)],
                             (42.2, 45.0, 47.0)),
         "23 Austin Place": (Part(ID=austin.BLUE, building=austin.house23,
                                  footprint=austin.footprint), [(192.9, -194.7, 51.2)],
                             (42.0, 45.0, 48.4)),
+        "25 Austin Place": (austin25, on(austin25, (8.45, 2.0, 53.6), (3.0, 4.2, 52.95),
+                                         (12.0, 6.45, 52.8)), (42.0, 45.4, 47.0)),
+        "21 Austin Place": (austin21, on(austin21, (5.0, 5.4, 52.1), (5.0, 12.0, 45.73),
+                                         (6.6, 8.0, 51.35)), (42.0, 44.9, 47.5)),
+        "Franklin Street Residence Hall": (franklin41, [(25.0, -190.2, 53.35), (30.1, -190.2, 55.4),
+                (24.0, -205.0, 53.25), (30.0, -243.0, 50.4)], (41.0, 45.5, 49.0, 52.9)),
+        "12 Austin Place": (austin12, on(austin12, (3.0, 4.3, 50.3), (7.0, 1.5, 50.1)),
+                            (41.95, 44.6, 45.9)),
     }  # fmt: skip
 
 
@@ -57,7 +83,12 @@ class OldHalls(unittest.TestCase):
         for name, (module, _, _) in HALLS.items():
             row = next(b for b in plan["buildings"] if b["id"] == module.ID)
             shape = Polygon(row["body"][0][0])
-            self.assertGreater(shape.intersection(module.footprint()).area, 0.93 * shape.area, name)
+            # the map has the eaves, or the open corners beside the porches, of these in its outline
+            # and the open walk of the residence hall, which stands up to 2 m off the map's outline
+            loose = ("Voorhees Hall", "Richards Hall", "25 Austin Place")
+            share = 0.86 if "Franklin" in name else 0.88 if name in loose else 0.93
+            part = shape.intersection(module.footprint()).area
+            self.assertGreater(part, share * shape.area, name)
 
     def test_their_roofs_are_at_the_height_of_the_scan(self):
         for name, (_, places, _) in HALLS.items():
@@ -67,6 +98,7 @@ class OldHalls(unittest.TestCase):
     def test_nothing_stands_far_from_them(self):
         for name, (module, _, _) in HALLS.items():
             reach = 2.7 if "19" in name else 1.7  # its iron stair stands on the lawn
+            reach = 4.2 if "Franklin" in name else reach  # over its open walks
             near = module.footprint().buffer(reach, join_style="mitre")
             points = [p for pos, _, _ in self.m[name].parts.values() for p in pos]
             self.assertEqual([p for p in points if not near.contains(Point(p[:2]))], [], name)

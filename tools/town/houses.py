@@ -243,7 +243,7 @@ class House:
         if said and any("wide" in q or q["kind"] in ("none", "stoop") for q in specs):
             porches = []  # the look says where they stand, not the scan
         self.parts = rest + porches
-        drawn = []  # (roof, what the look says of it)
+        drawn, invented = [], []  # (roof, what the look says of it); roofs that no source shows
         for q in specs or []:
             s = self.side_named(q.get("side", "front"))
             if q["kind"] in ("stoop", "none") or (porches and not said):
@@ -254,6 +254,7 @@ class House:
             p = Part(fore.rect(self, q, s))
             drawn.append((p, q))
             self.parts.append(p)
+            invented += [] if known else [p]
         plain = next(
             (q for q in specs or [] if q["kind"] not in ("stoop", "none")), {"kind": "open"}
         )
@@ -262,7 +263,8 @@ class House:
         meet(self.parts)
         self.set_doors(porches)
         for p in self.parts:
-            self.roof(p)
+            with self.m.inferred(lambda mat, p=p: p in invented):
+                self.roof(p)  # a guess whatever the tone of the house's own roof is known from
             if p not in porches:
                 self.walls(p, rest, detail, porches)
                 self.joints(p, porches)

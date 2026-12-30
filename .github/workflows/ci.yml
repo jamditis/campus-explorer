@@ -98,9 +98,9 @@ jobs:
         run: |
           find . -name '*.sh' -not -path './vendor/*' -print0 | xargs -0 -r -n1 bash -n
       - name: Unit tests (plan geometry, terrain, tree finding and plan files of the scripted builds)
-        # numpy and Pillow: without them the terrain and tree tests are skipped. One process per file on all cores: one after the other they take far longer
+        # numpy and Pillow: without them the terrain and tree tests are skipped; shapely and matplotlib: the same for the towns. One process per file on all cores: one after the other they take far longer
         run: |
-          python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 pillow==11.3.0
+          python3 -m pip install --disable-pip-version-check --only-binary=:all: numpy==2.3.5 pillow==11.3.0 shapely==2.1.2 matplotlib==3.10.7
           python3 tools/ci/py_tests.py
 
   viewer:
