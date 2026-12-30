@@ -88,7 +88,12 @@ test('Screech wobbles after a run, stays where the walker is, rests, and fidgets
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const w = await stand(undefined, 'screech'), rest = () => { let n = 0, tilt = 0; while (w.avatar.step(1 / 60, { at: w.at, yaw: 0, grounded: true }) && n < 600) { n++; tilt = Math.max(tilt, Math.abs(w.group.getObjectByName('spine1').rotation.x)); assert.deepEqual(w.group.position, w.at); } return { n, tilt }; };
   for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(w.group.getObjectByName('tongue').scale.x > 0.95); // the tongue is out
-  const stop = rest(); assert.ok(stop.n > 60 && stop.n < 150 && stop.tilt > 0.15, JSON.stringify(stop)); assert.ok(w.group.getObjectByName('tongue').scale.x < 0.01);
+  for (const hz of [30, 60, 120]) { // as player.js lets a run out
+    for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); let v = 7, tilt = 0; while (v > 0) { v = v < 0.02 ? 0 : v * Math.exp(-12 / hz); w.go(1 / hz, 0, -v); if (v < 0.3) tilt = Math.max(tilt, Math.abs(w.group.getObjectByName('spine1').rotation.x)); }
+    const stop = rest(); assert.ok(stop.n > 30 && stop.n < 150 && Math.max(tilt, stop.tilt) > 0.15, `${hz} Hz: ${tilt} ${JSON.stringify(stop)}`);
+  }
+  assert.ok(w.group.getObjectByName('tongue').scale.x < 0.01);
+  for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); const wall = rest(); assert.ok(wall.n > 60 && wall.tilt > 0.15, JSON.stringify(wall)); // stopped at once
   for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -2); assert.ok(rest().n < 75); // no wobble after a walk
   w.seen.draws = 0; t.mock.timers.tick(14000); assert.equal(w.seen.draws, 0); t.mock.timers.tick(6500); assert.equal(w.seen.draws, 1);
   const { n } = rest(); assert.ok(n > 180 && n < 260, `${n} frames`); w.seen.draws = 0; assert.equal(rest().n, 0); assert.equal(w.seen.draws, 0);
