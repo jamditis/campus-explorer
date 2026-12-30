@@ -5,7 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comes, hides, open, serve, shows, viewTools, waitFor } from './lib.mjs';
+import { comes, hides, open, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -491,7 +491,7 @@ try {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
       await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
-      if (!await page.isVisible('#sun-now')) await page.click('#panel-toggle');
+      if (!await page.isVisible('#sun-now')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
       await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sun-now');
       assert.deepEqual(await app(() => {
         const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
@@ -600,7 +600,7 @@ try {
       };
       await p.evaluate(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
       const own = await stands('msu'); assert.ok(own.off < 0.5, `not on the platform: ${JSON.stringify(own)}`);
-      await boards('2026-12-22T16:18:05', '#ride-board'); await comes(p, PHONE_S, 'phone profile: the ride has no button to skip it', shows, '.ride-skip'); await p.click('.ride-skip');
+      await boards('2026-12-22T16:18:05', '#ride-board'); await comes(p, PHONE_S, 'phone profile: the ride has no button to skip it', taps, '.ride-skip');
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');

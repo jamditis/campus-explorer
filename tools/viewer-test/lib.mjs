@@ -144,6 +144,12 @@ export async function comes(page, seconds, what, ok, arg = null) {
 /** For `comes`: an element shows, or does not. */
 export const shows = q => { const e = document.querySelector(q), b = e?.getBoundingClientRect(); return !!b && b.width > 0 && b.height > 0 && getComputedStyle(e).visibility === 'visible'; };
 export const hides = q => { const e = document.querySelector(q), b = e?.getBoundingClientRect(); return !b || !(b.width > 0 && b.height > 0) || getComputedStyle(e).visibility !== 'visible'; };
+/** For `comes`: clicks an element as soon as it shows with nothing over its middle. */
+export const taps = q => {
+  const e = document.querySelector(q), b = e?.getBoundingClientRect();
+  if (!b?.width || !b.height || !e.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2))) return false;
+  e.click(); return true;
+};
 
 /** Wait until the first tiles are in (`ready`) or all that is asked for is (`loaded`: near the view; every tile with `?all` or `?tiles=N`). */
 export const waitFor = (page, flag) => page.waitForFunction(f => window.__campus?.[f], flag, { polling: 500 });
