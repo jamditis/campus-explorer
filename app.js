@@ -36,7 +36,7 @@ import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
 import { createPace, createTicker } from './viewer/pace.js';
-import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
+import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewer/glide-math.js';
 import { createAway } from './viewer/away.js';
 import { createProps } from './viewer/props.js';
 
@@ -495,6 +495,7 @@ function orbit(dt) {
   before.set(camera.matrixWorld.elements);
   controls.dampingFactor = glideShare(dt); controls.update();
   controls.dampingFactor = glideShare(pace.refresh / 1000); // they update once more at each pointer event, which comes once a refresh
+  if (lens === null) { const near = orbitNear(camera.position.y - controls.target.y, NEAR.orbit); if (Math.abs(near / camera.near - 1) > 0.1) { camera.near = near; camera.updateProjectionMatrix(); } }
   const turn = controls._sphericalDelta, pan = controls._panOffset; // what is left of the drag
   gliding = controls.state === -1 && !!(turn.theta || turn.phi || pan.x || pan.y || pan.z); // -1: no finger is down
   if (!gliding) return;

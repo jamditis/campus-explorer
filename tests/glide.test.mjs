@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { register } from 'node:module';
-import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from '../viewer/glide-math.js';
+import { glideShare, orbitNear, pictureShift, GLIDE_END, SEEN_PX } from '../viewer/glide-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.window ??= globalThis;
@@ -57,4 +57,11 @@ test('a glide ends when it no longer shows: half the pictures, and under a pixel
     assert.ok(d.rest / d.px < 1.2, `${d.rest / d.px} pixels left at ${dist} m`);
   }
   assert.ok(drag({ fps: 60 }).pictures < 105, 'of 175 to 198 before'); assert.ok(drag({ fps: 60, pan: true }).seconds < 1.75);
+});
+
+test('the near plane of an orbit goes out with the height of the eye, so that two surfaces 1 cm apart stay two', () => {
+  const step = (d, n) => d * d / (n * 2 ** 24); // metres that one number of a 24 bit depth stands for, d metres off
+  assert.equal(orbitNear(2, 0.5), 0.5); assert.equal(orbitNear(-3, 0.5), 0.5); assert.equal(orbitNear(6000, 0.5), 8);
+  for (const d of [100, 300, 500]) assert.ok(step(d, orbitNear(d * 0.8, 0.5)) < 0.003, `${d} m`);
+  assert.ok(step(300, 0.5) > 0.01, 'as it was');
 });

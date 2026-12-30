@@ -95,7 +95,7 @@ def ribbon(path, wide, closed=False):
 
 # ---- letters ----
 WIDTH = {"I": 0, "1": 0.3, "M": 0.6, "W": 0.68, "A": 0.58, "Y": 0.56, "E": 0.43, "L": 0.42,
-         "T": 0.46, " ": 0.24, "-": 0.3}  # fmt: skip
+         "T": 0.46, " ": 0.24, "-": 0.3, "J": 0.44, "F": 0.42, "Q": 0.54}  # fmt: skip
 
 
 def glyph(c, w, t, steps):
@@ -115,9 +115,38 @@ def glyph(c, w, t, steps):
         return [stem]
     if c == "-":
         return [rect(0, 0.45, w, 0.45 + t)]
-    if c == "O":
+    if c in "O0Q":
         o = [(a, a, r), (w - a, a, r), (w - a, 1 - a, r), (a, 1 - a, r)]
-        return ribbon(bend(o, steps, True), t, True)
+        o = ribbon(bend(o, steps, True), t, True)
+        return [*o, [(m, 0.26), (w - d, 0), (w, 0), (m + d, 0.26)]] if c == "Q" else o
+    if c == "C":
+        return run((w - a, 0.72), (w - a, 1 - a, r), (a, 1 - a, r), (a, a, r), (w - a, a, r),
+                   (w - a, 0.28))  # fmt: skip
+    if c == "J":
+        return run((w - a, 1), (w - a, a, r), (a, a, r), (a, 0.3))
+    if c == "F":
+        return [stem, rect(t, 0.5 - a, w * 0.92, 0.5 + a), rect(t, 1 - t, w, 1)]
+    if c == "X":
+        return [[(0, 0), (d, 0), (w, 1), (w - d, 1)], [(w - d, 0), (w, 0), (d, 1), (0, 1)]]
+    if c == "Z":
+        return [
+            rect(0, 0, w, t),
+            rect(0, 1 - t, w, 1),
+            [(0, t), (d, t), (w, 1 - t), (w - d, 1 - t)],
+        ]
+    if c == "7":
+        return [rect(0, 1 - t, w, 1), [(w * 0.2, 0), (w * 0.2 + d, 0), (w, 1 - t), (w - d, 1 - t)]]
+    if c == "4":
+        return [rect(w - 1.9 * t, 0, w - 0.9 * t, 1), rect(0, 0.24, w, 0.24 + t),
+                [(0, 0.24 + t), (d, 0.24 + t), (w - 0.9 * t, 1), (w - 1.9 * t, 1)]]  # fmt: skip
+    if c in "38":
+        low = (a, a, r), (a, 0.52, r * 0.9)
+        o = [*run((a, 0.72 if c == "3" else 0.6), (a, 1 - a, r), (w - a, 1 - a, r),
+                  (w - a, 0.53, r * 0.9), (m, 0.53)),
+             *run((m, 0.53), (w - a, 0.53, r * 0.9), (w - a, a, r), *low[:1],
+                  (a, 0.27 if c == "3" else 0.45))]  # fmt: skip
+        return o if c == "3" else [*o, *run((a, 0.44), (a, 0.53, r * 0.6), (m, 0.53)),
+                                   *run((a, 0.62), (a, 0.53, r * 0.6), (m, 0.53))]  # fmt: skip
     if c == "U":
         return run((a, 1), (a, a, r), (w - a, a, r), (w - a, 1))
     if c == "T":
@@ -620,8 +649,10 @@ def sign_one_way(s, lod):
 
 @prop("sign_street_name", most=SMALL, solid=(*POST, 2.95), reach=160)
 def sign_street_name(s, lod):
-    """The two street name blades of a corner, plain green with a white border: each 30 x 8 inches
-    (D3-1), crossed on a pipe of 2 3/8 inches, the lower foot 8 ft up. No names on them."""
+    """The two street name blades of a corner, green with a white border: each 30 x 8 inches (D3-1),
+    crossed on a pipe of 2 3/8 inches, the lower foot 8 ft up. The lower one hangs across the way of
+    who reads the sign and names the street that crosses, the upper one names their own; the
+    names are the sheet's (words.py)."""
     long, high, low = 30 * INCH, 8 * INCH, 8 * 12 * INCH
     pipe(s, lod, (low - 0.03, low - 0.01, low)[lod])
     if lod == 0:  # the cap and the cross piece that hold the blades
@@ -638,7 +669,11 @@ def sign_street_name(s, lod):
         with s.move(turn=90 * i):
             o = sheet(long, high, 1.0 * INCH, lod, z=z)
             for turn in (0, 180):
-                with s.move(turn=turn):
+                with s.move(turn=turn, x=0):
+                    if not lod:
+                        s.words(
+                            ("cross", "own")[i], z + high / 2, long - 2.4 * INCH, 6 * INCH, 0.008
+                        )
                     if lod == 2:
                         edge = 2 * (long + high) * 0.5 * INCH / (long * high)
                         lay(s, [o], 0.004, mix(GREEN, WHITE, edge))
@@ -714,6 +749,52 @@ def slab(s, outline, xs, colour, mat="paint"):
         q = mid + (p - mid) * (1 - inset / half)
         rows.append([(x, y, z) for y, z in q])
     s.loft(rows, mat, colour)
+
+
+@prop("meter_single", most=(1500, 340, 60), solid=(-0.06, -0.09, 0.06, 0.09, 1.5), reach=140)
+def meter_single(s, lod):
+    """A parking meter for one space on its pipe: a round-shouldered head of cast metal, 0.17 m wide
+    and 1.45 m high, with a window under its dome, the slots for coin and card, the turning handle
+    and a small plate with its rates. Its face looks along x, to the walk."""
+    n, body, dark = (28, 14, 7)[lod], "#6f767b", "#2b3033"
+    pipe(s, lod, 1.08, 0.03, dark)
+    skin = [(0.034, 1.03), (0.052, 1.045), (0.052, 1.075), (0.07, 1.1), (0.084, 1.15),
+            (0.086, 1.27), (0.086, 1.33), (0.079, 1.37), (0.062, 1.41), (0.036, 1.437),
+            (0.012, 1.447), (0, 1.448)]  # fmt: skip
+    if lod == 2:
+        skin = [skin[i] for i in (0, 4, 6, 8, 11)]
+    elif lod:
+        skin = [skin[i] for i in (0, 2, 3, 4, 6, 7, 8, 9, 11)]
+    s.lathe(skin, "paint", body, n, squash=1.0)
+    if lod == 2:
+        s.poly([(0.088, y, z) for y, z in rect(-0.04, 1.28, 0.04, 1.36)], "paint", dark)
+        return
+    # the face: a flat boss before the round body, with its rim
+    steps = (6, 2)[lod]
+    boss = bend([(-0.062, 1.13, 0.012), (0.062, 1.13, 0.012), (0.062, 1.375, 0.06),
+                 (-0.062, 1.375, 0.06)], steps, True)  # fmt: skip
+    slab(s, boss, [(0.03, 0), (0.09, 0), (0.094, 0.004)], shade(body, 1.12))
+    glass = bend([(-0.045, 1.275, 0.008), (0.045, 1.275, 0.008), (0.045, 1.362, 0.044),
+                  (-0.045, 1.362, 0.044)], steps, True)  # fmt: skip
+    lay(s, [glass], 0.1, "#1b2326")
+    lay(s, [rect(-0.036, 1.285, 0.036, 1.322)], 0.105, "#a9b8a6")  # the display
+    if lod:
+        lay(s, [rect(-0.045, 1.15, 0.045, 1.2)], 0.1, WHITE)
+        lay(s, [rect(-0.03, 1.225, 0.03, 1.26)], 0.1, dark)
+        return
+    lay(s, line("45 MIN", 1.291, 0.025, 3, t=0.17), 0.108, "#20282a")
+    lay(s, line("PAY HERE", 1.334, 0.011, 2, t=0.17), 0.105, "#e8e6dc")
+    lay(s, [rect(-0.044, 1.222, -0.006, 1.262)], 0.1, dark)  # the card's slot and the coin's
+    lay(s, [rect(-0.04, 1.24, -0.01, 1.244)], 0.105, "#c9ccca")
+    slab(s, ring(0.017, 20, 0.022, 1.242), [(0.094, 0), (0.101, 0.002)], "#b9bec0")
+    lay(s, [rect(0.0202, 1.231, 0.0238, 1.253)], 0.106, "#15191b")
+    lay(s, [rect(-0.047, 1.147, 0.047, 1.208)], 0.1, WHITE)  # its rates
+    lay(s, line("2 HR LIMIT", 1.187, 0.012, 2, t=0.17), 0.105, GREEN)
+    lay(s, line("9AM-6PM", 1.17, 0.011, 2, t=0.17), 0.105, "#22272a")
+    lay(s, line("MON-SAT", 1.153, 0.011, 2, t=0.17), 0.105, "#22272a")
+    s.box((0.1, 0, 1.12), (0.012, 0.05, 0.012), "paint", dark, 0.003)  # the lock of the vault
+    lay(s, [bend([(-0.03, 1.1, 0.005), (0.03, 1.1, 0.005), (0.03, 1.118, 0.005),
+                  (-0.03, 1.118, 0.005)], 2, True)], 0.082, shade(body, 0.8))  # fmt: skip
 
 
 @prop("meter_station", most=SMALL, solid=(-0.17, -0.18, 0.17, 0.18, 1.6), reach=160)

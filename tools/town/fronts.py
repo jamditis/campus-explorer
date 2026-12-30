@@ -11,7 +11,7 @@ import letters
 import porches
 import sides
 from facade import Wall, bays_of
-from looks import material, paint, recolored, swaps
+from looks import ink, material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
         "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters",
@@ -513,9 +513,11 @@ def entry(f, a, b, z0, head, kind, back, deep):
 
 
 def band(f, sign, z0, head, z1, pier, detail):
-    """The sign over a shop; its words where they are known."""
-    f.mats = f.mats | {"sign": paint(sign.get("color", "#3a3a3c"), "metal"),
-                       "ink": paint(sign.get("ink", "#f2f0ea"), "metal")}  # fmt: skip
+    """The sign over a shop: its words where they are known, else a word that names no real shop
+    (`letters.shop`); `text: ""` keeps a board without words that is so in the street."""
+    board = sign.get("color", "#3a3a3c")
+    f.mats = f.mats | {"sign": paint(board, "metal"),
+                       "ink": paint(sign.get("ink", ink(board)), "metal")}  # fmt: skip
     z = z0 + sign["z"] if "z" in sign else head + 0.1
     high = min(sign.get("high", 0.7), z1 - z - 0.02)
     lo, hi = pier * 0.5, f.len - pier * 0.5
@@ -524,10 +526,8 @@ def band(f, sign, z0, head, z1, pier, detail):
         return
     f.slab(a, b, z, z + high, sign.get("out", 0.12), "sign")
     text = sign.get("text")
-    if text and detail:
-        tall = min(high * 0.5, (b - a) * 0.85 / max(letters.word(text, 1.0)[1], 0.1))
-        letters.write(f, text, tall, (a + b) / 2, z + (high - tall) / 2, "ink",
-                      sign.get("out", 0.12) + 0.015)  # fmt: skip
+    if detail and (text or text is None and high >= 0.3):
+        letters.fill(f, a, b, z, z + high, "ink", sign.get("out", 0.12) + 0.015, text)
 
 
 def shade(f, q, z0, top, pier):

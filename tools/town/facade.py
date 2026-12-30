@@ -169,6 +169,18 @@ def shopfront(w, z0, z1, detail):
         if k % 3 == 1:  # the door: a dark leaf down to the pavement in front of the low wall
             w.flat(mid - 0.95, mid + 0.95, z0, h0, "frame", 0.01)
     w.slab(0.2, w.len - 0.2, head + 0.12, z1 - 0.12, 0.12, "sign")
+    if detail > 1 and w.len > 2.5 and "ink" in w.mats:
+        boards(w, head + 0.12, z1 - 0.12)
+
+
+def boards(w, z0, z1):
+    """Words on the sign band of a row of shops, one for about every 11 m."""
+    import letters  # only here: it needs shapely
+
+    n = max(1, round(w.len / 11))
+    for k in range(n):
+        s = w.len * (k + 0.5) / n
+        letters.fill(w, s - 0.42 * w.len / n, s + 0.42 * w.len / n, z0, z1, "ink", 0.135)
 
 
 def curtain(w, levels, top, detail, style):

@@ -21,6 +21,7 @@ from pathlib import Path
 import build as kit
 import garden
 import houses
+import letters
 import looks
 import sides
 from facade import Wall
@@ -272,7 +273,7 @@ def seat(m, w, ground, s):
 
 
 def pole_sign(m, w, ground, s):
-    """The tall sign, its two faces along the avenue: a tan board with a dark oval, no words."""
+    """The tall sign, its two faces along the avenue: tan, a dark oval, a made-up word."""
     mats = {"post": looks.paint("#25272a", "metal"), "board": looks.paint("#b98f60"),
             "oval": looks.paint("#26262a"), "red": looks.paint("#7a2c2f"),
             "brick": looks.material("brick", "#8a4b3c")}  # fmt: skip
@@ -288,4 +289,5 @@ def pole_sign(m, w, ground, s):
         mid = face.len / 2
         m.poly([face.at(mid + 0.72 * math.cos(t), foot + 3.75 + 0.85 * math.sin(t), 0.02)
                 for t in (math.tau * k / 24 for k in range(24))], mats["oval"])  # fmt: skip
+        letters.fill(face, mid - 0.62, mid + 0.62, foot + 3.5, foot + 4.0, "board", 0.035)
         face.flat(0.1, face.len - 0.1, foot + 2.4, foot + 2.68, "red", 0.02)

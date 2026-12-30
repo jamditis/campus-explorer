@@ -120,6 +120,12 @@ ROUND = Bush((1.1, 1.06, 0.9), 3, out=0.28, wide=0.6)
 LOW = Bush((1.3, 1.24, 0.6), 8, n=20, mid=0.3, wide=0.56)
 TALL = Bush((1.0, 0.96, 1.7), 5, n=23, mid=0.4, out=0.3, wide=0.53)
 HYDRANGEA = Bush((1.16, 1.16, 0.92), 12, n=14, mid=0.4, out=0.2)
+# no two gardens keep one shape: a wide and a leaning one, a loose one, a small tight one, a cone
+WIDE = Bush((1.5, 1.05, 0.75), 21, n=15, mid=0.36, out=0.34, wide=0.7, rough=0.05)
+LOOSE = Bush((1.15, 1.3, 1.15), 34, n=22, mid=0.44, out=0.32, wide=0.52, rough=0.035)
+SMALL = Bush((0.72, 0.68, 0.62), 47, n=9, mid=0.46, out=0.16, wide=0.8)
+CONE = Bush((0.95, 0.9, 1.45), 52, n=19, mid=0.26, out=0.24, wide=0.5, rough=0.05)
+ARCHED = Bush((1.45, 1.35, 1.0), 63, n=22, mid=0.5, out=0.28, wide=0.5, rough=0.04)
 SIDES = (9, 5)
 
 
@@ -146,6 +152,42 @@ def shrub_low(s, lod):
 def shrub_tall(s, lod):
     """An upright yew or holly at a corner, 1.0 m wide and 1.7 high (as asked for)."""
     bush(s, lod, TALL, YEW)
+
+
+@prop("shrub_wide", most=BODY, reach=200)
+def shrub_wide(s, lod):
+    """Two or three azaleas grown into one, 1.5 m wide along a wall and 0.75 high."""
+    bush(s, lod, WIDE, "#55703c")
+
+
+@prop("shrub_loose", most=BODY, reach=200)
+def shrub_loose(s, lod):
+    """A rhododendron or viburnum that nobody clips, 1.2 m wide and as high, uneven all round."""
+    bush(s, lod, LOOSE, "#45602f")
+
+
+@prop("shrub_small", most=BODY, reach=160)
+def shrub_small(s, lod):
+    """A young boxwood, 0.7 m wide and 0.6 high."""
+    bush(s, lod, SMALL, "#5a7a3a")
+
+
+@prop("shrub_cone", most=BODY, reach=220)
+def shrub_cone(s, lod):
+    """A dwarf spruce or a holly that narrows to its top, 0.95 m wide and 1.45 high."""
+    bush(s, lod, CONE, "#3c5836")
+
+
+@prop("shrub_red", most=BODY, reach=200)
+def shrub_red(s, lod):
+    """A barberry, its arching twigs red all summer, 1.4 m wide and 1.0 high."""
+    bush(s, lod, ARCHED, "#6d3434")
+
+
+@prop("shrub_gold", most=BODY, reach=200)
+def shrub_gold(s, lod):
+    """A golden euonymus or a spirea, 1.4 m wide and 1.0 high."""
+    bush(s, lod, ARCHED, "#8a9440")
 
 
 @prop("hydrangea", most=OTHER, reach=200)

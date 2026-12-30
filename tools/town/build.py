@@ -18,6 +18,7 @@ import zlib
 from pathlib import Path
 
 import byhand
+import crowns
 import cuttings
 import facade
 import fronts
@@ -689,6 +690,8 @@ def main(folder, out, window=None):
         else:
             print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
+    if street:
+        crowns.clear(m, p)
     astray = p.props.in_the_road() if p.props else []
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")

@@ -7,6 +7,7 @@ sides, and the exact place of the board, whose writing cannot be read and is lef
 
 import math
 
+import letters
 import looks
 import porches as fore
 import sides
@@ -75,6 +76,9 @@ def signboard(m, ground, at, way, wide, high, foot, board, post, stripe=None, be
         m.box(q, way, (0.055, 0.055), ground(*q) - 0.3, z + high + 0.05, mats["post"])
     m.box(at, way, (wide / 2, 0.04), z, z + high, mats["board"], bottom=True)
     w = Wall(m, a, b, mats | {"stripe": looks.paint(stripe or board)})
+    w.mats["ink"] = looks.paint(looks.ink(board))
+    low = z + (0.36 if stripe else 0.05)
+    letters.fill(w, 0.06, wide - 0.06, low, z + high - 0.05, "ink", 0.055)
     if stripe:
         w.flat(0.06, wide - 0.06, z + 0.12, z + 0.34, "stripe", 0.05)
         m.box(at, way, (wide / 2 + 0.15, 0.14), z + high + 0.05, z + high + 0.13, mats["post"],

@@ -44,6 +44,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
+| `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build of a place in squares ends with an error |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
@@ -92,7 +93,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
 | `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first; `down`: how far the pavement before a flat building's front lies under the plan's foot of it, so that its doors and shops stand on the pavement and the front's heights count from there. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
 | `entrances` | On flat buildings: steps and a stone front at a door that lies over the ground. `{at, side, wide, deep, color, rail, urns, lamps, number, portal: {wide, high, color, line, cornice}}`, explained at the top of `entrances.py`. The door's `sill` in `windows` says how high it lies. The door gets a front walk, and no band runs over it |
-| `shops` | On flat and on sloping roofs. An awning's `stripe` is a second colour, in stripes `step` metres wide. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, stripe, step, deep, high}, shutter, closed}` |
+| `shops` | On flat and on sloping roofs. An awning's `stripe` is a second colour, in stripes `step` metres wide. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, stripe, step, deep, high}, shutter, closed}`. A `sign` without `text` gets a word that names no real shop (`letters.shop`, UNVERIFIED); `text: ""` leaves it blank |
 | `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to, flutes}`, `flutes` the number of grooves; `{kind: plain, bracket, dentil, corbel, tile, cap, pediment or none, high, deep, color}`, a `pediment` (a curve broken in its middle, over a window) with `at`, `wide`, `gap` and `z`, its top; a `tile` with `slate: true` has flat slates; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
 
 ## One square
@@ -105,6 +106,17 @@ node tools/viewer-test/preview.mjs /tmp/sq/0_-3.poses.json /tmp/sq/pictures /tmp
 The first prints the buildings with their sides and builds the square (5 s), the second draws each from the street, its photograph
 beside it. Work on a square goes into its own look file and modules only. The models are built from all of them in one step (below),
 so two squares never change the same file.
+
+## Sweeps
+
+Faults that no single building shows, each with a count and a list (issue #782). They read the packed files:
+
+```sh
+node tools/web-export/oneplane.mjs models/bloomfield --gap 0.004     # two colours in one plane, which flicker; also models/main
+node tools/web-export/town_clash.mjs models/bloomfield               # trees in houses, props in each other, street signs without names, copies
+```
+
+`town_pack.mjs` moves the smaller of two such faces 6 mm forward, 30 mm on a flat roof (`settle.mjs`).
 
 ## Build
 

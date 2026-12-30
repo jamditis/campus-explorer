@@ -628,7 +628,7 @@ def upright_sign(m, z):
 def buffet(m, z, top):
     """The two sides of 1238417700 at its front corners: the parapet of the front and its steps on
     the northwest side (the kit would draw both again on the pieces of wall farther back) and the
-    sign panels, without words (photographs of 2018). UNVERIFIED: the panels' measures."""
+    sign panels (photographs of 2018). UNVERIFIED: the panels' measures."""
     a, b = (-105.2, -175.67), (-99.34, -186.36)
     mats = MATS | {"wall": looks.material("stucco", "#d2a94a"), "trim": looks.paint("#c19a42")}
     w, v = Wall(m, (-91.47, -168.41), a, mats), Wall(m, b, (-59.96, -165.66), MATS)
@@ -639,6 +639,7 @@ def buffet(m, z, top):
     for q, s0 in ((w, w.len - 1.35), (v, -0.45)):  # they reach over the end of the yellow band
         q.slab(s0, s0 + 1.8, z + 2.5, z + 4.42, 0.12, "frame")
         q.slab(s0 + 0.09, s0 + 1.71, z + 2.59, z + 4.33, 0.16, "panel", back=0.12)
+        letters.fill(q, s0 + 0.09, s0 + 1.71, z + 3.1, z + 3.8, "ink", 0.175, "BUFFET")
     n, s0, s1, z0, z1 = 6, -0.36, 1.26, z + 2.59, z + 4.33  # blue lattice on the southeast one
     blue = looks.paint("#4a78a8", "metal")
     v.slab(-0.45, 1.35, z + 2.5, z + 4.42, 0.15, "pale", back=0.12)
@@ -657,7 +658,7 @@ def buffet(m, z, top):
 
 def billboard(m, z):
     """The double billboard across the roof of 1238417699, seen in July and August 2018: one face to
-    the northwest, one to the southeast, left plain; it still stood in December 2026.
+    the northwest, one to the southeast, what they say made up; it still stood in December 2026.
     UNVERIFIED: its place on the roof and all its measures."""
     front = Wall(m, (-90.57, -199.86), (-83.91, -212.01), MATS)
     spot = lambda s, deep: front.at(s, 0, -deep)[:2]  # noqa: E731
@@ -670,6 +671,8 @@ def billboard(m, z):
         m.poly([w.at(n, z0, -0.15), w.at(0, z0, -0.15), w.at(0, z1, -0.15), w.at(n, z1, -0.15)],
                MATS["frame"])  # fmt: skip
         w.flat(0.12, n - 0.12, z0 + 0.12, z1 - 0.12, "panel", 0.01)
+        words = ("SIX POINTS", "SHOPS & FOOD") if flip else ("YOUR NAME", "COULD BE HERE")
+        letters.advert(w, 0.3, n - 0.3, z0 + 0.3, z1 - 0.3, "ink", 0.025, words)
         w.slab(0, n, z0 - 0.3, z0 - 0.22, 0.6, "iron", back=-0.3)  # the walk before the board
         for k in range(4):
             s = 0.5 + (n - 1.0) * k / 3

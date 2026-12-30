@@ -209,6 +209,10 @@ jobs:
         run: npm ci --prefix tools/web-export
       - name: No tree grows through a building
         run: node tools/web-export/tree_walls.mjs
+      - name: In Bloomfield no tree in a house, no prop in another, no street sign without its names
+        run: node tools/web-export/town_clash.mjs --limit 10
+      - name: In Bloomfield no two colours in one plane, but for the small places known on 30 December 2026
+        run: node tools/web-export/oneplane.mjs --limit 260
       - name: The cut under the scripted areas, the detail levels, new paint and the ground's light, on small tiles
         # needs the export's node tools, which the unit test job does not install
         run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs

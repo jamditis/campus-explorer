@@ -5,12 +5,12 @@ export const ROW = 9;
 /** Metres up to which levels 0 and 1 are drawn, by profile; past the second it is level 2, up to the kind's own reach times `reach`. */
 export const LEVELS = { lite: { near: 12, mid: 40, reach: 0.55 }, low: { near: 16, mid: 50, reach: 0.7 }, medium: { near: 28, mid: 80, reach: 1 }, high: { near: 42, mid: 110, reach: 1.25 } };
 
-/** A square's `propList` as records. A kind that `kinds` (the kit's own table) does not know is left out. */
-export function rowProps({ kinds: names, rows }, kinds) {
+/** A square's `propList` as records. A kind that `kinds` (the kit's own table) does not know is left out. `says`: what stands in a prop's slots for words, by its row. */
+export function rowProps({ kinds: names, rows, says }, kinds) {
   const out = [];
   for (let i = 0; i + ROW <= rows.length; i += ROW) {
     const [k, x, y, z, turn, scale, tint, pitch, roll] = rows.slice(i, i + ROW), kind = names[k];
-    if (kinds[kind]) out.push({ kind, x, y, z, turn, scale, tint, m: matrixOf(x, y, z, turn, scale, pitch, roll) });
+    if (kinds[kind]) out.push({ kind, x, y, z, turn, scale, tint, m: matrixOf(x, y, z, turn, scale, pitch, roll), ...(says?.[i / ROW] && { says: says[i / ROW] }) });
   }
   return out;
 }
@@ -46,6 +46,23 @@ export function lampPoints(props, kinds, glass) {
   for (const { kind, m } of props) {
     const l = kinds[kind].lamp; if (l?.glass !== glass) continue;
     for (let k = 0; k < 3; k++) out.push(m[k] * l.at[0] + m[4 + k] * l.at[1] + m[8 + k] * l.at[2] + m[12 + k]);
+  }
+  return out;
+}
+
+/** Metres up to which the names of streets and the license plates are written, by the bands of LEVELS: past that they are a few pixels. */
+export const wordReach = ({ near, mid }) => ({ plate: near * 1.25, name: mid * 1.1 });
+/**
+ * The words on a prop, from the kit's slots for them (`kinds[kind].words`: at, along and up in y-up axes) and the sheet's table (words.json): for each a unit
+ * square's matrix, `cell` [u, v, width, height] on the sheet with v from its foot, and `slot`. A plate is one of the made-up ones, by where the car stands.
+ */
+export function wordsOf({ kind, m, x, z, says }, kinds, { size: [w, h], names, plates }) {
+  const out = [];
+  for (const { slot, at, along, up } of kinds[kind].words ?? []) {
+    const box = slot === 'plate' ? plates[Math.abs(Math.round(x * 7.3 + z * 13.7)) % plates.length] : names[says?.[slot]]; if (!box) continue;
+    const turned = ([a, b, c], one) => [0, 1, 2].map(k => m[k] * a + m[4 + k] * b + m[8 + k] * c + m[12 + k] * one);
+    const X = turned(along, 0), Y = turned(up, 0), n = [X[1] * Y[2] - X[2] * Y[1], X[2] * Y[0] - X[0] * Y[2], X[0] * Y[1] - X[1] * Y[0]], l = Math.hypot(...n);
+    out.push({ slot, m: [...X, 0, ...Y, 0, ...n.map(v => v / l), 0, ...turned(at, 1), 1], cell: [box[0] / w, 1 - (box[1] + box[3]) / h, box[2] / w, box[3] / h] });
   }
   return out;
 }
