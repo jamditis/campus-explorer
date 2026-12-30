@@ -18,6 +18,7 @@ HALL, LIBRARY, ANNEX = "289099358", "289099356", "s-576_556"
 IDS = {HALL, LIBRARY, ANNEX}
 TABLE = looks.table(Path(__file__).parents[1])
 FRAME = {"at": [-580.0, 550.5], "turn": [0.52008, 0.85412]}  # of the annex
+WALK = 29.0  # from the hall to the sidewalk
 STONE = looks.paint("#ddd3bb")
 SHADE = looks.paint("#b9ad94")
 RISER = looks.paint("#8f8570")
@@ -39,8 +40,24 @@ def footprint():
 
 
 def green():
-    """What the annex leaves of its outline in the plan is lawn."""
-    return Polygon(ROWS[ANNEX]["body"][0][0]).buffer(0.6)
+    """What the annex leaves of its outline in the plan is lawn, and so are both sides of the
+    hall's walk, where the plan has asphalt."""
+    return Polygon(ROWS[ANNEX]["body"][0][0]).buffer(0.6) | area(HALL, 3.0, 23.0, -WALK, 0.0)
+
+
+def area(key, x0, x1, y0, y1):
+    (x, y), (ux, uy) = ROWS[key]["at"], ROWS[key]["turn"]
+    r = box(x0, y0, x1, y1).exterior.coords
+    return Polygon([(x + ux * s - uy * t, y + uy * s + ux * t) for s, t in r])
+
+
+def plaza():
+    """The straight walk to the hall, the library's terrace and its walk, from the aerial."""
+    return (
+        area(HALL, 10.0, 16.0, -WALK, 0.0)
+        | area(LIBRARY, 14.0, 21.0, 6.2, 15.3)
+        | area(LIBRARY, 20.5, 32.0, 9.8, 11.7)
+    )
 
 
 def entrance(h):

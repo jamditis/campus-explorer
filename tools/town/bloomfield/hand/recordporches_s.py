@@ -3,7 +3,8 @@ look can say (Glen Ridge nomination, 1978-80): a fieldstone porch with round arc
 ashlar voussoirs, an L-shaped porch with turned posts, a porch with paired columns and a closed
 railing, a round arched hood on consoles, an eyebrow dormer. The sixth has its porch round a
 corner from the scan alone; no record names it.
-UNVERIFIED: the sizes of all six, and where the nomination does not place them."""
+Three outlines of the plan hold two houses each: `PAIRS` gives one of the two colours of its own.
+UNVERIFIED: the colours in `PAIRS`, the sizes of all six, and where the nomination does not place them."""
 
 import math
 from pathlib import Path
@@ -23,7 +24,48 @@ STONE, LSHAPE, PAIRED, HOOD, EYEBROW = (
     "s-532_-95",
 )
 CORNER = "s-568_-14"
-IDS = (STONE, LSHAPE, PAIRED, HOOD, EYEBROW, CORNER)
+# id: (from where to where along x the house stands, what it has for itself)
+PAIRS = {
+    EYEBROW: ((16.5, 99), {"door": "#2b3a4a", "shutters": "#5b6f80"}),
+    "s-589_-118": ((-9, 14.5), {"wall": ["siding", "#d9d2bb"], "door": "#5a2a26"}),
+    "s-575_-74": ((12.5, 99), {"wall": ["siding", "#c5ccc0"], "door": "#5a2a26"}),
+}
+IDS = tuple(dict.fromkeys((STONE, LSHAPE, PAIRED, HOOD, EYEBROW, CORNER, *PAIRS)))
+
+
+def own_mats(own):
+    """The materials that a house of a pair has for itself."""
+    out = {}
+    if "wall" in own:
+        out["wall"] = looks.material(*own["wall"])
+    if "door" in own:
+        out["door"] = ("metal", "trim_" + own["door"][1:], own["door"])
+    if "shutters" in own:
+        out["shutter"] = ("wood", "trim_" + own["shutters"][1:], own["shutters"])
+    return out
+
+
+class House(houses.House):
+    """A house, or two that the plan holds as one: each part in the colours of its own house."""
+
+    def dress(self, x):
+        (lo, hi), own = PAIRS.get(self.row["id"], ((0, 0), {}))
+        self.plain = getattr(self, "plain", self.mats)
+        self.mats = self.plain | (own_mats(own) if lo < x < hi else {})
+
+    def walls(self, p, *more):
+        self.dress((p.x0 + p.x1) / 2)
+        super().walls(p, *more)
+
+    def joints(self, p, *more):
+        self.dress((p.x0 + p.x1) / 2)
+        super().joints(p, *more)
+        self.mats = self.plain
+
+    def dormer(self, d, spec=None):
+        self.dress((d[0] + d[1]) / 2)
+        super().dormer(d, spec)
+        self.mats = self.plain
 
 
 def deck(h, x0, x1, y0, y1):
@@ -297,7 +339,7 @@ def prepared(b):
         says["porches"] = [more["porch"] | {"posts": "none", "rail": False}]
     elif b["id"] == HOOD:
         says["porches"] = [q | {"hood": False} for q in says["porches"]]
-    else:
+    elif b["id"] == EYEBROW:
         more["brow"] = says["dormers"][0]
         says["dormers"] = says["dormers"][1:]
     return b | more | {"says": says}
@@ -314,18 +356,20 @@ def build(m, p):
         CORNER: lshape,
     }
     for b in p.d["buildings"]:
-        if b["id"] not in made:
+        if b["id"] not in IDS:
             continue
         known = table[b["id"]]
-        h = houses.House(
+        h = House(
             m, prepared(b), looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y))
         )
         if b["id"] in (STONE, LSHAPE, CORNER):
             h.sill_steps = lambda groups: None  # the steps lie before the porch made here
-        with m.inferred(looks.guessed(b, known).__contains__):
+        guess = looks.guessed(b, known) | set(own_mats(PAIRS.get(b["id"], (0, {}))[1]).values())
+        with m.inferred(guess.__contains__):
             h.build(p.own.detail(Polygon(b["body"][0][0])))
-        with m.inferred():
-            made[b["id"]](h)
+        if b["id"] in made:
+            with m.inferred():
+                made[b["id"]](h)
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts
