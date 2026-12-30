@@ -9,15 +9,13 @@ viewer draws each kind many times at once (`viewer/props.js`), so a place's own 
 | `shape.py` | The forms they are made of (box, tube, lathe, loft, plate, ball) and the materials |
 | `build.py` | All props at three levels of detail into one raw file; stops when a prop has more triangles than it allows itself |
 | `look.py` | A sheet of pictures of some props without a browser |
-| `assets/` | Three free models made small by `tools/web-export/kit_take.mjs`; [CREDITS.md](CREDITS.md) has their authors and licences |
 
 ## Add a prop
 
-1. Look at photographs of the real thing. Look for a CC0 model that matches it; take it only when it does, and write it into
-   `CREDITS.md`. Else model it.
+1. Look at photographs of the real thing and model it. Name the photographs in `CREDITS.md`.
 2. Write a function in `kinds/` under `@prop(name, most=(near, middle, far), solid=box or None, reach=metres)`. x is the way it faces,
    y its left, z up, in metres, with the ground at 0. Lamp glass has the material `lens` or `globe`; it shines after dark by itself.
-3. Look at it, then build and pack:
+3. Look at it at all three levels, then build and pack:
 
 ```sh
 python tools/kit/look.py /tmp/look.png bench bin_town
