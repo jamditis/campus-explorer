@@ -72,5 +72,12 @@
  {"name": "broad_n_night", "away": "bloomfield", "mode": "walk", "time": "20:30", "ground": [2, 7245], "camera": [2, 1.65, 7245], "target": [-10, 6, 7330]},
  {"name": "park23", "away": "bloomfield", "mode": "walk", "ground": [66.38, 7088.98], "camera": [66.38, 1.65, 7088.98], "target": [86.55, 4.6, 7075.59]},
  {"name": "park23_north", "away": "bloomfield", "mode": "walk", "ground": [73.89, 7046.45], "camera": [73.89, 1.65, 7046.45], "target": [90.02, 4.6, 7057.81]},
- {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]}
+ {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]},
+{"name": "sixpoints_tower", "camera": [-5, 39.78, 7425], "target": [-45, 43.28, 7330], "fov": 62},
+{"name": "bloomfield_ave_w", "camera": [-40, 40.51, 7355], "target": [-110, 44.01, 7240], "fov": 62},
+{"name": "cooke", "away": "bloomfield", "mode": "walk", "ground": [17, 6947], "camera": [17, 1.65, 6947], "target": [0, 47, 6947], "fov": 62},
+{"name": "greek53", "away": "bloomfield", "mode": "walk", "ground": [90, 6921.5], "camera": [90, 1.65, 6921.5], "target": [108, 46.5, 6921.5], "fov": 62},
+{"name": "bricks57", "away": "bloomfield", "mode": "walk", "ground": [89, 6896], "camera": [89, 1.65, 6896], "target": [107, 45.5, 6896], "fov": 66},
+{"name": "wilson35", "away": "bloomfield", "mode": "walk", "ground": [85, 7007], "camera": [85, 1.65, 7007], "target": [101, 45.5, 6993], "fov": 62},
+{"name": "civic_front", "away": "bloomfield", "mode": "walk", "ground": [12, 7070], "camera": [12, 1.65, 7070], "target": [-12, 45.6, 7070], "fov": 66}
 ]
