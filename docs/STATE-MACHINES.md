@@ -594,6 +594,7 @@ stateDiagram-v2
   direction LR
   reading --> drawing: plan, looks and the modules by hand read
   reading --> stopped: two modules draw one building, or a building stands in two files of looks
+  reading --> stopped: a look's unverified list holds a word that no reader knows (looks.py KEYS)
   drawing --> stopped: a rule or a module places a prop that the kit does not have (KeyError from Props.put), no file written
   drawing --> checking: ground, buildings and props are laid
   checking --> writing: each part that hangs in the air, prop or tree in the roadway is printed
