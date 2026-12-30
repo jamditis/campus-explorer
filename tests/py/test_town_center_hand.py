@@ -1,7 +1,9 @@
 """Buildings of Bloomfield's center made by hand (tools/town/bloomfield/hand): closed walls, and
 the heights of the scan."""
 
+import copy
 import importlib.util
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -10,8 +12,11 @@ HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "matplotlib", "n
 TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
+    import build
     import byhand
+    import looks
     import mesh
+    import own
     from town_rays import slits, top_at
 
 
@@ -28,6 +33,19 @@ class Center(unittest.TestCase):
         self.assertEqual(slits(m, [at.z(h) for h in heights]), 0)
         for s, d, h in tops:
             self.assertAlmostEqual(top_at(m, *at.at(s, d)), at.z(h), delta=0.3)
+
+    def test_a_part_of_the_town_builds_with_any_one_of_a_modules_buildings(self):
+        folder = TOWN / "bloomfield"
+        d, table = json.loads((folder / "plan.json").read_text()), looks.table(folder)
+        rows = {b["id"]: b for b in d["buildings"]}
+        for module in byhand.modules(folder):
+            ids = sorted(byhand.ids(module))
+            for key in ids if len(ids) > 1 else ():
+                if key in rows:
+                    row = looks.shaped(copy.deepcopy(rows[key]), table.get(key))
+                    p = build.Plan(d | {"buildings": [row], "trees": list(d["trees"])}, own)
+                    with self.subTest(module.__name__, id=key):
+                        module.build(mesh.Mesh(), p)
 
     def test_park_place(self):
         c = made("parkplace")

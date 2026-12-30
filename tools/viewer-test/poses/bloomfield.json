@@ -100,5 +100,9 @@
 {"name": "civic_front", "away": "bloomfield", "mode": "walk", "ground": [12, 7070], "camera": [12, 1.65, 7070], "target": [-12, 4.4, 7070], "fov": 66},
 {"name": "broad98", "away": "bloomfield", "mode": "walk", "ground": [15, 6993], "camera": [15, 1.65, 6993], "target": [-3, 4.8, 6993], "fov": 62},
  {"name": "broad102", "away": "bloomfield", "mode": "walk", "ground": [8.5, 6972], "camera": [8.5, 1.65, 6972], "target": [-4, 4.3, 6974], "fov": 70},
- {"name": "sh_front", "away": "bloomfield", "mode": "walk", "ground": [15, 7111], "camera": [15, 1.65, 7111], "target": [-14, 11, 7121], "fov": 75}
+ {"name": "sh_front", "away": "bloomfield", "mode": "walk", "ground": [15, 7111], "camera": [15, 1.65, 7111], "target": [-14, 11, 7121], "fov": 75},
+ {"name": "royal_front", "away": "bloomfield", "mode": "walk", "ground": [-85, 7262], "camera": [-85, 1.65, 7262], "target": [-120, 9.5, 7272], "fov": 68},
+ {"name": "sixpoints_farrand", "away": "bloomfield", "mode": "walk", "ground": [-171, 7243], "camera": [-171, 1.65, 7243], "target": [-215, 6, 7255], "fov": 68},
+ {"name": "washington110", "away": "bloomfield", "mode": "walk", "ground": [-203, 7490], "camera": [-203, 1.65, 7490], "target": [-240, 7, 7530], "fov": 68},
+ {"name": "theatre", "away": "bloomfield", "mode": "walk", "ground": [16, 7447], "camera": [16, 1.65, 7447], "target": [0, 5, 7464], "fov": 68}
 ]

@@ -25,7 +25,7 @@ export function createProps(app) {
       const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetch(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
       if (!got.ok) throw new Error(`${meta.file}: ${got.status}`);
       const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './');
-      scene.updateMatrixWorld(true); app.look.decorate(scene);
+      scene.updateMatrixWorld(true); app.look.decorate(scene); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       scene.traverse(o => {
         if (!o.isMesh) return;
         const name = [o.name, o.parent.name].map(n => n.match(/^(.+_[012])(_UNVERIFIED)?/)?.[1]).find(n => meta.kinds[n?.slice(0, -2)]); if (!name) return;
