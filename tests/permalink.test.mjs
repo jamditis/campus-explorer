@@ -148,3 +148,9 @@ test('the link holds the trees only where they stand in summer green, and an old
   assert.equal(encodeView({ mode: 'orbit', summer: true, weather: 'snow' }), 'v=1&m=orbit&w=snow&s=1'); assert.equal(encodeView({ mode: 'orbit', summer: false }), 'v=1&m=orbit');
   assert.equal(decodeView('v=1&m=orbit&s=1').summer, true); assert.equal(decodeView('v=1&m=orbit&s=0').summer, false); assert.equal('summer' in decodeView('v=1&m=orbit'), false); assert.equal('summer' in decodeView('v=1&m=orbit&s=yes'), false);
 });
+
+test('a link names Bloomfield, and one that names no place, or one nobody knows, is to the campus as before', () => {
+  const s = encodeView({ ...view, place: 'bloomfield' }); assert.ok(s.startsWith('v=1&p=bloomfield&m=orbit&')); assert.equal(decodeView(s).place, 'bloomfield'); assert.equal(encodeView(decodeView(s)), s);
+  assert.equal(encodeView({ ...view, place: null }), encodeView(view)); assert.equal('place' in decodeView(encodeView(view)), false); assert.equal('place' in decodeView('p=newark&m=orbit'), false);
+  assert.equal(decodeView('p=bloomfield').place, 'bloomfield');
+});

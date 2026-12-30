@@ -170,7 +170,8 @@ export function createFollow(app) {
 
   button.onclick = () => (active || starting ? stop() : start());
   // a move to a place, the overview or a share link takes the view away from the user's position
-  app.on('fly', () => { if (!active) shown = false; });
+  // (a move in another place does not: the way back can lead to that position)
+  app.on('fly', () => { if (!active && !app.away) shown = false; });
   // sit under the header, whose height changes with the screen width (it wraps on a phone)
   function placeBox() {
     const bottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
@@ -204,7 +205,7 @@ export function createFollow(app) {
   return {
     start, stop, get active() { return active; },
     /** True from the first fix until the view moves to a place (a `fly` event): until then the view shows where the user is. */
-    get private() { return active || shown; },
+    get private() { return active || (shown && !app.away); },
     /** Metres, the last fix's accuracy (0 when off). */
     get accuracy() { return active ? accuracy : 0; },
   };

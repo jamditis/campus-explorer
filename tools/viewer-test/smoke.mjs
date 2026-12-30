@@ -363,6 +363,33 @@ try {
     await page.click('#search-results li');
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 216, t.z - 30) < 15; });
   });
+  await step('Bloomfield: a link opens the view that made it, a reload and Back too; the search answers; no walk to a place begins on a roof', async () => {
+    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing });
+    try {
+      const p = own.page, at = place => p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? null) === w && document.getElementById('load').hidden; }, place);
+      const view = () => p.evaluate(() => { const { app: { state, away }, camera, controls } = window.__campus; return { away, mode: state.mode, at: [...camera.position.toArray(), ...controls.target.toArray()].map(v => Math.round(v * 10) / 10) }; });
+      const LINKED = { away: 'bloomfield', mode: 'orbit', at: [-34.7, 90.4, 6988.3, -60.5, 48.4, 7038] };
+      await at('bloomfield'); assert.deepEqual(await view(), LINKED);
+      await p.evaluate(() => { document.activeElement?.blur?.(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); });
+      await p.keyboard.press('k'); await p.waitForFunction(() => document.getElementById('toast').textContent === 'Link copied'); assert.match(await p.evaluate(() => window.__copied), /p=bloomfield&m=orbit&c=-34\.7,90\.4,6988\.3/);
+      await p.reload(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after a reload');
+      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
+      await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
+      await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Nothing in Bloomfield is called “fraklin hall”.*Franklin Street Residence Hall/);
+      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
+      const high = await p.evaluate(async () => {
+        const { app: a } = window.__campus, out = [];
+        for (const q of a.places) {
+          await a.goToPlace(q, { duration: 0 }); await a.setMode('walk'); const { x, y, z } = a.player.position;
+          if (!a.player.placed || y - q.floor > 2.5 || Math.hypot(x - q.x, z - q.z) > q.r + 60) out.push(`${q.name}: ${[x, y, z].map(Math.round)}, its floor at ${q.floor}`);
+        }
+        return out;
+      });
+      assert.deepEqual(high, [], 'a walk begins on a roof or far off');
+      await p.click('#campus-montclair'); await at(null); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      assert.deepEqual(own.problems, []);
+    } finally { await own.browser.close(); }
+  });
   await step('nothing is drawn while the view is still', async () => {
     // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames
     // already sent, and the frame loop does not tick until it is done. A window counts only once the loop runs freely

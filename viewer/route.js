@@ -2,7 +2,7 @@
 // entrance (viewer/paths.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
 // indoor-math.js). Starts from the walker: the GPS position when follow me is on, else wherever they stand in
 // the model. viewer/nav.js draws the route and guides.
-import { searchPlaces, suggestPlaces } from './places.js';
+import { nearPlaces, searchPlaces, suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
 import { parsePaths, route as findRoute, walkMinutes } from './route-math.js';
 import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
@@ -52,10 +52,10 @@ export function createRoute(app) {
   const last = [];
   function offer() {
     const from = player.guide ?? player.position;
-    const places = input.value.trim()
-      ? searchPlaces(searchPool(app.places ?? [], app.roomPlaces ?? [], input.value), input.value, 6).map(h => h.place)
-      : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
-    list.replaceChildren(...places.map(place => {
+    const asked = input.value.trim(), pool = searchPool(app.places ?? [], app.roomPlaces ?? [], asked), found = asked ? searchPlaces(pool, asked, 6) : [], none = asked && !found.length, near = none ? nearPlaces(pool, asked, 3) : [];
+    const places = asked ? [...found, ...near].map(h => h.place) : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
+    const note = text(`Nothing here is called “${asked}”.${near.length ? ' Close to it:' : ''}`, 'route-none'); note.setAttribute('role', 'status');
+    list.replaceChildren(...(none ? [note] : []), ...places.map(place => {
       const li = document.createElement('li'); li.setAttribute('role', 'option');
       const b = document.createElement('button'); b.type = 'button';
       const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
