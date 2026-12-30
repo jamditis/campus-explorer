@@ -140,7 +140,9 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
         d["lawn"] = d["lawn"].difference(walks)
     p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
     if walks is not None:
-        d["pave"] = d["pave"].union(walks.difference(d["road"] | d["lot"] | d["yard"]))
+        # to the millimetre: edges that nearly lie on each other break the exact overlay
+        taken = d["road"] | d["lot"] | d["yard"]
+        d["pave"] = d["pave"].union(walks.difference(taken, grid_size=0.001), grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
