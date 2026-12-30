@@ -155,6 +155,8 @@ def hall(m):
         high = [z(eave), z(eave + b0)]
         line = [(0, z(-0.8)), (b0, z(-0.8)), (b0, high[1 - k]), (0, high[k])]
         lights = [arch(b0 / 2 + 0.1 - 0.2 * k, 0.46, z(h), z(h + 2.5)) for h in (1.6, 5.4)]
+        if k:  # the upper one of the right shoulder has a flat head
+            lights[1] = pane(b0 / 2 - 0.1, 0.46, z(5.4), z(7.9))
         for light_ in lights:
             side.surround(light_, 0.22, 0.04, "edge")
         side.skin(line, [grid(side, q, 1, 5) for q in lights], "wall", 0.2)

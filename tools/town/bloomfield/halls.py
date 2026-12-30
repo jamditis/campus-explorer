@@ -16,7 +16,9 @@ import math
 from contextlib import nullcontext
 from types import SimpleNamespace
 
+import firstbaptist
 import garden
+import kerbside
 import successcenter
 from collegehall import STEP, TRIM
 from facade import Wall
@@ -453,6 +455,18 @@ PORCH = (10.7, 13.3, 11.9, 13.9)  # Schweitzer Hall's glass porch, on the aerial
 RAMP = (7.4, 10.7, 12.95, 14.1)  # up to it, between brick walls
 
 
+def verge(m, p):
+    """The grass at the kerb of Liberty Street before Clee Hall, a young tree and two meters on it.
+    UNVERIFIED: its width and the places."""
+    lawn = ("grass", "city_lawn", "#4b5d2c")
+    a, u, long = (126.5, -125.4), (0.9956, -0.0934), 27.5
+    at = lambda s, o: (a[0] + u[0] * s + u[1] * o, a[1] + u[1] * s - u[0] * o)  # noqa: E731
+    firstbaptist.turf(m, p.z, Polygon([at(0, 0), at(0, 1.6), at(long, 1.6), at(long, 0)]), lawn)
+    p.d["trees"].append([*at(9.0, 0.8), 6.5, 2.0, p.d["kinds"].index("RedMaple")])
+    for s in (4.0, 17.0):
+        kerbside.put(p, "meter_station", at(s, 1.2))
+
+
 def plaza():
     """The paving of the two courts: from the photograph (Clee Hall) and the aerial."""
     c = [(4.2, 6.2), (4.5, 1.5), (4.9, -1.8), (5.1, -4.4), (7.6, -4.7), (7.7, -0.4), (9.1, -0.3),
@@ -763,4 +777,5 @@ def build(m, p):
     rail(f, (9.2, -1.5), (28.6, -1.5), p.z, garden.IRON)
     plant(p)
     with m.inferred():
+        verge(m, p)
         successcenter.around(m, p.z)
