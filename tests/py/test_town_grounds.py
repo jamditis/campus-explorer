@@ -25,7 +25,7 @@ class Grounds(unittest.TestCase):
         d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
         d["box"] = [60, -300, 180, -120]
         cls.m, cls.p = mesh.Mesh(), build.Plan(d, own)
-        build.ground(cls.m, cls.p, own.holes(), Polygon())
+        build.ground(cls.m, cls.p, build.surfaces(cls.p), own.holes(), Polygon())
 
     def kind(self, x, y):
         for key, (pos, _, idx) in self.m.parts.items():
@@ -96,7 +96,8 @@ class Grounds(unittest.TestCase):
         d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
         d["box"] = [80, -204, 110, -186]
         m = mesh.Mesh()
-        build.ground(m, Street(d, plain), Polygon(), Polygon())
+        p = Street(d, plain)
+        build.ground(m, p, build.surfaces(p), Polygon(), Polygon())
         long = 0.0
         for key, (pos, _, _) in m.parts.items():
             if key[0] == build.GROUND["kerb"]:
@@ -115,7 +116,7 @@ class Grounds(unittest.TestCase):
         d["box"] = [130, -200, 190, -190]
         for square, sides in ((160, {0: {159.98}, 1: {160.02}}), (0, {})):
             m, p = mesh.Mesh(160), Street(d, types.SimpleNamespace(plaza=Polygon))
-            build.ground(m, p, Polygon(), Polygon(), square=square)
+            build.ground(m, p, build.surfaces(p), Polygon(), Polygon(), square=square)
             hung = {}
             for key, (pos, _, _) in m.parts.items():
                 for x, y, z in pos:

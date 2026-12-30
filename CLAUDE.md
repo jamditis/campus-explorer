@@ -30,6 +30,7 @@ Contract and review checklist: [docs/VIEWER.md](docs/VIEWER.md). Run `node --tes
 | `viewer/levels.js`, `square-math.js`, `level-math.js` | The detail levels of the campus's squares: each cell of 80 m draws the coarsest version within half a pixel of the full tiles; which files come first, and which stay under the cap |
 | `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees); heights on the detail levels without a collision tree |
 | `viewer/cladding-math.js` | Boards of house walls and shingles of roofs as pictures drawn in code (pure) |
+| `viewer/walk-math.js` | The joints of the town's concrete walks, drawn in the ground shader from one number a point (`_way`), no triangles (pure, tested) |
 | `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers, rays and the minimap keep the tile's own |
 | `viewer/near-math.js` | Which tiles are in memory in full, on phones and computers: a ring round the visitor (on a computer as wide as the screen needs) and the way ahead, what the film shows next, under a cap in bytes (`tools/viewer-test/nearcount.mjs` counts what the caps come to on a built site) |
 | `viewer/upload.js` | Sends a new tile to the graphics chip in steps, before it joins the scene, so that no frame sends it all |

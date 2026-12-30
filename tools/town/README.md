@@ -18,7 +18,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
 | `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
 | `years.json` | When each building was built, by its id (optional): what no look says follows the year and the width (`looks.py` `usual`), UNVERIFIED |
-| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
+| `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `forecourts` (optional: filling stations, paved from wall to walk), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
 ## The kit
 
@@ -33,6 +33,10 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `houses.py` | A house as faces: siding, windows, doors, porches, eaves, chimneys |
 | `cover.py` | Lawn, drives and yards from the aerial and the scan's brightness; a tree weakens the scan's light, so under it the strongest returns count (needs the evidence folder) |
 | `verges.py` | The strip of lawn between a street's curb and its sidewalk, and the walk where the scan shows it (needs the evidence folder) |
+| `paving.py` | The faults of the ground as classes: `faults` lists them for a whole town (crossings in each other, corners that are no arc, steps in the edges of drives, slits and blots of lawn, drives and walks that end before they arrive, loose paint), `mend` takes them out before the ground is drawn. A build of a whole place prints what is left |
+| `dips.py` | Where the curb goes down: before drives and at crossings; the plates and covers on the drawn ground; the joints of the walks |
+| `treebeds.py` | Trees that the survey has in the paving: to the lawn beside it, or into a bed of soil at the curb with 1.2 m left to walk |
+| `ages.py` | Lists the buildings whose newest picture is of a year or before, for a check against newer ones |
 | `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), and swimming pools |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |

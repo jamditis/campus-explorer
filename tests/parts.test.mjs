@@ -50,6 +50,11 @@ test('the table of a page holds colour, roughness and share of metal as they are
   const [{ pages: [{ table: { tones: { image: { data } } } }] }] = s.parts.kinds.values(), { r, g, b } = a.material.color; assert.deepEqual([...data.slice(0, 4), data[1024]], [r, g, b, 0.37, 0.81].map(Math.fround));
 });
 
+test("a walk's number for its joints goes along into the page", () => {
+  const s = setup(), o = mesh(0, 0, 0); o.geometry.setAttribute('_way', new THREE.BufferAttribute(new Uint16Array([1, 2, 3]), 1, true)); tile(s.scene, s.parts, o, mesh(3, 0, 0));
+  assert.equal(s.parts.stats.kinds, 2, 'not on a page with walls'); assert.deepEqual(s.parts.home.children.map(p => !!p.geometry.attributes._way), [true, false]);
+});
+
 test('what differs in more than the numbers of the table goes to another page', () => {
   const s = setup(); tile(s.scene, s.parts, mesh(0, 0, 0), mesh(1, 0, 0, { metalness: 0.5 }), mesh(2, 0, 0, { side: THREE.DoubleSide }), mesh(3, 0, 0, { emissive: '#ffffff' }), mesh(4, 0, 0, { color: '#123456' }));
   assert.equal(s.parts.stats.kinds, 3); assert.equal(s.parts.stats.pages, 3);

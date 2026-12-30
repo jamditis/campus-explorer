@@ -7,20 +7,25 @@ import shapely
 import verges
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 DEEP, FLARE = 1.2, 0.9  # metres: of the slope away from the roadway, of a flare along the kerb
 LIP = {"drive": 0.03, "crossing": 0.01}  # what is left of the kerb
 STEP, FAR = 0.25, 7.0  # the search along the kerb and away from it
-NARROW, BROAD = 2.0, 9.0  # metres: a front walk is narrower than a drive, a forecourt broader
+NARROW, BROAD = 2.0, 16.0  # metres: a front walk is narrower than a drive or two, a lot broader
+OPEN = 7.0  # metres: a way into a lot or a forecourt (where along it is a guess, UNVERIFIED)
 PLATE = 0.75  # half as wide as a plate for the feet
+REACH, WALK = 6.0, 0.9  # how far a crossing's way goes to the walk; what is broad enough for one
+DASH = 3.0  # metres: no line of paint is shorter
 
 
 class Dips:
     """`spots`: [(middle, along, half as wide as the low part, how far down)]."""
 
-    def __init__(self, spots, road):
+    def __init__(self, spots, road, ends=()):
         self.spots, self.road = spots, road
+        self.ends = ends  # of the crossings: [(middle, along, half)]
         prepare(road)
         self.tree = STRtree([Point(c).buffer(half + FLARE + DEEP) for c, _, half, _ in spots])
 
@@ -138,6 +143,11 @@ def drives(road, pave, lawn, yard):
                     continue
                 a, b, start = start, k - 1, None
                 ends = a > 0 and b < n and row[a - 1] == row[b + 1] == "verge"
+                broad = (b - a) * STEP
+                if broad > BROAD and want == "yard":
+                    for share in (0.5,) if broad < 2 * BROAD else (0.25, 0.75):
+                        c, u = beside(line, (a + (b - a) * share) * STEP)
+                        out.append((c, u, OPEN / 2))
                 if NARROW <= (b - a) * STEP <= BROAD and (want == "yard" or ends):
                     c, u = beside(line, (a + b) / 2 * STEP)
                     half = (b - a) * STEP / 2
@@ -146,9 +156,52 @@ def drives(road, pave, lawn, yard):
     return out
 
 
+def ways(ends, pave, lawn, other):
+    """The paving that is missing between a crossing and the walk behind the lawn, and the number of
+    ends that lead to no walk. `other`: yards and lots, which one walks on too."""
+    hard, out, lost = pave | other, [], 0
+    prepare(hard)
+    for c, u, half in ends:
+        n = (u[1], -u[0])
+        row = [hard.contains(Point(c[0] + n[0] * k / 10, c[1] + n[1] * k / 10))
+               for k in range(1, round(REACH * 10))]  # fmt: skip
+        long = round(WALK * 10)
+        start = next((k for k in range(len(row) - long) if all(row[k : k + long])), None)
+        if start is None:
+            lost += 1
+        elif start > 1:
+            far = start / 10 + 0.3
+            line = LineString([c, (c[0] + n[0] * far, c[1] + n[1] * far)])
+            out.append(line.buffer(half + FLARE / 2, cap_style="flat"))
+    return unary_union(out), len(out), lost
+
+
+def stubs(paint):
+    """The pieces of double line that are shorter than a dash: what a crossing or another street
+    left of a line."""
+    out = []
+    for g in shapely.get_parts(paint.buffer(0.35)):
+        r = list(g.minimum_rotated_rectangle.exterior.coords)
+        if max(math.dist(r[0], r[1]), math.dist(r[1], r[2])) < DASH + 0.7:
+            out.append(g)
+    return unary_union(out), len(out)
+
+
+def joints(face, runs, tree):
+    """How the joints of a piece of walk run (viewer/walk-math.js): the way of the nearest kerb in
+    whole degrees, 0 to 179, and 180 more where the paving is broad and has joints along the kerb
+    too; as a share of 360."""
+    q = face.representative_point()
+    line = runs[tree.nearest(q)]
+    _, u = beside(line, line.project(q))
+    turn = round(math.degrees(math.atan2(u[1], u[0]))) % 180
+    return (turn + 180 * (not face.buffer(-1.2).is_empty)) / 360
+
+
 def crossings(bars, road, thin):
     """[(middle, along, half)]: the ends of the marked crossings. `thin`: the way across a bar."""
-    ends = []
+    ends, parts = [], [g for g in shapely.get_parts(road) if g.geom_type == "Polygon"]
+    tree = STRtree(parts)
     for ring in bars:
         bar = Polygon(ring[0])
         if not 1.3 < bar.area < 1.6:
@@ -156,7 +209,7 @@ def crossings(bars, road, thin):
         c, u = bar.centroid, thin(bar)
         for d in (u, (-u[0], -u[1])):
             past = LineString([(c.x, c.y), (c.x + d[0] * 3.4, c.y + d[1] * 3.4)])
-            past = past.difference(road)
+            past = past.difference(unary_union([parts[i] for i in tree.query(past)]))
             if past.is_empty:
                 continue
             s = c.distance(past)
@@ -168,9 +221,10 @@ def crossings(bars, road, thin):
 
 def find(road, pave, lawn, yard, bars, thin, high):
     """The Dips of a town whose kerb is `high`."""
-    spots = [(*e, high - LIP["crossing"]) for e in crossings(bars, road, thin)]
+    ends = crossings(bars, road, thin)
+    spots = [(*e, high - LIP["crossing"]) for e in ends]
     known = [e[0] for e in spots]
     for c, u, half in drives(road, pave, lawn, yard):
         if all(math.dist(c, k) > half + PLATE for k in known):
             spots.append((c, u, half, high - LIP["drive"]))
-    return Dips(spots, road)
+    return Dips(spots, road, ends)
