@@ -42,6 +42,7 @@ PINK = looks.material("fieldstone", "#a58f80")
 RUBBLE = looks.material("fieldstone", "#8b8378")
 STONE = looks.material("brownstone", "#8c6a5d")
 COPING = looks.material("brownstone", "#a07c70")
+SMOOTH = looks.paint("#a98f84")  # one dressed block
 SHINGLES = looks.material("shingles", "#80504a")
 BOARDS = looks.material("boards", "#6f3f3b")
 SLATE = ("shingle", "roof_5d6166", "#5d6166")
@@ -54,16 +55,20 @@ POST = ("concrete", "glenridge_post", "#b9b4a4")
 GREEN = ("metal", "glenridge_green", "#4a6a5c")
 WALL = ("concrete", "glenridge_wall", "#a09a8d")
 PAVED = ("concrete", "platform_concrete", "#aaa69c")
-PAVER = ("concrete", "forecourt_paver", "#7f7c78")
+PAVER = ("concrete", "forecourt_paver", "#8f8d89")
+PALE = ("concrete", "forecourt_square", "#d2d1cb")
+DIAMOND = looks.paint("#6b2a28")
 YELLOW = ("", "platform_edge", "#d2a92c")
 RUST = ("metal", "station_gantry", "#6d3f38")
 BLACK = ("metal", "station_fence", "#232527")
+MESH = {False: RUST, True: ("metal", "station_mesh", "#3b3a30")}
 NAVY = ("metal", "glenridge_sign", "#1d2733")
 GOLD = ("metal", "glenridge_gold", "#d9b45a")
 GLASS = ("glass", "window", "#2b3640")
 MATS = {"wall": BRICK, "stone": RUBBLE, "trim": OLIVE, "frame": DARK, "glass": GLASS,
         "shingles": SHINGLES, "green": GREEN_DOOR, "pink": PINK,
-        "bridge": STONE, "coping": COPING, "navy": NAVY, "gold": GOLD,
+        "bridge": STONE, "coping": COPING, "smooth": SMOOTH, "diamond": DIAMOND,
+        "navy": NAVY, "gold": GOLD,
         "door": DARK, "boards": BOARDS, "cream": CREAM, "concrete": WALL}  # fmt: skip
 
 
@@ -144,13 +149,15 @@ def mend(d):
 
 
 def plant(p):
-    """The bed before the porch: a young tree and low bushes."""
+    """The bed before the porch: a small tree and low flowers (which: UNVERIFIED)."""
     h, x = askew(), p.props
     c = h.xy(10.6, -5.7)
-    p.d["trees"].append([round(c[0], 1), round(c[1], 1), 4.6, 1.4, p.d["kinds"].index("RedMaple")])
+    p.d["trees"].append([round(c[0], 1), round(c[1], 1), 4.0, 1.2, p.d["kinds"].index("RedMaple")])
     n = 0
-    for a, b in ((-0.65, -0.3), (0.55, -0.5), (0.1, 0.7)):
-        n += bool(x.put("shrub_low", *h.xy(10.6 + a, -5.7 + b), 0.0, 0.2, 0.7, always=True))
+    for i in range(9):
+        r, w = (0.75, 2 * math.pi * i / 6) if i < 6 else (0.36, 2 * math.pi * (i + 0.5) / 3)
+        spot = h.xy(10.6 + r * math.cos(w), -5.7 + r * math.sin(w))
+        n += bool(x.put("hydrangea", *spot, 40.0 * i, 0.2, 0.4, always=True))
     return n
 
 
@@ -288,9 +295,26 @@ def bridge(f):
         cap = [(x0, z0, 0.08), (x1, z1, 0.08), (x1, z1, -0.53), (x0, z0, -0.53)]
         q = [w.at(s, z + 0.14, o) for s, z, o in cap]
         slope(w.m, q, COPING, 0.16)
-        if not far:
-            f.fence((side(5.9) + 0.1, 5.9), (side(-7.5) + 0.1, -7.5), lambda s, v: 59.45, RUST,
-                    1.3, 1.8)  # fmt: skip
+        ends = [(side(v, far) - 0.1 * k, v) for v in (5.9, -7.5)]
+        mesh(f, *ends, 59.54 if far else 59.45, 1.3, MESH[far])
+
+
+def mesh(f, a, b, z, tall, mat):
+    """A fence of crossed wires between posts and two rails, seen from both sides."""
+    f.fence(a, b, lambda s, v: z, mat, tall, 1.8)
+    length, high = math.dist(a, b), tall - 0.05
+    at = lambda t, h: (*f.xy(*(p + (q - p) * t / length for p, q in zip(a, b, strict=True))), z + h)  # noqa: E731
+    step, wide = 0.14, 0.013
+    for i in range(int((length + high) / step)):
+        for way in (1, -1):
+            x = -high + (i + 0.5) * step
+            lo, hi = max(x, 0.0), min(x + high, length)
+            if hi - lo < 0.05:
+                continue
+            up = (lo - x, hi - x) if way > 0 else (high - lo + x, high - hi + x)
+            q = [at(lo, up[0]), at(hi, up[1]), at(hi, up[1] + wide), at(lo, up[0] + wide)]
+            f.m.poly(q, mat)
+            f.m.poly(q[::-1], mat)
 
 
 def plane(h, pts, deep=0.14, edge=OLIVE):
@@ -394,10 +418,13 @@ def house(h):
     ]
     base = box(0, foot - 0.3, w.len, foot + 0.35).difference(holes)
     w.raised(base, "pink", 0.06)
-    lozenge = Polygon([(at(0.65) + 0.62 * a, foot + 1.35 + 0.8 * b)
+    mid, high = at(0.58), foot + 1.5
+    block = box(mid - 0.62, high - 0.8, mid + 0.62, high + 0.8)
+    lozenge = Polygon([(mid + 0.4 * a, high + 0.55 * b)
                        for a, b in ((-1, 0), (0, -1), (1, 0), (0, 1))])  # fmt: skip
     w.raised(unary_union(panels).difference(holes), "stone", 0.03)
-    w.raised(lozenge, "coping", 0.05)
+    w.raised(block, "smooth", 0.05)
+    w.raised(lozenge, "diamond", 0.065)
     # the gable with half a round window at each side of the chimney
     g = face((4.4, -2.5), (4.4, 3.7))
     half = lunette(3.1, 1.42, 62.95, 14)
@@ -406,6 +433,9 @@ def house(h):
               (math.pi * i / 14 for i in range(15))] for r in (1.12,)]  # fmt: skip
     lines += [[(3.1 + r * math.cos(t), 62.95 + r * math.sin(t)) for r in (1.12, 1.42)]
               for t in (math.pi * i / 12 for i in range(1, 12))]  # fmt: skip
+    # leaded: small panes along the sill too, one large clear pane in the middle
+    lines.append([(1.7, 63.23), (4.5, 63.23)])
+    lines += [[(3.1 + 0.28 * i, 62.95), (3.1 + 0.28 * i, 63.23)] for i in range(-4, 5)]
     g.bars(half, lines, 0.035, "cream", 0.14, 0.07)
     ring = Polygon(half).buffer(0.24).difference(Polygon(half)) & box(0, 62.95, 9, 66)
     g.raised(ring, "wall", 0.04)
@@ -624,6 +654,7 @@ def forecourt(h):
     bands = [box(7.1 + 1.95 * i, -9.3, 7.4 + 1.95 * i, 5.6) for i in range(5)]
     bands += [box(7.1, -9.3 + 2.1 * i, 14.9, -9.0 + 2.1 * i) for i in range(8)]
     h.sheet(PAVER, unary_union(bands) & keep, lambda s, v: STREET + 0.015)
+    h.sheet(PALE, keep.difference(unary_union(bands)), lambda s, v: STREET + 0.015)
     curb = bed.difference(bed.buffer(-0.16))
     h.sheet(WALL, curb, lambda s, v: STREET + 0.16)
     h.sheet(("", "bed_soil", "#5b4a3a"), bed.buffer(-0.16), lambda s, v: STREET + 0.12)
