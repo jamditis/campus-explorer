@@ -172,7 +172,10 @@ def build(m, p):
     table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
     for b in (q for q in p.d["buildings"] if q["id"] in IDS):
         known = table[b["id"]]
-        h = House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
+        mats = looks.home_mats(b, known)
+        if b["id"] == CASED:  # tan from above
+            mats["chimney"] = looks.material("brick", "#b39a78")
+        h = House(m, b, mats, p.z, lambda x, y: road.distance(Point(x, y)))
         detail = p.own.detail(Polygon(b["body"][0][0]))
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(detail)

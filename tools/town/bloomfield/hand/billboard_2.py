@@ -1,10 +1,12 @@
 """The low shops on Bloomfield Avenue with a double billboard on a steel frame on the roof (street
 photographs of August 2018). The shops are the kit's, as their look says them (looks/-2_-1.json);
 the scan gives the board's place and height. The posters are left plain. One red sign of three
-boards runs over the right-hand openings (photographs of 2018; seen in the street, October 2026), a
-brown and a blue door stand under it (seen in the street, October 2026).
-UNVERIFIED: the frame's bars, the size and words of the three boards, the two scrolls under the left
-end of the cornice."""
+boards runs over the right-hand openings (photographs of 2018; seen in the street, October 2026),
+a dark, a steel-grey and a bright blue door stand between the windows (seen in the street, October
+2026). The rear part of the roof is black (seen from above in Google Earth, by eye, December
+2026).
+UNVERIFIED: the frame's bars, the size and words of the three boards, the two scrolls under the
+left end of the cornice."""
 
 from pathlib import Path
 
@@ -15,6 +17,7 @@ from facade import Wall
 from shapely.geometry import Polygon
 
 ID = "1238417712"
+REAR = [(-208.6, -59.5), (-212.9, -52.3), (-216.6, -54.5), (-212.4, -61.7)]  # of the roof
 SPLIT, FOOT, DEEP = 0.585, 1.35, 3.2  # the left poster's share; the boards over the roof; the frame
 
 
@@ -51,6 +54,7 @@ def build(m, p):
             m.poly(line[::-1], mats["iron"])
         for h in (z + 0.4, top - 0.8):
             w.slab(0, w.len, h, h + 0.1, -0.25, "iron", back=-0.33)
+    m.poly([(*q, roof + 0.02) for q in REAR], looks.paint("#3a3b3c"))
     front(m, b["body"][0][0], b["low"], known)
 
 
@@ -60,10 +64,16 @@ def front(m, ring, low, known):
     mats = {"back": looks.paint("#2b3350", "metal"), "red": looks.paint("#a63a38", "metal"),
             "ink": looks.paint("#f2f0ea", "metal"), "scroll": looks.paint("#b9b8b1")}  # fmt: skip
     w = Wall(m, ring[5], ring[0], mats)
-    for at, kind, more in known["windows"]["front"]["1"]:
+    colours = iter(("#2e2c2b", "#9ba0a1", "#2368c4"))
+    for at, kind, *more in known["windows"]["front"]["1"]:
         if kind == "door":
-            w.mats["leaf"] = looks.paint(more["color"], "metal")
-            w.flat(w.len * at - 0.49, w.len * at + 0.49, low, low + 2.1, "leaf", -0.12)
+            w.mats["leaf"] = looks.paint(next(colours), "metal")
+            foot = 0.95 if more else 2.1  # a door with glass keeps it over its foot
+            for q in ((-0.49, 0.49, 0, foot), (-0.49, -0.34, foot, 2.1), (0.34, 0.49, foot, 2.1),
+                      (-0.34, 0.34, 1.95, 2.1)):  # fmt: skip
+                if q[3] > q[2]:
+                    w.flat(w.len * at + q[0], w.len * at + q[1], low + q[2], low + q[3], "leaf",
+                           -0.12)  # fmt: skip
     with m.inferred():
         end = w.len - 0.55 - 0.14  # clear of the pier at the corner
         z, cuts = low + 2.95, [w.len * 0.6 + (end - w.len * 0.6) * k for k in (0, 0.32, 0.67, 1)]

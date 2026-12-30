@@ -1,8 +1,10 @@
 """The community pool's three shingled houses of 2015 round a raised deck under a cloth roof. After
-the architects' two elevations and two photographs in a local paper; the place of each roof is the
-2020 aerial's and the scan's. The plan holds all of it in one outline. UNVERIFIED: the sides that
-neither the drawings nor the photographs show; the ramp stands as the architects drew it and ends
-where it meets the plan's ground: neither a photograph nor the aerial shows it built."""
+the architects' two elevations and two photographs in a local paper; the place of each roof is
+the 2020 aerial's and the scan's. The red-brown shingles, the pale edge boards and the row of
+small dark windows under the eastern eaves are as seen in the street, view of 2024. The plan
+holds all of it in one outline. UNVERIFIED: the sides that neither the drawings nor the
+photographs show; the ramp stands as the architects drew it and ends where it meets the plan's
+ground: neither a photograph nor the aerial shows it built."""
 
 import build as kit
 import houses
@@ -15,19 +17,21 @@ ID = "s-377_43"
 DECK, RAIL = 1.0, 0.95
 RAMP, FALL = (1.2, 2.8), 0.08  # from where to where it is wide, its slope
 COURSE = 3.52  # the pointed shingles under the gables, over the ground
-OLIVE, CEDAR = "#5c5a4f", "#c49b78"
-SAME = {"front": "n", "wall": ["shingles", CEDAR], "trim": OLIVE, "frame": OLIVE, "door": OLIVE,
-        "roof": "#5b6164", "base": ["stucco", "#2b2a26"], "base_high": DECK, "eaves": "rafters",
+OLIVE, CEDAR = "#5c5a4f", "#8a5a48"
+SAME = {"front": "n", "wall": ["shingles", CEDAR], "trim": "#d9d9d3", "casing": OLIVE,
+        "frame": OLIVE, "door": OLIVE, "roof": "#5b6164",
+        "base": ["stucco", "#2b2a26"], "base_high": DECK, "eaves": "rafters",
         "chimneys": [], "dormers": [], "porches": [{"kind": "none"}],
         "panes": [3, 1, 3, 1]}  # fmt: skip
 THREE = {"w": 1.2, "h": 1.32, "sill": 0.92}
+HIGH = {"w": 0.95, "h": 0.5, "sill": 1.72}  # the dark band under the eaves, view of 2024
 OFFICE = SAME | {
     "parts": [[2.5, 14.5, 12.5, 18.0, "ridge_x", 3.46, 0.42]],
     "unverified": ["door"],
     "windows": {
         "front": {"1": [[0.2, "picture", THREE], [0.5, "picture", THREE], [0.8, "picture", THREE]],
                   "attic": []},
-        "left": {"1": [[0.155, "square"], [0.34, "square"], [0.53, "square"],
+        "left": {"1": [*([k, "small", HIGH] for k in (0.12, 0.29, 0.46, 0.63, 0.8)),
                        [0.935, "picture", {"w": 1.05, "h": 1.32, "sill": 0.92}]]},
         "right": {"1": [[0.5, "door", {"light": 0.4}]]},
         "back": {"1": [], "attic": []},
@@ -60,7 +64,7 @@ MATS = {
     "iron": looks.paint("#1d1f20", "metal"),
     "stucco": looks.paint("#b8a48f", "plaster"),
     "dark": looks.paint("#2b2a26", "plaster"),
-    "course": looks.paint("#d3a57e", "wood"),
+    "course": looks.paint("#9b6853", "wood"),
 }
 
 
@@ -229,18 +233,19 @@ def band(home):
     w = Wall(home.m, home.xy(*b), home.xy(*a), home.mats)
     if w.n[1] < 0:
         w = Wall(home.m, home.xy(*a), home.xy(*b), home.mats)
+    w.mats = w.mats | MATS
     z0 = home.low + DECK + THREE["sill"]
     z1, mids, half = z0 + THREE["h"], [w.len * k for k in (0.2, 0.5, 0.8)], THREE["w"] / 2
-    w.slab(0, w.len, z0 - 0.17, z0 - 0.02, 0.07, "trim")
-    w.flat(0, w.len, z1 + 0.02, z1 + 0.2, "trim", 0.045)
+    w.slab(0, w.len, z0 - 0.17, z0 - 0.02, 0.07, "olive")
+    w.flat(0, w.len, z1 + 0.02, z1 + 0.2, "olive", 0.045)
     edges = [0, *(m + s * half for m in mids for s in (-1, 1)), w.len]
     for c, d in zip(edges[::2], edges[1::2], strict=True):
-        w.flat(c, d, z0 - 0.02, z1 + 0.02, "trim", 0.045)
+        w.flat(c, d, z0 - 0.02, z1 + 0.02, "olive", 0.045)
     for s in mids:
         for k in (1, 2):
             c, z = s - half + THREE["w"] * k / 3, z0 + THREE["h"] * k / 3
-            w.flat(c - 0.018, c + 0.018, z0, z1, "trim", 0.02)
-            w.flat(s - half, s + half, z - 0.018, z + 0.018, "trim", 0.02)
+            w.flat(c - 0.018, c + 0.018, z0, z1, "olive", 0.02)
+            w.flat(s - half, s + half, z - 0.018, z + 0.018, "olive", 0.02)
 
 
 def build(m, p):

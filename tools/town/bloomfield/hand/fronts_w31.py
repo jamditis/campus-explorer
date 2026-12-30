@@ -1,32 +1,53 @@
 """Houses that the kit builds from their looks (looks/-3_-1.json), each with the one thing that a
-look cannot say: brown timber strips up into the gables, a wide flight of steps in the middle of a
-porch whose door is at the left, red frames round one double window, shutters beside a window in a
-gable, a bow window of five equal panes. Seen in the street, 2020 and 2021; the door's place is
-from a photograph of 1978-79. UNVERIFIED: all sizes, and where each timber strip runs."""
+look cannot say: brown timber strips up into the gables, shutters beside the windows in a gable or
+a dormer, a bow window of five equal panes, a chimney that stands outside the left wall down to the
+ground; and an open timber carport. Seen in the street, 2020 to 2024, and from above in Google
+Earth, by eye, December 2026. UNVERIFIED: all sizes, and where each timber strip runs."""
 
 import math
 from pathlib import Path
 
 import houses
 import looks
+import porches
 import sides
 from facade import Wall
 from shapely.geometry import Point, Polygon
 
-TIMBER, FLIGHT, RED = "s-464_-124", "s-463_-159", "s-427_-45"
-SHUTTERS, BOW = "s-454_-43", "s-394_-83"
-IDS = (TIMBER, FLIGHT, RED, SHUTTERS, BOW)
+TIMBER, BOW, CARPORT = "s-464_-124", "s-394_-83", "s-402_-60"
+SHUTTERS = ("s-454_-43", "s-442_-45", "s-427_-45")  # in the front gable
+LEAVES = "s-472_-48"  # shutters in the front dormers
+STACKS = ("s-400_-129", BOW, LEAVES, "s-338_-24")
+IDS = (TIMBER, *SHUTTERS, *STACKS, CARPORT)
 HALF, OUT = 0.07, 0.025  # of a strip: half its width, how far it stands before the wall
 
 
 class House(houses.House):
     """A house of the kit with the one thing more that its id asks for."""
 
-    def set_doors(self, porches):
-        super().set_doors(porches)
-        if self.row["id"] == FLIGHT:  # the open bay and the steps follow the group, not the door
-            lo, hi = self.extent[self.head]
-            self.groups = [((lo + hi) / 2, 1.35)]
+    def chimney(self, x, y, top):
+        if self.row["id"] not in STACKS:
+            super().chimney(x, y, top)
+            return
+        s = self.side_named("left")
+        out = porches.OUT[s]
+        d = self.wall_line(self.main, s) + sum(out) * 0.28
+        x, y = (x, d) if s in "sn" else (d, y)
+        half = (0.48, 0.3) if s in "sn" else (0.3, 0.48)
+        c = self.xy(x, y)
+        foot = self.ground(*c) - 0.3
+        self.m.box(c, self.u, half, foot, self.low + top, self.mats["chimney"])
+
+    def dormer(self, d, spec=None):
+        super().dormer(d, spec)
+        if self.row["id"] != LEAVES or d[4] != self.head:
+            return
+        x0, x1, y0, y1, s, top = d
+        a, b = {"w": ((x0, y1), (x0, y0)), "e": ((x1, y0), (x1, y1)),
+                "s": ((x0, y0), (x1, y0)), "n": ((x1, y1), (x0, y1))}[s]  # fmt: skip
+        w, head = Wall(self.m, self.xy(*a), self.xy(*b), self.mats), self.low + top - 0.47
+        for t in (w.len / 2 - 1.02, w.len / 2 + 0.6):  # beside its one window
+            w.slab(t, t + 0.42, head - 1.35, head + 0.05, 0.05, "shutter")
 
     def timbers(self, w, z0, z1, row):
         if self.row["id"] != TIMBER:
@@ -61,19 +82,16 @@ class House(houses.House):
         strips(self, w, foot, lambda t: self.low + p.z(*spot(t)), boxes)
 
     def attic(self, w, name, t0, z, eaves, peak, s):
-        kind, old = self.row["id"], w.mats
-        if kind == RED and name == "front":
-            red = looks.paint("#9c3a30")
-            w.mats = old | {"casing": red, "frame": red}
         super().attic(w, name, t0, z, eaves, peak, s)
-        w.mats = old
-        if kind == SHUTTERS and name == "front" and peak - eaves > 1.3:
+        if self.row["id"] in SHUTTERS and name == "front" and peak - eaves > 1.3:
             lo, hi = self.extent[s]
             for at, _, more in sides.row_of(self.look, "front", "attic"):
                 m, half = lo + (hi - lo) * at - t0, more["w"] / 2 + 0.12
-                c = z + eaves + more["sill"]
-                for q in (m - half - 0.42, m + half):
-                    w.slab(q, q + 0.42, c - 0.05, c + more["h"] + 0.05, 0.05, "shutter")
+                if not more["w"] / 2 < m < w.len - more["w"] / 2:  # on another piece of the wall
+                    continue
+                c, leaf = z + eaves + more["sill"], min(0.42, more["w"] / 2)
+                for q in (m - half - leaf, m + half):
+                    w.slab(q, q + leaf, c - 0.05, c + more["h"] + 0.05, 0.05, "shutter")
 
     def bay(self, spec):
         if self.row["id"] == BOW:
@@ -146,18 +164,62 @@ def bow(h, spec, n=5):
         f.slab(-0.03, f.len + 0.03, z1 - 0.18, z1, 0.1, "trim")
 
 
+def carport(m, p, b, look):
+    """Posts with braces under a low gable roof, the gable to the street; no walls."""
+    (x, y), u = b["at"], b["turn"]
+    v = (-u[1], u[0])
+    x0, x1, y0, y1, _, eaves, rise = b["parts"][0]
+    xy = lambda s, t: (x + u[0] * s + v[0] * t, y + u[1] * s + v[1] * t)  # noqa: E731
+    wood, roof, low = looks.material(*look["wall"]), looks.paint(look["roof"], "roof"), b["low"]
+    mid, top = (y0 + y1) / 2, low + eaves + rise * (y1 - y0) / 2
+    m.poly([(*q, p.z(*q) + 0.03) for q in (xy(x0, y0), xy(x1, y0), xy(x1, y1), xy(x0, y1))],
+           looks.paint("#56575a"))  # fmt: skip
+    lines = (y0 + 0.5, mid, y1 - 0.5)
+    under = lambda t: top - rise * abs(t - mid) - 0.2  # noqa: E731
+    for t in lines:
+        for s in (x0 + 0.5, (x0 + x1) / 2, x1 - 0.5):
+            if t != mid or s != (x0 + x1) / 2:  # nothing between the two cars but the ends
+                c = xy(s, t)
+                m.box(c, u, (0.09, 0.09), p.z(*c) - 0.3, under(t), wood)
+        m.box(xy((x0 + x1) / 2, t), u, ((x1 - x0) / 2 - 0.3, 0.07), under(t) - 0.24, under(t), wood,
+              bottom=True)  # fmt: skip
+    for s, way in ((x0 + 0.5, -1), (x1 - 0.5, 1)):
+        z = under(y0 + 0.5) - 0.24
+        m.box(xy(s, mid), v, ((y1 - y0) / 2 - 0.4, 0.07), z - 0.05, z + 0.17, wood, bottom=True)
+        w = Wall(m, *(xy(s, t) for t in ((y1, y0) if way < 0 else (y0, y1))), {"wood": wood})
+        for t, lean in ((0.5, 1), (w.len / 2, -1), (w.len / 2, 1), (w.len - 0.5, -1)):
+            ring = [(t, z - 0.75), (t, z - 0.6), (t + lean * 0.6, z), (t + lean * 0.75, z)]
+            for side in (0.05, -0.05):
+                turn = ring if (lean < 0) == (side > 0) else ring[::-1]
+                m.poly([w.at(*q, side) for q in turn], wood)
+        gable = [(0.2, z + 0.17), (w.len - 0.2, z + 0.17), (w.len / 2, top - 0.12)]
+        m.poly([w.at(*q, 0.08) for q in gable], wood)
+        m.poly([w.at(*q, 0.06) for q in gable[::-1]], wood)
+    for t in (y0, y1):
+        a, c = (xy(x0, t), xy(x1, t)) if t == y0 else (xy(x1, t), xy(x0, t))
+        d, e = (xy(x1, mid), xy(x0, mid)) if t == y0 else (xy(x0, mid), xy(x1, mid))
+        z = low + eaves
+        ring = [(*a, z), (*c, z), (*d, top), (*e, top)]
+        m.poly(ring, roof)
+        m.poly([(q[0], q[1], q[2] - 0.12) for q in ring[::-1]], wood)
+        m.poly([(*a, z - 0.12), (*c, z - 0.12), (*c, z), (*a, z)], wood)
+        for f, g in ((c, d), (e, a)):
+            hi, lo = (z, top) if f == c else (top, z)
+            m.poly([(*f, hi - 0.12), (*g, lo - 0.12), (*g, lo), (*f, hi)], wood)
+
+
 def build(m, p):
     table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
             continue
         known = table[b["id"]]
+        if b["id"] == CARPORT:
+            carport(m, p, b, known)
+            continue
         h = House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(p.own.detail(Polygon(b["body"][0][0])))
         if h.doorway:
-            if b["id"] == FLIGHT:  # the walk leads to the steps
-                c, d, *_ = h.doorway
-                h.doorway = [c, d, ((c[0] + d[0]) / 2, (c[1] + d[1]) / 2)]
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

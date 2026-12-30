@@ -1,10 +1,12 @@
-"""Six buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
+"""Seven buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
 what a look cannot say: the blue chimney outside the gable of a gambrel house on Clark Street; the
 yellow shutters of a gable window, the broad chimney with its dark cap and the lattice under the
 porch of a house on Park Street; and on Bloomfield Avenue the white cornice and the cream board
 with an oval on it of the red house, and the signboard, the white pier and the pale panel of the
 garage beside it with its grey corner, the steel
-door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges.
+door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges;
+the white chimney and the evergreens of a
+house with two gables.
 From the street photographs of August 2018 that the looks name; the boards have
 no names on them. UNVERIFIED: how far each stands out, and the shaft of the blue chimney below the
 trees that hide it."""
@@ -17,11 +19,13 @@ import build as town
 import garden
 import houses
 import looks
+import porches
 from shapely.geometry import Point, Polygon
 
 BLUE, YELLOW, RED, GARAGE = "s-267_30", "1289202473", "1289202477", "1289202475"
 TAN, BROWN = "s-188_151", "s-296_24"
-IDS = (BLUE, YELLOW, RED, GARAGE, TAN, BROWN)
+TWIN = "s-310_20"
+IDS = (BLUE, YELLOW, RED, GARAGE, TAN, BROWN, TWIN)
 PALE = ("metal", "trim_e9ebe6", "#e9ebe6")
 
 
@@ -38,7 +42,7 @@ def plaza():
 def build(m, p):
     rows, table = {b["id"]: b for b in p.d["buildings"]}, looks.table(Path(__file__).parents[1])
     for key, draw in ((BLUE, blue), (YELLOW, yellow), (RED, red), (GARAGE, garage),
-                      (TAN, tan), (BROWN, brown)):  # fmt: skip
+                      (TAN, tan), (BROWN, brown), (TWIN, twin)):  # fmt: skip
         if key in rows:
             draw(m, p, rows[key], table[key])
 
@@ -67,15 +71,42 @@ def wall(h, name, at, mats):
 
 def blue(m, p, b, known):
     h, stacks = home(m, p, b, known)
-    paint = looks.material("brick", known["wall"][1])
+    paint, pale = looks.material("brick", known["wall"][1]), looks.material("brick", "#c9c5ba")
     for x, y, top in stacks:
         foot = h.ground(*h.xy(x, y)) - h.low - 0.3
-        for half, z0, z1 in (((0.34, 0.62), foot, 4.2), ((0.3, 0.46), 4.2, top)):
+        for half, z0, z1 in (((0.34, 0.62), foot, 4.2), ((0.3, 0.46), 4.2, 8.7)):
             with m.inferred(lambda mat, z0=z0: z0 < 0):
                 m.box(h.xy(x, y), h.u, half, h.low + z0, h.low + z1, paint)
-        m.box(h.xy(x, y), h.u, (0.36, 0.52), h.low + top - 0.3, h.low + top - 0.12, paint, True)
+        # the stub over the roof is pale: seen from above in Google Earth, by eye, December 2026
+        m.box(h.xy(x, y), h.u, (0.3, 0.46), h.low + 8.7, h.low + top, pale, True)
+        m.box(h.xy(x, y), h.u, (0.36, 0.52), h.low + top - 0.3, h.low + top - 0.12, pale, True)
+    entry(h, known)
     for d in known["dormers"]:
         timbered(h, d)
+
+
+def entry(h, known):
+    """The small opening with cut corners round the door, and white flower boxes under the triple
+    window: seen in the street, October 2026. UNVERIFIED: how wide the opening is; it is drawn as
+    a shadow on the wall, not as a room."""
+    lo, hi = h.extent[h.head]
+    dark = looks.paint("#27405a")
+    box, green, bloom = (looks.paint(c) for c in ("#f3f2ed", "#4f6b35", "#c65a72"))
+    w, c, _ = wall(h, "front", (h.groups[0][0] - lo) / (hi - lo), {"dark": dark, "box": box})
+    z = h.low + h.base
+    a, b, d, top = 0.62, 0.95, 0.35, z + 2.62
+    for e, f in ((c - b, c - a), (c + a, c + b)):
+        w.flat(e, f, z, top - d, "dark", 0.012)
+    ring = [(c - b, top - d), (c - b, z + 2.24), (c + b, z + 2.24), (c + b, top - d),
+            (c + b - d, top), (c - b + d, top)]  # fmt: skip
+    h.m.poly([w.at(*q, 0.012) for q in ring], dark)
+    at = known["windows"]["front"]["1"][2][0]
+    w, c, _ = wall(h, "front", at, {"box": box, "green": green, "bloom": bloom})
+    w.slab(c - 1.4, c + 1.4, z + 0.42, z + 0.68, 0.3, "box", back=0.04)
+    w.slab(c - 1.33, c + 1.33, z + 0.68, z + 0.8, 0.26, "green", back=0.08)
+    for k in range(9):
+        s = c - 1.2 + 0.3 * k
+        w.slab(s - 0.07, s + 0.07, z + 0.76, z + 0.89, 0.24, "bloom", back=0.1)
 
 
 def timbered(h, d):
@@ -87,13 +118,20 @@ def timbered(h, d):
         h.m,
         h.xy(x1, y1),
         h.xy(x0, y1),
-        h.mats | {"beam": looks.paint("#f7f6f2"), "field": looks.paint("#b4c3ce")},
+        h.mats
+        | {
+            "beam": looks.paint("#f7f6f2"),
+            "field": looks.paint("#b3cee2"),
+            "shutter": looks.paint("#4b4f55", "wood"),
+        },
     )
     foot, eaves = h.low + q.z(x0, y1) - 0.05, h.low + top - wide * 0.3
     peak, b = h.low + top, 0.07
     with h.m.inferred():
         for s in (0.09, wide - 0.09):
             w.slab(s - b, s + b, foot, eaves, 0.05, "beam")
+        for s in (wide / 2 - 0.95, wide / 2 + 0.6):  # dark grey, beside its one window
+            w.slab(s, s + 0.35, foot + 0.4, eaves - 0.25, 0.05, "shutter")
         w.slab(0.02, wide - 0.02, eaves - 0.08, eaves + 0.08, 0.045, "beam")
         c, rise, half = wide / 2, peak - eaves - 0.1, wide / 2 - 0.12
         field = [
@@ -176,6 +214,17 @@ def red(m, p, b, known):
         v, c, _ = wall(h, "front", (t - lo) / (hi - lo), {})
         for e in (c - 0.98, c + 0.62):
             v.slab(e, e + 0.36, h.low + h.base + 0.05, h.low + h.base + 2.15, 0.05, "shutter")
+    nook(h, known)
+    v, c, _ = wall(h, "front", known["windows"]["front"]["1"][1][0], {})
+    foot = h.low + h.base + 0.02  # the small iron rail before the glazed door in the middle
+    for q in (foot, foot + 0.9):
+        v.slab(c - 0.62, c + 0.62, q, q + 0.04, 0.22, "iron", back=0.18)
+    for k in range(10):
+        q = c - 0.62 + 1.22 * k / 9
+        v.slab(q, q + 0.02, foot, foot + 0.9, 0.21, "iron", back=0.19)
+    for q in (c - 0.62, c + 0.6):
+        for g in (foot, foot + 0.9):
+            v.slab(q, q + 0.02, g, g + 0.04, 0.2, "iron")
     with m.inferred():  # clipped, low, between the left door and the path
         garden.hedge(m, w.at(2.6, 0, 5.0)[:2], w.at(w.len - 1.2, 0, 5.0)[:2], p.z, 0.7, 0.7)
     a, e, z0, z1 = s - 1.7, s + 1.7, z + 0.1, z + 0.62
@@ -186,6 +235,28 @@ def red(m, p, b, known):
         m.poly([w.at(s + 0.27 * size * math.cos(k * math.tau / 20),
                      z1 + 0.16 + 0.34 * size * math.sin(k * math.tau / 20), out)
                 for k in range(20)], w.mats[mat])  # fmt: skip
+
+
+def nook(h, known):
+    """The right wall of the red house: brown brick on the low block in front, round its one window,
+    and further back a low glazed box with white frames under a small red pent roof: seen in the
+    street, October 2026. UNVERIFIED: the sizes of the box."""
+    at, brick = known["windows"]["right"]["1"][0][0], looks.material(*known["walls"]["front.1"])
+    w, c, _ = wall(h, "right", at, {"brick": brick})
+    z0, z1 = h.low + h.base, h.low + 3.3
+    a, b = c - 0.62, c + 0.62
+    for s0, s1, q0, q1 in ((0, a, z0, z1), (b, w.len, z0, z1), (a, b, z0, z0 + 0.66),
+                           (a, b, z0 + 2.42, z1)):  # fmt: skip
+        w.flat(s0, s1, q0, q1, "brick", 0.015)
+    w, c, _ = wall(h, "right", 0.72, {"wall": looks.material("siding", "#efeeea"),
+                                      "roof": looks.paint("#8a2f30")})  # fmt: skip
+    w.mats.pop("shutter", None)
+    spec = {"wide": 2.4, "deep": 0.8, "shape": "square", "roof": "hip", "rise": 0.45,
+            "windows": "picture"}  # fmt: skip
+    foot = h.ground(*w.at(c, 0, 0.8)[:2]) - 0.3
+    z0 = h.low + h.base
+    with h.m.inferred():
+        porches.bay_window(w, c, z0, z0 + 2.5, spec, h.look | {"panes": [1, 1, 1, 1]}, 2, 1, foot)
 
 
 def garage(m, p, b, known):
@@ -295,6 +366,15 @@ def tan(m, p, b, known):
     for q in known["fences"]:
         if q["kind"] == "chain":
             mesh(h, q, h.side_named(q["side"]))
+    # the tan stone goes round the right side for two metres, round one window: seen in the
+    # street, view of 2018
+    at = known["windows"]["right"]["1"][0][0]
+    w, c, _ = wall(h, "right", at, {"tan": looks.material(*known["split"][1]["wall"])})
+    z0, z1 = h.low + h.base, h.low + 3.4
+    a, b, end = c - 0.62, c + 0.62, max(c + 0.95, 2.2)
+    for s0, s1, q0, q1 in ((0, a, z0, z1), (b, end, z0, z1), (a, b, z0, z0 + 0.65),
+                           (a, b, z0 + 2.42, z1)):  # fmt: skip
+        w.flat(max(s0, 0), s1, q0, q1, "tan", 0.015)
 
 
 def mesh(h, spec, s):
@@ -341,3 +421,18 @@ def brown(m, p, b, known):
     with m.inferred():
         for e, f in ((0.2, c - 1.0), (c + 1.0, w.len - 0.2)):
             garden.hedge(m, w.at(e, 0, out)[:2], w.at(f, 0, out)[:2], p.z, 0.6, 0.65)
+
+
+def twin(m, p, b, known):
+    """The white stub of a chimney at the right end of the roof, seen from above in Google Earth, by
+    eye, December 2026; five narrow evergreens before the porch, seen in the street, October 2026.
+    UNVERIFIED: where each of them stands."""
+    h, stacks = home(m, p, b, known)
+    h.mats = h.mats | {"chimney": looks.material("brick", "#e4e1d8")}
+    for x, y, top in stacks:
+        h.chimney(x, y, top)
+    w, _, _ = wall(h, "front", 0.5, {})
+    with m.inferred():
+        for s in (0.09, 0.25, 0.41, 0.76, 0.92):
+            at = w.at(w.len * s, 0, 3.6)[:2]
+            garden.bush(m, at, p.z(*at) - 0.05, 0.42, 2.3)
