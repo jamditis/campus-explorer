@@ -6,7 +6,7 @@ from facade import blocks, relief
 from facade.masonry import block as box_on
 from facade.relief import Patch
 
-from . import halls
+from . import east, halls
 
 
 def _named(skin, frame):
@@ -96,20 +96,6 @@ def _north(n, line, long, z):
     return _named(relief.skin(line, (0.0, long), z, out), "silver")
 
 
-def _stair(n, line):
-    """A landing and steps straight down from it, as one body."""
-    ring, d = [(0.0, n["foot"]), (0.0, n["top"]), (-n["deep"], n["top"])], n["deep"]
-    for i in range(1, n["steps"] + 1):
-        z = n["top"] - i * n["rise"]
-        ring += [(-d, z), (-d - n["going"], z)]
-        d += n["going"]
-    ring.append((-d, n["foot"]))
-    rows = [[(*line.at(a, d), z) for d, z in ring] for a in n["a"]]
-    k = len(ring)
-    sides = [[rows[0][i], rows[1][i], rows[1][(i + 1) % k], rows[0][(i + 1) % k]] for i in range(k)]
-    return [("stone", [*[r[::-1] for r in sides], rows[0][::-1], rows[1]])]
-
-
 def _edges(plan):
     out = []
     for n in plan["edges"]:
@@ -143,15 +129,16 @@ def _roof_door(plan):
     return [("canopy", frame), ("panel", leaf), ("zinc", [*skin, *caps])]
 
 
-def _side_apart(made, line):
-    """(A block's faces without the side on the line, that side)."""
-
-    def on(ring):
-        return all(abs(line.reach(p[:2])[1]) < 1e-6 for p in ring)
-
-    rest = [(key, [r for r in faces if not on(r)]) for key, faces in made]
-    side = [(key, [r for r in faces if on(r)]) for key, faces in made]
-    return rest, [(key, faces) for key, faces in side if faces]
+def _coolers(n, line):
+    """The window air conditioners in the annex's south wall, and the round lid of a vent."""
+    first, faces, dark = line.start[1], [], []
+    for u, z in n["coolers"]:
+        a, h = (u - first - 0.24, u - first + 0.24), (z - 0.16, z + 0.16)
+        faces += box_on(line, a, (-0.28, 0.05), h)
+        dark += box_on(line, (a[0] + 0.03, a[1] - 0.03), (-0.3, -0.25), (h[0] + 0.03, h[1] - 0.03))
+    u, z, r = n["vent"]
+    dark += east.disc(line, (u - first, z), r, (-0.1, 0.0))
+    return [("white", faces), ("grille", dark)]
 
 
 def parts(plan):
@@ -159,17 +146,17 @@ def parts(plan):
     for block in plan["blocks"]:
         ring, skins = halls.outline(block), {}
         if block["label"] == "_annex":
+            n, (line, long) = plan["south"], blocks.side(ring, 1)
+            patches = east.grid(n, lambda u, first=line.start[1]: u - first)
+            skins[1] = relief.skin(line, (0.0, long), block["z"], patches)
+            out.append(("_annex_coolers", _coolers(n, line), []))
             skins[2] = _east(plan["east"], *blocks.side(ring, 2), block["z"])
         if block["label"] == "_auditorium":
             k = len(ring) - 1
             north = blocks.side(ring, k)
             skins[k] = _north(plan["north"], *north, block["z"])
-        made = halls.shell(block, skins)
-        if block["label"] == "_annex":
-            made, south = _side_apart(made, blocks.side(ring, 1)[0])
-            out.append(("_annex_south_UNVERIFIED", south, []))
-        out.append((block["label"], made, []))
+        out.append((block["label"], halls.shell(block, skins), []))
     out.append(("_lobby", _lobby(plan["lobby"]), []))
     out.append(("_edges", _edges(plan), []))
     out.append(("_roof_door", _roof_door(plan), []))
-    return [*out, ("_stair_UNVERIFIED", _stair(plan["stair_UNVERIFIED"], north[0]), [])]
+    return [*out, ("_stair_UNVERIFIED", east.steps(plan["stair_UNVERIFIED"], north[0]), [])]

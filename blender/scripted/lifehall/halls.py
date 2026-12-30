@@ -1,11 +1,10 @@
 """The plainer halls behind the front: blocks with flat roofs, each a closed shell over its outline,
-with bands of windows between thin white posts, and the columns under the east strips. A block with
+with bands of windows between thin posts. A block with
 rooms in it is hollow at their storey: a base, a lid and thin walls. Pure."""
 
 import math
 
 from facade import blocks, masonry, relief
-from facade.masonry import prism
 
 
 def outline(block):
@@ -90,11 +89,12 @@ def hollow(block, g):
                 for s in ((low, z[0]), (z[1], high))
                 if s[1] > s[0]
             ]
-            if "pitch" in n:
-                posts = _posts(a, n["pitch"], g["bar"])
+            if n.get("open"):
+                (s, u), along_s = line.start, abs(line.w[0]) > 0.5
+                posts = sorted(line.reach((p, u) if along_s else (s, p))[0] for p in n["posts"])
                 back = g["back"], g["back"] + g["deep"]
                 bars = masonry.frame(line, (*a, *z), back, g["bar"], posts, n.get("rails", ()))
-                made += [("white", bar) for bar in bars]
+                made += [(n["frame"], bar) for bar in bars]
             start = a[1]
         made.append(("wall", masonry.block(line, (start, end), d, (low, high))))
     return made
@@ -111,13 +111,6 @@ def edges(block):
     for path in n["paths"]:
         faces += blocks.strip([tuple(p) for p in path], ring)
     return [(n["what"], faces)]
-
-
-def columns(n):
-    h, faces = n["half"], []
-    for s, u in n["at"]:
-        faces += prism([(s - h, u - h), (s + h, u - h), (s + h, u + h), (s - h, u + h)], *n["z"])
-    return [("white", faces)]
 
 
 def parts(plan):
@@ -137,7 +130,5 @@ def parts(plan):
             faces.append(
                 ("patch", blocks.box(n["s"], n["u"], (block["roof"] - 0.03, block["roof"] + 0.02)))
             )
-        if "columns" in block:
-            faces += columns(block["columns"])
         out.append((block["label"], faces, []))
     return out

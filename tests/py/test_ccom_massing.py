@@ -118,7 +118,7 @@ class Openings(unittest.TestCase):
     def test_openings_are_found_on_the_ring_edge_they_lie_on(self):
         ops = massing.edge_openings(SQ, [dict(at=[0, 15], to=[0, 5], z0=1.0, z1=4.0)])
         self.assertEqual(list(ops), [3])
-        (s0, s1, z0, z1), = ops[3]
+        ((s0, s1, z0, z1),) = ops[3]
         self.assertAlmostEqual(s0, 5.0)  # edge 3 runs from (0, 20) to (0, 0)
         self.assertAlmostEqual(s1, 15.0)
         with self.assertRaises(ValueError):
@@ -165,15 +165,6 @@ class WindowLevels(unittest.TestCase):
         got = massing.window_rows(147.8, 136.7, 2.6, 0.9, levels=[134.85], rows=rows)
         self.assertEqual(got, rows[1:])
 
-    def test_ccom_east_rows_line_up_with_the_adopted_south_windows(self):
-        shell = json.loads((PLAN / "ccom" / "ccom_shell.json").read_text())["buildings"][0]
-        rows = shell["windows"]["rows"]
-        # the adopted window units on the south face: glass 137.5..140.1 and 141.7..144.3
-        self.assertIn([137.5, 140.1], rows)
-        self.assertIn([141.7, 144.3], rows)
-        for (_a0, a1), (b0, _b1) in zip(rows, rows[1:], strict=False):
-            self.assertLess(a1, b0)  # rows never run into each other
-
 
 class PlanRings(unittest.TestCase):
     def test_inset_keeps_the_outline_sense(self):
@@ -184,9 +175,9 @@ class PlanRings(unittest.TestCase):
 
 
 class CcomShellPlan(unittest.TestCase):
-    """The shell part of blender/scripted/ccom: the walls to the south and the east with their
-    openings. The west front, the tower, the entrance and the roofs have builders of their own
-    since 23 Dec 2026 (front.json, roofs.json: test_ccom_exterior.py)."""
+    """The shell part of blender/scripted/ccom: the walls beside Life Hall and Morehead Hall with
+    their openings. The outer walls and the roofs have builders of their own (front.json, east.json,
+    roofs.json: test_ccom_exterior.py)."""
 
     @classmethod
     def setUpClass(cls):
@@ -202,20 +193,19 @@ class CcomShellPlan(unittest.TestCase):
         ring = [tuple(p) for p in self.part["ring"]]
         self.assertGreater(geom.area(ring), 2000)
         ops = massing.edge_openings(ring, self.part["openings"])
-        # the loading dock's two doors on the south wall, the edges behind the measured west and
-        # north walls, which are open from end to end, and two beside Life Hall, where the rooms
-        # reach on under that building's roof (z 144.7) and the upper wall stands further back
-        # and the short west wall in the south, where both corridors go on into the link; the
+        # the edges behind the measured outer walls, which are open from end to end, and two
+        # beside Life Hall, where the rooms reach on under that building's roof (z 144.7) and the
+        # upper wall stands further back, and the short west wall in the south, where both
+        # corridors go on into the link; the
         # north wall and the side beside Life Hall have the doors and the corridor into its rooms
         n = len(ring)
-        self.assertEqual(sorted(ops), [1, 2, *range(8, n)])
+        self.assertEqual(sorted(ops), list(range(1, n)))
         self.assertEqual({o[3] for k in (10, 11) for o in ops[k]}, {144.87, 148.0})
         for k in range(12, n):
             long = math.dist(ring[k], ring[(k + 1) % n])
             self.assertAlmostEqual(ops[k][0][0], 0.0, 2)
             self.assertAlmostEqual(ops[k][0][1], long, 2)
-        self.assertEqual(sorted(massing.edge_openings(ring, self.part["curtains"])), [7])
-        for key in ("arches", "doors", "ring_roof"):
+        for key in ("arches", "curtains", "doors", "ring_roof", "windows"):
             self.assertNotIn(key, self.part)
 
     def test_the_shell_ends_under_the_measured_roofs(self):
@@ -251,18 +241,17 @@ class CurtainWalls(unittest.TestCase):
         transoms = sorted((za + zb) / 2 for a, b, za, zb in bars if b - a == 4.0)
         self.assertEqual(transoms, [0.05, 2.0, 4.0, 5.95])
 
-    def test_the_ccom_east_bay_window_lies_on_the_east_wall(self):
-        shell = json.loads((PLAN / "ccom" / "ccom_shell.json").read_text())["buildings"][0]
-        holes = massing.edge_openings(shell["ring"], shell["curtains"])
-        self.assertEqual(list(holes), [7])
-
 
 class Arches(unittest.TestCase):
     @staticmethod
     def area(poly):
-        return sum(
-            x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True)
-        ) / 2
+        return (
+            sum(
+                x0 * y1 - x1 * y0
+                for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True)
+            )
+            / 2
+        )
 
     def test_opening_and_spandrels_fill_the_cut_rectangle(self):
         s0, s1, z0, z1 = 2.0, 5.0, 1.0, 8.0
