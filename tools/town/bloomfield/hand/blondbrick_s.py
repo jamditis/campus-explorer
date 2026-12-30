@@ -2,8 +2,8 @@
 brick, and the lower brick building beside them that the plan holds in one outline with them; that
 one is the kit's, from its look (looks/0_2.json). The apartments: floors from the Bloomfield Green
 nomination; the brick, the pale stone bands, the fire stairs and the curved parapet as seen in the
-street in October 2026. UNVERIFIED: their windows, the cap of the parapet, where the fire stairs
-hang and how high the curve rises."""
+street in October 2026; the rows of the front and the two fire stairs from the street notes.
+UNVERIFIED: the windows of its other sides, the cap of the parapet and how high the curve rises."""
 
 import math
 from pathlib import Path
@@ -34,7 +34,7 @@ LOOK = {
     "wall": ["brick", "#b5946b"],
     "walls": {"1": ["brick", "#a98a64"]},
     "trim": "#d9d0bc",
-    "frame": "#ecebe5",
+    "frame": "#3c3835",
     "heads": "stone",
     "door": "#4a3b32",
     "floors": 5,
@@ -43,22 +43,23 @@ LOOK = {
     "windows": {
         "front": {
             "1": [
-                [0.08, "sash"],
-                [0.22, "pair"],
-                [0.38, "sash"],
+                [0.07, "sash"],
+                [0.2, "pair"],
+                [0.36, "sash"],
                 [0.5, "double", {"light": 0.7, "h": 2.6}],
-                [0.62, "sash"],
-                [0.78, "pair"],
-                [0.92, "sash"],
+                [0.64, "sash"],
+                [0.8, "pair"],
+                [0.93, "sash"],
             ],
             "+": [
-                [0.08, "sash"],
-                [0.22, "pair"],
-                [0.38, "sash"],
-                [0.5, "small"],
-                [0.62, "sash"],
-                [0.78, "pair"],
-                [0.92, "sash"],
+                [0.07, "sash"],
+                [0.2, "pair"],
+                [0.34, "sash"],
+                [0.45, "sash"],
+                [0.55, "sash"],
+                [0.66, "sash"],
+                [0.8, "pair"],
+                [0.93, "sash"],
             ],
         },
         "left": [
@@ -79,7 +80,10 @@ LOOK = {
     ],
     "cornices": [{"kind": "cap", "color": "#d9d0bc", "sides": SIDES}],
     "parapets": [{"line": CURVE, "sides": ["left", "front"]}],
-    "escapes": [{"side": "left", "at": 0.5, "wide": 4.0}],
+    "escapes": [
+        {"side": "front", "at": 0.2, "wide": 3.4},
+        {"side": "front", "at": 0.8, "wide": 3.4},
+    ],
 }
 
 

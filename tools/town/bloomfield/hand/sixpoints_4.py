@@ -588,11 +588,14 @@ def tile_roof(m, z):
     on the flat roof behind it (seen in the street, October 2026). UNVERIFIED: their places."""
     red = ("rooftile", "roof_85423b", "#85423b")
     w = Wall(m, (-53.18, -267.79), (-48.6, -277.09), MATS | {"red": red})
-    n, z0, z1, o, e = w.len, z + 2.65, z + 3.55, 1.0, 0.15
-    a, b, c, d = w.at(-e, z0, o), w.at(n + e, z0, o), w.at(n - 0.85, z1), w.at(0.85, z1)
-    left, right = w.at(-e, z0), w.at(n + e, z0)
-    for ring in ([a, b, c, d], [left, a, d], [b, right, c], [left, right, b, a]):
+    n, z0, z1, o, e, back = w.len, z + 2.65, z + 3.64, 1.0, 0.5, -1.6
+    a, b, c, d = w.at(-e, z0, o), w.at(n + e, z0, o), w.at(n + 0.02, z1), w.at(-0.02, z1)
+    left, right = w.at(-e, z0, back), w.at(n + e, z0, back)
+    high, low = w.at(-0.02, z1, back), w.at(n + 0.02, z1, back)
+    for ring in ([a, b, c, d], [left, a, d, high], [b, right, low, c], [left, right, b, a],
+                 [left, high, w.at(0, z0, back)], [low, right, w.at(n, z0, back)]):  # fmt: skip
         m.poly(ring, w.mats["red"])
+        m.poly(ring[::-1], w.mats["red"])
     w.slab(-e, n + e, z0 - 0.12, z0, o, "maroon")
     for s, t, h in ((2.6, 4.2, 0.9), (4.4, 7.1, 1.2), (6.9, 5.0, 0.8), (7.8, 8.4, 1.0)):
         m.box(w.at(s, 0, -t)[:2], ALONG, (0.09, 0.09), z + 3.0, z + 3.6 + h, MATS["iron"])

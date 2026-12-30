@@ -136,7 +136,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "base",
@@ -154,7 +155,8 @@
     "#eceae2"
    ]
   },
-  "casing": "#bd8a45"
+  "casing": "#bd8a45",
+  "roof": "#7c5445"
  },
  "1289132260": {
   "eaves": "brackets",
@@ -292,7 +294,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "window",
@@ -322,7 +325,8 @@
     5.6,
     10.6
    ]
-  ]
+  ],
+  "roof": "#75818f"
  },
  "1289132261": {
   "wall": [
@@ -331,7 +335,7 @@
   ],
   "trim": "#f0ede4",
   "door": "#eeede8",
-  "roof": "#54453a",
+  "roof": "#9ba394",
   "base": [
    "fieldstone",
    "#837b70"
@@ -455,7 +459,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "base",
@@ -592,7 +597,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "base",
@@ -615,7 +621,8 @@
     "roof": "hip",
     "windows": "tall"
    }
-  ]
+  ],
+  "roof": "#a66f48"
  },
  "1289132265": {
   "wall": [
@@ -745,7 +752,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "door",
@@ -753,7 +761,7 @@
    "windows.right",
    "windows.back"
   ],
-  "roof": "#303236",
+  "roof": "#7c6048",
   "split": [
    {
     "to": 0.666
@@ -913,19 +921,21 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.back",
    "windows.left"
   ],
   "shutters": "#aac4d8",
-  "bays": []
+  "bays": [],
+  "roof": "#93a4a2"
  },
  "1289132267": {
   "wall": [
    "siding",
-   "#d9d8d1"
+   "#dcdcd8"
   ],
   "trim": "#efede6",
   "door": "#2f4236",
@@ -1123,19 +1133,18 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "base",
    "chimneys",
-   "door",
-   "trim",
-   "wall",
    "shutters",
    "windows.left",
    "windows.back"
   ],
-  "shutters": "#2c302f"
+  "shutters": "#2c302f",
+  "roof": "#8b959f"
  },
  "1289132262": {
   "wall": [
@@ -1268,7 +1277,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.back"
@@ -1404,7 +1414,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "base",
@@ -1540,7 +1551,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.back",
@@ -1681,7 +1693,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "https://jnatoli.com/?p=1350",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.left",
@@ -1694,7 +1707,7 @@
     "#8a5344"
    ]
   },
-  "roof": "#74604e",
+  "roof": "#7c5a49",
   "pents": [
    {
     "side": "front",
@@ -2276,7 +2289,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.left"
@@ -2555,18 +2569,16 @@
   "unverified": [
    "wall",
    "base",
-   "parts",
    "front",
    "windows",
    "porches",
-   "dormers",
-   "chimneys",
    "trim",
    "door"
   ],
-  "roof": "#7a7164",
+  "roof": "#54575a",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s310_-79": {
@@ -2638,15 +2650,14 @@
    "front",
    "windows",
    "porches",
-   "dormers",
-   "chimneys",
    "trim",
    "garage",
    "door"
   ],
-  "roof": "#6b726e",
+  "roof": "#9aa497",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s274_-61": {
@@ -2775,21 +2786,18 @@
   "chimneys": [],
   "trim": "#d6d2c6",
   "garage": "#cfcbc0",
-  "roof": "#959991",
+  "roof": "#cdcdc8",
   "unverified": [
    "wall",
    "base",
-   "front",
-   "windows",
    "porches",
-   "dormers",
-   "chimneys",
    "trim",
    "garage",
    "door"
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s271_-42": {
@@ -2937,9 +2945,14 @@
   ],
   "dormers": [],
   "trim": "#d6d2c6",
-  "garage": "#cfcbc0",
-  "roof": "#55585b",
-  "unverified": true,
+  "garage": "#ecebe5",
+  "roof": "#cdcdc8",
+  "unverified": [
+   "wall",
+   "trim",
+   "base",
+   "door"
+  ],
   "parts": [
    [
     0.53,
@@ -2960,7 +2973,10 @@
     0.0
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "src": [
+   "seen in the street and from the air, views of 2020 to 2025"
+  ]
  },
  "s325_-56": {
   "wall": [
@@ -3037,17 +3053,15 @@
   "chimneys": [],
   "trim": "#e4e2d9",
   "garage": "#eceae3",
-  "roof": "#8f8a80",
+  "roof": "#cbcac5",
   "unverified": [
-   "chimneys",
-   "dormers",
    "parts",
-   "roof",
    "trim",
    "windows"
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s268_-37": {

@@ -1409,7 +1409,11 @@
      "text": "VALUE ZONE",
      "high": 0.7,
      "z": 4.0
-    }
+    },
+    "base": [
+     "brick",
+     "#8c857b"
+    ]
    },
    {
     "from": 0.33,
@@ -1419,7 +1423,11 @@
     ],
     "head": 2.65,
     "sill": 0.4,
-    "frame": "#2d3134"
+    "frame": "#2d3134",
+    "base": [
+     "brick",
+     "#8c857b"
+    ]
    },
    {
     "from": 0.4,
@@ -1433,7 +1441,11 @@
      "color": "#24468c",
      "high": 1.2,
      "deep": 1.7
-    }
+    },
+    "base": [
+     "brick",
+     "#8c857b"
+    ]
    }
   ],
   "windows": {
@@ -1477,13 +1489,7 @@
    "https://www.mapillary.com/app/?pKey=158813646199569",
    "https://www.mapillary.com/app/?pKey=1643730942503612",
    "seen in the street and from the air, view of 2025"
-  ],
-  "walls": {
-   "front.1": [
-    "brick",
-    "#8c857b"
-   ]
-  }
+  ]
  },
  "786603404": {
   "wall": [

@@ -1727,21 +1727,18 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=229267891869048",
    "https://www.mapillary.com/app/?pKey=1431615320526223",
-   "https://www.mapillary.com/app/?pKey=4359394647404864"
-  ],
-  "unverified": [
-   "roof",
-   "door"
+   "https://www.mapillary.com/app/?pKey=4359394647404864",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "wall": [
    "brick",
-   "#a8805c"
+   "#a8704a"
   ],
   "trim": "#8f8a7c",
   "frame": "#2e3032",
   "floors": 2,
   "base_high": 4.0,
-  "roof": "#55575a",
+  "roof": "#dcdcd7",
   "heads": "none",
   "shops": [
    {
@@ -1800,13 +1797,23 @@
     "1": [],
     "2": [
      [
-      0.52,
+      0.27,
       "ribbon",
       {
-       "w": 12.5,
-       "h": 2.1,
-       "sill": 0.65,
-       "leaves": 9
+       "w": 5.6,
+       "h": 1.9,
+       "sill": 0.7,
+       "leaves": 4
+      }
+     ],
+     [
+      0.72,
+      "ribbon",
+      {
+       "w": 5.6,
+       "h": 1.9,
+       "sill": 0.7,
+       "leaves": 4
       }
      ]
     ]
@@ -1828,10 +1835,10 @@
    "https://www.mapillary.com/app/?pKey=1431615320526223",
    "https://www.mapillary.com/app/?pKey=826343487973412",
    "https://www.mapillary.com/app/?pKey=1170023450103810",
-   "https://www.mapillary.com/app/?pKey=4359394647404864"
+   "https://www.mapillary.com/app/?pKey=4359394647404864",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "roof",
    "back"
   ],
   "wall": [
@@ -1961,11 +1968,10 @@
   "src": [
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=158977212902044",
-   "https://www.mapillary.com/app/?pKey=1170023450103810"
+   "https://www.mapillary.com/app/?pKey=1170023450103810",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "roof",
-   "levels",
    "sizes on the front"
   ],
   "wall": [
@@ -2032,7 +2038,6 @@
  },
  "786603423": {
   "unverified": [
-   "roof",
    "back",
    "how deep the entrance lies",
    "the stair house on the roof (from the 2020 aerial and the scan)"
@@ -2045,7 +2050,7 @@
   "frame": "#4b4740",
   "floors": 4,
   "heads": "none",
-  "roof": "#c9c8c4",
+  "roof": "#dad9d5",
   "walls": {
    "left": [
     "brick",
@@ -2150,7 +2155,8 @@
    "https://www.mapillary.com/app/?pKey=1673372689717709",
    "https://www.mapillary.com/app/?pKey=2280571868742602",
    "https://www.mapillary.com/app/?pKey=220316592899797",
-   "https://www.mapillary.com/app/?pKey=963811774365846"
+   "https://www.mapillary.com/app/?pKey=963811774365846",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "pilasters": [
    {
@@ -2265,12 +2271,19 @@
   ]
  },
  "s-35_-432": {
-  "unverified": true,
+  "unverified": [
+   "windows",
+   "wall",
+   "porches",
+   "base_high",
+   "door",
+   "roof"
+  ],
   "wall": [
    "block",
    "#a39d92"
   ],
-  "roof": "#8f8b86",
+  "roof": "#a5a6a5",
   "windows": {
    "front": {
     "1": [
@@ -2297,15 +2310,27 @@
   "parts": [
    [
     3.5,
+    8,
+    0,
+    5.5,
+    "shed_w",
+    3.6,
+    0.15
+   ],
+   [
+    8,
     12.5,
     0,
     5.5,
-    "flat",
-    4.0,
-    0
+    "shed_w",
+    3.0,
+    0.15
    ]
   ],
-  "base_high": 0.03
+  "base_high": 0.03,
+  "src": [
+   "seen in the street and from the air, views of 2020 to 2025"
+  ]
  },
  "s-95_-320": {
   "unverified": [

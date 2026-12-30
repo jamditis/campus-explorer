@@ -23,8 +23,8 @@
   ],
   "parapet": 1.6,
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -438,10 +438,10 @@
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
    "https://www.mapillary.com/app/?pKey=224828565705214",
    "https://www.mapillary.com/app/?pKey=386882095853569",
-   "seen in the street, view of 2024"
+   "seen in the street, view of 2024",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "entrances",
    "windows.left",
    "windows.right",
    "windows.back",
@@ -501,8 +501,8 @@
   "door": "#332c28",
   "heads": "stone",
   "base": [
-   "concrete",
-   "#a8a397"
+   "brick",
+   "#9c7c5c"
   ],
   "levels": [
    0,
@@ -512,8 +512,8 @@
   ],
   "parapet": 1.6,
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -523,20 +523,20 @@
     "1": [
      [
       0.12,
-      "triple",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.3099,
       "sash",
       {
        "sill": 1.95
       }
      ],
      [
-      0.4999,
+      0.32,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.54,
       "double",
       {
        "w": 1.8,
@@ -546,7 +546,7 @@
       }
      ],
      [
-      0.69,
+      0.72,
       "sash",
       {
        "sill": 1.95
@@ -554,35 +554,56 @@
      ],
      [
       0.88,
-      "triple",
+      "sash",
       {
        "sill": 1.95
+      }
+     ],
+     [
+      0.12,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.32,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.72,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.88,
+      "cellar",
+      {
+       "sill": 0.3
       }
      ]
     ],
     "+": [
      [
       0.12,
+      "sash"
+     ],
+     [
+      0.35,
       "triple"
      ],
      [
-      0.3099,
-      "sash"
-     ],
-     [
-      0.4999,
-      "pair",
-      {
-       "w": 1.5
-      }
-     ],
-     [
-      0.69,
-      "sash"
+      0.65,
+      "triple"
      ],
      [
       0.88,
-      "triple"
+      "sash"
      ]
     ]
    },
@@ -903,26 +924,21 @@
    }
   ],
   "unverified": [
-   "door",
-   "base",
-   "sill",
-   "heads",
-   "panes",
    "windows.right",
    "windows.left",
-   "windows.back",
-   "entrances"
+   "windows.back"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=224828565705214",
    "https://www.mapillary.com/app/?pKey=386882095853569",
-   "seen in the street, view of 2024"
+   "seen in the street, view of 2024",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "awnings": [
    {
     "side": "front",
-    "from": 0.4034,
-    "to": 0.5966,
+    "from": 0.445,
+    "to": 0.635,
     "z": 4.05,
     "kind": "round",
     "color": "#23304f",
@@ -940,7 +956,7 @@
   ],
   "entrances": [
    {
-    "at": 0.4999,
+    "at": 0.54,
     "wide": 2.2,
     "color": "#d6cfc0"
    }
@@ -950,7 +966,8 @@
   "src": [
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
    "https://www.mapillary.com/app/?pKey=921465048414191&focus=photo",
-   "https://www.mapillary.com/app/?pKey=1629331493943766&focus=photo"
+   "https://www.mapillary.com/app/?pKey=1629331493943766&focus=photo",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.right"

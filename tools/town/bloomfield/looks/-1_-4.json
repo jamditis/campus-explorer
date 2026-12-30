@@ -456,27 +456,23 @@
     ],
     "+": [
      [
-      0.075,
+      0.1,
       "pair"
      ],
      [
-      0.24,
+      0.3,
       "pair"
      ],
      [
-      0.41,
+      0.5,
       "pair"
      ],
      [
-      0.59,
+      0.7,
       "pair"
      ],
      [
-      0.76,
-      "pair"
-     ],
-     [
-      0.925,
+      0.9,
       "pair"
      ]
     ]
@@ -523,19 +519,11 @@
    "back": {
     "+": [
      [
-      0.12,
+      0.6,
       "pair"
      ],
      [
-      0.35,
-      "pair"
-     ],
-     [
-      0.65,
-      "pair"
-     ],
-     [
-      0.88,
+      0.85,
       "pair"
      ]
     ]
@@ -613,7 +601,8 @@
    "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo",
    "listing photograph, 2026",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "pilasters": [
    {
@@ -633,7 +622,7 @@
   ],
   "escapes": [
    {
-    "at": 0.42,
+    "at": 0.5,
     "wide": 4.6,
     "color": "#4a3029"
    }
@@ -1394,8 +1383,7 @@
    }
   ],
   "unverified": [
-   "windows.back",
-   "windows.left"
+   "windows.back"
   ],
   "shops": [
    {
@@ -1480,106 +1468,89 @@
      "#d9772f"
     ],
     "pier": 0.35,
-    "side": "left",
-    "from": 0.04,
-    "to": 0.224
-   },
-   {
-    "doors": [],
-    "sill": 0.95,
-    "head": 2.4,
-    "base": [
-     "stucco",
-     "#2f4a3a"
-    ],
-    "frame": "#1f2021",
-    "wall": [
-     "stucco",
-     "#d9772f"
-    ],
-    "pier": 0.35,
-    "side": "left",
-    "from": 0.224,
-    "to": 0.40800000000000003
-   },
-   {
-    "doors": [],
-    "sill": 0.95,
-    "head": 2.4,
-    "base": [
-     "stucco",
-     "#2f4a3a"
-    ],
-    "frame": "#1f2021",
-    "wall": [
-     "stucco",
-     "#d9772f"
-    ],
-    "pier": 0.35,
-    "side": "left",
-    "from": 0.408,
-    "to": 0.592
-   },
-   {
-    "doors": [],
-    "sill": 0.95,
-    "head": 2.4,
-    "base": [
-     "stucco",
-     "#2f4a3a"
-    ],
-    "frame": "#1f2021",
-    "wall": [
-     "stucco",
-     "#d9772f"
-    ],
-    "pier": 0.35,
-    "side": "left",
-    "from": 0.5920000000000001,
-    "to": 0.776
-   },
-   {
-    "doors": [],
-    "sill": 0.95,
-    "head": 2.4,
-    "base": [
-     "stucco",
-     "#2f4a3a"
-    ],
-    "frame": "#1f2021",
-    "wall": [
-     "stucco",
-     "#d9772f"
-    ],
-    "pier": 0.35,
-    "side": "left",
-    "from": 0.776,
-    "to": 0.96
-   },
-   {
-    "doors": [],
-    "sill": 0.95,
-    "head": 2.4,
-    "base": [
-     "stucco",
-     "#2f4a3a"
-    ],
-    "frame": "#1f2021",
-    "wall": [
-     "stucco",
-     "#d9772f"
-    ],
-    "pier": 0.35,
     "side": "right",
     "from": 0.02,
     "to": 0.24
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "side": "left",
+    "from": 0.04,
+    "to": 0.27
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "side": "left",
+    "from": 0.27,
+    "to": 0.5
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "side": "left",
+    "from": 0.5,
+    "to": 0.73
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "side": "left",
+    "from": 0.73,
+    "to": 0.96
    }
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
    "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "walls": {
    "gable": [

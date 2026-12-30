@@ -233,6 +233,32 @@
      "stucco",
      "#a9aca9"
     ]
+   },
+   {
+    "at": [
+     0.31
+    ],
+    "wide": 4.7,
+    "from": -0.25,
+    "to": 0.45,
+    "out": 0.05,
+    "wall": [
+     "stucco",
+     "#a9aca9"
+    ]
+   },
+   {
+    "at": [
+     0.655
+    ],
+    "wide": 1.3,
+    "from": -0.25,
+    "to": 0.45,
+    "out": 0.05,
+    "wall": [
+     "stucco",
+     "#a9aca9"
+    ]
    }
   ],
   "door": "#2b2f33"
@@ -607,8 +633,8 @@
     "#e0e2dc"
    ],
    "front.1": [
-    "fieldstone",
-    "#6e655d"
+    "metal",
+    "#2b2c30"
    ]
   },
   "shops": [
@@ -620,8 +646,9 @@
     "awning": {
      "kind": "round",
      "color": "#2c559a",
-     "high": 1.55,
-     "deep": 1.25
+     "high": 1.82,
+     "deep": 1.25,
+     "z": 3.74
     },
     "frame": "#232427",
     "wall": [
@@ -672,7 +699,10 @@
      "#6e655d"
     ]
    }
-  ]
+  ],
+  "casing": "#e8e8e4",
+  "frame": "#e8e8e4",
+  "sill": "#e8e8e4"
  },
  "1238417698": {
   "unverified": [
@@ -1370,12 +1400,12 @@
     "pane": 1.78,
     "frame": "#eceeea",
     "wall": [
-     "block",
-     "#d3d6d2"
+     "limestone",
+     "#cdd1ce"
     ],
     "base": [
-     "block",
-     "#d3d6d2"
+     "limestone",
+     "#cdd1ce"
     ]
    }
   ],
@@ -1436,8 +1466,8 @@
   ],
   "walls": {
    "front": [
-    "block",
-    "#d3d6d2"
+    "limestone",
+    "#cdd1ce"
    ],
    "right": [
     "brick",
