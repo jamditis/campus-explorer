@@ -1,11 +1,11 @@
 {
  "s157_332": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "https://commons.wikimedia.org/wiki/File:2018-07-18_14_31_08_View_east_along_Essex_County_Route_506_(Belleville_Avenue)_just_east_of_Essex_County_Route_509_(Broad_Street)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
   ],
   "unverified": [
    "door",
-   "trim",
    "porches"
   ],
   "front": "n",
@@ -348,71 +348,84 @@
  "s136_393": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://commons.wikimedia.org/wiki/File:2018-07-18_14_31_08_View_east_along_Essex_County_Route_506_(Belleville_Avenue)_just_east_of_Essex_County_Route_509_(Broad_Street)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
   ],
   "unverified": [
-   "trim",
-   "frame",
    "roof",
    "base",
    "panes",
-   "chimneys"
+   "chimneys",
+   "parts",
+   "dormers",
+   "right",
+   "left",
+   "windows"
   ],
   "name": "Funeral home",
   "front": "s",
   "wall": [
    "siding",
-   "#e6c3b8"
+   "#e8cabd"
   ],
-  "trim": "#f2ece6",
-  "frame": "#e6e0d2",
-  "door": "#7a2328",
+  "trim": "#f4f2ee",
+  "frame": "#f4f2ee",
+  "door": "#5a2226",
   "roof": "#52565c",
   "base": [
-   "brick",
-   "#7f4f3f"
+   "concrete",
+   "#cfc3b4"
   ],
   "panes": [
-   3,
-   3,
+   1,
+   1,
    1,
    1
   ],
   "parts": [
    [
-    0.5,
+    0.3,
+    4.6,
+    0,
+    18.5,
+    "flat",
+    3.5,
+    0
+   ],
+   [
+    4.6,
     17.5,
     0.3,
+    8.0,
+    "shed_n",
+    3.4,
+    0.98
+   ],
+   [
+    4.6,
+    17.5,
+    8.0,
     11,
-    "ridge_x",
-    5.7,
+    "shed_s",
+    7.9,
     1.0
    ],
    [
-    1.6,
-    12,
-    9.5,
-    15,
-    "ridge_y",
-    5.7,
-    0.92
-   ],
-   [
-    4,
+    4.6,
     14,
-    14.5,
+    11,
     18.5,
-    "hip",
-    5.6,
-    0.35
+    "flat",
+    7.6,
+    0
    ],
    [
-    12,
+    14,
     19.5,
     11,
     18.5,
     "hip",
-    4.0,
+    4,
     0.4
    ],
    [
@@ -427,11 +440,11 @@
   ],
   "dormers": [
    {
-    "side": "front",
-    "at": 0.62,
-    "wide": 5.0,
+    "side": "right",
+    "at": 0.29,
+    "wide": 4.4,
     "high": 1.5,
-    "back": 0.8,
+    "back": 2.2,
     "roof": "shed",
     "windows": 3
    }
@@ -439,7 +452,7 @@
   "chimneys": [
    [
     9,
-    5.65,
+    8.0,
     12.6
    ],
    [
@@ -452,35 +465,79 @@
    "front": {
     "1": [
      [
-      0.08,
-      "sash"
-     ],
-     [
-      0.2,
-      "sash"
-     ],
-     [
-      0.32,
-      "sash"
-     ],
-     [
-      0.44,
-      "sash"
-     ],
-     [
-      0.62,
-      "door",
+      0.09,
+      "sash",
       {
-       "light": 0.5
+       "h": 1.75,
+       "sill": 0.55
       }
      ],
      [
-      0.76,
-      "sash"
+      0.23,
+      "sash",
+      {
+       "h": 1.75,
+       "sill": 0.55
+      }
      ],
      [
-      0.9,
-      "sash"
+      0.37,
+      "sash",
+      {
+       "h": 1.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.51,
+      "sash",
+      {
+       "h": 1.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.66,
+      "sash",
+      {
+       "h": 1.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.748,
+      "blind",
+      {
+       "w": 0.4,
+       "h": 2.15,
+       "sill": 0,
+       "mat": "shutter"
+      }
+     ],
+     [
+      0.79,
+      "door",
+      {
+       "light": 0
+      }
+     ],
+     [
+      0.832,
+      "blind",
+      {
+       "w": 0.4,
+       "h": 2.15,
+       "sill": 0,
+       "mat": "shutter"
+      }
+     ],
+     [
+      0.92,
+      "sash",
+      {
+       "h": 1.75,
+       "sill": 0.55
+      }
      ]
     ],
     "2": [
@@ -493,11 +550,7 @@
       "sash"
      ],
      [
-      0.6,
-      "sash"
-     ],
-     [
-      0.75,
+      0.62,
       "sash"
      ]
     ],
@@ -506,11 +559,11 @@
    "right": {
     "1": [
      [
-      0.15,
-      "pair"
+      0.07,
+      "sash"
      ],
      [
-      0.35,
+      0.3,
       "sash"
      ],
      [
@@ -524,41 +577,33 @@
     ],
     "2": [
      [
-      0.15,
-      "pair"
-     ],
-     [
-      0.45,
-      "pair"
+      0.3,
+      "sash"
      ]
     ]
    },
    "left": {
     "1": [
      [
-      0.15,
+      0.3,
       "pair"
      ],
      [
-      0.4,
+      0.5,
       "pair"
      ],
      [
-      0.6,
-      "pair"
-     ],
-     [
-      0.88,
+      0.92,
       "sash"
      ]
     ],
     "2": [
      [
-      0.62,
+      0.55,
       "sash"
      ],
      [
-      0.8,
+      0.75,
       "pair"
      ]
     ]
@@ -571,12 +616,22 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.62,
+    "at": 0.79,
     "wide": 2.0,
-    "deep": 1.2
+    "deep": 1.2,
+    "rail": true
    }
   ],
-  "shutters": "#5e2a2a"
+  "shutters": "#4f2628",
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 2.2,
+    "high": 0.8,
+    "gate": 0.79
+   }
+  ]
  },
  "s115_400": {
   "unverified": true,
@@ -1284,13 +1339,24 @@
   ]
  },
  "s44_408": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "shutters",
+   "parts",
+   "chimneys",
+   "dormers",
+   "shops",
+   "windows",
+   "porches",
+   "roof",
+   "returns"
+  ],
   "front": "e",
   "wall": [
    "siding",
-   "#cfc4aa"
+   "#c4b69e"
   ],
-  "trim": "#efe9dc",
+  "trim": "#f1ece0",
   "roof": "#5b5357",
   "door": "#5a2a26",
   "shutters": "#5b3a32",
@@ -1300,9 +1366,9 @@
     11.8,
     0,
     6.6,
-    "hip",
+    "ridge_x",
     6.9,
-    0.95
+    1.25
    ],
    [
     9.8,
@@ -1330,17 +1396,7 @@
     11.3
    ]
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.36,
-    "wide": 2.0,
-    "high": 1.4,
-    "back": 1.0,
-    "roof": "gable",
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "shops": [
    {
     "to": 0.735,
@@ -1422,17 +1478,31 @@
    {
     "kind": "none"
    }
-  ]
+  ],
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
+  ],
+  "returns": true
  },
  "s37_423": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "chimneys",
+   "dormers",
+   "shops",
+   "left",
+   "porches",
+   "returns",
+   "right"
+  ],
   "front": "e",
   "wall": [
    "siding",
-   "#d5d8d6"
+   "#d3d6cb"
   ],
   "trim": "#f0efe9",
-  "roof": "#78787c",
+  "roof": "#676d74",
   "door": "#26323f",
   "returns": true,
   "parts": [
@@ -1507,22 +1577,22 @@
    "front": {
     "2": [
      [
-      0.18,
-      "sash"
+      0.34,
+      "tall"
      ],
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.82,
-      "sash"
+      0.66,
+      "tall"
      ]
     ],
     "attic": [
      [
       0.5,
-      "pair"
+      "tall",
+      {
+       "w": 0.7,
+       "h": 1.3
+      }
      ]
     ]
    },
@@ -1571,7 +1641,7 @@
    "right": {
     "1": [
      [
-      0.2,
+      0.08,
       "sash"
      ],
      [
@@ -1624,6 +1694,10 @@
    {
     "kind": "none"
    }
+  ],
+  "bargeboard": true,
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
   ]
  },
  "s40_456": {
@@ -1799,7 +1873,20 @@
   "name": "Stores and apartments"
  },
  "1316392825": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "frame",
+   "door",
+   "roof",
+   "floors",
+   "parapet",
+   "plant",
+   "windows",
+   "bands",
+   "cornices"
+  ],
   "front": "s",
   "wall": [
    "brick",
@@ -1948,7 +2035,52 @@
       "ribbon"
      ]
     ],
-    "2": "12 ribbon"
+    "2": [
+     [
+      0.0417,
+      "ribbon"
+     ],
+     [
+      0.125,
+      "ribbon"
+     ],
+     [
+      0.2083,
+      "ribbon"
+     ],
+     [
+      0.2917,
+      "ribbon"
+     ],
+     [
+      0.375,
+      "ribbon"
+     ],
+     [
+      0.4583,
+      "ribbon"
+     ],
+     [
+      0.5417,
+      "ribbon"
+     ],
+     [
+      0.625,
+      "ribbon"
+     ],
+     [
+      0.7083,
+      "ribbon"
+     ],
+     [
+      0.7917,
+      "ribbon"
+     ],
+     [
+      0.875,
+      "ribbon"
+     ]
+    ]
    },
    "back": {
     "1": [
@@ -1982,6 +2114,15 @@
      "back"
     ]
    }
+  ],
+  "walls": {
+   "2": [
+    "shingles",
+    "#79706a"
+   ]
+  },
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:2018-07-18_14_31_08_View_east_along_Essex_County_Route_506_(Belleville_Avenue)_just_east_of_Essex_County_Route_509_(Broad_Street)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
   ]
  },
  "1316392824": {
@@ -2152,7 +2293,6 @@
    "Bloomfield Green nomination 1977"
   ],
   "unverified": [
-   "base",
    "door"
   ],
   "name": "Bloomfield School",
@@ -2582,24 +2722,21 @@
   ]
  },
  "1316392822": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "base",
+   "porches",
+   "left",
+   "right",
+   "pents"
+  ],
   "front": "e",
   "wall": [
    "brick",
-   "#9a6350"
+   "#b87a66"
   ],
-  "walls": {
-   "2": [
-    "siding",
-    "#cdc6b4"
-   ],
-   "gable": [
-    "siding",
-    "#cdc6b4"
-   ]
-  },
-  "trim": "#ece8dd",
-  "roof": "#7c7a78",
+  "trim": "#efe9e0",
+  "roof": "#55585c",
   "door": "#2c3338",
   "base": [
    "concrete",
@@ -2642,52 +2779,76 @@
    "front": {
     "1": [
      [
-      0.2,
-      "triple"
-     ],
-     [
-      0.462,
-      "door",
+      0.21,
+      "triple",
       {
-       "light": 0.7
+       "w": 4.0,
+       "h": 2.1,
+       "sill": 0.35
       }
      ],
      [
-      0.542,
-      "door",
+      0.5,
+      "double",
       {
-       "light": 0.7
+       "light": 0.8
       }
      ],
      [
-      0.8,
-      "triple"
+      0.79,
+      "triple",
+      {
+       "w": 4.0,
+       "h": 2.1,
+       "sill": 0.35
+      }
      ]
     ],
     "2": [
      [
-      0.2,
-      "triple"
+      0.12,
+      "tall",
+      {
+       "w": 0.75
+      }
      ],
      [
-      0.502,
-      "pair"
+      0.21,
+      "tall",
+      {
+       "w": 0.75
+      }
      ],
      [
-      0.8,
-      "triple"
+      0.3,
+      "tall",
+      {
+       "w": 0.75
+      }
+     ],
+     [
+      0.7,
+      "tall",
+      {
+       "w": 0.75
+      }
+     ],
+     [
+      0.79,
+      "tall",
+      {
+       "w": 0.75
+      }
+     ],
+     [
+      0.88,
+      "tall",
+      {
+       "w": 0.75
+      }
      ]
     ],
-    "attic": [
-     [
-      0.187,
-      "round"
-     ],
-     [
-      0.813,
-      "round"
-     ]
-    ]
+    "attic": []
    },
    "left": {
     "1": "6 pair",
@@ -2710,6 +2871,34 @@
     "deep": 1.4,
     "hood": true,
     "roof": "gable"
+   }
+  ],
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
+   "listing photograph from the air, about 2024"
+  ],
+  "pents": [
+   {
+    "side": "front",
+    "from": 0.05,
+    "to": 0.37,
+    "z": 2.75,
+    "deep": 0.15,
+    "rise": 0.3,
+    "colors": {
+     "roof": "#efe9e0"
+    }
+   },
+   {
+    "side": "front",
+    "from": 0.63,
+    "to": 0.95,
+    "z": 2.75,
+    "deep": 0.15,
+    "rise": 0.3,
+    "colors": {
+     "roof": "#efe9e0"
+    }
    }
   ]
  }

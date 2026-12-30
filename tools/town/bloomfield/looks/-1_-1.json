@@ -184,87 +184,111 @@
   "floors": 1,
   "wall": [
    "brick",
-   "#a8785c"
+   "#6e4640"
   ],
-  "trim": "#d6d0c2",
+  "trim": "#cfc9bc",
   "roof": "#d9d8d3",
   "parapet": 0.6,
-  "frame": "#c9cac8",
+  "frame": "#f0eee8",
   "heads": "none",
-  "door": "#4a3b32",
-  "walls": {
-   "front.1": [
-    "limestone",
-    "#c8bfab"
-   ]
-  },
+  "door": "#4a2f2a",
   "windows": {
    "front": [
     [
-     0.22,
-     "picture",
+     0.19,
+     "pair",
      {
-      "h": 1.7,
-      "w": 2.4
+      "h": 1.6,
+      "w": 1.8
      }
     ],
     [
      0.5,
-     "double",
+     "pair",
      {
-      "light": 0.8
+      "h": 1.6,
+      "w": 1.8
      }
     ],
     [
-     0.78,
-     "picture",
+     0.83,
+     "door",
      {
-      "h": 1.7,
-      "w": 2.4
+      "light": 0.75,
+      "head": "none",
+      "color": "#4a2f2a"
      }
     ]
    ],
    "right": [
     [
-     0.1,
-     "ribbon"
+     0.12,
+     "pair",
+     {
+      "shutters": false
+     }
     ],
     [
-     0.3,
-     "ribbon"
+     0.33,
+     "sash",
+     {
+      "shutters": false
+     }
     ],
     [
-     0.5,
+     0.42,
+     "pair",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.62,
+     "small",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.68,
+     "small",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.82,
+     "small",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.87,
+     "small",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.95,
+     "pair",
+     {
+      "shutters": false
+     }
+    ]
+   ],
+   "left": [
+    [
+     0.76,
      "door",
      {
       "light": 0.6
      }
     ],
     [
-     0.7,
-     "ribbon"
-    ],
-    [
-     0.9,
-     "ribbon"
-    ]
-   ],
-   "left": [
-    [
-     0.15,
-     "triple"
-    ],
-    [
-     0.4,
-     "triple"
-    ],
-    [
-     0.65,
-     "triple"
-    ],
-    [
-     0.88,
-     "door"
+     0.87,
+     "picture"
     ]
    ],
    "back": [
@@ -276,30 +300,113 @@
   },
   "bands": [
    {
-    "z": 2.75,
-    "color": "#d6d0c2",
-    "high": 0.22,
-    "out": 0.35,
+    "z": 3.75,
+    "color": "#6a463a",
+    "high": 0.12,
+    "out": 0.06,
     "sides": [
-     "front"
+     "front",
+     "right"
     ]
    }
   ],
   "cornices": [
    {
-    "kind": "plain",
-    "color": "#d6d0c2",
-    "high": 0.35,
-    "deep": 0.2,
+    "kind": "cap",
+    "color": "#5f554d",
     "sides": [
      "front",
-     "right",
+     "right"
+    ]
+   },
+   {
+    "kind": "cap",
+    "color": "#cfc9bc",
+    "sides": [
      "left",
      "back"
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "roof",
+   "windows.left",
+   "windows.back",
+   "pents"
+  ],
+  "walls": {
+   "left": [
+    "stucco",
+    "#d5d3cc"
+   ]
+  },
+  "panes": [
+   4,
+   4,
+   4,
+   4
+  ],
+  "pents": [
+   {
+    "side": "left",
+    "from": 0.72,
+    "to": 0.92,
+    "z": 2.5,
+    "deep": 1.0,
+    "rise": 0.5,
+    "colors": {
+     "roof": "#d2502f"
+    }
+   }
+  ],
+  "src": [
+   "https://cimls.com/data_lease/documents/flyer_427322.pdf",
+   "https://www.mapillary.com/app/?pKey=794350541206057&focus=photo"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.086,
+     0.294,
+     0.397,
+     0.603
+    ],
+    "wide": 0.42,
+    "out": 0.06,
+    "from": 0.85,
+    "to": 2.5,
+    "wall": [
+     "stucco",
+     "#dc6a78"
+    ]
+   },
+   {
+    "at": [
+     0.767,
+     0.893
+    ],
+    "wide": 0.36,
+    "out": 0.25,
+    "to": 2.5,
+    "wall": [
+     "stucco",
+     "#d8503f"
+    ]
+   },
+   {
+    "at": [
+     0.83
+    ],
+    "wide": 2.0,
+    "out": 0.35,
+    "from": 2.5,
+    "to": 2.95,
+    "wall": [
+     "stucco",
+     "#d8503f"
+    ]
+   }
+  ]
  },
  "1126027210": {
   "front": "s",
@@ -590,21 +697,21 @@
    "https://www.mapillary.com/app/?pKey=497662298102595&focus=photo"
   ],
   "unverified": [
-   "trim",
-   "windows"
+   "windows.right",
+   "windows.back"
   ],
   "floors": 1,
   "wall": [
    "stucco",
    "#e6dfcc"
   ],
-  "trim": "#6b4a37",
+  "trim": "#6f5a4c",
   "roof": "#dad9d4",
-  "parapet": 0.8,
+  "parapet": 0.4,
   "shops": [
    {
     "from": 0.01,
-    "to": 0.255,
+    "to": 0.216,
     "doors": [
      0.75
     ],
@@ -620,15 +727,16 @@
     "awning": {
      "color": "#35559a",
      "high": 0.95,
-     "deep": 1.2
+     "deep": 1.2,
+     "z": 3.22
     },
-    "pier": 0.35
+    "pier": 0.25
    },
    {
-    "from": 0.255,
-    "to": 0.505,
+    "from": 0.216,
+    "to": 0.422,
     "doors": [
-     0.25
+     0.12
     ],
     "recess": 0.8,
     "transom": 0.4,
@@ -642,15 +750,16 @@
     "awning": {
      "color": "#35559a",
      "high": 0.95,
-     "deep": 1.2
+     "deep": 1.2,
+     "z": 3.22
     },
-    "pier": 0.35
+    "pier": 0.25
    },
    {
-    "from": 0.505,
-    "to": 0.755,
+    "from": 0.422,
+    "to": 0.627,
     "doors": [
-     0.7
+     0.5
     ],
     "recess": 0.8,
     "transom": 0.4,
@@ -664,15 +773,16 @@
     "awning": {
      "color": "#35559a",
      "high": 0.95,
-     "deep": 1.2
+     "deep": 1.2,
+     "z": 3.22
     },
-    "pier": 0.35
+    "pier": 0.25
    },
    {
-    "from": 0.755,
-    "to": 0.99,
+    "from": 0.627,
+    "to": 0.833,
     "doors": [
-     0.3
+     0.5
     ],
     "recess": 0.8,
     "transom": 0.4,
@@ -680,15 +790,37 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#cfc7b3"
+     "#e6dfcc"
     ],
     "frame": "#2e3133",
     "awning": {
      "color": "#35559a",
      "high": 0.95,
-     "deep": 1.2
+     "deep": 1.2,
+     "z": 3.22
     },
-    "pier": 0.35
+    "pier": 0.25
+   },
+   {
+    "from": 0.833,
+    "to": 1.0,
+    "doors": [],
+    "recess": 0,
+    "transom": 0.4,
+    "sill": 0.5,
+    "head": 2.7,
+    "base": [
+     "stucco",
+     "#e6dfcc"
+    ],
+    "frame": "#2e3133",
+    "awning": {
+     "color": "#35559a",
+     "high": 0.95,
+     "deep": 1.2,
+     "z": 3.22
+    },
+    "pier": 0.25
    }
   ],
   "windows": {
@@ -716,9 +848,8 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#6b4a37",
+    "color": "#6f5a4c",
     "sides": [
-     "front",
      "left",
      "right"
     ]
@@ -728,56 +859,104 @@
    {
     "line": [
      [
-      0.2,
-      0
-     ],
-     [
-      0.2,
-      0.3
-     ],
-     [
-      0.34,
-      0.3
-     ],
-     [
-      0.36,
-      0.32
-     ],
-     [
-      0.4,
+      0.0,
       0.45
      ],
      [
-      0.45,
-      0.66
-     ],
-     [
-      0.5,
-      0.74
-     ],
-     [
-      0.55,
-      0.66
-     ],
-     [
-      0.6,
+      0.063,
       0.45
      ],
      [
-      0.64,
-      0.32
+      0.063,
+      0.03
      ],
      [
-      0.66,
-      0.3
+      0.21,
+      0.03
      ],
      [
-      0.8,
-      0.3
+      0.21,
+      0.35
      ],
      [
-      0.8,
-      0
+      0.262,
+      0.35
+     ],
+     [
+      0.262,
+      0.03
+     ],
+     [
+      0.346,
+      0.03
+     ],
+     [
+      0.346,
+      0.25
+     ],
+     [
+      0.378,
+      0.25
+     ],
+     [
+      0.378,
+      0.7
+     ],
+     [
+      0.451,
+      0.8
+     ],
+     [
+      0.535,
+      0.84
+     ],
+     [
+      0.619,
+      0.8
+     ],
+     [
+      0.692,
+      0.7
+     ],
+     [
+      0.692,
+      0.25
+     ],
+     [
+      0.734,
+      0.25
+     ],
+     [
+      0.734,
+      0.03
+     ],
+     [
+      0.808,
+      0.03
+     ],
+     [
+      0.808,
+      0.35
+     ],
+     [
+      0.86,
+      0.35
+     ],
+     [
+      0.86,
+      0.03
+     ],
+     [
+      0.937,
+      0.03
+     ],
+     [
+      0.937,
+      0.45
+     ],
+     [
+      1.0,
+      0.45
      ]
     ]
    }
@@ -785,7 +964,7 @@
   "walls": {
    "left": [
     "stucco",
-    "#84716a"
+    "#a09a94"
    ]
   }
  },
@@ -801,7 +980,9 @@
    "door",
    "base",
    "bands",
-   "cornices"
+   "cornices",
+   "shops",
+   "parapets"
   ],
   "floors": 2,
   "wall": [
@@ -824,12 +1005,9 @@
   "shops": [
    {
     "doors": [
-     0.42
+     0.5
     ],
-    "stairs": [
-     0.92
-    ],
-    "recess": 1.1,
+    "recess": 1.6,
     "transom": 0.4,
     "head": 2.7,
     "sill": 0.5,
@@ -838,10 +1016,11 @@
      "#4d4a47"
     ],
     "sign": {
-     "text": "SHOES",
-     "color": "#24344f",
-     "ink": "#f0ecdf",
-     "high": 0.62
+     "text": "JT MURDOCH SHOES",
+     "color": "#c6b391",
+     "ink": "#8c6a2e",
+     "high": 0.62,
+     "out": 0.02
     },
     "awning": {
      "color": "#23483a",
@@ -892,6 +1071,49 @@
    {
     "kind": "cap",
     "color": "#cfc6b2"
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.12,
+      0
+     ],
+     [
+      0.12,
+      0.3
+     ],
+     [
+      0.28,
+      0.3
+     ],
+     [
+      0.28,
+      0.6
+     ],
+     [
+      0.72,
+      0.6
+     ],
+     [
+      0.72,
+      0.3
+     ],
+     [
+      0.88,
+      0.3
+     ],
+     [
+      0.88,
+      0
+     ]
+    ],
+    "body": 1,
+    "wall": [
+     "limestone",
+     "#c6b391"
+    ]
    }
   ]
  }

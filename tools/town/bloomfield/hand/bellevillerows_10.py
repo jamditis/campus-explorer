@@ -2,7 +2,14 @@
 Street: each is here a house of its own with its own roof, colours, door and porch. How many there
 are, their places, which way they are turned, the forms and heights of their roofs come from the
 2023 scan, the roofs' colours from the aerial of 2020. UNVERIFIED: walls, trims, windows, doors,
-porches, dormer windows: what is usual for such houses of 1908 to 1924 in these streets.
+porches, dormer windows: what is usual for such houses of 1908 to 1924 in these streets, but for
+the keys that a house names in `seen`: those come from the photographs of August 2018
+https://www.mapillary.com/app/?pKey=512137553136511
+https://www.mapillary.com/app/?pKey=303282174610648
+https://www.mapillary.com/app/?pKey=314635453456218
+https://www.mapillary.com/app/?pKey=262566422283661
+https://www.mapillary.com/app/?pKey=2609141069392270
+or were seen in the street, October 2026.
 
 Every house has its own frame: `at` a corner of its roof, `turn` the way of its x (houses.py)."""
 
@@ -13,6 +20,7 @@ from shapely.geometry import Point, box
 from shapely.ops import unary_union
 
 KNOWN = {"roof", "parts", "front"}  # what the aerial and the scan give
+ROW = ("wall", "trim", "frame", "shutters", "dormers")  # what the photographs show of the row
 
 
 def door(at, light=0.5):
@@ -56,21 +64,31 @@ def square(back, **more):
 HOUSES = {
     "s-69_444": [
         square([0.3, 7.3, -4.1, 0, "shed_n", 3.8, 0.17], at=[-64.95, 447.41],
-               turn=[-0.89129, 0.45342], wall=["siding", "#e3dfd2"],
-               walls={"2+": ["shingles", "#c9c2ae"]}, roof="#9aa09a", door="#5a2a26"),
+               turn=[-0.89129, 0.45342], wall=["siding", "#dfe1da"], frame="#33564c",
+               roof="#a3a6a4", door="#5a2a26", dormers=[lamp("hip")],
+               porches=porch(wide=8.4, posts="pier"), pier=["fieldstone", "#8d877c"],
+               windows=rows([door(0.22), [0.68, "pair"]], [[0.25, "pair"], [0.75, "pair"]]),
+               seen=ROW),
         square([2.3, 6.3, -4.6, 0, "shed_n", 3.2, 0.12], at=[-55.51, 442.56],
-               turn=[-0.89521, 0.44562], wall=["siding", "#bcc6c5"], roof="#7b807d",
-               door="#33404a", porches=porch("enclosed", wide=8.4, wall=["siding", "#d9dcd8"]),
-               windows=rows([door(0.78), [0.32, "pair"]], [[0.26, "pair"], [0.76, "sash"]])),
+               turn=[-0.89521, 0.44562], wall=["siding", "#b4cddd"], roof="#9a9da0",
+               door="#5a2a26", shutters="#6e2f36", trim="#f1f0ec", dormers=[lamp("hip")],
+               windows=rows([[0.3, "pair"], door(0.78)], [[0.25, "pair"], [0.75, "pair"]]),
+               seen=(*ROW, "porches")),
         square([2, 8.5, -1.7, 0, "flat", 3.6, 0], at=[-45.9, 437.55],
-               turn=[-0.89521, 0.44562], wall=["siding", "#d9cda3"],
-               walls={"2+": ["shingles", "#b9ad88"]}, roof="#6b706e", door="#3b2d24",
-               windows=rows([door(0.17), door(0.31), [0.72, "pair"]],
-                            [[0.24, "sash"], [0.74, "pair"]])),
+               turn=[-0.89521, 0.44562], wall=["siding", "#7c2a30"], roof="#50545a",
+               door="#3b2d24", shutters="#f1f0ec", trim="#f4f3ef", dormers=[lamp("hip")],
+               porches=porch(wide=8.4, posts="square"),
+               windows=rows([[0.25, "pair", {"shutters": False}], door(0.6),
+                             [0.82, "sash", {"shutters": False}]],
+                            [[0.25, "pair"], [0.75, "pair"]])
+               | {"right": {"1": 2, "2": [[0.29, "sash", {"shutters": False}],
+                                          [0.82, "sash", {"shutters": False}]]}},
+               seen=(*ROW, "porches")),
         # a long plain building under a low hipped roof, which the plan's outline leaves out
         {"at": [-71.9, 456.69], "turn": [-0.88324, 0.46891], "front": "sw", "storeys": 2,
          "parts": [[0, 11.8, 0, 18, "hip", 6.5, 0.38]], "chimneys": [], "dormers": [],
-         "wall": ["brick", "#97604b"], "trim": "#e6e2d6", "door": "#4a2f26", "roof": "#59615f",
+         "wall": ["brick", "#a4553c"], "trim": "#e6e2d6", "door": "#4a2f26", "roof": "#59615f",
+         "seen": ("wall",),
          "heads": "stone", "porches": [{"kind": "stoop", "at": 0.5, "wide": 2.4, "deep": 1.4,
                                        "hood": True}],
          "windows": rows([[0.2, "pair"], door(0.5), [0.8, "pair"]],
@@ -79,15 +97,18 @@ HOUSES = {
     "s-66_394": [
         {"at": [-63.39, 402.58], "turn": [-0.40774, -0.9131], "front": "ne", "storeys": 2,
          "parts": [[0, 13.1, 0, 9.2, "hip", 6.4, 0.75]], "chimneys": [[8.3, 4.6, 11.2]],
-         "wall": ["siding", "#d5dadb"], "roof": "#76828c", "door": "#5a2a26", "trim": "#f2f0e8",
-         "dormers": [lamp(), lamp(side="left", at=0.48, wide=3.2, high=1.7),
-                     lamp(side="right", at=0.52, wide=3.2, high=1.7)],
-         "windows": rows([door(0.22), [0.7, "pair"]], [[0.24, "sash"], [0.74, "pair"]], side=4),
+         "wall": ["siding", "#ecdfbd"], "roof": "#7f8d99", "door": "#5a2a26", "trim": "#f2ecd8",
+         "frame": "#dfe3dc", "seen": ("wall", "trim", "frame", "dormers", "chimneys"),
+         "dormers": [lamp("hip"), lamp("hip", side="left", at=0.48, wide=3.2, high=1.7),
+                     lamp("hip", side="right", at=0.52, wide=3.2, high=1.7)],
+         "windows": rows([door(0.22), [0.7, "pair"]], [[0.24, "sash"], [0.74, "pair"]], side=4)
+         | {"left": {"1": [[0.24, "sash"], [0.4, "sash"], [0.7, "sash"], [0.88, "sash"]],
+                     "2": [[0.07, "small"], [0.28, "sash"], [0.42, "sash"], [0.8, "sash"]]}},
          "porches": porch(wide=8.4, deep=2.1)},
         garage([[0.18, "garage"], [0.5, "garage"], [0.82, "garage"]]) | {
          "at": [-69.61, 389.01], "turn": [-0.23452, -0.97211], "front": "e",
          "parts": [[0, 8.9, 0, 7.3, "ridge_x", 2.45, 0.42]], "roof": "#8b918c",
-         "wall": ["siding", "#c9cdca"]},
+         "wall": ["siding", "#ece4cc"], "seen": ("wall",)},
         # three low storeys behind a porch of two
         {"at": [-71.7, 405.67], "turn": [-0.3837, -0.92346], "front": "ne", "storeys": 3,
          "parts": [[0, 14.6, 0, 7.1, "ridge_y", 8.3, 0.31]], "chimneys": [[10.5, 1.2, 11.4]],
@@ -162,8 +183,8 @@ HOUSES = {
         {"at": [-44.16, 474.05], "turn": [0.24433, 0.96969], "front": "e", "storeys": 2,
          "parts": [[0, 10, 0, 8.4, "gambrel_x", 5.0, 1.1], [-4.4, 0, 0, 8, "flat", 3.7, 0],
                    [4.4, 9.2, 8.4, 11.8, "flat", 3.7, 0]],
-         "wall": ["siding", "#b9c3c9"], "roof": "#8d9296", "door": "#33404a", "trim": "#f1efe7",
-         "shutters": "#26282a",
+         "wall": ["siding", "#aac6d4"], "roof": "#8d9ba6", "door": "#33404a", "trim": "#f1efe7",
+         "shutters": "#26282a", "seen": ("wall", "shutters", "dormers", "porches"),
          "dormers": [lamp(at=0.64, wide=6.4, windows=4, back=0.4, high=1.6, roof="shed")],
          "chimneys": [[0.8, 4, 10.6]],
          "windows": rows([[0.14, "triple", {"shutters": False}], [0.45, "sash"], door(0.64),
@@ -173,7 +194,7 @@ HOUSES = {
         garage([[0.27, "garage"], [0.73, "garage"]]) | {
          "at": [-53.14, 467.78], "turn": [0.25278, 0.96752], "front": "e",
          "parts": [[0, 6.4, 0, 8.7, "ridge_y", 2.55, 0.4]], "roof": "#a3a7a2",
-         "wall": ["siding", "#d3d4cd"]},
+         "wall": ["siding", "#eceeec"], "seen": ("wall",)},
         garage([[0.5, "garage"]]) | {
          "at": [-57.75, 464.62], "turn": [0.15889, 0.98729], "front": "e",
          "parts": [[0, 4.4, 0, 6.2, "ridge_y", 2.25, 0.42]], "roof": "#767d7a",
@@ -232,8 +253,8 @@ def build(m, p):
     road = p.shape("road")
     for b in p.d["buildings"]:
         for h in HOUSES.get(b["id"], ()):
-            says = {k: v for k, v in h.items() if k not in ("at", "turn", "chimneys")}
-            says["unverified"] = [k for k in says if k not in KNOWN]
+            says = {k: v for k, v in h.items() if k not in ("at", "turn", "chimneys", "seen")}
+            says["unverified"] = [k for k in says if k not in KNOWN and k not in h.get("seen", ())]
             row = {k: b[k] for k in ("id", "low", "use")}
             row |= {k: h[k] for k in ("at", "turn", "parts", "chimneys") if k in h}
             row = looks.shaped(row, says, h.get("year", 1912))

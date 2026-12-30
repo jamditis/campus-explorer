@@ -2182,7 +2182,9 @@
    "frame",
    "roof",
    "door",
-   "base"
+   "base",
+   "windows.right",
+   "windows.back"
   ],
   "front": "e",
   "wall": [
@@ -2216,6 +2218,40 @@
        "light": 0.4
       }
      ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.59,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.59,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.66,
+      "vent"
+     ]
     ]
    }
   },
@@ -2225,6 +2261,34 @@
     "posts": "square",
     "roof": "shed"
    }
+  ],
+  "storeys": 2,
+  "parts": [
+   [
+    6.5,
+    20.5,
+    0,
+    7.5,
+    "ridge_y",
+    5.2,
+    0.55
+   ],
+   [
+    0,
+    6.5,
+    0,
+    7.5,
+    "ridge_x",
+    3.0,
+    0.55
+   ]
+  ],
+  "chimneys": [
+   [
+    10.5,
+    4,
+    10.0
+   ]
   ]
  },
  "1288467563": {
@@ -2236,12 +2300,10 @@
   "unverified": [
    "trim",
    "roof",
-   "eaves",
-   "base",
-   "porches",
-   "dormers",
-   "chimneys",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back",
+   "windows.front.1"
   ],
   "front": "e",
   "wall": [
@@ -2349,20 +2411,19 @@
     ],
     "2": [
      [
-      0.25,
-      "tall"
+      0.45,
+      "pair"
      ],
      [
-      0.72,
-      "pair"
+      0.83,
+      "sash"
      ]
     ],
     "attic": [
      [
       0.5,
-      "triple",
+      "pair",
       {
-       "w": 2.2,
        "h": 1.2
       }
      ]
@@ -2379,10 +2440,11 @@
   "unverified": [
    "trim",
    "door",
-   "eaves",
    "base",
-   "windows",
-   "porches"
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "front": "e",
   "wall": [
@@ -2424,15 +2486,11 @@
     ],
     "2": [
      [
-      0.2,
-      "sash"
+      0.32,
+      "pair"
      ],
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.8,
+      0.78,
       "sash"
      ]
     ],
@@ -2576,9 +2634,11 @@
   ],
   "porches": [
    {
-    "kind": "stoop",
+    "kind": "enclosed",
     "at": 0.75,
-    "wide": 1.8
+    "wide": 3.2,
+    "deep": 1.8,
+    "roof": "flat"
    }
   ],
   "src": [

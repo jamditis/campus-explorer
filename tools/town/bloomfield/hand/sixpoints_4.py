@@ -9,22 +9,25 @@ import math
 from pathlib import Path
 
 import build as kit
+import fronts
 import letters
 import looks
 from facade import Wall
+from shapely.affinity import translate as shift
 from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient as shapely_orient
 from shapely.ops import unary_union
 
 IDS = {"786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
        "1238417691", "1238417694", "1238417695", "1238417696", "1238417723", "786595793", "1238417692",  # noqa: E501
-       "1238417693", "1206976363"}  # fmt: skip
+       "1238417693", "1206976363", "1238417699", "1238417700"}  # fmt: skip
 TABLE = Path(__file__).parents[1] / "looks" / "-1_-2.json"
 CORNER, ALONG, IN = (
     (-53.92, -266.81),
     (-0.462, 0.887),
     (0.887, 0.462),
 )  # of 1238417688, on the avenue
+GABLE = (-65.85, -245.73), (-61.7, -253.25)  # the ends of the front of 1238417696
 
 
 def cut(b, x0, x1, y0, y1):
@@ -58,6 +61,7 @@ MATS = {
     "buff": looks.material("brick", "#c9b48c"),
     "tile": ("rooftile", "roof_3f5f9e", "#3f5f9e"),  # blue on the photographs of 2018
     "cream": looks.material("stucco", "#d8d2be"),
+    "ashlar": looks.material("stucco", "#d6cdb6"),
     "black": looks.paint("#2e2f31"),
     "blade": looks.paint("#2c3f7d", "metal"),
     "dark": looks.paint("#93704f"),
@@ -72,6 +76,20 @@ MATS = {
     # fmt: skip
     "cloth": looks.paint("#e9e7e0", "plaster"),
     "glass": ("glass", "window", "#2b3640"),
+    "sidebrick": looks.material("brick", "#5b3d36"),
+    "wellbrick": looks.material("brick", "#cdbd92"),
+    "yellow": looks.paint("#dcbf35", "metal"),
+    "rust": looks.paint("#4b2d2b", "metal"),
+    "wood": looks.paint("#5f5048"),
+    "maroon": looks.paint("#5e2831", "plaster"),
+    "bar": looks.paint("#2a2c2e", "metal"),
+    "bright": looks.material("stucco", "#eceee8"),
+    "hollow": looks.material("stucco", "#d3d6d1"),
+    "quoin": looks.paint("#b9b5a6"),
+    "wall": looks.material("stucco", "#d8b95a"),  # of 1238417700
+    "trim": looks.paint("#c9ab4e"),
+    "frame": looks.paint("#2b2b2b", "metal"),
+    "panel": looks.paint("#e9eae6", "metal"),
 }
 WAY = {"avenue": (-0.887, -0.462), "ne": (0.885, 0.466), "e": (0.997, -0.07), "s": (-0.316, -0.949)}
 
@@ -204,10 +222,10 @@ def segment(w, a, b, foot, top, out=0.03):
     ):
         w.m.poly(
             [w.at(s, z, out), w.at(t, y, out), w.at(t, top + 0.02, out), w.at(s, top + 0.02, out)],
-            w.mats["wall"],
+            w.mats["ashlar"],
         )
         w.m.poly(
-            [w.at(s, z, -0.1), w.at(t, y, -0.1), w.at(t, y, out), w.at(s, z, out)], w.mats["wall"]
+            [w.at(s, z, -0.1), w.at(t, y, -0.1), w.at(t, y, out), w.at(s, z, out)], w.mats["ashlar"]
         )
         w.m.poly(
             [
@@ -218,6 +236,33 @@ def segment(w, a, b, foot, top, out=0.03):
             ],
             w.mats["shade"],
         )
+
+
+def spandrel(w, c, half, foot, top, mat, out):
+    """The two corners of wall over a round arch as wide as 2 `half` whose crown is at `top`."""
+    for k in range(12):
+        t, u = (math.pi * q / 12 for q in (k, k + 1))
+        s0, s1 = c - half * math.cos(t), c - half * math.cos(u)
+        z0, z1 = (max(foot, top - half + half * math.sin(q)) for q in (t, u))
+        w.m.poly([w.at(s0, z0, out), w.at(s1, z1, out), w.at(s1, top, out), w.at(s0, top, out)],
+                 w.mats[mat])  # fmt: skip
+
+
+def arch_ring(w, c, half, wide, foot, top, mat, out, back=0.0):
+    """A moulding round an arch, `wide` metres broad outside the opening of 2 `half`; its crown
+    (of the opening) at `top`, its two legs down to `foot`."""
+    n, spring = 12, top - half
+    at = lambda r, k: (  # noqa: E731
+        c - r * math.cos(math.pi * k / n),
+        spring + r * math.sin(math.pi * k / n),
+    )
+    for k in range(n):
+        a, b, d, e = at(half, k), at(half, k + 1), at(half + wide, k + 1), at(half + wide, k)
+        w.m.poly([w.at(*q, out) for q in (a, b, d, e)], w.mats[mat])
+        w.m.poly([w.at(*e, out), w.at(*d, out), w.at(*d, back), w.at(*e, back)], w.mats[mat])
+        w.m.poly([w.at(*b, out), w.at(*a, out), w.at(*a, back), w.at(*b, back)], w.mats[mat])
+    for s in (c - half - wide, c + half):
+        w.slab(s, s + wide, foot, spring, out, mat, back=back)
 
 
 def blocks(w, s, way, z0, z1, mat, high=0.36, long=0.62, short=0.38):
@@ -231,20 +276,46 @@ def blocks(w, s, way, z0, z1, mat, high=0.36, long=0.62, short=0.38):
 
 def pent_front(w, z):  # 786595793, after photographs of July 2018
     n = w.len
+    a, b, c = n * 0.345, n * 0.655, n * 0.5  # the middle bay is of carved stone, down to the walk
+    for half, z0, z1, foot, top in (
+        (0.95, 0.0, 3.9, 0.05, 3.15),
+        (0.85, 3.9, 7.95, 4.55, 7.5),
+    ):
+        w.flat(a, c - half, z + z0, z + z1, "stone", 0.03)
+        w.flat(c + half, b, z + z0, z + z1, "stone", 0.03)
+        w.flat(c - half, c + half, z + z0, z + foot, "stone", 0.03)
+        w.flat(c - half, c + half, z + top, z + z1, "stone", 0.03)
+        spandrel(w, c, half, z + foot, z + top, "stone", 0.03)
+        arch_ring(w, c, half, 0.16, z + foot, z + top, "stone", 0.1)
+    spring = z + 6.65  # the glass of the tall window over the door, laid on the wall
+    w.flat(c - 0.85, c + 0.85, z + 4.55, spring, "glass", 0.02)
+    arc = [math.pi * k / 12 for k in range(13)]
+    w.m.poly([w.at(c + 0.85 * math.cos(t), spring + 0.85 * math.sin(t), 0.02) for t in arc],
+             w.mats["glass"])  # fmt: skip
+    w.flat(c - 0.035, c + 0.035, z + 4.55, z + 7.5, "bar", 0.027)
+    w.flat(c - 0.85, c + 0.85, spring - 0.035, spring + 0.035, "bar", 0.027)
     bays = [n * k for k in (0.19, 0.5, 0.81)]
     for s in (bays[0], bays[2]):
         pent(w, s - 1.65, s + 1.65, z + 6.5, z + 7.1, 0.75)
         cartouche(w, s, z + 8.0, 0.5)
         cartouche(w, s, z + 3.75, 0.7)
-    pent(w, bays[1] - 1.5, bays[1] + 1.5, z + 8.1, z + 8.7, 0.6)
-    cartouche(w, bays[1], z + 9.35, 0.7)
+    pent(w, bays[1] - 1.5, bays[1] + 1.5, z + 8.6, z + 9.2, 0.6)
+    cartouche(w, bays[1], z + 9.9, 0.7)
     for k in (0.012, 0.345, 0.655, 0.988):  # brick piers with stone feet and heads
         s = min(max(n * k, 0.24), n - 0.24)
-        w.slab(s - 0.24, s + 0.24, z + 3.95, z + 7.95, 0.12, "buff")
+        middle = 0.3 < k < 0.7
+        w.slab(s - 0.24, s + 0.24, z + (0 if middle else 3.95), z + 7.95, 0.12,
+               "stone" if middle else "buff")  # fmt: skip
         w.slab(s - 0.3, s + 0.3, z + 3.8, z + 4.1, 0.17, "stone")
         disc(w, s, z + 5.4, 0.16, 0.34, 0.17, "stone", 8, back=0.1)
     for a, b in ((0, bays[0] - 0.9), (bays[0] + 0.9, bays[2] - 0.9), (bays[2] + 0.9, n)):
         w.slab(a, b, z + 3.7, z + 3.86, 0.1, "stone")
+    a, b = n * 0.37, n * 0.63  # the balustrade under the tall arched window in the middle
+    for z0, z1 in ((3.9, 4.02), (4.42, 4.54)):
+        w.slab(a, b, z + z0, z + z1, 0.13, "stone")
+    for k in range(13):
+        s = a + (b - a) * (k + 0.5) / 13
+        w.slab(s - 0.05, s + 0.05, z + 4.02, z + 4.42, 0.1, "stone")
     for k, up in ((0.03, 8.2), (0.335, 8.95), (0.665, 8.95), (0.97, 8.2)):
         urn(w, n * k, z + up)
     # the upright sign on its steel frame, without its words
@@ -271,10 +342,16 @@ def black_front(w, z):  # 1238417685: a stepped parapet under pieces of black co
 
 
 def stone_front(w, z):  # 786595792: fluted Corinthian pilasters over segmental shop openings
-    for a, b in ((0.15, 5.0), (5.0, 9.6), (11.3, 15.9), (15.9, 20.75)):
+    for a, b in ((0.15, 5.3), (5.3, 10.45), (10.45, 15.6), (15.6, 20.75)):
         segment(w, a + 0.45, b - 0.45, z + 2.85, z + 3.45)
-        cartouche(w, (a + b) / 2, z + 7.62, 0.55)
-    for s in (0.35, 5.0, 9.6, 11.3, 15.9, 20.55):
+        c = (a + b) / 2  # over the window: its lintel, a blind arch with carved work, two discs
+        w.slab(c - 1.6, c + 1.6, z + 6.78, z + 6.95, 0.14, "stone")
+        arch_ring(w, c, 0.85, 0.15, z + 6.95, z + 7.92, "stone", 0.1)
+        cartouche(w, c, z + 7.4, 0.55)
+        for s in (c - 1.5, c + 1.5):
+            disc(w, s, z + 7.6, 0.2, 0.2, 0.08, "stone", 12)
+            disc(w, s, z + 7.6, 0.11, 0.11, 0.09, "shade", 10, back=0.08)
+    for s in (0.35, 5.3, 10.45, 15.6, 20.55, w.len - 0.3):
         column(w, s, z + 4.6, z + 8.1, 0.5, "corinthian")
     w.slab(0, w.len, z + 8.1, z + 8.26, 0.3, "stone")
 
@@ -405,14 +482,148 @@ def dated_front(w, z):  # 1206976363: the stone with the year, the scallops of t
         w.m.poly([w.at(*q, 0.995) for q in half], w.mats["cloth"])
 
 
-def attic_front(w, z):  # 1238417696: the one small window in its stepped gable
-    s = w.len / 2
-    w.flat(s - 0.5, s + 0.5, z + 8.15, z + 9.45, "stone", 0.05)
-    w.flat(s - 0.4, s + 0.4, z + 8.25, z + 9.35, "glass", 0.07)
-    w.flat(s - 0.4, s + 0.4, z + 8.77, z + 8.83, "stone", 0.09)
+def pane(w, s, z0, z1, wide=0.95):
+    """A sash window laid on a wall: pale frame, glass, the bar in the middle, a dark sill."""
+    h, mid = wide / 2, (z0 + z1) / 2
+    w.flat(s - h, s + h, z0, z1, "pale", 0.03)
+    w.flat(s - h + 0.08, s + h - 0.08, z0 + 0.08, z1 - 0.08, "glass", 0.04)
+    w.flat(s - h, s + h, mid - 0.03, mid + 0.03, "pale", 0.05)
+    w.slab(s - h - 0.06, s + h + 0.06, z0 - 0.12, z0, 0.08, "shade")
 
 
-DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
+def tax_front(w, z):  # 1238417686: the door in a round arch, a closed white panel over it, 2018
+    c, half, top = w.len * 0.82, 0.72, z + 3.3
+    w.flat(c - half, c + half, z + 2.35, top - half, "hollow", 0.015)
+    arc = [math.pi * k / 12 for k in range(13)]
+    w.m.poly([w.at(c + half * math.cos(t), top - half + half * math.sin(t), 0.015) for t in arc],
+             w.mats["hollow"])  # fmt: skip
+    w.slab(c - half, c + half, z + 2.35, z + 2.45, 0.06, "bright")
+    arch_ring(w, c, half, 0.24, z, top, "bright", 0.14)
+
+
+def quoins(m, z):
+    """The pale toothed stones at the street edge of the brick side of 1238417686, over the low
+    red shop (photographs of August 2018)."""
+    w = Wall(m, (-44.24, -276.41), (-48.21, -278.56), MATS)
+    blocks(w, w.len, -1, z + 0.9, z + 9.4, "quoin", 0.45, 0.6, 0.3)
+
+
+def attic_front(w, z):  # 1238417696: the one window in its stepped gable, as large as those below
+    pane(w, w.len / 2, z + 7.75, z + 9.3, 0.85)
+
+
+def brick_ends(m, z):
+    """The brick front of 1238417696 goes round both corners; then come a white corner board and
+    the siding (photographs of July and August 2018)."""
+    (a, b), far, up = GABLE, 2.3, 7.0
+    back = lambda q: (q[0] + IN[0] * far, q[1] + IN[1] * far)  # noqa: E731
+    for w, end in ((Wall(m, b, back(b), MATS), far), (Wall(m, back(a), a, MATS), 0.0)):
+        w.flat(0, far, z, z + up, "sidebrick", 0.02)
+        s = 0.0 if end else far - 0.35  # the gable itself stands higher than the eaves
+        w.flat(s, s + 0.35, z + up, z + 8.2, "sidebrick", 0.02)
+        w.slab(end - 0.08, end + 0.08, z, z + up, 0.05, "pale")
+
+
+def west_side(m, z):
+    """The west side and the back of 1238417723 after a photograph of July 2018: windows of the
+    stairs between the floors, a light well of cream brick, an awning over the side door, wooden
+    porches at the back. UNVERIFIED: how wide the porches are."""
+    a, b = (-148.27, -305.99), (-155.75, -325.64)
+    w = Wall(m, (-152.21, -314.87), b, MATS)
+    for z0 in (3.6, 6.5):
+        pane(w, 5.3, z + z0, z + z0 + 1.45)
+    w = Wall(m, (-149.56, -310.89), (-150.99, -315.26), MATS)
+    w.flat(0, w.len, z + 4.9, z + 11.6, "wellbrick", 0.02)
+    for z0 in (5.25, 8.3):
+        pane(w, 0.75, z + z0 + 0.5, z + z0 + 1.55, 0.6)
+        pane(w, 1.95, z + z0, z + z0 + 1.6)
+        pane(w, 3.9, z + z0, z + z0 + 1.6)
+    for s0, way in (((-150.46, -310.6), 1), ((-152.21, -314.87), -1)):  # its toothed edges
+        q = Wall(m, *((a, s0) if way > 0 else (s0, b)), MATS)
+        s = q.len if way > 0 else 0.0
+        blocks(q, s, -way, z + 5.0, z + 11.5, "wellbrick", 0.45, 0.3, 0.16)
+    w = Wall(m, a, (-150.46, -310.6), MATS)
+    w.flat(2.7, 3.2, z + 10.7, z + 11.5, "pale", 0.03)
+    for k in range(6):
+        w.flat(2.74, 3.16, z + 10.76 + 0.12 * k, z + 10.8 + 0.12 * k, "shade", 0.04)
+    w = Wall(m, (-150.46, -310.6), (-152.21, -314.87), MATS)  # the side door and its awning
+    s0, s1, z0, z1, o = 0.4, 4.2, z + 2.45, z + 3.55, 1.0
+    w.flat(1.6, 2.7, z, z + 2.2, "iron", 0.03)
+    w.m.poly([w.at(s0, z0, o), w.at(s1, z0, o), w.at(s1, z1, 0), w.at(s0, z1, 0)], w.mats["maroon"])
+    for s, turn in ((s0, 1), (s1, -1)):
+        side = [w.at(s, z0, 0), w.at(s, z0, o), w.at(s, z1, 0)]
+        w.m.poly(side[::turn], w.mats["maroon"])
+        w.m.poly(side[::-turn], w.mats["maroon"])
+    w = Wall(m, (-139.71, -308.8), a, MATS)
+    s0, s1, o = w.len - 4.6, w.len, 1.6
+    for z0, z1 in ((5.0, 5.2), (7.75, 7.95), (10.7, 11.6)):
+        w.slab(s0, s1, z + z0, z + z1, o, "wood")
+    for s in (s0, (s0 + s1) / 2, s1 - 0.12):
+        w.slab(s, s + 0.12, z + 5.2, z + 10.7, o, "wood", back=o - 0.12)
+    for up in (5.2, 7.95):
+        w.slab(s0, s1, z + up + 0.95, z + up + 1.03, o, "wood", back=o - 0.08)
+        for k in range(24):
+            s = s0 + (s1 - s0) * (k + 0.5) / 24
+            w.flat(s - 0.03, s + 0.03, z + up, z + up + 0.95, "wood", o - 0.04)
+
+
+def upright_sign(m, z):
+    """The yellow sign on its post at the left end of 1238417687 (2018; a yellow sign stood there
+    in October 2026 too), without its words."""
+    w = Wall(m, (-53.18, -267.79), (-48.6, -277.09), MATS)
+    s = 0.7
+    w.slab(s - 0.07, s + 0.07, z + 0.1, z + 7.2, 1.05, "rust", back=0.91)
+    w.slab(s - 0.05, s + 0.05, z + 7.05, z + 7.15, 2.1, "rust", back=0.0)
+    w.slab(s - 0.12, s + 0.12, z + 4.45, z + 6.95, 2.05, "rust", back=1.15)
+    w.slab(s - 0.14, s + 0.14, z + 4.53, z + 6.87, 1.98, "yellow", back=1.22)
+
+
+def buffet(m, z, top):
+    """The two sides of 1238417700 at its front corners: the steps of the parapet on the northwest
+    side (the kit would put an end of them on every piece of that long side) and the sign panels,
+    without words (photographs of July and August 2018). UNVERIFIED: the panels' measures."""
+    a, b = (-105.2, -175.67), (-99.34, -186.36)
+    w, v = Wall(m, (-91.47, -168.41), a, MATS), Wall(m, b, (-59.96, -165.66), MATS)
+    for back, front, high in ((4.6, 2.3, 0.3), (2.3, 0.0, 0.6)):
+        line = [(1 - back / w.len, high), (1 - front / w.len, high)]
+        fronts.gable(w, {"line": line}, 0, w.len, top)
+    for q, s0 in ((w, w.len - 1.65), (v, -0.45)):  # they reach over the end of the yellow band
+        q.slab(s0, s0 + 2.1, z + 2.55, z + 4.4, 0.12, "frame")
+        q.slab(s0 + 0.09, s0 + 2.01, z + 2.64, z + 4.31, 0.16, "panel", back=0.12)
+
+
+def billboard(m, z):
+    """The double billboard across the roof of 1238417699, seen in July and August 2018: one face to
+    the northwest, one to the southeast, left plain. UNVERIFIED: its place on the roof and all its
+    measures; whether it still stands."""
+    front = Wall(m, (-90.57, -199.86), (-83.91, -212.01), MATS)
+    spot = lambda s, deep: front.at(s, 0, -deep)[:2]  # noqa: E731
+    roof, z0, z1 = z + 6.8, z + 9.4, z + 13.1
+    for near, far, flip in ((6.3, 4.9, False), (7.6, 9.0, True)):
+        ends = spot(far, 8.9), spot(near, 1.7)
+        w = Wall(m, *(ends[::-1] if flip else ends), MATS)
+        n = w.len
+        w.slab(0, n, z0, z1, 0.0, "frame", back=-0.15)
+        m.poly([w.at(n, z0, -0.15), w.at(0, z0, -0.15), w.at(0, z1, -0.15), w.at(n, z1, -0.15)],
+               MATS["frame"])  # fmt: skip
+        w.flat(0.12, n - 0.12, z0 + 0.12, z1 - 0.12, "panel", 0.01)
+        w.slab(0, n, z0 - 0.3, z0 - 0.22, 0.6, "iron", back=-0.3)  # the walk before the board
+        for k in range(4):
+            s = 0.5 + (n - 1.0) * k / 3
+            w.slab(s - 0.07, s + 0.07, roof, z1 - 0.2, -0.17, "iron", back=-0.31)
+            m.poly([w.at(s + 0.07, roof, -0.31), w.at(s - 0.07, roof, -0.31),
+                    w.at(s - 0.07, z1 - 0.2, -0.31), w.at(s + 0.07, z1 - 0.2, -0.31)],
+                   MATS["iron"])  # fmt: skip
+            t = s + (n - 1.0) / 3
+            if k < 3:  # the crossed struts under the board
+                for p, q in ((s, t), (t, s)):
+                    bar = [w.at(p, roof, -0.2), w.at(p, roof + 0.12, -0.2),
+                           w.at(q, z0 - 0.3, -0.2), w.at(q, z0 - 0.42, -0.2)]  # fmt: skip
+                    m.poly(bar, MATS["iron"])
+                    m.poly(bar[::-1], MATS["iron"])
+
+
+DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "1238417686": ("avenue", tax_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
 diaper_front),
          "1238417695": ("e", stepped_front), "1238417690": ("e", block_front),
          "1238417692": ("e", balcony_front), "1238417693": ("e", disc_front),
@@ -431,16 +642,26 @@ def bodies(b):
         return {k: [(house, 9.9)], k + "/alley": [(alley, 3.8)], k + "/rear": [(rest, 4.1)]}
     if k == "1238417696":
         front = Polygon([(-70, -243), (-58, -262), (-44, -252), (-56, -233)]).intersection(whole)
-        return {k: [(front, 8.2)], k + "/rear": [(largest(whole - front), 4.15)]}
+        a, b = ((q[0] + IN[0], q[1] + IN[1]) for q in GABLE)
+        u = [(a[k] - b[k]) * 2 for k in (0, 1)]  # the stepped gable, a slab before the house
+        slab = Polygon([(a[0] + u[0], a[1] + u[1]), (b[0] - u[0], b[1] - u[1]),
+                        (b[0] - u[0] - IN[0] * 3, b[1] - u[1] - IN[1] * 3),
+                        (a[0] + u[0] - IN[0] * 3, a[1] + u[1] - IN[1] * 3)]) & front  # fmt: skip
+        slim = tuple(-0.65 * v for v in IN)  # the gap behind it has room for the shop's deep door
+        house, slab = largest(front - slab), largest(slab & shift(slab, *slim))
+        return {k: [(slab, 8.2)], k + "/house": [(house, 7.0)],
+                k + "/rear": [(largest(whole - front), 4.15)]}  # fmt: skip
     if k == "1238417695":
         return {k: [(whole, 3.9), (cut(b, 15.5, 60, -5, 20), 10.3)]}
     if k == "1238417723":
         up = unary_union([Polygon(r).buffer(0.05, join_style="mitre") for r, _ in b["body"][1:]])
-        return {k: [(whole, 4.9), (up.buffer(-0.05, join_style="mitre").intersection(whole), 11.9)]}
-    if k == "1238417688":
-        house = Polygon([spot(0, 0), spot(6.3, 0), spot(6.3, 11.5), spot(0, 11.5)]).intersection(
-            whole
+        well = Polygon(
+            [(-150.46, -310.6), (-152.21, -314.87), (-150.99, -315.26), (-149.56, -310.89)]
         )
+        low = largest(unary_union([whole, well.buffer(0.01, join_style="mitre")]))
+        return {k: [(low, 4.9), (up.buffer(-0.05, join_style="mitre").intersection(whole), 11.9)]}
+    if k == "1238417688":
+        house = Polygon([spot(1, 0.3), spot(7, 0.3), spot(7, 12.2), spot(1, 12.2)]) & whole
         return {k: [(whole, 3.76), (house, 4.8)]}
     if k == "1238417686":
         west = Polygon([(-70, -300), (-36, -300), (-36, -250), (-70, -250)])
@@ -464,7 +685,7 @@ def bodies(b):
             ]
         )
         return {k: [(whole, 4.4), (largest(whole - hole), 8.2)]}
-    if k in ("1238417693", "1206976363"):
+    if k in ("1238417693", "1206976363", "1238417699"):
         return {k: [(Polygon(r), t - b["low"]) for r, t in b["body"]]}
     if k == "1238417685":
         return {k: [(whole, 5.0)]}
@@ -487,37 +708,54 @@ def rows(p):
 
 
 def ridge(m, low):
-    """The brown roof of the house over the shops of 1238417688, its slope to the avenue."""
+    """The brown roof of the house over the shops of 1238417688: its ridge runs back from the
+    avenue, a gable of pale siding with white boards looks to the street (photographs of 2018)."""
     z0, z1, o = low + 4.8, low + 7.75, 0.35
-    a, b, c, d = spot(-o, -o), spot(6.3 + o, -o), spot(6.3 + o, 11.5 + o), spot(-o, 11.5 + o)
-    r0, r1 = spot(-o, 5.75), spot(6.3 + o, 5.75)
+    s0, s1, mid, t0, t1 = 1.0, 7.0, 4.0, 0.3, 12.2
+    slope = (z1 - z0) / (mid - s0 + o)
     brown, wall = ("shingle", "roof_7a5a48", "#7a5a48"), looks.material("siding", "#e6dfc9")
-    for face, mat in (((b, a, r0, r1), brown), ((d, c, r1, r0), brown)):
-        m.poly([(*q, z0 if q not in (r0, r1) else z1) for q in face], mat)
-        m.poly([(*q, (z0 if q not in (r0, r1) else z1) - 0.05) for q in face[::-1]], mat)
-    for t in (0, 6.3):  # the gables, seen from both sides over the low roofs
-        gable = [(*spot(t, 0), z0 - 0.05), (*spot(t, 11.5), z0 - 0.05), (*spot(t, 5.75), z1 - 0.12)]
-        m.poly(gable, wall)
-        m.poly(gable[::-1], wall)
-    e0, e1 = spot(-o, -o), spot(6.3 + o, -o)
-    m.poly(
-        [(*e1, z0 - 0.2), (*e0, z0 - 0.2), (*e0, z0 + 0.02), (*e1, z0 + 0.02)],
-        looks.paint("#e8e5da"),
-    )
+    white = looks.paint("#e8e5da")
+
+    def both(ring, mat):
+        m.poly(ring, mat)
+        m.poly(ring[::-1], mat)
+
+    for e in (s0 - o, s1 + o):  # the slopes and the boards along their eaves
+        a, b, c, d = spot(e, t0 - o), spot(e, t1 + o), spot(mid, t1 + o), spot(mid, t0 - o)
+        both([(*a, z0), (*b, z0), (*c, z1), (*d, z1)], brown)
+        both([(*a, z0 - 0.04), (*b, z0 - 0.04), (*c, z1 - 0.04), (*d, z1 - 0.04)], white)
+        both([(*a, z0 - 0.2), (*b, z0 - 0.2), (*b, z0 + 0.01), (*a, z0 + 0.01)], white)
+        for t in (t0 - o - 0.02, t1 + o + 0.02):  # the boards up the gables
+            a, d = spot(e, t), spot(mid, t)
+            both([(*a, z0 - 0.25), (*d, z1 - 0.25), (*d, z1 + 0.03), (*a, z0 + 0.03)], white)
+    f0, f1, foot = s0 - 0.03, s1 + 0.03, low + 3.72
+    edge = z0 + slope * o - 0.07  # where the roof meets the wall
+    for t in (t0 - 0.03, t1 + 0.03):
+        p, q, r = spot(f0, t), spot(f1, t), spot(mid, t)
+        both([(*p, foot), (*q, foot), (*q, edge), (*r, z1 - 0.07), (*p, edge)], wall)
+    for f in (f0, f1):
+        p, q = spot(f, t0 - 0.03), spot(f, t1 + 0.03)
+        both([(*p, foot), (*q, foot), (*q, edge), (*p, edge)], wall)
 
 
 def grey_roof(m, low):
-    """The sloping grey roof behind the stepped gable of 1238417696 (photographs of 2018)."""
-    a, b = (-65.85, -245.73), (-61.7, -253.25)  # the front's ends
+    """The steep grey roof behind the stepped gable of 1238417696, its white eaves about a metre
+    under the lowest step (photographs of 2018)."""
+    a, b = GABLE
     back = lambda q, t: (q[0] + IN[0] * t, q[1] + IN[1] * t)  # noqa: E731
     mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-    z0, z1, grey = low + 8.15, low + 9.9, ("shingle", "roof_8f9594", "#8f9594")
+    z0, z1, grey = low + 7.0, low + 9.4, ("shingle", "roof_8f9594", "#8f9594")
     out = lambda q, k: (q[0] + (q[0] - mid[0]) * k, q[1] + (q[1] - mid[1]) * k)  # noqa: E731
     for q in (a, b):
-        face = [(*back(out(q, 0.06), t), z0) for t in (0.3, 13.9)]
-        face += [(*back(mid, t), z1) for t in (13.9, 0.3)]
-        m.poly(face, grey)
-        m.poly(face[::-1], grey)
+        e = out(q, 0.04)
+        face = [(*back(e, t), z0) for t in (0.35, 13.9)]
+        face += [(*back(mid, t), z1) for t in (13.9, 0.35)]
+        board = [(*back(e, t), z) for t, z in
+                 ((0.35, z0 - 0.18), (13.9, z0 - 0.18), (13.9, z0 + 0.01),
+                  (0.35, z0 + 0.01))]  # fmt: skip
+        for ring, mat in ((face, grey), (board, looks.paint("#e8e8e4"))):
+            m.poly(ring, mat)
+            m.poly(ring[::-1], mat)
     end = [(*back(a, 13.8), z0), (*back(b, 13.8), z0), (*back(mid, 13.8), z1)]
     m.poly(end, looks.material("siding", "#d9dad2"))
     m.poly(end[::-1], looks.material("siding", "#d9dad2"))
@@ -554,13 +792,48 @@ def build(m, p):
         if key == "1238417696":
             with m.inferred():
                 grey_roof(m, b["low"])
+                brick_ends(m, b["low"])
+        if key == "1238417686":
+            with m.inferred():
+                quoins(m, b["low"])
+        if key == "1238417700":
+            with m.inferred():
+                buffet(m, b["low"], b["body"][0][1])
+        if key == "1238417699":
+            with m.inferred():
+                billboard(m, b["low"])
+        if key == "1238417723":
+            with m.inferred():
+                west_side(m, b["low"])
+        if key == "786595792":  # its cream front goes round the corner beside the shop
+            low = b["low"]
+            step = (-85.17, -263.19), (-85.61, -263.43)
+            side = (-86.78, -261.22), (-88.9, -262.35)
+            for q, r in (step, side):
+                w = Wall(m, q, r, MATS)
+                w.slab(-0.005, w.len + 0.6, low, low + 9.6, 0.012, "ashlar")
         if key == "1238417688":
             with m.inferred():
                 ridge(m, b["low"])
+    for b in p.d["buildings"]:
+        if b["id"] == "1238417687":
+            with m.inferred():
+                upright_sign(m, b["low"])
 
 
 # looks of the second parts
 MORE = {
+    "1238417696/house": {
+        "unverified": ["levels", "back"],
+        "src": ["https://www.mapillary.com/app/?pKey=772466053411140"],
+        "wall": ["siding", "#dcdccf"],
+        "roof": "#8f9594",
+        "trim": "#e8e8e4",
+        "floors": 2,
+        "parapet": 0.05,
+        "cornices": [{"kind": "none"}],
+        "windows": {"front": [], "left": [], "right": [], "back": 2},
+    },
     "786595793/rear": {
         "front": 62,
         "unverified": ["roof", "windows"],

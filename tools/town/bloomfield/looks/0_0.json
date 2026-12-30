@@ -618,24 +618,19 @@
  },
  "1289161159": {
   "unverified": [
-   "trim",
    "door",
-   "shutters",
-   "chimneys",
    "panes",
-   "porches",
-   "windows",
-   "wall"
+   "windows"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#dfe0da"
+   "#85766a"
   ],
-  "trim": "#f3f2ec",
-  "shutters": "#33424d",
+  "trim": "#ecebe6",
+  "shutters": "#24403c",
   "door": "#5a2b26",
-  "roof": "#3c4146",
+  "roof": "#55565a",
   "panes": [
    3,
    2,
@@ -645,9 +640,9 @@
   "dormers": [],
   "chimneys": [
    [
-    7.0,
-    0.8,
-    9.9
+    4.0,
+    5.5,
+    10.3
    ]
   ],
   "parts": [
@@ -714,7 +709,17 @@
      ],
      [
       0.86,
-      "sash"
+      "triple",
+      {
+       "w": 2.4,
+       "panes": [
+        2,
+        2,
+        2,
+        2
+       ],
+       "shutters": false
+      }
      ]
     ],
     "2": [
@@ -816,7 +821,8 @@
    }
   ],
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Home_on_Park_Place.jpg"
   ]
  },
  "1202455754": {

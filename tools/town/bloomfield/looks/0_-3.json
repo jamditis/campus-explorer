@@ -2,26 +2,26 @@
  "1238387530": {
   "src": [
    "NJDEP survey",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://firstbaptistbloomfield.org/"
   ],
   "unverified": [
-   "roof",
-   "frame",
-   "number, size and tracery of the lancets",
-   "places of the wing's windows",
-   "base"
+   "the wing's windows",
+   "the back",
+   "colours of the glass",
+   "sizes of the openings"
   ],
   "wall": [
-   "fieldstone",
-   "#a09582"
+   "limestone",
+   "#a69c90"
   ],
-  "trim": "#cdbb98",
-  "door": "#8c2323",
-  "roof": "#6d6f75",
+  "trim": "#c2b4a7",
+  "door": "#a0564f",
+  "roof": "#5f6268",
   "frame": "#4a4038",
   "base": [
-   "fieldstone",
-   "#857b6d"
+   "limestone",
+   "#93897d"
   ]
  },
  "1238387535": {
@@ -76,7 +76,7 @@
    ],
    [
     18,
-    30.5,
+    27,
     12.5,
     16.2,
     "flat",
@@ -95,7 +95,7 @@
   ],
   "base": [
    "stucco",
-   "#2f3134"
+   "#dfe2e2"
   ],
   "door": "#232427",
   "windows": {
@@ -149,18 +149,14 @@
    "roof",
    "back",
    "left",
-   "windows",
-   "base"
+   "the right side's doors",
+   "the right side's upper openings"
   ],
   "frame": "#3a3d40",
   "walls": {
    "right.1": [
     "stucco",
-    "#2f3134"
-   ],
-   "front.1": [
-    "stucco",
-    "#2f3134"
+    "#6e6a64"
    ]
   },
   "shops": [
@@ -176,20 +172,21 @@
     "frame": "#232427",
     "wall": [
      "stucco",
-     "#2f3134"
+     "#dfe2e2"
     ],
     "awning": {
      "kind": "round",
      "color": "#1d1e20",
      "high": 1.0,
-     "deep": 1.6
+     "deep": 2.3
     }
    }
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=985323998872730",
    "https://www.mapillary.com/app/?pKey=289147139550381",
-   "https://www.mapillary.com/app/?pKey=293407785708397"
+   "https://www.mapillary.com/app/?pKey=293407785708397",
+   "https://www.mapillary.com/app/?pKey=273297157873918"
   ]
  },
  "s57_-340": {
@@ -1043,142 +1040,65 @@
  },
  "786603396": {
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://www.mapillary.com/app/?pKey=485309759387579"
   ],
   "unverified": [
-   "trim",
    "roof",
-   "shops",
-   "base",
    "door",
-   "frame",
-   "the front's windows",
-   "pilasters",
-   "cornices",
-   "bands"
+   "the shop front's division",
+   "back"
   ],
   "wall": [
    "brick",
    "#b3956f"
   ],
-  "trim": "#d6cbb3",
+  "trim": "#a3a29a",
   "sill": "#d6cbb3",
   "front": "w",
   "floors": 3,
   "base_high": 4.7,
   "roof": "#d7d7d7",
   "parapet": 0.8,
-  "heads": "stone",
+  "heads": "none",
   "panes": [
    1,
    1,
    1,
    1
   ],
-  "door": "#3a2d24",
-  "frame": "#3a3430",
+  "door": "#2a2c2e",
+  "frame": "#5f7f78",
   "walls": {
-   "front.1": [
-    "limestone",
-    "#d0c6b0"
+   "front": [
+    "concrete",
+    "#93938c"
    ]
   },
   "windows": {
    "front": {
-    "1": [
-     [
-      0.12,
-      "picture",
-      {
-       "w": 2.3,
-       "h": 3.0,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.3,
-      "picture",
-      {
-       "w": 2.3,
-       "h": 3.0,
-       "sill": 0.8
-      }
-     ],
+    "1": [],
+    "2": [
      [
       0.5,
-      "double",
+      "ribbon",
       {
-       "w": 2.0,
-       "h": 3.0,
-       "light": 0.6
-      }
-     ],
-     [
-      0.7,
-      "picture",
-      {
-       "w": 2.3,
-       "h": 3.0,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.88,
-      "picture",
-      {
-       "w": 2.3,
-       "h": 3.0,
-       "sill": 0.8
+       "w": 12.9,
+       "h": 2.94,
+       "sill": 0.0,
+       "leaves": 9
       }
      ]
     ],
-    "+": [
+    "3": [
      [
-      0.12,
-      "tall",
+      0.5,
+      "ribbon",
       {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.3,
-      "tall",
-      {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.44,
-      "tall",
-      {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.56,
-      "tall",
-      {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.7,
-      "tall",
-      {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.88,
-      "tall",
-      {
-       "h": 2.1,
-       "w": 1.1
+       "w": 12.9,
+       "h": 2.94,
+       "sill": 0.0,
+       "leaves": 9
       }
      ]
     ]
@@ -1195,48 +1115,44 @@
     "+": 4
    }
   },
-  "bands": [
-   {
-    "floor": 2,
-    "color": "#d6cbb3",
-    "high": 0.45,
-    "sides": [
-     "front"
-    ]
-   }
-  ],
-  "pilasters": [
-   {
-    "at": [
-     0.02,
-     0.21,
-     0.39,
-     0.61,
-     0.79,
-     0.98
-    ],
-    "wide": 0.5,
-    "from": 4.9,
-    "to": 12.0
-   }
-  ],
+  "bands": [],
+  "pilasters": [],
   "cornices": [
    {
-    "kind": "dentil",
-    "color": "#d6cbb3",
-    "high": 0.9,
-    "deep": 0.5,
-    "sides": [
-     "front"
-    ]
-   },
-   {
     "kind": "cap",
+    "color": "#93938c",
     "sides": [
+     "front",
      "left",
      "back",
      "right"
     ]
+   }
+  ],
+  "levels": [
+   0,
+   4.5,
+   7.6
+  ],
+  "shops": [
+   {
+    "from": 0.14,
+    "to": 0.86,
+    "doors": [
+     0.5
+    ],
+    "head": 2.85,
+    "sill": 0.2,
+    "pane": 1.8,
+    "frame": "#2a2c2e",
+    "wall": [
+     "metal",
+     "#2f3235"
+    ],
+    "sign": {
+     "color": "#2f3235",
+     "high": 1.3
+    }
    }
   ]
  },
@@ -1815,9 +1731,9 @@
    "https://www.mapillary.com/app/?pKey=2280571868742602"
   ],
   "unverified": [
-   "trim",
    "roof",
-   "back"
+   "back",
+   "the number of front windows"
   ],
   "wall": [
    "siding",
@@ -1848,7 +1764,56 @@
   "windows": {
    "front": {
     "1": [],
-    "2": "4 sash"
+    "2": [
+     [
+      0.08,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ],
+     [
+      0.25,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ],
+     [
+      0.42,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ],
+     [
+      0.59,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ],
+     [
+      0.76,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ],
+     [
+      0.93,
+      "sash",
+      {
+       "w": 0.75,
+       "h": 1.6
+      }
+     ]
+    ]
    },
    "left": {
     "1": [
@@ -1956,17 +1921,18 @@
   ],
   "unverified": [
    "roof",
-   "back"
+   "back",
+   "how far back the high front goes"
   ],
   "bands": [
    {
-    "z": 3.35,
+    "z": 4.45,
     "color": "#33558f",
     "high": 0.28,
     "out": 0.12
    },
    {
-    "z": 6.35,
+    "z": 9.4,
     "color": "#33558f",
     "high": 0.28,
     "out": 0.12
@@ -1980,8 +1946,8 @@
     ],
     "wide": 0.3,
     "out": 0.12,
-    "from": 3.35,
-    "to": 6.62,
+    "from": 4.45,
+    "to": 9.68,
     "wall": [
      "metal",
      "#33558f"
@@ -1992,12 +1958,22 @@
    "https://www.mapillary.com/app/?pKey=963811774365846",
    "https://www.mapillary.com/app/?pKey=1673372689717709",
    "https://www.mapillary.com/app/?pKey=234056405186052"
-  ]
+  ],
+  "walls": {
+   "front": [
+    "metal",
+    "#dfe1dc"
+   ],
+   "front.1": [
+    "brick",
+    "#e4e5df"
+   ]
+  }
  },
  "1238387532": {
   "wall": [
-   "brick",
-   "#9d6a52"
+   "stucco",
+   "#cbb9b3"
   ],
   "trim": "#ddd8cb",
   "front": "n",
@@ -2007,36 +1983,40 @@
   "shops": [
    {
     "from": 0.03,
-    "to": 0.97,
-    "sign": {
-     "color": "#4a3f36",
-     "high": 0.7
-    },
-    "doors": [
-     0.45
-    ],
-    "stairs": [
-     0.93
-    ],
-    "recess": 0.8,
-    "head": 2.7,
-    "awning": {
-     "kind": "slope",
-     "color": "#5b4a3a"
-    }
+    "to": 0.69,
+    "doors": [],
+    "sill": 0.9,
+    "head": 2.6,
+    "pane": 1.6,
+    "frame": "#26282a"
    }
   ],
   "windows": {
-   "front": {},
+   "front": {
+    "1": [
+     [
+      0.83,
+      "double",
+      {
+       "h": 2.3
+      }
+     ]
+    ]
+   },
    "right": [],
    "left": [],
    "back": []
   },
   "cornices": [
    {
+    "kind": "plain",
+    "color": "#efece4",
+    "high": 0.5,
+    "deep": 0.3
+   },
+   {
     "kind": "cap",
     "sides": [
-     "front",
      "left",
      "right"
     ]
@@ -2045,7 +2025,7 @@
   "house": {
    "wall": [
     "siding",
-    "#dedacd"
+    "#b9aeab"
    ],
    "trim": "#efece4",
    "front": "n",
@@ -2072,7 +2052,7 @@
      "attic": [
       [
        0.5,
-       "sash"
+       "arch"
       ]
      ]
     },
@@ -2136,233 +2116,300 @@
      "1": 2,
      "2": 2
     }
-   }
+   },
+   "shutters": "#26282a"
   },
-  "unverified": true
+  "unverified": [
+   "roof",
+   "back",
+   "the sides",
+   "places on the front"
+  ],
+  "door": "#6b2427",
+  "src": [
+   "seen in the street, October 2026"
+  ]
  },
  "1238387533": {
   "wall": [
-   "siding",
-   "#b9c0b4"
+   "concrete",
+   "#a5a6a3"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#8d9488"
-   ]
-  },
-  "trim": "#efece3",
+  "trim": "#ad7a4a",
   "front": "n",
-  "storeys": 2,
-  "roof": "#605d60",
-  "door": "#5a2a26",
-  "chimneys": [
-   [
-    6.8,
-    5,
-    13.4
-   ]
-  ],
-  "parts": [
-   [
-    0,
-    8.5,
-    0,
-    12.8,
-    "ridge_x",
-    6.4,
-    0.9
-   ]
-  ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
+  "floors": 1,
+  "parapet": 0.45,
+  "roof": "#4c4f55",
+  "frame": "#ad7a4a",
+  "door": "#ad7a4a",
+  "shops": [
+   {
+    "from": 0.03,
+    "to": 0.42,
+    "doors": [],
+    "sill": 0.6,
+    "head": 2.8,
+    "pane": 3.4,
+    "frame": "#ad7a4a"
+   },
+   {
+    "from": 0.42,
+    "to": 0.97,
+    "doors": [
+     0.17
+    ],
+    "sill": 0.6,
+    "head": 2.8,
+    "pane": 3.4,
+    "frame": "#ad7a4a"
+   }
   ],
   "windows": {
-   "front": {
-    "1": [
-     [
-      0.26,
-      "door",
-      {
-       "light": 0.6
-      }
-     ],
-     [
-      0.68,
-      "triple"
-     ]
-    ],
-    "2": [
-     [
-      0.24,
-      "sash"
-     ]
-    ]
-   },
-   "right": {
-    "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.5,
-      "pair"
-     ]
-    ]
-   },
-   "left": {
-    "1": 3,
-    "2": 3,
-    "attic": [
-     [
-      0.5,
-      "pair"
-     ]
-    ]
-   },
-   "back": {
-    "1": 2,
-    "2": 2
-   }
+   "front": {},
+   "right": [],
+   "left": [],
+   "back": []
   },
-  "bays": [
+  "bands": [
    {
-    "at": 0.7,
-    "wide": 2.9,
-    "deep": 1.0,
-    "floors": [
-     2
-    ],
-    "shape": "round",
-    "roof": "cone"
+    "z": 3.55,
+    "high": 0.55,
+    "out": 0.06,
+    "color": "#ad7a4a",
+    "mat": "plaster"
    }
   ],
-  "dormers": [
+  "cornices": [
    {
-    "at": 0.28,
-    "wide": 1.7,
-    "roof": "gable",
-    "windows": 1
+    "kind": "cap",
+    "color": "#8f8f8c",
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
    }
   ],
-  "porches": [
-   {
-    "kind": "open",
-    "wide": 8,
-    "deep": 2.7,
-    "posts": "turned",
-    "roof": "hip"
-   }
+  "house": {
+   "wall": [
+    "siding",
+    "#5c6064"
+   ],
+   "trim": "#d9d8d2",
+   "front": "n",
+   "storeys": 2,
+   "roof": "#3b3d41",
+   "door": "#3a2f2a",
+   "panes": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "windows": {
+    "front": {
+     "1": [],
+     "2": [
+      [
+       0.55,
+       "sash"
+      ],
+      [
+       0.8,
+       "sash"
+      ]
+     ]
+    },
+    "right": {
+     "1": 3,
+     "2": 3,
+     "attic": [
+      [
+       0.5,
+       "pair"
+      ]
+     ]
+    },
+    "left": {
+     "1": 3,
+     "2": 3,
+     "attic": [
+      [
+       0.5,
+       "pair"
+      ]
+     ]
+    },
+    "back": {
+     "1": 2,
+     "2": 2
+    }
+   },
+   "dormers": [],
+   "towers": [
+    {
+     "side": "front",
+     "at": 0.1,
+     "wide": 3.0,
+     "shape": "octagon",
+     "high": 7.4,
+     "peak": 3.6,
+     "roof": "cone"
+    }
+   ]
+  },
+  "src": [
+   "seen in the street, October 2026"
   ],
-  "unverified": true
+  "unverified": [
+   "roof",
+   "back",
+   "the sides",
+   "places on the front",
+   "the turret's corner and size",
+   "how deep the shop is"
+  ]
  },
  "1238387534": {
   "wall": [
-   "siding",
-   "#e0dccf"
+   "limestone",
+   "#c9c9c4"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a89f8a"
-   ]
-  },
-  "trim": "#f0ede5",
+  "trim": "#eceae4",
   "front": "n",
-  "storeys": 2,
-  "roof": "#63676b",
-  "door": "#26323f",
-  "shutters": "#3b4a48",
-  "chimneys": [
-   [
-    3.0,
-    6,
-    10.8
-   ]
-  ],
-  "dormers": [],
-  "parts": [
-   [
-    0.3,
-    9.0,
-    3.2,
-    16.2,
-    "ridge_y",
-    6.2,
-    0.8
-   ],
-   [
-    3.6,
-    9.0,
-    0,
-    3.2,
-    "flat",
-    4.0,
-    0
-   ]
-  ],
-  "panes": [
-   2,
-   1,
-   2,
-   1
-  ],
+  "floors": 1,
+  "parapet": 0.45,
+  "roof": "#5c5e60",
+  "frame": "#eceae4",
+  "door": "#3a3d40",
+  "heads": "none",
   "windows": {
    "front": {
     "1": [
      [
-      0.24,
-      "door",
+      0.16,
+      "picture",
       {
-       "light": 0.5
+       "w": 1.7,
+       "h": 1.5,
+       "sill": 0.9
       }
      ],
      [
-      0.68,
-      "pair"
-     ]
-    ],
-    "2": [
-     [
-      0.25,
-      "sash"
+      0.5,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.5,
+       "sill": 0.9
+      }
      ],
      [
-      0.72,
-      "sash"
-     ]
-    ],
-    "attic": [
+      0.7,
+      "door"
+     ],
      [
-      0.5,
-      "pair"
+      0.86,
+      "picture",
+      {
+       "w": 1.6,
+       "h": 1.5,
+       "sill": 0.9
+      }
      ]
     ]
    },
-   "right": {
-    "1": 3,
-    "2": 4
-   },
-   "left": {
-    "1": 3,
-    "2": 4
-   },
-   "back": {
-    "1": 2,
-    "2": 2
-   }
+   "right": [],
+   "left": [],
+   "back": []
   },
-  "porches": [
+  "bands": [
    {
-    "kind": "open",
-    "wide": 8,
-    "deep": 2.6,
-    "posts": "round",
-    "roof": "shed"
+    "z": 2.95,
+    "high": 0.6,
+    "out": 0.1,
+    "color": "#2f5a94",
+    "mat": "metal"
    }
   ],
-  "unverified": true
+  "cornices": [
+   {
+    "kind": "cap",
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "house": {
+   "wall": [
+    "siding",
+    "#8f9496"
+   ],
+   "trim": "#f0ede5",
+   "front": "n",
+   "storeys": 2,
+   "roof": "#63676b",
+   "door": "#26323f",
+   "panes": [
+    1,
+    1,
+    1,
+    1
+   ],
+   "windows": {
+    "front": {
+     "1": [],
+     "2": [
+      [
+       0.22,
+       "pair"
+      ],
+      [
+       0.78,
+       "pair"
+      ]
+     ],
+     "attic": [
+      [
+       0.5,
+       "sash"
+      ]
+     ]
+    },
+    "right": {
+     "1": 3,
+     "2": 4
+    },
+    "left": {
+     "1": 3,
+     "2": 4
+    },
+    "back": {
+     "1": 2,
+     "2": 2
+    }
+   },
+   "dormers": [
+    {
+     "at": 0.5,
+     "wide": 1.5,
+     "roof": "gable",
+     "windows": 1
+    }
+   ]
+  },
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "roof",
+   "back",
+   "the sides",
+   "places on the front",
+   "the door",
+   "how deep the shop is"
+  ]
  }
 }

@@ -872,7 +872,6 @@
   "unverified": [
    "door",
    "dormers",
-   "panes",
    "porches",
    "trim",
    "windows",
@@ -1148,7 +1147,6 @@
   "unverified": [
    "door",
    "garage",
-   "panes",
    "roof"
   ]
  },
@@ -1814,7 +1812,8 @@
    "returns",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "roof"
   ]
  },
  "s265_211": {
@@ -3427,7 +3426,10 @@
    "roof",
    "trim",
    "window",
-   "dormers"
+   "dormers",
+   "windows",
+   "wall",
+   "chimneys"
   ]
  },
  "s175_228": {
@@ -3436,61 +3438,68 @@
    "front": {
     "1": [
      [
-      0.8609,
-      "pair"
+      0.16,
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
-      0.6504,
-      "sash"
+      0.45,
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
-      0.5,
+      0.6,
       "door",
       {
        "light": 0.4
       }
      ],
      [
-      0.3496,
-      "sash"
-     ],
-     [
-      0.1391,
-      "pair"
+      0.82,
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ],
     "2": [
      [
-      0.8609,
-      "pair"
+      0.16,
+      "sash"
      ],
      [
-      0.5,
-      "sash",
-      {
-       "w": 0.8
-      }
+      0.39,
+      "sash"
      ],
      [
-      0.1391,
-      "pair"
+      0.62,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
      ]
     ],
     "3": [
      [
-      0.8609,
-      "pair"
+      0.16,
+      "sash"
      ],
      [
-      0.5,
-      "sash",
-      {
-       "w": 0.8
-      }
+      0.39,
+      "sash"
      ],
      [
-      0.1391,
-      "pair"
+      0.62,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
      ]
     ]
    },
@@ -3614,12 +3623,11 @@
   "porches": [
    {
     "side": "front",
-    "at": 0.5,
+    "at": 0.6,
     "kind": "stoop",
-    "hood": true,
-    "roof": "flat",
-    "wide": 2.4,
-    "deep": 1.3
+    "hood": false,
+    "wide": 1.9,
+    "deep": 1.0
    }
   ],
   "storeys": 3,
@@ -3650,8 +3658,26 @@
    "porches",
    "roof",
    "trim",
-   "windows",
-   "wall"
+   "shutters",
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "windows.back",
+   "wall",
+   "walls"
+  ],
+  "shutters": "#2e3231",
+  "walls": {
+   "front.1": [
+    "stucco",
+    "#cfc7b4"
+   ]
+  },
+  "pents": [
+   {
+    "side": "front",
+    "deep": 0.7
+   }
   ]
  },
  "s209_263": {
@@ -4452,9 +4478,7 @@
    "Bloomfield Green nomination 1977"
   ],
   "unverified": [
-   "door",
-   "dormers",
-   "porches"
+   "door"
   ]
  },
  "s291_281": {

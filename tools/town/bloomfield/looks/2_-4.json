@@ -183,7 +183,20 @@
     "roof": "hip"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "walls",
+   "dormers",
+   "trim",
+   "door",
+   "windows",
+   "porches",
+   "base",
+   "chimneys"
+  ],
+  "src": [
+   "https://img.nj.gov/imagerywms/Natural2020"
+  ]
  },
  "1504534504": {
   "front": "n",

@@ -99,7 +99,7 @@ class Old(houses.House):
                 foot > max(behind, default=0.0) + 0.1
                 and wide / 2 + 0.2 < m < length - wide / 2 - 0.2
             ):
-                self.headed(w, m, foot, wide, head - foot)
+                self.headed(w, m, foot, wide, head - foot, more.get("shutters", True))
         return [r for r in row if r[1] != "arch"]
 
     def attic(self, w, name, t0, z, eaves, peak, s):
@@ -112,11 +112,13 @@ class Old(houses.House):
         for at, _, more in row:
             wide, m = more.get("w", 0.8), lo + (hi - lo) * at - t0
             if wide / 2 < m < w.len - wide / 2:
-                self.headed(f, m, eaves + more.get("sill", 0.4), wide, more.get("h", 1.3))
+                self.headed(f, m, eaves + more.get("sill", 0.4), wide, more.get("h", 1.3),
+                            more.get("shutters", True))  # fmt: skip
         return None
 
-    def headed(self, w, m, z0, wide, tall):
-        """A window with a round head laid on the wall: glass, casing, hood, sill, 2/2 bars."""
+    def headed(self, w, m, z0, wide, tall, shutters=True):
+        """A window with a round head laid on the wall: glass, casing, hood, sill, 2/2 bars, and
+        shutters where the look has them."""
         z0, half, head = z0 + self.low, wide / 2, self.look.get("heads")
         top = z0 + tall
         spring, glass = top - half, Polygon(arch(m, half, z0, top))
@@ -131,6 +133,9 @@ class Old(houses.House):
         bars = [box(m - half, mid - 0.03, m + half, mid + 0.03)]
         bars += [box(m - 0.015, z0, m + 0.015, top)] if cols > 1 else []
         w.sheet(unary_union(bars).intersection(glass), "frame", 0.035)
+        if shutters and "shutter" in self.mats:
+            for a in (m - half - 0.15 - half, m + half + 0.15):
+                w.slab(a, a + half, z0 - 0.05, top - 0.1, 0.06, "shutter")
 
     def both(self, pts, mat):
         """A thin board, seen from both sides."""

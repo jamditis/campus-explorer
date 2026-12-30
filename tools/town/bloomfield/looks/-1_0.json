@@ -3,7 +3,7 @@
   "front": "e",
   "wall": [
    "siding",
-   "#e3ddcd"
+   "#7d7d7a"
   ],
   "trim": "#f1eee6",
   "door": "#2f4035",
@@ -196,10 +196,10 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277"
+   "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277",
+   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Museum_of_the_Historical_Society_of_Bloomfield.jpg"
   ],
   "unverified": [
-   "trim",
    "door",
    "base",
    "roof",
@@ -1170,7 +1170,7 @@
   "front": "w",
   "wall": [
    "siding",
-   "#d9cdb3"
+   "#b9ad93"
   ],
   "trim": "#efece3",
   "door": "#3c4d3f",
@@ -1187,11 +1187,20 @@
    [
     12.5,
     17.3,
-    0,
+    2.4,
     7.3,
     "ridge_x",
-    6.5,
+    7.3,
     0.72
+   ],
+   [
+    12.5,
+    17.3,
+    0,
+    2.4,
+    "shed_n",
+    6.2,
+    0.46
    ]
   ],
   "porches": [
@@ -1345,7 +1354,22 @@
       "sash"
      ]
     ],
-    "2": 2
+    "2": [
+     [
+      0.57,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.67,
+      "pair",
+      {
+       "w": 1.3,
+       "h": 0.8
+      }
+     ]
+    ]
    }
   },
   "base": [
@@ -1358,7 +1382,7 @@
    1,
    1
   ],
-  "roof": "#6b696a",
+  "roof": "#96836f",
   "chimneys": [
    [
     11.8,
@@ -1368,15 +1392,13 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277"
+   "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277",
+   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Museum_of_the_Historical_Society_of_Bloomfield.jpg"
   ],
   "unverified": [
-   "wall",
-   "trim",
    "door",
-   "roof",
    "chimneys",
-   "panes"
+   "windows.back.1"
   ]
  },
  "1289202459": {
@@ -2444,15 +2466,6 @@
     0.82
    ],
    [
-    7.2,
-    10.3,
-    0,
-    12.2,
-    "flat",
-    3.8,
-    0
-   ],
-   [
     3.4,
     7.2,
     0,
@@ -2465,17 +2478,19 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.5,
-    "wide": 10,
-    "deep": 2.2,
+    "wide": 7.4,
+    "deep": 2.4,
     "roof": "hip",
-    "posts": "square"
+    "posts": "pier",
+    "rail": "wall",
+    "wrap": "left",
+    "along": 9.4
    }
   ],
   "panes": [
-   2,
    1,
-   2,
+   1,
+   1,
    1
   ],
   "storeys": 2,
@@ -2486,43 +2501,48 @@
     11.0
    ]
   ],
-  "returns": true,
   "windows": {
    "front": {
     "1": [
      [
-      0.15,
-      "pair"
-     ],
-     [
-      0.44,
+      0.24,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.78,
-      "pair"
+      0.53,
+      "tall",
+      {
+       "head": "hood"
+      }
+     ],
+     [
+      0.82,
+      "tall",
+      {
+       "head": "hood"
+      }
      ]
     ],
     "2": [
      [
-      0.44,
+      0.24,
       "sash",
       {
        "h": 1.7
       }
      ],
      [
-      0.65,
+      0.53,
       "sash",
       {
        "h": 1.7
       }
      ],
      [
-      0.86,
+      0.82,
       "sash",
       {
        "h": 1.7
@@ -2531,10 +2551,11 @@
     ],
     "attic": [
      [
-      0.65,
+      0.5,
       "pair",
       {
-       "w": 1.4
+       "w": 1.4,
+       "h": 1.5
       }
      ]
     ]
@@ -2565,12 +2586,26 @@
    "door",
    "roof",
    "chimneys",
-   "windows",
-   "panes"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
    "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo"
+  ],
+  "pier": [
+   "siding",
+   "#cbc6b7"
+  ],
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "left",
+    "out": 2.5,
+    "over": 5,
+    "color": "#f2f1ec"
+   }
   ]
  },
  "1289202470": {
@@ -2580,7 +2615,7 @@
    "#74303a"
   ],
   "trim": "#f0eee8",
-  "door": "#35465a",
+  "door": "#dcd8cd",
   "parts": [
    [
     0,
@@ -2631,21 +2666,24 @@
     "1": [
      [
       0.2,
-      "door",
+      "sash",
       {
-       "light": 0.5
+       "h": 1.7
       }
      ],
      [
-      0.34,
-      "door",
+      0.5,
+      "sash",
       {
-       "light": 0.5
+       "h": 1.7
       }
      ],
      [
-      0.72,
-      "pair"
+      0.8,
+      "door",
+      {
+       "light": 0.7
+      }
      ]
     ],
     "2": [
@@ -2674,11 +2712,10 @@
     "attic": [
      [
       0.5,
-      "arch",
+      "sash",
       {
        "w": 0.9,
-       "h": 1.5,
-       "sill": 0.5
+       "h": 1.5
       }
      ]
     ]
@@ -2707,12 +2744,15 @@
   },
   "unverified": [
    "door",
-   "panes"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "bargeboard": true,
   "src": [
    "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
-   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo"
+   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo",
+   "https://www.mapillary.com/app/?pKey=963859291049381&focus=photo"
   ]
  },
  "1289202471": {
@@ -2750,7 +2790,8 @@
     "wide": 5.6,
     "deep": 2.2,
     "roof": "hip",
-    "posts": "square"
+    "posts": "pier",
+    "rail": "wall"
    },
    {
     "kind": "open",
@@ -2762,13 +2803,12 @@
    }
   ],
   "panes": [
-   2,
    1,
-   2,
+   1,
+   1,
    1
   ],
   "storeys": 2,
-  "returns": true,
   "chimneys": [
    [
     5.6,
@@ -2854,14 +2894,18 @@
   "unverified": [
    "door",
    "chimneys",
-   "windows",
-   "panes"
+   "windows"
   ],
   "shutters": "#36414d",
   "roof": "#6c6f75",
   "src": [
    "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo",
-   "https://www.mapillary.com/app/?pKey=963859291049381&focus=photo"
+   "https://www.mapillary.com/app/?pKey=963859291049381&focus=photo",
+   "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo"
+  ],
+  "pier": [
+   "siding",
+   "#93a7b1"
   ]
  },
  "s-154_154": {
@@ -3883,7 +3927,6 @@
   "unverified": [
    "roof",
    "door",
-   "base",
    "walls",
    "heads",
    "windows.left",
@@ -4343,7 +4386,7 @@
   "front": "w",
   "wall": [
    "block",
-   "#cfccc3"
+   "#bdb197"
   ],
   "trim": "#efece3",
   "porches": [
@@ -4354,7 +4397,7 @@
   "top": 3.1,
   "floors": 1,
   "parapet": 0.15,
-  "roof": "#d7d7d7",
+  "roof": "#e4e2dc",
   "cornices": [
    {
     "kind": "cap",
@@ -4394,7 +4437,13 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "trim",
+   "windows"
+  ],
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Museum_of_the_Historical_Society_of_Bloomfield.jpg"
+  ]
  },
  "s-45_63": {
   "front": "w",
