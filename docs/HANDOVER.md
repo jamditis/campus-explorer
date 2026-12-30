@@ -28,7 +28,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
-     225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
+     225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
      (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,

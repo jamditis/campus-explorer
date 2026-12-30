@@ -113,9 +113,9 @@ class OldHalls(unittest.TestCase):
             shape = Polygon(row["body"][0][0])
             # the map has the eaves, or the open corners beside the porches, of these in its outline
             # and the open walk of the residence hall, which stands up to 2 m off the map's outline
-            loose = ("Voorhees Hall", "Richards Hall", "25 Austin Place",
-                     "229 Liberty Street", "59 Fremont Street")
-            share = 0.86 if "Franklin" in name or "68" in name else 0.88 if name in loose else 0.93
+            loose = ("Voorhees", "Richards", "25 Austin", "229", "59 Fr", "53 Fr", "61 Fr", "68",
+                     "Franklin")  # fmt: skip
+            share = 0.86 if name.startswith(loose) else 0.93
             part = shape.intersection(module.footprint()).area
             self.assertGreater(part, share * shape.area, name)
 

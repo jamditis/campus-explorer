@@ -97,6 +97,8 @@
  {"name": "fremont53_corner", "away": "bloomfield", "mode": "walk", "ground": [223.85, 7322.58], "camera": [223.85, 1.65, 7322.58], "target": [233.34, 44.8, 7308.44], "fov": 62},
  {"name": "fremont61", "away": "bloomfield", "mode": "walk", "ground": [198.21, 7329.02], "camera": [198.21, 1.65, 7329.02], "target": [196.8, 44.7, 7316.09], "fov": 62},
  {"name": "fremont61_corner", "away": "bloomfield", "mode": "walk", "ground": [208.82, 7324.84], "camera": [208.82, 1.65, 7324.84], "target": [196.47, 44.7, 7313.11], "fov": 62},
+ {"name": "liberty225_street", "away": "bloomfield", "mode": "walk", "ground": [135.17, 7161.27], "camera": [135.17, 1.65, 7161.27], "target": [137.34, 46, 7146.4], "fov": 62},
+ {"name": "liberty225_corner", "away": "bloomfield", "mode": "walk", "ground": [122.52, 7156.26], "camera": [122.52, 1.65, 7156.26], "target": [133.83, 46, 7140.1], "fov": 62},
  {"name": "voorhees", "away": "bloomfield", "mode": "walk", "ground": [73.99, 7280.35], "camera": [73.99, 1.65, 7280.35], "target": [85.47, 5.05, 7275.38]},
  {"name": "voorhees_corner", "away": "bloomfield", "mode": "walk", "ground": [74.57, 7268.77], "camera": [74.57, 1.65, 7268.77], "target": [85.9, 5.15, 7272.79]},
  {"name": "jarvie", "away": "bloomfield", "mode": "walk", "ground": [80.64, 7298.49], "camera": [80.64, 1.65, 7298.49], "target": [94.37, 4.9, 7292.46]},
