@@ -1,12 +1,16 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
-(station.py, glenridge.py), its towers (landmarks.py), four college buildings (techcenter.py,
-westminster.py, collegehall.py, library.py) and what the viewer needs to know of it."""
+(station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
+westminster.py, collegehall.py, library.py, quad.py,
+gymnasium.py) and what the viewer needs to know of it."""
 
 import collegehall
 import glenridge
+import grounds
+import gymnasium
 import landmarks
 import library
 import names
+import quad
 import rails
 import station
 import techcenter
@@ -17,6 +21,8 @@ OWN = (
     station.OWN
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
+    | quad.IDS
+    | {gymnasium.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -42,6 +48,8 @@ def holes():
         | westminster.footprint()
         | collegehall.footprint()
         | library.footprint()
+        | quad.footprint()
+        | gymnasium.footprint()
     )
 
 
@@ -54,11 +62,15 @@ def level(x, y, z):
 
 
 def plaza():
-    return techcenter.plaza() | collegehall.plaza() | library.plaza()
+    return techcenter.plaza() | collegehall.plaza() | library.plaza() | grounds.plaza()
 
 
 def stalls():
     return collegehall.stalls()
+
+
+def green():
+    return grounds.green()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
@@ -72,6 +84,8 @@ def build(m, p, _rail_z):
     westminster.build(m, p)
     collegehall.build(m, p)
     library.build(m, p)
+    quad.build(m, p)
+    gymnasium.build(m, p)
 
 
 def detail(_shape):

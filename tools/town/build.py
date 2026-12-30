@@ -94,10 +94,13 @@ def lay(m, face, mat, z, up=None):
 def ground(m, p, holes, hidden):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
-    d["pave"] = d["pave"].union(p.own.plaza())
+    plaza = p.own.plaza()
+    d["pave"], d["lawn"] = d["pave"].union(plaza), d["lawn"].difference(plaza)
     if hasattr(p.own, "stalls"):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
+    if hasattr(p.own, "green"):
+        d["lawn"] = d["lawn"].union(p.own.green().difference(d["road"] | d["pave"] | d["lot"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)

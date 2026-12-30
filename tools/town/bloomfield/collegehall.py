@@ -18,7 +18,7 @@ ID = "786603389"
 # the walls, anticlockwise from the north-west corner
 RING = [(348.4, -72.4), (345.02, -116.97), (352.71, -117.55), (352.41, -121.5),
         (376.26, -123.29), (376.53, -119.7), (384.85, -120.33), (388.25, -75.4)]  # fmt: skip
-HEAD = [(379.95, -79.45), (380.25, -75.47), (388.2, -76.07), (387.9, -80.06)]  # over the stair
+HEAD = [(387.9, -80.06), (388.2, -76.07), (380.25, -75.47), (379.95, -79.45)]  # over the stair
 FOOT, COURT, DOOR, UPPER, ROOF, TOP = 37.6, 38.36, 41.0, 44.9, 48.87, 51.33
 FRONT = 3  # the wall from RING[3] to RING[4], with the door
 # the frame of the front: e along it to the east, n north, from the corner RING[3]

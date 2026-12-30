@@ -44,6 +44,7 @@ class CollegeHall(unittest.TestCase):
             (348.6, -126, 39.65),  # the highest seat
             (349.6, -126, 39.2),
             (372.4, -104, 52.13),  # a machine on the roof
+            (384, -77, 51.33),  # over the stair
         ):
             self.assertAlmostEqual(top_at(self.m, x, y), z, delta=0.12, msg=f"{x}, {y}")
 
@@ -56,7 +57,7 @@ class CollegeHall(unittest.TestCase):
         self.assertEqual([p for p in self.points if not near.contains(Point(p[:2]))], [])
 
     def test_no_wall_is_missing_on_any_side(self):
-        self.assertEqual(seen_into(self.m, (41.6, 44.4, 46.5, 48.7)), [])
+        self.assertEqual(seen_into(self.m, (41.6, 44.4, 46.5, 48.7, 50.6)), [])
 
     def test_what_no_photograph_shows_is_marked(self):
         self.assertIn(True, {key[4] for key in self.m.parts})
