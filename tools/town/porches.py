@@ -5,6 +5,7 @@ import math
 
 import sides
 from facade import Wall
+from looks import paint
 
 OUT = {"s": (0, -1), "n": (0, 1), "e": (1, 0), "w": (-1, 0)}
 LEAN = {"s": "shed_n", "n": "shed_s", "e": "shed_w", "w": "shed_e"}  # a roof that rises to the wall
@@ -387,6 +388,7 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
     skirt down to `foot` (None: it hangs over the ground on a sloped underside), a roof."""
     shape = outline(spec.get("shape", "canted"), spec.get("wide", 2.6), spec.get("deep", 0.85))
     mats = w.mats | ({"wall": spec["paint"]} if "paint" in spec else {})
+    under = paint(spec["under"]) if "under" in spec else mats["trim"]
     tall = (z1 - z0) / storeys
     pts = [(s + a, o) for a, o in shape]
     for (a, oa), (b, ob) in zip(pts, pts[1:], strict=False):
@@ -406,7 +408,7 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
         else:  # the sloped underside of a bay that hangs over the ground
             c = lambda q: (s + (q - s) * 0.75)  # noqa: E731
             w.m.poly([w.at(c(a), z0 - 0.45, 0), w.at(c(b), z0 - 0.45, 0), w.at(b, z0, ob),
-                      w.at(a, z0, oa)], mats["trim"])  # fmt: skip
+                      w.at(a, z0, oa)], under)  # fmt: skip
         f.slab(-0.05, f.len + 0.05, z1 - 0.18, z1, 0.1, "trim", under=True)
     kind, rise = spec.get("roof", "hip"), spec.get("rise", 0.6)
     if kind == "none":
