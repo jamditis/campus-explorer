@@ -1,0 +1,295 @@
+"""98, 102 and 106 Broad Street, three frame houses of the late 19th century between the library
+and Madame Cooke's school: number 98 with its oriel over a low front with an arched door, the others
+with their gables to the street behind closed porches.
+
+Walls, eaves, ridges and porch roofs are from the 2023 scan. The fronts are after two photographs
+of the Town Green in the district's National Register nomination (1977). UNVERIFIED: today's paint,
+the windows of the sides and backs, and the plants.
+"""
+
+import math
+
+import garden
+from greenkit import BLACK, FLAT, GLASS, SLAT, STONE, WHITE, boards, chimney, rows, steps
+from houseparts import cased, gable, gabled, pierced, shutters, wall
+from looks import material
+from quad import Frame
+from shapely.ops import unary_union
+
+ORIEL, SAGE, PALE = "1289161181", "1075610647", "1289161182"
+IDS = {ORIEL, SAGE, PALE}
+ROOF = ("shingle", "roof_5f5e60", "#5f5e60")
+DOOR = ("wood", "door_4b2e2a", "#4b2e2a")
+BASE = {"case": WHITE, "sash": WHITE, "glass": GLASS, "shutter": BLACK, "slat": SLAT, "door": DOOR,
+        "stone": STONE, "roof": ROOF}  # fmt: skip
+TAN = {**BASE, "wall": material("siding", "#c9c0ab")}
+GREEN = {**BASE, "wall": material("siding", "#b3baa9")}
+CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
+# low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind
+TWO = {SAGE: (41.34, (-1.0, 7.5, -1.3, 20.3), (-0.4, 7.2, -3.6, 3.75)),
+       PALE: (41.39, (13.2, 23.0, -1.3, 14.2), (14.0, 20.7, -3.7, 6.75))}  # fmt: skip
+BEHIND = (12.4, 23.2, 14.2, 22.3)  # number 106's later part
+
+
+def frame(key, m=None):
+    if key == ORIEL:
+        return Frame(m, (-1.04, 40.74), 84.3)
+    return Frame(m, (-1.74, 58.79), 85.5)
+
+
+def footprint():
+    out = []
+
+    def add(key, *r):
+        a, b, c, d = r
+        out.append(frame(key).ring([(a, c), (b, c), (b, d), (a, d)]))
+
+    add(ORIEL, 0, 12.4, 0.7, 14.6)
+    add(ORIEL, 0, 12.4, 0.0, 0.8)
+    add(ORIEL, 3.6, 10.2, -1.5, 0.1)
+    add(ORIEL, 0.0, 7.0, 14.5, 19.8)
+    add(ORIEL, 7.0, 12.4, 14.5, 20.6)
+    add(ORIEL, -4.4, 0.1, 2.0, 7.8)
+    for key, (_, r, p) in TWO.items():
+        add(key, *r)
+        add(key, p[0], p[1], p[2], r[2] + 0.1)
+    add(PALE, *BEHIND)
+    return unary_union(out).buffer(0)
+
+
+def plaza():
+    """The walks to the sidewalk."""
+    rings = []
+    for key, e, a in ((ORIEL, 6.9, -2.8), (SAGE, 5.9, -4.5), (PALE, 15.1, -4.6)):
+        f = frame(key)
+        rings.append(f.ring([(e - 0.7, -8.5), (e + 0.7, -8.5), (e + 0.7, a), (e - 0.7, a)]))
+    return unary_union(rings)
+
+
+def door(w, mid, foot, high=2.1, half=0.48):
+    """A panelled door with a light, in its casing."""
+    back = -0.1
+    s0, s1, head = mid - half, mid + half, foot + high
+    cased(w, (s0, s1, foot, head), (1, 1), sill=False)
+    w.slab(s0 + 0.04, s1 - 0.04, foot, head - 0.04, -0.03, "door", back=back)
+    w.flat(s0 + 0.2, s1 - 0.2, foot + 1.1, head - 0.25, "glass", -0.025)
+    for a, b in ((s0 + 0.16, mid - 0.05), (mid + 0.05, s1 - 0.16)):
+        w.slab(a, b, foot + 0.2, foot + 0.9, -0.01, "door", back=-0.03)
+
+
+def plain(f, a, b, cuts, sizes, mats, every=2.9):
+    """A side or back wall with windows at even distances."""
+    w = wall(f, a, b, mats)
+    n = max(1, round(w.len / every))
+    mids = [w.len * (k + 0.5) / n for k in range(n)]
+    rows(w, cuts, [[(s, *size) for s in mids] for size in sizes], panes=(2, 2))
+    boards(w, cuts[0], cuts[-1] - 0.05)
+
+
+def oriel(f, z):
+    """The three-sided window of the upper floor, on a curved foot, under a small roof."""
+    pts = [(1.0, 0.7), (1.35, 0.1), (3.75, 0.1), (4.1, 0.7)]
+    for i, (a, b) in enumerate(zip(pts, pts[1:], strict=False)):
+        w = wall(f, a, b, TAN)
+        hole = (0.12, w.len - 0.12, z(5.0), z(6.95))
+        pierced(w, z(4.7), z(7.2), [hole], "case")
+        cased(w, hole, (4, 4) if i == 1 else (1, 4), wide=0.06)
+        w.slab(0, w.len, z(4.7), z(4.85), 0.05, "case")
+        w.slab(0, w.len, z(7.12), z(7.32), 0.1, "case")
+    ring = [(e, n, z(7.32)) for e, n in pts]
+    f.face([(pts[0][0] - 0.1, pts[0][1], z(7.3)), (pts[1][0] - 0.05, 0.0, z(7.3)),
+            (pts[2][0] + 0.05, 0.0, z(7.3)), (pts[3][0] + 0.1, pts[3][1], z(7.3))],
+           ROOF)  # fmt: skip
+    f.face([(e, n, h - 2.62) for e, n, h in ring], WHITE, (0, 0, -1))
+
+
+def number98(m, ground):
+    f, low = frame(ORIEL, m), 41.26
+    z = lambda h: low + h  # noqa: E731
+    w = wall(f, (0, 0.7), (12.4, 0.7), TAN)
+    pierced(w, z(4.0), z(7.4), [(7.7, 8.8, z(5.1), z(6.85)), (10.0, 11.1, z(5.1), z(6.85))])
+    for s in (8.25, 10.55):
+        cased(w, (s - 0.55, s + 0.55, z(5.1), z(6.85)), (3, 4))
+    boards(w, z(4.4), z(7.3))
+    oriel(f, z)
+    top = z(4.15)
+    lows = ((0, 0.0, 3.6, 0.0, (1.0, 2.5)), (3.6, -1.5, 10.2, -1.5, (0.9, 5.4)),
+            (10.2, 0.0, 12.4, 0.0, (1.1,)))  # fmt: skip
+    for a, n0, b, n1, mids in lows:
+        p = wall(f, (a, n0), (b, n1), TAN)
+        holes = [(s - 0.4, s + 0.4, z(1.35), z(3.1)) for s in mids]
+        enter = a == 3.6
+        pierced(p, z(-0.4), top, [*holes, *([(2.8, 3.8, z(0.75), z(2.85))] if enter else [])])
+        for h in holes:
+            cased(p, h, (3, 4), wide=0.09)
+        boards(p, z(-0.4), top - 0.1)
+        p.slab(0, p.len, top - 0.3, top, 0.08, "case")
+        if enter:
+            door(p, 3.3, z(0.75))
+            turns = [math.pi * k / 10 for k in range(11)]  # the round head over the door
+            for r, out, mat in ((0.72, 0.05, "case"), (0.46, 0.07, "glass")):
+                fan = [p.at(3.3 + r * math.cos(t), z(3.0) + r * 0.9 * math.sin(t), out)
+                       for t in turns]  # fmt: skip
+                p.m.poly(fan, p.mats[mat])
+            for s in (2.62, 3.86):
+                p.slab(s, s + 0.14, z(0.75), z(3.0), 0.06, "case")
+    for a, b in (((3.6, 0.0), (3.6, -1.5)), ((10.2, -1.5), (10.2, 0.0))):
+        p = wall(f, a, b, TAN)
+        p.flat(0, p.len, z(-0.4), top, "wall")
+        p.slab(0, p.len, top - 0.3, top, 0.08, "case")
+    lean = ((-0.25, 3.45, -0.3), (3.45, 10.35, -1.8), (10.35, 12.65, -0.3))
+    for a, b, n in lean:  # the low roof over the front
+        f.solid(a, b, n, 0.7, top, top + 0.16, WHITE, True)
+        f.face([(a, n, top + 0.17), (b, n, top + 0.17), (b, 0.7, z(4.85)), (a, 0.7, z(4.85))], ROOF,
+               (0, -1, 2))  # fmt: skip
+    for e, n, way in ((3.45, -1.8, -1), (10.35, -1.8, 1), (-0.25, -0.3, -1), (12.65, -0.3, 1)):
+        f.face([(e, n, top + 0.16), (e, 0.7, top + 0.16), (e, 0.7, z(4.85))], WHITE, (way, 0, 0))
+    steps(f, 6.9, 0.8, 1.5, z(0.75), ground, 4)
+    cuts, sizes = [z(-0.4), z(4.2), z(7.4)], ((0.42, z(1.35), z(3.1)), (0.42, z(5.1), z(6.85)))
+    with m.inferred():
+        plain(f, (12.4, 0.7), (12.4, 14.6), cuts, sizes, TAN)
+        plain(f, (12.4, 14.6), (0, 14.6), cuts, sizes, TAN)
+        plain(f, (0, 14.6), (0, 0.7), cuts, sizes, TAN)
+        for a, b in (((12.4, 0.0), (12.4, 0.7)), ((0, 0.7), (0, 0.0))):
+            wall(f, a, b, TAN).flat(0, 0.7, z(-0.4), top, "wall")
+        plain(f, (0, 19.8), (0, 14.6), cuts, sizes, TAN)
+        plain(f, (7.0, 19.8), (0, 19.8), cuts, sizes, TAN)
+        plain(f, (7.0, 14.6), (7.0, 19.8), cuts, sizes, TAN)
+        f.solid(-0.2, 7.2, 14.6, 20.0, z(6.75), z(6.95), WHITE, True)
+        f.flats([(-0.15, 7.15, 14.6, 19.95)], z(6.96), FLAT)
+        plain(f, (12.4, 14.6), (12.4, 20.6), cuts[:2], sizes[:1], TAN)
+        plain(f, (12.4, 20.6), (7.0, 20.6), cuts[:2], sizes[:1], TAN)
+        f.solid(7.0, 12.6, 14.6, 20.8, z(4.2), z(4.4), WHITE, True)
+        f.flats([(7.0, 12.55, 14.6, 20.75)], z(4.41), FLAT)
+        for a, b in (((-4.4, 2.0), (0, 2.0)), ((-4.4, 7.8), (-4.4, 2.0)), ((0, 7.8), (-4.4, 7.8))):
+            plain(f, a, b, [z(-0.4), z(3.5)], ((0.6, z(1.2), z(2.9)),), TAN, 2.2)
+        gable(f, (-4.4, 7.8), (-4.4, 2.0), z(3.5), z(4.4), TAN)
+        gabled(f, (-4.4, 0.0, 2.0, 7.8), 0.25, z(3.5), z(4.4), ROOF, WHITE, "e", 0.16)
+    # one ridge along the street, a gable of the same height toward it at the north end
+    ends = (((12.4, 0.7), (12.4, 14.6), z(10.4)), ((0, 14.6), (0, 0.7), z(10.4)))
+    for a, b, peak in ends:
+        gable(f, a, b, z(7.4), peak, TAN, hole=(6.45, 7.45, z(8.0), z(9.4)))
+    gabled(f, (0, 12.4, 0.7, 14.6), 0.35, z(7.45), z(10.45), ROOF, WHITE, "e", 0.18, 0.25)
+    cross(f, 9.6, 2.75, 0.62, z(7.42), z(10.3), 7.6, TAN)
+    chimney(f, 5.2, 8.0, z(9.4), z(11.0), (0.4, 0.55))
+    with m.inferred():
+        bushes(f, ground, ((0.8, -0.7, 0.6, 1.1), (2.6, -0.8, 0.55, 1.0), (4.4, -2.2, 0.5, 0.9),
+                           (9.2, -2.2, 0.6, 1.1), (11.5, -0.8, 0.7, 1.3)))  # fmt: skip
+
+
+def cross(f, mid, half, n, foot, peak, back, mats):
+    """A gable toward the street whose roof runs back into the main one."""
+    w = gable(f, (mid - half, n), (mid + half, n), foot, peak, mats,
+              hole=(half - 0.4, half + 0.4, foot + 0.45, foot + 1.7))  # fmt: skip
+    cased(w, (half - 0.4, half + 0.4, foot + 0.45, foot + 1.7), (2, 2), wide=0.09)
+    slope, over = (peak - foot) / half, 0.28
+    for way in (-1, 1):
+        e, h = mid + way * (half + over), foot - slope * over
+        f.face([(e, n - over, h + 0.06), (mid, n - over, peak + 0.06), (mid, back, peak + 0.06),
+                (e, n + 0.4, h + 0.06)], ROOF, (way, 0, 1))  # fmt: skip
+        f.face([(e, n - over, h - 0.14), (mid, n - over, peak - 0.14), (mid, n - over, peak + 0.06),
+                (e, n - over, h + 0.06)], WHITE, (0, -1, 0))  # fmt: skip
+        f.face([(e, n - over, h - 0.14), (mid, n - over, peak - 0.14), (mid, n, peak - 0.14),
+                (e, n, h - 0.14)], WHITE, (-way, 0, -1))  # fmt: skip
+
+
+def bushes(f, ground, spots):
+    for e, n, r, h in spots:
+        p = f.at(e, n)
+        garden.bush(f.m, p, ground(*p) - 0.05, r, h)
+
+
+def gabled_house(m, ground, key, mats):
+    """A house of three bays with its gable to the street."""
+    low, (e0, e1, n0, n1), (p0, p1, edge, top) = TWO[key]
+    f = frame(key, m)
+    z = lambda h: low + h  # noqa: E731
+    wide = e1 - e0
+    eave, peak = z(7.45), z(10.15 if key == PALE else 10.0)
+    high = top > 5
+    w = wall(f, (e0, n0), (e1, n0), mats)
+    mids = (1.5, wide / 2, wide - 1.5)
+    upper = [(s - 0.42, s + 0.42, z(5.0), z(6.75)) for s in mids]
+    w.flat(0, wide, z(-0.4), z(4.2), "wall")
+    pierced(w, z(4.2), eave, upper)
+    for h in upper:
+        cased(w, h, (2, 2))
+        if not high:
+            shutters(w, h, 0.38, 0.1)
+    boards(w, z(-0.4), eave - 0.1)
+    hole = (wide / 2 - 0.45, wide / 2 + 0.45, eave + 0.45, eave + 1.75)
+    cased(gable(f, (e0, n0), (e1, n0), eave, peak, mats, hole=hole), hole, (2, 2))
+    gabled(f, (e0, e1, n0, n1), 0.35, eave, peak + 0.05, ROOF, WHITE, "n", 0.18, 0.3)
+    porch(f, z, mats, key, n0)
+    mid = p0 + (6.3 if key == SAGE else 1.1)
+    steps(f, mid, 0.75, -edge, z(0.75), ground, 4)
+    cuts, sizes = [z(-0.4), z(4.2), eave], ((0.42, z(1.35), z(3.1)), (0.42, z(5.0), z(6.75)))
+    with m.inferred():
+        plain(f, (e1, n0), (e1, n1), cuts, sizes, mats, 3.4)
+        plain(f, (e0, n1), (e0, n0), cuts, sizes, mats, 3.4)
+        if key == SAGE:
+            plain(f, (e1, n1), (e0, n1), cuts, sizes, mats)
+            gable(f, (e1, n1), (e0, n1), eave, peak, mats)
+            chimney(f, 5.0, 7.0, z(8.4), z(11.75), (0.4, 0.4))
+        else:
+            a, b, c, d = BEHIND
+            for p, q in (((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c)), ((a, c), (b, c))):
+                plain(f, p, q, cuts, sizes, mats, 3.4)
+            for p, q in (((b, c), (b, d)), ((a, d), (a, c))):
+                gable(f, p, q, eave, z(10.6), mats)
+            gabled(f, BEHIND, 0.3, eave, z(10.65), ROOF, WHITE, "e", 0.18, 0.25)
+            chimney(f, 20.9, 1.2, z(7.8), z(9.7), (0.35, 0.5))
+        spots = ((p0 + 0.7, 0.55, 1.0), (p0 + 2.4, 0.6, 1.1), (p0 + 4.2, 0.5, 0.9))
+        if key == PALE:
+            spots = ((p0 + 2.8, 0.55, 1.0), (p0 + 4.4, 0.6, 1.1), (p0 + 6.0, 0.5, 0.9))
+        bushes(f, ground, [(e, edge - 0.75, r, h) for e, r, h in spots])
+
+
+def porch(f, z, mats, key, n0):
+    """The closed porch: a row of windows over boards; number 106's has a second floor."""
+    p0, p1, edge, top = TWO[key][2]
+    way_in = 6.3 if key == SAGE else 1.1
+    w = wall(f, (p0, edge), (p1, edge), mats)
+    wide = p1 - p0
+    free = (0.35, way_in - 0.75) if key == SAGE else (way_in + 0.75, wide - 0.35)
+    n = round((free[1] - free[0]) / 0.95)
+    pane = (free[1] - free[0]) / n
+    holes = [(free[0] + pane * k + 0.09, free[0] + pane * (k + 1) - 0.09, z(1.45), z(3.0))
+             for k in range(n)]  # fmt: skip
+    first = z(3.4)
+    pierced(w, z(-0.4), first, [*holes, (way_in - 0.48, way_in + 0.48, z(0.75), z(2.85))])
+    for h in holes:
+        cased(w, h, (2, 3), wide=0.07)
+    door(w, way_in, z(0.75))
+    if top > 5:
+        k = round((wide - 0.6) / 0.98)
+        step = (wide - 0.6) / k
+        up = [(0.3 + step * i + 0.09, 0.3 + step * (i + 1) - 0.09, z(4.6), z(6.1))
+              for i in range(k)]  # fmt: skip
+        pierced(w, first, z(top), up)
+        for h in up:
+            cased(w, h, (2, 3), wide=0.07)
+        w.slab(0, wide, first, z(3.65), 0.05, "case")
+    boards(w, z(-0.4), z(top) - 0.05)
+    for a, b in (((p1, edge), (p1, n0)), ((p0, n0), (p0, edge))):
+        s = wall(f, a, b, mats)
+        cut = [(0.45, s.len - 0.35, z(1.45), z(3.0))]
+        pierced(s, z(-0.4), first, cut)
+        cased(s, cut[0], (3, 3), wide=0.07)
+        if top > 5:
+            cut = [(0.45, s.len - 0.35, z(4.6), z(6.1))]
+            pierced(s, first, z(top), cut)
+            cased(s, cut[0], (3, 3), wide=0.07)
+        boards(s, z(-0.4), z(top) - 0.05)
+    out, rise = 0.25, 0.55
+    f.solid(p0 - out, p1 + out, edge - out, n0, z(top) - 0.12, z(top) + 0.06, WHITE, True)
+    a, b, n, foot, head = p0 - out, p1 + out, edge - out, z(top) + 0.07, z(top) + rise
+    f.face([(a, n, foot), (b, n, foot), (b - 0.9, n0, head), (a + 0.9, n0, head)], ROOF, (0, -1, 2))
+    f.face([(b, n, foot), (b, n0, foot), (b - 0.9, n0, head)], ROOF, (1, 0, 2))
+    f.face([(a, n0, foot), (a, n, foot), (a + 0.9, n0, head)], ROOF, (-1, 0, 2))
+
+
+def build(m, p):
+    number98(m, p.z)
+    gabled_house(m, p.z, SAGE, GREEN)
+    gabled_house(m, p.z, PALE, CREAM)
