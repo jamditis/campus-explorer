@@ -29,7 +29,7 @@ FOOT, COURT, DOOR, UPPER, ROOF, TOP = 37.6, 38.36, 41.0, 44.9, 48.87, 51.33
 FRONT = 3  # the wall from RING[3] to RING[4], with the door
 # the frame of the front: e along it to the east, n north, from the corner RING[3]
 E, N = (0.9972, -0.0748), (0.0748, 0.9972)
-STEPS = (8.85, 14.8)  # west and east side
+STEPS = (9.6, 15.85)  # west and east side: from the seventh pier to the eleventh, as photographed
 LANDING, TREAD, COUNT = -3.55, 0.3, 13  # the landing's edge, depth of a step, number of rises
 WALK = 38.85  # the ground before the steps
 # seats of the court: arcs round one point, (radius of the front edge, height); the last is the back
@@ -257,7 +257,7 @@ def entrance(m):
     m.prism([at(e0 - 0.35, -2.55), at(e1 + 0.35, -2.55), at(e1 + 0.35, 0.05), at(e0 - 0.35, 0.05)],
             43.3, 43.75, WHITE, bottom=True)  # fmt: skip
     for k in range(4):  # the lamps in the slab over the doors
-        c = at(e0 + 0.9 + 1.4 * k, -1.7)
+        c = at(e0 + 0.8 + 1.55 * k, -1.7)
         rim = [(c[0] + 0.13 * math.cos(t), c[1] + 0.13 * math.sin(t))
                for t in (-math.pi * i / 4 for i in range(8))]  # fmt: skip
         m.poly([(*p, 43.29) for p in rim], LIGHT)

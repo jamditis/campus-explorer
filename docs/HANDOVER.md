@@ -65,9 +65,10 @@ both sides), build and pack once, run all tests, take the same views before and 
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
-   - Next on the campus, in this order: College Hall's front has four doors (dark, two red, dark), the model has three bays; the
-     gymnasium, once a photograph turns up (none is public); joints in the walks and the black benches of the quad; thin dark slivers at
-     lawn corners near Franklin Street; the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
+   - Next on the campus, in this order: the gymnasium, once a
+     photograph turns up (none is public); joints in the walks and the green picnic tables of the quad; thin dark slivers at
+     lawn corners near Franklin Street; dark red shrubs with leaves (`viewer/shrubs.js` paints every
+     leafy shrub green, so the barberries are smooth now); the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
      (786603386) and the student affairs house (786603388), which no photograph shows for certain. The college's bell stands
      once, before Seibert Hall (`hand/seibert.py`).
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,

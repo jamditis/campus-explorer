@@ -29,6 +29,7 @@
  {"name": "gr_path", "away": "bloomfield", "mode": "walk", "ground": [20, 7130], "camera": [20, 1.65, 7130], "target": [44, 2, 7078]},
  {"name": "gr_pole", "away": "bloomfield", "mode": "walk", "ground": [30, 7137], "camera": [30, 1.65, 7137], "target": [37, 5, 7128]},
  {"name": "gr_bell", "away": "bloomfield", "mode": "walk", "ground": [43.2, 7186.5], "camera": [43.2, 1.65, 7186.5], "target": [52, 1.6, 7191.5]},
+ {"name": "quad_wall", "away": "bloomfield", "mode": "walk", "ground": [86, 7168], "camera": [86, 1.65, 7168], "target": [94, 5, 7225]},
  {"name": "knox_front", "away": "bloomfield", "mode": "walk", "ground": [50, 7222], "camera": [50, 1.65, 7222], "target": [65, 5, 7224]},
  {"name": "knox_lawn", "away": "bloomfield", "mode": "walk", "ground": [55, 7208], "camera": [55, 1.65, 7208], "target": [60, 1.5, 7222]},
  {"name": "gr_fore", "away": "bloomfield", "mode": "walk", "ground": [70, 6802], "camera": [70, 1.65, 6802], "target": [98, 1, 6793]},

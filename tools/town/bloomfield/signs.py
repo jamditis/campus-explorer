@@ -59,22 +59,24 @@ def sign(m, ground, at, along, pier=True, over=()):
         write(w, line, 0.07, 0.95, base + 0.75 - 0.1 * k, "gold", 0.03, 0.8)
     m.box(spot(0, 0.1), u, (1.56, 0.15), top, top + 0.05, CREAM, True)
     c = (2.3, base + 0.62)
-    for r, mat, out in ((0.5, WHITE, 0.03), (0.45, RED, 0.04)):
+    for r, mat, out in ((0.5, WHITE, 0.07), (0.45, RED, 0.08)):  # before the board's top edge
         ring = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t))
                 for t in (2 * math.pi * k / 24 for k in range(24))]  # fmt: skip
         m.poly([w.at(s, z, out) for s, z in ring], mat)
         m.poly([w.at(s, z, -0.02) for s, z in ring[::-1]], mat)
+        for (a, b), (d, e) in zip(ring, ring[1:] + ring[:1], strict=True):
+            m.poly([w.at(a, b, -0.02), w.at(d, e, -0.02), w.at(d, e, out), w.at(a, b, out)], WHITE)
     shapes = [([(-0.3, -0.2), (0.3, -0.2), (0.24, -0.1), (-0.24, -0.1)], GOLD),  # the lawn
               ([(-0.1, -0.1), (0.1, -0.1), (0.1, 0.1), (-0.1, 0.1)], GOLD),  # College Hall's tower
               ([(-0.13, 0.1), (0.13, 0.1), (0, 0.38)], GOLD),
               ([(-0.46, -0.3), (-0.3, -0.38), (0.3, -0.38), (0.46, -0.3), (0.46, -0.17),
                 (0.3, -0.24), (-0.3, -0.24), (-0.46, -0.17)], WHITE)]  # fmt: skip
     for pts, mat in shapes[:3]:
-        m.poly([w.at(c[0] + s, c[1] + z, 0.05) for s, z in pts], mat)
+        m.poly([w.at(c[0] + s, c[1] + z, 0.09) for s, z in pts], mat)
     ribbon = shapes[3][0]
     for a, b, d, e in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)):
-        m.poly([w.at(c[0] + ribbon[k][0], c[1] + ribbon[k][1], 0.06) for k in (a, b, d, e)], WHITE)
-    write(w, "1868", 0.095, c[0], c[1] - 0.36, "dark", 0.07, face="DejaVu Serif")
+        m.poly([w.at(c[0] + ribbon[k][0], c[1] + ribbon[k][1], 0.1) for k in (a, b, d, e)], WHITE)
+    write(w, "1868", 0.095, c[0], c[1] - 0.36, "dark", 0.11, face="DejaVu Serif")
     if not pier:
         return
     foot = spot(1.95, 0.45)
