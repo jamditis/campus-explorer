@@ -48,7 +48,7 @@ GALLERIES = {
     WING: [([3.5, 10.9, 13.65, 16.5, "flat", 4.1, 0.0], "ne"), ([0.1, 3.5, 12.15, 16.5, "flat",
     4.1, 0.0], "nw")],
 }  # fmt: skip
-SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), SMALL: (0,)}  # which open porches have sawn brackets
+SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), GOTHIC: (0,), SMALL: (0,)}  # which open porches have sawn brackets
 
 
 class Old(houses.House):

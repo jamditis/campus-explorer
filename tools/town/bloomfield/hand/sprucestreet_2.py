@@ -1,9 +1,11 @@
 """What stands before houses of Spruce Street and Monroe Place and their looks (looks/2_-1.json)
 cannot say: two clipped yellow-green bushes in white pots (POTS), a flag at a porch (FLAG), two
 green garden chairs (CHAIRS), a red Japanese maple where the scan has a small tree (MAPLE), and
-maples among the scan's trees (MAPLES). The three houses of IDS are the kit's own, from their
-looks. Seen in the street in October 2026 and in views of 2025. UNVERIFIED: the sizes, how far they
-stand from the walls, and which of the scan's trees are the maples."""
+maples among the scan's trees (MAPLES), and the big spruce before 1289150673 (SPRUCE) in place of
+the broadleaf tree that the plan has there (BROADLEAF). The three houses of IDS are the kit's own,
+from their looks. Seen in the street in October 2026 and in views of 2025. UNVERIFIED: the sizes,
+how far they stand from the walls, which of the scan's trees are the maples, and the size and the
+place of the spruce (13 m high, 2.1 m in radius)."""
 
 import json
 import math
@@ -24,6 +26,8 @@ AT = {
 }
 MAPLE, BESIDE = (385.1, -13.9), "1289132272"
 MAPLES = ((350.8, -2.7), (325.6, -0.2), (384.9, -37.4))
+SPRUCE, BROADLEAF, BEHIND = (410.4, -98.2), (412.0, -98.2), "1289150673"
+NEEDLES = looks.paint("#4a6350")
 WHITE, CHAIR = looks.paint("#eceae4"), looks.paint("#5b8a5f", "wood")
 LIME = ("leaf", "flower_8f9d45", "#8f9d45")
 MAROON = ("leaf", "flower_74302e", "#74302e")
@@ -95,12 +99,16 @@ def build(m, p):
     for key in sorted(IDS & here.keys()):
         house(m, p, here[key], table[key], years.get(key), road)
     p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], MAPLE) > 1.0]
+    if BEHIND in here:
+        p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], BROADLEAF) > 1.0]
     for t in p.d["trees"] if "RedMaple" in p.d["kinds"] else ():
         if any(math.dist(t[:2], q) < 1.0 for q in MAPLES):
             t[4] = p.d["kinds"].index("RedMaple")
     with m.inferred():
         if BESIDE in here:
             maple(m, p.z(*MAPLE))
+        if BEHIND in here:
+            garden.cypress(m, SPRUCE, p.z(*SPRUCE) - 0.05, 2.1, 13.0, NEEDLES)
         if POTS in here:
             for right in (-3.05, -0.75):
                 at = spot(POTS, right, 0.55)

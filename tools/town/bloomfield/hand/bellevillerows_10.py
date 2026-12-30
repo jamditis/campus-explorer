@@ -105,15 +105,16 @@ HOUSES = {
          | {"left": {"1": [[0.24, "sash"], [0.4, "sash"], [0.7, "sash"], [0.88, "sash"]],
                      "2": [[0.07, "small"], [0.28, "sash"], [0.42, "sash"], [0.8, "sash"]]}},
          "porches": porch(wide=8.4, deep=2.1)},
-        garage([[0.18, "garage"], [0.5, "garage"], [0.82, "garage"]]) | {
+        garage([[0.5, "wide_garage", {"w": 4.9}]]) | {
          "at": [-69.61, 389.01], "turn": [-0.23452, -0.97211], "front": "e",
          "parts": [[0, 8.9, 0, 7.3, "ridge_x", 2.45, 0.42]], "roof": "#8b918c",
-         "wall": ["siding", "#ece4cc"], "seen": ("wall",)},
+         "wall": ["siding", "#ece4cc"], "walls": {"left": ["fieldstone", "#9d876b"]},
+         "seen": ("walls", "windows")},
         # three low storeys behind a porch of two
         {"at": [-71.7, 405.67], "turn": [-0.3837, -0.92346], "front": "ne", "storeys": 3,
          "parts": [[0, 14.6, 0, 7.1, "ridge_y", 8.3, 0.31]], "chimneys": [[10.5, 1.2, 11.4]],
-         "wall": ["siding", "#b9ad93"], "roof": "#6d7a79", "door": "#e4e0d4", "trim": "#ece8dc",
-         "dormers": [], "porches": porch("two", wide=6.6, deep=2.0, height=6.3, roof="shed",
+         "wall": ["siding", "#e8e7e1"], "roof": "#6d7a79", "door": "#e4e0d4", "trim": "#f1efe8",
+         "dormers": [lamp("shed", wide=3.6, high=1.3)], "seen": ("wall", "dormers"), "porches": porch("two", wide=6.6, deep=2.0, height=6.3, roof="shed",
                                          posts="square"),
          "windows": {"front": {"1": [door(0.17), door(0.34), [0.72, "pair"]],
                                "2": [door(0.24), [0.72, "pair"]], "3": 2},

@@ -2680,7 +2680,8 @@
    "panes",
    "windows",
    "roof",
-   "parapets"
+   "parapets",
+   "door"
   ],
   "wall": [
    "brick",
@@ -2711,15 +2712,6 @@
    }
   ],
   "bands": [
-   {
-    "z": 1.2,
-    "color": "#e0d8c4",
-    "high": 0.22,
-    "sides": [
-     "left",
-     "right"
-    ]
-   },
    {
     "z": 11.5,
     "color": "#e0d8c4",
@@ -2764,10 +2756,10 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.6,
+       "sill": 0.45,
        "light": 0.7,
-       "head": "pediment"
+       "head": "none"
       }
      ],
      [
@@ -3199,11 +3191,13 @@
    "https://www.mapillary.com/app/?pKey=239863701260574&focus=photo",
    "https://www.mapillary.com/app/?pKey=482326342887986&focus=photo",
    "https://www.mapillary.com/app/?pKey=827247254868595",
-   "https://www.mapillary.com/app/?pKey=928529867968384"
+   "https://www.mapillary.com/app/?pKey=928529867968384",
+   "seen in the street, view of 2018"
   ],
   "base": [
    "limestone",
-   "#d8cfb8"
-  ]
+   "#cbc1a9"
+  ],
+  "door": "#46372b"
  }
 }

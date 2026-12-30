@@ -1027,5 +1027,25 @@
    "seen in the street, October 2026"
   ],
   "dormer": "shed"
+ },
+ "1289161163": {
+  "wall": [
+   "brick",
+   "#8b4f40"
+  ],
+  "trim": "#e9e5da",
+  "roof": "#5d483b",
+  "storeys": 1,
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "windows",
+   "porches",
+   "panes",
+   "base"
+  ]
  }
 }

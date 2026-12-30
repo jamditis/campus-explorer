@@ -8,7 +8,8 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "fences"
+   "fences",
+   "the number of windows in the dormer"
   ],
   "front": "e",
   "parts": [
@@ -958,7 +959,7 @@
     "kind": "enclosed",
     "wide": 9.2,
     "deep": 2.5,
-    "height": 2.95,
+    "height": 2.55,
     "at": 0.5,
     "roof": "shed",
     "colors": {

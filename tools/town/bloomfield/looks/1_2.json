@@ -6,33 +6,32 @@
   ],
   "unverified": [
    "trim",
-   "roof",
    "door",
    "base",
-   "pier",
    "eaves",
    "panes",
-   "dormers",
    "chimneys",
-   "windows"
+   "windows",
+   "dormers.left",
+   "dormers.right"
   ],
   "front": "n",
   "wall": [
    "fieldstone",
-   "#7e6a58"
+   "#7d6f62"
   ],
   "walls": {
    "gable": [
     "shingles",
-    "#6d5444"
+    "#6a5a4c"
    ],
    "2+": [
     "shingles",
-    "#6d5444"
+    "#6a5a4c"
    ]
   },
   "trim": "#ddd5c3",
-  "roof": "#5a4a46",
+  "roof": "#47413e",
   "door": "#4b3527",
   "base": [
    "fieldstone",
@@ -94,7 +93,7 @@
     "wide": 3.2,
     "high": 1.5,
     "back": 1.1,
-    "roof": "gable",
+    "roof": "shed",
     "windows": 2
    },
    {
@@ -234,7 +233,15 @@
     "deep": 2.5,
     "roof": "hip",
     "posts": "pier",
-    "rail": "wall"
+    "rail": "wall",
+    "colors": {
+     "roof": "#47413e",
+     "trim": "#574a3f",
+     "pier": [
+      "fieldstone",
+      "#75695e"
+     ]
+    }
    }
   ]
  },

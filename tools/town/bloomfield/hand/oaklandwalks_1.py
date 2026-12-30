@@ -1,10 +1,12 @@
 """Four houses of Fremont Street and Oakland Avenue: the kit's houses from their looks
 (looks/1_-2.json), with what stands before them and a look cannot say: clipped cones (CONES), a red
 brick walk and two red chairs (CHAIRS), dark red shutters at its upper windows, which are dormers
-(SHUTTERS); a closed porch has none. Seen in the street, October 2026. UNVERIFIED: the sizes, how
-many cones, where the chairs stand,
-which windows have the shutters."""
+(SHUTTERS); a closed porch has none. Two of the scan's trees get their kind: the huge pine east of
+SHUTTERS (PINE) and the big maple before CHAIRS (MAPLE). Seen in the street, October 2026.
+UNVERIFIED: the sizes, how many cones, where the chairs stand, which windows have the shutters,
+which of the scan's trees are the pine and the maple, and the kind of either."""
 
+import math
 from pathlib import Path
 
 import garden
@@ -19,6 +21,7 @@ CONES = {  # shares of the front; metres before the wall, radius, height
     "1288467578": ((0.32, 0.5, 0.68, 0.86), 3.5, 0.45, 1.6),
 }
 IDS = {CHAIRS, SHUTTERS, *CONES}
+PINE, MAPLE = (233.8, -312.2), (297.0, -266.0)
 RED = looks.paint("#a8332f")
 
 
@@ -56,6 +59,10 @@ def build(m, p):
     from hand_frontyards_s import Yard
     from hand_stateyards_s import front
 
+    for at, kind in ((PINE, "WhitePine"), (MAPLE, "RedMaple")):
+        for t in p.d["trees"] if kind in p.d["kinds"] else ():
+            if math.dist(t[:2], at) < 1.0:
+                t[4] = p.d["kinds"].index(kind)
     table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
