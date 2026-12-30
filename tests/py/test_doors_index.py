@@ -47,14 +47,8 @@ class Leaves(unittest.TestCase):
 
     def test_a_pair_without_spans_spans_its_hinges_and_faces_out(self):
         # the published CCOM pair A (sw_t_-1_0.glb): hinged at both ends, opening west of the wall
-        a1 = {
-            "id": "ccom_main_A",
-            "building": "ccom_main",
-            "kind": "swing",
-            "hinge": [-20.009, 11.476, 137.45],
-            "axis": [0, 0, 1],
-            "open": -90,
-        }
+        a1 = {"id": "ccom_main_A", "building": "ccom_main", "kind": "swing",
+              "hinge": [-20.009, 11.476, 137.45], "axis": [0, 0, 1], "open": -90}
         a2 = {**a1, "hinge": [-20.464, 9.569, 137.45], "open": 90}  # fmt: skip
         (r,) = doors_index.records([("DOOR_A1", a1), ("DOOR_A2", a2)], [])
         self.assertEqual(r["at"], [-20.236, 10.523, 137.45])

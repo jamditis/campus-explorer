@@ -154,6 +154,7 @@ class EdgeSamples(unittest.TestCase):
         self.assertNotIn((10.0, 4.5), k)
         self.assertIn((10.0, 8.0), k)
 
+
     def test_paving_keeps_the_samples_a_later_neighbour_took_away(self):
         # B arrived after A's paving was reviewed and asks that A's paving stay as it was: the
         # samples on the edge A now shares with B are held for A's paving; an older neighbour C's

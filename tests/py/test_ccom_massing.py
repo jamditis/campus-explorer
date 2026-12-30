@@ -118,7 +118,7 @@ class Openings(unittest.TestCase):
     def test_openings_are_found_on_the_ring_edge_they_lie_on(self):
         ops = massing.edge_openings(SQ, [dict(at=[0, 15], to=[0, 5], z0=1.0, z1=4.0)])
         self.assertEqual(list(ops), [3])
-        ((s0, s1, z0, z1),) = ops[3]
+        (s0, s1, z0, z1), = ops[3]
         self.assertAlmostEqual(s0, 5.0)  # edge 3 runs from (0, 20) to (0, 0)
         self.assertAlmostEqual(s1, 15.0)
         with self.assertRaises(ValueError):
@@ -260,13 +260,9 @@ class CurtainWalls(unittest.TestCase):
 class Arches(unittest.TestCase):
     @staticmethod
     def area(poly):
-        return (
-            sum(
-                x0 * y1 - x1 * y0
-                for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True)
-            )
-            / 2
-        )
+        return sum(
+            x0 * y1 - x1 * y0 for (x0, y0), (x1, y1) in zip(poly, poly[1:] + poly[:1], strict=True)
+        ) / 2
 
     def test_opening_and_spandrels_fill_the_cut_rectangle(self):
         s0, s1, z0, z1 = 2.0, 5.0, 1.0, 8.0

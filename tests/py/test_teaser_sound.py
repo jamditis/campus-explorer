@@ -95,12 +95,8 @@ class Clock(unittest.TestCase):
         self.assertAlmostEqual(score.pedal_up(cut, 21, 0), score.seconds(22, 0))
 
     def test_thunder_and_bell_stand_where_the_picture_expects_them(self):
-        want = {
-            ("wide", "thunder"): 30.8333,
-            ("wide", "bell"): 49.1667,
-            ("tall", "thunder"): 10.8333,
-            ("tall", "bell"): 15.8333,
-        }
+        want = {("wide", "thunder"): 30.8333, ("wide", "bell"): 49.1667,
+                ("tall", "thunder"): 10.8333, ("tall", "bell"): 15.8333}
         for (cut, name), at in want.items():
             cue = next(c for c in CUES["cuts"][cut] if c["id"] == name)
             self.assertAlmostEqual(mix.cue_times(cue)[1], at, places=4)
@@ -109,7 +105,7 @@ class Clock(unittest.TestCase):
 class Signal(unittest.TestCase):
     def test_equal_power_fades_sum_to_unit_power(self):
         a, b = mix.fade_curve(480, "in"), mix.fade_curve(480, "out")
-        self.assertTrue(np.allclose(a**2 + b**2, 1.0, atol=1e-6))
+        self.assertTrue(np.allclose(a ** 2 + b ** 2, 1.0, atol=1e-6))
         self.assertLess(a[0], 0.01)
 
     def test_envelope_interpolates_in_db(self):
@@ -119,7 +115,7 @@ class Signal(unittest.TestCase):
 
     def test_duck_dips_only_while_key_is_loud(self):
         key = np.zeros(48000 * 3, np.float32)
-        key[48000 : 48000 + 4800] = 0.5
+        key[48000:48000 + 4800] = 0.5
         g = mix.duck_gain(key, 6.0)
         self.assertAlmostEqual(float(g[1000]), 1.0, places=4)
         self.assertLess(float(g[48000 + 4000]), 10 ** (-3 / 20))
@@ -131,15 +127,15 @@ class Signal(unittest.TestCase):
         tone = np.sin(2 * np.pi * 440 * 2 ** (-12 / 1200) * t)
         self.assertAlmostEqual(score.off_pitch(tone, 440, (1,)), -12, delta=1)
 
+
     def test_a_slow_slide_is_straightened_and_vibrato_kept(self):
         t = np.arange(48000 * 4) / 48000
         cents = -30 * np.exp(-t) + 15 * np.sin(2 * np.pi * 6 * t)
         tone = np.sin(2 * np.pi * np.cumsum(880 * 2 ** (cents / 1200)) / 48000)
         got = score.steady(np.stack([tone, tone], 1).astype(np.float32), 880)[:, 0]
         self.assertLess(abs(score.off_pitch(got[9600:33600], 880, (1,))), 3)
-        phase = np.unwrap(
-            np.angle(np.fft.ifft(np.where(np.arange(len(got)) < len(got) // 2, np.fft.fft(got), 0)))
-        )
+        phase = np.unwrap(np.angle(np.fft.ifft(np.where(
+            np.arange(len(got)) < len(got) // 2, np.fft.fft(got), 0))))
         wave = np.diff(phase[::480]) * 100 / (2 * np.pi)
         self.assertGreater(np.ptp(1200 * np.log2(wave[50:300] / 880)), 20)
 

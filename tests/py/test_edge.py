@@ -33,14 +33,10 @@ class EdgeFromTriangles(unittest.TestCase):
         # a skirt at 100 m outside the south edge, another model's sidewalk at 100.9 m from
         # x 12.37 on: samples every metre miss the step by up to half a metre; the refined ones
         # lie on either side of it, at most 5 cm apart, with their own side's height
-        skirt = [
-            [(-5, -5, 100), (12.37, -5, 100), (12.37, 0, 100)],
-            [(-5, -5, 100), (12.37, 0, 100), (-5, 0, 100)],
-        ]
-        walk = [
-            [(12.37, -5, 100.9), (25, -5, 100.9), (25, 0, 100.9)],
-            [(12.37, -5, 100.9), (25, 0, 100.9), (12.37, 0, 100.9)],
-        ]
+        skirt = [[(-5, -5, 100), (12.37, -5, 100), (12.37, 0, 100)],
+                 [(-5, -5, 100), (12.37, 0, 100), (-5, 0, 100)]]
+        walk = [[(12.37, -5, 100.9), (25, -5, 100.9), (25, 0, 100.9)],
+                [(12.37, -5, 100.9), (25, 0, 100.9), (12.37, 0, 100.9)]]
         tris = np.array(skirt + walk, float)
         got = edge.sample(FOOT, tris)
         south = [s for s in got if s[1] == 0.0 and 0 <= s[0] <= 20]
@@ -57,14 +53,10 @@ class EdgeFromTriangles(unittest.TestCase):
         # another model's sidewalk south of the south edge (100.9 m), a skirt west of the west
         # edge (100 m): the neighbour steps at the corner (0, 0). No sample on the corner itself
         # (it would read either); one just along each edge, with that edge's height
-        walk = [
-            [(0, -5, 100.9), (25, -5, 100.9), (25, 0, 100.9)],
-            [(0, -5, 100.9), (25, 0, 100.9), (0, 0, 100.9)],
-        ]
-        skirt = [
-            [(-5, -5, 100), (0, -5, 100), (0, 25, 100)],
-            [(-5, -5, 100), (0, 25, 100), (-5, 25, 100)],
-        ]
+        walk = [[(0, -5, 100.9), (25, -5, 100.9), (25, 0, 100.9)],
+                [(0, -5, 100.9), (25, 0, 100.9), (0, 0, 100.9)]]
+        skirt = [[(-5, -5, 100), (0, -5, 100), (0, 25, 100)],
+                 [(-5, -5, 100), (0, 25, 100), (-5, 25, 100)]]
         got = edge.sample(FOOT, np.array(walk + skirt, float))
         near = [s for s in got if np.hypot(s[0], s[1]) < 0.5]
         self.assertFalse(any(s[0] == 0.0 and s[1] == 0.0 for s in near))
@@ -120,20 +112,10 @@ class EdgeFromTriangles(unittest.TestCase):
         # a scripted neighbour's ground starts 0.1 m south of the edge (the clearance an area with
         # tiles of its own keeps), the skirt under the gap: the edge meets the neighbour, not
         # the skirt
-        near = np.array(
-            [
-                [(-5, -5, 120), (25, -5, 120), (25, -0.1, 120)],
-                [(-5, -5, 120), (25, -0.1, 120), (-5, -0.1, 120)],
-            ],
-            float,
-        )
-        skirt = np.array(
-            [
-                [(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
-                [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)],
-            ],
-            float,
-        )
+        near = np.array([[(-5, -5, 120), (25, -5, 120), (25, -0.1, 120)],
+                         [(-5, -5, 120), (25, -0.1, 120), (-5, -0.1, 120)]], float)
+        skirt = np.array([[(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
+                          [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)]], float)
         out = edge.sample(FOOT, near, skirt=skirt)
         south = [s for s in out if abs(s[1]) < 0.01 and 0 < s[0] < 20]
         self.assertTrue(south)
@@ -160,13 +142,8 @@ class EdgeFromTriangles(unittest.TestCase):
 
     def test_the_skirt_is_met_where_it_is_the_only_ground_for_a_long_run(self):
         # no other ground at all: the skirt sets every height
-        skirt = np.array(
-            [
-                [(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
-                [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)],
-            ],
-            float,
-        )
+        skirt = np.array([[(-50, -50, 115), (50, -50, 115), (50, 50, 115)],
+                          [(-50, -50, 115), (50, 50, 115), (-50, 50, 115)]], float)
         out = edge.sample(FOOT, np.zeros((0, 3, 3)), skirt=skirt)
         self.assertEqual(len(out), 80)
         self.assertTrue(all(s[2] == 115 for s in out))
