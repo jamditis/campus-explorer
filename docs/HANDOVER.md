@@ -36,7 +36,9 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
      1 Park Place with the college's sign, 23 Park Place with its court, 12, 19, 21, 23 and 25 Austin Place (`hand/seibert.py`,
-     `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
+     `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`),
+     61, 68, 73 and 74 Oakland Avenue, 53, 59 and 61 Fremont Street, 185 and 229 Liberty Street
+     (`hand/oakland61.py` and so on; `woodhouse.py` has what such houses share), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
      `jarvie.py`, `richards.py`:
      the sides that photographs show; the others are guesses). Parts for more such houses (walls
      with arched windows and shutters, porches, steps, round roofs): `houseparts.py`. The other churches: `landmarks.py`.
