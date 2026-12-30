@@ -264,7 +264,7 @@ def body(m):
     c0, c1 = SHAPES["cross"][:2]
     eave_s, eave_n = RIDGE - (MID - SOUTH) * PITCH, RIDGE - (NORTH - MID) * PITCH
     with m.inferred():
-        for a, b, eave in (((e0, SOUTH), (e1 - 4, SOUTH), eave_s), ((e1 - 4, NORTH), (e0, NORTH),
+        for a, b, eave in (((e0, SOUTH), (e1 - 3.5, SOUTH), eave_s), ((e1 - 4, NORTH), (e0, NORTH),
                                                                   eave_n)):  # fmt: skip
             w = face(m, a, b)
             n = round(w.len / 4.2)

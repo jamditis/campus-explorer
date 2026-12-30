@@ -25,7 +25,7 @@ class Center(unittest.TestCase):
         m = mesh.Mesh()
         part(m)
         at = site(m)
-        self.assertLessEqual(slits(m, [at.z(h) for h in heights]), 1)  # manse, parish hall: to do
+        self.assertEqual(slits(m, [at.z(h) for h in heights]), 0)
         for s, d, h in tops:
             self.assertAlmostEqual(top_at(m, *at.at(s, d)), at.z(h), delta=0.3)
 

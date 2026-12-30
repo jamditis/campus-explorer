@@ -140,8 +140,9 @@ def manse(m):
         holes += [sash(end, z, s, 1.35, SECOND + 2.25, 4.5) for s in (3.2, DEEP - 3.2)]
         holes += [sash(end, z, s, 1.2, ATTIC + 1.25, 3.83, (3, 3)) for s in (9.6, DEEP - 9.6)]
         end.slab(DEEP / 2 - 1.45, DEEP / 2 + 1.45, z(SECOND + 2.25), z(SECOND + 6.75), 0.05, "dark")
-        line = [(0, z(SILL)), (DEEP, z(SILL)), (DEEP, z(CORNICE)), (DEEP - 10.0, z(BREAK)),
-                (DEEP / 2, z(RIDGE - 0.1)), (10.0, z(BREAK)), (0, z(CORNICE))]  # fmt: skip
+        eave = z(CORNICE + 1.1)  # up into the roof, whose edge hangs out over the wall
+        line = [(0, z(SILL)), (DEEP, z(SILL)), (DEEP, eave), (DEEP - 10.0, z(BREAK)),
+                (DEEP / 2, z(RIDGE - 0.1)), (10.0, z(BREAK)), (0, eave)]  # fmt: skip
         end.skin(line, holes, "wall", 0.1)
         end.slab(0, DEEP, z(CORNICE - 1.6), z(CORNICE - 1.45), 0.05, "trim")
     for a, b in (((0, 0), (WIDE, 0)), ((WIDE, 0), (WIDE, DEEP)), ((WIDE, DEEP), (0, DEEP)),
