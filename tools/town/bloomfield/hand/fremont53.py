@@ -70,7 +70,7 @@ def building(m, ground):
     gabled(f, (9.0, WING[1], *WING[2:]), 0.4, EAVE, 49.95, ROOF, TRIM, "e", 0.2, 0.4)
     f.solid(6.4, 7.1, 2.2, 2.9, 49.5, 52.9, BRICK)
     with m.inferred():  # there are more than one; the scan shows only the first
-        f.solid(12.6, 13.2, 6.7, 7.3, 48.8, 51.6, BRICK)
+        f.solid(13.7, 14.3, 6.7, 7.3, 48.8, 51.6, BRICK)
     sunroom(f, h, ground)
 
 
