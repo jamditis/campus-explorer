@@ -172,7 +172,7 @@ def main(folder, ev):
     where = json.loads((Path(folder) / "place.json").read_text())
     (ox, oy), land = where["origin"], box(*where["box"]).buffer(-1)
     ways, _, _ = plan.read_osm(Path(ev) / "osm", (ox, oy))
-    pts = np.load(Path(ev) / "lid" / "lidar.npz")["p"][:, :4] - (ox, oy, 0, 0)
+    pts = np.load(Path(ev) / "lid" / "lidar.npz")["pts"][:, :4] - (ox, oy, 0, 0)
     drawn = json.loads((Path(folder) / "plan.json").read_text())["road"]
     road = unary_union([Polygon(q[0], q[1:]).buffer(0) for q in drawn])
     for line, tags in ways.values():
