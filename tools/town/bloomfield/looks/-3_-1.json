@@ -1028,7 +1028,7 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.5,
+    "at": 0.34,
     "wide": 4.2,
     "high": 1.75,
     "back": 1.4,
@@ -1076,7 +1076,7 @@
    {
     "kind": "open",
     "at": 0.5,
-    "wide": 7.8,
+    "wide": 7.4,
     "deep": 2.4,
     "roof": "shed",
     "posts": "square",
