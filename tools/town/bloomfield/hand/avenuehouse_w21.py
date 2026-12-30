@@ -2,8 +2,9 @@
 what a look cannot say. The white house with two gables: its red-brown brick steps with a thin dark
 railing on both sides and the low hedge from them to its right end (street photographs of 2018).
 The brick hall beside it: the high white panels over its walls, standing out all round but at the
-back (seen in the street, October 2026), and the dark red words on its back wall, over the band and
-the large window (photograph of 3 October 2024, which shows only the end of the words).
+back, and the glass that goes on round the corner (seen in the street, October 2026), and the dark
+red words on its back wall, over the band and the large window (photograph of 3 October 2024, which
+shows only the end of the words).
 UNVERIFIED: how many steps, the hedge's height and distance, the first letters of the words, how
 far the white panels stand out."""
 
@@ -98,6 +99,10 @@ def hall(m, p, all_, known):
             w = Wall(m, s, e, {"white": white})
             w.slab(-0.34, w.len + 0.34, b["low"] + 3.05, top + 0.12, 0.35, "white", under=True,
                    back=-0.3)  # fmt: skip
+        if name != "back" and w.len < 1.3:  # the short piece at the corner: glass goes round it
+            w.mats |= {"glass": looks.paint("#22282c", "metal"), "post": looks.paint("#2b2e30")}
+            w.flat(0, w.len, b["low"], b["low"] + 3.05, "post", 0.02)
+            w.flat(0.06, w.len - 0.06, b["low"] + 0.35, b["low"] + 2.9, "glass", 0.03)
     lo, hi = block.extent["back"]
     at, _, more = known["windows"]["back"]["1"][1]
     t = lo + (hi - lo) * at

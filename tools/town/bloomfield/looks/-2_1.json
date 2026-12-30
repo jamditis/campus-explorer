@@ -468,7 +468,8 @@
  },
  "s-255_204": {
   "unverified": [
-   "windows"
+   "windows",
+   "top"
   ],
   "front": "s",
   "wall": [
@@ -825,7 +826,7 @@
     ],
     "attic": [
      [
-      0.66,
+      0.344,
       "pair"
      ]
     ]
@@ -856,7 +857,7 @@
     ],
     "attic": [
      [
-      0.34,
+      0.656,
       "pair"
      ]
     ]
@@ -880,7 +881,8 @@
   ],
   "unverified": [
    "windows",
-   "base"
+   "base",
+   "towers"
   ],
   "front": "n",
   "wall": [
@@ -994,6 +996,74 @@
     ],
     "colors": {
      "trim": "#cfc3ab"
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.885,
+    "out": -2.2,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 9.4,
+    "roof": "flat",
+    "windows": "small",
+    "wall": [
+     "fieldstone",
+     "#8f877a"
+    ],
+    "colors": {
+     "trim": "#d3cab5"
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.9227,
+    "out": -0.15,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 9.4,
+    "roof": "flat",
+    "windows": "small",
+    "wall": [
+     "fieldstone",
+     "#8f877a"
+    ],
+    "colors": {
+     "trim": "#d3cab5"
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.9604,
+    "out": -0.15,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 9.4,
+    "roof": "flat",
+    "windows": "small",
+    "wall": [
+     "fieldstone",
+     "#8f877a"
+    ],
+    "colors": {
+     "trim": "#d3cab5"
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.52,
+    "out": -7.3,
+    "wide": 0.69,
+    "shape": "square",
+    "high": 11.9,
+    "roof": "flat",
+    "windows": "small",
+    "wall": [
+     "fieldstone",
+     "#8f877a"
+    ],
+    "colors": {
+     "trim": "#d3cab5"
     }
    }
   ],
@@ -1205,73 +1275,20 @@
    "seen in the street, view of October 2025",
    "aerial 2020"
   ],
-  "pents": [
-   {
-    "side": "front",
-    "from": 0,
-    "to": 0.56,
-    "z": 2.75,
-    "deep": 1.0,
-    "rise": 0.8,
-    "colors": {
-     "roof": "#494b4f",
-     "trim": "#3a3b3e"
-    }
-   },
-   {
-    "side": "front",
-    "from": 0.56,
-    "to": 1,
-    "z": 2.75,
-    "deep": 1.0,
-    "rise": 0.8,
-    "colors": {
-     "roof": "#494b4f",
-     "trim": "#3a3b3e"
-    }
-   },
-   {
-    "side": "left",
-    "from": 0,
-    "to": 1,
-    "z": 2.75,
-    "deep": 1.0,
-    "rise": 0.8,
-    "colors": {
-     "roof": "#494b4f",
-     "trim": "#3a3b3e"
-    }
-   },
-   {
-    "side": "right",
-    "from": 0,
-    "to": 1,
-    "z": 2.75,
-    "deep": 1.0,
-    "rise": 0.8,
-    "colors": {
-     "roof": "#494b4f",
-     "trim": "#3a3b3e"
-    }
-   },
-   {
-    "side": "back",
-    "from": 0,
-    "to": 1,
-    "z": 2.75,
-    "deep": 1.0,
-    "rise": 0.8,
-    "colors": {
-     "roof": "#494b4f",
-     "trim": "#3a3b3e"
-    }
-   }
-  ],
   "casing": "#1f2022",
   "base": [
    "brick",
    "#e6e4dd"
-  ]
+  ],
+  "pent_ring": {
+   "z": 2.75,
+   "deep": 1.0,
+   "rise": 0.8,
+   "colors": {
+    "roof": "#494b4f",
+    "trim": "#3a3b3e"
+   }
+  }
  },
  "s-243_288": {
   "unverified": true,
@@ -1398,7 +1415,8 @@
    "door",
    "panes",
    "base",
-   "windows"
+   "windows",
+   "chimneys"
   ],
   "front": "s",
   "wall": [
@@ -1669,7 +1687,7 @@
     "#6f5a42"
    ]
   },
-  "base_high": 0.15,
+  "base_high": -0.3,
   "src": [
    "aerial 2020",
    "street photographs of August 2018",
@@ -1680,7 +1698,6 @@
   "unverified": [
    "door",
    "base",
-   "parapets",
    "pilasters",
    "escapes",
    "windows.front.1",
@@ -1842,11 +1859,6 @@
   },
   "bands": [
    {
-    "floor": 1,
-    "color": "#dfd8c6",
-    "high": 0.25
-   },
-   {
     "floor": 4,
     "color": "#dfd8c6",
     "high": 0.25
@@ -1876,52 +1888,6 @@
     "color": "#dfd8c6",
     "sides": [
      "front"
-    ]
-   }
-  ],
-  "parapets": [
-   {
-    "line": [
-     [
-      0.0,
-      0
-     ],
-     [
-      0.1,
-      0
-     ],
-     [
-      0.14,
-      0.8
-     ],
-     [
-      0.24,
-      0.8
-     ],
-     [
-      0.28,
-      0
-     ]
-    ]
-   },
-   {
-    "line": [
-     [
-      0.7,
-      0
-     ],
-     [
-      0.74,
-      0.8
-     ],
-     [
-      0.85,
-      0.8
-     ],
-     [
-      0.89,
-      0
-     ]
     ]
    }
   ],
@@ -1977,7 +1943,11 @@
     "wide": 2.2,
     "deep": 1.0
    }
-  ]
+  ],
+  "door_band": {
+   "color": "#dfd8c6",
+   "high": 0.25
+  }
  },
  "1202455750": {
   "unverified": [
@@ -1991,7 +1961,8 @@
    "cornices",
    "pilasters",
    "walls.left",
-   "walls.back"
+   "walls.back",
+   "parapets"
   ],
   "front": "n",
   "wall": [
@@ -2309,11 +2280,6 @@
   },
   "bands": [
    {
-    "floor": 1,
-    "color": "#dfd8c6",
-    "high": 0.25
-   },
-   {
     "floor": 4,
     "color": "#dfd8c6",
     "high": 0.25
@@ -2381,6 +2347,10 @@
       1,
       0.8
      ]
+    ],
+    "wall": [
+     "limestone",
+     "#dfd8c6"
     ]
    }
   ],
@@ -2406,7 +2376,11 @@
    "aerial 2020",
    "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
    "seen in the street, view of October 2025"
-  ]
+  ],
+  "door_band": {
+   "color": "#dfd8c6",
+   "high": 0.25
+  }
  },
  "1202455745": {
   "unverified": [
@@ -2416,7 +2390,7 @@
    "pilasters",
    "walls.right",
    "walls.back",
-   "windows.front.1",
+   "windows.front",
    "windows.left",
    "windows.right"
   ],
@@ -2464,12 +2438,12 @@
    "front": {
     "1": [
      [
-      0.12,
-      "sash"
+      0.13,
+      "triple"
      ],
      [
-      0.29,
-      "sash"
+      0.33,
+      "pair"
      ],
      [
       0.5,
@@ -2483,30 +2457,30 @@
       }
      ],
      [
-      0.71,
-      "sash"
+      0.67,
+      "pair"
      ],
      [
-      0.88,
-      "sash"
+      0.87,
+      "triple"
      ]
     ],
     "+": [
      [
-      0.15,
-      "sash"
+      0.13,
+      "triple"
      ],
      [
-      0.4,
+      0.35,
       "pair"
      ],
      [
-      0.68,
+      0.65,
       "pair"
      ],
      [
-      0.9,
-      "sash"
+      0.87,
+      "triple"
      ]
     ]
    },
@@ -2538,11 +2512,6 @@
    "right": "5 sash"
   },
   "bands": [
-   {
-    "floor": 1,
-    "color": "#dfd8c6",
-    "high": 0.25
-   },
    {
     "floor": 4,
     "color": "#dfd8c6",
@@ -2611,16 +2580,20 @@
       1,
       0.8
      ]
+    ],
+    "wall": [
+     "limestone",
+     "#dfd8c6"
     ]
    }
   ],
   "pilasters": [
    {
     "at": [
-     0.12,
-     0.29,
-     0.71,
-     0.88
+     0.13,
+     0.33,
+     0.67,
+     0.87
     ],
     "wide": 0.95,
     "out": 0.02,
@@ -2637,7 +2610,11 @@
    "aerial 2020",
    "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
    "seen in the street, view of October 2025"
-  ]
+  ],
+  "door_band": {
+   "color": "#dfd8c6",
+   "high": 0.25
+  }
  },
  "1202455751": {
   "unverified": [
@@ -3147,10 +3124,6 @@
    "front.1": [
     "metal",
     "#4d3f38"
-   ],
-   "left": [
-    "siding",
-    "#eeede6"
    ]
   }
  }

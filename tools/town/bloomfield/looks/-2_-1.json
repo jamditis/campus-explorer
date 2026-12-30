@@ -7,7 +7,12 @@
   ],
   "unverified": [
    "trim",
-   "door"
+   "door",
+   "awnings",
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "flat": true,
   "top": 10.9,
@@ -159,7 +164,7 @@
    "front": {
     "1": [
      [
-      0.05,
+      0.074,
       "garage",
       {
        "w": 3.0,
@@ -372,8 +377,8 @@
   "awnings": [
    {
     "side": "front",
-    "from": 0.012,
-    "to": 0.09,
+    "from": 0.05,
+    "to": 0.098,
     "z": 4.0,
     "kind": "round",
     "color": "#8b9093",
@@ -384,7 +389,6 @@
  },
  "s-221_-131": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
    "aerial 2020",
    "seen in the street, view of 2018"
   ],
@@ -1103,7 +1107,8 @@
    "wall",
    "trim",
    "door",
-   "windows"
+   "windows",
+   "fences"
   ],
   "dormers": [],
   "front": "e",
@@ -1197,14 +1202,7 @@
   ]
  },
  "s-213_-69": {
-  "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
-  ],
-  "unverified": [
-   "roof",
-   "door",
-   "windows"
-  ],
+  "unverified": true,
   "dormers": [],
   "front": "sw",
   "parts": [
@@ -1642,7 +1640,7 @@
     0.2,
     5.7,
     "flat",
-    4.62,
+    3.45,
     0
    ],
    [
@@ -1651,7 +1649,7 @@
     0.2,
     3.2,
     "flat",
-    4.62,
+    3.45,
     0
    ]
   ],
@@ -1804,11 +1802,13 @@
     "side": "front",
     "out": 3.6,
     "high": 1.7,
-    "over": 0.3,
+    "over": 0.0,
     "gate": 0.555,
-    "color": "#2f4229"
+    "color": "#2f4229",
+    "to": 0.86
    }
-  ]
+  ],
+  "wings": true
  },
  "s-300_-15": {
   "src": [
@@ -2613,7 +2613,6 @@
  },
  "1126027207": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
    "aerial 2020",
    "https://www.mapillary.com/app/?pKey=738141970328784&focus=photo",
    "seen in the street, October 2026"
@@ -2680,14 +2679,6 @@
       }
      ],
      [
-      0.475,
-      "garage",
-      {
-       "w": 1.25,
-       "h": 2.2
-      }
-     ],
-     [
       0.75,
       "picture",
       {
@@ -2726,7 +2717,11 @@
    "right": {
     "1": []
    }
-  }
+  },
+  "unverified": [
+   "trim",
+   "windows"
+  ]
  },
  "1238417713": {
   "unverified": [
@@ -2747,7 +2742,7 @@
   "shops": [
    {
     "from": 0.36,
-    "to": 0.97,
+    "to": 1.0,
     "doors": [
      0.75
     ],
@@ -2755,7 +2750,7 @@
     "head": 2.9,
     "recess": 0.9,
     "frame": "#2b2e30",
-    "pier": 0.3,
+    "pier": 0.1,
     "base": [
      "brick",
      "#a9502f"
@@ -2767,12 +2762,16 @@
      "high": 0.7,
      "z": 3.45,
      "out": 0.4
-    }
+    },
+    "wall": [
+     "metal",
+     "#2b2e30"
+    ]
    },
    {
     "side": "right",
-    "from": 0.5,
-    "to": 0.97,
+    "from": 0.0,
+    "to": 0.52,
     "doors": [],
     "sill": 0.35,
     "head": 2.9,
@@ -2780,6 +2779,11 @@
     "base": [
      "brick",
      "#a9502f"
+    ],
+    "pier": 0.1,
+    "wall": [
+     "metal",
+     "#2b2e30"
     ]
    }
   ],
@@ -2790,11 +2794,11 @@
    "right": {
     "1": [
      [
-      0.2,
+      0.66,
       "picture"
      ],
      [
-      0.36,
+      0.82,
       "picture"
      ]
     ]
@@ -2866,7 +2870,8 @@
  "1238417709": {
   "unverified": [
    "trim",
-   "door"
+   "door",
+   "shops"
   ],
   "front": "ne",
   "wall": [
@@ -2879,37 +2884,68 @@
   "roof": "#c9c8c1",
   "shops": [
    {
-    "from": 0.12,
-    "to": 0.98,
+    "from": 0.0,
+    "to": 0.148,
     "doors": [
      0.5
     ],
+    "recess": 1.8,
+    "head": 2.75,
+    "pier": 0.12,
+    "frame": "#1d1e20",
+    "base": [
+     "concrete",
+     "#55534f"
+    ]
+   },
+   {
+    "from": 0.148,
+    "to": 0.3588,
+    "doors": [],
     "sill": 0.4,
     "pane": 2.3,
+    "pier": 0.12,
+    "frame": "#2a2826"
+   },
+   {
+    "from": 0.3588,
+    "to": 0.5675,
+    "doors": [],
+    "sill": 0.4,
+    "pane": 2.3,
+    "pier": 0.12,
     "frame": "#2a2826",
     "sign": {
      "color": "#f3f3f0",
      "high": 0.6,
      "z": 3.85,
-     "from": 0.3,
-     "to": 0.7,
+     "from": 0.0,
+     "to": 1.9,
      "out": 0.24
     }
+   },
+   {
+    "from": 0.5675,
+    "to": 0.7762,
+    "doors": [],
+    "sill": 0.4,
+    "pane": 2.3,
+    "pier": 0.12,
+    "frame": "#2a2826"
+   },
+   {
+    "from": 0.7762,
+    "to": 0.985,
+    "doors": [],
+    "sill": 0.4,
+    "pane": 2.3,
+    "pier": 0.12,
+    "frame": "#2a2826"
    }
   ],
   "windows": {
    "front": {
-    "1": [
-     [
-      0.062,
-      "door",
-      {
-       "w": 1.1,
-       "h": 2.7,
-       "color": "#141517"
-      }
-     ]
-    ]
+    "1": []
    },
    "left": {
     "1": [
@@ -2961,12 +2997,16 @@
  },
  "1238417712": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "https://www.mapillary.com/app/?pKey=1206832946416521&focus=photo",
+   "https://www.mapillary.com/app/?pKey=738141970328784&focus=photo",
    "aerial 2020",
    "seen in the street, October 2026"
   ],
   "unverified": [
-   "windows.back"
+   "windows.back",
+   "pilasters",
+   "shops",
+   "windows.front"
   ],
   "front": "ne",
   "wall": [
@@ -3323,7 +3363,6 @@
  },
  "1238417715": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
    "aerial 2020",
    "https://www.mapillary.com/app/?pKey=1125158621295611&focus=photo",
    "https://www.mapillary.com/app/?pKey=738141970328784&focus=photo",
@@ -3474,7 +3513,9 @@
    "chimneys",
    "windows",
    "frame",
-   "base"
+   "base",
+   "shops",
+   "walls"
   ],
   "dormers": [],
   "front": "ne",
@@ -3584,12 +3625,17 @@
  },
  "1126027206": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "aerial 2020",
    "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
-   "panes"
+   "panes",
+   "windows",
+   "dormers",
+   "parts",
+   "trim",
+   "garage"
   ],
   "dormers": [
    {
@@ -3694,10 +3740,15 @@
  },
  "1126027205": {
   "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
+   "aerial 2020"
   ],
   "unverified": [
-   "door"
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "windows",
+   "parts"
   ],
   "dormers": [
    {

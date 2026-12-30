@@ -1,9 +1,10 @@
-"""The low shops on Bloomfield Avenue with a double billboard on a steel frame on the roof, from a
-photograph in an application to the planning board (June 2025). The shops are the kit's, as their
-look says them (looks/-2_-1.json); the scan gives the board's place and height. The posters are left
-plain. One red sign runs over the two right-hand openings, two scrolls stand under the left end of
-the
-cornice. UNVERIFIED: the frame's bars."""
+"""The low shops on Bloomfield Avenue with a double billboard on a steel frame on the roof (street
+photographs of August 2018). The shops are the kit's, as their look says them (looks/-2_-1.json);
+the scan gives the board's place and height. The posters are left plain. One red sign of three
+boards runs over the right-hand openings (photographs of 2018; seen in the street, October 2026), a
+brown and a blue door stand under it (seen in the street, October 2026).
+UNVERIFIED: the frame's bars, the size and words of the three boards, the two scrolls under the left
+end of the cornice."""
 
 from pathlib import Path
 
@@ -54,7 +55,8 @@ def build(m, p):
 
 
 def front(m, ring, low, known):
-    """The rental shop's long sign, its two doors in colours of their own, and the scrolls at the left end of the cornice."""
+    """The rental shop's long sign, its two doors in colours of their own, and the
+    scrolls at the left end of the cornice."""
     mats = {"back": looks.paint("#2b3350", "metal"), "red": looks.paint("#a63a38", "metal"),
             "ink": looks.paint("#f2f0ea", "metal"), "scroll": looks.paint("#b9b8b1")}  # fmt: skip
     w = Wall(m, ring[5], ring[0], mats)
@@ -62,14 +64,15 @@ def front(m, ring, low, known):
         if kind == "door":
             w.mats["leaf"] = looks.paint(more["color"], "metal")
             w.flat(w.len * at - 0.49, w.len * at + 0.49, low, low + 2.1, "leaf", -0.12)
-    end = w.len - 0.55 - 0.14  # clear of the pier at the corner
-    z, cuts = low + 2.95, [w.len * 0.6 + (end - w.len * 0.6) * k for k in (0, 0.32, 0.67, 1)]
-    w.slab(cuts[0] - 0.06, cuts[-1] + 0.06, z - 0.05, z + 0.75, 0.14, "back")
-    for k, (a, c) in enumerate(zip(cuts, cuts[1:], strict=False)):
-        more = 0.08 if k == 1 else 0.0  # the middle board is the larger one
-        w.slab(a + 0.02, c - 0.02, z - more, z + 0.7 + more, 0.18 + more, "red")
-    letters.write(w, "RENTAL", 0.32, (cuts[2] + cuts[3]) / 2, z + 0.19, "ink", 0.195)
-    for s in (0.2, 0.55):
-        for k, out in enumerate((0.36, 0.3, 0.2, 0.13, 0.17)):
-            w.slab(s - 0.13, s + 0.13, low + 3.88 - 0.24 * (k + 1), low + 3.88 - 0.24 * k, out,
-                   "scroll")  # fmt: skip
+    with m.inferred():
+        end = w.len - 0.55 - 0.14  # clear of the pier at the corner
+        z, cuts = low + 2.95, [w.len * 0.6 + (end - w.len * 0.6) * k for k in (0, 0.32, 0.67, 1)]
+        w.slab(cuts[0] - 0.06, cuts[-1] + 0.06, z - 0.05, z + 0.75, 0.14, "back")
+        for k, (a, c) in enumerate(zip(cuts, cuts[1:], strict=False)):
+            more = 0.08 if k == 1 else 0.0  # the middle board is the larger one
+            w.slab(a + 0.02, c - 0.02, z - more, z + 0.7 + more, 0.18 + more, "red")
+        letters.write(w, "RENTAL", 0.32, (cuts[2] + cuts[3]) / 2, z + 0.19, "ink", 0.195)
+        for s in (0.2, 0.55):
+            for k, out in enumerate((0.36, 0.3, 0.2, 0.13, 0.17)):
+                w.slab(s - 0.13, s + 0.13, low + 3.88 - 0.24 * (k + 1), low + 3.88 - 0.24 * k, out,
+                       "scroll")  # fmt: skip

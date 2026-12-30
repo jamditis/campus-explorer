@@ -34,6 +34,10 @@ def build(m, p):
     cut = mid - lean - half  # the band is blue up to the stripe's foot
     w.slab(0, cut, z0, z1, out, "blue", under=True, back=-0.3)
     w.slab(cut, w.len, z0, z1, out, "orange", under=True, back=-0.3)
-    for s0, s1, mat, o in ((-half - 2 * lean, half, "blue", 0.01), (-half, half, "white", 0.02)):
-        line = [(s0 - lean, z0), (s1 - lean, z0), (s1 + lean, z1), (s0 + lean, z1)]
-        m.poly([w.at(mid + s, z, out + o) for s, z in line], w.mats[mat])
+    with m.inferred():
+        for s0, s1, mat, o in (
+            (-half - 2 * lean, half, "blue", 0.01),
+            (-half, half, "white", 0.02),
+        ):
+            line = [(s0 - lean, z0), (s1 - lean, z0), (s1 + lean, z1), (s0 + lean, z1)]
+            m.poly([w.at(mid + s, z, out + o) for s, z in line], w.mats[mat])
