@@ -2176,19 +2176,24 @@
  },
  "1202455746": {
   "unverified": [
+   "wall",
+   "trim",
+   "floors",
    "levels",
    "base",
    "heads",
    "panes",
+   "parapet",
    "windows",
-   "pilasters",
+   "bands",
+   "parapets",
    "walls.right",
    "walls.back"
   ],
   "front": "s",
   "wall": [
    "brick",
-   "#a08159"
+   "#b69a70"
   ],
   "walls": {
    "left": [
@@ -2204,7 +2209,7 @@
     "#a37458"
    ]
   },
-  "trim": "#dfd8c6",
+  "trim": "#c9bfa8",
   "frame": "#e8e6df",
   "floors": 4,
   "levels": [
@@ -2233,27 +2238,54 @@
       "triple"
      ],
      [
-      0.33,
-      "pair"
+      0.34,
+      "sash"
+     ],
+     [
+      0.66,
+      "sash"
+     ],
+     [
+      0.87,
+      "triple"
      ],
      [
       0.5,
       "double",
       {
-       "sill": -1.35,
-       "h": 3.0,
-       "light": 0.7,
-       "color": "#3a2c24",
-       "surround": "#dfd8c6"
+       "w": 1.7,
+       "h": 2.3,
+       "sill": -0.8,
+       "light": 0.8,
+       "color": "#1f2022",
+       "head": "none"
       }
      ],
      [
-      0.67,
-      "pair"
+      0.13,
+      "cellar",
+      {
+       "w": 2.0,
+       "leaves": 2
+      }
+     ],
+     [
+      0.34,
+      "cellar",
+      {}
+     ],
+     [
+      0.66,
+      "cellar",
+      {}
      ],
      [
       0.87,
-      "triple"
+      "cellar",
+      {
+       "w": 2.0,
+       "leaves": 2
+      }
      ]
     ],
     "+": [
@@ -2262,16 +2294,20 @@
       "triple"
      ],
      [
-      0.35,
-      "pair"
+      0.34,
+      "sash"
      ],
      [
-      0.65,
-      "pair"
+      0.66,
+      "sash"
      ],
      [
       0.87,
       "triple"
+     ],
+     [
+      0.5,
+      "pair"
      ]
     ]
    },
@@ -2280,22 +2316,26 @@
   },
   "bands": [
    {
-    "floor": 4,
-    "color": "#dfd8c6",
-    "high": 0.25
+    "z": 2.0,
+    "color": "#ddd6c6",
+    "high": 0.2
    },
    {
-    "z": 13.9,
-    "color": "#dfd8c6",
-    "high": 0.85,
-    "out": 0.05
+    "floor": 2,
+    "color": "#c9bfa8",
+    "high": 0.3
+   },
+   {
+    "floor": 4,
+    "color": "#c9bfa8",
+    "high": 0.3
    }
   ],
   "roof": "#454a50",
   "cornices": [
    {
     "kind": "cap",
-    "color": "#dfd8c6",
+    "color": "#e6e4dc",
     "sides": [
      "front",
      "left",
@@ -2308,96 +2348,101 @@
    {
     "line": [
      [
-      0,
-      0.8
-     ],
-     [
-      0.07,
-      0.8
-     ],
-     [
-      0.071,
-      0.4
-     ],
-     [
-      0.14,
-      0.4
-     ],
-     [
-      0.141,
+      0.32,
       0
      ],
      [
-      0.859,
+      0.36,
+      0.8
+     ],
+     [
+      0.5,
+      1.2
+     ],
+     [
+      0.64,
+      0.8
+     ],
+     [
+      0.68,
       0
-     ],
-     [
-      0.86,
-      0.4
-     ],
-     [
-      0.929,
-      0.4
-     ],
-     [
-      0.93,
-      0.8
-     ],
-     [
-      1,
-      0.8
      ]
-    ],
-    "wall": [
-     "limestone",
-     "#dfd8c6"
-    ]
-   }
-  ],
-  "pilasters": [
-   {
-    "at": [
-     0.13,
-     0.33,
-     0.67,
-     0.87
-    ],
-    "wide": 0.95,
-    "out": 0.02,
-    "from": 0.5,
-    "to": 1.05,
-    "wall": [
-     "metal",
-     "#3b4147"
     ]
    }
   ],
   "src": [
+   "seen in the street, October 2026",
    "aerial 2020",
-   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
-   "seen in the street, view of October 2025"
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ],
-  "door_band": {
-   "color": "#dfd8c6",
-   "high": 0.25
-  }
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "urns": true,
+    "lamps": true,
+    "number": "49",
+    "color": "#ddd6c6",
+    "portal": {
+     "wide": 3.5,
+     "high": 4.5,
+     "color": "#ddd6c6",
+     "line": [
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.2,
+       0.25
+      ],
+      [
+       0.34,
+       0.25
+      ],
+      [
+       0.34,
+       0.55
+      ],
+      [
+       0.66,
+       0.55
+      ],
+      [
+       0.66,
+       0.25
+      ],
+      [
+       0.8,
+       0.25
+      ],
+      [
+       0.8,
+       0.0
+      ]
+     ]
+    }
+   }
+  ]
  },
  "1202455745": {
   "unverified": [
    "base",
    "heads",
    "panes",
-   "pilasters",
+   "parapet",
+   "cornices",
+   "parapets",
    "walls.right",
    "walls.back",
-   "windows.front",
+   "windows.front.1",
    "windows.left",
    "windows.right"
   ],
   "front": 196,
   "wall": [
    "brick",
-   "#a08159"
+   "#ab8a62"
   ],
   "walls": {
    "left": [
@@ -2413,7 +2458,7 @@
     "#a37458"
    ]
   },
-  "trim": "#dfd8c6",
+  "trim": "#e4dfd0",
   "frame": "#e8e6df",
   "floors": 4,
   "levels": [
@@ -2438,49 +2483,70 @@
    "front": {
     "1": [
      [
-      0.13,
-      "triple"
+      0.12,
+      "sash"
      ],
      [
-      0.33,
-      "pair"
+      0.29,
+      "sash"
      ],
      [
       0.5,
       "double",
       {
-       "sill": -1.35,
-       "h": 3.0,
-       "light": 0.7,
-       "color": "#3a2c24",
-       "surround": "#dfd8c6"
+       "w": 1.7,
+       "h": 2.3,
+       "sill": -0.8,
+       "light": 0.8,
+       "color": "#1f2022",
+       "head": "none"
       }
      ],
      [
-      0.67,
-      "pair"
+      0.71,
+      "sash"
      ],
      [
-      0.87,
-      "triple"
+      0.88,
+      "sash"
+     ],
+     [
+      0.12,
+      "cellar",
+      {}
+     ],
+     [
+      0.29,
+      "cellar",
+      {}
+     ],
+     [
+      0.71,
+      "cellar",
+      {}
+     ],
+     [
+      0.88,
+      "cellar",
+      {}
      ]
     ],
     "+": [
      [
-      0.13,
-      "triple"
+      0.15,
+      "sash"
      ],
      [
-      0.35,
+      0.4,
       "pair"
      ],
      [
-      0.65,
+      0.68,
       "pair"
      ],
      [
-      0.87,
-      "triple"
+      0.9,
+      "sash"
      ]
     ]
    },
@@ -2513,22 +2579,21 @@
   },
   "bands": [
    {
-    "floor": 4,
-    "color": "#dfd8c6",
+    "floor": 1,
+    "color": "#d2c9b4",
     "high": 0.25
    },
    {
-    "z": 13.9,
-    "color": "#dfd8c6",
-    "high": 0.85,
-    "out": 0.05
+    "floor": 4,
+    "color": "#d2c9b4",
+    "high": 0.3
    }
   ],
   "roof": "#d9d8d3",
   "cornices": [
    {
     "kind": "cap",
-    "color": "#dfd8c6",
+    "color": "#d2c9b4",
     "sides": [
      "front",
      "left",
@@ -2541,80 +2606,86 @@
    {
     "line": [
      [
-      0,
-      0.8
-     ],
-     [
-      0.07,
-      0.8
-     ],
-     [
-      0.071,
-      0.4
+      0.0,
+      0.7
      ],
      [
       0.14,
-      0.4
+      0.7
      ],
      [
-      0.141,
+      0.18,
       0
      ],
      [
-      0.859,
+      0.82,
       0
      ],
      [
       0.86,
-      0.4
-     ],
-     [
-      0.929,
-      0.4
-     ],
-     [
-      0.93,
-      0.8
+      0.7
      ],
      [
       1,
-      0.8
+      0.7
      ]
-    ],
-    "wall": [
-     "limestone",
-     "#dfd8c6"
-    ]
-   }
-  ],
-  "pilasters": [
-   {
-    "at": [
-     0.13,
-     0.33,
-     0.67,
-     0.87
-    ],
-    "wide": 0.95,
-    "out": 0.02,
-    "from": 0.5,
-    "to": 1.05,
-    "wall": [
-     "metal",
-     "#3b4147"
     ]
    }
   ],
   "src": [
    "seen in the street, October 2026",
    "aerial 2020",
-   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
-   "seen in the street, view of October 2025"
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ],
-  "door_band": {
-   "color": "#dfd8c6",
-   "high": 0.25
-  }
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "urns": true,
+    "lamps": true,
+    "number": "55",
+    "color": "#ddd6c6",
+    "portal": {
+     "wide": 3.5,
+     "high": 4.5,
+     "color": "#ddd6c6",
+     "line": [
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.2,
+       0.25
+      ],
+      [
+       0.34,
+       0.25
+      ],
+      [
+       0.34,
+       0.55
+      ],
+      [
+       0.66,
+       0.55
+      ],
+      [
+       0.66,
+       0.25
+      ],
+      [
+       0.8,
+       0.25
+      ],
+      [
+       0.8,
+       0.0
+      ]
+     ]
+    }
+   }
+  ]
  },
  "1202455751": {
   "unverified": [
