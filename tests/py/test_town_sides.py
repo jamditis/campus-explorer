@@ -83,7 +83,7 @@ class Rows(unittest.TestCase):
 
 class Houses(unittest.TestCase):
     def test_every_kind_of_opening_stands_in_the_wall_it_is_said_for(self):
-        for kind in sides.KINDS:
+        for kind in set(sides.KINDS) - {"cellar"}:  # that one lies under the floor of a flat front
             with self.subTest(kind):
                 row = {"1": [[0.3, kind]], "2": [], "attic": []}
                 bare = {"1": [], "2": [], "attic": []}

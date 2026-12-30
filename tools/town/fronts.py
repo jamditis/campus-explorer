@@ -3,7 +3,9 @@ one by one, sign bands, awnings, windows, bands of brick, cornices, parapets
 (tests/py/test_town_sides.py). A look without any of KEYS stays with facade.py's usual bays."""
 
 import math
+from types import SimpleNamespace
 
+import entrances
 import fittings
 import letters
 import porches
@@ -12,7 +14,8 @@ from facade import Wall, bays_of
 from looks import material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
-        "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters"}  # fmt: skip
+        "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters",
+        "entrances"}  # fmt: skip
 
 
 class Spots:
@@ -41,6 +44,7 @@ class Block:
         self.mats = {"roof": ("shingle", "roof_5b5a58", "#5b5a58")} | mats  # of a bay
         self.front, self.whole = front, whole or top  # `whole`: the top of its highest body
         self.walls, self.extent, self.number = [], {}, 0  # which body of the building this is
+        self.key = None  # the building's id, for the walks to its doors
         for a, b in zip(ring, ring[1:], strict=False):
             d = math.dist(a, b)
             if d < 0.05:
@@ -147,9 +151,19 @@ class Block:
                 fine = detail if name in ("front", "left", "right") else min(detail, 1)
                 self.piece(w, wall, math.dist(a, s), z, low, roof, levels, party, fine, first)
 
-    def piece(self, w, wall, s0, z, low, roof, levels, party, detail, first):
+    def piece(self, w, wall, *rest):
+        """One piece of a wall. What the look's `unverified` names of its side ("windows.front",
+        "walls.left") is a guess on that side only."""
+        told = self.look.get("unverified")
+        told = {".".join(k.split(".")[:2]) for k in (told if isinstance(told, list) else ())}
+        kinds = tuple(name for key, name in (("windows", "window"), ("walls", "wall"))
+                      if f"{key}.{wall[2]}" in told)  # fmt: skip
+        with self.m.inferred(lambda mat: mat[1].startswith(kinds)):
+            self.drawn(w, wall, *rest)
+
+    def drawn(self, w, wall, s0, z, low, roof, levels, party, detail, first):
         """One piece of a wall over `low`, from which the look's heights count."""
-        name = wall[2]
+        name, start = wall[2], z
         look = self.look | {"shut": name == "front"}  # shutters hang on the front only
         party = party or -math.inf
         if first and low > z:
@@ -157,6 +171,7 @@ class Block:
             w.mats = self.mats | ({"wall": material(*own)} if own else {})
             w.flat(0, w.len, z, low, "base" if not look.get("shops") else "wall")
             z = low
+        self.gaps = self.entrances(w, wall, s0, start + 0.3, low, levels, detail) if first else []
         tops = [*(low + k for k in levels[1:]), roof]
         sure = name in (look.get("windows") or {})
         for k, (z0, z1) in enumerate(zip((low + q for q in levels), tops, strict=True)):
@@ -182,7 +197,35 @@ class Block:
         w.mats = self.mats
         if party > self.top - 0.5:
             return
-        self.trimmings(w, wall, s0, low, levels, roof, detail)
+        self.trimmings(w, wall, s0, low, levels, roof, detail, start)
+
+    def entrances(self, w, wall, s0, ground, low, levels, detail):
+        """Steps and stone fronts at the doors of the ground floor (entrances.py); the building's
+        doors stand in the mesh's houses then, for their walks. Returns [(from, to, head)] of the
+        doors, over which no band runs."""
+        name = wall[2]
+        rows = [q for q in self.look.get("entrances", []) if q.get("side", "front") == name]
+        row = [r for r in self.row(wall, 1, s0) or [] if r[1] in sides.DOORS] if rows else []
+        lo, hi = self.extent.get(name, (0, 0))
+        told, doors, steps, gaps = self.look.get("unverified"), [], [], []
+        for q in rows:
+            s = lo + (hi - lo) * q.get("at", 0.5) - wall[3] - s0
+            near = min(row, key=lambda r: abs(r[0] - s), default=None)
+            if near is None or abs(near[0] - s) > 1.5:
+                continue
+            wide, tall, sill, _ = sides.size(*near[1:])
+            foot = max(low + levels[0] + sill, ground)
+            with self.m.inferred(lambda mat: isinstance(told, list) and "entrances" in told):
+                on = entrances.draw(q, w, (near[0], wide / 2, foot, foot + tall), ground, detail)
+            steps += [on] if on else []
+            half = max(wide, q.get("portal", {}).get("wide", 0)) / 2
+            gaps.append((near[0] - half, near[0] + half, foot + tall))
+            doors.append(w.at(near[0], 0)[:2])
+        if doors:
+            self.m.houses.append(SimpleNamespace(
+                row={"id": self.key}, fronts=steps,
+                doorway=(w.at(0, 0)[:2], w.at(w.len, 0)[:2], *doors)))  # fmt: skip
+        return gaps
 
     def shops(self, w, wall, s0, z0, z1, detail, row):
         """The storefronts on this piece of the ground floor; the wall between them. Whether there
@@ -191,7 +234,7 @@ class Block:
         return shops(w, self.look, name, self.extent.get(name, (0, 0)), t0, z0, z1, detail, row,
                      lambda t: self.seen(t, name, wall))  # fmt: skip
 
-    def trimmings(self, w, wall, s0, low, levels, roof, detail):
+    def trimmings(self, w, wall, s0, low, levels, roof, detail, start):
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
         name, look = wall[2], self.look
         lo, hi = self.extent.get(name, (0, 0))
@@ -203,12 +246,16 @@ class Block:
                        if k in look}  # fmt: skip
         here = lambda q: name in q.get("sides", ["front"])  # noqa: E731
         for q in look.get("bands", []):
-            if here(q):
-                z = low + (q["z"] if "z" in q else levels[min(q["floor"], len(levels)) - 1])
+            z = low + (q["z"] if "z" in q else levels[min(q.get("floor", 1), len(levels)) - 1])
+            if here(q) and z >= start - 0.05:  # not under a body that stands on a roof
                 mats = w.mats | {"band": paint(q["color"], q.get("mat"))}
-                Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats).slab(
-                    0, w.len, z, z + q.get("high", 0.25), q.get("out", 0.05), "band", ends=False
-                )  # fmt: skip
+                v = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
+                cuts = sorted(g[:2] for g in self.gaps if z < g[2])
+                for a, b in zip([0, *(c[1] for c in cuts)], [*(c[0] for c in cuts), w.len],
+                                strict=True):  # fmt: skip
+                    if b - a > 0.05:
+                        v.slab(a, b, z, z + q.get("high", 0.25), q.get("out", 0.05), "band",
+                               ends=False)  # fmt: skip
         for q in look.get("pilasters", []):
             if here(q):
                 mats = w.mats | {"wall": material(*q["wall"]) if "wall" in q else w.mats["wall"]}
