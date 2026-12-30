@@ -1,10 +1,12 @@
 // The street kit in the viewer (viewer/props-math.js): the list of a square, a prop's place, its level, its walls and its lamp; and that the lists of the town and the kit's file belong together.
+import { register } from 'node:module';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { LEVELS, ROW, lampPoints, levelAt, matrixOf, rowProps, solidBoxes } from '../viewer/props-math.js';
 
+register('./three-hook.mjs', import.meta.url);
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url)), kit = JSON.parse(read('viewer/kit.json'));
 const near = (a, b, what) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${what}: ${a} is not ${b}`));
 const at = (m, [x, y, z]) => [0, 1, 2].map(k => m[k] * x + m[4 + k] * y + m[8 + k] * z + m[12 + k]);
@@ -63,4 +65,17 @@ test('the kit is the file that viewer/kit.json names, with three levels of every
   if (!props) return; // the squares are built after the sources (tools/town/README.md)
   for (const k of asked) { assert.ok(kit.kinds[k], k); for (const l of [0, 1, 2]) assert.ok(names.some(n => n.startsWith(`${k}_${l}`)), `${k} at level ${l}`); }
   for (const [k, { tris }] of Object.entries(kit.kinds)) assert.ok(tris[0] >= tris[1] && tris[1] >= tris[2], `${k}: ${tris}`);
+});
+
+test('the kit leaves no lamp of its own behind: the lamps of the campus are as many after a visit as before', async t => {
+  const { createProps } = await import('../viewer/props.js'), lamps = new Set(['campus']), seen = [], old = { fetch: globalThis.fetch, warn: console.warn }, file = b => ({ ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) });
+  t.after(() => { globalThis.fetch = old.fetch; console.warn = old.warn; });
+  globalThis.fetch = async url => file(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); console.warn = (...a) => seen.push(a.join(' '));
+  const app = { on() {}, invalidate() {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorate: r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
+  await createProps(app).load();
+  assert.deepEqual(seen, [], 'the kit came'); assert.equal(lamps.size, 1);
+});
+
+test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {
+  for (const p of JSON.parse(read('tools/viewer-test/poses/bloomfield.json'))) if (p.mode === 'walk' && p.ground) assert.ok(p.camera[1] < 30 && p.target[1] < 30, `${p.name} looks at ${p.target[1]} m over the ground`);
 });
