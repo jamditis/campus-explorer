@@ -32,6 +32,7 @@ from quad import (
 )
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
+from signs import plate
 from techcenter import GLASS, STEEL
 
 BRICK = material("brick", "#8d6451")
@@ -277,8 +278,7 @@ C_BEDS = [[(-0.2, 8.0), (4.0, 7.7), (7.3, 9.0), (7.3, 10.38), (-0.2, 10.38)],
           [(13.6, 0.3), (15.28, 0.3), (15.28, 3.5), (14.2, 3.2)]]  # fmt: skip
 # along the sides that no photograph shows: (e, n)
 C_MORE = [(e, 23.0) for e in (2, 4, 9, 11, 16, 18, 23, 25)] + [(28.4, n) for n in (3, 6, 14, 17)]
-S_MORE = [(14.7, n) for n in (17.0, 18.3, 21.0)] + [(e, 12.7) for e in (1.2, 2.4)]
-S_MORE += [(29.2, n) for n in (3, 5, 11, 13, 18, 20)]
+S_MORE = [(29.2, n) for n in (3, 5, 11, 13, 18, 20)]
 C_EAVE, C_TOP = 47.8, 50.2
 C_SPEC = {
     0: {"sure": True, "columns": [2.07, 5.68, 12.2, 14.6], "pipes": (0.64,),
@@ -308,6 +308,7 @@ def plaza():
     s = [(-3.0, 15.4), (3.5, 14.8), (3.7, 12.8), (15.0, 12.8), (15.0, 15.0), (13.4, 20.4),
          (9.4, 20.4), (8.6, 17.0), (3.6, 16.6), (-3.0, 17.0)]  # fmt: skip
     courts = [Polygon([f.at(*p) for p in q]) for f, q in ((clee(), c), (schweitzer(), s))]
+    courts += [schweitzer().ring(q) for q in S_WALKS]
     return unary_union([*courts, successcenter.paving()])
 
 
@@ -345,6 +346,55 @@ def court(m, ground):
         m, f.at(9.1, 4.0), garden.along(f.at(8.2, 4.7), f.at(9.9, 3.1)), z(9, 4), garden.BLUE
     )
     garden.bin_(m, f.at(10.5, 8.6), z(10.5, 8.6))
+
+
+# Schweitzer Hall's court on the university's photograph of June 2023: beds of bark under the oaks
+S_BEDS = [[(0.2, 17.3), (3.6, 17.0), (8.2, 17.6), (9.0, 20.6), (6.5, 24.6), (0.6, 25.4),
+           (-2.2, 22.4), (-1.6, 18.6)],
+          [(10.7, 20.8), (13.6, 20.8), (13.2, 24.4), (10.7, 24.8)]]  # fmt: skip
+S_WALKS = [[(8.2, 17.0), (10.6, 18.0), (10.6, 28.0), (8.4, 28.0), (9.05, 20.6)],
+           [(-3.2, 14.9), (0.2, 17.2), (-1.65, 18.6), (-2.25, 22.4), (-1.2, 28.0), (-3.2, 28.0),
+            (-4.3, 22.4), (-3.6, 18.0)]]  # fmt: skip
+S_BENCHES = [((8.7, 19.5), (10.2, 19.3)), ((6.9, 18.2), (8.2, 18.0)), ((3.9, 15.0), (5.2, 14.9))]
+BROWN = ("wood", "trim_54392f", "#54392f")
+
+
+def round_table(m, c, z, mat):
+    """A round table of steel mesh with three bent seats."""
+    ring = lambda r, a, b, n=20: [(c[0] + r * math.cos(a + (b - a) * k / n),  # noqa: E731
+                                   c[1] + r * math.sin(a + (b - a) * k / n))
+                                  for k in range(n + 1)]  # fmt: skip
+    m.prism(ring(0.6, 0, 2 * math.pi)[:-1], z + 0.71, z + 0.76, mat, True)
+    for k in range(3):
+        t = 2 * math.pi * k / 3
+        seat = ring(1.15, t - 0.5, t + 0.5, 8) + ring(0.85, t - 0.5, t + 0.5, 8)[::-1]
+        m.prism(seat, z + 0.42, z + 0.46, mat, True)
+        u = (math.cos(t), math.sin(t))
+        for r, high in ((0.3, 0.71), (1.0, 0.42)):
+            foot = (c[0] + u[0] * r, c[1] + u[1] * r)
+            m.box(foot, u, (0.025, 0.025), z - 0.1, z + high, garden.IRON)
+        m.box((c[0] + u[0] * 0.65, c[1] + u[1] * 0.65), u, (0.38, 0.02), z + 0.04, z + 0.08,
+              garden.IRON, True)  # fmt: skip
+
+
+def dining_court(m, ground):
+    """The beds, tables and seats of Schweitzer Hall's court."""
+    f = schweitzer(m)
+    z = lambda e, n: ground(*f.at(e, n))  # noqa: E731
+    for ring in S_BEDS:
+        garden.bed(m, [f.at(*p) for p in ring], ground)
+    round_table(m, f.at(3.0, 23.6), z(3.0, 23.6) + 0.03, garden.GREEN)
+    along = garden.along(f.at(0, 0), f.at(1.0, -0.75))
+    garden.table(m, f.at(5.2, 20.9), along, z(5.2, 20.9) + 0.03, garden.BLUE)
+    for e, n in ((8.6, 16.4), (6.6, 15.7)):
+        garden.table(m, f.at(e, n), f.E, z(e, n), BROWN)
+    for a, b in S_BENCHES:
+        garden.bench(m, f.at(*a), f.at(*b), z(*a), garden.RED)
+    garden.bench(m, f.at(6.6, 14.2), f.at(4.9, 14.2), z(5, 14.2), garden.RED, -1)
+    garden.bin_(m, f.at(4.4, 14.3), z(4.4, 14.3))
+    for e, n, r, high in ((13.9, 17.4, 0.75, 1.5), (14.0, 18.9, 0.5, 0.7), (14.4, 22.8, 0.35, 0.4),
+                          (2.4, 12.6, 0.35, 0.35), (0.9, 12.6, 0.35, 0.35)):  # fmt: skip
+        garden.bush(m, f.at(e, n), z(e, n), r, high)
 
 
 def more(f, places, ground):
@@ -388,6 +438,10 @@ def build_schweitzer(m, ground):
     around(f, S_RING, S_EAVE, S_TOP, SOLDIER, S_SPEC)
     low_roof(f, 0.0, 28.4, 15.5, 0.0, 23.9, 11.9, S_TOP, 52.33)
     porch(f, ground)
+    over = Wall(m, f.at(PORCH[1], PORCH[3] + 0.06), f.at(PORCH[0], PORCH[3] + 0.06), MATS)
+    write(over, "DINING HALL", 0.17, 1.3, S_EAVE + LINTEL - 0.14, "gutter", 0.02)
+    plate(Wall(m, f.at(*S_RING[3]), f.at(*S_RING[4]), MATS), 1.35, 43.35, ("SCHWEITZER HALL",),
+          1.35, 0.45, 0.08)  # fmt: skip
     successcenter.build(m, ground)
     # the door in the north gable, under a flat canopy
     low = ground(*f.at(22.0, 25.6))
@@ -408,6 +462,7 @@ def build(m, p):
     build_clee(m, p.z)
     build_schweitzer(m, p.z)
     court(m, p.z)
+    dining_court(m, p.z)
     more(clee(m), C_MORE, p.z)
     more(schweitzer(m), S_MORE, p.z)
     with m.inferred():

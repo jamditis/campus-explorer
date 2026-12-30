@@ -9,8 +9,6 @@ three sides and the rails' ends. The films in the windows, the seats, bins and p
 the university's photographs of 2023 and 2024.
 """
 
-import math
-
 import garden
 import windows
 from collegehall import BLACK, STEP, TRIM
@@ -19,6 +17,7 @@ from letters import write
 from library import LAWN, UNIT
 from looks import material
 from quad import LOW, T_BANKS, T_RAMP, T_RING, T_STEP, T_TERRACE, rim, sides, talbott, well
+from signs import plate
 from techcenter import GLASS, STEEL
 
 BRICK = material("brick", "#7b5145")
@@ -285,10 +284,7 @@ def yard(m, ground):
         w.slab(s - 0.02, s + 0.02, foot - 1.0, foot, 0.02, "ink", back=-0.02)
     write(w, "CARLOZZI COMMONS", 0.16, 1.5, foot, "gold", 0.03, 1.05)
     w = Wall(m, f.at(-0.56, 24.6), f.at(-0.56, 23.4), MATS)  # the name on the north wing
-    dome = [(0.6 + 0.45 * math.cos(math.pi * k / 8), 44.4 + 0.14 * math.sin(math.pi * k / 8))
-            for k in range(9)]  # fmt: skip
-    m.poly([w.at(s, q, 0.04) for s, q in ((0.15, 44.2), (1.05, 44.2), *dome)], PALE)
-    write(w, "TALBOTT HALL", 0.08, 0.6, 44.28, "ink", 0.05, 0.9)
+    plate(w, 0.6, 44.15, ("STUDENT CENTER",), 1.15, 0.42, 0.075)
 
 
 def bank_top(e, n):

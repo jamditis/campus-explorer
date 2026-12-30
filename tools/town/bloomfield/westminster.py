@@ -7,6 +7,8 @@ the windows of the north and west sides. The round tower is in landmarks.py."""
 
 import math
 
+import garden
+import signs
 from facade import Wall
 from forms import turned
 from shapely.geometry import Polygon
@@ -272,7 +274,30 @@ def footprint():
     return unary_union([s.buffer(0) for s in shapes])
 
 
-def build(m, _p):
+def corner(m, ground):
+    """The college's sign on the lawn at the street corner, between shrubs and flowers."""
+    x, y = 99.8, -283.9
+    u, out = (0.777, -0.629), (-0.629, -0.777)
+    signs.sign(
+        m, ground, (x, y), u, False, ("ROBERT V. VAN FOSSAN THEATER", "WESTMINSTER ARTS CENTER")
+    )
+    at = lambda s, t: (x + u[0] * s + out[0] * t, y + u[1] * s + out[1] * t)  # noqa: E731
+    with m.inferred():
+        garden.bed(m, [at(-3.2, -0.6), at(-3.0, 1.6), at(2.5, 1.7), at(2.9, -0.3)], ground)
+        dark = ("leaf", "flower_4a3236", "#4a3236")
+        for s, t, r, high in ((-1.3, 1.0, 0.5, 0.65), (0.1, 1.1, 0.55, 0.65), (1.8, 1.0, 0.5, 0.6),
+                              (2.3, 0.4, 0.5, 0.6)):  # fmt: skip
+            garden.bush(m, at(s, t), ground(*at(s, t)), r, high, dark)
+        garden.bush(m, at(-2.4, 0.7), ground(*at(-2.4, 0.7)), 0.5, 0.65)
+        blade, tip = (("leaf", f"flower_{c}", f"#{c}") for c in ("6f8f3f", "8fa357"))
+        garden.grass(m, at(-2.2, -0.6), ground(*at(-2.2, -0.6)), 0.75, 1.5, blade, tip)
+        spots = [at(-2.6 + 0.22 * (k % 8), 1.2 + 0.15 * (k // 8)) for k in range(24)]
+        garden.flowers(m, spots, ground, [("leaf", "flower_5a2f8c", "#5a2f8c")], 0.11)
+
+
+def build(m, p):
+    if p:
+        corner(m, p.z)
     for *row, sure in WINGS:
         with m.inferred(lambda mat, sure=sure: not sure and mat[0] in ("glass", "wood")):
             wing(m, *row)
