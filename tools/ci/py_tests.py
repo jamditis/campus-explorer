@@ -2,9 +2,9 @@
 """Runs the Python tests (tests/py) one process per file, as many at a time as there are cores.
 
 `python3 -m unittest discover -s tests/py` runs the same tests one after the other: with a plan and
-a builder for each building that came to 8 minutes, then the limit of the lint job (now 15).
+a builder for each building that came to 8 minutes. CI also shares the files between machines (--part).
 
-    python3 tools/ci/py_tests.py [--jobs N] [NAME ...]    NAME: a part of a file's name
+    python3 tools/ci/py_tests.py [--jobs N] [--part K/N] [NAME ...]    NAME: a part of a file's name
 """
 
 import argparse
@@ -43,11 +43,18 @@ def main():
     ask = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ask.add_argument("names", nargs="*")
     ask.add_argument("--jobs", type=int, default=os.cpu_count() or 1)
+    ask.add_argument("--part", default="1/1", help="K/N: every Nth file from the Kth, large files first")
     args = ask.parse_args()
+    part, parts = map(int, args.part.split("/"))
+    if not 1 <= part <= parts:
+        ask.error("--part K/N needs K from 1 to N")
     files = sorted(HERE.glob("test_*.py"), key=lambda f: -f.stat().st_size)
     modules = [f.stem for f in files if not args.names or any(n in f.stem for n in args.names)]
     if not modules:
         sys.exit("no test file has such a name")
+    modules = modules[part - 1 :: parts]
+    if not modules:
+        sys.exit("no test file is left for this part")
     with ThreadPoolExecutor(args.jobs) as pool:
         results = list(pool.map(run, modules))
     failed = [r for r in results if not r[2]]
