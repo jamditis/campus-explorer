@@ -19,7 +19,8 @@ from shapely.geometry import Point, Polygon
 GARAGES, GABLE, EIGHT = "s-437_-365", "s-386_-330", "s-391_-466"
 CONES, CHIMNEY, STAIR, EDGE = "s-391_-450", "1531423304", "s-437_-452", "s-456_-444"
 IDS = (GARAGES, GABLE, EIGHT, CONES, CHIMNEY, STAIR, EDGE)
-EVERGREEN = ("grass", "BF_shrub_mass_2f4429", "#2f4429")
+SCANNED = (-400.2, -463.3)  # the plan's tree there, 5.2 m high: taken for the evergreen
+EVERGREEN = ("grass", "BF_shrub_mass_25361f", "#25361f")
 DARK = looks.paint("#3a3634")
 
 
@@ -100,12 +101,32 @@ def before(h, t, d):
     return at, h.ground(*at)
 
 
+def crown(m, at, z, r, high, around=26, rows=13):
+    """A large round evergreen down to the ground, uneven all round."""
+    pts, normals, faces = [], [], []
+    for j in range(rows + 1):
+        a = -0.9 + (math.pi / 2 + 0.9) * j / rows
+        for i in range(around):
+            t = math.tau * (i + 0.5 * (j % 2)) / around
+            n = (math.cos(a) * math.cos(t), math.cos(a) * math.sin(t), math.sin(a))
+            k = 1 + 0.05 * math.sin(5 * t + 2.1 * j) + 0.03 * math.sin(9 * t - 3.7 * j)
+            q = r * k if j < rows else 0.0
+            pts.append((at[0] + q * n[0], at[1] + q * n[1], z + high * (0.44 + 0.56 * n[2])))
+            normals.append(n)
+    for j in range(rows):
+        for i in range(around):
+            a, b = j * around + i, j * around + (i + 1) % around
+            c, d = a + around, b + around
+            faces += [(a, b, d), (a, d, c)] if j % 2 else [(a, b, c), (b, d, c)]
+    m.tris(pts, faces, EVERGREEN, normals)
+
+
 def evergreen(h):
     """The window in the closed front, and the evergreen that covers much of it."""
     eight(h)
     lo, hi = h.extent[h.head]
     at, z = before(h, lo + (hi - lo) * 0.3, 1.75)
-    garden.bush(h.m, at, z - 0.1, 1.6, 4.0, EVERGREEN)
+    crown(h.m, at, z - 0.1, 1.6, 4.0)
 
 
 def cones(h, aside=1.3):
@@ -119,15 +140,16 @@ def stair(h, run=4.6, wide=1.1):
     m, iron = h.m, h.mats["iron"]
     part = next(p for p in h.parts if (p.x0, p.y0) == (14.6, 3.5))
     face, top = part.y0, h.low + h.base + h.storey(h.main)
-    x0, x1, out = part.x0 + 0.1, part.x0 + 2.2, face - wide - 0.1
+    x0, x1, out = part.x0 + 0.1, part.x0 + 3.1, face - wide - 0.1
     mid = (face + out) / 2
     box = lambda x, y, a, b, z0, z1: m.box(  # noqa: E731
         h.xy(x, y), h.u, (a, b), z0, z1, iron, bottom=True
     )
     w = Wall(m, h.xy(part.x0, face), h.xy(part.x1, face), h.mats)
-    c = (x0 + x1) / 2 - part.x0
-    w.slab(c - 0.6, c + 0.6, top, top + 2.2, 0.08, "trim")
+    c = 1.9  # it takes the place of a window there
+    w.slab(c - 0.6, c + 0.6, top, top + 2.6, 0.08, "trim")
     w.flat(c - 0.48, c + 0.48, top + 0.02, top + 2.08, "door", 0.09)
+    w.flat(c - 0.48, c + 0.48, top + 2.16, top + 2.48, "glass", 0.09)
     box((x0 + x1) / 2, mid, (x1 - x0) / 2, wide / 2 + 0.05, top - 0.12, top)
     low = h.ground(*h.xy(x0 - run, mid))
     n = math.ceil((top - low) / 0.2)
@@ -173,6 +195,8 @@ def build(m, p):
         if detail and b["id"] in MADE:
             with m.inferred(lambda mat, key=b["id"]: key in GUESS):
                 MADE[b["id"]](h)
+        if b["id"] == EIGHT:
+            p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], SCANNED) > 0.5]
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

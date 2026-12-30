@@ -129,7 +129,8 @@
   "unverified": [
    "windows",
    "parts",
-   "chimneys"
+   "chimneys",
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -172,13 +173,6 @@
     "1": [
      [
       0.7651,
-      "door",
-      {
-       "light": 0.4
-      }
-     ],
-     [
-      0.6205,
       "door",
       {
        "light": 0.4
@@ -268,12 +262,14 @@
   ],
   "unverified": [
    "windows",
-   "door"
+   "door",
+   "base_high"
   ],
   "src": [
    "seen in the street, view of 2024",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": 0.42
  },
  "s-584_-539": {
   "front": "e",
@@ -336,15 +332,16 @@
     "kind": "open",
     "wide": 3.4,
     "deep": 2.1,
-    "height": 2.9,
-    "roof": "flat",
+    "height": 3.0,
+    "roof": "shed",
     "posts": "square",
     "solid": false,
     "colors": {
      "steps": [
       "concrete",
       "#b9cfb8"
-     ]
+     ],
+     "roof": "#f4f3ee"
     }
    }
   ],
@@ -391,20 +388,6 @@
     ],
     "shape": "canted",
     "roof": "hip"
-   }
-  ],
-  "awnings": [
-   {
-    "side": "front",
-    "from": 0.46,
-    "to": 1.0,
-    "z": 3.62,
-    "deep": 2.3,
-    "high": 0.62,
-    "kind": "slope",
-    "color": "#f4f3ee",
-    "stripe": "#6f8f7c",
-    "step": 0.28
    }
   ],
   "unverified": [
@@ -1241,7 +1224,8 @@
   ],
   "unverified": [
    "windows",
-   "bays"
+   "bays",
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -1404,7 +1388,8 @@
    "windows",
    "door",
    "dormers",
-   "bays"
+   "bays",
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -1464,11 +1449,12 @@
     "attic": [
      [
       0.5,
-      "small",
+      "sash",
       {
        "w": 0.75,
        "sill": 1.0,
-       "h": 1.0
+       "h": 1.0,
+       "shutters": true
       }
      ]
     ]
@@ -1533,7 +1519,8 @@
   ],
   "unverified": [
    "windows",
-   "dormers"
+   "dormers",
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -1626,17 +1613,7 @@
   "roof": "#494d4e",
   "door": "#5f2d28",
   "trim": "#e9ddbd",
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.506,
-    "wide": 3.6,
-    "high": 2.0,
-    "back": 0.45,
-    "windows": 2,
-    "roof": "gable"
-   }
-  ],
+  "dormers": [],
   "chimneys": [
    [
     14.2,
@@ -2146,7 +2123,8 @@
   "unverified": [
    "windows",
    "dormers",
-   "bays"
+   "bays",
+   "bargeboard"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -2245,18 +2223,21 @@
    {
     "side": "front",
     "at": 0.5412,
-    "kind": "enclosed",
+    "kind": "open",
     "wide": 8.6,
     "deep": 2.3,
     "height": 3.65,
     "roof": "shed",
-    "glazing": "picture",
-    "wall": [
-     "siding",
-     "#f1f0ea"
-    ],
     "bays": 4,
-    "solid": false
+    "solid": false,
+    "posts": "square",
+    "rail": "wall",
+    "colors": {
+     "wall": [
+      "siding",
+      "#f1f0ea"
+     ]
+    }
    }
   ],
   "wall": [
@@ -2300,7 +2281,8 @@
   "unverified": [
    "windows",
    "dormers",
-   "chimneys"
+   "chimneys",
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",

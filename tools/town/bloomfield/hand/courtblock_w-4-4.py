@@ -1,22 +1,31 @@
 """A block of flats round a court that opens to the street: the kit draws its walls from its look
-(looks/-4_-4.json); by hand its brick roof houses, the canopies in the court with their posts, and
-the fences beside its car park. Seen in the street, October 2026; the canopy across the court, the
-car park's edges and the walk on the aerial of 2020. UNVERIFIED: all sizes, how long the canopy
-along the west wing is, and the door at the end of the other one."""
+(looks/-4_-4.json); by hand its brick roof houses, the canopies in the court with their posts, the
+fences beside its car park, and the gravel beds at the walk with their low grasses. Seen in the
+street, October 2026; the canopy across the court, the car park's edges and the walk on the aerial
+of 2020. UNVERIFIED: all sizes, where the beds lie, how long the canopy along the west wing is, and
+the door at the end of the other one."""
 
 import math
 from pathlib import Path
 
 import build as town
+import garden
 import looks
 from facade import Wall
 from shapely.geometry import Polygon
+from shapes import cdt
 
 ID = "1202455538"
 COURT = ((-500.75, -479.0), (-501.6, -496.0))  # the west wing's wall at the court
 DOOR = (-486.8, -519.0)  # the way in from the court, in the east wing's wall
 FENCES = (("#f1f0ea", 1.5, (-483.0, -441.0), (-476.2, -473.0)),
           ("#a5875f", 1.7, (-517.6, -447.5), (-518.6, -474.0)))  # fmt: skip
+BED = ((-498.2, -440.75), (-516.0, -444.95))  # along the walk, west of the way in
+GRAVEL = ("gravel", "bed_gravel", "#a59c8e")
+BLADE, TIP = (
+    ("grass", "SW_foliage_low_grass", "#7c8a4e"),
+    ("grass", "SW_foliage_low_tip", "#a9a56c"),
+)
 WHITE, GREY = looks.paint("#eeede8"), looks.paint("#8b8f90", "metal")
 
 
@@ -46,6 +55,21 @@ def fence(m, p, colour, high, a, b):
             m.box(c, u, (long / n / 2, 0.02), p.z(*c) - 0.05, p.z(*c) + high, mat, bottom=True)
 
 
+def bed(m, p, a, b, deep=1.5):
+    """Gravel along the walk from `a` to `b`, `deep` metres into the car park, with round low
+    clumps of grass."""
+    long = math.dist(a, b)
+    u = ((b[0] - a[0]) / long, (b[1] - a[1]) / long)
+    at = lambda s, o: (a[0] + u[0] * s - u[1] * o, a[1] + u[1] * s + u[0] * o)  # noqa: E731
+    ring = [at(0, 0), at(long, 0), at(long, deep), at(0, deep)]
+    for t in cdt(Polygon(ring).segmentize(3.0)):
+        m.poly([(x, y, p.z(x, y) + 0.05) for x, y in t], GRAVEL)
+    n = round(long / 1.5)
+    for k in range(n):
+        q = at(long * (k + 0.5) / n, deep * (0.42 if k % 2 else 0.6))
+        garden.grass(m, q, p.z(*q) + 0.04, 0.42, 0.5, BLADE, TIP, 40)
+
+
 def build(m, p):
     b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
     if b is None:
@@ -70,3 +94,4 @@ def build(m, p):
             w.flat(s, s + 0.94, z + 0.1, z + 2.25, "glass", 0.12)
         for f in FENCES:
             fence(m, p, *f)
+        bed(m, p, *BED)
