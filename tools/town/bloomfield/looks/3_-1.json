@@ -656,7 +656,7 @@
   ],
   "trim": "#f0eee8",
   "door": "#6d2f2c",
-  "roof": "#77706a",
+  "roof": "#88745f",
   "porches": [
    {
     "kind": "stoop",
@@ -768,9 +768,9 @@
     }
    }
   ],
-  "src": "seen in the street, October 2026",
-  "unverified": [
-   "windows.back"
+  "src": [
+   "seen in the street, October 2026",
+   "seen from the air, October 2026"
   ],
   "panes": [
    3,
