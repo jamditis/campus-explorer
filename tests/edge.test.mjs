@@ -30,6 +30,8 @@ test('pages are kept for a minute, a missing file not at all', async () => {
   const s = site(url => new Response('x', { status: url.endsWith('/none') ? 404 : 200 }));
   assert.equal((await s.get('https://redhawk.world/')).headers.get('cache-control'), 'public, max-age=60');
   const none = await s.get('https://redhawk.world/none'); assert.equal(none.status, 404); assert.equal(none.headers.get('cache-control'), 'no-store');
+  const page = site(() => new Response('<p>', { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+  assert.match((await page.get('https://redhawk.world/')).headers.get('cache-control'), /no-transform/); // or Cloudflare adds its script
 });
 
 test('one address: www and http go to it, a folder keeps it, nothing is written', async () => {

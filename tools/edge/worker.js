@@ -29,7 +29,10 @@ export default {
     const res = await fetch(from, { method: request.method, headers, redirect: 'manual', cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 60, '300-599': 0 } } });
     const to = res.headers.get('Location');
     if (to) return Response.redirect(new URL(to, from).href.replace(PAGES + ROOT, `https://${HOME}`), 302);
-    return new Response(res.body, { status: res.status, headers: clean(res, res.ok || res.status === 304 ? 'public, max-age=60' : 'no-store') });
+    const out = clean(res, res.ok || res.status === 304 ? 'public, max-age=60' : 'no-store');
+    // no-transform: Cloudflare else writes its analytics script into a page, and the site has none (SECURITY.md)
+    if (/^text\/html/.test(res.headers.get('Content-Type') ?? '')) out.append('Cache-Control', 'no-transform');
+    return new Response(res.body, { status: res.status, headers: out });
   },
 };
 
