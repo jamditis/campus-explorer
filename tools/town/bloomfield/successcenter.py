@@ -1,11 +1,14 @@
 """The Center for Student Success, the west end of Schweitzer Hall on the lawn of Bloomfield's
-campus: a buff link with an arched way through it, a red stair hall with a tall glass wall under a
-flat metal roof, a low red entrance with a clock at the head of broad steps, a mustard block with a
-green cornice, and a small wing in pale green boards.
+campus: a link with an arched way through it, a red stair hall with a tall glass wall under a flat
+metal roof, a low red entrance with a clock at the head of broad steps, a block of the same orange
+tan brick as the link with a dark bracketed cornice to the campus, and a small wing in pale green
+boards.
 
-Heights, outlines, the landing and the steps are from the 2023 scan. Windows, doors, the clock and
-the colours of the north side are measured on photographs of the college and the university (2007 to
-2023). UNVERIFIED: the other sides, which repeat the north side's windows, and the way's south end.
+Heights, outlines, the landing and the steps are from the 2023 scan. Windows, doors and the clock of
+the north side are measured on photographs of the college and the university (2007 to 2023). The
+colours, the plain white roof edge and the bare foot of the south and east sides are as seen in the
+street in October 2026. UNVERIFIED: the windows of the other sides, which repeat the north side's,
+and the way's south end.
 """
 
 import math
@@ -20,15 +23,14 @@ from quad import L_ANNEX, L_RING, LOW, PASS, RED_HALL, S_LINK, WHITE, long_wing,
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
-from signs import plate
 from techcenter import GLASS
 
-BUFF, RED = material("brick", "#a08a63"), material("brick", "#a05a42")
-MUSTARD = material("brick", "#b9824a")
+RED = material("brick", "#a05a42")
+MUSTARD = BUFF = material("brick", "#cf9858")  # an even light orange tan
 BASE = ("square_block", "wall_85705c", "#85705c")  # brownstone
-TAN, CAP = ("square_block", "wall_a98d66", "#a98d66"), ("concrete", "trim_b9ad97", "#b9ad97")
+TAN, CAP = material("brick", "#c09262"), ("concrete", "trim_b9ad97", "#b9ad97")
 BOARDS = ("siding", "wall_siding_b7bb97", "#b7bb97")
-GREEN = ("plaster", "trim_7c8577", "#7c8577")  # the cornice
+GREEN = ("plaster", "trim_69756b", "#69756b")  # the cornice
 METAL, FRAME = ("metal", "trim_a7aba6", "#a7aba6"), ("metal", "trim_8d938f", "#8d938f")
 PALE, IRON = ("plaster", "trim_efefea", "#efefea"), ("metal", "trim_2e2c2a", "#2e2c2a")
 STEPS = ("concrete", "trim_b8ab98", "#b8ab98")
@@ -76,7 +78,7 @@ def opened(f, a, b, wall, mid, half, wins, top):
     for shape, turn in ((hole.difference(inner), 1), (inner.difference(hole), -1)):
         for t in cdt(shape):
             w.m.poly([w.at(*p, -0.45) for p in t][::turn], wall)
-    w.slab(0, w.len, top, top + 0.12, 0.06, "metal", back=-0.3)
+    w.slab(0, w.len, top, top + 0.12, 0.06, "pale", back=-0.3)
 
 
 def way(f, ground):
@@ -106,15 +108,15 @@ def link(f, ground):
     f.face([(e0, 6.0, 49.1), (e1, 6.0, 49.1), (e1, n1, 49.1), (e0, n1, 49.1)], WHITE)
     with m.inferred():
         south = [win(s, 0.95, *z) for s in (1.2, 2.9, 4.3) for z in (upper, (48.2, 49.7))]
-        opened(f, S_LINK[4], S_LINK[5], RED, middle - S_LINK[4][0], 1.22, south, 50.9)
+        opened(f, S_LINK[4], S_LINK[5], BUFF, middle - S_LINK[4][0], 1.22, south, 50.9)
         rows = [win(s, 0.95, *z) for s in (1.6, 4.0) for z in (FIRST, SECOND)]
         for a, b, wins in (((RED_HALL[0], 5.9), (-5.2, 5.9), []), ((-5.2, 5.9), S_LINK[4], rows),
                            ((e1, 6.0), (e0, 6.0), [])):  # fmt: skip
-            clad(f, a, b, mats(RED), [(LOW if wins or a[0] < -6 else 49.1, 50.9, "wall")], wins)
+            clad(f, a, b, mats(BUFF), [(LOW if wins or a[0] < -6 else 49.1, 50.9, "wall")], wins)
     f.face([(*p, 50.72) for p in (S_LINK[4], S_LINK[5], (e1, 6.0), (-5.2, 6.0))], WHITE)
     # the stair's tower, over the way where it reaches it
-    f.solid(-5.9, PASS[0] - 0.05, 0.25, 3.8, LOW, 44.0, RED)
-    f.solid(-5.9, -2.3, 0.25, 3.8, 44.0, 52.3, RED, True)
+    f.solid(-5.9, PASS[0] - 0.05, 0.25, 3.8, LOW, 44.0, BUFF)
+    f.solid(-5.9, -2.3, 0.25, 3.8, 44.0, 52.3, BUFF, True)
     f.solid(-5.95, -2.25, 0.2, 3.85, 52.1, 52.33, WHITE, True)
 
 
@@ -160,16 +162,25 @@ def stair_hall(f):
         f.face([(*p, foot[p[1]]), (*q, foot[q[1]]), (*q, top[q[1]]), (*p, top[p[1]])], METAL, look)
 
 
-def cornice(f, a, b, brackets=True):
+def cornice(f, a, b):
+    """The bracketed cornice of the front to the campus."""
     w = Wall(f.m, f.at(*a), f.at(*b), mats(MUSTARD))
     w.slab(-0.05, w.len + 0.05, 49.05, 49.72, 0.07, "green")
     w.slab(-0.4, w.len + 0.4, 49.72, TOP, 0.42, "green", back=-0.25)
     w.flat(0, w.len, ROOF, TOP, "green", -0.2)
-    if brackets:
-        n = max(1, round(w.len / 1.33))
-        for k in range(n + 1):
-            s = 0.12 + (w.len - 0.24) * k / n
-            w.slab(s - 0.09, s + 0.09, 49.25, 49.72, 0.34, "green", back=0.07)
+    n = max(1, round(w.len / 0.72))
+    for k in range(n + 1):
+        s = 0.12 + (w.len - 0.24) * k / n
+        w.slab(s - 0.06, s + 0.06, 49.36, 49.72, 0.32, "green", back=0.07)
+
+
+def edge(f, a, b):
+    """The low parapet of the other sides, a thin white line on it."""
+    w = Wall(f.m, f.at(*a), f.at(*b), mats(MUSTARD))
+    w.flat(0, w.len, 49.1, TOP - 0.13, "wall")
+    w.slab(-0.04, w.len + 0.04, TOP - 0.13, TOP, 0.05, "pale", back=-0.25)
+    back = Wall(f.m, f.at(*b), f.at(*a), mats(MUSTARD))
+    back.flat(0, w.len, ROOF, TOP - 0.13, "wall", -0.2)
 
 
 def block(w):
@@ -193,8 +204,12 @@ def block(w):
             wins += [q for q in pairs(middles, FIRST) if long - q.s < shut - 0.6 or shut == 99]
             if i == n - 1:
                 wins = [q for q in wins if q.z0 > 45 or q.s > long - 19.0]
-            clad(w, a, b, mats(MUSTARD), fields, wins, wide=0.05)
-            cornice(w, a, b, i == n - 1)
+            bare = i < 5  # brick down to the ground, small windows of the basement in it
+            if bare:
+                wins += [win(s, 1.0, 40.3, 40.85, (2, 1)) for s in middles]
+            field = [(LOW, 49.1, "wall")] if bare else fields
+            clad(w, a, b, mats(MUSTARD), field, wins, wide=0.05)
+            edge(w, a, b)
     for t in cdt(Polygon(L_RING)):
         w.m.poly([(*w.at(*p), ROOF) for p in t], WHITE)
     for e, q in ((7.0, 24.5), (5.8, 18.9), (6.2, 12.9)):
@@ -251,8 +266,9 @@ def entrance(f, ground):
     """The low red front with the clock, its glass doors, the landing and the steps."""
     m = f.m
     e0, e1, n0, n1 = 5.2, 12.3, 28.0, 29.25
-    f.solid(e0, e1, n0, n1, LOW, 45.3, RED)
-    f.solid(e0 - 0.06, e1 + 0.06, n0, n1 + 0.08, 45.3, 45.52, CAP, True)
+    f.solid(e0, e1, n0, n1, LOW, 45.02, RED)
+    f.solid(e0 - 0.05, e1 + 0.05, n0, n1 + 0.05, 45.02, 45.12, CAP, True)
+    f.solid(e0 - 0.12, e1 + 0.12, n0, n1 + 0.14, 45.12, 45.28, CAP, True)
     w = Wall(m, f.at(e1, n1), f.at(e0, n1), mats(RED))
     clock(w, 1.72, 44.5)
     s = DOOR
@@ -264,12 +280,23 @@ def entrance(f, ground):
         w.flat(a - 0.01, a + 0.01, LANDING, 43.72, "metal", 0.03)
     for a in (s - 0.12, s + 0.09):
         w.slab(a, a + 0.03, LANDING + 0.85, LANDING + 1.3, 0.1, "iron", back=0.06)
-    w.slab(s - 1.65, s + 1.65, 44.26, 44.35, 0.85, "metal")
+    w.slab(s - 1.65, s + 1.65, 44.26, 44.35, 0.38, "metal")
     for a in (2.75, 6.25):  # half round lamps
         ring = [w.at(a + 0.24 * math.sin(t), 0, 0.24 * math.cos(t))[:2]
                 for t in (math.pi * (0.5 - k / 8) for k in range(9))]  # fmt: skip
         m.prism(ring[::-1], 43.8, 43.98, PALE, True)
-    plate(w, s, 44.55, ("CENTER FOR", "STUDENT SUCCESS"), 1.5, 0.66, 0.095)
+    # the name on a white board, its head a flat arch
+    head = [(1.45 * math.cos(t), 0.36 + 0.2 * math.sin(t))
+            for t in (math.pi * k / 10 for k in range(11))]  # fmt: skip
+    ring = [(-1.45, 0.0), (1.45, 0.0), *head]
+    for grow, mat, out in ((1.03, METAL, 0.32), (1.0, PALE, 0.33)):
+        m.poly([w.at(s + x * grow, 44.4 + y * grow, out) for x, y in ring], mat)
+    rim = [w.at(s + x * 1.03, 44.4 + y * 1.03) for x, y in ring]
+    for (a, b, z), (c, d, q) in zip(rim, rim[1:] + rim[:1], strict=True):
+        far, near = (tuple(v + w.n[i] * 0.32 for i, v in enumerate(p)) for p in ((a, b), (c, d)))
+        m.poly([(a, b, z), (c, d, q), (*near, q), (*far, z)], METAL)
+    for text, z in (("CENTER FOR", 44.7), ("STUDENT SUCCESS", 44.48)):
+        write(w, text, 0.15, s, z, "iron", 0.34)
     # the landing, eight steps, tan stone at their sides, iron rails
     a, b, _, far = STEP_RING
     f.solid(a + 0.7, b - 0.7, n1 - 0.05, 31.0, LOW, LANDING, STEPS)
