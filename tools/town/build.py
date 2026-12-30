@@ -685,7 +685,9 @@ def main(folder, out, window=None):
     apart = "square" in where
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"]) if apart else m
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made, wild = outskirts.build(wide, p, far, lay, own) if far else (0, [])
+        houses = [Polygon(b["body"][0][0]).buffer(0) for b in p.d["buildings"]]
+        stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
+        made, wild = outskirts.build(wide, p, far, lay, stands) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles() - (0 if apart else n))
     print("all", m.triangles())
     about = "campus-explorer tools/town"

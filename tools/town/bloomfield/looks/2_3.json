@@ -3171,5 +3171,43 @@
    }
   ],
   "rail": "#26282a"
+ },
+ "s473_563": {
+  "front": "e",
+  "wall": [
+   "metal",
+   "#857b70"
+  ],
+  "roof": "#9ea79f",
+  "trim": "#eceae3",
+  "door": "#8d8479",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "double",
+      {
+       "w": 1.5,
+       "h": 1.8,
+       "light": 0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "roof"
+  ]
  }
 }

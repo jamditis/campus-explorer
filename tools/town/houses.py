@@ -375,7 +375,7 @@ class House:
                 fittings.solar(self, q)
         with self.m.inferred():
             for x, y, top, *own in self.row.get("chimneys", []):
-                self.chimney(x, y, top, self.paint(own[0]) if own else self.mats["chimney"])
+                self.chimney(x, y, top, self.paint(own[0]) if own else None)
         ridge = max(p.top() for p in self.parts)
         for d in self.row.get("dormers", []) if "dormers" not in self.look else []:
             if d[5] < ridge + PROUD:  # higher than that it is a tree or a steeple
@@ -577,7 +577,7 @@ class House:
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
 
-    def chimney(self, x, y, top, mat):
+    def chimney(self, x, y, top, mat=None):
         """A chimney stands on the roof. One that the scan finds at the roof's edge stands outside
         the wall, down to the ground; at the front of a house it is a branch or a pole."""
         inside = [p for p in self.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1]
@@ -596,7 +596,8 @@ class House:
             foot = self.ground(*self.xy(x, y)) - self.low - 0.3
         if top > p.z(x, y) + 0.3:
             half = (0.42, 0.3) if s in "sn" else (0.3, 0.42)
-            self.m.box(self.xy(x, y), self.u, half, self.low + foot, self.low + top, mat)
+            self.m.box(self.xy(x, y), self.u, half, self.low + foot, self.low + top,
+                       mat or self.mats["chimney"])  # fmt: skip
 
     def dormer_row(self, d):
         """What a look says of a dormer as a row of the scan's kind (dormer)."""

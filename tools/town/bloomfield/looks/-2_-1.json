@@ -3844,5 +3844,41 @@
     "attic": []
    }
   }
+ },
+ "s-263_-41": {
+  "front": "w",
+  "wall": [
+   "block",
+   "#e9e8e2"
+  ],
+  "trim": "#efeee9",
+  "roof": "#e4e3dd",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "garage": "#8f9294",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 3.0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "the width of the door"
+  ]
  }
 }

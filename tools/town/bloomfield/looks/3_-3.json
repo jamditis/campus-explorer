@@ -1690,17 +1690,6 @@
   "storeys": 2,
   "roof": "#b9bab8",
   "door": "#4a4038",
-  "parts": [
-   [
-    0,
-    8.5,
-    0,
-    2,
-    "hip",
-    6.35,
-    0.8
-   ]
-  ],
   "walls": {
    "1": [
     "brick",
@@ -1778,74 +1767,13 @@
   "storeys": 2,
   "roof": "#4a4e54",
   "door": "#4a4038",
-  "parts": [
-   [
-    0,
-    7.5,
-    0,
-    2.4,
-    "hip",
-    6.3,
-    0.75
-   ]
-  ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s559_-336": {
   "front": "n",
-  "year": 1890,
-  "dormers": [],
-  "wall": [
-   "siding",
-   "#cfd3cb"
-  ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a8b0a2"
-   ]
-  },
-  "trim": "#efede4",
-  "door": "#5a2f2a",
-  "base": [
-   "brick",
-   "#80584a"
-  ],
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ],
-  "unverified": true,
-  "parts": [
-   [
-    11.5,
-    16.5,
-    -0.0,
-    4.5,
-    "ridge_x",
-    5.9,
-    0.75
-   ],
-   [
-    1.5,
-    11.5,
-    -0.01,
-    4.49,
-    "flat",
-    6.1,
-    0
-   ]
-  ],
-  "chimneys": [
-   [
-    7.75,
-    1.5,
-    8.6
-   ]
-  ]
+  "roof": "#8a7660",
+  "unverified": true
  }
 }

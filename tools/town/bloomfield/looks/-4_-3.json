@@ -3887,5 +3887,42 @@
   "roof": "#7b6d62",
   "storeys": 3,
   "unverified": true
+ },
+ "s-527_-392": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#8d9aa6"
+  ],
+  "roof": "#b4b7b8",
+  "trim": "#eceae3",
+  "garage": "#efeee9",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "front",
+   "trim"
+  ]
  }
 }

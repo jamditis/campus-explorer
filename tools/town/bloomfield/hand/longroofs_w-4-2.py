@@ -150,7 +150,7 @@ class Half(Long):
 class Shaft(houses.House):
     """The chimney outside a side wall, wide up to a shoulder."""
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         low = min(self.ground(*self.xy(x + d, y)) for d in (-0.6, 0.6)) - 0.3
         shoulder = self.low + self.main.low - 0.4
         mat = self.mats["chimney"]

@@ -129,7 +129,7 @@ HOUSES = [
             wall=["siding", "#eceae3"],
             roof="#85705a",
             split=[{"to": 0.5}, {"roof": "#44464a"}],
-            chimney="#b39a78",
+            chimney=["brick", "#b39a78"],
             door="#2c3a55",
             trim="#f1efe8",
             rail="#26272a",
@@ -331,8 +331,6 @@ def build(m, p):
         row = {k: v for k, v in h.items() if k != "says"} | {"low": LOW, "use": "house"}
         row = looks.shaped(row, says, 1900)
         mats = looks.home_mats(row, says)
-        if "chimney" in says:
-            mats["chimney"] = looks.material("brick", says["chimney"])
         home = House(m, row, mats, p.z, lambda x, y: road.distance(Point(x, y)))
         with m.inferred(looks.guessed(row, says).__contains__):
             home.build(2)

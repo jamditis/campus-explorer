@@ -242,17 +242,6 @@
     "kind": "none"
    }
   ],
-  "parts": [
-   [
-    0,
-    9,
-    0,
-    3,
-    "ridge_y",
-    3.4,
-    0.25
-   ]
-  ],
   "windows": {
    "front": {
     "1": [
@@ -1926,5 +1915,10 @@
    "windows.right",
    "windows.back"
   ]
+ },
+ "s-397_-564": {
+  "front": "w",
+  "roof": "#8d7a62",
+  "unverified": true
  }
 }

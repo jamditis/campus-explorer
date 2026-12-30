@@ -97,7 +97,7 @@ S354_RIGHT = look(
     roof="#4c5257",
     parts=[[11, 20.5, 2.5, 13.5, "ridge_y", 6.3, 0.85]],
     chimneys=[[19.4, 7.5, 10.2]],
-    chimney="#4a4340",
+    chimney=["brick", "#4a4340"],
     base_high=0.95,
     returns=True,
     porches=[
@@ -339,8 +339,6 @@ def build(m, p):
             ]
         )
         mats = looks.home_mats(b, said)
-        if "chimney" in said:
-            mats["chimney"] = looks.material("brick", said["chimney"])
         home = houses.House(m, b, mats, p.z, lambda s, t: road.distance(Point(s, t)))
         with m.inferred(looks.guessed(b, said).__contains__):
             home.build(p.own.detail(first))

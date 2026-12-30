@@ -6311,5 +6311,42 @@
    ]
   ],
   "roof": "#80766c"
+ },
+ "s-98_273": {
+  "front": "e",
+  "wall": [
+   "block",
+   "#e6e5df"
+  ],
+  "roof": "#c3c6c4",
+  "trim": "#e8e6df",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.4
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "front",
+   "windows",
+   "trim"
+  ]
  }
 }

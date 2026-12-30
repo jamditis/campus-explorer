@@ -1377,5 +1377,34 @@
     10.8
    ]
   ]
+ },
+ "s-46_559": {
+  "front": "s",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "roof": "#6e6a60",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.3,
+      "garage"
+     ],
+     [
+      0.7,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": true
  }
 }
