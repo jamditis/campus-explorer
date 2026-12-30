@@ -3,7 +3,7 @@
   "front": "nw",
   "wall": [
    "siding",
-   "#e2d9bd"
+   "#e2ded0"
   ],
   "windows": {
    "front": {
@@ -30,13 +30,13 @@
   ],
   "unverified": [
    "front",
-   "wall",
    "windows",
    "porches"
   ],
-  "roof": "#8b8e86",
+  "roof": "#7d838a",
   "src": [
-   "aerial 2020 (roof)"
+   "seen from the air, October 2026",
+   "aerial 2020 (drive)"
   ]
  },
  "s-703_-304": {
@@ -309,7 +309,7 @@
   "front": "nw",
   "wall": [
    "siding",
-   "#c9c4b4"
+   "#eceae3"
   ],
   "windows": {
    "front": {
@@ -345,21 +345,13 @@
   ],
   "unverified": [
    "front",
-   "wall",
    "windows",
-   "porches",
-   "walls"
+   "porches"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#8b8069"
-   ]
-  },
   "base_high": 0.12,
-  "roof": "#61676a",
+  "roof": "#51575e",
   "src": [
-   "aerial 2020 (roof)"
+   "seen from the air, October 2026"
   ]
  },
  "s-698_-219": {
@@ -423,11 +415,29 @@
    [
     2,
     12,
-    0,
-    10.2,
+    1.1,
+    9.1,
     "ridge_y",
     6.1,
     0.69
+   ],
+   [
+    2,
+    12,
+    0,
+    1.1,
+    "gambrel_y",
+    2.88,
+    1.334
+   ],
+   [
+    2,
+    12,
+    9.1,
+    10.2,
+    "gambrel_y",
+    2.88,
+    1.334
    ],
    [
     0,
@@ -460,7 +470,7 @@
    "#eceae3"
   ],
   "trim": "#f5f3ed",
-  "door": "#7a2a26",
+  "door": "#e9e7e0",
   "returns": true,
   "panes": [
    3,
@@ -495,6 +505,69 @@
       "pair"
      ]
     ]
+   },
+   "left": {
+    "1": [
+     [
+      0.3,
+      "small"
+     ],
+     [
+      0.62,
+      "small"
+     ]
+    ],
+    "attic": [
+     [
+      0.31,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.4,
+       "sill": 1.25
+      }
+     ],
+     [
+      0.69,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.4,
+       "sill": 1.25
+      }
+     ],
+     [
+      0.5,
+      "small",
+      {
+       "w": 0.6,
+       "h": 0.75,
+       "sill": 4.6
+      }
+     ]
+    ]
+   },
+   "right": {
+    "attic": [
+     [
+      0.31,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.4,
+       "sill": 1.25
+      }
+     ],
+     [
+      0.69,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.4,
+       "sill": 1.25
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -509,12 +582,15 @@
     "colors": {
      "steps": [
       "concrete",
-      "#c9c8c2"
+      "#eceae4"
      ]
-    }
+    },
+    "flight": 1.1
    }
   ],
   "src": [
+   "seen in the street, October 2026",
+   "seen from the air, October 2026",
    "seen in the street, view of 2025",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
@@ -522,12 +598,11 @@
   ],
   "unverified": [
    "door",
-   "shutters",
    "base",
-   "panes"
+   "windows.right.1"
   ],
   "wings": true,
-  "roof": "#4d5154",
+  "roof": "#53585e",
   "frame": "#3a3d40",
   "fences": [
    {
@@ -537,6 +612,16 @@
     "high": 0.6,
     "from": 0.45,
     "to": 1.0
+   },
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 8.9,
+    "high": 0.45,
+    "color": "#8a8f94",
+    "from": 0,
+    "to": 1,
+    "gate": 0.24
    }
   ]
  },
@@ -590,7 +675,7 @@
   ],
   "wall": [
    "siding",
-   "#dfe1de"
+   "#cfcbc0"
   ],
   "trim": "#f3f1eb",
   "door": "#4a2f2a",
@@ -608,7 +693,8 @@
     "wide": 3.4,
     "high": 1.75,
     "back": 0.35,
-    "roof": "gable"
+    "roof": "gable",
+    "windows": 2
    },
    {
     "side": "right",
@@ -624,11 +710,17 @@
     "1": [
      [
       0.235,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.464,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.801,
@@ -640,26 +732,142 @@
     ],
     "2": [
      [
-      0.211,
+      0.25,
       "sash"
      ],
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.789,
+      0.75,
       "sash"
      ]
     ],
     "attic": [
      [
       0.5,
-      "pair",
+      "arch",
       {
-       "w": 1.6,
-       "h": 1.25,
-       "sill": 0.8
+       "w": 0.95,
+       "h": 1.6,
+       "sill": 0.55,
+       "shutters": false
+      }
+     ],
+     [
+      0.395,
+      "square",
+      {
+       "w": 0.6,
+       "h": 0.7,
+       "sill": 0.6,
+       "shutters": false
+      }
+     ],
+     [
+      0.605,
+      "square",
+      {
+       "w": 0.6,
+       "h": 0.7,
+       "sill": 0.6,
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.78,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.7,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.72,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "sash"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.34,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
       }
      ]
     ]
@@ -668,10 +876,14 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "square"
+    "posts": "round",
+    "colors": {
+     "roof": "#7c8084"
+    }
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, October 2026",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
@@ -679,14 +891,41 @@
   ],
   "unverified": [
    "door",
-   "windows",
-   "shutters",
+   "windows.front.1",
+   "windows.left",
+   "windows.right.1",
+   "windows.back.1",
    "base",
-   "panes"
+   "panes",
+   "bargeboard"
   ],
-  "roof": "#7f8482",
+  "roof": "#8f959b",
   "base_high": 0.8,
-  "bargeboard": true
+  "bargeboard": true,
+  "walls": {
+   "gable": [
+    "siding",
+    "#b3b0a8"
+   ]
+  },
+  "shutters": "#33383d",
+  "bays": [
+   {
+    "side": "back",
+    "at": 0.27,
+    "wide": 2.8,
+    "deep": 0.9,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "colors": {
+     "roof": "#7f8f86"
+    }
+   }
+  ]
  },
  "s-677_-207": {
   "front": "ne",
@@ -738,13 +977,13 @@
   ],
   "wall": [
    "shingles",
-   "#6b6157"
+   "#5f554c"
   ],
   "trim": "#f1efe9",
-  "door": "#2f4236",
+  "door": "#a9652f",
   "eaves": "brackets",
   "panes": [
-   3,
+   1,
    1,
    1,
    1
@@ -754,11 +993,17 @@
     "1": [
      [
       0.138,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.42,
-      "pair"
+      "pair",
+      {
+       "shutters": false
+      }
      ],
      [
       0.686,
@@ -766,13 +1011,18 @@
       {
        "light": 0.5
       }
-     ],
-     [
-      0.89,
-      "sash"
      ]
     ],
     "2": [
+     [
+      0.138,
+      "pair",
+      {
+       "h": 1.2,
+       "sill": 0.6,
+       "shutters": false
+      }
+     ],
      [
       0.455,
       "sash",
@@ -793,7 +1043,115 @@
     "attic": [
      [
       0.643,
-      "small"
+      "square",
+      {
+       "w": 0.75,
+       "h": 0.75
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.25,
+      "pair",
+      {
+       "h": 1.95,
+       "sill": 0.5,
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "pair",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ]
    }
@@ -806,7 +1164,10 @@
     "wide": 5.6,
     "deep": 2.1,
     "roof": "shed",
-    "height": 2.95
+    "height": 2.95,
+    "colors": {
+     "roof": "#74777a"
+    }
    },
    {
     "kind": "open",
@@ -816,23 +1177,27 @@
     "wide": 2.4,
     "deep": 2.3,
     "roof": "gable",
-    "height": 3.1
+    "height": 3.1,
+    "colors": {
+     "roof": "#74777a"
+    }
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, October 2026",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
    "scan of 2023 (roof, chimney)"
   ],
   "unverified": [
-   "door",
-   "windows",
-   "shutters",
-   "base",
-   "panes"
+   "windows.front.1",
+   "windows.left",
+   "windows.back",
+   "base"
   ],
-  "roof": "#786c5f"
+  "roof": "#81776a",
+  "shutters": "#efede6"
  },
  "s-689_-198": {
   "front": "ne",
@@ -884,12 +1249,12 @@
    ]
   ],
   "wall": [
-   "siding",
-   "#eeebdf"
+   "fieldstone",
+   "#a0978a"
   ],
   "trim": "#f3f1ea",
-  "door": "#5d7486",
-  "shutters": "#6d8494",
+  "door": "#9db0c3",
+  "shutters": "#9aa6bd",
   "panes": [
    3,
    2,
@@ -901,24 +1266,18 @@
    "front": {
     "1": [
      [
-      0.145,
-      "triple",
+      0.075,
+      "sash",
       {
        "shutters": false
-      }
-     ],
-     [
-      0.354,
-      "door",
-      {
-       "light": 0.2
       }
      ],
      [
       0.575,
-      "sash",
+      "door",
       {
-       "shutters": false
+       "light": 0.5,
+       "surround": "#a9bacb"
       }
      ],
      [
@@ -938,8 +1297,92 @@
      [
       0.585,
       "sash"
+     ],
+     [
+      0.86,
+      "sash"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.12,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.79,
+      "ribbon",
+      {
+       "w": 3.8,
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.82,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.65,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": "3 sash"
+   },
+   "right": {
+    "1": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.65,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": "3 sash"
    }
   },
   "porches": [
@@ -947,25 +1390,88 @@
     "kind": "stoop",
     "hood": true,
     "roof": "gable",
-    "at": 0.354,
+    "rise": 0.6,
+    "at": 0.575,
     "wide": 2.0,
-    "deep": 1.3
+    "deep": 1.3,
+    "colors": {
+     "steps": [
+      "fieldstone",
+      "#a8a297"
+     ]
+    }
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, October 2026",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
    "scan of 2023 (roof, chimney)"
   ],
   "unverified": [
-   "trim",
-   "windows",
    "base",
-   "panes"
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wings": true,
-  "roof": "#4f5457"
+  "roof": "#8d8c89",
+  "walls": {
+   "2+": [
+    "siding",
+    "#eeece4"
+   ],
+   "left": [
+    "siding",
+    "#eeece4"
+   ],
+   "right": [
+    "siding",
+    "#eeece4"
+   ],
+   "back": [
+    "siding",
+    "#eeece4"
+   ],
+   "gable": [
+    "siding",
+    "#eeece4"
+   ]
+  },
+  "split": [
+   {
+    "to": 0.708
+   },
+   {
+    "wall": [
+     "siding",
+     "#eeece4"
+    ]
+   }
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.31,
+    "wide": 2.5,
+    "deep": 0.6,
+    "floors": [
+     1
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "rise": 0.35,
+    "wall": [
+     "siding",
+     "#eeece4"
+    ],
+    "colors": {
+     "roof": "#3d4145"
+    }
+   }
+  ]
  },
  "s-716_-197": {
   "front": "nw",
@@ -1040,11 +1546,11 @@
   ],
   "wall": [
    "siding",
-   "#7f95ab"
+   "#8fa2b3"
   ],
   "trim": "#f4f2ed",
   "door": "#4a2f2a",
-  "roof": "#74787a",
+  "roof": "#857f75",
   "panes": [
    2,
    1,
@@ -1082,10 +1588,18 @@
    {
     "side": "front",
     "at": 0.12,
-    "wide": 1.4,
-    "high": 1.0,
-    "back": 0.8,
-    "roof": "gable"
+    "wide": 2.0,
+    "high": 1.5,
+    "back": 0.9,
+    "roof": "shed",
+    "colors": {
+     "wall": [
+      "shingles",
+      "#5f6266"
+     ],
+     "roof": "#5f6266"
+    },
+    "windows": 1
    },
    {
     "side": "right",
@@ -1093,7 +1607,13 @@
     "wide": 1.4,
     "high": 1.0,
     "back": 1.0,
-    "roof": "gable"
+    "roof": "gable",
+    "colors": {
+     "wall": [
+      "shingles",
+      "#55585b"
+     ]
+    }
    }
   ],
   "windows": {
@@ -1144,6 +1664,9 @@
       "sash"
      ]
     ]
+   },
+   "back": {
+    "attic": []
    }
   },
   "porches": [
@@ -1165,6 +1688,7 @@
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, view of 2024",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
@@ -1173,13 +1697,17 @@
   "unverified": [
    "door",
    "windows",
-   "shutters",
    "base",
-   "panes",
-   "dormers"
+   "panes"
   ],
   "base_high": 1.5,
-  "bargeboard": true
+  "bargeboard": true,
+  "walls": {
+   "back": [
+    "siding",
+    "#e3e6e6"
+   ]
+  }
  },
  "s-713_-181": {
   "front": "ne",
@@ -1209,12 +1737,12 @@
    "#86483a"
   ],
   "trim": "#f3f2ee",
-  "door": "#26323f",
+  "door": "#6d472e",
   "panes": [
-   3,
-   2,
-   3,
-   2
+   1,
+   1,
+   1,
+   1
   ],
   "dormers": [
    {
@@ -1227,9 +1755,10 @@
     "colors": {
      "wall": [
       "siding",
-      "#33466a"
+      "#eceae4"
      ]
-    }
+    },
+    "windows": 2
    },
    {
     "side": "front",
@@ -1241,7 +1770,7 @@
     "colors": {
      "wall": [
       "siding",
-      "#33466a"
+      "#eceae4"
      ]
     }
    },
@@ -1255,7 +1784,7 @@
     "colors": {
      "wall": [
       "siding",
-      "#33466a"
+      "#eceae4"
      ]
     }
    }
@@ -1272,19 +1801,16 @@
       "pair"
      ],
      [
-      0.527,
+      0.565,
       "door",
       {
-       "light": 0.2
+       "light": 0.2,
+       "sill": 0.42
       }
      ],
      [
-      0.64,
-      "sash"
-     ],
-     [
-      0.84,
-      "pair"
+      0.8,
+      "triple"
      ]
     ]
    }
@@ -1292,48 +1818,50 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.527,
-    "wide": 2.4,
+    "at": 0.565,
+    "wide": 2.2,
     "deep": 1.4,
     "rail": true,
+    "flight": 1.3,
     "colors": {
      "steps": [
-      "wood",
-      "#eeece6"
+      "concrete",
+      "#a7a8a6"
      ]
     }
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, October 2026",
    "Glen Ridge nomination 1978-80",
    "aerial 2020 (roof)",
    "scan of 2023 (roof, chimney)"
   ],
   "unverified": [
-   "door",
-   "windows",
-   "shutters",
-   "base",
-   "panes"
+   "walls",
+   "dormers",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "base_high": 0.3,
   "walls": {
    "left": [
     "siding",
-    "#33466a"
+    "#364563"
    ],
    "right": [
-    "siding",
-    "#33466a"
+    "brick",
+    "#85473a"
    ],
    "back": [
     "siding",
-    "#33466a"
+    "#364563"
    ],
    "gable": [
     "siding",
-    "#33466a"
+    "#364563"
    ]
   },
   "split": [
@@ -1341,21 +1869,17 @@
     "to": 0.3,
     "wall": [
      "siding",
-     "#33466a"
+     "#354462"
     ]
    },
-   {
-    "to": 0.7
-   },
-   {
-    "wall": [
-     "siding",
-     "#33466a"
-    ]
-   }
+   {}
   ],
-  "roof": "#6b6d6e",
-  "garage": "#2f4060"
+  "roof": "#787d83",
+  "garage": "#303b4e",
+  "base": [
+   "brick",
+   "#7d4436"
+  ]
  },
  "s-654_-162": {
   "front": "sw",
@@ -1408,31 +1932,31 @@
   ],
   "wall": [
    "brick",
-   "#6e4f42"
+   "#b06c52"
   ],
   "walls": {
    "2+": [
-    "siding",
-    "#bcc5b6"
+    "shingles",
+    "#b9c6bd"
    ],
    "left": [
-    "siding",
-    "#bcc5b6"
+    "shingles",
+    "#b9c6bd"
    ],
    "back": [
     "siding",
-    "#bcc5b6"
+    "#dbe2e4"
    ],
    "gable": [
     "shingles",
-    "#bcc5b6"
+    "#b9c6bd"
    ]
   },
   "trim": "#f2f0e9",
   "door": "#3b2d24",
   "base": [
-   "fieldstone",
-   "#8d8578"
+   "stucco",
+   "#dedcd4"
   ],
   "panes": [
    2,
@@ -1453,8 +1977,25 @@
     "shape": "canted",
     "roof": "flat",
     "wall": [
-     "siding",
-     "#bcc5b6"
+     "shingles",
+     "#b9c6bd"
+    ]
+   },
+   {
+    "side": "right",
+    "at": 0.44,
+    "wide": 2.2,
+    "deep": 0.55,
+    "floors": [
+     1
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "rise": 0.35,
+    "windows": "tall",
+    "wall": [
+     "shingles",
+     "#b9c6bd"
     ]
    }
   ],
@@ -1472,15 +2013,18 @@
     "every": true,
     "wall": [
      "shingles",
-     "#bcc5b6"
-    ]
+     "#b9c6bd"
+    ],
+    "colors": {
+     "roof": "#3f4347"
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.375,
+      0.27,
       "door",
       {
        "light": 0.6
@@ -1507,24 +2051,49 @@
       "sash"
      ]
     ]
+   },
+   "right": {
+    "1": [
+     [
+      0.22,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "small"
+     ],
+     [
+      0.42,
+      "small"
+     ]
+    ]
+   },
+   "back": {
+    "1": "5 sash"
    }
   },
   "porches": [
    {
-    "kind": "enclosed",
-    "at": 0.36,
-    "wide": 4.6,
+    "kind": "open",
+    "posts": "square",
+    "at": 0.255,
+    "wide": 5.6,
     "deep": 2.75,
     "roof": "shed",
     "height": 3.5,
-    "wall": [
-     "siding",
-     "#f0eee7"
-    ],
-    "flight": 1.6
+    "flight": 1.4,
+    "colors": {
+     "steps": [
+      "wood",
+      "#7a5b43"
+     ]
+    }
    }
   ],
   "src": [
+   "seen from the air, October 2026",
    "seen in the street, October 2026",
    "photograph of 1978-79",
    "Glen Ridge nomination 1978-80",
@@ -1533,12 +2102,12 @@
   ],
   "unverified": [
    "door",
-   "windows",
-   "shutters",
-   "base"
+   "windows.left",
+   "windows.right.1",
+   "windows.right.attic"
   ],
   "base_high": 0.9,
-  "roof": "#74797a",
+  "roof": "#8f9496",
   "pents": [
    {
     "side": "front",
@@ -1553,8 +2122,8 @@
    {
     "to": 0.53,
     "wall": [
-     "siding",
-     "#bcc5b6"
+     "shingles",
+     "#b9c6bd"
     ]
    },
    {}
