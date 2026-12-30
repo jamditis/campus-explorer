@@ -243,6 +243,12 @@ def banner(m, z, q, u, kind):
         m.poly(ring[::-1], looks.paint(colour))
 
 
+def conduit(m, z, q, u, high):
+    """The cable's pipe up a lamp's pole, which the banner and the small panel are fixed to."""
+    c = (q[0] + u[0] * 0.1, q[1] + u[1] * 0.1)
+    m.box(c, u, (0.03, 0.03), z - 0.1, z + high, looks.paint("#8d9294", "metal"))
+
+
 def solar(m, z, q, u):
     """The tilted panel of a small camera or counter on a lamp's pole."""
     c, v = (q[0] - u[0] * 0.35, q[1] - u[1] * 0.35), (-u[1], u[0])
@@ -375,6 +381,7 @@ def plant(s, m, p):
         q, u = WAY.at(k, side * (edge(side, k) + 0.7)), out(k, side)
         if inside(q):
             n += x.put("lamp_cobra", *q, math.atan2(-u[1], -u[0]), 0.4, always=True)
+            conduit(m, p.z(*q), q, u, 6.05 if panel_too else 5.5)
             banner(m, p.z(*q), q, u, kind)
             if panel_too:
                 solar(m, p.z(*q), q, u)
