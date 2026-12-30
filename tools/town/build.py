@@ -21,6 +21,7 @@ import byhand
 import cuttings
 import facade
 import fronts
+import frontwalks
 import furniture
 import houses
 import looks
@@ -106,7 +107,7 @@ def lay(m, face, mat, z, up=None):
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
 
 
-def ground(m, p, holes, hidden, hand=()):
+def ground(m, p, holes, hidden, hand=(), walks=None):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
@@ -120,7 +121,11 @@ def ground(m, p, holes, hidden, hand=()):
     if hasattr(p.own, "green"):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
+    if walks is not None:
+        d["lawn"] = d["lawn"].difference(walks)
     p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
+    if walks is not None:
+        d["pave"] = d["pave"].union(walks.difference(d["road"] | d["lot"] | d["yard"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -315,14 +320,37 @@ def roof(m, ring, z, top, mat, coping):
         m.poly([(*b, z), (*a, z), (*a, top), (*b, top)], coping)
 
 
-def uncovered(hand, p):
-    """The places inside the outlines of the modules by hand over which they draw nothing: a court,
-    the foot of a stair. The ground goes on there. Each module builds once into a mesh that nobody
-    keeps, with a plan of its own."""
+def spare(p):
+    """A plan that may be spoiled."""
     trial = copy.copy(p)
     for key, value in vars(p).items():
         if isinstance(value, dict | list | set):
             setattr(trial, key, copy.deepcopy(value))
+    return trial
+
+
+def front_walks(p, table, hand):
+    """The walks to the doors of all houses (frontwalks.py), and why a door has none. The houses are
+    built once into a mesh that nobody keeps: the ground is laid before them, their doors are known
+    after."""
+    trial, m = spare(p), mesh_math.Mesh()
+    buildings(m, trial, table, p.shape("road"), LineString(p.own.ROUTE))
+    for q in hand:
+        q.build(m, trial)
+    enter(trial, m.houses)
+    paved = [p.shape(k) for k in ("pave", "yard", "lot")]
+    paved += [p.own.plaza(), byhand.shapes(hand, "plaza")]
+    outlines = {b["id"]: footprint(b) for b in p.d["buildings"]}
+    shut = {b["id"] for b in p.d["buildings"] if b.get("use") in ("garage", "shed")}
+    homes = [h for h in trial.homes if h[0] not in shut]
+    return frontwalks.plan(homes, trial.fronts, outlines, paved, p.shape("road"), p.d["trees"])
+
+
+def uncovered(hand, p):
+    """The places inside the outlines of the modules by hand over which they draw nothing: a court,
+    the foot of a stair. The ground goes on there. Each module builds once into a mesh that nobody
+    keeps, with a plan of its own."""
+    trial = spare(p)
     out = []
     for q in hand:
         if not hasattr(q, "footprint"):
@@ -575,7 +603,9 @@ def main(folder, out, window=None):
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand)
+    walks, _ = front_walks(p, table, hand)
+    walks = unary_union([w for _, w in walks])
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand, walks)
     street = getattr(p.own, "streetscape", None)
     if street:
         props.species(p.d, street.MIX)
