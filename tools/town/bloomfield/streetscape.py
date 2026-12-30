@@ -9,6 +9,7 @@ import math
 import sys
 from pathlib import Path
 
+import avenuesigns
 import broadstreet
 import furniture
 import glenridge
@@ -113,6 +114,7 @@ SEEN = [
 ]
 STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
+LEFT = [(-53.7, -313.4), (-63.3, -295.8)]  # its young trees before the shops by the Leo building
 
 
 def parking(street, _q):
@@ -259,6 +261,19 @@ def green(x):
     return n
 
 
+def young(s, x, p):
+    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026."""
+    rows, trees = len(x.rows), len(p.d["trees"])
+    n = s.trees(YOUNG)
+    way = unary_union([LineString(q) for q in AVENUE]).buffer(16)
+    bare = lambda q: way.contains(Point(q)) and all(math.dist(q, k) > 4 for k in LEFT)  # noqa: E731
+    keep = [r for r in x.rows[rows:] if r[0] != "grate_tree" or not bare(r[1:3])]
+    gone = len(x.rows) - rows - len(keep)
+    x.rows[rows:] = keep
+    p.d["trees"][trees:] = [q for q in p.d["trees"][trees:] if not bare(q[:2])]
+    return n - gone
+
+
 def beacons(x, m):
     """The flashing lights over three crossings: a mast at each of two corners, its head over the
     middle of the road; the third hangs on a wire between two poles. They are lit, they do
@@ -319,6 +334,7 @@ def build(m, p, streets):
             lambda: parkavenue.plant(s, m, p, ("asphalt", "painted_street", mesh.ROAD["yellow"])),
         ),
         ("Broad Street", lambda: broadstreet.plant(s, m, p)),
+        ("Bloomfield Avenue's signs", lambda: avenuesigns.plant(m, p)),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
         ("Glen Ridge station", lambda: glenridge.plant(p)),
@@ -340,7 +356,7 @@ def build(m, p, streets):
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),
-        ("young trees", lambda: s.trees(YOUNG)),
+        ("young trees", lambda: young(s, x, p)),
         ("poles", s.poles),
         ("parkway lamps", s.parkway),
         ("shops", s.shops),

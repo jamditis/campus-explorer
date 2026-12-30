@@ -1455,7 +1455,9 @@
     "sign": {
      "color": "#e4e2da",
      "high": 0.65,
-     "to": 0.7
+     "to": 0.7,
+     "text": "UNIVERSAL MARTIAL ARTS",
+     "ink": "#5a2f4c"
     },
     "awning": {
      "color": "#2f6a4a",
@@ -1510,7 +1512,8 @@
    "https://www.mapillary.com/app/?pKey=158813646199569",
    "https://www.mapillary.com/app/?pKey=165100978795676",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, December 2026"
   ],
   "pilasters": [
    {
@@ -1550,7 +1553,8 @@
    "https://www.mapillary.com/app/?pKey=324912628996508",
    "https://www.mapillary.com/app/?pKey=165100978795676",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, December 2026"
   ],
   "wall": [
    "brick",
@@ -1718,7 +1722,8 @@
    "https://www.mapillary.com/app/?pKey=229267891869048",
    "https://www.mapillary.com/app/?pKey=1431615320526223",
    "https://www.mapillary.com/app/?pKey=4359394647404864",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "wall": [
    "brick",
@@ -1826,16 +1831,17 @@
    "https://www.mapillary.com/app/?pKey=826343487973412",
    "https://www.mapillary.com/app/?pKey=1170023450103810",
    "https://www.mapillary.com/app/?pKey=4359394647404864",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "unverified": [
    "back"
   ],
   "wall": [
-   "fieldstone",
-   "#b09c78"
+   "stucco",
+   "#c3b9a8"
   ],
-  "trim": "#b3b2aa",
+  "trim": "#c3b9a8",
   "floors": 2,
   "base_high": 3.7,
   "parapet": 0.8,
@@ -1850,24 +1856,14 @@
     ],
     "recess": 1.2,
     "head": 3.2,
-    "sill": 0.4
+    "sill": 0.4,
+    "frame": "#c9cdc8"
    }
   ],
   "windows": {
    "front": {
     "1": [],
-    "2": [
-     [
-      0.5,
-      "blind",
-      {
-       "w": 12.4,
-       "h": 3.5,
-       "sill": 0.04,
-       "mat": "trim"
-      }
-     ]
-    ]
+    "2": []
    },
    "right": [],
    "left": [],
@@ -1911,8 +1907,8 @@
   ],
   "walls": {
    "front.1": [
-    "brick",
-    "#b09a74"
+    "stucco",
+    "#c3b9a8"
    ],
    "left": [
     "brick",
@@ -1929,10 +1925,10 @@
   },
   "bands": [
    {
-    "z": 7.3,
+    "z": 3.75,
     "high": 0.12,
-    "out": 0.07,
-    "color": "#8f8a7c"
+    "out": 0.05,
+    "color": "#a79d8d"
    }
   ],
   "pilasters": [
@@ -1959,7 +1955,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=158977212902044",
    "https://www.mapillary.com/app/?pKey=1170023450103810",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "unverified": [
    "sizes on the front"
@@ -1980,7 +1977,7 @@
   "walls": {
    "front.1": [
     "stucco",
-    "#c4b08e"
+    "#b09a78"
    ],
    "left": [
     "brick",
@@ -2146,7 +2143,8 @@
    "https://www.mapillary.com/app/?pKey=2280571868742602",
    "https://www.mapillary.com/app/?pKey=220316592899797",
    "https://www.mapillary.com/app/?pKey=963811774365846",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "pilasters": [
    {
@@ -2629,7 +2627,8 @@
    "https://www.mapillary.com/app/?pKey=255213883061221",
    "https://www.mapillary.com/app/?pKey=2880683775539771",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, December 2026"
   ],
   "walls": {
    "right": [

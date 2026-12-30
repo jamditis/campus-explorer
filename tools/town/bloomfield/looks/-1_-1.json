@@ -839,7 +839,8 @@
    "https://www.mapillary.com/app/?pKey=180945740580785&focus=photo",
    "https://www.mapillary.com/app/?pKey=497662298102595&focus=photo",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, December 2026"
   ],
   "floors": 1,
   "wall": [
@@ -866,7 +867,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#35559a",
+     "color": "#3f7fbd",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -889,7 +890,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#35559a",
+     "color": "#3f7fbd",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -912,7 +913,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#35559a",
+     "color": "#3f7fbd",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -935,7 +936,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#35559a",
+     "color": "#3f7fbd",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -956,7 +957,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#35559a",
+     "color": "#3f7fbd",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -1101,7 +1102,8 @@
   "src": [
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=907956776534913&focus=photo",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "floors": 2,
   "wall": [
