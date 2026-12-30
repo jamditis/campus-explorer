@@ -61,7 +61,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 
 | Key | What it says |
 |---|---|
-| `front` | The way the front looks (`"n"`, `"sw"` ... or degrees), where the nearest street misleads |
+| `front` | The way the front looks (`"n"`, `"sw"` ... or degrees), where the nearest street misleads. On a flat building a point of the compass means its longest wall that looks about there; degrees are taken as they are |
 | `wall`, `walls` | `[kind, colour]`; `walls` by place: `"1"`, `"2+"`, `"front"`, `"front.1"`, `"gable"`, `"top"` (over the last floor). Kinds: brick, siding, shingles, boards (upright), stucco, limestone, brownstone, fieldstone, block, concrete, metal, glass |
 | `trim`, `frame`, `door`, `garage`, `shutters`, `roof`, `sill`, `base`, `pier`, `floor`, `rail` | Colours; `base` and `pier` (of a porch) as `[kind, colour]` |
 | `windows` | By side, then by floor (`"1"`, `"2"`, `"+"` for the others, `"attic"` for a gable): a number, `"3 pair"`, or `[[at, kind, {more}], ...]`; `[]` for none. The kinds and `more` are at the top of `sides.py` |

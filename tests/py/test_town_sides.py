@@ -194,6 +194,12 @@ class Houses(unittest.TestCase):
         self.assertTrue(all(p[0] > middle - 0.01 for p in points(m, mats["wall"])))
         self.assertTrue(points(m, ("shingle", "roof_7a2f28", "#7a2f28")))
 
+    def test_the_high_wall_of_a_shed_roof_reaches_its_underside(self):
+        m, mats = house({}, parts=([0, 8, 0, 12, "shed_n", 4.0, 0.8],))
+        wall = max(p[2] for p in points(m, mats["wall"], lambda p: p[1] > 11))
+        under = min(p[2] for p in points(m, mats["trim"], lambda p: 11.6 < p[1] < 11.7))
+        self.assertLessEqual(under, wall)
+
     def test_the_front_that_the_look_says(self):
         door = lambda known: points(house(known)[0], house(known)[1]["door"])  # noqa: E731
         self.assertTrue(all(p[1] < 1 for p in door({})))
@@ -233,6 +239,15 @@ class Fronts(unittest.TestCase):
         self.assertTrue(all(p[0] < 3.01 for p in points(m, looks.material("brick", "#aa0000"))))
         roof = points(m, ("shingle", "roof_7a2f28", "#7a2f28"))
         self.assertTrue(roof and all(13.9 < p[2] < 14.5 for p in roof))
+
+    def test_a_window_on_a_corner_of_the_wall_moves_beside_it(self):
+        ring = [(0, 0), (5, 0), (5, -2), (10, -2), (10, 20), (0, 20), (0, 0)]
+        look = {"floors": 1, "windows": {"front": {"1": [[0.49, "sash"], [0.8, "sash"]]}}}
+        m, mats = mesh.Mesh(), looks.mats("brick", "#8a4a3a", "#cccccc", "#222222")
+        block = KIT["fronts"].Block(m, ring, 10.0, 14.0, look, mats, (0, -1))
+        block.build(lambda a, b: [(a, b, None)], lambda a, b: 10.0, 2, True)
+        x = {round(p[0], 1) for p in points(m, mats["glass"], lambda p: p[1] < 1 and p[0] < 9)}
+        self.assertEqual(x, {3.9, 4.9, 7.5, 8.5})  # 4.9 lay on the corner at 5
 
     def test_a_front_has_no_open_slit(self):
         """Every face of the front looks out: the wall and what lies in it cover the whole of it."""

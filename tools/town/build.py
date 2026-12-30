@@ -485,10 +485,20 @@ def is_plant(tall, shape, whole):
 
 
 def heading(b, known, road):
-    """The way a building's front looks: as the look says, else the long wall nearest a street."""
-    if known and known.get("front") is not None:
-        return sides.compass(known["front"])
+    """The way a building's front looks: as the look says, else the long wall nearest a street. A
+    point of the compass means the longest wall that looks about there: windows laid along another
+    line slip off a wall that stands askew. Degrees are taken as they are."""
     r = list(shapely.geometry.polygon.orient(Polygon(b["body"][0][0])).exterior.coords)
+    if known and known.get("front") is not None:
+        x, y = way = sides.compass(known["front"])
+        long = {}
+        for a, c in zip(r, r[1:], strict=False) if isinstance(known["front"], str) else ():
+            d = math.dist(a, c)
+            n = ((c[1] - a[1]) / max(d, 0.01), -(c[0] - a[0]) / max(d, 0.01))
+            if d > 1 and n[0] * x + n[1] * y > 0.77:  # within 40 degrees
+                key = round(math.degrees(math.atan2(*n)) / 3)
+                long[key] = max(long.get(key, (0.0, n)), (long.get(key, (0.0,))[0] + d, n))
+        return max(long.values())[1] if long else way
     best = None
     for a, c in zip(r, r[1:], strict=False):
         d = math.dist(a, c)

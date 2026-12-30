@@ -615,7 +615,9 @@ class House:
                 za, zb = p.z(*q), p.z(*r)
                 deep = 2.2 * EDGE if len(line) > 2 and self.look.get("bargeboard") else EDGE
                 self.face([(*q, za - deep), (*r, zb - deep), (*r, zb), (*q, za)], "trim")
-                self.face([(*g, za - EDGE), (*h, zb - EDGE), (*r, zb - EDGE), (*q, za - EDGE)],
+                # over the high wall of a shed roof the underside slopes down with the roof
+                zg, zh = min(za, p.z(*g)), min(zb, p.z(*h))
+                self.face([(*g, zg - EDGE), (*h, zh - EDGE), (*r, zb - EDGE), (*q, za - EDGE)],
                           "trim")  # fmt: skip
 
     def edge_work(self, p, s, a, b):

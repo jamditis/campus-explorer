@@ -75,7 +75,13 @@ class Block:
         put = [(lo + (hi - lo) * at, kind, more) for at, kind, more in row]
         if row and not self.seen((wall[3] + wall[4]) / 2, name, wall):
             return None  # a wall of a court, behind the one that the row is for
-        out = [(t - wall[3] - s0, kind, more) for t, kind, more in put if self.seen(t, name, wall)]
+        out = []
+        for t, kind, more in put:
+            if self.seen(t, name, wall):  # one that would stand on a corner moves beside it
+                half = sides.size(kind, more)[0] / 2 + 0.1
+                if half < 1.6 and wall[4] - wall[3] > 2 * half:
+                    t = min(max(t, wall[3] + half), wall[4] - half)
+                out.append((t - wall[3] - s0, kind, more))
         for q in self.look.get("bays", []):
             if q.get("side", "front") == name and floor in q.get("floors", [2]):
                 m, half = lo + (hi - lo) * q["at"] - wall[3] - s0, q.get("wide", 2.6) / 2
