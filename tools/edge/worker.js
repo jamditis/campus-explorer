@@ -47,7 +47,9 @@ export default {
 async function forever(request, from, v, ctx) {
   const url = new URL(request.url), packed = MODEL.test(url.pathname), key = new URL(url); key.searchParams.set('packed', '3');
   const give = (body, stored) => {
-    const headers = new Headers(stored); if (packed) headers.set('Content-Encoding', 'gzip');
+    const headers = new Headers(stored), tag = headers.get('ETag')?.replace('W/', '');
+    if (tag && request.headers.get('If-None-Match')?.includes(tag)) return new Response(null, { status: 304, headers }); // sw.js asks so for a copy that it has
+    if (packed) headers.set('Content-Encoding', 'gzip');
     return new Response(request.method === 'HEAD' ? null : body, { headers, encodeBody: 'manual' });
   };
   const kept = await caches.default.match(new Request(key));

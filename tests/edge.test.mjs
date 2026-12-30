@@ -31,6 +31,13 @@ test('a model comes packed, from the cache too', async () => {
   assert.equal(s.asked.length, 1);
 });
 
+test('a copy that the visitor has costs a 304', async () => {
+  const s = site(() => new Response('new', { headers: { ETag: '"6b-1"' } })), url = `https://redhawk.world/models/kit/kit.glb?v=${v('new')}`;
+  assert.equal((await s.get(url)).status, 200);
+  assert.equal((await s.get(url, { headers: { 'If-None-Match': 'W/"6b-1"' } })).status, 304);
+  assert.equal((await s.get(url, { headers: { 'If-None-Match': '"5a-1"' } })).status, 200);
+});
+
 test('an old file under a new version is given, never kept', async () => {
   let now = 'old'; const s = site(() => new Response(now)), url = `https://redhawk.world/models/kit/kit.glb?v=${v('new')}`;
   assert.equal((await s.get(url)).headers.get('cache-control'), 'no-store');
