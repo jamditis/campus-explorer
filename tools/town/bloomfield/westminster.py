@@ -2,44 +2,40 @@
 round ends under cones of tile, and a low house between them.
 
 Where each part stands and how high it goes is from the 2023 scan and the 2020 aerial. The walls
-and windows of the south and east sides are from the photographs that looks.json names. UNVERIFIED:
-the windows of the north and west sides. The round tower is in landmarks.py."""
+and windows of the south, east and west sides are from the photographs that looks.json names.
+UNVERIFIED: the windows of the north side. The doors, the turret, the porch on Franklin Street and
+the tower are in theatre.py."""
 
 import math
 
 import garden
 import signs
+import theatre
 from facade import Wall
 from forms import turned
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
+from theatre import DECK, LOW, MATS, STONE, TILE, TRIM
 
 ID = "1288160285"
 PORCH = "s130_-284"  # the scan has the small porch on the south path as a house of its own
-LOW = 39.6  # the ground; all heights below are over it
 OUT = 0.35  # how far the roof stands out over the wall
 STEPS = 10  # sides of a round end
+PULL = 1.6
 
-STONE = ("square_block", "wall_limestone_8e705b", "#8e705b")
-TRIM = ("limestone", "stone_7c6250", "#7c6250")
-TILE = ("shingle", "roof_8a5246", "#8a5246")
 GUTTER = ("metal", "gutter_5f4a3d", "#5f4a3d")
-PALE = ("roof", "roof_dedcd5", "#dedcd5")
-MATS = {"wall": STONE, "trim": TRIM, "band": TRIM, "frame": ("wood", "trim_4a3a30", "#4a3a30"),
-        "glass": ("glass", "window", "#2b3640"), "door": ("wood", "door_b98d5c", "#b98d5c"),
-        "shade": ("limestone", "stone_shade", "#3f3229")}  # fmt: skip
 
-BAND = (1.45, 5.05, 6.45)  # the row of windows under the eaves of the east end; not arched
+BAND = (0.72, 5.1, 6.5)  # the row of windows under the eaves of both round ends; not arched
 TALL = (1.5, 2.1, 6.9)  # an arched window: how wide, its foot, its head
 MIDDLE = (1.2, 2.0, 5.4)
 SMALL = (1.0, 1.7, 4.1)
 
 # the wings: (from, to, half as wide, eaves, ridge at the start, at the end, round?, window, sure)
 WINGS = [
-    ((115.0, -276.5), (107.5, -274.0), 6.6, 7.0, 14.4, 14.1, True, MIDDLE, False),
+    ((115.0, -276.5), (107.7, -273.6), 6.7, 7.0, 14.4, 14.6, True, BAND, True),
     ((115.0, -276.5), (122.5, -279.5), 6.5, 7.0, 14.4, 13.8, True, BAND, True),
     ((115.0, -276.5), (118.6, -268.0), 6.4, 7.0, 14.4, 14.4, True, MIDDLE, False),
-    ((115.0, -276.5), (111.6, -287.2), 6.3, 7.0, 14.4, 14.4, False, (1.9, 2.1, 5.6), True),
+    ((115.0, -276.2), (110.9, -287.0), 7.0, 7.0, 14.6, 14.6, False, (1.9, 2.1, 5.6), True),
     ((148.0, -261.0), (141.0, -261.3), 7.4, 9.7, 15.4, 14.9, True, TALL, False),
     ((153.0, -260.0), (158.6, -259.8), 7.4, 9.7, 15.4, 15.1, True, TALL, True),
     ((152.0, -262.0), (152.2, -279.0), 5.8, 9.5, 15.1, 14.8, True, SMALL, True),
@@ -56,7 +52,6 @@ FLATS = [
     (141.6, 148.0, -278.3, -267.0, 9.0, True, False),
     (156.0, 162.4, -276.6, -266.0, 9.0, True, True),
     (156.8, 159.4, -283.2, -276.0, 5.5, True, True),
-    (108.6, 113.4, -290.6, -286.5, 5.0, True, True),
     (128.6, 131.6, -283.6, -280.4, 4.1, True, True),
     (131.0, 139.0, -257.8, -252.6, 3.9, False, False),
     (122.0, 127.0, -264.5, -257.6, 3.9, False, False),
@@ -65,11 +60,11 @@ FLATS = [
 GABLES = [
     ((162.75, -271.4), (1, 0), 1.7, 9.0, 11.6, 6.0, (1.3, 5.6, 8.4), True),
     ((141.25, -273.0), (-1, 0), 1.7, 9.0, 11.6, 6.0, (1.3, 5.6, 8.4), False),
+    ((103.03, -278.71), (-0.667, -0.745), 1.9, 7.7, 9.9, 4.5, (1.9, 2.1, 6.6), True),
+    ((108.8, -266.7), (-0.087, 0.997), 1.9, 7.7, 9.9, 4.5, (1.9, 2.1, 6.6), False),
     ((119.1, -285.3), (-0.371, -0.929), 1.7, 7.2, 9.9, 4.5, (1.2, 2.2, 6.2), True),
     ((124.1, -272.9), (0.371, 0.929), 1.7, 7.2, 9.9, 4.5, (1.2, 2.2, 6.2), True),
 ]
-TURRET = (105.4, -285.3)  # the small round stair beside the tower
-TOWER = (107.6, -287.6)  # landmarks.py
 
 
 def outline(a, c, r, is_round):
@@ -100,11 +95,13 @@ def side(m, a, b, top, window, middles):
     arch = window is not BAND
     holes = [(s - wide / 2, s + wide / 2, LOW + foot, LOW + head) for s in middles]
     split = LOW + min(head + 0.3, top)
-    w.row(LOW - 0.5, split, holes, 2, 0.25, "sash", arch)
+    w.row(LOW - 0.5, split, holes, 2, 0.25, "pane", arch)
     w.flat(0, w.len, split, LOW + top, "wall")
-    w.slab(-0.1, w.len + 0.1, LOW - 0.5, LOW + 0.7, 0.1, "trim")
+    w.slab(-0.1, w.len + 0.1, LOW - 0.5, LOW + 0.7, 0.1, "wall")
     for s0, s1, z, _ in holes:
         w.slab(s0 - 0.12, s1 + 0.12, z - 0.18, z, 0.1, "band")
+    for k, hole in enumerate(holes):
+        theatre.leads(w, *hole, -0.22, arch, round(a[0] * 7 + a[1] * 13) + k)
     return w
 
 
@@ -116,7 +113,9 @@ def wing(m, a, c, r, eave, start, end, is_round, window):
         if i in (0, last):
             middles = [long * k / 4 for k in (1, 3)] if long > 9 and window is not BAND else []
         elif is_round:
-            middles = [long / 2] if i % 2 == 0 or window is BAND else []
+            middles = [long / 2] if i % 2 == 0 else []
+            if window is BAND:
+                middles = [long / 4, long * 3 / 4]
         else:
             middles = [long * 0.72]
         w = side(m, p, q, eave - 0.2, window, middles)
@@ -127,6 +126,8 @@ def wing(m, a, c, r, eave, start, end, is_round, window):
                              LOW + 9.0 + (0.95 + grow) * math.sin(t), OUT + out - 0.3)
                         for t in turns], MATS[mat])  # fmt: skip
     eaves(m, walls, roof, LOW + eave)
+    back = PULL if window is BAND else 0.0  # the cone's top stands behind the round's middle
+    c = tuple(q + (p - q) * back / math.dist(a, c) for p, q in zip(a, c, strict=True))
     top0, top1 = (*a, LOW + start), (*c, LOW + end)
     rim = [(*p, LOW + eave) for p in roof]
     m.poly([rim[0], rim[1], top1], TILE)
@@ -180,7 +181,7 @@ def flat(m, x0, x1, y0, y1, top, railed):
         for k in range(posts):
             s = (k + 0.5) * long / posts
             w.slab(s - 0.08, s + 0.08, LOW + top + 0.12, LOW + top + 0.75, 0.05, "wall", back=0.15)
-    m.poly([(*p, LOW + top + (0.02 if railed else 0.0)) for p in ring], PALE)
+    m.poly([(*p, LOW + top + (0.02 if railed else 0.0)) for p in ring], DECK)
 
 
 def gable(m, c, way, half, eave, top, deep, window):
@@ -240,37 +241,13 @@ def porch(m):
         m.box(at, u, (1.3, 0.15), LOW - 0.4, LOW + 0.34 - 0.11 * k, TRIM)
 
 
-def turret(m):
-    rows = [(1.25, LOW - 0.5), (1.2, LOW + 7.6), (1.35, LOW + 7.7), (1.35, LOW + 7.9)]
-    turned(m, TURRET, rows, STONE, 16)
-    turned(m, TURRET, [(1.42, LOW + 7.9), (0.0, LOW + 11.4)], TILE, 16)
-
-
-def portal(m):
-    """The door in the foot of the tower, under a gable."""
-    way = (-0.35, -0.937)
-    at = lambda s, d: (TOWER[0] - way[1] * s + way[0] * d, TOWER[1] + way[0] * s + way[1] * d)  # noqa: E731
-    near, half, eave = 3.3, 1.75, LOW + 4.6
-    a, b, back_a, back_b = at(-half, near), at(half, near), at(-half, 0), at(half, 0)
-    w = Wall(m, a, b, MATS)
-    w.row(LOW - 0.5, eave, [(half - 0.95, half + 0.95, LOW + 0.9, LOW + 3.9)], 2, 0.5, "door", True)
-    for p, q in ((b, back_b), (back_a, a)):
-        side(m, p, q, 4.6, SMALL, [])
-    peak, deep = (*at(0, near), LOW + 6.6), (*at(0, 0), LOW + 6.6)
-    m.poly([(*a, eave), (*b, eave), peak], STONE)
-    m.poly([(*b, eave), (*back_b, eave), deep, peak], TRIM)
-    m.poly([(*back_a, eave), (*a, eave), peak, deep], TRIM)
-    for k in range(5):
-        m.box(at(0, near + 0.2 + 0.32 * k), (-way[1], way[0]), (1.5, 0.2), LOW - 0.4,
-              LOW + 0.8 - 0.16 * k, TRIM)  # fmt: skip
-
-
 def footprint():
     """The ground that the buildings cover whole."""
     shapes = [Polygon(outline(a, c, r - OUT - 0.1, bow)) for a, c, r, _, _, _, bow, *_ in WINGS]
     shapes += [Polygon(corners(c, a - 0.45, b - 0.45, t)) for c, a, b, t, *_ in HIPS]
     shapes += [Polygon([(a, c), (b, c), (b, d), (a, d)]) for a, b, c, d, *_ in FLATS]
     shapes += [Polygon([(129.7, -271.1), (142, -271.1), (142, -267.1), (129.7, -267.1)])]
+    shapes += [Polygon([*theatre.FOOT, (107.0, -286.0)]), Polygon(theatre.porch_plan())]
     return unary_union([s.buffer(0) for s in shapes])
 
 
@@ -310,9 +287,9 @@ def build(m, p):
     for *row, sure in GABLES:
         with m.inferred(lambda mat, sure=sure: not sure):
             gable(m, *row)
-    for part in (arcade, porch, turret, portal):
+    for part in (arcade, porch, theatre.theatre_doors, theatre.turret, theatre.franklin_porch,
+                 theatre.chimney):  # fmt: skip
         part(m)
     top = (115.3, -276.2)
     turned(m, top, [(0.85, LOW + 13.5), (0.85, LOW + 16.6), (1.0, LOW + 16.7)], TRIM, 8)
     turned(m, top, [(1.0, LOW + 16.7), (0.0, LOW + 18.4)], TILE, 8)
-    m.box((114.6, -264.4), (1.0, 0.0), (0.7, 0.55), LOW + 7.0, LOW + 15.1, STONE)
