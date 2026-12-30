@@ -80,8 +80,8 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `timbers` | Half-timbering from a floor up: `{from: 2, color}` |
 | `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
 | `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
-| `shops` | On flat and on sloping roofs. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
-| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
+| `shops` | On flat and on sloping roofs. An awning's `stripe` is a second colour, in stripes `step` metres wide. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, stripe, step, deep, high}, shutter, closed}` |
+| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to, flutes}`, `flutes` the number of grooves; `{kind: plain, bracket, dentil, corbel, tile, cap, pediment or none, high, deep, color}`, a `pediment` (a curve broken in its middle, over a window) with `at`, `wide`, `gap` and `z`, its top; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
 
 ## One square
 

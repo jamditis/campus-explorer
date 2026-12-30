@@ -665,13 +665,11 @@
  "786603415": {
   "unverified": [
    "top",
-   "trim",
    "roof",
    "window",
-   "panes",
-   "cornices"
+   "panes"
   ],
-  "top": 12.9,
+  "top": 12.7,
   "wall": [
    "brick",
    "#8a4e3f"
@@ -691,23 +689,33 @@
   "shops": [
    {
     "from": 0,
-    "to": 1,
+    "to": 0.76,
     "doors": [
      0.5
     ],
-    "stairs": [
-     0.9
-    ],
     "recess": 0.7,
     "transom": 0.5,
-    "sign": {
-     "color": "#e6dfcb",
-     "high": 0.6
-    },
     "awning": {
      "kind": "slope",
      "color": "#3f7a55",
-     "to": 0.8
+     "stripe": "#efeee6",
+     "step": 0.28,
+     "z": 3.4
+    }
+   },
+   {
+    "from": 0.76,
+    "to": 1,
+    "doors": [],
+    "stairs": [
+     0.5
+    ],
+    "awning": {
+     "kind": "slope",
+     "color": "#3f7a55",
+     "stripe": "#efeee6",
+     "step": 0.28,
+     "z": 3.4
     }
    }
   ],
@@ -736,19 +744,32 @@
   },
   "cornices": [
    {
-    "kind": "cap",
-    "color": "#ddd5c2"
+    "kind": "none"
    }
   ],
   "bands": [
    {
-    "floor": 2,
+    "z": 3.5,
     "color": "#e6dfcb",
-    "high": 0.4
+    "high": 0.6
    }
   ],
   "src": [
    "seen in the street, October 2026"
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0.35
+     ],
+     [
+      1,
+      0.05
+     ]
+    ]
+   }
   ]
  },
  "786603416": {
@@ -3174,20 +3195,36 @@
   ],
   "trim": "#e6dcc4",
   "floors": 1,
-  "parapet": 0.8,
+  "parapet": 0.5,
   "roof": "#55575a",
   "shops": [
    {
-    "from": 0.04,
-    "to": 0.96,
+    "from": 0.05,
+    "to": 0.27,
     "doors": [
-     0.12
+     0.5
     ],
-    "sill": 0.5,
+    "head": 2.45,
     "sign": {
      "color": "#2c2a2c",
-     "high": 0.6,
+     "high": 0.42,
+     "z": 2.95,
      "ink": "#b03a30"
+    }
+   },
+   {
+    "from": 0.27,
+    "to": 0.95,
+    "doors": [],
+    "sill": 0.55,
+    "head": 2.35,
+    "pane": 6,
+    "sign": {
+     "color": "#2c2a2c",
+     "high": 0.42,
+     "z": 2.95,
+     "ink": "#b03a30",
+     "text": "SHOP"
     }
    }
   ],
@@ -3205,22 +3242,34 @@
   },
   "cornices": [
    {
-    "kind": "dentil",
+    "kind": "plain",
     "color": "#e6dcc4",
-    "high": 0.7,
-    "deep": 0.45
+    "high": 0.5,
+    "deep": 0.5
+   },
+   {
+    "kind": "pediment",
+    "at": 0.61,
+    "wide": 4.7,
+    "high": 0.62,
+    "deep": 0.24,
+    "z": 3.0,
+    "color": "#e6dcc4"
    }
   ],
   "pilasters": [
    {
     "at": [
-     0.02,
-     0.98
+     0.03,
+     0.27,
+     0.97
     ],
-    "wide": 0.5,
-    "out": 0.12,
+    "wide": 0.42,
+    "out": 0.14,
+    "flutes": 4,
+    "to": 3.42,
     "wall": [
-     "limestone",
+     "stucco",
      "#e6dcc4"
     ]
    }

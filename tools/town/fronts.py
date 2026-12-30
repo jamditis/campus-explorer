@@ -194,6 +194,9 @@ class Block:
                         v.slab(s - half, s + half, low + q.get("from", 0.0),
                                low + q.get("to", roof - low),
                                q.get("out", 0.12), "wall", under=bool(q.get("from")))  # fmt: skip
+                        if q.get("flutes") and detail:
+                            flutes(v, s, half, low + q.get("from", 0.0),
+                                   low + q.get("to", roof - low), q)  # fmt: skip
         for q in look.get("bays", []):
             t = lo + (hi - lo) * q["at"]
             s, half = t - wall[3] - s0, q.get("wide", 2.6) / 2
@@ -221,7 +224,11 @@ class Block:
                              recolored(w.mats, q.get("colors", {})))  # fmt: skip
                     porches.house_roof(v, a, b, q.get("deep", 0.6), z, "shed", q.get("rise", 0.4))
         for q in look.get("cornices", [{"kind": "plain"}] if name == "front" else []):
-            if here(q) and q["kind"] != "none":
+            if here(q) and q["kind"] == "pediment":
+                s = lo + (hi - lo) * q.get("at", 0.5)
+                if self.seen(s, name, wall) and 0 <= s - wall[3] - s0 <= w.len:
+                    pediment(w, q, s - wall[3] - s0, low + q["z"] if "z" in q else self.top)
+            elif here(q) and q["kind"] != "none":
                 cornice(w, q, low + q["z"] if "z" in q else self.top, detail)
         for q in look.get("parapets", []):
             if here(q):
@@ -283,6 +290,42 @@ def cornice(w, q, top, detail):
             for k in range(n if detail > 1 or kind == "bracket" else 0):
                 s = w.len * (k + 0.5) / n
                 w.slab(s - half, s + half, low, top - high * 0.35, deep * 0.8, "c", back=deep * 0.3)
+
+
+def flutes(w, s, half, z0, z1, q):
+    """The grooves of a pilaster, `flutes` of them, between its foot and its head."""
+    n, out, tone = q["flutes"], q.get("out", 0.12), w.mats["wall"][2]
+    dark = "#" + "".join(f"{int(tone[i : i + 2], 16) * 7 // 10:02x}" for i in (1, 3, 5))
+    w.mats = w.mats | {"groove": paint(dark)}
+    w.slab(s - half - 0.05, s + half + 0.05, z0, z0 + 0.2, out + 0.05, "wall")
+    w.slab(s - half - 0.05, s + half + 0.05, z1 - 0.2, z1, out + 0.05, "wall")
+    for k in range(n):
+        t, wide = s - half + 2 * half * (k + 0.5) / n, half * 0.45 / n
+        w.flat(t - wide, t + wide, z0 + 0.3, z1 - 0.28, "groove", out + 0.006)
+
+
+def pediment(w, q, s, top):
+    """A curved pediment, broken in its middle, round `s` of the wall: `wide`, `high`, `deep`,
+    `gap` (the open share of it) and a moulding under it. `top`: where its curve would close."""
+    half, high, deep = q.get("wide", 3.0) / 2, q.get("high", 0.6), q.get("deep", 0.25)
+    mats = w.mats | {"c": paint(q["color"], q.get("mat")) if "color" in q else w.mats["trim"]}
+    w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
+    thick = min(0.16, high * 0.3)
+    foot, rise = top - high + thick, high - 2 * thick
+    w.slab(s - half, s + half, foot - thick, foot, deep, "c")
+    big = (half * half + rise * rise) / (2 * rise)  # the circle through both ends and the top
+    curve = lambda t: foot + rise - big + math.sqrt(big * big - t * t)  # noqa: E731
+    put, at, n, end = lambda *p: w.m.poly(list(p), mats["c"]), w.at, 6, half * q.get("gap", 0.25)
+    for way in (-1, 1):
+        ts = sorted(way * (end + (half - end) * k / n) for k in range(n + 1))
+        for t, u in zip(ts, ts[1:], strict=False):
+            a, b, y, z = s + t, s + u, curve(t), curve(u)
+            put(at(a, y, deep), at(b, z, deep), at(b, z + thick, deep), at(a, y + thick, deep))
+            put(at(a, y + thick, deep), at(b, z + thick, deep), at(b, z + thick), at(a, y + thick))
+            put(at(a, y), at(b, z), at(b, z, deep), at(a, y, deep))
+        for t, turn in ((ts[0], 1), (ts[-1], -1)):
+            a, y = s + t, curve(t)
+            put(*[at(a, y), at(a, y, deep), at(a, y + thick, deep), at(a, y + thick)][::turn])
 
 
 def gable(w, q, lo, hi, top):
@@ -393,8 +436,10 @@ def band(f, sign, z0, head, z1, pier, detail):
 
 
 def shade(f, q, z0, top, pier):
-    """An awning: 'slope', 'round' (a barrel) or 'box'."""
-    f.mats = f.mats | {"cloth": paint(q.get("color", "#2f4f3a"), "plaster")}
+    """An awning: 'slope', 'round' (a barrel) or 'box'; `stripe`: a second colour, in upright
+    stripes `step` wide, the first at both ends."""
+    cloth = paint(q.get("color", "#2f4f3a"), "plaster")
+    f.mats = f.mats | {"cloth": cloth, "stripe": paint(q.get("stripe", "#ffffff"), "plaster")}
     a, b = (f.len * q.get(k, d) for k, d in (("from", 0), ("to", 1)))
     a, b = max(a, pier * 0.5), min(b, f.len - pier * 0.5)
     deep, high = q.get("deep", 1.1), q.get("high", 0.9)
@@ -404,10 +449,13 @@ def shade(f, q, z0, top, pier):
             "box": [(0, top), (deep, top), (deep, top - high)],
             "round": [(deep * math.sin(t), top - high * (1 - math.cos(t)))
                       for t in (math.pi / 2 * k / 4 for k in range(5))]}[kind]  # fmt: skip
+    n = 2 * max(1, round((b - a) / q.get("step", 0.3) / 2)) + 1 if "stripe" in q else 1
     for (o0, za), (o1, zb) in zip(line, line[1:], strict=False):
-        p = [f.at(a, zb, o1), f.at(b, zb, o1), f.at(b, za, o0), f.at(a, za, o0)]
-        f.m.poly(p, f.mats["cloth"])
-        f.m.poly(p[::-1], f.mats["cloth"])
+        for k in range(n):
+            c, d = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+            p = [f.at(c, zb, o1), f.at(d, zb, o1), f.at(d, za, o0), f.at(c, za, o0)]
+            f.m.poly(p, f.mats["stripe" if k % 2 else "cloth"])
+            f.m.poly(p[::-1], f.mats["stripe" if k % 2 else "cloth"])
     for s, way in ((a, 1), (b, -1)):
         end = [f.at(s, z, o) for o, z in line] + [f.at(s, line[-1][1], 0)]
         for ring in (end, end[::-1]):

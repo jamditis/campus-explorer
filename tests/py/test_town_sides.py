@@ -240,6 +240,30 @@ class Fronts(unittest.TestCase):
         roof = points(m, ("shingle", "roof_7a2f28", "#7a2f28"))
         self.assertTrue(roof and all(13.9 < p[2] < 14.5 for p in roof))
 
+    def test_an_awning_with_a_stripe_has_two_colours(self):
+        awning = {"color": "#00aa00", "stripe": "#eeeeee", "step": 0.5}
+        m, _ = shop({"floors": 2, "shops": [{"awning": awning}]})
+        green, white = (points(m, looks.paint(c, "plaster")) for c in ("#00aa00", "#eeeeee"))
+        self.assertGreater(len({round(p[0], 2) for p in white}), 12)
+        self.assertLess(min(p[0] for p in green), min(p[0] for p in white))
+
+    def test_a_pediment_is_a_curve_broken_in_its_middle(self):
+        q = {"kind": "pediment", "at": 0.6, "wide": 4, "high": 0.8, "z": 4, "color": "#eeddcc"}
+        m, _ = shop({"floors": 2, "cornices": [q]})
+        p = points(m, looks.paint("#eeddcc"))
+        self.assertAlmostEqual(min(x for x, _, _ in p), 4)
+        self.assertAlmostEqual(max(x for x, _, _ in p), 8)
+        high = [(x, z) for x, _, z in p if z > 13.4]
+        self.assertTrue(high and all(abs(x - 6) > 0.4 and z < 14.01 for x, z in high))
+        self.assertTrue(min(x for x, _ in high) < 6 < max(x for x, _ in high))
+
+    def test_the_grooves_of_a_pilaster_lie_within_it(self):
+        q = {"at": [0.5], "wide": 0.6, "flutes": 4, "wall": ["stucco", "#c8c8c8"]}
+        m, _ = shop({"floors": 2, "pilasters": [q]})
+        x = {round(p[0], 3) for p in points(m, looks.paint("#8c8c8c"))}
+        self.assertEqual(len(x), 8)
+        self.assertTrue(all(4.7 < v < 5.3 for v in x))
+
     def test_a_window_on_a_corner_of_the_wall_moves_beside_it(self):
         ring = [(0, 0), (5, 0), (5, -2), (10, -2), (10, 20), (0, 20), (0, 0)]
         look = {"floors": 1, "windows": {"front": {"1": [[0.49, "sash"], [0.8, "sash"]]}}}
