@@ -13,7 +13,6 @@ photographs (2010, 2023) and the slanting walk of the 2020 aerial.
 
 import math
 
-import fittings
 import garden
 import grounds
 import seibertquad
@@ -184,13 +183,50 @@ def end(m, k, doors=()):
     return w
 
 
+def strip(w, ends, out, tall, half=0.012):
+    """A thin iron plate between two places (s, z), `tall` metres high, closed on both faces."""
+    (s0, z0), (s1, z1) = ends
+    for o in (out - half, out + half):
+        q = [w.at(s0, z0, o), w.at(s1, z1, o), w.at(s1, z1 + tall, o), w.at(s0, z0 + tall, o)]
+        w.m.poly(q if (o > out) == (s1 > s0) else q[::-1], IRON)
+
+
+def escape(w):
+    """The fire escape: a landing at each storey, rails, stairs that turn back at each landing, a
+    ladder drawn up out of reach. Every bar is closed: one looks through it from all sides."""
+    half, deep, mid = 3.2, 1.25, w.len / 2
+    u, a, b = w.u, mid - half, mid + half
+
+    def bar(s0, s1, o0, o1, z0, z1):
+        w.m.box(w.at((s0 + s1) / 2, 0, (o0 + o1) / 2)[:2], u, ((s1 - s0) / 2, (o1 - o0) / 2),
+                z0, z1, IRON, True)  # fmt: skip
+
+    heights = [z[0] + 0.45 for z in STOREYS]
+    for k, z in enumerate(heights):
+        bar(a, b, 0, deep, z, z + 0.07)
+        for h in (0.5, 0.95):
+            bar(a, b, deep - 0.04, deep, z + h, z + h + 0.04)
+            for t in (a, b - 0.04):
+                bar(t, t + 0.04, 0, deep - 0.04, z + h, z + h + 0.04)
+        for i in range(17):
+            t = a + (b - a - 0.03) * i / 16
+            bar(t, t + 0.03, deep - 0.035, deep - 0.005, z + 0.07, z + 0.95)
+        if k:
+            s0, s1 = (b - 0.3, a + 0.9) if k % 2 else (a + 0.3, b - 0.9)
+            low = heights[k - 1] + 0.07
+            for o in (0.45 * deep, 0.86 * deep):
+                strip(w, ((s0, low), (s1, z)), o, 0.18)
+            for i in range(1, 10):
+                s, y = s0 + (s1 - s0) * i / 10, low + (z - low) * i / 10 + 0.08
+                bar(s - 0.1, s + 0.1, 0.45 * deep + 0.012, 0.86 * deep - 0.012, y, y + 0.03)
+    for t in (a + 0.3, a + 0.7):
+        bar(t, t + 0.04, deep - 0.14, deep - 0.1, max(LOW + 2.4, heights[0] - 2.4), heights[0])
+
+
 def north(m):
     """The end toward Liberty Street with its iron fire escape and the name on a white board."""
     w = end(m, 3)
-    on = lambda *_: (w, w.len / 2)  # noqa: E731
-    on.mesh = m
-    fittings.escape({"wide": 6.4, "deep": 1.25, "floors": [1, 2, 3]}, "", on, LOW,
-                    [z[0] - LOW for z in STOREYS], TOP, 2)  # fmt: skip
+    escape(w)
     w.slab(1.0, 2.9, 45.02, 45.38, 0.05, "sign")
     write(w, "SEIBERT HALL", 0.17, 1.95, 45.12, "iron", 0.055)
     for s in (1.25, 2.1):
