@@ -665,7 +665,8 @@ class Streets:
     def small_signs(self):
         n = 0
         for c in self.curbs:
-            for s in along(c, 44.0, 3.0, 2.0):
+            known = c.street["name"] in getattr(self.look, "OWN_SIGNS", ())
+            for s in along(c, 44.0, 3.0, 2.0) if not known else ():
                 q, t = c.at(s, 0.6)
                 kind = "sign_no_parking" if dice("sign", *q) < 0.6 else "sign_parking"
                 if self.beside(q) and not self.drive(c, s, 0.6):

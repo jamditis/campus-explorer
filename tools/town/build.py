@@ -665,6 +665,8 @@ def main(folder, out, window=None):
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     if street:
         props.species(p.d, street.MIX)
+        if hasattr(p.own, "grown"):  # trees whose kind somebody saw
+            p.own.grown(p.d)
         p.props = props.Props(p)
         p.props.ready(p.laid["road"], holes)
     n = mesh_math.Mesh.triangles(m)
