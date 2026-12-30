@@ -3,8 +3,11 @@ and Madame Cooke's school: number 98 with its oriel over a low front with an arc
 with their gables to the street behind closed porches.
 
 Walls, eaves, ridges and porch roofs are from the 2023 scan. The fronts are after two photographs
-of the Town Green in the district's National Register nomination (1977). UNVERIFIED: today's paint,
-the windows of the sides and backs, and the plants.
+of the Town Green in the district's National Register nomination (1977). Of numbers 98 and 102 as
+seen in the street, October 2026: the colours, the round hood on posts over the door of 98 and its
+shutters; the red shingles, the brick front with its band of windows, sign and awning, the paired
+window and the cross-piece in the gable, the picket fence of 102. UNVERIFIED: the paint of 106, the
+windows of the sides and backs, the words of the sign, the sizes of what was seen, and the plants.
 """
 
 import math
@@ -22,8 +25,15 @@ ROOF = ("shingle", "roof_5f5e60", "#5f5e60")
 DOOR = ("wood", "door_4b2e2a", "#4b2e2a")
 BASE = {"case": WHITE, "sash": WHITE, "glass": GLASS, "shutter": BLACK, "slat": SLAT, "door": DOOR,
         "stone": STONE, "roof": ROOF}  # fmt: skip
-TAN = {**BASE, "wall": material("siding", "#7d7d7a")}  # dark grey in a photograph of 2024
-GREEN = {**BASE, "wall": material("siding", "#b3baa9")}
+DARK = ("shingle", "roof_4d4e51", "#4d4e51")
+TAN = {**BASE, "wall": material("siding", "#a59c8d"), "roof": DARK,
+       "shutter": ("wood", "door_6f675e", "#6f675e"),
+       "slat": ("wood", "door_5d564e", "#5d564e")}  # fmt: skip
+RED = {**BASE, "wall": material("shingles", "#8c5048"), "shutter": WHITE, "slat": WHITE,
+       "sign": ("wood", "trim_ddd8c8", "#ddd8c8"),
+       "cloth": ("wood", "door_6e2529", "#6e2529")}  # fmt: skip
+BRICK = {**RED, "wall": material("brick", "#93493c")}
+PALE_STEP = ("concrete", "trim_c9c4b8", "#c9c4b8")
 CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
 # low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind
 TWO = {SAGE: (41.34, (-1.0, 7.5, -1.3, 20.3), (-0.4, 7.2, -3.6, 3.75)),
@@ -106,7 +116,7 @@ def oriel(f, z):
     ring = [(e, n, z(7.32)) for e, n in pts]
     f.face([(pts[0][0] - 0.1, pts[0][1], z(7.3)), (pts[1][0] - 0.05, 0.0, z(7.3)),
             (pts[2][0] + 0.05, 0.0, z(7.3)), (pts[3][0] + 0.1, pts[3][1], z(7.3))],
-           ROOF)  # fmt: skip
+           DARK)  # fmt: skip
     f.face([(e, n, h - 2.62) for e, n, h in ring], WHITE, (0, 0, -1))
 
 
@@ -117,10 +127,11 @@ def number98(m, ground):
     pierced(w, z(4.0), z(7.4), [(7.7, 8.8, z(5.1), z(6.85)), (10.0, 11.1, z(5.1), z(6.85))])
     for s in (8.25, 10.55):
         cased(w, (s - 0.55, s + 0.55, z(5.1), z(6.85)), (3, 4))
+        shutters(w, (s - 0.55, s + 0.55, z(5.1), z(6.85)), 0.38, 0.1)
     boards(w, z(4.4), z(7.3))
     oriel(f, z)
     top = z(4.15)
-    lows = ((0, 0.0, 3.6, 0.0, (1.0, 2.5)), (3.6, -1.5, 10.2, -1.5, (0.9, 5.4)),
+    lows = ((0, 0.0, 3.6, 0.0, (1.8,)), (3.6, -1.5, 10.2, -1.5, (0.9, 5.4)),
             (10.2, 0.0, 12.4, 0.0, (1.1,)))  # fmt: skip
     for a, n0, b, n1, mids in lows:
         p = wall(f, (a, n0), (b, n1), TAN)
@@ -129,15 +140,11 @@ def number98(m, ground):
         pierced(p, z(-0.4), top, [*holes, *([(2.8, 3.8, z(0.75), z(2.85))] if enter else [])])
         for h in holes:
             cased(p, h, (3, 4), wide=0.09)
+            shutters(p, h, 0.36, 0.1)
         boards(p, z(-0.4), top - 0.1)
         p.slab(0, p.len, top - 0.3, top, 0.08, "case")
         if enter:
             door(p, 3.3, z(0.75))
-            turns = [math.pi * k / 10 for k in range(11)]  # the round head over the door
-            for r, out, mat in ((0.72, 0.05, "case"), (0.46, 0.07, "glass")):
-                fan = [p.at(3.3 + r * math.cos(t), z(3.0) + r * 0.9 * math.sin(t), out)
-                       for t in turns]  # fmt: skip
-                p.m.poly(fan, p.mats[mat])
             for s in (2.62, 3.86):
                 p.slab(s, s + 0.14, z(0.75), z(3.0), 0.06, "case")
     for a, b in (((3.6, 0.0), (3.6, -1.5)), ((10.2, -1.5), (10.2, 0.0))):
@@ -147,11 +154,13 @@ def number98(m, ground):
     lean = ((-0.25, 3.45, -0.3), (3.45, 10.35, -1.8), (10.35, 12.65, -0.3))
     for a, b, n in lean:  # the low roof over the front
         f.solid(a, b, n, 0.7, top, top + 0.16, WHITE, True)
-        f.face([(a, n, top + 0.17), (b, n, top + 0.17), (b, 0.7, z(4.85)), (a, 0.7, z(4.85))], ROOF,
+        f.face([(a, n, top + 0.17), (b, n, top + 0.17), (b, 0.7, z(4.85)), (a, 0.7, z(4.85))], DARK,
                (0, -1, 2))  # fmt: skip
     for e, n, way in ((3.45, -1.8, -1), (10.35, -1.8, 1), (-0.25, -0.3, -1), (12.65, -0.3, 1)):
         f.face([(e, n, top + 0.16), (e, 0.7, top + 0.16), (e, 0.7, z(4.85))], WHITE, (way, 0, 0))
-    steps(f, 6.9, 0.8, 1.5, z(0.75), ground, 4)
+    hood(f, 6.9, -1.5, z)
+    f.solid(6.0, 7.8, -2.6, -1.5, z(-0.5), z(0.75), PALE_STEP, True)
+    steps(f, 6.9, 0.85, 2.6, z(0.75), ground, 4, mat=PALE_STEP)
     cuts, sizes = [z(-0.4), z(4.2), z(7.4)], ((0.42, z(1.35), z(3.1)), (0.42, z(5.1), z(6.85)))
     with m.inferred():
         plain(f, (12.4, 0.7), (12.4, 14.6), cuts, sizes, TAN)
@@ -171,17 +180,34 @@ def number98(m, ground):
         for a, b in (((-4.4, 2.0), (0, 2.0)), ((-4.4, 7.8), (-4.4, 2.0)), ((0, 7.8), (-4.4, 7.8))):
             plain(f, a, b, [z(-0.4), z(3.5)], ((0.6, z(1.2), z(2.9)),), TAN, 2.2)
         gable(f, (-4.4, 7.8), (-4.4, 2.0), z(3.5), z(4.4), TAN)
-        gabled(f, (-4.4, 0.0, 2.0, 7.8), 0.25, z(3.5), z(4.4), ROOF, WHITE, "e", 0.16)
+        gabled(f, (-4.4, 0.0, 2.0, 7.8), 0.25, z(3.5), z(4.4), DARK, WHITE, "e", 0.16)
     # one ridge along the street, a gable of the same height toward it at the north end
     ends = (((12.4, 0.7), (12.4, 14.6), z(10.4)), ((0, 14.6), (0, 0.7), z(10.4)))
     for a, b, peak in ends:
         gable(f, a, b, z(7.4), peak, TAN, hole=(6.45, 7.45, z(8.0), z(9.4)))
-    gabled(f, (0, 12.4, 0.7, 14.6), 0.35, z(7.45), z(10.45), ROOF, WHITE, "e", 0.18, 0.25)
+    gabled(f, (0, 12.4, 0.7, 14.6), 0.35, z(7.45), z(10.45), DARK, WHITE, "e", 0.18, 0.25)
     cross(f, 9.6, 2.75, 0.62, z(7.42), z(10.3), 7.6, TAN)
     chimney(f, 5.2, 8.0, z(9.4), z(11.0), (0.4, 0.55))
     with m.inferred():
         bushes(f, ground, ((0.8, -0.7, 0.6, 1.1), (2.6, -0.8, 0.55, 1.0), (4.4, -2.2, 0.5, 0.9),
                            (9.2, -2.2, 0.6, 1.1), (11.5, -0.8, 0.7, 1.3)))  # fmt: skip
+
+
+def hood(f, mid, n, z, half=0.95, deep=1.1, rise=0.72):
+    """The small porch over the door: a half-round white roof on two posts."""
+    a, foot, count = n - deep, z(3.0), 14
+    for e in (mid - half + 0.1, mid + half - 0.1):
+        f.solid(e - 0.07, e + 0.07, a + 0.03, a + 0.17, z(0.75), foot - 0.1, WHITE)
+    turns = [math.pi * k / count for k in range(count + 1)]
+    line = [(mid + (half + 0.08) * math.cos(t), foot + rise * math.sin(t)) for t in turns]
+    inner = [(mid + (half - 0.14) * math.cos(t), foot - 0.1 + (rise - 0.12) * math.sin(t))
+             for t in turns]  # fmt: skip
+    for (e, h), (g, k), (p, q), (r, s) in zip(line, line[1:], inner, inner[1:], strict=False):
+        f.face([(e, a, h), (g, a, k), (g, n, k), (e, n, h)], WHITE, (e - mid, 0, 1))
+        f.face([(p, a, q), (r, a, s), (r, n, s), (p, n, q)], WHITE, (mid - p, 0, -1))
+        f.face([(e, a, h), (g, a, k), (r, a, s), (p, a, q)], WHITE, (0, -1, 0))
+    for e0, e1 in ((mid - half - 0.08, mid - half + 0.14), (mid + half - 0.14, mid + half + 0.08)):
+        f.solid(e0, e1, a, n, foot - 0.12, foot + 0.02, WHITE, True)
 
 
 def cross(f, mid, half, n, foot, peak, back, mats):
@@ -193,7 +219,7 @@ def cross(f, mid, half, n, foot, peak, back, mats):
     for way in (-1, 1):
         e, h = mid + way * (half + over), foot - slope * over
         f.face([(e, n - over, h + 0.06), (mid, n - over, peak + 0.06), (mid, back, peak + 0.06),
-                (e, n + 0.4, h + 0.06)], ROOF, (way, 0, 1))  # fmt: skip
+                (e, n + 0.4, h + 0.06)], DARK, (way, 0, 1))  # fmt: skip
         f.face([(e, n - over, h - 0.14), (mid, n - over, peak - 0.14), (mid, n - over, peak + 0.06),
                 (e, n - over, h + 0.06)], WHITE, (0, -1, 0))  # fmt: skip
         f.face([(e, n - over, h - 0.14), (mid, n - over, peak - 0.14), (mid, n, peak - 0.14),
@@ -224,10 +250,21 @@ def gabled_house(m, ground, key, mats):
         if not high:
             shutters(w, h, 0.38, 0.1)
     boards(w, z(-0.4), eave - 0.1)
-    hole = (wide / 2 - 0.45, wide / 2 + 0.45, eave + 0.45, eave + 1.75)
-    cased(gable(f, (e0, n0), (e1, n0), eave, peak, mats, hole=hole), hole, (2, 2))
+    if key == SAGE:
+        hole = (wide / 2 - 0.8, wide / 2 + 0.8, eave + 0.3, eave + 1.42)
+        cased(gable(f, (e0, n0), (e1, n0), eave, peak, mats, hole=hole), hole, (1, 2), pair=True)
+        half, h = (wide / 2 + 0.35) * 0.32, eave + (peak - eave) * 0.68
+        f.solid(e0 + wide / 2 - half, e0 + wide / 2 + half, n0 - 0.33, n0 - 0.23, h, h + 0.16,
+                WHITE, True)  # fmt: skip
+        f.solid(e0 + wide / 2 - 0.07, e0 + wide / 2 + 0.07, n0 - 0.33, n0 - 0.23, h, peak - 0.1,
+                WHITE, True)  # fmt: skip
+    else:
+        hole = (wide / 2 - 0.45, wide / 2 + 0.45, eave + 0.45, eave + 1.75)
+        cased(gable(f, (e0, n0), (e1, n0), eave, peak, mats, hole=hole), hole, (2, 2))
     gabled(f, (e0, e1, n0, n1), 0.35, eave, peak + 0.05, ROOF, WHITE, "n", 0.18, 0.3)
-    porch(f, z, mats, key, n0)
+    porch(f, z, BRICK if key == SAGE else mats, key, n0)
+    if key == SAGE:
+        shopfront(f, z, ground)
     mid = p0 + (6.3 if key == SAGE else 1.1)
     steps(f, mid, 0.75, -edge, z(0.75), ground, 4)
     cuts, sizes = [z(-0.4), z(4.2), eave], ((0.42, z(1.35), z(3.1)), (0.42, z(5.0), z(6.75)))
@@ -250,6 +287,44 @@ def gabled_house(m, ground, key, mats):
         if key == PALE:
             spots = ((p0 + 2.8, 0.55, 1.0), (p0 + 4.4, 0.6, 1.1), (p0 + 6.0, 0.5, 0.9))
         bushes(f, ground, [(e, edge - 0.75, r, h) for e, r, h in spots])
+
+
+def shopfront(f, z, ground):
+    """Number 102: the pale sign over the band of windows, the awning over the door, the fence."""
+    p0, p1, edge, _ = TWO[SAGE][2]
+    w = wall(f, (p0, edge), (p1, edge), BRICK)
+    w.slab(0.35, 5.5, z(3.12), z(3.6), 0.08, "sign")
+    a, b, top, low, out = 5.62, 6.98, z(3.55), z(3.0), 0.95
+    at, put = w.at, lambda *q: [w.m.poly(list(r), w.mats["cloth"]) for r in (q, q[::-1])]
+    put(at(a, low, out), at(b, low, out), at(b, top, 0.02), at(a, top, 0.02))
+    put(at(a, low - 0.2, out), at(b, low - 0.2, out), at(b, low, out), at(a, low, out))
+    for s in (a, b):
+        put(at(s, low, 0.02), at(s, low, out), at(s, top, 0.02))
+    line = -7.35
+    for a, b in ((-0.9, 5.0), (6.8, 7.8)):
+        pickets(f, (a, line), (b, line), ground)
+    for e in (-0.9, 7.8):
+        pickets(f, (e, line), (e, edge - 0.1), ground)
+
+
+def pickets(f, a, b, ground, high=1.0):
+    """A white picket fence from a to b."""
+    long = math.dist(a, b)
+    u = ((b[0] - a[0]) / long, (b[1] - a[1]) / long)
+    along = tuple(q - p for p, q in zip(f.at(0, 0)[:2], f.at(*u)[:2], strict=True))
+    spot = lambda s: f.at(a[0] + u[0] * s, a[1] + u[1] * s)[:2]  # noqa: E731
+    n, posts = round(long / 0.16), max(1, round(long / 2.2))
+    for k in range(posts):
+        c = spot(long * (k + 0.5) / posts)
+        for h in (0.2, 0.7):
+            f.m.box(c, along, (long / posts / 2, 0.02), ground(*c) + h, ground(*c) + h + 0.07,
+                    WHITE, bottom=True)  # fmt: skip
+    for k in range(posts + 1):
+        c = spot(long * k / posts)
+        f.m.box(c, along, (0.05, 0.05), ground(*c) - 0.2, ground(*c) + high + 0.08, WHITE)
+    for k in range(1, n):
+        c = spot(long * k / n)
+        f.m.box(c, along, (0.04, 0.012), ground(*c) + 0.06, ground(*c) + high - 0.04, WHITE)
 
 
 def porch(f, z, mats, key, n0):
@@ -298,5 +373,5 @@ def porch(f, z, mats, key, n0):
 
 def build(m, p):
     number98(m, p.z)
-    gabled_house(m, p.z, SAGE, GREEN)
+    gabled_house(m, p.z, SAGE, RED)
     gabled_house(m, p.z, PALE, CREAM)

@@ -75,13 +75,13 @@ def hood(w, s, floor):
         column(w, q, deep - 0.15, floor, top)
         w.slab(q - 0.09, q + 0.09, floor, top, 0.07, "trim")
         w.slab(q - 0.13, q + 0.13, top, top + 0.2, deep, "trim")
-        for z in (0.12, 0.82):  # the iron rail at its side
+        for z in (0.12, 0.82):  # the white rail at its side
             w.slab(
-                q - 0.015, q + 0.015, floor + z, floor + z + 0.03, deep - 0.25, "iron", back=0.05
+                q - 0.015, q + 0.015, floor + z, floor + z + 0.03, deep - 0.25, "trim", back=0.05
             )
         for k in range(1, 9):
             o = 0.05 + (deep - 0.3) * k / 9
-            w.slab(q - 0.008, q + 0.008, floor + 0.12, floor + 0.82, o + 0.016, "iron", back=o)
+            w.slab(q - 0.008, q + 0.008, floor + 0.12, floor + 0.82, o + 0.016, "trim", back=o)
     z = top + 0.2
     out, inn = arc(s, z, half + 0.12, 0.78), arc(s, z, half - 0.26, 0.56)
     band(w, out, inn, deep + 0.06, "trim")

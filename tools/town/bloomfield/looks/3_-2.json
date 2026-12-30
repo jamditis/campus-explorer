@@ -1,6 +1,15 @@
 {
  "s559_-308": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "door",
+   "chimneys",
+   "parts",
+   "porches",
+   "windows"
+  ],
   "front": "s",
   "wall": [
    "siding",
@@ -8,7 +17,7 @@
   ],
   "trim": "#ebe8df",
   "door": "#4b3026",
-  "roof": "#8f8d8c",
+  "roof": "#889088",
   "chimneys": [],
   "parts": [
    [
@@ -54,7 +63,10 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s540_-277": {
   "unverified": true,

@@ -260,7 +260,7 @@
    "siding",
    "#d8d2d5"
   ],
-  "roof": "#6b5d54",
+  "roof": "#636262",
   "trim": "#f4f2ee",
   "garage": "#e2dfd6",
   "windows": {
@@ -295,15 +295,25 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
-  "front": "n"
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches",
+   "front"
+  ],
+  "front": "n",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s143_487": {
   "wall": [
    "siding",
    "#c9ced0"
   ],
-  "roof": "#54595c",
+  "roof": "#525658",
   "trim": "#e9e6dd",
   "garage": "#e2dfd6",
   "windows": {
@@ -338,7 +348,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s149_502": {
   "front": "n",
@@ -373,7 +392,7 @@
   ],
   "wall": [
    "siding",
-   "#aeaab8"
+   "#aaa8b0"
   ],
   "trim": "#f1f0ec",
   "roof": "#4a4c52",
@@ -463,7 +482,7 @@
     8.0,
     "shed_w",
     6.1,
-    0.43
+    0.4185
    ],
    [
     13.0,
@@ -492,21 +511,25 @@
    "front": {
     "1": [
      [
-      0.17,
-      "sash"
+      0.2,
+      "sash",
+      {
+       "w": 0.95
+      }
      ],
      [
       0.5,
       "double",
       {
-       "light": 0.5
+       "light": 0.5,
+       "w": 1.5
       }
      ],
      [
-      0.82,
+      0.78,
       "picture",
       {
-       "w": 1.95
+       "w": 1.6
       }
      ]
     ]
@@ -1690,7 +1713,7 @@
   "trim": "#eeece6",
   "frame": "#c9c8c2",
   "roof": "#b9bcbf",
-  "door": "#66503f",
+  "door": "#4b4138",
   "panes": [
    1,
    1,
@@ -1917,7 +1940,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -1934,7 +1957,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -1951,7 +1974,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -1968,7 +1991,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -1985,7 +2008,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -2002,7 +2025,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -2019,7 +2042,7 @@
       {
        "w": 1.5,
        "h": 1.35,
-       "mat": "door"
+       "mat": "pier"
       }
      ],
      [
@@ -2168,8 +2191,7 @@
    "right",
    "porches",
    "fences",
-   "base_high",
-   "door"
+   "base_high"
   ],
   "sill": "#8a4534",
   "src": [
@@ -2207,6 +2229,10 @@
      "#efece4"
     ]
    }
+  ],
+  "pier": [
+   "metal",
+   "#66503f"
   ]
  },
  "1316392823": {

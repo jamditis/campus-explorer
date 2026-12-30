@@ -5,7 +5,7 @@
    "trim",
    "windows",
    "porches",
-   "the middle dormer"
+   "the small roof unit left of the white box"
   ],
   "name": "IHOP",
   "wall": [
@@ -166,6 +166,7 @@
    "https://www.mapillary.com/app/?pKey=280786640277112",
    "https://www.mapillary.com/app/?pKey=527361604960625"
   ],
-  "roofing": "ribbed"
+  "roofing": "ribbed",
+  "dormers": []
  }
 }

@@ -766,8 +766,8 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.295,
-    "wide": 7,
+    "at": 0.25,
+    "wide": 6.0,
     "deep": 2.2,
     "roof": "shed",
     "posts": "round",
@@ -805,6 +805,7 @@
   "unverified": [
    "door",
    "base",
+   "windows.front.1",
    "windows.right",
    "windows.left"
   ]
@@ -829,13 +830,22 @@
     0.85
    ],
    [
-    1,
+    0.4,
+    6.2,
+    8,
+    13,
+    "shed_e",
+    6.9,
+    0.61
+   ],
+   [
+    6.2,
     12,
     8,
     13,
-    "ridge_y",
+    "shed_w",
     6.9,
-    0.62
+    0.61
    ],
    [
     12,
@@ -968,7 +978,8 @@
    "base",
    "windows.front.2",
    "windows.right",
-   "windows.left"
+   "windows.left",
+   "porches"
   ]
  },
  "1238387536": {
@@ -1582,19 +1593,19 @@
     ],
     "2": [
      [
-      0.875,
+      0.8,
       "sash"
      ],
      [
-      0.636,
+      0.61,
       "sash"
      ],
      [
-      0.387,
+      0.41,
       "sash"
      ],
      [
-      0.148,
+      0.22,
       "sash"
      ]
     ]
@@ -1765,22 +1776,20 @@
    "https://dodecahedron-coconut-apk8.squarespace.com/history",
    "seen in the street, October 2026"
   ],
-  "shutters": "#2f343a",
   "wings": true,
   "rail": "#26282a",
   "chimneys": [
    [
     8.2,
     8.0,
-    11.0
+    10.7
    ]
   ],
   "unverified": [
    "windows.front.2",
    "windows.right",
    "windows.left",
-   "base",
-   "shutters"
+   "base"
   ]
  },
  "1289132285": {
@@ -3091,7 +3100,8 @@
    "door",
    "windows",
    "panes",
-   "chimneys"
+   "chimneys",
+   "porches"
   ]
  },
  "1289132289": {
@@ -3123,14 +3133,14 @@
     10.9,
     14.8,
     "flat",
-    4.6,
+    5.0,
     0
    ]
   ],
   "chimneys": [
    [
     5.6,
-    11.2,
+    10.0,
     7.3
    ]
   ],
@@ -3779,7 +3789,16 @@
   "trim": "#e8e5dc"
  },
  "1289132295": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim"
+  ],
   "front": "e",
   "windows": {
    "front": {
@@ -3816,10 +3835,24 @@
    "#a3aaa2"
   ],
   "garage": "#c4bfb2",
-  "trim": "#e8e5dc"
+  "trim": "#e8e5dc",
+  "roof": "#857969",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289132292": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim",
+   "parts"
+  ],
   "front": "e",
   "windows": {
    "front": {
@@ -3857,10 +3890,23 @@
     2.5,
     0.55
    ]
+  ],
+  "roof": "#818683",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "1289132293": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim"
+  ],
   "front": "sw",
   "windows": {
    "front": {
@@ -3897,10 +3943,23 @@
    "#cfcbbe"
   ],
   "garage": "#c4bfb2",
-  "trim": "#e8e5dc"
+  "trim": "#e8e5dc",
+  "roof": "#5f5c5b",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s222_-334": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim"
+  ],
   "front": "n",
   "windows": {
    "front": {
@@ -3930,10 +3989,24 @@
    "#d9d7cf"
   ],
   "garage": "#c4bfb2",
-  "trim": "#e8e5dc"
+  "trim": "#e8e5dc",
+  "roof": "#606162",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s241_-332": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim",
+   "parts"
+  ],
   "front": "n",
   "windows": {
    "front": {
@@ -3981,10 +4054,24 @@
     2.55,
     0.4
    ]
+  ],
+  "roof": "#555959",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s316_-388": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim",
+   "parts"
+  ],
   "front": "n",
   "windows": {
    "front": {
@@ -4022,10 +4109,23 @@
     2.6,
     0.32
    ]
+  ],
+  "roof": "#746b61",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "1289132291": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "wall",
+   "garage",
+   "trim"
+  ],
   "front": "e",
   "windows": {
    "front": {
@@ -4061,7 +4161,10 @@
   ],
   "garage": "#c4bfb2",
   "trim": "#e8e5dc",
-  "roof": "#a3a0a2"
+  "roof": "#949990",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s175_-400": {
   "front": "s",
@@ -5099,7 +5202,8 @@
        "w": 1.9,
        "h": 2.35,
        "light": 0.7,
-       "head": "pediment"
+       "head": "pediment",
+       "surround": "#eceae3"
       }
      ],
      [
@@ -5430,74 +5534,6 @@
      ]
     ]
    },
-   "left": {
-    "1": [
-     [
-      0.07,
-      "sash"
-     ],
-     [
-      0.16,
-      "sash"
-     ],
-     [
-      0.25,
-      "arch",
-      {
-       "w": 1.5,
-       "h": 2.75,
-       "sill": 0.05,
-       "head": "stone",
-       "panes": [
-        2,
-        3,
-        2,
-        3
-       ]
-      }
-     ],
-     [
-      0.34,
-      "sash"
-     ],
-     [
-      0.45,
-      "sash"
-     ],
-     [
-      0.55,
-      "sash"
-     ],
-     [
-      0.66,
-      "sash"
-     ],
-     [
-      0.75,
-      "arch",
-      {
-       "w": 1.5,
-       "h": 2.75,
-       "sill": 0.05,
-       "head": "stone",
-       "panes": [
-        2,
-        3,
-        2,
-        3
-       ]
-      }
-     ],
-     [
-      0.84,
-      "sash"
-     ],
-     [
-      0.93,
-      "sash"
-     ]
-    ]
-   },
    "right": {
     "1": [
      [
@@ -5510,18 +5546,13 @@
      ],
      [
       0.25,
-      "arch",
+      "door",
       {
-       "w": 1.5,
-       "h": 2.75,
-       "sill": 0.05,
-       "head": "stone",
-       "panes": [
-        2,
-        3,
-        2,
-        3
-       ]
+       "w": 1.1,
+       "h": 2.25,
+       "light": 0.6,
+       "surround": "#eceae3",
+       "head": "pediment"
       }
      ],
      [
@@ -5542,18 +5573,13 @@
      ],
      [
       0.75,
-      "arch",
+      "door",
       {
-       "w": 1.5,
-       "h": 2.75,
-       "sill": 0.05,
-       "head": "stone",
-       "panes": [
-        2,
-        3,
-        2,
-        3
-       ]
+       "w": 1.1,
+       "h": 2.25,
+       "light": 0.6,
+       "surround": "#eceae3",
+       "head": "pediment"
       }
      ],
      [
@@ -5596,9 +5622,9 @@
     "color": "#202224"
    }
   ],
+  "casing": "#2b2c2e",
   "unverified": [
    "escapes",
-   "windows.left",
    "windows.right"
   ]
  },

@@ -231,13 +231,14 @@
    "roof",
    "shops",
    "panes",
-   "the door itself (only its frame was seen)"
+   "the door itself (only its frame was seen)",
+   "whether the window groups stand out"
   ],
   "wall": [
    "brick",
    "#b39a72"
   ],
-  "trim": "#4f7060",
+  "trim": "#c9c0ac",
   "floors": 3,
   "base_high": 4.0,
   "heads": "stone",
@@ -290,7 +291,26 @@
   "windows": {
    "front": {
     "1": [],
-    "+": []
+    "+": [
+     [
+      0.27,
+      "triple",
+      {
+       "w": 3.2,
+       "h": 1.9,
+       "sill": 0.7
+      }
+     ],
+     [
+      0.73,
+      "triple",
+      {
+       "w": 3.2,
+       "h": 1.9,
+       "sill": 0.7
+      }
+     ]
+    ]
    },
    "right": {
     "1": [],
@@ -349,42 +369,9 @@
     "#e8e6df"
    ]
   },
-  "bays": [
-   {
-    "side": "front",
-    "at": 0.27,
-    "wide": 3.0,
-    "deep": 0.85,
-    "floors": [
-     2,
-     3
-    ],
-    "shape": "canted",
-    "roof": "flat",
-    "wall": [
-     "boards",
-     "#5a7466"
-    ]
-   },
-   {
-    "side": "front",
-    "at": 0.73,
-    "wide": 3.0,
-    "deep": 0.85,
-    "floors": [
-     2,
-     3
-    ],
-    "shape": "canted",
-    "roof": "flat",
-    "wall": [
-     "boards",
-     "#5a7466"
-    ]
-   }
-  ],
   "frame": "#4f7060",
-  "sill": "#c9c0ac"
+  "sill": "#c9c0ac",
+  "casing": "#4f7060"
  },
  "786603412": {
   "unverified": [
@@ -1267,8 +1254,8 @@
    "back"
   ],
   "wall": [
-   "brick",
-   "#b09a74"
+   "fieldstone",
+   "#b09c78"
   ],
   "trim": "#b3b2aa",
   "floors": 2,
@@ -1318,7 +1305,12 @@
   },
   "cornices": [
    {
-    "kind": "cap"
+    "kind": "cap",
+    "sides": [
+     "left",
+     "right",
+     "back"
+    ]
    }
   ],
   "parapets": [
@@ -1340,9 +1332,17 @@
    }
   ],
   "walls": {
-   "front.top": [
-    "fieldstone",
-    "#b09c78"
+   "front.1": [
+    "brick",
+    "#b09a74"
+   ],
+   "left": [
+    "brick",
+    "#b09a74"
+   ],
+   "back": [
+    "brick",
+    "#b09a74"
    ],
    "right": [
     "stucco",
@@ -1355,6 +1355,24 @@
     "high": 0.12,
     "out": 0.07,
     "color": "#8f8a7c"
+   }
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0,
+     1
+    ],
+    "wide": 0.4,
+    "out": 0.04,
+    "to": 7.3,
+    "wall": [
+     "brick",
+     "#b09a74"
+    ],
+    "sides": [
+     "front"
+    ]
    }
   ]
  },
@@ -1435,8 +1453,8 @@
   "unverified": [
    "roof",
    "back",
-   "base_high",
-   "how deep the entrance lies"
+   "how deep the entrance lies",
+   "the stair house on the roof (from the 2020 aerial and the scan)"
   ],
   "wall": [
    "stucco",
@@ -1445,7 +1463,6 @@
   "trim": "#cbbb97",
   "frame": "#4b4740",
   "floors": 4,
-  "base_high": 5.6,
   "heads": "none",
   "roof": "#c9c8c4",
   "walls": {
@@ -1472,8 +1489,8 @@
       "pair",
       {
        "w": 2.0,
-       "h": 2.0,
-       "sill": 0.75
+       "h": 1.65,
+       "sill": 0.12
       }
      ],
      [
@@ -1481,8 +1498,8 @@
       "pair",
       {
        "w": 2.0,
-       "h": 2.0,
-       "sill": 0.75
+       "h": 1.65,
+       "sill": 0.12
       }
      ],
      [
@@ -1490,8 +1507,8 @@
       "pair",
       {
        "w": 2.0,
-       "h": 2.0,
-       "sill": 0.75
+       "h": 1.65,
+       "sill": 0.12
       }
      ],
      [
@@ -1499,8 +1516,8 @@
       "pair",
       {
        "w": 2.0,
-       "h": 2.0,
-       "sill": 0.75
+       "h": 1.65,
+       "sill": 0.12
       }
      ]
     ]
@@ -1594,7 +1611,76 @@
     "sides": [
      "right"
     ]
+   },
+   {
+    "at": [
+     0.03,
+     0.17,
+     0.39,
+     0.61,
+     0.83,
+     0.97
+    ],
+    "wide": 0.32,
+    "out": 0.1,
+    "from": 7.98,
+    "to": 8.32,
+    "wall": [
+     "stucco",
+     "#d8caa8"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.03,
+     0.17,
+     0.39,
+     0.61,
+     0.83,
+     0.97
+    ],
+    "wide": 0.32,
+    "out": 0.1,
+    "from": 11.78,
+    "to": 12.12,
+    "wall": [
+     "stucco",
+     "#d8caa8"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.03,
+     0.17,
+     0.39,
+     0.61,
+     0.83,
+     0.97
+    ],
+    "wide": 0.32,
+    "out": 0.1,
+    "from": 15.48,
+    "to": 15.82,
+    "wall": [
+     "stucco",
+     "#d8caa8"
+    ],
+    "sides": [
+     "front"
+    ]
    }
+  ],
+  "levels": [
+   0,
+   5.4,
+   9.2,
+   13.0
   ]
  },
  "s-35_-432": {
@@ -1641,13 +1727,20 @@
   "base_high": 0.03
  },
  "s-95_-320": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "chimneys",
+   "windows",
+   "porches",
+   "base_high"
+  ],
   "front": "e",
   "wall": [
    "block",
    "#99938a"
   ],
-  "roof": "#565a60",
+  "roof": "#4c535b",
   "chimneys": [],
   "windows": {
    "front": {
@@ -1668,7 +1761,10 @@
     "kind": "none"
    }
   ],
-  "base_high": 0.03
+  "base_high": 0.03,
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1238417684": {
   "unverified": [
@@ -2273,7 +2369,7 @@
    "left",
    "back",
    "colours of the signs and the awning (seen about 2008)",
-   "escapes"
+   "sizes of the fire escapes"
   ],
   "wall": [
    "brick",
@@ -2491,7 +2587,8 @@
   ],
   "src": [
    "NJDEP survey",
-   "https://www.bloomfieldtwpnj.com/DocumentCenter/View/965/Bloomfield-Center-Redevelopment-Phase-I-PDF"
+   "https://www.bloomfieldtwpnj.com/DocumentCenter/View/965/Bloomfield-Center-Redevelopment-Phase-I-PDF",
+   "seen in the street, October 2026"
   ],
   "pilasters": [
    {
@@ -2917,7 +3014,7 @@
    "left",
    "back",
    "colours of the shops and their signs (seen about 2008)",
-   "escapes"
+   "sizes of the fire escapes"
   ],
   "wall": [
    "brick",
@@ -4011,7 +4108,7 @@
    "back",
    "the shops' signs (seen about 2008)",
    "the right shop's door",
-   "escapes"
+   "sizes of the fire escapes"
   ],
   "wall": [
    "brick",

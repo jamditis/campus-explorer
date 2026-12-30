@@ -10,6 +10,7 @@ import looks
 from frame import Frame
 
 ID = "s230_387"
+BRICK = looks.material("brick", "#8a5142")  # the steps (seen in the street, October 2026)
 TOP, SPRING, RISE = (
     4.62,
     2.75,
@@ -64,7 +65,7 @@ def build(m, p):
             (s, s + 0.3),
             (mid - 1.2, mid + 1.2),
             (foot, base - drop * (k + 1) / (n + 1)),
-            mats["floor"],
+            BRICK,
         )
     for v in (mid - 1.55, mid + 1.2):
         f.box((22.85, 22.85 + 0.3 * n), (v, v + 0.35), (foot, base - 0.15), trim)

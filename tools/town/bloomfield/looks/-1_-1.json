@@ -203,7 +203,8 @@
    "frame",
    "parapet",
    "roof",
-   "shops",
+   "shops.doors",
+   "shops.sign",
    "windows"
   ],
   "src": [
@@ -236,7 +237,7 @@
     ],
     [
      0.47,
-     "picture",
+     "pair",
      {
       "w": 2.6,
       "h": 1.75
@@ -437,14 +438,14 @@
   ],
   "wall": [
    "brick",
-   "#7c3a32"
+   "#6f3a32"
   ],
   "trim": "#efece3",
   "roof": "#75767a",
   "door": "#5a2a26",
   "base": [
    "brick",
-   "#6f372f"
+   "#653830"
   ],
   "heads": "stone",
   "panes": [
@@ -734,7 +735,8 @@
      "steps": [
       "metal",
       "#2b2d30"
-     ]
+     ],
+     "trim": "#2b2d30"
     }
    }
   ],

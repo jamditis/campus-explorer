@@ -2929,12 +2929,19 @@
   ]
  },
  "s314_396": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "porches",
+   "windows",
+   "front",
+   "chimneys"
+  ],
   "wall": [
    "block",
    "#b4afa4"
   ],
-  "roof": "#3c4148",
+  "roof": "#3c3e48",
   "trim": "#e2dfd6",
   "porches": [
    {
@@ -2969,7 +2976,10 @@
    }
   },
   "front": "s",
-  "chimneys": []
+  "chimneys": [],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s230_387": {
   "src": [
@@ -3526,7 +3536,13 @@
     "height": 4.65,
     "roof": "flat",
     "posts": "square",
-    "rail": "iron"
+    "rail": "iron",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a5142"
+     ]
+    }
    }
   ]
  }

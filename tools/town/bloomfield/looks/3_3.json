@@ -101,7 +101,20 @@
   ],
   "dormers": [],
   "chimneys": [],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys"
+  ],
+  "roof": "#979b95",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s480_537": {
   "front": "w",
@@ -168,12 +181,25 @@
   ],
   "dormers": [],
   "chimneys": [],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys"
+  ],
+  "roof": "#909690",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "468475960": {
   "wall": [
    "boards",
-   "#8e2a2b"
+   "#7f3331"
   ],
   "trim": "#8d908d",
   "frame": "#4a4d4f",
@@ -279,6 +305,7 @@
    }
   ],
   "unverified": [
+   "base",
    "door",
    "frame",
    "garage",
@@ -317,7 +344,8 @@
     "wall": [
      "boards",
      "#8d908d"
-    ]
+    ],
+    "to": 2.7
    }
   ]
  },

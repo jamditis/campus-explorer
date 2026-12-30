@@ -1493,7 +1493,16 @@
   "dormers": []
  },
  "1288467580": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "chimneys",
+   "windows",
+   "porches",
+   "wall",
+   "garage",
+   "base",
+   "dormers"
+  ],
   "front": "e",
   "parts": [
    [
@@ -1548,7 +1557,11 @@
    "concrete",
    "#8d8a82"
   ],
-  "dormers": []
+  "dormers": [],
+  "roof": "#595d5f",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s211_-200": {
   "unverified": true,

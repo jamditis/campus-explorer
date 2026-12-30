@@ -4260,7 +4260,7 @@
   "top": 2.75,
   "floors": 1,
   "parapet": 0.12,
-  "roof": "#33383f",
+  "roof": "#41434c",
   "cornices": [
    {
     "kind": "cap",
@@ -4273,7 +4273,21 @@
     "high": 0.15
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "porches",
+   "windows",
+   "flat",
+   "top",
+   "floors",
+   "parapet",
+   "cornices"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s-127_180": {
   "front": "n",
@@ -4318,7 +4332,7 @@
   "top": 2.75,
   "floors": 1,
   "parapet": 0.12,
-  "roof": "#33383f",
+  "roof": "#4f5153",
   "cornices": [
    {
     "kind": "cap",
@@ -4331,7 +4345,21 @@
     "high": 0.15
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "porches",
+   "windows",
+   "flat",
+   "top",
+   "floors",
+   "parapet",
+   "cornices"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s-122_307": {
   "front": "s",

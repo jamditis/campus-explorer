@@ -1403,17 +1403,17 @@
    }
   ],
   "unverified": [
-   "wall",
+   "the side and back walls",
    "trim",
    "frame",
    "roof",
    "parapet",
-   "windows",
-   "the shop left of its door"
+   "windows"
   ],
   "door": "#3f4143",
   "src": [
-   "listing photograph, 2026"
+   "listing photograph, 2026",
+   "seen in the street, October 2026"
   ]
  },
  "1238387565": {
@@ -1681,7 +1681,7 @@
    "#b9b6a8"
   ],
   "trim": "#dedacd",
-  "roof": "#454b52",
+  "roof": "#484b52",
   "garage": "#d8d5ca",
   "door": "#54463c",
   "windows": {
@@ -1735,7 +1735,21 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "chimneys",
+   "storeys",
+   "base_high",
+   "wall",
+   "trim",
+   "garage",
+   "door",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s-95_-499": {
   "front": "ne",
@@ -1745,7 +1759,7 @@
    "#a9a598"
   ],
   "trim": "#c9c4b6",
-  "roof": "#474d53",
+  "roof": "#484b52",
   "garage": "#c9c5b8",
   "windows": {
    "front": {
@@ -1769,7 +1783,18 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "base_high",
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s-64_-494": {
   "front": "nw",

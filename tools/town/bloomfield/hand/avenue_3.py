@@ -2,7 +2,9 @@
 front like a sign board, its side wall in two steps (the plan's narrow bodies are that front), and
 the block of four floors whose entrance lies far back in a plain wall. Their looks stand in
 looks/0_-3.json and looks/-1_-3.json. UNVERIFIED: how high and how deep the steps are, how deep the
-entrance is, the place of the blue frame on the side wall."""
+entrance is, the place of the blue frame on the side wall. The stair house on the block's roof is
+on the 2020 aerial and in the 2023 scan; a tree and the picture's edge hide its place on the
+photographs of July 2018. Its material is a guess."""
 
 import math
 from pathlib import Path
@@ -60,8 +62,8 @@ def board(m, p, b, known, near, road):
     w.slab(-0.05, w.len + 0.05, low + top - 0.05, low + top + 0.1, 0.06, "trim", back=-back - 0.05)
     side = Wall(m, at(0, 16.0), at(0, 0), mats)  # the blue frame on its left side
     with m.inferred():
-        for s0, s1, z0, z1 in ((1.0, 12.6, 0.9, 1.05), (1.0, 12.6, 5.95, 6.1),
-                               (1.0, 1.15, 0.9, 6.1), (12.45, 12.6, 0.9, 6.1)):  # fmt: skip
+        for s0, s1, z0, z1 in ((1.0, 12.6, 0.9, 1.18), (1.0, 12.6, 5.82, 6.1),
+                               (1.0, 1.28, 0.9, 6.1), (12.32, 12.6, 0.9, 6.1)):  # fmt: skip
             side.flat(s0, s1, low + z0, low + z1, "blue", 0.03)
 
 

@@ -1,5 +1,5 @@
-"""Two apartment houses by the green of which a look says all but a few pieces (looks/-1_0.json): the
-one beside the church, with its flat pointed (Tudor) stone doorway and its fire escape, and its twin
+"""Two apartment houses by the green of which a look says all but a few pieces (looks/-1_0.json):
+the one beside the church, with its flat pointed (Tudor) doorway and its fire escape, and its twin
 west of it: a high stone basement, corner stones round every window, a pointed stone doorway with a
 carved balcony over it, steps with iron rails, a low hedge, an iron fence before the court between.
 
@@ -55,7 +55,8 @@ def corner_stones(f, rows, levels, low):
             for k in range(6):
                 out = 0.36 if k % 2 == 0 else 0.2
                 for way in (-1, 1):
-                    s, e = sorted((at * f.len + way * wide / 2, at * f.len + way * (wide / 2 + out)))
+                    jamb = at * f.len + way * wide / 2
+                    s, e = sorted((jamb, jamb + way * out))
                     f.flat(s, e, foot + high * k, foot + high * (k + 1) - 0.015, "stone", 0.03)
 
 
@@ -68,7 +69,8 @@ def grand(m, p, b, known, road, detail):
         "pale": looks.material(*known["base"]),
         "hedge": ("grass", "fence_hedge_3f5230", "#3f5230"),
     }
-    walls = {k: Face(m, ring[n], ring[n + 1], mats) for n, k in enumerate(("left", "front", "right"))}
+    names = ("left", "front", "right")
+    walls = {k: Face(m, ring[n], ring[n + 1], mats) for n, k in enumerate(names)}
     f = walls["front"]
     mid = next(at for at, kind, _ in known["windows"]["front"]["1"] if kind == "double") * f.len
     landing, high = 0.45, 1.4
@@ -106,8 +108,8 @@ def grand(m, p, b, known, road, detail):
     for s in (mid - 1.5, mid + 1.5):
         for o0, o1, z0, z1 in ((0.6, 1.5, landing, landing), (1.5, 2.1, landing, 0.1)):
             for lift in (0.15, 0.9):
-                q = [f.at(s, low + z0 + lift, o0), f.at(s, low + z1 + lift, o1),
-                     f.at(s, low + z1 + lift + 0.06, o1), f.at(s, low + z0 + lift + 0.06, o0)]  # fmt: skip
+                a, c = low + z0 + lift, low + z1 + lift
+                q = [f.at(s, a, o0), f.at(s, c, o1), f.at(s, c + 0.06, o1), f.at(s, a + 0.06, o0)]
                 m.poly(q, mats["iron"])
                 m.poly(q[::-1], mats["iron"])
             for k in range(6):

@@ -634,12 +634,17 @@
   ]
  },
  "s115_400": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#dfdbcf"
   ],
-  "roof": "#64686b",
+  "roof": "#656c69",
   "trim": "#e2dfd6",
   "porches": [
    {
@@ -672,15 +677,23 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s116_412": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#e4e2da"
   ],
-  "roof": "#6c6f74",
+  "roof": "#6a7170",
   "trim": "#e2dfd6",
   "porches": [
    {
@@ -713,15 +726,23 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s122_429": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#c9c3b2"
   ],
-  "roof": "#4b4c50",
+  "roof": "#5c5c5a",
   "trim": "#e2dfd6",
   "porches": [
    {
@@ -754,7 +775,10 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s12_433": {
   "unverified": true,
@@ -1685,7 +1709,6 @@
     "flight": 0.9
    }
   ],
-  "bargeboard": true,
   "src": [
    "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
    "seen in the street, October 2026",
@@ -1717,7 +1740,8 @@
    "parts",
    "dormers",
    "windows",
-   "frame"
+   "frame",
+   "porches"
   ],
   "front": "e",
   "wall": [
@@ -1749,6 +1773,15 @@
     0.95
    ],
    [
+    17,
+    19.5,
+    2.0,
+    10.5,
+    "shed_w",
+    3.79,
+    0.27
+   ],
+   [
     0,
     3.5,
     0.5,
@@ -1768,7 +1801,7 @@
   "dormers": [
    {
     "side": "left",
-    "at": 0.6,
+    "at": 0.525,
     "wide": 2.8,
     "high": 1.7,
     "back": 1.1,
@@ -1777,7 +1810,7 @@
    },
    {
     "side": "right",
-    "at": 0.45,
+    "at": 0.515,
     "wide": 2.4,
     "high": 1.8,
     "back": 0.7,
@@ -1789,28 +1822,43 @@
    "front": {
     "1": [
      [
+      0.28,
+      "sash"
+     ],
+     [
       0.5,
       "door",
       {
        "light": 0.5
       }
+     ],
+     [
+      0.72,
+      "sash"
      ]
     ],
     "2": [
      [
       0.22,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.5,
       "sash",
       {
-       "w": 0.5
+       "w": 0.5,
+       "shutters": false
       }
      ],
      [
       0.78,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ],
     "attic": [
@@ -1819,7 +1867,8 @@
       "sash",
       {
        "w": 0.85,
-       "h": 1.4
+       "h": 1.4,
+       "shutters": false
       }
      ],
      [
@@ -1827,24 +1876,144 @@
       "sash",
       {
        "w": 0.85,
-       "h": 1.4
+       "h": 1.4,
+       "shutters": false
       }
      ]
     ]
    },
    "left": {
-    "1": 4,
-    "2": 4
+    "1": [
+     [
+      0.11,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.545,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.76,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.11,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.545,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.76,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    },
    "right": {
-    "1": 4,
-    "2": 4
+    "1": [
+     [
+      0.24,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.455,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.67,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.89,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.24,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.455,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.67,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.89,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    },
    "back": {
     "1": [
      [
       0.3,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.6,
@@ -1852,22 +2021,43 @@
      ],
      [
       0.8,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ],
-    "2": 3
+    "2": [
+     [
+      0.1667,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8333,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "porches": [
    {
-    "kind": "enclosed",
+    "kind": "stoop",
     "at": 0.5,
-    "wide": 8.5,
-    "deep": 2.5,
-    "roof": "shed",
-    "colors": {
-     "roof": "#2e2f32"
-    }
+    "wide": 1.5,
+    "deep": 0.5
    }
   ],
   "frame": "#c9c8c3",
@@ -1875,7 +2065,8 @@
   "src": [
    "seen in the street, October 2026",
    "New Jersey's aerial photograph of 2020 (roof)"
-  ]
+  ],
+  "wings": true
  },
  "1316392826": {
   "src": [
@@ -2872,45 +3063,6 @@
     "out": 2.3,
     "from": -0.6,
     "to": 0.26,
-    "wall": [
-     "concrete",
-     "#b8b2a6"
-    ]
-   },
-   {
-    "at": [
-     0.5
-    ],
-    "wide": 6.0,
-    "out": 1.5,
-    "from": -0.6,
-    "to": 0.72,
-    "wall": [
-     "concrete",
-     "#b8b2a6"
-    ]
-   },
-   {
-    "at": [
-     0.5
-    ],
-    "wide": 6.0,
-    "out": 1.9,
-    "from": -0.6,
-    "to": 0.48,
-    "wall": [
-     "concrete",
-     "#b8b2a6"
-    ]
-   },
-   {
-    "at": [
-     0.5
-    ],
-    "wide": 6.0,
-    "out": 2.3,
-    "from": -0.6,
-    "to": 0.24,
     "wall": [
      "concrete",
      "#b8b2a6"

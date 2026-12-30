@@ -52,14 +52,22 @@
   ]
  },
  "1202455742": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "garage",
+   "floors",
+   "parapet",
+   "windows",
+   "cornices"
+  ],
   "front": "n",
   "wall": [
    "brick",
    "#96634d"
   ],
   "garage": "#d9d6cc",
-  "roof": "#3b4046",
+  "roof": "#41434b",
   "floors": 1,
   "parapet": 0.25,
   "windows": {
@@ -75,6 +83,9 @@
     "kind": "cap",
     "color": "#c9c4b8"
    }
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s-76_360": {
@@ -1120,13 +1131,19 @@
   ]
  },
  "s-49_449": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "garage",
+   "windows",
+   "porches"
+  ],
   "front": "e",
   "wall": [
    "siding",
    "#d8d5ca"
   ],
-  "roof": "#a5a3a4",
+  "roof": "#979e95",
   "garage": "#e6e3da",
   "windows": {
    "front": {
@@ -1159,6 +1176,9 @@
    {
     "kind": "none"
    }
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "s-121_466": {

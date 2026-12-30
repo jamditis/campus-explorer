@@ -3136,7 +3136,17 @@
    }
   },
   "house": true,
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows",
+   "house"
+  ],
+  "roof": "#7b7f77",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s339_56": {
   "front": "s",
@@ -3254,7 +3264,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#6e6964",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s325_95": {
   "front": "n",
@@ -3295,7 +3314,17 @@
    }
   },
   "eaves": "rafters",
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows",
+   "eaves"
+  ],
+  "roof": "#606260",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s397_107": {
   "front": "e",
@@ -3415,7 +3444,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#5c5d5c",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289150696": {
   "front": "w",
@@ -3459,7 +3497,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#55585b",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289150697": {
   "front": "e",
@@ -3499,7 +3546,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#736a5f",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161178": {
   "front": "e",
@@ -3539,7 +3595,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#848882",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161177": {
   "front": "e",
@@ -3579,7 +3644,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#5a5655",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161176": {
   "front": "e",
@@ -3619,7 +3693,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#595f60",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289150693": {
   "front": "w",
@@ -3659,7 +3742,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#8e7e6e",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289150694": {
   "front": "w",
@@ -3699,7 +3791,16 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows"
+  ],
+  "roof": "#757673",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161179": {
   "front": "e",
@@ -3736,7 +3837,17 @@
    }
   },
   "garage": "#cfcdc4",
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "porches",
+   "windows",
+   "garage"
+  ],
+  "roof": "#484e55",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289161172": {
   "front": "n",

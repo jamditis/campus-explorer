@@ -1,12 +1,20 @@
 {
  "s428_-66": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "chimneys",
+   "windows",
+   "base_high"
+  ],
   "wall": [
    "siding",
    "#dcdad1"
   ],
   "trim": "#dcd9d0",
-  "roof": "#6f696a",
+  "roof": "#716c65",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -38,7 +46,10 @@
     "attic": []
    }
   },
-  "base_high": 0.03
+  "base_high": 0.03,
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s360_-45": {
   "unverified": true,
@@ -2531,7 +2542,15 @@
   }
  },
  "1289150675": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "base",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#e4dcc2"
@@ -2544,7 +2563,7 @@
   },
   "trim": "#ebe8df",
   "door": "#50392c",
-  "roof": "#786f6c",
+  "roof": "#7b7066",
   "base": [
    "block",
    "#98938a"
@@ -2582,7 +2601,10 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1289150676": {
   "unverified": true,
@@ -2775,13 +2797,22 @@
   }
  },
  "1289150699": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "chimneys",
+   "windows",
+   "front",
+   "parts"
+  ],
   "wall": [
    "siding",
    "#d5d3ca"
   ],
   "trim": "#dcd9d0",
-  "roof": "#7d7b7d",
+  "roof": "#7c7e78",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -2825,6 +2856,9 @@
     2.7,
     0.35
    ]
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "1289150700": {
@@ -2881,13 +2915,22 @@
   ]
  },
  "1289150698": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "porches",
+   "chimneys",
+   "windows",
+   "front",
+   "parts"
+  ],
   "wall": [
    "shingles",
    "#a59b86"
   ],
   "trim": "#dcd9d0",
-  "roof": "#3b4048",
+  "roof": "#474a52",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -2930,6 +2973,9 @@
     2.3,
     0.36
    ]
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  }
 }
