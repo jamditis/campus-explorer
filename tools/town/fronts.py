@@ -101,20 +101,24 @@ class Block:
         top of the neighbour against it or None)]; `foot(a, b)`: its foot; `first`: whether the
         body stands on the ground."""
         zones = self.look.get("split")  # houses side by side in one outline
-        if zones and "front" in self.extent:
-            told = self.look.get("unverified") or ()
-            lo, hi = self.extent["front"]
-            cuts = [lo + (hi - lo) * q["to"] for q in zones[:-1]]
-            with self.m.parted(self.along("front"), cuts, swaps(self.mats, zones),
+        if not zones or "front" not in self.extent:
+            return self.pieces(self.walls, pieces, foot, detail, first)
+        told = self.look.get("unverified") or ()
+        lo, hi = self.extent["front"]
+        cuts = [lo + (hi - lo) * q["to"] for q in zones[:-1]]
+        for front in (True, False):  # a row with `only` says nothing of the other sides
+            rows = [{} if q.get("only") == "front" and not front else q for q in zones]
+            with self.m.parted(self.along("front"), cuts, swaps(self.mats, rows),
                                told is not True and "split" not in told):  # fmt: skip
-                self.pieces(pieces, foot, detail, first)
-        else:
-            self.pieces(pieces, foot, detail, first)
+                walls = [w for w in self.walls if (w[2] == "front") is front]
+                self.pieces(walls, pieces, foot, detail, first)
 
-    def pieces(self, pieces, foot, detail, first):
+    def pieces(self, walls, pieces, foot, detail, first):
         roof = self.top - self.look.get("parapet", 0.6)
-        levels = self.levels(roof)
-        for wall in self.walls:
+        for wall in walls:
+            down = self.look.get("down", 0.0) if first and wall[2] == "front" else 0.0
+            low = self.low - down
+            levels = [z + down if z else z for z in self.levels(roof)]
             a, b, name, *_ = wall
             for s, e, party in pieces(a, b):
                 if math.dist(s, e) < 0.05:
@@ -122,10 +126,11 @@ class Block:
                 w = Wall(self.m, s, e, self.mats)
                 z = foot(s, e)
                 fine = detail if name in ("front", "left", "right") else min(detail, 1)
-                self.piece(w, wall, math.dist(a, s), z, roof, levels, party, fine, first)
+                self.piece(w, wall, math.dist(a, s), z, low, roof, levels, party, fine, first)
 
-    def piece(self, w, wall, s0, z, roof, levels, party, detail, first):
-        name, low, look = wall[2], self.low, self.look
+    def piece(self, w, wall, s0, z, low, roof, levels, party, detail, first):
+        """One piece of a wall over `low`, from which the look's heights count."""
+        name, look = wall[2], self.look
         party = party or -math.inf
         if first and low > z:
             own = sides.wall_of(look, name, 1)
@@ -157,7 +162,7 @@ class Block:
         w.mats = self.mats
         if party > self.top - 0.5:
             return
-        self.trimmings(w, wall, s0, levels, roof, detail)
+        self.trimmings(w, wall, s0, low, levels, roof, detail)
 
     def shops(self, w, wall, s0, z0, z1, detail, row):
         """The storefronts on this piece of the ground floor; the wall between them. Whether there
@@ -166,9 +171,9 @@ class Block:
         return shops(w, self.look, name, self.extent.get(name, (0, 0)), t0, z0, z1, detail, row,
                      lambda t: self.seen(t, name, wall))  # fmt: skip
 
-    def trimmings(self, w, wall, s0, levels, roof, detail):
+    def trimmings(self, w, wall, s0, low, levels, roof, detail):
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
-        name, look, low = wall[2], self.look, self.low
+        name, look = wall[2], self.look
         lo, hi = self.extent.get(name, (0, 0))
         look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
                        for k in ("bands", "pilasters", "bays", "cornices", "parapets")
@@ -263,7 +268,7 @@ def shops(w, look, name, extent, t0, z0, z1, detail, row, seen=lambda t: True):
 
 def cornice(w, q, top, detail):
     """'plain', 'bracket' (a tin cornice on brackets), 'dentil', 'corbel' (steps of brick), 'tile'
-    (a small sloped roof) or 'cap' (a stone on the parapet)."""
+    (a small sloped roof; `slate`: of flat slates) or 'cap' (a stone on the parapet)."""
     kind, high, deep = q["kind"], q.get("high", 0.6), q.get("deep", 0.4)
     mats = w.mats | {"c": paint(q["color"], q.get("mat")) if "color" in q else w.mats["trim"]}
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
@@ -278,7 +283,8 @@ def cornice(w, q, top, detail):
     elif kind == "tile":
         a = [w.at(-0.1, top - high, deep), w.at(w.len + 0.1, top - high, deep),
              w.at(w.len + 0.1, top, 0), w.at(-0.1, top, 0)]  # fmt: skip
-        w.m.poly(a, ("rooftile", w.mats["c"][1].replace("trim", "roof"), w.mats["c"][2]))
+        kind = "shingle" if q.get("slate") else "rooftile"
+        w.m.poly(a, (kind, w.mats["c"][1].replace("trim", "roof"), w.mats["c"][2]))
         w.slab(-0.1, w.len + 0.1, top - high - 0.1, top - high, deep, "trim")
     else:
         w.slab(-deep * 0.6, w.len + deep * 0.6, top - high * 0.35, top + 0.05, deep, "c", back=-0.3)

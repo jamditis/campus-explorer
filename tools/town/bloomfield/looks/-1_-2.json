@@ -1880,7 +1880,8 @@
     "kind": "tile",
     "high": 1.15,
     "deep": 0.55,
-    "color": "#59626b"
+    "color": "#5a554f",
+    "slate": true
    }
   ],
   "src": [
@@ -1899,7 +1900,8 @@
     "wall": [
      "metal",
      "#4a4e52"
-    ]
+    ],
+    "under": "#4a4e52"
    }
   ],
   "levels": [
@@ -1915,7 +1917,8 @@
     "wall": [
      "brick",
      "#4d3630"
-    ]
+    ],
+    "only": "front"
    }
   ]
  },

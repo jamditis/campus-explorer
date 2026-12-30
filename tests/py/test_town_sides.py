@@ -240,6 +240,30 @@ class Fronts(unittest.TestCase):
         roof = points(m, ("shingle", "roof_7a2f28", "#7a2f28"))
         self.assertTrue(roof and all(13.9 < p[2] < 14.5 for p in roof))
 
+    def test_a_strip_of_the_front_only_leaves_the_side_wall(self):
+        for more in ({}, {"only": "front"}):
+            zones = [{"to": 0.7}, {"wall": ["brick", "#aa0000"], **more}]
+            m, _ = shop({"floors": 2, "split": zones})
+            p = points(m, looks.material("brick", "#aa0000"))
+            self.assertTrue(p and all(q[0] > 6.99 for q in p))
+            self.assertEqual(max(q[1] for q in p) > 1, not more)
+
+    def test_a_front_goes_down_to_its_pavement(self):
+        look = {"floors": 2, "base_high": 4, "bands": [{"floor": 2, "color": "#dddddd"}],
+                "pilasters": [{"at": [0.5], "wall": ["stucco", "#c8c8c8"]}]}  # fmt: skip
+        for down in (0.0, 0.25):
+            m, _ = shop(look | {"down": down})
+            foot = min(p[2] for p in points(m, looks.material("stucco", "#c8c8c8")))
+            self.assertAlmostEqual(foot, 10 - down)
+            band = min(p[2] for p in points(m, looks.paint("#dddddd")))
+            self.assertAlmostEqual(band, 14)  # the floors over it stay
+
+    def test_slates_on_a_cornice_and_the_underside_of_a_bay(self):
+        m, _ = shop({"floors": 2, "cornices": [{"kind": "tile", "slate": True, "color": "#50565c"}],
+                     "bays": [{"at": 0.5, "floors": [2], "under": "#123456"}]})  # fmt: skip
+        self.assertTrue(points(m, ("shingle", "roof_50565c", "#50565c")))
+        self.assertTrue(points(m, looks.paint("#123456")))
+
     def test_an_awning_with_a_stripe_has_two_colours(self):
         awning = {"color": "#00aa00", "stripe": "#eeeeee", "step": 0.5}
         m, _ = shop({"floors": 2, "shops": [{"awning": awning}]})
