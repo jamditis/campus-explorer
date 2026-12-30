@@ -12,6 +12,7 @@ the year and the width (looks.usual).
 import math
 from contextlib import contextmanager
 
+import fittings
 import fronts
 import porches as fore
 import sides
@@ -203,6 +204,26 @@ def _half(q, s):
     return (q.y1 - q.y0 if s in "sn" else q.x1 - q.x0) / 2
 
 
+class Spots:
+    """The walls of a house for fittings.draw."""
+
+    def __init__(self, house):
+        self.house, self.mesh = house, house.m
+
+    def long(self, name):
+        lo, hi = self.house.extent[self.house.side_named(name)]
+        return hi - lo
+
+    def __call__(self, name, at, floor):
+        h = self.house
+        s = h.side_named(name)
+        lo, hi = h.extent[s]
+        t = lo + (hi - lo) * at
+        p = h.owner(s, t, floor)
+        a, b = p.side(s)
+        return Wall(h.m, h.xy(*a), h.xy(*b), h.mats), t - h.line(p, s)[0]
+
+
 class House:
     def __init__(self, m, row, mats, ground, street=None):
         self.m, self.mats, self.low = m, mats, row["low"]
@@ -244,7 +265,8 @@ class House:
     def build(self, detail=2):
         main, self.fine = self.main, detail
         self.m.houses.append(self)
-        porches = [p for p in self.parts if p is not main and self.is_porch(p, main)]
+        wings = self.look.get("wings")  # low parts at the street are rooms, no porches
+        porches = [p for p in self.parts if p is not main and not wings and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest
         self.head = self.front(main)
@@ -344,6 +366,12 @@ class House:
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: "fences" in self.usual):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
+        fittings.draw(self.look, sides.ORDER, Spots(self), self.low + self.base,
+                      [self.storey(main) * k for k in range(self.floors(main))],
+                      self.low + main.low, self.usual, detail)  # fmt: skip
+        for q in self.look.get("solar", []):
+            with self.m.inferred(lambda mat: "solar" in self.usual):
+                fittings.solar(self, q)
         with self.m.inferred():
             for x, y, top in self.row.get("chimneys", []):
                 self.chimney(x, y, top)
@@ -883,9 +911,30 @@ class House:
                 self.face([(*spot(t, q), foot), (*spot(u, q), foot), (*spot(u, q), k),
                            (*spot(t, q), h)], mat)  # fmt: skip
 
+    def small_hip(self, d, eaves, far):
+        """The roof of a hipped dormer: a slope to the front and two to its sides, with eaves."""
+        x0, x1, y0, y1, s, top = d
+        axis, sign, way = (0 if s in "sn" else 1), self.sign(s), 1 if s in "sw" else -1
+        a, b = sorted(sign * k for k in ((x0, x1) if axis == 0 else (y0, y1)))
+        front, out = {"s": y0, "n": y1, "w": x0, "e": x1}[s], 0.14
+        half, mid = (b - a) / 2 + out, (a + b) / 2
+        foot = top - (top - eaves) * half / (half - out)
+        spot = lambda t, q, z: (*((sign * t, q) if axis == 0 else (q, sign * t)), z)  # noqa: E731
+        near = front - way * out
+        peak = spot(mid, near + way * min(half, abs(far - near)), top)
+        ridge = spot(mid, far, top)
+        c, e = spot(mid - half, near, foot), spot(mid + half, near, foot)
+        g, h = spot(mid - half, far, foot), spot(mid + half, far, foot)
+        for f in ([c, e, peak], [e, h, ridge, peak], [g, c, peak, ridge]):
+            self.face(f, "roof")
+        for f in ([c, e], [e, h], [g, c]):  # the board at its edge
+            low = [(x, y, z - 0.1) for x, y, z in f]
+            self.face([*low, *f[::-1]], "trim")
+        self.face([(x, y, z - 0.1) for x, y, z in (c, g, h, e)], "trim")
+
     def dormer(self, d, spec=None):
         """A dormer: [x0, x1, y0, y1, the side it looks to, its top]; `spec`: what a look says of
-        its roof ('gable', 'shed', 'eyebrow') and its windows (how many)."""
+        its roof ('gable', 'hip', 'shed', 'eyebrow') and its windows (how many)."""
         x0, x1, y0, y1, s, top = d
         spec = spec or {}
         roof = spec.get("roof", self.look.get("dormer", "gable"))
@@ -898,7 +947,8 @@ class House:
         if roof == "eyebrow":
             self.eyebrow(p, d)
             return
-        eaves, rise = (top - wide * 0.3, 0.6) if roof == "gable" else (top - 0.35, 0.12)
+        steep = roof in ("gable", "hip")
+        eaves, rise = (top - wide * 0.3, 0.6) if steep else (top - 0.35, 0.12)
         run = min(p.run_to(top - p.low), 5.0)
         edge = {"s": p.y0, "n": p.y1, "w": p.x0, "e": p.x1}[s]
         way = 1 if s in "sw" else -1
@@ -909,8 +959,11 @@ class House:
         if roof == "shed":
             q = Part([*box, fore.LEAN[s], eaves, 0.35 / max(run, 0.5)])
         q.over = dict.fromkeys(SIDES, 0.0)
-        for f in q.planes():
-            self.face([(x, y, q.z(x, y)) for x, y in f], "roof")
+        if roof == "hip":
+            self.small_hip(d, eaves, far)
+        else:
+            for f in q.planes():
+                self.face([(x, y, q.z(x, y)) for x, y in f], "roof")
         for side in SIDES:
             a, b = q.side(side)
             if side == {"s": "n", "n": "s", "e": "w", "w": "e"}[s]:

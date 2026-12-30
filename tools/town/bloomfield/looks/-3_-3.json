@@ -2531,10 +2531,13 @@
     "out": -0.35,
     "wide": 3.1,
     "shape": "octagon",
-    "high": 8.4,
-    "peak": 3.3,
+    "high": 7.4,
+    "peak": 3.4,
     "roof": "cone",
-    "windows": "sash"
+    "windows": "sash",
+    "colors": {
+     "roof": "#5e3a31"
+    }
    },
    {
     "side": "front",
@@ -2542,7 +2545,7 @@
     "out": -0.35,
     "wide": 0.24,
     "shape": "round",
-    "high": 11.95,
+    "high": 10.7,
     "peak": 0.2,
     "roof": "dome",
     "wall": [
@@ -2585,7 +2588,9 @@
     "wall": [
      "siding",
      "#d0c3a6"
-    ]
+    ],
+    "glazing": "picture",
+    "flight": 1.4
    }
   ],
   "walls": {
@@ -2691,9 +2696,18 @@
     "kind": "stoop",
     "at": 0.54,
     "hood": true,
-    "roof": "gable",
+    "roof": "round",
     "wide": 2.0,
-    "deep": 1.4
+    "deep": 1.4,
+    "rise": 0.7,
+    "colors": {
+     "roof": "#5e3a31",
+     "steps": [
+      "brick",
+      "#8b5145"
+     ],
+     "trim": "#5e3a31"
+    }
    },
    {
     "kind": "enclosed",
@@ -2704,7 +2718,10 @@
     "wall": [
      "siding",
      "#d6d7d4"
-    ]
+    ],
+    "height": 3.0,
+    "glazing": "picture",
+    "steps": false
    }
   ],
   "shutters": "#6c372f",

@@ -5,6 +5,7 @@ import math
 
 import sides
 from facade import Wall
+from looks import paint
 
 OUT = {"s": (0, -1), "n": (0, 1), "e": (1, 0), "w": (-1, 0)}
 LEAN = {"s": "shed_n", "n": "shed_s", "e": "shed_w", "w": "shed_e"}  # a roof that rises to the wall
@@ -91,7 +92,7 @@ def porch(house, p, spec, shut):
     doors = [(t - begin, half) for t, half in house.groups] if out == house.head else []
     doors = [(t, half) for t, half in doors if -0.3 < t < length + 0.3]
     if "steps" in spec and not (doors and "porches" in house.usual):
-        ways = [(length * spec["steps"], FREE)]
+        ways = [] if spec["steps"] is False else [(length * spec["steps"], FREE)]
     else:
         ways = doors or ([] if p.piece in ("side", "corner") else [(length / 2, FREE)])
     cuts, gates = spaced(
@@ -124,7 +125,7 @@ def porch(house, p, spec, shut):
                     (lambda *q, h=head: h) if head else top, spec)  # fmt: skip
     u = ((bx - ax) / length, (by - ay) / length)
     for t, half in ways:
-        steps(house, (ax + u[0] * t, ay + u[1] * t), out, half - 0.1)
+        steps(house, (ax + u[0] * t, ay + u[1] * t), out, half - 0.1, 0.0, spec.get("flight"))
 
 
 def spaced(length, free, ways, step):
@@ -269,17 +270,60 @@ def post(house, q, kind, z, top):
         m.box(c, house.u, (half, half), low + z, low + top, mats["trim"])
 
 
-def steps(house, mid, out, wide=0.75, foot=0.0):
-    """Steps from the floor of a porch, a stoop or a door to the ground."""
+def steps(house, mid, out, wide=0.75, foot=0.0, flight=None):
+    """Steps from the floor of a porch, a stoop or a door to the ground; `flight`: they run so many
+    metres out, with a rail at both sides."""
     away, along = OUT[out], house.u if out in "sn" else house.v
-    spot = house.xy(mid[0] + away[0] * 0.9, mid[1] + away[1] * 0.9)
+    far = foot + flight if flight else 0.9
+    spot = house.xy(mid[0] + away[0] * far, mid[1] + away[1] * far)
     drop = house.low + house.base - house.ground(*spot)
     n = max(0, min(9, math.ceil(drop / 0.19) - 1))
+    tread = flight / n if flight and n else 0.28
+    mat = house.mats.get("steps", house.mats["floor"])
     for k in range(n):
-        d = foot + 0.14 + 0.28 * k
+        d = foot + tread * (k + 0.5)
         c = house.xy(mid[0] + away[0] * d, mid[1] + away[1] * d)
         top = house.low + house.base - (k + 1) * drop / (n + 1)
-        house.m.box(c, along, (wide, 0.14), house.ground(*c) - 0.2, top, house.mats["floor"])
+        house.m.box(c, along, (wide, tread / 2), house.ground(*c) - 0.2, top, mat)
+    if flight and n:
+        for side in (-1, 1):
+            hand_rail(house, mid, out, side * (wide - 0.05), (foot + 0.05, far - 0.05), drop, n)
+
+
+def hand_rail(house, mid, out, aside, run, drop, n):
+    """The rail at one side of a flight of `n` steps, `aside` metres from its middle, from the
+    first to the last of `run`: a post at each end, two slanting bars and the bars between them."""
+    m, away, mat = house.m, OUT[out], house.mats.get("rail", house.mats["trim"])
+    along = house.u if out in "sn" else house.v
+    spot = lambda d: house.xy(mid[0] + away[0] * d + away[1] * aside,  # noqa: E731
+                              mid[1] + away[1] * d + away[0] * aside)  # fmt: skip
+    first, last = (house.low + house.base - drop * k / (n + 1) for k in (1, n))
+    line = lambda d: first + (last - first) * (d - run[0]) / (run[1] - run[0])  # noqa: E731
+    for d in run:
+        m.box(spot(d), along, (0.05, 0.05), line(d) - 0.1, line(d) + 0.98, mat)
+    (p, q), (a, b) = map(spot, run), map(line, run)
+    half = (along[0] * 0.03, along[1] * 0.03)
+    for lo, hi in ((0.12, 0.18), (0.84, 0.92)):
+        ring = [(p, a + lo), (q, b + lo), (q, b + hi), (p, a + hi)]
+        for t in (1, -1):  # both faces, whichever way the flight looks
+            face = [(c[0] + half[0] * t, c[1] + half[1] * t, z) for c, z in ring]
+            m.poly(outward(face, (along[0] * t, along[1] * t, 0)), mat)
+        for z, up in ((hi, 1), (lo, -1)):
+            face = [(c[0] + half[0] * t, c[1] + half[1] * t, h + z)
+                    for c, h, t in ((p, a, -1), (q, b, -1), (q, b, 1), (p, a, 1))]  # fmt: skip
+            m.poly(outward(face, (0, 0, up)), mat)
+    count = round((run[1] - run[0]) / 0.17) if house.fine > 1 else 0
+    for k in range(1, count):
+        d = run[0] + (run[1] - run[0]) * k / count
+        m.box(spot(d), along, (0.015, 0.015), line(d) + 0.18, line(d) + 0.84, mat, top=False)
+
+
+def outward(face, way):
+    """A flat face turned so that it looks along `way`."""
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = face[:3]
+    u, v = (bx - ax, by - ay, bz - az), (cx - bx, cy - by, cz - bz)
+    look = (u[1] * v[2] - u[2] * v[1]) * way[0] + (u[2] * v[0] - u[0] * v[2]) * way[1]
+    return face if look + (u[0] * v[1] - u[1] * v[0]) * way[2] > 0 else face[::-1]
 
 
 def stoop(house, spec, s):
@@ -297,8 +341,8 @@ def stoop(house, spec, s):
                          (face + away[0] * d, sign * t))  # fmt: skip
     c, along = house.xy(*spot(t, deep / 2)), house.u if s in "sn" else house.v
     house.m.box(c, along, (half, deep / 2), house.ground(*c) - 0.2, house.low + house.base - 0.02,
-                house.mats["floor"])  # fmt: skip
-    steps(house, spot(t, deep), s, min(half, 0.75))
+                house.mats.get("steps", house.mats["floor"]))  # fmt: skip
+    steps(house, spot(t, deep), s, min(half, 0.75), 0.0, spec.get("flight"))
     if spec.get("hood"):
         z = house.base + 2.45
         w = Wall(house.m, house.xy(*spot(lo, 0)), house.xy(*spot(hi, 0)), house.mats)
@@ -387,6 +431,7 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
     skirt down to `foot` (None: it hangs over the ground on a sloped underside), a roof."""
     shape = outline(spec.get("shape", "canted"), spec.get("wide", 2.6), spec.get("deep", 0.85))
     mats = w.mats | ({"wall": spec["paint"]} if "paint" in spec else {})
+    under = paint(spec["under"]) if "under" in spec else mats["trim"]
     tall = (z1 - z0) / storeys
     pts = [(s + a, o) for a, o in shape]
     for (a, oa), (b, ob) in zip(pts, pts[1:], strict=False):
@@ -406,7 +451,7 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
         else:  # the sloped underside of a bay that hangs over the ground
             c = lambda q: (s + (q - s) * 0.75)  # noqa: E731
             w.m.poly([w.at(c(a), z0 - 0.45, 0), w.at(c(b), z0 - 0.45, 0), w.at(b, z0, ob),
-                      w.at(a, z0, oa)], mats["trim"])  # fmt: skip
+                      w.at(a, z0, oa)], under)  # fmt: skip
         f.slab(-0.05, f.len + 0.05, z1 - 0.18, z1, 0.1, "trim", under=True)
     kind, rise = spec.get("roof", "hip"), spec.get("rise", 0.6)
     if kind == "none":
@@ -428,18 +473,23 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
 
 def fence(house, spec, s):
     """A fence, a low wall or a hedge along a side of the house, `out` metres before its wall, from
-    `over` metres beyond one end to as much beyond the other, with a gap `gate` (a share)."""
+    `over` metres beyond one end to as much beyond the other, or `from` ... `to` (shares, also under
+    0 and over 1), with a gap `gate` (a share) and `gaps` [[at, metres], ...] for drives."""
     lo, hi = house.extent[s]
     over, away, sign = spec.get("over", 1.5), OUT[s], house.sign(s)
     p = house.owner(s, (lo + hi) / 2, 1)
     d = house.wall_line(p, s) + (away[0] + away[1]) * spec.get("out", 4.0)
-    a, b, kind, high = lo - over, hi + over, spec["kind"], spec.get("high", 1.0)
+    kind, high, share = spec["kind"], spec.get("high", 1.0), lambda at: lo + (hi - lo) * at
+    a = share(spec["from"]) if "from" in spec else lo - over
+    b = share(spec["to"]) if "to" in spec else hi + over
     usual = {"hedge": "#3f5230", "iron": "#26282a", "chain": "#8f9496", "wall": "#8d8578"}
     mat = house.solid(spec.get("color", usual.get(kind, "#e8e6df")), kind)
-    runs = [(a, b)]
-    if spec.get("gate") is not None:
-        g = lo + (hi - lo) * spec["gate"]
-        runs = [(a, g - 0.7), (g + 0.7, b)]
+    gaps = [*spec.get("gaps", []), *([[spec["gate"], 1.4]] if spec.get("gate") is not None else [])]
+    runs, c = [], a
+    for at, wide in sorted(gaps):
+        runs.append((c, min(b, share(at) - wide / 2)))
+        c = max(c, share(at) + wide / 2)
+    runs.append((c, b))
     spot = lambda t: house.xy(*((sign * t, d) if s in "sn" else (d, sign * t)))  # noqa: E731
     along = house.u if s in "sn" else house.v
     for c, e in runs:

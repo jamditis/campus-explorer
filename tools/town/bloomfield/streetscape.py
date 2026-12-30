@@ -12,6 +12,7 @@ from pathlib import Path
 import furniture
 import mesh
 import props
+import sixcorners
 import streetpark
 import towngreen
 from shapely.geometry import LineString, Point, Polygon
@@ -230,7 +231,7 @@ def green(x):
 def build(m, p, streets):
     x = p.props
     x.also(p.fronts)
-    for spot in streetpark.spots():
+    for spot in streetpark.spots() + sixcorners.spots():
         x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
@@ -240,6 +241,7 @@ def build(m, p, streets):
     for name, rule in (
         ("green", lambda: green(x)),
         ("park at State Street", lambda: streetpark.plant(p)),
+        ("six corners", lambda: sixcorners.furnish(x)),
         ("bus stops", s.stops),
         ("corner signs", s.corner_signs),
         ("known spots", lambda: s.known(KNOWN)),

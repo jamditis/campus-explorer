@@ -320,6 +320,15 @@
    "door",
    "trim",
    "base"
+  ],
+  "escapes": [
+   {
+    "side": "right",
+    "at": 0.152,
+    "wide": 4.6,
+    "first": 2.3,
+    "color": "#4a3029"
+   }
   ]
  },
  "1202455761": {
