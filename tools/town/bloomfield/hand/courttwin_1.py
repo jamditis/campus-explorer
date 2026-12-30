@@ -1,9 +1,9 @@
 """The apartment block at the corner of Park Avenue and Broad Street, the twin of the one beyond the
 court (toothframes_1.py, ARCHED), with what its look (looks/0_1.json) cannot say: the high pale
 stone basement, corner stones round the windows, the stone doorway with its arch and two urns, the
-glass fan over its door, the stone in the two low gables of the parapet. That the two are twins was seen in the street, view of 2018; the corner stones also stand on the
-photographs of August 2018 that the look names. UNVERIFIED: every size, and the windows of the
-sides."""
+glass fan over its door, the stone in the two low gables of the parapet. Seen in the street, October
+2026; that the two are twins, view of 2018; the corner stones also stand on the photographs of
+August 2018 that the look names. UNVERIFIED: every size, and the windows of the sides."""
 
 import math
 from pathlib import Path

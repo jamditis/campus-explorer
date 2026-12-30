@@ -2872,8 +2872,7 @@
     "posts": "box",
     "rail": "wall",
     "wrap": "left",
-    "along": 9.4,
-    "steps": 0.5
+    "along": 9.4
    }
   ],
   "panes": [
