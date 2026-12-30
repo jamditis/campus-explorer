@@ -2146,15 +2146,16 @@
  },
  "1238417693": {
   "unverified": [
-   "roof",
    "trim",
-   "shops",
+   "roof",
+   "parapet",
+   "heads",
    "windows",
-   "heads"
+   "cornices"
   ],
   "wall": [
    "brick",
-   "#b8966c"
+   "#a18565"
   ],
   "trim": "#d4ccba",
   "roof": "#d7d7d7",
@@ -2164,7 +2165,7 @@
   "heads": "hood",
   "shops": [
    {
-    "to": 0.8,
+    "to": 0.88,
     "doors": [
      0.35
     ],
@@ -2172,8 +2173,12 @@
     "transom": 0.5,
     "head": 2.7,
     "sign": {
-     "color": "#5b2c3d",
-     "high": 0.45
+     "color": "#e3dac4",
+     "high": 0.5
+    },
+    "awning": {
+     "kind": "slope",
+     "color": "#1f2021"
     }
    },
    {
@@ -2232,12 +2237,19 @@
   ]
  },
  "1238417694": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "roof",
+   "parapet",
+   "windows",
+   "cornices"
+  ],
   "wall": [
    "brick",
    "#c2b192"
   ],
-  "trim": "#ddd7c8",
+  "trim": "#e9e7e0",
   "roof": "#d7d7d7",
   "floors": 1,
   "parapet": 0.8,
@@ -2246,18 +2258,12 @@
     "doors": [
      0.5
     ],
-    "recess": 0.8,
+    "recess": 0.5,
     "head": 2.7,
-    "transom": 0.4,
+    "sill": 0.6,
     "sign": {
-     "color": "#3f5a4a",
-     "high": 0.65
-    },
-    "awning": {
-     "color": "#3f5a4a",
-     "kind": "box",
-     "high": 0.6,
-     "deep": 0.8
+     "color": "#eceae4",
+     "high": 0.7
     }
    }
   ],
@@ -2277,11 +2283,12 @@
   },
   "cornices": [
    {
-    "kind": "tile",
-    "high": 0.5,
-    "deep": 0.4,
-    "color": "#7a4f40"
+    "kind": "cap",
+    "color": "#e9e7e0"
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "1238417695": {
