@@ -110,7 +110,7 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 24/24 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,357 buildings 1,347 have a look or a module. The 1,261 looks in `looks/`: 108 are UNVERIFIED throughout (the usual look
+Of 1,357 buildings 1,347 have a look or a module. The 1,260 looks in `looks/`: 107 are UNVERIFIED throughout (the usual look
 of their year and kind, with roof, size and height from the scan and the aerial), 1,069 in part, 84 not at all. The other
 houses are in modules. A photograph or somebody who stood there backs 991 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's

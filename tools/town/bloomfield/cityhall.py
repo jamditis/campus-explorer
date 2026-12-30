@@ -20,6 +20,7 @@ from civic import (
     Site,
     coping,
     laid,
+    painted,
     plain,
     sash,
     spread,
@@ -33,6 +34,7 @@ from shapely.ops import unary_union
 from shapes import cdt
 
 ID = "1202455691"
+TOWER = "s175_-558"  # the stair tower behind, which the plan has as a house (rear)
 BRICK = material("brick", "#b06c53")
 BAND = material("brick", "#9c5742")
 LIME = ("", "trim_cfc3ac", "#cfc3ac")  # limestone with sixty years of weather on it
@@ -295,8 +297,9 @@ def standing(site, s, line, foot, thick=0.42):
         g = gable([(d, z(h)) for d, h in line], z(foot))
         shape = Polygon([(flip(d), h) for d, h in g.exterior.coords[:-1]])
         w.sheet(shape, "wall")
-        cap = LineString([(flip(d), z(h) - 0.08) for d, h in line]).buffer(0.08, cap_style="flat",
-                                                                    join_style="mitre")
+        cap = LineString([(flip(d), z(h) - 0.08) for d, h in line]).buffer(
+            0.08, cap_style="flat", join_style="mitre"
+        )
         w.raised(cap.intersection(shape), "trim", 0.07)
     for a, d in ((s + thick / 2, DEEP), (s - thick / 2, line[0][0])):  # its two ends
         b = 2 * s - a
@@ -462,7 +465,8 @@ def low_rooms(site):
                 back = Face(m, q, p, MATS)
                 back.sheet(Polygon([(w.len - s, z(h)) for s, h in line]), "wall", 0.35)
                 cap = LineString([(s, z(h) - 0.08) for s, h in line[1:-1]]).buffer(
-                    0.08, cap_style="flat", join_style="mitre")
+                    0.08, cap_style="flat", join_style="mitre"
+                )
                 w.raised(cap.intersection(Polygon(shape)), "trim", 0.06, -0.35)
             else:
                 n = 2
@@ -474,7 +478,8 @@ def low_rooms(site):
         for p, q, r, s in ((a, d, g, e), (c, b, e, g)):
             pts = [(*p, z(eave)), (*q, z(eave)), (*r, z(high)), (*s, z(high))]
             up = (pts[1][0] - pts[0][0]) * (pts[2][1] - pts[1][1]) > (pts[1][1] - pts[0][1]) * (
-                pts[2][0] - pts[1][0])
+                pts[2][0] - pts[1][0]
+            )
             m.poly(pts if up else pts[::-1], ("shingle", "roof_7b8480", "#7b8480"))
 
 
@@ -531,8 +536,16 @@ def tower(site):
         site.block(a[0] - 0.21, a[0] + 0.21, a[1] - 0.21, a[1] + 0.21, 14.9, 15.95, LIME)
         urn(site, *a, 15.95, 0.95)
     half, cut = 1.68, 0.42
-    out = [(-half + cut, -half), (half - cut, -half), (half, -half + cut), (half, half - cut),
-           (half - cut, half), (-half + cut, half), (-half, half - cut), (-half, -half + cut)]
+    out = [
+        (-half + cut, -half),
+        (half - cut, -half),
+        (half, -half + cut),
+        (half, half - cut),
+        (half - cut, half),
+        (-half + cut, half),
+        (-half, half - cut),
+        (-half, -half + cut),
+    ]
     pts = lambda grow: [site.at(s + a * grow, d + b * grow) for a, b in out]  # noqa: E731
     for grow, z0, z1 in ((1.0, 14.9, 18.0), (1.06, 18.0, 18.15), (1.14, 18.15, 18.3),
                          (0.78, 18.3, 18.65)):  # fmt: skip
@@ -659,14 +672,24 @@ def ramp(site, p, way, half, rise):
 def car_park(site, p):
     """Asphalt behind, from the police headquarters to the west lawn, with white lines."""
     m = site.m
-    ring = Polygon([site.at(*q) for q in ((-12.0, 21.0), (0.2, 21.0), (0.2, DEEP), (29.0, DEEP),
-                                          (29.0, 47), (-47, 47), (-47, 36.0), (-12.4, 36.0))])
+    ring = Polygon(
+        [
+            site.at(*q)
+            for q in (
+                (-12.0, 21.0),
+                (0.2, 21.0),
+                (0.2, DEEP),
+                (29.0, DEEP),
+                (29.0, 47),
+                (-47, 47),
+                (-47, 36.0),
+                (-12.4, 36.0),
+            )
+        ]
+    )
     ring = ring.difference(footprint().buffer(0.01))
-    for g in getattr(ring, "geoms", [ring]):
-        for t in cdt(g.segmentize(3.0)):
-            m.poly([(x, y, p.z(x, y) + 0.03) for x, y in t], ASPHALT)
-    for k in range(7):
-        laid(m, p, site.rect(10.6 + 2.7 * k, 10.7 + 2.7 * k, 30.5, 35.0), WHITE, 0.05)
+    lines = [Polygon(site.rect(10.6 + 2.7 * k, 10.7 + 2.7 * k, 30.5, 35.0)) for k in range(7)]
+    painted(m, p, ring, ASPHALT, {"white": unary_union(lines)}, 0.03)
 
 
 def planted(p):

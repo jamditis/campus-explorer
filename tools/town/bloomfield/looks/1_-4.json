@@ -1529,24 +1529,5 @@
    }
   ],
   "rail": "#e8e6df"
- },
- "s175_-558": {
-  "wall": [
-   "brick",
-   "#a08a78"
-  ],
-  "porches": [
-   {
-    "kind": "none"
-   }
-  ],
-  "chimneys": [],
-  "windows": {
-   "front": [],
-   "left": [],
-   "right": [],
-   "back": []
-  },
-  "unverified": true
  }
 }
