@@ -1,8 +1,9 @@
 """Broad Street from Park Avenue to the north edge of the map: no wooden poles and no wires, but
 grey steel lamps with banners; the masts of the signals at Belleville Avenue; the signs, one by one
 with their words; the hedges, the round shrubs and the board of the offices on the west side; the
-high school's sign with its screen, its flagpole, its bench and its bronze tiger. All seen in the
-street, December 2026; every place within about 4 m along the street.
+high school's sign with its screen and its bench (its flagpole, its hedge and its bronze tiger are
+highschool_5.py's). All seen in the street, December 2026; every place within about 4 m along the
+street.
 
 A place here is (s, v): metres along the street's line (streetlines.Way, which runs north), and
 metres to the west (v > 0) or east (v < 0) of it. UNVERIFIED: the kinds of the trees but for the
@@ -10,7 +11,6 @@ pine and the cedar; what the banners show; the lamps on the east side north of t
 
 import math
 
-import furniture
 import garden
 import looks
 import streetlines
@@ -66,7 +66,6 @@ SHRUBS = [  # kind, (s, v), scale
 HEDGES = [  # from, to (s, v), height
     ((615, 12.6), (627, 12.6), 0.9), ((641, 12.8), (650, 12.8), 0.9),
     ((602, 11.2), (603.6, 11.2), 0.9), ((607.6, 11.8), (611, 11.8), 0.9),
-    ((436, 13.4), (450.5, 13.4), 1.0),
 ]  # fmt: skip
 NO_CARS = [(1, 365, 452), (-1, 365, 440), (1, 478, 497)]  # nobody parks there
 PROPS = [  # kind, (s, metres behind the west curb)
@@ -258,33 +257,6 @@ def solar(m, z, q, u):
     m.poly(ring[::-1], looks.paint("#22272e", "metal"))
 
 
-def pole(m, q, z, high, r=0.06):
-    white = looks.paint("#e6e6e2", "metal")
-    for a, z0, z1 in ((0.16, -0.2, 0.2), (r, 0.2, high), (0.11, high, high + 0.16)):
-        m.prism(garden.ring_of(q, a), z + z0, z + z1, white)
-
-
-def flag(m, q, z, u):
-    """The flag in a light wind: thirteen stripes and the blue field, in three folds."""
-    stripes, high, wide = 13, 1.15, 1.9
-    n = (-u[1], u[0])
-
-    def at(a, b):
-        droop, sway = 0.42 * a, 0.12 * math.sin(a * 3.4)
-        return (q[0] + u[0] * (0.06 + a) + n[0] * sway, q[1] + u[1] * (0.06 + a) + n[1] * sway,
-                z - droop + b)  # fmt: skip
-
-    cuts = [0.0, 0.38, 0.76, 1.3, wide]
-    for k in range(stripes):
-        b0, b1 = high * k / stripes, high * (k + 1) / stripes
-        for a, c in zip(cuts, cuts[1:], strict=False):
-            blue = k >= 6 and c <= 0.77
-            mat = looks.paint("#2b3560" if blue else "#a83238" if k % 2 == 0 else "#ecebe7")
-            ring = [at(a, b0), at(c, b0), at(c, b1), at(a, b1)]
-            m.poly(ring, mat)
-            m.poly(ring[::-1], mat)
-
-
 def legacy(m, z, q, look):
     """The black board of the offices behind the car park, a gold mark over a gold word."""
     mats = Colors(back=looks.paint("#1d1f21"))
@@ -340,19 +312,6 @@ def easel(m, z, q, look):
         face(0.05, 0.67, 0.12, 1.1, 0.01, "#cdb9b4")
         for k in range(7):
             face(0.12, 0.45 + 0.05 * (k % 3), 0.24 + 0.1 * k, 0.27 + 0.1 * k, 0.015, "#6d3f3f")
-
-
-def tiger(m, z, q, u):
-    """The bronze tiger on its base of stone, walking to the north."""
-    n, bronze = (-u[1], u[0]), looks.paint("#5a4a35", "metal")
-    m.box(q, u, (1.15, 0.45), z - 0.2, z + 0.62, looks.paint("#a89f8d"))
-    z += 0.62
-    spot = lambda a, b: (q[0] + u[0] * a + n[0] * b, q[1] + u[1] * a + n[1] * b)  # noqa: E731
-    for a, b in ((-0.62, -0.12), (-0.44, 0.12), (0.4, -0.12), (0.62, 0.12)):
-        m.box(spot(a, b), u, (0.07, 0.06), z, z + 0.45, bronze)
-    m.box(spot(-0.02, 0), u, (0.72, 0.17), z + 0.4, z + 0.78, bronze, bottom=True)
-    m.box(spot(0.82, 0), u, (0.2, 0.14), z + 0.55, z + 0.88, bronze, bottom=True)
-    furniture.beam(m, (*spot(-0.7, 0), z + 0.7), (*spot(-1.12, 0.05), z + 0.3), 0.035, bronze)
 
 
 def bench(m, z, q, u):
@@ -450,15 +409,8 @@ def plant(s, m, p):
     if inside(q):
         school_sign(m, p.z(*q), q, 222)
         x.hold(*q, 1.6)
-    q = WAY.at(448.6, 14.6)
+    q, u = WAY.at(409.5, 13.4), WAY.frame(409.5)[1]
     if inside(q):
-        pole(m, q, p.z(*q), 15.5, 0.085)
-        x.hold(*q, 0.4)
-    q, u = WAY.at(404.5, 14.6), WAY.frame(404.5)[1]
-    if inside(q):
-        tiger(m, p.z(*q), q, (-u[0], -u[1]))
-        x.hold(*q, 1.2)
-        q = WAY.at(409.5, 13.4)
         bench(m, p.z(*q), q, u)
         x.hold(*q, 0.9)
     for a, b, high in HEDGES:

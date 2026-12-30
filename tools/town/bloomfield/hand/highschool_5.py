@@ -674,7 +674,7 @@ LAWNS = [
     [(22.0, 299.6), (31.6, 299.0), (33.6, 317.6), (20.4, 317.8), (20.2, 303.0)],
     [(26.0, 334.8), (36.2, 334.8), (37.6, 351.6), (30.8, 358.4), (26.4, 354.6)],
 ]
-POLE = (30.6, 324.0)
+POLE, TIGER = (30.6, 324.0), (29.4, 298.0)
 
 
 def green():
@@ -697,7 +697,8 @@ def plaza():
 
 
 def forecourt(m, p):
-    """What stands between the old front, the entrance and Broad Street."""
+    """What stands between the old front, the entrance and Broad Street, but for the sign with the
+    screen, the bench and the bin at the curb (broadstreet.py)."""
     for ring in LAWNS:  # a low clipped hedge toward the street
         a, b = ring[1], ring[2]
         garden.hedge(m, (a[0] - 0.6, a[1] + 1.0), (b[0] - 0.6, b[1] - 1.0), p.z, 0.7, 0.65)
@@ -717,7 +718,6 @@ def forecourt(m, p):
     civic.flag(m, POLE, top - 0.2, 0.9)
     long_board(m, p, (28.6, 309.0), 5.4, ("BLOOMFIELD HIGH SCHOOL",))
     pier_sign(m, p)
-    corner_sign(m, p)
     for c in ((22.4, 337.0), (22.6, 341.0), (22.0, 314.4)):
         table(m, p, c, RED)
     for c, u in (((21.0, 331.6), (0.0, 1.0)), ((21.0, 321.0), (0.0, 1.0)),
@@ -730,8 +730,7 @@ def forecourt(m, p):
                                 ("planter_town", 30.2, 282.0, 0, 0.7),
                                 ("planter_town", 30.8, 262.4, 0, 0.7),
                                 ("planter_town", 30.8, 272.0, 0, 0.7),
-                                ("bin_town", 32.4, 277.6, 0, 0.4),
-                                ("mailbox_street", 34.2, 285.4, 0, 0.5)):  # fmt: skip
+                                ("bin_town", 32.4, 277.6, 0, 0.4)):  # fmt: skip
         if p.props:
             p.props.put(kind, x, y, turn, r)
     for k in range(5):
@@ -785,28 +784,6 @@ def pier_sign(m, p):
     spots = [(c[0] + 0.7 * s + u[0] * 0.3 * k, c[1] + u[1] * 0.3 * k)
              for s in (-1, 1) for k in range(-5, 6)]  # fmt: skip
     garden.flowers(m, spots, p.z, [REDS, WHITE], 0.13)
-
-
-def corner_sign(m, p):
-    """The school's sign at the corner of Belleville Avenue: brick, a board of lights, the name."""
-    c, u = (35.0, 353.4), (0.72, -0.694)
-    a, b = ((c[0] + u[0] * k * 1.9, c[1] + u[1] * k * 1.9) for k in (-1, 1))
-    z = p.z(*c)
-    m.box(c, u, (2.05, 0.35), z - 0.2, z + 0.8, looks.material("brick", "#9a5a48"))
-    m.box(c, u, (2.12, 0.42), z + 0.8, z + 0.9, DRESS["stone"], True)
-    m.box(c, u, (1.9, 0.2), z + 0.9, z + 2.1, DRESS["shade"])
-    m.box(c, u, (1.9, 0.18), z + 2.1, z + 3.0, WHITE)
-    for i, j in ((b, a), (a, b)):
-        w = wall(m, i, j)
-        w.slab(0.1, w.len - 0.1, z + 2.2, z + 2.9, 0.22, "red")
-        letters.write(w, "BLOOMFIELD HIGH", 0.24, w.len / 2, z + 2.4, "white", 0.23)
-        letters.write(w, "GO BENGALS", 0.26, w.len / 2, z + 1.35, "gold", 0.21)
-    for k in (-2.9, 2.9):
-        q = (c[0] + u[0] * k, c[1] + u[1] * k)
-        garden.bush(m, q, p.z(*q), 0.5, 0.8)
-    spots = [(c[0] - u[1] * 0.8 * s + u[0] * 0.3 * k, c[1] + u[0] * 0.8 * s + u[1] * 0.3 * k)
-             for s in (-1, 1) for k in range(-6, 7)]  # fmt: skip
-    garden.flowers(m, spots, p.z, [WHITE], 0.13)
 
 
 def planted(p):
@@ -882,7 +859,7 @@ def build(m, p):
             joints(m, low, known, mats | {"joint": looks.paint(known["joints"]["color"])})
             dress(m, p, low, mats)
     with m.inferred():
-        tiger(m, (26.6, 292.2), p.z(26.6, 292.2))
+        tiger(m, TIGER, p.z(*TIGER))
         northcurve(m, low)
         greathall(m, p, low)
         statestreet(m, p, low)
