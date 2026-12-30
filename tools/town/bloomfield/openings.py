@@ -59,6 +59,11 @@ class Face(Wall):
     def raised(self, shape, mat, out, back=0.0):
         self.sheet(shape, mat, out)
         self.rim(shape, mat, out, back)
+        if back < 0:  # a coping that looks over the roof behind it has a back too
+            for g in getattr(shape, "geoms", [shape]):
+                if g.geom_type == "Polygon" and g.area > 1e-4:
+                    for t in cdt(g):
+                        self.m.poly([self.at(s, z, back) for s, z in t[::-1]], self.mats[mat])
 
     def skin(self, outline, holes, mat="wall", depth=0.25, glass="glass", reveal=None):
         """The wall itself with `holes` (outlines) in it, their reveals, and what closes them."""
@@ -93,7 +98,7 @@ class Face(Wall):
             for e in ends:
                 wide = long if (k + e) % 2 else short
                 s = 0.0 if e == 0 else self.len - wide
-                self.flat(s, s + wide, z0 + h * k, z0 + h * (k + 1) - 0.02, mat, out)
+                self.slab(s, s + wide, z0 + h * k, z0 + h * (k + 1) - 0.02, out, mat)
 
 
 def ring_of(mid, z, r0, r1, n=24):

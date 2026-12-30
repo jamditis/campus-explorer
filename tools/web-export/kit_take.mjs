@@ -47,5 +47,5 @@ for (const n of most.map(Number)) {
   const map = new Map(), p = [], c = [], f = []; for (const i of t) { if (!map.has(i)) { map.set(i, map.size); p.push(...[0, 1, 2].map(k => Math.round(P[3 * i + k] * 1000))); c.push(...[0, 1, 2].map(k => Math.round(C[3 * i + k] * 255))); } f.push(map.get(i)); }
   out.push({ p, c, f }); console.log(`${name}: ${index.length / 3} to ${t.length / 3} triangles, error ${(err * 100).toFixed(1)} %`);
 }
-writeFileSync(new URL(`./assets/${name}.json`, import.meta.url), JSON.stringify(out));
+writeFileSync(new URL(`../kit/assets/${name}.json`, import.meta.url), JSON.stringify(out));
 console.log(`${name}: ${hi.map((v, k) => (v - lo[k]).toFixed(2)).join(' x ')} m`);

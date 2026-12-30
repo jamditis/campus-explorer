@@ -153,9 +153,9 @@ def meet(parts):
         for s, (a, b) in spans.items():
             if sum(d - c for c, d, _ in p.next[s]) > 0.5 * (b - a):
                 p.over[s] = 0.0
-                if s in GABLED.get(p.kind, "") and all(
+                if p.kind != "flat" and all(
                     q.top() < p.low + 0.1 for _, _, q in p.next[s]
-                ):  # a gable over a porch or a low wing keeps its eaves
+                ):  # a roof over a porch or a low wing keeps its eaves
                     edge = {"s": "y0", "n": "y1", "w": "x0", "e": "x1"}[s]
                     setattr(p, edge, getattr(p, edge) + (OVER if s in "ne" else -OVER))
                     p.over[s] = OVER
@@ -211,10 +211,12 @@ class House:
 
     def on_the_ground(self):
         """Whether one drives or walks in without a step: a garage, a shop."""
-        front = sides.row_of(self.look, "front", 1) or []
+        rows = {k: sides.row_of(self.look, k, 1) for k in ("front", "right", "back", "left")}
+        kinds = {k: [kind for _, kind, _ in row or []] for k, row in rows.items()}
         return bool(self.look.get("shops")) or (
-            any("garage" in kind for _, kind, _ in front)
-            and not any(kind in ("door", "double") for _, kind, _ in front)
+            rows["front"] is not None  # a row that the look leaves out has a front door
+            and any("garage" in kind for row in kinds.values() for kind in row)
+            and not any(kind in ("door", "double") for kind in kinds["front"])
             and all(q["kind"] == "none" for q in self.look.get("porches", []))
         )
 
@@ -241,7 +243,7 @@ class House:
         if said and any("wide" in q or q["kind"] in ("none", "stoop") for q in specs):
             porches = []  # the look says where they stand, not the scan
         self.parts = rest + porches
-        drawn = []  # (roof, what the look says of it)
+        drawn, invented = [], []  # (roof, what the look says of it); roofs that no source shows
         for q in specs or []:
             s = self.side_named(q.get("side", "front"))
             if q["kind"] in ("stoop", "none") or (porches and not said):
@@ -252,6 +254,7 @@ class House:
             p = Part(fore.rect(self, q, s))
             drawn.append((p, q))
             self.parts.append(p)
+            invented += [] if known else [p]
         plain = next(
             (q for q in specs or [] if q["kind"] not in ("stoop", "none")), {"kind": "open"}
         )
@@ -260,7 +263,8 @@ class House:
         meet(self.parts)
         self.set_doors(porches)
         for p in self.parts:
-            self.roof(p)
+            with self.m.inferred(lambda mat, p=p: p in invented):
+                self.roof(p)  # a guess whatever the tone of the house's own roof is known from
             if p not in porches:
                 self.walls(p, rest, detail, porches)
                 self.joints(p, porches)
@@ -335,7 +339,7 @@ class House:
 
     def floors(self, p):
         eaves = p.low if p.kind != "flat" else p.low - 0.05
-        n = max(1, round((eaves - self.base) / 2.85)) if eaves - self.base > 2.0 else 0
+        n = max(1, round((eaves - self.base) / 2.85)) if eaves - self.base > 1.7 else 0
         return self.row.get("storeys", n) if n > 1 else n
 
     def storey(self, p):
@@ -714,7 +718,7 @@ class House:
             foot = self.base
         if eaves - foot < 0.2:
             return
-        n = self.floors(p) if eaves - self.base > 2.0 else 0
+        n = self.floors(p) if eaves - self.base > 1.7 else 0
         t0 = self.line(p, s)[0] + math.dist(p.side(s)[0], a)
         sure = "windows" not in self.usual and name in (self.look.get("windows") or {})
         with self.m.inferred(

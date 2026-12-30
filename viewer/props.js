@@ -25,7 +25,7 @@ export function createProps(app) {
       const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetch(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
       if (!got.ok) throw new Error(`${meta.file}: ${got.status}`);
       const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './');
-      scene.updateMatrixWorld(true); app.look.decorate(scene);
+      scene.updateMatrixWorld(true); app.look.decorate(scene); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       scene.traverse(o => {
         if (!o.isMesh) return;
         const name = [o.name, o.parent.name].map(n => n.match(/^(.+_[012])(_UNVERIFIED)?/)?.[1]).find(n => meta.kinds[n?.slice(0, -2)]); if (!name) return;
@@ -42,7 +42,8 @@ export function createProps(app) {
   }
   function poolOf(o, name) {
     const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
-    mesh.castShadow = !name.endsWith('2'); mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
+    o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, tall = b.max.y > 0.1, big = b.max.y > 1.25; // a cover in the road throws no shadow, a hydrant one near the eye alone
+    mesh.castShadow = name.endsWith('0') ? tall : name.endsWith('1') && big; mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
     mesh.userData.tinted = o.material.name === 'kit_gloss'; group.add(mesh); return mesh;
   }
   function room(mesh, n) {

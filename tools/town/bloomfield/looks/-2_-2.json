@@ -1,0 +1,450 @@
+{
+ "s-235_-306": {
+  "src": [
+   "https://re-nj.com/wp-content/uploads/2021/06/Six_Points_Jan_2021-4.jpg"
+  ],
+  "wall": [
+   "limestone",
+   "#eee6d3"
+  ],
+  "trim": "#454b52",
+  "frame": "#eceded",
+  "roof": "#d2d2cf",
+  "heads": "none",
+  "window": "pair",
+  "base": [
+   "limestone",
+   "#cbc1aa"
+  ],
+  "garage": "#1f2123",
+  "door": "#3c3f42",
+  "walls": {
+   "1": [
+    "limestone",
+    "#eee6d3"
+   ],
+   "2": [
+    "limestone",
+    "#eee6d3"
+   ],
+   "3+": [
+    "siding",
+    "#8d9cab"
+   ]
+  },
+  "unverified": [
+   "windows",
+   "roof",
+   "door",
+   "porches"
+  ],
+  "year": 2018,
+  "storeys": 6,
+  "parts": [
+   [
+    0,
+    6,
+    3,
+    8,
+    "flat",
+    22.02,
+    0
+   ],
+   [
+    0.5,
+    8,
+    0,
+    3,
+    "flat",
+    4.2,
+    0
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "tall"
+     ],
+     [
+      0.75,
+      "door",
+      {
+       "light": 0.6
+      }
+     ]
+    ]
+   }
+  },
+  "chimneys": [],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ]
+ },
+ "s-194_-193": {
+  "wall": [
+   "block",
+   "#c9c6bb"
+  ],
+  "trim": "#d8d5ca",
+  "roof": "#cfcdc6",
+  "base": [
+   "concrete",
+   "#a7a298"
+  ],
+  "chimneys": [],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "door": "#6b6f70",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ]
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": true
+ },
+ "1238417706": {
+  "floors": 2,
+  "wall": [
+   "brick",
+   "#a9805f"
+  ],
+  "trim": "#d9d2c0",
+  "roof": "#dad9d4",
+  "parapet": 0.8,
+  "heads": "stone",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "door": "#3b2d24",
+  "shops": [
+   {
+    "from": 0.02,
+    "to": 0.44,
+    "doors": [
+     0.5
+    ],
+    "recess": 0.8,
+    "transom": 0.45,
+    "base": [
+     "limestone",
+     "#b9b09c"
+    ],
+    "sign": {
+     "color": "#33493f",
+     "high": 0.8
+    }
+   },
+   {
+    "from": 0.45,
+    "to": 0.98,
+    "doors": [
+     0.4
+    ],
+    "stairs": [
+     0.93
+    ],
+    "recess": 0.8,
+    "transom": 0.45,
+    "base": [
+     "limestone",
+     "#b9b09c"
+    ],
+    "sign": {
+     "color": "#7a6a4a",
+     "high": 0.8
+    },
+    "awning": {
+     "color": "#4a5a54",
+     "high": 0.8
+    }
+   }
+  ],
+  "windows": {
+   "front": {
+    "2": [
+     [
+      0.14,
+      "pair"
+     ],
+     [
+      0.38,
+      "pair"
+     ],
+     [
+      0.62,
+      "pair"
+     ],
+     [
+      0.86,
+      "pair"
+     ]
+    ]
+   },
+   "right": {
+    "1": [],
+    "2": 4
+   },
+   "left": {
+    "1": [
+     [
+      0.3,
+      "small"
+     ],
+     [
+      0.7,
+      "small"
+     ]
+    ],
+    "2": 5
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "door"
+     ]
+    ],
+    "2": 3
+   }
+  },
+  "bands": [
+   {
+    "floor": 2,
+    "color": "#cfc6b2",
+    "high": 0.25
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "corbel",
+    "high": 0.6,
+    "deep": 0.22
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.3,
+      0
+     ],
+     [
+      0.36,
+      0.6
+     ],
+     [
+      0.64,
+      0.6
+     ],
+     [
+      0.7,
+      0
+     ]
+    ]
+   }
+  ],
+  "unverified": true
+ },
+ "1238417703": {
+  "floors": 1,
+  "wall": [
+   "brick",
+   "#b98f69"
+  ],
+  "trim": "#d8d0bd",
+  "roof": "#dad9d4",
+  "parapet": 0.7,
+  "door": "#2f5a6a",
+  "shops": [
+   {
+    "from": 0.03,
+    "to": 0.37,
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.6,
+    "frame": "#e8e6df"
+   },
+   {
+    "from": 0.37,
+    "to": 0.63,
+    "doors": [
+     0.5
+    ],
+    "sill": 0.95,
+    "head": 2.6,
+    "frame": "#e8e6df",
+    "awning": {
+     "kind": "round",
+     "color": "#3a6a80",
+     "high": 0.7,
+     "deep": 1.2
+    }
+   },
+   {
+    "from": 0.63,
+    "to": 0.97,
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.6,
+    "frame": "#e8e6df"
+   }
+  ],
+  "bands": [
+   {
+    "z": 2.85,
+    "color": "#d8d0bd",
+    "high": 0.2
+   }
+  ],
+  "windows": {
+   "right": [
+    [
+     0.12,
+     "square"
+    ],
+    [
+     0.3,
+     "square"
+    ],
+    [
+     0.5,
+     "door"
+    ],
+    [
+     0.7,
+     "square"
+    ],
+    [
+     0.88,
+     "square"
+    ]
+   ],
+   "left": [],
+   "back": [
+    [
+     0.5,
+     "door"
+    ]
+   ]
+  },
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#cfc6b2"
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0.35
+     ],
+     [
+      0.12,
+      0.35
+     ],
+     [
+      0.12,
+      0
+     ],
+     [
+      0.88,
+      0
+     ],
+     [
+      0.88,
+      0.35
+     ],
+     [
+      1,
+      0.35
+     ]
+    ]
+   }
+  ],
+  "unverified": true
+ },
+ "1238417704": {
+  "front": "ne",
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "roof",
+   "frame",
+   "shops",
+   "windows",
+   "cornices",
+   "front"
+  ],
+  "floors": 1,
+  "wall": [
+   "stucco",
+   "#e2dac6"
+  ],
+  "trim": "#e8e6df",
+  "roof": "#4d5258",
+  "parapet": 0.5,
+  "frame": "#c9cac8",
+  "shops": [
+   {
+    "from": 0.02,
+    "to": 0.98,
+    "doors": [
+     0.5
+    ],
+    "sill": 0.4,
+    "head": 2.6,
+    "sign": {
+     "color": "#eeede8",
+     "high": 0.95,
+     "z": 2.75
+    }
+   }
+  ],
+  "windows": {
+   "left": [],
+   "right": [],
+   "back": [
+    [
+     0.5,
+     "door"
+    ]
+   ]
+  },
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#dcdad4",
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ]
+ },
+ "s-312_-289": {
+  "unverified": true
+ }
+}

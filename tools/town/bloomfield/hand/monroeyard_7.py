@@ -53,7 +53,9 @@ def garages(m, p):
 
 def build(m, p):
     garages(m, p)
-    b = next(q for q in p.d["buildings"] if q["id"] == ID)
+    b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
+    if not b:  # a part of the town without it (square.py)
+        return
     known = looks.table(Path(__file__).parents[1])[ID]
     h = houses.House(m, b, looks.home_mats(b, known), p.z)
     with m.inferred():

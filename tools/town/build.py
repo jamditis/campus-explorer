@@ -297,6 +297,13 @@ def roof(m, ring, z, top, mat, coping):
         m.poly([(*b, z), (*a, z), (*a, top), (*b, top)], coping)
 
 
+def off_the_porches(p):
+    """No tree stands in a porch or a bay: their outlines are known when the houses are built."""
+    if p.fronts:
+        fronts_ = unary_union([Polygon(q).buffer(0) for q in p.fronts]).buffer(0.3)
+        p.d["trees"] = [t for t in p.d["trees"] if not fronts_.contains(Point(t[0], t[1]))]
+
+
 def buildings(m, p, table, road, route):
     """Every body of every building: walls by the side they look at, a roof, its plant."""
     rows = [b for b in p.d["buildings"] if b["id"] not in p.taken]
@@ -531,6 +538,7 @@ def main(folder, out, window=None):
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
     print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
+    off_the_porches(p)
     n = m.triangles()
     p.own.build(m, p, rail_z)
     for q in hand:
