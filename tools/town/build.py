@@ -693,7 +693,7 @@ def main(folder, out, window=None):
     if not apart:
         extras = {"treeList": trees, "place": here}
         mesh_math.write_glb(m, out, extras, about)
-        return finish(free)
+        return
     # squares of the map: a file for each, in the frame of the campus
     Path(out).mkdir(parents=True, exist_ok=True)
     for i, j in sorted({k[1:3] for k in m.parts}):
@@ -713,7 +713,7 @@ def main(folder, out, window=None):
 
 
 def finish(free):
-    """A town with parts that hang in the air is not done."""
+    """A town in squares with parts that hang in the air is not done (Newark's wires do hang)."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
 

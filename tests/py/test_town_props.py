@@ -30,6 +30,8 @@ class Kit(unittest.TestCase):
                 with self.subTest(prop=name, lod=lod):
                     s = kit.make(e, lod)
                     self.assertLessEqual(s.count(), e["most"][lod])
+                    if name.startswith("beacon_head"):  # hangs from its mast or its wire
+                        continue
                     low = min(float(p[..., 2].min()) for p, *_ in s.done().values())
                     self.assertLess(abs(low), 0.35, "floats or is sunk")
 
@@ -187,6 +189,28 @@ class Bloomfield(unittest.TestCase):
         bad = [r for r in self.rows if not r[0].startswith(on)
                and road.contains(Point(r[1], r[2]))]  # fmt: skip
         self.assertEqual(bad, [])
+
+    def test_stop_signs_stand_only_where_they_were_seen_and_face_the_driver(self):
+        town = ROOT / "tools" / "town" / "bloomfield"
+        seen = json.loads((town / "signs.json").read_text())["corners"]
+        stops = [r for r in self.rows if r[0] == "sign_stop"]
+        used = set()
+        for kind, x, y, heading in seen:
+            if kind == "yield":
+                continue
+            look = math.radians(90 - heading)  # the way the driver looks
+            mine = [
+                k
+                for k, (_, a, b, turn) in enumerate(stops)
+                if math.dist((a, b), (x, y)) < 45 and math.cos(turn - look) < -0.75
+            ]
+            used.update(mine)
+            near = sorted(mine, key=lambda k: math.dist(stops[k][1:3], (x, y)))  # noqa: B023
+            for k in near[:1] if kind == "right" else ():
+                _, a, b, _ = stops[k]
+                self.assertGreater((a - x) * math.sin(look) - (b - y) * math.cos(look), 1, (x, y))
+        self.assertGreater(len(stops), 45)
+        self.assertEqual([s for k, s in enumerate(stops) if k not in used], [])
 
     def test_a_goosenecks_arm_is_over_the_street(self):
         lamps = [r for r in self.rows if r[0].startswith("lamp_goose")]

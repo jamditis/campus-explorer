@@ -507,8 +507,10 @@ def sign_hump(s, lod):
     orange, z = "#f07f22", 6 * 12 * INCH
     square(s, lod, z + 1.2)
     n, edge = (3, 0, 0)[lod], (0.4 * INCH, 0.6 * INCH, BLACK)
-    speed = [(line("15", z + 6.6 * INCH, 8 * INCH, n, wide=1.1, t=0.17), BLACK, False),
-             (line("MPH", z + 2.2 * INCH, 3 * INCH, n, wide=1.1, t=0.17), BLACK, True)]
+    speed = [
+        (line("15", z + 6.6 * INCH, 8 * INCH, n, wide=1.1, t=0.17), BLACK, False),
+        (line("MPH", z + 2.2 * INCH, 3 * INCH, n, wide=1.1, t=0.17), BLACK, True),
+    ]
     face(s, lod, sheet(18 * INCH, 18 * INCH, 1.5 * INCH, lod, z=z), orange,
          speed[: 3 - max(lod, 1)], edge)  # fmt: skip
     half = 15 * INCH * math.sqrt(2)

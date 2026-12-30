@@ -1,16 +1,28 @@
-"""Eight buildings west of the green with a part that no look can say (looks/-2_1.json): the white
-rails of the steps at the side of the beige house, and the two-family house whose porches, one
-over the other, have wide round arches on paired white columns (both seen in the street, view of
-May 2018); the office house whose upper floor of upright ribbed boards leans out over a ground
-floor of dark red brick, with a dark entry in a pale frame (street photographs of August 2018);
-the yellow house over a shop whose shopfront runs on under a low wing at its left (street
-photographs of August 2018, the wing's place and the chimney's from the 2020 aerial); the diamonds
-of pale stone in the parapet of a five-storey apartment house, and the pale west court, the brick
-stack and the black fire escapes of two others (aerial photograph of November 2019,
+"""Thirteen buildings west of the green with a part that no look can say (looks/-2_1.json): the
+white rails of the steps at the side of the cream house and the balcony over them, and the two-
+family house whose porches, one over the other, have wide round arches on paired white columns
+(both seen in the street, view of May 2018); the office house whose upper floor of bronze metal
+panels, the right half darker, leans out over a ground floor of red brick, with a glass entry in
+a pale frame, a pale panel with a door and a box over the roof at the left (street photographs of
+August 2018; seen in the street, October 2026); the pale corner stones round the windows of a
+brick apartment house and the small stone diamonds in its parapet (seen in the street, view of
+2018); the yellow house over a shop whose shopfront runs on under a low wing at its left (street
+photographs of August 2018, the wing's place and the chimney's from the 2020 aerial); the
+diamonds of pale stone in the parapet of a five-storey apartment house, and the pale west court,
+the brick stack and the black fire escapes of two others (aerial photograph of November 2019,
 commons.wikimedia.org, "Christ Church in Bloomfield & Glen Ridge.jpg"); and the house whose
 middle roof is brown between two dark grey ones (aerial of 2020).
 
-UNVERIFIED: the rails of the porches and the rise of their arches; how far the ribbed floor leans
+The two steep narrow gables over the front of the low row, one window each, are here too (seen in
+the street, view of 2018; their places from the 2020 aerial). So are the stone band of three
+apartment houses, which stops at the frame of the door (`door_band`), the grey paved court of one
+of them with its low stone planters (seen in the street, October 2026), the pent roof that runs
+all round a white house at a corner (`pent_ring`; seen in the street, view of October 2025), and
+the white house whose eaves have brackets only beside its front gable.
+
+UNVERIFIED: the size and places of the planters; the size of these gables; the posts and size of
+the balcony; the size of the box on the office's roof and of its panels; the places of the small
+diamonds; the rails of the porches and the rise of their arches; how far the ribbed floor leans
 out, its windows on the long sides, the size of the entry; the depth of the shop's wing; the size
 of the diamonds; the rails and treads of the fire escapes, and their lowest landing."""
 
@@ -23,12 +35,13 @@ import fronts
 import houses
 import looks
 import porches
+import sides
 from facade import Wall
 from shapely.geometry import Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS = (
+STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS, STONES, ROW, BLOCK, PENT, GABLE = (
     "s-187_167",
     "s-188_181",
     "1126027204",
@@ -37,11 +50,18 @@ STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS = (
     "1202455723",
     "1202455745",
     "s-193_233",
+    "1202455751",
+    "s-179_201",
+    "1202455746",
+    "s-260_289",
+    "s-272_248",
 )
-IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS)
+IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS, STONES, ROW, BLOCK, PENT, GABLE)
 LOOKS = Path(__file__).parent.parent / "looks"
 # the wing's corners: at the street beside the house, at its far end, behind, and under the house
 WING = [(-302.54, 192.91), (-295.4, 196.5), (-297.13, 199.65), (-304.27, 196.07)]
+# the paved court between two wings, from the wall with the entrance to the sidewalk
+PAVED = [(-252.96, 243.3), (-247.31, 243.36), (-247.29, 257.3), (-253.08, 258.2)]
 CREAM = looks.paint("#d8d0bd")
 
 
@@ -49,6 +69,10 @@ def footprint():
     rows = {b["id"]: b for b in json.loads((LOOKS.parent / "plan.json").read_text())["buildings"]}
     made = [Polygon(rows[k]["body"][0][0]).buffer(0) for k in IDS]
     return unary_union([*made, Polygon(WING)]).buffer(-0.25)
+
+
+def plaza():
+    return Polygon(PAVED)
 
 
 def quad(w, mat, *pts, both=False):
@@ -144,13 +168,66 @@ def handrails(h):
             h.m.box(q, h.u, (0.05, 0.05), z, (top if q == b else foot) + 1.0, h.mats["trim"])
 
 
+def balcony(h):
+    """The balcony over the side doors: a white deck on two posts, with a rail."""
+    spec = next(q for q in h.look["porches"] if q["kind"] == "stoop")
+    s = h.side_named(spec["side"])
+    lo, hi = h.extent[s]
+    t, half, deep = lo + (hi - lo) * spec["at"], spec["wide"] / 2, spec["deep"]
+    face, (_, oy), sign = h.wall_line(h.owner(s, t, 1), s), porches.OUT[s], h.sign(s)
+    spot = lambda k, d: h.xy(sign * k, face + oy * d)  # noqa: E731
+    deck, foot = h.low + h.base + h.storey(h.main), h.low + h.base
+    a, b, c, e = (spot(t + k * half, d) for k, d in ((-1, 0), (-1, deep), (1, deep), (1, 0)))
+    front = Wall(h.m, b, c, h.mats)
+    front.slab(0, 2 * half, deck - 0.22, deck, 0.0, "trim", back=-deep)
+    for w in (Wall(h.m, a, b, h.mats), front, Wall(h.m, c, e, h.mats)):
+        rail(w, 0.0, w.len, deck)
+    for k in (-1, 1):
+        q = spot(t + k * (half - 0.08), deep - 0.08)
+        h.m.box(q, h.u, (0.07, 0.07), foot - 0.05, deck - 0.2, h.mats["trim"])
+        h.m.box(q, h.u, (0.05, 0.05), deck, deck + 0.95, h.mats["trim"])
+
+
+def wall_gables(h):
+    """Steep narrow gables at the eaves of the front, each with one window."""
+    spec, p, s = h.look["wall_gables"], h.main, h.head
+    a, b = (h.xy(*e) for e in p.side(s))
+    w = Wall(h.m, a, b, h.mats)
+    half, out, foot = spec["wide"] / 2, 0.36, h.low + p.low - 0.22
+    eaves, back = h.low + p.low + 0.3, lambda z: -(z - h.low - p.low) / p.rise
+    peak = eaves + half * spec["rise"]
+    for at in spec["at"]:
+        m = w.len * at
+        quad(w, "wall", (m - half, foot, out), (m + half, foot, out), (m + half, eaves, out),
+             (m, peak, out), (m - half, eaves, out))  # fmt: skip
+        quad(w, "trim", (m - half, foot, 0), (m + half, foot, 0), (m + half, foot, out),
+             (m - half, foot, out), both=True)  # fmt: skip
+        for k in (-1, 1):
+            e = m + k * half
+            quad(w, "wall", (e, foot, 0), (e, foot, out), (e, eaves, out), (e, eaves, back(eaves)),
+                 both=True)  # fmt: skip
+            c, y = e + 0.12 * k, eaves - 0.12 * spec["rise"]  # the roof runs over the wall
+            quad(w, "roof", (c, y, out + 0.14), (m, peak + 0.04, out + 0.14),
+                 (m, peak + 0.04, back(peak)), (c, y, back(y)), both=True)  # fmt: skip
+            quad(w, "trim", (c, y - 0.2, out + 0.15), (c, y, out + 0.15),
+                 (m, peak + 0.04, out + 0.15), (m, peak - 0.2, out + 0.15), both=True)  # fmt: skip
+        front = Wall(h.m, w.at(0, 0, out)[:2], w.at(w.len, 0, out)[:2], h.mats)
+        sides.flat_window(front, m, foot + 0.2, 0.8, 1.15, h.look)
+
+
+def side_entry(h):
+    handrails(h)
+    with h.m.inferred():
+        balcony(h)
+
+
 def ribbed(h):
     """The upper floor's boards from the eaves out to an edge over the ground floor, cut in at each
     window; the pale frame round the entry."""
     p, m = h.main, h.m
     foot, top = h.base + h.storey(p) - 0.12, p.low - 0.16
-    mats = h.mats | {"rib": looks.material("boards", "#85705f"), "dark": looks.paint("#4a3d34"),
-                     "cream": CREAM}  # fmt: skip
+    mats = h.mats | {"rib": looks.material("boards", "#6f5a42"), "dark": looks.paint("#3f3026"),
+                     "rib2": looks.material("boards", "#4e3e2d"), "cream": CREAM}  # fmt: skip
     out = lambda z: 0.85 - 0.5 * (z - foot) / (top - foot)  # noqa: E731
     z0, z1 = foot + 0.88, foot + 2.5
     for s in "sew":
@@ -158,12 +235,17 @@ def ribbed(h):
         w = Wall(m, h.xy(*a), h.xy(*b), mats)
         with m.inferred(lambda mat, s=s: s != h.head):
             row = h.look["windows"][h.name_of(s)]["2"]
-            shares = [q[0] for q in row] if isinstance(row, list) else [
-                (k + 0.5) / int(row.split()[0]) for k in range(int(row.split()[0]))]  # fmt: skip
-            cuts = [(w.len * k - 1.08, w.len * k + 1.08) for k in shares]
-            face = lambda c, d, e, f, w=w: quad(  # noqa: E731
-                w, "rib", (c, e, out(e - h.low)), (d, e, out(e - h.low)),
-                (d, f, out(f - h.low)), (c, f, out(f - h.low)))  # fmt: skip
+            cuts = [(w.len * k - sides.size(kind, more)[0] / 2 - 0.15,
+                     w.len * k + sides.size(kind, more)[0] / 2 + 0.15)
+                    for k, kind, more in sides.items(row)]  # fmt: skip
+
+            def face(c, d, e, f, w=w, s=s):
+                half = w.len / 2 if s == h.head else (99 if s == "w" else -99)
+                for x0, x1, mat in ((c, min(d, half), "rib"), (max(c, half), d, "rib2")):
+                    if x1 - x0 > 0.01:
+                        quad(w, mat, (x0, e, out(e - h.low)), (x1, e, out(e - h.low)),
+                             (x1, f, out(f - h.low)), (x0, f, out(f - h.low)))  # fmt: skip
+
             low = h.low
             face(-0.8, w.len + 0.8, low + foot, low + z0)
             face(-0.6, w.len + 0.6, low + z1, low + top)
@@ -188,6 +270,15 @@ def ribbed(h):
             for t in (mid - 1.95, mid + 1.95):
                 w.slab(t - 0.12, t + 0.12, g - 0.4, g + 2.95, 0.45, "cream")
             w.slab(mid - 2.07, mid + 2.07, g + 2.7, g + 3.1, 0.6, "cream", under=True)
+            t = w.len * next(q[0] for q in h.look["windows"]["front"]["1"] if q[1] == "door")
+            for c, d, z in (
+                (t - 1.3, t - 0.55, 0),
+                (t + 0.55, t + 1.3, 0),
+                (t - 0.55, t + 0.55, 2.2),
+            ):
+                w.slab(c, d, g + z, g + 2.65, 0.05, "cream")
+            w.m.box(w.at(2.2, 0, -2.4)[:2], w.u, (1.9, 1.7), low + top - 0.2, low + top + 1.5,
+                    mats["rib"])  # fmt: skip
 
 
 def flat(m, p, b, ring, top, known, road):
@@ -225,6 +316,36 @@ def diamonds(m, b, side):
             quad(w, "stone", (s, z - r, 0.02), (s + r, z, 0.02), (s, z + r, 0.02), (s - r, z, 0.02))
 
 
+def front_wall(m, ring, way, colour):
+    """The longest wall that looks along `way`."""
+    walls = [
+        Wall(m, a, c, {"stone": looks.paint(colour)}) for a, c in zip(ring, ring[1:], strict=False)
+    ]
+    return max((w for w in walls if w.n[0] * way[0] + w.n[1] * way[1] > 0.9), key=lambda w: w.len)
+
+
+def diamond(w, s, z, r):
+    quad(w, "stone", (s, z - r, 0.07), (s + r, z, 0.07), (s, z + r, 0.07), (s - r, z, 0.07))
+
+
+def corner_stones(m, b, known):
+    """Pale blocks at the four corners of each window of the front, small diamonds between them."""
+    ring, low = list(orient(Polygon(b["body"][0][0])).exterior.coords), b["low"]
+    w = front_wall(m, ring, sides.compass(known["front"]), "#ddd5c0")
+    gems = front_wall(m, ring, sides.compass(known["front"]), "#e8e2d2")
+    for k, z in enumerate(known["levels"]):
+        for at, kind, more in sides.row_of(known, "front", k + 1):
+            if kind == "double":
+                continue
+            wide, high, sill, _ = sides.size(kind, more)
+            s, c, d = w.len * at, wide / 2, low + z + sill
+            for e in (d - 0.14, d + high - 0.2):
+                w.slab(s - c - 0.3, s - c, e, e + 0.34, 0.03, "stone")
+                w.slab(s + c, s + c + 0.3, e, e + 0.34, 0.03, "stone")
+    for at in (0.135, 0.255, 0.43, 0.62, 0.74, 0.865):
+        diamond(gems, w.len * at, b["body"][0][1] - 0.6, 0.3)
+
+
 def fire_escape(m, a, c, s, floors, half=1.35, up=1):
     """Black iron landings at the heights `floors` on the wall from a to c, `s` metres along it,
     with their rails, and slanting ladders between them (`up`: 1 where they rise to the right)."""
@@ -252,6 +373,59 @@ def fire_escape(m, a, c, s, floors, half=1.35, up=1):
                  (t, h, 0.95), both=True)  # fmt: skip
 
 
+def door_band(m, b, known, road):
+    """The stone band over the basement on each wall of the front, open at the door's frame."""
+    q, front = known["door_band"], town.heading(b, known, road)
+    ring = list(orient(Polygon(b["body"][0][0])).exterior.coords)
+    k = fronts.Block(m, ring, b["low"], b["body"][0][1], known, {"band": looks.paint(q["color"])},
+                     front)  # fmt: skip
+    lo, hi = k.extent["front"]
+    row = sides.row_of(known, "front", 1)
+    at, kind, more = next(r for r in row if r[1] in sides.DOORS)
+    door, half = lo + (hi - lo) * at, sides.size(kind, more)[0] / 2 + 0.24
+    z = b["low"] + known["levels"][0]
+    for wall in (w for w in k.walls if w[2] == "front"):
+        w = Wall(m, wall[0], wall[1], k.mats)
+        s = door - wall[3]
+        cut = k.seen(door, "front", wall)
+        for c, d in ((0, s - half), (s + half, w.len)) if cut else ((0, w.len),):
+            if d - c > 0.05:
+                w.slab(c, d, z, z + q["high"], 0.05, "band")
+
+
+def planters(m, p):
+    """Low stone planters along both sides of the paved court."""
+    stone, soil = looks.material("limestone", "#a9a59a"), looks.paint("#4a4034")
+    for x, y in ((-251.9, 247.2), (-251.95, 251.6), (-248.45, 247.2), (-248.45, 251.0)):
+        z = p.z(x, y)
+        m.box((x, y), (0.0, 1.0), (1.3, 0.45), z - 0.2, z + 0.45, stone)
+        m.box((x, y), (0.0, 1.0), (1.18, 0.33), z + 0.4, z + 0.455, soil)
+
+
+def pent_ring(h):
+    """One pent roof round the whole house over its ground floor, mitred at every corner."""
+    q = h.look["pent_ring"]
+    boxes = [Polygon([p.side(s)[0] for s in "senw"]) for p in h.parts]
+    shape = unary_union([g.buffer(0.4, join_style=2) for g in boxes]).buffer(-0.4, join_style=2)
+    ring = [e for e in orient(shape.simplify(0.02)).exterior.coords][:-1]
+    n, edges = len(ring), []
+    for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
+        d = math.dist(a, b)
+        edges.append(((b[1] - a[1]) / d, (a[0] - b[0]) / d))
+    far = []  # each corner moved out along both of its walls
+    for k, (x, y) in enumerate(ring):
+        (ax, ay), (bx, by) = edges[k - 1], edges[k]
+        t = q["deep"] / (1 + ax * bx + ay * by)
+        far.append((x + (ax + bx) * t, y + (ay + by) * t))
+    z = q["z"]
+    with h.painted(q):
+        for k in range(n):
+            a, b, c, d = ring[k], ring[(k + 1) % n], far[(k + 1) % n], far[k]
+            h.face([(*d, z), (*c, z), (*b, z + q["rise"]), (*a, z + q["rise"])], "roof")
+            h.face([(*d, z - 0.12), (*c, z - 0.12), (*c, z), (*d, z)], "trim")
+            h.face([(*a, z - 0.12), (*b, z - 0.12), (*c, z - 0.12), (*d, z - 0.12)], "trim")
+
+
 def court(m, p, b, known, road):
     """The apartment house whose west court is of pale, weathered brick between two wings of orange
     brick, with a fire escape at its paired windows and a broad stack beside them."""
@@ -261,7 +435,7 @@ def court(m, p, b, known, road):
         town.block(m, p, b, known, look, [], road, 2)
     low, top = b["low"], b["body"][0][1]
     fire_escape(m, (-262.24, 246.72), (-262.1, 233.48), 4.2,
-                [low + z + 0.5 for z in known["levels"][2:]])  # fmt: skip
+                [low + z + 0.5 for z in known["levels"][1:]])  # fmt: skip
     m.box((-262.03, 240.6), (0.0, 1.0), (0.55, 0.45), low, top + 1.7, pale)
     m.box((-262.03, 240.6), (0.0, 1.0), (0.6, 0.5), top + 1.55, top + 1.72, pale, bottom=True)
 
@@ -278,15 +452,36 @@ class TwoRoofs(houses.House):
         self.mats = mats
 
 
+class GableFront(houses.House):
+    """A house whose front gable rises from its wall: no brackets between the gable's feet."""
+
+    def edge_work(self, p, s, a, b):
+        cross = [q for q in self.solids if q is not self.main and q.kind == "ridge_x"
+                 and q.y0 > self.main.y0 and q.y1 < self.main.y1]  # fmt: skip
+        if p is not self.main or s != self.head or not cross:
+            return super().edge_work(p, s, a, b)
+        (x, y0), (_, y1) = sorted((a, b), key=lambda e: e[1])
+        for c, d in ((y0, cross[0].y0), (cross[0].y1, y1)):
+            super().edge_work(p, s, (x, c), (x, d))
+
+
 def build(m, p):
     table = json.loads((LOOKS / "-2_1.json").read_text())
     road, rows = p.shape("road"), {b["id"]: b for b in p.d["buildings"]}
     street = lambda x, y: road.distance(Point(x, y))  # noqa: E731
-    for k, more in ((STEPS, handrails), (ARCHES, arcade), (OFFICE, ribbed), (ROOFS, None)):
+    for k, more in (
+        (STEPS, side_entry),
+        (ARCHES, arcade),
+        (OFFICE, ribbed),
+        (ROW, wall_gables),
+        (PENT, pent_ring),
+        (GABLE, None),
+        (ROOFS, None),
+    ):
         if k not in rows:
             continue
         b = looks.shaped(rows[k], table[k])
-        kind = houses.House if more else TwoRoofs
+        kind = houses.House if more else GableFront if k == GABLE else TwoRoofs
         h = kind(m, b, looks.home_mats(b, table[k]), p.z, street)
         with m.inferred(looks.guessed(b, table[k]).__contains__):
             h.build(2)
@@ -322,6 +517,12 @@ def build(m, p):
         m.box((-296.3, 192.1), u, (0.5, 0.5), top + 1.0, top + 1.15, brick, bottom=True)
     if COURT in rows:
         court(m, p, rows[COURT], table[COURT], road)
+        door_band(m, rows[COURT], table[COURT], road)
+        with m.inferred():
+            planters(m, p)
+    if BLOCK in rows:
+        b, known = rows[BLOCK], table[BLOCK]
+        town.block(m, p, b, known, looks.of(b, known), [], road, 2)
     if ESCAPE in rows:
         b, known = rows[ESCAPE], table[ESCAPE]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)
@@ -331,3 +532,13 @@ def build(m, p):
         b, known = rows[DIAMONDS], table[DIAMONDS]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)
         diamonds(m, b, (-1.0, 0.0))
+        ring, top = list(orient(Polygon(b["body"][0][0])).exterior.coords), b["body"][0][1]
+        w = front_wall(m, ring, (0.19, 0.98), "#ddd5c0")
+        with m.inferred():
+            for at in (0.05, 0.14, 0.23, 0.32, 0.5, 0.68, 0.77, 0.86, 0.95):
+                diamond(w, w.len * at, top - 0.42, 0.2)
+            diamond(w, w.len * 0.5, top + 0.55, 0.4)
+    if STONES in rows:
+        b, known = rows[STONES], table[STONES]
+        town.block(m, p, b, known, looks.of(b, known), [], road, 2)
+        corner_stones(m, b, known)

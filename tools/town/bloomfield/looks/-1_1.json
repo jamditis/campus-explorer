@@ -2707,7 +2707,7 @@
  },
  "1202455744": {
   "trim": "#ebe8df",
-  "frame": "#e4e1d8",
+  "frame": "#eceae3",
   "sill": "#ddd4be",
   "heads": "stone",
   "roof": "#d9d8d3",
@@ -2745,14 +2745,14 @@
    "front": {
     "1": [
      [
-      0.1,
-      "pair",
+      0.12,
+      "sash",
       {
        "sill": 1.8
       }
      ],
      [
-      0.3,
+      0.29,
       "sash",
       {
        "sill": 1.8
@@ -2771,75 +2771,64 @@
       }
      ],
      [
-      0.7,
+      0.71,
       "sash",
       {
        "sill": 1.8
       }
      ],
      [
-      0.9,
-      "pair",
+      0.88,
+      "sash",
       {
        "sill": 1.8
       }
      ],
      [
-      0.1,
-      "cellar",
-      {
-       "w": 2.0,
-       "leaves": 2,
-       "sill": 0.3
-      }
-     ],
-     [
-      0.3,
+      0.12,
       "cellar",
       {
        "sill": 0.3
       }
      ],
      [
-      0.7,
+      0.29,
       "cellar",
       {
        "sill": 0.3
       }
      ],
      [
-      0.9,
+      0.71,
       "cellar",
       {
-       "w": 2.0,
-       "leaves": 2,
+       "sill": 0.3
+      }
+     ],
+     [
+      0.88,
+      "cellar",
+      {
        "sill": 0.3
       }
      ]
     ],
     "+": [
      [
-      0.1,
-      "pair"
-     ],
-     [
-      0.3,
+      0.13,
       "sash"
      ],
      [
-      0.5,
-      "pair",
-      {
-       "w": 1.6
-      }
+      0.35,
+      "triple"
      ],
      [
-      0.7,
+      0.65,
+      "triple"
+     ],
+     [
+      0.87,
       "sash"
-     ],
-     [
-      0.9,
-      "pair"
      ]
     ]
    },
@@ -3080,21 +3069,6 @@
     "+": 3
    }
   },
-  "pilasters": [
-   {
-    "at": [
-     0.0,
-     1.0
-    ],
-    "wide": 0.7,
-    "out": 0.07,
-    "to": 14.3,
-    "wall": [
-     "limestone",
-     "#dcd4bf"
-    ]
-   }
-  ],
   "bands": [
    {
     "z": 1.4,
@@ -3144,31 +3118,19 @@
       0
      ],
      [
-      0.33,
+      0.36,
       0
      ],
      [
-      0.34,
-      0.7
+      0.37,
+      0.35
      ],
      [
-      0.42,
-      0.7
+      0.63,
+      0.35
      ],
      [
-      0.5,
-      1.1
-     ],
-     [
-      0.58,
-      0.7
-     ],
-     [
-      0.66,
-      0.7
-     ],
-     [
-      0.67,
+      0.64,
       0
      ],
      [
@@ -3182,22 +3144,17 @@
    }
   ],
   "unverified": [
-   "frame",
+   "levels",
    "sill",
-   "heads",
    "roof",
-   "base",
-   "parapet",
    "door",
-   "panes",
-   "windows",
-   "pilasters",
-   "bands",
-   "cornices",
-   "parapets"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, views of 2024 and 2025"
   ],
   "entrances": [
    {

@@ -254,9 +254,11 @@ def beacons(x, m):
         ]
         feet = []
         for u in spots:
-            far = next(k / 4 for k in range(16, 80)
-                       if x.walk.union(x.lawn).contains(Point(cx + u[0] * k / 4, cy + u[1] * k / 4)
-                                                        .buffer(0.3)))  # fmt: skip
+            far = next((k / 4 for k in range(16, 80)
+                        if x.walk.union(x.lawn).contains(Point(cx + u[0] * k / 4, cy + u[1] * k / 4)
+                                                         .buffer(0.3))), None)  # fmt: skip
+            if far is None:  # a crossing outside the squares that are built
+                break
             foot = (cx + u[0] * (far + 0.3), cy + u[1] * (far + 0.3))
             feet.append(foot)
             if masts:
@@ -265,7 +267,7 @@ def beacons(x, m):
                 n += 2
             else:
                 x.put("utility_pole", *foot, math.atan2(-u[1], -u[0]), 0.35, always=True)
-        if not masts:
+        if not masts and len(feet) == 2:
             x.put(kind, cx, cy, turn, 0.0, always=True)
             n += 1
             top = x.p.z(cx, cy) + 6.62
