@@ -60,7 +60,8 @@ in every merge.
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
-   - Squares: 39 of 72 are done. The others have the usual look of their year and kind (`years.json`), all UNVERIFIED.
+   - Squares: 68 of 72 are done, see "The squares of Bloomfield" below. In the open ones the kit draws the usual look of
+     year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
    - Then the ground round them: walks, steps, hedges.
@@ -76,6 +77,41 @@ in every merge.
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
 5. The rest of the town: a larger `box` in `place.json`, and more squares.
+
+**The squares of Bloomfield** (30 December 2026, 02:15). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+metres north of the plan's origin. A cell says how many buildings have a look or a module, of how many. North is up.
+
+| y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|---|---|---|
+| **3** | 2/2 | open (5) | 14/15 | 4/6 | 7/7 | 15/15 | 16/16 | 19/19 | 4/4 |
+| **2** | 6/6 | open (7) | 5/8 | 53/54 | 19/19 | 19/19 | 23/23 | 36/36 | 5/6 |
+| **1** | 8/8 | open (18) | 13/13 | 21/21 | 17/17 | 11/11 | 31/31 | 37/37 | 1/1 |
+| **0** | open (14) | 27/27 | 17/17 | 17/17 | 36/38 | 8/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 13/13 | 36/36 | 34/34 | 25/25 | 9/10 | 10/10 | 21/21 | 25/25 | 4/4 |
+| **-2** | 15/15 | 34/34 | 37/37 | 8/8 | 24/24 | 16/17 | 26/26 | 26/26 | 12/12 |
+| **-3** | 23/23 | 29/29 | 38/38 | 5/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
+| **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 1/2 | 3/5 | 5/5 | 8/8 |
+
+Of 1,290 buildings 1,226 have a look or a module. The 1,158 looks in `looks/`: 679 are UNVERIFIED throughout (the usual look of
+their year and kind, with roof, size and height from the scan and the aerial), 477 in part, 2 not at all. A photograph or
+somebody who stood there backs 126 of them; most others that are known in part rest on the nominations of 1977 and 1978-80 and
+on the state's survey, which describe a house in words. So nobody has compared most houses with the real ones yet.
+
+How to go on:
+
+1. The open squares: 5 looks at a time, `python tools/town/square.py tools/town/bloomfield X_Y --build OUT` lists the buildings and
+   writes views of every one. Then a second pair of eyes, with the pictures and the sources, not with the builder's opinion.
+2. The buildings that are UNVERIFIED throughout, the visitor's route first. What helps most is a photograph of the street or
+   a sentence from somebody who stood there. Newer truth wins: seen today, then the photographs of 2018 and 2019, then the records.
+3. Known to be wrong or in doubt:
+   - 1238417708 (648 Bloomfield Avenue): a photograph shows two storeys of tan-brown brick, and the scan's 8.4 m agree; the
+     note from the street says three of red brick, as it stands now. One of the two means another building.
+   - 786603410: the photograph with the dark cornice may show the building beside it.
+   - Buildings in done squares that still have no look are those where the plan's number is smaller than the second one in the table.
+   - A large building beside s559_33 is not in the plan at all.
+   - The kit cannot draw: paired porch columns, arched porch openings, eyebrow dormers, towers with round corners, joints of rough stone.
+4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
+   neutral words (SHOES, GRILL), never the name of a shop or of a person.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
