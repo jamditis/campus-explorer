@@ -779,6 +779,28 @@
        "left",
        "right"
       ]
+     },
+     {
+      "z": 3.5,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 3.8,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
      }
     ],
     "windows": {
@@ -818,10 +840,12 @@
        ],
        [
         0.5,
-        "pair",
+        "double",
         {
-         "w": 2.3,
-         "h": 2.3
+         "w": 2.6,
+         "h": 2.7,
+         "light": 0.92,
+         "sill": 0.05
         }
        ],
        [
@@ -1202,17 +1226,8 @@
       ]
      }
     },
-    "walls": {
-     "1": [
-      "concrete",
-      "#b0a696"
-     ],
-     "2": [
-      "concrete",
-      "#b0a696"
-     ]
-    },
-    "frame": "#3b3f42"
+    "frame": "#35312e",
+    "door": "#b9bdba"
    },
    "court": {
     "roof": "#8a7460",
@@ -1980,7 +1995,7 @@
     },
     "door": "#a9aca4",
     "garage": "#c9ab7c",
-    "frame": "#efeeea"
+    "frame": "#35312e"
    },
    "corner": {
     "front": "w",
@@ -2012,9 +2027,12 @@
       "1": [
        [
         0.5,
-        "double",
+        "door",
         {
-         "light": 0.6
+         "w": 0.95,
+         "h": 2.2,
+         "light": 0.12,
+         "sill": 0.05
         }
        ]
       ],
@@ -2058,19 +2076,32 @@
        "left",
        "right"
       ]
+     },
+     {
+      "z": 3.5,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 3.8,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
      }
     ],
-    "walls": {
-     "1": [
-      "concrete",
-      "#b0a696"
-     ],
-     "2": [
-      "concrete",
-      "#b0a696"
-     ]
-    },
-    "frame": "#3b3f42"
+    "frame": "#35312e",
+    "door": "#9a2b2a"
    },
    "hallswest": {
     "front": "w",
@@ -2103,20 +2134,19 @@
     "windows": {
      "front": [
       [
-       0.12,
-       "pair"
-      ],
-      [
-       0.37,
-       "pair"
-      ],
-      [
-       0.63,
-       "pair"
-      ],
-      [
-       0.88,
-       "pair"
+       0.5,
+       "arch",
+       {
+        "w": 4.2,
+        "h": 5.3,
+        "sill": 0.75,
+        "panes": [
+         6,
+         4,
+         6,
+         4
+        ]
+       }
       ]
      ],
      "right": [],
@@ -2132,7 +2162,8 @@
       ]
      ],
      "back": []
-    }
+    },
+    "frame": "#eceae4"
    },
    "hallssouth": {
     "front": "w",
@@ -2190,23 +2221,28 @@
      "front": {
       "1": [
        [
-        0.09,
+        0.2,
         "double",
         {
-         "w": 2.2,
-         "h": 2.4,
-         "light": 0.7
+         "w": 1.9,
+         "h": 2.3,
+         "light": 0.0
         }
        ],
        [
-        0.46,
-        "wide_garage"
+        0.5,
+        "garage",
+        {
+         "w": 3.0,
+         "h": 2.7
+        }
        ],
        [
-        0.66,
-        "double",
+        0.63,
+        "garage",
         {
-         "w": 1.9
+         "w": 3.0,
+         "h": 2.7
         }
        ],
        [
@@ -2281,7 +2317,9 @@
      "left": [],
      "back": []
     },
-    "frame": "#e8e7e2"
+    "frame": "#35312e",
+    "door": "#8d9294",
+    "garage": "#8b9092"
    },
    "cornernorth": {
     "front": "w",
@@ -2343,19 +2381,53 @@
        "left",
        "right"
       ]
+     },
+     {
+      "z": 0.3,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 0.62,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 3.5,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 3.8,
+      "color": "#8f8473",
+      "high": 0.07,
+      "out": 0.03,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
      }
     ],
-    "walls": {
-     "1": [
-      "concrete",
-      "#b0a696"
-     ],
-     "2": [
-      "concrete",
-      "#b0a696"
-     ]
-    },
-    "frame": "#3b3f42"
+    "frame": "#35312e"
    }
   }
  },

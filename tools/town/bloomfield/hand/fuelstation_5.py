@@ -1,10 +1,11 @@
 """The roof over the pumps of the fuel station on Bloomfield Avenue: what the plan has as a low
-building is on the 2020 aerial a white canopy of panels. Seen in the street in December 2026: a flat
-canopy on four grey columns, white on its long sides with a red triangle and blue letters, red on
-its end by the avenue with white letters, and a tall narrow pylon at the corner. Outline and height
-are the scan's, the pylon's place is the aerial's. UNVERIFIED: how deep the edge is, the canopy's
-end away from the avenue, the columns' places, the pumps, the pylon's height. Its
-prices are left out."""
+building is on the 2020 aerial a white canopy of panels. Seen in the street in December 2026: a
+flat canopy on four grey columns, white on its long sides with a red triangle and blue letters, red
+on its end by the avenue with white letters, and a tall narrow pylon at the corner. Outline and
+height are the scan's, the pylon's place is the aerial's. The name CITGO stands on the canopy and
+on the pylon in frames of December 30, 2026; a resident believes that the station is a Valero now,
+with the 7-Eleven attached: UNVERIFIED. UNVERIFIED too: how deep the edge is, the canopy's end away
+from the avenue, the columns' places, the pumps, the pylon's height. Its prices are left out."""
 
 import letters
 import looks
@@ -19,7 +20,8 @@ MATS = {
     "white": looks.paint("#e6e5e0", "metal"),
     "red": looks.paint("#b3302c", "metal"),
     "blue": looks.paint("#2b3a78", "metal"),
-    "green": looks.paint("#2f7d5a", "metal"),
+    "green": looks.paint("#1f6a45", "metal"),
+    "seven": looks.paint("#d9532c", "metal"),
     "grey": looks.paint("#8b8f92", "metal"),
     "dark": looks.paint("#2b2e31", "metal"),
     "curb": looks.material("concrete", "#b9b5ab"),
@@ -73,17 +75,25 @@ def mark(w, s, z, high):
 
 
 def pylon(m, z):
-    """The white board with the triangle, the small shop's board, two dark fields for the prices."""
-    m.box(PYLON, U, (0.8, 0.16), z - 0.2, z + 6.8, MATS["white"])
+    """Two posts with a white board, the small shop's board, and two fields for the prices, which
+    are left dark."""
+    for s in (-0.5, 0.5):
+        m.box((PYLON[0] + U[0] * s, PYLON[1] + U[1] * s), U, (0.07, 0.07), z - 0.2, z + 2.1,
+              MATS["grey"])  # fmt: skip
+    m.box(PYLON, U, (0.85, 0.2), z + 2.0, z + 6.8, MATS["grey"], bottom=True)
     for way in (1, -1):
-        a, b = ((PYLON[0] - U[1] * 0.16 * way + U[0] * k * way,
-                 PYLON[1] + U[0] * 0.16 * way + U[1] * k * way) for k in (0.8, -0.8))  # fmt: skip
+        a, b = ((PYLON[0] - U[1] * 0.2 * way + U[0] * k * way,
+                 PYLON[1] + U[0] * 0.2 * way + U[1] * k * way) for k in (0.85, -0.85))  # fmt: skip
         w = Wall(m, a, b, MATS)
-        mark(w, 0.8, z + 5.75, 0.8)
-        letters.write(w, "CITGO", 0.24, 0.8, z + 5.35, "blue", 0.04)
-        w.flat(0.1, 1.5, z + 3.8, z + 5.1, "green", 0.03)
-        w.flat(0.2, 1.4, z + 3.95, z + 4.95, "white", 0.06)
-        letters.write(w, "7", 0.6, 0.8, z + 4.25, "red", 0.09)
-        letters.write(w, "ELEVEN", 0.14, 0.8, z + 4.02, "green", 0.09)
-        for up in (2.9, 2.1):
-            w.flat(0.1, 1.5, z + up, z + up + 0.7, "dark", 0.03)
+        w.flat(0.06, 1.64, z + 5.0, z + 6.74, "white", 0.03)
+        mark(w, 0.85, z + 5.6, 0.95)
+        letters.write(w, "CITGO", 0.25, 0.85, z + 5.18, "blue", 0.06)
+        w.flat(0.06, 1.64, z + 3.5, z + 4.94, "green", 0.03)
+        w.flat(0.22, 1.48, z + 3.62, z + 4.82, "white", 0.06)
+        letters.write(w, "7", 0.95, 0.85, z + 3.74, "seven", 0.09)
+        w.flat(0.4, 1.3, z + 4.03, z + 4.27, "white", 0.12)
+        letters.write(w, "ELEVEN", 0.17, 0.85, z + 4.065, "green", 0.15)
+        for up, colour in ((2.76, "blue"), (2.06, "green")):
+            w.flat(0.06, 1.64, z + up, z + up + 0.66, colour, 0.03)
+            for k in (0.06, 0.36):
+                w.flat(0.16, 0.86, z + up + k, z + up + k + 0.25, "dark", 0.06)

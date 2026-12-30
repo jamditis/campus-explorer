@@ -25,8 +25,8 @@ WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
         ("CONSIGNMENT SHOP", 0.17, 3.62, 0.17, "#d9b45a", 0.14, None),
     ],
     "1238417698": [
-        ("Ultimate", 0.1775, 3.6, 0.22, BLACK, 0.11, SERIF),
-        ("HAIR STUDIO", 0.1775, 3.36, 0.14, BLACK, 0.11, None),
+        ("Ultimate Vision", 0.1775, 3.6, 0.22, BLACK, 0.11, SERIF),
+        ("STUDIO", 0.1775, 3.36, 0.14, "#a5402f", 0.11, None),
         ("Bloomfield", 0.8225, 3.6, 0.22, BLACK, 0.11, SERIF),
         ("WAX & SKIN CARE CENTER", 0.8225, 3.36, 0.14, BLACK, 0.11, None),
     ],
@@ -69,7 +69,8 @@ CLOTH = {  # words on awnings: (text, s, height, colour, foot, head), each (z, b
     "786603419": [("Jewelry", 0.61, 0.5, WHITE, (2.68, 0.63), (3.12, 0.34))],
     "1238417684": [("Carvel", 0.9, 0.42, WHITE, (2.65, 0.88), (3.0, 0.5)),
                    ("4 SEASONS NAILS", 0.7, 0.28, WHITE, (2.68, 0.85), (2.92, 0.59)),
-                   ("FRIED CHICKEN", 0.47, 0.28, WHITE, (2.68, 0.85), (2.92, 0.59))],
+                   ("CROWN FRIED CHICKEN", 0.465, 0.26, WHITE, (2.68, 0.85), (2.9, 0.61)),
+        ("total wireless", 0.135, 0.34, WHITE, (2.68, 0.85), (2.97, 0.54))],
 }  # fmt: skip
 
 

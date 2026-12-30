@@ -12,10 +12,12 @@ under each, a foot of rough stone). The State Street side: photographs of August
 (the corner pavilions as high as the wing, blank brick under the windows of the north addition, a
 low strip south of the pavilion). Outlines and heights: the 2023 scan and the 2020 aerial.
 The walls on Park Avenue, the red container and the gate: seen in the street, December 2026.
-The south addition on Broad Street: seen in the street, December 2026: limestone in courses, a
-tall wall of glass at its north corner, the entrance between square piers under the red name, a
-second strip of glass, and a blind end. UNVERIFIED: its places along the curve (within 3 m); the
-other sides of the gymnasium and the halls; the backs."""
+The doors, the arched window and what stands before the walls on State Street: a note from the
+street, December 2026. The south addition on Broad Street: seen in the street, December 2026:
+limestone in courses, a tall wall of glass at its north corner, the entrance between square piers
+under the red name, a second strip of glass, and a blind end.
+UNVERIFIED: its places along the curve (within 3 m); the other sides of the gymnasium and the halls;
+the backs."""
 
 import json
 import math
@@ -411,6 +413,88 @@ def yard(m, p):
         m.box((a, b), way, (0.04, 0.04), g, g + 2.05, post)
 
 
+def state_street(m, p, low):
+    """What stands before the walls on State Street (a note from the street): the landing with its
+    steps and pipe rails at the grey doors, two green containers before the roller shutters, a rail
+    before the tall arched window, two brown benches beside the glazed door, the lawn sign between
+    two brick piers. UNVERIFIED: their places and sizes."""
+    rail, stone = looks.paint("#9a9fa0", "metal"), looks.material("concrete", "#b5afa3")
+    green, lid = looks.paint("#2f5a41", "metal"), looks.paint("#22272a", "metal")
+
+    def along(a, c, s, out):
+        n = math.dist(a, c)
+        u = ((c[0] - a[0]) / n, (c[1] - a[1]) / n)
+        return (a[0] + u[0] * s - u[1] * out, a[1] + u[1] * s + u[0] * out), u
+
+    def pipes(a, c, z0, z1):
+        n = math.dist(a, c)
+        u, mid = ((c[0] - a[0]) / n, (c[1] - a[1]) / n), ((a[0] + c[0]) / 2, (a[1] + c[1]) / 2)
+        for h in (z0 + (z1 - z0) * 0.5, z1):
+            m.box(mid, u, (n / 2, 0.025), h - 0.05, h, rail, bottom=True)
+        for k in range(max(2, round(n / 1.6) + 1)):
+            t = k / max(1, round(n / 1.6))
+            q = (a[0] + (c[0] - a[0]) * t, a[1] + (c[1] - a[1]) * t)
+            m.box(q, u, (0.025, 0.025), p.z(*q) - 0.1, z1, rail)
+
+    a, c = (-62.04, 281.01), (-65.89, 244.01)  # the low part in the south, from its north end
+    n = math.dist(a, c)
+    q, u = along(a, c, n * 0.2, -1.0)
+    g = p.z(*q)
+    if low > g + 0.1:
+        m.box(q, u, (1.7, 0.98), g - 0.2, low + 0.02, stone)
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):  # steps down to the south
+            spot, _ = along(a, c, n * 0.2 + 1.7 + 0.15 + 0.3 * i, -1.0)
+            m.box(spot, u, (0.15, 0.98), g - 0.2, low - (low - g) * (i + 1) / (k + 1), stone)
+    ends = [along(a, c, n * 0.2 + s, -1.93)[0] for s in (-1.66, 1.66)]
+    pipes(*ends, low, low + 1.0)
+    for share in (0.5, 0.63):
+        q, u = along(a, c, n * share, -2.6)
+        g = p.z(*q)
+        m.box(q, u, (0.95, 0.75), g + 0.1, g + 1.35, green, bottom=True)
+        m.box(q, u, (0.98, 0.78), g + 1.35, g + 1.45, lid)
+        for s in (-0.7, 0.7):
+            wheel, _ = along(a, c, n * share + s, -2.6)
+            m.box(wheel, u, (0.09, 0.6), g - 0.05, g + 0.12, lid)
+    a, c = (-58.82, 304.74), (-60.53, 286.9)  # the hall with the arched window
+    pipes(*(along(a, c, 8.95 + s, -1.0)[0] for s in (-3.4, 3.4)), low, low + 1.0)
+    w = Wall(m, a, c, {"bar": looks.paint("#eceae4", "metal")})
+    mid, spring, r = w.len / 2, low + 3.95, 2.05  # the fan of the arched window
+    w.flat(mid - r, mid + r, spring - 0.05, spring + 0.05, "bar", -0.09)
+    sides.ring(w, mid, spring, 0.75, 0.07, "bar", n=12, out=-0.09)
+    for k in range(1, 6):
+        x, y = math.cos(math.pi * k / 6), math.sin(math.pi * k / 6)
+        spoke = [(q * x - e * y, q * y + e * x) for q, e in
+                 ((0.75, -0.03), (r - 0.04, -0.03), (r - 0.04, 0.03), (0.75, 0.03))]  # fmt: skip
+        m.poly([w.at(mid + s, spring + z, -0.09) for s, z in spoke], w.mats["bar"])
+    for a, c, half in (
+        ((-44.2, 360.4), (-49.7, 309.6), 1.9),
+        ((-54.46, 319.2), (-55.42, 309.69), 0.9),
+    ):
+        n = math.dist(a, c)  # steps at the glazed door and at the red one
+        g = p.z(*along(a, c, n / 2, 0.8)[0])
+        k = max(1, round((low - g) / 0.17))
+        for i in range(k):
+            q, u = along(a, c, n / 2, (0.9 + 0.3 * (k - 1 - i)) / 2)
+            m.box(q, u, (half, (0.9 + 0.3 * (k - 1 - i)) / 2), g - 0.2,
+                  g + (low + 0.02 - g) * (i + 1) / k, stone)  # fmt: skip
+    a, c = (-44.2, 360.4), (-49.7, 309.6)  # the north block
+    n, brown = math.dist(a, c), looks.paint("#6b4a33")
+    for s in (-3.4, 3.4):
+        q, u = along(a, c, n * 0.5 + s, -1.3)
+        g = p.z(*q)
+        m.box(q, u, (0.75, 0.24), g + 0.36, g + 0.46, brown, bottom=True)
+        for d in (-0.5, 0.5):
+            leg, _ = along(a, c, n * 0.5 + s + d, -1.3)
+            m.box(leg, u, (0.06, 0.2), g - 0.05, g + 0.36, brown)
+    brick, white = looks.material("brick", "#a08f7a"), looks.paint("#e8e6df")
+    for s in (-1.2, 1.2):
+        q, u = along(a, c, n * 0.72 + s, -3.2)
+        m.box(q, u, (0.24, 0.24), p.z(*q) - 0.2, p.z(*q) + 1.5, brick)
+    q, u = along(a, c, n * 0.72, -3.2)
+    m.box(q, u, (0.97, 0.07), p.z(*q) + 0.4, p.z(*q) + 1.35, white, bottom=True)
+
+
 def plaza():
     """The paved strip before the golden hall and the low part beside it."""
     return Polygon([(-65.6, 243.6), (-65.6, 234.4), (-41.0, 229.6), (-41.0, 235.4), (-52.6, 236.8),
@@ -448,3 +532,5 @@ def build(m, p):
     gym_wall(m, low)
     yellow_wall(m, low)
     yard(m, p)
+    with m.inferred():
+        state_street(m, p, low)

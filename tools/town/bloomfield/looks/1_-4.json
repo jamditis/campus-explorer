@@ -486,7 +486,24 @@
     "brick",
     "#aa9a80"
    ]
-  }
+  },
+  "pilasters": [
+   {
+    "at": [
+     0,
+     1
+    ],
+    "wide": 1.5,
+    "out": 0.04,
+    "sides": [
+     "front"
+    ],
+    "wall": [
+     "brick",
+     "#b3a78f"
+    ]
+   }
+  ]
  },
  "1202455761": {
   "front": "n",
