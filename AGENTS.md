@@ -19,6 +19,7 @@ blender/scripted/              Scripted builds of whole areas from plan files, o
 blender/montclair-state/scripts Historical session scripts (bpy, one folder per session). Read, don't refactor
 tools/web-export/               Box-side export pipeline (paths assume the modelling box layout)
 tools/places/                   build_places.py writes viewer/places.json, build_paths.py viewer/paths.json, build_tracks.py viewer/tracks.json, from OpenStreetMap; build_trains.py writes viewer/service.json and viewer/bloomfield-trains.json from NJ Transit's open schedule
+tools/walker/                   The walking characters of third person (models/walkers): Blender build, sources in its CREDITS.md
 tools/live-trains/              Cloudflare Worker that gives the viewer NJ Transit's live delays; its README has the deploy steps
 tools/edge/                     Cloudflare Worker for redhawk.world: keeps the files of GitHub Pages near the visitor; its README has the deploy step
 tools/viewer-test/              Headless smoke test (smoke.mjs), the shared screenshot tool (shots.mjs), a quick view of raw town squares (preview.mjs), offline cache check (offline.mjs)

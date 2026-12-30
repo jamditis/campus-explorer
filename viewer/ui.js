@@ -221,9 +221,13 @@ export function createUI(app) {
   $('search').addEventListener('focus', endWelcome);
 
   // ---- modes ----
+  const walkAs = document.querySelector('.walk-as'), worn = id => { for (const b of walkAs.children) { b.classList.toggle('active', b.dataset.walker === id); b.setAttribute('aria-pressed', b.dataset.walker === id); } };
+  worn(app.walker); app.on('walker', ({ id }) => worn(id));
+  for (const b of walkAs.children) b.onclick = () => app.wear(b.dataset.walker);
   app.on('mode', ({ mode, view }) => {
     for (const id of ['orbit', 'fly', 'walk']) { $(id).classList.toggle('active', id === mode); $(id).setAttribute('aria-pressed', id === mode); }
     for (const [id, v] of [['view-first', 'first'], ['view-third', 'third']]) { $(id).classList.toggle('active', v === view); $(id).setAttribute('aria-pressed', v === view); }
+    walkAs.hidden = view !== 'third';
     $('flight-controls').hidden = mode !== 'fly'; $('walk-controls').hidden = mode !== 'walk';
     document.body.dataset.mode = mode;
   });

@@ -39,6 +39,7 @@ import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
 import { createAway } from './viewer/away.js';
 import { createProps } from './viewer/props.js';
+import { walkerOf } from './viewer/avatar-math.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -388,6 +389,18 @@ app.setView = view => {
   app.state.view = view; app.player.avatar.visible = app.state.mode === 'walk' && view === 'third';
   app.player.refresh(); app.emit('mode', { mode: app.state.mode, view }); app.invalidate();
 };
+
+// ---- who walks in third person (viewer/avatar.js): loaded with the first walk, and kept as this device's choice ----
+let figure = null; // a promise of the module's character
+app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'); } catch { return null; } })());
+/** Walk as `id` from now on; without one, bring the character that is chosen. */
+app.wear = async id => {
+  if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
+  // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
+  figure ??= import('./viewer/avatar.js').then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; throw e; });
+  try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
+};
+app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
