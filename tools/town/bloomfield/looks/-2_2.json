@@ -5908,5 +5908,43 @@
     12.5
    ]
   ]
+ },
+ "s-269_381": {
+  "front": "e",
+  "wall": [
+   "siding",
+   "#e7e5dd"
+  ],
+  "roof": "#8b8f8f",
+  "trim": "#efede6",
+  "garage": "#efeee9",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "front",
+   "windows",
+   "trim"
+  ]
  }
 }

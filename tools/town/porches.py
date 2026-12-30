@@ -553,6 +553,9 @@ def fence(house, spec, s):
     along = house.u if s in "sn" else house.v
     for c, e in runs:
         n = max(1, round((e - c) / 2.4))
+        if kind not in ("hedge", "wall") and e - c > 0.4:  # the last post of the run
+            z = house.ground(*spot(e))
+            house.m.box(spot(e), along, (0.04, 0.04), z - 0.2, z + high, mat)
         for k in range(n if e - c > 0.4 else 0):
             q0, q1 = c + (e - c) * k / n, c + (e - c) * (k + 1) / n
             mid = spot((q0 + q1) / 2)

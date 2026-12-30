@@ -270,7 +270,7 @@ def home_mats(b, known):
                   **({"sill": paint(known["sill"])} if "sill" in known else {}),
                   **({"slope": (cat, "roof_" + known["slope"][1:], known["slope"])}
                      if "slope" in known else {}),
-                  "chimney": material("brick", "#7f4a3c")}  # fmt: skip
+                  "chimney": material(*known.get("chimney", ("brick", "#7f4a3c")))}  # fmt: skip
 
 
 def guessed(b, known):

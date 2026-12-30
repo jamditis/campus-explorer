@@ -27,9 +27,9 @@ DARK = looks.paint("#3a3634")
 class House(houses.House):
     """A house of the kit whose chimney or porch roof is not the usual one."""
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         if self.row["id"] != CHIMNEY:
-            super().chimney(x, y, top)
+            super().chimney(x, y, top, mat)
             return
         foot = self.main.z(x, y) - 0.7
         self.m.box(self.xy(x, y), self.u, (0.45, 0.62), self.low + foot, self.low + top,

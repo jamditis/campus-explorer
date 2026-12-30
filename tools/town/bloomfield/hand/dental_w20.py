@@ -8,6 +8,7 @@ from pathlib import Path
 
 import build as town
 import fronts
+import garden
 import letters
 import looks
 from facade import Wall
@@ -25,6 +26,29 @@ def corners(m, ring, mats, low, top):
             z, long = low + 0.85 + 0.62 * k, 0.62 if (k + i) % 2 else 0.36
             a = w.len - long if end else 0.0
             w.slab(a, a + long, z, z + 0.42, 0.045, "wall")
+
+
+def planting(m, p, w, c, half):
+    """Lawn on both sides of the door with the round bushes along the wall: seen in the street,
+    October 2026, and on the photographs of August 2018. UNVERIFIED: their number and places, how
+    deep the lawn is."""
+    turf = ("grass", "lawn_front", "#5d7a3c")
+    with m.inferred():
+        for a, b, spots in (
+            (0.1, c - half - 0.5, ((0.8, 0.75, 1.15), (2.2, 0.8, 1.2), (3.4, 0.5, 0.75))),
+            (c + half + 0.5, w.len - 0.1, ((0.8, 0.6, 0.85), (2.0, 0.8, 1.25), (3.4, 0.7, 1.0))),
+        ):
+            n = max(1, round((b - a) / 1.0))
+            for i in range(n):
+                s0, s1 = a + (b - a) * i / n, a + (b - a) * (i + 1) / n
+                for o0, o1 in ((0.0, 1.1), (1.1, 2.3)):
+                    q = [(s0, o1), (s1, o1), (s1, o0), (s0, o0)]
+                    pts = [w.at(s, 0, o)[:2] for s, o in q]
+                    m.poly([(*e, p.z(*e) + 0.05) for e in pts], turf)
+            for s, r, high in spots:
+                if a + s + r * 0.6 < b:
+                    at = w.at(a + s, 0, 0.95)[:2]
+                    garden.bush(m, at, p.z(*at) - 0.05, r, high)
 
 
 def build(m, p):
@@ -60,10 +84,19 @@ def build(m, p):
         for h in (2.3, 3.7, 5.3):
             w.flat(c - half, c + half, low + h, low + h + 0.07, "dark", 0.045)
     corners(m, ring, mats, low, top)
+    planting(m, p, w, c, half)
     for s in (c - half - 0.55, c + half + 0.55):  # a lantern on each side of the slot
         w.slab(s - 0.05, s + 0.05, low + 2.95, low + 3.05, 0.2, "dark")
         w.slab(s - 0.1, s + 0.1, low + 2.62, low + 2.95, 0.25, "dark", back=0.06)
         w.slab(s - 0.07, s + 0.07, low + 2.55, low + 2.62, 0.21, "dark", back=0.1)
     side = Wall(m, ring[1], ring[2], mats)  # the words on the wall to Park Street
+    s, z = 2.2, low + 0.5  # its one white door over three steps, near the avenue; October 2026
+    side.slab(s - 0.6, s + 0.6, z, z + 2.22, 0.07, "trim")
+    side.flat(s - 0.47, s + 0.47, z + 0.03, z + 2.1, "white", 0.08)
+    side.flat(s + 0.34, s + 0.4, z + 0.95, z + 1.1, "dark", 0.09)
+    for k in range(3):
+        c = side.at(s, 0, 0.5 + 0.15 * k)[:2]
+        half = (0.7, 0.5 + 0.15 * k)
+        m.box(c, side.u, half, p.z(*c) - 0.2, z - 0.17 * k, looks.paint("#b5b1a7"))
     letters.write(side, "DENTAL", 0.75, side.len * 0.4, low + 5.6, "white", 0.06)
     letters.write(side, "CENTER", 0.75, side.len * 0.4, low + 4.6, "blue", 0.06)

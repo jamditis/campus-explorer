@@ -121,6 +121,12 @@ def apron(m, a, b, z, mat, at, deep=0.12):
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
 
 
+def areas(g):
+    """The polygons of a shape without the loose lines and points that an overlay leaves."""
+    return unary_union([q for q in shapely.get_parts(g, return_index=False)
+                        if q.geom_type == "Polygon"])  # fmt: skip
+
+
 def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest;
     `square`: the side of the squares that get a file each."""
@@ -141,8 +147,9 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     p.laid = {k: d[k] for k in ("pave", "lawn")}  # what the props stand on
     if walks is not None:
         # to the millimetre: edges that nearly lie on each other break the exact overlay
-        taken = d["road"] | d["lot"] | d["yard"]
-        d["pave"] = d["pave"].union(walks.difference(taken, grid_size=0.001), grid_size=0.001)
+        taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
+        new = areas(walks.difference(taken, grid_size=0.001))
+        d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -533,6 +540,8 @@ def block(m, p, b, known, look, near, road, detail):
     roofs = []  # how high the roof of each body lies
     if "sill" in known:
         mats["sill"] = looks.paint(known["sill"])
+    if "pier" in known:
+        mats["pier"] = looks.material(*known["pier"])
     tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
     whole = max(tall, default=b["body"][0][1])
     for ring, top in b["body"]:
@@ -687,7 +696,9 @@ def main(folder, out, window=None):
     apart = "square" in where
     wide = mesh_math.Mesh(1500.0, where["name"], where["mark"]) if apart else m
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
-        made, wild = outskirts.build(wide, p, far, lay, own) if far else (0, [])
+        houses = [Polygon(b["body"][0][0]).buffer(0) for b in p.d["buildings"]]
+        stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
+        made, wild = outskirts.build(wide, p, far, lay, stands) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles() - (0 if apart else n))
     print("all", m.triangles())
     about = "campus-explorer tools/town"
