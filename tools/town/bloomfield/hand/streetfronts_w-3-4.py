@@ -85,7 +85,7 @@ def vent(w, s, z, r=0.2):
 
 def vented(h):
     """The vent in the gable of the front porch, and a mast beside the chimney."""
-    p = next(q for q in h.parts if q not in h.solids)
+    p = max(h.parts, key=lambda q: q.x1)  # its front porch, also where the road is cut short
     a, b = (list(q) for q in p.side(h.head, inset=False))
     k, way = (1, fore.OUT[h.head][1]) if h.head in "sn" else (0, fore.OUT[h.head][0])
     for q in (a, b):  # the face of the gable stands in from the eaves

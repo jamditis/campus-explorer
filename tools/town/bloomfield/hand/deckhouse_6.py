@@ -1,19 +1,22 @@
 """The Georgian Revival house on the corner, whose hipped roof is cut off to a flat deck, with broad
-gables that rise from the eaves to the deck, a balustrade on its porch and a closed side porch with
-single windows and no door: none of them can a look say. The rest is its look in looks/1_-3.json.
+gables that rise from the eaves to the deck, a rail on the left part of its porch only, a closed
+side porch with single windows and no door, and big round bushes: none of them can a look say. The
+rest is its look in looks/1_-3.json.
 The deck, the slope and the gables' width and height are measured on the scan, the rest is drawn
-after the photographs that the look names. UNVERIFIED: the
-gable at the back but for its shape, the bars of the balustrade, the ends of the side porch and what
-the trees hide of its windows."""
+after the photographs that the look names and as seen in the street, view of 2026. UNVERIFIED: the
+gable at the back but for its shape, the bars of the rail, the ends of the side porch, the places of
+the bushes and what the trees hide of its windows."""
 
+import math
 from pathlib import Path
 
+import garden
 import houses
 import looks
 import porches as fore
 import sides
 from facade import Wall
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point, Polygon
 
 ID = "1289132303"
 INSET = 3.5  # metres from the eaves in to the deck
@@ -22,7 +25,7 @@ HALF, MIDDLE = (
     10.25,
 )  # half the width of the broad gables, and where they stand along the front
 SIDE, SIDE_DEEP, SIDE_HIGH = (5.7, 12.3), 2.3, 3.9  # the side porch along the west wall
-DARK = "#45464a"
+DARK, WHITE = "#2d2e30", "#efece4"
 
 
 class Cut(houses.Part):
@@ -58,7 +61,8 @@ def deck(h, p):
 
 
 def gable(h, p, front):
-    """A broad gable on the wall under it, up to the deck, with a window of three parts."""
+    """A broad gable on the wall under it, up to the deck, with a window of three parts, the middle
+    one arched."""
     edge, way = (p.y0, 1) if front else (p.y1, -1)
     y = edge + way * houses.OVER
     a, b = ((MIDDLE - HALF, y), (MIDDLE + HALF, y))[::way]
@@ -81,45 +85,41 @@ def gable(h, p, front):
         h.face(soffit if first else soffit[::-1], "trim")
     w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
     foot = h.low + z0 + 0.2
-    sides.flat_window(w, HALF, foot, 0.95, 1.65, h.look)
-    for i in (1, 2, 3):  # the bars of its upper sash
-        w.flat(HALF - 0.475 + 0.2375 * i - 0.012, HALF - 0.475 + 0.2375 * i + 0.012, foot + 0.85,
-               foot + 1.65, "frame", 0.03)  # fmt: skip
+    sides.flat_window(w, HALF, foot, 0.95, 1.8, h.look, "arch")
     for s in (-1, 1):
         sides.flat_window(w, HALF + s * 0.8, foot, 0.42, 1.0, h.look)
 
 
-def balustrade(h, spec):
-    """Posts, rails and bars round the flat roof of the porch before the door."""
-    x0, x1, y0, y1, _, z, _ = fore.rect(h, spec, h.head)
-    i, z = 0.3, h.low + z
-    x0, x1, y0, y1, mat = x0 + i, x1 - i, y0 + i, y1 + houses.OVER, h.mats["trim"]
-    third = (x1 - x0) / 3
-    runs = [((x0 + third * k, y0), (x0 + third * (k + 1), y0)) for k in range(3)]
-    runs += [((x0, y1), (x0, y0)), ((x1, y0), (x1, y1))]
-    for x in (x0, x0 + third, x1 - third, x1):
-        h.m.box(h.xy(x, y0), h.u, (0.12, 0.12), z, z + 0.92, mat)
-        h.m.box(h.xy(x, y0), h.u, (0.16, 0.16), z + 0.92, z + 0.98, mat, bottom=True)
-    for a, b in runs:
-        line = LineString([a, b])
-        along = h.u if a[1] == b[1] else h.v
+def left_rail(h, spec):
+    """The white rail of the porch from its left end to the steps, and along its left side."""
+    x0, _, y0, y1, *_ = fore.rect(h, spec, h.head)
+    z, mat = h.low + h.base, looks.paint(WHITE)
+    x0, x1, y0, y1 = x0 + 0.37, h.groups[0][0] - fore.FREE, y0 + 0.37, y1 + houses.OVER
+    for a, b in (((x0, y0), (x1, y0)), ((x0, y1), (x0, y0))):
+        long, along = math.dist(a, b), h.u if a[1] == b[1] else h.v
         c = h.xy((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        for low, top in ((0.1, 0.17), (0.74, 0.83)):
-            h.m.box(c, along, (line.length / 2, 0.045), z + low, z + top, mat, bottom=True)
-        w, n = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), round(line.length / 0.17)
+        for low, top in ((0.1, 0.17), (0.82, 0.9)):
+            h.m.box(c, along, (long / 2, 0.035), z + low, z + top, mat, bottom=True)
+        n = round(long / 0.17)
         for k in range(1, n):
-            s = line.length * k / n
-            for o in (0.02, -0.02):  # a flat bar seen from both sides
-                r = [w.at(s - 0.03, z + 0.17, o), w.at(s + 0.03, z + 0.17, o),
-                     w.at(s + 0.03, z + 0.74, o), w.at(s - 0.03, z + 0.74, o)]  # fmt: skip
-                h.m.poly(r if o > 0 else r[::-1], mat)
+            q = h.xy(*(a[i] + (b[i] - a[i]) * k / n for i in (0, 1)))
+            h.m.box(q, along, (0.02, 0.02), z + 0.17, z + 0.82, mat, top=False)
+
+
+def bushes(h, spec):
+    """Big round clipped bushes before the porch, free of the steps."""
+    x0, x1, y0, *_ = fore.rect(h, spec, h.head)
+    for x, r, high in ((x0 + 1.2, 1.15, 1.7), (x0 + 3.8, 1.0, 1.45), (x1 - 3.9, 1.0, 1.45),
+                       (x1 - 1.2, 1.15, 1.7)):  # fmt: skip
+        c = h.xy(x, y0 - 1.0)
+        garden.bush(h.m, c, h.ground(*c) - 0.05, r, high)
 
 
 def side_porch(h, p):
     """The closed porch on the west: plain clapboard, single dark-cased windows, a dark edge."""
     x1 = p.x0 + houses.OVER
     x0, (y0, y1) = x1 - SIDE_DEEP, SIDE
-    mats = h.mats | {"trim": looks.paint(DARK), "frame": h.mats["trim"]}
+    mats = h.mats | {"trim": looks.paint(DARK), "frame": looks.paint(WHITE)}
     foot = min(h.ground(*h.xy(x0, y)) for y in SIDE) - 0.3
     more = {"w": 0.85, "h": 1.5, "sill": 1.0}
     ends = [((x0, y1), (x0, y0), (0.85, 2.3, 3.95, 5.05, 6.0)), ((x0, y0), (x1, y0), (1.1,)),
@@ -149,7 +149,8 @@ def build(m, p):
         h.build(p.own.detail(ground))
         deck(h, roof)
         gable(h, roof, True)
-        balustrade(h, known["porches"][0])
+        left_rail(h, known["porches"][0])
         side_porch(h, roof)
         with m.inferred():
             gable(h, roof, False)
+            bushes(h, known["porches"][0])

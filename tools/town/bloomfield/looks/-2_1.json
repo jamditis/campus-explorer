@@ -2176,24 +2176,18 @@
  },
  "1202455746": {
   "unverified": [
-   "wall",
-   "trim",
-   "floors",
    "levels",
    "base",
-   "heads",
    "panes",
-   "parapet",
-   "windows",
-   "bands",
-   "parapets",
+   "windows.left",
+   "windows.right",
    "walls.right",
    "walls.back"
   ],
   "front": "s",
   "wall": [
    "brick",
-   "#b69a70"
+   "#a08159"
   ],
   "walls": {
    "left": [
@@ -2209,7 +2203,7 @@
     "#a37458"
    ]
   },
-  "trim": "#c9bfa8",
+  "trim": "#dfd8c6",
   "frame": "#e8e6df",
   "floors": 4,
   "levels": [
@@ -2234,20 +2228,12 @@
    "front": {
     "1": [
      [
-      0.13,
-      "triple"
-     ],
-     [
-      0.34,
+      0.12,
       "sash"
      ],
      [
-      0.66,
+      0.29,
       "sash"
-     ],
-     [
-      0.87,
-      "triple"
      ],
      [
       0.5,
@@ -2262,52 +2248,50 @@
       }
      ],
      [
-      0.13,
-      "cellar",
-      {
-       "w": 2.0,
-       "leaves": 2
-      }
+      0.71,
+      "sash"
      ],
      [
-      0.34,
+      0.88,
+      "sash"
+     ],
+     [
+      0.12,
       "cellar",
       {}
      ],
      [
-      0.66,
+      0.29,
       "cellar",
       {}
      ],
      [
-      0.87,
+      0.71,
       "cellar",
-      {
-       "w": 2.0,
-       "leaves": 2
-      }
+      {}
+     ],
+     [
+      0.88,
+      "cellar",
+      {}
      ]
     ],
     "+": [
      [
       0.13,
+      "sash"
+     ],
+     [
+      0.35,
       "triple"
      ],
      [
-      0.34,
-      "sash"
-     ],
-     [
-      0.66,
-      "sash"
+      0.65,
+      "triple"
      ],
      [
       0.87,
-      "triple"
-     ],
-     [
-      0.5,
-      "pair"
+      "sash"
      ]
     ]
    },
@@ -2316,26 +2300,27 @@
   },
   "bands": [
    {
-    "z": 2.0,
-    "color": "#ddd6c6",
-    "high": 0.2
-   },
-   {
-    "floor": 2,
-    "color": "#c9bfa8",
-    "high": 0.3
+    "floor": 1,
+    "color": "#dfd8c6",
+    "high": 0.25
    },
    {
     "floor": 4,
-    "color": "#c9bfa8",
-    "high": 0.3
+    "color": "#dfd8c6",
+    "high": 0.25
+   },
+   {
+    "z": 13.9,
+    "color": "#dfd8c6",
+    "high": 0.85,
+    "out": 0.05
    }
   ],
   "roof": "#454a50",
   "cornices": [
    {
     "kind": "cap",
-    "color": "#e6e4dc",
+    "color": "#dfd8c6",
     "sides": [
      "front",
      "left",
@@ -2348,30 +2333,55 @@
    {
     "line": [
      [
-      0.32,
-      0
-     ],
-     [
-      0.36,
+      0,
       0.8
      ],
      [
-      0.5,
-      1.2
-     ],
-     [
-      0.64,
+      0.07,
       0.8
      ],
      [
-      0.68,
+      0.071,
+      0.4
+     ],
+     [
+      0.14,
+      0.4
+     ],
+     [
+      0.141,
       0
+     ],
+     [
+      0.859,
+      0
+     ],
+     [
+      0.86,
+      0.4
+     ],
+     [
+      0.929,
+      0.4
+     ],
+     [
+      0.93,
+      0.8
+     ],
+     [
+      1,
+      0.8
      ]
+    ],
+    "wall": [
+     "limestone",
+     "#dfd8c6"
     ]
    }
   ],
   "src": [
    "seen in the street, October 2026",
+   "seen in the street, view of October 2025",
    "aerial 2020",
    "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ],
@@ -2427,22 +2437,18 @@
  },
  "1202455745": {
   "unverified": [
+   "levels",
    "base",
-   "heads",
    "panes",
-   "parapet",
-   "cornices",
-   "parapets",
-   "walls.right",
-   "walls.back",
-   "windows.front.1",
    "windows.left",
-   "windows.right"
+   "windows.right",
+   "walls.right",
+   "walls.back"
   ],
   "front": 196,
   "wall": [
    "brick",
-   "#ab8a62"
+   "#a08159"
   ],
   "walls": {
    "left": [
@@ -2458,7 +2464,7 @@
     "#a37458"
    ]
   },
-  "trim": "#e4dfd0",
+  "trim": "#dfd8c6",
   "frame": "#e8e6df",
   "floors": 4,
   "levels": [
@@ -2533,19 +2539,19 @@
     ],
     "+": [
      [
-      0.15,
+      0.13,
       "sash"
      ],
      [
-      0.4,
-      "pair"
+      0.35,
+      "triple"
      ],
      [
-      0.68,
-      "pair"
+      0.65,
+      "triple"
      ],
      [
-      0.9,
+      0.87,
       "sash"
      ]
     ]
@@ -2580,20 +2586,26 @@
   "bands": [
    {
     "floor": 1,
-    "color": "#d2c9b4",
+    "color": "#dfd8c6",
     "high": 0.25
    },
    {
     "floor": 4,
-    "color": "#d2c9b4",
-    "high": 0.3
+    "color": "#dfd8c6",
+    "high": 0.25
+   },
+   {
+    "z": 13.9,
+    "color": "#dfd8c6",
+    "high": 0.85,
+    "out": 0.05
    }
   ],
   "roof": "#d9d8d3",
   "cornices": [
    {
     "kind": "cap",
-    "color": "#d2c9b4",
+    "color": "#dfd8c6",
     "sides": [
      "front",
      "left",
@@ -2606,34 +2618,55 @@
    {
     "line": [
      [
-      0.0,
-      0.7
+      0,
+      0.8
+     ],
+     [
+      0.07,
+      0.8
+     ],
+     [
+      0.071,
+      0.4
      ],
      [
       0.14,
-      0.7
+      0.4
      ],
      [
-      0.18,
+      0.141,
       0
      ],
      [
-      0.82,
+      0.859,
       0
      ],
      [
       0.86,
-      0.7
+      0.4
+     ],
+     [
+      0.929,
+      0.4
+     ],
+     [
+      0.93,
+      0.8
      ],
      [
       1,
-      0.7
+      0.8
      ]
+    ],
+    "wall": [
+     "limestone",
+     "#dfd8c6"
     ]
    }
   ],
   "src": [
    "seen in the street, October 2026",
+   "seen in the street, view of October 2025",
    "aerial 2020",
    "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ],

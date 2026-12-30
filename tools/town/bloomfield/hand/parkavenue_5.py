@@ -249,6 +249,27 @@ def entrance(w, q, low):
     w.slab(a, b, z0, z1, 0.14, "frame")
 
 
+def balconies(m, low, known):
+    """Small iron ones on FLATS, before the middle windows of its upper floors: a floor and bars.
+    Seen in the street, view of 2025; which windows have them is a guess."""
+    iron = {"iron": looks.paint("#2b2c2e", "metal")}
+    w = houses.Wall(m, FLAT[0], FLAT[1], iron)
+    s0, s1, out = w.len / 2 - 1.15, w.len / 2 + 1.15, 0.75
+    for level in known["levels"][1:]:
+        z = low + level + 0.55
+        w.slab(s0, s1, z, z + 0.06, out, "iron")
+        for h in (0.12, 0.92):
+            w.slab(s0, s1, z + h, z + h + 0.05, out, "iron", back=out - 0.04)
+        for k in range(16):
+            s = s0 + (s1 - s0) * k / 15
+            w.slab(s - 0.012, s + 0.012, z, z + 0.95, out, "iron", back=out - 0.03)
+        for e in (s0, s1 - 0.04):
+            w.slab(e, e + 0.04, z + 0.92, z + 0.97, out, "iron")
+            for k in range(1, 5):
+                o = out * k / 5
+                w.slab(e, e + 0.03, z, z + 0.95, o + 0.012, "iron", back=o - 0.012)
+
+
 def build(m, p):
     table = {k: v for n in ("-1_1", "-2_0", "-2_1") if (LOOKS / f"{n}.json").exists()
              for k, v in json.loads((LOOKS / f"{n}.json").read_text()).items()}  # fmt: skip
@@ -267,6 +288,8 @@ def build(m, p):
             road,
             2,
         )
+        with m.inferred():
+            balconies(m, b["low"], known)
         home(
             houses.House,
             m,

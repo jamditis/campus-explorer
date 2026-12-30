@@ -79,19 +79,12 @@
   "chimneys": []
  },
  "s557_-110": {
-  "unverified": true,
   "front": "w",
   "year": 2009,
   "wall": [
    "siding",
-   "#d3cab3"
+   "#e4dcc8"
   ],
-  "walls": {
-   "1": [
-    "brick",
-    "#9a6853"
-   ]
-  },
   "trim": "#ebe8df",
   "door": "#4b3026",
   "roof": "#77756f",
@@ -99,12 +92,21 @@
   "parts": [
    [
     1.5,
+    16,
+    0,
+    7,
+    "ridge_y",
+    7.7,
+    0.38
+   ],
+   [
+    16,
     30,
     0,
     7,
-    "shed_s",
-    7.6,
-    0.45
+    "ridge_y",
+    7.7,
+    0.38
    ]
   ],
   "panes": [
@@ -113,116 +115,63 @@
    1,
    1
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.12,
-    "wide": 3.6,
-    "back": 0.3,
-    "high": 1.0,
-    "roof": "gable",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.37,
-    "wide": 3.6,
-    "back": 0.3,
-    "high": 1.0,
-    "roof": "gable",
-    "windows": 1
-   },
-   {
-    "side": "front",
-    "at": 0.63,
-    "wide": 3.6,
-    "back": 0.3,
-    "high": 1.0,
-    "roof": "gable",
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "porches": [
    {
-    "kind": "stoop",
-    "at": 0.12,
-    "hood": true,
-    "roof": "gable",
-    "wide": 1.8
-   },
-   {
-    "kind": "stoop",
-    "at": 0.37,
-    "hood": true,
-    "roof": "gable",
-    "wide": 1.8
-   },
-   {
-    "kind": "stoop",
-    "at": 0.63,
-    "hood": true,
-    "roof": "gable",
-    "wide": 1.8
-   },
-   {
-    "kind": "stoop",
-    "at": 0.88,
-    "hood": true,
-    "roof": "gable",
-    "wide": 1.8
+    "kind": "none"
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.12,
+      0.1,
+      "garage"
+     ],
+     [
+      0.2,
       "door",
       {
        "light": 0.3
       }
      ],
      [
-      0.21,
-      "pair"
+      0.32,
+      "garage"
      ],
      [
-      0.37,
+      0.42,
       "door",
       {
        "light": 0.3
       }
      ],
      [
-      0.45999999999999996,
-      "pair"
-     ],
-     [
-      0.63,
+      0.62,
       "door",
       {
        "light": 0.3
       }
      ],
      [
-      0.72,
-      "pair"
+      0.73,
+      "garage"
      ],
      [
-      0.88,
+      0.86,
       "door",
       {
        "light": 0.3
       }
      ],
      [
-      0.97,
-      "pair"
+      0.94,
+      "garage"
      ]
     ],
     "2": [
      [
-      0.07999999999999999,
+      0.08,
       "pair"
      ],
      [
@@ -230,11 +179,11 @@
       "sash"
      ],
      [
-      0.33,
+      0.31,
       "pair"
      ],
      [
-      0.45,
+      0.42,
       "sash"
      ],
      [
@@ -242,21 +191,67 @@
       "pair"
      ],
      [
-      0.71,
+      0.7,
       "sash"
      ],
      [
-      0.84,
+      0.81,
       "pair"
      ],
      [
-      0.96,
+      0.93,
       "sash"
+     ]
+    ],
+    "3": [
+     [
+      0.08,
+      "pair"
+     ],
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.31,
+      "pair"
+     ],
+     [
+      0.42,
+      "sash"
+     ],
+     [
+      0.59,
+      "pair"
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.81,
+      "pair"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "vent"
      ]
     ]
    },
    "right": {
     "1": [
+     [
+      0.5,
+      "sash"
+     ]
+    ],
+    "2": [
      [
       0.3,
       "pair"
@@ -266,7 +261,7 @@
       "sash"
      ]
     ],
-    "2": [
+    "3": [
      [
       0.3,
       "pair"
@@ -278,10 +273,82 @@
     ],
     "attic": []
    }
-  }
+  },
+  "garage": "#efeee9",
+  "storeys": 3,
+  "base_high": 0.15,
+  "split": [
+   {
+    "to": 0.49,
+    "wall": [
+     "siding",
+     "#a3a6a8"
+    ]
+   },
+   {
+    "wall": [
+     "siding",
+     "#e4dcc8"
+    ]
+   }
+  ],
+  "pents": [
+   {
+    "side": "front",
+    "from": 0.15500000000000003,
+    "to": 0.245,
+    "z": 2.6,
+    "deep": 0.8,
+    "rise": 0.35
+   },
+   {
+    "side": "front",
+    "from": 0.375,
+    "to": 0.46499999999999997,
+    "z": 2.6,
+    "deep": 0.8,
+    "rise": 0.35
+   },
+   {
+    "side": "front",
+    "from": 0.575,
+    "to": 0.665,
+    "z": 2.6,
+    "deep": 0.8,
+    "rise": 0.35
+   },
+   {
+    "side": "front",
+    "from": 0.815,
+    "to": 0.905,
+    "z": 2.6,
+    "deep": 0.8,
+    "rise": 0.35
+   }
+  ],
+  "src": "seen in the street, October 2026",
+  "unverified": [
+   "trim",
+   "door",
+   "roof",
+   "panes",
+   "windows",
+   "parts",
+   "pents"
+  ]
  },
  "s546_-49": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "garage",
+   "base_high",
+   "storeys",
+   "chimneys",
+   "porches",
+   "windows"
+  ],
   "wall": [
    "block",
    "#c4bba7"
@@ -289,7 +356,7 @@
   "trim": "#d9d5c9",
   "door": "#56605f",
   "garage": "#a9aaa4",
-  "roof": "#313740",
+  "roof": "#3f434c",
   "base_high": 0.2,
   "storeys": 1,
   "chimneys": [],
@@ -472,73 +539,85 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1202455374": {
-  "unverified": true,
   "front": "s",
   "year": 1998,
   "wall": [
    "siding",
-   "#dcd3bd"
+   "#ebe5d3"
   ],
-  "walls": {
-   "front.1": [
-    "brick",
-    "#9a6853"
-   ]
-  },
-  "trim": "#ebe8df",
+  "trim": "#f1efe8",
   "door": "#5e2f2a",
-  "roof": "#787475",
-  "shutters": "#4c5358",
+  "roof": "#77706a",
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.45,
-    "hood": true,
-    "roof": "gable",
-    "wide": 2.2
+    "at": 0.44,
+    "wide": 1.3
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.19,
-      "pair"
-     ],
-     [
-      0.45,
+      0.44,
       "door",
       {
        "light": 0.3
       }
      ],
      [
-      0.78,
-      "pair"
+      0.76,
+      "garage"
      ]
     ],
     "2": [
      [
-      0.19,
+      0.24,
       "pair"
      ],
      [
-      0.48,
-      "sash",
-      {
-       "shutters": false
-      }
-     ],
-     [
-      0.78,
+      0.76,
       "pair"
      ]
     ]
    }
-  }
+  },
+  "garage": "#efeee9",
+  "base_high": 0.25,
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.2,
+    "wide": 2.2,
+    "deep": 0.6,
+    "floors": [
+     1
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "sash",
+    "colors": {
+     "wall": [
+      "boards",
+      "#f1efe8"
+     ]
+    }
+   }
+  ],
+  "src": "seen in the street, October 2026",
+  "unverified": [
+   "trim",
+   "door",
+   "windows.left",
+   "windows.right",
+   "windows.back"
+  ]
  },
  "s523_-124": {
   "unverified": [],

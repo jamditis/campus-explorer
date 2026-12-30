@@ -144,6 +144,8 @@ def glyph(c, w, t, steps):
     if c == "G":
         return run((w - a, 0.72), (w - a, 1 - a, r), (a, 1 - a, r), (a, a, r), (w - a, a, r),
                    (w - a, 0.48), (m, 0.48))  # fmt: skip
+    if c == "1":
+        return [rect(w - t, 0, w, 1), [(0, 0.78), (0, 0.78 - t), (w - t, 1 - 1.6 * t), (w - t, 1)]]
     if c == "2":
         o = run((a, 0.68), (a, 1 - a, r), (w - a, 1 - a, r), (w - a, 0.52, r * 0.8), (a, a),
                 (w, a))  # fmt: skip
@@ -370,6 +372,20 @@ def sign_stop(s, lod):
     bolts(s, lod, (mid - 0.3, mid + 0.3))
 
 
+@prop("sign_yield", most=SIGN, solid=(*POST, 2.86), reach=220)
+def sign_yield(s, lod):
+    """A yield sign: R1-2, a triangle of 36 inches with its point down, a broad red border and the
+    word in red on white (MUTCD)."""
+    r, mid = 36 * INCH / math.sqrt(3), FOOT + 24 * INCH
+    channel(s, lod, mid + 0.25)
+    white = ring(r * 0.62, 3, 0, mid, -math.pi / 2)
+    word = line("YIELD", mid + 1.2 * INCH, 4 * INCH, (6, 2, 1)[lod], t=0.16)
+    face(s, lod, ring(r, 3, 0, mid, -math.pi / 2), RED, [([white], WHITE, False)])
+    if lod < 2:
+        lay(s, word, 0.03, RED)
+    bolts(s, lod, (mid - 0.3, mid + 0.2))
+
+
 def curb_sign(s, lod, ink, rows, z=FOOT):
     """A 12 x 18 inch parking plate: `rows` [(text, foot in inches, height in inches, width)] over a
     double arrow."""
@@ -441,6 +457,50 @@ def walker(lod, y, z, h):
     return [[(y + p * h, z + q * h) for p, q in o] for o in polys]
 
 
+@prop("sign_crossing_lamps", most=(1100, 300, 70), solid=(*POST, 3.9), reach=200)
+def sign_crossing_lamps(s, lod):
+    """A flashing walk crossing: the walker and the arrow of sign_crossing on a black post, a bar
+    with two yellow lamps between them (shown lit) and a small solar panel on top, as before Glen
+    Ridge station in 2026. UNVERIFIED: its sizes."""
+    lime, black, z = "#bfd730", "#1e2022", 6 * 12 * INCH
+    edge = (0.5 * INCH, 0.625 * INCH, BLACK)
+    s.box((-0.035, 0, 1.9), (0.06, 0.06, 3.8), "paint", black)
+    pointer = arrow((0.14, z + 9.4 * INCH), (-0.14, z + 2.4 * INCH), 1.7 * INCH, 4.6 * INCH)
+    face(s, lod, sheet(24 * INCH, 12 * INCH, 1.5 * INCH, lod, z=z), lime,
+         [(pointer, BLACK, False)], edge)  # fmt: skip
+    bar = z + 12 * INCH + 0.09
+    s.box((0.025, 0, bar), (0.06, 0.61, 0.11), "paint", black)
+    for y in (-0.19, 0.19):
+        s.poly([(0.058, y + a * 0.09, bar + b * 0.035)
+                for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))], "paint", "#ffd75e")  # fmt: skip
+    half = 15 * INCH * math.sqrt(2)
+    mid = bar + 0.08 + half
+    half -= 0.012 if lod == 2 else 0
+    o = [(0, mid - half, 0.045), (half, mid, 0.045), (0, mid + half, 0.045), (-half, mid, 0.045)]
+    if lod == 2:
+        man = [([rect(-0.1, mid - 0.27, 0.1, mid + 0.27)], mix(lime, BLACK, 0.6), False)]
+    else:
+        man = [(walker(lod, 0, mid - 0.275, 0.55), BLACK, False)]
+    face(s, lod, bend(o, (4, 2, 0)[lod], True), lime, man, edge)
+    with s.move(-0.035, 0, 3.86, pitch=-35):
+        s.box((0, 0, 0), (0.34, 0.42, 0.03), "paint", "#1b2a44")
+
+
+@prop("post_flex", most=(300, 90, 24), solid=(-0.05, -0.05, 0.05, 0.05, 1.0), reach=120)
+def post_flex(s, lod):
+    """A flexible post beside a crossing, orange with two white bands, a metre high. UNVERIFIED: its
+    height."""
+    n = (12, 8, 4)[lod]
+    rows = [(0.0, "#ee6a24"), (0.55, "#f2f1ec"), (0.67, "#ee6a24"), (0.78, "#f2f1ec"),
+            (0.9, "#ee6a24"), (1.0, None)]  # fmt: skip
+    if lod == 2:
+        rows = [(0.0, "#ee6a24"), (0.55, "#f0a98a"), (1.0, None)]
+    around = lambda z: [(0.04 * math.cos(2 * math.pi * k / n), 0.04 * math.sin(2 * math.pi * k / n), z)  # noqa: E731, E501
+                        for k in range(n)]  # fmt: skip
+    for (a, ink), (b, _) in zip(rows, rows[1:], strict=False):
+        s.loft([around(a), around(b)], "paint", ink, caps=(False, b == 1.0 and lod < 2))
+
+
 @prop("sign_crossing", most=SMALL, solid=(*POST, 3.2), reach=160)
 def sign_crossing(s, lod):
     """A walk crossing: W11-2, a diamond 30 inches on its side in fluorescent yellow-green, over the
@@ -466,6 +526,47 @@ def sign_crossing(s, lod):
         man = [(walker(lod, 0, mid - 0.275, 0.55), BLACK, False)]
     face(s, lod, bend(o, (4, 2, 0)[lod], True), lime, man, edge)
     bolts(s, lod, (z + 0.03, z + 11 * INCH, mid - half + 0.09, mid + half - 0.1))
+
+
+@prop("sign_school", most=SMALL, solid=(*POST, 3.05), reach=160)
+def sign_school(s, lod):
+    """A school: S1-1, a pentagon 36 inches wide with its point up in fluorescent yellow-green, two
+    walkers on it (MUTCD 7B)."""
+    lime, half, z = "#bfd730", 18 * INCH, FOOT
+    square(s, lod, z + 0.75)
+    o = [(-half, z), (half, z), (half, z + half), (0, z + 2 * half), (-half, z + half)]
+    if lod == 2:  # far off: the two as one patch
+        man = [([rect(-0.28, z + 0.1, 0.28, z + 0.5)], mix(lime, BLACK, 0.4), False)]
+    else:
+        n = max(lod, 1)
+        man = [(walker(n, -0.17, z + 0.1, 0.43) + walker(n, 0.17, z + 0.1, 0.52), BLACK, False)]
+    face(s, lod, o, lime, man, (0.5 * INCH, 0.625 * INCH, BLACK))
+    bolts(s, lod, (z + 0.05, z + 0.7))
+
+
+@prop("sign_hump", most=SIGN, solid=(*POST, 3.4), reach=160)
+def sign_hump(s, lod):
+    """SPEED HUMP AHEAD: an orange diamond 30 inches on its side over a plate with 15 MPH (of the
+    W17-1 and W13-1 kinds, MUTCD 2C and 6F)."""
+    orange, z = "#f07f22", 6 * 12 * INCH
+    square(s, lod, z + 1.2)
+    n, edge = (3, 0, 0)[lod], (0.4 * INCH, 0.6 * INCH, BLACK)
+    speed = [
+        (line("15", z + 6.6 * INCH, 8 * INCH, n, wide=1.1, t=0.17), BLACK, False),
+        (line("MPH", z + 2.2 * INCH, 3 * INCH, n, wide=1.1, t=0.17), BLACK, True),
+    ]
+    face(s, lod, sheet(18 * INCH, 18 * INCH, 1.5 * INCH, lod, z=z), orange,
+         speed[: 3 - max(lod, 1)], edge)  # fmt: skip
+    half = 15 * INCH * math.sqrt(2)
+    mid = z + 18.8 * INCH + half
+    half -= 0.012 if lod == 2 else 0  # its corners are sharp there
+    o = [(0, mid - half, 0.045), (half, mid, 0.045), (0, mid + half, 0.045), (-half, mid, 0.045)]
+    words = [(line(t, mid + f * INCH, 4.6 * INCH, n, wide=1.0, t=0.17), BLACK, False)
+             for t, f in (("SPEED", 4.4), ("HUMP", -2.3), ("AHEAD", -9))]  # fmt: skip
+    if lod == 2:
+        words = [([q for w in words for q in w[0]], BLACK, False)]
+    face(s, lod, bend(o, (4, 2, 0)[lod], True), orange, words, edge)
+    bolts(s, lod, (z + 0.03, z + 17 * INCH, mid - half + 0.09, mid + half - 0.1))
 
 
 @prop("sign_centre", most=SMALL, solid=(-0.2, -0.2, 0.2, 0.2, 1.15), reach=160)

@@ -1,9 +1,9 @@
 """Three houses near Broad Street and Belleville Avenue: the kit's houses from their looks
 (looks/0_2.json), with what a look cannot say: the two steep pointed dormers of the shop house
-(SPIRES), the round bed and the white flagpole on the lawn (LAWN), and a flat top of its own
-colour within a shingled mansard (BAND). All of it was seen in the street in October 2026; the
-pale flat top is from New Jersey's aerial photograph of 2020. UNVERIFIED: the sizes, and where on
-the lawn the bed and the pole stand."""
+(SPIRES); the black roof of the closed porch, the round bed and the white flagpole on the lawn
+(LAWN); and a flat top of its own colour within a shingled mansard (BAND). All of it was seen in
+the street in October 2026; the pale flat top is from New Jersey's aerial photograph of 2020.
+UNVERIFIED: the sizes, and where on the lawn the bed and the pole stand."""
 
 import math
 from pathlib import Path
@@ -19,6 +19,7 @@ SPIRES, LAWN, BAND = "s44_408", "s40_456", "1316392825"
 IDS = {SPIRES, LAWN, BAND}
 TOP = ("concrete", "roof_b1abae", "#b1abae")
 WHITE = ("metal", "trim_eceae4", "#eceae4")
+BLACK = ("shingle", "roof_2e2f32", "#2e2f32")
 STONE = ("concrete", "trim_b9b4a8", "#b9b4a8")
 BED, POLE = (57.6, 454.4), (57.6, 450.6)
 
@@ -74,6 +75,17 @@ class Band(houses.House):
                        (p.x0 + k, p.y1 - k, z)], "top")  # fmt: skip
 
 
+class Porch(houses.House):
+    """A closed porch, a low room before the front, of which the roof is darker than the house's."""
+
+    def roof(self, p):
+        old = self.mats
+        if p.kind == "shed_w":
+            self.mats = old | {"roof": BLACK}
+        super().roof(p)
+        self.mats = old
+
+
 def lawn(m, p):
     ring = lambda r: garden.ring_of(BED, r)  # noqa: E731
     z = p.z(*BED)
@@ -93,7 +105,7 @@ def build(m, p):
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
             continue
-        known, kind = table[b["id"]], {SPIRES: Spires, BAND: Band}.get(b["id"], houses.House)
+        known, kind = table[b["id"]], {SPIRES: Spires, BAND: Band, LAWN: Porch}[b["id"]]
         b = looks.shaped(b, known)
         mats = looks.home_mats(b, known) | {"top": TOP}
         if b["id"] == BAND:  # its slopes are a whole storey high, more than the kit's form has

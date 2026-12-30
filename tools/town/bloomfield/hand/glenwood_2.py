@@ -95,7 +95,8 @@ def alike(m, b, known, road):
             for i in range(8):
                 c, d = (math.tau * j / 8 for j in (i, i + 1))
                 m.poly([(x + r * math.cos(t), y + r * math.sin(t), top + z)
-                        for r, z, t in ((r0, z0, c), (r0, z0, d), (r1, z1, d), (r1, z1, c))], mat)  # fmt: skip  # noqa: E501
+                        for r, z, t in ((r0, z0, c), (r0, z0, d),
+                                        (r1, z1, d), (r1, z1, c))], mat)  # fmt: skip
 
 
 def build(m, p):
@@ -123,7 +124,8 @@ def build(m, p):
                 corner = front_of(m, b, known, road)[1].at(front_of(m, b, known, road)[1].len, 0)
                 side = min((Wall(m, s, e, b["look"]["mats"] | {
                     "pink": looks.material("brick", "#9a6a58")}) for s, e in zip(ring, ring[1:],
-                    strict=False)), key=lambda w: math.dist(w.at(0, 0)[:2], corner[:2]))  # fmt: skip  # noqa: E501
+                    strict=False)),
+                    key=lambda w: math.dist(w.at(0, 0)[:2], corner[:2]))  # fmt: skip
                 for s, e in ((0.0, 0.45), (1.25, 1.6)):
                     side.slab(s, e, b["low"] - 0.3, b["low"] + 3.7, 0.05, "pink")
                 side.slab(0.45, 1.25, b["low"] - 0.3, b["low"] + 0.8, 0.05, "pink")

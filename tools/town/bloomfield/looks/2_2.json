@@ -764,7 +764,17 @@
    "siding",
    "#d8d2c2"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "form",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -805,7 +815,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#60625f",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s452_372": {
   "front": "w",
@@ -996,7 +1010,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3141,7 +3156,15 @@
    "siding",
    "#dedacd"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -3180,7 +3203,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#8f9796",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s371_448": {
   "front": "n",
@@ -3194,7 +3221,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3248,7 +3276,8 @@
    "panes",
    "porches",
    "chimneys",
-   "windows"
+   "windows",
+   "door"
   ],
   "panes": [
    1,
@@ -3449,7 +3478,16 @@
    "siding",
    "#d9d4c4"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -3485,7 +3523,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#888e88",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s401_413": {
   "front": "e",
