@@ -774,6 +774,17 @@ def signal_mast(s, lod):
     button(s, 0.155, lod)
 
 
+@prop("signal_mast_black", most=(2400, 600, 90), solid=(-0.2, -0.2, 0.2, 0.2, 6.4), reach=420)
+def signal_mast_black(s, lod):
+    """The same in black, housings too, as on Bloomfield Avenue and Glenwood Avenue."""
+    was = ZINC, YELLOW
+    try:
+        globals().update(ZINC="#2b2d2f", YELLOW="#232527")
+        signal_mast(s, lod)
+    finally:
+        globals().update(ZINC=was[0], YELLOW=was[1])
+
+
 def far_walk(s, at):
     """The walk signal from afar: a box without its underside or its top's far half."""
     x, y, z = at
