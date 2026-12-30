@@ -79,7 +79,7 @@ async function frameTimes({ frames, warmup, seconds, blank = false }) {
   const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
   const target = app.state.mode === 'orbit' ? c.controls.target : null, px = new Uint8Array(4), t = [];
   const end = performance.now() + seconds * 1000;
-  let breath = performance.now(), triangles = 0;
+  let breath = performance.now(), triangles = 0, calls = 0;
   const stats = app.renderer.info, autoReset = stats.autoReset;
   // blank: the scene's children (tile roots, sky, markers) hidden, not each mesh, so look.js's cull, which sets the
   // meshes' own visibility, cannot bring one back; hidden again after every update in case something shows a child
@@ -93,7 +93,7 @@ async function frameTimes({ frames, warmup, seconds, blank = false }) {
     app.look.update(target, false); hide(); app.look.render(false);
     gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
     const ms = performance.now() - t0;
-    triangles = stats.render.triangles; stats.autoReset = autoReset;
+    triangles = stats.render.triangles; calls = stats.render.calls; stats.autoReset = autoReset;
     // let the page breathe every 250 ms (not timed); not after every frame, where the GPU would idle and clock down
     if (performance.now() - breath > 250) { await new Promise(r => setTimeout(r)); breath = performance.now(); }
     return ms;
@@ -104,7 +104,7 @@ async function frameTimes({ frames, warmup, seconds, blank = false }) {
   if (blank) { for (const o of hidden) o.visible = true; app.look.update(target, false); app.look.render(false); }
   t.sort((a, b) => a - b);
   const at = q => t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)], r2 = v => Math.round(v * 100) / 100;
-  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles };
+  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles, calls };
 }
 
 /**
