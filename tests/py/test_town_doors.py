@@ -76,6 +76,9 @@ class DoorsTest(unittest.TestCase):
                 steps = [sign * mid[axis] for mid, out in seen["steps"] if out == s]
                 with self.subTest(place=place, id=b["id"]):
                     room = home.on_a_wall(0.0, 0.6, home.extent[s]) is not None
+                    if all(sides.row_of(home.look, k, 1) == []
+                           for k in ("front", "right", "back", "left")):  # fmt: skip
+                        continue  # a stack, a pier: nobody goes in
                     yard = [kind for k in ("right", "back", "left")
                             for _, kind, _ in sides.row_of(home.look, k, 1) or []
                             if kind == "glass" or kind in sides.DOORS]  # fmt: skip

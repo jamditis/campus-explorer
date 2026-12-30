@@ -1,0 +1,1198 @@
+{
+ "1202455762": {
+  "front": "n",
+  "year": 1926,
+  "wall": [
+   "brick",
+   "#a88c66"
+  ],
+  "trim": "#ddd6c4",
+  "sill": "#c9b48e",
+  "frame": "#e8e5dc",
+  "door": "#332c28",
+  "heads": "stone",
+  "base": [
+   "concrete",
+   "#a8a397"
+  ],
+  "levels": [
+   0,
+   4.4,
+   7.55,
+   10.7
+  ],
+  "parapet": 1.6,
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "roof": "#343940",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2306,
+      "triple",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.3967,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.5628,
+      "double",
+      {
+       "w": 1.8,
+       "h": 2.7,
+       "sill": 0.25,
+       "light": 0.7,
+       "head": "pediment"
+      }
+     ],
+     [
+      0.729,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8951,
+      "triple",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.2306,
+      "triple"
+     ],
+     [
+      0.3967,
+      "sash"
+     ],
+     [
+      0.5628,
+      "pair",
+      {
+       "w": 1.5
+      }
+     ],
+     [
+      0.729,
+      "sash"
+     ],
+     [
+      0.8951,
+      "triple"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.08,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.2,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.46,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.68,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.93,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.33,
+      "sash"
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.08,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.2,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.46,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.68,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.93,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.33,
+      "sash"
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ]
+   },
+   "back": {
+    "1": 4,
+    "+": 4
+   }
+  },
+  "bands": [
+   {
+    "z": 13.75,
+    "color": "#d2cbb8",
+    "high": 0.3,
+    "out": 0.16,
+    "sides": [
+     "front",
+     "right",
+     "left"
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#d2cbb8",
+    "sides": [
+     "front",
+     "right",
+     "left"
+    ]
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.4404,
+      0.01
+     ],
+     [
+      0.4413,
+      0.7
+     ],
+     [
+      0.6844,
+      0.7
+     ],
+     [
+      0.6852,
+      0.01
+     ]
+    ]
+   }
+  ],
+  "src": "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
+  "unverified": [
+   "door",
+   "trim",
+   "base"
+  ]
+ },
+ "1202455761": {
+  "front": "n",
+  "year": 1926,
+  "wall": [
+   "brick",
+   "#9c7c5c"
+  ],
+  "trim": "#ddd6c4",
+  "sill": "#c9b48e",
+  "frame": "#e8e5dc",
+  "door": "#332c28",
+  "heads": "stone",
+  "base": [
+   "concrete",
+   "#a8a397"
+  ],
+  "levels": [
+   0,
+   4.4,
+   7.55,
+   10.7
+  ],
+  "parapet": 1.6,
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "roof": "#d7d7d7",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2257,
+      "triple",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.3928,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.56,
+      "double",
+      {
+       "w": 1.8,
+       "h": 2.7,
+       "sill": 0.25,
+       "light": 0.7,
+       "head": "pediment"
+      }
+     ],
+     [
+      0.7272,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8944,
+      "triple",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.2257,
+      "triple"
+     ],
+     [
+      0.3928,
+      "sash"
+     ],
+     [
+      0.56,
+      "pair",
+      {
+       "w": 1.5
+      }
+     ],
+     [
+      0.7272,
+      "sash"
+     ],
+     [
+      0.8944,
+      "triple"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.08,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.2,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.46,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.68,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.93,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.33,
+      "sash"
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.08,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.2,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.46,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.68,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.93,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.33,
+      "sash"
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.93,
+      "sash"
+     ]
+    ]
+   },
+   "back": {
+    "1": 4,
+    "+": 4
+   }
+  },
+  "bands": [
+   {
+    "z": 13.75,
+    "color": "#d2cbb8",
+    "high": 0.3,
+    "out": 0.16,
+    "sides": [
+     "front",
+     "right",
+     "left"
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#d2cbb8",
+    "sides": [
+     "front",
+     "right",
+     "left"
+    ]
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.4368,
+      0.01
+     ],
+     [
+      0.4377,
+      0.7
+     ],
+     [
+      0.6823,
+      0.7
+     ],
+     [
+      0.6832,
+      0.01
+     ]
+    ]
+   }
+  ],
+  "unverified": true
+ },
+ "1202455765": {
+  "src": "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
+  "unverified": [
+   "door",
+   "trim",
+   "porches",
+   "base",
+   "year"
+  ],
+  "front": "w",
+  "year": 1988,
+  "storeys": 3,
+  "base_high": 0.9,
+  "parts": [
+   [
+    0,
+    24.5,
+    4,
+    17,
+    "hip",
+    8.95,
+    0.33
+   ],
+   [
+    24.5,
+    36,
+    1.5,
+    10,
+    "hip",
+    8.9,
+    0.38
+   ]
+  ],
+  "chimneys": [],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.32,
+      "sash"
+     ],
+     [
+      0.52,
+      "double",
+      {
+       "light": 0.7
+      }
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.88,
+      "sash"
+     ]
+    ],
+    "+": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.32,
+      "sash"
+     ],
+     [
+      0.52,
+      "pair",
+      {
+       "w": 1.5,
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.88,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.07,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.28,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.45,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.74,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.92,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.07,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.28,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.45,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.74,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.92,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ]
+    ],
+    "3": [
+     [
+      0.07,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.28,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.45,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.74,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.92,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.08,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.26,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.55,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.72,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.93,
+      "pair",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.08,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.26,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.55,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.72,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.93,
+      "pair",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "3": [
+     [
+      0.08,
+      "picture",
+      {
+       "w": 1.6,
+       "shutters": false
+      }
+     ],
+     [
+      0.17,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.26,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "pair",
+      {
+       "w": 2.2,
+       "shutters": false
+      }
+     ],
+     [
+      0.55,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.72,
+      "pair",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.83,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1,
+       "sill": 1.1,
+       "shutters": false
+      }
+     ],
+     [
+      0.93,
+      "pair",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "back": [
+    [
+     0.2,
+     "sash",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.5,
+     "sash",
+     {
+      "shutters": false
+     }
+    ],
+    [
+     0.8,
+     "sash",
+     {
+      "shutters": false
+     }
+    ]
+   ]
+  },
+  "shutters": "#6b594c",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.52,
+    "wide": 2.4,
+    "deep": 1.3
+   }
+  ],
+  "heads": "none",
+  "wall": [
+   "brick",
+   "#b39c78"
+  ],
+  "trim": "#5d5148",
+  "frame": "#d8d4c8",
+  "sill": "#a8947a",
+  "door": "#4a3d35",
+  "roof": "#46433f",
+  "base": [
+   "concrete",
+   "#a39e92"
+  ]
+ }
+}
