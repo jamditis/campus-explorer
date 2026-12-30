@@ -48,7 +48,8 @@ def main():
     part, parts = map(int, args.part.split("/"))
     if not 1 <= part <= parts:
         ask.error("--part K/N needs K from 1 to N")
-    files = sorted(HERE.glob("test_*.py"), key=lambda f: -f.stat().st_size)
+    # the name too: two files of one size must stand in the same order on every machine (--part)
+    files = sorted(HERE.glob("test_*.py"), key=lambda f: (-f.stat().st_size, f.name))
     modules = [f.stem for f in files if not args.names or any(n in f.stem for n in args.names)]
     if not modules:
         sys.exit("no test file has such a name")
