@@ -286,7 +286,7 @@
  "1289132261": {
   "wall": [
    "siding",
-   "#dedbd0"
+   "#cfd1cf"
   ],
   "trim": "#f0ede4",
   "door": "#2f4236",
@@ -424,7 +424,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
@@ -432,16 +433,15 @@
    "panes",
    "roof",
    "trim",
-   "wall",
    "windows"
   ]
  },
  "1289132263": {
   "wall": [
    "siding",
-   "#d3c9a6"
+   "#d8cbaa"
   ],
-  "trim": "#efece2",
+  "trim": "#2f4a3a",
   "door": "#3b2d24",
   "base": [
    "brick",
@@ -541,26 +541,25 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
    "chimneys",
    "door",
    "dormers",
-   "porches",
-   "trim",
-   "wall",
-   "window",
    "windows"
-  ]
+  ],
+  "frame": "#eeece4",
+  "shutters": "#2f4a3a"
  },
  "1289132265": {
   "wall": [
    "siding",
-   "#a9b09a"
+   "#eceae4"
   ],
-  "trim": "#e8e4d6",
+  "trim": "#f1efe9",
   "door": "#5a2a26",
   "base": [
    "fieldstone",
@@ -652,12 +651,14 @@
     "wide": 3.1,
     "deep": 3.6,
     "roof": "flat",
-    "posts": "square"
+    "posts": "turned",
+    "rail": true
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
@@ -665,8 +666,6 @@
    "dormers",
    "panes",
    "porches",
-   "trim",
-   "wall",
    "window",
    "windows"
   ]
@@ -967,12 +966,12 @@
  "1289132262": {
   "wall": [
    "siding",
-   "#a5ad98"
+   "#93a08e"
   ],
-  "trim": "#e6e2d4",
-  "frame": "#e6e2d4",
-  "door": "#3a2b26",
-  "roof": "#4a4d50",
+  "trim": "#eeece4",
+  "frame": "#eeece4",
+  "door": "#8c2626",
+  "roof": "#3f4348",
   "base": [
    "brick",
    "#7a5043"
@@ -989,7 +988,7 @@
   "walls": {
    "top": [
     "shingles",
-    "#55565a"
+    "#3f4348"
    ]
   },
   "windows": {
@@ -1072,16 +1071,13 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
-   "door",
    "frame",
    "heads",
-   "roof",
-   "trim",
-   "wall",
    "walls",
    "window",
    "windows"
@@ -1090,11 +1086,11 @@
  "1289132264": {
   "wall": [
    "siding",
-   "#d6d1c3"
+   "#c39a4e"
   ],
   "trim": "#ebe7dc",
   "frame": "#ebe7dc",
-  "door": "#26323f",
+  "door": "#3b2d24",
   "roof": "#b4b3ab",
   "base": [
    "fieldstone",
@@ -1196,7 +1192,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
@@ -1205,12 +1202,14 @@
    "frame",
    "panes",
    "roof",
+   "shutters",
    "trim",
    "wall",
    "walls",
    "window",
    "windows"
-  ]
+  ],
+  "shutters": "#3d5a80"
  },
  "1289132268": {
   "wall": [

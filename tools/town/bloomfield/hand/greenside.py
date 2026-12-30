@@ -81,7 +81,7 @@ def footprint():
 def plaza():
     """The walks from the steps to the sidewalk."""
     walks = []
-    for key, half, a, b in ((COOKE, 0.9, -4.0, -11.0), (GREEK, 0.8, -3.2, -13.0),
+    for key, half, a, b in ((COOKE, 0.9, -4.0, -11.0), (GREEK, 0.8, -3.2, -18.0),
                             (BRICKS, 0.8, -1.6, -13.0)):  # fmt: skip
         f, mid = frame(key), sum(PORCH[key][:2]) / 2
         walks.append(f.ring([(mid - half, b), (mid + half, b), (mid + half, a), (mid - half, a)]))

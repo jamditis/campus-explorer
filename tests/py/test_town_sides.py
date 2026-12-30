@@ -103,6 +103,21 @@ class Houses(unittest.TestCase):
             keys = [k for k in m.parts if k[0] == mats["floor"]]
             self.assertEqual({k[4] for k in keys}, {marked})
 
+    def test_the_roof_of_a_guessed_porch_is_marked_whatever_the_tone(self):
+        town = ROOT / "tools/town/bloomfield"
+        plan = json.loads((town / "plan.json").read_text())["buildings"]
+        row = next(b for b in plan if b["id"] == "s-100_-511")
+        self.assertTrue(row["tone"])  # the aerial shows the colour of the house's own roof
+        for known, marked in (
+            ({}, {False, True}),
+            ({"porches": [{"kind": "open", "wide": 3, "at": 0.5}]}, {False}),
+        ):
+            shaped = looks.shaped(row, known, 1910)
+            mats, m = looks.home_mats(shaped, known), mesh.Mesh()
+            with m.inferred(looks.guessed(shaped, known).__contains__):
+                houses.House(m, shaped, mats, lambda x, y: row["low"], lambda x, y: y).build()
+            self.assertEqual({k[4] for k in m.parts if k[0] == mats["roof"]}, marked)
+
     def test_each_kind_of_porch_and_its_place(self):
         for kind in ("open", "enclosed", "two", "stoop"):
             for at, low, high in ((0.0, -1, 4), (1.0, 4, 9)):

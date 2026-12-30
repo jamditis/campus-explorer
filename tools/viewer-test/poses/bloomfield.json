@@ -111,9 +111,12 @@
   {"name": "austin12_corner", "away": "bloomfield", "mode": "walk", "ground": [166.44, 7260.6], "camera": [166.44, 1.65, 7260.6], "target": [155.05, 5.25, 7273.25]},
 {"name": "sixpoints_tower", "camera": [-5, 39.78, 7425], "target": [-45, 43.28, 7330], "fov": 62},
 {"name": "bloomfield_ave_w", "camera": [-40, 40.51, 7355], "target": [-110, 44.01, 7240], "fov": 62},
-{"name": "cooke", "away": "bloomfield", "mode": "walk", "ground": [17, 6947], "camera": [17, 1.65, 6947], "target": [0, 47, 6947], "fov": 62},
-{"name": "greek53", "away": "bloomfield", "mode": "walk", "ground": [90, 6921.5], "camera": [90, 1.65, 6921.5], "target": [108, 46.5, 6921.5], "fov": 62},
-{"name": "bricks57", "away": "bloomfield", "mode": "walk", "ground": [89, 6896], "camera": [89, 1.65, 6896], "target": [107, 45.5, 6896], "fov": 66},
-{"name": "wilson35", "away": "bloomfield", "mode": "walk", "ground": [85, 7007], "camera": [85, 1.65, 7007], "target": [101, 45.5, 6993], "fov": 62},
-{"name": "civic_front", "away": "bloomfield", "mode": "walk", "ground": [12, 7070], "camera": [12, 1.65, 7070], "target": [-12, 45.6, 7070], "fov": 66}
+{"name": "cooke", "away": "bloomfield", "mode": "walk", "ground": [17, 6947], "camera": [17, 1.65, 6947], "target": [0, 5.8, 6947], "fov": 62},
+{"name": "greek53", "away": "bloomfield", "mode": "walk", "ground": [90, 6921.5], "camera": [90, 1.65, 6921.5], "target": [108, 5.3, 6921.5], "fov": 62},
+{"name": "bricks57", "away": "bloomfield", "mode": "walk", "ground": [89, 6896], "camera": [89, 1.65, 6896], "target": [107, 4.3, 6896], "fov": 66},
+{"name": "wilson35", "away": "bloomfield", "mode": "walk", "ground": [85, 7007], "camera": [85, 1.65, 7007], "target": [101, 4.3, 6993], "fov": 62},
+{"name": "civic_front", "away": "bloomfield", "mode": "walk", "ground": [12, 7070], "camera": [12, 1.65, 7070], "target": [-12, 4.4, 7070], "fov": 66},
+{"name": "broad98", "away": "bloomfield", "mode": "walk", "ground": [15, 6993], "camera": [15, 1.65, 6993], "target": [-3, 4.8, 6993], "fov": 62},
+{"name": "broad102", "away": "bloomfield", "mode": "walk", "ground": [18, 6972], "camera": [18, 1.65, 6972], "target": [-4, 4.3, 6974], "fov": 70},
+{"name": "sh_front", "away": "bloomfield", "mode": "walk", "ground": [34, 7118], "camera": [34, 1.65, 7118], "target": [-17, 15, 7120], "fov": 62}
 ]

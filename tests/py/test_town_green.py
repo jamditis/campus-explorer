@@ -3,7 +3,6 @@ the heights of their sources."""
 
 import importlib.util
 import json
-import math
 import sys
 import unittest
 from pathlib import Path
@@ -15,8 +14,10 @@ TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import build
+    import byhand
     import churchgreen
     import civic
+    import looks
     import mesh
     import oldlibrary
     import openings
@@ -24,8 +25,9 @@ if HAS_LIBS:
     import parkchurch
     import sacredheart
     import towngreen
-    from shapely.geometry import Point, Polygon
-    from town_rays import seen_into, top_at
+    from shapely.geometry import LineString, Point, Polygon
+    from shapely.strtree import STRtree
+    from town_rays import seen_into, slits, top_at
 
 
 def built(module):
@@ -81,26 +83,22 @@ class Green(unittest.TestCase):
         self.assertTrue(ground["lawn"].contains(Point(*towngreen.SOLDIERS)))
         self.assertLess(ground["lawn"].intersection(ground["pave"]).area, 60)
 
-    def closed(self, m, heights, grazes):
-        """No opening in the walls: of some 5,000 rays only single ones may graze an edge."""
-        seen = seen_into(m, heights)
-        self.assertLessEqual(len(seen), grazes, seen)
-        for i, a in enumerate(seen):
-            for b in seen[:i]:
-                self.assertGreater(math.dist(a[2:], b[2:]), 1.0, "two rays through one place")
+    def closed(self, m, heights):
+        """No opening in the walls, by some 5,000 rays."""
+        self.assertEqual(slits(m, heights), 0)
 
     def test_park_church_is_closed_and_as_high_as_the_scan(self):
         with mock.patch.object(parkchurch, "board"):  # its shrubs move the grid of rays
             m, c = built(parkchurch), parkchurch
         heights = (0.4, 2.3, 4.1, 5.6, 7.6, 11.3, 13.2)
-        self.closed(m, [c.z(h) for h in heights], 3)
+        self.closed(m, [c.z(h) for h in heights])
         self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(15.75), delta=0.2)
         self.assertAlmostEqual(top_at(m, *c.at(10.0, 3.0)), c.z(8.0), delta=0.4)
 
     def test_sacred_heart_is_closed_and_as_high_as_the_scan(self):
         m, c = built(sacredheart), sacredheart
         heights = (0.4, 2.3, 4.1, 6.0, 9.7, 13.4, 25.5, 33.0)
-        self.closed(m, [c.z(h) for h in heights], 1)
+        self.closed(m, [c.z(h) for h in heights])
         self.assertAlmostEqual(top_at(m, *c.at(c.TALL[0], c.TALL[1])), c.z(46.9), delta=0.4)
         self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(17.9), delta=0.3)
 
@@ -115,9 +113,29 @@ class Green(unittest.TestCase):
             level = SimpleNamespace(z=lambda x, y, low=at.low: low)
             with mock.patch.object(civic, "flag"):  # a cloth is open on purpose
                 part(m, *([level] if part is not civic.fire else []))
-            self.closed(m, [at.z(h) for h in heights], 1)
+            self.closed(m, [at.z(h) for h in heights])
             for s, d, h in tops:
                 self.assertAlmostEqual(top_at(m, *at.at(s, d)), at.z(h), delta=0.3)
+
+    def test_no_tree_stands_in_a_porch(self):
+        """The trees of the scan and the porches of every house in all squares."""
+        d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
+        table = looks.table(TOWN / "bloomfield")
+        years = json.loads((TOWN / "bloomfield" / "years.json").read_text())
+        d["buildings"] = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
+                          for b in d["buildings"] if b.get("parts")]  # fmt: skip
+        p = build.Plan(d, own)
+        p.taken = own.OWN | set(byhand.owned(byhand.modules(TOWN / "bloomfield")))
+        with mock.patch.object(own, "detail", lambda shape: 0):  # the least that a house can have
+            build.buildings(mesh.Mesh(), p, table, p.shape("road"), LineString(own.ROUTE))
+        old = len(d["trees"])
+        build.off_the_porches(p)
+        self.assertGreater(len(p.fronts), 500)
+        self.assertGreater(old, len(p.d["trees"]))
+        porches = STRtree([Polygon(q).buffer(0) for q in p.fronts])
+        for t in p.d["trees"]:
+            q = Point(t[0], t[1])
+            self.assertFalse([i for i in porches.query(q) if porches.geometries[i].contains(q)], t)
 
 
 if __name__ == "__main__":

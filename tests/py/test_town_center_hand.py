@@ -12,7 +12,7 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import byhand
     import mesh
-    from town_rays import seen_into, top_at
+    from town_rays import slits, top_at
 
 
 def made(name):
@@ -25,7 +25,7 @@ class Center(unittest.TestCase):
         m = mesh.Mesh()
         part(m)
         at = site(m)
-        self.assertLessEqual(len(seen_into(m, [at.z(h) for h in heights])), 1)  # one grazes an edge
+        self.assertEqual(slits(m, [at.z(h) for h in heights]), 0)
         for s, d, h in tops:
             self.assertAlmostEqual(top_at(m, *at.at(s, d)), at.z(h), delta=0.3)
 
