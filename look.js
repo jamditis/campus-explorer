@@ -1556,7 +1556,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // The panes of the town kit (tools/town, its only material named so): shop windows a storey high, which one even
   // sheen leaves flat and grey. They mirror a street by the direction of the mirrored ray alone: the road low down,
   // roofs of uneven height, the sky above them (the roofs are nobody's, UNVERIFIED).
-  const STREET = `
+  const PANE_STREET = `
               vec3 giR = reflect(V, Nw); float giA = atan(giR.z, giR.x) * 7.0, giC = floor(giA), giT = giA - giC;
               vec2 giH = fract(sin(vec2(giC, giC + 1.0) * 12.9898) * 43758.5453);
               float roof = 0.16 + 0.2 * mix(giH.x, giH.y, smoothstep(0.42, 0.58, giT));
@@ -1625,7 +1625,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               totalEmissiveRadiance += col * (1.0 - fres);
               // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
               // black holes: they get more of the sheen.
-              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? STREET : ''}
+              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? PANE_STREET : ''}
               totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
             }
           }`);

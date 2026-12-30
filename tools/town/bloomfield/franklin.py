@@ -4,7 +4,8 @@ The bays are measured with tools/evidence/wall_photo.py on the builder's photogr
 (looks.json names it), the wall's length and height taken from the scan: a brick block with two
 slim windows and a cream top storey every 13.3 m, and between the blocks three storeys of wide
 windows over grey metal, each under a sunshade. UNVERIFIED: how far the blocks stand out, and that
-the east side repeats the same bays."""
+the east side repeats the same bays, and how far apart the columns of the arcade on Broad
+Street stand (seen by eye in street-level imagery)."""
 
 import math
 
@@ -84,10 +85,32 @@ def side(m, a, b, left, low):
         s = FIRST + k * STEP
         block(w, s)
         recess(w, s - (STEP - BLOCK) if k else 1.0, s)
+    if not left:
+        return arcade(w)
     for k in range(int((w.long - 3) // 6)):  # the shop windows, and the pillars between them
         s = 2.4 + 6.0 * k
         w.pane(s, s + 2.7, 0.35, 2.9, 0.05, 3)
         w.bar(s - 1.9, s - 1.1, -0.6, 3.0, 0, OUT, CREAM)
+
+
+def arcade(w):
+    """Broad Street's ground floor: open square columns under the upper floors, shops behind."""
+    reach, n = OUT + 0.25, round((w.long - 1.4) / 3.33)
+    step = (w.long - 1.4) / n
+    w.bar(0.4, w.long, 3.25, 4.4, 0.25, reach, CREAM)
+    w.bar(0.3, w.long, 4.25, 4.45, 0.25, reach + 0.15, CREAM)
+    for k in range(n + 1):
+        s = 0.4 + step * k
+        w.bar(s, s + 0.6, -0.6, 3.25, reach - 0.6, reach, CREAM)
+        w.bar(s - 0.06, s + 0.66, -0.6, 0.35, reach - 0.66, reach + 0.06, CREAM)
+        w.bar(s - 0.06, s + 0.66, 3.05, 3.25, reach - 0.66, reach + 0.06, CREAM)
+        if k < n:  # a shop's front between two columns, every third with its door
+            a, b = s + 0.55, s + step + 0.05
+            if k % 3 == 1:
+                w.pane(a, a + 1.0, 0.02, 2.95, 0.06, 1)
+                w.bar(a + 0.05, a + 0.95, 2.2, 2.28, 0.06, 0.12, FRAME)
+                a += 1.1
+            w.pane(a, b, 0.4, 2.95, 0.06, 2)
 
 
 def sides(m, row):
