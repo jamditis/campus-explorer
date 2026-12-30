@@ -532,7 +532,7 @@ and of the far houses:
   (UNVERIFIED), the asphalt tone (`STREET` in `farview-math.js`) and shine those of the scripted build's roads (`asphaltTone`,
   `viewer/tone.js`), so a modelled road that ends on this land goes on in the same tone. The model's own streets, campus and the scripted
   areas are left out of the map: run the tool again (its header gives the steps) when an area adds or drops a street,
-  or two streets show side by side.
+  or two streets show side by side; `--box` makes only the ground round that area anew.
 - **Far houses** take the canopy colour by the cover share where they stand, walls more than roofs, so they sink into
   the trees instead of standing on a lawn.
 - **Far 3DEP ground.** It has no land cover of its own (one grey, `BD_farfield_ortho_haze_bm`), so it takes it from
@@ -964,7 +964,8 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   a small tree is no small old one. Each age has one to three forms (`seeds`), so a row is not one tree again and again; 52 forms
   in all. `PLACES` names what stands where the tiles say something else: the old red cedars before Cole Hall's south door are
   white pines there, and the wide oak before Morehead Hall, 18.7 m high and a column in the tile, takes
-  the form of an old one, 1.35 times as wide (UNVERIFIED which of the two oaks there it is). `wideOf` gives the width of an instance, so that the crown in leaf is as wide as the tile's tree. A tree is
+  the form of an old one, 1.35 times as wide (UNVERIFIED which of the two oaks there it is). Five trees round the stone church on Valley
+  Road are named there too: the low wide one at the corner, one of many stems, two broad pines and a spruce. `wideOf` gives the width of an instance, so that the crown in leaf is as wide as the tile's tree. A tree is
   turned about its trunk only, never mirrored.
 - **How a tree grows** (`viewer/tree-grow-math.js` `HABIT`, `grow`, `mesh`). A trunk, limbs and three levels of branches, each into the
   emptiest part of the crown and no further than the crown's outline. The width, the outline and the trunk's foot are measured on the
@@ -1188,6 +1189,7 @@ following the camera; a still view is not redrawn.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
   lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others.
+  The ceiling over the pumps (`station_lit_ceiling…`) shows pale by day too (`groundLit`): in the world the sunlit ground lights it from below.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
   the lamps' light holds a lamp no more than 18 m over the ground, so a mast stands in it at 8.5 m (`MAST_LOW`) with the reach

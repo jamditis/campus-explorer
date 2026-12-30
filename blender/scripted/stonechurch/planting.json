@@ -1,0 +1,177 @@
+{
+ "zone": "stonechurch planting",
+ "notes": "The trees of the church lot from the photographs and the canopy of the 2017 scan.",
+ "points": [
+  {
+   "name": "church low tree at the corner",
+   "kind": "tree",
+   "at": [-245.7, -704.5],
+   "height": 6.4,
+   "species": "red_maple",
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tree with many stems before the front",
+   "kind": "tree",
+   "at": [-227.5, -716.1],
+   "height": 6.6,
+   "species": "red_maple",
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church maple before the steps",
+   "kind": "tree",
+   "at": [-239.4, -714.5],
+   "height": 13.0,
+   "species": "sugar_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 1",
+   "kind": "tree",
+   "at": [-227.0, -688.0],
+   "height": 26.5,
+   "species": "pin_oak",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 2",
+   "kind": "tree",
+   "at": [-219.7, -692.1],
+   "height": 24.0,
+   "species": "red_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 3",
+   "kind": "tree",
+   "at": [-232.7, -685.0],
+   "height": 23.8,
+   "species": "tulip_poplar",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 4",
+   "kind": "tree",
+   "at": [-236.2, -678.9],
+   "height": 16.5,
+   "species": "sugar_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 5",
+   "kind": "tree",
+   "at": [-244.5, -689.0],
+   "height": 10.0,
+   "species": "red_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 6",
+   "kind": "tree",
+   "at": [-192.1, -703.9],
+   "height": 15.0,
+   "species": "red_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 7",
+   "kind": "tree",
+   "at": [-180.9, -705.0],
+   "height": 18.6,
+   "species": "pin_oak",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 8",
+   "kind": "tree",
+   "at": [-183.6, -714.6],
+   "height": 19.0,
+   "species": "red_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church tall tree 9",
+   "kind": "tree",
+   "at": [-191.6, -721.2],
+   "height": 14.4,
+   "species": "sugar_maple",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 1",
+   "kind": "tree",
+   "at": [-201.7, -700.4],
+   "height": 18.6,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 2",
+   "kind": "tree",
+   "at": [-195.2, -701.7],
+   "height": 18.2,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 3",
+   "kind": "tree",
+   "at": [-206.6, -696.3],
+   "height": 14.8,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 4",
+   "kind": "tree",
+   "at": [-211.5, -693.1],
+   "height": 13.6,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 5",
+   "kind": "tree",
+   "at": [-236.1, -693.6],
+   "height": 11.0,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church white pine 6",
+   "kind": "tree",
+   "at": [-233.1, -691.5],
+   "height": 9.0,
+   "species": "white_pine",
+   "evidence": "airborne laser scan of 2017 (3DEP): the canopy; photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  },
+  {
+   "name": "church blue spruce",
+   "kind": "tree",
+   "at": [-205.3, -724.2],
+   "height": 12.0,
+   "species": "white_pine",
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "unverified": "species; crown shape; its place to 1 m"
+  }
+ ]
+}

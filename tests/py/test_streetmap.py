@@ -31,6 +31,11 @@ class StreetMap(unittest.TestCase):
         self.assertIsNone(w({"highway": "service", "tunnel": "yes"}))
         self.assertIsNone(w({"building": "yes"}))
 
+    def test_a_box_of_the_map_is_made_anew_and_the_rest_stays(self):
+        old, new = np.zeros((8, 8), np.uint8), np.full((8, 8), 9, np.uint8)
+        out = self.m.patched(old, new, (0, 0, 8, 4), half=8)  # cells of 2 m, row 0 in the north
+        self.assertEqual(np.argwhere(out).tolist(), [[r, c] for r in (2, 3) for c in range(4, 8)])
+
     def test_distance_is_positive_on_the_street_and_metres_to_its_edge(self):
         d = self.m.field([([(-30, 5), (30, 5)], 8.0)], [], half=64, res=64)  # cells of 2 m
         at = lambda x, y: d[int((64 - y) / 2), int((x + 64) / 2)]  # noqa: E731

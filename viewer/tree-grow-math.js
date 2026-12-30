@@ -101,6 +101,10 @@ export const HABIT = {
     limbs: { n: 4, per: 8, from: 0.26, till: 0.92, low: 62, high: 40, rise: 0.3, droop: 0.1 },
     side: 'spiral', ang: [52, 42], node: [0.046, 0.036, 0.034], len: [0.52, 0.52], rise: 0.12, wander: 0.09, knee: 8, twig: 0.05, most: [170, 480, 1500], crowd: 5, hang: [0, 0.12, 0.25],
     bark: [0.28, 0.22, 0.19], twigs: [0.28, 0.19, 0.15],
+    old: { // forked at a man's height into heavy limbs that lie far out, a dense low dome
+      r: 0.024, leader: 0.22, outline: [0, 0, 0, 0.06, 0.17, 0.26, 0.31, 0.335, 0.35, 0.35, 0.345, 0.335, 0.32, 0.30, 0.275, 0.245, 0.21, 0.165, 0.115, 0.05],
+      stems: { n: 6, from: 0.14, till: 0.22, ang: [14, 62], out: 0.12 }, limbs: { n: 2, per: 10, from: 0.18 }, most: [260, 800, 2600],
+    },
   },
 };
 /**
@@ -155,6 +159,11 @@ export const PLACES = [
   { box: [-136, -128, -102, -112], of: /pine/i, name: 'OldCedar' }, // the old red cedars before Cole Hall's south door: photographs of 2024 and 2026
   { box: [-61, -54, -54, -47], of: /oak/i, name: 'PinOak', age: 'old', wide: 1.35 }, // the wide old oak before Morehead Hall, forked low: a photograph of the hall's front, where it is at least as wide as high (which of the two oaks there it is: UNVERIFIED)
   { box: [135, 237, 137, 240], of: /tulip/i, name: 'TulipPoplar', wide: 0.8 }, // it stands close to Stone Hall: a crown of the form's own width would have a part of its leaves inside (UNVERIFIED)
+  { box: [-248, -706, -244, -702], of: /maple/i, name: 'Cherry', age: 'old', wide: 1.55 }, // the low wide tree on the church's corner of Valley Road, forked at a man's height: photographs of December 2026 (its species: UNVERIFIED)
+  { box: [-230, -718, -226, -714], of: /maple/i, name: 'Cherry', wide: 1.15 }, // the tree of many stems before the same church
+  { box: [-204, -703, -199, -698], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 }, // the two broad pines behind its hall
+  { box: [-198, -704, -193, -699], of: /pine/i, name: 'WhitePine', age: 'old', wide: 1.6 },
+  { box: [-208, -727, -203, -722], of: /pine/i, name: 'NorwaySpruce', wide: 1.1 }, // the dark spruce at the hall's round end (its species: UNVERIFIED)
 ];
 /**
  * How a tree of the tiles is grown: its habit, its age and its seed, by its species (the name in the tile), its height and its place (PLACES; model metres,

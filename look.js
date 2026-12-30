@@ -19,7 +19,7 @@ import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_O
 import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
-import { beaconsUp, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
+import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLightsOf, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { beaconGlow } from './viewer/beacons.js';
@@ -803,7 +803,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The light of the lamps for a view on `at` (null: again at the last point, after the lamps or the light changed). */
   function placePools(at) {
     const k = lampsOn() ? q.lamps : 0;
-    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + (litSurface(m.name) || (lampKind(m.name)?.field && !floods ? 0 : GLASS_LIT)) * lampK;
+    for (const { glass } of lamps.values()) for (const m of glass) m.emissiveIntensity = m.userData.lampDay + groundLit(m.name) * WX.sky.value.z + (litSurface(m.name) || (lampKind(m.name)?.field && !floods ? 0 : GLASS_LIT)) * lampK;
     LAMPS.box.value.w = k ? LAMP_LUX * lampK : 0;
     if (!k) { for (const l of pools) l.intensity = 0; return; }
     if (at) { if (at.distanceToSquared(poolsAt) < 4) return; poolsAt.copy(at); } else if (!isFinite(poolsAt.x)) return;

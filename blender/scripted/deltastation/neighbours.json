@@ -1,0 +1,165 @@
+{
+ "zone": "deltastation neighbours",
+ "notes": "The four houses round the Delta station that its photographs show, plain ones in their own colours: outside only, no names, no numbers.",
+ "buildings": [
+  {
+   "name": "brick north",
+   "style": "plain_house",
+   "frame": {"origin": [510.778, 969.656], "toward": [0.68911, 0.72465]},
+   "evidence": "photographs of 30 December 2026 from Valley Road; airborne laser scan of 2017 (3DEP): outlines and roofs",
+   "unverified": "windows and doors that no photograph shows",
+   "foot": 80.7,
+   "floor": 80.95,
+   "wall": "brown_brick",
+   "roof": "roof_dark_grey",
+   "sunk": 1.2,
+   "blocks": [
+    {
+     "s": [-0.45, 10.4],
+     "u": [-0.5, 23.7],
+     "along": "u",
+     "roof": "hip",
+     "eaves": 87.05,
+     "ridge": 89.25,
+     "ends": [4.9, 18.5],
+     "windows": {
+      "front": [[2.35, 81.8, 1.1, 1.45], [2.35, 84.55, 1.1, 1.45], [7.5, 81.8, 1.1, 1.45], [7.5, 84.55, 1.1, 1.45]],
+      "left": [[4.2, 81.8, 1.1, 1.45], [4.2, 84.55, 1.1, 1.45], [9.8, 81.8, 1.1, 1.45], [9.8, 84.55, 1.1, 1.45], [15.4, 81.8, 1.1, 1.45], [15.4, 84.55, 1.1, 1.45], [20.4, 81.8, 1.1, 1.45], [20.4, 84.55, 1.1, 1.45]],
+      "right": [[4.6, 81.8, 1.1, 1.45], [4.6, 84.55, 1.1, 1.45]],
+      "back": 0
+     }
+    },
+    {
+     "s": [-0.45, 31.1],
+     "u": [8.3, 23.7],
+     "roof": "hip",
+     "eaves": 87.05,
+     "ridge": 90.0,
+     "ends": [6.0, 25.0],
+     "windows": {
+      "front": [[13.2, 81.8, 1.1, 1.45], [13.2, 84.55, 1.1, 1.45], [17.6, 81.8, 1.1, 1.45], [17.6, 84.55, 1.1, 1.45], [22.0, 81.8, 1.1, 1.45], [22.0, 84.55, 1.1, 1.45], [26.4, 81.8, 1.1, 1.45], [26.4, 84.55, 1.1, 1.45]],
+      "left": 0,
+      "right": [[12.5, 81.8, 1.1, 1.45], [12.5, 84.55, 1.1, 1.45], [19.0, 81.8, 1.1, 1.45], [19.0, 84.55, 1.1, 1.45]],
+      "back": [[4, 81.8, 1.1, 1.45], [4, 84.55, 1.1, 1.45], [9, 81.8, 1.1, 1.45], [9, 84.55, 1.1, 1.45], [14, 81.8, 1.1, 1.45], [14, 84.55, 1.1, 1.45], [19, 81.8, 1.1, 1.45], [19, 84.55, 1.1, 1.45], [24, 81.8, 1.1, 1.45], [24, 84.55, 1.1, 1.45]]
+     }
+    }
+   ]
+  },
+  {
+   "name": "grey behind",
+   "style": "plain_house",
+   "frame": {"origin": [496.64, 903.34], "toward": [0.38107, 0.92455]},
+   "evidence": "photographs of 30 December 2026 from Valley Road; airborne laser scan of 2017 (3DEP): outlines and roofs",
+   "unverified": "windows and doors that no photograph shows",
+   "foot": 82.05,
+   "floor": 82.4,
+   "wall": "grey_siding",
+   "roof": "roof_brown",
+   "sunk": 0.8,
+   "blocks": [
+    {
+     "s": [19.8, 28.2],
+     "u": [34.3, 46.9],
+     "along": "u",
+     "eaves": 88.85,
+     "ridge": 90.95,
+     "windows": {"front": [[21.4, 83.1, 1.0, 1.6], [25.8, 83.2, 1.6, 1.1], [24.3, 86.1, 1.0, 1.4], [26.6, 85.8, 1.05, 1.75]], "left": 2, "back": 2, "right": 0}
+    },
+    {
+     "s": [24.0, 34.2],
+     "u": [34.7, 43.5],
+     "eaves": 88.85,
+     "ridge": 90.75,
+     "windows": {"front": [[29.6, 83.1, 1.0, 1.4], [32.2, 83.3, 0.8, 1.1], [30.9, 85.7, 1.05, 1.75]], "right": 2, "back": 2, "left": 0}
+    },
+    {
+     "s": [17.4, 20.6],
+     "u": [36.0, 41.2],
+     "along": "u",
+     "eaves": 86.6,
+     "ridge": 88.0,
+     "wall": "trim",
+     "windows": {"front": 1, "left": 1, "back": 0, "right": 0}
+    }
+   ]
+  },
+  {
+   "name": "dark south",
+   "style": "plain_house",
+   "frame": {"origin": [496.64, 903.34], "toward": [0.38107, 0.92455]},
+   "evidence": "photographs of 30 December 2026 from Valley Road; airborne laser scan of 2017 (3DEP): outlines and roofs",
+   "unverified": "windows and doors that no photograph shows",
+   "foot": 81.15,
+   "floor": 81.35,
+   "wall": "dark_brick",
+   "roof": "roof_dark_grey",
+   "sunk": 0.8,
+   "blocks": [
+    {
+     "s": [-36.2, -21.7],
+     "u": [2.4, 11.6],
+     "roof": "hip",
+     "eaves": 86.3,
+     "ridge": 88.75,
+     "ends": [-31.8, -26.1],
+     "windows": {
+      "front": [[-33.6, 82.15, 1.1, 1.35], [-33.6, 84.7, 1.1, 1.35], [-24.4, 82.15, 1.1, 1.35], [-24.4, 84.7, 1.1, 1.35]],
+      "right": [[5.2, 84.55, 1.0, 1.4], [8.6, 84.55, 1.0, 1.4]],
+      "left": 2,
+      "back": 2
+     }
+    }
+   ]
+  },
+  {
+   "name": "tan south",
+   "style": "plain_house",
+   "frame": {"origin": [496.64, 903.34], "toward": [0.38107, 0.92455]},
+   "evidence": "photographs of 30 December 2026 from Valley Road; airborne laser scan of 2017 (3DEP): outlines and roofs",
+   "unverified": "windows and doors that no photograph shows",
+   "foot": 81.95,
+   "floor": 82.2,
+   "wall": "tan_brick",
+   "roof": "roof_brown_grey",
+   "sunk": 0.8,
+   "blocks": [
+    {
+     "s": [-32.3, -17.3],
+     "u": [17.1, 28.6],
+     "roof": "hip",
+     "eaves": 86.95,
+     "ridge": 89.3,
+     "ends": [-27.4, -22.0],
+     "windows": {
+      "front": [[-29, 82.9, 1.1, 1.35], [-29, 85.3, 1.1, 1.35], [-24.6, 82.9, 1.1, 1.35], [-24.6, 85.3, 1.1, 1.35], [-20.4, 82.9, 1.1, 1.35], [-20.4, 85.3, 1.1, 1.35]],
+      "right": [[24.2, 85.3, 1.0, 1.35]],
+      "left": 2,
+      "back": 2
+     }
+    }
+   ],
+   "chimneys": [{"at": [-17.35, 20.6], "size": [0.9, 1.1], "top": 89.6}]
+  },
+  {
+   "name": "Shutters",
+   "style": "deltastation",
+   "frame": {"origin": [510.778, 969.656], "toward": [0.68911, 0.72465]},
+   "evidence": "photographs of 30 December 2026 from Valley Road: white shutters at the windows of the brick house",
+   "unverified": "their size",
+   "parts": {
+    "_shutters": {
+     "boxes": [
+      {"what": "white_metal", "at": [[1.33, 1.75], [-0.24, -0.1], [81.78, 83.27]]},
+      {"what": "white_metal", "at": [[2.95, 3.37], [-0.24, -0.1], [81.78, 83.27]]},
+      {"what": "white_metal", "at": [[1.33, 1.75], [-0.24, -0.1], [84.53, 86.02]]},
+      {"what": "white_metal", "at": [[2.95, 3.37], [-0.24, -0.1], [84.53, 86.02]]},
+      {"what": "white_metal", "at": [[6.48, 6.9], [-0.24, -0.1], [81.78, 83.27]]},
+      {"what": "white_metal", "at": [[8.1, 8.52], [-0.24, -0.1], [81.78, 83.27]]},
+      {"what": "white_metal", "at": [[6.48, 6.9], [-0.24, -0.1], [84.53, 86.02]]},
+      {"what": "white_metal", "at": [[8.1, 8.52], [-0.24, -0.1], [84.53, 86.02]]}
+     ]
+    }
+   }
+  }
+ ]
+}
