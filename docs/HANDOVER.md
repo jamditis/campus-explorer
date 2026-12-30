@@ -79,20 +79,20 @@ in every merge.
 5. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **The squares of Bloomfield** (30 December 2026, 02:15). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
-metres north of the plan's origin. A cell says how many buildings have a look or a module, of how many. North is up.
+metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|---|---|---|---|
 | **3** | 2/2 | open (5) | 14/15 | 4/6 | 7/7 | 15/15 | 16/16 | 19/19 | 4/4 |
 | **2** | 6/6 | open (7) | 5/8 | 53/54 | 19/19 | 19/19 | 23/23 | 36/36 | 5/6 |
 | **1** | 8/8 | open (18) | 13/13 | 21/21 | 17/17 | 11/11 | 31/31 | 37/37 | 1/1 |
-| **0** | open (14) | 27/27 | 17/17 | 17/17 | 36/38 | 8/11 | 28/28 | 46/46 | 4/4 |
-| **-1** | 13/13 | 36/36 | 34/34 | 25/25 | 9/10 | 10/10 | 21/21 | 25/25 | 4/4 |
-| **-2** | 15/15 | 34/34 | 37/37 | 8/8 | 24/24 | 16/17 | 26/26 | 26/26 | 12/12 |
-| **-3** | 23/23 | 29/29 | 38/38 | 5/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
-| **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 1/2 | 3/5 | 5/5 | 8/8 |
+| **0** | open (14) | 27/27 | 17/17 | 17/17 | 37/38 | 8/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 13/13 | 36/36 | 34/34 | 25/25 | 10/10 | 10/10 | 21/21 | 25/25 | 4/4 |
+| **-2** | 15/15 | 34/34 | 37/37 | 8/8 | 24/24 | 17/17 | 26/26 | 26/26 | 12/12 |
+| **-3** | 23/23 | 29/29 | 38/38 | 7/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
+| **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
 
-Of 1,290 buildings 1,226 have a look or a module. The 1,158 looks in `looks/`: 679 are UNVERIFIED throughout (the usual look of
+Of 1,290 buildings 1,236 have a look or a module. The 1,158 looks in `looks/`: 679 are UNVERIFIED throughout (the usual look of
 their year and kind, with roof, size and height from the scan and the aerial), 477 in part, 2 not at all. A photograph or
 somebody who stood there backs 126 of them; most others that are known in part rest on the nominations of 1977 and 1978-80 and
 on the state's survey, which describe a house in words. So nobody has compared most houses with the real ones yet.
