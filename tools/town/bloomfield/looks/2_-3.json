@@ -2245,7 +2245,7 @@
    "#ebe8dc"
   ],
   "trim": "#f0ecdf",
-  "roof": "#8f633f",
+  "roof": "#86705d",
   "door": "#eeede8",
   "base": [
    "concrete",
@@ -2879,7 +2879,7 @@
    "porches",
    "door"
   ],
-  "roof": "#8f633f",
+  "roof": "#86705d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen from the air, view of 2025"

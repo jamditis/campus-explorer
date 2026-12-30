@@ -391,7 +391,7 @@
    "front": {
     "1": [
      [
-      0.88,
+      0.63,
       "door",
       {
        "light": 0.4
@@ -400,14 +400,14 @@
     ],
     "2": [
      [
-      0.25,
+      0.19,
       "pair",
       {
        "shutters": true
       }
      ],
      [
-      0.72,
+      0.56,
       "pair",
       {
        "shutters": true
@@ -416,7 +416,7 @@
     ],
     "attic": [
      [
-      0.5,
+      0.37,
       "arch",
       {
        "w": 0.9,
@@ -451,7 +451,7 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.88,
+    "at": 0.63,
     "wide": 1.6,
     "deep": 1.0,
     "rail": true
@@ -470,7 +470,7 @@
   "bays": [
    {
     "side": "front",
-    "at": 0.42,
+    "at": 0.27,
     "wide": 2.8,
     "deep": 0.7,
     "floors": [
@@ -521,7 +521,7 @@
    "#c5ae9c"
   ],
   "trim": "#f0ebdd",
-  "roof": "#7a5648",
+  "roof": "#73594f",
   "door": "#eeece5",
   "panes": [
    1,
@@ -772,7 +772,7 @@
     1.24
    ],
    [
-    0.04,
+    0.0,
     4.2,
     0.5,
     4.8,
@@ -781,7 +781,7 @@
     1.2
    ],
    [
-    0.04,
+    0.0,
     4.2,
     5.2,
     9.5,
@@ -809,8 +809,8 @@
    ]
   ],
   "wall": [
-   "siding",
-   "#ebe8dd"
+   "stucco",
+   "#cbc4b6"
   ],
   "trim": "#fbfaf5",
   "roof": "#46494d",
@@ -908,10 +908,6 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ],
   "walls": {
-   "1": [
-    "stucco",
-    "#cbc4b6"
-   ],
    "gable": [
     "boards",
     "#ebe4cf"

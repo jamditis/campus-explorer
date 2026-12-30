@@ -3654,7 +3654,7 @@
   "trim": "#eceae3",
   "frame": "#eceae6",
   "door": "#b9bcbd",
-  "roof": "#a8815f",
+  "roof": "#9e846d",
   "base": [
    "concrete",
    "#a9a397"
@@ -5136,7 +5136,7 @@
   ],
   "trim": "#f2f1ec",
   "door": "#4a2d26",
-  "roof": "#7b4e3f",
+  "roof": "#745950",
   "base": [
    "block",
    "#a29c90"
@@ -5502,7 +5502,7 @@
   ],
   "trim": "#f3f2ec",
   "door": "#6d3528",
-  "roof": "#96694c",
+  "roof": "#8d7261",
   "base": [
    "block",
    "#5f7a62"
