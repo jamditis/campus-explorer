@@ -144,7 +144,7 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
         taken = d["road"] | d["lot"] | d["yard"]
         d["pave"] = d["pave"].union(walks.difference(taken, grid_size=0.001), grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
-    low = {"road", "white", "yellow"}
+    low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):

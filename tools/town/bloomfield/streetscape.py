@@ -88,6 +88,7 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("hydrant_cream", (63.5, -103), 0.65, 0),  # at the corner of Park Place and Liberty Street
     ("hydrant_cream", (-311, 202), 0.65, 0),  # at the drive of Christ Church
     ("hydrant", (88, -300), 0.65, 0),
+    ("hydrant", (-119.5, -142), 0.65, 0),  # State Street at Bloomfield Avenue
     ("hydrant", (-160, 125), 0.65, 0),
     ("hydrant", (-38, 386), 0.65, 0),
     ("planter_town", (10, -415), 0.95, 0),
@@ -100,9 +101,11 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
 # stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
 OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
+PLAIN_CURBS = streetpark.CURBS  # grey stone, without the yellow paint
+BARS = (-152, -90, 6)  # a crossing of bars beside the avenue: the round end of Venner Park
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
-TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
+TWO_LINES = [(-114, -89, 8), (-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
 
 
@@ -188,6 +191,8 @@ def crossings(p, d):
         (x, y), u = g[0]
         at = [(c[0] - x) * u[0] + (c[1] - y) * u[1] for c, _ in g]
         mid = Point(sum(c[0] for c, _ in g) / len(g), sum(c[1] for c, _ in g) / len(g))
+        if math.dist((mid.x, mid.y), BARS[:2]) < BARS[2]:
+            continue
         if len(g) < 5 or (
             avenue.distance(mid) > 20
             and not any(math.dist((mid.x, mid.y), k[:2]) < k[2] for k in TWO_LINES)
@@ -374,6 +379,7 @@ def build(m, p, streets):
                 [("fence_iron", 2.4, 0.3), ("hedge", 2.0, 1.1)],
             ),
         ),
+        ("park kept free", lambda: streetpark.keep(x)),
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),

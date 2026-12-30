@@ -530,7 +530,10 @@ class Streets:
                 q, t = c.at(s)
                 q = nearest_points(edge, Point(q))[0]  # a run of the curb is a simplified line
                 a, b = ((q.x + math.sin(t) * e, q.y - math.cos(t) * e) for e in (-0.02, 0.15))
-                rows.append((a, b) if self.shopping(a) and self.paved(c.at(s, 0.4)[0]) else None)
+                yellow = self.shopping(a) and self.paved(c.at(s, 0.4)[0])
+                if hasattr(self.look, "PLAIN_CURBS"):
+                    yellow = yellow and not self.look.PLAIN_CURBS.contains(Point(a))
+                rows.append((a, b) if yellow else None)
             for one, two in zip(rows, rows[1:], strict=False):
                 if not one or not two:
                     continue

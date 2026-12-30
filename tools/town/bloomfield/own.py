@@ -55,6 +55,7 @@ OWN = (
 track = glenridge.track
 GROUND = {
     "brick": sixcorners.PAVER,
+    **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
 }
@@ -70,6 +71,7 @@ PLATFORM = (
     (-228.0, -419.1),
     (-200.0, -432.0),
 )  # Bloomfield station's west side, where trains to New York stop
+SUNK = {"setts"}  # ground that lies as low as the roadway
 NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
@@ -134,13 +136,14 @@ def plaza():
 def mend(d):
     """The plan before anything is built on it: roadways as wide as the aerial shows them."""
     streetlines.mend(d)
+    streetpark.mend(d)
     glenridge.mend(d)
 
 
 def redraw(p, d):
     d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    return sixcorners.redraw(d, streetscape.CENTER)
+    return streetpark.redraw(sixcorners.redraw(d, streetscape.CENTER))
 
 
 def paint(kind):
