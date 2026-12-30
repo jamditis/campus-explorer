@@ -692,9 +692,7 @@ def main(folder, out, window=None):
     astray = p.props.in_the_road() if p.props else []
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
-    free, tall = loose.town(m, p.z), ("lamp_", "signal_", "utility_pole")
-    posts = [r[1:3] for r in p.props.rows if r[0].startswith(tall)] if p.props else []
-    free = [q for q, on in zip(free, loose.held(free, posts), strict=True) if not on]
+    free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     n = m.triangles()

@@ -54,8 +54,8 @@ def theatre_front(m, b, mats, ground):
         "strip": ("glass", "window_23262b", "#23262b"),
         "mullion": looks.paint("#14161a", "metal"),
         # fmt: skip
-        "door": looks.paint("#b9bab6", "metal"),
-        "rust": looks.paint("#7a4a30", "metal"),
+        "door": looks.paint("#cfcfc2", "metal"),
+        "rust": looks.paint("#38302d", "metal"),
     }
     (ax, ay), (bx, by) = THEATRE_FRONT
     w = Wall(m, (ax, ay), (bx, by), mats | more)

@@ -106,13 +106,6 @@ def within(face, window):
     return pos, idx.reshape(-1, 3)[some & (lo[:, 1] < y1 + EDGE)].ravel()
 
 
-def held(parts, posts, reach=0.3):
-    """The parts that hang on a post: its foot (x, y) lies within `reach` metres of them. The posts
-    of the kit (props.py) are not in the mesh."""
-    return [any(abs(x - at[0]) < size[0] / 2 + reach and abs(y - at[1]) < size[1] / 2 + reach
-                for x, y in posts) for at, size in parts]  # fmt: skip
-
-
 def town(m, ground):
     """The loose parts of a whole mesh.Mesh, square by square, some at a time. Wires, the ground
     itself and what lies on it are left out."""

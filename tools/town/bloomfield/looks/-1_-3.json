@@ -1468,7 +1468,9 @@
     "sign": {
      "color": "#e4e2da",
      "high": 0.65,
-     "to": 0.7
+     "to": 0.7,
+     "text": "UNIVERSAL MARTIAL ARTS",
+     "ink": "#5a2f4c"
     },
     "awning": {
      "color": "#2f6a4a",
@@ -1954,7 +1956,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=158977212902044",
    "https://www.mapillary.com/app/?pKey=1170023450103810",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "unverified": [
    "sizes on the front"
@@ -1975,7 +1978,7 @@
   "walls": {
    "front.1": [
     "stucco",
-    "#c4b08e"
+    "#b09a78"
    ],
    "left": [
     "brick",
@@ -2141,7 +2144,8 @@
    "https://www.mapillary.com/app/?pKey=2280571868742602",
    "https://www.mapillary.com/app/?pKey=220316592899797",
    "https://www.mapillary.com/app/?pKey=963811774365846",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, December 2026"
   ],
   "pilasters": [
    {

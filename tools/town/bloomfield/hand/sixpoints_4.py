@@ -326,12 +326,19 @@ def pent_front(w, z):  # 786595793, after photographs of July 2018
         w.slab(s - 0.05, s + 0.05, z + 4.02, z + 4.42, 0.1, "stone")
     for k, up in ((0.03, 8.2), (0.335, 8.95), (0.665, 8.95), (0.97, 8.2)):
         urn(w, n * k, z + up)
-    # the upright sign on its steel frame, without its words
+    # the upright sign on its steel frame
     s = n * 0.4
     for up in (4.9, 7.2, 9.5, 11.2):
         w.slab(s - 0.04, s + 0.04, z + up, z + up + 0.08, 1.5, "iron")
     w.slab(s - 0.13, s + 0.13, z + 4.7, z + 10.7, 1.75, "blade", back=0.75)
     w.slab(s - 0.16, s + 0.16, z + 10.8, z + 11.5, 2.2, "blade", back=0.45)
+    for way in (1, -1):  # its words to both sides, seen in December 2026
+        far, near = w.at(s + 0.16 * way, 0, 2.2)[:2], w.at(s + 0.16 * way, 0, 0.45)[:2]
+        v = Wall(w.m, *((far, near) if way > 0 else (near, far)), w.mats)
+        letters.write(v, "Aaron's", 0.34, v.len / 2, z + 11.0, "pale", 0.03)
+        c = 0.95 if way > 0 else v.len - 0.95  # the middle of the upright board
+        for k, sign in enumerate("Aaron's"):
+            letters.write(v, sign, 0.5, c, z + 9.95 - 0.82 * k, "pale", 0.0)
 
 
 def black_front(w, z):  # 1238417685: a stepped parapet under pieces of black cornice, July 2018
@@ -650,8 +657,8 @@ def buffet(m, z, top):
 
 def billboard(m, z):
     """The double billboard across the roof of 1238417699, seen in July and August 2018: one face to
-    the northwest, one to the southeast, left plain. UNVERIFIED: its place on the roof and all its
-    measures; whether it still stands."""
+    the northwest, one to the southeast, left plain; it still stood in December 2026.
+    UNVERIFIED: its place on the roof and all its measures."""
     front = Wall(m, (-90.57, -199.86), (-83.91, -212.01), MATS)
     spot = lambda s, deep: front.at(s, 0, -deep)[:2]  # noqa: E731
     roof, z0, z1 = z + 6.8, z + 9.4, z + 13.1
