@@ -44,9 +44,8 @@ class LibertyHall(unittest.TestCase):
         self.assertEqual(seen_into(self.m, (41.5, 43.3, 47.4, 50.4, 54.0)), [])
 
     def test_no_window_crosses_the_door_to_the_street(self):
-        side = [s for s in hall225.STREET if s != hall225.STREET[2]]
-        for s in side:
-            clear = abs(s - hall225.STREET[2]) - 1.85 / 2 - hall225.ENTRY - 0.3  # with its canopy
+        for s in (hall225.STREET[0], hall225.STREET[-1]):  # the others start a floor higher
+            clear = abs(s - hall225.DOOR) - 1.85 / 2 - hall225.ENTRY - 0.6  # with its frame
             self.assertGreater(clear, 0.2)
 
     def test_what_no_photograph_shows_is_marked(self):
