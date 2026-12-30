@@ -5,8 +5,11 @@ stands in two levels. Broad steps lead up to the front between two planted banks
 Places and heights are from the 2023 scan and the 2020 aerial. The front is measured on "Geo Talbot
 Hall BC jeh.jpg" of Wikimedia Commons (17 March 2010, CC0), taken square to it: with the scale of
 the scan's width of the front, the wings on it are as high as in the scan. UNVERIFIED: the other
-three sides, the rails' ends, and the shrubs and tables, which are those of 2010.
+three sides and the rails' ends. The films in the windows, the seats, bins and planting are those of
+the university's photographs of 2023 and 2024.
 """
+
+import math
 
 import garden
 import windows
@@ -23,11 +26,13 @@ STONE = ("concrete", "wall_bbb8b0", "#bbb8b0")
 SHADE = ("concrete", "trim_928f87", "#928f87")  # what the weather has darkened
 FRAME = ("metal", "trim_b9c4c6", "#b9c4c6")
 INK = ("metal", "trim_3b3a37", "#3b3a37")
+MAPLE = ("leaf", "flower_5b2f33", "#5b2f33")  # the red shrub on the south bank
+RED, YELLOW = ("plaster", "trim_b3202f", "#b3202f"), ("plaster", "trim_dfa744", "#dfa744")
+PALE, GOLD = ("plaster", "trim_efefea", "#efefea"), ("metal", "trim_b98a2e", "#b98a2e")
 MATS = {"wall": BRICK, "stone": STONE, "shade": SHADE, "frame": FRAME, "glass": GLASS,
-        "ink": INK, "trim": TRIM}  # fmt: skip
+        "ink": INK, "trim": TRIM, "red": RED, "yellow": YELLOW, "pale": PALE,
+        "gold": GOLD}  # fmt: skip
 GRILLE = ("metal", "trim_84878a", "#84878a")
-CYPRESS = ("wood", "trim_85852a", "#85852a")
-BARBERRY = ("wood", "trim_4f3630", "#4f3630")
 T_TREES = [(131.3, -172.1, 8.1, 3.3, 2, 41.9), (129.0, -185.3, 7.2, 3.3, 3, 41.7)]  # on the banks
 FLOOR, ROOF, WINGS, HIGH = 41.98, 47.82, 48.05, 48.62  # the landing, the roof, the walls' tops
 FRONT, PLAIN, SIDES = 7, (5, 9), (6, 8)  # walls of T_RING: the stone front, the wings, its ends
@@ -60,6 +65,40 @@ def glazing(w, a, b, z0, z1, bars, depth):
         w.flat(s, t, z0, z1, "frame", out)
     for z, y in ((z0, z0 + 0.06), (z1 - 0.06, z1), *((q - 0.03, q + 0.03) for q in bars)):
         w.flat(a, b, z, y, "frame", out)
+
+
+def words(w, lines, s, z, high, step, out, wide=0.8):
+    for k, line in enumerate(lines):
+        write(w, line, high, s, z - k * step, "pale", out, wide)
+
+
+def films(w):
+    """The red and yellow films on the glass of the five bays."""
+    out = 0.012 - 0.38
+    low, mid = BARS
+    for k, (a, b) in enumerate(BAYS):
+        s, side = (a + b) / 2, (b - a) * 0.23
+        if k == 2:
+            w.flat(a, b, mid, HEAD, "red", out)
+            words(w, ("STUDENT", "CENTER"), s, 46.12, 0.17, 0.25, out + 0.004)
+            continue
+        if k in (0, 4):
+            w.flat(a, b, low, mid, "red", out)
+            words(w, ("BLACK", "LIVES", "MATTER"), s, 44.78, 0.12, 0.17, out + 0.004, 0.75)
+            continue
+        w.flat(a, b, mid, HEAD, "red", out)
+        words(w, ("BLACK", "LIVES", "MATTER"), s, 46.24, 0.12, 0.17, out + 0.004, 0.75)
+        w.flat(a, b, low, mid, "yellow", out)
+        fist = [(-0.1, 0), (0.1, 0), (0.1, 0.22), (0.19, 0.36), (0.18, 0.62), (0.08, 0.68),
+                (-0.14, 0.64), (-0.19, 0.5), (-0.17, 0.3), (-0.1, 0.22)]  # fmt: skip
+        w.m.poly([w.at(s + x, low + 0.34 + y, out + 0.004) for x, y in fist], RED)
+        for q in (-0.07, 0.03):  # between the fingers
+            w.flat(s + q - 0.008, s + q + 0.008, low + 0.76, low + 0.99, "yellow", out + 0.008)
+        w.flat(a + side + 0.05, b - side - 0.05, SILL, low, "red", out)
+        words(w, ("WRITE", "YOUR", "OWN", "STORY"), s, 43.45, 0.11, 0.16, out + 0.004, 0.75)
+    d0, d1, top = DOOR
+    w.flat(d0 + 0.2, d1 - 0.2, 42.3, top - 0.2, "red", out + 0.03)
+    w.slab(3.98, 4.38, 42.95, 43.75, 0.02, "red")  # a board on the pier beside the door
 
 
 def front(w):
@@ -100,6 +139,7 @@ def front(w):
                            (d0, d1, 42.96, 43.02)):  # fmt: skip
             w.flat(s, t, z, y, "frame", 0.06 - depth)
         w.slab(d0 + 0.05, d0 + 0.09, 42.8, 43.25, 0.14 - depth, "frame", back=0.06 - depth)
+    films(w)
     w.flat(0, w.len, HEAD, CORNICE[0], "stone")
     write(w, "GEORGE H. TALBOTT HALL", 0.24, (3.27 + 7.68) / 2, 47.18, "ink", 0.01, bold=False,
           face="DejaVu Serif")  # fmt: skip
@@ -220,21 +260,48 @@ def build_talbott(m, ground):
 
 
 def yard(m, ground):
-    """As in 2010: the golden cypress and two dark bushes on the north bank, low junipers beside
-    the walk and green picnic tables before the steps."""
+    """Red seats without backs and two bins before the steps, black seats on the landing, the red
+    shrub and the clipped hedge on the south bank, low shrubs and the gold letters on the north."""
     f = talbott(m)
-    p = f.at(-3.4, 20.4)
-    garden.cypress(m, p, ground(*p) - 0.1, 1.25, 6.4, CYPRESS)
-    for n in (18.6, 22.3):
-        p = f.at(-3.2, n)
-        garden.bush(m, p, ground(*p) - 0.1, 1.05, 1.7, BARBERRY)
-    with m.inferred():
-        for n in (7.6, 8.6, 9.6, 14.8, 15.8, 16.8, 17.8):
-            p = f.at(-9.4, n)
-            garden.bush(m, p, ground(*p) - 0.05, 0.65, 0.4)
-        for n in (8.2, 16.4):
-            p = f.at(-11.4, n)
-            garden.table(m, p, (0.0, 1.0), ground(*p), garden.GREEN)
+    z = lambda e, n: ground(*f.at(e, n))  # noqa: E731
+    for n0, n1 in ((14.7, 17.4), (7.0, 9.7)):
+        garden.bench(m, f.at(-10.4, n0), f.at(-10.4, n1), z(-10.4, n0), garden.RED)
+    garden.bin_(m, f.at(-10.5, 18.0), z(-10.5, 18.0), garden.BLUE)
+    garden.bin_(m, f.at(-10.5, 6.4), z(-10.5, 6.4))
+    garden.bench(m, f.at(-5.6, 16.4), f.at(-3.9, 16.4), FLOOR, garden.IRON, 1)
+    garden.bench(m, f.at(-5.6, 7.9), f.at(-3.9, 7.9), FLOOR, garden.IRON, -1)
+    top = lambda e, n: max(z(e, n), bank_top(e, n))  # noqa: E731
+    garden.bush(m, f.at(-4.3, 0.9), top(-4.3, 0.9) - 0.15, 1.55, 1.9, MAPLE)
+    for e, n, r, high in ((-4.4, 5.0, 0.8, 1.1), (-6.6, 5.6, 0.45, 0.6), (-3.0, 22.6, 0.85, 1.6),
+                          (-5.75, 18.6, 0.6, 0.8), (-5.6, 20.2, 0.6, 0.75),
+                          (-5.75, 21.8, 0.65, 0.8), (-5.6, 23.4, 0.6, 0.75),
+                          (-6.0, 19.4, 0.4, 0.45)):  # fmt: skip
+        garden.bush(m, f.at(e, n), top(e, n) - 0.1, r, high)
+    garden.hedge(m, f.at(-8.0, 4.4), f.at(-8.0, -1.6), ground, 0.7, 0.65)
+    w = Wall(m, f.at(-5.0, 23.2), f.at(-5.0, 20.2), MATS)
+    foot = top(-5.0, 21.7) + 0.6
+    w.slab(0.2, 2.8, foot - 0.06, foot - 0.02, 0.03, "ink")
+    for s in (0.3, 2.7):
+        w.slab(s - 0.02, s + 0.02, foot - 1.0, foot, 0.02, "ink", back=-0.02)
+    write(w, "CARLOZZI COMMONS", 0.16, 1.5, foot, "gold", 0.03, 1.05)
+    w = Wall(m, f.at(-0.56, 24.6), f.at(-0.56, 23.4), MATS)  # the name on the north wing
+    dome = [(0.6 + 0.45 * math.cos(math.pi * k / 8), 44.4 + 0.14 * math.sin(math.pi * k / 8))
+            for k in range(9)]  # fmt: skip
+    m.poly([w.at(s, q, 0.04) for s, q in ((0.15, 44.2), (1.05, 44.2), *dome)], PALE)
+    write(w, "TALBOTT HALL", 0.08, 0.6, 44.28, "ink", 0.05, 0.9)
+
+
+def bank_top(e, n):
+    """How high the planted banks are at a place (0 beside them)."""
+    for across, rows in T_BANKS:
+        if across[0] <= e <= across[-1] and rows[0][0] <= n <= rows[-1][0]:
+            i = max(k for k, q in enumerate(across[:-1]) if q <= e)
+            j = max(k for k, q in enumerate(rows[:-1]) if q[0] <= n)
+            s = (e - across[i]) / (across[i + 1] - across[i])
+            t = (n - rows[j][0]) / (rows[j + 1][0] - rows[j][0])
+            a, b = (rows[k][i + 1] * (1 - s) + rows[k][i + 2] * s for k in (j, j + 1))
+            return a * (1 - t) + b * t
+    return 0.0
 
 
 def build(m, p):

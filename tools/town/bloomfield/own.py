@@ -46,7 +46,10 @@ OWN = (
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
-GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
+GROUND = {
+    "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
+    "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
+}
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
