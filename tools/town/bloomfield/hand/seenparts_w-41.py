@@ -631,7 +631,7 @@ def coach(h):
 
 def wall_dormer(h, y):
     """A gable of brick through the eaves with an arched window and a small iron balcony."""
-    x0, z0, eaves = h.numbered[3].x0 - 0.02, 4.62, 7.0
+    x0, z0, eaves = h.numbered[3].x0 - 0.02, 2.95, 5.3
     p = houses.Part([x0, 4.4, y - 0.95, y + 0.95, "ridge_x", eaves, 1.25])
     p.over = dict.fromkeys(houses.SIDES, 0.0)
     h.roof(p)
@@ -644,7 +644,7 @@ def wall_dormer(h, y):
             continue
         h.m.poly([w.at(0, h.low + z0, -0.6), w.at(w.len, h.low + z0, -0.6),
                   w.at(w.len, h.low + z0), w.at(0, h.low + z0)], h.mats["trim"])  # fmt: skip
-        m, z = w.len / 2, h.low + 4.95
+        m, z = w.len / 2, h.low + 3.2
         sides.flat_window(w, m, z, 1.15, 2.25, h.look, "arch")
         w.flat(m - 0.02, m + 0.02, z, z + 2.2, "frame", 0.045)
         for k in (0.55, 1.1, 1.65):
@@ -676,15 +676,29 @@ def club(h):
     door = next(q for q in look["1"] if q[1] == "french")
     s, high = lo + (hi - lo) * door[0] - t0, h.low + h.base + door[2]["h"]
     half(w, s, high + 0.16, door[2]["w"] / 2, "glass", rays=5)
-    w, t0 = wall(h, "w", h.numbered[1])  # the pale square stone by the small window
-    paint(w, "plaque", "#d3ccbb", "concrete")
-    w.slab(w.len / 2 - 1.75, w.len / 2 - 1.05, h.low + 5.5, h.low + 6.2, 0.05, "plaque")
+    for k in (1, 2):  # the gables to the street: a big chimney on the top of each, two windows
+        w, _ = wall(h, "w", h.numbered[k])
+        mid = w.len / 2
+        for e in (-1.45, 1.45):
+            z = h.low + 3.65
+            sides.flat_window(w, mid + e, z, 0.95, 1.4, h.look, "sash")
+            w.slab(mid + e - 0.6, mid + e + 0.6, z - 0.12, z, 0.07, "trim")
+        p = h.numbered[k]
+        y, top = (p.y0 + p.y1) / 2, p.top()
+        h.m.box(h.xy(p.x0 + 0.5, y), h.u, (0.52, 0.8), h.low + top - 1.6, h.low + top + 1.9,
+                h.mats["wall"])  # fmt: skip
+        h.m.box(h.xy(p.x0 + 0.5, y), h.u, (0.57, 0.85), h.low + top + 1.75, h.low + top + 1.98,
+                h.mats["wall"], bottom=True)  # fmt: skip
+        if k == 2:  # the pale square stone between them
+            paint(w, "plaque", "#d3ccbb", "concrete")
+            w.slab(mid - 0.45, mid + 0.45, h.low + 2.7, h.low + 3.5, 0.05, "plaque")
     w, t0 = wall(h, "w", h.numbered[3])
+    w.slab(0, w.len, h.low + 4.62, h.low + 4.85, 0.16, "trim")
     lo, hi = h.extent["w"]
-    for at, _, more in h.look["windows"]["left"]["1"]:  # keystones of the three tall windows
-        if more.get("h", 0) > 2.4:
+    for at, _, more in h.look["windows"]["left"]["1"]:  # keystones of the three under the arches
+        if more["h"] > 1.7:
             s, z = lo + (hi - lo) * at - t0, h.low + h.base + more["sill"] + more["h"]
-            w.slab(s - 0.1, s + 0.1, z, z + 0.32, 0.06, "trim")
+            w.slab(s - 0.1, s + 0.1, z, z + 0.28, 0.06, "trim")
     colonnade(h, h.numbered[10])
     copper = looks.paint("#7fa596", "metal")
     top = h.low + h.numbered[4].low

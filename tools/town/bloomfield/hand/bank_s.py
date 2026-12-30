@@ -1,12 +1,13 @@
 """The brownstone bank with a broad octagonal corner in Glen Ridge: the high splayed lintels over
-its first-floor windows, the porch with its steep hipped roof and the stair inside it, two stone
-chimneys and the roof that runs over the corner in one, from a photograph of 1978-79 and the aerial
-of 2020 (both chimneys throw their shadow on the side road). Rock-faced blocks, iron grilles, the
-grey plaster block behind the house, the small porches of both long sides and the open roof over
-the drive: seen in the street and from the air, October 2026. The house itself is the one of its
-look (looks/-4_2.json). UNVERIFIED: the sizes of these parts, the number of the windows of the
-south-west side, the window beside the door, the posts of the drive roof, the outline of the beds,
-what grows in them, the places of the lamp post and the two letter boxes."""
+its first-floor windows, the porch with its hipped roof and the stair inside it, the roof that
+runs over the corner in one, from a photograph of 1978-79 and the aerial of 2020. Rock-faced
+blocks, iron grilles, the white block, the small porches of both long sides and the open roof
+over the drive: seen in the street and from the air, October 2026. The one chimney, the windows
+and the entrance to the car park, the piers of the block, the twin posts of the drive roof and
+the kerb of granite: a drive along the street, December 2026. The house itself is the one of its
+look (looks/-4_2.json). UNVERIFIED: the sizes of these parts, the window beside the door, the far
+posts of the drive roof, what grows in the beds, the places of the lamp post and the letter
+boxes."""
 
 import json
 import math
@@ -14,7 +15,6 @@ from pathlib import Path
 
 import garden
 import houses
-import letters
 import looks
 import porches
 import sides
@@ -30,23 +30,26 @@ PLAN = json.loads((Path(__file__).parents[1] / "plan.json").read_text())["buildi
 ROW = next(b for b in PLAN if b["id"] == ID)
 STONE = looks.paint("#98827a")
 PALE = looks.paint("#dccfb4")
-PLASTER, FOOT = ["stucco", "#cfcec9"], ["brownstone", "#9a7263"]
+PLASTER = ["stucco", "#e4e6e6"]
 TONES = [looks.material("brownstone", c)
-         for c in ("#b38a7a", "#a27a6c", "#c29a88", "#957064", "#b99182", "#d6bbaa")]  # fmt: skip
+         for c in ("#c08c6e", "#ad7c62", "#cd9f80", "#a07258", "#c5977a", "#d9b99c")]  # fmt: skip
 JOINT = looks.paint("#c6b6a8")
 # the long stones of the flat arches: painted, or Rock would lay them in blocks
-FAN = [looks.paint(looks.muted(c)) for c in ("#ab8374", "#a27a6c", "#b38a7a", "#9b7467")]
+FAN = [looks.paint(looks.muted(c)) for c in ("#b37c62", "#a97058", "#bc886c", "#a0684f")]
 TAN = looks.paint("#c8b799", "wood")
 # beds of bark, x to the front street, y to the side street: along the house, round the plane tree
 BEDS = (
     (
         (26.7, 29.6, 6.5, 14.2),
         (13.6, 26.7, 10.8, 14.2),
-        (23.8, 26.7, 0.0, 1.3),
-        (12.0, 18.4, 0.0, 1.3),
+        (4.4, 9.8, -2.2, 1.3),
+        (25.7, 28.2, -2.2, 1.3),
     ),
     ((30.9, 33.4, 3.3, 6.9),),
 )
+LAWN = (9.8, 20.7, -2.2, 1.3)  # grass along the car park, two birches in heaps of bark on it
+WALKS = ((20.7, 25.7, -2.2, 1.0), (0.0, 4.4, -2.2, 0.0))  # concrete, up to the same kerb
+BIRCHES = ((11.6, -0.5), (17.2, -0.6))
 SHRUBS = [
     (28.6, 8.0),
     (28.7, 9.3),
@@ -59,27 +62,21 @@ SHRUBS = [
     (18.2, 12.6),
     (16.7, 12.3),
     (15.2, 12.5),
-    (25.9, 0.5),
-    (24.6, 0.6),
-    (17.4, 0.5),
-    (15.9, 0.6),
-    (14.3, 0.5),
-    (12.8, 0.6),
 ]
 DARK_ROOF, TIN = "#4b4d50", looks.paint("#4a4644")
-UNIT, NAVY = looks.paint("#dfe0de", "metal"), looks.paint("#1f3358", "metal")
+UNIT, NAVY = looks.paint("#dfe0de", "metal"), looks.paint("#27458c", "metal")
+CREAM, COPING = looks.paint("#cfc6a2"), looks.paint("#4a4240", "metal")
 WHITE = looks.paint("#f1f0ec")
 BLOCK = (6.0, 9.5, 0.0, 13.4)  # the plaster block, as in the look
-DRIVE = (0.0, 6.0, 0.0, 6.5, 4.3)  # the open roof over the lane behind it, and its height
+DRIVE = (-0.4, 6.0, 0.0, 6.5, 4.7)  # the open roof over the lane behind it, and its height
 HIGH = 0.82  # the lintels
 PORCH = (1.6, 6.4, 2.7)  # from, to along the front, and how deep
 FLUE = looks.paint("#2c2927")
 KERB = 0.35  # the low stone wall under its posts
 # its middle, its top (about a metre over the ridge), half its length and width
-CHIMNEY = (21.7, 8.9, 11.4, 0.6, 0.55)
-SECOND = (17.2, 8.5, 10.9, 0.42, 0.36)  # farther back: its place from its shadow of 2020
+CHIMNEY = (21.7, 8.9, 12.3, 0.6, 0.55)
 LAMP = ("glass", "window_lamp", "#d9d3bd")
-UNSEEN = ("front", "left")
+UNSEEN = ("front",)
 PLANE = (-622.1, 382.9)  # the tree of the scan at the corner
 OPENINGS = ("trim", "window", "door", "garage")
 
@@ -172,7 +169,7 @@ def footprint():
 
 
 def bark():
-    return unary_union([Polygon(area(*q)) for q in (*BEDS[0], *BEDS[1])])
+    return unary_union([Polygon(area(*q)) for q in (*BEDS[0], *BEDS[1], LAWN, *WALKS)])
 
 
 def area(x0, x1, y0, y1):
@@ -255,7 +252,7 @@ def lintels(h):
                 continue
             t = lo + (hi - lo) * at
             p = h.owner(s, t, 1)
-            if p.kind == "flat" or (name == "left" and kind == "glass"):
+            if p.kind == "flat" or kind == "small":
                 continue
             a, b = p.side(s)
             w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
@@ -351,6 +348,24 @@ def kerbside(h, p):
 
     for some in BEDS:
         laid(h.m, unary_union([Polygon(area(*q)) for q in some]), z, 0.04, garden.MULCH)
+    laid(h.m, Polygon(area(*LAWN)), z, 0.04, ("grass", "bank_lawn", "#5f7338"))
+    for q in WALKS:
+        laid(h.m, Polygon(area(*q)), z, 0.05, looks.paint("#b9ae9b", "concrete"))
+    for q in BIRCHES:
+        c = h.xy(*q)
+        turned(h.m, c, [(1.15, z(*c) - 0.05), (0.6, z(*c) + 0.2), (0.0, z(*c) + 0.28)],
+               garden.MULCH, 12)  # fmt: skip
+    granite = [looks.paint(c, "concrete") for c in ("#bdbbb4", "#aeaca6", "#c9c7c0")]
+    for k in range(75):  # the kerb of granite blocks, flush before the walk to the entrance
+        x = 0.02 + 0.38 * k
+        c = h.xy(x + 0.18, -2.3)
+        up = 0.03 if WALKS[0][0] + 1 < x < WALKS[0][1] - 1 else 0.17
+        h.m.box(c, h.u, (0.178, 0.1), p.z(*c) - 0.2, p.z(*c) + up, granite[k * 5 % 7 % 3])
+    c = h.xy(29.3, 13.4)  # the blue sign of the bank on its posts
+    for e in (-0.4, 0.4):
+        q = (c[0] + h.v[0] * e, c[1] + h.v[1] * e)
+        h.m.box(q, h.u, (0.04, 0.04), z(*c) - 0.2, z(*c) + 1.9, NAVY)
+    h.m.box(c, h.u, (0.05, 0.5), z(*c) + 1.0, z(*c) + 1.8, NAVY, bottom=True)
     with h.m.inferred():
         for k, (x, y) in enumerate(SHRUBS):
             c = h.xy(x, y)
@@ -400,14 +415,7 @@ def sides_seen(h):
     """The small porches of the two long sides, the cellar hatch, what stands on the plaster block
     and the open roof over the lane."""
     low = min(h.ground(*h.xy(x, y)) for x in (10, 24) for y in (-1, 13)) - h.low - 0.4
-    # to the car park: a landing before the door, a flat roof on square posts beside it
-    y, x0, x1, x2 = 1.0, 18.7, 21.0, 23.5
-    slab_on(h, (x0, x2, y - 1.4, y), low, h.base, h.mats["floor"])
-    down(h, (x1 + x2) / 2, y - 1.4, (0, -1), 0.95)
-    slab_on(h, (x0 - 0.15, x1 + 0.1, y - 1.55, y), h.base + 2.5, h.base + 2.75, PALE)
-    for x in (x0 + 0.12, x1 - 0.12):
-        h.m.box(h.xy(x, y - 1.25), h.u, (0.11, 0.11), h.low + h.base, h.low + h.base + 2.5, PALE)
-    rail(h, (x0 + 0.1, y - 1.3, h.base), (x1, y - 1.3, h.base))
+    entrance(h)
     # to the side street: a ribbed metal roof on one post in the corner before the plaster block
     y, x0, x1 = 11.1, 9.5, 11.7
     slab_on(h, (x0, x1, y, y + 1.9), low, h.base, h.mats["floor"])
@@ -441,17 +449,90 @@ def sides_seen(h):
     a, b, c, d = BLOCK
     w = Wall(h.m, h.xy(b, d), h.xy(a, d), h.mats | {"pale": PALE})
     w.slab(0, w.len, h.low + h.base, h.low + h.base + 0.14, 0.04, "pale")
+    w.slab(0, w.len, h.low + low, h.low + h.base, 0.03, "base")
     high = next(q.low for q in h.parts if q.kind == "flat")
     for x, y in ((7.7, 3.4), (7.9, 5.0), (7.6, 6.4), (7.8, 10.2)):
         h.m.box(h.xy(x, y), h.u, (0.5, 0.45 if y < 9 else 0.95), h.low + high - 0.1,
                 h.low + high + 0.8, UNIT)  # fmt: skip
+    block_seen(h, high)
     a, b, c, d, high = DRIVE
-    slab_on(h, (a, b, c, d), high - 0.35, high, WHITE)
-    slab_on(h, (a + 0.15, b, c + 0.15, d - 0.15), high, high + 0.02, looks.paint(DARK_ROOF))
-    with h.m.inferred():
-        for x, y in ((a + 0.3, c + 0.3), (a + 0.3, d - 0.3)):
-            foot = h.ground(*h.xy(x, y))
-            h.m.box(h.xy(x, y), h.u, (0.17, 0.17), foot - 0.3, h.low + high - 0.35, WHITE)
+    slab_on(h, (a, b, c, d), high - 0.7, high - 0.42, CREAM)
+    slab_on(h, (a - 0.12, b, c - 0.12, d + 0.12), high - 0.42, high, COPING)
+    for y, k in ((c + 0.45, 1), (d - 0.45, -1)):  # square posts, two and two
+        with h.m.inferred(lambda _, k=k: k < 0):
+            for q in ((a + 1.1, y), (a + 1.1, y + 0.62 * k)):
+                foot = h.ground(*h.xy(*q))
+                h.m.box(h.xy(*q), h.u, (0.24, 0.2), foot - 0.3, h.low + high - 0.7, CREAM)
+                h.m.box(h.xy(*q), h.u, (0.29, 0.25), foot - 0.3, foot + 0.2, CREAM)
+
+
+def entrance(h):
+    """To the car park, level with the ground: glazed doors in a tan frame under a flat roof on
+    square posts; and the bars of the high windows over it."""
+    p = h.main
+    a, b = p.side("s")
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats | {"tan": TAN, "cream": CREAM})
+    t0, floor = h.line(p, "s")[0], h.low - 0.02
+    x0, x1, top = 21.3 - t0, 24.1 - t0, h.low + 2.35
+    w.slab(x0 - 0.12, x1 + 0.12, floor - 0.3, top + 0.12, 0.03, "tan")
+    for k in range(3):
+        s = x0 + (x1 - x0) * k / 3
+        w.flat(s + 0.13, s + 0.8, floor + 0.28, top - 0.08, "glass", 0.036)
+        w.slab(s + 0.74, s + 0.77, floor + 0.85, floor + 1.35, 0.1, "iron", back=0.07)
+    out, wide = 2.0, (20.9, 25.4)
+    slab_on(h, (*wide, 1 - out, 1), 2.45, 2.68, CREAM)
+    slab_on(h, (wide[0] - 0.1, wide[1] + 0.1, 0.9 - out, 1), 2.68, 3.0, COPING)
+    for x in (wide[0] + 0.17, 23.1, wide[1] - 0.17):
+        for y in (1 - out + 0.17, 0.84):
+            if y > 0 and x == 23.1:
+                continue
+            c = h.xy(x, y)
+            h.m.box(c, h.u, (0.15, 0.15), h.ground(*c) - 0.3, h.low + 2.45, CREAM)
+    # the four high windows: a light over two sashes
+    q = h.look["windows"]["left"]["2"][0]
+    lo, hi = h.extent["s"]
+    s, half = lo + (hi - lo) * q[0] - t0, q[2]["w"] / 2
+    z = h.low + h.base + (p.low - h.base) / 2 + q[2]["sill"]
+    for up, thick in ((0.36, 0.03), (0.7, 0.06)):
+        w.flat(s - half, s + half, z + q[2]["h"] * up - thick, z + q[2]["h"] * up + thick, "tan",
+               -0.125)  # fmt: skip
+
+
+def block_seen(h, high):
+    """The white block: the joints of its panels, two low piers of stone at its foot, the wall
+    with the machines under the drive roof, the vent in the slope over it."""
+    a, b, c, d = BLOCK
+    w = Wall(h.m, h.xy(a, c), h.xy(b, c), h.mats | {"line": looks.paint("#b9bcbc")})
+    for s in (1.05, 2.3):
+        w.flat(s, s + 0.02, h.low + 0.6, h.low + high - 0.35, "line", 0.012)
+    for z in (1.0, high - 0.85):
+        w.flat(0, w.len, h.low + z, h.low + z + 0.02, "line", 0.012)
+    for x0, x1 in ((a - 0.1, a + 0.95), (b - 1.0, b + 0.15)):
+        slab_on(h, (x0, x1, c - 0.32, c), -0.2, 1.2, h.mats["base"])
+        slab_on(h, (x0 - 0.06, x1 + 0.06, c - 0.38, c), 1.2, 1.32, PALE)
+    w = Wall(h.m, h.xy(a, d), h.xy(a, c), h.mats | {"beige": looks.paint("#b7a98a"),
+             "case": looks.paint("#3a3d41", "metal"), "steel": looks.paint("#a9adb0", "metal"),
+             "sign": NAVY})  # fmt: skip
+    at = lambda y: w.len - (y - c)  # noqa: E731
+    w.slab(at(6.4), at(0.02), h.low - 0.1, h.low + DRIVE[4] - 0.7, 0.03, "beige")
+    w.slab(at(2.3), at(1.3), h.low + 1.0, h.low + 2.7, 0.12, "case")
+    w.slab(at(2.2), at(1.4), h.low + 2.72, h.low + 2.98, 0.14, "sign")
+    w.flat(at(2.08), at(1.6), h.low + 1.75, h.low + 2.2, "glass", 0.125)
+    w.slab(at(3.5), at(2.9), h.low + 1.2, h.low + 1.9, 0.1, "steel")
+    purple = looks.paint("#5b4a86", "metal")
+    for y in (1.0, 2.6, 3.9):
+        q = h.xy(a - 0.7, y)
+        h.m.box(q, h.u, (0.07, 0.07), h.ground(*q) - 0.2, h.ground(*q) + 0.95, purple)
+    p = h.main
+    x, y = p.x0 + 1.5, 4.6
+    z = p.z(p.x0 + 0.9, y)
+    ring = [h.xy(*q) for q in ((p.x0 + 0.9, y - 0.7), (x + 0.9, y - 0.7), (x + 0.9, y + 0.7),
+                               (p.x0 + 0.9, y + 0.7))]  # fmt: skip
+    h.m.prism(ring, h.low + z - 0.1, h.low + z + 0.95, TAN)
+    slab_on(h, (p.x0 + 0.75, x + 1.0, y - 0.82, y + 0.82), z + 0.95, z + 1.05, COPING)
+    w = Wall(h.m, h.xy(p.x0 + 0.9, y + 0.7), h.xy(p.x0 + 0.9, y - 0.7), h.mats)
+    for k in range(5):
+        w.slab(0.2, 1.2, h.low + z + 0.2 + 0.13 * k, h.low + z + 0.25 + 0.13 * k, 0.03, "iron")
 
 
 FOOTING = looks.paint("#a39c93")
@@ -496,7 +577,7 @@ def stair(h, x, mid, floor):
 
 def porch(h):
     """A floor one step over the walk, two posts at each corner on a low stone kerb, a pale beam,
-    and a steep roof with hips."""
+    and a low roof with hips."""
     a, b, deep = PORCH
     x = h.wall_line(h.main, "e")
     out, mid = x + deep, (a + b) / 2
@@ -515,7 +596,7 @@ def porch(h):
     for r in ((out - 0.3, out, a, b), (x, out, a, a + 0.3), (x, out, b - 0.3, b)):
         box = [h.xy(*q) for q in ((r[0], r[2]), (r[1], r[2]), (r[1], r[3]), (r[0], r[3]))]
         h.m.prism(box, h.low + head, h.low + high, PALE, bottom=True)
-    e, up = 0.35, h.main.low - 0.55  # the roof meets the wall under the second-floor eaves
+    e, up = 0.35, h.base + 4.0  # the roof is low: it ends under the windows of the second floor
     p, q, r, s = (x, a - e, high), (out + e, a - e, high), (out + e, b + e, high), (x, b + e, high)
     c, d = (x, a + 1.55, up), (x, b - 1.55, up)
     for f in ([q, r, d, c], [p, q, c], [r, s, d]):
@@ -523,10 +604,6 @@ def porch(h):
     for k, j in ((p, q), (q, r), (r, s)):
         h.face([(*k[:2], high - 0.16), (*j[:2], high - 0.16), j, k], "trim")
     h.m.poly([h.pt(k[0], k[1], high - 0.16) for k in (s, r, q, p)], PALE)
-    w = Wall(h.m, h.xy(out, a), h.xy(out, b), h.mats | {"navy": NAVY, "white": WHITE})
-    z = h.low + head - 0.26
-    w.slab(w.len / 2 - 0.85, w.len / 2 + 0.85, z, z + 0.42, 0.05, "navy", back=-0.02)
-    letters.write(w, "BANK", 0.24, w.len / 2, z + 0.09, "white", 0.06)
     with h.m.inferred():
         for y in (a + 0.16, a + 1.04, b - 1.04, b - 0.16):
             h.m.box(h.xy(out - 0.16, y), h.u, (0.12, 0.12), h.low + kerb, h.low + head, PALE)
@@ -539,18 +616,21 @@ def porch(h):
 
 
 def chimney(h):
-    """The big stone chimney on the north-east slope, just behind the corner, and the second one
-    farther back."""
-    for x, y, top, long, wide in (CHIMNEY, SECOND):
-        foot = h.low + h.main.z(x, y) - 0.9
-        h.m.box(h.xy(x, y), h.u, (long, wide), foot, h.low + top, h.mats["wall"])
-        h.m.box(h.xy(x, y), h.u, (long - 0.2, wide - 0.2), h.low + top, h.low + top + 0.02, FLUE)
+    """The big stone chimney on the north-east slope, just behind the corner."""
+    x, y, top, long, wide = CHIMNEY
+    foot = h.low + h.main.z(x, y) - 0.9
+    h.m.box(h.xy(x, y), h.u, (long, wide), foot, h.low + top, h.mats["wall"])
+    h.m.box(h.xy(x, y), h.u, (long + 0.07, wide + 0.07), h.low + top - 0.4, h.low + top - 0.2,
+            h.mats["wall"], bottom=True)  # fmt: skip
+    h.m.box(h.xy(x, y), h.u, (long - 0.2, wide - 0.2), h.low + top, h.low + top + 0.02, FLUE)
 
 
 def build(m, p):
     # the big plane at the corner; the ground's builder takes out what stands in a footprint
     p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], PLANE) >= 1]
     p.d["trees"].append([*PLANE, 18.0, 5.5, p.d["kinds"].index("LondonPlane")])
+    # no birch grows in the viewer: its lightest tree stands for them
+    p.d["trees"] += [[*spot(*q), 8.0, 2.6, p.d["kinds"].index("HoneyLocust")] for q in BIRCHES]
     m = Rock(m)
     b = next(q for q in p.d["buildings"] if q["id"] == ID)
     known = looks.table(Path(__file__).parents[1])[ID]
@@ -559,8 +639,8 @@ def build(m, p):
     h = houses.House(m, b | {"says": says, "chimneys": []}, mats, p.z)
     guess, walls, roof = looks.guessed(b, known), h.walls, h.roof
 
-    def low(q, *more):  # the block behind it is of grey plaster on a foot of stone
-        with h.painted({"colors": {"wall": PLASTER, "base": FOOT}} if q.kind == "flat" else {}):
+    def low(q, *more):  # the block behind it is of white plaster
+        with h.painted({"colors": {"wall": PLASTER, "base": PLASTER}} if q.kind == "flat" else {}):
             walls(q, *more)
 
     def dark(q):

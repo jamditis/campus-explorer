@@ -2180,7 +2180,7 @@
   ],
   "wall": [
    "brick",
-   "#7f4637"
+   "#694338"
   ],
   "panes": [
    4,
@@ -2192,7 +2192,7 @@
   "trim": "#f3f1ea",
   "door": "#eeece6",
   "year": 1924,
-  "roof": "#9b9b91",
+  "roof": "#6d6e6f",
   "roofing": "shingle",
   "chimneys": [
    [
@@ -2212,7 +2212,8 @@
    "seen in the street, view of 2025",
    "seen from the air, October 2026",
    "aerial 2020 (roof)",
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen from a drive along the street, December 2026"
   ],
   "unverified": [
    "base",
@@ -2353,83 +2354,66 @@
    "left": {
     "1": [
      [
-      0.228,
+      0.185,
       "sash",
       {
-       "h": 1.8,
-       "shutters": true
+       "w": 0.95,
+       "h": 1.45,
+       "sill": 0.75
       }
      ],
      [
-      0.417,
-      "pair",
+      0.279,
+      "sash",
       {
-       "w": 1.6,
-       "h": 2.9,
-       "sill": 0.15,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
+       "w": 0.95,
+       "h": 1.45,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.419,
+      "sash",
+      {
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.55
       }
      ],
      [
       0.516,
-      "pair",
+      "sash",
       {
-       "w": 1.6,
-       "h": 2.9,
-       "sill": 0.15,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.55
       }
      ],
      [
-      0.615,
-      "pair",
+      0.613,
+      "sash",
       {
-       "w": 1.6,
-       "h": 2.9,
-       "sill": 0.15,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
+       "w": 0.95,
+       "h": 1.75,
+       "sill": 0.55
       }
      ],
      [
-      0.68,
+      0.768,
       "sash",
       {
-       "h": 1.8,
-       "shutters": true
+       "w": 0.95,
+       "h": 1.45,
+       "sill": 0.75
       }
      ],
      [
-      0.823,
+      0.858,
       "sash",
       {
-       "h": 1.8,
-       "shutters": true
-      }
-     ]
-    ],
-    "attic": [
-     [
-      0.823,
-      "sash",
-      {
-       "w": 0.75,
-       "h": 1.2,
-       "sill": 0.6
+       "w": 0.95,
+       "h": 1.45,
+       "sill": 0.75
       }
      ]
     ]

@@ -34,7 +34,7 @@
   "name": "post office",
   "trim": "#f2f1ec",
   "door": "#f0efea",
-  "roof": "#807d76",
+  "roof": "#6c6b6a",
   "sill": "#c9c3b6",
   "base": [
    "concrete",
@@ -52,7 +52,8 @@
    "Glen Ridge nomination 1978-80",
    "aerial 2020",
    "seen in the street, October 2026",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "seen from a drive along the street, December 2026"
   ],
   "dormers": [],
   "windows": {
@@ -321,13 +322,13 @@
     0,
     13.4,
     "flat",
-    3.94,
+    5.5,
     0
    ]
   ],
   "wall": [
    "brownstone",
-   "#9a7263"
+   "#ad7c62"
   ],
   "panes": [
    1,
@@ -337,7 +338,7 @@
   ],
   "name": "bank",
   "trim": "#5a524b",
-  "frame": "#c8b799",
+  "frame": "#cdbf9f",
   "door": "#3b2d24",
   "sill": "#98827a",
   "heads": "stone",
@@ -348,12 +349,11 @@
    "aerial 2020",
    "seen in the street, October 2026",
    "seen in the street, September 2025",
-   "seen from the air, October 2026"
+   "seen from the air, October 2026",
+   "seen from a drive along the street, December 2026"
   ],
   "unverified": [
-   "windows.front",
-   "windows.left",
-   "windows.back"
+   "windows.front"
   ],
   "dormers": [],
   "windows": {
@@ -376,33 +376,45 @@
    "left": {
     "1": [
      [
-      0.357,
-      "tall",
+      0.496,
+      "triple",
       {
-       "w": 1.05,
-       "h": 2.0
+       "w": 3.2,
+       "h": 2.05,
+       "sill": 0.1
       }
      ],
      [
-      0.52,
-      "tall",
+      0.661,
+      "small",
       {
-       "w": 1.05,
-       "h": 2.0
-      }
-     ],
-     [
-      0.776,
-      "glass",
-      {
-       "w": 2.3,
-       "h": 2.3,
-       "sill": 0.02,
-       "leaves": 4
+       "w": 0.8,
+       "h": 1.05,
+       "sill": 1.0
       }
      ]
     ],
-    "2": []
+    "2": [
+     [
+      0.476,
+      "picture",
+      {
+       "w": 5.0,
+       "h": 1.75,
+       "sill": 0.75,
+       "leaves": 4
+      }
+     ],
+     [
+      0.864,
+      "pair",
+      {
+       "w": 1.9,
+       "h": 1.3,
+       "sill": 1.2
+      }
+     ]
+    ]
    },
    "right": {
     "1": [
@@ -454,38 +466,7 @@
     ]
    },
    "back": {
-    "1": [
-     [
-      0.42,
-      "blind",
-      {
-       "w": 1.1,
-       "h": 1.8,
-       "sill": 0.8,
-       "mat": "frame"
-      }
-     ],
-     [
-      0.62,
-      "blind",
-      {
-       "w": 1.1,
-       "h": 1.8,
-       "sill": 0.8,
-       "mat": "frame"
-      }
-     ],
-     [
-      0.82,
-      "blind",
-      {
-       "w": 1.1,
-       "h": 1.8,
-       "sill": 0.8,
-       "mat": "frame"
-      }
-     ]
-    ],
+    "1": [],
     "2": []
    }
   },
@@ -507,10 +488,10 @@
     "windows": "sash"
    }
   ],
-  "roof": "#7a7b80",
+  "roof": "#857a72",
   "base": [
    "brownstone",
-   "#9a7263"
+   "#a07258"
   ],
   "casing": "#c8b799"
  },

@@ -848,9 +848,9 @@
   "flat": true,
   "wall": [
    "brick",
-   "#77594a"
+   "#b3a48c"
   ],
-  "trim": "#b9b4a8",
+  "trim": "#e4e4df",
   "frame": "#4a4a48",
   "roof": "#8f908d",
   "sill": "#a9a498",
@@ -871,11 +871,10 @@
   "src": [
    "Glen Ridge nomination 1978-80",
    "NJDEP survey",
-   "aerial of 2020 and scan of 2023: outline, heights, fins"
+   "aerial of 2020 and scan of 2023: outline, heights, fins",
+   "seen from a drive along the street, December 2026"
   ],
   "unverified": [
-   "trim",
-   "frame",
    "door",
    "sill",
    "windows"
