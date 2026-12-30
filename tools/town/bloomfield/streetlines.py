@@ -11,6 +11,7 @@ import math
 import sys
 from pathlib import Path
 
+from letters import word
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import linemerge, nearest_points, substring, unary_union
 from shapes import areas
@@ -328,6 +329,12 @@ BELLEVILLE = {
     ],
     "arrow": [(166, 2.3, "left", -1)],
 }
+# STOP lines and the word before them: (one end, the other end, middle of the word, the way the
+# driver looks in degrees anticlockwise from east), in metres of the plan, from the same aerial
+STOPS = [
+    ((-92.5, 234.3), (-93.1, 229.4), (-94.5, 232.2), -12),  # Park Avenue at State Street
+    ((-73.7, 235.7), (-74.5, 231.2), (-72.3, 233.2), 168),
+]
 MARKED = [
     ("Bloomfield Avenue", AVENUE),
     ("Broad Street", BROAD),
@@ -459,6 +466,20 @@ def drawn(name, rows):
     return near, *(unary_union(k) for k in (clear, white, yellow, isles))
 
 
+def stops():
+    """The paint of STOPS: each word 2.5 m long and 2.4 m wide, read by the driver who comes."""
+    out = []
+    for a, b, (x, y), look in STOPS:
+        out.append(LineString([a, b]).buffer(STOP / 2, cap_style="flat"))
+        rows, wide = word("STOP", 2.5)
+        k, u = 2.4 / wide, (math.cos(math.radians(look)), math.sin(math.radians(look)))
+        for r in rows:
+            spots = [(s * k, v - 1.25) for s, v in r]
+            out.append(Polygon([(x + u[1] * s + u[0] * v, y - u[0] * s + u[1] * v)
+                                for s, v in spots]).buffer(0.01))  # fmt: skip
+    return unary_union(out)
+
+
 def mend(d):
     """The plan `d` with the roadways of "road" as wide as they are, walks beside them and the
     islands of ISLANDS; a tree that stood where the roadway is now stands at its curb."""
@@ -520,6 +541,7 @@ def redraw(d):
     near, clear, white, yellow, isles = (unary_union(k) for k in zip(*made, strict=True))
     isles = isles.intersection(asphalt)
     yellow = yellow.intersection(asphalt).difference(isles)
+    white = white | stops()
     white = white.intersection(asphalt).difference(yellow | isles)
     # without the stubs of lines that ended past the ribbon
     left = areas(d["white"].difference(clear | isles))
