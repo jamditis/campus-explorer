@@ -22,10 +22,10 @@ import math
 from pathlib import Path
 
 import build as town
-import furniture
 import garden
 import houses
 import looks
+import openings
 import sides
 from facade import Wall
 from letters import write
@@ -95,7 +95,7 @@ def boards(h):
         for e in (-0.8, 0.0, 0.8):
             x, y, q = w.at(c + e, z + tall + 0.22, 0.02)
             x1, y1, _ = w.at(c + e, 0, 0.5)
-            furniture.beam(h.m, (x, y, q), (x1, y1, q + 0.06), 0.014, RAIL)
+            openings.beam(h.m, (x, y, q), (x1, y1, q + 0.06), 0.014, RAIL)
             h.m.prism(garden.ring_of((x1, y1), 0.09), q - 0.1, q + 0.06, RAIL, bottom=True)
 
 

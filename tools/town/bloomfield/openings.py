@@ -116,6 +116,14 @@ def slope(m, pts, mat, deep=0.16, edge=None):
         m.poly([low[i], low[j], pts[j], pts[i]], edge or mat)
 
 
+def beam(m, a, b, half, mat):
+    """A level square bar between two points, at the height of the first."""
+    d = math.dist(a[:2], b[:2])
+    u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
+    c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    m.box(c, u, (d / 2, half), a[2] - half, a[2] + half, mat, bottom=True)
+
+
 def bar(m, a, b, half, mat):
     """A square bar between two points of any height (a rail); its ends stay open."""
     d = math.dist(a[:2], b[:2])
