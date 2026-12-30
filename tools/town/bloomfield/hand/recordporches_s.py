@@ -2,7 +2,9 @@
 a fieldstone wall with a round arch before the door (two houses), porches round a corner in one
 piece, one of them with a round roof on the corner, a porch with paired columns and a closed
 railing, a round arched hood on consoles, lattice under a round hood, a garage door under a low
-window, a chimney outside its gable, windows in two pointed dormers.
+window, a chimney outside its gable, windows in two pointed dormers, a long dormer with two windows
+apart and rafter ends, lattice between paired posts, a round arch in the gable of a hood, shutters
+beside an arched attic window, a walk of red brick.
 Sources: Glen Ridge nomination, 1978-80; seen in the street, 2020 to 2026.
 Three outlines of the plan hold two houses each (`TWO`): their looks say `split`.
 UNVERIFIED: the sizes of all, and where these sources are silent."""
@@ -16,7 +18,9 @@ import porches as fore
 import sides
 from facade import Wall
 from openings import Face, arch
-from shapely.geometry import Point, Polygon
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from shapes import cdt
 
 # id: how far the stone stands out, half its width, the arch's radius and spring over the floor,
 # and the radius of the small arches at the ends (None: closed)
@@ -26,8 +30,9 @@ STONE = {
 }
 LSHAPE, PAIRED, HOOD = "s-631_-80", "s-573_-130", "s-606_-52"
 CORNER, LATTICE, LOW, STACK = "s-568_-14", "s-543_-143", "s-481_-112", "s-575_-74"
-TWO = ("s-532_-95", "s-589_-118", STACK)
-IDS = (*STONE, LSHAPE, PAIRED, HOOD, CORNER, LATTICE, LOW, *TWO)
+BRICK, ARCHED, POSTS, ATTIC = "s-532_-95", "s-589_-118", "s-557_-86", "s-592_-28"
+TWO = (BRICK, ARCHED, STACK)
+IDS = (*STONE, LSHAPE, PAIRED, HOOD, CORNER, LATTICE, LOW, POSTS, ATTIC, *TWO)
 
 
 def deck(h, x0, x1, y0, y1):
@@ -141,7 +146,7 @@ def lshape(h):
     face([(xw, y1, z), (x1, y1, z), (x1, y0, z), (xw, y0, z)], "trim")
     face([(x0, yw, z), (xw, yw, z), (xw, y0, z), (x0, y0, z)], "trim")
     if gable:
-        a, b, peak, x = door - 1.45, door + 1.45, low + 0.74, x1 + 0.06
+        a, b, peak, x = door - 1.45, door + 1.45, low + 1.4, x1 + 0.06
         face([(x, a, foot), (x, b, foot), (x, b, low), (x, door, peak), (x, a, low)], "trim")
         face([(x, door, peak), (xw, door, peak), (xw, a, low), (x, a, low)], "roof")
         face([(x, b, low), (xw, b, low), (xw, door, peak), (x, door, peak)], "roof")
@@ -294,6 +299,119 @@ def stack(h):
         h.m.box(c, h.u, half, foot, h.low + top, h.mats["chimney"])
 
 
+def long_dormer(h):
+    """The chimney outside the gable; in the long dormer two windows well apart, each with its own
+    shutters, and the ends of the rafters under its eave."""
+    stack(h)
+    x0, x1, y0, y1, s, top = h.dormer_row(h.look["dormers"][0])
+    q = houses.Part([x0, x1, y0, y1, "flat", 0, 0])
+    a, b = q.side(s, inset=False)
+    w, eave = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), h.low + top - 0.35
+    wide, tall, z = 1.1, 1.0, eave - 1.22
+    for t in (w.len * 0.27, w.len * 0.75):
+        sides.flat_window(w, t, z, wide, tall, h.look)
+        for e in (-1, 1):
+            c = t + e * (wide / 2 + 0.36)
+            w.slab(c - 0.22, c + 0.22, z - 0.05, z + tall + 0.05, 0.06, "shutter")
+    w.slab(-0.12, w.len + 0.12, eave - 0.03, eave + 0.05, 0.36, "trim")
+    h.m.poly([w.at(-0.12, eave + 0.06, 0.36), w.at(w.len + 0.12, eave + 0.06, 0.36),
+              w.at(w.len + 0.12, eave + 0.1), w.at(-0.12, eave + 0.1)], h.mats["roof"])  # fmt: skip
+    for k in range(9):
+        t = 0.1 + (w.len - 0.2) * k / 8
+        w.slab(t - 0.04, t + 0.04, eave - 0.13, eave - 0.03, 0.31, "trim")
+
+
+def lattice_posts(h):
+    """Lattice between the two slender posts at each place along the front of the kit's porch."""
+    s = h.head
+    p = next(p for p in h.parts if p not in h.solids)
+    x0, x1, y0, y1 = p.x0 + 0.25, p.x1 - 0.25, p.y0 + 0.25, p.y1 - 0.25
+    a, b = {"s": ((x0, y0), (x1, y0)), "e": ((x1, y0), (x1, y1)),
+            "n": ((x1, y1), (x0, y1)), "w": ((x0, y1), (x0, y0))}[s]  # fmt: skip
+    long, begin = math.dist(a, b), h.sign(s) * a[0 if s in "sn" else 1]
+    ways = [(t - begin, half) for t, half in h.groups]
+    free = [(t, half + fore.PAIR + 0.05) for t, half in ways]
+    cuts, _ = fore.spaced(long, free, ways, 2.5)
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+    z0, clear = h.low + h.base + 0.1, fore.PAIR - 0.07
+    z1 = h.low + p.z(*a) - 0.3
+    n = round((z1 - z0) / 0.2)
+    for t in fore.middles(cuts, long, {"pairs": True}):
+        for out in (-0.105, -0.135):  # seen from the street and from the porch
+            for k in range(n):  # the laths cross
+                e, f = z0 + (z1 - z0) * k / n, z0 + (z1 - z0) * (k + 1) / n
+                for c, d in ((-clear, clear), (clear, -clear)):
+                    u = 0.022
+                    ring = [(t + c, e - u), (t + d, f - u), (t + d, f + u), (t + c, e + u)]
+                    ring = ring if (d > c) == (out > -0.12) else ring[::-1]
+                    h.m.poly([w.at(q, z, out) for q, z in ring], h.mats["trim"])
+
+
+def arched_hood(h):
+    """The hood over the west house's door: a gable on brackets with a round arch cut into it."""
+    s, sign = h.head, h.sign(h.head)
+    lo, hi = h.extent[s]
+    at = lo + (hi - lo) * 0.7037
+    mid = min((t for t, _ in h.groups), key=lambda t: abs(t - at))
+    line = h.wall_line(h.owner(s, mid, 1), s)
+    spot = lambda t: (sign * t, line) if s in "sn" else (line, sign * t)  # noqa: E731
+    w = Face(h.m, h.xy(*spot(lo)), h.xy(*spot(hi)), h.mats)
+    t, z, half, deep, r = mid - lo, h.low + h.base + 2.3, 1.12, 1.0, 0.8
+    peak, foot = z + 1.3, z + 0.16
+    bow = [(t + r * math.cos(math.pi * k / 14), z + r * math.sin(math.pi * k / 14))
+           for k in range(15)]  # fmt: skip
+    gable = Polygon([(t - half, z), (t + half, z), (t + half, foot), (t, peak), (t - half, foot)])
+    front = gable.difference(Polygon([(t + r, z - 0.01), *bow, (t - r, z - 0.01)]))
+    w.sheet(front, "trim", deep)
+    w.rim(front, "trim", deep)
+    over = 0.1
+    for e in (-1, 1):  # the two slopes, a little past the gable, and the boards at their ends
+        low = (t + e * (half + over), foot - over * (peak - foot) / half)
+        a, b = (low, (t, peak)) if e > 0 else ((t, peak), low)
+        up = [(q, v + 0.05) for q, v in (a, b)]
+        h.m.poly([w.at(*up[0], deep + over), w.at(*up[0]), w.at(*up[1]),
+                  w.at(*up[1], deep + over)], h.mats["roof"])  # fmt: skip
+        h.m.poly([w.at(*q, deep + over) for q in (b, a, *up)], h.mats["trim"])
+        fore.bracket(w, t + e * (half - 0.08) - 0.04, z, deep * 0.8)
+
+
+def attic_shutters(h):
+    """A small shutter at each side of the arched window in the front gable."""
+    s, p = h.head, h.main
+    a, b = p.side(s)
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+    lo, hi = h.extent[s]
+    at, _, more = h.look["windows"]["front"]["attic"][0]
+    t, half = lo + (hi - lo) * at - h.line(p, s)[0], more["w"] / 2
+    z = h.low + p.low + more["sill"]
+    for e in (-1, 1):
+        c = t + e * (half + 0.12 + 0.17)
+        w.slab(c - 0.17, c + 0.17, z - 0.05, z + more["h"] - half + 0.12, 0.06, "shutter")
+
+
+def brick_walk(m, p, h):
+    """The straight walk of red brick from the foot of the east house's steps to the pavement; the
+    kit finds no way for one there."""
+    s, sign = h.head, h.sign(h.head)
+    lo, hi = h.extent[s]
+    t = min((t for t, _ in h.groups), key=lambda t: abs(t - lo - (hi - lo) * 0.7327))
+    line, away = h.wall_line(h.owner(s, t, 1), s), sum(fore.OUT[s])
+    spot = lambda d: h.xy(*((sign * t, line + away * d) if s in "sn" else  # noqa: E731
+                            (line + away * d, sign * t)))  # fmt: skip
+    pave = p.shape("pave")
+    ray = LineString([spot(1.5), spot(24.0)])
+    hit = ray.intersection(pave)
+    if hit.is_empty:
+        return
+    far = LineString([spot(1.5), spot(1.6 + Point(spot(1.5)).distance(hit) + 0.5)])
+    stops = [pave, p.shape("road"), *(Polygon(q).buffer(0) for q in h.fronts)]
+    left = far.buffer(0.6, cap_style="flat").difference(unary_union(stops))
+    red = looks.material("brick", "#97503f")
+    for g in getattr(left, "geoms", [left]):
+        for f in cdt(g.segmentize(1.0)) if g.geom_type == "Polygon" else ():
+            m.poly([(x, y, p.z(x, y) + 0.04) for x, y in f], red)
+
+
 def prepared(b):
     """The row of a house without the part that is made here."""
     says, more = dict(b["says"]), {}
@@ -305,6 +423,10 @@ def prepared(b):
         more["porch"] = says["porches"][0]
         says["porches"] = [more["porch"] | {"posts": "none", "rail": False}]
     elif b["id"] == HOOD:
+        says["porches"] = [q | {"hood": False} for q in says["porches"]]
+    elif b["id"] == STACK:  # so many that none fits: they are made here
+        says["dormers"] = [q | {"windows": 99} for q in says["dormers"]]
+    elif b["id"] == ARCHED:
         says["porches"] = [q | {"hood": False} for q in says["porches"]]
     return b | more | {"says": says}
 
@@ -318,7 +440,10 @@ def build(m, p):
         CORNER: pointed,
         LATTICE: lattice,
         LOW: low_garage,
-        STACK: stack,
+        STACK: long_dormer,
+        POSTS: lattice_posts,
+        ARCHED: arched_hood,
+        ATTIC: attic_shutters,
     }
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
@@ -338,6 +463,9 @@ def build(m, p):
         if b["id"] in made:
             with m.inferred():
                 made[b["id"]](h)
+        if b["id"] == BRICK:
+            with m.inferred():
+                brick_walk(m, p, h)
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

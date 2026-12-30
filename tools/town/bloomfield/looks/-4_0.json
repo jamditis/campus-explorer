@@ -468,6 +468,10 @@
       "pair"
      ]
     ]
+   },
+   "left": {
+    "2": [],
+    "attic": []
    }
   },
   "porches": [
@@ -506,7 +510,10 @@
   "unverified": [
    "door",
    "panes",
-   "windows"
+   "windows.front",
+   "windows.right",
+   "windows.back",
+   "windows.left.1"
   ]
  },
  "s-630_17": {
@@ -879,7 +886,7 @@
    [
     4.9,
     6.9,
-    11.6
+    12.4
    ],
    [
     8.6,
@@ -1338,7 +1345,12 @@
       "sash"
      ]
     ],
-    "2": [],
+    "2": [
+     [
+      0.876,
+      "tall"
+     ]
+    ],
     "attic": [
      [
       0.393,
@@ -1417,11 +1429,10 @@
    {
     "kind": "hedge",
     "side": "front",
-    "out": 3.9,
+    "out": 7.9,
     "high": 1.0,
-    "from": -0.02,
-    "to": 0.98,
-    "gate": 0.13
+    "from": 0.38,
+    "to": 0.98
    }
   ]
  },
@@ -1592,7 +1603,8 @@
     "posts": "turned",
     "colors": {
      "roof": "#453f3c"
-    }
+    },
+    "height": 6.25
    }
   ],
   "unverified": [
@@ -1814,7 +1826,8 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "panes"
   ],
   "walls": {
    "1": [
@@ -1943,13 +1956,15 @@
     "posts": "turned",
     "colors": {
      "roof": "#45494c"
-    }
+    },
+    "height": 5.95
    }
   ],
   "unverified": [
    "door",
    "panes",
-   "windows"
+   "windows",
+   "roof"
   ],
   "base": [
    "fieldstone",
@@ -1974,7 +1989,7 @@
     7.6,
     11,
     "shed_s",
-    2.95,
+    2.74,
     1.02
    ],
    [
@@ -2147,7 +2162,8 @@
    "panes",
    "windows.front",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "windows.right.1"
   ]
  },
  "s-579_104": {
@@ -2231,9 +2247,9 @@
   ],
   "wall": [
    "siding",
-   "#e4e1d6"
+   "#d6d3c7"
   ],
-  "trim": "#efece3",
+  "trim": "#f4f2ea",
   "dormers": [
    {
     "side": "right",
@@ -2282,17 +2298,11 @@
     "1": [
      [
       0.774,
-      "tall",
-      {
-       "head": "hood"
-      }
+      "tall"
      ],
      [
       0.465,
-      "tall",
-      {
-       "head": "hood"
-      }
+      "tall"
      ],
      [
       0.146,
@@ -2305,24 +2315,15 @@
     "2": [
      [
       0.774,
-      "tall",
-      {
-       "head": "hood"
-      }
+      "tall"
      ],
      [
       0.465,
-      "tall",
-      {
-       "head": "hood"
-      }
+      "tall"
      ],
      [
       0.128,
-      "tall",
-      {
-       "head": "hood"
-      }
+      "tall"
      ]
     ],
     "attic": [
@@ -2342,14 +2343,13 @@
    {
     "kind": "open",
     "at": 0.146,
-    "wide": 3.8,
-    "deep": 3.6,
+    "wide": 3.5,
+    "deep": 4.9,
     "posts": "box",
-    "roof": "shed",
-    "height": 3.4,
+    "roof": "flat",
+    "height": 3.5,
     "arches": "trim",
-    "rise": 0.5,
-    "bays": 2
+    "rise": 0.7
    }
   ],
   "unverified": [
@@ -2357,9 +2357,9 @@
    "trim",
    "door",
    "windows",
-   "chimneys"
-  ],
-  "bargeboard": true
+   "chimneys",
+   "porches"
+  ]
  },
  "s-530_124": {
   "front": "se",
@@ -2529,8 +2529,8 @@
     11,
     17,
     "ridge_y",
-    5.3,
-    0.9
+    5.43,
+    0.8
    ],
    [
     2.5,
@@ -2542,13 +2542,13 @@
     0
    ],
    [
-    15.8,
+    15.6,
     18.9,
     12.2,
     17,
     "shed_w",
-    3.2,
-    0.7
+    2.95,
+    0.8
    ],
    [
     6,
@@ -2693,7 +2693,7 @@
     "at": 0.178,
     "out": 0,
     "wide": 3.6,
-    "shape": "octagon",
+    "shape": "round",
     "high": 7.8,
     "peak": 3.4,
     "roof": "cone"
@@ -2968,30 +2968,30 @@
     "3": [],
     "attic": [
      [
-      0.5,
+      0.468,
       "sash",
       {
-       "w": 0.55,
-       "h": 0.8,
-       "sill": 0.1
+       "w": 0.42,
+       "h": 0.45,
+       "sill": 0.12
       }
      ],
      [
       0.41,
       "arch",
       {
-       "w": 0.8,
-       "h": 1.25,
+       "w": 0.65,
+       "h": 1.15,
        "sill": 0.1
       }
      ],
      [
-      0.32,
+      0.352,
       "sash",
       {
-       "w": 0.55,
-       "h": 0.8,
-       "sill": 0.1
+       "w": 0.42,
+       "h": 0.45,
+       "sill": 0.12
       }
      ]
     ]
@@ -3332,7 +3332,20 @@
     ]
    },
    "right": {
-    "1": [],
+    "1": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.358,
+      "pair"
+     ],
+     [
+      0.62,
+      "sash"
+     ]
+    ],
     "attic": [
      [
       0.358,
@@ -3381,19 +3394,6 @@
     "roof": "gable",
     "height": 3.0,
     "steps": false
-   },
-   {
-    "kind": "enclosed",
-    "side": "right",
-    "at": 0.28,
-    "wide": 8,
-    "deep": 2,
-    "roof": "shed",
-    "height": 2.8,
-    "steps": false,
-    "colors": {
-     "roof": "#3f4040"
-    }
    }
   ],
   "unverified": [
@@ -3402,8 +3402,8 @@
    "windows.front.1",
    "windows.left",
    "windows.back",
-   "porches.right",
-   "fences"
+   "fences",
+   "windows.right.1"
   ],
   "roof": "#6d6961",
   "frame": "#33373a",
@@ -3435,6 +3435,19 @@
     "color": "#d8d6cd",
     "from": -0.6,
     "to": 0.7
+   }
+  ],
+  "pents": [
+   {
+    "side": "right",
+    "from": 0,
+    "to": 0.716,
+    "z": 3.1,
+    "deep": 0.9,
+    "rise": 0.45,
+    "colors": {
+     "roof": "#3f4040"
+    }
    }
   ]
  },
