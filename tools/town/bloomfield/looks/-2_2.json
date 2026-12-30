@@ -7483,7 +7483,7 @@
     "deep": 2.4,
     "roof": "flat",
     "posts": "square",
-    "steps": 0.32,
+    "steps": 0.34,
     "flight": 1.4,
     "colors": {
      "steps": [
@@ -7637,7 +7637,8 @@
   "base": [
    "brick",
    "#8a4a3b"
-  ]
+  ],
+  "front": "w"
  },
  "s-297_404": {
   "src": [
