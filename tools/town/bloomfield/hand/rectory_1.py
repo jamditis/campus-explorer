@@ -1,12 +1,15 @@
 """Sacred Heart Rectory: two storeys and a half under a gambrel whose gables are clipped (a
 jerkinhead). The nomination of the Green (1977) tells the roof's form, the storeys and the bays; the
 aerial shows the break in the slope with the clipped end over it. The rest is in its look.
-UNVERIFIED: the height of the eaves and of the break."""
+The pale stones beside the windows and the band over the basement were seen in the street in October
+2026. UNVERIFIED: the height of the eaves and of the break, the size of the stones."""
 
 from pathlib import Path
 
 import houses
 import looks
+import sides
+from facade import Wall
 from shapely.geometry import Point
 
 ID = "1126027210"
@@ -38,6 +41,23 @@ class Clipped(houses.Part):
                 [(x0, n), (x0, s), e], [(x1, s), (x1, n), f]]  # fmt: skip
 
 
+def stones(kit):
+    """The kit's frame of a window, and stones long and short by turns up both its sides."""
+
+    def casing(w, a, b, c, d, arch, kind, *rest):
+        kit(w, a, b, c, d, arch, kind, *rest)
+        if kind in sides.DOORS:
+            return
+        n = max(3, round((d - c + 0.3) / 0.3))
+        for k in range(n):
+            z0, z1 = (c - 0.12 + (d - c + 0.32) * j / n for j in (k, k + 1))
+            wide = 0.2 if k % 2 else 0.36
+            for s0, s1 in ((a - wide, a), (b, b + wide)):
+                w.flat(s0, s1, z0 + 0.01, z1 - 0.01, "sill", 0.02)
+
+    return casing
+
+
 def build(m, p):
     known = looks.table(Path(__file__).parents[1])[ID]
     row = next(q for q in p.d["buildings"] if q["id"] == ID)
@@ -49,4 +69,14 @@ def build(m, p):
     )
     home.main.__class__ = Clipped
     with m.inferred(looks.guessed(row, known).__contains__):
-        home.build(2)
+        kit = sides.casing
+        sides.casing = stones(kit)
+        try:
+            home.build(2)
+        finally:
+            sides.casing = kit
+    for s in houses.SIDES:
+        a, b = home.main.side(s)
+        w = Wall(m, home.xy(*a), home.xy(*b), home.mats)
+        z = home.low + home.base
+        w.slab(0, w.len, z - 0.22, z, 0.06, "sill")

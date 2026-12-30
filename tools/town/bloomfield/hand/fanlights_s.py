@@ -2,7 +2,9 @@
 1_2.json), with what the
 photograph of 1977 (Bloomfield Green nomination) shows and a look cannot say: the barrel-shaped hood
 on round columns
-and the fanlight under it; the fan panels over the ground floor and the triangular dormer."""
+and the fanlight under it; the fan panels over the ground floor and the triangular dormer.
+And the arched fanlight over the door of a house on Elm Street (looks/1_1.json; seen in the
+street, October 2026)."""
 
 import math
 from pathlib import Path
@@ -12,9 +14,9 @@ import looks
 import sides
 from facade import Wall
 
-HOOD, FANS = "s173_333", "s157_332"
-IDS = (HOOD, FANS)
-YEARS = {HOOD: 1928, FANS: 1886}
+HOOD, FANS, LIGHT = "s173_333", "s157_332", "s201_221"
+IDS = (HOOD, FANS, LIGHT)
+YEARS = {HOOD: 1928, FANS: 1886, LIGHT: 1865}
 
 
 def arc(s, z, r, high, n=12):
@@ -149,6 +151,13 @@ def build(m, p):
             home.build(2)
         if home.doorway:
             p.homes.append((b["id"], *home.doorway))
+        if b["id"] == LIGHT:
+            t, s = home.groups[0][0], home.head
+            ends = home.owner(s, t, 1).side(s)
+            w = Wall(m, *(home.xy(*q) for q in ends), mats)
+            start = home.sign(s) * ends[0][0 if s in "sn" else 1]
+            fan(w, t - start, home.low + home.base + 2.1 + 0.16, 0.55, "glass")
+            continue
         (lo, hi), low = home.extent[home.head], home.low
         x = home.wall_line(home.owner(home.head, home.groups[0][0], 1), home.head)
         w = Wall(m, home.xy(x, -lo), home.xy(x, -hi), mats)  # both fronts look along -x

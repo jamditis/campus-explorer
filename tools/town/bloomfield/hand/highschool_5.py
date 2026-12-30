@@ -8,7 +8,9 @@ The front of 1911: National Register nomination of Bloomfield Green, photograph 
 arched
 doors at the head of a wide stair, blank ends, a modillion cornice, the name over the columns). The
 north wall: a photograph from Belleville Avenue, 2018 (three rows of windows and a low one, courses
-under each, a foot of rough stone). Outlines and heights: the 2023 scan and the 2020 aerial.
+under each, a foot of rough stone). The State Street side: photographs of August 2018
+(the corner pavilions as high as the wing, blank brick under the windows of the north addition, a
+low strip south of the pavilion). Outlines and heights: the 2023 scan and the 2020 aerial.
 UNVERIFIED:
 every colour of the south addition, the gymnasium and the low halls, and their windows; that the
 south
@@ -95,13 +97,17 @@ BODIES = {
     "south": (SOUTH, 19.4),
     "gym": ([(-24.46, 231.27), (17.92, 226.42), (22.0, 262.6), (-20.6, 267.5)], 20.6),
     "gymwest": ([(-20.6, 267.5), (1.3, 265.0), (3.0, 280.9), (-18.4, 283.9)], 17.0),
-    "halls": ([(-65.89, 244.01), (-52.36, 243.3), (-52.75, 237.03), (-24.79, 234.1), (-18.43,
+    "halls": ([(-52.36, 243.3), (-52.75, 237.03), (-24.79, 234.1), (-18.43,
     283.93), (3.0, 281.0),
                (5.0, 296.7), (-2.17, 296.36), (-1.43, 303.17), (-16.04, 304.79),
-               (-46.04, 308.76), (-46.55, 303.56),
-               (-58.82, 304.74), (-60.53, 286.9), (-46.24, 285.55), (-46.8, 279.62),
-               (-62.04, 281.01)], 11.7),
-    "corner": ([(-55.42, 309.69), (-49.6, 309.1), (-48.7, 318.6), (-54.46, 319.2)], 11.7),
+               (-46.04, 308.76), (-46.55, 303.56), (-46.9, 285.6), (-46.8, 279.62),
+               (-56.4, 280.5), (-57.3, 273.0), (-49.5, 272.2)], 11.7),
+    # the low strip along State Street, north and south of a small court
+    "hallswest": ([(-46.55, 303.56), (-58.82, 304.74), (-60.53, 286.9), (-46.9, 285.6)], 7.5),
+    "hallssouth": ([(-65.89, 244.01), (-52.36, 243.3), (-49.5, 272.2), (-57.3, 273.0),
+               (-56.4, 280.5), (-62.04, 281.01)], 7.5),
+    "cornernorth": ([(-47.63, 353.59), (-44.95, 353.3), (-44.25, 359.85), (-46.81, 360.13)], 19.4),
+    "corner": ([(-55.42, 309.69), (-49.6, 309.1), (-48.7, 318.6), (-54.46, 319.2)], 19.4),
 }  # fmt: skip
 
 SEEN = ("front", "north")  # what a photograph shows; the others' colours and windows are guesses
@@ -125,11 +131,10 @@ def one_each(ring, name, front, low, high):
     for k, side, t in mids:
         if name == "north" and k == j:  # the straight wall to State Street
             (lo, hi), half = extent[side], math.dist(ring[k], ring[k + 1]) / 2
-            for row, more in (("1", low), ("+", high)):
-                out[side][row] += [
-                    [(t + half * s - lo) / (hi - lo), "pair", more]
-                    for s in (-0.72, -0.24, 0.24, 0.72)
-                ]
+            # blank brick below: only the upper rows have windows here
+            out[side]["+"] += [
+                [(t + half * s - lo) / (hi - lo), "pair", high] for s in (-0.72, -0.24, 0.24, 0.72)
+            ]
         if i <= k < j:
             at = (t - extent[side][0]) / (extent[side][1] - extent[side][0])
             out[side]["+"].append([at, "pair", high])
@@ -244,6 +249,10 @@ def build(m, p):
         near = [v for k, v in shapes.items() if k != name]
         with m.inferred(lambda mat, name=name: name not in SEEN):
             town.block(m, p, row, known, looks.of(row, known), near, road, detail)
+        if name == "north":  # plain brick down to the pavement of State Street, no foot of stone
+            a, c = ring[-3], ring[-2]
+            w = Wall(m, a, c, {"brick": looks.material(*known["walls"]["right"])})
+            w.flat(0, w.len, min(p.z(*a), p.z(*c)) - 0.3, low, "brick", 0.02)
         if name == "front":
             mats = looks.of(row, known)["mats"] | {
                 "ink": ("concrete", "trim_6f6a60", "#6f6a60"), "stair": looks.paint("#a8a296"),

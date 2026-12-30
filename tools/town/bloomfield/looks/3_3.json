@@ -172,10 +172,10 @@
  },
  "468475960": {
   "wall": [
-   "brick",
-   "#86695a"
+   "boards",
+   "#8e2a2b"
   ],
-  "trim": "#d9d5ca",
+  "trim": "#8d908d",
   "frame": "#4a4d4f",
   "door": "#4b5754",
   "garage": "#8d938f",
@@ -185,39 +185,25 @@
    "front": {
     "1": [
      [
-      0.21,
+      0.214,
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ],
      [
-      0.37,
-      "small",
-      {
-       "w": 1.6,
-       "sill": 2.0
-      }
-     ],
-     [
-      0.555,
+      0.5,
       "double"
      ],
      [
-      0.74,
+      0.786,
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
-      }
-     ],
-     [
-      0.9,
-      "small",
-      {
-       "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ]
     ]
@@ -225,19 +211,20 @@
    "left": {
     "1": [
      [
-      0.2,
+      0.214,
       "door"
      ],
      [
-      0.45,
+      0.5,
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ],
      [
-      0.8,
+      0.786,
       "door"
      ]
     ]
@@ -245,11 +232,12 @@
    "right": {
     "1": [
      [
-      0.2,
+      0.214,
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ],
      [
@@ -257,15 +245,17 @@
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ],
      [
-      0.8,
+      0.786,
       "small",
       {
        "w": 1.6,
-       "sill": 2.0
+       "h": 0.6,
+       "sill": 1.95
       }
      ]
     ]
@@ -273,15 +263,11 @@
    "back": {
     "1": [
      [
-      0.2,
+      0.214,
       "garage"
      ],
      [
-      0.42,
-      "garage"
-     ],
-     [
-      0.7,
+      0.643,
       "double"
      ]
     ]
@@ -289,13 +275,51 @@
   },
   "cornices": [
    {
-    "kind": "plain",
-    "high": 0.35,
-    "deep": 0.12,
-    "color": "#d9d5ca"
+    "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "door",
+   "frame",
+   "garage",
+   "windows"
+  ],
+  "roof": "#3d3b3d",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, view of 2026"
+  ],
+  "parapet": 0.05,
+  "base": [
+   "concrete",
+   "#8f8f8a"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.0,
+     0.143,
+     0.286,
+     0.429,
+     0.571,
+     0.714,
+     0.857,
+     1.0
+    ],
+    "wide": 0.28,
+    "out": 0.12,
+    "sides": [
+     "front",
+     "right",
+     "back",
+     "left"
+    ],
+    "wall": [
+     "boards",
+     "#8d908d"
+    ]
+   }
+  ]
  },
  "s483_483": {
   "front": "w",

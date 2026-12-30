@@ -1,6 +1,26 @@
 {
  "s-9_483": {
   "front": "w",
+  "parts": [
+   [
+    0.58,
+    13.78,
+    1.69,
+    9.69,
+    "ridge_y",
+    5.6,
+    0.5
+   ],
+   [
+    13.78,
+    15.98,
+    1.79,
+    9.59,
+    "shed_w",
+    3.1,
+    0.35
+   ]
+  ],
   "wall": [
    "siding",
    "#c5cbc3"
@@ -63,26 +83,30 @@
    "#8a5444"
   ],
   "eaves": "rafters",
-  "unverified": true,
-  "parts": [
+  "unverified": [
+   "trim",
+   "door",
+   "panes",
+   "windows",
+   "dormers",
+   "porches",
+   "pier",
+   "eaves"
+  ],
+  "chimneys": [
    [
-    0.58,
-    13.78,
-    1.69,
-    9.69,
-    "ridge_y",
-    5.6,
-    0.5
+    4.2,
+    8.2,
+    10.4
    ],
    [
-    13.78,
-    15.98,
-    1.79,
-    9.59,
-    "shed_w",
-    3.1,
-    0.35
+    14.0,
+    8.2,
+    10.4
    ]
+  ],
+  "src": [
+   "listing photograph from the air, about 2024"
   ]
  },
  "s-53_495": {

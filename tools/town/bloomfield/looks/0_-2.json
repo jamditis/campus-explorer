@@ -223,8 +223,8 @@
    "trim",
    "parapet",
    "cornices",
-   "windows",
-   "pilasters"
+   "right",
+   "back"
   ],
   "front": "w",
   "wall": [
@@ -289,22 +289,24 @@
     "pier": 0.3
    },
    {
-    "head": 3.0,
-    "sill": 0.3,
-    "frame": "#2a2c2e",
-    "base": [
-     "block",
-     "#e8e5dc"
-    ],
-    "wall": [
-     "brick",
-     "#7c6250"
-    ],
     "side": "back",
-    "from": 0.06,
-    "to": 0.94,
+    "from": 0.0,
+    "to": 1.0,
+    "head": 2.8,
+    "sill": 0.3,
+    "recess": 0.8,
     "doors": [
      0.5
+    ],
+    "pier": 0.35,
+    "frame": "#2a2c2e",
+    "base": [
+     "stucco",
+     "#d9dad6"
+    ],
+    "wall": [
+     "stucco",
+     "#d9dad6"
     ]
    }
   ],
@@ -315,8 +317,7 @@
     "high": 0.7,
     "out": 0.03,
     "sides": [
-     "front",
-     "back"
+     "front"
     ]
    }
   ],
@@ -325,9 +326,7 @@
     "kind": "cap",
     "color": "#978d7e",
     "sides": [
-     "front",
-     "back",
-     "left"
+     "front"
     ]
    }
   ],
@@ -335,28 +334,7 @@
    "front": {},
    "back": {},
    "right": [],
-   "left": [
-    [
-     0.45,
-     "double"
-    ],
-    [
-     0.56,
-     "square"
-    ],
-    [
-     0.68,
-     "square"
-    ],
-    [
-     0.8,
-     "door"
-    ],
-    [
-     0.9,
-     "square"
-    ]
-   ]
+   "left": []
   },
   "pilasters": [
    {
@@ -371,10 +349,28 @@
      "stucco",
      "#efede6"
     ]
+   },
+   {
+    "sides": [
+     "back"
+    ],
+    "at": [
+     0.5
+    ],
+    "wide": 14.9,
+    "out": 0.45,
+    "from": 2.8,
+    "to": 7.4,
+    "wall": [
+     "metal",
+     "#e6e7e3"
+    ]
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://www.mapillary.com/app/?pKey=985323998872730",
+   "https://www.mapillary.com/app/?pKey=221485652782269"
   ],
   "parapets": [
    {
@@ -405,7 +401,17 @@
      ]
     ]
    }
-  ]
+  ],
+  "walls": {
+   "back": [
+    "stucco",
+    "#d9dad6"
+   ],
+   "left": [
+    "stucco",
+    "#c6c8c5"
+   ]
+  }
  },
  "786603398": {
   "unverified": [

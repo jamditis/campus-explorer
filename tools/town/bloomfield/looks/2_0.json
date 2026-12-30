@@ -1555,7 +1555,7 @@
    "#8a5a48"
   ],
   "wall": [
-   "siding",
+   "shingles",
    "#e6e4dc"
   ],
   "trim": "#f3f1ea",
@@ -1620,21 +1620,13 @@
       "door"
      ],
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.8,
+      0.72,
       "sash"
      ]
     ],
     "2": [
      [
-      0.5,
-      "sash"
-     ],
-     [
-      0.8,
+      0.25,
       "sash"
      ]
     ]
@@ -1655,11 +1647,9 @@
    }
   ],
   "unverified": [
-   "front",
    "wall",
    "trim",
    "door",
-   "window",
    "returns",
    "porches"
   ],
@@ -1888,10 +1878,8 @@
    }
   ],
   "unverified": [
-   "front",
    "trim",
-   "door",
-   "returns"
+   "door"
   ],
   "src": [
    "Bloomfield Green nomination 1977"

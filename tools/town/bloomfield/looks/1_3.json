@@ -412,7 +412,21 @@
     "roof": "hip"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "panes",
+   "windows",
+   "dormers",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s207_500": {
   "front": "n",
@@ -1197,7 +1211,21 @@
     "roof": "hip"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "panes",
+   "returns",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s298_541": {
   "wall": [
@@ -1485,7 +1513,22 @@
     "hood": true
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "walls",
+   "trim",
+   "shutters",
+   "door",
+   "panes",
+   "base_high",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s182_480": {
   "wall": [

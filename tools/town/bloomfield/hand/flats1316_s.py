@@ -3,7 +3,8 @@ white chimneys, the round vent and the stair head on its flat roof, and the entr
 
 The roof: seen over the north wall in the photograph of 25 September 2021 that the look names; the
 places from the marks on the aerial of 2020. The entry's transom, sidelights and metal scrollwork:
-the NJDEP survey names them. UNVERIFIED: their sizes, the pattern, the objects' depth."""
+the NJDEP survey names them; the white arch over it was seen in the street in October 2026.
+UNVERIFIED: their sizes, the pattern, the objects' depth, how flat the arch is."""
 
 import math
 from pathlib import Path
@@ -81,27 +82,34 @@ def roof(m, u, z, top):
 
 
 def entry(w, z, s):
-    """Beside and over the double door of the look (1.7 by 2.4 m)."""
+    """Beside and over the double door of the look (1.7 by 2.4 m): sidelights, and a flat arch of
+    white stone round a glazed one."""
     half, side, head = 0.85, 0.42, 2.4
-    panes = [
-        (s - half - 0.1 - side, s - half - 0.1, z + 0.5, z + head),
-        (s + half + 0.1, s + half + 0.1 + side, z + 0.5, z + head),
-        (s - half, s + half, z + head + 0.12, z + head + 0.62),
-    ]
-    out = s - half - side - 0.22, s + half + side + 0.22
-    w.flat(out[0], s - half, z, z + head, "trim", 0.03)
-    w.flat(s + half, out[1], z, z + head, "trim", 0.03)
-    w.flat(*out, z + head, z + head + 0.74, "trim", 0.03)
-    for a, c, z0, z1 in panes:
-        w.flat(a, c, z0, z1, "glass", 0.04)
-        wide, tall = c - a, z1 - z0
-        r = min(wide, tall) / 2 - 0.03
-        n = max(1, round(max(wide, tall) / (2 * r + 0.04)))
-        for k in range(n):
-            t = (k + 0.5) / n
-            q = (a + wide * t, z0 + tall / 2) if wide > tall else (a + wide / 2, z0 + tall * t)
-            sides.ring(w, *q, r - 0.03, 0.03, "iron", math.tau, 10, 0.05)
-            sides.ring(w, *q, r * 0.4, 0.03, "iron", math.tau, 8, 0.05)
+    out = half + side + 0.1
+    w.flat(s - out - 0.12, s - half, z, z + head, "trim", 0.03)
+    w.flat(s + half, s + out + 0.12, z, z + head, "trim", 0.03)
+    for way in (-1, 1):
+        a, c = sorted((s + way * (half + 0.1), s + way * (half + 0.1 + side)))
+        w.flat(a, c, z + 0.5, z + head, "glass", 0.04)
+        for k in range(5):
+            sides.ring(w, (a + c) / 2, z + 0.7 + 0.38 * k, 0.15, 0.03, "iron", math.tau, 10, 0.05)
+    foot = z + head + 0.02
+    turn = [math.pi * k / 16 for k in range(17)]
+    curve = lambda r, h: [(s + r * math.cos(t), foot + h * math.sin(t)) for t in turn]  # noqa: E731
+    outer, inner = curve(out + 0.5, 1.12), curve(out, 0.72)
+    white = looks.paint("#eeeade")
+    w.m.poly([w.at(*q, 0.04) for q in inner], w.mats["glass"])
+    for a, b, c, d in zip(inner, outer, outer[1:], inner[1:], strict=False):
+        w.m.poly([w.at(*q, 0.2) for q in (a, b, c, d)], white)
+        w.m.poly([w.at(*b), w.at(*c), w.at(*c, 0.2), w.at(*b, 0.2)], white)
+        w.m.poly([w.at(*a, 0.2), w.at(*d, 0.2), w.at(*d, 0.04), w.at(*a, 0.04)], white)
+    w.slab(s - 0.16, s + 0.16, foot + 0.66, foot + 1.22, 0.26, "trim")  # the keystone
+    w.flat(s - out, s + out, foot - 0.04, foot + 0.05, "trim", 0.06)
+    for t in (0.25, 0.5, 0.75):  # the bars of the fan
+        x, y = out * math.cos(math.pi * t), 0.72 * math.sin(math.pi * t)
+        w.m.poly([w.at(s - 0.03, foot, 0.06), w.at(s + 0.03, foot, 0.06),
+                  w.at(s + x + 0.03, foot + y, 0.06), w.at(s + x - 0.03, foot + y, 0.06)],
+                 w.mats["iron"])  # fmt: skip
     for k in (-1, 1):  # on the glass of both leaves
         for h in (1.0, 1.45, 1.9):
             sides.ring(w, s + k * half / 2, z + h, 0.17, 0.03, "iron", math.tau, 10, -0.1)
