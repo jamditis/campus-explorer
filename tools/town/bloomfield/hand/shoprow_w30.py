@@ -1,11 +1,14 @@
 """The one-storey shops behind the car park on Bloomfield Avenue: the kit's block as its look has it
-(looks/-3_0.json), and here what a look cannot say: the fascia of the right-hand shop as a box that
-steps forward and turns the north corner, the canopy and the long green sign round that corner, the
-thick yellow letters that stand on the fascia itself, the holes in the corner pier, and the sign on
-two posts at the road. After street photographs of August 2018 (the look names one) and the aerial
-of 2020, which shows how far the fascia goes round the corner and where the sign at the road stands.
-UNVERIFIED: the sizes of the letters and of the sign at the road, how far canopy and green sign go
-along the north side; the words are neutral ones."""
+(looks/-3_0.json), and here what a look cannot say: the fascia of the right-hand shop as a box
+that steps forward and turns the north corner, the canopy and the long green sign round that
+corner, the thick yellow letters that stand on the fascia itself, the holes in the corner pier,
+and the sign on two posts at the road, and the teal bars of the left shop's glass, broader than
+the kit's, with two rows of small panes on top. After street photographs of August 2018 (the look
+names one) and the aerial of 2020, which shows how far the fascia goes round the corner, where the
+sign at the road stands and the clipped hedge along the pavement (seen in the street too, October
+2026, like the teal frames). UNVERIFIED: the widths of the bars and panes, how far the right-hand
+box steps out, the sizes of the letters and of the sign at the road, how far canopy and green sign
+go along the north side; the words are neutral ones."""
 
 import math
 from pathlib import Path
@@ -19,7 +22,10 @@ from shapely.geometry import Polygon
 ID = "1362892636"
 STEP = 31.4  # metres from the south corner to where the fascia of the right-hand shop begins
 CANOPY, FASCIA, TOP = 3.62, 3.92, 6.6  # heights over the building's low point
-OUT, BOX, NORTH = 1.2, 0.75, 6.2  # the canopy, the box before the wall, its way round the corner
+OUT, BOX, NORTH = 1.2, 1.1, 6.2  # the canopy, the box before the wall, its way round the corner
+BAR, SMALL = 0.11, 0.42  # the teal bars, the height of the small panes
+HEDGES = [((-279.9, 98.3), (-275.4, 90.6)), ((-274.4, 89.0), (-271.2, 83.4)),
+          ((-269.9, 81.0), (-267.4, 76.4))]  # fmt: skip
 PYLON, ALONG = (-284.0, 100.8), (0.91, 0.414)  # the sign at the road and the way it runs
 MATS = looks.mats("siding", "#dcdace", "#dcd9cf", "#24483c") | {
     "canopy": looks.paint("#b4b8b4"),
@@ -29,7 +35,9 @@ MATS = looks.mats("siding", "#dcdace", "#dcd9cf", "#24483c") | {
     "green": looks.paint("#38473e", "metal"),
     "pale": looks.paint("#c3d2c6"),
     "hole": looks.paint("#1d1c1a"),
+    "bars": looks.paint("#8fcfc8", "metal"),  # pale: the canopy shades it
     "teal": looks.paint("#1f8391", "metal"),
+    "hedge": looks.paint("#3c5230"),
     "disc": looks.paint("#234f40", "metal"),
 }
 
@@ -66,6 +74,29 @@ def head(front, north, low):
             front.slab(s - 0.23, s + 0.23, low + z - 0.06, low + z, 0.05, "trim")
 
 
+def grid(front, b, look):
+    """The bars of the left shop's glass before the kit's thin ones: two rows of small panes over
+    large ones, and a rail across those."""
+    q, long = look["shops"][0], front.len
+    a, c = (long * q[k] for k in ("from", "to"))
+    door = a + (c - a) * q["doors"][0]
+    foot, head, z0 = b["low"] + q["sill"], b["low"] + q["head"], b["low"]
+    rows = [head - 2 * SMALL, head - SMALL]
+    for s0, s1 in ((a + 0.25, door - 0.5), (door + 0.5, c - 0.25)):
+        n = max(1, round((s1 - s0) / q["pane"]))
+        each = (s1 - s0) / n
+        for k in range(n + 1):
+            s = min(max(s0 + each * k, s0 + BAR / 2), s1 - BAR / 2)
+            front.flat(s - BAR / 2, s + BAR / 2, foot, head, "bars", -0.06)
+            if k < n:
+                m = s0 + each * (k + 0.5)
+                front.flat(m - 0.035, m + 0.035, rows[0], head, "bars", -0.065)
+        for z in (foot + BAR / 2, z0 + 1.45, *rows, head - BAR / 2):
+            front.flat(s0, s1, z - BAR / 2, z + BAR / 2, "bars", -0.055)
+    for z in rows:
+        front.flat(door - 0.5, door + 0.5, z - BAR / 2, z + BAR / 2, "bars", -0.055)
+
+
 def pylon(m, p):
     """Two boards one over the other between two posts, a round disc on top."""
     x, y = PYLON
@@ -90,6 +121,17 @@ def pylon(m, p):
         w.flat(1.15, 2.85, foot + 2.36, foot + 2.4, "yellow", 0.175)
 
 
+def hedges(m, p):
+    """The low clipped hedge between the car park and the pavement."""
+    for a, b in HEDGES:
+        n = max(1, round(math.dist(a, b) / 2))
+        u = [(q - r) / math.dist(a, b) for q, r in zip(b, a, strict=True)]
+        for k in range(n):
+            c = tuple(r + (q - r) * (k + 0.5) / n for q, r in zip(b, a, strict=True))
+            z = p.z(*c)
+            m.box(c, u, (math.dist(a, b) / n / 2, 0.65), z - 0.3, z + 0.85, MATS["hedge"])
+
+
 def build(m, p):
     all_ = {b["id"]: b for b in p.d["buildings"]}
     b, known = all_[ID], looks.table(Path(__file__).parents[1])[ID]
@@ -100,5 +142,9 @@ def build(m, p):
     near = [q for q in near if q[0].distance(ground) < 2]
     kit.block(m, p, b, known, b["look"], near, p.shape("road"), 2)
     kit.units(m, ground, kit.first_roof(b, known), ID, [])
-    head(*corner(m, b), b["low"])
+    front, north = corner(m, b)
+    head(front, north, b["low"])
+    with m.inferred():
+        grid(front, b, known)
+    hedges(m, p)
     pylon(m, p)

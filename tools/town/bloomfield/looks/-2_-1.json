@@ -1202,14 +1202,7 @@
   ]
  },
  "s-213_-69": {
-  "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
-  ],
-  "unverified": [
-   "roof",
-   "door",
-   "windows"
-  ],
+  "unverified": true,
   "dormers": [],
   "front": "sw",
   "parts": [

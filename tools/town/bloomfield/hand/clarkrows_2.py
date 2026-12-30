@@ -161,20 +161,29 @@ ROWS = {
          "porches": [SHED | {"wide": 6.4}], "chimneys": [[29.4, 9.7, 11.0]]}),
     ],
     "s-406_12": [
-        {"year": 1906, "front": "s", "wall": ["siding", "#d3d8d6"], "roof": "#4f5153", "trim": "#f2f1eb",  # noqa: E501
-         "unverified": ROOFED,
-         "door": "#5a2a26", "panes": [1, 1, 1, 1],
+        {"year": 1906, "front": "s", "wall": ["siding", "#dadfdc"], "roof": "#54585a",
+         "src": [*SRC, "aerial 2020", "seen in the street, view of 2020",
+                 "seen in the street, October 2026"],
+         "unverified": ["windows", "panes", "frame", "base"],
+         "trim": "#f2f2ee", "door": "#1f2122", "shutters": "#2e3336", "rail": "#1f2122",
+         "shut": False,  # none on the glazed porch
+         "panes": [1, 1, 1, 1],
          "parts": [[10.6, 19.5, 4.1, 11.4, "hip", 6.3, 1.0], [19.5, 25.3, 3.3, 8.3,
          "flat", 3.9, 0]],
-         "dormers": [{"side": "front", "at": 0.5, "wide": 2.6, "high": 1.3, "back": 0.9, "roof": "hip",  # noqa: E501
-                      "windows": 2},
+         "dormers": [*({"side": "front", "at": at, "wide": 1.9, "high": 0.75, "back": 1.1,
+                        "roof": "eyebrow"} for at in (0.33, 0.67)),
                      {"side": "back", "at": 0.5, "wide": 1.9, "high": 1.2, "back": 0.9, "roof": "hip",  # noqa: E501
                       "windows": 1}],
-         "windows": {"front": {"1": [door(0.25), [0.7, "pair"]], "2": [[0.25, "sash"],
-         [0.75, "sash"]]}},
-         "porches": [{"kind": "open", "wide": 6.6, "deep": 2.3, "roof": "hip", "posts": "square"}],
+         "windows": {"front": {"1": [[0.3, "pair"], door(0.76)],
+                               "2": [[0.26, "sash", {"shutters": True}],
+                                     [0.72, "sash", {"shutters": True}]]}},
+         "porches": [{"kind": "enclosed", "wide": 6.6, "deep": 2.3, "roof": "hip",
+                      "glazing": "picture", "bays": 1, "flight": 1.4,
+                      "colors": {"steps": ["brick", "#8c4a3b"]}}],
+         "fences": [{"kind": "board", "side": "right", "out": 1.4, "high": 1.8,
+                     "color": "#6f5642"}],
          "chimneys": [[14.7, 9.4, 11.0]]},
-        {"year": 1920, "front": "s", "wall": ["siding", "#d3d8d6"], "roof": "#5b5d5e", "trim": "#f2f1eb",  # noqa: E501
+        {"year": 1920, "front": "s", "wall": ["siding", "#dadfdc"], "roof": "#5b5d5e", "trim": "#f2f1eb",  # noqa: E501
          # the scan alone has it: on the aerial trees and shade hide its place
          "unverified": [*GUESS, "parts", "garage"],
          "parts": [[42.6, 49.4, 3.0, 11.4, "hip", 2.5, 0.4]], "dormers": [], "chimneys": [],
@@ -222,6 +231,38 @@ def lean_to(home):
                        home.low + home.base + home.storey(p) - 0.05, "shed", 0.4)  # fmt: skip
 
 
+def closed_porch(h):
+    """The closed porch of a house as seen in the street: its one wide pane parted into three white
+    sashes, and an oval glass in the black door. UNVERIFIED: their sizes."""
+    s, p = h.head, next(q for q in h.parts if q not in h.solids)
+    x0, x1, y0, y1 = (k + e for k, e in zip((p.x0, p.x1, p.y0, p.y1), (0.25, -0.25) * 2,
+                                            strict=True))  # fmt: skip
+    a, b = {"s": ((x0, y0), (x1, y0)), "e": ((x1, y0), (x1, y1)), "n": ((x1, y1), (x0, y1)),
+            "w": ((x0, y1), (x0, y0))}[s]  # fmt: skip
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+    t, half = h.groups[0]
+    t -= h.sign(s) * (a[0] if s in "sn" else a[1])
+    z = h.low + h.base
+    c, d, low, top = 0.225, t - half - 0.225, z + 0.75, z + 2.2  # the kit's pane (porches.walls)
+    each = (d - c) / 3
+    o = -0.03 if h.fine > 1 else 0.05  # seldom seen from near, the kit lays it all on the wall
+    for k in range(3):
+        e, f = c + each * k, c + each * (k + 1)
+        for q in (
+            (e, e + 0.11, low, top),
+            (f - 0.11, f, low, top),
+            (e, f, low, low + 0.09),
+            (e, f, top - 0.09, top),
+            (e, f, (low + top) / 2 - 0.04, (low + top) / 2 + 0.04),
+        ):
+            w.flat(*q, "trim", o)
+    w.flat(t - 0.48, t + 0.48, z + 0.02, z + 2.08, "door", o)  # over the kit's own leaf
+    for r, high, mat, off in ((0.27, 0.62, "trim", o + 0.01), (0.22, 0.57, "glass", o + 0.02)):
+        ring = [(t + r * math.cos(math.tau * j / 20), z + 1.22 + high * math.sin(math.tau * j / 20))
+                for j in range(20)]  # fmt: skip
+        h.m.poly([w.at(*q, off) for q in ring], h.mats[mat])
+
+
 def fence(m, p):
     mats = {"white": looks.paint("#eceeed", "metal")}
     for a, b in zip(FENCE, FENCE[1:], strict=False):
@@ -248,5 +289,7 @@ def build(m, p):
                         lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(row, look).__contains__):
                 home.build(p.own.detail(kit.Polygon(b["body"][0][0])))
+                if b["id"] == "s-406_12" and home.fine and says["year"] == 1906:
+                    closed_porch(home)
                 if says["year"] == 1915:
                     lean_to(home)
