@@ -1,4 +1,5 @@
-"""Houses that the plan holds in one outline, each with a roof of its own colour: the kit's houses from
+"""Houses that the plan holds in one outline, each with a roof of its own colour: the kit's houses
+from
 their looks (looks/-1_3.json, looks/1_3.json), which have one colour for all. `ROWS` says where in
 the frame of the plan each house ends and what it has for itself. The roofs' colours are from the
 aerial of 2020.

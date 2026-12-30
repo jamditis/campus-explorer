@@ -92,7 +92,7 @@
  {"name": "franklin_hall", "away": "bloomfield", "mode": "walk", "ground": [55, 7223], "camera": [55, 1.65, 7223], "target": [41, 6.6, 7232], "fov": 95},
  {"name": "college_hall_front", "away": "bloomfield", "mode": "walk", "ground": [351, 7174.5], "camera": [351, 1.65, 7174.5], "target": [367, 5.6, 7159], "fov": 80},
  {"name": "library_oakland", "away": "bloomfield", "mode": "walk", "ground": [293, 7192], "camera": [293, 1.65, 7192], "target": [275, 4.6, 7203], "fov": 75},
- {"name": "techcenter_front", "away": "bloomfield", "mode": "walk", "ground": [236, 7174], "camera": [236, 1.65, 7174], "target": [230, 3.8, 7187], "fov": 80},
+ {"name": "techcenter_front", "away": "bloomfield", "mode": "walk", "ground": [227, 7178], "camera": [227, 1.65, 7178], "target": [230, 3.8, 7187], "fov": 80},
  {"name": "voorhees", "away": "bloomfield", "mode": "walk", "ground": [76.2, 7281.5], "camera": [76.2, 1.65, 7281.5], "target": [85.47, 5.05, 7275.38]},
  {"name": "oakland73", "away": "bloomfield", "mode": "walk", "ground": [299.11, 7239.62], "camera": [299.11, 1.65, 7239.62], "target": [311.15, 4.6, 7239.32], "fov": 62},
  {"name": "oakland73_corner", "away": "bloomfield", "mode": "walk", "ground": [301.55, 7249.28], "camera": [301.55, 1.65, 7249.28], "target": [313.12, 4.6, 7239.93], "fov": 62},
