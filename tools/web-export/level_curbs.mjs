@@ -9,7 +9,10 @@
 //  3. a curb comes down to the road over RAMP metres at an end where nothing goes on;
 //  4. walk, brick border and lawn behind a curb come up to its top and ease out over EASE metres (curbs.lift), held where a road
 //     has no curb, at doors and at stairs. Every piece of ground there goes up by the same field, so they still meet;
-//  5. covers and flat things on that ground (paint, tactile plates) follow it.
+//  5. covers and flat things on that ground (paint, tactile plates) follow it;
+//  6. what stands on it goes up with it: plants and fences along the lift, lamps, benches, signs and other small things whole
+//     (standing.mjs). Buildings, walls, stairs and what touches them stay;
+//  7. a curb with the same road on both sides, left where one area's plan reaches into another's road, goes.
 // Runs on the tiles' copies in _site, so every export gets it without a tile change.
 //   node level_curbs.mjs MODELS_DIR [DOORS.json | --roads]
 import { NodeIO } from '@gltf-transform/core';
@@ -19,6 +22,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, parts, RAMP, rim, WIDTH } from './curbs.mjs';
 import { dropUnused, rewrite, toModel } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
+import { boxOf, FENCE, long, PLANT, Things } from './standing.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, doorFile] = process.argv.slice(2), ROADS = doorFile === '--roads';
@@ -26,7 +30,8 @@ if (!dir) { console.error('usage: node level_curbs.mjs MODELS_DIR [DOORS.json | 
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 const files = readdirSync(dir).filter(f => /^(\w+_)?(t_-?\d+_-?\d+|context)\.glb$/.test(f) && !f.startsWith('sw_in_')).sort();
-const SCRIPTED_ROAD = /^SW_ground_\w+_asphalt/, OLD_EDGE = /curb|kerb|gutter/i, STAIR = /step|stair|tread|ramp/i;
+const SCRIPTED_ROAD = /^SW_ground_\w+_asphalt/, OLD_EDGE = /curb|kerb|gutter/i, STAIR = /step|stair|tread|ramp/i, DOOR = /(^|_)doors?(_|$)|^DOOR_/i;
+const ON_TOP = /wall|deck|roof|terrace|stair|step|bridge|landing|porch/i; // a fence on something that stays
 const small = t => [0, 1].every(k => Math.max(t[0][k], t[1][k], t[2][k]) - Math.min(t[0][k], t[1][k], t[2][k]) < 60); // not the far land's faces
 
 function* prims(doc) {
@@ -36,7 +41,7 @@ function* prims(doc) {
     for (const prim of mesh.listPrimitives()) {
       if (prim.getMode() !== 4 || !prim.getIndices()) continue;
       const mat = prim.getMaterial()?.getName() ?? '', cat = prim.getMaterial()?.getExtras()?.cat ?? '', name = mesh.getName();
-      const what = CURB.test(mat) ? 'curb' : COVER.test(mat) ? 'cover' : kind(name, mat, cat) ?? 'other';
+      const what = PLANT.test(mat) ? 'plant' : CURB.test(mat) ? 'curb' : COVER.test(mat) ? 'cover' : kind(name, mat, cat) ?? 'other';
       yield { node, mesh, prim, mat, cat, name, what, road: what === 'paving' && cat === 'asphalt' };
     }
   }
@@ -100,7 +105,7 @@ const curbs = [], where = new Set(), cell = (x, y) => `${Math.floor(x / 8)} ${Ma
 for (const f of files) for (const { node, prim, what } of prims(await io.read(`${dir}/${f}`))) if (what === 'curb' || what === 'cover') {
   const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
   if (what === 'curb') curbs.push(T);
-  for (const t of T) for (const p of t) for (const dx of [-8, 0, 8]) for (const dy of [-8, 0, 8]) where.add(cell(p[0] + dx, p[1] + dy));
+  for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy));
 }
 const nearCurb = t => {
   if (!small(t)) return false;
@@ -108,9 +113,10 @@ const nearCurb = t => {
   for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(`${x} ${y}`)) return true;
   return false;
 };
-const ground = new TopIndex(), tops = new TopIndex(), roads = [], held = new Near(2), open = new Near(2);
+const ground = new TopIndex(), tops = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [];
 for (const f of files) for (const { node, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
   const stair = what === 'other' && STAIR.test(`${name} ${mat}`);
+  if (what === 'other' && DOOR.test(mat)) for (const p of pointsOf(node.getWorldMatrix(), prim)) if (where.has(cell(p[0], p[1]))) sills.push(p);
   if (what !== 'paving' && what !== 'soft' && !stair) continue;
   const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(nearCurb);
   if (stair) for (const t of T) { if (upness(...t) > 0.8) for (const p of t) held.add(...p); }
@@ -124,6 +130,7 @@ const near = (x, y, z, over = 0.4, below = 0.6) => {
   for (const h of ground.all(x, y)) if (h[0] < z + over && h[0] > z - below && (!best || h[0] > best[0])) best = h;
   return best;
 };
+for (const p of sills) { const g = ground.all(p[0], p[1]).find(([h]) => Math.abs(h - p[2]) < 0.12); if (g) held.add(p[0], p[1], g[0]); } // a door's foot
 // the ends where nothing goes on, and each curb's road side
 const ends = new Near(2), lines = [];
 for (const T of curbs) for (const part of parts(T)) for (const e of rim(part)) {
@@ -134,7 +141,7 @@ for (const T of curbs) for (const part of parts(T)) for (const e of rim(part)) {
   if (g && m[2] - g[0] > 0.04) ends.add(m[0], m[1], m[2]);
 }
 const feet = new Near(2), sides = [];
-for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.5)) {
+for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   // the road, or what lies before the curb; a strip of the curb's own area can lie between it and another area's road
   const [first, ...more] = [0.1, 0.25, 0.4, 0.6].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
   const front = first && [first, ...more].find(g => g?.[1] === 'road' && Math.abs(g[0] - first[0]) < 0.1) || first, back = near(p[0] - e.n[0] * (WIDTH + 0.08), p[1] - e.n[1] * (WIDTH + 0.08), p[2]);
@@ -142,6 +149,18 @@ for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.5)) {
   if (!front || !(front[1] === 'road' || front[1] === 'paving' && back?.[1] === 'soft') || p[2] - front[0] > 0.3 || p[2] - front[0] < 0.03) continue;
   feet.add(p[0], p[1], { z: p[2], road: front[0] });
   if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0]]);
+}
+// a curb with one road on both sides of most of it is another plan's: this area's road runs on there
+const stray = new Set();
+for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
+  let both = 0, all = 0;
+  for (const e of rim(part)) for (const [p, len] of along(e.a, e.b, 0.5)) {
+    const [f, b] = [0.1, -WIDTH - 0.1].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
+    if (tops.all(p[0] - e.n[0] * WIDTH * 1.6, p[1] - e.n[1] * WIDTH * 1.6).some(([h]) => Math.abs(h - p[2]) < 0.25)) continue; // an end
+    all += len;
+    if (f?.[1] === 'road' && b?.[1] === 'road' && Math.abs(f[0] - b[0]) < 0.05) both += len;
+  }
+  if (both > 0.8 * all) for (const t of part) stray.add(t.flat().map(v => v.toFixed(3)).join());
 }
 // a road sheet's rim that stands a little over the next sheet comes down to it: else a dark line crosses the road
 const joins = new Near(2), none = new Near(2);
@@ -174,8 +193,62 @@ else console.log(`level curbs: ${Math.round(metres)} m of curb, ${ends.n} open e
 
 // move the vertices. Ground that pave_ground.mjs took under a road's edge stays under it
 const sunk = (x, y, z) => ground.all(x, y).some(([h, k]) => k === 'road' && h > z + 0.015 && h < z + 0.3);
-const rise = (x, y, z) => { const d = lift(behind, held, x, y, z); return d && sunk(x, y, z) ? 0 : d; };
-const n = { split: 0, ground: 0, curb: 0, cover: 0, flat: 0 };
+const known = new Map(); // the corners of many triangles are one point
+const rise = (x, y, z) => {
+  const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.floor(z * 4) % 1000;
+  let d = known.get(k);
+  if (d === undefined) { if (known.size > 5e6) known.clear(); known.set(k, d = lift(behind, held, x, y, z)); }
+  return d && sunk(x, y, z) ? 0 : d;
+};
+const n = { split: 0, ground: 0, curb: 0, cover: 0, flat: 0, thing: 0, plant: 0, stray: 0 };
+// how far a plant, or a point of a fence, goes up: as the ground under it, up to `down` metres lower
+const seen = new Map();
+function follow(x, y, z, over, down) {
+  const k = `${Math.round(x * 4)} ${Math.round(y * 4)} ${Math.round(z / 3)}`;
+  let d = seen.get(k);
+  if (d === undefined) { const g = where.has(cell(x, y)) ? near(x, y, z, over, down) : null; seen.set(k, d = g && g[1] !== 'road' ? rise(x, y, g[0]) : 0); }
+  return d;
+}
+// the small things: a group goes up whole, as the ground under its foot
+const things = new Things(), lifted = new Map();
+if (!ROADS) {
+  for (const f of files) for (const [i, { node, prim, what, name, mat }] of [...prims(await io.read(`${dir}/${f}`))].entries()) {
+    if (what !== 'other' || FENCE.test(`${name} ${mat}`)) continue;
+    const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray());
+    if (!T.some(nearCurb)) continue;
+    for (const [k, part] of parts(T).entries()) if (part.some(nearCurb)) { if (long(boxOf(part))) things.build(part.filter(nearCurb)); else things.add(`${f} ${i} ${k}`, part); }
+  }
+  for (const { ids, foot: [x, y, z], fixed } of things.groups()) {
+    const g = fixed ? null : near(x, y, z, 1.5, 0.12), d = g && g[1] !== 'road' ? rise(x, y, g[0]) : 0;
+    if (d > 0.002) { n.thing++; for (const id of ids) lifted.set(id, d); }
+  }
+}
+// copies of one mesh: plants, trees, posts, each up as the ground under it
+function copies(doc) {
+  let any = false;
+  for (const node of doc.getRoot().listNodes()) {
+    const x = node.getMesh() && node.getExtension('EXT_mesh_gpu_instancing'), t = x && x.getAttribute('TRANSLATION');
+    if (!t) continue;
+    const w = node.getWorldMatrix(), up = unitUp(w), tree = node.getMesh().listPrimitives().some(p => /^(Leaf|Bark)_/.test(p.getMaterial()?.getName() ?? '')), own = Float32Array.from({ length: 3 * t.getCount() });
+    let moved = false;
+    for (let i = 0, p = [0, 0, 0]; i < t.getCount(); i++) {
+      t.getElement(i, p);
+      const d = follow(...toModel(w, p), 1, tree ? 30 : 1);
+      if (d > 0.002) { moved = true; n.plant++; }
+      for (let k = 0; k < 3; k++) own[3 * i + k] = p[k] + up[k] * d;
+    }
+    if (!moved) continue;
+    any = true;
+    x.setAttribute('TRANSLATION', t.clone().setNormalized(false).setArray(own));
+  }
+  return any;
+}
+// one metre up, in the space of a node with world matrix w
+function unitUp(w) {
+  const m = [w[0], w[1], w[2], w[4], w[5], w[6], w[8], w[9], w[10]];
+  const det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]);
+  return [(m[5] * m[6] - m[3] * m[8]) / det, (m[0] * m[8] - m[2] * m[6]) / det, (m[2] * m[3] - m[0] * m[5]) / det];
+}
 // the ground's height at (x, y) once it has moved: the road's, or what is no road, and which of the two it is
 const after = (x, y, z, over, road) => {
   let best = null;
@@ -200,12 +273,25 @@ function finer(doc, q, w) {
   n.split += added.length;
   return prim;
 }
+// a copy of a position accessor that holds any height: whole numbers end at the mesh's own box
+const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = [0, 0, 0]; for (let i = 0; i < n; i++) out.set(a.getElement(i, p), 3 * i); return a.clone().setNormalized(false).setArray(out); };
 for (const f of files) {
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
-  for (const q of [...prims(doc)]) {
+  let changed = !ROADS && copies(doc);
+  for (const [index, q] of [...prims(doc)].entries()) {
     if (ROADS !== q.road) continue;
     const w = q.node.getWorldMatrix();
     if (!ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w);
+    if (q.what === 'curb' && stray.size) {
+      const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), keep = [];
+      for (let t = 0; t < ix.length; t += 3) if (!stray.has([P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]].flat().map(v => v.toFixed(3)).join())) keep.push(ix[t], ix[t + 1], ix[t + 2]);
+      if (keep.length < ix.length) {
+        n.stray += (ix.length - keep.length) / 3; changed = true;
+        q.prim = ownPrim(doc, q.node, q.prim);
+        if (!keep.length) { q.node.getMesh().removePrimitive(q.prim); q.prim.dispose(); continue; }
+        rewrite(q.prim, P.length, [], keep);
+      }
+    }
     const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), dz = new Float64Array(P.length);
     if (q.road) P.forEach((p, i) => { dz[i] = lift(joins, none, ...p, { ...JOIN, sheet: area(q.name) }); });
     else if (q.what === 'curb') P.forEach((p, i) => {
@@ -216,13 +302,17 @@ for (const f of files) {
       if (c && p[2] > c.road + 0.02) dz[i] = (c.road + 0.004 - p[2]) * (1 - keep);
     });
     else if (q.what === 'paving' || q.what === 'soft') P.forEach((p, i) => { dz[i] = rise(...p); });
+    else if (q.what === 'plant') { const tree = /^(Leaf|Bark)_/.test(q.mat); P.forEach((p, i) => { dz[i] = follow(...p, 1, tree ? 30 : 4); }); }
     else {
-      // covers, and flat things on the ground
+      // things, covers, and flat things on the ground
       const T = trisOf(P, ix), at = new Map();
       if (q.what === 'other' && !T.some(nearCurb)) continue;
       T.forEach((t, k) => at.set(t, k));
-      for (const part of parts(T)) {
+      const fence = q.what === 'other' && FENCE.test(`${q.name} ${q.mat}`) && !ON_TOP.test(q.name);
+      for (const [k, part] of parts(T).entries()) {
         const ids = [...new Set(part.flatMap(t => { const k = 3 * at.get(t); return [ix[k], ix[k + 1], ix[k + 2]]; }))], pts = ids.map(i => P[i]);
+        const whole = lifted.get(`${f} ${index} ${k}`);
+        if (whole || fence) { ids.forEach((i, j) => { dz[i] = whole ?? follow(...pts[j], 0.3, 3); }); continue; }
         const box = [0, 1, 2].map(k => { let lo = Infinity, hi = -Infinity; for (const p of pts) { lo = Math.min(lo, p[k]); hi = Math.max(hi, p[k]); } return [lo, hi]; });
         const size = Math.max(box[0][1] - box[0][0], box[1][1] - box[1][0]), high = box[2][1] - box[2][0];
         if (q.what === 'cover' && high < 0.12 && size > 0.2 && size < 6) {
@@ -241,19 +331,17 @@ for (const f of files) {
     const l = meshes.get(q.node) ?? meshes.set(q.node, []).get(q.node);
     l.push({ ...q, w, P, dz });
   }
-  if (!meshes.size) continue;
+  if (!meshes.size) { if (changed) await save(f, doc); continue; }
   for (const [node, list] of meshes) {
-    const w = list[0].w, m = [w[0], w[1], w[2], w[4], w[5], w[6], w[8], w[9], w[10]];
-    const det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]);
-    const unit = [(m[5] * m[6] - m[3] * m[8]) / det, (m[0] * m[8] - m[2] * m[6]) / det, (m[2] * m[3] - m[0] * m[5]) / det];
+    const unit = unitUp(list[0].w);
     const own = node.getMesh().listPrimitives(), order = list.map(q => own.indexOf(q.prim));
     ownPrim(doc, node, list[0].prim);
     const now = node.getMesh().listPrimitives(), done = [];
     list.forEach((q, k) => {
-      const prim = now[order[k]], acc = prim.getAttribute('POSITION').clone(), p = [0, 0, 0], size = acc.getCount(), moved = new Uint8Array(size), P = new Float64Array(3 * size);
+      const prim = now[order[k]], acc = loose(prim.getAttribute('POSITION')), p = [0, 0, 0], size = acc.getCount(), moved = new Uint8Array(size), P = new Float64Array(3 * size);
       for (let i = 0; i < size; i++) {
         acc.getElement(i, p);
-        if (q.dz[i]) { acc.setElement(i, [p[0] + unit[0] * q.dz[i], p[1] + unit[1] * q.dz[i], p[2] + unit[2] * q.dz[i]]); moved[i] = 1; n[q.what === 'curb' ? 'curb' : q.what === 'paving' || q.what === 'soft' ? 'ground' : 'cover'] += q.what === 'other' || q.what === 'cover' ? 0 : 1; }
+        if (q.dz[i]) { acc.setElement(i, [p[0] + unit[0] * q.dz[i], p[1] + unit[1] * q.dz[i], p[2] + unit[2] * q.dz[i]]); moved[i] = 1; if (q.what === 'curb') n.curb++; else if (q.what === 'paving' || q.what === 'soft') n.ground++; }
         P.set(acc.getElement(i, p), 3 * i);
       }
       prim.setAttribute('POSITION', acc);
@@ -263,4 +351,4 @@ for (const f of files) {
   }
   await save(f, doc);
 }
-if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground (${n.split} of them new) and ${n.curb} of curbs moved, ${n.cover} covers laid on their ground, ${n.flat} flat things moved with it`);
+if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground (${n.split} of them new) and ${n.curb} of curbs moved, ${n.cover} covers laid on their ground, ${n.flat} flat things, ${n.thing} small things and ${n.plant} copies of plants and trees moved with it, ${n.stray} triangles of stray curb out`);

@@ -66,9 +66,9 @@ export function plane(pts) {
 
 // --- the ground behind a curb comes up to its top (level_curbs.mjs) ---
 export const LIP = 0.008; // metres: the ground ends this far under the curb's top, so the two do not flicker
-export const LEVEL = 1.5, EASE = 6; // metres from the curb: the ground is up in full to LEVEL and as it was from EASE on
+export const LEVEL = 1.5, EASE = 9; // metres from the curb: the ground is up in full to LEVEL and as it was from EASE on (13 cm over 7.5 m: a walk away from the road gets less than 2 % steeper)
 export const JOIN = { level: 0, ease: 2 }; // a road sheet's rim over the next sheet runs down to it over 2 m
-export const RAMP = 1.5; // metres over which curb and ground come down to an open end, an open road edge or a door
+export const RAMP = 2.5; // metres (13 cm at 1 in 12 at the steepest, as a ramp may be: UNVERIFIED for each place) over which curb and ground come down to an open end, an open road edge or a door
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
 /** Things found by plan position, on a grid. */

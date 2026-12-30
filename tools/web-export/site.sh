@@ -5,7 +5,7 @@
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
 # round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
-# modelled too low raised (raise_ground.mjs), the ground behind curbs up to their tops (level_curbs.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
+# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
 # that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
@@ -93,8 +93,7 @@ else
   node join_walks.mjs "$S" "$OUT/viewer/paths.json" | grep '^walks: '
   # 2c2. lawns modelled lower than the real ground come up to it (raise_ground.json)
   node raise_ground.mjs "$S" | grep '^raise ground: '
-  # 2c3. one road: older roads' and curbs' leftovers inside a new road go, and a road sheet's rim comes down to the next sheet
-  node level_curbs.mjs "$S" --roads | grep '^level curbs: '
+  node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c3. one road: older leftovers in a new road go, sheets meet level
   # 2c4. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
@@ -103,9 +102,7 @@ else
   node ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
   printf '%s\0' "$S"/*.glb | xargs -0 -n 1 -P "$(nproc)" node buried.mjs
-  # 2f2. the walk or lawn behind a curb comes up to its top, curbs run out at open ends, covers lie on their ground; after 2d and
-  # 2e, which would take that ground down again
-  node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '
+  node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
