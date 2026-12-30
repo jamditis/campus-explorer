@@ -20,8 +20,8 @@ from openings import Face, bar, pane
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-BRICK = material("brick", "#c47f5f")
-LOW_BRICK = material("brick", "#a57360")
+BRICK = material("brick", "#b96f50")
+LOW_BRICK = material("brick", "#98644f")
 PALE = ("concrete", "stone_cfc5b4", "#cfc5b4")  # the smooth storey
 JOINT = ("concrete", "trim_a89f90", "#a89f90")
 PIER = ("concrete", "trim_c4bcae", "#c4bcae")
@@ -138,7 +138,7 @@ def entrance(site, p):
     ring = eight(R)
     w = site.face(ring[0], ring[1], MATS)
     mid = w.len / 2
-    cityhall.spread(w, "BLOOMFIELD POLICE HEADQUARTERS", 0.5, 0.8, w.len - 0.8, z(7.6), "black",
+    civic.spread(w, "BLOOMFIELD POLICE HEADQUARTERS", 0.5, 0.8, w.len - 0.8, z(7.6), "black",
                     0.03, bold=False)  # fmt: skip
     letters.write(w, "RALPH A. COLASANTI", 0.36, mid, z(6.55), "black", 0.03)
     letters.write(w, "LAW ENFORCEMENT BUILDING", 0.36, mid, z(5.9), "black", 0.03)
@@ -197,7 +197,7 @@ def entrance(site, p):
     laid(m, p, site.rect(-9.6, -6.4, -12.5, land + 12.0), civic.PAVED)
     with m.inferred():
         for s0, s1 in ((s - 6.4, s - 2.7), (s + 2.2, s + 6.4)):
-            cityhall.in_bloom(m, site.rect(s0, s1, land - 2.0, land - 1.1), p.z)
+            garden.in_bloom(m, site.rect(s0, s1, land - 2.0, land - 1.1), p.z)
         for k in range(6):
             for q in ((s - 3.0 - 1.15 * k, land + 0.5), (s + 3.0 + 1.1 * k, land - 0.65)):
                 if q[0] > s + 8:

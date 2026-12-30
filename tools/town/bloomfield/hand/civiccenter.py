@@ -19,7 +19,7 @@ from shapely.ops import unary_union
 from shapes import cdt
 
 ID = "1126027208"
-BRICK = material("brick", "#6e473a")
+BRICK = material("brick", "#9c5e4a")
 STONE = ("stone", "stone_cfc8b8", "#cfc8b8")
 WHITE = ("wood", "trim_f0eee6", "#f0eee6")
 DOOR = ("wood", "door_2f3b36", "#2f3b36")
@@ -44,6 +44,7 @@ def frame(m=None):
 def footprint():
     f = frame()
     rects = [(0, WIDE, 0, DEEP), (A, B, -OUT, 0.1), (PORCH[0], PORCH[1], -PORCH[2], -OUT + 0.1)]
+    rects.append((WIDE - 0.1, WIDE + 1.3, 7.0, 8.6))
     return unary_union([f.ring([(a, c), (b, c), (b, d), (a, d)]) for a, b, c, d in rects]).buffer(0)
 
 
@@ -193,13 +194,37 @@ def porch(f, ground):
             f.solid(e - 0.022, e + 0.022, n - 0.022, n + 0.022, low - 0.1, top, IRON)
 
 
+def court(f):
+    """The side toward the library's court: plain brick, small sashes over thin pale sills, a small
+    porch with a black rail."""
+    w = wall(f, (WIDE, 0), (WIDE, DEEP), MATS)
+    from windows import frame as sash
+
+    mids = (2.2, 5.0, 10.6, 13.2)
+    for z0, z1, foot, head in ((z(-0.4), z(4.6), z(2.2), z(3.7)), (z(4.6), z(TOP), z(5.3), z(6.7))):
+        spots = [*mids, 7.8] if z0 > z(0) else mids
+        holes = [(s - 0.42, s + 0.42, foot, head) for s in spots]
+        pierced(w, z0, z1, holes)
+        for s in spots:
+            w.flat(s - 0.42, s + 0.42, foot, head, "glass", -0.12)
+            sash(w, s - 0.42, s + 0.42, foot, head, -0.1, 0.05, 2, 2, "sash", 0.03)
+            w.slab(s - 0.5, s + 0.5, foot - 0.07, foot, 0.06, "stone")
+    w.slab(7.3, 8.3, z(FLOOR), z(FLOOR + 2.1), 0.05, "door")
+    f.solid(WIDE, WIDE + 1.3, 7.0, 8.6, z(-0.4), z(FLOOR - 0.02), STONE)
+    for e, n0, n1 in ((WIDE + 1.25, 7.05, 8.55),):
+        rod(f, (e, n0, z(FLOOR + 0.9)), (e, n1, z(FLOOR + 0.9)), 0.022, IRON)
+        for n in (n0, (n0 + n1) / 2, n1):
+            post = (e - 0.022, e + 0.022, n - 0.022, n + 0.022)
+            f.solid(*post, z(FLOOR - 0.1), z(FLOOR + 0.9), IRON)
+
+
 def build(m, p):
     f = frame(m)
     face(f, (0, 0), (A, 0), SIDE[:4])
     face(f, (B, 0), (WIDE, 0), [s - B for s in SIDE[4:]])
     middle(f)
     with m.inferred():
-        face(f, (WIDE, 0), (WIDE, DEEP), (2.2, 5.8, 9.4, 13.0))
+        court(f)
         face(f, (WIDE, DEEP), (0, DEEP), [WIDE - s for s in (*SIDE[::-1],)])
         face(f, (0, DEEP), (0, 0), (2.2, 5.8, 9.4, 13.0))
     f.flats([(0.3, WIDE - 0.3, 0.3, DEEP - 0.3)], z(TOP - 0.45), FLAT)

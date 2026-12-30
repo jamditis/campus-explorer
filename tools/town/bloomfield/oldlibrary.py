@@ -10,12 +10,14 @@ UNVERIFIED: the windows of the wing behind and of the west side.
 
 import math
 
-import letters
-from forms import column
+import garden
+from civic import spread
+from forms import turned
 from looks import material
 from openings import Face, arch, bar, circle, pane, plate, ring_of, slope
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
+from shapes import cdt
 
 ID = "1075610646"
 LOW = 41.13
@@ -27,17 +29,23 @@ HEAD, EAVE = FLOOR + 4.6, FLOOR + 5.55  # of the pilasters, and the foot of the 
 TOP, PITCH = LOW + 11.4, 0.57
 PORCH, HALF = 2.45, 3.35  # how far the porch stands out, half its width
 WING = (0.0, WEST, 2.5, 20.0)  # west, east, south, north
-BRICK = material("brick", "#81493b")
-SOLDIER = material("brick", "#6f4136")
+BRICK = material("brick", "#a3614c")
+SOLDIER = material("brick", "#935341")
 WHITE = ("", "trim_efece2", "#efece2")
-GOLD = ("", "trim_b99a5e", "#b99a5e")
-SLATE = ("shingle", "roof_71837a", "#71837a")
+GOLD = ("", "trim_ddcfa6", "#ddcfa6")
+CREAM = ("", "trim_f0e6c8", "#f0e6c8")
+INK = ("", "trim_2b2a28", "#2b2a28")
+MARBLE = ("", "stone_e2e1df", "#e2e1df")
+VEIN = ("", "trim_a3a4a6", "#a3a4a6")
+COPPER = ("metal", "trim_b9693f", "#b9693f")
+SLATE = ("shingle", "roof_7c8188", "#7c8188")
 IRON = ("metal", "trim_1c1d1f", "#1c1d1f")
 STEP = ("concrete", "trim_a9a297", "#a9a297")
 GLASS = ("glass", "window", "#2b3640")
 FLAT = ("roof", "roof_3f4245", "#3f4245")
 MATS = {"wall": BRICK, "trim": WHITE, "frame": WHITE, "white": WHITE, "glass": GLASS,
-        "soldier": SOLDIER, "gold": GOLD, "black": IRON, "flat": FLAT}  # fmt: skip
+        "soldier": SOLDIER, "gold": GOLD, "black": IRON, "flat": FLAT, "cream": CREAM,
+        "ink": INK}  # fmt: skip
 
 
 def at(e, n):
@@ -50,7 +58,7 @@ def rect(e0, e1, n0, n1):
 
 def footprint():
     parts = [(WEST, EAST, 0, WIDE), WING, (EAST, EAST + PORCH, MID - HALF, MID + HALF)]
-    return unary_union([Polygon(rect(*r)) for r in parts]).buffer(0.02)
+    return unary_union([Polygon(rect(*r)) for r in [*parts, STAIR]]).buffer(0.02)
 
 
 def face(m, a, b):
@@ -83,7 +91,7 @@ def window(w, mid):
     key = [(mid - 0.07, head - 0.02), (mid + 0.07, head - 0.02), (mid + 0.12, head + 0.4),
            (mid - 0.12, head + 0.4)]  # fmt: skip
     w.raised(Polygon(key), "white", 0.06)
-    w.slab(mid - half - 0.06, mid + half + 0.06, FLOOR, foot - 0.08, 0.03, "white")
+    w.slab(mid - half - 0.06, mid + half + 0.06, FLOOR, foot - 0.08, 0.03, "cream")
     w.slab(mid - half - 0.12, mid + half + 0.12, foot - 0.08, foot, 0.09, "white")
     return hole
 
@@ -108,17 +116,16 @@ def door(w, mid):
     for s in (-1, 1):
         c = mid + s * 0.42
         w.flat(c - 0.24, c + 0.24, FLOOR + 0.42, head - 0.18, "glass", -0.12)
-        for k in range(1, 6):
-            z = FLOOR + 0.42 + (head - FLOOR - 0.6) * k / 6
+        for k in range(1, 5):
+            z = FLOOR + 0.42 + (head - FLOOR - 0.6) * k / 5
             w.flat(c - 0.24, c + 0.24, z - 0.015, z + 0.015, "white", -0.11)
-        w.flat(c - 0.015, c + 0.015, FLOOR + 0.42, head - 0.18, "white", -0.11)
+        for q in (-0.08, 0.08):
+            w.flat(c + q - 0.013, c + q + 0.013, FLOOR + 0.42, head - 0.18, "white", -0.11)
     w.slab(mid - half, mid + half, head, spring, -0.06, "white", back=-0.16)
-    fan = [[(mid, spring), (mid + half * math.cos(t), spring + half * math.sin(t))]
-           for t in (math.pi * k / 6 for k in range(1, 6))]  # fmt: skip
-    bow = [(mid + 0.4 * math.cos(t), spring + 0.4 * math.sin(t))
-           for t in (math.pi * k / 8 for k in range(9))]  # fmt: skip
-    w.bars(hole, [*fan, bow], 0.03, depth=0.16, rim=0.06)
-    w.surround(hole, 0.3, 0.1, "white", foot=FLOOR)
+    w.bars(hole, [], 0.03, depth=0.16, rim=0.06)
+    w.surround(hole, 0.16, 0.1, "white", foot=FLOOR)
+    ring = ring_of(mid, spring, half + 0.16, half + 0.5)
+    w.raised(ring.intersection(Polygon(pane(mid, 3, spring, spring + 3))), "soldier", 0.03)
     w.slab(mid - half - 0.36, mid - half, spring - 0.12, spring + 0.04, 0.16, "white")
     w.slab(mid + half, mid + half + 0.36, spring - 0.12, spring + 0.04, 0.16, "white")
     w.slab(mid - 0.1, mid + 0.1, spring + half, spring + half + 0.42, 0.14, "white")
@@ -132,13 +139,15 @@ def pilaster(w, s, half=0.27):
 
 
 def cellar(w, mids, low):
-    """The white basement with a pair of low windows under each window."""
-    holes = [pane(s, 0.72, FLOOR - 1.12, FLOOR - 0.42) for s in mids]
+    """The white basement with a pair of sashes of six panes under each window."""
+    foot, head = FLOOR - 1.32, FLOOR - 0.3
+    holes = [pane(s + k * 0.4, 0.33, foot, head) for s in mids for k in (-1, 1)]
     for h in holes:
         s = (h[0][0] + h[1][0]) / 2
-        cross = [[(s + d, FLOOR - 2), (s + d, FLOOR)] for d in (-0.36, 0.0, 0.36)]
-        w.bars(h, [*cross, [(s - 1, FLOOR - 0.77), (s + 1, FLOOR - 0.77)]], 0.04, "white", 0.2)
-    w.skin([(0, low), (w.len, low), (w.len, FLOOR), (0, FLOOR)], holes, "white", 0.2)
+        cross = [[(s, foot), (s, head)]]
+        cross += [[(s - 1, foot + 0.34 * k), (s + 1, foot + 0.34 * k)] for k in (1, 2)]
+        w.bars(h, cross, 0.035, "white", 0.16, 0.05)
+    w.skin([(0, low), (w.len, low), (w.len, FLOOR), (0, FLOOR)], holes, "white", 0.16)
     w.slab(-0.1, w.len + 0.1, FLOOR - 0.14, FLOOR + 0.02, 0.1, "white")
 
 
@@ -165,22 +174,37 @@ def front(m):
 
 
 def sides(m):
-    """The two gable ends: three windows between pilasters, a brick gable with an arched light."""
+    """The two gable ends: a window, a blind arch of brick and a window between
+    pilasters; in the brick gable two quarter-round lights side by side."""
     low, deep = LOW - 0.8, EAST - WEST
     rise = TOP - 0.06
     for a, b in (((WEST, 0), (EAST, 0)), ((EAST, WIDE), (WEST, WIDE))):
         w = face(m, a, b)
         mids = [deep * k / 6 for k in (1, 3, 5)]
-        light = arch(deep / 2, 0.62, EAVE + 0.75, EAVE + 2.3, 8)
-        w.bars(light, [[(deep / 2, EAVE), (deep / 2, TOP)],
-                       [(0, EAVE + 1.68), (deep, EAVE + 1.68)]], 0.05, depth=0.16)  # fmt: skip
-        w.surround(light, 0.16, 0.05, "white")
-        holes = [window(w, s) for s in mids]
-        w.skin([(0, FLOOR), (deep, FLOOR), (deep, EAVE), (deep / 2, rise), (0, EAVE)],
-               [*holes, light], depth=0.16)  # fmt: skip
+        lights = []
+        for k in (-1, 1):
+            c, z0 = deep / 2 + k * 0.12, EAVE + 0.95
+            fan = [(c + k * 1.0 * math.cos(math.pi * i / 16), z0 + 1.0 * math.sin(math.pi * i / 16))
+                   for i in range(9)]  # fmt: skip
+            quarter = Polygon([(c, z0), *fan])
+            quarter = list(quarter.exterior.coords)[:-1]
+            w.bars(quarter, [[(c, z0), (c + k, z0 + 1.0)]], 0.05, depth=0.16)
+            w.surround(quarter, 0.1, 0.04, "white")
+            lights.append(quarter)
+        outer = (mids[0], mids[2])
+        holes = [window(w, s) for s in outer]
+        blind = arch(mids[1], 0.74, FLOOR + 0.05, FLOOR + 3.7, 10)
+        ring = ring_of(mids[1], FLOOR + 2.96, 0.74, 1.1)
+        w.raised(ring.intersection(Polygon(pane(mids[1], 2, FLOOR + 2.96, FLOOR + 5))), "soldier",
+                 0.03)  # fmt: skip
+        w.sheet(Polygon(blind), "wall", -0.1)
+        w.rim(Polygon(blind), "wall", -0.1, 0.0)
+        w.slab(mids[1] - 0.1, mids[1] + 0.1, FLOOR + 3.66, FLOOR + 4.1, 0.06, "white")
+        shape = Polygon([(0, FLOOR), (deep, FLOOR), (deep, EAVE), (deep / 2, rise), (0, EAVE)])
+        w.skin(list(shape.exterior.coords)[:-1], [*holes, *lights], depth=0.16)
         for s in (0.27, deep / 3, deep * 2 / 3, deep - 0.27):
             pilaster(w, s)
-        cellar(w, mids, low)
+        cellar(w, outer, low)
         crown(w)
         rake = LineString([(-0.4, EAVE - 0.22), (deep / 2, rise), (deep + 0.4, EAVE - 0.22)])
         under = Polygon([(-0.4, EAVE), (deep + 0.4, EAVE), (deep / 2, rise + 0.02)])
@@ -196,6 +220,18 @@ def sides(m):
         q = [(*at(RIDGE, WIDE + over), TOP + 0.04), (*at(RIDGE, -over), TOP + 0.04),
              (*at(edge, -over), up), (*at(edge, WIDE + over), up)]  # fmt: skip
         slope(m, q if k > 0 else q[::-1], SLATE, 0.1, WHITE)
+        gut = at(edge + k * 0.05, WIDE / 2)
+        m.box(gut, N, (WIDE / 2 + over, 0.08), up - 0.13, up + 0.02, COPPER, True)
+        band = [(*at(edge, -over), up + 0.012), (*at(edge, WIDE + over), up + 0.012),
+                (*at(edge - k * 0.4, WIDE + over), up + 0.4 * PITCH + 0.012),
+                (*at(edge - k * 0.4, -over), up + 0.4 * PITCH + 0.012)]  # fmt: skip
+        m.poly(band if k > 0 else band[::-1], COPPER)
+        for row in range(3):  # small snow guards
+            e = edge - k * (0.75 + 0.45 * row)
+            h = up + (0.75 + 0.45 * row) * PITCH
+            for i in range(24):
+                c = at(e, -0.1 + (WIDE + 0.2) * (i + 0.5 * (row % 2)) / 24)
+                m.box(c, N, (0.05, 0.012), h, h + 0.09, IRON)
     for n in (0.95, WIDE - 0.95):
         m.box(at(RIDGE - 0.6, n), E, (0.62, 0.5), TOP - 1.6, LOW + 12.75, BRICK)
         m.box(at(RIDGE - 0.6, n), E, (0.68, 0.56), LOW + 12.75, LOW + 12.9, STEP, True)
@@ -234,12 +270,17 @@ def porch(m):
         rail(m, (out - 0.4, MID + k * (HALF - 0.14)), (EAST + 0.2, MID + k * (HALF - 0.14)), FLOOR,
              FLOOR)  # fmt: skip
         for d in (1.28, 2.92):
-            column(m, at(out - 0.38, MID + k * d), 0.225, FLOOR, HEAD, WHITE, 16)
+            shaft(m, at(out - 0.38, MID + k * d))
     m.prism(rect(EAST, out, a, b), HEAD, HEAD + 0.62, WHITE, True)
     m.prism(rect(EAST, out + 0.2, a - 0.2, b + 0.2), HEAD + 0.62, HEAD + 0.74, WHITE, True)
     m.prism(rect(EAST, out + 0.4, a - 0.4, b + 0.4), HEAD + 0.74, EAVE + 0.02, WHITE, True)
     w = face(m, (out, a), (out, b))
-    letters.write(w, "PUBLIC LIBRARY", 0.27, HALF, HEAD + 0.17, "gold", 0.012)
+    w.flat(0.1, 2 * HALF - 0.1, HEAD + 0.06, HEAD + 0.56, "cream", 0.006)
+    spread(w, "PUBLIC LIBRARY", 0.25, HALF - 2.3, HALF + 2.3, HEAD + 0.18, "ink", 0.012, bold=False,
+           face="DejaVu Serif")  # fmt: skip
+    for k in range(34):  # dentils under the pediment
+        s = (2 * HALF) * (k + 0.5) / 34
+        w.slab(s - 0.05, s + 0.05, HEAD + 0.5, HEAD + 0.62, 0.1, "white")
     tip = EAVE + (HALF + 0.4) * PITCH
     field = Polygon([(-0.4, EAVE), (2 * HALF + 0.4, EAVE), (HALF, tip)])
     vent = circle(HALF, EAVE + 0.95, 0.27, 16)
@@ -256,6 +297,12 @@ def porch(m):
     rake = LineString([(-0.4, EAVE), (HALF, tip), (2 * HALF + 0.4, EAVE)])
     band = rake.buffer(0.3, join_style="mitre", cap_style="flat").intersection(field)
     w.raised(band, "white", 0.4)
+    for k in range(1, 15):  # and along its slopes
+        for j in (-1, 1):
+            s = HALF + j * (HALF + 0.4) * k / 15
+            h = tip - (HALF + 0.4) * k / 15 * PITCH - 0.4
+            if h > EAVE + 0.02:
+                w.slab(s - 0.05, s + 0.05, h, h + 0.1, 0.1, "white")
     ridge, foot = tip + 0.07, EAVE + 0.03
     back = lambda z: RIDGE + (TOP + 0.04 - z) / PITCH - 0.05  # noqa: E731  on the big roof
     for k in (-1, 1):
@@ -267,6 +314,26 @@ def porch(m):
     m.box(c, E, (0.012, 0.012), FLOOR + 3.6, HEAD, IRON)
     m.box(c, E, (0.13, 0.13), FLOOR + 3.1, FLOOR + 3.55, ("glass", "lamp_globe", "#f3eedf"), True)
     m.box(c, E, (0.17, 0.17), FLOOR + 3.55, FLOOR + 3.62, IRON, True)
+
+
+def shaft(m, c):
+    """A slim round column of white marble with grey veins, its head and foot moulded."""
+    r = 0.185
+    m.box(c, E, (0.25, 0.25), FLOOR, FLOOR + 0.1, WHITE, True)
+    turned(m, c, [(0.25, FLOOR + 0.1), (0.24, FLOOR + 0.18), (r, FLOOR + 0.24), (r, HEAD - 1.6),
+                  (r * 0.86, HEAD - 0.3), (0.2, HEAD - 0.26), (0.18, HEAD - 0.2),
+                  (0.25, HEAD - 0.09)], MARBLE, 20)  # fmt: skip
+    m.box(c, E, (0.26, 0.26), HEAD - 0.09, HEAD, WHITE, True)
+    for k in range(5):  # veins that climb round it
+        a0, z0 = 1.3 * k + c[1], FLOOR + 0.35 + 0.72 * k
+        last = None
+        for i in range(7):
+            a, z = a0 + 0.24 * i, z0 + 0.13 * i + 0.05 * math.sin(3.1 * i + k)
+            q = (c[0] + (r + 0.004) * math.cos(a), c[1] + (r + 0.004) * math.sin(a))
+            if last:
+                (x, y), h = last
+                m.poly([(x, y, h), (*q, z), (*q, z + 0.035), (x, y, h + 0.03)], VEIN)
+            last = (q, z)
 
 
 def rail(m, a, b, z0, z1, gap=0.14):
@@ -283,32 +350,107 @@ def rail(m, a, b, z0, z1, gap=0.14):
         m.box(p(k / n), E, (wide, wide), z(k / n) - 0.02, z(k / n) + high, IRON, top=False)
 
 
-def wing(m):
-    """The flat wing behind, with the stacks' roof a little higher in its middle."""
+def double(w, s, foot, head, half=0.5):
+    """A white window of two sashes, two by two panes each."""
+    h = pane(s, half, foot, head)
+    mid = (foot + head) / 2
+    w.bars(h, [[(s, foot), (s, head)], [(s - 1, mid), (s + 1, mid)]], 0.05, "white", 0.16)
+    w.slab(s - half - 0.1, s + half + 0.1, foot - 0.12, foot, 0.06, "white")
+    return h
+
+
+STAIR = (15.0, WEST, 17.6, 22.2)  # west, east, south, north: the square tower at the joint
+
+
+def wing(m, p):
+    """The flat wing behind: pairs of white windows, a stair tower a storey higher at the joint,
+    four round fans, at its west end a big window of many panes and a small wooden porch."""
     w0, e0, s0, n0 = WING
     low, top = LOW - 0.8, LOW + 8.1
-    for a, b in (((w0, s0), (e0, s0)), ((e0, n0), (w0, n0)), ((w0, n0), (w0, s0))):
+    rows = ((FLOOR + 0.6, FLOOR + 2.5), (FLOOR + 3.7, FLOOR + 5.4))
+    for a, b in (((w0, s0), (e0, s0)), ((STAIR[0], n0), (w0, n0)), ((w0, n0), (w0, s0))):
         w = face(m, a, b)
-        n = round(w.len / 3.2)
-        with m.inferred():
+        with m.inferred(lambda _: a[1] == s0):  # noqa: B023
             holes = []
-            for k in range(n):
-                s = w.len * (k + 0.5) / n
-                for foot, head in ((FLOOR + 0.6, FLOOR + 2.5), (FLOOR + 3.7, FLOOR + 5.2)):
-                    h = pane(s, 0.62, foot, head)
-                    mid = (foot + head) / 2
-                    w.bars(h, [[(s, foot), (s, head)], [(s - 1, mid), (s + 1, mid)]], 0.05, "white",
-                           0.16)  # fmt: skip
-                    w.slab(s - 0.75, s + 0.75, foot - 0.12, foot, 0.06, "white")
-                    holes.append(h)
+            if a[0] == b[0]:
+                big = pane(w.len / 2, 1.6, FLOOR + 0.9, FLOOR + 4.1)
+                lines = [[(w.len / 2 + 0.64 * q, 0), (w.len / 2 + 0.64 * q, 99)] for q in
+                         (-1.5, -0.5, 0.5, 1.5)]  # fmt: skip
+                lines += [[(0, FLOOR + 0.9 + 0.64 * q), (99, FLOOR + 0.9 + 0.64 * q)]
+                          for q in (1, 2, 3, 4)]  # fmt: skip
+                w.bars(big, lines, 0.06, "white", 0.16)
+                w.surround(big, 0.12, 0.05, "white")
+                holes = [big]
+            else:
+                for k in range(4):
+                    s = w.len * (k + 0.5) / 4
+                    holes += [double(w, s + q, *r) for q in (-0.62, 0.62) for r in rows]
             w.skin([(0, low), (w.len, low), (w.len, top), (0, top)], holes, depth=0.16)
         w.slab(-0.08, w.len + 0.08, top - 0.05, top + 0.12, 0.08, "white", back=-0.3)
-    m.poly([(*p, top - 0.1) for p in rect(*WING)], FLAT)
+    m.poly([(*q, top - 0.1) for q in rect(*WING)], FLAT)
     m.box(at(8.6, 11.4), E, (1.2, 1.9), top - 0.1, top + 0.55, WHITE)  # the skylight
+    for k in range(4):
+        c = at(13.6, 6.4 + 2.1 * k)
+        turned(m, c, [(0.55, top - 0.1), (0.55, top + 0.55), (0.75, top + 0.6), (0.7, top + 0.8),
+                      (0.0, top + 0.95)], ("metal", "trim_a9aaa6", "#a9aaa6"), 10)  # fmt: skip
+    e, f, g, h = STAIR
+    high = LOW + 11.1
+    for a, b in (((f, h), (e, h)), ((e, h), (e, g)), ((e, g), (f, g)), ((f, g), (f, h))):
+        w = face(m, a, b)
+        holes = []
+        if a[1] == b[1] == h:
+            s = w.len / 2
+            holes = [double(w, s, FLOOR + h, FLOOR + h + 1.7, 0.55) for h in (0.6, 3.4, 6.2)]
+        w.skin([(0, low), (w.len, low), (w.len, high), (0, high)], holes, depth=0.16)
+        w.slab(-0.08, w.len + 0.08, high - 0.16, high + 0.02, 0.08, "white")
+    m.poly([(*q, high) for q in rect(e, f, g, h)], FLAT)
+    with m.inferred():
+        c = at(1.4, n0 - 1.0)  # the tall stack at the north-west corner
+        m.box(c, E, (0.55, 0.55), low, LOW + 11.9, BRICK)
+        m.box(c, E, (0.62, 0.62), LOW + 11.7, LOW + 11.95, STEP, True)
+        c = at(w0 - 0.9, 6.2)  # the porch
+        floor = LOW + 0.45
+        m.box(c, E, (0.95, 1.2), LOW - 0.5, floor, WHITE)
+        for d in (-1.05, 1.05):
+            m.box(at(w0 - 1.7, 6.2 + d), E, (0.07, 0.07), floor, floor + 2.3, WHITE)
+        roof = [(*at(w0 - 2.0, 4.8), floor + 2.3), (*at(w0, 4.8), floor + 2.75),
+                (*at(w0, 7.6), floor + 2.75), (*at(w0 - 2.0, 7.6), floor + 2.3)]  # fmt: skip
+        slope(m, roof, FLAT, 0.12, WHITE)
+        w = face(m, (w0, 6.8), (w0, 5.6))
+        w.slab(0.1, 1.1, floor, floor + 2.1, 0.04, "white")
+        w.flat(0.28, 0.92, floor + 1.0, floor + 1.9, "glass", 0.05)
+        for s in (4.6, 7.2, 9.8):  # three tall narrow firs before the south side
+            c = at(s, s0 - 1.7)
+            garden.cypress(m, c, p.z(*c), 1.0, 8.6, garden.BODY, 12, 18)
+    lane(m, p)
 
 
-def build(m, _p):
+def lane(m, p):
+    """The narrow lane north of it from Broad Street to the car park, a picket fence, a strip of
+    grass along the wall."""
+    way = LineString([(EAST + 6.5, WIDE + 3.3), (WEST, WIDE + 3.0), (-9.0, WIDE + 2.4)])
+    g = way.buffer(1.65, cap_style="flat").segmentize(3.0)
+    for t in cdt(g):
+        q = [at(*e) for e in t]
+        m.poly([(*e, p.z(*e) + 0.04) for e in q], ("asphalt", "drive_worn", "#6f6e72"))
+    with m.inferred():
+        a, b = (12.5, WIDE + 1.0), (3.0, WIDE + 0.8)
+        n = 60
+        u = (-E[0], -E[1])
+        for k in range(n + 1):
+            c = at(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+            z = p.z(*c)
+            m.box(c, u, (0.045, 0.012), z + 0.08, z + (1.1 if k % 10 else 1.25), WHITE)
+        for h in (0.3, 0.85):
+            p0, p1 = at(*a), at(*b)
+            bar(m, (*p0, p.z(*p0) + h), (*p1, p.z(*p1) + h), 0.025, WHITE)
+        if getattr(p, "props", None):
+            c = at(EAST + 5.6, WIDE + 1.2)
+            p.props.put("sign_one_way", *c, math.atan2(E[1], E[0]), 0.3)
+
+
+def build(m, p):
     front(m)
     sides(m)
     porch(m)
-    wing(m)
+    wing(m, p)

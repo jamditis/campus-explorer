@@ -11,8 +11,19 @@ import math
 
 import civic
 import garden
-import letters
-from civic import FLAT, GLASS, IRON, SLATE, Site, coping, laid, plain, sash, stripes
+from civic import (
+    FLAT,
+    GLASS,
+    IRON,
+    SLATE,
+    Site,
+    coping,
+    laid,
+    plain,
+    sash,
+    spread,
+    stripes,
+)
 from forms import turned
 from looks import material
 from openings import Face, arch, bar, pane, ring_of
@@ -21,8 +32,8 @@ from shapely.ops import unary_union
 from shapes import cdt
 
 ID = "1202455691"
-BRICK = material("brick", "#bb7a60")
-BAND = material("brick", "#a9654e")
+BRICK = material("brick", "#b06c53")
+BAND = material("brick", "#9c5742")
 LIME = ("", "trim_cfc3ac", "#cfc3ac")  # limestone with sixty years of weather on it
 WORN = ("", "trim_8f887b", "#8f887b")  # its balusters and urns, dark with soot
 CUT = ("", "trim_8a8172", "#8a8172")
@@ -32,9 +43,7 @@ WHITE = civic.WHITE
 PINK = ("concrete", "trim_b58c80", "#b58c80")
 PAVED = civic.PAVED
 ASPHALT = ("asphalt", "drive_worn", "#66656a")
-CANNA = ("", "trim_4d2f30", "#4d2f30")
-BLUE_SPRUCE = ("grass", "BF_shrub_blue", "#8a9dc4")
-RED, BLOOM = ("", "trim_b3262b", "#b3262b"), ("", "trim_f1eee6", "#f1eee6")
+BLUE_SPRUCE = ("", "trim_6d8794", "#6d8794")
 MATS = {**civic.MATS, "wall": BRICK, "band": BAND, "trim": LIME, "white": LIME, "worn": WORN,
         "cut": CUT, "step": STEP, "wood": DOOR, "paint": WHITE}  # fmt: skip
 SIDE, DEEP, FLOOR, TOP = 9.0, 22.8, 1.3, 11.0
@@ -87,17 +96,6 @@ def urn(site, s, d, h, k=1.0):
     r = [(0.2, 0.0), (0.2, 0.08), (0.08, 0.14), (0.12, 0.26), (0.24, 0.56), (0.23, 0.8),
          (0.13, 0.9), (0.17, 0.96), (0.06, 1.12), (0.0, 1.2)]  # fmt: skip
     turned(site.m, site.at(s, d), [(x * k, site.z(h) + y * k) for x, y in r], WORN, 8)
-
-
-def spread(w, text, tall, s0, s1, z, mat, out, **font):
-    """`text` with its letters far apart, so that it fills the wall from s0 to s1."""
-    wide = [letters.word(c, tall, **font)[1] if c != " " else tall * 0.55 for c in text]
-    gap = (s1 - s0 - sum(wide)) / (len(text) - 1)
-    s = s0
-    for c, one in zip(text, wide, strict=True):
-        if c != " ":
-            letters.write(w, c, tall, s + one / 2, z, mat, out, **font)
-        s += one + gap
 
 
 def column(site, s, d, r, h0, h1):
@@ -294,10 +292,11 @@ def standing(site, s, line, foot, thick=0.42):
         w = face(site, (s_, a[1]), (s_, a[0])) if way < 0 else face(site, (s_, b[1]), (s_, b[0]))
         flip = (lambda d: DEEP - d) if way < 0 else (lambda d: d)
         g = gable([(d, z(h)) for d, h in line], z(foot))
-        w.sheet(Polygon([(flip(d), h) for d, h in g.exterior.coords[:-1]]), "wall")
+        shape = Polygon([(flip(d), h) for d, h in g.exterior.coords[:-1]])
+        w.sheet(shape, "wall")
         cap = LineString([(flip(d), z(h) - 0.08) for d, h in line]).buffer(0.08, cap_style="flat",
                                                                     join_style="mitre")
-        w.raised(cap, "trim", 0.07)
+        w.raised(cap.intersection(shape), "trim", 0.07)
     for a, d in ((s + thick / 2, DEEP), (s - thick / 2, line[0][0])):  # its two ends
         b = 2 * s - a
         w = face(site, (a, d), (b, d))
@@ -355,7 +354,8 @@ def body(site):
             outline = [(on(d), h) for d, h in g.exterior.coords[:-1]]
             w.skin(outline, [*holes, light], depth=0.18)
             cap = LineString([(on(d), z(h) - 0.1) for d, h in END[1:-1]])
-            w.raised(cap.buffer(0.1, cap_style="flat", join_style="mitre"), "trim", 0.08)
+            cap = cap.buffer(0.1, cap_style="flat", join_style="mitre")
+            w.raised(cap.intersection(Polygon(outline)), "trim", 0.08)
             for s0, s1 in ((on(0), on(7.6)), (on(16.6), on(DEEP))):
                 w.slab(min(s0, s1), max(s0, s1), z(9.3), z(9.55), 0.12, "trim")
                 w.slab(min(s0, s1), max(s0, s1), z(9.75), z(10.05), 0.3, "trim")
@@ -462,7 +462,7 @@ def low_rooms(site):
                 back.sheet(Polygon([(w.len - s, z(h)) for s, h in line]), "wall", 0.35)
                 cap = LineString([(s, z(h) - 0.08) for s, h in line[1:-1]]).buffer(
                     0.08, cap_style="flat", join_style="mitre")
-                w.raised(cap, "trim", 0.06, -0.4)
+                w.raised(cap.intersection(Polygon(shape)), "trim", 0.06, -0.35)
             else:
                 n = 2
                 holes = [sash(w, w.len * (k + 0.5) / n, 0.6, z(-1.0), z(0.5), (4, 4), "bronze")
@@ -564,40 +564,6 @@ def tower(site):
                   (0.05, z(23.4)), (0.0, z(24.1))], IRON, 8, a0)  # fmt: skip
 
 
-def cannas(m, c, z, r=0.75, n=16):
-    """Tall dark-leaved cannas with red heads."""
-    for k in range(n):
-        a, q = k * 2.4, r * math.sqrt((k + 0.4) / n)
-        x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a)
-        high = 1.15 + 0.25 * math.sin(k * 1.9)
-        for i in range(4):
-            t = a + 1.7 * i
-            u = (math.cos(t), math.sin(t))
-            h0 = z + high * (0.15 + 0.18 * i)
-            foot, tip = (x, y, h0), (x + u[0] * 0.34, y + u[1] * 0.34, h0 + 0.42)
-            e0, e1 = ((x + u[0] * 0.18 - u[1] * e, y + u[1] * 0.18 + u[0] * e, h0 + 0.24)
-                    for e in (0.09, -0.09))  # fmt: skip
-            m.poly([foot, e1, tip, e0], CANNA)
-            m.poly([foot, e0, tip, e1], CANNA)
-        if k % 2:
-            m.box((x, y), (1, 0), (0.05, 0.05), z + high, z + high + 0.2, RED)
-
-
-def in_bloom(m, ring, z, step=0.42):
-    """A bed full of low red and white flowers."""
-    g = Polygon(ring)
-    inner = g.buffer(-0.22)
-    x0, y0, x1, y1 = g.bounds
-    spots = []
-    for i in range(int((x1 - x0) / step) + 1):
-        for j in range(int((y1 - y0) / step) + 1):
-            q = (x0 + step * (i + 0.5 * (j % 2)), y0 + step * j)
-            if inner.contains(Point(q)):
-                spots.append(q)
-    garden.bed(m, ring, z, 0.05)
-    garden.flowers(m, spots, z, [RED, RED, BLOOM], 0.15)
-
-
 def forecourt(site, p):
     """The plaza: a walk of smooth red-pink slabs, two wide, between light ones; two beds in bloom;
     the walk under the bridge; the flag at the left on its rough stone."""
@@ -615,9 +581,9 @@ def forecourt(site, p):
         joint(MID - 1.55, MID + 1.55, -12.9 + 1.42 * k - 0.012, -12.9 + 1.42 * k + 0.012)
     laid(m, p, site.rect(-6.6, -5.1, -12.5, 22.0), PAVED)
     for s0, s1, d0, d1 in beds:
-        in_bloom(m, site.rect(s0, s1, d0, d1), p.z)
+        garden.in_bloom(m, site.rect(s0, s1, d0, d1), p.z)
         c = site.at((s0 + s1) / 2, -8.9)
-        cannas(m, c, p.z(*c))
+        garden.cannas(m, c, p.z(*c))
     way = [(9.4, -9.3), (4.0, -9.3), (4.0, -1.6), (9.2, -1.6)]
     with m.inferred():  # the height of the ramp
         ramp(site, p, way, 0.7, FLOOR)
