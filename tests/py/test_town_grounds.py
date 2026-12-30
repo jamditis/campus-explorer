@@ -63,7 +63,6 @@ class Grounds(unittest.TestCase):
             want = "asphalt" if (x, y) in drives else "grass"
             self.assertEqual(self.kind(x, y)[0], want, f"{x}, {y}")
 
-
     def test_the_curb_is_whole_where_a_crossings_paint_touches_it(self):
         """A sliver between the paint and the curb, too thin for the net, once left a hole."""
         from shapely.geometry import box
