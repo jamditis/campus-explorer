@@ -1,0 +1,3438 @@
+{
+ "s210_328": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "porches",
+   "windows",
+   "roof"
+  ],
+  "front": "n",
+  "wall": [
+   "fieldstone",
+   "#a39d90"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#6d5f50"
+   ]
+  },
+  "trim": "#ddd5c3",
+  "roof": "#5a4a46",
+  "door": "#4b3527",
+  "base": [
+   "fieldstone",
+   "#857e71"
+  ],
+  "pier": [
+   "fieldstone",
+   "#a39d90"
+  ],
+  "eaves": "rafters",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    16.5,
+    0,
+    11,
+    "hip",
+    6.6,
+    0.92
+   ],
+   [
+    16.5,
+    20.5,
+    0.5,
+    12.5,
+    "ridge_x",
+    4.0,
+    0.16
+   ],
+   [
+    20.5,
+    26.5,
+    0.5,
+    6.5,
+    "ridge_x",
+    3.9,
+    0.3
+   ],
+   [
+    20.5,
+    23,
+    6.5,
+    12,
+    "flat",
+    3.95,
+    0
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.62,
+    "wide": 3.2,
+    "high": 1.5,
+    "back": 1.1,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "right",
+    "at": 0.68,
+    "wide": 2.6,
+    "high": 1.4,
+    "back": 1.1,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "left",
+    "at": 0.35,
+    "wide": 2.6,
+    "high": 1.4,
+    "back": 1.1,
+    "roof": "gable",
+    "windows": 2
+   }
+  ],
+  "chimneys": [
+   [
+    9.5,
+    2.0,
+    12.8
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "triple"
+     ],
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.8,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "pair"
+     ],
+     [
+      0.55,
+      "pair"
+     ],
+     [
+      0.86,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.6,
+      "pair"
+     ],
+     [
+      0.82,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.6,
+      "pair"
+     ],
+     [
+      0.82,
+      "pair"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.12,
+      "pair"
+     ],
+     [
+      0.28,
+      "pair"
+     ],
+     [
+      0.6,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.12,
+      "pair"
+     ],
+     [
+      0.3,
+      "sash"
+     ],
+     [
+      0.45,
+      "pair"
+     ]
+    ]
+   },
+   "back": {
+    "1": 3,
+    "2": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 12.5,
+    "deep": 2.5,
+    "roof": "hip",
+    "posts": "pier",
+    "rail": "wall"
+   }
+  ]
+ },
+ "s290_327": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "porches",
+   "windows",
+   "roof"
+  ],
+  "front": "n",
+  "wall": [
+   "shingles",
+   "#8f8470"
+  ],
+  "trim": "#e6e0d0",
+  "roof": "#5e6166",
+  "door": "#3b2d24",
+  "base": [
+   "brownstone",
+   "#7d5a4a"
+  ],
+  "panes": [
+   3,
+   3,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    4.2,
+    13,
+    0,
+    10,
+    "ridge_y",
+    6.2,
+    0.86
+   ],
+   [
+    2.9,
+    9,
+    0.4,
+    5.4,
+    "ridge_x",
+    6.2,
+    1.25
+   ],
+   [
+    13,
+    15.2,
+    0,
+    9,
+    "flat",
+    5.9,
+    0
+   ],
+   [
+    15.2,
+    17.5,
+    4,
+    9,
+    "hip",
+    3.3,
+    0.6
+   ]
+  ],
+  "dormers": [],
+  "chimneys": [
+   [
+    9.4,
+    7.4,
+    11.2
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.33,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.72,
+      "triple"
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "pair"
+     ],
+     [
+      0.72,
+      "triple"
+     ]
+    ],
+    "attic": [
+     [
+      0.72,
+      "arch",
+      {
+       "w": 0.8,
+       "h": 1.2,
+       "sill": 0.6
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": 3,
+    "2": 3,
+    "attic": [
+     [
+      0.65,
+      "pair"
+     ]
+    ]
+   },
+   "right": {
+    "1": 3,
+    "2": 3,
+    "attic": [
+     [
+      0.35,
+      "pair"
+     ]
+    ]
+   },
+   "back": {
+    "1": 3,
+    "2": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "deep": 2.9,
+    "wide": 10,
+    "roof": "hip",
+    "posts": "round",
+    "height": 3.35
+   }
+  ]
+ },
+ "s318_327": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "porches",
+   "windows",
+   "shutters"
+  ],
+  "front": "n",
+  "wall": [
+   "siding",
+   "#dcd2ae"
+  ],
+  "trim": "#f0ede2",
+  "roof": "#8d817e",
+  "door": "#5a2a26",
+  "shutters": "#4a3f38",
+  "base": [
+   "fieldstone",
+   "#8d867b"
+  ],
+  "base_high": 0.75,
+  "returns": true,
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "chimneys": [
+   [
+    6.5,
+    0.2,
+    10.4
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.3
+      }
+     ],
+     [
+      0.8,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.5,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.35,
+      "small"
+     ],
+     [
+      0.65,
+      "small"
+     ]
+    ]
+   },
+   "right": {
+    "1": 3,
+    "2": 3,
+    "attic": [
+     [
+      0.35,
+      "small"
+     ],
+     [
+      0.65,
+      "small"
+     ]
+    ]
+   },
+   "back": {
+    "1": 3,
+    "2": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5,
+    "hood": true,
+    "roof": "gable"
+   }
+  ]
+ },
+ "s304_328": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "porches",
+   "windows",
+   "shutters",
+   "dormers"
+  ],
+  "front": "n",
+  "wall": [
+   "siding",
+   "#e3e1d9"
+  ],
+  "trim": "#f1f0ea",
+  "roof": "#4a4f54",
+  "door": "#26323f",
+  "shutters": "#33444f",
+  "base": [
+   "fieldstone",
+   "#8d867b"
+  ],
+  "base_high": 0.75,
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    11,
+    0,
+    10.5,
+    "gambrel_x",
+    3.75,
+    1.05
+   ]
+  ],
+  "chimneys": [
+   [
+    0.15,
+    5.25,
+    10.5
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 8.6,
+    "high": 2.35,
+    "back": 0.75,
+    "roof": "shed",
+    "windows": 3
+   },
+   {
+    "side": "back",
+    "at": 0.5,
+    "wide": 8.6,
+    "high": 2.35,
+    "back": 0.75,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.3
+      }
+     ],
+     [
+      0.8,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.78,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.25,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.35,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.75,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.35,
+       "sill": 0.75
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.3,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.35,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.35,
+       "sill": 0.75
+      }
+     ]
+    ]
+   },
+   "back": {
+    "1": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5,
+    "hood": true,
+    "roof": "gable"
+   }
+  ]
+ },
+ "s273_329": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "porches",
+   "windows"
+  ],
+  "front": "n",
+  "wall": [
+   "siding",
+   "#b9c0c0"
+  ],
+  "trim": "#efeee8",
+  "roof": "#56504f",
+  "door": "#5a2a26",
+  "base": [
+   "brick",
+   "#87584a"
+  ],
+  "window": "sash",
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "returns": true,
+  "parts": [
+   [
+    4.7,
+    15,
+    2.5,
+    10.5,
+    "ridge_x",
+    5.8,
+    0.56
+   ],
+   [
+    0,
+    4.7,
+    3,
+    8.6,
+    "ridge_x",
+    5.5,
+    0.5
+   ],
+   [
+    8,
+    13.5,
+    0,
+    2.5,
+    "flat",
+    3.6,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    9,
+    6.5,
+    9.4
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.42,
+      "tall"
+     ],
+     [
+      0.62,
+      "tall"
+     ],
+     [
+      0.87,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.62,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.63,
+      "vent"
+     ]
+    ]
+   },
+   "left": {
+    "1": 4,
+    "2": 4
+   },
+   "right": {
+    "1": 4,
+    "2": 4
+   },
+   "back": {
+    "1": [
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.7,
+      "door"
+     ]
+    ],
+    "2": 2
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.63,
+    "wide": 7.4,
+    "deep": 1.9,
+    "roof": "shed",
+    "posts": "turned"
+   }
+  ]
+ },
+ "s251_330": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "door",
+   "trim"
+  ],
+  "name": "Lyons/Schuyler House",
+  "front": "n",
+  "wall": [
+   "siding",
+   "#eae8e0"
+  ],
+  "trim": "#f2f0ea",
+  "roof": "#7d7a78",
+  "door": "#2c3033",
+  "shutters": "#24282b",
+  "base": [
+   "brick",
+   "#7d5244"
+  ],
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "parts": [
+   [
+    5,
+    15,
+    0,
+    8,
+    "ridge_y",
+    5.85,
+    0.5
+   ],
+   [
+    5,
+    15.25,
+    6.1,
+    14.9,
+    "ridge_x",
+    5.85,
+    0.6
+   ],
+   [
+    1,
+    5,
+    2.5,
+    12,
+    "flat",
+    6.2,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    9.7,
+    13.7,
+    8.6
+   ],
+   [
+    10.5,
+    13.7,
+    8.6
+   ],
+   [
+    1.6,
+    9.3,
+    8.2
+   ],
+   [
+    1.6,
+    10.1,
+    8.2
+   ],
+   [
+    9.65,
+    0.9,
+    9.2
+   ],
+   [
+    10.35,
+    0.9,
+    9.2
+   ],
+   [
+    9.65,
+    6,
+    9.5
+   ],
+   [
+    10.35,
+    6,
+    9.5
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.09,
+      "sash"
+     ],
+     [
+      0.24,
+      "door"
+     ],
+     [
+      0.33,
+      "sash",
+      {
+       "w": 0.7
+      }
+     ],
+     [
+      0.54,
+      "sash"
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.09,
+      "sash"
+     ],
+     [
+      0.26,
+      "sash"
+     ],
+     [
+      0.54,
+      "sash"
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.7,
+      "arch",
+      {
+       "w": 0.7,
+       "h": 1.25,
+       "sill": 0.55
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.09,
+      "sash",
+      {
+       "w": 1.2
+      }
+     ],
+     [
+      0.58,
+      "sash"
+     ],
+     [
+      0.82,
+      "french"
+     ]
+    ],
+    "2": [
+     [
+      0.09,
+      "sash",
+      {
+       "w": 1.2
+      }
+     ],
+     [
+      0.58,
+      "sash"
+     ],
+     [
+      0.82,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 3,
+    "2": 3
+   },
+   "back": {
+    "1": 3,
+    "2": 4
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.24,
+    "deep": 1.1
+   },
+   {
+    "kind": "open",
+    "side": "right",
+    "at": 0.84,
+    "wide": 4.2,
+    "deep": 2.7,
+    "height": 3.4,
+    "roof": "flat",
+    "posts": "round",
+    "rail": false
+   }
+  ]
+ },
+ "s173_333": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "door",
+   "trim",
+   "windows"
+  ],
+  "front": "n",
+  "wall": [
+   "siding",
+   "#e8e5da"
+  ],
+  "trim": "#f1efe8",
+  "roof": "#8f7f74",
+  "door": "#e9e6dc",
+  "base": [
+   "brick",
+   "#8c5a48"
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    17,
+    0,
+    10,
+    "gambrel_x",
+    5.5,
+    0.8
+   ],
+   [
+    0.8,
+    6,
+    9,
+    13,
+    "ridge_y",
+    5.3,
+    0.75
+   ]
+  ],
+  "dormers": [],
+  "chimneys": [
+   [
+    8,
+    5.8,
+    10.6
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "pair"
+     ],
+     [
+      0.42,
+      "triple"
+     ],
+     [
+      0.76,
+      "small",
+      {
+       "w": 0.4,
+       "h": 1.7,
+       "sill": 0.25
+      }
+     ],
+     [
+      0.85,
+      "door",
+      {
+       "light": 0.75
+      }
+     ],
+     [
+      0.94,
+      "small",
+      {
+       "w": 0.4,
+       "h": 1.7,
+       "sill": 0.25
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.62,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.62,
+      "pair",
+      {
+       "sill": 0.8
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": 4,
+    "2": 4
+   },
+   "right": {
+    "1": 4,
+    "2": 4
+   },
+   "back": {
+    "1": 3,
+    "2": 3,
+    "attic": [
+     [
+      0.38,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.85,
+    "wide": 2.8,
+    "deep": 1.6
+   }
+  ]
+ },
+ "s188_331": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "porches",
+   "windows",
+   "wall",
+   "roof"
+  ],
+  "front": "n",
+  "wall": [
+   "shingles",
+   "#80705c"
+  ],
+  "trim": "#e3dccb",
+  "roof": "#505459",
+  "door": "#4b3527",
+  "base": [
+   "fieldstone",
+   "#8a8276"
+  ],
+  "pier": [
+   "fieldstone",
+   "#8a8276"
+  ],
+  "eaves": "rafters",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    16.5,
+    0,
+    11,
+    "hip",
+    6.3,
+    0.87
+   ]
+  ],
+  "chimneys": [
+   [
+    11,
+    3.6,
+    12.0
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 2.8,
+    "high": 1.4,
+    "back": 1.0,
+    "roof": "shed",
+    "windows": 2
+   },
+   {
+    "side": "left",
+    "at": 0.55,
+    "wide": 3.2,
+    "high": 1.7,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 2
+   },
+   {
+    "side": "right",
+    "at": 0.5,
+    "wide": 2.6,
+    "high": 1.7,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 2
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.24,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.68,
+      "triple"
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "pair"
+     ],
+     [
+      0.78,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": 4,
+    "2": 4
+   },
+   "right": {
+    "1": 4,
+    "2": 4
+   },
+   "back": {
+    "1": 3,
+    "2": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 10.4,
+    "deep": 2.5,
+    "roof": "hip",
+    "posts": "pier",
+    "rail": "wall"
+   }
+  ]
+ },
+ "s279_373": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#e4e0d2"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#9c6a55"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#887d7a",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    14.5,
+    0,
+    13.5,
+    "ridge_y",
+    6.87,
+    0.48
+   ],
+   [
+    0,
+    2.5,
+    6,
+    13,
+    "flat",
+    6.6,
+    0
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.14,
+      "picture"
+     ],
+     [
+      0.42,
+      "door"
+     ],
+     [
+      0.51,
+      "door"
+     ],
+     [
+      0.675,
+      "garage"
+     ],
+     [
+      0.885,
+      "garage"
+     ]
+    ],
+    "2": [
+     [
+      0.14,
+      "picture"
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.7,
+      "pair"
+     ],
+     [
+      0.89,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#5a2a26",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.465,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    6.5,
+    8,
+    10.3
+   ]
+  ]
+ },
+ "s264_376": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#b9c1c2"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#8f5c4b"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#6b5a55",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    16,
+    0.2,
+    9.5,
+    "ridge_x",
+    6.7,
+    0.52
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.16,
+      "door"
+     ],
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.72,
+      "wide_garage"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.72,
+      "flanked"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#26323f",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.23,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    10.75,
+    1.5,
+    9.4
+   ]
+  ]
+ },
+ "s272_396": {
+  "unverified": true,
+  "front": "w",
+  "wall": [
+   "siding",
+   "#d9cfb6"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#94604e"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#60595a",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    8.5,
+    22,
+    0,
+    8.9,
+    "ridge_x",
+    6.6,
+    0.4
+   ],
+   [
+    4,
+    8.5,
+    0,
+    9,
+    "ridge_x",
+    4,
+    0.26
+   ],
+   [
+    0,
+    4,
+    0.5,
+    8.5,
+    "flat",
+    2.9,
+    0
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.13,
+      "door"
+     ],
+     [
+      0.28,
+      "door"
+     ],
+     [
+      0.7,
+      "wide_garage"
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "pair"
+     ],
+     [
+      0.7,
+      "flanked"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#3b2d24",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.2,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    10.5,
+    5.5,
+    9.2
+   ]
+  ]
+ },
+ "s273_412": {
+  "unverified": true,
+  "front": "w",
+  "wall": [
+   "siding",
+   "#e3e1d9"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#a27a62"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#929296",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    18.5,
+    2.5,
+    11.5,
+    "hip",
+    6.67,
+    0.39
+   ],
+   [
+    8,
+    17.5,
+    0,
+    2.5,
+    "flat",
+    3.25,
+    0
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.26,
+      "wide_garage",
+      {
+       "w": 4.2
+      }
+     ],
+     [
+      0.56,
+      "door"
+     ],
+     [
+      0.68,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "flanked"
+     ],
+     [
+      0.58,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#e8e6df",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.62,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    16.7,
+    4,
+    8.2
+   ]
+  ]
+ },
+ "s225_426": {
+  "unverified": true,
+  "front": "e",
+  "wall": [
+   "siding",
+   "#cdd2cf"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#9a6652"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#615b5a",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    16.5,
+    0,
+    12,
+    "ridge_x",
+    7.16,
+    0.35
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "garage"
+     ],
+     [
+      0.3,
+      "picture"
+     ],
+     [
+      0.46,
+      "door"
+     ],
+     [
+      0.54,
+      "door"
+     ],
+     [
+      0.7,
+      "picture"
+     ],
+     [
+      0.9,
+      "garage"
+     ]
+    ],
+    "2": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.3,
+      "pair"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.7,
+      "pair"
+     ],
+     [
+      0.9,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#2f4236",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "shutters": "#33403a",
+  "chimneys": []
+ },
+ "s277_427": {
+  "unverified": true,
+  "front": "w",
+  "wall": [
+   "siding",
+   "#dcd3b8"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#8f5c4b"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#878587",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    14.5,
+    0,
+    12,
+    "ridge_y",
+    6.7,
+    0.32
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.16,
+      "garage"
+     ],
+     [
+      0.42,
+      "door"
+     ],
+     [
+      0.53,
+      "door"
+     ],
+     [
+      0.8,
+      "picture"
+     ]
+    ],
+    "2": [
+     [
+      0.17,
+      "sash"
+     ],
+     [
+      0.47,
+      "small"
+     ],
+     [
+      0.78,
+      "flanked"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#5a2a26",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.475,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    12.2,
+    10.5,
+    8.9
+   ]
+  ]
+ },
+ "s272_446": {
+  "unverified": true,
+  "front": "sw",
+  "wall": [
+   "siding",
+   "#8f9ca6"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#96604e"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#6f6e6e",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    15.5,
+    0,
+    10,
+    "ridge_x",
+    6.87,
+    0.4
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "garage"
+     ],
+     [
+      0.3,
+      "picture"
+     ],
+     [
+      0.46,
+      "door"
+     ],
+     [
+      0.54,
+      "door"
+     ],
+     [
+      0.7,
+      "picture"
+     ],
+     [
+      0.9,
+      "garage"
+     ]
+    ],
+    "2": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.3,
+      "flanked"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.7,
+      "flanked"
+     ],
+     [
+      0.9,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#e8e6df",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": []
+ },
+ "s227_448": {
+  "unverified": true,
+  "front": "e",
+  "wall": [
+   "siding",
+   "#e2ddcd"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#a27a62"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#636164",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0.5,
+    15.5,
+    1,
+    12.5,
+    "ridge_x",
+    7.4,
+    0.32
+   ],
+   [
+    15.5,
+    18,
+    4,
+    12.5,
+    "ridge_x",
+    7.4,
+    0.32
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.09,
+      "sash"
+     ],
+     [
+      0.26,
+      "picture"
+     ],
+     [
+      0.45,
+      "door"
+     ],
+     [
+      0.53,
+      "door"
+     ],
+     [
+      0.72,
+      "garage"
+     ],
+     [
+      0.9,
+      "garage"
+     ]
+    ],
+    "2": [
+     [
+      0.09,
+      "sash"
+     ],
+     [
+      0.26,
+      "flanked"
+     ],
+     [
+      0.49,
+      "small"
+     ],
+     [
+      0.72,
+      "pair"
+     ],
+     [
+      0.9,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#3b2d24",
+  "shutters": "#5a4a3c",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.49,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": []
+ },
+ "s256_463": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#d4d6d3"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#8f5c4b"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#40464d",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    14.5,
+    0,
+    10,
+    "ridge_x",
+    7.17,
+    0.38
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.14,
+      "door"
+     ],
+     [
+      0.28,
+      "door"
+     ],
+     [
+      0.7,
+      "wide_garage"
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "pair"
+     ],
+     [
+      0.7,
+      "flanked"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#26323f",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.21,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    4.75,
+    2.75,
+    9.6
+   ]
+  ]
+ },
+ "s239_467": {
+  "unverified": true,
+  "front": "se",
+  "wall": [
+   "siding",
+   "#e6e3d9"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#9c6a55"
+   ]
+  },
+  "trim": "#eeece5",
+  "roof": "#a2a1a5",
+  "garage": "#e6e3da",
+  "base": [
+   "concrete",
+   "#a19c92"
+  ],
+  "base_high": 0.2,
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    16.5,
+    0,
+    11.5,
+    "ridge_x",
+    7.2,
+    0.36
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "garage"
+     ],
+     [
+      0.28,
+      "garage"
+     ],
+     [
+      0.46,
+      "door"
+     ],
+     [
+      0.54,
+      "door"
+     ],
+     [
+      0.78,
+      "picture"
+     ]
+    ],
+    "2": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.3,
+      "pair"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.78,
+      "flanked"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "right": {
+    "1": 2,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "glass"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 4
+   }
+  },
+  "door": "#5a2a26",
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.5,
+    "wide": 2.4,
+    "deep": 1.2
+   }
+  ],
+  "chimneys": [
+   [
+    12,
+    3,
+    9.8
+   ]
+  ]
+ },
+ "s300_383": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#d6cfbd"
+  ],
+  "walls": {
+   "1": [
+    "brick",
+    "#8f6250"
+   ]
+  },
+  "trim": "#ebe6da",
+  "roof": "#615c5e",
+  "door": "#3b2d24",
+  "base": [
+   "concrete",
+   "#9b978e"
+  ],
+  "base_high": 0.35,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    5.5,
+    20.5,
+    4,
+    15,
+    "hip",
+    7.0,
+    0.3
+   ],
+   [
+    20.5,
+    25.5,
+    0,
+    15,
+    "flat",
+    4.12,
+    0
+   ],
+   [
+    10.5,
+    20.5,
+    0,
+    4,
+    "flat",
+    4.12,
+    0
+   ],
+   [
+    0,
+    5.5,
+    4,
+    14,
+    "flat",
+    4.07,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    10.75,
+    6,
+    9.4
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "triple"
+     ],
+     [
+      0.33,
+      "triple"
+     ],
+     [
+      0.52,
+      "double",
+      {
+       "light": 0.7
+      }
+     ],
+     [
+      0.72,
+      "triple"
+     ],
+     [
+      0.9,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.38,
+      "sash"
+     ],
+     [
+      0.53,
+      "sash"
+     ],
+     [
+      0.7,
+      "sash"
+     ],
+     [
+      0.87,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 5,
+    "2": 4
+   },
+   "right": {
+    "1": 5,
+    "2": 4
+   },
+   "back": {
+    "1": 3,
+    "2": 3
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.52,
+    "wide": 2.4,
+    "deep": 1.4,
+    "hood": true,
+    "roof": "gable"
+   }
+  ]
+ },
+ "s318_378": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "siding",
+   "#d9ceaa"
+  ],
+  "walls": {
+   "2+": [
+    "shingles",
+    "#b7a987"
+   ],
+   "gable": [
+    "shingles",
+    "#b7a987"
+   ]
+  },
+  "trim": "#efeadd",
+  "roof": "#6a5e5e",
+  "door": "#4b3527",
+  "base": [
+   "block",
+   "#9d988e"
+  ],
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    0,
+    14,
+    1.5,
+    13.5,
+    "ridge_y",
+    6.45,
+    0.56
+   ],
+   [
+    7.5,
+    12.5,
+    0,
+    1.5,
+    "flat",
+    6.2,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    3,
+    4.25,
+    11.2
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.54,
+    "wide": 4.2,
+    "high": 1.5,
+    "back": 1.1,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.47,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.57,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.83,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.52,
+      "door",
+      {
+       "light": 0.6
+      }
+     ],
+     [
+      0.83,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": 4,
+    "2": 4,
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
+   },
+   "right": {
+    "1": 4,
+    "2": 4,
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
+   },
+   "back": {
+    "1": 4,
+    "2": 4
+   }
+  },
+  "porches": [
+   {
+    "kind": "two",
+    "at": 0.53,
+    "wide": 5.6,
+    "deep": 2.2,
+    "height": 5.95,
+    "roof": "flat",
+    "posts": "square"
+   }
+  ]
+ },
+ "s314_396": {
+  "unverified": true,
+  "wall": [
+   "block",
+   "#b4afa4"
+  ],
+  "roof": "#3c4148",
+  "trim": "#e2dfd6",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage"
+     ],
+     [
+      0.75,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "front": "s",
+  "chimneys": []
+ },
+ "s230_387": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "door",
+   "trim",
+   "base"
+  ],
+  "name": "Edmund H. Davey House",
+  "front": "s",
+  "wall": [
+   "siding",
+   "#eceae2"
+  ],
+  "trim": "#f1efe8",
+  "roof": "#5d6267",
+  "door": "#3a2c25",
+  "shutters": "#2a302e",
+  "base": [
+   "brownstone",
+   "#7b5a4b"
+  ],
+  "base_high": 0.9,
+  "storeys": 2,
+  "eaves": "brackets",
+  "panes": [
+   2,
+   2,
+   2,
+   2
+  ],
+  "window": "arch",
+  "parts": [
+   [
+    7.2,
+    19.5,
+    3.5,
+    18,
+    "ridge_y",
+    8.6,
+    0.54
+   ],
+   [
+    12,
+    20.0,
+    8.3,
+    13.2,
+    "ridge_x",
+    8.6,
+    1.0
+   ],
+   [
+    1,
+    7.2,
+    3.6,
+    15,
+    "ridge_x",
+    6.4,
+    0.45
+   ]
+  ],
+  "chimneys": [
+   [
+    7.6,
+    10,
+    10.4
+   ],
+   [
+    13.3,
+    4.6,
+    13.2
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "arch",
+      {
+       "w": 0.85,
+       "h": 2.6,
+       "sill": 0.35,
+       "shutters": false
+      }
+     ],
+     [
+      0.2,
+      "arch",
+      {
+       "w": 0.85,
+       "h": 2.6,
+       "sill": 0.35,
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "h": 2.6,
+       "light": 0.45
+      }
+     ],
+     [
+      0.8,
+      "arch",
+      {
+       "w": 0.85,
+       "h": 2.6,
+       "sill": 0.35,
+       "shutters": false
+      }
+     ],
+     [
+      0.88,
+      "arch",
+      {
+       "w": 0.85,
+       "h": 2.6,
+       "sill": 0.35,
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.12,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 2.1,
+       "sill": 0.9,
+       "shutters": false
+      }
+     ],
+     [
+      0.2,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 2.1,
+       "sill": 0.9,
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 2.1,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.8,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 2.1,
+       "sill": 0.9,
+       "shutters": false
+      }
+     ],
+     [
+      0.88,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 2.1,
+       "sill": 0.9,
+       "shutters": false
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "arch",
+      {
+       "w": 0.65,
+       "h": 1.1,
+       "sill": 0.12
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.2,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ],
+     [
+      0.55,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ],
+     [
+      0.72,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "arch"
+     ],
+     [
+      0.48,
+      "arch"
+     ],
+     [
+      0.66,
+      "arch"
+     ],
+     [
+      0.84,
+      "arch"
+     ]
+    ],
+    "attic": [
+     [
+      0.66,
+      "arch"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.14,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ],
+     [
+      0.32,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ],
+     [
+      0.5,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ],
+     [
+      0.8,
+      "arch",
+      {
+       "h": 2.1
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.14,
+      "arch"
+     ],
+     [
+      0.32,
+      "arch"
+     ],
+     [
+      0.5,
+      "arch"
+     ],
+     [
+      0.8,
+      "arch"
+     ]
+    ],
+    "attic": [
+     [
+      0.34,
+      "arch"
+     ]
+    ]
+   },
+   "back": {
+    "1": 4,
+    "2": 4,
+    "attic": []
+   }
+  },
+  "bays": [
+   {
+    "side": "left",
+    "at": 0.72,
+    "wide": 3.0,
+    "deep": 0.8,
+    "floors": [
+     1
+    ],
+    "shape": "canted",
+    "roof": "hip"
+   }
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ]
+ },
+ "s191_386": {
+  "src": [
+   "Bloomfield Green nomination 1977"
+  ],
+  "unverified": [
+   "door",
+   "trim",
+   "base"
+  ],
+  "name": "Sheldon House",
+  "front": "s",
+  "wall": [
+   "siding",
+   "#e9e7df"
+  ],
+  "trim": "#f2f0e9",
+  "roof": "#8b898c",
+  "door": "#3a2c25",
+  "base": [
+   "brick",
+   "#87584a"
+  ],
+  "storeys": 2,
+  "eaves": "brackets",
+  "window": "tall",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "parts": [
+   [
+    2.5,
+    17.5,
+    4.8,
+    14,
+    "ridge_x",
+    8.3,
+    0.56
+   ],
+   [
+    2.5,
+    8,
+    4.0,
+    10,
+    "ridge_y",
+    8.3,
+    1.05
+   ],
+   [
+    3.5,
+    9,
+    14,
+    18,
+    "ridge_y",
+    8.3,
+    0.85
+   ],
+   [
+    9,
+    16.5,
+    14,
+    17,
+    "flat",
+    4.27,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    16.2,
+    9.4,
+    13.0
+   ],
+   [
+    6,
+    14,
+    12.4
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.8,
+    "wide": 2.0,
+    "high": 1.6,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "sash"
+     ],
+     [
+      0.26,
+      "sash"
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.68,
+      "tall"
+     ],
+     [
+      0.86,
+      "tall"
+     ]
+    ],
+    "2": [
+     [
+      0.183,
+      "tall"
+     ],
+     [
+      0.5,
+      "tall"
+     ],
+     [
+      0.68,
+      "tall"
+     ],
+     [
+      0.86,
+      "tall"
+     ]
+    ],
+    "attic": [
+     [
+      0.155,
+      "sash",
+      {
+       "w": 0.32,
+       "h": 0.8,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.183,
+      "arch",
+      {
+       "w": 0.55,
+       "h": 1.25,
+       "sill": 0.75
+      }
+     ],
+     [
+      0.211,
+      "sash",
+      {
+       "w": 0.32,
+       "h": 0.8,
+       "sill": 0.75
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": 4,
+    "2": 4,
+    "attic": 1
+   },
+   "right": {
+    "1": 4,
+    "2": 3,
+    "attic": 1
+   },
+   "back": {
+    "1": 3,
+    "2": 4
+   }
+  },
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.183,
+    "wide": 2.9,
+    "deep": 0.8,
+    "floors": [
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "tall"
+   }
+  ],
+  "porches": [
+   {
+    "kind": "enclosed",
+    "at": 0.12,
+    "wide": 5,
+    "deep": 3.6,
+    "height": 4.1,
+    "roof": "flat"
+   },
+   {
+    "kind": "open",
+    "at": 0.67,
+    "wide": 10.2,
+    "deep": 4.4,
+    "height": 4.1,
+    "roof": "flat",
+    "posts": "box"
+   }
+  ]
+ }
+}
