@@ -13,6 +13,7 @@ import churchgreen
 import cityhall
 import civic
 import collegehall
+import drives
 import esplanade
 import glenridge
 import grounds
@@ -60,8 +61,8 @@ GROUND = {
     **sixcorners.GROUND,
     **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
-    "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
-    "kerb": ("concrete", "kerb", "#b6b0a3"),  # pale stone (UNVERIFIED)
+    "pave": ("concrete", "walk_squares", "#b5aa99"),  # pale concrete on the campus's photographs
+    "kerb": ("concrete", "kerb", "#a79f91"),  # pale stone (UNVERIFIED)
 }
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
@@ -148,7 +149,11 @@ def redraw(p, d):
     d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
     d = sixcorners.redraw(broadstreet.redraw(parkavenue.redraw(d)), streetscape.CENTER)
-    return monument.paint(streetpark.redraw(d))
+    return drives.redraw(monument.paint(streetpark.redraw(d)))
+
+
+def forecourts():
+    return drives.forecourts()
 
 
 def grown(d):
@@ -175,6 +180,7 @@ def build(m, p, _rail_z):
     landmarks.build(m, p)
     station.build(m, p)
     glenridge.build(m, p)
+    drives.build(m, p)
     techcenter.build(m, p)
     westminster.build(m, p)
     collegehall.build(m, p)

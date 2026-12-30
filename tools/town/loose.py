@@ -16,8 +16,8 @@ STEP = (-1, 0, 1)
 NEAR = [(x, y, z) for x in STEP for y in STEP for z in STEP if (x, y, z) > (0, 0, 0)]
 
 
-FLAT = {"city_lawn", "drive_worn", "painted_street", "sidewalk", "kerb", "wire", "rail_tie",
-        "rail_steel", "track_ballast", "BF_shrub_mass"}  # fmt: skip
+FLAT = {"city_lawn", "drive_worn", "painted_street", "sidewalk", "walk_squares", "kerb", "wire",
+        "rail_tie", "rail_steel", "track_ballast", "BF_shrub_mass"}  # fmt: skip
 
 
 def cubes(pos, idx):

@@ -36,6 +36,7 @@ import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
+import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
@@ -1179,7 +1180,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;
-    const layered = isAsphalt && takesPaintLayers(m.name);
+    const layered = isAsphalt && takesPaintLayers(m.name), squares = WALK_NAMED.test(m.name); // squares: viewer/walk-math.js
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
       // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
@@ -1195,8 +1196,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
       if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}`)
-        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}
+        .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
           vec4 tpW = vec4(transformed, 1.0); vec3 tpN = objectNormal;
           #ifdef USE_INSTANCING
             tpW = instanceMatrix * tpW;
@@ -1214,7 +1215,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
-          ${roof ? ROOF_GLSL : ''}
+          ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
           ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
           {
@@ -1241,6 +1242,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             if (tpMacro > 0.5) t = mix(t, tpSample(p * 0.13 + 0.37, tpW, dx * 0.13, dy * 0.13).rgb, 0.35);
             t *= 2.7; // textures are normalised to a mid-grey mean (sRGB 160 ~ linear 0.37)`}
             diffuseColor.rgb *= mix(vec3(1.0), t, tpK * tpTile);
+            ${squares ? `diffuseColor.rgb *= 1.0 - ${(1 - WALK_KEEP).toFixed(2)} * walkJoint(vTpPos.xz, vWay, dFdx(vTpPos.xz), dFdy(vTpPos.xz));` : ''}
             {
               float l = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), desat = tpWarm.w;
               ${painted ? `
@@ -1287,7 +1289,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '');
     m.needsUpdate = true;
   }
 

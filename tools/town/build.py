@@ -30,10 +30,13 @@ import loose
 import mesh as mesh_math
 import outskirts
 import outward
+import paving
 import plants
 import props
 import shapely
 import sides
+import treebeds
+import verges
 from cuttings import deck_heights
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
@@ -68,6 +71,8 @@ class Plan:
         self.d, self.own = data, own  # own: the module of the place's own buildings
         if hasattr(own, "mend"):  # what the survey has wrong
             own.mend(data)
+        if hasattr(own, "streetscape"):
+            paving.apart(data["white"])
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
@@ -106,7 +111,7 @@ class Plan:
         return unary_union(all_)
 
 
-def lay(m, face, mat, z, up=None, net=None):
+def lay(m, face, mat, z, up=None, net=None, way=None):
     """A face of the net as triangles on its heights. Returns the point that gives its cell. `net`:
     a list that takes the triangles."""
     pts, idx, k = [], [], {}
@@ -119,7 +124,7 @@ def lay(m, face, mat, z, up=None, net=None):
                 pts.append((*q, z(*q)))
             f.append(k[q])
         idx.append(f)
-    m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
+    m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None, way=way)
     if net is not None:
         net += [[pts[i] for i in f] for f in idx]
     return pts[idx[0][0]] if idx else None
@@ -149,9 +154,9 @@ def areas(g):
                         if q.geom_type == "Polygon"])  # fmt: skip
 
 
-def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
-    """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest;
-    `square`: the side of the squares that get a file each."""
+def surfaces(p, hand=()):
+    """{kind: area} of the ground: the survey with what the place draws by hand in its stead, and in
+    a place with a streetscape the faults mended (paving.py)."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
         d = p.own.redraw(p, d)
@@ -164,6 +169,18 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     if hasattr(p.own, "green"):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
+    if hasattr(p.own, "streetscape"):
+        for line in paving.mend(p, d):
+            print(line)
+        if p.window.area > 1e6:
+            for name, at in paving.faults(d, p.d["white"]).items():
+                print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]))
+    return d
+
+
+def ground(m, p, d, holes, hidden, walks=None, square=0):
+    """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
+    the rest; `square`: the side of the squares that get a file each."""
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
@@ -194,13 +211,20 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
         side, whose, net = {}, {}, []
         plan = box(p.x0, p.y0, p.x1, p.y1)
+        runs = [r for r in verges.runs(lower) if r.length > 6]
+        tree = STRtree(runs)
         for f, name in faces_of(shapes, p.window.bounds, CELL, creases):
             if name == "hole":
                 continue
             if name is None:  # past the plan's edge a walk or a street goes on over the grass
                 name = "yard" if plan.contains(f.representative_point()) else "lawn"
+                if f.area < 2 and p.laid["pave"].distance(f) < 0.02:  # a gap in a walk is walk
+                    name = "pave"
             level = sunk if name in low else p.top
-            at = lay(m, f, look[name], level, p.up, net)
+            way = None
+            if name == "pave" and look[name][1] == "walk_squares" and runs:
+                way = dips.joints(f, runs, tree)
+            at = lay(m, f, look[name], level, p.up, net, way)
             for a, b in edges(f):
                 side[(a, b)] = name in low
                 if square and at and a != b:
@@ -391,7 +415,7 @@ def spare(p):
     return trial
 
 
-def front_walks(p, table, hand):
+def front_walks(p, table, hand, d):
     """The walks to the doors of all houses (frontwalks.py), and why a door has none. The houses are
     built once into a mesh that nobody keeps: the ground is laid before them, their doors are known
     after."""
@@ -400,12 +424,12 @@ def front_walks(p, table, hand):
     for q in hand:
         q.build(m, trial)
     enter(trial, m.houses)
-    paved = [p.shape(k) for k in ("pave", "yard", "lot")]
-    paved += [p.own.plaza(), byhand.shapes(hand, "plaza")]
+    paved = [d[k] for k in ("pave", "yard", "lot")]
     outlines = {b["id"]: footprint(b) for b in p.d["buildings"]}
     shut = {b["id"] for b in p.d["buildings"] if b.get("use") in ("garage", "shed")}
     homes = [h for h in trial.homes if h[0] not in shut]
-    return frontwalks.plan(homes, trial.fronts, outlines, paved, p.shape("road"), p.d["trees"])
+    road = unary_union([d[k] for k in ("road", "white", "yellow")])
+    return frontwalks.plan(homes, trial.fronts, outlines, paved, road, p.d["trees"])
 
 
 def uncovered(hand, p):
@@ -705,12 +729,14 @@ def main(folder, out, window=None):
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
-    walks = unary_union([w for _, w in front_walks(p, table, hand)[0]])
+    d = surfaces(p, hand)
+    walks = unary_union([w for _, w in front_walks(p, table, hand, d)[0]])
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
-    ground(m, p, holes, ends, hand, walks, where["square"])
+    ground(m, p, d, holes, ends, walks, where["square"])
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
     p.own.grown(p.d)  # trees whose kind somebody saw
+    print("trees in the paving:", treebeds.plant(m, p, holes))
     p.props = m.props = props.Props(p)
     p.props.ready(p.laid["road"], holes)
     n = mesh_math.Mesh.triangles(m)
@@ -732,6 +758,8 @@ def main(folder, out, window=None):
     astray = p.props.in_the_road()
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
+    for kind, x, y in p.props.in_the_paint():
+        print(f"lies in the paint of a crossing: {kind} at {x:.1f}, {y:.1f}")
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)

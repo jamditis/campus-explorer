@@ -48,13 +48,13 @@ class FrontWalks(unittest.TestCase):
         p.taken = own.OWN | set(byhand.owned(hand))
         p.d["buildings"] = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
                             for b in p.d["buildings"]]  # fmt: skip
-        walks, why = build.front_walks(p, table, hand)
+        d = build.surfaces(p, hand)
+        walks, why = build.front_walks(p, table, hand, d)
         self.assertGreater(len(walks), 500)
         self.assertLessEqual(set(why.values()), REASONS)
         blocked = [k for k, v in why.items() if v == "something in the way"]
         self.assertLess(len(blocked), 40, blocked)
-        paved = frontwalks.Near([p.shape(k) for k in ("pave", "yard", "lot")]
-                                + [own.plaza(), byhand.shapes(hand, "plaza")])  # fmt: skip
+        paved = frontwalks.Near([d[k] for k in ("pave", "yard", "lot")])
         loose = [name for name, g in walks if paved.at(g).is_empty]
         self.assertEqual(loose, [])
 

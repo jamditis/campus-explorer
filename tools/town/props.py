@@ -12,6 +12,7 @@ import math
 import zlib
 from pathlib import Path
 
+import dips
 import verges
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon
@@ -121,6 +122,13 @@ class Props:
         feet = [(*r[:3],) for r in self.rows if not r[0].startswith(ON_ROAD)]
         feet += [("tree", *t[:2]) for t in self.p.d["trees"]]
         return [q for q in feet if road.contains(Point(q[1], q[2]))]
+
+    def in_the_paint(self):
+        """[(kind, x, y)] of what lies or stands in the bars of a crossing."""
+        bars = [Polygon(r[0]) for r in self.p.d["white"]]
+        tree = STRtree([b for b in bars if 1.2 < b.area < 2.2])
+        return [r[:3] for r in self.rows
+                if len(tree.query(Point(r[1:3]), predicate="dwithin", distance=0.3))]  # fmt: skip
 
     def car(self, x, y, turn, *key, kind=None):
         kind = kind or pick(CARS, "car", *key)
@@ -597,37 +605,25 @@ class Streets:
     def plates(self, m, mat):
         """The red plates with domes for the feet at both ends of every marked crossing: where the
         paint of the crossing faces a walk."""
-        done, net = [], getattr(self.p, "net", None)
+        n, net, dip = 0, getattr(self.p, "net", None), getattr(self.p, "dip", None)
 
         def top(x, y):  # the ground as drawn, else as it was measured
             z = getattr(self.p, "top", self.p.z)(x, y)
             return (net and net.z(x, y, z)) or z
 
-        for ring in self.p.d["white"]:
-            bar = Polygon(ring[0])
-            if not 1.3 < bar.area < 1.6:
-                continue
-            c, u = bar.centroid, thin(bar)
-            for d in (u, (-u[0], -u[1])):
-                past = LineString([(c.x, c.y), (c.x + d[0] * 3.4, c.y + d[1] * 3.4)])
-                past = past.difference(self.x.road)
-                if past.is_empty:
-                    continue
-                for back in range(12):  # behind the curb, which may run aslant
-                    s = c.distance(past) + 0.17 + back * 0.1
-                    q = (c.x + d[0] * s, c.y + d[1] * s)
-                    four = [
-                        (q[0] + d[0] * a - d[1] * b, q[1] + d[1] * a + d[0] * b)
-                        for a, b in ((0, -0.75), (0.6, -0.75), (0.6, 0.75), (0, 0.75))
-                    ]
-                    if any(math.dist(q, e) < 1.6 for e in done):
-                        break
-                    if all(self.paved(e) for e in four):
-                        for bit in bits(four, 2, 5):  # it follows the slope down to the roadway
-                            m.poly([(*e, top(*e) + 0.012) for e in bit], mat)
-                        done.append(q)
-                        break
-        return len(done)
+        for c, u, half in dip.ends if dip else dips.crossings(self.p.d["white"], self.x.road, thin):
+            for back in range(8):  # behind the stone of the curb, which may run aslant
+                off = 0.17 + back * 0.1
+                four = [
+                    (c[0] + u[0] * s + u[1] * v, c[1] + u[1] * s - u[0] * v)
+                    for v, s in ((off, half), (off + 0.6, half), (off + 0.6, -half), (off, -half))
+                ]
+                if all(self.paved(e) for e in four):
+                    for bit in bits(four, 2, 5):  # it follows the slope down to the roadway
+                        m.poly([(*e, top(*e) + 0.012) for e in bit][::-1], mat)
+                    n += 1
+                    break
+        return n
 
     def shops(self):
         """Pay stations (the township took the meters away in 2019), bins, planters, benches and
@@ -720,11 +716,15 @@ class Streets:
                 if self.beside(q):
                     n += self.x.put("sign_speed", *q, t + math.pi, 0.3)
             for s in along(c, 75.0, 5.0, 4.0):  # the drains of the street lie at its edge
-                q, t = c.at(s)
-                q = nearest_points(edge, Point(q))[0]  # the run of the curb is a simplified line
-                q = q.x - math.sin(t) * 0.34, q.y + math.cos(t) * 0.34
-                if not self.drive(c, s, 1):
-                    n += self.x.put("hatch_storm", *q, t + math.pi / 2, 0.0, lie=1.2, always=True)
+                for k in (s, s + 3, s - 3, s + 6):  # before no drive and in no paint of a crossing
+                    q, t = c.at(k)
+                    q = nearest_points(edge, Point(q))[0]  # the run is a simplified line
+                    q = q.x - math.sin(t) * 0.34, q.y + math.cos(t) * 0.34
+                    marks = len(self.bars.query(Point(q), predicate="dwithin", distance=1.2))
+                    if not marks and not self.drive(c, k, 1):
+                        lies = {"lie": 1.2, "always": True}
+                        n += self.x.put("hatch_storm", *q, t + math.pi / 2, 0.0, **lies)
+                        break
         lights = [Point(q) for q in self.p.d["signals"]]
         for q in self.corners:  # a crossing that no signal guards
             if any(k.distance(q) < 30 for k in lights):
@@ -747,8 +747,12 @@ class Streets:
                         "sign_one_way", *at, way - math.pi / 2, 0.3
                     )
             for k in range(int(line.length // 70)):
-                q = line.interpolate(35 + 70 * k + 12 * dice("hole", i, k))
-                d = 0.9 if k % 2 else -1.1
+                for more in (0, 4, -4):  # in no paint of a crossing
+                    q = line.interpolate(35 + 70 * k + 12 * dice("hole", i, k) + more)
+                    d = 0.9 if k % 2 else -1.1
+                    at = Point(q.x + d, q.y + d)
+                    if not len(self.bars.query(at, predicate="dwithin", distance=0.8)):
+                        break
                 if self.x.road.contains(Point(q.x + d, q.y + d).buffer(0.6)):
                     n += self.x.put(
                         "manhole", q.x + d, q.y + d, dice(i, k) * 6, lie=1.0, always=True
