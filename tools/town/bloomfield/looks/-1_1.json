@@ -1366,19 +1366,22 @@
    "south": {
     "front": "e",
     "wall": [
-     "limestone",
-     "#efe6d4"
+     "concrete",
+     "#cfc8b9"
     ],
     "base": [
      "concrete",
-     "#c9c2b3"
+     "#c3bcad"
     ],
-    "trim": "#a89f92",
+    "trim": "#d2ccbe",
     "frame": "#e8e6df",
     "heads": "none",
     "sill": "#a39988",
     "levels": [
-     0
+     0,
+     4.3,
+     8.8,
+     13.3
     ],
     "panes": [
      1,
@@ -1386,7 +1389,7 @@
      1,
      1
     ],
-    "parapet": 0.4,
+    "parapet": 1.7,
     "roof": "#2f343b",
     "cornices": [
      {
@@ -1400,52 +1403,24 @@
       "color": "#d4d0c4"
      }
     ],
-    "bands": [
-     {
-      "z": 4.6,
-      "color": "#a89e8f",
-      "high": 0.35,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
-     },
-     {
-      "z": 9.6,
-      "color": "#a89e8f",
-      "high": 0.35,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
-     },
-     {
-      "z": 14.6,
-      "color": "#a89e8f",
-      "high": 0.35,
-      "out": 0.05,
-      "mat": "stone",
-      "sides": [
-       "front",
-       "left",
-       "right",
-       "back"
-      ]
-     }
-    ],
+    "bands": [],
     "windows": {
-     "front": [],
-     "left": [],
-     "right": [],
-     "back": []
+     "front": {
+      "1": [],
+      "+": []
+     },
+     "left": {
+      "1": [],
+      "+": []
+     },
+     "right": {
+      "1": [],
+      "+": []
+     },
+     "back": {
+      "1": [],
+      "+": []
+     }
     }
    },
    "gym": {
@@ -2140,20 +2115,6 @@
       "color": "#d8cebb"
      }
     ]
-   },
-   "glass": {
-    "wall": [
-     "concrete",
-     "#b9bfc0"
-    ],
-    "roof": "#2f343b",
-    "windows": {
-     "front": [],
-     "left": [],
-     "right": [],
-     "back": []
-    },
-    "cornices": []
    },
    "glassnorth": {
     "wall": [

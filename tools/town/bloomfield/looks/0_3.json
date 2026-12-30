@@ -1142,11 +1142,11 @@
   ],
   "wall": [
    "brick",
-   "#c06a4c"
+   "#8d5c4a"
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#b9bcbf",
+  "roof": "#6f6d69",
   "door": "#4b4138",
   "panes": [
    1,
@@ -1589,7 +1589,8 @@
   "src": [
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, December 2026"
   ],
   "base": [
    "brick",
@@ -1660,11 +1661,11 @@
   ],
   "wall": [
    "brick",
-   "#bd674a"
+   "#8a5a49"
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#b9bcbf",
+  "roof": "#6f6d69",
   "door": "#4b4138",
   "panes": [
    1,
@@ -2075,7 +2076,8 @@
   "src": [
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, December 2026"
   ],
   "base": [
    "brick",
@@ -2126,12 +2128,12 @@
   "front": 101.6,
   "wall": [
    "brick",
-   "#7f5546"
+   "#6f554a"
   ],
   "walls": {
    "front": [
     "brick",
-    "#c9a877"
+    "#a98f6c"
    ]
   },
   "trim": "#dcd3bd",
@@ -2394,7 +2396,7 @@
     "from": 1.7,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2426,7 +2428,7 @@
     "to": 14.65,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2444,7 +2446,7 @@
     "to": 14.74,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2462,7 +2464,7 @@
     "to": 14.83,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2480,7 +2482,7 @@
     "to": 14.92,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2498,7 +2500,7 @@
     "to": 15.01,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2516,7 +2518,7 @@
     "to": 15.1,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2534,7 +2536,7 @@
     "to": 15.19,
     "wall": [
      "brick",
-     "#c9a877"
+     "#a98f6c"
     ]
    },
    {
@@ -2663,7 +2665,8 @@
    "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
    "NJDEP survey",
    "listing photograph from the air, about 2024",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, December 2026"
   ],
   "unverified": [
    "right"
