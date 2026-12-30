@@ -126,7 +126,8 @@ class Green(unittest.TestCase):
                           for b in d["buildings"] if b.get("parts")]  # fmt: skip
         p = build.Plan(d, own)
         p.taken = own.OWN | set(byhand.owned(byhand.modules(TOWN / "bloomfield")))
-        build.buildings(mesh.Mesh(), p, table, p.shape("road"), LineString(own.ROUTE))
+        with mock.patch.object(own, "detail", lambda shape: 0):  # the least that a house can have
+            build.buildings(mesh.Mesh(), p, table, p.shape("road"), LineString(own.ROUTE))
         old = len(d["trees"])
         build.off_the_porches(p)
         self.assertGreater(len(p.fronts), 500)

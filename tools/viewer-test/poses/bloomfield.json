@@ -98,12 +98,6 @@
 {"name": "bricks57", "away": "bloomfield", "mode": "walk", "ground": [89, 6896], "camera": [89, 1.65, 6896], "target": [107, 4.3, 6896], "fov": 66},
 {"name": "wilson35", "away": "bloomfield", "mode": "walk", "ground": [85, 7007], "camera": [85, 1.65, 7007], "target": [101, 4.3, 6993], "fov": 62},
 {"name": "civic_front", "away": "bloomfield", "mode": "walk", "ground": [12, 7070], "camera": [12, 1.65, 7070], "target": [-12, 4.4, 7070], "fov": 66},
- {"name": "voorhees", "away": "bloomfield", "mode": "walk", "ground": [73.99, 7280.35], "camera": [73.99, 1.65, 7280.35], "target": [85.47, 5.05, 7275.38]},
- {"name": "voorhees_corner", "away": "bloomfield", "mode": "walk", "ground": [74.57, 7268.77], "camera": [74.57, 1.65, 7268.77], "target": [85.9, 5.15, 7272.79]},
- {"name": "jarvie", "away": "bloomfield", "mode": "walk", "ground": [80.64, 7298.49], "camera": [80.64, 1.65, 7298.49], "target": [94.37, 4.9, 7292.46]},
- {"name": "jarvie_corner", "away": "bloomfield", "mode": "walk", "ground": [80.98, 7286.82], "camera": [80.98, 1.65, 7286.82], "target": [95.47, 5.4, 7292.47]},
- {"name": "richards", "away": "bloomfield", "mode": "walk", "ground": [61.25, 7251.65], "camera": [61.25, 1.65, 7251.65], "target": [75.18, 5.05, 7250.28]},
- {"name": "richards_corner", "away": "bloomfield", "mode": "walk", "ground": [65.15, 7240.21], "camera": [65.15, 1.65, 7240.21], "target": [78.17, 5.05, 7249.99]},
 {"name": "broad98", "away": "bloomfield", "mode": "walk", "ground": [15, 6993], "camera": [15, 1.65, 6993], "target": [-3, 4.8, 6993], "fov": 62},
 {"name": "broad102", "away": "bloomfield", "mode": "walk", "ground": [18, 6972], "camera": [18, 1.65, 6972], "target": [-4, 4.3, 6974], "fov": 70},
 {"name": "sh_front", "away": "bloomfield", "mode": "walk", "ground": [34, 7118], "camera": [34, 1.65, 7118], "target": [-17, 15, 7120], "fov": 62}

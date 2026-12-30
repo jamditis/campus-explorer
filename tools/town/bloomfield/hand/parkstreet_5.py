@@ -1,7 +1,6 @@
-"""Three buildings by the green of which a look says all but a few pieces (looks/-1_0.json): the
-apartment house beside the church, with its flat pointed (Tudor) stone doorway and its fire escape;
-the east one of the Bohr Houses, whose small brackets are as dark as its walls; and the house whose
-closed porch has four sashes in a row beside the door.
+"""Two buildings by the green of which a look says all but a few pieces (looks/-1_0.json): the
+apartment house beside the church, with its flat pointed (Tudor) stone doorway and its fire escape; and
+the east one of the Bohr Houses, whose small brackets are as dark as its walls.
 
 The houses: National Register nomination of Bloomfield Green, photographs of 1977. The apartment
 house: what shows of it beside the church on photographs of 2010 and 2024. UNVERIFIED: every size."""  # noqa: E501
@@ -17,8 +16,8 @@ from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry import box as rect
 
 FLATS = "1075613346"
-BOHR, CLOSED = "1289161186", "1289161182"
-IDS = (FLATS, BOHR, CLOSED)
+BOHR = "1289161186"
+IDS = (FLATS, BOHR)
 FILE = Path(__file__).parent.parent / "looks" / "-1_0.json"
 
 
@@ -28,13 +27,6 @@ class Bohr(houses.House):
         trim, self.mats["trim"] = self.mats["trim"], looks.paint("#4a4d49")
         super().edge_work(p, s, a, b)
         self.mats["trim"] = trim
-
-
-class ClosedPorch(houses.House):
-    """Its porch is a low part of the house, so that the look's row of windows stands in it."""
-
-    def is_porch(self, p, main):
-        return False
 
 
 def home(kind, more, m, p, b, known, road):
@@ -129,8 +121,6 @@ def build(m, p):
     if BOHR in rows:
         light = {"chimney": looks.material("brick", "#d8d4c8")}
         home(Bohr, light, m, p, rows[BOHR], table[BOHR], road)
-    if CLOSED in rows:
-        home(ClosedPorch, {}, m, p, rows[CLOSED], table[CLOSED], road)
     if FLATS in rows:
         b, whole = rows[FLATS], Polygon(rows[FLATS]["body"][0][0])
         near = [
