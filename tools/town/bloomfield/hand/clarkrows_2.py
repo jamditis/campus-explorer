@@ -1,13 +1,13 @@
 """Rows of houses that the plan holds in one outline, each built as its own house with its own roof,
-walls and porch (Glen Ridge nomination 1978-80, entries 289, 295 to 301, 304 and 305), and a garage
-that shares an outline with a house. The place of each comes from the aerial and the scan; the
-nomination gives storeys, roof form, dormers, porch form and most walls. The five houses at the
-avenue: colours, roofs, dormers, porches, bays, shutters and steps as seen in the street, October
-2026; the wide side gable of the first, its side windows and the gabled end of its porch, the round
-window of the second and the white fence are on street photographs of 2018 (their look names them);
-the front windows and side bay of the second, and the returned eaves and side dormer of the third,
-are on photograph 19 of the nomination. The roofs' forms and most chimneys are the aerial's of 2020.
-UNVERIFIED: what each row names as `unverified`."""
+walls and porch (Glen Ridge nomination 1978-80, entries 289, 295 to 301, 304 and 305). The place
+of each comes from the aerial and the scan; the nomination gives storeys, roof form, dormers,
+porch form and most walls. The five houses at the avenue: colours, roofs, dormers, porches, bays,
+shutters and steps as seen in the street, October 2026; the wide side gable of the first, its
+side windows and the gabled end of its porch, the round window of the second and the white fence
+are on street photographs of 2018 (their look names them); the front windows and side bay of the
+second, and the returned eaves and side dormer of the third, are on photograph 19 of the
+nomination. The roofs' forms and most chimneys are the aerial's of 2020. UNVERIFIED: what each
+row names as `unverified`."""
 
 import math
 
@@ -20,6 +20,7 @@ from shapely.geometry import Point
 
 SRC = ["Glen Ridge nomination 1978-80"]
 SEEN = [*SRC, "seen in the street, October 2026"]
+ABOVE = "seen from above in Google Earth, by eye, December 2026"
 ROOFED = ["wall", "trim", "door", "windows", "panes", "frame", "base"]  # its roof is the aerial's
 GUESS = ["wall", "trim", "door", "windows", "panes", "frame", "chimneys", "roof", "base"]
 
@@ -39,8 +40,6 @@ def dormer(roof, wide, windows, at=0.5):
 
 
 SHED = {"kind": "open", "deep": 2.3, "roof": "shed", "posts": "square"}
-GARAGE = {"front": {"1": [[0.27, "garage"], [0.73, "garage"]]},
-          "left": {"1": []}, "right": {"1": []}, "back": {"1": []}}  # fmt: skip
 
 ROWS = {
     "s-256_-3": [
@@ -143,29 +142,31 @@ ROWS = {
          "porches": [{"kind": "enclosed", "wide": 6.9, "deep": 2.4, "roof": "shed"}],
          "chimneys": [[4.9, 6.7, 11.6]]},
     ],
-    "s-321_18": [
+    "s-321_18": [  # the eastern house, then the western one
         side_gabled(13.4, 20.3, 1.4, 12.2, [],
-        {"year": 1919, "front": "s", "wall": ["shingles", "#a39479"], "roof": "#7d7c7b",
-         "unverified": ROOFED,
-         "trim": "#ece8dc", "door": "#2f4236", "dormers": dormer("shed", 4.0, 3), "eaves": "rafters",  # noqa: E501
-         "windows": {"front": {"1": [[0.3, "triple"], door(0.74)], "2": [[0.24, "sash"],
-         [0.76, "sash"]]}},
-         "porches": [SHED | {"wide": 6.4, "posts": "pier", "rail": "wall"}], "chimneys":
-         [[19.6, 9.1, 11.4]]}),
+        {"year": 1919, "front": "s", "wall": ["shingles", "#b9c8d2"], "roof": "#6f7478",
+         "src": [*SEEN, ABOVE], "unverified": ["windows", "panes", "frame", "base"],
+         "trim": "#f3f3ee", "door": "#f1f1ec", "dormers": dormer("shed", 4.4, 3),
+         "eaves": "rafters", "pier": ["shingles", "#b9c8d2"], "chimneys": [],
+         "windows": {"front": {"1": [[0.3, "pair"], door(0.76)],
+                               "2": [[0.27, "pair"], [0.76, "sash"]]}},
+         "porches": [SHED | {"wide": 6.6, "posts": "pier", "rail": "wall",
+                             "colors": {"steps": ["concrete", "#e9e8e2"]}}]}),
         side_gabled(23.2, 30.3, 1.4, 12.2, [],
-        {"year": 1919, "front": "s", "wall": ["shingles", "#c9cbc4"], "roof": "#7a7a76",
-         "unverified": ROOFED,
-         "trim": "#f1efe8", "door": "#33404a", "dormers": dormer("gable", 2.6, 2),
-         "windows": {"front": {"1": [[0.3, "triple"], door(0.74)], "2": [[0.24, "sash"],
-         [0.76, "sash"]]}},
-         "porches": [SHED | {"wide": 6.4}], "chimneys": [[29.4, 9.7, 11.0]]}),
+        {"year": 1919, "front": "s", "wall": ["shingles", "#ecebe5"], "roof": "#8a6552",
+         "src": [*SEEN, ABOVE], "unverified": ["windows", "panes", "frame", "base"],
+         "trim": "#f4f4f0", "door": "#3d4a47", "dormers": dormer("gable", 2.3, 1),
+         "windows": {"front": {"1": [door(0.5)], "2": [[0.25, "sash"], [0.76, "sash"]]}},
+         "porches": [{"kind": "enclosed", "wide": 6.6, "deep": 2.3, "roof": "shed",
+                      "glazing": "picture", "colors": {"steps": ["brick", "#7d4638"]}}],
+         "chimneys": [[29.4, 9.7, 11.0]]}),
     ],
     "s-406_12": [
-        {"year": 1906, "front": "s", "wall": ["siding", "#dadfdc"], "roof": "#54585a",
-         "src": [*SRC, "aerial 2020", "seen in the street, view of 2020",
+        {"year": 1906, "front": "s", "wall": ["siding", "#dadfdc"], "roof": "#4d555e",
+         "src": [*SRC, "aerial 2020", ABOVE, "seen in the street, view of 2020",
                  "seen in the street, October 2026"],
          "unverified": ["windows", "panes", "frame", "base"],
-         "trim": "#f2f2ee", "door": "#1f2122", "shutters": "#2e3336", "rail": "#1f2122",
+         "trim": "#f2f2ee", "door": "#1f2122", "shutters": "#61727f", "rail": "#1f2122",
          "shut": False,  # none on the glazed porch
          "panes": [1, 1, 1, 1],
          "parts": [[10.6, 19.5, 4.1, 11.4, "hip", 6.3, 1.0], [19.5, 25.3, 3.3, 8.3,
@@ -175,19 +176,13 @@ ROWS = {
                      {"side": "back", "at": 0.5, "wide": 1.9, "high": 1.2, "back": 0.9, "roof": "hip",  # noqa: E501
                       "windows": 1}],
          "windows": {"front": {"1": [[0.3, "pair"], door(0.76)],
-                               "2": [[0.26, "sash", {"shutters": True}],
-                                     [0.72, "sash", {"shutters": True}]]}},
-         "porches": [{"kind": "enclosed", "wide": 6.6, "deep": 2.3, "roof": "hip",
+                               "2": [[0.5, "pair", {"shutters": True}]]}},
+         "porches": [{"kind": "enclosed", "wide": 6.6, "deep": 2.3, "roof": "flat",
                       "glazing": "picture", "bays": 1, "flight": 1.4,
-                      "colors": {"steps": ["brick", "#8c4a3b"]}}],
+                      "colors": {"steps": ["brick", "#8c4a3b"], "roof": "#3c4146"}}],
          "fences": [{"kind": "board", "side": "right", "out": 1.4, "high": 1.8,
                      "color": "#6f5642"}],
          "chimneys": [[14.7, 9.4, 11.0]]},
-        {"year": 1920, "front": "s", "wall": ["siding", "#dadfdc"], "roof": "#5b5d5e", "trim": "#f2f1eb",  # noqa: E501
-         # the scan alone has it: on the aerial trees and shade hide its place
-         "unverified": [*GUESS, "parts", "garage"],
-         "parts": [[42.6, 49.4, 3.0, 11.4, "hip", 2.5, 0.4]], "dormers": [], "chimneys": [],
-         "porches": [{"kind": "none"}], "windows": GARAGE},
     ],
 }  # fmt: skip
 IDS = tuple(ROWS)
@@ -231,9 +226,26 @@ def lean_to(home):
                        home.low + home.base + home.storey(p) - 0.05, "shed", 0.4)  # fmt: skip
 
 
+def tall_chimney(h):
+    """The chimney outside the left wall of the eastern house on Clark Street, from the ground up;
+    its place along the wall is the aerial's of 2020."""
+    x, y = h.main.side("e")[0][0] + 0.28, 9.1
+    c = h.xy(x, y)
+    h.m.box(c, h.u, (0.32, 0.45), h.ground(*c) - 0.3, h.low + 11.4, h.mats["chimney"])
+
+
+def two_tone(h):
+    """The lower half of the closed porch's door is white (seen in the street, October 2026)."""
+    p = next(q for q in h.parts if q not in h.solids)
+    w = Wall(h.m, h.xy(p.x1 - 0.25, p.y1 - 0.25), h.xy(p.x0 + 0.25, p.y1 - 0.25), h.mats)
+    z = h.low + h.base
+    w.flat(w.len / 2 - 0.45, w.len / 2 + 0.45, z + 0.04, z + 0.92, "trim", 0.07)
+
+
 def closed_porch(h):
     """The closed porch of a house as seen in the street: its one wide pane parted into three white
-    sashes, and an oval glass in the black door. UNVERIFIED: their sizes."""
+    sashes with small panes above, a black flower box, a dark roof edge, an oval glass in the black
+    door and brick cheeks beside the steps. UNVERIFIED: their sizes."""
     s, p = h.head, next(q for q in h.parts if q not in h.solids)
     x0, x1, y0, y1 = (k + e for k, e in zip((p.x0, p.x1, p.y0, p.y1), (0.25, -0.25) * 2,
                                             strict=True))  # fmt: skip
@@ -256,6 +268,18 @@ def closed_porch(h):
             (e, f, (low + top) / 2 - 0.04, (low + top) / 2 + 0.04),
         ):
             w.flat(*q, "trim", o)
+        for q in range(1, 4):
+            s = e + 0.11 + (each - 0.22) * q / 4
+            w.flat(s - 0.015, s + 0.015, (low + top) / 2, top, "trim", o)
+        w.flat(e, f, low * 0.23 + top * 0.77, low * 0.23 + top * 0.77 + 0.03, "trim", o)
+    w.mats = w.mats | {"box": looks.paint("#1d1f20"), "bloom": looks.paint("#4a6b38"),
+                       "cheek": looks.paint("#8c4a3b")}  # fmt: skip
+    w.slab(c, d, low - 0.32, low - 0.08, 0.26, "box")
+    w.slab(c + 0.05, d - 0.05, low - 0.08, low + 0.08, 0.2, "bloom")
+    w.slab(-0.27, w.len + 0.27, h.low + p.low - 0.14, h.low + p.low + 0.03, 0.27, "box")
+    for s in (t - 0.95, t + 0.77):
+        foot = h.ground(*w.at(s, 0, 0.5)[:2]) - 0.2
+        w.slab(s, s + 0.18, foot, max(foot + 0.4, z - 0.3), 0.95, "cheek")
     w.flat(t - 0.48, t + 0.48, z + 0.02, z + 2.08, "door", o)  # over the kit's own leaf
     for r, high, mat, off in ((0.27, 0.62, "trim", o + 0.01), (0.22, 0.57, "glass", o + 0.02)):
         ring = [(t + r * math.cos(math.tau * j / 20), z + 1.22 + high * math.sin(math.tau * j / 20))
@@ -289,7 +313,9 @@ def build(m, p):
                         lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(row, look).__contains__):
                 home.build(p.own.detail(kit.Polygon(b["body"][0][0])))
-                if b["id"] == "s-406_12" and home.fine and says["year"] == 1906:
+                if b["id"] == "s-406_12" and home.fine:
                     closed_porch(home)
+                if b["id"] == "s-321_18":
+                    (two_tone if says["chimneys"] else tall_chimney)(home)
                 if says["year"] == 1915:
                     lean_to(home)

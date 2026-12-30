@@ -1,11 +1,15 @@
 """The low bank beside the shops on Bloomfield Avenue: one broad roof of brown shingles, sloped only
-at its edge, over a small house of orange-red brick, a corner entrance behind white columns and two
-lanes for cars. Street photographs of August 2018 (its look names them) show the south and east
-sides, the 2020 aerial the flat black middle of the roof, the lanes that pass under it and the sign
-on the lawn. Brick, pale gable, wide white window group and red sign post are as seen in the street,
-October 2026, after the works of the photographs. UNVERIFIED: the north and west sides, the window
-at the lanes, on which side gable and group stand, the sizes of the sign."""
+at its edge, over a small house of orange-red brick, a corner entrance behind white columns and
+two lanes for cars. Street photographs of August 2018 (its look names them) show the south and
+east sides, the 2020 aerial the lanes that pass under it and the sign on the lawn. Brick, white
+shutters, the grille, the entrance with its ramp and rails and the white, red and blue sign are
+as seen in the street, October 2026, after the works of the photographs; the white middle of the
+roof as seen from above in Google Earth, by eye, December 2026. UNVERIFIED: the north and west
+sides, the window at the lanes, how the ramp runs, the sizes of the sign."""
 
+import math
+
+import letters
 import looks
 from facade import Wall
 from shapely.geometry import Polygon
@@ -16,14 +20,16 @@ RING = [(0, 0), (12.99, 0), (12.99, 10.86), (8.05, 10.75), (8.05, 9.75), (0, 9.7
 EAVES, TOP, STEEP, IN = 46.0, 47.17, 1.45, 0.55
 HOUSE = 8.05  # where the brick house begins, metres from the west
 FLOOR = 43.4
-POST = (-305.8, 143.4)  # the red sign on the lawn, its place from the aerial
+POST = (-305.8, 143.4)  # the sign on the lawn, its place from the aerial
 MATS = looks.mats("brick", "#ad6048", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
     "roof": ("shingle", "roof_6e5344", "#6e5344"),
-    "flat": looks.paint("#303538"),
+    "flat": looks.paint("#dddeda"),
     "floor": looks.paint("#c9c6bd"),
     "door": looks.paint("#3a3f42", "metal"),
-    "pale": looks.paint("#e6dfcf"),
-    "red": looks.paint("#a8322a", "metal"),
+    "red": looks.paint("#b0322c", "metal"),
+    "blue": looks.paint("#26427a", "metal"),
+    "white": looks.paint("#f0f0ec", "metal"),
+    "rail": looks.paint("#8a8f92", "metal"),
 }
 
 
@@ -70,32 +76,46 @@ def cased(w, s, z0, wide, tall):
     w.slab(a - 0.4, b + 0.4, z0 - 0.2, z0 - 0.08, 0.1, "trim")
 
 
-def gable(m):
-    """The small pale gable over the entrance, its roof running back into the broad one."""
-    a, b, z0, z1 = HOUSE + 0.2, 12.65, EAVES - 0.05, TOP - 0.05
-    mid, deep = (a + b) / 2, STEEP + 0.1
-    w = Wall(m, spot(a, -0.06), spot(b, -0.06), MATS)
-    m.poly([(*spot(a, -0.06), z0), (*spot(b, -0.06), z0), (*spot(mid, -0.06), z1)], MATS["pale"])
-    w.flat(0, w.len, z0 - 0.2, z0, "trim", 0.03)
-    for s, way in ((a - 0.15, 1), (b + 0.15, -1)):
-        low, top = z0 - 0.05, z1 + 0.05
-        rim = [(*spot(s, -0.22), low), (*spot(mid, -0.22), top)]
-        back = [(*spot(mid, deep), top), (*spot(s, 0.0), low)]
-        m.poly((rim + back)[::way], MATS["roof"])
-        m.poly([(x, y, z - 0.03) for x, y, z in rim + back][::-way], MATS["trim"])
-        edge = [(x, y, z - 0.16) for x, y, z in rim]
-        m.poly([*edge, *rim[::-1]][::way], MATS["trim"])
+def board(m, p):
+    """The low sign near the pavement, white, red and blue, with a neutral word."""
+    x, y = POST
+    foot = p.z(x, y)
+    for way in (1, -1):
+        ends = [(x + V[0] * s * way, y + V[1] * s * way) for s in (-1.2, 1.2)]
+        w = Wall(m, *ends, MATS)
+        w.slab(0, w.len, foot - 0.2, foot + 1.35, 0.12, "white")
+        w.flat(0, w.len, foot + 0.2, foot + 0.36, "blue", 0.125)
+        w.flat(0, w.len, foot + 0.4, foot + 0.56, "red", 0.125)
+        letters.write(w, "BANK", 0.42, w.len / 2, foot + 0.72, "blue", 0.13)
 
 
-def post(m, p):
-    """The red sign post on the lawn toward the avenue, without words."""
-    with m.inferred():
-        x, y = POST
-        foot = p.z(x, y)
-        for s in (-0.95, 0.95):
-            c = x + U[0] * s, y + U[1] * s
-            m.box(c, U, (0.08, 0.08), foot - 0.2, foot + 2.3, MATS["red"])
-        m.box((x, y), U, (1.1, 0.12), foot + 1.2, foot + 2.2, MATS["red"], bottom=True)
+def way_up(m, p):
+    """The concrete ramp from the avenue's side to the entrance and the grey rails beside it and the
+    steps. UNVERIFIED: how it runs, its length."""
+    a, b, t0, t1 = 12.45, 17.6, -0.95, 0.35
+    low = min(p.z(*spot(b, t)) for t in (t0, t1))
+    ring = [spot(a, t0), spot(b, t0), spot(b, t1), spot(a, t1)]
+    top = [(*q, z) for q, z in zip(ring, (FLOOR, low + 0.03, low + 0.03, FLOOR), strict=True)]
+    m.poly(top, MATS["floor"])
+    for i, k in ((0, 1), (2, 3), (3, 0)):
+        m.poly([(*ring[i], low - 0.3), (*ring[k], low - 0.3), top[k], top[i]], MATS["floor"])
+    m.prism([spot(12.0, t0), spot(a, t0), spot(a, IN), spot(12.0, IN)], low - 0.3, FLOOR,
+            MATS["floor"])  # fmt: skip
+    drop = FLOOR - low
+    runs = [((a, t), (b, t), FLOOR, low) for t in (t0 + 0.06, t1 - 0.06)]
+    runs += [((s, -0.25), (s, -0.95), FLOOR, FLOOR - min(drop, 0.4)) for s in (9.05, 11.95)]
+    for c, d, z0, z1 in runs:
+        n = max(1, round(math.dist(c, d) / 1.3))
+        for k in range(n + 1):
+            f = k / n
+            q, z = spot(*(u + (v - u) * f for u, v in zip(c, d, strict=True))), z0 + (z1 - z0) * f
+            m.box(q, U, (0.025, 0.025), z - 0.3, z + 0.95, MATS["rail"])
+        for h in (0.5, 0.92):
+            for o, s in ((0.02, 1), (-0.02, -1)):
+                w = Wall(m, spot(*c), spot(*d), MATS)
+                f = [w.at(0, z0 + h, o), w.at(w.len, z1 + h, o), w.at(w.len, z1 + h + 0.05, o),
+                     w.at(0, z0 + h + 0.05, o)]  # fmt: skip
+                m.poly(f[::s], MATS["rail"])
 
 
 def build(m, p):
@@ -107,6 +127,9 @@ def build(m, p):
     east.row(foot, EAVES - 0.2, holes, 1, 0.12, "pane")
     for h in holes:
         cased(east, (h[0] + h[1]) / 2, h[2], 1.0, h[3] - h[2])
+    for k in range(1, 7):  # the dark grille of the right one
+        s = holes[1][0] + k / 7
+        east.flat(s - 0.012, s + 0.012, *holes[1][2:], "door", 0.02)
     south = Wall(m, spot(HOUSE, IN + back), spot(x1, IN + back), MATS)
     group = [(0.35, 1.02, FLOOR + 0.5, FLOOR + 2.15), (1.2, 3.1, FLOOR, FLOOR + 2.15),
              (3.28, 3.95, FLOOR + 0.5, FLOOR + 2.15)]  # fmt: skip
@@ -126,11 +149,11 @@ def build(m, p):
         m.prism([spot(9.0, IN - 0.2 - 0.32 * k), spot(12.0, IN - 0.2 - 0.32 * k),
                  spot(12.0, IN - 0.2), spot(9.0, IN - 0.2)], foot, FLOOR - 0.17 * k,
                 MATS["floor"])  # fmt: skip
-    board = Wall(m, spot(HOUSE + 0.2, IN), spot(x1, IN), MATS)
-    board.slab(1.0, 3.6, EAVES - 0.86, EAVES - 0.24, 0.0, "sign", back=-0.08)
-    with m.inferred():  # on which side it stands is a guess
-        gable(m)
-    post(m, p)
+    over = Wall(m, spot(HOUSE + 0.2, IN), spot(x1, IN), MATS)
+    over.slab(1.0, 3.6, EAVES - 0.86, EAVES - 0.24, 0.0, "sign", back=-0.08)
+    with m.inferred():
+        way_up(m, p)
+    board(m, p)
     inner = Wall(m, spot(x1 - 0.2, IN + back), spot(x1 - 0.2, IN), MATS)
     inner.flat(0, back, FLOOR, EAVES - 0.2, "wall")
     with m.inferred():

@@ -5,8 +5,11 @@ behind has a steep roof as a rim round a flat deck, with small gables on every s
 one over the other under gables on its west side and cream ones at its north-west corner.
 
 From the street photographs of 2018 that the look names; places of the gables from the 2020 aerial,
-heights from the 2023 scan. UNVERIFIED: the ground floor, the back, how deep the balconies
-of the west side are, and its lower floors."""
+heights from the 2023 scan. The ground floor of the street front: seen in the street, October 2026.
+The units and the stair hut on the deck, the balconies and the strip of roof on the south side, the
+colours of the walls and of the steep roof: seen from above in Google Earth, by eye, December 2026.
+UNVERIFIED: how wide the parts of the ground floor are, how deep the balconies, where each unit
+stands."""
 
 import json
 from pathlib import Path
@@ -27,7 +30,7 @@ HOUSE = [(-216.0, 87.2), (-176.2, 89.9), (-177.8, 121.4), (-225.7, 119.9), (-224
 STRIP = [(-219.5, 119.9), (-181.7, 121.0), (-181.7, 123.3), (-219.5, 122.1)]
 LOW, EAVES = 12.6, 15.4  # of the street front, of the house
 FLOORS = (3.7, 6.6, 9.5, 12.4)
-CREAM, SHINGLE = ("stucco", "#dccdb4"), "#4a4d52"
+CREAM, SHINGLE, DECK = ("stucco", "#dccdb4"), "#675b53", "#464d57"
 SMALL = (4.2, 11.4, 18.5, 33.4)  # the gables of the street front, metres from its east end
 BIG = 26.7
 
@@ -60,7 +63,16 @@ def rim(m, low, mats):
         m.poly([(*o[k], z0), (*o[j], z0), (*i[j], z1), (*i[k], z1)], mats["shingle"])
         m.poly([(*o[k], z0 - 0.35), (*o[j], z0 - 0.35), (*o[j], z0), (*o[k], z0)], mats["trim"])
         m.poly([(*i[k], z1), (*i[j], z1), (*i[j], z1 - 1.2), (*i[k], z1 - 1.2)], mats["shingle"])
-    m.poly([(*q, z1 - 1.2) for q in i], mats["shingle"])
+    m.poly([(*q, z1 - 1.2) for q in i], mats["deck"])
+    z = z1 - 1.2
+    c, u = (-211.6, 104.6), (0.9977, 0.0678)
+    m.box(c, u, (2.2, 3.0), z, z + 2.6, mats["white"])
+    m.box(c, u, (2.35, 3.15), z + 2.6, z + 2.8, mats["iron"], True)
+    spots = [(-206 + 2 * k, y) for k in range(10) for y in (105.0, 107.0)]
+    spots += [(x + d, y) for x in (-203, -196) for d in (0, 1.6) for y in (98, 100, 110, 112, 114)]
+    with m.inferred():
+        for q in spots:
+            m.box(q, u, (0.42, 0.42), z, z + 0.85, mats["unit"], True)
     m.poly([(*q, z0 - 0.35) for q in o][::-1], mats["trim"])
 
 
@@ -123,18 +135,18 @@ def street(m, w, low, look):
         (36.55, 2.2, "sash"),
     ):
         box(w, s, wide, z3, z4, kind, look)  # fmt: skip
-    # an open entrance for cars at the left, brick planters with small trees along the front, a
-    # bench before the shops without an awning (seen in the street, October 2026); how wide they are
-    # and where each stands is a guess
+    # two open entrances for cars at the left with a planter between them, brick planters with small
+    # trees, a bench before the shops without an awning (seen in the street, October 2026); how wide
+    # they are and where each stands is a guess
     with m.inferred():
-        w.flat(1.5, 6.1, low - 0.1, low + 2.9, "iron", 0.02)
-        w.slab(1.35, 6.25, low + 2.9, low + 3.15, 0.06, "trim")
+        for a, b in ((0.5, 3.4), (4.1, 7.0)):
+            w.flat(a, b, low - 0.1, low + 2.9, "iron", 0.02)
         soil = looks.paint("#4d6636")
-        for a, b in ((2.4, 5.2), (6.6, 7.5), (16.9, 18.4), (25.8, 27.1), (36.2, 37.6)):
+        for a, b in ((3.3, 4.2), (18.6, 20.3), (23.9, 25.6), (36.2, 37.6)):
             mid = w.at((a + b) / 2, 0, 1.0)[:2]
             m.box(mid, w.u, ((b - a) / 2, 0.3), low - 0.3, low + 0.55, w.mats["wall"])
             m.box(mid, w.u, ((b - a) / 2 - 0.12, 0.2), low + 0.5, low + 0.75, soil)
-            if a > 6:  # a small tree in each but the one before the cars' entrance
+            if a > 5:  # a small tree in each but the one before the cars' entrance
                 m.box(mid, w.u, (0.04, 0.04), low + 0.5, low + 1.7, looks.paint("#6a5847", "wood"))
                 garden.bush(m, mid, low + 1.5, 0.55, 1.3)
         garden.bench(m, w.at(28.4, 0, 0.9)[:2], w.at(30.2, 0, 0.9)[:2], low, garden.IRON, 1)
@@ -176,6 +188,10 @@ def build(m, p):
         "shingle": ("shingle", "roof_" + SHINGLE[1:], SHINGLE),
         "cream": looks.material(*CREAM),
         "iron": looks.paint("#26282a", "metal"),
+        "deck": looks.paint(DECK),
+        "white": looks.paint("#e8e8e3"),
+        "unit": looks.paint("#c9cccb", "metal"),
+        "gate": looks.paint("#e3dbc4", "metal"),
         "tan": looks.material("stucco", "#a89a86"),
         "shutter": ("wood", "trim_" + known["shutters"][1:], known["shutters"]),
     }
@@ -189,22 +205,40 @@ def build(m, p):
         town.block(m, p, one, says, look, [], road, detail)
     rim(m, low, mats)
     street(m, houses.Wall(m, STRIP[2], STRIP[3], mats), low, strip)
-    face = lambda i: houses.Wall(m, HOUSE[i], HOUSE[(i + 1) % len(HOUSE)], mats)  # noqa: E731
-    east, north, south, west = face(1), face(2), face(0), (face(3), face(5))
+    walls = known["walls"]
+
+    def face(i, side=None):
+        own = {"wall": looks.material(*walls[side])} if side else {}
+        return houses.Wall(m, HOUSE[i], HOUSE[(i + 1) % len(HOUSE)], mats | own)
+
+    east, north, south, west = (
+        face(1),
+        face(2),
+        face(0, "back"),
+        (face(3, "right"), face(5, "right")),
+    )
     z = low + EAVES
     for y in (100.3, 113.0):
         gable(east, (y - HOUSE[1][1]) / east.u[1], 2.4, z - 0.3, 2.3, 3.6)
     for x in (-208.7, -202.0, -194.6, -186.9):
-        gable(south, (x - HOUSE[0][0]) / south.u[0], 1.95, z - 0.3, 1.95, 3.2)
+        s = (x - HOUSE[0][0]) / south.u[0]
+        for k in FLOORS:
+            balcony(south, s - 1.7, s + 1.7, low + k, 1.4, False)
+        gable(south, s, 1.95, z - 0.3, 1.95, 3.2, vent=True)
+    q = [south.at(s, low + 2.75 + 0.6 * (o == 0), o) for s, o in
+         ((0, 1.0), (south.len, 1.0), (south.len, 0), (0, 0))]  # fmt: skip
+    m.poly(q, mats["shingle"])  # over the blank foot of the parking level
+    m.poly([(x, y, e - 0.06) for x, y, e in q[::-1]], mats["trim"])
+    north.slab(1.1, 2.7, low - 0.1, low + 2.3, 0.05, "gate")  # the short closed part at the left
     # the cream box over the recess at the north-east corner, on the fifth floor
     box(north, 5.0, 2.0, low + 12.65, z - 0.35, "sash", known, 0.06)
     for k in FLOORS[1:]:  # the balconies at the north-west corner
         balcony(north, north.len - 5.6, north.len - 0.6, low + k, 1.9, True)
     for n, (w, y) in enumerate(((west[0], 114.6), (west[1], 103.6), (west[1], 94.0))):
         s = (y - w.a[1]) / w.u[1]
-        for k in FLOORS:  # seen over the roofs before them: the two upper floors
+        for k in FLOORS:
+            balcony(w, s - 2.1, s + 2.1, low + k, 1.6, False)
             with m.inferred(lambda mat, k=k: k < FLOORS[2]):
-                balcony(w, s - 2.1, s + 2.1, low + k, 1.6, False)
                 if n == 2:  # at the south-west corner a solid tan box stands out at the right
                     w.slab(s + 0.05, s + 1.75, low + k - 0.3, low + k + 1.15, 2.35, "tan", back=1.5)
         for e in (-2.1, 1.75):  # the brick piers up to the gable
