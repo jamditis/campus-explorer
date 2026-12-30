@@ -3,10 +3,10 @@
   "unverified": [
    "trim",
    "door",
-   "chimneys",
-   "dormers",
-   "windows",
-   "porches"
+   "windows.front.1",
+   "windows.front.2",
+   "windows.right",
+   "windows.left"
   ],
   "front": "e",
   "wall": [
@@ -54,7 +54,7 @@
       "pair"
      ],
      [
-      0.8,
+      0.62,
       "pair"
      ]
     ],
@@ -64,11 +64,11 @@
       "sash"
      ],
      [
-      0.5,
+      0.45,
       "sash"
      ],
      [
-      0.8,
+      0.7,
       "sash"
      ]
     ],
@@ -122,23 +122,22 @@
    }
   ],
   "src": [
-   "seen in the street, view of May 2018"
-  ]
+   "seen in the street, view of May 2018",
+   "aerial 2020"
+  ],
+  "roof": "#867e70"
  },
  "s-188_181": {
   "unverified": [
-   "trim",
    "returns",
    "panes",
-   "chimneys",
-   "dormers",
-   "dormer",
-   "porches"
+   "windows",
+   "porches.roof"
   ],
   "front": "e",
   "wall": [
    "shingles",
-   "#8f9b87"
+   "#959d8d"
   ],
   "trim": "#f2f1ec",
   "door": "#6b3329",
@@ -169,13 +168,7 @@
     0
    ]
   ],
-  "chimneys": [
-   [
-    5.5,
-    4.25,
-    11.6
-   ]
-  ],
+  "chimneys": [],
   "dormers": [
    [
     5.5,
@@ -183,7 +176,7 @@
     0,
     3,
     "s",
-    10.2
+    10.6
    ],
    [
     5.5,
@@ -191,26 +184,19 @@
     5.5,
     8.5,
     "n",
-    10.2
+    10.6
    ]
   ],
-  "dormer": "shed",
+  "dormer": "gable",
   "windows": {
    "front": {
     "1": [
      [
-      0.28,
+      0.27,
       "pair"
      ],
      [
-      0.68,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.84,
+      0.76,
       "door",
       {
        "light": 0.5
@@ -219,7 +205,7 @@
     ],
     "2": [
      [
-      0.28,
+      0.27,
       "pair"
      ],
      [
@@ -252,16 +238,28 @@
     "at": 0.5,
     "wide": 7.8,
     "deep": 2.4,
-    "posts": "round",
-    "roof": "hip"
+    "posts": "none",
+    "roof": "hip",
+    "rail": false
    }
   ],
   "src": [
-   "seen in the street, view of May 2018"
-  ]
+   "seen in the street, view of May 2018",
+   "aerial 2020"
+  ],
+  "roof": "#74817a",
+  "floor": "#8f6353"
  },
  "s-179_201": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "panes",
+   "base",
+   "windows",
+   "porches"
+  ],
   "front": "e",
   "wall": [
    "siding",
@@ -269,7 +267,7 @@
   ],
   "trim": "#eeeae0",
   "door": "#5a3a2c",
-  "roof": "#636265",
+  "roof": "#6b6d67",
   "panes": [
    2,
    1,
@@ -312,7 +310,23 @@
     8.9
    ]
   ],
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 5.0,
+    "high": 1.55,
+    "back": 0.3,
+    "roof": "shed",
+    "windows": 3,
+    "colors": {
+     "wall": [
+      "siding",
+      "#eeeae0"
+     ]
+    }
+   }
+  ],
   "windows": {
    "front": {
     "1": [
@@ -432,6 +446,9 @@
     "deep": 1.4,
     "hood": true
    }
+  ],
+  "src": [
+   "aerial 2020"
   ]
  },
  "s-201_197": {
@@ -468,7 +485,13 @@
   ]
  },
  "s-255_204": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "garage",
+   "trim",
+   "windows",
+   "porches"
+  ],
   "front": "s",
   "wall": [
    "block",
@@ -476,7 +499,7 @@
   ],
   "garage": "#d6d2c6",
   "trim": "#dcd8cc",
-  "roof": "#76797a",
+  "roof": "#7f8986",
   "chimneys": [],
   "parts": [
    [
@@ -562,10 +585,22 @@
    {
     "kind": "none"
    }
+  ],
+  "src": [
+   "aerial 2020"
   ]
  },
  "s-193_233": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "panes",
+   "eaves",
+   "windows",
+   "porches"
+  ],
   "front": "n",
   "wall": [
    "shingles",
@@ -579,7 +614,7 @@
   },
   "trim": "#ece8dc",
   "door": "#3b2d24",
-  "roof": "#5a504f",
+  "roof": "#6d5d54",
   "panes": [
    3,
    1,
@@ -692,18 +727,27 @@
     "posts": "box",
     "rail": false
    }
-  ]
+  ],
+  "src": [
+   "aerial 2020"
+  ],
+  "roof_low": "#3f444a"
  },
  "s-272_248": {
   "src": [
    "seen in the street, October 2026",
-   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
+   "aerial 2020"
   ],
   "unverified": [
    "door",
-   "windows",
    "porches",
-   "base"
+   "base",
+   "windows.front",
+   "windows.left",
+   "windows.back",
+   "windows.right.1",
+   "windows.right.2"
   ],
   "front": "n",
   "wall": [
@@ -959,13 +1003,16 @@
     "out": 0.15,
     "wide": 0.69,
     "shape": "square",
-    "high": 11.5,
+    "high": 11.4,
     "roof": "flat",
     "windows": "small",
     "wall": [
      "fieldstone",
      "#8f877a"
-    ]
+    ],
+    "colors": {
+     "trim": "#cfc3ab"
+    }
    },
    {
     "side": "front",
@@ -973,13 +1020,16 @@
     "out": 0.15,
     "wide": 0.69,
     "shape": "square",
-    "high": 11.2,
+    "high": 11.4,
     "roof": "flat",
     "windows": "small",
     "wall": [
      "fieldstone",
      "#8f877a"
-    ]
+    ],
+    "colors": {
+     "trim": "#cfc3ab"
+    }
    }
   ],
   "windows": {
@@ -1044,21 +1094,36 @@
   ]
  },
  "s-260_289": {
-  "unverified": true,
+  "unverified": [
+   "walls",
+   "trim",
+   "door",
+   "frame",
+   "panes",
+   "heads",
+   "windows",
+   "porches",
+   "shops",
+   "pents"
+  ],
   "front": "s",
   "wall": [
-   "brick",
-   "#a77e62"
+   "siding",
+   "#dcc197"
   ],
   "walls": {
-   "2+": [
-    "stucco",
-    "#cbbfa5"
+   "left.1": [
+    "brick",
+    "#9a6552"
+   ],
+   "right.1": [
+    "brick",
+    "#9a6552"
    ]
   },
   "trim": "#e0d9c8",
   "door": "#3b2d24",
-  "roof": "#756059",
+  "roof": "#84594f",
   "frame": "#4a4440",
   "panes": [
    3,
@@ -1102,30 +1167,11 @@
    "front": {
     "1": [
      [
-      0.12,
-      "flanked"
-     ],
-     [
-      0.3,
+      0.0475,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.45,
-      "flanked"
-     ],
-     [
-      0.67,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.84,
-      "flanked"
      ]
     ],
     "2": [
@@ -1195,20 +1241,6 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.3,
-    "wide": 2,
-    "deep": 1.1,
-    "hood": true
-   },
-   {
-    "kind": "stoop",
-    "at": 0.67,
-    "wide": 2,
-    "deep": 1.1,
-    "hood": true
-   },
-   {
-    "kind": "stoop",
     "side": "left",
     "at": 0.42,
     "wide": 1.8,
@@ -1222,6 +1254,165 @@
     "wide": 1.8,
     "deep": 1.0,
     "hood": true
+   }
+  ],
+  "shops": [
+   {
+    "from": 0.1,
+    "to": 0.25,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": []
+   },
+   {
+    "from": 0.25,
+    "to": 0.4,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": [
+     0.5
+    ]
+   },
+   {
+    "from": 0.4,
+    "to": 0.56,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": []
+   },
+   {
+    "from": 0.56,
+    "to": 0.7,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": []
+   },
+   {
+    "from": 0.7,
+    "to": 0.85,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": [
+     0.5
+    ]
+   },
+   {
+    "from": 0.85,
+    "to": 1,
+    "sill": 0.75,
+    "head": 2.6,
+    "base": [
+     "brick",
+     "#9a6552"
+    ],
+    "frame": "#3d3a37",
+    "recess": 0.5,
+    "wall": [
+     "stucco",
+     "#e2d7bd"
+    ],
+    "pier": 0.2,
+    "pane": 2.4,
+    "doors": []
+   }
+  ],
+  "src": [
+   "aerial 2020",
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
+  ],
+  "pents": [
+   {
+    "from": 0.1,
+    "to": 0.56,
+    "z": 2.65,
+    "deep": 1.0,
+    "rise": 0.9,
+    "colors": {
+     "roof": "#6c534b",
+     "trim": "#4a3a35"
+    }
+   },
+   {
+    "from": 0.56,
+    "to": 1,
+    "z": 2.65,
+    "deep": 1.0,
+    "rise": 0.9,
+    "colors": {
+     "roof": "#6c534b",
+     "trim": "#4a3a35"
+    }
+   },
+   {
+    "from": 0.005,
+    "to": 0.09,
+    "z": 2.4,
+    "deep": 0.7,
+    "rise": 0.3,
+    "colors": {
+     "roof": "#2f2c2b",
+     "trim": "#2f2c2b"
+    }
    }
   ]
  },
@@ -1515,16 +1706,22 @@
   ]
  },
  "1126027204": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "frame",
+   "heads",
+   "storeys",
+   "windows"
+  ],
   "front": "s",
   "wall": [
    "brick",
-   "#a06a50"
+   "#7a4a3f"
   ],
-  "trim": "#d8d1c0",
-  "door": "#3a3d40",
-  "frame": "#5a5c5c",
-  "roof": "#7a5648",
+  "trim": "#8a7766",
+  "door": "#dcd6c6",
+  "frame": "#3a3632",
+  "roof": "#80594a",
   "heads": "stone",
   "storeys": 2,
   "parts": [
@@ -1544,30 +1741,29 @@
    "front": {
     "1": [
      [
-      0.12,
-      "pair"
+      0.28,
+      "door"
      ],
      [
-      0.31,
-      "pair"
-     ],
-     [
-      0.5,
-      "double",
+      0.62,
+      "glass",
       {
-       "light": 0.8
+       "w": 3.4,
+       "h": 2.65,
+       "sill": 0.02
       }
-     ],
-     [
-      0.69,
-      "pair"
-     ],
-     [
-      0.88,
-      "pair"
      ]
     ],
-    "2": "5 pair"
+    "2": [
+     [
+      0.45,
+      "pair"
+     ],
+     [
+      0.8,
+      "pair"
+     ]
+    ]
    },
    "left": {
     "1": "9 pair",
@@ -1580,14 +1776,19 @@
   },
   "porches": [
    {
-    "kind": "open",
-    "at": 0.5,
-    "wide": 3.6,
-    "deep": 1.6,
-    "roof": "flat",
-    "posts": "box",
-    "rail": false
+    "kind": "none"
    }
+  ],
+  "walls": {
+   "2": [
+    "boards",
+    "#85705f"
+   ]
+  },
+  "base_high": 0.15,
+  "src": [
+   "aerial 2020",
+   "street photographs of August 2018"
   ]
  },
  "1202455723": {
@@ -1595,8 +1796,12 @@
    "door",
    "base",
    "trim",
-   "windows",
-   "parapets"
+   "parapets",
+   "windows.front.1",
+   "windows.back",
+   "windows.left",
+   "walls.left",
+   "walls.back"
   ],
   "front": "n",
   "wall": [
@@ -1606,15 +1811,15 @@
   "walls": {
    "left": [
     "brick",
-    "#a8664c"
+    "#b0704f"
    ],
    "right": [
     "brick",
-    "#a8664c"
+    "#b0704e"
    ],
    "back": [
     "brick",
-    "#a8664c"
+    "#b0704f"
    ]
   },
   "trim": "#d5ccb8",
@@ -1638,7 +1843,7 @@
    1,
    1
   ],
-  "parapet": 0.9,
+  "parapet": 0.04,
   "windows": {
    "front": {
     "1": [
@@ -1696,8 +1901,58 @@
      ]
     ]
    },
-   "left": "5 sash",
-   "right": "5 sash"
+   "left": [
+    [
+     0.12,
+     "small",
+     {
+      "h": 1.1,
+      "sill": 1.0
+     }
+    ],
+    [
+     0.5,
+     "sash"
+    ],
+    [
+     0.6,
+     "sash"
+    ],
+    [
+     0.85,
+     "sash"
+    ]
+   ],
+   "right": [
+    [
+     0.285,
+     "small",
+     {
+      "h": 1.1,
+      "sill": 1.0
+     }
+    ],
+    [
+     0.35,
+     "pair"
+    ],
+    [
+     0.45,
+     "sash"
+    ],
+    [
+     0.55,
+     "sash"
+    ],
+    [
+     0.747,
+     "small",
+     {
+      "h": 1.1,
+      "sill": 1.0
+     }
+    ]
+   ]
   },
   "bands": [
    {
@@ -1709,6 +1964,18 @@
     "floor": 5,
     "color": "#d5ccb8",
     "high": 0.3
+   },
+   {
+    "z": 15.18,
+    "color": "#3a3836",
+    "mat": "metal",
+    "high": 0.1,
+    "out": 0.04,
+    "sides": [
+     "right",
+     "left",
+     "back"
+    ]
    }
   ],
   "cornices": [
@@ -1716,10 +1983,7 @@
     "kind": "cap",
     "color": "#d5ccb8",
     "sides": [
-     "front",
-     "left",
-     "right",
-     "back"
+     "front"
     ]
    }
   ],
@@ -1771,12 +2035,34 @@
   ],
   "src": [
    "seen in the street, October 2026",
-   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg",
+   "aerial 2020"
   ],
-  "roof": "#d9d8d3"
+  "roof": "#e6e5e0",
+  "court": [
+   "brick",
+   "#c6a487"
+  ]
  },
  "1202455750": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "frame",
+   "floors",
+   "levels",
+   "base",
+   "heads",
+   "panes",
+   "parapet",
+   "windows",
+   "bands",
+   "cornices",
+   "parapets",
+   "pilasters",
+   "walls.left",
+   "walls.back"
+  ],
   "front": "n",
   "wall": [
    "brick",
@@ -1789,7 +2075,7 @@
    ],
    "right": [
     "brick",
-    "#8a5a48"
+    "#80594b"
    ],
    "back": [
     "brick",
@@ -1893,12 +2179,11 @@
     "sides": [
      "front",
      "left",
-     "right",
      "back"
     ]
    }
   ],
-  "roof": "#565a60",
+  "roof": "#5d686b",
   "parapets": [
    {
     "line": [
@@ -1934,10 +2219,29 @@
      "#cfc6b2"
     ]
    }
+  ],
+  "src": [
+   "aerial 2020",
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ]
  },
  "1202455746": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "floors",
+   "levels",
+   "base",
+   "heads",
+   "panes",
+   "parapet",
+   "windows",
+   "bands",
+   "parapets",
+   "pilasters",
+   "walls.right",
+   "walls.back"
+  ],
   "front": "s",
   "wall": [
    "brick",
@@ -1946,7 +2250,7 @@
   "walls": {
    "left": [
     "brick",
-    "#a37458"
+    "#9d7766"
    ],
    "right": [
     "brick",
@@ -2050,7 +2354,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#c9bfa8",
+    "color": "#e6e4dc",
     "sides": [
      "front",
      "left",
@@ -2098,31 +2402,36 @@
      "#c9bfa8"
     ]
    }
+  ],
+  "src": [
+   "aerial 2020",
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ]
  },
  "1202455745": {
   "unverified": [
-   "walls",
-   "frame",
    "base",
    "heads",
    "panes",
    "parapet",
-   "bands",
-   "roof",
    "cornices",
    "parapets",
-   "pilasters"
+   "pilasters",
+   "walls.right",
+   "walls.back",
+   "windows.front.1",
+   "windows.left",
+   "windows.right"
   ],
   "front": 196,
   "wall": [
    "brick",
-   "#9d8161"
+   "#ab8a62"
   ],
   "walls": {
    "left": [
     "brick",
-    "#a37458"
+    "#a98170"
    ],
    "right": [
     "brick",
@@ -2158,20 +2467,12 @@
    "front": {
     "1": [
      [
-      0.13,
-      "pair"
+      0.12,
+      "sash"
      ],
      [
-      0.33,
-      "pair"
-     ],
-     [
-      0.67,
-      "pair"
-     ],
-     [
-      0.87,
-      "pair"
+      0.29,
+      "sash"
      ],
      [
       0.5,
@@ -2182,39 +2483,67 @@
        "light": 0.7,
        "color": "#3a2c24"
       }
+     ],
+     [
+      0.71,
+      "sash"
+     ],
+     [
+      0.88,
+      "sash"
      ]
     ],
     "+": [
      [
-      0.13,
-      "pair"
-     ],
-     [
-      0.33,
-      "pair"
-     ],
-     [
-      0.5,
+      0.15,
       "sash"
      ],
      [
-      0.67,
+      0.4,
       "pair"
      ],
      [
-      0.87,
+      0.68,
       "pair"
+     ],
+     [
+      0.9,
+      "sash"
      ]
     ]
    },
-   "left": "5 sash",
+   "left": {
+    "1": "5 sash",
+    "+": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.691,
+      "pair"
+     ],
+     [
+      0.762,
+      "sash"
+     ],
+     [
+      0.963,
+      "sash"
+     ]
+    ]
+   },
    "right": "5 sash"
   },
   "bands": [
    {
-    "floor": 2,
+    "floor": 1,
     "color": "#d2c9b4",
-    "high": 0.3
+    "high": 0.25
    },
    {
     "floor": 4,
@@ -2280,11 +2609,29 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "aerial 2020",
+   "https://commons.wikimedia.org/wiki/File:Christ_Church_in_Bloomfield_%26_Glen_Ridge.jpg"
   ]
  },
  "1202455751": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "frame",
+   "floors",
+   "levels",
+   "base",
+   "heads",
+   "panes",
+   "parapet",
+   "windows",
+   "bands",
+   "cornices",
+   "parapets",
+   "pilasters"
+  ],
   "front": "e",
   "wall": [
    "brick",
@@ -2421,7 +2768,7 @@
     ]
    }
   ],
-  "roof": "#bdbab5",
+  "roof": "#c4c2bb",
   "parapets": [
    {
     "line": [
@@ -2457,60 +2804,66 @@
      "#d5ccb8"
     ]
    }
+  ],
+  "src": [
+   "aerial 2020"
   ]
  },
  "1432273766": {
   "unverified": [
-   "roof",
+   "windows.left",
    "windows.back",
-   "windows.left"
+   "windows.right.1",
+   "door"
   ],
   "front": "sw",
   "wall": [
    "stucco",
    "#ddd3c1"
   ],
-  "trim": "#d8d1c2",
+  "trim": "#3a3632",
   "roof": "#3b4046",
   "floors": 2,
   "windows": {
    "front": {
     "1": [
      [
-      0.235,
-      "glass",
+      0.64,
+      "pair",
       {
-       "w": 1.7,
-       "h": 2.9,
-       "sill": 0.1
+       "w": 1.5,
+       "h": 1.3,
+       "sill": 0.75
       }
-     ],
-     [
-      0.8,
-      "square"
      ]
     ],
     "2": [
      [
-      0.235,
-      "glass",
+      0.52,
+      "tall",
       {
-       "w": 1.7,
+       "w": 1.1,
        "h": 2.6,
-       "sill": 0.2
+       "sill": 0
       }
      ],
      [
-      0.52,
-      "tall"
-     ],
-     [
       0.7,
-      "tall"
+      "tall",
+      {
+       "w": 1.1,
+       "h": 2.6,
+       "sill": 0
+      }
      ],
      [
       0.87,
-      "tall"
+      "tall",
+      {
+       "w": 1.1,
+       "h": 2.6,
+       "sill": 0
+      }
      ]
     ]
    },
@@ -2521,7 +2874,45 @@
       "pair"
      ]
     ],
-    "2": []
+    "2": [
+     [
+      0.1292,
+      "sash",
+      {
+       "w": 1.16,
+       "h": 1.9,
+       "sill": 0
+      }
+     ],
+     [
+      0.1752,
+      "sash",
+      {
+       "w": 1.16,
+       "h": 1.9,
+       "sill": 0
+      }
+     ],
+     [
+      0.2078,
+      "blind",
+      {
+       "w": 0.42,
+       "mat": "door",
+       "h": 1.9,
+       "sill": 0
+      }
+     ],
+     [
+      0.2287,
+      "sash",
+      {
+       "w": 0.56,
+       "h": 1.9,
+       "sill": 0
+      }
+     ]
+    ]
    },
    "left": {
     "1": [],
@@ -2531,7 +2922,8 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#4f4a45"
+    "color": "#4f4a45",
+    "body": 1
    }
   ],
   "walls": {
@@ -2543,51 +2935,68 @@
   "frame": "#2f3133",
   "levels": [
    0,
-   3.7
+   3.45
   ],
   "parapet": 0.1,
   "src": [
    "https://www.mapillary.com/app/?pKey=537219650616293&focus=photo",
    "https://www.mapillary.com/app/?pKey=1216076322144291&focus=photo",
-   "https://www.mapillary.com/app/?pKey=310725007163140&focus=photo"
-  ]
+   "https://www.mapillary.com/app/?pKey=310725007163140&focus=photo",
+   "aerial 2020"
+  ],
+  "door": "#3f2a26",
+  "sill": "#ddd3c1",
+  "heads": "none",
+  "entrance": {
+   "at": 0.21,
+   "wide": 3.1,
+   "top": 6.1,
+   "panel": [
+    2.85,
+    3.75
+   ]
+  },
+  "recess": {
+   "front": 3.0,
+   "right": 1.6,
+   "high": 2.7
+  }
  },
  "1432273767": {
   "unverified": [
    "door",
-   "roof",
    "windows.right",
-   "windows.left"
+   "windows.left.1"
   ],
   "front": "sw",
   "wall": [
    "siding",
    "#dfdfae"
   ],
-  "trim": "#ecebdf",
+  "trim": "#4c3431",
   "roof": "#33383f",
   "floors": 2,
-  "base_high": 3.6,
   "shops": [
    {
     "doors": [
-     0.42
-    ],
-    "stairs": [
-     0.93
+     0.337,
+     0.459
     ],
     "frame": "#54433b",
-    "base": [
-     "brick",
-     "#7a5846"
+    "wall": [
+     "metal",
+     "#4d3f38"
     ],
-    "recess": 0.9,
-    "sill": 0.6,
-    "awning": {
-     "color": "#87503f",
-     "deep": 0.7,
-     "high": 0.35
-    }
+    "base": [
+     "metal",
+     "#5a4a40"
+    ],
+    "recess": 1.0,
+    "sill": 0.5,
+    "head": 2.7,
+    "transom": 0.65,
+    "pier": 0.12,
+    "pane": 4
    }
   ],
   "windows": {
@@ -2595,31 +3004,39 @@
     "1": [],
     "2": [
      [
-      0.2,
-      "tall",
+      0.329,
+      "sash",
       {
-       "w": 0.85
+       "w": 0.7,
+       "h": 1.6,
+       "sill": 0.85
       }
      ],
      [
-      0.44,
-      "tall",
+      0.479,
+      "sash",
       {
-       "w": 0.85
+       "w": 0.7,
+       "h": 1.6,
+       "sill": 0.85
       }
      ],
      [
-      0.66,
-      "tall",
+      0.649,
+      "sash",
       {
-       "w": 0.85
+       "w": 0.7,
+       "h": 1.6,
+       "sill": 0.85
       }
      ],
      [
-      0.86,
-      "tall",
+      0.837,
+      "sash",
       {
-       "w": 0.85
+       "w": 0.7,
+       "h": 1.6,
+       "sill": 0.85
       }
      ]
     ]
@@ -2629,25 +3046,112 @@
     "2": 4
    },
    "left": {
-    "1": 1,
-    "2": 4
+    "1": [],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.45,
+      "sash"
+     ],
+     [
+      0.78,
+      "sash",
+      {
+       "w": 0.95,
+       "h": 1.55,
+       "sill": 0.8
+      }
+     ]
+    ]
    }
   },
   "cornices": [
-   {
-    "kind": "tile",
-    "z": 6.25,
-    "color": "#7b5140"
-   },
    {
     "kind": "cap",
     "color": "#ecebdf"
    }
   ],
-  "frame": "#7a3f3c",
+  "frame": "#4c3431",
   "src": [
    "https://www.mapillary.com/app/?pKey=1216076322144291&focus=photo",
-   "https://www.mapillary.com/app/?pKey=161978212604724&focus=photo"
-  ]
+   "https://www.mapillary.com/app/?pKey=161978212604724&focus=photo",
+   "aerial 2020"
+  ],
+  "wing": {
+   "top": 3.05,
+   "front": "sw",
+   "wall": [
+    "stucco",
+    "#cfcabd"
+   ],
+   "trim": "#54433b",
+   "frame": "#54433b",
+   "roof": "#33383f",
+   "floors": 1,
+   "parapet": 0.1,
+   "shops": [
+    {
+     "doors": [
+      0.775
+     ],
+     "frame": "#54433b",
+     "wall": [
+      "metal",
+      "#4d3f38"
+     ],
+     "base": [
+      "metal",
+      "#5a4a40"
+     ],
+     "recess": 1.0,
+     "sill": 0.5,
+     "head": 2.7,
+     "transom": 0.65,
+     "pier": 0.1,
+     "pane": 1.1
+    }
+   ],
+   "windows": {
+    "left": {
+     "1": []
+    },
+    "back": {
+     "1": []
+    },
+    "right": {
+     "1": []
+    }
+   },
+   "cornices": [
+    {
+     "kind": "cap",
+     "color": "#4a3a35",
+     "sides": [
+      "front",
+      "left",
+      "back"
+     ]
+    }
+   ],
+   "walls": {
+    "front": [
+     "metal",
+     "#4d3f38"
+    ]
+   }
+  },
+  "levels": [
+   0,
+   2.95
+  ],
+  "walls": {
+   "front.1": [
+    "metal",
+    "#4d3f38"
+   ]
+  }
  }
 }

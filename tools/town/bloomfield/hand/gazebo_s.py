@@ -1,10 +1,11 @@
 """The white gazebo by Toney's Brook, from a photograph (Toneys_Brook_gazebo_Glen_Ridge_jeh.JPG on
-Wikimedia Commons): eight posts with curved braces, a rail, a grey metal roof with a small
-cupola."""
+Wikimedia Commons): eight posts with curved braces under a row of slats, a rail, lattice round its
+foot, a grey metal roof with a small cupola. The side with the steps from the aerial of 2020."""
 
 import math
 
 import looks
+from facade import Wall
 from forms import ring, turned
 from shapely.geometry import Point
 
@@ -13,7 +14,9 @@ C, R = (-526.6, 382.1), 2.75
 WHITE = looks.paint("#f4f3ee")
 FLOOR = looks.paint("#b5b1a8")
 ROOF = ("metal", "roof_565b5e", "#565b5e")
+LATTICE, GAP = looks.paint("#e6e4dc"), looks.paint("#77746b")
 EAVE, GATE = 3.05, 6  # the side with the steps
+TURN = math.radians(1.5)  # the steps look a little east of south
 
 
 def footprint():
@@ -24,22 +27,43 @@ def green():
     return Point(C).buffer(5.5)
 
 
+def lattice(m, z0, z):
+    """Crossed laths between two boards round the foot."""
+    pts = ring(C, R + 0.2, 8, TURN)
+    for a, b in zip(pts, [*pts[1:], pts[0]], strict=True):
+        w = Wall(m, a, b, {"gap": GAP, "lath": LATTICE})
+        lo, hi, n = z0 + 0.04, z - 0.12, 9
+        w.flat(0.08, w.len - 0.08, lo, hi, "gap", 0.01)
+        step = (w.len - 0.16) / n
+        for j in range(n):
+            s = 0.08 + step * j
+            for e, f in ((s, s + step), (s + step, s)):
+                q = [(e - 0.025, lo), (e + 0.025, lo), (f + 0.025, hi), (f - 0.025, hi)]
+                m.poly([w.at(x, y, 0.02) for x, y in q], LATTICE)
+
+
 def build(m, p):
     z0 = p.z(*C)
     z = z0 + 0.5
-    pts = ring(C, R, 8, math.pi / 8)
-    turned(m, C, [(R + 0.2, z0 - 0.4), (R + 0.2, z)], WHITE, 8, math.pi / 8)
-    m.poly([(*q, z) for q in ring(C, R + 0.2, 8, math.pi / 8)], FLOOR)
+    pts = ring(C, R, 8, TURN)
+    turned(m, C, [(R + 0.2, z0 - 0.4), (R + 0.2, z)], WHITE, 8, TURN)
+    m.poly([(*q, z) for q in ring(C, R + 0.2, 8, TURN)], FLOOR)
+    lattice(m, z0, z)
     for k in range(8):
         a, b = pts[k], pts[(k + 1) % 8]
         d = math.dist(a, b)
         u = ((b[0] - a[0]) / d, (b[1] - a[1]) / d)
         mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
         m.box(a, u, (0.08, 0.08), z, z0 + EAVE, WHITE)
-        m.box(mid, u, (d / 2, 0.06), z0 + EAVE - 0.3, z0 + EAVE, WHITE, bottom=True)
+        m.box(mid, u, (d / 2, 0.06), z0 + EAVE - 0.36, z0 + EAVE - 0.28, WHITE, bottom=True)
+        m.box(mid, u, (d / 2, 0.06), z0 + EAVE - 0.06, z0 + EAVE, WHITE, bottom=True)
+        for j in range(16):
+            t = d * ((j + 0.5) / 16 - 0.5)
+            c = (mid[0] + u[0] * t, mid[1] + u[1] * t)
+            m.box(c, u, (0.03, 0.025), z0 + EAVE - 0.28, z0 + EAVE - 0.06, WHITE, top=False)
         for e, s in ((a, 1), (b, -1)):  # the braces that make an arch between two posts
             v = (u[1], -u[0])
-            top, foot = z0 + EAVE - 0.3, z0 + EAVE - 0.95
+            top, foot = z0 + EAVE - 0.36, z0 + EAVE - 0.95
             line = [(0.0, foot), (0.12, foot + 0.35), (0.32, top - 0.12), (0.65, top)]
             for side in (0.03, -0.03):
                 q = [
@@ -67,7 +91,7 @@ def build(m, p):
             m.box(
                 (mid[0] + u[0] * t, mid[1] + u[1] * t), u, (0.035, 0.035), z + 0.2, z + 0.85, WHITE
             )
-    e, k = z0 + EAVE, math.pi / 8
+    e, k = z0 + EAVE, TURN
     m.poly([(*q, e) for q in ring(C, R + 0.4, 8, k)[::-1]], WHITE)
     turned(m, C, [(R + 0.4, e), (R + 0.4, e + 0.12)], WHITE, 8, k)
     turned(m, C, [(R + 0.42, e + 0.12), (0.3, e + 1.75)], ROOF, 8, k)
