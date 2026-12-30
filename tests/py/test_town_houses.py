@@ -171,9 +171,9 @@ class Houses(unittest.TestCase):
                 self.assertEqual(marked, {True: want, False: every - want})
 
     def test_a_chimney_may_have_a_colour_of_its_own(self):
-        m = built([GABLE], chimneys=[[4, 3, 13], [4, 9, 13, ["brick", "#d8c7a0"]]])
+        m = built([GABLE], chimneys=[[4, 3, 10.8], [4, 9, 10.8, ["brick", "#d8c7a0"]]])
         tops = {(mat[2], round(q[1])) for (mat, *_), (pos, *_) in m.parts.items()
-                for q in pos if q[2] > 22.9}  # fmt: skip
+                for q in pos if q[2] > 20}  # fmt: skip
         self.assertIn(("#808080", 3), tops)
         self.assertNotIn(("#808080", 9), tops)
         self.assertEqual({y for tone, y in tops if tone != "#808080"}, {9})

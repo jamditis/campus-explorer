@@ -527,7 +527,8 @@ def link(m):
             plain(f, top, [pane(f.len / 2, 0.8, z(0.9), z(2.4))])
         for a, b in ((back[-1], LINK[-1]), (LINK[-1], LINK[0])):  # against the church
             plain(Face(m, a, b, MATS), top)
-        solar(m, [(-314.0, 232.6), (-307.4, 235.4), (-309.4, 240.4), (-315.8, 237.6)], z(top + 0.1))
+        roof = [(-314.0, 232.6), (-307.4, 235.4), (-309.4, 240.4), (-315.8, 237.6)]
+        solar(m, roof, z(top - 0.06))
         m.poly([(*p, z(top - 0.03)) for p in LINK], LEAD)
 
 

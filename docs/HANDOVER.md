@@ -95,23 +95,23 @@ both sides), build and pack once, run all tests, take the same views before and 
 6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 9). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 10). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|---|---|---|---|
-| **3** | 2/2 | 5/5 | 15/16 | 6/6 | 10/10 | 16/16 | 18/18 | 23/23 | 5/5 |
-| **2** | 6/6 | 7/7 | 8/8 | 59/59 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
-| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 19/19 | 10/11 | 32/32 | 37/37 | 1/1 |
-| **0** | 16/16 | 28/29 | 17/17 | 18/18 | 37/38 | 9/11 | 28/28 | 46/46 | 4/4 |
-| **-1** | 13/13 | 37/37 | 37/37 | 25/25 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
+| **3** | 2/2 | 5/5 | 15/16 | 6/6 | 11/11 | 15/15 | 18/18 | 24/24 | 5/5 |
+| **2** | 6/6 | 7/7 | 8/8 | 60/60 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
+| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 20/20 | 10/11 | 32/32 | 37/37 | 1/1 |
+| **0** | 16/16 | 28/29 | 18/18 | 18/18 | 35/36 | 9/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 14/14 | 37/37 | 37/37 | 26/26 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
 | **-2** | 15/16 | 37/37 | 38/38 | 8/8 | 24/24 | 17/17 | 26/26 | 26/26 | 13/13 |
-| **-3** | 23/23 | 32/32 | 40/40 | 7/7 | 24/24 | 18/18 | 36/36 | 22/22 | 15/15 |
-| **-4** | 7/8 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
+| **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 24/24 | 18/18 | 36/36 | 22/22 | 15/15 |
+| **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,349 buildings 1,339 have a look or a module. The 1,254 looks in `looks/`: 233 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,012 in part, 9 not at all. The other
-houses are in modules. A photograph or somebody who stood there backs 771 looks; for many more only the roof's colour is
+Of 1,357 buildings 1,347 have a look or a module. The 1,261 looks in `looks/`: 108 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,069 in part, 84 not at all. The other
+houses are in modules. A photograph or somebody who stood there backs 991 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
@@ -134,8 +134,11 @@ How to go on:
    - A large building beside s559_33 is not in the plan at all.
    - The kit cannot draw: a door with sidelights and a fanlight in one frame, a half-round light over a door, a lantern on a
      roof, pointed dormers, brackets along the slopes of a gable, a sign with two lines of words.
-   - The plan ends at x -720 and y 560. It cuts s-717_-442 and s-717_496, and two houses west of s-287_556 lie outside it.
-   - 28 outlines hold several houses that a module draws one by one, or one twin house: `joined` in `place.json` names them.
+   - The plan ends at x -720 and y 560. A house that stands across that edge is whole in the plan; the next ones are plain far
+     houses, among them two west of s-287_556 that one sees well from the street.
+   - Small buildings seen from the air that are not drawn, because no source gives their place well enough: a shed at about
+     (484, 413), garages north of s-526_-205 and behind s-253_385, a canopy at the corner beside 1238417704.
+   - 42 outlines stay as they are, because a module draws several houses in them or a look was fitted to them: `joined` in `place.json` names them.
      All others that the scan had joined are houses of their own since train 8.
    - About a dozen doors and as many garages of looks find no room on their wall and are left out. `square.py X_Y --build`
      names them: "no room for a door".
