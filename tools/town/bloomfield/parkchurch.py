@@ -8,6 +8,8 @@ the transepts and the parish house, the south porch's depth, and the north side 
 
 import math
 
+import garden
+import letters
 from forms import turned
 from looks import material
 from openings import Face, bar, circle, pane, pointed, slope
@@ -23,8 +25,8 @@ PITCH = 1.03
 CORNER = (FRONT - 0.75, SOUTH - 1.3)  # the turret
 TOWER, CORE = (52.9, 17.75), 2.6  # its middle and half its width between the buttresses
 CROWN = LOW + 23.4  # the parapet
-GRANITE = material("limestone", "#999a98")
-DRESSED = ("concrete", "trim_a9a499", "#a9a499")
+GRANITE = material("limestone", "#b0ada5")
+DRESSED = ("concrete", "trim_c0b9aa", "#c0b9aa")
 GLASS = ("glass", "window", "#2b3640")
 RED = ("wood", "door_6d1f22", "#6d1f22")
 DARK = ("metal", "louvre", "#3b3f40")
@@ -113,12 +115,12 @@ def great_window(w, mid):
     for h in (6.1, 7.0, 7.9):
         thin.append([(mid - half, z(h)), (mid + half, z(h))])
     thin.append([(mid - one * 1.5, z(10.0)), (mid + one * 1.5, z(10.0))])
-    for d, h, r in ((1.75, 9.85, 0.36), (1.62, 10.72, 0.32), (2.3, 9.6, 0.2)):
+    for d, h, r in ((1.8, 9.75, 0.42), (1.6, 10.72, 0.36), (1.42, 11.5, 0.2)):
         for k in (-1, 1):
             ring = circle(mid + k * d, z(h), r, 12)
             thin.append([*ring, ring[0]])
-    w.bars(hole, thick, 0.16, "trim", 0.42, 0.12)
-    w.bars(hole, thin, 0.075, "trim", 0.44, 0.0)
+    w.bars(hole, thick, 0.2, "trim", 0.3, 0.12)
+    w.bars(hole, thin, 0.11, "trim", 0.32, 0.05)
     for wide, out in ((0.3, 0.02), (0.5, 0.1)):  # a stepped moulding
         w.surround(hole, wide, out, "trim", foot)
     sill = [(mid - half - 0.5, foot), (mid + half + 0.5, foot)]
@@ -414,10 +416,33 @@ def house(m):
             m.poly([p[3], p[2], (*p[2][:2], top - 0.35), (*p[3][:2], top - 0.35)], IRON)
 
 
-def build(m, _p):
+def board(m, p):
+    """The church's sign on the bed before the front, small evergreens along the wall."""
+    w = face(m, (FRONT + 2.3, MID + 0.1), (FRONT + 2.3, MID + 2.9))
+    g = p.z(*at(FRONT + 2.3, MID + 1.5))
+    back = Face(m, w.at(w.len, 0, 0)[:2], w.at(0, 0, 0)[:2], MATS)
+    for f in (w, back):
+        f.slab(0.0, w.len, g + 0.85, g + 2.05, 0.05, "red")
+        for h in (g + 0.92, g + 1.95):
+            f.flat(0.08, w.len - 0.08, h, h + 0.03, "trim", 0.055)
+        letters.write(f, "PARK", 0.24, w.len / 2, g + 1.65, "trim", 0.056)
+        letters.write(f, "UNITED METHODIST", 0.155, w.len / 2, g + 1.34, "trim", 0.056)
+        letters.write(f, "CHURCH", 0.2, w.len / 2, g + 1.04, "trim", 0.056)
+    for s in (-0.06, w.len + 0.06):
+        m.box(w.at(s, 0, 0)[:2], w.u, (0.06, 0.06), g - 0.2, g + 2.2, RED)
+    with m.inferred():
+        garden.bed(m, rect(FRONT + 0.35, FRONT + 2.9, SOUTH + 0.3, TOWER[1] - CORE - 0.4), p.z)
+        for n, r, high in ((5.9, 0.75, 1.7), (7.3, 0.55, 0.8), (8.7, 0.5, 0.75), (10.0, 0.5, 0.7),
+                           (13.4, 0.5, 0.8), (14.5, 0.55, 1.9)):  # fmt: skip
+            c = at(FRONT + 1.15, n)
+            garden.bush(m, c, p.z(*c), r, high)
+
+
+def build(m, p):
     gable(m)
     tower(m)
     nave(m)
     porch(m)
     transept(m)
     house(m)
+    board(m, p)

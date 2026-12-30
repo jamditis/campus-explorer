@@ -25,7 +25,7 @@ TALL = (FRONT - 2.7, 5.9, 2.7)  # the great tower: middle (e, n), half its width
 SMALL = (FRONT - 2.4, 19.55, 2.4)
 FLOOR = 1.6  # the doors, over the pavement
 SOUTH, NORTH = 3.4, 21.8  # the nave's walls
-BRICK = material("brick", "#90735a")
+BRICK = material("brick", "#99694f")
 TAN = material("brick", "#b2946d")
 RED = material("brick", "#854a3b")
 STONE = ("square_block", "wall_limestone_a08f84", "#a08f84")
@@ -181,11 +181,11 @@ def tall(m):
                 w.slab(mid + 1.65, w.len, z(h0), z(h1), out, mat)
             else:
                 w.slab(0, w.len, z(h0), z(h1), out, mat)
-        for s, k in ((0.0, 1), (w.len, -1)):  # the wider foot, stepped off in stone
+        for s, k in ((0.0, 1), (w.len, -1)):  # the wider foot, stepped off in brick
             a, b = sorted((s, s + k * 0.75))
             w.slab(a, b, z(1.5), z(11.6), 0.24, "wall", under=False)
             for j in range(4):
-                w.slab(a, b, z(11.6 + 0.35 * j), z(11.95 + 0.35 * j), 0.22 - 0.05 * j, "trim")
+                w.slab(a, b, z(11.6 + 0.35 * j), z(11.95 + 0.35 * j), 0.22 - 0.05 * j, "wall")
     spire(m, (ce, cn), h, top, 40.0, True, 1.7)
 
 
