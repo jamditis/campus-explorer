@@ -157,7 +157,7 @@ def build(m, p):
                 for q in (q for q in h.parts if q not in h.solids and q not in h.closed):
                     porch(h, q, sawn=q.y0 > 10)
                 entry(h, max(t for t, _ in h.groups))
-        if b["id"] == PANED:  # small clipped cones, seen in a view of 2021; their places are a guess
+        if b["id"] == PANED:  # clipped cones, view of 2021; where they stand is a guess
             with m.inferred():
                 for x, y in ((7.7, 0.4), (7.7, 4.3), (7.7, 7.6)):
                     c = h.xy(x, y)

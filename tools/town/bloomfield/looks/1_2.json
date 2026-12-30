@@ -13,7 +13,8 @@
    "chimneys",
    "windows",
    "dormers.left",
-   "dormers.right"
+   "dormers.right",
+   "pier"
   ],
   "front": "n",
   "wall": [

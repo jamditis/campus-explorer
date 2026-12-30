@@ -2842,7 +2842,7 @@
    "#b9b8b2"
   ],
   "trim": "#f1f0ea",
-  "door": "#4a2c28",
+  "door": "#eeece4",
   "parts": [
    [
     -0.2,
@@ -2872,7 +2872,8 @@
     "posts": "box",
     "rail": "wall",
     "wrap": "left",
-    "along": 9.4
+    "along": 9.4,
+    "steps": 0.5
    }
   ],
   "panes": [
@@ -2940,9 +2941,9 @@
     "attic": [
      [
       0.5,
-      "pair",
+      "sash",
       {
-       "w": 1.4,
+       "w": 0.85,
        "h": 1.5
       }
      ]
@@ -2971,8 +2972,6 @@
    }
   },
   "unverified": [
-   "door",
-   "roof",
    "windows.left",
    "windows.right",
    "windows.back"
@@ -2980,7 +2979,8 @@
   "src": [
    "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
    "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo",
-   "seen in the street, view of 2018"
+   "seen in the street, view of 2018",
+   "seen in the street, view of 2017"
   ],
   "pier": [
    "siding",
@@ -2994,7 +2994,8 @@
     "over": 5,
     "color": "#f2f1ec"
    }
-  ]
+  ],
+  "roof": "#a9aaa8"
  },
  "1289202470": {
   "front": "n",
