@@ -17,17 +17,22 @@ def cdt(poly):
     return out
 
 
+def areas(shape):
+    """The areas of a shape. A union can leave lines beside them, and then it has no boundary."""
+    return [g for g in getattr(shape, "geoms", [shape]) if g.area > 0]
+
+
 def faces_of(shapes, bounds, cell):
     """One net of faces from several outlines and a square grid: neighbours share every point.
     Returns [(polygon, name of the first shape in `shapes` that holds it)]."""
+    parts = {k: areas(s) for k, s in shapes.items()}
     x0, y0, x1, y1 = bounds
     net = [box(*bounds).boundary]
     net += [LineString([(x, y0), (x, y1)]) for x in frange(x0, x1, cell)]
     net += [LineString([(x0, y), (x1, y)]) for y in frange(y0, y1, cell)]
-    net += [s.boundary for s in shapes.values()]
+    net += [g.boundary for own in parts.values() for g in own]
     net = unary_union(shapely.set_precision(net, 0.01))
-    trees = {k: STRtree(parts := list(getattr(s, "geoms", [s]))) for k, s in shapes.items()}
-    parts = {k: list(getattr(s, "geoms", [s])) for k, s in shapes.items()}
+    trees = {k: STRtree(own) for k, own in parts.items()}
     out = []
     for f in polygonize(net):
         if f.area < 1e-3:

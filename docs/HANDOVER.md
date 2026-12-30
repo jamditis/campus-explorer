@@ -32,7 +32,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      photograph. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
-   - Walks and lawns round the halls are read from the aerial (`grounds.py`).
+   - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
+     Hall are from the scan (`T_BANKS` in `quad.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
      needed; a web search on 29 December 2026 found none that may be used as a source.

@@ -11,6 +11,7 @@ TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import build
+    import grounds
     import mesh
     import own
     from shapely.geometry import Point, Polygon
@@ -31,6 +32,16 @@ class Grounds(unittest.TestCase):
                 if Polygon([pos[k][:2] for k in idx[i : i + 3]]).contains(Point(x, y)):
                     return key[0]
         return None
+
+    def test_brick_lies_flat_on_the_walk_before_talbott_hall(self):
+        m = mesh.Mesh()
+        grounds.build(m, self.p)
+        ((pos, _, _),) = m.parts.values()
+        up = [z - self.p.z(x, y) for x, y, z in pos]
+        self.assertLess(max(up), 0.03)
+        for x0, y0, x1, y1 in grounds.BRICKS:
+            for x, y in ((x0, y0), (x1, y1)):
+                self.assertTrue(any(abs(a - x) + abs(b - y) < 0.01 for a, b, _ in pos))
 
     def test_walks_are_paved_and_shadows_are_lawn(self):
         pave, lawn = build.GROUND["pave"], build.GROUND["lawn"]

@@ -101,6 +101,7 @@ def build(m, p, _rail_z):
     quad.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
+    grounds.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
