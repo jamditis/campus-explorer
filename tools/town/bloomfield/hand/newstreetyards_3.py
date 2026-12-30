@@ -1,8 +1,9 @@
 """Small things at four houses of New Street and Spruce Street that a look cannot say: the low
-windows of a cellar in the foundation (s427_505), a round clipped bush left of high steps (s321_520), a
-white garden arch in the yard east of a house (s361_518), a brown gate over a drive (s384_514). The
-houses are the kit's own, from their looks (looks/2_3.json). Seen in the street, October 2026 (New
-Street in views of 2026). UNVERIFIED: the sizes, the exact places, how many cellar windows."""
+windows of a cellar in the foundation (s427_505), a round clipped bush left of high steps
+(s321_520), a white garden arch in the yard east of a house (s361_518), a brown gate over a drive
+(s384_514). The houses are the kit's own, from their looks (looks/2_3.json). Seen in the street,
+October 2026 (New Street in views of 2026). UNVERIFIED: the sizes, the exact places, how many
+cellar windows."""
 
 import math
 

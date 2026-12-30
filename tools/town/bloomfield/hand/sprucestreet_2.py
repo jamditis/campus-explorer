@@ -2,11 +2,11 @@
 cannot say: two clipped yellow-green bushes in white pots (POTS), a flag at a porch (FLAG), two
 green garden chairs (CHAIRS), a red Japanese maple where the scan has a small tree (MAPLE), and
 maples among the scan's trees (MAPLES), and the big spruce before 1289150673 (SPRUCE) in place of
-the broadleaf tree that the plan has there (BROADLEAF). The garage door of 1289150672 (GARAGE) goes
-down to the ground here: the kit ends it at the height of the house's foundation. The three houses of IDS are the kit's own,
-from their looks. Seen in the street in October 2026 and in views of 2025. UNVERIFIED: the sizes,
-how far they stand from the walls, which of the scan's trees are the maples, and the size and the
-place of the spruce (13 m high, 2.1 m in radius)."""
+the broadleaf tree that the plan has there (BROADLEAF). The garage door of 1289150672 (GARAGE)
+goes down to the ground here: the kit ends it at the height of the house's foundation. The three
+houses of IDS are the kit's own, from their looks. Seen in the street in October 2026 and in views
+of 2025. UNVERIFIED: the sizes, how far they stand from the walls, which of the scan's trees are
+the maples, and the size and the place of the spruce (13 m high, 2.1 m in radius)."""
 
 import json
 import math
