@@ -1,0 +1,24 @@
+{
+ "zone": "deltastation footprint",
+ "notes": "The Delta filling station on Valley Road from the edge of the carriageway to the white fence, with the bank and the hedge north of it.",
+ "footprint": [[501.26, 902.08], [522.33, 953.21], [522.1, 953.31], [531.29, 975.59], [521.12, 979.78], [518.57, 976.5], [511.42, 968.85], [510.32, 968.55], [497.06, 979.42], [472.26, 919.23], [474.49, 917.56], [488.04, 906.88], [493.86, 902.38], [496.17, 901.42], [497.24, 903.74]],
+ "own_tiles": true,
+ "own_tiles_why": "It takes the strip of the area interchange at its two drives over (claim), whose tiles need not be exported again: its objects go in tiles of their own.",
+ "build_after": ["interchange"],
+ "supersede": {
+  "notes": "clip: the far ground. claim: interchange's verge and its flat drive mouth before the yard. drop: the far house, whose box stood for the shop.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "claim": ["interchange"],
+  "volumes": [
+   {
+    "name": "delta_trees_on_the_old_ground",
+    "ring": [[501.26, 902.08], [522.33, 953.21], [522.1, 953.31], [531.29, 975.59], [521.12, 979.78], [518.57, 976.5], [511.42, 968.85], [510.32, 968.55], [497.06, 979.42], [472.26, 919.23], [474.49, 917.56], [488.04, 906.88], [493.86, 902.38], [496.17, 901.42], [497.24, 903.74]],
+    "keep": ["^(?!Tree_)"],
+    "scripted": "shared",
+    "why": "trees of older models inside the outline: they stood where the yard is"
+   }
+  ]
+ }
+}
