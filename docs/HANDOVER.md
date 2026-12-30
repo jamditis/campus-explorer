@@ -143,6 +143,8 @@ How to go on:
      It is Montclair's setting too: change it with pictures of both places.
    - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
+   - A hairline crack crosses Broad Street at x = 0, where two squares meet: each file rounds its points alone. The remedy in
+     work on `bloomprops/kit` is a strip under the edges of the ground (`build.ground`).
    - 1316392820 and 1316392821 are twin blocks with equal colors. White panels lie on the roof of s285_525.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    neutral words (SHOES, GRILL), never the name of a shop or of a person.
