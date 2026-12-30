@@ -35,7 +35,7 @@ from quad import (
     talbott,
     well,
 )
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
 from signs import plate
@@ -364,6 +364,14 @@ C_BUSHES = [(0.4, 9.1, 0.95, 1.6), (2.9, 9.6, 0.36, 0.72), (3.9, 9.6, 0.36, 0.72
 C_BENCHES = [((9.5, 1.5), (11.4, 1.6)), ((11.9, 1.9), (13.4, 1.8)), ((7.6, -1.6), (9.6, -2.0))]
 C_BEDS = [[(-0.2, 8.0), (4.0, 7.7), (7.3, 9.0), (7.3, 10.38), (-0.2, 10.38)],
           [(13.6, 0.3), (15.28, 0.3), (15.28, 3.5), (14.2, 3.2)]]  # fmt: skip
+# along Austin Place from the south: columnar evergreens, round shrubs (e, n, radius, height)
+C_CYPRESS = [(28.7, n) for n in (0.9, 1.9, 2.9, 3.9)]
+C_SHRUBS = [(28.8, 6.4, 0.6, 1.1), (28.9, 8.2, 0.7, 1.2), (28.8, 10.4, 0.6, 1.0),
+            (28.9, 16.2, 0.65, 1.1)]  # fmt: skip
+C_WALL_BED = flat(27.65, 29.8, 0.2, 21.9)
+C_ROUND = (120.6, -134.9)  # the round bed of bark under the tree at the north-west corner
+C_FENCE = (14.1, 20.4, -1.7, 0.05)  # the white fence round the condensers at the south end
+FIR = ("wood", "trim_33482e", "#33482e")
 C_EAVE, C_TOP = 47.8, 50.2
 C_END = [(q, C_EAVE + z, 1.02, 1.2) for q in (0.0,) for z in (-4.8, -2.1, 0.45)]
 C_SPEC = {
@@ -391,8 +399,16 @@ S_SPEC = {
 }  # fmt: skip
 SHAFT = (23.9, 26.2, 22.7, 24.4)  # the chimney at the north end, in the scan and on the aerial
 # trees of the map that do not stand there, and those that do: x, y, height, crown, kind
-AWAY = [(128.4, -203.2), (138.0, -199.0), (158.6, -211.8)]  # fmt: skip
+AWAY = [(124.8, -156.2), (136.0, -161.5), (121.2, -134.3), (133.8, -126.8), (144.6, -128.6),
+        (128.4, -203.2), (138.0, -199.0), (158.6, -211.8)]  # fmt: skip
 TREES = [
+    (127.6, -153.4, 19.5, 8.5, "PinOak"),  # three trunks in the angle of Clee Hall
+    (128.7, -152.6, 18.4, 7.4, "PinOak"),
+    (127.8, -152.1, 17.6, 7.0, "PinOak"),
+    (*C_ROUND, 16.5, 6.8, "PinOak"),
+    (133.8, -126.8, 16.0, 6.2, "LondonPlane"),  # at the curb of Liberty Street
+    (157.6, -132.8, 9.5, 3.4, "HoneyLocust"),  # yellow leaves
+    (154.8, -147.6, 4.6, 1.1, "RedMaple"),  # the thin young one
     (129.2, -203.2, 21.5, 10.0, "PinOak"),  # in the angle of Schweitzer Hall
     (138.0, -199.6, 15.0, 5.0, "PinOak"),
     (158.4, -212.8, 9.4, 3.3, "RedMaple"),  # dark red
@@ -428,7 +444,12 @@ def build_clee(m, ground):
         ventilator(f, e - 0.8, e + 0.8, 17.2, 20.8, 50.2, 51.7, 2)
     for n in (9.3, 13.0):
         ventilator(f, 22.6, 26.3, n - 0.8, n + 0.8, 50.2, 51.68, 1)
+    south = Wall(m, f.at(*C_RING[2]), f.at(*C_RING[3]), MATS)
+    louvres(south, 6.15, 50.95, 0.6, 0.55)
+    east = Wall(m, f.at(*C_RING[3]), f.at(*C_RING[4]), MATS)
+    plate(east, 20.75, 41.95, ("CLEE HALL",), 1.5, 0.5, 0.13)
     sides(f, well(f, C_AREA, 39.2, 0.4), ground)
+    condensers(f, ground)
 
 
 def boards(f, a, b, ground, high, mat, both=True):
@@ -455,6 +476,16 @@ def condenser(f, e, n, half, z, high):
             z + high + 0.1, GUTTER)  # fmt: skip
 
 
+def condensers(f, ground):
+    """Clee Hall's three condensers (on the aerial) behind the tall white fence at the drive."""
+    e0, e1, n0, n1 = C_FENCE
+    boards(f, (e0, n1), (e0, n0), ground, 2.2, BOARD)
+    boards(f, (e0, n0), (e1, n0), ground, 2.2, BOARD)
+    for e in (15.6, 17.4, 19.2):
+        z = ground(*f.at(e, -0.8))
+        condenser(f, e, -0.8, 0.5, z - 0.1, 1.2)
+
+
 def court(m, ground):
     """The bushes, benches, table and bin of Clee Hall's court."""
     f = clee(m)
@@ -463,6 +494,13 @@ def court(m, ground):
         garden.bed(m, [f.at(*p) for p in ring], ground)
     for e, n, r, high in C_BUSHES:
         garden.bush(m, f.at(e, n), z(e, n), r, high)
+    garden.bed(m, [f.at(*p) for p in C_WALL_BED], ground)
+    for spot in C_CYPRESS:
+        garden.cypress(m, f.at(*spot), z(*spot) - 0.1, 0.5, 5.2, FIR, 10, 12)
+    for e, n, r, high in C_SHRUBS:
+        garden.bush(m, f.at(e, n), z(e, n), r, high)
+    garden.hedge(m, f.at(0.0, 22.75), f.at(27.4, 22.75), ground, 1.1, 0.42)
+    garden.bed(m, list(Point(C_ROUND).buffer(2.0, 6).exterior.coords)[:-1], ground)
     for a, b in C_BENCHES:
         garden.bench(m, f.at(*a), f.at(*b), z(*a), garden.RED)
     garden.bench(m, f.at(11.2, 8.7), f.at(13.0, 8.7), z(12, 8.7), garden.GREY, 1)
