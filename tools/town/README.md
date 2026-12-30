@@ -30,6 +30,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `houses.py` | A house as faces: siding, windows, doors, porches, eaves, chimneys |
 | `cover.py` | Lawn, drives and yards from the aerial and the scan's brightness; a tree weakens the scan's light, so under it the strongest returns count (needs the evidence folder) |
 | `verges.py` | The strip of lawn between a street's curb and its sidewalk, and the walk where the scan shows it (needs the evidence folder) |
+| `brook.py` | A brook between its walls, measured on the scan (`python tools/town/brook.py PLACE EV` prints the runs for the place's `water.json`), and swimming pools |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |

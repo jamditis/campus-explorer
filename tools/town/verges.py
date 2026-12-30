@@ -13,6 +13,7 @@ OUT = np.arange(0.25, 6.0, 0.25)  # metres from the edge of the roadway
 CELL = 0.25  # metres, of the brightness picture
 WIDE = 1.5  # a sidewalk
 PAVED = 3.4  # what a street has beside it when nothing is measured (plan.py)
+REACH = 6.0  # how far from the roadway the map may have drawn that walk
 CORNER = 4.0  # paved whole at both ends of a run
 WINDOW, LEAP = 24.0, 8.0  # metres along the street that one measure takes, and to the next one
 CLEAR = 0.12  # how much darker than both strips a walk is
@@ -142,10 +143,16 @@ def zero(_s):
     return 0.0
 
 
+def limit(_s):
+    return REACH
+
+
 def walks(road, sample, frame):
-    """(lawn, paving) beside the roadway, wherever the scan shows a walk with lawn on both sides.
+    """(lawn, paving, reach) beside the roadway, wherever the scan shows a walk with lawn on both
+    sides. A sidewalk of the map inside `reach` is the same walk drawn less exactly; drives are
+    left out.
     `sample(x, y)`: the brightness of the ground."""
-    soft, hard = [], []
+    soft, hard, reach = [], [], []
     for line in runs(road):
         if line.length < 2 * CORNER + 8 or not frame.contains(line.interpolate(0.5, True)):
             continue
@@ -160,12 +167,14 @@ def walks(road, sample, frame):
         cross = drives(at, v, mid)
         for s0, s1 in spans(found, mid, line.length):
             ends = [0 if s0 == CORNER else s0, line.length if s1 == line.length - CORNER else s1]
-            keep = [strip(line, *ends, near, away)]
+            keep, over = [strip(line, *ends, near, away)], [Polygon()]
             for a, b in cross:
                 a, b = max(a, s0), min(b, s1)
                 if b - a > 1:
                     keep.append(strip(line, a, b, zero, far))
+                    over.append(strip(line, a, b, zero, limit))
             hard += keep
+            reach.append(strip(line, s0, s1, zero, limit).difference(unary_union(over)))
             soft.append(strip(line, s0, s1, zero, far).difference(unary_union(keep)))
     hard = unary_union(hard)
-    return unary_union(soft).difference(hard), hard
+    return unary_union(soft).difference(hard), hard, unary_union(reach)

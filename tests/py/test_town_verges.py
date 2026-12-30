@@ -27,7 +27,9 @@ class Walks(unittest.TestCase):
             out = np.where((y > 10) & (x > 50) & (x < 54), ASPHALT, out)
             return np.where((y > 0) & (y < 10), ASPHALT, out)
 
-        self.soft, self.hard = verges.walks(box(0, 0, 100, 10), sample, box(-50, -50, 150, 60))
+        self.soft, self.hard, self.reach = verges.walks(
+            box(0, 0, 100, 10), sample, box(-50, -50, 150, 60)
+        )
 
     def test_the_verge_is_lawn_and_the_walk_is_paved(self):
         for x, y, lawn in ((30, 10.5, True), (30, 12.0, False), (30, 13.2, True), (80, 10.5, True)):
@@ -36,6 +38,11 @@ class Walks(unittest.TestCase):
 
     def test_a_drive_crosses_the_verge(self):
         self.assertTrue(self.hard.contains(Point(52, 10.5)))
+
+    def test_the_maps_own_sidewalk_goes_only_where_the_walk_was_found(self):
+        self.assertTrue(self.reach.contains(Point(30, 15)))
+        self.assertFalse(self.reach.contains(Point(52, 15)))  # the drive
+        self.assertFalse(self.reach.intersects(box(0, -10, 100, 0).buffer(-0.1)))
 
     def test_paving_up_to_the_shops_stays(self):
         self.assertTrue(self.soft.intersection(box(5, -10, 95, 0)).is_empty)

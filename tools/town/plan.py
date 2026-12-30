@@ -647,12 +647,17 @@ def main(folder, evidence):
         # a drive or a court joins the street; what lies loose behind a house is a shaded lawn
         way = unary_union([road, pave, lots]).buffer(1.5)
         hard = unary_union([g for g in getattr(hard, "geoms", [hard]) if g.intersects(way)])
+        # open water is as dark in the scan as asphalt
+        brook = unary_union([LineString(p).buffer(6) for p, t in ways.values() if len(p) > 1
+                             and t.get("waterway") and "tunnel" not in t])  # fmt: skip
+        hard = hard.difference(brook)
         green = yard.difference(unary_union([hard, lots])).buffer(-0.3).buffer(0.3)
         lawn = unary_union([lawn, green])
         yard = yard.difference(green)
         fine = cover.brightness(x[soil], y[soil], pts[soil, 7], bounds, pts[soil, 5], verges.CELL)
-        verge, walk = verges.walks(road, verges.sampler(fine, bounds), frame)
-        verge = verge.intersection(free).difference(unary_union([paths, plaza, alleys, lots]))
+        verge, walk, reach = verges.walks(road, verges.sampler(fine, bounds), frame)
+        verge = verge.union(pave.intersection(reach).difference(walk)).intersection(free)
+        verge = verge.difference(unary_union([paths, plaza, alleys, lots]))
         walk = walk.intersection(free).difference(verge)
         pave = unary_union([pave.difference(verge), walk])
         lawn = unary_union([lawn.difference(walk), verge])

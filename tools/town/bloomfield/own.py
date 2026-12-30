@@ -3,6 +3,10 @@
 westminster.py, collegehall.py, library.py, quad.py,
 gymnasium.py) and what the viewer needs to know of it."""
 
+import json
+from pathlib import Path
+
+import brook
 import collegehall
 import glenridge
 import grounds
@@ -15,6 +19,8 @@ import rails
 import station
 import techcenter
 import westminster
+from shapely.geometry import Polygon
+from shapely.ops import unary_union
 
 __all__ = ["track"]
 OWN = (
@@ -40,6 +46,9 @@ CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
 
+# Toney's Brook between its walls, from the scan of 2023, and the pools of the map
+WATER = json.loads(Path(__file__).with_name("water.json").read_text())
+
 
 def holes():
     return (
@@ -50,6 +59,8 @@ def holes():
         | library.footprint()
         | quad.footprint()
         | gymnasium.footprint()
+        | brook.footprint(WATER["brook"])
+        | unary_union([Polygon(r) for r in WATER["pools"]])
     )
 
 
@@ -86,6 +97,9 @@ def build(m, p, _rail_z):
     library.build(m, p)
     quad.build(m, p)
     gymnasium.build(m, p)
+    brook.build(m, p, WATER["brook"])
+    for ring in WATER["pools"]:
+        brook.basin(m, p, ring)
 
 
 def detail(_shape):
