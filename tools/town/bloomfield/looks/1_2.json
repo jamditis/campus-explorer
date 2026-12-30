@@ -83,7 +83,7 @@
     "side": "front",
     "at": 0.55,
     "wide": 3.4,
-    "high": 1.5,
+    "high": 1.9,
     "back": 1.0,
     "roof": "hip",
     "windows": 2
@@ -92,7 +92,7 @@
     "side": "left",
     "at": 0.64,
     "wide": 3.4,
-    "high": 1.5,
+    "high": 1.9,
     "back": 1.0,
     "roof": "hip",
     "windows": 2
@@ -101,7 +101,7 @@
     "side": "right",
     "at": 0.36,
     "wide": 3.4,
-    "high": 1.5,
+    "high": 1.9,
     "back": 1.0,
     "roof": "hip",
     "windows": 2

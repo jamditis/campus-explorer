@@ -4070,12 +4070,24 @@
    "trim",
    "garage",
    "windows",
-   "porches"
+   "porches",
+   "parts"
   ],
   "trim": "#efeee9",
   "garage": "#e8e7e1",
   "src": [
    "seen in the street, view of 2025"
+  ],
+  "parts": [
+   [
+    0,
+    8,
+    0.5,
+    4.5,
+    "ridge_x",
+    2.6,
+    0.35
+   ]
   ]
  },
  "s452_75": {

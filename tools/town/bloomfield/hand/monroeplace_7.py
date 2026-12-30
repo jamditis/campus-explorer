@@ -35,20 +35,20 @@ FRAMES = {  # the plan has these as plain blocks; x runs east along the back, y 
 }  # fmt: skip
 # (height, how far inside the eaves) of each break of a mansard, and its dormers by side
 MANSARDS = {
-    DECKED: ([(9.55, 1.6)], -0.3, {"n": (0.27, 0.73), "e": (0.3, 0.7), "w": (0.3, 0.7)}),
+    DECKED: ([(9.55, 1.6)], -0.3, {"n": (0.5,), "e": (0.5,), "w": (0.3, 0.7)}),
     TALL: ([(9.75, 0.75), (10.55, 2.6)], 0.0,
-           {"n": (0.27, 0.73), "e": (0.2, 0.5, 0.8), "w": (0.2, 0.5, 0.8)}),
+           {"n": (0.5,), "e": (0.2, 0.5, 0.8), "w": (0.2, 0.5, 0.8)}),
     SMALL: ([(9.8, 0.7), (10.12, 1.8)], 0.0, {"n": (0.5,), "e": (0.27, 0.73), "w": (0.27, 0.73)}),
 }  # fmt: skip
 # porches as boxes: (a roof's row, its open sides); the first has the steps before the front doors
 GALLERIES = {
     DECKED: [([0.2, 8.95, 11.88, 15.4, "flat", 3.5, 0.0], "nwe"), ([7.08, 8.95, 4.6, 11.88,
     "flat", 3.5, 0.0], "es")],
-    ARCHED: [([0.1, 8.1, 13.65, 16.5, "shed_s", 3.5, 0.2], "new")],
+    ARCHED: [([0.1, 10.4, 13.65, 16.5, "shed_s", 3.5, 0.2], "new")],
     WING: [([3.5, 10.9, 13.65, 16.5, "flat", 4.1, 0.0], "ne"), ([0.1, 3.5, 12.15, 16.5, "flat",
     4.1, 0.0], "nw")],
 }  # fmt: skip
-SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), LOW: (0,), SMALL: (0,)}  # with sawn brackets
+SCROLLED = {RAFTERS: (0,), BRACKETS: (0, 1), LOW: (0,), SMALL: (0,)}  # with sawn brackets
 
 
 class Old(houses.House):
@@ -200,27 +200,8 @@ def extras(h, name, known):
     for k in SCROLLED.get(name, ()):
         spec = [q for q in known["porches"] if q["kind"] != "stoop"][k]
         scrollwork(h, [q for q in h.parts if q not in h.solids][k], spec)
-    if name in (GOTHIC, LOW):
+    if name == GOTHIC:
         bargeboard(h, h.main)
-    if name == SHINGLED:
-        lantern(h, h.main)
-
-
-def lantern(h, q, half=1.0, high=1.35):
-    """The small square lantern on a low roof, near its front (seen in the street, October 2026)."""
-    x, y, foot = (q.x0 + q.x1) / 2, q.y1 - 2.6, q.top() - 0.8
-    top = q.top() + high
-    ring = lambda r: [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]  # noqa: E731
-    for k in range(4):
-        a, b, c, d = (ring(r)[(k + j) % 4] for r in (half, half + 0.25) for j in (0, 1))
-        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-        w.flat(0, w.len, h.low + foot, h.low + top, "wall")
-        for s in (0.3, 1.05):
-            w.flat(s - 0.05, s + 0.7, h.low + top - 1.15, h.low + top - 0.2, "trim", 0.02)
-            w.flat(s, s + 0.65, h.low + top - 1.1, h.low + top - 0.25, "glass", 0.03)
-        h.face([(*a, top), (*b, top), (*d, top), (*c, top)], "trim")
-        h.face([(*c, top), (*d, top), (*d, top + 0.12), (*c, top + 0.12)], "trim")
-        h.face([(*c, top + 0.12), (*d, top + 0.12), (x, y, top + 0.5)], "roof")
 
 
 def mansard(h, q, breaks, back, dormers, slope):

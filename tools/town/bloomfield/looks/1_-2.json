@@ -1758,12 +1758,9 @@
  },
  "1202455640": {
   "unverified": [
-   "cornices",
-   "levels",
-   "panes",
-   "sill",
    "windows.left",
    "windows.right",
+   "windows.back",
    "the places of the front's windows",
    "entrances"
   ],
@@ -1782,8 +1779,8 @@
   ],
   "heads": "none",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -1791,10 +1788,8 @@
   "sill": "#dcd4be",
   "cornices": [
    {
-    "kind": "corbel",
-    "color": "#cfc6b4",
-    "high": 0.5,
-    "deep": 0.25
+    "kind": "cap",
+    "color": "#cfc6b4"
    }
   ],
   "front": "w",
@@ -1908,15 +1903,15 @@
    "left": {
     "1": [
      [
-      0.12,
-      "pair",
+      0.1,
+      "sash",
       {
        "sill": 1.8
       }
      ],
      [
       0.36,
-      "sash",
+      "pair",
       {
        "sill": 1.8
       }
@@ -1929,8 +1924,8 @@
       }
      ],
      [
-      0.88,
-      "pair",
+      0.9,
+      "sash",
       {
        "sill": 1.8
       }
@@ -1938,20 +1933,20 @@
     ],
     "+": [
      [
-      0.12,
-      "pair"
+      0.1,
+      "sash"
      ],
      [
       0.36,
-      "sash"
+      "pair"
      ],
      [
       0.64,
       "sash"
      ],
      [
-      0.88,
-      "pair"
+      0.9,
+      "sash"
      ]
     ]
    },
@@ -2001,6 +1996,56 @@
      ],
      [
       0.85,
+      "sash"
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.12,
+      "sash",
+      {
+       "sill": 1.8
+      }
+     ],
+     [
+      0.37,
+      "sash",
+      {
+       "sill": 1.8
+      }
+     ],
+     [
+      0.63,
+      "sash",
+      {
+       "sill": 1.8
+      }
+     ],
+     [
+      0.88,
+      "sash",
+      {
+       "sill": 1.8
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.12,
+      "sash"
+     ],
+     [
+      0.37,
+      "sash"
+     ],
+     [
+      0.63,
+      "sash"
+     ],
+     [
+      0.88,
       "sash"
      ]
     ]
@@ -2167,18 +2212,44 @@
    {
     "at": 0.5,
     "wide": 2.2,
-    "color": "#d6cfc0"
+    "color": "#d6cfc0",
+    "lamps": true
    }
   ],
   "walls": {
    "left": [
     "brick",
-    "#a99b86"
+    "#aa9a80"
    ],
    "back": [
     "brick",
     "#85563f"
    ]
-  }
+  },
+  "escapes": [
+   {
+    "side": "left",
+    "at": 0.36,
+    "floors": [
+     2,
+     3,
+     4
+    ],
+    "wide": 3.6,
+    "color": "#dcd4be"
+   }
+  ],
+  "bands": [
+   {
+    "z": 14.4,
+    "color": "#cfc6b4",
+    "high": 0.12,
+    "out": 0.05,
+    "sides": [
+     "front",
+     "left"
+    ]
+   }
+  ]
  }
 }

@@ -1,25 +1,26 @@
-"""98, 102 and 106 Broad Street, three frame houses of the late 19th century between the library
-and Madame Cooke's school: number 98 with its oriel over a low front with an arched door, the others
-with their gables to the street behind closed porches.
+"""Three frame houses of the late 19th century between the library and the school on the green: the
+south one with its oriel over a low front with an arched door, the middle one and the north one with
+their gables to the street behind closed porches.
 
 Walls, eaves, ridges and porch roofs are from the 2023 scan. The fronts are after two photographs
-of the Town Green in the district's National Register nomination (1977). Of numbers 98 and 102 as
-seen in the street, October 2026: the colours, the round hood on posts over the door of 98 and its
-shutters; the brick front with its band of windows, sign and awning, the paired
-window and the cross-piece in the gable, the picket fence of 102. Later in October 2026, over what
-was seen before: the open porch on square cream columns along the left half of 98, the sunburst in
-its hood, a bay of two storeys on its north side, and there a low wing with a white door of nine
-panes, brick steps and a black rail; the taupe boards of 102 under a gable of red shingles, its
-one wide window with dark red shutters, its brick steps with white rails, its open wooden balcony
-in the south, its small cross gable in the north. Of 106: the white-cream
-boards, the open balcony over the glazed porch, the gabled hood at the right, the picket fence.
+of the Town Green in the district's National Register nomination (1977). Of the south and the middle
+house as seen in the street, October 2026: the colours, the round hood on posts over the south one's
+door and its shutters; the brick front with its band of windows, sign and awning, the paired window
+and the cross-piece in the gable, the picket fence of the middle one. Later in October 2026, over
+what was seen before: the open porch on square cream columns along the left half of the south house,
+the sunburst in its hood, the tall glass of its dark door, a light wooden door behind an iron gate
+at its far left end, a bay of two storeys on its north side, and there a low wing with a white door
+of nine panes, brick steps and a black rail; the taupe boards of the middle house under a gable of
+red shingles, its one wide window with dark red shutters, its brick steps with white rails, its open
+wooden balcony in the south, its small cross gable in the north, one small brick stack right of the
+ridge and behind the middle. Of the north house: the white-cream boards, the open balcony over the
+glazed porch, the gabled hood at the right, the picket fence.
 UNVERIFIED: the windows of the sides, backs and side gables, the words of the sign, the sizes of
-what was seen, how far the porch, the bay and the north wing of 98 stand out (the scan has nothing
-there), and the plants.
-The grey ramp on the south side of 98 is at the edge of a photograph of the library
+what was seen, how far the porch, the bay and the north wing of the south house stand out (the scan
+has nothing there), and the plants.
+The grey ramp on the south side of the south house is at the edge of a photograph of the library
 (October 2024): its rails and its landing at the low wing's corner are seen, its length, its foot
-and the door that it leads to are guesses. The five steps with rails, the orange-brown door of the
-wing: seen, but not measured.
+and the door that it leads to are guesses. The five steps with rails: seen, but not measured.
 """
 
 import math
@@ -53,15 +54,15 @@ SOFT = ("wood", "trim_ece5d2", "#ece5d2")
 DARKDOOR = ("wood", "door_28302c", "#28302c")
 BRICKSTEP = material("brick", "#8c4a3d")
 GREY = ("metal", "trim_b9bbbb", "#b9bbbb")
-OAK = ("wood", "door_a5623a", "#a5623a")
+OAK = ("wood", "door_c09a68", "#c09a68")
 BROWN = ("wood", "trim_6f4f38", "#6f4f38")
 PALE_STEP = ("concrete", "trim_a3a29d", "#a3a29d")
 CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
 # low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind
 TWO = {SAGE: (41.34, (-1.0, 7.5, -1.3, 20.3), (-0.4, 7.2, -3.6, 3.75)),
        PALE: (41.39, (13.2, 23.0, -1.3, 14.2), (14.0, 20.7, -3.7, 6.75))}  # fmt: skip
-WING = (12.4, 14.0, 2.6, 5.4)  # number 98's low north wing
-BEHIND = (12.4, 23.2, 14.2, 22.3)  # number 106's later part
+WING = (12.4, 14.0, 2.6, 5.4)  # the oriel house's low north wing
+BEHIND = (12.4, 23.2, 14.2, 22.3)  # the north house's later part
 
 
 def frame(key, m=None):
@@ -102,21 +103,37 @@ def plaza():
 
 
 def green():
-    """The lawns before numbers 102 and 106, where the plan has worn asphalt."""
+    """The lawns before the middle and the north house, where the plan has worn asphalt."""
     f = frame(SAGE)
     lawns = [f.ring([(a, -7.6), (b, -7.6), (b, -3.5), (a, -3.5)]) for a, b in ((-1, 8), (13.2, 21))]
     return unary_union(lawns).difference(plaza())
 
 
-def door(w, mid, foot, high=2.1, half=0.48):
-    """A panelled door with a light, in its casing."""
+def door(w, mid, foot, high=2.1, half=0.48, oval=False):
+    """A panelled door with a light, in its casing; `oval`: with one tall oval of glass instead."""
     back = -0.1
     s0, s1, head = mid - half, mid + half, foot + high
     cased(w, (s0, s1, foot, head), (1, 1), sill=False)
     w.slab(s0 + 0.04, s1 - 0.04, foot, head - 0.04, -0.03, "door", back=back)
+    if oval:
+        turn = [math.tau * k / 20 for k in range(20)]
+        for wide, tall, out, mat in ((0.25, 0.69, -0.02, "case"), (0.21, 0.65, -0.01, "glass")):
+            w.m.poly([w.at(mid + wide * math.cos(t), foot + 1.2 + tall * math.sin(t), out)
+                      for t in turn], w.mats[mat])  # fmt: skip
+        return
     w.flat(s0 + 0.2, s1 - 0.2, foot + 1.1, head - 0.25, "glass", -0.025)
     for a, b in ((s0 + 0.16, mid - 0.05), (mid + 0.05, s1 - 0.16)):
         w.slab(a, b, foot + 0.2, foot + 0.9, -0.01, "door", back=-0.03)
+
+
+def gate(w, mid, foot, high=2.06, half=0.44, out=0.05):
+    """A black iron gate before a door: a thin frame, a rail and upright bars."""
+    a, b, top, count = mid - half, mid + half, foot + high, round(2 * half / 0.12)
+    for k in range(count + 1):
+        s, r = a + (b - a) * k / count, 0.02 if k in (0, count) else 0.009
+        w.slab(s - r, s + r, foot + 0.03, top, out, "gate", back=out - 0.02)
+    for h in (0.03, 0.95, high - 0.04):
+        w.slab(a, b, foot + h, foot + h + 0.04, out + 0.004, "gate", back=out - 0.02)
 
 
 def plain(f, a, b, cuts, sizes, mats, every=2.9):
@@ -145,7 +162,7 @@ def oriel(f, z):
     f.face([(e, n, h - 2.62) for e, n, h in ring], WHITE, (0, 0, -1))
 
 
-def number98(m, ground):
+def oriel_house(m, ground):
     f, low = frame(ORIEL, m), 41.26
     z = lambda h: low + h  # noqa: E731
     w = wall(f, (0, 0.7), (12.4, 0.7), TAN)
@@ -169,7 +186,7 @@ def number98(m, ground):
         boards(p, z(-0.4), top - 0.1)
         p.slab(0, p.len, top - 0.3, top, 0.08, "case")
         if enter:
-            door(wall(f, (a, n0), (b, n1), TAN | {"door": DARKDOOR}), 1.0, z(0.75))
+            door(wall(f, (a, n0), (b, n1), TAN | {"door": DARKDOOR}), 1.0, z(0.75), oval=True)
             for s in (0.32, 1.56):
                 p.slab(s, s + 0.14, z(0.75), z(3.0), 0.06, "case")
     for a, b in (((5.9, 0.0), (5.9, -1.5)), ((10.2, -1.5), (10.2, 0.0))):
@@ -208,10 +225,11 @@ def number98(m, ground):
         plain(f, (12.4, 20.6), (7.0, 20.6), cuts[:2], sizes[:1], TAN)
         f.solid(7.0, 12.6, 14.6, 20.8, z(4.2), z(4.4), WHITE, True)
         f.flats([(7.0, 12.55, 14.6, 20.75)], z(4.41), FLAT)
-        w = wall(f, (-4.4, 2.0), (0, 2.0), {**TAN, "door": OAK})
+        w = wall(f, (-4.4, 2.0), (0, 2.0), {**TAN, "door": OAK, "gate": BLACK})
         hole = (2.5, 3.7, z(1.2), z(2.9))
         pierced(w, z(-0.4), z(3.5), [(0.47, 1.43, z(0.75), z(2.85)), hole])
         door(w, 0.95, z(0.75))
+        gate(w, 0.95, z(0.75), out=0.02)
         cased(w, hole, (2, 2))
         boards(w, z(-0.4), z(3.45))
         ramp(f, z(0.75), ground)
@@ -235,7 +253,7 @@ def number98(m, ground):
 
 
 def open_porch(f, z, top):
-    """Along the left half of the front of number 98: a floor, square columns, a low balustrade."""
+    """Along the left half of the oriel house's front: a floor, square columns, a low balustrade."""
     f.solid(0, 5.9, -1.5, 0.0, z(-0.5), z(0.75), PALE_STEP, True)
     spots, n = (0.12, 2.0, 3.9, 5.78), -1.38
     for e in spots:
@@ -250,7 +268,7 @@ def open_porch(f, z, top):
 
 
 def north_wall(f, z, cuts):
-    """The long north wall of number 98: single windows, and a square bay of two storeys."""
+    """The long north wall of the oriel house: single windows, and a square bay of two storeys."""
     w = wall(f, (12.4, 0.7), (12.4, 14.6), TAN)
     low, high = (0.42, z(1.35), z(3.1)), (0.42, z(5.1), z(6.85))
     rows(w, cuts, [[(7.4, *low)], [(4.6, *high)]], panes=(2, 2))
@@ -402,14 +420,14 @@ def gabled_house(m, ground, key, mats):
     cuts, sizes = [z(-0.4), z(4.2), eave], ((0.42, z(1.35), z(3.1)), (0.42, z(5.0), z(6.75)))
     with m.inferred():
         if key == SAGE:
-            sides102(f, z, cuts, sizes, ground)
+            middle_sides(f, z, cuts, sizes, ground)
         else:
             plain(f, (e1, n0), (e1, n1), cuts, sizes, mats, 3.4)
             plain(f, (e0, n1), (e0, n0), cuts, sizes, mats, 3.4)
         if key == SAGE:
             plain(f, (e1, n1), (e0, n1), cuts, sizes, mats)
             gable(f, (e1, n1), (e0, n1), eave, peak, mats)
-            chimney(f, 5.0, 7.0, z(8.4), z(11.75), (0.4, 0.4))
+            chimney(f, 5.0, 11.5, z(8.4), z(10.9), (0.3, 0.3))
         else:
             a, b, c, d = BEHIND
             for p, q in (((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c)), ((a, c), (b, c))):
@@ -424,9 +442,9 @@ def gabled_house(m, ground, key, mats):
         bushes(f, ground, [(e, edge - 0.75, r, h) for e, r, h in spots])
 
 
-def sides102(f, z, cuts, sizes, ground):
-    """The long walls of number 102: single windows; in the south the open wooden balcony with its
-    stair, in the north a small gable of red shingles, both near the back."""
+def middle_sides(f, z, cuts, sizes, ground):
+    """The long walls of the middle house: single windows; in the south the open wooden
+    balcony with its stair, in the north a small gable of red shingles, both near the back."""
     e0, e1, n0, n1 = TWO[SAGE][1]
     long, eave = n1 - n0, cuts[-1]
     w = wall(f, (e1, n0), (e1, n1), TAUPE)
@@ -465,7 +483,7 @@ def sides102(f, z, cuts, sizes, ground):
 
 
 def shopfront(f, z, ground):
-    """Number 102: the pale sign over the band of windows, the awning over the door, the fence."""
+    """The middle house: the pale sign over the windows, the awning over the door, the fence."""
     p0, p1, edge, _ = TWO[SAGE][2]
     w = wall(f, (p0, edge), (p1, edge), BRICK)
     w.slab(0.35, 5.5, z(3.12), z(3.6), 0.08, "sign")
@@ -503,7 +521,7 @@ def pickets(f, a, b, ground, high=1.0):
 
 
 def porch(f, z, mats, key, n0):
-    """The closed porch: a row of windows over boards; number 106's has a second floor."""
+    """The closed porch: a row of windows over boards; the north house's has a second floor."""
     p0, p1, edge, top = TWO[key][2]
     way_in = 6.3 if key == SAGE else 5.6
     w = wall(f, (p0, edge), (p1, edge), mats)
@@ -540,7 +558,7 @@ def porch(f, z, mats, key, n0):
 
 
 def balcony(f, z, box, top):
-    """The open upper floor of number 106's porch: its floor, posts under the roof, a white rail."""
+    """The open upper floor of the north house's porch: floor, posts under the roof, white rail."""
     a, b, n0, n1 = box
     f.solid(a - 0.1, b + 0.1, n0 - 0.1, n1, z(3.4), z(3.65), WHITE, True)
     for k in range(4):
@@ -561,7 +579,7 @@ def balcony(f, z, box, top):
 
 
 def entrance(f, z, mid, edge, half=0.85, deep=1.0):
-    """The small gabled hood on two posts over number 106's door."""
+    """The small gabled hood on two posts over the north house's door."""
     n = edge - deep
     for e in (mid - half, mid + half):
         f.solid(e - 0.06, e + 0.06, n + 0.04, n + 0.16, z(-0.6), z(2.98), WHITE)
@@ -570,6 +588,6 @@ def entrance(f, z, mid, edge, half=0.85, deep=1.0):
 
 
 def build(m, p):
-    number98(m, p.z)
+    oriel_house(m, p.z)
     gabled_house(m, p.z, SAGE, TAUPE)
     gabled_house(m, p.z, PALE, CREAM)

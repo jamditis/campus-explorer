@@ -170,9 +170,9 @@ def spot(s, d):
 MATS = {
     "wall": looks.material("siding", "#a9adaf"),
     "white": looks.material("metal", "#dedbd2"),
-    "red": looks.material("siding", "#805f70"),
+    "red": looks.material("siding", "#74393f"),
     "board": looks.material("siding", "#c6c6c1"),
-    "black": looks.material("brick", "#565960"),
+    "black": looks.material("brick", "#5d6975"),
     "brown": looks.material("brick", "#8c6252"),
     "navy": looks.material("siding", "#626d79"),
     "grey": looks.material("siding", "#c6c8c7"),
@@ -572,8 +572,10 @@ def build(m, p):
             w = Face(m, a, b, LOW, MATS)
             if k == 0:
                 w.flat(0, w.len, 21, TOP, "red")
+            elif k == 5:  # the plain grey side to the neighbour (seen in the street, October 2026)
+                w.flat(0, w.len, 7.8, TOP, "wall")
             else:
-                court(TOP, 11.4 if k < 5 else 8.0)(w)
+                court(TOP, 11.4)(w)
     # the wing of six floors
     wing_ring = [
         (spot(-1.0, 20.4), ward_wing), (spot(-1.0, 77.2), farrand_wing),

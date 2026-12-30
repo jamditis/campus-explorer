@@ -22,8 +22,8 @@ BLUE = ("wood", "trim_33466a", "#33466a")
 ROOF = ("shingle", "roof_46484d", "#46484d")
 BRICK = ("brick", "wall_brick_74392f", "#74392f")
 STONE = ("concrete", "trim_a19c92", "#a19c92")
-MATS = {"wall": ("siding", "wall_siding_c1bdba", "#c1bdba"), "case": CREAM, "sash": WHITE,
-        "scale": ("siding", "wall_siding_a19fab", "#a19fab"), "glass": GLASS, "trim": CREAM,
+MATS = {"wall": ("siding", "wall_siding_bcb8af", "#bcb8af"), "case": CREAM, "sash": WHITE,
+        "scale": ("siding", "wall_siding_92919a", "#92919a"), "glass": GLASS, "trim": CREAM,
         "roof": ROOF, "blue": BLUE, "base": BRICK,
         "door": ("wood", "trim_4a3527", "#4a3527")}  # fmt: skip
 LOW, FLOOR, RIDGE = 39.4, 40.95, 52.1

@@ -1118,15 +1118,6 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=907956776534913&focus=photo"
   ],
-  "unverified": [
-   "trim",
-   "door",
-   "base",
-   "bands",
-   "cornices",
-   "shops",
-   "parapets"
-  ],
   "floors": 2,
   "wall": [
    "brick",
@@ -1134,63 +1125,73 @@
   ],
   "walls": {
    "front": [
-    "limestone",
-    "#c6b391"
+    "brick",
+    "#573a34"
+   ],
+   "right": [
+    "brick",
+    "#bfa582"
    ]
   },
-  "trim": "#d9d2c0",
-  "frame": "#2f3234",
+  "trim": "#8f9293",
+  "frame": "#27332f",
   "roof": "#dad9d4",
   "parapet": 0.6,
   "base_high": 3.8,
   "heads": "none",
-  "door": "#3b2d24",
+  "door": "#1f2224",
   "shops": [
    {
+    "from": 0.2,
+    "to": 1.0,
     "doors": [
-     0.5
+     0.585,
+     0.81
     ],
-    "recess": 1.6,
-    "transom": 0.4,
+    "recess": 0.25,
+    "pier": 0.4,
     "head": 2.7,
-    "sill": 0.5,
-    "base": [
-     "block",
-     "#4d4a47"
-    ],
+    "sill": 0.45,
+    "frame": "#1f2022",
     "sign": {
-     "text": "SHOES",
-     "color": "#c6b391",
-     "ink": "#8c6a2e",
-     "high": 0.62,
-     "out": 0.02
-    },
-    "awning": {
-     "color": "#23483a",
-     "deep": 0.6,
-     "high": 0.45
+     "color": "#1d1e20",
+     "high": 0.42
     }
    }
   ],
   "windows": {
    "front": {
+    "1": [
+     [
+      0.105,
+      "door",
+      {
+       "w": 0.9,
+       "h": 2.4,
+       "light": 0.86,
+       "head": "none"
+      }
+     ]
+    ],
     "2": [
      [
-      0.29,
-      "pair",
+      0.28,
+      "glass",
       {
-       "w": 1.9,
+       "w": 1.95,
        "h": 1.7,
-       "sill": 0.7
+       "sill": 0.7,
+       "head": "none"
       }
      ],
      [
-      0.71,
-      "pair",
+      0.72,
+      "glass",
       {
-       "w": 1.9,
+       "w": 1.95,
        "h": 1.7,
-       "sill": 0.7
+       "sill": 0.7,
+       "head": "none"
       }
      ]
     ]
@@ -1203,17 +1204,10 @@
    },
    "back": []
   },
-  "bands": [
-   {
-    "floor": 2,
-    "color": "#cfc6b2",
-    "high": 0.18
-   }
-  ],
+  "bands": [],
   "cornices": [
    {
-    "kind": "cap",
-    "color": "#cfc6b2"
+    "kind": "none"
    }
   ],
   "parapets": [
@@ -1254,10 +1248,12 @@
     ],
     "body": 1,
     "wall": [
-     "limestone",
-     "#c6b391"
+     "brick",
+     "#573a34"
     ]
    }
-  ]
+  ],
+  "casing": "#27332f",
+  "sill": "#6b463c"
  }
 }

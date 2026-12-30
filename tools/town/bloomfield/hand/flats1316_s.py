@@ -1,6 +1,6 @@
-"""Two flat buildings and two garden apartments. The brick apartment house on Broad Street
-with what its look (looks/0_3.json) cannot say: the white chimneys, the round vent and the stair
-head on its flat roof, and the entry.
+"""Two flat buildings, two garden apartments and a pair of brick offices. The brick
+apartment house on Broad Street with what its look (looks/0_3.json) cannot say: the white
+chimneys, the round vent and the stair head on its flat roof, and the entry.
 
 The roof: seen over the north wall in the photograph of 25 September 2021 that the look names; the
 places from the marks on the aerial of 2020. The entry's transom, sidelights and metal scrollwork:
@@ -8,12 +8,15 @@ the NJDEP survey names them; the white arch over it was seen in the street in Oc
 UNVERIFIED: their sizes, the pattern, the objects' depth, how flat the arch is.
 
 The long cream block behind it (INSTITUTE, looks/0_2.json): at both doors a half-round portico on
-four slim columns, with steps up from both sides behind solid walls, as seen in the street in
-October 2026. UNVERIFIED: their sizes.
+four slim columns, with steps up from both sides behind solid walls, small panes in the doors and
+a transom over them, as seen in the street in October 2026. UNVERIFIED: their sizes.
 
 The two garden apartments beside their shared drive (ROWS, looks/0_3.json): their floors lie four
 steps over the lawn, the row of cream garage doors in the long wall stands on the drive, lower than
-a look can put it. UNVERIFIED: the number and the size of the garage doors."""
+a look can put it. UNVERIFIED: the number and the size of the garage doors.
+
+The brick offices (OFFICES, looks/0_2.json) are the kit's house, drawn finely whatever their
+distance from the route, for the six over six panes that were seen in the street."""
 
 import math
 from pathlib import Path
@@ -27,7 +30,8 @@ from shapely.geometry import LineString, Point, Polygon
 
 ID, INSTITUTE = "1316392823", "1316392824"
 ROWS = {"1316392820": "n", "1316392821": "s"}  # the side at the drive
-IDS = {ID, INSTITUTE, *ROWS}
+OFFICES = "1316392822"
+IDS = {ID, INSTITUTE, OFFICES, *ROWS}
 CREAM, STEP, RAIL = (looks.paint("#ece6d6"), looks.paint("#aaa69c", "concrete"),
                      looks.paint("#2b2d2e", "metal"))  # fmt: skip
 WHITE, CAP = looks.paint("#e4e3de"), looks.paint("#7d7e7c", "metal")
@@ -38,7 +42,7 @@ HEAD = (57.0, 498.0)  # the stair's, with a sloping roof
 
 
 def build(m, p):
-    here = {b["id"] for b in p.d["buildings"]}  # one square alone has not all four
+    here = {b["id"] for b in p.d["buildings"]}  # one square alone has not all five
     if INSTITUTE in here:
         b, known, look = block(m, p, INSTITUTE)
         a, c = b["body"][0][0][:2]  # the front, from its left end
@@ -50,26 +54,33 @@ def build(m, p):
         house(m, p, *block(m, p, ID))
     for key, side in ROWS.items():
         if key in here:
-            garages(m, p, key, side)
+            garages(m, home(m, p, key), side)
+    if OFFICES in here:
+        home(m, p, OFFICES, 2)
 
 
-def garages(m, p, key, side):
-    """The kit's house from its look, and eight garage doors at the foot of its long wall."""
+def home(m, p, key, detail=None):
+    """The kit's house from its look."""
     b = next(q for q in p.d["buildings"] if q["id"] == key)
     known, road = looks.table(Path(__file__).parent.parent)[key], p.shape("road")
     b = looks.shaped(b, known)
     h = houses.House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
     with m.inferred(looks.guessed(b, known).__contains__):
-        h.build(p.own.detail(Point(b["at"])))
+        h.build(detail or p.own.detail(Point(b["at"])))
     if h.doorway:
         p.homes.append((b["id"], *h.doorway))
     p.fronts += h.fronts
+    return h
+
+
+def garages(m, h, side):
+    """Eight garage doors at the foot of a house's long wall."""
     q, y = h.main, h.wall_line(h.main, side)
     ends = [h.xy(x, y) for x in ((q.x1, q.x0) if side == "n" else (q.x0, q.x1))]
     w, wide = Wall(m, *ends, h.mats), 1.3
     for k in range(8):
         s = w.len * (k + 0.5) / 8
-        z = max(p.z(*w.at(t, 0, 0.3)[:2]) for t in (s - wide, s + wide)) + 0.02
+        z = max(h.ground(*w.at(t, 0, 0.3)[:2]) for t in (s - wide, s + wide)) + 0.02
         w.slab(s - wide - 0.1, s + wide + 0.1, z - 0.3, z + 2.25, 0.03, "trim")
         w.slab(s - wide, s + wide, z, z + 2.15, 0.05, "garage")
         for j in range(1, 4):
@@ -131,11 +142,24 @@ def lampposts(m, a, u, mid, low, ground):
 def portico(w, s, low, floor):
     """A half-round roof on four slim columns over the landing before a door; along the wall a
     flight of steps from each side, a solid wall before each, a dark rail on it."""
-    half, deep, head, n = 1.6, 1.7, floor + 2.75, 14
+    half, deep, head, n = 1.6, 1.7, floor + 2.95, 14
     turn = [math.pi * k / n for k in range(n + 1)]
     arc = lambda r: [w.at(s + r * math.cos(t), 0, r * math.sin(t))[:2] for t in turn]  # noqa: E731
     ring = lambda r: arc(r)[::-1]  # noqa: E731
     m, cream = w.m, w.mats["cream"]
+    a, b, foot, top = s - 0.95, s + 0.95, floor + 2.4, floor + 2.75  # the transom
+    w.flat(a - 0.09, b + 0.09, foot, top + 0.09, "cream", 0.02)
+    w.flat(a, b, foot + 0.07, top, "glass", 0.03)
+    for k in range(1, 6):
+        w.flat(a + 1.9 * k / 6 - 0.014, a + 1.9 * k / 6 + 0.014, foot + 0.07, top, "frame", 0.04)
+    for a, b in ((s - 0.82, s - 0.13), (s + 0.13, s + 0.82)):  # the panes of both leaves
+        z0, z1, out = floor + 0.72, floor + 2.27, -0.115
+        for k in (1, 2):
+            t = a + (b - a) * k / 3
+            w.flat(t - 0.014, t + 0.014, z0, z1, "frame", out)
+        for k in (1, 2, 3):
+            t = z0 + (z1 - z0) * k / 4
+            w.flat(a, b, t - 0.014, t + 0.014, "frame", out)
     circle = lambda c, r: [(c[0] + r * math.cos(math.tau * k / 10),  # noqa: E731
                             c[1] + r * math.sin(math.tau * k / 10)) for k in range(10)]  # fmt: skip
     for r, z0, z1 in ((half, head, head + 0.3), (half + 0.12, head + 0.3, head + 0.42)):
@@ -214,7 +238,7 @@ def entry(w, z, s):
     curve = lambda r, h: [(s + r * math.cos(t), foot + h * math.sin(t)) for t in turn]  # noqa: E731
     outer, inner = curve(out + 0.5, 1.12), curve(out, 0.72)
     white = looks.paint("#eeeade")
-    w.m.poly([w.at(*q, 0.04) for q in inner], w.mats["glass"])
+    w.m.poly([w.at(*q, 0.055) for q in inner], w.mats["glass"])
     for a, b, c, d in zip(inner, outer, outer[1:], inner[1:], strict=False):
         w.m.poly([w.at(*q, 0.2) for q in (a, b, c, d)], white)
         w.m.poly([w.at(*b), w.at(*c), w.at(*c, 0.2), w.at(*b, 0.2)], white)
