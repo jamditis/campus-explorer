@@ -9,6 +9,7 @@ when each was built. What they do not hold gets a usual look for its year, heigh
 (UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
 """
 
+import copy
 import importlib
 import json
 import math
@@ -167,11 +168,14 @@ def decks(m, p, streets, ways):
                  and z(*g.centroid.coords[0]) - p.z(*g.centroid.coords[0]) > 3.4]  # fmt: skip
         gap = unary_union(under)
         shapes = {"gap": gap, "bank": shape} if not gap.is_empty else {"bank": shape}
+        lines = p.own.paint(kind) if hasattr(p.own, "paint") else {}  # lane lines of the freeway
+        shapes = {k: g.intersection(shape).difference(gap) for k, g in lines.items()} | shapes
         side, thick = {}, 1.5
         for f, name in faces_of(shapes, p.d["box"], CELL):
             if name is None:
                 continue
-            lay(m, f, DECK[kind], z)
+            lay(m, f, GROUND[name] if name in lines else DECK[kind], z)
+            name = "bank" if name in lines else name
             if name == "gap":
                 r = [(a, b, z(a, b) - thick) for a, b in list(f.exterior.coords)[:-1]]
                 for t in cdt(f):
@@ -309,6 +313,28 @@ def roof(m, ring, z, top, mat, coping):
         m.poly([(*q, top) for q in t], coping)
     for a, b in edges(inner):
         m.poly([(*b, z), (*a, z), (*a, top), (*b, top)], coping)
+
+
+def uncovered(hand, p):
+    """The places inside the outlines of the modules by hand over which they draw nothing: a court,
+    the foot of a stair. The ground goes on there. Each module builds once into a mesh that nobody
+    keeps, with a plan of its own."""
+    trial = copy.copy(p)
+    for key, value in vars(p).items():
+        if isinstance(value, dict | list | set):
+            setattr(trial, key, copy.deepcopy(value))
+    out = []
+    for q in hand:
+        if not hasattr(q, "footprint"):
+            continue
+        m = mesh_math.Mesh()
+        q.build(m, trial)
+        faces = [Polygon([pos[k][:2] for k in idx[i : i + 3]])
+                 for pos, nrm, idx in m.parts.values() for i in range(0, len(idx), 3)
+                 if nrm[idx[i]][2] > 0.05]  # fmt: skip
+        over = unary_union([f.buffer(0.02) for f in faces if f.area > 1e-5])
+        out.append(q.footprint().difference(over).buffer(-0.04).buffer(0.06))
+    return unary_union(out)
 
 
 def off_the_porches(p):
@@ -538,7 +564,8 @@ def main(folder, out, window=None):
     rail_z = tracks(m, p)
     made = [q.footprint() for q in hand if hasattr(q, "footprint")]
     drawn = {k for q in hand if hasattr(q, "footprint") for k in byhand.ids(q)} | p.own.OWN
-    made = unary_union([p.own.holes(), *made])
+    bare = uncovered([*hand, *getattr(p.own, "BUILT", ())], p)
+    made = unary_union([p.own.holes(), *made]).difference(bare)
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])

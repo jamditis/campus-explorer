@@ -5,6 +5,7 @@ stand on it are town.py's.
 env: OSM (folder of .osm map tiles, town_fetch.py), OUT
 Run with a Python that has pyproj, shapely, numpy and Pillow.
 """
+
 import os
 
 import numpy as np
@@ -19,10 +20,20 @@ ways, rels = read_osm(OSM)
 print("osm ways", len(ways), "relations", len(rels))
 
 PAL = {
-    "base": (88, 104, 62), "wood": (44, 60, 34), "scrub": (70, 84, 48), "grass": (98, 122, 64),
-    "park": (92, 118, 60), "golf": (104, 134, 70), "residential": (84, 98, 62), "commercial": (118, 116, 110),
-    "industrial": (112, 110, 104), "parking": (104, 104, 104), "water": (58, 78, 92), "rail": (92, 84, 76),
-    "road": (82, 82, 86), "cemetery": (90, 112, 64),
+    "base": (88, 104, 62),
+    "wood": (44, 60, 34),
+    "scrub": (70, 84, 48),
+    "grass": (98, 122, 64),
+    "park": (92, 118, 60),
+    "golf": (104, 134, 70),
+    "residential": (84, 98, 62),
+    "commercial": (118, 116, 110),
+    "industrial": (112, 110, 104),
+    "parking": (104, 104, 104),
+    "water": (58, 78, 92),
+    "rail": (92, 84, 76),
+    "road": (82, 82, 86),
+    "cemetery": (90, 112, 64),
 }
 
 
@@ -36,7 +47,14 @@ def classify(t):
         return "water"
     if le == "golf_course":
         return "golf"
-    if le in ("park", "pitch", "playground", "garden", "recreation_ground", "nature_reserve") or lu in ("recreation_ground", "village_green"):
+    if le in (
+        "park",
+        "pitch",
+        "playground",
+        "garden",
+        "recreation_ground",
+        "nature_reserve",
+    ) or lu in ("recreation_ground", "village_green"):
         return "park"
     if lu in ("grass", "meadow", "farmland"):
         return "grass"
@@ -71,10 +89,32 @@ for mem, t in rels:
             if len(pts) > 3:
                 areas.append((Polygon(pts).area, c, pts))
 # big areas first so smaller ones (parks inside residential) paint on top
-ORDER = ["residential", "commercial", "industrial", "cemetery", "golf", "grass", "park", "scrub", "wood", "parking", "water"]
+ORDER = [
+    "residential",
+    "commercial",
+    "industrial",
+    "cemetery",
+    "golf",
+    "grass",
+    "park",
+    "scrub",
+    "wood",
+    "parking",
+    "water",
+]
 for _, kind, pts in sorted(areas, key=lambda a: (-a[0], ORDER.index(a[1]) if a[1] in ORDER else 0)):
     dr.polygon([px(p) for p in pts], fill=PAL[kind])
-ROADW = {"motorway": 14, "trunk": 12, "primary": 11, "secondary": 9, "tertiary": 8, "residential": 6.5, "unclassified": 6, "service": 4, "living_street": 5}
+ROADW = {
+    "motorway": 14,
+    "trunk": 12,
+    "primary": 11,
+    "secondary": 9,
+    "tertiary": 8,
+    "residential": 6.5,
+    "unclassified": 6,
+    "service": 4,
+    "living_street": 5,
+}
 for pts, t in ways.values():
     h = t.get("highway")
     if len(pts) < 2:
@@ -91,5 +131,7 @@ a = np.asarray(img).astype(np.float32)
 noise = np.random.default_rng(3).normal(0, 1, (RES // 8, RES // 8)).astype(np.float32)
 noise = np.asarray(Image.fromarray(noise).resize((RES, RES), Image.BICUBIC))
 a *= (1 + 0.06 * noise)[..., None]
-Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(OUT + "/landcover.webp", quality=82, method=6)
+Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).save(
+    OUT + "/landcover.webp", quality=82, method=6
+)
 print("landcover.webp", os.path.getsize(OUT + "/landcover.webp"))

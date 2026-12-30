@@ -16,7 +16,11 @@ S = os.environ.get("OUT", "/workspace/nj-scenes/web/campus/models/main")
 src = os.environ.get("FILE", "/workspace/nj-scenes/montclair-state/montclair_state.blend")
 TILE = float(os.environ.get("TILE", "160"))
 # what the walk's start does without (start_cut.mjs): its files, and the circle [x, z, radius] they are not needed in
-start = json.load(open(S + "/start.json")) if os.path.exists(S + "/start.json") else dict(clear=None, files=[])
+start = (
+    json.load(open(S + "/start.json"))
+    if os.path.exists(S + "/start.json")
+    else dict(clear=None, files=[])
+)
 # lighter levels of the land's ground (land_levels.mjs): the box of each cell and, for each level, its file and its cells
 land = json.load(open(S + "/land/levels.json")) if os.path.exists(S + "/land/levels.json") else {}
 tiles = []
@@ -31,7 +35,9 @@ for f in sorted(glob.glob(S + "/*.glb")):
         if "in" in prefix.split("_"):
             t["interior"] = True
         elif prefix.endswith("rest_"):
-            t["overlay"] = True  # a part of its own square's tile (start_cut.mjs), so it goes with that square alone
+            t["overlay"] = (
+                True  # a part of its own square's tile (start_cut.mjs), so it goes with that square alone
+            )
         elif prefix.startswith("sw_") and prefix != "sw_":
             t["overlay"] = True
         elif prefix == "leaves_":
@@ -63,12 +69,25 @@ for f in sorted(glob.glob(S + "/*.glb")):
 named = {f for t in tiles for f in t.get("tex", [])}
 tex_sizes = {f: os.path.getsize(os.path.join(S, f)) for f in sorted(named)}
 order = {"skirt.glb": 0} | dict.fromkeys(
-    ("context.glb", "n_context.glb", "sw_context.glb", "far_houses.glb", "lakes.glb", "plain.glb", "skyline.glb"), 1
+    (
+        "context.glb",
+        "n_context.glb",
+        "sw_context.glb",
+        "far_houses.glb",
+        "lakes.glb",
+        "plain.glb",
+        "skyline.glb",
+    ),
+    1,
 )
 town = "lite/town.glb" if os.path.exists(S + "/lite/town.glb") else None  # town_lite.mjs
 tiles.sort(key=lambda t: (order.get(t["file"], 2), t["file"]))
 scene = os.environ.get("SCENE", "main")
-PREFIX = {"main": "", "north": "n_", "sw": "sw_"}  # the source a published file comes from, by its name
+PREFIX = {
+    "main": "",
+    "north": "n_",
+    "sw": "sw_",
+}  # the source a published file comes from, by its name
 # Snapshot labels: one small file per published tile, labels/<tile>.json {version, saved}, written by the export
 # that wrote the tile (LABEL_TILES), so two export PRs touch the same label only when they touch the same tile (#136).
 LABELS = S + "/labels"
@@ -84,7 +103,10 @@ def label(key):
 
 
 def source_of(name):
-    return next((k for k, p in sorted(PREFIX.items(), key=lambda kv: -len(kv[1])) if name.startswith(p)), "main")
+    return next(
+        (k for k, p in sorted(PREFIX.items(), key=lambda kv: -len(kv[1])) if name.startswith(p)),
+        "main",
+    )
 
 
 def when(saved):
@@ -105,14 +127,27 @@ def compose(labels):
         by.setdefault(lab.get("version", ""), []).append(name)
     base = max(by, key=lambda v: (len(by[v]), v))
     newest = {v: max(when(labels[n].get("saved", "")) for n in names) for v, names in by.items()}
-    rest = [f"{', '.join(by[v])} from {v}" for v in sorted(by, key=lambda v: (newest[v], v)) if v != base and v]
+    rest = [
+        f"{', '.join(by[v])} from {v}"
+        for v in sorted(by, key=lambda v: (newest[v], v))
+        if v != base and v
+    ]
     saved = max((lab.get("saved", "") for lab in labels.values()), key=when)
     return dict(saved=saved, version="; ".join(([base] if base else []) + rest))
 
 
-if os.environ.get("LABEL_TILES") is not None:  # build_web.sh: label the files this run exported, nothing else
-    mt = datetime.datetime.fromtimestamp(os.path.getmtime(src), CAMPUS) if os.path.exists(src) else None
-    lab = dict(version=label("SOURCE_VERSION"), saved=label("SOURCE_SAVED") or (mt.strftime(SAVED_FMT) if mt else ""))
+if (
+    os.environ.get("LABEL_TILES") is not None
+):  # build_web.sh: label the files this run exported, nothing else
+    mt = (
+        datetime.datetime.fromtimestamp(os.path.getmtime(src), CAMPUS)
+        if os.path.exists(src)
+        else None
+    )
+    lab = dict(
+        version=label("SOURCE_VERSION"),
+        saved=label("SOURCE_SAVED") or (mt.strftime(SAVED_FMT) if mt else ""),
+    )
     os.makedirs(LABELS, exist_ok=True)
     names = os.environ["LABEL_TILES"].split()
     for name in names:
@@ -133,7 +168,9 @@ tile_labels = {}
 for t in tiles:
     name = t["file"][:-4]
     f = f"{LABELS}/{name}.json"
-    tile_labels.setdefault(source_of(name), {})[name] = json.load(open(f)) if os.path.exists(f) else {}
+    tile_labels.setdefault(source_of(name), {})[name] = (
+        json.load(open(f)) if os.path.exists(f) else {}
+    )
 sources = {k: compose(v) for k, v in sorted(tile_labels.items())}
 head = sources.get("main", dict(saved="", version=""))
 hide = json.load(open(S + "/hide.json")) if os.path.exists(S + "/hide.json") else []
@@ -149,10 +186,14 @@ json.dump(
         sources=sources,
         # far-field land cover and trees from tools/web-export/landcover.py and town.py (OpenStreetMap + 3DEP DEM)
         # and the streets past campus from streetmap.py, over the same box
-        landcover=dict(file="landcover.webp", half=2000, streets="streetmap.webp") if os.path.exists(S + "/landcover.webp") else None,
+        landcover=dict(file="landcover.webp", half=2000, streets="streetmap.webp")
+        if os.path.exists(S + "/landcover.webp")
+        else None,
         town=town,
         far_trees="far_trees.bin" if os.path.exists(S + "/far_trees.bin") else None,
-        far_trees_lite="lite/far_trees.bin" if os.path.exists(S + "/lite/far_trees.bin") else None,  # farlite.mjs
+        far_trees_lite="lite/far_trees.bin"
+        if os.path.exists(S + "/lite/far_trees.bin")
+        else None,  # farlite.mjs
         hide=hide,
         levels=levels,
         lamps=lamps,  # every lamp of the campus (lamps.mjs, in the site build)

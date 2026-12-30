@@ -121,13 +121,14 @@ def build(m, p):
         if k not in ("says", "usual", "given", "bay", "storeys", "chimneys")
     }
     room = looks.shaped(raw, SUNROOM, 1933)
-    houses.House(m, room, looks.home_mats(room, SUNROOM), p.z).build(2)
-    south, north = main.y0 - THICK, main.y1 + THICK  # the planes of the two gable walls
-    parapet(h, main, south - 0.01, south + THICK)
-    parapet(h, main, north - THICK, north + 0.01)
-    x = main.x0
-    rails(h, [[(x + 0.3, 8.1), (x - 1.35, 8.1), (x - 1.35, 10.9), (x + 0.3, 10.9)]], 3.37)
-    rails(h, [[(0.2, 3.9), (0.2, 0.5), (9.3, 0.5), (9.3, 3.9)]], 3.42)
-    wall = main.side("w")[0][0]
-    for y, z, r in ((12.7, 2.36, 0.57), (6.3, 2.36, 0.57), (9.5, 4.87, 0.52)):
-        fan(h, wall - 0.05, y, z, r)
+    with m.inferred():  # how large they are
+        houses.House(m, room, looks.home_mats(room, SUNROOM), p.z).build(2)
+        south, north = main.y0 - THICK, main.y1 + THICK  # the planes of the two gable walls
+        parapet(h, main, south - 0.01, south + THICK)
+        parapet(h, main, north - THICK, north + 0.01)
+        x = main.x0
+        rails(h, [[(x + 0.3, 8.1), (x - 1.35, 8.1), (x - 1.35, 10.9), (x + 0.3, 10.9)]], 3.37)
+        rails(h, [[(0.2, 3.9), (0.2, 0.5), (9.3, 0.5), (9.3, 3.9)]], 3.42)
+        wall = main.side("w")[0][0]
+        for y, z, r in ((12.7, 2.36, 0.57), (6.3, 2.36, 0.57), (9.5, 4.87, 0.52)):
+            fan(h, wall - 0.05, y, z, r)

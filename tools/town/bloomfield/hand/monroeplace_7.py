@@ -90,7 +90,11 @@ class Old(houses.House):
             wide, tall, sill, _ = sides.size(kind, more)
             foot, head = z0 + sill, min(z0 + sill + tall, z0 + high - 0.3)
             x, y = a[0] + (b[0] - a[0]) * m / length, a[1] + (b[1] - a[1]) * m / length
-            behind = [q.z(x, y) for c, d, q in p.next[s] if c < (x if s in "sn" else y) < d]
+            behind = [
+                0.0 if q not in self.solids and head < q.z(x, y) - 0.1 else q.z(x, y)
+                for c, d, q in p.next[s]
+                if c < (x if s in "sn" else y) < d
+            ]  # an open porch hides nothing under its roof
             if (
                 foot > max(behind, default=0.0) + 0.1
                 and wide / 2 + 0.2 < m < length - wide / 2 - 0.2
@@ -218,15 +222,18 @@ def mansard(h, q, breaks, back, dormers, slope):
     for s, places in dormers.items():
         a, c = q.side(s)
         for at in places:
-            dormer(h, Wall(h.m, h.xy(*a), h.xy(*c), h.mats), at, h.low + z0, back)
+            w = Wall(h.m, h.xy(*a), h.xy(*c), h.mats)
+            dormer(h, w, at, h.low + z0, back, h.row["id"] == TALL)
 
 
-def dormer(h, w, at, z, back):
+def dormer(h, w, at, z, back, round_=False):
     """A small box before the slope with its window, under a flat hood."""
     s, half, foot, head = w.len * at, 0.68, z + 0.3, z + 2.15
     w.slab(s - half, s + half, foot, head, back, "wall", back=-1.6, under=False)
     w.slab(s - half - 0.12, s + half + 0.12, head, head + 0.14, back + 0.16, "trim", back=-1.75)
     a, b = (w.at(s + k, 0, back)[:2] for k in (-half, half))
+    if round_:
+        return h.headed(Face(h.m, a, b, h.mats), half, foot + 0.25 - h.low, 0.7, 1.35)
     front = Wall(h.m, a, b, h.mats)
     sides.flat_window(front, half, foot + 0.3, 0.85, 1.35, h.look)
 

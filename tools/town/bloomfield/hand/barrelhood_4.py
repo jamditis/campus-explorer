@@ -37,6 +37,7 @@ def build(m, p):
 def hood(h):
     wall = h.parts[0].y1 - houses.OVER
     out = h.parts[0].y1 + OUT
+
     def arc(r):
         return [
             (
@@ -46,6 +47,7 @@ def hood(h):
             )
             for k in range(N + 1)
         ]
+
     outer, inner = arc(0.0), arc(0.16)
     for (a, za), (c, zc), (d, zd), (e, ze) in zip(outer, outer[1:], inner, inner[1:], strict=False):
         h.face([(a, wall, za), (a, out, za), (c, out, zc), (c, wall, zc)], "roof")

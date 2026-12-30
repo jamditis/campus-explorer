@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1120064,
- "sha256": "360e4c996ad9b7cf26ef666398e1ad3b35f09ace8bb35ced942a1ce4e13356ac",
+ "bytes": 1145472,
+ "sha256": "3d3d8514bc8e48572ea19d1008e40799b550564fdacd926de530ca666b3f37b5",
  "kinds": {
   "arborvitae": {
    "reach": 260,
@@ -389,6 +389,29 @@
     ]
    }
   },
+  "lamp_cobra_banner": {
+   "reach": 420,
+   "tris": [
+    968,
+    272,
+    48
+   ],
+   "solid": [
+    -0.17,
+    -0.17,
+    0.17,
+    0.17,
+    8.5
+   ],
+   "lamp": {
+    "glass": "lens",
+    "at": [
+     2.81,
+     8.55,
+     0
+    ]
+   }
+  },
   "lamp_goose": {
    "reach": 380,
    "tris": [
@@ -603,6 +626,21 @@
     2.95
    ]
   },
+  "sign_centre": {
+   "reach": 160,
+   "tris": [
+    88,
+    88,
+    28
+   ],
+   "solid": [
+    -0.2,
+    -0.2,
+    0.2,
+    0.2,
+    1.15
+   ]
+  },
   "sign_crossing": {
    "reach": 160,
    "tris": [
@@ -724,6 +762,21 @@
    ]
   },
   "signal_mast_black": {
+   "reach": 420,
+   "tris": [
+    2379,
+    582,
+    90
+   ],
+   "solid": [
+    -0.2,
+    -0.2,
+    0.2,
+    0.2,
+    6.4
+   ]
+  },
+  "signal_mast_grey": {
    "reach": 420,
    "tris": [
     2379,

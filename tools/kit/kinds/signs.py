@@ -468,6 +468,20 @@ def sign_crossing(s, lod):
     bolts(s, lod, (z + 0.03, z + 11 * INCH, mid - half + 0.09, mid + half - 0.1))
 
 
+@prop("sign_centre", most=SMALL, solid=(-0.2, -0.2, 0.2, 0.2, 1.15), reach=160)
+def sign_centre(s, lod):
+    """The paddle on the centre line at a crossing: fluorescent yellow-green on a black foot, with a
+    white field and the walking figure (R1-6, 12 x 36 inches, MUTCD). Both sides are alike."""
+    lime = "#bfd730"
+    s.box((0, 0, 0.03), (0.36, 0.42, 0.06), "paint", BLACK)
+    s.box((0, 0, 0.62), (0.03, 0.32, 1.08), "paint", lime)
+    for turn in (0, 180):
+        with s.move(turn=turn):
+            lay(s, [rect(-0.125, 0.45, 0.125, 0.98)], 0.018, "#efefe9")
+            if lod < 2:
+                lay(s, walker(1, 0, 0.52, 0.4), 0.022, BLACK)
+
+
 @prop("sign_one_way", most=SMALL, solid=(*POST, 2.42), reach=160)
 def sign_one_way(s, lod):
     """ONE WAY in an arrow to the reader's right: R6-1, 36 x 12 inches (MUTCD)."""

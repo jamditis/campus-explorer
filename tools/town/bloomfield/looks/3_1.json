@@ -1,0 +1,124 @@
+{
+ "s549_222": {
+  "front": "nw",
+  "parts": [
+   [
+    0,
+    9.5,
+    3,
+    13.5,
+    "hip",
+    5.6,
+    0.5
+   ],
+   [
+    1,
+    7.5,
+    0.5,
+    3,
+    "ridge_y",
+    4.6,
+    0.62
+   ],
+   [
+    9.5,
+    17,
+    2.5,
+    11,
+    "hip",
+    2.95,
+    0.42
+   ]
+  ],
+  "chimneys": [
+   [
+    7.5,
+    9.5,
+    9.3
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#6b5a4a"
+  ],
+  "walls": {
+   "1": [
+    "brownstone",
+    "#7a5a49"
+   ]
+  },
+  "trim": "#cdc3a4",
+  "door": "#3f3229",
+  "garage": "#4d3b30",
+  "base_high": 0.15,
+  "storeys": 2,
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "eaves": "rafters",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.24,
+      "wide_garage",
+      {
+       "w": 3.6,
+       "h": 2.4
+      }
+     ],
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.4
+      }
+     ],
+     [
+      0.72,
+      "pair"
+     ],
+     [
+      0.88,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.14,
+      "sash"
+     ],
+     [
+      0.36,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "dormers": [
+   {
+    "side": "left",
+    "at": 0.5,
+    "wide": 1.7,
+    "high": 0.95,
+    "back": 0.25,
+    "windows": 1
+   }
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ }
+}

@@ -53,15 +53,33 @@ import layout  # noqa: E402
 
 HALF, EDGE = 2000.0, 1960.0  # the skirt's half side, and how far out a house or tree stands on it
 AXIS = ((-50.0, -300.0), (0.0, 1000.0))  # the middle line of the campus, for distances from it
-SPACING = ((620.0, 9.0), (1000.0, 12.0), (9999.0, 16.0))  # up to so far from it, patches of this side (m)
+SPACING = (
+    (620.0, 9.0),
+    (1000.0, 12.0),
+    (9999.0, 16.0),
+)  # up to so far from it, patches of this side (m)
 PLAIN = 900.0  # from here on a house is one rectangle, without its wings
 STONES = 260.0  # up to here a cemetery has headstones: farther off nobody sees one
-BESIDE = 45.0  # m from a scripted area's ground, where a visitor walks: up to here a headstone is a slab
-CORNER = 8.0  # m, the radius of the corners where two lanes of a cemetery meet, as on the 2020 aerial
+BESIDE = (
+    45.0  # m from a scripted area's ground, where a visitor walks: up to here a headstone is a slab
+)
+CORNER = (
+    8.0  # m, the radius of the corners where two lanes of a cemetery meet, as on the 2020 aerial
+)
 LEAST = 14.0  # m2: smaller footprints are sheds
 NEWER = 100.0  # m2: from here on an outline that the scan does not show is a house built after it
 # m, the carriageway of a street by its kind on the map (landcover.py draws the same)
-ROADS = {"motorway": 14, "trunk": 12, "primary": 11, "secondary": 9, "tertiary": 8, "residential": 6.5, "unclassified": 6, "service": 4, "living_street": 5}
+ROADS = {
+    "motorway": 14,
+    "trunk": 12,
+    "primary": 11,
+    "secondary": 9,
+    "tertiary": 8,
+    "residential": 6.5,
+    "unclassified": 6,
+    "service": 4,
+    "living_street": 5,
+}
 CLEAR = 1.2  # m from a wall to the middle of a trunk
 SINK = 0.3  # how far a wall goes into the ground (ground_far.mjs)
 # mesh by where the footprint comes from; a height that no scan measured goes into the last
@@ -94,15 +112,23 @@ def grids(files):
                 out[i] = a if out[i] is None else np.where(np.isfinite(out[i]), out[i], a)
     g = out[2]
     step, coarse = 1, [g]
-    while step < 128:  # means of twice the cell each time: a hole takes the finest one that has a value
+    while (
+        step < 128
+    ):  # means of twice the cell each time: a hole takes the finest one that has a value
         a = coarse[-1]
-        a = a[: a.shape[0] // 2 * 2, : a.shape[1] // 2 * 2].reshape(a.shape[0] // 2, 2, a.shape[1] // 2, 2)
+        a = a[: a.shape[0] // 2 * 2, : a.shape[1] // 2 * 2].reshape(
+            a.shape[0] // 2, 2, a.shape[1] // 2, 2
+        )
         n = np.isfinite(a).sum((1, 3))
-        coarse.append(np.where(n > 0, np.nansum(a, axis=(1, 3)) / np.maximum(n, 1), np.nan).astype("f4"))
+        coarse.append(
+            np.where(n > 0, np.nansum(a, axis=(1, 3)) / np.maximum(n, 1), np.nan).astype("f4")
+        )
         step *= 2
     for a in reversed(range(len(coarse) - 1)):
         up = np.repeat(np.repeat(coarse[a + 1], 2, 0), 2, 1)
-        up = np.pad(up, [(0, s - t) for s, t in zip(coarse[a].shape, up.shape, strict=True)], mode="edge")
+        up = np.pad(
+            up, [(0, s - t) for s, t in zip(coarse[a].shape, up.shape, strict=True)], mode="edge"
+        )
         coarse[a] = np.where(np.isfinite(coarse[a]), coarse[a], up)
     return out[0], out[1], coarse[0]
 
@@ -126,7 +152,10 @@ def footprints(osm, lines):
         p = Polygon(list(zip(x, y, strict=True)))
         if not p.is_valid or p.area < LEAST:
             continue
-        if any(p.intersection(mapped[i]).area > 0.3 * min(p.area, mapped[i].area) for i in tree.query(p)):
+        if any(
+            p.intersection(mapped[i]).area > 0.3 * min(p.area, mapped[i].area)
+            for i in tree.query(p)
+        ):
             continue
         h = f["properties"].get("height") or 0
         out.append((p, {"ms_height": h} if h > 0 else {}, MS_MESH))
@@ -160,7 +189,11 @@ class Aerial:
         self.box = json.loads(Path(name + ".json").read_text())
         with Image.open(name + ".png") as im:
             self.rgb = np.asarray(im.convert("RGB"))
-        streets = [self.of(LineString(p).buffer(2.0)) for p, t in ways.values() if t.get("highway") in ("residential", "secondary", "tertiary") and len(p) > 1]
+        streets = [
+            self.of(LineString(p).buffer(2.0))
+            for p, t in ways.values()
+            if t.get("highway") in ("residential", "secondary", "tertiary") and len(p) > 1
+        ]
         self.street = np.median([c for c in streets if c is not None], 0)
 
     def of(self, poly):
@@ -169,7 +202,10 @@ class Aerial:
         if x0 >= x1 or x0 < b["x0"] or y0 < b["y0"] or x1 > b["x1"] or y1 > b["y1"]:
             return None
         k = b["mpp"]
-        r, c = np.mgrid[int((b["y1"] - y1) / k) : int((b["y1"] - y0) / k), int((x0 - b["x0"]) / k) : int((x1 - b["x0"]) / k)]
+        r, c = np.mgrid[
+            int((b["y1"] - y1) / k) : int((b["y1"] - y0) / k),
+            int((x0 - b["x0"]) / k) : int((x1 - b["x0"]) / k),
+        ]
         on = contains_xy(poly, b["x0"] + (c + 0.5) * k, b["y1"] - (r + 0.5) * k)
         return np.median(self.rgb[r[on], c[on]], 0) if on.sum() > 12 else None
 
@@ -195,8 +231,14 @@ def tagged(t, area, scale):
 
 def tallest(area, t):
     """The mean height of a roof that a footprint of that size can have: more is a crown over it, or another year's."""
-    said = [f(float(t[k].split()[0])) for k, f in (("building:levels", lambda v: v * 3.5 + 4), ("height", lambda v: v + 2)) if t.get(k, "").split()[:1] and t[k].split()[0].replace(".", "", 1).isdigit()]
-    return max(said) if said else 11 if area < 250 else 15 if area < 600 else 24 if area < 2500 else 45
+    said = [
+        f(float(t[k].split()[0]))
+        for k, f in (("building:levels", lambda v: v * 3.5 + 4), ("height", lambda v: v + 2))
+        if t.get(k, "").split()[:1] and t[k].split()[0].replace(".", "", 1).isdigit()
+    ]
+    return (
+        max(said) if said else 11 if area < 250 else 15 if area < 600 else 24 if area < 2500 else 45
+    )
 
 
 def house(poly, t, mesh, scan, scale, far):
@@ -208,7 +250,9 @@ def house(poly, t, mesh, scan, scale, far):
     round_it = contains_xy(poly.buffer(6), x, y) & ~contains_xy(poly.buffer(1), x, y)
     lie = float(np.median(ground[round_it])) if round_it.any() else float(np.median(ground))
     foot = min(lie, *(scan.at(*p) for p in ring)) - SINK
-    base = lie - foot  # the heights of the roof count from the ground's middle; the wall reaches down to the lowest corner
+    base = (
+        lie - foot
+    )  # the heights of the roof count from the ground's middle; the wall reaches down to the lowest corner
     z = roof[on] - lie
     x, y = x[on], y[on]
     hit = len(z) > 0.6 * poly.area
@@ -272,28 +316,43 @@ def off_houses(trees, houses):
     """The trees with every trunk that stands in a house, or less than CLEAR from its wall, moved out to there: a crown over a
     roof hangs over it from beside."""
     rims = np.array([p.buffer(CLEAR).exterior for p in houses])
-    i, k = STRtree([p.buffer(CLEAR) for p in houses]).query(points(trees[:, :2]), predicate="within")
-    trees[i, :2] = get_coordinates(line_interpolate_point(rims[k], line_locate_point(rims[k], points(trees[i, :2]))))
+    i, k = STRtree([p.buffer(CLEAR) for p in houses]).query(
+        points(trees[:, :2]), predicate="within"
+    )
+    trees[i, :2] = get_coordinates(
+        line_interpolate_point(rims[k], line_locate_point(rims[k], points(trees[i, :2])))
+    )
     return trees
 
 
 def headstones(ways, built, areas, scan):
     """[(faces, grey)] of the stones in the map's cemeteries: 2 m inside the outline, off its lanes, its buildings and the scripted ground."""
-    lanes = [LineString(p).buffer(ROADS[t["highway"]] / 2 + 2.5) for p, t in ways.values() if t.get("highway") in ROADS and len(p) > 1]
+    lanes = [
+        LineString(p).buffer(ROADS[t["highway"]] / 2 + 2.5)
+        for p, t in ways.values()
+        if t.get("highway") in ROADS and len(p) > 1
+    ]
     solid = [*lanes, *(p.buffer(1.5) for p, *_ in built), *areas]
     tree, out, walked = STRtree(solid), [], STRtree(areas)
     for ring, t in ways.values():
         if t.get("landuse") != "cemetery" or len(ring) < 4:
             continue
         ground = Polygon(ring).buffer(-2.0)
-        ways_in = unary_union([w for w in lanes if w.intersects(ground)]).buffer(CORNER).buffer(-CORNER)
+        ways_in = (
+            unary_union([w for w in lanes if w.intersects(ground)]).buffer(CORNER).buffer(-CORNER)
+        )
         ground = ground.difference(ways_in)  # where lanes meet, the asphalt runs round the corner
         edges = farstone.across_rows(ring)
         for edge in [None, *edges] if not ground.is_empty else ():
             row = edge[4] if edge else farstone.ROW
             for x, y, i, j in farstone.places(ground.bounds, row):
                 strip = next((e for e in edges if farstone.in_strip(e, x, y)), None)
-                if strip is not edge or off_axis(x, y) >= STONES or not contains_xy(ground, x, y) or len(tree.query(points(x, y), predicate="within")):
+                if (
+                    strip is not edge
+                    or off_axis(x, y) >= STONES
+                    or not contains_xy(ground, x, y)
+                    or len(tree.query(points(x, y), predicate="within"))
+                ):
                     continue
                 near = len(walked.query(points(x, y), predicate="dwithin", distance=BESIDE)) > 0
                 out.append(farstone.stone(x, y, i, j, scan.at(x, y), SINK, row, near))
@@ -309,10 +368,35 @@ def write_glb(path, meshes):
             continue
         p = np.asarray(p, "f4")[:, [0, 2, 1]] * np.array([1, 1, -1], "f4")
         n = len(acc)
-        for k, (a, kind, ct) in enumerate(((p, "VEC3", 5126), (np.asarray(c, "f4"), "VEC3", 5126), (np.asarray(i, "u4"), "SCALAR", 5125))):
+        for k, (a, kind, ct) in enumerate(
+            (
+                (p, "VEC3", 5126),
+                (np.asarray(c, "f4"), "VEC3", 5126),
+                (np.asarray(i, "u4"), "SCALAR", 5125),
+            )
+        ):
             blobs.append(a.tobytes())
-            acc.append({"bufferView": len(blobs) - 1, "componentType": ct, "count": len(a), "type": kind, **({} if k else {"min": p.min(0).tolist(), "max": p.max(0).tolist()})})
-        out.append({"name": name, "primitives": [{"attributes": {"POSITION": n, "COLOR_0": n + 1}, "indices": n + 2, "material": 0}]})
+            acc.append(
+                {
+                    "bufferView": len(blobs) - 1,
+                    "componentType": ct,
+                    "count": len(a),
+                    "type": kind,
+                    **({} if k else {"min": p.min(0).tolist(), "max": p.max(0).tolist()}),
+                }
+            )
+        out.append(
+            {
+                "name": name,
+                "primitives": [
+                    {
+                        "attributes": {"POSITION": n, "COLOR_0": n + 1},
+                        "indices": n + 2,
+                        "material": 0,
+                    }
+                ],
+            }
+        )
         nodes.append({"mesh": len(out) - 1, "name": name})
     at = np.cumsum([0, *map(len, blobs)]).tolist()
     g = {
@@ -326,7 +410,12 @@ def write_glb(path, meshes):
     js += b" " * (-len(js) % 4)
     with open(path, "wb") as f:
         f.write(struct.pack("<III", 0x46546C67, 2, 28 + len(js) + at[-1]))
-        f.write(struct.pack("<II", len(js), 0x4E4F534A) + js + struct.pack("<II", at[-1], 0x004E4942) + b"".join(blobs))
+        f.write(
+            struct.pack("<II", len(js), 0x4E4F534A)
+            + js
+            + struct.pack("<II", at[-1], 0x004E4942)
+            + b"".join(blobs)
+        )
 
 
 def main():
@@ -334,7 +423,9 @@ def main():
     scan = Scan(*grids(env["NDSM"].split(",")))
     osm = read_osm(env["OSM"])
     built = footprints(osm, open(env["FOOTPRINTS"]))
-    areas = [Polygon(f).buffer(0) for f in (layout.load(d)["footprint"] for d in layout.areas()) if f]
+    areas = [
+        Polygon(f).buffer(0) for f in (layout.load(d)["footprint"] for d in layout.areas()) if f
+    ]
     print("footprints", len(built), "scripted areas with ground", len(areas))
     # footprint-layer heights run low here: scaled by the buildings that the scan has too
     pairs = []
@@ -346,15 +437,27 @@ def main():
                 pairs.append(float(np.percentile((roof - ground)[on], 40)) / t["ms_height"])
     scale = float(np.median(pairs)) if len(pairs) > 50 else 1.0
 
-    school = [Polygon(pts) for pts, t in osm[0].values() if t.get("amenity") == "university" and len(pts) > 3]
+    school = [
+        Polygon(pts)
+        for pts, t in osm[0].values()
+        if t.get("amenity") == "university" and len(pts) > 3
+    ]
     aerial = Aerial(env["ORTHO"], osm[0]) if env.get("ORTHO") else None
-    meshes, count, tris, own, tones = {k: ([], [], []) for k in (OSM_MESH, MS_MESH, GUESS)}, {}, 0, 0, [0] * len(farhouse.ROOFS)
+    meshes, count, tris, own, tones = (
+        {k: ([], [], []) for k in (OSM_MESH, MS_MESH, GUESS)},
+        {},
+        0,
+        0,
+        [0] * len(farhouse.ROOFS),
+    )
     tree = STRtree(areas)
     for p, t, mesh in built:
         c = p.centroid
         if max(abs(c.x), abs(c.y)) > EDGE:
             continue
-        if any(areas[i].intersection(p).area > 0.3 * p.area for i in tree.query(p)) or any(q.contains(c) for q in school):
+        if any(areas[i].intersection(p).area > 0.3 * p.area for i in tree.query(p)) or any(
+            q.contains(c) for q in school
+        ):
             own += 1
             continue
         faces, mesh, how = house(p, t, mesh, scan, scale, off_axis(c.x, c.y) > PLAIN)
@@ -384,7 +487,9 @@ def main():
             C += [grey] * len(f)
             I += [k for j in range(1, len(f) - 1) for k in (n, n + j, n + j + 1)]
     write_glb(Path(env.get("RAW", env["OUT"])) / "far_houses.raw.glb", meshes)
-    print(f"far houses {sum(count.values()) - count.get("none", 0)}, {tris} triangles, heights {count}, {own} on the campus, footprint heights x {scale:.2f}; {len(stones)} headstones; roof tones read off the aerial {tones}")
+    print(
+        f"far houses {sum(count.values()) - count.get('none', 0)}, {tris} triangles, heights {count}, {own} on the campus, footprint heights x {scale:.2f}; {len(stones)} headstones; roof tones read off the aerial {tones}"
+    )
 
     solid = np.zeros(scan.top.shape, bool)
     for p, *_ in built:
@@ -406,8 +511,17 @@ def main():
     for ground in areas:
         a = a[~contains_xy(ground, a[:, 0], a[:, 1])]
     z = scan.ground[(HALF - a[:, 1]).astype(int), (a[:, 0] + HALF).astype(int)] - 0.5
-    np.stack([a[:, 0], z, -a[:, 1], a[:, 2], a[:, 3]], 1).astype("<f4").tofile(Path(env["OUT"]) / "far_trees.bin")
-    print("far trees", len(a), "by ring", [len(t) for t in trees], "canopy share", round(float((h > 0).mean()), 3))
+    np.stack([a[:, 0], z, -a[:, 1], a[:, 2], a[:, 3]], 1).astype("<f4").tofile(
+        Path(env["OUT"]) / "far_trees.bin"
+    )
+    print(
+        "far trees",
+        len(a),
+        "by ring",
+        [len(t) for t in trees],
+        "canopy share",
+        round(float((h > 0).mean()), 3),
+    )
 
 
 if __name__ == "__main__":

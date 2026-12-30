@@ -2649,7 +2649,7 @@
     "pane": 1.1,
     "frame": "#f2f0ea",
     "sign": {
-     "text": "LAW OFFICE OF CHARLES ALVAREZ",
+     "text": "LAW OFFICE",
      "color": "#26323f",
      "high": 0.5
     }
@@ -3384,7 +3384,7 @@
     "pane": 1.2,
     "frame": "#d9d2c0",
     "sign": {
-     "text": "JOHN SESSA CPA",
+     "text": "ACCOUNTANT",
      "color": "#e6e2d6",
      "ink": "#2a2c30",
      "high": 0.55

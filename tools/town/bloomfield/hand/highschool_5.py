@@ -104,6 +104,8 @@ BODIES = {
     "corner": ([(-55.42, 309.69), (-49.6, 309.1), (-48.7, 318.6), (-54.46, 319.2)], 11.7),
 }  # fmt: skip
 
+SEEN = ("front", "north")  # what a photograph shows; the others' colours and windows are guesses
+
 
 def one_each(ring, name, front, low, high):
     """A row of windows for each side of the kit: one in the middle of each piece of the curve."""
@@ -240,7 +242,8 @@ def build(m, p):
             )
         row = {"id": b["id"], "low": low, "use": b["use"], "body": [[[*ring, ring[0]], low + top]]}
         near = [v for k, v in shapes.items() if k != name]
-        town.block(m, p, row, known, looks.of(row, known), near, road, detail)
+        with m.inferred(lambda mat, name=name: name not in SEEN):
+            town.block(m, p, row, known, looks.of(row, known), near, road, detail)
         if name == "front":
             mats = looks.of(row, known)["mats"] | {
                 "ink": ("concrete", "trim_6f6a60", "#6f6a60"), "stair": looks.paint("#a8a296"),

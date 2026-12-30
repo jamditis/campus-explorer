@@ -1558,7 +1558,8 @@
    "panes",
    "base",
    "chimneys",
-   "frame"
+   "frame",
+   "porches"
   ],
   "dormers": [],
   "front": "n",
@@ -2162,7 +2163,7 @@
     17,
     0.2,
     21.8,
-    "ridge_x",
+    "hip",
     5.1,
     0.3
    ]
