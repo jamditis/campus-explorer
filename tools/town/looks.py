@@ -101,10 +101,10 @@ def swaps(mats, zones):
 
 
 def recolored(mats, colors):
-    """The materials with colours of their own: walls, base and pier as [kind, colour]."""
+    """The materials with colours of their own: walls, base, pier and steps as [kind, colour]."""
     out = dict(mats)
     for k, c in colors.items():
-        if k in ("wall", "base", "pier"):
+        if k in ("wall", "base", "pier", "steps"):
             out[k] = material(*c)
         elif k in mats:
             cat, name, _ = mats[k]

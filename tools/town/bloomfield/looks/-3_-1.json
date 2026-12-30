@@ -604,6 +604,14 @@
   "porches": [
    {
     "kind": "open",
+    "at": 0.34,
+    "wide": 5.4,
+    "deep": 1.9,
+    "roof": "hip",
+    "posts": "square"
+   },
+   {
+    "kind": "open",
     "at": 0.87,
     "wide": 2.6,
     "deep": 1.9,
@@ -616,8 +624,15 @@
    "front": {
     "1": [
      [
-      0.36,
-      "triple"
+      0.14,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.48,
+      "pair"
      ],
      [
       0.87,
@@ -669,6 +684,17 @@
   },
   "src": [
    "seen in the street, view of 2021 or 2025"
+  ],
+  "split": [
+   {
+    "to": 0.775
+   },
+   {
+    "wall": [
+     "siding",
+     "#8f9fab"
+    ]
+   }
   ]
  },
  "s-400_-129": {

@@ -133,12 +133,12 @@
    "chimneys",
    "dormers",
    "dormer",
-   "porches"
+   "windows"
   ],
   "front": "e",
   "wall": [
    "shingles",
-   "#8f9b87"
+   "#969c8f"
   ],
   "trim": "#f2f1ec",
   "door": "#6b3329",
@@ -199,18 +199,11 @@
    "front": {
     "1": [
      [
-      0.28,
+      0.2,
       "pair"
      ],
      [
-      0.68,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.84,
+      0.8,
       "door",
       {
        "light": 0.5
@@ -219,11 +212,11 @@
     ],
     "2": [
      [
-      0.28,
+      0.2,
       "pair"
      ],
      [
-      0.76,
+      0.8,
       "door",
       {
        "light": 0.5
@@ -253,7 +246,15 @@
     "wide": 7.8,
     "deep": 2.4,
     "posts": "round",
-    "roof": "hip"
+    "roof": "hip",
+    "pairs": true,
+    "arches": "trim",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8b5145"
+     ]
+    }
    }
   ],
   "src": [

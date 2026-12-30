@@ -159,6 +159,26 @@ class Houses(unittest.TestCase):
         m, mats = house({"porches": [{"kind": "open", "wide": 8, "arches": "wall"}]})
         self.assertTrue(points(m, mats["wall"], lambda p: p[1] < -1.5 and 11.5 < p[2] < 13.5))
 
+    def test_a_long_flight_of_steps_has_rails(self):
+        def built(more):
+            m, mats = house({"porches": [{"kind": "open", "wide": 4, "deep": 2, **more}]})
+            return m, mats, min(p[1] for p in points(m, mats["floor"]))
+
+        m, mats, short = built({})
+        self.assertFalse(points(m, mats["trim"], lambda p: p[1] < -2.2))
+        m, mats, far = built({"flight": 3.0})
+        self.assertAlmostEqual(far, short - 3.0 + 2 * 0.28, delta=0.01)
+        rail = points(m, mats["trim"], lambda p: p[1] < -4)
+        self.assertTrue(any(p[2] > 10.9 for p in rail))
+        self.assertGreater(max(p[0] for p in rail) - min(p[0] for p in rail), 1.2)
+
+    def test_a_porch_can_have_no_steps_and_steps_of_their_own_kind(self):
+        brick = ("brick", "#8b5145")
+        for more, there in (({}, True), ({"steps": False}, False)):
+            spec = {"kind": "open", "wide": 4, "colors": {"steps": brick}, **more}
+            m, _ = house({"porches": [spec]})
+            self.assertEqual(bool(points(m, looks.material(*brick))), there)
+
     def test_a_porch_goes_round_the_corner_it_is_told(self):
         for way, x in (("left", -1.0), ("right", 9.0)):
             with self.subTest(way):
