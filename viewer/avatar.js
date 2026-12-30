@@ -1,0 +1,127 @@
+// The walking character in third person: a body of models/walkers with its clips (tools/walker), loaded with the first walk.
+// Its loops run by the metres it really went, its feet look for the ground under them, and it stands still, undrawn, when the walker does.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clamp, ease, gait, half } from './avatar-math.js';
+
+const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
+const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
+const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
+const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/rig.py)
+const REST = 1e-3; // what is left of a movement that no one sees
+
+/** `group`: where the character stands in the scene (player.js). */
+export function createAvatar(app, group) {
+  const fade = { value: 1 }, inner = new THREE.Group(); inner.rotation.order = 'YXZ'; group.add(inner);
+  let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid }
+  let heading = 0, phase = 0, pace = 0, turning = 0, air = 0, flown = 0, landing = 1, lean = 0, gaze = 0, sunk = 0, still = false, had = false;
+  const last = new THREE.Vector3(), feet = { L: { h: 0, n: UP.clone() }, R: { h: 0, n: UP.clone() } };
+
+  /** A seen body thins out in a fixed screen pattern when the camera comes close; its shadow stays. */
+  function thins(material) {
+    const base = material.onBeforeCompile; material.customProgramCacheKey = () => 'walker';
+    material.onBeforeCompile = (sh, r) => {
+      base.call(material, sh, r); sh.uniforms.wkFade = fade;
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float wkFade;')
+        .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (wkFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= wkFade) discard;');
+    };
+  }
+  /** The character `id` (avatar-math.js) in place of the one that is there, which stays until the new one is in. */
+  async function wear(id) {
+    const my = ++asked; if (body?.id === id) return;
+    const got = await fetch(`./models/walkers/${id}.glb`); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
+    const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (my !== asked) return;
+    const root = gltf.scene, bone = {}, mixer = new THREE.AnimationMixer(root), clips = {}, { strides } = root.userData;
+    root.traverse(o => { if (o.isBone) bone[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; thins(o.material); } });
+    for (const c of gltf.animations) { const a = clips[c.name] = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); }
+    if (body) { inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
+    body = { id, root, mixer, clips, strides, bone, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; app.look.invalidateShadows(); app.invalidate();
+  }
+
+  const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _hip = new THREE.Vector3(), _knee = new THREE.Vector3(), _foot = new THREE.Vector3(), _goal = new THREE.Vector3(), _way = new THREE.Vector3(), _bend = new THREE.Vector3();
+  const _q = new THREE.Quaternion(), _p = new THREE.Quaternion(), _hold = new THREE.Quaternion();
+  /** Turn a bone by `q`, given in the world's axes. */
+  function turn(bone, q) { bone.parent.getWorldQuaternion(_p); bone.quaternion.premultiply(_p).premultiply(q).premultiply(_p.invert()); bone.updateMatrixWorld(true); }
+  /** The leg of side `s` with its ankle `up` metres higher and its sole along the ground there: two bones, the knee in the plane it has. */
+  function leg(s, up, n, fwd) {
+    const thigh = body.bone[`thigh${s}`], shin = body.bone[`shin${s}`], foot = body.bone[`foot${s}`];
+    thigh.getWorldPosition(_hip); shin.getWorldPosition(_knee); foot.getWorldPosition(_foot); foot.getWorldQuaternion(_hold);
+    const a = _hip.distanceTo(_knee), b = _knee.distanceTo(_foot);
+    _goal.copy(_foot); _goal.y += up; _way.subVectors(_goal, _hip);
+    const far = clamp(_way.length(), Math.abs(a - b) + 0.05, a + b - 0.002); _way.normalize(); _goal.copy(_hip).addScaledVector(_way, far);
+    _bend.subVectors(_knee, _hip).addScaledVector(fwd, 0.05); _bend.addScaledVector(_way, -_bend.dot(_way)).normalize();
+    const along = (a * a - b * b + far * far) / (2 * far), out = Math.sqrt(Math.max(0, a * a - along * along));
+    _v.subVectors(_knee, _hip).normalize(); _w.copy(_way).multiplyScalar(along).addScaledVector(_bend, out).normalize();
+    turn(thigh, _q.setFromUnitVectors(_v, _w));
+    shin.getWorldPosition(_knee); foot.getWorldPosition(_foot);
+    turn(shin, _q.setFromUnitVectors(_v.subVectors(_foot, _knee).normalize(), _w.subVectors(_goal, _knee).normalize()));
+    foot.parent.getWorldQuaternion(_p); foot.quaternion.copy(_p.invert()).multiply(_q.setFromUnitVectors(UP, n)).multiply(_hold); foot.updateMatrixWorld(true);
+  }
+
+  /**
+   * One frame: the character at `at` (its feet) with the visitor looking along `yaw`. `dt` 0 sets it down there, facing that way.
+   * Returns whether it still moves, also when the walker has stopped: a step that ends, a turn, a landing.
+   */
+  function step(dt, { at, yaw, grounded }) {
+    const jump = !(dt > 0) || !had; had = true;
+    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at);
+    if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; }
+    const speed = jump || sprung ? 0 : gone / dt;
+    if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) return false;
+    // the way it goes, and how hard it leans into a turn
+    let left = 0;
+    if (speed > 0.15) { left = half(Math.atan2(-dx, -dz) - heading); const by = left * ease(11, dt); heading += by; turning += (by / dt - turning) * ease(8, dt); } else turning *= 1 - ease(8, dt || 1);
+    const before = pace; pace += (speed - pace) * ease(12, dt); if (speed === 0 && pace < 0.02) pace = 0;
+    lean += (clamp(dt > 0 ? (pace - before) / dt * 0.012 : 0, -0.12, 0.16) - lean) * ease(7, dt);
+    if (Math.abs(turning) < REST) turning = 0; if (Math.abs(lean) < REST) lean = 0;
+    inner.rotation.set(-lean, heading, clamp(turning * pace * 0.012, -0.2, 0.2));
+    // in the air, and the knees that take the landing
+    if (!grounded) flown += dt; else if (flown > 0) { if (flown > 0.3) landing = 0; flown = 0; }
+    air += ((flown > 0.06 ? 1 : 0) - air) * ease(grounded ? 16 : 11, dt); if (air < REST) air = 0;
+    landing = Math.min(1, landing + dt / (pace > 1 ? 0.45 : 0.85));
+    gaze += (gazeOf(yaw) - gaze) * ease(6, dt);
+    if (body) { pose(dt, grounded); app.look.invalidateShadows(); }
+    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || feet.settled);
+    if (!still) app.invalidate();
+    return !still;
+  }
+  /** Where the head turns: to what the visitor looks at, as far as a neck goes; ahead when that is behind. */
+  function gazeOf(yaw) { const d = half(yaw - heading); return Math.abs(d) > 2.2 ? 0 : clamp(d, -1.1, 1.1); }
+
+  function pose(dt, grounded) {
+    const { clips, strides, bone, mixer } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;
+    const land = landing < 1 ? 0.6 * (1 - landing) ** 0.7 * (1 - 0.6 * Math.min(1, pace / 3)) : 0, ground = (1 - air) * (1 - land);
+    const put = (name, weight, time) => { const a = clips[name]; a.setEffectiveWeight(weight); a.time = time * a.getClip().duration * 0.9999; };
+    put('idle', mix.idle * ground, 0); for (const n of LOOPS) put(n, mix[n] * ground, phase);
+    put('air', air, Math.min(1, flown * 0.5)); put('land', land * (1 - air), 0.09 + 0.5 * landing);
+    // the mixer writes only what changed since it last wrote: what was laid over its pose goes first
+    for (const k of body.laid) { k.o.quaternion.copy(k.q); k.o.position.copy(k.p); }
+    mixer.update(0);
+    for (const k of body.laid) { k.q.copy(k.o.quaternion); k.p.copy(k.o.position); }
+    for (const [name, share] of [['neck', 0.4], ['head', 0.6]]) bone[name].quaternion.premultiply(_q.setFromAxisAngle(UP, gaze * share));
+    group.updateMatrixWorld(true);
+    // each foot on what is under it; the hips come down for the lower one
+    const base = group.position.y; let low = 0, sinks = false; feet.settled = true;
+    for (const s of SIDES) {
+      const f = feet[s]; let h = 0; _w.copy(UP);
+      if (grounded) {
+        body.bone[`foot${s}`].getWorldPosition(_v); _v.y = base + FEEL_UP;
+        const hit = app.world.raycast(_v, DOWN, FEEL_UP + FEEL_DOWN, { builtOnly: true });
+        if (hit) { h = clamp(hit.point.y - base, -FEEL_DOWN, 0.45); if (hit.normal.y > 0.7) _w.copy(hit.normal); }
+      }
+      const k = dt > 0 ? ease(18, dt) : 1; f.h += (h - f.h) * k; f.n.lerp(_w, k).normalize(); if (Math.abs(h - f.h) > REST) feet.settled = false; else f.h = h;
+      // clips that mix can put a sole a little into the ground: such a foot comes up to it
+      const ball = bone[`toe${s}`].getWorldPosition(_v).y - BALL, heel = bone[`foot${s}`].getWorldPosition(_v).y - ANKLE; f.lift = air ? 0 : Math.max(0, base - Math.min(ball, heel)); sinks ||= f.lift > REST;
+      low = Math.min(low, f.h);
+    }
+    sunk += (low - sunk) * (dt > 0 ? ease(14, dt) : 1); if (Math.abs(low - sunk) > REST) feet.settled = false; else sunk = low;
+    if (!sinks && sunk === 0 && feet.L.h === 0 && feet.R.h === 0 && feet.L.n.y > 0.9999 && feet.R.n.y > 0.9999) return;
+    bone.hips.position.y += sunk; bone.hips.updateMatrixWorld(true); _way.set(0, 0, 0);
+    const fwd = _fwd.set(-Math.sin(heading), 0, -Math.cos(heading));
+    for (const s of SIDES) leg(s, feet[s].h + feet[s].lift - sunk, feet[s].n, fwd);
+  }
+  const _fwd = new THREE.Vector3();
+
+  return { wear, step, set solid(v) { fade.value = v; inner.visible = v > 0; }, get still() { return still; }, get heading() { return heading; } };
+}

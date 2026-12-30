@@ -122,6 +122,7 @@ trees.js            Which tree stands where, and what draws of it: grown meshes 
 viewer/plants.js    Bed plants (`SW_clump_*`): whole, or one of two lighter versions, or none, by distance and view
 viewer/input.js     Keyboard, pointer lock, touch sticks and gamepad -> one intent object
 viewer/player.js    Fly and walk movement, collision, first and third person camera
+viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure)
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
 viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, saved as a file on the device (#271)
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
@@ -179,6 +180,7 @@ app = {
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
+  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
@@ -249,6 +251,7 @@ app = {
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
+| `walker` | `{ id }` | The visitor chose another character for third person. |
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
 | `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`). |
 | `stats` | `{ fps, triangles, scale }` | Once a second. |
@@ -1624,6 +1627,26 @@ States: docs/STATE-MACHINES.md "Ambient sound".
 ## Moving to a place
 
 Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the minimap keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground). That guess is often wrong: far from the view the collision is not built and the tiles may not be in, and before this rule a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. The landing is the last step of the move: user input on the view, a new move or a mode change stops it, and `flyTo` resolves after it. Permalinks, the overview and the top view are poses, not places: they are not landed.
+
+## Walking character
+
+`viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
+and the chosen character (`models/walkers/<id>.glb`, 130 to 145 KB), not the page's start.
+
+- **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
+  a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
+  `tools/walker/rig.py`) gives the pace of the cycle: the foot on the ground does not slide.
+- **Feet:** a ray down at each foot, up to 0.55 m over and 0.6 m under the walker. The hips come down for the lower foot, two-bone legs
+  reach for the ground, soles lie along a slope.
+- **Turning:** the body turns the way it goes and leans into it; the head turns to where the visitor looks, up to 63 degrees.
+- **Camera:** 3.6 m back over the right shoulder, right behind on an upright phone, where the thumb is on the left. It trails the walker a little, and stairs and
+  jumps more softly. A ray from the head keeps it on this side of walls: it comes in at once, first behind the head, and goes out
+  gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
+- **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
+  step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
+- **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
+  The character does not breathe while it stands, for nothing is drawn while nothing moves.
+- **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.
 
 ## Follow me
 

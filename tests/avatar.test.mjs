@@ -1,0 +1,67 @@
+// The walking character (viewer/avatar.js) with its real files: feet that stand still on the ground, on steps too, and rest when the walker does.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, statSync } from 'node:fs';
+import { register } from 'node:module';
+import { gait, reach, solidity, walkerOf } from '../viewer/avatar-math.js';
+
+register('./three-hook.mjs', import.meta.url);
+globalThis.self ??= globalThis;
+const THREE = await import('three'), { createAvatar } = await import('../viewer/avatar.js');
+const file = name => new URL(`../${name.replace(/^\.\//, '')}`, import.meta.url);
+globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b = readFileSync(file(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
+
+/** `ground(x, z)`: its height there. */
+async function stand(ground = () => 0, who = 'hawk') {
+  const group = new THREE.Group(), seen = { draws: 0, rays: 0 };
+  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const avatar = createAvatar(app, group); await avatar.wear(who);
+  const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
+  avatar.step(0, { at, yaw: 0, grounded: true });
+  return { avatar, at, bone, group, seen, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
+}
+
+test('a cycle of the mixed clips covers the ground it goes over, at every speed', () => {
+  const strides = { walk: 1.5, jog: 5.4, sprint: 5.8 }; let was = 0;
+  for (let v = 0.05; v < 8; v += 0.05) {
+    const { mix, rate } = gait(v, strides), sum = Object.values(mix).reduce((a, b) => a + b);
+    assert.ok(Math.abs(sum - 1) < 1e-9 && Object.values(mix).every(w => w >= -1e-12)); assert.ok(rate < 1.6, `${rate} cycles a second at ${v}`); assert.ok(rate > was - 0.05, `slower steps at ${v}`); was = rate;
+  }
+  assert.equal(gait(0, strides).mix.idle, 1); assert.equal(gait(0, strides).rate, 0);
+});
+
+test('each character is one draw under 15,000 triangles and 200 KB, and an unknown choice is the first', async () => {
+  for (const id of ['hawk', 'hoodie', 'tee']) {
+    assert.ok(statSync(file(`models/walkers/${id}.glb`)).size < 200e3); const { group } = await stand(undefined, id), meshes = []; group.traverse(o => { if (o.isMesh) meshes.push(o); });
+    assert.equal(meshes.length, 1); assert.ok(meshes[0].geometry.index.count / 3 < 15000); assert.equal(walkerOf(id), id);
+  }
+  assert.equal(walkerOf('nobody'), 'hawk'); assert.equal(walkerOf(null), 'hawk');
+});
+
+test('the foot that carries stands still on the ground, at a stroll, a walk and a run', async () => {
+  for (const [speed, most] of [[1.2, 0.25], [2.8, 0.3], [7, 0.35]]) {
+    const w = await stand(); for (let i = 0; i < 120; i++) w.go(1 / 60, 0, -speed);
+    const seen = Array.from({ length: 120 }, () => { w.go(1 / 60, 0, -speed); return ['toeL', 'toeR'].map(w.bone); }), low = Math.min(...seen.flat().map(p => p.y)); assert.ok(Math.abs(low - 0.03) < 0.025, `the ball of the foot at ${low}`);
+    const slips = []; for (let i = 1; i < 120; i++) for (const k of [0, 1]) { const a = seen[i - 1][k], b = seen[i][k]; if (Math.max(a.y, b.y) < low + 0.015) slips.push(Math.abs(b.z - a.z) * 60 / speed); }
+    slips.sort((a, b) => a - b); const mid = slips[slips.length >> 1]; assert.ok(slips.length > 8 && mid < most, `${mid} of ${speed} m/s, ${slips.length} looks`);
+  }
+});
+
+test('on a stair each foot stands on its own step, and the hips come down to the lower one', async () => {
+  const step = (x, z) => (z < -0.1 ? 0.17 : 0), flat = await stand(), hips = flat.bone('hips').y;
+  const over = (x, z) => (x > 0 ? -0.17 : 0), w = await stand(over); w.at.y = 0; w.avatar.step(0, { at: w.at, yaw: 0, grounded: true });
+  const [l, r] = ['footL', 'footR'].map(n => w.bone(n).y), low = w.bone('hips').y; // the character looks along -z: its right is +x
+  assert.ok(Math.abs(l - r - 0.17) < 0.02, `${l} ${r}`); assert.ok(Math.abs(hips - low - 0.17) < 0.01); assert.equal(step(0, 0), 0);
+});
+
+test('it turns the way it goes, and rests within a second and a half of the stop: no more draws, no more rays', async () => {
+  const w = await stand(); for (let i = 0; i < 60; i++) w.go(1 / 60, 2.8, 0); assert.ok(Math.abs(w.avatar.heading + Math.PI / 2) < 0.02);
+  let n = 0; w.at.y = 0; while (w.avatar.step(1 / 60, { at: w.at, yaw: -Math.PI / 2, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
+  w.seen.draws = w.seen.rays = 0; for (let i = 0; i < 60; i++) w.avatar.step(1 / 60, { at: w.at, yaw: -Math.PI / 2, grounded: true }); assert.deepEqual(w.seen, { draws: 0, rays: 0 });
+});
+
+test('the camera comes in at once and goes out gently, and a body it comes close to thins out', () => {
+  assert.equal(reach(1, 0.3, 1 / 60), 0.3); const out = reach(0.3, 1, 1 / 60); assert.ok(out > 0.3 && out < 0.4); let r = 0.3; for (let i = 0; i < 180; i++) r = reach(r, 1, 1 / 60); assert.equal(r, 1);
+  let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = reach(near, 1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.34 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
+  assert.equal(solidity(3), 1); assert.equal(solidity(0.4), 0); assert.ok(solidity(0.8) > 0 && solidity(0.8) < 1);
+});

@@ -12,7 +12,7 @@ Contents: [viewer](#viewer) (camera modes, view owner, frame loop, tile loading,
 
 Three navigation modes exclude each other: orbit, fly, walk. Walk has two views: first and third person.
 
-- **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:188-215`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, avatar visibility, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
+- **State:** `app.state.mode` and `app.state.view` (`app.js:40`). `app.setMode` (`app.js:188-215`) keeps the copies in step: `controls.enabled`, the input module's own mode (`viewer/input.js:497`, `viewer/input.js:513`), `camera.near`, the visibility of the walking character, and `document.body.dataset.mode` for the page (`viewer/ui.js:84`). The field of view eases to `FOV[mode]` (`app.js:35`) each frame.
 - **Events in:** buttons and keys 1, 2, 3 (`viewer/ui.js:299`); V switches the walk view (`app.setView`, `app.js:216-219`); any eased move (`cam.flyTo` forces orbit, `viewer/camera.js:26`); a room search result (`goToRoom`, `app.js:174-182`, flies and then enters walk); the welcome's Walk around campus and opening from the home screen (`app.walkIn`, `app.js`: glides to the spawn, then enters walk); `app.load` forces orbit (`app.js:225`); a share link (below).
 - **Event out:** `mode { mode, view }` (`app.js:203`).
 
@@ -32,6 +32,27 @@ stateDiagram-v2
 ```
 
 **Entering walk** (`app.js:241-275`, `faceOpen` `:226`): from a wide orbit view (camera more than 200 m from the orbit centre, `WIDE_M`) with no `at`, no view owner and a spawn, `setMode` hands over to `app.walkIn`, so the welcome's view and the overview start at the spawn, not at a far wall. Otherwise the spot is the `at` argument, else a pick at the screen centre (from orbit), else the orbit target or the camera. A spot inside a closed building (`closed` in `rooms.json`, from `blender/scripted/closed.json`) becomes that building's door (a walk to a given `at` first waits for `rooms.json`, `app.roomsReady`, before any state changes), and the walker faces the wall that holds the door once standing (`closedDoor`, `viewer/rooms-math.js`). `player.teleport` (`viewer/player.js:127-146`) waits until the tiles there are in, builds collision and stands on the surface at or below the storey under the camera (`walkStartY`, `viewer/rooms-math.js:118`). It resolves `true` (standing), `false` (nothing to stand on) or `null` (a newer teleport or a mode change cancelled it). On `false`, `respawn` tries seven spots around the spawn (`app.spawn`), then around `app.home`, then around the middle of the campus, and faces the spawn's landmark when it lands there (`viewer/player.js`, `respawn`). After a drop with no `at` that stands (`true`), a wall within 4 m ahead at eye height (`NOSE_M`) turns the walker, level, toward the clearest of 16 directions (`faceOpen`, rays to 40 m on built collision). `app.walkIn` enters walk at the spawn (see Tile loading, Welcome and Spawn). Falling more than 60 m under the campus also respawns (`viewer/player.js:97`).
+
+**The walking character** (`viewer/avatar.js`, `app.wear` in `app.js`): third person's body.
+
+- **State:** `app.walker` (the chosen id, in `localStorage` as `campus-walker`), `body` (null until the first file is in), `asked` (a token: only the newest choice comes in), and in each frame `pace`, `phase`, `air`, `landing`, `heading`, `still`.
+- **Events in:** `mode` with walk loads the chosen one; the Walk as buttons (shown in third person) call `app.wear(id)`; `player.place` calls `step` each frame in third person, and with `dt` 0 after a teleport, a change of view or `faceToward`, which sets the character down facing the way of the view.
+- **A file that fails** leaves the one that is there (or nobody) and is asked for again with the next walk or choice.
+
+```mermaid
+stateDiagram-v2
+  [*] --> resting
+  resting --> going: the walker covers ground
+  going --> resting: stopped, and the pace, the turn, the lean and the feet have settled
+  going --> air: off the ground for more than 0.06 s
+  resting --> air: jump
+  air --> landing: on the ground again after more than 0.3 s
+  air --> going: on the ground again sooner
+  landing --> going: moving, 0.45 s
+  landing --> resting: standing, 0.85 s
+```
+
+**The camera of third person** (`place` in `viewer/player.js`): `sideFree` tells whether the seat over the shoulder is clear; when it is not, the seat moves behind the head (`side` eases to 0), and `open` is the share of the way back that is clear: smaller at once, larger over about a second. While the walker moves, `soon` is the share that will be clear in 0.3 s, asked for 20 times a second, and `open` eases down to it before the wall is there. It looks again when the walker or the view moves, and four times a second at rest.
 
 **Moving the walker from the minimap** (`viewer/hud.js:330`): the height comes from `standY` (`viewer/rooms-math.js:167`), the rule for every walker sent to a spot with no height of its own (minimap, follow me). A spot inside a building with an interior (`viewer/rooms.json`) gets the walker's own height when it already stands in that building, so it stays on its floor, else that building's ground floor. A spot inside a closed block at that height (a stair or lift core, `blocks` in `rooms.json`, built by `tools/places/build_rooms.py` from the interior plan) gets the top surface, so the walker stands on the block. Outside every interior (`standY` null) the walker goes to the top surface in the open; a spot under a roof (`roofed`: a walkable surface there more than `ROOFED_M`, 2.5 m, over the lowest, from `world.groundsAt`) goes instead to the nearest open ground outside the building (`openGroundNear` via `outsideRoof`: 16 bearings, rings every 2 m out to 40 m, the bearing whose edge of open ground, with no roof over it, is nearest, 3 m further out when that is open too, so the walker sees the building, not only its wall), facing the spot tapped, never on the roof (#584). The tiles of a far spot are not in when it is tapped, so there is no roof to see yet: `player.teleport` takes the rule (`outside`) and asks it once they are, then goes on to the ground outside; follow me's first fix does the same. A parking deck's top level is no roof (`isDeck` on `world.topAt`: the object or material named as a deck, ramp, parking or garage): the walker stands on it, as before. No open ground within 40 m leaves the old rule: the top surface. The lowest surface is not a safe default: under Sprague Library it is a void 2.9 m below the ground floor, and in a building with no interior it is inside a closed shell.
 
