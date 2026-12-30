@@ -665,6 +665,7 @@ def main(folder, out, window=None):
     for q in hand:
         q.build(m, p)
     enter(p, m.houses)  # those of the modules by hand too
+    off_the_porches(p)
     with m.inferred():
         if street:
             print("props", street.build(m, p, read(folder, "streets")))
