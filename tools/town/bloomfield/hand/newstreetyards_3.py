@@ -1,13 +1,13 @@
-"""Small things at five houses of New Street and Spruce Street that a look cannot say: the low
+"""Small things at six houses of New Street and Spruce Street that a look cannot say: the low
 windows of a cellar in the foundation (s427_505), a round clipped bush left of high steps
 (s321_520), a white garden arch in the yard east of a house (s361_518), a brown gate over a drive
 (s384_514) and the big maple before that house (MAPLE, a tree of the scan), iron rails round a
 terrace and a lantern under the hood of the door (s422_539), white iron lattice under a hood
 (s427_505), pale treads on steps of brick (s465_517), chimneys in another colour than the kit's
-brick (CHIMNEY). The houses are the kit's own, from their looks (looks/2_3.json). Seen in the street,
-October 2026 (New Street in views of 2026). UNVERIFIED: the sizes, the exact places, how many
-cellar windows, the form of the terrace's rails, of the lattice and of the lantern, and which of the
-scan's three small trees is the maple."""
+brick (CHIMNEY). The houses are the kit's own, from their looks (looks/2_3.json). Seen in the
+street, October 2026 (New Street in views of 2026). UNVERIFIED: the sizes, the exact places, how
+many cellar windows, the form of the terrace's rails, of the lattice and of the lantern, and
+which of the scan's three small trees is the maple."""
 
 import json
 import math
