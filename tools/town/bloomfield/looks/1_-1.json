@@ -3,7 +3,7 @@
   "eaves": "rafters",
   "wall": [
    "shingles",
-   "#cfc6b0"
+   "#d3bd86"
   ],
   "trim": "#ebe7dc",
   "door": "#5a2a26",
@@ -113,14 +113,18 @@
   ],
   "porches": [
    {
-    "kind": "open",
+    "kind": "stoop",
     "at": 0.56,
     "wide": 2.0,
-    "deep": 1.4,
+    "deep": 1.2,
+    "hood": true,
     "roof": "gable",
-    "posts": "square",
-    "rail": false,
-    "bays": 1
+    "rise": 0.6,
+    "brackets": true,
+    "colors": {
+     "roof": "#3a3b3e",
+     "trim": "#45423f"
+    }
    },
    {
     "kind": "open",
@@ -133,7 +137,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
@@ -141,16 +146,16 @@
    "door",
    "dormers",
    "trim",
-   "wall",
    "window",
    "windows"
-  ]
+  ],
+  "returns": true
  },
  "1289132260": {
   "eaves": "brackets",
   "wall": [
    "siding",
-   "#aab2b2"
+   "#bcc8cd"
   ],
   "trim": "#e9e7e0",
   "door": "#26323f",
@@ -253,7 +258,7 @@
    },
    {
     "kind": "open",
-    "at": 0.09,
+    "at": 0.91,
     "wide": 2.1,
     "deep": 5.6,
     "roof": "flat",
@@ -262,7 +267,7 @@
    },
    {
     "kind": "enclosed",
-    "at": 0.91,
+    "at": 0.09,
     "wide": 2.1,
     "deep": 5.6,
     "roof": "flat",
@@ -271,17 +276,18 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
    "door",
    "dormers",
-   "trim",
-   "wall",
+   "the closed porch at the left",
    "window",
    "windows"
-  ]
+  ],
+  "shutters": "#28313f"
  },
  "1289132261": {
   "wall": [
@@ -672,8 +678,8 @@
  },
  "1289132266": {
   "wall": [
-   "shingles",
-   "#b9b7ae"
+   "siding",
+   "#d6c08e"
   ],
   "trim": "#ece9e0",
   "door": "#3b2d24",
@@ -689,25 +695,16 @@
    1
   ],
   "window": "tall",
-  "heads": "hood",
+  "heads": "none",
   "parts": [
    [
     0,
-    7,
-    2.5,
-    14,
-    "ridge_y",
-    7.4,
-    0.64
-   ],
-   [
-    7,
     14,
     2.5,
-    13.2,
-    "ridge_x",
-    7.08,
-    0.48
+    14,
+    "hip",
+    7.75,
+    0.13
    ],
    [
     0,
@@ -735,100 +732,85 @@
     10.8
    ]
   ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.26,
-    "wide": 2.4,
-    "roof": "shed",
-    "windows": 2,
-    "back": 0.9
-   }
-  ],
+  "dormers": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.1,
-      "arch"
+      0.12,
+      "tall"
      ],
      [
-      0.27,
-      "arch"
+      0.31,
+      "tall"
      ],
      [
-      0.43,
+      0.5,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.64,
-      "arch"
-     ],
-     [
-      0.86,
-      "arch"
      ]
     ],
     "2": [
      [
-      0.1,
-      "arch"
+      0.12,
+      "tall"
      ],
      [
-      0.27,
-      "arch"
+      0.31,
+      "tall"
      ],
      [
-      0.43,
-      "arch"
-     ],
-     [
-      0.64,
-      "arch"
-     ],
-     [
-      0.86,
-      "arch"
+      0.5,
+      "tall"
      ]
     ],
-    "attic": [
-     [
-      0.75,
-      "arch",
-      {
-       "h": 1.1,
-       "w": 0.75
-      }
-     ]
-    ]
+    "attic": []
    }
   },
   "porches": [
    {
     "kind": "stoop",
-    "hood": true,
-    "roof": "gable",
-    "at": 0.43,
-    "wide": 1.9
+    "at": 0.5,
+    "wide": 1.7,
+    "deep": 1.1
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
+   "bays.floors",
    "chimneys",
    "door",
    "panes",
-   "porches",
    "trim",
-   "wall",
    "window",
-   "windows"
+   "windows.back",
+   "windows.front.1",
+   "windows.front.2",
+   "windows.left",
+   "windows.right"
+  ],
+  "shutters": "#43648c",
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.79,
+    "wide": 3.9,
+    "deep": 1.2,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "tall"
+   }
   ]
  },
  "1289132267": {
@@ -892,47 +874,120 @@
    "front": {
     "1": [
      [
-      0.13,
+      0.2,
       "arch"
      ],
      [
-      0.34,
+      0.47,
       "arch"
      ],
      [
-      0.56,
-      "door",
+      0.82,
+      "double",
       {
-       "light": 0.5
+       "light": 0.5,
+       "shutters": false
       }
-     ],
-     [
-      0.85,
-      "arch"
      ]
     ],
     "2": [
      [
-      0.13,
+      0.2,
       "arch"
      ],
      [
-      0.34,
+      0.47,
       "arch"
      ],
      [
-      0.55,
-      "arch"
-     ],
-     [
-      0.85,
+      0.82,
       "arch"
      ]
     ],
     "attic": [
      [
-      0.34,
-      "arch"
+      0.28,
+      "arch",
+      {
+       "w": 0.6,
+       "h": 1.3
+      }
+     ],
+     [
+      0.4,
+      "arch",
+      {
+       "w": 0.6,
+       "h": 1.3
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.25,
+      "arch",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "arch",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "arch",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "arch",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "arch",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "arch",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "arch",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "arch",
+      {
+       "shutters": false
+      }
      ]
     ]
    }
@@ -945,23 +1000,32 @@
     "deep": 2.5,
     "roof": "flat",
     "height": 4.1,
-    "posts": "turned"
+    "posts": "square",
+    "steps": 0.14,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a5341"
+     ]
+    }
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
    "chimneys",
    "door",
-   "dormers",
    "trim",
    "wall",
-   "window",
-   "windows"
-  ]
+   "shutters",
+   "windows.left",
+   "windows.back"
+  ],
+  "shutters": "#2c302f"
  },
  "1289132262": {
   "wall": [
@@ -1228,12 +1292,12 @@
  "1289132268": {
   "wall": [
    "siding",
-   "#848d95"
+   "#566a85"
   ],
   "trim": "#eeebe2",
   "frame": "#eeebe2",
   "door": "#5a2a26",
-  "roof": "#c4c2bd",
+  "roof": "#4b4f55",
   "base": [
    "brick",
    "#7f4f40"
@@ -1281,7 +1345,7 @@
   "walls": {
    "top": [
     "shingles",
-    "#5d5f62"
+    "#4b4f56"
    ]
   },
   "porches": [
@@ -1293,7 +1357,18 @@
     "roof": "flat",
     "height": 3.65,
     "posts": "square",
-    "bays": 3
+    "bays": 3,
+    "colors": {
+     "roof": "#3b4048",
+     "base": [
+      "brick",
+      "#4a4644"
+     ],
+     "steps": [
+      "concrete",
+      "#4d4b4a"
+     ]
+    }
    }
   ],
   "cornices": [
@@ -1320,20 +1395,19 @@
    "door",
    "frame",
    "panes",
-   "roof",
-   "trim",
-   "walls",
    "window",
-   "windows",
-   "which mansard house was seen"
+   "windows.back",
+   "windows.front.1",
+   "windows.left",
+   "windows.right"
   ]
  },
  "786603388": {
   "wall": [
-   "siding",
-   "#e6d9a4"
+   "shingles",
+   "#d3c193"
   ],
-  "trim": "#ecebe5",
+  "trim": "#f0eee8",
   "door": "#5a2a26",
   "garage": "#dedbd2",
   "storeys": 2,
@@ -1461,7 +1535,6 @@
    "panes",
    "porches",
    "shutters",
-   "trim",
    "window",
    "windows"
   ]
@@ -1469,10 +1542,10 @@
  "786603390": {
   "wall": [
    "brick",
-   "#ab9b82"
+   "#b3926c"
   ],
-  "trim": "#e6e0d0",
-  "frame": "#e8e4d8",
+  "trim": "#e9e4d6",
+  "frame": "#efece3",
   "sill": "#e0d9c6",
   "door": "#3b2d24",
   "roof": "#45484c",
@@ -1483,45 +1556,93 @@
    1
   ],
   "heads": "stone",
-  "window": "pair",
-  "bay": 3.7,
-  "floors": 4,
+  "floors": 5,
   "parapet": 0.9,
   "levels": [
    0,
-   3.6,
-   7.2,
-   10.8
+   1.5,
+   4.75,
+   8.0,
+   11.25
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.045,
-      "pair",
+      0.065,
+      "small",
       {
-       "h": 1.75
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
       }
      ],
      [
-      0.135,
+      0.207,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 1.8
+      }
+     ],
+     [
+      0.35,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.65,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.793,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 1.8
+      }
+     ],
+     [
+      0.935,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.065,
       "sash",
       {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
-      0.265,
+      0.207,
+      "triple",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.35,
       "sash",
       {
-       "h": 1.75
-      }
-     ],
-     [
-      0.36,
-      "pair",
-      {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
@@ -1535,96 +1656,343 @@
       }
      ],
      [
-      0.64,
-      "pair",
-      {
-       "h": 1.75
-      }
-     ],
-     [
-      0.735,
+      0.65,
       "sash",
       {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
-      0.865,
+      0.793,
+      "triple",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.935,
       "sash",
       {
-       "h": 1.75
-      }
-     ],
-     [
-      0.955,
-      "pair",
-      {
-       "h": 1.75
+       "h": 1.7
       }
      ]
     ],
     "+": [
      [
-      0.045,
-      "pair",
-      {
-       "h": 1.75
-      }
-     ],
-     [
-      0.135,
+      0.065,
       "sash",
       {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
-      0.265,
+      0.207,
+      "triple",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.35,
       "sash",
       {
-       "h": 1.75
-      }
-     ],
-     [
-      0.36,
-      "pair",
-      {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
       0.5,
       "pair",
       {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
-      0.64,
-      "pair",
-      {
-       "h": 1.75
-      }
-     ],
-     [
-      0.735,
+      0.65,
       "sash",
       {
-       "h": 1.75
+       "h": 1.7
       }
      ],
      [
-      0.865,
+      0.793,
+      "triple",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.935,
       "sash",
       {
-       "h": 1.75
+       "h": 1.7
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.0625,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
       }
      ],
      [
-      0.955,
+      0.1875,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.3125,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.4375,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.5625,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.6875,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.8125,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.9375,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.0625,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.1875,
       "pair",
       {
-       "h": 1.75
+       "h": 1.7
+      }
+     ],
+     [
+      0.3125,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.4375,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.5625,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.6875,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.8125,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.9375,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.0625,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.1875,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.3125,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.4375,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.5625,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.6875,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.8125,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ],
+     [
+      0.9375,
+      "small",
+      {
+       "sill": 0.45,
+       "h": 0.7,
+       "w": 0.9
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.0625,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.1875,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.3125,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.4375,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.5625,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.6875,
+      "pair",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.8125,
+      "sash",
+      {
+       "h": 1.7
+      }
+     ],
+     [
+      0.9375,
+      "pair",
+      {
+       "h": 1.7
       }
      ]
     ]
@@ -1633,7 +2001,7 @@
   "bands": [
    {
     "z": 0.05,
-    "high": 0.55,
+    "high": 0.4,
     "out": 0.06,
     "color": "#e0d9c6",
     "sides": [
@@ -1645,16 +2013,6 @@
    },
    {
     "floor": 2,
-    "high": 0.22,
-    "color": "#e0d9c6",
-    "sides": [
-     "front",
-     "left",
-     "right"
-    ]
-   },
-   {
-    "floor": 4,
     "high": 0.22,
     "color": "#e0d9c6",
     "sides": [
@@ -1680,35 +2038,67 @@
    {
     "line": [
      [
-      0.09,
+      0.06,
       0
      ],
      [
-      0.13,
-      0.75
+      0.062,
+      0.45
      ],
      [
-      0.27,
-      0.75
+      0.12,
+      0.45
      ],
      [
-      0.31,
+      0.122,
+      0.95
+     ],
+     [
+      0.292,
+      0.95
+     ],
+     [
+      0.294,
+      0.45
+     ],
+     [
+      0.352,
+      0.45
+     ],
+     [
+      0.354,
       0
      ],
      [
-      0.69,
+      0.646,
       0
      ],
      [
-      0.73,
-      0.75
+      0.648,
+      0.45
      ],
      [
-      0.87,
-      0.75
+      0.706,
+      0.45
      ],
      [
-      0.91,
+      0.708,
+      0.95
+     ],
+     [
+      0.878,
+      0.95
+     ],
+     [
+      0.88,
+      0.45
+     ],
+     [
+      0.938,
+      0.45
+     ],
+     [
+      0.94,
       0
      ]
     ]
@@ -1716,24 +2106,21 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "bands",
-   "bay",
    "cornices",
    "door",
-   "frame",
-   "heads",
    "levels",
    "panes",
    "parapet",
-   "parapets",
    "roof",
-   "sill",
    "trim",
-   "window",
-   "windows"
+   "windows.front.1",
+   "windows.left",
+   "windows.right"
   ]
  },
  "s179_-30": {
@@ -2329,11 +2716,11 @@
  "s325_-56": {
   "wall": [
    "block",
-   "#a9a499"
+   "#dedcd3"
   ],
   "base": [
    "block",
-   "#a9a499"
+   "#d3d1c8"
   ],
   "parts": [
    [
@@ -2399,10 +2786,20 @@
   ],
   "dormers": [],
   "chimneys": [],
-  "trim": "#d6d2c6",
-  "garage": "#cfcbc0",
+  "trim": "#e4e2d9",
+  "garage": "#eceae3",
   "roof": "#8f8a80",
-  "unverified": true
+  "unverified": [
+   "chimneys",
+   "dormers",
+   "parts",
+   "roof",
+   "trim",
+   "windows"
+  ],
+  "src": [
+   "seen in the street, view of 2025"
+  ]
  },
  "s268_-37": {
   "wall": [

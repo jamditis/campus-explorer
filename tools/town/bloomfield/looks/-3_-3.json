@@ -1425,51 +1425,53 @@
   ]
  },
  "s-434_-346": {
-  "unverified": true,
+  "unverified": [
+   "dormers",
+   "roof",
+   "trim"
+  ],
   "front": "e",
   "base_high": 0.3,
   "wall": [
    "siding",
-   "#dbdcd8"
+   "#a69377"
   ],
   "trim": "#f1f0eb",
-  "door": "#33404a",
+  "door": "#8a9a3a",
   "roof": "#7f7771",
-  "garage": "#e6e4dc",
+  "garage": "#c9b48c",
   "dormers": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.1758,
+      0.14,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.7031,
+      0.42,
+      "garage"
+     ],
+     [
+      0.8,
       "garage"
      ]
     ],
     "2": [
      [
-      0.2636,
-      "pair"
+      0.55,
+      "triple"
      ],
      [
-      0.7616,
-      "pair"
+      0.2,
+      "sash"
      ]
     ]
    }
   },
-  "porches": [
-   {
-    "kind": "stoop",
-    "at": 0.1758
-   }
-  ],
   "parts": [
    [
     2.51,
@@ -1481,7 +1483,27 @@
     0.36
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "walls": {
+   "1": [
+    "brick",
+    "#8a4a3c"
+   ]
+  },
+  "shutters": "#33383a",
+  "base": [
+   "brick",
+   "#8a4a3c"
+  ],
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.14
+   }
+  ]
  },
  "s-431_-323": {
   "unverified": true,

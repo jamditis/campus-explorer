@@ -2,7 +2,8 @@
  "1289161164": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph"
+   "Bloomfield Green nomination 1977, photograph",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "roof",
@@ -91,12 +92,12 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "box",
+    "posts": "round",
     "solid": false
    },
    {
     "kind": "open",
-    "posts": "box",
+    "posts": "round",
     "solid": false
    }
   ],
@@ -174,21 +175,12 @@
     ],
     "attic": [
      [
-      0.44,
+      0.5,
       "arch",
       {
-       "w": 0.65,
-       "h": 1.4,
-       "sill": 0.5
-      }
-     ],
-     [
-      0.54,
-      "arch",
-      {
-       "w": 0.65,
-       "h": 1.4,
-       "sill": 0.5
+       "w": 2.0,
+       "h": 1.0,
+       "sill": 0.9
       }
      ]
     ]

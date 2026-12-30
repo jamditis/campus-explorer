@@ -37,14 +37,17 @@ def plain_notches(body):
 
 
 def theatre_front(m, b, mats, ground):
-    """The closed theatre's front as seen in the street in October 2026: a panel of patterned
-    brick in glazed white tile, a narrow one on each side, and the bare steel of the marquee.
-    UNVERIFIED: the sizes."""
-    dark, tile = looks.material("brick", "#5d4538"), looks.paint("#e3e0d4")
+    """The closed theatre's front as seen in the street in October 2026 and on photographs of 2018:
+    a square panel of patterned brick in a frame of pale stone with one small window, a tall strip
+    of dark glass with thin mullions on each side, a plain tan wall under them, and the bare steel
+    of the marquee. UNVERIFIED: the sizes."""
+    dark, tile = looks.material("brick", "#8a6c4c"), looks.paint("#d9d0b4")
     more = {
         "dark": dark,
         "tile": tile,
-        "light": looks.material("brick", "#c2a27c"),
+        "light": looks.material("brick", "#a98d68"),
+        "strip": ("glass", "window_23262b", "#23262b"),
+        "mullion": looks.paint("#14161a", "metal"),
         # fmt: skip
         "door": looks.paint("#b9bab6", "metal"),
         "rust": looks.paint("#7a4a30", "metal"),
@@ -52,8 +55,15 @@ def theatre_front(m, b, mats, ground):
     (ax, ay), (bx, by) = THEATRE_FRONT
     w = Wall(m, (ax, ay), (bx, by), mats | more)
     n, z = w.len, b["low"]
-    for mid, wide, fill in ((0.14, 1.5, "dark"), (0.5, 5.0, "light"), (0.86, 1.5, "dark")):
+    for mid, wide, fill in ((0.17, 1.9, "strip"), (0.5, 4.8, "light"), (0.83, 1.9, "strip")):
         s0, s1, z0, z1 = n * mid - wide / 2, n * mid + wide / 2, z + 5.0, z + 9.9
+        if fill == "strip":  # from the plain wall nearly to the coping
+            z0, z1 = z + 4.75, z + 10.9
+            w.flat(s0, s1, z0, z1, fill, 0.03)
+            for k in range(5):
+                w.slab(s0 + (s1 - s0 - 0.08) * k / 4, s0 + (s1 - s0 - 0.08) * k / 4 + 0.08, z0, z1,
+                       0.09, "mullion")  # fmt: skip
+            continue
         w.flat(s0 - 0.25, s1 + 0.25, z0 - 0.25, z1 + 0.25, "tile", 0.03)
         w.flat(s0, s1, z0, z1, fill, 0.05)
         if fill == "light":
@@ -64,8 +74,9 @@ def theatre_front(m, b, mats, ground):
                         pts = ((s - 0.4, h), (s, h - 0.4), (s + 0.4, h), (s, h + 0.4))
                         m.poly([w.at(*q, 0.065) for q in pts], w.mats["dark"])
             s, h = (s0 + s1) / 2, (z0 + z1) / 2
-            w.flat(s - 0.5, s + 0.5, h - 0.65, h + 0.65, "tile", 0.07)
-            w.flat(s - 0.4, s + 0.4, h - 0.55, h + 0.55, "glass", 0.09)
+            w.flat(s - 0.5, s + 0.5, h - 0.95, h + 0.95, "tile", 0.07)
+            w.flat(s - 0.36, s + 0.36, h - 0.8, h + 0.8, "glass", 0.09)
+    w.slab(0, n, z + 4.45, z + 4.65, 0.12, "tile")
     for k in range(5):  # the boarded doors, from the pavement up
         s = n * (0.26 + 0.12 * k)
         foot = max(z, ground(*w.at(s, 0)[:2]) + 0.05)
@@ -127,6 +138,14 @@ def build(m, p):
                 par = say.get("parapet", 0.6)
                 kit.roof(m, r[:-1], top - par, top, look["roof"], look["mats"]["trim"])
                 first = first or Polygon(ring)
+        if key == SHOPS:  # the frame round the door to the flats
+            wall = max((q for q in body.walls if q[2] == "front"), key=lambda q: q[4] - q[3])
+            w = Wall(m, *wall[:2], {"green": looks.paint("#9aa646", "metal")})
+            q = known["shops"][1]
+            s = w.len * (q["from"] + (q["to"] - q["from"]) * q["stairs"][0])
+            for a, e, h0, h1 in ((-0.56, -0.45, 0, 2.75), (0.45, 0.56, 0, 2.75),
+                                 (-0.56, 0.56, 2.65, 2.75), (-0.45, 0.45, 2.1, 2.2)):  # fmt: skip
+                w.slab(s + a, s + e, b["low"] + h0, b["low"] + h1, 0.05, "green", back=-0.1)
         if key == THEATRE:
             with m.inferred():  # seen, not measured: every size is a guess
                 theatre_front(m, b, look["mats"], p.z)

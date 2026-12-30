@@ -1,0 +1,109 @@
+"""Three houses near Broad Street and Belleville Avenue: the kit's houses from their looks
+(looks/0_2.json), with what a look cannot say: the two steep pointed dormers of the shop house
+(SPIRES), the round bed and the white flagpole on the lawn (LAWN), and a flat top of its own
+colour within a shingled mansard (BAND). All of it was seen in the street in October 2026; the
+pale flat top is from New Jersey's aerial photograph of 2020. UNVERIFIED: the sizes, and where on
+the lawn the bed and the pole stand."""
+
+import math
+from pathlib import Path
+
+import garden
+import houses
+import looks
+import sides
+from facade import Wall
+from shapely.geometry import Point
+
+SPIRES, LAWN, BAND = "s44_408", "s40_456", "1316392825"
+IDS = {SPIRES, LAWN, BAND}
+TOP = ("concrete", "roof_b1abae", "#b1abae")
+WHITE = ("metal", "trim_eceae4", "#eceae4")
+STONE = ("concrete", "trim_b9b4a8", "#b9b4a8")
+BED, POLE = (57.6, 454.4), (57.6, 450.6)
+
+
+class Spires(houses.House):
+    """Dormers of which the gable is twice as steep as the kit's."""
+
+    def dormer(self, d, spec=None):
+        x0, x1, y0, y1, s, _ = d
+        p = next(q for q in self.solids if q.kind.startswith("ridge"))
+        face = {"e": x1, "w": x0, "n": y1, "s": y0}[s]
+        out = 1 if s in "en" else -1
+        a, b = (y0, y1) if s in "ew" else (x0, x1)
+        spot = lambda t, f: (f, t) if s in "ew" else (t, f)  # noqa: E731
+        mid, foot = (a + b) / 2, p.z(*spot((a + b) / 2, face)) - 0.1
+        eaves, peak = foot + 1.45, foot + 1.45 + 1.05 * (b - a)
+        edge = {"e": p.x1, "w": p.x0, "n": p.y1, "s": p.y0}[s]
+        reach = lambda z: edge - out * min(p.run_to(min(z, p.top()) - p.low), 5.0)  # noqa: E731
+        self.face([(*spot(a, face), foot), (*spot(b, face), foot), (*spot(b, face), eaves),
+                   (*spot(mid, face), peak), (*spot(a, face), eaves)][:: 1 if s in "es" else -1],
+                  "wall")  # fmt: skip
+        for t, way in ((a, 1), (b, -1)):
+            cheek = [
+                (*spot(t, face), foot),
+                (*spot(t, face), eaves),
+                (*spot(t, reach(eaves)), eaves),
+            ]
+            wide = t - way * 0.16  # the roof stands out over the cheeks and the front
+            low = eaves - 0.16 * 2.1
+            slope = [(*spot(wide, face + out * 0.16), low), (*spot(mid, face + out * 0.16), peak),
+                     (*spot(mid, reach(peak)), peak), (*spot(wide, reach(low)), low)]  # fmt: skip
+            board = [(x, y, z - 0.18) for x, y, z in slope[:2]] + slope[1::-1]
+            for ring, mat in ((cheek, "wall"), (slope, "roof"), (board, "trim")):
+                self.face(ring, mat)
+                self.face(ring[::-1], mat)
+        c = self.xy(*spot(mid, face + out * 0.1))  # the finial
+        self.m.box(c, self.u, (0.04, 0.04), self.low + peak - 0.1, self.low + peak + 0.5,
+                   self.mats["trim"])  # fmt: skip
+        ends = [self.xy(*spot(t, face)) for t in ((a, b) if s in "es" else (b, a))]
+        w = Wall(self.m, *ends, self.mats)
+        sides.flat_window(w, w.len / 2, self.low + foot + 0.45, 0.75, 1.15, self.look)
+
+
+class Band(houses.House):
+    """A mansard whose flat top has not the colour of its slopes."""
+
+    def roof(self, p):
+        super().roof(p)
+        if p.kind == "mansard":
+            z = p.top() + 0.03
+            k = 1.0
+            self.face([(p.x0 + k, p.y0 + k, z), (p.x1 - k, p.y0 + k, z), (p.x1 - k, p.y1 - k, z),
+                       (p.x0 + k, p.y1 - k, z)], "top")  # fmt: skip
+
+
+def lawn(m, p):
+    ring = lambda r: garden.ring_of(BED, r)  # noqa: E731
+    z = p.z(*BED)
+    m.prism(ring(1.35), z - 0.2, z + 0.14, STONE)
+    m.prism(ring(1.2), z - 0.2, z + 0.18, garden.MULCH)
+    for k in range(7):
+        t = math.tau * k / 6
+        r = 0.78 if k < 6 else 0.0
+        garden.bush(m, (BED[0] + r * math.cos(t), BED[1] + r * math.sin(t)), z + 0.15, 0.26, 0.4)
+    z = p.z(*POLE)
+    for r, z0, z1 in ((0.14, -0.2, 0.25), (0.055, 0.25, 8.0), (0.1, 8.0, 8.14)):
+        m.prism(garden.ring_of(POLE, r), z + z0, z + z1, WHITE)
+
+
+def build(m, p):
+    table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
+    for b in p.d["buildings"]:
+        if b["id"] not in IDS:
+            continue
+        known, kind = table[b["id"]], {SPIRES: Spires, BAND: Band}.get(b["id"], houses.House)
+        b = looks.shaped(b, known)
+        mats = looks.home_mats(b, known) | {"top": TOP}
+        if b["id"] == BAND:  # its slopes are a whole storey high, more than the kit's form has
+            b = b | {"parts": [[*b["parts"][0][:4], "mansard", 3.75, 3.6]]}
+        h = kind(m, b, mats, p.z, lambda x, y: road.distance(Point(x, y)))
+        with m.inferred(looks.guessed(b, known).__contains__):
+            h.build(p.own.detail(Point(b["at"])))
+        if h.doorway:
+            p.homes.append((b["id"], *h.doorway))
+        p.fronts += h.fronts
+        if b["id"] == LAWN:
+            with m.inferred():
+                lawn(m, p)

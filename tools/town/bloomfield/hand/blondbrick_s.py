@@ -1,11 +1,11 @@
-"""The apartments of about 1915 at Belleville Avenue and Broad Street, five floors of blond brick,
-and the pink wooden
-house beside them that the plan holds in one outline with them. The house is the kit's, from its
-look
-(looks/0_2.json; photograph of July 2018, Wikimedia Commons). The apartments: material and floors
-from the
-Bloomfield Green nomination; UNVERIFIED: their windows, bands and cornice."""
+"""The apartments of about 1915 at Belleville Avenue and Broad Street, five floors of tan-brown
+brick, and the lower brick building beside them that the plan holds in one outline with them; that
+one is the kit's, from its look (looks/0_2.json). The apartments: floors from the Bloomfield Green
+nomination; the brick, the pale stone bands, the fire stairs and the curved parapet as seen in the
+street in October 2026. UNVERIFIED: their windows, the cap of the parapet, where the fire stairs
+hang and how high the curve rises."""
 
+import math
 from pathlib import Path
 
 import build as town
@@ -29,9 +29,10 @@ RING = [
     (77.0, 380.0),
 ]
 SIDES = ["front", "left", "right"]
+CURVE = [(0.3 + 0.4 * k / 12, 1.1 * math.sin(math.pi * k / 12)) for k in range(13)]
 LOOK = {
-    "wall": ["brick", "#cbb58a"],
-    "walls": {"1": ["brick", "#c0a87c"]},
+    "wall": ["brick", "#b5946b"],
+    "walls": {"1": ["brick", "#a98a64"]},
     "trim": "#d9d0bc",
     "frame": "#ecebe5",
     "heads": "stone",
@@ -76,15 +77,9 @@ LOOK = {
         {"floor": 2, "color": "#d9d0bc", "high": 0.35, "sides": SIDES},
         {"floor": 5, "color": "#d9d0bc", "high": 0.2, "sides": SIDES},
     ],
-    "cornices": [
-        {
-            "kind": "bracket",
-            "color": "#cfc6b2",
-            "high": 0.9,
-            "deep": 0.55,
-            "sides": ["front", "left"],
-        }
-    ],
+    "cornices": [{"kind": "cap", "color": "#d9d0bc", "sides": SIDES}],
+    "parapets": [{"line": CURVE, "sides": ["left", "front"]}],
+    "escapes": [{"side": "left", "at": 0.5, "wide": 4.0}],
 }
 
 

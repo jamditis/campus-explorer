@@ -1,8 +1,10 @@
 """The Georgian Revival house on the corner, whose hipped roof is cut off to a flat deck, with broad
-gables that rise from the eaves to the deck and a balustrade on its porch: none of them can a look
-say. The rest is its look in looks/1_-3.json. The deck, the slope and the gables' width and height
-are measured on the scan, the gable and the balustrade are drawn after the photograph that the look
-names. UNVERIFIED: the gable at the back but for its shape, the bars of the balustrade."""
+gables that rise from the eaves to the deck, a balustrade on its porch and a closed side porch with
+single windows and no door: none of them can a look say. The rest is its look in looks/1_-3.json.
+The deck, the slope and the gables' width and height are measured on the scan, the rest is drawn
+after the photographs that the look names. UNVERIFIED: the
+gable at the back but for its shape, the bars of the balustrade, the ends of the side porch and what
+the trees hide of its windows."""
 
 from pathlib import Path
 
@@ -19,6 +21,8 @@ HALF, MIDDLE = (
     3.0,
     10.25,
 )  # half the width of the broad gables, and where they stand along the front
+SIDE, SIDE_DEEP, SIDE_HIGH = (5.7, 12.3), 2.3, 3.9  # the side porch along the west wall
+DARK = "#45464a"
 
 
 class Cut(houses.Part):
@@ -111,6 +115,26 @@ def balustrade(h, spec):
                 h.m.poly(r if o > 0 else r[::-1], mat)
 
 
+def side_porch(h, p):
+    """The closed porch on the west: plain clapboard, single dark-cased windows, a dark edge."""
+    x1 = p.x0 + houses.OVER
+    x0, (y0, y1) = x1 - SIDE_DEEP, SIDE
+    mats = h.mats | {"trim": looks.paint(DARK), "frame": h.mats["trim"]}
+    foot = min(h.ground(*h.xy(x0, y)) for y in SIDE) - 0.3
+    more = {"w": 0.85, "h": 1.5, "sill": 1.0}
+    ends = [((x0, y1), (x0, y0), (0.85, 2.3, 3.95, 5.05, 6.0)), ((x0, y0), (x1, y0), (1.1,)),
+            ((x1, y1), (x0, y1), (1.1,))]  # fmt: skip
+    for a, b, row in ends:
+        with h.m.inferred(lambda mat, row=row: len(row) == 1):
+            w = Wall(h.m, h.xy(*a), h.xy(*b), mats)
+            w.flat(0, w.len, foot, h.low + h.base, "base")
+            row = [(s, "sash", more) for s in row]
+            sides.strip(w, h.low + h.base, h.low + SIDE_HIGH - 0.3, row, h.look, h.fine)
+    c = h.xy((x0 + x1) / 2 - 0.08, (y0 + y1) / 2)
+    half = (SIDE_DEEP / 2 + 0.08, (y1 - y0) / 2 + 0.16)
+    h.m.box(c, h.u, half, h.low + SIDE_HIGH - 0.4, h.low + SIDE_HIGH, mats["trim"], bottom=True)
+
+
 def build(m, p):
     b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
     if not b:
@@ -126,5 +150,6 @@ def build(m, p):
         deck(h, roof)
         gable(h, roof, True)
         balustrade(h, known["porches"][0])
+        side_porch(h, roof)
         with m.inferred():
             gable(h, roof, False)
