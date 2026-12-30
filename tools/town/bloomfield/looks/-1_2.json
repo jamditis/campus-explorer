@@ -393,8 +393,8 @@
     "side": "front",
     "at": 0.5,
     "wide": 2.4,
-    "high": 1.45,
-    "back": 0.3,
+    "high": 2.1,
+    "back": 0.4,
     "roof": "hip",
     "windows": 2
    }
@@ -613,7 +613,8 @@
    "parts",
    "chimneys",
    "windows",
-   "the porch's size and posts"
+   "the porch's size and posts",
+   "the fence's place, height and gate"
   ],
   "front": "sw",
   "wall": [
@@ -1279,12 +1280,13 @@
    "panes",
    "the sides and the back",
    "the attic window",
-   "colour of the trim"
+   "colour of the trim",
+   "sizes and places of the fence, the pier and the gates"
   ],
   "front": "sw",
   "wall": [
    "fieldstone",
-   "#aaa09e"
+   "#a6a0ae"
   ],
   "trim": "#b9ada6",
   "door": "#4a2f26",
@@ -1404,7 +1406,7 @@
     "high": 1.5,
     "from": 0,
     "to": 1.25,
-    "gate": 0.18
+    "gate": 0.35
    },
    {
     "kind": "wall",

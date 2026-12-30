@@ -1,8 +1,10 @@
 """Four houses near the green: the kit's houses from their looks (looks/1_1.json), with what was
 seen in the street and a look cannot say: black slanting boards on the white ground floor of the
 apartment house (TUDOR), an arched recess round the middle door of the white one (ARCHED); a hedge
-with leaves (HEDGED) and a picket fence with all its pales (PICKETS). UNVERIFIED: the number and
-the places of the boards, the sizes of the recess."""
+with leaves (HEDGED) and a picket fence with all its pales (PICKETS). The two slanting boards at
+the right end of the apartment house, which lean in towards the last window, and the smooth pale
+foot of its east wall follow the photograph of 1977. UNVERIFIED: the boards further left, which a
+tree and cars hide there, the colour and the exact height of that foot, the sizes of the recess."""
 
 import math
 from pathlib import Path
@@ -17,6 +19,7 @@ from shapely.geometry import Point
 TUDOR, ARCHED, HEDGED, PICKETS = "s175_228", "s252_259", "s262_177", "s279_175"
 IDS = {TUDOR, ARCHED, HEDGED, PICKETS}
 BLACK = looks.paint("#2b2a28", "wood")
+SMOOTH = looks.material("stucco", "#ece9e0")
 
 
 class Yard(houses.House):
@@ -34,7 +37,8 @@ def front(h):
 
 
 def boards(h, w, p, row):
-    """Level and upright boards round the panels between the openings, a slanting one in each."""
+    """A board along the top, uprights beside the openings and, on both sides of the last window,
+    one that slants from the upper outer corner down towards it."""
     z0, z1, out, half = h.low + h.base + 0.05, h.low + h.base + h.storey(p) - 0.32, 0.03, 0.07
     w.flat(0, w.len, z1 - 0.14, z1, "beam", out)
     ends, begin = [], 0.0
@@ -43,25 +47,27 @@ def boards(h, w, p, row):
         ends.append((begin, w.len * at - wide))
         begin = w.len * at + wide
     ends.append((begin, w.len))
+    low, high = z0, z1 - 0.14
     for k, (a, b) in enumerate(ends):
         if b - a < 0.3:
             continue
         for s in (a + half, b - half):
-            w.flat(s - half, s + half, z0, z1 - 0.14, "beam", out)
-        if b - a < 0.9:
+            w.flat(s - half, s + half, low, high, "beam", out)
+        if k < len(ends) - 2:
             continue
-        w.flat(a, b, z0, z0 + 0.14, "beam", out)
-        n = max(1, round((b - a) / 1.6))
-        for j in range(n):
-            c, d = (a + (b - a) * q / n for q in (j, j + 1))
-            if j:
-                w.flat(c - half, c + half, z0 + 0.14, z1 - 0.14, "beam", out)
-            u, v = c + half, d - half
-            low, high = z0 + 0.14, z1 - 0.14
-            up = (j + k) % 2 == 0
-            zs = (low, high - 0.2) if up else (high - 0.2, low)
-            w.m.poly([w.at(u, zs[0], out), w.at(v, zs[1], out), w.at(v, zs[1] + 0.2, out),
-                      w.at(u, zs[0] + 0.2, out)], BLACK)  # fmt: skip
+        run = min(b - a - 4 * half, 0.35 * (high - low))  # as steep as in the photograph
+        top, foot = a + 2 * half, a + 2 * half + run
+        if k == len(ends) - 1:
+            top, foot = b - 2 * half, b - 2 * half - run
+        w.m.poly([w.at(foot - half, low, out), w.at(foot + half, low, out),
+                  w.at(top + half, high, out), w.at(top - half, high, out)], BLACK)  # fmt: skip
+
+
+def foot(h):
+    """The smooth pale foot of the east wall, under its shingles."""
+    w = Wall(h.m, *(h.xy(*q) for q in h.main.side("e")), h.mats | {"smooth": SMOOTH})
+    ground = [h.ground(*w.at(s, 0)[:2]) for s in (0, w.len)]
+    w.slab(0, w.len, min(ground) - 0.3, max(ground) + 1.3, 0.03, "smooth", under=False)
 
 
 def recess(h, w, at):
@@ -101,6 +107,7 @@ def build(m, p):
         with m.inferred():
             if me == TUDOR:
                 boards(h, w, part, row)
+                foot(h)
             elif me == ARCHED:
                 recess(h, w, next(q[0] for q in row if q[1] == "door"))
         if h.doorway:  # the walk to its door, as for the kit's houses

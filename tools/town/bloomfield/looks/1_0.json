@@ -2656,10 +2656,10 @@
    },
    {
     "side": "back",
-    "at": 0.68,
-    "wide": 3.8,
-    "high": 1.9,
-    "back": 0.7,
+    "at": 0.5,
+    "wide": 2.4,
+    "high": 1.6,
+    "back": 0.8,
     "roof": "shed",
     "windows": 2
    }

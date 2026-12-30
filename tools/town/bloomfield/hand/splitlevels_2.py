@@ -129,7 +129,8 @@ def details(h, key):
         beam = paint("#54402f")
         w, _ = spot(h, 0.2, 2)
         z = low + h.base + (h.main.low - h.base) / 2
-        uprights(w, 0, w.len, z, low + h.main.low - 0.09, [(w.len / 2, 1.45)], beam)
+        top = low + h.main.low - 0.09
+        uprights(w, 0, w.len, z, top, [(w.len / 2, 1.45)], beam, 0.85)
         gable(h, 0.2, beam)
     elif key == "s277_427":  # beams in the small gable of the hood
         w, s = spot(h, STAIRS[key][2])
@@ -149,9 +150,9 @@ def details(h, key):
         for at in (0.3, 0.8):  # under the windows and beside them
             w, s = spot(h, at, 2)
             w.mats["beam"] = beam
-            w.flat(0, w.len, z0 - 0.2, z0 + 0.05, "beam", 0.03)  # the dark band
+            w.flat(0, w.len, z0 - 0.2, z0 + 0.15, "beam", 0.03)  # the dark band
             for d in (-0.62, 0.62):
-                cross(w, s + d - 0.6, s + d + 0.6, z0 + 0.18, z0 + 0.8, beam)
+                cross(w, s + d - 0.6, s + d + 0.6, z0 + 0.33, z0 + 1.0, beam)
     elif key == "s227_448":  # the wreath
         w, s = spot(h, STAIRS[key][2])
         green = ("grass", "SW_foliage_hedge_bf", "#3a5529")

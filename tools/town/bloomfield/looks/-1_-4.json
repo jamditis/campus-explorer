@@ -1,7 +1,8 @@
 {
  "1238387531": {
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "front": "se",
   "flat": true,
@@ -10,19 +11,19 @@
   "floors": 1,
   "wall": [
    "brick",
-   "#c3bcae"
+   "#dddbd4"
   ],
   "walls": {
    "front": [
     "stucco",
-    "#d2c8b4"
+    "#eae8e1"
    ]
   },
-  "trim": "#b9b1a0",
-  "frame": "#59615f",
+  "trim": "#d9d7cf",
+  "frame": "#1d1f21",
   "roof": "#4b5055",
-  "garage": "#8d9490",
-  "door": "#3f4a48",
+  "garage": "#24272a",
+  "door": "#1d1f21",
   "heads": "none",
   "windows": {
    "front": {
@@ -43,56 +44,53 @@
       }
      ],
      [
-      0.175,
-      "triple",
+      0.185,
+      "door",
       {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
+       "light": 0.8,
+       "w": 1.1,
+       "h": 2.3
       }
      ],
      [
       0.334,
       "wide_garage",
       {
-       "w": 4.4,
+       "w": 4.8,
        "h": 3.4
       }
      ],
      [
-      0.465,
+      0.475,
+      "door",
+      {
+       "light": 0.8,
+       "w": 1.1,
+       "h": 2.3
+      }
+     ],
+     [
+      0.6,
+      "door",
+      {
+       "light": 0.8,
+       "w": 1.1,
+       "h": 2.3
+      }
+     ],
+     [
+      0.8,
+      "wide_garage",
+      {
+       "w": 3.9,
+       "h": 2.95
+      }
+     ],
+     [
+      0.93,
       "door",
       {
        "light": 0.5
-      }
-     ],
-     [
-      0.575,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
-     [
-      0.834,
-      "wide_garage",
-      {
-       "w": 4.2,
-       "h": 2.95
       }
      ]
     ]
@@ -244,14 +242,12 @@
    }
   ],
   "unverified": [
-   "wall",
-   "walls",
    "roof",
    "trim",
-   "door",
-   "windows",
-   "frame",
-   "garage"
+   "the side and back windows",
+   "where the front's doors stand",
+   "the front's window",
+   "the wing's bay and door"
   ]
  },
  "1238387564": {
@@ -1143,7 +1139,7 @@
   ],
   "trim": "#5a2c24",
   "roof": "#3f454c",
-  "door": "#b8432f",
+  "door": "#a8623a",
   "heads": "board",
   "shops": [
    {
@@ -1303,7 +1299,8 @@
   "src": [
    "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo",
    "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
-   "listing photograph, 2026"
+   "listing photograph, 2026",
+   "seen in the street, view of 2026"
   ],
   "panes": [
    1,
@@ -1413,7 +1410,8 @@
   "door": "#3f4143",
   "src": [
    "listing photograph, 2026",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2026"
   ]
  },
  "1238387565": {
@@ -1814,25 +1812,25 @@
   "base_high": 0.12,
   "wall": [
    "block",
-   "#a7a59b"
+   "#e2e0d9"
   ],
-  "trim": "#bdb9ac",
+  "trim": "#d6d4cc",
   "roof": "#565d61",
-  "garage": "#8f9692",
-  "door": "#59605c",
+  "garage": "#24272a",
+  "door": "#1d1f21",
   "windows": {
    "front": {
     "1": [
      [
-      0.25,
-      "garage"
+      0.38,
+      "wide_garage",
+      {
+       "w": 4.6,
+       "h": 2.7
+      }
      ],
      [
-      0.62,
-      "garage"
-     ],
-     [
-      0.88,
+      0.86,
       "door"
      ]
     ]
@@ -1855,6 +1853,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "base_high",
+   "trim",
+   "roof",
+   "porches",
+   "the closed sides"
+  ],
+  "src": [
+   "seen in the street, October 2026"
+  ]
  }
 }

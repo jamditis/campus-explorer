@@ -8,8 +8,9 @@ seen in the street, October 2026: the colours, the round hood on posts over the 
 shutters; the red shingles, the brick front with its band of windows, sign and awning, the paired
 window and the cross-piece in the gable, the picket fence of 102. Of 106: the white-cream
 boards, the open balcony over the glazed porch, the gabled hood at the right, the picket fence.
-UNVERIFIED: the windows of the sides, backs and side gables, the words of the sign, the sizes of what was seen, and
-the plants. The grey ramp on the south side of 98 is at the edge of a photograph of the library
+UNVERIFIED: the windows of the sides, backs and side gables, the words of the sign, the sizes of
+what was seen, and the plants.
+The grey ramp on the south side of 98 is at the edge of a photograph of the library
 (October 2024): its rails and its landing at the low wing's corner are seen, its length, its foot
 and the door that it leads to are guesses.
 """
@@ -371,7 +372,6 @@ def porch(f, z, mats, key, n0):
     p0, p1, edge, top = TWO[key][2]
     way_in = 6.3 if key == SAGE else 5.6
     w = wall(f, (p0, edge), (p1, edge), mats)
-    wide = p1 - p0
     free = (0.35, way_in - 0.75)
     n = round((free[1] - free[0]) / 0.95)
     pane = (free[1] - free[0]) / n

@@ -252,8 +252,11 @@
    "front": {
     "1": [
      [
-      0.1258,
-      "pair"
+      0.155,
+      "pair",
+      {
+       "w": 1.6
+      }
      ],
      [
       0.3946,
@@ -2801,7 +2804,10 @@
      ],
      [
       0.8352,
-      "pair"
+      "pair",
+      {
+       "shutters": false
+      }
      ]
     ]
    },
@@ -2935,7 +2941,8 @@
    "porches",
    "shutters",
    "windows",
-   "bays.at"
+   "bays.at",
+   "dormers.windows"
   ],
   "roof": "#474a4c",
   "bays": [
@@ -3532,7 +3539,10 @@
    "chimneys",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "dormers.left",
+   "dormers.right",
+   "dormers.back"
   ],
   "bays": [
    {
@@ -3644,11 +3654,19 @@
     "1": [
      [
       0.2849,
-      "sash"
+      "sash",
+      {
+       "sill": 1.05,
+       "h": 1.35
+      }
      ],
      [
       0.7151,
-      "sash"
+      "sash",
+      {
+       "sill": 1.05,
+       "h": 1.35
+      }
      ]
     ]
    },
@@ -3776,7 +3794,8 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "casing"
   ],
   "shutters": "#5d5c41",
   "walls": {
@@ -3791,7 +3810,8 @@
     "deep": 0.7
    }
   ],
-  "frame": "#ece9e0"
+  "frame": "#ece9e0",
+  "casing": "#ece9e0"
  },
  "s209_263": {
   "front": "s",
@@ -4635,6 +4655,10 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "windows.back",
+   "windows.left"
   ]
  },
  "s291_281": {

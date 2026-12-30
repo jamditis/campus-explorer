@@ -1,10 +1,10 @@
 """What stands before twelve buildings of Park Place, Monroe Place, Elm Street, Church Street East,
 Beach Street and New Street and a look cannot say: clipped bushes, cones and hedges, a flagpole, a
 flower box, a big shrub in its autumn colours, a small fountain; on one apartment house the pale
-diamond in the raised parapet, on another the paired windows of its half basement. The seven
-houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json). Seen in the street,
-October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the sizes, how many
-bushes, and how far they stand from the walls."""
+diamond in the raised parapet, on another the paired windows of its half basement. The eight
+houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json, 2_3.json).
+Seen in the street, October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the sizes,
+how many bushes, and how far they stand from the walls."""
 
 import json
 import math
@@ -19,6 +19,7 @@ from shapely.geometry import Point
 
 IDS = {
     "s310_229", "s283_207", "s265_211", "s209_287", "s248_305", "1202455754", "1289161159",
+    "s398_513",
 }  # fmt: skip
 
 FLATS = "1289132257"
@@ -153,6 +154,9 @@ def build(m, p):
         if "s398_513" in here:
             at = spot("s398_513", 2.6, 3.8)
             fountain(m, at, p.z(*at))
+            for right in (-7.6, -4.1, -2.6, 0.0, 2.6, 4.1, 7.6):  # the piers of the low wall
+                at = spot("s398_513", right, 6.2)
+                m.box(at, (0.994, -0.108), (0.24, 0.24), p.z(*at) - 0.3, p.z(*at) + 0.95, WHITE)
         if "1289132258" in here:
             cellar(m, here["1289132258"], table["1289132258"])
         if FLATS in here:

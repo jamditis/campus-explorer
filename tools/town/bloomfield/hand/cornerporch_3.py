@@ -7,7 +7,8 @@ corner.
 Seen in the street: a small gable over the entrance and flowers before the porch of the one of
 1895 (2026); red bars on the white rails, white lattice under the floor and steps to the side street
 of the other (2025, 2026). UNVERIFIED: the posts, the sizes, where the steps to the
-side street lie, which bars are red, where its chimney stands on the left side."""
+side street lie, which bars are red, where its chimney stands on the left side, the
+foot of its garage door."""
 
 import math
 from pathlib import Path
@@ -34,7 +35,9 @@ IDS = {
         "posts": "turned",
         "red": True,
         "way": 6.9,
-        "chimney": (6.2, 10.4),
+        "chimney": (1.0, 10.4),
+        "roof": "#3f4246",
+        "garage": (0.5, 4.4),
     },
 }
 EDGE, IN = 0.18, 0.25
@@ -90,6 +93,8 @@ def porch(h, k):
             ring, min(h.ground(*q) for q in ring) - 0.3, low + floor - 0.12, mats["base"], top=False
         )
         m.prism(ring, low + floor - 0.12, low + floor, mats["floor"], bottom=True)
+    if "roof" in k:  # darker than the main roof, which stands already
+        h.mats = looks.recolored(h.mats, {"roof": k["roof"]})
     # r to the right and f out of the front turn clockwise seen from above
     face([(-A, D, z), (-A, 0, z + up), (0, 0, z + up), (S, D, z)][::-1], "roof")
     face([(S, D, z), (0, 0, z + up), (0, -B, z + up), (S, -B, z)][::-1], "roof")
@@ -156,6 +161,16 @@ def porch(h, k):
                         garden.bush(m, spot, foot + high * up_ - 0.06, 0.085, 0.14, FLOWERS[j % 3])
 
 
+def leaf(h, at, wide):
+    """The garage door of the back goes on down over the base to the drive."""
+    w = Wall(h.m, *(h.xy(*q) for q in h.main.side(h.side_named("back"))), h.mats)
+    a, b, top = w.len * at - wide / 2, w.len * at + wide / 2, h.low + h.base + 0.02
+    foot = min(h.ground(*w.at(s, 0)[:2]) for s in (a, b))
+    w.flat(a, b, foot, top, "garage", 0.03)
+    for s in (a - 0.11, b):
+        w.flat(s, s + 0.11, foot, top, "trim", 0.035)
+
+
 def build(m, p):
     table = looks.table(Path(__file__).parent.parent)
     for b in (q for q in p.d["buildings"] if q["id"] in IDS):
@@ -165,6 +180,8 @@ def build(m, p):
         h.build(p.own.detail(Polygon(b["body"][0][0])))
         with m.inferred():
             porch(h, IDS[b["id"]])
+            if "garage" in IDS[b["id"]]:
+                leaf(h, *IDS[b["id"]]["garage"])
             if "chimney" in IDS[b["id"]]:  # outside the left wall, from the ground
                 back, top = IDS[b["id"]]["chimney"]
                 f = Wall(m, *(h.xy(*q) for q in h.main.side("s")), h.mats)

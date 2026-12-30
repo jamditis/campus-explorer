@@ -552,21 +552,21 @@
     ],
     "recess": 1.2,
     "sill": 0.5,
-    "pane": 1.75
+    "pane": 1.4
    },
    {
     "from": 0.51,
     "to": 0.735,
     "doors": [],
     "sill": 0.5,
-    "pane": 1.9
+    "pane": 1.4
    },
    {
     "from": 0.735,
     "to": 0.96,
     "doors": [],
     "sill": 0.5,
-    "pane": 1.9
+    "pane": 1.4
    }
   ],
   "cornices": [
