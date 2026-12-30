@@ -9,6 +9,7 @@ from pathlib import Path
 import brook
 import churchgreen
 import collegehall
+import esplanade
 import glenridge
 import grounds
 import gymnasium
@@ -16,6 +17,7 @@ import halls
 import landmarks
 import library
 import names
+import oldlibrary
 import quad
 import rails
 import station
@@ -31,7 +33,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID, stjohns.ID, churchgreen.ID}
+    | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -64,6 +66,7 @@ def holes():
         | gymnasium.footprint()
         | stjohns.footprint()
         | churchgreen.footprint()
+        | oldlibrary.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -79,14 +82,8 @@ def level(x, y, z):
 
 def plaza():
     decks = unary_union([Polygon(r) for r in WATER["decks"]])  # round a pool, from the aerial
-    return (
-        techcenter.plaza()
-        | collegehall.plaza()
-        | library.plaza()
-        | grounds.plaza()
-        | halls.plaza()
-        | decks
-    )
+    college = techcenter.plaza() | collegehall.plaza() | library.plaza() | halls.plaza()
+    return college | grounds.plaza() | esplanade.plaza() | decks
 
 
 def stalls():
@@ -94,7 +91,7 @@ def stalls():
 
 
 def green():
-    return grounds.green()
+    return grounds.green() | esplanade.green()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
@@ -113,7 +110,9 @@ def build(m, p, _rail_z):
     gymnasium.build(m, p)
     stjohns.build(m, p)
     churchgreen.build(m, p)
+    oldlibrary.build(m, p)
     grounds.build(m, p)
+    esplanade.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)

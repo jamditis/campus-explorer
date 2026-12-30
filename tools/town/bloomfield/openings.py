@@ -109,3 +109,26 @@ def slope(m, pts, mat, deep=0.16, edge=None):
     for i in range(len(pts)):
         j = (i + 1) % len(pts)
         m.poly([low[i], low[j], pts[j], pts[i]], edge or mat)
+
+
+def bar(m, a, b, half, mat):
+    """A square bar between two points of any height (a rail); its ends stay open."""
+    d = math.dist(a[:2], b[:2])
+    n = (-(b[1] - a[1]) / d * half, (b[0] - a[0]) / d * half)
+    p, q = (((c[0] - n[0], c[1] - n[1]), (c[0] + n[0], c[1] + n[1]), c[2]) for c in (a, b))
+    r = [[(*e[i], e[2] + k * half) for i, k in ((0, -1), (0, 1), (1, 1), (1, -1))] for e in (p, q)]
+    for i in range(4):
+        j = (i + 1) % 4
+        m.poly([r[0][i], r[1][i], r[1][j], r[0][j]], mat)
+
+
+def plate(m, foot, along, shape, half, mat):
+    """An upright plate 2 `half` thick: `shape` is (metres from `foot` the way `along`, height)."""
+    u = along
+    end = (foot[0] + u[0], foot[1] + u[1])
+    for a, b, k in ((foot, end, 1), (end, foot, -1)):
+        w = Face(m, a, b, {"it": mat})
+        g = Polygon([(s if k > 0 else 1 - s, z) for s, z in shape])
+        w.sheet(g, "it", half)
+        if k > 0:
+            w.rim(g, "it", half, -half)

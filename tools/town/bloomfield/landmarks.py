@@ -270,13 +270,6 @@ def richards(m, row):
     return portico(m, row, 5.9, 9.7, 4.4, 1.0, 4, 1.15)
 
 
-def library(m, row):
-    """The four columns of the way in from Broad Street."""
-    a, b = wall_of(row, row["body"][0][0][:2], 0.5, 9.0)
-    pale, low = stone("#eeeae0"), row["low"]
-    front(m, a, b, 1.6, low + 0.3, low + 6.6, 0, 4, 0.36, (pale, pale, pale, pale))
-
-
 SEIBERT = 11.4  # looks.json `top`: where Seibert Hall's slates begin
 TOWERS = {
     "1288160285": arts,
@@ -286,7 +279,6 @@ TOWERS = {
     "786595794": seibert,
     "786595798": jarvie,
     "786595796": richards,
-    "1071175227": library,
 }
 
 

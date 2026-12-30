@@ -19,5 +19,9 @@
  {"name": "washington", "away": "bloomfield", "mode": "walk", "ground": [-160, 7366], "camera": [-160, 1.65, 7366], "target": [-60, 6, 7395]},
  {"name": "station_out", "away": "bloomfield", "mode": "walk", "ground": [-196, 7370], "camera": [-196, 1.65, 7370], "target": [-120, 6, 7375]},
  {"name": "air_green", "away": "bloomfield", "ground": [50, 6960], "camera": [-60, 130, 7200], "target": [50, 2, 6960]},
- {"name": "air_broad", "away": "bloomfield", "ground": [-20, 7290], "camera": [-20, 110, 7470], "target": [-20, 2, 7290]}
+ {"name": "air_broad", "away": "bloomfield", "ground": [-20, 7290], "camera": [-20, 110, 7470], "target": [-20, 2, 7290]},
+ {"name": "lib_front", "away": "bloomfield", "mode": "walk", "ground": [14, 7023.5], "camera": [14, 1.65, 7023.5], "target": [-5, 5, 7021.1]},
+ {"name": "lib_door", "away": "bloomfield", "mode": "walk", "ground": [4.5, 7025], "camera": [4.5, 1.65, 7025], "target": [-6, 3.5, 7020.7]},
+ {"name": "lib_nw", "away": "bloomfield", "mode": "walk", "ground": [10, 7002], "camera": [10, 1.65, 7002], "target": [-6, 5, 7018]},
+ {"name": "espl", "away": "bloomfield", "mode": "walk", "ground": [8, 7052], "camera": [8, 1.65, 7052], "target": [-14, 2, 7040]}
 ]
