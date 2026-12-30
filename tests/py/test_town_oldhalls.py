@@ -18,6 +18,7 @@ if HAS_LIBS:
     import austin12
     import austin21
     import austin25
+    import franklin41
     import jarvie
     import knox
     import mesh
@@ -62,6 +63,8 @@ if HAS_LIBS:
                                          (12.0, 6.45, 52.8)), (42.0, 45.4, 47.0)),
         "21 Austin Place": (austin21, on(austin21, (5.0, 5.4, 52.1), (5.0, 12.0, 45.73),
                                          (6.6, 8.0, 51.35)), (42.0, 44.9, 47.5)),
+        "Franklin Street Residence Hall": (franklin41, [(25.0, -190.2, 53.35), (30.1, -190.2, 55.4),
+                (24.0, -205.0, 53.25), (30.0, -243.0, 50.4)], (41.0, 45.5, 49.0, 52.9)),
         "12 Austin Place": (austin12, on(austin12, (3.0, 4.3, 50.3), (7.0, 1.5, 50.1)),
                             (41.95, 44.6, 45.9)),
     }  # fmt: skip
@@ -81,7 +84,9 @@ class OldHalls(unittest.TestCase):
             row = next(b for b in plan["buildings"] if b["id"] == module.ID)
             shape = Polygon(row["body"][0][0])
             # the map has the eaves, or the open corners beside the porches, of these in its outline
-            share = 0.88 if name in ("Voorhees Hall", "Richards Hall", "25 Austin Place") else 0.93
+            # and the open walk of the residence hall, which stands up to 2 m off the map's outline
+            loose = ("Voorhees Hall", "Richards Hall", "25 Austin Place")
+            share = 0.86 if "Franklin" in name else 0.88 if name in loose else 0.93
             part = shape.intersection(module.footprint()).area
             self.assertGreater(part, share * shape.area, name)
 
@@ -93,6 +98,7 @@ class OldHalls(unittest.TestCase):
     def test_nothing_stands_far_from_them(self):
         for name, (module, _, _) in HALLS.items():
             reach = 2.7 if "19" in name else 1.7  # its iron stair stands on the lawn
+            reach = 4.2 if "Franklin" in name else reach  # over its open walks
             near = module.footprint().buffer(reach, join_style="mitre")
             points = [p for pos, _, _ in self.m[name].parts.values() for p in pos]
             self.assertEqual([p for p in points if not near.contains(Point(p[:2]))], [], name)

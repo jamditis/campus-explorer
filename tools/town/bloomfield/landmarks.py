@@ -5,7 +5,6 @@ photographs (looks.json `src`), and what they do not show is marked UNVERIFIED."
 import math
 
 from forms import openings, ring, turned
-from franklin import sides
 
 GLASS = ("glass", "window", "#2b3640")
 DARK = ("metal", "louvre", "#3b3f40")
@@ -68,28 +67,8 @@ def arts(m, row):
         t.holes(2.86, 11.6, 14.6, 0.5, GLASS, every=3)
 
 
-def franklin(m, row):
-    """The round corner of the residence hall at the green: shops, three floors of glass between
-    brick piers, and a wide cream disc on brackets."""
-    t = Tower(m, row | {"turn": [1, 0], "at": [24.2, -191.4]}, (0, 0))
-    cream, brick, n, r = stone("#e6dcc0"), ("brick", "wall_a65b45", "#a65b45"), 20, 6.5
-    t.round([(r, -0.6), (r, 4.3), (r + 0.3, 4.4), (r + 0.3, 4.8), (r, 4.9)], cream, n)
-    t.round([(r, 4.9), (r, 11.3)], brick, n)
-    t.round([(r, 11.3), (r + 0.35, 11.35), (r + 0.35, 11.7), (r, 11.75)], cream, n)
-    t.round([(r, 11.75), (r, 14.0)], brick, n)
-    t.round([(r, 14.0), (r, 14.6), (r + 1.2, 15.5), (r + 1.2, 16.0), (r + 0.9, 16.0), (0.0, 15.7)],
-            cream, n)  # fmt: skip
-    for z0, z1, share in ((0.5, 3.7, 0.72), (5.3, 11.1, 0.7), (11.9, 13.4, 0.7)):
-        t.holes(r, z0, z1, share, GLASS, n)
-    for z in (7.2, 9.2):  # the frames between the panes
-        t.holes(r + 0.03, z, z + 0.16, 0.7, ("metal", "trim_f0efe9", "#f0efe9"), n)
-    t.posts(r + 0.45, 14, (0.45, 0.12), 14.2, 15.05, cream)
-    sides(m, row)
-
-
 TOWERS = {
     "1288160285": arts,
-    "786595789": franklin,
 }
 
 

@@ -15,7 +15,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 
 - The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place.
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
-  sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`, `franklin.py`,
+  sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
 - The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
   `viewer/ride.js`. The model is in `models/bloomfield/`.
@@ -32,7 +32,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
      (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
-     tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
+     tables and lamps: `garden.py`. Franklin Street Residence Hall (`hand/franklin41.py`:
+     both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
      1 Park Place with the college's sign, 23 Park Place with its court, 12, 19, 21, 23 and 25 Austin Place (`hand/seibert.py`,
      `knox.py`, `park1.py`, `park23.py`, `austin.py`, `austin12.py`, `austin21.py`, `austin25.py`), Voorhees, Jarvie and Richards Halls (`hand/voorhees.py`,
