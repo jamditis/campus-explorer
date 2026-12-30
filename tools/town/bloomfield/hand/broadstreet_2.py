@@ -1,8 +1,9 @@
 """Three houses near Broad Street and Belleville Avenue: the kit's houses from their looks
 (looks/0_2.json), with what a look cannot say: the two steep pointed dormers of the shop house
-(SPIRES); the black roof of the closed porch, the black chimney, the round bed and the white flagpole on the lawn
-(LAWN); and a flat top of its own colour within a shingled mansard (BAND). All of it was seen in
-the street in October 2026; the pale flat top is from New Jersey's aerial photograph of 2020.
+(SPIRES); the black roof of the closed porch, the black chimney, the round bed and the white
+flagpole on the lawn (LAWN); and a flat top of its own colour within a shingled mansard (BAND).
+All of it was seen in the street in October 2026; the pale flat top is from New Jersey's aerial
+photograph of 2020.
 UNVERIFIED: the sizes, and where on the lawn the bed and the pole stand."""
 
 import math

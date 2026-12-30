@@ -22,7 +22,7 @@ def build(m, p):
             for s in [Polygon(q["body"][0][0]).buffer(0)] if s.distance(me) < 2]  # fmt: skip
     kit.block(m, p, b, known, looks.of(b, known), near, p.shape("road"), 2)
     ring = b["body"][0][0]
-    green(Wall(m, ring[0], ring[1], {"glass": ("glass", "window", "#4f7a6c")}), b["low"])
+    tinted(Wall(m, ring[0], ring[1], {"glass": ("glass", "window", "#4f7a6c")}), b["low"])
     mats = {"face": looks.paint("#5a4a3a"), "edge": looks.paint("#3f342a")}
     w = Wall(m, ring[6], ring[0], mats)  # the north side, from its left end seen from outside
     with m.inferred():
@@ -30,7 +30,7 @@ def build(m, p):
             letters.write(w, "SAVINGS BANK", 1.3, w.len * 0.6, b["low"] + 8.6, mat, out)
 
 
-def green(w, z):
+def tinted(w, z):
     """The tint of the front's glass, just before the kit's panes and behind their frames."""
     mid, half = w.len / 2, 6.45
     w.flat(w.len * 0.31 + 0.08, w.len * 0.8583 - 0.08, z + 0.15, z + 2.95, "glass", -0.112)

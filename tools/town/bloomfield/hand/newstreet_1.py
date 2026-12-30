@@ -114,7 +114,7 @@ def cones(h, w, p):
     for share, high in ((0.3, 1.7), (0.86, 1.7), (0.96, 2.2)):
         c = w.at(w.len * share, 0, 1.1)[:2]
         garden.cypress(h.m, c, p.z(*c) - 0.05, 0.5, high, garden.BODY)
-    for s in (w.len + 0.9, w.len + 5.6):
+    for s in (w.len + 1.3, w.len + 5.8):
         c, d = w.at(s, 0, 4.2)[:2], w.at(s + 1, 0, 4.2)[:2]
         u = (d[0] - c[0], d[1] - c[1])
         z = p.z(*c)

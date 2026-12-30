@@ -25,7 +25,6 @@ wing: seen, but not measured.
 import math
 
 import garden
-from facade import Wall
 from greenkit import BLACK, FLAT, GLASS, SLAT, STONE, WHITE, boards, chimney, rows, steps
 from houseparts import balustrade, cased, gable, gabled, pierced, shutters, wall
 from looks import material
@@ -170,7 +169,7 @@ def number98(m, ground):
         boards(p, z(-0.4), top - 0.1)
         p.slab(0, p.len, top - 0.3, top, 0.08, "case")
         if enter:
-            door(Wall(m, p.at(0, 0)[:2], p.at(p.len, 0)[:2], TAN | {"door": DARKDOOR}), 1.0, z(0.75))
+            door(wall(f, (a, n0), (b, n1), TAN | {"door": DARKDOOR}), 1.0, z(0.75))
             for s in (0.32, 1.56):
                 p.slab(s, s + 0.14, z(0.75), z(3.0), 0.06, "case")
     for a, b in (((5.9, 0.0), (5.9, -1.5)), ((10.2, -1.5), (10.2, 0.0))):

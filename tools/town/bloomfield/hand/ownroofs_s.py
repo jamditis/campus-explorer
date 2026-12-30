@@ -13,6 +13,7 @@ entry."""
 import math
 from pathlib import Path
 
+import garden
 import houses
 import looks
 import porches as fore
@@ -156,6 +157,11 @@ def build(m, p):
                 for q in (q for q in h.parts if q not in h.solids and q not in h.closed):
                     porch(h, q, sawn=q.y0 > 10)
                 entry(h, max(t for t, _ in h.groups))
+        if b["id"] == PANED:  # small clipped cones, seen in a view of 2021; their places are a guess
+            with m.inferred():
+                for x, y in ((7.7, 0.4), (7.7, 4.3), (7.7, 7.6)):
+                    c = h.xy(x, y)
+                    garden.cypress(m, c, p.z(*c) - 0.05, 0.32, 1.1, garden.BODY)
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

@@ -683,11 +683,17 @@
      ],
      [
       0.246,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.38,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.629,
@@ -701,37 +707,61 @@
      ],
      [
       0.774,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.899,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "2": [
      [
       0.089,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.235,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.38,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.623,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.758,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.893,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "attic": [
@@ -742,6 +772,130 @@
      [
       0.756,
       "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ]
    }
@@ -777,7 +931,8 @@
    "roof",
    "trim",
    "windows"
-  ]
+  ],
+  "shut": false
  },
  "s-7_487": {
   "front": "w",

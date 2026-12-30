@@ -104,19 +104,31 @@
      ],
      [
       0.29,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.43,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.57,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.71,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.906,
@@ -550,12 +562,13 @@
    {
     "side": "front",
     "at": 0.5,
-    "wide": 2.4,
+    "wide": 2.2,
     "deep": 0.6,
     "floors": [
      2
     ],
     "shape": "square",
+    "windows": "triple",
     "roof": "hip",
     "wall": [
      "siding",
@@ -689,22 +702,22 @@
     1.24
    ],
    [
-    -0.05,
+    0.04,
     4.2,
     0.5,
     4.8,
     "ridge_x",
-    5.5,
-    1.35
+    6.0,
+    1.2
    ],
    [
-    -0.05,
+    0.04,
     4.2,
     5.2,
     9.5,
     "ridge_x",
-    5.5,
-    1.35
+    6.0,
+    1.2
    ],
    [
     8.5,
@@ -764,17 +777,27 @@
       "pair"
      ]
     ],
-    "2": [
+    "2": [],
+    "attic": [
      [
       0.41,
-      "pair"
+      "pair",
+      {
+       "sill": -1.35,
+       "h": 1.2,
+       "w": 1.8
+      }
      ],
      [
       0.79,
-      "pair"
+      "pair",
+      {
+       "sill": -1.35,
+       "h": 1.2,
+       "w": 1.8
+      }
      ]
-    ],
-    "attic": []
+    ]
    }
   },
   "dormers": [],
@@ -796,7 +819,7 @@
   "chimneys": [
    [
     4.9,
-    0.45,
+    0.85,
     10.7
    ]
   ],
@@ -1155,20 +1178,20 @@
    {
     "side": "front",
     "at": 0.5,
-    "wide": 6.6,
-    "back": 0.55,
-    "high": 2.3,
+    "wide": 6.0,
+    "back": 0.45,
+    "high": 1.75,
     "roof": "shed",
-    "windows": 3
+    "windows": 2
    },
    {
     "side": "back",
     "at": 0.5,
-    "wide": 6.6,
-    "back": 0.55,
-    "high": 2.3,
+    "wide": 6.0,
+    "back": 0.45,
+    "high": 1.75,
     "roof": "shed",
-    "windows": 3
+    "windows": 2
    }
   ],
   "porches": [
@@ -1205,7 +1228,7 @@
    {
     "side": "front",
     "at": 0.5,
-    "up": 1.72,
+    "up": 1.5,
     "cols": 6,
     "rows": 1
    }

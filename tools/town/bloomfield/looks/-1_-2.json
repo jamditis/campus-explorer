@@ -2312,7 +2312,7 @@
    "brick",
    "#87402f"
   ],
-  "trim": "#465361",
+  "trim": "#53606b",
   "roof": "#40454c",
   "floors": 3,
   "base_high": 4.1,
@@ -2327,13 +2327,13 @@
     "recess": 0.9,
     "transom": 0.5,
     "head": 2.75,
-    "frame": "#27364b",
+    "frame": "#2f3d50",
     "wall": [
      "metal",
-     "#27364b"
+     "#2f3d50"
     ],
     "sign": {
-     "color": "#27364b",
+     "color": "#2f3d50",
      "high": 0.4
     }
    },
@@ -2348,9 +2348,9 @@
     "closed": true,
     "wall": [
      "metal",
-     "#27364b"
+     "#2f3d50"
     ],
-    "frame": "#27364b"
+    "frame": "#2f3d50"
    }
   ],
   "windows": {
@@ -2413,7 +2413,7 @@
     "kind": "tile",
     "high": 1.25,
     "deep": 0.55,
-    "color": "#4c5a69",
+    "color": "#5a6672",
     "slate": true
    }
   ],
@@ -2434,9 +2434,9 @@
     "rise": 0.45,
     "wall": [
      "siding",
-     "#4c5a69"
+     "#5a6672"
     ],
-    "under": "#4c5a69"
+    "under": "#5a6672"
    }
   ],
   "levels": [
@@ -2613,7 +2613,8 @@
      "trim": "#5a5f59"
     }
    }
-  ]
+  ],
+  "sill": "#d6d1c3"
  },
  "1238417691": {
   "unverified": [
@@ -2902,7 +2903,8 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#3a342e"
+    "color": "#3a342e",
+    "body": 1
    }
   ],
   "src": [
@@ -2918,7 +2920,8 @@
     "color": "#92744f",
     "high": 0.18,
     "out": 0.05,
-    "mat": "brick"
+    "mat": "brick",
+    "body": 1
    }
   ]
  },
@@ -3017,13 +3020,17 @@
   "trim": "#eceae3",
   "roof": "#64656a",
   "floors": 2,
-  "base_high": 3.9,
+  "base_high": 4.5,
   "parapet": 0.5,
   "frame": "#2b2d30",
   "walls": {
    "front": [
     "brick",
     "#e6e3da"
+   ],
+   "front.1": [
+    "stucco",
+    "#252527"
    ]
   },
   "shops": [

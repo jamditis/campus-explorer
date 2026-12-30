@@ -390,9 +390,10 @@ def stepped_front(w, z):  # 1238417695
     n = w.len
     v = Wall(w.m, w.at(0, 0)[:2], w.at(n, 0)[:2], w.mats | {
         "orange": looks.paint("#d9793a", "metal"), "hedge": looks.paint("#4c6a3a"),
-        "box": looks.paint("#2a2b2d")})  # fmt: skip
-    v.slab(n * 0.05, n * 0.76, z + 2.84, z + 3.06, 0.24, "orange", back=0.2)  # of its sign
-    v.slab(n * 0.05, n * 0.76, z + 3.52, z + 3.74, 0.24, "orange", back=0.2)
+        "box": looks.paint("#2a2b2d"), "black": looks.paint("#252527")})  # fmt: skip
+    v.slab(n * 0.05, n * 0.76, z + 2.82, z + 2.97, 0.24, "orange", back=0.2)  # of its sign
+    v.slab(n * 0.05, n * 0.76, z + 3.38, z + 3.6, 0.24, "orange", back=0.2)
+    v.slab(0, n, z + 3.36, z + 4.4, 0.012, "black")  # black up to the ledge
     v.slab(n * 0.04, n * 0.46, z - 0.1, z + 0.4, 0.62, "box", back=0.12)  # a hedge along the glass
     v.slab(n * 0.045, n * 0.455, z + 0.4, z + 0.95, 0.57, "hedge", back=0.17)
     arch_ring(v, n * 0.9, 0.5, 0.2, z + 0.1, z + 2.35, "cloth", 0.14)  # the arch of white flowers

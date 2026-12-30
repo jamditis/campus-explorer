@@ -1,5 +1,6 @@
-"""Two flat buildings. The brick apartment house on Broad Street with what its look (looks/0_3.json) cannot say: the
-white chimneys, the round vent and the stair head on its flat roof, and the entry.
+"""Two flat buildings and two garden apartments. The brick apartment house on Broad Street
+with what its look (looks/0_3.json) cannot say: the white chimneys, the round vent and the stair
+head on its flat roof, and the entry.
 
 The roof: seen over the north wall in the photograph of 25 September 2021 that the look names; the
 places from the marks on the aerial of 2020. The entry's transom, sidelights and metal scrollwork:
@@ -8,18 +9,25 @@ UNVERIFIED: their sizes, the pattern, the objects' depth, how flat the arch is.
 
 The long cream block behind it (INSTITUTE, looks/0_2.json): at both doors a half-round portico on
 four slim columns, with steps up from both sides behind solid walls, as seen in the street in
-October 2026. UNVERIFIED: their sizes."""
+October 2026. UNVERIFIED: their sizes.
+
+The two garden apartments beside their shared drive (ROWS, looks/0_3.json): their floors lie four
+steps over the lawn, the row of cream garage doors in the long wall stands on the drive, lower than
+a look can put it. UNVERIFIED: the number and the size of the garage doors."""
 
 import math
 from pathlib import Path
 
 import build as town
+import houses
 import looks
 import sides
 from facade import Wall
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon
 
 ID, INSTITUTE = "1316392823", "1316392824"
+ROWS = {"1316392820": "n", "1316392821": "s"}  # the side at the drive
+IDS = {ID, INSTITUTE, *ROWS}
 CREAM, STEP, RAIL = (looks.paint("#ece6d6"), looks.paint("#aaa69c", "concrete"),
                      looks.paint("#2b2d2e", "metal"))  # fmt: skip
 WHITE, CAP = looks.paint("#e4e3de"), looks.paint("#7d7e7c", "metal")
@@ -30,14 +38,42 @@ HEAD = (57.0, 498.0)  # the stair's, with a sloping roof
 
 
 def build(m, p):
-    b, known, look = block(m, p, INSTITUTE)
-    a, c = b["body"][0][0][:2]  # the front, from its left end
-    w = Wall(m, a, c, look["mats"] | {"cream": CREAM, "step": STEP, "rail": RAIL})
-    with m.inferred():
-        for at in (0.25, 0.75):
-            portico(w, w.len * at, b["low"], b["low"] + known["levels"][1])
-    b, known, look = block(m, p, ID)
-    house(m, p, b, known, look)
+    here = {b["id"] for b in p.d["buildings"]}  # one square alone has not all four
+    if INSTITUTE in here:
+        b, known, look = block(m, p, INSTITUTE)
+        a, c = b["body"][0][0][:2]  # the front, from its left end
+        w = Wall(m, a, c, look["mats"] | {"cream": CREAM, "step": STEP, "rail": RAIL})
+        with m.inferred():
+            for at in (0.25, 0.75):
+                portico(w, w.len * at, b["low"], b["low"] + known["levels"][1])
+    if ID in here:
+        house(m, p, *block(m, p, ID))
+    for key, side in ROWS.items():
+        if key in here:
+            garages(m, p, key, side)
+
+
+def garages(m, p, key, side):
+    """The kit's house from its look, and eight garage doors at the foot of its long wall."""
+    b = next(q for q in p.d["buildings"] if q["id"] == key)
+    known, road = looks.table(Path(__file__).parent.parent)[key], p.shape("road")
+    b = looks.shaped(b, known)
+    h = houses.House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
+    with m.inferred(looks.guessed(b, known).__contains__):
+        h.build(p.own.detail(Point(b["at"])))
+    if h.doorway:
+        p.homes.append((b["id"], *h.doorway))
+    p.fronts += h.fronts
+    q, y = h.main, h.wall_line(h.main, side)
+    ends = [h.xy(x, y) for x in ((q.x1, q.x0) if side == "n" else (q.x0, q.x1))]
+    w, wide = Wall(m, *ends, h.mats), 1.3
+    for k in range(8):
+        s = w.len * (k + 0.5) / 8
+        z = max(p.z(*w.at(t, 0, 0.3)[:2]) for t in (s - wide, s + wide)) + 0.02
+        w.slab(s - wide - 0.1, s + wide + 0.1, z - 0.3, z + 2.25, 0.03, "trim")
+        w.slab(s - wide, s + wide, z, z + 2.15, 0.05, "garage")
+        for j in range(1, 4):
+            w.flat(s - wide, s + wide, z + 0.54 * j - 0.012, z + 0.54 * j + 0.012, "iron", 0.056)
 
 
 def block(m, p, key):
@@ -99,15 +135,16 @@ def portico(w, s, low, floor):
     turn = [math.pi * k / n for k in range(n + 1)]
     arc = lambda r: [w.at(s + r * math.cos(t), 0, r * math.sin(t))[:2] for t in turn]  # noqa: E731
     ring = lambda r: arc(r)[::-1]  # noqa: E731
-    m, cream, step = w.m, w.mats["cream"], w.mats["step"]
+    m, cream = w.m, w.mats["cream"]
+    circle = lambda c, r: [(c[0] + r * math.cos(math.tau * k / 10),  # noqa: E731
+                            c[1] + r * math.sin(math.tau * k / 10)) for k in range(10)]  # fmt: skip
     for r, z0, z1 in ((half, head, head + 0.3), (half + 0.12, head + 0.3, head + 0.42)):
         m.prism(ccw(ring(r)), z0, z1, cream, bottom=True)
     for t in (0.2, 1.15, math.pi - 1.15, math.pi - 0.2):
         c = w.at(s + 1.45 * math.cos(t), 0, 1.45 * math.sin(t))
         for r, z0, z1 in ((0.13, floor, floor + 0.12), (0.085, floor + 0.12, head - 0.12),
                           (0.13, head - 0.12, head)):  # fmt: skip
-            m.prism([(c[0] + r * math.cos(math.tau * k / 10), c[1] + r * math.sin(math.tau * k / 10))
-                     for k in range(10)], z0, z1, cream)  # fmt: skip
+            m.prism(circle(c, r), z0, z1, cream)
     w.slab(s - half, s + half, low - 0.4, floor, deep, "step")
     w.slab(s - half, s + half, low - 0.4, floor + 0.02, deep + 0.12, "cream", back=deep)
     count = 6
