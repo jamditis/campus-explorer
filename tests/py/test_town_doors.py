@@ -9,10 +9,12 @@ from pathlib import Path
 from unittest import mock
 
 TOWN = Path(__file__).resolve().parents[2] / "tools/town"
-NAMES = ("facade", "mesh", "looks", "sides", "porches", "fronts", "houses")
+NAMES = ("facade", "mesh", "looks", "sides", "porches", "fronts", "houses", "byhand")
 sys.path.insert(0, str(TOWN))
 try:
-    facade, mesh, looks, sides, porches, fronts, houses = map(importlib.import_module, NAMES)
+    facade, mesh, looks, sides, porches, fronts, houses, byhand = map(
+        importlib.import_module, NAMES
+    )
 finally:
     sys.path.remove(str(TOWN))
 
@@ -54,7 +56,14 @@ class DoorsTest(unittest.TestCase):
             years = folder / "years.json"
             years = json.loads(years.read_text()) if years.exists() else {}
             table, count = looks.table(folder), 0
+            sys.path[:0] = [str(TOWN), str(folder)]
+            try:
+                own = set(byhand.owned(byhand.modules(folder)))  # built by a module
+            finally:
+                del sys.path[:2]
             for b in plan["buildings"]:
+                if b["id"] in own:
+                    continue
                 known = table.get(b["id"])
                 row = looks.shaped(b, known, years.get(b["id"]))
                 if "parts" not in row:
