@@ -445,8 +445,7 @@
    ]
   ],
   "unverified": [
-   "roof",
-   "chimneys"
+   "roof"
   ]
  },
  "s154_211": {
@@ -596,7 +595,8 @@
    "trim",
    "door",
    "chimneys",
-   "porches"
+   "porches",
+   "dormers"
   ],
   "front": "n",
   "storeys": 2,
@@ -951,7 +951,9 @@
    "door",
    "shutters",
    "windows",
-   "chimneys"
+   "chimneys",
+   "panes",
+   "wall"
   ],
   "front": "s",
   "storeys": 2,
@@ -2296,5 +2298,107 @@
     "+": 4
    }
   }
+ },
+ "1075613367": {
+  "unverified": true,
+  "front": "s",
+  "wall": [
+   "brick",
+   "#ad8f70"
+  ],
+  "trim": "#e2dccd",
+  "roof": "#a3a5a5",
+  "door": "#3a3f43",
+  "storeys": 4,
+  "heads": "stone",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.08,
+      "pair"
+     ],
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.32,
+      "pair"
+     ],
+     [
+      0.43,
+      "sash"
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "light": 0.7
+      }
+     ],
+     [
+      0.57,
+      "sash"
+     ],
+     [
+      0.68,
+      "pair"
+     ],
+     [
+      0.8,
+      "pair"
+     ],
+     [
+      0.92,
+      "pair"
+     ]
+    ],
+    "+": [
+     [
+      0.08,
+      "pair"
+     ],
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.32,
+      "pair"
+     ],
+     [
+      0.44,
+      "pair"
+     ],
+     [
+      0.56,
+      "pair"
+     ],
+     [
+      0.68,
+      "pair"
+     ],
+     [
+      0.8,
+      "pair"
+     ],
+     [
+      0.92,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "flat",
+    "at": 0.5,
+    "wide": 3.0,
+    "deep": 1.6
+   }
+  ]
  }
 }

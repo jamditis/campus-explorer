@@ -14,9 +14,16 @@ import numpy as np
 
 ROW = math.radians(64)  # the rows' direction, from east
 APART, ALONG = 3.4, 2.3  # m between rows, and for a place in a row
-RUN, GAPS, EMPTY = 5, 0.5, 0.4  # places in a run, share of the runs without a stone, share of the places that are empty in the
+RUN, GAPS, EMPTY = (
+    5,
+    0.5,
+    0.4,
+)  # places in a run, share of the runs without a stone, share of the places that are empty in the
 # others: 0.3 of all have one. The aerial shows one bright stone in 40 m2, and more in shade (UNVERIFIED)
-STRIP, LONG = 22.0, 100.0  # m: how deep the strip along an edge is whose rows run with it, and how long that edge is at least
+STRIP, LONG = (
+    22.0,
+    100.0,
+)  # m: how deep the strip along an edge is whose rows run with it, and how long that edge is at least
 DEEP = 0.24  # m, the foot of a stone from front to back
 GREYS = [(0.55, 0.54, 0.51), (0.42, 0.41, 0.40), (0.64, 0.63, 0.59), (0.34, 0.33, 0.33)]
 
@@ -41,7 +48,10 @@ def in_strip(edge, x, y):
     ax, ay, bx, by, _ = edge
     dx, dy = bx - ax, by - ay
     n = math.hypot(dx, dy)
-    return abs((x - ax) * dy - (y - ay) * dx) / n < STRIP and 0 <= ((x - ax) * dx + (y - ay) * dy) / n <= n
+    return (
+        abs((x - ax) * dy - (y - ay) * dx) / n < STRIP
+        and 0 <= ((x - ax) * dx + (y - ay) * dy) / n <= n
+    )
 
 
 def places(box, row=ROW):
@@ -65,12 +75,18 @@ def places(box, row=ROW):
 def stone(x, y, i, j, ground, sink, row=ROW, near=False):
     """(its faces as corner rings, its grey). The broad sides look across the rows. One that a visitor passes (`near`) is an
     upright slab of ten triangles; the others narrow to an edge at the top, which closes them with six."""
-    w, h = 0.35 + 0.25 * _share(i, j, 3), 0.55 + 0.55 * _share(i, j, 4)  # half its width, its height over the ground
+    w, h = (
+        0.35 + 0.25 * _share(i, j, 3),
+        0.55 + 0.55 * _share(i, j, 4),
+    )  # half its width, its height over the ground
     c, s, d = math.cos(row), math.sin(row), DEEP / 2
     grey = GREYS[zlib.crc32(f"{i},{j}".encode()) % len(GREYS)]
 
     def ring(deep, z):
-        return [(x + u * c - v * s, y + u * s + v * c, z) for u, v in ((-w, -deep), (w, -deep), (w, deep), (-w, deep))]
+        return [
+            (x + u * c - v * s, y + u * s + v * c, z)
+            for u, v in ((-w, -deep), (w, -deep), (w, deep), (-w, deep))
+        ]
 
     a, b, e, f = ring(d, ground - sink)
     if near:

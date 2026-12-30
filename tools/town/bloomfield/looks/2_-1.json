@@ -2308,8 +2308,7 @@
    "roof",
    "chimneys",
    "panes",
-   "windows",
-   "porches"
+   "windows"
   ],
   "front": "n",
   "year": 1920,
@@ -2438,7 +2437,6 @@
    "roof",
    "windows",
    "pier",
-   "porches",
    "chimneys",
    "panes"
   ],

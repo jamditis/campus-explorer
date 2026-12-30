@@ -1,0 +1,347 @@
+{
+ "751425019": {
+  "front": "w",
+  "floors": 1,
+  "wall": [
+   "stucco",
+   "#aaa296"
+  ],
+  "trim": "#c9c4b8",
+  "frame": "#5a5e60",
+  "roof": "#8b9089",
+  "door": "#4d5356",
+  "garage": "#b9b4a8",
+  "parapet": 0.45,
+  "shops": [
+   {
+    "recess": 0,
+    "pier": 0.7,
+    "sill": 0.55,
+    "head": 3.3,
+    "pane": 2.3,
+    "base": [
+     "stucco",
+     "#8d867b"
+    ],
+    "frame": "#5a5e60",
+    "from": 0.02,
+    "to": 0.2,
+    "doors": []
+   },
+   {
+    "recess": 0,
+    "pier": 0.7,
+    "sill": 0.55,
+    "head": 3.3,
+    "pane": 2.3,
+    "base": [
+     "stucco",
+     "#8d867b"
+    ],
+    "frame": "#5a5e60",
+    "from": 0.2,
+    "to": 0.38,
+    "doors": []
+   },
+   {
+    "recess": 0,
+    "pier": 0.7,
+    "sill": 0.55,
+    "head": 3.3,
+    "pane": 2.3,
+    "base": [
+     "stucco",
+     "#8d867b"
+    ],
+    "frame": "#5a5e60",
+    "from": 0.38,
+    "to": 0.62,
+    "doors": [
+     0.5
+    ]
+   },
+   {
+    "recess": 0,
+    "pier": 0.7,
+    "sill": 0.55,
+    "head": 3.3,
+    "pane": 2.3,
+    "base": [
+     "stucco",
+     "#8d867b"
+    ],
+    "frame": "#5a5e60",
+    "from": 0.62,
+    "to": 0.8,
+    "doors": []
+   },
+   {
+    "recess": 0,
+    "pier": 0.7,
+    "sill": 0.55,
+    "head": 3.3,
+    "pane": 2.3,
+    "base": [
+     "stucco",
+     "#8d867b"
+    ],
+    "frame": "#5a5e60",
+    "from": 0.8,
+    "to": 0.98,
+    "doors": []
+   }
+  ],
+  "windows": {
+   "front": {},
+   "left": {
+    "1": []
+   },
+   "right": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ]
+   },
+   "back": {
+    "1": []
+   }
+  },
+  "pilasters": [
+   {
+    "sides": [
+     "back"
+    ],
+    "at": [
+     0.01,
+     0.17,
+     0.34,
+     0.5,
+     0.67,
+     0.83,
+     0.99
+    ],
+    "wide": 0.35,
+    "out": 0.12
+   }
+  ],
+  "bands": [
+   {
+    "z": 4.75,
+    "color": "#b5ada1",
+    "high": 0.25,
+    "out": 0.06,
+    "sides": [
+     "back",
+     "left",
+     "right"
+    ]
+   },
+   {
+    "z": 3.75,
+    "color": "#6d6f6c",
+    "high": 0.9,
+    "out": 0.08,
+    "sides": [
+     "front"
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#c6c1b6",
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ],
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:2021-06-05_16_39_08_View_south_along_New_Jersey_State_Route_444_(Garden_State_Parkway)_from_the_overpass_for_the_rail_line_just_south_of_Essex_County_Route_506_(Belleville_Avenue)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
+  ],
+  "unverified": [
+   "shops",
+   "windows",
+   "door",
+   "bands"
+  ]
+ },
+ "1289150701": {
+  "front": "sw",
+  "parts": [
+   [
+    0,
+    10,
+    0,
+    12.5,
+    "ridge_y",
+    4.3,
+    0.5
+   ],
+   [
+    0,
+    10,
+    12.5,
+    25.5,
+    "ridge_y",
+    2.95,
+    0.42
+   ],
+   [
+    0.5,
+    10,
+    25.5,
+    28.5,
+    "flat",
+    2.9,
+    0
+   ]
+  ],
+  "chimneys": [
+   [
+    8.25,
+    12.0,
+    6.6
+   ]
+  ],
+  "wall": [
+   "block",
+   "#d5d3ca"
+  ],
+  "trim": "#e7e5dd",
+  "door": "#4d5559",
+  "garage": "#cfd0ca",
+  "frame": "#56595b",
+  "base_high": 0.12,
+  "storeys": 1,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.05,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4,
+       "sill": 0.8
+      }
+     ],
+     [
+      0.16,
+      "picture",
+      {
+       "w": 2.4,
+       "h": 1.4,
+       "sill": 0.8
+      }
+     ],
+     [
+      0.24,
+      "door",
+      {
+       "light": 0.7
+      }
+     ],
+     [
+      0.33,
+      "garage",
+      {
+       "w": 2.7,
+       "h": 2.45
+      }
+     ],
+     [
+      0.45,
+      "garage",
+      {
+       "w": 2.7,
+       "h": 2.45
+      }
+     ],
+     [
+      0.64,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 3.1
+      }
+     ],
+     [
+      0.77,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 3.1
+      }
+     ],
+     [
+      0.9,
+      "garage",
+      {
+       "w": 3.0,
+       "h": 3.1
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ },
+ "s559_33": {
+  "flat": true,
+  "floors": 1,
+  "top": 6.4,
+  "wall": [
+   "stucco",
+   "#c9c6bc"
+  ],
+  "trim": "#d6d3c9",
+  "roof": "#d2d2cd",
+  "parapet": 0.3,
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "cornices": [
+   {
+    "kind": "cap",
+    "color": "#d6d3c9",
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
+   }
+  ],
+  "unverified": true
+ }
+}

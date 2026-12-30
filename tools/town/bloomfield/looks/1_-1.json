@@ -996,14 +996,14 @@
     "1": [
      [
       0.17,
-      "tall",
+      "arch",
       {
        "h": 2.15
       }
      ],
      [
       0.47,
-      "tall",
+      "arch",
       {
        "h": 2.15
       }
@@ -1021,15 +1021,30 @@
     "+": [
      [
       0.17,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ],
      [
       0.5,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ],
      [
       0.83,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.75,
+       "sill": 0.9
+      }
      ]
     ]
    },
@@ -1077,7 +1092,6 @@
   "unverified": [
    "base",
    "frame",
-   "heads",
    "walls",
    "window",
    "windows"
@@ -1214,10 +1228,10 @@
  "1289132268": {
   "wall": [
    "siding",
-   "#c9bfa6"
+   "#848d95"
   ],
-  "trim": "#e9e5d9",
-  "frame": "#e9e5d9",
+  "trim": "#eeebe2",
+  "frame": "#eeebe2",
   "door": "#5a2a26",
   "roof": "#c4c2bd",
   "base": [
@@ -1238,11 +1252,17 @@
     "1": [
      [
       0.17,
-      "tall"
+      "arch",
+      {
+       "h": 2.1
+      }
      ],
      [
       0.47,
-      "tall"
+      "arch",
+      {
+       "h": 2.1
+      }
      ],
      [
       0.79,
@@ -1252,10 +1272,10 @@
       }
      ]
     ],
-    "+": 3
+    "+": "3 arch"
    },
-   "right": 4,
-   "left": 4,
+   "right": "4 arch",
+   "left": "4 arch",
    "back": 2
   },
   "walls": {
@@ -1292,26 +1312,26 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
    "door",
    "frame",
-   "heads",
    "panes",
    "roof",
    "trim",
-   "wall",
    "walls",
    "window",
-   "windows"
+   "windows",
+   "which mansard house was seen"
   ]
  },
  "786603388": {
   "wall": [
    "siding",
-   "#d8d6cd"
+   "#e6d9a4"
   ],
   "trim": "#ecebe5",
   "door": "#5a2a26",
@@ -1430,7 +1450,8 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "https://jnatoli.com/?p=1350"
   ],
   "unverified": [
    "chimneys",
@@ -1441,7 +1462,6 @@
    "porches",
    "shutters",
    "trim",
-   "wall",
    "window",
    "windows"
   ]
@@ -1712,7 +1732,6 @@
    "roof",
    "sill",
    "trim",
-   "wall",
    "window",
    "windows"
   ]

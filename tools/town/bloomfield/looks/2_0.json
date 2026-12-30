@@ -1891,8 +1891,7 @@
    "front",
    "trim",
    "door",
-   "returns",
-   "porches"
+   "returns"
   ],
   "src": [
    "Bloomfield Green nomination 1977"
@@ -2441,7 +2440,9 @@
    "pier",
    "dormers",
    "chimneys",
-   "windows"
+   "windows",
+   "porches",
+   "wall"
   ],
   "src": [
    "Bloomfield Green nomination 1977"
@@ -2663,7 +2664,8 @@
    "door",
    "window",
    "chimneys",
-   "porches"
+   "porches",
+   "wall"
   ],
   "src": [
    "Bloomfield Green nomination 1977"

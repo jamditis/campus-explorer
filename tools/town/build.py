@@ -168,11 +168,14 @@ def decks(m, p, streets, ways):
                  and z(*g.centroid.coords[0]) - p.z(*g.centroid.coords[0]) > 3.4]  # fmt: skip
         gap = unary_union(under)
         shapes = {"gap": gap, "bank": shape} if not gap.is_empty else {"bank": shape}
+        lines = p.own.paint(kind) if hasattr(p.own, "paint") else {}  # lane lines of the freeway
+        shapes = {k: g.intersection(shape).difference(gap) for k, g in lines.items()} | shapes
         side, thick = {}, 1.5
         for f, name in faces_of(shapes, p.d["box"], CELL):
             if name is None:
                 continue
-            lay(m, f, DECK[kind], z)
+            lay(m, f, GROUND[name] if name in lines else DECK[kind], z)
+            name = "bank" if name in lines else name
             if name == "gap":
                 r = [(a, b, z(a, b) - thick) for a, b in list(f.exterior.coords)[:-1]]
                 for t in cdt(f):

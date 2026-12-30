@@ -444,9 +444,7 @@
   "unverified": [
    "trim",
    "door",
-   "chimneys",
    "roof",
-   "base",
    "wall"
   ],
   "front": "w",
@@ -1670,16 +1668,15 @@
  },
  "1202455640": {
   "unverified": [
-   "trim",
-   "frame",
-   "door",
-   "sill",
-   "levels",
-   "panes",
    "bands",
    "cornices",
+   "door",
+   "frame",
+   "levels",
+   "panes",
    "parapets",
-   "wall",
+   "sill",
+   "trim",
    "windows"
   ],
   "wall": [
@@ -1920,6 +1917,80 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977"
+  ],
+  "base": [
+   "concrete",
+   "#b3aea2"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.22
+    ],
+    "wide": 8.6,
+    "out": 0.07,
+    "from": 0,
+    "to": 1.35,
+    "wall": [
+     "concrete",
+     "#b3aea2"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.78
+    ],
+    "wide": 8.6,
+    "out": 0.07,
+    "from": 0,
+    "to": 1.35,
+    "wall": [
+     "concrete",
+     "#b3aea2"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.2
+    ],
+    "wide": 9,
+    "out": 0.07,
+    "from": 0,
+    "to": 1.35,
+    "wall": [
+     "concrete",
+     "#b3aea2"
+    ],
+    "sides": [
+     "left",
+     "right",
+     "back"
+    ]
+   },
+   {
+    "at": [
+     0.82
+    ],
+    "wide": 8.8,
+    "out": 0.07,
+    "from": 0,
+    "to": 1.35,
+    "wall": [
+     "concrete",
+     "#b3aea2"
+    ],
+    "sides": [
+     "left",
+     "right",
+     "back"
+    ]
+   }
   ]
  }
 }

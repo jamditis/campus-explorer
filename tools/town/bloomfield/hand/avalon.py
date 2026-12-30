@@ -42,6 +42,7 @@ MATS = {
     "green": looks.paint("#4d8a4a", "metal"),
     "ink": looks.paint("#46494b", "metal"),
     "deck": looks.material("concrete", "#c3bcae"),
+    "handle": looks.paint("#b9bcbe", "metal"),
     "glass": GLASS,
 }
 ROOF = ("plaster", "roof_d2d2ce", "#d2d2ce")
@@ -110,6 +111,8 @@ def shoprow(w, a, b, step=4.4, top=8.5, sign=True):
         w.flat(s - h - 0.18, s + h + 0.18, 0.6, 5.7, "stone", 0.02)
         w.win(s - h, s + h, 0.65, 3.9, 4, (0.35, 0.7), frame="iron", out=0.035)
         w.flat(s - h, s + h, 3.9, 5.5, "steel" if sign else "grey", 0.045)
+        if k % 3 == 1:
+            w.enter(s, w.ground, min(1.9, 2 * h - 0.2), "iron")
     w.slab(a, b, top + 0.72, top + 0.8, -0.12, "rail", back=-0.2)
     for k in range(round((b - a) / 1.2) + 1):
         s = min(a + 1.2 * k, b - 0.06)
@@ -147,6 +150,8 @@ def under(w, a, b, base=6.0, step=4.4, awning=False):
         s = a + (b - a) * (k + 0.5) / n
         h = min(1.6, (b - a) / n / 2 - 0.5)
         shop(w, s - h, s + h, 0.75, base - 0.7, head=0.72)
+        if k % 3 == 1 or n == 1:
+            w.enter(s, w.ground, min(1.9, 2 * h - 0.2), "iron")
         if awning and k % 3 != 2:
             put = w.m.poly
             face = [
@@ -228,7 +233,13 @@ def middle(w):
         w.win(a, b, 6.9, 10.4, 5, (0.33, 0.66), frame="iron", out=0.05)
     shop(w, 6.6, n - 0.9, 0.3, 5.2, "iron")
     w.win(1.0, 5.4, 0.1, 4.4, 4, 0.7, frame="iron", out=0.05)
+    w.enter(3.2, w.ground, 2.1, "iron")
     w.slab(0.4, 6.0, 5.1, 5.45, 2.0, "iron")
+    for s in (0.7, 5.6):  # the rods that hold the canopy
+        rod = [w.at(s, 5.45, 1.8), w.at(s + 0.05, 5.45, 1.8), w.at(s + 0.05, 7.2, 0.06),
+               w.at(s, 7.2, 0.06)]  # fmt: skip
+        w.m.poly(rod, MATS["iron"])
+        w.m.poly(rod[::-1], MATS["iron"])
     letters.write(w, "AVALON", 0.5, 3.2, 5.5, "ink", 1.9)
 
 
@@ -405,6 +416,7 @@ def parking(m):
 
 
 def build(m, p):
+    Face.ground = staticmethod(p.z)
     glen = Face(m, S, E, LOW, MATS)
     wash = Face(m, N, NW, LOW, MATS)
     side = Face(m, W, SW, LOW, MATS)

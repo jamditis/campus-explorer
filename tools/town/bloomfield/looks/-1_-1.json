@@ -69,7 +69,7 @@
      "color": "#3b2a24",
      "ink": "#ead9ae",
      "high": 0.8,
-     "text": "STATE STREET GRILL"
+     "text": "GRILL"
     },
     "awning": {
      "color": "#5d2a28",
@@ -126,7 +126,7 @@
      "color": "#3b2a24",
      "ink": "#ead9ae",
      "high": 0.8,
-     "text": "STATE STREET GRILL"
+     "text": "GRILL"
     },
     "awning": {
      "color": "#5d2a28",
@@ -829,7 +829,7 @@
      "#4d4a47"
     ],
     "sign": {
-     "text": "MURDOCH SHOES",
+     "text": "SHOES",
      "color": "#24344f",
      "ink": "#f0ecdf",
      "high": 0.62

@@ -215,7 +215,8 @@
    "returns",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s279_175": {
@@ -430,7 +431,8 @@
    "parts",
    "porches",
    "shutters",
-   "trim"
+   "trim",
+   "wall"
   ]
  },
  "s262_177": {
@@ -637,7 +639,8 @@
    "parts",
    "porches",
    "shutters",
-   "trim"
+   "trim",
+   "wall"
   ]
  },
  "s242_180": {
@@ -872,7 +875,9 @@
    "panes",
    "porches",
    "trim",
-   "windows"
+   "windows",
+   "shutters",
+   "wall"
   ]
  },
  "s202_185": {
@@ -1359,7 +1364,8 @@
    "eaves",
    "panes",
    "roof",
-   "trim"
+   "trim",
+   "wall"
   ]
  },
  "s283_207": {
@@ -2036,7 +2042,8 @@
    "returns",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s304_210": {
@@ -2237,7 +2244,8 @@
    "porches",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s310_229": {
@@ -2469,7 +2477,8 @@
    "shutters",
    "trim",
    "wall",
-   "windows"
+   "windows",
+   "dormers"
   ]
  },
  "s304_252": {
@@ -2659,7 +2668,8 @@
    "roof",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s283_258": {
@@ -3416,7 +3426,8 @@
    "porches",
    "roof",
    "trim",
-   "window"
+   "window",
+   "dormers"
   ]
  },
  "s175_228": {
@@ -3639,7 +3650,8 @@
    "porches",
    "roof",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s209_263": {
@@ -4441,7 +4453,8 @@
   ],
   "unverified": [
    "door",
-   "dormers"
+   "dormers",
+   "porches"
   ]
  },
  "s291_281": {
@@ -4628,9 +4641,9 @@
    "#87574a"
   ],
   "panes": [
-   3,
    2,
-   3,
+   2,
+   2,
    2
   ],
   "dormers": [],
@@ -4850,7 +4863,8 @@
    "roof",
    "shutters",
    "trim",
-   "windows"
+   "windows",
+   "wall"
   ]
  },
  "s300_270": {

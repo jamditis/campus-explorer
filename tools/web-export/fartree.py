@@ -29,7 +29,13 @@ def spread(a, k):
     """The highest value within `k` cells each way of every cell."""
     for axis in (0, 1):
         p = np.pad(a, [(k, k) if i == axis else (0, 0) for i in (0, 1)])
-        a = np.max([p[i : i + a.shape[0]] if axis == 0 else p[:, i : i + a.shape[1]] for i in range(2 * k + 1)], 0)
+        a = np.max(
+            [
+                p[i : i + a.shape[0]] if axis == 0 else p[:, i : i + a.shape[1]]
+                for i in range(2 * k + 1)
+            ],
+            0,
+        )
     return a
 
 
@@ -40,7 +46,12 @@ def canopy(top, ground, solid):
     h = np.where(solid, 0, top - ground)
     h = np.where(np.isfinite(h) & (h > LOW) & (h < 45), h, 0).astype("f4")
     p = np.pad(h > LOW, 1).astype("i1")
-    beside = sum(p[1 + i : p.shape[0] - 1 + i, 1 + j : p.shape[1] - 1 + j] for i in (-1, 0, 1) for j in (-1, 0, 1) if i or j)
+    beside = sum(
+        p[1 + i : p.shape[0] - 1 + i, 1 + j : p.shape[1] - 1 + j]
+        for i in (-1, 0, 1)
+        for j in (-1, 0, 1)
+        if i or j
+    )
     h[beside < 2] = 0
     wide = spread(h, GAP)
     closed = spread((wide == 0).astype("i1"), GAP) == 0
@@ -102,9 +113,16 @@ def treetops(h, cell, half, side, box=None):
     out = out[own >= SMALL]
     own = own[own >= SMALL]
     share = np.minimum(1, own / side**2)
-    out[:, 2] = np.maximum(np.sqrt(own / np.pi) * (1 + (CLOSED - 1) * share) * LEAF / FILL, TALL * out[:, 3])
+    out[:, 2] = np.maximum(
+        np.sqrt(own / np.pi) * (1 + (CLOSED - 1) * share) * LEAF / FILL, TALL * out[:, 3]
+    )
     if box is not None:
-        out = out[(out[:, 0] >= box[0]) & (out[:, 0] < box[2]) & (out[:, 1] >= box[1]) & (out[:, 1] < box[3])]
+        out = out[
+            (out[:, 0] >= box[0])
+            & (out[:, 0] < box[2])
+            & (out[:, 1] >= box[1])
+            & (out[:, 1] < box[3])
+        ]
     return out
 
 

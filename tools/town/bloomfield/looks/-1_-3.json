@@ -7,7 +7,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "porches"
   ],
   "wall": [
    "brick",
@@ -214,7 +215,8 @@
    "door",
    "frame",
    "roof",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -936,17 +938,27 @@
   ]
  },
  "786603418": {
-  "unverified": true,
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "roof",
+   "shops",
+   "base_high",
+   "heads",
+   "the number of windows"
+  ],
   "wall": [
    "brick",
-   "#9c6d59"
+   "#77543f"
   ],
-  "trim": "#cfc6b2",
+  "trim": "#8f8069",
+  "frame": "#2e3032",
   "floors": 2,
   "base_high": 4.3,
   "roof": "#c9c8c4",
-  "window": "tall",
-  "heads": "stone",
+  "heads": "none",
   "panes": [
    1,
    1,
@@ -963,11 +975,11 @@
     "recess": 1.0,
     "transom": 0.55,
     "sign": {
-     "color": "#26384a",
-     "high": 0.7
+     "color": "#3b2f28",
+     "high": 0.6
     },
     "awning": {
-     "color": "#5b636a"
+     "color": "#b9683d"
     }
    },
    {
@@ -983,7 +995,24 @@
   "windows": {
    "front": {
     "1": [],
-    "2": "4 tall"
+    "2": [
+     [
+      0.27,
+      "ribbon",
+      {
+       "w": 5.0,
+       "h": 1.35
+      }
+     ],
+     [
+      0.73,
+      "ribbon",
+      {
+       "w": 5.0,
+       "h": 1.35
+      }
+     ]
+    ]
    },
    "right": [],
    "left": [],
@@ -999,24 +1028,31 @@
   },
   "cornices": [
    {
-    "kind": "bracket",
-    "color": "#d2c8b0",
-    "high": 0.9,
-    "deep": 0.6
+    "kind": "cap",
+    "color": "#8f8069"
    }
   ]
  },
  "786603419": {
-  "unverified": true,
-  "wall": [
-   "stucco",
-   "#c2baa8"
+  "src": [
+   "seen in the street, October 2026"
   ],
-  "trim": "#b5ab95",
+  "unverified": [
+   "trim",
+   "roof",
+   "shops",
+   "base_high",
+   "the number of windows"
+  ],
+  "wall": [
+   "brick",
+   "#7d5943"
+  ],
+  "trim": "#8f8069",
+  "frame": "#2e3032",
   "floors": 2,
   "base_high": 4.0,
   "roof": "#55575a",
-  "frame": "#5a5e60",
   "heads": "none",
   "shops": [
    {
@@ -1027,12 +1063,15 @@
     ],
     "sill": 0.35,
     "base": [
-     "stucco",
-     "#4c4f50"
+     "brick",
+     "#5f4435"
     ],
     "sign": {
-     "color": "#6b3b35",
-     "high": 0.7
+     "color": "#3b2f28",
+     "high": 0.6
+    },
+    "awning": {
+     "color": "#b9683d"
     }
    },
    {
@@ -1052,12 +1091,15 @@
     ],
     "sill": 0.35,
     "base": [
-     "stucco",
-     "#4c4f50"
+     "brick",
+     "#5f4435"
     ],
     "sign": {
-     "color": "#39525a",
-     "high": 0.7
+     "color": "#3b2f28",
+     "high": 0.6
+    },
+    "awning": {
+     "color": "#b9683d"
     }
    }
   ],
@@ -1073,7 +1115,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#b5ab95"
+    "color": "#8f8069"
    }
   ]
  },
@@ -1415,17 +1457,14 @@
  },
  "1238417684": {
   "unverified": [
-   "trim",
    "door",
-   "frame",
    "roof",
-   "windows",
-   "shops"
+   "windows"
   ],
   "front": "ne",
   "wall": [
    "brick",
-   "#f0dcae"
+   "#a5835f"
   ],
   "trim": "#e8dcbc",
   "floors": 3,
@@ -1447,12 +1486,23 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#2f4640",
+     "color": "#24402f",
      "high": 0.65
     },
     "awning": {
-     "color": "#47564f"
-    }
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ]
    },
    {
     "from": 0.27,
@@ -1461,7 +1511,16 @@
     "stairs": [
      0.5
     ],
-    "closed": true
+    "closed": true,
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ]
    },
    {
     "from": 0.33,
@@ -1471,8 +1530,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#70302b",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1483,8 +1556,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#3c4a5e",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1495,8 +1582,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#6a5a3c",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    },
    {
@@ -1508,8 +1609,22 @@
     ],
     "transom": 0.5,
     "sign": {
-     "color": "#2f4640",
+     "color": "#24402f",
      "high": 0.65
+    },
+    "frame": "#24402f",
+    "wall": [
+     "stucco",
+     "#b9a282"
+    ],
+    "base": [
+     "stucco",
+     "#b9a282"
+    ],
+    "awning": {
+     "color": "#24402f",
+     "deep": 1.3,
+     "high": 1.1
     }
    }
   ],
@@ -1532,8 +1647,17 @@
     "+": 5
    },
    "back": {
-    "1": [],
-    "+": []
+    "1": [
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.6,
+      "small"
+     ]
+    ],
+    "+": 7
    }
   },
   "bands": [
@@ -1579,7 +1703,8 @@
    }
   ],
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "walls": {
    "right": [
@@ -1610,8 +1735,8 @@
     "to": 11.7,
     "from": 4.95,
     "wall": [
-     "limestone",
-     "#e8dcbc"
+     "brick",
+     "#a5835f"
     ],
     "sides": [
      "front"
@@ -1832,8 +1957,8 @@
     "to": 11.7,
     "from": 4.95,
     "wall": [
-     "limestone",
-     "#e8dcbc"
+     "brick",
+     "#a5835f"
     ],
     "sides": [
      "left"
@@ -1966,7 +2091,8 @@
      "left"
     ]
    }
-  ]
+  ],
+  "frame": "#2b2d2c"
  },
  "1238417717": {
   "unverified": [
@@ -1975,7 +2101,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -2629,7 +2756,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -3380,7 +3508,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",
@@ -3643,7 +3772,8 @@
    "frame",
    "roof",
    "windows",
-   "shops"
+   "shops",
+   "panes"
   ],
   "wall": [
    "brick",

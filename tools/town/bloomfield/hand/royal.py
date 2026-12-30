@@ -89,6 +89,21 @@ class Face(Wall):
                 self.m.poly(face, self.mats[rail])
                 self.m.poly(face[::-1], self.mats[rail])
 
+    def enter(self, s, ground, wide=1.8, mat="black", out=0.09, high=2.35, solid=False):
+        """A door from the street, `ground(x, y)` its foot: two leaves of glass when it is wide."""
+        a, b = s - wide / 2, s + wide / 2
+        z = ground(*self.at(s, 0)[:2]) + 0.05 - self.low
+        self.slab(a, b, z, z + high, out, mat)
+        if solid:
+            self.win(a + 0.2, b - 0.2, z + 1.35, z + high - 0.25, 1, 0, frame=mat, out=out)
+            return
+        n = 2 if wide > 1.4 else 1
+        for k in range(n):
+            p, q = a + (b - a) * k / n + 0.09, a + (b - a) * (k + 1) / n - 0.09
+            self.flat(p, q, z + 0.25, z + high - 0.1, "glass", out + 0.02)
+            h = q - 0.12 if k == 0 else p + 0.06
+            self.flat(h, h + 0.05, z + 0.85, z + 1.45, "handle", out + 0.05)
+
     def doors(self, s0, s1, z, mat="rail"):
         """The glass doors behind a balcony."""
         self.win(s0, s1, z + 0.05, z + 2.25, 2, 0, frame=mat)
@@ -174,6 +189,7 @@ MATS = {
     "banner": looks.paint("#1d2f45", "metal"),
     "ink": looks.paint("#e6e2d8", "metal"),
     "clear": looks.paint("#a9c3c8", "metal"),
+    "handle": looks.paint("#b9bcbe", "metal"),
     "glass": GLASS,
 }
 ROOF = ("plaster", "roof_c9c8c4", "#c9c8c4")
@@ -389,8 +405,9 @@ def house_row(w):
     g.slab(0, g.len, 8.85, 8.93, -0.05, "iron", back=-0.12)
 
 
-def low_row(w):
-    """Farrand and Washington Street (UNVERIFIED): the houses' rhythm goes on."""
+def low_row(w, ground):
+    """Farrand and Washington Street (UNVERIFIED): the houses' rhythm goes on, a door in every
+    third joint."""
     w.flat(0, w.len, -1.6, 8.0, "brown")
     w.slab(0, w.len, 8.0, 8.8, 0.2, "cap")
     n = max(1, round(w.len / 3.6))
@@ -399,6 +416,10 @@ def low_row(w):
         for z0, z1 in ((0.5, 2.9), (4.5, 6.6)):
             w.win(s - 0.8, s + 0.8, z0, z1, 2, 0.4)
             w.flat(s - 0.9, s + 0.9, z1, z1 + 0.22, "pale", 0.03)
+        if k % 3 == 1 and k < n - 1:
+            s = w.len * (k + 1) / n
+            w.enter(s, ground, 1.05, "frame", solid=True)
+            w.slab(s - 0.75, s + 0.75, 3.05, 3.2, 0.8, "iron")
 
 
 def panels(w):
@@ -417,14 +438,6 @@ def panels(w):
                 "grey",
                 [
                     (a + each * 0.12, a + each * 0.32, 2),
-                    # f
-                    # m
-                    # t
-                    # :
-                    # s
-                    # k
-                    # i
-                    # p
                     (a + each * 0.42, a + each * 0.6, 2),
                 ],
                 None,
@@ -465,16 +478,18 @@ def build(m, p):
     link(front[2], 0.8, "THE ROYAL")
     link(front[4], 0.95)
     shopface(front[6], [(2.0, 3.2, 1), (4.7, 7.5, 3)])
+    for k, s, wide in ((2, 0.5, 2.1), (4, 0.5, 2.1), (6, 6.1 / front[6].len, 1.8)):
+        front[k].enter(front[k].len * s, p.z, wide, "iron")  # UNVERIFIED: which pane opens
     for k in range(3):
         bay(m, k)
     ward = Face(m, spot(-3.8, 0.3), spot(-3.8, 80.0), LOW, MATS)
     shopface(ward.part(0, 13.8), [(0.9, 3.4, 3), (4.3, 7.0, 3), (8.2, 9.4, 1)])
-    ward.flat(11.0, 12.2, -0.3, 2.3, "band", 0.03)
+    ward.enter(11.6, p.z, 1.3, "iron")
     house_row(ward.part(13.8, ward.len))
     walls = [spot(-3.8, 80.0), *FARRAND, (-153.4, -306.6)]
     with m.inferred():
         for a, b in zip(walls, walls[1:], strict=False):
-            low_row(Face(m, a, b, LOW, MATS))
+            low_row(Face(m, a, b, LOW, MATS), p.z)
         for a, b in zip(BASE[7:], [*BASE[8:], BASE[0]], strict=False):
             w = Face(m, a, b, LOW, MATS)
             w.flat(0, w.len, -1, 12.3, "smoke")
