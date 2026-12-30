@@ -1,10 +1,13 @@
 """The hand-made buildings of a place: one module each in the place's folder `hand/`, found there by
 its name alone. A module has `ID` (or `IDS`) of the buildings it draws, `build(m, p)`, and if the
-plan's outline is not the ground it covers, `footprint()`."""
+plan's outline is not the ground it covers, `footprint()`. It may have `plaza()` (its walks) and
+`green()` (where the plan's ground beside it is lawn)."""
 
 import importlib.util
 import sys
 from pathlib import Path
+
+from shapely.ops import unary_union
 
 
 def modules(folder):
@@ -32,3 +35,8 @@ def owned(found):
                 raise ValueError(f"{k}: both {out[k].__name__} and {module.__name__} draw it")
             out[k] = module
     return out
+
+
+def shapes(found, name):
+    """What the modules' `plaza` or `green` cover together."""
+    return unary_union([getattr(q, name)() for q in found if hasattr(q, name)])

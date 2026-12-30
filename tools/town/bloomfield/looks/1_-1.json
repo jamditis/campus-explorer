@@ -1,0 +1,2451 @@
+{
+ "1289132259": {
+  "eaves": "rafters",
+  "wall": [
+   "shingles",
+   "#cfc6b0"
+  ],
+  "trim": "#ebe7dc",
+  "door": "#5a2a26",
+  "base": [
+   "brick",
+   "#7f4f40"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "parts": [
+   [
+    3.5,
+    12.5,
+    4.5,
+    16.5,
+    "ridge_y",
+    7.7,
+    0.53
+   ],
+   [
+    0.5,
+    3.5,
+    5,
+    11,
+    "ridge_x",
+    7.6,
+    0.53
+   ],
+   [
+    2,
+    11,
+    0.5,
+    4.5,
+    "ridge_y",
+    4.04,
+    0.55
+   ]
+  ],
+  "chimneys": [
+   [
+    7.75,
+    11,
+    11.3
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.56,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.88,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.14,
+      "tall"
+     ],
+     [
+      0.36,
+      "tall"
+     ],
+     [
+      0.58,
+      "tall"
+     ],
+     [
+      0.88,
+      "tall"
+     ]
+    ],
+    "attic": [
+     [
+      0.375,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.235,
+    "wide": 2.8,
+    "deep": 0.9,
+    "floors": [
+     1
+    ]
+   }
+  ],
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.56,
+    "wide": 2.0,
+    "deep": 1.4,
+    "roof": "gable",
+    "posts": "square",
+    "rail": false,
+    "bays": 1
+   },
+   {
+    "kind": "open",
+    "at": 0.88,
+    "wide": 3,
+    "deep": 2.9,
+    "roof": "flat",
+    "posts": "turned"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "chimneys",
+   "door",
+   "dormers",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132260": {
+  "eaves": "brackets",
+  "wall": [
+   "siding",
+   "#aab2b2"
+  ],
+  "trim": "#e9e7e0",
+  "door": "#26323f",
+  "base": [
+   "brick",
+   "#7a5043"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "parts": [
+   [
+    2.1,
+    9.9,
+    10.5,
+    17.5,
+    "ridge_y",
+    6.9,
+    0.76
+   ],
+   [
+    0,
+    12,
+    4,
+    10.5,
+    "ridge_x",
+    7.1,
+    0.66
+   ],
+   [
+    2.5,
+    9,
+    0,
+    4,
+    "flat",
+    6.6,
+    0.0
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.33,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.31,
+      "tall"
+     ],
+     [
+      0.51,
+      "tall"
+     ],
+     [
+      0.71,
+      "tall"
+     ]
+    ],
+    "attic": [
+     [
+      0.51,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.64,
+    "wide": 2.8,
+    "deep": 0.9,
+    "floors": [
+     1
+    ]
+   }
+  ],
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.33,
+    "wide": 2.0,
+    "deep": 1.4,
+    "roof": "gable",
+    "posts": "square",
+    "rail": false,
+    "bays": 1
+   },
+   {
+    "kind": "open",
+    "at": 0.09,
+    "wide": 2.1,
+    "deep": 5.6,
+    "roof": "flat",
+    "height": 3.5,
+    "posts": "turned"
+   },
+   {
+    "kind": "enclosed",
+    "at": 0.91,
+    "wide": 2.1,
+    "deep": 5.6,
+    "roof": "flat",
+    "height": 3.5
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "door",
+   "dormers",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132261": {
+  "wall": [
+   "siding",
+   "#dedbd0"
+  ],
+  "trim": "#f0ede4",
+  "door": "#2f4236",
+  "roof": "#a3a59f",
+  "base": [
+   "fieldstone",
+   "#837b70"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "lancet",
+  "bargeboard": true,
+  "parts": [
+   [
+    0,
+    7.2,
+    2,
+    13,
+    "ridge_y",
+    5.6,
+    0.83
+   ],
+   [
+    7.2,
+    10.5,
+    2,
+    10.5,
+    "ridge_x",
+    4.95,
+    0.83
+   ],
+   [
+    3.5,
+    7.5,
+    0,
+    2,
+    "flat",
+    3.3,
+    0.0
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.17,
+    "wide": 1.4,
+    "high": 1.3,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.5,
+      "lancet"
+     ],
+     [
+      0.82,
+      "lancet"
+     ]
+    ],
+    "2": [
+     [
+      0.5,
+      "lancet",
+      {
+       "h": 1.7,
+       "sill": 0.6
+      }
+     ],
+     [
+      0.82,
+      "lancet",
+      {
+       "h": 1.7,
+       "sill": 0.6
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.66,
+      "lancet",
+      {
+       "w": 0.75,
+       "h": 1.3,
+       "sill": 0.35
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": 4,
+    "2": [
+     [
+      0.2,
+      "lancet"
+     ],
+     [
+      0.5,
+      "lancet"
+     ],
+     [
+      0.8,
+      "lancet"
+     ]
+    ],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.16,
+    "wide": 3.1,
+    "deep": 3.1,
+    "roof": "hip",
+    "posts": "turned"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "door",
+   "panes",
+   "roof",
+   "trim",
+   "wall",
+   "windows"
+  ]
+ },
+ "1289132263": {
+  "wall": [
+   "siding",
+   "#d3c9a6"
+  ],
+  "trim": "#efece2",
+  "door": "#3b2d24",
+  "base": [
+   "brick",
+   "#84543f"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "parts": [
+   [
+    0,
+    10.5,
+    3,
+    14,
+    "ridge_y",
+    6.6,
+    0.62
+   ],
+   [
+    2,
+    10,
+    0,
+    3,
+    "flat",
+    3.85,
+    0.0
+   ]
+  ],
+  "chimneys": [
+   [
+    4.5,
+    10.75,
+    10.9
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.17,
+      "arch"
+     ],
+     [
+      0.5,
+      "arch"
+     ],
+     [
+      0.83,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.17,
+      "arch"
+     ],
+     [
+      0.5,
+      "arch"
+     ],
+     [
+      0.83,
+      "arch"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "arch",
+      {
+       "w": 0.9,
+       "h": 1.5
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.62,
+    "wide": 8,
+    "deep": 2.5,
+    "roof": "shed",
+    "height": 3.55,
+    "posts": "round"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "chimneys",
+   "door",
+   "dormers",
+   "porches",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132265": {
+  "wall": [
+   "siding",
+   "#a9b09a"
+  ],
+  "trim": "#e8e4d6",
+  "door": "#5a2a26",
+  "base": [
+   "fieldstone",
+   "#837b70"
+  ],
+  "storeys": 1,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "window": "sash",
+  "parts": [
+   [
+    0,
+    7,
+    3.5,
+    15,
+    "ridge_y",
+    4.0,
+    1.55
+   ],
+   [
+    7,
+    10.5,
+    3,
+    11,
+    "ridge_x",
+    3.9,
+    1.3
+   ],
+   [
+    3.5,
+    10,
+    0,
+    3.5,
+    "shed_n",
+    3.1,
+    0.25
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.13,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.82,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.57,
+      "sash",
+      {
+       "w": 0.95,
+       "h": 1.5,
+       "sill": 0.5
+      }
+     ],
+     [
+      0.77,
+      "sash",
+      {
+       "w": 0.95,
+       "h": 1.5,
+       "sill": 0.5
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.16,
+    "wide": 3.1,
+    "deep": 3.6,
+    "roof": "flat",
+    "posts": "square"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "door",
+   "dormers",
+   "panes",
+   "porches",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132266": {
+  "wall": [
+   "shingles",
+   "#b9b7ae"
+  ],
+  "trim": "#ece9e0",
+  "door": "#3b2d24",
+  "base": [
+   "brick",
+   "#7a5043"
+  ],
+  "storeys": 2,
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "window": "tall",
+  "heads": "hood",
+  "parts": [
+   [
+    0,
+    7,
+    2.5,
+    14,
+    "ridge_y",
+    7.4,
+    0.64
+   ],
+   [
+    7,
+    14,
+    2.5,
+    13.2,
+    "ridge_x",
+    7.08,
+    0.48
+   ],
+   [
+    0,
+    8.5,
+    0,
+    2.5,
+    "flat",
+    7.0,
+    0.0
+   ],
+   [
+    8.5,
+    13,
+    0,
+    2.5,
+    "flat",
+    4.45,
+    0.0
+   ]
+  ],
+  "chimneys": [
+   [
+    12,
+    8,
+    10.8
+   ]
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.26,
+    "wide": 2.4,
+    "roof": "shed",
+    "windows": 2,
+    "back": 0.9
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "arch"
+     ],
+     [
+      0.27,
+      "arch"
+     ],
+     [
+      0.43,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.64,
+      "arch"
+     ],
+     [
+      0.86,
+      "arch"
+     ]
+    ],
+    "2": [
+     [
+      0.1,
+      "arch"
+     ],
+     [
+      0.27,
+      "arch"
+     ],
+     [
+      0.43,
+      "arch"
+     ],
+     [
+      0.64,
+      "arch"
+     ],
+     [
+      0.86,
+      "arch"
+     ]
+    ],
+    "attic": [
+     [
+      0.75,
+      "arch",
+      {
+       "h": 1.1,
+       "w": 0.75
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.43,
+    "wide": 1.9
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "chimneys",
+   "door",
+   "panes",
+   "porches",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132267": {
+  "wall": [
+   "siding",
+   "#d9d8d1"
+  ],
+  "trim": "#efede6",
+  "door": "#2f4236",
+  "base": [
+   "brick",
+   "#7f4f40"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "heads": "hood",
+  "parts": [
+   [
+    3.5,
+    11,
+    2.5,
+    14,
+    "ridge_y",
+    7.4,
+    0.74
+   ],
+   [
+    0,
+    3.5,
+    2.5,
+    12.5,
+    "ridge_x",
+    6.6,
+    0.25
+   ],
+   [
+    0.5,
+    7,
+    0,
+    2.5,
+    "flat",
+    4.35,
+    0.0
+   ]
+  ],
+  "chimneys": [
+   [
+    10,
+    10.25,
+    9.9
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.13,
+      "arch"
+     ],
+     [
+      0.34,
+      "arch"
+     ],
+     [
+      0.56,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.85,
+      "arch"
+     ]
+    ],
+    "2": [
+     [
+      0.13,
+      "arch"
+     ],
+     [
+      0.34,
+      "arch"
+     ],
+     [
+      0.55,
+      "arch"
+     ],
+     [
+      0.85,
+      "arch"
+     ]
+    ],
+    "attic": [
+     [
+      0.34,
+      "arch"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 10.6,
+    "deep": 2.5,
+    "roof": "flat",
+    "height": 4.1,
+    "posts": "turned"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "chimneys",
+   "door",
+   "dormers",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132262": {
+  "wall": [
+   "siding",
+   "#a5ad98"
+  ],
+  "trim": "#e6e2d4",
+  "frame": "#e6e2d4",
+  "door": "#3a2b26",
+  "roof": "#4a4d50",
+  "base": [
+   "brick",
+   "#7a5043"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "heads": "hood",
+  "walls": {
+   "top": [
+    "shingles",
+    "#55565a"
+   ]
+  },
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.17,
+      "tall",
+      {
+       "h": 2.15
+      }
+     ],
+     [
+      0.47,
+      "tall",
+      {
+       "h": 2.15
+      }
+     ],
+     [
+      0.8,
+      "door",
+      {
+       "light": 0.5,
+       "w": 1.05,
+       "h": 2.3
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.17,
+      "tall"
+     ],
+     [
+      0.5,
+      "tall"
+     ],
+     [
+      0.83,
+      "tall"
+     ]
+    ]
+   },
+   "right": {
+    "1": 4,
+    "+": 3
+   },
+   "left": {
+    "1": 4,
+    "+": 3
+   },
+   "back": 2
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 6.9,
+    "deep": 2.0,
+    "roof": "shed",
+    "height": 3.65,
+    "posts": "turned",
+    "bays": 3
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "bracket",
+    "sides": [
+     "front",
+     "right",
+     "left",
+     "back"
+    ],
+    "color": "#e6e2d4",
+    "high": 0.6,
+    "deep": 0.45
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "door",
+   "frame",
+   "heads",
+   "roof",
+   "trim",
+   "wall",
+   "walls",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132264": {
+  "wall": [
+   "siding",
+   "#d6d1c3"
+  ],
+  "trim": "#ebe7dc",
+  "frame": "#ebe7dc",
+  "door": "#26323f",
+  "roof": "#b4b3ab",
+  "base": [
+   "fieldstone",
+   "#837b70"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "walls": {
+   "top": [
+    "shingles",
+    "#6f7174"
+   ]
+  },
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.12,
+      "tall"
+     ],
+     [
+      0.36,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.6,
+      "tall"
+     ],
+     [
+      0.86,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "tall"
+     ],
+     [
+      0.5,
+      "tall"
+     ],
+     [
+      0.85,
+      "tall"
+     ]
+    ]
+   },
+   "right": 4,
+   "left": 4,
+   "back": 2
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.4,
+    "wide": 8.7,
+    "deep": 3.5,
+    "roof": "flat",
+    "height": 3.5,
+    "posts": "square"
+   },
+   {
+    "kind": "open",
+    "side": "left",
+    "at": 0.31,
+    "wide": 7.3,
+    "deep": 1.8,
+    "roof": "flat",
+    "height": 3.5,
+    "posts": "square"
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "plain",
+    "sides": [
+     "front",
+     "right",
+     "left",
+     "back"
+    ],
+    "color": "#ebe7dc",
+    "high": 0.4,
+    "deep": 0.35
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "cornices",
+   "door",
+   "frame",
+   "panes",
+   "roof",
+   "trim",
+   "wall",
+   "walls",
+   "window",
+   "windows"
+  ]
+ },
+ "1289132268": {
+  "wall": [
+   "siding",
+   "#c9bfa6"
+  ],
+  "trim": "#e9e5d9",
+  "frame": "#e9e5d9",
+  "door": "#5a2a26",
+  "roof": "#c4c2bd",
+  "base": [
+   "brick",
+   "#7f4f40"
+  ],
+  "storeys": 2,
+  "panes": [
+   2,
+   1,
+   2,
+   1
+  ],
+  "window": "tall",
+  "heads": "hood",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.17,
+      "tall"
+     ],
+     [
+      0.47,
+      "tall"
+     ],
+     [
+      0.79,
+      "door",
+      {
+       "light": 0.5
+      }
+     ]
+    ],
+    "+": 3
+   },
+   "right": 4,
+   "left": 4,
+   "back": 2
+  },
+  "walls": {
+   "top": [
+    "shingles",
+    "#5d5f62"
+   ]
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 6.8,
+    "deep": 1.9,
+    "roof": "flat",
+    "height": 3.65,
+    "posts": "square",
+    "bays": 3
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "bracket",
+    "sides": [
+     "front",
+     "right",
+     "left",
+     "back"
+    ],
+    "high": 0.6,
+    "deep": 0.5,
+    "color": "#e9e5d9"
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "base",
+   "door",
+   "frame",
+   "heads",
+   "panes",
+   "roof",
+   "trim",
+   "wall",
+   "walls",
+   "window",
+   "windows"
+  ]
+ },
+ "786603388": {
+  "wall": [
+   "siding",
+   "#d8d6cd"
+  ],
+  "trim": "#ecebe5",
+  "door": "#5a2a26",
+  "garage": "#dedbd2",
+  "storeys": 2,
+  "window": "sash",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "shutters": "#39444a",
+  "parts": [
+   [
+    0,
+    12,
+    1,
+    13,
+    "ridge_x",
+    5.7,
+    0.41
+   ],
+   [
+    12,
+    15.5,
+    1,
+    12.5,
+    "ridge_x",
+    3.3,
+    0.38
+   ]
+  ],
+  "chimneys": [
+   [
+    9.5,
+    5,
+    8.9
+   ]
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.115,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.31,
+      "sash"
+     ],
+     [
+      0.455,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.62,
+      "pair"
+     ],
+     [
+      0.84,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.3,
+      "sash"
+     ],
+     [
+      0.455,
+      "sash"
+     ],
+     [
+      0.62,
+      "sash"
+     ],
+     [
+      0.84,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": 2,
+    "2": 2,
+    "attic": []
+   },
+   "right": {
+    "1": 3,
+    "2": 3,
+    "attic": [
+     [
+      0.5,
+      "vent"
+     ]
+    ]
+   },
+   "back": 4
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "hood": true,
+    "roof": "gable",
+    "at": 0.455,
+    "wide": 2.2
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "chimneys",
+   "door",
+   "dormers",
+   "garage",
+   "panes",
+   "porches",
+   "shutters",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "786603390": {
+  "wall": [
+   "brick",
+   "#ab9b82"
+  ],
+  "trim": "#e6e0d0",
+  "frame": "#e8e4d8",
+  "sill": "#e0d9c6",
+  "door": "#3b2d24",
+  "roof": "#45484c",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "heads": "stone",
+  "window": "pair",
+  "bay": 3.7,
+  "floors": 4,
+  "parapet": 0.9,
+  "levels": [
+   0,
+   3.6,
+   7.2,
+   10.8
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.045,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.135,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.265,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.36,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "light": 0.7,
+       "head": "stone",
+       "w": 1.9,
+       "h": 2.4
+      }
+     ],
+     [
+      0.64,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.735,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.865,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.955,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ]
+    ],
+    "+": [
+     [
+      0.045,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.135,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.265,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.36,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.5,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.64,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.735,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.865,
+      "sash",
+      {
+       "h": 1.75
+      }
+     ],
+     [
+      0.955,
+      "pair",
+      {
+       "h": 1.75
+      }
+     ]
+    ]
+   }
+  },
+  "bands": [
+   {
+    "z": 0.05,
+    "high": 0.55,
+    "out": 0.06,
+    "color": "#e0d9c6",
+    "sides": [
+     "front",
+     "right",
+     "left",
+     "back"
+    ]
+   },
+   {
+    "floor": 2,
+    "high": 0.22,
+    "color": "#e0d9c6",
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   },
+   {
+    "floor": 4,
+    "high": 0.22,
+    "color": "#e0d9c6",
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "cap",
+    "sides": [
+     "front",
+     "right",
+     "left",
+     "back"
+    ],
+    "color": "#e0d9c6"
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.09,
+      0
+     ],
+     [
+      0.13,
+      0.75
+     ],
+     [
+      0.27,
+      0.75
+     ],
+     [
+      0.31,
+      0
+     ],
+     [
+      0.69,
+      0
+     ],
+     [
+      0.73,
+      0.75
+     ],
+     [
+      0.87,
+      0.75
+     ],
+     [
+      0.91,
+      0
+     ]
+    ]
+   }
+  ],
+  "src": [
+   "Bloomfield Green nomination 1977",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "bands",
+   "bay",
+   "cornices",
+   "door",
+   "frame",
+   "heads",
+   "levels",
+   "panes",
+   "parapet",
+   "parapets",
+   "roof",
+   "sill",
+   "trim",
+   "wall",
+   "window",
+   "windows"
+  ]
+ },
+ "s179_-30": {
+  "wall": [
+   "block",
+   "#aaa79d"
+  ],
+  "base": [
+   "block",
+   "#aaa79d"
+  ],
+  "parts": [
+   [
+    0,
+    22.5,
+    0,
+    7,
+    "flat",
+    2.75,
+    0.0
+   ]
+  ],
+  "front": "n",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.0625,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.1875,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.3125,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.4375,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.5625,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.6875,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.8125,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.9375,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#cfcbc0",
+  "unverified": true
+ },
+ "s200_-32": {
+  "wall": [
+   "siding",
+   "#a8a492"
+  ],
+  "base": [
+   "siding",
+   "#a8a492"
+  ],
+  "parts": [
+   [
+    0,
+    7.5,
+    0,
+    6,
+    "ridge_x",
+    2.6,
+    0.3
+   ]
+  ],
+  "front": "n",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#d8d4c8",
+  "unverified": true
+ },
+ "s232_-28": {
+  "wall": [
+   "siding",
+   "#cbc19f"
+  ],
+  "base": [
+   "siding",
+   "#cbc19f"
+  ],
+  "parts": [
+   [
+    0,
+    9,
+    0,
+    6.5,
+    "ridge_x",
+    2.65,
+    0.7
+   ]
+  ],
+  "front": "n",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.75,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "unverified": true
+ },
+ "s310_-79": {
+  "wall": [
+   "brick",
+   "#8f5e4c"
+  ],
+  "base": [
+   "brick",
+   "#8f5e4c"
+  ],
+  "parts": [
+   [
+    0,
+    8,
+    0,
+    7.5,
+    "hip",
+    2.75,
+    0.47
+   ]
+  ],
+  "front": "s",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.25,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.75,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#d8d4c8",
+  "unverified": true
+ },
+ "s274_-61": {
+  "wall": [
+   "brick",
+   "#8f5e4c"
+  ],
+  "base": [
+   "brick",
+   "#8f5e4c"
+  ],
+  "parts": [
+   [
+    0,
+    30,
+    0,
+    7,
+    "flat",
+    2.95,
+    0.0
+   ]
+  ],
+  "front": "n",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.0455,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.1364,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.2273,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.3182,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.4091,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.5909,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.6818,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.7727,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.8636,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.9545,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#cfcbc0",
+  "roof": "#bcbab2",
+  "unverified": true
+ },
+ "s271_-42": {
+  "wall": [
+   "brick",
+   "#8a5b4a"
+  ],
+  "base": [
+   "brick",
+   "#8a5b4a"
+  ],
+  "parts": [
+   [
+    0,
+    36.5,
+    10.5,
+    17.5,
+    "flat",
+    2.8,
+    0.0
+   ],
+   [
+    24.5,
+    36.5,
+    0,
+    10.5,
+    "flat",
+    4.5,
+    0.0
+   ],
+   [
+    9,
+    24.5,
+    4,
+    10.5,
+    "flat",
+    2.65,
+    0.0
+   ],
+   [
+    36.5,
+    39,
+    5,
+    9.5,
+    "flat",
+    4.0,
+    0.0
+   ],
+   [
+    39,
+    54,
+    4,
+    10.5,
+    "flat",
+    2.8,
+    0.0
+   ]
+  ],
+  "front": "s",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.3518,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.4035,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.4552,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.5069,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.5586,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.6103,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.662,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.7137,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.7654,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.8171,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.8688,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.9205,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.9722,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.4975,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.5725,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.655,
+      "door"
+     ],
+     [
+      0.752,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.806,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.86,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.914,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ],
+     [
+      0.968,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#cfcbc0",
+  "roof": "#55585b",
+  "unverified": true
+ },
+ "s325_-56": {
+  "wall": [
+   "block",
+   "#a9a499"
+  ],
+  "base": [
+   "block",
+   "#a9a499"
+  ],
+  "parts": [
+   [
+    4.8,
+    14.3,
+    0,
+    7.5,
+    "ridge_y",
+    3.6,
+    0.53
+   ],
+   [
+    19,
+    27.3,
+    0,
+    6.8,
+    "ridge_y",
+    2.6,
+    0.44
+   ],
+   [
+    16.2,
+    22.7,
+    6.8,
+    33.2,
+    "flat",
+    2.95,
+    0.0
+   ],
+   [
+    0,
+    6.5,
+    8,
+    33.5,
+    "flat",
+    2.95,
+    0.0
+   ]
+  ],
+  "front": "n",
+  "windows": {
+   "front": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "chimneys": [],
+  "trim": "#d6d2c6",
+  "garage": "#cfcbc0",
+  "roof": "#8f8a80",
+  "unverified": true
+ }
+}

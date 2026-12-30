@@ -1,0 +1,100 @@
+// The street kit (tools/kit): lamps, benches, bins, signs, parked cars, poles, hedges and flowers of a place that lists them. One file of small models
+// (viewer/kit.json, models/kit/) serves every place; a square says only which prop stands where (`propList`, tools/town/props.py). Each kind is drawn
+// many times in one call, at one of three levels by its distance (props-math.js), wherever the camera looks, so a turn of the head writes nothing.
+// Walkers meet boxes that nobody sees, and look.js finds the lamps by small bodies of their glass, as in the tiles.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { LEVELS, lampPoints, levelAt, rowProps, solidBoxes } from './props-math.js';
+import { compileReady } from './compile.js';
+import { upload } from './treecards.js';
+
+const STEP = 3; // metres the eye goes before the levels are picked again
+const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glass as look.js knows it (lamp-math.js)
+const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', visible: false }), { userData: { cat: 'metal' } });
+
+export function createProps(app) {
+  let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
+  const group = new THREE.Group(), pools = new Map(); group.name = 'street_props'; // `kind_level` -> its meshes, one for each material
+  const held = new Map(); // a square's root -> its props
+  let eye = null, all = [];
+
+  /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
+  function load() {
+    return asked ??= (async () => {
+      const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetch(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
+      if (!got.ok) throw new Error(`${meta.file}: ${got.status}`);
+      const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './');
+      scene.updateMatrixWorld(true); app.look.decorate(scene);
+      scene.traverse(o => {
+        if (!o.isMesh) return;
+        const name = [o.name, o.parent.name].map(n => n.match(/^(.+_[012])(_UNVERIFIED)?/)?.[1]).find(n => meta.kinds[n?.slice(0, -2)]); if (!name) return;
+        o.geometry = o.geometry.clone(); // two props can share one
+        const at = o.geometry.attributes.position, wide = new Float32Array(at.count * 3); // the packed numbers end at 1, the metres do not
+        for (let i = 0; i < at.count; i++) { wide[i * 3] = at.getX(i); wide[i * 3 + 1] = at.getY(i); wide[i * 3 + 2] = at.getZ(i); }
+        o.geometry.setAttribute('position', new THREE.BufferAttribute(wide, 3)); o.geometry.applyMatrix4(o.matrixWorld); // the packing keeps a scale on the node
+        for (const [k, lamp] of Object.entries(GLASS)) if (o.material.name === lamp) glass[k] = o.material;
+        if (!pools.has(name)) pools.set(name, []);
+        pools.get(name).push(poolOf(o, name));
+      });
+      kinds = meta.kinds;
+    })().catch(e => { asked = null; console.warn('street props:', e); });
+  }
+  function poolOf(o, name) {
+    const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
+    mesh.castShadow = !name.endsWith('2'); mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
+    mesh.userData.tinted = o.material.name === 'kit_gloss'; group.add(mesh); return mesh;
+  }
+  function room(mesh, n) {
+    const cap = mesh.instanceMatrix.count; if (n <= cap) return;
+    const size = Math.max(16, n + (n >> 1)); mesh.dispose();
+    mesh.instanceMatrix = new THREE.InstancedBufferAttribute(new Float32Array(size * 16), 16).setUsage(THREE.DynamicDrawUsage);
+    if (mesh.userData.tinted) mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(size * 3), 3).setUsage(THREE.DynamicDrawUsage);
+  }
+
+  /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
+  function dress(root) {
+    const list = root.userData.propList; if (!list || !kinds) return;
+    const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
+    for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
+    const add = (position, index, material, name) => {
+      const g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3)); g.setIndex(index); g.computeVertexNormals();
+      const o = new THREE.Mesh(g, material); o.name = name; o.visible = false; o.userData.treeLod = true; o.userData.rise = 200; root.add(o); // no floor, however wide the square is (land-math.js isWideAndLow)
+    };
+    const { position, index } = solidBoxes(props, kinds); if (index.length) add(position, index, HIDDEN, 'prop_solids');
+    for (const [k, material] of Object.entries(glass)) {
+      const at = lampPoints(props, kinds, k), pos = [], idx = []; if (!at.length) continue;
+      for (let i = 0; i < at.length; i += 3) { idx.push(i, i + 1, i + 2); pos.push(at[i] - 0.1, at[i + 1], at[i + 2], at[i] + 0.1, at[i + 1] + 0.1, at[i + 2], at[i] + 0.1, at[i + 1] - 0.1, at[i + 2]); }
+      add(pos, idx, material, `prop_${k}`);
+    }
+  }
+  /** The props of the squares that are shown; null: the campus is, which has none of these. */
+  function visit(roots) {
+    all = (roots ?? []).flatMap(r => held.get(r) ?? []);
+    if (!roots) held.clear();
+    if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
+    eye = null; update();
+  }
+  /** Which props draw, and at which level, for the eye where it is. */
+  function update() {
+    const cp = app.camera.position; if (!group.parent || !kinds || (eye && eye.distanceTo(cp) < STEP)) return;
+    eye = (eye ?? new THREE.Vector3()).copy(cp);
+    const bands = LEVELS[app.world.profile === 'lite' ? 'lite' : app.look.quality] ?? LEVELS.medium, now = new Map();
+    for (const p of all) {
+      const l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[p.kind].reach, bands); if (l < 0) continue;
+      const key = `${p.kind}_${l}`; if (!now.has(key)) now.set(key, []); now.get(key).push(p);
+    }
+    for (const [key, meshes] of pools) {
+      const list = now.get(key) ?? [];
+      for (const o of meshes) {
+        room(o, list.length); o.count = list.length; o.visible = list.length > 0; if (!list.length) continue;
+        list.forEach((p, i) => { o.instanceMatrix.array.set(p.m, i * 16); if (o.instanceColor) o.instanceColor.array.set(p.colour, i * 3); });
+        upload(app.renderer, o.instanceColor ? [o.instanceMatrix, o.instanceColor] : [o.instanceMatrix], list.length);
+      }
+    }
+  }
+  /** Compiled before the first picture of the place. */
+  const ready = () => kinds ? compileReady(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget }) : null;
+  app.on('camera', update); app.on('quality', () => { eye = null; update(); });
+  return { load, dress, visit, ready, get count() { return all.length; } };
+}

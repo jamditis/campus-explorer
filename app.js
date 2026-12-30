@@ -38,6 +38,7 @@ import { counted } from './viewer/draw-count.js';
 import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
 import { createAway } from './viewer/away.js';
+import { createProps } from './viewer/props.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -554,7 +555,7 @@ const ui = createUI(app);
 app.tools = ui.tools;
 startTips();
 const offline = startOffline(app, params);
-const elsewhere = createAway(app, { trees: scenery.trees });
+const elsewhere = createAway(app, { trees: scenery.trees, props: createProps(app) });
 app.follow = createFollow(app);
 app.route = createRoute(app);
 app.nav = createNav(app);

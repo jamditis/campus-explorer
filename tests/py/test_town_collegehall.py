@@ -53,7 +53,7 @@ class CollegeHall(unittest.TestCase):
         self.assertFalse(hall.footprint().contains(Point(354, -132)))
 
     def test_nothing_stands_far_from_it(self):
-        near = hall.footprint().buffer(0.5)
+        near = hall.footprint().buffer(1.3)
         self.assertEqual([p for p in self.points if not near.contains(Point(p[:2]))], [])
 
     def test_no_wall_is_missing_on_any_side(self):

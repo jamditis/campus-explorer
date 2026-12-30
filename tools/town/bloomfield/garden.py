@@ -19,7 +19,7 @@ GREY = ("metal", "trim_8d9290", "#8d9290")
 SIDES, ROWS = 10, 5
 
 
-def bush(m, at, z, r, high):
+def bush(m, at, z, r, high, mat=BODY):
     """A round bush on the ground `z` at `at`, `r` its radius, a little flat at its foot."""
     pts, faces, normals = [], [], []
     for j in range(ROWS + 1):
@@ -37,7 +37,24 @@ def bush(m, at, z, r, high):
                 faces += [(a, b, d), (a, d, c)]
             else:
                 faces += [(a, b, c), (b, d, c)]
-    m.tris(pts, faces, BODY, normals)
+    m.tris(pts, faces, mat, normals)
+
+
+def cypress(m, at, z, r, high, mat, sides=16, tiers=20):
+    """A narrow evergreen, `r` its radius near the foot: tiers of boughs, uneven all round."""
+    for k in range(tiers):
+        t = k / (tiers + 0.6)
+        foot, wide = high * t, r * (0.8 + 0.2 * min(1, t * 5)) * (1 - t**1.6) ** 0.8
+        ring = []
+        for i in range(sides):
+            a = 2 * math.pi * (i + 0.5 * (k % 2)) / sides
+            q = wide * (1 + 0.1 * math.sin(i * 2.4 + k * 1.7) + 0.06 * (-1) ** i)
+            drop = 0.1 * math.sin(i * 3.1 + k)
+            ring.append((at[0] + q * math.cos(a), at[1] + q * math.sin(a), z + foot + drop))
+        top = min(high, foot + high * 0.24)
+        tip = (*at, z + top)
+        for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+            m.poly([a, b, tip], mat)
 
 
 def hedge(m, a, b, z, wide, high):
@@ -109,3 +126,33 @@ def lamp(m, at, z):
 def ring_of(at, r):
     return [(at[0] + r * math.cos(math.pi * k / 4), at[1] + r * math.sin(math.pi * k / 4))
             for k in range(8)]  # fmt: skip
+
+
+def grass(m, at, z, r, high, leaf, plume, blades=70):
+    """A clump of tall ornamental grass: blades that lean out, light plumes at their tops."""
+    for k in range(blades):
+        a, q = k * 2.39996, math.sqrt((k + 0.5) / blades)
+        u = (math.cos(a), math.sin(a))
+        v = (-u[1] * 0.022, u[0] * 0.022)
+        tall = high * (0.72 + 0.28 * math.sin(k * 1.7) ** 2)
+        knee = [(at[0] + u[0] * r * q * s, at[1] + u[1] * r * q * s) for s in (0.3, 0.62, 1.0)]
+        parts = (((knee[0], 0.0), (knee[1], 0.62), leaf, 1.6, 1.2),
+                 ((knee[1], 0.6), (knee[2], 1.0), plume, 1.7, 0.5))  # fmt: skip
+        for (p, low), (o, up), mat, w0, w1 in parts:
+            quad = [(p[0] - v[0] * w0, p[1] - v[1] * w0, z + tall * low),
+                    (p[0] + v[0] * w0, p[1] + v[1] * w0, z + tall * low),
+                    (o[0] + v[0] * w1, o[1] + v[1] * w1, z + tall * up),
+                    (o[0] - v[0] * w1, o[1] - v[1] * w1, z + tall * up)]  # fmt: skip
+            m.poly(quad, mat)
+            m.poly(quad[::-1], mat)
+
+
+def flowers(m, spots, z, mats, r=0.1):
+    """Small plants in bloom on the ground z(x, y), their colours in turn."""
+    for k, (x, y) in enumerate(spots):
+        low, high = z(x, y), 0.17 + 0.05 * math.sin(k * 2.7)
+        ring = [(x + r * math.cos(t), y + r * math.sin(t), low + 0.08)
+                for t in (math.pi * j / 2.5 + k for j in range(5))]  # fmt: skip
+        for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+            m.poly([a, b, (x, y, low + high)], mats[k * 7 // 4 % len(mats)])
+            m.poly([(a[0], a[1], low), (b[0], b[1], low), b, a], BODY)

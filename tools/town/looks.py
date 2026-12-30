@@ -137,23 +137,83 @@ def usual(b, year):
     return look | {"windows": {"front": {"1": row}}, "porches": [{"kind": "stoop", "at": 0.62}]}
 
 
+def unsure(known, every):
+    """The keys of a look that rest on no source: `unverified` names them, or is true for all."""
+    told = (known or {}).get("unverified")
+    if told is True:
+        return set(every if every is not None else ("wall", "trim", "door", "base", "shutter"))
+    return set(told or ())
+
+
+def framed(b):
+    """A frame for a house of which the plan has only the outline: x along its longest wall, and one
+    flat roof over all of it."""
+    ring, top = b["body"][0]
+    pairs = list(zip(ring, [*ring[1:], ring[0]], strict=True))
+    p, q = max(pairs, key=lambda e: (e[1][0] - e[0][0]) ** 2 + (e[1][1] - e[0][1]) ** 2)
+    d = ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) ** 0.5
+    u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
+    xs = [e[0] * u[0] + e[1] * u[1] for e in ring]
+    ys = [e[1] * u[0] - e[0] * u[1] for e in ring]
+    x, y = min(xs), min(ys)
+    at = [round(x * u[0] - y * u[1], 3), round(x * u[1] + y * u[0], 3)]
+    high = round((top or b["low"] + 7) - b["low"], 2)
+    row = [0.0, round(max(xs) - x, 2), 0.0, round(max(ys) - y, 2), "flat", high, 0.0]
+    return {"at": at, "turn": [round(k, 5) for k in u], "parts": [row]}
+
+
+def formed(parts, form):
+    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip'
+    or 'gable'; their places and heights stay."""
+    size = lambda r: (r[1] - r[0]) * (r[3] - r[2])  # noqa: E731
+    most, out = max(map(size, parts)), []
+    slope = {"flat": 0.0, "hip": 0.5, "ridge_x": 0.5, "ridge_y": 0.5}
+    for r in parts:
+        x0, x1, y0, y1, kind, low, rise = r
+        w, h = x1 - x0, y1 - y0
+        if size(r) < 0.45 * most or kind not in slope or low < 4.2:
+            out.append(r)
+            continue
+        half = min(w, h) / 2 if kind in ("hip", "flat") else (h if kind == "ridge_x" else w) / 2
+        top = low + rise * half
+        x = kind == "ridge_x" or (kind != "ridge_y" and w > h)
+        half = h / 2 if x else w / 2
+        if form == "mansard":
+            out.append([x0, x1, y0, y1, "mansard", round(top - 2.3, 2), 2.3])
+            continue
+        low = low if kind != "flat" else top - min(0.9 * half, 3.4)
+        kind = {"gambrel": "gambrel_", "gable": "ridge_"}.get(form)
+        kind = kind + ("x" if x else "y") if kind else "hip"
+        half = min(w, h) / 2 if kind == "hip" else half
+        out.append([x0, x1, y0, y1, kind, round(low, 2), round((top - low) / half, 3)])
+    return out
+
+
 def shaped(b, known, year=None):
     """A house's plan row with its look: what the table knows, over what is usual for its year
-    (`says`; `usual`: the names of what is only that), and the roofs, dormers, chimneys, bays and
-    storeys that the table knows better than the fit to the scan (plan.py)."""
+    (`says`; `usual`: the names of what is only that; `given`: of what the table has), and the
+    roofs, dormers, chimneys, bays and storeys that the table knows better than the fit to the
+    scan (plan.py)."""
     known = known or {}
     better = ("parts", "chimneys", "bay", "storeys")
     b = b | {k: known[k] for k in better if k in known}
     if known.get("dormers") and isinstance(known["dormers"][0], list):  # rows as the scan has them
         b = b | {"dormers": known["dormers"]}
         known = {k: v for k, v in known.items() if k != "dormers"}
+    if known.get("flat"):  # the scan's roofs are wrong: a flat one over the whole outline
+        b = {k: v for k, v in b.items() if k not in ("parts", "dormers", "chimneys")}
+    if "parts" not in b and known.get("house"):
+        b = b | framed(b) | {k: known[k] for k in ("parts",) if k in known}
     if "parts" not in b:
         return b
+    if known.get("form"):
+        b = b | {"parts": formed(b["parts"], known["form"])}
     guess = usual(b, known.get("year") or year or YEAR)
     if "wall" in known or "walls" in known:
         guess.pop("wall")
-    keys = set(guess) - set(known) if not known.get("unverified") else set(guess) | set(known)
-    return b | {"says": guess | known, "usual": frozenset(keys)}
+    keys = set(guess) - set(known) | unsure(known, set(guess) | set(known))
+    says = {"says": guess | known, "usual": frozenset(keys), "given": frozenset(known)}
+    return b | says
 
 
 YEAR = 1912  # when most of these streets were built, for a house of which no record tells
@@ -185,12 +245,12 @@ def home_mats(b, known):
 def guessed(b, known):
     """Which of a house's materials are only usual ones, not known from a source."""
     known = known or {}
-    given = set() if known.get("unverified") else {k for k in ("wall", "trim", "door", "base")
+    given = {k for k in {"wall", "trim", "door", "base"} - unsure(known, None)
                                                    if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
     table = home_mats(b, known)
-    walls = known.get("walls", {}).values() if known.get("unverified") else ()
+    walls = known.get("walls", {}).values() if "walls" in unsure(known, ["walls"]) else ()
     usual_ = {v for k, v in table.items() if k not in given}
     return {material(*w) for w in walls} | usual_ - {table[k] for k in given if k in table}
 

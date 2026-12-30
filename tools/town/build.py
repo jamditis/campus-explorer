@@ -25,6 +25,7 @@ import houses
 import looks
 import mesh as mesh_math
 import outskirts
+import props
 import shapely
 import sides
 from cuttings import deck_heights
@@ -61,6 +62,9 @@ class Plan:
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
         self.window = box(*data["box"])  # what of it is built (square.py: one square)
+        self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
+        self.fronts = []  # outlines of their porches and bays
+        self.props = None  # props.Props of a place with a streetscape.py
 
     def z(self, x, y):
         g, s = self.d["ground"], self.d["step"]
@@ -100,18 +104,20 @@ def lay(m, face, mat, z, up=None):
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
 
 
-def ground(m, p, holes, hidden):
+def ground(m, p, holes, hidden, hand=()):
     """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
         d = p.own.redraw(p, d)
-    plaza = p.own.plaza()
+    plaza = p.own.plaza() | byhand.shapes(hand, "plaza")
     d["pave"], d["lawn"] = d["pave"].union(plaza), d["lawn"].difference(plaza)
     if hasattr(p.own, "stalls"):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
+    green = byhand.shapes(hand, "green")
     if hasattr(p.own, "green"):
-        d["lawn"] = d["lawn"].union(p.own.green().difference(d["road"] | d["pave"] | d["lot"]))
+        green = green | p.own.green()
+    d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
@@ -298,6 +304,8 @@ def buildings(m, p, table, road, route):
     for b in rows:
         look = looks.of(b, table.get(b["id"]))
         b["look"] = look
+        whole, *more = b["body"]  # a strip up to 2 m wide is a neighbour's edge in the scan
+        b["body"] = [whole, *(q for q in more if not Polygon(q[0]).buffer(-1).is_empty)]
         for body in b["body"]:
             if body[1] is None or look.get("top"):
                 body[1] = b["low"] + (look.get("top") or 7.0)
@@ -315,6 +323,9 @@ def buildings(m, p, table, road, route):
                                 lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(b, known).__contains__):
                 home.build(p.own.detail(first))
+            if home.doorway:
+                p.homes.append((b["id"], *home.doorway))
+            p.fronts += home.fronts
             continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
@@ -410,13 +421,20 @@ def block(m, p, b, known, look, near, road, detail):
         shape = Polygon(ring)
         c = shape.representative_point()
         low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-        plant = low is not None and is_plant(top - low, shape, done[0][0])
+        plant = low is not None and known.get("plant", is_plant(top - low, shape, done[0][0]))
         r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
-        with m.inferred(lambda mat, plant=plant: plant or bool(known.get("unverified"))):
+        names = {"wall": "wall", "walls": "wall", "windows": "window", "trim": "trim"}
+        guess = tuple(names[k] for k in looks.unsure(known, ()) if k in names)
+        with m.inferred(
+            lambda mat, plant=plant, guess=guess: plant
+            or known.get("unverified") is True
+            or (mat[1].startswith(guess))
+        ):
             own = {"cornices": [], "parapet": 0.05, "windows": {k: {"+": []} for k in sides.ORDER}}
             body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
                                 looks.PLANT_MATS if plant else mats, front,
                                 None if plant else whole)  # fmt: skip
+            body.number = len(done)
             foot = lambda s, e, low=low: low if low is not None else (  # noqa: E731
                 min(p.z(*s), p.z(*e)) - 0.3)  # fmt: skip
             hem = near if low is None else []
@@ -468,7 +486,12 @@ def footprint(b):
     if "parts" not in b:
         return Polygon(b["body"][0][0]).buffer(0)
     (x, y), (ux, uy) = b["at"], b["turn"]
-    rows = [box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre") for r in b["parts"]]
+    tall = max(r[5] for r in b["parts"])  # under a porch, which a look may move, the ground goes on
+    rows = [
+        box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre")
+        for r in b["parts"]
+        if r[5] >= 3.6 or tall < 3.6
+    ]
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 
 
@@ -498,7 +521,12 @@ def main(folder, out, window=None):
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand)
+    street = getattr(p.own, "streetscape", None)
+    if street:
+        props.species(p.d, street.MIX)
+        p.props = props.Props(p)
+        p.props.ready(road, holes)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
@@ -508,7 +536,10 @@ def main(folder, out, window=None):
     for q in hand:
         q.build(m, p)
     with m.inferred():
-        print("signals, lamps", furniture.build(m, p, road, route))
+        if street:
+            print("props", street.build(m, p, read(folder, "streets")))
+        else:
+            print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
     n = m.triangles()
     if window:
@@ -535,6 +566,8 @@ def main(folder, out, window=None):
     for i, j in sorted({k[1:3] for k in m.parts}):
         own = squared(trees, i, j, m.cell, where["origin"])
         extras = {"treeList": own} if own["rows"] else {}
+        put = p.props.square(i, j, m.cell, where["origin"]) if p.props else {"rows": []}
+        extras |= {"propList": put} if put["rows"] else {}
         path = Path(out) / f"{where['name']}_{i}_{j}.glb"
         mesh_math.write_glb(m.square(i, j, where["origin"]), path, extras, about)
     if far:

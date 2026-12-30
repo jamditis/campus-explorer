@@ -52,11 +52,13 @@ export function createBloomfield(app, { away }) {
         meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
       }
       const spawn = arrive ? meta.platform : meta.spawn, { first, rest } = beginWith(meta.squares, spawn);
+      await away.props.load(); // before the squares, which say where each stands
       await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
       await away.enter({ id: 'bloomfield', ...meta, spawn, placed: () => app.trains?.visit(line) }, roots);
       let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
       for (const square of rest) lay(square, lawn);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
+      await away.props.ready();
       app.say('Bloomfield.');
       follow(rest, my);
     } catch (e) {

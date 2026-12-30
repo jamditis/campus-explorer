@@ -11,10 +11,11 @@ the year and the width (looks.usual).
 
 import math
 
+import fronts
 import porches as fore
 import sides
 from facade import Wall, bays_of
-from looks import material
+from looks import material, paint
 
 OVER = 0.35  # how far the eaves stand out from the wall
 EDGE = 0.2  # the depth of the eaves' board
@@ -22,9 +23,15 @@ PROUD = (
     1.2  # how far a dormer may stand over the ridge (a cupola); what is higher is something else
 )
 BASE = 0.55  # the foundation over the ground
+LOW = 0.12  # that of a garage or a shop
 SIDES = ("s", "e", "n", "w")
+DOORS = ("door", "double", "french")
 RISES = {"ridge_x": "sn", "ridge_y": "ew", "hip": "senw", "shed_n": "s", "shed_s": "n",
-         "shed_e": "w", "shed_w": "e", "flat": ""}  # fmt: skip
+         "shed_e": "w", "shed_w": "e", "flat": "", "gambrel_x": "sn", "gambrel_y": "ew",
+         "mansard": "senw"}  # fmt: skip
+GABLED = {"ridge_x": "we", "ridge_y": "sn", "gambrel_x": "we", "gambrel_y": "sn"}
+BREAK = (0.42, 0.7)  # a gambrel's knee: its share of the way to the ridge and of the height
+STEEP = 0.75  # how far a mansard's steep slope runs in
 
 
 class Part:
@@ -39,22 +46,49 @@ class Part:
         """The roof's height over the ground, inside the part or a little outside."""
         d = {"s": y - self.y0, "n": self.y1 - y, "w": x - self.x0, "e": self.x1 - x}
         run = [d[s] for s in RISES[self.kind]]
-        return self.low + self.rise * min(run) if run else self.low
+        return self.low + self.climb(min(run)) if run else self.low
+
+    def climb(self, run):
+        """How high the roof is over its eaves, `run` metres in from them."""
+        if self.kind == "mansard":  # `rise`: the height of the steep slope, over a flat cornice
+            return self.rise * min(max(run - OVER, 0.0) / STEEP, 1.0)
+        if self.kind.startswith("gambrel"):
+            half = (self.y1 - self.y0 if self.kind == "gambrel_x" else self.x1 - self.x0) / 2
+            (a, h), t = BREAK, run / max(half, 0.1)
+            high = self.rise * half
+            return high * (t / a * h if t < a else h + (t - a) / (1 - a) * (1 - h))
+        return self.rise * run
+
+    def run_to(self, high):
+        """How far in from the eaves the roof is `high` metres over them."""
+        most = min(self.x1 - self.x0, self.y1 - self.y0) / 2
+        return next((k / 20 for k in range(int(most * 20)) if self.climb(k / 20) >= high), most)
 
     def top(self):
         w, h = self.x1 - self.x0, self.y1 - self.y0
         run = {"flat": 0, "ridge_x": h / 2, "ridge_y": w / 2, "hip": min(w, h) / 2,
-               "shed_n": h, "shed_s": h, "shed_e": w, "shed_w": w}[self.kind]  # fmt: skip
-        return self.low + self.rise * run
+               "shed_n": h, "shed_s": h, "shed_e": w, "shed_w": w, "gambrel_x": h / 2,
+               "gambrel_y": w / 2, "mansard": min(w, h) / 2}[self.kind]  # fmt: skip
+        return self.low + self.climb(run)
 
     def ridge(self, a, b):
         """Where the wall from `a` to `b` passes under the ridge, or None."""
-        axis = {"ridge_y": 0, "ridge_x": 1}.get(self.kind)
+        axis = {"we": 1, "sn": 0}.get(GABLED.get(self.kind))
         if axis is None or abs(b[axis] - a[axis]) < 0.05:
             return None
         middle = (self.x0 + self.x1, self.y0 + self.y1)[axis] / 2
         t = (middle - a[axis]) / (b[axis] - a[axis])
         return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) if 0 < t < 1 else None
+
+    def knees(self, a, b):
+        """Where the wall from `a` to `b` passes under the knees of a gambrel, on the way."""
+        axis = {"gambrel_y": 0, "gambrel_x": 1}.get(self.kind)
+        if axis is None or abs(b[axis] - a[axis]) < 0.05:
+            return []
+        lo, hi = ((self.x0, self.x1), (self.y0, self.y1))[axis]
+        far = BREAK[0] * (hi - lo) / 2
+        ts = sorted((k - a[axis]) / (b[axis] - a[axis]) for k in (lo + far, hi - far))
+        return [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t) for t in ts if 0 < t < 1]
 
     def side(self, s, inset=True):
         """The two ends of the wall on a side, anticlockwise round the part."""
@@ -76,6 +110,23 @@ class Part:
         if self.kind == "ridge_y":
             e, f = (mx, self.y0), (mx, self.y1)
             return [[b, c, f, e], [d, a, e, f]]
+        if self.kind.startswith("gambrel"):
+            if self.kind == "gambrel_x":
+                k = BREAK[0] * h / 2
+                y = [self.y0, self.y0 + k, my, self.y1 - k, self.y1]
+                return [[(self.x0, p), (self.x1, p), (self.x1, q), (self.x0, q)]
+                        for p, q in zip(y, y[1:], strict=False)]  # fmt: skip
+            k = BREAK[0] * w / 2
+            x = [self.x0, self.x0 + k, mx, self.x1 - k, self.x1]
+            return [[(p, self.y0), (q, self.y0), (q, self.y1), (p, self.y1)]
+                    for p, q in zip(x, x[1:], strict=False)]  # fmt: skip
+        if self.kind == "mansard":
+            rings = [[(self.x0 + i, self.y0 + i), (self.x1 - i, self.y0 + i),
+                      (self.x1 - i, self.y1 - i), (self.x0 + i, self.y1 - i)]
+                     for i in (0.0, OVER, OVER + STEEP)]  # fmt: skip
+            return [rings[2]] + [[o[k], o[(k + 1) % 4], i[(k + 1) % 4], i[k]]
+                                 for o, i in zip(rings, rings[1:], strict=False)
+                                 for k in range(4)]  # fmt: skip
         if self.kind == "hip":
             if abs(w - h) < 0.3:
                 return [[a, b, (mx, my)], [b, c, (mx, my)], [c, d, (mx, my)], [d, a, (mx, my)]]
@@ -102,8 +153,14 @@ def meet(parts):
         for s, (a, b) in spans.items():
             if sum(d - c for c, d, _ in p.next[s]) > 0.5 * (b - a):
                 p.over[s] = 0.0
+                if s in GABLED.get(p.kind, "") and all(
+                    q.top() < p.low + 0.1 for _, _, q in p.next[s]
+                ):  # a gable over a porch or a low wing keeps its eaves
+                    edge = {"s": "y0", "n": "y1", "w": "x0", "e": "x1"}[s]
+                    setattr(p, edge, getattr(p, edge) + (OVER if s in "ne" else -OVER))
+                    p.over[s] = OVER
     for p in parts:
-        ends = {"ridge_x": "we", "ridge_y": "sn"}.get(p.kind, "")
+        ends = GABLED.get(p.kind, "")
         for s in ends:
             q = max((n[2] for n in p.next[s]), key=Part.top, default=None)
             if not q or q.top() < p.top() - 0.3 or s not in _against(q):
@@ -145,8 +202,21 @@ class House:
         self.street = street or (lambda x, y: 0.0)  # metres from a point to the street
         self.row, self.look = row, row.get("says", {})
         self.usual = row.get("usual", frozenset())  # the keys of the look that are only usual ones
+        self.given = row.get("given", frozenset())  # the keys of the look that the table has
+        self.base = self.look.get("base_high") or (LOW if self.on_the_ground() else BASE)
         self.main = max(self.parts, key=lambda p: (p.x1 - p.x0) * (p.y1 - p.y0) * p.top())
         self.fine = 2
+        self.doorway = None  # the wall at the street: its ends and its doors (props.py)
+        self.fronts = []  # outlines of what stands out at the ground: porches, bays
+
+    def on_the_ground(self):
+        """Whether one drives or walks in without a step: a garage, a shop."""
+        front = sides.row_of(self.look, "front", 1) or []
+        return bool(self.look.get("shops")) or (
+            any("garage" in kind for _, kind, _ in front)
+            and not any(kind in ("door", "double") for _, kind, _ in front)
+            and all(q["kind"] == "none" for q in self.look.get("porches", []))
+        )
 
     def xy(self, x, y):
         a, u, v = self.at, self.u, self.v
@@ -167,13 +237,14 @@ class House:
         self.extent = {s: self.span(s) for s in SIDES}
         specs = self.look.get("porches")
         known = specs is not None and "porches" not in self.usual
-        if known and any("wide" in q or q["kind"] in ("none", "stoop") for q in specs):
+        said = specs is not None and "porches" in self.given
+        if said and any("wide" in q or q["kind"] in ("none", "stoop") for q in specs):
             porches = []  # the look says where they stand, not the scan
         self.parts = rest + porches
         drawn = []  # (roof, what the look says of it)
         for q in specs or []:
             s = self.side_named(q.get("side", "front"))
-            if q["kind"] in ("stoop", "none") or (porches and not known):
+            if q["kind"] in ("stoop", "none") or (porches and not said):
                 continue
             if porches:
                 drawn += [(p, q) for p in porches if p not in [d[0] for d in drawn]]
@@ -187,10 +258,11 @@ class House:
         drawn += [(p, plain) for p in porches if p not in [d[0] for d in drawn]]
         porches = [p for p, _ in drawn]
         meet(self.parts)
+        self.set_doors(porches)
         for p in self.parts:
             self.roof(p)
             if p not in porches:
-                self.walls(p, rest, detail, self.head if p is main else None, porches)
+                self.walls(p, rest, detail, porches)
                 self.joints(p, porches)
         for p, spec in drawn:
             shut = max(SIDES, key=lambda s, p=p: sum(b - a for a, b, _ in p.next[s]))
@@ -198,10 +270,16 @@ class House:
                 fore.porch(self, p, spec, shut)
         with self.m.inferred(lambda mat: not known):
             for q in specs or []:
-                if q["kind"] == "stoop" and (known or not porches):
+                if q["kind"] == "stoop" and (said or not porches):
                     fore.stoop(self, q, self.side_named(q.get("side", "front")))
-            if not specs and not porches:
-                self.sill_step(main)
+            if not porches and all(q["kind"] == "none" for q in specs or []):
+                self.sill_steps(self.groups)
+            elif porches:  # a door that none of the porches covers
+                self.sill_steps([g for g in self.groups if not any(
+                    a - 0.3 < g[0] < b + 0.3 for a, b in map(self.before, porches))])  # fmt: skip
+        for q in self.look.get("towers", []):
+            with self.m.inferred(lambda mat: "towers" in self.usual):
+                self.tower(q)
         for q in self.look.get("bays", []):
             with self.m.inferred(lambda mat: "bays" in self.usual):
                 self.bay(q)
@@ -257,12 +335,12 @@ class House:
 
     def floors(self, p):
         eaves = p.low if p.kind != "flat" else p.low - 0.05
-        n = max(1, round((eaves - BASE) / 2.85)) if eaves - BASE > 2.0 else 0
+        n = max(1, round((eaves - self.base) / 2.85)) if eaves - self.base > 2.0 else 0
         return self.row.get("storeys", n) if n > 1 else n
 
     def storey(self, p):
         p = p or self.main
-        return (p.low - BASE) / max(1, self.floors(p))
+        return (p.low - self.base) / max(1, self.floors(p))
 
     def paint(self, wall):
         return material(*wall)
@@ -273,20 +351,104 @@ class House:
         )
         return (cat, f"fence_{kind}_{colour[1:]}", colour)
 
-    def sill_step(self, p):
-        """A step under the front door where no porch and no stoop is known."""
-        fore.stoop(self, {"at": self.door_at(), "deep": 0.9, "wide": 1.5}, self.head)
+    def sill_steps(self, groups):
+        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        for t, half in groups if self.base > 0.3 else []:
+            lo, hi = self.extent[self.head]
+            fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
-    def door_at(self):
-        """Where the front door is, as a share of the front."""
-        row = sides.row_of(self.look, "front", 1)
-        for at, kind, _ in row or []:
-            if kind in ("door", "double", "french"):
-                return at
+    def before(self, p):
+        """From where to where a porch stands before the front, in t: between its corner posts."""
+        s = self.head
+        a, b = (p.x0, p.x1) if s in "sn" else (p.y0, p.y1)
+        lo, hi = sorted((self.sign(s) * a, self.sign(s) * b))
+        way = 1 if s in "ne" else -1
+        front = max(way * self.wall_line(q, s) for q in self.solids)
+        out = way * self.face_of(p, s) > front - 0.3 and any(
+            q[2] is not p for q in p.next[{"s": "n", "n": "s", "e": "w", "w": "e"}[s]]
+        )
+        return (lo + 0.25, hi - 0.25) if out else (0.0, -9.0)
+
+    def before_front(self, q):
+        """Whether a point of the house's own frame lies before its front wall."""
+        s = self.head
+        way, axis = 1 if s in "ne" else -1, 1 if s in "sn" else 0
+        return way * q[axis] > max(way * self.wall_line(p, s) for p in self.solids)
+
+    def before_a_door(self, q):
+        """Whether a post at `q` would stand in the way to a front door."""
+        t = self.sign(self.head) * q[0 if self.head in "sn" else 1]
+        return self.before_front(q) and any(abs(t - k) < 0.7 for k in self.doors.values())
+
+    def on_a_wall(self, t, half, span):
+        """The place nearest to `t` where one wall of the front is wide enough for a door, not the
+        joint of two wings; under the porch (`span`) if it can be; None
+        where all are too low or too narrow (a shed)."""
         lo, hi = self.extent[self.head]
-        a, b = self.line(self.main, self.head)
-        mids, _ = bays_of(b - a, self.row.get("bay", 2.9), 0.4)
-        return (a + (mids[len(mids) // 2] if mids else (b - a) / 2) - lo) / max(hi - lo, 0.1)
+        tried = sorted((lo + 0.1 * k for k in range(int((hi - lo) * 10) + 1)),
+                       key=lambda q: abs(q - t))  # fmt: skip
+
+        def whole(q):
+            """Whether one wall shows from a door's one side to the other."""
+            there = [self.wall_at(q + d) for d in (-half, 0.0, half)]
+            return there[0] is not None and there[0] is there[1] is there[2]
+
+        under = [q for q in tried if span[0] - 0.01 <= q <= span[1] + 0.01]
+        return next((q for q in [t, *under, *tried] if whole(q)), None)
+
+    def wall_at(self, t):
+        """The part whose ground floor shows at `t` of the front, or None."""
+        p = self.owner(self.head, t, 1)
+        a, b = self.line(p, self.head)
+        sign = self.sign(self.head)
+        for q in (q for _, _, q in p.next[self.head] if q in self.solids):
+            shared = common(p, q, self.head)
+            c, d = sorted(sign * k for k in shared) if shared else (0, 0)
+            if c < t < d:  # another wing stands before it
+                return None
+        return p if a <= t <= b and self.floors(p) else None
+
+    def set_doors(self, porches):
+        """Where the front doors are, once for the wall, the posts, the steps and the walk: `doors`
+        {place in the look's row: place}, in t, and `groups` [(middle, half)], doors side by side as
+        one. A door behind the corner post of a porch moves in between the posts; one that no look
+        tells of goes under the porch."""
+        row, (lo, hi) = sides.row_of(self.look, "front", 1), self.extent[self.head]
+        told = row is not None and "windows" in self.given
+        if row is not None:
+            at = sorted(lo + (hi - lo) * k for k, kind, _ in row if kind in DOORS)
+        else:
+            a, b = self.line(self.main, self.head)
+            mids, bw = bays_of(b - a, self.row.get("bay", 2.9), 0.4)
+            two = len(mids) == 2 and bw > 2.6
+            at = [a + (sum(mids) / 2 if two else mids[len(mids) // 2] if mids else (b - a) / 2)]
+        self.doors, self.groups, runs = {}, [], []
+        for t in at:
+            if runs and t - runs[-1][-1] < 2.2:
+                runs[-1].append(t)
+            else:
+                runs.append([t])
+        spans = [s for s in map(self.before, porches) if s[1] - s[0] > 1.2]
+        for q in self.look.get("porches", []) if not porches else []:
+            if q["kind"] == "stoop" and q.get("side", "front") == "front" and "at" in q:
+                t = min(max(lo + (hi - lo) * q["at"], lo + 0.95), hi - 0.95)
+                spans.append((t - 0.95, t + 0.95))
+        for run in runs:
+            mid, half = (run[0] + run[-1]) / 2, (run[-1] - run[0]) / 2
+            gap = lambda s, mid=mid: max(s[0] - mid, mid - s[1])  # noqa: E731
+            span, move = min(spans, key=gap, default=None), 0.0
+            if span and (gap(span) < 0.5 or not (told or self.groups)):
+                room = min(half + 0.95, (span[1] - span[0]) / 2)
+                span = (span[0] + room, span[1] - room)
+                move = min(max(mid, span[0]), span[1]) - mid
+            else:
+                span = (lo, hi)
+            place = self.on_a_wall(mid + move, half + 0.6, span)
+            if place is None:
+                continue
+            move = place - mid
+            self.doors |= {t: t + move for t in run}
+            self.groups.append((mid + move, half + fore.FREE))
 
     def bay(self, spec):
         """A bay window (porches.py bay_window) on the floors that it says."""
@@ -297,12 +459,16 @@ class House:
         a, b = p.side(s)
         w = Wall(self.m, self.xy(*a), self.xy(*b), self.mats)
         high = self.storey(p)
-        z0, z1 = BASE + high * (min(floors) - 1), BASE + high * max(floors)
+        z0, z1 = self.base + high * (min(floors) - 1), self.base + high * max(floors)
         foot = None
         if min(floors) == 1 and not spec.get("hangs"):
             foot = min(self.ground(*self.xy(*e)) for e in (a, b)) - 0.3
         look = spec | ({"paint": self.paint(spec["wall"])} if "wall" in spec else {})
         top = min(z1 - 0.1, p.low - (0.0 if p.kind != "flat" else 0.05))
+        if min(floors) == 1:
+            c, half = t - self.line(p, s)[0], spec.get("wide", 2.6) / 2
+            box = ((c - half, 0), (c + half, 0), (c + half, 1.0), (c - half, 1.0))
+            self.fronts.append([w.at(e, 0, out)[:2] for e, out in box])
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
 
@@ -337,7 +503,8 @@ class House:
                  and s in RISES[q.kind]), key=Part.top, default=self.main)  # fmt: skip
         back, sign = d.get("back", 0.7), self.sign(s)
         a, b = sorted((sign * (t - half), sign * (t + half)))
-        foot = p.low + p.rise * back
+        back = back + OVER if p.kind == "mansard" else back
+        foot = p.low + p.climb(back)
         tall = d.get("high", 1.5) + (0.3 * 2 * half if d.get("roof", "gable") == "gable" else 0.0)
         top = min(foot + tall, p.top() + 0.1)
         edge, way = self.face_of(p, s), 1 if s in "sw" else -1
@@ -379,16 +546,101 @@ class House:
                 c, d = (c[0], a[1]), (d[0], b[1])
             mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
             line = [a, mid, b] if p.z(*mid) > max(p.z(*a), p.z(*b)) + 0.05 else [a, b]
-            inner = [c, ((c[0] + d[0]) / 2, (c[1] + d[1]) / 2), d] if len(line) == 3 else [c, d]
+            line = sorted([*line, *p.knees(a, b)], key=lambda q, a=a: math.dist(q, a))
+            share = [math.dist(q, a) / max(math.dist(a, b), 0.01) for q in line]
+            inner = [(c[0] + (d[0] - c[0]) * t, c[1] + (d[1] - c[1]) * t) for t in share]
+            self.edge_work(p, s, a, b)
             for (q, r), (g, h) in zip(
                 zip(line, line[1:], strict=False), zip(inner, inner[1:], strict=False), strict=True
             ):
                 za, zb = p.z(*q), p.z(*r)
-                self.face([(*q, za - EDGE), (*r, zb - EDGE), (*r, zb), (*q, za)], "trim")
+                deep = 2.2 * EDGE if len(line) > 2 and self.look.get("bargeboard") else EDGE
+                self.face([(*q, za - deep), (*r, zb - deep), (*r, zb), (*q, za)], "trim")
                 self.face([(*g, za - EDGE), (*h, zb - EDGE), (*r, zb - EDGE), (*q, za - EDGE)],
                           "trim")  # fmt: skip
 
-    def walls(self, p, rest, detail, front, porches):
+    def edge_work(self, p, s, a, b):
+        """What hangs under the eaves: `eaves` 'brackets', 'rafters' or 'dentils' along the level
+        ones; `returns` at the feet of a gable; the finial of a `bargeboard`."""
+        kind, away = self.look.get("eaves"), fore.OUT[s]
+        along, length = (self.u if s in "sn" else self.v), math.dist(a, b)
+        hidden = p not in self.solids or any(q in self.solids for _, _, q in p.next[s])
+        if not self.fine or length < 1.5 or hidden:
+            return
+        spot = lambda t, d: self.xy(a[0] + (b[0] - a[0]) * t - away[0] * d,  # noqa: E731
+                                    a[1] + (b[1] - a[1]) * t - away[1] * d)  # fmt: skip
+        z, trim = self.low + p.low - EDGE, self.mats["trim"]
+        if s in GABLED.get(p.kind, ""):
+            for t in (0.4 / length, 1 - 0.4 / length) if self.look.get("returns") else ():
+                self.m.box(spot(t, 0.17), along, (0.4, 0.17), z, z + EDGE, trim, bottom=True)
+            if self.look.get("bargeboard"):
+                top = self.low + p.top()
+                self.m.box(spot(0.5, 0.05), along, (0.05, 0.05), top - 0.9, top + 0.5, trim)
+        elif kind and p.kind != "flat":
+            step, half, high, deep = {"brackets": (0.95, 0.07, 0.38, 0.15),
+                                      "rafters": (0.6, 0.04, 0.12, 0.16),
+                                      "dentils": (0.32, 0.07, 0.12, 0.05)}[kind]  # fmt: skip
+            step = step if self.fine > 1 else max(step, 0.95)
+            n = max(2, round((length - 0.7) / step))
+            for k in range(n + 1):
+                t = (0.4 + (length - 0.8) * k / n) / length
+                self.m.box(spot(t, OVER - deep), along, (half, deep), z - high, z, trim,
+                           bottom=True)  # fmt: skip
+
+    def tower(self, q):
+        """A tower at a corner or in a side: `at`, `out` (its middle before the wall), `wide`,
+        `shape` round, octagon or square, `high` (its eaves), `peak` (its roof), `roof` cone, dome
+        or flat, `windows`, `wall`."""
+        s = self.side_named(q.get("side", "front"))
+        (lo, hi), way, sign = self.extent[s], fore.OUT[s], self.sign(s)
+        t, wide = lo + (hi - lo) * q["at"], q.get("wide", 3.0)
+        d = self.wall_line(self.owner(s, min(max(t, lo), hi), 1), s) + sum(way) * q.get("out", 0.0)
+        x, y = (sign * t, d) if s in "sn" else (d, sign * t)
+        n = {"round": 12, "octagon": 8, "square": 4}[q.get("shape", "round")]
+        r = wide / 2 / math.cos(math.pi / n)
+        pts = [(x + r * math.cos(h), y + r * math.sin(h))
+               for h in (math.tau * (k + 0.5) / n for k in range(n))]  # fmt: skip
+        high = q.get("high") or self.main.low + 1.0
+        floors = max(1, round((high - self.base) / 2.9))
+        mats = self.mats | ({"wall": self.paint(q["wall"])} if "wall" in q else {})
+        kind, foot = q.get("windows", self.look.get("window", "sash")), self.ground(*self.xy(x, y))
+        each = 1 if n == 4 else 2  # a window in every second face of a round one
+        for k, (a, b) in enumerate(zip(pts, [*pts[1:], pts[0]], strict=True)):
+            w = Wall(self.m, self.xy(*a), self.xy(*b), mats)
+            w.flat(0, w.len, foot - 0.4, self.low + self.base, "base")
+            for f in range(floors):
+                z0 = self.low + self.base + (high - self.base) * f / floors
+                z1 = self.low + self.base + (high - self.base) * (f + 1) / floors
+                wide_ = min(sides.KINDS[kind][0], w.len - 0.3)
+                row = [(w.len / 2, kind, {"w": wide_})] if k % each == 0 and wide_ > 0.4 else []
+                sides.strip(w, z0, z1, row, self.look | {"heads": "none"}, self.fine)
+        z, peak = self.low + high, q.get("peak", wide * 0.9)
+        out = [self.xy(x + (a - x) * 1.14, y + (b - y) * 1.14) for a, b in pts]
+        self.m.prism(out, z - 0.18, z + 0.02, mats["trim"], bottom=True)
+        shape, c = q.get("roof", "cone"), self.xy(x, y)
+        rows = {"cone": [(1.0, 0.0)], "flat": [],
+                "dome": [(math.cos(h), math.sin(h)) for h in (0.0, 0.5, 0.95, 1.3)]}  # fmt: skip
+        rings = [[(c[0] + (a - c[0]) * k, c[1] + (b - c[1]) * k, z + peak * h) for a, b in out]
+                 for k, h in rows[shape]]  # fmt: skip
+        for i in range(n):
+            j = (i + 1) % n
+            for e, f in zip(rings, rings[1:], strict=False):
+                self.m.poly([e[i], e[j], f[j], f[i]], mats["roof"])
+            if rings:
+                self.m.poly([rings[-1][i], rings[-1][j], (*c, z + peak)], mats["roof"])
+
+    def timbers(self, w, z0, z1, row):
+        """The dark boards of a half-timbered floor, laid on its wall between the windows."""
+        w.mats = w.mats | {"beam": paint(self.look["timbers"].get("color", "#4a372b"), "wood")}
+        for z in (z0, z1 - 0.18):
+            w.flat(0, w.len, z, z + 0.18, "beam", 0.025)
+        n = max(1, round(w.len / 1.0))
+        for k in range(n + 1):
+            s = min(max(w.len * k / n, 0.08), w.len - 0.08)
+            if all(abs(s - q[0]) > sides.size(*q[1:])[0] / 2 + 0.2 for q in row):
+                w.flat(s - 0.08, s + 0.08, z0 + 0.18, z1 - 0.18, "beam", 0.025)
+
+    def walls(self, p, rest, detail, porches):
         for s in SIDES:
             a, b = p.side(s)
             length = math.dist(a, b)
@@ -409,7 +661,7 @@ class House:
                     continue
                 q = next((q for e, f, q in spans if e - 0.01 <= (c + d) / 2 <= f + 0.01), None)
                 ends = [(a[0] + u[0] * k, a[1] + u[1] * k) for k in (c, d)]
-                self.wall(p, s, ends, q, detail, front == s)
+                self.wall(p, s, ends, q, detail)
 
     def joints(self, p, porches):
         """The walls stand in from the eaves: what closes the strip between a part and the next one
@@ -426,10 +678,12 @@ class House:
                     a, b = ((t, k) if axis else (k, t) for t in line)
                     top = [min(p.z(*e), q.z(*e)) for e in (a, b)]
                     foot = min(self.ground(*self.xy(*e)) for e in (a, b)) - self.low - 0.3
-                    self.face([(*a, foot), (*b, foot), (*b, BASE), (*a, BASE)], "base")
-                    self.face([(*a, BASE), (*b, BASE), (*b, top[1]), (*a, top[0])], "wall")
+                    self.face([(*a, foot), (*b, foot), (*b, self.base), (*a, self.base)], "base")
+                    self.face(
+                        [(*a, self.base), (*b, self.base), (*b, top[1]), (*a, top[0])], "wall"
+                    )
 
-    def wall(self, p, s, ends, against, detail, door):
+    def wall(self, p, s, ends, against, detail):
         """A piece of wall up to the roof over it; over a lower neighbour only what shows."""
         (a, b), tops = ends, [p.z(*e) for e in ends]
         ridge = p.ridge(a, b)
@@ -446,6 +700,9 @@ class House:
         line = [(*b, tops[1]), (*a, tops[0])]  # the wall's top follows the roof, over a ridge too
         if ridge and p.z(*ridge) > max(tops) + 0.02:
             line.insert(1, (*ridge, p.z(*ridge)))
+        for q in p.knees(a, b):
+            line.append((*q, p.z(*q)))
+        line.sort(key=lambda q: -math.dist(q[:2], a))
         gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
@@ -453,11 +710,11 @@ class House:
             self.m.poly([self.pt(*q) for q in gable], self.paint(own) if own else self.mats["wall"])
         z = self.low
         if not against:
-            w.flat(0, w.len, z + foot, z + BASE, "base")
-            foot = BASE
+            w.flat(0, w.len, z + foot, z + self.base, "base")
+            foot = self.base
         if eaves - foot < 0.2:
             return
-        n = self.floors(p) if eaves - BASE > 2.0 else 0
+        n = self.floors(p) if eaves - self.base > 2.0 else 0
         t0 = self.line(p, s)[0] + math.dist(p.side(s)[0], a)
         sure = "windows" not in self.usual and name in (self.look.get("windows") or {})
         with self.m.inferred(
@@ -465,22 +722,35 @@ class House:
         ):
             for k in range(n):
                 z0, z1 = (
-                    max(foot, BASE + (eaves - BASE) / n * k),
-                    BASE + (eaves - BASE) / n * (k + 1),
+                    max(foot, self.base + (eaves - self.base) / n * k),
+                    self.base + (eaves - self.base) / n * (k + 1),
                 )
                 if z1 <= foot + 0.05:
                     continue
                 own = sides.wall_of(self.look, name, k + 1)
                 w.mats = self.mats | ({"wall": self.paint(own)} if own else {})
-                row = self.row_on(p, s, name, k + 1, t0, w.len, door)
+                row = self.row_on(p, s, name, k + 1, t0, w.len)
+                leaves = [t for t, kind, _ in row if kind in DOORS]
+                if leaves and k == 0 and name == "front":
+                    self.doorway = [w.at(t, 0)[:2] for t in (0, w.len, *leaves)]
+                if (
+                    not k
+                    and not against
+                    and fronts.shops(
+                        w, self.look, name, self.extent[s], t0, z + z0, z + z1, detail, row
+                    )
+                ):
+                    continue
                 sides.strip(w, z + z0, z + z1, row, self.look, detail,
-                            BASE + (eaves - BASE) / n * k - z0)  # fmt: skip
+                            self.base + (eaves - self.base) / n * k - z0)  # fmt: skip
+                if k + 1 >= self.look.get("timbers", {}).get("from", 99) and detail:
+                    self.timbers(w, z + z0, z + z1, row)
             w.mats = self.mats
             self.attic(w, name, t0, z, eaves, peak, s)
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
 
-    def row_on(self, p, s, name, floor, t0, length, door):
+    def row_on(self, p, s, name, floor, t0, length):
         """The openings of one piece of wall [(metres from its left end, kind, more)]."""
         lo, hi = self.extent[s]
         row = sides.row_of(self.look, name, floor)
@@ -490,12 +760,17 @@ class House:
             mids, bw = bays_of(length, self.row.get("bay", 2.9), 0.4)
             more = {"w": min(sides.KINDS[kind][0], bw - 0.5), "h": sides.KINDS[kind][1] * tall}
             row = [(m, kind, more) for m in mids]
-            if door and floor == 1 and mids:
-                k = len(mids) // 2
-                m = (mids[0] + mids[1]) / 2 if len(mids) == 2 and bw > 2.6 else mids[k]
-                row = [r for r in row if abs(r[0] - m) > bw / 2 + 0.25] + [(m, "door", {})]
+            here = [t - t0 for t in self.doors.values() if floor == 1 and s == self.head
+                    and t0 + 0.5 < t < t0 + length - 0.5 and self.owner(s, t, 1) is p]  # fmt: skip
+            row = [r for r in row if all(abs(r[0] - m) > 0.65 + r[2]["w"] / 2 for m in here)]
+            row += [(m, "door", {}) for m in here]
         else:
             put = [(lo + (hi - lo) * at, kind, more) for at, kind, more in row]
+            if floor == 1 and s == self.head:
+                put = [(self.doors.get(t, t) if q in DOORS else t, q, more) for t, q, more in put]
+                put = [(t, q, more) for t, q, more in put if q in DOORS or all(
+                    abs(t - k) > 0.55 + sides.size(q, more)[0] / 2
+                    for d, k in self.doors.items() if abs(d - k) > 0.01)]  # fmt: skip
             row = [(t - t0, kind, more) for t, kind, more in put
                    if t0 <= t <= t0 + length and self.owner(s, t, floor) is p]  # fmt: skip
         for q in self.look.get("bays", []):  # no window behind a bay
@@ -537,7 +812,7 @@ class House:
         along = s in "ew"  # its own ridge runs along x
         wide = (y1 - y0) if along else (x1 - x0)
         eaves, rise = (top - wide * 0.3, 0.6) if roof == "gable" else (top - 0.35, 0.12)
-        run = min((top - p.low) / max(p.rise, 0.1), 5.0)
+        run = min(p.run_to(top - p.low), 5.0)
         edge = {"s": p.y0, "n": p.y1, "w": p.x0, "e": p.x1}[s]
         way = 1 if s in "sw" else -1
         far = edge + way * run  # where its ridge meets the roof

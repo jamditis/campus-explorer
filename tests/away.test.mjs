@@ -12,7 +12,7 @@ function page() {
     bounds: { min: V(), max: V(), clone: none, copy: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
     camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh),
   };
-  return { app, hud, labels, away: createAway(app, { trees: { visit: none, leave: none, prepare: none } }) };
+  return { app, hud, labels, away: createAway(app, { trees: { visit: none, leave: none, prepare: none }, props: { dress: none, visit: none } }) };
 }
 const root = () => ({ parent: 1, updateMatrixWorld() {}, traverse() {} }), spawn = { x: 0, y: 0, z: 0, lookAt: { x: 1, y: 1, z: 0 } }, stop = { x: 0, y: 0, z: 0, face: { x: 1, z: 0 } };
 const place = { bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn };
