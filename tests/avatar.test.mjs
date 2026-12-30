@@ -6,7 +6,7 @@ import { register } from 'node:module';
 import { gait, reach, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
-globalThis.self ??= globalThis;
+globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
 const THREE = await import('three'), { createAvatar } = await import('../viewer/avatar.js');
 const file = name => new URL(`../${name.replace(/^\.\//, '')}`, import.meta.url);
 globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b = readFileSync(file(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
@@ -31,7 +31,7 @@ test('a cycle of the mixed clips covers the ground it goes over, at every speed'
 });
 
 test('each character is one draw under 15,000 triangles and 200 KB, and an unknown choice is the first', async () => {
-  for (const id of ['hawk', 'hoodie', 'tee']) {
+  for (const id of ['hawk', 'hoodie', 'tee', 'screech']) {
     assert.ok(statSync(file(`models/walkers/${id}.glb`)).size < 200e3); const { group } = await stand(undefined, id), meshes = []; group.traverse(o => { if (o.isMesh) meshes.push(o); });
     assert.equal(meshes.length, 1); const g = meshes[0].geometry, whole = g.drawRange.count; assert.ok(whole / 3 < 15000);
     meshes[0].onBeforeShadow(); assert.ok(g.drawRange.start === whole && g.drawRange.count < whole * 0.45 && whole + g.drawRange.count === g.index.count); meshes[0].onAfterShadow(); assert.deepEqual(g.drawRange, { start: 0, count: whole }); // the shadow map takes fewer triangles assert.equal(walkerOf(id), id);
@@ -71,4 +71,28 @@ test('a file that fails leaves the one that is there, and the next try puts the 
   const { avatar, group } = await stand(), meshes = () => { const l = []; group.traverse(o => { if (o.isMesh) l.push(o); }); return l; }, was = meshes()[0], real = globalThis.fetch;
   globalThis.fetch = async () => ({ ok: false, status: 503 }); await assert.rejects(avatar.wear('hoodie'), /503/); globalThis.fetch = real; assert.deepEqual(meshes(), [was]);
   await avatar.wear('hoodie'); assert.equal(meshes().length, 1); assert.notEqual(meshes()[0], was);
+});
+
+test("Screech's foot stands still too, with no knees, and on a stair he stands between his feet", async () => {
+  for (const speed of [1.2, 2.8, 7]) {
+    const w = await stand(undefined, 'screech'); for (let i = 0; i < 120; i++) w.go(1 / 60, 0, -speed);
+    const seen = Array.from({ length: 120 }, () => { w.go(1 / 60, 0, -speed); return ['toeL', 'toeR'].map(w.bone); }), low = Math.min(...seen.flat().map(p => p.y)); assert.ok(Math.abs(low - 0.03) < 0.025, `the ball of the foot at ${low}`);
+    const slips = []; for (let i = 1; i < 120; i++) for (const k of [0, 1]) { const a = seen[i - 1][k], b = seen[i][k]; if (Math.max(a.y, b.y) < low + 0.015) slips.push(Math.abs(b.z - a.z) * 60 / speed); }
+    slips.sort((a, b) => a - b); assert.ok(slips.length > 8 && slips[slips.length >> 1] < 0.35, `${slips[slips.length >> 1]} of ${speed} m/s, ${slips.length} looks`);
+  }
+  const flat = await stand(undefined, 'screech'), w = await stand(x => (x > 0 ? -0.17 : 0), 'screech'); w.at.y = 0; w.avatar.step(0, { at: w.at, yaw: 0, grounded: true });
+  assert.ok(Math.abs(w.bone('footL').y - w.bone('footR').y - 0.17) < 0.02); assert.ok(Math.abs(flat.bone('hips').y - w.bone('hips').y - 0.085) < 0.01);
+});
+
+test('Screech wobbles after a run, stays where the walker is, rests, and fidgets while he stands, unless the visitor wants less motion', async t => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const w = await stand(undefined, 'screech'), rest = () => { let n = 0, tilt = 0; while (w.avatar.step(1 / 60, { at: w.at, yaw: 0, grounded: true }) && n < 600) { n++; tilt = Math.max(tilt, Math.abs(w.group.getObjectByName('spine1').rotation.x)); assert.deepEqual(w.group.position, w.at); } return { n, tilt }; };
+  for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(w.group.getObjectByName('tongue').scale.x > 0.95); // the tongue is out
+  const stop = rest(); assert.ok(stop.n > 60 && stop.n < 150 && stop.tilt > 0.15, JSON.stringify(stop)); assert.ok(w.group.getObjectByName('tongue').scale.x < 0.01);
+  for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -2); assert.ok(rest().n < 75); // no wobble after a walk
+  w.seen.draws = 0; t.mock.timers.tick(14000); assert.equal(w.seen.draws, 0); t.mock.timers.tick(6500); assert.equal(w.seen.draws, 1);
+  const { n } = rest(); assert.ok(n > 180 && n < 260, `${n} frames`); w.seen.draws = 0; assert.equal(rest().n, 0); assert.equal(w.seen.draws, 0);
+  document.hidden = true; t.mock.timers.tick(60000); document.hidden = false; assert.equal(w.seen.draws, 0);
+  calm = true; w.go(1 / 60, 0, -7); for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(rest().n < 75); w.seen.draws = 0; t.mock.timers.tick(60000); assert.equal(w.seen.draws, 0); calm = false;
+  await w.avatar.wear('hawk'); t.mock.timers.tick(60000); assert.equal(w.group.getObjectByName('eye'), undefined);
 });

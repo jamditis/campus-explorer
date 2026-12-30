@@ -37,6 +37,7 @@ stateDiagram-v2
 
 - **State:** `app.walker` (the chosen id, in `localStorage` as `campus-walker`), `body` (null until the first file is in), `asked` (a token: only the newest choice comes in), and in each frame `pace`, `phase`, `air`, `landing`, `heading`, `still`.
 - **Events in:** `mode` with walk loads the chosen one; the Walk as buttons (shown in third person) call `app.wear(id)`; `player.place` calls `step` each frame in third person, and with `dt` 0 after a teleport, a change of view or `faceToward`, which sets the character down facing the way of the view.
+- **Screech** (`viewer/screech.js`) adds two moments, both over the standing pose: `stop` (1.15 s, when he stands within 0.3 s after more than 4 m/s) and `fidget` (3.4 s, 15 to 20 s after he came to rest, by one timer that each frame of movement clears). Going or leaving the ground ends either; `reset` (set down elsewhere, another character) ends both and the timer. With reduced motion neither starts; on a hidden page or in first person the timer starts anew. He rests only when moments, blink, mouth and eye have ended.
 - **A file that fails** leaves the one that is there (or nobody) and is asked for again with the next walk or choice.
 
 ```mermaid
@@ -46,6 +47,12 @@ stateDiagram-v2
   going --> resting: stopped, and the pace, the turn, the lean and the feet have settled
   going --> air: off the ground for more than 0.06 s
   resting --> air: jump
+  resting --> fidget: Screech, after 15 to 20 s
+  fidget --> resting: 3.4 s
+  fidget --> going: the walker covers ground
+  going --> wobble: Screech, stopped from a run
+  wobble --> resting: 1.15 s
+  wobble --> going: the walker covers ground
   air --> landing: on the ground again after more than 0.3 s
   air --> going: on the ground again sooner
   landing --> going: moving, 0.45 s
@@ -538,7 +545,7 @@ stateDiagram-v2
 
 While a bed runs, `sound-bed.js` lays its next passages out once a second, so that six seconds are always ahead. The recordings of other modules (`loop`: the rain, a crowd, a train) leave the memory 2 minutes after the last one that plays them stops; each of the four recordings of rain (`weather-sound.js`) stops 12 s after it falls silent and starts again with the next shower.
 
-The first beds decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room) load after the first beds; when they fail, the beds play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor beds are wanted. Calls run only in `playing`, and so does the bell of Cole Hall (`bell`, `strokes` in `sound-math.js`): each tick compares the hour with the last look's; when a full hour in Montclair has passed within the last 5 s, the campus goes by the clock (`app.time.live`) and the visitor is not in another place, it strikes 1 to 12. The last look is kept at any other time too, so an hour that passed under a chosen time is not struck later.
+The first beds decide whether the start succeeds; one wanted later that fails is only missing. `viewer/sound-life.js` (single calls, trains) and `viewer/sound-walk.js` (doors, the room, Screech's call) load after the first beds; when they fail, the beds play on without them. `sound-walk.js` looks at the room round the walker every 0.4 s (`room`): open air, under a roof, or in a building with rooms. That sets how much the walls dull the outside, and whether the indoor beds are wanted. Calls run only in `playing`, and so does the bell of Cole Hall (`bell`, `strokes` in `sound-math.js`): each tick compares the hour with the last look's; when a full hour in Montclair has passed within the last 5 s, the campus goes by the clock (`app.time.live`) and the visitor is not in another place, it strikes 1 to 12. The last look is kept at any other time too, so an hour that passed under a chosen time is not struck later.
 
 ## Pipeline
 

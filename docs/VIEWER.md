@@ -122,7 +122,7 @@ trees.js            Which tree stands where, and what draws of it: grown meshes 
 viewer/plants.js    Bed plants (`SW_clump_*`): whole, or one of two lighter versions, or none, by distance and view
 viewer/input.js     Keyboard, pointer lock, touch sticks and gamepad -> one intent object
 viewer/player.js    Fly and walk movement, collision, first and third person camera
-viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure)
+viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure); screech.js: what only Screech does
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
 viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, saved as a file on the device (#271)
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
@@ -180,7 +180,7 @@ app = {
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
-  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee'), kept on the device; wear(): bring it in. Event `walker`
+  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee', 'screech'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
@@ -246,6 +246,7 @@ app = {
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
 | `scene:complete` | none | What is asked for is in: the tiles near the visitor, or every one (`world.whole`). Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
+| `jump` | `{}` | The walker leaves the ground by a jump, once for each. |
 | `sun` | `{ azimuth, elevation, date, preset, live, step }` | The sun moved: once a minute while the campus follows the clock. `step`: one of many small steps of a time lapse (the film), so what costs a while can wait. |
 | `weather` | `{ name, by }` | A weather was set (`app.weather.set`); the change itself takes some seconds. `by`: `live`, `link`, `film`, or null for the visitor. |
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
@@ -1602,6 +1603,9 @@ gable of Cole Hall strikes the full hours, one stroke for each: three at 3, twel
 faint at the stadium, and through walls inside. A time that the visitor chose stands still, so nothing strikes then, and
 a recording that comes more than 5 s after the hour is not played. The stroke is another college's bell tower, and how far it carries is UNVERIFIED.
 
+**Screech's call** (`viewer/sound-walk.js`): on `jump`, in third person as Screech, one take of `screech`, never over the last one, and none
+when it comes more than 0.2 s late. It is the one sound that is made in code (`tools/sound/screech.py`), stored as a file like the others.
+
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
 0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
 door; a deck or a canopy counts by how closed its sides are. Entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
@@ -1631,7 +1635,7 @@ Search results, place labels and the guided tour fly to a place through `app.pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 135 to 165 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
@@ -1645,6 +1649,11 @@ and the chosen character (`models/walkers/<id>.glb`, 135 to 165 KB), not the pag
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
+- **Screech** (`viewer/screech.js`, loaded with him): a cyclops 1.1 m high, on a skeleton of his own without knees. His feet hang from the hips
+  and move by themselves, and on a stair he stands between them. The eye goes first to where he looks and blinks while he moves; the mouth
+  opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s he wobbles for 1.15 s; he stumbles through a landing.
+  After 15 to 20 s of standing he looks the wrong way and scratches his belly for 3.4 s, and nothing is drawn between; never with reduced motion
+  or a hidden page. All of it is his look: the walker's place, speed and control stay the same as for the others.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.

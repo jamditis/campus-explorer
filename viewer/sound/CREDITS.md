@@ -1,7 +1,7 @@
 # Ambient sound: sources and licences
 
 The viewer's sound (`viewer/sound.js`, `sound-life.js`, `sound-walk.js`, `weather-sound.js`) plays beds and single calls cut
-from field recordings made by people with microphones. No sound is made in the browser. All recordings but five are free of
+from field recordings made by people with microphones, and one call made in code (`screech`). No sound is made in the browser. All recordings but five are free of
 copyright: the Public Domain Mark 1.0, chosen by the uploader on radio aporee ::: maps and kept on the Internet Archive, or a
 work of the US government. None of those needs a credit; they are credited here anyway. The calls `hawk`,
 `wren`, `nuthatch`, `woodpecker` and `crows` are under CC BY 4.0, which asks for the credit that their rows give. Each licence
@@ -61,6 +61,7 @@ One file holds all takes of a name; `clips.json` says where each take is.
 | `nuthatch` | white-breasted nuthatch: "HAMBIO #3782: White-breasted Nuthatch @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3782.flac`, 8.2 to 9.9 s, 21.6 to 23.5 s, 25.9 to 28.9 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3782 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `woodpecker` | downy woodpecker: "HAMBIO #3678: Downy Woodpecker @ Short Hills Nature Sanctuary" (2019-03-01), file `hamont-bioacoustic-observation-3678.flac`, 2.85 to 4.35 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-3678 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
 | `crows` | American crows: "HAMBIO #1004: American Crow @ Spooky Hollow Nature Sanctuary" (2019-01-03), file `hamont-bioacoustic-observation-1004.flac`, 3.3 to 7.4 s, 13.5 to 15.9 s, filtered to the bird's band and its background turned down | Hamilton Naturalists' Club, identified by Rob Porter | https://archive.org/details/ecolore-hamont-bioacoustic-observation-1004 | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
+| `screech` | Screech's jump call, a try at a hawk's call: no recording, made by `tools/sound/screech.py` | campus-explorer | `tools/sound/screech.py` | the repository's |
 | `door` | an entrance's double door, three times open and three times shut: "Südviertel, Essen - essen, museum folkwang, entry, double door" (2014-04-26), file `MuseumFolkwangEingangDoopelturen.mp3`, 15.42 to 16.42 s, 23.38 to 24.48 s, 106.9 to 107.9 s, 16.6 to 17.6 s, 98.85 to 99.85 s, 111 to 112 s | Frank Schulte | https://archive.org/details/aporee_22827_26494 | Public Domain Mark 1.0 |
 
 Public Domain Mark: https://creativecommons.org/publicdomain/mark/1.0/. The Yellowstone sound library page

@@ -16,6 +16,7 @@ import urllib.request
 from pathlib import Path
 
 import numpy as np
+import screech
 from scipy.ndimage import maximum_filter1d, uniform_filter, uniform_filter1d
 from scipy.signal import butter, istft, lfilter, sosfiltfilt, stft
 
@@ -253,6 +254,10 @@ CLIPS = {
 }
 
 
+# name: takes that are made in code, not recorded
+MADE = {"screech": screech.takes}
+
+
 def fetch(url, folder):
     """The recording's file in `folder`, downloaded once."""
     path = folder / url.rsplit("/", 1)[1]
@@ -374,6 +379,16 @@ def write(name, x, kbit):
         subprocess.run([*source, *target], input=raw, check=True)
 
 
+def recorded(url, takes, cut, floor, folder):
+    """The takes of a clip out of its recording."""
+    path = fetch(url, folder)
+    for start, length in takes:
+        before = min(start, 1.5)
+        x = band(read(path, start - before, length + before + 1.5), *cut)
+        x = x if floor is None else gate(x, floor)
+        yield x[int(before * RATE) :][: int(length * RATE)]
+
+
 def main():
     """Cut every file asked for and write the clips' table."""
     parser = argparse.ArgumentParser(
@@ -385,22 +400,18 @@ def main():
     parser.add_argument("--only", nargs="*", default=None, help="names to cut (default: all)")
     args = parser.parse_args()
     args.src.mkdir(parents=True, exist_ok=True)
-    wanted = args.only or [*BEDS, *CLIPS]
+    wanted = args.only or [*BEDS, *CLIPS, *MADE]
     for name in (n for n in BEDS if n in wanted):
         url, start, length, cut, kbit = BEDS[name]
         x = band(read(fetch(url, args.src), start - 0.5, length + 1), *cut)[RATE // 2 :]
         write(name, master(x[: int(length * RATE)]), kbit)
     table = OUT / "clips.json"
     old = json.loads(table.read_text()) if table.exists() else {}
-    clips = {name: takes for name, takes in old.items() if name in CLIPS}
-    for name in (n for n in CLIPS if n in wanted):
-        url, takes, cut, floor, *fades = CLIPS[name]
-        path, parts, at, clips[name] = fetch(url, args.src), [np.zeros(int(GAP * RATE))], GAP, []
-        for start, length in takes:
-            before = min(start, 1.5)
-            x = band(read(path, start - before, length + before + 1.5), *cut)
-            x = x if floor is None else gate(x, floor)
-            x = x[int(before * RATE) :][: int(length * RATE)]
+    clips = {name: takes for name, takes in old.items() if name in CLIPS or name in MADE}
+    for name in (n for n in [*CLIPS, *MADE] if n in wanted):
+        parts, at, clips[name] = [np.zeros(int(GAP * RATE))], GAP, []
+        fades = CLIPS[name][4:] if name in CLIPS else ()
+        for x in recorded(*CLIPS[name][:4], args.src) if name in CLIPS else MADE[name]():
             parts += [
                 edges(master(x, CALL, loudest=True), *(fades[0] if fades else ())),
                 np.zeros(int(GAP * RATE)),
