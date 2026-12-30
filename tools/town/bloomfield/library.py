@@ -1,12 +1,15 @@
 """The library of Bloomfield's campus: two brick storeys over a basement, a ring of steep metal roof
-round a flat one, three cross gables with raised copings, a round dormer over the street door and a
-tower on the corner.
+round a flat one, three cross gables with raised copings, a low arched dormer over the street door
+and a tower on the corner.
 
 Every place and height is from the 2023 scan and the 2020 aerial. The sides to Oakland Avenue and
-Liberty Street were seen in street-level imagery, October 2021 and October 2026, by eye: orange-red
-brick, dark green windows with many panes in wide pairs, pale stone round those of the gable bays,
-the dormer full of small panes, the brick portal with its deep lintel. UNVERIFIED: the other two
-sides, and the sizes of windows and doors.
+Liberty Street are as seen in the street (October 2021 to October 2026), their parts measured by
+eye on photographs of the college: deep orange-red brick, thin pale lines at the eave and between
+the storeys, wide double windows in dark green, the stone frame of the gable bays that goes on into
+the gable, the tower's windows in one strip of stone, the brick portal with its deep lintel, five
+steps with light grey rails, the sign on the lawn to the right of the walk. UNVERIFIED: the other
+two sides, the wall behind the trees of Liberty Street, the sizes of windows and doors, where each
+plant stands.
 """
 
 import math
@@ -19,10 +22,10 @@ from facade import Wall, bays_of
 from forms import turned
 from houseparts import rod
 from looks import material
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 from signs import plate
-from techcenter import GLASS, STEEL
+from techcenter import STEEL
 
 ID = "786603393"
 # the frame: e to the east, n to the north, from the corner of the map's outline
@@ -36,8 +39,8 @@ TOWER = (18.0, 23.9, 33.4, 39.3)  # west, east, south, north
 FOOT, DOOR, UPPER, DECK, RIM, RIDGE = 37.4, 40.65, 44.9, 49.12, 49.7, 53.25
 OUT, IN = (0.5, 21.9, 0.5, 37.4), (4.0, 18.4, 4.0, 33.9)  # foot and top of the ring of slopes
 HALF = 3.45  # half the width of a cross gable
-SPIRE, CORNICE = (21.0, 36.4), 53.6
-DORMER, WIDE = (21.6, 26.4), 3.2  # its front's middle, half its width
+SPIRE, CORNICE = (20.95, 36.35), 53.6
+DORMER, WIDE = (22.3, 26.4), 3.4  # its front's middle, half its width
 STREET = 8  # the wall from RING[8] to RING[9] is the tower's; RING[7] to RING[8] has the door
 LANDING = (22.75, 25.1, 23.4, 29.6)
 BED = [(22.75, 24.9, 8.2, 23.4), (23.85, 24.9, -0.5, 8.2), (22.95, 24.9, -2.1, -0.5)]
@@ -48,14 +51,21 @@ MACHINES = [
     (12.6, 15.3, 15.5, 25.3, 51.75),
 ]
 
-BRICK = material("brick", "#cd8261")
+BRICK = material("brick", "#b9674a")
 ROOF = ("metal", "roof_b4bbb4", "#b4bbb4")
-GREEN = ("metal", "trim_2f6b66", "#2f6b66")
-
-LINTEL = ("concrete", "lintel_b7a297", "#b7a297")
+GREEN = ("metal", "trim_2a5a50", "#2a5a50")
+LEAF = ("metal", "trim_23302e", "#23302e")
+BLUE = ("glass", "window_blue", "#1f4a7c")
+RAIL = ("metal", "trim_dfe2e4", "#dfe2e4")
 STONE = ("concrete", "trim_e2dccd", "#e2dccd")
 WHITE = ("plaster", "trim_efeee9", "#efeee9")
 UNIT = ("metal", "duct_c3cbc8", "#c3cbc8")
+CREAM = ("metal", "duct_f1ead8", "#f1ead8")
+BRACE = ("metal", "trim_c9502f", "#c9502f")
+FAN = ("metal", "trim_3b3f42", "#3b3f42")
+WOOD = ("wood", "trim_cfae7c", "#cfae7c")
+BLADES = [("grass", f"SW_foliage_{k}_bf", c)
+          for k, c in (("blade", "#6f8443"), ("plume", "#c4b27c"))]  # fmt: skip
 LAWN = ("grass", "city_lawn", "#4b5d2c")
 LOOK = {
     **MATS,
@@ -63,11 +73,13 @@ LOOK = {
     "sash": GREEN,
     "stone": STONE,
     "trim": STONE,
-    "leaf": GREEN,
-    "lintel": LINTEL,
+    "leaf": LEAF,
+    "glass": BLUE,
     "white": WHITE,
 }
 GABLES = (2, 5, 14)  # walls under a gable: a group of two by two in stone
+LOWER, HIGH, CROWN = (41.55, 43.9), (45.75, 48.1), (49.9, 52.6)  # windows: foot, head
+SLIM = 1.0  # half the width of the tower's windows
 SEEN = (4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15)  # walls to the two streets
 
 
@@ -86,24 +98,21 @@ def footprint():
 
 
 def plaza():
-    """The paving from the steps to the sidewalk, and its arm to the north."""
+    """The paving as wide as the steps down to the sidewalk, and its arm to the north."""
     parts = ((26.2, 34.5, 22.6, 31.0), (26.4, 29.0, 30.9, 38.6))
-    whole = unary_union([Polygon([at(*p) for p in flat(*q)]) for q in parts])
-    return whole.difference(SIGN_LAWN)
+    return unary_union([Polygon([at(*p) for p in flat(*q)]) for q in parts])
 
 
 def green():
-    """The piece of lawn before the steps, with the library's sign on it, and the edge beside the
-    paving."""
-    return SIGN_LAWN | Polygon([at(*p) for p in flat(26.4, 34.3, 21.0, 22.7)])
-
-
-SIGN_LAWN = Polygon([at(*p) for p in ((29.6, 26.6), (31.0, 24.0), (34.3, 24.0), (34.3, 29.4))])
+    """The lawn to the right of the walk, with the library's sign on it, and the lawn on the left
+    up to the paving."""
+    return unary_union([Polygon([at(*p) for p in flat(*q)])
+                        for q in ((29.0, 32.4, 31.0, 38.6), (26.4, 34.3, 21.0, 22.6))])  # fmt: skip
 
 
 def board(m, z):
-    """LIBRARY on a white board between two posts, on the piece of lawn before the steps."""
-    a, b = at(31.6, 25.3), at(31.6, 27.2)
+    """LIBRARY on a white board with a curved head between two posts, near the building."""
+    a, b = at(29.7, 31.5), at(29.7, 33.4)
     low = min(z(*a), z(*b))
     for p in (a, b):
         m.box(p, N, (0.07, 0.07), low - 0.2, low + 1.85, WHITE)
@@ -112,8 +121,7 @@ def board(m, z):
         turned(m, p, [(r, low + h) for r, h in ball], WHITE, 8)
     for p, q in ((a, b), (b, a)):
         w = Wall(m, p, q, LOOK)
-        mid = w.len / 2
-        plate(w, mid, low + 1.05, ("LIBRARY",), w.len - 0.24, 0.8, 0.19)
+        plate(w, w.len / 2, low + 1.05, ("LIBRARY",), w.len - 0.24, 0.8, 0.19)
 
 
 def solid(m, e0, e1, n0, n1, z0, z1, mat, bottom=False):
@@ -128,17 +136,21 @@ def edges():
     return zip(RING, RING[1:] + RING[:1], strict=True)
 
 
-def framed(w, s0, s1, z0, z1):
-    """Pale stone round a group of windows."""
-    for a, b, c, d in ((s0 - 0.4, s0, z0 - 0.35, z1 + 0.4), (s1, s1 + 0.4, z0 - 0.35, z1 + 0.4),
-                       (s0, s1, z1, z1 + 0.4), (s0, s1, z0 - 0.35, z0)):  # fmt: skip
-        w.flat(a, b, c, d, "stone", 0.05)
-        w.slab(a, b, d - 0.02, d, 0.05, "stone")
-    w.slab(s0 - 0.45, s1 + 0.45, z0 - 0.4, z0 - 0.3, 0.12, "stone")
+def framed(w, s0, s1, sills):
+    """The pale stone of a gable bay: two uprights from the base into the gable, level pieces round
+    the windows of both storeys, a strip between the two windows that goes on to the gable's point.
+    `sills`: (foot, head) of the storeys."""
+    mid = (s0 + s1) / 2
+    for a, b, top in ((s0 - 0.4, s0, RIM + 0.35), (s1, s1 + 0.4, RIM + 0.35),
+                      (mid - 0.25, mid + 0.25, RIDGE - 0.35)):  # fmt: skip
+        w.slab(a, b, DOOR - 0.1, top, 0.06, "stone", under=False)
+    edges = [DOOR - 0.1, *(z for q in sills for z in q), DECK - 0.55]
+    for a, b in zip(edges[::2], edges[1::2], strict=True):
+        w.slab(s0, s1, a, b, 0.05, "stone")
 
 
 def pairs(w, holes):
-    """The thick post in the middle of each wide window."""
+    """The thick post between the two halves of each wide window."""
     for a, b, z0, z1 in holes:
         w.flat((a + b) / 2 - 0.07, (a + b) / 2 + 0.07, z0, z1, "sash", -0.09)
 
@@ -156,56 +168,67 @@ def side(m, i, a, b):
     w = Wall(m, at(*a), at(*b), LOOK)
     tower = {a, b} <= {(e, n) for e in TOWER[:2] for n in TOWER[2:]}
     middles = bays_of(w.len, 3.9)[0] if w.len > 3.6 else []
-    half = 1.25
+    half = 1.3
     if i in GABLES:
-        middles, half = [w.len / 2 - 1.55, w.len / 2 + 1.55], 1.3
+        middles = [w.len / 2 - 1.55, w.len / 2 + 1.55]
     elif tower:
-        middles, half = [w.len / 2] if w.len > 3 else [], 1.45
+        middles, half = [w.len / 2] if w.len > 3 else [], SLIM
     door = i == STREET - 1
     s = DORMER[1] - a[1]  # the door's middle along its wall
-    for z0, z1, foot, head in ((FOOT, DOOR, 38.6, 39.4), (DOOR, UPPER, 41.55, 43.9),
-                               (UPPER, DECK + 0.1, 45.75, 48.1)):  # fmt: skip
+    for z0, z1, foot, head in ((FOOT, DOOR, 38.6, 39.4), (DOOR, UPPER, *LOWER),
+                               (UPPER, DECK + 0.1, *HIGH)):  # fmt: skip
         holes = [(q - half, q + half, foot, head) for q in middles]
         if z0 == FOOT:  # the basement shows only in the sunken area
-            holes = holes if b == (6.9, 39.3) else []
-        if door and z0 != FOOT:  # pairs of narrow windows, one alone beside the tower
-            narrow = [q + d for q in (4.9, 11.9) for d in (-0.85, 0.85)] + [s + 5.35]
-            holes = [(q - 0.6, q + 0.6, foot, head) for q in narrow]
+            windows.row(w, z0, z1, holes if b == (6.9, 39.3) else [], (), (4, 1), False)
+            continue
+        if door:  # two double windows, one alone beside the tower
+            holes = [(q - half, q + half, foot, head) for q in (4.9, 11.4)]
+            one = [(s + 4.75, s + 5.95, foot, head)]
             front = [(s - 1.9, s + 1.9, DOOR + 0.02, 43.4)] if z0 == DOOR else []
-            if z0 == UPPER:  # three wider ones over the portal
-                holes += [(s + d - 0.85, s + d + 0.85, foot, head) for d in (-2.3, 0.0, 2.3)]
-                holes.sort()
-            windows.row(w, z0, z1, holes, front, (2, 4), True)
-            for a1, b1, _, h in holes:
-                w.slab(a1 - 0.12, b1 + 0.12, h, h + 0.24, 0.03, "lintel")
-                if b1 - a1 > 1.5:
-                    w.flat((a1 + b1) / 2 - 0.05, (a1 + b1) / 2 + 0.05, foot, h, "sash", -0.09)
+            if z0 == UPPER:  # three wide ones over the portal
+                holes += [(s + d - 0.95, s + d + 0.95, foot, head) for d in (-2.3, 0.0, 2.3)]
+            windows.row(w, z0, z1, [*holes, *one], front, (4, 3), False)
+            pairs(w, holes)
+            for a1, b1, *_ in front:  # the panes beside the doors are framed in green
+                for p, q in ((a1, a1 + 0.93), (b1 - 0.93, b1)):
+                    windows.frame(w, p, q, DOOR + 0.04, 43.4, -0.15, 0.11, 1, 3, "sash")
             continue
-        front = []
-        if z0 == FOOT:
-            windows.row(w, z0, z1, holes, front, (4, 1), False)
-            continue
-        windows.row(w, z0, z1, holes, front, (6, 4), i not in GABLES)
-        pairs(w, holes)
-        if i in GABLES:
-            framed(w, holes[0][0], holes[1][1], foot, head)
-            w.flat(holes[0][1], holes[1][0], foot, head, "stone", 0.05)
+        windows.row(w, z0, z1, holes, (), (2 if tower else 4, 3), False)
+        if not tower:
+            pairs(w, holes)
+        if i in GABLES and z0 == UPPER:
+            framed(w, middles[0] - half, middles[1] + half, (LOWER, HIGH))
+    line = lambda p, q: w.slab(p, q, UPPER - 0.1, UPPER + 0.1, 0.04, "stone")  # noqa: E731
+    mid = w.len / 2
     if door:  # the band stops at the portal
-        w.slab(0, s - 3.65, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
-        w.slab(s + 3.65, w.len, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
-    else:
-        w.slab(0, w.len, UPPER - 0.14, UPPER + 0.14, 0.05, "stone")
-    if tower and w.len > 3:  # stone from the foot to the cornice on both sides of its windows
-        for side in (-1, 1):
-            q = w.len / 2 + side * 1.75
-            w.slab(q - 0.25, q + 0.25, DOOR - 0.35, DECK - 0.05, 0.06, "stone")
-            w.slab(q - 0.25, q + 0.25, DECK + 0.2, CORNICE - 0.4, 0.06, "stone")
-        for z in (43.9, 48.1):
-            w.slab(w.len / 2 - 1.5, w.len / 2 + 1.5, z, z + 0.45, 0.04, "lintel")
+        line(0, s - 3.65)
+        line(s + 3.65, w.len)
+    elif i in GABLES:
+        line(0, middles[0] - half - 0.4)
+        line(middles[1] + half + 0.4, w.len)
+    elif tower and w.len > 3:  # one strip of stone from the foot to the cap round its windows
+        for p, q in ((0, mid - SLIM - 0.45), (mid + SLIM + 0.45, w.len)):
+            line(p, q)
+        for k in (-1, 1):
+            q = mid + k * (SLIM + 0.225)
+            w.slab(q - 0.225, q + 0.225, DOOR - 0.35, CORNICE - 0.1, 0.06, "stone")
+        for z0, z1 in ((DOOR - 0.35, LOWER[0]), (LOWER[1], HIGH[0]), (HIGH[1], CROWN[0]),
+                       (CROWN[1], CORNICE - 0.1)):  # fmt: skip
+            w.slab(mid - SLIM, mid + SLIM, z0, z1, 0.05, "stone")
         w.slab(0, w.len, FOOT, DOOR - 0.35, 0.05, "stone")
+    else:
+        line(0, w.len)
     w.flat(0, w.len, DOOR - 0.35, DOOR - 0.1, "stone", 0.02)
     if not tower:
-        bar(m, at(*a), at(*b), 0.22, DECK - 0.3, RIM, STONE, 0.1)
+        w.flat(0, w.len, DECK + 0.1, RIM, "wall")
+        back = Wall(m, at(*b), at(*a), LOOK)
+        back.flat(0, w.len, DECK, RIM, "wall", -0.3)
+        parts = [(0, w.len)]
+        if i in GABLES:
+            parts = [(0, mid - HALF - 0.45), (mid + HALF + 0.45, w.len)]
+        for p, q in parts:  # one thin pale line at the eave
+            if q - p > 0.05:
+                w.slab(p, q, RIM - 0.14, RIM + 0.03, 0.09, "stone", back=-0.34)
 
 
 def slopes(m):
@@ -221,7 +244,25 @@ def slopes(m):
         face(m, [(*a, DECK), (*b, DECK), (*c, RIDGE), (*d, RIDGE)], ROOF)
         face(m, [(*c, DECK), (*d, DECK), (*d, RIDGE), (*c, RIDGE)], ROOF)
     for e0, e1, n0, n1, top in MACHINES:
-        solid(m, e0, e1, n0, n1, DECK, top, UNIT)
+        machine(m, e0, e1, n0, n1, top)
+
+
+def machine(m, e0, e1, n0, n1, top):
+    """A long cream unit on a frame with red-orange braces, fans in its top at the north end."""
+    solid(m, e0, e1, n0, n1, DECK + 0.45, top, CREAM, True)
+    f, count = SimpleNamespace(m=m, at=at), max(2, round((n1 - n0) / 2.4))
+    for e, out in ((e0, -0.06), (e1, 0.06)):
+        for k in range(count + 1):
+            n = n0 + 0.08 + (n1 - n0 - 0.16) * k / count
+            m.box(at(e + out, n), E, (0.05, 0.05), DECK, top - 0.15, BRACE)
+            if k < count:
+                up = (DECK + 0.1, top - 0.3)[:: 1 if k % 2 else -1]
+                rod(f, (e + out, n, up[0]), (e + out, n + (n1 - n0 - 0.16) / count, up[1]), 0.04,
+                    BRACE)  # fmt: skip
+    for a in (0.28, 0.72):
+        for n in (n1 - 0.9, n1 - 2.1, n1 - 3.3):
+            c = at(e0 + (e1 - e0) * a, n)
+            m.prism(garden.ring_of(c, 0.42), top, top + 0.12, FAN)
 
 
 def gable(m, foot, way, long):
@@ -247,53 +288,59 @@ def gable(m, foot, way, long):
 
 
 def dormer(m):
-    """The round dormer over the street door."""
-    e, n = DORMER
-    arch = [(n + WIDE * math.cos(math.pi * (1 - k / 10)), 51.1 + math.sin(math.pi * k / 10))
-            for k in range(11)]  # fmt: skip
+    """The low wide dormer on the eave over the street door: a flat arch of glass with a thin dark
+    edge, five fields of panes."""
+    (e, n), sill, crown = DORMER, RIM + 0.02, 52.1
+    rise = crown - sill - 0.25
+    r = (WIDE**2 + rise**2) / (2 * rise)
+    head = lambda t: crown - r + math.sqrt(max(0.0, r * r - t * t))  # noqa: E731
     back = lambda z: OUT[1] - (z - DECK) * (OUT[1] - IN[1]) / (RIDGE - DECK)  # noqa: E731
-    for (a, z), (b, y) in zip(arch, arch[1:], strict=False):
-        face(m, [(e, a, DECK), (e, b, DECK), (e, b, y), (e, a, z)], BRICK)
-        face(m, [(e, a, z), (e, b, y), (back(y), b, y), (back(z), a, z)], ROOF)
-        p, q = (n + (a - n) * 0.88, n + (b - n) * 0.88)
-        face(m, [(e + 0.03, p, 49.8), (e + 0.03, q, 49.8), (e + 0.03, q, y - 0.3),
-                 (e + 0.03, p, z - 0.3)], GLASS)  # fmt: skip
-        face(m, [(e + 0.05, p, z - 0.38), (e + 0.05, q, y - 0.38), (e + 0.05, q, y - 0.28),
-                 (e + 0.05, p, z - 0.28)], GREEN)  # fmt: skip
-    top = lambda t: 50.8 + math.sqrt(max(0.0, 1 - (t / (WIDE * 0.88)) ** 2))  # noqa: E731
-    for k in range(15):  # the bars between its small panes
-        t = WIDE * 0.88 * (k / 7 - 1)
-        t = max(-WIDE * 0.88 + 0.03, min(WIDE * 0.88 - 0.03, t))
-        half = 0.05 if k in (5, 9) else 0.022
-        p, q, x, y = n + t - half, n + t + half, e + 0.05, top(t)
-        face(m, [(x, p, 49.8), (x, q, 49.8), (x, q, y), (x, p, y)], GREEN)
-    for z in (49.82, 50.3, 50.78, 51.26):
-        long = WIDE * 0.88 * math.sqrt(max(0.0, 1 - max(0.0, z - 50.8) ** 2))
-        face(m, [(e + 0.05, n - long, z), (e + 0.05, n + long, z), (e + 0.05, n + long, z + 0.045),
-                 (e + 0.05, n - long, z + 0.045)], GREEN)  # fmt: skip
-    for s, z in (arch[0], arch[-1]):
-        f = [(e, s, DECK), (e, s, z), (back(z), s, z), (back(DECK), s, DECK)]
-        face(m, f if s < n else f[::-1], BRICK)
+    steps = [WIDE * (k / 8 - 1) for k in range(17)]
+    for a, b in zip(steps, steps[1:], strict=False):
+        z, y, p, q = head(a), head(b), n + a, n + b
+        face(m, [(e, p, DECK), (e, q, DECK), (e, q, sill), (e, p, sill)], GREEN)
+        face(m, [(e, p, sill), (e, q, sill), (e, q, y), (e, p, z)], BLUE)
+        face(m, [(e + 0.03, p, z - 0.12), (e + 0.03, q, y - 0.12), (e + 0.03, q, y),
+                 (e + 0.03, p, z)], LEAF)  # fmt: skip
+        face(m, [(e + 0.03, p, z), (e + 0.03, q, y), (back(y), q, y), (back(z), p, z)], ROOF)
+    for k in range(1, 15):  # the bars between the panes, every third one thick
+        t = WIDE * (k / 7.5 - 1)
+        half = 0.05 if k % 3 == 0 else 0.018
+        p, q, x, y = n + t - half, n + t + half, e + 0.025, head(abs(t) + half)
+        face(m, [(x, p, sill), (x, q, sill), (x, q, y), (x, p, y)], GREEN)
+    for z in (sill, sill + 0.75, sill + 1.5):
+        long = math.sqrt(max(0.0, r * r - (z + 0.05 - crown + r) ** 2))
+        long = min(long, WIDE)
+        face(m, [(e + 0.025, n - long, z), (e + 0.025, n + long, z),
+                 (e + 0.025, n + long, z + 0.045), (e + 0.025, n - long, z + 0.045)],
+             GREEN)  # fmt: skip
+    for s in (-WIDE, WIDE):
+        z = head(s)
+        f = [(e, n + s, DECK), (e, n + s, z), (back(z), n + s, z), (back(DECK), n + s, DECK)]
+        face(m, f if s < 0 else f[::-1], ROOF)
 
 
 def tower(m):
+    """The tower's top storey and its light metal cap: a flared foot, steep sides, a flat top."""
     ring = flat(*TOWER)
-    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+    for i, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
         w = Wall(m, at(*a), at(*b), LOOK)
-        hole = (w.len / 2 - 1.6, w.len / 2 + 1.6, 49.9, 52.75)
-        windows.row(w, DECK, CORNICE, [hole], (), (6, 5), True)
-        w.slab(0, w.len, DECK - 0.05, DECK + 0.2, 0.05, "stone")
-        bar(m, at(*a), at(*b), 0.25, CORNICE - 0.4, CORNICE + 0.03, STONE, 0.12)
-    face(m, [(*p, CORNICE - 0.35) for p in ring], BLACK)
-    (e, n), low, high = SPIRE, 2.2, 0.75
-    foot = flat(e - low, e + low, n - low, n + low)
-    top = flat(e - high, e + high, n - high, n + high)
-    for k in range(4):
-        face(m, [(*foot[k], CORNICE - 0.35), (*foot[k - 3], CORNICE - 0.35), (*top[k - 3], 59.3),
-                 (*top[k], 59.3)], ROOF)  # fmt: skip
-    with m.inferred():
-        solid(m, e - 0.6, e + 0.6, n - 0.6, n + 0.6, 59.2, 60.45, UNIT)
-    solid(m, e - 0.95, e + 0.95, n - 0.9, n + 0.9, 60.4, 60.75, ROOF, True)
+        mid = w.len / 2
+        windows.row(w, DECK, CORNICE, [(mid - SLIM, mid + SLIM, *CROWN)], (), (2, 4), False)
+        if i in (0, 3):  # the sides that begin over the roof
+            for k in (-1, 1):
+                q = mid + k * (SLIM + 0.225)
+                w.slab(q - 0.225, q + 0.225, DECK, CORNICE - 0.1, 0.06, "stone")
+        w.slab(0, w.len, CORNICE - 0.1, CORNICE + 0.03, 0.08, "stone")
+    (e, n), foot = SPIRE, CORNICE + 0.03
+    face(m, [(*p, foot) for p in flat(e - 3.12, e + 3.12, n - 3.12, n + 3.12)[::-1]], ROOF)
+    lines = ((3.12, foot), (3.12, foot + 0.1), (2.55, foot + 0.35), (2.12, foot + 0.9),
+             (1.8, foot + 1.8), (0.72, 60.6))  # fmt: skip
+    for (p, z), (q, y) in zip(lines, lines[1:], strict=False):
+        low, top = (flat(e - h, e + h, n - h, n + h) for h in (p, q))
+        for k in range(4):
+            face(m, [(*low[k], z), (*low[k - 3], z), (*top[k - 3], y), (*top[k], y)], ROOF)
+    solid(m, e - 0.78, e + 0.78, n - 0.78, n + 0.78, 60.6, 60.75, ROOF, True)
 
 
 def entrance(m, z):
@@ -314,13 +361,14 @@ def entrance(m, z):
         face(m, [(front + 0.03, a, x), (front + 0.03, b, y), (front + 0.03, b, y + 0.12),
                  (front + 0.03, a, x + 0.12)], TRIM)  # fmt: skip
     solid(m, 22.7, 23.9, 22.7, 30.1, 45.5, 45.62, STONE, True)
-    for n in (n0 + 0.1, n1 - 0.1):  # rails beside the steps
+    mid = (n0 + n1) / 2
+    for n in (n0 + 0.1, mid - 0.55, mid + 0.55, n1 - 0.1):  # light rails, a pair in the middle
         f = SimpleNamespace(m=m, at=at)
         low = z(*at(26.6, n))
         for up in (0.5, 0.95):
-            rod(f, (e1 - 0.1, n, DOOR + up), (e1 + 1.3, n, low + up), 0.025, GREEN)
+            rod(f, (e1 - 0.1, n, DOOR + up), (e1 + 1.3, n, low + up), 0.025, RAIL)
         for e, foot in ((e1 - 0.1, DOOR), (e1 + 1.3, low)):
-            m.box(at(e, n), E, (0.03, 0.03), foot - 0.2, foot + 1.08, GREEN)
+            m.box(at(e, n), E, (0.03, 0.03), foot - 0.2, foot + 1.08, RAIL)
     solid(m, e0, e1, n0, n1, FOOT, DOOR, STEP)
     low = z(*at(26.6, (n0 + n1) / 2))
     count = 6
@@ -341,8 +389,8 @@ def entrance(m, z):
             count = max(1, round(math.dist(a, b) / 1.4))
             for k in range(count + 1):
                 p = at(a[0] + (b[0] - a[0]) * k / count, a[1] + (b[1] - a[1]) * k / count)
-                m.box(p, E, (0.03, 0.03), top - 0.1, top + 1.0, STEEL)
-            bar(m, at(*a), at(*b), 0.03, top + 0.98, top + 1.04, STEEL)
+                m.box(p, E, (0.03, 0.03), top - 0.1, top + 1.0, RAIL)
+            bar(m, at(*a), at(*b), 0.03, top + 0.98, top + 1.04, RAIL)
 
 
 def build(m, p):
@@ -356,10 +404,33 @@ def build(m, p):
     entrance(m, p.z)
 
 
+# e, n, height, crown, kind: small red-leaved trees on the south lawn, broad ones to Liberty Street
+RED_TREES = [(29.4, 1.5, 4.8, 1.7), (30.6, 8.4, 5.2, 1.9), (29.2, 15.6, 4.6, 1.7)]
+BROAD = [(0.5, 44.2, 13.5, 5.4, "PinOak"), (7.0, 45.2, 14.5, 5.8, "LondonPlane"),
+         (13.6, 44.6, 13.0, 5.2, "SugarMaple"), (20.0, 45.4, 14.0, 5.6, "PinOak"),
+         (26.6, 43.8, 12.5, 5.2, "LondonPlane")]  # fmt: skip
+MULCH = [(-1.0, 41.4), (21.0, 41.4), (27.8, 42.0), (28.4, 45.6), (20.0, 47.0), (-1.0, 46.6)]
+
+
 def surround(m, p):
-    """Young trees along Oakland Avenue, and benches on the side to Liberty Street."""
-    p.d["trees"] += [(*at(35.2, n), 6.5, 2.2, k % 4) for k, n in enumerate((2.0, 11.0, 20.0, 35.5))]
+    """The lawns: red-leaved trees and grasses on the south side of the steps, a bed of bark with
+    broad trees and two wooden benches along Liberty Street."""
+    kinds = p.d["kinds"]
+    ours = Polygon([at(*q) for q in flat(-3.0, 37.5, 39.5, 49.0)])
+    ours |= Polygon([at(*q) for q in flat(24.0, 37.5, -4.0, 40.0)])
+    p.d["trees"] = [t for t in p.d["trees"] if not ours.contains(Point(t[:2]))]
+    for e, n, high, r, kind in [*((*q, "RedMaple") for q in RED_TREES), *BROAD]:
+        if kind in kinds:
+            p.d["trees"].append([*at(e, n), high, r, kinds.index(kind)])
+            if getattr(p, "props", None):
+                p.props.hold(*at(e, n), 0.45)
     board(m, p.z)
-    for e in (8.4, 13.4):
-        a, b = at(e - 0.9, 42.2), at(e + 0.9, 42.2)
-        garden.bench(m, a, b, p.z(*a), garden.IRON, 1)
+    with m.inferred():
+        garden.bed(m, [at(*q) for q in MULCH], p.z)
+        for e, n in ((26.0, 21.6), (27.3, 21.9), (28.7, 21.6), (26.2, 19.4)):
+            c = at(e, n)
+            garden.grass(m, c, p.z(*c), 0.6, 0.85, *BLADES, 26)
+        garden.hedge(m, at(26.0, 9.0), at(26.0, 18.4), p.z, 0.8, 0.6)
+    for e in (8.4, 14.4):
+        a, b = at(e - 0.9, 42.3), at(e + 0.9, 42.3)
+        garden.bench(m, a, b, p.z(*a), WOOD, 1)

@@ -11,8 +11,9 @@ stones of the memorial trees, the slab and the benches stand, and all their size
 import math
 
 import esplanade
+import garden
 from forms import turned
-from openings import bar
+from openings import Face, bar
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -36,19 +37,17 @@ WALKS = [  # width, line
     (1.3, [(24.9, 27.3), (72.0, 22.7)]),
     (1.6, [(17.6, -90.0), (27.2, -74.0), (42.0, -42.4), (46.2, -34.0), (56.6, -14.4), (62.2, -3.4),
            (68.8, 10.0)]),
-    # the church: beside Broad Street, beside its drive, across its lawn
+    # the church: beside Broad Street, beside its drive, the walks east of it
     (1.3, [(41.6, 183.0), (42.8, 206.0), (44.6, 228.0), (46.5, 248.0), (48.6, 266.0), (50.2, 280.0),
            (51.8, 298.0)]),
     (1.4, [(43.0, 179.2), (97.0, 174.9)]),
     (1.8, [(72.3, 251.5), (72.3, 281.0)]),
     (1.6, [(72.3, 280.5), (72.5, 283.0), (71.6, 286.0), (71.5, 291.0), (72.6, 294.0)]),
-    (1.2, [(43.6, 216.4), (52.4, 218.4), (66.0, 223.4), (79.0, 227.8), (90.6, 231.2),
-           (95.2, 241.0)]),
-    (1.4, [(78.7, 226.8), (70.8, 216.0), (45.4, 184.4)]),
     (1.7, [(101.0, 254.0), (101.8, 279.0)]),
 ]  # fmt: skip
 CORNERS = [
-    [(11.2, -86.0), (14.2, -86.0), (20.4, -87.6), (17.0, -97.0), (22.4, -102.6), (22.0, -105.4),
+    [(11.2, -83.0), (15.0, -82.5), (21.6, -81.6), (23.9, -83.2), (21.6, -91.0), (21.2, -97.0),
+     (22.4, -102.6), (22.0, -105.4),
      (17.0, -105.6), (12.0, -101.0)],  # the corner of Broad and Liberty Streets
     [(64.4, 5.2), (71.0, 5.2), (71.4, 13.0), (68.6, 13.0)],
     [(68.0, 43.0), (74.8, 43.6), (74.0, 37.6), (71.6, 38.4)],
@@ -65,12 +64,18 @@ ISLAND = [(6.4, -119.0), (7.6, -118.0), (9.0, -118.4), (10.2, -125.0), (13.0, -1
 OLD_ISLAND = box(4.0, -160.5, 21.5, -131.5)  # where the map has it
 SOLDIERS = (12.3, -148.6)
 POLE = (37.0, -88.0)
+WAR = (28.6, 12.8)  # the war monument
+SPRUCE = (52.0, 33.0)
 
 STONE = ("", "stone_b5b1a8", "#b5b1a8")
 BRONZE = ("metal", "trim_6b5136", "#6b5136")
 GREENED = ("metal", "trim_6f8f7e", "#6f8f7e")
 SLAB = ("", "stone_33383a", "#33383a")
 PLATE = ("metal", "trim_4a3a28", "#4a3a28")
+IRON = ("metal", "trim_1f2123", "#1f2123")
+METER = ("metal", "trim_8d9296", "#8d9296")
+RED = ("", "trim_b8323a", "#b8323a")
+GRANITE = ("concrete", "stone_c4c2bb", "#c4c2bb")
 PAINT = ("", "trim_f1eee6", "#f1eee6")
 CAP = ("concrete", "trim_77736c", "#77736c")
 ROCKS = ["#8b8478", "#8d6f68", "#9b978d", "#7b6a64", "#93897a"]
@@ -96,7 +101,7 @@ def ribbon(wide, line, r=5.0):
 
 def forecourt():
     """The church's concrete forecourt: a round before the tower, a walk along the front, two walks
-    to the east, the stub of the old way south."""
+    to the east, the broad straight walk south to Beach Street."""
     round_ = Point(85.6, 255.0).buffer(10.9, 24).intersection(box(70, 240, 97, 253.8))
     parts = [round_, box(71.4, 250.8, 99.0, 252.9), box(83.2, 238.9, 86.4, 247.0),
              ribbon(2.0, [(91.0, 247.6), (95.0, 244.4), (101.8, 238.8)]),
@@ -105,11 +110,13 @@ def forecourt():
              ribbon(1.6, [(97.0, 249.0), (99.0, 251.6), (101.0, 255.4)], 2.0),
              Polygon([(95.0, 245.6), (99.6, 246.0), (99.0, 252.0), (95.0, 252.6)]),
              box(72.0, 278.6, 79.0, 280.6), Point(101.2, 280.2).buffer(2.3, 12)]  # fmt: skip
-    old = ribbon(2.9, [(84.8, 239.2), (84.8, 228.6)])
+    south = [ribbon(3.0, [(84.8, 239.4), (84.8, 175.6)]),
+             Polygon([(81.0, 175.9), (88.6, 175.3), (86.3, 180.6), (83.3, 180.6)]),
+             Polygon([(83.3, 236.0), (86.3, 236.0), (87.6, 240.6), (82.0, 240.6)])]  # fmt: skip
     whole = unary_union(parts).buffer(0.7).buffer(-0.7)
     rings = [h for g in getattr(whole, "geoms", [whole]) for h in g.interiors]
     small = [Polygon(h) for h in rings if Polygon(h).area < 4]
-    return unary_union([whole, old, *small])
+    return unary_union([whole, *south, *small])
 
 
 def arc(c, r, a0, a1, wide):
@@ -123,7 +130,38 @@ def walks():
     corner = arc((43.4, 160.4), 7.0, 180, 92, 1.9)  # Broad Street and Belleville Avenue
     north = ribbon(1.5, [(43.0, 167.4), (80.0, 164.6), (84.0, 163.4)], 3.0)
     lines = [ribbon(*w) for w in WALKS]
-    return unary_union([corner, north, *lines, *[Polygon(c) for c in CORNERS], forecourt()])
+    pads = [Polygon(pad(*b)) for b in BENCHES if b[0] < 2]
+    return unary_union([corner, north, *lines, *pads, *[Polygon(c) for c in CORNERS], forecourt()])
+
+
+def seat(i, share, side):
+    """The middle of a bench beside walk `i` and the way along it; it looks at the walk."""
+    wide, line = WALKS[i]
+    g = LineString(line)
+    a, b = (g.interpolate(share + e, normalized=True) for e in (-0.002, 0.002))
+    d = a.distance(b)
+    u = ((b.x - a.x) / d * side, (b.y - a.y) / d * side)
+    off = wide / 2 + 0.55
+    return (a.x - u[1] * off, a.y + u[0] * off), u
+
+
+def pad(i, share, side):
+    """The concrete under a bench that looks at Broad Street."""
+    (x, y), u = seat(i, share, side)
+    return [(x + u[0] * s - u[1] * t, y + u[1] * s + u[0] * t)
+            for s, t in ((-1.15, -0.8), (1.15, -0.8), (1.15, 0.5), (-1.15, 0.5))]  # fmt: skip
+
+
+def grown(trees):
+    """The trees of the green: few old ones with broad crowns, open lawn between them, a spruce in
+    the middle. A tree less than 9 m from a higher one is not drawn (UNVERIFIED which)."""
+    ring, keep, rest = Polygon(GREEN), [], []
+    for t in sorted(trees, key=lambda t: -t[2]):
+        if not ring.contains(Point(t[0], t[1])):
+            rest.append(t)
+        elif t[2] > 7 and all(math.dist(t[:2], k[:2]) > 9 for k in [*keep, [*SPRUCE], [*WAR]]):
+            keep.append([t[0], t[1], max(t[2], 13.0), max(4.6, min(8.5, t[2] * 0.36)), *t[4:]])
+    return rest + keep
 
 
 def redraw(p, d):
@@ -140,7 +178,7 @@ def redraw(p, d):
     d["lawn"] = unary_union([d["lawn"], area.difference(paved.union(drive)), island])
     hard = paved.union(drive)
     rows = []
-    for t in p.d["trees"]:
+    for t in grown(p.d["trees"]):
         q = Point(t[0], t[1])
         if hard.buffer(0.5).contains(q):
             near = hard.buffer(0.8).boundary
@@ -148,6 +186,10 @@ def redraw(p, d):
         if not OLD_ISLAND.contains(q):  # the island has one tree, at its north end
             rows.append([round(q.x, 2), round(q.y, 2), *t[2:]])
     rows.append([8.8, -128.0, 5.2, 2.6, 0])
+    if "NorwaySpruce" not in p.d["kinds"]:
+        p.d["kinds"].append("NorwaySpruce")
+    rows.append([*SPRUCE, 11.0, 3.4, p.d["kinds"].index("NorwaySpruce")])
+    rows.append([33.6, -92.0, 4.6, 1.9, 0])  # the small trimmed one at the pole
     p.d["trees"] = rows
     return d
 
@@ -242,7 +284,8 @@ def flagpole(m, p, at=POLE, top=13.4, size=1.0):
     2001 at its foot."""
     x, y = at
     z = p.z(x, y)
-    turned(m, at, [(0.75, z - 0.1), (0.75, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
+    foot = 0.3 if at == POLE else 0.75
+    turned(m, at, [(foot, z - 0.1), (foot, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
                      (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + top), (0.0, z + top)],
            PAINT, 14)  # fmt: skip
     turned(m, at, [(0.0, z + top), (0.13, z + top + 0.15), (0.0, z + top + 0.3)],
@@ -265,7 +308,13 @@ def flagpole(m, p, at=POLE, top=13.4, size=1.0):
             m.poly(quad[::-1], mat)
     if at != POLE:
         return
-    c = (x - 0.75, y - 0.95)
+    ring = [(x + 1.7 * math.cos(math.pi * k / 10), y + 1.7 * math.sin(math.pi * k / 10))
+            for k in range(20)]  # fmt: skip
+    garden.bed(m, ring, p.z, 0.1)
+    spots = [(x + r * math.cos(2.4 * k), y + r * math.sin(2.4 * k))
+             for k, r in enumerate([0.5 + 0.024 * j for j in range(46)])]  # fmt: skip
+    garden.flowers(m, spots, p.z, [garden.BODY, PAINT, garden.BODY, RED], 0.17)
+    c = (x - 1.1, y - 1.4)
     m.box(c, (0.79, -0.62), (0.52, 0.11), z - 0.1, z + 0.72, ("", "stone_a9a9a6", "#a9a9a6"))
 
 
@@ -296,8 +345,10 @@ STONES = [
     (55.0, 77.0),
     (62.0, 40.0),
 ]  # fmt: skip  a memorial tree near each
-BENCHES = [(2, 0.3, 1), (5, 0.25, 1), (5, 0.5, -1), (5, 0.78, 1), (7, 0.12, 1), (7, 0.3, -1),
-           (7, 0.48, 1), (7, 0.66, -1), (7, 0.84, 1), (6, 0.3, 1), (6, 0.72, -1)]  # fmt: skip
+BENCHES = [(0, 0.17, 1), (0, 0.29, 1), (0, 0.42, 1), (0, 0.55, 1), (0, 0.77, 1), (0, 0.9, 1),
+           (1, 0.12, 1), (2, 0.3, 1), (5, 0.25, 1), (5, 0.5, -1), (5, 0.78, 1),
+           (7, 0.12, 1), (7, 0.3, -1), (7, 0.48, 1), (7, 0.66, -1), (7, 0.84, 1),
+           (6, 0.3, 1), (6, 0.72, -1)]  # fmt: skip
 
 
 def build(m, p):
@@ -317,11 +368,82 @@ def build(m, p):
             boulder(m, p, at, (0.95, 0.7, 0.42), a + math.pi / 2, rock, i + 1)
             foot = (at[0] + 0.43 * math.cos(a), at[1] + 0.43 * math.sin(a))
             plaque(m, p, foot, a, 0.36, 0.26, 0.1, 0.16, GREENED if i % 2 else PLATE)
-        for i, share, side in BENCHES:
-            wide, line = WALKS[i]
-            g = LineString(line)
-            a, b = (g.interpolate(share + e, normalized=True) for e in (-0.002, 0.002))
-            d = a.distance(b)
-            u = ((b.x - a.x) / d * side, (b.y - a.y) / d * side)
-            off = wide / 2 + 0.55
-            esplanade.bench(m, p, (a.x - u[1] * off, a.y + u[0] * off), u)
+        for b in BENCHES:
+            esplanade.bench(m, p, *seat(*b))
+        war(m, p)
+        bollards(m, p)
+        meters(m, p)
+        for x, y in ((14.6, -88.4), (19.0, -99.6)):
+            if p.props.put("planter_town", x, y, 0, 0.7):
+                z = p.z(x, y) + 0.5
+                spots = [(x + 0.3 * math.cos(1.05 * k), y + 0.3 * math.sin(1.05 * k))
+                         for k in range(6)]  # fmt: skip
+                garden.flowers(m, spots, lambda *_, z=z: z, [PAINT], 0.16)
+        p.props.put("newsbox", 13.2, -93.6, math.pi, 0.5)
+
+
+def war(m, p):
+    """The war monument: a slab of light granite on two steps, a man with one arm up cut in it, that
+    looks at Broad Street between two clipped blocks of hedge."""
+    c, u, z = WAR, (0.09, 0.996), p.z(*WAR)  # u runs north along it, it looks west
+    m.box(c, u, (1.6, 0.95), z - 0.2, z + 0.18, GRANITE, True)
+    m.box(c, u, (1.25, 0.65), z + 0.18, z + 0.36, GRANITE, True)
+    m.box(c, u, (0.85, 0.26), z + 0.36, z + 2.95, GRANITE)
+    side = (-u[1], u[0])
+    a, b = ((c[0] + side[0] * 0.26 + u[0] * k, c[1] + side[1] * 0.26 + u[1] * k)
+            for k in (0.85, -0.85))  # fmt: skip
+    w = Face(m, a, b, {"wall": GRANITE, "deep": ("", "stone_a5a39c", "#a5a39c")})
+    g = z + 0.62
+    limb = lambda r, *q: LineString([(0.85 + s, g + h) for s, h in q]).buffer(r, 4)  # noqa: E731
+    man = unary_union([Point(0.85, g + 1.62).buffer(0.115, 6),
+                       limb(0.17, (0, 1.32), (0, 0.9)), limb(0.06, (0, 1.6), (0, 1.35)),
+                       limb(0.085, (-0.06, 0.85), (-0.13, 0.06)),
+                       limb(0.085, (0.06, 0.85), (0.15, 0.06)),
+                       limb(0.055, (0.15, 1.38), (0.32, 1.7), (0.3, 2.05)),
+                       limb(0.055, (-0.16, 1.38), (-0.27, 1.08), (-0.24, 0.8))])  # fmt: skip
+    w.raised(Polygon([(0.2, g - 0.02), (1.5, g - 0.02), (1.5, g + 2.2), (0.2, g + 2.2)])
+             .difference(man.buffer(0.03)), "deep", 0.012)  # fmt: skip
+    w.raised(man, "wall", 0.07)
+    for k in (-1, 1):
+        e = [(c[0] + u[0] * k * s, c[1] + u[1] * k * s) for s in (2.0, 4.6)]
+        garden.hedge(m, *e, p.z, 1.7, 1.75)
+    p.props.hold(*c, 4.5)
+
+
+def bollards(m, p):
+    """Black iron posts with ball tops along the side toward Park Place."""
+    wide, line = WALKS[3]
+    g = LineString(line)
+    k = g.project(Point(70.2, 0.0))
+    while k < g.length - 8:
+        a, b = g.interpolate(k), g.interpolate(k + 0.5)
+        k += 2.5
+        d = a.distance(b)
+        off = wide / 2 + 0.3
+        q = (a.x + (b.y - a.y) / d * off, a.y - (b.x - a.x) / d * off)  # on the lawn's side
+        z = p.z(*q)
+        turned(m, q, [(0.1, z - 0.1), (0.1, z + 0.12), (0.06, z + 0.16), (0.055, z + 0.82),
+                      (0.08, z + 0.85), (0.05, z + 0.88), (0.085, z + 0.96), (0.0, z + 1.05)],
+               IRON, 8)  # fmt: skip
+
+
+def meters(m, p):
+    """Single parking meters on dark posts along the curb of Broad Street."""
+    road = p.shape("road")
+    edge, white = road.boundary, p.shape("white")
+    for i in (0, 1):
+        g = LineString(WALKS[i][1])
+        for k in range(int(g.length // 6.6)):
+            a = g.interpolate(3 + 6.6 * k)
+            c = edge.interpolate(edge.project(a))
+            d = c.distance(a)
+            if not 0.6 < d < 4 or c.x > a.x or abs(a.y + 66) < 9 or white.distance(c) < 5:
+                continue
+            q = (c.x + (a.x - c.x) / d * 0.45, c.y + (a.y - c.y) / d * 0.45)
+            if not p.props.clear(*q, 0.3):
+                continue
+            p.props.hold(*q, 0.35)
+            z = p.z(*q)
+            turned(m, q, [(0.035, z - 0.1), (0.035, z + 1.05)], IRON, 6)
+            turned(m, q, [(0.04, z + 1.05), (0.085, z + 1.12), (0.09, z + 1.3), (0.06, z + 1.4),
+                          (0.0, z + 1.44)], METER, 8)  # fmt: skip

@@ -46,8 +46,9 @@ STUCCO = ("plaster", "wall_dcdad2", "#dcdad2")
 STAIN = ("plaster", "wall_bdbab0", "#bdbab0")  # the base's foot
 SOLDIER = material("brick", "#8c5f4c")  # the courses of upright bricks
 TILE = material("brick", "#5a403a")  # the dark tiles over the doors
-SLATE = ("shingle", "roof_4c4e45", "#4c4e45")  # the joints between the slates
-SLATES = [("shingle", f"roof_{c}", f"#{c}") for c in ("979a8b", "8a8d7d", "8a6a50", "786a80")]
+SLATE = ("shingle", "roof_6b6660", "#6b6660")  # the joints between the slates
+SLATES = [("shingle", f"roof_{c}", f"#{c}") for c in ("aba79c", "9d988c", "946e54", "86767e")]
+CAP = ("shingle", "roof_8d8c86", "#8d8c86")  # over the hips
 FLAT = ("shingle", "roof_8a8d8a", "#8a8d8a")
 STRIP = ("shingle", "roof_4f524e", "#4f524e")  # the dark strip along a ridge
 SAGE = ("plaster", "trim_f6efdc", "#f6efdc")  # the dormers' wood, cream
@@ -178,25 +179,48 @@ def dormer(w, s, eave, top):
     w.slab(s - half - 0.03, s + half + 0.03, z0 - 0.06, z0, 0.05, "sage", back=lean(z0))
 
 
+def cut(ring, inside):
+    """The part of a face [(s, z)] where inside(s, z) is not negative."""
+    out = []
+    for p, q in zip(ring, ring[1:] + ring[:1], strict=True):
+        a, b = inside(*p), inside(*q)
+        if a >= 0:
+            out.append(p)
+        if a * b < 0:
+            out.append(tuple(p[i] + (q[i] - p[i]) * a / (a - b) for i in (0, 1)))
+    return out
+
+
+def hips(w, eave, top, ends):
+    """A narrow cap of slate over each edge where two slopes meet at an outer corner."""
+    for e, foot, way in ((ends[0], 0.0, 1), (ends[1], w.len, -1)):
+        if e <= 0:
+            continue
+        ring = []
+        for z, lean in ((eave + 0.1, 0.0), (top, -INSET)):
+            s = foot + way * (-lean - 0.05)
+            ring += [w.at(s, z, lean + 0.05), w.at(s + way * 0.13, z, lean + 0.05)][
+                :: 1 if z < top else -1
+            ]
+        w.m.poly(ring[::way], CAP)
+
+
 def slates(w, eave, top, ends, dormers):
     """Slates with pointed and rounded ends on the mansard, single ones of them brown or purple."""
     wide, rise = 0.42, 0.3
     e0, e1 = ends
     tall = top - eave - 0.1
     count = math.ceil(tall / rise)
+    hip = lambda e, z, out: e * (z - eave - 0.1) / tall - math.copysign(out, e)  # noqa: E731
     for j in range(count):
         head = top - 0.02 - j * rise
         foot = max(head - 0.46, eave + 0.12)
         lean = lambda z, j=j: -INSET * (z - eave - 0.1) / tall + 0.022 + 0.0015 * j  # noqa: E731
-        for k in range(-1, math.ceil(w.len / wide) + 1):
+        out = 0.022 + 0.0015 * j
+        for k in range(-3, math.ceil(w.len / wide) + 3):
             s = (k + 0.5 * (j % 2)) * wide
-            left, right = e0 * (foot - eave) / tall, w.len - e1 * (foot - eave) / tall
-            if e0 < 0:
-                left = 0.0
-            if e1 < 0:
-                right = w.len
             mid = s + wide / 2
-            if s < left or s + wide > right or any(abs(mid - q) < 0.45 for q in dormers):
+            if any(abs(mid - q) < 0.45 for q in dormers):
                 continue
             if j % 2:
                 ends_ = [(0.0, 0.2), (0.5, 0.0), (1.0, 0.2)]
@@ -204,6 +228,11 @@ def slates(w, eave, top, ends, dormers):
                 ends_ = [(0.0, 0.16), (0.28, 0.0), (0.72, 0.0), (1.0, 0.16)]
             pts = [(s + 0.01 + (wide - 0.02) * x, foot + y) for x, y in ends_]
             pts += [(s + wide - 0.01, head), (s + 0.01, head)]
+            # cut where the next slope begins
+            pts = cut(pts, lambda x, z, out=out: x - (hip(e0, z, out) if e0 else 0.0))
+            pts = cut(pts, lambda x, z, out=out: w.len - (hip(e1, z, out) if e1 else 0.0) - x)
+            if len(pts) < 3:
+                continue
             dice = (k * 37 + j * 101 + k * k * j) % 43
             mat = 2 if dice in (3, 17) else 3 if dice == 29 else dice % 2
             w.m.poly([w.at(x, z, lean(z)) for x, z in pts], SLATES[mat])
@@ -256,6 +285,7 @@ def side(f, a, b, eave, top, columns, base, portals=(), pipes=(), ends=(0.0, 0.0
         s for s in sorted([*columns, *(q for q, *_ in portals)]) if e0 + 0.5 < s < w.len - e1 - 0.5
     ]
     slates(w, eave, top, ends, dormers)
+    hips(w, eave, top, ends)
     for s in dormers:
         dormer(w, s, eave, top)
 
@@ -372,6 +402,7 @@ C_WALL_BED = flat(27.65, 29.8, 0.2, 21.9)
 C_ROUND = (120.6, -134.9)  # the round bed of bark under the tree at the north-west corner
 C_FENCE = (14.1, 20.4, -1.7, 0.05)  # the white fence round the condensers at the south end
 FIR = ("wood", "trim_33482e", "#33482e")
+LEAVES = [("grass", f"SW_foliage_ground_{c}_bf", f"#{c}") for c in ("4f6b38", "5f7a3e")]
 C_EAVE, C_TOP = 47.8, 50.2
 C_END = [(q, C_EAVE + z, 1.02, 1.2) for q in (0.0,) for z in (-4.8, -2.1, 0.45)]
 C_SPEC = {
@@ -486,6 +517,28 @@ def condensers(f, ground):
         condenser(f, e, -0.8, 0.5, z - 0.1, 1.2)
 
 
+def ground_plants(m, f, ground):
+    """The strip of low leafy plants along Liberty Street, loose and of uneven height."""
+    garden.bed(m, [f.at(*p) for p in flat(-0.1, 27.5, 22.15, 23.5)], ground)
+    for k in range(46):
+        for j in range(3):
+            i = 3 * k + j
+            e = 0.25 + 0.595 * k + 0.2 * math.sin(i * 2.7)
+            n = 22.45 + 0.38 * j + 0.1 * math.sin(i * 1.9)
+            r, high = 0.42 + 0.09 * math.sin(i * 3.3), 0.36 + 0.13 * math.sin(i * 2.1)
+            c, z = f.at(e, n), ground(*f.at(e, n))
+            foot, brow = (
+                [(c[0] + q * r * math.cos(t), c[1] + q * r * math.sin(t), z + h)
+                 for t in (math.pi / 3 * a + i + turn for a in range(6))]
+                for q, h, turn in ((1.0, 0.02, 0.0), (0.72, high * 0.75, 0.4))
+            )  # fmt: skip
+            leaf = LEAVES[i * 5 % 7 // 4]
+            for a in range(6):
+                b = (a + 1) % 6
+                m.poly([foot[a], foot[b], brow[b], brow[a]], leaf)
+                m.poly([brow[a], brow[b], (*c, z + high)], leaf)
+
+
 def court(m, ground):
     """The bushes, benches, table and bin of Clee Hall's court."""
     f = clee(m)
@@ -499,7 +552,7 @@ def court(m, ground):
         garden.cypress(m, f.at(*spot), z(*spot) - 0.1, 0.5, 5.2, FIR, 10, 12)
     for e, n, r, high in C_SHRUBS:
         garden.bush(m, f.at(e, n), z(e, n), r, high)
-    garden.hedge(m, f.at(0.0, 22.75), f.at(27.4, 22.75), ground, 1.1, 0.42)
+    ground_plants(m, f, ground)
     garden.bed(m, list(Point(C_ROUND).buffer(2.0, 6).exterior.coords)[:-1], ground)
     for a, b in C_BENCHES:
         garden.bench(m, f.at(*a), f.at(*b), z(*a), garden.RED)

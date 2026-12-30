@@ -208,50 +208,34 @@
  },
  "s-418_440": {
   "src": [
-   "Glen Ridge nomination 1978-80",
-   "seen in the street, October 2026",
-   "aerial 2020"
+   "Glen Ridge nomination 1978-80"
   ],
   "unverified": [
-   "windows.left",
-   "windows.back"
+   "door",
+   "parts",
+   "trim",
+   "wall",
+   "windows"
   ],
   "wall": [
    "brick",
-   "#cbb086"
+   "#c39d6a"
   ],
-  "trim": "#3b3937",
+  "trim": "#d8cfbb",
+  "door": "#3b2d24",
   "front": "se",
   "base": [
    "brick",
-   "#cbb086"
+   "#c39d6a"
   ],
   "parts": [
    [
     0.5,
-    5,
-    1,
-    11,
-    "flat",
-    7.1,
-    0
-   ],
-   [
-    5,
     19,
     0,
     13.5,
     "flat",
-    4.6,
-    0
-   ],
-   [
-    0,
-    5,
-    11,
-    13.5,
-    "flat",
-    4.6,
+    4.7,
     0
    ]
   ],
@@ -262,22 +246,40 @@
    }
   ],
   "windows": {
-   "front": [],
-   "left": [],
-   "right": [],
-   "back": {
+   "front": {
     "1": [
+     [
+      0.1,
+      "pair"
+     ],
+     [
+      0.3,
+      "pair"
+     ],
      [
       0.5,
       "double",
       {
-       "light": 0.4
+       "light": 0.7
       }
+     ],
+     [
+      0.7,
+      "pair"
+     ],
+     [
+      0.9,
+      "pair"
      ]
     ]
+   },
+   "left": {
+    "1": 4
+   },
+   "right": {
+    "1": 4
    }
-  },
-  "roof": "#3f464d"
+  }
  },
  "s-430_459": {
   "src": [
