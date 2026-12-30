@@ -589,7 +589,17 @@
   ]
  },
  "s-39_542": {
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.8,
+    "wide": 6.0,
+    "back": 0.6,
+    "high": 1.6,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
   "front": "e",
   "parts": [
    [
@@ -597,9 +607,9 @@
     30.5,
     1.0,
     10.3,
-    "ridge_x",
-    6.1,
-    0.6
+    "gambrel_x",
+    5.6,
+    0.75
    ],
    [
     18.5,
@@ -663,7 +673,7 @@
   "trim": "#f6f5f0",
   "roof": "#8b9590",
   "shutters": "#33493d",
-  "door": "#3c2b24",
+  "door": "#efeee9",
   "panes": [
    1,
    1,
@@ -675,48 +685,42 @@
    "front": {
     "1": [
      [
-      0.089,
+      0.1,
+      "sash"
+     ],
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.41,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.246,
+      0.64,
       "sash",
       {
        "shutters": true
       }
      ],
      [
-      0.38,
+      0.775,
       "sash",
       {
        "shutters": true
       }
      ],
      [
-      0.629,
+      0.905,
       "door",
       {
        "light": 0.4,
        "w": 1.0,
        "h": 2.0,
        "head": "none"
-      }
-     ],
-     [
-      0.774,
-      "sash",
-      {
-       "shutters": true
-      }
-     ],
-     [
-      0.899,
-      "sash",
-      {
-       "shutters": true
       }
      ]
     ],
@@ -767,11 +771,18 @@
     "attic": [
      [
       0.232,
-      "sash"
+      "pair",
+      {
+       "w": 1.3
+      }
      ],
      [
       0.756,
-      "pair"
+      "arch",
+      {
+       "w": 0.8,
+       "h": 1.1
+      }
      ]
     ]
    },
@@ -926,7 +937,6 @@
   ],
   "unverified": [
    "base",
-   "door",
    "parts",
    "roof",
    "trim",

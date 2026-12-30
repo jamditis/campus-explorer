@@ -375,13 +375,25 @@
       }
      ],
      [
-      0.892,
+      0.42,
+      "sash"
+     ],
+     [
+      0.66,
       "sash"
      ]
     ],
     "2": [
      [
       0.142,
+      "sash"
+     ],
+     [
+      0.38,
+      "sash"
+     ],
+     [
+      0.62,
       "sash"
      ]
     ],
@@ -397,19 +409,6 @@
     ]
    }
   },
-  "bays": [
-   {
-    "side": "front",
-    "at": 0.506,
-    "wide": 2.7,
-    "deep": 0.8,
-    "floors": [
-     1,
-     2
-    ],
-    "roof": "hip"
-   }
-  ],
   "porches": [
    {
     "kind": "open",
@@ -422,10 +421,10 @@
   ],
   "unverified": [
    "base",
-   "bays",
    "panes",
    "porches",
    "returns",
+   "roof",
    "trim",
    "windows"
   ],
@@ -816,13 +815,7 @@
   ],
   "storeys": 2,
   "frame": "#24262a",
-  "chimneys": [
-   [
-    4.9,
-    0.85,
-    10.7
-   ]
-  ],
+  "chimneys": [],
   "pents": [
    {
     "side": "front",
@@ -934,6 +927,7 @@
    "panes",
    "porches",
    "returns",
+   "roof",
    "trim",
    "windows"
   ],
@@ -1179,7 +1173,7 @@
     "side": "front",
     "at": 0.5,
     "wide": 6.0,
-    "back": 0.45,
+    "back": 0.85,
     "high": 1.75,
     "roof": "shed",
     "windows": 2
@@ -1228,8 +1222,8 @@
    {
     "side": "front",
     "at": 0.5,
-    "up": 1.5,
-    "cols": 6,
+    "up": 0.1,
+    "cols": 5,
     "rows": 1
    }
   ]
@@ -1332,6 +1326,7 @@
    "base_high",
    "garage",
    "panes",
+   "roof",
    "trim",
    "windows"
   ],
@@ -1426,7 +1421,7 @@
   "shutters": "#2d2f32",
   "base": [
    "concrete",
-   "#e3e1da"
+   "#f6f5f1"
   ],
   "pents": [
    {
