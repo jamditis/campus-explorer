@@ -1,10 +1,14 @@
-"""The brick apartment house on Broad Street with what its look (looks/0_3.json) cannot say: the
+"""Two flat buildings. The brick apartment house on Broad Street with what its look (looks/0_3.json) cannot say: the
 white chimneys, the round vent and the stair head on its flat roof, and the entry.
 
 The roof: seen over the north wall in the photograph of 25 September 2021 that the look names; the
 places from the marks on the aerial of 2020. The entry's transom, sidelights and metal scrollwork:
 the NJDEP survey names them; the white arch over it was seen in the street in October 2026.
-UNVERIFIED: their sizes, the pattern, the objects' depth, how flat the arch is."""
+UNVERIFIED: their sizes, the pattern, the objects' depth, how flat the arch is.
+
+The long cream block behind it (INSTITUTE, looks/0_2.json): at both doors a half-round portico on
+four slim columns, with steps up from both sides behind solid walls, as seen in the street in
+October 2026. UNVERIFIED: their sizes."""
 
 import math
 from pathlib import Path
@@ -15,7 +19,9 @@ import sides
 from facade import Wall
 from shapely.geometry import LineString, Polygon
 
-ID = "1316392823"
+ID, INSTITUTE = "1316392823", "1316392824"
+CREAM, STEP, RAIL = (looks.paint("#ece6d6"), looks.paint("#aaa69c", "concrete"),
+                     looks.paint("#2b2d2e", "metal"))  # fmt: skip
 WHITE, CAP = looks.paint("#e4e3de"), looks.paint("#7d7e7c", "metal")
 # x, y, half its length and width, metres over the parapet
 STACKS = [(60.6, 491.0, 0.4, 0.4, 1.4), (58.6, 491.3, 0.5, 0.5, 1.9), (59.0, 499.4, 0.3, 0.3, 1.2)]
@@ -24,17 +30,33 @@ HEAD = (57.0, 498.0)  # the stair's, with a sloping roof
 
 
 def build(m, p):
-    b = next(q for q in p.d["buildings"] if q["id"] == ID)
-    known = looks.table(Path(__file__).parent.parent)[ID]
+    b, known, look = block(m, p, INSTITUTE)
+    a, c = b["body"][0][0][:2]  # the front, from its left end
+    w = Wall(m, a, c, look["mats"] | {"cream": CREAM, "step": STEP, "rail": RAIL})
+    with m.inferred():
+        for at in (0.25, 0.75):
+            portico(w, w.len * at, b["low"], b["low"] + known["levels"][1])
+    b, known, look = block(m, p, ID)
+    house(m, p, b, known, look)
+
+
+def block(m, p, key):
+    """The kit's building from its look: (its row in the plan, the table's look, the whole look)."""
+    b = next(q for q in p.d["buildings"] if q["id"] == key)
+    known = looks.table(Path(__file__).parent.parent)[key]
     look, ground = looks.of(b, known), Polygon(b["body"][0][0])
     near = [
         (Polygon(q["body"][0][0]).buffer(0), q["body"][0][1] or q["low"] + 7.0)
         for q in p.d["buildings"]
-        if q["id"] != ID
+        if q["id"] != key
     ]
     near = [q for q in near if q[0].distance(ground) < 2]
     far = ground.distance(LineString(p.own.ROUTE))
     town.block(m, p, b, known, look, near, p.shape("road"), 2 if far < p.own.NEAR else 1)
+    return b, known, look
+
+
+def house(m, p, b, known, look):
     ring = b["body"][0][0]
     a, c = ring[10], ring[11]  # the front, from its left end
     d = math.dist(a, c)
@@ -53,6 +75,63 @@ def build(m, p):
             b["low"] + known["levels"][1],
             mid,
         )
+        lampposts(m, a, u, mid, b["low"], p.z)
+
+
+def lampposts(m, a, u, mid, low, ground):
+    """A white post with a round lamp at each side of the lowest step."""
+    white, glow = looks.paint("#eeeeea", "metal"), looks.paint("#f4efdc", "plaster")
+    for way in (-1, 1):
+        s, out = mid + way * 1.75, 2.7
+        c = (a[0] + u[0] * s + u[1] * out, a[1] + u[1] * s - u[0] * out)
+        z = ground(*c)
+        for r, z0, z1, mat in ((0.11, -0.2, 0.25, white), (0.045, 0.25, 2.05, white),
+                               (0.1, 2.05, 2.12, white), (0.15, 2.12, 2.42, glow),
+                               (0.08, 2.42, 2.5, white)):  # fmt: skip
+            m.prism([(c[0] + r * math.cos(math.tau * k / 8), c[1] + r * math.sin(math.tau * k / 8))
+                     for k in range(8)], z + z0, z + z1, mat, bottom=True)  # fmt: skip
+
+
+def portico(w, s, low, floor):
+    """A half-round roof on four slim columns over the landing before a door; along the wall a
+    flight of steps from each side, a solid wall before each, a dark rail on it."""
+    half, deep, head, n = 1.6, 1.7, floor + 2.75, 14
+    turn = [math.pi * k / n for k in range(n + 1)]
+    arc = lambda r: [w.at(s + r * math.cos(t), 0, r * math.sin(t))[:2] for t in turn]  # noqa: E731
+    ring = lambda r: arc(r)[::-1]  # noqa: E731
+    m, cream, step = w.m, w.mats["cream"], w.mats["step"]
+    for r, z0, z1 in ((half, head, head + 0.3), (half + 0.12, head + 0.3, head + 0.42)):
+        m.prism(ccw(ring(r)), z0, z1, cream, bottom=True)
+    for t in (0.2, 1.15, math.pi - 1.15, math.pi - 0.2):
+        c = w.at(s + 1.45 * math.cos(t), 0, 1.45 * math.sin(t))
+        for r, z0, z1 in ((0.13, floor, floor + 0.12), (0.085, floor + 0.12, head - 0.12),
+                          (0.13, head - 0.12, head)):  # fmt: skip
+            m.prism([(c[0] + r * math.cos(math.tau * k / 10), c[1] + r * math.sin(math.tau * k / 10))
+                     for k in range(10)], z0, z1, cream)  # fmt: skip
+    w.slab(s - half, s + half, low - 0.4, floor, deep, "step")
+    w.slab(s - half, s + half, low - 0.4, floor + 0.02, deep + 0.12, "cream", back=deep)
+    count = 6
+    rise, tread = (floor - low) / count, 0.32
+    for way in (-1, 1):
+        for k in range(1, count):
+            a, b = sorted(s + way * (half + tread * j) for j in (k - 1, k))
+            w.slab(a, b, low - 0.4, floor - rise * k, 1.35, "step")
+            w.slab(a, b, low - 0.4, floor - rise * k + 0.28, 1.5, "cream", back=1.35)
+        far = s + way * (half + tread * (count - 1))
+        for q, z in ((s + way * half, floor), (far, low + rise)):
+            a, b = q - 0.025, q + 0.025
+            w.slab(a, b, z, z + 0.95, 1.45, "rail", back=1.4)
+        a, b = s + way * half, far
+        bar = [(a, floor + 0.9), (b, low + rise + 0.9), (b, low + rise + 0.96), (a, floor + 0.96)]
+        for q in (1.4, 1.45):
+            face = [w.at(x, z, q) for x, z in bar]
+            m.poly(face, RAIL)
+            m.poly(face[::-1], RAIL)
+
+
+def ccw(ring):
+    area = sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(ring, ring[1:] + ring[:1], strict=True))
+    return ring if area > 0 else ring[::-1]
 
 
 def roof(m, u, z, top):

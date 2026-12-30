@@ -6,7 +6,7 @@
    "#a59c8d"
   ],
   "trim": "#f1eee6",
-  "door": "#2f4035",
+  "door": "#28302c",
   "parts": [
    [
     6.8,
@@ -56,9 +56,9 @@
   ],
   "chimneys": [
    [
-    14.75,
-    15.4,
-    10.9
+    14.7,
+    15.6,
+    11.0
    ],
    [
     11.5,
@@ -76,6 +76,17 @@
   "storeys": 2,
   "porches": [
    {
+    "kind": "open",
+    "at": 0.27,
+    "wide": 5.9,
+    "deep": 1.5,
+    "roof": "shed",
+    "posts": "box",
+    "colors": {
+     "trim": "#ece5d2"
+    }
+   },
+   {
     "kind": "stoop",
     "at": 0.55,
     "hood": true,
@@ -85,9 +96,23 @@
     "colors": {
      "steps": [
       "concrete",
-      "#c9c4b8"
+      "#a3a29d"
      ],
-     "roof": "#efece3"
+     "roof": "#ece5d2"
+    }
+   },
+   {
+    "kind": "stoop",
+    "side": "right",
+    "at": 0.15,
+    "hood": true,
+    "roof": "hip",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8c4a3d"
+     ],
+     "roof": "#3c3d40"
     }
    }
   ],
@@ -106,7 +131,7 @@
       0.55,
       "door",
       {
-       "light": 0.55
+       "light": 0.75
       }
      ],
      [
@@ -166,8 +191,30 @@
     "attic": []
    },
    "right": {
-    "1": 4,
-    "2": 4
+    "1": [
+     [
+      0.15,
+      "door",
+      {
+       "light": 0.6,
+       "color": "#eceae4"
+      }
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ]
    },
    "back": {
     "1": [
@@ -192,9 +239,22 @@
     "floors": [
      2
     ],
-    "shape": "square",
+    "shape": "canted",
     "roof": "flat",
     "windows": "pair"
+   },
+   {
+    "side": "right",
+    "at": 0.75,
+    "wide": 2.4,
+    "deep": 0.8,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "square",
+    "roof": "flat",
+    "windows": "sash"
    }
   ],
   "src": [
@@ -207,28 +267,33 @@
   "roof": "#4d4e51",
   "shutters": "#6f675e",
   "unverified": [
-   "door",
-   "base",
    "chimneys",
    "windows.left",
-   "windows.right",
    "windows.back"
+  ],
+  "base": [
+   "fieldstone",
+   "#8f877b"
   ]
  },
  "1075610647": {
   "front": "e",
   "wall": [
-   "shingles",
-   "#8c5048"
+   "siding",
+   "#b0a391"
   ],
   "walls": {
    "front.1": [
     "brick",
     "#93493c"
+   ],
+   "gable": [
+    "shingles",
+    "#7d3a35"
    ]
   },
   "trim": "#efece3",
-  "door": "#6a2f2b",
+  "door": "#6b2529",
   "parts": [
    [
     6.6,
@@ -274,7 +339,8 @@
       "brick",
       "#8c4a3d"
      ]
-    }
+    },
+    "flight": 1.8
    }
   ],
   "returns": true,
@@ -283,8 +349,11 @@
    "front": {
     "1": [
      [
-      0.35,
-      "ribbon"
+      0.38,
+      "flanked",
+      {
+       "w": 3.0
+      }
      ],
      [
       0.83,
@@ -332,19 +401,45 @@
    "left": {
     "1": [
      [
-      0.15,
+      0.2,
       "sash"
      ],
      [
-      0.35,
-      "pair"
-     ],
-     [
-      0.68,
+      0.5,
       "sash"
      ],
      [
-      0.86,
+      0.8,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "door",
+      {
+       "light": 0.6
+      }
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
+    "1": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.6,
       "sash"
      ]
     ],
@@ -354,32 +449,18 @@
       "sash"
      ],
      [
-      0.35,
+      0.45,
       "sash"
      ],
      [
-      0.68,
+      0.75,
       "sash"
-     ],
-     [
-      0.88,
-      "arch"
      ]
     ],
     "attic": [
      [
-      0.4,
-      "sash"
-     ]
-    ]
-   },
-   "right": {
-    "1": 4,
-    "2": 5,
-    "attic": [
-     [
-      0.55,
-      "sash"
+      0.8,
+      "small"
      ]
     ]
    },
@@ -398,8 +479,8 @@
    }
   },
   "panes": [
-   2,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -416,7 +497,7 @@
    "https://npgallery.nps.gov/GetAsset/c3ba938a-48bc-4ada-abc2-9d27c9a76277",
    "seen in the street, October 2026"
   ],
-  "shutters": "#efece3",
+  "shutters": "#6b2a2b",
   "fences": [
    {
     "kind": "picket",
@@ -428,13 +509,22 @@
    }
   ],
   "unverified": [
-   "door",
-   "base",
-   "panes",
-   "chimneys",
-   "windows.left",
-   "windows.right",
    "windows.back"
+  ],
+  "base": [
+   "brick",
+   "#93493c"
+  ],
+  "awnings": [
+   {
+    "side": "front",
+    "from": 0.72,
+    "to": 0.94,
+    "z": 3.5,
+    "deep": 0.95,
+    "high": 0.55,
+    "color": "#6e2529"
+   }
   ]
  },
  "1289161185": {

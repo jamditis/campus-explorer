@@ -4,7 +4,8 @@ houses from their looks, which have one colour for all.
 roofs' colours are from the aerial of 2020.
 
 ENTRY: its northern house has the porch and the entry that the NJDEP survey names: chamfered
-posts, a low sawn balustrade, a transom of three lights, wide pilasters. PANED: its survey
+posts, a low sawn balustrade, a transom of three lights, wide pilasters; the southern one's
+porch is closed (its look says so). PANED: its survey
 names windows of six panes over one, which the kit leaves out at this distance from the route;
 it is drawn finely. UNVERIFIED: the colours of walls and doors here, and the sizes at the
 entry."""
@@ -152,7 +153,7 @@ def build(m, p):
         if b["id"] == ENTRY:
             with m.inferred():
                 h.dress(0, 0, 15, 15)
-                for q in (q for q in h.parts if q not in h.solids):
+                for q in (q for q in h.parts if q not in h.solids and q not in h.closed):
                     porch(h, q, sawn=q.y0 > 10)
                 entry(h, max(t for t, _ in h.groups))
         if h.doorway:
