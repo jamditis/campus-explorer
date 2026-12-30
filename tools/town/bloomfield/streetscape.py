@@ -10,6 +10,7 @@ import sys
 from pathlib import Path
 
 import furniture
+import glenridge
 import mesh
 import props
 import sixcorners
@@ -242,6 +243,7 @@ def build(m, p, streets):
         ("green", lambda: green(x)),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
+        ("Glen Ridge station", lambda: glenridge.plant(p)),
         ("bus stops", s.stops),
         ("corner signs", s.corner_signs),
         ("known spots", lambda: s.known(KNOWN)),
