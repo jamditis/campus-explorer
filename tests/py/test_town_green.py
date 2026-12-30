@@ -14,6 +14,7 @@ if HAS_LIBS:
     import build
     import churchgreen
     import mesh
+    import oldlibrary
     import openings
     import own
     from shapely.geometry import Polygon
@@ -43,6 +44,20 @@ class Green(unittest.TestCase):
         ridge = c.FLOOR + 49.0 * c.FT  # sheet 5: 29'-8" to the eaves, 19'-4" to the ridge
         self.assertAlmostEqual(top_at(m, *c.at(0.02, 15)), ridge, delta=0.4)
         self.assertAlmostEqual(top_at(m, *c.at(0.2, c.MIDDLE + 0.1)), c.z(121), delta=0.6)
+
+    def test_the_library_of_1927_is_closed_and_as_high_as_the_scan(self):
+        m, c = built(oldlibrary), oldlibrary
+        self.assertEqual(seen_into(m, (42.0, 43.5, 45.0, 46.5, 48.0, 50.0, 51.5)), [])
+        self.assertAlmostEqual(top_at(m, *c.at(c.RIDGE + 0.02, 5)), 52.62, delta=0.2)
+        self.assertAlmostEqual(top_at(m, *c.at(c.EAST - 0.1, 3)), c.EAVE, delta=0.2)
+        porch = c.at(c.EAST + c.PORCH, c.MID)
+        self.assertTrue(
+            c.footprint().covers(
+                Polygon(
+                    [(porch[0] + a, porch[1] + b) for a, b in ((-0.5, 0), (-0.4, 0), (-0.4, 0.1))]
+                )
+            )
+        )
 
 
 if __name__ == "__main__":
