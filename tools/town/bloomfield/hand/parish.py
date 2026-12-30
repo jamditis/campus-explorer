@@ -303,16 +303,17 @@ def front(site, mid, p0, p1, z, top):
     lines = [[(c + q, z(5.1)), (c + q, z(7))] for q in (-0.52, 0.0, 0.52)]
     lines += [[(c - 2, z(h)), (c + 2, z(h))] for h in (5.75, 6.4)]
     lines += [[(c, z(3)), (c, z(5.1))]]
-    back.bars(tall, lines, 0.06, "brown", 0.2, 0.09)
-    back.flat(c - 1.05, c + 1.05, z(5.0), z(5.2), "brown", -0.13)
+    back.bars(tall, lines, 0.06, "iron", 0.2, 0.09)
+    back.flat(c - 1.05, c + 1.05, z(5.0), z(5.2), "iron", -0.13)
     back.surround(tall, 0.28, 0.08, "trim", z(floor))
     holes = [tall]
     for k in (-1, 1):
         s = c + k * 3.1
         door = pane(s, 0.72, z(floor), z(5.35))
         back.surround(door, 0.22, 0.08, "trim", z(floor))
-        back.flat(s - 0.7, s + 0.7, z(floor), z(5.33), "brown", -0.12)
-        back.flat(s - 0.01, s + 0.01, z(floor), z(5.33), "iron", -0.115)
+        rails = [[(s + q, z(floor)), (s + q, z(5.35))] for q in (-0.69, 0.0, 0.69)]
+        rails += [[(s - 1, z(h)), (s + 1, z(h))] for h in (floor + 0.08, 4.0, 5.1, 5.31)]
+        back.bars(door, rails, 0.07, "iron", 0.2, 0.09)  # dark glass, October 2026
         back.slab(s - 0.95, s + 0.95, z(5.95), z(7.0), 0.05, "trim")
         back.flat(s - 0.6, s + 0.6, z(6.15), z(6.8), "step", 0.055)
         holes.append(door)
@@ -434,6 +435,11 @@ def yard(site, mid):
     for k in range(9):
         s = site.len + 1.55 + 1.4 * k / 8
         m.box(site.at(s, -5.0), site.u, (0.015, 0.015), z(0.05), z(1.35), IRON)
+    with m.inferred():  # seen right of the front, October 2026; its place and height are a guess
+        at = site.at(site.len + 6.0, -3.6)
+        m.box(at, site.u, (0.3, 0.3), z(-0.4), z(0.25), STEP)
+        for half, z0, z1 in ((0.06, 0.25, 5.0), (0.045, 5.0, 9.4), (0.09, 9.4, 9.56)):
+            m.box(at, site.u, (half, half), z(z0), z(z1), WHITE)
     for h in (0.2, 1.2):
         m.box(site.at(site.len + 2.25, -5.0), site.u, (0.75, 0.02), z(h), z(h + 0.05), IRON, True)
 

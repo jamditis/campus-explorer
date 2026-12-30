@@ -1,28 +1,44 @@
-"""Four buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
+"""Six buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
 what a look cannot say: the blue chimney outside the gable of a gambrel house on Clark Street; the
 yellow shutters of a gable window, the broad chimney with its dark cap and the lattice under the
 porch of a house on Park Street; and on Bloomfield Avenue the white cornice and the cream board
 with an oval on it of the red house, and the signboard, the white pier and the pale panel of the
-garage beside it. From the street photographs of August 2018 that the looks name; the boards have
+garage beside it with its grey corner, the steel
+door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges.
+From the street photographs of August 2018 that the looks name; the boards have
 no names on them. UNVERIFIED: how far each stands out, and the shaft of the blue chimney below the
 trees that hide it."""
 
+import json
 import math
 from pathlib import Path
 
 import build as town
+import garden
 import houses
 import looks
 from shapely.geometry import Point, Polygon
 
 BLUE, YELLOW, RED, GARAGE = "s-267_30", "1289202473", "1289202477", "1289202475"
-IDS = (BLUE, YELLOW, RED, GARAGE)
+TAN, BROWN = "s-188_151", "s-296_24"
+IDS = (BLUE, YELLOW, RED, GARAGE, TAN, BROWN)
 PALE = ("metal", "trim_e9ebe6", "#e9ebe6")
+
+
+def plaza():
+    """The paved path from the pavement to the red house's right door, seen in the street, October
+    2026. UNVERIFIED: how wide it is and how it bends."""
+    rows = json.loads((Path(__file__).parents[1] / "plan.json").read_text())["buildings"]
+    b = next(q for q in rows if q["id"] == RED)
+    (x, y), (ux, uy) = b["at"], b["turn"]
+    ring = [(0.6, 1.1), (0.6, 2.7), (-9.6, 2.7), (-9.6, 1.1)]
+    return Polygon([(x + ux * a - uy * c, y + uy * a + ux * c) for a, c in ring])
 
 
 def build(m, p):
     rows, table = {b["id"]: b for b in p.d["buildings"]}, looks.table(Path(__file__).parents[1])
-    for key, draw in ((BLUE, blue), (YELLOW, yellow), (RED, red), (GARAGE, garage)):
+    for key, draw in ((BLUE, blue), (YELLOW, yellow), (RED, red), (GARAGE, garage),
+                      (TAN, tan), (BROWN, brown)):  # fmt: skip
         if key in rows:
             draw(m, p, rows[key], table[key])
 
@@ -63,20 +79,36 @@ def blue(m, p, b, known):
 
 
 def timbered(h, d):
-    """Dark timbers on the white face of a gabled dormer. Seen in the street, October 2026: half
-    timbered, white. UNVERIFIED: their number, places and colour."""
+    """White boards that spread like a fan from the foot of a dormer's gable, seen in the street,
+    October 2026. UNVERIFIED: how many, and the tone of the field behind them."""
     x0, x1, _, y1, _, top = h.dormer_row(d)
     q, wide = h.main, x1 - x0
-    w = houses.Wall(h.m, h.xy(x1, y1), h.xy(x0, y1), h.mats | {"beam": looks.paint("#4a3a30")})
+    w = houses.Wall(
+        h.m,
+        h.xy(x1, y1),
+        h.xy(x0, y1),
+        h.mats | {"beam": looks.paint("#f7f6f2"), "field": looks.paint("#b4c3ce")},
+    )
     foot, eaves = h.low + q.z(x0, y1) - 0.05, h.low + top - wide * 0.3
     peak, b = h.low + top, 0.07
     with h.m.inferred():
         for s in (0.09, wide - 0.09):
-            w.slab(s - b, s + b, foot, eaves, 0.04, "beam")
+            w.slab(s - b, s + b, foot, eaves, 0.05, "beam")
         w.slab(0.02, wide - 0.02, eaves - 0.08, eaves + 0.08, 0.045, "beam")
-        for k in (-0.22, 0.0, 0.22):
-            high = eaves + (peak - eaves) * (1 - abs(k) * 2) - 0.1
-            w.slab(wide * (0.5 + k) - b, wide * (0.5 + k) + b, eaves, high, 0.04, "beam")
+        c, rise, half = wide / 2, peak - eaves - 0.1, wide / 2 - 0.12
+        field = [
+            w.at(c - half, eaves, 0.03),
+            w.at(c + half, eaves, 0.03),
+            w.at(c, eaves + rise, 0.03),
+        ]
+        h.m.poly(field, w.mats["field"])
+        for k in range(1, 8):
+            t = math.pi * k / 8
+            far = 1 / (abs(math.cos(t)) / half + math.sin(t) / rise)  # to the slope of the gable
+            u, n = (math.cos(t), math.sin(t)), (-math.sin(t) * 0.045, math.cos(t) * 0.045)
+            e = [(c + u[0] * d + n[0] * q, eaves + 0.06 + u[1] * d + n[1] * q)
+                 for d, q in ((0.12, -1), (far, -1), (far, 1), (0.12, 1))]  # fmt: skip
+            h.m.poly([w.at(*q, 0.05) for q in e], w.mats["beam"])
 
 
 def yellow(m, p, b, known):
@@ -137,6 +169,15 @@ def red(m, p, b, known):
         "oval": looks.paint("#e2b79a")})  # fmt: skip
     z = h.low + h.base + h.storey(h.main)
     w.slab(-0.12, w.len, z - 0.2, z - 0.02, 0.16, "trim")
+    low_part, _, _ = wall(h, "front", 0.85, {})
+    low_part.slab(0, low_part.len + 0.12, z - 0.2, z - 0.02, 0.16, "trim")
+    lo, hi = h.extent[h.head]
+    for t, _ in h.groups:  # the shutters beside the doors
+        v, c, _ = wall(h, "front", (t - lo) / (hi - lo), {})
+        for e in (c - 0.98, c + 0.62):
+            v.slab(e, e + 0.36, h.low + h.base + 0.05, h.low + h.base + 2.15, 0.05, "shutter")
+    with m.inferred():  # clipped, low, between the left door and the path
+        garden.hedge(m, w.at(2.6, 0, 5.0)[:2], w.at(w.len - 1.2, 0, 5.0)[:2], p.z, 0.7, 0.7)
     a, e, z0, z1 = s - 1.7, s + 1.7, z + 0.1, z + 0.62
     w.slab(a, e, z0, z1, 0.06, "board")
     for q in (z0, z1 - 0.07):
@@ -158,17 +199,37 @@ def garage(m, p, b, known):
     nw, a, c = ring[1], ring[2], ring[3]
     w = houses.Wall(m, a, c, look["mats"] | {
         "garage": looks.paint(known["garage"], "metal"),
-        "pale": looks.paint("#c9cabf", "metal"), "white": looks.paint("#d9dcd8"),
+        "steel": looks.paint(known["door"], "metal"), "red": looks.paint("#a3323c", "metal"),
+        "grey": looks.material("brick", "#8f9390"), "wood": looks.paint("#8a7358", "wood"),
+        "white": looks.paint("#d9dcd8"),
         "board": PALE, "line": looks.paint("#8f938c", "metal"),
         "ink": looks.paint("#5d6462", "metal")})  # fmt: skip
     foot = min(p.z(*a), p.z(*c)) - 0.2
-    (_, _, _), (s0, _, more0), (s1, _, more1) = known["windows"]["front"]["1"]
+    (_, _, more), (s0, _, more0), (s1, _, more1) = known["windows"]["front"]["1"]
     s0, s1 = 16.02 * s0 - 5.405 + more0["w"] / 2, 16.02 * s1 - 5.405 - more1["w"] / 2
     w.slab(s0 + 0.03, s1 - 0.03, foot, low + 3.18, 0.05, "white")
-    w.slab(0.12, 1.2, foot, low + 2.3, 0.04, "pale")
-    for k in range(1, 9):
-        w.flat(0.12, 1.2, low + 0.26 * k, low + 0.26 * k + 0.02, "line", 0.045)
+    # the corner toward Park Street: grey painted brick, one steel door over a wooden ramp
+    w.flat(0.0, 1.38, foot, low + 3.2, "grey", 0.012)
+    w.slab(0.12, 1.22, low + 0.18, low + 2.32, 0.03, "line")
+    w.flat(0.18, 1.16, low + 0.2, low + 2.26, "steel", 0.04)
+    w.flat(1.02, 1.08, low + 1.15, low + 1.3, "ink", 0.05)
+    g0, g1 = (p.z(*w.at(0.67, 0, o)[:2]) for o in (0.6, 2.0))
+    top = [w.at(0.08, low + 0.2), w.at(0.08, low + 0.2, 0.6), w.at(1.26, low + 0.2, 0.6),
+           w.at(1.26, low + 0.2)]  # fmt: skip
+    m.poly(top, w.mats["wood"])
+    m.poly([w.at(0.08, low + 0.2, 0.6), w.at(0.08, g1 + 0.02, 2.0), w.at(1.26, g1 + 0.02, 2.0),
+            w.at(1.26, low + 0.2, 0.6)], w.mats["wood"])  # fmt: skip
+    for s, turn in ((0.08, 1), (1.26, -1)):
+        line = [w.at(s, foot), w.at(s, g0 - 0.1, 0.6), w.at(s, g1, 2.0), w.at(s, low + 0.2, 0.6),
+                w.at(s, low + 0.2)]  # fmt: skip
+        m.poly(line[::turn], w.mats["wood"])
     side = houses.Wall(m, nw, a, w.mats)  # its second bay, next to the corner
+    c0 = 16.02 * known["windows"]["front"]["1"][0][0]
+    c0, c1 = c0 - more["w"] / 2 - 0.05, c0 + more["w"] / 2 + 0.05
+    for s0, s1, z0 in ((0, c0, foot), (c0, c1, low + more["h"] + 0.05), (c1, 4.42, foot),
+                       (4.42, 6.33, low + 2.78), (6.33, side.len, foot)):  # fmt: skip
+        side.flat(s0, s1, z0, low + 3.2, "grey", 0.012)
+    yard(m, p, houses.Wall(m, ring[4], ring[0], w.mats), low, foot)
     side.flat(4.5, 6.25, foot, low + 2.7, "garage", 0.02)
     for q in (4.42, 6.25):
         side.slab(q, q + 0.08, foot, low + 2.78, 0.05, "line")
@@ -187,7 +248,7 @@ def garage(m, p, b, known):
     for (q, r), (e, f) in zip(zip(line, line[1:], strict=False),
                               zip(edge, edge[1:], strict=False), strict=True):  # fmt: skip
         m.poly([(*e, z0), (*f, z0), (*r, z1), (*q, z1)], tile)
-        m.poly([(*e, z0 - 0.14), (*f, z0 - 0.14), (*f, z0), (*e, z0)], w.mats["white"])
+        m.poly([(*e, z0 - 0.14), (*f, z0 - 0.14), (*f, z0), (*e, z0)], w.mats["red"])
         m.poly([(*q, z0 - 0.14), (*r, z0 - 0.14), (*f, z0 - 0.14), (*e, z0 - 0.14)],
                w.mats["white"])  # fmt: skip
     m.poly([(*line[-1], z0 - 0.14), (*line[-1], z1), (*edge[-1], z0), (*edge[-1], z0 - 0.14)][::-1],
@@ -197,3 +258,86 @@ def garage(m, p, b, known):
     for z, half in ((3.98, 0.7), (3.72, 1.2), (3.54, 1.1), (3.36, 1.0)):  # lines, no words
         w.flat(s - half, s + half, low + z, low + z + 0.07, "ink", 0.625)
     w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.625)
+
+
+def yard(m, p, w, low, foot):
+    """The long wall that shows from Park Street: white paint that peels, and before it an old fuel
+    pump and drums, seen in the street, October 2026; the pipes at its end from the street
+    photograph of August 2018. UNVERIFIED: the places of all of them."""
+    with m.inferred():
+        for k in range(26):
+            s, z = w.len * ((k * 0.618) % 1), low + 0.3 + 3.4 * ((k * k * 0.377) % 1)
+            r = 0.12 + 0.2 * ((k * 0.23) % 1)
+            ring = [(min(max(s + r * (1 + 0.4 * math.sin(i * 2.3 + k)) * math.cos(i * 1.047), 0),
+                         w.len), z + 0.6 * r * math.sin(i * 1.047)) for i in range(6)]  # fmt: skip
+            m.poly([w.at(*q, 0.008) for q in ring], looks.paint("#c4c3bb"))
+        for k in range(4):
+            s = w.len - 0.25 - 0.17 * k
+            w.slab(s - 0.045, s + 0.045, foot, low + 5.9, 0.12, "white", back=0.03)
+        at = w.at(w.len * 0.52, 0, 1.3)[:2]
+        z = p.z(*at)
+        m.box(at, w.u, (0.3, 0.22), z - 0.1, z + 1.35, looks.paint("#8f3a34", "metal"))
+        m.box(at, w.u, (0.24, 0.23), z + 0.85, z + 1.2, w.mats["board"])
+        m.box(at, w.u, (0.33, 0.25), z + 1.35, z + 1.42, w.mats["ink"])
+        for k, tone in enumerate(("#3c5a78", "#4a4d4e", "#7a4a36")):
+            at = w.at(w.len * 0.6 + 0.68 * k, 0, 1.0 + 0.2 * (k % 2))[:2]
+            z = p.z(*at)
+            ring = [(at[0] + 0.29 * math.cos(i * math.tau / 12),
+                     at[1] + 0.29 * math.sin(i * math.tau / 12)) for i in range(12)]  # fmt: skip
+            m.prism(ring, z - 0.1, z + 0.88, looks.paint(tone, "metal"))
+
+
+def tan(m, p, b, known):
+    """Its chain fence has its mesh and a post at the end of each piece."""
+    h, stacks = home(m, p, b, known)
+    for x, y, top in stacks:
+        h.chimney(x, y, top)
+    for q in known["fences"]:
+        if q["kind"] == "chain":
+            mesh(h, q, h.side_named(q["side"]))
+
+
+def mesh(h, spec, s):
+    """Wires both ways between the rails of a chain fence of the kit (porches.fence)."""
+    lo, hi = h.extent[s]
+    flat, sign, out = s in "sn", h.sign(s), 1 if s in "ne" else -1
+    d = h.wall_line(h.owner(s, (lo + hi) / 2, 1), s) + out * spec["out"]
+    spot = lambda t: h.xy(*((sign * t, d) if flat else (d, sign * t)))  # noqa: E731
+    a, b = (lo + (hi - lo) * spec[k] for k in ("from", "to"))
+    gate = lo + (hi - lo) * spec["gate"] if "gate" in spec else None
+    runs = [(a, b)] if gate is None else [(a, gate - 0.7), (gate + 0.7, b)]
+    mat, high = h.solid("#8f9496", "chain"), spec["high"]
+    along = h.u if flat else h.v
+    for c, e in runs:
+        z = h.ground(*spot(e))
+        h.m.box(spot(e), along, (0.04, 0.04), z - 0.2, z + high, mat)
+        n = max(1, round((e - c) / 2.4))
+        for k in range(n):
+            q0, q1 = c + (e - c) * k / n, c + (e - c) * (k + 1) / n
+            z = h.ground(*spot((q0 + q1) / 2)) + 0.18
+            w, tall, step = houses.Wall(h.m, spot(q0), spot(q1), {}), high - 0.3, 0.14
+            for i in range(-int(tall / step), int(w.len / step) + 1):
+                s0 = i * step
+                x0, x1 = max(s0, 0.0), min(s0 + tall, w.len)
+                if x1 - x0 < 0.05:
+                    continue
+                for way in (1, -1):
+                    z0, z1 = (x0 - s0, x1 - s0) if way > 0 else (tall - x0 + s0, tall - x1 + s0)
+                    ring = [w.at(x0, z + z0 - 0.006), w.at(x1, z + z1 - 0.006),
+                            w.at(x1, z + z1 + 0.006), w.at(x0, z + z0 + 0.006)]  # fmt: skip
+                    h.m.poly(ring, mat)
+                    h.m.poly(ring[::-1], mat)
+
+
+def brown(m, p, b, known):
+    """The low hedge before its glazed porch, seen in the street, October 2026. UNVERIFIED: how
+    high it is and where it ends."""
+    h, stacks = home(m, p, b, known)
+    for x, y, top in stacks:
+        h.chimney(x, y, top)
+    lo, hi = h.extent[h.head]
+    w, c, _ = wall(h, "front", (h.groups[0][0] - lo) / (hi - lo), {})
+    out = max(q.x1 for q in h.parts) - h.wall_line(h.main, "e") + 0.6  # before the porch
+    with m.inferred():
+        for e, f in ((0.2, c - 1.0), (c + 1.0, w.len - 0.2)):
+            garden.hedge(m, w.at(e, 0, out)[:2], w.at(f, 0, out)[:2], p.z, 0.6, 0.65)

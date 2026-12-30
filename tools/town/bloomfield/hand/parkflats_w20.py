@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import build as town
+import garden
 import houses
 import looks
 import sides
@@ -122,17 +123,27 @@ def street(m, w, low, look):
         (36.55, 2.2, "sash"),
     ):
         box(w, s, wide, z3, z4, kind, look)  # fmt: skip
-    # two open entrances for cars at the left, brick planters before the shops (seen in the street,
-    # view of 2017); how wide they are and where each stands is a guess
+    # an open entrance for cars at the left, brick planters with small trees along the front, a
+    # bench before the shops without an awning (seen in the street, October 2026); how wide they are
+    # and where each stands is a guess
     with m.inferred():
-        for a, b in ((1.6, 5.8), (7.0, 11.2)):
-            w.flat(a, b, low - 0.1, low + 2.9, "iron", 0.02)
-            w.slab(a - 0.15, b + 0.15, low + 2.9, low + 3.15, 0.06, "trim")
+        w.flat(1.5, 6.1, low - 0.1, low + 2.9, "iron", 0.02)
+        w.slab(1.35, 6.25, low + 2.9, low + 3.15, 0.06, "trim")
         soil = looks.paint("#4d6636")
-        for a, b in ((11.8, 13.4), (19.4, 21.8), (28.6, 31.4)):
+        for a, b in ((2.4, 5.2), (6.6, 7.5), (16.9, 18.4), (25.8, 27.1), (36.2, 37.6)):
             mid = w.at((a + b) / 2, 0, 1.0)[:2]
             m.box(mid, w.u, ((b - a) / 2, 0.3), low - 0.3, low + 0.55, w.mats["wall"])
-            m.box(mid, w.u, ((b - a) / 2 - 0.12, 0.2), low + 0.5, low + 0.95, soil)
+            m.box(mid, w.u, ((b - a) / 2 - 0.12, 0.2), low + 0.5, low + 0.75, soil)
+            if a > 6:  # a small tree in each but the one before the cars' entrance
+                m.box(mid, w.u, (0.04, 0.04), low + 0.5, low + 1.7, looks.paint("#6a5847", "wood"))
+                garden.bush(m, mid, low + 1.5, 0.55, 1.3)
+        garden.bench(m, w.at(28.4, 0, 0.9)[:2], w.at(30.2, 0, 0.9)[:2], low, garden.IRON, 1)
+        sheets = [looks.paint(c) for c in ("#d8d2bf", "#b9c7cf", "#cf9f7a", "#c8cfae")]
+        for k in range(12):  # what hangs in the three shop windows, without words
+            s, z = 7.95 + 0.72 * k + 0.3 * (k // 4), low + 0.8 + 0.5 * (k * 7 % 3) / 2
+            q = [w.at(s, z, -0.09), w.at(s + 0.42, z, -0.09), w.at(s + 0.42, z + 0.6, -0.09),
+                 w.at(s, z + 0.6, -0.09)]  # fmt: skip
+            m.poly(q, sheets[k * 3 % 4])
     # its own low roof, up to the wall of the house behind
     q = [w.at(-0.3, z4, 0.35), w.at(w.len + 0.3, z4, 0.35), w.at(w.len + 0.3, z4 + 0.9, -2.2),
          w.at(-0.3, z4 + 0.9, -2.2)]  # fmt: skip

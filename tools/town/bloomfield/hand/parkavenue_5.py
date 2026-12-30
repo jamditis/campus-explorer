@@ -71,11 +71,11 @@ class Hips(houses.House):
             )
             if side == s:
                 w = houses.Wall(self.m, self.xy(*a), self.xy(*b), self.mats)
-                for k in (0.36, 0.64):
-                    z = self.low + foot[0] + 0.35
-                    houses.sides.flat_window(
-                        w, w.len * k, z, 0.75, self.low + eaves - 0.12 - z, self.look
-                    )
+                for k in (0.38, 0.62):
+                    # half as high as the face, white above and below (photographs, August 2018)
+                    tall = (eaves - foot[0]) * 0.48
+                    z = self.low + foot[0] + (eaves - foot[0]) * 0.3
+                    houses.sides.flat_window(w, w.len * k, z, 0.62, tall, self.look)
 
 
 def home(kind, m, p, b, known, road):
