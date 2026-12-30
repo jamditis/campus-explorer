@@ -824,3 +824,72 @@ def lamp_cobra_banner(s, lod):
     if lod < 2:
         for z in (z0, z1):
             rod(s, [(-0.05, 0, z), (x0, 0, z)], 0.014, ALUMINIUM, 4)
+
+
+# ---- flashing lights ----
+def beacon(s, lod, rows):
+    """One signal head with lenses on four sides, its middle at 0: red to +x and -x, yellow to +y
+    and -y. `rows`: how many lenses stand one over the other."""
+    half, high = 0.17, SECTION * rows / 2
+    amber = "#ffd75e"
+    s.box((0, 0, 0), (2 * half, 2 * half, 2 * high), "paint", YELLOW, 0.015 if lod == 0 else 0)
+    for k in range(4):
+        with s.move(turn=90 * k):
+            for i in range(rows):
+                z, lit = high - SECTION * (i + 0.5), RED if k % 2 == 0 else amber
+                if lod == 2:
+                    o = [(half + 0.02, y, z + h) for y, h in ((-0.1, -0.1), (0.1, -0.1), (0.1, 0.1),
+                                                              (-0.1, 0.1))]  # fmt: skip
+                    s.poly(o, "paint", lit)
+                    continue
+                with s.move(half - FACE, 0, 0):
+                    visor(s, z, 8 if lod == 0 else 6, lod)
+                    lens_disc(s, z, lit, 14 if lod == 0 else 8, lod)
+
+
+BEACON = (3400, 1300, 60)
+
+
+def beacon_hung(s, lod, rows, stem):
+    """The head with its middle 5.5 m over the road, on a pipe that goes up to `stem`."""
+    with s.move(0, 0, 5.5):
+        beacon(s, lod, rows)
+    foot = 5.5 + SECTION * rows / 2 - 0.02
+    rod(s, [(0, 0, foot), (0, 0, stem)], 0.024, ZINC, (8, 4, 3)[lod], False)
+
+
+@prop("beacon_head", most=BEACON, reach=320)
+def beacon_head(s, lod):
+    """A flashing light, shown lit: one lens on each side, red to +x and -x, yellow to +y and -y. As
+    at Park Avenue and State Street, seen in October 2026. UNVERIFIED: its sizes."""
+    beacon_hung(s, lod, 1, 6.62)
+
+
+@prop("beacon_head_two", most=(6400, 2400, 80), reach=320)
+def beacon_head_two(s, lod):
+    """The same with two lenses one over the other on each side, as at Park Street and State Street
+    (2018)."""
+    beacon_hung(s, lod, 2, 6.62)
+
+
+@prop("beacon_mast", most=(1500, 500, 60), solid=(-0.17, -0.17, 0.17, 0.17, 6.6), reach=420)
+def beacon_mast(s, lod):
+    """The grey aluminium pole of a flashing light, with a long curved arm to +x whose end lies 7 m
+    out and 6.6 m up, over a beacon_head. UNVERIFIED: its sizes."""
+    n = (16, 10, 5)[lod]
+    turned(s, [(0.11, 0.0), (0.09, 4.6)], ALUMINIUM, n)
+    path = [
+        (0, 0, 4.55),
+        (0.06, 0, 5.1),
+        (0.4, 0, 5.75),
+        (1.2, 0, 6.2),
+        (3.2, 0, 6.5),
+        (7.05, 0, 6.6),
+    ]
+    path = path if lod < 2 else [path[0], path[2], path[5]]
+    r = [0.09 - 0.05 * p[0] / 7 for p in path]
+    rod(s, path, r, ALUMINIUM, (12, 8, 3)[lod], (False, True))
+    if lod < 2:
+        block(s, (0, 0, 0.015), (0.36, 0.36, 0.03), shade(ALUMINIUM, 0.9), 0.012 if lod == 0 else 0)
+    if lod == 0:
+        bolts(s, 0.14, 0.03)

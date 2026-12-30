@@ -621,8 +621,13 @@ class House:
                 and self.street(*mid(p)) < self.street(*mid(main)) - 1.5)  # fmt: skip
 
     def roof(self, p):
-        for f in p.planes():
-            self.face([(x, y, p.z(x, y)) for x, y in f], "roof")
+        planes = p.planes()
+        front = None
+        if "slope" in self.look and p is self.main:  # the slope to the street in its own colour
+            middle = lambda f: self.xy(*(sum(k) / len(f) for k in zip(*f, strict=True)))  # noqa: E731
+            front = min(planes, key=lambda f: self.street(*middle(f)))
+        for f in planes:
+            self.face([(x, y, p.z(x, y)) for x, y in f], "slope" if f is front else "roof")
         for s in SIDES:  # the board at the edge, and the underside to the wall
             if not p.over[s] or (p.next[s] and p.over[s] > OVER):
                 continue

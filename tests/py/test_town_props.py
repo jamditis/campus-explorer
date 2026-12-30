@@ -183,7 +183,7 @@ class Bloomfield(unittest.TestCase):
     def test_nothing_but_cars_covers_and_paddles_stands_in_the_roadway(self):
         road = self.road.buffer(-0.1)
         props.prepare(road)
-        on = ("car_", "manhole", "hatch_storm", "sign_centre")
+        on = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
         bad = [r for r in self.rows if not r[0].startswith(on)
                and road.contains(Point(r[1], r[2]))]  # fmt: skip
         self.assertEqual(bad, [])

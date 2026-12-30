@@ -85,6 +85,20 @@ TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
 
 
+# the signs of the drivers who come to a corner, as seen in the street (props.py corner_signs)
+CORNERS = json.loads((Path(__file__).parent / "signs.json").read_text())["corners"]
+# flashing lights seen there: the middle of the crossing, the way to which it shows red (degrees
+# clockwise from north), the form, the corners with a mast (the ways to them from the middle)
+BEACONS = [
+    ((-83.3, 232.3), 102, "beacon_head", (327, 147)),  # Park Avenue and State Street
+    ((-91.7, 134.9), 91, "beacon_head_two", (315, 135)),  # Park Street and State Street
+    ((394.6, -143.4), 5, "beacon_head", ()),  # Spruce Street and Liberty Street: on a wire
+]
+# other signs seen beside the road: kind, spot, the way the driver looks who reads it
+SEEN = [
+    ("sign_school", (-67.5, 238.5), 282),  # Park Avenue at State Street
+    ("sign_hump", (-103.0, 243.5), 282),
+]
 STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 
@@ -228,6 +242,45 @@ def green(x):
     return n
 
 
+def beacons(x, m):
+    """The flashing lights over three crossings: a mast at each of two corners, its head over the
+    middle of the road; the third hangs on a wire between two poles. They are lit, they do
+    not flash."""
+    n = 0
+    for (cx, cy), red, kind, masts in BEACONS:
+        turn = math.radians(90 - red)
+        spots = [
+            (math.sin(math.radians(a)), math.cos(math.radians(a))) for a in masts or (320, 140)
+        ]
+        feet = []
+        for u in spots:
+            far = next(k / 4 for k in range(16, 80)
+                       if x.walk.union(x.lawn).contains(Point(cx + u[0] * k / 4, cy + u[1] * k / 4)
+                                                        .buffer(0.3)))  # fmt: skip
+            foot = (cx + u[0] * (far + 0.3), cy + u[1] * (far + 0.3))
+            feet.append(foot)
+            if masts:
+                x.put("beacon_mast", *foot, math.atan2(-u[1], -u[0]), 0.35, always=True)
+                x.put(kind, foot[0] - u[0] * 7, foot[1] - u[1] * 7, turn, 0.0, always=True)
+                n += 2
+            else:
+                x.put("utility_pole", *foot, math.atan2(-u[1], -u[0]), 0.35, always=True)
+        if not masts:
+            x.put(kind, cx, cy, turn, 0.0, always=True)
+            n += 1
+            top = x.p.z(cx, cy) + 6.62
+            for foot in feet:
+                a = (*foot, x.p.z(*foot) + 7.2)
+                d = math.dist(foot, (cx, cy))
+                v = ((cy - foot[1]) / d * 0.015, -(cx - foot[0]) / d * 0.015)
+                for s in (1, -1):
+                    m.poly([(a[0] + v[0] * s, a[1] + v[1] * s, a[2] - 0.015),
+                            (cx + v[0] * s, cy + v[1] * s, top - 0.015),
+                            (cx, cy, top + 0.015), (a[0], a[1], a[2] + 0.015)][::s],
+                           ("metal", "wire", "#25272a"))  # fmt: skip
+    return n
+
+
 def build(m, p, streets):
     x = p.props
     x.also(p.fronts)
@@ -243,7 +296,9 @@ def build(m, p, streets):
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
         ("bus stops", s.stops),
+        ("flashing lights", lambda: beacons(x, m)),
         ("corner signs", s.corner_signs),
+        ("signs seen", lambda: s.signs(SEEN)),
         ("known spots", lambda: s.known(KNOWN)),
         ("paddles", lambda: s.middle(PADDLES)),
         (
@@ -275,4 +330,6 @@ def build(m, p, streets):
     count["yellow curb"] = s.paint(m, ("asphalt", "painted_street", mesh.ROAD["yellow"]))
     count["crossing plates"] = s.plates(m, ("concrete", "tactile_plate", "#8a3a2c"))
     s.string(m, props.kinds()["utility_pole"]["wires"], ("metal", "wire", "#25272a"))
+    if s.lost:
+        print("signs without a spot:", s.lost)
     return count, len(x.rows)
