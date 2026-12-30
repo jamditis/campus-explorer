@@ -246,11 +246,11 @@ export async function createTrains(app, params) {
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
     if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
-    const days = guest?.trainAt ? [] : filmAt ? [{ plan, t: filmSecond(now) }]
+    const days = filmAt ? [{ plan, t: filmSecond(now) }]
       : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
     settledAt = now;
     const before = list.length;
-    list = guest?.trainAt ? [guest.trainAt(filmAt && filmSecond(now))] : days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
+    list = days.flatMap(d => trainsOn(d.plan, d.t, d.lead));
     // reduced motion: a train shows only while it stands at a platform, or where the film holds it
     if (calm && !filmAt?.held) list = list.filter(t => t.at).map(t => ({ ...t, doors: t.doors && { ...t.doors, open: 1 } }));
     setSolids(list);
@@ -272,16 +272,14 @@ export async function createTrains(app, params) {
     if (app.redraw()) owed = false;
   }
   /**
-   * Another place in the campus's scene (away.js), with its `routes` as parseTracks makes them. Newark (ride.js) has one
-   * train: `trainAt(second)` in the form of trainsOn, null: it stands, else seconds of the film since it left. Bloomfield
-   * (bloomfield.js) has a line of its own: `service`, its timetables, and `plan`, which makes a day's trains of one.
-   * visit(null): the campus again.
+   * Another place in the campus's scene (away.js), with a line of its own (bloomfield.js): `routes` as parseTracks makes them,
+   * `service`, its timetables, and `plan`, which makes a day's trains of one. visit(null): the campus again.
    */
   function visit(place) {
     for (const k of Object.keys(guest?.routes ?? {})) delete tracks.routes[k];
     if (line.beyond) { app.scene.remove(line.beyond); line.beyond.geometry.dispose(); }
-    guest = place; Object.assign(tracks.routes, guest?.routes); line = guest?.service ? { ...guest, plans: new Map(), beyond: trackBeyond(guest.routes) } : home;
-    list = guest?.trainAt ? [guest.trainAt(null)] : []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate();
+    guest = place; Object.assign(tracks.routes, guest?.routes); line = guest ? { ...guest, plans: new Map(), beyond: trackBeyond(guest.routes) } : home;
+    list = []; draw(list); setSolids(list); state.clear(); last = sleepUntil = 0; app.invalidate();
   }
   const light = () => { uniforms.trainNight.value = app.sun ? duskLevel(app.sun.elevation) : 0; };
   app.on('sun', light); light();
@@ -300,7 +298,7 @@ export async function createTrains(app, params) {
   setInterval(tell, 5000);
   // the relay is asked, unless ?live=0, while the clock is the real one and a train comes within the hour, or one came just now
   if (testMs === null && params.get('live') !== '0') followTrains({
-    wanted: () => testMs === null && !guest?.trainAt && (list.length > 0 || [live, null].some(l => (nextTrain(line.service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
+    wanted: () => testMs === null && (list.length > 0 || [live, null].some(l => (nextTrain(line.service, clock(), l)?.wait ?? Infinity) <= SOON)), // null: a cancelled train counts too
     take: json => { if (testMs === null) setLive(json); },
   });
   /** Move the view to where the trains of a station ('msu' or 'heights') are seen best. */

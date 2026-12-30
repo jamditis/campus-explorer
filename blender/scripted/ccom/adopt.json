@@ -496,6 +496,21 @@
     }
    },
    {
+    "name": "east_bay_balcony",
+    "objects": [
+     "NG east balcony glass rail",
+     "NG east balcony handrail",
+     "NP 2F east balcony walnut fascia (UNVERIFIED)"
+    ],
+    "transform": {
+     "rotate_z_deg": -13.7,
+     "about": [0.0, 0.0],
+     "translate": [18.901, -7.335, 0.0]
+    },
+    "why": "the edge of floor 2 over the lounge, at the slab's edge (building u 28.6): it stands apart from the bay's walls, which end at the east wall",
+    "unverified": "placed by inference, with the bay"
+   },
+   {
     "name": "east_bay",
     "objects": [
      "NG double-height S wall over connector",
@@ -504,16 +519,14 @@
      "NG maroon window mullion 0",
      "NG maroon window mullion 1",
      "NG maroon window transom",
-     "NG east balcony glass rail",
-     "NG east balcony handrail",
-     "NP 2F east balcony walnut fascia (UNVERIFIED)",
      "NG double-height N wall",
      "NG double-height NW jog wall"
     ],
+    "fix": "ccom_adopt_fixes:indoors_east",
     "transform": {
      "rotate_z_deg": -13.7,
      "about": [0.0, 0.0],
-     "translate": [18.901, -7.335, 0.0]
+     "translate": [18.269, -7.184, 0.0]
     },
     "clip": [
      {
@@ -543,7 +556,7 @@
      }
     ],
     "why": "the main model's double-height east bay (balcony rail and fascia, the bay's walls, the floor 2 interior window, sprinklers) stood at the end of a short hallway, building u 9.3..13.1, with a grey daylight card for its window; Joe's photos (ccom_f1_east_photo1..5_joe_20261128) put it at the east facade at the end of one long lounge, and the floor 2 sign shades the north-east block (u 29.0..31.7, v 3.9..11.9) open to below: moved 19.3 m east along the building (after T1) so the balcony edge meets the floor 2 slab's edge at u 28.6; clipped to the shell. Which wall holds the floor 2 interior window (the photo looking west shows it on the west side, right of the balcony) is UNVERIFIED",
-    "unverified": "placed by inference: moved 19.3 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess"
+    "unverified": "placed by inference: moved 18.7 m east from where the main model had it, to the bay Joe's photos and the floor 2 sign show; which wall holds the floor 2 interior window is a guess"
    },
    {
     "name": "east_bay_furniture",
@@ -568,9 +581,9 @@
     "transform": {
      "rotate_z_deg": -13.7,
      "about": [0.0, 0.0],
-     "translate": [18.512, -7.24, -0.15]
+     "translate": [17.588, -7.019, -0.15]
     },
-    "why": "the blue tub chairs along the east window (Joe's photos 1 and 5) and the bay's rug, moved with the bay (18.9 m: the chairs' backs 0.1 m off the wall); 0.15 m down onto floor 1 at 137.55",
+    "why": "the blue tub chairs along the east window (Joe's photos 1 and 5) and the bay's rug, moved with the bay (18 m: the chairs' backs 0.1 m off the wall); 0.15 m down onto floor 1 at 137.55",
     "unverified": "moved with the bay; the chairs' exact places are a guess"
    },
    {

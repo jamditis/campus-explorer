@@ -64,3 +64,6 @@ models/main.old/
 # Wrangler (tools/live-trains): local secrets and state
 .dev.vars*
 .wrangler/
+# A release on its way to Cloudflare (tools/edge/publish.sh)
+.release/
+.past/

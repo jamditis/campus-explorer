@@ -1,0 +1,24 @@
+# Cloudflare applies the rules in the order of their paths and joins a header that two of them set; "!" takes the earlier one away.
+# The page: Cloudflare else writes its analytics script into it, and the site has none (SECURITY.md)
+# no-transform also keeps Cloudflare from packing it, so the rule asks for that itself
+/
+  Cache-Control: no-transform
+  Content-Encoding: gzip
+/*
+  Cache-Control: public, max-age=60
+  X-Content-Type-Options: nosniff
+# the test address is not for search engines
+https://:worker.:account.workers.dev/*
+  X-Robots-Tag: noindex
+# the names hold a hash of what is in the file
+/models/main/tex/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/models/main/geo/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+# Cloudflare packs text on its own, but no models: half the size
+/*.glb
+  Content-Encoding: gzip
+/*.bin
+  Content-Encoding: gzip

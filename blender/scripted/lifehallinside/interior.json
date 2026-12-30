@@ -823,32 +823,32 @@
      "unverified": "the university's level 1 plan, fitted to the scanned shell (its north part is drawn 8 % too long)"
     },
     {
-     "name": "SW_LIFEHALL_window_0_UNVERIFIED",
+     "name": "SW_LIFEHALL_east_window",
      "ring": [
-      [39.496, 14.989],
-      [39.515, 14.984],
-      [40.753, 20.014],
-      [40.734, 20.018]
+      [37.906, 8.531],
+      [37.925, 8.527],
+      [40.481, 18.907],
+      [40.461, 18.911]
      ],
-     "z0": 138.15,
-     "z1": 140.9,
+     "z0": 137.5,
+     "z1": 140.8,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "the university's level 1 plan, fitted to the scanned shell (its north part is drawn 8 % too long)"
+     "evidence": "photographs of 30 December 2026 from the service lane"
     },
     {
-     "name": "SW_LIFEHALL_window_1_UNVERIFIED",
+     "name": "SW_LIFEHALL_south_window",
      "ring": [
-      [38.229, 9.842],
-      [38.248, 9.837],
-      [39.343, 14.285],
-      [39.324, 14.289]
+      [34.008, 4.537],
+      [35.727, 4.114],
+      [35.732, 4.134],
+      [34.013, 4.557]
      ],
-     "z0": 138.15,
-     "z1": 140.9,
+     "z0": 138.45,
+     "z1": 140.2,
      "kind": "glass",
      "colour": "#9fb3bd",
-     "unverified": "the university's level 1 plan, fitted to the scanned shell (its north part is drawn 8 % too long)"
+     "evidence": "photographs of 30 December 2026 from the service lane"
     }
    ],
    "rooms": [

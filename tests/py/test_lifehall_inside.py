@@ -127,7 +127,7 @@ class Inside(unittest.TestCase):
         labels = {b["label"] for b in HALLS["blocks"]}
         for k in range(11):
             for step in range(100):
-                at = xy(31.5 + step * 0.01, 12.4 + k * 0.1)
+                at = xy(30.6 + step * 0.01, 12.4 + k * 0.1)
                 here = {b[0] for b in self.bodies if b[2] < 139.5 < b[3] and geom.inside(b[1], *at)}
                 if here:
                     break

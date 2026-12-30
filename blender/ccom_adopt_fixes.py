@@ -8,13 +8,15 @@ height: no sound soffit face lies below its eave band.
 
 The newsroom was drawn for a west wall 1.9 m in front of the real one (front.json); what of it
 reached past the wall as it stands is pressed back to the wall's inner face (`indoors`). The south
-corridor's floor and ceiling were drawn for a south wall 0.4 m further out (`indoors_south`).
+corridor's floor and ceiling were drawn for a south wall 0.4 m further out (`indoors_south`), the
+walls of the east bay for an east wall 0.9 m further out (`indoors_east`).
 """
 
-# the inner faces of the west and the south wall: a point on each and the horizontal direction into
-# the building
+# the inner faces of the west, the south and the bay's east wall: a point on each and the horizontal
+# direction into the building
 WALL = ((-16.0915, 10.9041), (0.972617, -0.232415))
 SOUTH = ((-26.3066, -14.3328), (0.232415, 0.972617))
+EAST = ((31.6932, -0.5145), (-0.972617, 0.232415))
 
 # (source object name, world z after the group transform below which faces go, why)
 LOW = [
@@ -47,6 +49,10 @@ def indoors(objects, _collection):
 
 def indoors_south(objects, _collection):
     return _press(objects, SOUTH)
+
+
+def indoors_east(objects, _collection):
+    return _press(objects, EAST)
 
 
 def _press(objects, wall):

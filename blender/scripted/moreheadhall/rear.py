@@ -1,40 +1,93 @@
-"""The east side of Morehead Hall: the low hall with five arched windows, the lean-to roofs beside
-it, and the high windows between the belvederes.
+"""The east side of Morehead Hall: the low hall with five arched windows, the lean-tos beside it,
+and the high windows between the belvederes.
 
 Pure: a part is (label, [(material key, faces), ...], rods); a face is a ring of (s, u, z) that
 looks out.
 """
 
-from facade import blocks, lowroof, masonry, patchwork
+import math
+
+from facade import blocks, lowroof, patchwork
 from facade.lines import Line
 from facade.patchwork import Piece, arc, arched, around, box
 from facade.relief import merged
 
-from . import forms
+from . import forms, hall
 
 
 def outline(s, u):
     return [(s[0], u[0]), (s[1], u[0]), (s[1], u[1]), (s[0], u[1])]
 
 
-def arch_window(c, v):
-    """A round-headed window: panes in rows, and a head parted by the same upright bars."""
-    h, e, b, d = v["half"], v["edge"], v["bar"], v["deep"]
-    spring, r = v["crown"] - h, h - e
+def fan(c, h, foot, crown, v):
+    """The half round light over an arched window: panes between two hoops and spokes that start
+    from a boss. (its outline, its panes)"""
+    outer = [(c - h, foot), (c + h, foot), *arc((c, crown - h), h, 0, 180, 24)]
+    hub, step, e = (c, crown - h), 180 / v["spokes"], v["edge"]
+    panes, hoops = [], [v["boss"], v["hoop"], h - e]
+    for r0, r1 in zip(hoops, hoops[1:], strict=False):
+        r0, r1 = r0 + v["bar"] / 2, r1 - v["bar"] / 2
+        for k in range(v["spokes"]):
+            gap = math.degrees(v["bar"] / 2 / r1), math.degrees(v["bar"] / 2 / r0)
+            top = arc(hub, r1, k * step + gap[0], (k + 1) * step - gap[0], 2)
+            low = arc(hub, r0, k * step + gap[1], (k + 1) * step - gap[1], 2)
+            panes.append([*top, *low[::-1]])
+    return outer, panes
+
+
+def arch_window(c, v, sash):
+    """An arched window: a pair of double-hung sashes, the half round light over them, and the
+    raised band round the whole."""
+    h, d, more = v["half"], v["deep"], v["band"]
     hole = arched(c - h, c + h, v["foot"], v["crown"], 24)
-    panes = forms.grid(c - r, c + r, v["foot"] + e, spring - b, v["cols"], v["rows"], b)
-    head = arc((c, spring), r, 0, 90, 8), arc((c, spring), r, 90, 180, 8)
-    right = [(c + b / 2, spring), *head[0][:-1], (c + b / 2, spring + r - 0.002)]
-    left = [(c - b / 2, spring + r - 0.002), *head[1][1:], (c - b / 2, spring)]
-    glass = [*panes, right, left]
-    return hole, [*(Piece(p, d, "frame") for p in around(hole, glass)),
-                  *(Piece(p, d + 0.03, "glass") for p in glass)]  # fmt: skip
+    outer, panes = fan(c, h, v["transom"], v["crown"], v["fan"])
+    pieces = [Piece(p, d, "frame") for p in around(outer, panes)]
+    pieces += [Piece(p, d + 0.03, "glass") for p in panes]
+    pieces += [Piece(p.ring, p.d + d - 0.03, p.what)
+               for p in forms.pair(c, h, (v["foot"], v["transom"]), v["meet"], sash)]  # fmt: skip
+    band = arched(c - h - more, c + h + more, v["foot"] - 0.1, v["crown"] + more, 24)
+    return band, [*(Piece(p, -v["proud"], "wall") for p in around(band, [hole])), *pieces]
 
 
-def low_hall(v, foot):
+def quoins(line, a, turn, v):
+    """The raised stones at a corner, long and short in turn, on the wall from `a` on the way
+    `turn` goes."""
+    out, step = [], (v["z"][1] - v["z"][0]) / v["count"]
+    for k in range(v["count"]):
+        b = a + turn * v["wide"][k % 2]
+        ring = box(min(a, b), max(a, b), v["z"][0] + k * step, v["z"][0] + (k + 1) * step)
+        out += forms.plate(line, ring, v["proud"])
+    return out
+
+
+def door(line, a, z, v):
+    """A steel door in a raised surround, with a hood and a lamp over it."""
+    (a0, a1), (z0, z1), e = a, z, v["frame"]
+    wide, mid = v["surround"], (a0 + a1) / 2
+    top = z1 + v["over"]
+    ring = [(a0 - wide, z0), (a0, z0), (a0, z1), (a1, z1), (a1, z0), (a1 + wide, z0)]
+    trim = forms.plate(line, [*ring, (a1 + wide, top), (a0 - wide, top)], 0.02)
+    for out, y0, y1 in v["hood"]:
+        trim += forms.plate(line, box(a0 - wide - out, a1 + wide + out, top + y0, top + y1), out)
+    a0, a1, z1 = a0 + 0.004, a1 - 0.004, z1 - 0.004
+    leaf = forms.plate(line, box(a0 + e + 0.004, a1 - e - 0.004, z0 + 0.004, z1 - e - 0.004), 0.013)
+    ring = [(a0, z0), (a0 + e, z0), (a0 + e, z1 - e), (a1 - e, z1 - e), (a1 - e, z0), (a1, z0)]
+    leaf += forms.plate(line, [*ring, (a1, z1), (a0, z1)], 0.03)
+    lamp = forms.plate(line, box(mid - 0.15, mid + 0.15, z1 + 0.08, z1 + 0.24), 0.16)
+    pull = forms.plate(line, box(a0 + 0.12, a0 + 0.2, z0 + 0.95, z0 + 1.1), 0.07)
+    light = forms.plate(line, box(mid - 0.12, mid + 0.12, z1 - 0.75, z1 - 0.4), 0.036)
+    return {"wall": trim, "steel": leaf, "iron": [*lamp, *pull], "glass": light}
+
+
+def _span(a, v):
+    """From side to side of a door's surround: the base stops there."""
+    return a[0] - v["surround"] + 0.01, a[1] + v["surround"] - 0.01
+
+
+def low_hall(v, foot, sash):
     ring = outline(v["s"], v["u"])
     line, long, w = Line(ring[2], 180), v["s"][1] - v["s"][0], v["windows"]
-    held = [arch_window(v["s"][1] - c, w) for c in reversed(w["at"])]
+    held = [arch_window(v["s"][1] - c, w, sash) for c in reversed(w["at"])]
     pieces = [p for _, more in held for p in more]
     cuts = [0, *((a + b) / 2 for a, b in zip(w["at"], w["at"][1:], strict=False))]
     cuts = [0, *(v["s"][1] - c for c in reversed(cuts[1:])), long]
@@ -44,8 +97,22 @@ def low_hall(v, foot):
                        [0, v["inset"], v["inset"], v["inset"]], v["roof"])  # fmt: skip
     out["flat"] = [out["dark"].pop()]
     out["wall"] += out.pop("dark")
-    out["wall"] += blocks.loop(ring, [tuple(p) for p in v["coping"]])
-    out["wall"] += blocks.loop(ring, [tuple(p) for p in v["base"]])
+    out["wall"] += blocks.loop(ring, [tuple(p) for p in v["cornice"]])
+    out["deck"] = blocks.loop(ring, [tuple(p) for p in v["coping"]])
+    (s0, s1), (u0, u1), q, d = v["s"], v["u"], v["quoins"], v["doors"]
+    (n0, n1), (m0, m1) = (_span(d[k]["u"], d) for k in ("north", "south"))
+    for path in ([(s1, m1), (s1, u1), (s0, u1), (s0, n1)], [(s0, n0), (s0, u0)],
+                 [(s1, u0), (s1, m0)]):  # fmt: skip
+        out["wall"] += blocks.strip(path, [tuple(p) for p in v["base"]])
+    north, south = Line((s0, 0), 270), Line((s1, 0), 90)
+    out["wall"] += quoins(line, 0, 1, q) + quoins(line, long, -1, q)
+    out["wall"] += quoins(south, u1, -1, q) + quoins(north, -u1, 1, q)
+    for wall, a, z in (
+        (south, v["doors"]["south"]["u"], v["doors"]["south"]["z"]),
+        (north, [-u for u in reversed(v["doors"]["north"]["u"])], v["doors"]["north"]["z"]),
+    ):
+        for what, faces in door(wall, a, z, v["doors"]).items():
+            out.setdefault(what, []).extend(faces)
     return out
 
 
@@ -91,39 +158,66 @@ def shed(s, u, z, thick, tile, gutter):
     return [out, {"gutter": blocks.strip(path, [(o, z[1] + h) for o, h in gutter])}]
 
 
-def lean(v, plan):
-    """A lean-to: walls whose top follows the roof, and the roof. (the bodies, its door)"""
+def casement(a, z, n, panes, sash):
+    """A row of `n` double-hung lights in one frame: (its outline, its pieces)."""
+    e, post, meet = 0.07, 0.16, (z[0] + z[1]) / 2
+    wide = (a[1] - a[0] - 2 * e - (n - 1) * post) / n
+    spots = [a[0] + e + k * (wide + post) for k in range(n)]
+    held = [box(x, x + wide, z[0] + e, z[1] - e) for x in spots]
+    out = [Piece(r, 0.03, "frame") for r in around(box(*a, *z), held)]
+    for x in spots:
+        out += forms.double_hung((x, x + wide), (z[0] + e, z[1] - e), meet, 0.1, sash, panes)
+    return box(*a, *z), out
+
+
+def lean(v, plan, sash):
+    """A lean-to: walls whose top follows the roof, with their windows, and the roof."""
     w, foot, t = plan["lean"], plan["foot"], plan["lean"]["thick"] - 0.02
     far = v["s"][0] if v["open"] > 0 else v["s"][1]
     s0, s1 = sorted((v["wall"], far))
     (u0, u1), (z0, z1), f = w["u"], w["z"], w["face"]
     head = z0 + (z1 - z0) * (f - u0) / (u1 - u0) - t
-    ends = [[(s, u0, foot), (s, f, foot), (s, f, head), (s, u0, z0 - t)] for s in (s0, s1)]
-    walls = {"wall": forms.outward(lowroof.tube(ends))}
-    door = {}
+    front = Line((s1, f), 180)
+    n = v["window"]
+    hole, made = casement([s1 - s for s in reversed(n["s"])], n["z"], 3, n["panes"], sash)
+    made += [Piece(r, 0, "wall") for r in around(box(0, s1 - s0, foot, head), [hole])]
+    walls = patchwork.skin(front, made)
+    side = [(u0, foot), (f, foot), (f, head), (u0, z0 - t)]
+    south, held = Line((s1, 0), 90), []
+    if "end" in v:
+        clay = v["end"]["lattice"]
+        held = [casement(v["end"]["u"], v["end"]["z"], 2, v["end"]["panes"], sash),
+                hall.lattice(clay["at"], clay["z"], plan["lattice"])]  # fmt: skip
+    ends = [Piece(r, 0, "wall") for r in around(side, [ring for ring, _ in held])]
+    bodies = [walls, patchwork.skin(south, ends + [p for _, more in held for p in more])]
+    bodies.append({"wall": [
+        [(s0, f, foot), (s0, u0, foot), (s0, u0, z0 - t), (s0, f, head)],
+        [(s0, u0, foot), (s1, u0, foot), (s1, u0, z0 - t), (s0, u0, z0 - t)],
+        [(s0, u0, foot), (s0, f, foot), (s1, f, foot), (s1, u0, foot)],
+        [(s0, u0, z0 - t), (s1, u0, z0 - t), (s1, f, head), (s0, f, head)],
+    ]})  # fmt: skip
+    paths = [[(far, f), (v["wall"], f), (v["wall"], u0)]]
+    if "door" in v:
+        d0, d1 = _span(v["door"]["s"], plan["low"]["doors"])
+        paths = [[(v["wall"], u0), (v["wall"], f), (d1, f)], [(d0, f), (far, f)]]
+    for path in paths:
+        bodies.append({"wall": blocks.strip(path, [tuple(p) for p in w["base"]])})
     if "door" in v:
         d = v["door"]
-        line, (a0, a1) = Line((d["at"], f), 180), (-d["half"], d["half"])
-        leaf = [(0.16, a0 - 0.1, a1 + 0.1, d["z"][0] - 0.9, d["z"][1] + 0.1, "frame"),
-                (0.18, a0 + 0.1, a1 - 0.1, d["z"][0] + 0.9, d["z"][1] - 0.12, "glass")]  # fmt: skip
-        for out, b0, b1, y0, y1, what in leaf:
-            door[what] = masonry.block(line, (b0, b1), (-out + 0.1, 0.02), (y0, y1))
-    return [
-        walls,
-        door,
-        *shed(v["s"], (u0, u1), (z0, z1), w["thick"], plan["tile"], plan["gutter"]),
-    ]
+        bodies.append(door(front, [s1 - s for s in reversed(d["s"])], d["z"], plan["low"]["doors"]))
+        bodies.append({"box": [f for b in v["boxes"] for f in blocks.box(*b)]})
+    return [*bodies, *shed(v["s"], (u0, u1), (z0, z1), w["thick"], plan["tile"], plan["gutter"])]
 
 
 def parts(plan):
     """[(label, [(material key, faces), ...], rods), ...]"""
     v = plan["low"]
     metal = [f for s, u, z in v["machines"] for f in blocks.box(s, u, (v["roof"] - 0.05, z))]
-    leans = [body for one in plan["leans"] for body in lean(one, plan)]
+    leans = [body for one in plan["leans"] for body in lean(one, plan, plan["sash"])]
     high = high_wall(plan["high"], plan["tile"], plan["gutter"])
     return [
-        ("_low_hall", list(low_hall(v, plan["foot"]).items()), []),
+        ("_low_hall", list(low_hall(v, plan["foot"], plan["sash"]).items()), []),
         ("_high_wall", list(merged(*high).items()), []),
-        ("_lean_tos_UNVERIFIED", list(merged(*leans).items()), []),
+        ("_lean_tos", list(merged(*leans).items()), []),
         ("_machines", [("vented", metal)], []),
     ]

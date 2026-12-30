@@ -62,6 +62,15 @@ const lighten = (pg, names) => pg.evaluate(names => {
   const { app: a } = window.__campus, hide = () => a.world.group.parent.traverse(o => { if (names.includes(o.name)) o.visible = false; });
   a.look.swayUniforms.k.value = 0; a.on('tile', hide); hide(); a.invalidate();
 }, names);
+/**
+ * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
+ * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
+ */
+const drawNothing = () => {
+  const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
+  still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
+  window.__campus?.app.renderer.getContext().getExtension('WEBGL_multi_draw'); // the one that the page holds already
+};
 /** The steps after this belong to part `n`. A part that starts its own page skips the full draw, so it lightens the page here. */
 const beginPart = async n => {
   at = n;
@@ -376,7 +385,7 @@ try {
     const watch = async (stop, x, z) => { await page.click(`#trains-watch [data-stop=${stop}]`); await page.waitForFunction(([x, z]) => { const t = window.__campus.controls.target; return Math.hypot(t.x - x, t.z - z) < 15; }, [x, z]); };
     await watch('heights', -450, 286); await watch('msu', -25, -1075);
     await app(() => window.__campus.app.trains.setClock('2026-12-22T16:18:05')); // it stands for 45 s, and in software the two flights can take longer
-    await page.waitForFunction(() => document.getElementById('ride-board')?.hidden === false, null, { timeout: 60000 }).catch(() => assert.fail('the watched train does not offer the ride to Newark'));
+    await page.waitForFunction(() => document.getElementById('ride-board')?.hidden === false, null, { timeout: 60000 }).catch(() => assert.fail('the watched train does not offer the ride to Bloomfield'));
     // the relay's news (viewer/service.js readLive): six minutes late, it is still on its way, and the panel, whose line names it, says so
     await app(() => {
       const { trains } = window.__campus.app; trains.setClock('2026-12-22T16:18:05');
@@ -593,37 +602,36 @@ try {
         });
         return { hands: seen.length, at: [...new Set(seen)].sort() };
       }), { hands: 8, at: ['hour 111.5', 'minute 258.0'] }, 'the hands of the tower clocks do not show 3:43');
-      // the hidden ride (viewer/ride.js) there and back: Newark's own trees stand there and few triangles draw; then the walker is on the platform, the campus's trees stand, and nothing of Newark stays
+      // the hidden ride (viewer/ride.js) from the campus station's platform to Bloomfield, and with a train from there to the other stop: the town's own trees stand there, then the campus's again, and nothing of the town stays
       await p.waitForFunction(() => window.__campus.ride, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride did not load after the trains'));
-      const rode = await p.evaluate(async () => {
-        const { app: a, ride, trees } = window.__campus, { STOPS: { msu: l } } = await import('./viewer/ride-math.js'), { renderer: r, look } = a, own = trees.stats.trees;
-        const draw = () => { look.render(false); look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); return r.info.render.triangles; }; // two pictures: the first can draw the shadow map too
-        await ride.go('newark'); const there = { away: a.away, trees: trees.stats.trees, triangles: draw() };
-        await ride.go('msu'); const q = a.player.position; return { own, there, away: a.away, trees: trees.stats.trees, off: Math.hypot(q.x - l.x, q.y - l.y, q.z - l.z), left: !!a.scene.getObjectByName('newark') };
-      });
-      console.log(`     the ride: ${JSON.stringify(rode)}`); const { there } = rode;
-      assert.equal(there.away, 'newark'); assert.ok(there.trees > 0 && there.trees !== rode.own, 'the trees of Newark do not stand there'); assert.ok(there.triangles < 1.5e6, `${there.triangles} triangles in Newark`);
-      assert.deepEqual([rode.away, rode.left], [null, false], 'the campus is not back as it was'); assert.ok(Math.abs(rode.trees - rode.own) < 0.05 * rode.own, `${rode.trees} trees on the campus, ${rode.own} before the ride`); // the list of a square can come in between
-      assert.ok(rode.off < 0.5, `the ride home ends ${rode.off} m from its place on the platform`);
-      // a second trip without a reload, and the way home on the screen: from the wide view, by its button, to the other stop
-      await p.evaluate(async () => { await window.__campus.ride.go('newark'); await window.__campus.app.setMode('orbit'); });
-      const back = p.locator('#ride-home .ride-back'); assert.ok((await back.boundingBox()).height >= 44, 'the way back is too small for a finger');
-      await back.click(); await p.click('#ride-stops [data-stop=heights]'); await p.click('.ride-skip', { timeout: PHONE_MS }); // the scene of the train that leaves Newark
-      await p.waitForFunction(() => !window.__campus.app.away && document.getElementById('ride-film').hidden, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Newark'));
-      const stands = await p.evaluate(async () => { const { app: a } = window.__campus, { STOPS: { heights: s } } = await import('./viewer/ride-math.js'), q = a.player.position; return { mode: a.state.mode, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), shown: !document.getElementById('ride-home').hidden }; });
-      assert.ok(stands.mode === 'walk' && stands.off < 0.5 && !stands.shown, `Montclair Heights: ${JSON.stringify(stands)}`);
+      await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
+      const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
+        const { app: a, trees } = window.__campus, { STOPS } = await import('./viewer/ride-math.js'), s = STOPS[stop] ?? (await (await fetch('./viewer/bloomfield.json')).json()).platform, q = a.player.position;
+        return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.children.filter(o => /^bloomfield_/.test(o.name)).length };
+      }, stop);
+      /** Sets the trains' clock to a train that stands there, and taps `button` as soon as it shows; gives its height. */
+      const boards = async (clock, button) => {
+        await p.evaluate(t => window.__campus.app.trains.setClock(t), clock);
+        const h = await p.waitForFunction(q => { const b = document.querySelector(q), { height } = b.getBoundingClientRect(); if (!height) return null; b.click(); return height; }, button, { timeout: PHONE_MS }).catch(() => assert.fail(`phone profile: no train to board, ${button}`));
+        assert.ok(await h.jsonValue() >= 44, `${button} is too small for a finger`);
+      };
+      await p.evaluate(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
+      const own = await stands('msu'); assert.ok(own.off < 0.5, `not on the platform: ${JSON.stringify(own)}`);
+      await boards('2026-12-22T16:18:05', '#ride-board'); await p.click('.ride-skip', { timeout: PHONE_MS });
+      await p.waitForFunction(`window.__campus.app.away === 'bloomfield' && ${film}`, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: the ride does not come to Bloomfield'));
+      const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
+      assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
+      await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
+      await p.waitForFunction(`!window.__campus.app.away && ${film}`, null, { timeout: PHONE_MS }).catch(() => assert.fail('phone profile: no way back from Bloomfield'));
+      const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
+      assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
     } finally { await phone.browser.close(); }
   });
   await beginPart(4);
   await step('a computer holds the tiles near the eye and levels of the rest, and a pick far off brings the tiles there', async () => {
-    // the step asks what the page holds and looks at no picture, so the chip takes all that is sent to it and draws nothing: in software each picture of the whole campus takes seconds
-    // (every draw command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw)
-    const init = () => {
-      const P = WebGL2RenderingContext.prototype, get = P.getExtension, still = o => { for (const n in o) if (/^(multi)?draw(Range)?(Elements|Arrays)/i.test(n)) o[n] = () => {}; return o; };
-      still(P); P.getExtension = function (n) { return still(get.call(this, n)); };
-    };
-    const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init });
+    // the step asks what the page holds and looks at no picture, and in software each picture of the whole campus takes seconds
+    const own = await open(`${base}?lite=0&quality=low#v=1&m=orbit&c=-150.0,190.0,60.0&t=-60.0,132.0,-120.0`, { width: 640, height: 400, init: drawNothing });
     try {
       const p = own.page; await waitFor(p, 'ready');
       if (!await p.evaluate(() => window.__campus.app.world.squares.length)) { console.log('     this site has no detail levels, so a computer takes every tile (a checkout; CI tests the built site)'); return; }

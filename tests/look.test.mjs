@@ -174,7 +174,7 @@ test('the paint layers of the main model stay off the ground that has a plan of 
 });
 
 test('asphalt with its own paint keeps the tones it was made with', () => {
-  assert.equal(hasOwnPaint('SW_asphalt_painted_newark'), true); assert.equal(hasOwnPaint('SW_asphalt_painted_quads_p510_0'), true);
+  assert.equal(hasOwnPaint('SW_asphalt_painted_bloomfield'), true); assert.equal(hasOwnPaint('SW_asphalt_painted_quads_p510_0'), true);
   assert.equal(hasOwnPaint('freeway_asphalt'), false); assert.equal(hasOwnPaint(undefined), false);
 });
 

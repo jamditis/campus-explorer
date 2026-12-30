@@ -1,30 +1,29 @@
 // The cutscenes of the ride (viewer/ride-scenes.js) against the ordinary weekday's trains: a real train of the plan is
-// alone in each (in Newark the one train of ride-math.js), it leaves, and the camera keeps clear of it.
+// alone in each, it leaves, and the camera keeps clear of it.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
-import { STOPS, newarkTrain } from '../viewer/ride-math.js';
+import { STOPS } from '../viewer/ride-math.js';
 import { parseTracks, planDay, trainsOn, consist, carPose, pointAt } from '../viewer/trains-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url)));
-const newark = read('newark'), tracks = parseTracks(read('tracks'));
-tracks.routes.newark = parseTracks({ routes: { newark: { points: newark.track.flat() } } }).routes.newark;
+const tracks = parseTracks(read('tracks'));
 const plan = planDay(read('service').timetables[0], tracks), { cars } = consist();
 const each = f => { for (const from of Object.keys(SCENES)) f(SCENES[from], from); };
 /** The one train of `shot`, `t` seconds into it, where its cars are, and the camera. */
 function look(shot, t) {
-  const on = shot.stop === 'newark' ? [newarkTrain(newark.stand, shot.t + t)] : trainsOn(plan, sceneAt(plan, shot) + t); assert.equal(on.length, 1, `${on.length} trains on the line`);
+  const on = trainsOn(plan, sceneAt(plan, shot) + t); assert.equal(on.length, 1, `${on.length} trains on the line`);
   const [train] = on, route = tracks.routes[train.route], at = along => pointAt(route, train.s + along, []);
   return { train, cars: cars.map(c => carPose(route, train.s, c, {})), cam: scenePose(shot, t, at) };
 }
 const away = ({ x, z }, [cx, , cz]) => Math.hypot(x - cx, z - cz);
 
-test('each stop, and Newark, has a train that leaves on the track that its scene names', () => {
-  assert.deepEqual(Object.keys(SCENES), [...Object.keys(STOPS), 'newark']);
+test('each stop has a train that leaves on the track that its scene names', () => {
+  assert.deepEqual(Object.keys(SCENES), Object.keys(STOPS));
   each((shots, name) => {
     for (const s of shots) {
-      if (name !== 'newark') { const run = sceneRun(plan, s); assert.deepEqual([run.route, run.dir], [s.route, 'east'], name); assert.ok(run.stops.some(p => p.name === name), name); }
+      const run = sceneRun(plan, s); assert.deepEqual([run.route, run.dir], [s.route, 'east'], name); assert.ok(run.stops.some(p => p.name === name), name);
       for (let t = 0; t <= s.seconds; t += 0.5) look(s, t); // alone from the first picture to the last
     }
     const long = shots.reduce((n, s) => n + s.seconds, 0); assert.ok(long <= 15, `${name} lasts ${long} s`);

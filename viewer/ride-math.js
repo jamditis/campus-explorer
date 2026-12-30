@@ -35,17 +35,4 @@ export function watchedTrain(trains, target, eye) {
 export const berths = (routes, carsOf) => Object.values(routes).flatMap(({ name, stops }) => Object.entries(stops).map(([at, stop]) => ({ at, cars: carsOf({ route: name, s: stop.at }) })));
 
 /** Metres from (x, z) to the nearest of `cars`. */
-export const carDistance = (cars, x, z) => Math.min(...cars.map(c => Math.hypot(x - c.x, z - c.z)));
-
-const PULL = 0.5, TOP = 14; // m/s² and m/s of the train that leaves Newark
-/** The way and the speed of a train `t` seconds after it leaves: { s, v }. */
-export function pulled(t) {
-  const up = TOP / PULL, k = Math.max(0, t);
-  return k < up ? { s: PULL * k * k / 2, v: PULL * k } : { s: TOP * (k - up / 2), v: TOP };
-}
-const RUN = { train: '1', stops: [] }; // one for all: trains.js remembers by its run what it last drew of a train
-/** The train at Newark Broad Street whose middle stands `stand` metres along its track (the form of trains-math.js trainsOn): standing with its doors open, or `second` seconds after it left. */
-export function newarkTrain(stand, second = null) {
-  const { s, v } = pulled(second ?? 0), train = 'newark';
-  return { run: RUN, train, dir: 'west', route: 'newark', s: stand + s, speed: v, at: second === null ? 'newark' : null, doors: second === null ? { side: 'left', open: 1 } : null, fade: 1 };
-}
+const carDistance = (cars, x, z) => Math.min(...cars.map(c => Math.hypot(x - c.x, z - c.z)));

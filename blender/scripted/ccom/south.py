@@ -3,11 +3,10 @@ hides floor 2, the loading dock's red roller door and the door beside it, a base
 string course, downspouts and wedge lamps. Pure. Along this wall `a` is the place u."""
 
 from facade.lines import Line
-from facade.lowroof import square_pipe
 from facade.masonry import block
-from facade.patchwork import Piece, around, box, skin
+from facade.patchwork import box
 
-from . import glazing
+from . import glazing, walls
 from .fittings import wedge_lamps
 
 
@@ -20,6 +19,7 @@ def windows(plan):
     n = plan["windows"]
     return [
         {"at": a, "half": n["half"], "head": n["head"], "foot": n["short"].get(str(i), n["foot"])}
+        | {"mullions": n["mullions"], "transoms": n["transoms"]}
         for i, a in enumerate(n["at"])
     ]
 
@@ -31,35 +31,9 @@ def doors(plan):
 
 
 def _wall(plan, line):
-    """The wall with its openings, and a plain raised lintel over each window."""
     w, n = plan["wall"], plan["windows"]
-    lintel, pieces, taken = n["lintel"], [], []
-    for o in windows(plan):
-        a0, a1, z = o["at"] - o["half"], o["at"] + o["half"], o["head"]
-        over = lintel["over"]
-        pieces.append(
-            Piece(
-                [(a0 - over, z), (a0, z), (a1, z), (a1 + over, z), (a1 + over, z + lintel["high"])]
-                + [(a0 - over, z + lintel["high"])],
-                -lintel["out"],
-                "wall",
-            )
-        )
-        taken.append(
-            [(a0, o["foot"]), (a1, o["foot"]), (a1, z), (a1 + over, z)]
-            + [(a1 + over, z + lintel["high"]), (a0 - over, z + lintel["high"]), (a0 - over, z)]
-            + [(a0, z)]
-        )
-    taken += [box(*d) for d in doors(plan)]
-    face = box(*w["u"], w["foot"], w["top"])
-    pieces += [Piece(r, 0.0, "wall") for r in around(face, taken)]
-    return list(skin(line, pieces, w["thick"]).items())
-
-
-def _between(ends, holes):
-    """The stretches of `ends` that the `holes` (a0, a1) leave free."""
-    cuts = [ends[0], *(v for h in sorted(holes) for v in h), ends[1]]
-    return [p for p in zip(cuts[::2], cuts[1::2], strict=True) if p[1] > p[0]]
+    z = w["foot"], w["top"]
+    return walls.face(line, w["u"], z, w["thick"], windows(plan), n["lintel"], doors(plan))
 
 
 def _bands(plan, line):
@@ -68,10 +42,10 @@ def _bands(plan, line):
     a0, a1 = w["u"]
     made = windows(plan)
     string = []
-    for a in _between((a0, a1), [(o["at"] - o["half"], o["at"] + o["half"]) for o in made]):
+    for a in walls.between((a0, a1), [walls.sides(o) for o in made]):
         string += block(line, a, (-s["out"], 0.0), s["z"])
     base = []
-    for a in _between((a0, a1), [d[:2] for d in doors(plan)]):
+    for a in walls.between((a0, a1), [d[:2] for d in doors(plan)]):
         base += block(line, a, (-p["out"], 0.0), p["z"])
     base += block(line, (a0, a1), (-p["foot_out"], 0.0), (w["foot"] + 0.02, p["foot"]))
     for o in made:
@@ -82,19 +56,14 @@ def _bands(plan, line):
     return [("wall", string), ("base", base)]
 
 
-def _sashes(plan, line):
-    """The windows' frames, their panes, the dark panel before floor 2 and the pale strip on it."""
-    n, out, dark, pale = plan["windows"], [], [], []
-    m = n["middle"]
+def _middle(plan, line):
+    """The dark panel before floor 2 and the pale strip on it."""
+    m, dark, pale = plan["windows"]["middle"], [], []
     for o in windows(plan):
-        rows = [z for z in n["transoms"] if z > o["foot"] + 0.2]
-        hole = {"at": o["at"], "half": o["half"], "head": o["head"], "foot": o["foot"]}
-        frame = dict(n["frame"], foot=o["foot"])
-        out += glazing.sash(line, hole, frame, n["mullions"], rows, n["fin"])
         a = o["at"] - o["half"] + 0.03, o["at"] + o["half"] - 0.03
         dark += block(line, a, m["d"], m["dark"])
         pale += block(line, a, m["d"], m["pale"])
-    return out, [("flashing", dark), ("blind", pale)]
+    return [("flashing", dark), ("blind", pale)]
 
 
 def _blinds(plan, line):
@@ -152,29 +121,14 @@ def _dock(plan, line):
     return [("grille", steel), ("dock", red), ("frame", leaf), ("glass", glass), ("zinc", pull)]
 
 
-def _spouts(plan, line):
-    """The dark red downspouts: a neck back from the gutter, straight down, a shoe at the ground."""
-    n, faces = plan["spouts"], []
-    near, step = n["off"] + n["wide"] / 2, plan["plinth"]["out"] + n["off"] + n["wide"] / 2
-    out, z = n["gutter"]
-    for a, foot in n["at"]:
-        ways = [(out, z), (out, z - 0.12), (near, n["bend"]), (near, plan["plinth"]["z"][1] + 0.1)]
-        ways += [(step, plan["plinth"]["z"][1] - 0.02), (step, foot)]
-        faces += square_pipe([(*line.at(a, -o), h) for o, h in ways], n["wide"], (0.0, 1.0))
-        for h in (145.0, 142.2, 139.6):  # the straps that hold it
-            faces += block(line, (a - 0.075, a + 0.075), (-near - 0.02, 0.02), (h, h + 0.04))
-    return [("spout", faces)]
-
-
 def parts(plan):
     line = wall_line(plan)
-    sashes, middle = _sashes(plan, line)
     return [
         ("_south_wall", _wall(plan, line) + _bands(plan, line), []),
-        ("_south_windows", sashes, []),
-        ("_south_window_middle_UNVERIFIED", middle, []),
+        ("_south_windows", walls.sashes(line, windows(plan), plan["windows"]), []),
+        ("_south_window_middle_UNVERIFIED", _middle(plan, line), []),
         ("_south_blinds_UNVERIFIED", _blinds(plan, line), []),
         ("_dock_doors", _dock(plan, line), []),
-        ("_south_downspouts", _spouts(plan, line), []),
+        ("_south_downspouts", walls.spouts(line, plan["spouts"], plan["plinth"]), []),
         ("_south_lamps", wedge_lamps(line, plan["lamps"]["at"], plan["lamps"]), []),
     ]

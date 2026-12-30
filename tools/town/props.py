@@ -129,10 +129,10 @@ class Props:
         return self.put(kind, x, y, turn, tint=tint, lie=2.7, always=True)
 
     def square(self, i, j, cell, origin):
-        """The list of one square of the map, y up, as the viewer reads it."""
+        """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
         kinds, out = [], []
         for kind, x, y, z, turn, scale, tint, pitch, roll in self.rows:
-            if (math.floor(x / cell), math.floor(y / cell)) != (i, j):
+            if i is not None and (math.floor(x / cell), math.floor(y / cell)) != (i, j):
                 continue
             if kind not in kinds:
                 kinds.append(kind)

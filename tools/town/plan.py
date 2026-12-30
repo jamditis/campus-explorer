@@ -833,18 +833,12 @@ def main(folder, evidence, only=""):
                for p, t in ways.values() if t.get("railway") == "rail" and len(p) > 1
                for g in [LineString(p).intersection(frame)] if g.geom_type == "LineString"
                and not g.is_empty],
-        tram=[[[round(a, 2), round(b, 2)] for a, b in g.coords]
-              for p, t in ways.values() if t.get("railway") == "light_rail" and len(p) > 1
-              and t.get("tunnel") != "yes" for g in [LineString(p).intersection(frame)]
-              if g.geom_type == "LineString" and not g.is_empty],
         buildings=[b for b in bodies if b["id"] not in edges],
         kinds=TREES,
         trees=beside(
             trees(x, y, z, pts[:, 5], ground,
                   unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-5)]), bounds),
             road),
-        lamps=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
-               if t.get("highway") == "street_lamp" and frame.contains(Point(p))],
         signals=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
                  if t.get("highway") == "traffic_signals" and frame.contains(Point(p))],
     )  # fmt: skip

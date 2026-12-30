@@ -368,8 +368,8 @@ def shop_words(m, rows):
     if "786603417" in rows:
         w, low = Face(m, *SCHOOL, INKS), z("786603417")
         mid = w.len * 0.03 + w.len * 0.43 * 0.65
-        write(w, "UNIVERSAL", 0.26, mid, low + 3.22, "red", 0.14)
-        write(w, "MARTIAL ARTS", 0.15, mid, low + 2.97, "blue", 0.14)
+        write(w, "UNIVERSAL", 0.26, mid, low + 3.22, "red", 0.17)
+        write(w, "MARTIAL ARTS", 0.15, mid, low + 2.97, "blue", 0.17)
     if "786603416" in rows:  # white curtains and pink posters behind the salon's glass
         w, low = Face(m, *SALON, INKS), z("786603416")
         for s, mat in ((1.2, "pink"), (3.4, "curtain"), (5.3, "curtain"), (9.4, "pink"),
