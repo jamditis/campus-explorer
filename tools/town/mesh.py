@@ -73,12 +73,13 @@ class Mesh:
         for i in range(1, len(pts) - 1):
             idx.extend((k, k + i, k + i + 1))
 
-    def tris(self, pts, faces, mat, normals=None):
-        """Triangles that share points, with a normal for each point (up when none is given)."""
+    def tris(self, pts, faces, mat, normals=None, at=None):
+        """Triangles that share points, with a normal for each point (up when none is given);
+        `at`: a point in the cell they belong to, their own first one when not given."""
         if not faces:
             return
-        c = faces[0][0]
-        pos, nrm, idx = self._part(mat, pts[c][0], pts[c][1])
+        at = at or pts[faces[0][0]]
+        pos, nrm, idx = self._part(mat, at[0], at[1])
         k = len(pos)
         pos.extend(pts)
         nrm.extend(normals or [(0.0, 0.0, 1.0)] * len(pts))
