@@ -22,7 +22,7 @@ def build(m, p):
             for s in [Polygon(q["body"][0][0]).buffer(0)] if s.distance(me) < 2]  # fmt: skip
     kit.block(m, p, b, known, looks.of(b, known), near, p.shape("road"), 2)
     ring = b["body"][0][0]
-    tinted(Wall(m, ring[0], ring[1], {"glass": ("glass", "window", "#4f7a6c")}), b["low"])
+    tinted(Wall(m, ring[0], ring[1], {"glass": ("glass", "window", "#2f8a5c")}), b["low"])
     mats = {"face": looks.paint("#5a4a3a"), "edge": looks.paint("#3f342a")}
     w = Wall(m, ring[6], ring[0], mats)  # the north side, from its left end seen from outside
     with m.inferred():

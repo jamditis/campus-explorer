@@ -1,7 +1,8 @@
 """Four houses of New Street: the kit's own from their looks (looks/1_3.json), with what was seen
 in the street and a look cannot say: a raised door with white rails beside its stairs (STAIRS), a
 long ramp with rails to a door under a flat hood, and a flag (RAMP), a white chimney (CHIMNEY),
-evergreen cones at the front and the low white sign walls at the drive west of the house (CONES).
+a tall brick chimney outside its west wall, evergreen cones at the front and the low white sign
+walls at the drive west of the house (CONES).
 Seen in the street, views of 2021 and 2026. UNVERIFIED: the sizes and exact places of all of it,
 which way the ramp runs, how many cones."""
 
@@ -110,11 +111,14 @@ def ramp(h, w, p):
 
 
 def cones(h, w, p):
-    """Clipped evergreens before the front, and a low white wall at each side of the drive."""
+    """The chimney, clipped evergreens before the front, a low white wall at each side of the
+    drive."""
+    q = h.xy(4.25, -0.32)
+    h.m.box(q, h.u, (0.42, 0.3), p.z(*q) - 0.3, h.low + 11.0, h.mats["chimney"])
     for share, high in ((0.3, 1.7), (0.86, 1.7), (0.96, 2.2)):
         c = w.at(w.len * share, 0, 1.1)[:2]
         garden.cypress(h.m, c, p.z(*c) - 0.05, 0.5, high, garden.BODY)
-    for s in (w.len + 1.3, w.len + 5.8):
+    for s in (w.len - 1.2, w.len + 5.8):
         c, d = w.at(s, 0, 4.2)[:2], w.at(s + 1, 0, 4.2)[:2]
         u = (d[0] - c[0], d[1] - c[1])
         z = p.z(*c)

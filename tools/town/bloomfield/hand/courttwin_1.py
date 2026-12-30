@@ -1,10 +1,11 @@
 """The apartment block at the corner of Park Avenue and Broad Street, the twin of the one beyond the
 court (toothframes_1.py, ARCHED), with what its look (looks/0_1.json) cannot say: the high pale
-stone basement, corner stones round the windows, the stone doorway with its arch and two urns.
-That the two are twins was seen in the street, view of 2018; the corner stones also stand on the
-photographs of August 2018 that the look names. UNVERIFIED: every size, and the windows of the
-sides."""
+stone basement, corner stones round the windows, the stone doorway with its arch and two urns, the
+glass fan over its door, the stone in the two low gables of the parapet. Seen in the street, October
+2026; that the two are twins, view of 2018; the corner stones also stand on the photographs of
+August 2018 that the look names. UNVERIFIED: every size, and the windows of the sides."""
 
+import math
 from pathlib import Path
 
 import build as town
@@ -13,13 +14,14 @@ import sides
 from openings import Face
 from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
+from shapely.ops import unary_union
 
 ID = "1075613348"
 IDS = {ID}
 
 
 def build(m, p):
-    from hand_toothframes_1 import basement, corners, entrance
+    from hand_toothframes_1 import LANDING, basement, corners, entrance
 
     known = looks.table(Path(__file__).parent.parent)[ID]
     b = next(b for b in p.d["buildings"] if b["id"] == ID)
@@ -52,3 +54,23 @@ def build(m, p):
         basement(w, b["low"], doors)
         if wall[2] == "front" and doors:
             entrance(m, w, doors[0], b["low"])
+            fan(w, doors[0], b["low"] + LANDING)
+            for q in known["parapets"]:  # its gables, not the battlements
+                if "front" in q["sides"] and max(h for _, h in q["line"]) > 0.6:
+                    line = [(s * w.len, top + h - 0.02 * (h > 0)) for s, h in q["line"]]
+                    w.sheet(Polygon(line).buffer(0), "stone", 0.03)
+
+
+def fan(w, mid, low):
+    """The dark glass over the door, up to the point of the stone arch, with its black bars."""
+    from hand_parkstreet_5 import tudor
+
+    half, z = 1.2, low + 2.55
+    hole = Polygon(tudor(mid, half, z, z, z + 0.8)[2:])
+    w.sheet(hole, "glass", 0.03)
+    turns = [math.pi * k / 6 for k in range(1, 6)]
+    rays = [LineString([(mid, z), (mid + 2 * math.cos(t), z + 2 * math.sin(t))]) for t in turns]
+    bars = unary_union([q.buffer(0.02) for q in rays] + [hole.difference(hole.buffer(-0.06))])
+    w.sheet(bars.intersection(hole), "door", 0.05)
+    for s, e in ((mid - half, mid - 0.95), (mid + 0.95, mid + half)):  # beside the leaves
+        w.flat(s, e, low, z, "door", 0.03)

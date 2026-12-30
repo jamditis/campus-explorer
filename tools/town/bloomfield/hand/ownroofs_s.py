@@ -1,7 +1,8 @@
 """Houses that the plan holds in one outline, each with a roof of its own colour: the kit's
 houses from their looks, which have one colour for all.
 `ROWS` says where in the frame of the plan each house ends and what it has for itself. The
-roofs' colours are from the aerial of 2020.
+southern roof is dark grey after a street note, the northern one's colour is from the aerial of
+2020.
 
 ENTRY: its northern house has the porch and the entry that the NJDEP survey names: chamfered
 posts, a low sawn balustrade, a transom of three lights, wide pilasters; the southern one's
@@ -23,7 +24,7 @@ from shapely.geometry import Point, Polygon
 ENTRY, PANED = "s-39_542", "s207_534"
 # id: (the axis along the row, [(where the house ends, what it has for itself), ...])
 ROWS = {
-    ENTRY: (1, [(10.5, {"roof": "#7d8a85"}), (99, {"roof": "#c3c5c1"})]),
+    ENTRY: (1, [(10.5, {"roof": "#55595c"}), (99, {"roof": "#c3c5c1"})]),
     PANED: (0, [(99, {})]),
 }  # fmt: skip
 IDS = set(ROWS)
@@ -157,7 +158,7 @@ def build(m, p):
                 for q in (q for q in h.parts if q not in h.solids and q not in h.closed):
                     porch(h, q, sawn=q.y0 > 10)
                 entry(h, max(t for t, _ in h.groups))
-        if b["id"] == PANED:  # small clipped cones, seen in a view of 2021; their places are a guess
+        if b["id"] == PANED:  # clipped cones, view of 2021; where they stand is a guess
             with m.inferred():
                 for x, y in ((7.7, 0.4), (7.7, 4.3), (7.7, 7.6)):
                     c = h.xy(x, y)

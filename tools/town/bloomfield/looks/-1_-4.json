@@ -2,7 +2,9 @@
  "1238387531": {
   "src": [
    "NJDEP survey",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "se",
   "flat": true,
@@ -19,7 +21,7 @@
     "#eae8e1"
    ]
   },
-  "trim": "#d9d7cf",
+  "trim": "#1d1f21",
   "frame": "#1d1f21",
   "roof": "#4b5055",
   "garage": "#24272a",
@@ -28,21 +30,6 @@
   "windows": {
    "front": {
     "1": [
-     [
-      0.06,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
      [
       0.185,
       "door",
@@ -61,24 +48,6 @@
       }
      ],
      [
-      0.475,
-      "door",
-      {
-       "light": 0.8,
-       "w": 1.1,
-       "h": 2.3
-      }
-     ],
-     [
-      0.6,
-      "door",
-      {
-       "light": 0.8,
-       "w": 1.1,
-       "h": 2.3
-      }
-     ],
-     [
       0.8,
       "wide_garage",
       {
@@ -90,74 +59,13 @@
       0.93,
       "door",
       {
-       "light": 0.5
+       "light": 0.8
       }
      ]
     ]
    },
    "right": {
-    "1": [
-     [
-      0.25,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
-     [
-      0.4166666666666667,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
-     [
-      0.6666666666666666,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ],
-     [
-      0.8333333333333334,
-      "triple",
-      {
-       "w": 2.6,
-       "h": 1.5,
-       "sill": 1.2,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ]
-      }
-     ]
-    ]
+    "1": []
    },
    "left": {
     "1": []
@@ -227,12 +135,7 @@
    }
   ],
   "unverified": [
-   "roof",
-   "trim",
-   "the side and back windows",
-   "where the front's doors stand",
-   "the front's window",
-   "the wing's bay and door"
+   "windows.back"
   ]
  },
  "1238387564": {
@@ -267,10 +170,10 @@
   "storeys": 1,
   "wall": [
    "stucco",
-   "#eceae4"
+   "#e6ddc6"
   ],
   "trim": "#dcd8ce",
-  "roof": "#7a5a4a",
+  "roof": "#7c4636",
   "door": "#4a3428",
   "heads": "none",
   "sill": "#dcd8ce",
@@ -282,8 +185,8 @@
       0.13,
       "lancet",
       {
-       "w": 1.05,
-       "h": 2.9,
+       "w": 1.9,
+       "h": 3.0,
        "sill": 1.3
       }
      ],
@@ -293,15 +196,15 @@
       {
        "h": 2.5,
        "w": 1.8,
-       "light": 0.35
+       "light": 0
       }
      ],
      [
       0.87,
       "lancet",
       {
-       "w": 1.05,
-       "h": 2.9,
+       "w": 1.9,
+       "h": 3.0,
        "sill": 1.3
       }
      ]
@@ -424,15 +327,15 @@
    }
   ],
   "unverified": [
-   "roof",
-   "back",
-   "the sides",
-   "door"
+   "windows.left",
+   "windows.back"
   ],
   "floor": "#c9a994",
   "rail": "#2f3032",
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1238387574": {
@@ -478,7 +381,9 @@
     ],
     "frame": "#2c2d2d",
     "sign": {
-     "color": "#5a3a32"
+     "color": "#5a3a32",
+     "ink": "#efe6cf",
+     "text": "COFFEE"
     }
    },
    {
@@ -512,7 +417,9 @@
     ],
     "frame": "#2c2d2d",
     "sign": {
-     "color": "#4d3a33"
+     "color": "#17181a",
+     "ink": "#efeee8",
+     "text": "PIZZA DA NAPOLI"
     }
    },
    {
@@ -529,7 +436,9 @@
     ],
     "frame": "#2c2d2d",
     "sign": {
-     "color": "#a9b4b6"
+     "color": "#17181a",
+     "ink": "#efeee8",
+     "text": "PIZZA DA NAPOLI"
     }
    }
   ],
@@ -547,27 +456,23 @@
     ],
     "+": [
      [
-      0.075,
+      0.1,
       "pair"
      ],
      [
-      0.24,
+      0.3,
       "pair"
      ],
      [
-      0.41,
+      0.5,
       "pair"
      ],
      [
-      0.59,
+      0.7,
       "pair"
      ],
      [
-      0.76,
-      "pair"
-     ],
-     [
-      0.925,
+      0.9,
       "pair"
      ]
     ]
@@ -576,24 +481,24 @@
     "1": [],
     "+": [
      [
-      0.18,
-      "sash"
-     ],
-     [
-      0.42,
-      "sash"
-     ],
-     [
-      0.64,
-      "sash"
-     ],
-     [
-      0.86,
-      "sash",
+      0.55,
+      "tall",
       {
-       "w": 0.7,
-       "h": 1.1,
-       "sill": 1.1
+       "w": 0.7
+      }
+     ],
+     [
+      0.72,
+      "tall",
+      {
+       "w": 0.7
+      }
+     ],
+     [
+      0.88,
+      "tall",
+      {
+       "w": 0.7
       }
      ]
     ]
@@ -602,18 +507,26 @@
     "1": [],
     "+": [
      [
-      0.21,
-      "sash",
-      {
-       "w": 0.9,
-       "h": 1.2,
-       "sill": 1.0
-      }
+      0.17,
+      "small"
+     ],
+     [
+      0.7,
+      "small"
      ]
     ]
    },
    "back": {
-    "+": "5 sash"
+    "+": [
+     [
+      0.6,
+      "pair"
+     ],
+     [
+      0.85,
+      "pair"
+     ]
+    ]
    }
   },
   "bands": [
@@ -676,12 +589,6 @@
     ]
    }
   ],
-  "unverified": [
-   "door",
-   "roof",
-   "windows.left",
-   "windows.back"
-  ],
   "levels": [
    0,
    4.0,
@@ -692,7 +599,10 @@
    "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
    "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
    "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo",
-   "listing photograph, 2026"
+   "listing photograph, 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "pilasters": [
    {
@@ -712,7 +622,7 @@
   ],
   "escapes": [
    {
-    "at": 0.255,
+    "at": 0.5,
     "wide": 4.6,
     "color": "#4a3029"
    }
@@ -732,18 +642,18 @@
    ],
    "right": [
     "brick",
-    "#b0634a"
+    "#7a4a3a"
    ],
    "back": [
-    "brick",
-    "#b0634a"
+    "stucco",
+    "#d4d4ce"
    ]
   },
   "trim": "#ecebe5",
-  "roof": "#44494f",
+  "roof": "#dcdcd7",
   "frame": "#ecebe5",
   "heads": "stone",
-  "door": "#2c2624",
+  "door": "#8b9196",
   "levels": [
    0.0,
    4.2,
@@ -754,12 +664,13 @@
     "1": [
      [
       0.5,
-      "door",
+      "double",
       {
        "light": 0.5,
        "h": 2.4,
-       "sill": 0.15,
-       "w": 1.1
+       "sill": 0.9,
+       "w": 1.5,
+       "head": "stone"
       }
      ]
     ],
@@ -954,17 +865,20 @@
   ],
   "cornices": [
    {
-    "kind": "bracket",
-    "color": "#3e2d25",
-    "high": 0.85,
-    "deep": 1.05
+    "kind": "corbel",
+    "color": "#6a2f28",
+    "high": 0.95,
+    "deep": 0.8,
+    "rows": 4
+   },
+   {
+    "kind": "cap",
+    "color": "#33353a"
    }
   ],
   "unverified": [
-   "roof",
-   "back",
-   "the side windows",
-   "how the side parapets step"
+   "how the side parapets step",
+   "windows.left"
   ],
   "sill": "#ecebe5",
   "bays": [
@@ -1084,7 +998,16 @@
    }
   ],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.2,
+    "color": "#d6d2c8"
+   }
   ]
  },
  "1238387575": {
@@ -1124,7 +1047,7 @@
   ],
   "trim": "#5a2c24",
   "roof": "#3f454c",
-  "door": "#c07a48",
+  "door": "#6e1f22",
   "heads": "board",
   "shops": [
    {
@@ -1147,7 +1070,9 @@
     "frame": "#26272a",
     "sign": {
      "color": "#e9c02c",
-     "high": 0.95
+     "high": 0.95,
+     "text": "NEW CHINA RESTAURANT",
+     "ink": "#a3262a"
     }
    },
    {
@@ -1247,26 +1172,15 @@
     "1": [],
     "+": [
      [
-      0.42,
-      "tall"
-     ],
-     [
-      0.58,
-      "tall"
-     ],
-     [
-      0.76,
-      "tall"
-     ],
-     [
-      0.93,
+      0.2,
       "tall"
      ]
     ]
    },
    "back": {
     "1": 1,
-    "+": 2
+    "2": 2,
+    "3": 3
    }
   },
   "porches": [
@@ -1274,18 +1188,14 @@
     "kind": "none"
    }
   ],
-  "unverified": [
-   "roof",
-   "chimneys",
-   "windows.left",
-   "windows.back"
-  ],
   "frame": "#e6e6e2",
   "src": [
    "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo",
    "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
    "listing photograph, 2026",
-   "seen in the street, view of 2026"
+   "seen in the street, view of 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "panes": [
    1,
@@ -1306,24 +1216,30 @@
      "#e8e6e0"
     ]
    }
-  ]
+  ],
+  "walls": {
+   "back": [
+    "stucco",
+    "#e4e2da"
+   ]
+  }
  },
  "1238387576": {
   "front": "nw",
   "floors": 1,
   "wall": [
-   "brick",
-   "#9a6552"
+   "stucco",
+   "#d99c8c"
   ],
   "walls": {
    "front": [
-    "limestone",
-    "#c0a27c"
+    "fieldstone",
+    "#7d6b5a"
    ]
   },
-  "trim": "#cfc8b8",
+  "trim": "#dedcd6",
   "roof": "#3d434a",
-  "frame": "#6b6f6e",
+  "frame": "#1f2021",
   "parapet": 0.45,
   "heads": "none",
   "shops": [
@@ -1335,18 +1251,19 @@
     "recess": 0.3,
     "sill": 0.9,
     "wall": [
-     "limestone",
-     "#c0a27c"
+     "fieldstone",
+     "#7d6b5a"
     ],
     "base": [
-     "limestone",
-     "#c0a27c"
+     "fieldstone",
+     "#7d6b5a"
     ],
     "frame": "#2a2b2d",
     "sign": {
      "color": "#17181a",
      "ink": "#e6e6e2",
-     "high": 0.95
+     "high": 0.95,
+     "text": "KRYSTAL NAILS"
     }
    }
   ],
@@ -1354,16 +1271,20 @@
    "left": {
     "1": [
      [
-      0.45,
+      0.86,
+      "sash"
+     ],
+     [
+      0.7,
       "small"
      ],
      [
-      0.62,
-      "small"
-     ],
-     [
-      0.82,
+      0.42,
       "door"
+     ],
+     [
+      0.25,
+      "small"
      ]
     ]
    },
@@ -1385,18 +1306,15 @@
    }
   ],
   "unverified": [
-   "the side and back walls",
-   "trim",
-   "frame",
-   "roof",
-   "parapet",
-   "windows"
+   "windows.back"
   ],
-  "door": "#3f4143",
+  "door": "#1f2021",
   "src": [
    "listing photograph, 2026",
    "seen in the street, October 2026",
-   "seen in the street, view of 2026"
+   "seen in the street, view of 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1238387565": {
@@ -1425,12 +1343,12 @@
   "base_high": 0.15,
   "wall": [
    "stucco",
-   "#c69b91"
+   "#2f4a3a"
   ],
-  "trim": "#ded5b6",
+  "trim": "#eceae3",
   "roof": "#8fa797",
-  "door": "#4c5a50",
-  "frame": "#5a625c",
+  "door": "#1f2021",
+  "frame": "#1f2021",
   "windows": {
    "front": {
     "1": [
@@ -1450,25 +1368,7 @@
    "right": {
     "1": [
      [
-      0.15,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.4,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.82,
+      0.7,
       "door"
      ]
     ]
@@ -1483,188 +1383,193 @@
    }
   ],
   "unverified": [
-   "door",
-   "windows.right",
-   "windows.back",
-   "parts"
+   "windows.back"
   ],
   "shops": [
    {
     "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
+    "sill": 0.95,
+    "head": 2.4,
     "base": [
      "stucco",
-     "#c69b91"
+     "#2f4a3a"
     ],
-    "frame": "#ded5b6",
+    "frame": "#1f2021",
     "wall": [
      "stucco",
-     "#ded5b6"
+     "#d9772f"
     ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
+    "pier": 0.35,
+    "from": 0.02,
+    "to": 0.235
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "from": 0.235,
+    "to": 0.45
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "from": 0.66,
+    "to": 0.84
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "from": 0.84,
+    "to": 0.98
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
+    "side": "right",
+    "from": 0.02,
+    "to": 0.24
+   },
+   {
+    "doors": [],
+    "sill": 0.95,
+    "head": 2.4,
+    "base": [
+     "stucco",
+     "#2f4a3a"
+    ],
+    "frame": "#1f2021",
+    "wall": [
+     "stucco",
+     "#d9772f"
+    ],
+    "pier": 0.35,
     "side": "left",
     "from": 0.04,
-    "to": 0.22,
-    "pier": 0.3
+    "to": 0.27
    },
    {
     "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
+    "sill": 0.95,
+    "head": 2.4,
     "base": [
      "stucco",
-     "#c69b91"
+     "#2f4a3a"
     ],
-    "frame": "#ded5b6",
+    "frame": "#1f2021",
     "wall": [
      "stucco",
-     "#ded5b6"
+     "#d9772f"
     ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
+    "pier": 0.35,
     "side": "left",
-    "from": 0.225,
-    "to": 0.405,
-    "pier": 0.3
+    "from": 0.27,
+    "to": 0.5
    },
    {
     "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
+    "sill": 0.95,
+    "head": 2.4,
     "base": [
      "stucco",
-     "#c69b91"
+     "#2f4a3a"
     ],
-    "frame": "#ded5b6",
+    "frame": "#1f2021",
     "wall": [
      "stucco",
-     "#ded5b6"
+     "#d9772f"
     ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
+    "pier": 0.35,
     "side": "left",
-    "from": 0.41,
-    "to": 0.59,
-    "pier": 0.3
+    "from": 0.5,
+    "to": 0.73
    },
    {
     "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
+    "sill": 0.95,
+    "head": 2.4,
     "base": [
      "stucco",
-     "#c69b91"
+     "#2f4a3a"
     ],
-    "frame": "#ded5b6",
+    "frame": "#1f2021",
     "wall": [
      "stucco",
-     "#ded5b6"
+     "#d9772f"
     ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
+    "pier": 0.35,
     "side": "left",
-    "from": 0.595,
-    "to": 0.7749999999999999,
-    "pier": 0.3
-   },
-   {
-    "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
-    "base": [
-     "stucco",
-     "#c69b91"
-    ],
-    "frame": "#ded5b6",
-    "wall": [
-     "stucco",
-     "#ded5b6"
-    ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
-    "side": "left",
-    "from": 0.78,
-    "to": 0.96,
-    "pier": 0.3
-   },
-   {
-    "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
-    "base": [
-     "stucco",
-     "#c69b91"
-    ],
-    "frame": "#ded5b6",
-    "wall": [
-     "stucco",
-     "#ded5b6"
-    ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
-    "from": 0.05,
-    "to": 0.42,
-    "pier": 0.6
-   },
-   {
-    "doors": [],
-    "sill": 1.0,
-    "head": 2.35,
-    "base": [
-     "stucco",
-     "#c69b91"
-    ],
-    "frame": "#ded5b6",
-    "wall": [
-     "stucco",
-     "#ded5b6"
-    ],
-    "awning": {
-     "color": "#7d2a38",
-     "deep": 0.5,
-     "high": 0.4
-    },
-    "from": 0.66,
-    "to": 0.95,
-    "pier": 0.6
+    "from": 0.73,
+    "to": 0.96
    }
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
-   "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo"
-  ]
+   "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "walls": {
+   "gable": [
+    "stucco",
+    "#d9772f"
+   ]
+  }
  },
  "s-100_-511": {
   "front": "nw",
   "chimneys": [],
-  "storeys": 2,
+  "storeys": 1,
   "base_high": 0.12,
   "wall": [
    "siding",
-   "#b9b6a8"
+   "#e3e1d9"
   ],
   "trim": "#dedacd",
-  "roof": "#484b52",
+  "roof": "#55585c",
   "garage": "#d8d5ca",
   "door": "#54463c",
   "windows": {
@@ -1678,21 +1583,10 @@
       0.73,
       "garage"
      ]
-    ],
-    "2": [
-     [
-      0.27,
-      "sash"
-     ],
-     [
-      0.73,
-      "sash"
-     ]
     ]
    },
    "left": {
-    "1": [],
-    "2": 2
+    "1": []
    },
    "right": {
     "1": [
@@ -1700,8 +1594,7 @@
       0.3,
       "sash"
      ]
-    ],
-    "2": 2
+    ]
    },
    "back": {
     "1": [
@@ -1709,8 +1602,7 @@
       0.7,
       "door"
      ]
-    ],
-    "2": 2
+    ]
    }
   },
   "porches": [
@@ -1720,10 +1612,7 @@
   ],
   "unverified": [
    "front",
-   "chimneys",
-   "storeys",
    "base_high",
-   "wall",
    "trim",
    "garage",
    "door",
@@ -1731,22 +1620,42 @@
    "porches"
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, view of 2025"
+  ],
+  "parts": [
+   [
+    0,
+    10,
+    0,
+    6.5,
+    "flat",
+    3.1,
+    0
+   ]
   ]
  },
  "s-95_-499": {
   "front": "ne",
   "base_high": 0.12,
   "wall": [
-   "block",
-   "#a9a598"
+   "stucco",
+   "#d99c8c"
   ],
   "trim": "#c9c4b6",
   "roof": "#484b52",
-  "garage": "#c9c5b8",
+  "garage": "#2a2826",
   "windows": {
    "front": {
-    "1": "4 garage"
+    "1": [
+     [
+      0.5,
+      "wide_garage",
+      {
+       "w": 4.8
+      }
+     ]
+    ]
    },
    "left": {
     "1": [],
@@ -1767,17 +1676,15 @@
    }
   ],
   "unverified": [
-   "front",
    "base_high",
-   "wall",
    "trim",
-   "garage",
    "windows",
    "porches",
    "door"
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, view of 2025"
   ]
  },
  "s-64_-494": {
@@ -1800,7 +1707,7 @@
    "#e2e0d9"
   ],
   "trim": "#d6d4cc",
-  "roof": "#565d61",
+  "roof": "#dcdcd7",
   "garage": "#24272a",
   "door": "#1d1f21",
   "windows": {
@@ -1838,6 +1745,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "trim",
+   "garage",
+   "door",
+   "windows",
+   "porches",
+   "front"
+  ],
+  "src": [
+   "seen from the air, view of 2025"
+  ]
  }
 }

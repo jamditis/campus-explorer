@@ -12,6 +12,7 @@ import build as kit
 import fronts
 import letters
 import looks
+import sides
 from facade import Wall
 from shapely.affinity import translate as shift
 from shapely.geometry import LineString, Polygon
@@ -60,7 +61,7 @@ MATS = {
     "stone": looks.paint("#d3cdbd"),
     "shade": looks.paint("#a8a292"),
     "buff": looks.material("brick", "#c9b48c"),
-    "tile": ("rooftile", "roof_3f5f9e", "#3f5f9e"),  # blue on the photographs of 2018
+    "tile": ("rooftile", "roof_3c68aa", "#3c68aa"),  # bright blue, glazed
     "cream": looks.material("stucco", "#d8d2be"),
     "ashlar": looks.material("stucco", "#d6cdb6"),
     "black": looks.paint("#2e2f31"),
@@ -82,6 +83,7 @@ MATS = {
     "yellow": looks.paint("#dcbf35", "metal"),
     "rust": looks.paint("#4b2d2b", "metal"),
     "wood": looks.paint("#5f5048"),
+    "leaf": looks.paint("#4f7040"),
     "maroon": looks.paint("#5e2831", "plaster"),
     "bar": looks.paint("#2a2c2e", "metal"),
     "rail": looks.paint("#c9ccca", "metal"),
@@ -295,10 +297,16 @@ def pent_front(w, z):  # 786595793, after photographs of July 2018
     w.flat(c - 0.035, c + 0.035, z + 4.55, z + 7.5, "bar", 0.027)
     w.flat(c - 0.85, c + 0.85, spring - 0.035, spring + 0.035, "bar", 0.027)
     bays = [n * k for k in (0.19, 0.5, 0.81)]
+    for s, half, up in zip(bays, (1.5, 0.95, 1.5), (1.9, 2.2, 1.9), strict=True):
+        w.flat(s - half, s + half, z + up - 0.04, z + up + 0.04, "bar", -0.13)
+        for q in (-half / 3, half / 3) if half > 1 else (0,):  # the upper row of panes
+            high = up + math.sqrt(half * half - q * q) - 0.02
+            w.flat(s + q - 0.02, s + q + 0.02, z + up, z + high, "bar", -0.13)
     for s in (bays[0], bays[2]):
         pent(w, s - 1.65, s + 1.65, z + 6.5, z + 7.1, 0.75)
         cartouche(w, s, z + 8.0, 0.5)
-        cartouche(w, s, z + 3.75, 0.7)
+        cartouche(w, s, z + 3.75, 1.0)
+        urn(w, s, z + 8.95)
     pent(w, bays[1] - 1.5, bays[1] + 1.5, z + 8.6, z + 9.2, 0.6)
     cartouche(w, bays[1], z + 9.9, 0.7)
     for k in (0.012, 0.345, 0.655, 0.988):  # brick piers with stone feet and heads
@@ -413,6 +421,19 @@ def stepped_front(w, z):  # 1238417695
                 e = c - (r + 0.17 if r else 0)
                 w.flat(s, e, h, h + 0.1, "line", 0.025) if e > s else None
                 s = c + r + 0.17
+    glazed = Wall(w.m, w.at(0, 0)[:2], w.at(n, 0)[:2],
+                  w.mats | {"bar": looks.paint("#2b2d30", "metal")})  # fmt: skip
+    for (c, r, _, z1), count, levels in zip(spots, (2, 12, 2), (1, 2, 1), strict=True):
+        spring, o = z1 - r, -0.13  # the panes of the round heads, before their glass
+        for k in range(1, count):
+            s = c - r + 2 * r * k / count
+            head = spring + math.sqrt(r * r - (s - c) ** 2) - 0.02
+            glazed.flat(s - 0.014, s + 0.014, spring, head, "bar", o)
+        for k in range(levels + 1):
+            h = r * k / (levels + 1)
+            half, thick = math.sqrt(r * r - h * h) - 0.02, 0.014 if k else 0.03
+            glazed.flat(c - half, c + half, spring + h - thick, spring + h + thick, "bar", o)
+        sides.ring(glazed, c, spring, r - 0.06, 0.06, "bar", n=16, out=o)
     for c, r, _, z1 in spots:  # keystones
         w.slab(c - 0.13 - r * 0.05, c + 0.13 + r * 0.05, z1 - 0.06, z1 + 0.38, 0.12, "pale")
     w.slab(0, n, z + 4.4, z + 4.6, 0.1, "pale")
@@ -562,6 +583,30 @@ def west_side(m, z):
             w.flat(s - 0.03, s + 0.03, z + up, z + up + 0.95, "wood", o - 0.04)
 
 
+def tile_roof(m, z):
+    """The red tiled roof over the front of 1238417687, hipped at both corners, and the vent pipes
+    on the flat roof behind it (seen in the street, October 2026). UNVERIFIED: their places."""
+    red = ("rooftile", "roof_85423b", "#85423b")
+    w = Wall(m, (-53.18, -267.79), (-48.6, -277.09), MATS | {"red": red})
+    n, z0, z1, o, e, back = w.len, z + 2.65, z + 3.64, 1.0, 0.5, -1.6
+    a, b, c, d = w.at(-e, z0, o), w.at(n + e, z0, o), w.at(n + 0.02, z1), w.at(-0.02, z1)
+    left, right = w.at(-e, z0, back), w.at(n + e, z0, back)
+    high, low = w.at(-0.02, z1, back), w.at(n + 0.02, z1, back)
+    for ring in ([a, b, c, d], [left, a, d, high], [b, right, low, c], [left, right, b, a],
+                 [left, high, w.at(0, z0, back)], [low, right, w.at(n, z0, back)]):  # fmt: skip
+        m.poly(ring, w.mats["red"])
+        m.poly(ring[::-1], w.mats["red"])
+    w.slab(-e, n + e, z0 - 0.12, z0, o, "maroon")
+    for s, t, h in ((2.6, 4.2, 0.9), (4.4, 7.1, 1.2), (6.9, 5.0, 0.8), (7.8, 8.4, 1.0)):
+        m.box(w.at(s, 0, -t)[:2], ALONG, (0.09, 0.09), z + 3.0, z + 3.6 + h, MATS["iron"])
+
+
+def chimney(m, z):
+    """The brick chimney in the middle of the right wall of 786595791."""
+    m.box((-100.17, -255.99), (0.883, 0.469), (0.45, 0.38), z + 8.3, z + 10.9,
+          looks.material("brick", "#7c5a4b"))  # fmt: skip
+
+
 def upright_sign(m, z):
     """The yellow sign on its post at the left end of 1238417687 (2018; a yellow sign stood there
     in October 2026 too), without its words."""
@@ -578,7 +623,7 @@ def buffet(m, z, top):
     the northwest side (the kit would draw both again on the pieces of wall farther back) and the
     sign panels, without words (photographs of 2018). UNVERIFIED: the panels' measures."""
     a, b = (-105.2, -175.67), (-99.34, -186.36)
-    mats = MATS | {"wall": looks.material("stucco", "#d8b95a"), "trim": looks.paint("#c9ab4e")}
+    mats = MATS | {"wall": looks.material("stucco", "#d2a94a"), "trim": looks.paint("#c19a42")}
     w, v = Wall(m, (-91.47, -168.41), a, mats), Wall(m, b, (-59.96, -165.66), MATS)
     for back, front, high in ((4.6, 2.3, 0.3), (2.3, 0.0, 0.6)):
         line = [(1 - back / w.len, high), (1 - front / w.len, high)]
@@ -587,6 +632,20 @@ def buffet(m, z, top):
     for q, s0 in ((w, w.len - 1.35), (v, -0.45)):  # they reach over the end of the yellow band
         q.slab(s0, s0 + 1.8, z + 2.5, z + 4.42, 0.12, "frame")
         q.slab(s0 + 0.09, s0 + 1.71, z + 2.59, z + 4.33, 0.16, "panel", back=0.12)
+    n, s0, s1, z0, z1 = 6, -0.36, 1.26, z + 2.59, z + 4.33  # blue lattice on the southeast one
+    blue = looks.paint("#4a78a8", "metal")
+    v.slab(-0.45, 1.35, z + 2.5, z + 4.42, 0.15, "pale", back=0.12)
+    for k in range(1 - n, n):
+        lo, hi = max(0, k) / n, min(n, n + k) / n
+        for flip in (False, True):
+            bar = []
+            for t, d in ((lo, -0.03), (hi, -0.03), (hi, 0.03), (lo, 0.03)):
+                u = min(max(t + d / 1.62, 0), 1)
+                h = min(max(t - k / n, 0), 1)
+                bar.append(v.at(s0 + (s1 - s0) * (1 - u if flip else u), z0 + (z1 - z0) * h, 0.17))
+            m.poly(bar if flip else bar[::-1], blue)
+    for s, t, h in ((3.5, 6.0, 1.3), (7.2, 11.0, 1.0), (10.4, 8.0, 1.5)):  # pipes on the roof
+        m.box(front.at(s, 0, -t)[:2], ALONG, (0.08, 0.08), top - 1.5, top + h, MATS["iron"])
 
 
 def billboard(m, z):
@@ -721,6 +780,16 @@ def ridge(m, low):
         for t in (t0 - o - 0.02, t1 + o + 0.02):  # the boards up the gables
             a, d = spot(e, t), spot(mid, t)
             both([(*a, z0 - 0.25), (*d, z1 - 0.25), (*d, z1 + 0.03), (*a, z0 + 0.03)], white)
+    front = Wall(m, spot(s1, t0 - 0.05), spot(s0, t0 - 0.05), MATS)
+    for s, wide in ((1.0, 0.8), (2.55, 0.9), (3.45, 0.9), (5.0, 0.8)):  # single, pair, single
+        pane(front, s, low + 4.25, low + 5.6, wide)
+    shop = Wall(m, spot(6.9, 0), spot(0, 0), MATS)
+    for s in (1.75, 5.15):  # the flower boxes under the two shop windows
+        shop.slab(s - 1.0, s + 1.0, low + 0.42, low + 0.68, 0.3, "wood")
+        for k in range(9):
+            flower = "cloth" if k % 3 else "red"
+            disc(shop, s - 0.88 + 0.22 * k, low + 0.76, 0.13, 0.12, 0.2, "leaf", 6)
+            disc(shop, s - 0.88 + 0.22 * k, low + 0.82, 0.05, 0.05, 0.22, flower, 6, back=0.2)
     f0, f1, foot = s0 - 0.03, s1 + 0.03, low + 3.72
     edge = z0 + slope * o - 0.07  # where the roof meets the wall
     for t in (t0 - 0.03, t1 + 0.03):
@@ -812,13 +881,20 @@ def build(m, p):
         if b["id"] == "1238417687":
             with m.inferred():
                 upright_sign(m, b["low"])
+                tile_roof(m, b["low"])
+        if b["id"] == "786595791":
+            with m.inferred():
+                chimney(m, b["low"])
 
 
 # looks of the second parts
 MORE = {
     "1238417696/house": {
-        "unverified": ["levels", "back"],
-        "src": ["https://www.mapillary.com/app/?pKey=772466053411140"],
+        "unverified": ["back"],
+        "src": [
+            "seen in the street, October 2026",
+            "https://www.mapillary.com/app/?pKey=772466053411140",
+        ],
         "wall": ["siding", "#dcdccf"],
         "roof": "#8f9594",
         "trim": "#e8e8e4",
@@ -829,8 +905,8 @@ MORE = {
     },
     "786595793/rear": {
         "front": 62,
-        "unverified": ["roof", "windows"],
-        "src": ["NJDEP survey"],
+        "unverified": ["windows"],
+        "src": ["NJDEP survey", "seen in the street, October 2026"],
         "wall": ["brick", "#94614c"],
         "roof": "#bbb4b7",
         "trim": "#b9b4a8",
