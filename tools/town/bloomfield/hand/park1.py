@@ -11,13 +11,13 @@ UNVERIFIED: the north and east sides, how deep the porches are, and the plants' 
 import math
 
 import garden
-from facade import Wall
 from houseparts import balustrade, cased, dormer, hipped, newel, pierced, pillar, shutters, wall
 from letters import write
 from looks import material
 from quad import Frame
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
+from signs import sign
 from techcenter import GLASS
 
 ID = "786603380"
@@ -270,45 +270,6 @@ def body(f):
         f.solid(11.95, 12.6, 3.2, 3.9, 44.6, 48.2, ROUGH)
 
 
-def sign(m, ground):
-    """A red board with gold letters and the round seal on a low brownstone wall, beside a pier."""
-    x, y = SIGN
-    low = ground(x, y)
-    base, top = low + 0.62, low + 1.52
-    m.box((x + 0.12, y), (0.0, 1.0), (1.55, 0.24), low - 0.4, base - 0.08, ROUGH)
-    m.box((x + 0.12, y), (0.0, 1.0), (1.6, 0.3), base - 0.08, base, STONE)
-    m.box((x + 0.1, y), (0.0, 1.0), (1.5, 0.09), base, top, WHITE)
-    w = Wall(m, (x, y + 1.5), (x, y - 1.5), MATS)
-    w.flat(0.06, 2.94, base + 0.06, top - 0.06, "red", 0.01)
-    font = {"wide": 0.66, "face": "DejaVu Serif"}
-    write(w, "BLOOMFIELD", 0.21, 0.95, base + 0.5, "gold", 0.03, **font)
-    write(w, "COLLEGE", 0.21, 0.95, base + 0.19, "gold", 0.03, **font)
-    c = (2.3, base + 0.62)
-    for r, mat, out in ((0.5, WHITE, 0.03), (0.45, RED, 0.04)):
-        ring = [(c[0] + r * math.cos(t), c[1] + r * math.sin(t))
-                for t in (2 * math.pi * k / 24 for k in range(24))]  # fmt: skip
-        m.poly([w.at(s, z, out) for s, z in ring], mat)
-        m.poly([w.at(s, z, -0.02) for s, z in ring[::-1]], mat)
-    shapes = [([(-0.3, -0.2), (0.3, -0.2), (0.24, -0.1), (-0.24, -0.1)], GOLD),  # the lawn
-              ([(-0.1, -0.1), (0.1, -0.1), (0.1, 0.1), (-0.1, 0.1)], GOLD),  # College Hall's tower
-              ([(-0.13, 0.1), (0.13, 0.1), (0, 0.38)], GOLD),
-              ([(-0.46, -0.3), (-0.3, -0.38), (0.3, -0.38), (0.46, -0.3), (0.46, -0.17),
-                (0.3, -0.24), (-0.3, -0.24), (-0.46, -0.17)], WHITE)]  # fmt: skip
-    for pts, mat in shapes[:3]:
-        m.poly([w.at(c[0] + s, c[1] + z, 0.05) for s, z in pts], mat)
-    ribbon = shapes[3][0]
-    for a, b, d, e in ((0, 1, 6, 7), (1, 2, 5, 6), (2, 3, 4, 5)):
-        m.poly([w.at(c[0] + ribbon[k][0], c[1] + ribbon[k][1], 0.06) for k in (a, b, d, e)], WHITE)
-    write(w, "1868", 0.095, c[0], c[1] - 0.36, "dark", 0.07, face="DejaVu Serif")
-    pier = (x + 0.45, y - 1.95)
-    for k in range(6):  # rough courses between flat joints
-        z = low + 0.02 + k * 0.42
-        half = (0.45 - 0.02 * (k % 2), 0.45)
-        m.box(pier, (1.0, 0.0), half, z, z + 0.4, STONE if k % 2 else ROUGH)
-    m.box(pier, (1.0, 0.0), (0.41, 0.41), low - 0.4, low + 2.5, ROUGH)
-    m.box(pier, (1.0, 0.0), (0.48, 0.48), low + 2.54, low + 2.78, STONE, True)
-
-
 def plants(m, ground):
     """Clipped bushes along the porch and round the sign, the tall grass, beds with flowers."""
     f = frame()
@@ -347,6 +308,6 @@ def building(m, ground):
 
 def build(m, p):
     building(m, p.z)
-    sign(m, p.z)
+    sign(m, p.z, SIGN, (0.0, -1.0))
     with m.inferred():
         plants(m, p.z)

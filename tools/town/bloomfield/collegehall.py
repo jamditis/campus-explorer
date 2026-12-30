@@ -1,18 +1,23 @@
-"""College Hall of Bloomfield: three storeys under a flat roof full of ducts, broad steps up to the
-door on the middle floor, and a sunken court with curved seats beside them.
+"""College Hall of Bloomfield (1968): pale concrete, sixteen slender fins across the south front over
+a low storey, narrow bronze windows between them, a thin flat roof that stands out; broad steps up
+to two pairs of crimson doors on the middle floor, and a sunken court with curved tiers beside them.
 
-Every place and height is from the 2023 scan and the 2020 aerial. The brick, its colour and the
-number of floors are as in looks.json. UNVERIFIED: windows, doors and rails, which no photograph
-shows.
+Every place and height is from the 2023 scan and the 2020 aerial. The front was seen in street-level
+imagery, November 2020, by eye: its forms, colours and numbers are from there, its sizes are fitted
+to the scan. UNVERIFIED: the other three sides, and the sizes of windows and doors.
 """
 
 import math
+from types import SimpleNamespace
 
+import garden
 import windows
 from facade import Wall, bays_of
+from houseparts import rod
 from looks import material
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
+from signs import sign
 from techcenter import GLASS, STEEL
 
 ID = "786603389"
@@ -58,12 +63,23 @@ DUCTS = [
 STALLS = [-76.4 - 2.66 * k for k in range(15)]  # lines of the stalls along the west wall
 
 BRICK = material("brick", "#8e5b48")
+PALE = ("concrete", "wall_d3c9b3", "#d3c9b3")
+FIN = ("concrete", "wall_e0d8c6", "#e0d8c6")
+TAN = ("concrete", "wall_b5a48b", "#b5a48b")  # the panels between the floors
+BRONZE = ("metal", "trim_43382e", "#43382e")
+CRIMSON = ("metal", "trim_8f1f2f", "#8f1f2f")
+WHITE = ("concrete", "trim_e6e4dc", "#e6e4dc")
 TRIM = ("concrete", "trim_bdb7aa", "#bdb7aa")
 STEP = ("concrete", "steps_c4b18f", "#c4b18f")
+STAIR = ("concrete", "steps_aca79c", "#aca79c")
 PAVER = ("square_block", "court_a58874", "#a58874")
 BLACK = ("concrete", "roof_595f63", "#595f63")
 METAL = ("metal", "duct_c3cbc8", "#c3cbc8")
 MATS = {"wall": BRICK, "trim": TRIM, "band": TRIM, "glass": GLASS, "frame": STEEL}
+HALL = {**MATS, "wall": PALE, "sash": BRONZE, "fin": FIN, "tan": TAN, "leaf": CRIMSON}
+FINS = 16
+FIR = ("wood", "trim_33472f", "#33472f")
+SIGN = (385.2, -130.6), (0.85, 0.527)  # its middle and the way it is read
 
 
 def at(e, n):
@@ -118,31 +134,70 @@ def bar(m, a, b, half, z0, z1, mat, more=0.0):
     m.box(((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), u, (d / 2 + more, half), z0, z1, mat, bottom=True)
 
 
+def strip(w, s, wide, z0, z1, panes):
+    """A narrow window in dark bronze, flush with the wall."""
+    w.flat(s - wide / 2, s + wide / 2, z0, z1, "glass", 0.01)
+    windows.frame(w, s - wide / 2, s + wide / 2, z0, z1, 0.03, 0.06, 1, panes, "sash", 0.05)
+
+
+def tall(w, s, wide):
+    """The windows of the two upper floors over each other, a tan panel between them."""
+    strip(w, s, wide, DOOR + 0.45, 43.75, 2)
+    w.flat(s - wide / 2, s + wide / 2, 43.75, 45.35, "tan", 0.015)
+    strip(w, s, wide, 45.35, ROOF - 0.75, 2)
+
+
+def front(w):
+    """The south side: the fins, what lies between them, and the doors at the head of the steps."""
+    pitch = (w.len - 0.24) / (FINS - 1)
+    d0, d1 = STEPS[0] + 0.4, STEPS[1] - 0.25
+    for k in range(FINS):
+        s = 0.12 + pitch * k
+        foot = 43.75 if d0 < s < d1 else DOOR - 0.1
+        w.slab(s - 0.11, s + 0.11, foot, ROOF - 0.2, 0.5, "fin")
+        if k == FINS - 1:
+            break
+        s += pitch / 2
+        if d0 < s < d1:
+            strip(w, s, 0.8, 45.35, ROOF - 0.75, 2)
+            w.flat(s - 0.4, s + 0.4, 43.8, 45.35, "tan", 0.015)
+        else:
+            tall(w, s, 0.8)
+        if not STEPS[0] - 0.3 < s < STEPS[1] + 0.3:
+            strip(w, s, 1.0, COURT + 1.1, DOOR - 0.45, 1)
+    mid = (d0 + d1) / 2
+    w.flat(d0, d1, DOOR + 0.02, 43.4, "sash", 0.012)
+    for c in (mid - 1.25, mid + 1.25):  # two pairs of doors with a tall pane in each leaf
+        for a, b in ((c - 0.95, c - 0.02), (c + 0.02, c + 0.95)):
+            w.slab(a, b, DOOR + 0.04, 43.15, 0.05, "leaf")
+            w.flat(a + 0.2, b - 0.2, DOOR + 0.95, 42.95, "glass", 0.055)
+            grip = b - 0.12 if b < c else a + 0.08
+            w.slab(grip, grip + 0.04, DOOR + 0.85, DOOR + 1.25, 0.12, "frame", back=0.05)
+
+
 def walls(m):
     for i, a in enumerate(RING):
         b = RING[(i + 1) % len(RING)]
-        w = Wall(m, a, b, MATS)
+        w = Wall(m, a, b, HALL)
         w.flat(0, w.len, FOOT, COURT + 0.3, "trim")
-        middles = bays_of(w.len, 3.6)[0] if w.len > 5 else []
-        door = (STEPS[0] + 0.55, STEPS[1] - 0.4, DOOR + 0.02, 43.35)
-        with m.inferred():
-            for z0, z1, foot, head in (
-                (COURT + 0.3, DOOR, 39.3, 40.6),
-                (DOOR, UPPER, 41.9, 43.9),
-                (UPPER, ROOF, 45.8, 47.8),
-            ):
-                holes = [(s - 0.95, s + 0.95, foot, head) for s in middles]
-                if i == FRONT and z0 < UPPER:
-                    holes = [h for h in holes if h[1] < STEPS[0] - 0.1 or h[0] > STEPS[1] + 0.1]
-                front = [door] if i == FRONT and z0 == DOOR else []
-                windows.row(w, z0, z1, holes, front, (3, 2), z0 > COURT + 1)
-        w.slab(0, w.len, DOOR - 0.12, DOOR + 0.1, 0.05, "band")
-        bar(m, a, b, 0.2, ROOF - 0.35, ROOF + 0.2, TRIM, 0.1)
+        w.flat(0, w.len, COURT + 0.3, ROOF, "wall")
+        if i == FRONT:
+            front(w)
+        elif w.len > 12:
+            with m.inferred():
+                for s in bays_of(w.len, 3.0)[0]:
+                    tall(w, s, 0.9)
+                    strip(w, s, 1.2, COURT + 1.4, DOOR - 0.45, 1)
+        w.slab(0, w.len, DOOR - 0.14, DOOR + 0.06, 0.06, "band")
+    slab = Polygon(RING).buffer(0.85, join_style="mitre")
+    ring = list(slab.exterior.coords)[:-1]
+    ring = ring if slab.exterior.is_ccw else ring[::-1]
+    m.prism(ring, ROOF - 0.22, ROOF + 0.02, FIN, True)
 
 
 def roof(m):
     for ring in ([RING[k] for k in (0, 1, 6, 7)], RING[2:6]):
-        m.poly([(*p, ROOF) for p in ring], BLACK)
+        m.poly([(*p, ROOF + 0.03) for p in ring], BLACK)
     m.prism(HEAD, ROOF, TOP, BRICK, top=False)
     m.poly([(*p, TOP) for p in HEAD], BLACK)
     for a, b in zip(HEAD, HEAD[1:] + HEAD[:1], strict=True):
@@ -162,7 +217,7 @@ def entrance(m):
     for k in range(COUNT):
         n0 = LANDING - k * TREAD
         n1 = 0.05 if k == 0 else n0 + TREAD
-        m.prism([at(e0, n0), at(e1, n0), at(e1, n1), at(e0, n1)], FOOT, DOOR - k * rise, STEP)
+        m.prism([at(e0, n0), at(e1, n0), at(e1, n1), at(e0, n1)], FOOT, DOOR - k * rise, STAIR)
     end = LANDING - (COUNT - 1) * TREAD
     for e in (e0 - 0.1, e1 + 0.1):
         for d in (-0.12, 0.12):  # both faces of the sloping side wall
@@ -177,9 +232,16 @@ def entrance(m):
         m.poly([(*at(a, end), FOOT), (*at(b, end), FOOT), (*at(b, end), WALK + 0.25),
                 (*at(a, end), WALK + 0.25)], TRIM)  # fmt: skip
     m.prism([at(e0, -2.55), at(e1 + 0.2, -2.55), at(e1 + 0.2, 0.05), at(e0, 0.05)], 43.45, 43.75,
-            TRIM, bottom=True)  # fmt: skip
+            WHITE, bottom=True)  # fmt: skip
     for e in (e0 + 0.15, e1 - 0.15):
-        m.box(at(e, -2.35), E, (0.12, 0.12), DOOR, 43.45, TRIM)
+        m.box(at(e, -2.35), E, (0.07, 0.07), DOOR, 43.45, STEEL)
+    f = SimpleNamespace(m=m, at=at)
+    for e in (e0 + 0.12, (e0 + e1) / 2, e1 - 0.12):  # rails down the steps
+        for up in (0.5, 0.95):
+            rod(f, (e, LANDING, DOOR + up), (e, end, WALK + up), 0.022, STEEL)
+        for k in range(5):
+            n, z = LANDING + (end - LANDING) * k / 4, DOOR + (WALK - DOOR) * k / 4
+            m.box(at(e, n), E, (0.022, 0.022), z - 0.2, z + 0.95, STEEL)
 
 
 def sunken(m, z):
@@ -221,8 +283,25 @@ def sunken(m, z):
             bar(m, a, b, 0.025, low + up, low + up + 0.05, STEEL)
 
 
+def planting(m, z):
+    """Clipped hedges along the court and the front, evergreens and bushes toward the corner."""
+    garden.hedge(m, (346.6, -130.9), (359.8, -131.7), z, 0.7, 0.8)
+    garden.hedge(m, (367.8, -124.9), (374.6, -125.5), z, 0.9, 0.9)
+    firs = ((371.6, -128.6, 1.7, 7.0), (380.4, -123.4, 1.8, 8.0), (384.6, -122.8, 1.5, 6.2))
+    for x, y, r, high in firs:
+        garden.cypress(m, (x, y), z(x, y) - 0.1, r, high, FIR)
+    for x, y in ((382.2, -131.0), (383.4, -132.0), (387.0, -131.2), (388.0, -129.6)):
+        garden.bush(m, (x, y), z(x, y) - 0.05, 0.55, 0.7)
+
+
 def build(m, p):
     walls(m)
     roof(m)
     entrance(m)
     sunken(m, p.z)
+
+
+def surround(m, p):
+    sign(m, p.z, *SIGN)
+    with m.inferred():
+        planting(m, p.z)

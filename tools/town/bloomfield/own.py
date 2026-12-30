@@ -130,6 +130,7 @@ def build(m, p, _rail_z):
     techcenter.build(m, p)
     westminster.build(m, p)
     collegehall.build(m, p)
+    collegehall.surround(m, p)
     library.build(m, p)
     talbott.build(m, p)
     halls.build(m, p)
