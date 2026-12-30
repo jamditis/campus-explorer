@@ -1,6 +1,6 @@
 """The ground round Bloomfield's campus halls that the map lacks, read from the 2020 aerial: walks,
-landings, the arched drive before Westminster Arts Center, and lawn where shadows were asphalt.
-"""
+landings, a drive, the arched drive before Westminster Arts Center, and lawn where shadows were
+asphalt."""
 
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -30,13 +30,19 @@ DRIVE = (131.5, -295.1), 9.4, 6.0  # the arched drive: middle, outer and inner r
 LANDINGS = [
     box(57.5, -163.5, 75.0, -160.0),  # Seibert Hall
     Point(64.5, -184.5).buffer(3.2),  # Knox Hall
-    box(118.6, -183.9, 125.7, -173.6),  # Talbott Hall
+    box(118.6, -184.5, 131.6, -173.4),  # Talbott Hall
+    box(73.0, -166.0, 78.8, -163.6),  # between Seibert and Knox Halls
+    Polygon([(145.0, -239.9), (169.0, -238.9), (170.3, -247.5), (147.5, -248.0), (145.5, -246.5)]),
+    Polygon([(114.0, -206.2), (119.2, -207.4), (119.0, -213.2), (116.4, -213.0)]),  # library
     Polygon([(97.5, -287.2), (103.5, -286.3), (103.8, -290.0), (109.0, -294.8), (103.4, -299.0),
              (99.0, -297.0)]),
 ]  # fmt: skip
-SHADOWS = [box(96.0, -226.0, 158.5, -131.0), box(78.0, -198.0, 88.0, -169.0),
-           box(53.0, -190.0, 66.0, -179.0),
-           box(90.0, -300.0, 173.5, -250.0)]  # fmt: skip
+SHADOWS = [
+    box(53.0, -190.0, 66.0, -179.0),
+    box(90.0, -300.0, 173.5, -262.0),
+    box(122.6, -203.6, 128.8, -196.4),  # two trees
+    box(68.0, -134.0, 77.6, -125.4),
+]
 
 
 def plaza():
@@ -48,5 +54,5 @@ def plaza():
 
 
 def green():
-    """Where the plan has shadows of trees and halls as asphalt: it is lawn."""
+    """Where the plan still has beds, trees and shadows beside a hall as asphalt: it is lawn."""
     return unary_union(SHADOWS)

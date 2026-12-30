@@ -31,6 +31,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      `quad.py`) and the gymnasium (`gymnasium.py`; their windows and doors are guesses until there is a photograph), Franklin Street Residence Hall (`franklin.py`), Knox, Seibert, Jarvie and Richards Halls and the churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks and lawns round the halls are read from the aerial (`grounds.py`).
+   - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
      needed; a web search on 29 December 2026 found none that may be used as a source.
    - Then the ground round them: walks, steps, hedges.
@@ -46,7 +47,8 @@ survey. **To make the plan new** (a larger box) the survey is needed, which is n
 in the campus's frame: x -740 to 580, y -7620 to -6460): `lid/lidar.npz` with `fetch.py scan` (the four squares J6B5, J6B6, J6B9,
 J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `map2.osm`, `st/structures.json` with
 `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then
-`python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory).
+`python tools/town/plan.py tools/town/bloomfield EV` (8 minutes, 3 GB of memory). The plan of 30 December 2026 has lawns between curb and sidewalk (`verges.py`) and no tree
+shadows as asphalt (`cover.py`).
 
 **Also open:** #574 (the Recreation Center's lobby needs a new drawing from photographs); Morehead Hall stays shut inside
 until the maintainer says otherwise.

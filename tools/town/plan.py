@@ -26,6 +26,7 @@ import houseplan
 import numpy as np
 import shapely
 import shapes
+import verges
 from pyproj import Transformer
 from scipy.ndimage import gaussian_filter, maximum_filter, median_filter
 from scipy.spatial import cKDTree
@@ -477,6 +478,8 @@ def beside(rows, road, aside=0.9):
 
 def lighter(areas, by=0.18):
     """The areas of the ground with fewer points; the edges that two of them share stay the same."""
+    areas = {k: unary_union([g for g in getattr(a, "geoms", [a]) if g.geom_type == "Polygon"])
+             for k, a in areas.items()}  # fmt: skip
     net = unary_union([shapely.set_precision(g.boundary, 0.01) for g in areas.values()])
     net = unary_union(shapely.set_precision(net, 0.01))
     parts = [(g, k) for k, a in areas.items() for g in getattr(a, "geoms", [a])]
@@ -635,7 +638,7 @@ def main(folder, evidence):
     yard = free.difference(unary_union([pave, lawn]))
     if len(list(ev.glob("*/ortho2020.json"))) and pts.shape[1] > 7:
         soil = cls == 2
-        bright = cover.brightness(x[soil], y[soil], pts[soil, 7], bounds)
+        bright = cover.brightness(x[soil], y[soil], pts[soil, 7], bounds, pts[soil, 5])
         hard = cover.cells(unary_union([road, lots]).buffer(-0.7), bounds)
         soft = cover.cells(lawn.buffer(-1.5), bounds)
         score = cover.paved(cover.aerial(ev, origin, bounds), bright, hard, soft)
@@ -644,9 +647,21 @@ def main(folder, evidence):
         # a drive or a court joins the street; what lies loose behind a house is a shaded lawn
         way = unary_union([road, pave, lots]).buffer(1.5)
         hard = unary_union([g for g in getattr(hard, "geoms", [hard]) if g.intersects(way)])
+        # open water is as dark in the scan as asphalt
+        brook = unary_union([LineString(p).buffer(6) for p, t in ways.values() if len(p) > 1
+                             and t.get("waterway") and "tunnel" not in t])  # fmt: skip
+        hard = hard.difference(brook)
         green = yard.difference(unary_union([hard, lots])).buffer(-0.3).buffer(0.3)
         lawn = unary_union([lawn, green])
         yard = yard.difference(green)
+        fine = cover.brightness(x[soil], y[soil], pts[soil, 7], bounds, pts[soil, 5], verges.CELL)
+        verge, walk, reach = verges.walks(road, verges.sampler(fine, bounds), frame)
+        verge = verge.union(pave.intersection(reach).difference(walk)).intersection(free)
+        verge = verge.difference(unary_union([paths, plaza, alleys, lots]))
+        walk = walk.intersection(free).difference(verge)
+        pave = unary_union([pave.difference(verge), walk])
+        lawn = unary_union([lawn.difference(walk), verge])
+        yard = yard.difference(unary_union([verge, walk]))
     lot = lots.intersection(yard).buffer(-0.05).buffer(0.05)
     marks = unary_union(stalls(ways, lot))
     yard = yard.difference(lot)

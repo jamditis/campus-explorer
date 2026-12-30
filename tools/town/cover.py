@@ -7,7 +7,13 @@ import json
 import numpy as np
 import shapely
 from PIL import Image
-from scipy.ndimage import binary_opening, gaussian_filter, median_filter, uniform_filter
+from scipy.ndimage import (
+    binary_opening,
+    gaussian_filter,
+    median_filter,
+    percentile_filter,
+    uniform_filter,
+)
 from shapely.ops import unary_union
 
 STEP = 0.5
@@ -32,10 +38,12 @@ def aerial(folder, origin, bounds):
     return out
 
 
-def brightness(x, y, value, bounds):
-    """The mean brightness of the ground's returns per cell, bare cells from round about."""
-    nx, ny = (round((bounds[k + 2] - bounds[k]) / STEP) for k in (0, 1))
-    i, j = ((x - bounds[0]) / STEP).astype(int), ((y - bounds[1]) / STEP).astype(int)
+def brightness(x, y, value, bounds, pieces=None, step=STEP):
+    """The mean brightness of the ground's returns per cell, bare cells from round about.
+    `pieces`: in how many returns each pulse came back. A tree splits the pulse and only ever
+    weakens it, so where many pulses are split, the strongest returns round a cell count."""
+    nx, ny = (round((bounds[k + 2] - bounds[k]) / step) for k in (0, 1))
+    i, j = ((x - bounds[0]) / step).astype(int), ((y - bounds[1]) / step).astype(int)
     m = (i >= 0) & (j >= 0) & (i < nx) & (j < ny)
     n, total = np.zeros((ny, nx)), np.zeros((ny, nx))
     np.add.at(n, (j[m], i[m]), 1)
@@ -44,6 +52,13 @@ def brightness(x, y, value, bounds):
     for sigma in (0.6, 1.5, 5):
         w, t = gaussian_filter(n, sigma), gaussian_filter(total, sigma)
         out = np.where(np.isnan(out) & (w > 1e-3), t / np.maximum(w, 1e-3), out)
+    if pieces is not None:
+        split, top = np.zeros((ny, nx)), np.zeros((ny, nx))
+        np.add.at(split, (j[m], i[m]), pieces[m] > 1)
+        np.maximum.at(top, (j[m], i[m]), value[m] * np.clip(pieces[m], 1, 3))
+        share = gaussian_filter(split, 1.5) / np.maximum(gaussian_filter(n, 1.5), 1e-3)
+        under = np.clip((share - 0.08) / 0.2, 0, 1)
+        out = out + under * np.maximum(percentile_filter(top, 75, 5) - out, 0)
     return np.nan_to_num(out, nan=float(np.nanmedian(out)))
 
 

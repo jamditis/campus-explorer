@@ -21,7 +21,7 @@ class Grounds(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
-        d["box"] = [80, -300, 180, -120]
+        d["box"] = [60, -300, 180, -120]
         cls.m, cls.p = mesh.Mesh(), build.Plan(d, own)
         build.ground(cls.m, cls.p, own.holes(), Polygon())
 
@@ -38,6 +38,17 @@ class Grounds(unittest.TestCase):
             self.assertEqual(self.kind(x, y), pave, f"{x}, {y}")
         for x, y in ((130.1, -200.3), (143.1, -288.1), (136.2, -278.3)):
             self.assertEqual(self.kind(x, y), lawn, f"{x}, {y}")
+
+    def test_drives_and_verges_come_from_the_survey(self):
+        """The drives between the halls on the scan (dark and even), the lawn under the tree south
+        of Talbott Hall, and Beach Street's walk behind its strip of lawn."""
+        drives, lawns = (
+            ((81.3, -140.2), (149.3, -162.2), (150.2, -193.3)),
+            ((121.4, -204.2), (133.0, -205.0), (162.5, -215.3)),
+        )
+        for x, y in drives + lawns:
+            want = "asphalt" if (x, y) in drives else "grass"
+            self.assertEqual(self.kind(x, y)[0], want, f"{x}, {y}")
 
 
 if __name__ == "__main__":
