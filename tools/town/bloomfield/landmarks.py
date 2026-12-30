@@ -49,23 +49,6 @@ class Tower:
             self.m.box((x, y), u, half, z0 + self.low, z1 + self.low, mat, bottom=True)
 
 
-def presbyterian(m, row):
-    """The church at the head of the green: a stone tower and a white steeple in three stages."""
-    t, white = Tower(m, row, (13.2, 2.9)), ("", "steeple_white", "#ece9e0")
-    t.square([(3.25, -0.6), (3.25, 23.4)], stone("#7e4a3c"))
-    t.square([(3.25, 23.4), (3.55, 23.6), (3.55, 24.1), (3.3, 24.1), (3.3, 24.9), (2.6, 24.9),
-              (2.6, 29.4), (2.9, 29.6), (2.9, 30.0), (2.2, 30.2)], white)  # fmt: skip
-    with m.inferred():
-        t.louvres(3.25, 18.6, 21.8, 0.32)
-        t.louvres(3.25, 7.6, 10.4, 0.28, GLASS)
-        t.louvres(2.6, 25.6, 28.8, 0.4)
-        high = [(2.25, 30.1), (2.25, 33.9), (2.5, 34.1), (2.5, 34.4), (1.7, 35.4), (0.55, 36.6),
-                (0.12, 38.0), (0.0, 38.0)]  # fmt: skip
-        eighth = t.turn + math.pi / 8
-        turned(m, t.c, [(r, t.low + z) for r, z in high], white, 8, eighth)
-        openings(m, t.c, 2.25, 8, t.low + 30.8, t.low + 33.3, 0.5, DARK, eighth)
-
-
 def arts(m, row):
     """Westminster Arts Center: a round tower with an open belfry under a red cone."""
     t, wall, trim = (
@@ -287,16 +270,8 @@ def richards(m, row):
     return portico(m, row, 5.9, 9.7, 4.4, 1.0, 4, 1.15)
 
 
-def library(m, row):
-    """The four columns of the way in from Broad Street."""
-    a, b = wall_of(row, row["body"][0][0][:2], 0.5, 9.0)
-    pale, low = stone("#eeeae0"), row["low"]
-    front(m, a, b, 1.6, low + 0.3, low + 6.6, 0, 4, 0.36, (pale, pale, pale, pale))
-
-
 SEIBERT = 11.4  # looks.json `top`: where Seibert Hall's slates begin
 TOWERS = {
-    "1071175226": presbyterian,
     "1288160285": arts,
     "1289161184": methodist,
     "786595789": franklin,
@@ -304,7 +279,6 @@ TOWERS = {
     "786595794": seibert,
     "786595798": jarvie,
     "786595796": richards,
-    "1071175227": library,
 }
 
 
