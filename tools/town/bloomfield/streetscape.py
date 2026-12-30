@@ -107,6 +107,8 @@ def hydrant(street):
 
 def lamp(name, q, out):
     """(kinds, metres between them) of a street's lamps on the side `out`, or None."""
+    if name == "Bloomfield Avenue" and -20 < q[1] < 65:  # plain before the Sacred Heart School
+        return ["lamp_cobra"], 34
     if name == "Bloomfield Avenue":  # dark posts with bell shades toward Glen Ridge
         return (["lamp_goose"], 30) if q[1] > 130 else (COBRA, 34)
     if name == "Municipal Plaza":
