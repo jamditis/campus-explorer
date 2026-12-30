@@ -4,31 +4,37 @@ college's bell between two stone piers before it.
 
 The outline and the heights of the roof are the plan's (2023 scan). The west front is measured on
 "Seibert Hall BC jeh.jpg" of Wikimedia Commons (17 March 2010, CC0), taken nearly square to it, with
-the scan's length of the front as its scale. The quad side is in seibertquad.py. UNVERIFIED: the two
-ends, which repeat the front's windows, the front porch's depth, the bell's sizes, and the places of
-the bushes and hedges along the front. The bell's place is from two photographs (2010, 2023) and the
-slanting walk of the 2020 aerial.
+the scan's length of the front as its scale. The quad side is in seibertquad.py. The two
+ends, the colours, the car park and the hedge are as seen by eye in October 2026, the car park's
+outline from the 2020 aerial. UNVERIFIED: the dormer at the north end, the front porch's depth, the
+bell's sizes, and the places of the bushes and hedges along the front. The bell's place is from two
+photographs (2010, 2023) and the slanting walk of the 2020 aerial.
 """
 
 import math
 
+import fittings
 import garden
+import grounds
 import seibertquad
 import windows
-from facade import Wall, bays_of
+from facade import Wall
 from forms import turned
 from letters import write
 from looks import material
-from shapely.geometry import Polygon, box
+from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
+from shapes import cdt
+from signs import sign
 from techcenter import GLASS
 
 ID = "786595794"
 RING = [(62.05, -138.11), (60.24, -158.12), (74.46, -159.41), (76.28, -139.39)]
-BRICK = material("brick", "#a67262")
+BRICK = material("brick", "#b06f55")
 BROWN = ("concrete", "trim_6f544b", "#6f544b")  # brownstone
-SLATE, FLAT = ("shingle", "roof_555d63", "#555d63"), ("roof", "roof_8e8c86", "#8e8c86")
-CREAM = ("plaster", "trim_d9cc98", "#d9cc98")
+BASE = ("square_block", "wall_7d5243", "#7d5243")  # rough courses of it, with their joints
+SLATE, FLAT = ("shingle", "roof_787f87", "#787f87"), ("roof", "roof_59636d", "#59636d")
+CREAM = ("plaster", "trim_f0e6cb", "#f0e6cb")
 YELLOW = ("wood", "trim_d8c67e", "#d8c67e")
 SASH = ("metal", "trim_5d5347", "#5d5347")
 IRON = ("metal", "trim_2e3331", "#2e3331")
@@ -36,13 +42,13 @@ LEAD = ("metal", "trim_4e4c4b", "#4e4c4b")  # the porch's roof
 PALE = ("concrete", "wall_b9b6ae", "#b9b6ae")
 BRONZE = ("metal", "trim_4b504d", "#4b504d")
 PLATE = ("metal", "trim_4a3a28", "#4a3a28")
-STONE = ("square_block", "wall_776359", "#776359")
-COPING = ("concrete", "trim_77736c", "#77736c")
+STONE = ("square_block", "wall_a89c88", "#a89c88")
+COPING = ("concrete", "trim_9a9385", "#9a9385")
 PAVER = material("brick", "#84594b")
 SIGN = ("plaster", "trim_efeee9", "#efeee9")
 MATS = {"wall": BRICK, "trim": BROWN, "glass": GLASS, "sash": SASH, "cream": CREAM, "iron": IRON,
         "yellow": YELLOW, "sign": SIGN, "unit": seibertquad.UNIT, "shade": seibertquad.SHADE,
-        "brown": seibertquad.BROWN}  # fmt: skip
+        "brown": seibertquad.BROWN, "base": BASE}  # fmt: skip
 LOW, FLOOR, TOP = 39.2, 41.62, 51.55  # the walls' foot, the base's top, the walls' top
 EAVE, SLOPE, CROWN = 51.95, 55.05, 55.55  # the gutter, the slates' top, the roof
 INSET, OUT = 1.35, 0.5  # how far the slates lean back, how far the eave stands out
@@ -59,6 +65,10 @@ BUSHES = [  # along the front, before it, radius, height; the two beside the ste
     (15.3, 1.0, 0.6, 1.5),
     (18.9, 1.0, 0.5, 0.9),
 ]
+YEW = (58.0, -158.9)  # an egg of clipped yew at the south-west corner, two storeys high
+OAK = (65.0, -125.2)
+CORNER_HEDGE = [(74.6, -124.7), (62.5, -123.8), (60.9, -124.6), (60.2, -126.4), (59.4, -136.5)]
+SIGN_AT = (77.3, -124.6)
 HEDGES = [(1.4, 3.3, 0.9), (9.8, 14.2, 3.0), (16.0, 18.3, 0.9)]  # from, to, before the front
 
 
@@ -88,12 +98,41 @@ def green():
     return seibertquad.lawn(*RING[2:4])
 
 
+def trees(p):
+    """Broad oaks and no conifers round the hall, none in the car park."""
+    kinds, out = p.d["kinds"], []
+    evergreen = [kinds.index(k) for k in ("NorwaySpruce", "WhitePine") if k in kinds]
+    for t in p.d["trees"]:
+        q = Point(t[:2])
+        if grounds.LOT.buffer(1.0).contains(q) or math.dist(t[:2], YEW) < 3:
+            continue
+        if t[4] in evergreen and q.distance(Polygon(RING)) < 35:
+            t = [*t[:4], kinds.index("PinOak" if t[2] > 11 else "RedMaple")]
+        out.append(t)
+    p.d["trees"] = [*out, [*OAK, 20.6, 6.4, kinds.index("PinOak")]]
+
+
+def north_ground(m, p):
+    """The clipped hedge round the corner, the college's sign at its end, a bed of flowers there."""
+    for a, b in zip(CORNER_HEDGE, CORNER_HEDGE[1:], strict=False):
+        garden.hedge(m, a, b, p.z, 1.0, 1.3)
+    sign(m, p.z, SIGN_AT, (-1.0, 0.03), pier=False)
+    bed = [(75.2, -122.75), (79.3, -122.9), (79.3, -124.0), (75.2, -123.85)]
+    garden.bed(m, bed, p.z)
+    spots = [(75.5 + 0.33 * k, -123.0 - 0.28 * j) for k in range(12) for j in range(3)]
+    garden.flowers(m, spots, p.z, seibertquad.BLOOMS, 0.14)
+    if getattr(p, "props", None):
+        for k, s in enumerate((3.4, 6.3, 9.2)):  # cars with their fronts to the wall
+            x, y = Wall(None, RING[3], RING[0], {}).at(s, 0, 4.1)[:2]
+            p.props.car(x, y, math.atan2(-0.996, 0.09), "seibert", k)
+
+
 def wall(m, k, columns, doors=()):
     """`doors`: the places without a window on the ground floor."""
     a, b = RING[k], RING[(k + 1) % 4]
     w = Wall(m, a, b, MATS)
     cellar = [(s - 0.5, s + 0.5, 40.55, 41.2) for s in columns]
-    windows.row(w, LOW, FLOOR, [], (), wall="trim")
+    windows.row(w, LOW, FLOOR, [], (), wall="base")
     for s0, s1, z0, z1 in cellar:  # barred windows of the basement
         if k not in (0, 2) or not (k or PORCH[0] - 0.6 < (s0 + s1) / 2 < PORCH[1] + 0.6):
             w.flat(s0, s1, z0, z1, "glass", 0.01)
@@ -110,6 +149,55 @@ def wall(m, k, columns, doors=()):
     return w
 
 
+def end(m, k, doors=()):
+    """An end wall: three windows close together, the middle one narrow and a little lower, and a
+    blind panel in the brick toward each corner. `doors`: storeys whose middle window is a door."""
+    a, b = RING[k], RING[(k + 1) % 4]
+    w = Wall(m, a, b, MATS)
+    mid = w.len / 2
+    windows.row(w, LOW, FLOOR, [], (), wall="base")
+    w.slab(0, w.len, FLOOR - 0.14, FLOOR, 0.06, "trim")
+    for j, (z0, z1, foot, head) in enumerate(STOREYS):
+        small = (mid - 0.38, mid + 0.38, foot, head - 0.22)
+        if j in doors:
+            small = (mid - 0.45, mid + 0.45, z0 + 0.01, head - 0.1)
+        holes = [(mid - 2.65, mid - 1.45, foot, head), small, (mid + 1.45, mid + 2.65, foot, head)]
+        blind = [(s - 0.6, s + 0.6, foot, head) for s in (1.75, w.len - 1.75)]
+        for t in cdt(box(0, z0, w.len, z1).difference(
+                unary_union([box(s0, c, s1, d) for s0, s1, c, d in holes + blind]))):  # fmt: skip
+            m.poly([w.at(*q) for q in t], BRICK)
+        for s0, s1, c, d in blind:
+            windows.reveal(w, s0, s1, c, d, 0.09, "wall")
+            w.flat(s0, s1, c, d, "wall", -0.09)
+            w.slab(s0 - 0.08, s1 + 0.08, c - 0.12, c, 0.06, "trim")
+        for q in holes:
+            if j in doors and q is small:
+                windows.reveal(w, *q, 0.08, "cream")
+                w.flat(*q, "cream", -0.08)
+                for z, top in ((z0 + 0.15, z0 + 0.95), (z0 + 1.1, q[3] - 0.15)):
+                    for s0, s1 in ((mid - 0.35, mid - 0.04), (mid + 0.04, mid + 0.35)):
+                        w.slab(s0, s1, z, top, -0.05, "sign", -0.08)
+                continue
+            windows.window(w, q, 2, 2, True)
+    for z, y, out in ((50.75, 50.85, 0.05), (50.95, 51.08, 0.08), (51.3, TOP, 0.16)):
+        w.slab(-out, w.len + out, z, y, out, "wall", ends=False)
+    return w
+
+
+def north(m):
+    """The end toward Liberty Street with its iron fire escape and the name on a white board."""
+    w = end(m, 3)
+    on = lambda *_: (w, w.len / 2)  # noqa: E731
+    on.mesh = m
+    fittings.escape({"wide": 6.4, "deep": 1.25, "floors": [1, 2, 3]}, "", on, LOW,
+                    [z[0] - LOW for z in STOREYS], TOP, 2)  # fmt: skip
+    w.slab(1.0, 2.9, 45.02, 45.38, 0.05, "sign")
+    write(w, "SEIBERT HALL", 0.17, 1.95, 45.12, "iron", 0.055)
+    for s in (1.25, 2.1):
+        w.slab(s, s + 0.55, 44.6, 44.88, 0.04, "sign")
+    return w
+
+
 def ring_out(d):
     """The outline, `d` metres wider on every side."""
     return list(Polygon(RING).buffer(d, join_style="mitre").exterior.coords)[:-1]
@@ -121,8 +209,8 @@ def level(inner, z):
 
 def roof(m):
     """The eave, the slates, the crown that stands out over them, and the chimney."""
-    m.prism(ring_out(OUT - 0.1), TOP, EAVE - 0.12, CREAM, True)
-    m.prism(ring_out(OUT), EAVE - 0.12, EAVE, CREAM, True)
+    m.prism(ring_out(0.18), TOP, EAVE - 0.16, BRICK, True)
+    m.prism(ring_out(OUT), EAVE - 0.16, EAVE, CREAM, True)  # one thin cornice
     foot, head = ring_out(0.25), ring_out(0.25 - INSET)
     foot = [min(foot, key=lambda p, c=c: math.dist(p, c)) for c in RING]
     head = [min(head, key=lambda p, c=c: math.dist(p, c)) for c in RING]
@@ -135,7 +223,10 @@ def roof(m):
         m.poly([(*lip[i], CROWN - 0.12), (*lip[j], CROWN - 0.12), (*lip[j], CROWN),
                 (*lip[i], CROWN)], CREAM)  # fmt: skip
     m.poly(level(lip, CROWN), FLAT)
-    m.box((69.4, -148.6), (0.09, 0.996), (0.75, 0.4), CROWN - 0.1, 56.85, PALE)
+    for c, half in (((62.9, -149.2), 1.2), ((70.0, -149.8), 1.15)):  # two low stacks and a vent
+        m.box(c, (0.996, -0.09), (half, 0.38), CROWN - 0.1, CROWN + 0.75, PALE)
+        m.box(c, (0.996, -0.09), (half + 0.07, 0.45), CROWN + 0.75, CROWN + 0.85, COPING, True)
+    m.box((66.5, -149.5), (0.996, -0.09), (0.35, 0.3), CROWN - 0.1, CROWN + 0.45, PALE)
 
 
 def dormer(w, s):
@@ -336,13 +427,11 @@ def building(m, ground):
     for s in (0.12, 6.62, w.len - 0.12):
         w.slab(s - 0.05, s + 0.05, 40.4, 51.4, 0.12, "sash", back=0.02)
     seibertquad.porch(m, *RING[2:4], FLOOR, 38.9, ground)
+    w = end(m, 1, doors=(0,))
+    dormer(w, w.len / 2)
+    w = north(m)
     with m.inferred():
-        for k in (1, 3):
-            a, b = RING[k], RING[(k + 1) % 4]
-            long = math.dist(a, b)
-            w = wall(m, k, bays_of(long, 2.6)[0])
-            for s in (2.6, long / 2, long - 2.6):
-                dormer(w, s)
+        dormer(w, w.len / 2)
         seibertquad.side(m, *RING[1:3], FLOOR, 38.9, ground)
         porch(Wall(m, *RING[:2], MATS), ground)
     roof(m)
@@ -350,6 +439,9 @@ def building(m, ground):
 
 def build(m, p):
     building(m, p.z)
+    garden.bush(m, YEW, p.z(*YEW) - 0.3, 1.75, 6.3)
+    north_ground(m, p)
+    trees(p)
     with m.inferred():
         bell(m, p.z)
         seibertquad.flowers(m, *RING[2:4], p.z)

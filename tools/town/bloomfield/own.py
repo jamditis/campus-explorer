@@ -130,6 +130,7 @@ def mend(d):
 
 
 def redraw(p, d):
+    d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
     return sixcorners.redraw(d, streetscape.CENTER)
 

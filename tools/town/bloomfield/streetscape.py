@@ -57,6 +57,7 @@ SIGNALS = [
     (-165, -515, 30, "signal_mast_black"),
     (350, -480, 40, "signal_mast_black"),
     (0, -110, 30, "signal_mast_grey"),  # Liberty Street
+    (17, -169, 40, "signal_mast_grey"),  # Franklin Street, at the round tower
     (210, -495, 30, "signal_mast_grey"),  # Montgomery Street
 ]
 GOOSE = ["lamp_goose", "lamp_goose_banner", "lamp_goose_banner", "lamp_goose_basket"]
@@ -76,6 +77,10 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("hydrant", (-38, 386), 0.65, 0),
     ("planter_town", (10, -415), 0.95, 0),
     ("flowerpot", (-305, 185), 0.95, 0),
+    # before the Franklin Street Residence Hall, seen in the street in October 2026
+    ("flowerpot", (8.5, -246.5), 0.95, 0),
+    ("sign_crossing", (10.0, -236.0), 0.6, 0),
+    ("bench", (12.0, -222.0), 0.95, 0),
 ]
 SHELTERS = [(20, -35), (160, -455), (85, -555)]
 OWN_SHELTERS = [streetpark.SHELTER]  # stops whose shelter is drawn by hand
