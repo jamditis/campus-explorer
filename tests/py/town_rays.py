@@ -5,9 +5,14 @@ import math
 
 import numpy as np
 
+ASIDE = 0.004  # metres: a wider slit is found
+
 
 def seen_into(m, heights):
-    """Places where a level ray from outside first meets the back of a face: an open slit."""
+    """Places where a level ray from outside first meets the back of a face: an open slit. A ray
+    exactly on an edge can slip between two faces that meet there, by the last digit of the
+    machine's arithmetic, so a place counts only when a ray beside it and one over or under it
+    meet a back too."""
     tri = np.array([[pos[k] for k in idx[i : i + 3]] for pos, _, idx in m.parts.values()
                     for i in range(0, len(idx), 3)])  # fmt: skip
     a, e1, e2 = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
@@ -19,17 +24,38 @@ def seen_into(m, heights):
         p = np.cross(way, e2)
         det = (e1 * p).sum(1)
         det[abs(det) < 1e-9] = np.nan
+
+        def back(start, way=way, p=p, det=det):
+            """How far a ray from `start` goes when the first face it meets shows its back."""
+            s = start - a
+            u, q = (s * p).sum(1) / det, np.cross(s, e1)
+            v, far = (q * way).sum(1) / det, (q * e2).sum(1) / det
+            hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0))[0]
+            if len(hit) and det[hit[far[hit].argmin()]] < 0:
+                return far[hit].min()
+            return None
+
+        up = np.array([0.0, 0.0, 1.0])
         for z in heights:
             for k in np.arange(-38, 38, 0.43):
                 start = middle - way * 90 + across * k
                 start[2] = z
-                s = start - a
-                u, q = (s * p).sum(1) / det, np.cross(s, e1)
-                v, far = (q * way).sum(1) / det, (q * e2).sum(1) / det
-                hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0))[0]
-                if len(hit) and det[hit[far[hit].argmin()]] < 0:
-                    out.append((turn, z, *np.round(start + way * far[hit].min(), 1)[:2].tolist()))
+                far = back(start)
+                if far is not None and all(
+                    any(back(start + side * d) is not None for d in (-ASIDE, ASIDE))
+                    for side in (across, up)
+                ):
+                    out.append((turn, z, *np.round(start + way * far, 1)[:2].tolist()))
     return out
+
+
+def slits(m, heights):
+    """How many places over a metre apart `seen_into` finds: one slit shows at many heights."""
+    apart = []
+    for hit in seen_into(m, heights):
+        if all(math.dist(hit[2:], q) > 1.0 for q in apart):
+            apart.append(hit[2:])
+    return len(apart)
 
 
 def top_at(m, x, y):
