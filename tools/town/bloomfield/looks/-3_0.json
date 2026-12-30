@@ -1563,5 +1563,40 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "door": "#3a3f42"
+ },
+ "s-373_112": {
+  "front": "s",
+  "wall": [
+   "brick",
+   "#8f5a48"
+  ],
+  "roof": "#9aa595",
+  "trim": "#e8e5dc",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "windows",
+   "door",
+   "front",
+   "trim"
+  ]
  }
 }

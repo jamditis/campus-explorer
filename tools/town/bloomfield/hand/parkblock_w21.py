@@ -1,4 +1,4 @@
-"""Thirteen buildings west of the green with a part that no look can say (looks/-2_1.json): the
+"""Eleven buildings west of the green with a part that no look can say (looks/-2_1.json): the
 white rails of the steps at the side of the cream house and the balcony over them, and the two-
 family house whose porches, one over the other, have wide arches on paired white columns
 (both seen in the street, view of May 2018); the office house whose upper floor of bronze metal
@@ -9,7 +9,7 @@ brick apartment house and the small stone diamonds in its parapet (seen in the s
 2018); the yellow house over a shop whose shopfront runs on under a low wing at its left (street
 photographs of August 2018, the wing's place and the chimney's from the 2020 aerial); the
 diamonds of pale stone in the parapet of a five-storey apartment house, and the pale west court,
-the brick stack and the black fire escapes of two others (aerial photograph of November 2019,
+the brick stack and the black fire escape of another (aerial photograph of November 2019,
 commons.wikimedia.org, "Christ Church in Bloomfield & Glen Ridge.jpg"); and the house whose
 middle roof is brown between two dark grey ones (aerial of 2020).
 
@@ -49,22 +49,20 @@ from shapely.geometry import Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS, STONES, ROW, BLOCK, PENT, GABLE = (
+STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE = (
     "s-187_167",
     "s-188_181",
     "1126027204",
     "1432273767",
     "1202455750",
     "1202455723",
-    "1202455745",
     "s-193_233",
     "1202455751",
     "s-179_201",
-    "1202455746",
     "s-260_289",
     "s-272_248",
 )
-IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ESCAPE, ROOFS, STONES, ROW, BLOCK, PENT, GABLE)
+IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE)
 LOOKS = Path(__file__).parent.parent / "looks"
 # the wing's corners: at the street beside the house, at its far end, behind, and under the house
 WING = [(-302.54, 192.91), (-295.4, 196.5), (-297.13, 199.65), (-304.27, 196.07)]
@@ -360,7 +358,7 @@ def diamonds(m, b, side):
     ring = list(orient(Polygon(b["body"][0][0])).exterior.coords)
     top, mats = b["body"][0][1], {
         "stone": looks.paint("#d9d2c2"), "trim": looks.paint("#d5ccb8"),
-        "wall": looks.material("brick", "#80594b")}  # fmt: skip
+        "wall": looks.material("brick", "#74473c")}  # fmt: skip
     for a, c in zip(ring, ring[1:], strict=False):
         w = Wall(m, a, c, mats)
         if w.len < 2 or w.n[0] * side[0] + w.n[1] * side[1] < 0.9:
@@ -609,14 +607,6 @@ def build(m, p):
         door_band(m, rows[COURT], table[COURT], road)
         with m.inferred():
             planters(m, p)
-    if BLOCK in rows:
-        b, known = rows[BLOCK], table[BLOCK]
-        town.block(m, p, b, known, looks.of(b, known), [], road, 2)
-    if ESCAPE in rows:
-        b, known = rows[ESCAPE], table[ESCAPE]
-        town.block(m, p, b, known, looks.of(b, known), [], road, 2)
-        fire_escape(m, (-205.66, 290.1), (-209.32, 277.08), 1.75,
-                    [b["low"] + z + 0.5 for z in known["levels"][1:]], up=-1)  # fmt: skip
     if DIAMONDS in rows:
         b, known = rows[DIAMONDS], table[DIAMONDS]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)
@@ -624,9 +614,12 @@ def build(m, p):
         ring, top = list(orient(Polygon(b["body"][0][0])).exterior.coords), b["body"][0][1]
         w = front_wall(m, ring, (0.19, 0.98), "#ddd5c0")
         with m.inferred():
-            for at in (0.05, 0.14, 0.23, 0.32, 0.5, 0.68, 0.77, 0.86, 0.95):
+            for at in (0.18, 0.31, 0.42, 0.58, 0.69, 0.82):
                 diamond(w, w.len * at, top - 0.42, 0.2)
-            diamond(w, w.len * 0.5, top + 0.55, 0.4)
+        spots = [(w.len * 0.5, top + 0.6), *((w.len * at + 0.3 * i, top - 0.42 + 0.3 * j)
+                 for at in (0.05, 0.95) for i, j in ((1, 1), (-1, 1), (1, -1), (-1, -1), (0, 0)))]
+        for s, z in spots:  # seen in the street, December 2026
+            w.slab(s - 0.14, s + 0.14, z - 0.14, z + 0.14, 0.03, "stone")
     if STONES in rows:
         b, known = rows[STONES], table[STONES]
         town.block(m, p, b, known, looks.of(b, known), [], road, 2)

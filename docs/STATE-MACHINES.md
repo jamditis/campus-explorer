@@ -340,6 +340,8 @@ stateDiagram-v2
 
 ### Offline cache
 
+At redhawk.world the same requests go through `tools/edge/worker.js` first (see "Review, merge and deploy"); it answers a copy that the device has with a 304, as Pages does.
+
 The service worker (`sw.js`) lets a second visit start from the device, offline or on weak campus wifi. The page registers it once, after the first `scene:ready`, and on lite after the first `scene:complete`: the worker downloads 7 MB of its own, which would take a slow wire from what is in view (`viewer/offline.js`). With data saver on, a lite visit that stays paused does not register it. `app.js` starts loading the campus when `startOffline` resolves (below).
 
 ```mermaid
@@ -564,6 +566,25 @@ On a host with no `/workspace`, run it through `tools/web-export/workspace.sh`, 
 
 Each committed tile is final and carries its own images and geometry, and its label file names the export that wrote it. Detail levels, shared images and geometry, tree lists, `manifest.json`, `viewer/rooms.json`, `viewer/doors.json` and `viewer/indoor.json` are not committed (`.gitignore`): the site build makes them (below).
 
+### Town build (`tools/town/build.py`, `tools/town/square.py`)
+
+```mermaid
+stateDiagram-v2
+  direction LR
+  reading --> drawing: plan, looks and the modules by hand read
+  reading --> stopped: two modules draw one building, or a building stands in two files of looks
+  drawing --> stopped: a rule or a module places a prop that the kit does not have (KeyError from Props.put), no file written
+  drawing --> checking: ground, buildings and props are laid
+  checking --> writing: each part that hangs in the air, prop or tree in the roadway is printed
+  writing --> done: one square (square.py) or a town in one file (Newark), whatever the check found
+  writing --> done: a town in squares (Bloomfield), and the check found nothing
+  writing --> failed: a town in squares, and the check found something; all files are written, the exit code is 1
+  done --> packed: town_pack.mjs, by hand
+```
+
+- **What each mode enforces:** the check runs in all three. It ends the run with an error only in the whole build of a place whose `place.json` has `square` (`finish`): first for loose parts (`loose.py`), else for props and trees in the roadway (`Props.in_the_road`). `square.py` and a town in one file print the findings and go on; Newark's wires do hang. A place without a `streetscape.py` has no props of the kit, so neither the roadway check nor the check of the kit's names (`viewer/kit.json`) applies to it.
+- **After a failed build** the raw files lie in the output folder, and nothing keeps `town_pack.mjs` from packing them: pack only after exit code 0.
+
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
 
 1. **Copy** the served files from git into `_site/` (everything but `blender/`, `tools/`, `tests/`, `docs/`, `notes/`, `tasks/` and the markdown files). `build_rooms.py` writes `viewer/rooms.json` from the interior plans and the tiles' object names. A plan with `part_of` (`lifehallinside`: the storey of Life Hall that belongs to the College) gets a volume of its own under the name of that area's building; such plans come after all others (`plans`), so a building's first volume is its own. The tiles' `doors/<tile>.json` are merged into `viewer/doors.json`; the per-tile files stay. `build_indoor.py` writes `viewer/indoor.json` from the interior plans and the same door files, one graph per building: it first collects the floors of the exported `part_of` plans by the area they name, writes no building for them, and joins each to the floor of that area's plan with its number, so a walk goes on from one plan into the other. Then `sw.js` gets its shell list (every copied file outside `models/`, but the licences, the social card and markdown) and `BUILD`, a hash of those files (see "Offline cache").
@@ -702,10 +723,11 @@ stateDiagram-v2
   ci_green --> pr_open: a required check fails, push a fix
 ```
 
-- **Checks.** The [checks workflow](../.github/workflows/ci.yml) reports `lint`, `viewer`, `viewer-smoke` and `repo-guard` on every PR and main push. On a confirmed docs-only PR, `viewer` checks local references and offline links and `repo-guard` still runs. GitHub records skipped lint as successful, and `viewer-smoke` accepts the skipped parts for that docs-only diff. Blender session archive and generated tile or label changes can skip JavaScript syntax and HTML validation. Viewer unit tests still check the tile set, and the browser smoke test still runs. Its first job, `viewer-smoke site`, builds the site once and hands it over as an artifact of one day; the five `viewer-smoke part N` jobs take it and run on headless Chrome at the same time. Before the build that job runs `tools/web-export/tree_walls.mjs` on the committed tiles: a tree with more than 2 % of its bark and leaves inside a building fails it, and with it `viewer-smoke` and the deploy (the parts are then skipped, which `viewer-smoke` accepts for a docs-only diff alone). After the build it runs `tools/ci/phone_tiles.mjs` on the built manifest: a tile that a phone standing on it would not load (`unreachableOnLite`, `viewer/near-math.js`), or one that lists squares more than two past its own (`reachesTooFar`: a phone would hold it everywhere), fails the job in the same way. Main pushes and workflow changes run all checks. An unavailable or unrecognized comparison also runs all checks. The `site` workflow builds the whole site on every PR. Blender smoke and CodeQL also run.
+- **Checks.** The [checks workflow](../.github/workflows/ci.yml) reports `lint`, `viewer`, `viewer-smoke` and `repo-guard` on every PR and main push. On a confirmed docs-only PR, `viewer` checks local references and offline links and `repo-guard` still runs. GitHub records skipped lint as successful, and `viewer-smoke` accepts the skipped parts for that docs-only diff. Four `python-tests part N` jobs share the files of `tests/py/` and run at the same time; `lint` starts after them and fails if one of them failed or was cancelled. Blender session archive and generated tile or label changes can skip JavaScript syntax and HTML validation. Viewer unit tests still check the tile set, and the browser smoke test still runs. Its first job, `viewer-smoke site`, builds the site once and hands it over as an artifact of one day; the five `viewer-smoke part N` jobs take it and run on headless Chrome at the same time. Before the build that job runs `tools/web-export/tree_walls.mjs` on the committed tiles: a tree with more than 2 % of its bark and leaves inside a building fails it, and with it `viewer-smoke` and the deploy (the parts are then skipped, which `viewer-smoke` accepts for a docs-only diff alone). After the build it runs `tools/ci/phone_tiles.mjs` on the built manifest: a tile that a phone standing on it would not load (`unreachableOnLite`, `viewer/near-math.js`), or one that lists squares more than two past its own (`reachesTooFar`: a phone would hold it everywhere), fails the job in the same way. Main pushes and workflow changes run all checks. An unavailable or unrecognized comparison also runs all checks. The `site` workflow builds the whole site on every PR. Blender smoke and CodeQL also run.
 - **Review:** one independent review pass per PR, by a model from a different provider than the author. Real bugs found in that pass are fixed in the same PR; other findings are listed in the PR body. No second verify round. Codex connector threads are handled per AGENTS.md rule 12.
 - **Merge:** a PR is ready for merge when CI is green and the one review is done, at a named head SHA. The coordinator merges.
 - **Deploy:** A push to `main` runs the `checks` workflow. Its `pages` job calls `site` with deployment enabled after `lint`, `viewer`, `viewer-smoke` and `repo-guard` pass on that revision. When the merged files are the same as the pull request's (equal tree hash), its base never changed and its four checks are green, `affected` reports `passed`, and `lint` and the browser parts do not run a second time; in every other case they do. The called workflow builds `_site/`, uploads the artifact and publishes it with `actions/deploy-pages`. A revision goes live when Pages publishes the artifact. A failed prerequisite blocks deployment, and a run in progress on `main` finishes. A newer push waits behind it and replaces a run that is still waiting.
+- **At redhawk.world:** `tools/edge/worker.js` takes each file from Pages. A file with a hash in its name or in `?v=` is kept for a year, once its content fits the hash; every other file for a minute, so a revision is there at most a minute after it is live on Pages.
 - **Manual run:** Dispatch `checks` on `main` to run the same prerequisites and publish after they pass. Dispatch `site` directly to build the site without publishing.
 
 ### Daily model release

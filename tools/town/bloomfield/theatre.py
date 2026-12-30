@@ -1,8 +1,10 @@
 """The front of Westminster Arts Center at the corner of Franklin and Fremont Streets: the two
 doors of the theatre round the tower's foot, the stair turret, the porch on Franklin Street, the
-tower and the chimney. Places and heights are from the 2023 scan; forms, colours, doors and windows
-from photographs of 2010, 2023 and 2024 (looks.json `src`). UNVERIFIED: the lines of lead in the
-windows, one by one, and the tall windows on the far side of the tower."""
+tower and the chimney. Places and heights are from the 2023 scan; forms from photographs of 2010,
+2023 and 2024 (looks.json `src`). The stone, the tiles, the brown doors under their gables, the
+tower's taper, the pale ring under its cone and the dark leaded glass are as seen by eye in October
+2026. UNVERIFIED: which pane of a window has which colour, and the tall windows on the far side of
+the tower. The panes are opaque: clear glass is drawn grey, and these are nearly black."""
 
 import math
 import random
@@ -10,21 +12,28 @@ import random
 import signs
 from facade import Wall
 from forms import ring, turned
+from shapely.geometry import Polygon, box
+from shapely.ops import unary_union
+from shapes import cdt
 
 LOW = 39.6  # the ground; all heights below are over it
-STONE = ("square_block", "wall_limestone_8c7f77", "#8c7f77")
-TRIM = ("limestone", "stone_85736b", "#85736b")
-DEEP = ("limestone", "stone_6a5a53", "#6a5a53")
-TILE = ("shingle", "roof_84645e", "#84645e")
-GLASS = ("glass", "window", "#2b3640")
-LEAD = ("metal", "lead_8b9296", "#8b9296")
+STONE = ("rubble", "wall_94776a", "#94776a")
+TRIM = ("limestone", "stone_8e6a5d", "#8e6a5d")
+DEEP = ("limestone", "stone_6f4a41", "#6f4a41")
+TILE = ("shingle", "roof_ab6658", "#ab6658")
+RIDGE = ("plaster", "trim_bd7c6d", "#bd7c6d")
+GLASS = ("plaster", "trim_1c2227", "#1c2227")
+PANES = [("plaster", "trim_" + c, "#" + c) for c in ("4a2529", "4d3d24", "20393d", "2b3a4d")]
+LEAD = ("metal", "lead_5d6366", "#5d6366")
 IRON = ("metal", "iron_23262a", "#23262a")
-YELLOW, PLANK = ("wood", "door_d59a3a", "#d59a3a"), ("wood", "door_8f7d52", "#8f7d52")
+BROWN, PLANK = ("wood", "door_7f6248", "#7f6248"), ("wood", "door_84704f", "#84704f")
+PALE_RING = ("metal", "trim_dcdcd6", "#dcdcd6")
 SHADE = ("limestone", "belfry_shade", "#3d332c")
 DECK = ("roof", "roof_dedcd5", "#dedcd5")
 MATS = {"wall": STONE, "trim": TRIM, "band": TRIM, "frame": ("wood", "trim_4a3a30", "#4a3a30"),
-        "glass": GLASS, "door": YELLOW, "plank": PLANK, "iron": IRON, "lead": LEAD,
+        "glass": GLASS, "door": BROWN, "plank": PLANK, "iron": IRON, "lead": LEAD,
         "shade": ("limestone", "stone_shade", "#3f3229"),
+        **{f"pane{k}": mat for k, mat in enumerate(PANES)},
         "white": ("sign", "plate_efede6", "#efede6")}  # fmt: skip
 
 TURRET = (105.5, -285.1)
@@ -44,23 +53,47 @@ def strip(w, p, q, half, out, mat):
     w.m.poly([w.at(s, z, out) for s, z in pts], MATS[mat])
 
 
+def unsure(mat):
+    """What is a guess on the sides that no picture shows: the windows and the doors."""
+    return mat == GLASS or mat in PANES or mat[0] in ("glass", "wood")
+
+
 def leads(w, s0, s1, z0, z1, out, arch, seed):
-    """The glass of the church: panes of no regular form between pale lines of lead."""
+    """The glass of the church: a regular net of lead, some of its panes in dark colours; a wide
+    window has curved lines over the net."""
     wide = s1 - s0
     r, mid = wide / 2, (s0 + s1) / 2
-    top = lambda s: z1 - r + math.sqrt(max(0.0, r * r - (s - mid) ** 2)) if arch else z1  # noqa: E731
+    spring = z1 - r if arch else z1
+
+    def top(s):
+        return spring + math.sqrt(max(0.0, r * r - (s - mid) ** 2)) if arch else z1
+
+    def half(z):
+        return math.sqrt(max(0.0, r * r - (z - spring) ** 2)) if z > spring else r
+
+    cols, rows = max(2, round(wide / 0.38)), max(2, round((z1 - z0) / 0.48))
     dice = random.Random(seed)
+    across = [s0 + wide * k / cols for k in range(cols + 1)]
+    up = [z0 + (z1 - z0) * k / rows for k in range(rows + 1)]
     with w.m.inferred():
-        for k in range(max(3, round(wide * (z1 - z0) * 1.6))):
-            level = k % 2
-            a = dice.uniform(0.05, 0.95)
-            b = min(0.98, max(0.02, a + dice.uniform(-0.3, 0.3)))
-            if level:
-                p, q = (s0, z0 + (z1 - z0) * a), (s1, z0 + (z1 - z0) * b)
-                q, p = (q[0], min(q[1], top(s1 - 0.12))), (p[0], min(p[1], top(s0 + 0.12)))
-            else:
-                p, q = (s0 + wide * a, z0), (s0 + wide * b, top(s0 + wide * b))
-            strip(w, p, q, 0.014, out, "lead")
+        for a, b in zip(across, across[1:], strict=False):
+            for c, d in zip(up, up[1:], strict=False):
+                if dice.random() < 0.3 and d < min(top(a), top(b)) + 0.01:
+                    w.flat(a, b, c, d, f"pane{dice.randrange(len(PANES))}", out - 0.012)
+    for s in across[1:-1]:
+        w.flat(s - 0.01, s + 0.01, z0, top(s), "lead", out)
+    for z in up[1:-1]:
+        w.flat(mid - half(z), mid + half(z), z - 0.01, z + 0.01, "lead", out)
+    if wide > 2 and arch:
+        for size in (0.42, 0.72):
+            turns = [math.pi * k / 10 for k in range(11)]
+            for foot, way in ((spring, 1), (spring - r * 0.9, 1), (z0 + r * 0.95, -1)):
+                pts = [(mid + r * size * math.cos(t), foot + way * r * size * math.sin(t))
+                       for t in turns]  # fmt: skip
+                for p, q in zip(pts, pts[1:], strict=False):
+                    if way * (q[0] - p[0]) < 0:
+                        p, q = q, p
+                    strip(w, p, q, 0.013, out + 0.004, "lead")
 
 
 def curl(w, s, z, way, out):
@@ -72,14 +105,22 @@ def curl(w, s, z, way, out):
             strip(w, *((p, q) if way > 0 else (q, p)), 0.02, out, "iron")
 
 
-def doors(w, mid, half, foot, leaf, wood, panes, depth=0.45):
+def doors(w, mid, half, foot, leaf, wood, panes, depth=0.7):
     """An arched doorway in a wall already open there: two leaves with iron hinges, a beam of
     stone, and over it glass in the form of a fan."""
-    at, m = w.at, w.m
     head = foot + leaf + 0.3 + half
     w.opening(mid - half, mid + half, foot, head, depth, "pane", "wall", True)
     o = -depth + 0.02
-    w.slab(mid - half, mid + half, foot + leaf, foot + leaf + 0.3, -depth + 0.25, "trim", -depth)
+    w.slab(
+        mid - half,
+        mid + half,
+        foot + leaf,
+        foot + leaf + 0.3,
+        -depth + 0.25,
+        "trim",
+        -depth,
+        ends=False,
+    )
     hub = (mid, foot + leaf + 0.34)
     for k in range(1, 8):
         t = math.pi * k / 8
@@ -99,13 +140,50 @@ def doors(w, mid, half, foot, leaf, wood, panes, depth=0.45):
             curl(w, hinge, z, way, o + 0.045)
         s = mid - way * 0.09
         w.slab(s - 0.02, s + 0.02, foot + 1.0, foot + 1.35, o + 0.08, "lead", o)
-    n = 9  # the ring of long stones round the arch
-    c, spring = mid, head - half
+    arch_ring(w, mid, half, head - half)
+
+
+def arch_ring(w, mid, half, spring, n=9):
+    """The long stones round an arch, every second one longer."""
     for k in range(n):
         t0, t1 = (math.pi * (k + e) / n for e in (0.04, 0.96))
         r1 = half + (0.55 if k % 2 else 0.45)
         pts = [(half, t0), (r1, t0), (r1, t1), (half, t1)]
-        m.poly([at(c + r * math.cos(t), spring + r * math.sin(t), 0.05) for r, t in pts], TRIM)
+        w.m.poly([w.at(mid + r * math.cos(t), spring + r * math.sin(t), 0.05) for r, t in pts],
+                 TRIM)  # fmt: skip
+
+
+def flat_door(w, mid, half, foot, head, out=0.04):
+    """An arched door of brown boards on a wall, in a frame of smooth stone."""
+    turns = [math.pi * k / 8 for k in range(9)]
+    for grow, o, mat in ((0.2, out, "band"), (0.0, out + 0.04, "door")):
+        r = half + grow
+        ring_ = [(mid - r, foot), (mid + r, foot)]
+        ring_ += [(mid + r * math.cos(t), head - half + r * math.sin(t)) for t in turns]
+        w.m.poly([w.at(s, z, o) for s, z in ring_], MATS[mat])
+    for k in range(1, 5):
+        s = mid - half + 2 * half * k / 5
+        w.flat(s - 0.008, s + 0.008, foot, head - half, "frame", out + 0.045)
+    for z in (foot + 0.4, head - half - 0.15):
+        strip(w, (mid - half + 0.05, z), (mid + half - 0.05, z), 0.02, out + 0.05, "iron")
+
+
+def pierced(w, z0, z1, holes, deep):
+    """A stone wall `deep` thick with open arches (middle, half as wide, foot, head)."""
+    rings = []
+    for mid, half, foot, head in holes:
+        arc = [(mid + half * math.cos(t), head - half + half * math.sin(t))
+               for t in (math.pi * k / 12 for k in range(13))]  # fmt: skip
+        rings.append([(mid - half, foot), (mid + half, foot), *arc])
+        arch_ring(w, mid, half, head - half, 13 if half > 1 else 9)
+    shape = box(0, z0, w.len, z1).difference(unary_union([Polygon(r) for r in rings]))
+    for t in cdt(shape):
+        w.m.poly([w.at(*q) for q in t], STONE)
+        w.m.poly([w.at(*q, -deep) for q in t[::-1]], STONE)
+    for r in rings:
+        for a, b in zip(r, r[1:] + r[:1], strict=True):
+            if math.dist(a, b) > 1e-6:
+                w.m.poly([w.at(*a), w.at(*b), w.at(*b, -deep), w.at(*a, -deep)], TRIM)
 
 
 def lantern(w, s, z):
@@ -167,6 +245,39 @@ def fan(p, q, r, n0, n1, d):
     return [p, add(p, n0), *arc, add(r, n1), r]
 
 
+def scroll_gable(w, s0, s1, foot, peak):
+    """The pointed gable over a door: steep sides under a coping, a field with a carved scroll, a
+    knob on top."""
+    w = Wall(w.m, w.at(0, 0, 0.09)[:2], w.at(w.len, 0, 0.09)[:2], w.mats)  # before the tower
+    at, m, mid = w.at, w.m, (s0 + s1) / 2
+    field = [(s0, foot), (s1, foot), (s1, foot + 0.7), (mid, peak), (s0, foot + 0.7)]
+    m.poly([at(s, z, 0.06) for s, z in field], STONE)
+    m.poly([at(s, z, -0.35) for s, z in reversed(field)], STONE)
+    for s, turn in ((s0, 1), (s1, -1)):
+        end = [at(s, foot, -0.35), at(s, foot, 0.06), at(s, foot + 0.7, 0.06),
+               at(s, foot + 0.7, -0.35)]  # fmt: skip
+        m.poly(end[::turn], STONE)
+    for a, b in ((field[4], field[3]), (field[3], field[2])):
+        strip(w, a, b, 0.09, 0.1, "band")
+        m.poly([at(*a, 0.1), at(*b, 0.1), at(*b, -0.35), at(*a, -0.35)], TRIM)
+    k = (s1 - s0) / 3.0
+    carved = [(mid - k, foot + 0.45), (mid + k, foot + 0.45), (mid + 0.75 * k, foot + 1.1),
+              (mid, peak - 0.35), (mid - 0.75 * k, foot + 1.1)]  # fmt: skip
+    m.poly([at(s, z, 0.09) for s, z in carved], TRIM)
+    for way in (-1, 1):
+        c = (mid + way * 0.72 * k, foot + 0.72)
+        turns = [j * math.pi / 5 for j in range(10)]
+        for r, mat, out in ((0.24, DEEP, 0.11), (0.15, TRIM, 0.13)):
+            m.poly([at(c[0] + r * math.cos(t), c[1] + r * math.sin(t), out) for t in turns], mat)
+    knob(m, at(mid, 0, -0.12)[:2], peak - 0.05)
+
+
+def knob(m, c, z, r=0.17):
+    """A round stone knob on the point of a gable."""
+    rows = [(0.09, z), (r, z + 0.12), (r, z + 0.26), (0.08, z + 0.42), (0.0, z + 0.45)]
+    turned(m, c, rows, TRIM, 8)
+
+
 def theatre_doors(m):
     """The foot of the tower: two arched doors, one under a gable with a carved scroll, broad steps
     round the corner, and the low side room with its balustrade."""
@@ -182,35 +293,23 @@ def theatre_doors(m):
         w.flat(mid - half, mid + half, head, top, "wall")
         doors(w, mid, half, foot, leaf, "door", True)
         lantern(w, mid, head + 0.12)
-    hole = (1.05, 1.95, LOW + 2.0, LOW + 3.8)
+    hole = (1.0, 2.0, LOW + 2.2, LOW + 3.3)  # small and square, its glass reddish
     room.row(LOW - 0.5, top, [hole], 2, 0.25, "pane")
+    room.flat(*hole, "pane0", -0.24)
     leads(room, *hole, -0.22, False, 5)
     flank.flat(0, flank.len, LOW - 0.5, top, "wall")
-    for w, s0, s1 in ((left, 1.0, left.len - 0.3), (room, 0.3, room.len), (flank, 0, flank.len)):
+    for w, s0, s1 in ((left, 0.6, 1.2), (room, 0.3, room.len), (flank, 0, flank.len)):
         rail_of_stone(w, s0, s1, top)
     m.poly([(*p, top) for p in FOOT] + [(107.0, -286.0, top)], DECK)
-    # the gable over the right door: two round posts, steep sides, a field with a scroll
-    long, peak = front.len, LOW + 7.7
-    at = front.at
-    field = [(0.2, top), (long - 0.2, top), (long - 0.2, top + 0.7), (long / 2, peak),
-             (0.2, top + 0.7)]  # fmt: skip
-    m.poly([at(s, z, 0.06) for s, z in field], STONE)
-    m.poly([at(s, z, -0.35) for s, z in reversed(field)], STONE)
-    for a, b in ((field[4], field[3]), (field[3], field[2])):
-        strip(front, a, b, 0.09, 0.1, "band")
-        m.poly([at(*a, 0.1), at(*b, 0.1), at(*b, -0.35), at(*a, -0.35)], TRIM)
-    carved = [(long / 2 - 1.0, top + 0.45), (long / 2 + 1.0, top + 0.45),
-              (long / 2 + 0.75, top + 1.1), (long / 2, peak - 0.35),
-              (long / 2 - 0.75, top + 1.1)]  # fmt: skip
-    m.poly([at(s, z, 0.09) for s, z in carved], TRIM)
-    for way in (-1, 1):
-        c = (long / 2 + way * 0.72, top + 0.72)
-        turns = [k * math.pi / 5 for k in range(10)]
-        for r, mat, out in ((0.24, DEEP, 0.11), (0.15, TRIM, 0.13)):
-            m.poly([at(c[0] + r * math.cos(t), c[1] + r * math.sin(t), out) for t in turns], mat)
+    scroll_gable(front, 0.2, front.len - 0.2, top, LOW + 7.7)
+    scroll_gable(left, 1.35, 4.15, top, LOW + 7.3)
     for p in (FOOT[1], FOOT[2]):
         pier(m, p, 0.3, LOW + 4.6, LOW + 6.4)
         turned(m, p, [(0.0, LOW + 4.0), (0.3, LOW + 4.6)], STONE, 10)
+    p = left.at(1.3, 0)[:2]
+    pier(m, p, 0.24, LOW + 4.8, LOW + 6.3)
+    turned(m, p, [(0.0, LOW + 4.3), (0.24, LOW + 4.8)], STONE, 10)
+    at = front.at
     case = Wall(m, at(0.12, 0, 0.0)[:2], at(0.78, 0, 0.0)[:2], MATS)  # the case with the programme
     case.slab(0, 0.6, foot + 1.0, foot + 1.9, 0.08, "iron")
     case.flat(0.05, 0.55, foot + 1.05, foot + 1.85, "white", 0.085)
@@ -280,16 +379,10 @@ def glazed(w, mid, half, z0, z1, out, seed=0):
         pts += [(mid + r * math.cos(t), z1 - half + r * math.sin(t)) for t in turns]
         w.m.poly([w.at(s, z, o) for s, z in pts], MATS[mat])
     w.slab(mid - half - 0.2, mid + half + 0.2, z0 - 0.22, z0 - 0.04, out + 0.1, "band")
-    for k in range(1, round(half * 2 / 0.3)):
-        s = mid - half + 0.3 * k
-        w.flat(s - 0.01, s + 0.01, z0, z1 - half, "lead", out + 0.035)
-    rows = round((z1 - z0) / 0.4)
-    for k in range(1, rows):
-        z = z0 + (z1 - half - z0) * k / rows
-        w.flat(mid - half, mid + half, z - 0.01, z + 0.01, "lead", out + 0.035)
+    leads(w, mid - half, mid + half, z0, z1, out + 0.045, True, seed)
 
 
-def porch_plan(half=1.8, deep=4.8):
+def porch_plan(half=1.8, deep=5.4):
     """The four corners of the porch, anticlockwise from the left end of its front."""
     (x, y), n = PORCH_AT, PORCH_WAY
     ends = ((-half, 0.0), (half, 0.0), (half, -deep), (-half, -deep))
@@ -299,7 +392,7 @@ def porch_plan(half=1.8, deep=4.8):
 def franklin_porch(m):
     """The square porch on Franklin Street: a round arch with doors of planks, a balustrade on top
     between four round posts, and five steps between low walls."""
-    n, half, deep = PORCH_WAY, 1.8, 4.8
+    n, half, deep = PORCH_WAY, 1.8, 5.4
     u = (-n[1], n[0])
     at = lambda s, d: (PORCH_AT[0] + u[0] * s + n[0] * d, PORCH_AT[1] + u[1] * s + n[1] * d)  # noqa: E731
     a, b, back_b, back_a = porch_plan(half, deep)
@@ -344,8 +437,9 @@ def tower(m, c, low, turn=0.0):
     """The round tower: a shaft with slim arched windows, a pierced balustrade, a belfry like a
     grid of stone, a heavy cornice and a tall cone of tile with a cross."""
     up = lambda rows: [(r, z + low) for r, z in rows]  # noqa: E731
-    turned(m, c, up([(2.3, -0.6), (2.3, 5.4), (2.95, 5.42), (2.85, 15.4)]), STONE, 32, turn)
-    turned(m, c, up([(2.85, 15.4), (3.05, 15.6), (3.05, 15.95), (2.95, 16.1), (0.0, 16.1)]), TRIM,
+    turned(m, c, up([(2.3, -0.6), (2.3, 5.4), (3.0, 5.42), (2.86, 11.2), (2.72, 15.4)]), STONE,
+           32, turn)  # fmt: skip
+    turned(m, c, up([(2.72, 15.4), (3.05, 15.6), (3.05, 15.95), (2.95, 16.1), (0.0, 16.1)]), TRIM,
            32, turn)  # fmt: skip
     spots = ring(c, 2.86, 16, turn)
     for k, (x, y) in enumerate(spots):  # the balustrade: posts, a cross of stone between them
@@ -366,8 +460,13 @@ def tower(m, c, low, turn=0.0):
         rows = [(2.42, z), (2.8, z), (2.8, z + 0.17), (2.42, z + 0.17), (2.42, z)]
         turned(m, c, up(rows), TRIM, 32, turn)
     turned(m, c, up([(0.7, 16.1), (0.7, 21.5)]), SHADE, 8, turn)
+    # behind the uppermost row it is dark: one sees two rows of openings
+    turned(m, c, up([(2.5, 20.05), (2.5, 21.5)]), SHADE, 32, turn)
+    m.poly([(*p, low + 20.05) for p in reversed(ring(c, 2.5, 32, turn))], SHADE)
     turned(m, c, up([(0.0, 21.4), (2.85, 21.4), (2.85, 21.75), (3.0, 21.9), (3.0, 22.2),
-                     (3.18, 22.5), (3.18, 22.8), (2.35, 23.0)]), TRIM, 32, turn)  # fmt: skip
+                     (3.18, 22.45)]), TRIM, 32, turn)  # fmt: skip
+    turned(m, c, up([(3.18, 22.45), (3.24, 22.47), (3.24, 22.82)]), PALE_RING, 32, turn)
+    turned(m, c, up([(3.24, 22.82), (2.35, 23.0)]), TILE, 32, turn)
     turned(m, c, up([(2.35, 23.0), (0.27, 31.0)]), TILE, 32, turn)
     turned(m, c, up([(0.29, 31.0), (0.09, 32.2), (0.13, 32.3), (0.0, 32.4)]), TRIM, 10)
     u = (0.777, -0.629)
@@ -378,11 +477,11 @@ def tower(m, c, low, turn=0.0):
         n = (math.cos(angle), math.sin(angle))
         o = (c[0] + n[0] * r, c[1] + n[1] * r)
         w = Wall(m, (o[0] + n[1], o[1] - n[0]), (o[0] - n[1], o[1] + n[0]), MATS)
-        glazed(w, 1.0, half, z0 + low, z1 + low, 0.0)
+        glazed(w, 1.0, half, z0 + low, z1 + low, 0.0, round(angle * 100))
 
     south = math.atan2(-0.894, -0.447)  # over the right door
-    window(south, 0.62, 7.9, 10.9, 2.9)
+    window(south, 0.62, 7.9, 10.9, 2.95)
     for k in range(8):
-        window(south + math.pi / 8 + math.pi * k / 4, 0.33, 11.8, 14.9, 2.86)
+        window(south + math.pi / 8 + math.pi * k / 4, 0.33, 11.8, 14.9, 2.85)
     with m.inferred():
-        window(south + math.pi / 2, 0.62, 7.9, 10.9, 2.9)
+        window(south + math.pi / 2, 0.62, 7.9, 10.9, 2.95)

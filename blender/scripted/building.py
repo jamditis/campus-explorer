@@ -31,6 +31,7 @@ from cloveroad import model as clove_road
 from coleexterior import model as cole_exterior
 from collegebend import model as college_bend
 from crossingsground import model as crossings_ground
+from deltastation import model as delta_station
 from dicksonhall import model as dickson_hall
 from dinalloheights import model as dinallo_heights
 from dropincenter import model as drop_in_center
@@ -203,6 +204,7 @@ EXTERIOR_MODELS = {
     "road_blocks": quad_junction.build_blocks,
     "round_seat": cast_seats.build_seat,
     "route46": route46.build,
+    "deltastation": delta_station.build,
     "ring_bench": arena_porch.build_ring_bench,
     "picnic_table": arena_porch.build_picnic,
     "edging_blocks": arena_porch.build_blocks,

@@ -1389,7 +1389,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "ornament",
    "returns",
    "windows"
   ],
@@ -1509,7 +1508,10 @@
     ]
    }
   },
-  "roof": "#a5392f"
+  "roof": "#a5392f",
+  "guesses": [
+   "ornament"
+  ]
  },
  "s-262_469": {
   "src": [
@@ -8220,6 +8222,76 @@
     ],
     "color": "#b5b2a9"
    }
+  ]
+ },
+ "s-269_381": {
+  "front": "e",
+  "wall": [
+   "siding",
+   "#e7e5dd"
+  ],
+  "roof": "#8b8f8f",
+  "trim": "#efede6",
+  "garage": "#efeee9",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "front",
+   "windows",
+   "trim"
+  ]
+ },
+ "s-300_348": {
+  "front": "s",
+  "wall": [
+   "brick",
+   "#b9a58c"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#8d9596",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "wall",
+   "trim",
+   "windows"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  }
 }

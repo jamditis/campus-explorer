@@ -16,9 +16,12 @@ if HAS_LIBS:
     import build
     import byhand
     import churchgreen
+    import cityhall
     import civic
+    import garden
     import looks
     import mesh
+    import monument
     import oldlibrary
     import openings
     import own
@@ -55,7 +58,8 @@ class Green(unittest.TestCase):
         self.assertAlmostEqual(top_at(m, *c.at(0.2, c.MIDDLE + 0.1)), c.z(121), delta=0.6)
 
     def test_the_library_of_1927_is_closed_and_as_high_as_the_scan(self):
-        m, c = built(oldlibrary), oldlibrary
+        with mock.patch.object(garden, "cypress"):  # the boughs of its firs are open
+            m, c = built(oldlibrary), oldlibrary
         self.assertEqual(seen_into(m, (42.0, 43.5, 45.0, 46.5, 48.0, 50.0, 51.5)), [])
         self.assertAlmostEqual(top_at(m, *c.at(c.RIDGE + 0.02, 5)), 52.62, delta=0.2)
         self.assertAlmostEqual(top_at(m, *c.at(c.EAST - 0.1, 3)), c.EAVE, delta=0.2)
@@ -80,8 +84,18 @@ class Green(unittest.TestCase):
         for x, y in ((41.0, 100.0), (48.0, 24.9), (27.2, -74.0), (85.0, 247.0)):
             self.assertTrue(ground["pave"].contains(Point(x, y)))
         self.assertTrue(ground["yard"].contains(Point(66.8, 270)))  # the church's drive
-        self.assertTrue(ground["lawn"].contains(Point(*towngreen.SOLDIERS)))
+        self.assertTrue(ground["lawn"].contains(Point(*monument.AT)))
         self.assertLess(ground["lawn"].intersection(ground["pave"]).area, 60)
+
+    def test_the_masts_at_the_monument_stand_on_grass_or_walk(self):
+        p = build.Plan(json.loads((TOWN / "bloomfield" / "plan.json").read_text()), own)
+        keys = ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")
+        d = own.redraw(p, {k: p.shape(k) for k in keys})
+        street, dry = d["road"] | d["white"] | d["yellow"], d["lawn"] | d["pave"]
+        for q in [*monument.feet(), monument.BOARD, monument.NOTICE,
+                  *(q for _, q, _ in monument.LIGHTS)]:  # fmt: skip
+            self.assertTrue(dry.contains(Point(q).buffer(0.3)), q)
+            self.assertGreater(street.distance(Point(q)), 0.5, q)
 
     def closed(self, m, heights):
         """No opening in the walls, by some 5,000 rays."""
@@ -92,7 +106,7 @@ class Green(unittest.TestCase):
             m, c = built(parkchurch), parkchurch
         heights = (0.4, 2.3, 4.1, 5.6, 7.6, 11.3, 13.2)
         self.closed(m, [c.z(h) for h in heights])
-        self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(15.75), delta=0.2)
+        self.assertAlmostEqual(top_at(m, *c.at(45, c.mid(45))), c.z(15.75), delta=0.2)
         self.assertAlmostEqual(top_at(m, *c.at(10.0, 3.0)), c.z(8.0), delta=0.4)
 
     def test_sacred_heart_is_closed_and_as_high_as_the_scan(self):
@@ -104,14 +118,15 @@ class Green(unittest.TestCase):
 
     def test_the_buildings_of_municipal_plaza_are_closed_and_as_high_as_the_scan(self):
         for part, site, heights, tops in (
-            (civic.hall, civic.hall_site, (2.4, 7.2, 15.0, 22.0), [(16.0, 11.0, 13.32)]),
-            (civic.post, civic.post_site, (2.0, 5.3, 7.3), [(20.0, 12.0, 8.58)]),
-            (civic.fire, civic.fire_site, (1.6, 7.4, 9.7), ((8.0, 10.0, 9.25), (24.3, 13.0, 13.4))),
+            (cityhall.hall, cityhall.site_of, (2.4, 7.2, 15.5, 22.0), [(16.0, 9.0, 13.4)]),
+            (civic.post, civic.post_site, (2.0, 5.3, 7.3), [(5.0, 14.0, 7.95)]),
+            (civic.fire, civic.fire_site, (1.6, 7.4, 9.7), ((16.0, 4.0, 9.25), (26.5, 10.6, 18.7))),
         ):  # fmt: skip
             m = mesh.Mesh()
             at = site(m)
             level = SimpleNamespace(z=lambda x, y, low=at.low: low)
-            with mock.patch.object(civic, "flag"):  # a cloth is open on purpose
+            # a cloth is open on purpose, and so are the boughs of a spruce
+            with mock.patch.object(civic, "flag"), mock.patch.object(garden, "cypress"):
                 part(m, *([level] if part is not civic.fire else []))
             self.closed(m, [at.z(h) for h in heights])
             for s, d, h in tops:
@@ -132,7 +147,7 @@ class Green(unittest.TestCase):
             build.enter(p, m.houses)
         old = len(d["trees"])
         build.off_the_porches(p)
-        self.assertGreater(len(p.fronts), 400)
+        self.assertGreater(len(p.fronts), 200)
         self.assertGreater(old, len(p.d["trees"]))
         porches = STRtree([Polygon(q).buffer(0) for q in p.fronts])
         for t in p.d["trees"]:

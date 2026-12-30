@@ -3,14 +3,10 @@
   "front": "w",
   "wall": [
    "siding",
-   "#d6cfb8"
+   "#d8cbab"
   ],
   "unverified": [
-   "front",
-   "wall",
    "panes",
-   "porches",
-   "chimneys",
    "windows",
    "door"
   ],
@@ -55,14 +51,18 @@
     "attic": []
    },
    "back": {
-    "1": 1,
+    "1": [],
     "attic": []
    }
   },
-  "roof": "#737773",
+  "roof": "#6d777d",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
-  ]
+   "seen in the street, October 2026",
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
+  ],
+  "trim": "#ebe8df",
+  "garage": "#eceae4"
  },
  "s484_434": {
   "front": "w",
@@ -72,16 +72,25 @@
     7,
     0,
     7,
-    "flat",
-    2.9,
-    0
+    "shed_w",
+    2.55,
+    0.1
    ]
   ],
   "wall": [
    "siding",
    "#dcdad2"
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "windows",
+   "door"
+  ],
   "panes": [
    1,
    1,
@@ -120,17 +129,20 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#8f969a",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s485_451": {
   "front": "w",
   "wall": [
    "siding",
-   "#b4bdc0"
+   "#d0d4d3"
   ],
   "unverified": [
    "front",
-   "wall",
    "panes",
    "porches",
    "chimneys",
@@ -175,9 +187,10 @@
     "attic": []
    }
   },
-  "roof": "#9a9e98",
+  "roof": "#c0c4c1",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
   ]
  },
  "1285862682": {
@@ -236,11 +249,9 @@
   "unverified": [
    "front",
    "parts",
-   "panes",
    "bay",
    "sills",
    "year",
-   "chimneys",
    "windows",
    "porches"
   ],
@@ -377,6 +388,104 @@
       "small"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.06,
+      "sash"
+     ],
+     [
+      0.155,
+      "sash"
+     ],
+     [
+      0.27,
+      "sash"
+     ],
+     [
+      0.45,
+      "sash"
+     ],
+     [
+      0.54,
+      "sash"
+     ],
+     [
+      0.63,
+      "sash"
+     ],
+     [
+      0.715,
+      "sash"
+     ],
+     [
+      0.79,
+      "sash"
+     ],
+     [
+      0.87,
+      "sash"
+     ],
+     [
+      0.95,
+      "sash"
+     ],
+     [
+      0.36,
+      "door",
+      {
+       "light": 0.5,
+       "surround": "#efede5"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.06,
+      "sash"
+     ],
+     [
+      0.155,
+      "sash"
+     ],
+     [
+      0.27,
+      "sash"
+     ],
+     [
+      0.36,
+      "sash"
+     ],
+     [
+      0.45,
+      "sash"
+     ],
+     [
+      0.54,
+      "sash"
+     ],
+     [
+      0.63,
+      "sash"
+     ],
+     [
+      0.715,
+      "sash"
+     ],
+     [
+      0.79,
+      "sash"
+     ],
+     [
+      0.87,
+      "sash"
+     ],
+     [
+      0.95,
+      "sash"
+     ]
+    ]
    }
   },
   "porches": [
@@ -403,11 +512,20 @@
     "roof": "gable",
     "wide": 1.9,
     "deep": 1.2
+   },
+   {
+    "kind": "stoop",
+    "side": "back",
+    "at": 0.36,
+    "hood": false,
+    "wide": 1.6,
+    "deep": 0.9
    }
   ],
   "storeys": 2,
   "src": [
-   "seen in the street, view of 2026"
+   "seen in the street, view of 2026",
+   "seen in the street, October 2026"
   ]
  },
  "1285862684": {
@@ -434,18 +552,14 @@
   ],
   "wall": [
    "brick",
-   "#8a5140"
+   "#9c5440"
   ],
   "unverified": [
    "parts",
-   "panes",
-   "door",
    "bay",
    "sills",
    "year",
-   "chimneys",
-   "windows",
-   "porches"
+   "windows"
   ],
   "panes": [
    1,
@@ -454,113 +568,223 @@
    1
   ],
   "trim": "#ece9e0",
-  "door": "#2f4236",
-  "roof": "#777b7e",
+  "door": "#8b9ba7",
+  "roof": "#5e666c",
   "bay": 3.3,
   "window": "sash",
   "sills": true,
   "year": 1946,
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.355,
-    "wide": 6.0,
-    "high": 0.05,
-    "back": 0,
-    "roof": "gable",
-    "windows": 0,
-    "colors": {
-     "wall": [
-      "boards",
-      "#e9e6dd"
-     ]
-    }
-   }
-  ],
+  "dormers": [],
   "chimneys": [],
   "windows": {
    "front": {
     "1": [
      [
-      0.056,
+      0.09,
       "sash"
      ],
      [
-      0.278,
+      0.25,
       "sash"
      ],
      [
-      0.389,
+      0.59,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.91,
       "pair"
      ],
      [
-      0.722,
-      "sash"
-     ],
-     [
-      0.944,
-      "sash"
-     ],
-     [
-      0.179,
+      0.42,
       "door",
       {
-       "light": 0.5,
-       "surround": "#efece4",
-       "head": "pediment"
+       "light": 0.35,
+       "surround": "#efece4"
       }
      ],
      [
-      0.543,
-      "door",
+      0.38749999999999996,
+      "sash",
       {
-       "light": 0.5,
-       "surround": "#efece4",
-       "head": "pediment"
+       "w": 0.34,
+       "h": 1.75,
+       "sill": 0.3,
+       "panes": [
+        2,
+        3,
+        2,
+        3
+       ],
+       "head": "none"
       }
      ],
      [
-      0.863,
-      "door",
+      0.4525,
+      "sash",
       {
-       "light": 0.5,
-       "surround": "#efece4",
-       "head": "pediment"
+       "w": 0.34,
+       "h": 1.75,
+       "sill": 0.3,
+       "panes": [
+        2,
+        3,
+        2,
+        3
+       ],
+       "head": "none"
       }
      ]
     ],
     "2": [
      [
-      0.056,
+      0.09,
       "sash"
      ],
      [
-      0.278,
+      0.25,
       "sash"
      ],
      [
-      0.389,
+      0.42,
+      "sash"
+     ],
+     [
+      0.59,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ],
+     [
+      0.91,
       "pair"
-     ],
+     ]
+    ]
+   },
+   "right": {
+    "1": [
      [
-      0.722,
+      0.13,
       "sash"
      ],
      [
-      0.944,
+      0.34,
       "sash"
      ],
      [
-      0.179,
-      "small"
+      0.47,
+      "sash"
      ],
      [
-      0.543,
-      "small"
+      0.585,
+      "sash"
      ],
      [
-      0.863,
-      "small"
+      0.83,
+      "sash"
+     ],
+     [
+      0.94,
+      "sash"
+     ],
+     [
+      0.71,
+      "door",
+      {
+       "light": 0.3,
+       "surround": "#efece4",
+       "mat": "trim"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.13,
+      "sash"
+     ],
+     [
+      0.34,
+      "sash"
+     ],
+     [
+      0.47,
+      "sash"
+     ],
+     [
+      0.585,
+      "sash"
+     ],
+     [
+      0.71,
+      "sash"
+     ],
+     [
+      0.83,
+      "sash"
+     ],
+     [
+      0.94,
+      "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.22,
+      "sash"
+     ],
+     [
+      0.36,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.71,
+      "sash"
+     ],
+     [
+      0.9,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.08,
+      "sash"
+     ],
+     [
+      0.22,
+      "sash"
+     ],
+     [
+      0.36,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.71,
+      "sash"
+     ],
+     [
+      0.9,
+      "sash"
      ]
     ]
    }
@@ -568,29 +792,36 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.179,
+    "at": 0.42,
     "hood": false,
-    "wide": 1.9,
-    "deep": 1.2
+    "wide": 2.5,
+    "deep": 1.1,
+    "colors": {
+     "steps": [
+      "brick",
+      "#7b5142"
+     ]
+    }
    },
    {
     "kind": "stoop",
-    "at": 0.543,
+    "side": "right",
+    "at": 0.71,
     "hood": false,
-    "wide": 1.9,
-    "deep": 1.2
-   },
-   {
-    "kind": "stoop",
-    "at": 0.863,
-    "hood": false,
-    "wide": 1.9,
-    "deep": 1.2
+    "wide": 1.7,
+    "deep": 1.0,
+    "colors": {
+     "steps": [
+      "brick",
+      "#7b5142"
+     ]
+    }
    }
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen from the air, words of December 2026"
   ],
   "storeys": 2,
   "walls": {
@@ -598,7 +829,8 @@
     "boards",
     "#e9e6dd"
    ]
-  }
+  },
+  "base_high": 0.36
  },
  "1285862683": {
   "front": "e",
@@ -608,11 +840,10 @@
   ],
   "unverified": [
    "front",
-   "door",
    "year"
   ],
   "trim": "#ece9e0",
-  "door": "#2f4236",
+  "door": "#6d7f7f",
   "roof": "#74787c",
   "year": 1946,
   "src": [

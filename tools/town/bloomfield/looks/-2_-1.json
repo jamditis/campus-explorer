@@ -2681,8 +2681,11 @@
    "seen in the street, October 2026",
    "aerial 2020",
    "https://www.mapillary.com/app/?pKey=225255808982896&focus=photo",
-   "https://www.mapillary.com/app/?pKey=476284233646052&focus=photo",
-   "seen from above in Google Earth, by eye, December 2026"
+   "https://www.mapillary.com/app/?pKey=476284233646052&focus=photo"
+  ],
+  "unverified": [
+   "parapets",
+   "windows.back"
   ],
   "front": "ne",
   "wall": [
@@ -2692,11 +2695,11 @@
   "trim": "#eceeec",
   "floors": 1,
   "parapet": 0.5,
-  "roof": "#bdbdb7",
+  "roof": "#b7b6ae",
   "shops": [
    {
     "from": 0.02,
-    "to": 0.28,
+    "to": 0.3,
     "doors": [],
     "pane": 2.4,
     "sill": 0.45,
@@ -2705,10 +2708,10 @@
     "pier": 0.25
    },
    {
-    "from": 0.72,
+    "from": 0.76,
     "to": 0.98,
     "doors": [],
-    "pane": 2.4,
+    "pane": 1.1,
     "sill": 0.45,
     "head": 2.75,
     "frame": "#1f2123",
@@ -2719,11 +2722,7 @@
    "front": {
     "1": [
      [
-      0.31,
-      "door"
-     ],
-     [
-      0.42,
+      0.45,
       "garage",
       {
        "w": 3.6,
@@ -2731,16 +2730,12 @@
       }
      ],
      [
-      0.58,
+      0.635,
       "garage",
       {
        "w": 3.6,
        "h": 2.9
       }
-     ],
-     [
-      0.69,
-      "door"
      ]
     ]
    },
@@ -2751,7 +2746,16 @@
     "1": []
    },
    "back": {
-    "1": []
+    "1": [
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.6,
+      "garage"
+     ]
+    ]
    }
   },
   "cornices": [
@@ -2763,10 +2767,6 @@
    "left": [
     "stucco",
     "#e8e8e4"
-   ],
-   "back": [
-    "brick",
-    "#8d6a5a"
    ]
   },
   "bands": [
@@ -2775,15 +2775,6 @@
     "color": "#ddd6c0",
     "high": 1.0,
     "out": 0.04,
-    "sides": [
-     "left"
-    ]
-   },
-   {
-    "z": 3.2,
-    "color": "#27406f",
-    "high": 0.8,
-    "out": 0.05,
     "sides": [
      "left"
     ]
@@ -4289,6 +4280,45 @@
    "windows.left",
    "windows.right",
    "windows.back"
+  ]
+ },
+ "s-263_-41": {
+  "front": "w",
+  "wall": [
+   "block",
+   "#e9e8e2"
+  ],
+  "trim": "#efeee9",
+  "roof": "#e4e3dd",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "garage": "#8f9294",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 3.0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "door"
+  ],
+  "guesses": [
+   "the width of the door"
   ]
  }
 }

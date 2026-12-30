@@ -1,10 +1,11 @@
-"""The brownstone bank with a broad octagonal corner in Glen Ridge: the high splayed lintels over
-its first-floor windows, the belt course under the second-floor windows of the corner, the porch
-with its steep hipped roof and the stair inside it, the tall stone chimney and the roof that runs
-over the corner in one, from a photograph of 1978-79 and the aerial of 2020 (which shows the
-chimney's top and its shadow on the side road). The house itself is the one of its look
-(looks/-4_2.json). UNVERIFIED: the sizes and the colours of these stones, the posts and the steps of
-the porch, the windows of the south-west side and the one beside the door."""
+"""The brownstone bank with a broad octagonal corner in Glen Ridge, a Fulton Bank on 30 December
+2026: rough pink-brown stone, fans of red stone over the first-floor windows with iron grilles
+before them, a thin belt round the corner, the porch with its hipped slate roof and the stair inside
+it, the tall stone chimney, the roof that runs over the corner in one; toward the car park a band of
+five windows over a wide triple one and a door under a flat roof on two posts; behind it plastered
+boxes, a small porch on Darwin Place and the flat roof over the drive lane. All of it is measured by
+eye on a drive round the house that day, the chimney's place on the aerial of 2020. The house itself
+is the one of its look (looks/-4_2.json). UNVERIFIED: the sizes of the parts drawn here."""
 
 import math
 from pathlib import Path
@@ -15,25 +16,41 @@ import porches
 import sides
 from facade import Wall
 from forms import turned
+from letters import write
 
 ID = "1427130138"
-STONE = looks.paint("#68564d")
-PALE = looks.paint("#e4dfd2")
-TILE = ("shingle", "roof_7d5d50", "#7d5d50")  # reddish on the aerial, unlike the slate
-BRICK = ["brick", "#8a5241"]
+STONE = looks.paint("#7f6255")
+PALE = looks.paint("#cdc3a8")
+TILE = ("shingle", "roof_66625f", "#66625f")
+PLASTER = ["stucco", "#dbd9d2"]
+EDGE = looks.paint("#43372f", "metal")  # the flat roofs'
+BLUE = looks.paint("#22386f", "metal")
+WHITE = looks.paint("#f1f2f0")
 HIGH = 0.82  # the lintels
 PORCH = (1.6, 6.4, 2.7)  # from, to along the front, and how deep
 FLUE = looks.paint("#2c2927")
 KERB = 0.35  # the low stone wall under its posts
 CHIMNEY = (21.7, 8.9, 12.0, 0.6, 0.55)  # its middle, its top, half its length and width
 LAMP = ("glass", "window_lamp", "#d9d3bd")
-UNSEEN = ("front", "left")
+UNSEEN = ("back",)
 OPENINGS = ("trim", "window", "door", "garage")
 
 
 def blocks(mat):
-    """Brownstone as squared blocks in courses; the kit's own is one smooth face."""
-    return ("square_block", mat[1] + "_square_block", mat[2]) if "brownstone" in mat[1] else mat
+    """Brownstone as rough blocks; the kit's own is one smooth face."""
+    return ("rubble", mat[1] + "_rubble", mat[2]) if "brownstone" in mat[1] else mat
+
+
+def grille(w, s, z, wide, tall):
+    """An iron grille with pointed bars before the lower part of a window."""
+    a, b, n = s - wide / 2, s + wide / 2, max(4, round(wide / 0.16))
+    for h in (0.06, tall * 0.5):
+        w.flat(a, b, z + h, z + h + 0.035, "iron", 0.16)
+    for k in range(n + 1):
+        c = a + wide * k / n
+        w.flat(c - 0.011, c + 0.011, z, z + tall * 0.62, "iron", 0.165)
+    for c in (a, b):  # its stays to the wall
+        w.slab(c - 0.015, c + 0.015, z + tall * 0.5, z + tall * 0.5 + 0.035, 0.16, "iron")
 
 
 def splayed(w, s, z, wide):
@@ -72,8 +89,9 @@ def tower(h, q):
         w.flat(0, w.len, foot, z, "base")
         sides.strip(w, z, floor, [(w.len / 2, "sash", lower)], look, 2)
         sides.strip(w, floor, top, [(w.len / 2, "sash", upper)], look, 2)
-        w.slab(-0.04, w.len + 0.04, floor + 0.55, floor + 0.73, 0.12, "stone")
+        w.slab(-0.02, w.len + 0.02, floor + 0.62, floor + 0.74, 0.07, "stone")
         splayed(w, w.len / 2, z + lower["sill"] + lower["h"], lower["w"] - 0.15)
+        grille(w, w.len / 2, z + lower["sill"], lower["w"], lower["h"])
     out = [(x + (a - x) * 1.14, y + (b - y) * 1.14, q["high"]) for a, b in pts]
     h.m.prism([h.xy(*k[:2]) for k in out], top - 0.2, top, h.mats["trim"], bottom=True)
     p, peak = h.main, (x, y, q["high"] + q["peak"])
@@ -90,7 +108,7 @@ def lintels(h):
         s = h.side_named(name)
         lo, hi = h.extent[s]
         for at, kind, more in sides.items(rows["1"]):
-            if kind in sides.DOORS:
+            if kind in sides.DOORS or kind == "small":
                 continue
             t = lo + (hi - lo) * at
             p = h.owner(s, t, 1)
@@ -99,6 +117,8 @@ def lintels(h):
             wide, tall, sill, _ = sides.size(kind, more)
             with h.m.inferred(lambda _, name=name: name in UNSEEN):
                 splayed(w, t - h.line(p, s)[0], h.low + h.base + sill + tall, wide)
+                if name == "right":
+                    grille(w, t - h.line(p, s)[0], h.low + h.base + sill, wide, tall)
 
 
 def lantern(h, c, z):
@@ -186,6 +206,98 @@ def chimney(h):
     h.m.box(h.xy(x, y), h.u, (long - 0.25, wide - 0.25), h.low + top, h.low + top + 0.02, FLUE)
 
 
+def flat_roof(h, x0, x1, y0, y1, z, deep=0.5):
+    """A flat roof with a broad dark edge, pale from below; z its underside over h.low."""
+    ring = [h.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    h.m.prism(ring, h.low + z, h.low + z + 0.12, PALE, bottom=True)
+    h.m.prism(ring, h.low + z + 0.12, h.low + z + deep, EDGE)
+
+
+def post(h, x, y, half, top):
+    c = h.xy(x, y)
+    h.m.box(c, h.u, half, h.ground(*c) - 0.2, h.low + top, PALE)
+
+
+def car_park_door(h):
+    """A glazed double door and a side light, level with the walk, under a flat roof."""
+    x0, x1, y = 21.8, 26.1, h.wall_line(h.main, "s")
+    g = h.ground(*h.xy((x0 + x1) / 2, y - 0.9)) - h.low
+    flat_roof(h, x0 - 0.25, x1 + 0.25, y - 2.0, y, g + 2.65, 0.45)
+    for x in (x0, x1):
+        post(h, x, y - 1.75, (0.13, 0.13), g + 2.65)
+    h.m.prism([h.xy(*q) for q in ((x0 - 0.2, y - 2.0), (x1 + 0.2, y - 2.0), (x1 + 0.2, y),
+                                  (x0 - 0.2, y))], h.low + g - 0.3, h.low + g + 0.07,
+              h.mats["floor"])  # fmt: skip
+    w, z = Wall(h.m, h.xy(x0, y), h.xy(x1, y), h.mats | {"pale": PALE, "blue": BLUE}), h.low + g
+    w.slab(0.1, 2.85, z, z + 2.6, 0.06, "pale", back=0.0)
+    for a, b in ((0.22, 0.98), (1.08, 1.84), (2.0, 2.72)):
+        w.flat(a + 0.1, b - 0.1, z + 0.35, z + 2.05, "glass", 0.08)
+        w.flat(a, b, z + 2.18, z + 2.5, "glass", 0.08)
+    w.flat(2.2, 2.52, z + 1.3, z + 1.62, "blue", 0.09)
+
+
+def side_porch(h):
+    """The small porch on Darwin Place: a hipped dark metal roof on one post, a door behind it."""
+    x0, x1, y0, y1 = 6.1, 9.5, 11.1, 13.2
+    g = h.ground(*h.xy((x0 + x1) / 2, y1)) - h.low
+    z = g + 2.6
+    post(h, x0 + 0.2, y1 - 0.2, (0.13, 0.13), z)
+    post(h, x1 - 0.2, y1 - 0.2, (0.13, 0.13), z)
+    h.m.prism([h.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))], h.low + g - 0.3,
+              h.low + g + 0.1, h.mats["floor"])  # fmt: skip
+    ring = [(x0 - 0.2, y0), (x1 + 0.2, y0), (x1 + 0.2, y1 + 0.2), (x0 - 0.2, y1 + 0.2)]
+    h.m.prism([h.xy(*q) for q in ring], h.low + z, h.low + z + 0.2, PALE, bottom=True)
+    a, b, c, d = ((*q, z + 0.2) for q in ring)
+    e, f = (x0 + 1.2, y0, z + 1.35), (x1 - 1.2, y0, z + 1.35)
+    for face in ([b, c, f], [c, d, e, f], [d, a, e]):
+        h.m.poly([h.pt(*q) for q in face], EDGE)
+    w = Wall(h.m, h.xy(x1, y0), h.xy(x0, y0), h.mats | {"pale": PALE})
+    with h.m.inferred():
+        w.slab(1.1, 2.3, h.low + g, h.low + g + 2.35, 0.05, "pale", back=0.0)
+        w.flat(1.25, 2.15, h.low + g + 0.3, h.low + g + 2.15, "glass", 0.07)
+
+
+def drive_lane(h):
+    """The flat roof over the bank machine's lane behind the house, and what hangs on the wall."""
+    x0, y0, y1 = -4.3, 0.3, 6.7
+    g = h.ground(*h.xy(x0 / 2, 3.5)) - h.low
+    flat_roof(h, x0, 0.0, y0, y1, g + 3.0, 0.55)
+    for y in (y0 + 0.4, y0 + 1.1, y1 - 0.4):
+        post(h, x0 + 0.5, y, (0.3, 0.18), g + 3.0)
+    w = Wall(h.m, h.xy(0, 7.0), h.xy(0, 0), h.mats | {"steel": looks.paint("#7d8184", "metal")})
+    with h.m.inferred():
+        w.slab(4.3, 5.2, h.low + g + 0.7, h.low + g + 2.0, 0.12, "steel")
+        w.flat(4.42, 5.08, h.low + g + 1.3, h.low + g + 1.85, "glass", 0.13)
+        w.slab(5.7, 6.1, h.low + g + 1.0, h.low + g + 1.45, 0.08, "steel")
+    for x, y, half in ((8.8, 0.0, (0.75, 0.18)), (0.9, 0.0, (0.9, 0.18))):  # plinths of old stone
+        c = h.xy(x, y)
+        z = h.ground(*h.xy(x, y - 0.4))
+        h.m.box(c, h.u, half, z - 0.3, z + 0.8, h.mats["wall"])
+        h.m.box(c, h.u, (half[0] + 0.04, half[1] + 0.04), z + 0.8, z + 0.92, PALE)
+
+
+def signs(h):
+    """The bank's name in white on blue: a board at the corner and a panel beside the door."""
+    c = h.xy(24.6, 14.0)
+    z = h.ground(*c)
+    for k in (-0.55, 0.55):
+        q = c[0] + h.v[0] * k, c[1] + h.v[1] * k
+        h.m.box(q, h.u, (0.04, 0.04), z - 0.2, z + 1.9, h.mats["iron"])
+    h.m.box(c, h.v, (0.62, 0.05), z + 0.95, z + 1.85, BLUE, bottom=True)
+    for way in (1, -1):
+        ends = [(c[0] + h.v[0] * k * way + h.u[0] * 0.06 * way,
+                 c[1] + h.v[1] * k * way + h.u[1] * 0.06 * way) for k in (-0.62, 0.62)]  # fmt: skip
+        w = Wall(h.m, *ends, {"white": WHITE})
+        write(w, "Fulton", 0.22, w.len / 2, z + 1.45, "white", 0.01, face="DejaVu Serif")
+        write(w, "Bank", 0.22, w.len / 2, z + 1.1, "white", 0.01, face="DejaVu Serif")
+    x = h.wall_line(h.main, "e")
+    w = Wall(h.m, h.xy(x, PORCH[0]), h.xy(x, PORCH[1]), {"white": WHITE, "blue": BLUE})
+    z = h.low + h.base
+    w.slab(0.55, 1.2, z + 0.75, z + 2.0, 0.06, "blue")
+    write(w, "Fulton", 0.13, 0.875, z + 1.42, "white", 0.07, face="DejaVu Serif")
+    write(w, "Bank", 0.13, 0.875, z + 1.2, "white", 0.07, face="DejaVu Serif")
+
+
 def build(m, p):
     b = next(q for q in p.d["buildings"] if q["id"] == ID)
     known = looks.table(Path(__file__).parents[1])[ID]
@@ -194,8 +306,8 @@ def build(m, p):
     h = houses.House(m, b | {"says": says, "chimneys": []}, mats, p.z)
     guess, walls = {blocks(q) for q in looks.guessed(b, known)} | {STONE, PALE}, h.walls
 
-    def low(q, *more):  # the low addition behind it is of brick
-        with h.painted({"colors": {"wall": BRICK, "base": BRICK}} if q.kind == "flat" else {}):
+    def low(q, *more):  # the boxes behind it are plastered
+        with h.painted({"colors": {"wall": PLASTER, "base": PLASTER}} if q.kind == "flat" else {}):
             walls(q, *more)
 
     h.walls = low
@@ -215,6 +327,10 @@ def build(m, p):
         lintels(h)
         porch(h)
         chimney(h)
+        car_park_door(h)
+        side_porch(h)
+        drive_lane(h)
+        signs(h)
     if h.doorway:
         p.homes.append((ID, *h.doorway))
     p.fronts += h.fronts

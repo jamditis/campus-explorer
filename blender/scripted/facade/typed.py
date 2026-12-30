@@ -83,12 +83,17 @@ def _shapes(c, f):
         return [stem, *(_box(PEN, x, y0, y1) for y0, y1, x in bars)]
     if c == "F":
         return [stem, _box(PEN, 0.66, 1 - PEN, 1), _box(PEN, 0.58, 0.4, 0.4 + PEN)]
+    if c == "G":
+        lip = [_box(0.46, 0.86, 0.36, 0.36 + PEN), _box(0.86 - PEN, 0.86, 0.12, 0.36)]
+        return [*_oval(0, 0.9, -0.01, 1.01, f, 45, 318), *lip]
     if c == "H":
         return [stem, _box(0.6, 0.78, 0, 1), _box(PEN, 0.6, 0.42, 0.42 + PEN)]
     if c == "I":
         return [stem]
     if c == "J":
         return _pull([*_arc(0.3, H + 0.2, 0.21, 0.2, 190, 360, f), (0.51, 1)])
+    if c == "K":
+        return [stem, _lean(PEN, 0.52, 0.36, 1), _lean(0.56, 0.28, 0, 0.58)]
     if c == "L":
         return [stem, _box(PEN, 0.62, 0, PEN)]
     if c == "M":
@@ -109,6 +114,9 @@ def _shapes(c, f):
         return [_box(0.28, 0.46, 0, 1 - PEN), _box(0, 0.74, 1 - PEN, 1)]
     if c == "U":
         return _pull([(H, 1), *_arc(0.38, H + 0.29, 0.29, 0.29, 180, 360, f), (0.67, 1)])
+    if c == "W":
+        half = [_lean(0.24, 0, 0, 1), _lean(0.24, 0.44, 0, 1)]
+        return [*half, *[[(x + 0.44, y) for x, y in ring] for ring in half]]
     if c == "Y":
         return [_box(0.32, 0.5, 0, 0.4), _lean(0.31, 0, 0.4, 1), _lean(0.31, 0.62, 0.4, 1)]
     if c == "a":
@@ -150,6 +158,10 @@ def _shapes(c, f):
     if c == "t":
         hook = _pull([(0.2, 0.93), *_arc(0.33, 0.2, 0.13, 0.11, 180, 270, f), (0.41, H)])
         return [*hook, _box(0, 0.11, LOW - 0.14, LOW), _box(0.29, 0.41, LOW - 0.14, LOW)]
+    if c == "u":
+        r = (0.62 - PEN) / 2
+        bowl = _pull([(H, LOW), *_arc(H + r, H + r, r, r, 180, 340, f)])
+        return [*bowl, _box(0.62 - PEN, 0.62, 0, LOW)]
     if c == "v":
         return [_lean(0.24, 0, 0, LOW), _lean(0.24, 0.48, 0, LOW)]
     if c == "w":
@@ -160,6 +172,13 @@ def _shapes(c, f):
     if c == "y":
         tail = _box(0.02, 0.24, -0.26, -0.11)
         return [_lean(0.24, 0, 0.02, LOW), _lean(0.135, 0.48, -0.26, LOW), tail]
+    if c == "2":
+        bow = [*_arc(0.33, 0.68, 0.24, 0.32 - H, 170, -35, f), (0.12, H)]
+        return [*_pull(bow), _box(0.02, 0.66, 0, PEN)]
+    if c == "3":
+        top = _arc(0.31, 0.745, 0.23, 0.255 - H, 160, -90, f)
+        foot = _arc(0.31, 0.295, 0.25, 0.295 - H, 90, -160, f)
+        return [*_pull(top), *_pull(foot)]
     if c == "4":
         return [_box(0.42, 0.6, 0, 1), _lean(0, 0.36, 0.3, 1), _box(0, 0.74, 0.2, 0.36)]
     if c == "5":
@@ -175,6 +194,8 @@ def _shapes(c, f):
         ]
     if c == "'":
         return [_box(0, PEN, 0.68, 1)]
+    if c == ".":
+        return [_box(0, PEN, 0, PEN)]
     if c == "/":
         return [_lean(0, 0.26, -0.03, 1.03, 0.13)]
     raise KeyError(c)

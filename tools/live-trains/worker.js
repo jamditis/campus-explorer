@@ -1,7 +1,7 @@
 // The relay for live train delays: GET /msu.json. README.md says how it works and how to deploy it.
 import { getToken, getTrains, newYorkDay } from './njtransit.js';
 
-const SITE = 'https://jamditis.github.io';
+const SITES = ['https://jamditis.github.io', 'https://redhawk.world'];
 // The viewer shows whole minutes. Only the first request with a new token comes sooner, so that a visitor waits less.
 const EVERY = 2 * 60000, NEW_TOKEN = 30000, KEEP = 10 * 60000, HOUR = 3600000, TOKENS_A_DAY = 5;
 
@@ -9,7 +9,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin') ?? '';
     const local = env.DEV === '1' && /^http:\/\/localhost(:\d+)?$/.test(origin);
-    const headers = { 'Access-Control-Allow-Origin': local ? origin : SITE, 'Cache-Control': 'no-store' };
+    const headers = { 'Access-Control-Allow-Origin': local || SITES.includes(origin) ? origin : SITES[0], Vary: 'Origin', 'Cache-Control': 'no-store' };
     if (new URL(request.url).pathname !== '/msu.json') return new Response(null, { status: 404, headers });
     if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers: { ...headers, 'Access-Control-Allow-Methods': 'GET, OPTIONS' } });
     if (request.method !== 'GET') return new Response(null, { status: 405, headers: { ...headers, Allow: 'GET, OPTIONS' } });

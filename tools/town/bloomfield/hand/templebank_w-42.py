@@ -3,25 +3,32 @@ a whole entablature and a panelled parapet before a plain brick house of two flo
 wide frame, a half-round window over it. The front and the south-west side are measured on a
 photograph of 1978-79 (National Register nomination), the side to the tracks with its white cellar
 wall on photographs of July 2011 taken from the platform, the wing that stands out and the low
-piece behind it on the aerial of 2020. UNVERIFIED: the door of today, the rear, the last windows of
-the side to the tracks, and whether the white shutters of 1978-79 still hang on the south-west
-side."""
+piece behind it on the aerial of 2020. The white trim and shutters, the raised landing with its
+steps, the ramp and its rails, the lanterns, the sign, the rail on the roof and the blue spruce are
+as seen in the street in December 2026. UNVERIFIED: the rear, the last windows of the side to the
+tracks, the measures of the landing and the ramp."""
 
 import math
 from pathlib import Path
 
+import garden
 import looks
 import sides
 from facade import Wall
+from forms import turned
+from letters import write
 from shapely.geometry import Polygon
 from shapely.ops import unary_union
 
 ID = "1202455730"
 AT, U, V = (-581.24, 385.54), (-0.8443, -0.5356), (0.5371, -0.8435)  # its corner at the bridge
 WIDE, WING, STEP, REAR, LONG = 6.67, 7.2, 13.2, 23.6, 26.85
-TOP, K = 64.93, 0.907  # the top of the parapet; metres to one of the photograph's
+TOP, K = 64.93, 0.807  # the top of the parapet; metres to one of the photograph's
+LANDING = 0.75  # over the pavement, the foot of the photograph's measures
 BRICK_LOW = 0.75  # over the ground at the front: the foot of the brick on the sides
-SHUT = "#e3e0d6"
+SHUT = "#efeee9"
+BLUE_SPRUCE = ("", "trim_5a736f", "#5a736f")
+SPRUCE = (9.6, 3.6)
 
 
 def spot(s, t):
@@ -48,7 +55,7 @@ def plaza():
 
 def front(w, g):
     """The stone front, `g` the pavement before it."""
-    z, at = lambda h: g + h * K, w.len  # noqa: E731
+    z, at = lambda h: g + LANDING + h * K, w.len  # noqa: E731
     w.flat(0, at, g - 0.6, z(1.45), "base")
     w.flat(0, at, z(1.45), z(5.58), "wall")
     for a, b in ((0.0, 0.331), (0.659, 1.0)):
@@ -97,8 +104,95 @@ def door(w, z):
             w.flat(c, c + 0.07, foot, head, "door", 0.06)
         for q in (foot, z(1.15), head - 0.08):
             w.flat(a, b, q, q + (0.18 if q == foot else 0.08), "door", 0.06)
-    w.slab(s - 1.5, s + 1.5, z(0) - 0.3, foot, 0.95, "base")
-    w.slab(s - 1.7, s + 1.7, z(0) - 0.3, foot - 0.1, 1.25, "base")
+    for k in (-1, 1):
+        lantern(w, s + 1.62 * k, z(2.75))
+
+
+def lantern(w, s, z):
+    """A black wall lantern."""
+    c, iron = w.at(s, 0, 0.3)[:2], w.mats["iron"]
+    turned(w.m, c, [(0.0, z - 0.14), (0.1, z)], iron, 6)
+    turned(w.m, c, [(0.1, z), (0.15, z + 0.32)], w.mats["lamp"], 6)
+    turned(w.m, c, [(0.2, z + 0.32), (0.05, z + 0.46), (0.0, z + 0.56)], iron, 6)
+    w.slab(s - 0.02, s + 0.02, z - 0.12, z - 0.08, 0.3, "iron")
+
+
+def rail(m, a, b, mat):
+    """An iron rail with its bars from a to b, (s, t, z) at its foot."""
+    for up in (0.1, 0.9):
+        line = [(*spot(*a[:2]), a[2] + up), (*spot(*b[:2]), b[2] + up),
+                (*spot(*b[:2]), b[2] + up + 0.05), (*spot(*a[:2]), a[2] + up + 0.05)]  # fmt: skip
+        m.poly(line, mat)
+        m.poly(line[::-1], mat)
+    n = max(1, round(math.dist(a, b) / 0.15))
+    for k in range(n + 1):
+        s, t, z = (p + (q - p) * k / n for p, q in zip(a, b, strict=True))
+        thick = 0.025 if k % 10 == 0 or k == n else 0.009
+        m.box(spot(s, t), U, (thick, thick), z - 0.02, z + 0.94, mat)
+
+
+def approach(m, p, mats, g):
+    """The landing before the door, its steps to the street, the ramp beside them, iron rails."""
+    z, out, a, b = g + LANDING + 0.22 * K, 1.9, 1.75, WIDE - 1.2
+    stone, iron = mats["base"], mats["iron"]
+    m.prism(area(0.1, b, -out, 0.0), g - 0.4, z, stone)
+    foot = p.z(*spot((a + b) / 2, -out - 1.2))
+    n = max(2, round((z - foot) / 0.16))
+    for k in range(1, n):
+        m.prism(area(a, b, -out - 0.32 * k, -out - 0.32 * (k - 1)), foot - 0.3,
+                z - (z - foot) * k / n, stone)  # fmt: skip
+    end = -out - 0.32 * (n - 1)
+    rail(m, (b - 0.06, -0.1, z), (b - 0.06, -out, z), iron)
+    for s in (a + 0.06, b - 0.06):
+        rail(m, (s, -out, z), (s, end, foot), iron)
+    far, lo, hi = -6.0, 0.1, a - 0.15
+    low = p.z(*spot((lo + hi) / 2, far)) + 0.02
+    top = [(*spot(lo, -out), z), (*spot(lo, far), low), (*spot(hi, far), low), (*spot(hi, -out), z)]
+    m.poly(top, stone)
+    for q, r in ((top[0], top[1]), (top[2], top[3])):
+        side = [(q[0], q[1], g - 0.3), (r[0], r[1], g - 0.3), r, q]
+        m.poly(side, stone)
+        m.poly(side[::-1], stone)
+    rail(m, (lo + 0.06, -0.1, z), (lo + 0.06, -out, z), iron)
+    for s in (lo + 0.06, hi - 0.06):
+        rail(m, (s, -out, z), (s, far, low), iron)
+
+
+def around(m, p, mats, top):
+    """The rail and the box on its roof, the spruce, the post office's notice, the hydrant."""
+    iron = mats["iron"]
+    ring = [(0.5, 1.2), (WIDE - 0.5, 1.2), (WIDE - 0.5, 9.0), (0.5, 9.0)]
+    for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
+        n = max(1, round(math.dist(a, b) / 1.9))
+        for k in range(n):
+            q = spot(*(u + (v - u) * k / n for u, v in zip(a, b, strict=True)))
+            m.box(q, U, (0.02, 0.02), top - 0.45, top + 0.75, iron)
+        c, half = spot((a[0] + b[0]) / 2, (a[1] + b[1]) / 2), math.dist(a, b) / 2
+        for h in (0.35, 0.72):
+            m.box(c, U if a[1] == b[1] else V, (half, 0.018), top + h, top + h + 0.035, iron,
+                  bottom=True)  # fmt: skip
+    m.box(spot(3.4, 12.0), U, (0.8, 0.8), top - 0.45, top + 0.5, looks.paint("#8d9092", "metal"))
+    c = spot(*SPRUCE)
+    p.d["trees"] = [q for q in p.d["trees"] if math.dist(q[:2], c) > 4]
+    garden.cypress(m, c, p.z(*c), 2.3, 8.8, BLUE_SPRUCE, 18, 26)
+    c = spot(12.6, -0.6)
+    z = p.z(*c)
+    for k in (-0.7, 0.7):
+        m.box((c[0] + U[0] * k, c[1] + U[1] * k), U, (0.05, 0.05), z - 0.2, z + 1.6, mats["trim"])
+    m.box(c, U, (0.8, 0.03), z + 0.75, z + 1.55, mats["trim"], bottom=True)
+    for way in (1, -1):
+        u, half = (U[0] * way, U[1] * way), 0.8
+        o = c[0] + u[1] * 0.035, c[1] - u[0] * 0.035
+        w = Wall(m, (o[0] - u[0] * half, o[1] - u[1] * half),
+                 (o[0] + u[0] * half, o[1] + u[1] * half), mats)  # fmt: skip
+        for k, words in enumerate(("PARKING FOR", "POSTAL VEHICLES", "& EMPLOYEES ONLY")):
+            write(w, words, 0.095, half, z + 1.27 - 0.17 * k, "red", 0.01)
+    c = spot(10.3, -4.6)
+    z, red = p.z(*c), mats["red"]
+    turned(m, c, [(0.14, z - 0.1), (0.14, z + 0.06), (0.09, z + 0.08), (0.09, z + 0.5)], red, 8)
+    turned(m, c, [(0.13, z + 0.5), (0.11, z + 0.62), (0.03, z + 0.7), (0, z + 0.7)],
+           mats["trim"], 8)  # fmt: skip
+    m.box(c, U, (0.17, 0.05), z + 0.34, z + 0.45, red, bottom=True)
 
 
 def lunette(w, s, z, r):
@@ -131,16 +225,14 @@ def side(w, g, rows, top, foot, bands=((0.0, 1.0),)):
 def crown(w, g, a=0.0, b=None):
     """The white cornice that goes on along the sides, under the brick parapet."""
     b = w.len if b is None else b
-    w.slab(a, b, g + 5.65, g + 5.8, 0.18, "trim")
-    w.slab(a, b, g + 5.8, g + 5.91, 0.28, "trim")
+    w.slab(a, b, g + 5.77, g + 5.92, 0.18, "trim")
+    w.slab(a, b, g + 5.92, g + 6.03, 0.28, "trim")
 
 
 def build(m, p):
     known = looks.table(Path(__file__).parents[1])[ID]
     guess = {
-        looks.paint(known["door"], "metal"),
         looks.material(*known["base"]),
-        looks.paint(SHUT, "wood"),
     }
     with m.inferred(guess.__contains__):
         house(m, p, known)
@@ -152,7 +244,11 @@ def house(m, p, known):
         "door": looks.paint(known["door"], "metal"),
         "sill": looks.paint(known["sill"]),
         "cellar": looks.paint("#d5d3ca"),
-        "shade": looks.paint("#b9b4a6"),
+        "shade": looks.paint("#cfccc3"),
+        "lamp": ("glass", "window_lamp", "#d9d3bd"),
+        "iron": looks.paint("#1f2123", "metal"),
+        "blue": looks.paint("#1f3f8f", "metal"),
+        "red": looks.paint("#b5282c", "metal"),
         "shutter": looks.paint(SHUT, "wood"),
     }
     white = ("concrete", "roof_" + known["roof"][1:], known["roof"])
@@ -167,6 +263,10 @@ def house(m, p, known):
     row = [(t, z, "sash", q) for t in (1.35, 7.4, 11.5) for z, q in ((3.95, up), (1.05, down))]
     side(w, g, row, top, foot)
     crown(w, g, 0.3)
+    write(w, "BANK OF AMERICA", 0.26, 4.2, g + 3.02, "blue", 0.05)
+    for k in range(3):  # its mark, a flag in stripes
+        w.slab(6.45 + 0.09 * k, 6.95 + 0.09 * k, g + 3.0 + 0.11 * k, g + 3.07 + 0.11 * k, 0.05,
+               "red" if k != 1 else "blue")  # fmt: skip
     w = wall((WIDE, STEP), (WING, STEP))
     side(w, g, [], top, foot)
     crown(w, g)
@@ -203,6 +303,8 @@ def house(m, p, known):
     for t in (14.6, 21.2):  # white pipes
         w.slab(at(t) - 0.05, at(t) + 0.05, foot, top - 0.8, 0.1, "trim")
     roof(m, white, mats, top, low_top)
+    approach(m, p, mats, g)
+    around(m, p, mats, top)
     c = spot(WIDE - 0.1, STEP - 0.45)
     m.box(c, V, (0.45, 0.4), top - 1.0, top + 0.85, mats["wall"])
 

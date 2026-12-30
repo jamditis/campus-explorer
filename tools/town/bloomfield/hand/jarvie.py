@@ -19,13 +19,15 @@ from techcenter import GLASS
 ID = "786595798"
 WHITE = ("plaster", "trim_eeeade", "#eeeade")
 STONE = ("concrete", "trim_b9b1a2", "#b9b1a2")
-SLATE = ("shingle", "roof_63686a", "#63686a")
-DARK = ("shingle", "roof_44484a", "#44484a")
+SLATE = ("shingle", "roof_8b958a", "#8b958a")
+DARK = ("shingle", "roof_7b847b", "#7b847b")
 BRICK = material("brick", "#96503f")
 MATS = {"wall": BRICK, "case": WHITE, "sash": WHITE, "glass": GLASS, "trim": WHITE,
-        "shutter": ("wood", "trim_a3ad90", "#a3ad90"), "slat": ("wood", "trim_8c977a", "#8c977a"),
-        "door": ("wood", "trim_eeeade", "#eeeade"), "slate": DARK,
+        "shutter": ("wood", "trim_b2bba9", "#b2bba9"), "slat": ("wood", "trim_9da695", "#9da695"),
+        "door": ("wood", "trim_64291f", "#64291f"), "slate": DARK,
         "band": material("brick", "#884636")}  # fmt: skip
+MIXED = [garden.BODY, ("", "BF_shrub_mass_light", "#6d8a45"),
+         ("", "BF_shrub_mass_deep", "#35502c"), garden.BODY]  # fmt: skip
 LOW, FLOOR, EAVE = 39.0, 40.35, 46.75
 E0, E1, N0, N1 = 0.55, 10.6, 3.65, 17.25
 MID = (N0 + N1) / 2
@@ -200,9 +202,22 @@ def behind(f):
 def build(m, p):
     building(m, p.z)
     f = frame(m)
-    for n, r, high in ((5.0, 0.8, 1.1), (6.8, 0.75, 1.0), (13.6, 0.85, 1.2), (15.6, 0.8, 1.1)):
-        spot = f.at(-0.7, n)
-        garden.bush(m, spot, p.z(*spot), r, high)
-    for n, r, high in ((3.2, 1.15, 5.0), (1.0, 1.5, 5.6)):
-        spot = f.at(-0.6, n)
-        garden.cypress(m, spot, p.z(*spot), r, high, ("wood", "trim_33482e", "#33482e"))
+    for k in range(18):  # a dense border of mixed shrubs, some in red bloom, up to the sills
+        n = 4.1 + 0.42 * k + (3.3 if k > 10 else 0.0)
+        spot = f.at(-0.55 - 0.4 * (k % 2), n)
+        high = 1.45 + 0.35 * math.sin(k * 2.3)
+        garden.bush(m, spot, p.z(*spot), 0.55, high * (0.6 if k % 2 else 1.0),
+                    MIXED[k * 5 % 4])  # fmt: skip
+    spots = [f.at(-1.4, 4.3 + 0.84 * k + (3.3 if k > 5 else 0.0)) for k in range(9)]
+    garden.flowers(m, spots, lambda x, y: p.z(x, y) + 0.3, [garden.SCARLET], 0.26)
+    row = [f.at(-0.4 + 0.95 * k, -1.4) for k in range(8)]  # clipped low, toward the arts center
+    for spot in row:
+        garden.bush(m, spot, p.z(*spot), 0.5, 0.75)
+    kind = p.d["kinds"].index
+    p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], f.at(-6.0, 0.0)) > 9]
+    for e, n, high, r, name in ((-4.6, -2.6, 9.0, 3.6, "RedMaple"),
+                                (-5.4, 13.8, 6.5, 3.6, "RedMaple"),
+                                (-5.0, 6.2, 4.6, 1.3, "HoneyLocust")):  # fmt: skip
+        p.d["trees"].append([*f.at(e, n), high, r, kind(name)])
+    spot = f.at(4.0, -3.2)  # the slim evergreen at the drive
+    garden.cypress(m, spot, p.z(*spot), 0.75, 5.6, garden.BODY)

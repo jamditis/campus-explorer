@@ -1,10 +1,12 @@
 """Houses that the plan holds in one outline, each with a roof of its own colour: the kit's
 houses from their looks, which have one colour for all.
 `ROWS` says where in the frame of the plan each house ends and what it has for itself. The
-roofs' colours are from the aerial of 2020.
+southern roof is dark grey after a street note, the northern one's colour is from the aerial of
+2020.
 
 ENTRY: its northern house has the porch and the entry that the NJDEP survey names: chamfered
-posts, a low sawn balustrade, a transom of three lights, wide pilasters. PANED: its survey
+posts, a low sawn balustrade, a transom of three lights, wide pilasters; the southern one's
+porch is closed (its look says so). PANED: its survey
 names windows of six panes over one, which the kit leaves out at this distance from the route;
 it is drawn finely. UNVERIFIED: the colours of walls and doors here, and the sizes at the
 entry."""
@@ -12,6 +14,7 @@ entry."""
 import math
 from pathlib import Path
 
+import garden
 import houses
 import looks
 import porches as fore
@@ -21,7 +24,7 @@ from shapely.geometry import Point, Polygon
 ENTRY, PANED = "s-39_542", "s207_534"
 # id: (the axis along the row, [(where the house ends, what it has for itself), ...])
 ROWS = {
-    ENTRY: (1, [(10.5, {"roof": "#7d8a85"}), (99, {"roof": "#c3c5c1"})]),
+    ENTRY: (1, [(10.5, {"roof": "#55595c"}), (99, {"roof": "#c3c5c1"})]),
     PANED: (0, [(99, {})]),
 }  # fmt: skip
 IDS = set(ROWS)
@@ -152,9 +155,14 @@ def build(m, p):
         if b["id"] == ENTRY:
             with m.inferred():
                 h.dress(0, 0, 15, 15)
-                for q in (q for q in h.parts if q not in h.solids):
+                for q in (q for q in h.parts if q not in h.solids and q not in h.closed):
                     porch(h, q, sawn=q.y0 > 10)
                 entry(h, max(t for t, _ in h.groups))
+        if b["id"] == PANED:  # clipped cones, view of 2021; where they stand is a guess
+            with m.inferred():
+                for x, y in ((7.7, 0.4), (7.7, 4.3), (7.7, 7.6)):
+                    c = h.xy(x, y)
+                    garden.cypress(m, c, p.z(*c) - 0.05, 0.32, 1.1, garden.BODY)
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

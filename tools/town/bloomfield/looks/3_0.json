@@ -1,100 +1,41 @@
 {
  "751425019": {
   "front": "w",
-  "floors": 1,
+  "floors": 2,
   "wall": [
-   "stucco",
-   "#aaa296"
+   "concrete",
+   "#a6a49d"
   ],
   "trim": "#c9c4b8",
-  "frame": "#5a5e60",
+  "frame": "#eceae4",
   "roof": "#8b9089",
   "door": "#4d5356",
-  "garage": "#b9b4a8",
   "parapet": 0.45,
-  "shops": [
-   {
-    "recess": 0,
-    "pier": 0.7,
-    "sill": 0.55,
-    "head": 3.3,
-    "pane": 2.3,
-    "base": [
-     "stucco",
-     "#8d867b"
-    ],
-    "frame": "#5a5e60",
-    "from": 0.02,
-    "to": 0.2,
-    "doors": []
-   },
-   {
-    "recess": 0,
-    "pier": 0.7,
-    "sill": 0.55,
-    "head": 3.3,
-    "pane": 2.3,
-    "base": [
-     "stucco",
-     "#8d867b"
-    ],
-    "frame": "#5a5e60",
-    "from": 0.2,
-    "to": 0.38,
-    "doors": []
-   },
-   {
-    "recess": 0,
-    "pier": 0.7,
-    "sill": 0.55,
-    "head": 3.3,
-    "pane": 2.3,
-    "base": [
-     "stucco",
-     "#8d867b"
-    ],
-    "frame": "#5a5e60",
-    "from": 0.38,
-    "to": 0.62,
-    "doors": [
-     0.5
+  "windows": {
+   "front": {
+    "1": [],
+    "2": [
+     [
+      0.07,
+      "pair"
+     ],
+     [
+      0.19,
+      "pair"
+     ],
+     [
+      0.31,
+      "pair"
+     ],
+     [
+      0.43,
+      "pair"
+     ]
     ]
    },
-   {
-    "recess": 0,
-    "pier": 0.7,
-    "sill": 0.55,
-    "head": 3.3,
-    "pane": 2.3,
-    "base": [
-     "stucco",
-     "#8d867b"
-    ],
-    "frame": "#5a5e60",
-    "from": 0.62,
-    "to": 0.8,
-    "doors": []
-   },
-   {
-    "recess": 0,
-    "pier": 0.7,
-    "sill": 0.55,
-    "head": 3.3,
-    "pane": 2.3,
-    "base": [
-     "stucco",
-     "#8d867b"
-    ],
-    "frame": "#5a5e60",
-    "from": 0.8,
-    "to": 0.98,
-    "doors": []
-   }
-  ],
-  "windows": {
-   "front": {},
    "left": {
-    "1": []
+    "1": [],
+    "2": []
    },
    "right": {
     "1": [
@@ -102,13 +43,42 @@
       0.5,
       "door"
      ]
-    ]
+    ],
+    "2": []
    },
    "back": {
-    "1": []
+    "1": [],
+    "2": []
    }
   },
   "pilasters": [
+   {
+    "sides": [
+     "front"
+    ],
+    "at": [
+     0.006,
+     0.091,
+     0.182,
+     0.273,
+     0.364,
+     0.455,
+     0.545,
+     0.636,
+     0.727,
+     0.818,
+     0.909,
+     0.994
+    ],
+    "wide": 0.5,
+    "out": 0.1,
+    "from": 0,
+    "to": 3.55,
+    "wall": [
+     "concrete",
+     "#918f8a"
+    ]
+   },
    {
     "sides": [
      "back"
@@ -128,23 +98,22 @@
   ],
   "bands": [
    {
+    "z": 3.55,
+    "color": "#8d8c88",
+    "high": 0.6,
+    "out": 0.06,
+    "sides": [
+     "front"
+    ]
+   },
+   {
     "z": 4.75,
     "color": "#b5ada1",
     "high": 0.25,
     "out": 0.06,
     "sides": [
      "back",
-     "left",
      "right"
-    ]
-   },
-   {
-    "z": 3.75,
-    "color": "#6d6f6c",
-    "high": 0.9,
-    "out": 0.08,
-    "sides": [
-     "front"
     ]
    }
   ],
@@ -161,14 +130,35 @@
    }
   ],
   "src": [
+   "seen in the street, October 2026",
    "https://commons.wikimedia.org/wiki/File:2021-06-05_16_39_08_View_south_along_New_Jersey_State_Route_444_(Garden_State_Parkway)_from_the_overpass_for_the_rail_line_just_south_of_Essex_County_Route_506_(Belleville_Avenue)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
   ],
   "unverified": [
-   "shops",
-   "windows",
    "door",
-   "bands"
-  ]
+   "windows.left",
+   "windows.right"
+  ],
+  "levels": [
+   0,
+   3.7
+  ],
+  "walls": {
+   "front.1": [
+    "stucco",
+    "#b9b09b"
+   ]
+  },
+  "base": [
+   "concrete",
+   "#96948d"
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "heads": "none"
  },
  "1289150701": {
   "front": "sw",
@@ -201,20 +191,14 @@
     0
    ]
   ],
-  "chimneys": [
-   [
-    8.25,
-    12.0,
-    6.6
-   ]
-  ],
+  "chimneys": [],
   "wall": [
    "block",
-   "#d5d3ca"
+   "#dedcd4"
   ],
-  "trim": "#e7e5dd",
-  "door": "#4d5559",
-  "garage": "#cfd0ca",
+  "trim": "#eeece6",
+  "door": "#33383b",
+  "garage": "#e9e7e0",
   "frame": "#56595b",
   "base_high": 0.12,
   "storeys": 1,
@@ -237,65 +221,75 @@
       }
      ],
      [
-      0.16,
+      0.135,
       "picture",
       {
-       "w": 2.4,
+       "w": 2.2,
        "h": 1.4,
        "sill": 0.8
       }
      ],
      [
-      0.24,
+      0.212,
       "door",
       {
        "light": 0.7
       }
      ],
      [
-      0.33,
+      0.296,
       "garage",
       {
-       "w": 2.7,
-       "h": 2.45
+       "w": 2.5,
+       "h": 2.6
       }
      ],
      [
-      0.45,
+      0.4,
       "garage",
       {
-       "w": 2.7,
-       "h": 2.45
+       "w": 2.5,
+       "h": 2.6
       }
      ],
      [
-      0.64,
+      0.504,
       "garage",
       {
-       "w": 3.0,
-       "h": 3.1
+       "w": 2.5,
+       "h": 2.6
       }
      ],
      [
-      0.77,
+      0.68,
       "garage",
       {
-       "w": 3.0,
-       "h": 3.1
+       "w": 3.7,
+       "h": 3.2
       }
      ],
      [
-      0.9,
+      0.86,
       "garage",
       {
-       "w": 3.0,
-       "h": 3.1
+       "w": 3.7,
+       "h": 3.2
       }
      ]
     ]
    },
    "left": {
-    "1": [],
+    "1": [
+     [
+      0.55,
+      "picture",
+      {
+       "w": 3.0,
+       "h": 1.6,
+       "sill": 0.8
+      }
+     ]
+    ],
     "attic": []
    },
    "right": {
@@ -311,7 +305,21 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "frame",
+   "windows.right",
+   "windows.back"
+  ],
+  "base": [
+   "block",
+   "#dcdad3"
+  ],
+  "roof": "#a3a9ac",
+  "src": [
+   "seen in the street, October 2026",
+   "seen from the air, words of December 2026",
+   "scan of 2023: roof"
+  ]
  },
  "s559_33": {
   "front": 37,
@@ -321,7 +329,7 @@
    "stucco",
    "#c9c6bc"
   ],
-  "trim": "#d6d3c9",
+  "trim": "#eae9e4",
   "frame": "#e6e4dc",
   "door": "#4a4d50",
   "roof": "#e2e3df",
@@ -391,7 +399,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#d6d3c9",
+    "color": "#eae9e4",
     "sides": [
      "front",
      "left",
@@ -402,18 +410,16 @@
   ],
   "src": [
    "aerial of 2020 and scan of 2023: outline, height, white roof",
-   "parcel records: offices and a dwelling, 1946"
+   "parcel records: offices and a dwelling, 1946",
+   "seen from the air, words of December 2026: white parapet"
   ],
   "unverified": [
    "front",
    "wall",
-   "trim",
    "frame",
    "door",
    "heads",
-   "parapet",
-   "windows",
-   "cornices"
+   "windows"
   ]
  }
 }

@@ -20,6 +20,7 @@ blender/montclair-state/scripts Historical session scripts (bpy, one folder per 
 tools/web-export/               Box-side export pipeline (paths assume the modelling box layout)
 tools/places/                   build_places.py writes viewer/places.json, build_paths.py viewer/paths.json, build_tracks.py viewer/tracks.json, from OpenStreetMap; build_trains.py writes viewer/service.json and viewer/bloomfield-trains.json from NJ Transit's open schedule
 tools/live-trains/              Cloudflare Worker that gives the viewer NJ Transit's live delays; its README has the deploy steps
+tools/edge/                     Cloudflare Worker for redhawk.world: keeps the files of GitHub Pages near the visitor; its README has the deploy step
 tools/viewer-test/              Headless smoke test (smoke.mjs), the shared screenshot tool (shots.mjs), a quick view of raw town squares (preview.mjs), offline cache check (offline.mjs)
 tools/evidence/                 Fetch public evidence for an area and draw it with a grid (outputs stay outside the repo)
 tools/ci/                       repo_guard.py, check_viewer_refs.py, py_tests.py (the Python tests on all cores), phone_tiles.mjs (built site: phones load every tile)
@@ -78,7 +79,7 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 
 `.github/workflows/ci.yml` (`checks`) reports four required results on every PR and main push:
 
-- `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, and `bash -n` on shell scripts.
+- `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, `bash -n` on shell scripts, and green only when the four `python-tests part N` jobs are: they share the files of `tests/py/`.
 - `viewer`: JavaScript syntax, unit tests (`node --test`), HTML validation, local reference and model manifest checks, and an offline link check.
 - `viewer-smoke`: green when the four `viewer-smoke part N` jobs are. `viewer-smoke site` builds the site once; each part takes it and runs its steps of `tools/viewer-test/smoke.mjs` in headless Chrome (sandbox on, software WebGL).
 - `repo-guard`: blocks `.blend` files, reference photos, imagery, rasters, secrets and files over 95 MB.

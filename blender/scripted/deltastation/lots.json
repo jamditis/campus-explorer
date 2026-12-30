@@ -1,0 +1,493 @@
+{
+ "zone": "deltastation yard",
+ "notes": "The yard of the Delta station: new black asphalt wide open to the road, the concrete under the pumps, the bank and the hedge north of it, the strip behind the fence. Edges from the photographs, laid on the ground of the scan of 2017 (3DEP), to about 0.5 m.",
+ "surfaces": [
+  {
+   "name": "delta lawn",
+   "kind": "lawn",
+   "layer": 0.8,
+   "ring": [[501.26, 902.08], [522.33, 953.21], [522.1, 953.31], [531.29, 975.59], [521.12, 979.78], [518.57, 976.5], [511.42, 968.85], [510.32, 968.55], [497.06, 979.42], [472.26, 919.23], [474.49, 917.56], [488.04, 906.88], [493.86, 902.38], [496.17, 901.42], [497.24, 903.74]],
+   "evidence": "ortho2020 (0.08 m); photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "name": "delta yard",
+   "kind": "asphalt",
+   "layer": 3,
+   "ring": [[501.26, 902.08], [522.22, 952.93], [521.67, 953.05], [519.05, 954.56], [516.98, 955.85], [516.16, 959.11], [512.18, 962.05], [506.03, 962.85], [499.87, 963.66], [495.08, 964.12], [477.02, 920.3], [480.55, 916.79], [485.56, 913.21], [491.47, 907.85], [494.76, 905.09], [497.58, 904.04]],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "its west edge behind the shop and its north-west corner, which no photograph shows; from the ortho of 2020"
+  },
+  {
+   "name": "delta strip under the containers",
+   "kind": "asphalt",
+   "layer": 2.9,
+   "ring": [[494.16, 904.15], [494.62, 905.26], [491.55, 908.04], [485.64, 913.39], [485.07, 912.0], [488.29, 907.75]],
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "name": "delta concrete under the pumps",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[504.89, 919.3], [509.62, 930.76], [500.51, 934.52], [499.33, 934.79], [496.87, 928.83], [497.79, 928.44], [495.72, 923.41]],
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "name": "delta concrete strip in the yard",
+   "kind": "concrete",
+   "layer": 5.1,
+   "ring": [[492.21, 911.22], [495.08, 916.1], [496.67, 922.04], [495.59, 923.35], [494.54, 924.76], [489.68, 912.7]],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "its far edge, seen at a flat angle"
+  },
+  {
+   "name": "delta concrete at the south sign",
+   "kind": "concrete",
+   "layer": 5.2,
+   "ring": [[494.31, 902.68], [496.16, 903.22], [497.28, 903.83], [497.48, 904.07], [495.13, 904.93], [494.33, 904.29]],
+   "evidence": "ortho2020 (0.08 m)"
+  },
+  {
+   "name": "delta bed under the hedge",
+   "kind": "mulch",
+   "layer": 1,
+   "ring": [[511.11, 962.6], [512.28, 968.06], [510.28, 968.45], [500.24, 976.38], [495.86, 965.75], [506.18, 963.22]],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "colour": "#6b5a48",
+   "unverified": "its outline under the brush"
+  }
+ ],
+ "curbs": [],
+ "markings": [
+  {
+   "type": "area",
+   "ring": [[501.26, 902.08], [522.22, 952.93], [521.67, 953.05], [519.05, 954.56], [516.98, 955.85], [516.16, 959.11], [512.18, 962.05], [506.03, 962.85], [499.87, 963.66], [495.08, 964.12], [477.02, 920.3], [480.55, 916.79], [485.56, 913.21], [491.47, 907.85], [494.76, 905.09], [497.58, 904.04]],
+   "colour": "#40454c",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the tone of fresh asphalt, by eye"
+  },
+  {
+   "type": "area",
+   "ring": [[494.16, 904.15], [494.62, 905.26], [491.55, 908.04], [485.64, 913.39], [485.07, 912.0], [488.29, 907.75]],
+   "colour": "#40454c",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[521.91, 952.85], [515.47, 951.39], [514.89, 952.6], [516.65, 955.56]],
+   "width": 0.13,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[521.11, 952.66], [520.53, 953.82]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[520.3, 952.48], [519.84, 954.12]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[519.5, 952.3], [519.16, 954.42]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[518.69, 952.12], [518.47, 954.73]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[517.89, 951.94], [517.78, 955.03]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[517.08, 951.75], [517.1, 955.34]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[516.28, 951.57], [516.74, 955.51]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[513.18, 954.5], [515.09, 959.12]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[510.52, 955.38], [512.88, 961.11]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[507.85, 956.26], [510.22, 961.99]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[505.19, 957.14], [507.32, 962.32]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[496.52, 906.2], [497.1, 908.13], [494.05, 909.92], [493.12, 907.93], [496.52, 906.2]],
+   "width": 0.13,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[495.82, 906.6], [496.49, 908.49]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[495.15, 906.93], [495.88, 908.84]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[494.47, 907.26], [495.27, 909.2]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[493.8, 907.59], [494.66, 909.56]],
+   "width": 0.1,
+   "colour": "yellow",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[483.65, 922.21], [479.03, 924.12]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[484.68, 924.71], [480.06, 926.62]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  },
+  {
+   "type": "line",
+   "path": [[485.71, 927.21], [481.09, 929.11]],
+   "width": 0.1,
+   "colour": "white",
+   "evidence": "photographs of 30 December 2026 from Valley Road"
+  }
+ ],
+ "points": [
+  {
+   "name": "delta conifer 1",
+   "kind": "clump",
+   "at": [485.02, 947.83],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 5.4,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 0,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 2",
+   "kind": "clump",
+   "at": [486.01, 950.23],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 6.0,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 37,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 3",
+   "kind": "clump",
+   "at": [486.84, 952.26],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 5.6,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 74,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 4",
+   "kind": "clump",
+   "at": [487.84, 954.67],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 6.4,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 111,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 5",
+   "kind": "clump",
+   "at": [488.67, 956.7],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 6.6,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 148,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 6",
+   "kind": "clump",
+   "at": [489.7, 959.2],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 5.9,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 185,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta conifer 7",
+   "kind": "clump",
+   "at": [490.58, 961.32],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 6.8,
+   "width": 2.3,
+   "colour": "#3c5a34",
+   "angle": 222,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 1",
+   "kind": "clump",
+   "at": [474.26, 923.05],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 0,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 2",
+   "kind": "clump",
+   "at": [474.63, 923.93],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 50,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 3",
+   "kind": "clump",
+   "at": [474.99, 924.81],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 100,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 4",
+   "kind": "clump",
+   "at": [475.35, 925.69],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 150,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 5",
+   "kind": "clump",
+   "at": [475.71, 926.57],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 200,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta small conifer 6",
+   "kind": "clump",
+   "at": [476.07, 927.45],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "look": "cone",
+   "height": 2.4,
+   "width": 0.8,
+   "colour": "#5c7a34",
+   "angle": 250,
+   "unverified": "the species"
+  },
+  {
+   "name": "delta brush of the hedge",
+   "kind": "clump",
+   "ring": [[510.82, 962.93], [511.85, 967.81], [509.95, 968.16], [500.44, 975.54], [496.63, 966.29], [506.48, 963.96]],
+   "spacing": 1.7,
+   "look": "green",
+   "height": 4.1,
+   "colour": "#6f6a3a",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta brush at the fence",
+   "kind": "clump",
+   "ring": [[477.25, 920.85], [486.85, 944.15], [485.65, 944.64], [476.05, 921.35]],
+   "spacing": 1.0,
+   "look": "green",
+   "height": 1.15,
+   "colour": "#7a6a44",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta brush under the oaks",
+   "kind": "clump",
+   "ring": [[486.06, 910.73], [485.23, 912.91], [480.4, 916.42], [477.02, 919.76], [475.92, 917.61], [484.65, 910.99]],
+   "spacing": 1.2,
+   "look": "green",
+   "height": 1.5,
+   "colour": "#7a6243",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta dry weeds at the sign",
+   "kind": "clump",
+   "ring": [[520.17, 954.65], [521.04, 956.23], [517.76, 958.78], [517.44, 956.42]],
+   "spacing": 0.5,
+   "look": "straw",
+   "height": 0.42,
+   "colour": "#8a7a46",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta green weeds at the sign",
+   "kind": "clump",
+   "ring": [[520.17, 954.65], [521.04, 956.23], [517.76, 958.78], [517.44, 956.42]],
+   "spacing": 0.62,
+   "look": "grass",
+   "height": 0.34,
+   "colour": "#5f7038",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta dry weeds along the yard",
+   "kind": "clump",
+   "ring": [[517.25, 956.5], [517.76, 958.78], [512.46, 963.23], [511.89, 962.38], [516.09, 959.46]],
+   "spacing": 0.5,
+   "look": "straw",
+   "height": 0.42,
+   "colour": "#8a7a46",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta green weeds along the yard",
+   "kind": "clump",
+   "ring": [[517.25, 956.5], [517.76, 958.78], [512.46, 963.23], [511.89, 962.38], [516.09, 959.46]],
+   "spacing": 0.62,
+   "look": "grass",
+   "height": 0.34,
+   "colour": "#5f7038",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "the species"
+  },
+  {
+   "name": "delta stone 1",
+   "kind": "boulder",
+   "at": [522.18, 954.03],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "length": 0.51,
+   "width": 0.36,
+   "height": 0.3,
+   "colour": "#8d8378",
+   "angle": 0
+  },
+  {
+   "name": "delta stone 2",
+   "kind": "boulder",
+   "at": [522.01, 954.53],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "length": 0.41,
+   "width": 0.29,
+   "height": 0.24,
+   "colour": "#8d8378",
+   "angle": 40
+  },
+  {
+   "name": "delta stone 3",
+   "kind": "boulder",
+   "at": [522.54, 954.64],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "length": 0.61,
+   "width": 0.43,
+   "height": 0.36,
+   "colour": "#8d8378",
+   "angle": 80
+  },
+  {
+   "name": "delta utility pole",
+   "kind": "utility_pole",
+   "at": [474.21, 923.18],
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "angle": 100,
+   "height": 10.5,
+   "unverified": "its place, seen past the fence, within some metres; the arm"
+  }
+ ],
+ "buildings": []
+}

@@ -41,6 +41,7 @@ class Mesh:
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
         self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
+        self.props = None  # props.Props of the place, for the plants of its beds
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes
 
     def named(self, name, extras=None):
@@ -74,7 +75,7 @@ class Mesh:
         return self.parts.setdefault(key, ([], [], []))
 
     def poly(self, pts, mat):
-        """A flat convex face, anticlockwise from outside."""
+        """A flat face, anticlockwise from outside."""
         if self.zones and any(mat in swap for swap in self.zones[2]):
             way, cuts, swaps, sure = self.zones
             for a, b, swap in zip(cuts, cuts[1:], swaps, strict=False):
@@ -92,8 +93,8 @@ class Mesh:
         k = len(pos)
         pos.extend(pts)
         nrm.extend([n] * len(pts))
-        for i in range(1, len(pts) - 1):
-            idx.extend((k, k + i, k + i + 1))
+        for three in triangles(pts, n):
+            idx.extend(k + i for i in three)
 
     def tris(self, pts, faces, mat, normals=None, at=None):
         """Triangles that share points, with a normal for each point (up when none is given);
@@ -122,7 +123,7 @@ class Mesh:
         self.prism(ring, z0, z1, mat, bottom=bottom, top=top)
 
     def prism(self, ring, z0, z1, mat, bottom=False, top=True):
-        """Walls, top and bottom of a convex ring, all of them looking outside."""
+        """Walls, top and bottom of a ring, all of them looking outside."""
         n = len(ring)
         if sum(ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1] for i in range(n)) < 0:
             ring = ring[::-1]
@@ -173,6 +174,41 @@ def normal(pts):
         z += (ax - bx) * (ay + by)
     length = math.sqrt(x * x + y * y + z * z)
     return None if length < 1e-9 else (x / length, y / length, z / length)
+
+
+def triangles(pts, n):
+    """A flat face with the normal `n` as triangles, the numbers of their corners: a fan, or, when a
+    corner turns inward, one ear after the other."""
+
+    def turn(i, j, k):  # twice the area of three corners, below nothing when they turn inward
+        (ax, ay, az), (bx, by, bz), (cx, cy, cz) = pts[i], pts[j], pts[k]
+        ux, uy, uz, vx, vy, vz = bx - ax, by - ay, bz - az, cx - bx, cy - by, cz - bz
+        x, y, z = uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+        return x * n[0] + y * n[1] + z * n[2]
+
+    fan = [(0, i, i + 1) for i in range(1, len(pts) - 1)]
+    if len(pts) == 3 or all(turn(i - 2, i - 1, i) > -1e-4 for i in range(len(pts))):
+        return fan
+    left, out = list(range(len(pts))), []
+    while len(left) > 3:
+        for at in range(len(left)):
+            i, j, k = left[at - 1], left[at], left[(at + 1) % len(left)]
+            if turn(i, j, k) > 1e-9 and not any(
+                pts[q] not in (pts[i], pts[j], pts[k])
+                and min(turn(i, j, q), turn(j, k, q), turn(k, i, q)) >= 0
+                for q in left
+            ):
+                break
+        else:
+            sides = [(left[a - 1], left[a], left[(a + 1) % len(left)]) for a in range(len(left))]
+            flat = [a for a, side in enumerate(sides) if abs(turn(*side)) <= 1e-9]
+            if not flat:
+                return fan  # its sides cross
+            left.pop(flat[0])
+            continue
+        out.append((i, j, k))
+        left.pop(at)
+    return [*out, tuple(left)]
 
 
 def write_glb(mesh, path, scene_extras=None, about=""):

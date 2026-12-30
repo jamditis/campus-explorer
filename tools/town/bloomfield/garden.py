@@ -5,7 +5,8 @@ and bins, as triangles. The names of the leaves' materials tell the viewer to dr
 import math
 
 from furniture import GLOBE
-from shapely.geometry import Polygon
+from shapely import affinity
+from shapely.geometry import Point, Polygon
 from shapes import cdt
 
 BODY = ("grass", "BF_shrub_mass", "#3f5a2b")
@@ -16,6 +17,7 @@ BLUE = ("metal", "trim_1f55a8", "#1f55a8")
 RED = ("wood", "trim_8e2a2c", "#8e2a2c")
 GREEN = ("metal", "trim_1f4a3a", "#1f4a3a")
 GREY = ("metal", "trim_8d9290", "#8d9290")
+SCARLET, BLOOM = ("", "trim_b3262b", "#b3262b"), ("", "trim_f1eee6", "#f1eee6")
 SIDES, ROWS = 10, 5
 
 
@@ -153,14 +155,40 @@ def grass(m, at, z, r, high, leaf, plume, blades=70):
 
 
 def flowers(m, spots, z, mats, r=0.1):
-    """Small plants in bloom on the ground z(x, y), their colours in turn."""
-    for k, (x, y) in enumerate(spots):
-        low, high = z(x, y), 0.17 + 0.05 * math.sin(k * 2.7)
-        ring = [(x + r * math.cos(t), y + r * math.sin(t), low + 0.08)
-                for t in (math.pi * j / 2.5 + k for j in range(5))]  # fmt: skip
-        upper = [(x + (p - x) * 0.62, y + (q - y) * 0.62, low + high * 0.9) for p, q, _ in ring]
-        for i, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
-            c, d, mat = upper[(i + 1) % 5], upper[i], mats[k * 7 // 4 % len(mats)]
-            m.poly([a, b, c, d], mat)
-            m.poly([d, c, (x, y, low + high)], mat)
-            m.poly([(a[0], a[1], low), (b[0], b[1], low), b, a], BODY)
+    """Small plants in bloom (the kit's) on the ground z(x, y), their colours in turn."""
+    for k, (x, y) in enumerate(spots if m.props else ()):
+        kind, tint = "bloom", mats[k * 7 // 4 % len(mats)][2]
+        m.props.grow(kind, x, y, z(x, y), 2.4 * k, max(0.8, r / 0.14), tint)
+
+
+def cannas(m, c, z, r=0.75, n=16):
+    """Tall dark-leaved cannas with red heads, the kit's, about `n` stems of them."""
+    for k in range(round(n / 3) if m.props else 0):
+        a, q = k * 2.4, (r - 0.2) * math.sqrt((k + 0.4) / (n / 3))
+        x, y = c[0] + q * math.cos(a), c[1] + q * math.sin(a)
+        m.props.grow("canna", x, y, z, 1.7 * k, 0.95 + 0.1 * math.sin(k * 1.9))
+
+
+def in_bloom(m, ring, z, step=0.62):
+    """A bed full of low red and white flowers over their leaves (the kit's), close together."""
+    g = Polygon(ring)
+    for t in cdt(g.segmentize(3.0)):
+        m.poly([(x, y, z(x, y) + 0.05) for x, y in t], MULCH)
+    u = max(zip(ring, [*ring[1:], ring[0]], strict=True), key=lambda e: math.dist(*e))
+    way = along(*u)
+    inner = g.buffer(-0.38, join_style="mitre")
+    if inner.is_empty or not m.props:
+        return
+    turned = affinity.rotate(inner, -math.atan2(way[1], way[0]), origin=ring[0], use_radians=True)
+    x0, y0, x1, y1 = turned.bounds
+    nx, ny = (max(1, round((b - a) / step)) for a, b in ((x0, x1), (y0, y1)))
+    for i in range(nx + 1):
+        for j in range(ny + 1):
+            at = Point(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny)
+            if turned.distance(at) > 0.01:
+                continue
+            e, n = at.x - ring[0][0], at.y - ring[0][1]
+            x = ring[0][0] + e * way[0] - n * way[1]
+            y = ring[0][1] + e * way[1] + n * way[0]
+            quarter = (3 * i + 5 * j + i * j) % 4 * math.pi / 2
+            m.props.grow("bed_flowers", x, y, z(x, y) + 0.04, quarter + math.atan2(way[1], way[0]))

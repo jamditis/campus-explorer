@@ -1,0 +1,60 @@
+{
+ "zone": "deltastation planting",
+ "notes": "The trees round the station: the great bare one on the bank and the oaks at the south edge from the photographs and the canopy of the 2017 scan.",
+ "points": [
+  {
+   "name": "delta great tree",
+   "kind": "tree",
+   "at": [522.4, 967.4],
+   "height": 17.0,
+   "species": "red_maple",
+   "evidence": "photographs of 30 December 2026 from Valley Road",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  },
+  {
+   "name": "delta oak at the south edge",
+   "kind": "tree",
+   "at": [481.4, 914.7],
+   "height": 19.5,
+   "species": "pin_oak",
+   "evidence": "3DEP canopy of 2017; photographs of 30 December 2026 from Valley Road",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  },
+  {
+   "name": "delta second oak",
+   "kind": "tree",
+   "at": [478.4, 916.9],
+   "height": 18.0,
+   "species": "pin_oak",
+   "evidence": "3DEP canopy of 2017; photographs of 30 December 2026 from Valley Road",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  },
+  {
+   "name": "delta tree at the bank's end",
+   "kind": "tree",
+   "at": [523.4, 976.1],
+   "height": 13.5,
+   "species": "red_maple",
+   "evidence": "3DEP canopy of 2017",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  },
+  {
+   "name": "delta tree behind the shop",
+   "kind": "tree",
+   "at": [477.7, 928.2],
+   "height": 10,
+   "species": "red_maple",
+   "evidence": "3DEP canopy of 2017",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  },
+  {
+   "name": "delta tree over the hedge",
+   "kind": "tree",
+   "at": [502.3, 969.7],
+   "height": 10,
+   "species": "sugar_maple",
+   "evidence": "3DEP canopy of 2017",
+   "unverified": "species; crown shape; the trunk's place within a metre or two"
+  }
+ ]
+}

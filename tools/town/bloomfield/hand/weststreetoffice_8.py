@@ -2,8 +2,9 @@
 the shop of one floor on Montgomery Street, both as their looks say them (looks/3_-4.json).
 
 The plan's edge cuts the offices to a strip 2 m deep. Their whole outline here is from the 2020
-aerial, moved to the wall that the 2023 scan has, the height from the scan. UNVERIFIED: walls,
-windows, doors, the canopy, the steps and the shop's front.
+aerial, moved to the wall that the 2023 scan has, the height from the scan. Walls, upper
+windows, the canopy and the two chimney stubs are from words of December 2026, seen from the air.
+UNVERIFIED: the sizes of these, the lower windows and the steps.
 
 The far plan (far.json) holds the offices a second time, as a plain gabled house over this one. As
 long as it does, that house stands alone and the offices stay out; without it they are drawn."""
@@ -65,10 +66,13 @@ def build(m, p):
                 z = b["low"] + 2.6
                 m.box(mid, u, (1.6, 0.7), z, z + 0.2, looks.paint("#cfcabb"), bottom=True)
                 steps(m, door, u, 1.5, b["low"])
-                a, c = RING[2], RING[3]  # the back door, a fifth along its wall as the look has it
+                a, c = RING[2], RING[3]  # the back door, in the middle as the look has it
                 d = LineString((a, c)).length
-                back = tuple(q + (r - q) * 0.2 for q, r in zip(a, c, strict=True))
+                back = tuple(q + (r - q) * 0.5 for q, r in zip(a, c, strict=True))
                 steps(m, back, ((c[0] - a[0]) / d, (c[1] - a[1]) / d), 0.8, b["low"])
+                for x, y in ((529.0, -564.0), (533.8, -559.4)):  # two short pale chimneys
+                    m.box((x, y), u, (0.35, 0.35), b["low"] + HIGH - 0.6, b["low"] + HIGH + 0.45,
+                          looks.paint("#c9c5ba"))  # fmt: skip
                 # the outskirts' ground lies lower than the plan's: a footing under the walls
                 m.prism(list(Polygon(RING).buffer(0.04, join_style="mitre").exterior.coords)[:-1],
                         b["low"] - 2.2, b["low"] - 0.2, looks.paint("#a39f94"))  # fmt: skip

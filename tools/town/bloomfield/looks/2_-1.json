@@ -1,7 +1,6 @@
 {
  "s428_-66": {
   "unverified": [
-   "wall",
    "trim",
    "garage",
    "porches",
@@ -12,10 +11,10 @@
   ],
   "wall": [
    "siding",
-   "#dcdad1"
+   "#ecebe6"
   ],
   "trim": "#dcd9d0",
-  "roof": "#716c65",
+  "roof": "#a9aaa8",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -49,24 +48,37 @@
   },
   "base_high": 0.03,
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "s360_-45": {
-  "unverified": true,
+  "unverified": [
+   "front",
+   "windows",
+   "garage",
+   "trim",
+   "porches"
+  ],
   "wall": [
-   "boards",
-   "#8d8878"
+   "siding",
+   "#e9e8e2"
   ],
   "trim": "#dcd9d0",
-  "roof": "#4e5352",
+  "roof": "#7f8b96",
   "garage": "#b9b4a6",
   "porches": [
    {
     "kind": "none"
    }
   ],
-  "chimneys": [],
+  "chimneys": [
+   [
+    2.5,
+    2.8,
+    5.3
+   ]
+  ],
   "windows": {
    "front": {
     "1": [
@@ -92,36 +104,35 @@
     "attic": []
    }
   },
-  "front": "n"
+  "front": "n",
+  "form": "hip",
+  "src": [
+   "seen in the street and from the air, views of 2020 to 2025"
+  ]
  },
  "786603391": {
   "src": [
    "https://www.youtube.com/watch?v=OEHbaGxcA8k",
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "door",
-   "roof",
-   "levels",
-   "base",
-   "walls",
-   "windows.left",
-   "windows.back",
-   "entrances"
+   "windows.back"
   ],
   "wall": [
    "brick",
    "#a58c69"
   ],
   "trim": "#cdc4b0",
-  "roof": "#31373f",
+  "roof": "#3b3f45",
   "frame": "#eeece5",
   "sill": "#cfc6b2",
-  "door": "#4a3226",
+  "door": "#1f2022",
   "base": [
    "brick",
-   "#94795c"
+   "#a58c69"
   ],
   "walls": {
    "back": [
@@ -138,8 +149,8 @@
   ],
   "parapet": 0.9,
   "panes": [
-   1,
-   1,
+   3,
+   2,
    1,
    1
   ],
@@ -156,8 +167,8 @@
       }
      ],
      [
-      0.36,
-      "pair",
+      0.34,
+      "sash",
       {
        "sill": 2.2
       }
@@ -172,8 +183,8 @@
       }
      ],
      [
-      0.64,
-      "pair",
+      0.66,
+      "sash",
       {
        "sill": 2.2
       }
@@ -184,6 +195,40 @@
       {
        "w": 0.8,
        "sill": 2.2
+      }
+     ],
+     [
+      0.12,
+      "cellar",
+      {
+       "w": 0.8,
+       "sill": 0.5
+      }
+     ],
+     [
+      0.34,
+      "cellar",
+      {
+       "w": 1.6,
+       "sill": 0.5,
+       "leaves": 2
+      }
+     ],
+     [
+      0.66,
+      "cellar",
+      {
+       "w": 1.6,
+       "sill": 0.5,
+       "leaves": 2
+      }
+     ],
+     [
+      0.88,
+      "cellar",
+      {
+       "w": 0.8,
+       "sill": 0.5
       }
      ]
     ],
@@ -196,12 +241,18 @@
       }
      ],
      [
-      0.36,
-      "pair"
+      0.34,
+      "triple",
+      {
+       "w": 2.7
+      }
      ],
      [
-      0.64,
-      "pair"
+      0.66,
+      "triple",
+      {
+       "w": 2.7
+      }
      ],
      [
       0.88,
@@ -786,22 +837,21 @@
   },
   "bands": [
    {
-    "z": 11.05,
-    "color": "#cfc6b2",
-    "high": 0.15,
+    "z": 2.0,
+    "color": "#d2cab6",
+    "high": 0.16,
+    "out": 0.05,
     "sides": [
-     "front",
-     "right",
-     "left"
+     "front"
     ]
    },
    {
-    "z": 2.05,
-    "color": "#cfc6b2",
-    "high": 0.15,
+    "z": 13.5,
+    "color": "#d2cab6",
+    "high": 0.16,
+    "out": 0.05,
     "sides": [
-     "right",
-     "left"
+     "front"
     ]
    }
   ],
@@ -866,99 +916,47 @@
     "line": [
      [
       0,
-      0.85
-     ],
-     [
-      0.07,
-      0.85
+      0.4
      ],
      [
       0.1,
-      0.6
+      0.4
      ],
      [
-      0.15,
-      0.05
+      0.101,
+      0
      ],
      [
-      0.29,
-      0.05
+      0.4,
+      0
      ],
      [
-      0.31,
+      0.401,
       0.45
      ],
      [
-      0.33,
-      0.8
-     ],
-     [
-      0.39,
-      0.8
-     ],
-     [
-      0.41,
+      0.599,
       0.45
      ],
      [
-      0.43,
-      0.05
+      0.6,
+      0
      ],
      [
-      0.57,
-      0.05
-     ],
-     [
-      0.59,
-      0.45
-     ],
-     [
-      0.61,
-      0.8
-     ],
-     [
-      0.67,
-      0.8
-     ],
-     [
-      0.69,
-      0.45
-     ],
-     [
-      0.71,
-      0.05
-     ],
-     [
-      0.85,
-      0.05
+      0.899,
+      0
      ],
      [
       0.9,
-      0.6
-     ],
-     [
-      0.93,
-      0.85
+      0.4
      ],
      [
       1,
-      0.85
+      0.4
      ]
-    ]
-   },
-   {
-    "sides": [
-     "right"
     ],
-    "line": [
-     [
-      0,
-      0.85
-     ],
-     [
-      1,
-      0.85
-     ]
+    "sides": [
+     "front"
     ]
    }
   ],
@@ -966,7 +964,47 @@
    {
     "at": 0.5,
     "wide": 2.2,
-    "color": "#d6cfc0"
+    "color": "#d6cfc0",
+    "lamps": true,
+    "portal": {
+     "wide": 3.4,
+     "high": 4.2,
+     "color": "#ddd8c9",
+     "line": [
+      [
+       0.2,
+       0
+      ],
+      [
+       0.2,
+       0.25
+      ],
+      [
+       0.35,
+       0.25
+      ],
+      [
+       0.35,
+       0.5
+      ],
+      [
+       0.65,
+       0.5
+      ],
+      [
+       0.65,
+       0.25
+      ],
+      [
+       0.8,
+       0.25
+      ],
+      [
+       0.8,
+       0
+      ]
+     ]
+    }
    }
   ]
  },
@@ -974,13 +1012,12 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "roof",
-   "door",
-   "chimneys",
-   "trim"
+   "windows.right"
   ],
   "front": "n",
   "year": 1860,
@@ -990,17 +1027,17 @@
   ],
   "trim": "#f1efe9",
   "roof": "#cfcdca",
-  "door": "#5a3b2c",
+  "door": "#f0f0ec",
   "base": [
-   "fieldstone",
-   "#8d857a"
+   "stucco",
+   "#e6e4dc"
   ],
   "base_high": 0.85,
   "eaves": "brackets",
   "panes": [
-   2,
    1,
-   2,
+   1,
+   1,
    1
   ],
   "chimneys": [
@@ -1017,8 +1054,8 @@
     8,
     17,
     "ridge_y",
-    7.6,
-    0.46
+    8.9,
+    0.2
    ],
    [
     2.8,
@@ -1066,91 +1103,155 @@
     0
    ]
   ],
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 3.0,
+    "high": 0.9,
+    "back": 0.0,
+    "roof": "eyebrow",
+    "windows": 0
+   }
+  ],
   "porches": [
    {
-    "kind": "enclosed"
+    "kind": "enclosed",
+    "at": 0.5,
+    "wide": 11.6,
+    "deep": 2.4,
+    "roof": "flat",
+    "colors": {
+     "steps": [
+      "concrete",
+      "#4d4a47"
+     ]
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
+      0.2,
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.4,
+       "leaves": 4,
+       "shutters": false
+      }
+     ],
+     [
       0.5,
       "door",
       {
        "light": 0.5
+      }
+     ],
+     [
+      0.8,
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.4,
+       "leaves": 4,
+       "shutters": false
       }
      ]
     ],
     "2": [
      [
       0.2,
-      "sash",
+      "pair",
       {
-       "shutters": true
+       "shutters": "#26282b"
       }
      ],
      [
       0.5,
       "sash",
       {
-       "shutters": true
+       "shutters": "#26282b"
       }
      ],
      [
       0.8,
-      "sash",
+      "pair",
       {
-       "shutters": true
+       "shutters": "#26282b"
       }
      ]
     ],
-    "attic": [
+    "attic": [],
+    "3": [
      [
-      0.5,
+      0.2,
       "pair",
       {
-       "h": 1.4
+       "w": 1.5,
+       "h": 1.0,
+       "sill": 0.9,
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "arch",
+      {
+       "w": 1.5,
+       "h": 1.3,
+       "sill": 0.8,
+       "leaves": 2,
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "pair",
+      {
+       "w": 1.5,
+       "h": 1.0,
+       "sill": 0.9,
+       "shutters": false
       }
      ]
     ]
    },
    "left": {
-    "+": [
-     [
-      0.1,
-      "sash",
-      {
-       "shutters": true
-      }
-     ],
+    "1": [
      [
       0.3,
-      "sash",
-      {
-       "shutters": true
-      }
+      "sash"
      ],
      [
-      0.5,
-      "sash",
-      {
-       "shutters": true
-      }
+      0.6,
+      "sash"
      ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.55,
+      "sash"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "3": [
      [
       0.7,
-      "sash",
+      "arch",
       {
-       "shutters": true
-      }
-     ],
-     [
-      0.9,
-      "sash",
-      {
-       "shutters": true
+       "w": 1.4,
+       "h": 1.2,
+       "sill": 0.8,
+       "leaves": 2
       }
      ]
     ]
@@ -1193,10 +1294,39 @@
       }
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "small"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.8,
+      "small"
+     ]
+    ]
    }
   },
   "shutters": "#26282b",
-  "returns": true,
   "fences": [
    {
     "kind": "hedge",
@@ -1207,16 +1337,10 @@
     "to": 1.08
    }
   ],
-  "shut": false
+  "shut": false,
+  "storeys": 3
  },
  "1289150679": {
-  "unverified": [
-   "roof",
-   "chimneys",
-   "panes",
-   "base_high",
-   "trim"
-  ],
   "wall": [
    "siding",
    "#d2c6a9"
@@ -1285,41 +1409,33 @@
    "front": {
     "1": [
      [
-      0.18,
+      0.16,
       "door",
       {
-       "light": 0.65
+       "light": 0.7
       }
      ],
      [
-      0.46,
-      "sash"
+      0.47,
+      "pair"
      ],
      [
-      0.66,
-      "sash"
-     ],
-     [
-      0.86,
-      "sash"
+      0.79,
+      "pair"
      ]
     ],
     "2": [
      [
-      0.125,
-      "sash"
+      0.17,
+      "pair"
      ],
      [
-      0.375,
-      "sash"
+      0.5,
+      "pair"
      ],
      [
-      0.625,
-      "sash"
-     ],
-     [
-      0.875,
-      "sash"
+      0.83,
+      "pair"
      ]
     ],
     "3": [
@@ -1344,7 +1460,7 @@
     ]
    }
   },
-  "roof": "#a39a92",
+  "roof": "#856d5b",
   "pents": [
    {
     "side": "front",
@@ -1353,26 +1469,18 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "base_high": 1.35
  },
  "1289150678": {
-  "unverified": [
-   "roof",
-   "chimneys",
-   "panes",
-   "door",
-   "pents",
-   "base_high",
-   "trim"
-  ],
   "wall": [
    "siding",
    "#cbc8bc"
   ],
   "trim": "#ebe8df",
-  "door": "#5e2f2a",
+  "door": "#a5c3bc",
   "chimneys": [],
   "parts": [
    [
@@ -1472,7 +1580,7 @@
     ]
    }
   },
-  "roof": "#978d86",
+  "roof": "#765d51",
   "pents": [
    {
     "side": "front",
@@ -1483,17 +1591,15 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "base_high": 1.35
  },
  "1289150680": {
-  "unverified": [
-   "roof"
-  ],
   "wall": [
    "siding",
-   "#74886a"
+   "#8c9c78"
   ],
   "walls": {
    "1": [
@@ -1503,7 +1609,7 @@
   },
   "trim": "#efede7",
   "door": "#ebe9e2",
-  "roof": "#575c5e",
+  "roof": "#8492a0",
   "shutters": "#33393b",
   "parts": [
    [
@@ -1511,7 +1617,7 @@
     16,
     0,
     9.5,
-    "hip",
+    "ridge_x",
     6.7,
     0.32
    ]
@@ -1522,11 +1628,12 @@
     "at": 0.76,
     "wide": 3.9,
     "deep": 1.4,
-    "roof": "hip",
+    "roof": "gable",
     "posts": "square",
     "rail": false,
     "colors": {
-     "roof": "#3a3d40"
+     "roof": "#8492a0",
+     "trim": "#efede7"
     }
    }
   ],
@@ -1656,22 +1763,25 @@
    }
   },
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "chimneys": [
+   [
+    8,
+    4.9,
+    9.4
+   ]
   ]
  },
  "1289150681": {
-  "unverified": [
-   "chimneys",
-   "returns",
-   "trim"
-  ],
   "wall": [
    "siding",
    "#2c3850"
   ],
-  "trim": "#eceae4",
+  "trim": "#25304a",
   "door": "#6b452f",
-  "roof": "#6c5648",
+  "roof": "#826e5a",
   "parts": [
    [
     0,
@@ -1699,14 +1809,14 @@
     11.1
    ]
   ],
-  "returns": true,
+  "returns": false,
   "porches": [
    {
     "kind": "open",
     "at": 0.25,
     "wide": 2.6,
     "deep": 1.3,
-    "roof": "hip",
+    "roof": "gable",
     "posts": "none",
     "rail": false,
     "colors": {
@@ -1733,51 +1843,48 @@
     "2": [
      [
       0.27,
-      "pair"
+      "sash"
      ],
      [
       0.73,
       "pair"
      ]
     ],
-    "attic": [
-     [
-      0.5,
-      "sash"
-     ]
-    ]
+    "attic": []
    }
   },
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "walls": {
    "right": [
     "siding",
     "#e9e7df"
    ]
-  }
+  },
+  "casing": "#2c3850",
+  "frame": "#eceae4"
  },
  "1289150672": {
   "unverified": [
-   "door",
-   "roof",
-   "panes",
    "base_high",
    "trim",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "siding",
    "#e9e7df"
   ],
   "trim": "#efede7",
-  "door": "#2f4438",
+  "door": "#eeece6",
   "shutters": "#2f3a3a",
-  "roof": "#6d6f71",
+  "roof": "#a3aba0",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -1830,14 +1937,14 @@
       0.12,
       "door",
       {
-       "light": 0.65
+       "light": 0.75
       }
      ],
      [
       0.45,
       "triple",
       {
-       "shutters": false
+       "shutters": true
       }
      ],
      [
@@ -1944,20 +2051,23 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2020"
+   "seen in the street, view of 2020",
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "1289150671": {
   "unverified": [
-   "panes",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "siding",
    "#e9dfae"
   ],
   "trim": "#efede6",
-  "door": "#2c4a38",
+  "door": "#1f5f5a",
   "shutters": "#ecebe5",
   "roof": "#6d5747",
   "panes": [
@@ -2145,43 +2255,45 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2020"
-  ]
+   "seen in the street, view of 2020",
+   "seen in the street, view of 2025"
+  ],
+  "walls": {
+   "front.2": [
+    "siding",
+    "#efecdc"
+   ]
+  }
  },
  "1289150673": {
-  "unverified": [
-   "door",
-   "panes",
-   "returns",
-   "porches",
-   "fences",
-   "roof"
-  ],
   "wall": [
    "siding",
-   "#a9adad"
+   "#b9bcbb"
   ],
   "walls": {
    "1": [
     "fieldstone",
-    "#80878d"
+    "#97866f"
    ]
   },
   "trim": "#efeee9",
-  "door": "#30404a",
+  "door": "#b8482b",
   "roof": "#353b41",
   "panes": [
-   2,
    1,
-   2,
+   1,
+   1,
    1
   ],
-  "returns": true,
+  "returns": false,
   "porches": [
    {
-    "kind": "stoop",
+    "kind": "open",
     "at": 0.52,
-    "wide": 1.3
+    "wide": 2.8,
+    "deep": 1.7,
+    "roof": "shed",
+    "posts": "pier"
    }
   ],
   "windows": {
@@ -2191,14 +2303,15 @@
       0.245,
       "ribbon",
       {
-       "w": 4.4
+       "w": 3.9,
+       "leaves": 4
       }
      ],
      [
       0.51,
       "door",
       {
-       "light": 0.5
+       "light": 0.4
       }
      ],
      [
@@ -2275,28 +2388,48 @@
     "out": 1.4,
     "high": 0.55,
     "color": "#3d5233"
+   },
+   {
+    "kind": "hedge",
+    "side": "front",
+    "from": -0.02,
+    "to": 1.02,
+    "out": 3.2,
+    "high": 0.9,
+    "gate": 0.52
    }
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
-  "window": "sash"
+  "window": "sash",
+  "pier": [
+   "fieldstone",
+   "#97866f"
+  ],
+  "rail": "#2c2e30"
  },
  "1289150668": {
-  "unverified": [
-   "door",
-   "roof",
-   "chimneys",
-   "trim"
-  ],
   "wall": [
    "siding",
-   "#d3d5d1"
+   "#bcc7cf"
   ],
   "trim": "#ecebe5",
-  "door": "#4b3026",
-  "roof": "#767983",
-  "chimneys": [],
+  "door": "#e2d5d0",
+  "roof": "#8c98a4",
+  "chimneys": [
+   [
+    6.5,
+    4.9,
+    12.4
+   ],
+   [
+    11.5,
+    4.9,
+    12.2
+   ]
+  ],
   "porches": [
    {
     "kind": "open",
@@ -2318,15 +2451,15 @@
    "front": {
     "1": [
      [
-      0.17,
+      0.3,
+      "pair"
+     ],
+     [
+      0.72,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.66,
-      "triple"
      ]
     ],
     "2": [
@@ -2366,15 +2499,27 @@
   "bays": [
    {
     "side": "front",
-    "at": 0.66,
-    "wide": 4.0,
+    "at": 0.5,
+    "wide": 6.0,
     "deep": 2.3,
     "floors": [
      2
     ],
     "shape": "square",
     "roof": "flat",
-    "windows": "pair"
+    "windows": "ribbon"
+   },
+   {
+    "side": "left",
+    "at": 0.6,
+    "wide": 2.6,
+    "deep": 0.8,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip"
    }
   ],
   "fences": [
@@ -2395,22 +2540,45 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2020"
+   "seen in the street, view of 2020",
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
-  "front": "w"
+  "front": "w",
+  "base": [
+   "fieldstone",
+   "#a69a80"
+  ],
+  "dormers": [
+   {
+    "side": "right",
+    "at": 0.4,
+    "wide": 2.4,
+    "high": 1.5,
+    "back": 0.8,
+    "roof": "gable",
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "siding",
+      "#ecebe6"
+     ]
+    }
+   }
+  ],
+  "rail": "#2c2e30"
  },
  "1289197390": {
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "chimneys",
-   "panes",
-   "fences",
-   "trim",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "front": "e",
   "year": 1930,
@@ -2447,13 +2615,7 @@
     0.38
    ]
   ],
-  "chimneys": [
-   [
-    5,
-    2.9,
-    9.6
-   ]
-  ],
+  "chimneys": [],
   "dormers": [],
   "porches": [
    {
@@ -2476,10 +2638,10 @@
    "front": {
     "1": [
      [
-      0.118,
-      "triple",
+      0.15,
+      "pair",
       {
-       "w": 1.7
+       "w": 1.6
       }
      ],
      [
@@ -2496,20 +2658,12 @@
     ],
     "2": [
      [
-      0.4,
+      0.35,
       "sash"
      ],
      [
-      0.63,
+      0.78,
       "sash"
-     ],
-     [
-      0.86,
-      "sash",
-      {
-       "h": 1.15,
-       "sill": 1.15
-      }
      ]
     ]
    },
@@ -2580,15 +2734,14 @@
     "to": 1.45,
     "high": 1.7,
     "color": "#b2916a"
-   }
-  ],
-  "split": [
-   {
-    "to": 0.222,
-    "casing": "#3a3f45"
    },
    {
-    "frame": "#f2f0ea"
+    "kind": "hedge",
+    "side": "right",
+    "from": -0.25,
+    "to": 0.2,
+    "out": 1.1,
+    "high": 1.8
    }
   ],
   "casing": "#f1efe9"
@@ -2597,25 +2750,26 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "trim",
-   "door",
-   "roof",
-   "windows",
    "chimneys",
-   "panes"
+   "panes",
+   "windows.left",
+   "windows.right",
+   "windows.front.2"
   ],
   "front": "n",
   "year": 1920,
   "wall": [
    "siding",
-   "#dcd9cd"
+   "#e6e3d6"
   ],
-  "trim": "#ebe8df",
-  "door": "#50392c",
-  "roof": "#746c6b",
+  "trim": "#ece9e0",
+  "door": "#2f4a38",
+  "roof": "#785d53",
   "panes": [
    3,
    1,
@@ -2654,14 +2808,14 @@
   "porches": [
    {
     "kind": "enclosed",
-    "at": 0.6,
-    "wide": 6,
+    "at": 0.55,
+    "wide": 7.2,
     "deep": 2.4,
     "roof": "shed",
     "colors": {
      "steps": [
-      "concrete",
-      "#4d4a47"
+      "boards",
+      "#2f4a38"
      ]
     }
    }
@@ -2670,15 +2824,26 @@
    "front": {
     "1": [
      [
-      0.36,
+      0.28,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.72,
-      "pair"
+      0.7,
+      "ribbon",
+      {
+       "w": 3.2,
+       "h": 1.4,
+       "leaves": 4,
+       "panes": [
+        3,
+        1,
+        1,
+        1
+       ]
+      }
      ]
     ],
     "2": [
@@ -2695,32 +2860,63 @@
       "sash"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.7,
+      "double",
+      {
+       "light": 0.8
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.6,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
    }
-  }
+  },
+  "casing": "#2f4a38",
+  "base": [
+   "boards",
+   "#e2dcc8"
+  ]
  },
  "1289132271": {
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, October 2026"
-  ],
-  "unverified": [
-   "door",
-   "chimneys",
-   "panes"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "n",
   "year": 1920,
   "wall": [
    "siding",
-   "#a9b3a4"
+   "#b9c2b3"
   ],
   "trim": "#f0efe9",
-  "door": "#4b3026",
-  "roof": "#434549",
+  "door": "#f0f0ec",
+  "roof": "#755a50",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -2755,9 +2951,9 @@
   ],
   "chimneys": [
    [
-    7.0,
-    4.6,
-    9.6
+    7.55,
+    5.0,
+    10.6
    ]
   ],
   "porches": [
@@ -2782,14 +2978,19 @@
    "front": {
     "1": [
      [
-      0.27,
-      "pair"
+      0.33,
+      "ribbon",
+      {
+       "w": 3.0,
+       "h": 1.4,
+       "leaves": 4
+      }
      ],
      [
-      0.76,
+      0.8,
       "door",
       {
-       "light": 0.4
+       "light": 0.7
       }
      ]
     ],
@@ -2807,15 +3008,15 @@
    "left": {
     "1": [
      [
-      0.25,
-      "sash",
+      0.35,
+      "pair",
       {
        "shutters": false
       }
      ],
      [
       0.75,
-      "sash",
+      "small",
       {
        "shutters": false
       }
@@ -2824,14 +3025,6 @@
     "attic": [
      [
       0.36,
-      "sash",
-      {
-       "h": 1.1,
-       "sill": 0.3
-      }
-     ],
-     [
-      0.64,
       "sash",
       {
        "h": 1.1,
@@ -2891,11 +3084,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, October 2026"
-  ],
-  "unverified": [
-   "door",
-   "panes"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025"
   ],
   "front": "n",
   "year": 1920,
@@ -2904,7 +3094,7 @@
    "#ebe5d3"
   ],
   "trim": "#f0eee7",
-  "door": "#3b4d43",
+  "door": "#eeece5",
   "roof": "#45464b",
   "panes": [
    3,
@@ -2943,9 +3133,9 @@
   ],
   "chimneys": [
    [
-    6.7,
-    4.6,
-    10.5
+    7.15,
+    3.75,
+    10.9
    ]
   ],
   "porches": [
@@ -2959,17 +3149,21 @@
    "front": {
     "1": [
      [
-      0.27,
-      "pair",
+      0.34,
+      "ribbon",
       {
+       "w": 3.9,
+       "h": 1.35,
+       "leaves": 5,
        "shutters": false
       }
      ],
      [
-      0.74,
+      0.8,
       "door",
       {
-       "light": 0.5
+       "light": 0.7,
+       "shutters": false
       }
      ]
     ],
@@ -2993,15 +3187,15 @@
    "left": {
     "1": [
      [
-      0.25,
-      "sash",
+      0.28,
+      "small",
       {
        "shutters": false
       }
      ],
      [
-      0.75,
-      "sash",
+      0.72,
+      "small",
       {
        "shutters": false
       }
@@ -3009,7 +3203,7 @@
     ],
     "attic": [
      [
-      0.36,
+      0.24,
       "sash",
       {
        "h": 1.1,
@@ -3017,11 +3211,19 @@
       }
      ],
      [
-      0.64,
+      0.76,
       "sash",
       {
        "h": 1.1,
        "sill": 0.3
+      }
+     ],
+     [
+      0.5,
+      "small",
+      {
+       "h": 0.7,
+       "sill": 2.6
       }
      ]
     ]
@@ -3063,7 +3265,7 @@
     ]
    }
   },
-  "shutters": "#6d8196",
+  "shutters": "#8fa3b3",
   "shut": false,
   "pents": [
    {
@@ -3078,12 +3280,9 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street, October 2026"
-  ],
-  "unverified": [
-   "chimneys",
-   "panes",
-   "trim"
+   "seen in the street, October 2026",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "n",
   "year": 1920,
@@ -3093,9 +3292,9 @@
   ],
   "trim": "#efece3",
   "door": "#eceae3",
-  "roof": "#4d4b4e",
+  "roof": "#776352",
   "panes": [
-   3,
+   1,
    1,
    1,
    1
@@ -3254,27 +3453,22 @@
  },
  "1289150675": {
   "unverified": [
-   "wall",
-   "walls",
-   "trim",
-   "door",
-   "base",
-   "porches",
-   "windows"
+   "windows.left",
+   "windows.right"
   ],
   "wall": [
    "siding",
-   "#e4dcc2"
+   "#3c4a5c"
   ],
   "walls": {
    "2+": [
     "shingles",
-    "#cdbf9b"
+    "#3f4e61"
    ]
   },
-  "trim": "#ebe8df",
-  "door": "#50392c",
-  "roof": "#7b7066",
+  "trim": "#efeee9",
+  "door": "#cf8a2c",
+  "roof": "#76818d",
   "base": [
    "block",
    "#98938a"
@@ -3282,23 +3476,51 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "round",
-    "roof": "hip"
+    "at": 0.27,
+    "wide": 4.0,
+    "deep": 2.2,
+    "posts": "square",
+    "roof": "hip",
+    "colors": {
+     "steps": [
+      "wood",
+      "#e6e5df"
+     ]
+    }
+   },
+   {
+    "kind": "enclosed",
+    "at": 0.77,
+    "wide": 3.4,
+    "deep": 2.2,
+    "roof": "hip",
+    "steps": false,
+    "wall": [
+     "siding",
+     "#3c4a5c"
+    ]
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.25,
+      0.27,
       "door",
       {
-       "light": 0.5
+       "light": 0.4
       }
      ],
      [
-      0.68,
-      "pair"
+      0.44,
+      "pair",
+      {
+       "w": 1.1
+      }
+     ],
+     [
+      0.76,
+      "triple"
      ]
     ],
     "2": [
@@ -3311,23 +3533,52 @@
       "sash"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.35,
+      "door"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
    }
   },
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "panes": [
+   3,
+   2,
+   1,
+   1
   ]
  },
  "1289150676": {
   "unverified": [
-   "base",
    "roof"
   ],
   "wall": [
    "siding",
-   "#a9acab"
+   "#c6bfae"
   ],
   "trim": "#efeee9",
-  "door": "#35593f",
+  "door": "#7d8b7d",
   "roof": "#8b898b",
   "base": [
    "block",
@@ -3340,21 +3591,22 @@
     "deep": 2.4,
     "roof": "hip",
     "posts": "square",
-    "height": 3.4
+    "height": 3.4,
+    "steps": 0.5
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.25,
+      0.27,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.68,
+      0.7,
       "pair"
      ]
     ],
@@ -3372,28 +3624,30 @@
   },
   "src": [
    "seen in the street, view of 2025"
-  ]
+  ],
+  "walls": {
+   "front.1": [
+    "limestone",
+    "#bdbcb6"
+   ],
+   "front": [
+    "siding",
+    "#4d545a"
+   ]
+  }
  },
  "1289150677": {
   "unverified": [
-   "trim",
-   "door",
-   "roof",
-   "eaves",
-   "chimneys",
-   "parts",
-   "dormers",
-   "porches",
-   "windows"
+   "windows.left",
+   "windows.right"
   ],
   "wall": [
    "siding",
-   "#dcddd7"
+   "#e2dcc8"
   ],
-  "trim": "#ebe8df",
-  "door": "#5e2f2a",
-  "roof": "#525757",
-  "eaves": "rafters",
+  "trim": "#3e5b44",
+  "door": "#26302b",
+  "roof": "#5f6b45",
   "chimneys": [
    [
     6.25,
@@ -3412,22 +3666,28 @@
     0.8
    ]
   ],
-  "dormers": [
-   {
-    "side": "right",
-    "at": 0.55,
-    "wide": 3.2,
-    "back": 0.4,
-    "high": 1.2,
-    "roof": "gable"
-   }
-  ],
+  "dormers": [],
   "porches": [
    {
     "kind": "open",
-    "posts": "box",
-    "roof": "hip",
-    "deep": 1.9
+    "at": 0.25,
+    "wide": 3.4,
+    "deep": 1.9,
+    "posts": "square",
+    "roof": "gable",
+    "rail": "wall",
+    "colors": {
+     "trim": "#e8e3d2",
+     "wall": [
+      "siding",
+      "#e2dcc8"
+     ],
+     "steps": [
+      "wood",
+      "#8b8174"
+     ],
+     "roof": "#4b423b"
+    }
    }
   ],
   "windows": {
@@ -3461,26 +3721,57 @@
       "pair"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.4,
+      "door"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "sash"
+     ],
+     [
+      0.7,
+      "small"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "small"
+     ]
+    ]
    }
   },
-  "casing": "#4d6b52",
-  "frame": "#4d6b52",
+  "casing": "#3e5b44",
+  "frame": "#3e5b44",
   "src": [
-   "seen in the street, view of 2025"
-  ]
+   "seen in the street, view of 2025",
+   "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "returns": true
  },
  "1289150674": {
   "unverified": [
-   "door",
    "trim",
-   "windows"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "siding",
    "#b3c0c9"
   ],
   "trim": "#eeece6",
-  "door": "#3d4a44",
+  "door": "#eeece6",
   "roof": "#83858a",
   "porches": [
    {
@@ -3685,19 +3976,15 @@
    "wall",
    "trim",
    "garage",
-   "porches",
-   "chimneys",
    "windows",
-   "front",
-   "parts",
    "door"
   ],
   "wall": [
    "siding",
-   "#d5d3ca"
+   "#c9c9c4"
   ],
   "trim": "#dcd9d0",
-  "roof": "#7c7e78",
+  "roof": "#a5a7a5",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -3743,14 +4030,19 @@
    ]
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289150700": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "garage"
+  ],
   "wall": [
    "siding",
-   "#b8b3a2"
+   "#e9e8e2"
   ],
   "trim": "#dcd9d0",
   "roof": "#4f5350",
@@ -3797,6 +4089,9 @@
     2.3,
     0.35
    ]
+  ],
+  "src": [
+   "seen in the street and from the air, views of 2020 to 2025"
   ]
  },
  "1289150698": {
@@ -3804,11 +4099,8 @@
    "wall",
    "trim",
    "garage",
-   "porches",
-   "chimneys",
    "windows",
    "front",
-   "parts",
    "door"
   ],
   "wall": [
@@ -3816,7 +4108,7 @@
    "#a59b86"
   ],
   "trim": "#dcd9d0",
-  "roof": "#474a52",
+  "roof": "#3f7d74",
   "garage": "#d9d6cc",
   "porches": [
    {
@@ -3855,13 +4147,15 @@
     6.5,
     0,
     6,
-    "ridge_x",
+    "hip",
     2.3,
-    0.36
+    0.6
    ]
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  }
 }

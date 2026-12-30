@@ -9,12 +9,15 @@ https://www.mapillary.com/app/?pKey=303282174610648
 https://www.mapillary.com/app/?pKey=314635453456218
 https://www.mapillary.com/app/?pKey=262566422283661
 https://www.mapillary.com/app/?pKey=2609141069392270
-or were seen in the street, October 2026.
+or were seen in the street, October 2026 (Hickory Street: views of 2018 and 2020).
 
 Every house has its own frame: `at` a corner of its roof, `turn` the way of its x (houses.py)."""
 
 import houses
 import looks
+import porches as fore
+import sides
+from facade import Wall
 from shapely.affinity import affine_transform
 from shapely.geometry import Point, box
 from shapely.ops import unary_union
@@ -202,31 +205,34 @@ HOUSES = {
          "parts": [[0, 4.4, 0, 6.2, "ridge_y", 2.25, 0.42]], "roof": "#767d7a",
          "wall": ["siding", "#dedbd0"]},
     ],
-    "s529_-178": [
+    "s529_-178": [  # the first three: street, views of 2018 and 2020
         {"at": [529.56, -203.88], "turn": [-0.13121, 0.99135], "front": "w",
-         "parts": [[0, 11.3, 0, 7.8, "ridge_x", 4.35, 0.47]], "wall": ["siding", "#d9d2bf"],
-         "roof": "#937c69", "door": "#5a2a26", "trim": "#efece2", "dormers": [], "chimneys": [],
+         "parts": [[0, 11.3, 0, 7.8, "ridge_x", 4.35, 0.47]], "wall": ["siding", "#b3c6d3"],
+         "roof": "#a17c5c", "door": "#e9e6dd", "trim": "#efece2", "dormers": [],
+         "chimneys": [[5.6, 5.2, 7.2]], "seen": ("wall",),
          "windows": rows([door(0.35), [0.75, "pair"]], [], side=2),
          "porches": porch("enclosed", wide=6.5, deep=2.5, roof="shed",
-                          wall=["siding", "#d9d2bf"])},
+                          wall=["siding", "#b3c6d3"])},
+        # two open balconies of wood, one over the other
         {"at": [538.41, -189.76], "turn": [-0.10521, 0.99445], "front": "w", "storeys": 2,
-         "parts": [[0, 9.4, 0, 21.1, "flat", 7.5, 0]], "wall": ["brick", "#9a6a55"],
-         "roof": "#596267", "trim": "#d8d2c4", "frame": "#3a3d40", "door": "#4c5154",
-         "porches": [{"kind": "none"}], "dormers": [], "chimneys": [],
-         "shops": [{"from": 0.04, "to": 0.72, "doors": [0.5], "head": 2.7, "sill": 0.6,
-                    "sign": {"color": "#4b565c", "high": 0.6}}],
-         "windows": {"front": {"1": [[0.86, "door"]], "2": [[0.18, "pair"], [0.5, "pair"],
-                                                           [0.82, "pair"]]},
-                     "left": {"1": [], "2": 5}, "right": {"1": [], "2": 5}, "back": 2}},
+         "parts": [[0, 9.4, 0, 19.4, "flat", 7.5, 0]], "wall": ["siding", "#cdd0cd"],
+         "roof": "#596267", "trim": "#e9e7e0", "frame": "#e9e7e0", "door": "#59493d",
+         "dormers": [], "chimneys": [], "seen": ("wall", "porches"),
+         "porches": porch("two", wide=8.6, deep=1.8, height=6.3, roof="flat", posts="square",
+                          colors={"trim": "#8a705a", "steps": ["wood", "#8a705a"]}),
+         "windows": {"front": {"1": [[0.24, "pair"], door(0.5), [0.76, "pair"]],
+                               "2": [[0.24, "pair"], door(0.5), [0.76, "pair"]]},
+                     "left": {"1": 3, "2": 5}, "right": {"1": 3, "2": 5}, "back": 2}},
+        # a steep roof over a glazed balcony (`balcony`), an open porch below it
         {"at": [537.18, -178.03], "turn": [-0.12255, 0.99246], "front": "w", "storeys": 2,
-         "parts": [[0, 9.5, 0, 22, "flat", 7.7, 0]], "wall": ["stucco", "#cfc8b7"],
-         "roof": "#dcdcd8", "trim": "#dedacd", "frame": "#3a3d40", "door": "#4c5154",
-         "porches": [{"kind": "none"}], "dormers": [], "chimneys": [],
-         "shops": [{"from": 0.3, "to": 0.96, "doors": [0.3], "head": 2.7, "sill": 0.6,
-                    "sign": {"color": "#6b4038", "high": 0.6}}],
-         "windows": {"front": {"1": [[0.15, "door"]], "2": "4 pair"},
-                     "left": {"1": [[0.35, "garage", {"w": 3}]], "2": 5},
-                     "right": {"1": [], "2": 5}, "back": 2}},
+         "parts": [[0, 9.5, 0, 20.3, "flat", 7.7, 0]], "wall": ["stucco", "#cbb692"],
+         "walls": {"1": ["brick", "#b0906d"]}, "roof": "#dcdcd8", "trim": "#e9e6dd",
+         "door": "#26272a", "dormers": [], "chimneys": [], "balcony": 1.7,
+         "seen": ("wall", "walls", "door", "porches"),
+         "porches": porch(wide=9.3, deep=1.8, height=3.35, roof="flat", posts="square",
+                          colors={"trim": "#26272a"}),
+         "windows": {"front": {"1": [[0.2, "pair"], [0.5, "double"], [0.8, "pair"]], "2": []},
+                     "left": {"1": 3, "2": 5}, "right": {"1": 3, "2": 5}, "back": 2}},
         garage([[0.5, "garage", {"w": 3.2, "h": 2.6}]]) | {
          "at": [544.65, -166.38], "turn": [-0.11389, 0.99349], "front": "w",
          "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]], "wall": ["block", "#b9b5a9"],
@@ -251,11 +257,30 @@ def footprint():
     return unary_union(out)
 
 
+def balcony(h, deep):
+    """A glazed balcony on the upper floor, `deep` metres before the front, its ten windows, and the
+    steep shingled roof from its eaves up to the flat one."""
+    a, b = h.main.side(h.head)
+    brown = ("shingle", "roof_55453a", "#55453a")
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats | {"roof": brown})
+    z0, z1 = h.low + 3.33, h.low + 5.7
+    line = [(0, 0), (0, deep), (w.len, deep), (w.len, 0)]
+    for (s, o), (t, q) in zip(line, line[1:], strict=False):
+        f = Wall(h.m, w.at(s, 0, o)[:2], w.at(t, 0, q)[:2], h.mats)
+        n = 10 if f.len > deep + 1 else 1
+        row = [(f.len * (k + 0.5) / n, "sash", {"w": 0.66, "h": 1.4, "sill": 0.72})
+               for k in range(n)]  # fmt: skip
+        sides.strip(f, z0, z1, row, h.look, 1)
+    fore.house_roof(w, -0.1, w.len + 0.1, deep + 0.15, z1 + 0.06, "shed", h.low + 7.7 - z1)
+
+
 def build(m, p):
     road = p.shape("road")
     for b in p.d["buildings"]:
         for h in HOUSES.get(b["id"], ()):
-            says = {k: v for k, v in h.items() if k not in ("at", "turn", "chimneys", "seen")}
+            says = {
+                k: v for k, v in h.items() if k not in ("at", "turn", "chimneys", "seen", "balcony")
+            }
             says["unverified"] = [k for k in says if k not in KNOWN and k not in h.get("seen", ())]
             row = {k: b[k] for k in ("id", "low", "use")}
             row |= {k: h[k] for k in ("at", "turn", "parts", "chimneys") if k in h}
@@ -264,6 +289,8 @@ def build(m, p):
                                 lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(row, says).__contains__):
                 home.build(1)
+                if "balcony" in h:
+                    balcony(home, h["balcony"])
             if home.doorway:  # the walk to its door, as for the kit's houses
                 p.homes.append((b["id"], *home.doorway))
             p.fronts += home.fronts

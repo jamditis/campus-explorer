@@ -1,7 +1,11 @@
-"""The cream gambrel house on Montgomery Street: the kit's house from its look (looks/2_-3.json),
-with the posts under its glazed balcony in brick up to the beam (seen in the street, view of 2024).
-The kit's `pier` has brick only to the height of a rail. UNVERIFIED: how thick the posts are."""
+"""Two neighbours on Montgomery Street, the kit's houses from their looks (looks/2_-3.json), with
+the posts of their porches in brick up to the beam: the cream gambrel house, under its glazed
+balcony (seen in the street, view of 2024), and the dark grey one west of it, at the corner of its
+porch (view of 2018), which has a round white vent over its attic window too. The
+kit's `pier` has brick only to the height of a rail.
+UNVERIFIED: how thick the posts are, how wide the vent is."""
 
+import math
 from pathlib import Path
 
 import houses
@@ -9,7 +13,8 @@ import looks
 import porches as fore
 from shapely.geometry import Point
 
-ID = "s480_-448"
+IDS = ("s480_-448", "s467_-451")
+VENT = (15.5, 4.5, 9.85, 0.24)  # of s467_-451: its place on the front, its height and radius
 kit_post = fore.post
 
 
@@ -21,10 +26,13 @@ def brick(house, q, kind, z, top, round_=0.14):
 
 
 def build(m, p):
-    b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
-    if not b:
-        return
-    known, road = looks.table(Path(__file__).parents[1])[ID], p.shape("road")
+    for b in p.d["buildings"]:
+        if b["id"] in IDS:
+            one(m, p, b)
+
+
+def one(m, p, b):
+    known, road = looks.table(Path(__file__).parents[1])[b["id"]], p.shape("road")
     b = looks.shaped(b, known)
     home = houses.House(m, b, looks.home_mats(b, known), p.z,
                         lambda x, y: road.distance(Point(x, y)))  # fmt: skip
@@ -34,6 +42,11 @@ def build(m, p):
             home.build(p.own.detail(Point(b["at"])))
     finally:
         fore.post = kit_post
+    if b["id"] == "s467_-451":
+        x, y, z, r = VENT
+        turn = [math.tau * k / 16 for k in range(16)]
+        m.poly([home.pt(x + 0.03, y + r * math.cos(t), z + r * math.sin(t)) for t in turn],
+               home.mats["trim"])  # fmt: skip
     if home.doorway:
-        p.homes.append((ID, *home.doorway))
+        p.homes.append((b["id"], *home.doorway))
     p.fronts += home.fronts
