@@ -148,5 +148,9 @@
  {"name": "school714", "away": "bloomfield", "mode": "walk", "ground": [-676.6, 6734.1], "camera": [-676.6, 1.65, 6734.1], "target": [-713.8, 4, 6702.3], "fov": 80},
  {"name": "towerhouse", "away": "bloomfield", "mode": "walk", "ground": [-717.5, 6863.2], "camera": [-717.5, 1.65, 6863.2], "target": [-711.6, 4, 6830.7], "fov": 80},
  {"name": "state_park", "away": "bloomfield", "mode": "walk", "ground": [-158, 7124], "camera": [-158, 1.65, 7124], "target": [-134, 4, 7141], "fov": 80},
- {"name": "state_park_brick", "away": "bloomfield", "mode": "walk", "ground": [-146, 7152], "camera": [-146, 1.65, 7152], "target": [-130, 3, 7158], "fov": 80}
+ {"name": "state_park_brick", "away": "bloomfield", "mode": "walk", "ground": [-146, 7152], "camera": [-146, 1.65, 7152], "target": [-130, 3, 7158], "fov": 80},
+ {"name": "avenue_shops", "away": "bloomfield", "mode": "walk", "ground": [-60, 7330], "camera": [-60, 1.7, 7330], "target": [-95, 8, 7330]},
+ {"name": "park_avenue_houses", "away": "bloomfield", "mode": "walk", "ground": [-150, 6894], "camera": [-150, 1.7, 6894], "target": [-148, 5, 6924]},
+ {"name": "clark_street", "away": "bloomfield", "mode": "walk", "ground": [-400, 7060], "camera": [-400, 1.7, 7060], "target": [-425, 4, 7085]},
+ {"name": "highland_avenue", "away": "bloomfield", "mode": "walk", "ground": [-590, 7267], "camera": [-590, 1.7, 7267], "target": [-610, 4, 7285]}
 ]
