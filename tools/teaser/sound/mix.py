@@ -101,10 +101,31 @@ def render_cue(cue, src_dir, tempo=72):
     chain += [f"highpass=f={cue['hp']}:poles=2"] if "hp" in cue else []
     chain += [f"lowpass=f={cue['lp']}:poles=2"] * 2 if "lp" in cue else []
     chain += [f"equalizer=f={f}:t=q:w={q}:g={g}" for f, g, q in cue.get("eq", [])]
-    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-ss", f"{start:.4f}", "-t",
-                          f"{(t1 - t0) * rate + 0.2:.4f}", "-i", source_path(src_dir, cue["key"]),
-                          "-af", ",".join(chain), "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"],
-                         check=True, capture_output=True).stdout
+    raw = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-nostdin",
+            "-ss",
+            f"{start:.4f}",
+            "-t",
+            f"{(t1 - t0) * rate + 0.2:.4f}",
+            "-i",
+            source_path(src_dir, cue["key"]),
+            "-af",
+            ",".join(chain),
+            "-f",
+            "f32le",
+            "-ac",
+            "2",
+            "-ar",
+            str(SR),
+            "-",
+        ],
+        check=True,
+        capture_output=True,
+    ).stdout
     x = np.frombuffer(raw, np.float32).reshape(-1, 2)
     if len(x) < n:
         raise ValueError(f"{cue['id']}: the recording ends {(n - len(x)) / SR:.2f} s too early")
@@ -112,7 +133,7 @@ def render_cue(cue, src_dir, tempo=72):
     g = envelope(cue.get("env"), n, t0 - at) * 10 ** (cue.get("gain", 0.0) / 20)
     fi, fo = (min(int(cue.get(k, 0.02) * SR), n) for k in ("fade_in", "fade_out"))
     g[:fi] *= fade_curve(fi, "in")
-    g[n - fo:] *= fade_curve(fo, "out")
+    g[n - fo :] *= fade_curve(fo, "out")
     return (x * g[:, None]).astype(np.float32)
 
 
@@ -122,8 +143,15 @@ def place_cues(cues, src_dir, n, tempo=72):
     for cue in cues:
         t0, at, t1 = cue_times(cue, tempo)
         score.put(bus[cue["bus"]], int(round(t0 * SR)), render_cue(cue, src_dir, tempo))
-        placed.append({"id": cue["id"], "key": cue["key"], "from": round(t0, 3),
-                       "hit": round(at, 3), "to": round(min(t1, n / SR), 3)})
+        placed.append(
+            {
+                "id": cue["id"],
+                "key": cue["key"],
+                "from": round(t0, 3),
+                "hit": round(at, 3),
+                "to": round(min(t1, n / SR), 3),
+            }
+        )
     return bus, placed
 
 
@@ -133,20 +161,55 @@ def place_cues(cues, src_dir, n, tempo=72):
 def write_wav(path, x, bits=24, rate=SR):
     """Write stereo float samples through ffmpeg (24-bit PCM, or 32-bit float with bits=32)."""
     codec = "pcm_s24le" if bits == 24 else "pcm_f32le"
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(rate), "-ac", "2",
-                    "-i", "-", "-c:a", codec, path],
-                   input=x.astype(np.float32).tobytes(), check=True)
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-f",
+            "f32le",
+            "-ar",
+            str(rate),
+            "-ac",
+            "2",
+            "-i",
+            "-",
+            "-c:a",
+            codec,
+            path,
+        ],
+        input=x.astype(np.float32).tobytes(),
+        check=True,
+    )
 
 
 def measure(path):
     """Integrated loudness (LUFS), loudness range (LU) and true peak (dBTP), from ffmpeg ebur128."""
-    r = subprocess.run(["ffmpeg", "-v", "info", "-nostdin", "-i", path, "-af",
-                        "ebur128=peak=true:framelog=quiet", "-f", "null", "-"],
-                       capture_output=True, text=True)
+    r = subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "info",
+            "-nostdin",
+            "-i",
+            path,
+            "-af",
+            "ebur128=peak=true:framelog=quiet",
+            "-f",
+            "null",
+            "-",
+        ],
+        capture_output=True,
+        text=True,
+    )
     out = {}
     for line in r.stderr.splitlines():
-        for mark, name in (("I:", "integrated_lufs"), ("LRA:", "lra_lu"),
-                           ("Peak:", "true_peak_dbtp")):
+        for mark, name in (
+            ("I:", "integrated_lufs"),
+            ("LRA:", "lra_lu"),
+            ("Peak:", "true_peak_dbtp"),
+        ):
             if line.strip().startswith(mark):
                 out[name] = float(line.split()[1])
     return out
@@ -156,6 +219,7 @@ def limit(x, tp, look=0.004, release=0.12):
     """Peak limiter: looks ahead, turns down without a corner, measures between samples (4x)."""
     from scipy.ndimage import minimum_filter1d, uniform_filter1d
     from scipy.signal import resample_poly
+
     ceiling = 10 ** (tp / 20)
     peak = np.abs(resample_poly(x, 4, 1, axis=0)).max(1)[: 4 * len(x)].reshape(-1, 4).max(1)
     need = np.minimum(1, ceiling / np.maximum(peak, 1e-9))
@@ -224,21 +288,62 @@ def main(argv):
     mix = narrow(mix)
     end = int(sheet["fade_end_s"] * SR)  # to silence with the picture
     mix[:240] *= fade_curve(240, "in")[:, None]
-    mix[n - end:] *= (fade_curve(end, "out") ** 2)[:, None]
+    mix[n - end :] *= (fade_curve(end, "out") ** 2)[:, None]
     mix, notes_on_master = master(mix, out_dir, float(opt("--lufs", -16)), float(opt("--tp", -1.5)))
     wav, m4a = (os.path.join(out_dir, f"{cut}.{e}") for e in ("wav", "m4a"))
     write_wav(wav, mix, bits=24)
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", wav, "-c:a", "aac", "-b:a", "256k",
-                    "-movflags", "+faststart", m4a], check=True)
-    report = {"cut": cut, "duration_s": round(n / SR, 4), "wav": measure(wav), "m4a": measure(m4a),
-              "clipped_samples": int((np.abs(mix) >= 0.9999).sum()), "master": notes_on_master,
-              "cues": placed}
+    subprocess.run(
+        [
+            "ffmpeg",
+            "-v",
+            "error",
+            "-y",
+            "-i",
+            wav,
+            "-c:a",
+            "aac",
+            "-b:a",
+            "256k",
+            "-movflags",
+            "+faststart",
+            m4a,
+        ],
+        check=True,
+    )
+    report = {
+        "cut": cut,
+        "duration_s": round(n / SR, 4),
+        "wav": measure(wav),
+        "m4a": measure(m4a),
+        "clipped_samples": int((np.abs(mix) >= 0.9999).sum()),
+        "master": notes_on_master,
+        "cues": placed,
+    }
     video = opt("--video", None)
     if video:
         film = os.path.join(out_dir, f"{cut}_with_sound.mp4")
-        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", video, "-i", m4a,
-                        "-map", "0:v:0", "-map", "1:a:0",
-                        "-c", "copy", "-movflags", "+faststart", film], check=True)
+        subprocess.run(
+            [
+                "ffmpeg",
+                "-v",
+                "error",
+                "-y",
+                "-i",
+                video,
+                "-i",
+                m4a,
+                "-map",
+                "0:v:0",
+                "-map",
+                "1:a:0",
+                "-c",
+                "copy",
+                "-movflags",
+                "+faststart",
+                film,
+            ],
+            check=True,
+        )
         report["film"] = film
     json.dump(report, open(os.path.join(out_dir, f"{cut}-sound.json"), "w"), indent=1)
     print(json.dumps({k: v for k, v in report.items() if k != "cues"}, indent=1))

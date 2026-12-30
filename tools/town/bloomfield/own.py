@@ -51,6 +51,8 @@ GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNV
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
+    "near": 160,  # metres from the plan's edge: paler houses with windows
+    "pale": ["#d8d5cc", "#c9c1ae", "#b9bdbb", "#d3c8ae", "#a9b0b2", "#c4bca8", "#b9a58c"],
 }
 ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower

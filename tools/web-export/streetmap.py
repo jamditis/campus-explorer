@@ -83,7 +83,6 @@ def missing(line, have):
     return [r for r in parts if len(r) > 1 and (len(r) == len(pts) or long(r) >= SHORT)]
 
 
-
 def open_lot(ring, have):
     """Whether the car park `ring` (its first point not said again) is one that the model does not
     have. A corner of it may touch a road that the model has; its middle and most of its edge may not."""
