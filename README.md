@@ -2,7 +2,7 @@
 
 Open 3D models of New Jersey college campuses, built in Blender from free public data, with a browser viewer you can orbit, fly and walk through. Montclair State University is the first campus.
 
-**Live viewer:** https://jamditis.github.io/campus-explorer/
+**Live viewer:** https://redhawk.world/
 
 Anything inferred rather than measured is marked UNVERIFIED in the notes and in object names.
 

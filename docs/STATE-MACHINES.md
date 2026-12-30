@@ -340,6 +340,8 @@ stateDiagram-v2
 
 ### Offline cache
 
+At redhawk.world the same requests go through `tools/edge/worker.js` first (see "Review, merge and deploy"); it answers a copy that the device has with a 304, as Pages does.
+
 The service worker (`sw.js`) lets a second visit start from the device, offline or on weak campus wifi. The page registers it once, after the first `scene:ready`, and on lite after the first `scene:complete`: the worker downloads 7 MB of its own, which would take a slow wire from what is in view (`viewer/offline.js`). With data saver on, a lite visit that stays paused does not register it. `app.js` starts loading the campus when `startOffline` resolves (below).
 
 ```mermaid
@@ -706,6 +708,7 @@ stateDiagram-v2
 - **Review:** one independent review pass per PR, by a model from a different provider than the author. Real bugs found in that pass are fixed in the same PR; other findings are listed in the PR body. No second verify round. Codex connector threads are handled per AGENTS.md rule 12.
 - **Merge:** a PR is ready for merge when CI is green and the one review is done, at a named head SHA. The coordinator merges.
 - **Deploy:** A push to `main` runs the `checks` workflow. Its `pages` job calls `site` with deployment enabled after `lint`, `viewer`, `viewer-smoke` and `repo-guard` pass on that revision. When the merged files are the same as the pull request's (equal tree hash), its base never changed and its four checks are green, `affected` reports `passed`, and `lint` and the browser parts do not run a second time; in every other case they do. The called workflow builds `_site/`, uploads the artifact and publishes it with `actions/deploy-pages`. A revision goes live when Pages publishes the artifact. A failed prerequisite blocks deployment, and a run in progress on `main` finishes. A newer push waits behind it and replaces a run that is still waiting.
+- **At redhawk.world:** `tools/edge/worker.js` takes each file from Pages. A file with a hash in its name or in `?v=` is kept for a year, once its content fits the hash; every other file for a minute, so a revision is there at most a minute after it is live on Pages.
 - **Manual run:** Dispatch `checks` on `main` to run the same prerequisites and publish after they pass. Dispatch `site` directly to build the site without publishing.
 
 ### Daily model release

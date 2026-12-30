@@ -145,7 +145,7 @@ test('CORS for the site only, localhost in development, 404 for the rest', async
   const r = relay(t); await r.start(); const n = r.asked.length;
   const origin = async (Origin, more) => (await r.visit('/msu.json', { headers: { Origin } }, more)).headers.get('access-control-allow-origin');
   const get = await r.visit(); assert.equal(get.headers.get('cache-control'), 'public, max-age=30'); assert.equal(get.headers.get('access-control-allow-origin'), SITE);
-  assert.equal(await origin('https://example.org'), SITE); assert.equal(await origin('http://localhost:8000'), SITE);
+  assert.equal(await origin('https://example.org'), SITE); assert.equal(await origin('http://localhost:8000'), SITE); assert.equal(await origin('https://redhawk.world'), 'https://redhawk.world');
   assert.equal(await origin('http://localhost:8000', { DEV: '1' }), 'http://localhost:8000'); assert.equal(await origin('http://localhost.example.org', { DEV: '1' }), SITE);
   const options = await r.visit('/msu.json', { method: 'OPTIONS' }); assert.equal(options.status, 204); assert.equal(options.headers.get('access-control-allow-methods'), 'GET, OPTIONS');
   assert.equal((await r.visit('/msu.json', { method: 'POST', body: 'x' })).status, 405);

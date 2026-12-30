@@ -1,0 +1,8 @@
+name = "campus-explorer-site"
+main = "worker.js"
+compatibility_date = "2026-12-27"
+workers_dev = false
+routes = [
+  { pattern = "redhawk.world", custom_domain = true },
+  { pattern = "www.redhawk.world", custom_domain = true },
+]

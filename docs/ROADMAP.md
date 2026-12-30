@@ -2,7 +2,7 @@
 
 **Goal: one unified campus.** The viewer shows a single scene: main campus, north campus and Sprague Library/Café Diem at their real coordinates, on shared terrain, with no scene picker. Today the browser export merges tiles from several source `.blend` files that share one Blender origin; the long-term goal is a single `.blend` (see "One scene" below).
 
-What the browser viewer at <https://jamditis.github.io/campus-explorer/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` takes the standard set; see `tools/viewer-test/README.md`). The viewer's architecture is in [VIEWER.md](VIEWER.md).
+What the browser viewer at <https://redhawk.world/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` takes the standard set; see `tools/viewer-test/README.md`). The viewer's architecture is in [VIEWER.md](VIEWER.md).
 
 ## Realism
 
@@ -118,7 +118,7 @@ What the browser viewer at <https://jamditis.github.io/campus-explorer/> still n
 - [x] Moving trains: NJ Transit's weekday trains on the modelled railway by the timetable and Montclair's clock (`viewer/trains.js`)
 - [x] Tower clocks that show the time of the campus, on University Hall and the NJ Transit deck (`blender/scripted/clocks/`, `viewer/clocks.js`)
 - [x] Trains by the schedule of every date, and late when the relay says so (`viewer/service.js`, `viewer/live-trains.js`)
-- [ ] Trains, live: deploy the relay and set its address (#711)
+- [x] Trains, live: deploy the relay and set its address (#711)
 - [ ] Moving trains, open: check the UNVERIFIED choices against what runs there (which track and platform face, train length, locomotive end, where a train that ends here goes; docs/VIEWER.md "Trains"), and take the two parked trains out of the source model so the tiles no longer carry them
 - [ ] Entrance doors that open for the walker (#119): the viewer side is in (`viewer/doors.js`); the building side needs `DOOR_*` leaves in the exported entrances, so far only the College of Communication and Media's
 - [ ] Home-screen web app (#135): offline start and a full-screen walk view
