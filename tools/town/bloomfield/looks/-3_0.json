@@ -651,7 +651,10 @@
   ]
  },
  "s-463_86": {
-  "unverified": true,
+  "unverified": [
+   "windows",
+   "porches"
+  ],
   "dormers": [],
   "front": "nw",
   "parts": [
@@ -667,16 +670,16 @@
   ],
   "wall": [
    "siding",
-   "#a9afa5"
+   "#efe3ae"
   ],
-  "roof": "#5b5e5f",
+  "roof": "#7d8082",
   "porches": [
    {
     "kind": "none"
    }
   ],
   "chimneys": [],
-  "trim": "#eceae2",
+  "trim": "#f3f2ec",
   "windows": {
    "front": {
     "1": [
@@ -703,7 +706,11 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "garage": "#e6c95e",
+  "src": [
+   "seen in the street, October 2026"
+  ]
  },
  "s-451_108": {
   "unverified": [

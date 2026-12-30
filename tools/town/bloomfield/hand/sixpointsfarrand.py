@@ -5,8 +5,10 @@ building). The middle of the Farrand Street side follows the photograph of 2021 
 on it with a camera fitted to the scan. The south-east end (the corner with its steel trellis, the
 terrace over the drive, the pier, the flats over them, the south side to the stair tower) follows
 the developer's picture from the air (chapartners.com, 2021 to 2023), its places by eye; the south
-side west of that tower a photograph from the street (montclair.edu). The sides to the north and to
-the railway are in no photograph that says where it stands: UNVERIFIED."""
+side west of that tower a photograph from the street (montclair.edu). Seen in the street, October
+2026: star and name at the south-west corner, the entrance block and the shop windows at the north
+end of Farrand Street, the wings' plain ends to the railway (places and sizes by eye). The narrow
+north-west end and the base along the railway are in no source: UNVERIFIED."""
 
 import math
 
@@ -147,16 +149,44 @@ def base(w):
             w.win(s - 1.0, s + 1.0, 0.7, 2.9, 3, (0.33, 0.66))
 
 
-def pavilion(m):
-    """The part that stands forward at metre 29 to 20.5, under a dark slab."""
+def pavilion(m, ground):
+    """The entrance block that stands forward at metre 29 to 20.5: rough white stone, tall glass
+    over two floors, a flat dark top edge."""
     ring = [spot(29.0, 0.9), spot(20.5, 0.9), spot(20.5, 3.4), spot(29.0, 3.4)]
     f = Face(m, ring[0], ring[1], LOW, MATS)
-    base(f)
+    n = f.len
+    f.flat(0, n, -1.6, 9.3, "rough")
+    foot = ground(*f.at(n / 2, 0, 0.5)[:2]) - LOW
+    f.win(1.7, n - 1.7, foot + 0.25, 7.9, 4, (0.36, 0.52, 0.76), frame="iron")
+    f.enter(n / 2, ground, 1.9, "iron")
     for a, b in ((ring[1], ring[2]), (ring[3], ring[0])):
         w = Face(m, a, b, LOW, MATS)
-        w.flat(0, w.len, -1.6, 8.9, "stone")
-    cap(m, ring, LOW + 8.9, LOW + 9.3, 0.5, MATS["cap"])
-    m.poly([(*q, LOW + 9.25) for q in ring], FLOOR)
+        w.flat(0, w.len, -1.6, 9.3, "rough")
+    cap(m, ring, LOW + 9.3, LOW + 9.75, 0.5, MATS["cap"])
+    m.poly([(*q, LOW + 9.7) for q in ring], FLOOR)
+
+
+def shopfront(w):
+    """Right of it: dark framed windows like a shop's, the band of wood, shutters on floor 2."""
+    n = w.len
+    w.flat(0, n, -1.6, 8.9, "stone")
+    w.slab(0, n, 8.75, 8.95, 0.1, "sill")
+    slats(w, 0, n, 3.35, 4.35)
+    for k in range(3):
+        s = n * (k + 0.5) / 3
+        w.win(s - 1.8, s + 1.8, 0.55, 3.15, 3, 0.78, frame="iron")
+        shuttered(w, s, 1.5, 4.85, 7.2)
+
+
+def railway(w):
+    """The wings' ends to the railway: plain pale grey boards, few windows, one dark blue strip."""
+    n = w.len
+    w.flat(0, n, 7.5, TOP, "wall")
+    w.slab(0, n, TOP - 0.25, TOP + 0.03, 0.12, "pale")
+    w.flat(n * 0.44, n * 0.56, 7.5, TOP - 0.25, "slate", 0.03)
+    for s in (n * 0.24, n * 0.78):
+        for z in FLOORS:
+            w.win(s - 0.5, s + 0.5, z + 0.75, z + 2.6, 1, 0.42)
 
 
 def plain(w, a, b, panes, wall="white", frames=()):
@@ -454,6 +484,7 @@ def south_base(m, w, ground):
     star(w, at(3.2), 6.9)
     star(w, 2.8, 7.4, 0.75)
     letters.write(w, "SIX POINTS", 0.6, 2.8, 5.7, "ink", 0.1)
+    w.flat(1.2, 4.4, 5.42, 5.5, "ink", 0.1)  # the thin line under the name
     for s in (4.8, 8.6, 12.4, 16.2):
         w.slab(at(s) - 0.07, at(s) + 0.07, -0.8, 4.4, 0.75, "iron", back=0.6)
     for k in range(6):
@@ -497,14 +528,14 @@ def east_flats(m):
 
 
 def stairs(m, w, a, b, out):
-    """The stair tower of grey boards on the south side: one small window a floor."""
+    """The stair tower of grey boards on the south side: one window (seen in October 2026)."""
     ring = [w.at(s, 0, o)[:2] for s, o in ((a, 0), (a, out), (b, out), (b, 0))]
     for k in range(3):
         f = Face(m, ring[k], ring[k + 1], LOW, MATS)
         f.flat(0, f.len, -1.6, 21.7, "boards")
         for z in (4.0, *FLOORS):
             f.flat(0, f.len, z - 0.1, z + 0.08, "pale", 0.02)
-            if k == 1:
+            if k == 1 and z == FLOORS[0]:
                 f.win(1.3, 2.2, z + 1.2, z + 2.15, 1, 0)
     cap(m, ring, LOW + 21.6, LOW + 22.05, 0.45, MATS["cap"])
     m.poly([(*q, LOW + 22.0) for q in ring], ROOF)
@@ -556,9 +587,10 @@ def build(m, p):
     lounge(front.part(6.8, front.len))
     entrance(m)
     garage(Face(m, spot(49.5, 1.9), spot(29.0, 1.9), LOW, MATS))
-    pavilion(m)
+    pavilion(m, p.z)
+    Face(m, spot(29.0, 2.2), spot(20.5, 2.3), LOW, MATS).flat(0, 8.5, 7.5, 8.9, "stone")
+    shopfront(Face(m, spot(20.5, 2.3), spot(6.5, 2.4), LOW, MATS))
     with m.inferred():
-        base(Face(m, spot(29.0, 2.2), spot(6.5, 2.4), LOW, MATS))
         for k in range(4, len(BASE) - 1):
             base(Face(m, BASE[k], BASE[k + 1], LOW, MATS))
     r, n = RECESS, east.len
@@ -575,9 +607,9 @@ def build(m, p):
         (spot(83.0, 2.6), no), (spot(7.0, 4.2), any_),
         (spot(7.0, 13.5), None), (spot(2.4, 13.5), any_), (spot(2.4, 20.5), any_),
         (spot(8.0, 20.5), any_), ((-269.7, -216.3), None), ((-271.9, -212.4), any_),
-        ((-279.2, -220.2), any_), ((-270.0, -241.9), court), ((-243.2, -229.3), court),
-        ((-239.4, -237.8), court), ((-265.0, -254.6), any_), ((-254.0, -274.8), court),
-        ((-226.6, -262.6), court), ((-222.0, -272.0), court), ((-247.8, -287.0), any_),
+        ((-279.2, -220.2), railway), ((-270.0, -241.9), court), ((-243.2, -229.3), court),
+        ((-239.4, -237.8), court), ((-265.0, -254.6), railway), ((-254.0, -274.8), court),
+        ((-226.6, -262.6), court), ((-222.0, -272.0), court), ((-247.8, -287.0), railway),
         ((-239.64, -303.46), end),
         (SOUTH[0], no), (SOUTH[1], no), (SOUTH[2], no), (EAST, no),
     ]  # fmt: skip
