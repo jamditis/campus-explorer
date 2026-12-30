@@ -66,6 +66,13 @@ def plaza():
     return unary_union(rings)
 
 
+def green():
+    """The lawns before numbers 102 and 106, where the plan has worn asphalt."""
+    f = frame(SAGE)
+    lawns = [f.ring([(a, -7.6), (b, -7.6), (b, -3.5), (a, -3.5)]) for a, b in ((-1, 8), (13.2, 21))]
+    return unary_union(lawns).difference(plaza())
+
+
 def door(w, mid, foot, high=2.1, half=0.48):
     """A panelled door with a light, in its casing."""
     back = -0.1
