@@ -8,6 +8,7 @@ shows.
 
 import math
 
+import windows
 from facade import Wall, bays_of
 from looks import material
 from shapely.geometry import LineString, Polygon
@@ -133,8 +134,8 @@ def walls(m):
                 holes = [(s - 0.95, s + 0.95, foot, head) for s in middles]
                 if i == FRONT and z0 < UPPER:
                     holes = [h for h in holes if h[1] < STEPS[0] - 0.1 or h[0] > STEPS[1] + 0.1]
-                    holes = sorted([*holes, door]) if z0 == DOOR else holes
-                w.row(z0, z1, holes, 2, 0.15, "sash")
+                front = [door] if i == FRONT and z0 == DOOR else []
+                windows.row(w, z0, z1, holes, front, (3, 2), z0 > COURT + 1)
         w.slab(0, w.len, DOOR - 0.12, DOOR + 0.1, 0.05, "band")
         bar(m, a, b, 0.2, ROOF - 0.35, ROOF + 0.2, TRIM, 0.1)
 

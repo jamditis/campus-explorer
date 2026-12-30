@@ -14,6 +14,7 @@ MULCH = ("mulch", "bed_mulch", "#5a4536")
 IRON = ("metal", "trim_2e3133", "#2e3133")
 BLUE = ("metal", "trim_1f55a8", "#1f55a8")
 RED = ("wood", "trim_8e2a2c", "#8e2a2c")
+GREEN = ("metal", "trim_1f4a3a", "#1f4a3a")
 GREY = ("metal", "trim_8d9290", "#8d9290")
 SIDES, ROWS = 10, 5
 

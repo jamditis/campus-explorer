@@ -1,8 +1,8 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
 (station.py, glenridge.py), its towers (landmarks.py), nine college buildings (techcenter.py,
-westminster.py, collegehall.py, library.py, quad.py,
-halls.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to
-know of it."""
+westminster.py, collegehall.py, library.py, halls.py,
+talbott.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs
+to know of it."""
 
 import json
 from pathlib import Path
@@ -21,6 +21,7 @@ import quad
 import rails
 import station
 import stjohns
+import talbott
 import techcenter
 import westminster
 from shapely.geometry import Polygon
@@ -110,7 +111,7 @@ def build(m, p, _rail_z):
     westminster.build(m, p)
     collegehall.build(m, p)
     library.build(m, p)
-    quad.build(m, p)
+    talbott.build(m, p)
     halls.build(m, p)
     hall225.build(m, p)
     gymnasium.build(m, p)
