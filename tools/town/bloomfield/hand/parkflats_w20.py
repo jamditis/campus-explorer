@@ -122,6 +122,17 @@ def street(m, w, low, look):
         (36.55, 2.2, "sash"),
     ):
         box(w, s, wide, z3, z4, kind, look)  # fmt: skip
+    # two open entrances for cars at the left, brick planters before the shops (seen in the street,
+    # view of 2017); how wide they are and where each stands is a guess
+    with m.inferred():
+        for a, b in ((1.6, 5.8), (7.0, 11.2)):
+            w.flat(a, b, low - 0.1, low + 2.9, "iron", 0.02)
+            w.slab(a - 0.15, b + 0.15, low + 2.9, low + 3.15, 0.06, "trim")
+        soil = looks.paint("#4d6636")
+        for a, b in ((11.8, 13.4), (19.4, 21.8), (28.6, 31.4)):
+            mid = w.at((a + b) / 2, 0, 1.0)[:2]
+            m.box(mid, w.u, ((b - a) / 2, 0.3), low - 0.3, low + 0.55, w.mats["wall"])
+            m.box(mid, w.u, ((b - a) / 2 - 0.12, 0.2), low + 0.5, low + 0.95, soil)
     # its own low roof, up to the wall of the house behind
     q = [w.at(-0.3, z4, 0.35), w.at(w.len + 0.3, z4, 0.35), w.at(w.len + 0.3, z4 + 0.9, -2.2),
          w.at(-0.3, z4 + 0.9, -2.2)]  # fmt: skip

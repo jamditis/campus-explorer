@@ -5,13 +5,13 @@ the
 house with hip-roofed dormers and a pediment on its porch, of 1906 on Clark Street; the canopy over
 the pumps on Bloomfield Avenue with the price board beside it; and the shingled mansard
 that leans out over the ground floor of the office house on Bloomfield Avenue (looks/-2_1.json).
-The canopy's colours, the price board and the mansard: street photographs of 2018 that the looks
-name. The apartment house on Park Street is in parkflats_w20.py.
+The canopy's colours: seen in the street, October 2026. The price board and the mansard: street
+photographs of 2018 that the looks name. The apartment house on Park Street is in parkflats_w20.py.
 
 Outlines, heights and roofs: the 2023 scan and the 2020 aerial. The dormers: National Register
 nomination of Glen Ridge (so too the porch's pediment over the steps). UNVERIFIED: the house beside
 the apartments (walls, windows, porch), the
-canopy's posts, pumps and the two edges away from the avenue, and every colour."""
+places of the canopy's posts, its pumps and the two edges away from the avenue, and every colour."""
 
 import json
 import math
@@ -101,23 +101,24 @@ def canopy(m, p, b):
         looks.paint("#8d9092", "metal"),
         looks.paint("#3c4043", "metal"),
     )
-    fascia, red, green = (looks.paint(c, "metal") for c in ("#303437", "#a8323c", "#6fae3c"))
+    fascia, red, green = (looks.paint(c, "metal") for c in ("#1f2b48", "#a8323c", "#6fae3c"))
     x, y = (sum(q[i] for q in ring) / 4 for i in (0, 1))
     d = ((ring[3][0] - ring[0][0]) / 7.85, (ring[3][1] - ring[0][1]) / 7.85)
     z = p.z(x, y)
     m.prism(ring, z + 3.85, z + 4.6, fascia, bottom=True)
     m.poly([(*q, z + 4.61) for q in orient(Polygon(ring)).exterior.coords[:-1]], white)
-    price_board(m, p, fascia)
+    m.poly([(*q, z + 3.84) for q in orient(Polygon(ring)).exterior.coords[:-1]][::-1], white)
+    price_board(m, p, looks.paint("#303437", "metal"))
     for k, (a, c) in enumerate(zip(ring, [*ring[1:], ring[0]], strict=True)):
         w = houses.Wall(m, a, c, {"red": red, "green": green})
         if (x - a[0]) * w.n[0] + (y - a[1]) * w.n[1] > 0:
             w = houses.Wall(m, c, a, {"red": red, "green": green})
         with m.inferred(lambda mat, k=k: k in (0, 1)):  # seen: the avenue's and the north-west end
             sweep(w, z + 3.85, z + 4.6, k % 2 == 1)
+    for k in (-2.3, 2.3):  # one row of grey posts, seen in the street, October 2026
+        m.box((x + d[0] * k, y + d[1] * k), d, (0.13, 0.13), z, z + 3.9, grey)
     with m.inferred():
         m.box((x, y), d, (2.9, 0.6), z - 0.2, z + 0.16, looks.paint("#b5b1a7"))
-        for k in (-2.3, 2.3):
-            m.box((x + d[0] * k, y + d[1] * k), d, (0.13, 0.13), z, z + 3.9, white)
         for k in (-1.0, 1.0):
             m.box((x + d[0] * k, y + d[1] * k), d, (0.45, 0.28), z + 0.16, z + 1.75, grey)
             m.box((x + d[0] * k, y + d[1] * k), d, (0.36, 0.29), z + 1.05, z + 1.5, dark)

@@ -3,11 +3,11 @@
   "front": "s",
   "wall": [
    "shingles",
-   "#9b8f7b"
+   "#77564a"
   ],
-  "trim": "#ece7da",
-  "door": "#43302a",
-  "roof": "#74767a",
+  "trim": "#f0eee8",
+  "door": "#9c2f2a",
+  "roof": "#675347",
   "base": [
    "fieldstone",
    "#8d867b"
@@ -49,15 +49,20 @@
   ],
   "porches": [
    {
-    "kind": "open",
-    "posts": "box"
+    "kind": "enclosed",
+    "colors": {
+     "steps": [
+      "brick",
+      "#6b4638"
+     ]
+    }
    }
   ],
   "dormers": [
    {
     "side": "front",
     "at": 0.5,
-    "wide": 4.6,
+    "wide": 5.4,
     "high": 2.3,
     "back": 0.4,
     "roof": "shed",
@@ -68,7 +73,7 @@
    "front": {
     "1": [
      [
-      0.22,
+      0.27,
       "door",
       {
        "light": 0.5
@@ -182,35 +187,25 @@
   "src": [
    "Glen Ridge nomination 1978-80",
    "NJDEP survey",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "trim",
-   "door",
    "base",
-   "windows",
-   "porches",
    "panes",
-   "wall"
+   "windows.front",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ]
  },
  "s-279_27": {
   "front": "s",
   "wall": [
-   "siding",
-   "#e2dcc9"
+   "shingles",
+   "#d9dad5"
   ],
-  "walls": {
-   "2+": [
-    "shingles",
-    "#8d8877"
-   ],
-   "gable": [
-    "shingles",
-    "#8d8877"
-   ]
-  },
-  "trim": "#efece2",
+  "trim": "#f1f0ea",
   "door": "#33463e",
   "roof": "#535a60",
   "base": [
@@ -271,12 +266,11 @@
   ],
   "porches": [
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.72,
     "wide": 4.8,
     "deep": 3.0,
     "roof": "hip",
-    "posts": "round",
     "height": 3.1
    }
   ],
@@ -301,23 +295,11 @@
     ],
     "2": [
      [
-      0.25,
-      "sash"
-     ],
-     [
-      0.75,
-      "sash"
+      0.5,
+      "pair"
      ]
     ],
-    "attic": [
-     [
-      0.5,
-      "pair",
-      {
-       "sill": 0.7
-      }
-     ]
-    ]
+    "attic": []
    },
    "left": {
     "1": [
@@ -416,28 +398,25 @@
   "src": [
    "Glen Ridge nomination 1978-80",
    "NJDEP survey",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "walls",
-   "trim",
    "door",
    "base",
    "windows",
-   "porches",
-   "panes",
-   "wall"
+   "panes"
   ]
  },
  "s-267_30": {
   "front": "s",
   "wall": [
    "siding",
-   "#2f5680"
+   "#3a6ea5"
   ],
-  "trim": "#efece2",
+  "trim": "#f3f2ed",
   "door": "#5a3329",
-  "roof": "#6c6761",
+  "roof": "#6d6f72",
   "base": [
    "stucco",
    "#b5ad9d"
@@ -465,46 +444,71 @@
     "gambrel_x",
     3.4,
     1.55
+   ],
+   [
+    0.3,
+    6.3,
+    7.9,
+    10.2,
+    "ridge_y",
+    3.1,
+    0.36
    ]
   ],
   "porches": [
    {
-    "kind": "enclosed",
-    "at": 0.63,
-    "wide": 6.0,
-    "deep": 2.4,
-    "roof": "gable",
-    "height": 3.1
+    "kind": "stoop",
+    "at": 0.46,
+    "wide": 1.7,
+    "deep": 1.0,
+    "colors": {
+     "steps": [
+      "stucco",
+      "#ecebe5"
+     ]
+    }
    }
   ],
   "dormers": [
    {
     "side": "front",
     "at": 0.24,
-    "wide": 3.3,
-    "high": 1.7,
-    "back": 0.6,
+    "wide": 3.5,
+    "high": 2.1,
+    "back": 0.35,
     "roof": "gable",
-    "windows": 2
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "stucco",
+      "#f1efe8"
+     ]
+    }
    },
    {
     "side": "front",
     "at": 0.75,
-    "wide": 3.3,
-    "high": 1.7,
-    "back": 0.6,
+    "wide": 3.5,
+    "high": 2.1,
+    "back": 0.35,
     "roof": "gable",
-    "windows": 2
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "stucco",
+      "#f1efe8"
+     ]
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.13,
+      0.155,
       "pair",
       {
-       "w": 1.5
+       "w": 1.35
       }
      ],
      [
@@ -515,8 +519,11 @@
       }
      ],
      [
-      0.78,
-      "pair"
+      0.75,
+      "triple",
+      {
+       "shutters": false
+      }
      ]
     ]
    },
@@ -593,7 +600,8 @@
    "NJDEP survey",
    "aerial 2020",
    "https://www.mapillary.com/app/?pKey=1120158745118591&focus=photo",
-   "https://www.mapillary.com/app/?pKey=239372891319951&focus=photo"
+   "https://www.mapillary.com/app/?pKey=239372891319951&focus=photo",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
@@ -602,9 +610,16 @@
    "windows.front",
    "windows.left",
    "windows.right.1",
-   "windows.back",
-   "walls.1"
-  ]
+   "windows.back"
+  ],
+  "walls": {
+   "gable": [
+    "shingles",
+    "#aac8de"
+   ]
+  },
+  "shutters": "#2a2e35",
+  "wings": true
  },
  "s-253_34": {
   "front": "s",
@@ -795,7 +810,8 @@
    "NJDEP survey",
    "https://www.mapillary.com/app/?pKey=1119818438520595&focus=photo",
    "https://www.mapillary.com/app/?pKey=512676226812039&focus=photo",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
@@ -804,13 +820,34 @@
    "windows.back",
    "porches.right"
   ],
-  "shutters": "#2b2e33"
+  "shutters": "#2b2e33",
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "front",
+    "out": 4.4,
+    "from": 0,
+    "to": 1.4,
+    "high": 1.0,
+    "gate": 0.27,
+    "color": "#f2f1ec"
+   },
+   {
+    "kind": "picket",
+    "side": "right",
+    "out": 3.4,
+    "from": -0.42,
+    "to": 0.75,
+    "high": 1.0,
+    "color": "#f2f1ec"
+   }
+  ]
  },
  "s-296_42": {
   "front": "s",
   "wall": [
    "shingles",
-   "#9b8f7b"
+   "#77564a"
   ],
   "trim": "#ece9e0",
   "porches": [
@@ -858,7 +895,7 @@
   "front": "s",
   "wall": [
    "siding",
-   "#e2dcc9"
+   "#d9dad5"
   ],
   "trim": "#ece9e0",
   "porches": [
@@ -990,24 +1027,25 @@
  "s-253_112": {
   "wall": [
    "metal",
-   "#303437"
+   "#1f2b48"
   ],
-  "trim": "#303437",
+  "trim": "#1f2b48",
   "src": [
    "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
    "https://www.mapillary.com/app/?pKey=1055206371554809&focus=photo",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026"
   ]
  },
  "s-188_151": {
   "front": "e",
   "wall": [
-   "shingles",
-   "#b5a88e"
+   "siding",
+   "#e6dcc0"
   ],
-  "trim": "#ece9e0",
-  "door": "#3a4a40",
-  "roof": "#746f6e",
+  "trim": "#f1efe9",
+  "door": "#f1efe9",
+  "roof": "#74736f",
   "base": [
    "block",
    "#a39d91"
@@ -1060,7 +1098,13 @@
    {
     "kind": "stoop",
     "at": 0.47,
-    "wide": 2.6
+    "wide": 2.6,
+    "colors": {
+     "steps": [
+      "concrete",
+      "#9a9a97"
+     ]
+    }
    }
   ],
   "windows": {
@@ -1163,24 +1207,80 @@
    }
   },
   "unverified": [
-   "wall",
-   "trim",
-   "door",
    "base",
    "panes",
    "eaves",
-   "windows",
-   "porches"
+   "windows"
   ],
   "src": [
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, view of 2018"
+  ],
+  "walls": {
+   "2+": [
+    "shingles",
+    "#704a40"
+   ],
+   "gable": [
+    "shingles",
+    "#704a40"
+   ]
+  },
+  "split": [
+   {
+    "to": 0.66
+   },
+   {
+    "wall": [
+     "limestone",
+     "#bfa883"
+    ]
+   }
+  ],
+  "fences": [
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 5.0,
+    "from": -0.21,
+    "to": 1.05,
+    "high": 0.35,
+    "color": "#75604a",
+    "gate": 0.47
+   },
+   {
+    "kind": "chain",
+    "side": "front",
+    "out": 5.0,
+    "from": -0.21,
+    "to": 1.05,
+    "high": 1.35,
+    "gate": 0.47
+   },
+   {
+    "kind": "wall",
+    "side": "left",
+    "out": 2.2,
+    "from": 0.1,
+    "to": 1.42,
+    "high": 0.35,
+    "color": "#75604a"
+   },
+   {
+    "kind": "chain",
+    "side": "left",
+    "out": 2.2,
+    "from": 0.1,
+    "to": 1.42,
+    "high": 1.35
+   }
   ]
  },
  "1289202473": {
   "front": "n",
   "wall": [
    "siding",
-   "#dbe3e4"
+   "#d6d8d5"
   ],
   "trim": "#f3f4f1",
   "door": "#e2e2dc",
@@ -1261,15 +1361,6 @@
      ]
     ],
     "2": [
-     [
-      0.2,
-      "sash",
-      {
-       "h": 1.6,
-       "shutters": "#ddd08a",
-       "w": 0.8
-      }
-     ],
      [
       0.5,
       "sash",
@@ -1407,7 +1498,8 @@
   "src": [
    "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo",
    "https://www.mapillary.com/app/?pKey=465146921255593&focus=photo",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, view of 2017"
   ]
  },
  "1289202472": {
@@ -1521,11 +1613,11 @@
   "front": 240,
   "wall": [
    "siding",
-   "#7d2f37"
+   "#74262b"
   ],
   "trim": "#efeeea",
   "door": "#35504a",
-  "roof": "#a2a7a4",
+  "roof": "#4b4d50",
   "base": [
    "stucco",
    "#aaa396"
@@ -1579,7 +1671,12 @@
    {
     "kind": "stoop",
     "at": 0.85,
-    "wide": 2.0
+    "wide": 2.2,
+    "deep": 1.4,
+    "hood": true,
+    "roof": "gable",
+    "rise": 0.6,
+    "brackets": true
    }
   ],
   "windows": {
@@ -1703,7 +1800,6 @@
    "door",
    "base",
    "panes",
-   "walls",
    "porches",
    "windows.front.1",
    "windows.right",
@@ -1715,21 +1811,27 @@
    "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
    "https://www.mapillary.com/app/?pKey=1055206371554809&focus=photo",
    "aerial 2020",
-   "street photographs of August 2018 (Mapillary)"
+   "street photographs of August 2018 (Mapillary)",
+   "seen in the street, October 2026"
   ],
   "shutters": "#26292b",
-  "walls": {
-   "front.1": [
-    "brick",
-    "#5a443d"
-   ]
-  }
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 5.0,
+    "from": 0.15,
+    "to": 0.8,
+    "high": 1.3,
+    "color": "#2b3d22"
+   }
+  ]
  },
  "1289202475": {
   "front": 240,
   "wall": [
    "block",
-   "#e4e5e0"
+   "#eceded"
   ],
   "trim": "#b9b6ac",
   "frame": "#34383a",
@@ -1796,16 +1898,6 @@
      "front",
      "left"
     ]
-   },
-   {
-    "z": 3.32,
-    "color": "#3b3f42",
-    "high": 1.0,
-    "out": 0.1,
-    "sides": [
-     "front",
-     "left"
-    ]
    }
   ],
   "cornices": [
@@ -1818,18 +1910,13 @@
    "door",
    "windows.left"
   ],
-  "walls": {
-   "front": [
-    "block",
-    "#8f9390"
-   ]
-  },
   "src": [
    "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
    "https://www.mapillary.com/app/?pKey=954690071736698&focus=photo",
    "https://www.mapillary.com/app/?pKey=512370693279635&focus=photo",
    "aerial 2020",
-   "https://www.mapillary.com/app/?pKey=773360403322966&focus=photo"
+   "https://www.mapillary.com/app/?pKey=773360403322966&focus=photo",
+   "seen in the street, October 2026"
   ]
  },
  "1126027203": {
@@ -1981,7 +2068,8 @@
    "https://www.mapillary.com/app/?pKey=3913734562013410&focus=photo",
    "https://www.mapillary.com/app/?pKey=773360403322966&focus=photo",
    "aerial 2020",
-   "street photographs of August 2018 (Mapillary)"
+   "street photographs of August 2018 (Mapillary)",
+   "seen in the street, October 2026"
   ],
   "bands": [
    {
@@ -2000,7 +2088,7 @@
   "front": "n",
   "wall": [
    "brick",
-   "#8a7064"
+   "#8a6757"
   ],
   "walls": {
    "1": [
@@ -2371,7 +2459,8 @@
    "https://www.mapillary.com/app/?pKey=1190761211376986&focus=photo",
    "https://www.mapillary.com/app/?pKey=135916208572965&focus=photo",
    "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, view of 2017"
   ],
   "strip": {
    "floors": 4,
@@ -2394,30 +2483,30 @@
    "shops": [
     {
      "side": "front",
-     "from": 0.17,
-     "to": 0.3,
+     "from": 0.37,
+     "to": 0.5,
      "doors": [
       0.8
      ],
      "sill": 0.5,
      "frame": "#3c4043",
      "awning": {
-      "color": "#3d5c8c",
+      "color": "#2f56a0",
       "deep": 1.1,
       "high": 0.8
      }
     },
     {
      "side": "front",
-     "from": 0.63,
-     "to": 0.8,
+     "from": 0.6,
+     "to": 0.75,
      "doors": [
       0.2
      ],
      "sill": 0.5,
      "frame": "#3c4043",
      "awning": {
-      "color": "#3d5c8c",
+      "color": "#6e2228",
       "deep": 1.1,
       "high": 0.8
      }
@@ -2427,28 +2516,7 @@
     "front": {
      "1": [
       [
-       0.04,
-       "wide_garage",
-       {
-        "w": 2.4
-       }
-      ],
-      [
-       0.11,
-       "pair",
-       {
-        "shutters": false
-       }
-      ],
-      [
-       0.36,
-       "pair",
-       {
-        "shutters": false
-       }
-      ],
-      [
-       0.46,
+       0.55,
        "double",
        {
         "w": 2.0,
@@ -2457,14 +2525,14 @@
        }
       ],
       [
-       0.56,
-       "glass",
+       0.81,
+       "pair",
        {
         "shutters": false
        }
       ],
       [
-       0.89,
+       0.91,
        "pair",
        {
         "shutters": false

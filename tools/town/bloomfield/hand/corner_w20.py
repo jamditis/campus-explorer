@@ -58,6 +58,25 @@ def blue(m, p, b, known):
             with m.inferred(lambda mat, z0=z0: z0 < 0):
                 m.box(h.xy(x, y), h.u, half, h.low + z0, h.low + z1, paint)
         m.box(h.xy(x, y), h.u, (0.36, 0.52), h.low + top - 0.3, h.low + top - 0.12, paint, True)
+    for d in known["dormers"]:
+        timbered(h, d)
+
+
+def timbered(h, d):
+    """Dark timbers on the white face of a gabled dormer. Seen in the street, October 2026: half
+    timbered, white. UNVERIFIED: their number, places and colour."""
+    x0, x1, _, y1, _, top = h.dormer_row(d)
+    q, wide = h.main, x1 - x0
+    w = houses.Wall(h.m, h.xy(x1, y1), h.xy(x0, y1), h.mats | {"beam": looks.paint("#4a3a30")})
+    foot, eaves = h.low + q.z(x0, y1) - 0.05, h.low + top - wide * 0.3
+    peak, b = h.low + top, 0.07
+    with h.m.inferred():
+        for s in (0.09, wide - 0.09):
+            w.slab(s - b, s + b, foot, eaves, 0.04, "beam")
+        w.slab(0.02, wide - 0.02, eaves - 0.08, eaves + 0.08, 0.045, "beam")
+        for k in (-0.22, 0.0, 0.22):
+            high = eaves + (peak - eaves) * (1 - abs(k) * 2) - 0.1
+            w.slab(wide * (0.5 + k) - b, wide * (0.5 + k) + b, eaves, high, 0.04, "beam")
 
 
 def yellow(m, p, b, known):
@@ -156,8 +175,25 @@ def garage(m, p, b, known):
     side.slab(4.42, 6.33, low + 2.7, low + 2.78, 0.05, "line")
     for z in (0.7, 1.35, 2.0):
         side.flat(4.5, 6.25, low + z, low + z + 0.025, "ink", 0.03)
+    # the dark shingled slope round the head of the walls
+    tile, line = ("shingle", "roof_3b3d40", "#3b3d40"), ring[:4]
+    normals = [houses.Wall(m, *e, {}).n for e in zip(line, line[1:], strict=False)]
+    edge = []
+    for k, q in enumerate(line):
+        n0, n1 = normals[max(k - 1, 0)], normals[min(k, len(normals) - 1)]
+        c = 0.55 / (1 + n0[0] * n1[0] + n0[1] * n1[1])
+        edge.append((q[0] + (n0[0] + n1[0]) * c, q[1] + (n0[1] + n1[1]) * c))
+    z0, z1 = low + 3.32, low + 4.42
+    for (q, r), (e, f) in zip(zip(line, line[1:], strict=False),
+                              zip(edge, edge[1:], strict=False), strict=True):  # fmt: skip
+        m.poly([(*e, z0), (*f, z0), (*r, z1), (*q, z1)], tile)
+        m.poly([(*e, z0 - 0.14), (*f, z0 - 0.14), (*f, z0), (*e, z0)], w.mats["white"])
+        m.poly([(*q, z0 - 0.14), (*r, z0 - 0.14), (*f, z0 - 0.14), (*e, z0 - 0.14)],
+               w.mats["white"])  # fmt: skip
+    m.poly([(*line[-1], z0 - 0.14), (*line[-1], z1), (*edge[-1], z0), (*edge[-1], z0 - 0.14)][::-1],
+           w.mats["white"])  # fmt: skip
     s = w.len * 0.53
-    w.slab(s - 1.5, s + 1.5, low + 3.14, low + 4.36, 0.2, "board")
+    w.slab(s - 1.5, s + 1.5, low + 3.14, low + 4.36, 0.62, "board")
     for z, half in ((3.98, 0.7), (3.72, 1.2), (3.54, 1.1), (3.36, 1.0)):  # lines, no words
-        w.flat(s - half, s + half, low + z, low + z + 0.07, "ink", 0.205)
-    w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.205)
+        w.flat(s - half, s + half, low + z, low + z + 0.07, "ink", 0.625)
+    w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.625)
