@@ -19,20 +19,11 @@
     "flat",
     6.5,
     0
-   ],
-   [
-    19.5,
-    26.5,
-    6,
-    15.5,
-    "flat",
-    4.0,
-    0
    ]
   ],
   "wall": [
    "brick",
-   "#a4705c"
+   "#a4604c"
   ],
   "panes": [
    4,
@@ -43,7 +34,7 @@
   "name": "post office",
   "trim": "#f2f1ec",
   "door": "#f0efea",
-  "roof": "#7e8a86",
+  "roof": "#807d76",
   "sill": "#c9c3b6",
   "base": [
    "concrete",
@@ -55,17 +46,13 @@
   "returns": true,
   "eaves": "dentils",
   "base_high": 0.5,
-  "chimneys": [
-   [
-    4.75,
-    19.6,
-    8.9
-   ]
-  ],
+  "chimneys": [],
   "src": [
    "https://commons.wikimedia.org/wiki/File:Glen_Ridge_PO_jeh.JPG",
    "Glen Ridge nomination 1978-80",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026",
+   "seen from the air, October 2026"
   ],
   "dormers": [],
   "windows": {
@@ -149,6 +136,134 @@
       "wide_garage"
      ]
     ]
+   },
+   "left": {
+    "1": [
+     [
+      0.574,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.672,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.815,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.913,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.087,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.185,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.328,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ],
+     [
+      0.426,
+      "tall",
+      {
+       "w": 1.12,
+       "h": 2.4,
+       "sill": 0.85,
+       "panes": [
+        4,
+        3,
+        4,
+        3
+       ]
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -160,7 +275,6 @@
    }
   ],
   "unverified": [
-   "windows.left",
    "windows.right",
    "windows.back"
   ]
@@ -171,25 +285,22 @@
   "year": 1912,
   "wall": [
    "brick",
-   "#8d5a4d"
+   "#8f5546"
   ],
-  "trim": "#e9e5da",
+  "trim": "#f3f2ee",
   "base": [
    "concrete",
-   "#b3ada0"
+   "#bcb29f"
   ],
-  "door": "#3b2d24",
-  "sill": "#e4e0d5",
-  "roof": "#dcdad2",
+  "door": "#c3c7c8",
+  "sill": "#efeee9",
+  "roof": "#e4e3de",
   "src": [
    "Glen Ridge nomination 1978-80",
    "aerial 2020",
-   "https://subwaynut.com/njt/montclair_boonton/glen_ridge/index.php"
-  ],
-  "unverified": [
-   "door",
-   "base",
-   "shutters"
+   "https://subwaynut.com/njt/montclair_boonton/glen_ridge/index.php",
+   "seen in the street, October 2026",
+   "seen from the air, October 2026"
   ]
  },
  "1427130138": {
@@ -205,18 +316,9 @@
     0.86
    ],
    [
-    0,
-    9.5,
-    0,
-    7,
-    "flat",
-    4.44,
-    0
-   ],
-   [
     6,
     9.5,
-    7,
+    0,
     13.4,
     "flat",
     3.94,
@@ -225,7 +327,7 @@
   ],
   "wall": [
    "brownstone",
-   "#9b7d6a"
+   "#9a7263"
   ],
   "panes": [
    1,
@@ -233,39 +335,25 @@
    1,
    1
   ],
-  "walls": {
-   "back": [
-    "brick",
-    "#8a5241"
-   ]
-  },
   "name": "bank",
-  "trim": "#4f4238",
-  "frame": "#e4dfd2",
+  "trim": "#5a524b",
+  "frame": "#c8b799",
   "door": "#3b2d24",
-  "sill": "#a08672",
+  "sill": "#98827a",
   "heads": "stone",
   "year": 1888,
-  "chimneys": [
-   [
-    21.7,
-    8.9,
-    12.0
-   ]
-  ],
+  "chimneys": [],
   "src": [
    "Glen Ridge nomination 1978-80",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026",
+   "seen in the street, September 2025",
+   "seen from the air, October 2026"
   ],
   "unverified": [
-   "wall",
-   "base",
-   "trim",
-   "frame",
-   "door",
-   "sill",
+   "windows.front",
    "windows.left",
-   "windows.front"
+   "windows.back"
   ],
   "dormers": [],
   "windows": {
@@ -279,7 +367,7 @@
       0.295,
       "double",
       {
-       "light": 0.5
+       "light": 0.85
       }
      ]
     ],
@@ -288,62 +376,67 @@
    "left": {
     "1": [
      [
-      0.468,
-      "picture",
+      0.357,
+      "tall",
       {
-       "w": 2.4
+       "w": 1.05,
+       "h": 2.0
       }
      ],
      [
-      0.613,
-      "sash"
+      0.52,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.0
+      }
      ],
      [
-      0.74,
-      "sash"
-     ],
-     [
-      0.886,
-      "sash"
+      0.776,
+      "glass",
+      {
+       "w": 2.3,
+       "h": 2.3,
+       "sill": 0.02,
+       "leaves": 4
+      }
      ]
     ],
-    "2": [
-     [
-      0.468,
-      "sash"
-     ],
-     [
-      0.613,
-      "sash"
-     ],
-     [
-      0.74,
-      "sash"
-     ],
-     [
-      0.886,
-      "sash"
-     ]
-    ]
+    "2": []
    },
    "right": {
     "1": [
      [
-      0.22,
-      "sash"
+      0.381,
+      "triple",
+      {
+       "w": 2.6,
+       "h": 1.65,
+       "sill": 0.7
+      }
      ],
      [
-      0.38,
-      "sash"
+      0.59,
+      "pair",
+      {
+       "w": 1.8,
+       "h": 1.65,
+       "sill": 0.7
+      }
      ],
      [
-      0.55,
-      "sash"
+      0.917,
+      "pair",
+      {
+       "w": 1.7,
+       "h": 1.95,
+       "sill": 0.75
+      }
      ]
     ],
     "2": [
      [
-      0.377,
+      0.486,
       "ribbon",
       {
        "w": 4.2,
@@ -351,14 +444,49 @@
        "sill": 0.5,
        "leaves": 4,
        "panes": [
-        2,
         1,
-        2,
+        1,
+        1,
         1
        ]
       }
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.42,
+      "blind",
+      {
+       "w": 1.1,
+       "h": 1.8,
+       "sill": 0.8,
+       "mat": "frame"
+      }
+     ],
+     [
+      0.62,
+      "blind",
+      {
+       "w": 1.1,
+       "h": 1.8,
+       "sill": 0.8,
+       "mat": "frame"
+      }
+     ],
+     [
+      0.82,
+      "blind",
+      {
+       "w": 1.1,
+       "h": 1.8,
+       "sill": 0.8,
+       "mat": "frame"
+      }
+     ]
+    ],
+    "2": []
    }
   },
   "porches": [
@@ -369,8 +497,8 @@
   "towers": [
    {
     "side": "front",
-    "at": 0.679,
-    "out": -1.7,
+    "at": 0.692,
+    "out": -1.58,
     "wide": 5.0,
     "shape": "octagon",
     "high": 5.9,
@@ -379,11 +507,12 @@
     "windows": "sash"
    }
   ],
-  "roof": "#74766d",
+  "roof": "#7a7b80",
   "base": [
    "brownstone",
-   "#9b7d6a"
-  ]
+   "#9a7263"
+  ],
+  "casing": "#c8b799"
  },
  "1510704089": {
   "front": 50,
@@ -392,11 +521,12 @@
    "boards",
    "#4b3833"
   ],
-  "trim": "#a5494b",
+  "trim": "#7e2b2e",
   "roof": "#8d5c5a",
   "src": [
    "Mapillary, August 2018",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, October 2026"
   ]
  },
  "s-526_382": {
