@@ -47,12 +47,26 @@ def porch(house, p, spec, shut):
     under = mats["base"] if spec.get("solid", True) else mats["trim"]
     m.prism(ring_, foot, low + BASE - 0.12, under, top=False)
     m.prism(ring_, low + BASE - 0.12, low + BASE, mats["floor"], bottom=True)
-    top = lambda x, y: p.z(x, y) - 0.1 if p.kind != "flat" else p.low - 0.1  # noqa: E731
+    level = p.kind == "flat" or p.kind.startswith("ridge")
+    top = lambda x, y: p.low - 0.1 if level else p.z(x, y) - 0.1  # noqa: E731
     open_ = [s for s in "senw" if s != shut]
     (ax, ay), (bx, by) = line[out]
     length = math.dist((ax, ay), (bx, by))
     n = spec.get("bays") or max(1, round(length / 2.5))
-    gate = min(n - 1, int(spec.get("steps", 0.5) * n))
+    if "steps" in spec:
+        share = spec["steps"]
+    else:  # before the front door
+        lo, hi = house.extent[house.head]
+        t, sign = lo + (hi - lo) * house.door_at(), house.sign(out)
+        a = sign * (ax if out in "sn" else ay)
+        share = (t - a) / length if out == house.head else 0.5
+    gate = min(n - 1, max(0, int(share * n)))
+    if p.kind.startswith("ridge"):  # the gable over the beam
+        ends = line[out]
+        mid = p.ridge(*ends)
+        if mid:
+            house.face([(*ends[0], p.low - 0.1), (*ends[1], p.low - 0.1), (*ends[1], p.z(*ends[1])),
+                        (*mid, p.z(*mid)), (*ends[0], p.z(*ends[0]))], "trim")  # fmt: skip
     if spec["kind"] == "enclosed":
         walls(house, p, spec, line, open_, out, gate, n)
     else:

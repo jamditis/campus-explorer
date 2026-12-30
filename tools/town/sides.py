@@ -94,14 +94,17 @@ def strip(w, z0, z1, row, look, detail, floor=0.0):
         a, b = max(s - wide / 2, 0.08), min(s + wide / 2, w.len - 0.08)
         h0 = z0 + floor + sill
         h1 = min(h0 + tall, z1 - (0.16 if kind not in LAID else 0.0))
-        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.35 or a < end + 0.05 or h0 < z0 - 1e-6:
+        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or a < end + 0.05 or h0 < z0 - 1e-6:
             continue  # it does not fit there
         end = b
         (laid if kind in LAID else holes).append((a, b, h0, h1, kind == "arch", kind, more))
-    if detail:
-        w.row(z0, z1, [h[:5] for h in holes], min(detail, 1), depth, "pane")
-    else:
+    if detail > 1 or (detail and masonry):
+        w.row(z0, z1, [h[:5] for h in holes], 1, depth, "pane")
+    else:  # laid on the wall: in one of wood the glass lies so shallow that nobody sees it
         w.flat(0, w.len, z0, z1, "wall")
+        depth = -0.012
+        for a, b, c, d, arch, *_ in holes if detail else []:
+            glass(w, a, b, c, d, arch, 0.01)
     for a, b, c, d, arch, kind, more in holes:
         if not detail:
             w.flat(a, b, c, d, "door" if kind in DOORS else "glass", 0.03)
@@ -110,7 +113,7 @@ def strip(w, z0, z1, row, look, detail, floor=0.0):
         else:
             sashes(w, a, b, c, d, arch, kind, more, look, depth, detail)
         if detail:
-            casing(w, a, b, c, d, arch, kind, more, look, masonry)
+            casing(w, a, b, c, d, arch, kind, more, look, masonry, detail)
     for a, b, c, d, _, kind, more in laid:
         lay(w, a, b, c, d, kind, more)
 
@@ -126,11 +129,11 @@ def sashes(w, a, b, c, d, arch, kind, more, look, depth, detail):
     for k in share:
         cuts.append(cuts[-1] + (b - a) * k)
     for s in cuts[1:-1]:
-        w.flat(s - 0.06, s + 0.06, c, top, "trim", 0.0)
+        w.flat(s - 0.06, s + 0.06, c, top, "trim", max(0.0, 0.03 - depth))
     panes = more.get("panes") or look.get("panes") or [1, 1, 1, 1]
     for n, (s0, s1) in enumerate(zip(cuts, cuts[1:], strict=False)):
         o, mid = -depth + 0.025, (c + top) / 2
-        for q in (s0, s1 - 0.05):
+        for q in (s0, s1 - 0.05) if detail > 1 else ():
             w.flat(q, q + 0.05, c, top, "frame", o)
         if kind in ("picture", "glass") or (kind == "flanked" and n == 1):
             continue
@@ -178,7 +181,7 @@ def leaves(w, a, b, c, d, n, o, mat, stile, foot):
         w.flat(s1 - stile, s1, c + foot, d - stile, mat, o)
 
 
-def casing(w, a, b, c, d, arch, kind, more, look, masonry):
+def casing(w, a, b, c, d, arch, kind, more, look, masonry, detail):
     """What stands round an opening: boards in a wall of wood, a sill and a head in masonry."""
     head = more.get("head") or look.get("heads") or ("stone" if masonry else "board")
     foot = kind in DOORS
@@ -186,12 +189,16 @@ def casing(w, a, b, c, d, arch, kind, more, look, masonry):
         k, top = 0.11, d - (b - a) / 2 if arch else d
         w.flat(a - k, a, c - (0 if foot else k), top, "trim", 0.035)
         w.flat(b, b + k, c - (0 if foot else k), top, "trim", 0.035)
-        if not foot:
+        if not foot and detail > 1:
             w.slab(a - k, b + k, c - k, c, 0.07, "trim", ends=False)
+        elif not foot:
+            w.flat(a - k, b + k, c - k, c, "trim", 0.035)
         if not arch:
             w.flat(a - k, b + k, d, d + k + 0.03, "trim", 0.035)
-    elif not foot:
+    elif not foot and detail > 1:
         w.slab(a - 0.08, b + 0.08, c - 0.12, c, 0.06, "sill")
+    elif not foot:
+        w.flat(a - 0.08, b + 0.08, c - 0.12, c, "sill", 0.02)
     if arch:
         ring(
             w,
@@ -240,6 +247,15 @@ def lay(w, a, b, c, d, kind, more):
             w.flat(a + 0.06, b - 0.06, z - 0.02, z + 0.02, "frame", 0.03)
 
 
+def glass(w, a, b, c, d, arch, out):
+    """A pane on the wall, with a round head where it has one."""
+    s, r = (a + b) / 2, (b - a) / 2
+    top, turn = d - r if arch else d, [math.pi * k / 8 for k in range(1, 8)]
+    head = [(s + r * math.cos(t), top + r * math.sin(t)) for t in turn] if arch else []
+    pts = [(a, c), (b, c), (b, top), *head, (a, top)]
+    w.m.poly([w.at(*p, out) for p in pts], w.mats["glass"])
+
+
 def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
     """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail."""
     a, b, c, d = s - wide / 2, s + wide / 2, z0, z0 + tall
@@ -248,11 +264,7 @@ def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
         return
     arch = kind == "arch"
     top = d - wide / 2 if arch else d
-    pts = [(a, c), (b, c), (b, top)]
-    if arch:
-        r, turn = wide / 2, [math.pi * k / 8 for k in range(1, 8)]
-        pts += [(s + r * math.cos(t), top + r * math.sin(t)) for t in turn]
-    w.m.poly([w.at(*p, 0.025) for p in [*pts, (a, top)]], w.mats["glass"])
+    glass(w, a, b, c, d, arch, 0.025)
     k = 0.1
     for r in ((a - k, a, c - k, top), (b, b + k, c - k, top), (a, b, c - k, c)):
         w.flat(*r, "trim", 0.04)

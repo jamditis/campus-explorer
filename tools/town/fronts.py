@@ -16,10 +16,10 @@ KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", 
 class Block:
     """One building: its outline's walls sorted by the side they look to."""
 
-    def __init__(self, m, ring, low, top, look, mats, front):
+    def __init__(self, m, ring, low, top, look, mats, front, whole=None):
         self.m, self.low, self.top, self.look = m, low, top, look
         self.mats = {"roof": ("shingle", "roof_5b5a58", "#5b5a58")} | mats  # of a bay
-        self.front = front
+        self.front, self.whole = front, whole or top  # `whole`: the top of its highest body
         self.walls, self.extent = [], {}
         for a, b in zip(ring, ring[1:], strict=False):
             d = math.dist(a, b)
@@ -44,9 +44,13 @@ class Block:
 
     def levels(self, roof):
         """The floors' heights over the ground: said by the look, else shared evenly."""
-        look, high = self.look, roof - self.low
+        high = self.whole - self.top + roof - self.low
+        return [z for z in self.floors(high) if z < max(roof - self.low - 1.2, 0.1)]
+
+    def floors(self, high):
+        look = self.look
         if look.get("levels"):
-            return [z for z in look["levels"] if z < high - 1.2]
+            return look["levels"]
         shop = bool(look.get("shops"))
         base = look.get("base_high") or (4.2 if shop and high > 6 else None)
         n = look.get("floors") or max(1, round((high - (base or 0)) / 3.5) + (1 if base else 0))
@@ -110,11 +114,11 @@ class Block:
         tops = [*(low + k for k in levels[1:]), roof]
         sure = name in (look.get("windows") or {})
         for k, (z0, z1) in enumerate(zip((low + q for q in levels), tops, strict=True)):
-            if z1 < z + 0.4:
+            if z1 < z + 0.4 and z1 is not roof:
                 continue
             own, floor = sides.wall_of(look, name, k + 1), k + 1
             w.mats = self.mats | ({"wall": material(*own)} if own else {})
-            foot, blind = max(z0, z), party > z1 - 1.0
+            foot, z, blind = z, z1, party > z1 - 1.0
             row = self.row(wall, floor, s0)
             row = self.usual_row(wall, floor, w.len, len(tops)) if row is None else row
             with self.m.inferred(lambda mat: not sure and mat[1].startswith(("window", "door"))):
@@ -125,10 +129,10 @@ class Block:
                     and self.shops(w, wall, s0, foot, z1, detail, row)
                 ):
                     continue
-                sides.strip(w, foot, z1, [] if blind else row, look, detail, max(0.0, z0 - foot))
+                sides.strip(w, foot, z1, [] if blind else row, look, detail, z0 - foot)
         own = sides.wall_of(look, name, "top") or sides.wall_of(look, name, len(levels))
         w.mats = self.mats | ({"wall": material(*own)} if own else {})
-        w.flat(0, w.len, max(roof, z), self.top, "wall")
+        w.flat(0, w.len, z, self.top, "wall")
         w.mats = self.mats
         if party > self.top - 0.5:
             return
@@ -313,7 +317,7 @@ def storefront(w, a, b, z0, z1, q, detail):
     if sign:
         band(f, sign, z0, head, z1, pier, detail)
     if awning:
-        shade(f, awning, z0, head, pier)
+        shade(f, awning, z0, head + (0.08 if sign else awning.get("high", 0.9) * 0.55), pier)
 
 
 def entry(f, a, b, z0, head, kind, back, deep):
@@ -351,13 +355,13 @@ def band(f, sign, z0, head, z1, pier, detail):
                       sign.get("out", 0.12) + 0.015)  # fmt: skip
 
 
-def shade(f, q, z0, head, pier):
+def shade(f, q, z0, top, pier):
     """An awning: 'slope', 'round' (a barrel) or 'box'."""
     f.mats = f.mats | {"cloth": paint(q.get("color", "#2f4f3a"), "plaster")}
     a, b = (f.len * q.get(k, d) for k, d in (("from", 0), ("to", 1)))
     a, b = max(a, pier * 0.5), min(b, f.len - pier * 0.5)
     deep, high = q.get("deep", 1.1), q.get("high", 0.9)
-    top = z0 + q["z"] if "z" in q else head + high * 0.55
+    top = z0 + q["z"] if "z" in q else top
     kind = q.get("kind", "slope")
     line = {"slope": [(0, top), (deep, top - high), (deep, top - high - 0.22)],
             "box": [(0, top), (deep, top), (deep, top - high)],

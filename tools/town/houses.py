@@ -5,7 +5,7 @@ A house has a frame of its own: `at` (a corner) and `turn` (the direction of its
 [x0, x1, y0, y1, kind, eaves, rise], in metres of that frame, the eaves over the ground at `low`.
 The outline and the slope of each roof are measured. UNVERIFIED: windows, doors, casings, posts and
 rails of porches, how far the eaves stand out, the height of the foundation; a look (looks.json,
-row["look"]) can say windows, walls, porches, bays and dormers, and what it does not say follows
+row["says"]) can say windows, walls, porches, bays and dormers, and what it does not say follows
 the year and the width (looks.usual).
 """
 
@@ -143,7 +143,7 @@ class House:
         self.ground = ground
         self.parts = [Part(r) for r in row["parts"]]
         self.street = street or (lambda x, y: 0.0)  # metres from a point to the street
-        self.row, self.look = row, row.get("look", {})
+        self.row, self.look = row, row.get("says", {})
         self.usual = row.get("usual", frozenset())  # the keys of the look that are only usual ones
         self.main = max(self.parts, key=lambda p: (p.x1 - p.x0) * (p.y1 - p.y0) * p.top())
         self.fine = 2
@@ -210,8 +210,7 @@ class House:
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
         with self.m.inferred():
             for x, y, top in self.row.get("chimneys", []):
-                self.m.box(self.xy(x, y), self.u, (0.42, 0.3), self.low + 2, self.low + top,
-                           self.mats["chimney"])  # fmt: skip
+                self.chimney(x, y, top)
         ridge = max(p.top() for p in self.parts)
         for d in self.row.get("dormers", []) if "dormers" not in self.look else []:
             if d[5] < ridge + PROUD:  # higher than that it is a tree or a steeple
@@ -306,6 +305,28 @@ class House:
         top = min(z1 - 0.1, p.low - (0.0 if p.kind != "flat" else 0.05))
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
+
+    def chimney(self, x, y, top):
+        """A chimney stands on the roof. One that the scan finds at the roof's edge stands outside
+        the wall, down to the ground; at the front of a house it is a branch or a pole."""
+        inside = [p for p in self.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1]
+        if not inside and "chimneys" not in self.look:
+            return
+        p = max(inside, key=lambda p: p.z(x, y), default=self.main)
+        gap = {"s": y - p.y0, "n": p.y1 - y, "w": x - p.x0, "e": p.x1 - x}
+        s = min(gap, key=gap.get)
+        top = min(top, max(q.top() for q in self.parts) + 1.7)
+        foot = p.z(x, y) - 0.5
+        if gap[s] < 0.6 and not p.next[s] and "chimneys" not in self.look:
+            if s == self.head:
+                return
+            away, d = fore.OUT[s], gap[s] - p.over[s] + 0.28
+            x, y = x + away[0] * d, y + away[1] * d
+            foot = self.ground(*self.xy(x, y)) - self.low - 0.3
+        if top > p.z(x, y) + 0.3:
+            half = (0.42, 0.3) if s in "sn" else (0.3, 0.42)
+            self.m.box(self.xy(x, y), self.u, half, self.low + foot, self.low + top,
+                       self.mats["chimney"])  # fmt: skip
 
     def dormer_row(self, d):
         """What a look says of a dormer as a row of the scan's kind (dormer)."""

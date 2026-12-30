@@ -10,7 +10,7 @@ ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
        "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
-       "stucco": "plaster", "siding": "siding", "shingles": "shingle", "boards": "ribbed",
+       "stucco": "plaster", "siding": "siding", "shingles": "siding", "boards": "ribbed",
        "fieldstone": "stone", "block": "concrete"}  # fmt: skip
 KINDS = {
     "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
@@ -139,23 +139,21 @@ def usual(b, year):
 
 def shaped(b, known, year=None):
     """A house's plan row with its look: what the table knows, over what is usual for its year
-    (`usual`: the names of what is only that), and the roofs, dormers, chimneys, bays and storeys
-    that the table knows better than the fit to the scan (plan.py)."""
+    (`says`; `usual`: the names of what is only that), and the roofs, dormers, chimneys, bays and
+    storeys that the table knows better than the fit to the scan (plan.py)."""
     known = known or {}
     better = ("parts", "chimneys", "bay", "storeys")
     b = b | {k: known[k] for k in better if k in known}
-    if known.get("dormers") and isinstance(known["dormers"][0], list):
-        b, known = (
-            b | {"dormers": known["dormers"]},
-            {k: v for k, v in known.items() if k != "dormers"},
-        )
+    if known.get("dormers") and isinstance(known["dormers"][0], list):  # rows as the scan has them
+        b = b | {"dormers": known["dormers"]}
+        known = {k: v for k, v in known.items() if k != "dormers"}
     if "parts" not in b:
         return b
     guess = usual(b, known.get("year") or year or YEAR)
     if "wall" in known or "walls" in known:
         guess.pop("wall")
     keys = set(guess) - set(known) if not known.get("unverified") else set(guess) | set(known)
-    return b | {"look": guess | known, "usual": frozenset(keys)}
+    return b | {"says": guess | known, "usual": frozenset(keys)}
 
 
 YEAR = 1912  # when most of these streets were built, for a house of which no record tells
@@ -165,7 +163,7 @@ def home_mats(b, known):
     """The materials of a house with a sloping roof: its roof's colour is the aerial's, its walls a
     usual kind (UNVERIFIED) unless the table knows them."""
     known, h = known or {}, zlib.crc32(b["id"].encode())
-    usual_wall = b["look"].get("wall") if "look" in b else None
+    usual_wall = b["says"].get("wall") if "says" in b else None
     if b.get("use") in ("church", "apartments") and b.get("floors", "") not in ("1", "2"):
         usual_wall = ("brick", ("#8c4f3f", "#9d6a52")[h % 2])
     kind, colour = known.get("wall") or usual_wall or ("siding", "#e4e2da")

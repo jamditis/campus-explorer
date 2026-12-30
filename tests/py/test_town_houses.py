@@ -172,7 +172,7 @@ class Looks(unittest.TestCase):
         known = {"parts": [[*GABLE[:5], 5.5, 0.8]], "bay": 2.5, "wall": ["brick", "#8a4b3c"]}
         got = looks.shaped(b, known)
         self.assertEqual((got["parts"], got["bay"], got["low"]), (known["parts"], 2.5, 3))
-        self.assertEqual(got["look"]["wall"], known["wall"])
+        self.assertEqual(got["says"]["wall"], known["wall"])
         self.assertNotIn("wall", got["usual"])
         self.assertIn("porches", got["usual"])
         self.assertIn("wall", looks.shaped(b, None)["usual"])

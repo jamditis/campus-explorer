@@ -332,7 +332,7 @@ def buildings(m, p, table, road, route):
                 shape = Polygon(ring)
                 c = shape.representative_point()
                 low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-                plant = low is not None and (top - low < 6.5 or shape.area < 60)
+                plant = low is not None and is_plant(top - low, shape, first)
                 style = looks.PLANT if plant else look["style"]
                 mats = looks.PLANT_MATS if plant else look["mats"]
                 r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
@@ -368,6 +368,12 @@ def buildings(m, p, table, road, route):
     return count
 
 
+def is_plant(tall, shape, whole):
+    """Whether a body that stands on another is a machine or a stair house, not a storey."""
+    small = shape.area < 0.3 * whole.area
+    return shape.area < 60 or tall < 2.4 or (small and tall < 6.5)
+
+
 def heading(b, known, road):
     """The way a building's front looks: as the look says, else the long wall nearest a street."""
     if known and known.get("front") is not None:
@@ -398,16 +404,19 @@ def block(m, p, b, known, look, near, road, detail):
     )
     if "sill" in known:
         mats["sill"] = looks.paint(known["sill"])
+    tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
+    whole = max(tall, default=b["body"][0][1])
     for ring, top in b["body"]:
         shape = Polygon(ring)
         c = shape.representative_point()
         low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-        plant = low is not None and (top - low < 6.5 or shape.area < 60)
+        plant = low is not None and is_plant(top - low, shape, done[0][0])
         r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
         with m.inferred(lambda mat, plant=plant: plant or bool(known.get("unverified"))):
             own = {"cornices": [], "parapet": 0.05, "windows": {k: {"+": []} for k in sides.ORDER}}
             body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
-                                looks.PLANT_MATS if plant else mats, front)  # fmt: skip
+                                looks.PLANT_MATS if plant else mats, front,
+                                None if plant else whole)  # fmt: skip
             foot = lambda s, e, low=low: low if low is not None else (  # noqa: E731
                 min(p.z(*s), p.z(*e)) - 0.3)  # fmt: skip
             hem = near if low is None else []

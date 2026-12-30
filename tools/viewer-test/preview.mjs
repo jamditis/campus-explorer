@@ -5,7 +5,7 @@
 // or a list): then the picture has the photographs left of the view. Writes OUT_DIR/<name>.jpg.
 import { spawn } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { homedir, loadavg, setPriority } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import { launch, ROOT, serve } from './lib.mjs';
@@ -23,16 +23,26 @@ const node = [join(ROOT, '../node_modules'), join(homedir(), 'loj-workers/bt-sit
 if (node) process.env.PLAYWRIGHT_PATH ??= node; // else where lib.mjs looks
 const { url, close } = await serve(ROOT); // 127.0.0.1, this repository only
 
-// the lock of shots.mjs: one browser on the machine. The kernel drops it when this run ends, however it ends
-const dir = process.env.SHOTS_LOCK || '/tmp/campus-shots', asked = performance.now(), mask = process.umask(0);
+// three previews at a time on the machine, beside the one browser of shots.mjs, and one when it is busy or short of memory. The
+// kernel drops a slot when its holder ends, and Chrome ends when its pipe to this process closes, however this run ends
+setPriority(10); // the browser inherits it
+const dir = '/tmp/campus-preview', asked = performance.now(), mask = process.umask(0);
 try { mkdirSync(dir, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
-console.log('waiting for the browser lock');
-const holder = spawn('flock', ['-x', dir, 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'] });
-await new Promise((done, no) => { holder.stdout.once('data', done); holder.once('error', no); holder.once('exit', c => no(new Error(`flock exited ${c}`))); });
+const free = () => +/MemAvailable:\s+(\d+)/.exec(readFileSync('/proc/meminfo', 'utf8'))[1] / 2 ** 20;
+const take = slot => new Promise((done, no) => {
+  const held = spawn('flock', ['-n', '-x', join(dir, `${slot}`), 'sh', '-c', 'echo locked; exec cat'], { stdio: ['pipe', 'pipe', 'inherit'] });
+  held.stdout.once('data', () => done(held)); held.once('error', no); held.once('exit', () => done(null));
+});
+let holder = null;
+while (!holder) {
+  for (const slot of loadavg()[0] > 40 || free() < 24 ? [1] : [1, 2, 3]) if ((holder = await take(slot))) break;
+  if (!holder) await new Promise(done => setTimeout(done, 500));
+}
 
 const began = performance.now(), secs = from => ((performance.now() - from) / 1000).toFixed(1), problems = [];
-console.log(`waited ${((began - asked) / 1000).toFixed(1)} s for the browser lock`);
+console.log(`waited ${((began - asked) / 1000).toFixed(1)} s for a slot`);
 let browser;
+const limit = setTimeout(() => { console.error('stopped after 4 minutes'); process.kill(process.pid, 'SIGTERM'); }, 240000); // a page that hangs keeps no slot
 try {
   browser = await launch();
   const page = await browser.newPage({ viewport: { width, height } }); page.setDefaultTimeout(180000);
@@ -45,6 +55,6 @@ try {
     const t = performance.now(), data = await page.evaluate(([p, f]) => window.preview.shoot(p, f), [pose, photos]);
     writeFileSync(join(out, `${pose.name}.jpg`), Buffer.from(data, 'base64')); console.log(`${pose.name}.jpg ${secs(t)} s`);
   }
-} finally { await browser?.close(); holder.stdin.end(); close(); }
-console.log(`${jobs.length} pictures, the lock held ${secs(began)} s`);
+} finally { clearTimeout(limit); await browser?.close(); holder.stdin.end(); close(); }
+console.log(`${jobs.length} pictures, the slot held ${secs(began)} s`);
 if (problems.length) { console.error(`problems:\n${[...new Set(problems)].join('\n')}`); process.exitCode = 1; }

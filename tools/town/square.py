@@ -81,7 +81,7 @@ def stand(mid, turn, wide, tall, others):
     line = LineString([(mid[0] + turn[0] * d, mid[1] + turn[1] * d) for d in (0.8, want + 1.5)])
     hit = [others.geometries[i] for i in others.query(line, predicate="intersects")]
     near = min((g.distance(Point(line.coords[0])) for g in hit), default=want + 1.5)
-    return max(4.0, min(want, near - 0.7))
+    return max(1.5, min(want, near - 0.7))
 
 
 def poses(b, side, p, others, origin, photos):
