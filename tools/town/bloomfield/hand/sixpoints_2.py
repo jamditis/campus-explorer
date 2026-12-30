@@ -20,6 +20,7 @@ BLOCK, THEATRE, SHOPS = "585960930", "786603421", "786603411"
 CORNER = "1238417684"
 IDS = (BLOCK, THEATRE, SHOPS, CORNER)
 GROUND = 42.1  # the roof of the block's ground floor
+THEATRE_FRONT = (5.97, -430.23), (-1.12, -417.16)  # from its left end
 COURTS = [  # in the plan's metres
     [(-185, -345), (-170.3, -335), (-170.3, -352.4), (-164, -358.5), (-185, -362)],
     [(-147.6, -335), (-135.9, -335), (-135.9, -353.5), (-139, -355.8), (-147.6, -353)],
@@ -110,6 +111,41 @@ def panelled(m, body, known):
     return cut
 
 
+def theatre_front(m, b, mats):
+    """The closed theatre's front as seen in the street in October 2026: a panel of patterned
+    brick in glazed white tile, a narrow one on each side, and the bare steel of the marquee.
+    UNVERIFIED: the sizes."""
+    dark, tile = looks.material("brick", "#5d4538"), looks.paint("#e3e0d4")
+    more = {"dark": dark, "tile": tile, "light": looks.material("brick", "#c2a27c"),
+            "rust": looks.paint("#7a4a30", "metal")}  # fmt: skip
+    (ax, ay), (bx, by) = THEATRE_FRONT
+    w = Wall(m, (ax, ay), (bx, by), mats | more)
+    n, z = w.len, b["low"]
+    for mid, wide, fill in ((0.14, 1.5, "dark"), (0.5, 5.0, "light"), (0.86, 1.5, "dark")):
+        s0, s1, z0, z1 = n * mid - wide / 2, n * mid + wide / 2, z + 5.0, z + 9.9
+        w.flat(s0 - 0.25, s1 + 0.25, z0 - 0.25, z1 + 0.25, "tile", 0.03)
+        w.flat(s0, s1, z0, z1, fill, 0.05)
+        if fill == "light":
+            for k in range(5):  # lozenges of dark brick, the window in the middle one's place
+                for j in range(5):
+                    s, h = s0 + (k + 0.5) * wide / 5, z0 + (j + 0.5) * (z1 - z0) / 5
+                    if (k + j) % 2 == 0 and (k, j) != (2, 2):
+                        pts = ((s - 0.4, h), (s, h - 0.4), (s + 0.4, h), (s, h + 0.4))
+                        m.poly([w.at(*q, 0.065) for q in pts], w.mats["dark"])
+            s, h = (s0 + s1) / 2, (z0 + z1) / 2
+            w.flat(s - 0.5, s + 0.5, h - 0.65, h + 0.65, "tile", 0.07)
+            w.flat(s - 0.4, s + 0.4, h - 0.55, h + 0.55, "glass", 0.09)
+    a, e = n * 0.2, n * 0.8
+    for h in (3.35, 4.15):  # the frame of the marquee: two rings, posts, cross bars
+        w.slab(a, e, z + h, z + h + 0.12, 2.3, "rust", back=2.18)
+        for k in range(7):
+            s = a + (e - a - 0.1) * k / 6
+            w.slab(s, s + 0.1, z + h, z + h + 0.12, 2.2, "rust")
+    for k in range(7):
+        s = a + (e - a - 0.1) * k / 6
+        w.slab(s, s + 0.1, z + 3.35, z + 4.27, 2.3, "rust", back=2.2)
+
+
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
     all_ = {b["id"]: b for b in p.d["buildings"]}
@@ -155,5 +191,7 @@ def build(m, p):
                 par = say.get("parapet", 0.6)
                 kit.roof(m, r[:-1], top - par, top, look["roof"], look["mats"]["trim"])
                 first = first or Polygon(ring)
+        if key == THEATRE:
+            theatre_front(m, b, look["mats"])
         if key == BLOCK:
             kit.units(m, Polygon(bodies(b)[1][0]), b["body"][0][1] - 0.6, key, [])

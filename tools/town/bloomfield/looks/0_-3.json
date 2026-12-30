@@ -1,29 +1,27 @@
 {
  "1238387530": {
+  "src": [
+   "NJDEP survey",
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "roof",
+   "frame",
+   "number, size and tracery of the lancets",
+   "places of the wing's windows",
+   "base"
+  ],
   "wall": [
    "fieldstone",
-   "#9b9080"
+   "#a09582"
   ],
-  "trim": "#cfc6b2",
-  "roof": "#85868a",
-  "door": "#5a2a26",
+  "trim": "#cdbb98",
+  "door": "#8c2323",
+  "roof": "#6d6f75",
   "frame": "#4a4038",
   "base": [
    "fieldstone",
    "#857b6d"
-  ],
-  "unverified": [
-   "colour of the wall",
-   "trim",
-   "roof",
-   "door",
-   "frame",
-   "base",
-   "windows of the wing",
-   "number, size and tracery of the lancets"
-  ],
-  "src": [
-   "NJDEP survey"
   ]
  },
  "1238387535": {
@@ -1819,82 +1817,44 @@
   "unverified": true
  },
  "786603422": {
-  "wall": [
-   "brick",
-   "#a2664e"
+  "src": [
+   "seen in the street, October 2026"
   ],
-  "trim": "#ddd5c4",
+  "unverified": [
+   "trim",
+   "roof",
+   "back"
+  ],
+  "wall": [
+   "siding",
+   "#e9e8e2"
+  ],
+  "trim": "#e9e8e2",
   "front": "ne",
   "floors": 2,
   "base_high": 4.1,
   "roof": "#c3c0c0",
-  "heads": "brick",
   "shops": [
    {
-    "from": 0.02,
-    "to": 0.44,
-    "sign": {
-     "color": "#653430",
-     "high": 0.7
-    },
+    "from": 0.03,
+    "to": 0.97,
     "doors": [
      0.5
     ],
-    "recess": 0.8,
-    "transom": 0.4
-   },
-   {
-    "from": 0.56,
-    "to": 0.98,
+    "recess": 0.7,
+    "sill": 0.25,
+    "head": 3.0,
+    "frame": "#2d3134",
     "sign": {
-     "color": "#2f4f3a",
-     "high": 0.7
-    },
-    "doors": [
-     0.35
-    ],
-    "recess": 0.8,
-    "transom": 0.4,
-    "awning": {
-     "kind": "slope",
-     "color": "#2f4f3a"
+     "color": "#33363a",
+     "high": 0.75
     }
    }
   ],
   "windows": {
    "front": {
-    "1": [
-     [
-      0.5,
-      "door"
-     ]
-    ],
-    "2": [
-     [
-      0.09,
-      "sash"
-     ],
-     [
-      0.24,
-      "pair"
-     ],
-     [
-      0.41,
-      "sash"
-     ],
-     [
-      0.59,
-      "sash"
-     ],
-     [
-      0.76,
-      "pair"
-     ],
-     [
-      0.91,
-      "sash"
-     ]
-    ]
+    "1": [],
+    "2": "4 sash"
    },
    "left": {
     "1": [
@@ -1921,41 +1881,9 @@
   },
   "cornices": [
    {
-    "kind": "corbel",
-    "high": 0.5,
-    "deep": 0.2
+    "kind": "cap"
    }
-  ],
-  "parapets": [
-   {
-    "line": [
-     [
-      0.3,
-      0
-     ],
-     [
-      0.34,
-      0.5
-     ],
-     [
-      0.66,
-      0.5
-     ],
-     [
-      0.7,
-      0
-     ]
-    ]
-   }
-  ],
-  "bands": [
-   {
-    "floor": 2,
-    "color": "#ddd5c4",
-    "high": 0.2
-   }
-  ],
-  "unverified": true
+  ]
  },
  "786603424": {
   "wall": [

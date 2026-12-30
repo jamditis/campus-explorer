@@ -1885,42 +1885,51 @@
   ]
  },
  "786603420": {
-  "unverified": true,
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "roof",
+   "shops"
+  ],
   "wall": [
-   "stucco",
-   "#cbc2ae"
+   "brick",
+   "#b29a7c"
   ],
   "trim": "#d9d1bf",
   "floors": 2,
-  "base_high": 4.9,
-  "parapet": 1.0,
+  "base_high": 4.4,
+  "parapet": 0.8,
   "roof": "#66686a",
   "heads": "none",
   "shops": [
    {
-    "from": 0,
-    "to": 1,
+    "from": 0.02,
+    "to": 0.98,
     "doors": [
      0.5
     ],
-    "recess": 1.6,
-    "transom": 0.8,
-    "head": 3.6,
-    "sill": 0.45,
-    "base": [
-     "block",
-     "#77736b"
-    ],
-    "sign": {
-     "color": "#5a4a35",
-     "high": 0.75
-    }
+    "recess": 1.2,
+    "head": 3.4,
+    "sill": 0.4
    }
   ],
   "windows": {
    "front": {
     "1": [],
-    "2": "3 triple"
+    "2": [
+     [
+      0.5,
+      "blind",
+      {
+       "w": 9.0,
+       "h": 2.6,
+       "sill": 0.5,
+       "mat": "trim"
+      }
+     ]
+    ]
    },
    "right": [],
    "left": [],
@@ -1934,42 +1943,24 @@
     "2": 3
    }
   },
-  "pilasters": [
-   {
-    "at": [
-     0,
-     0.333,
-     0.667,
-     1
-    ],
-    "wide": 0.6,
-    "from": 5.0
-   }
-  ],
   "cornices": [
    {
-    "kind": "dentil",
-    "high": 0.6,
-    "deep": 0.35
+    "kind": "cap"
    }
   ],
   "parapets": [
    {
     "line": [
      [
-      0.3,
+      0,
       0
      ],
      [
-      0.34,
-      0.7
+      0.5,
+      1.1
      ],
      [
-      0.66,
-      0.7
-     ],
-     [
-      0.7,
+      1,
       0
      ]
     ]
@@ -1977,158 +1968,86 @@
   ]
  },
  "786603421": {
-  "unverified": true,
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "roof",
+   "levels"
+  ],
   "wall": [
    "brick",
-   "#a88a68"
+   "#a58a6b"
   ],
   "trim": "#d3c8b0",
   "roof": "#4a4d50",
+  "door": "#cfd0cb",
   "levels": [
    0,
-   5.2
+   4.6
   ],
   "heads": "none",
   "parapet": 0.5,
   "walls": {
    "front.1": [
     "stucco",
-    "#c4b9a3"
+    "#c4b08e"
    ]
   },
-  "shops": [
-   {
-    "from": 0,
-    "to": 0.24,
-    "doors": [
-     0.5
-    ],
-    "sign": {
-     "color": "#4b4a44",
-     "high": 0.5
-    },
-    "head": 2.7
-   },
-   {
-    "from": 0.24,
-    "to": 0.76,
-    "doors": [
-     0.2,
-     0.4,
-     0.6,
-     0.8
-    ],
-    "recess": 1.6,
-    "sill": 0.2,
-    "head": 2.9,
-    "sign": {
-     "color": "#7a2b28",
-     "high": 1.15,
-     "out": 2.4,
-     "z": 3.2,
-     "from": 0.02,
-     "to": 0.98
-    }
-   },
-   {
-    "from": 0.76,
-    "to": 1,
-    "doors": [
-     0.5
-    ],
-    "sign": {
-     "color": "#4b4a44",
-     "high": 0.5
-    },
-    "head": 2.7
-   }
-  ],
   "windows": {
    "front": {
-    "1": [],
-    "2": [
+    "1": [
      [
-      0.2,
-      "arch",
+      0.26,
+      "double",
       {
-       "w": 1.4,
-       "h": 3.2
+       "w": 1.7,
+       "h": 2.5
       }
      ],
      [
-      0.4,
-      "arch",
+      0.38,
+      "double",
       {
-       "w": 1.6,
-       "h": 3.6
+       "w": 1.7,
+       "h": 2.5
       }
      ],
      [
-      0.6,
-      "arch",
+      0.5,
+      "double",
       {
-       "w": 1.6,
-       "h": 3.6
+       "w": 1.7,
+       "h": 2.5
       }
      ],
      [
-      0.8,
-      "arch",
+      0.62,
+      "double",
       {
-       "w": 1.4,
-       "h": 3.2
+       "w": 1.7,
+       "h": 2.5
+      }
+     ],
+     [
+      0.74,
+      "double",
+      {
+       "w": 1.7,
+       "h": 2.5
       }
      ]
-    ]
+    ],
+    "2": []
    },
    "right": [],
    "left": [],
    "back": []
   },
-  "pilasters": [
-   {
-    "at": [
-     0,
-     0.3,
-     0.7,
-     1
-    ],
-    "wide": 0.7,
-    "from": 5.0,
-    "wall": [
-     "stucco",
-     "#cdc2ab"
-    ]
-   }
-  ],
   "cornices": [
    {
-    "kind": "dentil",
-    "color": "#d3c8b0",
-    "high": 0.8,
-    "deep": 0.5
-   }
-  ],
-  "parapets": [
-   {
-    "line": [
-     [
-      0.3,
-      0
-     ],
-     [
-      0.38,
-      1.1
-     ],
-     [
-      0.62,
-      1.1
-     ],
-     [
-      0.7,
-      0
-     ]
-    ]
+    "kind": "cap"
    }
   ]
  },

@@ -333,7 +333,7 @@ class House:
 
     def floors(self, p):
         eaves = p.low if p.kind != "flat" else p.low - 0.05
-        n = max(1, round((eaves - self.base) / 2.85)) if eaves - self.base > 2.0 else 0
+        n = max(1, round((eaves - self.base) / 2.85)) if eaves - self.base > 1.7 else 0
         return self.row.get("storeys", n) if n > 1 else n
 
     def storey(self, p):
@@ -708,7 +708,7 @@ class House:
             foot = self.base
         if eaves - foot < 0.2:
             return
-        n = self.floors(p) if eaves - self.base > 2.0 else 0
+        n = self.floors(p) if eaves - self.base > 1.7 else 0
         t0 = self.line(p, s)[0] + math.dist(p.side(s)[0], a)
         sure = "windows" not in self.usual and name in (self.look.get("windows") or {})
         with self.m.inferred(
