@@ -119,6 +119,7 @@ def plaza():
         | grounds.plaza()
         | halls.plaza()
         | hall225.plaza()
+        | sacredheart.plaza()
         | esplanade.plaza()
         | glenridge.plaza()
         | decks
@@ -132,6 +133,7 @@ def mend(d):
 
 
 def redraw(p, d):
+    d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
     return sixcorners.redraw(d, streetscape.CENTER)
 
