@@ -6,9 +6,9 @@ import math
 import sides
 from facade import Wall
 
-BASE = 0.55  # houses.py: the foundation over the ground
 OUT = {"s": (0, -1), "n": (0, 1), "e": (1, 0), "w": (-1, 0)}
 LEAN = {"s": "shed_n", "n": "shed_s", "e": "shed_w", "w": "shed_e"}  # a roof that rises to the wall
+FREE = 0.85  # from the middle of a door to the posts beside it
 ROOFS = {"shed": 0.25, "gable": 0.55, "flat": 0.0, "hip": 0.4}
 
 
@@ -16,13 +16,15 @@ def rect(house, spec, s):
     """The roof of a porch that a look describes, as a part's row: on the side `s`, `at` (a share of
     the side) its middle, `wide` (metres; without it the whole side) and `deep`."""
     lo, hi = house.extent[s]
-    wide = min(spec.get("wide", hi - lo), hi - lo)
+    wide = min(max(spec.get("wide", hi - lo), 2.4), hi - lo)
     mid = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + wide / 2), hi - wide / 2)
     p = house.owner(s, mid, 1)
     face, deep = house.face_of(p, s), spec.get("deep", 2.1)
     kind = spec.get("roof", "shed")
     two = spec["kind"] == "two"
-    low = spec.get("height") or (BASE + 2 * house.storey(p) - 0.15 if two else 2.75 + BASE)
+    low = spec.get("height") or (
+        house.base + 2 * house.storey(p) - 0.15 if two else 2.75 + house.base
+    )
     sign, out = house.sign(s), OUT[s]
     a, b = sorted((sign * (mid - wide / 2), sign * (mid + wide / 2)))
     c, d = sorted((face, face + (out[0] + out[1]) * deep))
@@ -45,22 +47,23 @@ def porch(house, p, spec, shut):
     ring_ = [house.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
     foot = min(house.ground(*q) for q in ring_) - 0.3
     under = mats["base"] if spec.get("solid", True) else mats["trim"]
-    m.prism(ring_, foot, low + BASE - 0.12, under, top=False)
-    m.prism(ring_, low + BASE - 0.12, low + BASE, mats["floor"], bottom=True)
+    m.prism(ring_, foot, low + house.base - 0.12, under, top=False)
+    m.prism(ring_, low + house.base - 0.12, low + house.base, mats["floor"], bottom=True)
     level = p.kind == "flat" or p.kind.startswith("ridge")
     top = lambda x, y: p.low - 0.1 if level else p.z(x, y) - 0.1  # noqa: E731
     open_ = [s for s in "senw" if s != shut]
     (ax, ay), (bx, by) = line[out]
     length = math.dist((ax, ay), (bx, by))
-    n = spec.get("bays") or max(1, round(length / 2.5))
-    if "steps" in spec:
-        share = spec["steps"]
-    else:  # before the front door
-        lo, hi = house.extent[house.head]
-        t, sign = lo + (hi - lo) * house.door_at(), house.sign(out)
-        a = sign * (ax if out in "sn" else ay)
-        share = (t - a) / length if out == house.head else 0.5
-    gate = min(n - 1, max(0, int(share * n)))
+    begin = house.sign(out) * (ax if out in "sn" else ay)
+    doors = [(t - begin, half) for t, half in house.groups] if out == house.head else []
+    doors = [(t, half) for t, half in doors if -0.3 < t < length + 0.3]
+    if "steps" in spec and not (doors and "porches" in house.usual):
+        ways = [(length * spec["steps"], FREE)]
+    else:
+        ways = doors or [(length / 2, FREE)]
+    cuts, gates = spaced(
+        length, doors + ways, ways, length / spec["bays"] if spec.get("bays") else 2.5
+    )
     if p.kind.startswith("ridge"):  # the gable over the beam
         ends = line[out]
         mid = p.ridge(*ends)
@@ -68,47 +71,74 @@ def porch(house, p, spec, shut):
             house.face([(*ends[0], p.low - 0.1), (*ends[1], p.low - 0.1), (*ends[1], p.z(*ends[1])),
                         (*mid, p.z(*mid)), (*ends[0], p.z(*ends[0]))], "trim")  # fmt: skip
     if spec["kind"] == "enclosed":
-        walls(house, p, spec, line, open_, out, gate, n)
+        walls(house, p, spec, line, open_, out, ways, cuts)
     else:
-        floors = [(BASE, None)]
+        floors = [(house.base, None)]
         if spec["kind"] == "two":
-            deck = BASE + house.storey(None)
+            deck = house.base + house.storey(None)
             m.prism(ring_, low + deck - 0.25, low + deck, mats["trim"], bottom=True)
-            floors = [(BASE, deck - 0.25), (deck, None)]
+            floors = [(house.base, deck - 0.25), (deck, None)]
         for z, head in floors:
             for s in open_:
-                k = n if s == out else max(1, round(math.dist(*line[s]) / 2.6))
-                bay(house, line[s], s, k, gate if s == out and z == BASE else None, z,
+                side = math.dist(*line[s])
+                k = max(1, round(side / 2.6))
+                where = cuts if s == out else [side * j / k for j in range(k + 1)]
+                bay(house, line[s], s, where, gates if s == out and z == house.base else (), z,
                     (lambda *q, h=head: h) if head else top, spec)  # fmt: skip
     u = ((bx - ax) / length, (by - ay) / length)
-    q = [(ax + u[0] * length * k / n, ay + u[1] * length * k / n) for k in (gate, gate + 1)]
-    steps(house, ((q[0][0] + q[1][0]) / 2, (q[0][1] + q[1][1]) / 2), out)
+    for t, half in ways:
+        steps(house, (ax + u[0] * t, ay + u[1] * t), out, half - 0.1)
 
 
-def walls(house, p, spec, line, open_, out, gate, n):
-    """An enclosed porch: a band of windows on every open side, and its door."""
+def spaced(length, free, ways, step):
+    """Where the posts of a porch stand along its front: at both ends and beside every door (`free`,
+    [(middle, half)]), between them about every `step` metres; and which of the bays are open
+    (`ways`): [metres], {number of the bay}."""
+    edges = []
+    for t, half in sorted(set(free)):
+        a, b = max(0.0, t - half), min(length, t + half)
+        a, b = 0.0 if a < 0.7 else a, length if b > length - 0.7 else b
+        if edges and a < edges[-1][1] + 0.3:
+            edges[-1][1] = max(b, edges[-1][1])
+        else:
+            edges.append([a, b])
+    cuts = [0.0]
+    for a, b in [*edges, [length, length]]:
+        n = max(1, round((a - cuts[-1]) / step))
+        cuts += [cuts[-1] + (a - cuts[-1]) * (k + 1) / n for k in range(n)] if a > cuts[-1] else []
+        cuts += [b] if b > a else []
+    gates = {k for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False))
+             if any(a <= t <= b for t, _ in ways)}  # fmt: skip
+    return cuts, gates
+
+
+def walls(house, p, spec, line, open_, out, ways, cuts):
+    """An enclosed porch: a band of windows on every open side, and a door before each of the
+    house's."""
     m, mats = house.m, house.mats
     if spec.get("wall"):
         mats = mats | {"wall": house.paint(spec["wall"])}
     head = p.low - (0.0 if p.kind != "flat" else 0.05)
-    kind = spec.get("glazing", "sash")
+    leaves = 1 if spec.get("glazing", "sash") == "picture" else 2
     for s in open_:
         a, b = line[s]
         w = Wall(m, house.xy(*a), house.xy(*b), mats)
-        k = n if s == out else max(1, round(w.len / 2.4))
-        row = [((j + 0.5) * w.len / k, "door" if s == out and j == gate else "pair",
-                {"light": 0.6} if s == out and j == gate else
-                {"w": w.len / k - 0.45, "h": 1.45, "sill": 0.75,
-                 "leaves": 1 if kind == "picture" else 2})
-               for j in range(k)]  # fmt: skip
-        sides.strip(w, house.low + BASE, house.low + head, row, house.look, 1)
+        k = max(1, round(w.len / 2.4))
+        where = cuts if s == out else [w.len * j / k for j in range(k + 1)]
+        row = [(t, "door", {"light": 0.6}) for t, _ in ways] if s == out else []
+        for c, d in zip(where, where[1:], strict=False):
+            if d - c > 0.9 and not (s == out and any(c <= t <= d for t, _ in ways)):
+                more = {"w": d - c - 0.45, "h": 1.45, "sill": 0.75, "leaves": leaves}
+                row.append(((c + d) / 2, "pair", more))
+        sides.strip(w, house.low + house.base, house.low + head, row, house.look, 1)
         za, zb = p.z(*a), p.z(*b)
         if max(za, zb) > head + 0.05:  # up to a roof that leans on the house
             house.face([(*a, head), (*b, head), (*b, zb), (*a, za)], "wall")
 
 
-def bay(house, ends, s, n, gate, z, head, spec):
-    """One open side of a porch: posts, the beam over them, the rail between them."""
+def bay(house, ends, s, cuts, gates, z, head, spec):
+    """One open side of a porch: posts at `cuts`, the beam over them, the rail between them but in
+    the bays `gates`."""
     m, mats, low = house.m, house.mats, house.low
     (ax, ay), (bx, by) = ends
     length = math.dist(*ends)
@@ -117,8 +147,10 @@ def bay(house, ends, s, n, gate, z, head, spec):
     at = lambda t: (ax + u[0] * t + inner[0] * 0.12, ay + u[1] * t + inner[1] * 0.12)  # noqa: E731
     along = house.u if s in "sn" else house.v
     kind = spec.get("posts", "square")
-    for k in range(n + 1):
-        q = at(min(max(length * k / n, 0.12), length - 0.12))
+    for t in cuts:
+        q = at(min(max(t, 0.12), length - 0.12))
+        if house.before_a_door(q):  # a porch too narrow for its door
+            continue
         post(house, q, kind, z, head(*q))
     e = [head(*at(t)) for t in (0.0, length)]
     if abs(e[0] - e[1]) < 0.05:  # the beam, where the roof's edge is level
@@ -128,10 +160,10 @@ def bay(house, ends, s, n, gate, z, head, spec):
     if spec.get("rail", True) is False:
         return
     rail = mats["rail"] if "rail" in mats else mats["trim"]
-    for k in range(n):
-        if k == gate:
+    for k, (a, b) in enumerate(zip(cuts, cuts[1:], strict=False)):
+        a, b = a + 0.1, b - 0.1
+        if k in gates or b - a < 0.1:
             continue
-        a, b = length * k / n + 0.1, length * (k + 1) / n - 0.1
         c = at((a + b) / 2)
         if kind == "pier" and spec.get("rail") == "wall":
             m.box(house.xy(*c), along, ((b - a) / 2, 0.1), low + z, low + z + 0.75, mats["pier"])
@@ -176,12 +208,12 @@ def steps(house, mid, out, wide=0.75, foot=0.0):
     """Steps from the floor of a porch, a stoop or a door to the ground."""
     away, along = OUT[out], house.u if out in "sn" else house.v
     spot = house.xy(mid[0] + away[0] * 0.9, mid[1] + away[1] * 0.9)
-    drop = house.low + BASE - house.ground(*spot)
+    drop = house.low + house.base - house.ground(*spot)
     n = max(0, min(9, math.ceil(drop / 0.19) - 1))
     for k in range(n):
         d = foot + 0.14 + 0.28 * k
         c = house.xy(mid[0] + away[0] * d, mid[1] + away[1] * d)
-        top = house.low + BASE - (k + 1) * drop / (n + 1)
+        top = house.low + house.base - (k + 1) * drop / (n + 1)
         house.m.box(c, along, (wide, 0.14), house.ground(*c) - 0.2, top, house.mats["floor"])
 
 
@@ -190,16 +222,19 @@ def stoop(house, spec, s):
     lo, hi = house.extent[s]
     half, sign = min(spec.get("wide", 1.7), hi - lo) / 2, house.sign(s)
     t = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + half), hi - half)
+    if s == house.head and house.groups:  # before the door that is nearest
+        t, wide = min(house.groups, key=lambda g: abs(g[0] - t))
+        half = max(half, wide)
     p = house.owner(s, t, 1)
     face, away, deep = house.wall_line(p, s), OUT[s], spec.get("deep", 1.2)
     spot = lambda t, d: ((sign * t, face + away[1] * d) if s in "sn" else  # noqa: E731
                          (face + away[0] * d, sign * t))  # fmt: skip
     c, along = house.xy(*spot(t, deep / 2)), house.u if s in "sn" else house.v
-    house.m.box(c, along, (half, deep / 2), house.ground(*c) - 0.2, house.low + BASE - 0.02,
+    house.m.box(c, along, (half, deep / 2), house.ground(*c) - 0.2, house.low + house.base - 0.02,
                 house.mats["floor"])  # fmt: skip
     steps(house, spot(t, deep), s, min(half, 0.75))
     if spec.get("hood"):
-        z = BASE + 2.45
+        z = house.base + 2.45
         w = Wall(house.m, house.xy(*spot(lo, 0)), house.xy(*spot(hi, 0)), house.mats)
         a, b, d = t - lo - half, t - lo + half, min(deep, 1.0)
         house_roof(w, a, b, d, house.low + z, spec.get("roof", "shed"), 0.45)

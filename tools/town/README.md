@@ -52,8 +52,9 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 ## What a look can say
 
 Sides are `front`, `right`, `back` and `left`, as one sees the building from the street. `at` is a share of the whole side, 0 at
-its left end seen from outside. Every key is optional; a look that rests on no photograph has `"unverified": true`, any other
-names its source in `src`. The kit marks as UNVERIFIED what the look does not say.
+its left end seen from outside. The front doors are the `door`s of the front's first floor: the posts of a porch stand beside them, the steps lie before them
+(`tests/py/test_town_doors.py`). Every key is optional; a look that rests on no photograph has `"unverified": true`, any other
+names its source in `src`, and `"unverified": ["trim", "door"]` names those of its keys that the source does not give. The kit marks as UNVERIFIED what the look does not say.
 
 | Key | What it says |
 |---|---|
@@ -66,8 +67,9 @@ names its source in `src`. The kit marks as UNVERIFIED what the look does not sa
 | `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall}` |
 | `dormers` | `{side, at, wide, high, back, roof: gable or shed, windows}`, or rows as in the plan. They take the place of the scan's |
 | `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color}` |
-| `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first |
-| `shops` | `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
+| `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
+| `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
+| `shops` | On flat and on sloping roofs. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
 | `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline |
 
 ## One square

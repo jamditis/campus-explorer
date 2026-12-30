@@ -298,6 +298,8 @@ def buildings(m, p, table, road, route):
     for b in rows:
         look = looks.of(b, table.get(b["id"]))
         b["look"] = look
+        whole, *more = b["body"]  # a strip up to 2 m wide is a neighbour's edge in the scan
+        b["body"] = [whole, *(q for q in more if not Polygon(q[0]).buffer(-1).is_empty)]
         for body in b["body"]:
             if body[1] is None or look.get("top"):
                 body[1] = b["low"] + (look.get("top") or 7.0)
@@ -410,9 +412,15 @@ def block(m, p, b, known, look, near, road, detail):
         shape = Polygon(ring)
         c = shape.representative_point()
         low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-        plant = low is not None and is_plant(top - low, shape, done[0][0])
+        plant = low is not None and known.get("plant", is_plant(top - low, shape, done[0][0]))
         r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
-        with m.inferred(lambda mat, plant=plant: plant or bool(known.get("unverified"))):
+        names = {"wall": "wall", "walls": "wall", "windows": "window", "trim": "trim"}
+        guess = tuple(names[k] for k in looks.unsure(known, ()) if k in names)
+        with m.inferred(
+            lambda mat, plant=plant, guess=guess: plant
+            or known.get("unverified") is True
+            or (mat[1].startswith(guess))
+        ):
             own = {"cornices": [], "parapet": 0.05, "windows": {k: {"+": []} for k in sides.ORDER}}
             body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
                                 looks.PLANT_MATS if plant else mats, front,
