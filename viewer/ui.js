@@ -345,7 +345,7 @@ export function createUI(app) {
   };
   app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
   box.onkeydown = e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderResults(); } e.preventDefault(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = e.key === 'ArrowDown' ? (cursor + 1) % results.length : (cursor > 0 ? cursor : results.length) - 1; renderResults(); } e.preventDefault(); }
     else if (e.key === 'Enter') { choose(cursor, e.shiftKey); e.preventDefault(); }
     else if (e.key === 'Escape') { box.value = ''; closeResults(); box.blur(); }
   };

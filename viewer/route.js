@@ -65,10 +65,10 @@ export function createRoute(app) {
     }));
   }
   input.oninput = offer;
-  // the arrows step through the list and back to the box; Enter in the box takes the first
+  // the arrows step through the list and back to the box; Enter in the box takes the first (not one of the near names: they are guesses)
   pick.onkeydown = e => {
     if (e.key === 'Escape') { showPick(false); open.focus(); return; }
-    if (e.key === 'Enter' && e.target === input) { list.querySelector('button')?.click(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && e.target === input) { if (!list.querySelector('.route-none')) list.querySelector('button')?.click(); e.preventDefault(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.stopPropagation(); // the arrows walk too (viewer/input.js), also with a button in focus
     const all = [input, ...list.querySelectorAll('button')], i = all.indexOf(document.activeElement);
