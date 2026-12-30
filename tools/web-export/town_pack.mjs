@@ -13,12 +13,12 @@ const [raw, out, about] = process.argv.slice(2);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
 
-/** Writes `to`, and gives its size and hash, the place that the raw file carries, and the middle of its ground. */
+/** Writes `to` (all its meshes on one grid of a few millimetres, so that two that meet leave no gap), and gives its size and hash, the place that the raw file carries, and the middle of its ground. */
 async function pack(from, to) {
   const doc = await io.read(from), scene = doc.getRoot().listScenes()[0], { place, ...extras } = scene.getExtras(); // the place is for the json
   scene.setExtras(extras);
   const { min, max } = getBounds(scene);
-  await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 14, quantizeNormal: 8 }));
+  await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizationVolume: 'scene', quantizeNormal: 8 }));
   await io.write(to, doc);
   const bytes = readFileSync(to);
   console.log(`${to}: ${bytes.length} bytes, ${doc.getRoot().listMeshes().length} meshes`);

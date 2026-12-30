@@ -1,4 +1,4 @@
-"""The halls round the lawn of Bloomfield's campus and its gymnasium (quad.py, gymnasium.py)."""
+"""Bloomfield's campus: halls round the lawn and gymnasium (quad.py, halls.py, gymnasium.py)."""
 
 import importlib.util
 import json
@@ -12,6 +12,7 @@ TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield"), str(Path(__file__).parent)]
     import gymnasium
+    import halls
     import mesh
     import quad
     from shapely.geometry import Point, Polygon
@@ -19,7 +20,7 @@ if HAS_LIBS:
 
     # hall: (build, places and heights in the 2023 scan, heights of the level rays)
     HALLS = {
-        quad.CLEE: (quad.build_clee, [
+        quad.CLEE: (halls.build_clee, [
             (132.2, -143.2, 50.88), (138.0, -141.2, 51.88), (146.0, -154.0, 52.07),
             (152.5, -150.0, 50.32), (149.8, -149.1, 51.76), (148.0, -158.6, 39.27),
         ], (41.5, 45.5, 48.0, 49.7)),
@@ -29,7 +30,7 @@ if HAS_LIBS:
             (128.2, -170.9, 41.15), (131.5, -170.9, 41.93), (127.2, -170.0, 40.66),
             (146.0, -190.4, 38.95),
         ], (42.5, 45.5, 47.5)),
-        quad.SCHWEITZER: (quad.build_schweitzer, [
+        quad.SCHWEITZER: (halls.build_schweitzer, [
             (135.0, -217.9, 52.3), (149.0, -206.0, 52.19), (153.8, -210.0, 50.74),
             (113.0, -223.0, 49.12), (120.0, -238.0, 49.12), (121.0, -215.0, 50.72),
             (123.6, -222.8, 52.33), (108.5, -224.0, 45.35),
