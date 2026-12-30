@@ -975,16 +975,16 @@ def roof_plant(s):
     for x, y, a, b, z, h in ((-8.0, 91.5, 1.0, 1.7, 7.5, 1.6), (4.0, 92.0, 1.6, 1.0, 7.5, 1.7),
                              (12.0, 91.0, 1.6, 1.1, 7.5, 1.7), (20.0, 86.0, 1.2, 1.8, 7.5, 1.6),
                              (14.4, 71.0, 1.5, 1.0, 4.6, 1.8)):  # fmt: skip
-        m.box(s.xy(x, y), s.u, (a, b), low + z, low + z + h, grey)
+        m.box(s.xy(x, y), s.u, (a, b), low + z - 1.4, low + z + h, grey)  # down to the roof
     for x, y in ((-2.0, 86.5), (31.0, 72.0)):  # six fans each
         z = low + (7.5 if y > 80 else 4.6)
-        m.box(s.xy(x, y), s.u, (2.0, 1.3), z, z + 1.0, pale)
+        m.box(s.xy(x, y), s.u, (2.0, 1.3), z - 1.4, z + 1.0, pale)
         for i in (-1.3, 0, 1.3):
             for j in (-0.6, 0.6):
                 turned(m, s.xy(x + i, y + j), [(0.45, z + 1.0), (0.45, z + 1.14), (0.0, z + 1.14)],
                        s.mats["iron"], 10)  # fmt: skip
     for x, y in ((14.0, 17.0), (17.0, 26.0)):
-        m.box(s.xy(x, y), s.u, (0.7, 1.4), low + 15.0, low + 15.7, pale)
+        m.box(s.xy(x, y), s.u, (0.7, 1.4), low + 13.6, low + 15.7, pale)
 
 
 # the ground before the school, from the 2020 aerial

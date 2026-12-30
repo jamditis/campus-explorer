@@ -92,7 +92,9 @@ BODIES = {
     "court": (COURT, 16.4),
     "north": (NORTH, 17.5),
     "south": (SOUTH, 19.8),
-    "gym": ([(-24.46, 231.27), (17.92, 226.42), (22.0, 262.6), (-20.6, 267.5)], 21.0),
+    "gym": ([(-24.46, 231.27), (17.92, 226.42), (22.0, 262.6), (-11.6, 266.46), (-15.0, 234.6),
+             (-24.1, 235.6)], 21.0),
+    "gymstrip": ([(-24.1, 235.6), (-15.0, 234.6), (-11.6, 266.46), (-20.6, 267.5)], 17.3),
     "gymwest": ([(-20.6, 267.5), (1.3, 265.0), (3.0, 280.9), (-18.4, 283.9)], 16.8),
     "halls": ([(-52.36, 243.3), (-52.75, 237.03), (-24.79, 234.1), (-18.43,
     283.93), (3.0, 281.0),
@@ -110,7 +112,7 @@ BODIES = {
     "glassnorth": (GLASSNORTH, 17.9),
 }  # fmt: skip
 
-GUESSED = ("court", "gymwest")  # what nobody saw from the street
+GUESSED = ("court", "gymwest", "gymstrip")  # what nobody saw from the street
 
 
 def one_each(ring, name, front, low, high):
@@ -256,7 +258,11 @@ def dress(m, p, low, mats):
     o = [(-14.2, 317.3), (3.4, 315.4), (6.6, 343.6), (-11.0, 345.5)]
     u = ((o[2][0] - o[1][0]) / 28.4, (o[2][1] - o[1][1]) / 28.4)
     c0, c1 = (((o[i][0] + o[j][0]) / 2, (o[i][1] + o[j][1]) / 2) for i, j in ((0, 1), (2, 3)))
-    z0, z1 = low + 17.0, low + 23.2
+    z0, z1 = low + 22.7, low + 26.7  # as the scan has it, on a low storey over the flat roof
+    m.poly([(*k, low + 19.5) for k in FRONT], mats["flat"])
+    c = (sum(k[0] for k in o) / 4, sum(k[1] for k in o) / 4)
+    m.box(c, u, (13.8, 8.5), low + 19.4, z0 + 0.1, mats["wall"], top=False)
+    m.box(c, u, (14.2, 8.85), z0 - 0.12, z0, mats["trim"], bottom=True)
     e, g = (
         (c0[0] + u[0] * 8.5, c0[1] + u[1] * 8.5, z1),
         (c1[0] - u[0] * 8.5, c1[1] - u[1] * 8.5, z1),
@@ -455,7 +461,7 @@ def parkavenue(m, p, low):
         glazed(w, s - 0.6, s + 0.6, z + 0.5, low + 10.9, 1, 8, pale=(2, 5))
     for s in (7.1, 14.5, 23.6):
         doors(w, s, z, 1, 2.2, "door", False)
-        w.slab(s - 0.8, s + 0.8, z + 2.5, z + 2.6, 1.0, "alu")
+        w.slab(s - 0.8, s + 0.8, z + 2.5, z + 2.6, 1.0, "alu", back=-0.6)
     for s0, s1 in ((10.8, 13.4), (15.6, 18.6)):  # beds with stakes
         ring = [w.at(s, 0, o)[:2] for s, o in ((s0, 0.5), (s1, 0.5), (s1, 1.7), (s0, 1.7))]
         garden.bed(m, ring, p.z, 0.04)
@@ -702,13 +708,13 @@ def plant(m, low):
         (-6.4, 278.0, 1.3, 2.6, 16.6, 2.6, pale), (-13.4, 275.6, 4.2, 1.4, 16.6, 2.4, grey),
         (-14.0, 271.0, 4.2, 1.4, 16.6, 2.4, grey), (-4.4, 269.2, 1.2, 2.4, 16.6, 2.6, pale),
         (-1.8, 273.6, 1.3, 1.5, 16.6, 2.6, pale), (-21.6, 246.6, 1.5, 0.8, 16.6, 1.2, grey),
-        (-14.6, 244.0, 1.6, 1.0, 16.6, 1.6, grey), (-43.0, 290.0, 1.0, 2.6, 12.1, 2.0, grey),
+        (-13.4, 240.0, 1.4, 1.0, 21.0, 1.4, grey), (-43.0, 290.0, 1.0, 2.6, 12.1, 2.0, grey),
         (-38.4, 288.6, 1.2, 1.4, 12.1, 1.8, grey), (-36.0, 254.0, 1.6, 1.8, 11.5, 1.8, grey),
-        (-23.2, 353.2, 2.3, 1.5, 19.3, 2.0, pale), (-25.0, 314.0, 2.0, 1.5, 20.4, 2.2, pale),
-        (-19.4, 313.4, 2.8, 1.4, 20.4, 2.2, pale), (-10.4, 310.4, 1.1, 2.8, 20.2, 2.4, pale),
-        (-5.6, 310.6, 2.4, 3.2, 20.2, 3.2, pale), (-43.6, 324.6, 4.6, 2.4, 20.3, 3.4, pale),
+        (-23.2, 353.2, 2.3, 1.5, 19.3, 2.0, pale), (-25.0, 310.6, 2.0, 1.5, 20.4, 3.2, pale),
+        (-18.4, 309.6, 2.4, 1.4, 20.4, 3.6, pale), (-9.4, 306.2, 1.5, 1.9, 19.6, 3.2, pale),
+        (-4.6, 307.0, 1.4, 2.4, 19.6, 4.1, pale), (-43.6, 324.6, 4.6, 2.4, 20.3, 3.4, pale),
     ):  # fmt: skip
-        m.box((x, y), u, (a, b), low + z - 0.3, low + z + high, mat)
+        m.box((x, y), u, (a, b), low + z - 1.4, low + z + high, mat)  # the roof lies lower
         if mat is pale:
             for k in (-0.5, 0.5):
                 c = (x + u[0] * a * k, y + u[1] * a * k)
@@ -720,7 +726,7 @@ def plant(m, low):
              (a[0] + 0.18, a[1] + 1.9, low + 14.2)]  # fmt: skip
         m.poly(q, DRESS["glass"])
     for y in (322.0, 331.0, 335.6):  # vents on the red roof
-        m.box((-8.6, y), u, (0.6, 0.7), low + 20.0, low + 24.6, grey)
+        m.box((-8.6, y), u, (0.6, 0.7), low + 22.4, low + 26.2, grey)
 
 
 def build(m, p):
@@ -748,6 +754,7 @@ def build(m, p):
             mats = looks.of(row, known)["mats"] | {
                 "ink": ("concrete", "trim_b9ad98", "#b9ad98"), "cream": CREAM,
                 "stair": looks.paint("#b8b0a0"),
+                "flat": looks.paint("#cfcdc6"),
                 "tiles": ("rooftile", "roof_b0603f", "#b0603f")}  # fmt: skip
             joints(m, low, known, mats | {"joint": looks.paint(known["joints"]["color"])})
             dress(m, p, low, mats)
