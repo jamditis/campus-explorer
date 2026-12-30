@@ -1,6 +1,6 @@
 # Campus explorer
 
-Open 3D models of New Jersey college campuses, built in Blender from free public data, with a browser viewer you can orbit, fly and walk through. Montclair State University is the first campus.
+Explore open 3D models of New Jersey college campuses in your browser: orbit, fly or walk. We build them in Blender from free public data. Montclair State University is the first campus.
 
 **Live viewer:** https://redhawk.world/
 
