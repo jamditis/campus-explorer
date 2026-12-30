@@ -340,11 +340,73 @@ def hall(m, p, b, known, road, detail):
             sides.flat_window(w, s, h.low + 7.5, 1.1, 2.4, known, "arch")
 
 
+def extras(m, key, low):
+    """What photographs of 2018-19 show beside the looks: the orange canopy at the corner of
+    786603395, the round tile on 786603404, the small hipped roof behind 786603394."""
+    if key == "786603395":
+        w = Wall(
+            m,
+            (-4.29, -359.65),
+            (5.75, -377.96),
+            {"tile": ("rooftile", "roof_cf7a45", "#cf7a45"), "dark": looks.paint("#27304a")},
+        )
+        a, b, z0, z1, o = w.len - 3.2, w.len + 1.0, low + 3.05, low + 4.35, 1.5
+        put, at = m.poly, w.at
+        put([at(a, z0, o), at(b, z0, o), at(b - 1.3, z1, 0.15), at(a + 1.0, z1, 0.15)],
+            w.mats["tile"])  # fmt: skip
+        put([at(a, z0, 0), at(a, z0, o), at(a + 1.0, z1, 0.15), at(a + 1.0, z1, 0)],
+            w.mats["tile"])  # fmt: skip
+        put([at(b, z0, o), at(b, z0, -2.6), at(b - 1.3, z1, -2.6), at(b - 1.3, z1, 0.15)],
+            w.mats["tile"])  # fmt: skip
+        w.slab(a, b, z0 - 0.35, z0, o, "dark", back=-0.05)
+    if key == "786603404":
+        ring = FLATS[key][0][0]
+        w = Wall(m, ring[-1], ring[0], {"red": looks.paint("#8a3b33")})
+        spot = [(w.len / 2 + 0.42 * math.cos(math.tau * k / 12),
+                 low + 6.35 + 0.42 * math.sin(math.tau * k / 12)) for k in range(12)]  # fmt: skip
+        m.poly([w.at(*q, 0.05) for q in spot], w.mats["red"])
+    if key == "786603394":
+        roof = ("shingle", "roof_4b4a48", "#4b4a48")
+        (ax, ay), (bx, by) = (4.3, -354.5), (5.4, -347.0)
+        ux, uy = 0.99, -0.145
+        base = [(ax, ay), (ax - 6 * ux, ay - 6 * uy), (bx - 6 * ux, by - 6 * uy), (bx, by)]
+        cx, cy = (sum(q[k] for q in base) / 4 for k in (0, 1))
+        ring = list(orient(Polygon(base)).exterior.coords)[:-1]
+        top = [(cx + (x - cx) * 0.3, cy + (y - cy) * 0.3, low + 9.7) for x, y in ring]
+        for k in range(4):
+            j = (k + 1) % 4
+            m.poly([(*ring[k], low + 7.9), (*ring[j], low + 7.9), top[j], top[k]], roof)
+        m.poly(top, roof)
+
+
+def roof_sign(m, b):
+    """The board on steel legs on the roof of 786603406, across the avenue, without its words
+    (photographs of July 2018 and March 2019). UNVERIFIED: its size."""
+    ring, top = b["body"][0]
+    x, y = min(ring, key=lambda q: q[0] * 0.887 + q[1] * 0.462)[:2]  # the corner by the avenue
+    c = Polygon(ring).centroid
+    d = math.dist((x, y), (c.x, c.y))
+    u = ((c.x - x) / d, (c.y - y) / d)
+    a, e = ((x + u[0] * t, y + u[1] * t) for t in (1.2, 7.2))
+    w = Wall(m, a, e, {"board": looks.paint("#dfe3d6", "metal"), "edge": looks.paint("#3f6b58"),
+                       "iron": looks.paint("#2b2c2e", "metal")})  # fmt: skip
+    n = w.len
+    for s in (0.4, n / 2, n - 0.4):
+        w.slab(s - 0.06, s + 0.06, top - 0.8, top + 1.0, 0.06, "iron", back=-0.06)
+    w.slab(0, n, top + 0.9, top + 2.9, 0.15, "edge", back=-0.15)
+    r = Wall(m, e, a, w.mats)
+    for q in (w, r):
+        q.flat(0.1, n - 0.1, top + 1.0, top + 2.8, "board", 0.17)
+
+
 def build(m, p):
     table, road = json.loads(FILE.read_text()), p.shape("road")
     rows = {b["id"]: b for b in p.d["buildings"]}
     solid = [(Polygon(b["body"][0][0]).buffer(0), b["body"][0][1], k) for k, b in rows.items()]
     route = LineString(p.own.ROUTE)
+    if "786603406" in rows:
+        with m.inferred():
+            roof_sign(m, rows["786603406"])
     for key in IDS:
         b = rows.get(key)
         if not b:
@@ -380,7 +442,10 @@ def build(m, p):
         for n, (ring, top, more) in enumerate(bodies):
             beside = [(Polygon(r), b["low"] + t) for k, (r, t, _) in enumerate(bodies) if k != n]
             flat(m, p, b, ring, top, known | more, near + beside, road, detail)
-        if key == "786603404":  # its cornice ends at the party wall, under the neighbour's
+        extras(m, key, b["low"])
+        if (
+            key == "786603404" and known["cornices"][0]["kind"] != "cap"
+        ):  # its cornice ends at the party wall, under the neighbour's
             q = known["cornices"][0]
             (ax, ay), (bx, by) = FLATS[key][0][0][-1], FLATS[key][0][0][0]
             far = ((ax - bx) ** 2 + (ay - by) ** 2) ** 0.5

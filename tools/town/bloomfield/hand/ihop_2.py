@@ -25,7 +25,7 @@ def build(m, p):
         (x0, x1), at = GABLE, 3.95
         home.face([(x1, at, 8.0), (x0, at, 8.0), (x0, at, 8.39), ((x0 + x1) / 2, at, 9.74),
                    (x1, at, 8.39)], "wall")  # fmt: skip
-        mats = {"sign": looks.paint("#3f4f86", "metal"), "ink": looks.paint("#eceae4", "metal")}
+        mats = {"sign": looks.paint("#3a55a8", "metal"), "ink": looks.paint("#eceae4", "metal")}
         a, c = ((x + ux * t, y + uy * t) for t in GABLE)
         w = facade.Wall(m, a, c, mats)
         w.slab(0.6, w.len - 0.6, z, z + 1.5, 0.05, "sign", back=-0.6)
