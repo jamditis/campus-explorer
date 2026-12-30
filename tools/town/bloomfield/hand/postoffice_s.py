@@ -1,7 +1,8 @@
 """The post office of 1936 in Glen Ridge: the frieze with its letters, the arched doorway, the
-cupola and the paving before the door, measured on a photograph (Glen_Ridge_PO_jeh.JPG on Wikimedia
-Commons). The cornice and the frieze cross the gables too (the National Register). The house itself
-is the one of its look (looks/-4_2.json)."""
+cupola, the ramp and the paving before the door, measured on a photograph (Glen_Ridge_PO_jeh.JPG on
+Wikimedia Commons). The cornice and the frieze cross the gables too (the National Register). The
+house itself is the one of its look (looks/-4_2.json). UNVERIFIED: the windows and doors of the
+other sides, which no photograph shows."""
 
 import json
 import math
@@ -11,6 +12,7 @@ import houses
 import letters
 import looks
 import sides
+import towngreen
 from facade import Wall
 from forms import ring, turned
 from shapely.geometry import Polygon
@@ -22,7 +24,14 @@ GREEN = looks.paint("#34453e")
 LOUVRE = looks.paint("#5b7a74")
 SLAT = looks.paint("#38504b")
 ARCH = looks.material("brick", "#8a5444")
+PIPE = looks.paint("#33302e", "metal")
+POLE = (-599.4, 368.7)  # the flagpole on the lawn, from the 2020 aerial
 INK = looks.paint("#2c2d2e", "metal")
+LAMP = ("glass", "window_lamp", "#d9d3bd")
+UNSEEN = ("left", "right", "back")
+OPENINGS = ("trim", "window", "door", "garage")
+RAMP = (4.5, 6.0, 7.2)  # its first leg, from and to along the front; how far before the wall
+WORDS = (("UNITED", -2.32), ("STATES", -0.61), ("POST", 0.87), ("OFFICE", 2.32))
 PLAN = json.loads((Path(__file__).parents[1] / "plan.json").read_text())["buildings"]
 ROW = next(b for b in PLAN if b["id"] == ID)
 
@@ -36,8 +45,8 @@ def area(x0, x1, y0, y1):
 
 
 def plaza():
-    """The pale paving from the sidewalk to the steps."""
-    return area(-9.0, 0.3, 7.3, 14.3)
+    """The pale paving from the sidewalk to the steps, and the sidewalk at the foot of the ramp."""
+    return area(-9.0, 0.3, 7.3, 14.3).union(area(-9.0, -6.7, 14.2, 21.5))
 
 
 def green():
@@ -58,18 +67,19 @@ def lights(w, a, b, c, d, cols, rows, out, wide=0.03):
 
 def windows(h, w):
     """The wide white frames flush with the brick, the small panes, a stone lintel and sill."""
+    (lo, hi), first = h.extent["w"], h.line(h.parts[0], "w")[0]
     for at, kind, more in h.look["windows"]["front"]["1"]:
         if kind != "tall":
             continue
-        s, c = w.len * at, h.low + h.base + more["sill"]
+        s, c = lo + (hi - lo) * at - first, h.low + h.base + more["sill"]
         a, b, d, k = s - more["w"] / 2, s + more["w"] / 2, c + more["h"], 0.13
         for r in (
-            (a - k, a, c - k, d + k),
-            (b, b + k, c - k, d + k),
-            (a, b, d, d + k),
-            (a, b, c - k, c),
-        ):
-            w.slab(*r, 0.05, "trim", back=-0.12)
+            (a - k, a + 0.02, c - k, d + k),
+            (b - 0.02, b + k, c - k, d + k),
+            (a, b, d - 0.02, d + k),
+            (a, b, c - k, c + 0.02),
+        ):  # white back to the glass, over the brick of the opening
+            w.slab(*r, 0.05, "trim", back=-0.165)
         lights(w, a, b, c, d, 4, 6, -0.12)
         w.slab(a - 0.28, b + 0.28, d + k, d + k + 0.2, 0.06, "sill")
         w.slab(a - 0.18, b + 0.18, c - k - 0.12, c - k, 0.09, "sill")
@@ -140,7 +150,96 @@ def doorway(h, w):
     for piece in HEAD:
         w.m.poly([w.at(s + x, foot + 0.03 + y, 0.075) for x, y in piece], GREEN)
     for t in (s - 1.95, s + 1.95):  # lanterns
-        w.slab(t - 0.1, t + 0.1, z + 1.95, z + 2.45, 0.24, "iron")
+        lantern(w, t, z + 2.12)
+
+
+def lantern(w, s, z):
+    """A black carriage lantern: glass that widens to a peaked top, on a bracket from the wall."""
+    c, iron, turn = w.at(s, 0, 0.2)[:2], w.mats["iron"], math.atan2(w.u[1], w.u[0]) + math.pi / 4
+    turned(w.m, c, [(0.0, z - 0.2), (0.035, z - 0.12), (0.05, z - 0.03), (0.1, z)], iron, 4, turn)
+    turned(w.m, c, [(0.09, z), (0.155, z + 0.34)], LAMP, 4, turn)
+    cap = [(0.2, 0.34), (0.1, 0.46), (0.045, 0.5), (0.04, 0.56), (0, 0.6)]
+    turned(w.m, c, [(r, z + up) for r, up in cap], iron, 4, turn)
+    for k in range(4):  # the bars at its corners
+        q = turn + math.pi / 2 * k
+        a, b = ((c[0] + r * math.cos(q), c[1] + r * math.sin(q), h) for r, h in
+                ((0.094, z), (0.16, z + 0.34)))  # fmt: skip
+        e = (-math.sin(q) * 0.012, math.cos(q) * 0.012)
+        bar = [(a[0] - e[0], a[1] - e[1], a[2]), (a[0] + e[0], a[1] + e[1], a[2]),
+               (b[0] + e[0], b[1] + e[1], b[2]), (b[0] - e[0], b[1] - e[1], b[2])]  # fmt: skip
+        w.m.poly(bar, iron)
+        w.m.poly(bar[::-1], iron)
+    w.slab(s - 0.02, s + 0.02, z - 0.16, z - 0.12, 0.2, "iron")
+    w.slab(s - 0.05, s + 0.05, z - 0.3, z + 0.02, 0.03, "iron")
+
+
+def pipes(h, w):
+    """The two black downpipes."""
+    for at in (0.284, 0.752):
+        s = w.len * at
+        w.slab(s - 0.06, s + 0.06, h.low - 0.2, h.low + h.parts[0].low - 0.15, 0.14, "pipe")
+
+
+def rail(w, a, b):
+    """A black rail with its bars from a to b, (s, out, z) at its foot."""
+    for up, thick in ((0.1, 0.03), (0.72, 0.03), (0.88, 0.05)):
+        line = [w.at(a[0], a[2] + up, a[1]), w.at(b[0], b[2] + up, b[1]),
+                w.at(b[0], b[2] + up + thick, b[1]),
+                w.at(a[0], a[2] + up + thick, a[1])]  # fmt: skip
+        w.m.poly(line, PIPE)
+        w.m.poly(line[::-1], PIPE)
+    long = math.dist(a, b)
+    n = max(1, round(long / 0.15))
+    posts = {round(n * k / max(1, round(long / 1.6))) for k in range(max(1, round(long / 1.6)) + 1)}
+    for k in range(n + 1):
+        s, out, z = (p + (q - p) * k / n for p, q in zip(a, b, strict=True))
+        thick = 0.03 if k in posts else 0.009
+        high = 0.98 if k in posts else 0.9
+        w.m.box(w.at(s, 0, out)[:2], w.u, (thick, thick), z - 0.05, z + high, PIPE)
+
+
+def ramp(h, w, p):
+    """The ramp: from the sidewalk straight to the building between two black rails, a turn at the
+    wall between the window and the downpipe, and along the wall to the landing at the door."""
+    a, b, far = RAMP
+    near, turn, end = 0.25, 1.75, w.len * 0.52 - 1.6
+    foot = p.z(*w.at((a + b) / 2, 0, far)[:2]) + 0.03
+    top = h.low + h.base - 0.02
+    mid = foot + (top - foot) * (far - turn) / (far - turn + end - b)
+    at, floor = w.at, h.mats["floor"]
+
+    def slope(q):
+        """A piece of the path, (s, out, z) anticlockwise from above, with its sides."""
+        h.m.poly([at(s, z, o) for s, o, z in q], floor)
+        for (s, o, z), (t, r, y) in zip(q, [*q[1:], q[0]], strict=True):
+            h.m.poly([at(s, foot - 0.5, o), at(t, foot - 0.5, r), at(t, y, r), at(s, z, o)], floor)
+
+    slope([(a, far, foot), (b, far, foot), (b, turn, mid), (a, turn, mid)])
+    slope([(a, turn, mid), (b, turn, mid), (b, near, mid), (a, near, mid)])
+    slope([(b, turn, mid), (end, turn, top), (end, near, top), (b, near, mid)])
+    rail(w, (a + 0.05, far - 0.1, foot), (a + 0.05, near, mid))
+    rail(w, (b - 0.05, far - 0.1, foot), (b - 0.05, turn, mid))
+    rail(w, (b - 0.05, turn - 0.05, mid), (end, turn - 0.05, top))
+    rail(w, (a + 0.05, near, mid), (b, near, mid))
+
+
+def steps(h, w, p):
+    """The steps as wide as the landing, a black rail at each end and the low stone block to the
+    right of them."""
+    c, half, out, z = w.len * 0.52, 1.6, 1.3, h.low + h.base
+    drop = z - p.z(*w.at(c, 0, out + 0.9)[:2])
+    n = max(1, math.ceil(drop / 0.17) - 1)
+    for k in range(n):
+        o = out + 0.3 * k + 0.15
+        top = z - drop * (k + 1) / (n + 1) + 0.006
+        w.m.box(w.at(c, 0, o)[:2], w.u, (half, 0.15), z - drop - 0.2, top, h.mats["floor"])
+    for s in (c - half + 0.06, c + half - 0.06):
+        if s > c:  # the other end of the landing opens to the ramp
+            rail(w, (s, 0.45, z), (s, out, z))
+        rail(w, (s, out, z), (s, out + 0.3 * n, z - drop))
+    w.slab(
+        c + half + 0.05, c + half + 1.0, z - drop - 0.3, z - drop + 0.42, 1.55, "base", back=0.55
+    )
 
 
 def vane(m, c, along, z):
@@ -229,17 +328,34 @@ def build(m, p):
     bare = [[at, kind, more | {"panes": [1, 1, 1, 1]}] for at, kind, more in rows["front"]["1"]]
     b = b | {"says": b["says"] | {"windows": rows | {"front": {"1": bare}}}}
     h = houses.House(m, b, looks.home_mats(b, known), p.z)
+    wall = h.wall
+
+    def side(part, s, *more):  # which openings no source shows
+        some = h.name_of(s) in UNSEEN
+        with m.inferred(lambda mat: some and mat[1].startswith(OPENINGS)):
+            wall(part, s, *more)
+
+    h.wall = side
     with m.inferred(looks.guessed(b, known).__contains__):
         h.build(2)
     front = h.parts[0].side("w")
-    w = Wall(m, h.xy(*front[0]), h.xy(*front[1]), h.mats | {"ink": INK})
+    w = Wall(m, h.xy(*front[0]), h.xy(*front[1]), h.mats | {"ink": INK, "pipe": PIPE})
     z = h.low + h.parts[0].low
     w.slab(-0.05, w.len + 0.05, z - 0.95, z - 0.2, 0.07, "trim")
-    letters.write(w, "UNITED STATES POST OFFICE", 0.24, w.len * 0.52, z - 0.75, "ink", 0.09)
+    for word, at in WORDS:  # small, thin and wide apart
+        for k, letter in enumerate(word):
+            s = w.len * 0.52 + at + 0.205 * (k - (len(word) - 1) / 2)
+            letters.write(
+                w, letter, 0.17, s, z - 0.68, "ink", 0.09, bold=False, face="DejaVu Serif"
+            )
     pediment(h, "s")
     pediment(h, "n")
     windows(h, w)
     doorway(h, w)
+    pipes(h, w)
+    ramp(h, w, p)
+    steps(h, w, p)
+    towngreen.flagpole(m, p, POLE, 9.6, 0.5)
     cupola(h)
     if h.doorway:
         p.homes.append((ID, *h.doorway))

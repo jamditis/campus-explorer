@@ -956,18 +956,21 @@
    "seen in the street, October 2026"
   ],
   "unverified": [
-   "trim",
    "door",
+   "porches",
+   "shutters",
+   "trim",
    "windows"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#ebe8df"
+   "#ecebe6"
   ],
   "trim": "#f0eee7",
   "roof": "#707278",
   "door": "#3b2d24",
+  "shutters": "#3d4a44",
   "base": [
    "block",
    "#9f9a90"
@@ -977,26 +980,6 @@
    2,
    1,
    1
-  ],
-  "parts": [
-   [
-    3.46,
-    14.96,
-    0.82,
-    10.52,
-    "ridge_y",
-    5.9,
-    0.9
-   ],
-   [
-    -0.04,
-    3.46,
-    1.67,
-    9.67,
-    "flat",
-    5.6,
-    0
-   ]
   ],
   "dormers": [
    {
@@ -1018,7 +1001,6 @@
     "windows": 3
    }
   ],
-  "chimneys": [],
   "windows": {
    "front": {
     "1": [
@@ -1085,7 +1067,28 @@
     "roof": "shed",
     "posts": "box"
    }
-  ]
+  ],
+  "parts": [
+   [
+    3.46,
+    14.96,
+    0.82,
+    10.52,
+    "ridge_y",
+    5.9,
+    0.9
+   ],
+   [
+    -0.04,
+    3.46,
+    1.67,
+    9.67,
+    "flat",
+    5.6,
+    0
+   ]
+  ],
+  "chimneys": []
  },
  "s102_428": {
   "src": [
@@ -3708,21 +3711,20 @@
  },
  "s94_413": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "porches",
    "shutters",
    "trim",
-   "wall",
-   "walls",
    "windows"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#e2ded0"
+   "#ecebe6"
   ],
   "trim": "#f0eee7",
   "door": "#3b2d24",

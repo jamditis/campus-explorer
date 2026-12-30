@@ -1002,14 +1002,8 @@
   "dormers": [],
   "wall": [
    "siding",
-   "#cfd3cb"
+   "#a9b7c2"
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a8b0a2"
-   ]
-  },
   "trim": "#efede4",
   "roof": "#8d7769",
   "door": "#5a2f2a",
@@ -1059,11 +1053,21 @@
   },
   "porches": [
    {
-    "kind": "open",
-    "posts": "turned"
+    "kind": "stoop",
+    "at": 0.31,
+    "hood": true,
+    "roof": "shed"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "base",
+   "door",
+   "dormers",
+   "panes",
+   "roof",
+   "trim",
+   "windows"
+  ],
   "parts": [
    [
     5.43,
@@ -1093,7 +1097,10 @@
     0
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "src": [
+   "seen in the street, view of 2007"
+  ]
  },
  "1202338387": {
   "front": "w",

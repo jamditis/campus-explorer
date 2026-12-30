@@ -1182,7 +1182,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#5d6262",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-509_59": {
   "front": "nw",
@@ -2060,7 +2069,13 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches",
+   "parts"
+  ],
   "parts": [
    [
     0,
@@ -2071,6 +2086,10 @@
     2.35,
     0.4
    ]
+  ],
+  "roof": "#454a51",
+  "src": [
+   "aerial 2020 (roof)"
   ]
  },
  "s-554_117": {
@@ -2633,7 +2652,13 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches",
+   "parts"
+  ],
   "parts": [
    [
     0,
@@ -2645,7 +2670,10 @@
     0.32
    ]
   ],
-  "roof": "#947a66"
+  "roof": "#857665",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-629_140": {
   "front": "sw",
@@ -3196,7 +3224,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#535657",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-572_159": {
   "front": "ne",
@@ -3227,7 +3264,13 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches",
+   "parts"
+  ],
   "parts": [
    [
     1,
@@ -3238,6 +3281,10 @@
     2.45,
     0.48
    ]
+  ],
+  "roof": "#626865",
+  "src": [
+   "aerial 2020 (roof)"
   ]
  },
  "s-537_147": {

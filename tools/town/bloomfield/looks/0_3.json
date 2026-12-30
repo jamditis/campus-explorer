@@ -610,6 +610,78 @@
  },
  "s3_532": {
   "front": "w",
+  "wall": [
+   "siding",
+   "#e8e0c8"
+  ],
+  "trim": "#f1efe8",
+  "roof": "#5f5652",
+  "door": "#5a2a26",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.2,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.68,
+      "triple"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "deep": 2.3,
+    "posts": "square",
+    "roof": "shed",
+    "wide": 8
+   }
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.499,
+    "wide": 2.8,
+    "back": 1.5,
+    "high": 1.2,
+    "roof": "shed",
+    "windows": 2
+   }
+  ],
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "roof",
+   "trim"
+  ],
   "parts": [
    [
     2.04,
@@ -630,88 +702,9 @@
     0.35
    ]
   ],
-  "wall": [
-   "siding",
-   "#e3dcc8"
-  ],
-  "trim": "#f1efe8",
-  "roof": "#5f5652",
-  "door": "#5a2a26",
-  "panes": [
-   3,
-   2,
-   1,
-   1
-  ],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.2104,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.6684,
-      "triple"
-     ]
-    ],
-    "2": [
-     [
-      0.1865,
-      "sash"
-     ],
-     [
-      0.499,
-      "small"
-     ],
-     [
-      0.8139,
-      "sash"
-     ]
-    ]
-   }
-  },
-  "porches": [
-   {
-    "kind": "open",
-    "posts": "square"
-   }
-  ],
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.499,
-    "wide": 2.8,
-    "back": 1.5,
-    "high": 1.2,
-    "roof": "shed",
-    "windows": 2
-   }
-  ],
-  "unverified": [
-   "front",
-   "parts",
-   "wall",
-   "trim",
-   "roof",
-   "door",
-   "panes",
-   "windows",
-   "porches",
-   "dormers"
-  ],
-  "split": [
-   {
-    "to": 0.49,
-    "roof": "#7393bb"
-   },
-   {}
-  ],
+  "shutters": "#6e2428",
   "src": [
-   "listing photograph from the air, about 2024"
+   "seen in the street, October 2026"
   ]
  },
  "s153_544": {
@@ -2958,7 +2951,7 @@
   "front": "w",
   "wall": [
    "siding",
-   "#e3dcc8"
+   "#3b4b68"
   ],
   "trim": "#f1efe8",
   "door": "#5a2a26",
@@ -2972,30 +2965,33 @@
    "front": {
     "1": [
      [
-      0.2536,
+      0.2,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.6808,
-      "pair"
+      0.62,
+      "ribbon",
+      {
+       "w": 4.4
+      }
      ]
     ],
     "2": [
      [
-      0.2759,
+      0.28,
       "sash"
      ],
      [
-      0.703,
+      0.7,
       "sash"
      ]
     ],
     "attic": [
      [
-      0.5006,
+      0.5,
       "pair"
      ]
     ]
@@ -3003,12 +2999,20 @@
   },
   "porches": [
    {
-    "kind": "open",
-    "posts": "square"
+    "kind": "enclosed",
+    "at": 0.5,
+    "deep": 2.2,
+    "roof": "shed",
+    "wide": 8.4
    }
   ],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "trim"
+  ],
   "parts": [
    [
     0.62,
@@ -3037,6 +3041,10 @@
     3.2,
     0.3
    ]
+  ],
+  "frame": "#e6d9ae",
+  "src": [
+   "seen in the street, October 2026"
   ]
  }
 }

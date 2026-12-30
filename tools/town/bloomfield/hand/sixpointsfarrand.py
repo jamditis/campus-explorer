@@ -1,27 +1,35 @@
 """Six Points at Bloomfield Station, 26-34 Farrand Street (2021): four floors of flats round two
 courts on a base of two floors. Outline, courts and heights are the laser scan's (the plan's outline
-is a few metres off). The middle of the Farrand Street side follows the photograph of 2021
-(renj.com), measured on it with a camera fitted to the scan; its ends repeat that rhythm, and the
-sides to the north, to the railway and to Lackawanna Place are in no photograph that says where it
-stands: UNVERIFIED."""
+is a few metres off; its small body at the south-west corner, s-235_-306, is the end of this
+building). The middle of the Farrand Street side follows the photograph of 2021 (renj.com), measured
+on it with a camera fitted to the scan. The south-east end (the corner with its steel trellis, the
+terrace over the drive, the pier, the flats over them, the south side to the stair tower) follows
+the developer's picture from the air (chapartners.com, 2021 to 2023), its places by eye; the south
+side west of that tower a photograph from the street (montclair.edu). The sides to the north and to
+the railway are in no photograph that says where it stands: UNVERIFIED."""
 
+import math
+
+import garden
 import letters
 import looks
 from hand.royal import GLASS, Face, cap, footprint_of, grid, volume
-from shapely.geometry import Polygon
+from shapely.geometry import Point, Polygon
 from shapes import cdt
 
-IDS = {"535108975"}
+IDS = {"535108975", "s-235_-306"}
 LOW = 37.8
 START, U = (-232.9, -188.7), (0.43396, -0.90093)
 FLOORS = [7.8, 11.1, 14.4, 17.65]
 TOP = 21.5
 MATS = {
     "wall": looks.material("siding", "#d5d7d9"),
-    "white": looks.paint("#e2e4e5", "metal"),
-    "slate": looks.paint("#8797a6", "metal"),
-    "deep": looks.paint("#74859a", "metal"),
-    "stone": looks.material("concrete", "#ddd5c4"),
+    "boards": looks.material("siding", "#adadb5"),
+    "white": looks.paint("#d3d3d8", "metal"),
+    "slate": looks.paint("#5a7487", "metal"),
+    "deep": looks.paint("#4c6475", "metal"),
+    "stone": looks.material("limestone", "#efe2c9"),
+    "rough": looks.material("limestone", "#f4f1ea"),
     "pale": looks.paint("#eceded", "metal"),
     "sill": looks.paint("#d9d2c2"),
     "wood": looks.paint("#b5835f"),
@@ -33,6 +41,9 @@ MATS = {
     "yellow": looks.paint("#d9b23a", "metal"),
     "dark": looks.paint("#1e2022"),
     "ink": looks.paint("#34383d", "metal"),
+    "handle": looks.paint("#b9bcbe", "metal"),
+    "step": looks.paint("#a9a79f"),
+    "mulch": garden.MULCH,
     "glass": GLASS,
 }
 ROOF = ("plaster", "roof_dcdcd9", "#dcdcd9")
@@ -69,11 +80,11 @@ def lounge(w):
                 w.win(p, p + 0.95, 1.35, 2.9, 1, 0)
                 w.flat(p, p + 0.95, 0.35, 1.35, "grey", 0.03)
                 w.slab(p - 0.05, p + 1.0, 0.22, 0.35, 0.08, "sill")
-    a = n - 8.2  # the sunshade of steel and boards, on ties
+    a = 0.3  # the sunshade of steel and boards, on ties
     w.slab(a, n - 0.1, 7.75, 7.87, 1.75, "iron", back=1.62)
     w.slab(a, n - 0.1, 7.75, 7.87, 0.1, "iron")
-    for i in range(11):
-        s = a + (n - 0.25 - a) * i / 10
+    for i in range(23):
+        s = a + (n - 0.25 - a) * i / 22
         w.slab(s, s + 0.13, 7.77, 7.87, 1.65, "wood", ends=True)
 
 
@@ -94,7 +105,7 @@ def entrance(m):
             f.flat(a + (b - a) * p + 0.05, a + (b - a) * q - 0.05, 4.4 + 5.9 * y + 0.05,
                    4.4 + 5.9 * z - 0.05, "grey" if k == 1 else "glass", 0.055)  # fmt: skip
     f.slab(0.5, n + 0.1, 3.55, 3.9, 1.8, "iron")
-    letters.write(f, "SIX POINTS", 0.62, 5.6, 3.95, "ink", 1.72)
+    letters.write(f, "SIX POINTS", 0.62, 5.6, 3.95, "frame", 1.72)
     for s, d0 in ((0.0, 4.2), (n, 4.2)):
         p, q = f.at(s, 0)[:2], f.at(s, 0, -d0)[:2]
         r = Face(m, q, p, LOW, MATS) if s == 0 else Face(m, p, q, LOW, MATS)
@@ -195,17 +206,15 @@ def bay(m, w, a, b):
 
 
 def farrand(m):
-    """The flats over Farrand Street, from metre 83 to 7: the photograph shows metre 62 to 12."""
+    """The flats over Farrand Street, from metre 83 to 7: the photographs show metre 83 to
+    12."""
 
     def side(w):
         at = lambda s: 83.0 - s  # noqa: E731
-        with m.inferred():
-            plain(w, at(83), at(77), [(at(79.5), 3)])
-            bay(m, w, at(77), at(69.5))
-            # fmt: skip
-            plain(
-                w, at(69.5), at(62), [(at(67.6), 2), (at(64.4), 3)], frames=[(at(66.4), at(62.4))]
-            )
+        plain(w, at(83), at(77), [(at(79.8), 2)])
+        bay(m, w, at(77), at(69.5))
+        plain(w, at(69.5), at(62), [(at(68.3), 2), (at(64.6), 3)],
+              frames=[(at(66.6), at(62.6))])  # fmt: skip
         plain(w, at(62), at(44.5), [(at(59.5), 3), (at(55.2), 3), (at(51.4), 3), (at(46.6), 3)],
               frames=[(at(61.4), at(57.4)), (at(53.6), at(49.4))])  # fmt: skip
         bay(m, w, at(44.5), at(36.8))
@@ -246,9 +255,290 @@ def court(w):
                 w.balcony(s - 1.3, s + 1.3, z, 1.4, step=0.45)
 
 
-BASE = [(-195.8, -289.2), spot(84.0, -0.6), spot(58.7, -0.4), spot(49.5, 1.9), spot(6.5, 2.4),
-        (-279.7, -216.3), (-265.2, -255.3), (-247.6, -286.4), (-239.5, -303.8), (-234.2, -301.0),
-        (-232.0, -305.4), (-230.2, -304.6), (-229.2, -306.8)]  # fmt: skip
+WEST, CORNER = (-235.48, -309.96), (-195.8, -289.2)  # the south wall of the base, end to end
+BASE = [CORNER, spot(84.0, -0.6), spot(58.7, -0.4), spot(49.5, 1.9), spot(6.5, 2.4),
+        (-279.7, -216.3), (-265.2, -255.3), (-247.6, -286.4), (-240.05, -303.5), (-237.8, -308.2),
+        WEST]  # fmt: skip
+# the flats' south wall: its west end, where it turns, its east end; the east wall's own turn
+SOUTH, EAST = [(-237.41, -307.94), (-222.9, -300.9), (-197.8, -286.6)], (-197.9, -277.5)
+RECESS = 16.2  # from here north the base's east wall is open: a terrace over the drive
+
+
+def beam(m, p, q, z0, z1, thick, mat):
+    """A bar from p to q."""
+    n = math.dist(p, q)
+    m.box(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), ((q[0] - p[0]) / n, (q[1] - p[1]) / n),
+          (n / 2, thick / 2), LOW + z0, LOW + z1, MATS[mat], bottom=True)  # fmt: skip
+
+
+def shuttered(w, s, wide, z0, z1):
+    """An opening without glass: one half dark, upright boards in the other, a grey sheet below."""
+    a, b = s - wide / 2, s + wide / 2
+    w.flat(a - 0.08, b + 0.08, z0 - 0.08, z1 + 0.08, "iron", 0.02)
+    w.flat(a, b, z0, z1, "dark", 0.035)
+    w.flat(a, b, z0, z0 + 0.7, "grey", 0.05)
+    w.slab(a - 0.12, b + 0.12, z0 - 0.22, z0 - 0.08, 0.1, "sill")
+    n = max(2, round(wide * 2.6))
+    for k in range(n):
+        q = s + (b - s) * k / n
+        w.slab(q, q + (b - s) / n * 0.62, z0 + 0.74, z1, 0.12, "wood", back=0.035)
+
+
+def star(w, s, z, high=0.95):
+    """The sign on the corners: three crossed bars, one of them short."""
+    for turn, long in ((90, high), (32, high), (-32, high * 0.8)):
+        c, d = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+        ring = [(c * long * i - d * 0.09 * j, d * long * i + c * 0.09 * j)
+                for i, j in ((-1, -1), (1, -1), (1, 1), (-1, 1))]  # fmt: skip
+        w.m.poly([w.at(s + x, z + y, 0.12) for x, y in ring], w.mats["ink"])
+
+
+def slits(w, rows):
+    """Long thin stones in the rough wall: (place, height, length)."""
+    for k, (s, z, long) in enumerate(rows):
+        w.flat(s, s + long, z, z + 0.16, "sill" if k % 3 else "grey", 0.03)
+
+
+def pier(m, w):
+    """The white pier under a dark slab, left of the lounge: one large window over a small door."""
+    n = w.len
+    f = w.part(0, n, 0.5)
+    f.flat(0, n, -1.2, 9.6, "rough")
+    f.flat(1.4, n - 1.4, 4.75, 7.75, "iron", 0.03)
+    f.win(1.55, n - 1.55, 4.9, 7.6, 4, (0.33, 0.66), frame="iron", out=0.05)
+    f.flat(n * 0.38, n * 0.38 + 1.1, -0.6, 2.2, "iron", 0.03)
+    ring = [f.at(s, 0, o)[:2] for s, o in ((0, 0), (n, 0), (n, -3.0), (0, -3.0))]
+    for i, j in ((1, 2), (3, 0)):
+        v = Face(m, ring[i], ring[j], LOW, MATS)
+        v.flat(0, v.len, -1.2, 9.6, "rough")
+    cap(m, ring, LOW + 9.55, LOW + 10.0, 0.4, MATS["cap"])
+    m.poly([(*q, LOW + 9.95) for q in ring], FLOOR)
+
+
+def east_base(m, w):
+    """Toward the junction: the white corner, three shuttered openings over a trellis, and the
+    terrace over the drive with its frame of steel and wood."""
+    r, n = RECESS, w.len
+    w.flat(0, 4.4, -1.6, 8.9, "rough")
+    w.flat(4.4, r, -1.6, 8.9, "stone")
+    w.slab(0, r, 8.75, 9.0, 0.08, "sill", back=-0.3)
+    for s in (6.8, 10.3, 13.8):
+        shuttered(w, s, 2.1, 4.6, 7.2)
+    for s in (4.9, 8.4, 11.9):
+        w.slab(s, s + 0.14, -0.6, 4.4, 0.4, "iron", back=0.26)
+    for k in range(9):
+        w.slab(4.9, 12.0, 0.5 + 0.44 * k, 0.56 + 0.44 * k, 0.36, "iron", back=0.3)
+    # the drive under it and the parapet before it
+    g = w.part(r, n)
+    g.pierced(-1.2, 5.3, [(1.0, g.len - 1.8, -1.2, 3.3)], "stone", 6.0)
+    slats(g, 0, g.len, 3.75, 4.95)
+    g.slab(0, g.len, 5.3, 5.45, 0.08, "sill", back=-0.3)
+    deep, ways = 2.05, ((0, 0), (g.len, 0), (g.len, -2.05), (0, -2.05))
+    ring = [g.at(s, 0, o)[:2] for s, o in ways]
+    inner = Face(m, g.at(g.len, 0, -0.3)[:2], g.at(0, 0, -0.3)[:2], LOW, MATS)
+    inner.flat(0, inner.len, 4.1, 5.35, "stone")
+    m.poly([(*q, LOW + 4.1) for q in ring], FLOOR)
+    back = g.part(0, g.len, -deep)
+    back.flat(0, g.len, 4.1, 7.9, "stone")
+    for k in range(12):
+        back.slab(0.2 + 0.26 * k, 0.36 + 0.26 * k, 4.2, 7.3, 0.08, "wood")
+    back.win(4.4, g.len - 0.4, 4.2, 6.9, 4, 0, frame="iron")
+    for p, q in ((ring[3], ring[0]), (ring[1], ring[2])):
+        v = Face(m, q, p, LOW, MATS)
+        v.flat(0, v.len, 4.1, 8.9, "stone")
+    for s in (1.4, 4.6, 7.8):
+        m.box(g.at(s, 0, -0.12)[:2], (1, 0), (0.08, 0.08), LOW + 5.4, LOW + 8.2, MATS["iron"])
+        beam(m, g.at(s, 0, -deep)[:2], g.at(s, 0, 0.7)[:2], 8.2, 8.42, 0.12, "iron")
+    for o in (-1.9, -0.12, 0.7):
+        beam(m, g.at(1.0, 0, o)[:2], g.at(8.2, 0, o)[:2], 8.2, 8.42, 0.12, "iron")
+    for k in range(9):
+        s = 1.8 + 0.7 * k
+        beam(m, g.at(s, 0, -1.85)[:2], g.at(s, 0, 0.65)[:2], 8.24, 8.38, 0.12, "wood")
+
+
+def corner_trellis(m, ground):
+    """The curved steel trellis round the south-east corner: bars on posts, tied to the wall."""
+    x, y = CORNER
+
+    def out(d, t):
+        return x + d * math.cos(math.radians(t)), y + d * math.sin(math.radians(t))
+
+    arc = [out(3.5, -122 + 17 * k) for k in range(11)]
+    for k in (0, 3, 7, 10):
+        z = ground(*arc[k]) - LOW
+        m.box(arc[k], (1, 0), (0.08, 0.08), LOW + z - 0.2, LOW + 7.1, MATS["iron"])
+    for k in range(17):
+        for p, q in zip(arc, arc[1:], strict=False):
+            beam(m, p, q, 1.5 + 0.31 * k, 1.57 + 0.31 * k, 0.05, "iron")
+    for k in (0, 3, 7):
+        beam(m, out(0.5, -31), arc[k], 6.9, 7.1, 0.12, "iron")
+
+
+def steps(m, w, at, ground):
+    """The flight along the south wall up to the door by the stair tower, with a rail on both sides.
+    Returns the height of its upper landing. The numbers of steps are by eye."""
+    foot, high, out = ground(*w.at(at(18.0), 1.0)[:2]) - LOW, 2.52, 1.75
+    n, s, line = 15, at(21.3), [(at(23.7), foot + high), (at(21.3), foot + high)]
+    w.slab(at(23.7), s, -1.4, foot + high, out, "step")
+    for k in range(1, n):
+        long, z = 1.0 if k == 8 else 0.28, foot + high * (n - k) / n
+        w.slab(s, s + long, -1.4, z, out, "step")
+        if k in (8, n - 1):
+            line += [(s, z + (0.17 if k == 8 else 0)), (s + long, z)]
+        s += long
+    for o in (0.12, out - 0.08):
+        for (a, za), (b, zb) in zip(line, line[1:], strict=False):
+            for z in (0.5, 0.95):
+                bar = [w.at(a, za + z, o), w.at(b, zb + z, o),
+                       w.at(b, zb + z + 0.06, o), w.at(a, za + z + 0.06, o)]  # fmt: skip
+                m.poly(bar, MATS["iron"])
+                m.poly(bar[::-1], MATS["iron"])
+        for a, za in line:
+            m.box(w.at(a, 0, o)[:2], (1, 0), (0.03, 0.03), LOW + za - 0.1, LOW + za + 1.0,
+                  MATS["iron"])  # fmt: skip
+    return foot + high
+
+
+def beds(m, south, east, p):
+    """Raised beds with low bushes at the foot of the south wall, round the corner's trellis and
+    under the one beside it; a low stone edge round them. Which plants stand where is a guess."""
+    n = south.len
+
+    def strip(w, a, b, out):
+        return Polygon([w.at(s, 0, o)[:2] for s, o in ((a, -0.3), (b, -0.3), (b, out), (a, out))])
+
+    x, y = CORNER
+    round_ = [(x + 3.9 * math.cos(math.radians(t)), y + 3.9 * math.sin(math.radians(t)))
+              for t in range(-140, 50, 10)]  # fmt: skip
+    ground = strip(south, n - 15.8, n, 2.0) | Polygon([CORNER, *round_]) | strip(east, 0, 12.4, 1.0)
+    ground = ground.difference(Polygon(BASE)).difference(p.shape("road").buffer(0.8))
+    parts = [g for g in getattr(ground, "geoms", [ground]) if g.area > 2]
+    for bed in parts:
+        bed = bed.segmentize(2.0)
+        ring = list(bed.exterior.coords)
+        if not bed.exterior.is_ccw:
+            ring.reverse()
+        for a, b in zip(ring, ring[1:], strict=False):
+            za, zb = p.z(*a), p.z(*b)
+            m.poly([(*a, za - 0.2), (*b, zb - 0.2), (*b, zb + 0.45), (*a, za + 0.45)],
+                   MATS["stone"])  # fmt: skip
+        for t in cdt(bed.difference(bed.buffer(-0.22))):
+            m.poly([(*q, p.z(*q) + 0.45) for q in t], MATS["stone"])
+        for t in cdt(bed.buffer(-0.2)):
+            m.poly([(*q, p.z(*q) + 0.4) for q in t], MATS["mulch"])
+    inner = [g.buffer(-0.45) for g in parts]
+    rows = [(south, n - 15.2 + 1.35 * k, 1.35 - 0.5 * (k % 2)) for k in range(12)]
+    rows += [(east, 1.0 + 1.25 * k, 0.55 + (1.2 if k < 2 else 0)) for k in range(9)]
+    with m.inferred():
+        for k, (w, s, o) in enumerate(rows):
+            q = w.at(s, 0, o)[:2]
+            if any(g.contains(Point(q)) for g in inner):
+                r = 0.3 + 0.07 * (k * 5 % 3)
+                garden.bush(m, q, p.z(*q) + 0.36, r, r * 1.5)
+
+
+def south_base(m, w, ground):
+    """The long rough wall to the south with thin stones in it, narrow shuttered openings, boards on
+    posts before it, and a sign at each end."""
+    n = w.len
+    w.flat(0, n, -1.6, 8.9, "rough")
+    w.slab(0, n, 8.75, 9.0, 0.08, "sill", back=-0.3)
+    at = lambda s: n - s  # noqa: E731
+    for s in (7.0, 12.4, 18.2):
+        shuttered(w, at(s), 1.25, 4.6, 7.2)
+    slits(w, [(at(s), z, d) for s, z, d in (
+        (10.6, 6.5, 1.5), (10.0, 6.05, 1.3), (9.9, 7.0, 1.2), (16.4, 6.6, 1.6), (15.6, 6.2, 1.3),
+        (15.2, 7.6, 1.1), (22.4, 7.0, 1.7), (21.6, 6.6, 1.3), (22.0, 8.0, 1.4))])  # fmt: skip
+    slits(w, [(6.2, 8.1, 2.2), (7.4, 7.5, 1.6), (10.0, 8.2, 1.4), (11.2, 6.9, 2.4), (5.4, 6.4, 1.5),
+              (9.2, 6.0, 1.8), (13.0, 7.7, 1.7)])  # fmt: skip
+    star(w, at(3.2), 6.9)
+    star(w, 2.8, 7.4, 0.75)
+    letters.write(w, "SIX POINTS", 0.6, 2.8, 5.7, "ink", 0.1)
+    for s in (4.8, 8.6, 12.4, 16.2):
+        w.slab(at(s) - 0.07, at(s) + 0.07, -0.8, 4.4, 0.75, "iron", back=0.6)
+    for k in range(6):
+        w.slab(at(16.2), at(4.8), 2.6 + 0.28 * k, 2.8 + 0.28 * k, 0.6, "wood", back=0.52)
+    z = steps(m, w, at, ground)
+    w.enter(at(22.4), lambda x, y: LOW + z, 1.8, "iron")
+    w.slab(at(23.8), at(21.0), z + 2.75, z + 2.95, 1.4, "iron")
+
+
+def stack(w, a, b, first=0):
+    """Balconies over each other between white posts, a door and a window behind each."""
+    w.flat(a, b, 7.5, TOP, "white")
+    for k, z in enumerate(FLOORS):
+        w.win(a + 0.35, a + 1.3, z + 0.05, z + 2.4, 1, 0)
+        w.win(a + 1.7, b - 0.35, z + 0.75, z + 2.6, 2, 0.42)
+        if k >= first:
+            w.balcony(a, b, z, 1.4, step=0.24)
+    for s in (a + 0.07, b - 0.07):
+        w.slab(s - 0.07, s + 0.07, FLOORS[0], FLOORS[3], 1.38, "pale", back=1.24)
+
+
+def corner_bay(w, a, b, panes):
+    """Slate over all four floors, pale lines at the floors, windows of (middle, lights, width)."""
+    w.flat(a, b, 7.5, 21.6, "slate")
+    for z in FLOORS:
+        w.flat(a, b, z - 0.13, z + 0.07, "pale", 0.02)
+    for s, n, wide in panes:
+        for z in FLOORS:
+            w.win(s - wide / 2, s + wide / 2, z + 0.5, z + 2.75, n, (0.2, 0.6))
+
+
+def east_flats(m):
+    """The flats' east side, from the corner to the bend of Farrand Street."""
+    w = Face(m, SOUTH[2], EAST, LOW, MATS)
+    corner_bay(w, 0, w.len, [(3.4, 5, 5.9)])
+    w = Face(m, EAST, spot(83.0, 2.6), LOW, MATS)
+    a, b = 8.2, w.len - 0.4
+    plain(w, 0, a, [(2.4, 2), (5.9, 2)], frames=[(4.2, a)])
+    stack(w, a, b)
+    w.flat(b, w.len, 7.5, TOP, "white")
+
+
+def stairs(m, w, a, b, out):
+    """The stair tower of grey boards on the south side: one small window a floor."""
+    ring = [w.at(s, 0, o)[:2] for s, o in ((a, 0), (a, out), (b, out), (b, 0))]
+    for k in range(3):
+        f = Face(m, ring[k], ring[k + 1], LOW, MATS)
+        f.flat(0, f.len, -1.6, 21.7, "boards")
+        for z in (4.0, *FLOORS):
+            f.flat(0, f.len, z - 0.1, z + 0.08, "pale", 0.02)
+            if k == 1:
+                f.win(1.3, 2.2, z + 1.2, z + 2.15, 1, 0)
+    cap(m, ring, LOW + 21.6, LOW + 22.05, 0.45, MATS["cap"])
+    m.poly([(*q, LOW + 22.0) for q in ring], ROOF)
+
+
+def south_flats(m):
+    """The flats' south side: between the stair tower and the corner two stacks of balconies; west
+    of the tower one, and the corner bay under its dark roof edge (the plan's s-235_-306)."""
+    w = Face(m, SOUTH[1], SOUTH[2], LOW, MATS)
+    n = w.len
+    at = lambda s: n - s  # noqa: E731
+    corner_bay(w, at(10.3), n, [(at(1.3), 2, 1.7), (at(5.0), 2, 1.8), (at(8.5), 3, 2.7)])
+    stack(w, at(14.2), at(10.3), 1)
+    stack(w, at(19.4), at(15.4), 1)
+    plain(w, at(15.4), at(14.2), [], "deep")
+    plain(w, 0, at(19.4), [(at(21.9), 2)], frames=[(at(23.6), at(20.4))])
+    stairs(m, w, 0.0, 4.9, 3.2)
+    v = Face(m, SOUTH[0], SOUTH[1], LOW, MATS)
+    corner_bay(v, 0, 4.2, [(1.35, 2, 2.0)])
+    plain(v, 4.2, 7.7, [(6.0, 3)], "slate")
+    stack(v, 7.7, 11.4, 1)
+    plain(v, 11.4, 12.2, [])
+    plain(v, 12.2, v.len, [(14.0, 3)], "slate")
+
+
+def dark_edges(m):
+    """The flat dark roof edges that stand out over the two corners."""
+    a, b = Face(m, SOUTH[1], SOUTH[2], LOW, MATS), Face(m, SOUTH[2], EAST, LOW, MATS)
+    ring = [a.at(a.len - 14.4, 0)[:2], SOUTH[2], b.at(b.len, 0)[:2], b.at(b.len, 0, -4.0)[:2],
+            a.at(a.len - 4.2, 0, -4.0)[:2], a.at(a.len - 14.4, 0, -4.0)[:2]]  # fmt: skip
+    v = Face(m, SOUTH[0], SOUTH[1], LOW, MATS)
+    west = [v.at(s, 0, o)[:2] for s, o in ((0, 0), (4.4, 0), (4.4, -4.4), (0, -4.4))]
+    for r in (ring, west):
+        cap(m, r, LOW + 21.5, LOW + 22.0, 0.6, MATS["cap"])
 
 
 def footprint():
@@ -256,17 +546,31 @@ def footprint():
 
 
 def build(m, p):
-    lounge(Face(m, BASE[1], BASE[2], LOW, MATS))
+    south_base(m, Face(m, WEST, CORNER, LOW, MATS), p.z)
+    east = Face(m, CORNER, BASE[1], LOW, MATS)
+    east_base(m, east)
+    corner_trellis(m, p.z)
+    beds(m, Face(m, WEST, CORNER, LOW, MATS), east, p)
+    front = Face(m, BASE[1], BASE[2], LOW, MATS)
+    pier(m, front.part(0, 6.8))
+    lounge(front.part(6.8, front.len))
     entrance(m)
     garage(Face(m, spot(49.5, 1.9), spot(29.0, 1.9), LOW, MATS))
     pavilion(m)
     with m.inferred():
         base(Face(m, spot(29.0, 2.2), spot(6.5, 2.4), LOW, MATS))
-        for k in (0, *range(4, len(BASE))):
-            base(Face(m, BASE[k], BASE[(k + 1) % len(BASE)], LOW, MATS))
-    for t in cdt(Polygon(BASE)):  # the terraces and the courts
+        for k in range(4, len(BASE) - 1):
+            base(Face(m, BASE[k], BASE[k + 1], LOW, MATS))
+    r, n = RECESS, east.len
+    way = ((r, 0.3), (n, 0.3), (n, -2.05), (r, -2.05))  # the terrace over the drive lies lower
+    notch = Polygon([east.at(s, 0, o)[:2] for s, o in way])
+    for t in cdt(Polygon(BASE).difference(notch)):  # the terraces and the courts
         m.poly([(*q, LOW + 7.7) for q in t], FLOOR)
     no, any_ = False, rhythm(m)
+
+    def end(w):  # the corner bay's side to the railway
+        corner_bay(w, 0, w.len, [(w.len / 2, 2, 2.0)])
+
     ring = [
         (spot(83.0, 2.6), no), (spot(7.0, 4.2), any_),
         (spot(7.0, 13.5), None), (spot(2.4, 13.5), any_), (spot(2.4, 20.5), any_),
@@ -274,14 +578,17 @@ def build(m, p):
         ((-279.2, -220.2), any_), ((-270.0, -241.9), court), ((-243.2, -229.3), court),
         ((-239.4, -237.8), court), ((-265.0, -254.6), any_), ((-254.0, -274.8), court),
         ((-226.6, -262.6), court), ((-222.0, -272.0), court), ((-247.8, -287.0), any_),
-        ((-239.6, -303.9), None), ((-234.1, -300.8), None), ((-232.0, -305.2), any_),
-        ((-222.9, -300.9), any_), ((-197.8, -286.6), any_),
-        ((-197.9, -277.5), any_),
+        ((-239.64, -303.46), end),
+        (SOUTH[0], no), (SOUTH[1], no), (SOUTH[2], no), (EAST, no),
     ]  # fmt: skip
+    south_flats(m)
+    east_flats(m)
+    dark_edges(m)
     farrand(m)(Face(m, spot(83.0, 2.6), spot(7.0, 4.2), LOW, MATS))
     with m.inferred():
         volume(m, LOW, ring, 7.5, TOP, MATS, ROOF, 0.5, "pale")
         for q, z in ((spot(4.6, 17.0), 23.0), (spot(59.5, 16.6), 23.0), ((-242.6, -298.2), 23.2)):
             m.box(q, U, (2.6, 1.7), LOW + 21, LOW + z, MATS["grey"])
-        for k in range(12):
-            m.box(spot(12 + 7.2 * k, 15.0), U, (0.8, 0.6), LOW + 21, LOW + 22.0, MATS["grey"])
+        for k in range(44):  # the rows of small dark cooling units, in groups
+            for d in () if k % 11 > 8 else (13.6, 15.0):
+                m.box(spot(10 + 1.62 * k, d), U, (0.42, 0.42), LOW + 21, LOW + 22.0, MATS["ink"])

@@ -131,7 +131,7 @@
    "shingles",
    "#b7ae98"
   ],
-  "roof": "#565b5e",
+  "roof": "#56595a",
   "trim": "#efede6",
   "garage": "#dedbd2",
   "chimneys": [],
@@ -167,6 +167,19 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  }
 }

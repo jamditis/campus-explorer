@@ -201,7 +201,7 @@
    "siding",
    "#d3ccb6"
   ],
-  "roof": "#5a5d5e",
+  "roof": "#5c5e5a",
   "trim": "#efede6",
   "garage": "#dedbd2",
   "chimneys": [],
@@ -238,7 +238,20 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-661_199": {
   "front": "sw",
@@ -266,7 +279,7 @@
    "siding",
    "#dcd8c8"
   ],
-  "roof": "#7f817f",
+  "roof": "#717773",
   "trim": "#efede6",
   "garage": "#dedbd2",
   "chimneys": [],
@@ -299,7 +312,20 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "trim",
+   "garage",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-711_209": {
   "front": "nw",

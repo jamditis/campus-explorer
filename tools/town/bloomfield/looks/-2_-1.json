@@ -1,7 +1,8 @@
 {
  "s-279_-143": {
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "aerial 2020"
   ],
   "unverified": [
    "trim",
@@ -31,7 +32,7 @@
   ],
   "heads": "none",
   "parapet": 0.5,
-  "roof": "#77787a",
+  "roof": "#7b7c74",
   "pilasters": [
    {
     "at": [
@@ -248,11 +249,11 @@
  },
  "s-221_-131": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "aerial 2020"
   ],
   "unverified": [
-   "door",
-   "roof"
+   "door"
   ],
   "flat": true,
   "top": 12.3,
@@ -273,7 +274,7 @@
   "frame": "#2c2e30",
   "heads": "none",
   "sill": "#b7a88a",
-  "roof": "#b4b0ac",
+  "roof": "#b3b1a7",
   "pilasters": [
    {
     "at": [
@@ -962,7 +963,12 @@
   ]
  },
  "s-319_-66": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "windows"
+  ],
   "dormers": [],
   "front": "e",
   "parts": [
@@ -974,13 +980,22 @@
     "flat",
     3.6,
     0
+   ],
+   [
+    13.2,
+    17.6,
+    6.4,
+    10.6,
+    "flat",
+    3.55,
+    0
    ]
   ],
   "wall": [
    "block",
    "#c9c4b6"
   ],
-  "roof": "#c9c6c4",
+  "roof": "#dddcd6",
   "porches": [
    {
     "kind": "none"
@@ -1028,11 +1043,14 @@
    }
   },
   "door": "#4c5560",
-  "base_high": 0.12
+  "base_high": 0.12,
+  "src": [
+   "aerial 2020"
+  ]
  },
  "s-213_-69": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
   ],
   "unverified": [
    "roof",
@@ -1095,7 +1113,11 @@
   "base_high": 0.08
  },
  "s-226_-63": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "windows"
+  ],
   "dormers": [],
   "front": "sw",
   "parts": [
@@ -1104,7 +1126,7 @@
     14.5,
     2,
     10,
-    "ridge_x",
+    "hip",
     2.4,
     0.3
    ],
@@ -1122,7 +1144,7 @@
    "metal",
    "#cfd0ca"
   ],
-  "roof": "#d8d8d6",
+  "roof": "#e2e3e0",
   "porches": [
    {
     "kind": "none"
@@ -1156,10 +1178,19 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "src": [
+   "aerial 2020"
+  ]
  },
  "s-300_-48": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "windows"
+  ],
   "dormers": [],
   "front": "se",
   "parts": [
@@ -1186,7 +1217,7 @@
    "stucco",
    "#d3cdbf"
   ],
-  "roof": "#8a8a8b",
+  "roof": "#45494c",
   "porches": [
    {
     "kind": "none"
@@ -1264,10 +1295,17 @@
     "brick",
     "#94574a"
    ]
-  }
+  },
+  "src": [
+   "aerial 2020"
+  ]
  },
  "s-254_-37": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "windows"
+  ],
   "dormers": [],
   "front": "sw",
   "parts": [
@@ -1285,7 +1323,7 @@
    "siding",
    "#d9d8d0"
   ],
-  "roof": "#64676b",
+  "roof": "#6b6f6d",
   "porches": [
    {
     "kind": "none"
@@ -1315,7 +1353,10 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "src": [
+   "aerial 2020"
+  ]
  },
  "s-279_-25": {
   "unverified": true,
@@ -1371,26 +1412,37 @@
  "s-233_-21": {
   "src": [
    "Glen Ridge nomination 1978-80",
-   "https://www.mapillary.com/app/?pKey=329348768763384&focus=photo"
+   "aerial 2020"
   ],
   "unverified": [
+   "wall",
+   "walls",
    "trim",
    "door",
    "panes",
    "base",
    "windows",
-   "chimneys",
    "frame"
   ],
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.37,
+    "wide": 4.1,
+    "high": 1.5,
+    "back": 1.0,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
   "front": "ne",
   "wall": [
    "siding",
-   "#a0b0ae"
+   "#d9d5c4"
   ],
   "trim": "#eef0ee",
   "door": "#4a2c24",
-  "roof": "#55585b",
+  "roof": "#676a6b",
   "eaves": "brackets",
   "panes": [
    1,
@@ -1401,7 +1453,7 @@
   "walls": {
    "gable": [
     "shingles",
-    "#b3bfbd"
+    "#c4bfab"
    ]
   },
   "parts": [
@@ -1409,10 +1461,10 @@
     3.2,
     14.8,
     3.2,
-    9.8,
-    "ridge_x",
-    6.9,
-    1.1
+    9.9,
+    "ridge_y",
+    6.3,
+    0.8
    ],
    [
     0.2,
@@ -1435,8 +1487,8 @@
   ],
   "chimneys": [
    [
-    9.5,
-    5.6,
+    9.8,
+    6.2,
     12.0
    ]
   ],
@@ -1468,16 +1520,11 @@
     ],
     "2": [
      [
-      0.53,
+      0.62,
       "sash"
      ]
     ],
-    "attic": [
-     [
-      0.323,
-      "pair"
-     ]
-    ]
+    "attic": []
    },
    "right": {
     "1": [
@@ -1509,31 +1556,69 @@
       "sash"
      ]
     ],
-    "2": 4
+    "2": [
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.62,
+      "sash"
+     ],
+     [
+      0.86,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
    },
    "left": {
     "1": [
      [
-      0.45,
+      0.2,
       "sash"
      ],
      [
-      0.65,
+      0.5,
       "sash"
      ],
      [
-      0.85,
+      0.8,
       "sash"
      ]
     ],
-    "2": 4
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "pair"
+     ]
+    ]
    }
   },
   "bays": [
    {
     "side": "front",
-    "at": 0.22,
-    "wide": 2.7,
+    "at": 0.27,
+    "wide": 2.6,
     "deep": 0.8,
     "floors": [
      1,
@@ -1546,14 +1631,14 @@
  },
  "s-300_-15": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020"
   ],
   "unverified": [
    "wall",
    "trim",
    "door",
    "windows",
-   "roof",
    "panes",
    "base",
    "chimneys",
@@ -1574,7 +1659,7 @@
   },
   "trim": "#efede4",
   "door": "#3b2d24",
-  "roof": "#50555b",
+  "roof": "#5a6063",
   "panes": [
    2,
    1,
@@ -1603,9 +1688,9 @@
   ],
   "chimneys": [
    [
-    7.5,
-    1.6,
-    11.0
+    5.75,
+    3.0,
+    10.6
    ]
   ],
   "windows": {
@@ -1664,14 +1749,15 @@
  },
  "s-287_-11": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020"
   ],
   "unverified": [
    "wall",
+   "walls",
    "trim",
    "door",
    "windows",
-   "roof",
    "panes",
    "base",
    "chimneys",
@@ -1699,18 +1785,22 @@
   ],
   "front": "n",
   "wall": [
-   "fieldstone",
-   "#b3a894"
+   "siding",
+   "#cfc8b6"
   ],
   "walls": {
+   "1": [
+    "fieldstone",
+    "#b3a894"
+   ],
    "gable": [
-    "shingles",
-    "#9b9585"
+    "siding",
+    "#cfc8b6"
    ]
   },
   "trim": "#f0ede3",
   "door": "#5a2a26",
-  "roof": "#716f6b",
+  "roof": "#756c60",
   "heads": "none",
   "panes": [
    1,
@@ -1731,9 +1821,9 @@
   ],
   "chimneys": [
    [
-    9.5,
-    5.0,
-    12.0
+    6.6,
+    3.2,
+    11.3
    ]
   ],
   "windows": {
@@ -1786,18 +1876,18 @@
  "s-256_-3": {
   "src": [
    "Glen Ridge nomination 1978-80",
+   "Glen Ridge nomination 1978-80, photograph 19",
    "https://www.mapillary.com/app/?pKey=329348768763384&focus=photo",
-   "https://www.mapillary.com/app/?pKey=1120158745118591&focus=photo"
+   "https://www.mapillary.com/app/?pKey=1120158745118591&focus=photo",
+   "aerial 2020"
   ],
   "unverified": [
    "walls of the farther houses",
    "trim",
    "door",
    "windows",
-   "roof",
    "panes",
    "base",
-   "chimneys",
    "frame"
   ],
   "dormers": [],
@@ -1857,17 +1947,16 @@
  },
  "s-316_-17": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "aerial 2020"
   ],
   "unverified": [
    "wall",
    "trim",
    "door",
    "windows",
-   "roof",
    "panes",
    "base",
-   "chimneys",
    "frame"
   ],
   "dormers": [],
@@ -1900,33 +1989,21 @@
  },
  "1238417711": {
   "unverified": [
-   "walls",
-   "trim",
    "parapet",
-   "heads",
-   "window",
-   "bay",
-   "bands"
+   "shops",
+   "heads"
   ],
   "front": 62,
   "wall": [
    "brick",
    "#7e4a3b"
   ],
-  "walls": {
-   "1": [
-    "brick",
-    "#6d4035"
-   ]
-  },
   "trim": "#232527",
   "frame": "#1f2123",
   "floors": 4,
   "base_high": 4.3,
   "parapet": 0.8,
   "heads": "none",
-  "window": "pair",
-  "bay": 4.2,
   "shops": [
    {
     "from": 0.02,
@@ -1949,9 +2026,7 @@
    {
     "from": 0.42,
     "to": 0.58,
-    "doors": [
-     0.5
-    ],
+    "doors": [],
     "sill": 0.1,
     "head": 3.4,
     "frame": "#1f2123"
@@ -1959,7 +2034,9 @@
    {
     "from": 0.6,
     "to": 0.78,
-    "doors": [],
+    "doors": [
+     0.5
+    ],
     "sill": 0.2,
     "head": 3.4,
     "frame": "#1f2123"
@@ -1989,7 +2066,7 @@
       0.26,
       "triple",
       {
-       "w": 2.6
+       "w": 3.0
       }
      ],
      [
@@ -2003,7 +2080,7 @@
       0.74,
       "triple",
       {
-       "w": 2.6
+       "w": 3.0
       }
      ],
      [
@@ -2029,25 +2106,36 @@
   ],
   "cornices": [
    {
-    "kind": "plain",
+    "kind": "cap",
     "color": "#1f2123",
-    "high": 0.7,
-    "deep": 0.8
+    "sides": [
+     "front",
+     "left",
+     "right",
+     "back"
+    ]
    }
   ],
   "src": [
    "seen in the street, October 2026"
+  ],
+  "panes": [
+   3,
+   2,
+   3,
+   2
   ]
  },
  "1238417707": {
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "aerial 2020",
+   "https://www.mapillary.com/app/?pKey=225255808982896&focus=photo",
+   "https://www.mapillary.com/app/?pKey=476284233646052&focus=photo"
   ],
   "unverified": [
-   "parapet",
-   "roof",
-   "windows",
-   "cornices"
+   "parapets",
+   "windows.back"
   ],
   "front": "ne",
   "wall": [
@@ -2056,21 +2144,46 @@
   ],
   "trim": "#eceeec",
   "floors": 1,
-  "parapet": 0.7,
-  "roof": "#c1b9be",
+  "parapet": 0.5,
+  "roof": "#b7b6ae",
   "shops": [
    {
-    "from": 0,
-    "to": 1,
+    "from": 0.02,
+    "to": 0.24,
     "doors": [
-     0.1
+     0.4
     ],
-    "sill": 0.5,
+    "sill": 0.35,
+    "head": 2.75,
     "frame": "#2f3234",
-    "sign": {
-     "color": "#c0442a",
-     "high": 0.9
-    }
+    "pier": 0.3
+   },
+   {
+    "from": 0.24,
+    "to": 0.4,
+    "doors": [],
+    "sill": 0.35,
+    "head": 2.75,
+    "frame": "#2f3234",
+    "pier": 0.3
+   },
+   {
+    "from": 0.4,
+    "to": 0.62,
+    "doors": [],
+    "sill": 0.35,
+    "head": 2.75,
+    "frame": "#2f3234",
+    "pier": 0.3
+   },
+   {
+    "from": 0.62,
+    "to": 0.99,
+    "doors": [],
+    "sill": 0.35,
+    "head": 2.75,
+    "frame": "#2f3234",
+    "pier": 0.3
    }
   ],
   "windows": {
@@ -2098,27 +2211,62 @@
   },
   "cornices": [
    {
-    "kind": "cap",
-    "color": "#e8e8e4"
+    "kind": "none"
+   }
+  ],
+  "walls": {
+   "left": [
+    "stucco",
+    "#d8d8d2"
+   ]
+  },
+  "bands": [
+   {
+    "z": 0.0,
+    "color": "#ddd6c0",
+    "high": 1.0,
+    "out": 0.04,
+    "sides": [
+     "left"
+    ]
+   },
+   {
+    "z": 3.15,
+    "color": "#c24a2a",
+    "high": 1.95,
+    "out": 0.2,
+    "mat": "metal"
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0.75
+     ],
+     [
+      1,
+      0.75
+     ]
+    ]
    }
   ]
  },
  "1238417708": {
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "aerial 2020",
+   "https://www.mapillary.com/app/?pKey=3235571676722816&focus=photo",
+   "https://www.mapillary.com/app/?pKey=196713918845588&focus=photo",
+   "https://www.mapillary.com/app/?pKey=225255808982896&focus=photo",
+   "https://www.mapillary.com/app/?pKey=476284233646052&focus=photo"
   ],
   "unverified": [
-   "dormers",
    "trim",
-   "roof",
    "door",
-   "heads",
-   "panes",
-   "chimneys",
-   "porches",
-   "windows",
-   "walls",
-   "frame"
+   "windows.back",
+   "shops"
   ],
   "dormers": [],
   "front": "ne",
@@ -2127,9 +2275,9 @@
    "#8a6a50"
   ],
   "trim": "#ddd6c6",
-  "roof": "#8a4334",
+  "roof": "#c9c9c2",
   "door": "#33302c",
-  "heads": "stone",
+  "heads": "none",
   "panes": [
    1,
    1,
@@ -2141,20 +2289,11 @@
   "parts": [
    [
     20.4,
-    28.9,
-    0.2,
-    18.4,
-    "flat",
-    7.9,
-    0
-   ],
-   [
-    28.9,
     29.4,
     0.2,
     18.4,
     "flat",
-    8.3,
+    7.6,
     0
    ],
    [
@@ -2178,15 +2317,7 @@
   ],
   "porches": [
    {
-    "kind": "open",
-    "at": 0.41,
-    "wide": 17.6,
-    "deep": 0.9,
-    "height": 3.3,
-    "roof": "shed",
-    "posts": "none",
-    "rail": false,
-    "steps": false
+    "kind": "none"
    }
   ],
   "shops": [
@@ -2200,13 +2331,7 @@
     "base": [
      "stucco",
      "#e2d9c4"
-    ],
-    "sign": {
-     "color": "#e2d9c4",
-     "ink": "#5a2a24",
-     "high": 0.5,
-     "text": "BAGELS"
-    }
+    ]
    }
   ],
   "windows": {
@@ -2217,63 +2342,29 @@
       "door"
      ],
      [
-      0.48,
+      0.5,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.6,
-      "sash",
+      0.61,
+      "arch",
       {
-       "w": 0.8
+       "w": 0.6,
+       "h": 1.35,
+       "sill": 0.8
       }
      ],
      [
       0.7,
-      "sash",
+      "arch",
       {
-       "w": 0.8
+       "w": 0.6,
+       "h": 1.35,
+       "sill": 0.8
       }
-     ]
-    ],
-    "2": [
-     [
-      0.08,
-      "sash"
-     ],
-     [
-      0.21,
-      "pair"
-     ],
-     [
-      0.35,
-      "sash"
-     ],
-     [
-      0.49,
-      "sash"
-     ],
-     [
-      0.63,
-      "pair"
-     ],
-     [
-      0.77,
-      "sash"
-     ]
-    ]
-   },
-   "left": {
-    "1": [
-     [
-      0.3,
-      "sash"
-     ],
-     [
-      0.7,
-      "garage"
      ]
     ],
     "2": [
@@ -2283,22 +2374,33 @@
      ],
      [
       0.22,
+      "pair"
+     ],
+     [
+      0.36,
+      "sash"
+     ],
+     [
+      0.64,
+      "sash"
+     ],
+     [
+      0.78,
+      "pair"
+     ],
+     [
+      0.92,
       "sash"
      ]
     ]
    },
+   "left": {
+    "1": [],
+    "2": []
+   },
    "right": {
     "1": [],
-    "2": [
-     [
-      0.8,
-      "sash"
-     ],
-     [
-      0.93,
-      "sash"
-     ]
-    ]
+    "2": []
    },
    "back": {
     "+": [],
@@ -2309,16 +2411,19 @@
    "front.1": [
     "stucco",
     "#e2d9c4"
+   ],
+   "right": [
+    "stucco",
+    "#a3927c"
    ]
   },
   "frame": "#eeece4"
  },
  "1126027207": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
-  ],
-  "unverified": [
-   "roof"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "aerial 2020",
+   "https://www.mapillary.com/app/?pKey=738141970328784&focus=photo"
   ],
   "dormers": [],
   "front": "ne",
@@ -2346,7 +2451,7 @@
   "frame": "#8a3436",
   "door": "#8c3033",
   "garage": "#b9bbbb",
-  "roof": "#8b8a8a",
+  "roof": "#9a9c95",
   "heads": "none",
   "sill": "#7a3a3a",
   "chimneys": [],
@@ -2429,16 +2534,15 @@
  "1238417713": {
   "unverified": [
    "door",
-   "windows.right",
-   "windows.back",
-   "roof"
+   "shops",
+   "windows"
   ],
   "front": "sw",
   "wall": [
-   "brick",
-   "#8d6654"
+   "stucco",
+   "#e9eaea"
   ],
-  "trim": "#e9e6dc",
+  "trim": "#e4e5e6",
   "frame": "#2f3235",
   "floors": 1,
   "parapet": 0.6,
@@ -2454,11 +2558,18 @@
     "head": 2.9,
     "recess": 0.9,
     "frame": "#2b2e30",
+    "pier": 0.3,
     "base": [
-     "brick",
-     "#8d6654"
+     "stucco",
+     "#e9eaea"
     ],
-    "pier": 0.3
+    "sign": {
+     "color": "#e9eaea",
+     "ink": "#b03a40",
+     "text": "URGENT CARE",
+     "high": 0.7,
+     "z": 3.5
+    }
    },
    {
     "side": "right",
@@ -2469,8 +2580,8 @@
     "head": 2.9,
     "frame": "#2b2e30",
     "base": [
-     "brick",
-     "#8d6654"
+     "stucco",
+     "#e9eaea"
     ]
    }
   ],
@@ -2505,8 +2616,17 @@
    "back": {
     "1": [
      [
-      0.5,
+      0.3,
       "door"
+     ],
+     [
+      0.7,
+      "picture",
+      {
+       "w": 1.9,
+       "h": 1.4,
+       "sill": 0.9
+      }
      ]
     ]
    }
@@ -2514,7 +2634,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#e9e6dc",
+    "color": "#c9ccd0",
     "sides": [
      "front",
      "left",
@@ -2525,54 +2645,53 @@
   ],
   "bands": [
    {
-    "z": 3.05,
-    "color": "#cbc0ab",
-    "high": 1.5,
-    "out": 0.3,
+    "z": 3.1,
+    "color": "#e1e3e4",
+    "high": 0.22,
+    "out": 0.06,
     "sides": [
      "front",
      "left",
-     "right"
+     "right",
+     "back"
     ]
    }
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=284221136483052&focus=photo",
-   "https://www.mapillary.com/app/?pKey=475250017139211&focus=photo"
+   "https://www.mapillary.com/app/?pKey=475250017139211&focus=photo",
+   "aerial 2020",
+   "photograph of the church beside it, 3 October 2024"
   ]
  },
  "1238417709": {
   "unverified": [
    "trim",
    "door",
-   "roof",
    "frame",
    "windows"
   ],
   "front": "ne",
   "wall": [
    "brick",
-   "#9c8060"
+   "#8f7565"
   ],
   "trim": "#ddd8ca",
   "floors": 1,
   "parapet": 0.6,
-  "roof": "#c8c1c6",
+  "roof": "#c9c8c1",
   "shops": [
    {
     "from": 0.03,
-    "to": 0.5,
+    "to": 0.47,
     "doors": [
-     0.7
+     0.6
     ],
-    "frame": "#8f9294",
-    "awning": {
-     "color": "#1f2224",
-     "deep": 0.9
-    },
+    "sill": 0.4,
+    "frame": "#3a3a3a",
     "sign": {
-     "color": "#2f5a4c",
-     "high": 0.6
+     "color": "#6d8782",
+     "high": 0.75
     }
    },
    {
@@ -2581,10 +2700,11 @@
     "doors": [
      0.32
     ],
-    "frame": "#8f9294",
-    "sign": {
-     "color": "#dad6ca",
-     "high": 0.6
+    "sill": 0.4,
+    "frame": "#3a3a3a",
+    "awning": {
+     "color": "#1f2224",
+     "deep": 0.9
     }
    }
   ],
@@ -2627,15 +2747,18 @@
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=794350541206057&focus=photo",
-   "https://www.mapillary.com/app/?pKey=3235571676722816&focus=photo"
+   "https://www.mapillary.com/app/?pKey=3235571676722816&focus=photo",
+   "aerial 2020",
+   "seen in the street, October 2026"
   ]
  },
  "1238417712": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "aerial 2020"
   ],
   "unverified": [
-   "roof"
+   "windows.back"
   ],
   "front": "ne",
   "wall": [
@@ -2646,7 +2769,7 @@
   "frame": "#7c3436",
   "floors": 1,
   "parapet": 0.5,
-  "roof": "#d7d7d7",
+  "roof": "#e2e2dd",
   "heads": "none",
   "shops": [
    {
@@ -2736,12 +2859,11 @@
  "1238417714": {
   "src": [
    "https://www.mapillary.com/app/?pKey=475250017139211&focus=photo",
-   "https://www.mapillary.com/app/?pKey=765087574145330&focus=photo"
+   "https://www.mapillary.com/app/?pKey=765087574145330&focus=photo",
+   "https://www.mapillary.com/app/?pKey=582683649337101&focus=photo",
+   "aerial 2020"
   ],
   "unverified": [
-   "door",
-   "roof",
-   "chimneys",
    "windows.right",
    "windows.back"
   ],
@@ -2752,8 +2874,8 @@
    "#e9eadd"
   ],
   "trim": "#eff0ec",
-  "door": "#4a5058",
-  "roof": "#5f6366",
+  "door": "#dfe0d8",
+  "roof": "#8d9189",
   "panes": [
    1,
    1,
@@ -2762,9 +2884,14 @@
   ],
   "chimneys": [
    [
-    6.5,
-    7.4,
+    7.8,
+    3.6,
     8.9
+   ],
+   [
+    14.0,
+    12.0,
+    7.8
    ]
   ],
   "parts": [
@@ -2821,7 +2948,13 @@
     "wide": 3.0,
     "deep": 1.5,
     "roof": "flat",
-    "posts": "square"
+    "posts": "square",
+    "colors": {
+     "base": [
+      "concrete",
+      "#9a9c9a"
+     ]
+    }
    }
   ],
   "windows": {
@@ -2831,7 +2964,7 @@
       0.09,
       "door",
       {
-       "light": 0.4
+       "light": 0.6
       }
      ],
      [
@@ -2848,10 +2981,11 @@
      ],
      [
       0.85,
-      "picture",
+      "pair",
       {
        "w": 1.7,
-       "h": 1.8
+       "h": 1.8,
+       "sill": 0.6
       }
      ]
     ],
@@ -2886,17 +3020,25 @@
    "left": {
     "1": [
      [
-      0.75,
+      0.1,
+      "sash"
+     ],
+     [
+      0.88,
       "sash"
      ]
     ],
     "2": [
      [
-      0.2,
+      0.1,
       "sash"
      ],
      [
-      0.75,
+      0.42,
+      "sash"
+     ],
+     [
+      0.88,
       "sash"
      ]
     ],
@@ -2923,8 +3065,8 @@
   },
   "base_high": 1.1,
   "base": [
-   "concrete",
-   "#b5b2a8"
+   "siding",
+   "#e9eadd"
   ],
   "storeys": 2,
   "returns": true,
@@ -2932,10 +3074,14 @@
  },
  "1238417715": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)",
+   "aerial 2020",
+   "https://www.mapillary.com/app/?pKey=1125158621295611&focus=photo",
+   "https://www.mapillary.com/app/?pKey=738141970328784&focus=photo",
+   "https://www.mapillary.com/app/?pKey=582683649337101&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1618904964968889&focus=photo"
   ],
   "unverified": [
-   "roof",
    "door",
    "panes",
    "windows"
@@ -2948,7 +3094,7 @@
   ],
   "trim": "#f4f3ee",
   "door": "#7a4a30",
-  "roof": "#625447",
+  "roof": "#7a6250",
   "panes": [
    1,
    1,
@@ -3001,32 +3147,15 @@
       {
        "light": 0.5
       }
-     ],
-     [
-      0.72,
-      "pair"
      ]
     ],
     "2": [
      [
       0.155,
       "sash"
-     ],
-     [
-      0.55,
-      "sash"
-     ],
-     [
-      0.85,
-      "sash"
      ]
     ],
-    "attic": [
-     [
-      0.71,
-      "sash"
-     ]
-    ]
+    "attic": []
    },
    "left": {
     "1": [
@@ -3044,14 +3173,6 @@
      ],
      [
       0.6,
-      "sash"
-     ],
-     [
-      0.76,
-      "sash"
-     ],
-     [
-      0.92,
       "sash"
      ]
     ],
@@ -3071,14 +3192,6 @@
      [
       0.58,
       "sash"
-     ],
-     [
-      0.78,
-      "sash"
-     ],
-     [
-      0.92,
-      "sash"
      ]
     ],
     "attic": [
@@ -3094,7 +3207,7 @@
     "kind": "open",
     "side": "front",
     "wide": 3.1,
-    "deep": 5.2,
+    "deep": 3.2,
     "at": 0,
     "height": 3.5,
     "roof": "hip",
@@ -3104,22 +3217,31 @@
   ]
  },
  "1238417710": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "panes",
+   "chimneys",
+   "windows",
+   "shops",
+   "frame",
+   "base"
+  ],
   "dormers": [],
   "front": "ne",
   "wall": [
    "siding",
-   "#c9ccc6"
+   "#cdbb99"
   ],
   "walls": {
-   "gable": [
-    "shingles",
-    "#a3aaa6"
+   "front.1": [
+    "brick",
+    "#7d6553"
    ]
   },
   "trim": "#ecebe4",
   "door": "#4a2c24",
-  "roof": "#6a696b",
+  "roof": "#6d645b",
   "panes": [
    1,
    1,
@@ -3145,12 +3267,12 @@
     0.75
    ],
    [
-    15,
+    13.6,
     17.8,
     0.2,
     9.8,
     "flat",
-    4.62,
+    4.3,
     0
    ],
    [
@@ -3171,17 +3293,17 @@
   "shops": [
    {
     "from": 0.02,
-    "to": 0.44,
+    "to": 0.46,
     "doors": [
      0.7
     ],
-    "sign": {
-     "color": "#6d3b35",
-     "high": 0.6
+    "awning": {
+     "color": "#26282a",
+     "deep": 0.9
     }
    },
    {
-    "from": 0.44,
+    "from": 0.48,
     "to": 0.98,
     "doors": [
      0.25
@@ -3189,9 +3311,9 @@
     "stairs": [
      0.88
     ],
-    "sign": {
-     "color": "#3f5560",
-     "high": 0.6
+    "awning": {
+     "color": "#26282a",
+     "deep": 0.9
     }
    }
   ],
@@ -3202,7 +3324,7 @@
     "attic": [
      [
       0.5,
-      "triple"
+      "pair"
      ]
     ]
    }
@@ -3210,7 +3332,7 @@
  },
  "1126027206": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
   ],
   "unverified": [
    "door",
@@ -3319,7 +3441,7 @@
  },
  "1126027205": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
   ],
   "unverified": [
    "door"

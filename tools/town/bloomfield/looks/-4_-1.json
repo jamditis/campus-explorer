@@ -3158,7 +3158,14 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches",
+   "parts"
+  ],
   "parts": [
    [
     0,
@@ -3169,6 +3176,10 @@
     2.55,
     0.5
    ]
+  ],
+  "roof": "#515252",
+  "src": [
+   "aerial 2020 (roof)"
   ]
  },
  "s-616_-96": {
@@ -3210,7 +3221,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#777c74",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-610_-125": {
   "wall": [
@@ -3251,7 +3272,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#595f5b",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-591_-141": {
   "wall": [
@@ -3288,7 +3319,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#5e6261",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-612_-159": {
   "wall": [
@@ -3414,7 +3455,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#5c615a",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-501_-79": {
   "wall": [
@@ -3451,7 +3502,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#4c5253",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-535_-76": {
   "wall": [
@@ -3566,7 +3627,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#4f5154",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-554_-67": {
   "wall": [
@@ -3640,7 +3711,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches"
+  ],
+  "roof": "#6c5d59",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-593_-47": {
   "wall": [
@@ -3684,7 +3765,14 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches",
+   "parts"
+  ],
   "parts": [
    [
     0,
@@ -3704,6 +3792,10 @@
     2.4,
     0.45
    ]
+  ],
+  "roof": "#6d746d",
+  "src": [
+   "aerial 2020 (roof)"
   ]
  },
  "s-547_-10": {

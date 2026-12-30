@@ -1541,5 +1541,111 @@
     "hood": true
    }
   ]
+ },
+ "s-118_376": {
+  "wall": [
+   "metal",
+   "#9c9e9a"
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "garage"
+     ],
+     [
+      0.3,
+      "garage"
+     ],
+     [
+      0.5,
+      "garage"
+     ],
+     [
+      0.7,
+      "garage"
+     ],
+     [
+      0.9,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "chimneys": [],
+  "dormers": [],
+  "unverified": true
+ },
+ "s-128_371": {
+  "wall": [
+   "metal",
+   "#9c9e9a"
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "garage"
+     ],
+     [
+      0.3,
+      "garage"
+     ],
+     [
+      0.5,
+      "garage"
+     ],
+     [
+      0.7,
+      "garage"
+     ],
+     [
+      0.9,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "chimneys": [],
+  "dormers": [],
+  "unverified": true
  }
 }

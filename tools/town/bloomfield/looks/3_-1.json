@@ -620,53 +620,59 @@
   ]
  },
  "s523_-124": {
-  "unverified": true,
+  "unverified": [],
   "front": "s",
   "wall": [
    "siding",
-   "#dfd8bd"
+   "#7f91a3"
   ],
-  "trim": "#ebe8df",
-  "door": "#50392c",
+  "trim": "#efede6",
+  "door": "#ecebe6",
   "porches": [
    {
     "kind": "open",
-    "posts": "square",
-    "at": 0.5463,
-    "wide": 5.6,
-    "deep": 1.7,
-    "roof": "hip"
+    "at": 0.5,
+    "wide": 5.4,
+    "deep": 1.9,
+    "roof": "hip",
+    "posts": "iron",
+    "colors": {
+     "steps": [
+      "brick",
+      "#7b6a5c"
+     ]
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.2808,
+      0.3,
+      "pair"
+     ],
+     [
+      0.78,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.7658,
-      "pair"
      ]
     ],
     "2": [
      [
-      0.2808,
+      0.26,
       "sash"
      ],
      [
-      0.7914,
+      0.74,
       "sash"
      ]
     ],
     "attic": [
      [
-      0.5463,
-      "sash"
+      0.5,
+      "pair"
      ]
     ]
    }
@@ -691,6 +697,12 @@
     0.2
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "form": "gambrel",
+  "rail": "#26282a",
+  "dormers": [],
+  "src": [
+   "seen in the street, October 2026"
+  ]
  }
 }

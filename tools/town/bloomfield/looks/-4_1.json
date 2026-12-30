@@ -2,30 +2,26 @@
  "s-538_164": {
   "front": 17,
   "wall": [
-   "siding",
-   "#d9d3c1"
+   "stucco",
+   "#e9e7e0"
   ],
   "panes": [
-   1,
-   1,
-   1,
-   1
+   3,
+   2,
+   3,
+   2
   ],
   "trim": "#efede6",
   "door": "#3b2d24",
   "eaves": "rafters",
   "year": 1912,
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen in the street, view of 2021"
   ],
   "unverified": [
-   "front",
-   "trim",
    "door",
-   "panes",
-   "chimneys",
-   "roof",
-   "wall"
+   "trim"
   ],
   "dormers": [
    {
@@ -72,14 +68,11 @@
   "porches": [
    {
     "kind": "open",
-    "side": "front",
-    "at": 0.4589,
-    "wide": 3.4,
-    "deep": 1.9,
+    "at": 0.46,
+    "wide": 3.2,
+    "deep": 1.5,
     "roof": "hip",
-    "posts": "square",
-    "rail": false,
-    "height": 2.95
+    "posts": "square"
    }
   ],
   "bays": [
@@ -134,7 +127,8 @@
     4.65,
     9.3
    ]
-  ]
+  ],
+  "roof": "#7c7e80"
  },
  "s-553_186": {
   "front": 48,
@@ -944,7 +938,21 @@
   "garage": "#e4e0d2",
   "year": 1887,
   "chimneys": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "trim",
+   "garage",
+   "year",
+   "chimneys",
+   "name",
+   "dormers",
+   "windows",
+   "porches",
+   "base_high"
+  ],
   "name": "carriage house",
   "dormers": [
    {
@@ -988,7 +996,11 @@
     "side": "front"
    }
   ],
-  "base_high": 0.15
+  "base_high": 0.15,
+  "roof": "#41464e",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-534_244": {
   "front": 204,
@@ -1526,7 +1538,17 @@
   "trim": "#ece8dc",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1553,7 +1575,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#525658",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-605_189": {
   "front": 41,
@@ -1694,7 +1720,16 @@
   ],
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1721,7 +1756,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#4b4c4d",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-540_293": {
   "front": 220,
@@ -1755,7 +1794,18 @@
   "name": "carriage house",
   "chimneys": [],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "panes",
+   "porches",
+   "trim",
+   "name",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1791,7 +1841,11 @@
     "1": 1,
     "attic": []
    }
-  }
+  },
+  "roof": "#5d5d59",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-566_312": {
   "front": 220,

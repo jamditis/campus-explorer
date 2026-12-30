@@ -304,13 +304,20 @@
   }
  },
  "s550_-232": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "garage",
+   "panes",
+   "porches",
+   "roof",
+   "windows"
+  ],
   "front": "s",
   "wall": [
-   "siding",
-   "#e6e4dc"
+   "shingles",
+   "#927056"
   ],
-  "trim": "#ebe8df",
+  "trim": "#efede6",
   "door": "#50392c",
   "roof": "#8a8a8b",
   "garage": "#b9b4a6",
@@ -405,7 +412,11 @@
     0
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "frame": "#efede6",
+  "src": [
+   "seen in the street, view of 2025"
+  ]
  },
  "s526_-214": {
   "unverified": true,

@@ -241,22 +241,27 @@
  },
  "s-464_-124": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen in the street, October 2026"
   ],
   "dormers": [],
-  "trim": "#5a4a3d",
+  "trim": "#4e3a2e",
   "front": "w",
   "wall": [
    "stucco",
-   "#d9cfb9"
+   "#e6dcc4"
   ],
   "walls": {
+   "2+": [
+    "stucco",
+    "#b9a68a"
+   ],
    "gable": [
-    "siding",
-    "#7b6a58"
+    "stucco",
+    "#b9a68a"
    ]
   },
-  "frame": "#e4decf",
+  "frame": "#4e3a2e",
   "door": "#4a3328",
   "eaves": "rafters",
   "storeys": 2,
@@ -323,12 +328,8 @@
    }
   },
   "unverified": [
-   "trim",
    "door",
-   "base",
-   "chimneys",
-   "windows",
-   "walls"
+   "windows"
   ],
   "parts": [
    [
@@ -374,6 +375,14 @@
     8.1,
     13.5
    ]
+  ],
+  "timbers": {
+   "from": 2,
+   "color": "#4e3a2e"
+  },
+  "base": [
+   "fieldstone",
+   "#8a8276"
   ]
  },
  "s-406_-155": {
@@ -981,12 +990,13 @@
  },
  "s-397_-101": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "seen in the street, view of 2021"
   ],
   "dormers": [
    {
     "side": "front",
-    "at": 0.3377,
+    "at": 0.34,
     "wide": 4.2,
     "high": 1.75,
     "back": 1.4,
@@ -994,30 +1004,20 @@
     "windows": 3
    }
   ],
-  "trim": "#efece3",
+  "trim": "#efede6",
   "front": "e",
   "wall": [
    "siding",
-   "#cdd2cb"
+   "#54647a"
   ],
-  "walls": {
-   "2+": [
-    "shingles",
-    "#98a29a"
-   ],
-   "gable": [
-    "shingles",
-    "#98a29a"
-   ]
-  },
   "door": "#5b2f2a",
   "returns": true,
   "storeys": 2,
   "porches": [
    {
     "kind": "open",
-    "at": 0.3377,
-    "wide": 7.8,
+    "at": 0.5,
+    "wide": 7.4,
     "deep": 2.4,
     "roof": "shed",
     "posts": "square",
@@ -1052,13 +1052,8 @@
    }
   },
   "unverified": [
-   "trim",
    "door",
-   "base",
-   "chimneys",
-   "windows",
-   "walls",
-   "porches"
+   "windows"
   ],
   "parts": [
    [
@@ -3316,5 +3311,57 @@
   ],
   "chimneys": [],
   "dormers": []
+ },
+ "s-443_-1": {
+  "wall": [
+   "siding",
+   "#ecebe6"
+  ],
+  "shutters": "#2f4a3a",
+  "trim": "#efede6",
+  "windows": {
+   "front": {
+    "2": [
+     [
+      0.3,
+      "sash"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "pair",
+      {
+       "w": 1.2,
+       "h": 0.9
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "at": 0.62,
+    "hood": true,
+    "roof": "gable",
+    "colors": {
+     "steps": [
+      "wood",
+      "#3f5a48"
+     ]
+    }
+   }
+  ],
+  "src": [
+   "seen in the street, view of 2020"
+  ],
+  "unverified": [
+   "porches"
+  ]
  }
 }

@@ -1132,9 +1132,9 @@
   "base_high": 0.8,
   "wall": [
    "siding",
-   "#dcdcd4"
+   "#a69377"
   ],
-  "trim": "#eeebe2",
+  "trim": "#efede6",
   "door": "#4a3a33",
   "panes": [
    1,
@@ -1142,12 +1142,6 @@
    1,
    1
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#c3c6be"
-   ]
-  },
   "dormers": [
    {
     "side": "right",
@@ -1159,7 +1153,14 @@
     "windows": 2
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "returns",
+   "roof",
+   "window"
+  ],
   "roof": "#7a675b",
   "window": "tall",
   "returns": true,
@@ -1167,43 +1168,35 @@
    "front": {
     "1": [
      [
-      0.2952,
+      0.4,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.7266,
-      "pair",
-      {
-       "h": 1.9,
-       "sill": 0.5
-      }
+      0.75,
+      "pair"
      ]
     ],
     "2": [
      [
-      0.2725,
-      "tall"
+      0.2,
+      "sash"
      ],
      [
-      0.7266,
-      "pair",
-      {
-       "h": 1.9,
-       "sill": 0.5
-      }
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
      ]
     ],
     "attic": [
      [
-      0.4201,
-      "small",
-      {
-       "w": 0.6,
-       "h": 0.8
-      }
+      0.5,
+      "pair"
      ]
     ]
    }
@@ -1211,7 +1204,17 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "turned"
+    "at": 0.4,
+    "wide": 3,
+    "deep": 1.8,
+    "roof": "gable",
+    "posts": "square",
+    "colors": {
+     "steps": [
+      "wood",
+      "#9a2c26"
+     ]
+    }
    }
   ],
   "parts": [
@@ -1258,6 +1261,9 @@
     3.99,
     11.6
    ]
+  ],
+  "src": [
+   "seen in the street, view of 2017"
   ]
  },
  "s-366_-172": {
@@ -4285,7 +4291,7 @@
   "base_high": 0.8,
   "wall": [
    "siding",
-   "#b9c1bd"
+   "#ecebe6"
   ],
   "trim": "#eeebe2",
   "door": "#5a2a26",
@@ -4295,28 +4301,38 @@
    1,
    1
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a9b2ad"
-   ]
-  },
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "panes",
+   "porches",
+   "returns",
+   "roof",
+   "trim",
+   "window"
+  ],
   "window": "tall",
   "returns": true,
   "windows": {
    "front": {
     "1": [
      [
-      0.165,
+      0.18,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.6213,
+      0.32,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.7,
       "pair"
      ]
     ],
@@ -4326,17 +4342,17 @@
       "tall"
      ],
      [
-      0.4616,
+      0.46,
       "tall"
      ],
      [
-      0.7582,
+      0.76,
       "tall"
      ]
     ],
     "attic": [
      [
-      0.5072,
+      0.5,
       "pair"
      ]
     ]
@@ -4384,6 +4400,9 @@
     11.8
    ]
   ],
-  "roof": "#8d9391"
+  "roof": "#8d9391",
+  "src": [
+   "seen in the street, view of 2017"
+  ]
  }
 }
