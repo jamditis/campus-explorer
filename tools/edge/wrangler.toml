@@ -2,7 +2,11 @@ name = "campus-explorer-site"
 main = "worker.js"
 compatibility_date = "2026-12-27"
 workers_dev = false
-routes = [
-  { pattern = "redhawk.world", custom_domain = true },
-  { pattern = "www.redhawk.world", custom_domain = true },
-]
+# no routes here: the addresses redhawk.world and www belong to this Worker already, and the key that publishes may not change them.
+# www and http go to https://redhawk.world by a redirect rule of the zone (README.md): a plain file starts no code that could do it
+
+[assets]
+directory = "../../.release"
+binding = "ASSETS"
+# a plain file does not start the Worker, so it is free
+run_worker_first = ["/models/bloomfield/*", "/models/kit/*"]

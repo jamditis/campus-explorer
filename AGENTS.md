@@ -4,14 +4,14 @@ Operating contract for any AI coding agent (Claude Code, Codex, Copilot, Gemini,
 
 ## What this is
 
-Open 3D models of New Jersey college campuses, built in Blender 4.5 LTS from free public data, plus a static three.js viewer on GitHub Pages. Montclair State University is the first campus. The `.blend` models live on GitHub Releases, not in git. The viewer (`index.html`, `app.js`, `style.css`, `models/`, `vendor/`) is served straight from `main`.
+Open 3D models of New Jersey college campuses, built in Blender 4.5 LTS from free public data, plus a static three.js viewer at redhawk.world, on Cloudflare. Montclair State University is the first campus. The `.blend` models live on GitHub Releases, not in git. The viewer (`index.html`, `app.js`, `style.css`, `models/`, `vendor/`) is served straight from `main`.
 
 ```
 index.html, app.js, look.js,    Viewer (no build step; import map points at vendor/). Architecture and
 style.css, viewer/              module contract: docs/VIEWER.md
 trees.js                        Per-tree level of detail for the viewer
 models/main/                    GLB tiles + labels/<tile>.json from tools/web-export; detail levels, shared files, manifest.json
-                                and viewer/rooms.json are built into _site/ by tools/web-export/site.sh (Pages workflow), not committed
+                                and viewer/rooms.json are built into _site/ by tools/web-export/site.sh (`site` workflow), not committed
 vendor/                         Vendored three.js and helpers. Do not edit by hand
 blender/smoke_test.py           Headless Blender check run by CI
 blender/scripted/              Scripted builds of whole areas from plan files, one folder per area (one .blend, sw_ tiles).
@@ -21,7 +21,7 @@ tools/web-export/               Box-side export pipeline (paths assume the model
 tools/places/                   build_places.py writes viewer/places.json, build_paths.py viewer/paths.json, build_tracks.py viewer/tracks.json, from OpenStreetMap; build_trains.py writes viewer/service.json and viewer/bloomfield-trains.json from NJ Transit's open schedule
 tools/walker/                   The walking characters of third person (models/walkers): Blender build, sources in its CREDITS.md
 tools/live-trains/              Cloudflare Worker that gives the viewer NJ Transit's live delays; its README has the deploy steps
-tools/edge/                     Cloudflare Worker for redhawk.world: keeps the files of GitHub Pages near the visitor; its README has the deploy step
+tools/edge/                     Publishes the built site at Cloudflare (redhawk.world), with the page that forwards from the old address; its README has the release steps
 tools/viewer-test/              Headless smoke test (smoke.mjs), the shared screenshot tool (shots.mjs), a quick view of raw town squares (preview.mjs), offline cache check (offline.mjs)
 tools/evidence/                 Fetch public evidence for an area and draw it with a grid (outputs stay outside the repo)
 tools/ci/                       repo_guard.py, check_viewer_refs.py, py_tests.py (the Python tests on all cores), phone_tiles.mjs (built site: phones load every tile)

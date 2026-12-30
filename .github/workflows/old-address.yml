@@ -1,0 +1,32 @@
+name: old address
+# Puts the page that forwards to redhawk.world at jamditis.github.io/campus-explorer (tools/edge/old-address). By hand, when that page changes.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: The same page for every path
+        run: cp tools/edge/old-address/index.html tools/edge/old-address/404.html
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: tools/edge/old-address
+      - id: deploy
+        uses: actions/deploy-pages@v5
