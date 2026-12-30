@@ -19,15 +19,6 @@
     "flat",
     6.5,
     0
-   ],
-   [
-    19.5,
-    26.5,
-    6,
-    15.5,
-    "flat",
-    4.0,
-    0
    ]
   ],
   "wall": [
@@ -43,7 +34,7 @@
   "name": "post office",
   "trim": "#f2f1ec",
   "door": "#f0efea",
-  "roof": "#7e8a86",
+  "roof": "#75787a",
   "sill": "#c9c3b6",
   "base": [
    "concrete",
@@ -55,17 +46,12 @@
   "returns": true,
   "eaves": "dentils",
   "base_high": 0.5,
-  "chimneys": [
-   [
-    4.75,
-    19.6,
-    8.9
-   ]
-  ],
+  "chimneys": [],
   "src": [
    "https://commons.wikimedia.org/wiki/File:Glen_Ridge_PO_jeh.JPG",
    "Glen Ridge nomination 1978-80",
-   "aerial 2020"
+   "aerial 2020",
+   "seen in the street, December 2026"
   ],
   "dormers": [],
   "windows": {
@@ -149,6 +135,46 @@
       "wide_garage"
      ]
     ]
+   },
+   "left": {
+    "1": [
+     [
+      0.13,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.3,
+       "sill": 0.85
+      }
+     ],
+     [
+      0.33,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.3,
+       "sill": 0.85
+      }
+     ],
+     [
+      0.62,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.3,
+       "sill": 0.85
+      }
+     ],
+     [
+      0.82,
+      "tall",
+      {
+       "w": 1.05,
+       "h": 2.3,
+       "sill": 0.85
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -160,7 +186,6 @@
    }
   ],
   "unverified": [
-   "windows.left",
    "windows.right",
    "windows.back"
   ]
@@ -173,24 +198,21 @@
    "brick",
    "#8d5a4d"
   ],
-  "trim": "#e9e5da",
+  "trim": "#f3f2ee",
   "base": [
    "concrete",
-   "#b3ada0"
+   "#b9b0a0"
   ],
-  "door": "#3b2d24",
+  "door": "#c4c7c8",
   "sill": "#e4e0d5",
   "roof": "#dcdad2",
   "src": [
    "Glen Ridge nomination 1978-80",
    "aerial 2020",
-   "https://subwaynut.com/njt/montclair_boonton/glen_ridge/index.php"
+   "https://subwaynut.com/njt/montclair_boonton/glen_ridge/index.php",
+   "seen in the street, December 2026"
   ],
-  "unverified": [
-   "door",
-   "base",
-   "shutters"
-  ]
+  "unverified": []
  },
  "1427130138": {
   "front": 130,
