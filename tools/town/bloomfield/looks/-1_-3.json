@@ -3186,7 +3186,8 @@
     "sill": 0.5,
     "sign": {
      "color": "#2c2a2c",
-     "high": 0.6
+     "high": 0.6,
+     "ink": "#b03a30"
     }
    }
   ],
@@ -3264,16 +3265,6 @@
      "high": 0.5,
      "text": "BUTCHER SHOP"
     }
-   },
-   {
-    "from": 0.62,
-    "to": 0.96,
-    "doors": [
-     0.5
-    ],
-    "sill": 0.0,
-    "frame": "#a4552f",
-    "closed": true
    }
   ],
   "windows": {
@@ -3286,6 +3277,18 @@
       "door"
      ]
     ]
+   },
+   "front": {
+    "1": [
+     [
+      0.79,
+      "garage",
+      {
+       "w": 3.2,
+       "h": 2.5
+      }
+     ]
+    ]
    }
   },
   "cornices": [
@@ -3296,7 +3299,8 @@
   ],
   "src": [
    "seen in the street, October 2026"
-  ]
+  ],
+  "garage": "#a4552f"
  },
  "1238417721": {
   "unverified": [
@@ -3547,7 +3551,8 @@
     "out": 0.05,
     "color": "#d6ccb7"
    }
-  ]
+  ],
+  "door": "#2f7d7c"
  },
  "1238417722": {
   "unverified": [

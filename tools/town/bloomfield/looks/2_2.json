@@ -148,26 +148,22 @@
     11,
     0,
     9.5,
-    "ridge_y",
+    "hip",
     5.9,
     0.7
    ]
   ],
   "wall": [
-   "shingles",
-   "#a9a892"
+   "siding",
+   "#e8e8e4"
   ],
   "unverified": [
-   "wall",
+   "panes",
+   "chimneys",
    "trim",
    "door",
-   "windows",
-   "porches",
-   "panes",
-   "shutters",
-   "chimneys",
-   "roof",
-   "front"
+   "base",
+   "windows"
   ],
   "panes": [
    3,
@@ -186,7 +182,8 @@
   "door": "#2f4236",
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, view of 2024"
   ],
   "year": 1928,
   "base": [
@@ -198,10 +195,7 @@
     "1": [
      [
       0.21,
-      "triple",
-      {
-       "w": 2.4
-      }
+      "pair"
      ],
      [
       0.517,
@@ -212,10 +206,7 @@
      ],
      [
       0.812,
-      "triple",
-      {
-       "w": 2.4
-      }
+      "pair"
      ]
     ],
     "2": [
@@ -236,15 +227,18 @@
   },
   "porches": [
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.517,
-    "wide": 3.0,
-    "deep": 1.6,
-    "posts": "round",
+    "wide": 2.6,
+    "deep": 1.8,
     "roof": "gable",
-    "rail": false
+    "wall": [
+     "siding",
+     "#f2f1ec"
+    ]
    }
-  ]
+  ],
+  "shutters": "#c79a4a"
  },
  "s462_356": {
   "front": "s",
@@ -1049,9 +1043,17 @@
   ],
   "wall": [
    "siding",
-   "#b9c0bd"
+   "#d5c6a6"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "chimneys",
+   "trim",
+   "door",
+   "window",
+   "windows",
+   "porches"
+  ],
   "panes": [
    1,
    1,
@@ -1140,6 +1142,9 @@
     "posts": "square",
     "roof": "shed"
    }
+  ],
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s387_390": {
@@ -1232,9 +1237,17 @@
   ],
   "wall": [
    "siding",
-   "#ece6d3"
+   "#e8e8e4"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "trim",
+   "door",
+   "returns",
+   "windows"
+  ],
   "panes": [
    1,
    1,
@@ -1292,9 +1305,13 @@
     "at": 0.516,
     "wide": 6.6,
     "deep": 2.3,
-    "posts": "square",
+    "posts": "turned",
     "roof": "shed"
    }
+  ],
+  "shutters": "#26282a",
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s418_404": {
@@ -1330,9 +1347,19 @@
   ],
   "wall": [
    "siding",
-   "#d3d6d1"
+   "#e8e8e4"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "roof",
+   "door",
+   "bargeboard",
+   "windows",
+   "pier",
+   "base"
+  ],
   "panes": [
    2,
    1,
@@ -1347,7 +1374,7 @@
     10.8
    ]
   ],
-  "roof": "#7c6b66",
+  "roof": "#6b5145",
   "door": "#e8e6df",
   "bargeboard": true,
   "windows": {
@@ -1397,19 +1424,25 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.484,
-    "wide": 6.6,
+    "at": 0.7,
+    "wide": 4.2,
     "deep": 2.3,
-    "posts": "turned",
+    "posts": "pier",
+    "rail": "wall",
     "roof": "hip"
    }
   ],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#b9bdb6"
-   ]
-  }
+  "pier": [
+   "brick",
+   "#93503e"
+  ],
+  "base": [
+   "brick",
+   "#93503e"
+  ],
+  "src": [
+   "seen in the street, view of 2025"
+  ]
  },
  "s420_415": {
   "front": "e",
@@ -1435,9 +1468,16 @@
   ],
   "wall": [
    "siding",
-   "#e9e3c8"
+   "#cdc7ba"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "door",
+   "windows",
+   "trim"
+  ],
   "panes": [
    1,
    1,
@@ -1457,27 +1497,24 @@
    "front": {
     "1": [
      [
-      0.143,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.286,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.729,
+      0.3,
       "pair"
+     ],
+     [
+      0.72,
+      "door",
+      {
+       "light": 0.5
+      }
      ]
     ],
     "2": [
      [
-      0.218,
+      0.25,
+      "sash"
+     ],
+     [
+      0.72,
       "sash"
      ]
     ],
@@ -1491,27 +1528,21 @@
   },
   "porches": [
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.486,
     "wide": 7.7,
     "deep": 2.3,
-    "posts": "round",
-    "roof": "flat",
-    "height": 3.3
+    "roof": "shed",
+    "wall": [
+     "siding",
+     "#f2f1ec"
+    ]
    }
   ],
-  "bays": [
-   {
-    "side": "front",
-    "at": 0.716,
-    "wide": 2.5,
-    "deep": 0.7,
-    "floors": [
-     1,
-     2
-    ],
-    "roof": "none"
-   }
+  "shutters": "#8e2f2c",
+  "trim": "#f2f1ec",
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s419_425": {
@@ -1522,7 +1553,7 @@
     12,
     0,
     8.5,
-    "ridge_x",
+    "ridge_y",
     5.9,
     0.7
    ],
@@ -1538,9 +1569,17 @@
   ],
   "wall": [
    "siding",
-   "#cfc3a2"
+   "#e8ddbf"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "door",
+   "bargeboard",
+   "windows",
+   "porches"
+  ],
   "panes": [
    2,
    1,
@@ -1555,19 +1594,9 @@
     10.2
    ]
   ],
-  "roof": "#8b7d77",
+  "roof": "#6a4a3a",
   "door": "#5a2a26",
   "bargeboard": true,
-  "walls": {
-   "gable": [
-    "shingles",
-    "#a99a7a"
-   ],
-   "front.2": [
-    "shingles",
-    "#c0b28f"
-   ]
-  },
   "windows": {
    "front": {
     "1": [
@@ -1593,12 +1622,7 @@
       "tall"
      ]
     ],
-    "attic": [
-     [
-      0.5,
-      "triple"
-     ]
-    ]
+    "attic": []
    }
   },
   "porches": [
@@ -1610,6 +1634,10 @@
     "posts": "turned",
     "roof": "hip"
    }
+  ],
+  "trim": "#6a4d3a",
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s418_440": {
@@ -2024,9 +2052,16 @@
   ],
   "wall": [
    "siding",
-   "#d6cfb8"
+   "#e8dec2"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "roof",
+   "door",
+   "returns"
+  ],
   "panes": [
    1,
    1,
@@ -2048,31 +2083,28 @@
    "front": {
     "1": [
      [
-      0.857,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.704,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.272,
+      0.3,
       "pair"
+     ],
+     [
+      0.8,
+      "door",
+      {
+       "light": 0.5
+      }
      ]
     ],
     "2": [
      [
-      0.75,
+      0.2,
       "sash"
      ],
      [
-      0.219,
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
       "sash"
      ]
     ],
@@ -2087,12 +2119,15 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.777,
+    "at": 0.8,
     "hood": true,
-    "roof": "shed",
-    "wide": 2.8,
-    "deep": 1.4
+    "roof": "gable",
+    "wide": 1.8,
+    "deep": 1.3
    }
+  ],
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s453_409": {
@@ -2104,8 +2139,8 @@
     0,
     6.5,
     "ridge_y",
-    8.3,
-    0.24
+    6.6,
+    0.8
    ],
    [
     0,
@@ -2113,15 +2148,24 @@
     0,
     6,
     "flat",
-    6.6,
+    6.4,
     0
    ]
   ],
   "wall": [
    "siding",
-   "#e4e0d2"
+   "#e9dfc3"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "chimneys",
+   "window",
+   "door",
+   "windows",
+   "porches",
+   "roof",
+   "bays"
+  ],
   "panes": [
    2,
    1,
@@ -2136,80 +2180,74 @@
    ]
   ],
   "window": "tall",
-  "eaves": "brackets",
   "door": "#3b2d24",
-  "storeys": 3,
+  "storeys": 2,
   "year": 1870,
   "windows": {
    "front": {
     "1": [
      [
-      0.196,
+      0.2,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.527,
-      "tall"
-     ],
-     [
-      0.826,
-      "tall"
      ]
     ],
     "2": [
      [
-      0.212,
+      0.25,
       "tall"
      ],
      [
-      0.527,
+      0.7,
       "tall"
-     ],
-     [
-      0.826,
-      "tall"
-     ]
-    ],
-    "3": [
-     [
-      0.212,
-      "square",
-      {
-       "sill": 0.8,
-       "h": 0.95
-      }
-     ],
-     [
-      0.527,
-      "square",
-      {
-       "sill": 0.8,
-       "h": 0.95
-      }
-     ],
-     [
-      0.826,
-      "square",
-      {
-       "sill": 0.8,
-       "h": 0.95
-      }
      ]
     ]
    }
   },
   "porches": [
    {
-    "kind": "open",
-    "at": 0.519,
-    "wide": 5.7,
-    "deep": 2.2,
-    "posts": "turned",
+    "kind": "stoop",
+    "at": 0.2,
+    "hood": true,
+    "roof": "gable",
+    "wide": 2.0,
+    "deep": 1.4
+   }
+  ],
+  "base": [
+   "fieldstone",
+   "#8d867b"
+  ],
+  "base_high": 1.4,
+  "roof": "#8b8d8f",
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.5,
+    "wide": 1.8,
+    "high": 1.4,
+    "back": 1.0,
+    "roof": "gable",
+    "windows": 1
+   }
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.7,
+    "wide": 2.6,
+    "deep": 0.7,
+    "floors": [
+     1
+    ],
+    "shape": "canted",
     "roof": "hip"
    }
+  ],
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s457_420": {
@@ -2366,9 +2404,17 @@
   ],
   "wall": [
    "siding",
-   "#eae8e1"
+   "#eadf9f"
   ],
-  "unverified": true,
+  "unverified": [
+   "panes",
+   "window",
+   "chimneys",
+   "door",
+   "bargeboard",
+   "windows",
+   "porches"
+  ],
   "panes": [
    2,
    1,
@@ -2383,40 +2429,31 @@
     10.9
    ]
   ],
-  "roof": "#928e8c",
+  "roof": "#6a4d3d",
   "door": "#26323f",
   "bargeboard": true,
-  "walls": {
-   "gable": [
-    "shingles",
-    "#c9ccc9"
-   ]
-  },
   "windows": {
    "front": {
     "1": [
      [
-      0.179,
+      0.25,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.318,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.724,
+      0.65,
       "pair"
      ]
     ],
     "2": [
      [
       0.24,
+      "tall"
+     ],
+     [
+      0.72,
       "tall"
      ]
     ],
@@ -2430,27 +2467,28 @@
   },
   "porches": [
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.5,
     "wide": 7.8,
     "deep": 2.3,
-    "posts": "turned",
-    "roof": "flat",
-    "height": 3.4
+    "roof": "shed",
+    "wall": [
+     "siding",
+     "#eadf9f"
+    ]
    }
   ],
-  "bays": [
+  "fences": [
    {
+    "kind": "picket",
     "side": "front",
-    "at": 0.712,
-    "wide": 2.6,
-    "deep": 0.75,
-    "floors": [
-     1,
-     2
-    ],
-    "roof": "none"
+    "out": 4.0,
+    "high": 1.0,
+    "color": "#f2f1ec"
    }
+  ],
+  "src": [
+   "seen in the street, view of 2025"
   ]
  },
  "s457_450": {

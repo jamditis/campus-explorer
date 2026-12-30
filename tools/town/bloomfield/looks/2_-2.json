@@ -894,7 +894,14 @@
   ]
  },
  "1289150660": {
-  "unverified": true,
+  "unverified": [
+   "chimneys",
+   "windows",
+   "porches",
+   "dormers",
+   "trim",
+   "roof"
+  ],
   "front": "w",
   "parts": [
    [
@@ -927,25 +934,21 @@
    "front": {
     "1": [
      [
-      0.13,
-      "door"
+      0.2,
+      "door",
+      {
+       "light": 0.5
+      }
      ],
      [
-      0.308,
-      "door"
-     ],
-     [
-      0.774,
+      0.6,
       "pair"
      ]
     ],
     "2": [
      [
       0.21,
-      "door",
-      {
-       "light": 0.6
-      }
+      "sash"
      ],
      [
       0.6,
@@ -957,30 +960,38 @@
   },
   "porches": [
    {
-    "kind": "two",
-    "wide": 7.3,
+    "kind": "open",
+    "wide": 4.6,
     "deep": 1.8,
-    "height": 5.25,
     "posts": "square",
-    "at": 0.5
+    "at": 0.3,
+    "roof": "hip"
    }
   ],
-  "dormers": [
-   {
-    "wide": 3,
-    "high": 1.5,
-    "back": 0.3,
-    "windows": 2,
-    "at": 0.747
-   }
-  ],
+  "dormers": [],
   "wall": [
    "siding",
-   "#cbc3ae"
+   "#cfd2d2"
   ],
   "trim": "#efeadc",
-  "door": "#4a3b32",
-  "roof": "#77777a"
+  "door": "#d6b23c",
+  "roof": "#77777a",
+  "towers": [
+   {
+    "side": "front",
+    "at": 0.92,
+    "out": -0.2,
+    "wide": 2.8,
+    "shape": "octagon",
+    "high": 6.9,
+    "peak": 3.0,
+    "roof": "cone",
+    "windows": "sash"
+   }
+  ],
+  "src": [
+   "seen in the street, view of 2020"
+  ]
  },
  "1289150663": {
   "unverified": [
@@ -1077,11 +1088,10 @@
  },
  "1289150662": {
   "unverified": [
-   "trim",
-   "door",
    "chimneys",
    "windows",
-   "which house of the row it is"
+   "door",
+   "dormers"
   ],
   "front": "w",
   "parts": [
@@ -1166,21 +1176,25 @@
   ],
   "wall": [
    "siding",
-   "#ebe5d2"
+   "#dcc68f"
   ],
   "door": "#26323f",
   "dormers": [],
   "src": [
-   "seen in the street, October 2026"
-  ]
+   "seen in the street, October 2026",
+   "seen in the street, view of 2020"
+  ],
+  "base_high": 1.1
  },
  "1289150661": {
   "unverified": [
+   "chimneys",
+   "windows",
+   "porches",
    "trim",
    "door",
-   "chimneys",
-   "porches",
-   "which house of the row it is"
+   "dormers",
+   "bays"
   ],
   "front": "w",
   "parts": [
@@ -1240,23 +1254,24 @@
   },
   "porches": [
    {
-    "kind": "stoop",
-    "hood": true,
-    "wide": 2,
+    "kind": "open",
+    "at": 0.157,
+    "wide": 2.2,
+    "deep": 1.5,
     "roof": "gable",
-    "deep": 1.3,
-    "at": 0.157
+    "posts": "square"
    }
   ],
   "wall": [
    "siding",
-   "#e2d8bc"
+   "#e8e8e4"
   ],
   "trim": "#ebe5d6",
   "door": "#5a2a26",
   "dormers": [],
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2020"
   ],
   "bays": [
    {
@@ -1271,7 +1286,8 @@
     "shape": "canted",
     "roof": "hip"
    }
-  ]
+  ],
+  "base_high": 1.3
  },
  "1289150664": {
   "unverified": true,
@@ -2214,30 +2230,33 @@
  "1288467563": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2020"
   ],
   "unverified": [
    "trim",
-   "wall",
-   "windows",
-   "frame",
-   "door",
-   "base"
+   "roof",
+   "eaves",
+   "base",
+   "porches",
+   "dormers",
+   "chimneys",
+   "windows"
   ],
   "front": "e",
   "wall": [
    "siding",
-   "#ece8da"
+   "#ece4cb"
   ],
   "walls": {
    "gable": [
     "shingles",
-    "#e0dac6"
+    "#b89d74"
    ]
   },
   "trim": "#e9e6da",
   "roof": "#5a5e64",
-  "door": "#3f4d5a",
+  "door": "#6d2433",
   "eaves": "rafters",
   "base": [
    "brick",
@@ -2322,9 +2341,9 @@
      ],
      [
       0.8,
-      "door",
+      "double",
       {
-       "light": 0.5
+       "light": 0.6
       }
      ]
     ],
@@ -2354,28 +2373,30 @@
  "1288467562": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2020"
   ],
   "unverified": [
    "trim",
-   "wall",
+   "door",
+   "eaves",
+   "base",
    "windows",
-   "frame",
    "porches"
   ],
   "front": "e",
   "wall": [
    "siding",
-   "#e7e0c9"
+   "#e2d6b8"
   ],
   "walls": {
    "gable": [
     "shingles",
-    "#ddd3b6"
+    "#cbb78f"
    ]
   },
   "trim": "#ece8dc",
-  "roof": "#5d6166",
+  "roof": "#5f6f80",
   "door": "#8a2433",
   "eaves": "rafters",
   "base": [
@@ -2429,7 +2450,7 @@
   "porches": [
    {
     "kind": "open",
-    "posts": "turned",
+    "posts": "square",
     "rail": true
    }
   ]
