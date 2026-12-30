@@ -1,19 +1,19 @@
 """The Green and the ground of the church at its north end: walks, the church's drive and forecourt,
-the island of the Soldiers' and Sailors' Monument, and the monuments, stones and benches on them.
+the monuments, stones and benches on them (the Soldiers' and Sailors' Monument: monument.py).
 
 Every edge is read from the 2020 aerial (0.1 m) as straight runs and arcs; it takes the place of the
-survey's outlines there, which follow the picture's cells. The Soldiers' and Sailors' Monument
-(Sally James Farnham, 1912) is from a postcard, its scale from the width of its base in the aerial;
-the stones and the slab are from photographs on Wikimedia Commons. UNVERIFIED: where the
-stones of the memorial trees, the slab and the benches stand, and all their sizes.
+survey's outlines there, which follow the picture's cells. The stones and the slab
+are from photographs on Wikimedia Commons. UNVERIFIED: where the stones of the memorial trees, the
+slab and the benches stand, and all their sizes.
 """
 
 import math
 
 import esplanade
 import garden
+import monument
 from forms import turned
-from openings import Face, bar
+from openings import Face
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -58,17 +58,10 @@ CORNERS = [
 ]  # fmt: skip
 DRIVE = 6.9, [(42.0, 223.6), (50.6, 227.8), (57.6, 234.4), (62.6, 242.4), (65.6, 251.0),
               (66.9, 260.0), (66.8, 272.0), (66.0, 286.0), (65.6, 300.0)]  # fmt: skip
-ISLAND = [(6.4, -119.0), (7.6, -118.0), (9.0, -118.4), (10.2, -125.0), (13.0, -132.4),
-          (16.2, -141.0), (18.6, -149.6), (18.2, -154.0), (15.6, -159.4), (13.6, -160.2),
-          (10.6, -157.4), (7.6, -150.0), (6.3, -141.0), (6.2, -130.0)]  # fmt: skip
-OLD_ISLAND = box(4.0, -160.5, 21.5, -131.5)  # where the map has it
-SOLDIERS = (12.3, -148.6)
 POLE = (37.0, -88.0)
 WAR = (28.6, 12.8)  # the war monument
 SPRUCE = (52.0, 33.0)
 
-STONE = ("", "stone_b5b1a8", "#b5b1a8")
-BRONZE = ("metal", "trim_6b5136", "#6b5136")
 GREENED = ("metal", "trim_6f8f7e", "#6f8f7e")
 SLAB = ("", "stone_33383a", "#33383a")
 PLATE = ("metal", "trim_4a3a28", "#4a3a28")
@@ -167,13 +160,13 @@ def grown(trees):
 def redraw(p, d):
     """The ground of the green, the church and the island in place of the survey's; and the trees
     that stood on a walk a step aside."""
-    island = Polygon(ISLAND).buffer(-0.5).buffer(0.5, 8)
-    d["road"] = d["road"].union(OLD_ISLAND).difference(island)
+    island, old = monument.shape(monument.ISLAND), monument.OLD_ISLAND
+    d["road"] = d["road"].union(old).difference(island)
     area = unary_union([Polygon(GREEN), Polygon(CHURCH)]).difference(d["road"])
     paved = walks().intersection(area)
     drive = ribbon(*DRIVE).intersection(area).difference(paved)
     for k in ("lawn", "pave", "stall", "lot", "yard"):
-        d[k] = d[k].difference(unary_union([area, OLD_ISLAND, island]))
+        d[k] = d[k].difference(unary_union([area, old, island]))
     d["pave"], d["yard"] = d["pave"].union(paved), d["yard"].union(drive)
     d["lawn"] = unary_union([d["lawn"], area.difference(paved.union(drive)), island])
     hard = paved.union(drive)
@@ -183,65 +176,15 @@ def redraw(p, d):
         if hard.buffer(0.5).contains(q):
             near = hard.buffer(0.8).boundary
             q = near.interpolate(near.project(q))
-        if not OLD_ISLAND.contains(q):  # the island has one tree, at its north end
+        if not old.contains(q):
             rows.append([round(q.x, 2), round(q.y, 2), *t[2:]])
-    rows.append([8.8, -128.0, 5.2, 2.6, 0])
+    rows += [[*t, 0] for t in monument.TREES]
     if "NorwaySpruce" not in p.d["kinds"]:
         p.d["kinds"].append("NorwaySpruce")
     rows.append([*SPRUCE, 11.0, 3.4, p.d["kinds"].index("NorwaySpruce")])
     rows.append([33.6, -92.0, 4.6, 1.9, 0])  # the small trimmed one at the pole
     p.d["trees"] = rows
     return d
-
-
-def square(m, c, u, profile, mat):
-    """Square stages: (half the width, height) from below to above."""
-    a = math.atan2(u[1], u[0]) + math.pi / 4
-    turned(m, c, [(h * math.sqrt(2), z) for h, z in profile], mat, 4, a)
-
-
-def soldiers(m, p):
-    """A stepped granite base, a fluted column and the bronze woman with the flag."""
-    c, z, u = SOLDIERS, p.z(*SOLDIERS), (0.98, 0.2)
-    square(m, c, u, [(1.6, z - 0.3), (1.6, z + 0.34), (1.0, z + 0.34), (1.0, z + 0.58),
-                     (0.8, z + 0.58), (0.74, z + 0.84), (0.53, z + 0.88), (0.5, z + 1.72),
-                     (0.6, z + 1.78), (0.6, z + 1.92), (0.42, z + 2.0), (0.42, z + 2.14),
-                     (0.0, z + 2.14)], STONE)  # fmt: skip
-    turned(m, c, [(0.38, z + 2.14), (0.38, z + 2.24), (0.3, z + 2.32)], STONE, 20)
-    n = 40  # the flutes: every second point lies deeper
-    rows = []
-    for r, h in ((0.29, z + 2.32), (0.275, z + 4.2), (0.235, z + 6.45)):
-        rows.append(([(c[0] + (r if k % 2 else r * 0.9) * math.cos(2 * math.pi * k / n),
-                       c[1] + (r if k % 2 else r * 0.9) * math.sin(2 * math.pi * k / n))
-                      for k in range(n)], h))  # fmt: skip
-    for (a, h0), (b, h1) in zip(rows, rows[1:], strict=False):
-        for k in range(n):
-            j = (k + 1) % n
-            m.poly([(*a[k], h0), (*a[j], h0), (*b[j], h1), (*b[k], h1)], STONE)
-    square(m, c, u, [(0.24, z + 6.45), (0.36, z + 6.62), (0.42, z + 6.64), (0.42, z + 6.8),
-                     (0.0, z + 6.8)], STONE)  # fmt: skip
-    f = z + 6.8
-    turned(m, c, [(0.27, f), (0.25, f + 0.12), (0.2, f + 0.35), (0.24, f + 0.7), (0.17, f + 1.02),
-                  (0.2, f + 1.3), (0.1, f + 1.47), (0.06, f + 1.52), (0.1, f + 1.6),
-                  (0.1, f + 1.72), (0.0, f + 1.8)], BRONZE, 10)  # fmt: skip
-    west, side = (-0.98, -0.2), (-0.2, 0.98)
-    at = lambda a, b, h: (c[0] + west[0] * a + side[0] * b,  # noqa: E731
-                          c[1] + west[1] * a + side[1] * b, f + h)  # fmt: skip
-    bar(m, at(0.05, 0.16, 1.32), at(0.25, 0.55, 1.5), 0.045, BRONZE)  # the arm with the wreath
-    bar(m, at(0.25, 0.55, 1.5), at(0.3, 0.8, 1.62), 0.035, BRONZE)
-    wreath = [(0.05, f + 1.58), (0.13, f + 1.62), (0.05, f + 1.66)]
-    turned(m, at(0.3, 0.86, 0)[:2], wreath, BRONZE, 8)
-    bar(m, at(0.05, -0.16, 1.3), at(0.1, -0.34, 1.12), 0.045, BRONZE)
-    bar(m, at(0.12, -0.42, 0.4), at(0.1, -0.2, 2.5), 0.022, BRONZE)  # the staff, and the flag on it
-    fold = []
-    for k in range(6):
-        s = k / 5
-        out = 0.3 + 0.36 * math.sin(math.pi * min(s + 0.15, 1))
-        fold.append((at(0.1 - 0.06 * s, -0.22 - 0.02 * s, 2.35 - 1.5 * s),
-                     at(0.02 + 0.09 * (k % 2), -out, 2.0 - 1.7 * s)))  # fmt: skip
-    for (a, b), (e, g) in zip(fold, fold[1:], strict=False):
-        m.poly([a, b, g, e], BRONZE)
-        m.poly([e, g, b, a], BRONZE)
 
 
 def boulder(m, p, at, size, turn, mat, seed=1):
@@ -353,7 +296,6 @@ BENCHES = [(0, 0.17, 1), (0, 0.29, 1), (0, 0.42, 1), (0, 0.55, 1), (0, 0.77, 1),
 
 def build(m, p):
     with m.inferred():
-        soldiers(m, p)
         flagpole(m, p)
         brown = ("concrete", "rock_85796a", "#85796a")
         boulder(m, p, (23.4, -94.2), (1.9, 1.1, 1.45), 2.3, brown, 2)  # Joseph Bloomfield, 1928
