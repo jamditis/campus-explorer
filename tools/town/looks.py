@@ -90,6 +90,28 @@ def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
 PLANT_MATS = mats("metal", "#8f9292", "#8f9292", "#8f9292")
 
 
+def swaps(mats, zones):
+    """For each house of one outline (`split` of a look) which of the outline's materials it has in
+    another colour, {mat: mat}."""
+    out = []
+    for q in zones:
+        own = recolored(mats, q | ({"shutter": q["shutters"]} if "shutters" in q else {}))
+        out.append({mats[k]: own[k] for k in own if k in mats and own[k] != mats[k]})
+    return out
+
+
+def recolored(mats, colors):
+    """The materials with colours of their own: walls, base and pier as [kind, colour]."""
+    out = dict(mats)
+    for k, c in colors.items():
+        if k in ("wall", "base", "pier"):
+            out[k] = material(*c)
+        elif k in mats:
+            cat, name, _ = mats[k]
+            out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
+    return out
+
+
 DOORS = ["#5a2a26", "#26323f", "#e8e6df", "#2f4236", "#3b2d24"]
 
 

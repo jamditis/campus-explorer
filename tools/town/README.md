@@ -66,14 +66,17 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `trim`, `frame`, `door`, `garage`, `shutters`, `roof`, `sill`, `base`, `pier`, `floor`, `rail` | Colours; `base` and `pier` (of a porch) as `[kind, colour]` |
 | `windows` | By side, then by floor (`"1"`, `"2"`, `"+"` for the others, `"attic"` for a gable): a number, `"3 pair"`, or `[[at, kind, {more}], ...]`; `[]` for none. The kinds and `more` are at the top of `sides.py` |
 | `panes`, `heads`, `window` | Bars `[columns, rows]` of the upper sash and of the lower one; heads in masonry (stone, brick, hood, pediment, none); the kind of the windows that no row names |
-| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch |
+| `porches` | `{kind: open, enclosed, two, stoop or none, side, at, wide, deep, height, roof: shed, gable, hip or flat, posts: square, box, round, turned, pier, iron or none, rail, steps, hood, wall}`. Without `wide` it stands where the scan has a porch. `pairs`: two slender posts at each place; `arches`: `trim` or `wall`, round arches between the posts, `rise` their height. `wrap`: `left` or `right`, the porch goes on round that corner for `along` metres. A stoop's `hood` has a `roof` (shed, gable, flat, round), a `rise` and, if `brackets`, two brackets |
+| `pents` | `{side, from, to, z, deep, rise}`: narrow roofs along a wall, without `z` over the ground floor |
+| `split` | Houses side by side in one outline, from left to right along the front: `[{to, wall, roof, trim, door, shutters, base}, ...]`, `to` a share of the front (the last has none); what a row does not say it has from the look |
+| `colors` | In a porch, stoop, bay, tower, dormer or pent roof: colours of its own, `{roof, trim, wall, base, pier}` |
 | `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall}` |
-| `dormers` | `{side, at, wide, high, back, roof: gable or shed, windows}`, or rows as in the plan. They take the place of the scan's |
+| `dormers` | `{side, at, wide, high, back, roof: gable, shed or eyebrow (a wave of the roof over a low window), windows}`, or rows as in the plan. They take the place of the scan's |
 | `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color}` |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
 | `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`. A part's own kinds: `ridge_x`, `ridge_y`, `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |
-| `towers` | `{side, at, out, wide, shape: round, octagon or square, high (its eaves), peak (its roof), roof: cone, dome or flat, windows, wall}`; at 0 or 1 it stands on the corner |
+| `towers` | `{side, at, out, wide, shape: round, octagon, square or rounded (square with round corners), high (its eaves), peak (its roof), roof: cone, dome or flat, windows, wall}`; at 0 or 1 it stands on the corner |
 | `timbers` | Half-timbering from a floor up: `{from: 2, color}` |
 | `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
 | `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |

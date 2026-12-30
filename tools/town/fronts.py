@@ -8,9 +8,10 @@ import letters
 import porches
 import sides
 from facade import Wall, bays_of
-from looks import material, paint
+from looks import material, paint, recolored, swaps
 
-KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters"}
+KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
+        "split", "pents"}  # fmt: skip
 
 
 class Block:
@@ -93,6 +94,18 @@ class Block:
         """The walls of one body of the building. `pieces(a, b)`: the parts of a wall [(a, b, the
         top of the neighbour against it or None)]; `foot(a, b)`: its foot; `first`: whether the
         body stands on the ground."""
+        zones = self.look.get("split")  # houses side by side in one outline
+        if zones and "front" in self.extent:
+            told = self.look.get("unverified") or ()
+            lo, hi = self.extent["front"]
+            cuts = [lo + (hi - lo) * q["to"] for q in zones[:-1]]
+            with self.m.parted(self.along("front"), cuts, swaps(self.mats, zones),
+                               told is not True and "split" not in told):  # fmt: skip
+                self.pieces(pieces, foot, detail, first)
+        else:
+            self.pieces(pieces, foot, detail, first)
+
+    def pieces(self, pieces, foot, detail, first):
         roof = self.top - self.look.get("parapet", 0.6)
         levels = self.levels(roof)
         for wall in self.walls:
@@ -191,6 +204,16 @@ class Block:
                 spec = q | ({"paint": material(*q["wall"])} if "wall" in q else {})
                 porches.bay_window(w, s, z0, z1 - 0.1, spec, look, detail, len(floors),
                                    low - 0.3 if min(floors) == 1 else None)  # fmt: skip
+        for q in look.get("pents", []):
+            if q.get("side", "front") == name:
+                a, b = (lo + (hi - lo) * q.get(k, d) - wall[3] - s0
+                        for k, d in (("from", 0), ("to", 1)))  # fmt: skip
+                a, b = max(a, 0.0), min(b, w.len)
+                if b - a > 0.3 and self.seen(wall[3] + s0 + (a + b) / 2, name, wall):
+                    z = low + q.get("z", levels[min(1, len(levels) - 1)] - 0.3)
+                    v = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
+                             recolored(w.mats, q.get("colors", {})))  # fmt: skip
+                    porches.house_roof(v, a, b, q.get("deep", 0.6), z, "shed", q.get("rise", 0.4))
         for q in look.get("cornices", [{"kind": "plain"}] if name == "front" else []):
             if here(q) and q["kind"] != "none":
                 cornice(w, q, low + q["z"] if "z" in q else self.top, detail)

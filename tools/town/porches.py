@@ -19,7 +19,7 @@ def rect(house, spec, s):
     wide = min(max(spec.get("wide", hi - lo), 2.4), hi - lo)
     mid = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + wide / 2), hi - wide / 2)
     p = house.owner(s, mid, 1)
-    face, deep = house.face_of(p, s), spec.get("deep", 2.1)
+    face, deep = foot_of(house, p, s, wide), spec.get("deep", 2.1)
     kind = spec.get("roof", "shed")
     two = spec["kind"] == "two"
     low = spec.get("height") or (
@@ -35,12 +35,44 @@ def rect(house, spec, s):
     return [c, d, a, b, roof, low, ROOFS[kind]]
 
 
+def foot_of(house, p, s, wide):
+    """Where a porch meets the wall: a roof edge that is mostly over porches moves out of the way
+    (houses.meet), under any other one the wall stands in from it."""
+    a, b = house.line(p, s)
+    return house.face_of(p, s) if wide > 0.5 * (b - a) else house.wall_line(p, s)
+
+
+def wrapped(house, spec, s, row):
+    """A porch round a corner (`wrap` 'left' or 'right'): the front's roof `row` up to the corner,
+    a strip `along` metres of that side, and the corner between them, [(row, name, the sides
+    where it goes on)]. The sides are those of the porch, seen from outside."""
+    order, back = "senw", {"s": "n", "n": "s", "e": "w", "w": "e"}
+    r = order[(order.index(s) + (1 if spec["wrap"] == "right" else -1)) % 4]
+    lo, hi = house.extent[r]
+    along = min(spec.get("along", (hi - lo) / 2), hi - lo)
+    p = house.owner(r, lo if spec["wrap"] == "right" else hi, 1)
+    face, deep = foot_of(house, p, r, along), row[3] - row[2] if s in "sn" else row[1] - row[0]
+    x, y = (0, 2) if s in "sn" else (2, 0)  # where a row holds what lies along the front
+    front, side, corner = list(row), list(row), list(row)
+    way, out = (1 if r in "ne" else -1), (1 if s in "ne" else -1)
+    front[x + (1 if way > 0 else 0)] = face
+    side[x], side[x + 1] = corner[x], corner[x + 1] = sorted((face, face + way * deep))
+    wall = row[y] if out > 0 else row[y + 1]
+    side[y], side[y + 1] = sorted((wall, wall - out * along))
+    side[4] = LEAN[r] if row[4] != "flat" else "flat"
+    corner[4] = "hip_" + s + r if row[4] != "flat" else "flat"
+    return [(front, "front", r), (side, "side", s), (corner, "corner", back[s] + back[r])]
+
+
 def porch(house, p, spec, shut):
     """The porch under the roof `p`: open, enclosed or of two storeys. `shut`: the side of it that
-    is the house's wall."""
+    is the house's wall. A piece of one that goes round a corner (`p.piece`) is open to the next
+    (`p.joined`)."""
     m, mats, low = house.m, house.mats, house.low
-    out = {"s": "n", "n": "s", "e": "w", "w": "e"}[shut]
-    i = {s: 0.25 for s in "senw"} | {shut: 0.0}
+    back = {"s": "n", "n": "s", "e": "w", "w": "e"}
+    corner = p.piece == "corner"
+    out = p.joined and back[p.joined[0]] if corner else back[shut]
+    i = {s: 0.25 for s in "senw"} | {s: 0.0 for s in ("" if corner else shut) + p.joined}
     x0, x1, y0, y1 = p.x0 + i["w"], p.x1 - i["e"], p.y0 + i["s"], p.y1 - i["n"]
     line = {"s": ((x0, y0), (x1, y0)), "e": ((x1, y0), (x1, y1)), "n": ((x1, y1), (x0, y1)),
             "w": ((x0, y1), (x0, y0))}  # fmt: skip
@@ -52,7 +84,7 @@ def porch(house, p, spec, shut):
     m.prism(ring_, low + house.base - 0.12, low + house.base, mats["floor"], bottom=True)
     level = p.kind == "flat" or p.kind.startswith("ridge")
     top = lambda x, y: p.low - 0.1 if level else p.z(x, y) - 0.1  # noqa: E731
-    open_ = [s for s in "senw" if s != shut]
+    open_ = [s for s in "senw" if s not in p.joined and (corner or s != shut)]
     (ax, ay), (bx, by) = line[out]
     length = math.dist((ax, ay), (bx, by))
     begin = house.sign(out) * (ax if out in "sn" else ay)
@@ -61,7 +93,7 @@ def porch(house, p, spec, shut):
     if "steps" in spec and not (doors and "porches" in house.usual):
         ways = [(length * spec["steps"], FREE)]
     else:
-        ways = doors or [(length / 2, FREE)]
+        ways = doors or ([] if p.piece in ("side", "corner") else [(length / 2, FREE)])
     cuts, gates = spaced(
         length, doors + ways, ways, length / spec["bays"] if spec.get("bays") else 2.5
     )
@@ -84,6 +116,10 @@ def porch(house, p, spec, shut):
                 side = math.dist(*line[s])
                 k = max(1, round(side / 2.6))
                 where = cuts if s == out else [side * j / k for j in range(k + 1)]
+                if p.joined:  # the next piece has the post where the two meet
+                    near = "senw"[("senw".index(s) - 1) % 4], "senw"[("senw".index(s) + 1) % 4]
+                    spec = spec | {"bare": [t for t, q in zip((0, -1), near, strict=True)
+                                            if corner and q in p.joined]}  # fmt: skip
                 bay(house, line[s], s, where, gates if s == out and z == house.base else (), z,
                     (lambda *q, h=head: h) if head else top, spec)  # fmt: skip
     u = ((bx - ax) / length, (by - ay) / length)
@@ -148,11 +184,17 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
     at = lambda t: (ax + u[0] * t + inner[0] * 0.12, ay + u[1] * t + inner[1] * 0.12)  # noqa: E731
     along = house.u if s in "sn" else house.v
     kind = spec.get("posts", "square")
-    for t in cuts:
-        q = at(min(max(t, 0.12), length - 0.12))
-        if house.before_a_door(q):  # a porch too narrow for its door
+    skip = {cuts[k] for k in spec.get("bare", ())}
+    pair = 0.17 if spec.get("pairs") else 0.0  # two slender columns side by side
+    for cut in cuts:
+        t = min(max(cut, 0.12 + pair), length - 0.12 - pair)
+        if cut in skip or house.before_a_door(at(t)):  # a porch too narrow for its door
             continue
-        post(house, q, kind, z, head(*q))
+        for q in {at(t - pair), at(t + pair)}:
+            post(house, q, kind, z, head(*q))
+    if spec.get("arches"):
+        for a, b in zip(cuts, cuts[1:], strict=False):
+            arch(house, at, a + 0.1 + pair, b - 0.1 - pair, z, head, spec)
     e = [head(*at(t)) for t in (0.0, length)]
     if abs(e[0] - e[1]) < 0.05:  # the beam, where the roof's edge is level
         c = at(length / 2)
@@ -184,6 +226,28 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
                         w.at(t - 0.02, low + z + 0.82, out),
                     ]
                     m.poly(r if out > 0 else r[::-1], rail)
+
+
+def arch(house, at, a, b, z, head, spec):
+    """A round arch between two posts of a porch: the panel over it from the arch to the roof.
+    `arches`: 'trim' or 'wall', what it is made of; `rise`: its height, else half its width."""
+    if b - a < 0.6:
+        return
+    low, mat = house.low, house.mats["wall" if spec["arches"] == "wall" else "trim"]
+    top = min(head(*at(a)), head(*at(b))) - 0.3
+    rise = min(spec.get("rise", (b - a) / 2), top - z - 1.5)
+    c, r = (a + b) / 2, (b - a) / 2
+    w, n = Wall(house.m, house.xy(*at(a)), house.xy(*at(b)), house.mats), 10
+    line = [(c - r * math.cos(math.pi * k / n), top - rise * (1 - math.sin(math.pi * k / n)))
+            for k in range(n + 1)]  # fmt: skip
+    for (s, zs), (t, zt) in zip(line, line[1:], strict=False):
+        ts, tt = head(*at(s)), head(*at(t))
+        s, t = s - a, t - a
+        front = [(s, zs), (t, zt), (t, tt), (s, ts)]
+        w.m.poly([w.at(q, low + h, 0.06) for q, h in front], mat)
+        w.m.poly([w.at(q, low + h, -0.06) for q, h in front[::-1]], mat)
+        w.m.poly([w.at(s, low + zs, -0.06), w.at(t, low + zt, -0.06), w.at(t, low + zt, 0.06),
+                  w.at(s, low + zs, 0.06)], mat)  # fmt: skip
 
 
 def post(house, q, kind, z, top):
@@ -219,7 +283,8 @@ def steps(house, mid, out, wide=0.75, foot=0.0):
 
 
 def stoop(house, spec, s):
-    """A landing before a door with steps; `hood`: a small roof over it on brackets."""
+    """A landing before a door with steps; `hood`: a small roof over it, its shape `roof` (shed,
+    gable, flat, round), its height `rise`, on `brackets`."""
     lo, hi = house.extent[s]
     half, sign = min(spec.get("wide", 1.7), hi - lo) / 2, house.sign(s)
     t = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + half), hi - half)
@@ -238,11 +303,37 @@ def stoop(house, spec, s):
         z = house.base + 2.45
         w = Wall(house.m, house.xy(*spot(lo, 0)), house.xy(*spot(hi, 0)), house.mats)
         a, b, d = t - lo - half, t - lo + half, min(deep, 1.0)
-        house_roof(w, a, b, d, house.low + z, spec.get("roof", "shed"), 0.45)
+        house_roof(w, a, b, d, house.low + z, spec.get("roof", "shed"), spec.get("rise", 0.45))
+        for s0 in (a + 0.06, b - 0.14) if spec.get("brackets") else ():
+            bracket(w, s0, house.low + z - 0.12, d * 0.8)
+
+
+def bracket(w, s, z, deep, wide=0.08, high=0.55):
+    """A bracket under a hood: a slanted timber from the wall to its edge."""
+    at, put, mat = w.at, w.m.poly, w.mats["trim"]
+    foot, head, tip = (z - high, 0.0), (z, 0.0), (z, deep)
+    for q, ring in ((s, (head, foot, tip)), (s + wide, (foot, head, tip))):
+        put([at(q, h, o) for h, o in ring], mat)
+    put([at(s, *foot), at(s + wide, *foot), at(s + wide, *tip), at(s, *tip)], mat)
+
+
+def pent(house, spec):
+    """A narrow roof along a wall: `side`, `from`, `to` (shares), over the ground floor or at `z`
+    (metres over the ground), `deep`, `rise`."""
+    s = house.side_named(spec.get("side", "front"))
+    lo, hi = house.extent[s]
+    a, b = (lo + (hi - lo) * spec.get(k, d) for k, d in (("from", 0), ("to", 1)))
+    p, rise = house.owner(s, (a + b) / 2, 1), spec.get("rise", 0.4)
+    ends = p.side(s)
+    w = Wall(house.m, house.xy(*ends[0]), house.xy(*ends[1]), house.mats)
+    t0 = house.line(p, s)[0]
+    z = spec.get("z", house.base + house.storey(p) - 0.15)
+    house_roof(w, max(a - t0, 0.0), min(b - t0, w.len), spec.get("deep", 0.6), house.low + z,
+               "shed", rise)  # fmt: skip
 
 
 def house_roof(w, a, b, deep, z, kind, rise):
-    """A small roof on the wall from a to b: 'shed', 'gable', 'flat'."""
+    """A small roof on the wall from a to b: 'shed', 'gable', 'flat', 'round'."""
     at, put = w.at, w.m.poly
     roof, trim = w.mats["roof"], w.mats["trim"]
     w.slab(a, b, z - 0.12, z, deep, "trim")
@@ -255,6 +346,27 @@ def house_roof(w, a, b, deep, z, kind, rise):
         put([at(a, z, deep), at(b, z, deep), at(m, z + rise, deep)], trim)
         put([at(b, z, deep), at(b, z, 0), at(m, z + rise, 0), at(m, z + rise, deep)], roof)
         put([at(a, z, 0), at(a, z, deep), at(m, z + rise, deep), at(m, z + rise, 0)], roof)
+    elif kind == "round":
+        m, r, n = (a + b) / 2, (b - a) / 2, 10
+        line = [(m + r * math.cos(math.pi * k / n), z + rise * math.sin(math.pi * k / n))
+                for k in range(n + 1)]  # fmt: skip
+        put([at(*q, deep) for q in line], trim)
+        for q, t in zip(line, line[1:], strict=False):
+            put([at(*q, deep), at(*q, 0), at(*t, 0), at(*t, deep)], roof)
+
+
+def plan_of(shape, wide):
+    """The plan of a tower round its middle, anticlockwise."""
+    if shape == "rounded":  # a square one with round corners
+        r = wide * 0.28
+        q = wide / 2 - r
+        return [(cx * q + r * math.cos(t), cy * q + r * math.sin(t))
+                for cx, cy, k in ((1, -1, 3), (1, 1, 0), (-1, 1, 1), (-1, -1, 2))
+                for t in (math.pi / 2 * (k + j / 3) for j in range(4))]  # fmt: skip
+    n = {"round": 12, "octagon": 8, "square": 4}[shape]
+    r = wide / 2 / math.cos(math.pi / n)
+    turn = [math.tau * (k + 0.5) / n for k in range(n)]
+    return [(r * math.cos(t), r * math.sin(t)) for t in turn]
 
 
 def outline(shape, wide, deep):

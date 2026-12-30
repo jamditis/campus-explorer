@@ -150,6 +150,50 @@ class Houses(unittest.TestCase):
             self.assertTrue(got)
             self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
 
+    def test_paired_posts_and_arches(self):
+        def count(more):
+            m, mats = house({"porches": [{"kind": "open", "wide": 8, "rail": False, **more}]})
+            return len(points(m, mats["trim"]))
+
+        self.assertGreater(count({"pairs": True}), count({}))
+        m, mats = house({"porches": [{"kind": "open", "wide": 8, "arches": "wall"}]})
+        self.assertTrue(points(m, mats["wall"], lambda p: p[1] < -1.5 and 11.5 < p[2] < 13.5))
+
+    def test_a_porch_goes_round_the_corner_it_is_told(self):
+        for way, x in (("left", -1.0), ("right", 9.0)):
+            with self.subTest(way):
+                m, mats = house({"porches": [{"kind": "open", "wrap": way, "along": 6}]})
+                side = lambda p, x=x: (p[0] < x if x < 0 else p[0] > x) and p[1] > 2  # noqa: E731
+                self.assertTrue(points(m, mats["floor"], side))
+                self.assertTrue(points(m, mats["trim"], side))
+                other = lambda p, x=x: p[0] > 8.6 if x < 0 else p[0] < -0.6  # noqa: E731
+                self.assertFalse(points(m, mats["floor"], other))
+
+    def test_a_porch_that_covers_little_of_a_side_reaches_its_wall(self):
+        m, mats = house({"porches": [{"kind": "open", "wide": 3, "at": 0.3}]})
+        self.assertAlmostEqual(max(p[1] for p in points(m, mats["floor"])), houses.OVER)
+
+    def test_roofs_and_walls_of_their_own_colour(self):
+        red = ("shingle", "roof_7a2f28", "#7a2f28")
+        for key, more in (("porches", {"kind": "open"}), ("towers", {"at": 0}),
+                          ("bays", {"at": 0.5}), ("pents", {}),
+                          ("porches", {"kind": "stoop", "hood": 1, "roof": "round"}),
+                          ("dormers", {"side": "right", "at": 0.5, "roof": "eyebrow"}),
+                          ):  # fmt: skip
+            with self.subTest(key):
+                m, mats = house({key: [more | {"colors": {"roof": "#7a2f28"}}]})
+                self.assertTrue(points(m, red))
+                self.assertTrue(points(m, mats["roof"], lambda p: p[2] > 17))
+
+    def test_houses_in_one_outline_have_their_own_walls_and_roofs(self):
+        split = [{"to": 0.5, "wall": ["siding", "#c8a84f"], "roof": "#7a2f28"}, {}]
+        m, mats = house({"split": split, "wall": ["siding", "#ffffff"]})
+        middle = 4.0
+        yellow = looks.material("siding", "#c8a84f")
+        self.assertTrue(all(p[0] < middle + 0.01 for p in points(m, yellow)))
+        self.assertTrue(all(p[0] > middle - 0.01 for p in points(m, mats["wall"])))
+        self.assertTrue(points(m, ("shingle", "roof_7a2f28", "#7a2f28")))
+
     def test_the_front_that_the_look_says(self):
         door = lambda known: points(house(known)[0], house(known)[1]["door"])  # noqa: E731
         self.assertTrue(all(p[1] < 1 for p in door({})))
@@ -181,6 +225,14 @@ class Fronts(unittest.TestCase):
         self.assertTrue(min(p[1] for p in points(m, green)) < -1)
         self.assertGreater(max(p[2] for p in points(m, mats["wall"])), 20.9)
         self.assertFalse(points(m, mats["glass"], lambda p: p[0] > 9.9 and p[1] > 1))
+
+    def test_shops_in_one_outline_and_a_pent_roof(self):
+        look = {"floors": 2, "split": [{"to": 0.3, "wall": ["brick", "#aa0000"]}, {}],
+                "pents": [{"z": 4, "colors": {"roof": "#7a2f28"}}]}  # fmt: skip
+        m, _ = shop(look)
+        self.assertTrue(all(p[0] < 3.01 for p in points(m, looks.material("brick", "#aa0000"))))
+        roof = points(m, ("shingle", "roof_7a2f28", "#7a2f28"))
+        self.assertTrue(roof and all(13.9 < p[2] < 14.5 for p in roof))
 
     def test_a_front_has_no_open_slit(self):
         """Every face of the front looks out: the wall and what lies in it cover the whole of it."""

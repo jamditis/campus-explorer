@@ -39,6 +39,7 @@ class Mesh:
 
     def __init__(self, cell=200.0, place="newark", mark="NW"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
+        self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes
 
@@ -56,17 +57,38 @@ class Mesh:
         finally:
             self.guess = old
 
-    def _part(self, mat, x, y):
-        guess = bool(self.guess and self.guess(mat))
+    @contextmanager
+    def parted(self, way, cuts, swaps, sure=True):
+        """What is added inside is cut by upright planes, `cuts` metres along the unit vector `way`;
+        in the piece k between them the materials of `swaps[k]` {mat: mat} change. Colours that no
+        source has (`sure` false) are marked as guesses."""
+        old, self.zones = self.zones, (way, [-math.inf, *cuts, math.inf], swaps, sure)
+        try:
+            yield
+        finally:
+            self.zones = old
+
+    def _part(self, mat, x, y, sure=True):
+        guess = bool(self.guess and self.guess(mat)) or not sure
         key = (mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own, guess)
         return self.parts.setdefault(key, ([], [], []))
 
     def poly(self, pts, mat):
         """A flat convex face, anticlockwise from outside."""
+        if self.zones and any(mat in swap for swap in self.zones[2]):
+            way, cuts, swaps, sure = self.zones
+            for a, b, swap in zip(cuts, cuts[1:], swaps, strict=False):
+                piece = between(pts, way, a, b)
+                if len(piece) > 2:
+                    self._face(piece, swap.get(mat, mat), sure or mat not in swap)
+            return
+        self._face(pts, mat)
+
+    def _face(self, pts, mat, sure=True):
         n = normal(pts)
         if n is None:
             return
-        pos, nrm, idx = self._part(mat, pts[0][0], pts[0][1])
+        pos, nrm, idx = self._part(mat, pts[0][0], pts[0][1], sure)
         k = len(pos)
         pos.extend(pts)
         nrm.extend([n] * len(pts))
@@ -124,6 +146,22 @@ class Mesh:
 
     def triangles(self):
         return sum(len(p[2]) for p in self.parts.values()) // 3
+
+
+def between(pts, way, low, high):
+    """The piece of a convex face that lies from `low` to `high` metres along `way`."""
+    for limit, sign in ((low, 1), (high, -1)):
+        if math.isinf(limit) or not pts:
+            continue
+        d = [sign * (p[0] * way[0] + p[1] * way[1] - limit) for p in pts]
+        out = []
+        for p, q, a, b in zip(pts, [*pts[1:], pts[0]], d, [*d[1:], d[0]], strict=True):
+            if a >= 0:
+                out.append(p)
+            if a * b < 0:
+                out.append(tuple(i + (j - i) * a / (a - b) for i, j in zip(p, q, strict=True)))
+        pts = out
+    return pts
 
 
 def normal(pts):
