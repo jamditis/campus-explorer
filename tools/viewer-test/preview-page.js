@@ -2,6 +2,7 @@
 // the app and the trees. preview.mjs calls load(), then shoot() for each pose.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // pictures on their way: files, and those that a worker draws (viewer/aside.js). A picture that is not in yet is grey in the view.
 let coming = 0, last = 0;
@@ -32,7 +33,7 @@ const jpeg = c => c.toDataURL('image/jpeg', 0.88).split(',')[1];
 window.preview = {
   async load(urls) {
     look.setPaint([], ''); look.applyQuality('medium'); renderer.setSize(innerWidth, innerHeight, false); look.resize(); daylight();
-    const loader = new GLTFLoader(), roots = [];
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), roots = [];
     for (const url of urls) {
       const { scene: root } = await loader.parseAsync(await (await fetch(url)).arrayBuffer(), '/');
       root.updateMatrixWorld(true); look.decorate(root); scene.add(root); roots.push(root);
