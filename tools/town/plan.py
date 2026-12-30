@@ -1,6 +1,7 @@
 """A part of a town from public data: streets, walks, lawns, decks, buildings and trees as one plan.
 
-usage: python tools/town/plan.py PLACE_DIR EVIDENCE_DIR     (writes PLACE_DIR/plan.json)
+usage: python tools/town/plan.py PLACE_DIR EVIDENCE_DIR [--houses]   (writes PLACE_DIR/plan.json)
+`--houses`: only the houses that the map does not have, in the plan that is there (2 minutes)
 
 PLACE_DIR/place.json holds the place: its origin, in metres of the campus's frame, and its box.
 
@@ -494,8 +495,13 @@ def lighter(areas, by=0.18):
     return dict(zip(faces, slim, strict=True))
 
 
-def roofed(built, x, y, z, look, ground, banks, bounds):
-    """{id: row} of the houses with sloping roofs, and of every roof that the map does not have."""
+def roofed(built, x, y, z, look, ground, banks, bounds, under, byhand):
+    """{id: row} of the houses with sloping roofs, and of every roof that the map does not have.
+    `under`: a tree of the points below the eaves; `byhand`, from place.json: `joined`, {id: ids} of
+    the outlines that hold several houses which a hand module draws one by one, with the houses
+    beside them that it does not draw, and `turned`, {id: degrees} of the houses whose wings hide
+    from the scan which way they stand."""
+    joined, turned = byhand.get("joined", {}), byhand.get("turned", {})
     jobs = []
     for k, q, _ in built:
         x0, y0, x1, y1 = q.bounds
@@ -513,11 +519,30 @@ def roofed(built, x, y, z, look, ground, banks, bounds):
 
     def _one(job):
         k, i, u = job
-        return k, houseplan.house(np.c_[x[i], y[i]], z[i], ground, u)
+        points = np.c_[x[i], y[i]]
+        if u:
+            got = houseplan.house(points, z[i], ground, u)
+            return [(k, got[0])] if got and got[1] > 0.4 else []
+        whole = houseplan.house(points, z[i], ground) if k in joined else None
+        (x0, y0), (x1, y1) = points.min(0), points.max(0)
+        reach = math.hypot(x1 - x0, y1 - y0) / 2
+        low = under.query_ball_point([(x0 + x1) / 2, (y0 + y1) / 2], reach)
+        rows = houseplan.houses(points, z[i], ground, under.data[low])
+        at = [points[j].mean(0) for j, _ in rows]  # the largest keeps the name of them all
+        named = [(f"s{c[0]:.0f}_{c[1]:.0f}" if n else k, r)
+                 for n, (c, (_, r)) in enumerate(zip(at, rows, strict=True))]  # fmt: skip
+        for n, (name, _) in enumerate(named):
+            if name in turned:
+                j, way = rows[n][0], math.radians(turned[name])
+                u = (math.cos(way), math.sin(way))
+                named[n] = name, houseplan.house(points[j], z[i][j], ground, u)[0]
+        if whole:
+            return [(k, whole[0]), *(e for e in named if e[0] in joined[k])]
+        return named
 
     with multiprocessing.get_context("fork").Pool() as pool:
         got = pool.map(_one, jobs, chunksize=4)
-    return {k: r[0] for k, r in got if r and (k.startswith("s") or r[1] > 0.4)}
+    return {k: r for rows in got for k, r in rows}
 
 
 def tones(rows, colour, road, bounds):
@@ -563,10 +588,49 @@ def rounded(geom, nd=2):
             for g in geoms if g.geom_type == "Polygon" and g.area > 0.05]  # fmt: skip
 
 
-def main(folder, evidence):
+def used(row, uses):
+    """A house's row with the use that USA Structures gives it, where the map gives none."""
+    if row.get("use", "yes") == "yes":
+        c = Polygon(row["body"][0][0]).representative_point()
+        row["use"] = next((u for r, u in uses if r.contains(c)), "yes")
+    return row
+
+
+def edged(bodies):
+    return shapes.edge_strips([(b["id"], Polygon(b["body"][0][0]).buffer(0),
+                                not b["id"].startswith("s")) for b in bodies])  # fmt: skip
+
+
+def renew(out, homes, ev, origin, road, bounds, joined):
+    """Only the houses that the map does not have, anew in the plan `out`: a row stays as it is
+    unless its outline has changed, and always where a hand module stands on it (`joined`)."""
+    plan, uses = json.loads(out.read_text()), structures(ev, origin)
+    old = {b["id"]: b for b in plan["buildings"]}
+
+    def same(k):
+        a, b = (Polygon(q["body"][0][0]).buffer(0) for q in (old[k], homes[k]))
+        return a.symmetric_difference(b).area < 0.01 * a.area
+
+    stays = {k for k in homes if k in old and (k in joined or same(k))}
+    fresh = [used(dict(id=k) | homes[k], uses) for k in homes if k[0] == "s" and k not in stays]
+    tones(fresh, cover.aerial(ev, origin, bounds), road, bounds)
+    rows = {b["id"]: b for b in fresh}
+    kept = [rows.pop(k, b) for k, b in old.items() if not k.startswith("s") or k in homes]
+    every = [*kept, *rows.values()]
+    edges = edged(every)
+    plan["buildings"] = [b for b in every if b["id"] not in edges]
+    out.write_text(json.dumps(plan, separators=(",", ":")))
+    now = {b["id"] for b in plan["buildings"]}
+    changed = sorted(b["id"] for b in fresh if b["id"] in old)
+    print(
+        "changed", changed, "new", sorted(now - set(old)), "gone", sorted(set(old) - now), sep="\n"
+    )
+
+
+def main(folder, evidence, only=""):
     where, out = read_place(folder), Path(folder) / "plan.json"
     ev, origin, bounds = Path(evidence), where["origin"], where["box"]
-    frame = box(*bounds)
+    frame, joined = box(*bounds), where.get("joined", {})
     ways, rels, nodes = read_osm(ev / "osm", origin)
     pts = np.load(ev / "lid" / "lidar.npz")["pts"]
     x, y, z, cls = pts[:, 0] - origin[0], pts[:, 1] - origin[1], pts[:, 2], pts[:, 3]
@@ -594,13 +658,19 @@ def main(folder, evidence):
     look = cKDTree(np.c_[rx, ry])
     homes = {}
     if (cls == 6).any():  # houses with sloping roofs, and those that the map has not
-        homes = roofed(built, rx, ry, rz, look, ground, banks, bounds)
+        eaves = np.flatnonzero(~np.isin(cls, (7, 18)))
+        eaves = eaves[z[eaves] < ground(x[eaves], y[eaves]) + 2.6]
+        under = cKDTree(np.c_[x[eaves], y[eaves]])
+        homes = roofed(built, rx, ry, rz, look, ground, banks, bounds, under, where)
         found = [Polygon(r["body"][0][0]).buffer(0) for r in homes.values()]
         kept = [q for k, q, _ in built if k not in homes]
         houses = unary_union(kept + found)
 
     road, strips = streets(ways)
     road = road.intersection(frame).difference(houses.buffer(0.4))
+    if only == "--houses":
+        renew(out, homes, ev, origin, road, bounds, joined)
+        return
     bars, places = crossings(ways, road)
     white, yellow = lines(strips, places, road)
     white = unary_union([white, *bars]).intersection(road)
@@ -673,11 +743,7 @@ def main(folder, evidence):
     for k, q, t in [*((k, None, {}) for k in homes if k not in {b[0] for b in built}), *built]:
         tags = {a: t[b] for a, b in names.items() if b in t}
         if k in homes:
-            row = dict(id=k) | homes[k] | tags
-            c = Polygon(row["body"][0][0]).representative_point()
-            if row.get("use", "yes") == "yes":
-                row["use"] = next((u for r, u in uses if r.contains(c)), "yes")
-            bodies.append(row)
+            bodies.append(used(dict(id=k) | homes[k] | tags, uses))
             continue
         q = q.difference(taken.buffer(0.02)) if taken.intersects(q) else q
         q = max(q.geoms, key=lambda e: e.area) if hasattr(q, "geoms") else q
@@ -702,8 +768,7 @@ def main(folder, evidence):
     if list(ev.glob("*/ortho2020.json")):
         tones(bodies, cover.aerial(ev, origin, bounds), road, bounds)
     floor = lighter(dict(road=road, pave=pave, lawn=lawn, lot=lot, yard=yard))
-    edges = shapes.edge_strips([(b["id"], Polygon(b["body"][0][0]).buffer(0),
-                                 not b["id"].startswith("s")) for b in bodies])  # fmt: skip
+    edges = edged(bodies)
     plan = dict(
         origin=origin, box=bounds, step=10,
         ground=[[round(float(v), 2) for v in ground(np.arange(bounds[0], bounds[2] + 1, 10), yy)]
@@ -738,4 +803,4 @@ def main(folder, evidence):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

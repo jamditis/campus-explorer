@@ -1,26 +1,6 @@
 {
  "s484_488": {
   "front": "w",
-  "parts": [
-   [
-    8.2,
-    16.2,
-    0.3,
-    7.2,
-    "ridge_y",
-    2.55,
-    0.33
-   ],
-   [
-    0.2,
-    6.4,
-    0.3,
-    7.2,
-    "ridge_y",
-    2.45,
-    0.36
-   ]
-  ],
   "wall": [
    "siding",
    "#d3cdba"
@@ -30,16 +10,12 @@
    "front": {
     "1": [
      [
-      0.131,
+      0.2746,
       "garage"
      ],
      [
-      0.362,
+      0.7587,
       "garage"
-     ],
-     [
-      0.806,
-      "wide_garage"
      ]
     ],
     "attic": []
@@ -63,8 +39,19 @@
    }
   ],
   "dormers": [],
-  "chimneys": [],
-  "unverified": true
+  "unverified": true,
+  "parts": [
+   [
+    -0.06,
+    7.94,
+    0.39,
+    7.29,
+    "ridge_y",
+    2.55,
+    0.33
+   ]
+  ],
+  "chimneys": []
  },
  "s482_519": {
   "front": "w",
@@ -309,5 +296,55 @@
    }
   ],
   "unverified": true
+ },
+ "s483_483": {
+  "front": "w",
+  "wall": [
+   "siding",
+   "#d3cdba"
+  ],
+  "trim": "#e6e3da",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.4603,
+      "wide_garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": 1,
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "unverified": true,
+  "parts": [
+   [
+    -0.01,
+    6.89,
+    0.38,
+    6.58,
+    "ridge_x",
+    2.45,
+    0.36
+   ]
+  ],
+  "chimneys": []
  }
 }
