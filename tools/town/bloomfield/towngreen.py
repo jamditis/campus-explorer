@@ -237,17 +237,18 @@ def plaque(m, p, at, face, wide, high, low, lean, mat, thick=0.03):
         m.poly([pt(a, b, -0.05), pt(c, d, -0.05), pt(c, d, thick), pt(a, b, thick)], mat)
 
 
-def flagpole(m, p):
-    """The white pole on the green with the stone of 11 September 2001 at its foot."""
-    x, y = POLE
+def flagpole(m, p, at=POLE, top=13.4, size=1.0):
+    """A white pole with the flag, `top` metres high; on the green also the stone of 11 September
+    2001 at its foot."""
+    x, y = at
     z = p.z(x, y)
-    turned(m, POLE, [(0.75, z - 0.1), (0.75, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
-                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + 13.4), (0.0, z + 13.4)],
+    turned(m, at, [(0.75, z - 0.1), (0.75, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
+                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + top), (0.0, z + top)],
            PAINT, 14)  # fmt: skip
-    turned(m, POLE, [(0.0, z + 13.4), (0.13, z + 13.55), (0.0, z + 13.7)],
+    turned(m, at, [(0.0, z + top), (0.13, z + top + 0.15), (0.0, z + top + 0.3)],
            ("metal", "trim_c79a3a", "#c79a3a"), 10)  # fmt: skip
     colours = (("", "flag_a8222e", "#a8222e"), PAINT)
-    way, tall, long = (0.82, 0.57), 1.8, 3.2
+    way, tall, long = (0.82, 0.57), 1.8 * size, 3.2 * size
     for i in range(13):
         for k in range(8):
             s0, s1 = long * k / 8, long * (k + 1) / 8
@@ -259,9 +260,11 @@ def flagpole(m, p):
             for s, h in ((s0, i + 1), (s1, i + 1), (s1, i), (s0, i)):
                 w, t = 0.16 * math.sin(s * 2.6) * min(1.0, s), s + 0.1
                 quad.append((x + way[0] * t - way[1] * w, y + way[1] * t + way[0] * w,
-                             z + 13.2 - tall * h / 13 - 0.12 * s))  # fmt: skip
+                             z + top - 0.2 - tall * h / 13 - 0.12 * s))  # fmt: skip
             m.poly(quad, mat)
             m.poly(quad[::-1], mat)
+    if at != POLE:
+        return
     c = (x - 0.75, y - 0.95)
     m.box(c, (0.79, -0.62), (0.52, 0.11), z - 0.1, z + 0.72, ("", "stone_a9a9a6", "#a9a9a6"))
 
