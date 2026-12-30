@@ -194,7 +194,7 @@ export function createScenery(app) {
   });
   app.on('quality', ({ name }) => { trees.setQuality(name); moved = fresh = true; grassAt = null; });
   app.on('profile', ({ profile }) => trees.setLite(profile === 'lite')); // Load full campus: lite to full
-  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/ride.js) has none of them. */
+  /** What waits for no picture: levels, grass, the ground under the eye. Of the campus: another place (viewer/away.js) has none of them. */
   function lookRound(time) {
     last = time; scale = app.look.scale; if (app.away) return; if (app.world.updateLevels()) { app.look.mapChanged(true); app.invalidate(); }
     grassTries = 0; const under = lookDown(); if (!grassJob) checkGrass(under);

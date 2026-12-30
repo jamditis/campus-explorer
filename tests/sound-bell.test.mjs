@@ -37,13 +37,13 @@ test('at three it strikes three times, evenly, from its place on the hall', asyn
   assert.ok(Math.abs(bells[1] - bells[0] - BELL.every) < 1e-9 && Math.abs(bells[2] - bells[1] - BELL.every) < 1e-9);
   assert.ok(s.made.some(n => n.kind === 'panner' && n.positionX.value === BELL.at[0] && n.positionZ.value === BELL.at[2]));
 });
-test('it does not strike for a time the visitor chose, on the way to Newark, or with the sound off', async t => {
+test('it does not strike for a time the visitor chose, in another place, or with the sound off', async t => {
   for (const off of [s => { s.app.time.live = false; }, s => { s.app.away = true; }, s => { s.bus.playing = false; }]) {
     const s = stage(t, at('2026-12-27T19:59:58Z')); off(s); await s.go(4000); assert.deepEqual(rung(s), []); t.mock.timers.reset();
   }
 });
 test('a recording that comes too late does not strike: the hour is past, or the visitor chose a time or left', async t => {
-  for (const [wait, off, rings] of [[1000, () => {}, [3]], [60000, () => {}, []], [1000, s => { s.app.time.live = false; }, []], [1000, s => { s.app.away = 'newark'; }, []]]) {
+  for (const [wait, off, rings] of [[1000, () => {}, [3]], [60000, () => {}, []], [1000, s => { s.app.time.live = false; }, []], [1000, s => { s.app.away = 'bloomfield'; }, []]]) {
     let send; const s = stage(t, at('2026-12-27T19:59:58Z'), { clip: () => new Promise(f => { send = () => f({ buf: 'bell', takes: [[0.15, 5.5]] }); }) });
     await s.go(2500); off(s); await s.go(wait); send(); await s.go(500);
     assert.deepEqual(rung(s).map(h => h.strokes), rings, `after ${wait} ms`); t.mock.timers.reset();

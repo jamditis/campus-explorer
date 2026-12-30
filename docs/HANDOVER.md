@@ -23,7 +23,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 
 **Where things are:**
 
-- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place.
+- The town kit [`tools/town/`](../tools/town/README.md).
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
   sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
@@ -32,7 +32,7 @@ both sides), build and pack once, run all tests, take the same views before and 
   `greenkit.py`, `openings.py`). Buildings that a table describes: `looks/<x>_<y>.json`, a file for each square of 160 m.
   What a source does not show is built inside `m.inferred()`, which puts UNVERIFIED into its name.
 - Pictures: `tools/viewer-test/poses/bloomfield.json`. In a walking view all heights are counted from the ground.
-- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
+- The viewer: `viewer/away.js` (another place in the campus's scene), `viewer/bloomfield.js`, `viewer/town-trains.js`,
   `viewer/ride.js`. The model is in `models/bloomfield/`.
 
 **Not done, in this order:**
@@ -84,16 +84,13 @@ both sides), build and pack once, run all tests, take the same views before and 
      ground as it is drawn, after the modules by hand, and the build of Bloomfield ends with an error when there is one. It does
      not see what a module draws as faces of its own.
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
-     build of Bloomfield ends with an error when there is one. Newark's wires and lamps hang (21 parts), so it only prints them.
+     build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 2. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
-3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
-   small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
-   750) in pictures before the new file goes in.
-4. The rest of the town: a larger `box` in `place.json`, and more squares.
-5. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
+3. The rest of the town: a larger `box` in `place.json`, and more squares.
+4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
 **The squares of Bloomfield** (30 December 2026, train 10). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160

@@ -221,7 +221,7 @@ test('a square asked for by name comes from anywhere and waits there', async () 
   try { await until(() => inNow(world) === '0 1'); world.prioritize(9 * S, 0); await until(() => world.isReady(9 * S, 0)); await go(c, S); await rest(100); assert.match(inNow(world), /^0 1 2.* 9$/); assert.equal(world.viewWaiting().urgent, 0); } finally { c.close(); }
 });
 
-test('nothing of the campus loads or goes while Newark is shown, and the place in Newark is no place on the campus', async () => {
+test('nothing of the campus loads or goes while another place is shown, and a spot there is none on the campus', async () => {
   const c = await campus(street(12)), { app, world, asked } = c;
   try {
     await until(() => inNow(world) === '0 1' && outlined(world)); const n = asked.length; world.holdCampus(true); world.useGuest(); world.addGuest(new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20))); await go(c, 5 * S); await rest(700); assert.equal(asked.length, n); assert.equal(inNow(world), '0 1');
@@ -229,7 +229,7 @@ test('nothing of the campus loads or goes while Newark is shown, and the place i
   } finally { c.close(); }
 });
 
-test('back from Newark, a file that comes in before the visitor stands on the campus again asks for nothing by the place in Newark; the ground to stand on comes', async () => {
+test('back from another place, a file that comes in before the visitor stands on the campus again asks for nothing by the spot there; the ground to stand on comes', async () => {
   const c = await campus(street(12)), { app, world, asked } = c;
   try {
     await until(() => inNow(world) === '0 1' && outlined(world)); const g = gate('t_2_0.glb'); await go(c, S); await until(() => g.asked); const n = asked.length;
@@ -263,7 +263,7 @@ test('while data saver holds the rest back, the places that someone goes to do n
 
 test('Load full campus takes the ring and the cap away', async () => {
   const c = await campus(street(12)), { world } = c;
-  try { await until(() => inNow(world) === '0 1'); world.holdCampus(true); world.holdCampus(false); // Newark did not come: the visitor has not moved
+  try { await until(() => inNow(world) === '0 1'); world.holdCampus(true); world.holdCampus(false); // the other place did not come: the visitor has not moved
     await world.loadAll(); assert.equal(world.near, null); assert.ok(world.tiles.every(t => t.root)); await go(c, 5 * S); await rest(100); assert.ok(world.tiles.every(t => t.root)); } finally { c.close(); }
 });
 
