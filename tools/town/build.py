@@ -66,6 +66,7 @@ class Plan:
         self.homes = []  # (id, the front wall's ends, its door) of each house (buildings)
         self.fronts = []  # outlines of their porches and bays
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
+        self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.props = None  # props.Props of a place with a streetscape.py
 
     def z(self, x, y):
@@ -138,6 +139,7 @@ def ground(m, p, holes, hidden, hand=()):
         lower = unary_union([d[k] for k in low]).buffer(0.01)
         inside = p.window.buffer(-0.1)
         shapely.prepare(lower)
+        p.sunk = lower, KERB
 
         def ends(a, b):
             """Whether the roadway ends at an edge that has only a sliver beside it."""

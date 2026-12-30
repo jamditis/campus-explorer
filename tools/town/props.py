@@ -78,6 +78,9 @@ class Props:
             return False
         self.hold(x, y, r)
         z, pitch, roll = self.p.z(x, y), 0.0, 0.0
+        roadway, under = getattr(self.p, "sunk", None) or (None, 0.0)
+        if roadway is not None and roadway.contains(Point(x, y)):
+            z -= under  # a car or a drain stands on the roadway, not at the height of the walk
         if lie:
             c, s, e = math.cos(turn), math.sin(turn), lie / 2
             rise = self.p.z(x + c * e, y + s * e) - self.p.z(x - c * e, y - s * e)

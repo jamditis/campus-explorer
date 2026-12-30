@@ -73,6 +73,15 @@ class Places(unittest.TestCase):
         self.assertAlmostEqual(flat, 0, 3)
         self.assertLess(side, 0, "its left, to the west, lies lower")
 
+    def test_what_stands_on_the_roadway_stands_on_it(self):
+        """The roadway lies a kerb's height under the walks (build.ground)."""
+        self.x.p.sunk = box(0, -5, 100, 5), 0.15
+        self.x.put("manhole", 40, 0, 0)
+        self.x.put("bench", 40, 7, 0)
+        (road, walk) = self.x.rows
+        self.assertAlmostEqual(road[3], 4 - 0.15)
+        self.assertAlmostEqual(walk[3], 4)
+
     def test_a_squares_list_is_in_the_viewers_axes(self):
         self.x.put("bench", 50, 7, 1.0)
         self.x.put("bench", 90, 7, 1.0)

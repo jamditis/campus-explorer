@@ -44,6 +44,11 @@ class Grounds(unittest.TestCase):
             for x, y in ((x0, y0), (x1, y1)):
                 self.assertTrue(any(abs(a - x) + abs(b - y) < 0.01 for a, b, _ in pos))
 
+    def test_the_roadway_is_known_to_what_stands_on_it(self):
+        roadway, under = self.p.sunk
+        self.assertEqual(under, build.KERB)
+        self.assertGreater(roadway.area, 100)
+
     def test_walks_are_paved_and_shadows_are_lawn(self):
         look = build.GROUND | own.GROUND  # the town has a color of its own for walks
         pave, lawn = look["pave"], look["lawn"]
