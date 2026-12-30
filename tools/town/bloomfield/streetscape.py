@@ -68,6 +68,18 @@ POLES = {  # the side of a street with the wooden poles, as the way from the str
     "Park Street": (0, -1),
     "State Street": (-1, 0),
 }
+# Austin Place: its poles from north to south, where the aerial of 2020 shows them at the west curb
+AUSTIN = [
+    ("utility_pole", (162.9, -133.4)),
+    ("utility_pole_transformer", (160.3, -155.5)),
+    ("utility_pole", (160.7, -184.2)),
+    ("utility_pole_lamp", (160.9, -188.4)),
+    ("utility_pole_transformer", (162.0, -205.2)),  # at the drive, with three transformers
+    ("utility_pole_lamp", (166.4, -228.4)),
+    ("utility_pole_transformer", (168.6, -247.6)),
+    ("utility_pole", (172.6, -273.4)),
+]
+THREE = 4  # the pole of the list with two more cans
 KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
     ("hydrant", (-10, -375), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
@@ -204,12 +216,33 @@ def lanes(d, away, asphalt):
 
 
 def wired(name, q):
-    """Whether a street has poles and wires: none round the green, whose photographs show none."""
-    if name.startswith(("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka")):
+    """Whether a street has poles and wires by the rule: none on Austin Place, whose poles are
+    listed (AUSTIN), none round the green, whose photographs show none."""
+    if name.startswith(
+        ("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka", "Austin Place")
+    ):
         return False
     if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
         return False
     return not (-30 < q[0] < 100 and -125 < q[1] < 300)
+
+
+def austin(s, m):
+    """The poles of AUSTIN with their wires; the street gets no others (wired)."""
+    row = []
+    for k, (kind, q) in enumerate(AUSTIN):
+        a, b = AUSTIN[max(k - 1, 0)][1], AUSTIN[min(k + 1, len(AUSTIN) - 1)][1]
+        turn = math.atan2(b[1] - a[1], b[0] - a[0])
+        if s.x.put(kind, *q, turn, 0.3):
+            row.append((q, turn))
+        if k == THREE:  # "wire": it hangs on the pole, which is no part of this mesh
+            for way in (-1, 1):
+                c = (q[0] + 0.42 * way * math.cos(turn), q[1] + 0.42 * way * math.sin(turn))
+                ring = Point(c).buffer(0.27, 3).exterior.coords[-2::-1]
+                z = s.p.z(*q)
+                m.prism(ring, z + 9.2, z + 10.2, ("metal", "wire", "#9a9f9f"), True)
+    s.wires += zip(row, row[1:], strict=False)
+    return len(row)
 
 
 def green(x):
@@ -266,6 +299,7 @@ def build(m, p, streets):
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),
         ("young trees", lambda: s.trees(YOUNG)),
+        ("poles of Austin Place", lambda: austin(s, m)),
         ("poles", s.poles),
         ("parkway lamps", s.parkway),
         ("shops", s.shops),
