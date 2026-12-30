@@ -173,6 +173,8 @@ def wired(name, q):
     """Whether a street has poles and wires: none round the green, whose photographs show none."""
     if name.startswith(("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka")):
         return False
+    if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
+        return False
     return not (-30 < q[0] < 100 and -125 < q[1] < 300)
 
 

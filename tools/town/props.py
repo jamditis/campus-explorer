@@ -404,6 +404,8 @@ class Streets:
             for s in along(c, 38.0, 8.0, 5.0):
                 for e in (0, 3, -3, 6, -6):
                     q, t = c.at(min(max(s + e, 1), c.len), 0.7)
+                    if not self.look.wired(name, q):
+                        continue
                     if self.beside(q) and not self.drive(c, s + e, 1.2) and self.x.clear(*q, 0.45):
                         kind = (
                             "utility_pole_lamp"
