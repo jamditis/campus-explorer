@@ -232,6 +232,7 @@ class House:
 
     def build(self, detail=2):
         main, self.fine = self.main, detail
+        self.m.houses.append(self)
         porches = [p for p in self.parts if p is not main and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest

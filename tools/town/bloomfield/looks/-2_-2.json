@@ -121,7 +121,7 @@
   "floors": 2,
   "wall": [
    "brick",
-   "#a9805f"
+   "#a08767"
   ],
   "trim": "#d9d2c0",
   "roof": "#dad9d4",
@@ -150,6 +150,10 @@
     "sign": {
      "color": "#33493f",
      "high": 0.8
+    },
+    "awning": {
+     "color": "#6b2733",
+     "high": 0.8
     }
    },
    {
@@ -172,7 +176,7 @@
      "high": 0.8
     },
     "awning": {
-     "color": "#4a5a54",
+     "color": "#6b2733",
      "high": 0.8
     }
    }
@@ -261,13 +265,24 @@
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "trim",
+   "roof",
+   "door",
+   "left",
+   "right",
+   "back",
+   "base"
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=857845341746733"
+  ]
  },
  "1238417703": {
   "floors": 1,
   "wall": [
    "brick",
-   "#b98f69"
+   "#a08767"
   ],
   "trim": "#d8d0bd",
   "roof": "#dad9d4",
@@ -280,7 +295,7 @@
     "doors": [],
     "sill": 0.95,
     "head": 2.6,
-    "frame": "#e8e6df"
+    "frame": "#3a3632"
    },
    {
     "from": 0.37,
@@ -290,10 +305,10 @@
     ],
     "sill": 0.95,
     "head": 2.6,
-    "frame": "#e8e6df",
+    "frame": "#3a3632",
     "awning": {
      "kind": "round",
-     "color": "#3a6a80",
+     "color": "#6b2733",
      "high": 0.7,
      "deep": 1.2
     }
@@ -304,7 +319,7 @@
     "doors": [],
     "sill": 0.95,
     "head": 2.6,
-    "frame": "#e8e6df"
+    "frame": "#3a3632"
    }
   ],
   "bands": [
@@ -315,28 +330,7 @@
    }
   ],
   "windows": {
-   "right": [
-    [
-     0.12,
-     "square"
-    ],
-    [
-     0.3,
-     "square"
-    ],
-    [
-     0.5,
-     "door"
-    ],
-    [
-     0.7,
-     "square"
-    ],
-    [
-     0.88,
-     "square"
-    ]
-   ],
+   "right": [],
    "left": [],
    "back": [
     [
@@ -381,7 +375,22 @@
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "trim",
+   "roof",
+   "door",
+   "back",
+   "shops"
+  ],
+  "walls": {
+   "right": [
+    "block",
+    "#e6e6e1"
+   ]
+  },
+  "src": [
+   "https://www.mapillary.com/app/?pKey=857845341746733"
+  ]
  },
  "1238417704": {
   "front": "ne",

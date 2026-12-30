@@ -1,0 +1,172 @@
+{
+ "s-717_496": {
+  "front": "sw",
+  "parts": [
+   [
+    1.5,
+    6.5,
+    1.5,
+    7.5,
+    "ridge_y",
+    7.1,
+    1.05
+   ],
+   [
+    6.5,
+    12.5,
+    1.5,
+    7.5,
+    "flat",
+    4.6,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "dormers": [],
+  "wall": [
+   "shingles",
+   "#b7ae98"
+  ],
+  "trim": "#ebe6d8",
+  "roof": "#5c6165",
+  "door": "#45302a",
+  "panes": [
+   2,
+   1,
+   1,
+   1
+  ],
+  "eaves": "rafters",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.204,
+      "pair"
+     ],
+     [
+      0.603,
+      "sash"
+     ],
+     [
+      0.84,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.204,
+      "pair"
+     ]
+    ],
+    "attic": [
+     [
+      0.204,
+      "pair",
+      {
+       "w": 1.3
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": "2 pair",
+    "2": []
+   },
+   "back": {
+    "1": [
+     [
+      0.796,
+      "sash"
+     ],
+     [
+      0.283,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.796,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": "2 sash",
+    "2": "2 sash"
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "src": [
+   "Glen Ridge nomination 1978-80",
+   "NJDEP survey"
+  ],
+  "unverified": [
+   "wall",
+   "trim",
+   "windows",
+   "panes",
+   "porches",
+   "eaves"
+  ]
+ },
+ "s-711_513": {
+  "front": "sw",
+  "parts": [
+   [
+    0,
+    6.5,
+    0,
+    6.3,
+    "ridge_y",
+    4.0,
+    0.72
+   ]
+  ],
+  "wall": [
+   "shingles",
+   "#b7ae98"
+  ],
+  "roof": "#565b5e",
+  "trim": "#efede6",
+  "garage": "#dedbd2",
+  "chimneys": [],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "wide_garage",
+      {
+       "w": 4.4
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": 1,
+    "attic": []
+   },
+   "right": {
+    "1": 1,
+    "attic": []
+   },
+   "back": {
+    "1": 1,
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "unverified": true
+ }
+}

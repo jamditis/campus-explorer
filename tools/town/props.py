@@ -596,7 +596,8 @@ class Streets:
                 for back in (-3, 0, 3, 6, 9, 12):  # the bus's own piece of curb
                     self.x.hold(*c.at(s - back, -1.4)[0], 1.6)
                 q, t = c.at(s - 3.5, 2.0)
-                if self.beside(q) and self.beside(c.at(s - 3.5, 2.8)[0]):
+                own = any(math.dist(q, k) < 14 for k in self.look.OWN_SHELTERS)
+                if not own and self.beside(q) and self.beside(c.at(s - 3.5, 2.8)[0]):
                     ends = [c.at(s - 3.5 + e, 2.0)[0] for e in (-1.4, 1.4)]
                     if all(self.x.clear(*e, 0.8) for e in ends):
                         n += self.x.put("shelter_bus", *q, t + math.pi / 2, 1.0)
@@ -824,7 +825,7 @@ def yard(x, key, a, b, *doors):
                         face,
                         step / 2 - 0.15,
                         always=True,
-                        lie=step if kind != "hedge" else 0,
+                        lie=step,
                     )
                     count += 1
     for o, kind in ((-1.2, "cart_bin"), (-2.0, "cart_recycle")):  # beside the house, off the front

@@ -2429,7 +2429,7 @@
   "front": "n",
   "wall": [
    "siding",
-   "#c3c7c0"
+   "#cbc6b7"
   ],
   "trim": "#efece3",
   "door": "#4a2c28",
@@ -2469,7 +2469,7 @@
     "wide": 10,
     "deep": 2.2,
     "roof": "hip",
-    "posts": "turned"
+    "posts": "square"
    }
   ],
   "panes": [
@@ -2561,15 +2561,25 @@
     "2": 3
    }
   },
-  "unverified": true
+  "unverified": [
+   "door",
+   "roof",
+   "chimneys",
+   "windows",
+   "panes"
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
+   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo"
+  ]
  },
  "1289202470": {
   "front": "n",
   "wall": [
    "siding",
-   "#d5d8d3"
+   "#74303a"
   ],
-  "trim": "#efece3",
+  "trim": "#f0eee8",
   "door": "#35465a",
   "parts": [
    [
@@ -2607,9 +2617,15 @@
    1
   ],
   "storeys": 2,
-  "chimneys": [],
+  "chimneys": [
+   [
+    4.7,
+    3.2,
+    10.9
+   ]
+  ],
   "dormers": [],
-  "roof": "#3f454d",
+  "roof": "#8c8f88",
   "windows": {
    "front": {
     "1": [
@@ -2658,9 +2674,11 @@
     "attic": [
      [
       0.5,
-      "pair",
+      "arch",
       {
-       "w": 1.5
+       "w": 0.9,
+       "h": 1.5,
+       "sill": 0.5
       }
      ]
     ]
@@ -2687,13 +2705,21 @@
     "2": 3
    }
   },
-  "unverified": true
+  "unverified": [
+   "door",
+   "panes"
+  ],
+  "bargeboard": true,
+  "src": [
+   "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
+   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo"
+  ]
  },
  "1289202471": {
   "front": "n",
   "wall": [
    "siding",
-   "#dcd6c6"
+   "#93a7b1"
   ],
   "trim": "#efece3",
   "door": "#5a2a26",
@@ -2720,10 +2746,19 @@
   "porches": [
    {
     "kind": "open",
-    "wide": 9,
-    "deep": 2.3,
+    "at": 0.3,
+    "wide": 5.6,
+    "deep": 2.2,
     "roof": "hip",
-    "posts": "turned"
+    "posts": "square"
+   },
+   {
+    "kind": "open",
+    "at": 0.82,
+    "wide": 2.6,
+    "deep": 2.4,
+    "roof": "gable",
+    "posts": "square"
    }
   ],
   "panes": [
@@ -2742,12 +2777,6 @@
    ]
   ],
   "dormers": [],
-  "walls": {
-   "gable": [
-    "shingles",
-    "#b9b3a2"
-   ]
-  },
   "windows": {
    "front": {
     "1": [
@@ -2822,7 +2851,18 @@
     "2": 3
    }
   },
-  "unverified": true
+  "unverified": [
+   "door",
+   "chimneys",
+   "windows",
+   "panes"
+  ],
+  "shutters": "#36414d",
+  "roof": "#6c6f75",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo",
+   "https://www.mapillary.com/app/?pKey=963859291049381&focus=photo"
+  ]
  },
  "s-154_154": {
   "front": "s",

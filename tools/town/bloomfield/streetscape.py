@@ -12,6 +12,7 @@ from pathlib import Path
 import furniture
 import mesh
 import props
+import streetpark
 import towngreen
 from shapely.geometry import LineString, Point, Polygon
 from shapely.ops import unary_union
@@ -75,18 +76,16 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("planter_town", (10, -415), 0.95, 0),
     ("flowerpot", (-305, 185), 0.95, 0),
 ]
-SHELTERS = [(20, -35), (160, -455), (85, -555), (-160, -90)]
+SHELTERS = [(20, -35), (160, -455), (85, -555)]
+OWN_SHELTERS = [streetpark.SHELTER]  # stops whose shelter is drawn by hand
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
 TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
 
 
-AVENUE = [
-    s["line"]
-    for s in json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
-    if s["name"] == "Bloomfield Avenue"
-]
+STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
+AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 
 
 def parking(street, _q):
@@ -163,10 +162,37 @@ def crossings(p, d):
             # they drive on the right: on the +v side that is where u points away from
             ends = (a, half - 0.3) if way > 0 else (half + 0.3, b)
             lines.append(flat(*ends, *sorted((way * 2.7, way * 3.1))))
-    d["white"] = d["white"].difference(unary_union(away)).union(
-        unary_union(lines).intersection(d["road"] | d["white"] | d["yellow"])
-    )
+    asphalt = d["road"] | d["white"] | d["yellow"]
+    d["white"] = d["white"].difference(unary_union(away))
+    lines += lanes(d, unary_union([q.buffer(2.5) for q in away]), asphalt)
+    d["white"] = d["white"].union(unary_union(lines).intersection(asphalt))
     return d
+
+
+def lanes(d, away, asphalt):
+    """The dashes between the two lanes each way of the avenue where the plan has one lane each way:
+    3 m long and 12 m apart, not on crossings nor inside junctions."""
+    out, core = [], asphalt.buffer(-5.9)  # where the roadway is wide enough
+    other = [
+        LineString(s["line"]).buffer(5)
+        for s in STREETS
+        if s["name"] and s["name"] != "Bloomfield Avenue"
+    ]
+    away = unary_union([away, *other])
+    for row in AVENUE:
+        line = LineString(row)
+        if min(q[1] for q in row) > 0:
+            continue  # the plan has its lanes
+        for k in range(int(line.length // 12)):
+            a, b = line.interpolate(12 * k + 3), line.interpolate(12 * k + 6)
+            u = ((b.x - a.x) / 3, (b.y - a.y) / 3)
+            for v in (-3.4, 3.4):
+                dash = LineString([(q.x - u[1] * v, q.y + u[0] * v) for q in (a, b)]).buffer(
+                    0.06, cap_style="flat"
+                )
+                if core.contains(a) and not dash.intersects(away):
+                    out.append(dash)
+    return out
 
 
 def wired(name, q):
@@ -204,6 +230,8 @@ def green(x):
 def build(m, p, streets):
     x = p.props
     x.also(p.fronts)
+    for spot in streetpark.spots():
+        x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
@@ -211,13 +239,20 @@ def build(m, p, streets):
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
         ("green", lambda: green(x)),
+        ("park at State Street", lambda: streetpark.plant(p)),
         ("bus stops", s.stops),
         ("corner signs", s.corner_signs),
         ("known spots", lambda: s.known(KNOWN)),
         ("paddles", lambda: s.middle(PADDLES)),
-        ("cemetery fence", lambda: s.border(
-            "Belleville Avenue", (-250, 440, -120, 540), (0, 1),
-            [("fence_iron", 2.4, 0.3), ("hedge", 2.0, 1.1)])),
+        (
+            "cemetery fence",
+            lambda: s.border(
+                "Belleville Avenue",
+                (-250, 440, -120, 540),
+                (0, 1),
+                [("fence_iron", 2.4, 0.3), ("hedge", 2.0, 1.1)],
+            ),
+        ),
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),

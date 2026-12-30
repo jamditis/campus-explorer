@@ -1,0 +1,795 @@
+{
+ "289099358": {
+  "front": 217,
+  "parts": [
+   [
+    0,
+    26,
+    0,
+    15,
+    "hip",
+    8.2,
+    0.47
+   ],
+   [
+    26,
+    33.6,
+    0,
+    15,
+    "ridge_x",
+    7.4,
+    0.32
+   ],
+   [
+    6.5,
+    19.5,
+    15,
+    20,
+    "flat",
+    8.6,
+    0
+   ]
+  ],
+  "wall": [
+   "brick",
+   "#bb9f74"
+  ],
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "name": "borough hall",
+  "trim": "#d9cfb8",
+  "frame": "#3a3632",
+  "door": "#4d3f33",
+  "sill": "#d9cfb8",
+  "base": [
+   "limestone",
+   "#c9c0ab"
+  ],
+  "roof": "#7c3a28",
+  "roofing": "shingle",
+  "year": 1931,
+  "eaves": "brackets",
+  "heads": "stone",
+  "base_high": 1.25,
+  "chimneys": [],
+  "src": [
+   "https://commons.wikimedia.org/wiki/File:GRborohall.jpg",
+   "https://commons.wikimedia.org/wiki/File:Glen_Ridge_Boro_Hall_jeh.JPG",
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "front",
+   "sill"
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.056,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.141,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.226,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.543,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.628,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.713,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.84,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ],
+     [
+      0.95,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 2.3,
+       "sill": 0.8,
+       "head": "hood"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.056,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.141,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.226,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.543,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.628,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.713,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.84,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.95,
+      "tall",
+      {
+       "w": 1.15,
+       "h": 1.85,
+       "sill": 0.9
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "none",
+    "side": "front"
+   }
+  ]
+ },
+ "289099356": {
+  "front": 128,
+  "parts": [
+   [
+    0,
+    14.5,
+    0,
+    21.5,
+    "hip",
+    8.6,
+    0.45
+   ]
+  ],
+  "wall": [
+   "brick",
+   "#b59a74"
+  ],
+  "panes": [
+   3,
+   2,
+   3,
+   2
+  ],
+  "name": "library",
+  "trim": "#d9cfb8",
+  "frame": "#e9e3d3",
+  "door": "#4d3f33",
+  "sill": "#d9cfb8",
+  "base": [
+   "limestone",
+   "#c9c0ab"
+  ],
+  "roof": "#7c3a28",
+  "year": 1918,
+  "eaves": "brackets",
+  "heads": "stone",
+  "base_high": 0.9,
+  "storeys": 2,
+  "chimneys": [],
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "front",
+   "frame",
+   "door",
+   "sill",
+   "base",
+   "panes"
+  ],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.123,
+      "square",
+      {
+       "w": 1.2,
+       "h": 1.15,
+       "sill": 1.3
+      }
+     ],
+     [
+      0.3,
+      "square",
+      {
+       "w": 1.2,
+       "h": 1.15,
+       "sill": 1.3
+      }
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "light": 0.6,
+       "h": 2.4
+      }
+     ],
+     [
+      0.7,
+      "square",
+      {
+       "w": 1.2,
+       "h": 1.15,
+       "sill": 1.3
+      }
+     ],
+     [
+      0.877,
+      "square",
+      {
+       "w": 1.2,
+       "h": 1.15,
+       "sill": 1.3
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.123,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.3,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.5,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.7,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.877,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.178,
+      "square"
+     ],
+     [
+      0.496,
+      "square"
+     ],
+     [
+      0.815,
+      "square"
+     ]
+    ],
+    "2": [
+     [
+      0.178,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.496,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.815,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.822,
+      "square"
+     ],
+     [
+      0.504,
+      "square"
+     ],
+     [
+      0.185,
+      "square"
+     ]
+    ],
+    "2": [
+     [
+      0.822,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.504,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ],
+     [
+      0.185,
+      "arch",
+      {
+       "w": 1.7,
+       "h": 2.75,
+       "sill": 0.55
+      }
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "stoop",
+    "side": "front",
+    "at": 0.5,
+    "wide": 3.6,
+    "deep": 1.7
+   }
+  ]
+ },
+ "s-576_556": {
+  "front": 301,
+  "parts": [
+   [
+    0,
+    24,
+    0,
+    12.4,
+    "hip",
+    7.4,
+    0.42
+   ],
+   [
+    17,
+    24,
+    -5,
+    0,
+    "ridge_y",
+    7.2,
+    0.45
+   ],
+   [
+    2.5,
+    17,
+    -9,
+    0,
+    "flat",
+    4.4,
+    0
+   ]
+  ],
+  "wall": [
+   "brick",
+   "#bb9f74"
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "name": "borough hall annex",
+  "storeys": 2,
+  "trim": "#d9cfb8",
+  "frame": "#e9e3d3",
+  "door": "#4d3f33",
+  "base": [
+   "limestone",
+   "#c9c0ab"
+  ],
+  "garage": "#8a2f28",
+  "roof": "#7c3a28",
+  "year": 1931,
+  "heads": "stone",
+  "eaves": "brackets",
+  "chimneys": [],
+  "unverified": true,
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.886,
+      "sash"
+     ],
+     [
+      0.736,
+      "sash"
+     ],
+     [
+      0.564,
+      "garage",
+      {
+       "w": 3.2,
+       "h": 3
+      }
+     ],
+     [
+      0.388,
+      "garage",
+      {
+       "w": 3.2,
+       "h": 3
+      }
+     ],
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.079,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.886,
+      "pair"
+     ],
+     [
+      0.736,
+      "pair"
+     ],
+     [
+      0.564,
+      "pair"
+     ],
+     [
+      0.388,
+      "pair"
+     ],
+     [
+      0.2,
+      "pair"
+     ],
+     [
+      0.079,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "none",
+    "side": "front"
+   }
+  ],
+  "base_high": 0.15
+ },
+ "s-537_547": {
+  "front": 136,
+  "parts": [
+   [
+    0.0,
+    5.0,
+    0.0,
+    4.5,
+    "shed_e",
+    4.75,
+    0.48
+   ]
+  ],
+  "wall": [
+   "brick",
+   "#b59a74"
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "trim": "#d9cfb8",
+  "roof": "#5c5a5c",
+  "unverified": true,
+  "name": "addition behind the borough hall",
+  "chimneys": [],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.523,
+      "door"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "none",
+    "side": "front"
+   }
+  ],
+  "base_high": 0.15
+ },
+ "s-516_555": {
+  "front": 122,
+  "parts": [
+   [
+    1,
+    15.5,
+    0.3,
+    12.5,
+    "ridge_x",
+    6.4,
+    0.68
+   ]
+  ],
+  "wall": [
+   "brick",
+   "#8d5443"
+  ],
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "trim": "#efece1",
+  "door": "#2f4236",
+  "base": [
+   "fieldstone",
+   "#8b8377"
+  ],
+  "roof": "#565c61",
+  "heads": "stone",
+  "year": 1909,
+  "chimneys": [
+   [
+    14.2,
+    7.2,
+    11.8
+   ],
+   [
+    1.8,
+    6.4,
+    11.6
+   ]
+  ],
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "front",
+   "trim",
+   "door",
+   "panes",
+   "chimneys",
+   "roof",
+   "wall",
+   "base",
+   "dormers",
+   "windows"
+  ],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.779,
+    "wide": 1.7,
+    "high": 1.3,
+    "back": 1.6,
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.504,
+    "wide": 1.7,
+    "high": 1.3,
+    "back": 1.6,
+    "windows": 1
+   },
+   {
+    "side": "front",
+    "at": 0.228,
+    "wide": 1.7,
+    "high": 1.3,
+    "back": 1.6,
+    "windows": 1
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.837,
+      "pair"
+     ],
+     [
+      0.504,
+      "door",
+      {
+       "light": 0.4
+      }
+     ],
+     [
+      0.163,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.837,
+      "pair"
+     ],
+     [
+      0.504,
+      "sash"
+     ],
+     [
+      0.163,
+      "pair"
+     ]
+    ]
+   }
+  },
+  "porches": [
+   {
+    "kind": "open",
+    "side": "front",
+    "at": 0.504,
+    "wide": 3.8,
+    "deep": 2.2,
+    "posts": "round",
+    "roof": "flat",
+    "rail": false,
+    "height": 3.5
+   }
+  ]
+ }
+}

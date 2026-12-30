@@ -31,28 +31,29 @@ def build(m, p):
     y, low = h.wall_line(h.main, "n"), h.low
     brick = looks.material("brick", "#dedbd1")
     foot = min(h.ground(*h.xy(MID + d, y + OUT)) for d in (-HALF, HALF)) - 0.3
-    m.box(h.xy(MID, y + OUT / 2 - 0.05), h.u, (HALF, OUT / 2 + 0.05), foot, low + TOP, brick)
-    m.box(
-        h.xy(MID, y + OUT / 2 - 0.05),
-        h.u,
-        (HALF + 0.06, OUT / 2 + 0.11),
-        low + TOP - 0.3,
-        low + TOP - 0.12,
-        brick,
-        bottom=True,
-    )
-    z, o, k = h.base + h.storey(h.main) - 0.1, y + DEEP, DEEP
-    m.box(
-        h.xy((FROM + TO) / 2, y + DEEP / 2),
-        h.u,
-        ((TO - FROM) / 2, DEEP / 2),
-        low + z - 0.02,
-        low + z + 0.12,
-        h.mats["trim"],
-        bottom=True,
-    )
-    z += 0.12
-    a, c, d, e = (FROM, o, z), (TO, o, z), (TO - k, y, z + RISE), (FROM + k, y, z + RISE)
-    h.face([c, a, e, d], "roof")
-    h.face([(FROM, o, z), (FROM, y, z), e], "roof")
-    h.face([(TO, y, z), (TO, o, z), d], "roof")
+    with m.inferred():
+        m.box(h.xy(MID, y + OUT / 2 - 0.05), h.u, (HALF, OUT / 2 + 0.05), foot, low + TOP, brick)
+        m.box(
+            h.xy(MID, y + OUT / 2 - 0.05),
+            h.u,
+            (HALF + 0.06, OUT / 2 + 0.11),
+            low + TOP - 0.3,
+            low + TOP - 0.12,
+            brick,
+            bottom=True,
+        )
+        z, o, k = h.base + h.storey(h.main) - 0.1, y + DEEP, DEEP
+        m.box(
+            h.xy((FROM + TO) / 2, y + DEEP / 2),
+            h.u,
+            ((TO - FROM) / 2, DEEP / 2),
+            low + z - 0.02,
+            low + z + 0.12,
+            h.mats["trim"],
+            bottom=True,
+        )
+        z += 0.12
+        a, c, d, e = (FROM, o, z), (TO, o, z), (TO - k, y, z + RISE), (FROM + k, y, z + RISE)
+        h.face([c, a, e, d], "roof")
+        h.face([(FROM, o, z), (FROM, y, z), e], "roof")
+        h.face([(TO, y, z), (TO, o, z), d], "roof")

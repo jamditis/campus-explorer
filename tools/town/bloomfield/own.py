@@ -28,6 +28,7 @@ import rails
 import sacredheart
 import station
 import stjohns
+import streetpark
 import streetscape
 import talbott
 import techcenter
@@ -164,6 +165,7 @@ def build(m, p, _rail_z):
     esplanade.build(m, p)
     towngreen.build(m, p)
     parkway.build(m, p)
+    streetpark.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
