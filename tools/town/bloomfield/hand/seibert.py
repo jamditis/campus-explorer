@@ -4,13 +4,15 @@ college's bell between two stone piers before it.
 
 The outline and the heights of the roof are the plan's (2023 scan). The west front is measured on
 "Seibert Hall BC jeh.jpg" of Wikimedia Commons (17 March 2010, CC0), taken nearly square to it, with
-the scan's length of the front as its scale. UNVERIFIED: the other three sides, which repeat the
-front's windows, the porch's depth, the bell's place, and the bushes, which are those of 2010.
+the scan's length of the front as its scale. The quad side is in seibertquad.py. UNVERIFIED: the two
+ends, which repeat the front's windows, the front porch's depth, the bell's place, and the bushes
+along the front, which are those of 2010.
 """
 
 import math
 
 import garden
+import seibertquad
 import windows
 from facade import Wall, bays_of
 from letters import write
@@ -33,7 +35,8 @@ PALE = ("concrete", "wall_b9b6ae", "#b9b6ae")
 BRONZE = ("metal", "trim_4a5752", "#4a5752")
 SIGN = ("plaster", "trim_efeee9", "#efeee9")
 MATS = {"wall": BRICK, "trim": BROWN, "glass": GLASS, "sash": SASH, "cream": CREAM, "iron": IRON,
-        "yellow": YELLOW, "sign": SIGN}  # fmt: skip
+        "yellow": YELLOW, "sign": SIGN, "unit": seibertquad.UNIT, "shade": seibertquad.SHADE,
+        "brown": seibertquad.BROWN}  # fmt: skip
 LOW, FLOOR, TOP = 39.2, 41.62, 51.55  # the walls' foot, the base's top, the walls' top
 EAVE, SLOPE, CROWN = 51.95, 55.05, 55.55  # the gutter, the slates' top, the roof
 INSET, OUT = 1.35, 0.5  # how far the slates lean back, how far the eave stands out
@@ -43,8 +46,16 @@ DOORS = (6.24, 13.62)
 WIDE = 0.98
 PORCH, DEPTH = (5.35, 14.35), 2.4
 BELL = (43.5, -149.0)
-BUSHES = [(0.8, 0.5, 0.8), (1.9, 0.45, 0.6), (2.9, 0.45, 0.6), (4.1, 0.5, 1.2), (15.3, 0.6, 1.5),
-          (16.6, 0.5, 0.9), (17.6, 0.5, 0.9), (18.8, 0.5, 0.9)]  # along the front, radius, height
+BUSHES = [
+    (0.8, 0.5, 0.8),
+    (1.9, 0.45, 0.6),
+    (2.9, 0.45, 0.6),
+    (4.1, 0.5, 1.2),
+    (15.3, 0.6, 1.5),
+    (16.6, 0.5, 0.9),
+    (17.6, 0.5, 0.9),
+    (18.8, 0.5, 0.9),
+]  # along the front, radius, height
 
 
 def front():
@@ -59,7 +70,8 @@ def spot(s, out):
 def footprint():
     porch = [spot(*p) for p in ((PORCH[0], 0), (PORCH[0], DEPTH), (PORCH[1], DEPTH), (PORCH[1], 0))]
     steps = [spot(*p) for p in ((5.45, 2.3), (5.45, 4.5), (7.3, 4.5), (7.3, 2.3))]
-    return unary_union([Polygon(RING), Polygon(porch).buffer(0.01), Polygon(steps)]).buffer(0)
+    return unary_union([Polygon(RING), Polygon(porch).buffer(0.01), Polygon(steps),
+                        seibertquad.outlines(RING[2:4], RING[1:3])]).buffer(0)  # fmt: skip
 
 
 def plaza():
@@ -70,20 +82,25 @@ def plaza():
     return unary_union([box(54.5, y - 1.1, x + 0.1, y + 1.1), Polygon(ring)])
 
 
-def wall(m, k, columns):
+def green():
+    return seibertquad.lawn(*RING[2:4])
+
+
+def wall(m, k, columns, doors=()):
+    """`doors`: the places without a window on the ground floor."""
     a, b = RING[k], RING[(k + 1) % 4]
     w = Wall(m, a, b, MATS)
     cellar = [(s - 0.5, s + 0.5, 40.55, 41.2) for s in columns]
     windows.row(w, LOW, FLOOR, [], (), wall="trim")
     for s0, s1, z0, z1 in cellar:  # barred windows of the basement
-        if k or not PORCH[0] - 0.6 < (s0 + s1) / 2 < PORCH[1] + 0.6:
+        if k not in (0, 2) or not (k or PORCH[0] - 0.6 < (s0 + s1) / 2 < PORCH[1] + 0.6):
             w.flat(s0, s1, z0, z1, "glass", 0.01)
             for j in range(6):
                 s = s0 + 0.1 + j * 0.16
                 w.flat(s - 0.012, s + 0.012, z0, z1, "iron", 0.03)
     w.slab(0, w.len, FLOOR - 0.14, FLOOR, 0.06, "trim")
     for j, (z0, z1, foot, head) in enumerate(STOREYS):
-        free = [s for s in columns if k or j or min(abs(s - d) for d in DOORS) > 0.5]
+        free = [s for s in columns if j or all(abs(s - d) > 0.5 for d in doors)]
         holes = [(s - WIDE / 2, s + WIDE / 2, foot, head) for s in free]
         windows.row(w, z0, z1, holes, (), (2, 2), True)
     for z, y, out in ((50.75, 50.85, 0.05), (50.95, 51.08, 0.08), (51.3, TOP, 0.16)):
@@ -275,7 +292,7 @@ def bell(m, ground):
 
 
 def building(m, ground):
-    w = wall(m, 0, COLUMNS)
+    w = wall(m, 0, COLUMNS, DOORS)
     for s in DOORS:
         door(w, s)
     for s in (2.95, 7.45, 12.4, 16.9):
@@ -284,13 +301,23 @@ def building(m, ground):
         w.slab(s - 0.05, s + 0.05, 40.4, 51.4, 0.12, "sash", back=0.02)
     w.slab(7.5, 8.12, 43.0, 43.42, 0.05, "sign")
     write(w, "SEIBERT HALL", 0.07, 7.81, 43.2, "iron", 0.055)
+    w = wall(m, 2, seibertquad.COLUMNS, seibertquad.DOORS)
+    seibertquad.units(w, [q[1:] for q in STOREYS])
+    for s in seibertquad.DOORS:
+        seibertquad.doorway(w, s, FLOOR, 44.45)
+    for s in (2.95, 7.45, 12.4, 16.9):
+        dormer(w, s)
+    for s in (0.12, 6.62, w.len - 0.12):
+        w.slab(s - 0.05, s + 0.05, 40.4, 51.4, 0.12, "sash", back=0.02)
+    seibertquad.porch(m, *RING[2:4], FLOOR, 38.9, ground)
     with m.inferred():
-        for k in (1, 2, 3):
-            b = Wall(None, RING[k], RING[(k + 1) % 4], {})
-            columns = COLUMNS if k == 2 else bays_of(b.len, 2.6)[0]
-            w = wall(m, k, columns)
-            for s in (2.95, 7.45, 12.4, 16.9) if k == 2 else (2.6, b.len / 2, b.len - 2.6):
+        for k in (1, 3):
+            a, b = RING[k], RING[(k + 1) % 4]
+            long = math.dist(a, b)
+            w = wall(m, k, bays_of(long, 2.6)[0])
+            for s in (2.6, long / 2, long - 2.6):
                 dormer(w, s)
+        seibertquad.side(m, *RING[1:3], FLOOR, 38.9, ground)
         porch(Wall(m, *RING[:2], MATS), ground)
     roof(m)
 
@@ -299,6 +326,7 @@ def build(m, p):
     building(m, p.z)
     with m.inferred():
         bell(m, p.z)
+        seibertquad.flowers(m, *RING[2:4], p.z)
         for s, r, high in BUSHES:
             at = spot(s, 1.0)
             garden.bush(m, at, p.z(*at) - 0.05, r, high)
