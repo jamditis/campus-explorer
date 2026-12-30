@@ -67,15 +67,15 @@ def lattice(w, z0, z1, step=0.3):
 class Stacked(houses.House):
     """A house whose chimney stands before an end wall, wide at its foot."""
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         name = self.row["id"]
         if name in (SAGE, WHITE, BLUE):
-            c, mat = self.xy(x, y), self.mats["chimney"]
+            c, mat = self.xy(x, y), mat or self.mats["chimney"]
             foot = self.ground(*c) - 0.3
             self.m.box(c, self.u, (0.3, 0.7), foot, self.low + 4.4, mat)
             self.m.box(c, self.u, (0.28, 0.45), foot, self.low + top, mat)
             return
-        super().chimney(x, y, top)
+        super().chimney(x, y, top, mat)
         if name == TUDOR and y > 9:
             clay = looks.paint("#a8623f")
             for d in (-0.27, 0.0, 0.27):

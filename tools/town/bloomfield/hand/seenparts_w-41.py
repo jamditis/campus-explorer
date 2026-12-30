@@ -193,7 +193,7 @@ class Seen(houses.House):
         cat, name, _ = self.mats[kind]
         return self.mats | {kind: (cat, name.rsplit("_", 1)[0] + "_" + colour[1:], colour)}
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         old, own = self.mats, STACKS.get(self.row["id"], [])
         if self.count < len(own) and own[self.count]:
             self.mats = old | {"chimney": looks.material(*own[self.count])}
@@ -201,9 +201,9 @@ class Seen(houses.House):
         if self.row["id"] == BUNGALOW:  # low and wide along the ridge
             foot = self.low + self.main.z(x, y) - 0.5
             self.m.box(self.xy(x, y), self.u, (0.65, 0.36), foot, self.low + top,
-                       self.mats["chimney"])  # fmt: skip
+                       mat or self.mats["chimney"])  # fmt: skip
         else:
-            super().chimney(x, y, top)
+            super().chimney(x, y, top, mat)
         self.mats = old
 
     def roof(self, p):

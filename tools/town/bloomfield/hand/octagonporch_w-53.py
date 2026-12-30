@@ -70,10 +70,10 @@ class Victorian(houses.House):
         super().roof(p)
         self.mats = old
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         """Broad along the slope: 0.6 by 1.7 m."""
         foot = self.low + self.main.z(x, y) - 0.9
-        brick = self.mats["chimney"]
+        brick = mat or self.mats["chimney"]
         self.m.box(self.xy(x, y), self.u, (0.3, 0.85), foot, self.low + top, brick)
         self.m.box(self.xy(x, y), self.u, (0.37, 0.92), self.low + top - 0.32,
                    self.low + top - 0.12, brick, bottom=True)  # fmt: skip

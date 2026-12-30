@@ -141,11 +141,11 @@ class Boxes(houses.House):
         k = next(k for k, r in enumerate(row["parts"]) if r[4] == "shed_e")
         self.parts[k] = Hipped(row["parts"][k])
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         y = self.main.side("s")[0][1] - 0.28
         c = self.xy(x, y)
         self.m.box(c, self.u, (0.45, 0.3), self.ground(*c) - 0.3, self.low + top,
-                   self.mats["chimney"])  # fmt: skip
+                   mat or self.mats["chimney"])  # fmt: skip
 
 
 def back_stair(h):

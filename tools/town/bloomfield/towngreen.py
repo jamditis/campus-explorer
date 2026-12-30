@@ -11,6 +11,7 @@ import math
 
 import esplanade
 import garden
+import looks
 import monument
 from forms import turned
 from openings import Face
@@ -65,6 +66,7 @@ SPRUCE = (52.0, 33.0)
 GREENED = ("metal", "trim_6f8f7e", "#6f8f7e")
 SLAB = ("", "stone_33383a", "#33383a")
 PLATE = ("metal", "trim_4a3a28", "#4a3a28")
+BRONZE = ("metal", "trim_8a6a3c", "#8a6a3c")
 IRON = ("metal", "trim_1f2123", "#1f2123")
 METER = ("metal", "trim_8d9296", "#8d9296")
 RED = ("", "trim_b8323a", "#b8323a")
@@ -222,17 +224,36 @@ def plaque(m, p, at, face, wide, high, low, lean, mat, thick=0.03):
         m.poly([pt(a, b, -0.05), pt(c, d, -0.05), pt(c, d, thick), pt(a, b, thick)], mat)
 
 
-def flagpole(m, p, at=POLE, top=13.4, size=1.0):
-    """A white pole with the flag, `top` metres high; on the green also the stone of 11 September
-    2001 at its foot."""
+def black_flag(m, p, at, high, size=1.0, colour="#1d1e20"):
+    """A plain flag, `high` its upper edge over the ground: black, as a rule."""
+    (x, y), z, cloth = at, p.z(*at), looks.paint(colour, "metal")
+    way, long, tall = (0.82, 0.57), 1.5 * size, 0.85 * size
+    for k in range(6):
+        quad = []
+        for s, h in ((long * k / 6, tall), (long * (k + 1) / 6, tall), (long * (k + 1) / 6, 0),
+                     (long * k / 6, 0)):  # fmt: skip
+            v, t = 0.1 * math.sin(s * 3.2) * min(1.0, s), s + 0.1
+            quad.append((x + way[0] * t - way[1] * v, y + way[1] * t + way[0] * v,
+                         z + high - h - 0.12 * s))  # fmt: skip
+        m.poly(quad, cloth)
+        m.poly(quad[::-1], cloth)
+
+
+def flagpole(m, p, at=POLE, top=13.4, size=1.0, fly=0.2, steel=None):
+    """A white pole (or one of `steel`) with the flag, `top` metres high; the flag hangs `fly` under
+    the top, None: no flag. On the green also the stone of 11 September 2001 at its foot."""
     x, y = at
     z = p.z(x, y)
     foot = 0.3 if at == POLE else 0.75
     turned(m, at, [(foot, z - 0.1), (foot, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
-                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + top), (0.0, z + top)],
-           PAINT, 14)  # fmt: skip
+                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + top), (0.0, z + top)]
+           if not steel else [(0.16, z - 0.1), (0.16, z + 0.06), (0.075, z + 0.08), (0.07, z + 2.5),
+                              (0.04, z + top), (0.0, z + top)],
+           steel or PAINT, 14)  # fmt: skip
     turned(m, at, [(0.0, z + top), (0.13, z + top + 0.15), (0.0, z + top + 0.3)],
            ("metal", "trim_c79a3a", "#c79a3a"), 10)  # fmt: skip
+    if fly is None:
+        return
     colours = (("", "flag_a8222e", "#a8222e"), PAINT)
     way, tall, long = (0.82, 0.57), 1.8 * size, 3.2 * size
     for i in range(13):
@@ -246,7 +267,7 @@ def flagpole(m, p, at=POLE, top=13.4, size=1.0):
             for s, h in ((s0, i + 1), (s1, i + 1), (s1, i), (s0, i)):
                 w, t = 0.16 * math.sin(s * 2.6) * min(1.0, s), s + 0.1
                 quad.append((x + way[0] * t - way[1] * w, y + way[1] * t + way[0] * w,
-                             z + top - 0.2 - tall * h / 13 - 0.12 * s))  # fmt: skip
+                             z + top - fly - tall * h / 13 - 0.12 * s))  # fmt: skip
             m.poly(quad, mat)
             m.poly(quad[::-1], mat)
     if at != POLE:
@@ -262,20 +283,46 @@ def flagpole(m, p, at=POLE, top=13.4, size=1.0):
 
 
 def slab(m, p, at, face):
-    """The black granite slab of VFW Post 711 with its bronze table."""
+    """The dark stone of VFW Post 711 with raised shoulders, the seals of the services in a row and
+    a bronze plate under them, and beside it three poles of steel in one bed of bark: a black flag,
+    the highest with the flag well below its top, and a yellow one."""
     f = (math.cos(face), math.sin(face))
     u, z = (-f[1], f[0]), p.z(*at)
-    m.box(at, u, (0.75, 0.3), z - 0.2, z + 0.12, CAP)
-    w = 0.56
-    shape = [(-w, 0.12), (w, 0.12), (w, 1.75), (0.38, 1.82), (0.24, 1.98), (-0.24, 1.98),
-             (-0.38, 1.82), (-w, 1.75)]  # fmt: skip
     pt = lambda s, h, o: (at[0] + u[0] * s + f[0] * o,  # noqa: E731
                           at[1] + u[1] * s + f[1] * o, z + h)  # fmt: skip
-    m.poly([pt(s, h, 0.12) for s, h in shape], SLAB)
-    m.poly([pt(s, h, -0.12) for s, h in shape[::-1]], SLAB)
+    there = lambda s, o: pt(s, 0, o)[:2]  # noqa: E731
+    turns = [math.tau * k / 24 for k in range(24)]
+    garden.bed(m, [there(4.6 * math.cos(t) + 1.9, 1.35 * math.sin(t) - 0.1) for t in turns],
+               p.z, 0.05)  # fmt: skip
+    m.box(at, u, (0.62, 0.3), z - 0.2, z + 0.1, CAP)
+    w, deep = 0.48, 0.2
+    shape = [(-w, 0.1), (w, 0.1), (w, 1.8), (0.4, 1.83), (0.31, 1.93), (0.2, 2.06), (0.07, 2.12),
+             (-0.07, 2.12), (-0.2, 2.06), (-0.31, 1.93), (-0.4, 1.83), (-w, 1.8)]  # fmt: skip
+    m.poly([pt(s, h, deep) for s, h in shape], SLAB)
+    m.poly([pt(s, h, -deep) for s, h in shape[::-1]], SLAB)
     for (a, b), (c, d) in zip(shape, shape[1:] + shape[:1], strict=True):
-        m.poly([pt(a, b, -0.12), pt(c, d, -0.12), pt(c, d, 0.12), pt(a, b, 0.12)], SLAB)
-    plaque(m, p, (at[0] + f[0] * 0.12, at[1] + f[1] * 0.12), face, 0.8, 0.95, 0.25, 0.0, PLATE)
+        m.poly([pt(a, b, -deep), pt(c, d, -deep), pt(c, d, deep), pt(a, b, deep)], SLAB)
+    seal = ("", "stone_8d9294", "#8d9294")
+    for s, h, r in ((0, 1.95, 0.1), *((0.168 * k, 1.5, 0.073) for k in range(-2, 3)),
+                    (0, 1.33, 0.073)):  # fmt: skip
+        m.poly([pt(s + r * math.cos(math.tau * k / 16), h + r * math.sin(math.tau * k / 16),
+                   deep + 0.012) for k in range(16)], seal)  # fmt: skip
+    for h, half in ((1.77, 0.3), (1.69, 0.38), (1.62, 0.26)):  # the lines over the seals
+        m.poly([pt(a, b, deep + 0.006) for a, b in ((-half, h), (half, h), (half, h + 0.03),
+                                                    (-half, h + 0.03))], seal)  # fmt: skip
+    plaque(m, p, (at[0] + f[0] * deep, at[1] + f[1] * deep), face, 0.72, 1.0, 0.2, 0.0, PLATE)
+    for k in range(9):  # the names on the plate
+        for a, b in ((-0.29, -0.03), (0.03, 0.29)):
+            h = 0.29 + 0.075 * k
+            m.poly([pt(c, d, deep + 0.036) for c, d in ((a, h), (b, h), (b, h + 0.025),
+                                                        (a, h + 0.025))], BRONZE)  # fmt: skip
+    # from the left of somebody who reads the plate to the right
+    for s, o, top, fly in ((-0.95, -0.25, 6.4, None), (1.3, -0.35, 9.0, 3.0),
+                           (3.6, -0.3, 7.8, None)):  # fmt: skip
+        flagpole(m, p, there(s, o), top, 0.62, fly, METER)
+    black_flag(m, p, there(-0.95, -0.25), 6.2, 0.95)
+    black_flag(m, p, there(3.6, -0.3), 7.6, 0.95, "#d8cb7c")
+    m.box(there(1.3, 0.1), u, (0.3, 0.2), z - 0.1, z + 0.36, CAP)
 
 
 STONES = [
@@ -300,7 +347,7 @@ def build(m, p):
         brown = ("concrete", "rock_85796a", "#85796a")
         boulder(m, p, (23.4, -94.2), (1.9, 1.1, 1.45), 2.3, brown, 2)  # Joseph Bloomfield, 1928
         plaque(m, p, (22.87, -94.82), math.radians(-131), 0.95, 0.8, 0.28, 0.24, GREENED)
-        slab(m, p, (38.4, -128.6), math.radians(150))
+        slab(m, p, (38.4, -128.6), math.radians(205))
         for i, s in enumerate(STONES):
             x, y = min(((t[0], t[1]) for t in p.d["trees"]), key=lambda t, s=s: math.dist(t, s))
             a = math.radians(-100 + 40 * math.sin(i * 2.1))

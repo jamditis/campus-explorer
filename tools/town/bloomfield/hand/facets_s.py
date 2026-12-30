@@ -109,9 +109,9 @@ class Portico(Home):
     def is_porch(self, p, main):
         return p.x0 >= main.x1 - 0.1
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         p = max((q for q in self.solids if q.x0 <= x <= q.x1), key=lambda q: q.z(x, y))
-        foot, mat = self.low + p.z(x, y) - 0.6, self.mats["chimney"]
+        foot, mat = self.low + p.z(x, y) - 0.6, mat or self.mats["chimney"]
         self.m.box(self.xy(x, y), self.u, (0.28, 0.28), foot, self.low + top, mat)
 
     def build(self, detail=2):
@@ -146,11 +146,11 @@ class Canted(Home):
     def sill_steps(self, groups):
         """The porch has the steps."""
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         """The broad one on the front slope, and the darker one behind the ridge."""
         p, front = self.main, x < self.main.x1 - 5
         half = (0.4, 0.6) if front else (0.3, 0.42)
-        mat = self.mats["chimney"] if front else looks.material("brick", "#4f3c36")
+        mat = (mat or self.mats["chimney"]) if front else looks.material("brick", "#4f3c36")
         foot = self.low + p.z(x, y) - 0.8
         self.m.box(self.xy(x, y), self.u, half, foot, self.low + top, mat)
 

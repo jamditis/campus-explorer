@@ -64,13 +64,13 @@ class Known(houses.House):
 
     name, tall = "", None
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         if self.name == YELLOW:
-            super().chimney(x, y, top)
+            super().chimney(x, y, top, mat)
             return
         foot = self.ground(*self.xy(x, y)) - self.low - 0.3
         half = (0.42, 0.42) if self.name == WHITE else (0.45, 0.4)
-        c, mat = self.xy(x, y), self.mats["chimney"]
+        c, mat = self.xy(x, y), mat or self.mats["chimney"]
         self.m.box(c, self.u, half, self.low + foot, self.low + top, mat)
         cap = (half[0] + 0.06, half[1] + 0.06)
         self.m.box(c, self.u, cap, self.low + top - 0.22, self.low + top - 0.08, mat, bottom=True)

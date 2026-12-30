@@ -40,12 +40,12 @@ class House(houses.House):
     def storey(self, p):
         return super().storey(None if p and self.wing(p) else p)
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         """Slim: 0.6 by 0.5 m."""
         p = max((p for p in self.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1),
                 key=lambda p: p.z(x, y))  # fmt: skip
         self.m.box(self.xy(x, y), self.u, (0.3, 0.25), self.low + p.z(x, y) - 0.5, self.low + top,
-                   self.mats["chimney"])  # fmt: skip
+                   mat or self.mats["chimney"])  # fmt: skip
 
 
 def deck(h):
