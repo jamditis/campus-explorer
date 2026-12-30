@@ -182,6 +182,16 @@ async function sheet(browser, images, columns) {
   } finally { await page.close(); }
 }
 
+/** In the page: to Bloomfield (viewer/bloomfield.js), and wait until every square of it is in the scene. */
+async function goAway(place) {
+  const { app } = window.__campus;
+  if (place !== 'bloomfield') throw new Error(`no way to ${place}`);
+  await app.toBloomfield();
+  if (app.away !== place) throw new Error(`${place} did not load`);
+  const { squares } = await (await fetch('./viewer/bloomfield.json')).json(), names = new Set(squares.map(s => s.file.replace('.glb', '')));
+  await window.__view.until(() => app.scene.children.filter(o => names.has(o.name)).length === names.size);
+}
+
 /** Open a group's page and wait until what it asks for is in (the tiles near the view, or every tile with `all`). Returns { context, page, problems, crashed }. */
 async function openGroup(browser, job, build, group, t0) {
   const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
@@ -227,6 +237,7 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
   });
   await send({ renderer, page: `${build.label}${group.query}` });
   await page.evaluate(viewTools);
+  if (group.away) { await step(`${label}: going to ${group.away}`); await page.evaluate(goAway, group.away); await log(`${label}: ${group.away} in after ${secs()} s`); }
   // only the 3D view, and the film's layer in #overlay (it holds and dissolves frames between shots)
   if (!job.ui) await page.addStyleTag({ content: 'body>:not(#viewer):not(#overlay),#overlay>:not(.cine){display:none!important}' });
 }

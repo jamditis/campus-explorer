@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 
 import brook
+import churchgreen
 import collegehall
 import glenridge
 import grounds
@@ -30,7 +31,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID, stjohns.ID}
+    | {gymnasium.ID, stjohns.ID, churchgreen.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -62,6 +63,7 @@ def holes():
         | quad.footprint()
         | gymnasium.footprint()
         | stjohns.footprint()
+        | churchgreen.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -110,6 +112,7 @@ def build(m, p, _rail_z):
     halls.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
+    churchgreen.build(m, p)
     grounds.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:

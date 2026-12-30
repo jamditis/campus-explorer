@@ -54,6 +54,7 @@ A JSON array. Each pose:
 | `camera`, `target` | `[x, y, z]` in viewer metres |
 | `ground` | Optional `[x, z]`: `camera` and `target` heights are then above the ground there (eye level is `1.65`). The height is read once the tile there is in (the lite profile asks for it first); a pose with no ground there fails |
 | `mode` | `orbit` (default), `walk` (stands the walker at the camera, looking at the target) or `fly`. Use `walk` at eye level: `orbit` cannot look up and raises the camera instead |
+| `away` | `"bloomfield"`: the picture is of Bloomfield. The page goes there and waits for every square; `ground` is then read there, and only one tile of the campus loads, since it is hidden |
 | `lite` | `true` or `false` forces the lite profile (`?lite=1` or `?lite=0`); absent, the viewer decides (desktop: off) |
 | `quality` | Overrides `--quality` for this pose |
 | `time` | `"HH:MM"` on the viewer's default day (22 September 2026, Montclair daylight time), or a full ISO time with its offset. Absent: the default light, not the hour it is (the pages open with `?live=0`) |
@@ -65,7 +66,7 @@ A JSON array. Each pose:
 | `frametime` | `true` or `{"frames": 300, "warmup": 30, "seconds": 60}` (the defaults): after the picture's view is settled, time `frames` still frames after `warmup` unmeasured ones, or as many as fit in `seconds` (at least 5; software rendering takes seconds a frame, so without `--gpu` a pose gets few frames), and write the median and 95th percentile to `frametime.json` (see "Frame time on a GPU"). `"blank": true` times the same frames with everything in the scene but its lights hidden: the cost of a frame with nothing to draw (passes, clears, the readPixels wait, the timing loop) |
 | `note` | Free text |
 
-`poses/standard.json` holds the standard views. `poses/frametime.json` holds three of them (`overview`, `eye_cole_hall`, `north_oblique`), each in the lite and the full profile, with `frametime`. Poses that share `lite`, `quality` and `params` share one page load; the tool loads each group once per build.
+`poses/standard.json` holds the standard views. `poses/bloomfield.json` holds those of Bloomfield's town center. `poses/frametime.json` holds three of them (`overview`, `eye_cole_hall`, `north_oblique`), each in the lite and the full profile, with `frametime`. Poses that share `lite`, `quality` and `params` share one page load; the tool loads each group once per build.
 
 ## How a run works
 

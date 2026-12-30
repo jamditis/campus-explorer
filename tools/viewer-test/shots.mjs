@@ -208,10 +208,11 @@ function groupsFor(base) {
   for (const p of poses) {
     const q = new URLSearchParams({ capture: '', quality: p.quality ?? quality });
     if (p.lite !== undefined) q.set('lite', p.lite ? '1' : '0');
+    if (p.away) { q.set('tiles', '1'); q.set('interiors', '0'); } // the campus is hidden there: one tile of it is enough
     for (const [k, v] of Object.entries(p.params ?? {})) q.set(k, String(v));
-    const query = `?${q}`.replace('capture=&', 'capture&');
-    if (!byQuery.has(query)) byQuery.set(query, { query, url: new URL(query, base).href, poses: [] });
-    byQuery.get(query).poses.push(p);
+    const query = `?${q}`.replace('capture=&', 'capture&'), key = `${query} ${p.away ?? ''}`;
+    if (!byQuery.has(key)) byQuery.set(key, { query, away: p.away ?? null, url: new URL(query, base).href, poses: [] });
+    byQuery.get(key).poses.push(p);
   }
   return [...byQuery.values()];
 }
