@@ -38,7 +38,7 @@ in every merge.
    ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
 2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
    each building are in `looks.json` (`src`).
-   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
+   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`; its doors, turret, porch and tower: `theatre.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
@@ -68,8 +68,8 @@ in every merge.
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
-     Open: the triangular park at (-160, -90) with its brick shelter and flagpoles, the brick plaza at the six corners,
-     hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     The park at State Street and the tall sign at the six corners are drawn by hand (`streetpark.py`).
+     Open: the brick plaza with its curved wall at the six corners, hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.

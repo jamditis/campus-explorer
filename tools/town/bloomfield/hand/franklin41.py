@@ -9,6 +9,7 @@ metres off. UNVERIFIED: the south wall, the court's walls, and what hangs on the
 
 import math
 
+import garden
 import letters
 from forms import turned
 from houseparts import clad, wall, win
@@ -21,7 +22,7 @@ from techcenter import GLASS
 ID = "786595789"
 L = 39.4  # the walk at the green; heights below are over it
 CREAM = ("limestone", "wall_efe3c6", "#efe3c6")
-BRICK = ("brick", "wall_b0705a", "#b0705a")
+BRICK = ("brick", "wall_c08a74", "#c08a74")
 METAL = ("metal", "wall_a9aeb2", "#a9aeb2")
 WHITE = ("metal", "trim_f0efe9", "#f0efe9")
 DARK = ("metal", "trim_3a3732", "#3a3732")
@@ -46,6 +47,7 @@ EAST = [("slot", 0.0, 3.1), ("narrow", 3.9, 5.3), ("block", 6.4, 13.7), ("strip"
         ("block", 20.7, 28.1), ("strip", 29.1, 34.1), ("block", 35.2, 42.5), ("strip", 43.5, 48.5),
         ("block", 49.6, 56.9), ("strip", 58.0, 62.9), ("narrow", 64.7, 66.2),
         ("glass", 68.0, 71.4)]  # fmt: skip
+HEDGES = ((15.2, 27.0), (33.2, 45.0), (45.8, 57.2))  # on photographs of 2013 and 2023
 PIERS = (0.8, 6.8, 13.4, 21.2, 27.8, 35.6, 42.2, 46.4, 53.0, 57.6)
 COURT = [(23.0, -244.6), (41.0, -247.2), (43.9, -243.6), (35.7, -228.0), (32.0, -230.5)]
 
@@ -112,7 +114,9 @@ def footprint():
 def plaza():
     west = Side(frame(), BROAD)  # and the strip to the walk, which the map has as the house
     strip = Polygon([west.at(*q) for q in ((0, 0), (west.len, 0), (west.len, 2.4), (0, 2.4))])
-    return unary_union([open_walks().buffer(0.4), strip])
+    east = Side(frame(), FRANKLIN)  # concrete to the wall here too
+    front = Polygon([east.at(*q) for q in ((0, 0), (east.len, 0), (east.len, 2.8), (0, 2.8))])
+    return unary_union([open_walks().buffer(0.4), strip, front])
 
 
 def bay(w, kind, s0, s1):
@@ -393,7 +397,23 @@ def building(m, ground):
             parapet(w, 0, w.len, TOP)
 
 
+def before(m, ground):
+    """Along Franklin Street: clipped hedges at the foot of the wall, a bicycle rack in the open
+    entrance."""
+    w = Side(frame(m), FRANKLIN)
+    for a, b in HEDGES:
+        garden.hedge(m, w.at(a, BAND + 0.45), w.at(b, BAND + 0.45), ground, 0.7, 0.65)
+    u = w.w.u
+    for k in range(3):  # three loops of one bent pipe
+        x, y = w.at(60.6 + 0.62 * k, 0.1)
+        z = ground(x, y)
+        for s in (-0.2, 0.2):
+            m.box((x + u[0] * s, y + u[1] * s), u, (0.03, 0.03), z - 0.1, z + 0.85, DARK)
+        m.box((x, y), u, (0.23, 0.03), z + 0.82, z + 0.88, DARK, True)
+
+
 def build(m, p):
     building(m, p.z)
+    before(m, p.z)
     here = unary_union([footprint(), open_walks()]).buffer(1.2)
     p.d["trees"] = [t for t in p.d["trees"] if not here.contains(Point(t[:2]))]
