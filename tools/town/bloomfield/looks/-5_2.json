@@ -744,7 +744,6 @@
  "s-714_338": {
   "front": "se",
   "flat": true,
-  "floors": 2,
   "wall": [
    "brick",
    "#77594a"
@@ -762,138 +761,6 @@
    1
   ],
   "parapet": 0.45,
-  "windows": {
-   "front": {
-    "+": [
-     [
-      0.1,
-      "triple",
-      {
-       "w": 2.5,
-       "h": 1.7,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.3,
-      "triple",
-      {
-       "w": 2.5,
-       "h": 1.7,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.5,
-      "triple",
-      {
-       "w": 2.5,
-       "h": 1.7,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.7,
-      "triple",
-      {
-       "w": 2.5,
-       "h": 1.7,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.9,
-      "triple",
-      {
-       "w": 2.5,
-       "h": 1.7,
-       "sill": 0.8
-      }
-     ]
-    ]
-   },
-   "right": {
-    "1": [
-     [
-      0.17,
-      "double",
-      {
-       "light": 0.8
-      }
-     ],
-     [
-      0.42,
-      "triple"
-     ],
-     [
-      0.62,
-      "triple"
-     ],
-     [
-      0.85,
-      "triple"
-     ]
-    ],
-    "+": [
-     [
-      0.17,
-      "triple",
-      {
-       "h": 1.7
-      }
-     ],
-     [
-      0.42,
-      "triple",
-      {
-       "h": 1.7
-      }
-     ],
-     [
-      0.62,
-      "triple",
-      {
-       "h": 1.7
-      }
-     ],
-     [
-      0.85,
-      "triple",
-      {
-       "h": 1.7
-      }
-     ]
-    ]
-   },
-   "left": [],
-   "back": []
-  },
-  "pilasters": [
-   {
-    "at": [
-     0.01,
-     0.2,
-     0.4,
-     0.6,
-     0.8,
-     0.99
-    ],
-    "wide": 0.4,
-    "out": 0.3,
-    "wall": [
-     "concrete",
-     "#b9b4a8"
-    ]
-   }
-  ],
-  "bands": [
-   {
-    "z": 7.3,
-    "color": "#b9b4a8",
-    "high": 0.5,
-    "out": 0.12
-   }
-  ],
   "cornices": [
    {
     "kind": "none"
@@ -901,15 +768,14 @@
   ],
   "src": [
    "Glen Ridge nomination 1978-80",
-   "NJDEP survey"
+   "NJDEP survey",
+   "aerial of 2020 and scan of 2023: outline, heights, fins"
   ],
   "unverified": [
    "trim",
    "frame",
    "door",
-   "windows",
-   "pilasters",
-   "bands"
+   "sill"
   ]
  }
 }
