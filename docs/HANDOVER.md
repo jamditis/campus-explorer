@@ -18,7 +18,7 @@ one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
 [#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765),
 [#767](https://github.com/jamditis/campus-explorer/pull/767), [#769](https://github.com/jamditis/campus-explorer/pull/769),
-[#776](https://github.com/jamditis/campus-explorer/pull/776)), and it goes on: train 11 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
+[#776](https://github.com/jamditis/campus-explorer/pull/776), [#784](https://github.com/jamditis/campus-explorer/pull/784)), and it goes on: train 12 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
 `viewer/bloomfield.json`: they collide in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -62,14 +62,13 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
-   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 9 buildings without a look have the
+   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 10 buildings without a look have the
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
    - Next on the campus, in this order: the gymnasium, once a
      photograph turns up (none is public); joints in the walks and the green picnic tables of the quad; thin dark slivers at
-     lawn corners near Franklin Street; dark red shrubs with leaves (`viewer/shrubs.js` paints every
-     leafy shrub green, so the barberries are smooth now); the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
+     lawn corners near Franklin Street; the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
      (786603386) and the student affairs house (786603388), which no photograph shows for certain. The college's bell stands
      once, before Seibert Hall (`hand/seibert.py`).
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
@@ -84,6 +83,10 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Nothing upright stands in the roadway: `Props.in_the_road` (`tools/town/props.py`) compares each prop and tree with the
      ground as it is drawn, after the modules by hand, and the build of Bloomfield ends with an error when there is one. It does
      not see what a module draws as faces of its own.
+   - Curbs go down to the road at drives and crossings (`tools/town/dips.py`), and drains lie flat in the gutter.
+   - Bushes and cones that a module draws wear leaves in the colour they are given (`garden.leafy`, `viewer/cat.js` `ownGreen`).
+     A fir with boughs to the ground is a tree of the viewer (`garden.conifer`, kind `BlueSpruce` or `NorwaySpruce`).
+   - Words stay on their wall: the build of Bloomfield names each text that runs past an end of its wall ("reaches past its wall").
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
      build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
@@ -94,7 +97,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 11). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 12). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
@@ -108,9 +111,9 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,362 buildings 1,353 have a look or a module. The 1,265 looks in `looks/`: 66 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,043 in part, 156 not at all. The other
-houses are in modules. A photograph or somebody who stood there backs 1,132 looks; for many more only the roof's colour is
+Of 1,362 buildings 1,352 have a look or a module. The 1,265 looks in `looks/`: 62 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,032 in part, 171 not at all. The other
+houses are in modules. A photograph or somebody who stood there backs 1,164 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
