@@ -12,6 +12,7 @@ from pathlib import Path
 import furniture
 import glenridge
 import mesh
+import monument
 import props
 import sixcorners
 import streetpark
@@ -358,6 +359,8 @@ def build(m, p, streets):
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
+        if monument.AREA.contains(Point(foot)):
+            continue  # its masts stand where they were seen
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (

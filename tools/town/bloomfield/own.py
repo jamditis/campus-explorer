@@ -20,6 +20,7 @@ import hall225
 import halls
 import landmarks
 import library
+import monument
 import names
 import oldlibrary
 import parkchurch
@@ -143,7 +144,8 @@ def mend(d):
 def redraw(p, d):
     d = grounds.redraw(d)
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    return streetpark.redraw(sixcorners.redraw(d, streetscape.CENTER))
+    d = streetpark.redraw(sixcorners.redraw(d, streetscape.CENTER))
+    return monument.paint(d)
 
 
 def paint(kind):
@@ -187,6 +189,7 @@ def build(m, p, _rail_z):
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
+    monument.build(m, p)
     parkway.build(m, p)
     streetpark.build(m, p)
     sixcorners.build(m, p)
