@@ -61,6 +61,9 @@ SIGNALS = [
     (17, -169, 40, "signal_mast_grey"),  # Franklin Street, at the round tower
     (210, -495, 30, "signal_mast_grey"),  # Montgomery Street
 ]
+# masts that the aerial of 2020 shows elsewhere than at the walk nearest to the map's signal: the
+# signal, the foot, the end of the arm. East of the column, seen in the street in October 2026
+MASTS = [((21.3, -138.7), (33.1, -152.5), (26.0, -155.4))]
 GOOSE = ["lamp_goose", "lamp_goose_banner", "lamp_goose_banner", "lamp_goose_basket"]
 COBRA = ["lamp_cobra_banner", "lamp_cobra_banner", "lamp_cobra"]
 POLES = {  # the side of a street with the wooden poles, as the way from the street to them
@@ -352,9 +355,10 @@ def build(m, p, streets):
         x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
-    for foot, to in furniture.corners(p):
+    for foot, to in [q[1:] for q in MASTS] + furniture.corners(p, [q[0] for q in MASTS]):
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
+    x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
     for name, rule in (
         ("green", lambda: green(x)),
         ("park at State Street", lambda: streetpark.plant(p)),

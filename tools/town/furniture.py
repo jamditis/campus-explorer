@@ -63,11 +63,13 @@ def globe(m, p, foot):
     m.box(foot, (1, 0), (0.16, 0.16), z + 3.4, z + 3.85, GLOBE, bottom=True)
 
 
-def corners(p):
+def corners(p, known=()):
     """The foot of each traffic signal, on the walk at the kerb, and the point of the road that its
-    arm goes toward."""
+    arm goes toward. `known`: the signals whose masts the place sets by hand."""
     walk, out = getattr(p, "laid", {}).get("pave") or p.shape("pave"), []
     for x, y in p.d["signals"]:
+        if any(math.dist((x, y), k) < 1 for k in known):
+            continue
         q = nearest_points(Point(x, y), walk)[1]
         d = q.distance(Point(x, y))
         if d > 14 or any(math.dist(q.coords[0], c[0]) < 3 for c in out):

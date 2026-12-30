@@ -662,6 +662,7 @@ def main(folder, out, window=None):
     walks = unary_union([w for _, w in front_walks(p, table, hand)[0]]) if street else None
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
     ground(m, p, holes, ends, hand, walks, where.get("square", 0))
+    p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     if street:
         props.species(p.d, street.MIX)
         p.props = props.Props(p)

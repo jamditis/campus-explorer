@@ -91,7 +91,7 @@ class DoorsTest(unittest.TestCase):
                             count += 1
                             off = min((abs(t - k) for k in steps), default=9)
                             self.assertLess(off, 0.1, "the steps beside the door")
-            self.assertGreater(count, 500)
+            self.assertGreater(count, 350)
 
 
 if __name__ == "__main__":

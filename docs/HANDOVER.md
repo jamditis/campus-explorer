@@ -82,6 +82,9 @@ both sides), build and pack once, run all tests, take the same views before and 
      which somebody saw in the street; no rule adds one. Two of them find no spot at the curb: Municipal Plaza (31, -538) and
      the left sign at (-202, -316). The flashing lights of three crossings and of the one before Glen Ridge station are lit but
      do not flash (`BEACONS` and `SEEN` in `streetscape.py`).
+   - Nothing upright stands in the roadway: `Props.in_the_road` (`tools/town/props.py`) compares each prop and tree with the
+     ground as it is drawn, after the modules by hand, and the build of Bloomfield ends with an error when there is one. It does
+     not see what a module draws as faces of its own.
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
      build of Bloomfield ends with an error when there is one. Newark's wires and lamps hang (21 parts), so it only prints them.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples

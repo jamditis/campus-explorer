@@ -99,7 +99,7 @@ class Props:
         """[(kind, x, y)] of what stands upright `deep` metres or more inside the roadway."""
         road = self.road.buffer(-deep)
         prepare(road)
-        feet = [r[:3] for r in self.rows if not r[0].startswith(ON_ROAD)]
+        feet = [(*r[:3],) for r in self.rows if not r[0].startswith(ON_ROAD)]
         feet += [("tree", *t[:2]) for t in self.p.d["trees"]]
         return [q for q in feet if road.contains(Point(q[1], q[2]))]
 
