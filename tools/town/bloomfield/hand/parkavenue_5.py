@@ -319,6 +319,13 @@ def build(m, p):
             w.at(s1, h.low + z1 + 0.03, 0.07),
                  w.at(s0, h.low + z0 + 0.03, 0.07)]  # fmt: skip
             m.poly(q, h.mats["trim"])
+        # cream shutters beside the pair in the gable: seen in the street, October 2026
+        x, mid = h.wall_line(h.main, "w"), sum(h.extent["w"]) / 2 * h.sign("w")
+        w = houses.Wall(m, h.xy(x, mid + 2), h.xy(x, mid - 2), h.mats | {
+            "cream": looks.paint("#e6dfc8", "wood")})  # fmt: skip
+        z = h.low + h.main.z(x, h.main.y0 + 0.35) + 0.7
+        for s in (0.75, 2.87):
+            w.slab(s, s + 0.38, z - 0.05, z + 1.2, 0.05, "cream")
     if CANOPY in rows:
         canopy(m, p, rows[CANOPY])
     if LEAN in rows:

@@ -19,6 +19,7 @@ import build as town
 import garden
 import houses
 import looks
+import porches
 from shapely.geometry import Point, Polygon
 
 BLUE, YELLOW, RED, GARAGE = "s-267_30", "1289202473", "1289202477", "1289202475"
@@ -213,6 +214,7 @@ def red(m, p, b, known):
         v, c, _ = wall(h, "front", (t - lo) / (hi - lo), {})
         for e in (c - 0.98, c + 0.62):
             v.slab(e, e + 0.36, h.low + h.base + 0.05, h.low + h.base + 2.15, 0.05, "shutter")
+    nook(h, known)
     v, c, _ = wall(h, "front", known["windows"]["front"]["1"][1][0], {})
     foot = h.low + h.base + 0.02  # the small iron rail before the glazed door in the middle
     for q in (foot, foot + 0.9):
@@ -233,6 +235,28 @@ def red(m, p, b, known):
         m.poly([w.at(s + 0.27 * size * math.cos(k * math.tau / 20),
                      z1 + 0.16 + 0.34 * size * math.sin(k * math.tau / 20), out)
                 for k in range(20)], w.mats[mat])  # fmt: skip
+
+
+def nook(h, known):
+    """The right wall of the red house: brown brick on the low block in front, round its one window,
+    and further back a low glazed box with white frames under a small red pent roof: seen in the
+    street, October 2026. UNVERIFIED: the sizes of the box."""
+    at, brick = known["windows"]["right"]["1"][0][0], looks.material(*known["walls"]["front.1"])
+    w, c, _ = wall(h, "right", at, {"brick": brick})
+    z0, z1 = h.low + h.base, h.low + 3.3
+    a, b = c - 0.62, c + 0.62
+    for s0, s1, q0, q1 in ((0, a, z0, z1), (b, w.len, z0, z1), (a, b, z0, z0 + 0.66),
+                           (a, b, z0 + 2.42, z1)):  # fmt: skip
+        w.flat(s0, s1, q0, q1, "brick", 0.015)
+    w, c, _ = wall(h, "right", 0.72, {"wall": looks.material("siding", "#efeeea"),
+                                      "roof": looks.paint("#8a2f30")})  # fmt: skip
+    w.mats.pop("shutter", None)
+    spec = {"wide": 2.4, "deep": 0.8, "shape": "square", "roof": "hip", "rise": 0.45,
+            "windows": "picture"}  # fmt: skip
+    foot = h.ground(*w.at(c, 0, 0.8)[:2]) - 0.3
+    z0 = h.low + h.base
+    with h.m.inferred():
+        porches.bay_window(w, c, z0, z0 + 2.5, spec, h.look | {"panes": [1, 1, 1, 1]}, 2, 1, foot)
 
 
 def garage(m, p, b, known):
