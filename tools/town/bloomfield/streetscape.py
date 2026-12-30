@@ -312,7 +312,8 @@ def beacons(x, m):
             feet.append(foot)
             if masts:
                 x.put("beacon_mast", *foot, math.atan2(-u[1], -u[0]), 0.35, always=True)
-                x.put(kind, foot[0] - u[0] * 7, foot[1] - u[1] * 7, turn, 0.0, always=True)
+                head = foot[0] - u[0] * 7, foot[1] - u[1] * 7
+                x.put(kind, *head, turn, 0.0, always=True, on=foot)
                 n += 2
             else:
                 x.put("utility_pole", *foot, math.atan2(-u[1], -u[0]), 0.35, always=True)

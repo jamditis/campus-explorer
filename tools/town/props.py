@@ -71,15 +71,15 @@ class Props:
             math.dist((x, y), s[:2]) >= r + s[2] for s in near
         ) and not self.built.intersects(Point(x, y).buffer(r))
 
-    def put(self, kind, x, y, turn, r=0.3, scale=1.0, tint=-1, lie=0.0, always=False):
+    def put(self, kind, x, y, turn, r=0.3, scale=1.0, tint=-1, lie=0.0, always=False, on=None):
         """A prop that faces `turn` (radians), if its spot is free. `lie`: over so many metres it
-        lies on the slope."""
+        lies on the slope. `on`: the spot of what carries it, whose ground gives its height."""
         if not always and not self.clear(x, y, r):
             return False
         self.hold(x, y, r)
-        z, pitch, roll = self.p.z(x, y), 0.0, 0.0
+        z, pitch, roll = self.p.z(*(on or (x, y))), 0.0, 0.0
         roadway, under = getattr(self.p, "sunk", None) or (None, 0.0)
-        if roadway is not None and roadway.contains(Point(x, y)):
+        if roadway is not None and roadway.contains(Point(on or (x, y))):
             z -= under  # a car or a drain stands on the roadway, not at the height of the walk
         if lie:
             c, s, e = math.cos(turn), math.sin(turn), lie / 2
