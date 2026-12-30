@@ -12,6 +12,7 @@ from pathlib import Path
 import furniture
 import glenridge
 import mesh
+import parkavenue
 import props
 import sixcorners
 import streetpark
@@ -84,6 +85,7 @@ PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
 TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
+OWN_SIGNS = ("Park Avenue",)  # streets whose small signs are placed by hand
 
 
 # the signs of the drivers who come to a corner, as seen in the street (props.py corner_signs)
@@ -223,6 +225,8 @@ def wired(name, q):
     """Whether a street has poles and wires: none round the green, whose photographs show none."""
     if name.startswith(("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka")):
         return False
+    if name == "Park Avenue":  # its poles are known (parkavenue.py)
+        return False
     if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
         return False
     return not (-30 < q[0] < 100 and -125 < q[1] < 300)
@@ -304,6 +308,10 @@ def build(m, p, streets):
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
         ("green", lambda: green(x)),
+        (
+            "Park Avenue",
+            lambda: parkavenue.plant(s, m, p, ("asphalt", "painted_street", mesh.ROAD["yellow"])),
+        ),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
         ("Glen Ridge station", lambda: glenridge.plant(p)),

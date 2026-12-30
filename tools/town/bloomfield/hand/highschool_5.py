@@ -11,10 +11,9 @@ north wall: a photograph from Belleville Avenue, 2018 (three rows of windows and
 under each, a foot of rough stone). The State Street side: photographs of August 2018
 (the corner pavilions as high as the wing, blank brick under the windows of the north addition, a
 low strip south of the pavilion). Outlines and heights: the 2023 scan and the 2020 aerial.
-UNVERIFIED:
-every colour of the south addition, the gymnasium and the low halls, and their windows; that the
-south
-curve is like the north one; the backs."""
+The walls on Park Avenue, the red container and the gate: seen in the street, December 2026.
+UNVERIFIED: every colour of the south addition and its windows; that the south curve is like the
+north one; the other sides of the gymnasium and the halls; the backs."""
 
 import json
 import math
@@ -232,6 +231,92 @@ def dress(m, p, low, mats):
         m.poly(face, mats["tiles"])
 
 
+def gym_wall(m, low):
+    """The gymnasium's wall on Park Avenue: courses with sunk joints below, a thin raised grid
+    above, three large white louvres, the metal eave, and an awning over each steel door."""
+    a, c = BODIES["gym"][0][:2]
+    w = Wall(m, a, c, {
+        "joint": looks.paint("#847b6d"), "grid": looks.paint("#c6bba7"),
+        "white": looks.paint("#e9e8e4"),
+        "slat": looks.paint("#8d8d8a"), "steel": looks.paint("#b9bcbc", "metal")})  # fmt: skip
+    for k in range(7):
+        w.flat(0, w.len, low + 0.75 + 0.8 * k, low + 0.81 + 0.8 * k, "joint", 0.015)
+    for z in (6.2, 11.2, 16.2):
+        w.slab(0, w.len, low + z, low + z + 0.08, 0.025, "grid")
+    for k in range(7):
+        s = 0.06 + (w.len - 0.18) * k / 6
+        w.slab(s, s + 0.08, low + 6.3, low + 19.8, 0.025, "grid")
+    for x in (0.323, 0.46, 0.589):  # shares of the wall from its west end
+        s = w.len * x
+        w.slab(s - 1.25, s + 1.25, low + 7.7, low + 10.9, 0.08, "white")
+        for k in range(16):
+            z = low + 7.85 + 0.185 * k
+            w.flat(s - 1.13, s + 1.13, z, z + 0.075, "slat", 0.09)
+    w.slab(-0.3, w.len + 0.3, low + 20.35, low + 20.55, 1.15, "white", under=True)
+    for k in range(28):
+        s = 0.2 + (w.len - 0.5) * k / 27
+        w.slab(s, s + 0.12, low + 20.1, low + 20.36, 1.05, "white")
+    for x in (0.33, 0.57):
+        s = w.len * x
+        w.slab(s - 2.1, s + 2.1, low + 2.95, low + 3.1, 1.5, "steel", under=True)
+        for e in (s - 2.05, s + 1.95):
+            w.slab(e, e + 0.1, low + 2.8, low + 3.5, 0.12, "steel")
+
+
+def yellow_wall(m, low):
+    """The hall of golden brick beside it: white panels between the windows of each strip, a duct
+    of bare metal over a door, a louvre and white boards."""
+    ring = BODIES["halls"][0]
+    w = Wall(m, ring[1], ring[2], {
+        "white": looks.paint("#efeeea"), "duct": looks.paint("#8fa0ab", "metal"),
+        "slat": looks.paint("#8d8d8a"), "ink": looks.paint("#b5463c")})  # fmt: skip
+    for x, rows in ((0.26, 1), (0.47, 1), (0.76, 2), (0.83, 2)):
+        s = w.len * x
+        for z0, z1 in ((6.62, 8.28), (3.12, 4.48))[:rows]:
+            w.slab(s - 0.72, s + 0.72, low + z0, low + z1, 0.03, "white")
+    s = w.len * 0.62
+    w.slab(s - 0.9, s + 0.7, low + 2.95, low + 3.95, 0.95, "duct", under=True)
+    w.slab(s - 0.9, s + 4.2, low + 3.95, low + 4.3, 0.6, "duct", under=True)
+    s = w.len * 0.385
+    w.slab(s - 0.65, s + 0.65, low + 2.75, low + 3.5, 0.06, "white")
+    for k in range(6):
+        w.flat(s - 0.55, s + 0.55, low + 2.83 + 0.11 * k, low + 2.88 + 0.11 * k, "slat", 0.07)
+    for x, wide, z0, z1 in ((0.27, 0.8, 2.65, 3.15), (0.5, 0.7, 2.75, 3.25), (0.7, 1.3, 1.2, 2.6)):
+        s = w.len * x
+        w.slab(s - wide / 2, s + wide / 2, low + z0, low + z1, 0.05, "white")
+
+
+def yard(m, p):
+    """What stands before the low part at the corner of State Street: a red shipping container with
+    its doors to the west, and a screened gate of black wire."""
+    red, dark = looks.paint("#8f2a37", "metal"), looks.paint("#74212c", "metal")
+    u, mid = (0.985, -0.174), (-57.6, 239.9)
+    z = p.z(*mid) + 0.12
+    m.box(mid, u, (3.03, 1.2), z, z + 2.55, red, bottom=True)
+    v = (-u[1], u[0])
+    spot = lambda s, t: (mid[0] + u[0] * s + v[0] * t, mid[1] + u[1] * s + v[1] * t)  # noqa: E731
+    for k in range(20):  # the ribs of the long side to the street
+        m.box(spot(-2.8 + 0.295 * k, -1.21), u, (0.075, 0.03), z + 0.17, z + 2.4, dark)
+    for t in (-0.95, -0.35, 0.35, 0.95):  # the rods of the doors
+        m.box(spot(-3.05, t), u, (0.03, 0.03), z + 0.1, z + 2.45, looks.paint("#b9a5a3", "metal"))
+    for h in (0.45, 1.2, 1.95):
+        m.box(spot(-3.05, 0), u, (0.025, 1.1), z + h, z + h + 0.09, dark)
+    mesh, post = looks.paint("#2b2d2e"), looks.paint("#8f9496", "metal")
+    line = [(-60.9, 239.2), (-63.4, 239.7), (-66.0, 240.2), (-66.2, 243.6)]
+    for (a, b), (c, d) in zip(line, line[1:], strict=False):
+        n = math.dist((a, b), (c, d))
+        way, at = ((c - a) / n, (d - b) / n), ((a + c) / 2, (b + d) / 2)
+        g = p.z(*at)
+        m.box(at, way, (n / 2 - 0.05, 0.02), g + 0.08, g + 1.95, mesh)
+        m.box((a, b), way, (0.04, 0.04), g, g + 2.05, post)
+
+
+def plaza():
+    """The paved strip before the golden hall and the low part beside it."""
+    return Polygon([(-65.6, 243.6), (-65.6, 234.4), (-41.0, 229.6), (-41.0, 235.4), (-52.6, 236.8),
+                    (-52.3, 243.0)])  # fmt: skip
+
+
 def build(m, p):
     b = next((b for b in p.d["buildings"] if b["id"] == ID), None)
     if not b:
@@ -259,3 +344,6 @@ def build(m, p):
                 "tiles": ("rooftile", "roof_9a5b48", "#9a5b48")}  # fmt: skip
             joints(m, low, known, mats | {"joint": looks.paint(known["joints"]["color"])})
             dress(m, p, low, mats)
+    gym_wall(m, low)
+    yellow_wall(m, low)
+    yard(m, p)

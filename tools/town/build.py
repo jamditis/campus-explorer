@@ -652,6 +652,8 @@ def main(folder, out, window=None):
     ground(m, p, holes, ends, hand, walks, where.get("square", 0))
     if street:
         props.species(p.d, street.MIX)
+        if hasattr(p.own, "grown"):  # trees whose kind somebody saw
+            p.own.grown(p.d)
         p.props = props.Props(p)
         p.props.ready(road, holes)
     n = mesh_math.Mesh.triangles(m)

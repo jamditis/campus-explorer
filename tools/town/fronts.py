@@ -238,12 +238,13 @@ class Block:
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
         name, look = wall[2], self.look
         lo, hi = self.extent.get(name, (0, 0))
+        look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
+                       for k in ("bands", "pilasters", "bays", "cornices", "parapets",
+                                 "escapes")
+                       if k in look}  # fmt: skip
         told = look.get("unverified")
         fittings.draw(look, (name,), Spots(self, w, wall, s0), low, levels, self.top,
                       told if isinstance(told, list) else (), detail)  # fmt: skip
-        look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
-                       for k in ("bands", "pilasters", "bays", "cornices", "parapets")
-                       if k in look}  # fmt: skip
         here = lambda q: name in q.get("sides", ["front"])  # noqa: E731
         for q in look.get("bands", []):
             z = low + (q["z"] if "z" in q else levels[min(q.get("floor", 1), len(levels)) - 1])

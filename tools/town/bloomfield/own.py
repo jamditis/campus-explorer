@@ -21,6 +21,7 @@ import landmarks
 import library
 import names
 import oldlibrary
+import parkavenue
 import parkchurch
 import parkway
 import quad
@@ -133,7 +134,11 @@ def mend(d):
 
 def redraw(p, d):
     d = streetlines.redraw(streetscape.crossings(p, towngreen.redraw(p, d)))
-    return sixcorners.redraw(d, streetscape.CENTER)
+    return sixcorners.redraw(parkavenue.redraw(d), streetscape.CENTER)
+
+
+def grown(d):
+    parkavenue.grown(d)
 
 
 def paint(kind):
