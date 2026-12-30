@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { beginWith, campusReady, inLines, levelOf, plainGround, viewCentre } from './bloomfield-math.js';
+import { beginWith, campusReady, inLines, levelOf, plainGround } from './bloomfield-math.js';
 import { compileReady } from './compile.js';
 import { rideFilm } from './ride-film.js';
 import { planTown } from './town-trains.js';
@@ -35,8 +35,8 @@ export function createBloomfield(app, { away }) {
 
   app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains.visit(line); }); // they came after the visitor
 
-  /** From the campus to the town; `arrive`: by train, onto the platform; `from`: the view to come back to, if not the one now; `view`: a link's (permalink.js), to begin at. */
-  async function go({ arrive = false, from = null, view = null } = {}) {
+  /** From the campus to the town; `arrive`: by train, onto the platform; `from`: the view to come back to, if not the one now; `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
+  async function go({ arrive = false, from = null, at: begin = null, stand = null } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip;
     const { mode } = app.state, eye = app.camera.position.clone(), look = app.camera.quaternion.clone(), aim = app.controls.target.clone(), at = app.player.position.clone();
@@ -51,10 +51,10 @@ export function createBloomfield(app, { away }) {
         const { routes } = parseTracks(town); // its trains (trains.js visit)
         meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
       }
-      const spawn = arrive ? meta.platform : meta.spawn, { first, rest } = beginWith(meta.squares, viewCentre(view) ?? spawn);
+      const spawn = arrive ? meta.platform : meta.spawn, { first, rest } = beginWith(meta.squares, begin ?? spawn);
       await away.props.load(); // before the squares, which say where each stands
       await inLines([meta.far, ...first], LINES, async f => { const root = await fetchRoot(f); away.dress(root); roots.push(root); });
-      await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand: view?.position && view.target ? () => app.goToView(view) : null }, roots);
+      await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
       let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
       for (const square of rest) lay(square, lawn);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget });
@@ -77,12 +77,12 @@ export function createBloomfield(app, { away }) {
     await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); app.trains?.visit(null); away.leave(stop); }
-  /** Back to the campus: to the view that the visitor came from, by train to `stop` (ride-math.js STOPS), or to a link's `view`. */
-  async function leave(stop, view = null) {
+  /** Back to the campus: to the view that the visitor came from, by train to `stop` (ride-math.js STOPS), or where `stand` puts them. */
+  async function leave(stop, stand = null) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; trip++; document.exitPointerLock?.();
     await film.cover(stop?.name ?? 'Montclair');
-    try { home(stop); await (stop ? away.land(stop) : view?.position && view.target ? app.goToView(view) : restore()); } finally { busy = false; await film.end(); }
+    try { home(stop); await (stop ? away.land(stop) : stand ? stand() : restore()); } finally { busy = false; await film.end(); }
   }
   async function restore() {
     const { mode, eye, look, aim, at } = back;

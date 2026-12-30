@@ -39,6 +39,7 @@ import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX } from './viewer/glide-math.js';
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
+import { viewCentre } from './viewer/bloomfield-math.js';
 import { createProps } from './viewer/props.js';
 import { walkerOf } from './viewer/avatar-math.js';
 
@@ -252,7 +253,7 @@ app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.go
  * campus's start; else where the view looks.
  */
 app.walkTo = async place => {
-  if (app.away) return walkBefore(place); // the directions know only the campus's paths
+  if (app.away) return app.standBefore(place); // the directions know only the campus's paths
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
@@ -260,14 +261,21 @@ app.walkTo = async place => {
   }
   return app.route.go(place);
 };
-/** Stand on foot before a place of the town. */
-async function walkBefore(place) {
+/** Stand on foot before a place, on the ground, looking at it. */
+app.standBefore = async place => {
   app.emit('place', { place });
   const { x, z } = place;
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   let to = null;
-  if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to) app.player.faceToward(to.face.x, to.face.z);
-}
+  if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+};
+/** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
+app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
+  const go = () => (walk ? app.standBefore(place) : app.goToPlace(place));
+  if ((app.away ?? null) === map) return go();
+  const how = { at: place, stand: () => (walk ? app.standBefore(place) : app.goToPlace(place, { duration: 0 })) };
+  return map ? app.toBloomfield(how) : app.toMontclair(undefined, how.stand);
+};
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
  * from the south-west (`southwest`, the tour). The ground is a first guess (collision that is already
@@ -279,8 +287,9 @@ app.placePose = (place, from = 'heading') => {
   const y = w.groundAt(place.x, place.z, null, { builtOnly: true }) ?? (w.isLoaded(place.x, place.z) ? w.groundAt(place.x, place.z) : null) ?? w.roughGroundAt(place.x, place.z) ?? place.floor ?? floor;
   const target = new THREE.Vector3(place.x, y, place.z);
   if (from === 'southwest') { const o = southWestOffset(place.r); return { target, position: target.clone().add(new THREE.Vector3(o.dx, o.dy, o.dz)) }; }
-  const dist = Math.max(70, (place.r || 20) * 2.4);
-  camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1);
+  const { foot } = place, dist = foot ? Math.max(45, place.r * 2.4) : Math.max(70, (place.r || 20) * 2.4);
+  if (foot && Math.hypot(foot.x - place.x, foot.z - place.z) > 3) _v.set(place.x - foot.x, 0, place.z - foot.z); // its street side
+  else camera.getWorldDirection(_v); _v.y = 0; if (_v.lengthSq() < 1e-4) _v.set(0, 0, -1);
   const position = target.clone().addScaledVector(_v.normalize(), -dist * 0.8); position.y += dist * 0.6;
   return { position, target };
 };
@@ -332,7 +341,7 @@ app.openView = async view => {
   const my = ++opens; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
   if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else if (view.place) await app.toBloomfield({ view }); else await app.toMontclair(undefined, view);
+  else { const stand = view.position && view.target ? () => app.goToView(view) : null; if (view.place) await app.toBloomfield({ at: viewCentre(view), stand }); else await app.toMontclair(undefined, stand); }
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -415,7 +424,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
     const ok = await app.player.teleport(spot.x, spot.z, y, { outside: () => (at ? null : aside = landing.spot(spot.x, spot.z, y)) });
     if (ok === false) await app.player.respawn();
-    else if (ok && aside) app.player.faceToward(aside.face.x, aside.face.z);
+    else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);
     else if (ok && !at) faceOpen();
   }
@@ -618,7 +627,7 @@ app.toBloomfield = how => travel(async () => {
   let there; try { there = await town; } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, view) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, view); return true; });
+app.toMontclair = (stop, stand) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {
