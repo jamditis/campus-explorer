@@ -122,8 +122,12 @@ def footprint():
     parts += [[x - 2.0, x + 2.0, y - 2.0, y + 2.0, "flat", 0, 0] for x, y, _ in TURRETS]
     made = [
         town.footprint(rows[CHURCH] | {"parts": parts}),
-        *(town.footprint(rows[k] | {"parts": [[*q[:4], 9, 9, 0] for q in v[0]]} if v[0] else rows[k])
-          for k, v in SHOPS.items()),
+        *(
+            town.footprint(
+                rows[k] | {"parts": [[*q[:4], 9, 9, 0] for q in v[0]]} if v[0] else rows[k]
+            )
+            for k, v in SHOPS.items()
+        ),
         *(Polygon(shop_ring(rows[k])).buffer(-0.1) for k in SHOPS),
         town.footprint(rows[HALL] | {"parts": table[HALL]["parts"]}),
     ]
@@ -327,7 +331,7 @@ def church(m, p, b, known, road):
     at, u = b["at"], b["turn"]
     xy = lambda x, y: (at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y)  # noqa: E731
     box = lambda x0, x1, y0, y1: [xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]  # noqa: E731
-    stone, trim = known["wall"], known["trim"]
+    trim = known["trim"]
     base = {k: known[k] for k in ("wall", "trim", "roof", "door", "frame", "base")} | {
         # fmt: skip
         "front": "sw",
@@ -404,8 +408,8 @@ def church(m, p, b, known, road):
         "levels": [0, 4.5], "parapet": 0.5,
         "windows": BARE | {"front": {
             "1": [[0.802, "double", {"w": 1.7, "h": 2.3, "head": "none"}]],
-            "2": [[0.802, "picture", LANCET | {"w": 1.0, "h": 1.5, "sill": 0.7, "lights": 2, "low": True,
-                                              "rows": 2}]]}},
+            "2": [[0.802, "picture", LANCET | {"w": 1.0, "h": 1.5, "sill": 0.7, "lights": 2,
+                                              "low": True, "rows": 2}]]}},
         "bands": [{"z": 7.7, "color": trim, "high": 0.2, "out": 0.08,
                    "sides": ["front", "right"]}],
         "cornices": [], "parapets": [{"line": crenels(7, 1), "sides": ["front"]},
