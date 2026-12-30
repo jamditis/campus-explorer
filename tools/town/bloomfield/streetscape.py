@@ -106,9 +106,7 @@ def build(m, p, streets):
         ("drives", lambda: props.driveways(x, p)),
         (
             "yards",
-            lambda: sum(
-                props.yard(x, dict(zip(("key", "a", "b", "door"), h, strict=True))) for h in p.homes
-            ),
+            lambda: sum(props.yard(x, *h) for h in p.homes),
         ),
     ):
         count[name] = rule()

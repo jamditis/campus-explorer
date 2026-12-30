@@ -114,6 +114,14 @@ class Houses(unittest.TestCase):
         m, mats = house({"porches": [{"kind": "two", "wide": 6}]})
         self.assertGreater(max(p[2] for p in points(m, mats["trim"], lambda p: p[1] < -1)), 15)
 
+    def test_a_tower_stands_at_its_corner_and_brackets_hang_under_the_eaves(self):
+        m, mats = house({"towers": [{"at": 0.0, "wide": 3.0, "high": 8.0, "peak": 3.0}]})
+        roof = points(m, mats["roof"], lambda p: p[0] < -0.5 and p[1] < -0.5)
+        self.assertTrue(roof)
+        plain, more = house(None)[0], house({"eaves": "brackets"})[0]
+        count = lambda m: len(points(m, mats["trim"]))  # noqa: E731
+        self.assertGreater(count(more), count(plain))
+
     def test_a_bay_a_dormer_and_a_fence(self):
         m, mats = house({"bays": [{"side": "left", "at": 0.5, "floors": [1, 2]}]})
         self.assertTrue(points(m, mats["glass"], lambda p: p[0] < -0.3))

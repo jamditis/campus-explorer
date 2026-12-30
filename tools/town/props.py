@@ -588,11 +588,9 @@ def species(d, mix, seed="kind"):
 YARDS = ["bare", "round", "round", "low", "mixed", "mixed", "hydrangea", "hedge", "tall"]
 
 
-def yard(x, home):
+def yard(x, key, a, b, *doors):
     """Bushes at the foot of a house's front, a hedge or a fence at the walk, what stands by the
-    door. `home`: {a, b: the front wall's ends, door: a point in it or None, key}. The outside is on
-    the right of a to b."""
-    a, b, door, key = home["a"], home["b"], home["door"], home["key"]
+    first of its doors. `a` and `b`: the front wall's ends, with the outside on their right."""
     d = math.dist(a, b)
     if d < 4:
         return 0
@@ -600,12 +598,13 @@ def yard(x, home):
     n = (u[1], -u[0])
     face = math.atan2(n[1], n[0])
     at = lambda s, o: (a[0] + u[0] * s + n[0] * o, a[1] + u[1] * s + n[1] * o)  # noqa: E731
-    way = (door[0] - a[0]) * u[0] + (door[1] - a[1]) * u[1] if door else d / 2
+    ways = [(q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] for q in doors] or [d / 2]
+    way = ways[0]
     lawn = lambda q: x.lawn.contains(Point(q))  # noqa: E731
     look, count = pick(YARDS, "yard", key), 0
     for k in range(int((d - 0.8) / 1.25)):
         s = 0.9 + 1.25 * k
-        if look == "bare" or abs(s - way) < 1.5:
+        if look == "bare" or any(abs(s - w) < 1.5 for w in ways):
             continue
         deep = (at(s, o) for o in (0.95, 1.6, 2.2, 2.8, 3.4))  # before a porch, if there is one
         q = next((q for q in deep if lawn(q) and x.clear(*q, 0.5)), None)
@@ -657,7 +656,7 @@ def yard(x, home):
         q = at(-0.75, o) if dice("bin", key) < 0.5 else at(d + 0.75, o)
         if dice("carts", key) < 0.45:
             count += x.put(kind, *q, face, 0.35)
-    if door and dice("pot", key) < 0.3:
+    if doors and dice("pot", key) < 0.3:
         for e in (-0.85, 0.85):
             count += x.put("steps_pot", *at(way + e, 0.4), 0, 0.2)
     return count

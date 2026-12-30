@@ -19,10 +19,10 @@ KINDS = {
     "glass": (2.0, 2.5, 0.3, 2), "arch": (1.0, 1.9, 0.7, 1), "round": (0.75, 0.75, 1.3, 1),
     "door": (0.98, 2.1, 0.0, 1), "double": (1.7, 2.15, 0.0, 2), "french": (1.6, 2.1, 0.0, 2),
     "garage": (2.6, 2.15, 0.0, 1), "wide_garage": (4.9, 2.15, 0.0, 1),
-    "vent": (0.5, 0.8, 0.6, 1), "blind": (0.95, 1.5, 0.8, 1),
+    "vent": (0.5, 0.8, 0.6, 1), "blind": (0.95, 1.5, 0.8, 1), "lancet": (0.9, 2.1, 0.6, 1),
 }  # fmt: skip
 DOORS = ("door", "double", "french", "garage", "wide_garage")
-LAID = ("round", "vent", "blind")  # drawn on the wall, no hole in it
+LAID = ("round", "vent", "blind", "lancet")  # drawn on the wall, no hole in it
 
 
 def turned(index):
@@ -240,6 +240,21 @@ def lay(w, a, b, c, d, kind, more):
                  w.mats["glass"])  # fmt: skip
         ring(w, s, z, r, 0.1, "trim", math.tau, 12)
         return
+    if kind == "lancet":  # two arcs that meet in a point, each round the other's foot
+        wide = b - a
+        top = d - wide * 0.866
+        arc = [(b - wide * math.cos(t), top + wide * math.sin(t)) for t in (0.26, 0.52, 0.79)]
+        line = [(a, c), (a, top), *arc, ((a + b) / 2, d)]
+        line += [(a + b - s, z) for s, z in line[-2::-1]]
+        w.m.poly([w.at(s, z, 0.02) for s, z in line[::-1]], w.mats["glass"])
+        m = (a + b) / 2
+        far = [(m + (s - m) * (1 + 0.22 / wide), z + (0.12 if z > top else 0)) for s, z in line]
+        for (p, q), (r, t) in zip(zip(line, line[1:], strict=False),
+                                  zip(far, far[1:], strict=False), strict=True):  # fmt: skip
+            w.m.poly([w.at(*e, 0.04) for e in (p, q, t, r)], w.mats["trim"])
+        w.flat(m - 0.03, m + 0.03, c, d - 0.1, "frame", 0.03)
+        w.flat(a - 0.1, b + 0.1, c - 0.12, c, "sill", 0.05)
+        return
     w.flat(a, b, c, d, "trim" if kind == "vent" else more.get("mat", "head"), 0.02)
     if kind == "vent":
         for k in range(1, 6):
@@ -259,7 +274,7 @@ def glass(w, a, b, c, d, arch, out):
 def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
     """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail."""
     a, b, c, d = s - wide / 2, s + wide / 2, z0, z0 + tall
-    if kind in ("round", "vent"):
+    if kind in LAID:
         lay(w, a, b, c, d, kind, {})
         return
     arch = kind == "arch"
