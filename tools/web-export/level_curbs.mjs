@@ -11,7 +11,7 @@
 //     has no curb, at doors and at stairs. Every piece of ground there goes up by the same field, so they still meet;
 //  5. covers and flat things on that ground (paint, tactile plates) follow it;
 //  6. what stands on it goes up with it: plants and fences along the lift, lamps, benches, signs and other small things whole
-//     (standing.mjs). Buildings, walls, stairs and what touches them stay;
+//     (things.mjs). Buildings, walls, stairs and what touches them stay;
 //  7. a curb with the same road on both sides, left where one area's plan reaches into another's road, goes.
 // Runs on the tiles' copies in _site, so every export gets it without a tile change.
 //   node level_curbs.mjs MODELS_DIR [DOORS.json | --roads]
@@ -22,7 +22,7 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, parts, RAMP, rim, WIDTH } from './curbs.mjs';
 import { dropUnused, rewrite, toModel } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
-import { boxOf, FENCE, long, PLANT, Things } from './standing.mjs';
+import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const [dir, doorFile] = process.argv.slice(2), ROADS = doorFile === '--roads';
