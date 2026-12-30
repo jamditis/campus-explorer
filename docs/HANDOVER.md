@@ -28,9 +28,10 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
+     225 Liberty Hall (`hall225.py`: its east side from a photograph, the others guesses),
      College Hall, the library, Talbott Hall (`collegehall.py`, `library.py`, `quad.py`) and the gymnasium
-     (`gymnasium.py`); windows and doors of these four are guesses until there is a photograph. Bushes, beds, benches
-     and tables: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
+     (`gymnasium.py`); windows and doors of these four are guesses until there is a photograph. Bushes, beds, benches,
+     tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott

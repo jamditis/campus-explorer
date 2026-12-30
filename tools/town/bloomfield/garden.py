@@ -4,6 +4,7 @@ and bins, as triangles. The names of the leaves' materials tell the viewer to dr
 
 import math
 
+from furniture import GLOBE
 from shapely.geometry import Polygon
 from shapes import cdt
 
@@ -89,6 +90,21 @@ def table(m, c, u, z, mat):
 
 
 def bin_(m, at, z):
-    ring = [(at[0] + 0.27 * math.cos(math.pi * k / 4), at[1] + 0.27 * math.sin(math.pi * k / 4))
+    m.prism(ring_of(at, 0.27), z - 0.05, z + 0.85, IRON)
+
+
+def lamp(m, at, z):
+    """A black post with a glass lantern under a cap."""
+    m.prism(ring_of(at, 0.17), z - 0.1, z + 0.5, IRON)
+    m.prism(ring_of(at, 0.055), z + 0.5, z + 3.55, IRON, top=False)
+    m.prism(ring_of(at, 0.14), z + 3.55, z + 3.62, IRON, bottom=True)
+    low, high = ring_of(at, 0.11), ring_of(at, 0.2)
+    for i in range(8):
+        a, b, c, d = low[i - 1], low[i], high[i], high[i - 1]
+        m.poly([(*a, z + 3.62), (*b, z + 3.62), (*c, z + 4.0), (*d, z + 4.0)], GLOBE)
+        m.poly([(*d, z + 4.0), (*c, z + 4.0), (*at, z + 4.32)], IRON)
+
+
+def ring_of(at, r):
+    return [(at[0] + r * math.cos(math.pi * k / 4), at[1] + r * math.sin(math.pi * k / 4))
             for k in range(8)]  # fmt: skip
-    m.prism(ring, z - 0.05, z + 0.85, IRON)

@@ -2749,8 +2749,8 @@
   },
   {
    "file": "bloomfield_0_-1.glb",
-   "bytes": 364456,
-   "sha256": "16a9a049e5cf1e9a7dbbb97b2ec9dfddc2a7025d8fa9ac90aed767a00dc384af",
+   "bytes": 361572,
+   "sha256": "2a4f0c57617db41e56eed68075a6ddfdd0ae98c8203ac71d9d9b14011a892a24",
    "at": [
     79,
     7116
@@ -2758,8 +2758,8 @@
   },
   {
    "file": "bloomfield_0_-2.glb",
-   "bytes": 552088,
-   "sha256": "1b4ea0c5060a7cc275ae0c12dc345527db237e72607ec294eb8bdf23a8692b07",
+   "bytes": 552092,
+   "sha256": "4269a938ffb293e9237079a1e0fe0168aba2c0853dfc6ae93abc95bc23d7b02d",
    "at": [
     81,
     7286
@@ -2821,8 +2821,8 @@
   },
   {
    "file": "bloomfield_1_-1.glb",
-   "bytes": 289344,
-   "sha256": "cc9d4696ad3d62d1654d99c8199ebfc1d5d4cccd22bc966d1cc4e9d5bcc62093",
+   "bytes": 289248,
+   "sha256": "39b9d65015d6270cf326b1fc53a25b010e10cf2dd45ebec313db6fac92b92e69",
    "at": [
     237,
     7130
@@ -2839,8 +2839,8 @@
   },
   {
    "file": "bloomfield_1_-3.glb",
-   "bytes": 266352,
-   "sha256": "fad42c7a9dbb2ba14d1a014080704f4979400ac059414644db1ef0b9bc147f47",
+   "bytes": 266348,
+   "sha256": "2770ce7e11177d5601bc472618aa840aafc55bf453ebc4ff265854335bf5c694",
    "at": [
     233,
     7450
@@ -2903,7 +2903,7 @@
   {
    "file": "bloomfield_2_-2.glb",
    "bytes": 220916,
-   "sha256": "e91b8a590935b9b34649ea65eaa3b7c757500f6bde9fe5de01cb589cf70566dd",
+   "sha256": "4b34098604cdd6c496a0323e79e8bb8387c8b679565d6a568ee33ba9890ddbcb",
    "at": [
     395,
     7284
@@ -2912,7 +2912,7 @@
   {
    "file": "bloomfield_2_-3.glb",
    "bytes": 183536,
-   "sha256": "f70527b18249ad67d93b88dd7e534bfcd920457099b9934d4b441587e8a53566",
+   "sha256": "df62dbf17b923e4dda7e1e9563926425385c910d671ad9926c50b1c6865da8a6",
    "at": [
     408,
     7438
@@ -2929,8 +2929,8 @@
   },
   {
    "file": "bloomfield_2_0.glb",
-   "bytes": 284768,
-   "sha256": "62b24a722193df09be4292824c4a113502c5bccbb8f0b2e38b9f6512437a2dae",
+   "bytes": 284784,
+   "sha256": "c90badfab0e80e74bc3881a39d86d6461c2f91e8638e54625dca6a36c1663d02",
    "at": [
     402,
     6959

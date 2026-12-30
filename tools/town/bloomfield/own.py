@@ -1,7 +1,8 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
-(station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
+(station.py, glenridge.py), its towers (landmarks.py), nine college buildings (techcenter.py,
 westminster.py, collegehall.py, library.py, quad.py,
-halls.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
+halls.py, hall225.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to
+know of it."""
 
 import json
 from pathlib import Path
@@ -11,6 +12,7 @@ import collegehall
 import glenridge
 import grounds
 import gymnasium
+import hall225
 import halls
 import landmarks
 import library
@@ -30,7 +32,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID, stjohns.ID}
+    | {gymnasium.ID, stjohns.ID, hall225.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -62,6 +64,7 @@ def holes():
         | quad.footprint()
         | gymnasium.footprint()
         | stjohns.footprint()
+        | hall225.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -83,6 +86,7 @@ def plaza():
         | library.plaza()
         | grounds.plaza()
         | halls.plaza()
+        | hall225.plaza()
         | decks
     )
 
@@ -108,6 +112,7 @@ def build(m, p, _rail_z):
     library.build(m, p)
     quad.build(m, p)
     halls.build(m, p)
+    hall225.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
     grounds.build(m, p)
