@@ -458,7 +458,7 @@ def footprint():
 
 
 def corner(m, ground):
-    """The college's sign on the lawn at the street corner, between shrubs and flowers."""
+    """The college's sign on the lawn at the street corner, between low shrubs."""
     x, y = 99.8, -283.9
     u, out = (0.777, -0.629), (-0.629, -0.777)
     signs.sign(
@@ -467,15 +467,13 @@ def corner(m, ground):
     at = lambda s, t: (x + u[0] * s + out[0] * t, y + u[1] * s + out[1] * t)  # noqa: E731
     with m.inferred():
         garden.bed(m, [at(-3.2, -0.6), at(-3.0, 1.6), at(2.5, 1.7), at(2.9, -0.3)], ground)
-        dark = ("leaf", "flower_4a3236", "#4a3236")
-        for s, t, r, high in ((-1.3, 1.0, 0.5, 0.65), (0.1, 1.1, 0.55, 0.65), (1.8, 1.0, 0.5, 0.6),
-                              (2.3, 0.4, 0.5, 0.6)):  # fmt: skip
-            garden.bush(m, at(s, t), ground(*at(s, t)), r, high, dark)
-        garden.bush(m, at(-2.4, 0.7), ground(*at(-2.4, 0.7)), 0.5, 0.65)
+        for s, r, high in ((-1.6, 0.5, 0.7), (0.1, 0.55, 0.75), (1.7, 0.5, 0.7)):
+            garden.bush(m, at(s, 1.0), ground(*at(s, 1.0)), r, high)
+        for k in range(18):  # low green plants on the ground between them
+            c = at(-2.7 + 0.31 * k, 1.35 - 0.3 * (k % 3))
+            garden.bush(m, c, ground(*c), 0.24, 0.2 + 0.05 * (k % 2))
         blade, tip = (("leaf", f"flower_{c}", f"#{c}") for c in ("6f8f3f", "8fa357"))
         garden.grass(m, at(-2.2, -0.6), ground(*at(-2.2, -0.6)), 0.75, 1.5, blade, tip)
-        spots = [at(-2.6 + 0.22 * (k % 8), 1.2 + 0.15 * (k // 8)) for k in range(24)]
-        garden.flowers(m, spots, ground, [("leaf", "flower_5a2f8c", "#5a2f8c")], 0.11)
 
 
 def court(m, p):

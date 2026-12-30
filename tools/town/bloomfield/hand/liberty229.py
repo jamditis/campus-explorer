@@ -1,6 +1,6 @@
-"""229 Liberty Street, one of the college's houses: cream boards with green-grey trim, a hipped roof
+"""229 Liberty Street, one of the college's houses: white boards and trim, a hipped roof
 with a small hipped dormer, a sunroom wing of two floors to the west, and a gabled hood on posts
-over a red door.
+over a red-brown door.
 
 Roofs and places are from the 2023 scan. The hood, the door and the window beside it are on a
 photograph by the university (autumn 2025); the rest of the front was seen in street-level imagery,
@@ -9,11 +9,14 @@ October 2026, by eye. UNVERIFIED: the other sides, the sizes of windows.
 
 import garden
 from houseparts import dormer, gable, gabled, hipped, win
+from looks import material
+from openings import bar
 from quad import Frame
 from woodhouse import STONE, House, area, clear, door, materials, rows
 
 ID = "786603379"
-MATS, PORCH = materials("#efead6", "#8fb3a6", "#66686a", "#a5231f")
+MATS, PORCH = materials("#f1efe8", "#eeece4", "#66686a", "#6d3027")
+CHIMNEY = material("brick", "#96503f")
 WHITE = PORCH["white"]
 FLOOR, EAVE = 40.95, 46.9
 MAIN, WING, REAR = (3.0, 15.6, 0.4, 9.6), (0.8, 10.2, 7.6, 13.6), (15.6, 17.3, 3.5, 6.1)
@@ -39,8 +42,12 @@ def building(m, ground):
     f = frame(m)
     h = House(f, MATS, 38.9, 40.65, EAVE)
     h.block(MAIN, {0: [win(s, 0.95, *UP) for s in (4.4, 7.6)]}, skip=(1, 2, 3))
-    five = [win(0.75 + 0.9 * k, 0.72, *z) for k in range(6) for z in ((44.4, 46.1), (41.5, 43.2))]
-    h.block(WING, {0: five}, skip=(1, 2, 3))
+    few = [win(s, 0.85, 44.5, 46.1) for s in (2.5, 3.5)]  # a pair above, three together below
+    few += [win(s, 0.85, 41.5, 43.2) for s in (2.0, 3.0, 4.0)]
+    h.block(WING, {0: few}, skip=(1, 2, 3))
+    f.solid(4.6, 5.7, 13.55, 14.1, 38.7, 47.4, CHIMNEY)  # the tall chimney on the left wall
+    f.solid(4.75, 5.55, 13.55, 14.05, 47.4, 50.6, CHIMNEY)
+    f.solid(4.68, 5.62, 13.48, 14.12, 50.6, 50.72, STONE, True)
     room = h.block(ROOM, {0: [win(0.72, 0.85, 41.55, 43.15)]}, 43.95, skip=(1, 2, 3))[0]
     door(room, 3.35, FLOOR, 1.0, 2.1, light=False)
     fan = [(-0.3, 1.72), (0.3, 1.72), (0.22, 1.9), (0, 1.98), (-0.22, 1.9)]
@@ -50,6 +57,7 @@ def building(m, ground):
         BAY, {0: [win(0.45 + 0.65 * k, 0.52, 41.6, 43.1) for k in range(3)]}, 43.85, skip=(2, 3)
     )
     h.boards((3.0, 2.3), (0.5, 2.3), (), 43.85)
+    h.boards((3.0, BAY[2]), (3.0, MAIN[2]), (), 43.85)  # the bay stands out past the corner
     roof, trim = MATS["roof"], MATS["trim"]
     f.solid(BAY[0] - 0.25, 3.0, BAY[2] - 0.25, BAY[3] + 0.2, 43.85, 44.02, trim, True)
     f.face([(1.3, 2.2, 43.97), (1.3, 7.6, 43.97), (3.0, 7.6, 44.45), (3.0, 2.2, 44.45)], roof)
@@ -73,15 +81,25 @@ def building(m, ground):
 
 
 def hood(f, h, ground):
-    """A gabled hood on white posts, wide grey steps up to the red door."""
+    """A gabled hood on white posts, wide white wooden steps up to the red-brown door."""
     e0, e1, n0, n1 = HOOD
     trim, roof = MATS["trim"], MATS["roof"]
     foot = ground(*f.at(-1.4, 4.7))
-    f.solid(e0, e1, n0, n1, foot - 0.4, FLOOR, STONE)
+    f.solid(e0, e1, n0, n1, foot - 0.4, FLOOR, trim)
     count = max(2, round((FLOOR - foot) / 0.17))
     for k in range(1, count):
         z = FLOOR - (FLOOR - foot) * k / count
-        f.solid(e0 - 0.32 * k, e0 - 0.32 * (k - 1), n0 + 0.2, n1 - 0.2, foot - 0.4, z, STONE)
+        f.solid(e0 - 0.32 * k, e0 - 0.32 * (k - 1), n0 + 0.2, n1 - 0.2, foot - 0.4, z, trim)
+    low, run = FLOOR - (FLOOR - foot) * (count - 1) / count, 0.32 * (count - 1)
+    for n in (n0 + 0.24, n1 - 0.24):  # the rails of the stair, white too
+        f.solid(e0 - run, e0 - run + 0.1, n - 0.05, n + 0.05, low - 0.2, low + 0.98, trim)
+        for up in (0.12, 0.84):
+            bar(f.m, (*f.at(e0 + 0.1, n), FLOOR + up), (*f.at(e0 - run, n), low + up), 0.035, trim)
+        for k in range(1, 3 * (count - 1)):
+            t = k / (3 * count - 3)
+            z = FLOOR + (low - FLOOR) * t
+            f.solid(e0 - run * t - 0.015, e0 - run * t + 0.015, n - 0.015, n + 0.015,
+                    z + 0.1, z + 0.86, trim)  # fmt: skip
     for n in (n0 + 0.15, n1 - 0.15):
         f.solid(e0 + 0.08, e0 + 0.26, n - 0.09, n + 0.09, FLOOR, 43.35, trim)
         f.solid(e0 + 0.03, e0 + 0.31, n - 0.14, n + 0.14, 43.23, 43.35, trim, True)

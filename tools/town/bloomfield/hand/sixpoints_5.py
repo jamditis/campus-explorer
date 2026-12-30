@@ -15,10 +15,12 @@ from pathlib import Path
 import build as town
 import firstbaptist
 import fronts
+import garden
 import houses
+import letters
 import looks
 from facade import Wall
-from openings import Face
+from openings import Face, circle
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
@@ -129,14 +131,14 @@ def home(m, p, b, parts, known, road, detail):
 
 
 def hall(m, p, b, known, road, detail):
-    """The hall as its look says it; its white front stands as a thick gable over the roof, a round
-    ventilator behind it, one tall grey panel high at the rear of its side (photographs of August
-    2018). UNVERIFIED: the sizes."""
+    """The temple: a white front without door or window that stands as a thick gable over the roof,
+    two black boards on it, the entrance beside its right corner, a round ventilator behind, one
+    tall grey panel high at the rear of its side. UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
-    grey, white = looks.paint("#8f918e"), looks.paint("#e6e8e8")
-    mats = h.mats | {"board": grey, "fascia": looks.paint("#2e3032", "metal"), "cap": white}
+    grey, white = looks.paint("#8f918e"), ("stucco", "wall_stucco_eceeee", "#eceeee")
+    mats = h.mats | {"board": grey, "trim": white, "cap": white,
+                     "fascia": looks.paint("#2e3032", "metal")}
     w = Wall(m, h.xy(32, 12.5), h.xy(18, 12.5), mats)
-    w.slab(0.0, 5.0, h.low + 2.6, h.low + 2.9, 0.12, "fascia")
     with m.inferred():
         w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
         w.flat(12.1, 13.1, h.low + 6.9, h.low + 9.1, "board", 0.045)
@@ -152,7 +154,7 @@ def hall(m, p, b, known, road, detail):
         m.poly([f.at(s, z0 + 0.12, o), f.at(e, z1 + 0.12, o), f.at(e, z1 + 0.12, i),
                 f.at(s, z0 + 0.12, i)], mats["cap"])  # fmt: skip
         for q, way in ((o, 1), (i, -1)):
-            m.poly([f.at(s, z0 - 0.05, q), f.at(e, z1 - 0.05, q), f.at(e, z1 + 0.12, q),
+            m.poly([f.at(s, z0 - 0.4, q), f.at(e, z1 - 0.4, q), f.at(e, z1 + 0.12, q),
                     f.at(s, z0 + 0.12, q)][::way], mats["cap"])  # fmt: skip
     for s in (0.0, n - 0.7):
         f.slab(s, s + 0.7, h.low - 0.2, eave - 0.1, 0.14, "wall")
@@ -162,6 +164,93 @@ def hall(m, p, b, known, road, detail):
         for r, z0, z1, mat in ((0.3, -0.3, 0.55, "fascia"), (0.4, 0.55, 0.7, "fascia")):
             m.prism([(x + r * math.cos(math.tau * k / 10), y + r * math.sin(math.tau * k / 10))
                      for k in range(10)], eave + z0, eave + z1, mats[mat], bottom=True)  # fmt: skip
+        boards(f, h.low)
+        porch(m, p, h)
+
+
+def boards(f, low):
+    """The two boards with the temple's name under a small ledge, a round sign beside them."""
+    f.mats = f.mats | {"black": looks.paint("#1b1c1e"), "word": looks.paint("#f0efe9")}
+    for a, b, text in ((2.6, 5.7, "TEMPLE OF"), (5.85, 8.95, "RADIANT LIGHT")):
+        f.slab(a, b, low + 2.75, low + 3.5, 0.18, "black")
+        letters.write(f, text, 0.24, (a + b) / 2, low + 3.0, "word", 0.19, 0.95, bold=True)
+    f.slab(2.4, 9.15, low + 3.62, low + 3.74, 0.34, "cap")
+    f.sheet(Polygon(circle(9.85, low + 3.1, 0.3)), "black", 0.15)
+    f.sheet(Polygon(circle(9.85, low + 3.1, 0.27)), "cap", 0.16)
+
+
+def lion(m, at, u, z):
+    """A dark statue of a sitting lion on a block; it looks along `u`."""
+    dark, v = looks.paint("#4a4b4a"), (-u[1], u[0])
+    spot = lambda a, b: (at[0] + u[0] * a + v[0] * b, at[1] + u[1] * a + v[1] * b)  # noqa: E731
+    m.box(at, u, (0.42, 0.24), z - 0.1, z + 0.28, looks.paint("#b9b6ae"), True)
+    z += 0.28
+    for a, b, up, r, high in ((-0.16, 0.0, 0.0, 0.23, 0.5), (0.02, 0.0, 0.1, 0.19, 0.72),
+                              (0.12, 0.0, 0.56, 0.23, 0.46), (0.2, 0.0, 0.62, 0.15, 0.32),
+                              (0.32, 0.0, 0.64, 0.08, 0.15), (0.1, 0.13, 0.94, 0.05, 0.1),
+                              (0.1, -0.13, 0.94, 0.05, 0.1)):  # fmt: skip
+        garden.bush(m, spot(a, b), z + up, r, high, dark)
+    for b in (-0.12, 0.12):
+        m.box(spot(0.2, b), u, (0.055, 0.055), z, z + 0.55, dark, True)
+        m.box(spot(0.27, b), u, (0.11, 0.065), z, z + 0.08, dark, True)
+
+
+def porch(m, p, h):
+    """The entrance beside the right corner: a red double door in field stone, seven steps with a
+    green carpet, a black round canopy on slim posts, two lions; the bushes and the hedge."""
+    red, black = looks.paint("#6d2422", "wood"), looks.paint("#1d1e20", "metal")
+    white, step = looks.paint("#e6e8e8"), looks.paint("#aaa59b")
+    carpet, cloth = looks.paint("#2c4a37"), looks.paint("#1c1d1f")
+    mid, half = 14.35, 1.1
+    a, b = h.xy(27, 0), h.xy(28, 0)
+    u = (b[0] - a[0], b[1] - a[1])
+    floor = h.low + 1.2
+    mats = {"stone": ("stone", "wall_fieldstone_8e8b84", "#8e8b84"), "red": red, "white": white,
+            "dark": black}  # fmt: skip
+    f = Face(m, h.xy(27, 12.5), h.xy(27, 16.2), mats)
+    f.slab(0.0, 3.7, h.low - 0.2, h.low + 4.6, 0.14, "stone")
+    s = mid - 12.5
+    f.slab(s - 0.95, s + 0.95, floor, floor + 2.4, 0.17, "white")
+    for k in (-1, 1):
+        f.slab(s + 0.43 * k - 0.4, s + 0.43 * k + 0.4, floor, floor + 2.28, 0.2, "red")
+        f.slab(s + 0.1 * k - 0.02, s + 0.1 * k + 0.02, floor + 0.95, floor + 1.25, 0.25, "dark")
+    side = Wall(m, h.xy(27, 16.2), h.xy(18, 16.2), mats)  # the annex's narrow black slits
+    for q in (1.6, 3.6, 5.6, 7.6):
+        side.flat(q - 0.14, q + 0.14, h.low + 2.0, h.low + 4.2, "dark", 0.03)
+    for k in range(7):  # the landing, then the steps
+        x0, x1 = (27.1, 28.4) if k == 0 else (28.4 + 0.31 * (k - 1), 28.4 + 0.31 * k)
+        top = floor - 0.171 * k
+        c = h.xy((x0 + x1) / 2, mid)
+        m.box(c, u, ((x1 - x0) / 2, half), h.low - 0.6, top, step)
+        m.box(c, u, ((x1 - x0) / 2 + 0.01, 0.75), top - 0.17, top + 0.015, carpet)
+    ends, spring = (27.2, 34.0), h.low + 3.75
+    arc = [(half * math.cos(math.pi * k / 10), half * math.sin(math.pi * k / 10))
+           for k in range(11)]  # fmt: skip
+    at = lambda x, q: (*h.xy(x, mid - q[0]), spring + q[1])  # noqa: E731
+    for q, r in zip(arc, arc[1:], strict=False):
+        face = [at(ends[0], q), at(ends[1], q), at(ends[1], r), at(ends[0], r)]
+        m.poly(face, cloth)
+        m.poly(face[::-1], cloth)
+    m.poly([at(ends[1], q) for q in arc], cloth)
+    m.poly([at(ends[1], q) for q in arc][::-1], cloth)
+    for n in (-half, half):
+        c = h.xy(sum(ends) / 2, mid + n)
+        m.box(c, u, ((ends[1] - ends[0]) / 2, 0.02), spring - 0.28, spring, cloth, True)
+        for x in (30.6, 33.9):
+            c = h.xy(x, mid + n)
+            m.box(c, u, (0.03, 0.03), p.z(*c) - 0.1, spring, black)
+        c = h.xy(34.45, mid + n * 1.1)
+        lion(m, c, u, p.z(*c))
+    for y, r, high in ((1.4, 1.05, 1.9), (3.7, 1.15, 2.1), (6.1, 1.1, 1.95), (8.5, 1.15, 2.1),
+                       (10.8, 1.0, 1.8)):  # fmt: skip
+        c = h.xy(33.35, y)
+        garden.bush(m, c, p.z(*c), r, high)
+        if getattr(p, "props", None):
+            p.props.hold(*c, 1.4)
+    if getattr(p, "props", None):
+        for y in (2.0, 9.5):  # the parking meters
+            p.props.put("meter_station", *h.xy(38.3, y), math.atan2(u[1], u[0]))
+    garden.hedge(m, h.xy(33.0, 17.4), h.xy(18.5, 17.4), p.z, 0.8, 1.15)
 
 
 def extras(m, key, low):

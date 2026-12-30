@@ -29,7 +29,7 @@
    "stucco",
    "#dfe2e2"
   ],
-  "trim": "#cfd3d3",
+  "trim": "#e6e8e8",
   "storeys": 3,
   "front": "ne",
   "porches": [
@@ -80,18 +80,12 @@
     12.5,
     16.2,
     "flat",
-    7.4,
+    6.4,
     0
    ]
   ],
   "dormers": [],
-  "chimneys": [
-   [
-    12.2,
-    0.2,
-    13.5
-   ]
-  ],
+  "chimneys": [],
   "heads": "stone",
   "panes": [
    2,
@@ -103,7 +97,7 @@
    "stucco",
    "#dfe2e2"
   ],
-  "door": "#5a1f22",
+  "door": "#232427",
   "windows": {
    "front": {
     "1": [],
@@ -114,27 +108,15 @@
    "left": {
     "1": [
      [
-      0.93,
-      "door",
-      {
-       "light": 0
-      }
+      0.3,
+      "door"
      ]
     ],
     "2": [],
-    "3": []
+    "3": 3
    },
    "right": {
-    "1": [
-     [
-      0.24,
-      "door"
-     ],
-     [
-      0.7,
-      "picture"
-     ]
-    ],
+    "1": [],
     "2": [],
     "3": [
      [
@@ -144,54 +126,27 @@
     ]
    },
    "back": {
-    "1": [],
-    "2": 3,
-    "3": 3
+    "1": 2,
+    "2": 2,
+    "3": 2
    }
   },
   "unverified": [
+   "roof",
+   "back",
+   "left",
    "the right side's doors",
    "the right side's upper openings"
   ],
   "frame": "#3a3d40",
-  "walls": {
-   "right.1": [
-    "stucco",
-    "#6e6a64"
-   ]
-  },
-  "shops": [
-   {
-    "side": "front",
-    "from": 0.72,
-    "to": 0.95,
-    "doors": [
-     0.5
-    ],
-    "sill": 0.4,
-    "head": 2.6,
-    "frame": "#5a1f22",
-    "wall": [
-     "fieldstone",
-     "#8b8a85"
-    ],
-    "awning": {
-     "kind": "round",
-     "color": "#1d1e20",
-     "high": 1.0,
-     "deep": 2.6
-    },
-    "recess": 0.8
-   }
-  ],
+  "walls": {},
+  "shops": [],
   "src": [
    "https://www.mapillary.com/app/?pKey=985323998872730",
    "https://www.mapillary.com/app/?pKey=289147139550381",
    "https://www.mapillary.com/app/?pKey=293407785708397",
-   "https://www.mapillary.com/app/?pKey=273297157873918",
-   "seen in the street and from the air, view of 2025"
-  ],
-  "roof": "#4d555e"
+   "https://www.mapillary.com/app/?pKey=273297157873918"
+  ]
  },
  "s57_-340": {
   "wall": [

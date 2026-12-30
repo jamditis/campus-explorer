@@ -1824,6 +1824,30 @@
      "back": []
     },
     "cornices": []
+   },
+   "gymstrip": {
+    "wall": [
+     "block",
+     "#cdb48c"
+    ],
+    "roof": "#30353c",
+    "cornices": [
+     {
+      "kind": "cap",
+      "sides": [
+       "front",
+       "left",
+       "right",
+       "back"
+      ]
+     }
+    ],
+    "windows": {
+     "front": [],
+     "left": [],
+     "right": [],
+     "back": []
+    }
    }
   }
  },
