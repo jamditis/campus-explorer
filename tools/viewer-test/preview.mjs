@@ -46,10 +46,10 @@ const limit = setTimeout(() => { console.error('stopped after 4 minutes'); proce
 try {
   browser = await launch();
   const page = await browser.newPage({ viewport: { width, height } }); page.setDefaultTimeout(180000);
-  page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); }); page.on('pageerror', e => problems.push(e.message));
+  page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); }); page.on('pageerror', e => problems.push(e.message)); page.on('response', r => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
   await page.route('**/given/*', r => r.fulfill({ body: files[+r.request().url().split('/').pop()], contentType: 'application/octet-stream' }));
   await page.goto(still(`${url}tools/viewer-test/preview.html`));
-  await page.waitForFunction(() => window.preview); await page.evaluate(m => window.preview.load(m), models);
+  await page.waitForFunction(() => window.preview, null, { timeout: 30000 }).catch(() => { throw new Error(`the page did not start: ${problems.join('; ')}`); }); await page.evaluate(m => window.preview.load(m), models);
   console.log(`loaded in ${secs(began)} s`);
   for (const { pose, photos } of jobs) {
     const t = performance.now(), data = await page.evaluate(([p, f]) => window.preview.shoot(p, f), [pose, photos]);
