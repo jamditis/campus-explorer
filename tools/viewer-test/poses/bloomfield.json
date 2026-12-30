@@ -41,5 +41,8 @@
  {"name": "po_front", "away": "bloomfield", "mode": "walk", "ground": [121, 7583], "camera": [121, 1.65, 7583], "target": [111, 4, 7560]},
  {"name": "po_door", "away": "bloomfield", "mode": "walk", "ground": [110, 7575], "camera": [110, 1.65, 7575], "target": [111, 4, 7560]},
  {"name": "fh_west", "away": "bloomfield", "mode": "walk", "ground": [233, 7543], "camera": [233, 1.65, 7543], "target": [257, 5, 7556]},
- {"name": "fh_south", "away": "bloomfield", "mode": "walk", "ground": [252, 7591], "camera": [252, 1.65, 7591], "target": [265, 5, 7571]}
+ {"name": "fh_south", "away": "bloomfield", "mode": "walk", "ground": [252, 7591], "camera": [252, 1.65, 7591], "target": [265, 5, 7571]},
+ {"name": "college_liberty", "away": "bloomfield", "mode": "walk", "ground": [100, 7150], "camera": [100, 1.65, 7150], "target": [200, 4, 7165]},
+ {"name": "side_street", "away": "bloomfield", "mode": "walk", "ground": [199, 7022], "camera": [199, 1.65, 7022], "target": [205, 3, 6950]},
+ {"name": "broad_n_night", "away": "bloomfield", "mode": "walk", "time": "20:30", "ground": [2, 7245], "camera": [2, 1.65, 7245], "target": [-10, 6, 7330]}
 ]

@@ -147,6 +147,8 @@ class House:
         self.usual = row.get("usual", frozenset())  # the keys of the look that are only usual ones
         self.main = max(self.parts, key=lambda p: (p.x1 - p.x0) * (p.y1 - p.y0) * p.top())
         self.fine = 2
+        self.doorway = None  # the wall at the street: its ends and its door (props.py)
+        self.fronts = []  # outlines of what stands out at the ground: porches, bays
 
     def xy(self, x, y):
         a, u, v = self.at, self.u, self.v
@@ -303,6 +305,10 @@ class House:
             foot = min(self.ground(*self.xy(*e)) for e in (a, b)) - 0.3
         look = spec | ({"paint": self.paint(spec["wall"])} if "wall" in spec else {})
         top = min(z1 - 0.1, p.low - (0.0 if p.kind != "flat" else 0.05))
+        if min(floors) == 1:
+            c, half = t - self.line(p, s)[0], spec.get("wide", 2.6) / 2
+            box = ((c - half, 0), (c + half, 0), (c + half, 1.0), (c - half, 1.0))
+            self.fronts.append([w.at(e, 0, out)[:2] for e, out in box])
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
 
@@ -473,6 +479,9 @@ class House:
                 own = sides.wall_of(self.look, name, k + 1)
                 w.mats = self.mats | ({"wall": self.paint(own)} if own else {})
                 row = self.row_on(p, s, name, k + 1, t0, w.len, door)
+                leaf = [t for t, kind, _ in row if kind in ("door", "double", "french")]
+                if leaf and k == 0 and name == "front":
+                    self.doorway = [w.at(t, 0)[:2] for t in (0, w.len, leaf[0])]
                 sides.strip(w, z + z0, z + z1, row, self.look, detail,
                             BASE + (eaves - BASE) / n * k - z0)  # fmt: skip
             w.mats = self.mats

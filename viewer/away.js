@@ -5,12 +5,12 @@
 const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
-/** `trees`: the trees of the page (trees.js). */
-export function createAway(app, { trees }) {
+/** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
+export function createAway(app, { trees, props }) {
   let held = [], saved = null, roots = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
-  function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); app.look.decorate(root); }
+  function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name, if any) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`. */
   async function enter({ id, bounds, limit, spawn, placed, places }, list) {
@@ -39,7 +39,7 @@ export function createAway(app, { trees }) {
     root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
-  function show() { app.look.visit(roots); trees.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
+  function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
   /** One more root of the place that is shown. */
   function add(root) { take(root); show(); app.emit('ground', { fresh: false }); }
 
@@ -55,7 +55,7 @@ export function createAway(app, { trees }) {
       saved = null;
     }
     look(stop); for (const [o, v] of held) o.visible = v;
-    held = []; app.world.holdCampus(false); trees.leave(); app.emit('ground', { fresh: true });
+    held = []; app.world.holdCampus(false); trees.leave(); props.visit(null); app.emit('ground', { fresh: true });
     app.look.invalidateShadows(); app.invalidate();
   }
   /** The eye of a visitor who stands at `stop`, looking along the platform. */
@@ -87,5 +87,5 @@ export function createAway(app, { trees }) {
     });
     app.scene.remove(root);
   }
-  return { dress, enter, add, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

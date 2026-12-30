@@ -27,6 +27,7 @@ import rails
 import sacredheart
 import station
 import stjohns
+import streetscape
 import talbott
 import techcenter
 import towngreen
@@ -34,7 +35,7 @@ import westminster
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-__all__ = ["track"]
+__all__ = ["streetscape", "track"]
 OWN = (
     station.OWN
     | glenridge.OWN

@@ -43,6 +43,7 @@ def porch(house, p, spec, shut):
     line = {"s": ((x0, y0), (x1, y0)), "e": ((x1, y0), (x1, y1)), "n": ((x1, y1), (x0, y1)),
             "w": ((x0, y1), (x0, y0))}  # fmt: skip
     ring_ = [house.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    house.fronts.append(ring_)
     foot = min(house.ground(*q) for q in ring_) - 0.3
     under = mats["base"] if spec.get("solid", True) else mats["trim"]
     m.prism(ring_, foot, low + BASE - 0.12, under, top=False)

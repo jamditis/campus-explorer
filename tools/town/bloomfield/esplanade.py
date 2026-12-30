@@ -118,6 +118,7 @@ def armillary(m, p):
 
 def bench(m, p, at, u):
     """A park bench of wooden slats on iron ends; `u` runs along it, its back is on the left."""
+    p.props.hold(*at, 1.0)  # no lamp of the streetscape in its place
     z, n = p.z(*at), (-u[1], u[0])
     c = lambda s, t: (at[0] + u[0] * s + n[0] * t, at[1] + u[1] * s + n[1] * t)  # noqa: E731
     for t in (-0.2, -0.07, 0.06):
