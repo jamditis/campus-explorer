@@ -16,6 +16,7 @@ import math
 
 import civic
 import garden
+import monument
 from facade import Wall
 from forms import ring, skin, turned
 from letters import word, write
@@ -66,6 +67,7 @@ TREES = [(-130.8, -97.9), (-136.6, -98.3), (-140.5, -102.6), (-140.3, -108.6), (
          (-127.5, -125.4)]  # fmt: skip
 POSTS = [(-143.1, -109.6), (-133.9, -125.0)]  # the large lamps on the avenue
 SEATS, LAMPS = (94, 138, 182, 226, 270, 342), (100, 178, 262, 355)
+MAST = ((-169.1, -98.7), (-160.6, -94.3))  # across the avenue from the round end: foot, arm's end
 BINS = [(-127.6, -111.0), (-139.4, -113.6)]
 SHOPS = (-34.5, -377.8)  # behind the curved wall, from two pictures from the road, December 2026
 ROWS = [  # the white panels from the top: (words, colour) from left to right
@@ -147,6 +149,7 @@ def spots():
         (*SHOPS, 1.9),
         *((*by_shelter(s, 0), 1.9) for s in (-1.5, 1.5)),
         *((*q, 0.4) for q in BINS),
+        (*MAST[0], 0.6),
     ]
 
 
@@ -434,8 +437,17 @@ def grill(m, p):
         garden.cypress(m, q, p.z(*q), 0.6, 3.4, garden.BODY, 10, 10)
 
 
+def mast(m, p):
+    """The grey signal mast across from the round end: a double arm with one yellow light, which
+    looks at those who come down the avenue (its way is a guess)."""
+    foot, end = MAST
+    z, u = monument.pole(m, p, foot, 6.6), monument.unit(foot, end)
+    monument.arm(m, foot, end, z + 6.2, (-u[1], u[0]), (0.95,))
+
+
 def build(m, p):
     with m.inferred():
+        mast(m, p)
         fountain(m, p)
         beds(m, p)
         for a, high, cloth in POLES:

@@ -362,6 +362,8 @@ def build(m, p, streets):
     for foot, to in furniture.corners(p):
         if (monument.AREA | sixcorners.AREA).contains(Point(foot)):
             continue  # their masts stand where they were seen
+        if math.dist(foot, streetpark.MAST[0]) < 3:
+            continue
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
