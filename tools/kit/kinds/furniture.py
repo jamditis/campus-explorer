@@ -286,6 +286,18 @@ def hydrant(s, lod):
 
 
 @prop(
+    "hydrant_cream",
+    most=(900, 260, 60),
+    solid=(-0.2, -0.2, 0.2, 0.2, 0.8),
+    reach=170,
+    unverified=False,
+)
+def hydrant_cream(s, lod):
+    """The same in worn cream white, as on Broad Street."""
+    s.taken("fire_hydrant", lod, tint="#cfc6ad")
+
+
+@prop(
     "planter_town",
     most=(3000, 520, 116),
     solid=(-0.45, -0.45, 0.45, 0.45, 0.7),

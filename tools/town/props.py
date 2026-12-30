@@ -214,7 +214,7 @@ class Streets:
             for s in along(c, 125.0, min(14.0, c.len / 2), 5.0):
                 q, t = c.at(s, 0.65)
                 if self.beside(q) and not self.drive(c, s, 2):
-                    if self.x.put("hydrant", *q, t + math.pi / 2, 0.45):
+                    if self.x.put(self.look.hydrant(c.street["name"]), *q, t + math.pi / 2, 0.45):
                         self.x.hold(*c.at(s, -1.2)[0], 2.4)  # nobody parks before it
                         n += 1
         return n

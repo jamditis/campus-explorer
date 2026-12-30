@@ -43,6 +43,7 @@ BUSY = {
     "Park Place": 0.5,
 }
 LIT = ("John F. Kennedy",)  # lamps of their own, no poles
+BLACK = ("Bloomfield Avenue", "Glenwood Avenue")  # the signals there, by Street View of 2026
 NO_PARKING = ("John F. Kennedy", "Municipal")
 
 
@@ -51,6 +52,10 @@ def parking(street, _q):
     if street["name"].startswith(NO_PARKING):
         return 0
     return BUSY.get(street["name"], 0.42)
+
+
+def hydrant(street):
+    return "hydrant_cream" if street == "Broad Street" else "hydrant"
 
 
 def wired(name, q):
@@ -89,7 +94,11 @@ def build(m, p, streets):
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
-        x.put("signal_mast", *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
+        near = [
+            r["name"] for r in streets["streets"] if LineString(r["line"]).distance(Point(to)) < 12
+        ]
+        kind = "signal_mast_black" if any(n.startswith(BLACK) for n in near) else "signal_mast"
+        x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
         ("green", lambda: green(x)),
         ("bus stops", s.stops),

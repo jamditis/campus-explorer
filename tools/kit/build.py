@@ -51,6 +51,12 @@ def load():
 def make(entry, lod):
     s = Shape()
     entry["make"](s, lod)
+    if lod == 2:  # far off one draw is enough: glass and tyres in the material of the body
+        into = "gloss" if "gloss" in s.tri else "paint"
+        for mat in ("paint", "glass"):
+            if mat != into and mat in s.tri:
+                s.tri.setdefault(into, []).extend(s.tri.pop(mat))
+                s.col.setdefault(into, []).extend(s.col.pop(mat))
     return s
 
 
