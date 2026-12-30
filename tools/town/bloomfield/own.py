@@ -25,7 +25,7 @@ import stjohns
 import techcenter
 import towngreen
 import westminster
-from shapely.geometry import Polygon
+from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 __all__ = ["track"]
@@ -48,6 +48,7 @@ PLATFORM = (
     (-228.0, -419.1),
     (-200.0, -432.0),
 )  # Bloomfield station's west side, where trains to New York stop
+NEAR = 240  # metres from the route within which bars of windows and rails are drawn
 CENTRE = (-212.0, -425.0)  # Bloomfield station
 STATIONS = [("Bloomfield station", -212.0, -425.0), ("Glen Ridge station", -606.0, 422.0)]
 ROUTE = [(-212.0, -425.0), (-60.0, -330.0), (60.0, -190.0), (108.0, -189.0), (60.0, 10.0)]
@@ -124,9 +125,9 @@ def build(m, p, _rail_z):
         brook.basin(m, p, ring)
 
 
-def detail(_shape):
+def detail(shape):
     """How finely a house with a sloping roof is drawn (houses.py)."""
-    return 2
+    return 2 if shape.distance(LineString(ROUTE)) < NEAR else 1
 
 
 def plain(p, x0, z0):
