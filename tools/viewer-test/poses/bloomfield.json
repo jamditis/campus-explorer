@@ -86,6 +86,7 @@
  {"name": "success_back", "away": "bloomfield", "mode": "walk", "ground": [131, 7276], "camera": [131, 1.65, 7276], "target": [120, 4.6, 7262]},
  {"name": "arts_doors", "away": "bloomfield", "mode": "walk", "ground": [97.5, 7337.5], "camera": [97.5, 1.65, 7337.5], "target": [107, 6.9, 7328.5], "fov": 85},
  {"name": "arts_franklin", "away": "bloomfield", "mode": "walk", "ground": [92, 7318], "camera": [92, 1.65, 7318], "target": [105, 7.1, 7317], "fov": 85},
+ {"name": "franklin_hall", "away": "bloomfield", "mode": "walk", "ground": [55, 7223], "camera": [55, 1.65, 7223], "target": [41, 6.6, 7232], "fov": 95},
  {"name": "voorhees", "away": "bloomfield", "mode": "walk", "ground": [76.2, 7281.5], "camera": [76.2, 1.65, 7281.5], "target": [85.47, 5.05, 7275.38]},
  {"name": "oakland73", "away": "bloomfield", "mode": "walk", "ground": [299.11, 7239.62], "camera": [299.11, 1.65, 7239.62], "target": [311.15, 4.6, 7239.32], "fov": 62},
  {"name": "oakland73_corner", "away": "bloomfield", "mode": "walk", "ground": [301.55, 7249.28], "camera": [301.55, 1.65, 7249.28], "target": [313.12, 4.6, 7239.93], "fov": 62},

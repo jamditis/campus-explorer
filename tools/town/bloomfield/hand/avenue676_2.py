@@ -92,6 +92,6 @@ def hall(m, home, look):
         half = more["w"] / 2 + 0.05 if "w" in more else kinds[kind]
         w.flat(a, t - half, z + 0.8, z + 1.3, "blue", 0.015)
         a = t + half
-    s = w.len * spots[1][0]
+    s = spots[1][0]
     for a, c in ((s - 1.9, s - 0.6), (s + 0.6, s + 1.3)):  # beside the door down to the ground
         w.flat(a, c, z, z + 0.8, "blue", 0.015)

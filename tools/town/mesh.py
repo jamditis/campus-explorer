@@ -39,6 +39,7 @@ class Mesh:
 
     def __init__(self, cell=200.0, place="newark", mark="NW"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
+        self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes
 
     def named(self, name, extras=None):
