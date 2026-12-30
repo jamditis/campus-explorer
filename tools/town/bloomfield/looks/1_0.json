@@ -1568,7 +1568,8 @@
    "eaves",
    "panes",
    "windows.left",
-   "windows.right"
+   "windows.right",
+   "windows.front.1"
   ],
   "wall": [
    "stucco",
@@ -1683,7 +1684,13 @@
      ],
      [
       0.84,
-      "pair"
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.5,
+       "sill": 0.8,
+       "leaves": 4
+      }
      ]
     ],
     "2": [
@@ -1734,7 +1741,8 @@
    "panes",
    "chimneys",
    "windows.left",
-   "windows.right"
+   "windows.right",
+   "fences"
   ],
   "wall": [
    "siding",
@@ -2229,7 +2237,9 @@
    "roof",
    "chimneys",
    "bays",
-   "windows"
+   "windows",
+   "fences",
+   "porches"
   ],
   "wall": [
    "siding",
@@ -2358,7 +2368,6 @@
  },
  "1289161155": {
   "unverified": [
-   "wall",
    "trim",
    "garage",
    "porches",
@@ -2368,7 +2377,7 @@
   ],
   "wall": [
    "siding",
-   "#e2dac4"
+   "#e9e8e2"
   ],
   "trim": "#efece2",
   "roof": "#5c5e5e",
@@ -2407,7 +2416,8 @@
    "back": []
   },
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, October 2026"
   ]
  },
  "s190_54": {
@@ -2985,7 +2995,9 @@
    "dormers.right",
    "windows.front.1",
    "windows.left",
-   "windows.right"
+   "windows.right",
+   "sill",
+   "windows.back"
   ],
   "house": true,
   "wall": [
@@ -3144,7 +3156,8 @@
    1
   ],
   "storeys": 2,
-  "dormer": "shed"
+  "dormer": "shed",
+  "sill": "#e9e6de"
  },
  "1202455756": {
   "src": [

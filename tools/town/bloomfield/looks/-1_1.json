@@ -3190,6 +3190,10 @@
    "#a78b69"
   ],
   "walls": {
+   "top": [
+    "limestone",
+    "#dbd1ba"
+   ],
    "back": [
     "brick",
     "#a06a50"
@@ -4300,7 +4304,7 @@
   ]
  },
  "s-126_196": {
-  "front": "s",
+  "front": "e",
   "wall": [
    "brick",
    "#96533f"
@@ -4357,7 +4361,6 @@
   ],
   "unverified": [
    "front",
-   "wall",
    "trim",
    "porches",
    "windows",
@@ -4369,8 +4372,10 @@
    "door"
   ],
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
-  ]
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen in the street, view of 2019"
+  ],
+  "garage": "#e9e6dc"
  },
  "s-127_180": {
   "front": "n",

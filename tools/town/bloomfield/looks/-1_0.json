@@ -2749,9 +2749,9 @@
   "front": "n",
   "wall": [
    "siding",
-   "#cbc6b7"
+   "#b9b8b2"
   ],
-  "trim": "#efece3",
+  "trim": "#f1f0ea",
   "door": "#4a2c28",
   "parts": [
    [
@@ -2779,7 +2779,7 @@
     "wide": 7.4,
     "deep": 2.4,
     "roof": "hip",
-    "posts": "pier",
+    "posts": "box",
     "rail": "wall",
     "wrap": "left",
     "along": 9.4
@@ -2883,18 +2883,18 @@
   "unverified": [
    "door",
    "roof",
-   "chimneys",
    "windows.left",
    "windows.right",
    "windows.back"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
-   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo"
+   "https://www.mapillary.com/app/?pKey=833582657572682&focus=photo",
+   "seen in the street, view of 2018"
   ],
   "pier": [
    "siding",
-   "#cbc6b7"
+   "#b9b8b2"
   ],
   "fences": [
    {

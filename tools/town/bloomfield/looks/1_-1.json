@@ -671,10 +671,10 @@
    "door",
    "dormers",
    "panes",
-   "porches",
    "window",
    "windows"
-  ]
+  ],
+  "roof": "#65503f"
  },
  "1289132266": {
   "wall": [

@@ -4,7 +4,8 @@
 Outlines, eaves, ridges and chimneys are the plan's (2023 scan). The fronts are measured on the
 photographs of the district's National Register nomination (1977), which show how many windows
 there are, the porticoes, the brackets and the gables; the front's width in the scan fixes their
-scale. UNVERIFIED: today's paint, the sides, backs and rear wings, and the plants.
+scale. The grey boards of the school were seen in the street in October 2026.
+UNVERIFIED: today's other paint, the sides, backs and rear wings, and the plants.
 """
 
 import math
@@ -52,6 +53,7 @@ SLATE = ("shingle", "roof_5c5b60", "#5c5b60")
 SHADE = ("wood", "trim_c9c6bb", "#c9c6bb")
 MATS = {"wall": BOARDS, "case": WHITE, "sash": WHITE, "glass": GLASS, "shutter": BLACK,
         "slat": SLAT, "door": DOOR, "stone": STONE, "roof": DARK, "iron": IRON}  # fmt: skip
+GREY = {**MATS, "wall": material("siding", "#b3b5b3")}
 RED = {**MATS, "wall": BRICK, "shutter": WHITE, "slat": ("wood", "trim_d9d6cc", "#d9d6cc")}
 
 # e runs along the front from the visitor's left, n goes into the house, heights over LOW
@@ -127,7 +129,7 @@ def cooke(m, ground):
     z = lambda h: low + h  # noqa: E731
     mid = wide / 2
     bays = (2.0, 4.15, mid, wide - 4.15, wide - 2.0)
-    w = wall(f, (0, 0), (wide, 0), MATS)
+    w = wall(f, (0, 0), (wide, 0), GREY)
     lower = [(s, 0.44, z(1.75), z(3.45)) for s in bays if s != mid]
     door = (mid, 1.02, z(1.12), z(3.75))
     cut = [(s - h, s + h, a, b) for s, h, a, b in [*lower, door]]
@@ -144,7 +146,7 @@ def cooke(m, ground):
     with m.inferred():
         sides(f, wide, deep, [z(-0.4), z(4.1), z(7.0), z(8.7)],
               [(0.44, z(1.75), z(3.45)), (0.44, z(4.9), z(6.4)), (0.42, z(7.42), z(8.18))],
-              MATS)  # fmt: skip
+              GREY)  # fmt: skip
     eaves(f, wide, deep, z(8.5), z(8.75), 0.9)
     spots = [0.75, *((bays[k] + bays[k + 1]) / 2 for k in range(4)), wide - 0.75]
     for s in spots:
@@ -221,7 +223,7 @@ def front_gable(f, mid, z):
     """The gable on the cornice with one window, its roof running back into the slope."""
     half, foot, peak, n = 2.55, z(8.75), z(11.4), -0.12
     hole = (half - 0.4, half + 0.4, z(8.98), z(10.3))
-    w = gable(f, (mid - half, n), (mid + half, n), foot, peak, MATS, hole=hole)
+    w = gable(f, (mid - half, n), (mid + half, n), foot, peak, GREY, hole=hole)
     cased(w, hole, (3, 4), wide=0.12)
     over, back = 0.3, 3.4
     for way in (-1, 1):
