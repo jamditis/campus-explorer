@@ -56,7 +56,7 @@ OWN = (
 )
 track = glenridge.track
 GROUND = {
-    "brick": sixcorners.PAVER,
+    **sixcorners.GROUND,
     **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs

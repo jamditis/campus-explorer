@@ -56,7 +56,6 @@ LIT = ("John F. Kennedy",)  # lamps of their own, no poles
 # From photographs taken in the streets in 2018 and 2019 (tools/kit/CREDITS.md), places within 5 m:
 # the heads and the masts of the signals, [(x, y, reach, kind)], the first that fits
 SIGNALS = [
-    (-18, -353, 60, "signal_mast_black"),  # the six corners
     (-165, -515, 30, "signal_mast_black"),
     (350, -480, 40, "signal_mast_black"),
     (0, -110, 30, "signal_mast_grey"),  # Liberty Street
@@ -84,7 +83,9 @@ AUSTIN = [
 THREE = 3  # the pole of the list with a row of three cans; before the front of Schweitzer Hall,
 # between it and the next pole, no wires were seen
 KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
-    ("hydrant", (-10, -375), 0.65, 0),
+    ("hydrant", (-6.0, -363.4), 0.65, 0),  # the six corners
+    ("hydrant", (-15.6, -386.0), 0.65, 0),
+    ("hydrant", (-51.5, -361.5), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
     ("hydrant_cream", (35, 235), 0.65, 0),
     ("hydrant_cream", (63.5, -103), 0.65, 0),  # at the corner of Park Place and Liberty Street
@@ -363,8 +364,8 @@ def build(m, p, streets):
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
-        if monument.AREA.contains(Point(foot)):
-            continue  # its masts stand where they were seen
+        if (monument.AREA | sixcorners.AREA).contains(Point(foot)):
+            continue  # their masts stand where they were seen
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
