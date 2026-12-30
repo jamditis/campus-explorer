@@ -132,7 +132,8 @@
    "panes",
    "chimneys",
    "dormers",
-   "dormer"
+   "dormer",
+   "porches"
   ],
   "front": "e",
   "wall": [
@@ -2113,7 +2114,7 @@
    "parapets",
    "pilasters"
   ],
-  "front": "s",
+  "front": 196,
   "wall": [
    "brick",
    "#9d8161"

@@ -2457,7 +2457,7 @@
   "sill": "#ddd4be",
   "heads": "stone",
   "roof": "#d9d8d3",
-  "front": "s",
+  "front": 193,
   "wall": [
    "brick",
    "#b69b73"

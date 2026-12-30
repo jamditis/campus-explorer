@@ -571,8 +571,8 @@
   "door": "#4a2f28",
   "parts": [
    [
-    2.5,
-    26.4,
+    0.3,
+    17,
     1.5,
     16.8,
     "hip",
@@ -2131,7 +2131,7 @@
    "#e8e8e4"
   ],
   "trim": "#f2efe6",
-  "roof": "#a08c72",
+  "roof": "#85888a",
   "door": "#3f638c",
   "window": "tall",
   "panes": [
@@ -2372,7 +2372,8 @@
     "wall": [
      "siding",
      "#f0f0ec"
-    ]
+    ],
+    "glazing": "picture"
    }
   ],
   "unverified": [

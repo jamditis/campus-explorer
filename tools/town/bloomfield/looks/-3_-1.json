@@ -386,17 +386,25 @@
   ]
  },
  "s-406_-155": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "dormer",
+   "chimneys",
+   "dormers",
+   "windows",
+   "pier"
+  ],
   "trim": "#efece3",
   "front": "e",
   "wall": [
    "siding",
-   "#c8c3b2"
+   "#e8e8e4"
   ],
   "walls": {
-   "2+": [
+   "gable": [
     "shingles",
-    "#87968f"
+    "#a99d89"
    ]
   },
   "door": "#3b2d24",
@@ -460,12 +468,11 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.24,
-    "wide": 4.2,
-    "deep": 2.9,
+    "at": 0.4,
+    "wide": 7.0,
+    "deep": 2.4,
     "roof": "hip",
-    "posts": "box",
-    "height": 3.4
+    "posts": "pier"
    }
   ],
   "windows": {
@@ -492,21 +499,8 @@
     ],
     "2": [
      [
-      0.2,
-      "pair",
-      {
-       "w": 1.7
-      }
-     ],
-     [
       0.72,
-      "ribbon",
-      {
-       "w": 3.7,
-       "leaves": 4,
-       "h": 1.5,
-       "sill": 0.8
-      }
+      "pair"
      ]
     ],
     "attic": [
@@ -520,15 +514,42 @@
      ]
     ]
    }
-  }
+  },
+  "pier": [
+   "brick",
+   "#93503e"
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.18,
+    "wide": 2.8,
+    "deep": 0.8,
+    "floors": [
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip"
+   }
+  ],
+  "src": [
+   "seen in the street, view of 2021 or 2025"
+  ]
  },
  "s-401_-141": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "chimneys",
+   "dormers",
+   "porches",
+   "windows"
+  ],
   "trim": "#efece3",
   "front": "e",
   "wall": [
    "siding",
-   "#e0d7b9"
+   "#e6dcc0"
   ],
   "door": "#35485a",
   "storeys": 2,
@@ -539,7 +560,7 @@
     13.6,
     0,
     7.1,
-    "ridge_y",
+    "hip",
     6.1,
     0.64
    ],
@@ -645,7 +666,10 @@
      ]
     ]
    }
-  }
+  },
+  "src": [
+   "seen in the street, view of 2021 or 2025"
+  ]
  },
  "s-400_-129": {
   "src": [

@@ -1,7 +1,8 @@
 """Pairs of houses that the plan holds as one building, each house with colours of its own: what the
 look has for the pair (looks/*.json) holds, and `PAIRS` says where in the frame of the plan one
 house ends and the other begins, and what each has for itself. The roofs' colours are from the
-aerial of 2020. UNVERIFIED: the colours of walls and doors."""
+aerial of 2020. UNVERIFIED: the colours of walls and doors, but for the sage green house of
+s-88_292 and the cream one of s-96_258, which somebody saw in the street."""
 
 from pathlib import Path
 
@@ -13,13 +14,13 @@ from shapely.geometry import Point, Polygon
 PAIRS = {
     "s-88_292": (0, 14.5,
                  {"roof": "#8a7666", "wall": ["siding", "#cfc3a6"], "door": "#2f4236"},
-                 {"roof": "#62676a", "wall": ["siding", "#d9dcd6"], "door": "#5a2a28"}),
+                 {"roof": "#62676a", "wall": ["siding", "#a5b197"], "door": "#5a2a28"}),
     "s-365_-187": (0, 10,
                    {"roof": "#7a675b", "wall": ["siding", "#dcdcd4"], "door": "#4a3a33"},
                    {"roof": "#8d9391", "wall": ["siding", "#b9c1bd"], "door": "#5a2a26",
                     "gable": ["shingles", "#a9b2ad"]}),
     "s-96_258": (1, 9,
-                 {"roof": "#79827d", "wall": ["siding", "#c9cfca"], "door": "#33404a"},
+                 {"roof": "#79827d", "wall": ["stucco", "#e6dcc2"], "door": "#33404a"},
                  {"roof": "#7b858e", "wall": ["siding", "#e3ddcb"], "door": "#54322b"}),
 }  # fmt: skip
 IDS = set(PAIRS)

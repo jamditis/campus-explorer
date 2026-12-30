@@ -100,9 +100,9 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 29/29 | 38/38 | 7/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
 | **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
 
-Of 1,290 buildings 1,278 have a look or a module. The 1,200 looks in `looks/`: 654 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 543 in part, 3 not at all. A photograph or
-somebody who stood there backs 173 of them; most others that are known in part rest on the nominations of 1977 and 1978-80 and
+Of 1,290 buildings 1,278 have a look or a module. The 1,200 looks in `looks/`: 636 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 561 in part, 3 not at all. A photograph or
+somebody who stood there backs 202 of them; most others that are known in part rest on the nominations of 1977 and 1978-80 and
 on the state's survey, which describe a house in words. So nobody has compared most houses with the real ones yet.
 
 How to go on:
@@ -113,8 +113,17 @@ How to go on:
 2. The buildings that are UNVERIFIED throughout, the visitor's route first. What helps most is a photograph of the street or
    a sentence from somebody who stood there. Newer truth wins: seen today, then the photographs of 2018 and 2019, then the records.
 3. Known to be wrong or in doubt:
-   - s93_377 and s136_393: the pink house of the photograph is one of the two (the funeral home); which one, nobody has settled.
-     It is drawn at s93_377, a block of flats of 1927 that no photograph shows.
+   - s136_393 is the pink house (settled by eye). Its long front of one floor with a low flat roof is not drawn yet, nor the
+     three floors behind it (a flat block left, a gray roof with a wide dormer right). The low house in the outline of s93_377
+     is a guess.
+   - The `front` of a flat building that stands askew must be given in degrees (`"front": 193`): with a point of the compass
+     its windows slip along the wall and the last ones are lost. Nobody has looked for this in all squares.
+   - Seen by eye but not drawn: 1238417708, a stepped parapet with a round ornament; 1238417720, a broken pediment; 1531423298,
+     a round hood; s-96_258, timbers in the gable; s-50_461, a white chimney; s-148_199, a brown porch; s-188_181, porches with
+     round arches on paired columns; 786603415, striped awnings; s304_328, a pent roof between the floors; 1288467562, a porch
+     round the left corner; s-401_-141, a blue-gray right part; s-419_-248, a long white stair at the right; 1206976363, a dark
+     brick strip with a door; hedges at s290_327, 1288467563 and s420_415; evergreens at s251_330 and s456_399.
+   - 1288467569 has by eye four floors in two wings with a narrow court, a cornice with dentils and a small raised gable on each wing.
    - 786603413: nobody has seen its street side; it is a guess.
    - s-20_421 and s-19_438 may be exchanged; so may 1289132305 and 1289132307 (the rounded, closed porch).
    - 1531423299: its corner bay has a brown-red roof of its own; the kit gives a house one roof colour.
