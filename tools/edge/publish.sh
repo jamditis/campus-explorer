@@ -7,7 +7,7 @@
 # PAST (default .past in the checkout) holds the last site (0) and what each release before it dropped (1 to 9).
 set -euo pipefail
 W=$(cd "$(dirname "$0")" && pwd); R=$(cd "$W/../.." && pwd)
-SITE=$(realpath "$1"); PAST=$(realpath -m "${2:-$R/.past}"); OUT=$R/.release # OUT: `directory` in site.toml
+SITE=$(realpath "$1"); PAST=$(realpath -m "${2:-$R/.past}"); OUT=$R/.release # OUT: `directory` in wrangler.toml
 WRANGLER=${WRANGLER:-$W/node_modules/.bin/wrangler}
 test -s "$SITE/index.html"
 
@@ -17,7 +17,7 @@ deploy() {
   rm -rf "$OUT"; mkdir -p "$OUT"
   for d in "$@"; do if [ -d "$d" ]; then cp -a --update=none "$d/." "$OUT/"; fi; done
   cp "$W/_headers" "$OUT/"
-  "$WRANGLER" deploy --config "$W/site.toml" --message "$message"
+  "$WRANGLER" deploy --config "$W/wrangler.toml" --message "$message"
 }
 
 name=${GITHUB_SHA:-by hand}

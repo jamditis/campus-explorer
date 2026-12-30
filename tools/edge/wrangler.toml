@@ -2,7 +2,14 @@ name = "campus-explorer-site"
 main = "worker.js"
 compatibility_date = "2026-12-27"
 workers_dev = false
+# www and http go to https://redhawk.world by a redirect rule of the zone (README.md): a plain file starts no code that could do it
 routes = [
   { pattern = "redhawk.world", custom_domain = true },
   { pattern = "www.redhawk.world", custom_domain = true },
 ]
+
+[assets]
+directory = "../../.release"
+binding = "ASSETS"
+# a plain file does not start the Worker, so it is free
+run_worker_first = ["/models/bloomfield/*", "/models/kit/*"]

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Build the site that GitHub Pages serves (.github/workflows/pages.yml) from the committed files: the viewer, and
+# Build the site that redhawk.world serves (.github/workflows/pages.yml) from the committed files: the viewer, and
 # models/main with everything generated from the tiles. The generated part is what used to be committed by every
 # tile PR, so two PRs always collided on it (#136): the lite profile's skirt (lite/, skirt_lite.mjs) with the far
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
@@ -33,7 +33,6 @@ git ls-files -z --cached --others --exclude-standard \
   | grep -zvE '^(\.|blender/|tools/|tests/|docs/|notes/|tasks/|[^/]+\.md$|ruff\.toml$)' \
   | while IFS= read -r -d '' f; do if [ -e "$f" ]; then printf '%s\0' "$f"; fi; done \
   | xargs -0 cp --parents -t "$OUT"
-touch "$OUT/.nojekyll"
 # the committed tiles this site was built from (site.sh rewrites them below), so a render can tell a stale build
 (cd "$OUT/models/main" && sha256sum ./*.glb) | python3 -c 'import json, sys
 print(json.dumps({l.split()[1][2:]: l.split()[0] for l in sys.stdin}, indent=0, sort_keys=True))' > "$OUT/models/main/sources.json"
@@ -59,7 +58,7 @@ node "$W/preload.mjs" "$OUT"
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|sw\.js$|\.nojekyll$|LICENSE|social-card\.png$)|\.md$")
+skip = re.compile(r"^(models/|sw\.js$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
 h = hashlib.sha256(json.dumps(shell).encode())

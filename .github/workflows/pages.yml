@@ -1,5 +1,5 @@
 name: site
-# Builds the site GitHub Pages serves from the committed files (tools/web-export/site.sh: detail levels, shared
+# Builds the site and publishes it at Cloudflare (redhawk.world) from the committed files (tools/web-export/site.sh: detail levels, shared
 # images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
 # its checks pass on main. Pull requests build the generated files without committing them (#136).
 
@@ -55,11 +55,6 @@ jobs:
             for d in models/main models/main/levels models/main/land models/main/geo models/main/tex; do echo "| $d | $(du -sb _site/$d | cut -f1) |"; done
             echo "| manifest total_bytes | $(python3 -c "import json;print(json.load(open('_site/models/main/manifest.json'))['total_bytes'])") |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@v5
-        if: inputs.deploy && github.ref == 'refs/heads/main'
-        with:
-          path: _site
-
       - name: Pack the site for Cloudflare
         if: inputs.deploy && github.ref == 'refs/heads/main'
         run: tar -cf site.tar _site
@@ -80,6 +75,7 @@ jobs:
     timeout-minutes: 15
     environment:
       name: cloudflare
+      url: https://redhawk.world/
     steps:
       - uses: actions/checkout@v7
         with:
@@ -110,18 +106,3 @@ jobs:
         with:
           path: .past
           key: past-${{ github.run_id }}-${{ github.run_attempt }}
-
-  deploy:
-    if: inputs.deploy && github.ref == 'refs/heads/main'
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5
