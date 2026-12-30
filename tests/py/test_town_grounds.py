@@ -49,6 +49,14 @@ class Grounds(unittest.TestCase):
         self.assertEqual(under, build.KERB)
         self.assertGreater(roadway.area, 100)
 
+    def test_the_stone_of_a_kerb_is_level_with_what_lies_behind_it(self):
+        roadway, _ = self.p.sunk
+        stone = next(v for k, v in self.m.parts.items() if k[0] == own.GROUND["kerb"])
+        tops = [q for q in stone[0] if roadway.distance(Point(q[:2])) > build.TOP / 2]
+        self.assertGreater(len(tops), 50)
+        for x, y, z in tops:
+            self.assertAlmostEqual(z, self.p.top(x, y), 6)
+
     def test_walks_are_paved_and_shadows_are_lawn(self):
         look = build.GROUND | own.GROUND  # the town has a color of its own for walks
         pave, lawn = look["pave"], look["lawn"]
