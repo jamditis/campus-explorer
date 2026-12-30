@@ -21,7 +21,7 @@ from forms import ring, skin, turned
 from letters import word, write
 from looks import material
 from openings import Face, bar
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 from shapes import areas, cdt
@@ -67,9 +67,13 @@ TREES = [(-130.8, -97.9), (-136.6, -98.3), (-140.5, -102.6), (-140.3, -108.6), (
 POSTS = [(-143.1, -109.6), (-133.9, -125.0)]  # the large lamps on the avenue
 SEATS, LAMPS = (94, 138, 182, 226, 270, 342), (100, 178, 262, 355)
 BINS = [(-127.6, -111.0), (-139.4, -113.6)]
-SHOPS = (-21.5, -383.5)  # the sight line passes 10 m from here, inside a building of the plan
-PANELS = [("#c23b36", 0.62), ("#f0eee6", 0.62), ("#2f5f93", 0.45), ("#f0eee6", 0.45),
-          ("#4d7d4a", 0.45), ("#f0eee6", 0.45), ("#b9812f", 0.45)]  # fmt: skip
+SHOPS = (-34.5, -377.8)  # behind the curved wall, from two pictures from the road, December 2026
+ROWS = [  # the white panels from the top: (words, colour) from left to right
+    [("Super Foodtown", "#b5262f")], [("SOAR N BOUNCE", "#2b3a75")], [("LEVELUP MD", "#8a2f2c")],
+    [("BUY RITE", "#c79a1e")], [], [("", ""), ("verizon", "#f1f0ea")],
+    [("VARITAGE", "#2e3133"), ("KUMON", "#4a6f9a")], [("FACTORY", "#2e3133"), ("", "")],
+    [("RETAIL PARKING AVAILABLE", "#1b1c1e")], [("WELCOME", "#77797b")],
+]  # fmt: skip
 
 
 def on(r, degrees):
@@ -359,17 +363,39 @@ def board(m, p, at, face, wide, foot, top, mats):
 
 
 def signs(m, p):
-    """The tall sign of the shops at the six corners."""
-    mats = {"post": BLACK, "field": BLACK, "light": CREAM}
-    mats |= {c: ("plaster", "sign_" + c[1:], c) for c, _ in PANELS}
-    z, sides = board(m, p, SHOPS, (0.8, -0.6), 3.0, 1.6, 7.4, mats)
+    """The tall sign of the shops at the six corners: a dark head with a round top, white panels
+    between two black posts. UNVERIFIED: its back, whose small
+    names are left out, and their order."""
+    inks = {c: ("plaster", "sign_" + c[1:], c) for r in ROWS for _, c in r if c}
+    mats = inks | {"post": BLACK, "field": ("metal", "trim_3a3d42", "#3a3d42"), "light": CREAM,
+                   "white": WHITE, "red": ("plaster", "sign_b5262f", "#b5262f")}  # fmt: skip
+    wide = 3.4
+    z, sides = board(m, p, SHOPS, (0.0, 1.0), wide, 2.7, 8.1, mats)
+    for s in (-wide / 2, wide / 2):
+        m.box((SHOPS[0] + s, SHOPS[1]), (1, 0), (0.14, 0.14), z - 0.3, z + 8.2, BLACK)
     for w in sides:
-        write(w, "BLOOMFIELD", 0.24, 1.5, z + 6.9, "light", 0.02)
-        write(w, "STATION", 0.24, 1.5, z + 6.55, "light", 0.02)
-        top = z + 6.35
-        for c, high in PANELS:
-            w.flat(0.22, 2.78, top - high, top, c, 0.02)
-            top -= high + 0.12
+        north = w.n[1] > 0
+        f, mid = Face(m, w.at(0, 0)[:2], w.at(wide, 0)[:2], mats), wide / 2
+        f.raised(Point(mid, z + 7.95).buffer(0.62).intersection(box(0, z + 8.1, wide, z + 9)),
+                 "field", 0.0, -0.06)  # fmt: skip
+        f.sheet(Point(mid, z + 8.12).buffer(0.3).difference(Point(mid, z + 8.12).buffer(0.26)),
+                "light", 0.02)  # fmt: skip
+        write(f, "BS", 0.2, mid, z + 8.02, "light", 0.02, face="DejaVu Serif")
+        write(f, "THE SHOPS AT", 0.09, mid, z + 7.66, "light", 0.02)
+        write(f, "BLOOMFIELD", 0.27, mid, z + 7.3, "light", 0.02, face="DejaVu Serif")
+        write(f, "STATION", 0.27, mid, z + 6.93, "light", 0.02, face="DejaVu Serif")
+        top = z + 6.8
+        for row in ROWS:
+            cells = max(1, len(row))
+            for k in range(cells):
+                a = 0.2 + (wide - 0.4) * k / cells
+                e = 0.2 + (wide - 0.4) * (k + 1) / cells - (0.03 if k < cells - 1 else 0)
+                text, ink = row[k] if row else ("", "")
+                f.flat(a, e, top - 0.36, top, "red" if text == "verizon" else "white", 0.02)
+                if text and north:
+                    high = min(0.17, 0.85 * (e - a) / word(text, 1.0)[1])
+                    write(f, text, high, (a + e) / 2, top - 0.18 - high / 2, ink, 0.035)
+            top -= 0.405
 
 
 def grill(m, p):

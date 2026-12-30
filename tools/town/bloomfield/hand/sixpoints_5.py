@@ -18,6 +18,8 @@ import fronts
 import houses
 import looks
 from facade import Wall
+from forms import ring
+from letters import write
 from openings import Face
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
@@ -49,7 +51,7 @@ FLATS = {
     ],
     "786603395": [
         ([(-4.29, -359.65), (5.75, -377.96), (36.68, -388.45), (41.06, -375.13), (29.65, -371.97),
-          (31.3, -364.9), (26.12, -364.09)], 4.82, {}),
+          (31.3, -364.9), (26.12, -364.09)], 6.15, {}),  # its parapet, the roof lies lower
         ([(29.65, -371.97), (41.06, -375.13), (49.67, -348.94), (37.13, -344.99)], 8.6,
          PLAIN | {"floors": 2, "windows": BARE | {"right": {"1": [[0.3, "door"], [0.6, "garage"]],
                                                             "2": "5 sash"}}}),
@@ -164,25 +166,68 @@ def hall(m, p, b, known, road, detail):
                      for k in range(10)], eave + z0, eave + z1, mats[mat], bottom=True)  # fmt: skip
 
 
-def extras(m, key, low):
-    """What photographs of 2018-19 show beside the looks: the orange canopy at the corner of
-    786603395, the round tile on 786603404, the small hipped roof behind 786603394."""
+def junction(m, low):
+    """The sign of 786603394: yellow words and lines on the navy band."""
+    mats = {"gold": looks.paint("#e3b23a"), "navy": looks.paint("#25346b", "metal")}
+    w = Wall(m, (-0.95, -336.91), (-4.29, -359.63), mats)
+    n = w.len
+    w.slab(0.1, n - 0.1, low + 3.45, low + 4.85, 0.12, "navy")
+    for z in (3.45, 4.73):
+        w.slab(0.1, n - 0.1, low + z, low + z + 0.12, 0.16, "gold")
+    write(w, "DOLLAR JUNCTION", 0.6, n * 0.745, low + 3.86, "gold", 0.15)
+    for a, b in ((0.012, 0.085), (0.955, 0.99)):
+        for z in (3.85, 4.1, 4.35):
+            w.flat(n * a, n * b, low + z, low + z + 0.08, "gold", 0.14)
+
+
+def corner_shop(m, p, low):
+    """What the look of 786603395 cannot say: its raised letters, and the wide hipped canopy of blue
+    ribbed metal round its corner, on two posts."""
+    mats = {"blue": looks.paint("#3a4a78", "metal"), "red": looks.paint("#c8552f"),
+            "tin": looks.paint("#35568a", "metal"), "rib": looks.paint("#5f83b5", "metal"),
+            "copper": looks.paint("#9a5f3c", "metal"), "pale": looks.paint("#d8d2c4"),
+            "post": looks.paint("#7f7c76")}  # fmt: skip
+    w = Wall(m, (-4.29, -359.65), (5.75, -377.96), mats)
+    v = Wall(m, (5.75, -377.96), (36.68, -388.45), mats)
+    for out in (0.05, 0.1):
+        write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", out)
+        write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", out)
+    deep, foot, top = 2.0, low + 3.05, low + 4.45
+    k = deep * math.tan((math.atan2(v.u[1], v.u[0]) - math.atan2(w.u[1], w.u[0])) / 2)
+    n = w.len
+    low_ = [w.at(n - 4.4, foot), w.at(n - 4.4, foot, deep), w.at(n + k, foot, deep),
+            v.at(3.6, foot, deep), v.at(3.6, foot)]  # fmt: skip
+    high = [w.at(n - 3.2, top), w.at(n - 3.2, top, 0.05), w.at(n, top, 0.05), v.at(2.4, top, 0.05),
+            v.at(2.4, top)]  # fmt: skip
+    for a, b, c, d in zip(low_, low_[1:], high[1:], high, strict=False):
+        m.poly([a, b, c, d], mats["tin"])
+        steps = max(2, round(math.dist(a, b) / 0.42))
+        for i in range(steps + 1):  # the ribs
+            q, r = (tuple(e[j] + (f[j] - e[j]) * i / steps for j in range(3))
+                    for e, f in ((a, b), (d, c)))  # fmt: skip
+            u = ((b[0] - a[0]) / math.dist(a, b) * 0.03, (b[1] - a[1]) / math.dist(a, b) * 0.03)
+            rib = ((q, -1), (q, 1), (r, 1), (r, -1))
+            m.poly([(e[0] + u[0] * s, e[1] + u[1] * s, e[2] + 0.04) for e, s in rib], mats["rib"])
+        drop = [(x, y, z - 0.38) for x, y, z in (a, b)]
+        m.poly([*drop, b, a], mats["pale"])
+    under = [(x, y, z - 0.38) for x, y, z in low_]
+    corner = w.at(n, foot - 0.38)
+    m.poly([under[2], under[1], under[0], corner], mats["pale"])
+    m.poly([under[4], under[3], under[2], corner], mats["pale"])
+    w.slab(n - 3.3, n, top - 0.03, top + 0.12, 0.14, "copper")
+    v.slab(0, 2.5, top - 0.03, top + 0.12, 0.14, "copper")
+    for q, r in ((w.at(n + k * 0.75, 0, deep * 0.75), 0.24), (v.at(3.35, 0, deep - 0.25), 0.08)):
+        z = p.z(*q[:2])
+        m.prism(ring(q[:2], r, 12), z - 0.2, foot - 0.37, mats["post"])
+
+
+def extras(m, p, key, low):
+    """What pictures from the road show beside the looks: the signs of 786603394 and 786603395, the
+    round tile on 786603404, the small hipped roof behind 786603394."""
+    if key == "786603394":
+        junction(m, low)
     if key == "786603395":
-        w = Wall(
-            m,
-            (-4.29, -359.65),
-            (5.75, -377.96),
-            {"tile": ("rooftile", "roof_cf7a45", "#cf7a45"), "dark": looks.paint("#27304a")},
-        )
-        a, b, z0, z1, o = w.len - 3.2, w.len + 1.0, low + 3.05, low + 4.35, 1.5
-        put, at = m.poly, w.at
-        put([at(a, z0, o), at(b, z0, o), at(b - 1.3, z1, 0.15), at(a + 1.0, z1, 0.15)],
-            w.mats["tile"])  # fmt: skip
-        put([at(a, z0, 0), at(a, z0, o), at(a + 1.0, z1, 0.15), at(a + 1.0, z1, 0)],
-            w.mats["tile"])  # fmt: skip
-        put([at(b, z0, o), at(b, z0, -2.6), at(b - 1.3, z1, -2.6), at(b - 1.3, z1, 0.15)],
-            w.mats["tile"])  # fmt: skip
-        w.slab(a, b, z0 - 0.35, z0, o, "dark", back=-0.05)
+        corner_shop(m, p, low)
     if key == "786603404":
         ring = FLATS[key][0][0]
         w = Wall(m, ring[-1], ring[0], {"red": looks.paint("#8a3b33")})
@@ -270,7 +315,7 @@ def build(m, p):
         for n, (ring, top, more) in enumerate(bodies):
             beside = [(Polygon(r), b["low"] + t) for k, (r, t, _) in enumerate(bodies) if k != n]
             flat(m, p, b, ring, top, known | more, near + beside, road, detail)
-        extras(m, key, b["low"])
+        extras(m, p, key, b["low"])
         if (
             key == "786603404" and known["cornices"][0]["kind"] != "cap"
         ):  # its cornice ends at the party wall, under the neighbour's

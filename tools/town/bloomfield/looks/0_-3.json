@@ -811,134 +811,273 @@
  "786603403": {
   "wall": [
    "stucco",
-   "#c4b08d"
+   "#cbb886"
   ],
-  "trim": "#d9d5c6",
+  "trim": "#e0d6b8",
   "front": 262,
   "floors": 1,
   "roof": "#c9c7c4",
   "shops": [
    {
+    "from": 0.01,
+    "to": 0.115,
+    "doors": [
+     0.6
+    ],
     "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
     "base": [
      "stucco",
-     "#c4b08d"
-    ],
-    "frame": "#a9adab",
-    "sill": 0.5,
-    "pane": 1.9,
-    "from": 0.02,
-    "to": 0.4,
-    "doors": [
-     0.5
-    ],
-    "recess": 1.0,
-    "sign": {
-     "high": 0.75,
-     "color": "#cbb998",
-     "text": "TOP HEALTH SPA",
-     "ink": "#2f5f3f"
-    }
-   },
-   {
-    "head": 2.8,
-    "base": [
-     "stucco",
-     "#c4b08d"
-    ],
-    "frame": "#a9adab",
-    "sill": 0.5,
-    "pane": 1.9,
-    "from": 0.68,
-    "to": 1.04,
-    "doors": [
-     0.85
+     "#cbb886"
     ],
     "wall": [
      "stucco",
-     "#e6e4dc"
+     "#cbb886"
     ],
     "sign": {
-     "color": "#efeee8",
-     "ink": "#6b2a35",
+     "color": "#2b2c2e",
+     "ink": "#e0b32e",
      "high": 0.8,
-     "text": "GALLAGHER'S WINE & LIQUOR"
+     "z": 3.5,
+     "from": 0.2,
+     "to": 0.8,
+     "text": "BITEZ"
+    }
+   },
+   {
+    "from": 0.125,
+    "to": 0.215,
+    "doors": [
+     0.4
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "awning": {
+     "color": "#c3262b",
+     "high": 1.0,
+     "deep": 1.2,
+     "z": 3.75
+    }
+   },
+   {
+    "from": 0.235,
+    "to": 0.36,
+    "doors": [
+     0.45
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "awning": {
+     "color": "#4f3a33",
+     "high": 1.0,
+     "deep": 1.2,
+     "z": 3.75
+    },
+    "sign": {
+     "color": "#e9e4d6",
+     "ink": "#7a2f2c",
+     "high": 0.7,
+     "z": 4.0,
+     "from": 0.25,
+     "to": 0.75,
+     "text": "SUB CITY"
+    }
+   },
+   {
+    "from": 0.36,
+    "to": 0.45,
+    "doors": [
+     0.5
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "awning": {
+     "color": "#9c2a2e",
+     "high": 1.0,
+     "deep": 1.2,
+     "z": 3.75
+    }
+   },
+   {
+    "from": 0.45,
+    "to": 0.54,
+    "doors": [
+     0.6
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#c3262b",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "sign": {
+     "color": "#c3262b",
+     "ink": "#f1f0ea",
+     "high": 0.85,
+     "z": 3.4,
+     "text": "A-Z NUTRITION"
+    }
+   },
+   {
+    "from": 0.56,
+    "to": 0.66,
+    "doors": [
+     0.5
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "sign": {
+     "color": "#6b625a",
+     "ink": "#efeee8",
+     "high": 0.6,
+     "z": 3.3,
+     "text": "NATION"
+    }
+   },
+   {
+    "from": 0.66,
+    "to": 0.985,
+    "doors": [
+     0.3,
+     0.7
+    ],
+    "head": 2.8,
+    "sill": 0.35,
+    "pane": 1.8,
+    "frame": "#b4b8b6",
+    "base": [
+     "stucco",
+     "#cbb886"
+    ],
+    "wall": [
+     "stucco",
+     "#eceae4"
+    ],
+    "sign": {
+     "color": "#efeeea",
+     "ink": "#2b2c2e",
+     "high": 1.7,
+     "z": 3.1,
+     "text": "DISPENSARY"
     }
    },
    {
     "from": 0.86,
     "to": 1.105,
-    "sign": {
-     "color": "#d9d5c6",
-     "high": 0.75
-    },
     "side": "left",
     "doors": [
      0.3
     ],
     "head": 2.8,
     "base": [
-     "brick",
-     "#8a5344"
+     "stucco",
+     "#cbb886"
     ],
-    "frame": "#8d9290",
-    "sill": 0.45
+    "frame": "#b4b8b6",
+    "sill": 0.45,
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ]
    },
    {
     "from": 0.68,
     "to": 0.84,
-    "sign": {
-     "color": "#d9d5c6",
-     "high": 0.75
-    },
     "side": "left",
     "doors": [
      0.5
     ],
     "head": 2.8,
     "base": [
-     "brick",
-     "#8a5344"
+     "stucco",
+     "#cbb886"
     ],
-    "frame": "#8d9290",
-    "sill": 0.45
+    "frame": "#b4b8b6",
+    "sill": 0.45,
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ],
+    "sign": {
+     "color": "#c3262b",
+     "ink": "#e9c14a",
+     "high": 0.65,
+     "z": 3.3,
+     "from": 0.25,
+     "to": 0.75
+    }
    },
    {
     "from": 0.01,
     "to": 0.15,
-    "sign": {
-     "color": "#d9d5c6",
-     "high": 0.75
-    },
     "side": "left",
     "doors": [
      0.6
     ],
     "head": 2.8,
     "base": [
-     "brick",
-     "#8a5344"
+     "stucco",
+     "#cbb886"
     ],
-    "frame": "#8d9290",
-    "sill": 0.45
+    "frame": "#b4b8b6",
+    "sill": 0.45,
+    "wall": [
+     "stucco",
+     "#cbb886"
+    ]
    }
   ],
   "windows": {
    "front": {
-    "1": [
-     [
-      0.47,
-      "door",
-      {
-       "light": 0,
-       "color": "#eceae4"
-      }
-     ],
-     [
-      0.58,
-      "square"
-     ]
-    ]
+    "1": []
    },
    "left": [
     [
@@ -981,15 +1120,15 @@
   "pilasters": [
    {
     "at": [
-     0,
-     0.53,
-     1.06
+     0.225,
+     0.55
     ],
-    "wide": 0.55,
+    "wide": 0.75,
     "out": 0.1,
+    "to": 4.9,
     "wall": [
      "brick",
-     "#8f5a49"
+     "#96604c"
     ]
    },
    {
@@ -998,11 +1137,12 @@
      0.66,
      0.33
     ],
-    "wide": 0.55,
+    "wide": 0.6,
     "out": 0.1,
+    "to": 4.9,
     "wall": [
      "brick",
-     "#8f5a49"
+     "#96604c"
     ],
     "sides": [
      "left"
@@ -1021,9 +1161,20 @@
   ],
   "bands": [
    {
-    "z": 4.45,
-    "color": "#d9d3c4",
-    "high": 0.15,
+    "z": 4.95,
+    "color": "#e0d6b8",
+    "high": 0.16,
+    "out": 0.12,
+    "sides": [
+     "front",
+     "left"
+    ]
+   },
+   {
+    "z": 5.2,
+    "color": "#8a7a5c",
+    "high": 0.08,
+    "out": 0.08,
     "sides": [
      "front",
      "left"
@@ -1035,6 +1186,8 @@
    "right"
   ],
   "src": [
+   "seen from the road, December 2026",
+   "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=490855895484248",
    "https://www.mapillary.com/app/?pKey=210212924056075",
    "https://www.mapillary.com/app/?pKey=826343487973412",
@@ -1043,13 +1196,14 @@
  },
  "786603396": {
   "src": [
+   "seen from the road, December 2026",
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=485309759387579",
    "seen in the street and from the air, view of 2025"
   ],
   "wall": [
    "brick",
-   "#b3956f"
+   "#a88b6d"
   ],
   "trim": "#9a9b96",
   "sill": "#8b9093",
@@ -1070,7 +1224,7 @@
   "walls": {
    "front": [
     "concrete",
-    "#8f949a"
+    "#8d857b"
    ],
    "back": [
     "brick",
@@ -1078,33 +1232,7 @@
    ]
   },
   "windows": {
-   "front": {
-    "1": [],
-    "2": [
-     [
-      0.5,
-      "glass",
-      {
-       "w": 12.9,
-       "h": 2.5,
-       "sill": 0.0,
-       "leaves": 6
-      }
-     ]
-    ],
-    "3": [
-     [
-      0.5,
-      "glass",
-      {
-       "w": 12.9,
-       "h": 2.95,
-       "sill": 0.0,
-       "leaves": 6
-      }
-     ]
-    ]
-   },
+   "front": [],
    "left": [],
    "right": [],
    "back": {
@@ -1130,21 +1258,7 @@
    }
   },
   "bands": [],
-  "pilasters": [
-   {
-    "at": [
-     0.5
-    ],
-    "wide": 12.9,
-    "out": 0.03,
-    "from": 7.05,
-    "to": 7.58,
-    "wall": [
-     "metal",
-     "#2f3532"
-    ]
-   }
-  ],
+  "pilasters": [],
   "cornices": [
    {
     "kind": "cap",
@@ -1157,96 +1271,38 @@
     ]
    }
   ],
-  "levels": [
-   0,
-   4.5,
-   7.6
-  ],
-  "shops": [
-   {
-    "from": 0.1417,
-    "to": 0.31,
-    "doors": [
-     0.33495,
-     0.66505
-    ],
-    "recess": 0.35,
-    "head": 2.6,
-    "pier": 0.35,
-    "frame": "#26282a",
-    "wall": [
-     "metal",
-     "#d5d8d6"
-    ],
-    "base": [
-     "metal",
-     "#d5d8d6"
-    ],
-    "awning": {
-     "kind": "box",
-     "color": "#eceeec",
-     "high": 0.16,
-     "deep": 0.55,
-     "z": 2.95
-    }
-   },
-   {
-    "from": 0.31,
-    "to": 0.8583,
-    "doors": [],
-    "head": 2.95,
-    "sill": 0.15,
-    "pane": 1.9,
-    "pier": 0.08,
-    "frame": "#3a4a46",
-    "wall": [
-     "metal",
-     "#2f3532"
-    ],
-    "sign": {
-     "color": "#22355e",
-     "high": 1.05,
-     "z": 3.1
-    }
-   }
-  ],
   "casing": "#5f7f78"
  },
  "786603394": {
   "wall": [
    "brick",
-   "#b3a17c"
+   "#ad9981"
   ],
-  "trim": "#c3b48f",
+  "trim": "#dcdbd5",
   "front": "w",
   "floors": 2,
-  "base_high": 4.3,
+  "base_high": 5.0,
   "roof": "#33363a",
   "heads": "none",
   "shops": [
    {
-    "from": 0.005,
-    "to": 0.93,
+    "from": 0.06,
+    "to": 0.9,
     "doors": [
      0.3,
-     0.72
+     0.78
     ],
     "sill": 0.35,
-    "head": 3.0,
+    "head": 3.35,
     "pane": 1.7,
-    "frame": "#e6e7e2",
+    "frame": "#c9ccca",
     "wall": [
      "stucco",
-     "#d6d8d2"
-    ],
-    "sign": {
-     "color": "#27386f",
-     "ink": "#e6c53a",
-     "high": 0.95
-    }
+     "#c9c6bc"
+    ]
    },
    {
-    "from": 0.93,
+    "from": 0.9,
     "to": 1,
     "doors": [],
     "stairs": [
@@ -1255,7 +1311,7 @@
     "closed": true,
     "wall": [
      "stucco",
-     "#c5c6bf"
+     "#a19c92"
     ]
    }
   ],
@@ -1263,43 +1319,58 @@
    "front": {
     "2": [
      [
-      0.1,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.35
-      }
-     ],
-     [
-      0.32,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.35
-      }
-     ],
-     [
-      0.54,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.35
-      }
-     ],
-     [
-      0.76,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.35
-      }
-     ],
-     [
-      0.93,
+      0.088,
       "sash",
       {
-       "w": 0.9,
-       "h": 1.35
+       "w": 0.95,
+       "h": 1.4,
+       "sill": 0.45
+      }
+     ],
+     [
+      0.18,
+      "blind",
+      {
+       "w": 2.9,
+       "h": 1.4,
+       "sill": 0.45,
+       "mat": "trim"
+      }
+     ],
+     [
+      0.29,
+      "pair",
+      {
+       "w": 2.1,
+       "h": 1.4,
+       "sill": 0.45
+      }
+     ],
+     [
+      0.517,
+      "pair",
+      {
+       "w": 2.1,
+       "h": 1.4,
+       "sill": 0.45
+      }
+     ],
+     [
+      0.727,
+      "pair",
+      {
+       "w": 1.9,
+       "h": 1.4,
+       "sill": 0.45
+      }
+     ],
+     [
+      0.935,
+      "sash",
+      {
+       "w": 0.95,
+       "h": 1.4,
+       "sill": 0.45
       }
      ]
     ]
@@ -1313,20 +1384,20 @@
   },
   "bands": [
    {
-    "z": 5.05,
-    "color": "#9c8c69",
+    "z": 5.4,
+    "color": "#8f7c66",
     "high": 0.06,
     "out": 0.02
    },
    {
-    "z": 6.5,
-    "color": "#9c8c69",
+    "z": 6.95,
+    "color": "#8f7c66",
     "high": 0.06,
     "out": 0.02
    },
    {
-    "z": 7.2,
-    "color": "#9c8c69",
+    "z": 7.6,
+    "color": "#8f7c66",
     "high": 0.06,
     "out": 0.02
    }
@@ -1339,6 +1410,8 @@
   ],
   "frame": "#e8e8e2",
   "src": [
+   "seen from the road, December 2026",
+   "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=158813646199569",
    "https://www.mapillary.com/app/?pKey=925226414687217",
    "seen in the street and from the air, view of 2025"
@@ -1380,93 +1453,163 @@
  "786603395": {
   "wall": [
    "stucco",
-   "#dcdcd4"
+   "#d9d0bd"
   ],
   "trim": "#c4c4bb",
   "front": 220,
-  "floors": 1,
+  "floors": 2,
   "roof": "#d7d7d7",
   "shops": [
    {
-    "from": 0.15,
-    "to": 0.3,
-    "doors": [
-     0.5
-    ],
-    "head": 2.7,
-    "sill": 0.4,
-    "recess": 0.5,
-    "pane": 2.2,
-    "frame": "#2d3134",
-    "awning": {
-     "color": "#24468c",
-     "high": 1.2,
-     "deep": 1.7
-    },
-    "sign": {
-     "color": "#d9d9d2",
-     "ink": "#24468c",
-     "text": "VALUE ZONE",
-     "high": 0.7,
-     "z": 4.0
-    },
-    "base": [
-     "brick",
-     "#8c857b"
-    ]
-   },
-   {
-    "from": 0.33,
-    "to": 0.388,
-    "doors": [
-     0.5
-    ],
-    "head": 2.65,
-    "sill": 0.4,
-    "frame": "#2d3134",
-    "base": [
-     "brick",
-     "#8c857b"
-    ]
-   },
-   {
-    "from": 0.4,
-    "to": 0.55,
+    "from": 0.14,
+    "to": 0.29,
     "doors": [],
-    "head": 2.65,
-    "sill": 0.6,
+    "head": 2.6,
+    "sill": 0.55,
     "pane": 2.2,
     "frame": "#2d3134",
-    "awning": {
-     "color": "#24468c",
-     "high": 1.2,
-     "deep": 1.7
-    },
     "base": [
      "brick",
-     "#8c857b"
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
+    ],
+    "awning": {
+     "color": "#2f4468",
+     "high": 1.35,
+     "deep": 1.6,
+     "z": 3.95
+    }
+   },
+   {
+    "from": 0.335,
+    "to": 0.386,
+    "doors": [
+     0.5
+    ],
+    "head": 2.6,
+    "sill": 0.3,
+    "frame": "#3f74d8",
+    "base": [
+     "brick",
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
     ]
+   },
+   {
+    "from": 0.391,
+    "to": 0.425,
+    "doors": [],
+    "head": 2.6,
+    "sill": 0.3,
+    "frame": "#3f74d8",
+    "base": [
+     "brick",
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
+    ]
+   },
+   {
+    "from": 0.455,
+    "to": 0.545,
+    "doors": [],
+    "head": 2.6,
+    "sill": 0.55,
+    "pane": 2.2,
+    "frame": "#2d3134",
+    "base": [
+     "brick",
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
+    ],
+    "awning": {
+     "color": "#2f4468",
+     "high": 1.35,
+     "deep": 1.6,
+     "z": 3.95
+    }
+   },
+   {
+    "from": 0.555,
+    "to": 0.645,
+    "doors": [],
+    "head": 2.6,
+    "sill": 0.55,
+    "pane": 2.2,
+    "frame": "#2d3134",
+    "base": [
+     "brick",
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
+    ],
+    "awning": {
+     "color": "#2f4468",
+     "high": 1.35,
+     "deep": 1.6,
+     "z": 3.95
+    }
+   },
+   {
+    "from": 0.655,
+    "to": 0.745,
+    "doors": [],
+    "head": 2.6,
+    "sill": 0.55,
+    "pane": 2.2,
+    "frame": "#2d3134",
+    "base": [
+     "brick",
+     "#8b867d"
+    ],
+    "wall": [
+     "brick",
+     "#8b867d"
+    ],
+    "awning": {
+     "color": "#2f4468",
+     "high": 1.35,
+     "deep": 1.6,
+     "z": 3.95
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.75,
+      0.9,
       "door",
       {
        "light": 0,
        "color": "#8d9092"
       }
      ]
-    ]
+    ],
+    "2": []
    },
-   "right": [
-    [
-     0.6,
-     "door"
-    ]
-   ],
+   "right": {
+    "1": [
+     [
+      0.6,
+      "door"
+     ]
+    ],
+    "2": []
+   },
    "left": [],
    "back": []
   },
@@ -1485,11 +1628,28 @@
    "back"
   ],
   "src": [
+   "seen from the road, December 2026",
+   "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=229267891869048",
    "https://www.mapillary.com/app/?pKey=158813646199569",
    "https://www.mapillary.com/app/?pKey=1643730942503612",
    "seen in the street and from the air, view of 2025"
-  ]
+  ],
+  "levels": [
+   0,
+   2.95
+  ],
+  "parapet": 1.3,
+  "walls": {
+   "front.1": [
+    "brick",
+    "#8b867d"
+   ],
+   "right.1": [
+    "brick",
+    "#8b867d"
+   ]
+  }
  },
  "786603404": {
   "wall": [
