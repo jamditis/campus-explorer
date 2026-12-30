@@ -70,7 +70,7 @@ MATS = {
     "cloth": looks.paint("#e9e7e0", "plaster"),
     "glass": ("glass", "window", "#2b3640"),
 }
-WAY = {"ne": (0.885, 0.466), "e": (0.997, -0.07), "s": (-0.316, -0.949)}
+WAY = {"avenue": (-0.887, -0.462), "ne": (0.885, 0.466), "e": (0.997, -0.07), "s": (-0.316, -0.949)}
 
 
 def face(m, shape, way, mats):
@@ -389,7 +389,14 @@ def dated_front(w, z):  # 1206976363: the stone with the year, the scallops of t
         w.m.poly([w.at(*q, 0.995) for q in half], w.mats["cloth"])
 
 
-DRESS = {"786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",
+def attic_front(w, z):  # 1238417696: the one small window in its stepped gable
+    s = w.len / 2
+    w.flat(s - 0.5, s + 0.5, z + 8.15, z + 9.45, "stone", 0.05)
+    w.flat(s - 0.4, s + 0.4, z + 8.25, z + 9.35, "glass", 0.07)
+    w.flat(s - 0.4, s + 0.4, z + 8.77, z + 8.83, "stone", 0.09)
+
+
+DRESS = {"1238417696": ("avenue", attic_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
 diaper_front),
          "1238417695": ("e", stepped_front), "1238417690": ("e", block_front),
          "1238417692": ("e", balcony_front), "1238417693": ("e", disc_front),

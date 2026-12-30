@@ -157,9 +157,9 @@ def door(w, a, b, c, d, kind, more, depth, detail):
         leaves(w, a, b, c, d, 2, o, mat, 0.12, 0.2)
     elif "garage" in kind:
         w.flat(a, b, c, d, "garage", o)
-        for k in range(1, 4 if detail > 1 else 0):
+        for k in range(1, 4):  # the joints of its panels, dark: they show from across the street
             z = c + (d - c) * k / 4
-            w.flat(a, b, z - 0.015, z + 0.015, "frame", o + 0.01)
+            w.flat(a, b, z - 0.012, z + 0.012, "iron", o + 0.01)
     else:
         light = more.get("light", 0.0)  # the share of the leaf that is glass, from above
         if light:
@@ -259,7 +259,7 @@ def lay(w, a, b, c, d, kind, more):
     if kind == "vent":
         for k in range(1, 6):
             z = c + (d - c) * k / 6
-            w.flat(a + 0.06, b - 0.06, z - 0.02, z + 0.02, "frame", 0.03)
+            w.flat(a + 0.06, b - 0.06, z - 0.02, z + 0.02, "iron", 0.03)
 
 
 def glass(w, a, b, c, d, arch, out):

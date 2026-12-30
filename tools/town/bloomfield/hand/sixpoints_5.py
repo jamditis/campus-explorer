@@ -227,18 +227,26 @@ def church(m, p, b, known, road):
         "unverified": known["unverified"],
     }
     # the parish wing
-    pane = {"w": 1.15, "h": 1.7}
-    ends, long = (2.35, 6.0), (9.6, 12.1, 14.6, 17.1, 19.6)  # x of the windows; none at the corner
+    pane = {"w": 1.15, "h": 1.35}
+    ends, long = (), (9.6, 12.1, 14.6, 17.1, 19.6)  # x of the windows; none at the corner
     share = lambda x: (x - 0.35) / 25.3  # noqa: E731
     row = [[share(x), "sash", pane] for x in (*ends, *long)]
     low = [
-        [share(x), "double", {"h": 2.4}] if x == 14.6 else [share(x), "sash", pane]
+        [share(x), "double", {"h": 2.0}] if x == 14.6 else [share(x), "sash", pane]
         for x in (*ends, *long)
     ]
     rear = [[1 - k, kind, more] for k, kind, more in row]
-    wing = {"storeys": 2, "panes": [2, 2, 2, 2], "windows": {
-        "front": {"1": low, "2": row}, "back": {"1": rear, "2": rear}, "right": BARE["right"],
-        "left": {"1": 6, "2": 6, "attic": []}}}  # fmt: skip
+    side = ["brick", "#a55a40"]
+    wing = {"storeys": 3, "panes": [2, 2, 2, 2], "walls": {"left": side, "back": side},
+            "bays": [{"side": "front", "at": share(4.0), "wide": 3.4, "deep": 0.35,
+            "floors": [1, 3],
+                      "shape": "square", "roof": "flat", "windows": "triple",
+                      "wall": ["limestone", trim]}],
+            "porches": [{"kind": "open", "side": "front", "at": share(14.6), "wide": 3.4,
+                         "deep": 1.6, "roof": "gable", "posts": "pier", "steps": 2}],
+            "windows": {
+        "front": {"1": low, "+": row}, "back": {"+": rear}, "right": BARE["right"],
+        "left": {"+": 6, "attic": []}}}  # fmt: skip
     home(m, p, b, WING, base | wing, road, 2)
     # the church itself: two gables that cross
     side = LANCET | {"w": 1.1, "h": 3.9, "sill": 1.9, "rows": 5}
