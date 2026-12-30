@@ -6,15 +6,14 @@
    "sill",
    "levels",
    "panes",
-   "bands",
    "cornices",
-   "parapets",
-   "windows",
-   "wall"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "wall": [
    "brick",
-   "#8f4c3b"
+   "#6b3a30"
   ],
   "trim": "#d6cdb9",
   "frame": "#e4e1d8",
@@ -39,25 +38,15 @@
    {
     "z": 1.2,
     "color": "#cbc2ae",
-    "high": 0.22,
+    "high": 0.15,
     "sides": [
-     "front",
      "left"
     ]
    },
    {
     "floor": 2,
     "color": "#cbc2ae",
-    "high": 0.2,
-    "sides": [
-     "front",
-     "left"
-    ]
-   },
-   {
-    "floor": 4,
-    "color": "#cbc2ae",
-    "high": 0.2,
+    "high": 0.15,
     "sides": [
      "front",
      "left"
@@ -65,17 +54,6 @@
    }
   ],
   "cornices": [
-   {
-    "kind": "dentil",
-    "color": "#cbc2ae",
-    "high": 0.6,
-    "deep": 0.35,
-    "z": 14.3,
-    "sides": [
-     "front",
-     "left"
-    ]
-   },
    {
     "kind": "cap",
     "color": "#cbc2ae",
@@ -90,14 +68,14 @@
     "1": [
      [
       0.0685,
-      "pair",
+      "sash",
       {
        "sill": 1.95
       }
      ],
      [
       0.2035,
-      "sash",
+      "pair",
       {
        "sill": 1.95
       }
@@ -117,7 +95,7 @@
        "h": 2.7,
        "sill": 0.25,
        "light": 0.7,
-       "head": "pediment"
+       "head": "stone"
       }
      ],
      [
@@ -129,14 +107,14 @@
      ],
      [
       0.7435,
-      "sash",
+      "pair",
       {
        "sill": 1.95
       }
      ],
      [
       0.8785,
-      "pair",
+      "sash",
       {
        "sill": 1.95
       }
@@ -145,11 +123,11 @@
     "+": [
      [
       0.0685,
-      "pair"
+      "sash"
      ],
      [
       0.2035,
-      "sash"
+      "pair"
      ],
      [
       0.3385,
@@ -157,7 +135,10 @@
      ],
      [
       0.4735,
-      "pair"
+      "sash",
+      {
+       "w": 1.3
+      }
      ],
      [
       0.6085,
@@ -165,11 +146,11 @@
      ],
      [
       0.7435,
-      "sash"
+      "pair"
      ],
      [
       0.8785,
-      "pair"
+      "sash"
      ]
     ]
    },
@@ -323,7 +304,15 @@
    }
   ],
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
+  ],
+  "escapes": [
+   {
+    "side": "front",
+    "at": 0.676,
+    "wide": 5.6
+   }
   ]
  },
  "1289132258": {
@@ -337,11 +326,11 @@
    "cornices",
    "parapets",
    "windows",
-   "wall"
+   "escapes"
   ],
   "wall": [
    "brick",
-   "#8f4c3b"
+   "#6b3a30"
   ],
   "trim": "#d6cdb9",
   "frame": "#e4e1d8",
@@ -368,7 +357,6 @@
     "color": "#cbc2ae",
     "high": 0.22,
     "sides": [
-     "front",
      "left",
      "right"
     ]
@@ -377,21 +365,9 @@
     "floor": 2,
     "color": "#cbc2ae",
     "high": 0.2
-   },
-   {
-    "floor": 4,
-    "color": "#cbc2ae",
-    "high": 0.2
    }
   ],
   "cornices": [
-   {
-    "kind": "dentil",
-    "color": "#cbc2ae",
-    "high": 0.6,
-    "deep": 0.35,
-    "z": 14.3
-   },
    {
     "kind": "cap",
     "color": "#cbc2ae"
@@ -409,7 +385,7 @@
      ],
      [
       0.224,
-      "sash",
+      "pair",
       {
        "sill": 1.95
       }
@@ -429,7 +405,7 @@
        "h": 2.7,
        "sill": 0.25,
        "light": 0.7,
-       "head": "pediment"
+       "head": "stone"
       }
      ],
      [
@@ -441,7 +417,7 @@
      ],
      [
       0.776,
-      "sash",
+      "pair",
       {
        "sill": 1.95
       }
@@ -461,7 +437,7 @@
      ],
      [
       0.224,
-      "sash"
+      "pair"
      ],
      [
       0.362,
@@ -477,7 +453,7 @@
      ],
      [
       0.776,
-      "sash"
+      "pair"
      ],
      [
       0.914,
@@ -613,7 +589,14 @@
    }
   ],
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
+  ],
+  "escapes": [
+   {
+    "side": "front",
+    "at": 0.776
+   }
   ]
  },
  "1289161159": {

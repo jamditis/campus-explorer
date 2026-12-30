@@ -466,8 +466,9 @@ def disc_front(w, z):  # 1238417693: discs of terracotta in the cornice
 
 def dated_front(w, z):  # 1206976363: the stone with the year, the scallops of the awning
     n = w.len
-    w.slab(n / 2 - 0.62, n / 2 + 0.62, z + 9.02, z + 9.5, 0.05, "stone")
-    letters.write(w, "1889", 0.3, n / 2, z + 9.11, "ink", 0.06)
+    s = n * 0.4  # over the bay window
+    w.slab(s - 0.62, s + 0.62, z + 8.5, z + 9.02, 0.05, "stone")
+    letters.write(w, "1889", 0.3, s, z + 8.61, "ink", 0.06)
     a, b = 0.13, n * 0.8 - 0.13
     k = round((b - a) / 0.32)
     for i in range(k):
@@ -577,15 +578,16 @@ def upright_sign(m, z):
 
 
 def buffet(m, z, top):
-    """The two sides of 1238417700 at its front corners: the steps of the parapet on the northwest
-    side (the kit would put an end of them on every piece of that long side) and the sign panels,
-    without words (photographs of July and August 2018). UNVERIFIED: the panels' measures."""
+    """The two sides of 1238417700 at its front corners: the parapet of the front and its steps on
+    the northwest side (the kit would draw both again on the pieces of wall farther back) and the
+    sign panels, without words (photographs of 2018). UNVERIFIED: the panels' measures."""
     a, b = (-105.2, -175.67), (-99.34, -186.36)
     mats = MATS | {"wall": looks.material("stucco", "#d8b95a"), "trim": looks.paint("#c9ab4e")}
     w, v = Wall(m, (-91.47, -168.41), a, mats), Wall(m, b, (-59.96, -165.66), MATS)
     for back, front, high in ((4.6, 2.3, 0.3), (2.3, 0.0, 0.6)):
         line = [(1 - back / w.len, high), (1 - front / w.len, high)]
         fronts.gable(w, {"line": line}, 0, w.len, top)
+    fronts.gable(front := Wall(m, a, b, mats), {"line": [(0, 0.6), (1, 0.6)]}, 0, front.len, top)
     for q, s0 in ((w, w.len - 1.35), (v, -0.45)):  # they reach over the end of the yellow band
         q.slab(s0, s0 + 1.8, z + 2.5, z + 4.42, 0.12, "frame")
         q.slab(s0 + 0.09, s0 + 1.71, z + 2.59, z + 4.33, 0.16, "panel", back=0.12)

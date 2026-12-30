@@ -1,7 +1,7 @@
 """The green shingled house on the corner of Franklin and Montgomery Streets: the kit's house from
 its look in looks/1_-3.json, and the low brown picket fence behind the sidewalk of both streets,
-which stand askew to the house so that a look cannot say it; the pale skirt of shingles that juts out
-between the two floors, and the board of an office behind the fence at the corner; after the street
+which stand askew to the house so that a look cannot say it; the pale skirt of shingles that juts
+out between the two floors, and the board of an office behind the fence at the corner; after street
 photographs that the look names. UNVERIFIED: where the fence ends to the north, and its opening; the
 exact place of the board, whose writing cannot be read and is left out."""
 

@@ -1122,12 +1122,15 @@
  },
  "s173_333": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "trim",
-   "windows"
+   "windows",
+   "porches",
+   "chimneys"
   ],
   "front": "n",
   "wall": [
@@ -1173,6 +1176,11 @@
     8,
     5.8,
     10.6
+   ],
+   [
+    3.4,
+    12.4,
+    8.5
    ]
   ],
   "windows": {
@@ -1233,8 +1241,10 @@
     "attic": [
      [
       0.62,
-      "pair",
+      "sash",
       {
+       "w": 0.8,
+       "h": 1.1,
        "sill": 0.8
       }
      ]
@@ -2962,7 +2972,8 @@
  },
  "s230_387": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
@@ -3282,12 +3293,15 @@
  },
  "s191_386": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "trim",
-   "base"
+   "base",
+   "parts",
+   "porches"
   ],
   "name": "Sheldon House",
   "front": "s",
@@ -3508,9 +3522,9 @@
     "at": 1.0,
     "wide": 14.4,
     "deep": 4.4,
-    "height": 4.3,
+    "height": 4.65,
     "roof": "flat",
-    "posts": "box",
+    "posts": "square",
     "rail": "iron"
    }
   ]

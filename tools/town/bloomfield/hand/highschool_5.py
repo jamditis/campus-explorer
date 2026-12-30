@@ -249,6 +249,10 @@ def build(m, p):
         near = [v for k, v in shapes.items() if k != name]
         with m.inferred(lambda mat, name=name: name not in SEEN):
             town.block(m, p, row, known, looks.of(row, known), near, road, detail)
+        if name == "north":  # plain brick down to the pavement of State Street, no foot of stone
+            a, c = ring[-3], ring[-2]
+            w = Wall(m, a, c, {"brick": looks.material(*known["walls"]["right"])})
+            w.flat(0, w.len, min(p.z(*a), p.z(*c)) - 0.3, low, "brick", 0.02)
         if name == "front":
             mats = looks.of(row, known)["mats"] | {
                 "ink": ("concrete", "trim_6f6a60", "#6f6a60"), "stair": looks.paint("#a8a296"),

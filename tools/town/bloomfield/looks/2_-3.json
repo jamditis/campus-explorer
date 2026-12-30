@@ -1355,7 +1355,8 @@
     "wide": 4.2,
     "deep": 2.5,
     "roof": "hip",
-    "glazing": "picture"
+    "glazing": "picture",
+    "flight": 1.1
    }
   ],
   "src": [
@@ -1546,7 +1547,8 @@
     "kind": "stoop",
     "at": 0.86,
     "hood": true,
-    "roof": "gable"
+    "roof": "gable",
+    "flight": 1.4
    }
   ],
   "src": [

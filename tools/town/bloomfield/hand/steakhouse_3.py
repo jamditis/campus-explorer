@@ -1,10 +1,10 @@
 """The old stone house of the restaurant on Franklin Street: the kit's house from its look in
 looks/1_-3.json, and what a look cannot say, after the photographs of 2026 that the look names:
 the board on two white posts before its west gable, stone on that gable alone, the lean-to with the
-way in from the drive and white words on its north wall, the white windows of the gables under dark
-red arches, the roofs of the dormers, and along the sidewalk the low slate wall, the picket fence and the three red
-pillars. UNVERIFIED: how far the board stands from the wall; the length of the fence and the place
-of its opening; the size of the lean-to and its east side."""
+way in from the drive and white words on its north wall, the dark red arches over the windows of the
+gables, the roofs of the dormers, and along the sidewalk the low slate wall, the picket fence and
+the three red pillars. UNVERIFIED: how far the board stands from the wall; the length of the fence
+and the place of its opening; the size of the lean-to and its east side."""
 
 import math
 
@@ -93,8 +93,8 @@ def leanto(h):
     west = Wall(h.m, h.xy(x0, y1), h.xy(x0, y0), mats)
     east = Wall(h.m, h.xy(x1, y0), h.xy(x1, y1), mats)
     north.flat(0, north.len, foot, low, "wall")
-    for text, tall, z in (("ENTRANCE", 0.08, 2.24), ("THINK OF", 0.3, 1.75), ("SOMEONE", 0.3, 1.38),
-                          ("YOU LOVE", 0.3, 1.01)):  # fmt: skip
+    for text, tall, z in (("ENTRANCE", 0.08, 2.03), ("THINK OF", 0.3, 1.62), ("SOMEONE", 0.3, 1.25),
+                          ("YOU LOVE", 0.3, 0.88)):  # fmt: skip
         letters.write(north, text, tall, 0.55 * north.len, floor + z, "ink", bold=False, wide=0.9)
     for w, za, zb in ((west, low, high), (east, high, low)):
         h.m.poly([w.at(0, foot), w.at(w.len, foot), w.at(w.len, zb), w.at(0, za)], mats["wall"])
@@ -116,23 +116,19 @@ def leanto(h):
 
 
 def gables(h):
-    """The windows of three gables again in white, for a look has one colour for them and for the
-    red boards; over the middle one a blank half circle in a dark red arch; deep boards along the
-    roof."""
+    """The bars of the square windows in three gables, over each a blank half circle in a dark red
+    arch; deep boards along the roof."""
     from hand_franklinhouses_3 import arch  # byhand.py has loaded every module by now
 
     mid = next(p for p in h.parts if p.kind == "ridge_y")
     wing = min((p for p in h.parts if p.kind == "ridge_x"), key=lambda p: p.x0)
-    mats = h.mats | {"red": h.mats["trim"], "trim": h.mats["frame"]}
     for p, s, fill in ((mid, "s", "#414a53"), (mid, "n", "#414a53"), (wing, "w", "#8a5539")):
         name, (a, b) = h.name_of(s), p.side(s)
-        w = Wall(h.m, h.xy(*a), h.xy(*b), mats | {"fill": looks.paint(fill)})
-        w = Wall(h.m, w.at(0, 0, 0.02)[:2], w.at(w.len, 0, 0.02)[:2], w.mats)
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats | {"fill": looks.paint(fill)})
         eaves, (lo, hi) = h.low + min(p.z(*a), p.z(*b)), h.extent[s]
         for at, kind, more in sides.items(h.look["windows"][name]["attic"]):
             c, wide, tall = lo + (hi - lo) * at - h.line(p, s)[0], more["w"], more["h"]
             z = eaves + more["sill"]
-            sides.flat_window(w, c, z, wide, tall, h.look, kind)
             if kind != "sash":
                 continue
             for k in range(1, n := 5 if name == "back" else 3):
@@ -145,7 +141,7 @@ def gables(h):
             high = 0.36 if name == "back" else half
             middle, oval = c, top + high + 0.7
             arch(w, c, top, half, high, "fill", 0.02)
-            arch(w, c, top, half, high, "red", 0.045, 0.22)
+            arch(w, c, top, half, high, "trim", 0.045, 0.22)
         if name == "back":  # a blank oval over it
             for low in (0, math.pi):
                 turn = [low + math.pi * k / 8 for k in range(9)]
@@ -153,7 +149,7 @@ def gables(h):
                     ring = [(i * math.cos(q), j * math.sin(q))
                             for i, j, q in ((0.3, 0.34, r), (0.4, 0.44, r), (0.4, 0.44, t),
                                             (0.3, 0.34, t))]  # fmt: skip
-                    w.m.poly([w.at(middle + x, oval + y, 0.03) for x, y in ring], w.mats["red"])
+                    w.m.poly([w.at(middle + x, oval + y, 0.03) for x, y in ring], w.mats["trim"])
         a, b = p.side(s, inset=False)
         w, top = Wall(h.m, h.xy(*a), h.xy(*b), h.mats), p.ridge(a, b)
         line = [(0, p.z(*a)), (math.dist(a, top), p.z(*top)), (w.len, p.z(*b))]
@@ -172,8 +168,10 @@ def hoods(h):
         zt, m = h.low + top + 0.03, w.len / 2
         zl = zt - 0.6 * (m + o)
         for side in (-1, 1):
-            put = lambda q, mat, side=side: w.m.poly(  # noqa: E731
-                [w.at(m + side * c, z, d) for c, z, d in (q if side > 0 else q[::-1])], mat)  # fmt: skip
+
+            def put(q, mat, w=w, m=m, side=side):
+                w.m.poly([w.at(m + side * c, z, d) for c, z, d in q[::side]], mat)
+
             roof = [(0, zt, f), (m + o, zl, f), (m + o, zl, -0.8), (0, zt, -0.8)]
             put(roof, h.mats["roof"])
             put([(c, z - e, d) for c, z, d in roof[::-1]], red)

@@ -2175,12 +2175,11 @@
  },
  "1288467561": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, view of 2019"
   ],
   "unverified": [
-   "trim",
    "frame",
-   "roof",
    "door",
    "base",
    "windows.right",
@@ -2188,11 +2187,11 @@
   ],
   "front": "e",
   "wall": [
-   "shingles",
-   "#8d8576"
+   "siding",
+   "#e6dcbd"
   ],
-  "trim": "#d9d4c5",
-  "roof": "#84858a",
+  "trim": "#f0eee6",
+  "roof": "#a9aaab",
   "door": "#3b3a33",
   "panes": [
    1,
@@ -2205,11 +2204,17 @@
     "1": [
      [
       0.2,
-      "tall"
+      "tall",
+      {
+       "w": 0.85
+      }
      ],
      [
       0.5,
-      "tall"
+      "tall",
+      {
+       "w": 0.85
+      }
      ],
      [
       0.8,
@@ -2221,16 +2226,25 @@
     ],
     "2": [
      [
-      0.2,
-      "sash"
+      0.18,
+      "sash",
+      {
+       "w": 0.8
+      }
      ],
      [
       0.5,
-      "sash"
+      "sash",
+      {
+       "w": 0.8
+      }
      ],
      [
-      0.8,
-      "sash"
+      0.82,
+      "sash",
+      {
+       "w": 0.8
+      }
      ]
     ]
    },
@@ -2259,7 +2273,8 @@
    {
     "kind": "open",
     "posts": "square",
-    "roof": "shed"
+    "roof": "shed",
+    "rail": true
    }
   ],
   "storeys": 2,
@@ -2285,11 +2300,12 @@
   ],
   "chimneys": [
    [
-    10.5,
+    11.5,
     4,
-    10.0
+    11.0
    ]
-  ]
+  ],
+  "shutters": "#26282a"
  },
  "1288467563": {
   "src": [
@@ -2330,18 +2346,11 @@
     "posts": "turned",
     "rail": true,
     "deep": 2.4,
-    "wide": 9.6,
-    "at": 0.6
-   },
-   {
-    "kind": "open",
-    "side": "left",
-    "posts": "turned",
-    "rail": true,
-    "deep": 2.4,
-    "wide": 4.6,
-    "at": 0.72,
-    "steps": false
+    "wrap": "left",
+    "along": 5,
+    "colors": {
+     "roof": "#4a372b"
+    }
    }
   ],
   "parts": [
@@ -2474,14 +2483,14 @@
      ],
      [
       0.5,
+      "tall"
+     ],
+     [
+      0.8,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.8,
-      "tall"
      ]
     ],
     "2": [
@@ -2509,7 +2518,18 @@
    {
     "kind": "open",
     "posts": "square",
-    "rail": true
+    "rail": true,
+    "deep": 2.2
+   },
+   {
+    "kind": "open",
+    "side": "left",
+    "posts": "square",
+    "rail": true,
+    "deep": 2.2,
+    "wide": 5.5,
+    "at": 0.8,
+    "steps": false
    }
   ]
  },

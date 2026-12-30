@@ -1,4 +1,4 @@
-"""Low shops that reaches back to Franklin Street: the high white panel over its front there with
+"""Low shops that reach back to Franklin Street: the high white panel over its front there with
 a box sign, and the grey side wall that rises behind the corner. The rest is the kit's, as the
 look says it (looks/0_-2.json). After photographs of August 2018, which show only the north corner.
 UNVERIFIED: every height, how far the high part of the side wall runs and how far the panel does."""

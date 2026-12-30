@@ -1449,7 +1449,8 @@
     "deep": 1.8,
     "roof": "gable",
     "posts": "square",
-    "rail": true
+    "rail": true,
+    "flight": 1.9
    }
   ],
   "heads": "none",

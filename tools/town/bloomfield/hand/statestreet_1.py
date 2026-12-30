@@ -1,8 +1,8 @@
 """Two low buildings by the park at State Street, built by the kit from their looks
 (looks/-1_-1.json), each with one thing that no look can say: the State Street Building's name in
 two lines of dark letters on the raised middle of its parapet (photographs of August 2018), and the
-low red gable over the door of the brick building at the corner of Liberty Street (picture in a
-letting flyer).
+low white gable over the door of the brick building at the corner of Liberty Street (picture in a
+letting flyer; white since it was seen in the street in 2026).
 UNVERIFIED: the sizes of both."""
 
 from pathlib import Path
@@ -28,8 +28,8 @@ def build(m, p):
         if b["id"] == SHOPS:
             name(Wall(m, ring[0], ring[1], {"ink": looks.paint("#3a3532")}), b["low"])
         else:
-            red = {"red": looks.material("stucco", "#d8503f")}
-            gable(Wall(m, ring[3], ring[0], red), b["low"] + 2.95)
+            white = {"white": looks.material("stucco", "#efeee9")}
+            gable(Wall(m, ring[3], ring[0], white), b["low"] + 2.95)
 
 
 def name(w, low):
@@ -44,7 +44,7 @@ def gable(w, z):
     """A flat triangle as deep as the lintel under it."""
     s, half, high, out = 0.83 * w.len, 1.08, 0.42, 0.38
     a, b, c = (s - half, z), (s + half, z), (s, z + high)
-    put = lambda *q: w.m.poly([w.at(*k) for k in q], w.mats["red"])  # noqa: E731
+    put = lambda *q: w.m.poly([w.at(*k) for k in q], w.mats["white"])  # noqa: E731
     put((*a, out), (*b, out), (*c, out))
     put((*b, out), (*b, 0), (*c, 0), (*c, out))
     put((*c, out), (*c, 0), (*a, 0), (*a, out))
