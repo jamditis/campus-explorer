@@ -1675,8 +1675,7 @@
  "1289150664": {
   "unverified": [
    "windows.left",
-   "windows.back",
-   "windows.right"
+   "windows.back"
   ],
   "front": "w",
   "parts": [
@@ -1737,24 +1736,8 @@
     ]
    },
    "right": {
-    "1": [
-     [
-      0.15,
-      "tall"
-     ],
-     [
-      0.38,
-      "tall"
-     ],
-     [
-      0.62,
-      "tall"
-     ],
-     [
-      0.85,
-      "tall"
-     ]
-    ]
+    "1": 2,
+    "2": 2
    }
   },
   "porches": [
@@ -1787,7 +1770,8 @@
   "frame": "#efeee8",
   "src": [
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ],
   "trim": "#efeee8",
   "base": [
@@ -1799,9 +1783,10 @@
  },
  "1289150665": {
   "unverified": [
-   "windows",
    "door",
-   "windows.front.1"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "front": "w",
   "parts": [
@@ -1890,7 +1875,8 @@
   "roof": "#76818d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "1289150666": {
@@ -2276,8 +2262,6 @@
  },
  "1289150670": {
   "unverified": [
-   "front",
-   "windows",
    "base",
    "trim"
   ],
@@ -2334,7 +2318,8 @@
   "dormers": [],
   "roof": "#4b4d50",
   "src": [
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "s413_-275": {
@@ -2727,7 +2712,6 @@
   "unverified": [
    "front",
    "windows",
-   "porches",
    "garage",
    "base",
    "door"
@@ -2795,7 +2779,8 @@
   "roof": "#8d7861",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "1288467561": {
@@ -3265,7 +3250,24 @@
     ]
    },
    "right": 3,
-   "back": 2
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "small"
+     ],
+     [
+      0.65,
+      "small"
+     ]
+    ]
+   }
   },
   "parts": [
    [
@@ -3366,11 +3368,11 @@
    "NJDEP survey",
    "https://jnatoli.com/?p=1350",
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "bays": [
    {

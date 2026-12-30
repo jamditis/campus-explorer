@@ -838,10 +838,8 @@
    "seen in the street, October 2026",
    "https://www.mapillary.com/app/?pKey=180945740580785&focus=photo",
    "https://www.mapillary.com/app/?pKey=497662298102595&focus=photo",
-   "seen in the street and from the air, views of 2020 to 2025"
-  ],
-  "unverified": [
-   "windows.back"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "floors": 1,
   "wall": [
@@ -969,24 +967,10 @@
   "windows": {
    "left": [],
    "right": [],
-   "back": [
-    [
-     0.12,
-     "door"
-    ],
-    [
-     0.37,
-     "door"
-    ],
-    [
-     0.62,
-     "door"
-    ],
-    [
-     0.87,
-     "door"
-    ]
-   ]
+   "back": {
+    "1": [],
+    "2": []
+   }
   },
   "cornices": [
    {

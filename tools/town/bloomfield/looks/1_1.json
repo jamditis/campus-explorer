@@ -583,26 +583,8 @@
     ]
    },
    "left": {
-    "1": [
-     [
-      0.8703,
-      "sash"
-     ],
-     [
-      0.6297,
-      "sash"
-     ]
-    ],
-    "2": [
-     [
-      0.8703,
-      "sash"
-     ],
-     [
-      0.6297,
-      "sash"
-     ]
-    ],
+    "1": [],
+    "2": 2,
     "attic": [
      [
       0.7532,
@@ -674,13 +656,13 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
-   "seen in the street, October 2025"
+   "seen in the street, October 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
    "door",
    "fences.out",
    "fences.high",
-   "windows.left",
    "windows.right",
    "windows.back"
   ],
@@ -847,22 +829,22 @@
    "back": {
     "1": [
      [
-      0.2246,
-      "sash"
-     ],
-     [
-      0.6483,
-      "sash"
+      0.78,
+      "ribbon",
+      {
+       "w": 2.6,
+       "h": 1.2,
+       "leaves": 4
+      }
      ]
     ],
     "2": [
      [
-      0.2585,
-      "sash"
-     ],
-     [
-      0.6144,
-      "sash"
+      0.72,
+      "pair",
+      {
+       "shutters": true
+      }
      ]
     ]
    }
@@ -939,8 +921,7 @@
    "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "roof": "#3e4247"
  },
@@ -2114,8 +2095,7 @@
    "parts",
    "porches",
    "windows.left",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "roof": "#9aa5af"
  },
@@ -2932,7 +2912,6 @@
    "seen from the air, view of 2025"
   ],
   "unverified": [
-   "chimneys",
    "door",
    "panes",
    "porches",
@@ -3207,8 +3186,6 @@
    "seen from the air, view of 2025"
   ],
   "unverified": [
-   "chimneys",
-   "parts",
    "windows.left",
    "windows.right",
    "windows.back"
@@ -4254,24 +4231,15 @@
     ]
    },
    "right": {
-    "1": [
-     [
-      0.7151,
-      "sash"
-     ],
-     [
-      0.2849,
-      "sash"
-     ]
-    ],
+    "1": [],
     "2": [
      [
-      0.7151,
-      "sash"
+      0.35,
+      "small"
      ],
      [
-      0.2849,
-      "sash"
+      0.65,
+      "small"
      ]
     ],
     "attic": [
@@ -4358,7 +4326,6 @@
   "dormers": [],
   "unverified": [
    "windows.left",
-   "windows.right",
    "windows.back"
   ],
   "roof": "#8d8d8c",
@@ -5470,9 +5437,6 @@
   ],
   "trim": "#ebe8de",
   "garage": "#efede5",
-  "unverified": [
-   "door"
-  ],
   "roof": "#5d5f5d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
@@ -5520,7 +5484,6 @@
   "unverified": [
    "front",
    "windows",
-   "porches",
    "garage",
    "door"
   ],
@@ -5638,7 +5601,6 @@
    "front",
    "parts",
    "windows",
-   "porches",
    "wall",
    "trim",
    "garage",
