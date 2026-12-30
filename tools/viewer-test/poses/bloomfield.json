@@ -69,5 +69,8 @@
  {"name": "gymnasium_corner", "away": "bloomfield", "mode": "walk", "ground": [302.11, 7173.12], "camera": [302.11, 1.65, 7173.12], "target": [321.36, 3.1, 7194.81]},
  {"name": "college_liberty", "away": "bloomfield", "mode": "walk", "ground": [100, 7150], "camera": [100, 1.65, 7150], "target": [200, 4, 7165]},
  {"name": "side_street", "away": "bloomfield", "mode": "walk", "ground": [199, 7022], "camera": [199, 1.65, 7022], "target": [205, 3, 6950]},
- {"name": "broad_n_night", "away": "bloomfield", "mode": "walk", "time": "20:30", "ground": [2, 7245], "camera": [2, 1.65, 7245], "target": [-10, 6, 7330]}
+ {"name": "broad_n_night", "away": "bloomfield", "mode": "walk", "time": "20:30", "ground": [2, 7245], "camera": [2, 1.65, 7245], "target": [-10, 6, 7330]},
+ {"name": "park23", "away": "bloomfield", "mode": "walk", "ground": [66.38, 7088.98], "camera": [66.38, 1.65, 7088.98], "target": [86.55, 4.6, 7075.59]},
+ {"name": "park23_north", "away": "bloomfield", "mode": "walk", "ground": [73.89, 7046.45], "camera": [73.89, 1.65, 7046.45], "target": [90.02, 4.6, 7057.81]},
+ {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]}
 ]
