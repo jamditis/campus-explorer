@@ -10,6 +10,7 @@ import math
 
 import garden
 import letters
+import windows
 from civic import Site, laid
 from forms import column, turned
 from looks import material
@@ -76,6 +77,9 @@ def footprint():
 
 def grid(w, hole, xs, zs, wide=0.06, depth=0.2):
     x0, z0, x1, z1 = Polygon(hole).bounds
+    if len(hole) == 4:
+        windows.frame(w, x0, x1, z0, z1, 0.05 - depth, 0.07, xs, zs, "frame", wide)
+        return hole
     lines = [[(x0 + (x1 - x0) * k / xs, z0), (x0 + (x1 - x0) * k / xs, z1)] for k in range(1, xs)]
     lines += [[(x0, z0 + (z1 - z0) * k / zs), (x1, z0 + (z1 - z0) * k / zs)] for k in range(1, zs)]
     w.bars(hole, lines, wide, "frame", depth, 0.07)
@@ -180,7 +184,8 @@ def hall(m):
                 side.surround(hole, 0.2, 0.04, "edge", z(0.35 if k == 5 else 1.2))
                 holes.append(hole)
                 high_ = grid(side, pane(s, 0.55, z(5.3), z(8.0)), 2, 4)
-                side.surround(high_, 0.14, 0.04, "edge", z(5.3))
+                ring = pane(s, 0.69, z(5.3), z(8.1))
+                side.sheet(Polygon(ring).difference(Polygon(high_)), "edge", 0.03)
                 side.slab(s - 0.7, s + 0.7, z(5.14), z(5.3), 0.07, "edge")
                 holes.append(high_)
             side.skin(pane(side.len / 2, side.len / 2, z(-0.8), z(eave)), holes, "wall", 0.2)
@@ -318,7 +323,9 @@ def groups(w, z, rows, i, n):
                 holes.append(lift(w, z, s + d, half, foot, head, sill=False))
                 if not j:
                     for t in (-0.25, 0.0, 0.25):
-                        w.slab(s + d + t - 0.012, s + d + t + 0.012, z(foot), z(head), 0.04, "iron")
+                        w.flat(
+                            s + d + t - 0.014, s + d + t + 0.014, z(foot), z(head), "iron", -0.04
+                        )
                 elif (3 * k + 5 * j + 7 * i + round(d)) % 5 == 0:
                     w.slab(s + d - 0.33, s + d + 0.33, z(foot + 0.02), z(foot + 0.42), 0.28,
                            "frame", back=-0.18)  # fmt: skip
@@ -342,7 +349,7 @@ def flank(w, z, top, north):
         for d in (-0.6, 0.6):
             small.append(lift(w, z, q + d, 0.42, 0.95, 1.9, (1, 1)))
             for t in (-0.25, 0.0, 0.25):
-                w.slab(q + d + t - 0.012, q + d + t + 0.012, z(0.95), z(1.9), 0.04, "iron")
+                w.flat(q + d + t - 0.014, q + d + t + 0.014, z(0.95), z(1.9), "iron", -0.04)
     big = [arch(q, half, z(4.9), z(9.45), 14) for q in tall]
     w.skin(pane(w.len / 2, w.len / 2, z(-0.8), z(top)), [*small, *big], "wall", 0.2)
     plinth(w, z)
@@ -480,7 +487,7 @@ def hip(site, plan, low, pitch, along):
         if along and i == 2:
             continue
         w.slab(-0.08, w.len + 0.08, z(low - 0.08), z(low + 0.04), 0.1, "iron")  # the gutter
-        n = round(w.len / 0.8)
+        n = round(w.len / 1.2)
         for k in range(1, n):  # the rafters' ends under the eave
             s = w.len * k / n
             if min(s, w.len - s) > 1.0:
@@ -611,10 +618,10 @@ def play(m, p):
     laid(m, p, ring, TURF, 0.05)
     fence = [ring[0], ring[4], ring[3]]
     for a, b in zip(fence, fence[1:], strict=False):
-        n = round(math.dist(a, b) / 0.16)
+        n = round(math.dist(a, b) / 0.26)
         for k in range(n + 1):
             c = tuple(a[i] + (b[i] - a[i]) * k / n for i in (0, 1))
-            thick = 0.03 if k % 15 == 0 else 0.008
+            thick = 0.03 if k % 9 == 0 else 0.009
             m.box(c, garden.along(a, b), (thick, thick), p.z(*c) - 0.1, p.z(*c) + 1.3, IRON)
         for h in (0.15, 1.2):
             bar(m, (*a, p.z(*a) + h), (*b, p.z(*b) + h), 0.018, IRON)
