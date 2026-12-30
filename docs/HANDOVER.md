@@ -37,9 +37,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 
 **Not done, in this order:**
 
-1. The live-trains relay must be deployed again, for the lateness of trains that stop only at Bloomfield
-   ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
-2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
+1. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`; its doors, turret, porch and tower: `theatre.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
@@ -86,13 +84,13 @@ both sides), build and pack once, run all tests, take the same views before and 
      build of Bloomfield ends with an error when there is one. Newark's wires and lamps hang (21 parts), so it only prints them.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
-3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
+2. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
-4. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
+3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
-5. The rest of the town: a larger `box` in `place.json`, and more squares.
-6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
+4. The rest of the town: a larger `box` in `place.json`, and more squares.
+5. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
 **The squares of Bloomfield** (30 December 2026, train 9). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160

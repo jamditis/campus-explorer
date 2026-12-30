@@ -13,7 +13,7 @@ body:
     id: url
     attributes:
       label: Page URL or script
-      placeholder: "https://jamditis.github.io/campus-explorer/ or tools/web-export/export_web.py"
+      placeholder: "https://redhawk.world/ or tools/web-export/export_web.py"
   - type: dropdown
     id: browser
     attributes:
