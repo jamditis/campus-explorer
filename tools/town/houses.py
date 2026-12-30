@@ -153,9 +153,9 @@ def meet(parts):
         for s, (a, b) in spans.items():
             if sum(d - c for c, d, _ in p.next[s]) > 0.5 * (b - a):
                 p.over[s] = 0.0
-                if s in GABLED.get(p.kind, "") and all(
+                if p.kind != "flat" and all(
                     q.top() < p.low + 0.1 for _, _, q in p.next[s]
-                ):  # a gable over a porch or a low wing keeps its eaves
+                ):  # a roof over a porch or a low wing keeps its eaves
                     edge = {"s": "y0", "n": "y1", "w": "x0", "e": "x1"}[s]
                     setattr(p, edge, getattr(p, edge) + (OVER if s in "ne" else -OVER))
                     p.over[s] = OVER
@@ -211,10 +211,12 @@ class House:
 
     def on_the_ground(self):
         """Whether one drives or walks in without a step: a garage, a shop."""
-        front = sides.row_of(self.look, "front", 1) or []
+        rows = {k: sides.row_of(self.look, k, 1) for k in ("front", "right", "back", "left")}
+        kinds = {k: [kind for _, kind, _ in row or []] for k, row in rows.items()}
         return bool(self.look.get("shops")) or (
-            any("garage" in kind for _, kind, _ in front)
-            and not any(kind in ("door", "double") for _, kind, _ in front)
+            rows["front"] is not None  # a row that the look leaves out has a front door
+            and any("garage" in kind for row in kinds.values() for kind in row)
+            and not any(kind in ("door", "double") for kind in kinds["front"])
             and all(q["kind"] == "none" for q in self.look.get("porches", []))
         )
 

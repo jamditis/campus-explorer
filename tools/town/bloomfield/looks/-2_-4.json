@@ -1,0 +1,159 @@
+{
+ "1202455564": {
+  "year": 1998,
+  "front": "se",
+  "floors": 1,
+  "wall": [
+   "stucco",
+   "#cdbfa3"
+  ],
+  "trim": "#e6e0d2",
+  "roof": "#4a4e52",
+  "parapet": 0.9,
+  "frame": "#d8d6d0",
+  "walls": {
+   "back": [
+    "block",
+    "#b7ac96"
+   ]
+  },
+  "shops": [
+   {
+    "from": 0.02,
+    "to": 0.34,
+    "doors": [
+     0.3,
+     0.7
+    ],
+    "sill": 0.45,
+    "head": 2.8,
+    "sign": {
+     "color": "#6a2f2b",
+     "high": 0.8
+    },
+    "base": [
+     "brick",
+     "#94644f"
+    ]
+   },
+   {
+    "from": 0.35,
+    "to": 0.65,
+    "doors": [
+     0.5
+    ],
+    "sill": 0.45,
+    "head": 2.8,
+    "sign": {
+     "color": "#e9e7e0",
+     "high": 0.8
+    },
+    "base": [
+     "brick",
+     "#94644f"
+    ]
+   },
+   {
+    "from": 0.66,
+    "to": 0.98,
+    "doors": [
+     0.25,
+     0.72
+    ],
+    "sill": 0.45,
+    "head": 2.8,
+    "sign": {
+     "color": "#2f4a3c",
+     "high": 0.8
+    },
+    "base": [
+     "brick",
+     "#94644f"
+    ]
+   }
+  ],
+  "windows": {
+   "left": [],
+   "right": [],
+   "back": [
+    [
+     0.2,
+     "door"
+    ],
+    [
+     0.5,
+     "door"
+    ],
+    [
+     0.8,
+     "door"
+    ]
+   ]
+  },
+  "bands": [
+   {
+    "z": 3.0,
+    "color": "#b9aa8c",
+    "high": 0.15,
+    "out": 0.08,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.01,
+     0.345,
+     0.655,
+     0.99
+    ],
+    "wide": 0.6,
+    "out": 0.2,
+    "wall": [
+     "brick",
+     "#94644f"
+    ]
+   }
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.38,
+      0
+     ],
+     [
+      0.38,
+      0.7
+     ],
+     [
+      0.62,
+      0.7
+     ],
+     [
+      0.62,
+      0
+     ]
+    ]
+   }
+  ],
+  "cornices": [
+   {
+    "kind": "plain",
+    "color": "#e6e0d2",
+    "high": 0.35,
+    "deep": 0.25,
+    "sides": [
+     "front",
+     "left",
+     "right"
+    ]
+   }
+  ],
+  "unverified": true
+ }
+}

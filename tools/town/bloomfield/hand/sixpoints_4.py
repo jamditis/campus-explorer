@@ -16,7 +16,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient as shapely_orient
 from shapely.ops import unary_union
 
-IDS = {"s-152_-160", "746837548", "786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
+IDS = {"s-152_-160", "786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
        "1238417691", "1238417694", "1238417695", "1238417696", "1238417723", "786595793", "1238417692",  # noqa: E501
        "1238417693", "1206976363"}  # fmt: skip
 TABLE = Path(__file__).parents[1] / "looks" / "-1_-2.json"
@@ -433,12 +433,6 @@ def bodies(b):
         )
         low = largest((whole & west) - front)  # the low white roof on the aerial
         return {k: [(front, 9.5)], k + "/low": [(low, 5.2)], k + "/broad": [(whole - west, 9.6)]}
-    if k == "746837548":
-        wing = (
-            Polygon([(-118.17, -200.44), (-104.04, -226.2), (-128.6, -238.0), (-141.4, -214.8)])
-            & whole
-        )
-        return {k: [(wing, 28.9)], k + "/rear": [(largest(whole - wing), 21.5)]}
     if k == "786595793":  # the front part, to the wall across the roof on the aerial
         a, (x, y) = (-70.0, -293.1), (-14.6 * 0.885, -14.6 * 0.466)
         box = Polygon([(4, -3), (-6, 16), (-6 + x, 16 + y), (4 + x, -3 + y)])
@@ -596,24 +590,6 @@ MORE = {
             "back": [],
         },
         "cornices": [{"kind": "cap"}],
-    },
-    "746837548/rear": {
-        "unverified": True,
-        "trim": "#d9d8d2",
-        "frame": "#3a3e42",
-        "sill": "#c9c7c0",
-        "heads": "none",
-        "window": "pair",
-        "roof": "#c9c8c4",
-        "parapet": 1.0,
-        "levels": [0, 4.8, 8.05, 11.3, 14.55, 17.8],
-        "front": 199,
-        "wall": ["brick", "#a37a62"],
-        "walls": {"1": ["limestone", "#bdb7aa"], "6": ["metal", "#c4c5c0"]},
-        "bay": 4.8,
-        "windows": {"front": {"+": "3 pair"}},
-        "bands": [{"z": 4.5, "color": "#c9c3b5", "high": 0.3, "out": 0.1}],
-        "cornices": [{"kind": "cap", "color": "#8f9496"}],
     },
     "1238417686/broad": {
         "unverified": True,
