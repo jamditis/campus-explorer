@@ -145,6 +145,33 @@ def unsure(known, every):
     return set(told or ())
 
 
+def formed(parts, form):
+    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip'
+    or 'gable'; their places and heights stay."""
+    size = lambda r: (r[1] - r[0]) * (r[3] - r[2])  # noqa: E731
+    most, out = max(map(size, parts)), []
+    slope = {"flat": 0.0, "hip": 0.5, "ridge_x": 0.5, "ridge_y": 0.5}
+    for r in parts:
+        x0, x1, y0, y1, kind, low, rise = r
+        w, h = x1 - x0, y1 - y0
+        if size(r) < 0.45 * most or kind not in slope or low < 4.2:
+            out.append(r)
+            continue
+        half = min(w, h) / 2 if kind in ("hip", "flat") else (h if kind == "ridge_x" else w) / 2
+        top = low + rise * half
+        x = kind == "ridge_x" or (kind != "ridge_y" and w > h)
+        half = h / 2 if x else w / 2
+        if form == "mansard":
+            out.append([x0, x1, y0, y1, "mansard", round(top - 2.3, 2), 2.3])
+            continue
+        low = low if kind != "flat" else top - min(0.9 * half, 3.4)
+        kind = {"gambrel": "gambrel_", "gable": "ridge_"}.get(form)
+        kind = kind + ("x" if x else "y") if kind else "hip"
+        half = min(w, h) / 2 if kind == "hip" else half
+        out.append([x0, x1, y0, y1, kind, round(low, 2), round((top - low) / half, 3)])
+    return out
+
+
 def shaped(b, known, year=None):
     """A house's plan row with its look: what the table knows, over what is usual for its year
     (`says`; `usual`: the names of what is only that; `given`: of what the table has), and the
@@ -160,6 +187,8 @@ def shaped(b, known, year=None):
         b = {k: v for k, v in b.items() if k not in ("parts", "dormers", "chimneys")}
     if "parts" not in b:
         return b
+    if known.get("form"):
+        b = b | {"parts": formed(b["parts"], known["form"])}
     guess = usual(b, known.get("year") or year or YEAR)
     if "wall" in known or "walls" in known:
         guess.pop("wall")

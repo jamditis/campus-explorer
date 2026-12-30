@@ -476,7 +476,12 @@ def footprint(b):
     if "parts" not in b:
         return Polygon(b["body"][0][0]).buffer(0)
     (x, y), (ux, uy) = b["at"], b["turn"]
-    rows = [box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre") for r in b["parts"]]
+    tall = max(r[5] for r in b["parts"])  # under a porch, which a look may move, the ground goes on
+    rows = [
+        box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre")
+        for r in b["parts"]
+        if r[5] >= 3.6 or tall < 3.6
+    ]
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 
 

@@ -177,6 +177,15 @@ class Looks(unittest.TestCase):
         self.assertIn("porches", got["usual"])
         self.assertIn("wall", looks.shaped(b, None)["usual"])
 
+    def test_a_gambrel_and_a_mansard_are_closed_and_as_high_as_the_scan_says(self):
+        for form in ("gambrel", "mansard", "hip"):
+            with self.subTest(form):
+                (part,) = KIT["looks"].formed([GABLE], form)
+                top = max(p[2] for t, _ in faces(built([part]), "roof") for p in t)
+                self.assertAlmostEqual(top, 10 + 6.0 + 0.8 * 4, delta=0.05)
+                for z in (11.0, 14.0, 10 + part[5] + 0.6):
+                    self.assertEqual(seen_into(built([part]), z), [])
+
     def test_shutters_stand_on_both_sides_of_a_window(self):
         looks = KIT["looks"]
         known = {"shutters": "#eceae2"}
