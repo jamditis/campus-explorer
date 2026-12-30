@@ -5,6 +5,7 @@ measured outward from the edge of the roadway. Needs numpy and shapely."""
 import math
 
 import numpy as np
+from shapely import get_parts
 from shapely.geometry import LineString, Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
@@ -18,6 +19,7 @@ CORNER = 4.0  # paved whole at both ends of a run
 WINDOW, LEAP = 24.0, 8.0  # metres along the street that one measure takes, and to the next one
 CLEAR = 0.12  # how much darker than both strips a walk is
 GREEN = 6200  # brightness of the 2023 scan: lawn is above it, concrete and asphalt below
+SCRAP = 5.0  # square metres: a rest of lawn between two crossings that is no lawn
 NEAR = 0.7  # metres that a measure may lie beside the straight walk
 
 
@@ -177,4 +179,7 @@ def walks(road, sample, frame):
             reach.append(strip(line, s0, s1, zero, limit).difference(unary_union(over)))
             soft.append(strip(line, s0, s1, zero, far).difference(unary_union(keep)))
     hard = unary_union(hard)
-    return unary_union(soft).difference(hard), hard, unary_union(reach)
+    lawn = get_parts(unary_union(soft).difference(hard))
+    scraps = [g for g in lawn if g.area < SCRAP]
+    soft = unary_union([g for g in lawn if g.area >= SCRAP])
+    return soft, unary_union([hard, *scraps]), unary_union(reach)
