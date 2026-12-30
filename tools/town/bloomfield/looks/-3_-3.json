@@ -2391,7 +2391,8 @@
    "chimneys",
    "dormers",
    "windows",
-   "towers"
+   "towers",
+   "walls"
   ],
   "front": "s",
   "year": 1908,
@@ -2462,7 +2463,12 @@
     "windows": "sash",
     "colors": {
      "roof": "#5e3a31"
-    }
+    },
+    "every": true,
+    "wall": [
+     "shingles",
+     "#bfae8a"
+    ]
    },
    {
     "side": "front",
@@ -2505,7 +2511,7 @@
   "porches": [
    {
     "kind": "enclosed",
-    "wide": 6.0,
+    "wide": 5.6,
     "deep": 2.2,
     "at": 0.7,
     "roof": "hip",
@@ -2515,17 +2521,21 @@
      "#d0c3a6"
     ],
     "glazing": "picture",
-    "flight": 1.4
+    "flight": 1.4,
+    "knee": [
+     "shingles",
+     "#bfae8a"
+    ]
    }
   ],
   "walls": {
    "2+": [
     "shingles",
-    "#c8b996"
+    "#bfae8a"
    ],
    "gable": [
     "shingles",
-    "#c8b996"
+    "#bfae8a"
    ]
   }
  },

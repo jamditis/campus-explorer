@@ -334,6 +334,7 @@ class House:
             if p not in porches:
                 self.walls(p, rest, detail, porches)
                 self.joints(p, porches)
+        self.closed = [p for p, q in drawn if q["kind"] == "enclosed"]
         for p, spec in drawn:
             shut = max(SIDES, key=lambda s, p=p: sum(b - a for a, b, _ in p.next[s]))
             if p.joined and shut in p.joined:  # a narrow strip: the longest side is the corner's
@@ -679,7 +680,8 @@ class House:
     def tower(self, q):
         """A tower at a corner or in a side: `at`, `out` (its middle before the wall), `wide`,
         `shape` round, octagon, square or rounded (square with round corners), `high` (its
-        eaves), `peak` (its roof), `roof` cone, dome or flat, `windows`, `wall`."""
+        eaves), `peak` (its roof), `roof` cone, dome or flat, `windows`, `every` (a window
+        in each face that is free), `wall`."""
         s = self.side_named(q.get("side", "front"))
         (lo, hi), way, sign = self.extent[s], fore.OUT[s], self.sign(s)
         t, wide = lo + (hi - lo) * q["at"], q.get("wide", 3.0)
@@ -691,7 +693,8 @@ class House:
         floors = max(1, round((high - self.base) / 2.9))
         mats = self.mats | ({"wall": self.paint(q["wall"])} if "wall" in q else {})
         kind, foot = q.get("windows", self.look.get("window", "sash")), self.ground(*self.xy(x, y))
-        each = 2 if n in (8, 12) else 1  # a window in every second face of a round one
+        # a window in every second face of a round one, unless `every` face has one
+        each = 2 if n in (8, 12) and not q.get("every") else 1
         for k, (a, b) in enumerate(zip(pts, [*pts[1:], pts[0]], strict=True)):
             w = Wall(self.m, self.xy(*a), self.xy(*b), mats)
             w.flat(0, w.len, foot - 0.4, self.low + self.base, "base")
@@ -700,6 +703,11 @@ class House:
                 z1 = self.low + self.base + (high - self.base) * (f + 1) / floors
                 wide_ = min(sides.KINDS[kind][0], w.len - 0.3)
                 row = [(w.len / 2, kind, {"w": wide_})] if k % each == 0 and wide_ > 0.4 else []
+                half = (wide_ / 2 + 0.11) / w.len
+                ends = [(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
+                        for t in (0.5 - half, 0.5 + half)]  # fmt: skip
+                if any(self.within(e, (z0 + z1) / 2 - self.low) for e in ends):
+                    row = []  # it would look into the house
                 sides.strip(w, z0, z1, row, self.look | {"heads": "none"}, self.fine)
         z, peak = self.low + high, q.get("peak", wide * 0.9)
         out = [self.xy(x + (a - x) * 1.14, y + (b - y) * 1.14) for a, b in pts]
@@ -715,6 +723,15 @@ class House:
                 self.m.poly([e[i], e[j], f[j], f[i]], mats["roof"])
             if rings:
                 self.m.poly([rings[-1][i], rings[-1][j], (*c, z + peak)], mats["roof"])
+
+    def within(self, e, z):
+        """Whether a point lies behind the walls of the house or of a closed porch."""
+        for p in [*self.solids, *self.closed]:
+            i = p.over if p in self.solids else dict.fromkeys(SIDES, 0.25)
+            if (p.x0 + i["w"] < e[0] < p.x1 - i["e"] and p.y0 + i["s"] < e[1] < p.y1 - i["n"]
+                    and z < p.z(*e)):  # fmt: skip
+                return True
+        return False
 
     def timbers(self, w, z0, z1, row):
         """The dark boards of a half-timbered floor, laid on its wall between the windows."""
