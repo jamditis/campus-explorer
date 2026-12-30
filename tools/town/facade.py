@@ -122,21 +122,23 @@ class Wall:
             self.flat(sa, sb, z0, top, "frame", o)
 
     def row(self, z0, z1, holes, detail, depth, glazing, arch=False, wall="wall"):
-        """A strip of wall from z0 to z1 with `holes` [(s0, s1, h0, h1)] from left to right."""
+        """A strip of wall from z0 to z1 with `holes` [(s0, s1, h0, h1)] from left to right; a hole
+        can say itself, as a fifth, whether it has a round head."""
         if not holes:
             self.flat(0, self.len, z0, z1, wall)
             return
-        if len({h[2:4] for h in holes}) > 1:  # a door among windows: each with its own heights
+        if len({h[2:] for h in holes}) > 1:  # a door among windows: each with its own heights
             s = 0.0
-            for a, b, h0, h1 in holes:
+            for a, b, h0, h1, *own in holes:
                 self.flat(s, a, z0, z1, wall)
                 self.flat(a, b, z0, h0, wall)
                 self.flat(a, b, h1, z1, wall)
-                self.opening(a, b, h0, h1, depth, glazing, wall, arch, detail)
+                self.opening(a, b, h0, h1, depth, glazing, wall, own[0] if own else arch, detail)
                 s = b
             self.flat(s, self.len, z0, z1, wall)
             return
-        h0, h1 = holes[0][2], holes[0][3]
+        h0, h1, *own = holes[0][2:]
+        arch = own[0] if own else arch
         self.flat(0, self.len, z0, h0, wall)
         self.flat(0, self.len, h1, z1, wall)
         s = 0.0

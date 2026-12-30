@@ -2,13 +2,16 @@
 look for its height and use, chosen by its number so that it is the same in every build
 (UNVERIFIED). Pure."""
 
+import json
 import zlib
+from pathlib import Path
 
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
        "glass": "metal", "brownstone": "stone", "concrete": "concrete", "metal": "metal",
-       "stucco": "plaster", "siding": "siding"}  # fmt: skip
+       "stucco": "plaster", "siding": "siding", "shingles": "siding", "boards": "ribbed",
+       "fieldstone": "stone", "block": "concrete"}  # fmt: skip
 KINDS = {
     "row": dict(style=dict(bay=2.4, win=(1.0, 1.75), storey=3.3, shop=False, base=3.6,
                            cornice=(0.6, 0.4), bands=False),
@@ -55,43 +58,115 @@ def material(kind, colour):
     return (CAT[kind], f"wall_{kind}_{colour[1:]}", colour)
 
 
+def paint(colour, cat=None):
+    """A painted part: wood or stone (concrete) unless `cat` says another kind of surface."""
+    return (cat or "concrete", "trim_" + colour[1:], colour)
+
+
+def table(folder):
+    """What is known of a place's buildings: looks.json and, for each square of the map, a file in
+    looks/. A building stands in one of them only."""
+    out, where = {}, {}
+    folder = Path(folder)
+    for path in [folder / "looks.json", *sorted((folder / "looks").glob("*.json"))]:
+        for key, look in (json.loads(path.read_text()) if path.exists() else {}).items():
+            if key in out:
+                raise ValueError(f"{key} stands in {where[key]} and in {path.name}")
+            out[key], where[key] = look, path.name
+    return out
+
+
 def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
     w = material(wall, colour)
     return {"wall": w, "base": material(*base) if base else w,
             "trim": ("concrete", "trim_" + trim[1:], trim),
             "frame": ("metal", "trim_" + frame[1:], frame),
-            "sign": ("metal", "trim_" + sign[1:], sign),
+            "sign": ("metal", "trim_" + sign[1:], sign), "sill": paint("#b9b3a6"),
+            "head": material("brick", "#7a4436"), "door": paint("#4a3b32", "metal"),
+            "garage": paint("#e4e2dc", "metal"), "iron": paint("#26282a", "metal"),
             "glass": ("glass", "window", "#2b3640")}  # fmt: skip
 
 
 PLANT_MATS = mats("metal", "#8f9292", "#8f9292", "#8f9292")
 
 
-HOMES = [
-    # wall, its colour, how often: what stands along the streets of the towns round the campus
-    ("siding", "#e4e2da", 5), ("siding", "#d9d2bf", 3), ("siding", "#aeb6b8", 3),
-    ("siding", "#8d9a94", 2), ("siding", "#c8bd9d", 2), ("siding", "#7d8b99", 2),
-    ("siding", "#9b8a72", 1), ("siding", "#6f7a68", 1), ("stucco", "#d8cfbb", 2),
-    ("brick", "#8c4f3f", 3), ("brick", "#9d6a52", 1), ("siding", "#7c4038", 1),
-]  # fmt: skip
 DOORS = ["#5a2a26", "#26323f", "#e8e6df", "#2f4236", "#3b2d24"]
 
 
-def shaped(b, known):
-    """A house's plan row with the roofs, dormers, chimneys, bays and storeys that the table knows
-    better than the fit to the scan (plan.py)."""
-    better = ("parts", "dormers", "chimneys", "bay", "storeys")
-    return b | {k: known[k] for k in better if k in (known or {})}
+FRESH = {  # how houses of a time were built where nothing else is known: its walls, their colours
+    "old": [("siding", "#e4e2da"), ("siding", "#d9d2bf"), ("siding", "#aeb6b8"),
+            ("siding", "#c8bd9d"), ("shingles", "#8d8574"), ("siding", "#8d9a94")],
+    "between": [("siding", "#e4e2da"), ("brick", "#8c4f3f"), ("stucco", "#d8cfbb"),
+                ("siding", "#c8bd9d"), ("brick", "#9d6a52"), ("shingles", "#8a7b66")],
+    "late": [("siding", "#e4e2da"), ("siding", "#d9d2bf"), ("brick", "#9d6a52"),
+             ("siding", "#aeb6b8"), ("siding", "#7d8b99")],
+}  # fmt: skip
+
+
+def usual(b, year):
+    """The look of a house of its year and width, for what no source tells (UNVERIFIED)."""
+    main = max(b["parts"], key=lambda r: (r[1] - r[0]) * (r[3] - r[2]) * r[5])
+    wide, area = min(main[1] - main[0], main[3] - main[2]), sum(
+        (r[1] - r[0]) * (r[3] - r[2]) for r in b["parts"])  # fmt: skip
+    h = zlib.crc32(b["id"].encode())
+    age = "old" if year < 1920 else "between" if year < 1942 else "late"
+    look = {"wall": FRESH[age][h % len(FRESH[age])], "panes": [1, 1, 1, 1], "window": "sash"}
+    if area < 62 and main[5] < 3.6 and b.get("use") not in ("apartments", "church"):
+        n = 1 if wide < 5 else 2  # a garage behind a house
+        doors = [[(k + 0.5) / n, "garage"] for k in range(n)]
+        bare = {"1": [], "attic": []}
+        return look | {"windows": {"front": {"1": doors, "attic": []}, "left": bare, "right": bare,
+                                   "back": {"1": 1, "attic": []}},
+                       "porches": [{"kind": "none"}]}  # fmt: skip
+    if year < 1900:
+        return look | {"window": "tall", "panes": [2, 1, 2, 1],
+                       "porches": [{"kind": "open", "posts": "turned"}]}  # fmt: skip
+    if year < 1920:
+        low = [[0.24, "door", {"light": 0.5}], [0.66, "pair"]]
+        return look | {"porches": [{"kind": "open", "posts": "square"}],
+                       "windows": {"front": {"1": low} if main[5] < 9 else {}}}  # fmt: skip
+    if year < 1942:
+        look["panes"] = [3, 2, 1, 1]
+        if wide > 7.6:
+            row = [[0.18, "pair"], [0.5, "door"], [0.82, "pair"]]
+            hood = {"kind": "stoop", "hood": True, "roof": "gable"}
+            return look | {"windows": {"front": {"1": row, "2": 3}}, "porches": [hood]}
+        return look | {"windows": {"front": {"1": [[0.25, "door"], [0.66, "triple"]]}},
+                       "porches": [{"kind": "stoop", "hood": True, "at": 0.25}]}  # fmt: skip
+    row = [[0.3, "picture"], [0.62, "door"], [0.84, "sash"]]
+    return look | {"windows": {"front": {"1": row}}, "porches": [{"kind": "stoop", "at": 0.62}]}
+
+
+def shaped(b, known, year=None):
+    """A house's plan row with its look: what the table knows, over what is usual for its year
+    (`says`; `usual`: the names of what is only that), and the roofs, dormers, chimneys, bays and
+    storeys that the table knows better than the fit to the scan (plan.py)."""
+    known = known or {}
+    better = ("parts", "chimneys", "bay", "storeys")
+    b = b | {k: known[k] for k in better if k in known}
+    if known.get("dormers") and isinstance(known["dormers"][0], list):  # rows as the scan has them
+        b = b | {"dormers": known["dormers"]}
+        known = {k: v for k, v in known.items() if k != "dormers"}
+    if "parts" not in b:
+        return b
+    guess = usual(b, known.get("year") or year or YEAR)
+    if "wall" in known or "walls" in known:
+        guess.pop("wall")
+    keys = set(guess) - set(known) if not known.get("unverified") else set(guess) | set(known)
+    return b | {"says": guess | known, "usual": frozenset(keys)}
+
+
+YEAR = 1912  # when most of these streets were built, for a house of which no record tells
 
 
 def home_mats(b, known):
     """The materials of a house with a sloping roof: its roof's colour is the aerial's, its walls a
     usual kind (UNVERIFIED) unless the table knows them."""
     known, h = known or {}, zlib.crc32(b["id"].encode())
-    bag = [w[:2] for w in HOMES for _ in range(w[2])]
+    usual_wall = b["says"].get("wall") if "says" in b else None
     if b.get("use") in ("church", "apartments") and b.get("floors", "") not in ("1", "2"):
-        bag = [w for w in bag if w[0] == "brick"]
-    kind, colour = known.get("wall") or bag[h % len(bag)]
+        usual_wall = ("brick", ("#8c4f3f", "#9d6a52")[h % 2])
+    kind, colour = known.get("wall") or usual_wall or ("siding", "#e4e2da")
     trim, door = known.get("trim", "#e9e7e0"), known.get("door", DOORS[h // 5 % len(DOORS)])
     roof = known.get("roof") or b.get("tone") or "#5b5a58"
     out = mats(kind, colour, trim, "#3a3a3c", known.get("frame", trim),
@@ -100,7 +175,10 @@ def home_mats(b, known):
     return out | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
                   **({"shutter": ("wood", "trim_" + shut[1:], shut)} if shut else {}),
-                  "floor": ("concrete", "trim_a9a59b", "#a9a59b"),
+                  "floor": paint(known.get("floor", "#a9a59b")),
+                  "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
+                  "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
+                  **({"rail": paint(known["rail"], "metal")} if "rail" in known else {}),
                   "chimney": material("brick", "#7f4a3c")}  # fmt: skip
 
 
@@ -112,7 +190,9 @@ def guessed(b, known):
     if known.get("roof") or b.get("tone"):
         given.add("roof")
     table = home_mats(b, known)
-    return {v for k, v in table.items() if k not in given} - {table[k] for k in given if k in table}
+    walls = known.get("walls", {}).values() if known.get("unverified") else ()
+    usual_ = {v for k, v in table.items() if k not in given}
+    return {material(*w) for w in walls} | usual_ - {table[k] for k in given if k in table}
 
 
 def kind_of(high, area, use):

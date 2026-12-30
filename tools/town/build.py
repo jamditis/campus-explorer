@@ -2,9 +2,11 @@
 
 usage: python tools/town/build.py PLACE_DIR OUT.glb
 
-PLACE_DIR/own.py builds what is particular to the place. PLACE_DIR/looks.json holds what each
-building looks like, by its OpenStreetMap id; what it does not hold gets a usual look for its height
-and use (UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
+PLACE_DIR/own.py builds what is particular to the place, PLACE_DIR/hand/ holds its hand-made
+buildings, one module each (byhand.py). PLACE_DIR/looks.json and PLACE_DIR/looks/ (a file for each
+square of the map) hold what each building looks like, by its OpenStreetMap id; PLACE_DIR/years.json
+when each was built. What they do not hold gets a usual look for its year, height and use
+(UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
 """
 
 import importlib
@@ -14,14 +16,17 @@ import sys
 import zlib
 from pathlib import Path
 
+import byhand
 import cuttings
 import facade
+import fronts
 import furniture
 import houses
 import looks
 import mesh as mesh_math
 import outskirts
 import shapely
+import sides
 from cuttings import deck_heights
 from shapely.affinity import affine_transform
 from shapely.geometry import LineString, Point, Polygon, box
@@ -55,6 +60,7 @@ class Plan:
         self.d, self.own = data, own  # own: the module of the place's own buildings
         self.level = getattr(own, "level", None)  # ground that the net of heights is too coarse for
         self.x0, self.y0, self.x1, self.y1 = data["box"]
+        self.window = box(*data["box"])  # what of it is built (square.py: one square)
 
     def z(self, x, y):
         g, s = self.d["ground"], self.d["step"]
@@ -73,7 +79,10 @@ class Plan:
         return -dx / n, -dy / n, 6 / n
 
     def shape(self, key, src=None):
-        return unary_union([Polygon(p[0], p[1:]).buffer(0) for p in (src or self.d)[key]])
+        all_ = [Polygon(p[0], p[1:]).buffer(0) for p in (src or self.d)[key]]
+        if self.window.area < 1e6:
+            all_ = [g.intersection(self.window) for g in all_ if g.intersects(self.window)]
+        return unary_union(all_)
 
 
 def lay(m, face, mat, z, up=None):
@@ -109,7 +118,7 @@ def ground(m, p, holes, hidden):
     look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
         side = {}
-        for f, name in faces_of(shapes, p.d["box"], CELL):
+        for f, name in faces_of(shapes, p.window.bounds, CELL):
             if name == "hole":
                 continue
             name = name or "yard"
@@ -284,7 +293,7 @@ def roof(m, ring, z, top, mat, coping):
 
 def buildings(m, p, table, road, route):
     """Every body of every building: walls by the side they look at, a roof, its plant."""
-    rows = [b for b in p.d["buildings"] if b["id"] not in p.own.OWN]
+    rows = [b for b in p.d["buildings"] if b["id"] not in p.taken]
     solid = []
     for b in rows:
         look = looks.of(b, table.get(b["id"]))
@@ -311,6 +320,11 @@ def buildings(m, p, table, road, route):
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
         done = []
         known = table.get(b["id"])
+        if known and fronts.KEYS & set(known):
+            done = block(m, p, b, known, look, near, road, 2 if far < p.own.NEAR else 1)
+            if far < 260:
+                units(m, first, first_roof(b, known), b["id"], [s for s, _ in done[1:]])
+            continue
         sure = known and not known.get("unverified")
         # a known building's windows are guesses too: how many, and where in the wall
         with m.inferred((lambda mat: mat[0] == "glass") if sure else (lambda mat: True)):
@@ -318,7 +332,7 @@ def buildings(m, p, table, road, route):
                 shape = Polygon(ring)
                 c = shape.representative_point()
                 low = max((t for s, t in done if s.contains(c) and t < top), default=None)
-                plant = low is not None and (top - low < 6.5 or shape.area < 60)
+                plant = low is not None and is_plant(top - low, shape, first)
                 style = looks.PLANT if plant else look["style"]
                 mats = looks.PLANT_MATS if plant else look["mats"]
                 r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
@@ -352,6 +366,65 @@ def buildings(m, p, table, road, route):
                 if not plant and far < 260:
                     units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
     return count
+
+
+def is_plant(tall, shape, whole):
+    """Whether a body that stands on another is a machine or a stair house, not a storey."""
+    small = shape.area < 0.3 * whole.area
+    return shape.area < 60 or tall < 2.4 or (small and tall < 6.5)
+
+
+def heading(b, known, road):
+    """The way a building's front looks: as the look says, else the long wall nearest a street."""
+    if known and known.get("front") is not None:
+        return sides.compass(known["front"])
+    r = list(shapely.geometry.polygon.orient(Polygon(b["body"][0][0])).exterior.coords)
+    best = None
+    for a, c in zip(r, r[1:], strict=False):
+        d = math.dist(a, c)
+        if d < 2.5:
+            continue
+        off = road.distance(Point((a[0] + c[0]) / 2, (a[1] + c[1]) / 2))
+        if best is None or off - 0.02 * d < best[0]:
+            best = (off - 0.02 * d, ((c[1] - a[1]) / d, -(c[0] - a[0]) / d))
+    return best[1] if best else (0.0, -1.0)
+
+
+def first_roof(b, known):
+    return b["body"][0][1] - known.get("parapet", 0.6)
+
+
+def block(m, p, b, known, look, near, road, detail):
+    """A building with a flat roof as its look says it (fronts.py): [(outline, top)]."""
+    front, done, mats = (
+        heading(b, known, road),
+        [],
+        look["mats"]
+        | {k: looks.paint(known[k], "metal") for k in ("door", "garage", "rail") if k in known},
+    )
+    if "sill" in known:
+        mats["sill"] = looks.paint(known["sill"])
+    tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
+    whole = max(tall, default=b["body"][0][1])
+    for ring, top in b["body"]:
+        shape = Polygon(ring)
+        c = shape.representative_point()
+        low = max((t for s, t in done if s.contains(c) and t < top), default=None)
+        plant = low is not None and is_plant(top - low, shape, done[0][0])
+        r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
+        with m.inferred(lambda mat, plant=plant: plant or bool(known.get("unverified"))):
+            own = {"cornices": [], "parapet": 0.05, "windows": {k: {"+": []} for k in sides.ORDER}}
+            body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
+                                looks.PLANT_MATS if plant else mats, front,
+                                None if plant else whole)  # fmt: skip
+            foot = lambda s, e, low=low: low if low is not None else (  # noqa: E731
+                min(p.z(*s), p.z(*e)) - 0.3)  # fmt: skip
+            hem = near if low is None else []
+            body.build(lambda s, e, hem=hem: pieces(s, e, hem), foot, detail, low is None)
+            par = 0.05 if plant else known.get("parapet", 0.6)
+            roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
+        done.append((shape, top))
+    return done
 
 
 def units(m, shape, z, key, taken):
@@ -399,20 +472,32 @@ def footprint(b):
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 
 
-def main(folder, out):
+def main(folder, out, window=None):
+    """`window`: a box of the place's frame, to build only that, as one file (square.py)."""
     sys.path.insert(0, str(folder))
-    where, table = read(folder, "place"), read(folder, "looks")
+    where, table, years = read(folder, "place"), looks.table(folder), read(folder, "years")
     p = Plan(read(folder, "plan"), importlib.import_module("own"))
-    p.d["buildings"] = [looks.shaped(b, table.get(b["id"])) for b in p.d["buildings"]]
+    hand = byhand.modules(folder)
+    p.taken = p.own.OWN | set(byhand.owned(hand))
+    if window:
+        p.window = box(*window).intersection(p.window)
+        p.d["buildings"] = [
+            b for b in p.d["buildings"] if p.window.intersects(Polygon(b["body"][0][0]))
+        ]
+        hand = [q for q in hand if byhand.ids(q) & {b["id"] for b in p.d["buildings"]}]
+    p.d["buildings"] = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
+                        for b in p.d["buildings"]]  # fmt: skip
     m = mesh_math.Mesh(where.get("square", 200.0), where["name"], where["mark"])
     road = p.shape("road")
     streets = road.buffer(5.2, join_style="mitre")
     hidden = decks(m, p, streets, road.union(p.shape("pave")))
     rail_z = tracks(m, p)
-    own = p.own.holes().buffer(0.4)  # no tree grows through what the place builds itself
+    made = [q.footprint() for q in hand if hasattr(q, "footprint")]
+    drawn = {k for q in hand if hasattr(q, "footprint") for k in byhand.ids(q)} | p.own.OWN
+    made = unary_union([p.own.holes(), *made])
+    own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
-    holes = unary_union([p.own.holes(), *(footprint(b) for b in p.d["buildings"]
-                                          if b["id"] not in p.own.OWN)])  # fmt: skip
+    holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02))
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
@@ -420,10 +505,16 @@ def main(folder, out):
     print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
     n = m.triangles()
     p.own.build(m, p, rail_z)
+    for q in hand:
+        q.build(m, p)
     with m.inferred():
         print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
     n = m.triangles()
+    if window:
+        mesh_math.write_glb(m.square(None, None, where["origin"]), out,
+                            {"treeList": tree_list(p, [])}, "tools/town/square.py")  # fmt: skip
+        return
     far = read(folder, "far")
     # the river and the parks lie where the map has them
     apart = "square" in where

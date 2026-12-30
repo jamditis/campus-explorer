@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("facade", "mesh", "houses", "looks")
+NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches")
 
 
 def load():
@@ -26,9 +26,10 @@ def load():
 KIT = load()
 houses, mesh = KIT["houses"], KIT["mesh"]
 MATS = {
-    k: (k, k, "#808080") for k in ("wall", "base", "roof", "glass", "frame", "floor", "chimney")
+    k: (k, k, "#808080")
+    for k in ("wall", "base", "roof", "glass", "frame", "floor", "chimney", "sill", "head", "pier")
 }
-MATS |= {k: (k, f"{k}_x", "#808080") for k in ("trim", "door")}
+MATS |= {k: (k, f"{k}_x", "#808080") for k in ("trim", "door", "garage", "iron")}
 
 
 def built(parts, street=None, **more):
@@ -167,10 +168,14 @@ class Looks(unittest.TestCase):
             self.assertEqual({k for k in ("wall", "base", "roof") if mats[k] not in guess}, sure)
 
     def test_what_the_table_knows_of_a_house_stands_over_the_fit(self):
-        looks, b = KIT["looks"], {"id": "s1_2", "parts": ["fit"], "low": 3}
-        self.assertEqual(looks.shaped(b, None), b)
-        got = looks.shaped(b, {"parts": ["known"], "bay": 2.5, "wall": ["brick", "#8a4b3c"]})
-        self.assertEqual(got, {"id": "s1_2", "parts": ["known"], "low": 3, "bay": 2.5})
+        looks, b = KIT["looks"], {"id": "s1_2", "parts": [GABLE], "low": 3}
+        known = {"parts": [[*GABLE[:5], 5.5, 0.8]], "bay": 2.5, "wall": ["brick", "#8a4b3c"]}
+        got = looks.shaped(b, known)
+        self.assertEqual((got["parts"], got["bay"], got["low"]), (known["parts"], 2.5, 3))
+        self.assertEqual(got["says"]["wall"], known["wall"])
+        self.assertNotIn("wall", got["usual"])
+        self.assertIn("porches", got["usual"])
+        self.assertIn("wall", looks.shaped(b, None)["usual"])
 
     def test_shutters_stand_on_both_sides_of_a_window(self):
         looks = KIT["looks"]
@@ -179,8 +184,8 @@ class Looks(unittest.TestCase):
         self.assertNotIn(mats["shutter"], looks.guessed({"id": "s1_2"}, known))
         self.assertNotIn("shutter", looks.home_mats({"id": "s1_2"}, None))
         m = mesh.Mesh(160, "town", "T")
-        house = houses.House(m, {"low": 0, "at": [0, 0], "turn": [1, 0], "parts": []}, mats, None)
-        house.window(KIT["facade"].Wall(m, (0, 0), (4, 0), mats), 1.5, 2.5, 1, 2, 1)
+        wall = KIT["facade"].Wall(m, (0, 0), (4, 0), mats)
+        KIT["sides"].strip(wall, 0, 3, [(2.0, "sash", {})], {}, 1)
         xs = [p[0] for key, (pos, _, _) in m.parts.items() if key[0] == mats["shutter"]
               for p in pos]  # fmt: skip
         self.assertEqual((sum(x < 1.5 for x in xs), sum(x > 2.5 for x in xs)),
