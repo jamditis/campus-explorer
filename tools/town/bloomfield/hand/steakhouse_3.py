@@ -195,8 +195,7 @@ def board(h):
         if not i:  # its back
             w.m.poly([w.at(s, z, -0.02) for s, z in q[::-1]], w.mats["board"])
     m = w.len / 2
-    for text, high, z in (("BLOOMFIELD", 0.27, 0.5), ("STEAK & SEAFOOD", 0.13, 0.31),
-                          ("HOUSE", 0.08, 0.19),
+    for text, high, z in (("STEAKHOUSE", 0.25, 0.47), ("STEAK & SEAFOOD", 0.13, 0.25),
                           ("LUNCH - DINNER - COCKTAILS", 0.06, 0.08)):  # fmt: skip
         letters.write(w, text, high, m, z0 + z, "ink", 0.025, face="DejaVu Serif")
 
