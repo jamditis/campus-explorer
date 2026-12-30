@@ -32,7 +32,7 @@ RING = [(62.05, -138.11), (60.24, -158.12), (74.46, -159.41), (76.28, -139.39)]
 BRICK = material("brick", "#b06f55")
 BROWN = ("concrete", "trim_6f544b", "#6f544b")  # brownstone
 BASE = ("square_block", "wall_7d5243", "#7d5243")  # rough courses of it, with their joints
-SLATE, FLAT = ("shingle", "roof_787f87", "#787f87"), ("roof", "roof_59636d", "#59636d")
+SLATE, FLAT = ("shingle", "roof_959799", "#959799"), ("roof", "roof_59636d", "#59636d")
 CREAM = ("plaster", "trim_f0e6cb", "#f0e6cb")
 YELLOW = ("wood", "trim_d8c67e", "#d8c67e")
 SASH = ("metal", "trim_5d5347", "#5d5347")
@@ -49,7 +49,7 @@ MATS = {"wall": BRICK, "trim": BROWN, "glass": GLASS, "sash": SASH, "cream": CRE
         "yellow": YELLOW, "sign": SIGN, "unit": seibertquad.UNIT, "shade": seibertquad.SHADE,
         "brown": seibertquad.BROWN, "base": BASE}  # fmt: skip
 LOW, FLOOR, TOP = 39.2, 41.62, 51.55  # the walls' foot, the base's top, the walls' top
-EAVE, SLOPE, CROWN = 51.95, 55.05, 55.55  # the gutter, the slates' top, the roof
+EAVE, SLOPE, CROWN = 51.95, 55.27, 55.55  # the gutter, the slates' top, the roof
 INSET, OUT = 1.35, 0.5  # how far the slates lean back, how far the eave stands out
 STOREYS = [(FLOOR, 45.3, 42.5, 44.52), (45.3, 48.4, 46.1, 47.82), (48.4, TOP, 48.95, 50.5)]
 COLUMNS = [1.62, 3.98, 6.3, 8.72, 11.2, 13.6, 16.08, 18.42]  # the windows' middles, from the north
@@ -121,6 +121,8 @@ def north_ground(m, p):
     spots = [(75.5 + 0.33 * k, -123.0 - 0.28 * j) for k in range(12) for j in range(3)]
     garden.flowers(m, spots, p.z, seibertquad.BLOOMS, 0.14)
     if getattr(p, "props", None):
+        for x, y in seibertquad.under(RING[2:4]):
+            p.props.hold(x, y, 1.2)
         for k, s in enumerate((3.4, 6.3, 9.2)):  # cars with their fronts to the wall
             x, y = Wall(None, RING[3], RING[0], {}).at(s, 0, 4.1)[:2]
             p.props.car(x, y, math.atan2(-0.996, 0.09), "seibert", k)
@@ -253,13 +255,14 @@ def roof(m):
     for i in range(4):
         j = (i + 1) % 4
         m.poly([(*foot[i], EAVE), (*foot[j], EAVE), (*head[j], SLOPE), (*head[i], SLOPE)], SLATE)
-        lip = [min(ring_out(0.3 - INSET + 0.35), key=lambda p, c=c: math.dist(p, c)) for c in RING]
+        lip = [min(ring_out(0.42 - INSET), key=lambda p, c=c: math.dist(p, c)) for c in RING]
         m.poly([(*head[i], SLOPE), (*head[j], SLOPE), (*lip[j], CROWN - 0.12),
                 (*lip[i], CROWN - 0.12)], CREAM)  # fmt: skip
         m.poly([(*lip[i], CROWN - 0.12), (*lip[j], CROWN - 0.12), (*lip[j], CROWN),
                 (*lip[i], CROWN)], CREAM)  # fmt: skip
     m.poly(level(lip, CROWN), FLAT)
-    for c, half in (((62.9, -149.2), 1.2), ((70.0, -149.8), 1.15)):  # two low stacks and a vent
+    # two low stacks on the middle line, one near each long side as on the aerial, and a vent
+    for c, half in (((62.9, -149.2), 1.2), ((70.0, -149.8), 1.15)):
         m.box(c, (0.996, -0.09), (half, 0.38), CROWN - 0.1, CROWN + 0.75, PALE)
         m.box(c, (0.996, -0.09), (half + 0.07, 0.45), CROWN + 0.75, CROWN + 0.85, COPING, True)
     m.box((66.5, -149.5), (0.996, -0.09), (0.35, 0.3), CROWN - 0.1, CROWN + 0.45, PALE)
@@ -477,6 +480,7 @@ def build(m, p):
     building(m, p.z)
     garden.bush(m, YEW, p.z(*YEW) - 0.3, 1.75, 6.3)
     north_ground(m, p)
+    seibertquad.under_porches(m, RING[2:4], RING[1:3], p.z)
     trees(p)
     with m.inferred():
         bell(m, p.z)

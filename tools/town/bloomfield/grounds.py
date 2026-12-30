@@ -44,7 +44,8 @@ BRICKS = [(119.0, -178.4, 121.7, -174.7), (119.0, -183.2, 121.7, -180.0),
           (124.5, -171.5, 127.2, -167.8)]  # fmt: skip
 # the car park north of Seibert Hall and the drive along its quad side, up to the red wall
 LOT = Polygon([(80.0, -121.6), (86.2, -121.9), (84.6, -126.0), (84.35, -131.0), (82.4, -156.0),
-               (78.9, -157.0), (78.2, -139.5), (76.4, -139.1), (61.2, -137.7), (61.4, -126.6),
+               (78.9, -157.0), (78.7, -153.4), (75.4, -153.4), (76.4, -139.1), (61.2, -137.7),
+               (61.4, -126.6),
                (63.0, -125.4), (79.6, -126.0)])  # fmt: skip
 PAVER = material("brick", "#8f6352")
 LIFT = 0.025  # metres over the ground round them
@@ -52,6 +53,9 @@ SHADOWS = [
     box(53.0, -190.0, 66.0, -179.0),
     box(90.0, -300.0, 173.5, -262.0),
     box(122.6, -203.6, 128.8, -196.4),  # two trees
+    # scraps of asphalt beside the walks: south of Seibert Hall, at the Center for Student Success
+    box(55.0, -170.0, 80.0, -153.3),
+    box(108.0, -218.0, 121.0, -204.0),
 ]
 
 
