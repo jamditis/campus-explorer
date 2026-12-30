@@ -540,6 +540,11 @@ def solar(m, ring, h, rows=3):
         q = [mix(a, d, t0), mix(b, c, t0), mix(b, c, t1), mix(a, d, t1)]
         q = q if Polygon(q).exterior.is_ccw else q[::-1]
         m.prism(q, h + 0.1, h + 0.16, SOLAR, True)
+        u = ((d[0] - a[0]) / math.dist(a, d), (d[1] - a[1]) / math.dist(a, d))
+        for t in (0.15, 0.5, 0.85):  # the rails that carry it on the roof
+            c0, c1 = (mix(mix(a, d, e), mix(b, c, e), t) for e in (t0, t1))
+            mid = ((c0[0] + c1[0]) / 2, (c0[1] + c1[1]) / 2)
+            m.box(mid, u, (math.dist(c0, c1) / 2, 0.03), h - 0.2, h + 0.1, LEAD)
 
 
 def barrel(t, t0=5.0, t1=18.0, eave=7.6, rise=1.9):
