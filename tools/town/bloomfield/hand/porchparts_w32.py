@@ -19,12 +19,13 @@ PANELS, WIDE, PIERS, CORNER = "s-378_-286", "s-463_-187", "s-463_-267", "s-375_-
 LATTICE, ARCH, POINTED = "s-363_-161", "s-418_-234", "s-462_-173"
 RAMP, BOXES = "s-424_-309", "s-419_-262"
 GABLET = "s-366_-209"
+ONE_WAY = ("s-376_-271", GABLET)  # no steps at the piece of the porch round the corner
 LATTICES = (LATTICE, "s-414_-221", "s-408_-183", "s-365_-193", "s-381_-300")
 TONES = {  # roofs of one outline in several colours: (kind, eaves of the part): colour
-    "s-439_-160": {("ridge_x", 2.5): "#8a5646", ("ridge_x", 2.6): "#a9adae"},
+    "s-439_-160": {("ridge_x", 2.5): "#7d5f55", ("ridge_x", 2.6): "#a9adae"},
     "s-419_-248": {("hip", 3.7): "#e6e2d6"},
 }
-IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, BOXES, GABLET, *LATTICES, *TONES)
+IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, BOXES, GABLET, *LATTICES, *TONES, *ONE_WAY)
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
 
@@ -39,6 +40,11 @@ class House(houses.House):
             lo, hi = self.extent[self.head]
             t = lo + (hi - lo) * 0.76
             self.groups = [(t - 1.6, fore.FREE), (t, fore.FREE)]
+        if self.row["id"] in ONE_WAY:
+            out = fore.OUT[self.head]
+            front = max(porches, key=lambda q: out[0] * q.x1 + out[1] * q.y1)
+            for q in porches:
+                q.piece = "" if q is front else "side"
 
     def roof(self, p):
         tone = TONES.get(self.row["id"], {}).get((p.kind, p.low))
@@ -124,12 +130,36 @@ def corner(h):
     h.m.box(c, h.u, (0.27, 0.27), h.ground(*c) - 0.3, h.low + h.base + 0.02, h.mats["pier"])
 
 
+def porch(h):
+    return h.look["porches"][0]
+
+
+def edges(h):
+    """The open edges [(from, to)] of all pieces of a porch that goes on round the right corner."""
+    r, out = h.side_named("right"), []
+    for p in (q for q in h.parts if q not in h.solids):
+        shows = {"side": r + BACK[h.head], "corner": h.head + r}.get(p.piece, h.head + BACK[r])
+        i = {s: 0.25 if s in shows else 0.0 for s in "senw"}
+        x0, x1, y0, y1 = p.x0 + i["w"], p.x1 - i["e"], p.y0 + i["s"], p.y1 - i["n"]
+        line = {"s": ((x0, y0), (x1, y0)), "e": ((x1, y0), (x1, y1)), "n": ((x1, y1), (x0, y1)),
+                "w": ((x0, y1), (x0, y0))}  # fmt: skip
+        out += [line[s] for s in shows]
+    return out
+
+
+def way_in(h):
+    """Where the walk ends: before the steps, where they do not lie before the door."""
+    a, b, *_ = porch_of(h)[1][h.head]
+    k = porch(h)["steps"]
+    return h.xy(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+
+
 def lattice(h, step=0.26, wide=0.024):
     """Crossed white laths before the dark under the porch, in a white frame; on one house dark
     rails at its steps."""
     _, open_ = porch_of(h)
     top = h.low + h.base - 0.12
-    for a, b, *_ in open_.values():
+    for a, b in [q[:2] for q in open_.values()] if "wrap" not in porch(h) else edges(h):
         w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
         foot = min(h.ground(*h.xy(*q)) for q in (a, b)) - 0.1
         high = top - foot
@@ -324,5 +354,7 @@ def build(m, p):
         if detail and b["id"] in MADE:
             MADE[b["id"]](h)
         if h.doorway:
+            if "steps" in (known.get("porches") or [{}])[0]:
+                h.doorway = [*h.doorway[:2], way_in(h)]
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts
