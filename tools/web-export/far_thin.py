@@ -10,6 +10,7 @@ enough), so build_web.sh runs it after every landcover run and on the published 
 Rows are float32 [x, y, z, crown radius, height] in three.js axes; trees.js draws a crown of radius r centred
 h - 1.1 r over its ground point, 2.3 r tall, so a crown never grows past MAX_R_OF_H times the height.
 """
+
 import math
 import struct
 import sys

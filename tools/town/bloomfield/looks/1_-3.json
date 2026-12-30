@@ -6,9 +6,7 @@
   ],
   "unverified": [
    "door",
-   "roof",
-   "base",
-   "dormers"
+   "roof"
   ],
   "front": "s",
   "year": 1895,
@@ -374,12 +372,12 @@
  "1238417718": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph 40"
+   "Bloomfield Green nomination 1977, photograph 40",
+   "https://www.mapillary.com/app/?pKey=916263765888049",
+   "https://www.mapillary.com/app/?pKey=221820786070942"
   ],
   "unverified": [
    "door",
-   "trim",
-   "wall",
    "porches"
   ],
   "front": "sw",
@@ -603,21 +601,21 @@
   ],
   "wall": [
    "siding",
-   "#eeebe1"
+   "#8fa897"
   ],
   "walls": {
    "2+": [
     "shingles",
-    "#bfb7a3"
+    "#889f8f"
    ],
    "gable": [
     "shingles",
-    "#bfb7a3"
+    "#889f8f"
    ]
   },
-  "trim": "#e9e4d6",
+  "trim": "#eceee8",
   "door": "#4a3428",
-  "roof": "#63625f",
+  "roof": "#67696c",
   "base": [
    "brick",
    "#86503f"
@@ -633,7 +631,6 @@
    "trim",
    "porches",
    "windows",
-   "wall",
    "base"
   ],
   "front": "sw",
@@ -826,7 +823,6 @@
   "unverified": [
    "door",
    "trim",
-   "wall",
    "base"
   ],
   "front": "sw",
@@ -1205,11 +1201,11 @@
  "1289132290": {
   "src": [
    "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph 41"
+   "Bloomfield Green nomination 1977, photograph 41",
+   "https://www.mapillary.com/app/?pKey=224828565705214"
   ],
   "unverified": [
    "door",
-   "trim",
    "base"
   ],
   "house": true,
@@ -1421,15 +1417,16 @@
   "eaves": "brackets",
   "wall": [
    "siding",
-   "#ebe8df"
+   "#e3dcc6"
   ],
-  "trim": "#f3f0e8",
+  "trim": "#57483e",
   "door": "#4b3a2f",
-  "roof": "#7a675b",
+  "roof": "#6a5a52",
   "base": [
    "brick",
    "#83503f"
-  ]
+  ],
+  "frame": "#57483e"
  },
  "1238387537": {
   "unverified": [
@@ -1589,7 +1586,8 @@
    "wall",
    "trim",
    "door",
-   "chimneys"
+   "chimneys",
+   "panes"
   ],
   "front": "e",
   "year": 1845,
@@ -1729,7 +1727,9 @@
    "wall",
    "trim",
    "door",
-   "windows"
+   "windows",
+   "panes",
+   "chimneys"
   ],
   "front": "e",
   "year": 1873,
@@ -1844,7 +1844,8 @@
    "trim",
    "door",
    "windows",
-   "porches"
+   "porches",
+   "panes"
   ],
   "front": "e",
   "year": 1905,
@@ -2381,7 +2382,9 @@
    "trim",
    "door",
    "windows",
-   "porches"
+   "porches",
+   "panes",
+   "chimneys"
   ],
   "front": "e",
   "year": 1905,
@@ -2534,7 +2537,8 @@
    "door",
    "windows",
    "porches",
-   "chimneys"
+   "chimneys",
+   "panes"
   ],
   "front": "e",
   "year": 1908,
@@ -2678,7 +2682,9 @@
    "trim",
    "door",
    "windows",
-   "porches"
+   "porches",
+   "panes",
+   "chimneys"
   ],
   "front": "e",
   "year": 1925,
@@ -2833,7 +2839,9 @@
    "wall",
    "trim",
    "door",
-   "windows"
+   "windows",
+   "porches",
+   "chimneys"
   ],
   "front": "e",
   "year": 1976,
@@ -2950,7 +2958,8 @@
    "trim",
    "door",
    "roof",
-   "porches"
+   "porches",
+   "chimneys"
   ],
   "front": "w",
   "year": 1830,
@@ -3104,7 +3113,9 @@
    "trim",
    "door",
    "windows",
-   "porches"
+   "porches",
+   "panes",
+   "chimneys"
   ],
   "front": "w",
   "year": 1865,
@@ -3239,7 +3250,8 @@
   "unverified": [
    "wall",
    "trim",
-   "door"
+   "door",
+   "chimneys"
   ],
   "front": "w",
   "year": 1865,
@@ -3729,16 +3741,7 @@
   "roof": "#a3a0a2"
  },
  "s175_-400": {
-  "src": [
-   "Bloomfield Green nomination 1977",
-   "Bloomfield Green nomination 1977, photograph 39"
-  ],
-  "unverified": [
-   "windows",
-   "door",
-   "base",
-   "roof"
-  ],
+  "unverified": true,
   "front": "s",
   "year": 1950,
   "storeys": 1,
@@ -5098,15 +5101,7 @@
   "roof": "#2a3038"
  },
  "1202455600": {
-  "src": [
-   "NJDEP survey"
-  ],
-  "unverified": [
-   "trim",
-   "garage",
-   "roof",
-   "windows"
-  ],
+  "unverified": true,
   "front": "n",
   "year": 1950,
   "wall": [

@@ -45,7 +45,8 @@ class Grounds(unittest.TestCase):
                 self.assertTrue(any(abs(a - x) + abs(b - y) < 0.01 for a, b, _ in pos))
 
     def test_walks_are_paved_and_shadows_are_lawn(self):
-        pave, lawn = build.GROUND["pave"], build.GROUND["lawn"]
+        look = build.GROUND | own.GROUND  # the town has a color of its own for walks
+        pave, lawn = look["pave"], look["lawn"]
         for x, y in ((123.41, -150.3), (139.31, -279.7), (131.51, -287.3), (124.2, -289.8)):
             self.assertEqual(self.kind(x, y), pave, f"{x}, {y}")
         for x, y in ((130.1, -200.3), (143.1, -288.1), (136.2, -278.3)):
@@ -61,7 +62,6 @@ class Grounds(unittest.TestCase):
         for x, y in drives + lawns:
             want = "asphalt" if (x, y) in drives else "grass"
             self.assertEqual(self.kind(x, y)[0], want, f"{x}, {y}")
-
 
     def test_the_curb_is_whole_where_a_crossings_paint_touches_it(self):
         """A sliver between the paint and the curb, too thin for the net, once left a hole."""
@@ -89,6 +89,18 @@ class Grounds(unittest.TestCase):
             if key[0] == build.GROUND["kerb"]:
                 long += sum(abs(pos[i + 2][0] - pos[i][0]) for i in range(0, len(pos), 4))
         self.assertAlmostEqual(long, 60.0, 1)
+
+    def test_doors_and_porches_of_houses_by_hand_are_known(self):
+        """What stands round a house (props.py) looks for its door and porch, whoever drew it."""
+        m, p = mesh.Mesh(), type("P", (), {"homes": [], "fronts": []})()
+        way = [(0, 0), (5, 0), (2, 0)]
+        a = type("H", (), {"row": {"id": "a"}, "doorway": way, "fronts": [[1]]})
+        b = type("H", (), {"row": {"id": "b"}, "doorway": None, "fronts": []})
+        m.houses += [a, b]
+        build.enter(p, m.houses)
+        build.enter(p, m.houses)  # a second time adds nothing
+        self.assertEqual(p.homes, [("a", *way)])
+        self.assertEqual(p.fronts, [[1]])
 
 
 if __name__ == "__main__":

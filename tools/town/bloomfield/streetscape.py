@@ -1,16 +1,21 @@
 """Bloomfield's streets: which are for shopping, where cars stand and wires hang, the lamps of the
 green, and in which order tools/town/props.py puts everything there. The kinds of lamp, bin and
-tree are from photographs (tools/kit/CREDITS.md names the sources); UNVERIFIED is where each stands.
+tree, and the spots named below, are from photographs (tools/kit/CREDITS.md names the sources);
+UNVERIFIED is where each of the others stands.
 """
 
+import json
 import math
 import sys
+from pathlib import Path
 
 import furniture
 import mesh
 import props
+import streetpark
 import towngreen
 from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
 
 # the shopping streets: Broad Street to the green, Bloomfield Avenue, Washington Street, Glenwood
 # Avenue and Franklin Street's new blocks
@@ -44,8 +49,43 @@ BUSY = {
     "Park Place": 0.5,
 }
 LIT = ("John F. Kennedy",)  # lamps of their own, no poles
-BLACK = ("Bloomfield Avenue", "Glenwood Avenue")  # the signals there, by Street View of 2026
+# From photographs taken in the streets in 2018 and 2019 (tools/kit/CREDITS.md), places within 5 m:
+# the heads and the masts of the signals, [(x, y, reach, kind)], the first that fits
+SIGNALS = [
+    (-18, -353, 60, "signal_mast_black"),  # the six corners
+    (-165, -515, 30, "signal_mast_black"),
+    (350, -480, 40, "signal_mast_black"),
+    (0, -110, 30, "signal_mast_grey"),  # Liberty Street
+    (210, -495, 30, "signal_mast_grey"),  # Montgomery Street
+]
+GOOSE = ["lamp_goose", "lamp_goose_banner", "lamp_goose_banner", "lamp_goose_basket"]
+COBRA = ["lamp_cobra_banner", "lamp_cobra_banner", "lamp_cobra"]
+POLES = {  # the side of a street with the wooden poles, as the way from the street to them
+    "Franklin Street": (-0.8, -0.6),
+    "Belleville Avenue": (0, -1),
+    "Park Street": (0, -1),
+    "State Street": (-1, 0),
+}
+KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
+    ("hydrant", (-10, -375), 0.65, 0),
+    ("hydrant_cream", (22, 60), 0.65, 0),
+    ("hydrant_cream", (35, 235), 0.65, 0),
+    ("hydrant", (88, -300), 0.65, 0),
+    ("hydrant", (-160, 125), 0.65, 0),
+    ("hydrant", (-38, 386), 0.65, 0),
+    ("planter_town", (10, -415), 0.95, 0),
+    ("flowerpot", (-305, 185), 0.95, 0),
+]
+SHELTERS = [(20, -35), (160, -455), (85, -555)]
+OWN_SHELTERS = [streetpark.SHELTER]  # stops whose shelter is drawn by hand
+PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
+# crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
+TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
+
+
+STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
+AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
 
 
 def parking(street, _q):
@@ -59,9 +99,107 @@ def hydrant(street):
     return "hydrant_cream" if street == "Broad Street" else "hydrant"
 
 
+def lamp(name, q, out):
+    """(kinds, metres between them) of a street's lamps on the side `out`, or None."""
+    if name == "Bloomfield Avenue":  # dark posts with bell shades toward Glen Ridge
+        return (["lamp_goose"], 30) if q[1] > 130 else (COBRA, 34)
+    if name == "Municipal Plaza":
+        return COBRA, 34
+    if name == "Farrand Street":
+        return ["lamp_cobra"], 36
+    if name == "Lackawanna Place":
+        return (GOOSE[:3], 20) if out[0] > 0.3 else None
+    if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
+        return (["lamp_cobra"], 45) if out[0] > 0.3 else None
+    if name == "Franklin Street":
+        return (GOOSE[:3], 20) if q[1] > -235 and out[1] < 0 and CENTER.contains(Point(q)) else None
+    return (GOOSE, 20) if CENTER.contains(Point(q)) else None
+
+
+def crossings(p, d):
+    """The crossings that are two white lines, with the stop line of the lane that comes to them, in
+    place of the bars that the plan gives every crossing."""
+    avenue = unary_union([LineString(s) for s in AVENUE])
+    bars = [Polygon(r[0]) for r in p.d["white"]]
+    groups = []
+    for bar in bars:
+        if not 1.3 < bar.area < 1.6:
+            continue
+        c, u = bar.centroid.coords[0], props.thin(bar)
+        for g in groups:
+            if any(math.dist(c, k) < 1.45 and abs(u[0] * v[0] + u[1] * v[1]) > 0.97 for k, v in g):
+                g.append((c, u))
+                break
+        else:
+            groups.append([(c, u)])
+    away, lines = [], []
+    lights = [Point(q) for q in p.d["signals"]]
+    for g in groups:
+        (x, y), u = g[0]
+        at = [(c[0] - x) * u[0] + (c[1] - y) * u[1] for c, _ in g]
+        mid = Point(sum(c[0] for c, _ in g) / len(g), sum(c[1] for c, _ in g) / len(g))
+        if len(g) < 5 or (
+            avenue.distance(mid) > 20
+            and not any(math.dist((mid.x, mid.y), k[:2]) < k[2] for k in TWO_LINES)
+        ):
+            continue
+
+        def flat(s0, s1, v0, v1, x=x, y=y, u=u):
+            return Polygon(
+                [
+                    (x + u[0] * s - u[1] * v, y + u[1] * s + u[0] * v)
+                    for s, v in ((s0, v0), (s1, v0), (s1, v1), (s0, v1))
+                ]
+            )
+
+        a, b = min(at) - 1.6, max(at) + 1.6
+        away.append(flat(a, b, -1.7, 1.7))
+        lines += [flat(a, b, v - 0.15, v + 0.15) for v in (-1.4, 1.4)]
+        light = min(lights, key=mid.distance)
+        if light.distance(mid) < 25:
+            out = lambda k: light.distance(Point(mid.x - u[1] * k, mid.y + u[0] * k))  # noqa: B023,E731
+            way, half = (1 if out(9) > out(-9) else -1), (a + b) / 2
+            # they drive on the right: on the +v side that is where u points away from
+            ends = (a, half - 0.3) if way > 0 else (half + 0.3, b)
+            lines.append(flat(*ends, *sorted((way * 2.7, way * 3.1))))
+    asphalt = d["road"] | d["white"] | d["yellow"]
+    d["white"] = d["white"].difference(unary_union(away))
+    lines += lanes(d, unary_union([q.buffer(2.5) for q in away]), asphalt)
+    d["white"] = d["white"].union(unary_union(lines).intersection(asphalt))
+    return d
+
+
+def lanes(d, away, asphalt):
+    """The dashes between the two lanes each way of the avenue where the plan has one lane each way:
+    3 m long and 12 m apart, not on crossings nor inside junctions."""
+    out, core = [], asphalt.buffer(-5.9)  # where the roadway is wide enough
+    other = [
+        LineString(s["line"]).buffer(5)
+        for s in STREETS
+        if s["name"] and s["name"] != "Bloomfield Avenue"
+    ]
+    away = unary_union([away, *other])
+    for row in AVENUE:
+        line = LineString(row)
+        if min(q[1] for q in row) > 0:
+            continue  # the plan has its lanes
+        for k in range(int(line.length // 12)):
+            a, b = line.interpolate(12 * k + 3), line.interpolate(12 * k + 6)
+            u = ((b.x - a.x) / 3, (b.y - a.y) / 3)
+            for v in (-3.4, 3.4):
+                dash = LineString([(q.x - u[1] * v, q.y + u[0] * v) for q in (a, b)]).buffer(
+                    0.06, cap_style="flat"
+                )
+                if core.contains(a) and not dash.intersects(away):
+                    out.append(dash)
+    return out
+
+
 def wired(name, q):
     """Whether a street has poles and wires: none round the green, whose photographs show none."""
-    if name.startswith("John F. Kennedy"):
+    if name.startswith(("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka")):
+        return False
+    if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
         return False
     return not (-30 < q[0] < 100 and -125 < q[1] < 300)
 
@@ -92,18 +230,29 @@ def green(x):
 def build(m, p, streets):
     x = p.props
     x.also(p.fronts)
+    for spot in streetpark.spots():
+        x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
-        near = [
-            r["name"] for r in streets["streets"] if LineString(r["line"]).distance(Point(to)) < 12
-        ]
-        kind = "signal_mast_black" if any(n.startswith(BLACK) for n in near) else "signal_mast"
+        kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     for name, rule in (
         ("green", lambda: green(x)),
+        ("park at State Street", lambda: streetpark.plant(p)),
         ("bus stops", s.stops),
         ("corner signs", s.corner_signs),
+        ("known spots", lambda: s.known(KNOWN)),
+        ("paddles", lambda: s.middle(PADDLES)),
+        (
+            "cemetery fence",
+            lambda: s.border(
+                "Belleville Avenue",
+                (-250, 440, -120, 540),
+                (0, 1),
+                [("fence_iron", 2.4, 0.3), ("hedge", 2.0, 1.1)],
+            ),
+        ),
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),

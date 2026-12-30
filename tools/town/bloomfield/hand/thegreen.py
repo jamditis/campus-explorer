@@ -28,6 +28,7 @@ MATS = {
     "ink": looks.paint("#2a2c2e", "metal"),
     "grille": looks.paint("#b9bcbb", "metal"),
     "yard": looks.material("siding", "#cfc6b4"),
+    "handle": looks.paint("#b9bcbe", "metal"),
     "glass": GLASS,
 }
 ROOF = ("plaster", "roof_c4c4c0", "#c4c4c0")
@@ -37,11 +38,15 @@ def spot(s, d):
     return (START[0] + SOUTH[0] * s - SOUTH[1] * d, START[1] + SOUTH[1] * s + SOUTH[0] * d)
 
 
-def shops(w, a, b, wall, panes, z0=-0.8):
-    """The shop floor from a to b: black windows with bars, in brick or pale stone."""
+def shops(w, a, b, wall, panes, doors=(), z0=-0.8):
+    """The shop floor from a to b: black windows with bars, in brick or pale stone; `doors`: the
+    panes that hold a door (which ones is UNVERIFIED)."""
     w.flat(a, b, z0, 5.35, wall)
     for p, q in panes:
         w.win(p, q, 0.35, 3.75, max(2, round((q - p) / 0.9)), (0.28, 0.72), frame="black")
+    for k in doors:
+        p, q = panes[k]
+        w.enter((p + q) / 2, w.ground, min(1.9, q - p - 0.3) if q - p > 2 else 1.05)
 
 
 def stack(w, s, wide, cols, top="wall"):
@@ -66,7 +71,11 @@ def brick(w, a, b, widths, shop=True):
     w.slab(a, b, 5.3, 5.65, 0.1, "band")
     if shop and n:
         step = (b - a) / n
-        shops(w, a, b, "red", [(a + step * k + 0.45, a + step * (k + 1) - 0.45) for k in range(n)])
+        shops(w, a, b, "red", [(a + step * k + 0.45, a + step * (k + 1) - 0.45) for k in range(n)],
+              [n // 2])  # fmt: skip
+        for k in range(n + 1):  # long black lamps on the piers
+            s = min(max(a + step * k, a + 0.2), b - 0.2)
+            w.slab(s - 0.06, s + 0.06, 2.3, 3.9, 0.14, "black")
 
 
 def bay(m, w, a, b, deep=0.4):
@@ -91,7 +100,7 @@ def bay(m, w, a, b, deep=0.4):
                 for i in range(9):
                     t = p + 0.03 + (q - p - 0.06) * i / 8
                     f.flat(t - 0.025, t + 0.025, z + 0.25, z + 1.15, "black", 0.11)
-    shops(f, 0, n, "stone", [(0.7, n / 2 - 0.4), (n / 2 + 0.4, n - 0.7)])
+    shops(f, 0, n, "stone", [(0.7, n / 2 - 0.4), (n / 2 + 0.4, n - 0.7)], [1])
     f.slab(0.4, n - 0.4, 3.95, 4.25, 1.2, "black")
     for s in (0, n):  # the returns
         r = Face(m, f.at(s, 0, -deep)[:2], f.at(s, 0)[:2], LOW, MATS)
@@ -127,8 +136,13 @@ def named(w, a, b):
                 f.flat(s - 1.2, s + 1.2, z + 0.3, z + 0.95, "white", 0.02)
                 f.flat(s - 0.42, s + 0.42, z + 0.42, z + 0.72, "grille", 0.035)
             f.win(s - 1.2, s + 1.2, z + 0.95, z + (3.0 if k == 3 else 2.7), 3, 0.45)
-    shops(f, 0, n, "stone", [(0.7, 2.8), (3.5, n - 0.8)])
+    shops(f, 0, n, "stone", [(0.7, 2.8), (3.5, n - 0.8)], [1])
     f.slab(2.9, n - 0.2, 3.95, 4.2, 1.9, "black")
+    for s in (3.2, n - 0.5):  # the rods that hold the canopy
+        rod = [f.at(s, 4.2, 1.7), f.at(s + 0.05, 4.2, 1.7), f.at(s + 0.05, 6.3, 0.1),
+               f.at(s, 6.3, 0.1)]  # fmt: skip
+        f.m.poly(rod, MATS["black"])
+        f.m.poly(rod[::-1], MATS["black"])
     letters.write(f, "THE GREEN", 0.5, (2.9 + n - 0.2) / 2, 4.25, "ink", 1.8)
 
 
@@ -149,7 +163,7 @@ def corner(w, a, b):
         else:
             w.flat(s - 1.25, s + 1.25, z + (0.3 if k else 0.0), z + 0.95, "white", 0.02)
             w.win(s - 1.25, s + 1.25, z + 0.95, z + 2.7, 3, 0.45)
-    shops(w, a, b, "stone", [(a + 1.0, b - 1.0)])
+    shops(w, a, b, "stone", [(a + 1.0, b - 1.0)], [0])
     w.slab(a + 0.4, b - 0.4, 3.95, 4.2, 1.2, "black")
     for k in range(5):  # brackets under the roof
         t = a + 0.5 + (b - a - 1.0) * k / 4
@@ -192,7 +206,7 @@ def north(m):
         brick(w, 6.8, 13.0, [1.6, 2.4])
         bay(m, w, 13.0, 21.6)
         brick(w, 21.6, 35.0, [1.9, 2.4, 1.6, 2.4], False)
-        shops(w, 21.6, 35.0, "red", [(28.8, 31.4), (32.2, 34.6)])
+        shops(w, 21.6, 35.0, "red", [(28.8, 31.4), (32.2, 34.6)], [1])
         w.flat(22.4, 27.8, -0.8, 4.3, "dark", 0.03)  # the drive to the yard
         bay(m, w, 35.0, 43.8)
         brick(w, 43.8, 57.0, [1.9, 2.4, 1.6, 2.4])
@@ -221,6 +235,7 @@ def footprint():
 
 
 def build(m, p):
+    Face.ground = staticmethod(p.z)
     flank = lambda w: w.flat(0, w.len, -0.8, TOP, "wall")  # noqa: E731
     draws = [broad(m), flank, recess, False, False, False, *[False] * 12]
     ring = list(zip(RING, draws, strict=True))

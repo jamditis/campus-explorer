@@ -1,0 +1,244 @@
+"""Houses that the plan holds in one outline, at Belleville Avenue and State Street and in Hickory
+Street: each is here a house of its own with its own roof, colours, door and porch. How many there
+are, their places, which way they are turned, the forms and heights of their roofs come from the
+2023 scan, the roofs' colours from the aerial of 2020. UNVERIFIED: walls, trims, windows, doors,
+porches, dormer windows: what is usual for such houses of 1908 to 1924 in these streets.
+
+Every house has its own frame: `at` a corner of its roof, `turn` the way of its x (houses.py)."""
+
+import houses
+import looks
+from shapely.affinity import affine_transform
+from shapely.geometry import Point, box
+from shapely.ops import unary_union
+
+KNOWN = {"roof", "parts", "front"}  # what the aerial and the scan give
+
+
+def door(at, light=0.5):
+    return [at, "door", {"light": light}]
+
+
+def rows(low, up, attic=None, side=3, **more):
+    """The windows of a house: its front, few at the sides, plain ones behind."""
+    front = {"1": low, "2": up} | ({"attic": attic} if attic is not None else {})
+    flank = {"1": side, "2": side}
+    return {"front": front, "left": flank, "right": flank, "back": {"1": 2, "2": 2}} | more
+
+
+def lamp(roof="gable", wide=2.6, windows=2, high=1.5, **more):
+    return {"side": "front", "at": 0.5, "wide": wide, "high": high, "back": 1.0, "roof": roof,
+            "windows": windows} | more  # fmt: skip
+
+
+def porch(kind="open", **more):
+    return [{"kind": kind, "deep": 2.4, "roof": "hip", "posts": "round"} | more]
+
+
+BARE = {"1": [], "attic": []}
+
+
+def garage(front):
+    return {"windows": {"front": {"1": front, "attic": []}, "left": BARE, "right": BARE,
+                        "back": BARE},
+            "porches": [{"kind": "none"}], "dormers": []}  # fmt: skip
+
+
+def square(back, **more):
+    """A foursquare under a steep hipped roof with a dormer to the street."""
+    return {"front": "sw", "parts": [[0, 8.9, 0, 10.6, "hip", 7.0, 0.78], back], "storeys": 2,
+            "dormers": [lamp()], "chimneys": [[4.9, 5.2, 11.6]], "trim": "#f0ede3",
+            "base": ["fieldstone", "#8d877c"], "porches": porch(wide=8.4),
+            "windows": rows([door(0.22), [0.68, "pair"]],
+                            [[0.24, "sash"], [0.74, "pair"]])} | more  # fmt: skip
+
+
+HOUSES = {
+    "s-69_444": [
+        square([0.3, 7.3, -4.1, 0, "shed_n", 3.8, 0.17], at=[-64.95, 447.41],
+               turn=[-0.89129, 0.45342], wall=["siding", "#e3dfd2"],
+               walls={"2+": ["shingles", "#c9c2ae"]}, roof="#9aa09a", door="#5a2a26"),
+        square([2.3, 6.3, -4.6, 0, "shed_n", 3.2, 0.12], at=[-55.51, 442.56],
+               turn=[-0.89521, 0.44562], wall=["siding", "#bcc6c5"], roof="#7b807d",
+               door="#33404a", porches=porch("enclosed", wide=8.4, wall=["siding", "#d9dcd8"]),
+               windows=rows([door(0.78), [0.32, "pair"]], [[0.26, "pair"], [0.76, "sash"]])),
+        square([2, 8.5, -1.7, 0, "flat", 3.6, 0], at=[-45.9, 437.55],
+               turn=[-0.89521, 0.44562], wall=["siding", "#d9cda3"],
+               walls={"2+": ["shingles", "#b9ad88"]}, roof="#6b706e", door="#3b2d24",
+               windows=rows([door(0.17), door(0.31), [0.72, "pair"]],
+                            [[0.24, "sash"], [0.74, "pair"]])),
+        # a long plain building under a low hipped roof, which the plan's outline leaves out
+        {"at": [-71.9, 456.69], "turn": [-0.88324, 0.46891], "front": "sw", "storeys": 2,
+         "parts": [[0, 11.8, 0, 18, "hip", 6.5, 0.38]], "chimneys": [], "dormers": [],
+         "wall": ["brick", "#97604b"], "trim": "#e6e2d6", "door": "#4a2f26", "roof": "#59615f",
+         "heads": "stone", "porches": [{"kind": "stoop", "at": 0.5, "wide": 2.4, "deep": 1.4,
+                                       "hood": True}],
+         "windows": rows([[0.2, "pair"], door(0.5), [0.8, "pair"]],
+                         [[0.2, "pair"], [0.5, "sash"], [0.8, "pair"]], side=5)},
+    ],
+    "s-66_394": [
+        {"at": [-63.39, 402.58], "turn": [-0.40774, -0.9131], "front": "ne", "storeys": 2,
+         "parts": [[0, 13.1, 0, 9.2, "hip", 6.4, 0.75]], "chimneys": [[8.3, 4.6, 11.2]],
+         "wall": ["siding", "#d5dadb"], "roof": "#76828c", "door": "#5a2a26", "trim": "#f2f0e8",
+         "dormers": [lamp(), lamp(side="left", at=0.48, wide=3.2, high=1.7),
+                     lamp(side="right", at=0.52, wide=3.2, high=1.7)],
+         "windows": rows([door(0.22), [0.7, "pair"]], [[0.24, "sash"], [0.74, "pair"]], side=4),
+         "porches": porch(wide=8.4, deep=2.1)},
+        garage([[0.18, "garage"], [0.5, "garage"], [0.82, "garage"]]) | {
+         "at": [-69.61, 389.01], "turn": [-0.23452, -0.97211], "front": "e",
+         "parts": [[0, 8.9, 0, 7.3, "ridge_x", 2.45, 0.42]], "roof": "#8b918c",
+         "wall": ["siding", "#c9cdca"]},
+        # three low storeys behind a porch of two
+        {"at": [-71.7, 405.67], "turn": [-0.3837, -0.92346], "front": "ne", "storeys": 3,
+         "parts": [[0, 14.6, 0, 7.1, "ridge_y", 8.3, 0.31]], "chimneys": [[10.5, 1.2, 11.4]],
+         "wall": ["siding", "#b9ad93"], "roof": "#6d7a79", "door": "#e4e0d4", "trim": "#ece8dc",
+         "dormers": [], "porches": porch("two", wide=6.6, deep=2.0, height=6.3, roof="shed",
+                                         posts="square"),
+         "windows": {"front": {"1": [door(0.17), door(0.34), [0.72, "pair"]],
+                               "2": [door(0.24), [0.72, "pair"]], "3": 2},
+                     "left": 4, "right": 4, "back": 2}},
+    ],
+    "s-107_417": [
+        {"at": [-106.66, 415.56], "turn": [0.89833, -0.43931], "front": "n",
+         "parts": [[0, 8.3, 0, 7.6, "ridge_x", 5.8, 0.56], [0, 6, -2.2, 0, "flat", 3.4, 0]],
+         "wall": ["shingles", "#a08d70"], "roof": "#8f8577", "door": "#2f4236", "dormers": [],
+         "trim": "#efe9da", "eaves": "rafters", "panes": [3, 1, 1, 1], "chimneys": [[4, 3.4, 8.9]],
+         "windows": rows([[0.19, "pair"], door(0.48), [0.81, "pair"]],
+                         [[0.19, "sash"], [0.5, "small"], [0.81, "sash"]], side=2),
+         "porches": porch(at=0.45, wide=5.2, deep=1.9, roof="gable", posts="box")},
+        {"at": [-116.42, 412.39], "turn": [0.97413, -0.22597], "front": "n",
+         "parts": [[0, 7.9, 0, 10.5, "ridge_x", 6.35, 0.53], [4, 7.9, -1.4, 0, "flat", 3.4, 0]],
+         "wall": ["siding", "#e4e0d2"], "roof": "#93806d", "door": "#5e2a26", "trim": "#f1eee4",
+         "returns": True, "dormers": [], "chimneys": [[3.8, 5.6, 10.1]],
+         "windows": rows([door(0.24), [0.68, "triple"]], [[0.26, "sash"], [0.74, "sash"]]),
+         "porches": porch(wide=7.3, roof="shed", posts="square")},
+    ],
+    "s-129_426": [
+        {"at": [-114.95, 425.4], "turn": [-0.95186, 0.30652], "front": "n",
+         "parts": [[0, 8.1, 0, 10.8, "ridge_x", 6.05, 0.49]], "wall": ["siding", "#cfc6ac"],
+         "roof": "#787d7c", "door": "#3b2d24", "trim": "#f0ece0", "eaves": "rafters",
+         "dormers": [], "chimneys": [[4.2, 5.2, 9.7]],
+         "windows": rows([door(0.25), [0.7, "triple"]], [[0.25, "pair"], [0.75, "pair"]]),
+         "porches": porch(wide=7.6, roof="shed", posts="pier", rail="wall")},
+        {"at": [-122.95, 429.6], "turn": [-0.95956, 0.2815], "front": "n",
+         "parts": [[0, 7.1, 0, 10.9, "ridge_x", 6.4, 0.42], [2.7, 6.7, 10.9, 14.6, "flat", 3.5, 0]],
+         "wall": ["siding", "#e8e6de"], "roof": "#a3aaa5", "door": "#33404a", "trim": "#f3f1ea",
+         "dormers": [], "chimneys": [[5.6, 9.6, 10.0]],
+         "windows": rows([door(0.24), [0.68, "pair"]], [[0.27, "sash"], [0.73, "sash"]]),
+         "porches": porch("enclosed", wide=6.4, deep=1.7, roof="shed",
+                          wall=["siding", "#e8e6de"])},
+        # a bungalow: its roof comes down to the first floor, a gable stands over the porch
+        {"at": [-130.37, 431.84], "turn": [-0.94915, 0.31481], "front": "n", "year": 1920,
+         "parts": [[0, 9.8, 0, 14.4, "ridge_x", 4.2, 0.53]], "wall": ["stucco", "#cdbfa2"],
+         "roof": "#74767a", "door": "#4a2f26", "trim": "#e9e2d0", "eaves": "rafters",
+         "dormers": [], "panes": [3, 1, 1, 1], "chimneys": [[7.6, 5.4, 8.8]],
+         "windows": rows([[0.2, "pair"], door(0.45), [0.74, "triple"]], [], side=4)
+         | {k: {"1": 4, "attic": [[0.5, "pair"]]} for k in ("left", "right")},
+         "porches": porch(at=0.48, wide=7.0, deep=3.0, height=3.7, roof="gable", posts="pier",
+                          rail="wall")},
+    ],
+    "s-14_458": [
+        {"at": [-7.55, 462.75], "turn": [0.19611, 0.98058], "front": "w", "storeys": 2,
+         "parts": [[0, 8.4, 0, 11, "ridge_x", 6.35, 0.78], [3, 8, -1.4, 0, "flat", 3.6, 0]],
+         "wall": ["shingles", "#8a7c68"], "roof": "#7c7672", "door": "#e4e0d4",
+         "trim": "#ece7da", "eaves": "rafters", "panes": [3, 1, 1, 1],
+         "dormers": [lamp("shed", 3.6, 3, 1.7)], "chimneys": [[4.6, 5, 12]],
+         "windows": rows([door(0.24), [0.68, "triple"]], [[0.24, "pair"], [0.76, "pair"]]),
+         "porches": porch(wide=7.8, roof="shed", posts="square", rail="wall")},
+        {"at": [-9.74, 452.61], "turn": [0.21319, 0.97701], "front": "w", "storeys": 2,
+         "parts": [[0, 8.4, 0, 10.4, "ridge_x", 6.45, 0.8], [0.3, 8, -2.6, 0, "flat", 3.7, 0]],
+         "wall": ["siding", "#dedbd0"], "roof": "#a2aaa4", "door": "#5a2a26",
+         "trim": "#f1eee6", "dormers": [lamp("shed", 4.2, 3, 1.8)], "chimneys": [[4.8, 2.6, 11.2]],
+         "windows": rows([door(0.26), [0.68, "pair"]], [[0.27, "sash"], [0.73, "sash"]]),
+         "porches": porch("enclosed", wide=7.8, roof="shed", wall=["siding", "#dedbd0"])},
+        {"at": [-12.22, 443.44], "turn": [0.20466, 0.97883], "front": "w", "storeys": 2,
+         "parts": [[0, 8, 0, 9.7, "ridge_x", 5.6, 0.45], [0.2, 5.8, -2.6, 0, "flat", 3.8, 0]],
+         "wall": ["siding", "#c9bda0"], "roof": "#8e8072", "door": "#2f4236",
+         "trim": "#efeadc", "dormers": [], "chimneys": [[4.4, 4.6, 9.3]],
+         "windows": rows([door(0.74), [0.32, "pair"]], [[0.26, "sash"], [0.74, "sash"]]),
+         "porches": porch(at=0.62, wide=5.8, deep=2.1, roof="shed", posts="square")},
+    ],
+    "s-51_476": [
+        {"at": [-44.16, 474.05], "turn": [0.24433, 0.96969], "front": "e", "storeys": 2,
+         "parts": [[0, 10, 0, 8.4, "mansard", 6.2, 2.7], [-4.4, 0, 0, 8, "flat", 3.7, 0],
+                   [4.4, 9.2, 8.4, 11.8, "flat", 3.7, 0]],
+         "wall": ["siding", "#c6cbc6"], "roof": "#a9b0aa", "door": "#33404a", "trim": "#f1efe7",
+         "dormers": [lamp(at=a, wide=1.7, windows=1, back=0.1, high=1.5) for a in (0.47, 0.81)],
+         "chimneys": [[0.8, 4, 10.6]],
+         "windows": rows([[0.14, "pair"], [0.42, "sash"], door(0.64), [0.85, "pair"]],
+                         [[0.42, "sash"], [0.64, "sash"], [0.86, "sash"]], side=2),
+         "porches": porch(at=0.64, wide=5.2, deep=1.6, posts="square")},
+        garage([[0.27, "garage"], [0.73, "garage"]]) | {
+         "at": [-53.14, 467.78], "turn": [0.25278, 0.96752], "front": "e",
+         "parts": [[0, 6.4, 0, 8.7, "ridge_y", 2.55, 0.4]], "roof": "#a3a7a2",
+         "wall": ["siding", "#d3d4cd"]},
+        garage([[0.5, "garage"]]) | {
+         "at": [-57.75, 464.62], "turn": [0.15889, 0.98729], "front": "e",
+         "parts": [[0, 4.4, 0, 6.2, "ridge_y", 2.25, 0.42]], "roof": "#767d7a",
+         "wall": ["siding", "#dedbd0"]},
+    ],
+    "s529_-178": [
+        {"at": [529.56, -203.88], "turn": [-0.13121, 0.99135], "front": "w",
+         "parts": [[0, 11.3, 0, 7.8, "ridge_x", 4.35, 0.47]], "wall": ["siding", "#d9d2bf"],
+         "roof": "#937c69", "door": "#5a2a26", "trim": "#efece2", "dormers": [], "chimneys": [],
+         "windows": rows([door(0.35), [0.75, "pair"]], [], side=2),
+         "porches": porch("enclosed", wide=6.5, deep=2.5, roof="shed",
+                          wall=["siding", "#d9d2bf"])},
+        {"at": [538.41, -189.76], "turn": [-0.10521, 0.99445], "front": "w", "storeys": 2,
+         "parts": [[0, 9.4, 0, 21.1, "flat", 7.5, 0]], "wall": ["brick", "#9a6a55"],
+         "roof": "#596267", "trim": "#d8d2c4", "frame": "#3a3d40", "door": "#4c5154",
+         "porches": [{"kind": "none"}], "dormers": [], "chimneys": [],
+         "shops": [{"from": 0.04, "to": 0.72, "doors": [0.5], "head": 2.7, "sill": 0.6,
+                    "sign": {"color": "#4b565c", "high": 0.6}}],
+         "windows": {"front": {"1": [[0.86, "door"]], "2": [[0.18, "pair"], [0.5, "pair"],
+                                                           [0.82, "pair"]]},
+                     "left": {"1": [], "2": 5}, "right": {"1": [], "2": 5}, "back": 2}},
+        {"at": [537.18, -178.03], "turn": [-0.12255, 0.99246], "front": "w", "storeys": 2,
+         "parts": [[0, 9.5, 0, 22, "flat", 7.7, 0]], "wall": ["stucco", "#cfc8b7"],
+         "roof": "#dcdcd8", "trim": "#dedacd", "frame": "#3a3d40", "door": "#4c5154",
+         "porches": [{"kind": "none"}], "dormers": [], "chimneys": [],
+         "shops": [{"from": 0.3, "to": 0.96, "doors": [0.3], "head": 2.7, "sill": 0.6,
+                    "sign": {"color": "#6b4038", "high": 0.6}}],
+         "windows": {"front": {"1": [[0.15, "door"]], "2": "4 pair"},
+                     "left": {"1": [[0.35, "garage", {"w": 3}]], "2": 5},
+                     "right": {"1": [], "2": 5}, "back": 2}},
+        garage([[0.5, "garage", {"w": 3.2, "h": 2.6}]]) | {
+         "at": [544.65, -166.38], "turn": [-0.11389, 0.99349], "front": "w",
+         "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]], "wall": ["block", "#b9b5a9"],
+         "roof": "#dadad6", "garage": "#b9b6ac"},
+        garage([[0.25, "garage", {"w": 3.2, "h": 2.6}], [0.72, "garage", {"w": 3.2, "h": 2.6}]])
+        | {"at": [542.7, -160.91], "turn": [-0.15711, 0.98758], "front": "w",
+           "parts": [[0, 12.7, 0, 7.8, "flat", 4.25, 0]], "wall": ["block", "#c4c0b4"],
+           "roof": "#dadad6", "garage": "#b9b6ac"},
+    ],
+}  # fmt: skip
+IDS = set(HOUSES)
+
+
+def footprint():
+    """The ground under the walls, which stand in from the eaves: grass between the houses."""
+    out = []
+    for h in (h for row in HOUSES.values() for h in row):
+        (x, y), (c, s) = h["at"], h["turn"]
+        for x0, x1, y0, y1, *_ in h["parts"]:
+            ring = box(x0 + 0.4, y0 + 0.4, x1 - 0.4, y1 - 0.4)
+            out.append(affine_transform(ring, [c, -s, s, c, x, y]))
+    return unary_union(out)
+
+
+def build(m, p):
+    road = p.shape("road")
+    for b in p.d["buildings"]:
+        for h in HOUSES.get(b["id"], ()):
+            says = {k: v for k, v in h.items() if k not in ("at", "turn", "chimneys")}
+            says["unverified"] = [k for k in says if k not in KNOWN]
+            row = {k: b[k] for k in ("id", "low", "use")}
+            row |= {k: h[k] for k in ("at", "turn", "parts", "chimneys") if k in h}
+            row = looks.shaped(row, says, h.get("year", 1912))
+            home = houses.House(m, row, looks.home_mats(row, says), p.z,
+                                lambda x, y: road.distance(Point(x, y)))  # fmt: skip
+            with m.inferred(looks.guessed(row, says).__contains__):
+                home.build(1)
+            if home.doorway:  # the walk to its door, as for the kit's houses
+                p.homes.append((b["id"], *home.doorway))
+            p.fronts += home.fronts

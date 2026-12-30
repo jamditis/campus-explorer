@@ -153,10 +153,10 @@ class Bloomfield(unittest.TestCase):
         if not self.rows:
             self.skipTest("the squares are built without the kit")
 
-    def test_nothing_but_cars_and_covers_stands_in_the_roadway(self):
+    def test_nothing_but_cars_covers_and_paddles_stands_in_the_roadway(self):
         road = self.road.buffer(-0.1)
         props.prepare(road)
-        on = ("car_", "manhole", "hatch_storm")
+        on = ("car_", "manhole", "hatch_storm", "sign_centre")
         bad = [r for r in self.rows if not r[0].startswith(on)
                and road.contains(Point(r[1], r[2]))]  # fmt: skip
         self.assertEqual(bad, [])
@@ -167,6 +167,47 @@ class Bloomfield(unittest.TestCase):
         for _, x, y, t in lamps:
             ray = LineString([(x, y), (x + 3 * math.cos(t), y + 3 * math.sin(t))])
             self.assertTrue(ray.intersects(self.road), (x, y))
+
+
+@unittest.skipUnless(HAS_LIBS and importlib.util.find_spec("matplotlib"), "needs matplotlib too")
+class Crossings(unittest.TestCase):
+    def test_the_avenues_crossings_are_two_lines_with_a_stop_line_and_others_bars(self):
+        sys.path.insert(0, str(ROOT / "tools" / "town" / "bloomfield"))
+        import streetscape
+
+        line = LineString(streetscape.AVENUE[2])  # between Ward Street and the six corners
+        mid, on = line.interpolate(0.35, normalized=True), line.interpolate(0.36, normalized=True)
+        d = math.dist(mid.coords[0], on.coords[0])
+        way = ((on.x - mid.x) / d, (on.y - mid.y) / d)
+        across = (-way[1], way[0])
+
+        def bar(c, k):
+            at = (c[0] + across[0] * k, c[1] + across[1] * k)
+            return [
+                [
+                    [
+                        at[0] + across[0] * a + way[0] * b,
+                        at[1] + across[1] * a + way[1] * b,
+                    ]
+                    for a, b in ((-0.25, -1.45), (0.25, -1.45), (0.25, 1.45), (-0.25, 1.45))
+                ]
+            ]
+
+        far = (300.0, 200.0)
+        here = [bar((mid.x, mid.y), k * 1.1) for k in range(-6, 7)]
+        there = [bar(far, k * 1.1) for k in range(-6, 7)]
+        plan = types.SimpleNamespace(d={"white": here + there, "signals": [
+            [mid.x + way[0] * 8, mid.y + way[1] * 8]]})  # fmt: skip
+        white = props.unary_union([props.Polygon(r[0]) for r in here + there])
+        road = line.buffer(9).union(Point(far).buffer(12)).difference(white)
+        got = streetscape.crossings(
+            plan, {"white": white, "road": road, "yellow": props.Polygon()}
+        )["white"]  # fmt: skip
+        near = got.intersection(mid.buffer(10))
+        parts = sorted(g.area for g in near.geoms if g.length > 8)
+        self.assertEqual(len(parts), 3)
+        self.assertAlmostEqual(parts[1], parts[2], 0)  # both lines go from curb to curb
+        self.assertEqual(len(got.intersection(Point(far).buffer(12)).geoms), 13)
 
 
 if __name__ == "__main__":

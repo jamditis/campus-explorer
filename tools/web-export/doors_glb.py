@@ -30,7 +30,10 @@ def main():
     ap.add_argument("--plan", action="append", default=[], help="BUILDING=PLAN")
     a = ap.parse_args()
     plans = dict(p.split("=", 1) for p in a.plan)
-    ls = [(name, {**d, "plan": d.get("plan") or plans.get(d.get("building"))}) for name, d in leaves(a.glb)]
+    ls = [
+        (name, {**d, "plan": d.get("plan") or plans.get(d.get("building"))})
+        for name, d in leaves(a.glb)
+    ]
     recs = doors_index.records(ls, [])
     if not recs:
         print(f"{a.glb}: no doors")

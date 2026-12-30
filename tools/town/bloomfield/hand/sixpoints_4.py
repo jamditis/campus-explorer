@@ -16,7 +16,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient as shapely_orient
 from shapely.ops import unary_union
 
-IDS = {"s-152_-160", "786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
+IDS = {"786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
        "1238417691", "1238417694", "1238417695", "1238417696", "1238417723", "786595793", "1238417692",  # noqa: E501
        "1238417693", "1206976363"}  # fmt: skip
 TABLE = Path(__file__).parents[1] / "looks" / "-1_-2.json"
@@ -56,7 +56,10 @@ MATS = {
     "stone": looks.paint("#d3cdbd"),
     "shade": looks.paint("#a8a292"),
     "buff": looks.material("brick", "#c9b48c"),
-    "tile": TERRA,
+    "tile": ("rooftile", "roof_3f5f9e", "#3f5f9e"),  # blue on the photographs of 2018
+    "cream": looks.material("stucco", "#d8d2be"),
+    "black": looks.paint("#2e2f31"),
+    "blade": looks.paint("#2c3f7d", "metal"),
     "dark": looks.paint("#93704f"),
     "white": looks.material("brick", "#e6e3da"),
     "line": looks.paint("#cfccc2"),
@@ -226,32 +229,45 @@ def blocks(w, s, way, z0, z1, mat, high=0.36, long=0.62, short=0.38):
         w.slab(a, b, z + 0.012, z + (z1 - z0) / n - 0.012, 0.045, mat)
 
 
-def pent_front(w, z):  # 786595793
+def pent_front(w, z):  # 786595793, after photographs of July 2018
     n = w.len
     bays = [n * k for k in (0.19, 0.5, 0.81)]
-    for s in bays:
-        pent(w, s - 1.65, s + 1.65, z + 6.62, z + 7.2, 0.75)
+    for s in (bays[0], bays[2]):
+        pent(w, s - 1.65, s + 1.65, z + 6.5, z + 7.1, 0.75)
+        cartouche(w, s, z + 8.0, 0.5)
+        cartouche(w, s, z + 3.75, 0.7)
+    pent(w, bays[1] - 1.5, bays[1] + 1.5, z + 8.1, z + 8.7, 0.6)
+    cartouche(w, bays[1], z + 9.35, 0.7)
     for k in (0.012, 0.345, 0.655, 0.988):  # brick piers with stone feet and heads
         s = min(max(n * k, 0.24), n - 0.24)
         w.slab(s - 0.24, s + 0.24, z + 3.95, z + 7.95, 0.12, "buff")
         w.slab(s - 0.3, s + 0.3, z + 3.8, z + 4.1, 0.17, "stone")
         disc(w, s, z + 5.4, 0.16, 0.34, 0.17, "stone", 8, back=0.1)
-    w.slab(0, n, z + 3.7, z + 3.86, 0.1, "stone")
-    w.slab(0, n, z + 7.32, z + 7.46, 0.09, "stone")
-    top = z + 8.0
-    stepped(
-        w,
-        top,
-        [(n * 0.2, n * 0.33, 0.42), (n * 0.33, n * 0.67, 1.05), (n * 0.67, n * 0.8, 0.42)],
-        "buff",
-    )
-    cartouche(w, n / 2, z + 8.35, 1.1)
-    for s in (bays[0], bays[2]):
-        cartouche(w, s, z + 7.78, 0.5)
-    for s in (n * 0.35, n * 0.65):
-        urn(w, s, top + 1.18)
-    for s in (0.35, n - 0.35):
-        urn(w, s, top + 0.1)
+    for a, b in ((0, bays[0] - 0.9), (bays[0] + 0.9, bays[2] - 0.9), (bays[2] + 0.9, n)):
+        w.slab(a, b, z + 3.7, z + 3.86, 0.1, "stone")
+    for k, up in ((0.03, 8.2), (0.335, 8.95), (0.665, 8.95), (0.97, 8.2)):
+        urn(w, n * k, z + up)
+    # the upright sign on its steel frame, without its words
+    s = n * 0.4
+    for up in (4.9, 7.2, 9.5, 11.2):
+        w.slab(s - 0.04, s + 0.04, z + up, z + up + 0.08, 1.5, "iron")
+    w.slab(s - 0.13, s + 0.13, z + 4.7, z + 10.7, 1.75, "blade", back=0.75)
+    w.slab(s - 0.16, s + 0.16, z + 10.8, z + 11.5, 2.2, "blade", back=0.45)
+
+
+def black_front(w, z):  # 1238417685: a stepped parapet under pieces of black cornice, July 2018
+    n, top = w.len, z + 5.0
+    half = [(0, 0.07, 0.3), (0.07, 0.12, 0.8), (0.12, 0.26, 1.7), (0.26, 0.32, 1.1)]
+    steps = [*half, (0.32, 0.68, 0.65), *((1 - b, 1 - a, h) for a, b, h in half[::-1])]
+    for a, b, h in steps:
+        a, b, up = n * a, n * b, top + h
+        w.slab(a, b, top - 0.05, up, 0.0, "cream", back=-0.3, under=False)
+        w.m.poly([w.at(b, top, -0.3), w.at(a, top, -0.3), w.at(a, up, -0.3), w.at(b, up, -0.3)],
+                 w.mats["cream"])  # fmt: skip
+        e = 0.12
+        w.slab(a - e, b + e, up - 0.42, up - 0.22, 0.22, "black")
+        w.slab(a - e, b + e, up - 0.22, up - 0.06, 0.4, "black")
+        w.slab(a - e, b + e, up - 0.06, up + 0.1, 0.6, "black", back=-0.36)
 
 
 def stone_front(w, z):  # 786595792: fluted Corinthian pilasters over segmental shop openings
@@ -396,7 +412,7 @@ def attic_front(w, z):  # 1238417696: the one small window in its stepped gable
     w.flat(s - 0.4, s + 0.4, z + 8.77, z + 8.83, "stone", 0.09)
 
 
-DRESS = {"1238417696": ("avenue", attic_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
+DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
 diaper_front),
          "1238417695": ("e", stepped_front), "1238417690": ("e", block_front),
          "1238417692": ("e", balcony_front), "1238417693": ("e", disc_front),
@@ -429,7 +445,7 @@ def bodies(b):
     if k == "1238417686":
         west = Polygon([(-70, -300), (-36, -300), (-36, -250), (-70, -250)])
         front = (
-            Polygon([(-49.6, -276.0), (-42.7, -288.9), (-38.7, -286.8), (-45.6, -273.9)]) & whole
+            Polygon([(-51.5, -272.4), (-42.7, -288.9), (-38.7, -286.8), (-47.5, -270.3)]) & whole
         )
         low = largest((whole & west) - front)  # the low white roof on the aerial
         return {k: [(front, 9.5)], k + "/low": [(low, 5.2)], k + "/broad": [(whole - west, 9.6)]}
@@ -450,6 +466,8 @@ def bodies(b):
         return {k: [(whole, 4.4), (largest(whole - hole), 8.2)]}
     if k in ("1238417693", "1206976363"):
         return {k: [(Polygon(r), t - b["low"]) for r, t in b["body"]]}
+    if k == "1238417685":
+        return {k: [(whole, 5.0)]}
     return {k: [(whole, b["body"][0][1] - b["low"])]}
 
 
@@ -488,6 +506,23 @@ def ridge(m, low):
     )
 
 
+def grey_roof(m, low):
+    """The sloping grey roof behind the stepped gable of 1238417696 (photographs of 2018)."""
+    a, b = (-65.85, -245.73), (-61.7, -253.25)  # the front's ends
+    back = lambda q, t: (q[0] + IN[0] * t, q[1] + IN[1] * t)  # noqa: E731
+    mid = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    z0, z1, grey = low + 8.15, low + 9.9, ("shingle", "roof_8f9594", "#8f9594")
+    out = lambda q, k: (q[0] + (q[0] - mid[0]) * k, q[1] + (q[1] - mid[1]) * k)  # noqa: E731
+    for q in (a, b):
+        face = [(*back(out(q, 0.06), t), z0) for t in (0.3, 13.9)]
+        face += [(*back(mid, t), z1) for t in (13.9, 0.3)]
+        m.poly(face, grey)
+        m.poly(face[::-1], grey)
+    end = [(*back(a, 13.8), z0), (*back(b, 13.8), z0), (*back(mid, 13.8), z1)]
+    m.poly(end, looks.material("siding", "#d9dad2"))
+    m.poly(end[::-1], looks.material("siding", "#d9dad2"))
+
+
 def build(m, p):
     table, road, route = json.loads(TABLE.read_text()), p.shape("road"), LineString(p.own.ROUTE)
     mine = rows(p)
@@ -516,6 +551,9 @@ def build(m, p):
                     ),
                     b["low"],
                 )
+        if key == "1238417696":
+            with m.inferred():
+                grey_roof(m, b["low"])
         if key == "1238417688":
             with m.inferred():
                 ridge(m, b["low"])
@@ -537,7 +575,7 @@ MORE = {
     },
     "1238417686/low": {
         "unverified": True,
-        "wall": ["stucco", "#cfcabc"],
+        "wall": ["brick", "#7f7364"],
         "roof": "#c9c8c4",
         "floors": 1,
         "parapet": 0.4,
@@ -594,7 +632,8 @@ MORE = {
     "1238417686/broad": {
         "unverified": True,
         "front": "e",
-        "wall": ["limestone", "#cfc9bb"],
+        "wall": ["limestone", "#dcd7c4"],
+        "walls": {k: ["brick", "#7f7364"] for k in ("left", "right", "back")},
         "trim": "#c6c0b1",
         "roof": "#5b5a58",
         "floors": 2,

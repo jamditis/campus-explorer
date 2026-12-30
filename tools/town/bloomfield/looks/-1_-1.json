@@ -69,7 +69,7 @@
      "color": "#3b2a24",
      "ink": "#ead9ae",
      "high": 0.8,
-     "text": "STATE STREET GRILL"
+     "text": "GRILL"
     },
     "awning": {
      "color": "#5d2a28",
@@ -126,7 +126,7 @@
      "color": "#3b2a24",
      "ink": "#ead9ae",
      "high": 0.8,
-     "text": "STATE STREET GRILL"
+     "text": "GRILL"
     },
     "awning": {
      "color": "#5d2a28",
@@ -585,13 +585,13 @@
  "1238417702": {
   "front": "sw",
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://www.mapillary.com/app/?pKey=180945740580785&focus=photo",
+   "https://www.mapillary.com/app/?pKey=497662298102595&focus=photo"
   ],
   "unverified": [
    "trim",
-   "base",
-   "windows",
-   "shops"
+   "windows"
   ],
   "floors": 1,
   "wall": [
@@ -604,7 +604,7 @@
   "shops": [
    {
     "from": 0.01,
-    "to": 0.24,
+    "to": 0.255,
     "doors": [
      0.75
     ],
@@ -614,18 +614,19 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#cfc7b3"
+     "#cf5a34"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#2f5683",
+     "color": "#35559a",
      "high": 0.95,
      "deep": 1.2
-    }
+    },
+    "pier": 0.35
    },
    {
-    "from": 0.26,
-    "to": 0.49,
+    "from": 0.255,
+    "to": 0.505,
     "doors": [
      0.25
     ],
@@ -635,18 +636,19 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#cfc7b3"
+     "#cf5a34"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#2f5683",
+     "color": "#35559a",
      "high": 0.95,
      "deep": 1.2
-    }
+    },
+    "pier": 0.35
    },
    {
-    "from": 0.51,
-    "to": 0.74,
+    "from": 0.505,
+    "to": 0.755,
     "doors": [
      0.7
     ],
@@ -656,17 +658,18 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#cfc7b3"
+     "#cf5a34"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#2f5683",
+     "color": "#35559a",
      "high": 0.95,
      "deep": 1.2
-    }
+    },
+    "pier": 0.35
    },
    {
-    "from": 0.76,
+    "from": 0.755,
     "to": 0.99,
     "doors": [
      0.3
@@ -681,10 +684,11 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#2f5683",
+     "color": "#35559a",
      "high": 0.95,
      "deep": 1.2
-    }
+    },
+    "pier": 0.35
    }
   ],
   "windows": {
@@ -777,20 +781,25 @@
      ]
     ]
    }
-  ]
+  ],
+  "walls": {
+   "left": [
+    "stucco",
+    "#84716a"
+   ]
+  }
  },
  "1238417701": {
   "front": "sw",
   "name": "Murdoch Shoes",
   "src": [
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "https://www.mapillary.com/app/?pKey=907956776534913&focus=photo"
   ],
   "unverified": [
    "trim",
    "door",
    "base",
-   "shops",
-   "windows",
    "bands",
    "cornices"
   ],
@@ -829,10 +838,15 @@
      "#4d4a47"
     ],
     "sign": {
-     "text": "MURDOCH SHOES",
+     "text": "SHOES",
      "color": "#24344f",
      "ink": "#f0ecdf",
      "high": 0.62
+    },
+    "awning": {
+     "color": "#23483a",
+     "deep": 0.6,
+     "high": 0.45
     }
    }
   ],
@@ -840,30 +854,21 @@
    "front": {
     "2": [
      [
-      0.2,
-      "square",
+      0.29,
+      "pair",
       {
-       "w": 1.2,
-       "h": 1.3,
-       "sill": 0.85
+       "w": 1.9,
+       "h": 1.7,
+       "sill": 0.7
       }
      ],
      [
-      0.5,
-      "square",
+      0.71,
+      "pair",
       {
-       "w": 1.2,
-       "h": 1.3,
-       "sill": 0.85
-      }
-     ],
-     [
-      0.8,
-      "square",
-      {
-       "w": 1.2,
-       "h": 1.3,
-       "sill": 0.85
+       "w": 1.9,
+       "h": 1.7,
+       "sill": 0.7
       }
      ]
     ]

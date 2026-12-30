@@ -33,8 +33,14 @@ RAILS = (0.45, 0.95)  # heights over the floor
 PALE = ("metal", "trim_c9c8c1", "#c9c8c1")
 PANEL = ("metal", "trim_9ea2a1", "#9ea2a1")
 RED = ("metal", "trim_a8282c", "#a8282c")
-LOOK = {**MATS, "wall": material("brick", "#8a5648"), "sash": PALE, "trim": PALE, "leaf": BLACK,
-        "panel": PANEL}
+LOOK = {
+    **MATS,
+    "wall": material("brick", "#8a5648"),
+    "sash": PALE,
+    "trim": PALE,
+    "leaf": BLACK,
+    "panel": PANEL,
+}
 FIR = ("wood", "trim_2c4030", "#2c4030")
 TALL = (41.0, 46.3)  # foot and head of the tall windows
 

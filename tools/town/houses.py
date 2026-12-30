@@ -232,6 +232,7 @@ class House:
 
     def build(self, detail=2):
         main, self.fine = self.main, detail
+        self.m.houses.append(self)
         porches = [p for p in self.parts if p is not main and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest
@@ -272,6 +273,10 @@ class House:
             shut = max(SIDES, key=lambda s, p=p: sum(b - a for a, b, _ in p.next[s]))
             with self.m.inferred(lambda mat: not known):
                 fore.porch(self, p, spec, shut)
+                if detail:  # the ceiling: without it the sky shows through from the street
+                    z = p.low - EDGE
+                    self.face([(p.x0, p.y0, z), (p.x0, p.y1, z), (p.x1, p.y1, z), (p.x1, p.y0, z)],
+                              "trim")  # fmt: skip
         with self.m.inferred(lambda mat: not known):
             for q in specs or []:
                 if q["kind"] == "stoop" and (said or not porches):

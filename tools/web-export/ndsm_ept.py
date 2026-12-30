@@ -14,6 +14,7 @@ usage: python ndsm_ept.py OUT.npz https://s3-us-west-2.amazonaws.com/usgs-lidar-
        CRS=EPSG:6347 python ndsm_ept.py OUT.npz tile1.laz ...   (CRS only needed when a tile has no WKT)
 Run with a Python that has laspy[lazrs] and pyproj.
 """
+
 import http.client
 import io
 import json
@@ -77,7 +78,11 @@ def add(las, to_sp, zf):
 
 def zfactor(crs):
     try:
-        return crs.sub_crs_list[1].axis_info[0].unit_conversion_factor if crs.is_compound else crs.axis_info[0].unit_conversion_factor
+        return (
+            crs.sub_crs_list[1].axis_info[0].unit_conversion_factor
+            if crs.is_compound
+            else crs.axis_info[0].unit_conversion_factor
+        )
     except Exception:
         return 1.0
 
@@ -89,7 +94,9 @@ for src in srcs:
         crs = CRS.from_user_input(ept["srs"].get("wkt") or "EPSG:" + ept["srs"]["horizontal"])
         to_sp = Transformer.from_crs(crs, 6527, always_xy=True).transform
         to_src = Transformer.from_crs(6527, crs, always_xy=True).transform
-        cx, cy = to_src([E0 + dx / F for dx in (-H, H, -H, H)], [N0 + dy / F for dy in (-H, -H, H, H)])
+        cx, cy = to_src(
+            [E0 + dx / F for dx in (-H, H, -H, H)], [N0 + dy / F for dy in (-H, -H, H, H)]
+        )
         q = (min(cx) - 50, max(cx) + 50, min(cy) - 50, max(cy) + 50)
         nodes = []
 
@@ -97,7 +104,12 @@ for src in srcs:
             for k, n in json.loads(get(f"{src}/ept-hierarchy/{key}.json")).items():
                 d, x, y, _z = map(int, k.split("-"))
                 s = (b[3] - b[0]) / 2**d
-                if b[0] + (x + 1) * s < q[0] or b[0] + x * s > q[1] or b[1] + (y + 1) * s < q[2] or b[1] + y * s > q[3]:
+                if (
+                    b[0] + (x + 1) * s < q[0]
+                    or b[0] + x * s > q[1]
+                    or b[1] + (y + 1) * s < q[2]
+                    or b[1] + y * s > q[3]
+                ):
                     continue
                 if n == -1:
                     walk(k)
@@ -108,12 +120,19 @@ for src in srcs:
         print(src, "nodes", len(nodes), flush=True)
         with ThreadPoolExecutor(3) as ex:
             for i in range(0, len(nodes), 30):  # a few at a time: what is read waits in memory
-                for las in ex.map(lambda k, src=src: laspy.read(io.BytesIO(get(f"{src}/ept-data/{k}.laz"))), nodes[i:i + 30]):
+                for las in ex.map(
+                    lambda k, src=src: laspy.read(io.BytesIO(get(f"{src}/ept-data/{k}.laz"))),
+                    nodes[i : i + 30],
+                ):
                     add(las, to_sp, 1.0)
-                print(f"  {min(i + 30, len(nodes))} of {len(nodes)} nodes, {tot} points", flush=True)
+                print(
+                    f"  {min(i + 30, len(nodes))} of {len(nodes)} nodes, {tot} points", flush=True
+                )
     else:
         with laspy.open(src) as f:
-            crs = f.header.parse_crs() or CRS.from_user_input(os.environ["CRS"])  # older LAS 1.2 tiles: GeoTIFF keys only
+            crs = f.header.parse_crs() or CRS.from_user_input(
+                os.environ["CRS"]
+            )  # older LAS 1.2 tiles: GeoTIFF keys only
             to_sp = Transformer.from_crs(crs, 6527, always_xy=True).transform
             zf = zfactor(crs)
             for chunk in f.chunk_iterator(3_000_000):
@@ -125,6 +144,23 @@ def cm(a, there):
     return np.where(there, np.round(np.where(there, a, 0) * 100), -32768).astype("i2")
 
 
-np.savez_compressed(out, b=cm(bmax, bmax > -1e8), bl=cm(blast, blast > -1e8), b6=cm(b6, b6 > -1e8), g=cm(gs / np.maximum(gn, 1), gn > 0))
-print("saved", out, tot, "surface cells", int((bmax > -1e8).sum()), "last-return cells", int((blast > -1e8).sum()),
-      "building cells", int((b6 > -1e8).sum()), "ground cells", int((gn > 0).sum()))
+np.savez_compressed(
+    out,
+    b=cm(bmax, bmax > -1e8),
+    bl=cm(blast, blast > -1e8),
+    b6=cm(b6, b6 > -1e8),
+    g=cm(gs / np.maximum(gn, 1), gn > 0),
+)
+print(
+    "saved",
+    out,
+    tot,
+    "surface cells",
+    int((bmax > -1e8).sum()),
+    "last-return cells",
+    int((blast > -1e8).sum()),
+    "building cells",
+    int((b6 > -1e8).sum()),
+    "ground cells",
+    int((gn > 0).sum()),
+)

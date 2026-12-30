@@ -1531,7 +1531,8 @@
    "base",
    "eaves",
    "panes",
-   "chimneys"
+   "chimneys",
+   "wall"
   ],
   "wall": [
    "stucco",
@@ -1815,7 +1816,6 @@
    "trim",
    "roof",
    "door",
-   "porches",
    "attic",
    "eaves",
    "base",

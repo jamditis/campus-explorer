@@ -20,6 +20,7 @@ from quad import L_ANNEX, L_RING, LOW, PASS, RED_HALL, S_LINK, WHITE, long_wing,
 from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 from shapes import cdt
+from signs import plate
 from techcenter import GLASS
 
 BUFF, RED = material("brick", "#a08a63"), material("brick", "#a05a42")
@@ -268,12 +269,7 @@ def entrance(f, ground):
         ring = [w.at(a + 0.24 * math.sin(t), 0, 0.24 * math.cos(t))[:2]
                 for t in (math.pi * (0.5 - k / 8) for k in range(9))]  # fmt: skip
         m.prism(ring[::-1], 43.8, 43.98, PALE, True)
-    half = 0.72
-    dome = [(s + half * math.cos(t), 45.0 + 0.25 * math.sin(t))
-            for t in (math.pi * k / 10 for k in range(11))]  # fmt: skip
-    m.poly([w.at(x, z, 0.05) for x, z in [(s - half, 44.55), (s + half, 44.55), *dome]], PALE)
-    write(w, "CENTER FOR", 0.11, s, 44.87, "iron", 0.06, 0.8)
-    write(w, "STUDENT SUCCESS", 0.11, s, 44.67, "iron", 0.06, 0.75)
+    plate(w, s, 44.55, ("CENTER FOR", "STUDENT SUCCESS"), 1.5, 0.66, 0.095)
     # the landing, eight steps, tan stone at their sides, iron rails
     a, b, _, far = STEP_RING
     f.solid(a + 0.7, b - 0.7, n1 - 0.05, 31.0, LOW, LANDING, STEPS)

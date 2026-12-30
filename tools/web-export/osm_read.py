@@ -27,7 +27,16 @@ def read_osm(folder):
             elif el.tag == "way":
                 ways[el.get("id")] = ([n.get("ref") for n in el.findall("nd")], tags)
             elif el.tag == "relation":
-                rels.append(([(m.get("ref"), m.get("role")) for m in el.findall("member") if m.get("type") == "way"], tags))
+                rels.append(
+                    (
+                        [
+                            (m.get("ref"), m.get("role"))
+                            for m in el.findall("member")
+                            if m.get("type") == "way"
+                        ],
+                        tags,
+                    )
+                )
     x, y = to_model(*np.array([*nodes.values()]).T)
     at = dict(zip(nodes, zip(x, y, strict=True), strict=True))
     return {k: ([at[r] for r in refs if r in at], t) for k, (refs, t) in ways.items()}, rels

@@ -1,6 +1,6 @@
-"""Two joined houses whose flat roofs have not the same colour (aerial of 2020): the kit's houses
-from their
-look (looks/-4_-4.json), which has one colour for all roofs."""
+"""Two houses in one outline whose flat roofs have not the same colour (aerial of 2020): the kit's
+houses from their look (looks/-4_-4.json), which has one colour for all. UNVERIFIED: the colours of
+walls and doors."""
 
 from pathlib import Path
 
@@ -8,24 +8,41 @@ import houses
 import looks
 from shapely.geometry import Polygon
 
-IDS = {"s-549_-553": {1: "#d9d9d2"}}  # the place of a roof in the look's `parts` -> its colour
+ID = "s-549_-553"
+EDGE = 7.8  # where the second house begins, along y of the plan's frame
+SECOND = {"roof": ("shingle", "roof_d9d9d2", "#d9d9d2"),
+          "wall": looks.material("siding", "#b4bdb9"),
+          "door": ("metal", "trim_2f4236", "#2f4236")}  # fmt: skip
+
+
+class Two(houses.House):
+    def dress(self, y):
+        self.mats = self.usual_mats | (SECOND if y > EDGE else {})
+
+    def roof(self, p):
+        self.dress((p.y0 + p.y1) / 2)
+        super().roof(p)
+
+    def walls(self, p, *more):
+        self.dress((p.y0 + p.y1) / 2)
+        super().walls(p, *more)
+
+    def tower(self, q):
+        lo, hi = self.extent[self.head]  # the front looks along x: t is y or -y
+        self.dress(self.sign(self.head) * (lo + (hi - lo) * q["at"]))
+        super().tower(q)
 
 
 def build(m, p):
-    table = looks.table(Path(__file__).parent.parent)
-    for b in (q for q in p.d["buildings"] if q["id"] in IDS):
-        h = houses.House(m, b, looks.home_mats(b, table[b["id"]]), p.z)
-        usual, plain = h.mats, h.roof
-        own = {id(h.parts[k]): c for k, c in IDS[b["id"]].items()}
-
-        def roof(part, h=h, usual=usual, plain=plain, own=own):
-            c = own.get(id(part))
-            h.mats = usual | ({"roof": (usual["roof"][0], "roof_" + c[1:], c)} if c else {})
-            plain(part)
-            h.mats = usual
-
-        h.roof = roof
+    b = next((b for b in p.d["buildings"] if b["id"] == ID), None)
+    if not b:
+        return
+    known = looks.table(Path(__file__).parent.parent)[ID]
+    h = Two(m, b, looks.home_mats(b, known), p.z)
+    h.usual_mats = h.mats
+    guess = looks.guessed(b, known) | {SECOND["wall"], SECOND["door"]}
+    with m.inferred(guess.__contains__):
         h.build(p.own.detail(Polygon(b["body"][0][0])))
-        if h.doorway:  # the walk to its door, as for the kit's houses
-            p.homes.append((b["id"], *h.doorway))
-        p.fronts += h.fronts
+    if h.doorway:  # the walk to its door, as for the kit's houses
+        p.homes.append((ID, *h.doorway))
+    p.fronts += h.fronts

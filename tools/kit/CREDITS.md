@@ -19,6 +19,7 @@ For form, colour and number only. No picture is copied into the repository or a 
 | What | Pages |
 |---|---|
 | Gooseneck lamps, banners, flower baskets | [Patch, new banners](https://patch.com/new-jersey/bloomfield/new-banners-brighten-downtown-bloomfield), [Patch, grant for the downtown](https://patch.com/new-jersey/bloomfield/nj-grant-put-work-beautifying-downtown-bloomfield), [draft master plan 2025](https://www.bloomfieldtwpnj.com/DocumentCenter/View/15454/Bloomfield-Master-Plan-Draft-2025-PDF) |
+| Which lamp, signal, crossing, hydrant, shelter and pole stands in which street (2018 and 2019) | [Mapillary](https://www.mapillary.com/app/?lat=40.7937&lng=-74.1981&z=16), street-level photographs by lvl5 |
 | Bins, benches, tree pits, brick strips, young maples | the draft master plan, [redevelopment of Bloomfield Center](https://www.bloomfieldtwpnj.com/DocumentCenter/View/965/Bloomfield-Center-Redevelopment-Phase-I-PDF), [NJTPA study 2026](https://njtpa.org/wp-content/uploads/2026/06/TNJ-1300703_Bloomfield_Final-Report_15040.pdf) |
 | Benches on the college's lawns | [Bloomfield campus](https://www.bloomfield.edu/bloomfield-campus/), [Montclair State University](https://inside.montclair.edu/colleges-schools-research/bloomfield) |
 | Pay stations in place of meters | [the township, 2019](https://bloomfieldtwpnj.com/CivicAlerts.aspx?AID=86) |

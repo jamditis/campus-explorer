@@ -1,7 +1,9 @@
 """Rows of houses that the plan holds in one outline, each built as its own house with its own roof,
 walls and porch (Glen Ridge nomination 1978-80, entries 289, 295 to 301, 304 and 305), and a garage
 that shares an outline with a house. The place of each comes from the aerial and the scan; the
-nomination gives storeys, roof form, dormers, porch form and most walls. UNVERIFIED: colours, where
+nomination gives storeys, roof form, dormers, porch form and most walls; the pale
+blue siding of the house at the avenue, its glazed lean-to and the dark blue of the next are on
+street photographs of 2018 (its look names them). UNVERIFIED: the other colours, where
 the windows and doors stand, chimneys."""
 
 import build as kit
@@ -33,7 +35,7 @@ GARAGE = {"front": {"1": [[0.27, "garage"], [0.73, "garage"]]},
 
 ROWS = {
     "s-256_-3": [
-        {"year": 1910, "front": "n", "wall": ["shingles", "#8d7f6c"], "roof": "#a3a5a1",
+        {"year": 1910, "front": "n", "wall": ["siding", "#b4c8d0"], "roof": "#a3a5a1",
          "trim": "#ece8dc", "door": "#5a2a26", "returns": True, "panes": [2, 1, 1, 1],
          "parts": [[0.4, 9.2, 2.5, 12, "ridge_y", 6.3, 0.82],
                    [0.385, 4.8, 5.3, 9.1, "ridge_x", 6.6, 0.9],
@@ -41,11 +43,13 @@ ROWS = {
          "windows": {"front": {"1": [door(0.22), [0.68, "pair"]], "2": [[0.24, "sash"],
          [0.72, "pair"]],
                                "attic": [[0.5, "pair"]]},
+                     "back": {"1": [[0.5, "ribbon", {"w": 6.4, "h": 1.35, "leaves": 7}]],
+                              "2": [[0.75, "sash"]], "attic": [[0.5, "sash"]]},
                      "left": {"1": [[0.16, "sash"], [0.42, "sash"], [0.84, "sash"]],
                               "2": [[0.16, "sash"], [0.613, "pair"], [0.84, "sash"]]}},
          "porches": [SHED | {"wide": 7.6}], "chimneys": [[5.4, 9.8, 11.2]]},
         side_gabled(10.6, 18.7, 2.5, 11.7, [[11, 18.3, 11.7, 14.2, "flat", 3.6, 0]],
-        {"year": 1915, "front": "n", "wall": ["shingles", "#a7a598"], "roof": "#7d8081",
+        {"year": 1915, "front": "n", "wall": ["siding", "#5d7286"], "roof": "#7d8081",
          "trim": "#efece3", "door": "#2f4236", "dormers": dormer("shed", 4.4, 3), "eaves": "rafters",  # noqa: E501
          "windows": {"front": {"1": [door(0.75), [0.3, "triple"]], "2": [[0.24, "sash"],
          [0.76, "sash"]]}},

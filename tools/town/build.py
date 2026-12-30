@@ -168,11 +168,14 @@ def decks(m, p, streets, ways):
                  and z(*g.centroid.coords[0]) - p.z(*g.centroid.coords[0]) > 3.4]  # fmt: skip
         gap = unary_union(under)
         shapes = {"gap": gap, "bank": shape} if not gap.is_empty else {"bank": shape}
+        lines = p.own.paint(kind) if hasattr(p.own, "paint") else {}  # lane lines of the freeway
+        shapes = {k: g.intersection(shape).difference(gap) for k, g in lines.items()} | shapes
         side, thick = {}, 1.5
         for f, name in faces_of(shapes, p.d["box"], CELL):
             if name is None:
                 continue
-            lay(m, f, DECK[kind], z)
+            lay(m, f, GROUND[name] if name in lines else DECK[kind], z)
+            name = "bank" if name in lines else name
             if name == "gap":
                 r = [(a, b, z(a, b) - thick) for a, b in list(f.exterior.coords)[:-1]]
                 for t in cdt(f):
@@ -334,6 +337,15 @@ def uncovered(hand, p):
     return unary_union(out)
 
 
+def enter(p, houses_):
+    """The doors and porches of the houses drawn, for what stands round them (props.py)."""
+    known = [q[1:] for q in p.homes]
+    for h in houses_:
+        if h.doorway and tuple(h.doorway) not in known:
+            p.homes.append((h.row.get("id"), *h.doorway))
+        p.fronts += [q for q in h.fronts if q not in p.fronts]
+
+
 def off_the_porches(p):
     """No tree stands in a porch or a bay: their outlines are known when the houses are built."""
     if p.fronts:
@@ -367,9 +379,6 @@ def buildings(m, p, table, road, route):
                                 lambda x, y: road.distance(Point(x, y)))  # fmt: skip
             with m.inferred(looks.guessed(b, known).__contains__):
                 home.build(p.own.detail(first))
-            if home.doorway:
-                p.homes.append((b["id"], *home.doorway))
-            p.fronts += home.fronts
             continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
@@ -576,11 +585,13 @@ def main(folder, out, window=None):
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
     print(buildings(m, p, table, road, route), "buildings", m.triangles() - n)
+    enter(p, m.houses)
     off_the_porches(p)
     n = m.triangles()
     p.own.build(m, p, rail_z)
     for q in hand:
         q.build(m, p)
+    enter(p, m.houses)  # those of the modules by hand too
     with m.inferred():
         if street:
             print("props", street.build(m, p, read(folder, "streets")))

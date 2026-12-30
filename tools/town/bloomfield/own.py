@@ -22,11 +22,13 @@ import library
 import names
 import oldlibrary
 import parkchurch
+import parkway
 import quad
 import rails
 import sacredheart
 import station
 import stjohns
+import streetpark
 import streetscape
 import talbott
 import techcenter
@@ -46,10 +48,15 @@ OWN = (
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
-GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
+GROUND = {
+    "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
+    "pave": ("concrete", "sidewalk", "#b5aa99"),  # pale concrete on the campus's photographs
+}
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
+    "near": 160,  # metres from the plan's edge: paler houses with windows
+    "pale": ["#d8d5cc", "#c9c1ae", "#b9bdbb", "#d3c8ae", "#a9b0b2", "#c4bca8", "#b9a58c"],
 }
 ORIGIN = (0.0, -7040.0)  # place.json
 START = (40.0, -168.0), (27.0, -193.0)  # the corner by Knox Hall, before the round tower
@@ -115,7 +122,11 @@ def plaza():
 
 
 def redraw(p, d):
-    return towngreen.redraw(p, d)
+    return streetscape.crossings(p, towngreen.redraw(p, d))
+
+
+def paint(kind):
+    return parkway.paint() if kind == "freeway" else {}
 
 
 def stalls():
@@ -123,7 +134,7 @@ def stalls():
 
 
 def green():
-    return grounds.green() | esplanade.green()
+    return grounds.green() | esplanade.green() | library.green()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)
@@ -153,6 +164,8 @@ def build(m, p, _rail_z):
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
+    parkway.build(m, p)
+    streetpark.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)

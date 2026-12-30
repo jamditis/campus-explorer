@@ -242,22 +242,72 @@ class Streets:
 
     # ---- each thing in its turn: the first ones have the best spots ----
     def lamps(self):
+        """The lamps of each street, of the kinds and as far apart as the place says (`look.lamp`
+        gets the street's name, a spot, the way its walk looks from the street)."""
         n = 0
         for c in self.curbs:
-            for s in along(c, 20.0, 7.0, 5.0):
+            (q, t) = c.at(c.len / 2, 0.75)
+            step = (self.look.lamp(c.street["name"], q, (math.sin(t), -math.cos(t))) or (0, 20))[1]
+            for s in along(c, step, min(7.0, c.len / 2), 5.0):
                 q, t = c.at(s, 0.75)
-                if self.shopping(q) and self.paved(q) and not self.drive(c, s, 1.5):
-                    kind = pick(
-                        [
-                            "lamp_goose",
-                            "lamp_goose_banner",
-                            "lamp_goose_banner",
-                            "lamp_goose_basket",
-                        ],
-                        "lamp",
-                        *q,
-                    )
-                    n += self.x.put(kind, *q, t + math.pi / 2, 0.5)
+                kinds = self.look.lamp(c.street["name"], q, (math.sin(t), -math.cos(t)))
+                if kinds and self.beside(q) and not self.drive(c, s, 1.5):
+                    n += self.x.put(pick(kinds[0], "lamp", *q), *q, t + math.pi / 2, 0.5)
+        return n
+
+    def nearest(self, q, reach):
+        """The curb next to a spot and the metres along it, or None."""
+        c = min(self.curbs, key=lambda c: c.line.distance(Point(q)))
+        return (c, c.line.project(Point(q))) if c.line.distance(Point(q)) < reach else None
+
+    def known(self, rows):
+        """Things at the curb whose spots are known: [(kind, spot, metres from the curb, turn
+        against the way to the street)]."""
+        n = 0
+        for kind, spot, off, turn in rows:
+            hit = self.nearest(spot, 14)
+            for e in (0, 1, -1, 2, -2, 3, -3, 4, -4) if hit else ():
+                q, t = hit[0].at(hit[1] + e, off)
+                if self.beside(q) and self.x.put(kind, *q, t + math.pi / 2 + turn, 0.45):
+                    if kind.startswith("hydrant"):
+                        self.x.hold(*hit[0].at(hit[1] + e, -1.2)[0], 2.4)
+                        self.no_stop.append((hit[0], hit[1] + e - 3, hit[1] + e + 3))
+                    n += 1
+                    break
+        return n
+
+    def middle(self, spots):
+        """The paddles for people on foot on the centre line."""
+        n = 0
+        lines = [LineString(s["line"]) for s in self.map["streets"]]
+        for spot in spots:
+            line = min(lines, key=Point(spot).distance)
+            s = line.project(Point(spot))
+            a, b = line.interpolate(max(s - 1, 0)), line.interpolate(s + 1)
+            q = line.interpolate(s)
+            n += self.x.put("sign_centre", q.x, q.y, math.atan2(b.y - a.y, b.x - a.x), 0.3)
+        return n
+
+    def border(self, name, box4, toward, rows):
+        """A long fence or hedge behind the walk of one side of a street, inside a box of the plan.
+        `rows`: [(kind, its length, metres behind the walk)]."""
+        n, (x0, y0, x1, y1) = 0, box4
+        for c in self.curbs:
+            q, t = c.at(c.len / 2)
+            if c.street["name"] != name or math.sin(t) * toward[0] - math.cos(t) * toward[1] < 0.5:
+                continue
+            for kind, long, back in rows:
+                for s in along(c, long, long / 2, long / 2):
+                    q, t = c.at(s)
+                    if not (x0 < q[0] < x1 and y0 < q[1] < y1) or self.drive(c, s, long / 2):
+                        continue
+                    off = next((o / 4 for o in range(4, 32) if self.x.lawn.contains(
+                        Point(c.at(s, o / 4)[0])) and not self.paved(c.at(s, o / 4 + 1.5)[0])
+                        and o / 4 > 2.2), None)  # fmt: skip
+                    if off:
+                        at, _ = c.at(s, off + back)
+                        if self.x.clear(*at, 0.15):
+                            n += self.x.put(kind, *at, t + math.pi / 2, 0.0, always=True)
         return n
 
     def hydrants(self):
@@ -265,7 +315,8 @@ class Streets:
         for c in self.curbs:
             for s in along(c, 125.0, min(14.0, c.len / 2), 5.0):
                 q, t = c.at(s, 0.65)
-                if self.beside(q) and not self.drive(c, s, 2):
+                near = any(math.dist(q, k[1]) < 50 for k in self.look.KNOWN if "hydrant" in k[0])
+                if self.beside(q) and not near and not self.drive(c, s, 2):
                     if self.x.put(self.look.hydrant(c.street["name"]), *q, t + math.pi / 2, 0.45):
                         self.x.hold(*c.at(s, -1.2)[0], 2.4)  # nobody parks before it
                         self.no_stop.append((c, s - 3, s + 3))
@@ -328,15 +379,23 @@ class Streets:
         n = 0
         known = [Point(q) for q in self.map["pole"]]
         served = set()
+
+        def side(c):
+            """1 on the side of a street where the photographs show its poles."""
+            want = self.look.POLES.get(c.street["name"])
+            t = c.at(c.len / 2)[1]
+            return bool(want and math.sin(t) * want[0] - math.cos(t) * want[1] > 0.4)
+
         for c in sorted(
-            self.curbs, key=lambda c: (-sum(c.line.distance(k) < 6 for k in known), -c.len)
+            self.curbs,
+            key=lambda c: (-side(c), -sum(c.line.distance(k) < 6 for k in known), -c.len),
         ):
             name = c.street["name"]
             mid, t = c.at(c.len / 2)
             half = (round(mid[0] / 90), round(mid[1] / 90))
             if (
                 c.len < 34
-                or self.shopping(mid)
+                or (self.shopping(mid) and not side(c))
                 or (name, half) in served
                 or not self.look.wired(name, mid)
             ):
@@ -345,6 +404,8 @@ class Streets:
             for s in along(c, 38.0, 8.0, 5.0):
                 for e in (0, 3, -3, 6, -6):
                     q, t = c.at(min(max(s + e, 1), c.len), 0.7)
+                    if not self.look.wired(name, q):
+                        continue
                     if self.beside(q) and not self.drive(c, s + e, 1.2) and self.x.clear(*q, 0.45):
                         kind = (
                             "utility_pole_lamp"
@@ -524,7 +585,7 @@ class Streets:
         n = 0
         edge = [c.line for c in self.curbs]
         tree = STRtree(edge)
-        for b in self.map["bus"]:
+        for b in [*self.map["bus"], *self.look.SHELTERS]:
             i = tree.nearest(Point(b))
             c = self.curbs[i]
             s = c.line.project(Point(b))
@@ -535,7 +596,8 @@ class Streets:
                 for back in (-3, 0, 3, 6, 9, 12):  # the bus's own piece of curb
                     self.x.hold(*c.at(s - back, -1.4)[0], 1.6)
                 q, t = c.at(s - 3.5, 2.0)
-                if self.beside(q) and self.beside(c.at(s - 3.5, 2.8)[0]):
+                own = any(math.dist(q, k) < 14 for k in self.look.OWN_SHELTERS)
+                if not own and self.beside(q) and self.beside(c.at(s - 3.5, 2.8)[0]):
                     ends = [c.at(s - 3.5 + e, 2.0)[0] for e in (-1.4, 1.4)]
                     if all(self.x.clear(*e, 0.8) for e in ends):
                         n += self.x.put("shelter_bus", *q, t + math.pi / 2, 1.0)
@@ -651,7 +713,7 @@ class Streets:
 
     def trees(self, kinds):
         """Young trees in the walks of the shopping streets; `kinds`: [(name, height, crown)]."""
-        n = 0
+        n, lamps = 0, [r[1:3] for r in self.x.rows if r[0].startswith("lamp")]
         for c in self.curbs:
             for s in along(c, 10.0, 12.0, 6.0):
                 q, t = c.at(s, 0.95)
@@ -664,6 +726,8 @@ class Streets:
                 ):
                     continue
                 if any(math.dist(q, r[:2]) < 7 for r in self.p.d["trees"]):
+                    continue
+                if any(math.dist(q, r) < 4.5 for r in lamps):  # no lamp in a crown
                     continue
                 name, high, crown = pick(kinds, "tree", c.street["name"])
                 k = 0.85 + 0.3 * dice("size", *q)
@@ -761,7 +825,7 @@ def yard(x, key, a, b, *doors):
                         face,
                         step / 2 - 0.15,
                         always=True,
-                        lie=step if kind != "hedge" else 0,
+                        lie=step,
                     )
                     count += 1
     for o, kind in ((-1.2, "cart_bin"), (-2.0, "cart_recycle")):  # beside the house, off the front

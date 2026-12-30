@@ -798,3 +798,29 @@ def far_walk(s, at):
         ["#80632a"] * 4 + [YELLOW] * 2,
     )
     s.poly([p[1], p[2], p[6], p[5]], "paint", "#4a3022")
+
+
+@prop("signal_mast_grey", most=(2400, 600, 90), solid=(-0.2, -0.2, 0.2, 0.2, 6.4), reach=420)
+def signal_mast_grey(s, lod):
+    """The mast in grey with black housings, as at Liberty Street and Montgomery Street."""
+    was = YELLOW
+    try:
+        globals().update(YELLOW="#232527")
+        signal_mast(s, lod)
+    finally:
+        globals().update(YELLOW=was)
+
+
+@prop("lamp_cobra_banner", most=WIRE_SIZES, solid=(-0.17, -0.17, 0.17, 0.17, 8.5), reach=420)
+def lamp_cobra_banner(s, lod):
+    """The street lamp with a dark banner over the walk, as along Bloomfield Avenue."""
+    lamp_cobra(s, lod)
+    x0, x1, z0, z1 = -0.85, -0.12, 3.6, 5.2
+    for side in (1, -1):
+        for a, b, c in ((z0, z0 + 0.5, "#c9a24a"), (z0 + 0.5, z1, "#5a1f2b")):
+            q = [(x0, 0.004 * side, a), (x1, 0.004 * side, a), (x1, 0.004 * side, b)]
+            q.append((x0, 0.004 * side, b))
+            s.poly(q if side < 0 else q[::-1], "paint", c)
+    if lod < 2:
+        for z in (z0, z1):
+            rod(s, [(-0.05, 0, z), (x0, 0, z)], 0.014, ALUMINIUM, 4)

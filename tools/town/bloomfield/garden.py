@@ -107,8 +107,13 @@ def table(m, c, u, z, mat):
             )
 
 
-def bin_(m, at, z):
+def bin_(m, at, z, mat=IRON):
+    """A round bin; in another colour it stands in slats of it."""
     m.prism(ring_of(at, 0.27), z - 0.05, z + 0.85, IRON)
+    for k in range(12 if mat != IRON else 0):
+        t = 2 * math.pi * k / 12
+        u = (math.cos(t), math.sin(t))
+        m.box((at[0] + 0.29 * u[0], at[1] + 0.29 * u[1]), u, (0.012, 0.045), z, z + 0.8, mat)
 
 
 def lamp(m, at, z):

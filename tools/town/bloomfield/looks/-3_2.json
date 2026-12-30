@@ -1,0 +1,391 @@
+{
+ "s-324_446": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "door",
+   "trim",
+   "wall"
+  ],
+  "wall": [
+   "siding",
+   "#e4e0d2"
+  ],
+  "trim": "#ece9e1",
+  "door": "#5a2a26",
+  "base": [
+   "fieldstone",
+   "#8d8578"
+  ],
+  "eaves": "dentils",
+  "parts": [
+   [
+    2.5,
+    14.5,
+    0,
+    8.5,
+    "gambrel_x",
+    7.2,
+    1.08
+   ],
+   [
+    14.5,
+    19,
+    0,
+    8,
+    "flat",
+    7.75,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "pier": [
+   "siding",
+   "#e4e0d2"
+  ],
+  "porches": [
+   {
+    "kind": "two",
+    "at": 0.3,
+    "wide": 4.7,
+    "deep": 2.5,
+    "roof": "flat",
+    "posts": "pier",
+    "rail": "wall"
+   }
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.79,
+    "wide": 2.7,
+    "floors": [
+     1,
+     2
+    ],
+    "deep": 0.95
+   },
+   {
+    "side": "left",
+    "at": 0.6,
+    "wide": 2.8,
+    "floors": [
+     1,
+     2
+    ]
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.21499999999999997,
+      "door",
+      {
+       "light": 0.55
+      }
+     ],
+     [
+      0.385,
+      "door",
+      {
+       "light": 0.55
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "sash"
+     ],
+     [
+      0.42,
+      "door",
+      {
+       "light": 0.55
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.395,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.06
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "w": 0.85,
+       "h": 1.35,
+       "sill": 0.06
+      }
+     ],
+     [
+      0.605,
+      "sash",
+      {
+       "w": 0.55,
+       "h": 1.05,
+       "sill": 0.06
+      }
+     ]
+    ]
+   }
+  }
+ },
+ "s-341_464": {
+  "unverified": true,
+  "wall": [
+   "siding",
+   "#dcdad0"
+  ],
+  "trim": "#ece9e1",
+  "door": "#4a3b32",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": [],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ],
+     [
+      0.68,
+      "garage",
+      {
+       "w": 2.5
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "parts": [
+   [
+    0.5,
+    11.5,
+    0,
+    7.5,
+    "ridge_x",
+    2.95,
+    0.44
+   ]
+  ],
+  "front": "w"
+ },
+ "s-407_354": {
+  "unverified": true,
+  "wall": [
+   "siding",
+   "#8d8a7a"
+  ],
+  "trim": "#ece9e1",
+  "door": "#4a3b32",
+  "parts": [
+   [
+    0,
+    8.5,
+    0,
+    4.5,
+    "ridge_x",
+    2.5,
+    0.38
+   ]
+  ],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.12,
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "double",
+      {
+       "light": 0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  }
+ },
+ "s-418_440": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "door",
+   "parts",
+   "trim",
+   "wall",
+   "windows"
+  ],
+  "wall": [
+   "brick",
+   "#c39d6a"
+  ],
+  "trim": "#d8cfbb",
+  "door": "#3b2d24",
+  "front": "se",
+  "base": [
+   "brick",
+   "#c39d6a"
+  ],
+  "parts": [
+   [
+    0.5,
+    19,
+    0,
+    13.5,
+    "flat",
+    4.7,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.1,
+      "pair"
+     ],
+     [
+      0.3,
+      "pair"
+     ],
+     [
+      0.5,
+      "double",
+      {
+       "light": 0.7
+      }
+     ],
+     [
+      0.7,
+      "pair"
+     ],
+     [
+      0.9,
+      "pair"
+     ]
+    ]
+   },
+   "left": {
+    "1": 4
+   },
+   "right": {
+    "1": 4
+   }
+  }
+ },
+ "s-430_459": {
+  "src": [
+   "Glen Ridge nomination 1978-80"
+  ],
+  "unverified": [
+   "door",
+   "trim",
+   "wall",
+   "windows"
+  ],
+  "wall": [
+   "brick",
+   "#c39d6a"
+  ],
+  "trim": "#d8d0bd",
+  "door": "#3b2d24",
+  "parts": [
+   [
+    0,
+    5.5,
+    0,
+    4.5,
+    "flat",
+    10,
+    0
+   ]
+  ],
+  "chimneys": [],
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "left": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "right": {
+    "1": [],
+    "2": [],
+    "3": []
+   },
+   "back": {
+    "1": [],
+    "2": [],
+    "3": []
+   }
+  },
+  "base": [
+   "brick",
+   "#c39d6a"
+  ]
+ }
+}

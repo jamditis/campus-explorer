@@ -729,11 +729,22 @@
   ]
  },
  "s-20_421": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "roof",
+   "shutters",
+   "panes",
+   "parts",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
   "front": "sw",
   "wall": [
    "siding",
-   "#e8e5dc"
+   "#d6dcc6"
   ],
   "trim": "#f3f1ea",
   "door": "#7a2e28",
@@ -847,14 +858,24 @@
     "roof": "flat",
     "height": 3.6
    }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=2940105516311670&focus=photo"
   ]
  },
  "s-19_438": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "trim",
+   "roof",
+   "panes",
+   "chimneys",
+   "dormers"
+  ],
   "front": "w",
   "wall": [
-   "shingles",
-   "#9b9a8b"
+   "siding",
+   "#eceeec"
   ],
   "trim": "#efece2",
   "door": "#3b2d24",
@@ -927,10 +948,14 @@
     "deep": 2.3,
     "roof": "shed",
     "wall": [
-     "shingles",
-     "#9b9a8b"
+     "siding",
+     "#eceeec"
     ]
    }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=2940105516311670&focus=photo",
+   "https://www.mapillary.com/app/?pKey=2609141069392270&focus=photo"
   ]
  },
  "s-50_461": {

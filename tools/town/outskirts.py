@@ -68,6 +68,25 @@ def homes(m, ring, foot, eaves, wall, roof):
     m.poly([(*b, eaves), (*c, eaves), e], wall)
 
 
+def panes(m, ring, z, eaves):
+    """The windows of a house beside the plan: dark faces on its walls, two rows of them."""
+    floors = max(1, round((eaves - z) / 2.9))
+    high = (eaves - z) / floors
+    for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
+        d = math.hypot(bx - ax, by - ay)
+        n = int(d / 3.2)
+        if not n:
+            continue
+        ux, uy = (bx - ax) / d, (by - ay) / d
+        for k in range(floors):
+            for j in range(n):
+                s = d * (j + 0.5) / n
+                a, b = ((ax + ux * q + uy * 0.05, ay + uy * q - ux * 0.05)
+                        for q in (s - 0.45, s + 0.45))  # fmt: skip
+                lo, hi = z + high * k + 1.0, z + high * k + 2.4
+                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("", "trim_far", "#4b5157"))
+
+
 def garden(rows, blocked, land, inner):
     """Trees between the houses of the far streets, by the numbers of the houses: how many stand
     there is what the scan shows in the town itself, where each stands is UNVERIFIED."""
@@ -114,8 +133,14 @@ def build(m, p, far, lay):
         top = land.z(c.x, c.y) + tall
         wall = ("", "wall_far", walls[(i * 7 + i // 5) % len(walls)])
         roof = ("", "roof_far", ROOFS[(i * 5 + i // 3) % len(ROOFS)])
+        close = core.distance(Point(c)) < own.get("near", 0)  # one sees them from the town's edge
+        if close:
+            pale = own["pale"]
+            wall = ("", "wall_far", pale[(i * 7 + i // 5) % len(pale)])
         if own and len(ring) == 4 and poly.area < 420:
             homes(m, ring, foot, top - 1.5, wall, roof)
+            if close:
+                panes(m, ring, land.z(c.x, c.y), top - 1.5)
             near.append((c.x, c.y))
             continue
         m.prism(ring, foot, top, wall, False, False)

@@ -4,12 +4,20 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
-## Now: Bloomfield (29 December 2026)
+## Now: Bloomfield (30 December 2026)
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
 Ridge), later the whole town. The choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
 part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741) the town, its model and the ways in,
 [#742](https://github.com/jamditis/campus-explorer/pull/742) the trains of the day, the train ride and the map.
+
+The maintainer wants the town tile by tile and building by building as like the real one as the Montclair campus. The night
+of 29 December brought it there in "trains": source branches of several workers merged on one branch, the tiles built once,
+one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
+[#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761),
+[#762](https://github.com/jamditis/campus-explorer/pull/762) and what follows them). Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
+in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
+both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
 **Where things are:**
 
@@ -17,6 +25,11 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
   sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
+- Buildings by hand: `tools/town/bloomfield/hand/`, one module each (`ID` or `IDS`, `build(m, p)`, and if needed
+  `footprint()`, `plaza()`, `green()`). They cannot import one another; what they share is one folder up (`houseparts.py`,
+  `greenkit.py`, `openings.py`). Buildings that a table describes: `looks/<x>_<y>.json`, a file for each square of 160 m.
+  What a source does not show is built inside `m.inferred()`, which puts UNVERIFIED into its name.
+- Pictures: `tools/viewer-test/poses/bloomfield.json`. In a walking view all heights are counted from the ground.
 - The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
   `viewer/ride.js`. The model is in `models/bloomfield/`.
 
@@ -26,7 +39,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    ([#743](https://github.com/jamditis/campus-explorer/issues/743)). Until then they show on time.
 2. **The campus, building by building.** The maintainer wants Bloomfield refined as Montclair was, over weeks. The sources of
    each building are in `looks.json` (`src`).
-   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
+   - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`; its doors, turret, porch and tower: `theatre.py`),
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
@@ -46,13 +59,18 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
      Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
-   - Town center: the Church on the Green (`churchgreen.py`) from the Historic American Buildings Survey's drawings.
-   - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
-     needed; a web search on 29 December 2026 found none that may be used as a source.
+   - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
+     schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
+   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 12 buildings without a look have the
+     usual one of their year and kind (`years.json`), all UNVERIFIED.
+   - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
+     nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
    - Then the ground round them: walks, steps, hedges.
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
-     Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
+     The park at State Street and the tall sign at the six corners are drawn by hand (`streetpark.py`).
+     Open: the brick plaza with its curved wall at the six corners, hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
@@ -60,6 +78,48 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
 5. The rest of the town: a larger `box` in `place.json`, and more squares.
+
+**The squares of Bloomfield** (30 December 2026, train 5). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
+
+| y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
+|---|---|---|---|---|---|---|---|---|---|
+| **3** | 2/2 | 5/5 | 14/15 | 4/6 | 7/7 | 15/15 | 16/16 | 19/19 | 4/4 |
+| **2** | 6/6 | 7/7 | 5/8 | 53/54 | 19/19 | 19/19 | 23/23 | 36/36 | 5/6 |
+| **1** | 8/8 | 18/18 | 13/13 | 21/21 | 17/17 | 11/11 | 31/31 | 37/37 | 1/1 |
+| **0** | 14/14 | 27/27 | 17/17 | 17/17 | 37/38 | 8/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 13/13 | 36/36 | 34/34 | 25/25 | 10/10 | 10/10 | 21/21 | 25/25 | 4/4 |
+| **-2** | 15/15 | 34/34 | 37/37 | 8/8 | 24/24 | 17/17 | 26/26 | 26/26 | 12/12 |
+| **-3** | 23/23 | 29/29 | 38/38 | 7/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
+| **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
+
+Of 1,290 buildings 1,278 have a look or a module. The 1,200 looks in `looks/`: 695 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 502 in part, 3 not at all. A photograph or
+somebody who stood there backs only a small part of them; most others that are known in part rest on the nominations of 1977
+and 1978-80 and on the state's survey, which describe a house in words. So nobody has compared most houses with the real ones
+yet.
+
+How to go on:
+
+1. Better looks, 5 at a time: `python tools/town/square.py tools/town/bloomfield X_Y --build OUT` lists the buildings of a
+   square and writes views of every one. Then a second pair of eyes, with the pictures and the sources, not with the
+   builder's opinion.
+2. The buildings that are UNVERIFIED throughout, the visitor's route first. What helps most is a photograph of the street or
+   a sentence from somebody who stood there. Newer truth wins: seen today, then the photographs of 2018 and 2019, then the records.
+3. Known to be wrong or in doubt:
+   - 1238417708 (648 Bloomfield Avenue): a photograph shows two storeys of tan-brown brick, and the scan's 8.4 m agree; the
+     note from the street says three of red brick, as it stands now. One of the two means another building.
+   - 786603410: the photograph with the dark cornice may show the building beside it.
+   - Buildings in done squares that still have no look are those where the plan's number is smaller than the second one in the table.
+   - A large building beside s559_33 is not in the plan at all.
+   - The kit cannot draw: paired porch columns, arched porch openings, one porch round a corner, a round hood on brackets,
+     eyebrow dormers, a pent roof along a wall, towers with round corners, joints of rough stone, and different walls or
+     roofs for houses in one outline. Where such a house matters it has a module by hand.
+   - The large school at the west edge (-5_2) lies outside the plan but for its corner: the rest is a plain block of
+     `far.json` without windows. Move the plan's edge, or draw it by hand.
+   - A wide roof of kind `shed_*` on a building of one part leaves a slit at the top of its high wall.
+4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
+   neutral words (SHOES, GRILL), never the name of a shop or of a person.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes under a minute and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
