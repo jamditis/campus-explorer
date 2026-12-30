@@ -47,6 +47,19 @@ class Center(unittest.TestCase):
                     with self.subTest(module.__name__, id=key):
                         module.build(mesh.Mesh(), p)
 
+    def test_what_a_module_calls_unverified_is_marked_in_the_model(self):
+        folder = TOWN / "bloomfield"
+        d, table = json.loads((folder / "plan.json").read_text()), looks.table(folder)
+        years = json.loads((folder / "years.json").read_text())
+        d["buildings"] = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
+                          for b in d["buildings"]]  # fmt: skip
+        for module in byhand.modules(folder):
+            if "UNVERIFIED" in (module.__doc__ or ""):
+                m = mesh.Mesh()
+                module.build(m, build.Plan(d | {"trees": list(d["trees"])}, own))
+                with self.subTest(module.__name__):
+                    self.assertTrue(any(key[4] for key in m.parts))
+
     def test_park_place(self):
         c = made("parkplace")
         self.closed(c.flats, c.flats_site, (3.0, 7.5, 12.0, 14.9), [(5.0, 5.0, 14.5)])
