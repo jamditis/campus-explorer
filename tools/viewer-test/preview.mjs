@@ -8,7 +8,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir, loadavg, setPriority } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
-import { launch, ROOT, serve } from './lib.mjs';
+import { launch, ROOT, serve, still } from './lib.mjs';
 
 const usage = m => { console.error(`${m}\nusage: node tools/viewer-test/preview.mjs POSES.json OUT_DIR RAW.glb [MORE.glb ...] [--size 960x720]`); process.exit(2); };
 const { values, positionals: [poseFile, out, ...raws] } = parseArgs({ allowPositionals: true, options: { size: { type: 'string', default: '960x720' } } });
@@ -48,7 +48,7 @@ try {
   const page = await browser.newPage({ viewport: { width, height } }); page.setDefaultTimeout(180000);
   page.on('console', m => { if (m.type() === 'error') problems.push(m.text()); }); page.on('pageerror', e => problems.push(e.message));
   await page.route('**/given/*', r => r.fulfill({ body: files[+r.request().url().split('/').pop()], contentType: 'application/octet-stream' }));
-  await page.goto(`${url}tools/viewer-test/preview.html`);
+  await page.goto(still(`${url}tools/viewer-test/preview.html`));
   await page.waitForFunction(() => window.preview); await page.evaluate(m => window.preview.load(m), models);
   console.log(`loaded in ${secs(began)} s`);
   for (const { pose, photos } of jobs) {
