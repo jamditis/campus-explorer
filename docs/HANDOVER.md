@@ -14,7 +14,7 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
 **Where things are:**
 
 - The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place.
-- The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 35 known buildings and their
+- The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
   sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`, `franklin.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
 - The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
@@ -28,9 +28,12 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
    each building are in `looks.json` (`src`).
    - By hand: the Center for Technology and Creativity (`techcenter.py`), the Westminster Arts Center (`westminster.py`),
      College Hall, the library and the three halls round the lawn (`collegehall.py`, `library.py`,
-     `quad.py`) and the gymnasium (`gymnasium.py`; their windows and doors are guesses until there is a photograph), Franklin Street Residence Hall (`franklin.py`), Knox, Seibert, Jarvie and Richards Halls and the churches
+     `quad.py`) and the gymnasium (`gymnasium.py`); windows and doors of these four are guesses until there is a
+     photograph. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
+     (`stjohns.py`; its front is from a photograph), Knox, Seibert, Jarvie and Richards Halls and the other churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
-   - Walks and lawns round the halls are read from the aerial (`grounds.py`).
+   - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
+     Hall are from the scan (`T_BANKS` in `quad.py`).
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
      needed; a web search on 29 December 2026 found none that may be used as a source.

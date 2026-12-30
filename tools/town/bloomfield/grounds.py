@@ -1,7 +1,8 @@
 """The ground round Bloomfield's campus halls that the map lacks, read from the 2020 aerial: walks,
-landings, a drive, the arched drive before Westminster Arts Center, and lawn where shadows were
-asphalt."""
+landings, fields of brick, a drive, the arched drive before Westminster Arts Center, and lawn where
+shadows were asphalt."""
 
+from looks import material
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 
@@ -37,6 +38,11 @@ LANDINGS = [
     Polygon([(97.5, -287.2), (103.5, -286.3), (103.8, -290.0), (109.0, -294.8), (103.4, -299.0),
              (99.0, -297.0)]),
 ]  # fmt: skip
+# flat fields of brick before Talbott Hall: west, south, east, north
+BRICKS = [(119.0, -178.4, 121.7, -174.7), (119.0, -183.2, 121.7, -180.0),
+          (124.5, -171.5, 127.2, -167.8)]  # fmt: skip
+PAVER = material("brick", "#8f6352")
+LIFT = 0.025  # metres over the ground round them
 SHADOWS = [
     box(53.0, -190.0, 66.0, -179.0),
     box(90.0, -300.0, 173.5, -262.0),
@@ -56,3 +62,23 @@ def plaza():
 def green():
     """Where the plan still has beds, trees and shadows beside a hall as asphalt: it is lawn."""
     return unary_union(SHADOWS)
+
+
+def build(m, p):
+    """The fields of brick, in pieces of about a metre so that they follow the ground."""
+    for x0, y0, x1, y1 in BRICKS:
+        xs, ys = (
+            [a + (b - a) * k / round(b - a) for k in range(round(b - a) + 1)]
+            for a, b in ((x0, x1), (y0, y1))
+        )
+
+        def at(x, y, z=LIFT):
+            return x, y, p.z(x, y) + z
+
+        for a, b in zip(xs, xs[1:], strict=False):
+            for c, d in zip(ys, ys[1:], strict=False):
+                m.poly([at(a, c), at(b, c), at(b, d), at(a, d)], PAVER)
+        round_ = [(x, y0) for x in xs] + [(x1, y) for y in ys[1:]]
+        round_ += [(x, y1) for x in xs[-2::-1]] + [(x0, y) for y in ys[-2::-1]]
+        for a, b in zip(round_, round_[1:], strict=False):
+            m.poly([at(*a, -0.1), at(*b, -0.1), at(*b), at(*a)], PAVER)

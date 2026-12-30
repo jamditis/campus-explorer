@@ -147,7 +147,19 @@ T_RING = [(0, 0), (7.8, 0.2), (7.8, 1.3), (18.7, 1.2), (18.5, 24.3), (-0.6, 24.7
           (-2.2, 17.6), (-2.5, 6.7), (-0.1, 6.7)]  # fmt: skip
 T_STEP = 8.8  # where the higher roof begins
 T_TERRACE = (-6.4, -2.2, 7.0, 17.3)
-T_BANKS = [(-8.0, -0.5, 17.3, 24.0), (-8.0, -2.0, 0.0, 7.0)]
+# the planted banks beside the terrace: columns (e), then rows of n and the heights from the scan
+T_BANKS = [
+    ((-8, -5.8, -5, -4, -3, -0.5), [
+        (17.3, 40.7, 41.1, 41.45, 41.8, 41.9, 41.95), (20, 40.68, 40.72, 41.15, 41.6, 41.9, 41.95),
+        (22, 40.65, 40.72, 41.2, 41.5, 41.75, 41.92), (23.2, 40.65, 40.74, 41.15, 41.5, 41.5, 41.6),
+        (24, 40.7, 41.0, 41.2, 41.25, 41.3, 41.15),
+        (26, 40.6, 40.8, 40.8, 40.9, 40.8, 40.7)]),
+    ((-8, -7, -6, -5, -3.5, -2), [
+        (-1, 40.8, 40.8, 40.9, 40.9, 40.9, 40.7), (0, 40.8, 40.98, 41.12, 41.25, 41.3, 41.0),
+        (2, 40.8, 41.02, 41.4, 41.62, 41.75, 41.75), (5, 40.8, 41.0, 41.48, 41.72, 41.85, 41.9),
+        (7, 40.72, 40.95, 41.3, 41.68, 41.9, 41.98)]),
+]  # fmt: skip
+T_TREES = [(131.3, -172.1, 8.1, 3.3, 2, 41.9), (129.0, -185.3, 7.2, 3.3, 3, 41.7)]  # on the banks
 T_RAMP = (11.0, 23.5, -0.4, 1.25)  # down to the basement, along the south wall
 S_RING = [(0, 0), (28.4, 0), (28.4, 23.9), (15.5, 23.9), (15.5, 11.9), (0, 11.9)]
 S_LINK = [(-5.2, 0.2), (0.05, 0.0), (0.05, 11.7), (-8.4, 13.0), (-9.0, 6.2), (-5.2, 5.9)]
@@ -156,13 +168,18 @@ L_RING = [(0.1, 0.1), (10.9, 0.3), (10.9, 6.8), (9.1, 6.8), (9.1, 28.8), (0.1, 2
 L_ANNEX = (-3.9, 0.15, 19.8, 28.6)
 
 
+def ground_of(bank):
+    across, rows = bank
+    return flat(across[0], across[-1], rows[0][0], rows[-1][0])
+
+
 def footprint():
     c, t, s, w = clee(), talbott(), schweitzer(), long_wing()
     parts = [c.ring(C_RING), c.ring(flat(*C_AREA)), t.ring(T_RING), t.ring(flat(*T_TERRACE)),
              t.ring(flat(T_TERRACE[0] - 1.68, T_TERRACE[0] + 0.05, *T_TERRACE[2:])),
              t.ring(flat(*T_RAMP)), s.ring(S_RING), s.ring(S_LINK), s.ring(flat(*S_STAIR)),
              w.ring(L_RING), w.ring(flat(*L_ANNEX))]  # fmt: skip
-    return unary_union([*parts, *(t.ring(flat(*b)).buffer(-0.25) for b in T_BANKS)]).buffer(0)
+    return unary_union([*parts, *(t.ring(ground_of(b)).buffer(-0.25) for b in T_BANKS)]).buffer(0)
 
 
 def well(f, area, z, slope=0.0):
@@ -203,16 +220,18 @@ def build_clee(m, ground):
                 41.0 - k * (41.0 - low) / 4, STEP)  # fmt: skip
 
 
-def bank(f, area, ground, top):
-    """A planted slope from the wall down to the lawn, which runs a little under its edge."""
-    e0, e1, n0, n1 = area
-    foot = [(e, n, ground(*f.at(e, n))) for e, n in ((e0, n0), (e0, n1), (e1, n0), (e1, n1))]
-    c, d = (e0 + 3.2, n1 - 2.6, top), (e0 + 3.2, n0 + 2.6, top)
-    p, q = (e1, n1 - 2.6, top), (e1, n0 + 2.6, top)
-    for a, b, *up in ((foot[0], foot[1], c, d), (foot[0], foot[2], q, d), (foot[1], foot[3], p, c)):
-        f.face([a, b, up[0]], LAWN)
-        f.face([a, up[0], up[1]], LAWN)
-    f.face([d, c, p, q], LAWN)
+def bank(f, across, rows, ground):
+    """A planted slope from the walk up to the wall, as measured; its outer edges meet the lawn."""
+    pts = []
+    for n, *heights in rows:
+        level = [ground(*f.at(e, n)) - 0.02 for e in across]
+        out = n in (rows[0][0], rows[-1][0]) and not 6 < n < 18  # the other ends stand at the steps
+        z = level if out else [level[0], *heights[1:]]
+        pts.append([(e, n, h) for e, h in zip(across, z, strict=True)])
+    for low, high in zip(pts, pts[1:], strict=False):
+        for a, b, c, d in zip(low, low[1:], high[1:], high, strict=False):
+            f.face([a, b, c], LAWN)
+            f.face([a, c, d], LAWN)
 
 
 def build_talbott(m, ground):
@@ -239,7 +258,12 @@ def build_talbott(m, ground):
         e = e0 - (k - 1) * 0.24
         f.solid(e - 0.25, e, n0, n1, LOW, 41.98 - k * (41.98 - low) / count, STEP)
     for b in T_BANKS:
-        bank(f, b, ground, 41.8)
+        bank(f, *b, ground)
+    foot = [(-2.0, n) for n in (6.7, 5, 2, 0)]  # south of the terrace the bank ends at a wall
+    with m.inferred():  # its material is a guess
+        for (e, a), (_, b), za, zb in zip(foot, foot[1:], (41.98, 41.9, 41.75), (41.9, 41.75, 41.0),
+                                          strict=False):  # fmt: skip
+            f.face([(e, a, LOW), (e, b, LOW), (e, b, zb), (e, a, za)], STEP, (1, 0, 0))
     sides(f, well(f, T_RAMP, 38.8, 1.0)[:2], ground)
 
 
@@ -277,3 +301,4 @@ def build(m, p):
     build_clee(m, p.z)
     build_talbott(m, p.z)
     build_schweitzer(m, p.z)
+    p.d["trees"] += T_TREES

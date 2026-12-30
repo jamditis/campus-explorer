@@ -1,9 +1,15 @@
 """A brook between walls (tools/town/brook.py): found in the scan, and closed when it is built."""
 
+import contextlib
 import importlib.util
+import io
+import json
 import sys
+import tempfile
+import types
 import unittest
 from pathlib import Path
+from unittest import mock
 
 LIBS = all(importlib.util.find_spec(n) for n in ("numpy", "scipy", "shapely"))
 sys.path.insert(0, str(Path(__file__).parents[2] / "tools" / "town"))
@@ -41,6 +47,23 @@ class Brook(unittest.TestCase):
         self.assertAlmostEqual(shape.area / 84, 6, delta=1)
         self.assertTrue(shape.contains(Point(3, 80)) and shape.contains(Point(3, 20)))
         self.assertFalse(shape.contains(Point(3, 50)) or shape.contains(Point(-3, 80)))
+
+    def test_the_command_reads_the_survey_as_fetch_writes_it(self):
+        pts = np.c_[self.scan(), np.zeros((len(self.scan()), 4))] + (0, -7040, 0, 0, 0, 0, 0, 0)
+        ways = {"1": ([(0.0, 100.0), (0.0, 0.0)], {"waterway": "stream", "name": "Brook"})}
+        with tempfile.TemporaryDirectory() as folder, io.StringIO() as said:
+            at = Path(folder)
+            (at / "lid").mkdir()
+            np.savez(at / "lid" / "lidar.npz", pts=pts)
+            place = {"origin": [0, -7040], "box": [-50, 0, 50, 100]}
+            (at / "place.json").write_text(json.dumps(place))
+            street = [[[-20, 46], [20, 46], [20, 54], [-20, 54]]]
+            (at / "plan.json").write_text(json.dumps({"road": [street]}))
+            plan = types.SimpleNamespace(read_osm=lambda *_: (ways, {}, {}))
+            with mock.patch.dict(sys.modules, plan=plan), contextlib.redirect_stdout(said):
+                brook.main(at, at)
+            name, runs = said.getvalue().split(" ", 1)
+        self.assertEqual((name, len(json.loads(runs))), ("Brook", 2))
 
     def test_the_water_never_runs_uphill(self):
         level = [r[4] for run in self.runs() for r in run]

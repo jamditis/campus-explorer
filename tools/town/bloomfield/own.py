@@ -1,7 +1,7 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
 (station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
 westminster.py, collegehall.py, library.py, quad.py,
-gymnasium.py) and what the viewer needs to know of it."""
+gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
 
 import json
 from pathlib import Path
@@ -17,6 +17,7 @@ import names
 import quad
 import rails
 import station
+import stjohns
 import techcenter
 import westminster
 from shapely.geometry import Polygon
@@ -28,7 +29,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID}
+    | {gymnasium.ID, stjohns.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -59,6 +60,7 @@ def holes():
         | library.footprint()
         | quad.footprint()
         | gymnasium.footprint()
+        | stjohns.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -98,6 +100,8 @@ def build(m, p, _rail_z):
     library.build(m, p)
     quad.build(m, p)
     gymnasium.build(m, p)
+    stjohns.build(m, p)
+    grounds.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
