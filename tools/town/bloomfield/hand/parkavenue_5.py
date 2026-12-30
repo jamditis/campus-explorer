@@ -170,6 +170,7 @@ def lean(m, p, b, known, near, road):
     whole = known | {"plant": False}
     town.block(m, p, b | {"body": body}, whole, looks.of(b, known), near, road, 2)
     corner(m, p, f, c, s, inner, high)
+    on_roof(m, b)
     mats = {"tile": looks.material("shingles", "#7f6251"), "dark": looks.paint("#5a3c2e")}
     pts, foot, top, out = list(ring.exterior.coords), b["low"] + 3.45, b["body"][0][1], 0.95
     for a, c in zip(pts, pts[1:], strict=False):
@@ -213,6 +214,23 @@ def lean(m, p, b, known, near, road):
                     w.at(s - half, top, 0.03)], mats["tile"])  # fmt: skip
             m.poly([w.at(s - half, z, 0), w.at(s + half, z, 0), w.at(s + half, z, o),
                     w.at(s - half, z, o)], mats["dark"])  # fmt: skip
+
+
+def on_roof(m, b):
+    """A raised square part at the back corner with three vents, three pale units, a red-topped and
+    a dark box (seen from above in Google Earth, by eye, December 2026). UNVERIFIED: sizes and
+    places."""
+    top, u = b["body"][0][1], (0.942, 0.335)
+    pale, dark, red = (looks.paint(c) for c in ("#d2d3cf", "#3b4046", "#9a4336"))
+    with m.inferred():
+        m.box((-270.9, 187.2), u, (2.4, 2.4), top - 0.1, top + 1.1, dark)
+        for k in (-1.2, 0.0, 1.2):
+            m.box((-270.9 + k, 187.2), u, (0.12, 0.12), top + 1.1, top + 1.5, pale)
+        for x, y in ((-291.0, 181.5), (-286.5, 183.0), (-282.0, 184.5)):
+            m.box((x, y), u, (0.8, 0.6), top - 0.1, top + 0.8, pale)
+        m.box((-283.0, 179.5), u, (0.6, 0.6), top - 0.1, top + 0.7, pale)
+        m.box((-283.0, 179.5), u, (0.65, 0.65), top + 0.7, top + 0.8, red)
+        m.box((-278.5, 180.5), u, (0.7, 0.6), top - 0.1, top + 0.8, dark)
 
 
 def corner(m, p, f, c, s, inner, high):

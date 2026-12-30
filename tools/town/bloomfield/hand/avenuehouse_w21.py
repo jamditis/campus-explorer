@@ -1,12 +1,13 @@
 """Two neighbours on Bloomfield Avenue, each the kit's as its look says it (looks/-2_-1.json) with
-what a look cannot say. The white house with two gables: its red-brown brick steps with a thin dark
-railing on both sides and the low hedge from them to its right end (street photographs of 2018).
-The brick hall beside it: the high white panels over its walls, standing out all round but at the
-back, and the glass that goes on round the corner (seen in the street, October 2026), and the dark
-red words on its back wall, over the band and the large window (photograph of 3 October 2024, which
-shows only the end of the words).
+what a look cannot say. The white house with two gables: its red-brown brick steps with a thin
+dark railing on both sides and the low hedge from them to its right end (street photographs of
+2018). The brick hall beside it: the high white panels over its walls, standing out all round but
+at the back, and the glass entrance that stands back at the corner to the car park, turned to the
+corner, under the white panels on thick round columns (seen in the street, October 2026), and the
+dark red words on its back wall, over the band and the large window (photograph of 3 October 2024,
+which shows only the end of the words).
 UNVERIFIED: how many steps, the hedge's height and distance, the first letters of the words, how
-far the white panels stand out."""
+far the white panels stand out, how far the entrance stands back, the place of its rail."""
 
 import math
 from pathlib import Path
@@ -22,6 +23,11 @@ from shapely.geometry import Point, Polygon
 
 HOUSE, HALL = "1238417714", "1238417713"
 IDS = (HOUSE, HALL)
+# the hall's outline without its corner at the car park, where the entrance stands back; the corner
+CUT = [(-149.6, -26.94), (-167.46, -31.02), (-178.62, -36.3), (-171.93, -48.22),
+       (-167.21, -47.15), (-144.81, -36.96)]  # fmt: skip
+CORNER = [(-170.71, -50.39), (-169.73, -50.84), (-166.61, -49.28)]
+COLUMNS = [(-170.2, -49.9), (-167.1, -48.9)]
 
 
 def build(m, p):
@@ -81,28 +87,48 @@ def railing(m, home, porch, s, t, half):
                   z(d) + 0.9, iron)  # fmt: skip
 
 
+def railing_at(m, p, a, b):
+    """A grey rail beside the way to the hall's entrance."""
+    long, grey = math.dist(a, b), looks.paint("#8d9294", "metal")
+    u, n = ((b[0] - a[0]) / long, (b[1] - a[1]) / long), 4
+    for k in range(n + 1):
+        c = (a[0] + u[0] * long * k / n, a[1] + u[1] * long * k / n)
+        m.box(c, u, (0.025, 0.025), p.z(*c) - 0.2, p.z(*c) + 0.95, grey)
+    c = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
+    for h in (0.45, 0.9):
+        m.box(c, u, (long / 2, 0.025), p.z(*c) + h, p.z(*c) + h + 0.05, grey, bottom=True)
+
+
 def hall(m, p, all_, known):
     b = all_[HALL] | {"look": looks.of(all_[HALL], known)}
-    ground = Polygon(b["body"][0][0]).buffer(0)
+    (outline, top), low = b["body"][0], b["low"]
+    b["body"] = [[CUT, top]]
+    ground = Polygon(CUT)
     near = [(Polygon(q["body"][0][0]).buffer(0), q["body"][0][1])
             for k, q in all_.items() if k != HALL]  # fmt: skip
     near = [q for q in near if q[0].distance(ground) < 2]
     kit.block(m, p, b, known, b["look"], near, p.shape("road"), 2)
-    ring = list(ground.exterior.coords)
-    if not ground.exterior.is_ccw:
-        ring = ring[::-1]
-    block = fronts.Block(m, ring, b["low"], b["body"][0][1], known, {},
-                         fronts.sides.compass(known["front"]))  # fmt: skip
-    white, top = looks.paint("#eff0ee", "metal"), b["body"][0][1]
-    for s, e, name, *_ in block.walls:
+    way = fronts.sides.compass(known["front"])
+    whole = Polygon(outline).buffer(0).exterior
+    whole = list(whole.coords) if whole.is_ccw else list(whole.coords)[::-1]
+    white, z = looks.paint("#eff0ee", "metal"), low + 3.05
+    for s, e, name, *_ in fronts.Block(m, whole, low, top, known, {}, way).walls:
         if name != "back":
             w = Wall(m, s, e, {"white": white})
-            w.slab(-0.34, w.len + 0.34, b["low"] + 3.05, top + 0.12, 0.35, "white", under=True,
-                   back=-0.3)  # fmt: skip
-        if name != "back" and w.len < 1.3:  # the short piece at the corner: glass goes round it
-            w.mats |= {"glass": looks.paint("#22282c", "metal"), "post": looks.paint("#2b2e30")}
-            w.flat(0, w.len, b["low"], b["low"] + 3.05, "post", 0.02)
-            w.flat(0.06, w.len - 0.06, b["low"] + 0.35, b["low"] + 2.9, "glass", 0.03)
+            w.slab(-0.34, w.len + 0.34, z, top + 0.12, 0.35, "white", under=True, back=-0.3)
+    roof = [CUT[3], CORNER[0], CORNER[1], CORNER[2], CUT[4]]  # over the entrance
+    m.poly([(*q, z + 0.05) for q in roof[::-1]], white)
+    m.poly([(*q, top - 0.55) for q in roof], looks.paint("#2f3235"))
+    for x, y in COLUMNS:
+        ring = [(x + 0.24 * math.cos(k * math.tau / 14), y + 0.24 * math.sin(k * math.tau / 14))
+                for k in range(14)]  # fmt: skip
+        m.prism(ring, p.z(x, y) - 0.3, z + 0.05, white)
+    block = fronts.Block(m, [*CUT, CUT[0]], low, top, known, {}, way)
+    s, e, *_ = max((q for q in block.walls if q[2] == "front"), key=lambda q: math.dist(q[0], q[1]))
+    w = Wall(m, s, e, {"white": white})
+    w.flat(w.len - 1.05, w.len, low, z, "white", 0.02)
+    with m.inferred():
+        railing_at(m, p, (-165.6, -48.6), (-161.6, -46.8))
     lo, hi = block.extent["back"]
     at, _, more = known["windows"]["back"]["1"][1]
     t = lo + (hi - lo) * at

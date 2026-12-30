@@ -1,17 +1,19 @@
 """Three neighbours on Bloomfield Avenue, each the kit's as its look says it (looks/-2_-1.json)
 with what a look cannot say. The low brick hall (seen in the street, October 2026): the dark red
-frame of its window, the two leaves of the red door, a red and black sign, a bench and a table
-before it, and the blue strip on the rear wall (view of 2018). Its tall sign on a dark post in a low
-brick planter at the walk, from street photographs of 2018, without its words. The house beside it:
-its block at the avenue in cream panels with their joints on three sides, the three wide windows of
-its long sides, the two window bands, the glazing up the slope of the gable (dark: seen in the
+frame of its window and of the grey roller door, the two leaves of the red gate, a red and black
+sign, a wooden axe on the gable, a bench and a table before it, its darker slope to the north-west
+as that of the blue shed behind it (seen from above in Google Earth, by eye, December 2026), and
+the blue strip on the rear wall (view of 2018). Its tall sign on a dark post in a low brick
+planter at the walk, from street photographs of 2018, without its words. The house beside it: its
+block at the avenue in beige-pink panels with their joints on three sides, the three wide windows
+of its long sides, the two window bands, the glazing up the slope of the gable (dark: seen in the
 street, October 2026), the open recess behind square columns at the left corner, the shop window,
-the pale door and the sign line, from four street photographs of 2018. The house at the corner: the
-bracketed cornice of the Glen Ridge nomination (1978-80, entry 308) up its two gables, where the kit
-hangs no brackets (its ridge runs along the avenue: aerial of 2020).
+the pale door and the sign line, from four street photographs of 2018. The house at the corner:
+the bracketed cornice of the Glen Ridge nomination (1978-80, entry 308) up its two gables, where
+the kit hangs no brackets (its ridge runs along the avenue: aerial of 2020).
 UNVERIFIED: the strip's height, the size of the brackets, how far the tall sign stands from the
-wall, the metres of the panels and of the openings between them, how deep the recess is and the door
-in it, where the hall's sign, bench and table are."""
+wall, the metres of the panels and of the openings between them, how deep the recess is and the
+door in it, where the hall's sign, bench and table are."""
 
 import math
 from pathlib import Path
@@ -24,8 +26,9 @@ import sides
 from facade import Wall
 from shapely.geometry import Point
 
-HALL, PORCH, CORNER = "1126027207", "1238417715", "s-233_-21"
-IDS = {HALL: 1970, PORCH: 1890, CORNER: 1900}
+HALL, PORCH, CORNER, SHED = "1126027207", "1238417715", "s-233_-21", "1126027205"
+IDS = {HALL: 1970, PORCH: 1890, CORNER: 1900, SHED: 1970}
+DARK = {HALL: "#7d8a97", SHED: "#54585a"}  # the roof's slope to the north-west
 
 
 class Panelled(houses.House):
@@ -37,9 +40,9 @@ class Panelled(houses.House):
             return
         old = self.mats
         self.mats = old | {
-            "wall": looks.material("stucco", "#dccfb4"), "joint": looks.paint("#a89b80"),
+            "wall": looks.material("stucco", "#dcc6b4"), "joint": looks.paint("#a8947f"),
             "blind": looks.paint("#cdd6d2"), "sign": looks.paint("#a9615a"),
-            "leaf": looks.paint("#dedbd0", "metal"), "dark": looks.paint("#343b40"),
+            "leaf": looks.paint("#c3c6c5", "metal"), "dark": looks.paint("#343b40"),
             "green": ("grass", "hedge_4d6b3c", "#4d6b3c")}  # fmt: skip
         if against or s == "w":
             super().wall(p, s, ends, against, detail)
@@ -84,6 +87,7 @@ class Panelled(houses.House):
         c, d, e, f = lower[2]
         w.flat(c, d, e, e + 2.15, "leaf", -0.4)
         w.flat(c + 0.2, d - 0.2, e + 0.9, e + 1.95, "glass", -0.39)
+        w.flat(c, d, e + 2.15, e + 2.25, "leaf", -0.39)  # a square light over the door
         w.slab(0.4, long - 0.5, z + 3.7, z + 3.95, 0.04, "sign")
         mid = long / 2
         peak = p.z(*p.ridge(a, b))
@@ -177,10 +181,24 @@ def build(m, p):
         fine = 2 if b["id"] == PORCH else p.own.detail(kit.Polygon(b["body"][0][0]))
         with m.inferred(looks.guessed(row, look).__contains__):
             home.build(fine)
+        if b["id"] in DARK:
+            dark_slope(home, looks.material("shingles", DARK[b["id"]]))
         if b["id"] == HALL:
             hall(m, home, look, p.z)
         elif b["id"] == CORNER:
             brackets(m, home)
+            c = home.xy(12.0, 7.6)  # the pale flue behind the ridge
+            m.box(c, home.u, (0.13, 0.13), home.low + 6.0, home.low + 9.2,
+                  looks.paint("#c9ccca", "metal"))  # fmt: skip
+
+
+def dark_slope(home, mat):
+    """The slope of the roof to the north-west in its darker colour."""
+    p = home.main
+    mid = (p.y0 + p.y1) / 2
+    for ring in p.planes():
+        if sum(y for _, y in ring) / len(ring) > mid:
+            home.m.poly([home.pt(x, y, p.z(x, y) + 0.04) for x, y in ring], mat)
 
 
 def brackets(m, home):
@@ -206,15 +224,18 @@ def hall(m, home, look, p_z):
     part = home.main
     side = lambda s: Wall(m, *(home.xy(*q) for q in part.side(s)), mats)  # noqa: E731
     z, w, rows = home.low + home.base, side(home.head), look["windows"]["front"]["1"]
-    (door, _, d), (pane, _, q) = rows
+    (door, _, d), (gate, _, g), (pane, _, q) = rows
     with m.inferred():  # where they are along the front, and their size
         s = w.len * door
         w.flat(s - 0.03, s + 0.03, z, z + d["h"], "joint", -0.08)
         w.slab(s - 1.3, s + 1.3, z + d["h"] + 0.15, z + d["h"] + 0.8, 0.1, "red")
         w.flat(s - 1.22, s + 1.22, z + d["h"] + 0.23, z + d["h"] + 0.72, "black", 0.11)
+        s, half = w.len * gate, g["w"] / 2
+        frame(w, s - half, s + half, z, z + g["h"], "red", foot=False)
         s, half = w.len * pane, q["w"] / 2
         frame(w, s - half, s + half, z + q["sill"], z + q["sill"] + q["h"], "red")
-        seat(m, w, p_z, w.len * 0.53)
+        seat(m, w, p_z, w.len * 0.7)
+        axe(m, w, z + 5.1)
     pole_sign(m, w, p_z, w.len * 0.9)
     w = side({"s": "n", "n": "s", "e": "w", "w": "e"}[home.head])
     spots = [
@@ -228,6 +249,15 @@ def hall(m, home, look, p_z):
     s = spots[1][0]
     for a, c in ((s - 1.9, s - 0.6), (s + 0.6, s + 1.3)):  # beside the door down to the ground
         w.flat(a, c, z, z + 0.8, "blue", 0.015)
+
+
+def axe(m, w, z):
+    """The large wooden axe on the gable."""
+    wood, s = looks.paint("#8a6440"), w.len / 2
+    w.mats = w.mats | {"wood": wood}
+    w.slab(s - 1.3, s + 1.3, z, z + 0.14, 0.14, "wood", back=0.04)
+    line = [(0.75, -0.05), (1.15, -0.05), (1.35, -0.6), (0.55, -0.6)]
+    m.poly([w.at(s + a, z + h, 0.16) for a, h in line[::-1]], looks.paint("#9a7850"))
 
 
 def seat(m, w, ground, s):

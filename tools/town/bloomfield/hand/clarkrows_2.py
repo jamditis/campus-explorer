@@ -1,13 +1,17 @@
-"""Rows of houses that the plan holds in one outline, each built as its own house with its own roof,
-walls and porch (Glen Ridge nomination 1978-80, entries 289, 295 to 301, 304 and 305). The place
-of each comes from the aerial and the scan; the nomination gives storeys, roof form, dormers,
-porch form and most walls. The five houses at the avenue: colours, roofs, dormers, porches, bays,
-shutters and steps as seen in the street, October 2026; the wide side gable of the first, its
-side windows and the gabled end of its porch, the round window of the second and the white fence
-are on street photographs of 2018 (their look names them); the front windows and side bay of the
-second, and the returned eaves and side dormer of the third, are on photograph 19 of the
-nomination. The roofs' forms and most chimneys are the aerial's of 2020. UNVERIFIED: what each
-row names as `unverified`."""
+"""Rows of houses that the plan holds in one outline, each built as its own house with its own
+roof, walls and porch (Glen Ridge nomination 1978-80, entries 289, 295 to 301, 304 and 305). The
+place of each comes from the aerial and the scan; the nomination gives storeys, roof form,
+dormers, porch form and most walls. The five houses at the avenue: colours, roofs, dormers,
+porches, bays, shutters and steps as seen in the street, October 2026; the wide side gable of the
+first, its side windows and the gabled end of its porch, the round window of the second and the
+white fence are on street photographs of 2018 (their look names them); the front windows and side
+bay of the second, and the returned eaves of the third, are on photograph 19 of the nomination.
+The two houses in the outline west of them, as seen in the street, October 2026: the eastern with
+a red door and an oval glass, the western with a small gable over the door of its closed porch and
+white lattice between brick piers below. Roofs, dormers and chimneys of all seven are as seen from
+above in Google Earth, by eye, December 2026. The roofs' forms and most chimneys are the aerial's
+of 2020.
+UNVERIFIED: what each row names as `unverified`."""
 
 import math
 
@@ -21,7 +25,6 @@ from shapely.geometry import Point
 SRC = ["Glen Ridge nomination 1978-80"]
 SEEN = [*SRC, "seen in the street, October 2026"]
 ABOVE = "seen from above in Google Earth, by eye, December 2026"
-ROOFED = ["wall", "trim", "door", "windows", "panes", "frame", "base"]  # its roof is the aerial's
 GUESS = ["wall", "trim", "door", "windows", "panes", "frame", "chimneys", "roof", "base"]
 
 
@@ -34,9 +37,12 @@ def side_gabled(x0, x1, y0, y1, back, more):
     return {"parts": [[x0, x1, y0, y1, "ridge_x", 6.4, 0.86], *back], "panes": [3, 1, 1, 1]} | more
 
 
-def dormer(roof, wide, windows, at=0.5):
+PALE = {"colors": {"roof": "#b5b8b9"}}
+
+
+def dormer(roof, wide, windows, at=0.5, more=None):
     return [{"side": "front", "at": at, "wide": wide, "high": 1.45, "back": 0.9, "roof": roof,
-             "windows": windows}]  # fmt: skip
+             "windows": windows} | (more or {})]  # fmt: skip
 
 
 SHED = {"kind": "open", "deep": 2.3, "roof": "shed", "posts": "square"}
@@ -44,13 +50,13 @@ SHED = {"kind": "open", "deep": 2.3, "roof": "shed", "posts": "square"}
 ROWS = {
     "s-256_-3": [
         {"year": 1910, "front": "n", "wall": ["siding", "#cddbe1"], "roof": "#a19c93",
-         "trim": "#f2f4f3", "door": "#5a2a26", "returns": True, "panes": [1, 1, 1, 1],
-         "src": SEEN, "unverified": ["door", "base", "windows"], "shutters": "#f6f7f5",
+         "trim": "#f2f4f3", "door": "#c0902f", "returns": True, "panes": [1, 1, 1, 1],
+         "src": [*SEEN, ABOVE], "unverified": ["base", "windows"], "shutters": "#f6f7f5",
          "parts": [[0.4, 9.2, 2.5, 12, "ridge_y", 6.3, 0.82],
                    [0.385, 4.8, 3.7, 10.7, "ridge_x", 6.75, 0.86],
                    [0.6, 9.0, 0.2, 2.8, "ridge_x", 3.15, 0.6],
                    [0.8, 8.7, 12, 14.2, "flat", 3.8, 0]],
-         "windows": {"front": {"1": [[0.2, "sash"], door(0.5), [0.8, "sash"]],
+         "windows": {"front": {"1": [[0.2, "sash"], door(0.58), [0.82, "sash"]],
                                "2": [[0.24, "sash"], [0.76, "sash"]], "attic": []},
                      "back": {"1": [[0.5, "ribbon", {"w": 6.4, "h": 1.35, "leaves": 7}]],
                               "2": [[0.75, "sash"]], "attic": [[0.5, "sash"]]},
@@ -60,14 +66,14 @@ ROWS = {
                               "attic": [[0.6, "pair"]]}},
          "dormers": [{"side": "front", "at": 0.5, "wide": 3.0, "high": 1.15, "back": 0.8,
                       "roof": "gable", "windows": 3}],
-         "porches": [{"kind": "open", "posts": "square", "steps": 0.5, "flight": 1.3,
+         "porches": [{"kind": "open", "posts": "square", "steps": 0.58, "flight": 1.3,
                       "colors": {"steps": ["concrete", "#4d5155"]}}],
          "chimneys": [[5.4, 9.4, 11.2]]},
         side_gabled(10.6, 18.7, 2.5, 11.7, [[11, 18.3, 11.7, 14.2, "flat", 3.6, 0]],
         {"year": 1915, "front": "n", "wall": ["siding", "#a5c8db"], "roof": "#686d6e",
-         "src": SEEN, "trim": "#f3f3ee", "door": "#dcd8cc", "shutters": "#44566a",
-         "dormers": dormer("shed", 4.2, 2, 0.53), "eaves": "rafters",
-         "unverified": ["door", "frame", "base"], "panes": [1, 1, 1, 1],
+         "src": [*SEEN, ABOVE], "trim": "#f3f3ee", "door": "#f0efe9", "shutters": "#44566a",
+         "dormers": dormer("shed", 4.2, 2, 0.53, PALE), "eaves": "rafters",
+         "unverified": ["windows.right", "windows.back", "base"], "panes": [1, 1, 1, 1],
          "windows": {"front": {"1": [[0.33, "sash", {"w": 1.15, "h": 1.7, "sill": 0.6}],
                                      [0.48, "sash", {"w": 0.55, "h": 1.7, "sill": 0.6}],
                                      [0.67, "door", {"light": 0.35}]],
@@ -76,15 +82,14 @@ ROWS = {
          "bays": [{"side": "left", "at": 0.3, "wide": 3.2, "deep": 0.6, "floors": [1],
                    "shape": "square", "roof": "none"}],
          "porches": [SHED | {"wide": 7.6, "posts": "box",
-                             "colors": {"steps": ["concrete", "#6f7f8e"]}}],
+                             "colors": {"steps": ["concrete", "#eceeec"]}}],
          "chimneys": [[15.2, 8.0, 11.4]]}),
-        {"year": 1911, "front": "n", "wall": ["shingles", "#afbdc8"], "roof": "#565c60",
-         "src": SEEN, "unverified": ["door", "windows", "panes", "frame", "base"],
-         "trim": "#f2f3f0", "door": "#6a3a2a", "returns": True, "panes": [1, 1, 1, 1],
+        {"year": 1911, "front": "n", "wall": ["siding", "#afbdc8"], "roof": "#999d9f",
+         "src": [*SEEN, ABOVE], "unverified": ["windows", "panes", "base"],
+         "trim": "#f2f3f0", "door": "#dfe2e2", "returns": True, "panes": [1, 1, 1, 1],
          "pents": [{"side": "front", "z": 6.3, "deep": 0.8, "rise": 0.28}],
-         "dormers": [{"side": "left", "at": 0.62, "wide": 1.7, "high": 1.2, "back": 0.9,
-                      "roof": "gable", "windows": 1}],
-         "parts": [[19.8, 28.1, 2.6, 12.3, "ridge_y", 6.4, 1.0],
+         "parts": [[19.8, 28.1, 2.6, 12.3, "ridge_x", 6.4, 0.86],
+                   [19.81, 28.09, 2.59, 7.45, "ridge_y", 6.4, 1.0],
                    [20.2, 27.7, 12.3, 14.2, "flat", 3.6, 0]],
          "windows": {"front": {"1": [[0.3, "pair"], door(0.77)], "2": [],
                                "attic": [[0.5, "triple"]]}},
@@ -94,53 +99,62 @@ ROWS = {
                       "colors": {"steps": ["concrete", "#e6e7e4"]}}],
          "fences": [{"kind": "hedge", "side": "front", "out": 3.7, "high": 1.5, "over": 0.0,
                      "gate": 0.77, "color": "#3c5230"}],
-         "chimneys": [[25.2, 8.4, 11.4]]},
+         "chimneys": [[22.4, 8.7, 11.3]]},
         side_gabled(29.2, 37.3, 2.5, 11.7, [[29.6, 36.9, 11.7, 14.2, "flat", 3.6, 0]],
         {"year": 1912, "front": "n", "wall": ["siding", "#b2a987"], "roof": "#5f6467",
-         "src": SEEN, "unverified": ["trim", "door", "windows", "panes", "frame", "base"],
-         "trim": "#eeebe2", "door": "#4a2c24", "dormers": dormer("shed", 5.2, 3, 0.62),
+         "src": [*SEEN, ABOVE], "unverified": ["trim", "windows", "panes", "frame", "base"],
+         "trim": "#eeebe2", "door": "#2f2621",
+         "dormers": dormer("shed", 5.2, 3, 0.62, PALE),
          "eaves": "rafters",
          "windows": {"front": {"1": [[0.3, "triple"], door(0.8)], "2": [[0.24, "sash"],
                                                                         [0.76, "sash"]]}},
          "porches": [{"kind": "enclosed", "at": 0.32, "wide": 4.5, "deep": 2.3, "roof": "shed",
-                      "steps": False}, SHED | {"at": 0.82, "wide": 2.9}],
+                      "steps": False}, SHED | {"at": 0.82, "wide": 2.9,
+                                                "colors": {"steps": ["concrete", "#e3dcc8"]}}],
          "chimneys": [[34.4, 8.3, 11.4]]}),
-        {"year": 1912, "front": "n", "wall": ["siding", "#c5d6bf"], "roof": "#a0a49c",
-         "src": SEEN, "unverified": ["windows", "panes", "frame", "base"],
+        {"year": 1912, "front": "n", "wall": ["siding", "#c5d6bf"], "roof": "#a3aba0",
+         "src": [*SEEN, ABOVE], "unverified": ["windows", "panes", "frame", "base"],
          "trim": "#f5f5f1", "door": "#f1f1ec",
          "parts": [[39.8, 47.2, 2.6, 11.7, "gambrel_y", 5.95, 1.33],
                    [39.9, 47.1, 11.7, 13.9, "flat", 5.6, 0]],
-         "dormers": [{"side": s, "at": 0.45, "wide": 4.0, "high": 1.5, "back": 0.7,
-                      "roof": "shed", "windows": 2} for s in ("right", "left")],
+         "dormers": [{"side": "right", "at": 0.5, "wide": 2.4, "high": 1.4, "back": 0.7,
+                      "roof": "gable", "windows": 1},
+                     {"side": "left", "at": 0.45, "wide": 4.0, "high": 1.5, "back": 0.7,
+                      "roof": "shed", "windows": 2, "colors": {"roof": "#4b5054"}}],
          "windows": {"front": {"1": [[0.3, "pair"], door(0.78)], "2": [[0.76, "sash"]],
-                               "attic": [[0.5, "pair"]]}},
+                               "attic": [[0.28, "small"], [0.5, "small"], [0.72, "small"]]}},
          "bays": [{"side": "front", "at": 0.3, "wide": 2.6, "deep": 0.75, "floors": [2],
                    "hangs": True, "roof": "hip"}],
          "porches": [{"kind": "enclosed", "wide": 6.7, "deep": 2.3, "roof": "hip",
+                      "bays": 4, "colors": {"roof": "#4b5054"},
                       "wall": ["boards", "#f3f3ef"], "knee": ["brick", "#eceae4"],
                       "flight": 1.2}],
-         "chimneys": []},
+         "chimneys": [[43.6, 10.6, 11.6]]},
     ],
-    "s-316_-17": [
+    "s-316_-17": [  # the eastern house, then the western one
         side_gabled(9.4, 16.3, 0.4, 10.7, [],
-        {"year": 1914, "front": "n", "wall": ["siding", "#b7b39f"], "roof": "#50565a",
-         "unverified": ROOFED,
-         "trim": "#edeae0", "door": "#5a2a26", "dormers": dormer("shed", 3.8, 2),
-         "pier": ["stucco", "#b7b39f"],
-         "windows": {"front": {"1": [door(0.25), [0.7, "pair"]], "2": [[0.25, "sash"],
-         [0.75, "sash"]]}},
-         "porches": [{"kind": "open", "wide": 6.2, "deep": 2.4, "roof": "hip", "posts": "pier",
-                      "rail": "wall"}], "chimneys": [[12.6, 7.2, 11.6]]}),
-        {"year": 1914, "front": "n", "wall": ["siding", "#e2e0d6"], "roof": "#665a4e", "unverified": ROOFED, "trim": "#f3f2ec",  # noqa: E501
-         "door": "#3b2d24", "panes": [1, 1, 1, 1],
+        {"year": 1914, "front": "n", "wall": ["siding", "#efebdf"], "roof": "#454c55",
+         "src": [*SEEN, ABOVE], "unverified": ["windows.right", "windows.back", "windows.left"],
+         "trim": "#f4f4f0", "door": "#a5302c", "dormers": dormer("shed", 3.8, 2),
+         "base": ["block", "#8f9191"], "panes": [1, 1, 1, 1], "chimneys": [],
+         "windows": {"front": {"1": [door(0.2), [0.66, "pair"]],
+                               "2": [[0.26, "pair"], [0.74, "pair"]]},
+                     "left": {"1": 2, "2": 2, "attic": 1}},
+         "porches": [{"kind": "open", "wide": 6.2, "deep": 2.4, "roof": "hip", "posts": "square",
+                      "rail": False, "colors": {"trim": "#b08d63"}}]}),
+        {"year": 1914, "front": "n", "wall": ["shingles", "#bfa984"], "roof": "#5d534b",
+         "src": [*SEEN, ABOVE], "unverified": ["windows.right", "windows.back", "windows.left"],
+         "trim": "#f3f2ec", "door": "#f1f0ea", "panes": [1, 1, 1, 1],
+         "base": ["brick", "#8a4b3c"], "dormers": [],
          "parts": [[0.4, 8.1, 0.4, 10.7, "ridge_y", 6.25, 1.05]],
-         "windows": {"front": {"1": [door(0.26), [0.7, "pair"]], "2": [[0.2, "sash"]],
-                               "attic": [[0.5, "vent"]]}},
-         "bays": [{"side": "front", "at": 0.62, "wide": 2.9, "deep": 0.8, "floors": [2],
-         "hangs": True,
-                   "roof": "gable"}],
-         "porches": [{"kind": "enclosed", "wide": 6.9, "deep": 2.4, "roof": "shed"}],
-         "chimneys": [[4.9, 6.7, 11.6]]},
+         "windows": {"front": {"1": [door(0.17), [0.62, "pair"]], "2": [[0.2, "sash"]],
+                               "attic": [[0.5, "sash"]]}},
+         "bays": [{"side": "front", "at": 0.64, "wide": 2.9, "deep": 0.8, "floors": [2],
+                   "shape": "square", "hangs": True, "roof": "gable"}],
+         "porches": [{"kind": "enclosed", "wide": 6.9, "deep": 2.4, "roof": "shed",
+                      "glazing": "picture", "bays": 3,
+                      "colors": {"steps": ["boards", "#f0f0ec"]}}],
+         "chimneys": []},
     ],
     "s-321_18": [  # the eastern house, then the western one
         side_gabled(13.4, 20.3, 1.4, 12.2, [],
@@ -287,6 +301,30 @@ def closed_porch(h):
         h.m.poly([w.at(*q, off) for q in ring], h.mats[mat])
 
 
+def oval(h):
+    """The oval glass in the red door."""
+    p = h.main
+    w = Wall(h.m, *(h.xy(*q) for q in p.side(h.head)), h.mats)
+    t, z = h.groups[0][0] - h.line(p, h.head)[0], h.low + h.base + 1.25
+    for r, high, mat, off in ((0.26, 0.6, "trim", 0.03), (0.2, 0.54, "glass", 0.04)):
+        h.m.poly([w.at(t + r * math.cos(k * math.tau / 20), z + high * math.sin(k * math.tau / 20),
+                       off) for k in range(20)], h.mats[mat])  # fmt: skip
+
+
+def small_gable(h):
+    """The gable over the closed porch's door, and the lattice between the piers under it."""
+    p = next(q for q in h.parts if q not in h.solids)
+    lattice = Wall(h.m, h.xy(p.x1 - 0.25, p.y1 - 0.25), h.xy(p.x0 + 0.25, p.y1 - 0.25), h.mats)
+    t = h.groups[0][0] + p.x1 - 0.25
+    porches.house_roof(lattice, t - 0.85, t + 0.85, 0.7, h.low + p.low - 0.1, "gable", 0.7)
+    foot = max(h.ground(*lattice.at(s, 0, 0.3)[:2]) for s in (0.0, lattice.len))
+    a, n = t + 0.8, 3
+    each = (lattice.len - a) / n
+    for k in range(n if h.low + h.base - 0.2 > foot + 0.1 else 0):
+        lattice.flat(a + each * k + 0.15, a + each * (k + 1) - 0.15, foot, h.low + h.base - 0.14,
+                     "trim", 0.03)  # fmt: skip
+
+
 def fence(m, p):
     mats = {"white": looks.paint("#eceeed", "metal")}
     for a, b in zip(FENCE, FENCE[1:], strict=False):
@@ -317,5 +355,7 @@ def build(m, p):
                     closed_porch(home)
                 if b["id"] == "s-321_18":
                     (two_tone if says["chimneys"] else tall_chimney)(home)
+                if b["id"] == "s-316_-17":
+                    (oval if says["dormers"] else small_gable)(home)
                 if says["year"] == 1915:
                     lean_to(home)

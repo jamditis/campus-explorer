@@ -1,8 +1,8 @@
 """Thirteen buildings west of the green with a part that no look can say (looks/-2_1.json): the
 white rails of the steps at the side of the cream house and the balcony over them, and the two-
-family house whose porches, one over the other, have wide round arches on paired white columns
+family house whose porches, one over the other, have wide arches on paired white columns
 (both seen in the street, view of May 2018); the office house whose upper floor of bronze metal
-panels, the right half darker, leans out over a ground floor of red brick, with a glass entry in
+panels, the right third darker, leans out over a ground floor of red brick, with a glass entry in
 a pale frame, a pale panel with a door and a box over the roof at the left (street photographs of
 August 2018; seen in the street, October 2026); the pale corner stones round the windows of a
 brick apartment house and the small stone diamonds in its parapet (seen in the street, view of
@@ -20,9 +20,17 @@ of them with its low stone planters (seen in the street, October 2026), the pent
 all round a white house at a corner (`pent_ring`; seen in the street, view of October 2025), and
 the white house whose eaves have brackets only beside its front gable.
 
-UNVERIFIED: the size and places of the planters; the size of these gables; the posts and size of
-the balcony; the size of the box on the office's roof and of its panels; the places of the small
-diamonds; the rails of the porches and the rise of their arches; how far the ribbed floor leans
+Later looks (seen in the street, October 2026) gave the terrace with its rail before the cream
+house, the flat arches and closed rails of the two porches with the half round over the attic
+windows, the dark right third, the sign board and notice case of the office, the vent pipes of the
+low row and the diamond over the door of the brick apartment house. The darker cross roof of the
+cream house and the air units on the office: seen from above in Google Earth, by eye, December 2026.
+
+UNVERIFIED: the size of that terrace, of the sign board and of the air units; the places of the
+vent pipes, downpipes and coloured panels on the office's long side; the size and places of the
+planters; the size of these gables; the posts and size of the balcony; the size of the box on the
+office's roof and of its panels; the places of the small
+diamonds; the rise of the arches of the porches; how far the ribbed floor leans
 out, its windows on the long sides, the size of the entry; the depth of the shop's wing; the size
 of the diamonds; the rails and treads of the fire escapes, and their lowest landing."""
 
@@ -123,12 +131,16 @@ def arcade(h):
         step = (w.len - wide) / n
         for z, head in ((h.base, deck - 0.25), (deck, high - 0.1)):
             floor, top = h.low + z, h.low + head
-            spring = floor + 1.75
+            spring = top - 0.5  # wide flat arches
             for k in range(n):
                 c, d = wide + step * k, step * (k + 1)
                 arch(w, c, d, spring, top - 0.12, top)
                 if not (s == h.head and k == n - 1 and z == h.base):
-                    rail(w, c, d, floor)
+                    # shingles over a low wall of white boards below
+                    w.slab(
+                        c, d, floor, floor + 0.9, 0.0, "wall" if z == deck else "trim", back=-0.12
+                    )
+                    w.slab(c, d, floor + 0.86, floor + 0.94, 0.03, "trim", back=-0.15)
             for k in range(n + 1):
                 m = wide / 2 + step * k
                 w.slab(m - wide / 2, m + wide / 2, spring, top, 0.0, "wall", back=-0.22)
@@ -142,6 +154,31 @@ def arcade(h):
                         turn = [math.tau * j / 10 for j in range(10)]
                         ring = [(c[0] + r * math.cos(q), c[1] + r * math.sin(q)) for q in turn]
                         h.m.prism(ring, lo, up, h.mats["trim"])
+
+
+def half_round(h):
+    """The white half round over the pair of windows in the street gable."""
+    a, b = (h.xy(*e) for e in h.main.side(h.head))
+    w, z = Wall(h.m, a, b, h.mats), h.low + h.main.low + 1.62
+    turn = [math.pi * k / 12 for k in range(13)]
+    for t, u in zip(turn, turn[1:], strict=False):
+        line = [(w.len / 2 + q * math.cos(e), z + 0.7 * q * math.sin(e), 0.06)
+                for q, e in ((0.85, t), (1.0, t), (1.0, u), (0.85, u))]  # fmt: skip
+        quad(w, "trim", *line)
+
+
+def open_porches(h):
+    arcade(h)
+    half_round(h)
+
+
+def terrace(h):
+    """The low concrete wall with a white rail along the street front."""
+    a, b = (h.xy(*e) for e in h.main.side(h.head))
+    w = Wall(h.m, a, b, h.mats | {"stone": looks.paint("#b5b0a5", "concrete")})
+    top, out = h.low + h.base - 0.05, 1.3
+    w.slab(0, w.len, h.low - 0.4, top, out, "stone")
+    rail(Wall(h.m, w.at(0, 0, out)[:2], w.at(w.len, 0, out)[:2], h.mats), 0, w.len, top)
 
 
 def handrails(h):
@@ -215,8 +252,18 @@ def wall_gables(h):
         sides.flat_window(front, m, foot + 0.2, 0.8, 1.15, h.look)
 
 
+def low_row(h):
+    wall_gables(h)
+    metal = looks.paint("#8d9092", "metal")
+    with h.m.inferred():  # vent pipes on the roof: seen, their places not
+        for x in (3.0, 9.5, 16.5):
+            z = h.low + h.main.z(x, 5.2)
+            h.m.box(h.xy(x, 5.2), h.u, (0.05, 0.05), z - 0.1, z + 0.55, metal)
+
+
 def side_entry(h):
     handrails(h)
+    terrace(h)
     with h.m.inferred():
         balcony(h)
 
@@ -227,7 +274,11 @@ def ribbed(h):
     p, m = h.main, h.m
     foot, top = h.base + h.storey(p) - 0.12, p.low - 0.16
     mats = h.mats | {"rib": looks.material("boards", "#6f5a42"), "dark": looks.paint("#3f3026"),
-                     "rib2": looks.material("boards", "#4e3e2d"), "cream": CREAM}  # fmt: skip
+                     "rib2": looks.material("boards", "#474b45"), "cream": CREAM,
+                     "gray": looks.material("boards", "#85878a"),
+                     "red": looks.material("boards", "#6d3530"),
+                     "white": looks.paint("#eeeeea"), "blue": looks.paint("#3f6ea5"),
+                     "unit": looks.paint("#d5d6d2", "metal")}  # fmt: skip
     out = lambda z: 0.85 - 0.5 * (z - foot) / (top - foot)  # noqa: E731
     z0, z1 = foot + 0.88, foot + 2.5
     for s in "sew":
@@ -240,8 +291,12 @@ def ribbed(h):
                     for k, kind, more in sides.items(row)]  # fmt: skip
 
             def face(c, d, e, f, w=w, s=s):
-                half = w.len / 2 if s == h.head else (99 if s == "w" else -99)
-                for x0, x1, mat in ((c, min(d, half), "rib"), (max(c, half), d, "rib2")):
+                # the right third of the front is dark; panels of other colours on the long side
+                ends = {h.head: ((0.667, "rib"), (9, "rib2")),
+                        "w": ((0.3, "rib"), (0.45, "gray"), (0.6, "red"), (9, "rib"))}  # fmt: skip
+                at = -9.0
+                for share, mat in ends.get(s, ((9, "rib"),)):
+                    x0, x1, at = max(c, at), min(d, w.len * share), w.len * share
                     if x1 - x0 > 0.01:
                         quad(w, mat, (x0, e, out(e - h.low)), (x1, e, out(e - h.low)),
                              (x1, f, out(f - h.low)), (x0, f, out(f - h.low)))  # fmt: skip
@@ -279,6 +334,17 @@ def ribbed(h):
                 w.slab(c, d, g + z, g + 2.65, 0.05, "cream")
             w.m.box(w.at(2.2, 0, -2.4)[:2], w.u, (1.9, 1.7), low + top - 0.2, low + top + 1.5,
                     mats["rib"])  # fmt: skip
+            # a blue and white sign board at the right, a small notice case beside the entry
+            w.slab(w.len * 0.72, w.len * 0.92, g + 1.5, g + 2.3, 0.08, "white")
+            w.slab(w.len * 0.735, w.len * 0.905, g + 1.6, g + 1.9, 0.1, "blue")
+            w.slab(w.len * 0.56, w.len * 0.6, g + 1.1, g + 1.8, 0.08, "dark")
+        if s == "w":
+            with m.inferred():
+                for t in (0.17, 0.48, 0.86):
+                    w.slab(w.len * t, w.len * t + 0.1, low, low + foot, 0.1, "white")
+    for y in (15.0, 25.0):  # the two air units on the ridge
+        z = h.low + p.z(8.0, y)
+        m.box(h.xy(8.0, y), h.u, (1.1, 1.5), z - 0.4, z + 1.2, mats["unit"])
 
 
 def flat(m, p, b, ring, top, known, road):
@@ -342,8 +408,11 @@ def corner_stones(m, b, known):
             for e in (d - 0.14, d + high - 0.2):
                 w.slab(s - c - 0.3, s - c, e, e + 0.34, 0.03, "stone")
                 w.slab(s + c, s + c + 0.3, e, e + 0.34, 0.03, "stone")
-    for at in (0.135, 0.255, 0.43, 0.62, 0.74, 0.865):
+    for at in (0.11, 0.25, 0.41, 0.54, 0.665, 0.785, 0.895):
         diamond(gems, w.len * at, b["body"][0][1] - 0.6, 0.3)
+    diamond(gems, w.len * 0.33, low + known["levels"][1] - 0.45, 0.25)  # over the door
+    side = front_wall(m, ring, (-0.1, -1.0), "#eeeeea")
+    side.slab(side.len - 0.5, side.len - 0.4, low, b["body"][0][1], 0.1, "stone")  # a downpipe
 
 
 def fire_escape(m, a, c, s, floors, half=1.35, up=1):
@@ -452,6 +521,18 @@ class TwoRoofs(houses.House):
         self.mats = mats
 
 
+class CrossRoof(houses.House):
+    """A house whose gable across the others has a darker roof (`roof_cross`)."""
+
+    def roof(self, p):
+        mats = self.mats
+        if p.kind == "ridge_y":
+            c = self.look["roof_cross"]
+            self.mats = mats | {"roof": (mats["roof"][0], "roof_" + c[1:], c)}
+        super().roof(p)
+        self.mats = mats
+
+
 class GableFront(houses.House):
     """A house whose front gable rises from its wall: no brackets between the gable's feet."""
 
@@ -471,9 +552,9 @@ def build(m, p):
     street = lambda x, y: road.distance(Point(x, y))  # noqa: E731
     for k, more in (
         (STEPS, side_entry),
-        (ARCHES, arcade),
+        (ARCHES, open_porches),
         (OFFICE, ribbed),
-        (ROW, wall_gables),
+        (ROW, low_row),
         (PENT, pent_ring),
         (GABLE, None),
         (ROOFS, None),
@@ -481,7 +562,15 @@ def build(m, p):
         if k not in rows:
             continue
         b = looks.shaped(rows[k], table[k])
-        kind = houses.House if more else GableFront if k == GABLE else TwoRoofs
+        kind = (
+            GableFront
+            if k == GABLE
+            else CrossRoof
+            if k == STEPS
+            else TwoRoofs
+            if k == ROOFS
+            else houses.House
+        )
         h = kind(m, b, looks.home_mats(b, table[k]), p.z, street)
         with m.inferred(looks.guessed(b, table[k]).__contains__):
             h.build(2)
