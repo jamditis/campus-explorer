@@ -39,7 +39,7 @@ def pick(rows, *key):
 
 class Props:
     def __init__(self, p):
-        self.p, self.rows, self.spots = p, [], {}
+        self.p, self.rows, self.spots, self.last = p, [], {}, None
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -88,6 +88,9 @@ class Props:
     def car(self, x, y, turn, *key, kind=None):
         kind = kind or pick(CARS, "car", *key)
         tint = "#efefec" if kind == "car_van" else pick(TINTS, "tint", *key)
+        if tint == self.last:  # two alike side by side look copied
+            tint = pick(TINTS, "again", *key)
+        self.last = tint
         e = LONG.get(kind, 4.8) / 2 - 1.0
         c, s = math.cos(turn), math.sin(turn)
         ends = [(x + c * k, y + s * k) for k in (-e, 0, e)]
@@ -168,7 +171,7 @@ class Streets:
         self.drives = unary_union(yards)
         prepare(self.drives)
         self.corners = [Point(c) for c in streets["crossing"]]
-        self.wires = []
+        self.wires, self.no_stop = [], []  # (curb, from, to): where the curb is painted
 
     def shopping(self, q):
         return self.look.CENTER.contains(Point(q))
@@ -216,6 +219,7 @@ class Streets:
                 if self.beside(q) and not self.drive(c, s, 2):
                     if self.x.put(self.look.hydrant(c.street["name"]), *q, t + math.pi / 2, 0.45):
                         self.x.hold(*c.at(s, -1.2)[0], 2.4)  # nobody parks before it
+                        self.no_stop.append((c, s - 3, s + 3))
                         n += 1
         return n
 
@@ -361,6 +365,28 @@ class Streets:
                         ]
                         m.poly(q, mat)
 
+    def paint(self, m, mat):
+        """The yellow curb of the shopping streets: at corners, crossings, hydrants, bus stops."""
+        n, whole = 0, [(c, 0, 7) for c in self.curbs] + [(c, c.len - 7, c.len) for c in self.curbs]
+        for c, s0, s1 in self.no_stop + whole:
+            s0, s1 = max(s0, 0), min(s1, c.len)
+            k = max(1, math.ceil((s1 - s0) / 1.5))
+            rows = []
+            for i in range(k + 1):
+                s = s0 + (s1 - s0) * i / k
+                (a, _), (b, _) = c.at(s, -0.012), c.at(s, 0.15)
+                rows.append((a, b) if self.shopping(a) and self.paved(c.at(s, 0.4)[0]) else None)
+            for one, two in zip(rows, rows[1:], strict=False):
+                if not one or not two:
+                    continue
+                (a, b), (d, e) = one, two
+                up = [(*q, self.p.z(*q) + 0.012) for q in (a, d, e, b)]
+                foot = [(*q, self.p.z(*q) - 0.15) for q in (a, d)]
+                m.poly([up[3], up[2], up[1], up[0]], mat)
+                m.poly([foot[1], foot[0], up[0], up[1]], mat)
+                n += 1
+        return n
+
     def shops(self):
         """Pay stations (the township took the meters away in 2019), bins, planters, benches and
         small things on the walks of the shopping streets."""
@@ -424,11 +450,16 @@ class Streets:
             q, t = c.at(s, 0.7)
             if c.line.distance(Point(b)) < 12 and self.beside(q):
                 n += self.x.put("sign_bus_stop", *q, t + math.pi, 0.3)
+                self.no_stop.append((c, s - 14, s + 3))
                 for back in (-3, 0, 3, 6, 9, 12):  # the bus's own piece of curb
                     self.x.hold(*c.at(s - back, -1.4)[0], 1.6)
                 q, t = c.at(s - 3.5, 2.0)
                 if self.beside(q) and self.beside(c.at(s - 3.5, 2.8)[0]):
-                    n += self.x.put("shelter_bus", *q, t + math.pi / 2, 1.0)
+                    ends = [c.at(s - 3.5 + e, 2.0)[0] for e in (-1.4, 1.4)]
+                    if all(self.x.clear(*e, 0.8) for e in ends):
+                        n += self.x.put("shelter_bus", *q, t + math.pi / 2, 1.0)
+                        for e in ends:
+                            self.x.hold(*e, 1.1)
         return n
 
     def small_signs(self):

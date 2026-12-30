@@ -7,6 +7,7 @@ import math
 import sys
 
 import furniture
+import mesh
 import props
 import towngreen
 from shapely.geometry import LineString, Point, Polygon
@@ -119,5 +120,6 @@ def build(m, p, streets):
         ),
     ):
         count[name] = rule()
+    count["yellow curb"] = s.paint(m, ("asphalt", "painted_street", mesh.ROAD["yellow"]))
     s.string(m, props.kinds()["utility_pole"]["wires"], ("metal", "wire", "#25272a"))
     return count, len(x.rows)
