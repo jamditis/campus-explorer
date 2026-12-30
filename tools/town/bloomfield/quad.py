@@ -13,7 +13,7 @@ from collegehall import BLACK, MATS, STEP, TRIM, bar
 from facade import Wall, bays_of
 from library import LAWN, UNIT, flat
 from looks import material
-from shapely.geometry import Polygon, box
+from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from techcenter import STEEL
 
@@ -163,16 +163,6 @@ def footprint():
              t.ring(flat(*T_RAMP)), s.ring(S_RING), s.ring(S_LINK), s.ring(flat(*S_STAIR)),
              w.ring(L_RING), w.ring(flat(*L_ANNEX))]  # fmt: skip
     return unary_union([*parts, *(t.ring(flat(*b)).buffer(-0.25) for b in T_BANKS)]).buffer(0)
-
-
-def plaza():
-    """The walk along the east side of the lawn and the paving before Talbott's steps."""
-    return unary_union([box(122.4, -194.5, 124.3, -131.0), box(118.6, -183.9, 125.7, -173.6)])
-
-
-def green():
-    """Where the plan has shadows of trees and halls as asphalt: it is lawn (2020 aerial)."""
-    return box(96.0, -226.0, 158.5, -131.0)
 
 
 def well(f, area, z, slope=0.0):

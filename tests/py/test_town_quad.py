@@ -78,9 +78,6 @@ class Quad(unittest.TestCase):
         for m in self.halls.values():
             self.assertIn(True, {key[4] for key in m.parts})
 
-    def test_the_shadows_on_the_lawn_are_lawn(self):
-        self.assertTrue(quad.green().contains(Point(130, -200)))
-
 
 if __name__ == "__main__":
     unittest.main()

@@ -5,6 +5,7 @@ gymnasium.py) and what the viewer needs to know of it."""
 
 import collegehall
 import glenridge
+import grounds
 import gymnasium
 import landmarks
 import library
@@ -61,7 +62,7 @@ def level(x, y, z):
 
 
 def plaza():
-    return techcenter.plaza() | collegehall.plaza() | library.plaza() | quad.plaza()
+    return techcenter.plaza() | collegehall.plaza() | library.plaza() | grounds.plaza()
 
 
 def stalls():
@@ -69,7 +70,7 @@ def stalls():
 
 
 def green():
-    return quad.green()
+    return grounds.green()
 
 
 NET = 40  # metres between the heights of the plain ground (plain)

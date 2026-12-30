@@ -30,7 +30,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      College Hall, the library and the three halls round the lawn (`collegehall.py`, `library.py`,
      `quad.py`) and the gymnasium (`gymnasium.py`; their windows and doors are guesses until there is a photograph), Franklin Street Residence Hall (`franklin.py`), Knox, Seibert, Jarvie and Richards Halls and the churches
      (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
-   - Next: the ground round the halls (walks, steps, hedges), then the town center block by block. A photograph of each side is still
+   - Walks and lawns round the halls are read from the aerial (`grounds.py`).
+   - Next: hedges and steps round the halls, then the town center block by block. A photograph of each side is still
      needed; a web search on 29 December 2026 found none that may be used as a source.
    - Then the ground round them: walks, steps, hedges.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
