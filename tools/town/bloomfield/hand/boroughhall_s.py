@@ -14,7 +14,7 @@ from facade import Wall
 from forms import column, front, ring, turned
 from shapely.geometry import Polygon, box
 
-HALL, LIBRARY, ANNEX = "289099358", "289099356", "s-576_556"
+HALL, LIBRARY, ANNEX = "289099358", "289099356", "s-575_556"
 IDS = {HALL, LIBRARY, ANNEX}
 TABLE = looks.table(Path(__file__).parents[1])
 FRAME = {"at": [-580.0, 550.5], "turn": [0.52008, 0.85412]}  # of the annex

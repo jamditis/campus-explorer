@@ -104,8 +104,9 @@ def garden(rows, blocked, land, inner):
     return out
 
 
-def build(m, p, far, lay):
-    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground]."""
+def build(m, p, far, lay, drawn=None):
+    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
+    `drawn`: what the place's own modules cover; a body that they draw already stays out."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
     land, core = Land(p, far), box(p.x0, p.y0, p.x1, p.y1)
@@ -127,6 +128,8 @@ def build(m, p, far, lay):
         poly = Polygon(ring)
         c = poly.centroid
         if not wanted(poly.area, core.distance(Point(c))) or poly.intersects(rail):
+            continue
+        if drawn is not None and poly.intersection(drawn).area > 0.6 * poly.area:
             continue
         n += 1
         foot = min(land.z(*q) for q in ring) - 0.5

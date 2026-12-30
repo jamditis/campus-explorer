@@ -3705,5 +3705,66 @@
     0.45
    ]
   ]
+ },
+ "s-547_-10": {
+  "front": "nw",
+  "wall": [
+   "siding",
+   "#d9d3bf"
+  ],
+  "trim": "#efece3",
+  "unverified": [
+   "bays",
+   "chimneys",
+   "door",
+   "roof",
+   "trim",
+   "wall",
+   "windows"
+  ],
+  "parts": [
+   [
+    -0.01,
+    8.79,
+    -0.03,
+    8.47,
+    "ridge_y",
+    3.6,
+    0.5
+   ]
+  ],
+  "windows": {
+   "front": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [
+     [
+      0.2541,
+      "garage"
+     ],
+     [
+      0.7468,
+      "garage"
+     ]
+    ]
+   },
+   "right": {
+    "1": [],
+    "attic": []
+   },
+   "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "dormers": []
  }
 }

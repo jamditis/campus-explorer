@@ -251,7 +251,8 @@
    "dormers",
    "chimneys",
    "windows",
-   "porches"
+   "porches",
+   "bays"
   ],
   "front": "n",
   "wall": [
