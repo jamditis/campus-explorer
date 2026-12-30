@@ -28,6 +28,9 @@ UPPER = {
                   "posts": "box", "arches": "trim", "rise": 0.55, "rail": True},
     "s-262_469": {"at": 0.32, "wide": 4.2, "deep": 2.3, "z": 3.65, "tall": 2.8, "bays": 2,
                   "posts": "round", "pairs": True, "rail": True},
+    "s-294_409": {"at": 0.55, "wide": 5.6, "deep": 2.2, "z": 3.65, "tall": 2.85, "bays": 1,
+                  "posts": "pier", "arches": "wall", "rise": 0.45, "rail": "wall",
+                  "colors": {"trim": "#dccb9b"}},
 }  # fmt: skip
 IDS = (*UPPER, PANES, GABLE, STAIR, WIDE, STAR, *BOXES)
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
@@ -167,7 +170,7 @@ def boxes(h):
     flower_box(w, s - half, s + half, z)
 
 
-def star(h, at=0.6, r=0.3):
+def star(h, at=0.655, r=0.3):
     """A star of five points between the door and the window."""
     w, s = wall_at(h, at)
     z, mat = h.low + h.base + 1.75, looks.paint("#5c4232", "metal")
