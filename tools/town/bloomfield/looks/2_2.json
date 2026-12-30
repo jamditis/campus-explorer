@@ -2068,7 +2068,8 @@
    "chimneys",
    "roof",
    "door",
-   "returns"
+   "returns",
+   "windows"
   ],
   "panes": [
    1,
