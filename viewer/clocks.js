@@ -37,7 +37,7 @@ export function createClocks(app) {
   app.on('sun', turn);
   app.on('scene:start', () => hands.clear());
   return {
-    /** The hands under `root`, which is no tile: the ride's Newark (ride.js). */
+    /** The hands under `root`, which is no tile: another place's (away.js). */
     add,
     /** How many clocks are in memory. */
     get count() { return new Set([...hands.values()].map(h => h.hand.id)).size; },

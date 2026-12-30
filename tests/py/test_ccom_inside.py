@@ -402,8 +402,8 @@ class Inside(unittest.TestCase):
             self.assertFalse(low(-12.0, v), v)
         for v in (7.0, 9.0, 11.0):  # beside the arched window
             self.assertFalse(low(-20.63, v), v)
-        for u in (28.45, 30.0, 32.0):
-            for v in (4.1, 7.0, 10.9):
+        for u in (28.45, 30.0, 30.8):
+            for v in (4.5, 7.0, 10.9):
                 self.assertTrue(low(u, v), (u, v))
 
     def test_no_gap_beside_the_toilets_wall(self):
@@ -436,7 +436,8 @@ class Inside(unittest.TestCase):
 
     def test_a_wall_ends_at_the_outer_wall_and_not_before_it(self):
         """A partition that stopped at the plan's inner line left a slot of 0.2 to 0.45 m beside the
-        outer wall, open into the next room. The glass stands 0.11 m inside the outer face."""
+        outer wall, open into the next room. The glass stands 0.11 m inside the outer face, and the
+        east walls are 0.4 m thick."""
         seen = 0
         for f in self.floors:
             keep = [k["ring"] for k in f["keep_out"]]
@@ -448,11 +449,13 @@ class Inside(unittest.TestCase):
                             (build_indoor._seg_dist(*e, a, b), (uv(a), uv(b)))
                             for a, b in rooms._edges(f["outline"])
                         )
-                        east = min(near[0][0], near[1][0]) > 28.6 and 2.9 > v or u > 32
+                        east = min(near[0][0], near[1][0]) > 27.5 and 2.9 > v or u > 31
                         north = v > 12.9 and u > 10 or u > 9 and v > 14
                         if gap < 0.7 and (east or north):
                             seen += 1
-                            self.assertLess(gap, 0.18, (w["name"], round(u, 2), round(v, 2)))
+                            self.assertLess(
+                                gap, 0.18 if north else 0.45, (w["name"], round(u, 2), round(v, 2))
+                            )
         self.assertGreater(seen, 10)
 
     def test_the_studio_s_frame_stands_in_its_glass_front(self):

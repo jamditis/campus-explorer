@@ -37,7 +37,7 @@ ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99
 class Mesh:
     """Faces in cells of `cell` metres, so that the viewer can leave out what is not in view."""
 
-    def __init__(self, cell=200.0, place="newark", mark="NW"):
+    def __init__(self, cell=200.0, place="town", mark="TOWN"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
         self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches

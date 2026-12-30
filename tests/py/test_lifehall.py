@@ -12,6 +12,7 @@ sys.path[:0] = [str(Path(__file__).parent), str(ROOT)]
 import solids  # noqa: E402
 from facade.lines import frame  # noqa: E402
 from lifehall import (  # noqa: E402
+    east,
     halls,
     letters,
     links,
@@ -25,7 +26,7 @@ from lifehall import (  # noqa: E402
 
 MODULES = {"tower": tower, "links": links, "pavilion": pavilion}
 MODULES |= {"tower_roof": roofs, "pavilion_roof": roofs, "halls": halls}
-MODULES |= {"roof_machines": machines, "memorial": memorial}
+MODULES |= {"roof_machines": machines, "memorial": memorial, "east": east}
 PLANS = {
     b["name"]: b
     for path in sorted((ROOT / "lifehall").glob("*.json"))
@@ -33,9 +34,14 @@ PLANS = {
 }
 PARTS = {name: MODULES[name].parts(plan) for name, plan in PLANS.items()}
 UNVERIFIED = {
-    "roof_machines_UNVERIFIED", "halls_east_strip_UNVERIFIED", "halls_east_basement_UNVERIFIED",
-    "halls_south_east_strip_UNVERIFIED", "memorial_stair_UNVERIFIED",
-    "memorial_annex_south_UNVERIFIED", "roof_machines_cases_UNVERIFIED",
+    "east_auditorium_steps_UNVERIFIED",
+    "east_porch_steps_UNVERIFIED",
+    "east_red_house_UNVERIFIED",
+    "east_wire_figure_UNVERIFIED",
+    "east_steel_figures_UNVERIFIED",
+    "roof_machines_UNVERIFIED", "memorial_stair_UNVERIFIED", "roof_machines_cases_UNVERIFIED",
+    "east_porch_front_UNVERIFIED",
+    "halls_porch_landing_UNVERIFIED",
 }  # fmt: skip
 
 
@@ -65,8 +71,6 @@ class Whole(unittest.TestCase):
     def test_every_part_is_closed_and_looks_out(self):
         for name, parts in PARTS.items():
             made = {label: [r for _, m in pieces for r in m] for label, pieces, _ in parts}
-            if name == "memorial":  # the wall that no photograph shows is a part of its own
-                made["_annex"] += made.pop("_annex_south_UNVERIFIED")
             for label, rings in made.items():
                 with self.subTest(name + label):
                     for solid in solids.islands(rings):
@@ -102,7 +106,7 @@ class Whole(unittest.TestCase):
     def test_the_triangles_stay_in_the_budget(self):
         made = [r for name in PARTS for r in whole(name)]
         rods = sum(len(r) for parts in PARTS.values() for _, _, r in parts)
-        self.assertLess(sum(len(r) - 2 for r in made) + 28 * rods, 70_000)
+        self.assertLess(sum(len(r) - 2 for r in made) + 28 * rods, 75_000)
 
 
 class Links(unittest.TestCase):

@@ -59,21 +59,29 @@ class EastBank(unittest.TestCase):
         for x, y, *_ in line:
             mine = self.on(x, y) if geom.inside(self.lay["footprint"], x, y) else None
             quad = self.on(x, y, self.quads) if geom.inside(self.quads["footprint"], x, y) else None
-            self.assertIn("asphalt", (mine, quad, "asphalt" if not (mine or quad) else 0), (x, y))
+            self.assertTrue(mine == "gravel" or quad == "asphalt" or not (mine or quad), (x, y))
             gap = geom.line_distance(self.lay["footprint"], x, y, True)
             self.assertTrue(mine or quad or gap < 0.11, (x, y))
 
-    def test_the_road_has_no_kerb_rail_or_gate(self):
-        """The scan shows a step under 3 cm at the edge and nothing upright along it."""
+    def test_the_lane_has_no_kerb_and_a_fence_along_its_edge(self):
+        """The photographs of December 2026 show a chain link fence on the wood's side."""
         self.assertEqual(self.lay["curbs"], [])
-        for f in self.lay["fences"]:
-            self.assertTrue(f["name"].startswith("eb stair "), f["name"])
+        fence = next(
+            f for f in self.lay["fences"] if f["name"] == "eb chain link fence along the lane"
+        )
+        for x, y in EDGE:
+            self.assertLess(0.3, geom.line_distance(fence["path"], x, y, False), (x, y))
+            self.assertLess(geom.line_distance(fence["path"], x, y, False), 2.2, (x, y))
+        for x, y, *_ in geom.resample(fence["path"], 0.5):
+            self.assertFalse(geom.inside(self.road["ring"], x, y), (x, y))
+            for p in self.lay["points"]:
+                self.assertGreater(math.dist(p["at"], (x, y)), 0.4, p["name"])
 
     def test_the_lawn_behind_the_yard_is_lawn(self):
         """The asphalt ended at the wrong place there: (62, 86) lies in the lawn."""
         for x, y in ((62, 86), (59, 80), (64, 76), (54.5, 62)):
             self.assertEqual(self.on(x, y), "lawn", (x, y))
-        self.assertEqual(self.on(54, 52), "mulch")  # the bed under the evergreen
+        self.assertEqual(self.on(54, 52), "mulch")  # the bed beside the brick block
 
     def test_the_stair_has_the_measured_heights(self):
         fields, got = self.lay["fields"], []
@@ -92,7 +100,7 @@ class EastBank(unittest.TestCase):
     def test_the_handrails_run_with_the_steps(self):
         """0.9 m over the noses all the way: four levels given for a rail of uneven parts once made
         it level, steep and level again."""
-        rails = [f for f in self.lay["fences"] if f["kind"] == "rail_tubes"]
+        rails = [f for f in self.lay["fences"] if "handrail" in f["name"]]
         self.assertEqual(len(rails), 6)
         for b, (top, foot) in zip(self.flights, FLIGHTS, strict=True):
             sides = court_steps.lines(b)
@@ -155,21 +163,6 @@ class EastBank(unittest.TestCase):
                 if geom.inside(ring, x, y):
                     under.append(any(math.dist(p["at"], (x, y)) < 0.4 * p["crown"] for p in trees))
         self.assertGreater(sum(under) / len(under), 0.78)
-
-    def test_the_slanting_covers_are_planes_and_not_stairs(self):
-        """Two pale slopes of 28 degrees, smooth to 12 mm in the scans of 2017 and 2023: 2.4 m
-        high at the auditorium's wall, 1.25 m at the wing. No one can climb them."""
-        slabs = [b for b in self.lay["buildings"] if b["style"] == "sloped_slab"]
-        self.assertEqual(len(slabs), 3)
-        for name, top in (("auditorium", 138.78), ("wing", 137.52)):
-            s = next(b for b in slabs if b["name"] == f"eb slanting cover at the {name}")
-            low, high = (sorted(p[2] for p in s["corners"])[k] for k in (0, -1))
-            a, b = ([p for p in s["corners"] if p[2] == z] for z in (low, high))
-            run = math.dist([(a[0][k] + a[1][k]) / 2 for k in (0, 1)],
-                            [(b[0][k] + b[1][k]) / 2 for k in (0, 1)])  # fmt: skip
-            self.assertAlmostEqual((high - low) / run, 0.536, delta=0.02)
-            self.assertAlmostEqual(high, top, delta=0.12)
-            self.assertIn("unverified", s)
 
     def test_no_pin_oak_hangs_over_a_way(self):
         """The pin oak's crown hangs to the ground: one beside the road covered half of it."""

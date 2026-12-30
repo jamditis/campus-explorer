@@ -2,7 +2,7 @@
 // (viewer/growntrees.js): near the eye and in the middle distance as meshes, past the swap (viewer/treelod-math.js SWAP) as cards, squares with a picture of the
 // same tree (viewer/treecards.js). Until a kind has grown its trees are cards at every distance, so the first view waits for none. The trees of the land
 // beyond, from the land cover, are always cards. This module knows which tree stands where, and picks what draws of it (viewer/pick-math.js).
-// While another place is shown (viewer/ride.js) its trees stand instead of all of those (visit).
+// While another place is shown (viewer/away.js) its trees stand instead of all of those (visit).
 // When the season (viewer/season-math.js) or a snow (viewer/weather.js setBare) has taken the leaves, what sheds stands bare, in the same three versions.
 // Shrub leaf-card batches draw one card in SHRUB_THIN, grown, past SHRUB_REACH. Bed plants have levels of their own (viewer/plants.js).
 import * as THREE from 'three';
@@ -221,10 +221,10 @@ export function createTrees(app, onChange = () => {}) {
     for (const [key, e] of tiles) if (e.full === root) { e.full = null; if (!e.listed) { tiles.delete(key); relist(); update(true); } }
   }
 
-  // ---- another place instead of the campus (viewer/ride.js) ----
+  // ---- another place instead of the campus (viewer/away.js) ----
   /**
-   * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's: the two places have
-   * the same origin. Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
+   * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's.
+   * Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
   function visit(roots) { guest = roots.flatMap(r => found.get(r) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
   /** The campus again; what was grown for the other place alone goes. */

@@ -57,7 +57,7 @@ class Solids(unittest.TestCase):
     def test_the_hall_stays_light(self):
         """Blender joins neighbours in one plane, so the meshes hold a little less than this."""
         count = sum(len(f) - 2 for made, _ in ALL.values() for f in faces_of(made))
-        self.assertLess(count, 110500)
+        self.assertLess(count, 116000)
 
     def test_no_two_faces_of_the_west_front_share_a_plane(self):
         made = [f for f in faces("hall", "_walls") if max(p[1] for p in f) < 0.4]
@@ -122,7 +122,7 @@ class Roofs(unittest.TestCase):
         for name, labels in (
             ("hall", ("_roof", "_eave_tiles", "_gutters", "_rafters_UNVERIFIED")),
             ("towers", ("_tower_roofs",)),
-            ("rear", ("_high_wall", "_lean_tos_UNVERIFIED")),
+            ("rear", ("_high_wall", "_lean_tos")),
         ):
             with self.subTest(name):
                 made = [f for label in labels for f in faces(name, label)]

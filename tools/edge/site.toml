@@ -1,0 +1,11 @@
+# The site on a test address, beside redhawk.world (wrangler.toml)
+name = "campus-explorer-preview"
+main = "site.js"
+compatibility_date = "2026-12-27"
+workers_dev = true
+
+[assets]
+directory = "../../.release"
+binding = "ASSETS"
+# a plain file does not start the Worker, so it is free
+run_worker_first = ["/models/bloomfield/*", "/models/kit/*"]

@@ -16,6 +16,7 @@ import geom  # noqa: E402
 import massing  # noqa: E402
 import solids  # noqa: E402
 from ccom import (  # noqa: E402
+    east,
     entrance,
     glazing,
     letters,
@@ -32,11 +33,11 @@ from facade.lines import frame  # noqa: E402
 AREA = ROOT / "scripted" / "ccom"
 MODULES = {
     "west": west, "tower": tower, "entrance": entrance, "roof": roofs, "roofworks": roofworks,
-    "link": link, "south": south,
+    "link": link, "south": south, "east": east,
 }  # fmt: skip
 PLANS = {
     b["name"]: b
-    for name in ("front.json", "roofs.json")
+    for name in ("front.json", "east.json", "roofs.json")
     for b in json.loads((AREA / name).read_text())["buildings"]
 }
 FLOORS = json.loads((AREA / "interior.json").read_text())["interiors"]
@@ -45,6 +46,8 @@ UNVERIFIED = {
     "_blinds_UNVERIFIED", "_beside_life_hall_UNVERIFIED", "_belfry_inside_UNVERIFIED",
     "_roof_machines_UNVERIFIED", "_link_inside_UNVERIFIED", "_tower_blinds_UNVERIFIED",
     "_gable_downspout_UNVERIFIED", "_south_window_middle_UNVERIFIED", "_south_blinds_UNVERIFIED",
+    "_east_wall_south_blinds_UNVERIFIED", "_east_wall_middle_blinds_UNVERIFIED",
+    "_east_bay_blinds_UNVERIFIED",
 }  # fmt: skip
 
 
@@ -123,7 +126,7 @@ class Whole(unittest.TestCase):
             for _key, rings in pieces
             for r in rings
         )
-        self.assertLess(n, 60000)
+        self.assertLess(n, 62000)
 
 
 def _normal(ring):
