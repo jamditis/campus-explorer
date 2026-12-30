@@ -1011,6 +1011,56 @@
       "pair"
      ]
     ]
+   },
+   "left": {
+    "1": [
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.62,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.86,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.14,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.38,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.58,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -1043,7 +1093,8 @@
    "panes",
    "trim",
    "windows"
-  ]
+  ],
+  "shut": false
  },
  "s404_170": {
   "front": "s",
