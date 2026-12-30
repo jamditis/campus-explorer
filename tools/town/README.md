@@ -67,6 +67,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall}` |
 | `dormers` | `{side, at, wide, high, back, roof: gable or shed, windows}`, or rows as in the plan. They take the place of the scan's |
 | `fences` | `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color}` |
+| `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
 | `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`. A part's own kinds: `ridge_x`, `ridge_y`, `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |
 | `towers` | `{side, at, out, wide, shape: round, octagon or square, high (its eaves), peak (its roof), roof: cone, dome or flat, windows, wall}`; at 0 or 1 it stands on the corner |
@@ -74,7 +75,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `parts`, `flat`, `top`, `plant` | The scan's roofs in better order; `flat: true`: no sloping roof at all; one height for the whole outline; `plant: false`: what stands on the roof is a storey, not a machine |
 | `floors`, `levels`, `base_high` | Flat roofs: how many floors, their heights over the ground, the height of the first. On a house `base_high` is the foundation (0.55 m; 0.12 m for a garage or a shop) |
 | `shops` | On flat and on sloping roofs. `{side, from, to, doors, stairs, recess, base, sill, head, pane, transom, frame, wall, sign: {text, color, ink, high, z}, awning: {kind: slope, round or box, color, deep, high}, shutter, closed}` |
-| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline |
+| `bands`, `pilasters`, `cornices`, `parapet`, `parapets` | `{floor or z, color, high, out}`; `{at: [...], wide, out, from, to}`; `{kind: plain, bracket, dentil, corbel, tile, cap or none, high, deep, color}`; the height of the parapet; `{line: [[at, metres], ...]}` for its outline. With `body: 0` (or 1, 2 ...) only on that body of the building, the lowest first in the plan's order |
 
 ## One square
 

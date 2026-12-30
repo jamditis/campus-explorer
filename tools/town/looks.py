@@ -145,6 +145,23 @@ def unsure(known, every):
     return set(told or ())
 
 
+def framed(b):
+    """A frame for a house of which the plan has only the outline: x along its longest wall, and one
+    flat roof over all of it."""
+    ring, top = b["body"][0]
+    pairs = list(zip(ring, [*ring[1:], ring[0]], strict=True))
+    p, q = max(pairs, key=lambda e: (e[1][0] - e[0][0]) ** 2 + (e[1][1] - e[0][1]) ** 2)
+    d = ((q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2) ** 0.5
+    u = ((q[0] - p[0]) / d, (q[1] - p[1]) / d)
+    xs = [e[0] * u[0] + e[1] * u[1] for e in ring]
+    ys = [e[1] * u[0] - e[0] * u[1] for e in ring]
+    x, y = min(xs), min(ys)
+    at = [round(x * u[0] - y * u[1], 3), round(x * u[1] + y * u[0], 3)]
+    high = round((top or b["low"] + 7) - b["low"], 2)
+    row = [0.0, round(max(xs) - x, 2), 0.0, round(max(ys) - y, 2), "flat", high, 0.0]
+    return {"at": at, "turn": [round(k, 5) for k in u], "parts": [row]}
+
+
 def formed(parts, form):
     """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip'
     or 'gable'; their places and heights stay."""
@@ -185,6 +202,8 @@ def shaped(b, known, year=None):
         known = {k: v for k, v in known.items() if k != "dormers"}
     if known.get("flat"):  # the scan's roofs are wrong: a flat one over the whole outline
         b = {k: v for k, v in b.items() if k not in ("parts", "dormers", "chimneys")}
+    if "parts" not in b and known.get("house"):
+        b = b | framed(b) | {k: known[k] for k in ("parts",) if k in known}
     if "parts" not in b:
         return b
     if known.get("form"):

@@ -20,7 +20,7 @@ class Block:
         self.m, self.low, self.top, self.look = m, low, top, look
         self.mats = {"roof": ("shingle", "roof_5b5a58", "#5b5a58")} | mats  # of a bay
         self.front, self.whole = front, whole or top  # `whole`: the top of its highest body
-        self.walls, self.extent = [], {}
+        self.walls, self.extent, self.number = [], {}, 0  # which body of the building this is
         for a, b in zip(ring, ring[1:], strict=False):
             d = math.dist(a, b)
             if d < 0.05:
@@ -72,6 +72,8 @@ class Block:
         if row is None:
             return None
         put = [(lo + (hi - lo) * at, kind, more) for at, kind, more in row]
+        if row and not self.seen((wall[3] + wall[4]) / 2, name, wall):
+            return None  # a wall of a court, behind the one that the row is for
         out = [(t - wall[3] - s0, kind, more) for t, kind, more in put if self.seen(t, name, wall)]
         for q in self.look.get("bays", []):
             if q.get("side", "front") == name and floor in q.get("floors", [2]):
@@ -149,6 +151,9 @@ class Block:
         """Bands, pilasters, bays, cornice and the parapet's outline on one piece of wall."""
         name, look, low = wall[2], self.look, self.low
         lo, hi = self.extent.get(name, (0, 0))
+        look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
+                       for k in ("bands", "pilasters", "bays", "cornices", "parapets")
+                       if k in look}  # fmt: skip
         here = lambda q: name in q.get("sides", ["front"])  # noqa: E731
         for q in look.get("bands", []):
             if here(q):

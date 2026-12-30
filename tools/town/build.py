@@ -425,6 +425,7 @@ def block(m, p, b, known, look, near, road, detail):
             body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
                                 looks.PLANT_MATS if plant else mats, front,
                                 None if plant else whole)  # fmt: skip
+            body.number = len(done)
             foot = lambda s, e, low=low: low if low is not None else (  # noqa: E731
                 min(p.z(*s), p.z(*e)) - 0.3)  # fmt: skip
             hem = near if low is None else []
