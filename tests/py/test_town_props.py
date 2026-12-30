@@ -160,6 +160,10 @@ class Bloomfield(unittest.TestCase):
     def setUpClass(cls):
         town = ROOT / "tools" / "town" / "bloomfield"
         plan = json.loads((town / "plan.json").read_text())
+        sys.path.insert(0, str(town))
+        import streetlines
+
+        streetlines.mend(plan)  # the kerbed islands, on which a signal may stand
         ox, oy = json.loads((town / "place.json").read_text())["origin"]
         cls.road = props.unary_union([props.Polygon(r[0], r[1:]).buffer(0) for r in plan["road"]])
         props.prepare(cls.road)

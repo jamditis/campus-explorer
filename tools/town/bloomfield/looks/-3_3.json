@@ -318,7 +318,15 @@
   }
  },
  "s-315_505": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "door",
+   "porches",
+   "chimneys",
+   "dormers",
+   "windows"
+  ],
   "wall": [
    "siding",
    "#d9d3c0"
@@ -357,7 +365,11 @@
     "1": [],
     "attic": []
    }
-  }
+  },
+  "roof": "#56585a",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-381_514": {
   "src": [

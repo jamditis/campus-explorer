@@ -223,7 +223,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#585554",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-677_-130": {
   "front": "nw",
@@ -381,7 +390,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#3e434d",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-659_-113": {
   "front": "nw",
@@ -1221,7 +1239,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "wall",
+   "windows",
+   "porches"
+  ],
+  "roof": "#565a57",
+  "src": [
+   "aerial 2020 (roof)"
+  ]
  },
  "s-686_-6": {
   "front": "sw",
