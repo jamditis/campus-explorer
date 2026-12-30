@@ -1370,16 +1370,15 @@
  },
  "s-233_-21": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "https://www.mapillary.com/app/?pKey=329348768763384&focus=photo"
   ],
   "unverified": [
-   "wall",
    "trim",
    "door",
-   "windows",
-   "roof",
    "panes",
    "base",
+   "windows",
    "chimneys",
    "frame"
   ],
@@ -1387,11 +1386,11 @@
   "front": "ne",
   "wall": [
    "siding",
-   "#d6cfba"
+   "#a0b0ae"
   ],
-  "trim": "#f1eee4",
+  "trim": "#eef0ee",
   "door": "#4a2c24",
-  "roof": "#64676c",
+  "roof": "#55585b",
   "eaves": "brackets",
   "panes": [
    1,
@@ -1402,7 +1401,7 @@
   "walls": {
    "gable": [
     "shingles",
-    "#b5ab92"
+    "#b3bfbd"
    ]
   },
   "parts": [
@@ -1786,10 +1785,12 @@
  },
  "s-256_-3": {
   "src": [
-   "Glen Ridge nomination 1978-80"
+   "Glen Ridge nomination 1978-80",
+   "https://www.mapillary.com/app/?pKey=329348768763384&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1120158745118591&focus=photo"
   ],
   "unverified": [
-   "wall",
+   "walls of the farther houses",
    "trim",
    "door",
    "windows",
@@ -1802,8 +1803,8 @@
   "dormers": [],
   "front": "n",
   "wall": [
-   "shingles",
-   "#8d7f6c"
+   "siding",
+   "#b4c8d0"
   ],
   "parts": [
    [
@@ -2418,44 +2419,51 @@
   }
  },
  "1238417713": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "windows.right",
+   "windows.back",
+   "roof"
+  ],
   "front": "sw",
   "wall": [
-   "limestone",
-   "#cfcabd"
+   "brick",
+   "#8d6654"
   ],
-  "trim": "#e6e4de",
+  "trim": "#e9e6dc",
   "frame": "#2f3235",
   "floors": 1,
   "parapet": 0.6,
   "roof": "#42474f",
   "shops": [
    {
-    "from": 0.04,
-    "to": 0.96,
+    "from": 0.36,
+    "to": 0.97,
     "doors": [
-     0.8
+     0.75
     ],
-    "sill": 0.35,
+    "sill": 0.3,
     "head": 2.9,
-    "sign": {
-     "color": "#3b4a5c",
-     "high": 0.6
-    }
+    "recess": 0.9,
+    "frame": "#2b2e30",
+    "base": [
+     "brick",
+     "#8d6654"
+    ],
+    "pier": 0.3
    },
    {
     "side": "right",
     "from": 0.5,
     "to": 0.97,
-    "doors": [
-     0.25
-    ],
+    "doors": [],
     "sill": 0.35,
     "head": 2.9,
-    "sign": {
-     "color": "#3b4a5c",
-     "high": 0.6
-    }
+    "frame": "#2b2e30",
+    "base": [
+     "brick",
+     "#8d6654"
+    ]
    }
   ],
   "windows": {
@@ -2477,12 +2485,12 @@
    "left": {
     "1": [
      [
-      0.75,
-      "picture"
-     ],
-     [
-      0.9,
-      "picture"
+      0.8,
+      "picture",
+      {
+       "w": 2.6,
+       "h": 1.5
+      }
      ]
     ]
    },
@@ -2498,7 +2506,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#e6e4de",
+    "color": "#e9e6dc",
     "sides": [
      "front",
      "left",
@@ -2509,23 +2517,34 @@
   ],
   "bands": [
    {
-    "z": 3.9,
-    "color": "#3a3d42",
-    "high": 0.65,
+    "z": 3.05,
+    "color": "#cbc0ab",
+    "high": 1.5,
+    "out": 0.3,
     "sides": [
      "front",
      "left",
      "right"
     ]
    }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=284221136483052&focus=photo",
+   "https://www.mapillary.com/app/?pKey=475250017139211&focus=photo"
   ]
  },
  "1238417709": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "roof",
+   "frame",
+   "windows"
+  ],
   "front": "ne",
   "wall": [
    "brick",
-   "#b08d6c"
+   "#9c8060"
   ],
   "trim": "#ddd8ca",
   "floors": 1,
@@ -2540,11 +2559,11 @@
     ],
     "frame": "#8f9294",
     "awning": {
-     "color": "#3b4a44",
+     "color": "#1f2224",
      "deep": 0.9
     },
     "sign": {
-     "color": "#dad6ca",
+     "color": "#2f5a4c",
      "high": 0.6
     }
    },
@@ -2597,6 +2616,10 @@
    {
     "kind": "cap"
    }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=794350541206057&focus=photo",
+   "https://www.mapillary.com/app/?pKey=3235571676722816&focus=photo"
   ]
  },
  "1238417712": {
@@ -2704,19 +2727,21 @@
  },
  "1238417714": {
   "src": [
-   "planning application for 668 Bloomfield Avenue, 1 June 2025, sheet PB-010 (street photographs)"
+   "https://www.mapillary.com/app/?pKey=475250017139211&focus=photo",
+   "https://www.mapillary.com/app/?pKey=765087574145330&focus=photo"
   ],
   "unverified": [
-   "windows",
    "door",
-   "shops",
-   "panes"
+   "roof",
+   "chimneys",
+   "windows.right",
+   "windows.back"
   ],
   "dormers": [],
   "front": "sw",
   "wall": [
    "siding",
-   "#e3e4df"
+   "#e9eadd"
   ],
   "trim": "#eff0ec",
   "door": "#4a5058",
@@ -2729,123 +2754,173 @@
   ],
   "chimneys": [
    [
-    8,
-    12.6,
-    9.7
-   ],
-   [
-    8,
-    3,
-    9.6
+    6.5,
+    7.4,
+    8.9
    ]
   ],
   "parts": [
    [
-    1.2,
+    0,
+    11.5,
+    8.2,
+    16.2,
+    "ridge_x",
+    6.0,
+    0.62
+   ],
+   [
+    0.4,
+    8.4,
+    0.2,
+    5.3,
+    "ridge_x",
+    5.8,
+    0.62
+   ],
+   [
+    1.8,
+    11.5,
+    5.3,
+    8.2,
+    "flat",
+    5.9,
+    0
+   ],
+   [
+    8.4,
     14.8,
-    0.3,
-    15.6,
-    "ridge_y",
-    6.5,
-    0.33
+    0.2,
+    8.2,
+    "flat",
+    6.2,
+    0
+   ],
+   [
+    11.5,
+    14.8,
+    8.2,
+    14.8,
+    "flat",
+    6.2,
+    0
    ]
   ],
   "porches": [
    {
-    "kind": "none"
-   }
-  ],
-  "shops": [
-   {
-    "from": 0.03,
-    "to": 0.46,
-    "doors": [
-     0.8
-    ],
-    "sill": 0.6,
-    "head": 2.5,
-    "base": [
-     "siding",
-     "#e3e4df"
-    ],
-    "frame": "#e8e8e4",
-    "sign": {
-     "color": "#6d6470",
-     "text": "SPA",
-     "high": 0.5
-    }
-   },
-   {
-    "from": 0.5,
-    "to": 0.97,
-    "doors": [
-     0.25,
-     0.75
-    ],
-    "sill": 0.6,
-    "head": 2.5,
-    "base": [
-     "siding",
-     "#e3e4df"
-    ],
-    "frame": "#e8e8e4",
-    "sign": {
-     "color": "#7d8285",
-     "high": 0.5
-    }
+    "kind": "open",
+    "at": 0.115,
+    "wide": 3.0,
+    "deep": 1.5,
+    "roof": "flat",
+    "posts": "square"
    }
   ],
   "windows": {
    "front": {
-    "1": [],
-    "2": [
+    "1": [
      [
       0.09,
-      "sash"
+      "door",
+      {
+       "light": 0.4
+      }
      ],
      [
       0.32,
-      "ribbon",
+      "picture",
       {
-       "w": 4.4,
-       "h": 1.45,
-       "sill": 0.75,
-       "leaves": 4
+       "w": 1.7,
+       "h": 1.9
       }
      ],
      [
-      0.54,
+      0.595,
+      "pair"
+     ],
+     [
+      0.85,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.8
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.1,
       "sash"
      ],
      [
-      0.79,
-      "ribbon",
-      {
-       "w": 4.0,
-       "h": 1.2,
-       "sill": 0.75,
-       "leaves": 5
-      }
+      0.25,
+      "sash"
+     ],
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.595,
+      "pair"
+     ],
+     [
+      0.77,
+      "sash"
+     ],
+     [
+      0.92,
+      "sash"
      ]
-    ]
+    ],
+    "attic": []
    },
    "left": {
-    "attic": [
+    "1": [
      [
-      0.5,
-      "vent"
+      0.75,
+      "sash"
      ]
-    ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "attic": []
    },
    "right": {
-    "attic": [
+    "1": 3,
+    "2": 3,
+    "attic": []
+   },
+   "back": {
+    "1": [
      [
       0.5,
-      "vent"
+      "door"
+     ],
+     [
+      0.8,
+      "sash"
      ]
-    ]
+    ],
+    "2": 3
    }
-  }
+  },
+  "base_high": 1.1,
+  "base": [
+   "concrete",
+   "#b5b2a8"
+  ],
+  "storeys": 2,
+  "returns": true,
+  "heads": "board"
  },
  "1238417715": {
   "src": [

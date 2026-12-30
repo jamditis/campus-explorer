@@ -651,26 +651,26 @@
   "base_high": 4.0,
   "wall": [
    "brick",
-   "#c2a77c"
+   "#8d6f4c"
   ],
   "walls": {
    "right": [
     "brick",
-    "#8f6552"
+    "#6f5750"
    ],
    "left": [
     "brick",
-    "#8f6552"
+    "#6f5750"
    ],
    "back": [
     "brick",
-    "#8f6552"
+    "#6f5750"
    ]
   },
-  "trim": "#d8d0bd",
+  "trim": "#8a6d4d",
   "roof": "#dcdcd6",
   "heads": "stone",
-  "frame": "#e8e6df",
+  "frame": "#2c2d2d",
   "parapet": 0.7,
   "door": "#3a322c",
   "shops": [
@@ -683,12 +683,12 @@
     "recess": 0.7,
     "transom": 0.5,
     "base": [
-     "brick",
-     "#7b5a48"
+     "boards",
+     "#2b3032"
     ],
-    "frame": "#4a4c4c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#5b6a62"
+     "color": "#5a3a32"
     }
    },
    {
@@ -700,15 +700,12 @@
     "recess": 0.7,
     "transom": 0.5,
     "base": [
-     "brick",
-     "#7b5a48"
+     "boards",
+     "#2b3032"
     ],
-    "frame": "#4a4c4c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#7c3d35"
-    },
-    "awning": {
-     "color": "#5c3f3a"
+     "color": "#5a3a32"
     }
    },
    {
@@ -720,12 +717,12 @@
     "recess": 0.7,
     "transom": 0.5,
     "base": [
-     "brick",
-     "#7b5a48"
+     "boards",
+     "#2b3032"
     ],
-    "frame": "#4a4c4c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#46566b"
+     "color": "#4d3a33"
     }
    },
    {
@@ -737,15 +734,12 @@
     "recess": 0.7,
     "transom": 0.5,
     "base": [
-     "brick",
-     "#7b5a48"
+     "boards",
+     "#2b3032"
     ],
-    "frame": "#4a4c4c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#6e6552"
-    },
-    "awning": {
-     "color": "#4b5b50"
+     "color": "#a9b4b6"
     }
    }
   ],
@@ -794,7 +788,17 @@
    },
    "right": {
     "1": [],
-    "+": "4 sash"
+    "+": [
+     [
+      0.21,
+      "sash",
+      {
+       "w": 0.9,
+       "h": 1.2,
+       "sill": 1.0
+      }
+     ]
+    ]
    },
    "back": {
     "+": "5 sash"
@@ -803,79 +807,81 @@
   "bands": [
    {
     "floor": 2,
-    "color": "#d8d0bd",
-    "high": 0.35,
+    "color": "#8a6d4d",
+    "high": 0.25,
     "out": 0.1
-   },
-   {
-    "floor": 4,
-    "color": "#d8d0bd",
-    "high": 0.18
-   },
-   {
-    "z": 13.4,
-    "color": "#d8d0bd",
-    "high": 0.22,
-    "out": 0.12
-   }
-  ],
-  "pilasters": [
-   {
-    "at": [
-     0,
-     0.5,
-     1
-    ],
-    "wide": 0.5,
-    "from": 4.4,
-    "to": 13.4
    }
   ],
   "cornices": [
    {
     "kind": "cap",
-    "color": "#d8d0bd"
+    "color": "#6d5238"
    }
   ],
   "parapets": [
    {
     "line": [
      [
-      0.36,
+      0,
+      0.55
+     ],
+     [
+      0.07,
+      0.55
+     ],
+     [
+      0.071,
       0
      ],
      [
-      0.362,
-      0.4
-     ],
-     [
-      0.42,
-      0.4
-     ],
-     [
-      0.422,
-      0.85
-     ],
-     [
-      0.578,
-      0.85
-     ],
-     [
-      0.58,
-      0.4
-     ],
-     [
-      0.638,
-      0.4
-     ],
-     [
-      0.64,
+      0.3,
       0
+     ],
+     [
+      0.301,
+      0.4
+     ],
+     [
+      0.7,
+      0.4
+     ],
+     [
+      0.701,
+      0
+     ],
+     [
+      0.93,
+      0
+     ],
+     [
+      0.931,
+      0.55
+     ],
+     [
+      1,
+      0.55
      ]
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "door",
+   "roof",
+   "windows.left",
+   "windows.back",
+   "trim"
+  ],
+  "levels": [
+   0,
+   4.0,
+   7.1,
+   10.2
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
+   "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo",
+   "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo"
+  ]
  },
  "1238387563": {
   "front": "se",
@@ -1171,9 +1177,9 @@
   "base_high": 0.12,
   "wall": [
    "siding",
-   "#cbc6b4"
+   "#d3ccb2"
   ],
-  "trim": "#e8e4d8",
+  "trim": "#4a3b35",
   "roof": "#3f454c",
   "eaves": "brackets",
   "window": "tall",
@@ -1190,15 +1196,15 @@
     "transom": 0.5,
     "base": [
      "boards",
-     "#59645c"
+     "#2f3233"
     ],
     "wall": [
      "boards",
      "#76817a"
     ],
-    "frame": "#59645c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#4d5a53"
+     "color": "#c9c8c0"
     }
    },
    {
@@ -1211,18 +1217,15 @@
     "transom": 0.5,
     "base": [
      "boards",
-     "#59645c"
+     "#2f3233"
     ],
     "wall": [
      "boards",
      "#76817a"
     ],
-    "frame": "#59645c",
+    "frame": "#2c2d2d",
     "sign": {
-     "color": "#8a7a5c"
-    },
-    "awning": {
-     "color": "#6a4640"
+     "color": "#c9c8c0"
     }
    }
   ],
@@ -1233,7 +1236,8 @@
       0.5,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "color": "#2b2c2d"
       }
      ]
     ],
@@ -1317,7 +1321,19 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "roof",
+   "door",
+   "chimneys",
+   "shops",
+   "windows.left",
+   "windows.back"
+  ],
+  "frame": "#2c2d2d",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=485309759387579&focus=photo",
+   "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo"
+  ]
  },
  "1238387576": {
   "front": "nw",
@@ -1416,95 +1432,27 @@
   "base_high": 0.15,
   "wall": [
    "stucco",
-   "#d3cab6"
+   "#c69b91"
   ],
-  "trim": "#e4dfcf",
-  "roof": "#869486",
+  "trim": "#ded5b6",
+  "roof": "#8fa797",
   "door": "#4c5a50",
   "frame": "#5a625c",
   "windows": {
    "front": {
     "1": [
      [
-      0.09,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.27,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
       0.545,
       "double",
       {
        "light": 0.75
       }
-     ],
-     [
-      0.79,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.92,
-      "sash"
      ]
     ],
     "attic": []
    },
    "left": {
-    "1": [
-     [
-      0.12,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.36,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.6,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ],
-     [
-      0.84,
-      "picture",
-      {
-       "w": 2.0,
-       "h": 1.45,
-       "sill": 0.75
-      }
-     ]
-    ]
+    "1": []
    },
    "right": {
     "1": [
@@ -1541,7 +1489,177 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "door",
+   "windows.right",
+   "windows.back",
+   "parts"
+  ],
+  "shops": [
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "side": "left",
+    "from": 0.04,
+    "to": 0.22,
+    "pier": 0.3
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "side": "left",
+    "from": 0.225,
+    "to": 0.405,
+    "pier": 0.3
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "side": "left",
+    "from": 0.41,
+    "to": 0.59,
+    "pier": 0.3
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "side": "left",
+    "from": 0.595,
+    "to": 0.7749999999999999,
+    "pier": 0.3
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "side": "left",
+    "from": 0.78,
+    "to": 0.96,
+    "pier": 0.3
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "from": 0.05,
+    "to": 0.42,
+    "pier": 0.6
+   },
+   {
+    "doors": [],
+    "sill": 1.0,
+    "head": 2.35,
+    "base": [
+     "stucco",
+     "#c69b91"
+    ],
+    "frame": "#ded5b6",
+    "wall": [
+     "stucco",
+     "#ded5b6"
+    ],
+    "awning": {
+     "color": "#7d2a38",
+     "deep": 0.5,
+     "high": 0.4
+    },
+    "from": 0.66,
+    "to": 0.95,
+    "pier": 0.6
+   }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=329984971848414&focus=photo",
+   "https://www.mapillary.com/app/?pKey=806968563548776&focus=photo"
+  ]
  },
  "s-100_-511": {
   "front": "nw",

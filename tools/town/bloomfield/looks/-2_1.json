@@ -2433,81 +2433,111 @@
   ]
  },
  "1432273766": {
-  "unverified": true,
+  "unverified": [
+   "roof",
+   "windows.back",
+   "windows.left"
+  ],
   "front": "sw",
   "wall": [
-   "brick",
-   "#b59a7c"
+   "stucco",
+   "#ddd3c1"
   ],
   "trim": "#d8d1c2",
   "roof": "#3b4046",
   "floors": 2,
-  "shops": [
-   {
-    "from": 0.02,
-    "to": 0.48,
-    "doors": [
-     0.5
-    ],
-    "sign": {
-     "color": "#4b4f50",
-     "high": 0.65
-    },
-    "awning": {
-     "color": "#33383a"
-    }
-   },
-   {
-    "from": 0.52,
-    "to": 0.98,
-    "doors": [
-     0.5
-    ],
-    "sign": {
-     "color": "#4b4f50",
-     "high": 0.65
-    },
-    "awning": {
-     "color": "#33383a"
-    }
-   }
-  ],
   "windows": {
    "front": {
-    "1": [],
-    "2": "5 pair"
+    "1": [
+     [
+      0.235,
+      "glass",
+      {
+       "w": 1.7,
+       "h": 2.9,
+       "sill": 0.1
+      }
+     ],
+     [
+      0.8,
+      "square"
+     ]
+    ],
+    "2": [
+     [
+      0.235,
+      "glass",
+      {
+       "w": 1.7,
+       "h": 2.6,
+       "sill": 0.2
+      }
+     ],
+     [
+      0.52,
+      "tall"
+     ],
+     [
+      0.7,
+      "tall"
+     ],
+     [
+      0.87,
+      "tall"
+     ]
+    ]
    },
    "right": {
-    "1": 3,
-    "2": "6 sash"
+    "1": [
+     [
+      0.7,
+      "pair"
+     ]
+    ],
+    "2": []
    },
    "left": {
     "1": [],
-    "2": 4
+    "2": []
    }
   },
-  "bands": [
-   {
-    "floor": 2,
-    "color": "#d8d1c2",
-    "high": 0.25
-   }
-  ],
   "cornices": [
    {
     "kind": "cap",
-    "color": "#d8d1c2"
+    "color": "#4f4a45"
    }
+  ],
+  "walls": {
+   "2": [
+    "shingles",
+    "#7f6251"
+   ]
+  },
+  "frame": "#2f3133",
+  "levels": [
+   0,
+   3.7
+  ],
+  "parapet": 0.1,
+  "src": [
+   "https://www.mapillary.com/app/?pKey=537219650616293&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1216076322144291&focus=photo",
+   "https://www.mapillary.com/app/?pKey=310725007163140&focus=photo"
   ]
  },
  "1432273767": {
-  "unverified": true,
+  "unverified": [
+   "door",
+   "roof",
+   "windows.right",
+   "windows.left"
+  ],
   "front": "sw",
   "wall": [
-   "stucco",
-   "#b9b7ae"
+   "siding",
+   "#dfdfae"
   ],
-  "trim": "#dedbd2",
+  "trim": "#ecebdf",
   "roof": "#33383f",
   "floors": 2,
   "base_high": 3.6,
@@ -2519,19 +2549,53 @@
     "stairs": [
      0.93
     ],
-    "sign": {
-     "color": "#5a5d5c",
-     "high": 0.65
-    },
+    "frame": "#54433b",
+    "base": [
+     "brick",
+     "#7a5846"
+    ],
+    "recess": 0.9,
+    "sill": 0.6,
     "awning": {
-     "color": "#3a3f42"
+     "color": "#87503f",
+     "deep": 0.7,
+     "high": 0.35
     }
    }
   ],
   "windows": {
    "front": {
     "1": [],
-    "2": "3 pair"
+    "2": [
+     [
+      0.2,
+      "tall",
+      {
+       "w": 0.85
+      }
+     ],
+     [
+      0.44,
+      "tall",
+      {
+       "w": 0.85
+      }
+     ],
+     [
+      0.66,
+      "tall",
+      {
+       "w": 0.85
+      }
+     ],
+     [
+      0.86,
+      "tall",
+      {
+       "w": 0.85
+      }
+     ]
+    ]
    },
    "right": {
     "1": [],
@@ -2544,11 +2608,19 @@
   },
   "cornices": [
    {
-    "kind": "bracket",
-    "color": "#cfcabd",
-    "high": 0.7,
-    "deep": 0.45
+    "kind": "tile",
+    "z": 6.25,
+    "color": "#7b5140"
+   },
+   {
+    "kind": "cap",
+    "color": "#ecebdf"
    }
+  ],
+  "frame": "#7a3f3c",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=1216076322144291&focus=photo",
+   "https://www.mapillary.com/app/?pKey=161978212604724&focus=photo"
   ]
  }
 }
