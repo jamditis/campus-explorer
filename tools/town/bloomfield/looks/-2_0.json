@@ -571,11 +571,11 @@
   "front": "s",
   "wall": [
    "siding",
-   "#dfe0dc"
+   "#eceded"
   ],
   "trim": "#f2f0ea",
   "door": "#3c2f2a",
-  "roof": "#4a5057",
+  "roof": "#3c4046",
   "base": [
    "fieldstone",
    "#8d867b"
@@ -720,17 +720,18 @@
   },
   "src": [
    "Glen Ridge nomination 1978-80",
-   "NJDEP survey"
+   "NJDEP survey",
+   "https://www.mapillary.com/app/?pKey=1119818438520595&focus=photo",
+   "https://www.mapillary.com/app/?pKey=512676226812039&focus=photo"
   ],
   "unverified": [
-   "trim",
    "door",
    "base",
-   "windows",
-   "roof",
    "chimneys",
-   "panes"
-  ]
+   "windows.left",
+   "windows.back"
+  ],
+  "shutters": "#2b2e33"
  },
  "s-296_42": {
   "front": "s",
@@ -822,9 +823,9 @@
   "front": "e",
   "wall": [
    "siding",
-   "#dfe0dc"
+   "#e6e6e0"
   ],
-  "trim": "#ece9e0",
+  "trim": "#c9a98c",
   "porches": [
    {
     "kind": "none"
@@ -834,17 +835,10 @@
    "front": {
     "1": [
      [
-      0.27,
-      "garage",
+      0.5,
+      "wide_garage",
       {
-       "w": 2.4
-      }
-     ],
-     [
-      0.73,
-      "garage",
-      {
-       "w": 2.4
+       "w": 3.6
       }
      ]
     ],
@@ -864,7 +858,13 @@
    }
   },
   "roof": "#8b8a8c",
-  "unverified": true
+  "unverified": [
+   "windows.back"
+  ],
+  "garage": "#eceeee",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=512676226812039&focus=photo"
+  ]
  },
  "s-206_157": {
   "front": "s",
@@ -917,10 +917,16 @@
  "s-253_112": {
   "wall": [
    "metal",
-   "#dedcd6"
+   "#303437"
   ],
-  "trim": "#dedcd6",
-  "unverified": true
+  "trim": "#303437",
+  "unverified": [
+   "wall"
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1055206371554809&focus=photo"
+  ]
  },
  "s-188_151": {
   "front": "e",
@@ -1094,14 +1100,14 @@
   "front": "n",
   "wall": [
    "siding",
-   "#e6e3da"
+   "#dbe3e4"
   ],
-  "trim": "#f2efe8",
+  "trim": "#f3f4f1",
   "door": "#5a2c28",
-  "roof": "#96979b",
+  "roof": "#a5aaa8",
   "base": [
-   "brick",
-   "#8a5a4a"
+   "boards",
+   "#dfe3e0"
   ],
   "panes": [
    2,
@@ -1113,7 +1119,7 @@
   "returns": true,
   "chimneys": [
    [
-    4.6,
+    6.6,
     7,
     10.6
    ]
@@ -1123,7 +1129,7 @@
     0,
     7.7,
     3.3,
-    13.5,
+    11.5,
     "ridge_y",
     6.6,
     0.75
@@ -1133,38 +1139,45 @@
     5,
     0,
     3.3,
-    "shed_s",
+    "shed_n",
     3.5,
     0.12
+   ],
+   [
+    0.1,
+    7.6,
+    9.5,
+    13.5,
+    "shed_s",
+    3.15,
+    0.2
    ]
   ],
   "porches": [
    {
-    "kind": "stoop",
-    "at": 0.22,
-    "wide": 1.9,
-    "hood": true,
-    "roof": "gable",
-    "deep": 1.1
+    "kind": "none"
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.22,
-      "door",
+      0.36,
+      "ribbon",
       {
-       "light": 0.5
+       "w": 4.3,
+       "h": 1.45,
+       "sill": 0.8,
+       "leaves": 4,
+       "shutters": false
       }
      ],
      [
-      0.52,
-      "tall"
-     ],
-     [
-      0.82,
-      "tall"
+      0.84,
+      "door",
+      {
+       "light": 0.2
+      }
      ]
     ],
     "2": [
@@ -1172,38 +1185,132 @@
       0.2,
       "sash",
       {
-       "h": 1.6
+       "h": 1.6,
+       "shutters": "#ddd08a"
       }
      ],
      [
       0.5,
       "sash",
       {
-       "h": 1.6
+       "h": 1.6,
+       "shutters": "#ddd08a"
       }
      ],
      [
       0.8,
       "sash",
       {
-       "h": 1.6
+       "h": 1.6,
+       "shutters": "#ddd08a"
       }
      ]
     ],
     "attic": [
      [
       0.5,
-      "sash"
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
      ]
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3
+    "1": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ]
+    ]
    },
    "right": {
-    "1": 4,
-    "2": 3
+    "1": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": "#ddd08a"
+      }
+     ]
+    ]
    },
    "back": {
     "1": [
@@ -1219,7 +1326,16 @@
     "2": 2
    }
   },
-  "unverified": true
+  "unverified": [
+   "door",
+   "windows.back",
+   "windows.right"
+  ],
+  "shutters": "#ddd08a",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo",
+   "https://www.mapillary.com/app/?pKey=465146921255593&focus=photo"
+  ]
  },
  "1289202472": {
   "unverified": true,
@@ -1312,12 +1428,11 @@
   "front": 240,
   "wall": [
    "siding",
-   "#dfe0da"
+   "#7d2f37"
   ],
-  "trim": "#f0eee6",
+  "trim": "#efeeea",
   "door": "#35504a",
-  "shutters": "#35504a",
-  "roof": "#98989b",
+  "roof": "#a2a7a4",
   "base": [
    "stucco",
    "#aaa396"
@@ -1471,7 +1586,18 @@
     "2": 3
    }
   },
-  "unverified": true
+  "unverified": [
+   "door",
+   "base",
+   "chimneys",
+   "panes",
+   "windows"
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=773360403322966&focus=photo",
+   "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1055206371554809&focus=photo"
+  ]
  },
  "1289202475": {
   "shops": [
@@ -1485,9 +1611,7 @@
     "sill": 0.8,
     "frame": "#5a5e61",
     "sign": {
-     "text": "AUTO CENTER",
      "color": "#e8e4d9",
-     "ink": "#8c3a33",
      "high": 0.5
     }
    }
@@ -1495,12 +1619,12 @@
   "front": 240,
   "wall": [
    "block",
-   "#d8d4c8"
+   "#e4e5e0"
   ],
   "trim": "#b9b6ac",
-  "frame": "#5a5e61",
+  "frame": "#34383a",
   "door": "#4c5357",
-  "garage": "#d9d8d2",
+  "garage": "#34383a",
   "roof": "#3c4147",
   "top": 4.5,
   "floors": 1,
@@ -1514,7 +1638,8 @@
       "wide_garage",
       {
        "w": 3.0,
-       "h": 2.9
+       "h": 2.9,
+       "color": "#2f3335"
       }
      ],
      [
@@ -1522,7 +1647,8 @@
       "wide_garage",
       {
        "w": 3.0,
-       "h": 2.9
+       "h": 2.9,
+       "color": "#2f3335"
       }
      ],
      [
@@ -1557,14 +1683,37 @@
     ]
    },
    "right": [],
-   "back": []
+   "back": [
+    [
+     0.3,
+     "door"
+    ],
+    [
+     0.58,
+     "tall"
+    ],
+    [
+     0.85,
+     "tall"
+    ]
+   ]
   },
   "bands": [
    {
-    "z": 3.55,
-    "color": "#8c3a33",
-    "high": 0.35,
-    "out": 0.05,
+    "z": 3.2,
+    "color": "#a3323c",
+    "high": 0.12,
+    "out": 0.12,
+    "sides": [
+     "front",
+     "left"
+    ]
+   },
+   {
+    "z": 3.32,
+    "color": "#3b3f42",
+    "high": 1.0,
+    "out": 0.1,
     "sides": [
      "front",
      "left"
@@ -1574,45 +1723,37 @@
   "cornices": [
    {
     "kind": "cap",
-    "sides": [
-     "front",
-     "left",
-     "right",
-     "back"
-    ],
     "color": "#c4c1b8"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "door",
+   "roof",
+   "shops",
+   "windows.left"
+  ],
+  "walls": {
+   "front": [
+    "block",
+    "#8f9390"
+   ]
+  },
+  "src": [
+   "https://www.mapillary.com/app/?pKey=4433598573351029&focus=photo",
+   "https://www.mapillary.com/app/?pKey=954690071736698&focus=photo",
+   "https://www.mapillary.com/app/?pKey=512370693279635&focus=photo"
+  ]
  },
  "1126027203": {
-  "shops": [
-   {
-    "side": "front",
-    "from": 0.46,
-    "to": 0.66,
-    "doors": [
-     0.5
-    ],
-    "sill": 0.4,
-    "frame": "#3f464b",
-    "sign": {
-     "text": "DENTAL CENTER",
-     "color": "#eeebe3",
-     "ink": "#3c4a52",
-     "high": 0.55
-    }
-   }
-  ],
-  "front": "s",
+  "front": 244,
   "wall": [
-   "brick",
-   "#b08a68"
+   "block",
+   "#cfc7b7"
   ],
-  "trim": "#eeebe3",
-  "frame": "#3f464b",
-  "door": "#3f464b",
-  "sill": "#d9d2c2",
+  "trim": "#eef0ee",
+  "frame": "#eef0ee",
+  "door": "#22262a",
+  "sill": "#eef0ee",
   "roof": "#363c43",
   "top": 7.9,
   "floors": 2,
@@ -1620,13 +1761,13 @@
    0,
    3.9
   ],
-  "parapet": 0.9,
-  "heads": "none",
+  "parapet": 0.5,
+  "heads": "hood",
   "panes": [
-   1,
-   1,
-   1,
-   1
+   3,
+   2,
+   3,
+   2
   ],
   "base": [
    "limestone",
@@ -1636,89 +1777,54 @@
    "front": {
     "1": [
      [
-      0.12,
-      "glass",
+      0.2,
+      "sash",
       {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
+       "w": 1.0,
+       "h": 1.7
       }
      ],
      [
-      0.33,
+      0.5,
       "glass",
       {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
+       "w": 3.0,
+       "h": 3.6,
+       "sill": 0.15
       }
      ],
      [
-      0.56,
-      "double",
+      0.8,
+      "sash",
       {
-       "w": 1.9,
-       "h": 2.4,
-       "light": 0.85
-      }
-     ],
-     [
-      0.77,
-      "glass",
-      {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
-      }
-     ],
-     [
-      0.93,
-      "glass",
-      {
-       "w": 1.4,
-       "h": 2.2,
-       "sill": 0.5
+       "w": 1.0,
+       "h": 1.7
       }
      ]
     ],
     "2": [
      [
-      0.12,
-      "pair",
+      0.2,
+      "sash",
       {
-       "w": 2.1,
+       "w": 1.0,
        "h": 1.7
       }
      ],
      [
-      0.33,
-      "pair",
+      0.5,
+      "glass",
       {
-       "w": 2.1,
-       "h": 1.7
+       "w": 3.0,
+       "h": 3.0,
+       "sill": 0.05
       }
      ],
      [
-      0.56,
-      "pair",
+      0.8,
+      "sash",
       {
-       "w": 2.1,
-       "h": 1.7
-      }
-     ],
-     [
-      0.77,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.7
-      }
-     ],
-     [
-      0.93,
-      "pair",
-      {
-       "w": 2.1,
+       "w": 1.0,
        "h": 1.7
       }
      ]
@@ -1727,136 +1833,108 @@
    "left": {
     "1": [
      [
-      0.18,
-      "glass",
-      {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
-      }
-     ],
-     [
-      0.5,
-      "glass",
-      {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
-      }
-     ],
-     [
-      0.82,
-      "glass",
-      {
-       "w": 2.2,
-       "h": 2.2,
-       "sill": 0.5
-      }
+      0.3,
+      "pair"
      ]
     ],
     "2": [
      [
-      0.18,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.7
-      }
+      0.2,
+      "sash"
      ],
      [
-      0.5,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.7
-      }
-     ],
-     [
-      0.82,
-      "pair",
-      {
-       "w": 2.1,
-       "h": 1.7
-      }
+      0.75,
+      "sash"
      ]
     ]
    },
    "right": {
     "1": [
      [
-      0.3,
-      "pair"
-     ],
-     [
       0.6,
       "door"
-     ],
-     [
-      0.8,
-      "pair"
      ]
     ],
-    "2": 4
+    "2": [
+     [
+      0.4,
+      "sash"
+     ]
+    ]
    },
    "back": {
-    "1": 3,
+    "1": 2,
     "2": 3
    }
   },
-  "bands": [
-   {
-    "z": 3.35,
-    "color": "#e4dfd2",
-    "high": 0.35,
-    "out": 0.08,
-    "sides": [
-     "front",
-     "left"
-    ]
-   }
-  ],
   "cornices": [
    {
     "kind": "plain",
-    "high": 1.0,
-    "deep": 0.8,
-    "color": "#eeebe3",
+    "high": 0.55,
+    "deep": 0.4,
+    "color": "#eef0ee",
     "sides": [
-     "front",
-     "left"
+     "front"
     ]
    },
    {
     "kind": "cap",
     "sides": [
+     "left",
      "right",
      "back"
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "windows.right",
+   "windows.back",
+   "levels",
+   "base"
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0.3,
+      0
+     ],
+     [
+      0.301,
+      0.75
+     ],
+     [
+      0.7,
+      0.75
+     ],
+     [
+      0.701,
+      0
+     ]
+    ],
+    "sides": [
+     "front"
+    ]
+   }
+  ],
+  "src": [
+   "https://www.mapillary.com/app/?pKey=3913734562013410&focus=photo",
+   "https://www.mapillary.com/app/?pKey=773360403322966&focus=photo"
+  ]
  },
  "1289202474": {
   "front": "n",
   "wall": [
    "brick",
-   "#8f5644"
+   "#a08377"
   ],
   "walls": {
    "1": [
-    "block",
-    "#bdb3a0"
-   ],
-   "5": [
-    "siding",
-    "#d3cab6"
-   ],
-   "top": [
-    "siding",
-    "#d3cab6"
+    "brick",
+    "#765d55"
    ]
   },
-  "trim": "#e6e1d5",
+  "trim": "#ece9e2",
   "frame": "#ebe8e0",
   "door": "#3b4246",
   "garage": "#c9c7c0",
@@ -1942,99 +2020,85 @@
     ],
     "+": [
      [
-      0.03571428571428571,
+      0.041666666666666664,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.10714285714285714,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.17857142857142858,
+      0.125,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.25,
+      0.20833333333333334,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.32142857142857145,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.39285714285714285,
+      0.2916666666666667,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.4642857142857143,
+      0.375,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.5357142857142857,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.6071428571428571,
+      0.4583333333333333,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.6785714285714286,
+      0.5416666666666666,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.75,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.8214285714285714,
+      0.625,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.8928571428571429,
+      0.7083333333333334,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.9642857142857143,
-      "sash",
+      0.7916666666666666,
+      "pair",
+      {
+       "h": 1.65
+      }
+     ],
+     [
+      0.875,
+      "pair",
+      {
+       "h": 1.65
+      }
+     ],
+     [
+      0.9583333333333334,
+      "pair",
       {
        "h": 1.65
       }
@@ -2067,28 +2131,21 @@
     ],
     "+": [
      [
-      0.05555555555555555,
+      0.07142857142857142,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.16666666666666666,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.2777777777777778,
+      0.21428571428571427,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.3888888888888889,
+      0.35714285714285715,
       "pair",
       {
        "h": 1.65
@@ -2096,34 +2153,27 @@
      ],
      [
       0.5,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.6111111111111112,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.7222222222222222,
+      0.6428571428571429,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.8333333333333334,
-      "sash",
+      0.7857142857142857,
+      "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.9444444444444444,
+      0.9285714285714286,
       "pair",
       {
        "h": 1.65
@@ -2148,28 +2198,21 @@
     ],
     "+": [
      [
-      0.05555555555555555,
+      0.07142857142857142,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.16666666666666666,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.2777777777777778,
+      0.21428571428571427,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.3888888888888889,
+      0.35714285714285715,
       "pair",
       {
        "h": 1.65
@@ -2177,34 +2220,27 @@
      ],
      [
       0.5,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.6111111111111112,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.7222222222222222,
+      0.6428571428571429,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.8333333333333334,
-      "sash",
+      0.7857142857142857,
+      "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.9444444444444444,
+      0.9285714285714286,
       "pair",
       {
        "h": 1.65
@@ -2246,84 +2282,70 @@
     ],
     "+": [
      [
-      0.041666666666666664,
+      0.05,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.125,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.20833333333333334,
+      0.15,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.2916666666666667,
+      0.25,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.375,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.4583333333333333,
+      0.35,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.5416666666666666,
+      0.45,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.625,
-      "sash",
-      {
-       "h": 1.65
-      }
-     ],
-     [
-      0.7083333333333334,
+      0.55,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.7916666666666666,
+      0.65,
       "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.875,
-      "sash",
+      0.75,
+      "pair",
       {
        "h": 1.65
       }
      ],
      [
-      0.9583333333333334,
+      0.85,
+      "pair",
+      {
+       "h": 1.65
+      }
+     ],
+     [
+      0.95,
       "pair",
       {
        "h": 1.65
@@ -2335,89 +2357,118 @@
   "bays": [
    {
     "side": "front",
-    "at": 0.18,
-    "wide": 4.2,
-    "deep": 0.7,
+    "at": 0.041666666666666664,
+    "wide": 3.0,
+    "deep": 0.3,
     "floors": [
-     2,
-     3,
-     4,
      5
     ],
     "shape": "square",
-    "roof": "flat",
+    "roof": "none",
     "windows": "pair",
     "wall": [
-     "siding",
-     "#d3cab6"
+     "stucco",
+     "#dccdb4"
     ]
    },
    {
     "side": "front",
-    "at": 0.45,
-    "wide": 4.2,
-    "deep": 0.7,
+    "at": 0.20833333333333334,
+    "wide": 3.0,
+    "deep": 0.3,
     "floors": [
-     2,
-     3,
-     4,
      5
     ],
     "shape": "square",
-    "roof": "flat",
+    "roof": "none",
     "windows": "pair",
     "wall": [
-     "siding",
-     "#d3cab6"
+     "stucco",
+     "#dccdb4"
     ]
    },
    {
     "side": "front",
-    "at": 0.78,
-    "wide": 4.2,
-    "deep": 0.7,
+    "at": 0.375,
+    "wide": 3.0,
+    "deep": 0.3,
     "floors": [
-     2,
-     3,
-     4,
      5
     ],
     "shape": "square",
-    "roof": "flat",
+    "roof": "none",
     "windows": "pair",
     "wall": [
-     "siding",
-     "#d3cab6"
-    ]
-   }
-  ],
-  "bands": [
-   {
-    "z": 3.45,
-    "color": "#dcd5c5",
-    "high": 0.3,
-    "out": 0.1,
-    "sides": [
-     "front",
-     "left",
-     "right",
-     "back"
+     "stucco",
+     "#dccdb4"
     ]
    },
    {
-    "z": 12.25,
-    "color": "#e6e1d5",
-    "high": 0.25,
-    "out": 0.1,
-    "sides": [
-     "front",
-     "left",
-     "right",
-     "back"
+    "side": "front",
+    "at": 0.625,
+    "wide": 3.0,
+    "deep": 0.3,
+    "floors": [
+     5
+    ],
+    "shape": "square",
+    "roof": "none",
+    "windows": "pair",
+    "wall": [
+     "stucco",
+     "#dccdb4"
+    ]
+   },
+   {
+    "side": "front",
+    "at": 0.7916666666666666,
+    "wide": 3.0,
+    "deep": 0.3,
+    "floors": [
+     5
+    ],
+    "shape": "square",
+    "roof": "none",
+    "windows": "pair",
+    "wall": [
+     "stucco",
+     "#dccdb4"
+    ]
+   },
+   {
+    "side": "front",
+    "at": 0.9583333333333334,
+    "wide": 3.0,
+    "deep": 0.3,
+    "floors": [
+     5
+    ],
+    "shape": "square",
+    "roof": "none",
+    "windows": "pair",
+    "wall": [
+     "stucco",
+     "#dccdb4"
     ]
    }
   ],
+  "bands": [],
   "cornices": [],
-  "unverified": true
+  "unverified": [
+   "door",
+   "garage",
+   "shops",
+   "windows.left",
+   "windows.back",
+   "levels",
+   "windows.front.1"
+  ],
+  "shutters": "#24272b",
+  "src": [
+   "https://www.mapillary.com/app/?pKey=465146921255593&focus=photo",
+   "https://www.mapillary.com/app/?pKey=1190761211376986&focus=photo",
+   "https://www.mapillary.com/app/?pKey=135916208572965&focus=photo",
+   "https://www.mapillary.com/app/?pKey=212957463757160&focus=photo"
+  ]
  }
 }

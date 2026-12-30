@@ -1,6 +1,9 @@
-"""The apartment house of tan brick beside the fire headquarters, with the iron fire escape on its
-west wall, which a look cannot say (seen at the left edge of the photograph that its look names).
-The rest is its look in looks/1_-4.json. UNVERIFIED: how far from the corner the fire escape hangs."""  # noqa: E501
+"""Two apartment houses with an iron fire escape, which a look cannot say: the one of tan brick
+beside the fire headquarters, on its west wall (seen at the left edge of the photograph that its
+look names), and the one of brown brick on Glenwood Avenue, on its front, with the board for posters
+on its side wall (street photographs of 2018 that its look names; the board is left plain). The rest
+is their looks (1_-4.json, -1_-4.json). UNVERIFIED: how far from the corner the fire escapes
+hang."""
 
 from pathlib import Path
 
@@ -10,8 +13,10 @@ import looks
 from facade import Wall
 from shapely.geometry import Polygon
 
-ID = "1202455762"
-MIDDLE, HALF, DEEP = 4.0, 2.3, 1.1  # metres from the street corner; half as wide; how far out
+FLATS, GLENWOOD = "1202455762", "1238387574"
+IDS = (FLATS, GLENWOOD)
+SPOTS = {FLATS: ("right", 4.0), GLENWOOD: ("front", 5.2)}  # wall, metres from its left end
+HALF, DEEP = 2.3, 1.1  # half as wide; how far out
 
 
 def escape(m, b, known, p, road):
@@ -19,10 +24,15 @@ def escape(m, b, known, p, road):
     ring = list(Polygon(b["body"][0][0]).exterior.coords)
     body = fronts.Block(m, ring, b["low"], b["body"][0][1], known, b["look"]["mats"],
                         kit.heading(b, known, road))  # fmt: skip
-    wall = min((w for w in body.walls if w[2] == "right" and w[4] - w[3] > 6), key=lambda w: w[3])
+    side, middle = SPOTS[b["id"]]
+    walls = [w for w in body.walls if w[4] - w[3] > 6]
+    wall = min((w for w in walls if w[2] == side), key=lambda w: w[3])
     w = Wall(m, *wall[:2], {"iron": looks.paint("#4a3029", "metal")})
-    a, b_ = MIDDLE - HALF, MIDDLE + HALF
-    floors = [b["low"] + 2.3, *(b["low"] + z + 0.45 for z in known["levels"][1:])]
+    a, b_ = middle - HALF, middle + HALF
+    if b["id"] == GLENWOOD:
+        board(m, min((q for q in walls if q[2] == "right"), key=lambda q: q[3]), b["low"])
+    first = [b["low"] + 2.3] if b["id"] == FLATS else []
+    floors = [*first, *(b["low"] + z + 0.45 for z in known["levels"][1:])]
     for k, z in enumerate(floors):
         w.slab(a, b_, z, z + 0.07, DEEP, "iron")
         for h in (0.5, 0.95):
@@ -45,15 +55,27 @@ def escape(m, b, known, p, road):
                 w.slab(s - 0.1, s + 0.1, t, t + 0.03, 0.95, "iron", back=0.5)
 
 
+def board(m, wall, low):
+    """The frame for posters on the side wall, over the roof of the diner."""
+    mats = {"edge": looks.paint("#d9d2bd", "metal"), "face": looks.paint("#6f6350", "metal")}
+    w = Wall(m, *wall[:2], mats)
+    w.slab(0.3, 6.1, low + 4.3, low + 7.1, 0.25, "edge")
+    w.flat(0.5, 5.9, low + 4.5, low + 6.9, "face", 0.26)
+
+
 def build(m, p):
     all_ = {b["id"]: b for b in p.d["buildings"]}
-    if ID not in all_:
-        return
-    known, road = looks.table(Path(__file__).parents[1])[ID], p.shape("road")
-    b = all_[ID] | {"look": looks.of(all_[ID], known)}
+    for i in IDS:
+        if i in all_:
+            one(m, p, all_, i)
+
+
+def one(m, p, all_, i):
+    known, road = looks.table(Path(__file__).parents[1])[i], p.shape("road")
+    b = all_[i] | {"look": looks.of(all_[i], known)}
     ground = Polygon(b["body"][0][0]).buffer(0)
     near = [(Polygon(q["body"][0][0]).buffer(0), q["body"][0][1])
-            for k, q in all_.items() if k != ID]  # fmt: skip
+            for k, q in all_.items() if k != i]  # fmt: skip
     near = [q for q in near if q[0].distance(ground) < 2]
     kit.block(m, p, b, known, b["look"], near, road, 2)
     escape(m, b, known, p, road)

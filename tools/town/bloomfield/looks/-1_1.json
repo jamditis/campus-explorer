@@ -3,7 +3,9 @@
   "name": "Bloomfield High School",
   "src": [
    "Bloomfield Green nomination 1977",
-   "https://commons.wikimedia.org/wiki/File:2018-07-18_15_53_23_View_west_along_Essex_County_Route_506_(Belleville_Avenue)_just_west_of_Essex_County_Route_509_(Broad_Street)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg"
+   "https://commons.wikimedia.org/wiki/File:2018-07-18_15_53_23_View_west_along_Essex_County_Route_506_(Belleville_Avenue)_just_west_of_Essex_County_Route_509_(Broad_Street)_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
+   "https://www.mapillary.com/app/?pKey=2807392919510906&focus=photo",
+   "https://www.mapillary.com/app/?pKey=161434569186370&focus=photo"
   ],
   "unverified": [
    "roof",
@@ -727,8 +729,8 @@
    "wings": {
     "front": "w",
     "wall": [
-     "concrete",
-     "#b9b1a2"
+     "brick",
+     "#aca08e"
     ],
     "levels": [
      0,
@@ -752,15 +754,26 @@
     "bands": [
      {
       "z": 4.1,
-      "color": "#cbc5b6",
+      "color": "#bdb4a5",
       "high": 0.3,
       "out": 0.1
      },
      {
-      "z": 17.6,
-      "color": "#cbc5b6",
-      "high": 0.35,
-      "out": 0.2,
+      "z": 8.35,
+      "color": "#c2b9aa",
+      "high": 0.45,
+      "out": 0.35,
+      "sides": [
+       "front",
+       "left",
+       "right"
+      ]
+     },
+     {
+      "z": 17.5,
+      "color": "#c2b9aa",
+      "high": 0.6,
+      "out": 0.5,
       "sides": [
        "front",
        "left",
@@ -1188,7 +1201,18 @@
        ]
       ]
      }
-    }
+    },
+    "walls": {
+     "1": [
+      "concrete",
+      "#b0a696"
+     ],
+     "2": [
+      "concrete",
+      "#b0a696"
+     ]
+    },
+    "frame": "#3b3f42"
    },
    "court": {
     "roof": "#8a7460",
@@ -1686,7 +1710,7 @@
     "front": "w",
     "wall": [
      "brick",
-     "#a98866"
+     "#a39786"
     ],
     "base": [
      "concrete",
@@ -1914,7 +1938,7 @@
     "front": "w",
     "wall": [
      "brick",
-     "#a98866"
+     "#a39786"
     ],
     "levels": [
      0,
