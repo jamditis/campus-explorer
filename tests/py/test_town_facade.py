@@ -45,6 +45,13 @@ class Prism(unittest.TestCase):
             mid = [sum(p[i] for p in tri) / 3 - (2, 2, 1)[i] for i in range(3)]
             self.assertGreater(sum(a * b for a, b in zip(mid, n, strict=True)), 0)
 
+    def test_the_caps_of_a_ring_with_a_corner_turned_inward_stay_inside_it(self):
+        m = mesh.Mesh()
+        m.prism([(2, 1), (0, 4), (0, 0), (2, 0), (4, 0), (4, 4)], 0, 2, MATS["wall"], True)
+        for way in (1, -1):
+            caps = [area(t) for t, n in faces(m, "wall") if n[2] * way > 0.9]
+            self.assertAlmostEqual(sum(caps), 10, places=3)
+
 
 if __name__ == "__main__":
     unittest.main()

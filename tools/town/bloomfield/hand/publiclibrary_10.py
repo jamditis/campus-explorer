@@ -173,11 +173,13 @@ def state_street(m, p):
 
 def build(m, p):
     pts = outline()
-    for (kind, a), (_, b) in zip(pts, pts[1:] + pts[:1], strict=True):
-        if kind == "slot":
-            slot(m, a, b)
-        else:
-            Face(m, a, b, MATS).flat(0, math.dist(a, b), z(-0.7), z(SLAB), "wall")
+    south = len(side(0)[0]) + 1  # its corner and its points come first
+    for k, ((kind, a), (_, b)) in enumerate(zip(pts, pts[1:] + pts[:1], strict=True)):
+        with m.inferred(lambda mat, k=k: k < south):
+            if kind == "slot":
+                slot(m, a, b)
+            else:
+                Face(m, a, b, MATS).flat(0, math.dist(a, b), z(-0.7), z(SLAB), "wall")
     ring = Polygon([q for _, q in pts])
     grown = lambda d: list(ring.buffer(d, join_style="mitre").exterior.coords)[:-1]  # noqa: E731
     ccw = lambda r: r if Polygon(r).exterior.is_ccw else r[::-1]  # noqa: E731
