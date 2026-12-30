@@ -68,6 +68,7 @@ YEW = (58.0, -158.9)  # an egg of clipped yew at the south-west corner, two stor
 OAK = (65.0, -125.2)
 CORNER_HEDGE = [(74.6, -124.7), (62.5, -123.8), (60.9, -124.6), (60.2, -126.4), (59.4, -136.5)]
 SIGN_AT = (77.3, -124.6)
+BLADES = tuple(("leaf", f"flower_{c}", f"#{c}") for c in ("8a9a4d", "cbb98c"))
 HEDGES = [(1.4, 3.3, 0.9), (9.8, 14.2, 3.0), (16.0, 18.3, 0.9)]  # from, to, before the front
 
 
@@ -112,14 +113,18 @@ def trees(p):
 
 
 def north_ground(m, p):
-    """The clipped hedge round the corner, the college's sign at its end, a bed of flowers there."""
+    """The clipped hedge round the corner, the college's sign and pier at its end, tall grass
+    and low shrubs before it."""
     for a, b in zip(CORNER_HEDGE, CORNER_HEDGE[1:], strict=False):
         garden.hedge(m, a, b, p.z, 1.0, 1.3)
-    sign(m, p.z, SIGN_AT, (-1.0, 0.03), pier=False)
-    bed = [(75.2, -122.75), (79.3, -122.9), (79.3, -124.0), (75.2, -123.85)]
-    garden.bed(m, bed, p.z)
-    spots = [(75.5 + 0.33 * k, -123.0 - 0.28 * j) for k in range(12) for j in range(3)]
-    garden.flowers(m, spots, p.z, seibertquad.BLOOMS, 0.14)
+    sign(m, p.z, SIGN_AT, (-1.0, 0.03), seal="left", tall=2.05)
+    garden.bed(m, [(74.6, -122.75), (79.6, -122.9), (79.6, -124.3), (74.6, -124.05)], p.z)
+    with m.inferred():  # which plants stand where
+        for x, y, r, high in ((78.9, -123.5, 0.6, 1.5), (75.2, -123.35, 0.5, 1.3)):
+            garden.grass(m, (x, y), p.z(x, y), r, high, *BLADES)
+        for x, y, r, high in ((78.0, -123.45, 0.4, 0.5), (77.1, -123.3, 0.36, 0.42),
+                              (76.2, -123.45, 0.42, 0.5)):  # fmt: skip
+            garden.bush(m, (x, y), p.z(x, y) - 0.05, r, high)
     if getattr(p, "props", None):
         for x, y in seibertquad.under(RING[2:4]):
             p.props.hold(x, y, 1.2)
