@@ -28,7 +28,8 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
 | `houseplan.py` | A house as parts, each with its own roof, from its outline and the survey (needs the evidence folder) |
 | `houses.py` | A house as faces: siding, windows, doors, porches, eaves, chimneys |
-| `cover.py` | Lawn, drives and yards from the aerial (needs the evidence folder) |
+| `cover.py` | Lawn, drives and yards from the aerial and the scan's brightness; a tree weakens the scan's light, so under it the strongest returns count (needs the evidence folder) |
+| `verges.py` | The strip of lawn between a street's curb and its sidewalk, and the walk where the scan shows it (needs the evidence folder) |
 | `forms.py` | Towers, cones, columns and pillared fronts for known buildings (pure) |
 | `frame.py` | A frame of its own for one known building: walls with round-headed ways through them, bars, fences, sheets (pure) |
 | `cuttings.py` | Streets over a railway or a freeway: the track's height under a bridge, and the bridge's outline (pure) |

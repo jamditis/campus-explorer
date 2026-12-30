@@ -39,6 +39,14 @@ class Grounds(unittest.TestCase):
         for x, y in ((130.1, -200.3), (143.1, -288.1), (136.2, -278.3)):
             self.assertEqual(self.kind(x, y), lawn, f"{x}, {y}")
 
+    def test_drives_and_verges_come_from_the_survey(self):
+        """The drives between the halls on the scan (dark and even), the lawn under the tree south
+        of Talbott Hall, and Beach Street's walk behind its strip of lawn."""
+        kinds = {build.GROUND[k]: k for k in ("pave", "lawn", "yard", "road")}
+        for x, y, want in ((81.3, -140.2, "yard"), (149.3, -162.2, "yard"), (150.2, -193.3, "yard"),
+                           (121.4, -204.2, "lawn"), (112.3, -210.1, "lawn")):  # fmt: skip
+            self.assertEqual(kinds.get(self.kind(x, y)), want, f"{x}, {y}")
+
 
 if __name__ == "__main__":
     unittest.main()

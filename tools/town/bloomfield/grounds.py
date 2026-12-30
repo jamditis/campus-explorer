@@ -34,9 +34,7 @@ LANDINGS = [
     Polygon([(97.5, -287.2), (103.5, -286.3), (103.8, -290.0), (109.0, -294.8), (103.4, -299.0),
              (99.0, -297.0)]),
 ]  # fmt: skip
-SHADOWS = [box(96.0, -226.0, 158.5, -131.0), box(78.0, -198.0, 88.0, -169.0),
-           box(53.0, -190.0, 66.0, -179.0),
-           box(90.0, -300.0, 173.5, -250.0)]  # fmt: skip
+SHADOWS = [box(53.0, -190.0, 66.0, -179.0), box(90.0, -300.0, 173.5, -262.0)]
 
 
 def plaza():
@@ -48,5 +46,5 @@ def plaza():
 
 
 def green():
-    """Where the plan has shadows of trees and halls as asphalt: it is lawn."""
+    """Where the plan still has beds and shadows beside a hall as asphalt: it is lawn."""
     return unary_union(SHADOWS)
