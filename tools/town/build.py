@@ -98,6 +98,8 @@ def ground(m, p, holes, hidden):
     if hasattr(p.own, "stalls"):
         d["stall"] = d["stall"].union(p.own.stalls())
     d["lawn"], d["yard"] = scraps(d["lawn"], d["yard"], d["road"] | d["pave"] | d["lot"])
+    if hasattr(p.own, "green"):
+        d["lawn"] = d["lawn"].union(p.own.green().difference(d["road"] | d["pave"] | d["lot"]))
     shapes = {"hole": unary_union([holes, hidden]), **d}
     low = {"road", "white", "yellow"}
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)

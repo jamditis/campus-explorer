@@ -98,8 +98,10 @@ class Mesh:
         self.prism(ring, z0, z1, mat, bottom=bottom, top=top)
 
     def prism(self, ring, z0, z1, mat, bottom=False, top=True):
-        """Walls, top and bottom of a convex ring (anticlockwise)."""
+        """Walls, top and bottom of a convex ring, all of them looking outside."""
         n = len(ring)
+        if sum(ring[i - 1][0] * ring[i][1] - ring[i][0] * ring[i - 1][1] for i in range(n)) < 0:
+            ring = ring[::-1]
         for i in range(n):
             a, b = ring[i], ring[(i + 1) % n]
             self.poly([(*a, z0), (*b, z0), (*b, z1), (*a, z1)], mat)
