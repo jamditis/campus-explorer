@@ -1629,22 +1629,48 @@ YARD = [(-398.2, 379.6), (-389.4, 375.4), (-401.4, 350.6), (-405.8, 349.2), (-41
         (-414.8, 357.8), (-413.8, 363.4), (-406.0, 381.4)]  # fmt: skip
 
 
+def shelter(m, p):
+    """The open shelter at the playground's south end: a roof of teal-green ribbed metal in two low
+    slopes on dark green steel posts, no walls. Its outline and height: the scan; its look: seen
+    in the street, October 2026; the two slopes and the ridge: seen from above in Google Earth, by
+    eye, December 2026. UNVERIFIED: how many posts it has, which way the ridge runs."""
+    at, u, long, deep, low, rise = (-411.27, 354.38), (0.91051, -0.41348), 8.2, 4.2, 2.55, 0.6
+    steel, rib = looks.paint("#24483a", "metal"), looks.paint("#25574b", "metal")
+    sheets = looks.material("boards", "#2b6457")
+
+    def spot(x, y):
+        return at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y
+
+    mid = deep / 2
+    foot = max(p.z(*spot(x, y)) for x in (0, long) for y in (0, deep))
+    top = lambda y: foot + low + rise * (1 - abs(y - mid) / mid)  # noqa: E731
+    pt = lambda x, y, h=0.0: (*spot(x, y), top(y) + h)  # noqa: E731
+    for lo, hi in ((0, mid), (mid, deep)):  # two slopes, their undersides, the ribs
+        sheet = [pt(0, lo), pt(long, lo), pt(long, hi), pt(0, hi)]
+        m.poly(sheet, sheets)
+        m.poly([(*q[:2], q[2] - 0.1) for q in sheet[::-1]], steel)
+        for k in range(1, 20):
+            a, b = long * k / 20 - 0.03, long * k / 20 + 0.03
+            m.poly([pt(a, lo, 0.04), pt(b, lo, 0.04), pt(b, hi, 0.04), pt(a, hi, 0.04)], rib)
+    rim = [pt(0, 0), pt(long, 0), pt(long, mid), pt(long, deep), pt(0, deep), pt(0, mid)]
+    for a, b in zip(rim, [*rim[1:], rim[0]], strict=True):  # its edge
+        m.poly([(*a[:2], a[2] - 0.2), (*b[:2], b[2] - 0.2), b, a], steel)
+    for y in (0.5, deep - 0.5):
+        w = Wall(m, spot(0.3, y), spot(long - 0.3, y), {"beam": steel})
+        w.slab(0, w.len, top(y) - 0.3, top(y) - 0.1, 0.06, "beam", back=-0.06)
+        with m.inferred():
+            for x in (0.6, long / 2, long - 0.6):
+                c = spot(x, y)
+                m.box(c, u, (0.07, 0.07), p.z(*c) - 0.3, top(y) - 0.1, steel)
+
+
 def playground(s):
-    """The playground toward Bloomfield Avenue: green rubber, a sail for shade, two climbing frames
+    """The playground toward Bloomfield Avenue: green rubber, an open shelter, two climbing frames
     with slides, a black fence, a clipped hedge outside it."""
     m, p = s.m, s.p
     civic.laid(m, p, RUBBER, looks.paint("#5d8c74"), 0.05)
-    iron, green, tan = s.mats["dark"], looks.paint("#4f8f5b"), looks.paint("#d8c69a")
-    c = (-399.4, 368.4)
-    z = p.z(*c)
-    ends = [s.way(a, b) for a, b in ((-3.4, -3.4), (3.4, -3.4), (3.4, 3.4), (-3.4, 3.4))]
-    ends = [(c[0] + x, c[1] + y) for x, y in ends]
-    for q in ends:
-        m.box(q, s.u, (0.07, 0.07), z - 0.1, z + 3.3, iron)
-    for a, b in zip(ends, [*ends[1:], ends[0]], strict=True):
-        tri = [(*a, z + 3.3), (*b, z + 3.3), (*c, z + 4.7)]
-        m.poly(tri, green)
-        m.poly(tri[::-1], green)
+    green, tan = looks.paint("#4f8f5b"), looks.paint("#d8c69a")
+    shelter(m, p)
     for (x, y), turn in (((-402.0, 374.6), 0.5), ((-405.6, 365.4), 1.4)):
         u = (math.cos(turn), math.sin(turn))
         v = (-u[1], u[0])

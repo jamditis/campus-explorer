@@ -8259,20 +8259,54 @@
   "unverified": [
    "front",
    "windows",
-   "trim"
-  ]
+   "trim",
+   "wall",
+   "garage",
+   "chimneys",
+   "porches"
+  ],
+  "src": [
+   "aerial 2020 (roof)"
+  ],
+  "base_high": -0.25
  },
  "s-300_348": {
   "front": "s",
   "wall": [
    "brick",
-   "#b9a58c"
+   "#8f4c3c"
   ],
   "trim": "#ebe9e2",
   "roof": "#8d9596",
   "garage": "#e4e2dc",
   "windows": {
-   "front": [],
+   "front": {
+    "1": [
+     [
+      0.17,
+      "picture"
+     ],
+     [
+      0.39,
+      "double",
+      {
+       "light": 0.8
+      }
+     ],
+     [
+      0.61,
+      "double",
+      {
+       "light": 0.8
+      }
+     ],
+     [
+      0.83,
+      "picture"
+     ]
+    ],
+    "+": []
+   },
    "left": [],
    "right": [],
    "back": []
@@ -8288,10 +8322,16 @@
    "front",
    "wall",
    "trim",
-   "windows"
+   "windows",
+   "door",
+   "porches"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)"
+  ],
+  "door": "#3c4144",
+  "guesses": [
+   "a common room or the way to the cars at the court of the flats"
   ]
  }
 }
