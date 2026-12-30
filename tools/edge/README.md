@@ -15,7 +15,7 @@ The built site (`tools/web-export/site.sh`) is at Cloudflare as Workers static a
 
 ## Release
 
-The `cloudflare` job of `.github/workflows/pages.yml` runs `publish.sh` on `main` after the four required checks. Its environment `cloudflare` holds the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`, and gives them to `main` alone.
+The `cloudflare` job of `.github/workflows/pages.yml` runs `publish.sh` on `main` after the four required checks. Its environment `cloudflare` holds the secret `CLOUDFLARE_API_TOKEN` and the variable `CLOUDFLARE_ACCOUNT_ID`, and gives them to `main` alone. The key may change this Worker and nothing else: no address, no DNS.
 
 A release goes out in two steps, so that a page never asks for a file that is not there. First comes the site as it is, with the new files beside it: Cloudflare needs some seconds to reach every place, and a new page can ask a place that still has the old site. Then comes the new site, with the files beside it that the last ten releases dropped, for pages that stay open. The files of earlier releases are in the Actions cache (`past-`). If GitHub has thrown that cache away, one release goes out in one step.
 
