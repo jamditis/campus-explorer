@@ -3,60 +3,41 @@
   "front": "nw",
   "wall": [
    "siding",
-   "#dcd6c6"
+   "#d3c4a3"
   ],
-  "walls": {
-   "2+": [
-    "shingles",
-    "#cbc3ae"
-   ]
-  },
   "trim": "#ebe8df",
   "door": "#5a3b2c",
   "roof": "#63676a",
   "storeys": 2,
   "porches": [
    {
-    "kind": "open",
-    "posts": "square"
+    "kind": "stoop",
+    "at": 0.17,
+    "hood": true,
+    "roof": "shed"
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.1743,
+      0.17,
       "door",
       {
        "light": 0.5
-      }
-     ],
-     [
-      0.6805,
-      "ribbon",
-      {
-       "w": 4.6
       }
      ]
     ],
     "2": [
      [
-      0.6805,
-      "ribbon",
-      {
-       "w": 4.6
-      }
-     ],
-     [
-      0.1507,
-      "sash"
+      0.62,
+      "triple"
      ]
     ],
-    "3": [],
     "attic": [
      [
-      0.4874,
-      "pair"
+      0.5,
+      "sash"
      ]
     ]
    }
@@ -81,7 +62,12 @@
     "windows": 2
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "roof",
+   "trim"
+  ],
   "parts": [
    [
     -0.0,
@@ -117,6 +103,23 @@
     7.26,
     12.0
    ]
+  ],
+  "shutters": "#2b3b5c",
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.66,
+    "wide": 3.6,
+    "deep": 0.7,
+    "floors": [
+     1
+    ],
+    "shape": "round",
+    "roof": "hip"
+   }
+  ],
+  "src": [
+   "seen in the street, view of 2020"
   ]
  },
  "s-534_-313": {
@@ -978,8 +981,8 @@
  "s-541_-275": {
   "front": "nw",
   "wall": [
-   "shingles",
-   "#8f8066"
+   "siding",
+   "#e6dcc0"
   ],
   "trim": "#e3dccb",
   "door": "#33463c",
@@ -1048,7 +1051,16 @@
     "deep": 1.4
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "eaves",
+   "panes",
+   "porches",
+   "roof",
+   "trim",
+   "windows"
+  ],
   "parts": [
    [
     0.06,
@@ -1084,6 +1096,9 @@
     2.88,
     12.0
    ]
+  ],
+  "src": [
+   "seen in the street, view of 2018"
   ]
  },
  "s-589_-257": {
@@ -3753,68 +3768,68 @@
  "s-573_-309": {
   "front": "nw",
   "wall": [
-   "siding",
-   "#dcd6c6"
+   "shingles",
+   "#5b8890"
   ],
-  "walls": {
-   "2+": [
-    "shingles",
-    "#cbc3ae"
-   ]
-  },
   "trim": "#ebe8df",
   "door": "#5a3b2c",
   "storeys": 2,
   "porches": [
    {
-    "kind": "open",
-    "posts": "square"
+    "kind": "enclosed",
+    "at": 0.5,
+    "deep": 2.2,
+    "roof": "shed",
+    "wide": 8.4
    }
   ],
   "windows": {
    "front": {
     "1": [
      [
-      0.1377,
+      0.2,
+      "triple"
+     ],
+     [
+      0.5,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.5065,
+      0.8,
       "pair"
-     ],
-     [
-      0.8625,
-      "sash"
      ]
     ],
     "2": [
      [
-      0.2331,
-      "pair"
+      0.28,
+      "sash"
      ],
      [
-      0.7798,
-      "pair"
+      0.72,
+      "sash"
      ]
-    ],
-    "3": []
+    ]
    }
   },
   "dormers": [
    {
     "side": "front",
-    "at": 0.2331,
-    "wide": 3.6,
-    "back": 0.5,
-    "high": 1.0,
+    "at": 0.5,
+    "wide": 3.0,
+    "high": 1.5,
+    "back": 0.4,
     "roof": "gable",
-    "windows": 2
+    "windows": 1
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "door",
+   "dormers",
+   "trim"
+  ],
   "parts": [
    [
     2.55,
@@ -3850,20 +3865,25 @@
     6.56,
     11.0
    ]
+  ],
+  "roof": "#6b756c",
+  "src": [
+   "seen in the street, view of 2020"
   ]
  },
  "s-609_-282": {
   "src": [
    "Glen Ridge nomination 1978-80",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, view of 2020"
   ],
   "front": "se",
   "wall": [
-   "siding",
-   "#dcdfdb"
+   "shingles",
+   "#2f4638"
   ],
   "trim": "#ebe8df",
-  "door": "#5a2a26",
+  "door": "#5c1f22",
   "year": 1912,
   "storeys": 2,
   "windows": {
@@ -3901,22 +3921,18 @@
   },
   "porches": [
    {
-    "kind": "stoop",
-    "at": 0.2016,
-    "wide": 1.9,
-    "hood": true,
-    "roof": "gable"
+    "kind": "open",
+    "at": 0.5,
+    "wide": 7.8,
+    "deep": 2.2,
+    "roof": "hip",
+    "posts": "square"
    }
   ],
   "dormers": [],
   "unverified": [
-   "bays",
-   "chimneys",
-   "door",
    "dormers",
-   "roof",
    "trim",
-   "wall",
    "windows"
   ],
   "parts": [
@@ -3936,6 +3952,17 @@
     5.12,
     10.2
    ]
+  ],
+  "walls": {
+   "1": [
+    "siding",
+    "#ecebe6"
+   ]
+  },
+  "bargeboard": true,
+  "base": [
+   "brick",
+   "#7a4338"
   ]
  },
  "s-533_-283": {

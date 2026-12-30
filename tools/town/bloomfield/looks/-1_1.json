@@ -5767,7 +5767,6 @@
   },
   "unverified": [
    "base",
-   "chimneys",
    "door",
    "dormers",
    "panes",
@@ -5776,7 +5775,6 @@
    "roofs",
    "shutters",
    "trim",
-   "wall",
    "windows"
   ],
   "src": [

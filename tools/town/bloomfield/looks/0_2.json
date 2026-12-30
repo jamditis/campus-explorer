@@ -862,20 +862,20 @@
  },
  "s92_407": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "trim",
    "door",
-   "shutters",
-   "windows",
    "porches",
-   "walls"
+   "shutters",
+   "trim",
+   "windows"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#e2ded0"
+   "#ecebe6"
   ],
   "trim": "#f0eee7",
   "roof": "#707278",
@@ -2619,21 +2619,20 @@
  },
  "s94_413": {
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
    "porches",
    "shutters",
    "trim",
-   "wall",
-   "walls",
    "windows"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#e2ded0"
+   "#ecebe6"
   ],
   "trim": "#f0eee7",
   "door": "#3b2d24",
