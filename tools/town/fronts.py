@@ -239,6 +239,8 @@ class Block:
         name, look = wall[2], self.look
         lo, hi = self.extent.get(name, (0, 0))
         told = look.get("unverified")
+        up = start > low + 1.0  # a body on a roof has no fire escape of the house under it
+        look = look | {"escapes": []} if up else look
         fittings.draw(look, (name,), Spots(self, w, wall, s0), low, levels, self.top,
                       told if isinstance(told, list) else (), detail)  # fmt: skip
         look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]

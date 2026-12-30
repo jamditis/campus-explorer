@@ -299,7 +299,7 @@ class House:
     def draw(self, main, rest, porches, detail):
         """The house once its parts, its front and its colours are known."""
         specs = self.look.get("porches")
-        known = specs is not None and "porches" not in self.usual
+        known = specs is not None and not self.guesses("porches")
         said = specs is not None and "porches" in self.given
         if said and any("wide" in q or q["kind"] in ("none", "stoop") for q in specs):
             porches = []  # the look says where they stand, not the scan
@@ -356,32 +356,33 @@ class House:
                 self.sill_steps([g for g in self.groups if not any(
                     a - 0.3 < g[0] < b + 0.3 for a, b in map(self.before, porches))])  # fmt: skip
         for q in self.look.get("towers", []):
-            with self.m.inferred(lambda mat: "towers" in self.usual), self.painted(q):
+            with self.m.inferred(lambda mat: self.guesses("towers")), self.painted(q):
                 self.tower(q)
         for q in self.look.get("bays", []):
-            with self.m.inferred(lambda mat: "bays" in self.usual), self.painted(q):
+            with self.m.inferred(lambda mat: self.guesses("bays")), self.painted(q):
                 self.bay(q)
         for q in self.look.get("pents", []):
-            with self.m.inferred(lambda mat: "pents" in self.usual), self.painted(q):
+            with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
         for q in self.look.get("fences", []):
-            with self.m.inferred(lambda mat: "fences" in self.usual):
+            with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
         fittings.draw(self.look, sides.ORDER, Spots(self), self.low + self.base,
                       [self.storey(main) * k for k in range(self.floors(main))],
                       self.low + main.low, self.usual, detail)  # fmt: skip
         for q in self.look.get("solar", []):
-            with self.m.inferred(lambda mat: "solar" in self.usual):
+            with self.m.inferred(lambda mat: self.guesses("solar")):
                 fittings.solar(self, q)
         with self.m.inferred():
-            for x, y, top in self.row.get("chimneys", []):
-                self.chimney(x, y, top)
+            for x, y, top, *own in self.row.get("chimneys", []):
+                self.chimney(x, y, top, self.paint(own[0]) if own else None)
         ridge = max(p.top() for p in self.parts)
         for d in self.row.get("dormers", []) if "dormers" not in self.look else []:
             if d[5] < ridge + PROUD:  # higher than that it is a tree or a steeple
                 self.dormer(d)
         for d in self.look.get("dormers", []):
-            with self.painted(d):
+            side = d.get("side", "front")
+            with self.painted(d), self.m.inferred(lambda mat, s=side: self.guesses("dormers", s)):
                 self.dormer(self.dormer_row(d), d)
 
     # the sides of the whole house: along each the coordinate `t` runs from left to right, seen
@@ -399,6 +400,22 @@ class House:
     def span(self, s):
         ends = [k for p in self.solids for k in self.line(p, s)]
         return min(ends), max(ends)
+
+    def guesses(self, key, side=None, floor=None):
+        """Whether the look calls `key` a guess: all of it, or (`side`) on that side
+        ("windows.left") or that floor of it ("windows.front.1", "+" for all over the first).
+        Without a side any part of it that is a guess makes it one."""
+        if side is None:
+            return any(k.split(".")[0] == key for k in self.usual)
+        names = {key, f"{key}.{side}"}
+        if floor is not None:
+            floors = [str(floor)] + ["+"] * (floor != "gable" and floor != "attic" and floor > 1)
+            names |= {f"{q}.{f}" for q in (key, f"{key}.{side}") for f in floors}
+        return not names.isdisjoint(self.usual)
+
+    def odd_wall(self, side, floor):
+        """Whether only this piece of the walls is a guess (looks.guessed knows all of `walls`)."""
+        return "walls" not in self.usual and self.guesses("walls", side, floor)
 
     def face_of(self, p, s):
         """Where the edge of a part's roof lies on a side; for a wall with eaves a little nearer."""
@@ -560,7 +577,7 @@ class House:
         fore.bay_window(w, t - self.line(p, s)[0], self.low + z0, self.low + top, look, self.look,
                         self.fine, len(floors), foot)  # fmt: skip
 
-    def chimney(self, x, y, top):
+    def chimney(self, x, y, top, mat=None):
         """A chimney stands on the roof. One that the scan finds at the roof's edge stands outside
         the wall, down to the ground; at the front of a house it is a branch or a pole."""
         inside = [p for p in self.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1]
@@ -580,7 +597,7 @@ class House:
         if top > p.z(x, y) + 0.3:
             half = (0.42, 0.3) if s in "sn" else (0.3, 0.42)
             self.m.box(self.xy(x, y), self.u, half, self.low + foot, self.low + top,
-                       self.mats["chimney"])  # fmt: skip
+                       mat or self.mats["chimney"])  # fmt: skip
 
     def dormer_row(self, d):
         """What a look says of a dormer as a row of the scan's kind (dormer)."""
@@ -621,8 +638,13 @@ class House:
                 and self.street(*mid(p)) < self.street(*mid(main)) - 1.5)  # fmt: skip
 
     def roof(self, p):
-        for f in p.planes():
-            self.face([(x, y, p.z(x, y)) for x, y in f], "roof")
+        planes = p.planes()
+        front = None
+        if "slope" in self.look and p is self.main:  # the slope to the street in its own colour
+            middle = lambda f: self.xy(*(sum(k) / len(f) for k in zip(*f, strict=True)))  # noqa: E731
+            front = min(planes, key=lambda f: self.street(*middle(f)))
+        for f in planes:
+            self.face([(x, y, p.z(x, y)) for x, y in f], "slope" if f is front else "roof")
         for s in SIDES:  # the board at the edge, and the underside to the wall
             if not p.over[s] or (p.next[s] and p.over[s] > OVER):
                 continue
@@ -811,7 +833,9 @@ class House:
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
                 self.look, name, max(1, self.floors(p)))  # fmt: skip
-            self.m.poly([self.pt(*q) for q in gable], self.paint(own) if own else self.mats["wall"])
+            with self.m.inferred(lambda mat: self.odd_wall(name, "gable")):
+                self.m.poly([self.pt(*q) for q in gable],
+                            self.paint(own) if own else self.mats["wall"])  # fmt: skip
         z = self.low
         if not against:
             w.flat(0, w.len, z + foot, z + self.base, "base")
@@ -820,11 +844,19 @@ class House:
             return
         n = self.floors(p) if eaves - self.base > 1.7 else 0
         t0 = self.line(p, s)[0] + math.dist(p.side(s)[0], a)
-        sure = "windows" not in self.usual and name in (self.look.get("windows") or {})
-        with self.m.inferred(
-            lambda mat: not sure and mat[1].startswith(("trim", "window", "door", "garage"))
-        ):
+        said = name in (self.look.get("windows") or {})
+        openings = ("trim", "window", "door", "garage")
+        floor = 1
+
+        def guess(mat):
+            if mat == w.mats["wall"]:
+                return self.odd_wall(name, floor)
+            unsure = not said or self.guesses("windows", name, floor)
+            return unsure and mat[1].startswith(openings)
+
+        with self.m.inferred(guess):
             for k in range(n):
+                floor = k + 1
                 z0, z1 = (
                     max(foot, self.base + (eaves - self.base) / n * k),
                     self.base + (eaves - self.base) / n * (k + 1),
@@ -849,7 +881,7 @@ class House:
                             self.base + (eaves - self.base) / n * k - z0)  # fmt: skip
                 if k + 1 >= self.look.get("timbers", {}).get("from", 99) and detail:
                     self.timbers(w, z + z0, z + z1, row)
-            w.mats = self.mats
+            w.mats, floor = self.mats, "attic"
             self.attic(w, name, t0, z, eaves, peak, s)
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")

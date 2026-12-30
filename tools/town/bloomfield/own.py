@@ -126,6 +126,7 @@ def plaza():
         | hall225.plaza()
         | sacredheart.plaza()
         | esplanade.plaza()
+        | glenridge.plaza()
         | decks
     )
 
@@ -133,6 +134,7 @@ def plaza():
 def mend(d):
     """The plan before anything is built on it: roadways as wide as the aerial shows them."""
     streetlines.mend(d)
+    glenridge.mend(d)
 
 
 def redraw(p, d):

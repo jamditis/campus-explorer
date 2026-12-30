@@ -1,12 +1,13 @@
 """The white church on Conger Street, as it was seen in the street in October 2026: a high square
 front with a stepped top between two piers of pink brick, a round window with a cross, a door under
-a pointed arch. Its look stands in looks/-1_-4.json. UNVERIFIED: every size, the back and the
-sides."""
+a pointed arch, clipped cones of evergreen and a blue sign. Its look stands in looks/-1_-4.json.
+UNVERIFIED: every size, the back and the sides, how many cones there are, where the sign stands."""
 
 from pathlib import Path
 
 import houses
 import looks
+from garden import cypress
 from openings import Face, bar, circle, pointed
 from shapely.geometry import Point, Polygon, box
 
@@ -64,3 +65,11 @@ def build(m, p):
                 bar(m, a, e, 0.025, iron)
             for (x, y, z), low_ in zip(rail[1:], (foot, end), strict=True):
                 m.box((x, y), w.u, (0.025, 0.025), low_ - 0.1, z, iron)
+        green = looks.paint("#43583a", "grass")
+        for s in (-1.5, 0.9, n - 0.9, n + 1.5):  # clipped cones before the front
+            x, y, _ = w.at(s, 0, 1.5)
+            cypress(m, (x, y), p.z(x, y), 0.55, 1.7, green)
+        x, y, _ = w.at(n + 2.6, 0, 4.2)
+        z = p.z(x, y)
+        m.box((x, y), w.u, (0.05, 0.05), z - 0.2, z + 2.2, looks.paint("#2f4f86", "metal"))
+        m.box((x, y), w.u, (0.5, 0.04), z + 1.3, z + 2.1, looks.paint("#2f4f86", "metal"))

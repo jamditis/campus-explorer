@@ -511,17 +511,19 @@ body.away :is(#reset,#load-rest,.follow,#trains-row,#tool-share,#tool-tour,#tool
 }
 
 /* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
-   three icons, the mark goes (viewer/follow.js sets body.walking) ---- */
+   keeps its names (icons on the narrowest screens), the mark goes (viewer/follow.js sets body.walking) ---- */
 @media (max-width:700px){
   body.walking #top{display:flex;align-items:center;gap:6px}
   body.walking .brand-mark{display:none}
   body.walking .search{order:1;flex:none;position:static}
-  body.walking #mode-slot{order:2;flex:1;min-width:0}
+  body.walking #mode-slot{order:2;flex:1;min-width:0;container-type:inline-size}
   body.walking #mode-slot .mode{gap:4px;min-width:0}
-  /* the three modes share what the bar leaves, 40px each at most, 28px at least (320px screens with every action shown) */
-  body.walking #mode-slot .mode button{flex:1 1 0;min-width:28px;max-width:40px;padding:0;display:grid;place-items:center}
-  body.walking #mode-slot .mode button svg{display:block}
-  body.walking #mode-slot .mode button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  /* the three modes share what the bar leaves, by name as over the campus: walking starts at once in the other places, where three bare icons were not seen as the modes */
+  body.walking #mode-slot .mode button{flex:1 1 0;min-width:28px;padding:0;display:grid;place-items:center}
+  @container (max-width:135px){ /* no room for the names (320px screens, or the way back from Newark in the bar): icons */
+    #mode-slot .mode button svg{display:block}
+    #mode-slot .mode button span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  }
   body.walking #sound{order:3}body.walking #fullscreen{order:4}body.walking #panel-toggle{order:5}
   body.walking #search:not(:focus){width:36px;padding:0;color:transparent;cursor:pointer;
     background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='8.5' cy='8.5' r='5.5' fill='none' stroke='%231c1d1f' stroke-width='1.8'/%3E%3Cpath d='M12.5 12.5l4.5 4.5' stroke='%231c1d1f' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") center/18px no-repeat}

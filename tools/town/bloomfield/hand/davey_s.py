@@ -10,6 +10,7 @@ import looks
 from frame import Frame
 
 ID = "s230_387"
+BRICK = looks.material("brick", "#8a5142")  # the steps (seen in the street, October 2026)
 TOP, SPRING, RISE = (
     4.62,
     2.75,
@@ -64,7 +65,7 @@ def build(m, p):
             (s, s + 0.3),
             (mid - 1.2, mid + 1.2),
             (foot, base - drop * (k + 1) / (n + 1)),
-            mats["floor"],
+            BRICK,
         )
     for v in (mid - 1.55, mid + 1.2):
         f.box((22.85, 22.85 + 0.3 * n), (v, v + 0.35), (foot, base - 0.15), trim)
@@ -118,26 +119,9 @@ def build(m, p):
     for s, v in (((19.0, 23.2), (-0.4, 17.95)), ((16.6, 19.0), (-0.4, 3.95))):
         f.box(s, v, (head + 0.24, top - 0.02), trim, bottom=True, top=False)
         f.box(s, v, (top - 0.02, top), mats["roof"])
-    # the shutters outside each pair of windows of the second floor
-    lo, hi, z = 3.85, 17.65, base + (8.6 - home.base) / 2 + 0.9
-    face = 19.5 - houses.OVER
-    for at in (0.12, 0.2, 0.8, 0.88):
-        v = lo + (hi - lo) * at + (-0.8 if at in (0.12, 0.8) else 0.8)
-        f.box(
-            (face, face + 0.06),
-            (v - 0.22, v + 0.22),
-            (z - 0.05, z + 2.0),
-            mats["shutter"],
-            bottom=True,
-        )
-    # in the cross gable: the shutters of its window, and the hood on brackets over the window below
-    # it
+    # the hood on brackets over the middle window of the second floor
     face, mid = 20.0 - houses.OVER, 10.75
     for d in (-1, 1):
-        v, z = mid + 0.57 * d, low + 9.07
-        f.box(
-            (face, face + 0.06), (v - 0.13, v + 0.13), (z, z + 0.85), mats["shutter"], bottom=True
-        )
         v = mid + 1.02 * d
         f.box(
             (face, face + 0.32), (v - 0.07, v + 0.07), (low + 7.62, low + 7.95), trim, bottom=True

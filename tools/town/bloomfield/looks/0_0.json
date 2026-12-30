@@ -1,13 +1,6 @@
 {
  "1289132257": {
   "unverified": [
-   "trim",
-   "frame",
-   "sill",
-   "levels",
-   "panes",
-   "cornices",
-   "windows.left",
    "windows.right",
    "windows.back"
   ],
@@ -28,8 +21,8 @@
   "parapet": 1.0,
   "heads": "brick",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -40,16 +33,8 @@
     "color": "#cbc2ae",
     "high": 0.15,
     "sides": [
-     "left"
-    ]
-   },
-   {
-    "floor": 2,
-    "color": "#cbc2ae",
-    "high": 0.15,
-    "sides": [
-     "front",
-     "left"
+     "left",
+     "front"
     ]
    }
   ],
@@ -92,10 +77,12 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
-       "head": "stone"
+       "head": "stone",
+       "surround": "#cbc2ae",
+       "color": "#3b2b26"
       }
      ],
      [
@@ -157,42 +144,49 @@
    "left": {
     "1": [
      [
-      0.09,
+      0.07,
       "pair",
       {
        "sill": 1.95
       }
      ],
      [
-      0.26,
+      0.2,
+      "pair",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.33,
+      "small",
+      {
+       "sill": 2.2
+      }
+     ],
+     [
+      0.46,
+      "pair",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.6,
+      "pair",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.79,
       "sash",
       {
        "sill": 1.95
       }
      ],
      [
-      0.42,
-      "pair",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.58,
-      "pair",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.74,
-      "sash",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.91,
+      0.92,
       "pair",
       {
        "sill": 1.95
@@ -201,27 +195,31 @@
     ],
     "+": [
      [
-      0.09,
+      0.07,
       "pair"
      ],
      [
-      0.26,
+      0.2,
+      "pair"
+     ],
+     [
+      0.33,
+      "small"
+     ],
+     [
+      0.46,
+      "pair"
+     ],
+     [
+      0.6,
+      "pair"
+     ],
+     [
+      0.79,
       "sash"
      ],
      [
-      0.42,
-      "pair"
-     ],
-     [
-      0.58,
-      "pair"
-     ],
-     [
-      0.74,
-      "sash"
-     ],
-     [
-      0.91,
+      0.92,
       "pair"
      ]
     ]
@@ -305,32 +303,36 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025"
   ],
   "escapes": [
    {
     "side": "front",
     "at": 0.676,
     "wide": 5.6
+   },
+   {
+    "side": "left",
+    "at": 0.7,
+    "wide": 3.0
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.4735,
+    "wide": 2.3,
+    "color": "#d6cfc0"
    }
   ]
  },
  "1289132258": {
   "unverified": [
-   "trim",
-   "frame",
-   "sill",
-   "levels",
-   "panes",
-   "bands",
-   "cornices",
-   "parapets",
-   "windows",
-   "escapes"
+   "windows.back"
   ],
   "wall": [
    "brick",
-   "#6b3a30"
+   "#643831"
   ],
   "trim": "#d6cdb9",
   "frame": "#e4e1d8",
@@ -345,8 +347,8 @@
   "parapet": 1.0,
   "heads": "brick",
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -355,16 +357,12 @@
    {
     "z": 1.2,
     "color": "#cbc2ae",
-    "high": 0.22,
-    "sides": [
-     "left",
-     "right"
-    ]
+    "high": 0.15
    },
    {
     "floor": 2,
-    "color": "#cbc2ae",
-    "high": 0.2
+    "color": "#58302a",
+    "high": 0.25
    }
   ],
   "cornices": [
@@ -377,22 +375,29 @@
    "front": {
     "1": [
      [
-      0.086,
+      0.07,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.17,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.29,
       "pair",
       {
        "sill": 1.95
       }
      ],
      [
-      0.224,
-      "pair",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.362,
-      "pair",
+      0.4,
+      "sash",
       {
        "sill": 1.95
       }
@@ -402,28 +407,29 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
-       "head": "stone"
+       "head": "stone",
+       "surround": "#cbc2ae"
       }
      ],
      [
-      0.638,
+      0.6,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.74,
       "pair",
       {
        "sill": 1.95
       }
      ],
      [
-      0.776,
-      "pair",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.914,
+      0.91,
       "pair",
       {
        "sill": 1.95
@@ -432,31 +438,31 @@
     ],
     "+": [
      [
-      0.086,
+      0.07,
+      "sash"
+     ],
+     [
+      0.17,
+      "sash"
+     ],
+     [
+      0.29,
       "pair"
      ],
      [
-      0.224,
+      0.45,
       "pair"
      ],
      [
-      0.362,
+      0.67,
+      "sash"
+     ],
+     [
+      0.78,
       "pair"
      ],
      [
-      0.5,
-      "pair"
-     ],
-     [
-      0.638,
-      "pair"
-     ],
-     [
-      0.776,
-      "pair"
-     ],
-     [
-      0.914,
+      0.92,
       "pair"
      ]
     ]
@@ -464,13 +470,6 @@
    "right": {
     "1": [
      [
-      0.14,
-      "sash",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
       0.3,
       "sash",
       {
@@ -478,15 +477,8 @@
       }
      ],
      [
-      0.55,
+      0.85,
       "sash",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.78,
-      "pair",
       {
        "sill": 1.95
       }
@@ -494,20 +486,12 @@
     ],
     "+": [
      [
-      0.14,
-      "sash"
-     ],
-     [
       0.3,
       "sash"
      ],
      [
-      0.55,
+      0.85,
       "sash"
-     ],
-     [
-      0.78,
-      "pair"
      ]
     ]
    },
@@ -515,7 +499,7 @@
     "1": [
      [
       0.12,
-      "pair",
+      "sash",
       {
        "sill": 1.95
       }
@@ -536,30 +520,13 @@
      ],
      [
       0.88,
-      "pair",
+      "sash",
       {
        "sill": 1.95
       }
      ]
     ],
-    "+": [
-     [
-      0.12,
-      "pair"
-     ],
-     [
-      0.38,
-      "sash"
-     ],
-     [
-      0.62,
-      "sash"
-     ],
-     [
-      0.88,
-      "pair"
-     ]
-    ]
+    "+": 4
    },
    "back": {
     "1": 4,
@@ -570,32 +537,69 @@
    {
     "line": [
      [
-      0.38,
+      0,
+      0.4
+     ],
+     [
+      0.1,
+      0.4
+     ],
+     [
+      0.101,
       0
      ],
      [
-      0.41,
-      0.5
-     ],
-     [
-      0.59,
-      0.5
-     ],
-     [
-      0.62,
+      0.4,
       0
+     ],
+     [
+      0.401,
+      0.45
+     ],
+     [
+      0.6,
+      0.45
+     ],
+     [
+      0.601,
+      0
+     ],
+     [
+      0.899,
+      0
+     ],
+     [
+      0.9,
+      0.4
+     ],
+     [
+      1,
+      0.4
      ]
     ]
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025"
   ],
   "escapes": [
    {
     "side": "front",
-    "at": 0.776
+    "at": 0.57,
+    "wide": 2.6
+   },
+   {
+    "side": "right",
+    "at": 0.72
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "color": "#d6cfc0"
    }
   ]
  },
@@ -603,15 +607,17 @@
   "unverified": [
    "door",
    "panes",
-   "windows"
+   "windows",
+   "porches",
+   "bays"
   ],
   "front": "w",
   "wall": [
    "siding",
-   "#85766a"
+   "#6b3a31"
   ],
   "trim": "#ecebe6",
-  "shutters": "#24403c",
+  "shutters": "#2c4a38",
   "door": "#5a2b26",
   "roof": "#55565a",
   "panes": [
@@ -623,9 +629,9 @@
   "dormers": [],
   "chimneys": [
    [
-    4.0,
-    5.5,
-    10.3
+    3.75,
+    4.2,
+    10.6
    ]
   ],
   "parts": [
@@ -689,20 +695,6 @@
      [
       0.64,
       "door"
-     ],
-     [
-      0.86,
-      "triple",
-      {
-       "w": 2.4,
-       "panes": [
-        2,
-        2,
-        2,
-        2
-       ],
-       "shutters": false
-      }
      ]
     ],
     "2": [
@@ -805,37 +797,50 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Home_on_Park_Place.jpg"
+   "https://commons.wikimedia.org/wiki/File:Bloomfield_Historic_District_-_Home_on_Park_Place.jpg",
+   "seen in the street, October 2026",
+   "coordinator's note, December 2026"
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.86,
+    "wide": 2.2,
+    "deep": 0.5,
+    "floors": [
+     1
+    ],
+    "shape": "square",
+    "roof": "flat",
+    "windows": "triple",
+    "wall": [
+     "siding",
+     "#ecebe6"
+    ]
+   }
   ]
  },
  "1202455754": {
   "unverified": [
-   "wall",
-   "walls",
    "trim",
-   "door",
-   "shutters",
-   "panes",
-   "windows",
-   "porches",
-   "chimneys",
-   "dormers"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "front": "s",
   "wall": [
    "siding",
-   "#d9d4c4"
+   "#2d3850"
   ],
   "walls": {
    "1": [
     "brick",
-    "#a06c56"
+    "#e6e3db"
    ]
   },
   "trim": "#f0eee6",
-  "door": "#5a3a2c",
-  "roof": "#35383c",
-  "shutters": "#4a4038",
+  "door": "#96562f",
+  "roof": "#505c69",
   "panes": [
    1,
    1,
@@ -846,30 +851,15 @@
   "parts": [
    [
     0,
-    12,
+    12.3,
     0,
     13.5,
-    "mansard",
-    3.9,
-    3.0
-   ],
-   [
-    0.9,
-    11.1,
-    0.9,
-    12.6,
     "hip",
-    6.8,
-    0.36
+    6.3,
+    0.62
    ]
   ],
-  "chimneys": [
-   [
-    8.25,
-    11.0,
-    9.3
-   ]
-  ],
+  "chimneys": [],
   "windows": {
    "front": {
     "1": [
@@ -896,19 +886,38 @@
       }
      ]
     ],
-    "2": []
+    "2": [
+     [
+      0.23,
+      "pair",
+      {
+       "w": 2.0,
+       "h": 1.9,
+       "sill": 0.5
+      }
+     ],
+     [
+      0.77,
+      "pair",
+      {
+       "w": 2.0,
+       "h": 1.9,
+       "sill": 0.5
+      }
+     ]
+    ]
    },
    "left": {
     "1": 3,
-    "2": []
+    "2": 2
    },
    "right": {
     "1": 3,
-    "2": []
+    "2": 1
    },
    "back": {
     "1": 3,
-    "2": []
+    "2": 3
    }
   },
   "porches": [
@@ -917,70 +926,42 @@
     "at": 0.5,
     "wide": 3.4,
     "deep": 1.5,
-    "hood": true
+    "hood": false,
+    "rail": "iron",
+    "colors": {
+     "steps": [
+      "concrete",
+      "#cfcac0"
+     ]
+    }
    }
   ],
-  "dormer": "shed",
-  "dormers": [
-   [
-    1.3,
-    4.3,
-    0.4,
-    1.0,
-    "s",
-    6.62
-   ],
-   [
-    5.2,
-    6.8,
-    0.4,
-    1.0,
-    "s",
-    6.62
-   ],
-   [
-    7.7,
-    10.7,
-    0.4,
-    1.0,
-    "s",
-    6.62
-   ],
-   [
-    0.4,
-    1.0,
-    2.4,
-    4.4,
-    "w",
-    6.62
-   ],
-   [
-    0.4,
-    1.0,
-    8.6,
-    10.6,
-    "w",
-    6.62
-   ],
-   [
-    11.0,
-    11.6,
-    2.4,
-    4.4,
-    "e",
-    6.62
-   ],
-   [
-    11.0,
-    11.6,
-    8.6,
-    10.6,
-    "e",
-    6.62
-   ]
-  ],
+  "dormers": [],
   "src": [
-   "Bloomfield Green nomination 1977"
+   "Bloomfield Green nomination 1977",
+   "seen in the street, October 2026",
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
+  ]
+ },
+ "1289161163": {
+  "wall": [
+   "brick",
+   "#8b4f40"
+  ],
+  "trim": "#e9e5da",
+  "roof": "#5d483b",
+  "storeys": 1,
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "door",
+   "windows",
+   "porches",
+   "panes",
+   "base"
   ]
  }
 }

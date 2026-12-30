@@ -3,7 +3,9 @@ boards between them, a stone wing behind, and the court of 2021 with its lift of
 
 The outlines and roofs are the plan's (2023 scan). The side to the street and the court are measured
 on the photographs of the architects (Ives Architecture Studio) and of the university's residence
-halls (8 November 2023), with the scan's lengths as their scale. UNVERIFIED: the south, north and
+halls (8 November 2023), with the scan's lengths as their scale. The tan boards beside the stone of
+the north house were seen in the street in October 2026; that they are on its north side is a guess.
+UNVERIFIED: the south, north and
 back sides, and what stands behind the north house.
 """
 
@@ -34,6 +36,7 @@ MATS = {"wall": PANEL, "case": WHITE, "sash": WHITE, "glass": GLASS, "trim": WHI
         "grey": ("plaster", "wall_stucco_a2afb9", "#a2afb9"), "ink": BLACK,
         "white": ("plaster", "wall_stucco_d9d6d0", "#d9d6d0"),
         "pale": ("siding", "wall_siding_e4e3df", "#e4e3df"),
+        "tan": ("siding", "wall_siding_b8a483", "#b8a483"),
         "shingle": ("shingle", "roof_44454a", "#44454a"),
         "mortar": ("stone", "wall_fieldstone_c6c1b8", "#c6c1b8")}  # fmt: skip
 LOW, BAND, EAVE, FLOOR = 39.3, 44.1, 47.65, 41.55
@@ -320,12 +323,12 @@ def north(f):
     f.solid(7.6, 8.5, 31.4, 32.1, 51.5, 52.9, CHIMNEY)
     with m.inferred():
         rows = [one(k, 1.0, 45.3, 46.9) for k in (2.7, 5.3, 7.9)]
-        face(f, (10.5, n1), (e0, n1), [(LOW, EAVE, "stone")], rows)
+        face(f, (10.5, n1), (e0, n1), [(LOW, EAVE, "tan")], rows)
         face(f, (e1, n0), (e1, n1), [(LOW, EAVE - 0.3, "stone")])
         face(f, (11.2, n0), (e1, n0), [(LOW, EAVE, "stone")])
         # the block behind, and the low part under the porch's roof
         block = (10.5, 19.5, 35.0, 40.0)
-        shell(f, block, 47.5, "stone")
+        shell(f, block, 47.5, "tan")
         lid(f, block, 47.7)
         shell(f, (2.4, 10.5, 37.0, 39.4), 44.4, "stone")
     lid(f, (-1.4, 10.5, 37.0, 39.45), 44.68, 0.05, 0.26)

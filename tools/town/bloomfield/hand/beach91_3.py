@@ -1,7 +1,7 @@
 """The brick parsonage at the corner of the green (the nomination's photograph of 1977): the kit's
 house from
 its look (looks/1_1.json), and what the kit has no word for: the white sunroom beside it, the brick
-parapets of its two gable ends, and
+parapets of its two gable ends, the brick walk to its door, and
 the Chippendale rails on the decks of the entrance porch and of the sunroom. UNVERIFIED: their measures."""  # noqa: E501
 
 import math
@@ -107,6 +107,8 @@ def fan(h, x, y, z, r):
 
 
 def build(m, p):
+    from hand_brickwalks_2 import walk
+
     b = next(q for q in p.d["buildings"] if q["id"] == ID)
     h = houses.House(m, b, looks.home_mats(b, looks.table(Path(__file__).parent.parent)[ID]), p.z)
     main = h.parts[0]
@@ -115,6 +117,8 @@ def build(m, p):
     if h.doorway:  # the walk to its door, as for the kit's houses
         p.homes.append((ID, *h.doorway))
     p.fronts += h.fronts
+    with m.inferred():
+        walk(m, p, h, 1.3)
     raw = {
         k: v
         for k, v in b.items()

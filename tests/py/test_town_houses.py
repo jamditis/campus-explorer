@@ -4,6 +4,7 @@ import importlib
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
 NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches")
@@ -147,6 +148,27 @@ class Houses(unittest.TestCase):
         self.assertTrue(
             [t for t, n in faces(m, "wall") if n[0] > 0.9 and min(q[2] for q in t) > 16.05]
         )
+
+    def test_a_window_that_is_a_guess_on_one_side_is_marked_there_only(self):
+        rows = {s: {"1": 2, "2": 2} for s in ("front", "left", "right", "back")}
+        names = {(0, -1): "front", (0, 1): "back", (-1, 0): "left", (1, 0): "right"}
+        every = {(s, floor) for s in names.values() for floor in (1, 2)}
+        for usual, want in (
+            ("trim", set()),
+            ("windows", every),
+            ("windows.left", {("left", 1), ("left", 2)}),
+            ("windows.front.2", {("front", 2)}),
+        ):
+            with self.subTest(usual), mock.patch.dict(MATS, frame=("frame", "window_x", "#808080")):
+                m = built([GABLE], street=lambda x, y: y + 20, says={"windows": rows},
+                          usual=frozenset([usual]), storeys=2)  # fmt: skip
+                marked = {True: set(), False: set()}
+                for (mat, *_, guess), (pos, nrm, _) in m.parts.items():
+                    if mat[0] == "frame":
+                        marked[guess] |= {(names[round(n[0]), round(n[1])], 1 + (q[2] > 13))
+                                          for q, n in zip(pos, nrm, strict=True)
+                                          if q[2] < 15.9}  # fmt: skip
+                self.assertEqual(marked, {True: want, False: every - want})
 
     def test_a_square_of_the_map_holds_its_own_faces_at_their_true_place(self):
         m = mesh.Mesh(160, "town", "T")

@@ -16,8 +16,8 @@ of 29 December brought it there in "trains": source branches of several workers 
 one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761),
 [#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
-[#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765)),
-and it goes on: train 8 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
+[#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765),
+[#767](https://github.com/jamditis/campus-explorer/pull/767)), and it goes on: train 9 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
 `viewer/bloomfield.json`: they collide in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -63,7 +63,7 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
-   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 12 buildings without a look have the
+   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 10 buildings without a look have the
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
@@ -78,7 +78,12 @@ both sides), build and pack once, run all tests, take the same views before and 
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
      The park at State Street and the tall sign are drawn by hand (`streetpark.py`), so are the brick paving and the curved
      walls at the six corners (`sixcorners.py`). Lane lines, stop lines, arrows, hatched medians and the islands before the
-     college are read from the aerial (`streetlines.py`).
+     college are read from the aerial (`streetlines.py`). Stop and yield signs stand only at the corners of `signs.json`,
+     which somebody saw in the street; no rule adds one. Two of them find no spot at the curb: Municipal Plaza (31, -538) and
+     the left sign at (-202, -316). The flashing lights of three crossings and of the one before Glen Ridge station are lit but
+     do not flash (`BEACONS` and `SEEN` in `streetscape.py`).
+   - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
+     build of Bloomfield ends with an error when there is one. Newark's wires and lamps hang (21 parts), so it only prints them.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
@@ -90,7 +95,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 8). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 9). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
@@ -98,15 +103,15 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **3** | 2/2 | 5/5 | 15/16 | 6/6 | 10/10 | 16/16 | 18/18 | 23/23 | 5/5 |
 | **2** | 6/6 | 7/7 | 8/8 | 59/59 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
 | **1** | 9/9 | 18/18 | 13/13 | 21/21 | 19/19 | 10/11 | 32/32 | 37/37 | 1/1 |
-| **0** | 16/16 | 28/29 | 17/17 | 18/18 | 37/38 | 8/11 | 28/28 | 46/46 | 4/4 |
-| **-1** | 13/13 | 37/37 | 36/37 | 25/25 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
+| **0** | 16/16 | 28/29 | 17/17 | 18/18 | 37/38 | 9/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 13/13 | 37/37 | 37/37 | 25/25 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
 | **-2** | 15/16 | 37/37 | 38/38 | 8/8 | 24/24 | 17/17 | 26/26 | 26/26 | 13/13 |
 | **-3** | 23/23 | 32/32 | 40/40 | 7/7 | 24/24 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
 
-Of 1,349 buildings 1,337 have a look or a module. The 1,252 looks in `looks/`: 492 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 749 in part, 11 not at all. The other
-houses are in modules. A photograph or somebody who stood there backs 375 looks; for many more only the roof's colour is
+Of 1,349 buildings 1,339 have a look or a module. The 1,254 looks in `looks/`: 233 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,012 in part, 9 not at all. The other
+houses are in modules. A photograph or somebody who stood there backs 771 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
@@ -120,7 +125,7 @@ How to go on:
 3. Known to be wrong or in doubt:
    - s136_393 is the pink house (settled by eye). The low house in the outline of s93_377
      is a guess.
-   - Seen by eye but not drawn: 1238417708, a stepped parapet with a round ornament; s-50_461, a white chimney; evergreens
+   - Seen by eye but not drawn: s-50_461, a white chimney; evergreens
      at s251_330 and s456_399.
    - 786603413: nobody has seen its street side; it is a guess.
    - s-20_421 and s-19_438 may be exchanged; so may 1289132305 and 1289132307 (the rounded, closed porch).

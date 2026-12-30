@@ -3,72 +3,7 @@
   "front": "w",
   "wall": [
    "siding",
-   "#d3cdba"
-  ],
-  "trim": "#e6e3da",
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.2746,
-      "garage"
-     ],
-     [
-      0.7587,
-      "garage"
-     ]
-    ],
-    "attic": []
-   },
-   "left": {
-    "1": [],
-    "attic": []
-   },
-   "right": {
-    "1": [],
-    "attic": []
-   },
-   "back": {
-    "1": 1,
-    "attic": []
-   }
-  },
-  "porches": [
-   {
-    "kind": "none"
-   }
-  ],
-  "dormers": [],
-  "unverified": true,
-  "parts": [
-   [
-    -0.06,
-    7.94,
-    0.39,
-    7.29,
-    "ridge_y",
-    2.55,
-    0.33
-   ]
-  ],
-  "chimneys": []
- },
- "s482_519": {
-  "front": "w",
-  "parts": [
-   [
-    0.3,
-    6.8,
-    0.3,
-    5.8,
-    "ridge_x",
-    2.6,
-    0.24
-   ]
-  ],
-  "wall": [
-   "siding",
-   "#d6d2c4"
+   "#d5dade"
   ],
   "trim": "#e6e3da",
   "windows": {
@@ -90,7 +25,81 @@
     "attic": []
    },
    "back": {
+    "1": [],
+    "attic": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "dormers": [],
+  "unverified": [
+   "trim",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "door"
+  ],
+  "parts": [
+   [
+    -0.06,
+    7.94,
+    0.39,
+    7.29,
+    "ridge_y",
+    2.55,
+    0.33
+   ]
+  ],
+  "chimneys": [],
+  "roof": "#5b646c",
+  "src": [
+   "seen in the street, October 2026",
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
+  ]
+ },
+ "s482_519": {
+  "front": "s",
+  "parts": [
+   [
+    0.3,
+    6.8,
+    0.3,
+    5.8,
+    "ridge_y",
+    2.95,
+    0.16
+   ]
+  ],
+  "wall": [
+   "siding",
+   "#ddd3b6"
+  ],
+  "trim": "#e6e3da",
+  "windows": {
+   "front": {
+    "1": [],
+    "attic": []
+   },
+   "left": {
+    "1": [
+     [
+      0.5,
+      "wide_garage"
+     ]
+    ],
+    "attic": []
+   },
+   "right": {
     "1": 1,
+    "attic": []
+   },
+   "back": {
+    "1": [],
     "attic": []
    }
   },
@@ -101,14 +110,34 @@
   ],
   "dormers": [],
   "chimneys": [],
-  "unverified": true
+  "unverified": [
+   "front",
+   "trim",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "door"
+  ],
+  "roof": "#5f6c58",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
+  ],
+  "split": [
+   {
+    "to": 0.6,
+    "roof": "#d9dcd8"
+   },
+   {}
+  ]
  },
  "s480_537": {
   "front": "w",
   "parts": [
    [
     0.2,
-    5.4,
+    4.9,
     0.3,
     8.2,
     "ridge_y",
@@ -116,34 +145,37 @@
     0.26
    ],
    [
-    5.4,
+    6.0,
     12.3,
     1.2,
-    8.2,
-    "flat",
-    3.1,
-    0
+    7.8,
+    "shed_n",
+    3.05,
+    0.06
    ]
   ],
   "wall": [
    "siding",
-   "#e0ddd0"
+   "#e2dccb"
   ],
-  "trim": "#e6e3da",
+  "trim": "#ece9e1",
   "windows": {
    "front": {
     "1": [
      [
-      0.14,
+      0.132,
       "garage"
      ],
      [
-      0.413,
+      0.388,
       "garage"
      ],
      [
       0.806,
-      "garage"
+      "garage",
+      {
+       "w": 3.2
+      }
      ]
     ],
     "attic": []
@@ -168,63 +200,86 @@
   ],
   "dormers": [],
   "chimneys": [],
-  "unverified": true
+  "unverified": [
+   "windows"
+  ],
+  "roof": "#a2a7a2",
+  "src": [
+   "seen in the street, October 2026",
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
+  ],
+  "garage": "#a88f72",
+  "split": [
+   {
+    "to": 0.565,
+    "roof": "#cdd0cb"
+   },
+   {}
+  ]
  },
  "468475960": {
   "wall": [
    "boards",
-   "#8e2a2b"
+   "#a52f29"
   ],
   "trim": "#8d908d",
-  "frame": "#4a4d4f",
-  "door": "#4b5754",
+  "frame": "#d4d5d1",
+  "door": "#7f8487",
   "garage": "#8d938f",
   "floors": 1,
   "shops": [],
   "windows": {
    "front": {
-    "1": [
-     [
-      0.214,
-      "small",
-      {
-       "w": 1.6,
-       "h": 0.6,
-       "sill": 1.95
-      }
-     ],
-     [
-      0.5,
-      "double"
-     ],
-     [
-      0.786,
-      "small",
-      {
-       "w": 1.6,
-       "h": 0.6,
-       "sill": 1.95
-      }
-     ]
-    ]
+    "1": []
    },
    "left": {
     "1": [
      [
-      0.214,
-      "door"
-     ],
-     [
-      0.5,
+      0.07,
       "small",
       {
-       "w": 1.6,
+       "w": 0.8,
        "h": 0.6,
-       "sill": 1.95
+       "sill": 1.6,
+       "panes": [
+        4,
+        2,
+        4,
+        2
+       ]
       }
      ],
      [
-      0.786,
+      0.2,
+      "door"
+     ],
+     [
+      0.377,
+      "small",
+      {
+       "w": 0.7,
+       "h": 0.6,
+       "sill": 1.6
+      }
+     ],
+     [
+      0.481,
+      "double"
+     ],
+     [
+      0.578,
+      "garage",
+      {
+       "w": 1.7
+      }
+     ],
+     [
+      0.775,
+      "door"
+     ],
+     [
+      0.882,
       "door"
      ]
     ]
@@ -232,30 +287,13 @@
    "right": {
     "1": [
      [
-      0.214,
-      "small",
-      {
-       "w": 1.6,
-       "h": 0.6,
-       "sill": 1.95
-      }
-     ],
-     [
       0.5,
-      "small",
+      "blind",
       {
-       "w": 1.6,
-       "h": 0.6,
-       "sill": 1.95
-      }
-     ],
-     [
-      0.786,
-      "small",
-      {
-       "w": 1.6,
-       "h": 0.6,
-       "sill": 1.95
+       "w": 1.0,
+       "h": 0.7,
+       "sill": 1.5,
+       "mat": "sill"
       }
      ]
     ]
@@ -279,15 +317,14 @@
    }
   ],
   "unverified": [
-   "door",
-   "frame",
-   "garage",
-   "windows"
+   "windows.back",
+   "walls.back"
   ],
   "roof": "#3d3b3d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street, view of 2026"
+   "seen in the street, view of 2026",
+   "seen in the street, October 2026"
   ],
   "parapet": 0.05,
   "base": [
@@ -295,6 +332,54 @@
    "#8f8f8a"
   ],
   "pilasters": [
+   {
+    "at": [
+     0.007,
+     0.137,
+     0.31,
+     0.482,
+     0.654,
+     0.826,
+     0.993
+    ],
+    "wide": 0.28,
+    "out": 0.12,
+    "sides": [
+     "front"
+    ],
+    "wall": [
+     "boards",
+     "#8d908d"
+    ],
+    "to": 2.7
+   },
+   {
+    "at": [
+     0.007,
+     0.13,
+     0.27,
+     0.314,
+     0.337,
+     0.43,
+     0.532,
+     0.624,
+     0.74,
+     0.81,
+     0.847,
+     0.917,
+     0.993
+    ],
+    "wide": 0.28,
+    "out": 0.12,
+    "sides": [
+     "left"
+    ],
+    "wall": [
+     "boards",
+     "#8d908d"
+    ],
+    "to": 2.7
+   },
    {
     "at": [
      0.0,
@@ -309,23 +394,27 @@
     "wide": 0.28,
     "out": 0.12,
     "sides": [
-     "front",
-     "right",
-     "back",
-     "left"
+     "back"
     ],
     "wall": [
      "boards",
      "#8d908d"
-    ]
+    ],
+    "to": 2.7
    }
-  ]
+  ],
+  "walls": {
+   "right": [
+    "block",
+    "#a03029"
+   ]
+  }
  },
  "s483_483": {
   "front": "w",
   "wall": [
    "siding",
-   "#d3cdba"
+   "#cfd6da"
   ],
   "trim": "#e6e3da",
   "windows": {
@@ -357,7 +446,15 @@
    }
   ],
   "dormers": [],
-  "unverified": true,
+  "unverified": [
+   "front",
+   "trim",
+   "windows",
+   "porches",
+   "dormers",
+   "chimneys",
+   "door"
+  ],
   "parts": [
    [
     -0.01,
@@ -369,6 +466,11 @@
     0.36
    ]
   ],
-  "chimneys": []
+  "chimneys": [],
+  "roof": "#969c9b",
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, words of December 2026"
+  ]
  }
 }

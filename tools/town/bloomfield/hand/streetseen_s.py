@@ -80,8 +80,8 @@ def build(m, p):
 
 def wall(m, ring, mats, x, y):
     """The wall whose middle is nearest to a place."""
-    a, b = min(zip(ring, ring[1:], strict=False),
-               key=lambda e: math.dist(((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2), (x, y)))  # fmt: skip  # noqa: E501
+    away = lambda e: math.hypot((e[0][0] + e[1][0]) / 2 - x, (e[0][1] + e[1][1]) / 2 - y)  # noqa: E731
+    a, b = min(zip(ring, ring[1:], strict=False), key=away)
     return Wall(m, a, b, mats)
 
 
@@ -101,7 +101,7 @@ def court(m, p, ring, b, known, mats):
         w = wall(m, ring, mats, x, y)
         n = round((w.len - 1) / 1.5)
         for k in range(n):
-            stand(w, p, 0.5 + (w.len - 1) * (k + 0.5) / n, 1.3, (0.66, 0.5), 0.95, GREEN)
+            stand(w, p, 0.5 + (w.len - 1) * (k + 0.5) / n, 1.3, (0.55, 0.5), 0.9, GREEN)
     board = looks.paint("#2f5a3c", "metal")
     for s in (0.9, 2.3):
         stand(back, p, s, 9.6, (0.04, 0.04), 1.5, IRON)
@@ -122,15 +122,15 @@ def grill(m, p, ring, b, known, mats):
     long, deep, n = 12.0, 3.2, 5
     brick, floor = looks.material("brick", "#8b4a3b"), looks.paint("#a9a297")
     for k in range(n):
-        stand(w, p, long * (k + 0.5) / n, deep / 2, (long / n / 2, deep / 2), 0.12, floor)
-        stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.15), 0.4, brick)
-        for up in (0.6, 0.98):
+        stand(w, p, long * (k + 0.5) / n, deep / 2, (long / n / 2, deep / 2), 1.0, floor)
+        stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.15), 1.25, brick)
+        for up in (1.45, 1.83):
             stand(w, p, long * (k + 0.5) / n, deep, (long / n / 2, 0.02), up + 0.05, IRON, up)
         for j in range(1, 16):
-            stand(w, p, long * (k + j / 16) / n, deep, (0.01, 0.01), 1.0, IRON, 0.4)
+            stand(w, p, long * (k + j / 16) / n, deep, (0.01, 0.01), 1.85, IRON, 1.25)
     for k in range(n + 1):
-        stand(w, p, long * k / n, deep, (0.24, 0.24), 1.25, brick)
-        stand(w, p, long * k / n, deep, (0.29, 0.29), 1.34, looks.paint("#d8d1bf"), 1.25)
+        stand(w, p, long * k / n, deep, (0.24, 0.24), 2.1, brick)
+        stand(w, p, long * k / n, deep, (0.29, 0.29), 2.19, looks.paint("#d8d1bf"), 2.1)
 
 
 def mansard(m, p, ring, b, known, mats):
@@ -143,17 +143,12 @@ def mansard(m, p, ring, b, known, mats):
                   for d, e in ((a, v), (v, c)))  # fmt: skip
         k = 1 + n1[0] * n2[0] + n1[1] * n2[1]
         out.append(((n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k))
-    line = lambda d, z: [  # noqa: E731
-        (v[0] + o[0] * d, v[1] + o[1] * d, z) for v, o in zip(pts, out, strict=True)
-    ]  # noqa: E731, E501
+    line = lambda d, z: [(v[0] + o[0] * d, v[1] + o[1] * d, z)  # noqa: E731
+                         for v, o in zip(pts, out, strict=True)]  # fmt: skip
     top, foot = b["body"][0][1] + 0.02, b["low"] + 2.7
     roof, edge = ("shingle", "roof_" + known["roof"][1:], known["roof"]), looks.paint(known["trim"])
-    walls, under, fascia, high = (
-        line(0, foot),
-        line(0.75, foot),
-        line(0.75, foot + 0.16),
-        line(0, top),
-    )
+    walls, under = line(0, foot), line(0.75, foot)
+    fascia, high = line(0.75, foot + 0.16), line(0, top)
     for low, up, mat in ((walls, under, edge), (under, fascia, edge), (fascia, high, roof)):
         for i in range(n):
             j = (i + 1) % n

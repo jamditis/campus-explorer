@@ -268,7 +268,9 @@ def home_mats(b, known):
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
                   **({"rail": paint(known["rail"], "metal")} if "rail" in known else {}),
                   **({"sill": paint(known["sill"])} if "sill" in known else {}),
-                  "chimney": material("brick", "#7f4a3c")}  # fmt: skip
+                  **({"slope": (cat, "roof_" + known["slope"][1:], known["slope"])}
+                     if "slope" in known else {}),
+                  "chimney": material(*known.get("chimney", ("brick", "#7f4a3c")))}  # fmt: skip
 
 
 def guessed(b, known):
@@ -278,6 +280,8 @@ def guessed(b, known):
                                                    if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
+    if "slope" not in unsure(known, None):
+        given.add("slope")
     table = home_mats(b, known)
     walls = known.get("walls", {}).values() if "walls" in unsure(known, ["walls"]) else ()
     usual_ = {v for k, v in table.items() if k not in given}
