@@ -217,7 +217,7 @@ def sign(m, p):
         w.sheet(Polygon([(0, z - 0.2), (2.6, z - 0.2), (2.6, z + 1.65), (1.3, z + 1.95),
                          (0, z + 1.65)]), "wall")  # fmt: skip
         w.slab(0.2, 2.4, z + 1.22, z + 1.52, 0.03, "dark")
-        letters.write(w, "BLOOMFIELD PUBLIC LIBRARY", 0.105, 1.3, z + 1.32, "white", 0.036)
+        letters.write(w, "BLOOMFIELD PUBLIC LIBRARY", 0.082, 1.3, z + 1.32, "white", 0.036)
         w.slab(0.35, 2.25, z + 0.35, z + 1.12, 0.03, "white")
         for k in range(5):
             h = z + 0.46 + 0.125 * k

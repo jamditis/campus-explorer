@@ -115,7 +115,7 @@ def entrance(m, p):
         s = 0.22 + one * (k + (0.86 if k % 2 == 0 else 0.14))
         w.slab(s - 0.015, s + 0.015, z(0.85), z(1.35), 0.05, "silver", 0.0)
     w.slab(0.0, w.len, z(3.15), z(3.85), 0.05, "band", -0.12)
-    letters.write(w, "BLOOMFIELD PUBLIC LIBRARY", 0.24, mid, z(3.38), "dark", 0.056)
+    letters.write(w, "BLOOMFIELD PUBLIC LIBRARY", 0.19, mid, z(3.38), "dark", 0.056)
     for k in range(29):  # the screen
         s = 0.3 + (w.len - 0.6) * k / 28
         w.slab(s - 0.045, s + 0.045, z(3.85), z(4.95), 0.05, "white", -0.1)

@@ -97,8 +97,8 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
     ("bench", (12.0, -222.0), 0.95, 0),
 ]
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
-# stops whose shelter is drawn by hand; the last has none (seen in October 2026)
-OWN_SHELTERS = [streetpark.SHELTER, (-345, 262)]
+# stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
+OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
 TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
