@@ -1,5 +1,6 @@
 """The pancake house on Bloomfield Avenue: the kit's house as its look says it (looks/0_-4.json),
-with a sign on the gable over its door. UNVERIFIED: the sign; its word is the plan's name."""
+with a sign on the gable over its door and the white box in the roof near its left end (photographs
+of July 2018). UNVERIFIED: the sign; its word is the plan's name; how far back the box goes."""
 
 from pathlib import Path
 
@@ -11,6 +12,7 @@ from shapely.geometry import Point
 
 ID = "1238387562"
 GABLE = (10.5, 15.0)  # along the front, from the scan
+BOX = (0.9, 7.6, 0.9, 4.6)
 
 
 def build(m, p):
@@ -30,3 +32,11 @@ def build(m, p):
         w = facade.Wall(m, a, c, mats)
         w.slab(0.6, w.len - 0.6, z, z + 1.5, 0.05, "sign", back=-0.6)
         letters.write(w, "RESTAURANT", 0.5, w.len / 2, z + 0.32, "ink", 0.07)
+        x0, x1, y0, y1, z0, z1 = *BOX, 4.0, 9.15
+        ring = [home.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+        white, dark = looks.material("stucco", "#e9e8e2"), looks.paint("#3a3d40", "metal")
+        m.prism(ring, b["low"] + z0, b["low"] + z1, white)
+        w = facade.Wall(m, ring[0], ring[1], {"dark": dark, "edge": looks.paint("#c9c8c2")})
+        w.slab(-0.05, w.len + 0.05, b["low"] + z1, b["low"] + z1 + 0.12, 0.06, "edge", back=-3.0)
+        w.flat(1.0, 1.6, b["low"] + 5.6, b["low"] + 6.1, "dark", 0.03)
+        w.flat(2.6, 3.5, b["low"] + 5.0, b["low"] + 6.1, "dark", 0.03)

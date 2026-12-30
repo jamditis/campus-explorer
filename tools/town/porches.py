@@ -244,8 +244,15 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
         if k in gates or b - a < 0.1:
             continue
         c = at((a + b) / 2)
-        if kind == "pier" and spec.get("rail") == "wall":
-            m.box(house.xy(*c), along, ((b - a) / 2, 0.1), low + z, low + z + 0.75, mats["pier"])
+        if spec.get("rail") == "wall":
+            m.box(
+                house.xy(*c),
+                along,
+                ((b - a) / 2, 0.1),
+                low + z,
+                low + z + 0.75,
+                mats["pier" if kind == "pier" else "wall"],
+            )
             continue
         for z0, z1 in ((0.82, 0.9), (0.1, 0.16)):
             m.box(house.xy(*c), along, ((b - a) / 2, 0.03), low + z + z0, low + z + z1, rail,
@@ -379,7 +386,7 @@ def outward(face, way):
 
 def stoop(house, spec, s):
     """A landing before a door with steps; `hood`: a small roof over it, its shape `roof` (shed,
-    gable, flat, round), its height `rise`, on `brackets`."""
+    gable, flat, round), its height `rise`, on `brackets`; `rail`: rails beside the steps."""
     lo, hi = house.extent[s]
     half, sign = min(spec.get("wide", 1.7), hi - lo) / 2, house.sign(s)
     t = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + half), hi - half)
@@ -393,7 +400,8 @@ def stoop(house, spec, s):
     c, along = house.xy(*spot(t, deep / 2)), house.u if s in "sn" else house.v
     house.m.box(c, along, (half, deep / 2), house.ground(*c) - 0.2, house.low + house.base - 0.02,
                 house.mats.get("steps", house.mats["floor"]))  # fmt: skip
-    steps(house, spot(t, deep), s, min(half, 0.75), 0.0, spec.get("flight"))
+    flight = spec.get("flight") or (1.2 if spec.get("rail") else None)  # a rail needs its steps
+    steps(house, spot(t, deep), s, min(half, 0.75), 0.0, flight)
     if spec.get("hood"):
         z = house.base + 2.45
         w = Wall(house.m, house.xy(*spot(lo, 0)), house.xy(*spot(hi, 0)), house.mats)
@@ -560,6 +568,15 @@ def fence(house, spec, s):
                 house.m.box(mid, along, (half, 0.02), z + h, z + h + 0.06, mat, bottom=True)
             if kind == "board":
                 house.m.box(mid, along, (half, 0.015), z, z + high, mat)
+            if kind == "picket" and house.fine < 2:  # broad boards, flat, seen from both sides
+                w, n_ = Wall(house.m, spot(q0), spot(q1), house.mats), round(2 * half / 0.3)
+                for j in range(n_):
+                    t = 2 * half * (j + 0.5) / n_
+                    ring = [w.at(t + i, z + h, 0) for i, h in ((-0.07, 0.05), (0.07, 0.05),
+                            (0.07, high + 0.04), (-0.07, high + 0.04))]  # fmt: skip
+                    house.m.poly(ring, mat)
+                    house.m.poly(ring[::-1], mat)
+                continue
             step = {"picket": 0.16, "iron": 0.14, "chain": 0.6}.get(kind)
             wide = 0.04 if kind == "picket" else 0.009
             for j in range(1, int(2 * half / step) if step and house.fine > 1 else 0):

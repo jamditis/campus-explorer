@@ -71,15 +71,17 @@ def build(m, p):
                 elif any(s == t and abs(ax - x) < 0.4 for t, x in YARD):
                     n = int((w.len - 0.6) / EACH)
                     for k in range(n):
-                        door(w, w.len * (k + 0.5) / n, p)
+                        door(w, w.len * (k + 0.5) / n, p, k % 4 == 1)
 
 
-def door(w, s, p):
-    """A door of four boards with its casing, from the ground up."""
+def door(w, s, p, up=False):
+    """A door of four boards with its casing, from the ground up; `up`: it stands open, and one sees
+    the brown inside (seen in the street, view of 2025; which of them is not known)."""
+    w.mats = w.mats | {"inside": looks.paint("#4d3b2e")}
     a, b = s - WIDE / 2, s + WIDE / 2
     z = max(p.z(*w.at(t, 0, 0.3)[:2]) for t in (a, b))
-    w.flat(a, b, z - 0.15, z + HIGH, "garage", 0.03)
-    for k in range(1, 4):
+    w.flat(a, b, z - 0.15, z + HIGH, "inside" if up else "garage", 0.03)
+    for k in range(1, 1 if up else 4):
         w.flat(a, b, z + HIGH * k / 4 - 0.015, z + HIGH * k / 4 + 0.015, "frame", 0.04)
     for c, d, z0, z1 in ((a - 0.1, a, z - 0.15, z + HIGH), (b, b + 0.1, z - 0.15, z + HIGH),
                          (a - 0.1, b + 0.1, z + HIGH, z + HIGH + 0.12)):  # fmt: skip

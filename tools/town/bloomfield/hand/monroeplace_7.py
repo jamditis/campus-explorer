@@ -38,8 +38,7 @@ MANSARDS = {
     DECKED: ([(9.55, 1.6)], -0.3, {"n": (0.27, 0.73), "e": (0.3, 0.7), "w": (0.3, 0.7)}),
     TALL: ([(9.75, 0.75), (10.55, 2.6)], 0.0,
            {"n": (0.27, 0.73), "e": (0.2, 0.5, 0.8), "w": (0.2, 0.5, 0.8)}),
-    SMALL: ([(9.8, 0.7), (10.12, 1.8)], 0.0, {"n": (0.25, 0.75), "e": (0.27, 0.73), "w": (0.27,
-    0.73)}),
+    SMALL: ([(9.8, 0.7), (10.12, 1.8)], 0.0, {"n": (0.5,), "e": (0.27, 0.73), "w": (0.27, 0.73)}),
 }  # fmt: skip
 # porches as boxes: (a roof's row, its open sides); the first has the steps before the front doors
 GALLERIES = {
@@ -49,7 +48,7 @@ GALLERIES = {
     WING: [([3.5, 10.9, 13.65, 16.5, "flat", 4.1, 0.0], "ne"), ([0.1, 3.5, 12.15, 16.5, "flat",
     4.1, 0.0], "nw")],
 }  # fmt: skip
-SCROLLED = {RAFTERS: (1,), BRACKETS: (1,), SMALL: (0,)}  # which open porches have sawn brackets
+SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), SMALL: (0,)}  # which open porches have sawn brackets
 
 
 class Old(houses.House):
@@ -99,7 +98,7 @@ class Old(houses.House):
                 foot > max(behind, default=0.0) + 0.1
                 and wide / 2 + 0.2 < m < length - wide / 2 - 0.2
             ):
-                self.headed(w, m, foot, wide, head - foot)
+                self.headed(w, m, foot, wide, head - foot, more.get("shutters", True))
         return [r for r in row if r[1] != "arch"]
 
     def attic(self, w, name, t0, z, eaves, peak, s):
@@ -112,11 +111,13 @@ class Old(houses.House):
         for at, _, more in row:
             wide, m = more.get("w", 0.8), lo + (hi - lo) * at - t0
             if wide / 2 < m < w.len - wide / 2:
-                self.headed(f, m, eaves + more.get("sill", 0.4), wide, more.get("h", 1.3))
+                self.headed(f, m, eaves + more.get("sill", 0.4), wide, more.get("h", 1.3),
+                            more.get("shutters", True))  # fmt: skip
         return None
 
-    def headed(self, w, m, z0, wide, tall):
-        """A window with a round head laid on the wall: glass, casing, hood, sill, 2/2 bars."""
+    def headed(self, w, m, z0, wide, tall, shutters=True):
+        """A window with a round head laid on the wall: glass, casing, hood, sill, 2/2 bars, and
+        shutters where the look has them."""
         z0, half, head = z0 + self.low, wide / 2, self.look.get("heads")
         top = z0 + tall
         spring, glass = top - half, Polygon(arch(m, half, z0, top))
@@ -131,6 +132,9 @@ class Old(houses.House):
         bars = [box(m - half, mid - 0.03, m + half, mid + 0.03)]
         bars += [box(m - 0.015, z0, m + 0.015, top)] if cols > 1 else []
         w.sheet(unary_union(bars).intersection(glass), "frame", 0.035)
+        if shutters and "shutter" in self.mats:
+            for a in (m - half - 0.15 - half, m + half + 0.15):
+                w.slab(a, a + half, z0 - 0.05, top - 0.1, 0.06, "shutter")
 
     def both(self, pts, mat):
         """A thin board, seen from both sides."""
@@ -197,6 +201,25 @@ def extras(h, name, known):
         scrollwork(h, [q for q in h.parts if q not in h.solids][k], spec)
     if name == GOTHIC:
         bargeboard(h, h.main)
+    if name == SHINGLED:
+        lantern(h, h.main)
+
+
+def lantern(h, q, half=1.0, high=1.35):
+    """The small square lantern on the middle of a low roof (seen in the street, October 2026)."""
+    x, y, foot = (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, q.top() - 0.5
+    top = q.top() + high
+    ring = lambda r: [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]  # noqa: E731
+    for k in range(4):
+        a, b, c, d = (ring(r)[(k + j) % 4] for r in (half, half + 0.25) for j in (0, 1))
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+        w.flat(0, w.len, h.low + foot, h.low + top, "wall")
+        for s in (0.3, 1.05):
+            w.flat(s - 0.05, s + 0.7, h.low + top - 1.15, h.low + top - 0.2, "trim", 0.02)
+            w.flat(s, s + 0.65, h.low + top - 1.1, h.low + top - 0.25, "glass", 0.03)
+        h.face([(*a, top), (*b, top), (*d, top), (*c, top)][::-1], "trim")
+        h.face([(*c, top), (*d, top), (*d, top + 0.12), (*c, top + 0.12)], "trim")
+        h.face([(*c, top + 0.12), (*d, top + 0.12), (x, y, top + 0.5)], "roof")
 
 
 def mansard(h, q, breaks, back, dormers, slope):

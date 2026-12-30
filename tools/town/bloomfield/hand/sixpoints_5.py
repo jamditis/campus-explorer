@@ -1,7 +1,7 @@
-"""Seven buildings round the Six Points that one look cannot say, because each is of several bodies
+"""Nine buildings round the Six Points that one look cannot say, because each is of several bodies
 or
 because the plan takes a flat-roofed shop for a house: First Baptist Church (wing, crossed gables,
-tower, two stair turrets), two shop blocks on Broad Street and Bloomfield Avenue, three old shops,
+tower, two stair turrets), two shop blocks on Broad Street and Bloomfield Avenue, five old shops,
 and
 a hall whose high windows stand over a lower wing.
 
@@ -12,11 +12,11 @@ looks/0_-3.json.
 
 The church is of 1912; the NJDEP survey records granite in random-course ashlar, a corner tower of a
 large footprint and lancet openings with stained glass. So its own openings are pointed here (Lancet
-below; the kit has round heads only). UNVERIFIED for the church: every colour, how many openings
-there
-are, their sizes and places, their tracery and the pattern of the glass, the doors, the battlements,
-the wing's square windows. UNVERIFIED for the others: every material, window and door, no photograph
-shows them."""
+below; the kit has round heads only). The tower, the low turret with the red door beside it and the
+south gable are as the parish's own photograph shows them (firstbaptistbloomfield.org). UNVERIFIED
+for the church: the sizes, the pattern and the colours of the glass, the wing's square windows and
+the back. UNVERIFIED for the others: every material, window and door, what no
+photograph that their looks name shows."""
 
 import json
 import math
@@ -25,6 +25,7 @@ from pathlib import Path
 import build as town
 import fronts
 import houses
+import letters
 import looks
 import sides
 from facade import Wall
@@ -35,7 +36,17 @@ from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
 CHURCH, HALL, SHOP = "1238387530", "1238387535", "1238387532"
-IDS = (CHURCH, HALL, SHOP, "786603394", "786603395", "786603404", "786603405")
+# an old house with a shop built out to the street: the parts of the house (None: the scan's), the
+# shop's outline in the house's frame, its top
+SHOPS = {
+    SHOP: (None, (0.4, 9.0, 23.4, 30.0), 4.7),
+    "1238387533": ([[0, 8.5, 0, 12.5, "ridge_x", 6.4, 0.75]], (0.3, 8.0, 12.2, 17.2), 4.6),
+    "1238387534": ([[0.3, 9.2, 3.0, 15.7, "ridge_x", 6.2, 0.8],
+                    [0.3, 3.7, 9.4, 15.8, "ridge_y", 6.2, 1.35],
+                    [5.8, 9.2, 9.4, 15.8, "ridge_y", 6.2, 1.35],
+                    [3.8, 9.2, 0.3, 3.0, "flat", 4.0, 0]], (0.6, 9.2, 15.4, 19.0), 4.7),
+}  # fmt: skip
+IDS = (CHURCH, HALL, *SHOPS, "786603394", "786603395", "786603404", "786603405")
 FILE = Path(__file__).parent.parent / "looks" / "0_-3.json"
 
 # the flat bodies: building -> [(outline, top over its ground, what differs from its look)]
@@ -68,7 +79,9 @@ FLATS = {
 # (rooms by the tower, links between turret and gable, the tower) and the turrets' middles
 WING = [[0, 8, 0, 26.2, "ridge_y", 7.0, 0.42], [8, 26, 1.4, 25.6, "ridge_x", 6.66, 0.32]]
 CROSS = [[27.5, 42.5, 1.6, 25.0, "ridge_y", 8.2, 0.72], [25, 45, 6.0, 20.6, "ridge_x", 8.2, 0.74]]
-ROOMS = [(41.5, 46.6, 5.2, 10.6), (41.5, 46.6, 17.4, 22.8)]
+ROOMS = [(41.5, 46.6, 17.4, 22.8)]
+# the low turret between the south gable and the tower, with the red door in its slanting face
+PORCH = [(41.5, 4.6), (43.6, 4.6), (46.9, 7.6), (46.9, 10.6), (41.5, 10.6)]
 LINKS = [(24.2, 28.3, 0.9, 6.4), (25.5, 28.0, 20.2, 23.2)]
 TOWER = (42.2, 49, 10.5, 17.4)
 TURRETS = [(23.6, 2.9, "front"), (23.6, 23.9, "back")]
@@ -78,13 +91,21 @@ LANCET = {"lancet": True, "head": "none"}
 GLASS = {
     k: ("glass", f"window_{c[1:]}", c)
     for k, c in {
-        "blue": "#24509a",
-        "ruby": "#8c1c2c",
-        "amber": "#b87a22",
-        "green": "#2c7850",
+        "blue": "#39475a",  # by day, from outside: dark, with little of their colours
+        "ruby": "#4b3738",
+        "amber": "#6a5f4c",
+        "green": "#42524b",
         "pale": "#4a4a40",
     }.items()
 }
+
+
+def shop_ring(b):
+    """The outline of the shop before an old house."""
+    at, u = b["at"], b["turn"]
+    x0, x1, y0, y1 = SHOPS[b["id"]][1]
+    return [(at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y)
+            for x, y in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]  # fmt: skip
 
 
 def footprint():
@@ -96,12 +117,18 @@ def footprint():
     parts = [[*q[:4], "flat", 0, 0] for q in (*WING, *CROSS)]
     parts += [
         [a - 0.35, b + 0.35, c - 0.35, d + 0.35, "flat", 0, 0]
-        for a, b, c, d in (*ROOMS, *LINKS, TOWER)
+        for a, b, c, d in (*ROOMS, (41.5, 46.9, 4.6, 10.6), *LINKS, TOWER)
     ]
     parts += [[x - 2.0, x + 2.0, y - 2.0, y + 2.0, "flat", 0, 0] for x, y, _ in TURRETS]
     made = [
         town.footprint(rows[CHURCH] | {"parts": parts}),
-        town.footprint(rows[SHOP]),
+        *(
+            town.footprint(
+                rows[k] | {"parts": [[*q[:4], 9, 9, 0] for q in v[0]]} if v[0] else rows[k]
+            )
+            for k, v in SHOPS.items()
+        ),
+        *(Polygon(shop_ring(rows[k])).buffer(-0.1) for k in SHOPS),
         town.footprint(rows[HALL] | {"parts": table[HALL]["parts"]}),
     ]
     for k, bodies in FLATS.items():
@@ -140,7 +167,8 @@ def lancet(w, mid, foot, wide, tall, look):
     reveals, coloured glass in lead, stone tracery where it has several lights, a dressed surround."""  # noqa: E501
     half, deep, lights = wide / 2, 0.11, look.get("lights", 1)
     head = foot + tall
-    spring = head - min((1.65 if lights > 1 else 2.0) * half, 0.62 * tall)
+    low = look.get("low")  # the tower's arches are blunt
+    spring = head - (1.08 * half if low else min((1.65 if lights > 1 else 2.0) * half, 0.62 * tall))
     hole = pointed(mid, half, foot, spring, head, 8 if lights > 1 else 5)
     shape = Polygon(hole)
     w.sheet(rect(mid - half, foot, mid + half, head).difference(shape), "wall")
@@ -150,8 +178,17 @@ def lancet(w, mid, foot, wide, tall, look):
         return
     rows = look.get("rows", 0)
     if not rows:
+        if look.get("louvre"):  # five thick slats of stone before the dark
+            w.sheet(shape, "pale", -0.3)
+            w.rim(shape, "wall", -0.3, -deep)
+            for k in range(5):
+                z = foot + tall * (0.06 + 0.175 * k)
+                cut = shape.intersection(rect(mid - half, z + 0.08, mid + half, z + 0.1)).bounds
+                w.slab(cut[0], cut[2], z, z + 0.16, 0.12, "trim", back=-0.29)
+            return
+        n = 4
         w.sheet(shape, "pale", -deep)
-        w.bars(hole, [[(mid - half, foot + tall * k / 4), (mid + half, foot + tall * k / 4)] for k in (1, 2, 3)],  # noqa: E501
+        w.bars(hole, [[(mid - half, foot + tall * k / n), (mid + half, foot + tall * k / n)] for k in range(1, n)],  # noqa: E501
                0.03, depth=deep, rim=0.05)  # fmt: skip
         return
     # each light: a border of one colour round panels of others
@@ -214,11 +251,87 @@ def pointed_home(m, h):
     lancets(m, rows, h.mats)
 
 
+def crenels(n, first=0):
+    """The outline of battlements in `n` steps; with `first` 1 it begins and ends with a gap."""
+    return [[k / n, 0.75 * ((k + j + first) % 2)] for k in range(n + 1) for j in (0, 1)][1:-1]
+
+
+def gable_stones(m, a, b, low, mats):
+    """A gable of the church: a buttress at each corner, its wall over the roof with a coping."""
+    w = Wall(m, a, b, mats)
+    n, eave, rise = w.len, low + 8.2, 0.72 * w.len / 2
+    for s in (0.0, n - 0.9):
+        w.slab(s, s + 0.9, low - 0.3, low + 3.4, 0.75, "wall")
+        w.slab(s, s + 0.9, low + 3.4, low + 7.2, 0.4, "wall")
+    put, at, up = m.poly, w.at, 0.45
+    for s, e in ((-0.2, n / 2), (n / 2, n + 0.2)):
+        z0, z1 = (eave + rise * (1 - abs(2 * q / n - 1)) for q in (s, e))
+        for o, way in ((0.06, 1), (-0.3, -1)):
+            face = [at(s, z0 - 0.1, o), at(e, z1 - 0.1, o), at(e, z1 + up, o), at(s, z0 + up, o)]
+            put(face[::way], w.mats["wall"])
+        z0, z1 = z0 + up, z1 + up
+        put([at(s, z0 + 0.12, 0.12), at(e, z1 + 0.12, 0.12), at(e, z1 + 0.12, -0.36),
+             at(s, z0 + 0.12, -0.36)], w.mats["trim"])  # fmt: skip
+        for o, way in ((0.12, 1), (-0.36, -1)):
+            face = [at(s, z0, o), at(e, z1, o), at(e, z1 + 0.12, o), at(s, z0 + 0.12, o)]
+            put(face[::way], w.mats["trim"])
+
+
+def buttress(w, s0, s1, low, stages):
+    """A pier against a wall in stages [(its top over the ground, how far out)], each with a slope
+    of dressed stone up to the next."""
+    z0 = low - 0.3
+    for k, (high, out) in enumerate(stages):
+        after = stages[k + 1][1] if k + 1 < len(stages) else 0.0
+        z, rise = low + high, 1.5 * (out - after)
+        w.slab(s0, s1, z0, z, out, "wall", under=False)
+        a, e, o, i = s0 - 0.05, s1 + 0.05, out + 0.08, after
+        w.slab(a, e, z, z + 0.12, o, "trim")
+        z += 0.12
+        w.m.poly([w.at(a, z, o), w.at(e, z, o), w.at(e, z + rise, i), w.at(a, z + rise, i)],
+                 w.mats["trim"])  # fmt: skip
+        for s, way in ((a, 1), (e, -1)):
+            w.m.poly([w.at(s, z, i), w.at(s, z, o), w.at(s, z + rise, i)][::way], w.mats["trim"])
+        z0 = z
+
+
+def tower_stones(m, ring, low, mats):
+    """What stands on the tower's faces: buttresses at the corners, blind slits, the church's name
+    over the windows of its east face, as the parish's photograph shows them."""
+    mats = mats | {"slit": looks.material("limestone", "#7d7266"), "ink": looks.paint("#e6e1d6")}
+    for k, (a, e) in enumerate(zip(ring, [*ring[1:], ring[0]], strict=True)):
+        w = Wall(m, a, e, mats)
+        n = w.len
+        for s in (0.0, n - 1.0):
+            buttress(w, s, s + 1.0, low, ((4.8, 1.0), (7.4, 0.8), (10.3, 0.55), (13.3, 0.3)))
+        w.flat(n / 2 - 0.18, n / 2 + 0.18, low + 7.8, low + 9.2, "slit", 0.02)
+        w.slab(n / 2 - 0.45, n / 2 + 0.45, low + 9.2, low + 9.5, 0.05, "trim")
+        w.slab(n / 2 - 0.3, n / 2 + 0.3, low + 7.65, low + 7.8, 0.05, "trim")
+        if k == 1:
+            name = "First Baptist Church"
+            tall = (n - 2.5) / letters.word(name, 1.0)[1]  # between the buttresses
+            letters.write(w, name, tall, n / 2, low + 6.3, "ink", 0.04)
+            letters.write(w, "BLOOMFIELD", 0.7 * tall, n / 2, low + 5.9, "ink", 0.04)
+
+
+def church_door(m, a, e, low, mats):
+    """The stones round the red doors: a lintel, a blunt arch over a field of the wall's stone, two
+    small dark lights in the leaves."""
+    w = Face(m, a, e, mats | {"dark": looks.paint("#2b2624")})
+    mid = w.len / 2
+    hole = pointed(mid, 0.98, low, low + 2.35, low + 3.45, 8)
+    w.surround(hole, 0.22, 0.1, foot=low)
+    w.slab(mid - 0.98, mid + 0.98, low + 2.3, low + 2.5, 0.07, "trim")
+    for s in (mid - 0.42, mid + 0.42):
+        w.flat(s - 0.08, s + 0.08, low + 1.45, low + 1.9, "dark", -0.1)
+    w.slab(mid - 1.25, mid + 1.25, low - 0.3, low + 0.12, 0.7, "trim")
+
+
 def church(m, p, b, known, road):
     at, u = b["at"], b["turn"]
     xy = lambda x, y: (at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y)  # noqa: E731
     box = lambda x0, x1, y0, y1: [xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]  # noqa: E731
-    stone, trim = known["wall"], known["trim"]
+    trim = known["trim"]
     base = {k: known[k] for k in ("wall", "trim", "roof", "door", "frame", "base")} | {
         # fmt: skip
         "front": "sw",
@@ -249,21 +362,24 @@ def church(m, p, b, known, road):
         "left": {"+": 6, "attic": []}}}  # fmt: skip
     home(m, p, b, WING, base | wing, road, 2)
     # the church itself: two gables that cross
-    side = LANCET | {"w": 1.1, "h": 3.9, "sill": 1.9, "rows": 5}
-    great = LANCET | {"w": 3.7, "h": 5.6, "sill": 1.6, "lights": 4, "rows": 7}
+    side = LANCET | {"w": 0.8, "h": 3.6, "sill": 2.1, "rows": 5}
+    great = LANCET | {"w": 3.7, "h": 5.6, "sill": 1.6, "lights": 5, "rows": 8}
     face = {
-        "1": [[0.17, "picture", side], [0.5, "picture", great], [0.83, "picture", side]],
-        "attic": [[0.5, "round"]],
+        "1": [[0.25, "picture", side], [0.5, "picture", great], [0.75, "picture", side]],
+        "attic": [],
     }
     body = home(m, p, b, CROSS,
          base | {"storeys": 1, "windows": {"front": face, "back": face, "right": BARE["right"],
                                           "left": BARE["left"]}}, road, 2)  # fmt: skip
     pointed_home(m, body)
+    for a, e in (((27.85, 1.95), (42.15, 1.95)), ((42.15, 24.65), (27.85, 24.65))):
+        gable_stones(m, xy(*a), xy(*e), b["low"], body.mats)
     # low rooms on both sides of the tower, the tower, the stair turrets
     mine = base | {
         "roof": "#55565a",
         "cornices": [{"kind": "cap", "sides": list(BARE)}],
         "parapet": 0.7,
+        "frame": "#e4e0d8",
     }
     slit = LANCET | {"w": 0.7, "h": 1.9}
     for room in ROOMS:
@@ -287,23 +403,36 @@ def church(m, p, b, known, road):
     for link, mid, way in zip(LINKS, (0.57, 0.46), ("front", "back"), strict=True):
         pointed_flat(m, p, b, box(*link), 4.6, mine | {"floors": 1, "parapet": 0.4, "windows": BARE | {  # noqa: E501
             way: {"1": [[mid, "picture", slit | {"sill": 1.6}]]}}}, road)  # fmt: skip
-    crown = [[k / 9, 0.8 * ((k + (j > 0)) % 2)] for k in range(10) for j in (0, 1)][1:-1]
+    crown = crenels(7)
+    pointed_flat(m, p, b, [xy(*q) for q in PORCH], 8.6, mine | {
+        "levels": [0, 4.5], "parapet": 0.5,
+        "windows": BARE | {"front": {
+            "1": [[0.802, "double", {"w": 1.7, "h": 2.3, "head": "none"}]],
+            "2": [[0.802, "picture", LANCET | {"w": 1.0, "h": 1.5, "sill": 0.7, "lights": 2, "low": True,  # noqa: E501
+                                              "rows": 2}]]}},
+        "bands": [{"z": 7.7, "color": trim, "high": 0.2, "out": 0.08,
+                   "sides": ["front", "right"]}],
+        "cornices": [], "parapets": [{"line": crenels(7, 1), "sides": ["front"]},
+                                     {"line": crenels(3, 1), "sides": ["right"]}]},
+                 road)  # fmt: skip
     bell = [
-        [0.33, "picture", LANCET | {"w": 1.15, "h": 3.4, "sill": 0.9}],
-        [0.67, "picture", LANCET | {"w": 1.15, "h": 3.4, "sill": 0.9}],
+        [0.33, "picture", LANCET | {"w": 1.15, "h": 2.6, "sill": 1.3, "louvre": True, "low": True}],
+        [0.67, "picture", LANCET | {"w": 1.15, "h": 2.6, "sill": 1.3, "louvre": True, "low": True}],
     ]
     ring = [[0.5, "picture", slit]]
+    pair = LANCET | {"w": 1.35, "h": 3.0, "sill": 1.6, "lights": 2, "rows": 4, "low": True}
+    low_pair = [[0.31, "picture", pair], [0.69, "picture", pair]]
     tower = mine | {"levels": [0, 5.6, 11.2], "parapet": 0.9,
-                    "windows": {k: {"1": ring, "2": ring, "3": bell} for k in BARE}
-                    | {"right": {"1": [[0.5, "double", LANCET | {"h": 3.7, "w":
-                    2.1}]], "2": ring, "3": bell}},
+                    "windows": {k: {"1": low_pair, "2": [], "3": bell} for k in BARE},
                     "bands": [{"z": z, "color": trim, "high": 0.3, "out": 0.1, "sides": list(BARE)}
-                              for z in (5.3, 10.9, 15.9)],
-                    "pilasters": [{"at": [0.06, 0.94], "wide": 0.85, "out":
-                    0.3, "to": 13.5, "sides": list(BARE),
-                                   "wall": stone}],
+                              for z in (0.6, 10.9, 15.9)],
                     "cornices": [], "parapets": [{"line": crown, "sides": list(BARE)}]}  # fmt: skip
     pointed_flat(m, p, b, box(*TOWER), 17.0, tower, road)
+    mats = looks.of(b, mine)["mats"]
+    with m.inferred(lambda mat: "ink" not in mat[1]):
+        tower_stones(m, box(*TOWER), b["low"], mats)
+        church_door(m, xy(*PORCH[1]), xy(*PORCH[2]), b["low"], mats | {
+            "door": looks.paint(known["door"])})  # fmt: skip
     square = math.degrees(math.atan2(u[1], -u[0]))  # the way the front looks, to the degree
     for x, y, way in TURRETS:
         r, k, q = (
@@ -332,12 +461,39 @@ def church(m, p, b, known, road):
 
 
 def hall(m, p, b, known, road, detail):
-    """The hall as its look says it, and high windows over the roof of the low wing beside it."""
+    """The hall as its look says it; its white front stands as a thick gable over the roof, a round
+    ventilator behind it, one tall grey panel high at the rear of its side (photographs of August
+    2018). UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
-    w = Wall(m, h.xy(32, 12.5), h.xy(18, 12.5), h.mats)
+    grey, white = looks.paint("#8f918e"), looks.paint("#e6e8e8")
+    mats = h.mats | {"board": grey, "fascia": looks.paint("#2e3032", "metal"), "cap": white}
+    w = Wall(m, h.xy(32, 12.5), h.xy(18, 12.5), mats)
+    w.slab(0.0, 5.0, h.low + 2.6, h.low + 2.9, 0.12, "fascia")
     with m.inferred():
-        for s in (3.9, 7.7, 11.5):
-            sides.flat_window(w, s, h.low + 7.5, 1.1, 2.4, known, "arch")
+        w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
+        w.flat(12.1, 13.1, h.low + 6.9, h.low + 9.1, "board", 0.045)
+    x0, x1, y0, y1, _, eave, rise = known["parts"][0]
+    f = Face(m, h.xy(x1 - 0.3, y0 + 0.3), h.xy(x1 - 0.3, y1 - 0.3), mats)
+    n, eave, deep, up = f.len, h.low + eave, 2.0, 0.65
+    gable = Polygon([(0, eave - 0.6), (n, eave - 0.6), (n, eave + up),
+                     (n / 2, eave + up + rise * n / 2), (0, eave + up)])  # fmt: skip
+    f.raised(gable, "wall", 0.12, -deep)
+    for s, e, z0, z1 in ((-0.12, n / 2, 0.0, 1.0), (n / 2, n + 0.12, 1.0, 0.0)):
+        z0, z1 = (eave + up + rise * n / 2 * z for z in (z0, z1))
+        o, i = 0.2, -deep - 0.08
+        m.poly([f.at(s, z0 + 0.12, o), f.at(e, z1 + 0.12, o), f.at(e, z1 + 0.12, i),
+                f.at(s, z0 + 0.12, i)], mats["cap"])  # fmt: skip
+        for q, way in ((o, 1), (i, -1)):
+            m.poly([f.at(s, z0 - 0.05, q), f.at(e, z1 - 0.05, q), f.at(e, z1 + 0.12, q),
+                    f.at(s, z0 + 0.12, q)][::way], mats["cap"])  # fmt: skip
+    for s in (0.0, n - 0.7):
+        f.slab(s, s + 0.7, h.low - 0.2, eave - 0.1, 0.14, "wall")
+    f.slab(0.0, n, eave - 0.35, eave - 0.1, 0.22, "trim")
+    x, y = f.at(n - 0.3, 0, -deep - 1.0)[:2]  # the ventilator at the eave
+    with m.inferred():
+        for r, z0, z1, mat in ((0.3, -0.3, 0.55, "fascia"), (0.4, 0.55, 0.7, "fascia")):
+            m.prism([(x + r * math.cos(math.tau * k / 10), y + r * math.sin(math.tau * k / 10))
+                     for k in range(10)], eave + z0, eave + z1, mats[mat], bottom=True)  # fmt: skip
 
 
 def extras(m, key, low):
@@ -429,13 +585,17 @@ def build(m, p):
         if key == HALL:
             hall(m, p, b, known, road, p.own.detail(whole))
             continue
-        if key == SHOP:  # an old house with a shop built out to the street
+        if key in SHOPS:
             house = known["house"] | {"unverified": True}
-            home(m, p, b, b["parts"][:1] + b["parts"][2:], house, road, detail)
-            at, u = b["at"], b["turn"]
-            ring = [(at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y)
-                    for x, y in ((0.4, 23.4), (9.0, 23.4), (9.0, 30.0), (0.4, 30.0))]  # fmt: skip
-            flat(m, p, b, ring, 4.7, known, [], road, detail)
+            parts = SHOPS[key][0] or b["parts"][:1] + b["parts"][2:]
+            home(m, p, b, parts, house, road, detail)
+            ring = shop_ring(b)
+            flat(m, p, b, ring, SHOPS[key][2], known, [], road, detail)
+            if key == SHOP:  # the small black awning over its red doors
+                (ax, ay), (bx, by) = ring[2], ring[3]
+                w = Wall(m, *((ax + (bx - ax) * k, ay + (by - ay) * k) for k in (0.7, 0.96)), {})
+                fronts.shade(w, {"color": "#1f2021", "deep": 0.9, "high": 0.55}, 0,
+                             b["low"] + 3.1, 0)  # fmt: skip
             continue
         bodies = [(r or b["body"][0][0], t, q) for r, t, q in FLATS[key]]
         bodies = [(r[:-1] if r[0] == r[-1] else r, t, q) for r, t, q in bodies]

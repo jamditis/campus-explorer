@@ -2,9 +2,9 @@
 East: the
 brick one from its look (looks/1_1.json) and, north of it, the lower one with the gambrel roof that
 the
-nomination of 1977 names, from the look below. UNVERIFIED: walls, windows, dormers and colours of
-both,
-but for the brick, the storeys and the forms of the roofs."""
+nomination of 1977 names, from the look below. Seen in the street in October 2026: the white wall,
+the dark roof and the one dormer of the lower house, the garage between the two. UNVERIFIED: the
+rest of the lower house, as its look says."""
 
 from pathlib import Path
 
@@ -13,8 +13,8 @@ import looks
 
 ID = "s243_216"
 SECOND = {
-    "front": "w", "wall": ["siding", "#dcdccf"], "trim": "#f1efe6", "shutters": "#3c4a55", "door": "#3c4a55",  # noqa: E501
-    "garage": "#e8e5db", "roof": "#656a6b", "panes": [3, 2, 1, 1], "returns": True,
+    "front": "w", "wall": ["siding", "#eceae3"], "trim": "#f1efe6", "shutters": "#3c4a55", "door": "#3c4a55",  # noqa: E501
+    "garage": "#e8e5db", "roof": "#3f4144", "panes": [3, 2, 1, 1], "returns": True,
     "parts": [[23, 33, 5.5, 14, "gambrel_x", 3.0, 1.0], [18, 23, 5.8, 13, "ridge_x", 2.6, 0.35],
               [24.5, 33, 2, 5.5, "shed_n", 2.6, 0.12]],
     "chimneys": [[32.5, 9.75, 8.3]],
@@ -23,11 +23,12 @@ SECOND = {
                 "left": {"1": [[0.4, "sash"], [0.75, "sash"]], "attic": [[0.545,
                 "sash"], [0.78, "sash"]]},
                 "right": {"1": [], "attic": [[0.55, "small", {"sill": 0.9}]]}, "back": {"1": 4}},
-    "dormers": [{"side": "front", "at": a, "wide": 1.5, "high": 1.45, "back": 0.8, "windows": 1}
-                for a in (0.1, 0.335, 0.57)],
+    "dormers": [{"side": "front", "at": 0.335, "wide": 1.5, "high": 1.45, "back": 0.8,
+                 "windows": 1}],
     "porches": [{"kind": "stoop", "at": 0.335, "hood": True, "roof": "gable", "wide": 2.1,
     "deep": 1.3}],
-    "unverified": True,
+    "src": ["seen in the street, October 2026"],
+    "unverified": ["trim", "shutters", "door", "garage", "panes", "returns", "chimneys", "windows", "porches"],  # noqa: E501
 }  # fmt: skip
 
 

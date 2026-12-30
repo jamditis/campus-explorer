@@ -87,21 +87,27 @@ def size(kind, more):
     return more.get("w", w), more.get("h", h), more.get("sill", sill), more.get("leaves", leaves)
 
 
+missed = []  # (kind, place) of the openings that did not fit into their wall; square.py says them
+
+
 def strip(w, z0, z1, row, look, detail, floor=0.0):
     """A strip of the wall `w` from z0 to z1 with the openings `row` [(s, kind, more)], s in metres
     along the wall. `floor`: how far the floor lies over z0."""
     masonry = w.mats["wall"][0] not in ("siding", "shingle", "ribbed", "metal")
-    depth, holes, laid, end = (0.16 if masonry else 0.08), [], [], 0.0
-    for s, kind, more in sorted(row, key=lambda r: r[0]):
+    depth, holes, laid, full = (0.16 if masonry else 0.08), [], [], []
+    for s, kind, more in sorted(row, key=lambda r: (r[1] not in DOORS, r[0])):  # doors first
         wide, tall, sill, _ = size(kind, more)
         a, b = max(s - wide / 2, 0.08), min(s + wide / 2, w.len - 0.08)
         h0 = z0 + floor + sill
         h1 = min(h0 + tall, z1 - (0.16 if kind not in LAID else 0.0))
         h0 = max(h0, z0)  # where the pavement lies over the floor, the door begins at the pavement
-        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or a < end + 0.05:
+        near = any(a < d + 0.05 and c < b + 0.05 for c, d in full)
+        if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or near:
+            missed.append((kind, w.at(s, z0)))
             continue  # it does not fit there
-        end = b
+        full.append((a, b))
         (laid if kind in LAID else holes).append((a, b, h0, h1, kind == "arch", kind, more))
+    holes.sort(key=lambda h: h[0])
     if detail > 1 or (detail and masonry):
         w.row(z0, z1, [h[:5] for h in holes], 1, depth, "pane")
     else:  # laid on the wall: in one of wood the glass lies so shallow that nobody sees it

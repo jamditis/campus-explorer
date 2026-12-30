@@ -1314,7 +1314,7 @@
   ],
   "trim": "#f0efe9",
   "roof": "#434a51",
-  "door": "#3f4c42",
+  "door": "#e9ebe6",
   "base": [
    "fieldstone",
    "#817d75"
@@ -1323,7 +1323,7 @@
    "front": {
     "1": [
      [
-      0.8,
+      0.65,
       "door",
       {
        "light": 0.5
@@ -1351,10 +1351,12 @@
   "porches": [
    {
     "kind": "enclosed",
-    "at": 0.72,
-    "wide": 4.6,
-    "deep": 2.4,
-    "roof": "hip"
+    "at": 0.65,
+    "wide": 4.2,
+    "deep": 2.5,
+    "roof": "hip",
+    "glazing": "picture",
+    "flight": 1.1
    }
   ],
   "src": [
@@ -1366,8 +1368,8 @@
    "https://www.mapillary.com/app/?pKey=266311145239430&focus=photo"
   ],
   "unverified": [
-   "door",
-   "windows"
+   "windows.right",
+   "windows.left"
   ],
   "bays": [
    {
@@ -1545,7 +1547,8 @@
     "kind": "stoop",
     "at": 0.86,
     "hood": true,
-    "roof": "gable"
+    "roof": "gable",
+    "flight": 1.4
    }
   ],
   "src": [
@@ -1555,11 +1558,10 @@
    "https://www.mapillary.com/app/?pKey=1409669669366450&focus=photo"
   ],
   "unverified": [
-   "trim",
-   "door",
-   "porches"
+   "door"
   ],
-  "shutters": "#8d9498"
+  "shutters": "#8d9498",
+  "base_high": 0.8
  },
  "1289132304": {
   "front": "s",
@@ -1605,15 +1607,15 @@
   ],
   "wall": [
    "siding",
-   "#d9d3bf"
+   "#e6e5df"
   ],
   "walls": {
    "gable": [
     "shingles",
-    "#cbc4ae"
+    "#dfddd3"
    ]
   },
-  "trim": "#eeeae0",
+  "trim": "#f0efe9",
   "roof": "#78827c",
   "door": "#5a2f29",
   "base": [
@@ -1671,12 +1673,12 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "https://www.mapillary.com/app/?pKey=789414401938163",
+   "https://www.mapillary.com/app/?pKey=496671041475455"
   ],
   "unverified": [
-   "wall",
    "walls",
-   "trim",
    "door",
    "windows",
    "porches",
