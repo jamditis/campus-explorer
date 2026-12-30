@@ -16,7 +16,7 @@ from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient as shapely_orient
 from shapely.ops import unary_union
 
-IDS = {"s-152_-160", "786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
+IDS = {"786595792", "1238417685", "1238417686", "1238417688", "1238417690",  # noqa: E501
        "1238417691", "1238417694", "1238417695", "1238417696", "1238417723", "786595793", "1238417692",  # noqa: E501
        "1238417693", "1206976363"}  # fmt: skip
 TABLE = Path(__file__).parents[1] / "looks" / "-1_-2.json"

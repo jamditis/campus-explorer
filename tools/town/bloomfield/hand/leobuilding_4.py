@@ -104,9 +104,11 @@ def side(m, a, b, low, flip):
         t.slab(s - 0.35, s + 0.35, z + 4.75, z + 5.95, 0.07, "trim")
     for s in (0.9, 2.1, t.len - 2.1, t.len - 0.9):
         shield(t, s, z + 7.6, z + BASE + 1.2)
-    for k in range(5):  # small drops between the arches
+    for k in range(5):  # flat shields between the arches
         s = min(max(at(step * k), 0.4), n - 0.4)
-        w.slab(s - 0.13, s + 0.13, z + 7.2, z + 8.0, 0.08, "trim")
+        w.slab(s - 0.32, s + 0.32, z + 6.9, z + 8.1, 0.08, "trim")
+        w.slab(s - 0.18, s + 0.18, z + 6.55, z + 6.9, 0.06, "trim")
+        w.slab(s - 0.12, s + 0.12, z + 3.0, z + 3.6, 0.26, "bronze")  # a black box lamp
     p.slab(0, p.len, z + BASE - 0.15, z + BASE + 0.1, 0.22, "trim")
     # brick: eight pairs of windows between piers on the main block
     p.mats = p.mats | {"frame": MATS["sash"]}  # grey-blue

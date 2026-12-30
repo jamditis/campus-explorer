@@ -922,12 +922,27 @@
   "unverified": true
  },
  "786603396": {
+  "src": [
+   "seen in the street, October 2026"
+  ],
+  "unverified": [
+   "trim",
+   "roof",
+   "shops",
+   "base",
+   "door",
+   "frame",
+   "the front's windows",
+   "pilasters",
+   "cornices",
+   "bands"
+  ],
   "wall": [
    "brick",
-   "#8a4b3c"
+   "#b3956f"
   ],
-  "trim": "#cdbfa6",
-  "sill": "#cdbfa6",
+  "trim": "#d6cbb3",
+  "sill": "#d6cbb3",
   "front": "w",
   "floors": 3,
   "base_high": 4.7,
@@ -940,165 +955,107 @@
    1,
    1
   ],
-  "shops": [
-   {
-    "from": 0.03,
-    "to": 0.42,
-    "sign": {
-     "color": "#2c3f5a",
-     "high": 0.75
-    },
-    "doors": [
-     0.5
-    ],
-    "recess": 0.8,
-    "transom": 0.5,
-    "base": [
-     "brick",
-     "#6b4a40"
-    ],
-    "frame": "#2f3134"
-   },
-   {
-    "from": 0.58,
-    "to": 0.97,
-    "sign": {
-     "color": "#3a3a3c",
-     "high": 0.75
-    },
-    "doors": [
-     0.5
-    ],
-    "recess": 0.8,
-    "transom": 0.5,
-    "base": [
-     "brick",
-     "#6b4a40"
-    ],
-    "frame": "#2f3134"
-   }
-  ],
+  "door": "#3a2d24",
+  "frame": "#3a3430",
+  "walls": {
+   "front.1": [
+    "limestone",
+    "#d0c6b0"
+   ]
+  },
   "windows": {
    "front": {
     "1": [
      [
+      0.12,
+      "picture",
+      {
+       "w": 2.3,
+       "h": 3.0,
+       "sill": 0.8
+      }
+     ],
+     [
+      0.3,
+      "picture",
+      {
+       "w": 2.3,
+       "h": 3.0,
+       "sill": 0.8
+      }
+     ],
+     [
       0.5,
       "double",
       {
-       "h": 2.8
+       "w": 2.0,
+       "h": 3.0,
+       "light": 0.6
+      }
+     ],
+     [
+      0.7,
+      "picture",
+      {
+       "w": 2.3,
+       "h": 3.0,
+       "sill": 0.8
+      }
+     ],
+     [
+      0.88,
+      "picture",
+      {
+       "w": 2.3,
+       "h": 3.0,
+       "sill": 0.8
       }
      ]
     ],
-    "2": [
+    "+": [
      [
-      0.1,
+      0.12,
       "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.23,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.36,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.5,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.64,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.77,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ],
-     [
-      0.9,
-      "tall",
-      {
-       "h": 2.2,
-       "w": 1.1
-      }
-     ]
-    ],
-    "3": [
-     [
-      0.1,
-      "arch",
       {
        "h": 2.1,
        "w": 1.1
       }
      ],
      [
-      0.23,
-      "arch",
+      0.3,
+      "tall",
       {
        "h": 2.1,
        "w": 1.1
       }
      ],
      [
-      0.36,
-      "arch",
+      0.44,
+      "tall",
       {
        "h": 2.1,
        "w": 1.1
       }
      ],
      [
-      0.5,
-      "arch",
+      0.56,
+      "tall",
       {
        "h": 2.1,
        "w": 1.1
       }
      ],
      [
-      0.64,
-      "arch",
+      0.7,
+      "tall",
       {
        "h": 2.1,
        "w": 1.1
       }
      ],
      [
-      0.77,
-      "arch",
-      {
-       "h": 2.1,
-       "w": 1.1
-      }
-     ],
-     [
-      0.9,
-      "arch",
+      0.88,
+      "tall",
       {
        "h": 2.1,
        "w": 1.1
@@ -1106,31 +1063,8 @@
      ]
     ]
    },
-   "left": {
-    "1": [
-     [
-      0.08,
-      "tall"
-     ],
-     [
-      0.3,
-      "door"
-     ],
-     [
-      0.45,
-      "square"
-     ],
-     [
-      0.6,
-      "square"
-     ],
-     [
-      0.8,
-      "door"
-     ]
-    ],
-    "+": "12 tall"
-   },
+   "left": [],
+   "right": [],
    "back": {
     "1": [
      [
@@ -1139,52 +1073,52 @@
      ]
     ],
     "+": 4
-   },
-   "right": {
-    "+": []
    }
   },
   "bands": [
    {
     "floor": 2,
-    "color": "#cdbfa6",
-    "high": 0.35
-   },
-   {
-    "floor": 3,
-    "color": "#cdbfa6",
-    "high": 0.2
+    "color": "#d6cbb3",
+    "high": 0.45,
+    "sides": [
+     "front"
+    ]
    }
   ],
   "pilasters": [
    {
     "at": [
-     0,
-     0.43,
-     0.57,
-     1
+     0.02,
+     0.21,
+     0.39,
+     0.61,
+     0.79,
+     0.98
     ],
-    "wide": 0.55,
-    "from": 4.7,
+    "wide": 0.5,
+    "from": 4.9,
     "to": 12.0
    }
   ],
   "cornices": [
    {
-    "kind": "bracket",
-    "color": "#75695a",
-    "high": 1.1,
-    "deep": 0.7
+    "kind": "dentil",
+    "color": "#d6cbb3",
+    "high": 0.9,
+    "deep": 0.5,
+    "sides": [
+     "front"
+    ]
    },
    {
     "kind": "cap",
     "sides": [
      "left",
-     "back"
+     "back",
+     "right"
     ]
    }
-  ],
-  "unverified": true
+  ]
  },
  "786603394": {
   "wall": [

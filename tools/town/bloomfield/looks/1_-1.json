@@ -1214,10 +1214,10 @@
  "1289132268": {
   "wall": [
    "siding",
-   "#c9bfa6"
+   "#848d95"
   ],
-  "trim": "#e9e5d9",
-  "frame": "#e9e5d9",
+  "trim": "#eeebe2",
+  "frame": "#eeebe2",
   "door": "#5a2a26",
   "roof": "#c4c2bd",
   "base": [
@@ -1238,11 +1238,17 @@
     "1": [
      [
       0.17,
-      "tall"
+      "arch",
+      {
+       "h": 2.1
+      }
      ],
      [
       0.47,
-      "tall"
+      "arch",
+      {
+       "h": 2.1
+      }
      ],
      [
       0.79,
@@ -1252,10 +1258,10 @@
       }
      ]
     ],
-    "+": 3
+    "+": "3 arch"
    },
-   "right": 4,
-   "left": 4,
+   "right": "4 arch",
+   "left": "4 arch",
    "back": 2
   },
   "walls": {
@@ -1292,20 +1298,20 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "base",
    "door",
    "frame",
-   "heads",
    "panes",
    "roof",
    "trim",
-   "wall",
    "walls",
    "window",
-   "windows"
+   "windows",
+   "which mansard house was seen"
   ]
  },
  "786603388": {

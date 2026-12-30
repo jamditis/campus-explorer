@@ -22,6 +22,7 @@ import library
 import names
 import oldlibrary
 import parkchurch
+import parkway
 import quad
 import rails
 import sacredheart
@@ -114,6 +115,10 @@ def redraw(p, d):
     return towngreen.redraw(p, d)
 
 
+def paint(kind):
+    return parkway.paint() if kind == "freeway" else {}
+
+
 def stalls():
     return collegehall.stalls()
 
@@ -149,6 +154,7 @@ def build(m, p, _rail_z):
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
+    parkway.build(m, p)
     brook.build(m, p, WATER["brook"])
     for ring in WATER["pools"]:
         brook.basin(m, p, ring)
