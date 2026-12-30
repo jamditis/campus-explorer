@@ -123,9 +123,13 @@ T_BANKS = [
 ]  # fmt: skip
 T_RAMP = (11.0, 23.5, -0.4, 1.25)  # down to the basement, along the south wall
 S_RING = [(0, 0), (28.4, 0), (28.4, 23.9), (15.5, 23.9), (15.5, 11.9), (0, 11.9)]
-S_LINK = [(-5.2, 0.2), (0.05, 0.0), (0.05, 11.7), (-8.4, 13.0), (-9.0, 6.2), (-5.2, 5.9)]
-S_STAIR = (-5.9, -2.3, -0.1, 3.8)
-L_RING = [(0.1, 0.1), (10.9, 0.3), (10.9, 6.8), (9.1, 6.8), (9.1, 28.8), (0.1, 28.8)]
+# the Center for Student Success (successcenter.py): the link's ring, the way through it, the red
+# hall, the long wing and the low one
+S_LINK = [(0.05, 11.2), (-8.2, 11.2), (-8.2, 5.9), (-5.2, 5.9), (-5.2, 0.2), (0.05, 0.0)]
+PASS = (-2.8, -0.6, 0.1, 11.2)
+RED_HALL = (-8.2, -3.4, 5.9, 12.2)
+L_RING = [(0.1, 0.1), (10.9, 0.3), (10.9, 6.8), (9.1, 6.8), (9.1, 24.0), (10.9, 27.6),
+          (10.9, 28.8), (0.1, 28.8)]  # fmt: skip
 L_ANNEX = (-3.9, 0.15, 19.8, 28.6)
 
 
@@ -136,10 +140,13 @@ def ground_of(bank):
 
 def footprint():
     c, t, s, w = clee(), talbott(), schweitzer(), long_wing()
+    way = s.ring(flat(PASS[0], PASS[1], -1, 12))
     parts = [c.ring(C_RING), c.ring(flat(*C_AREA)), t.ring(T_RING), t.ring(flat(*T_TERRACE)),
              t.ring(flat(T_TERRACE[0] - 1.68, T_TERRACE[0] + 0.05, *T_TERRACE[2:])),
-             t.ring(flat(*T_RAMP)), s.ring(S_RING), s.ring(S_LINK), s.ring(flat(*S_STAIR)),
-             w.ring(L_RING), w.ring(flat(*L_ANNEX))]  # fmt: skip
+             t.ring(flat(*T_RAMP)), s.ring(S_RING), s.ring(S_LINK).difference(way),
+             s.ring(flat(-5.9, -2.85, 0.25, 3.8)), s.ring(flat(*RED_HALL)),
+             w.ring(flat(5.0, 12.4, 28.8, 33.7)), w.ring(L_RING),
+             w.ring(flat(*L_ANNEX))]  # fmt: skip
     return unary_union([*parts, *(t.ring(ground_of(b)).buffer(-0.25) for b in T_BANKS)]).buffer(0)
 
 

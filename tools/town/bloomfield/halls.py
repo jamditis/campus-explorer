@@ -14,23 +14,18 @@ import math
 from contextlib import nullcontext
 
 import garden
+import successcenter
 from collegehall import STEP, TRIM
 from facade import Wall
 from letters import write
-from library import UNIT, flat
+from library import flat
 from looks import material
 from quad import (
     C_AREA,
     C_RING,
-    L_ANNEX,
-    L_RING,
     LOW,
-    S_LINK,
     S_RING,
-    S_STAIR,
-    WHITE,
     clee,
-    long_wing,
     schweitzer,
     sides,
     well,
@@ -312,9 +307,8 @@ def plaza():
          (-1.8, 7.7), (-1.8, 6.4)]  # fmt: skip
     s = [(-3.0, 15.4), (3.5, 14.8), (3.7, 12.8), (15.0, 12.8), (15.0, 15.0), (13.4, 20.4),
          (9.4, 20.4), (8.6, 17.0), (3.6, 16.6), (-3.0, 17.0)]  # fmt: skip
-    return unary_union(
-        [Polygon([f.at(*p) for p in q]) for f, q in ((clee(), c), (schweitzer(), s))]
-    )
+    courts = [Polygon([f.at(*p) for p in q]) for f, q in ((clee(), c), (schweitzer(), s))]
+    return unary_union([*courts, successcenter.paving()])
 
 
 def build_clee(m, ground):
@@ -389,23 +383,12 @@ def porch(f, ground):
 
 
 def build_schweitzer(m, ground):
-    f, w = schweitzer(m), long_wing(m)
+    f = schweitzer(m)
     f.z = ground
     around(f, S_RING, S_EAVE, S_TOP, SOLDIER, S_SPEC)
     low_roof(f, 0.0, 28.4, 15.5, 0.0, 23.9, 11.9, S_TOP, 52.33)
     porch(f, ground)
-    f.walls(S_LINK, (LOW, 40.9, 44.1, 47.3, 50.72), (None, 0.9, 0.9, 0.9), 51.0, skip=(1,))
-    f.face([(*p, 50.72) for p in (S_LINK[4], S_LINK[5], (0.05, 5.8), S_LINK[2], S_LINK[3])], WHITE)
-    f.face([(*p, 50.72) for p in (S_LINK[0], S_LINK[1], (0.05, 5.8), S_LINK[5])], WHITE)
-    f.solid(*S_STAIR, LOW, 52.3, BRICK)
-    f.solid(S_STAIR[0] - 0.05, S_STAIR[1] + 0.05, S_STAIR[2] - 0.05, S_STAIR[3] + 0.05, 52.1, 52.33,
-            WHITE, True)  # fmt: skip
-    w.walls(L_RING, (LOW, 40.7, 43.5, 46.3, 49.12), (None, 0.8, 0.8, 0.8), 50.0, 3.0)
-    w.flats([(0.1, 9.1, 0.1, 28.8), (9.1, 10.9, 0.3, 6.8)], 49.12, WHITE)
-    w.walls(flat(*L_ANNEX), (LOW, 40.7, 45.35), (None, 1.4), 45.8, 3.0, skip=(1,))
-    w.flats([L_ANNEX], 45.35, WHITE)
-    for e, n in ((7.0, 24.5), (5.8, 18.9), (6.2, 12.9)):
-        w.solid(e - 1.2, e + 1.2, n - 0.9, n + 0.9, 49.1, 50.7, UNIT)
+    successcenter.build(m, ground)
     # the door in the north gable, under a flat canopy
     low = ground(*f.at(22.0, 25.6))
     with m.inferred():
@@ -427,3 +410,5 @@ def build(m, p):
     court(m, p.z)
     more(clee(m), C_MORE, p.z)
     more(schweitzer(m), S_MORE, p.z)
+    with m.inferred():
+        successcenter.around(m, p.z)
