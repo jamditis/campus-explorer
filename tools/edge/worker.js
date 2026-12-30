@@ -41,19 +41,22 @@ export default {
 
 /**
  * A file that never changes under its name. One whose content is not what `v` names (a release half way out) is given, but not kept.
- * A model is packed here once and kept so; Cloudflare unpacks it for a visitor who asks for it plain.
+ * A model is packed here once. The cache holds it without a word that it is packed, or it would unpack it; Cloudflare unpacks it
+ * for a visitor who asks for it plain.
  */
 async function forever(request, from, v, ctx) {
-  const key = new URL(request.url); key.searchParams.set('packed', '2');
+  const url = new URL(request.url), packed = MODEL.test(url.pathname), key = new URL(url); key.searchParams.set('packed', '3');
+  const give = (body, stored) => {
+    const headers = new Headers(stored); if (packed) headers.set('Content-Encoding', 'gzip');
+    return new Response(request.method === 'HEAD' ? null : body, { headers, encodeBody: 'manual' });
+  };
   const kept = await caches.default.match(new Request(key));
-  if (kept) return request.method === 'HEAD' ? new Response(null, kept) : new Response(kept.body, { headers: kept.headers, encodeBody: 'manual' });
+  if (kept) return give(kept.body, kept.headers);
   const res = await fetch(from, { redirect: 'manual', cf: { cacheTtl: 0 } });
   if (res.status !== 200) return new Response(null, { status: res.status < 400 ? 404 : res.status, headers: { 'Cache-Control': 'no-store' } });
   const plain = await res.arrayBuffer(), good = !v || hex(await crypto.subtle.digest('SHA-256', plain)).startsWith(v);
-  const headers = clean(res, good ? YEAR : 'no-store'), packed = MODEL.test(new URL(from).pathname);
-  if (packed) headers.set('Content-Encoding', 'gzip');
+  const headers = clean(res, good ? YEAR : 'no-store');
   const body = packed ? await new Response(new Blob([plain]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer() : plain;
-  const answer = () => new Response(body, { headers, encodeBody: 'manual' });
-  if (good) ctx.waitUntil(caches.default.put(new Request(key), answer()));
-  return request.method === 'HEAD' ? new Response(null, answer()) : answer();
+  if (good) ctx.waitUntil(caches.default.put(new Request(key), new Response(body, { headers })));
+  return give(body, headers);
 }
