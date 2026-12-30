@@ -541,7 +541,7 @@ def west_side(m, z):
         q = Wall(m, *((a, s0) if way > 0 else (s0, b)), MATS)
         s = q.len if way > 0 else 0.0
         blocks(q, s, -way, z + 5.0, z + 11.5, "wellbrick", 0.45, 0.3, 0.16)
-    w = Wall(m, a, (-150.46, -310.6), MATS)
+    w = Wall(m, a, (-149.84, -310.8), MATS)
     w.flat(2.7, 3.2, z + 10.7, z + 11.5, "pale", 0.03)
     for k in range(6):
         w.flat(2.74, 3.16, z + 10.76 + 0.12 * k, z + 10.8 + 0.12 * k, "shade", 0.04)

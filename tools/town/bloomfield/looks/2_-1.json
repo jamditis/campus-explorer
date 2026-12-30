@@ -107,7 +107,8 @@
    "base",
    "walls",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -166,7 +167,8 @@
       "double",
       {
        "light": 0.7,
-       "h": 2.5
+       "h": 2.4,
+       "sill": 0.6
       }
      ],
      [
@@ -958,6 +960,13 @@
       0.85
      ]
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },

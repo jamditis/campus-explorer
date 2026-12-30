@@ -208,8 +208,8 @@ def east_face(w):
     letters.write(w, "AVALON", 0.62, 3.25, 21.72, "ink", 0.34)
     w.slab(0.85, 1.55, 21.68, 22.38, 0.33, "ink")
     w.slab(0.5, 5.4, 20.35, 20.43, 0.75, "edge", back=0.67)
-    for s in (0.8, 2.9, 5.0):  # the arms that hold the bar of lamps
-        w.slab(s, s + 0.06, 20.36, 20.42, 0.7, "edge")
+    for s in (0.6, 2.95, 5.24):  # what holds the bar
+        w.slab(s, s + 0.06, 20.36, 20.42, 0.7, "edge", back=-0.1)
 
 
 def east_wash(w):
@@ -397,7 +397,8 @@ def parking(m):
             for k in range(max(2, round(v.len / 9)) + 1):
                 s = (v.len - 0.6) * k / max(2, round(v.len / 9))
                 v.slab(s, s + 0.6, -1.0, 15.0, 0.05, "deck", back=-0.8)
-        m.box((-115.0, -415.0), unit(b, DECK[2]), (5.4, 2.2), LOW + 13.6, LOW + 19.0, MATS["tan"])
+        way = unit(b, DECK[2])  # the stair house
+        m.box((-115.0, -415.0), way, (5.4, 2.2), LOW - 1.0, LOW + 19.0, MATS["tan"])
     # the parked roof, its north half falling to the east as the scan has it
     p, q, r = DECK[:3]
     z = LOW + 14.0

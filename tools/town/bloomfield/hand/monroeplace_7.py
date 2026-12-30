@@ -197,7 +197,6 @@ def extras(h, name, known):
         spec = next(q for q in known["porches"] if q["kind"] == "open")
         with h.painted(spec):
             gallery(h, GALLERIES[name], spec)
-    if name == GOTHIC: print("PARTS", [(q.x0,q.x1,q.y0,q.y1,q.kind,q.low, q in h.solids) for q in h.parts], [e for e in dir(h) if "porch" in e])
     for k in SCROLLED.get(name, ()):
         spec = [q for q in known["porches"] if q["kind"] != "stoop"][k]
         scrollwork(h, [q for q in h.parts if q not in h.solids][k], spec)

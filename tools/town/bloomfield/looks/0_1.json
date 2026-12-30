@@ -1602,7 +1602,8 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "windows.front"
+   "windows.front",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -1695,8 +1696,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "hood"
       }
@@ -2670,6 +2671,13 @@
   "base": [
    "limestone",
    "#d8cfb8"
+  ],
+  "entrances": [
+   {
+    "at": 0.4535,
+    "wide": 2.2,
+    "color": "#d6cfc0"
+   }
   ]
  },
  "1075613348": {
@@ -2681,7 +2689,8 @@
    "windows",
    "roof",
    "parapets",
-   "door"
+   "door",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -2756,8 +2765,8 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.6,
-       "sill": 0.45,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "none"
       }
@@ -3198,6 +3207,13 @@
    "limestone",
    "#cbc1a9"
   ],
-  "door": "#46372b"
+  "door": "#46372b",
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "color": "#d6cfc0"
+   }
+  ]
  }
 }

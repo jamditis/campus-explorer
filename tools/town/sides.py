@@ -23,9 +23,10 @@ KINDS = {
     "door": (0.98, 2.1, 0.0, 1), "double": (1.7, 2.15, 0.0, 2), "french": (1.6, 2.1, 0.0, 2),
     "garage": (2.6, 2.15, 0.0, 1), "wide_garage": (4.9, 2.15, 0.0, 1),
     "vent": (0.5, 0.8, 0.6, 1), "blind": (0.95, 1.5, 0.8, 1), "lancet": (0.9, 2.1, 0.6, 1),
+    "cellar": (0.9, 0.6, -1.15, 1),  # of a half basement, under the floor
 }  # fmt: skip
 DOORS = ("door", "double", "french", "garage", "wide_garage")
-LAID = ("round", "vent", "blind", "lancet")  # drawn on the wall, no hole in it
+LAID = ("round", "vent", "blind", "lancet", "cellar")  # drawn on the wall, no hole in it
 
 
 def turned(index):
@@ -101,11 +102,13 @@ def strip(w, z0, z1, row, look, detail, floor=0.0):
         h0 = z0 + floor + sill
         h1 = min(h0 + tall, z1 - (0.16 if kind not in LAID else 0.0))
         h0 = max(h0, z0)  # where the pavement lies over the floor, the door begins at the pavement
-        near = any(a < d + 0.05 and c < b + 0.05 for c, d in full)
+        near = any(a < d + 0.05 and c < b + 0.05 and (kind != "cellar" or h1 > e)
+                   for c, d, e in full)  # fmt: skip
         if b - a < min(0.4, wide * 0.6) or h1 - h0 < 0.6 * tall or near:
             missed.append((kind, w.at(s, z0)))
             continue  # it does not fit there
-        full.append((a, b))
+        if kind != "cellar":
+            full.append((a, b, h0))
         (laid if kind in LAID else holes).append((a, b, h0, h1, kind == "arch", kind, more))
     holes.sort(key=lambda h: h[0])
     if detail > 1 or (detail and masonry):
@@ -277,6 +280,14 @@ def lay(w, a, b, c, d, kind, more):
         w.m.poly([w.at(s + r * math.cos(t), z + r * math.sin(t), 0.02) for t in turn],
                  w.mats["glass"])  # fmt: skip
         ring(w, s, z, r, 0.1, edge(w), math.tau, 12)
+        return
+    if kind == "cellar":
+        n = more.get("leaves", 1)
+        w.flat(a - 0.07, b + 0.07, c - 0.07, d + 0.07, "frame", 0.02)
+        for k in range(n):
+            s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+            w.flat(s0 + 0.03, s1 - 0.03, c, (c + d) / 2 - 0.02, "glass", 0.03)
+            w.flat(s0 + 0.03, s1 - 0.03, (c + d) / 2 + 0.02, d, "glass", 0.03)
         return
     if kind == "lancet":  # two arcs that meet in a point, each round the other's foot
         wide = b - a

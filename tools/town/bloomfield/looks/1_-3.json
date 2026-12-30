@@ -4527,8 +4527,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7
       }
      ],
@@ -4876,7 +4876,8 @@
    "windows.front",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "entrances"
   ],
   "bands": [
    {
@@ -4889,6 +4890,13 @@
      "right",
      "back"
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.4984,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },
@@ -4950,8 +4958,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7
       }
      ],
@@ -5308,7 +5316,8 @@
    "windows.left",
    "windows.right",
    "windows.back",
-   "escapes"
+   "escapes",
+   "entrances"
   ],
   "bands": [
    {
@@ -5321,6 +5330,13 @@
      "right",
      "back"
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.4992,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },

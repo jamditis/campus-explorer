@@ -8,7 +8,8 @@
    "sill",
    "windows.front",
    "windows.left",
-   "windows.right"
+   "windows.right",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -62,8 +63,8 @@
       0.5,
       "double",
       {
-       "sill": 0.1,
-       "h": 2.5,
+       "sill": 0.6,
+       "h": 2.4,
        "light": 0.7
       }
      ],
@@ -377,6 +378,13 @@
     "sides": [
      "front"
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },

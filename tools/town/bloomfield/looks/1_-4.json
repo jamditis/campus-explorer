@@ -51,8 +51,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "pediment"
       }
@@ -445,7 +445,8 @@
   ],
   "unverified": [
    "door",
-   "base"
+   "base",
+   "entrances"
   ],
   "escapes": [
    {
@@ -454,6 +455,13 @@
     "wide": 4.6,
     "first": 2.3,
     "color": "#4a3029"
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5628,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },
@@ -509,8 +517,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7
       }
      ],
@@ -879,7 +887,8 @@
    "panes",
    "windows.right",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "entrances"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=224828565705214",
@@ -904,6 +913,13 @@
     "at": 0.9,
     "wide": 4.6,
     "color": "#242526"
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.4999,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  },
