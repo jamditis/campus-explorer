@@ -40,7 +40,9 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
+    | civic.IDS
     | {gymnasium.ID, stjohns.ID, hall225.ID}
+    | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -74,6 +76,11 @@ def holes():
         | gymnasium.footprint()
         | stjohns.footprint()
         | hall225.footprint()
+        | churchgreen.footprint()
+        | oldlibrary.footprint()
+        | parkchurch.footprint()
+        | sacredheart.footprint()
+        | civic.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -96,8 +103,13 @@ def plaza():
         | grounds.plaza()
         | halls.plaza()
         | hall225.plaza()
+        | esplanade.plaza()
         | decks
     )
+
+
+def redraw(p, d):
+    return towngreen.redraw(p, d)
 
 
 def stalls():
