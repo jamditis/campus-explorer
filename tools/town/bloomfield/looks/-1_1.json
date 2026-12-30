@@ -6503,5 +6503,37 @@
    "windows",
    "trim"
   ]
+ },
+ "s-95_273": {
+  "front": "e",
+  "wall": [
+   "siding",
+   "#d6cfc0"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#d8d3c6",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "wall",
+   "trim"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  }
 }

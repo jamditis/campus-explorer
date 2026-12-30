@@ -674,5 +674,32 @@
    }
   },
   "shutters": "#5a2c28"
+ },
+ "s-313_504": {
+  "front": "e",
+  "wall": [
+   "siding",
+   "#c9c5ba"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#8f9492",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": true,
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  }
 }

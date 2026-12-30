@@ -3400,5 +3400,76 @@
     "roof": "flat"
    }
   ]
+ },
+ "s344_-193": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#ecebe6"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#cfd2d1",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage"
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "garage",
+   "windows"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
+ },
+ "s348_-192": {
+  "front": "s",
+  "wall": [
+   "siding",
+   "#ecebe6"
+  ],
+  "trim": "#ebe9e2",
+  "roof": "#d9dbd9",
+  "garage": "#e4e2dc",
+  "windows": {
+   "front": [],
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "base_high": 0.03,
+  "unverified": [
+   "front",
+   "windows"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  }
 }
