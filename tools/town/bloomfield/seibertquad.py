@@ -3,7 +3,9 @@ the glass doors on it, and the small porch at the south end.
 
 Places along the wall are measured on the university's photograph of June 2024, taken nearly square
 to it; how far the porches and the landing stand out, and their roofs' heights, are the 2023 scan's.
-UNVERIFIED: the south porch's floor, rails and steps, which the photograph shows from its edge.
+The red wall along the drive is in that photograph and one of October 2024, its line from the 2020
+aerial. UNVERIFIED: the south porch's floor, rails and steps, which the photograph shows from its
+edge.
 """
 
 import math
@@ -14,7 +16,7 @@ from facade import Wall
 from houseparts import balustrade, lattice, rod, scales, stairs, turned
 from library import flat
 from quad import Frame
-from shapely.geometry import box
+from shapely.geometry import Polygon, box
 from shapely.ops import unary_union
 
 CREAM, WHITE = ("wood", "trim_dcd2b2", "#dcd2b2"), ("wood", "trim_e6dfc8", "#e6dfc8")
@@ -187,23 +189,42 @@ def side(m, a, b, floor, low, ground):
 
 
 def flowers(m, a, b, ground):
-    """The red border along the porch, and the dark bushes at its south end."""
+    """What stands before the porch: dark bushes at its south end, the low red wall along the drive
+    with two red benches on its lawn side, the flower bed at the wall's south end."""
     f, long = frame(m, a, b), math.dist(a, b)
-    garden.bed(m, [f.at(-t, long - s) for s, t in ((4.2, 4.9), (4.2, 4.25), (20.3, 4.25),
-                                                   (20.3, 4.9))], ground)  # fmt: skip
-    spots = [f.at(-4.45 - 0.13 * (k % 3), long - 4.4 - 0.158 * k) for k in range(100)]
-    colours = [("leaf", "flower_c23a35", "#c23a35"), ("leaf", "flower_d9713e", "#d9713e")]
-    garden.flowers(m, spots, ground, colours, 0.15)
     red = ("leaf", "flower_5b3a3c", "#5b3a3c")
     for s, t, r, high in ((2.2, 3.0, 0.75, 1.1), (3.6, 3.1, 0.8, 1.15), (5.2, 3.0, 0.8, 1.1)):
         at = f.at(-t, long - s)
         garden.bush(m, at, ground(*at) - 0.05, r, high, red)
+    (x0, y0), (x1, y1) = WALL
+    long, n = math.dist(*WALL), 10
+    u = ((x1 - x0) / long, (y1 - y0) / long)
+    for k in range(n):  # in lengths, so that it follows the ground
+        c = (x0 + u[0] * long * (k + 0.5) / n, y0 + u[1] * long * (k + 0.5) / n)
+        z = ground(*c)
+        m.box(c, u, (long / n / 2, 0.17), z - 0.3, z + 0.34 + 0.015 * (k % 2), PAINTED)
+    for s in SEATS:
+        ends = [(x0 + u[0] * q - u[1] * 0.75, y0 + u[1] * q + u[0] * 0.75) for q in (s, s + 1.8)]
+        garden.bench(m, *ends, ground(*ends[0]), RED, -1)
+    ring = [(BED[0] + 2.3 * math.cos(t), BED[1] + 2.1 * math.sin(t))
+            for t in (math.pi * k / 10 for k in range(20))]  # fmt: skip
+    garden.bed(m, ring, ground)
+    spots = [(BED[0] + r * math.cos(t), BED[1] + r * 0.92 * math.sin(t))
+             for r in (2.05, 1.75) for t in (math.pi * k / 26 for k in range(52))]  # fmt: skip
+    colours = [("leaf", f"flower_{c}", "#" + c) for c in ("c23a35", "d9713e", "e2b7c0")]
+    garden.flowers(m, spots, ground, colours, 0.13)
+
+
+# the wall along the drive, north end and south end (2020 aerial); the benches, from its north end;
+# the middle of the bed round the tree
+WALL, SEATS, BED = ((84.35, -131.0), (82.4, -156.0)), (3.2, 14.6), (85.0, -158.3)
+PAINTED, RED = ("concrete", "trim_b4625d", "#b4625d"), ("metal", "trim_8f2a30", "#8f2a30")
 
 
 def lawn(a, b):
-    """The grass before the porch, where the plan has worn asphalt."""
-    f, long = frame(None, a, b), math.dist(a, b)
-    return f.ring(flat(-11.0, -4.0, long - 21.2, long - 4.0))
+    """The grass up to the wall, where the plan's asphalt goes too far."""
+    (x0, y0), (x1, y1) = WALL
+    return Polygon([(x0, y0), (x1, y1), (x1 + 4.0, y1), (x0 + 3.0, y0)])
 
 
 def outlines(quad, end):

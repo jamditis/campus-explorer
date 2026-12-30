@@ -158,6 +158,9 @@ def flowers(m, spots, z, mats, r=0.1):
         low, high = z(x, y), 0.17 + 0.05 * math.sin(k * 2.7)
         ring = [(x + r * math.cos(t), y + r * math.sin(t), low + 0.08)
                 for t in (math.pi * j / 2.5 + k for j in range(5))]  # fmt: skip
-        for a, b in zip(ring, ring[1:] + ring[:1], strict=True):
-            m.poly([a, b, (x, y, low + high)], mats[k * 7 // 4 % len(mats)])
+        upper = [(x + (p - x) * 0.62, y + (q - y) * 0.62, low + high * 0.9) for p, q, _ in ring]
+        for i, (a, b) in enumerate(zip(ring, ring[1:] + ring[:1], strict=True)):
+            c, d, mat = upper[(i + 1) % 5], upper[i], mats[k * 7 // 4 % len(mats)]
+            m.poly([a, b, c, d], mat)
+            m.poly([d, c, (x, y, low + high)], mat)
             m.poly([(a[0], a[1], low), (b[0], b[1], low), b, a], BODY)

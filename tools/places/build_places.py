@@ -36,20 +36,8 @@ MARGIN = 40.0  # extra metres fetched around the tiles
 CAMPUS_END = (1120.0, -1600.0)
 DEDUPE_RADIUS = 30.0
 KEEP_TAGS = (
-    "building",
-    "building:levels",
-    "height",
-    "amenity",
-    "leisure",
-    "railway",
-    "tourism",
-    "historic",
-    "sport",
-    "operator",
-    "start_date",
-    "alt_name",
-    "short_name",
-    "wikidata",
+    "building", "building:levels", "height", "amenity", "leisure", "railway", "tourism",
+    "historic", "sport", "operator", "start_date", "alt_name", "short_name", "wikidata",
 )
 FRAME = "three.js metres; x east, -z grid north; origin EPSG:6527 E575880 N738340 ftUS"
 
@@ -69,6 +57,7 @@ _E2 = _F * (2 - _F)
 _ECC = math.sqrt(_E2)
 _N = _F / (2 - _F)
 _RECT_A = _A / (1 + _N) * (1 + _N**2 / 4 + _N**4 / 64 + _N**6 / 256)
+
 
 
 # Names the university uses where OpenStreetMap has an older or other one. The owner works in the
@@ -138,26 +127,22 @@ def _series(rows: list[list[float]]) -> list[float]:
     return [sum(c * _N ** (i + 1) for i, c in enumerate(row)) for row in rows]
 
 
-_ALPHA = _series(
-    [
-        [1 / 2, -2 / 3, 5 / 16, 41 / 180, -127 / 288, 7891 / 37800],
-        [0, 13 / 48, -3 / 5, 557 / 1440, 281 / 630, -1983433 / 1935360],
-        [0, 0, 61 / 240, -103 / 140, 15061 / 26880, 167603 / 181440],
-        [0, 0, 0, 49561 / 161280, -179 / 168, 6601661 / 7257600],
-        [0, 0, 0, 0, 34729 / 80640, -3418889 / 1995840],
-        [0, 0, 0, 0, 0, 212378941 / 319334400],
-    ]
-)
-_BETA = _series(
-    [
-        [1 / 2, -2 / 3, 37 / 96, -1 / 360, -81 / 512, 96199 / 604800],
-        [0, 1 / 48, 1 / 15, -437 / 1440, 46 / 105, -1118711 / 3870720],
-        [0, 0, 17 / 480, -37 / 840, -209 / 4480, 5569 / 90720],
-        [0, 0, 0, 4397 / 161280, -11 / 504, -830251 / 7257600],
-        [0, 0, 0, 0, 4583 / 161280, -108847 / 3991680],
-        [0, 0, 0, 0, 0, 20648693 / 638668800],
-    ]
-)
+_ALPHA = _series([
+    [1 / 2, -2 / 3, 5 / 16, 41 / 180, -127 / 288, 7891 / 37800],
+    [0, 13 / 48, -3 / 5, 557 / 1440, 281 / 630, -1983433 / 1935360],
+    [0, 0, 61 / 240, -103 / 140, 15061 / 26880, 167603 / 181440],
+    [0, 0, 0, 49561 / 161280, -179 / 168, 6601661 / 7257600],
+    [0, 0, 0, 0, 34729 / 80640, -3418889 / 1995840],
+    [0, 0, 0, 0, 0, 212378941 / 319334400],
+])
+_BETA = _series([
+    [1 / 2, -2 / 3, 37 / 96, -1 / 360, -81 / 512, 96199 / 604800],
+    [0, 1 / 48, 1 / 15, -437 / 1440, 46 / 105, -1118711 / 3870720],
+    [0, 0, 17 / 480, -37 / 840, -209 / 4480, 5569 / 90720],
+    [0, 0, 0, 4397 / 161280, -11 / 504, -830251 / 7257600],
+    [0, 0, 0, 0, 4583 / 161280, -108847 / 3991680],
+    [0, 0, 0, 0, 0, 20648693 / 638668800],
+])
 
 
 def _tau_prime(tau: float) -> float:
@@ -169,10 +154,8 @@ def _tau_from_tau_prime(tp: float) -> float:
     tau = tp
     for _ in range(6):
         tpi = _tau_prime(tau)
-        dtau = (
-            (tp - tpi)
-            / math.hypot(1, tpi)
-            * ((1 + (1 - _E2) * tau * tau) / ((1 - _E2) * math.hypot(1, tau)))
+        dtau = (tp - tpi) / math.hypot(1, tpi) * (
+            (1 + (1 - _E2) * tau * tau) / ((1 - _E2) * math.hypot(1, tau))
         )
         tau += dtau
         if abs(dtau) < 1e-14:
@@ -344,10 +327,8 @@ def fetch_area(fetcher: Fetcher, data: OsmData, bbox, depth: int = 0) -> None:
     mid_lon = (left + right) / 2
     mid_lat = (bottom + top) / 2
     for quad in (
-        (left, bottom, mid_lon, mid_lat),
-        (mid_lon, bottom, right, mid_lat),
-        (left, mid_lat, mid_lon, top),
-        (mid_lon, mid_lat, right, top),
+        (left, bottom, mid_lon, mid_lat), (mid_lon, bottom, right, mid_lat),
+        (left, mid_lat, mid_lon, top), (mid_lon, mid_lat, right, top),
     ):
         fetch_area(fetcher, data, quad, depth + 1)
 
@@ -381,8 +362,7 @@ def classify(tags: dict) -> str | None:
     if tags.get("amenity") == "university" and "building" not in tags:
         return None  # the campus-wide polygon
     if tags.get("railway") in STATION_RAILWAY or tags.get("public_transport") in (
-        "station",
-        "platform",
+        "station", "platform",
     ):
         return "station"
     if tags.get("amenity") == "parking" or tags.get("building") == "parking":
@@ -460,8 +440,7 @@ def geometry(data: OsmData, kind: str, oid: int):
         rings = [to_local_ring(data, data.ways[oid])]
     else:
         outers = [
-            data.ways[ref]
-            for t, ref, role in data.relations[oid]
+            data.ways[ref] for t, ref, role in data.relations[oid]
             if t == "way" and role in ("outer", "") and ref in data.ways
         ]
         rings = [to_local_ring(data, r) for r in join_rings(outers)]
@@ -476,9 +455,7 @@ def geometry(data: OsmData, kind: str, oid: int):
 def collect(data: OsmData, tiles: list) -> list[dict]:
     candidates = []
     sources = (
-        ("node", data.node_tags),
-        ("way", data.way_tags),
-        ("relation", data.relation_tags),
+        ("node", data.node_tags), ("way", data.way_tags), ("relation", data.relation_tags),
     )
     for osm_type, table in sources:
         for oid, tags in table.items():
@@ -496,21 +473,19 @@ def collect(data: OsmData, tiles: list) -> list[dict]:
             if not covered(x, z, tiles):
                 continue
             lat, lon = from_local(x, z)
-            candidates.append(
-                {
-                    "name": place_name(osm_type, oid, tags),
-                    "kind": kind,
-                    "x": round(x, 2),
-                    "z": round(z, 2),
-                    "lat": round(lat, 7),
-                    "lon": round(lon, 7),
-                    "r": round(r, 1),
-                    "osm": f"{osm_type}/{oid}",
-                    **({"name_from": "university"} if f"{osm_type}/{oid}" in NAMES else {}),
-                    "tags": {k: tags[k] for k in KEEP_TAGS if k in tags}
-                    | OTHER_NAMES.get(f"{osm_type}/{oid}", {}),
-                }
-            )
+            candidates.append({
+                "name": place_name(osm_type, oid, tags),
+                "kind": kind,
+                "x": round(x, 2),
+                "z": round(z, 2),
+                "lat": round(lat, 7),
+                "lon": round(lon, 7),
+                "r": round(r, 1),
+                "osm": f"{osm_type}/{oid}",
+                **({"name_from": "university"} if f"{osm_type}/{oid}" in NAMES else {}),
+                "tags": {k: tags[k] for k in KEEP_TAGS if k in tags}
+                | OTHER_NAMES.get(f"{osm_type}/{oid}", {}),
+            })
     return dedupe(candidates)
 
 
@@ -541,9 +516,7 @@ def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument(
-        "--cache",
-        type=Path,
-        default=Path(tempfile.gettempdir()) / "places-osm-cache",
+        "--cache", type=Path, default=Path(tempfile.gettempdir()) / "places-osm-cache",
         help="directory for raw OSM API responses (keep it outside the repository)",
     )
     parser.add_argument("--offline", action="store_true", help="use cached responses only")
@@ -559,8 +532,7 @@ def main(argv: list[str] | None = None) -> int:
     data = OsmData()
     fetch_area(fetcher, data, bbox)
     wanted = [
-        rid
-        for rid, tags in data.relation_tags.items()
+        rid for rid, tags in data.relation_tags.items()
         if classify(tags) and tags.get("type") in ("multipolygon", "boundary")
     ]
     complete_relations(fetcher, data, wanted)

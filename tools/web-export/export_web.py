@@ -84,11 +84,7 @@ if os.environ.get("MERGE_WITH") and os.path.exists(CLIP):
         corners = [o.matrix_world @ Vector(c) for o in targets for c in o.bound_box]
         lo = [min(p.x for p in corners) - 3, min(p.y for p in corners) - 3]
         hi = [max(p.x for p in corners) + 3, max(p.y for p in corners) + 3]
-        want = [
-            n
-            for n, (x0, x1, y0, y1) in cj["ground"].items()
-            if x1 > lo[0] and x0 < hi[0] and y1 > lo[1] and y0 < hi[1]
-        ]
+        want = [n for n, (x0, x1, y0, y1) in cj["ground"].items() if x1 > lo[0] and x0 < hi[0] and y1 > lo[1] and y0 < hi[1]]
         with bpy.data.libraries.load(MAIN_FILE) as (a, b):
             have = set(a.objects)
             b.objects = [n for n in want if n in have]
@@ -128,21 +124,8 @@ if os.environ.get("MERGE_WITH") and os.path.exists(CLIP):
             bpy.data.objects.remove(g)
         bpy.data.collections.remove(tmp)
         # interior = covered with every cell within 2 m covered too
-        inner = {
-            c
-            for c in cov
-            if all((c[0] + di, c[1] + dj) in cov for di in range(-2, 3) for dj in range(-2, 3))
-        }
-        print(
-            "WEB main ground cells",
-            len(cov),
-            "interior",
-            len(inner),
-            "from",
-            len(want),
-            "objects",
-            flush=True,
-        )
+        inner = {c for c in cov if all((c[0] + di, c[1] + dj) in cov for di in range(-2, 3) for dj in range(-2, 3))}
+        print("WEB main ground cells", len(cov), "interior", len(inner), "from", len(want), "objects", flush=True)
         for o in targets:
             me = bpy.data.meshes.new_from_object(o.evaluated_get(dg))
             bm = bmesh.new()
@@ -158,7 +141,7 @@ if os.environ.get("MERGE_WITH") and os.path.exists(CLIP):
                 elif k in cov:
                     band.update(f.verts)
             bmesh.ops.delete(bm, geom=kill, context="FACES")
-            drop = imw.to_3x3() @ Vector((0, 0, -0.12))
+            drop = (imw.to_3x3() @ Vector((0, 0, -0.12)))
             for v in band:
                 if v.is_valid:
                     v.co += drop
@@ -166,17 +149,7 @@ if os.environ.get("MERGE_WITH") and os.path.exists(CLIP):
             bm.free()
             o.modifiers.clear()
             o.data = me
-            print(
-                "WEB trimmed",
-                o.name,
-                "faces removed",
-                len(kill),
-                "tucked verts",
-                len(band),
-                "left",
-                len(me.polygons),
-                flush=True,
-            )
+            print("WEB trimmed", o.name, "faces removed", len(kill), "tucked verts", len(band), "left", len(me.polygons), flush=True)
     elif targets:
         print("WEB WARNING: no MAIN_FILE; terrain not trimmed", flush=True)
 
@@ -427,38 +400,15 @@ def cutout_mask(sock, dep=0):
 # reads object or geometry data (Object Info, Generated or Object coordinates, attributes) keeps the rule above. The
 # bake covers the UV range the material's meshes use (uv_box), so a mask tiled past 0..1 keeps its period. A baked
 # cutout that is not foliage carries the extra `cutout`: the viewer keeps it solid.
-PROC_TEX = {
-    "TEX_NOISE",
-    "TEX_VORONOI",
-    "TEX_MUSGRAVE",
-    "TEX_WAVE",
-    "TEX_GRADIENT",
-    "TEX_MAGIC",
-    "TEX_WHITE_NOISE",
-    "TEX_BRICK",
-    "TEX_CHECKER",
-}
-UV_SAFE = PROC_TEX | {
-    "MATH",
-    "VECT_MATH",
-    "MAP_RANGE",
-    "CLAMP",
-    "SEPXYZ",
-    "COMBXYZ",
-    "MAPPING",
-    "VALTORGB",
-    "REROUTE",
-    "VALUE",
-    "RGBTOBW",
-    "INVERT",
-}
+PROC_TEX = {"TEX_NOISE", "TEX_VORONOI", "TEX_MUSGRAVE", "TEX_WAVE", "TEX_GRADIENT", "TEX_MAGIC", "TEX_WHITE_NOISE",
+            "TEX_BRICK", "TEX_CHECKER"}
+UV_SAFE = PROC_TEX | {"MATH", "VECT_MATH", "MAP_RANGE", "CLAMP", "SEPXYZ", "COMBXYZ", "MAPPING", "VALTORGB", "REROUTE",
+                      "VALUE", "RGBTOBW", "INVERT"}
 MASK_SIZE = 512
 MASK_MAX = 2048
 MASK_DENSITY = 128  # pixels per UV unit at the least: a range wider than MASK_MAX / MASK_DENSITY units is not baked
 FOLIAGE = r"leaf|needle|foliage|crown|canopy|hedge|shrub|grass"
-SOFT_SHARE = (
-    0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
-)
+SOFT_SHARE = 0.2  # a baked mask with more than this share of its pixels between 0.1 and 0.9 is soft: a decal
 
 
 def mask_socket(nt, bs):
@@ -483,11 +433,7 @@ def mask_socket(nt, bs):
     shown = mx.inputs[1] if clear(mx.inputs[2]) else mx.inputs[2]
     if not shown.is_linked:
         return None
-    return (
-        mx.inputs[0],
-        clear(mx.inputs[2]),
-        shown.links[0].from_node,
-    )  # factor 1 picks the second shader
+    return mx.inputs[0], clear(mx.inputs[2]), shown.links[0].from_node  # factor 1 picks the second shader
 
 
 def uv_only(sock, dep=0):
@@ -502,9 +448,7 @@ def uv_only(sock, dep=0):
         return True
     if n.type == "TEX_COORD":
         return link.from_socket.name == "UV"
-    if n.type not in UV_SAFE or (
-        n.type in PROC_TEX and not n.inputs["Vector"].is_linked
-    ):  # unlinked: Generated
+    if n.type not in UV_SAFE or (n.type in PROC_TEX and not n.inputs["Vector"].is_linked):  # unlinked: Generated
         return False
     return all(uv_only(i, dep + 1) for i in n.inputs if i.enabled)
 
@@ -549,9 +493,7 @@ def bake_mask(m, sock, invert, box):
     me.from_pydata([(u0, v0, 0), (u1, v0, 0), (u1, v1, 0), (u0, v1, 0)], [], [(0, 1, 2, 3)])
     # the layers the shader reads carry the real UVs (the plane's positions; the first is the render layer, which
     # Texture Coordinate UV reads); Cycles writes the bake through the active layer, which maps the box onto 0..1
-    for name in sorted(
-        {n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}
-    ):
+    for name in sorted({n.uv_map for n in m.node_tree.nodes if n.type == "UVMAP" and n.uv_map} or {"UVMap"}):
         uv = me.uv_layers.new(name=name)
         for i, loop in enumerate(me.loops):
             uv.data[i].uv = me.vertices[loop.vertex_index].co.xy
@@ -601,9 +543,7 @@ def bake_mask(m, sock, invert, box):
     try:
         # the bake takes the context's selected objects: name the plane alone, so no tile object (selected or hidden,
         # with or without UVs) ever joins it
-        with bpy.context.temp_override(
-            selected_objects=[ob], selected_editable_objects=[ob], active_object=ob, object=ob
-        ):
+        with bpy.context.temp_override(selected_objects=[ob], selected_editable_objects=[ob], active_object=ob, object=ob):
             bpy.ops.object.bake(type="EMIT", margin=0, use_clear=True)
     except RuntimeError as exc:
         failed = exc
@@ -612,13 +552,9 @@ def bake_mask(m, sock, invert, box):
         bpy.data.objects.remove(ob)
         bpy.data.meshes.remove(me)
         bpy.data.materials.remove(tmp)
-    if (
-        failed is not None
-    ):  # a bake never stops a tile's export: the material keeps the rule for masks not baked
+    if failed is not None:  # a bake never stops a tile's export: the material keeps the rule for masks not baked
         bpy.data.images.remove(img)
-        stats["bake_failed"] += (
-            1  # counted in the WEB materials line, which build_web.sh's log keeps
-        )
+        stats["bake_failed"] += 1  # counted in the WEB materials line, which build_web.sh's log keeps
         print("WEB bake failed", m.name, str(failed).splitlines()[0][:200], flush=True)
         return None
     img.pack()
@@ -650,21 +586,9 @@ PAINT = set()
 # Materials of the scripted southwest build are named SW_<kind word>_<name> (blender/scripted/kit.py): the
 # kind word decides the category, whatever else the name contains.
 SW_CAT = {
-    "asphalt": "asphalt",
-    "concrete": "concrete",
-    "brick": "brick",
-    "turf": "turf",
-    "lawn": "grass",
-    "mulch": "mulch",
-    "gravel": "gravel",
-    "metal": "metal",
-    "wood": "wood",
-    "stone": "stone",
-    "stucco": "plaster",
-    "glass": "glass",
-    "water": "water",
-    "rooftile": "rooftile",
-    "pavers": "pavers",
+    "asphalt": "asphalt", "concrete": "concrete", "brick": "brick", "turf": "turf", "lawn": "grass", "mulch": "mulch",
+    "gravel": "gravel", "metal": "metal", "wood": "wood", "stone": "stone", "stucco": "plaster", "glass": "glass",
+    "water": "water", "rooftile": "rooftile", "pavers": "pavers",
 }
 
 
@@ -708,18 +632,12 @@ def category(m, glass, leaf):
 # material has in the published tiles, exported from the original file. sock_col is affine in a stand-in's value
 # (mixes are lerps, the other nodes pass their colour on), so two evaluations give the stand-in value that exports
 # that colour. A file that still has its images has no stand-ins: nothing changes.
-PUBLISHED = (
-    json.load(open(W + "published_colours.json"))
-    if os.path.exists(W + "published_colours.json")
-    else {}
-)
+PUBLISHED = json.load(open(W + "published_colours.json")) if os.path.exists(W + "published_colours.json") else {}
 
 
 def standins(nt):
     gone = [n.location for n in nt.nodes if n.type == "TEX_IMAGE" and n.image is None]
-    return [
-        n for n in nt.nodes if n.type == "RGB" and any((n.location - g).length < 1e-3 for g in gone)
-    ]
+    return [n for n in nt.nodes if n.type == "RGB" and any((n.location - g).length < 1e-3 for g in gone)]
 
 
 def restore_standins(m, base):
@@ -741,22 +659,10 @@ def restore_standins(m, base):
     if all(abs(x) < 1e-4 for x in k):  # the stand-in does not reach the exported colour
         at(old)
         return None
-    v = [
-        max(0.0, min(1.0, (want[i] - c0[i]) / k[i])) if abs(k[i]) > 1e-4 else old[i]
-        for i in range(3)
-    ]
+    v = [max(0.0, min(1.0, (want[i] - c0[i]) / k[i])) if abs(k[i]) > 1e-4 else old[i] for i in range(3)]
     got = at(v)
-    print(
-        "WEB stand-in",
-        m.name,
-        "->",
-        [round(x, 3) for x in v],
-        "exports",
-        [round(x, 3) for x in got[:3]],
-        "published",
-        want[:3],
-        flush=True,
-    )
+    print("WEB stand-in", m.name, "->", [round(x, 3) for x in v], "exports", [round(x, 3) for x in got[:3]],
+          "published", want[:3], flush=True)
     # a stand-in value in 0..1 cannot always reach the published colour: a chain that multiplies the stand-in by
     # something darker needs a value over 1 (WS68's north lawn needed about 90, #278). Then the published colour is
     # the material's colour, as a flat factor, so an export never darkens what is published.
@@ -798,14 +704,10 @@ def flatten(m):
                 ms = None  # UVs in metres along a long wall: its drips would be under a pixel; the rule above applies
                 abox, auv = (0.0, 0.0, 1.0, 1.0), ""
                 print("WEB not baked (UV range too wide)", m.name, flush=True)
-        if (
-            ms and ms[2] is not None
-        ):  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
+        if ms and ms[2] is not None:  # a Mix Shader mask: the colour is the visible shader's, never the Transparent's
             bs = bsdf_from(ms[2])
         if bs is not None:
-            pinned = restore_standins(
-                m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0]
-            )
+            pinned = restore_standins(m, bs.inputs["Base Color"] if bs.type == "BSDF_PRINCIPLED" else bs.inputs[0])
             if bs.type == "BSDF_PRINCIPLED":
                 col = sock_col(bs.inputs["Base Color"])
                 img = uv_image(bs.inputs["Base Color"])
@@ -834,9 +736,7 @@ def flatten(m):
             aimg, soft = done_bake
             baked = "decal" if soft > SOFT_SHARE else "cutout"
             if baked == "cutout" and not re.search(FOLIAGE, m.name, re.I):
-                m["cutout"] = (
-                    1  # a solid part with holes (a screen, a grille): the viewer keeps it solid, not a leaf card
-                )
+                m["cutout"] = 1  # a solid part with holes (a screen, a grille): the viewer keeps it solid, not a leaf card
             decal = False
             stats["baked"] += 1
             print("WEB baked", baked, m.name, round(soft, 3), flush=True)
@@ -889,9 +789,7 @@ def flatten(m):
         metal = 0.0
         stats["glass"] += 1
     if leaf and m.node_tree:
-        RAMPS[m.name] = [
-            tuple(ramp_mean(x.color_ramp)[:3]) for x in m.node_tree.nodes if x.type == "VALTORGB"
-        ]
+        RAMPS[m.name] = [tuple(ramp_mean(x.color_ramp)[:3]) for x in m.node_tree.nodes if x.type == "VALTORGB"]
     m["cat"] = "decal" if (decal or baked == "decal") and not leaf else category(m, glass, leaf)
     nt = m.node_tree if m.use_nodes else None
     if nt is None:
@@ -925,9 +823,7 @@ def flatten(m):
         base = [sum(e[i] for e in rr) / len(rr) for i in range(3)] if rr else [0.18, 0.28, 0.10]
         tl = sum(img_avg(cimg)[:3]) / 3 if cimg else 1.0
         LEAFT[m.name] = [max(0.03, min(1.0, c / max(0.15, tl))) for c in base]
-        if sw_kind(
-            m
-        ):  # a scripted plant's colour is the plan's (its viewport colour), not a species' hue
+        if sw_kind(m):  # a scripted plant's colour is the plan's (its viewport colour), not a species' hue
             LEAFT[m.name] = [float(c) for c in m.diffuse_color[:3]]
         if cimg:
             tc = nt.nodes.new("ShaderNodeTexImage")
@@ -973,9 +869,7 @@ def flatten(m):
                 nt.links.new(src_uv, mp.inputs["Vector"])
                 src_uv = mp.outputs["Vector"]
             nt.links.new(src_uv, ta.inputs["Vector"])
-        if (
-            baked == "cutout"
-        ):  # the glTF exporter writes alphaMode MASK for an alpha that passes a Math Round
+        if baked == "cutout":  # the glTF exporter writes alphaMode MASK for an alpha that passes a Math Round
             rd = nt.nodes.new("ShaderNodeMath")
             rd.operation = "ROUND"
             nt.links.new(ta.outputs[0], rd.inputs[0])
@@ -1177,13 +1071,9 @@ print("WEB WROTE", OUT, os.path.getsize(OUT), flush=True)
 with open(OUT, "rb") as _fh:
     _head = _fh.read(20)
     _gj = json.loads(_fh.read(int.from_bytes(_head[12:16], "little")))
-_bare = [
-    mm.get("name", "?") for mm in _gj.get("materials", []) if "cat" not in mm.get("extras", {})
-]
+_bare = [mm.get("name", "?") for mm in _gj.get("materials", []) if "cat" not in mm.get("extras", {})]
 if _bare:
-    os.remove(
-        OUT
-    )  # never left for a resumed build (REUSE_RAW=1 takes any raw tile that exists) to publish
+    os.remove(OUT)  # never left for a resumed build (REUSE_RAW=1 takes any raw tile that exists) to publish
     raise SystemExit(f"WEB unflattened materials in {OUT} (removed): {_bare[:10]}")
 for l in open("/proc/self/status"):
     if l.startswith("VmHWM"):

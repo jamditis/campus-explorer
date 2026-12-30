@@ -18,25 +18,8 @@ import numpy as np
 
 SR = 48000
 HERE = os.path.dirname(os.path.abspath(__file__))
-SEMI = {
-    "C": 0,
-    "C#": 1,
-    "Db": 1,
-    "D": 2,
-    "D#": 3,
-    "Eb": 3,
-    "E": 4,
-    "F": 5,
-    "F#": 6,
-    "Gb": 6,
-    "G": 7,
-    "G#": 8,
-    "Ab": 8,
-    "A": 9,
-    "A#": 10,
-    "Bb": 10,
-    "B": 11,
-}
+SEMI = {"C": 0, "C#": 1, "Db": 1, "D": 2, "D#": 3, "Eb": 3, "E": 4, "F": 5, "F#": 6, "Gb": 6,
+        "G": 7, "G#": 8, "Ab": 8, "A": 9, "A#": 10, "Bb": 10, "B": 11}
 
 # string banks: folder, the soft and the loud take in the file name, octaves the names stand too low
 BANKS = {
@@ -116,30 +99,14 @@ def curve(points, bars):
 
 
 def load(path, rate=SR):
-    raw = subprocess.run(
-        [
-            "ffmpeg",
-            "-v",
-            "error",
-            "-nostdin",
-            "-i",
-            path,
-            "-f",
-            "f32le",
-            "-ac",
-            "2",
-            "-ar",
-            str(rate),
-            "-",
-        ],
-        capture_output=True,
-        check=True,
-    ).stdout
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-nostdin", "-i", path,
+                          "-f", "f32le", "-ac", "2", "-ar", str(rate), "-"],
+                         capture_output=True, check=True).stdout
     return np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 
 
 def level(x, win=960):
-    e = np.convolve((x**2).mean(1), np.ones(win) / win, "same")
+    e = np.convolve((x ** 2).mean(1), np.ones(win) / win, "same")
     return np.sqrt(np.maximum(e, 0))
 
 
@@ -166,7 +133,7 @@ def finer(x, up=4):
     h *= up / h.sum()
     spread = np.zeros((len(x) * up, x.shape[1]))
     spread[::up] = x
-    return np.stack([np.convolve(c, h)[half : half + len(c)] for c in spread.T], 1)
+    return np.stack([np.convolve(c, h)[half:half + len(c)] for c in spread.T], 1)
 
 
 def steady(x, f0, step=0.1, win=0.4):
@@ -177,22 +144,20 @@ def steady(x, f0, step=0.1, win=0.4):
     if len(x) < 2 * w:
         return x
     mono = x.mean(1)
-    cents = np.pad([off_pitch(mono[a : a + w], f0, (1, 2)) for a in at], 1, "edge")
+    cents = np.pad([off_pitch(mono[a:a + w], f0, (1, 2)) for a in at], 1, "edge")
     cents = np.median([cents[:-2], cents[1:-1], cents[2:]], axis=0)  # one bad reading is left out
     rate = 2 ** (-np.interp(np.arange(len(x)), at + w / 2, np.clip(cents, -50, 50)) / 1200)
     where = np.concatenate([[0], np.cumsum(rate)])
     where = where[where < len(x) - 1] * 4
     fine = finer(x)
-    return np.stack([np.interp(where, np.arange(len(fine)), fine[:, c]) for c in (0, 1)], 1).astype(
-        np.float32
-    )
+    return np.stack([np.interp(where, np.arange(len(fine)), fine[:, c]) for c in (0, 1)],
+                    1).astype(np.float32)
 
 
 def shift(x, semis):
     """Resample so the sound stands `semis` higher (exact band-limited resampling)."""
     from scipy.fft import next_fast_len
     from scipy.signal import resample
-
     if abs(semis) < 0.005:
         return x
     n = next_fast_len(len(x))
@@ -204,7 +169,6 @@ def shift(x, semis):
 
 def filt(x, kind, freq, order=2):
     from scipy.signal import butter, sosfilt
-
     sos = butter(order, np.array(freq) / (SR / 2), kind, output="sos")
     return sosfilt(sos, x, axis=0).astype(np.float32)
 
@@ -223,9 +187,8 @@ class Bank:
         self.short = name.endswith("_short")
         self.takes, self.cache = {}, {}
         for p in sorted(glob.glob(os.path.join(src, "vsco", folder, "*.wav"))):
-            m = re.search(
-                r"_([A-G]#?)(\d)_(v\d|p|f)(?:_(?:rr|RR)?(\d))?\.wav$", os.path.basename(p)
-            )
+            m = re.search(r"_([A-G]#?)(\d)_(v\d|p|f)(?:_(?:rr|RR)?(\d))?\.wav$",
+                          os.path.basename(p))
             if m and m[3] in (soft, loud):
                 key = (midi(f"{m[1]}{int(m[2]) + octave}"), m[3] == loud)
                 self.takes.setdefault(key, []).append(p)
@@ -239,13 +202,13 @@ class Bank:
         if (path, key) not in self.cache:
             x = load(path)
             f0 = 440 * 2 ** ((root - 69) / 12)
-            seg = x[int(0.04 * SR) : int(0.3 * SR)] if self.short else x[SR : 3 * SR]
+            seg = x[int(0.04 * SR):int(0.3 * SR)] if self.short else x[SR:3 * SR]
             cents = off_pitch(seg.mean(1), f0) if not self.short else 0.0
             x = shift(x, key - root - cents / 100)
             if not self.short:
                 x = steady(x[: 8 * SR], 440 * 2 ** ((key - 69) / 12))
             e = level(x)
-            ref = e.max() if self.short else np.median(e[SR : 3 * SR])
+            ref = e.max() if self.short else np.median(e[SR:3 * SR])
             half, full = (np.argmax(e > f * ref) / SR for f in (0.5, 0.9))
             x = x / ref
             if not self.short:  # even out the slow swells of the take, keep its attack and vibrato
@@ -261,7 +224,7 @@ def fades(n, rise, fall):
     g = np.ones(n, np.float32)
     rise, fall = min(rise, n), min(fall, n)
     g[:rise] *= np.sin((np.arange(rise) + 0.5) / rise * np.pi / 2)
-    g[n - fall :] *= np.cos((np.arange(fall) + 0.5) / fall * np.pi / 2)
+    g[n - fall:] *= np.cos((np.arange(fall) + 0.5) / fall * np.pi / 2)
     return g
 
 
@@ -269,7 +232,7 @@ def put(buf, at, x):
     """Add x to buf from sample `at`, cut to what fits."""
     a, b = max(at, 0), min(at + len(x), len(buf))
     if b > a:
-        buf[a:b] += x[a - at : b - at]
+        buf[a:b] += x[a - at:b - at]
 
 
 def pan(x, p, width=0.8):
@@ -294,7 +257,7 @@ def play_strings(cut, voice, spec, bank, n, rng, tempo):
         tied_out = i + 1 < len(line) and abs(line[i + 1][0] - t1) < 0.02
         lift = breath(cut, t1, tempo) if tied_out else 0.0
         jitter = 0.0 if abs(bar - round(bar)) < 1e-6 else rng.uniform(-0.007, 0.007)
-        for alt in (False,) if bank.short else (False, True):  # two desks, not one
+        for alt in ((False,) if bank.short else (False, True)):  # two desks, not one
             for loud in (False, True):
                 x, half, full = bank.take(keys[0], loud, i, alt)
                 late = 0.012 if alt else 0.0
@@ -313,7 +276,7 @@ def play_strings(cut, voice, spec, bank, n, rng, tempo):
                 ahead = spec.get("ahead", 0) / 1000  # high strings speak late, so they play early
                 start, end = t0 - lead + jitter + late - ahead, end - ahead
                 m = int((end - start) * SR)
-                y = x[int(a * SR) : int(a * SR) + m]
+                y = x[int(a * SR):int(a * SR) + m]
                 m = len(y)
                 y = y * fades(m, int(rise * SR), int(fall * SR))[:, None]
                 t = start + np.arange(m) / SR
@@ -336,9 +299,8 @@ class Piano:
             m = re.fullmatch(r"([A-G]#?\d)v(\d+)\.wav", os.path.basename(p))
             if m:
                 self.takes.setdefault(int(m[2]), {})[midi(m[1])] = p
-        self.noise = {
-            k: glob.glob(os.path.join(src, "salamander", "*", "*", f"pedal{k}1.wav")) for k in "DU"
-        }
+        self.noise = {k: glob.glob(os.path.join(src, "salamander", "*", "*", f"pedal{k}1.wav"))
+                      for k in "DU"}
         self.cache = {}
 
     def note(self, key, vel):
@@ -350,10 +312,8 @@ class Piano:
             first = np.argmax(np.abs(x).max(1) > 0.06 * np.abs(x).max())
             cents = 0.0
             if root < 45:  # the lowest strings are a little flat: bring their overtones in tune
-                cents = off_pitch(
-                    x[4800 : 2 * SR].mean(1), 440 * 2 ** ((root - 69) / 12), (2, 3, 4)
-                )
-            x = shift(x[max(0, first - 96) :], key - root - cents / 100)
+                cents = off_pitch(x[4800:2 * SR].mean(1), 440 * 2 ** ((root - 69) / 12), (2, 3, 4))
+            x = shift(x[max(0, first - 96):], key - root - cents / 100)
             self.cache[(key, layer)] = x / np.sqrt((x[: SR // 2] ** 2).mean())
         x = self.cache[(key, layer)]
         f0 = 440 * 2 ** ((key - 69) / 12)
@@ -392,7 +352,7 @@ def play_piano(cut, voices, src, n, rng, tempo):
     for bar in range(2, cut["bars"] + 1):  # the pedal's own felt and wood, barely there
         for k, at in (("U", -0.02), ("D", 0.16)):
             if piano.noise[k]:
-                x = load(piano.noise[k][0])[:SR]
+                x = load(piano.noise[k][0])[: SR]
                 x = x / max(np.abs(x).max(), 1e-6) * fades(len(x), 48, 4800)[:, None]
                 put(out, int((seconds(bar, 0, tempo) + at) * SR), x * 0.0022)
     return filt(out, "high", 28)
@@ -415,7 +375,8 @@ def play_drums(cut, src, n, tempo):
             x, g = one(os.path.join(old, "drums", "bass", f"bdrum_{take}.wav")), 0.9
         elif name == "timp":
             hit = f"Timpani1_Hit_v{1 if vel < 0.4 else 3}_rr1_Sum.wav"
-            x = one(os.path.join(perc, "Timpani", hit), midi(note) - t1_hz)
+            x = one(os.path.join(perc, "Timpani", hit),
+                    midi(note) - t1_hz)
             g = 0.34
         else:
             x = one(os.path.join(perc, f"cymbal-crash1_{'ff_rr2' if vel > 0.8 else 'mf_rr1'}.wav"))
@@ -438,17 +399,12 @@ def play_drums(cut, src, n, tempo):
             g = 0.2 * fades(len(x), min(SR, top - a), SR)
             put(out, int(at * SR) - (top - a), x * (g * amp)[:, None])
         else:  # a timpani roll that grows into the beat
-            x = one(
-                os.path.join(perc, "Timpani", "Rolls", "Timpani1_Roll_v3_rr1_Sum.wav"),
-                midi(note) - t1_hz,
-            )[SR:]
+            x = one(os.path.join(perc, "Timpani", "Rolls", "Timpani1_Roll_v3_rr1_Sum.wav"),
+                    midi(note) - t1_hz)[SR:]
             m = int((length + 0.12) * SR)
             rise = np.linspace(0, 1, m) ** 1.7
-            put(
-                out,
-                int((at - length) * SR),
-                x[:m] * (0.16 * amp * rise * fades(m, 4800, int(0.12 * SR)))[:, None],
-            )
+            put(out, int((at - length) * SR),
+                x[:m] * (0.16 * amp * rise * fades(m, 4800, int(0.12 * SR)))[:, None])
     return out
 
 
@@ -461,34 +417,23 @@ def hall(src, seat, stretch=2.3):
     `stretch` s with a gain that rises over time."""
     sides = []
     for place in ("A414", "A405"):  # left and right as the audience sees the stage
-        raw = subprocess.run(
-            [
-                "ffmpeg",
-                "-v",
-                "error",
-                "-i",
-                os.path.join(src, "hall", f"rir-{seat}-{place}.wav"),
-                "-f",
-                "f32le",
-                "-",
-            ],
-            capture_output=True,
-            check=True,
-        ).stdout
+        raw = subprocess.run(["ffmpeg", "-v", "error", "-i",
+                              os.path.join(src, "hall", f"rir-{seat}-{place}.wav"),
+                              "-f", "f32le", "-"],
+                             capture_output=True, check=True).stdout
         x = np.frombuffer(raw, np.float32).reshape(-1, 8).mean(1)
-        x = x[int(np.abs(x).argmax()) + int(0.004 * SR) :]
+        x = x[int(np.abs(x).argmax()) + int(0.004 * SR):]
         t = np.arange(len(x)) / SR
         x = x * 10 ** (3 * t * (1 / 1.45 - 1 / stretch)) * np.minimum(t / 0.004, 1)
         x = x * np.clip((t[-1] - t) / 0.5, 0, 1)
         sides.append(x)
     n = min(map(len, sides))
-    y = np.stack([s[:n] / np.sqrt((s**2).sum()) for s in sides], 1)
+    y = np.stack([s[:n] / np.sqrt((s ** 2).sum()) for s in sides], 1)
     return filt(y, "high", 110)
 
 
 def in_hall(x, ir, db):
     from scipy.signal import fftconvolve
-
     lead = int(0.012 * SR)
     wet = np.stack([fftconvolve(0.75 * x[:, c] + 0.25 * x[:, 1 - c], ir[:, c]) for c in (0, 1)], 1)
     out = x.copy()
@@ -522,8 +467,5 @@ def render(cut_name, src, tail=0.0, sheet=None, only=None):
     drums = play_drums(cut, src, n, tempo)
     strings = sum(in_hall(x, hall(src, s), WET[s]) for s, x in seats.items())
     ir = hall(src, "S0")
-    return {
-        "piano": in_hall(piano, ir, WET["S0p"]),
-        "strings": strings,
-        "drums": in_hall(drums, ir, WET["S0d"]),
-    }
+    return {"piano": in_hall(piano, ir, WET["S0p"]), "strings": strings,
+            "drums": in_hall(drums, ir, WET["S0d"])}

@@ -521,5 +521,17 @@
     "deep": 1.2
    }
   ]
+ },
+ "1285862683": {
+  "front": "e",
+  "wall": [
+   "brick",
+   "#94543f"
+  ],
+  "unverified": true,
+  "trim": "#ebe8df",
+  "door": "#2f4236",
+  "roof": "#63676a",
+  "year": 1946
  }
 }

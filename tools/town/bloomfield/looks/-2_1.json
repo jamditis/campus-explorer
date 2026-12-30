@@ -1,17 +1,18 @@
 {
  "s-187_167": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "door",
+   "chimneys",
+   "dormers",
+   "windows",
+   "porches"
+  ],
   "front": "e",
   "wall": [
    "siding",
-   "#d8d0bd"
+   "#d6cbb2"
   ],
-  "walls": {
-   "front.1": [
-    "brick",
-    "#a37158"
-   ]
-  },
   "trim": "#efece3",
   "door": "#f0eee6",
   "parts": [
@@ -49,52 +50,62 @@
    "front": {
     "1": [
      [
-      0.17,
+      0.2,
       "pair"
      ],
      [
-      0.44,
-      "door",
-      {
-       "light": 0.3
-      }
-     ],
-     [
-      0.56,
-      "door",
-      {
-       "light": 0.3
-      }
-     ],
-     [
-      0.84,
+      0.8,
       "pair"
      ]
     ],
     "2": [
      [
-      0.17,
-      "pair"
+      0.2,
+      "sash"
      ],
      [
       0.5,
       "sash"
      ],
      [
-      0.84,
-      "pair"
+      0.8,
+      "sash"
      ]
     ],
     "attic": [
      [
       0.4,
-      "vent"
+      "arch",
+      {
+       "w": 1.3,
+       "h": 0.75
+      }
      ]
     ]
    },
    "right": {
-    "1": 4,
-    "2": 5
+    "1": [
+     [
+      0.12,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.4,
+      "sash"
+     ],
+     [
+      0.65,
+      "sash"
+     ],
+     [
+      0.88,
+      "sash"
+     ]
+    ],
+    "2": 4
    },
    "left": {
     "1": 4,
@@ -103,35 +114,34 @@
   },
   "porches": [
    {
-    "kind": "open",
-    "at": 0.5,
-    "wide": 3.2,
-    "deep": 1.5,
-    "roof": "gable",
-    "posts": "square",
-    "rail": false
+    "kind": "stoop",
+    "side": "right",
+    "at": 0.12,
+    "wide": 1.8,
+    "deep": 1.4
    }
+  ],
+  "src": [
+   "seen in the street, view of May 2018"
   ]
  },
  "s-188_181": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "returns",
+   "panes",
+   "chimneys",
+   "dormers",
+   "dormer",
+   "porches"
+  ],
   "front": "e",
   "wall": [
-   "siding",
-   "#cfcdbf"
+   "shingles",
+   "#8f9b87"
   ],
-  "walls": {
-   "2+": [
-    "shingles",
-    "#b7ae97"
-   ],
-   "gable": [
-    "shingles",
-    "#b7ae97"
-   ]
-  },
-  "trim": "#efebdf",
-  "door": "#4a2c24",
+  "trim": "#f2f1ec",
+  "door": "#6b3329",
   "returns": true,
   "panes": [
    3,
@@ -145,7 +155,7 @@
     16,
     0,
     8.5,
-    "ridge_x",
+    "gambrel_x",
     6.8,
     0.94
    ],
@@ -189,35 +199,35 @@
    "front": {
     "1": [
      [
-      0.16,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.3,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.7,
+      0.28,
       "pair"
+     ],
+     [
+      0.68,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.84,
+      "door",
+      {
+       "light": 0.5
+      }
      ]
     ],
     "2": [
      [
-      0.23,
+      0.28,
+      "pair"
+     ],
+     [
+      0.76,
       "door",
       {
        "light": 0.5
       }
-     ],
-     [
-      0.7,
-      "pair"
      ]
     ],
     "attic": [
@@ -242,10 +252,12 @@
     "at": 0.5,
     "wide": 7.8,
     "deep": 2.4,
-    "posts": "square",
-    "roof": "hip",
-    "rail": "wall"
+    "posts": "round",
+    "roof": "hip"
    }
+  ],
+  "src": [
+   "seen in the street, view of May 2018"
   ]
  },
  "s-179_201": {
@@ -2089,11 +2101,23 @@
   ]
  },
  "1202455745": {
-  "unverified": true,
-  "front": "s",
+  "unverified": [
+   "walls",
+   "frame",
+   "base",
+   "heads",
+   "panes",
+   "parapet",
+   "bands",
+   "roof",
+   "cornices",
+   "parapets",
+   "pilasters"
+  ],
+  "front": 196,
   "wall": [
    "brick",
-   "#ad8f68"
+   "#9d8161"
   ],
   "walls": {
    "left": [
@@ -2109,7 +2133,7 @@
     "#a37458"
    ]
   },
-  "trim": "#d2c9b4",
+  "trim": "#e4dfd0",
   "frame": "#e8e6df",
   "floors": 4,
   "levels": [
@@ -2135,19 +2159,19 @@
     "1": [
      [
       0.13,
-      "triple"
+      "pair"
      ],
      [
-      0.34,
-      "sash"
+      0.33,
+      "pair"
      ],
      [
-      0.66,
-      "sash"
+      0.67,
+      "pair"
      ],
      [
       0.87,
-      "triple"
+      "pair"
      ],
      [
       0.5,
@@ -2163,22 +2187,22 @@
     "+": [
      [
       0.13,
-      "triple"
+      "pair"
      ],
      [
-      0.34,
-      "sash"
-     ],
-     [
-      0.66,
-      "sash"
-     ],
-     [
-      0.87,
-      "triple"
+      0.33,
+      "pair"
      ],
      [
       0.5,
+      "sash"
+     ],
+     [
+      0.67,
+      "pair"
+     ],
+     [
+      0.87,
       "pair"
      ]
     ]
@@ -2254,6 +2278,9 @@
      "#d2c9b4"
     ]
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "1202455751": {

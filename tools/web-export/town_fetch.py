@@ -41,10 +41,7 @@ def box():
     """The square's west, south, east and north end in degrees."""
     to = Transformer.from_crs(6527, 4326, always_xy=True).transform
     v = np.linspace(-HALF, HALF, 40)
-    x, y = (
-        np.concatenate([v, v, v * 0 - HALF, v * 0 + HALF]),
-        np.concatenate([v * 0 - HALF, v * 0 + HALF, v, v]),
-    )
+    x, y = np.concatenate([v, v, v * 0 - HALF, v * 0 + HALF]), np.concatenate([v * 0 - HALF, v * 0 + HALF, v, v])
     lon, lat = to(E0 + x / FT, N0 + y / FT)
     return lon.min(), lat.min(), lon.max(), lat.max()
 

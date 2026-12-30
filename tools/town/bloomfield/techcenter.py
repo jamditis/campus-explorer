@@ -6,6 +6,7 @@ UNVERIFIED: the windows of the west side, and what stands under the porch behind
 
 import math
 
+import garden
 import letters
 from facade import Wall
 from forms import ring, skin, turned
@@ -243,9 +244,12 @@ def links(t):
     t.box(7.05, 8.4, 33.0, 38.4, STREET - 0.4, 40.95, BRICK)
     t.box(-0.5, 8.5, 38.4, 40.4, 40.95, 41.1, CONCRETE)
     t.box(7.05, 8.5, 33.0, 38.4, 40.95, 41.1, CONCRETE)
-    sign = t.wall((8.2, 40.2), (1.2, 40.2), {"steel": STEEL, "white": ("metal", "sign", "#c9ccd0")})
-    sign.slab(0, 7.0, 41.1, 41.55, 0.08, "white", back=0.0)
-    letters.write(sign, "CENTER FOR TECHNOLOGY + CREATIVITY", 0.24, 3.5, 41.2, "steel", 0.1)
+    sign = t.wall(
+        (8.3, 40.2), (-0.3, 40.2), {"steel": STEEL, "white": ("metal", "sign", "#c9ccd0")}
+    )
+    sign.slab(0, 8.6, 41.16, 41.62, 0.08, "white", back=0.0)
+    letters.write(sign, "CENTER FOR TECHNOLOGY + CREATIVITY", 0.3, 4.3, 41.25, "steel", 0.12,
+                  0.76)  # fmt: skip
     # east link: pale below, dark above
     w = t.wall((29.3, 32.3), (19.6, 32.3), dark | {"wall": CREAM, "frame": GREEN})
     w.row(STREET - 0.4, 44.2, [(s, s + 1.7, 41.0, 43.7) for s in (0.8, 3.2, 5.6, 7.6)], 2, 0.12,
@@ -324,6 +328,9 @@ def porch(t):
     screen(t, 18.8, 20.1, FLOOR, 43.3, 1)
     name = t.wall((3.0, -1.7), (19.0, -1.7), {"white": ("", "letters_white", "#f2f1ec")})
     letters.write(name, "CENTER FOR TECHNOLOGY + CREATIVITY", 0.38, 8.4, 43.78, "white", 0.06)
+    for tri in letters.word("CENTER FOR TECHNOLOGY + CREATIVITY", 0.38)[0]:  # their backs
+        back = [name.at(8.4 + x, 43.78 + y, 0.0598) for x, y in tri]
+        t.m.poly(back[::-1], name.mats["white"])
     disc = name.at(14.9, 45.0, 0.0)
     circle = [(math.cos(k * math.pi / 12), math.sin(k * math.pi / 12)) for k in range(24)]
     t.m.poly([name.at(14.9 + 0.55 * x, disc[2] + 0.55 * z, 0.05) for x, z in circle],
@@ -371,7 +378,38 @@ def plaza():
     return unary_union([Polygon([at(a, c), at(b, c), at(b, d), at(a, d)]) for a, b, c, d in parts])
 
 
-def build(m, _p):
+def planting(m, ground):
+    """The beds on the photographs: tall grass and shrubs before the wall with the name, a row of
+    round shrubs along the porch, small plants beside its steps, pots under its roof."""
+    z = ground
+    blade, plume = (("leaf", f"flower_{c}", f"#{c}") for c in ("7f9a4a", "d6cba6"))
+    for area in ((-0.6, 8.3, 40.42, 42.4), (-1.6, 13.6, -3.3, -1.55), (18.9, 22.6, -3.6, -1.55)):
+        a, b, c, d = area
+        garden.bed(m, [at(a, c), at(b, c), at(b, d), at(a, d)], z)
+    for e, n in ((7.4, 41.2), (6.5, 41.6), (5.7, 41.1)):
+        garden.grass(m, at(e, n), z(*at(e, n)), 0.75, 1.15, blade, plume)
+    for k in range(5):
+        p = at(4.6 - 1.05 * k, 41.0)
+        garden.bush(m, p, z(*p) - 0.05, 0.52, 0.8)
+    for k in range(7):
+        p = at(4.9 - 0.8 * k, 41.95)
+        garden.bush(m, p, z(*p) - 0.05, 0.38, 0.45)
+    for k in range(8):
+        p = at(12.8 - 1.35 * k, -2.35)
+        garden.bush(m, p, z(*p) - 0.05, 0.42, 0.75)
+    for e in (1.0, 0.0, -0.9):
+        garden.grass(m, at(e, -2.5), z(*at(e, -2.5)), 0.6, 0.9, blade, plume)
+    for k in range(6):
+        p = at(19.5 + 0.55 * k, -2.2 - 0.75 * (k % 2))
+        garden.bush(m, p, z(*p) - 0.05, 0.26, 0.35)
+    for k in range(6):
+        c = at(4.4 + 0.55 * k, -0.7)
+        turned(m, c, [(0.14, FLOOR), (0.2, FLOOR + 0.4), (0.0, FLOOR + 0.4)], DARK, 8)
+
+
+def build(m, p):
     t = Site(m)
     for part in (wing, turret, mansion, links, porch):
         part(t)
+    if p:
+        planting(m, p.z)

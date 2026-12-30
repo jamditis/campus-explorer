@@ -15,7 +15,8 @@ The maintainer wants the town tile by tile and building by building as like the 
 of 29 December brought it there in "trains": source branches of several workers merged on one branch, the tiles built once,
 one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761),
-[#762](https://github.com/jamditis/campus-explorer/pull/762) and what follows them). Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
+[#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763)
+and train 6, the last of that night). Only the one who runs the train commits `models/bloomfield/` and `viewer/bloomfield.json`: they collide
 in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -43,9 +44,9 @@ both sides), build and pack once, run all tests, take the same views before and 
      Clee Hall and Schweitzer Hall (`halls.py`: the courts from the university's photographs, the street sides guesses),
      the Center for Student Success at Schweitzer's west end with its way through (`successcenter.py`),
      225 Liberty Hall (`hall225.py`: its east side and its front to Liberty Street from photographs, the others guesses),
-     Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall, the library
-     (`collegehall.py`, `library.py`) and the gymnasium (`gymnasium.py`): their street sides as seen by eye in street-level
-     imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
+     Talbott Hall (`talbott.py`: its front from a photograph, the other sides guesses), College Hall and the library
+     (`collegehall.py`, `library.py`: their fronts from photographs, the other sides guesses) and the gymnasium (`gymnasium.py`:
+     its street side as seen by eye in street-level imagery). Sizes are from the scan. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`hand/franklin41.py`:
      both streets from the architect's elevations and photographs, walls and roofs from the scan), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell and its quad porch (`seibertquad.py`), Knox Hall,
@@ -61,16 +62,21 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
-   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 12 buildings without a look have the
+   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 4 buildings without a look have the
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
-   - Then the ground round them: walks, steps, hedges.
+   - Next on the campus, in this order: the gymnasium, once a
+     photograph turns up (none is public); joints in the walks and the green picnic tables of the quad; thin dark slivers at
+     lawn corners near Franklin Street; dark red shrubs with leaves (`viewer/shrubs.js` paints every
+     leafy shrub green, so the barberries are smooth now); the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
+     (786603386) and the student affairs house (786603388), which no photograph shows for certain. The college's bell stands
+     once, before Seibert Hall (`hand/seibert.py`).
    - The streets: lamps, benches, signs, cars, poles, bushes and fences stand by rule (`tools/town/props.py`,
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
-     The park at State Street and the tall sign at the six corners are drawn by hand (`streetpark.py`).
-     Open: the brick plaza with its curved wall at the six corners, hatched medians, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
+     The park at State Street, the tall sign and the curved wall at the six corners are drawn by hand (`streetpark.py`).
+     Open: the brick paving at the six corners, hatched medians and turn arrows of Bloomfield Avenue, the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 3. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
@@ -78,14 +84,16 @@ both sides), build and pack once, run all tests, take the same views before and 
    small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
    750) in pictures before the new file goes in.
 5. The rest of the town: a larger `box` in `place.json`, and more squares.
+6. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
+   profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 5). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 6). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|---|---|---|---|
-| **3** | 2/2 | 5/5 | 14/15 | 4/6 | 7/7 | 15/15 | 16/16 | 19/19 | 4/4 |
-| **2** | 6/6 | 7/7 | 5/8 | 53/54 | 19/19 | 19/19 | 23/23 | 36/36 | 5/6 |
+| **3** | 2/2 | 5/5 | 15/15 | 6/6 | 7/7 | 15/15 | 16/16 | 19/19 | 4/4 |
+| **2** | 6/6 | 7/7 | 8/8 | 54/54 | 19/19 | 19/19 | 23/23 | 36/36 | 6/6 |
 | **1** | 8/8 | 18/18 | 13/13 | 21/21 | 17/17 | 11/11 | 31/31 | 37/37 | 1/1 |
 | **0** | 14/14 | 27/27 | 17/17 | 17/17 | 37/38 | 8/11 | 28/28 | 46/46 | 4/4 |
 | **-1** | 13/13 | 36/36 | 34/34 | 25/25 | 10/10 | 10/10 | 21/21 | 25/25 | 4/4 |
@@ -93,9 +101,9 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 29/29 | 38/38 | 7/7 | 24/24 | 18/18 | 35/35 | 22/22 | 14/14 |
 | **-4** | 7/7 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
 
-Of 1,290 buildings 1,278 have a look or a module. The 1,200 looks in `looks/`: 695 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 502 in part, 3 not at all. A photograph or
-somebody who stood there backs only a small part of them; most others that are known in part rest on the nominations of 1977
+Of 1,290 buildings 1,286 have a look or a module. The 1,201 looks in `looks/`: 637 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 561 in part, 3 not at all. A photograph or
+somebody who stood there backs 202 of them; most others that are known in part rest on the nominations of 1977
 and 1978-80 and on the state's survey, which describe a house in words. So nobody has compared most houses with the real ones
 yet.
 
@@ -107,8 +115,20 @@ How to go on:
 2. The buildings that are UNVERIFIED throughout, the visitor's route first. What helps most is a photograph of the street or
    a sentence from somebody who stood there. Newer truth wins: seen today, then the photographs of 2018 and 2019, then the records.
 3. Known to be wrong or in doubt:
-   - 1238417708 (648 Bloomfield Avenue): a photograph shows two storeys of tan-brown brick, and the scan's 8.4 m agree; the
-     note from the street says three of red brick, as it stands now. One of the two means another building.
+   - s136_393 is the pink house (settled by eye). Its long front of one floor with a low flat roof is not drawn yet, nor the
+     three floors behind it (a flat block left, a gray roof with a wide dormer right). The low house in the outline of s93_377
+     is a guess.
+   - The `front` of a flat building that stands askew must be given in degrees (`"front": 193`): with a point of the compass
+     its windows slip along the wall and the last ones are lost. Nobody has looked for this in all squares.
+   - Seen by eye but not drawn: 1238417708, a stepped parapet with a round ornament; 1238417720, a broken pediment; 1531423298,
+     a round hood; s-96_258, timbers in the gable; s-50_461, a white chimney; s-148_199, a brown porch; s-188_181, porches with
+     round arches on paired columns; 786603415, striped awnings; s304_328, a pent roof between the floors; 1288467562, a porch
+     round the left corner; s-401_-141, a blue-gray right part; s-419_-248, a long white stair at the right; 1206976363, a dark
+     brick strip with a door; hedges at s290_327, 1288467563 and s420_415; evergreens at s251_330 and s456_399.
+   - 1288467569 has by eye four floors in two wings with a narrow court, a cornice with dentils and a small raised gable on each wing.
+   - 786603413: nobody has seen its street side; it is a guess.
+   - s-20_421 and s-19_438 may be exchanged; so may 1289132305 and 1289132307 (the rounded, closed porch).
+   - 1531423299: its corner bay has a brown-red roof of its own; the kit gives a house one roof colour.
    - 786603410: the photograph with the dark cornice may show the building beside it.
    - Buildings in done squares that still have no look are those where the plan's number is smaller than the second one in the table.
    - A large building beside s559_33 is not in the plan at all.
@@ -118,6 +138,14 @@ How to go on:
    - The large school at the west edge (-5_2) lies outside the plan but for its corner: the rest is a plain block of
      `far.json` without windows. Move the plan's edge, or draw it by hand.
    - A wide roof of kind `shed_*` on a building of one part leaves a slit at the top of its high wall.
+   - Shadows begin up to 0.8 m from the foot of what throws them, so hedges and cars seem to float on hilly streets. They
+     stand on the ground (measured in the tiles); the cause is `sun.shadow.bias` in `look.js` (0.0002 of a depth of 3,990 m).
+     It is Montclair's setting too: change it with pictures of both places.
+   - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
+     doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
+   - A hairline crack crosses Broad Street at x = 0, where two squares meet: each file rounds its points alone. The remedy in
+     work on `bloomprops/kit` is a strip under the edges of the ground (`build.ground`).
+   - 1316392820 and 1316392821 are twin blocks with equal colors. White panels lie on the roof of s285_525.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    neutral words (SHOES, GRILL), never the name of a shop or of a person.
 

@@ -4,8 +4,8 @@ the island of the Soldiers' and Sailors' Monument, and the monuments, stones and
 Every edge is read from the 2020 aerial (0.1 m) as straight runs and arcs; it takes the place of the
 survey's outlines there, which follow the picture's cells. The Soldiers' and Sailors' Monument
 (Sally James Farnham, 1912) is from a postcard, its scale from the width of its base in the aerial;
-the stones, the bell and the slab are from photographs on Wikimedia Commons. UNVERIFIED: where the
-stones of the memorial trees, the bell, the slab and the benches stand, and all their sizes.
+the stones and the slab are from photographs on Wikimedia Commons. UNVERIFIED: where the
+stones of the memorial trees, the slab and the benches stand, and all their sizes.
 """
 
 import math
@@ -72,9 +72,7 @@ GREENED = ("metal", "trim_6f8f7e", "#6f8f7e")
 SLAB = ("", "stone_33383a", "#33383a")
 PLATE = ("metal", "trim_4a3a28", "#4a3a28")
 PAINT = ("", "trim_f1eee6", "#f1eee6")
-RUBBLE = ("stone", "wall_stone_6d6158", "#6d6158")
 CAP = ("concrete", "trim_77736c", "#77736c")
-PAVER = ("brick", "wall_brick_84594b", "#84594b")
 ROCKS = ["#8b8478", "#8d6f68", "#9b978d", "#7b6a64", "#93897a"]
 
 
@@ -239,17 +237,18 @@ def plaque(m, p, at, face, wide, high, low, lean, mat, thick=0.03):
         m.poly([pt(a, b, -0.05), pt(c, d, -0.05), pt(c, d, thick), pt(a, b, thick)], mat)
 
 
-def flagpole(m, p):
-    """The white pole on the green with the stone of 11 September 2001 at its foot."""
-    x, y = POLE
+def flagpole(m, p, at=POLE, top=13.4, size=1.0):
+    """A white pole with the flag, `top` metres high; on the green also the stone of 11 September
+    2001 at its foot."""
+    x, y = at
     z = p.z(x, y)
-    turned(m, POLE, [(0.75, z - 0.1), (0.75, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
-                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + 13.4), (0.0, z + 13.4)],
+    turned(m, at, [(0.75, z - 0.1), (0.75, z + 0.1), (0.24, z + 0.12), (0.24, z + 0.5),
+                     (0.17, z + 0.54), (0.14, z + 6.0), (0.07, z + top), (0.0, z + top)],
            PAINT, 14)  # fmt: skip
-    turned(m, POLE, [(0.0, z + 13.4), (0.13, z + 13.55), (0.0, z + 13.7)],
+    turned(m, at, [(0.0, z + top), (0.13, z + top + 0.15), (0.0, z + top + 0.3)],
            ("metal", "trim_c79a3a", "#c79a3a"), 10)  # fmt: skip
     colours = (("", "flag_a8222e", "#a8222e"), PAINT)
-    way, tall, long = (0.82, 0.57), 1.8, 3.2
+    way, tall, long = (0.82, 0.57), 1.8 * size, 3.2 * size
     for i in range(13):
         for k in range(8):
             s0, s1 = long * k / 8, long * (k + 1) / 8
@@ -261,30 +260,13 @@ def flagpole(m, p):
             for s, h in ((s0, i + 1), (s1, i + 1), (s1, i), (s0, i)):
                 w, t = 0.16 * math.sin(s * 2.6) * min(1.0, s), s + 0.1
                 quad.append((x + way[0] * t - way[1] * w, y + way[1] * t + way[0] * w,
-                             z + 13.2 - tall * h / 13 - 0.12 * s))  # fmt: skip
+                             z + top - 0.2 - tall * h / 13 - 0.12 * s))  # fmt: skip
             m.poly(quad, mat)
             m.poly(quad[::-1], mat)
+    if at != POLE:
+        return
     c = (x - 0.75, y - 0.95)
     m.box(c, (0.79, -0.62), (0.52, 0.11), z - 0.1, z + 0.72, ("", "stone_a9a9a6", "#a9a9a6"))
-
-
-def bell(m, p, at, face):
-    """The bell of the German Presbyterian Church between two stone piers on a round brick step."""
-    f = (math.cos(face), math.sin(face))
-    u, z = (-f[1], f[0]), p.z(*at)
-    turned(m, at, [(1.5, z - 0.1), (1.5, z + 0.14), (1.22, z + 0.14), (1.22, z + 0.28)], PAVER, 28)
-    turned(m, at, [(1.22, z + 0.28), (0.0, z + 0.3)], CAP, 28)
-    for k in (-1, 1):
-        for d, half, top in ((1.02, 0.3, 1.75), (1.52, 0.3, 0.95)):
-            c = (at[0] + u[0] * k * d, at[1] + u[1] * k * d)
-            m.box(c, u, (half, 0.34), z - 0.2, z + top, RUBBLE)
-            m.box(c, u, (half + 0.05, 0.4), z + top, z + top + 0.09, CAP, True)
-        c = (at[0] + u[0] * k * 1.02 + f[0] * 0.34, at[1] + u[1] * k * 1.02 + f[1] * 0.34)
-        plaque(m, p, c, face, 0.44, 0.4, 1.2, 0.0, PLATE)
-    turned(m, at, [(0.6, z + 0.78), (0.58, z + 0.84), (0.47, z + 1.05), (0.4, z + 1.4),
-                   (0.36, z + 1.66), (0.2, z + 1.78), (0.0, z + 1.8)], GREENED, 20)  # fmt: skip
-    turned(m, at, [(0.0, z + 0.95), (0.6, z + 0.78)], PLATE, 20)
-    m.box(at, u, (0.75, 0.05), z + 1.8, z + 1.92, PLATE, True)
 
 
 def slab(m, p, at, face):
@@ -325,7 +307,6 @@ def build(m, p):
         brown = ("concrete", "rock_85796a", "#85796a")
         boulder(m, p, (23.4, -94.2), (1.9, 1.1, 1.45), 2.3, brown, 2)  # Joseph Bloomfield, 1928
         plaque(m, p, (22.87, -94.82), math.radians(-131), 0.95, 0.8, 0.28, 0.24, GREENED)
-        bell(m, p, (53.4, -141.5), math.pi)
         slab(m, p, (38.4, -128.6), math.radians(150))
         for i, s in enumerate(STONES):
             x, y = min(((t[0], t[1]) for t in p.d["trees"]), key=lambda t, s=s: math.dist(t, s))

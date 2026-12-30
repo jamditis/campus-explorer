@@ -151,7 +151,7 @@
   "walls": {
    "front": [
     "metal",
-    "#edece7"
+    "#e9e2cf"
    ]
   },
   "src": [
@@ -159,13 +159,19 @@
   ]
  },
  "786603401": {
-  "unverified": true,
+  "unverified": [
+   "trim",
+   "parapet",
+   "shops",
+   "cornices",
+   "windows"
+  ],
   "front": "w",
   "wall": [
    "stucco",
-   "#c4bdae"
+   "#e8e7e2"
   ],
-  "trim": "#e0dbd0",
+  "trim": "#dcdad3",
   "floors": 1,
   "parapet": 0.45,
   "shops": [
@@ -206,30 +212,25 @@
      "small"
     ]
    ]
-  }
+  },
+  "roof": "#c9c8c4",
+  "src": [
+   "seen in the street, October 2026"
+  ]
  },
  "786603400": {
   "unverified": [
-   "wall",
    "trim",
+   "parapet",
+   "cornices",
    "windows",
-   "cornices"
+   "pilasters"
   ],
   "front": "w",
   "wall": [
    "brick",
-   "#a9846a"
+   "#7c6250"
   ],
-  "walls": {
-   "front": [
-    "limestone",
-    "#77716a"
-   ],
-   "back": [
-    "limestone",
-    "#77716a"
-   ]
-  },
   "trim": "#b9b0a0",
   "floors": 1,
   "parapet": 0.7,
@@ -239,12 +240,12 @@
     "sill": 0.3,
     "frame": "#2a2c2e",
     "base": [
-     "limestone",
-     "#77716a"
+     "block",
+     "#e8e5dc"
     ],
     "wall": [
-     "limestone",
-     "#77716a"
+     "brick",
+     "#7c6250"
     ],
     "to": 0.3,
     "doors": [],
@@ -255,12 +256,12 @@
     "sill": 0.3,
     "frame": "#efede6",
     "base": [
-     "limestone",
-     "#77716a"
+     "block",
+     "#e8e5dc"
     ],
     "wall": [
-     "limestone",
-     "#77716a"
+     "brick",
+     "#7c6250"
     ],
     "from": 0.3,
     "to": 0.37,
@@ -275,12 +276,12 @@
     "sill": 0.3,
     "frame": "#2a2c2e",
     "base": [
-     "limestone",
-     "#77716a"
+     "block",
+     "#e8e5dc"
     ],
     "wall": [
-     "limestone",
-     "#77716a"
+     "brick",
+     "#7c6250"
     ],
     "from": 0.37,
     "to": 0.667,
@@ -292,12 +293,12 @@
     "sill": 0.3,
     "frame": "#2a2c2e",
     "base": [
-     "limestone",
-     "#77716a"
+     "block",
+     "#e8e5dc"
     ],
     "wall": [
-     "limestone",
-     "#77716a"
+     "brick",
+     "#7c6250"
     ],
     "side": "back",
     "from": 0.06,
@@ -374,6 +375,36 @@
   ],
   "src": [
    "seen in the street, October 2026"
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0
+     ],
+     [
+      0.36,
+      0
+     ],
+     [
+      0.36,
+      0.55
+     ],
+     [
+      0.64,
+      0.55
+     ],
+     [
+      0.64,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
   ]
  },
  "786603398": {
@@ -405,7 +436,11 @@
      "boards",
      "#42342b"
     ],
-    "frame": "#2b2826"
+    "frame": "#2b2826",
+    "sign": {
+     "color": "#a3302c",
+     "high": 0.6
+    }
    }
   ],
   "cornices": [
@@ -565,14 +600,14 @@
    "trim",
    "roof",
    "chimneys",
-   "door"
+   "porches"
   ],
   "front": "w",
   "wall": [
    "siding",
    "#ddd3ba"
   ],
-  "trim": "#e6dfcd",
+  "trim": "#efe6d2",
   "roof": "#57504b",
   "chimneys": [
    [
@@ -586,22 +621,22 @@
     "1": [],
     "2": [
      [
-      0.28,
-      "sash"
+      0.3,
+      "tall"
      ],
      [
-      0.72,
-      "sash"
+      0.7,
+      "tall"
      ]
     ],
     "attic": [
      [
       0.5,
-      "vent",
+      "triple",
       {
-       "h": 0.6,
-       "w": 0.42,
-       "sill": 1.6
+       "w": 1.8,
+       "h": 1.1,
+       "sill": 0.5
       }
      ]
     ]
@@ -645,7 +680,7 @@
   "walls": {
    "front": [
     "siding",
-    "#8c6a50"
+    "#c0905f"
    ]
   },
   "storeys": 2,

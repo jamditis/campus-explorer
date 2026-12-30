@@ -23,19 +23,7 @@ Pure: no bpy, so it is tested on its own (tests/py/test_doors_index.py).
 
 import math
 
-FIELDS = (
-    "id",
-    "building",
-    "kind",
-    "at",
-    "facing",
-    "width",
-    "height",
-    "level",
-    "step_free",
-    "leaves",
-    "entrance",
-)
+FIELDS = ("id", "building", "kind", "at", "facing", "width", "height", "level", "step_free", "leaves", "entrance")
 
 
 def _bearing(nx, ny):

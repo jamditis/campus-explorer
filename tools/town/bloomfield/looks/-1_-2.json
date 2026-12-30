@@ -1806,10 +1806,12 @@
  },
  "1206976363": {
   "unverified": [
-   "roof",
    "trim",
+   "roof",
+   "parapet",
+   "heads",
    "windows",
-   "heads"
+   "pilasters"
   ],
   "wall": [
    "brick",
@@ -1817,7 +1819,7 @@
   ],
   "trim": "#cfc8b6",
   "roof": "#40454c",
-  "floors": 3,
+  "floors": 2,
   "base_high": 4.1,
   "parapet": 0.6,
   "heads": "stone",
@@ -1865,8 +1867,7 @@
       0.87,
       "tall"
      ]
-    ],
-    "3": "3 sash"
+    ]
    },
    "left": [],
    "right": [],
@@ -1906,19 +1907,37 @@
      "#4a4e52"
     ]
    }
+  ],
+  "levels": [
+   0,
+   4.6
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.42
+    ],
+    "wide": 1.1,
+    "out": 0.05,
+    "from": 8.3,
+    "to": 9.1,
+    "wall": [
+     "limestone",
+     "#d8d2c2"
+    ]
+   }
   ]
  },
  "1238417690": {
   "unverified": [
-   "roof",
-   "shops",
    "trim",
-   "windows",
+   "roof",
+   "parapet",
    "cornices"
   ],
   "wall": [
-   "stucco",
-   "#ddd3b8"
+   "limestone",
+   "#c6c4bc"
   ],
   "trim": "#e5e0d2",
   "roof": "#8d8a84",
@@ -1927,30 +1946,15 @@
   "parapet": 0.5,
   "shops": [
    {
-    "to": 0.45,
-    "doors": [
-     0.7
-    ],
-    "head": 2.7,
-    "sign": {
-     "color": "#7c332d",
-     "high": 0.6
-    }
-   },
-   {
-    "from": 0.45,
     "to": 0.86,
     "doors": [
-     0.3
+     0.6
     ],
     "head": 2.7,
+    "frame": "#232426",
     "sign": {
-     "color": "#e0dccf",
+     "color": "#2a2b2d",
      "high": 0.6
-    },
-    "awning": {
-     "color": "#6b6f52",
-     "high": 0.7
     }
    },
    {
@@ -1992,6 +1996,20 @@
   ],
   "src": [
    "seen in the street, October 2026"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.0,
+     1.0
+    ],
+    "wide": 0.6,
+    "out": 0.07,
+    "wall": [
+     "limestone",
+     "#d6d3ca"
+    ]
+   }
   ]
  },
  "1238417691": {
@@ -2146,15 +2164,16 @@
  },
  "1238417693": {
   "unverified": [
-   "roof",
    "trim",
-   "shops",
+   "roof",
+   "parapet",
+   "heads",
    "windows",
-   "heads"
+   "cornices"
   ],
   "wall": [
    "brick",
-   "#b8966c"
+   "#a18565"
   ],
   "trim": "#d4ccba",
   "roof": "#d7d7d7",
@@ -2164,7 +2183,7 @@
   "heads": "hood",
   "shops": [
    {
-    "to": 0.8,
+    "to": 0.88,
     "doors": [
      0.35
     ],
@@ -2172,8 +2191,12 @@
     "transom": 0.5,
     "head": 2.7,
     "sign": {
-     "color": "#5b2c3d",
-     "high": 0.45
+     "color": "#e3dac4",
+     "high": 0.5
+    },
+    "awning": {
+     "kind": "slope",
+     "color": "#1f2021"
     }
    },
    {
@@ -2187,8 +2210,38 @@
   ],
   "windows": {
    "front": {
-    "2": "3 tall",
-    "3": "3 tall"
+    "2": [
+     [
+      0.3,
+      "triple",
+      {
+       "w": 2.8
+      }
+     ],
+     [
+      0.75,
+      "pair",
+      {
+       "w": 2.0
+      }
+     ]
+    ],
+    "3": [
+     [
+      0.3,
+      "triple",
+      {
+       "w": 2.3
+      }
+     ],
+     [
+      0.75,
+      "pair",
+      {
+       "w": 1.5
+      }
+     ]
+    ]
    },
    "left": [],
    "right": {
@@ -2223,21 +2276,29 @@
     "kind": "plain",
     "high": 1.0,
     "deep": 0.45,
-    "color": "#c2aa84",
+    "color": "#3a332c",
     "z": 10.72
    }
   ],
   "src": [
    "seen in the street, October 2026"
-  ]
+  ],
+  "door": "#ece9e0"
  },
  "1238417694": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "roof",
+   "parapet",
+   "windows",
+   "cornices"
+  ],
   "wall": [
    "brick",
    "#c2b192"
   ],
-  "trim": "#ddd7c8",
+  "trim": "#e9e7e0",
   "roof": "#d7d7d7",
   "floors": 1,
   "parapet": 0.8,
@@ -2246,18 +2307,12 @@
     "doors": [
      0.5
     ],
-    "recess": 0.8,
+    "recess": 0.5,
     "head": 2.7,
-    "transom": 0.4,
+    "sill": 0.6,
     "sign": {
-     "color": "#3f5a4a",
-     "high": 0.65
-    },
-    "awning": {
-     "color": "#3f5a4a",
-     "kind": "box",
-     "high": 0.6,
-     "deep": 0.8
+     "color": "#eceae4",
+     "high": 0.7
     }
    }
   ],
@@ -2277,11 +2332,12 @@
   },
   "cornices": [
    {
-    "kind": "tile",
-    "high": 0.5,
-    "deep": 0.4,
-    "color": "#7a4f40"
+    "kind": "cap",
+    "color": "#e9e7e0"
    }
+  ],
+  "src": [
+   "seen in the street, October 2026"
   ]
  },
  "1238417695": {
@@ -2325,7 +2381,7 @@
      "#e2dfd6"
     ],
     "sign": {
-     "color": "#1e2022",
+     "color": "#b25a70",
      "high": 0.85,
      "from": 0.2,
      "to": 0.8,

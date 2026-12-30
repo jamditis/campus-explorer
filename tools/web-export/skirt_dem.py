@@ -43,31 +43,14 @@ X0, Y0, X1, Y1, CELL = -700, -700, 700, 1700, 1.0
 BLOCK = 200  # metres per cached LiDAR block
 ROAD_W = 3.35  # metres per lane
 DEFW = {
-    "motorway": 14,
-    "trunk": 14,
-    "primary": 12,
-    "secondary": 10,
-    "tertiary": 9,
-    "unclassified": 7,
-    "residential": 8,
-    "service": 5.5,
-    "living_street": 6,
-    "motorway_link": 6,
-    "trunk_link": 6,
-    "primary_link": 6,
-    "secondary_link": 6,
-    "tertiary_link": 6,
+    "motorway": 14, "trunk": 14, "primary": 12, "secondary": 10, "tertiary": 9, "unclassified": 7,
+    "residential": 8, "service": 5.5, "living_street": 6, "motorway_link": 6, "trunk_link": 6,
+    "primary_link": 6, "secondary_link": 6, "tertiary_link": 6,
 }  # carriageway width without a lanes tag (UNVERIFIED defaults, metres)
 SVCW = {"parking_aisle": 7, "driveway": 4}
 PATHS = {"footway", "pedestrian", "path", "cycleway", "bridleway"}
 PATH_W = 1.8  # metres (UNVERIFIED default)
-FILL_SIGMAS = (
-    2,
-    4,
-    8,
-    16,
-    32,
-)  # cells: gaps filled from ever wider smoothing of the ground round them
+FILL_SIGMAS = (2, 4, 8, 16, 32)  # cells: gaps filled from ever wider smoothing of the ground round them
 
 
 def block(data, bx, by):
@@ -141,11 +124,7 @@ def roads(data):
         h = t.get("highway")
         if e["type"] != "way" or (h not in DEFW and h not in PATHS) or t.get("area") == "yes":
             continue
-        if (
-            t.get("bridge", "no") != "no"
-            or t.get("tunnel", "no") != "no"
-            or t.get("layer", "0") != "0"
-        ):
+        if t.get("bridge", "no") != "no" or t.get("tunnel", "no") != "no" or t.get("layer", "0") != "0":
             continue
         pts = [nodes[i] for i in e["nodes"] if i in nodes]
         if len(pts) < 2:
@@ -200,11 +179,7 @@ def main():
     z.tofile(out)
     near.tofile(data / "skirt_dem_paved.u8")
     head = {
-        "box": [X0, Y0, X1, Y1],
-        "cell": CELL,
-        "rows": z.shape[0],
-        "cols": z.shape[1],
-        "north_first": True,
+        "box": [X0, Y0, X1, Y1], "cell": CELL, "rows": z.shape[0], "cols": z.shape[1], "north_first": True,
         "id": hashlib.sha256(z.tobytes() + near.tobytes()).hexdigest()[:12],
     }
     json.dump(head, open(data / "skirt_dem.json", "w"))

@@ -5,8 +5,9 @@ college's bell between two stone piers before it.
 The outline and the heights of the roof are the plan's (2023 scan). The west front is measured on
 "Seibert Hall BC jeh.jpg" of Wikimedia Commons (17 March 2010, CC0), taken nearly square to it, with
 the scan's length of the front as its scale. The quad side is in seibertquad.py. UNVERIFIED: the two
-ends, which repeat the front's windows, the front porch's depth, the bell's place, and the bushes
-along the front, which are those of 2010.
+ends, which repeat the front's windows, the front porch's depth, the bell's sizes, and the places of
+the bushes and hedges along the front. The bell's place is from two photographs (2010, 2023) and the
+slanting walk of the 2020 aerial.
 """
 
 import math
@@ -15,6 +16,7 @@ import garden
 import seibertquad
 import windows
 from facade import Wall, bays_of
+from forms import turned
 from letters import write
 from looks import material
 from shapely.geometry import Polygon, box
@@ -23,7 +25,7 @@ from techcenter import GLASS
 
 ID = "786595794"
 RING = [(62.05, -138.11), (60.24, -158.12), (74.46, -159.41), (76.28, -139.39)]
-BRICK = material("brick", "#a3685a")
+BRICK = material("brick", "#a67262")
 BROWN = ("concrete", "trim_6f544b", "#6f544b")  # brownstone
 SLATE, FLAT = ("shingle", "roof_555d63", "#555d63"), ("roof", "roof_8e8c86", "#8e8c86")
 CREAM = ("plaster", "trim_d9cc98", "#d9cc98")
@@ -32,7 +34,11 @@ SASH = ("metal", "trim_5d5347", "#5d5347")
 IRON = ("metal", "trim_2e3331", "#2e3331")
 LEAD = ("metal", "trim_4e4c4b", "#4e4c4b")  # the porch's roof
 PALE = ("concrete", "wall_b9b6ae", "#b9b6ae")
-BRONZE = ("metal", "trim_4a5752", "#4a5752")
+BRONZE = ("metal", "trim_4b504d", "#4b504d")
+PLATE = ("metal", "trim_4a3a28", "#4a3a28")
+STONE = ("square_block", "wall_776359", "#776359")
+COPING = ("concrete", "trim_77736c", "#77736c")
+PAVER = material("brick", "#84594b")
 SIGN = ("plaster", "trim_efeee9", "#efeee9")
 MATS = {"wall": BRICK, "trim": BROWN, "glass": GLASS, "sash": SASH, "cream": CREAM, "iron": IRON,
         "yellow": YELLOW, "sign": SIGN, "unit": seibertquad.UNIT, "shade": seibertquad.SHADE,
@@ -45,17 +51,15 @@ COLUMNS = [1.62, 3.98, 6.3, 8.72, 11.2, 13.6, 16.08, 18.42]  # the windows' midd
 DOORS = (6.24, 13.62)
 WIDE = 0.98
 PORCH, DEPTH = (5.35, 14.35), 2.4
-BELL = (43.5, -149.0)
-BUSHES = [
-    (0.8, 0.5, 0.8),
-    (1.9, 0.45, 0.6),
-    (2.9, 0.45, 0.6),
-    (4.1, 0.5, 1.2),
-    (15.3, 0.6, 1.5),
-    (16.6, 0.5, 0.9),
-    (17.6, 0.5, 0.9),
-    (18.8, 0.5, 0.9),
-]  # along the front, radius, height
+BELL = (47.6, -148.3)  # west of the slanting walk, before the middle of the front
+BUSHES = [  # along the front, before it, radius, height; the two beside the steps are clipped round
+    (0.8, 1.0, 0.5, 0.8),
+    (4.3, 2.0, 0.95, 1.6),
+    (8.6, 3.5, 1.0, 1.7),
+    (15.3, 1.0, 0.6, 1.5),
+    (18.9, 1.0, 0.5, 0.9),
+]
+HEDGES = [(1.4, 3.3, 0.9), (9.8, 14.2, 3.0), (16.0, 18.3, 0.9)]  # from, to, before the front
 
 
 def front():
@@ -75,11 +79,9 @@ def footprint():
 
 
 def plaza():
-    """From the steps to the walk along the front, and round the bell."""
+    """From the steps to the walk along the front."""
     x, y = spot(6.35, 4.6)
-    ring = [(BELL[0] + 1.9 * math.cos(k * math.pi / 12), BELL[1] + 1.9 * math.sin(k * math.pi / 12))
-            for k in range(24)]  # fmt: skip
-    return unary_union([box(54.5, y - 1.1, x + 0.1, y + 1.1), Polygon(ring)])
+    return box(54.5, y - 1.1, x + 0.1, y + 1.1)
 
 
 def green():
@@ -267,28 +269,52 @@ def porch(w, ground):
 
 
 def bell(m, ground):
-    """The college's bell between two piers of stone, on a round step of brick."""
-    z, (x, y) = ground(*BELL), BELL
-    disc = lambda r, n=24: [(x + r * math.cos(2 * math.pi * k / n),  # noqa: E731
-                             y + r * math.sin(2 * math.pi * k / n)) for k in range(n)]  # fmt: skip
-    m.prism(disc(1.6), z - 0.2, z + 0.14, material("brick", "#7d5546"))
-    stone = ("square_block", "wall_8b8172", "#8b8172")
-    for way in (-1, 1):
-        m.box((x, y + way * 0.95), (1.0, 0.0), (0.4, 0.3), z - 0.2, z + 1.5, stone)
-        m.box((x, y + way * 0.95), (1.0, 0.0), (0.46, 0.36), z + 1.5, z + 1.62, BROWN, True)
-        m.box((x, y + way * 1.55), (1.0, 0.0), (0.4, 0.32), z - 0.2, z + 0.85, stone)
-        m.box((x, y + way * 1.55), (1.0, 0.0), (0.46, 0.38), z + 0.85, z + 0.97, BROWN, True)
-    shape = [(0.55, 0.42), (0.53, 0.5), (0.42, 0.75), (0.34, 1.05), (0.31, 1.28), (0.22, 1.42),
-             (0.0, 1.47)]  # fmt: skip
-    for (r, h), (q, i) in zip(shape, shape[1:], strict=False):
-        a, b = disc(r, 16), disc(q, 16)
-        for k in range(16):
-            n = (k + 1) % 16
-            m.poly([(*a[k], z + h), (*a[n], z + h), (*b[n], z + i), (*b[k], z + i)], BRONZE)
-    m.poly([(*p, z + 0.42) for p in disc(0.55, 16)][::-1], IRON)
-    m.box((x, y), (0.0, 1.0), (0.7, 0.06), z + 1.42, z + 1.56, IRON, True)
-    for way in (-1, 1):
-        m.box((x, y + way * 0.62), (0.0, 1.0), (0.05, 0.06), z + 1.0, z + 1.5, IRON, True)
+    """The college's bell between two stepped piers of stone, on two round steps of brick."""
+    z, w = ground(*BELL), front()
+    u = tuple((q - p) / math.dist(*RING[:2]) for p, q in zip(*RING[:2], strict=True))
+    f = tuple(q - p for p, q in zip(w.at(0, 0, 0), w.at(0, 0, 1), strict=True))[:2]
+    pt = lambda s, o, h: (BELL[0] + u[0] * s + f[0] * o, BELL[1] + u[1] * s + f[1] * o, z + h)  # noqa: E731
+
+    def block(s0, s1, half, low, h0, h1, mat):
+        """From s0 to s1 along the front, its top leaning from h0 to h1."""
+        if s0 > s1:
+            s0, s1, h0, h1 = s1, s0, h1, h0
+        lo = (lambda s: low) if not callable(low) else low
+        ring = [(s0, half, h0), (s0, -half, h0), (s1, -half, h1), (s1, half, h1)]
+        if (u[0] * f[1] - u[1] * f[0]) < 0:
+            ring = ring[::-1]
+        m.poly([pt(*c) for c in ring], mat)
+        m.poly([pt(s, o, lo(s)) for s, o, _ in ring[::-1]], mat)
+        for (s, o, h), (t, q, i) in zip(ring, ring[1:] + ring[:1], strict=True):
+            m.poly([pt(s, o, lo(s)), pt(t, q, lo(t)), pt(t, q, i), pt(s, o, h)], mat)
+
+    turned(m, BELL, [(1.62, z - 0.2), (1.62, z + 0.12), (1.3, z + 0.12), (1.3, z + 0.25),
+                     (1.02, z + 0.25)], PAVER, 32)  # fmt: skip
+    turned(m, BELL, [(1.02, z + 0.25), (0.0, z + 0.26)], PALE, 32)
+    for k in (-1, 1):
+        for s0, s1, half, h0, h1 in ((0.72, 1.3, 0.33, 1.95, 1.7), (1.3, 1.95, 0.36, 1.25, 0.95)):
+            block(k * s0, k * s1, half, -0.25, h0, h1, STONE)
+            lean = (h1 - h0) / (s1 - s0)
+            top = lambda s, h=h0, a=s0, q=lean: h + (abs(s) - a) * q  # noqa: E731
+            e0, e1 = s0 - (0.05 if s0 < 1 else 0), s1 + 0.06
+            block(k * e0, k * e1, half + 0.05, top, top(e0) + 0.08, top(e1) + 0.08, COPING)
+        block(k * 0.8, k * 1.22, 0.36, 1.1, 1.6, 1.6, PLATE)
+    turned(m, BELL, [(0.6, z + 0.8), (0.6, z + 0.85), (0.54, z + 0.92), (0.47, z + 1.08),
+                     (0.42, z + 1.3), (0.39, z + 1.55), (0.36, z + 1.68), (0.27, z + 1.77),
+                     (0.0, z + 1.8)], BRONZE, 28)  # fmt: skip
+    turned(m, BELL, [(0.0, z + 0.98), (0.6, z + 0.8)], IRON, 28)
+    arch = [(0.72, 1.25), (0.68, 1.6), (0.52, 1.86), (0.28, 1.98), (0.0, 2.02)]
+    arch += [(-s, h) for s, h in arch[-2::-1]]
+    for (s, h), (t, i) in zip(arch, arch[1:], strict=False):  # the yoke, a bent iron
+        inner = [(q * 0.88, v - 0.1) for q, v in ((s, h), (t, i))]
+        bar = [(s, h), (t, i), inner[1], inner[0]]
+        for o in (0.06, -0.06):
+            m.poly([pt(q, o, v) for q, v in bar], IRON)
+            m.poly([pt(q, o, v) for q, v in bar[::-1]], IRON)
+        for (q, v), (r, y) in ((bar[0], bar[1]), (bar[3], bar[2])):
+            face = [pt(q, 0.06, v), pt(q, -0.06, v), pt(r, -0.06, y), pt(r, 0.06, y)]
+            m.poly(face, IRON)
+            m.poly(face[::-1], IRON)
 
 
 def building(m, ground):
@@ -327,6 +353,9 @@ def build(m, p):
     with m.inferred():
         bell(m, p.z)
         seibertquad.flowers(m, *RING[2:4], p.z)
-        for s, r, high in BUSHES:
-            at = spot(s, 1.0)
+        for s, out, r, high in BUSHES:
+            at = spot(s, out)
             garden.bush(m, at, p.z(*at) - 0.05, r, high)
+        for s0, s1, out in HEDGES:
+            a, b = spot(s0, out), spot(s1, out)
+            garden.hedge(m, a, b, p.z, 0.7, 0.75)

@@ -37,7 +37,8 @@ ROUGH = ("concrete", "trim_6c534c", "#6c534c")
 BENCH = ("metal", "trim_2e3133", "#2e3133")
 BLADE = ("wood", "trim_74804a", "#74804a")
 PLUME = ("wood", "trim_c4b588", "#c4b588")
-BLOOM = [("plaster", f"trim_{c}", f"#{c}") for c in ("f0ece8", "b8344c", "d98aa0")]
+BLOOM = [("plaster", f"trim_{c}", f"#{c}") for c in ("f0ece8", "c2282e", "e9d9dc")]
+PURPLE = ("leaf", "flower_5b3a3c", "#5b3a3c")
 MATS = {"wall": BOARDS, "case": CREAM, "sash": WHITE, "glass": GLASS, "shutter": BLACK,
         "slat": SLAT, "trim": CREAM, "roof": ROOF, "red": RED, "dark": DARK, "gold": GOLD,
         "white": WHITE, "stone": STONE}  # fmt: skip
@@ -285,15 +286,17 @@ def plants(m, ground):
                           (-3.3, 14.2, 0.6, 0.9)):  # fmt: skip
         p = f.at(e, n)
         garden.bush(m, p, ground(*p) - 0.05, r, high)
-    for dx, dy, r, high in ((-0.4, -2.9, 0.85, 1.15), (-0.8, 0.7, 0.4, 0.6),
-                          (-0.75, -0.3, 0.5, 0.7),
-                            (-0.7, -1.4, 0.45, 0.7), (0.9, -3.2, 0.7, 1.1)):  # fmt: skip
+    for dx, dy, r, high, *mat in ((-0.4, -2.9, 0.85, 1.15), (-0.8, 0.8, 0.45, 0.65, PURPLE),
+                                  (-0.65, -0.2, 0.4, 0.5), (-0.8, -1.3, 0.5, 0.7, PURPLE),
+                                  (0.9, -3.2, 0.7, 1.1)):  # fmt: skip
         p = (x + dx, y + dy)
-        garden.bush(m, p, ground(*p) - 0.05, r, high)
+        garden.bush(m, p, ground(*p) - 0.05, r, high, *mat)
     p = (x - 0.1, y + 2.6)
     garden.grass(m, p, ground(*p), 1.15, 1.75, BLADE, PLUME, 190)
     wave = lambda k, t: math.sin(k * t)  # noqa: E731
-    spots = [(x - 1.3 + 0.2 * wave(k, 2.1), y - 3.4 + k * 0.19) for k in range(36)]
+    spots = [
+        (x - 1.38 + 0.26 * (k % 2) + 0.07 * wave(k, 2.1), y - 3.4 + k * 0.13) for k in range(54)
+    ]
     for n0 in (0.6, 9.8):
         spots += [f.at(PORCH - 1.2 + 0.22 * wave(k, 1.9), n0 + 0.17 * k) for k in range(31)]
     garden.flowers(m, spots, ground, BLOOM)
