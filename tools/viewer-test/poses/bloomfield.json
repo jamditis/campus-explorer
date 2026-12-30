@@ -55,5 +55,8 @@
  {"name": "library_corner", "away": "bloomfield", "mode": "walk", "ground": [300, 7176], "camera": [300, 1.65, 7176], "target": [270, 7.1, 7200]},
  {"name": "library_door", "away": "bloomfield", "mode": "walk", "ground": [290, 7200], "camera": [290, 1.65, 7200], "target": [275, 4.6, 7201]},
  {"name": "gymnasium", "away": "bloomfield", "mode": "walk", "ground": [332.25, 7172.65], "camera": [332.25, 1.65, 7172.65], "target": [328.58, 3.1, 7192.41]},
- {"name": "gymnasium_corner", "away": "bloomfield", "mode": "walk", "ground": [302.11, 7173.12], "camera": [302.11, 1.65, 7173.12], "target": [321.36, 3.1, 7194.81]}
+ {"name": "gymnasium_corner", "away": "bloomfield", "mode": "walk", "ground": [302.11, 7173.12], "camera": [302.11, 1.65, 7173.12], "target": [321.36, 3.1, 7194.81]},
+ {"name": "park23", "away": "bloomfield", "mode": "walk", "ground": [66.38, 7088.98], "camera": [66.38, 1.65, 7088.98], "target": [86.55, 4.6, 7075.59]},
+ {"name": "park23_north", "away": "bloomfield", "mode": "walk", "ground": [73.89, 7046.45], "camera": [73.89, 1.65, 7046.45], "target": [90.02, 4.6, 7057.81]},
+ {"name": "park23_court", "away": "bloomfield", "mode": "walk", "ground": [116.98, 7071.57], "camera": [116.98, 1.65, 7071.57], "target": [99.04, 4.4, 7070.09]}
 ]

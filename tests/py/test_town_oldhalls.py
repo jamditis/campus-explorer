@@ -1,5 +1,5 @@
 """Seibert Hall, Knox Hall and the college's wooden houses in Bloomfield (seibert.py, knox.py,
-park1.py, austin.py)."""
+park1.py, park23.py, austin.py)."""
 
 import importlib.util
 import json
@@ -17,6 +17,7 @@ if HAS_LIBS:
     import knox
     import mesh
     import park1
+    import park23
     import seibert
     from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
@@ -29,6 +30,11 @@ if HAS_LIBS:
                       (40.6, 43.0, 47.0, 49.6, 52.0)),
         "1 Park Place": (park1, [(89.5, -93.3, 51.7), (99.0, -97.0, 44.8)],
                          (43.0, 46.2, 49.3)),
+        "23 Park Place": (park23, [
+            (*park23.frame().at(e, n), z) for e, n, z in (
+                (6.5, 3.0, 52.2), (8.0, 34.0, 51.86), (22.0, 30.0, 47.72), (12.0, 24.6, 51.16),
+                (6.0, 14.0, 50.4), (10.0, 18.0, 50.9), (3.0, 38.2, 44.68),
+            )], (42.6, 45.5, 47.2)),
         "19 Austin Place": (Part(ID=austin.GREEN, building=austin.house19,
                                  footprint=austin.footprint), [(201.0, -231.8, 50.45)],
                             (42.2, 45.0, 47.0)),
@@ -66,8 +72,11 @@ class OldHalls(unittest.TestCase):
             self.assertEqual([p for p in points if not near.contains(Point(p[:2]))], [], name)
 
     def test_no_wall_is_missing_on_any_side(self):
-        for name, (_, _, heights) in HALLS.items():
-            self.assertEqual(seen_into(self.m[name], heights), [], name)
+        for name, (module, _, heights) in HALLS.items():
+            # the squared stones lie 2 cm before the wall that is to be closed
+            stones = getattr(module, "STONES", [])
+            parts = {k: v for k, v in self.m[name].parts.items() if k[0] not in stones}
+            self.assertEqual(seen_into(Part(parts=parts), heights), [], name)
 
     def test_what_no_photograph_shows_is_marked(self):
         for m in self.m.values():

@@ -34,7 +34,8 @@ part. It is merged: [#741](https://github.com/jamditis/campus-explorer/pull/741)
      imagery, sizes from the scan, the other sides guesses. Bushes, beds, benches,
      tables and lamps: `garden.py`. Franklin Street Residence Hall (`franklin.py`), St. John's Lutheran Church beside Clee Hall
      (`stjohns.py`; its front is from a photograph), Seibert Hall with the bell, Knox Hall,
-     1 Park Place with the college's sign, 19 and 23 Austin Place (`hand/seibert.py`, `knox.py`, `park1.py`, `austin.py`:
+     1 Park Place with the college's sign, 23 Park Place with its court, 19 and 23 Austin Place (`hand/seibert.py`,
+     `knox.py`, `park1.py`, `park23.py`, `austin.py`:
      the sides that photographs show; the others are guesses), Jarvie and Richards Halls and the other
      churches (`landmarks.py`), Voorhees Hall (roofs and porch in `looks.json`).
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
