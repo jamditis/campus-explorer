@@ -47,7 +47,7 @@ test('a release keeps the files of the pages that are open, and has its own ther
 });
 
 test('the old address forwards to the same path, query and place in the map', () => {
-  const script = /<script>([^]*?)<\/script>/.exec(readFileSync(new URL('../tools/edge/old-address/index.html', import.meta.url), 'utf8'))[1];
+  const script = readFileSync(new URL('../tools/edge/old-address/index.html', import.meta.url), 'utf8').split('<script>')[1].split('</script>')[0];
   const to = from => { const url = new URL(from); let out; new Function('location', script)({ pathname: url.pathname, search: url.search, hash: url.hash, replace: u => { out = u; } }); return out; };
   assert.equal(to('https://jamditis.github.io/campus-explorer/?sw=0#v=1&m=walk'), 'https://redhawk.world/?sw=0#v=1&m=walk');
   assert.equal(to('https://jamditis.github.io/campus-explorer/docs/a.html'), 'https://redhawk.world/docs/a.html');
