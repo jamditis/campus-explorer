@@ -94,7 +94,7 @@ class Plan:
 
 
 def lay(m, face, mat, z, up=None):
-    """A face of the net as triangles on its heights."""
+    """A face of the net as triangles on its heights. Returns the point that gives its cell."""
     pts, idx, k = [], [], {}
     for t in cdt(face):
         f = []
@@ -106,10 +106,21 @@ def lay(m, face, mat, z, up=None):
             f.append(k[q])
         idx.append(f)
     m.tris(pts, idx, mat, [up(p[0], p[1]) for p in pts] if up else None)
+    return pts[idx[0][0]] if idx else None
 
 
-def ground(m, p, holes, hidden, hand=(), walks=None):
-    """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest."""
+def apron(m, a, b, z, mat, at, deep=0.12):
+    """A face down from an edge of a square: each square's file is rounded by itself, which leaves
+    a hair's breadth open between two of them. It is lit as the ground it hangs from."""
+    u = 0.02 / math.dist(a, b)
+    foot = [(x - (b[1] - a[1]) * u, y + (b[0] - a[0]) * u, z(x, y) - deep) for x, y in (a, b)]
+    pts = [*foot, (*b, z(*b)), (*a, z(*a))]
+    m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
+
+
+def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
+    """Streets, walks, lawns and yards as one net, the roadway a kerb's height under the rest;
+    `square`: the side of the squares that get a file each."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
     if hasattr(p.own, "redraw"):  # ground drawn by hand in place of the survey's
         d = p.own.redraw(p, d)
@@ -132,15 +143,20 @@ def ground(m, p, holes, hidden, hand=(), walks=None):
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
-        side = {}
+        side, whose = {}, {}
         for f, name in faces_of(shapes, p.window.bounds, CELL):
             if name == "hole":
                 continue
             name = name or "yard"
             drop = KERB if name in low else 0.0
-            lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
+            at = lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
             for a, b in edges(f):
                 side[(a, b)] = name in low
+                if square and at and a != b:
+                    whose[(a, b)] = (at[0] // square, at[1] // square), at, drop, look[name]
+        for (a, b), (own, at, drop, mat) in whose.items():
+            if whose.get((b, a), (own,))[0] != own:
+                apron(m, a, b, lambda x, y, drop=drop: p.z(x, y) - drop, mat, at)
         lower = unary_union([d[k] for k in low]).buffer(0.01)
         inside = p.window.buffer(-0.1)
         shapely.prepare(lower)
@@ -607,7 +623,8 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = getattr(p.own, "streetscape", None)
     walks = unary_union([w for _, w in front_walks(p, table, hand)[0]]) if street else None
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand, walks)
+    ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
+    ground(m, p, holes, ends, hand, walks, where.get("square", 0))
     if street:
         props.species(p.d, street.MIX)
         p.props = props.Props(p)

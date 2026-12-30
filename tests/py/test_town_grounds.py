@@ -95,6 +95,26 @@ class Grounds(unittest.TestCase):
                 long += sum(abs(pos[i + 2][0] - pos[i][0]) for i in range(0, len(pos), 4))
         self.assertAlmostEqual(long, 60.0, 1)
 
+    def test_ground_hangs_down_a_little_where_two_squares_meet(self):
+        """Each square's file is rounded by itself, and the sky showed between two of them."""
+        from shapely.geometry import box
+
+        class Street(build.Plan):
+            def shape(self, kind):
+                return box(130, -200, 190, -190) if kind == "road" else Polygon()
+
+        d = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
+        d["box"] = [130, -200, 190, -190]
+        for square, sides in ((160, {0: {159.98}, 1: {160.02}}), (0, {})):
+            m, p = mesh.Mesh(160), Street(d, types.SimpleNamespace(plaza=Polygon))
+            build.ground(m, p, Polygon(), Polygon(), square=square)
+            hung = {}
+            for key, (pos, _, _) in m.parts.items():
+                for x, y, z in pos:
+                    if key[0] == build.GROUND["road"] and z < p.z(x, y) - build.KERB - 0.1:
+                        hung.setdefault(key[1], set()).add(round(x, 2))
+            self.assertEqual(hung, sides)
+
     def test_doors_and_porches_of_houses_by_hand_are_known(self):
         """What stands round a house (props.py) looks for its door and porch, whoever drew it."""
         m, p = mesh.Mesh(), type("P", (), {"homes": [], "fronts": []})()
