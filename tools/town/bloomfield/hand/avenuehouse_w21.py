@@ -23,8 +23,10 @@ IDS = (HOUSE, HALL)
 
 def build(m, p):
     all_, known = {b["id"]: b for b in p.d["buildings"]}, looks.table(Path(__file__).parents[1])
-    house(m, p, all_[HOUSE], known[HOUSE])
-    hall(m, p, all_, known[HALL])
+    if HOUSE in all_:
+        house(m, p, all_[HOUSE], known[HOUSE])
+    if HALL in all_:
+        hall(m, p, all_, known[HALL])
 
 
 def house(m, p, b, look):
