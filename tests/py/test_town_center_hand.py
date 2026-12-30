@@ -75,7 +75,7 @@ class Center(unittest.TestCase):
 
     def test_park_place(self):
         c = made("parkplace")
-        self.closed(c.flats, c.flats_site, (3.0, 7.5, 12.0, 14.9), [(5.0, 5.0, 14.5)])
+        self.closed(c.flats, c.flats_site, (3.0, 7.5, 12.0, 15.9), [(5.0, 5.0, 15.4)])
         self.closed(c.house, c.house_site, (2.5, 6.0, 8.5, 10.6, 12.0), [(5.0, 6.0, 12.15)])
 
     def test_the_parish_schools(self):

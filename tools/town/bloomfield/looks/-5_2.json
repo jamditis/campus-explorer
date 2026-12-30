@@ -775,7 +775,8 @@
    "trim",
    "frame",
    "door",
-   "sill"
+   "sill",
+   "windows"
   ]
  }
 }
