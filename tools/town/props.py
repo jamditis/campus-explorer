@@ -44,7 +44,8 @@ class Props:
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
         self.road, self.built = road, built
-        self.walk, self.lawn = self.p.shape("pave"), self.p.shape("lawn")
+        laid = getattr(self.p, "laid", {})
+        self.walk, self.lawn = (laid.get(k) or self.p.shape(k) for k in ("pave", "lawn"))
         for s in (self.road, self.built, self.walk, self.lawn):
             prepare(s)
         for t in self.p.d["trees"]:
@@ -153,6 +154,14 @@ def curbs(road, streets):
     return out
 
 
+def thin(bar):
+    """The direction across a bar of paint: along its short side."""
+    q = list(bar.minimum_rotated_rectangle.exterior.coords)
+    a, b = min(zip(q, q[1:], strict=False), key=lambda e: math.dist(*e))
+    d = math.dist(a, b)
+    return (b[0] - a[0]) / d, (b[1] - a[1]) / d
+
+
 def along(curb, step, first, last):
     s = first
     while s <= curb.len - last:
@@ -179,6 +188,38 @@ class Streets:
     def drive(self, c, s, half=0.0):
         """Whether a driveway meets the curb within `half` metres of `s`."""
         return any(self.drives.contains(Point(c.at(s + e, 1.2)[0])) for e in {-half, 0.0, half})
+
+    def front(self, c, s, half=0.0):
+        """Whether a front walk leads from the street's walk to a building, within `half` metres of
+        `s`. In the shopping streets the paving goes up to the shops: no front walks there."""
+        return not self.shopping(c.at(s)[0]) and any(
+            all(self.paved(c.at(s + e, off)[0]) for off in (4.0, 5.0, 6.5, 8.0))
+            for e in ((0.0,) if not half else (-half, -half / 2, 0.0, half / 2, half))
+        )
+
+    def fronts(self):
+        """The spots at the curb before front walks and house doors, where nothing may stand."""
+        n = 0
+        for c in self.curbs:
+            for s in along(c, 1.0, 2.0, 2.0):
+                if self.front(c, s):
+                    self.x.hold(*c.at(s, 0.7)[0], 0.8)
+                    n += 1
+        tree = STRtree([c.line for c in self.curbs])
+        for _, a, b, *doors in self.p.homes:
+            d = math.dist(a, b) or 1.0
+            out = ((b[1] - a[1]) / d, (a[0] - b[0]) / d)  # the front wall looks this way
+            for q in doors:
+                ray = LineString([q, (q[0] + out[0] * 25, q[1] + out[1] * 25)])
+                hits = [(ray.intersection(self.curbs[i].line), i) for i in tree.query(ray)]
+                hits = [(Point(q).distance(g), i) for g, i in hits if not g.is_empty]
+                if hits:
+                    far, i = min(hits)
+                    at = Point(q[0] + out[0] * far, q[1] + out[1] * far)
+                    c = self.curbs[i]
+                    self.x.hold(*c.at(c.line.project(at), 0.7)[0], 0.6)
+                    n += 1
+        return n
 
     def crossing(self, q, r):
         return any(math.dist((c.x, c.y), q) < r for c in self.corners)
@@ -368,13 +409,16 @@ class Streets:
     def paint(self, m, mat):
         """The yellow curb of the shopping streets: at corners, crossings, hydrants, bus stops."""
         n, whole = 0, [(c, 0, 7) for c in self.curbs] + [(c, c.len - 7, c.len) for c in self.curbs]
+        edge = self.x.road.boundary
         for c, s0, s1 in self.no_stop + whole:
             s0, s1 = max(s0, 0), min(s1, c.len)
-            k = max(1, math.ceil((s1 - s0) / 1.5))
+            k = max(1, math.ceil((s1 - s0) / 0.75))
             rows = []
             for i in range(k + 1):
                 s = s0 + (s1 - s0) * i / k
-                (a, _), (b, _) = c.at(s, -0.012), c.at(s, 0.15)
+                q, t = c.at(s)
+                q = nearest_points(edge, Point(q))[0]  # a run of the curb is a simplified line
+                a, b = ((q.x + math.sin(t) * e, q.y - math.cos(t) * e) for e in (-0.02, 0.15))
                 rows.append((a, b) if self.shopping(a) and self.paved(c.at(s, 0.4)[0]) else None)
             for one, two in zip(rows, rows[1:], strict=False):
                 if not one or not two:
@@ -386,6 +430,35 @@ class Streets:
                 m.poly([foot[1], foot[0], up[0], up[1]], mat)
                 n += 1
         return n
+
+    def plates(self, m, mat):
+        """The red plates with domes for the feet at both ends of every marked crossing: where the
+        paint of the crossing faces a walk."""
+        done = []
+        for ring in self.p.d["white"]:
+            bar = Polygon(ring[0])
+            if not 1.3 < bar.area < 1.6:
+                continue
+            c, u = bar.centroid, thin(bar)
+            for d in (u, (-u[0], -u[1])):
+                past = LineString([(c.x, c.y), (c.x + d[0] * 3.4, c.y + d[1] * 3.4)])
+                past = past.difference(self.x.road)
+                if past.is_empty:
+                    continue
+                for back in range(12):  # behind the curb, which may run aslant
+                    s = c.distance(past) + 0.17 + back * 0.1
+                    q = (c.x + d[0] * s, c.y + d[1] * s)
+                    four = [
+                        (q[0] + d[0] * a - d[1] * b, q[1] + d[1] * a + d[0] * b)
+                        for a, b in ((0, -0.75), (0.6, -0.75), (0.6, 0.75), (0, 0.75))
+                    ]
+                    if any(math.dist(q, e) < 1.6 for e in done):
+                        break
+                    if all(self.paved(e) for e in four):
+                        m.poly([(*e, self.p.z(*e) + 0.012) for e in four], mat)
+                        done.append(q)
+                        break
+        return len(done)
 
     def shops(self):
         """Pay stations (the township took the meters away in 2019), bins, planters, benches and
@@ -527,7 +600,7 @@ class Streets:
                     or dice("full", *q) > full
                 ):
                     continue
-                if self.crossing(q, 8.5) or self.drive(c, s, 2.4):
+                if self.crossing(q, 8.5) or self.drive(c, s, 2.4) or self.front(c, s, 3.2):
                     continue
                 kind = "car_van" if dice("van", *q) < 0.03 else None
                 if c.street["oneway"]:  # all look the way of the street
