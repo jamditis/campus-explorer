@@ -37,6 +37,11 @@ function rig() {
 const picture = (n, data = new Uint8Array(n * n * 4)) => Object.assign(new THREE.DataTexture(data, n, n), { needsUpdate: true });
 const blob = n => { const g = new THREE.BufferGeometry(); for (const [k, s] of [['position', 3], ['normal', 3], ['uv', 2]]) g.setAttribute(k, new THREE.BufferAttribute(new Float32Array(n * s), s)); g.setIndex(new THREE.BufferAttribute(new Uint32Array(n), 1)); return g; };
 const bytes = n => n * 36;
+/** The clock of upload.js in the hands of the test: pass(ms) lets time go by, and its timers run on the way; in busy(ms) none has its turn. Beside them no time passes, however slow the machine is. */
+function clock(t) {
+  let now = 1000; t.mock.method(performance, 'now', () => now); t.mock.timers.enable({ apis: ['setTimeout'] });
+  return { pass(ms) { for (let i = 0; i < ms; i++) { now++; t.mock.timers.tick(1); } }, busy(ms) { now += ms; } };
+}
 
 test('all that a tile draws is on the chip before, and its first picture sends nothing', async () => {
   const { app, renderer, upload, take, sent } = rig(), root = new THREE.Group(), map = picture(64), shape = blob(300);
@@ -57,17 +62,17 @@ test('all that a tile draws is on the chip before, and its first picture sends n
   app.emit('drawn');
 });
 
-test('a view that moves sends a step after each picture; one that rests or sleeps goes on by the clock', async () => {
-  const { app, upload, take } = rig(), root = new THREE.Group(), n = Math.floor(STEP / 4 / 36), four = 4 * bytes(n);
+test('a view that moves sends a step after each picture; one that rests or sleeps goes on by the clock', async t => {
+  const { pass } = clock(t), { app, upload, take } = rig(), root = new THREE.Group(), n = Math.floor(STEP / 4 / 36), four = 4 * bytes(n);
   for (let i = 0; i < 24; i++) root.add(new THREE.Mesh(blob(n), new THREE.MeshBasicMaterial())); // four in a step
   let through = false; app.emit('drawn'); upload.send(root).then(() => { through = true; });
-  await sleep(20); assert.equal(take(), 0, 'after the next picture');
+  pass(20); assert.equal(take(), 0, 'after the next picture');
   for (let i = 0; i < 2; i++) { app.emit('drawn'); assert.equal(take(), four); }
-  await sleep(140); assert.equal(take(), 4 * four, 'no picture for a while: all that is left, in one step'); assert.ok(4 * four <= REST); assert.ok(through);
+  pass(99); assert.equal(take(), 0, 'the view may still move'); pass(1); await null; assert.equal(take(), 4 * four, 'no picture for a while: all that is left, in one step'); assert.ok(4 * four <= REST); assert.ok(through);
 });
 
-test('where a picture takes so long that the page has no time between two, as much goes after each as at rest', async () => {
-  const { app, upload, take } = rig(), root = new THREE.Group(), n = Math.floor(STEP / 4 / 36), one = bytes(n), busy = ms => { const at = performance.now(); while (performance.now() - at < ms); };
+test('where a picture takes so long that the page has no time between two, as much goes after each as at rest', t => {
+  const { busy } = clock(t), { app, upload, take } = rig(), root = new THREE.Group(), n = Math.floor(STEP / 4 / 36), one = bytes(n);
   for (let i = 0; i < 40; i++) root.add(new THREE.Mesh(blob(n), new THREE.MeshBasicMaterial())); // four in a step, sixteen at rest
   app.emit('drawn'); upload.send(root); app.emit('drawn'); assert.equal(take(), 4 * one); busy(60); app.emit('drawn'); assert.equal(take(), 4 * one); busy(110); app.emit('drawn'); assert.equal(take(), 16 * one); app.emit('drawn'); assert.equal(take(), 4 * one);
 });
@@ -78,8 +83,8 @@ test('under a cover all goes at once', async () => {
   const through = upload.send(root); assert.equal(take(), 8 * bytes(1e5)); await through;
 });
 
-test('many little meshes are more than one step: they are much work', async () => {
-  const { app, upload, sent } = rig(), root = new THREE.Group(); for (let i = 0; i < 300; i++) root.add(new THREE.Mesh(blob(3), new THREE.MeshBasicMaterial()));
+test('many little meshes are more than one step: they are much work', t => {
+  clock(t); const { app, upload, sent } = rig(), root = new THREE.Group(); for (let i = 0; i < 300; i++) root.add(new THREE.Mesh(blob(3), new THREE.MeshBasicMaterial()));
   app.emit('drawn'); upload.send(root); app.emit('drawn'); assert.equal(sent.draws.length, 128);
 });
 

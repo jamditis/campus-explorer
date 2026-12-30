@@ -11,7 +11,8 @@ const row = (n, file = house()) => {
   const tiles = Array.from({ length: n }, (_, i) => ({ file: `t_${i}_0.glb`, center: [i * TILE_SIZE, 0] })), files = Object.fromEntries(tiles.map(t => [t.file, file]));
   return { tiles, files, levels: levelsOf(tiles, files) };
 };
-const until = async (what, ms = 5000) => { for (const end = performance.now() + ms; !what();) { assert.ok(performance.now() < end, `not in time: ${what}`); await new Promise(r => setTimeout(r, 20)); } };
+/** Until `what()` holds: as many looks as `ms` has room for, and not the time itself, so that a busy machine, where each turn of the page takes longer, has as many turns. */
+const until = async (what, ms = 5000) => { for (let looks = ms / 20; !what(); looks--) { assert.ok(looks > 0, `not in time: ${what}`); await new Promise(r => setTimeout(r, 20)); } };
 /** Every square has its last level, and what else is asked for is in. */
 const outlined = world => world.squares.length > 0 && world.squares.every(s => s.files.at(-1).root) && !world.levels.waiting.length;
 const mat = (root, name) => root.getObjectByName(name).material;
