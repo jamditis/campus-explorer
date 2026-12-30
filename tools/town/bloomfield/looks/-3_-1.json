@@ -3840,7 +3840,7 @@
     "roof": "flat",
     "posts": "square",
     "height": 3.2,
-    "steps": 0.15,
+    "steps": 0.257,
     "colors": {
      "steps": [
       "boards",
