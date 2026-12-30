@@ -4,8 +4,8 @@ The front is read off two photographs (commons.wikimedia.org: Bloomfield Histori
 Heart Church.jpg, taken from the green nearly square to the front; Sacred Heart RCC Bloomfield
 jeh.JPG): both towers, the gable, the great arch with its three lights, the doors. The scale is from
 the height of the gable in the 2023 scan; place and roofs are from the scan and the 2020 aerial.
-UNVERIFIED: the height of the towers over the gable, the side and rear windows, the forecourt's
-depth, the statue's place.
+So are the eaves and tips of both towers. UNVERIFIED: the side and rear windows, the depth of the
+forecourt, the statue's place.
 """
 
 import math
@@ -21,7 +21,7 @@ LOW = 40.96
 O, E, N = (-71.98, -84.72), (0.98644, -0.16412), (0.16412, 0.98644)  # noqa: E741
 FRONT, MID = 56.2, 12.6  # the front wall, the ridge
 RIDGE, PITCH = 17.9, 0.97
-TALL = (FRONT - 2.7, 5.9, 2.7)  # the great tower: middle (e, n), half its width
+TALL = (FRONT - 1.35, 5.9, 2.7)  # the great tower: middle (e, n), half its width
 SMALL = (FRONT - 2.4, 19.55, 2.4)
 FLOOR = 1.6  # the doors, over the pavement
 SOUTH, NORTH = 3.4, 21.8  # the nave's walls
@@ -58,7 +58,8 @@ def face(m, a, b):
     return Face(m, at(*a), at(*b), MATS)
 
 
-SHAPES = {"nave": (5.0, FRONT, SOUTH, NORTH), "south": (14.0, 33.0, 0.4, SOUTH),
+SHAPES = {"nave": (5.0, FRONT, SOUTH, NORTH), "tall": (50.0, FRONT + 1.35, 3.2, 8.6),
+          "south": (14.0, 33.0, 0.4, SOUTH),
           "north": (3.5, 39.0, NORTH, 40.5), "cross": (24.0, 34.6, 0.4, 25.6),
           "porch": (51.6, 56.0, NORTH, 26.4), "court": (FRONT, FRONT + 6.4, 3.0, 22.4)}  # fmt: skip
 
@@ -145,48 +146,52 @@ def corbels(w, h, s0, s1, mat="red"):
 
 
 def tall(m):
-    """The great tower, 32 m of brick: door, a pair of lights, two slits, the belfry, the spire."""
+    """The great tower, 34 m of brick: door, a pair of lights, two slits, the belfry, the spire."""
     ce, cn, h = TALL
     ring = [(ce - h, cn - h), (ce + h, cn - h), (ce + h, cn + h), (ce - h, cn + h)]
+    # drawn to 32.2 m from the photographs; the scan has the eaves at 34.3 m and the tip at 45
+    v = lambda h: h if h <= FLOOR else FLOOR + (h - FLOOR) * 1.069  # noqa: E731
+    y = lambda h: z(v(h))  # noqa: E731
     top = 32.2
     for i in range(4):
         w = face(m, ring[i], ring[(i + 1) % 4])
         mid, street = w.len / 2, i in (0, 1)
-        holes = [arch(mid, 1.04, z(24.1), z(28.6), 10)]
-        rows = [[(mid - 2, z(24.2 + 0.24 * k)), (mid + 2, z(24.2 + 0.24 * k))] for k in range(19)]
-        w.bars(holes[0], [*rows, [(mid, z(24)), (mid, z(29))]], 0.12, "dark", 0.4, 0.09)
-        ring_ = ring_of(mid, z(27.56), 1.04, 1.6).intersection(box(-9, z(27.5), 99, z(99)))
+        holes = [arch(mid, 1.04, y(24.1), y(28.6), 10)]
+        rows = [[(mid - 2, y(24.2 + 0.24 * k)), (mid + 2, y(24.2 + 0.24 * k))] for k in range(19)]
+        w.bars(holes[0], [*rows, [(mid, y(24)), (mid, y(29))]], 0.12, "dark", 0.4, 0.09)
+        ring_ = ring_of(mid, y(28.6) - 1.04, 1.04, 1.6)
+        ring_ = ring_.intersection(box(-9, y(28.6) - 1.1, 99, y(99)))
         w.raised(ring_, "red", 0.06)
         if street:
-            holes += [light(w, mid, 0.4, 16.4, 21.2), light(w, mid, 0.4, 12.3, 14.5)]
-            holes += [light(w, mid + d, 0.4, 6.5, 9.4) for d in (-0.72, 0.72)]
+            holes += [light(w, mid, 0.4, v(16.4), v(21.2)), light(w, mid, 0.4, v(12.3), v(14.5))]
+            holes += [light(w, mid + d, 0.4, v(6.5), v(9.4)) for d in (-0.72, 0.72)]
         else:
-            holes += [light(w, mid, 0.4, 19.0, 21.2)]
+            holes += [light(w, mid, 0.4, v(19.0), v(21.2))]
         if i == 1:
             holes.append(door(w, mid, 1.0, 4.5, (0.18, 0.32, 0.12)))
-        w.skin([(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(top)), (0, z(top))], holes, depth=0.4)
+        w.skin([(0, y(-0.8)), (w.len, y(-0.8)), (w.len, y(top)), (0, y(top))], holes, depth=0.4)
         for s in (0.0, w.len - 0.72):  # the belfry's corner strips
-            w.slab(s, s + 0.72, z(23.6), z(30.2), 0.1, "wall")
-        panel = Polygon([(0.72, z(23.7)), (w.len - 0.72, z(23.7)), (w.len - 0.72, z(30.0)),
-                         (0.72, z(30.0))])  # fmt: skip
+            w.slab(s, s + 0.72, y(23.6), y(30.2), 0.1, "wall")
+        panel = Polygon([(0.72, y(23.7)), (w.len - 0.72, y(23.7)), (w.len - 0.72, y(30.0)),
+                         (0.72, y(30.0))])  # fmt: skip
         w.sheet(panel.difference(Polygon(holes[0]).buffer(0.02)), "tan", 0.02)
-        w.slab(0, 0.95, z(27.45), z(27.62), 0.12, "red")
-        w.slab(w.len - 0.95, w.len, z(27.45), z(27.62), 0.12, "red")
-        corbels(w, 29.6, 0.72, w.len - 0.72)
+        w.slab(0, 0.95, y(27.45), y(27.62), 0.12, "red")
+        w.slab(w.len - 0.95, w.len, y(27.45), y(27.62), 0.12, "red")
+        corbels(w, v(29.6), 0.72, w.len - 0.72)
         for h0, h1, out, mat in ((-0.8, 1.5, 0.2, "stone"), (22.6, 22.85, 0.12, "red"),
                                  (23.4, 23.7, 0.18, "red"), (30.9, 31.2, 0.16, "red"),
                                  (31.7, 32.2, 0.24, "wall")):  # fmt: skip
             if i == 1 and h0 < 0:
-                w.slab(0, mid - 1.65, z(h0), z(h1), out, mat)
-                w.slab(mid + 1.65, w.len, z(h0), z(h1), out, mat)
+                w.slab(0, mid - 1.65, y(h0), y(h1), out, mat)
+                w.slab(mid + 1.65, w.len, y(h0), y(h1), out, mat)
             else:
-                w.slab(0, w.len, z(h0), z(h1), out, mat)
+                w.slab(0, w.len, y(h0), y(h1), out, mat)
         for s, k in ((0.0, 1), (w.len, -1)):  # the wider foot, stepped off in brick
             a, b = sorted((s, s + k * 0.75))
-            w.slab(a, b, z(1.5), z(11.6), 0.24, "wall", under=False)
+            w.slab(a, b, y(1.5), y(11.6), 0.24, "wall", under=False)
             for j in range(4):
-                w.slab(a, b, z(11.6 + 0.35 * j), z(11.95 + 0.35 * j), 0.22 - 0.05 * j, "wall")
-    spire(m, (ce, cn), h, top, 40.0, True, 1.7)
+                w.slab(a, b, y(11.6 + 0.35 * j), y(11.95 + 0.35 * j), 0.22 - 0.05 * j, "wall")
+    spire(m, (ce, cn), h, v(top), 45.0, True, 1.9)
 
 
 def small(m):
@@ -195,17 +200,17 @@ def small(m):
     ring = [(ce - h, cn - h), (ce + h, cn - h), (ce + h, cn + h), (ce - h, cn + h)]
     for i in range(4):
         w = face(m, ring[i], ring[(i + 1) % 4])
-        mid, top = w.len / 2, 16.6
-        holes = [light(w, mid + d, 0.38, 10.4, 12.9) for d in (-0.62, 0.62)]
+        mid, top = w.len / 2, 15.4
+        holes = [light(w, mid + d, 0.38, 10.0, 12.4) for d in (-0.62, 0.62)]
         if i in (1, 2):
             holes += [light(w, mid + d, 0.38, 6.4, 8.4) for d in (-0.62, 0.62)]
         if i == 1:
             holes.append(door(w, mid, 0.95, 4.4, (0.18, 0.3, 0.12)))
         w.skin([(0, z(-0.8)), (w.len, z(-0.8)), (w.len, z(top)), (0, z(top))], holes, depth=0.4)
-        corbels(w, 14.6, 0.5, w.len - 0.5)
-        for h0, h1, out in ((9.3, 9.5, 0.1), (15.6, 15.8, 0.12), (16.2, 16.6, 0.2)):
+        corbels(w, 13.5, 0.5, w.len - 0.5)
+        for h0, h1, out in ((9.3, 9.5, 0.1), (14.4, 14.6, 0.12), (15.0, 15.4, 0.2)):
             w.slab(0, w.len, z(h0), z(h1), out, "red" if h1 < 16 else "wall")
-    spire(m, (ce, cn), h, 16.6, 23.6, False, 1.0)
+    spire(m, (ce, cn), h, 15.4, 22.0, False, 1.0)
 
 
 def gable(m):
