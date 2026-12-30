@@ -16,7 +16,7 @@ import garden
 import letters
 import towngreen
 import windows
-from civic import laid
+from civic import painted
 from forms import column, turned
 from looks import material
 from openings import Face, arch, bar, circle, pane, ring_of, slope
@@ -41,8 +41,6 @@ BUFF = material("brick", "#c9a877")
 BRICK = material("brick", "#93594a")
 CREAM = ("plaster", "wall_f3ecdc", "#f3ecdc")
 WORN = ("concrete", "lane_8b8a86", "#8b8a86")
-MARK = ("", "trim_d9d8d2", "#d9d8d2")
-YELLOW = ("", "trim_c9a63a", "#c9a63a")
 RED = ("", "trim_b3262b", "#b3262b")
 RUST = ("metal", "trim_8a4630", "#8a4630")
 PALE = ("plaster", "trim_c3cfc4", "#c3cfc4")  # the glass over the galleries, pale green-white
@@ -564,8 +562,7 @@ def lane(m, p):
     """The lane between the church and Broad Street: worn grey asphalt with its paint."""
     wide, line = towngreen.DRIVE
     whole = towngreen.ribbon(wide - 0.1, line).difference(p.shape("road").buffer(0.3))
-    for g in getattr(whole, "geoms", [whole]):
-        laid(m, p, g.exterior.coords[:-1], WORN)
+    marks = {"white": [], "yellow": []}
     mid = LineString(towngreen.bend(line))
 
     def spot(s, v=0.0):
@@ -580,23 +577,24 @@ def lane(m, p):
             a, b = (s0 + (s1 - s0) * (k + j) / n for j in (0, 1))
             ring = [spot(a, v + half)[0], spot(b, v + half)[0], spot(b, v - half)[0],
                     spot(a, v - half)[0]]  # fmt: skip
-            m.poly([(x, y, p.z(x, y) + 0.06) for x, y in ring], mat)
+            marks[mat].append(Polygon(ring))
 
     for k in range(12):
-        strip(12 + 4.5 * k, 14 + 4.5 * k, 0.4, MARK)
-    strip(10, 66, -3.0, YELLOW)
+        strip(12 + 4.5 * k, 14 + 4.5 * k, 0.4, "white")
+    strip(10, 66, -3.0, "yellow")
     for text, s, v in (("DROP", 27, 1.9), ("OFF", 24.6, 1.9), ("THRU", 27, -1.3), ("DROP", 51, 1.9),
                        ("OFF", 48.6, 1.9), ("THRU", 51, -1.3)):  # fmt: skip
         (x, y), u = spot(s, v)
         for t in letters.word(text, 1.5)[0]:
             pts = [(x + a * 0.4 * u[1] + b * u[0], y - a * 0.4 * u[0] + b * u[1])
                    for a, b in t]  # fmt: skip
-            m.poly([(q[0], q[1], p.z(*q) + 0.06) for q in pts], MARK)
+            marks["white"].append(Polygon(pts))
     for v in (1.9, -1.3):  # arrows
         for ring in ([(-0.08, 0), (0.08, 0), (0.08, 1.3), (-0.08, 1.3)],
                      [(-0.3, 1.3), (0.3, 1.3), (0, 2.1)]):  # fmt: skip
             pts = [spot(33 + b, v + a)[0] for a, b in ring]
-            m.poly([(q[0], q[1], p.z(*q) + 0.06) for q in pts], MARK)
+            marks["white"].append(Polygon(pts))
+    painted(m, p, whole, WORN, {k: unary_union(g).buffer(0) for k, g in marks.items()})
     for v in (-3.9, 3.9):  # at the north end, toward who comes from there
         q, u = spot(71.5, v)
         z = p.z(*q)

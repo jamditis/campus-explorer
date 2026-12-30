@@ -14,10 +14,11 @@ import garden
 import letters
 from forms import column, turned
 from looks import material
+from mesh import ROAD
 from openings import Face, arch, bar, circle, pane, ring_of
 from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
-from shapes import cdt
+from shapes import areas, cdt
 
 POST_LOW = 36.91
 POST, FIRE = "786603408", "1202455763"
@@ -209,8 +210,11 @@ def flag(m, c, top, turn, long=2.4):
 def missing(m, c, top, turn, long=1.9):
     """The black flag for the missing soldiers on the pole at `c`: its white disc, both sides."""
     drop, u, v = long / 1.6, (math.cos(turn), math.sin(turn)), (-math.sin(turn), math.cos(turn))
-    on = lambda x, h, o: (c[0] + u[0] * x + v[0] * (o + 0.08 * math.sin(2.2 * x)),  # noqa: E731
-                          c[1] + u[1] * x + v[1] * (o + 0.08 * math.sin(2.2 * x)), top - h)
+    on = lambda x, h, o: (  # noqa: E731
+        c[0] + u[0] * x + v[0] * (o + 0.08 * math.sin(2.2 * x)),
+        c[1] + u[1] * x + v[1] * (o + 0.08 * math.sin(2.2 * x)),
+        top - h,
+    )
     for k in range(5):
         a, b = 0.05 + long * k / 5, 0.05 + long * (k + 1) / 5
         q = [on(a, drop, 0), on(b, drop, 0), on(b, 0, 0), on(a, 0, 0)]
@@ -235,6 +239,20 @@ def laid(m, p, ring, mat, lift=0.035):
     """A sheet on the ground as it lies."""
     for t in cdt(Polygon(ring).segmentize(2.0)):
         m.poly([(x, y, p.z(x, y) + lift) for x, y in t], mat)
+
+
+def painted(m, p, area, mat, marks, lift=0.035):
+    """A sheet of asphalt with its paint in it: `marks` {colour of the road's paint: shape}."""
+    marks = {k: g.intersection(area) for k, g in marks.items()}
+    left = area.difference(unary_union(list(marks.values())))
+    for shape, own in ((left, mat), *((g, paint_of(k)) for k, g in marks.items())):
+        for g in areas(shape.segmentize(2.0)):
+            for t in cdt(g):
+                m.poly([(x, y, p.z(x, y) + lift) for x, y in t], own)
+
+
+def paint_of(name):
+    return ("asphalt", "painted_street", ROAD[name])
 
 
 def ramp(site, p, way, half, rise, low=0.03):
@@ -311,9 +329,18 @@ GILT_BRONZE = ("metal", "trim_a07a3c", "#a07a3c")  # its doors and window bars
 PATINA = ("metal", "trim_4f6659", "#4f6659")
 BLIND = ("", "trim_cfcabd", "#cfcabd")
 WHITE_ROOF = ("roof", "roof_d9d8d2", "#d9d8d2")
-POST_MATS = {**MATS, "wall": MID_RED, "trim": LIME, "white": LIME, "gold": GILT_BRONZE,
-             "green": PATINA, "blind": BLIND, "brown": ("wood", "door_5a3d2a", "#5a3d2a"),
-             "cream": ("metal", "trim_ddd5c0", "#ddd5c0"), "cut": ("", "trim_8f8675", "#8f8675")}
+POST_MATS = {
+    **MATS,
+    "wall": MID_RED,
+    "trim": LIME,
+    "white": LIME,
+    "gold": GILT_BRONZE,
+    "green": PATINA,
+    "blind": BLIND,
+    "brown": ("wood", "door_5a3d2a", "#5a3d2a"),
+    "cream": ("metal", "trim_ddd5c0", "#ddd5c0"),
+    "cut": ("", "trim_8f8675", "#8f8675"),
+}
 POST_EAVE = 7.95  # the flat roof; the walls stand a little over it
 
 
@@ -352,8 +379,14 @@ def stone_case(w, s, half, foot, head, z):
 def eagle(w, s, z0, wide):
     """An eagle in low relief with open wings."""
     for k in (-1, 1):
-        wing = [(s, z0 + 0.2), (s + k * wide * 0.32, z0 + 0.12), (s + k * wide, z0 + 0.62),
-                (s + k * wide * 0.92, z0 + 0.78), (s + k * wide * 0.4, z0 + 0.72), (s, z0 + 0.6)]
+        wing = [
+            (s, z0 + 0.2),
+            (s + k * wide * 0.32, z0 + 0.12),
+            (s + k * wide, z0 + 0.62),
+            (s + k * wide * 0.92, z0 + 0.78),
+            (s + k * wide * 0.4, z0 + 0.72),
+            (s, z0 + 0.6),
+        ]
         w.raised(Polygon(wing).buffer(0), "trim", 0.07)
         for i in (0.45, 0.62, 0.8):
             line = [(s + k * wide * i * 0.75, z0 + 0.2 + 0.3 * i), (s + k * wide * i, z0 + 0.72)]
@@ -653,14 +686,20 @@ def post_roof(m, site, top):
             (45, 2.4), (site.len, 2.4), (site.len, 0.3)]  # fmt: skip
     outer = Polygon(ring).buffer(0.0)
     for t in cdt(outer):
-        t = t if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) > (t[1][1] - t[0][1]) * (
-            t[2][0] - t[0][0]) else t[::-1]
+        t = (
+            t
+            if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) > (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])
+            else t[::-1]
+        )
         m.poly([(*site.at(*q), z(POST_EAVE)) for q in t], WHITE_ROOF)
     inner = list(outer.buffer(-0.35, join_style="mitre").exterior.coords)[:-1]
     rim = outer.difference(Polygon(inner))
     for t in cdt(rim):
-        t = t if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) > (t[1][1] - t[0][1]) * (
-            t[2][0] - t[0][0]) else t[::-1]
+        t = (
+            t
+            if (t[1][0] - t[0][0]) * (t[2][1] - t[0][1]) > (t[1][1] - t[0][1]) * (t[2][0] - t[0][0])
+            else t[::-1]
+        )
         m.poly([(*site.at(*q), z(top)) for q in t], LIME)
     inner = inner if Polygon(inner).exterior.is_ccw else inner[::-1]
     for a, b in zip(inner, [*inner[1:], inner[0]], strict=True):
@@ -911,9 +950,22 @@ def fire_yard(m, p):
     """The ground on that side: asphalt along the wall to the back, places with blue lines before
     the entrance, a white and red sign, two round bushes, the retaining wall with its fence."""
     site = fire_site(m)
-    ring = Polygon([(271.6, -500.3), (284.6, -498.9), (287.6, -520.0), (290.0, -543.0),
-                    (281.6, -545.6), (264.0, -549.0), (256.4, -541.6), (262.0, -537.0),
-                    (266.0, -533.0), (277.5, -533.0), (283.0, -520.0), (270.0, -511.0)])
+    ring = Polygon(
+        [
+            (271.6, -500.3),
+            (284.6, -498.9),
+            (287.6, -520.0),
+            (290.0, -543.0),
+            (281.6, -545.6),
+            (264.0, -549.0),
+            (256.4, -541.6),
+            (262.0, -537.0),
+            (266.0, -533.0),
+            (277.5, -533.0),
+            (283.0, -520.0),
+            (270.0, -511.0),
+        ]
+    )
     ring = ring.difference(footprint().buffer(0.02))
     for g in getattr(ring, "geoms", [ring]):
         for t in cdt(g.segmentize(2.5)):
@@ -984,8 +1036,15 @@ def fire_garden(m, p):
     for k in (-1.15, 1.15):
         q = site.at(10.2 + k, -2.0)
         m.box(q, site.u, (0.32, 0.25), g - 0.2, g + 0.55, TAN)
-        r = [(*site.at(10.2 + k + e, -2.0 + h), g + t) for e, h, t in
-             ((-0.36, -0.29, 0.56), (0.36, -0.29, 0.56), (0.36, 0.27, 0.84), (-0.36, 0.27, 0.84))]
+        r = [
+            (*site.at(10.2 + k + e, -2.0 + h), g + t)
+            for e, h, t in (
+                (-0.36, -0.29, 0.56),
+                (0.36, -0.29, 0.56),
+                (0.36, 0.27, 0.84),
+                (-0.36, 0.27, 0.84),
+            )
+        ]
         m.poly(r, STONE)
         m.poly(r[::-1], STONE)
     with m.inferred():
