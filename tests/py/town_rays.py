@@ -1,4 +1,5 @@
-"""Level rays at a building of the town kit, for its tests: is there a slit or a missing wall?"""
+"""Rays at a building of the town kit, for its tests: is there a slit or a missing wall, and how
+high is the highest level or sloping face over a place?"""
 
 import math
 
@@ -29,3 +30,19 @@ def seen_into(m, heights):
                 if len(hit) and det[hit[far[hit].argmin()]] < 0:
                     out.append((turn, z, *np.round(start + way * far[hit].min(), 1)[:2].tolist()))
     return out
+
+
+def top_at(m, x, y):
+    """The height of the highest face that looks up, over a place."""
+    tops = []
+    for pos, nrm, idx in m.parts.values():
+        for i in range(0, len(idx), 3):
+            a, b, c = (pos[k] for k in idx[i : i + 3])
+            area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1])
+            if nrm[idx[i]][2] < 0.1 or area < 1e-9:
+                continue
+            v = ((x - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (y - a[1])) / area
+            w = ((b[0] - a[0]) * (y - a[1]) - (x - a[0]) * (b[1] - a[1])) / area
+            if v >= 0 and w >= 0 and v + w <= 1:
+                tops.append(a[2] + v * (b[2] - a[2]) + w * (c[2] - a[2]))
+    return max(tops)

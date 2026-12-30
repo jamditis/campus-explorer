@@ -13,7 +13,7 @@ if HAS_LIBS:
     import collegehall as hall
     import mesh
     from shapely.geometry import Point, Polygon
-    from town_rays import seen_into
+    from town_rays import seen_into, top_at
 
 
 class Ground:
@@ -28,16 +28,6 @@ class CollegeHall(unittest.TestCase):
         cls.m = mesh.Mesh()
         hall.build(cls.m, Ground())
         cls.points = [p for pos, _, _ in cls.m.parts.values() for p in pos]
-
-    def top_at(self, x, y):
-        """The height of the highest level face over a place."""
-        tops = []
-        for pos, nrm, idx in self.m.parts.values():
-            for i in range(0, len(idx), 3):
-                a, b, c = (pos[k] for k in idx[i : i + 3])
-                if nrm[idx[i]][2] > 0.9 and Polygon([a[:2], b[:2], c[:2]]).covers(Point(x, y)):
-                    tops.append(a[2])
-        return max(tops)
 
     def test_it_stands_where_the_map_has_it(self):
         plan = json.loads((TOWN / "bloomfield" / "plan.json").read_text())
@@ -55,7 +45,7 @@ class CollegeHall(unittest.TestCase):
             (349.6, -126, 39.2),
             (372.4, -104, 52.13),  # a machine on the roof
         ):
-            self.assertAlmostEqual(self.top_at(x, y), z, delta=0.12, msg=f"{x}, {y}")
+            self.assertAlmostEqual(top_at(self.m, x, y), z, delta=0.12, msg=f"{x}, {y}")
 
     def test_the_ground_makes_room_for_the_court(self):
         self.assertTrue(hall.footprint().contains(Point(354, -126)))
