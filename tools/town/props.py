@@ -27,6 +27,8 @@ CARS = (["car_sedan"] * 5 + ["car_crossover"] * 7 + ["car_suv"] * 4 + ["car_hatc
         + ["car_minivan"] * 2 + ["car_pickup"] * 2)  # fmt: skip
 LONG = {"car_van": 6.0, "car_pickup": 5.9, "car_suv": 5.1, "car_minivan": 5.2}
 
+SLANTS = [k / 5 for k in range(-4, 5)]  # how far a front walk goes along the street as it goes in
+
 
 def dice(*key):
     """A number from 0 to 1 of its own for each key."""
@@ -191,10 +193,16 @@ class Streets:
 
     def front(self, c, s, half=0.0):
         """Whether a front walk leads from the street's walk to a building, within `half` metres of
-        `s`. In the shopping streets the paving goes up to the shops: no front walks there."""
-        return not self.shopping(c.at(s)[0]) and any(
-            all(self.paved(c.at(s + e, off)[0]) for off in (4.0, 5.0, 6.5, 8.0))
+        `s`: paving that goes in, with none beside it (the forecourt of a shop is broad)."""
+
+        def paved(e, k, off, side=0.0):
+            return self.paved(c.at(s + e + k * (off - 3) + side, off)[0])
+
+        return any(
+            all(paved(e, k, off) for off in (4.0, 5.0, 6.5, 8.0))
+            and not (paved(e, k, 6.5, -4.0) or paved(e, k, 6.5, 4.0))
             for e in ((0.0,) if not half else (-half, -half / 2, 0.0, half / 2, half))
+            for k in SLANTS
         )
 
     def fronts(self):
