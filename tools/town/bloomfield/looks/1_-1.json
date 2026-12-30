@@ -156,7 +156,7 @@
    ]
   },
   "casing": "#bd8a45",
-  "roof": "#7c5445"
+  "roof": "#755a50"
  },
  "1289132260": {
   "eaves": "brackets",
@@ -622,7 +622,7 @@
     "windows": "tall"
    }
   ],
-  "roof": "#a66f48"
+  "roof": "#9c806c"
  },
  "1289132265": {
   "wall": [
@@ -761,7 +761,7 @@
    "windows.right",
    "windows.back"
   ],
-  "roof": "#7c6048",
+  "roof": "#756150",
   "split": [
    {
     "to": 0.666
@@ -1707,7 +1707,7 @@
     "#8a5344"
    ]
   },
-  "roof": "#7c5a49",
+  "roof": "#755c50",
   "pents": [
    {
     "side": "front",

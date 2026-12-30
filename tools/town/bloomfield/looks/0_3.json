@@ -677,7 +677,7 @@
    "#ebdfa9"
   ],
   "trim": "#f1efe8",
-  "roof": "#7d5f52",
+  "roof": "#765c51",
   "door": "#efeee9",
   "panes": [
    1,
@@ -2743,7 +2743,6 @@
     "deep": 2.2,
     "roof": "hip",
     "wide": 8.4,
-    "steps": 0.47,
     "colors": {
      "roof": "#4c4d50",
      "steps": [

@@ -115,7 +115,8 @@
    "https://www.youtube.com/watch?v=OEHbaGxcA8k",
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
    "windows.back"
@@ -125,7 +126,7 @@
    "#a58c69"
   ],
   "trim": "#cdc4b0",
-  "roof": "#31373f",
+  "roof": "#3b3f45",
   "frame": "#eeece5",
   "sill": "#cfc6b2",
   "door": "#1f2022",
@@ -1012,11 +1013,11 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "front": "n",
   "year": 1860,
@@ -1244,7 +1245,7 @@
     ],
     "3": [
      [
-      0.8,
+      0.7,
       "arch",
       {
        "w": 1.4,
@@ -1291,6 +1292,36 @@
       {
        "shutters": true
       }
+     ]
+    ]
+   },
+   "back": {
+    "1": [
+     [
+      0.2,
+      "door"
+     ],
+     [
+      0.5,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "small"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.8,
+      "small"
      ]
     ]
    }
@@ -1429,7 +1460,7 @@
     ]
    }
   },
-  "roof": "#8d6f58",
+  "roof": "#856d5b",
   "pents": [
    {
     "side": "front",
@@ -1549,7 +1580,7 @@
     ]
    }
   },
-  "roof": "#7d5a48",
+  "roof": "#765d51",
   "pents": [
    {
     "side": "front",
@@ -1750,7 +1781,7 @@
   ],
   "trim": "#25304a",
   "door": "#6b452f",
-  "roof": "#8a7156",
+  "roof": "#826e5a",
   "parts": [
    [
     0,
@@ -2720,15 +2751,14 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "roof",
    "chimneys",
    "panes",
    "windows.left",
    "windows.right",
-   "windows.back",
    "windows.front.2"
   ],
   "front": "n",
@@ -2739,7 +2769,7 @@
   ],
   "trim": "#ece9e0",
   "door": "#2f4a38",
-  "roof": "#746c6b",
+  "roof": "#785d53",
   "panes": [
    3,
    1,
@@ -2787,8 +2817,7 @@
       "boards",
       "#2f4a38"
      ]
-    },
-    "steps": 0.28
+    }
    }
   ],
   "windows": {
@@ -2831,6 +2860,35 @@
       "sash"
      ]
     ]
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.7,
+      "double",
+      {
+       "light": 0.8
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.6,
+      "sash"
+     ],
+     [
+      0.8,
+      "sash"
+     ]
+    ]
    }
   },
   "casing": "#2f4a38",
@@ -2844,17 +2902,18 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "n",
   "year": 1920,
   "wall": [
    "siding",
-   "#a9b3a4"
+   "#b9c2b3"
   ],
   "trim": "#f0efe9",
   "door": "#f0f0ec",
-  "roof": "#434549",
+  "roof": "#755a50",
   "panes": [
    1,
    1,
@@ -2912,8 +2971,7 @@
       "concrete",
       "#e4e2dc"
      ]
-    },
-    "steps": 0.8
+    }
    }
   ],
   "windows": {
@@ -3223,7 +3281,8 @@
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "n",
   "year": 1920,
@@ -3233,7 +3292,7 @@
   ],
   "trim": "#efece3",
   "door": "#eceae3",
-  "roof": "#4d4b4e",
+  "roof": "#776352",
   "panes": [
    1,
    1,

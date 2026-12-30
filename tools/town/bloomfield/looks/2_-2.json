@@ -675,7 +675,7 @@
    }
   ],
   "brick": "#5b3a33",
-  "roof": "#8f633f",
+  "roof": "#86705d",
   "pents": [
    {
     "side": "left",
@@ -795,7 +795,7 @@
   ],
   "door": "#26323f",
   "dormers": [],
-  "roof": "#8f633f",
+  "roof": "#86705d",
   "trim": "#f0ede4",
   "pier": [
    "boards",
@@ -1267,7 +1267,6 @@
     "posts": "square",
     "at": 0.3,
     "roof": "hip",
-    "steps": 0.78,
     "flight": 1.6,
     "colors": {
      "steps": [
@@ -1438,7 +1437,7 @@
    2
   ],
   "rail": "#2c2e30",
-  "roof": "#7d5548"
+  "roof": "#765a51"
  },
  "1289150662": {
   "unverified": [
@@ -1796,7 +1795,7 @@
    "#8a4c3e"
   ],
   "rail": "#8b8d8e",
-  "roof": "#8f7355"
+  "roof": "#86725d"
  },
  "1289150665": {
   "unverified": [
@@ -1971,7 +1970,6 @@
     "posts": "turned",
     "at": 0.47,
     "roof": "shed",
-    "steps": 0.85,
     "flight": 1.6,
     "colors": {
      "steps": [
@@ -1988,7 +1986,7 @@
   "trim": "#efeee8",
   "door": "#eeece5",
   "dormers": [],
-  "roof": "#8f633f",
+  "roof": "#86705d",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street, view of 2020",
@@ -2794,7 +2792,7 @@
    "#8d8a82"
   ],
   "dormers": [],
-  "roof": "#96795a",
+  "roof": "#8d7861",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, views of 2019 to 2026"
@@ -2919,8 +2917,7 @@
       "#9a9a97"
      ],
      "roof": "#9b9d9d"
-    },
-    "steps": 0.8
+    }
    }
   ],
   "storeys": 2,

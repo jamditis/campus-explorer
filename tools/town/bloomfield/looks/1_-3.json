@@ -946,7 +946,6 @@
     "roof": "shed",
     "posts": "round",
     "rail": false,
-    "steps": 0.85,
     "colors": {
      "steps": [
       "brick",
@@ -3000,7 +2999,7 @@
    1,
    1
   ],
-  "roof": "#8a5f40",
+  "roof": "#826a5a",
   "wall": [
    "shingles",
    "#e6dcc0"
@@ -3204,7 +3203,7 @@
    1,
    1
   ],
-  "roof": "#8a5f40",
+  "roof": "#826a5a",
   "wall": [
    "shingles",
    "#ece5d2"
@@ -3753,7 +3752,7 @@
   ],
   "trim": "#f1eee4",
   "door": "#1f2b3a",
-  "roof": "#735a49",
+  "roof": "#6c584b",
   "base": [
    "brownstone",
    "#84503f"
@@ -4262,7 +4261,7 @@
   ],
   "garage": "#e2dfd6",
   "trim": "#e8e5dc",
-  "roof": "#8a5f40",
+  "roof": "#826a5a",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, view of 2025"
@@ -4539,11 +4538,12 @@
     0.2
    ]
   ],
-  "roof": "#96683f",
+  "roof": "#8d7661",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, view of 2025"
-  ]
+  ],
+  "base_high": 0.15
  },
  "1289132291": {
   "unverified": [
