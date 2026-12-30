@@ -1,11 +1,11 @@
 """Eight houses and a garage that the kit builds from their looks (looks/-3_1.json), each with what
-a look cannot say. Seen in the street, October 2026: a large front gable with an arched window between
-two small ones and an oval window beside the door; steep pointed front gables; a wide shed dormer
-over a white portico with an arch in it; a chimney, white with red brick at its top and two clay
-pots, up the middle of a front gable between two half-round windows, over a sun porch glazed all
-round; a porch closed with cream lattice; beam ends and a low wall of round field stones at a
-recessed porch; half timbers in a front gable; a lawn behind a retaining wall of old concrete with
-stairs at its left end; a green pipe rail along the pavement; small windows in garage doors.
+a look cannot say. Seen in the street, October 2026: a large front gable with an arched window
+between two small ones and an oval window beside the door; steep pointed front gables; a wide
+shed dormer over a white portico with an arch in it; a chimney, white with red brick at its top and
+two clay pots, up the middle of a front gable between two half-round windows, over a sun porch
+glazed all round; a porch closed with cream lattice; beam ends and a low wall of round field stones
+at a recessed porch; half timbers in a front gable; a lawn behind a retaining wall of old concrete
+with stairs at its left end; a green pipe rail along the pavement; small windows in garage doors.
 Seen from above in Google Earth, by eye, December 2026: the clipped front gables, the flat roofs at
 the back in their own colours, the colours of the chimneys, the decks behind two houses.
 UNVERIFIED: all sizes, how many rafters, slats, posts and stones; where the two white stacks and the
@@ -318,10 +318,9 @@ def small_panes(h):
         lo, hi = h.extent[h.head]
         w, t = front(h, lo + (hi - lo) * at)
         wide, z = sides.size(kind, more)[0] - 0.3, h.low + h.base + 1.68
-        print("DBG g",at,w.len,t,z,h.low,h.base)
         for k in range(4):
             s = t - wide / 2 + wide * k / 4
-            w.flat(s + 0.05, s + wide / 4 - 0.05, z, z + 0.32, "glass", 0.03)
+            w.flat(s + 0.05, s + wide / 4 - 0.05, z, z + 0.32, "glass", 0.06)
 
 
 def whole(h):
@@ -487,7 +486,6 @@ def pipe_rail(h, road, more=2.0):
         out = next((o / 10 for o in range(80, 300) if road.distance(Point(spot(o / 10))) < 0.35), 0)
         if out:
             line.append((*spot(out), h.ground(*spot(out))))
-    print("DBG rail",len(line),n,line[:2],[w.at(0,0,14)[:2]])
     for x, y, z in line:
         h.m.box((x, y), w.u, (0.03, 0.03), z - 0.2, z + 1.0, mat)
     for a, b in zip(line, line[1:], strict=False):
