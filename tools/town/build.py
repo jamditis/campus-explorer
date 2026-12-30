@@ -156,11 +156,12 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
-        side, whose = {}, {}
+        side, whose, plan = {}, {}, box(p.x0, p.y0, p.x1, p.y1)
         for f, name in faces_of(shapes, p.window.bounds, CELL):
             if name == "hole":
                 continue
-            name = name or "yard"
+            if name is None:  # past the plan's edge a walk or a street goes on over the grass
+                name = "yard" if plan.contains(f.representative_point()) else "lawn"
             drop = KERB if name in low else 0.0
             at = lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
             for a, b in edges(f):
@@ -669,6 +670,7 @@ def main(folder, out, window=None):
             p.own.grown(p.d)
         p.props = props.Props(p)
         p.props.ready(p.laid["road"], holes)
+        m.props = p.props
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
     route = LineString(p.own.ROUTE)
@@ -690,7 +692,9 @@ def main(folder, out, window=None):
     astray = p.props.in_the_road() if p.props else []
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
-    free = loose.town(m, p.z)
+    free, tall = loose.town(m, p.z), ("lamp_", "signal_", "utility_pole")
+    posts = [r[1:3] for r in p.props.rows if r[0].startswith(tall)] if p.props else []
+    free = [q for q, on in zip(free, loose.held(free, posts), strict=True) if not on]
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     n = m.triangles()

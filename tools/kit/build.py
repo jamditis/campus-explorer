@@ -24,6 +24,7 @@ NAMES = {
 ROUGH = {
     "paint": 0.7,
     "gloss": 0.3,
+    "petal": 0.8,
     "glass": 0.08,
     "lens": 0.4,
     "globe": 0.4,

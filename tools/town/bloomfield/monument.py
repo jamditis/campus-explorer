@@ -608,7 +608,7 @@ def plant(m, p):
     row(m, p, (17.5, -152.0), (16.5, -159.2), 0.6, 0.95, PURPLE)
     row(m, p, (10.4, -152.4), (13.2, -157.7), 0.5, 0.75, garden.BODY)
     tip = shape(ISLAND).buffer(-0.35).intersection(box(5, -166, 20, -160.3))
-    garden.in_bloom(m, list(tip.exterior.coords)[:-1], ground, 0.5)
+    garden.in_bloom(m, list(tip.exterior.coords)[:-1], ground)
     # the north part: the trees' rings, the board, the flags, bushes at the end
     for x, y, *_ in TREES:
         garden.bed(m, ring((x, y), 0.95, 14), ground)

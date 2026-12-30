@@ -98,6 +98,13 @@ class Props:
         self.rows.append([kind, x, y, z, turn, scale, tint, pitch, roll])
         return True
 
+    def grow(self, kind, x, y, z, turn, scale=1.0, tint=-1):
+        """A plant of a bed at the height `z`: it asks for no spot and takes none."""
+        if kind not in self.kinds:
+            raise KeyError(f"the kit has no {kind} (viewer/kit.json)")
+        tint = int(tint[1:], 16) if isinstance(tint, str) else tint
+        self.rows.append([kind, x, y, z, turn, scale, tint, 0.0, 0.0])
+
     def in_the_road(self, deep=0.1):
         """[(kind, x, y)] of what stands upright `deep` metres or more inside the roadway."""
         road = self.road.buffer(-deep)

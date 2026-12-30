@@ -276,7 +276,7 @@ def garden_(m, f, p):
     c = (19.3, -8.6)
     ring = [f.at(c[0] + 2.7 * math.cos(math.tau * k / 24), c[1] + 1.5 * math.sin(math.tau * k / 24))
             for k in range(24)]  # fmt: skip
-    garden.in_bloom(m, ring, p.z, 0.42)
+    garden.in_bloom(m, ring, p.z)
     for k in range(9):
         t = math.tau * k / 9 + 0.3
         q = f.at(c[0] + 2.75 * math.cos(t), c[1] + 1.55 * math.sin(t))

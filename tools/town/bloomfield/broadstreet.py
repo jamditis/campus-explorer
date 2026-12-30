@@ -359,27 +359,38 @@ def bench(m, z, q, u):
         m.box(spot(a, 0.02), u, (0.03, 0.24), z, z + 0.62, red)
 
 
+def behind(road, q, least=0.35):
+    """The spot, or the nearest one `least` metres behind the curb of the roadway."""
+    at = Point(q)
+    if at.distance(road) >= least:
+        return q
+    rim = road.intersection(at.buffer(20)).buffer(least + 0.01).boundary
+    to = rim.interpolate(rim.project(at))
+    return to.x, to.y
+
+
 def plant(s, m, p):
     """`s`: the streets' rules (props.Streets)."""
     x, n = s.x, 0
     if x.road.distance(WAY.path([(FROM, 0), (TO - 1, 0)])) > 1:
         return 0
     inside = lambda q: p.window.contains(Point(q))  # noqa: E731
-    walk = lambda k, off: WAY.at(k, edge(1, k) + off)  # noqa: E731
+    clear = lambda q: behind(x.road, q)  # noqa: E731
+    walk = lambda k, off: clear(WAY.at(k, edge(1, k) + off))  # noqa: E731
 
     def out(k, side=1):  # the way from the street to its side
         _, u = WAY.frame(k)
         return -u[1] * side, u[0] * side
 
     for (k, side), kind, panel_too in LAMPS:
-        q, u = WAY.at(k, side * (edge(side, k) + 0.7)), out(k, side)
+        q, u = clear(WAY.at(k, side * (edge(side, k) + 0.7))), out(k, side)
         if inside(q):
             n += x.put("lamp_cobra", *q, math.atan2(-u[1], -u[0]), 0.4, always=True)
             banner(m, p.z(*q), q, u, kind)
             if panel_too:
                 solar(m, p.z(*q), q, u)
     for a, b in MASTS:
-        q, to = WAY.at(*a), WAY.at(*b)
+        q, to = clear(WAY.at(*a)), WAY.at(*b)
         if inside(q):
             turn = math.atan2(to[1] - q[1], to[0] - q[0])
             n += x.put("signal_mast", *q, turn, 0.4, always=True)
