@@ -465,7 +465,7 @@
    ]
   },
   "trim": "#f4f2ec",
-  "roof": "#aaa9a7",
+  "roof": "#a2a7a0",
   "door": "#6b2a2a",
   "panes": [
    1,
@@ -515,7 +515,20 @@
     "roof": "hip"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "front",
+   "parts",
+   "wall",
+   "walls",
+   "trim",
+   "door",
+   "panes",
+   "windows",
+   "porches"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s175_504": {
   "front": "n",
@@ -1232,7 +1245,7 @@
    "siding",
    "#e6e4da"
   ],
-  "roof": "#cfccc4",
+  "roof": "#a6ada4",
   "trim": "#e9e6dd",
   "garage": "#e2dfd6",
   "windows": {
@@ -1273,7 +1286,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches",
+   "door"
+  ],
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "s274_552": {
   "wall": [
@@ -1360,7 +1383,7 @@
    "siding",
    "#cfcabb"
   ],
-  "roof": "#827f7b",
+  "roof": "#7e827b",
   "trim": "#e9e6dd",
   "garage": "#e2dfd6",
   "windows": {
@@ -1399,7 +1422,16 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "trim",
+   "garage",
+   "windows",
+   "porches",
+   "parts",
+   "base_high",
+   "door"
+  ],
   "parts": [
    [
     0.0,
@@ -1420,7 +1452,10 @@
     0.12
    ]
   ],
-  "base_high": 0.12
+  "base_high": 0.12,
+  "src": [
+   "New Jersey's aerial photograph of 2020 (roof)"
+  ]
  },
  "1126027200": {
   "front": "n",

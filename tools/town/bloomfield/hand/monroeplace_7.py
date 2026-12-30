@@ -48,7 +48,7 @@ GALLERIES = {
     WING: [([3.5, 10.9, 13.65, 16.5, "flat", 4.1, 0.0], "ne"), ([0.1, 3.5, 12.15, 16.5, "flat",
     4.1, 0.0], "nw")],
 }  # fmt: skip
-SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), SMALL: (0,)}  # which open porches have sawn brackets
+SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), LOW: (0,), SMALL: (0,)}  # with sawn brackets
 
 
 class Old(houses.House):
@@ -195,19 +195,20 @@ def extras(h, name, known):
         mansard(h, h.main, *MANSARDS[name], looks.material(*known["walls"]["top"]))
     if name in GALLERIES:
         spec = next(q for q in known["porches"] if q["kind"] == "open")
-        gallery(h, GALLERIES[name], spec)
+        with h.painted(spec):
+            gallery(h, GALLERIES[name], spec)
     for k in SCROLLED.get(name, ()):
         spec = [q for q in known["porches"] if q["kind"] != "stoop"][k]
         scrollwork(h, [q for q in h.parts if q not in h.solids][k], spec)
-    if name == GOTHIC:
+    if name in (GOTHIC, LOW):
         bargeboard(h, h.main)
     if name == SHINGLED:
         lantern(h, h.main)
 
 
 def lantern(h, q, half=1.0, high=1.35):
-    """The small square lantern on the middle of a low roof (seen in the street, October 2026)."""
-    x, y, foot = (q.x0 + q.x1) / 2, (q.y0 + q.y1) / 2, q.top() - 0.5
+    """The small square lantern on a low roof, near its front (seen in the street, October 2026)."""
+    x, y, foot = (q.x0 + q.x1) / 2, q.y1 - 2.6, q.top() - 0.8
     top = q.top() + high
     ring = lambda r: [(x - r, y - r), (x + r, y - r), (x + r, y + r), (x - r, y + r)]  # noqa: E731
     for k in range(4):
@@ -217,7 +218,7 @@ def lantern(h, q, half=1.0, high=1.35):
         for s in (0.3, 1.05):
             w.flat(s - 0.05, s + 0.7, h.low + top - 1.15, h.low + top - 0.2, "trim", 0.02)
             w.flat(s, s + 0.65, h.low + top - 1.1, h.low + top - 0.25, "glass", 0.03)
-        h.face([(*a, top), (*b, top), (*d, top), (*c, top)][::-1], "trim")
+        h.face([(*a, top), (*b, top), (*d, top), (*c, top)], "trim")
         h.face([(*c, top), (*d, top), (*d, top + 0.12), (*c, top + 0.12)], "trim")
         h.face([(*c, top + 0.12), (*d, top + 0.12), (x, y, top + 0.5)], "roof")
 
@@ -293,6 +294,12 @@ def gallery(h, boxes, spec):
             long = math.dist(*line[s])
             start = h.sign(s) * (ax if s in "sn" else ay)
             ways = [(t - start, half) for t, half in h.groups] if (k, s) == (0, h.head) else []
+            if ways and "steps" in spec:  # elsewhere than before the door; the walk goes there too
+                wide = sum(math.dist(*edge_lines(houses.Part(b), o)[s]) for b, o in boxes)
+                t = spec["steps"] * wide
+                ways = [(t, 0.8)]
+                x = ax + (bx - ax) * t / long
+                h.doorway = [*h.doorway[:2], h.xy(x, h.main.side("n")[0][1])]
             fore.bay(h, line[s], s, *fore.spaced(long, ways, ways, 2.5), h.base, top, spec)
             for t, half in ways:
                 fore.steps(h, (ax + (bx - ax) * t / long, ay + (by - ay) * t / long), s, half - 0.1)
@@ -334,7 +341,7 @@ def scrollwork(h, q, spec):
 
 
 def bargeboard(h, q):
-    """The front gable of the Gothic house: the scallops under its board, two brackets at its
+    """The front gable of a Gothic house: the scallops under its board, two brackets at its
     feet."""
     y, mid, top = q.y1 + 0.03, (q.x0 + q.x1) / 2, q.top()
     n = 9

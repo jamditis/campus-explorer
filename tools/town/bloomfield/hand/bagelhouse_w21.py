@@ -1,8 +1,9 @@
 """The two-storey shop of brown brick on Bloomfield Avenue: the kit's house as its look says it
-(looks/-2_-1.json), with what the kit has not. Street photographs of August 2018 and the street seen
-by eye in October 2026: the stepped parapet with a raised middle and its small round ornament, the
-thin stone band under it, the dark red tiled pent roof over the whole ground floor, and the sign
-over it, here with a neutral word. UNVERIFIED: the steps' widths and heights, the sign's size."""
+(looks/-2_-1.json), with what the kit has not. Street photographs of August 2018 and the street
+seen by eye in October 2026: the stepped parapet with a raised middle and its small round ornament,
+the thin stone band under it, the dark red tiled pent roof over the whole ground floor, and the
+blue and red sign over its left part, here with a neutral word.
+UNVERIFIED: the steps' widths and heights, the sign's size."""
 
 import math
 from pathlib import Path
@@ -31,9 +32,10 @@ def build(m, p):
     with m.inferred(looks.guessed(row, look).__contains__):
         home.build(p.own.detail(kit.Polygon(b["body"][0][0])))
     part = max(home.solids, key=lambda q: q.low)  # the two-storey body at the street
-    mats = home.mats | {"sign": looks.paint("#efe9da", "metal"), "ink": looks.paint("#5a2a24"),
+    mats = home.mats | {"sign": looks.paint("#2c4a86", "metal"), "ink": looks.paint("#f2f0ea"),
+                        "red": looks.paint("#a8332e", "metal"),
                         "stone": looks.paint("#cfc5b0"),
-                        "tile": looks.paint("#6b332c")}  # fmt: skip
+                        "tile": looks.paint("#7a2f28")}  # fmt: skip
     w = Wall(m, *(home.xy(*q) for q in part.side(home.head)), mats)
     top = home.low + part.low
     for a, c, high in STEPS:
@@ -45,10 +47,11 @@ def build(m, p):
                  + 0.24 * math.sin(k * math.pi / 8), 0.06) for k in range(16)]  # fmt: skip
     m.poly(disc, mats["stone"])
     pent = home.low + 4.35
-    fronts.cornice(w, {"kind": "tile", "high": 1.4, "deep": 0.95, "color": "#6b332c"}, pent, 2)
+    fronts.cornice(w, {"kind": "tile", "high": 1.4, "deep": 0.95, "color": "#7a2f28"}, pent, 2)
     for s, way in ((-0.1, 1), (w.len + 0.1, -1)):  # its two ends
         end = [w.at(s, pent - 1.4, 0), w.at(s, pent - 1.4, 0.95), w.at(s, pent, 0)]
         m.poly(end[::way], mats["tile"])
-    s = w.len * 0.42
+    s = w.len * 0.2
     w.slab(s - 1.9, s + 1.9, pent - 0.75, pent + 0.05, 0.62, "sign", back=0.5)
+    w.slab(s - 1.9, s + 1.9, pent - 0.75, pent - 0.63, 0.63, "red", back=0.5)
     letters.write(w, "BAGELS", 0.46, s, pent - 0.58, "ink", 0.64)

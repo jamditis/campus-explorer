@@ -17,7 +17,7 @@ from woodhouse import House, area, clear, door, materials, rows
 
 ID = "1288467577"
 BRICK = ("brick", "wall_brick_8a5a48", "#8a5a48")
-MATS, PORCH = materials("#dfd3c1", "#f0ede4", "#6f7068", "#3a2c24", base=BRICK)
+MATS, PORCH = materials("#e8e6de", "#f3f1ea", "#777a7d", "#3a2c24", base=BRICK)
 WALL, TRIM, ROOF = MATS["wall"], MATS["trim"], MATS["roof"]
 FLOOR, EAVE = 40.95, 47.35
 FRONT, CROSS, WING = (2.0, 7.3, 0.9, 7.4), (3.2, 11.4, 0.9, 11.4), (11.4, 15.3, 2.6, 11.4)
@@ -69,6 +69,8 @@ def building(m, ground):
     gabled(f, (FRONT[0], 8.0, *FRONT[2:]), 0.4, EAVE, 50.9, ROOF, TRIM, "e", 0.2, 0.45)
     gabled(f, (9.0, WING[1], *WING[2:]), 0.4, EAVE, 49.95, ROOF, TRIM, "e", 0.2, 0.4)
     f.solid(6.4, 7.1, 2.2, 2.9, 49.5, 52.9, BRICK)
+    with m.inferred():  # there are more than one; the scan shows only the first
+        f.solid(13.7, 14.3, 6.7, 7.3, 48.8, 51.6, BRICK)
     sunroom(f, h, ground)
 
 

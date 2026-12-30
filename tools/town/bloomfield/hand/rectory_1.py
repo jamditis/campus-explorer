@@ -58,6 +58,19 @@ def stones(kit):
     return casing
 
 
+def gable_stones(kit):
+    """The same stones for the windows laid on a gable, which the kit draws without `casing`; the
+    dormers (narrow walls) have none."""
+
+    def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
+        kit(w, s, z0, wide, tall, look, kind, panes)
+        if w.len > 5:
+            a, b = s - wide / 2 - 0.1, s + wide / 2 + 0.1
+            stones(lambda *_: None)(w, a, b, z0, z0 + tall, False, kind)
+
+    return flat_window
+
+
 def build(m, p):
     known = looks.table(Path(__file__).parents[1])[ID]
     row = next(q for q in p.d["buildings"] if q["id"] == ID)
@@ -69,12 +82,12 @@ def build(m, p):
     )
     home.main.__class__ = Clipped
     with m.inferred(looks.guessed(row, known).__contains__):
-        kit = sides.casing
-        sides.casing = stones(kit)
+        kit = sides.casing, sides.flat_window
+        sides.casing, sides.flat_window = stones(kit[0]), gable_stones(kit[1])
         try:
             home.build(2)
         finally:
-            sides.casing = kit
+            sides.casing, sides.flat_window = kit
     for s in houses.SIDES:
         a, b = home.main.side(s)
         w = Wall(m, home.xy(*a), home.xy(*b), home.mats)

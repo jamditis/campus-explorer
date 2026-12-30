@@ -4,10 +4,12 @@ from its look (looks/1_1.json), and on its gable to Elm Street what the kit has 
 broad painted
 chimney that stands outside the wall from the ground, and the one hipped roof over the two square
 bays beside
-it. UNVERIFIED: their measures."""
+it; and round clipped bushes before the front, seen in the street in 2026. UNVERIFIED: their
+measures and the number of the bushes."""
 
 from pathlib import Path
 
+import garden
 import houses
 import looks
 
@@ -57,3 +59,9 @@ def build(m, p):
         h.face([c, a, e, d], "roof")
         h.face([(FROM, o, z), (FROM, y, z), e], "roof")
         h.face([(TO, y, z), (TO, o, z), d], "roof")
+        x = h.wall_line(h.main, "w") - 1.0
+        lo, hi = h.wall_line(h.main, "s"), h.wall_line(h.main, "n")
+        for k, share in enumerate((0.08, 0.22, 0.35, 0.65, 0.78, 0.92)):
+            r = (0.6, 0.7, 0.55, 0.55, 0.7, 0.6)[k]
+            c = h.xy(x, lo + (hi - lo) * share)
+            garden.bush(m, c, h.ground(*c) - 0.05, r, r * 1.7)

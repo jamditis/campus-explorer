@@ -15,7 +15,7 @@ from pathlib import Path
 import verges
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon
-from shapely.ops import nearest_points, unary_union
+from shapely.ops import nearest_points, substring, unary_union
 from shapely.strtree import STRtree
 
 KIT = Path(__file__).parents[1] / "kit"
@@ -185,6 +185,9 @@ class Streets:
         self.drives = unary_union(yards)
         prepare(self.drives)
         self.corners = [Point(c) for c in streets["crossing"]]
+        bars = (Polygon(r[0]) for r in self.p.d["white"])
+        self.bars = STRtree([b for b in bars if 1.2 < b.area < 2.2])  # of the crossings
+        self.lost = []  # signs of a corner that found no spot
         self.wires, self.no_stop = [], []  # (curb, from, to): where the curb is painted
 
     def shopping(self, q):
@@ -279,6 +282,20 @@ class Streets:
                     break
         return n
 
+    def signs(self, rows):
+        """Signs seen beside the road: [(kind, spot, the way the driver looks who reads it)]."""
+        n = 0
+        for kind, spot, heading in rows:
+            hit, face = self.nearest(spot, 14), math.radians(270 - heading)
+            for e in (0, 1, -1, 2, -2, 3, -3) if hit else ():
+                q = hit[0].at(hit[1] + e, 0.65)[0]
+                if self.beside(q) and self.x.put(kind, *q, face, 0.3):
+                    n += 1
+                    break
+            else:
+                self.lost.append((kind, *spot, heading))
+        return n
+
     def middle(self, spots):
         """The paddles for people on foot on the centre line."""
         n = 0
@@ -328,54 +345,75 @@ class Streets:
         return n
 
     def corner_signs(self):
-        """Stop signs where a small street meets a larger one, street names, no parking there."""
-        large = {"primary": 4, "secondary": 3, "tertiary": 2}
-        rows = [(LineString(s["line"]), large.get(s["kind"], 1), s) for s in self.map["streets"]]
-        tree, n = STRtree([r[0] for r in rows]), 0
-        lights = [Point(q) for q in self.p.d["signals"]]
-        for line, rank, street in rows:
-            for end, back in ((0, 1), (-1, -2)):
-                a = line.coords[end]
-                over = [
-                    rows[i]
-                    for i in tree.query(Point(a).buffer(1.0))
-                    if rows[i][2]["name"] != street["name"] and rows[i][0].distance(Point(a)) < 1
-                ]
-                if not over or max(r[1] for r in over) <= rank and rank > 1:
+        """The signs that stand at the corners as somebody saw them (`look.CORNERS`: which, the
+        middle of the corner, the way the driver looks), each with the street's name beside it."""
+        n = 0
+        for which, x, y, heading in self.look.CORNERS:
+            u = math.sin(math.radians(heading)), math.cos(math.radians(heading))
+            way = self.approach((x, y), u)
+            kind = "sign_yield" if which == "yield" else "sign_stop"
+            for side in (1,) if which == "right" else (1, -1):
+                spot = way and self.before_the_corner(way, side)
+                if not spot:
+                    self.lost.append((which, x, y, heading, side))
                     continue
-                if any(k.distance(Point(a)) < 32 for k in lights) or (
-                    street["oneway"] and end == 0
-                ):
-                    continue
-                b = line.coords[back]
-                d = math.dist(a, b)
-                u = ((a[0] - b[0]) / d, (a[1] - b[1]) / d)  # the way a driver comes to the corner
-                near = [c for c in self.curbs if c.line.distance(Point(a)) < 25]
-                best = None
-                for back_off in (7.0, 8.5, 10.0, 11.5):
-                    ray = LineString(
-                        [
-                            (a[0] - u[0] * back_off, a[1] - u[1] * back_off),
-                            (
-                                a[0] - u[0] * back_off + u[1] * 12,
-                                a[1] - u[1] * back_off - u[0] * 12,
-                            ),
-                        ]
-                    )
-                    hits = [ray.intersection(c.line) for c in near if ray.intersects(c.line)]
-                    hits = [h for h in hits if h.geom_type == "Point"]
-                    if hits:
-                        h = min(hits, key=lambda h, r=ray: h.distance(Point(r.coords[0])))
-                        best = (h.x + u[1] * 0.75, h.y - u[0] * 0.75)
-                        break
-                if best and self.beside(best):
-                    face = math.atan2(-u[1], -u[0])
-                    if self.x.put("sign_stop", *best, face, 0.4):
-                        n += 1
-                        q = (best[0] + u[0] * 2.2, best[1] + u[1] * 2.2)
-                        if self.beside(q):
-                            self.x.put("sign_street_name", *q, face, 0.3)
+                q, (c, s) = spot
+                face = math.atan2(-s, -c)
+                n += self.x.put(kind, *q, face, 0.3, always=True)
+                name = (q[0] - c * 1.6 + s * 0.1, q[1] - s * 1.6 - c * 0.1)
+                if side > 0 and self.beside(name):
+                    self.x.put("sign_street_name", *name, face, 0.3)
         return n
+
+    def approach(self, corner, u):
+        """The street on which a driver comes to `corner` looking along `u`, as a line that begins
+        there."""
+        best = None
+        for s in self.map["streets"]:
+            line = LineString(s["line"])
+            if line.distance(Point(corner)) > 6:
+                continue
+            at = line.project(Point(corner))
+            for end in (0, line.length):
+                far = line.interpolate(at + max(min(end - at, 25), -25))
+                d = math.dist(corner, (far.x, far.y))
+                cos = ((corner[0] - far.x) * u[0] + (corner[1] - far.y) * u[1]) / max(d, 0.1)
+                if d > 12 and cos > 0.8 and (best is None or cos > best[0]):
+                    piece = substring(line, at, end)
+                    best = cos, piece
+        return best and best[1]
+
+    def before_the_corner(self, way, side, back=0.65):
+        """The first spot at the right side (`side` 1) of a driver on `way`, or at the left, where
+        the curb runs straight again: (spot, the way the driver looks)."""
+        rows, bars = [], [self.bars.geometries[i] for i in self.bars.query(way.buffer(2.5))]
+        # the far side of the crossing before the corner
+        past = max((d for d in (way.project(b.centroid) for b in bars) if d < 24), default=0) + 1.5
+        for k in range(8, int(min(way.length, 34) * 2)):
+            a, b = way.interpolate(k / 2), way.interpolate(k / 2 + 1)
+            d = a.distance(b)
+            if d < 0.5:
+                break
+            u = ((a.x - b.x) / d, (a.y - b.y) / d)  # toward the corner
+            r = (u[1] * side, -u[0] * side)
+            ray = LineString([(a.x, a.y), (a.x + r[0] * 13, a.y + r[1] * 13)])
+            edge = ray.intersection(self.x.road.boundary)
+            wide = Point(a).distance(edge) if not edge.is_empty else None
+            rows.append((wide, (a.x, a.y), u, r, k / 2))
+        for i in range(len(rows) - 12):
+            on = [w for w, *_ in rows[i : i + 13] if w is not None]
+            if rows[i][0] is None or len(on) < 10:
+                continue
+            usual = sorted(on)[len(on) // 2]
+            if usual < 2 or abs(rows[i][0] - usual) > 0.3:
+                continue
+            for wide, a, u, r, at in rows[i + 2 :]:  # a metre on
+                if wide is None or at < past or abs(wide - usual) > 0.6:
+                    continue
+                q = (a[0] + r[0] * (wide + back), a[1] + r[1] * (wide + back))
+                if self.beside(q) and self.x.clear(*q, 0.3):
+                    return q, u
+        return None
 
     def poles(self):
         """Wooden poles along one side of a street: those of the map, and where it has none one

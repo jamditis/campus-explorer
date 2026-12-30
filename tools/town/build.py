@@ -25,6 +25,7 @@ import frontwalks
 import furniture
 import houses
 import looks
+import loose
 import mesh as mesh_math
 import outskirts
 import props
@@ -430,7 +431,7 @@ def buildings(m, p, table, road, route):
             continue
         far = first.distance(route)
         near = [solid[i] for i in tree.query(first.buffer(2)) if i != n]
-        done = []
+        done, roofs = [], []
         known = table.get(b["id"])
         if known and fronts.KEYS & set(known):
             done = block(m, p, b, known, look, near, road, 2 if far < p.own.NEAR else 1)
@@ -443,7 +444,9 @@ def buildings(m, p, table, road, route):
             for ring, top in b["body"]:
                 shape = Polygon(ring)
                 c = shape.representative_point()
-                low = max((t for s, t in done if s.contains(c) and t < top), default=None)
+                under = [k for k, (s, t) in enumerate(done) if s.contains(c) and t < top]
+                under = max(under, key=lambda k: done[k][1], default=None)
+                low = None if under is None else done[under][1]
                 plant = low is not None and is_plant(top - low, shape, first)
                 style = looks.PLANT if plant else look["style"]
                 mats = looks.PLANT_MATS if plant else look["mats"]
@@ -453,7 +456,7 @@ def buildings(m, p, table, road, route):
                         continue
                     for s, e, party in pieces(a, bb, near if low is None else []):
                         mid = Point((s[0] + e[0]) / 2, (s[1] + e[1]) / 2)
-                        foot = low if low is not None else min(p.z(*s), p.z(*e)) - 0.3
+                        foot = roofs[under] if low is not None else min(p.z(*s), p.z(*e)) - 0.3
                         side = "party" if party else "back" if plant else "street" if (
                             low is not None or mid.distance(road) < 13) else "back"  # fmt: skip
                         away = mid.distance(route)
@@ -475,6 +478,7 @@ def buildings(m, p, table, road, route):
                 par = (facade.STYLE | style)["parapet"]
                 roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
                 done.append((shape, top))
+                roofs.append(top - par)  # what stands on it begins there, not at the parapet's top
                 if not plant and far < 260:
                     units(m, shape, top - par, b["id"], [s for s, _ in done[1:]])
     return count
@@ -524,6 +528,7 @@ def block(m, p, b, known, look, near, road, detail):
         look["mats"]
         | {k: looks.paint(known[k], "metal") for k in ("door", "garage", "rail") if k in known},
     )
+    roofs = []  # how high the roof of each body lies
     if "sill" in known:
         mats["sill"] = looks.paint(known["sill"])
     tall = [t for r, t in b["body"] if Polygon(r).area >= 60]
@@ -531,13 +536,18 @@ def block(m, p, b, known, look, near, road, detail):
     for ring, top in b["body"]:
         shape = Polygon(ring)
         c = shape.representative_point()
-        low = max((t for s, t in done if s.contains(c) and t < top), default=None)
+        under = [k for k, (s, t) in enumerate(done) if s.contains(c) and t < top]
+        under = max(under, key=lambda k: done[k][1], default=None)
+        low = None if under is None else done[under][1]
         plant = low is not None and known.get("plant", is_plant(top - low, shape, done[0][0]))
         r = list(shapely.geometry.polygon.orient(shape).exterior.coords)
         names = {"wall": "wall", "walls": "wall", "windows": "window", "trim": "trim"}
-        guess = tuple(names[k] for k in looks.unsure(known, ()) if k in names)
+        unsure = looks.unsure(known, ())
+        guess = tuple(names[k] for k in unsure if k in names)
+        leaf = mats.get("door") if "door" in unsure else None
         with m.inferred(
-            lambda mat, plant=plant, guess=guess: plant
+            lambda mat, plant=plant, guess=guess, leaf=leaf: plant
+            or mat == leaf
             or known.get("unverified") is True
             or (mat[1].startswith(guess))
         ):
@@ -545,14 +555,17 @@ def block(m, p, b, known, look, near, road, detail):
             body = fronts.Block(m, r, b["low"], top, own | {"levels": [0]} if plant else known,
                                 looks.PLANT_MATS if plant else mats, front,
                                 None if plant else whole)  # fmt: skip
-            body.number = len(done)
-            foot = lambda s, e, low=low: low if low is not None else (  # noqa: E731
+            body.number, body.key = len(done), b["id"]
+            # on the roof below, which lies lower than the top of its parapet
+            flat = None if low is None else roofs[under]
+            foot = lambda s, e, flat=flat: flat if flat is not None else (  # noqa: E731
                 min(p.z(*s), p.z(*e)) - 0.3)  # fmt: skip
             hem = near if low is None else []
             body.build(lambda s, e, hem=hem: pieces(s, e, hem), foot, detail, low is None)
             par = 0.05 if plant else known.get("parapet", 0.6)
             roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
         done.append((shape, top))
+        roofs.append(top - par)
     return done
 
 
@@ -652,12 +665,16 @@ def main(folder, out, window=None):
     for q in hand:
         q.build(m, p)
     enter(p, m.houses)  # those of the modules by hand too
+    off_the_porches(p)
     with m.inferred():
         if street:
             print("props", street.build(m, p, read(folder, "streets")))
         else:
             print("signals, lamps", furniture.build(m, p, road, route))
     print("own buildings", m.triangles() - n)
+    free = loose.town(m, p.z)
+    for at, size in free:
+        print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     n = m.triangles()
     if window:
         mesh_math.write_glb(m.square(None, None, where["origin"]), out,
@@ -693,6 +710,13 @@ def main(folder, out, window=None):
         shifted = wide.square(None, None, where["origin"])
         mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
+    finish(free)
+
+
+def finish(free):
+    """A town in squares with parts that hang in the air is not done (Newark's wires do hang)."""
+    if free:
+        sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
 
 
 def squared(trees, i, j, cell, origin):
