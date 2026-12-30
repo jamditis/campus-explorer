@@ -66,7 +66,7 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
    - Next on the campus, in this order: the gymnasium, once a
-     photograph turns up (none is public); joints in the walks and the black benches of the quad; thin dark slivers at
+     photograph turns up (none is public); joints in the walks and the green picnic tables of the quad; thin dark slivers at
      lawn corners near Franklin Street; dark red shrubs with leaves (`viewer/shrubs.js` paints every
      leafy shrub green, so the barberries are smooth now); the houses 1288467561, 1288467562 and 1288467563 on Spruce Street, 164 Liberty Street
      (786603386) and the student affairs house (786603388), which no photograph shows for certain. The college's bell stands
