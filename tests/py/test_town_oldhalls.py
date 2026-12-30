@@ -126,7 +126,7 @@ class OldHalls(unittest.TestCase):
 
     def test_nothing_stands_far_from_them(self):
         for name, (module, _, _) in HALLS.items():
-            reach = 2.7 if "19" in name else 1.7  # its iron stair stands on the lawn
+            reach = 2.7 if name[:2] == "19" or "Seibert" in name else 1.7  # an iron stair, a rail
             reach = 4.2 if "Franklin" in name else reach  # over its open walks
             near = module.footprint().buffer(reach, join_style="mitre")
             points = [p for pos, _, _ in self.m[name].parts.values() for p in pos]
