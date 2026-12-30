@@ -2,7 +2,7 @@
 
 **Goal: one unified campus.** The viewer shows a single scene: main campus, north campus and Sprague Library/Café Diem at their real coordinates, on shared terrain, with no scene picker. Today the browser export merges tiles from several source `.blend` files that share one Blender origin; the long-term goal is a single `.blend` (see "One scene" below).
 
-What the browser viewer at <https://jamditis.github.io/campus-explorer/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` takes the standard set; see `tools/viewer-test/README.md`). The viewer's architecture is in [VIEWER.md](VIEWER.md).
+What the browser viewer at <https://redhawk.world/> still needs. Pick an unchecked item, open a PR that references it, and tick it in the same PR. Every visual change needs before/after screenshots of the same views (`node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json <outdir> --compare` takes the standard set; see `tools/viewer-test/README.md`). The viewer's architecture is in [VIEWER.md](VIEWER.md).
 
 ## Realism
 
