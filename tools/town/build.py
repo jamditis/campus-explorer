@@ -605,10 +605,9 @@ def main(folder, out, window=None):
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
-    walks, _ = front_walks(p, table, hand)
-    walks = unary_union([w for _, w in walks])
-    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand, walks)
     street = getattr(p.own, "streetscape", None)
+    walks = unary_union([w for _, w in front_walks(p, table, hand)[0]]) if street else None
+    ground(m, p, holes, unary_union([hidden, p.own.raised()]).buffer(-0.02), hand, walks)
     if street:
         props.species(p.d, street.MIX)
         p.props = props.Props(p)
