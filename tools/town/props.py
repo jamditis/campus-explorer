@@ -596,7 +596,12 @@ class Streets:
     def plates(self, m, mat):
         """The red plates with domes for the feet at both ends of every marked crossing: where the
         paint of the crossing faces a walk."""
-        done, top = [], getattr(self.p, "top", self.p.z)
+        done, net = [], getattr(self.p, "net", None)
+
+        def top(x, y):  # the ground as drawn, else as it was measured
+            z = getattr(self.p, "top", self.p.z)(x, y)
+            return (net and net.z(x, y, z)) or z
+
         for ring in self.p.d["white"]:
             bar = Polygon(ring[0])
             if not 1.3 < bar.area < 1.6:

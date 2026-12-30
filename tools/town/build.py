@@ -40,6 +40,7 @@ from shapely.strtree import STRtree
 from shapes import cdt, edges, faces_of, scraps
 
 KERB, CELL = 0.15, 15.0
+TOP = 0.15  # how broad the top of a kerb is, level with the walk or the lawn behind it
 GROUND = {
     **{k: ("asphalt", "painted_street", c) for k, c in mesh_math.ROAD.items()},
     "stall": ("asphalt", "painted_street", mesh_math.ROAD["white"]),
@@ -131,6 +132,15 @@ def apron(m, a, b, z, mat, at, deep=0.12):
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
 
 
+def edge(m, a, b, low, top, mat, lean=0.5):
+    """The face of a kerb, the roadway on the left of a to b. It is lit a little as the ground is
+    (`lean`): a kerb in its own shade would stand there as a dark wall."""
+    d = math.dist(a, b) or 1.0
+    n = ((a[1] - b[1]) / d * lean, (b[0] - a[0]) / d * lean, math.sqrt(1 - lean * lean))
+    pts = [(*a, low(*a)), (*a, top(*a)), (*b, top(*b)), (*b, low(*b))]
+    m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [n] * 4)
+
+
 def areas(g):
     """The polygons of a shape without the loose lines and points that an overlay leaves."""
     return unary_union([q for q in shapely.get_parts(g, return_index=False)
@@ -170,6 +180,10 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
         yards = d["yard"] | d["lot"]
         p.dip = dips.find(lower, d["pave"], d["lawn"], yards, p.d["white"], props.thin, KERB)
     creases = [*p.dip.lines()] if p.dip else []
+    if "kerb" in getattr(p.own, "GROUND", {}):  # a place that knows its stone has the top too
+        stone = areas(lower.buffer(TOP, join_style="mitre", mitre_limit=2.0).difference(lower))
+        first = [k for k in shapes if k == "hole" or k in low]
+        shapes = {k: shapes[k] for k in first} | {"kerb": stone} | shapes
 
     def sunk(x, y):
         return p.z(x, y) - KERB
@@ -206,8 +220,7 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
             other = side.get((b, a))
             # the kerb looks at the roadway, on the left
             if is_low and (other is False or (other is None and ends(a, b))):
-                foot = [(*a, sunk(*a)), (*b, sunk(*b))]
-                m.poly([foot[0], (*a, p.top(*a)), (*b, p.top(*b)), foot[1]], GROUND["kerb"])
+                edge(m, a, b, sunk, p.top, look["kerb"])
 
 
 def decks(m, p, streets, ways):
