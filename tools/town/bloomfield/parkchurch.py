@@ -327,7 +327,8 @@ def band(w, mid):
     for s0, s1, text in ((0.9, mid - 0.34, "METHODIST"), (mid + 0.34, w.len - 0.9, "CHURCH")):
         w.slab(s0, s1, z(5.12), z(5.5), 0.06, "trim")
         with w.m.inferred():
-            letters.write(w, text, 0.15, (s0 + s1) / 2, z(5.21), "dark", 0.065, 0.75)
+            high = min(0.15, 1.25 * (s1 - s0) / len(text))
+            letters.write(w, text, high, (s0 + s1) / 2, z(5.22), "dark", 0.065, 0.7)
 
 
 def niche(w, mid):

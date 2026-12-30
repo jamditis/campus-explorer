@@ -58,12 +58,13 @@ RUST = ("metal", "station_gantry", "#6d3f38")
 PAVED = ("asphalt", "platform_asphalt", "#5a5958")
 WORN = ("concrete", "station_terrace", "#837e73")
 STONES = ("gravel", "station_stones", "#b5b1a8")
-CREEPER = ("grass", "BF_shrub_creeper", "#7a2f27")
+CREEPER = ("", "BF_shrub_mass_creeper", "#7a2f27")
 YELLOW = ("", "platform_edge", "#d2a92c")
 GLASS = ("glass", "window", "#2b3640")
 MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
     "wall": WALL, "trim": TRIM, "dark": DARK, "pale": PALE, "courses": COURSES, "steel": STEEL,
-    "white": WHITE, "shut": ("wood", "station_shut", "#b4afa3"), "board": BOARD, "green": ("wood", "trim_3f6b4c", "#3f6b4c"),
+    "white": WHITE, "shut": ("wood", "station_shut", "#b4afa3"), "board": BOARD,
+    "green": ("wood", "trim_3f6b4c", "#3f6b4c"),
     "blue": ("concrete", "station_ornament", "#7d93a3"), "red": ("", "trim_b3262b", "#b3262b"),
     "stone": ("concrete", "station_step", "#8d877d")}  # fmt: skip
 MIDDLE = 1.5  # the street door, in the pavilion's axis

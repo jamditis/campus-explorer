@@ -61,6 +61,8 @@ LONG = (8.0, 24.2, 2.4, 23.7)
 SLIM = (8.0, 10.7, 1.3)  # the narrow bay beside the end block
 WELL = 1.1
 
+YELLOW = ("plaster", "trim_b9b04a", "#b9b04a")
+
 
 def at(e, n):
     return (O[0] + E[0] * e + N[0] * n, O[1] + E[1] * e + N[1] * n)
@@ -622,7 +624,7 @@ def yard(m, p):
         c = (127.6, -414.4)
         garden.bed(m, [(c[0] + 1.5 * math.cos(t), c[1] + 1.5 * math.sin(t))
                        for t in (math.pi * k / 6 for k in range(12))], p.z)  # fmt: skip
-        purple, yellow = (("plaster", f"trim_{k}", "#" + k) for k in ("5d3a55", "b9b04a"))
+        purple, yellow = ("", "BF_shrub_mass_purple", "#5d3a55"), YELLOW
         for dx, dy, wide, high in ((0, 0, 0.6, 1.9), (0.45, 0.2, 0.5, 1.4), (-0.3, 0.45, 0.5, 1.55),
                                    (-0.25, -0.45, 0.5, 1.3)):  # fmt: skip
             garden.bush(m, (c[0] + dx, c[1] + dy), p.z(*c), wide, high, purple)
