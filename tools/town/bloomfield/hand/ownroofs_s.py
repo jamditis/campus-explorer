@@ -1,13 +1,13 @@
-"""Houses that the plan holds in one outline, each with a roof of its own colour: the kit's houses
-from
-their looks (looks/-1_3.json, looks/1_3.json), which have one colour for all. `ROWS` says where in
-the frame of the plan each house ends and what it has for itself. The roofs' colours are from the
-aerial of 2020.
+"""Houses that the plan holds in one outline, each with a roof of its own colour: the kit's
+houses from their looks (looks/-1_3.json, looks/1_3.json), which have one colour for all.
+`ROWS` says where in the frame of the plan each house ends and what it has for itself. The
+roofs' colours are from the aerial of 2020.
 
-ENTRY: its northern house has the porch and the entry that the NJDEP survey names: chamfered posts,
-a low sawn balustrade, a transom of three lights, wide pilasters. PANED: its survey names windows of
-six panes over one, which the kit leaves out at this distance from the route; it is drawn finely.
-UNVERIFIED: the colours of walls and doors here, and the sizes at the entry."""
+ENTRY: its northern house has the porch and the entry that the NJDEP survey names: chamfered
+posts, a low sawn balustrade, a transom of three lights, wide pilasters. PANED: its survey
+names windows of six panes over one, which the kit leaves out at this distance from the route;
+it is drawn finely. UNVERIFIED: the colours of walls and doors here, and the sizes at the
+entry."""
 
 import math
 from pathlib import Path

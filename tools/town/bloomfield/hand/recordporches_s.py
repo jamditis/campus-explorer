@@ -4,8 +4,7 @@ ashlar voussoirs, an L-shaped porch with turned posts, a porch with paired colum
 railing, a round arched hood on consoles, an eyebrow dormer. The sixth has its porch round a
 corner from the scan alone; no record names it.
 Three outlines of the plan hold two houses each: `PAIRS` gives one of the two colours of its own.
-UNVERIFIED: the colours in `PAIRS`, the sizes of all six, and where the nomination does not place
-them."""
+UNVERIFIED: the colours in `PAIRS`, the sizes of all six, and where the nomination is silent."""
 
 import math
 from pathlib import Path

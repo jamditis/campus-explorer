@@ -1,8 +1,7 @@
 """The north block of the garden apartments of 1946, whose wings stand round a court: the kit's
 house from its look (looks/3_2.json), and besides the entrances in the wall of its north wing,
-which the
-other wings hide from the look's sides. Where they are: the paved pads at that wall in the aerial of
-2020. UNVERIFIED: the form of the doors and of the hoods."""
+which the other wings hide from the look's sides. Where they are: the paved pads at that wall
+in the aerial of 2020. UNVERIFIED: the form of the doors and of the hoods."""
 
 from pathlib import Path
 
