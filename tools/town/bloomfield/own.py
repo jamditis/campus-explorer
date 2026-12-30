@@ -1,7 +1,7 @@
 """What is particular to Bloomfield (tools/town/build.py `own`): its two stations
 (station.py, glenridge.py), its towers (landmarks.py), eight college buildings (techcenter.py,
 westminster.py, collegehall.py, library.py, quad.py,
-gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
+halls.py, gymnasium.py), St. John's church (stjohns.py) and what the viewer needs to know of it."""
 
 import json
 from pathlib import Path
@@ -11,6 +11,7 @@ import collegehall
 import glenridge
 import grounds
 import gymnasium
+import halls
 import landmarks
 import library
 import names
@@ -76,7 +77,14 @@ def level(x, y, z):
 
 def plaza():
     decks = unary_union([Polygon(r) for r in WATER["decks"]])  # round a pool, from the aerial
-    return techcenter.plaza() | collegehall.plaza() | library.plaza() | grounds.plaza() | decks
+    return (
+        techcenter.plaza()
+        | collegehall.plaza()
+        | library.plaza()
+        | grounds.plaza()
+        | halls.plaza()
+        | decks
+    )
 
 
 def stalls():
@@ -99,6 +107,7 @@ def build(m, p, _rail_z):
     collegehall.build(m, p)
     library.build(m, p)
     quad.build(m, p)
+    halls.build(m, p)
     gymnasium.build(m, p)
     stjohns.build(m, p)
     grounds.build(m, p)
