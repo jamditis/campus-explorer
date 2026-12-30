@@ -8,7 +8,8 @@
    "cornices",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -91,8 +92,8 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "stone",
        "surround": "#cbc2ae",
@@ -342,6 +343,13 @@
      "#cbc2ae"
     ]
    }
+  ],
+  "entrances": [
+   {
+    "at": 0.4735,
+    "wide": 2.3,
+    "color": "#d6cfc0"
+   }
   ]
  },
  "1289132258": {
@@ -352,7 +360,8 @@
    "cornices",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -428,8 +437,8 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "stone",
        "surround": "#cbc2ae"
@@ -639,6 +648,13 @@
    {
     "side": "front",
     "at": 0.776
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "color": "#d6cfc0"
    }
   ]
  },

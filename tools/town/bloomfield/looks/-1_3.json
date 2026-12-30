@@ -658,11 +658,11 @@
   ],
   "wall": [
    "siding",
-   "#e8e6dd"
+   "#e9e6d8"
   ],
   "trim": "#f6f5f0",
   "roof": "#8b9590",
-  "shutters": "#35473f",
+  "shutters": "#33493d",
   "door": "#3c2b24",
   "panes": [
    1,
@@ -683,11 +683,17 @@
      ],
      [
       0.246,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.38,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.629,
@@ -701,37 +707,61 @@
      ],
      [
       0.774,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.899,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "2": [
      [
       0.089,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.235,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.38,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.623,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.758,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.893,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "attic": [
@@ -744,26 +774,165 @@
       "pair"
      ]
     ]
+   },
+   "left": {
+    "1": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
    }
   },
   "porches": [
    {
+    "kind": "enclosed",
+    "at": 0.24,
+    "wide": 8.9,
+    "deep": 2.4,
+    "roof": "shed",
+    "height": 3.35
+   },
+   {
     "kind": "open",
+    "at": 0.755,
+    "wide": 8.8,
+    "deep": 2.4,
+    "roof": "shed",
+    "height": 3.3,
     "posts": "none",
     "rail": false
    }
   ],
   "src": [
-   "NJDEP survey"
+   "NJDEP survey",
+   "seen in the street, October 2026"
   ],
   "unverified": [
-   "roof",
-   "door",
-   "trim",
    "base",
+   "door",
    "parts",
+   "roof",
+   "trim",
    "windows"
-  ]
+  ],
+  "shut": false
  },
  "s-7_487": {
   "front": "w",

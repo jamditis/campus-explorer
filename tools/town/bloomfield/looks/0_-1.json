@@ -194,7 +194,8 @@
    "panes",
    "windows",
    "roof",
-   "escapes"
+   "escapes",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -249,8 +250,8 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.7,
-       "sill": 0.25,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "pediment"
       }
@@ -535,6 +536,13 @@
      2,
      3
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.487,
+    "wide": 2.3,
+    "color": "#d6cfc0"
    }
   ]
  }

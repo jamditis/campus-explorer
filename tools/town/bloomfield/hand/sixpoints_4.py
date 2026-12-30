@@ -27,6 +27,7 @@ CORNER, ALONG, IN = (
     (-0.462, 0.887),
     (0.887, 0.462),
 )  # of 1238417688, on the avenue
+LOGGIA = 1.3  # from the ends of the front of 1238417692 to its balcony
 GABLE = (-65.85, -245.73), (-61.7, -253.25)  # the ends of the front of 1238417696
 
 
@@ -83,6 +84,7 @@ MATS = {
     "wood": looks.paint("#5f5048"),
     "maroon": looks.paint("#5e2831", "plaster"),
     "bar": looks.paint("#2a2c2e", "metal"),
+    "rail": looks.paint("#c9ccca", "metal"),
     "bright": looks.material("stucco", "#eceee8"),
     "hollow": looks.material("stucco", "#d3d6d1"),
     "quoin": looks.paint("#b9b5a6"),
@@ -386,6 +388,19 @@ def diaper_front(w, z):  # 1238417723
 
 def stepped_front(w, z):  # 1238417695
     n = w.len
+    v = Wall(w.m, w.at(0, 0)[:2], w.at(n, 0)[:2], w.mats | {
+        "orange": looks.paint("#d9793a", "metal"), "hedge": looks.paint("#4c6a3a"),
+        "box": looks.paint("#2a2b2d"), "black": looks.paint("#252527")})  # fmt: skip
+    v.slab(n * 0.05, n * 0.76, z + 2.82, z + 2.97, 0.24, "orange", back=0.2)  # of its sign
+    v.slab(n * 0.05, n * 0.76, z + 3.38, z + 3.6, 0.24, "orange", back=0.2)
+    v.slab(0, n, z + 3.36, z + 4.4, 0.012, "black")  # black up to the ledge
+    v.slab(n * 0.04, n * 0.46, z - 0.1, z + 0.4, 0.62, "box", back=0.12)  # a hedge along the glass
+    v.slab(n * 0.045, n * 0.455, z + 0.4, z + 0.95, 0.57, "hedge", back=0.17)
+    arch_ring(v, n * 0.9, 0.5, 0.2, z + 0.1, z + 2.35, "cloth", 0.14)  # the arch of white flowers
+    for k in range(14):
+        t = math.pi * k / 13
+        x, y = n * 0.9 - 0.6 * math.cos(t), z + 1.85 + 0.6 * math.sin(t)
+        disc(v, x, y, 0.15, 0.13, 0.18 + 0.02 * (k % 2), "cloth", 7)
     spots = [
         (n * 0.13, 0.45, z + 5.25, z + 8.25),
         (n * 0.5, 1.5, z + 5.25, z + 9.1),
@@ -405,80 +420,61 @@ def stepped_front(w, z):  # 1238417695
         w,
         z + 10.3,
         [
-            (0, n * 0.15, 0.1),
-            (n * 0.15, n * 0.32, 0.65),
-            (n * 0.32, n * 0.68, 1.3),
-            (n * 0.68, n * 0.85, 0.65),
-            (n * 0.85, n, 0.1),
+            *((n * 0.08 * k, n * 0.08 * (k + 1), 0.1 + 0.34 * k) for k in range(4)),
+            (n * 0.32, n * 0.68, 1.46),
+            *((n * (0.92 - 0.08 * k), n * (1 - 0.08 * k), 0.1 + 0.34 * k) for k in range(4)),
         ],
         "white",
     )
 
 
-def block_front(w, z):  # 1238417690: tan blocks at the corners and round the windows
-    n = w.len
-    blocks(w, 0.02, 1, z + 3.9, z + 9.0, "tan")
-    blocks(w, n - 0.02, -1, z + 3.9, z + 9.0, "tan")
-    levels = (3.8, 3.8 + (9.4 - 3.8) / 2)
-    for f in levels:
-        for k in range(3):
-            c, z0, z1 = n * (k + 0.5) / 3, z + f + 0.8, z + f + 2.3
-            for way in (-1, 1):
-                blocks(w, c + way * 0.48, way, z0, z1, "tan", 0.3, 0.34, 0.2)
+def blind_front(w, z):  # 1238417690: white upright blinds behind the wide shop window
+    a, b = w.len * 0.27 + 0.2, w.len * 0.84 - 0.2
+    w.flat(a, b, z + 0.45, z + 2.5, "cloth", -0.112)
+    n = round((b - a) / 0.16)
+    for i in range(1, n):
+        s = a + (b - a) * i / n
+        w.flat(s - 0.012, s + 0.012, z + 0.45, z + 2.5, "shade", -0.108)
 
 
-def balcony_front(w, z):  # 1238417692
+def balcony_front(w, z):  # 1238417692: October 2026
     n = w.len
     for s, way in ((0.0, 1), (n, -1)):
-        blocks(w, s, way, z + 0.2, z + 8.05, "pale", 0.42, 0.62, 0.4)
-    a, b, o = 0.7, n - 0.7, -1.32
+        blocks(w, s, way, z + 0.2, z + 7.75, "pale", 0.42, 0.62, 0.4)
+    a, b, o = LOGGIA, n - LOGGIA, -1.32
     put, at = w.m.poly, w.at
     put(
         [at(a, z + 4.42, 0), at(b, z + 4.42, 0), at(b, z + 4.42, o), at(a, z + 4.42, o)],
         w.mats["shade"],
     )
     w.slab(a, b, z + 7.15, z + 8.2, 0.0, "red", back=o, ends=False)
+    w.slab(0, n, z + 7.75, z + 8.15, 0.04, "pale")  # the flat stone band at the upper edge
     w.slab(-0.03, n + 0.03, z + 8.15, z + 8.3, 0.06, "pale", back=-0.34)
-    w.slab(a, b, z + 4.28, z + 4.46, 0.06, "pale")
-    for h in (4.55, 5.42):
-        w.slab(a, b, z + h, z + h + 0.05, -0.05, "iron", back=-0.1)
+    w.slab(a - 0.2, b + 0.2, z + 4.28, z + 4.46, 0.06, "pale")  # the stone frame
+    w.slab(a - 0.2, b + 0.2, z + 7.1, z + 7.32, 0.06, "pale")
+    for s in (a - 0.2, b):
+        w.slab(s, s + 0.2, z + 4.46, z + 7.1, 0.06, "pale")
+    for s in (a - 0.42, b + 0.42):  # a round lamp on each side
+        disc(w, s, z + 6.2, 0.13, 0.13, 0.16, "iron", 12)
+        disc(w, s, z + 6.2, 0.09, 0.09, 0.18, "pale", 12, back=0.16)
+    for h in (4.55, 5.3):
+        w.slab(a, b, z + h, z + h + 0.05, -0.05, "rail", back=-0.1)
     k = round((b - a) / 0.16)
     for i in range(1, k):
         s = a + (b - a) * i / k
-        w.flat(s - 0.012, s + 0.012, z + 4.6, z + 5.42, "iron", -0.07)
+        w.flat(s - 0.012, s + 0.012, z + 4.6, z + 5.3, "rail", -0.07)
     for s0, s1 in (
-        (0.5, n / 2 - 0.55),
-        (n / 2 + 0.55, n - 0.5),
+        (0.45, n / 2 - 1.05),
+        (n / 2 + 1.05, n - 0.45),
     ):  # white curtains in the shop glass
-        w.flat(s0, s1, z + 0.2, z + 2.9, "cloth", -0.112)
-        for i in range(1, 12):
-            s = s0 + (s1 - s0) * i / 12
-            w.flat(s - 0.015, s + 0.015, z + 0.2, z + 2.9, "line", -0.108)
+        w.flat(s0, s1, z + 0.2, z + 2.85, "cloth", -0.112)
+        for i in range(1, 9):
+            s = s0 + (s1 - s0) * i / 9
+            w.flat(s - 0.015, s + 0.015, z + 0.2, z + 2.85, "line", -0.108)
 
 
-def disc_front(w, z):  # 1238417693: discs of terracotta in the cornice
-    n = w.len
-    for i in range(9):
-        s = n * (i + 0.5) / 9
-        disc(w, s, z + 10.05, 0.22, 0.22, 0.21, "terra", 12, back=0.1)
-        disc(w, s, z + 10.05, 0.1, 0.1, 0.24, "tan", 8, back=0.2)
-
-
-def dated_front(w, z):  # 1206976363: the stone with the year, the scallops of the awning
-    n = w.len
-    s = n * 0.4  # over the bay window
-    w.slab(s - 0.62, s + 0.62, z + 8.5, z + 9.02, 0.05, "stone")
-    letters.write(w, "1889", 0.3, s, z + 8.61, "ink", 0.06)
-    a, b = 0.13, n * 0.8 - 0.13
-    k = round((b - a) / 0.32)
-    for i in range(k):
-        s, r = a + (b - a) * (i + 0.5) / k, (b - a) / k / 2
-        half = [
-            (s + r * math.cos(t), z + 1.92 - r * math.sin(t))
-            for t in (math.pi * j / 6 for j in range(7))
-        ]
-        w.m.poly([w.at(*q, 1.0) for q in half[::-1]], w.mats["cloth"])
-        w.m.poly([w.at(*q, 0.995) for q in half], w.mats["cloth"])
+def dated_front(w, z):  # 1206976363: the year in light iron numbers between the upper windows
+    letters.write(w, "1889", 0.42, w.len * 0.4, z + 8.35, "pale", 0.06)
 
 
 def pane(w, s, z0, z1, wide=0.95):
@@ -541,7 +537,7 @@ def west_side(m, z):
         q = Wall(m, *((a, s0) if way > 0 else (s0, b)), MATS)
         s = q.len if way > 0 else 0.0
         blocks(q, s, -way, z + 5.0, z + 11.5, "wellbrick", 0.45, 0.3, 0.16)
-    w = Wall(m, a, (-150.46, -310.6), MATS)
+    w = Wall(m, a, (-149.84, -310.8), MATS)
     w.flat(2.7, 3.2, z + 10.7, z + 11.5, "pale", 0.03)
     for k in range(6):
         w.flat(2.74, 3.16, z + 10.76 + 0.12 * k, z + 10.8 + 0.12 * k, "shade", 0.04)
@@ -626,8 +622,8 @@ def billboard(m, z):
 
 DRESS = {"1238417685": ("ne", black_front), "1238417696": ("avenue", attic_front), "1238417686": ("avenue", tax_front), "786595793": ("ne", pent_front), "786595792": ("ne", stone_front), "1238417723": ("s",  # noqa: E501
 diaper_front),
-         "1238417695": ("e", stepped_front), "1238417690": ("e", block_front),
-         "1238417692": ("e", balcony_front), "1238417693": ("e", disc_front),
+         "1238417695": ("e", stepped_front), "1238417690": ("e", blind_front),
+         "1238417692": ("e", balcony_front),
          "1206976363": ("e", dated_front)}  # fmt: skip
 
 
@@ -679,12 +675,8 @@ def bodies(b):
         return {k: [(front, 8.0)], k + "/rear": [(largest(whole - front), 7.0)]}
     if k == "1238417692":  # the second floor stands back between its ends: the balcony
         w = face(None, whole, "e", {})
-        hole = Polygon(
-            [
-                w.at(s, 0, o)[:2]
-                for s, o in ((0.7, -1.3), (w.len - 0.7, -1.3), (w.len - 0.7, 1), (0.7, 1))
-            ]
-        )
+        a, e = LOGGIA, w.len - LOGGIA
+        hole = Polygon([w.at(s, 0, o)[:2] for s, o in ((a, -1.3), (e, -1.3), (e, 1), (a, 1))])
         return {k: [(whole, 4.4), (largest(whole - hole), 8.2)]}
     if k in ("1238417693", "1206976363", "1238417699"):
         return {k: [(Polygon(r), t - b["low"]) for r, t in b["body"]]}

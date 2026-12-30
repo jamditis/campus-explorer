@@ -48,7 +48,7 @@ GALLERIES = {
     WING: [([3.5, 10.9, 13.65, 16.5, "flat", 4.1, 0.0], "ne"), ([0.1, 3.5, 12.15, 16.5, "flat",
     4.1, 0.0], "nw")],
 }  # fmt: skip
-SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), GOTHIC: (0,), SMALL: (0,)}  # which open porches have sawn brackets
+SCROLLED = {RAFTERS: (0,), BRACKETS: (1,), LOW: (0,), SMALL: (0,)}  # with sawn brackets
 
 
 class Old(houses.House):
@@ -200,7 +200,7 @@ def extras(h, name, known):
     for k in SCROLLED.get(name, ()):
         spec = [q for q in known["porches"] if q["kind"] != "stoop"][k]
         scrollwork(h, [q for q in h.parts if q not in h.solids][k], spec)
-    if name == GOTHIC:
+    if name in (GOTHIC, LOW):
         bargeboard(h, h.main)
     if name == SHINGLED:
         lantern(h, h.main)
@@ -341,7 +341,7 @@ def scrollwork(h, q, spec):
 
 
 def bargeboard(h, q):
-    """The front gable of the Gothic house: the scallops under its board, two brackets at its
+    """The front gable of a Gothic house: the scallops under its board, two brackets at its
     feet."""
     y, mid, top = q.y1 + 0.03, (q.x0 + q.x1) / 2, q.top()
     n = 9

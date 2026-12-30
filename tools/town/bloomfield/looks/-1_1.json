@@ -2297,8 +2297,8 @@
       "double",
       {
        "w": 1.8,
-       "h": 2.5,
-       "sill": 0.35,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "surround": "#eceae3",
        "head": "pediment"
@@ -2691,10 +2691,18 @@
    "the places of the red panels",
    "the first band",
    "cornices",
-   "house_beside"
+   "house_beside",
+   "entrances"
   ],
   "src": [
    "seen in the street, view of 2025"
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.2,
+    "color": "#d6cfc0"
+   }
   ]
  },
  "1202455744": {
@@ -2754,11 +2762,12 @@
       0.5,
       "double",
       {
-       "w": 1.9,
-       "h": 2.7,
-       "sill": 0.3,
-       "light": 0.7,
-       "head": "pediment"
+       "w": 1.7,
+       "h": 2.3,
+       "sill": 0.6,
+       "light": 0.8,
+       "color": "#1f2022",
+       "head": "none"
       }
      ],
      [
@@ -2773,6 +2782,38 @@
       "pair",
       {
        "sill": 1.8
+      }
+     ],
+     [
+      0.1,
+      "cellar",
+      {
+       "w": 2.0,
+       "leaves": 2,
+       "sill": 0.3
+      }
+     ],
+     [
+      0.3,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.7,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.9,
+      "cellar",
+      {
+       "w": 2.0,
+       "leaves": 2,
+       "sill": 0.3
       }
      ]
     ],
@@ -3042,32 +3083,6 @@
   "pilasters": [
    {
     "at": [
-     0.2247
-    ],
-    "wide": 10.055,
-    "out": 0.05,
-    "from": 1.4,
-    "to": 1.62,
-    "wall": [
-     "concrete",
-     "#e2dccb"
-    ]
-   },
-   {
-    "at": [
-     0.6416
-    ],
-    "wide": 4.077,
-    "out": 0.05,
-    "from": 1.4,
-    "to": 1.62,
-    "wall": [
-     "concrete",
-     "#e2dccb"
-    ]
-   },
-   {
-    "at": [
      0.0,
      1.0
     ],
@@ -3086,6 +3101,7 @@
     "color": "#e2dccb",
     "high": 0.22,
     "sides": [
+     "front",
      "left",
      "right"
     ]
@@ -3182,6 +3198,55 @@
   ],
   "src": [
    "seen in the street, October 2026"
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "urns": true,
+    "lamps": true,
+    "number": "45",
+    "color": "#ddd6c6",
+    "portal": {
+     "wide": 3.5,
+     "high": 4.5,
+     "color": "#ddd6c6",
+     "line": [
+      [
+       0.2,
+       0.0
+      ],
+      [
+       0.2,
+       0.25
+      ],
+      [
+       0.34,
+       0.25
+      ],
+      [
+       0.34,
+       0.55
+      ],
+      [
+       0.66,
+       0.55
+      ],
+      [
+       0.66,
+       0.25
+      ],
+      [
+       0.8,
+       0.25
+      ],
+      [
+       0.8,
+       0.0
+      ]
+     ]
+    }
+   }
   ]
  },
  "1075613349": {
@@ -3269,8 +3334,8 @@
       "double",
       {
        "w": 1.9,
-       "h": 2.6,
-       "sill": 0.45,
+       "h": 2.4,
+       "sill": 0.6,
        "light": 0.7,
        "head": "none"
       }
@@ -3476,7 +3541,8 @@
    "bands",
    "cornices",
    "walls",
-   "parapets"
+   "parapets",
+   "entrances"
   ],
   "parapets": [
    {
@@ -3540,11 +3606,22 @@
     ],
     "sides": [
      "front"
+    ],
+    "wall": [
+     "limestone",
+     "#dbd1ba"
     ]
    }
   ],
   "src": [
    "seen in the street, view of 2018"
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.3,
+    "color": "#d6cfc0"
+   }
   ]
  },
  "1126027202": {

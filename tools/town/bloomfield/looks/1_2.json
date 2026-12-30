@@ -18,16 +18,16 @@
   "front": "n",
   "wall": [
    "fieldstone",
-   "#7d6f62"
+   "#8b8279"
   ],
   "walls": {
    "gable": [
     "shingles",
-    "#6a5a4c"
+    "#75685b"
    ],
    "2+": [
     "shingles",
-    "#6a5a4c"
+    "#75685b"
    ]
   },
   "trim": "#ddd5c3",

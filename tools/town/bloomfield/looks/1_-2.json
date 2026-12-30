@@ -1764,7 +1764,8 @@
    "sill",
    "windows.left",
    "windows.right",
-   "the places of the front's windows"
+   "the places of the front's windows",
+   "entrances"
   ],
   "wall": [
    "brick",
@@ -1825,8 +1826,8 @@
       0.5,
       "double",
       {
-       "sill": 0.1,
-       "h": 2.5,
+       "sill": 0.6,
+       "h": 2.4,
        "light": 0.7
       }
      ],
@@ -2159,6 +2160,13 @@
      "right",
      "back"
     ]
+   }
+  ],
+  "entrances": [
+   {
+    "at": 0.5,
+    "wide": 2.2,
+    "color": "#d6cfc0"
    }
   ]
  }
