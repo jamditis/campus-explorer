@@ -17,6 +17,8 @@ if HAS_LIBS:
     import oldlibrary
     import openings
     import own
+    import parkchurch
+    import sacredheart
     import towngreen
     from shapely.geometry import Point, Polygon
     from town_rays import seen_into, top_at
@@ -74,6 +76,17 @@ class Green(unittest.TestCase):
         self.assertTrue(ground["yard"].contains(Point(66.8, 270)))  # the church's drive
         self.assertTrue(ground["lawn"].contains(Point(*towngreen.SOLDIERS)))
         self.assertLess(ground["lawn"].intersection(ground["pave"]).area, 60)
+
+    def test_park_church_is_closed_and_as_high_as_the_scan(self):
+        m, c = built(parkchurch), parkchurch
+        self.assertEqual(seen_into(m, [c.z(h) for h in (0.4, 2.3, 4.1, 5.6, 7.6, 11.3, 14.0)]), [])
+        self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(15.75), delta=0.2)
+        self.assertAlmostEqual(top_at(m, *c.at(10.0, 3.0)), c.z(8.0), delta=0.4)
+
+    def test_sacred_heart_is_closed_and_as_high_as_the_scan(self):
+        m, c = built(sacredheart), sacredheart
+        self.assertEqual(seen_into(m, [c.z(h) for h in (0.4, 2.3, 4.1, 6.0, 9.7, 13.4, 25.5)]), [])
+        self.assertAlmostEqual(top_at(m, *c.at(45, c.MID)), c.z(17.9), delta=0.3)
 
 
 if __name__ == "__main__":

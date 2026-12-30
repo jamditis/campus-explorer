@@ -18,8 +18,10 @@ import landmarks
 import library
 import names
 import oldlibrary
+import parkchurch
 import quad
 import rails
+import sacredheart
 import station
 import stjohns
 import techcenter
@@ -34,7 +36,7 @@ OWN = (
     | glenridge.OWN
     | {techcenter.ID, westminster.ID, westminster.PORCH, collegehall.ID, library.ID}
     | quad.IDS
-    | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID}
+    | {gymnasium.ID, stjohns.ID, churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
 track = glenridge.track
 GROUND = {"yard": ("asphalt", "drive_worn", "#66656a")}  # drives and yards (UNVERIFIED)
@@ -68,6 +70,8 @@ def holes():
         | stjohns.footprint()
         | churchgreen.footprint()
         | oldlibrary.footprint()
+        | parkchurch.footprint()
+        | sacredheart.footprint()
         | brook.footprint(WATER["brook"])
         | unary_union([Polygon(r) for r in WATER["pools"]])
     )
@@ -116,6 +120,8 @@ def build(m, p, _rail_z):
     stjohns.build(m, p)
     churchgreen.build(m, p)
     oldlibrary.build(m, p)
+    parkchurch.build(m, p)
+    sacredheart.build(m, p)
     grounds.build(m, p)
     esplanade.build(m, p)
     towngreen.build(m, p)
