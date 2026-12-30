@@ -1004,8 +1004,7 @@
     "high": 1.0,
     "color": "#eceae3"
    }
-  ],
-  "bargeboard": true
+  ]
  },
  "s160_282": {
   "src": [
@@ -1020,8 +1019,7 @@
    "windows.back",
    "chimneys",
    "panes",
-   "parts",
-   "porches"
+   "parts"
   ],
   "front": "s",
   "storeys": 2,

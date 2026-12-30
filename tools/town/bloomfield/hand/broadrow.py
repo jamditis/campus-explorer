@@ -7,14 +7,17 @@ of the Town Green in the district's National Register nomination (1977). Of numb
 seen in the street, October 2026: the colours, the round hood on posts over the door of 98 and its
 shutters; the red shingles, the brick front with its band of windows, sign and awning, the paired
 window and the cross-piece in the gable, the picket fence of 102. UNVERIFIED: the paint of 106, the
-windows of the sides and backs, the words of the sign, the sizes of what was seen, and the plants.
+windows of the sides, backs and side gables, the words of the sign, the sizes of what was seen, and
+the plants. The grey ramp on the south side of 98 is at the edge of a photograph of the library
+(October 2024): its rails and its landing at the low wing's corner are seen, its length, its foot
+and the door that it leads to are guesses.
 """
 
 import math
 
 import garden
 from greenkit import BLACK, FLAT, GLASS, SLAT, STONE, WHITE, boards, chimney, rows, steps
-from houseparts import cased, gable, gabled, pierced, shutters, wall
+from houseparts import balustrade, cased, gable, gabled, pierced, shutters, wall
 from looks import material
 from quad import Frame
 from shapely.ops import unary_union
@@ -33,6 +36,7 @@ RED = {**BASE, "wall": material("shingles", "#8c5048"), "shutter": WHITE, "slat"
        "sign": ("wood", "trim_ddd8c8", "#ddd8c8"),
        "cloth": ("wood", "door_6e2529", "#6e2529")}  # fmt: skip
 BRICK = {**RED, "wall": material("brick", "#93493c")}
+GREY = ("metal", "trim_b9bbbb", "#b9bbbb")
 PALE_STEP = ("concrete", "trim_c9c4b8", "#c9c4b8")
 CREAM = {**BASE, "wall": material("siding", "#e6e1d2")}
 # low, the main block (e0, e1, n0, n1), the closed porch (e0, e1, edge, top), the parts behind
@@ -177,20 +181,51 @@ def number98(m, ground):
         plain(f, (12.4, 20.6), (7.0, 20.6), cuts[:2], sizes[:1], TAN)
         f.solid(7.0, 12.6, 14.6, 20.8, z(4.2), z(4.4), WHITE, True)
         f.flats([(7.0, 12.55, 14.6, 20.75)], z(4.41), FLAT)
-        for a, b in (((-4.4, 2.0), (0, 2.0)), ((-4.4, 7.8), (-4.4, 2.0)), ((0, 7.8), (-4.4, 7.8))):
+        w = wall(f, (-4.4, 2.0), (0, 2.0), TAN)
+        hole = (2.5, 3.7, z(1.2), z(2.9))
+        pierced(w, z(-0.4), z(3.5), [(0.47, 1.43, z(0.75), z(2.85)), hole])
+        door(w, 0.95, z(0.75))
+        cased(w, hole, (2, 2))
+        boards(w, z(-0.4), z(3.45))
+        ramp(f, z(0.75), ground)
+        for a, b in (((-4.4, 7.8), (-4.4, 2.0)), ((0, 7.8), (-4.4, 7.8))):
             plain(f, a, b, [z(-0.4), z(3.5)], ((0.6, z(1.2), z(2.9)),), TAN, 2.2)
         gable(f, (-4.4, 7.8), (-4.4, 2.0), z(3.5), z(4.4), TAN)
         gabled(f, (-4.4, 0.0, 2.0, 7.8), 0.25, z(3.5), z(4.4), DARK, WHITE, "e", 0.16)
     # one ridge along the street, a gable of the same height toward it at the north end
     ends = (((12.4, 0.7), (12.4, 14.6), z(10.4)), ((0, 14.6), (0, 0.7), z(10.4)))
-    for a, b, peak in ends:
-        gable(f, a, b, z(7.4), peak, TAN, hole=(6.45, 7.45, z(8.0), z(9.4)))
+    hole = (6.45, 7.45, z(8.0), z(9.4))
+    with m.inferred():
+        for a, b, peak in ends:
+            cased(gable(f, a, b, z(7.4), peak, TAN, hole=hole), hole, (3, 4))
     gabled(f, (0, 12.4, 0.7, 14.6), 0.35, z(7.45), z(10.45), DARK, WHITE, "e", 0.18, 0.25)
     cross(f, 9.6, 2.75, 0.62, z(7.42), z(10.3), 7.6, TAN)
     chimney(f, 5.2, 8.0, z(9.4), z(11.0), (0.4, 0.55))
     with m.inferred():
         bushes(f, ground, ((0.8, -0.7, 0.6, 1.1), (2.6, -0.8, 0.55, 1.0), (4.4, -2.2, 0.5, 0.9),
                            (9.2, -2.2, 0.6, 1.1), (11.5, -0.8, 0.7, 1.3)))  # fmt: skip
+
+
+def ramp(f, deck, ground):
+    """A landing before the low south wing and a grey ramp down along its side to the back."""
+    e0, e1, e2, n0, n1, n2, thick = -5.75, -4.5, -2.8, 0.55, 1.95, 11.0, 0.12
+    foot = ground(*f.at((e0 + e1) / 2, n2)) + 0.03
+    f.solid(e0, e2, n0, n1, deck - thick, deck, GREY, True)
+    top = [(e0, n1, deck), (e1, n1, deck), (e1, n2, foot), (e0, n2, foot)]
+    under = [(e, n, h - thick) for e, n, h in top]
+    f.face(top, GREY)
+    f.face(under, GREY, (0, 0, -1))
+    for i, j, way in ((0, 3, -1), (1, 2, 1)):
+        f.face([under[i], under[j], top[j], top[i]], GREY, (way, 0, 0))
+    a, b, c, d = e0 + 0.05, e1 - 0.05, e2 - 0.05, n0 + 0.05
+    for p, q, h in (((a, n1), (a, d), deck), ((a, d), (c, d), deck), ((c, d), (c, n1), deck),
+                    ((a, n1), (a, n2), foot), ((b, n1), (b, n2), foot)):  # fmt: skip
+        balustrade(f, p, q, deck, h, GREY, GREY, 0.12, 1.0)
+        count = max(1, round(math.dist(p, q) / 1.6))
+        for k in range(count + 1):
+            e, n = (p[i] + (q[i] - p[i]) * k / count for i in (0, 1))
+            f.solid(e - 0.04, e + 0.04, n - 0.04, n + 0.04, ground(*f.at(e, n)) - 0.2,
+                    deck + (h - deck) * k / count + 1.02, GREY)  # fmt: skip
 
 
 def hood(f, mid, n, z, half=0.95, deep=1.1, rise=0.72):

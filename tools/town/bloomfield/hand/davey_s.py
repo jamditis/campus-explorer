@@ -122,10 +122,11 @@ def build(m, p):
     # the shutters outside each pair of windows of the second floor
     lo, hi, z = 3.85, 17.65, base + (8.6 - home.base) / 2 + 0.9
     face = 19.5 - houses.OVER
-    for at in (0.12, 0.2, 0.8, 0.88):
-        v = lo + (hi - lo) * at + (-0.8 if at in (0.12, 0.8) else 0.8)
+    for at in (0.12, 0.2, 0.46, 0.54, 0.8, 0.88):
+        v = lo + (hi - lo) * at + (-0.8 if at in (0.12, 0.46, 0.8) else 0.8)
+        front = 20.0 - houses.OVER if at in (0.46, 0.54) else face  # the middle stands out
         f.box(
-            (face, face + 0.06),
+            (front, front + 0.06),
             (v - 0.22, v + 0.22),
             (z - 0.05, z + 2.0),
             mats["shutter"],

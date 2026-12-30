@@ -1,8 +1,9 @@
-"""What stands before ten buildings of Park Place, Monroe Place, Elm Street and Church Street
-East and a look cannot say: clipped bushes, cones and hedges, a flagpole, a flower box, a big shrub
-in its autumn colours; on one apartment house the pale diamond in the raised parapet. The seven
-houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json). Seen in the street, October 2026 (Church Street East in views of 2013 and 2018).
-UNVERIFIED: the sizes, how many bushes, and how far they stand from the walls."""
+"""What stands before ten buildings of Park Place, Monroe Place, Elm Street and Church Street East
+and a look cannot say: clipped bushes, cones and hedges, a flagpole, a flower box, a big shrub in
+its autumn colours; on one apartment house the pale diamond in the raised parapet. The seven
+houses of IDS are the kit's own, from their looks (looks/0_0.json, 1_1.json). Seen in the street,
+October 2026 (Church Street East in views of 2013 and 2018). UNVERIFIED: the sizes, how many
+bushes, and how far they stand from the walls."""
 
 import json
 import math
@@ -32,7 +33,7 @@ AT = {
     "1289132258": ((127.39, 15.07), (0.09, 0.996)),
     "1289161159": ((111.75, 90.86), (-0.996, 0.089)),
 }
-# (metres to the right of the front's middle, seen from the street; metres before it), radius, height
+# (metres right of the front's middle, seen from the street; metres before it), radius, height
 BUSHES = {
     "s310_229": [((-5.6, 1.2), 0.6, 0.9), ((-3.6, 1.2), 0.7, 1.1), ((-1.7, 1.2), 0.6, 0.9),
                  ((2.6, 1.2), 0.65, 1.0), ((4.4, 1.2), 0.6, 0.9)],
@@ -86,9 +87,7 @@ def diamond(m, top):
 def house(m, p, b, known, year, road):
     """The kit's house as its look says it."""
     b = looks.shaped(b, known, year)
-    h = houses.House(
-        m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y))
-    )
+    h = houses.House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
     with m.inferred(looks.guessed(b, known).__contains__):
         h.build(p.own.detail(Point(b["at"])))
     if h.doorway:

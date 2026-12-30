@@ -3,8 +3,8 @@ in the street and a look cannot say: a white cross-piece in the gable (CROSSED),
 porch (CROSSED), brackets at its posts (LAVENDER), posts brown below and white above (BROWN), red
 and white patterns in the upper windows and a door in a shallow recess (PATTERNED), a thin metal
 awning along a closed porch and a tall evergreen (EVERGREEN), a white ramp (RAMP), two clipped
-bushes (BUSHES). UNVERIFIED: the sizes and exact places of all of it, the pattern itself, which way
-the ramp runs."""
+bushes (BUSHES), a chimney outside the side wall (STACK). UNVERIFIED: the sizes and exact places of
+all of it, the pattern itself, which way the ramp runs."""
 
 from pathlib import Path
 
@@ -17,8 +17,9 @@ from shapely.geometry import Point
 
 LAVENDER, TAN, PATTERNED = "1289161187", "1289161188", "1289161189"
 BROWN, EVERGREEN, RAMP, BUSHES = "1289202460", "1289202459", "1289202463", "1289202466"
+STACK = "1289202462"
 CROSSED = {LAVENDER, TAN}
-IDS = {LAVENDER, TAN, PATTERNED, BROWN, EVERGREEN, RAMP, BUSHES}
+IDS = {LAVENDER, TAN, PATTERNED, BROWN, EVERGREEN, RAMP, BUSHES, STACK}
 DARK, RED = looks.paint("#34332f"), looks.paint("#a2534d")
 WOOD, METAL = looks.paint("#7a5c46"), looks.paint("#c4c8c8", "metal")
 FLOOR, NEEDLES = looks.paint("#d5d4cd"), ("grass", "BF_shrub_mass", "#2f4a2c")
@@ -191,6 +192,12 @@ def build(m, p):
                 for s in (0.18, 0.46):
                     c = w.at(w.len * s, 0, deep + 0.95)[:2]
                     garden.bush(m, c, p.z(*c) - 0.05, 0.65, 1.15)
+            elif me == STACK:  # the look's chimney, from the roof down to the ground
+                x, y, _ = known["chimneys"][0]
+                c = h.xy(x, y)
+                m.box(c, h.u, (0.42, 0.3), p.z(*c) - 0.3, h.low + h.main.z(x, y), h.mats["chimney"])
         if h.doorway:
+            if me == TAN:  # the walk goes to the stairs, which do not lie before the door
+                h.doorway = [*h.doorway[:2], w.at(w.len * 0.38, 0)[:2]]
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

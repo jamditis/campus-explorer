@@ -286,9 +286,9 @@
   "pilasters": [
    {
     "at": [
-     0.22
+     0.216
     ],
-    "wide": 8.6,
+    "wide": 9.2,
     "out": 0.07,
     "from": 0,
     "to": 1.35,
@@ -302,9 +302,9 @@
    },
    {
     "at": [
-     0.78
+     0.784
     ],
-    "wide": 8.6,
+    "wide": 9.2,
     "out": 0.07,
     "from": 0,
     "to": 1.35,
@@ -361,7 +361,8 @@
    "panes",
    "window",
    "windows",
-   "parts"
+   "parts",
+   "porches"
   ],
   "front": "n",
   "parts": [
@@ -555,7 +556,8 @@
    "parts",
    "chimneys",
    "windows.front.1",
-   "door"
+   "door",
+   "dormers"
   ],
   "front": "w",
   "parts": [
@@ -1392,7 +1394,9 @@
    "parts",
    "chimneys",
    "windows",
-   "door"
+   "door",
+   "dormers",
+   "frame"
   ],
   "front": "w",
   "parts": [
@@ -1770,23 +1774,25 @@
    "parts",
    "chimneys",
    "windows.front.1",
-   "roof"
+   "roof",
+   "windows.right",
+   "dormers"
   ],
   "front": "w",
   "parts": [
    [
-    3,
+    2.2,
     6.5,
-    0,
+    1,
     10,
     "ridge_x",
     6.0,
-    0.66
+    0.72
    ],
    [
     6.5,
     11,
-    0,
+    1,
     10,
     "flat",
     10.1,
@@ -1865,21 +1871,13 @@
   "porches": [
    {
     "kind": "open",
-    "wide": 9.3,
-    "deep": 2.7,
+    "wide": 9.0,
+    "deep": 2.1,
     "posts": "box",
     "roof": "shed",
-    "at": 0.5
-   },
-   {
-    "kind": "open",
-    "side": "right",
-    "at": 0.2,
-    "wide": 3.4,
-    "deep": 1.2,
-    "posts": "box",
-    "roof": "shed",
-    "steps": false
+    "at": 0.5,
+    "wrap": "right",
+    "along": 3.4
    }
   ],
   "wall": [
@@ -1903,7 +1901,7 @@
    {
     "kind": "picket",
     "side": "right",
-    "out": 1.35,
+    "out": 2.4,
     "from": -0.9,
     "to": 1.0,
     "high": 1.0,
@@ -1918,7 +1916,8 @@
    }
   ],
   "src": [
-   "seen in the street, view of 2020"
+   "seen in the street, view of 2020",
+   "New Jersey's aerial photograph of 2020 (roof)"
   ]
  },
  "1289150670": {

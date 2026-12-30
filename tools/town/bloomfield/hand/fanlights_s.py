@@ -1,8 +1,6 @@
-"""Two houses side by side on Belleville Avenue: the kit's houses from their looks (looks/0_2.json,
-1_2.json), with what the
-photograph of 1977 (Bloomfield Green nomination) shows and a look cannot say: the barrel-shaped hood
-on round columns
-and the fanlight under it; the fan panels over the ground floor and the triangular dormer.
+"""A house on Belleville Avenue: the kit's house from its look (looks/0_2.json), with what the
+photograph of 1977 (Bloomfield Green nomination) shows and a look cannot say: the fan panels over
+the ground floor and the triangular dormer.
 And the arched fanlight over the door of a house on Elm Street (looks/1_1.json; seen in the
 street, October 2026)."""
 
@@ -14,9 +12,9 @@ import looks
 import sides
 from facade import Wall
 
-HOOD, FANS, LIGHT = "s173_333", "s157_332", "s201_221"
-IDS = (HOOD, FANS, LIGHT)
-YEARS = {HOOD: 1928, FANS: 1886, LIGHT: 1865}
+FANS, LIGHT = "s157_332", "s201_221"
+IDS = (FANS, LIGHT)
+YEARS = {FANS: 1886, LIGHT: 1865}
 
 
 def arc(s, z, r, high, n=12):
@@ -55,52 +53,6 @@ def fan(w, s, z, r, pane="trim"):
             for e, f in ((0.25 * r, -1), (r, -1), (r, 1), (0.25 * r, 1))
         ]
         w.m.poly([w.at(*q, 0.035) for q in p], w.mats["trim"])
-
-
-def column(w, s, out, z0, z1):
-    x, y, _ = w.at(s, 0, out)
-    for r, a, b in ((0.12, z0, z1), (0.17, z0, z0 + 0.12), (0.17, z1 - 0.12, z1)):
-        ring = [
-            (x + r * math.cos(math.tau * k / 10), y + r * math.sin(math.tau * k / 10))
-            for k in range(10)
-        ]
-        w.m.prism(ring, a, b, w.mats["trim"])
-
-
-def hood(w, s, floor):
-    """Beams on two columns and two half columns, a vault over them, open to the street."""
-    half, deep, top = 1.4, 1.5, floor + 2.3
-    for side in (-1, 1):
-        q = s + side * (half - 0.13)
-        column(w, q, deep - 0.15, floor, top)
-        w.slab(q - 0.09, q + 0.09, floor, top, 0.07, "trim")
-        w.slab(q - 0.13, q + 0.13, top, top + 0.2, deep, "trim")
-        for z in (0.12, 0.82):  # the white rail at its side
-            w.slab(
-                q - 0.015, q + 0.015, floor + z, floor + z + 0.03, deep - 0.25, "trim", back=0.05
-            )
-        for k in range(1, 9):
-            o = 0.05 + (deep - 0.3) * k / 9
-            w.slab(q - 0.008, q + 0.008, floor + 0.12, floor + 0.82, o + 0.016, "trim", back=o)
-    z = top + 0.2
-    out, inn = arc(s, z, half + 0.12, 0.78), arc(s, z, half - 0.26, 0.56)
-    band(w, out, inn, deep + 0.06, "trim")
-    w.slab(s - half - 0.12, s - half + 0.26, z - 0.02, z, deep + 0.06, "trim")
-    w.slab(s + half - 0.26, s + half + 0.12, z - 0.02, z, deep + 0.06, "trim")
-    vault(w, out, 0.0, deep + 0.06, "roof")
-    vault(w, inn, 0.0, deep + 0.06, "trim", under=True)
-    fan(w, s, floor + 2.27, 0.5, "glass")
-
-
-def pent(w, a, b, z):
-    """The narrow roof along the front beside the hood."""
-    deep, rise = 0.75, 0.42
-    w.slab(a, b, z - 0.16, z, deep, "trim")
-    w.m.poly(
-        [w.at(a, z, deep), w.at(b, z, deep), w.at(b, z + rise), w.at(a, z + rise)], w.mats["roof"]
-    )
-    w.m.poly([w.at(a, z), w.at(a, z, deep), w.at(a, z + rise)], w.mats["trim"])
-    w.m.poly([w.at(b, z, deep), w.at(b, z), w.at(b, z + rise)], w.mats["trim"])
 
 
 def dormer(home, x, run, half, high):
@@ -162,11 +114,7 @@ def build(m, p):
         x = home.wall_line(home.owner(home.head, home.groups[0][0], 1), home.head)
         w = Wall(m, home.xy(x, -lo), home.xy(x, -hi), mats)  # both fronts look along -x
         door, floor = home.groups[0][0] - lo, low + home.base
-        if b["id"] == HOOD:
-            hood(w, door, floor)
-            pent(w, 3.75, door - 1.55, floor + 2.5)
-        else:
-            fan(w, door, floor + 2.1 + 0.16, 0.6)
-            at = next(q for q in sides.row_of(known, "front", 1) if q[1] == "flanked")
-            fan(w, (hi - lo) * at[0], floor + at[2]["sill"] + at[2]["h"] + 0.16, 0.6)
-            dormer(home, 5.0, 1.2, 1.15, 1.15)
+        fan(w, door, floor + 2.1 + 0.16, 0.6)
+        at = next(q for q in sides.row_of(known, "front", 1) if q[1] == "flanked")
+        fan(w, (hi - lo) * at[0], floor + at[2]["sill"] + at[2]["h"] + 0.16, 0.6)
+        dormer(home, 5.0, 1.2, 1.15, 1.15)

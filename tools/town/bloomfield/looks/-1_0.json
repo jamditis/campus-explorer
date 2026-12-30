@@ -1929,19 +1929,28 @@
   "front": "e",
   "wall": [
    "siding",
-   "#e9e4d5"
+   "#b3a78f"
   ],
   "trim": "#efece3",
-  "door": "#5a2a26",
+  "door": "#efece3",
   "parts": [
    [
     4.5,
-    14,
+    12.7,
     0,
     8,
     "ridge_y",
     9.0,
     0.36
+   ],
+   [
+    12.7,
+    14,
+    0,
+    8,
+    "shed_w",
+    6.3,
+    0.55
    ],
    [
     0,
@@ -1958,11 +1967,16 @@
     "kind": "stoop",
     "at": 0.14,
     "wide": 1.6,
+    "flight": 1.2,
+    "hood": true,
+    "roof": "gable",
     "colors": {
      "steps": [
       "concrete",
       "#aaa69c"
-     ]
+     ],
+     "roof": "#3f3d3c",
+     "trim": "#3f3d3c"
     }
    }
   ],
@@ -1972,7 +1986,6 @@
    1,
    1
   ],
-  "storeys": 3,
   "windows": {
    "front": {
     "1": [
@@ -1990,21 +2003,13 @@
     ],
     "2": [
      [
-      0.22,
-      "pair"
-     ],
-     [
-      0.78,
+      0.62,
       "pair"
      ]
     ],
     "3": [
      [
-      0.22,
-      "pair"
-     ],
-     [
-      0.78,
+      0.62,
       "pair"
      ]
     ]
@@ -2015,9 +2020,44 @@
     "3": 3
    },
    "right": {
-    "1": 3,
-    "2": 3,
-    "3": 3
+    "1": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.45,
+      "pair"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.45,
+      "pair"
+     ],
+     [
+      0.85,
+      "sash"
+     ]
+    ],
+    "3": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.45,
+      "pair"
+     ]
+    ]
    },
    "back": {
     "1": [
@@ -2035,24 +2075,50 @@
   },
   "chimneys": [
    [
-    10.4,
-    6.6,
-    11.2
+    9.6,
+    7.93,
+    11.6
    ]
   ],
   "src": "seen in the street, October 2026",
   "unverified": [
    "trim",
-   "door",
-   "storeys",
+   "wall",
    "parts",
    "panes",
-   "chimneys",
-   "windows.front.2",
-   "windows.front.3",
    "windows.left",
    "windows.right",
    "windows.back"
+  ],
+  "walls": {
+   "front.1": [
+    "siding",
+    "#bccab0"
+   ],
+   "front.2": [
+    "siding",
+    "#c0ab88"
+   ],
+   "front.3": [
+    "siding",
+    "#aea595"
+   ],
+   "right": [
+    "siding",
+    "#bcc6cb"
+   ]
+  },
+  "roof": "#4c4a49",
+  "rail": "#26282a",
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 0.9,
+    "high": 0.8,
+    "from": 0.36,
+    "to": 0.95
+   }
   ]
  },
  "1289202463": {
