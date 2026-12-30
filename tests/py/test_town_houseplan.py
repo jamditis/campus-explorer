@@ -1,15 +1,15 @@
 """Houses whose eaves almost touch are one cluster of the scan (tools/town/houseplan.py)."""
 
+import importlib.util
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools/town"))
-try:
+LIBS = all(importlib.util.find_spec(n) for n in ("numpy", "scipy", "shapely"))
+if LIBS:
     import houseplan
     import numpy as np
-except ImportError:  # the lint job has neither numpy nor scipy
-    raise unittest.SkipTest("numpy, scipy and shapely are needed") from None
 
 
 def roof(x0, x1, y0, y1, eaves, ridge):
@@ -23,6 +23,7 @@ def flat(x, y):
     return 0.0 * x
 
 
+@unittest.skipUnless(LIBS, "needs numpy, scipy and shapely")
 class Neighbours(unittest.TestCase):
     def setUp(self):
         a, b = roof(0, 8, 0, 12, 6, 9), roof(9, 17, 0, 12, 6, 9)
