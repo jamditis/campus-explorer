@@ -115,7 +115,7 @@ def plaza():
 
 
 def redraw(p, d):
-    return towngreen.redraw(p, d)
+    return streetscape.crossings(p, towngreen.redraw(p, d))
 
 
 def stalls():
