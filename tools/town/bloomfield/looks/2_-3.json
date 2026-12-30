@@ -2494,7 +2494,6 @@
    "trim",
    "garage",
    "windows",
-   "porches",
    "door"
   ],
   "roof": "#8b9b8c",
@@ -2541,12 +2540,8 @@
    }
   ],
   "unverified": [
-   "front",
    "base_high",
-   "trim",
-   "windows",
-   "porches",
-   "door"
+   "trim"
   ],
   "roof": "#a5a8a7",
   "src": [
@@ -2665,7 +2660,6 @@
    "front",
    "windows",
    "garage",
-   "porches",
    "trim",
    "base_high"
   ],
@@ -2743,7 +2737,6 @@
    "front",
    "windows",
    "garage",
-   "porches",
    "trim"
   ],
   "roof": "#bcc6cc",
@@ -2813,13 +2806,8 @@
    }
   ],
   "unverified": [
-   "front",
    "base_high",
-   "trim",
-   "garage",
-   "windows",
-   "porches",
-   "door"
+   "trim"
   ],
   "roof": "#636361",
   "src": [
@@ -2876,7 +2864,6 @@
    "trim",
    "garage",
    "windows",
-   "porches",
    "door"
   ],
   "roof": "#86705d",

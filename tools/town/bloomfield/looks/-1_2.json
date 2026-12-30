@@ -4,8 +4,7 @@
    "front",
    "wall",
    "garage",
-   "windows",
-   "porches"
+   "windows"
   ],
   "front": "s",
   "wall": [
@@ -57,7 +56,8 @@
    }
   ],
   "src": [
-   "seen in the street and from the air, views of 2024 to 2026"
+   "seen in the street and from the air, views of 2024 to 2026",
+   "seen from the air, view of 2025"
   ]
  },
  "1202455742": {

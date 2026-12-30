@@ -1771,33 +1771,11 @@
    "back": {
     "1": [
      [
-      0.3,
+      0.75,
       "door"
-     ],
-     [
-      0.7,
-      "sash",
-      {
-       "shutters": false
-      }
      ]
     ],
-    "2": [
-     [
-      0.25,
-      "sash",
-      {
-       "shutters": false
-      }
-     ],
-     [
-      0.75,
-      "sash",
-      {
-       "shutters": false
-      }
-     ]
-    ]
+    "2": 1
    }
   },
   "chimneys": [
@@ -1821,11 +1799,11 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.left",
-   "windows.back"
+   "windows.left"
   ],
   "walls": {
    "front.1": [
@@ -1952,25 +1930,24 @@
       "sash"
      ]
     ],
-    "2": 2
+    "2": 2,
+    "attic": [
+     [
+      0.5,
+      "sash"
+     ]
+    ]
    }
   },
-  "chimneys": [
-   [
-    8.75,
-    1.2,
-    9.3
-   ]
-  ],
+  "chimneys": [],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "chimneys",
    "windows.left",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "base": [
    "brick",
@@ -2088,12 +2065,12 @@
    "back": {
     "1": [
      [
-      0.3,
-      "door"
+      0.28,
+      "triple"
      ],
      [
-      0.7,
-      "sash"
+      0.72,
+      "triple"
      ]
     ],
     "2": 2
@@ -2102,11 +2079,11 @@
   "storeys": 2,
   "src": [
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "frame": "#4a3228",
   "casing": "#4a3228",
@@ -2253,15 +2230,32 @@
    "back": {
     "1": [
      [
-      0.3,
+      0.25,
       "door"
      ],
      [
-      0.7,
-      "sash"
+      0.5,
+      "small"
+     ],
+     [
+      0.75,
+      "small"
      ]
     ],
-    "2": 2
+    "2": [
+     [
+      0.2,
+      "small"
+     ],
+     [
+      0.5,
+      "small"
+     ],
+     [
+      0.8,
+      "small"
+     ]
+    ]
    }
   },
   "chimneys": [
@@ -2273,11 +2267,11 @@
   ],
   "src": [
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.left",
-   "windows.back"
+   "windows.left"
   ],
   "walls": {
    "front.1": [
@@ -2649,7 +2643,7 @@
       "sash"
      ]
     ],
-    "2": 2
+    "2": 1
    }
   },
   "fences": [
@@ -2665,11 +2659,11 @@
   ],
   "src": [
    "seen in the street, view of 2016",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.left",
-   "windows.back"
+   "windows.left"
   ],
   "bays": [
    {
@@ -2892,22 +2886,12 @@
     ]
    },
    "back": {
-    "1": [
-     [
-      0.3,
-      "door"
-     ],
-     [
-      0.7,
-      "sash"
-     ]
-    ],
+    "1": 1,
     "2": 2
    }
   },
   "unverified": [
-   "windows.left",
-   "windows.back"
+   "windows.left"
   ],
   "chimneys": [
    [
@@ -2919,7 +2903,8 @@
   "shutters": "#232425",
   "src": [
    "seen in the street, view of 2016",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "roof": "#59605c",
   "base": [
@@ -3284,18 +3269,18 @@
      [
       0.3,
       "door"
-     ],
-     [
-      0.7,
-      "sash"
      ]
     ],
-    "2": 3
+    "2": [
+     [
+      0.75,
+      "sash"
+     ]
+    ]
    }
   },
   "unverified": [
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=503411377479183&focus=photo",
@@ -3303,7 +3288,8 @@
    "seen in the street, view of 2018",
    "seen in the street, view of 2017",
    "seen in the street and from the air, views of 2017 to 2025",
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "pier": [
    "siding",
@@ -3863,7 +3849,6 @@
    }
   },
   "unverified": [
-   "windows.right",
    "windows.back"
   ],
   "casing": "#efece3",
@@ -3897,7 +3882,8 @@
   ],
   "src": [
    "seen in the street, view of 2017",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ],
   "dormers": [
    {
@@ -4524,7 +4510,6 @@
    "front",
    "door",
    "parts",
-   "porches",
    "storeys",
    "panes",
    "dormers",
@@ -4533,7 +4518,8 @@
   "roof": "#8a8e89",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1075613346": {
@@ -5599,14 +5585,14 @@
   "unverified": [
    "front",
    "trim",
-   "porches",
    "windows",
    "door"
   ],
   "roof": "#dcdcd8",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2017 to 2025"
+   "seen in the street and from the air, views of 2017 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289202465": {

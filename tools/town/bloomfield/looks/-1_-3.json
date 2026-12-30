@@ -456,7 +456,7 @@
    ],
    "back": [
     "stucco",
-    "#d3d6c2"
+    "#d8dcc8"
    ],
    "front.1": [
     "stucco",
@@ -474,9 +474,6 @@
   ]
  },
  "786603412": {
-  "unverified": [
-   "windows.back"
-  ],
   "top": 5.0,
   "wall": [
    "brick",
@@ -533,18 +530,7 @@
   "windows": {
    "right": [],
    "left": [],
-   "back": {
-    "1": [
-     [
-      0.25,
-      "door"
-     ],
-     [
-      0.7,
-      "small"
-     ]
-    ]
-   }
+   "back": []
   },
   "cornices": [
    {
@@ -563,6 +549,10 @@
    "front": [
     "stucco",
     "#b9b7ae"
+   ],
+   "back": [
+    "stucco",
+    "#e8e4d8"
    ]
   },
   "pilasters": [

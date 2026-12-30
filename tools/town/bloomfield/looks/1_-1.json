@@ -437,6 +437,24 @@
    "left": {
     "1": 2,
     "2": 2
+   },
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "pair"
+     ],
+     [
+      0.72,
+      "small"
+     ]
+    ]
    }
   },
   "porches": [
@@ -460,12 +478,12 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
    "base",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ]
  },
  "1289132263": {
@@ -899,6 +917,19 @@
      ]
     ],
     "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 1
    }
   },
   "porches": [
@@ -922,10 +953,10 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.back",
    "windows.left"
   ],
   "shutters": "#aac4d8",
@@ -2649,7 +2680,6 @@
    "base",
    "front",
    "windows",
-   "porches",
    "trim",
    "garage",
    "door"
@@ -2657,7 +2687,8 @@
   "roof": "#9aa497",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s274_-61": {
@@ -2790,14 +2821,14 @@
   "unverified": [
    "wall",
    "base",
-   "porches",
    "trim",
    "garage",
    "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s271_-42": {

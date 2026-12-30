@@ -734,10 +734,7 @@
  },
  "s116_412": {
   "unverified": [
-   "trim",
-   "porches",
-   "windows",
-   "door"
+   "trim"
   ],
   "wall": [
    "siding",
@@ -754,12 +751,8 @@
    "front": {
     "1": [
      [
-      0.25,
-      "garage"
-     ],
-     [
-      0.75,
-      "garage"
+      0.5,
+      "door"
      ]
     ],
     "attic": []
@@ -779,7 +772,8 @@
   },
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s122_429": {
@@ -995,9 +989,7 @@
  },
  "s13_476": {
   "unverified": [
-   "trim",
-   "porches",
-   "door"
+   "trim"
   ],
   "wall": [
    "stucco",
@@ -1040,7 +1032,8 @@
   "front": "w",
   "garage": "#efeee9",
   "src": [
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s92_407": {
@@ -1051,8 +1044,8 @@
   ],
   "unverified": [
    "door",
-   "shutters",
-   "windows"
+   "windows.left",
+   "windows.right"
   ],
   "front": "w",
   "wall": [
@@ -1203,13 +1196,19 @@
     0
    ]
   ],
-  "chimneys": [],
+  "chimneys": [
+   [
+    4.3,
+    4.0,
+    8.7
+   ]
+  ],
   "split": [
    {
     "to": 0.5,
     "wall": [
      "siding",
-     "#5c5259"
+     "#74856b"
     ],
     "roof": "#a2a5a6"
    },

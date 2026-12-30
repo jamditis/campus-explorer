@@ -1,10 +1,10 @@
 """The Royal, 620 Bloomfield Avenue: one new building on three outlines of the plan. Heights and
 outline are the laser scan's; the avenue, the corner tower and Ward Street follow the photograph of
-2025 (renj.com), measured on it with a camera fitted to the scan. The houses of Farrand Street, the
-cut corner and the garage part follow what was seen in the street in October 2026; the flats over
-Farrand Street, the court and the side to the neighbour are in no photograph: UNVERIFIED.
-Here are also the helpers of the other large new blocks (thegreen, avalon, sixpointsfarrand,
-washington110): flat panes with frames on plain walls, so a block of 400 windows stays light."""
+2025 (renj.com), measured on it with a camera fitted to the scan. The two floors of brick on Farrand
+Street follow notes on the street of October 2026. Washington Street, the court and the side to the
+neighbour are in no photograph: UNVERIFIED. Here are also the helpers of the other large
+new blocks (thegreen, avalon, sixpointsfarrand, washington110): flat panes with frames on plain
+walls, so that a block of 400 windows stays light."""
 
 import build as kit
 import letters
@@ -173,10 +173,8 @@ MATS = {
     "white": looks.material("metal", "#dedbd2"),
     "red": looks.material("siding", "#74393f"),
     "board": looks.material("siding", "#c6c6c1"),
-    "black": looks.material("brick", "#545b66"),
-    "brown": looks.material("brick", "#7f5b50"),
-    "bay": looks.material("limestone", "#e6dcc4"),
-    "door": looks.paint("#6a4532"),
+    "black": looks.material("brick", "#5d6975"),
+    "brown": looks.material("brick", "#8c6252"),
     "navy": looks.material("siding", "#626d79"),
     "grey": looks.material("siding", "#c6c8c7"),
     "smoke": looks.material("siding", "#8a8f93"),
@@ -184,6 +182,8 @@ MATS = {
     "pale": looks.paint("#dcd8cd"),
     "cap": looks.paint("#d9d5ca"),
     "orange": looks.paint("#8c4046"),
+    "boards": looks.material("siding", "#d9d2bf"),
+    "oak": looks.paint("#5f4130"),
     "band": looks.paint("#5d6066"),
     "frame": looks.paint("#202327", "metal"),
     "rail": looks.paint("#d3d5d4", "metal"),
@@ -377,98 +377,104 @@ def shopface(w, rows):
         w.win(a, b, 0.9, 3.4, n, 0.8)
 
 
-def front(w, a, b):
-    """One front of red-brown brick: two wide black windows a floor (one when it is narrow) with
-    pale stone over and under them, a foot of pale stone, a cream cornice."""
-    w.slab(a, b, -1.6, 8.1, 0.0, "brown", back=-0.7, under=False)
-    w.slab(a - 0.1, b + 0.1, 8.0, 8.8, 0.22, "cap", back=-0.75)
-    w.slab(a, b, -1.6, 0.3, 0.05, "pale")
-    half = (b - a) / 2
-    for s in (a + half * 0.55, a + half * 1.45) if b - a > 4.5 else (a + half,):
-        for z0, z1 in ((0.55, 3.0), (4.5, 6.65)):
-            w.flat(s - 0.85, s + 0.85, z1, z1 + 0.22, "pale", 0.03)
-            w.flat(s - 0.85, s + 0.85, z0 - 0.15, z0, "pale", 0.03)
-            w.win(s - 0.75, s + 0.75, z0, z1, 2, 0.4)
-
-
-def joint(w, a, b, ground):
-    """The set-back strip of cream boards between two fronts: a black window over a brown door in a
-    deep white frame, five steps up to it with a black rail and low posts of pale stone."""
-    f = w.part(a, b, -0.7)
-    mid, foot = f.len / 2, ground(*w.at((a + b) / 2, 0, 0.6)[:2]) - w.low
-    half, sill = min(0.5, mid - 0.14), foot + 0.8
-    p, q, head = mid - half, mid + half, sill + 2.1
-    f.pierced(-1.6, 7.6, [(p, q, sill, head)], "board", 0.35, "door")
-    for c, d, z0, z1 in ((p - 0.12, p, sill, head), (q, q + 0.12, sill, head),
-                         (p - 0.12, q + 0.12, head, head + 0.2)):  # fmt: skip
-        f.slab(c, d, z0, z1, 0.05, "white")
-    f.win(mid - half, mid + half, 4.5, 6.65, 1, 0.4)
-    w.slab(a, b, 7.6, 8.4, 0.0, "pale", back=-0.75)
-    w.slab(a, b, foot - 0.4, sill, 0.0, "pale", back=-0.7)
-    for k in range(1, 5):
-        w.slab(a, b, foot - 0.4, sill - 0.16 * k, 0.28 * k, "pale")
-    for s in (a + 0.06, b - 0.06):
-        for up in (0.45, 0.85):
-            bar = [w.at(s, sill + up), w.at(s, foot + up, 1.2),
-                   w.at(s, foot + up + 0.05, 1.2), w.at(s, sill + up + 0.05)]  # fmt: skip
-            w.m.poly(bar, w.mats["iron"])
-            w.m.poly(bar[::-1], w.mats["iron"])
-        for k in range(5):
-            z = sill - 0.16 * k
-            w.slab(s - 0.02, s + 0.02, z, z + 0.88, 0.28 * k + 0.02, "iron", back=0.28 * k - 0.02)
-        w.slab(s - 0.16, s + 0.16, foot - 0.4, foot + 0.95, 1.46, "pale", back=1.14)
-
-
-def house_row(w, ground):
+def house_row(w):
     """The row houses of two floors along Ward Street, a garage between them; from d 14.1 on."""
     d = 14.1
     fronts = [(14.1, 21.0), (21.8, 28.2), (29.0, 36.6), (46.8, 55.6), (56.4, 64.4), (65.2, 72.4),
               (73.2, d + w.len)]  # fmt: skip
+    w.flat(0, 36.6 - d, -1.2, 7.6, "grey", -0.7)
+    w.flat(46.8 - d, w.len, -1.2, 7.6, "grey", -0.7)
+    ends = [(0, 36.6 - d), (46.8 - d, w.len)]
+    for a, b in ends:
+        w.slab(a, b, 7.6, 8.4, 0.0, "pale", back=-0.75)
     for k, (a, b) in enumerate(fronts):
-        front(w, a - d, b - d)
-        if k not in (2, 6):
-            joint(w, b - d, fronts[k + 1][0] - d, ground)
+        a, b = a - d, b - d
+        w.slab(a, b, -1.2, 8.1, 0.0, "brown", back=-0.7, under=False)
+        w.slab(a - 0.1, b + 0.1, 8.0, 8.8, 0.22, "cap", back=-0.75)
+        half = (b - a) / 2
+        for s in (a + half * 0.55, a + half * 1.45):
+            for z0, z1 in ((0.55, 3.0), (4.5, 6.65)):
+                w.flat(s - 0.85, s + 0.85, z1, z1 + 0.22, "pale", 0.03)
+                w.flat(s - 0.85, s + 0.85, z0 - 0.15, z0, "pale", 0.03)
+                w.win(s - 0.75, s + 0.75, z0, z1, 2, 0.4)
+        if k not in (2, 6):  # the doors stand in the joints
+            w.flat(b + 0.02, b + 0.78, -0.4, 2.2, "frame", -0.66)
     g = w.part(36.6 - d, 46.8 - d, -0.35)
     mid = g.len / 2
     ways = [(0.5, mid - 0.35, -1.2, 3.1), (mid + 0.35, g.len - 0.5, -1.2, 3.1)]
     g.pierced(-1.2, 7.9, ways, "black", 5.0)
     g.slab(0, g.len, 6.85, 7.95, 0.08, "cream")
     g.slab(0, g.len, 7.95, 8.15, 0.16, "cap")
-    for k in range(4):  # louvres
+    for k in range(4):
         s = g.len * (k + 0.5) / 4
-        g.flat(s - 0.75, s + 0.75, 4.45, 6.8, "iron", 0.03)
-        for j in range(9):
-            g.slab(s - 0.68, s + 0.68, 4.55 + 0.245 * j, 4.67 + 0.245 * j, 0.09, "dark", back=0.03)
-    g.slab(0, g.len, 9.05, 9.13, -0.05, "white", back=-0.12)
-    for k in range(35):
-        s = 0.03 + (g.len - 0.06) * k / 34
-        g.flat(s - 0.025, s + 0.025, 8.1, 9.05, "white", -0.06)
+        g.win(s - 0.7, s + 0.7, 4.5, 6.75, 2, 0)
+    g.slab(0, g.len, 8.85, 8.93, -0.05, "rail", back=-0.12)
 
 
-def slanted(w):
-    """The cut corner of Ward and Farrand Street: brick, a box bay of pale stone on floor 2 (the
-    window under it and the bay's size UNVERIFIED)."""
-    w.flat(0, w.len, -1.6, 8.1, "brown")
-    w.slab(0, w.len, 8.0, 8.8, 0.22, "cap", back=-0.5)
-    w.slab(0, w.len, -1.6, 0.3, 0.05, "pale")
-    s = w.len / 2
-    w.slab(s - 1.55, s + 1.55, 3.7, 7.5, 0.6, "bay")
-    w.slab(s - 1.65, s + 1.65, 7.4, 7.6, 0.7, "pale")
-    w.win(s - 1.15, s + 1.15, 4.5, 6.75, 3, 0.4, out=0.63)
-    with w.m.inferred():
-        w.win(s - 0.85, s + 0.85, 0.55, 2.95, 2, 0.4)
+def brick_front(w, a, b, rows):
+    """One brick front of two floors: a pale foot, pale heads and sills, a cream cornice."""
+    w.slab(a, b, -1.6, 8.1, 0.0, "brown", back=-0.9, under=False)
+    w.slab(a, b, -1.6, 0.25, 0.06, "pale")
+    w.slab(a - 0.1, b + 0.1, 8.0, 8.8, 0.22, "cream", back=-0.95)
+    for s in rows:
+        for z0, z1 in ((0.75, 2.95), (4.5, 6.65)):
+            w.flat(s - 1.05, s + 1.05, z1, z1 + 0.22, "pale", 0.03)
+            w.flat(s - 1.05, s + 1.05, z0 - 0.15, z0, "pale", 0.03)
+            w.win(s - 0.95, s + 0.95, z0, z1, 2, 0.4)
+
+
+def farrand_row(w, ground):
+    """The houses of Farrand Street: brick fronts with two windows a floor, and between two of them
+    a narrow strip of cream boards, set back, with the door. How many there are is UNVERIFIED."""
+    n = max(1, round(w.len / 8.6))
+    each, gap = w.len / n, 1.9
+    w.flat(0, w.len, -1.6, 7.6, "boards", -0.85)
+    w.slab(0, w.len, 7.6, 8.4, -0.2, "cream", back=-0.95)
+    for k in range(n):
+        a, b = each * k + gap / 2, each * (k + 1) - gap / 2
+        a, b = (0.0 if k == 0 else a), (w.len if k == n - 1 else b)
+        brick_front(w, a, b, (a + (b - a) * 0.27, a + (b - a) * 0.73))
+        if k == n - 1:
+            continue
+        s = each * (k + 1)
+        foot = ground(*w.at(s, 0)[:2]) - w.low
+        w.win(s - 0.5, s + 0.5, 4.5, 6.4, 1, 0.4, out=-0.8)
+        w.flat(s - 0.8, s + 0.8, foot + 0.8, foot + 3.3, "rail", -0.8)
+        w.flat(s - 0.5, s + 0.5, foot + 0.8, foot + 3.0, "oak", -0.77)
+        for q in range(4):
+            top = foot + 0.8 - 0.2 * q
+            w.slab(s - 0.8, s + 0.8, foot - 0.3, top, 0.3 * q - 0.05, "pale", back=-0.9)
+        for e in (s - 0.86, s + 0.86):
+            w.slab(e - 0.03, e + 0.03, foot + 1.0, foot + 1.06, 0.95, "iron", back=0.0)
+            w.slab(e - 0.03, e + 0.03, foot + 0.55, foot + 0.6, 0.95, "iron", back=0.0)
+            w.slab(e - 0.15, e + 0.15, foot - 0.3, foot + 1.0, 1.2, "pale", back=0.9)
+
+
+def cut_corner(w):
+    """The slanted corner to Ward Street: brick, with a box bay of pale stone on the upper floor."""
+    n = w.len
+    brick_front(w, 0, n, ())
+    a, b = n * 0.14, n * 0.86
+    w.win(a + 0.2, b - 0.2, 0.75, 2.95, 3, 0.4)
+    w.slab(a, b, 3.9, 7.3, 0.6, "cream")
+    w.win(a + 0.3, b - 0.3, 4.5, 6.65, 3, 0.4, out=0.63)
 
 
 def low_row(w, ground):
-    """The same houses along Farrand Street (seen in the street, October 2026) and round the end;
-    how wide each is and where the doors stand: UNVERIFIED."""
-    n, gap = max(1, round(w.len / 9.2)), 1.6
-    wide = (w.len - gap * (n - 1)) / n
+    """Washington Street (UNVERIFIED): the houses' rhythm goes on, a door in every
+    third joint."""
+    w.flat(0, w.len, -1.6, 8.0, "brown")
+    w.slab(0, w.len, 8.0, 8.8, 0.2, "cap")
+    n = max(1, round(w.len / 3.6))
     for k in range(n):
-        a = (wide + gap) * k
-        front(w, a, a + wide)
-        if k < n - 1:
-            joint(w, a + wide, a + wide + gap, ground)
+        s = w.len * (k + 0.5) / n
+        for z0, z1 in ((0.5, 2.9), (4.5, 6.6)):
+            w.win(s - 0.8, s + 0.8, z0, z1, 2, 0.4)
+            w.flat(s - 0.9, s + 0.9, z1, z1 + 0.22, "pale", 0.03)
+        if k % 3 == 1 and k < n - 1:
+            s = w.len * (k + 1) / n
+            w.enter(s, ground, 1.05, "frame", solid=True)
+            w.slab(s - 0.75, s + 0.75, 3.05, 3.2, 0.8, "iron")
 
 
 def panels(w):
@@ -499,9 +505,8 @@ def panels(w):
 
 def farrand_wing(w):
     """Farrand Street from Ward Street on, as the notes on a picture from the air have it: a slate
-    corner with one narrow column of windows, then pale panels with double windows, slate again and
-    a stack of balconies at the far end (the places UNVERIFIED). The orange frame of that picture is
-    gone (seen in the street, October 2026)."""
+    corner with one narrow column of windows, then pale panels with double
+    windows, slate again and a stack of balconies at the far end (the places UNVERIFIED)."""
     first = w.len > 25
     n = 6 if first else 4
     a, b = (3.8, w.len) if first else (0.0, w.len - 6.6)
@@ -526,7 +531,7 @@ def court(top, z0=11.3):
 
 
 FARRAND = [(-182.6, -252.6), (-177.85, -295.0), (-174.3, -318.6), (-157.0, -324.4)]
-CUT = [spot(-3.8, 76.4), (-195.85, -226.45)]  # the slanted corner, 3.6 m off each street
+CUT = [spot(-3.8, 78.0), (-196.41, -225.43)]  # the slanted corner to Ward Street
 BASE = [spot(61.7, 0.3), spot(-3.8, 0.3), *CUT, *FARRAND, (-153.4, -306.6),
         (-143.7, -280.0), (-125.5, -270.6), (-126.6, -262.0), spot(61.7, 33.0)]  # fmt: skip
 
@@ -554,11 +559,13 @@ def build(m, p):
     ward = Face(m, spot(-3.8, 0.3), CUT[0], LOW, MATS)
     shopface(ward.part(0, 13.8), [(0.9, 3.4, 3), (4.3, 7.0, 3), (8.2, 9.4, 1)])
     ward.enter(11.6, p.z, 1.3, "iron")
-    house_row(ward.part(13.8, ward.len), p.z)
-    slanted(Face(m, *CUT, LOW, MATS))
-    walls = [CUT[1], *FARRAND, (-153.4, -306.6)]
+    house_row(ward.part(13.8, ward.len))
+    walls = [*CUT, *FARRAND, (-153.4, -306.6)]
+    cut_corner(Face(m, *walls[:2], LOW, MATS))
+    for a, b in zip(walls[1:4], walls[2:5], strict=True):
+        farrand_row(Face(m, a, b, LOW, MATS), p.z)
     with m.inferred():
-        for a, b in zip(walls, walls[1:], strict=False):
+        for a, b in zip(walls[4:], walls[5:], strict=False):
             low_row(Face(m, a, b, LOW, MATS), p.z)
         for a, b in zip(BASE[8:], [*BASE[9:], BASE[0]], strict=False):
             w = Face(m, a, b, LOW, MATS)
