@@ -1362,7 +1362,8 @@
     "frame": "#1f2022",
     "sign": {
      "color": "#242528",
-     "high": 0.7
+     "high": 0.7,
+     "text": ""
     }
    },
    {
@@ -2543,7 +2544,8 @@
      "color": "#d3c4ae",
      "high": 0.55,
      "from": 0.12,
-     "to": 0.88
+     "to": 0.88,
+     "text": ""
     },
     "base": [
      "fieldstone",

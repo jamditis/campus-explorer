@@ -2,6 +2,7 @@
 look for its height and use, chosen by its number so that it is the same in every build
 (UNVERIFIED). Pure."""
 
+import functools
 import json
 import zlib
 from pathlib import Path
@@ -83,9 +84,10 @@ wall wall_gables walls window windows wing wings year""".split()
 EDGES = ("", "hedge", "fence_picket", "fence_iron", "fence_chain")  # at the walk (props.yard)
 
 
+@functools.cache
 def table(folder):
     """What is known of a place's buildings: looks.json and, for each square of the map, a file in
-    looks/. A building stands in one of them only."""
+    looks/. A building stands in one of them only. Read once: nobody writes into it."""
     out, where = {}, {}
     folder = Path(folder)
     for path in [folder / "looks.json", *sorted((folder / "looks").glob("*.json"))]:

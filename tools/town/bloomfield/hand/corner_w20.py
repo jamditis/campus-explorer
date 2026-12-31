@@ -7,9 +7,9 @@ garage beside it with its grey corner, the steel
 door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges;
 the white chimney and the evergreens of a
 house with two gables.
-From the street photographs of August 2018 that the looks name; the words on
-the boards are made up. UNVERIFIED: how far each stands out, and the shaft of the blue chimney
-below the trees that hide it."""
+From the street photographs of August 2018 that the looks name. The trade of the garage is
+the map's; strokes stand for words that nobody read. UNVERIFIED: how far each stands out, and the
+shaft of the blue chimney below the trees that hide it."""
 
 import json
 import math
@@ -333,9 +333,9 @@ def garage(m, p, b, known):
     s = w.len * 0.53
     w.slab(s - 1.5, s + 1.5, low + 3.14, low + 4.36, 0.62, "board")
     with m.inferred():
-        for z, high, text in ((3.92, 0.34, "AUTO REPAIR"), (3.6, 0.24, "TIRES - BRAKES"),
-                              (3.3, 0.24, "OIL CHANGE")):  # fmt: skip
-            letters.fill(w, s - 1.4, s + 1.4, low + z, low + z + high, "ink", 0.635, text, 0.75)
+        letters.fill(w, s - 1.4, s + 1.4, low + 3.92, low + 4.26, "ink", 0.635, "AUTO REPAIR", 0.75)
+        for z in (3.6, 3.3):
+            letters.strokes(w, s - 1.4, s + 1.4, low + z, low + z + 0.24, "ink", 0.635, 0.75)
     w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.625)
 
 

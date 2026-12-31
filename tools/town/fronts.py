@@ -517,8 +517,8 @@ def entry(f, a, b, z0, head, kind, back, deep):
 
 
 def band(f, sign, z0, head, z1, pier, detail):
-    """The sign over a shop: its words where they are known, else a word that names no real shop
-    (`letters.shop`); `text: ""` keeps a board without words that is so in the street."""
+    """The sign over a shop: its words where they are known, else the trade that the map has there
+    or strokes (`letters.fill`); `text: ""` keeps a board without words that is so in the street."""
     board = sign.get("color", "#3a3a3c")
     f.mats = f.mats | {"sign": paint(board, "metal"),
                        "ink": paint(sign.get("ink", ink(board)), "metal")}  # fmt: skip

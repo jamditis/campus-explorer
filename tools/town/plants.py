@@ -72,9 +72,24 @@ def spots(ring, way, row, porches=()):
         yield u[0] * s + n[0] * d, u[1] * s + n[1] * d
 
 
+def off_the_paving(q, way, row, hard):
+    """The spot of a tree, or the first one nearer to the wall whose trunk stands clear of streets
+    and walks (`hard`); None if there is none."""
+    from shapely.geometry import Point
+
+    n = way
+    for _ in range(TURN[row.get("side", "front")]):
+        n = (-n[1], n[0])
+    for k in range(int(max(row.get("out", 0.9) - 1.5, 0) / 0.25) + 1):
+        spot = q[0] - n[0] * k * 0.25, q[1] - n[1] * k * 0.25
+        if all(g.distance(Point(spot)) > 0.6 for g in hard):
+            return spot
+    return None
+
+
 def place(p, x, rows, ring, way, porches=()):
     """The plants of one look: bushes into the props `x`, trees into the plan's list."""
-    count = 0
+    count, hard = 0, [g for k, g in p.laid.items() if k != "lawn"]
     for row in rows:
         for q in spots(ring, way, row, porches):
             kind = row["kind"]
@@ -84,6 +99,9 @@ def place(p, x, rows, ring, way, porches=()):
                 size = row.get("high", tall) / tall * (0.94 + 0.12 * lot)
                 x.grow(prop, *q, p.z(*q) - 0.03, lot * math.tau, size, row.get("tint", -1))
                 x.hold(*q, 0.4)
+            elif (q := off_the_paving(q, way, row, hard)) is None:
+                print(f"no lawn for a {kind} of a look at {ring[0][0]:.0f}, {ring[0][1]:.0f}")
+                continue
             else:
                 tall, wide = TREES[kind]
                 high, kinds = row.get("high", tall), p.d["kinds"]

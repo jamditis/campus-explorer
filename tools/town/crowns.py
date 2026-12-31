@@ -44,10 +44,8 @@ def low_edge(row, high, wide, far):
     z = np.linspace(0, high, 60)
     reach = np.interp(z / high, (np.arange(len(row)) + 0.5) / len(row), row) * wide * UNEVEN
     reach = np.maximum(reach + FREE * (reach > 0.05), 0.35)
-    out = np.full(np.shape(far), np.inf)
-    for h, r in zip(z[::-1], reach[::-1], strict=True):
-        out[far <= r] = h
-    return out
+    hit = reach >= np.asarray(far)[..., None]
+    return np.where(hit.any(-1), z[hit.argmax(-1)], np.inf)
 
 
 class Roofs:
