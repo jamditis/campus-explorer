@@ -1,34 +1,61 @@
-# AGENTS.md — campus-explorer
+# AGENTS.md: campus-explorer
 
-Operating contract for any AI coding agent (Claude Code, Codex, Copilot, Gemini, Cursor and others) working in this repository. These rules are hard constraints, not suggestions.
+The contract for every AI coding agent here. The hard rules are constraints, not suggestions.
 
 ## What this is
 
-Open 3D models of New Jersey college campuses, built in Blender 4.5 LTS from free public data, plus a static three.js viewer at redhawk.world, on Cloudflare. Montclair State University is the first campus. The `.blend` models live on GitHub Releases, not in git. The viewer (`index.html`, `app.js`, `style.css`, `models/`, `vendor/`) is served straight from `main`.
+Open 3D models of New Jersey college campuses (Blender 4.5 LTS, free public data) and a static three.js viewer at redhawk.world, on Cloudflare. The `.blend` models live on GitHub Releases, not in git. `tools/web-export/site.sh` builds the site from `main`; it is published when the checks pass.
 
-```
-index.html, app.js, look.js,    Viewer (no build step; import map points at vendor/). Architecture and
-style.css, viewer/              module contract: docs/VIEWER.md
-trees.js                        Per-tree level of detail for the viewer
-models/main/                    GLB tiles + labels/<tile>.json from tools/web-export; detail levels, shared files, manifest.json
-                                and viewer/rooms.json are built into _site/ by tools/web-export/site.sh (`site` workflow), not committed
-vendor/                         Vendored three.js and helpers. Do not edit by hand
-blender/smoke_test.py           Headless Blender check run by CI
-blender/scripted/              Scripted builds of whole areas from plan files, one folder per area (one .blend, sw_ tiles).
-                                Read its README.md before changing it
-blender/montclair-state/scripts Historical session scripts (bpy, one folder per session). Read, don't refactor
-tools/web-export/               Box-side export pipeline (paths assume the modelling box layout)
-tools/places/                   build_places.py writes viewer/places.json, build_paths.py viewer/paths.json, build_tracks.py viewer/tracks.json, from OpenStreetMap; build_trains.py writes viewer/service.json and viewer/bloomfield-trains.json from NJ Transit's open schedule
-tools/walker/                   The walking characters of third person (models/walkers): Blender build, sources in its CREDITS.md
-tools/live-trains/              Cloudflare Worker that gives the viewer NJ Transit's live delays; its README has the deploy steps
-tools/edge/                     Publishes the built site at Cloudflare (redhawk.world), with the page that forwards from the old address; its README has the release steps
-tools/viewer-test/              Headless smoke test (smoke.mjs), the shared screenshot tool (shots.mjs), a quick view of raw town squares (preview.mjs), offline cache check (offline.mjs)
-tools/evidence/                 Fetch public evidence for an area and draw it with a grid (outputs stay outside the repo)
-tools/ci/                       repo_guard.py, check_viewer_refs.py, py_tests.py (the Python tests on all cores), phone_tiles.mjs (built site: phones load every tile)
-tests/                          Unit tests for the viewer's pure modules: node --test
-tests/py/                       Unit tests for the scripted builds' plan geometry: python3 tools/ci/py_tests.py
-notes/UNIFY_SWEEP.md            Ranked breakage/wobble list, worst first
-```
+## What we want
+
+Campus Explorer is a hobby project, made with care. It has no finish line. It shows the places where Montclair State University lives, its campuses and the towns around them, so that people enjoy them and find their way.
+
+When two goals pull against each other, this order decides:
+
+1. **Private people stay private.** Homes are exteriors only. Never record who owns or lives in a private house; its street address appears only as public map data gives it.
+2. **It looks and feels right.** A building that is correct on paper and does not look like the real one gets changed. Look at it from the sidewalk, as a visitor does.
+3. **It is true.** Facts have a source, guesses are marked UNVERIFIED, and a legend is called a legend. Local history is told from real documents. Nothing is invented.
+4. **It is quick and smooth,** on a phone too. Measure before and after; a change that costs memory or frames says how much.
+5. **It is easy to change later.** Growth adds a row or a file, not another thing to manage.
+
+## How the viewer should feel
+
+- A control explains itself. Use a familiar icon before a word, and few controls before many.
+- Past the start screen, a visitor does not see that something loads or how the program works. An error shows only when it blocks them, with a way on.
+- A change of place is a scene with a beginning and an end. It does not snap, and it can be skipped.
+- Nothing pushes itself on a visitor. Extras are there for the people who look for them.
+- Reduced motion, keyboard and screen reader work in every new control. Sound is off until the visitor turns it on.
+
+## How we work
+
+- **Look up how others solved it** before you design something new. Write down what you found, with links.
+- **Find the cause.** When a fix needs a second workaround, stop and change the design. Ask where else the same fault can be.
+- **Have ideas.** Small surprises are welcome. Each one is its own small change that can be taken out alone, and you say what it is when you start. Large changes of the look go to the owner as pictures first.
+- **Say plainly what you did not check.** A result is a picture, a number or a passing test, not a sentence that says it works.
+- **Fix the tools too.** A tool that wastes time gets an issue and a repair, not a workaround that everybody learns.
+
+## Working beside other agents
+
+Several agents work here at the same time.
+
+1. Read the pinned ledger issue and the open pull requests before you change a file. Another agent may hold it.
+2. Say which files you will touch. Work that shares files goes in one stack, or waits.
+3. Push small, finished steps. Do not leave work only on your machine.
+4. One independent review by a model from another provider, one check of the fixes, then green checks. The coordinator or the owner merges.
+5. Run the tests of your change by hand and let CI run the rest. Other work shares the machine.
+6. Remove your branch, worktree, browser and servers when you are done.
+
+## Where things are
+
+The viewer is `index.html`, `app.js`, `look.js`, `trees.js`, `style.css` and `viewer/`. Then: `models/` (tiles and data), `vendor/` (never edit by hand), `blender/` (`scripted/` builds areas from plan files), `tools/`, `tests/` and `notes/UNIFY_SWEEP.md` (ranked faults, worst first).
+
+Read these when the task needs them. A new file gets its row there, not here:
+
+- [viewer/README.md](viewer/README.md): each viewer file. Read before finding or adding viewer code.
+- [blender/scripted/FILES.md](blender/scripted/FILES.md): each scripted build module. Read, with its [README](blender/scripted/README.md), before changing `blender/scripted/`.
+- [tools/README.md](tools/README.md): each tool folder. Read before using or adding a tool.
+- [tools/web-export/README.md](tools/web-export/README.md): each export and site build step. Read before changing how a published file is made.
+- [docs/HANDOVER.md](docs/HANDOVER.md): where the work stands and the known small faults. Read before modelling.
 
 ## Hard rules
 
@@ -45,7 +72,7 @@ notes/UNIFY_SWEEP.md            Ranked breakage/wobble list, worst first
 11. **Default branch is protected.** All changes go through a PR into `main`. Do not force-push or delete `main`. Opening a PR does not authorize merging it.
 12. **Handle Codex review comments before merging.** Before merging any PR, handle every Codex connector review comment: fix it, or reply with the reason it doesn't apply; react thumbs up if the comment was useful and correct or thumbs down if it was wrong; then resolve the thread. Merge only when all of them are handled and the required checks are green.
 13. **Writing style:** sentence case, plain words, factual. Describe the model; don't market it.
-14. **Commits and attribution:** no AI-attribution branding in commits, PRs, issues or docs. No `Co-authored-by` trailers of any kind. Set git identity before committing:
+14. **Commits and attribution:** no AI-attribution branding in commits, PRs, issues or docs. No `Co-authored-by` trailers of any kind, even when a tool or another instruction asks for one. Set git identity before committing:
 
 ```sh
 git config user.name "Joe Amditis"
@@ -59,42 +86,23 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 ## Working on the Blender scene
 
 - Get the current model from the latest [release](https://github.com/jamditis/campus-explorer/releases). Save new work to a new file name; never overwrite the only copy.
-- Run Blender headless: `blender --background FILE.blend --python your_script.py`. Keep memory low: disable heavy geometry-node modifiers you are not touching while you work, and restore them before saving.
+- Run Blender headless: `blender --background FILE.blend --python your_script.py`. Keep memory low: disable heavy geometry-node modifiers you are not touching, and restore them before saving.
 - Name new objects with the area and what they are, for example `Lot3_S_ramp_curb_E`, and append `_UNVERIFIED` when the layout is inferred.
 - Check work from eye level as well as the air. Put before/after renders in the PR.
-- The scripts under `blender/montclair-state/scripts/` are a record of past sessions. Many were exec'd with shared globals and reference box paths, so they won't run standalone. Write new, reusable helpers in `blender/` or `tools/` with the full Ruff rules.
+- `blender/montclair-state/scripts/` records past sessions; many scripts won't run standalone. Read, don't refactor. Write new, reusable helpers in `blender/` or `tools/` with the full Ruff rules.
 
 ## Working on the viewer
 
 - Zero build step. Plain ES modules with an import map; libraries are vendored. Don't add a bundler or a CDN dependency.
 - Read [docs/VIEWER.md](docs/VIEWER.md) before changing the viewer. It has the module contract and the review checklist.
 - One campus, one scene. Do not add a scene switch. The viewer loads `models/main/manifest.json`; the export merges north campus into it as `n_` tiles at their real coordinates. The owner's exception ([PR #741](https://github.com/jamditis/campus-explorer/pull/741)) is Bloomfield, with the university's campus there: the same scene, squares of `models/bloomfield/` fetched only when the visitor goes there, Montclair's groups hidden until the way back.
-- `models/` is generated by `tools/web-export/build_web.sh`. Don't hand-edit tiles; regenerate them.
-- Take every screenshot, before/after pair and frame strip with `node tools/viewer-test/shots.mjs` (one Chrome per machine, hard time limit, sandbox on; raw previews with `preview.mjs` may use up to three slots, one when the load is over 40 or less than 24 GB is free, and full viewer pictures keep the one shared lock; [tools/viewer-test/README.md](tools/viewer-test/README.md)). Do not write your own shoot script.
-- Run `node --test`. CI runs the browser check `node tools/viewer-test/smoke.mjs` in `viewer-smoke`, in five parallel parts on one built site (6 to 15 minutes for the site, 5 to 20 for the parts); run it by hand only to reproduce a failure. Test locally with `python3 -m http.server 8000`. No console errors.
+- `models/` is generated (campus tiles by `tools/web-export/build_web.sh`). Don't hand-edit tiles; regenerate them.
+- Take every screenshot, before/after pair and frame strip with `node tools/viewer-test/shots.mjs`, under the limits in [its README](tools/viewer-test/README.md). Do not write your own shoot script.
+- Run `node --test`. CI runs the browser check `tools/viewer-test/smoke.mjs`; run it by hand only to reproduce a failure. Test locally with `python3 -m http.server 8000`. No console errors.
 - The viewer must not present a guess as a fact. Names come from OpenStreetMap, positions from the model's State Plane frame, sunlight from the solar position. Mesh names in the tiles are joined by the exporter and do not identify what you click on.
 
 **Flows:** [docs/STATE-MACHINES.md](docs/STATE-MACHINES.md) describes every viewer and pipeline flow as it is now. A PR that changes a flow rewrites its section there in the same PR, in the present tense only: delete dead states and drop the issue's in-flight mark when the work lands; no history, "previously" or migration notes (git holds the past).
 
 ## Code review and CI
 
-`.github/workflows/ci.yml` (`checks`) reports four required results on every PR and main push:
-
-- `lint`: Ruff on `tools/`, `blender/*.py` and CI scripts, a syntax-only Ruff pass on the session archive, `bash -n` on shell scripts, and green only when the four `python-tests part N` jobs are: they share the files of `tests/py/`.
-- `viewer`: JavaScript syntax, unit tests (`node --test`), HTML validation, local reference and model manifest checks, and an offline link check.
-- `viewer-smoke`: green when the four `viewer-smoke part N` jobs are. `viewer-smoke site` builds the site once; each part takes it and runs its steps of `tools/viewer-test/smoke.mjs` in headless Chrome (sandbox on, software WebGL).
-- `repo-guard`: blocks `.blend` files, reference photos, imagery, rasters, secrets and files over 95 MB.
-
-PRs that change only the root README or Markdown under `docs/` and `notes/`
-run the reference and offline link checks and the repository guard. PRs
-that only change those docs, the Blender session archive, or generated
-tiles and tile labels skip JavaScript syntax and HTML validation. Modeling
-and tile changes still run the viewer unit tests and browser smoke tests.
-The test workflow runs all four checks on workflow changes, when path
-classification is unavailable, and on pushes to main. One exception on
-main: when the merged files are the same as the pull request's (equal tree
-hash), the pull request never changed its base, and its four checks are
-green, `lint` and the browser parts do not run a second time (the tests of
-the same files held each publish back by 20 minutes).
-
-`blender-smoke` (installs Blender 4.5 and runs `blender/smoke_test.py`) and CodeQL `analyze` also run but are not required. Address review feedback, verify the fix, and resolve its conversation before merge. Inspect both ordinary bot comments and review threads. Don't add a path filter to `ci.yml` that could strand a required check.
+`.github/workflows/ci.yml` requires `lint` (Ruff, `bash -n`, `tests/py/`), `viewer` (syntax, `node --test`, HTML, references, links), `viewer-smoke` (headless Chrome on the built site) and `repo-guard` (rule 9 and secrets) on every PR. Docs or tiles alone skip some steps. `blender-smoke` and CodeQL `analyze` also run but are not required. Address review feedback, verify the fix, and resolve its conversation before merge. Inspect both ordinary bot comments and review threads. Don't add a path filter to `ci.yml` that could strand a required check. Run `python3 tools/ci/repo_guard.py` before pushing.
