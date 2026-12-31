@@ -1,6 +1,6 @@
 """What hangs on the walls and the roofs of a building where its look says so: iron fire escapes,
-quoins, boards on a bracket, awnings over several shops, solar panels. Pure: no shapely
-(tests/py/test_town_fittings.py).
+iron balconies, quoins, boards on a bracket, awnings over several shops, solar panels. Pure: no
+shapely (tests/py/test_town_fittings.py).
 
 `draw` serves houses and flat fronts alike: `on(side, at, floor)` gives the wall that one sees at a
 share of a side, as (facade.Wall, metres along it), or None."""
@@ -9,10 +9,11 @@ import math
 
 import fronts
 import letters
+import roofparts
 from facade import Wall
-from looks import paint
+from looks import material, paint
 
-ON_WALLS = ("escapes", "quoins", "blades", "awnings")
+ON_WALLS = ("escapes", "balconies", "quoins", "blades", "awnings", "stacks", "flues")
 
 
 def draw(look, here, on, low, levels, top, unsure, detail):
@@ -45,20 +46,41 @@ def escape(q, name, on, low, levels, top, detail):
     s = min(max(spot[1], half), w.len - half)
     a, b = s - half, s + half
     for k, z in enumerate(heights):
-        w.slab(a, b, z, z + 0.07, deep, "iron")
-        for h in (0.5, 0.95):
-            w.slab(a, b, z + h, z + h + 0.04, deep, "iron", back=deep - 0.04)
-            for t in (a, b - 0.04):
-                w.slab(t, t + 0.04, z + h, z + h + 0.04, deep, "iron")
-        bars = max(2, round(2 * half / (0.4 if detail > 1 else 1.2)))
-        for i in range(bars + 1):
-            t = a + (2 * half - 0.03) * i / bars
-            w.slab(t, t + 0.03, z, z + 0.95, deep, "iron", back=deep - 0.03)
+        landing(w, a, b, z, deep, 0.4 if detail > 1 else 1.2)
         if k:
             stair(w, b - 0.3, a + 0.9, heights[k - 1] + 0.07, z, deep)
     for t in (a + 0.3, a + 0.7):  # the ladder, drawn up out of reach
         w.slab(t, t + 0.04, max(low + 2.4, heights[0] - 2.4), heights[0], deep - 0.1, "iron",
                back=deep - 0.14)  # fmt: skip
+
+
+def landing(w, a, b, z, deep, step, floor=None):
+    """A floor out from the wall with a rail round it, a bar about every `step` metres."""
+    w.slab(a, b, z, z + (0.16 if floor else 0.07), deep, floor or "iron")
+    for h in (0.5, 0.95):
+        w.slab(a, b, z + h, z + h + 0.04, deep, "iron", back=deep - 0.04)
+        for t in (a, b - 0.04):
+            w.slab(t, t + 0.04, z + h, z + h + 0.04, deep, "iron")
+    for wide, at in ((b - a, None), (deep, a), (deep, b - 0.03)):
+        bars = max(2, round(wide / step)) if at is None else max(1, round(wide / step))
+        for i in range(bars + 1) if at is None else range(1, bars):
+            t, o = (a + (wide - 0.03) * i / bars, deep) if at is None else (at, deep * i / bars)
+            w.slab(t, t + 0.03, z, z + 0.95, o, "iron", back=o - 0.03)
+
+
+def balcony(q, name, on, low, levels, top, detail):
+    """Balconies one over another: `at`, `wide`, `deep`, on each of `floors` (without it all but the
+    first), of iron in `color`; `floor`: [kind, colour] of a thicker floor."""
+    for f in [f for f in q.get("floors", range(2, len(levels) + 1)) if f <= len(levels)]:
+        spot = on(name, q.get("at", 0.5), f)
+        if not spot:
+            continue
+        floor = {"floor": material(*q["floor"])} if "floor" in q else {}
+        w = painted(spot[0], iron=paint(q.get("color", "#26282a"), "metal"), **floor)
+        half = min(q.get("wide", 2.2), w.len) / 2
+        s = min(max(spot[1], half), w.len - half)
+        landing(w, s - half, s + half, low + levels[f - 1] - 0.12, q.get("deep", 0.9),
+                0.14 if detail > 1 else 0.7, "floor" if floor else None)  # fmt: skip
 
 
 def stair(w, s0, s1, low, high, deep):
@@ -119,7 +141,8 @@ def blade(q, name, on, low, levels, top, detail):
 
 def awning(q, name, on, low, levels, top, detail):
     """One awning `from` ... `to` of a side, over several shops: as a shop's own (fronts.shade), its
-    upper edge at `z` metres over the ground."""
+    upper edge at `z` metres over the ground, `out` metres before the wall (on the front of a
+    closed porch)."""
     a, b = q.get("from", 0), q.get("to", 1)
     spot = on(name, (a + b) / 2, 1)
     if not spot:
@@ -127,11 +150,12 @@ def awning(q, name, on, low, levels, top, detail):
     w, s = spot
     half = (b - a) * on.long(name) / 2
     a, b = max(s - half, 0.0), min(s + half, w.len)
-    f = Wall(w.m, w.at(a, 0)[:2], w.at(b, 0)[:2], w.mats)
+    f = Wall(w.m, *(w.at(t, 0, q.get("out", 0.0))[:2] for t in (a, b)), w.mats)
     fronts.shade(f, {k: v for k, v in q.items() if k not in ("from", "to")}, low, low + 3.1, 0.0)
 
 
-ONE = {"escapes": escape, "quoins": quoins, "blades": blade, "awnings": awning}
+ONE = {"escapes": escape, "balconies": balcony, "quoins": quoins, "blades": blade,
+       "awnings": awning, "stacks": roofparts.stack, "flues": roofparts.flue}  # fmt: skip
 
 
 def solar(house, q):

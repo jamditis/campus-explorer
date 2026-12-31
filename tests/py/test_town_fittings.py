@@ -4,6 +4,7 @@ the words that came with it: casing, hipped dormers, gaps in fences, a door's su
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 
 sys.path.insert(0, str(Path(__file__).parent))
 import test_town_sides as base  # noqa: E402
@@ -45,6 +46,14 @@ class Houses(unittest.TestCase):
         self.assertAlmostEqual(max(xs), 7.65, 1)
         self.assertFalse([x for x in xs if 2.6 < x < 5.4])
 
+    def test_a_low_wall_is_of_brick_with_a_coping(self):
+        f = {"kind": "wall", "material": "brick", "color": "#884433", "cap": "#010203", "high": 0.6}
+        m, _ = house(CLEAR | {"wall": ["siding", "#ffffff"], "fences": [f]})
+        brick = [p for k, v in m.parts.items() if k[0][0] == "brick" for p in v[0]]
+        self.assertAlmostEqual(
+            max(p[2] for p in brick), min(p[2] for p in near(m, "concrete", "#010203"))
+        )
+
     def test_solar_panels_lie_over_their_slope(self):
         m, _ = house(CLEAR | {"solar": [{"side": "right", "cols": 3, "rows": 1}]})
         pts = near(m, "metal", "#161c28")
@@ -62,6 +71,27 @@ class Houses(unittest.TestCase):
 
         self.assertFalse(wall(house(known, parts)[0]))
         self.assertTrue(wall(house(known | {"wings": True}, parts)[0]))
+
+    def test_an_awning_stands_out_before_a_closed_porch(self):
+        q = {"side": "front", "from": 0.2, "to": 0.8, "z": 2.8, "color": "#0b0c0d", "deep": 0.5}
+        ys = [[p[1] for p in near(house(CLEAR | {"awnings": [q | more]})[0], "plaster", "#0b0c0d")]
+              for more in ({}, {"out": 2.0})]  # fmt: skip
+        self.assertAlmostEqual(max(ys[0]) - max(ys[1]), 2.0, 2)
+
+    def test_a_flue_runs_up_outside_the_wall_and_over_the_eaves(self):
+        m, _ = house(CLEAR | {"flues": [{"side": "right", "at": 0.3, "color": "#0b0c0d"}]})
+        pts = near(m, "metal", "#0b0c0d")
+        self.assertGreater(max(p[2] for p in pts), 10 + 6.3 + 1)  # the eaves
+        self.assertGreater(min(p[0] for p in pts), 7.65)  # clear of the wall
+
+    def test_a_stack_stands_on_a_flat_roof(self):
+        q = {"side": "front", "at": 0.5, "back": 3, "high": 1.5, "wall": ["brick", "#0b0c0d"]}
+        m, _ = shop({"stacks": [q]})
+        pts = near(
+            m, "brick", base.looks.material("brick", "#0b0c0d")[2]
+        )  # the kit shifts it a little
+        self.assertTrue(pts)
+        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 2.1, 2)
 
     def test_a_door_with_a_surround(self):
         row = {"front": {"1": [[0.5, "door", {"surround": "#0a0b0c", "head": "pediment"}]]}}
@@ -105,6 +135,75 @@ class Flats(unittest.TestCase):
         xs = [p[0] for p in near(m, "plaster", "#0b0c0d")]
         self.assertAlmostEqual(min(xs), 1, 2)
         self.assertAlmostEqual(max(xs), 9, 2)
+
+
+class Yards(unittest.TestCase):
+    """Lattice, a rail on a porch roof, brackets, iron balconies, fences of flat buildings."""
+
+    PORCH = {"kind": "open", "wide": 6, "deep": 2, "roof": "flat"}
+
+    def test_lattice_closes_the_foot_of_a_porch(self):
+        plain, _ = house(CLEAR | {"porches": [self.PORCH]})
+        m, _ = house(CLEAR | {"base_high": 0.9, "porches": [self.PORCH | {"lattice": "#112233"}]})
+        self.assertFalse(near(plain, "concrete", "#112233"))
+        slats = near(m, "concrete", "#112233")
+        self.assertGreater(min(z for *_, z in slats), 10.0)
+        self.assertLess(max(z for *_, z in slats), 10.9)
+
+    def test_a_rail_stands_on_a_flat_porch_roof_only(self):
+        for roof, there in (("flat", True), ("shed", False)):
+            q = self.PORCH | {"roof": roof, "height": 3.0, "balcony": "#112233"}
+            m, _ = house(CLEAR | {"porches": [q]})
+            self.assertEqual(bool(near(m, "concrete", "#112233")), there)
+
+    def test_brackets_stand_under_the_beam(self):
+        plain, _ = house(CLEAR | {"trim": "#112233", "porches": [self.PORCH]})
+        m, _ = house(CLEAR | {"trim": "#112233", "porches": [self.PORCH | {"brackets": True}]})
+        more = set(near(m, "concrete", "#112233")) - set(near(plain, "concrete", "#112233"))
+        self.assertTrue(more)
+        self.assertGreater(min(z for *_, z in more), 11.8)
+
+    def test_iron_balconies_hang_at_their_floors(self):
+        q = {"at": 0.5, "wide": 2.0, "floors": [2], "color": "#112233"}
+        m, _ = shop({"levels": [0, 3.5, 6.8], "balconies": [q], "windows": {"front": 2}})
+        pts = near(m, "metal", "#112233")
+        self.assertAlmostEqual(min(z for *_, z in pts), 13.38, 2)
+        self.assertAlmostEqual(min(y for _, y, _ in pts), -0.9, 2)
+
+    @unittest.skipUnless(base.HAS_LIBS, "shapely and matplotlib are needed")
+    def test_a_sign_has_two_lines(self):
+        word = lambda text: {"shops": [{"sign": {"text": text, "ink": "#112233", "high": 0.9}}]}  # noqa: E731
+        tops = [max(z for *_, z in near(shop(word(t))[0], "metal", "#112233"))
+                for t in ("ONE", ["ONE", "TWO"])]  # fmt: skip
+        self.assertGreater(tops[1], tops[0])
+
+    def test_a_hedge_is_that_of_the_street_kit_with_its_gap(self):
+        m, rows = base.mesh.Mesh(), []
+        m.props = SimpleNamespace(put=lambda *q, **k: rows.append((q, k)))
+        block = base.KIT["fronts"].Block(m, base.RING, 10.0, 20.0, {}, {"wall": ("a", "b", "c")},
+                                         (0, -1))  # fmt: skip
+        q = {"kind": "hedge", "out": 3.0, "over": 0, "high": 1.08, "gaps": [[0.5, 2.0]]}
+        base.KIT["porches"].fence_of_flat(block, q, lambda x, y: 10.0, 2)
+        lo, hi = block.extent["front"]
+        self.assertEqual({r[0][0] for r in rows}, {"hedge"})
+        self.assertAlmostEqual(sum(r[1]["lie"] for r in rows), hi - lo - 2.0)
+        self.assertFalse(m.parts, "no box of lawn beside it")
+
+    def test_lamps_hang_beside_a_house_door(self):
+        for more, there in (({}, False), ({"lamps": True}, True)):
+            door = {"windows": {"front": {"1": [[0.5, "door", more]]}}}
+            m, _ = house(CLEAR | door)
+            self.assertEqual(bool(near(m, "concrete", "#f3e3b4")), there)
+
+    def test_a_flat_building_has_a_fence_with_a_gap(self):
+        m = base.mesh.Mesh()
+        block = base.KIT["fronts"].Block(m, base.RING, 10.0, 20.0, {}, {"wall": ("a", "b", "c")},
+                                         (0, -1))  # fmt: skip
+        q = {"kind": "wall", "color": "#010203", "out": 3.0, "over": 0, "gaps": [[0.5, 2.0]]}
+        base.KIT["porches"].fence_of_flat(block, q, lambda x, y: 10.0, 2)
+        pts = near(m, "stone", "#010203")
+        self.assertEqual({round(y, 2) for _, y, _ in pts}, {-3.15, -2.85})
+        self.assertFalse([x for x, *_ in pts if 4.05 < x < 5.95])
 
 
 if __name__ == "__main__":

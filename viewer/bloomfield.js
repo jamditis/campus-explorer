@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { beginWith, campusReady, inLines, levelOf, plainGround } from './bloomfield-math.js';
+import { FINE, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround } from './bloomfield-math.js';
 import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { createRideFilm } from './ride-film.js';
@@ -30,6 +30,27 @@ export function createBloomfield(app, { away }) {
     const mesh = new THREE.Mesh(g, lawn); mesh.name = 'plain ground'; plain.set(square.file, mesh); app.scene.add(mesh);
   }
   function lift(file) { const mesh = plain.get(file); if (mesh) { mesh.removeFromParent(); mesh.geometry.dispose(); plain.delete(file); } }
+
+  // What only a near eye sees of each square (gutters, chimney pots) is a file of its own: a computer loads it as the visitor comes near, a phone never does.
+  const fine = new Map(); let asked = 0, looked = 0; // square's file: { root } once it is in, { wait } after a download that failed; asked: how many are on their way
+  app.townFine = { get loading() { return asked > 0; } };
+  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && !busy && now - looked > 250) { looked = now; closeUp(now); } });
+  function closeUp(now) {
+    const eye = app.camera.position, land = levelOf(meta.ground, eye.x, eye.z), lite = app.world.profile === 'lite'; let changed = false;
+    for (const s of meta.squares) {
+      if (!s.near) continue;
+      const f = fine.get(s.file), far = lite ? Infinity : eyeFrom(s, eye, land);
+      if (f?.root) { const on = far < (f.root.visible ? FINE.keep : FINE.show); if (f.root.visible !== on) { f.root.visible = on; changed = true; } } else if (far < FINE.ask && !plain.has(s.file) && !(f && !(f.wait < now)) && asked < 2) bringFine(s, trip);
+    }
+    if (changed) { app.look.invalidateShadows(); app.invalidate(); }
+  }
+  async function bringFine(s, my) {
+    fine.set(s.file, {}); asked++;
+    try {
+      const root = await unpack(await fetchBytes(urlOf(s.near)), s.near); if (my !== trip) return;
+      root.visible = false; away.trim(root); fine.set(s.file, { root }); looked = 0;
+    } catch (e) { console.warn(e); if (my === trip) fine.set(s.file, { wait: performance.now() + 15000 }); } finally { asked--; }
+  }
 
   app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains.visit(line); }); // they came after the visitor
 
@@ -99,7 +120,7 @@ export function createBloomfield(app, { away }) {
     };
     await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
-  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); app.trains?.visit(null); away.leave(stop); }
+  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
   async function leave(stop, stand = null, at = null) {
     if (busy || app.away !== 'bloomfield') return;

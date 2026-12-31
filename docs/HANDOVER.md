@@ -18,7 +18,7 @@ one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
 [#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765),
 [#767](https://github.com/jamditis/campus-explorer/pull/767), [#769](https://github.com/jamditis/campus-explorer/pull/769),
-[#776](https://github.com/jamditis/campus-explorer/pull/776), [#784](https://github.com/jamditis/campus-explorer/pull/784), [#793](https://github.com/jamditis/campus-explorer/pull/793)), and it goes on: train 13 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
+[#776](https://github.com/jamditis/campus-explorer/pull/776), [#784](https://github.com/jamditis/campus-explorer/pull/784), [#793](https://github.com/jamditis/campus-explorer/pull/793), [#797](https://github.com/jamditis/campus-explorer/pull/797)), and it goes on: train 14 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
 `viewer/bloomfield.json`: they collide in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -104,7 +104,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (31 December 2026, train 13). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (31 December 2026, train 14). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
@@ -118,11 +118,17 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,362 buildings 1,352 have a look or a module. The 1,265 looks in `looks/`: 59 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,038 in part, 168 not at all. The other
+Of 1,362 buildings 1,352 have a look or a module. The 1,266 looks in `looks/`: 57 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,047 in part, 162 not at all. The other
 houses are in modules. A photograph or somebody who stood there backs 1,164 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
+
+**Second round, square by square** (since train 14). A worker corrects a square from the notes, draws it, looks at it, and
+somebody who did not build it compares each building with its evidence. Done: -5_3 to -5_-1, -5_-3, -5_-4, -4_3, -3_3, -2_3, -1_3, -4_-4 to
+3_-4, 3_-3, 3_-2 to 3_3, 2_3, 1_3 and 0_3. The kit draws gutters, downspouts and chimney caps on each house by rule
+(`tools/town/roofparts.py`, UNVERIFIED). They are 116,000 triangles and lie in a second file of each square
+(`Mesh.nearby`, `bloomfield_near_X_Y.glb`), which only a computer loads. Put other parts of that size there too.
 
 How to go on:
 

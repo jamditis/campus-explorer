@@ -25,6 +25,7 @@ import byhand
 import crowns
 import cuttings
 import dips
+import driveways
 import facade
 import fronts
 import frontwalks
@@ -37,6 +38,7 @@ import outskirts
 import outward
 import paving
 import plants
+import porches
 import props
 import shapely
 import sides
@@ -183,8 +185,13 @@ def surfaces(p, hand=(), gates=()):
     if hasattr(p.own, "streetscape"):
         walls = [footprint(b) for b in p.d["buildings"]]
         civic = [w for w, b in zip(walls, p.d["buildings"], strict=True) if b.get("use") in CIVIC]
+        named = getattr(p, "drives", ())
+        if named:  # before the faults are mended, so that no rule leads a second one to the garage
+            driveways.lay(d, named, walls)
         for line in paving.mend(p, d, walls, gates, civic):
             print(line)
+        if named:
+            driveways.lay(d, named, walls)
         if p.window.area > 1e6:
             FORK.Process(target=report, args=(d, p.d["white"])).start()
     return d
@@ -196,9 +203,10 @@ def report(d, white):
         print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]), flush=True)
 
 
-def ground(m, p, d, holes, hidden, walks=None, square=0):
+def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
-    the rest; `square`: the side of the squares that get a file each."""
+    the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
+    walks to doors that are of it}, where a look says so."""
     paving.fill(d, p.window.difference(unary_union([*d.values(), holes, hidden])))
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
@@ -210,10 +218,18 @@ def ground(m, p, d, holes, hidden, walks=None, square=0):
         taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
         new = areas(walks.difference(taken, grid_size=0.001))
         d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
-    shapes = {"hole": unary_union([holes, hidden]), **d}
+        own = {k: areas(areas(w).intersection(new, grid_size=0.001))
+               for k, w in (laid or {}).items()}  # fmt: skip
+    else:
+        own = {}
+    of = driveways.kinds(getattr(p, "drives", ()))
+    of = {("drive", k): areas(g.intersection(d["yard"]).difference(street)) for k, g in of.items()}
+    shapes = {"hole": unary_union([holes, hidden]), **own, **of, **d}
     low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
+    look = look | {k: (looks.CAT[k[0]], f"walk_{k[0]}_{k[1][1:]}", k[1]) for k in own}
+    look = look | {k: driveways.MATS[k[1]] for k in of}
     lower = unary_union([d[k] for k in low]).buffer(0.01)
     if hasattr(p.own, "streetscape"):
         yards = d["yard"] | d["lot"]
@@ -483,6 +499,11 @@ def planted(p, table, road):
     count = 0
     for b in p.d["buildings"]:
         known = table.get(b["id"]) or {}
+        edge = known.get("edge")
+        if edge is None and any(q.get("side", "front") == "front" for q in known.get("fences", ())):
+            edge = ""  # the look has its own fence there
+        if edge is not None:
+            p.props.edges[b["id"]] = edge
         if rows := known.get("plants"):
             foot = footprint(looks.shaped(b, known))  # the walls as they are drawn
             ring = max(getattr(foot, "geoms", [foot]), key=lambda g: g.area).exterior.coords
@@ -673,6 +694,10 @@ def block(m, p, b, known, look, near, road, detail):
             body.build(lambda s, e, hem=hem: pieces(s, e, hem), foot, detail, low is None)
             par = 0.05 if plant else known.get("parapet", 0.6)
             roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
+        if not done:
+            for q in known.get("fences", []):
+                with m.inferred(lambda mat, unsure=unsure: "fences" in unsure):
+                    porches.fence_of_flat(body, q, p.z, detail)
         done.append((shape, top))
         roofs.append(top - par)
     return done
@@ -723,7 +748,7 @@ def footprint(b):
     rows = [
         box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre")
         for r in b["parts"]
-        if r[5] >= 3.6 or tall < 3.6
+        if r[5] >= 3.6 or tall < 3.6 or str(r[4]).startswith("gambrel")  # its low eaves are walls
     ]
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 
@@ -758,12 +783,18 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
     trial, once = rehearse(p, table, hand)
+    way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
+    p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
     d = surfaces(p, hand, once.gates)
-    rows, why = front_walks(p, trial, d)
+    (rows, why), laid = front_walks(p, trial, d), {}
+    for key, w in rows:
+        if "walk" in (table.get(key) or {}):
+            laid.setdefault(tuple(table[key]["walk"]), []).append(w)
     walks = unary_union([w for _, w in rows])
     print(f"walks to house doors: {len(rows)};", dict(collections.Counter(why.values())))
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
-    ground(m, p, d, holes, ends, walks, where["square"])
+    laid = {k: unary_union(v) for k, v in laid.items()}
+    ground(m, p, d, holes, ends, walks, where["square"], laid)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
     p.own.grown(p.d)  # trees whose kind somebody saw
@@ -829,7 +860,11 @@ def main(folder, out, window=None):
         put = p.props.square(i, j, m.cell, where["origin"])
         extras |= {"propList": put} if put["rows"] else {}
         path = Path(out) / f"{where['name']}_{i}_{j}.glb"
-        mesh_math.write_glb(m.square(i, j, where["origin"]), path, extras, about)
+        mesh_math.write_glb(m.square(i, j, where["origin"], near=False), path, extras, about)
+        fine = m.square(i, j, where["origin"], near=True)
+        if fine.parts:  # gutters and the like, which a phone never loads
+            path = Path(out) / f"{where['name']}_near_{i}_{j}.glb"
+            mesh_math.write_glb(fine, path, None, about)
     if far:
         far_trees = squared(tree_list(p, wild), None, None, m.cell, where["origin"])
         path = Path(out) / f"{where['name']}_far.glb"

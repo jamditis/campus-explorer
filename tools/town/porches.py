@@ -2,10 +2,11 @@
 in the frame of a houses.House. Pure (tests/py/test_town_sides.py)."""
 
 import math
+from types import SimpleNamespace
 
 import sides
 from facade import Wall
-from looks import paint
+from looks import material, paint
 
 OUT = {"s": (0, -1), "n": (0, 1), "e": (1, 0), "w": (-1, 0)}
 LEAN = {"s": "shed_n", "n": "shed_s", "e": "shed_w", "w": "shed_e"}  # a roof that rises to the wall
@@ -82,12 +83,20 @@ def porch(house, p, spec, shut):
     house.fronts.append(ring_)
     foot = min(house.ground(*q) for q in ring_) - 0.3
     under = mats["base"] if spec.get("solid", True) else mats["trim"]
+    under = DARK if spec.get("lattice") else under
     m.prism(ring_, foot, low + house.base - 0.12, under, top=False)
     slab = under if spec["kind"] == "enclosed" else mats["floor"]  # no floor shows under a wall
+    slab = mats["trim"] if spec["kind"] == "enclosed" and spec.get("lattice") else slab
     m.prism(ring_, low + house.base - 0.12, low + house.base, slab, bottom=True)
     level = p.kind == "flat" or p.kind.startswith("ridge")
     top = lambda x, y: p.low - 0.1 if level else p.z(x, y) - 0.1  # noqa: E731
     open_ = [s for s in "senw" if s not in p.joined and (corner or s != shut)]
+    if spec.get("lattice"):
+        for s in open_:
+            lattice(house, *line[s], own_colour(house, spec["lattice"]))
+    if spec.get("balcony") and p.kind == "flat":
+        for s in open_:
+            balcony(house, line[s], s, p.low + 0.02, own_colour(house, spec["balcony"]))
     (ax, ay), (bx, by) = line[out]
     length = math.dist((ax, ay), (bx, by))
     begin = house.sign(out) * (ax if out in "sn" else ay)
@@ -135,6 +144,74 @@ def porch(house, p, spec, shut):
         steps(house, (ax + u[0] * t, ay + u[1] * t), out, half - 0.1, 0.0, spec.get("flight"))
 
 
+DARK = ("wood", "trim_24221f", "#24221f")  # the shade under a floor, behind its lattice
+
+
+def own_colour(house, said):
+    """`true`: the colour of the trim; or a colour of its own."""
+    return house.mats["trim"] if said is True else paint(said)
+
+
+def lattice(house, a, b, mat):
+    """Crossed slats between the ground and the floor of a porch, in a frame."""
+    w = Wall(house.m, house.xy(*a), house.xy(*b), house.mats | {"slat": mat})
+    top = house.low + house.base - 0.12
+    foot = min(house.ground(*house.xy(*q)) for q in (a, b)) + 0.04
+    high = top - foot
+    if high < 0.2:
+        return
+    near = house.fine > 1
+    w.slab(0, w.len, top - 0.07, top, 0.045, "slat", ends=False)
+    w.slab(0, w.len, foot, foot + 0.07, 0.045, "slat", ends=False)
+    n = max(1, round(w.len / 2.4))
+    for k in range(n + 1):
+        s = min(max(w.len * k / n, 0.05), w.len - 0.05)
+        w.slab(s - 0.05, s + 0.05, foot, top, 0.05, "slat", under=False)
+    step, wide = (0.17, 0.055) if near else (0.4, 0.13)
+    for k in range(-math.ceil(high / step), math.ceil(w.len / step)):
+        lo, hi = max(0.0, -k * step), min(high, w.len - wide - k * step)
+        if hi - lo < 0.02:
+            continue
+        s, t = k * step + lo, k * step + hi
+        up = [(s, lo), (s + wide, lo), (t + wide, hi), (t, hi)]
+        w.m.poly([w.at(q, foot + z, 0.018) for q, z in up], mat)
+        w.m.poly([w.at(w.len - q, foot + z, 0.028) for q, z in up[::-1]], mat)
+
+
+def balcony(house, ends, s, z, mat):
+    """A rail round the flat roof of a porch: posts at its corners and about every two metres."""
+    (ax, ay), (bx, by) = ends
+    length, away = math.dist(*ends), OUT[s]
+    u = ((bx - ax) / length, (by - ay) / length)
+    at = lambda t: (ax + u[0] * t - away[0] * 0.08, ay + u[1] * t - away[1] * 0.08)  # noqa: E731
+    along, n = house.u if s in "sn" else house.v, max(1, round(length / 2.2))
+    cuts = [min(max(length * k / n, 0.08), length - 0.08) for k in range(n + 1)]
+    for t in cuts:
+        house.m.box(house.xy(*at(t)), along, (0.06, 0.06), house.low + z, house.low + z + 0.98, mat)
+    for a, b in zip(cuts, cuts[1:], strict=False):
+        rails(house, at, along, a, b, z, mat)
+
+
+def braces(house, at, mids, length, head, mat):
+    """Curved brackets from the posts of a porch to the beam over them, to both sides."""
+    w = Wall(house.m, house.xy(*at(0.0)), house.xy(*at(length)), house.mats)
+    deep, n = 0.42, 4 if house.fine > 1 else 2
+    bow = [(deep * (1 - math.sin(math.pi / 2 * k / n)), deep * (1 - math.cos(math.pi / 2 * k / n)))
+           for k in range(n + 1)]  # fmt: skip
+    for t in mids:
+        top = house.low + head(*at(t)) - 0.22
+        for way in (-1, 1):
+            if not 0.0 <= t + way * 0.5 <= length:
+                continue
+            for (s0, d0), (s1, d1) in zip(bow, bow[1:], strict=False):
+                ring = [(t + way * (0.06 + s0), top - d0), (t + way * (0.06 + s1), top - d1),
+                        (t + way * 0.06, top - d1), (t + way * 0.06, top - d0)]  # fmt: skip
+                ring = [q for k, q in enumerate(ring) if q != ring[k - 1]]
+                for r, out in ((ring, 0.02), (ring[::-1], -0.02)):
+                    pts = r if (way < 0) == (out > 0) else r[::-1]
+                    w.m.poly([w.at(s, z, out) for s, z in pts], mat)
+
+
 def spaced(length, free, ways, step):
     """Where the posts of a porch stand along its front: at both ends and beside every door (`free`,
     [(middle, half)]), between them about every `step` metres; and which of the bays are open
@@ -159,7 +236,7 @@ def spaced(length, free, ways, step):
 
 def walls(house, p, spec, line, open_, out, ways, cuts):
     """An enclosed porch: a band of windows on every open side, and a door before each of the
-    house's."""
+    house's, with the words of `door` as a window row's (sides.py)."""
     m, mats = house.m, house.mats
     if spec.get("wall"):
         mats = mats | {"wall": house.paint(spec["wall"])}
@@ -170,7 +247,8 @@ def walls(house, p, spec, line, open_, out, ways, cuts):
         w = Wall(m, house.xy(*a), house.xy(*b), mats)
         k = max(1, round(w.len / 2.4))
         where = cuts if s == out else [w.len * j / k for j in range(k + 1)]
-        row = [(t, "door", {"light": 0.6}) for t, _ in ways] if s == out else []
+        leaf = {"light": 0.6} | spec.get("door", {})
+        row = [(t, "door", leaf) for t, _ in ways] if s == out else []
         kind = "picture" if leaves == 1 else "pair"
         for c, d in zip(where, where[1:], strict=False):
             if d - c > 0.9 and not (s == out and any(c <= t <= d for t, _ in ways)):
@@ -230,6 +308,9 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
             continue
         for q in {at(t - pair), at(t + pair)}:
             post(house, q, kind, z, spring or head(*q), 0.09 if pair else 0.14)
+    if spec.get("brackets") and not spring and kind != "pier":
+        braces(house, at, [t for c, t in zip(cuts, mids, strict=True) if c not in skip], length,
+               head, mats["trim"])  # fmt: skip
     e = [head(*at(t)) for t in (0.0, length)]
     if abs(e[0] - e[1]) < 0.05 and not spring:  # the beam, where the roof's edge is level
         c = at(length / 2)
@@ -254,21 +335,26 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
                 mats["pier" if kind == "pier" else "wall"],
             )
             continue
-        for z0, z1 in ((0.82, 0.9), (0.1, 0.16)):
-            m.box(house.xy(*c), along, ((b - a) / 2, 0.03), low + z + z0, low + z + z1, rail,
-                  bottom=True)  # fmt: skip
-        if house.fine > 1:
-            w = Wall(m, house.xy(*at(a)), house.xy(*at(b)), mats | {"rail": rail})
-            for j in range(1, max(2, round((b - a) / 0.17))):
-                t = (b - a) * j / max(2, round((b - a) / 0.17))
-                for out in (0.015, -0.015):  # a flat bar seen from both sides
-                    r = [
-                        w.at(t - 0.02, low + z + 0.16, out),
-                        w.at(t + 0.02, low + z + 0.16, out),
-                        w.at(t + 0.02, low + z + 0.82, out),
-                        w.at(t - 0.02, low + z + 0.82, out),
-                    ]
-                    m.poly(r if out > 0 else r[::-1], rail)
+        rails(house, at, along, a, b, z, rail)
+
+
+def rails(house, at, along, a, b, z, rail):
+    """A top and a bottom bar from a to b along `at` and the flat bars between them, fewer and
+    broader ones on a house far from the route."""
+    m, low, c = house.m, house.low, at((a + b) / 2)
+    for z0, z1 in ((0.82, 0.9), (0.1, 0.16)):
+        m.box(house.xy(*c), along, ((b - a) / 2, 0.03), low + z + z0, low + z + z1, rail,
+              bottom=True)  # fmt: skip
+    if not house.fine:
+        return
+    step, half = (0.17, 0.02) if house.fine > 1 else (0.27, 0.027)
+    w, n = Wall(m, house.xy(*at(a)), house.xy(*at(b)), house.mats), max(2, round((b - a) / step))
+    for j in range(1, n):
+        t = (b - a) * j / n
+        for out in (0.015, -0.015):  # a flat bar seen from both sides
+            r = [w.at(t + k * half, low + z + h, out)
+                 for k, h in ((-1, 0.16), (1, 0.16), (1, 0.82), (-1, 0.82))]  # fmt: skip
+            m.poly(r if out > 0 else r[::-1], rail)
 
 
 def arcade(house, at, length, cuts, z, head, spec):
@@ -370,7 +456,7 @@ def hand_rail(house, mid, out, aside, run, drop, n, string=None):
             face = [(c[0] + half[0] * t, c[1] + half[1] * t, h + z)
                     for c, h, t in ((p, a, -1), (q, b, -1), (q, b, 1), (p, a, 1))]  # fmt: skip
             m.poly(outward(face, (0, 0, up)), mat_)
-    count = round((run[1] - run[0]) / 0.17) if house.fine > 1 else 0
+    count = round((run[1] - run[0]) / (0.17 if house.fine > 1 else 0.27)) if house.fine else 0
     for k in range(1, count):
         d = run[0] + (run[1] - run[0]) * k / count
         m.box(spot(d), along, (0.015, 0.015), line(d) + 0.18, line(d) + 0.84, mat, top=False)
@@ -531,27 +617,66 @@ def bay_window(w, s, z0, z1, spec, look, detail, storeys, foot):
 
 
 def fence(house, spec, s):
-    """A fence, a low wall or a hedge along a side of the house, `out` metres before its wall, from
-    `over` metres beyond one end to as much beyond the other, or `from` ... `to` (shares, also under
-    0 and over 1), with a gap `gate` (a share) and `gaps` [[at, metres], ...] for drives."""
-    lo, hi = house.extent[s]
-    over, away, sign = spec.get("over", 1.5), OUT[s], house.sign(s)
+    """A fence, a low wall or a hedge along a side of the house, `out` metres before its wall."""
+    (lo, hi), away, sign = house.extent[s], OUT[s], house.sign(s)
     p = house.owner(s, (lo + hi) / 2, 1)
     d = house.wall_line(p, s) + (away[0] + away[1]) * spec.get("out", 4.0)
+    spot = lambda t: house.xy(*((sign * t, d) if s in "sn" else (d, sign * t)))  # noqa: E731
+    fenced(house, spec, (lo, hi), spot, house.u if s in "sn" else house.v)
+
+
+def fence_of_flat(block, spec, ground, detail):
+    """The same before a side of a building with a flat roof (fronts.Block)."""
+    name = spec.get("side", "front")
+    if name not in block.extent:
+        return
+    u = block.along(name)
+    d = max(w[5] for w in block.walls if w[2] == name) + spec.get("out", 4.0)
+    here = SimpleNamespace(m=block.m, mats=block.mats, ground=ground, fine=detail)
+    fenced(here, spec, block.extent[name],
+           lambda t: (u[0] * t + u[1] * d, u[1] * t - u[0] * d), u)  # fmt: skip
+
+
+def hedge(house, a, b, spot, along, high):
+    """A clipped hedge of the street kit from `a` to `b`, the same as those that the rule of
+    props.yard plants."""
+    size = high / 1.08  # the piece is 2 metres long and 1.08 high
+    n = math.ceil((b - a) / (2 * size) - 0.1)
+    step, turn = (b - a) / n, math.atan2(-along[0], along[1])
+    for k in range(n):
+        q = spot(a + step * (k + 0.5))
+        house.m.props.put("hedge", *q, turn, step / 2 - 0.15, size, lie=step, always=True)
+
+
+def fence_paint(colour, kind):
+    cat = {"hedge": "grass", "wall": "stone", "picket": "wood", "board": "wood"}
+    return (cat.get(kind, "metal"), f"fence_{kind}_{colour[1:]}", colour)
+
+
+def fenced(house, spec, extent, spot, along):
+    """What `spec` says, along the line `spot` of a side from `over` metres beyond one end of its
+    `extent` to as much beyond the other, or `from` ... `to` (shares, also under 0 and over 1),
+    with a gap `gate` (a share) and `gaps` [[at, metres], ...] for drives."""
+    (lo, hi), over = extent, spec.get("over", 1.5)
     kind, high, share = spec["kind"], spec.get("high", 1.0), lambda at: lo + (hi - lo) * at
     a = share(spec["from"]) if "from" in spec else lo - over
     b = share(spec["to"]) if "to" in spec else hi + over
     usual = {"hedge": "#3f5230", "iron": "#26282a", "chain": "#8f9496", "wall": "#8d8578"}
-    mat = house.solid(spec.get("color", usual.get(kind, "#e8e6df")), kind)
+    mat = fence_paint(spec.get("color", usual.get(kind, "#e8e6df")), kind)
+    if kind == "wall" and "material" in spec:  # of brick or stone, as a house wall is
+        mat = material(spec["material"], spec.get("color", "#8a4a3c"))
+    cap = paint(spec["cap"]) if kind == "wall" and spec.get("cap") else None
     gaps = [*spec.get("gaps", []), *([[spec["gate"], 1.4]] if spec.get("gate") is not None else [])]
     runs, c = [], a
     for at, wide in sorted(gaps):
         runs.append((c, min(b, share(at) - wide / 2)))
         c = max(c, share(at) + wide / 2)
     runs.append((c, b))
-    spot = lambda t: house.xy(*((sign * t, d) if s in "sn" else (d, sign * t)))  # noqa: E731
-    along = house.u if s in "sn" else house.v
     for c, e in runs:
+        if kind == "hedge" and "color" not in spec and getattr(house.m, "props", None):
+            if e - c > 0.6:
+                hedge(house, c, e, spot, along, high)
+            continue
         n = max(1, round((e - c) / 2.4))
         if kind not in ("hedge", "wall") and e - c > 0.4:  # the last post of the run
             z = house.ground(*spot(e))
@@ -565,6 +690,9 @@ def fence(house, spec, s):
                 house.m.box(
                     mid, along, (half, 0.35 if kind == "hedge" else 0.15), z - 0.3, z + high, mat
                 )
+                if cap:
+                    top = z + high
+                    house.m.box(mid, along, (half, 0.2), top, top + 0.07, cap, bottom=True)
                 continue
             house.m.box(spot(q0), along, (0.04, 0.04), z - 0.2, z + high, mat)
             for h in (0.15, high - 0.12):

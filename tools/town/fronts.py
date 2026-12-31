@@ -14,8 +14,8 @@ from facade import Wall, bays_of
 from looks import ink, material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
-        "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters",
-        "entrances"}  # fmt: skip
+        "split", "pents", "escapes", "balconies", "quoins", "blades", "awnings", "shutters",
+        "entrances", "stacks", "flues"}  # fmt: skip
 
 
 class Spots:
@@ -88,6 +88,11 @@ class Block:
         there = [w for w in self.walls if w[2] == name and w[3] - 0.02 <= t <= w[4] + 0.02
                  and w[4] - w[3] > 0.4]  # fmt: skip
         return bool(there) and max(there, key=lambda w: w[5]) is wall
+
+    def aside(self, wall):
+        """Whether `wall` is a short one far behind the outermost of its side, as a court has."""
+        out = max((w[5] for w in self.walls if w[2] == wall[2] and w[4] - w[3] > 0.4), default=0)
+        return wall[4] - wall[3] < 2.5 and out - wall[5] > 3
 
     def row(self, wall, floor, s0):
         """The openings of a floor on a piece of a wall, `s0` from its beginning, or None."""
@@ -240,11 +245,14 @@ class Block:
         lo, hi = self.extent.get(name, (0, 0))
         look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
                        for k in ("bands", "pilasters", "bays", "cornices", "parapets",
-                                 "escapes")
+                                 "escapes", "balconies")
                        if k in look}  # fmt: skip
+        if self.aside(wall):  # it has the plain edge of the roof, not the front's ornament
+            plain = [q for q in look.get("cornices", []) if q["kind"] == "cap"]
+            look = look | {"pilasters": [], "bands": [], "parapets": [], "cornices": plain}
         told = look.get("unverified")
         up = start > low + 1.0  # a body on a roof has no fire escape of the house under it
-        look = look | {"escapes": []} if up else look
+        look = look | {"escapes": [], "balconies": []} if up else look
         fittings.draw(look, (name,), Spots(self, w, wall, s0), low, levels, self.top,
                       told if isinstance(told, list) else (), detail)  # fmt: skip
         here = lambda q: name in q.get("sides", ["front"])  # noqa: E731
@@ -385,7 +393,8 @@ def flutes(w, s, half, z0, z1, q):
 
 def pediment(w, q, s, top):
     """A curved pediment, broken in its middle, round `s` of the wall: `wide`, `high`, `deep`,
-    `gap` (the open share of it) and a moulding under it. `top`: where its curve would close."""
+    `gap` (the open share of it), a round medallion `disc` metres wide in the gap and a moulding
+    under it. `top`: where its curve would close."""
     half, high, deep = q.get("wide", 3.0) / 2, q.get("high", 0.6), q.get("deep", 0.25)
     mats = w.mats | {"c": paint(q["color"], q.get("mat")) if "color" in q else w.mats["trim"]}
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
@@ -405,6 +414,11 @@ def pediment(w, q, s, top):
         for t, turn in ((ts[0], 1), (ts[-1], -1)):
             a, y = s + t, curve(t)
             put(*[at(a, y), at(a, y, deep), at(a, y + thick, deep), at(a, y + thick)][::turn])
+    if q.get("disc"):
+        r, z = q["disc"] / 2, foot + rise / 2 + thick / 2
+        ring = [(math.cos(math.tau * k / 14), math.sin(math.tau * k / 14)) for k in range(14)]
+        for big, out in ((r, deep * 0.6), (r * 0.72, deep * 0.6 + 0.04)):
+            put(*[at(s + big * x, z + big * y, out) for x, y in ring])
 
 
 def cut(line, end):
@@ -445,10 +459,11 @@ def gable(w, q, lo, hi, top):
 
 
 def storefront(w, a, b, z0, z1, q, detail):
-    """One shop from a to b: `doors` and `stairs` (shares of the shop; a stair's door is solid),
-    `panes`, `base` (the wall under the glass) and its height `sill`, `head` (where the glass ends),
-    `frame`, `sign` {color, high, z, text, ink, light}, `awning` {color, kind, deep, high},
-    `recess` (how deep the doors lie), `shutter` (rolled down), `wall` (its own piers)."""
+    """One shop from a to b: `doors` (`leaves`: 2 for double doors) and `stairs` (shares of the
+    shop; a stair's door is solid), `pane`, `base` (the wall under the glass) and its height
+    `sill`, `head` (where the glass ends), `frame`, `sign` {color, high, z, text, ink, light},
+    `awning` {color, kind, deep, high}, `recess` (how deep the doors lie), `shutter` (rolled
+    down), `wall` (its own piers)."""
     mats = w.mats | {"frame": paint(q.get("frame", "#3a3d40"), "metal")}
     if "wall" in q:
         mats["wall"] = material(*q["wall"])
@@ -457,8 +472,11 @@ def storefront(w, a, b, z0, z1, q, detail):
     wide, sill = f.len, q.get("sill", 0.5)
     head = min(z0 + q.get("head", 2.75), z1 - 0.35)
     pier, deep, back = q.get("pier", 0.25), 0.12, q.get("recess", 0.0)
-    doors = [(wide * at, 0.5, "door") for at in q.get("doors", [0.5])]
-    doors += [(wide * at, 0.5, "stair") for at in q.get("stairs", [])]
+    pier = min(pier, max((wide - 1.0) / 2, 0.02))  # a narrow front keeps its door, not its piers
+    half = 0.85 if q.get("leaves") == 2 and wide > 1.8 + 2 * pier else 0.5
+    half = min(half, wide / 2 - pier)
+    doors = [(wide * at, half, "door") for at in q.get("doors", [0.5])]
+    doors += [(wide * at, min(half, 0.5), "stair") for at in q.get("stairs", [])]
     f.flat(0, wide, head, z1, "wall")
     end, runs = pier, []
     f.flat(0, pier, z0, head, "wall")
@@ -507,7 +525,7 @@ def entry(f, a, b, z0, head, kind, back, deep):
         f.flat(a, b, z0, top, "door", o)
     else:
         f.flat(a, b, z0, top, "glass", o)
-        sides.leaves(f, a, b, z0, top, 1, o + 0.02, "frame", 0.09, 0.25)
+        sides.leaves(f, a, b, z0, top, 2 if b - a > 1.5 else 1, o + 0.02, "frame", 0.09, 0.25)
     f.flat(a, b, top, head, "glass", o)
     f.flat(a, b, top - 0.03, top + 0.04, "frame", o + 0.03)
 

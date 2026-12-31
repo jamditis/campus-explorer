@@ -153,13 +153,19 @@ def entrance(h):
 
 
 def relief(w, s, z):
-    """A round shield between leaves, cut into a panel."""
-    sides.ring(w, s, z, 0.2, 0.08, "shade", math.tau, 14, 0.035)
+    """A robed figure with a raised arm between branches, cut into a panel."""
+    put = lambda pts, out: w.m.poly([w.at(s + a, z + b, out) for a, b in pts], SHADE)  # noqa: E731
+    put([(-0.2, -0.62), (0.2, -0.62), (0.13, 0.2), (-0.13, 0.2)], 0.035)
+    put([(0.05, 0.05), (0.13, 0.02), (0.33, 0.42), (0.27, 0.45)], 0.036)
+    put([(-0.3, -0.2), (-0.24, -0.24), (-0.06, 0.12), (-0.12, 0.18)], 0.036)
+    put([(0.085 * math.cos(math.tau * k / 10), 0.31 + 0.1 * math.sin(math.tau * k / 10))
+         for k in range(10)], 0.036)  # fmt: skip
     for k in (-1, 1):
-        for j in range(3):
-            x, y = s + 0.36 * k, z - 0.42 + 0.34 * j
-            leaf = [(x - 0.07 * k, y), (x + 0.12 * k, y + 0.12), (x + 0.02 * k, y + 0.3)]
-            w.m.poly([w.at(*q, 0.035) for q in (leaf if k > 0 else leaf[::-1])], SHADE)
+        for j in range(5):
+            x, y = 0.37 * k, -0.62 + 0.25 * j
+            for way in (-1, 1):
+                leaf = [(x, y), (x + 0.12 * way, y + 0.1), (x + 0.03 * way, y + 0.2)]
+                put(leaf if way > 0 else leaf[::-1], 0.035)
 
 
 def vase(m, c, z):
@@ -241,12 +247,12 @@ def forecourt(h, p):
             else:
                 garden.bush(m, q, z(*q), 0.5, 0.75)
     for x, y, r_ in (
-        (8.0, -1.6, 1.15),
-        (6.2, -1.4, 1.0),
-        (18.0, -1.6, 1.15),
-        (19.8, -1.4, 1.0),
-        (4.4, -1.2, 0.8),
-        (21.6, -1.2, 0.8),
+        (8.0, -1.9, 1.5),
+        (5.6, -1.6, 1.3),
+        (18.0, -1.9, 1.5),
+        (20.4, -1.6, 1.3),
+        (3.6, -1.2, 0.8),
+        (22.4, -1.2, 0.8),
         (1.8, -1.2, 0.7),
         (24.2, -1.2, 0.7),
     ):
@@ -464,8 +470,14 @@ def library(h, p):
     m, a, z = h.m, h.main, h.low + h.base
     for s in houses.SIDES:
         w = Wall(m, h.xy(*a.side(s)[0]), h.xy(*a.side(s)[1]), h.mats)
-        q = z + 3.55
-        w.slab(-0.06, w.len + 0.06, q, q + 0.2, 0.06, "trim")
+        q, row = z + 3.55, h.look["windows"].get("left", {}).get("1", []) if s == "s" else []
+        ends = [-0.06, *(w.len * at + k * (more["w"] / 2 + 0.12) for at, _, more in row
+                         for k in (-1, 1)), w.len + 0.06]  # fmt: skip
+        for c, d in zip(ends[::2], ends[1::2], strict=True):  # it stops at the tall windows
+            w.slab(c, d, q, q + 0.2, 0.06, "trim")
+        eave = h.low + a.low
+        for k in range(round(w.len / 0.3)):  # the small teeth under the brackets
+            w.flat(0.3 * k + 0.07, 0.3 * k + 0.23, eave - 0.62, eave - 0.48, "trim", 0.05)
     w = Wall(m, h.xy(*a.side("e")[0]), h.xy(*a.side("e")[1]), h.mats)
     floor = z + h.storey(None)
     for at, _, more in h.look["windows"]["front"]["2"]:
@@ -510,7 +522,14 @@ def beside(h, p, face, mid, z):
     m.box(h.xy(face + 2.6, mid + 5.4), h.u, (0.14, 2.2), z - 0.6, z + 0.6, h.mats["wall"])
     for y in (mid - 3.4, mid - 4.8):
         q = h.xy(face + 4.6, y)
-        m.box(q, h.u, (0.4, 0.5), p.z(*q) - 0.1, p.z(*q) + 1.35, looks.paint("#9a9d9e", "metal"))
+        g = p.z(*q)
+        m.box(q, h.u, (0.4, 0.5), g - 0.1, g + 1.35, looks.paint("#d3d5d3"))
+        e = h.xy(face + 5.0, y - 0.5), h.xy(face + 5.0, y + 0.5)
+        w = Wall(m, *e, {"sign": looks.paint("#2f5a78"), "slot": IRON})
+        w.flat(0.12, 0.88, g + 0.35, g + 0.8, "sign", 0.012)
+        w.flat(0.2, 0.8, g + 1.0, g + 1.12, "slot", 0.012)
+    for x, y in ((4.4, mid + 3.9), (4.5, mid + 6.6)):
+        cafe(m, h, h.xy(face + x, y), p.z)
     for y in (mid - 6.6, mid + 9.6):
         q, r = h.xy(face + 5.0, y - 0.8), h.xy(face + 5.0, y + 0.8)
         garden.bench(m, q, r, p.z(*q), WHITE, 1)
@@ -539,6 +558,22 @@ def beside(h, p, face, mid, z):
         sides.ring(w, 1.44, g + 1.12, 0.52, 0.035, "ink", n=14, out=0.01)
         w.flat(1.4, 1.48, g + 1.15, g + 1.4, "ink", 0.012)
         w.flat(1.35, 1.53, g + 1.33, g + 1.55, "red", 0.014)
+
+
+def cafe(m, h, c, ground):
+    """A round table with two chairs on the terrace."""
+    z = ground(*c)
+    m.prism(ring(c, 0.4, 12, 0), z + 0.7, z + 0.74, IRON, bottom=True)
+    m.box(c, h.u, (0.04, 0.04), z, z + 0.7, IRON)
+    for k in (-1, 1):
+        q = (c[0] + h.v[0] * 0.75 * k, c[1] + h.v[1] * 0.75 * k)
+        m.box(q, h.u, (0.21, 0.21), z + 0.42, z + 0.46, IRON, bottom=True)
+        for i in (-1, 1):
+            for j in (-1, 1):
+                leg = [q[n] + 0.18 * (i * h.u[n] + j * h.v[n]) for n in (0, 1)]
+                m.box(leg, h.u, (0.015, 0.015), z, z + 0.42, IRON)
+        back = (q[0] + h.v[0] * 0.2 * k, q[1] + h.v[1] * 0.2 * k)
+        m.box(back, h.u, (0.21, 0.015), z + 0.55, z + 0.9, IRON, bottom=True)
 
 
 def build(m, p):

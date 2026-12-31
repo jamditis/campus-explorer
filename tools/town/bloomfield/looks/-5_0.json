@@ -314,7 +314,49 @@
    }
   ],
   "shutters": "#6a6e45",
-  "roof": "#8a7767"
+  "roof": "#8a7767",
+  "fences": [
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 7.0,
+    "from": -0.1,
+    "to": 1.1,
+    "high": 0.45,
+    "gaps": [
+     [
+      0.47,
+      2.0
+     ]
+    ],
+    "color": "#7c5142"
+   }
+  ],
+  "plants": [
+   {
+    "kind": "hydrangea",
+    "at": -0.05,
+    "to": 0.34,
+    "n": 5,
+    "out": 4.6,
+    "high": 0.7
+   },
+   {
+    "kind": "low",
+    "at": 0.6,
+    "to": 1.05,
+    "n": 6,
+    "out": 2.6,
+    "high": 0.6
+   },
+   {
+    "kind": "ball",
+    "at": 0.02,
+    "to": 0.3,
+    "n": 3,
+    "out": 1.6
+   }
+  ]
  },
  "s-715_35": {
   "front": 221,
@@ -463,7 +505,13 @@
     "height": 3.4,
     "wrap": "right",
     "along": 3.5,
-    "flight": 1.5
+    "flight": 1.5,
+    "colors": {
+     "steps": [
+      "concrete",
+      "#eceae4"
+     ]
+    }
    }
   ],
   "shutters": "#23262c",
@@ -558,7 +606,12 @@
     "attic": []
    },
    "back": {
-    "1": 1,
+    "1": [
+     [
+      0.5,
+      "square"
+     ]
+    ],
     "attic": []
    }
   },
@@ -624,7 +677,12 @@
     "attic": []
    },
    "back": {
-    "1": 1,
+    "1": [
+     [
+      0.5,
+      "square"
+     ]
+    ],
     "attic": []
    }
   },
@@ -696,7 +754,12 @@
     "attic": []
    },
    "back": {
-    "1": 1,
+    "1": [
+     [
+      0.5,
+      "square"
+     ]
+    ],
     "attic": []
    }
   },
@@ -763,7 +826,12 @@
     "attic": []
    },
    "back": {
-    "1": 1,
+    "1": [
+     [
+      0.5,
+      "square"
+     ]
+    ],
     "attic": []
    }
   },
@@ -859,8 +927,8 @@
    "#e6e4dc"
   ],
   "panes": [
-   3,
-   3,
+   0,
+   0,
    1,
    1
   ],
@@ -1466,7 +1534,11 @@
       0.27,
       "door",
       {
-       "light": 0.6
+       "light": 0.6,
+       "grid": [
+        3,
+        4
+       ]
       }
      ],
      [
@@ -1495,7 +1567,15 @@
     "attic": [
      [
       0.276,
-      "pair"
+      "pair",
+      {
+       "panes": [
+        0,
+        0,
+        1,
+        1
+       ]
+      }
      ]
     ]
    },
@@ -1605,7 +1685,24 @@
   "frame": "#24262a",
   "roof": "#474b52",
   "casing": "#f3f3ef",
-  "base_high": 1.0
+  "base_high": 1.0,
+  "fences": [
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 7.0,
+    "from": -0.15,
+    "to": 1.1,
+    "high": 0.5,
+    "gaps": [
+     [
+      0.27,
+      2.4
+     ]
+    ],
+    "color": "#8e8c86"
+   }
+  ]
  },
  "s-651_155": {
   "front": 221,
@@ -1771,8 +1868,8 @@
    {
     "kind": "open",
     "side": "front",
-    "at": 0.403,
-    "wide": 10.9,
+    "at": 0.5,
+    "wide": 14.3,
     "deep": 2.5,
     "posts": "round",
     "roof": "flat",
@@ -1788,7 +1885,21 @@
    }
   ],
   "shutters": "#23272b",
-  "base_high": 0.75
+  "base_high": 0.75,
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.1,
+    "out": 1.8,
+    "high": 2.0
+   },
+   {
+    "kind": "ball",
+    "at": 0.7,
+    "out": 1.3,
+    "high": 0.9
+   }
+  ]
  },
  "s-709_133": {
   "front": 41,

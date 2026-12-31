@@ -1,5 +1,6 @@
 """Four houses of New Street: the kit's own from their looks (looks/1_3.json), with what was seen
-in the street and a look cannot say: a raised door with white rails beside its stairs (STAIRS), a
+in the street and a look cannot say: a raised door with white rails beside its stairs and
+a small white gable on two posts over it (STAIRS), a
 long ramp with rails to a door under a flat hood, and a flag (RAMP), a white chimney (CHIMNEY),
 a tall brick chimney outside its west wall, evergreen cones at the front and the low white sign
 walls at the drive west of the house (CONES).
@@ -79,6 +80,9 @@ def stairs(h, w, p):
         o = deep + tread * k
         w.slab(s - half, s + half, ground - 0.3, floor - rise * k, o, "base", back=o - tread)
     far = deep + tread * (n - 1)
+    fore.house_roof(w, s - half - 0.1, s + half + 0.1, deep + 0.1, floor + 2.3, "gable", 0.45)
+    for i in (-half + 0.05, half - 0.05):  # the slim posts of its hood
+        h.m.box(spot(i, deep - 0.05), w.u, (0.04, 0.04), floor, floor + 2.32, WHITE)
     for i in (-half + 0.05, half - 0.05):
         rail(h.m, spot(i, 0.06), spot(i, deep), floor, floor)
         rail(h.m, spot(i, deep), spot(i, far), floor, ground + rise)

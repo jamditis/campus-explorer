@@ -29,16 +29,14 @@ EDGE = {  # where the plan's edge cuts the outline: a corner and the direction o
 # to the wing (x0, x1, y0, y1, its roof); down: the garage doors that lie lower;
 # pale: the colour of the flat roofs; returns: how far the front porch goes back along both side
 # walls (UNVERIFIED); dark: the screened part of a porch (from, to along y, its front); terrace: a
-# low brick landing with steps before the front (x0, x1, y0, y1); balcony: a white rail there;
-# cap: the pale top of a chimney (x, y, z); stair: the brown stair at the end of the street wall
-# (x0, x1, its top landing's end, its foot at the pavement)
+# low brick landing with steps before the front (x0, x1, y0, y1);
+# stair: the brown stair at the end of the street wall (x0, x1, its top landing's end, its foot at
+# the pavement)
 MORE = {
     "s-657_76": {"recess": 2.3},
     "s-516_555": {
         "modillions": True,
         "terrace": (0.6, 3.4, 12.0, 15.2),
-        "balcony": True,
-        "cap": (14.25, 7.25, 11.4),
         "stair": (20.1, 21.5, 26.2, 31.2),
     },
     "s-655_50": {"down": [0.25, 0.75]},
@@ -374,24 +372,6 @@ def modillions(h, p):
             w.slab(t - 0.06, t + 0.06, z - 0.26, z - 0.12, 0.08, "trim", back=-0.2)
 
 
-def balcony(h, p):
-    """A white rail round the flat roof of the front porch."""
-    back = {"s": "n", "n": "s", "e": "w", "w": "e"}[h.head]
-    z = h.low + p.low + 0.02
-    for s, (a, b) in edges(p, 0.25).items():
-        if s == back:
-            continue
-        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-        for z0, z1 in ((0.1, 0.17), (0.72, 0.8)):
-            w.slab(0, w.len, z + z0, z + z1, 0.03, "trim", back=-0.03)
-            w.flat(0, w.len, z + z0, z + z1, "trim", -0.029)
-        n = round(w.len / 0.2)
-        for k in range(n + 1):
-            q = 0.05 if k in (0, n) else 0.02
-            c = w.at(w.len * k / n, 0)[:2]
-            h.m.box(c, w.u, (q, q), z, z + (0.92 if k in (0, n) else 0.75), h.mats["trim"])
-
-
 def terrace(h, x0, x1, y0, y1):
     """A low landing of red brick at the end of the front, open to the front, where three steps go
     down to the walk."""
@@ -488,14 +468,8 @@ def extras(h, more):
         screen(h, h.parts[more["screen"]])
     if "modillions" in more:
         modillions(h, h.parts[-1])
-    if "balcony" in more:
-        balcony(h, h.parts[-1])
     if "terrace" in more:
         terrace(h, *more["terrace"])
-    if "cap" in more:
-        x, y, z = more["cap"]
-        m.box(h.xy(x, y), h.u, (0.4, 0.52), low + z - 0.05, low + z + 0.12, looks.paint("#ddd8ca"),
-              bottom=True)  # fmt: skip
     if "stair" in more:
         street_stair(h, *more["stair"])
     if "down" in more:

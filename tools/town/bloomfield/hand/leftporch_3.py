@@ -1,6 +1,6 @@
 """A house whose porch runs round its front left corner under one roof, as the scan and the aerial
 of 2020 show it: the kit ends each porch at the corner. The kit's house from its look
-(looks/-4_-4.json), the porch drawn here in one piece with one flight of steps at the front door,
+(looks/-4_-4.json), the porch drawn here in one piece with one flight of steps at its far left,
 and the bands of its gable with the small squares along its rakes. Its posts, the bands and the
 squares: seen in the street, view of 2024. UNVERIFIED: rails, steps, all sizes."""
 
@@ -16,9 +16,9 @@ from shapely.geometry import Polygon
 # `wide`: how far the porch goes along the front from the corner; `deep` before the front wall,
 # `side` before
 # the side wall, `back` along it; the height of its eaves over the ground, what its roof rises
-# to the wall
-IDS = {"s-625_-514": {"wide": 5.0, "deep": 2.7, "side": 2.6, "back": 2.25, "low": 3.6, "rise": 0.6,
-                      "posts": "square"}}  # fmt: skip
+# to the wall; `steps`: their middle, metres from the left end of the porch
+IDS = {"s-625_-514": {"wide": 5.0, "deep": 2.7, "side": 2.6, "back": 2.25, "low": 4.0, "rise": 0.6,
+                      "posts": "square", "steps": 0.95}}  # fmt: skip
 EDGE, IN = 0.18, 0.25
 
 
@@ -53,8 +53,7 @@ def porch(h, k):
     face([(0, -B, z + up), (0, -B, z), (S, -B, z)][::-1], "trim")
     for a, b, p, q in ((-A, S, 0, D), (0, S, -B, 0)):  # the ceiling
         face([(a, p, e), (a, q, e), (b, q, e), (b, p, e)], "trim")
-    begin = h.sign(front) * at(S - i, 0)[0 if front in "sn" else 1]
-    doors = [(t - begin, half) for t, half in h.groups]
+    doors = [(k["steps"], 0.85)]
     cuts, gates = fore.spaced(A + S - 2 * i, doors, doors, 2.5)
     runs = [(front, (S - i, D - i), (-A + i, D - i), cuts, gates)]
     for s, p, q in ((left, (S - i, -B + i), (S - i, D - i)), (right, (-A + i, D - i), (-A + i, 0)),
@@ -72,8 +71,11 @@ def porch(h, k):
             lambda *_: e,
             {"posts": k["posts"], "rail": "wall"},
         )
+    mats["steps"] = looks.paint("#55524e", "plaster")  # dark ones
     for t, half in doors:
         fore.steps(h, at(S - i - t, D - i), front, half - 0.1)
+    if h.doorway:  # the front walk goes to the steps
+        h.doorway = [h.xy(*at(S, 0)), h.doorway[1], h.xy(*at(S - i - k["steps"], 0))]
 
 
 def bands(h):
@@ -109,6 +111,24 @@ def checker(h, w, step=0.32):
             strip(way, a, a + 0.5 * half / n, 0.32, 0.14, w.mats["trim"], 0.075)
 
 
+def bars(h):
+    """The many panes of the large arched window in the gable: thin bars before its glass."""
+    p = h.main
+    a, b = p.side(h.head)
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+    at, _, more = h.look["windows"]["front"]["attic"][0]
+    w.mats = w.mats | {"pale": looks.paint("#dfe3e2")}
+    c, half, z = w.len * at, more["w"] / 2, h.low + p.z(*a) + more["sill"]
+    spring = z + more["h"] - half
+    for k in (-1, 0, 1):
+        s = half * k / 2
+        w.flat(c + s - 0.018, c + s + 0.018, z, spring + math.sqrt(half**2 - s**2), "pale", 0.055)
+    for k in range(1, 6):
+        y = z + more["h"] * k / 6
+        reach = math.sqrt(half**2 - max(0.0, y - spring) ** 2)
+        w.flat(c - reach, c + reach, y - 0.018, y + 0.018, "pale", 0.055)
+
+
 def skylight(h, x=10.6, y=6.6):
     """A small one on the left slope, behind the dormer (seen in Google Earth, December 2026)."""
     for half, up, mat in ((0.4, 0.07, "trim"), (0.32, 0.09, "glass")):
@@ -131,6 +151,7 @@ def build(m, p):
         with m.inferred():
             porch(h, IDS[b["id"]])
             bands(h)
+            bars(h)
             skylight(h)
             x, y = 8.8, 2.6  # a metal pipe on the right slope
             z = h.low + h.main.z(x, y)

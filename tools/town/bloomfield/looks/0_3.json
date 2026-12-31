@@ -56,7 +56,7 @@
   "returns": true,
   "wall": [
    "siding",
-   "#d8d2d5"
+   "#ecdcd2"
   ],
   "trim": "#f4f2ee",
   "frame": "#4b3f4e",
@@ -154,41 +154,77 @@
     "1": [
      [
       0.105,
-      "sash"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.28,
-      "sash"
+      "door",
+      {
+       "color": "#eeece6",
+       "light": 0.4
+      }
      ],
      [
       0.666,
-      "sash"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.841,
-      "sash"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ]
     ],
     "2": [
      [
       0.084,
-      "sash"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.274,
-      "sash"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.449,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.632,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ],
      [
       0.841,
-      "tall"
+      "arch",
+      {
+       "w": 0.85,
+       "h": 1.7
+      }
      ]
     ],
     "attic": [
@@ -247,20 +283,48 @@
     "deep": 2.0,
     "posts": "square",
     "roof": "flat",
-    "rail": false
+    "rail": false,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4f42"
+     ]
+    }
+   },
+   {
+    "kind": "stoop",
+    "side": "left",
+    "at": 0.28,
+    "wide": 1.8,
+    "deep": 1.0,
+    "hood": true,
+    "roof": "gable",
+    "colors": {
+     "roof": "#7a4638"
+    }
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
+  ],
+  "skylights": [
+   {
+    "side": "back",
+    "at": 0.7,
+    "up": 1.6,
+    "wide": 0.8,
+    "high": 1.1
+   }
   ]
  },
  "s134_506": {
   "wall": [
    "siding",
-   "#d8d2d5"
+   "#ecdcd2"
   ],
   "roof": "#8f7d6a",
   "trim": "#f4f2ee",
@@ -300,15 +364,16 @@
   "front": "n",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ]
  },
  "s143_487": {
   "wall": [
    "siding",
-   "#c9ced0"
+   "#e8e4d9"
   ],
-  "roof": "#525658",
+  "roof": "#474d58",
   "trim": "#e9e6dd",
   "garage": "#e2dfd6",
   "windows": {
@@ -344,7 +409,6 @@
    }
   ],
   "unverified": [
-   "wall",
    "trim",
    "garage",
    "windows",
@@ -353,7 +417,9 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026",
+   "seen in the street, October 2026"
   ]
  },
  "s149_502": {
@@ -392,7 +458,7 @@
    "#aaa8b0"
   ],
   "trim": "#f1f0ec",
-  "roof": "#4a4c52",
+  "roof": "#6f757d",
   "shutters": "#26282b",
   "door": "#222426",
   "panes": [
@@ -465,7 +531,8 @@
   ],
   "src": [
    "seen in the street, view of 2021",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.left",
@@ -537,10 +604,10 @@
     "1": [
      [
       0.22,
-      "double",
+      "door",
       {
        "light": 0.5,
-       "w": 1.5
+       "sides": "right"
       }
      ],
      [
@@ -593,7 +660,13 @@
     "at": 0.22,
     "wide": 2.0,
     "deep": 1.0,
-    "rail": true
+    "rail": true,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4f42"
+     ]
+    }
    }
   ],
   "src": [
@@ -708,7 +781,7 @@
       "door",
       {
        "light": 0.7,
-       "w": 1.5
+       "sides": true
       }
      ],
      [
@@ -740,24 +813,34 @@
     "1": [
      [
       0.3,
-      "sash",
+      "triple",
       {
-       "w": 1.4
+       "w": 2.0,
+       "shutters": false
       }
      ],
      [
       0.6,
-      "small"
+      "small",
+      {
+       "shutters": false
+      }
      ]
     ],
     "2": [
      [
       0.35,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.65,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ],
     "attic": [
@@ -766,13 +849,47 @@
       "small"
      ]
     ]
+   },
+   "right": {
+    "1": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.65,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "porches": [
    {
     "kind": "stoop",
     "at": 0.2,
-    "wide": 2.6,
+    "wide": 3.2,
     "deep": 1.1,
     "flight": 1.6,
     "rail": true,
@@ -942,12 +1059,19 @@
     "kind": "open",
     "posts": "square",
     "rail": true,
-    "roof": "shed"
+    "roof": "shed",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4a3c"
+     ]
+    }
    }
   ],
   "src": [
    "seen in the street, view of 2021",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.right",
@@ -968,7 +1092,16 @@
     "to": 0.4,
     "n": 3,
     "out": 0.9
+   },
+   {
+    "kind": "RedMaple",
+    "at": 0.85,
+    "out": 4.0,
+    "high": 6.5
    }
+  ],
+  "guesses": [
+   "plants: the place and the size of the red tree"
   ]
  },
  "s11_551": {
@@ -1095,7 +1228,8 @@
   ],
   "src": [
    "listing photograph from the air, about 2024",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "chimneys": [
    [
@@ -1103,7 +1237,13 @@
     8.8,
     9.2
    ]
-  ]
+  ],
+  "gutters": {
+   "color": "#4a3a30"
+  },
+  "drive": {
+   "side": "right"
+  }
  },
  "s41_554": {
   "wall": [
@@ -1171,7 +1311,7 @@
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#6f6d69",
+  "roof": "#cbcbc6",
   "door": "#4b4138",
   "panes": [
    1,
@@ -1616,7 +1756,8 @@
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
    "seen in the street, October 2026",
-   "seen in the street, December 2026"
+   "seen in the street, December 2026",
+   "seen from the air, words of December 2026"
   ],
   "base": [
    "brick",
@@ -1691,7 +1832,7 @@
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#6f6d69",
+  "roof": "#cbcbc6",
   "door": "#4b4138",
   "panes": [
    1,
@@ -2104,7 +2245,9 @@
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
    "seen in the street, October 2026",
-   "seen in the street, December 2026"
+   "seen in the street, December 2026",
+   "seen from the air, words of December 2026",
+   "photograph of September 2021 (Wikimedia Commons)"
   ],
   "base": [
    "brick",
@@ -2149,7 +2292,18 @@
    "metal",
    "#66503f"
   ],
-  "rail": "#26282a"
+  "rail": "#26282a",
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.86,
+    "out": 5.0,
+    "high": 12.0
+   }
+  ],
+  "guesses": [
+   "plants: the kind, the place and the height of the conifer"
+  ]
  },
  "1316392823": {
   "front": 101.6,
@@ -2846,22 +3000,45 @@
       0.14,
       "door",
       {
-       "light": 0.7
+       "light": 0.6,
+       "grid": [
+        3,
+        3
+       ]
       }
      ],
      [
       0.6,
-      "triple"
+      "triple",
+      {
+       "w": 2.8
+      }
      ]
     ],
     "2": [
      [
-      0.27,
-      "sash"
+      0.21,
+      "sash",
+      {
+       "panes": [
+        3,
+        2,
+        1,
+        1
+       ]
+      }
      ],
      [
-      0.73,
-      "sash"
+      0.69,
+      "sash",
+      {
+       "panes": [
+        3,
+        2,
+        1,
+        1
+       ]
+      }
      ]
     ]
    },
@@ -2890,17 +3067,88 @@
       "brick",
       "#7a4a3e"
      ]
-    }
+    },
+    "rail": "iron",
+    "wall": [
+     "siding",
+     "#a3ac9c"
+    ]
    }
   ],
   "unverified": [
    "windows.right",
    "windows.back",
    "base",
-   "timbers"
+   "dormers"
   ],
   "guesses": [
-   "timbers: the half timbering is not drawn"
+   "dormers: the scan shows one wide dormer at the back"
+  ],
+  "parts": [
+   [
+    0,
+    14.5,
+    0,
+    10,
+    "ridge_y",
+    2.93,
+    0.93
+   ],
+   [
+    0,
+    7,
+    0.7,
+    5.5,
+    "ridge_x",
+    5.2,
+    1.0
+   ],
+   [
+    0,
+    6,
+    6.2,
+    9.6,
+    "ridge_x",
+    5.2,
+    1.0
+   ],
+   [
+    14.5,
+    17.5,
+    0,
+    10,
+    "flat",
+    3.77,
+    0
+   ]
+  ],
+  "wings": true,
+  "dormers": [
+   {
+    "side": "back",
+    "at": 0.5,
+    "wide": 7,
+    "back": 2.2,
+    "high": 1.4,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "timbers": {
+   "from": 2,
+   "color": "#f1efe8"
+  },
+  "rail": "#26282a",
+  "chimneys": [
+   [
+    8.2,
+    6.8,
+    11.1
+   ]
+  ],
+  "src": [
+   "seen in the street, October 2026",
+   "seen from the air, words of December 2026"
   ]
  }
 }

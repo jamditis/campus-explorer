@@ -101,37 +101,10 @@
       "sash"
      ],
      [
-      0.433,
-      "small",
-      {
-       "w": 0.3,
-       "h": 1.9,
-       "sill": 0.2,
-       "panes": [
-        1,
-        2,
-        1,
-        2
-       ]
-      }
-     ],
-     [
       0.49,
-      "door"
-     ],
-     [
-      0.548,
-      "small",
+      "door",
       {
-       "w": 0.3,
-       "h": 1.9,
-       "sill": 0.2,
-       "panes": [
-        1,
-        2,
-        1,
-        2
-       ]
+       "sides": 0.45
       }
      ],
      [
@@ -168,29 +141,11 @@
     ],
     "attic": [
      [
-      0.591,
-      "sash",
-      {
-       "w": 0.55,
-       "h": 1.05,
-       "sill": 0.8
-      }
-     ],
-     [
       0.529,
-      "arch",
+      "palladian",
       {
-       "w": 0.95,
+       "w": 2.3,
        "h": 1.75,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.468,
-      "sash",
-      {
-       "w": 0.55,
-       "h": 1.05,
        "sill": 0.8
       }
      ]
@@ -398,7 +353,7 @@
    [
     6.3,
     5.2,
-    12.2
+    12.9
    ],
    [
     8.6,
@@ -433,7 +388,11 @@
       0.377,
       "door",
       {
-       "light": 0.85
+       "light": 0.85,
+       "grid": [
+        3,
+        5
+       ]
       }
      ]
     ],
@@ -460,7 +419,13 @@
       {
        "w": 1.3,
        "h": 0.95,
-       "sill": 0.55
+       "sill": 0.55,
+       "panes": [
+        3,
+        1,
+        3,
+        1
+       ]
       }
      ]
     ]
@@ -898,7 +863,8 @@
     "roof": "shed",
     "height": 3.45,
     "wrap": "left",
-    "along": 3.4
+    "along": 3.4,
+    "brackets": true
    },
    {
     "kind": "open",
@@ -915,7 +881,8 @@
       "#eceae3"
      ]
     },
-    "flight": 1.0
+    "flight": 1.0,
+    "brackets": true
    },
    {
     "kind": "stoop",
@@ -1406,6 +1373,52 @@
     "deep": 0.5,
     "rise": 0.4
    }
+  ],
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 7.5,
+    "from": 0.0,
+    "to": 1.0,
+    "high": 1.4,
+    "gaps": [
+     [
+      0.627,
+      1.8
+     ]
+    ]
+   }
+  ],
+  "plants": [
+   {
+    "kind": "shrub",
+    "at": 0.05,
+    "to": 0.5,
+    "n": 4,
+    "out": 1.4
+   },
+   {
+    "kind": "hydrangea",
+    "at": 0.2,
+    "to": 0.45,
+    "n": 3,
+    "out": 2.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.75,
+    "to": 0.98,
+    "n": 3,
+    "out": 1.5
+   },
+   {
+    "kind": "shrub",
+    "at": 0.1,
+    "to": 0.5,
+    "n": 3,
+    "out": 5.6
+   }
   ]
  },
  "s-715_-41": {
@@ -1500,7 +1513,10 @@
      ],
      [
       0.617,
-      "door"
+      "door",
+      {
+       "glass": "fan"
+      }
      ],
      [
       0.847,
@@ -1634,39 +1650,11 @@
       "sash"
      ],
      [
-      0.322,
-      "small",
-      {
-       "w": 0.28,
-       "h": 1.8,
-       "sill": 0.3,
-       "panes": [
-        1,
-        2,
-        1,
-        2
-       ],
-       "shutters": false
-      }
-     ],
-     [
       0.375,
-      "door"
-     ],
-     [
-      0.428,
-      "small",
+      "door",
       {
-       "w": 0.28,
-       "h": 1.8,
-       "sill": 0.3,
-       "panes": [
-        1,
-        2,
-        1,
-        2
-       ],
-       "shutters": false
+       "sides": true,
+       "panels": 6
       }
      ],
      [
@@ -1843,7 +1831,10 @@
     "1": [
      [
       0.5,
-      "garage"
+      "garage",
+      {
+       "panels": 0
+      }
      ]
     ],
     "attic": []
@@ -1868,7 +1859,18 @@
    "seen from the air, October 2026",
    "aerial 2020 (roof)"
   ],
-  "garage": "#eeeee9"
+  "garage": "#eeeee9",
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "front",
+    "out": 0.0,
+    "from": -0.55,
+    "to": -0.02,
+    "high": 1.1,
+    "color": "#f0f0ea"
+   }
+  ]
  },
  "s-686_-6": {
   "front": "sw",
@@ -2075,6 +2077,7 @@
  "s-719_-59": {
   "front": "sw",
   "roof": "#6a7274",
-  "unverified": true
+  "unverified": true,
+  "chimneys": []
  }
 }

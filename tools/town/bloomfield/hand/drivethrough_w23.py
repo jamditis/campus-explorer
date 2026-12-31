@@ -132,7 +132,7 @@ def sign(w, a, b):
                  MATS["green"])  # fmt: skip
         w.m.poly([w.at(t, z0, -0.1), w.at(s, z0, -0.1), w.at(s, z1, -0.1), w.at(t, z1, -0.1)],
                  MATS["green"])  # fmt: skip
-    letters.write(w, "PARKING", 0.5, a + n / 2, z0 + 0.35, "pale", 0.47, 0.85)
+    letters.write(w, "BPA PARKING", 0.5, a + n / 2, z0 + 0.35, "pale", 0.47, 0.85)
 
 
 def barrier(m, w, a, b, back):
