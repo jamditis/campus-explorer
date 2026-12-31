@@ -347,7 +347,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026",
-   "aerial 2020 (roof)"
+   "aerial 2020 (roof)",
+   "seen from the air, view of 2025"
   ],
   "parts": [
    [
@@ -356,8 +357,8 @@
     0,
     8.4,
     "ridge_x",
-    4.0,
-    0.7
+    3.0,
+    0.3
    ],
    [
     0.5,
@@ -365,8 +366,8 @@
     8.4,
     10.5,
     "shed_s",
-    2.9,
-    0.4
+    2.5,
+    0.25
    ]
   ]
  },
@@ -620,7 +621,25 @@
    "aerial 2020 (roof)"
   ],
   "sill": "#8a6648",
-  "heads": "none"
+  "heads": "none",
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.05,
+    "to": 0.17,
+    "n": 2,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.6,
+    "to": 0.92,
+    "n": 3,
+    "out": 0.9,
+    "high": 0.8
+   }
+  ]
  },
  "s-370_-542": {
   "wall": [
@@ -664,7 +683,7 @@
    "siding",
    "#b9c2bd"
   ],
-  "roof": "#74777a",
+  "roof": "#4a4d50",
   "trim": "#efeee6",
   "door": "#5a2a26",
   "window": "tall",
@@ -762,7 +781,23 @@
     "roof": "shed"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "trim",
+   "door",
+   "windows",
+   "porches",
+   "panes",
+   "window",
+   "chimney"
+  ],
+  "edge": "",
+  "chimney": [
+   "brick",
+   "#a89c8c"
+  ],
+  "src": [
+   "seen from the air, view of 2025"
+  ]
  },
  "s-434_-531": {
   "front": "e",
@@ -1341,7 +1376,8 @@
       "concrete",
       "#76879a"
      ]
-    }
+    },
+    "lattice": "#76879a"
    }
   ],
   "unverified": [
@@ -1429,15 +1465,19 @@
    "front": {
     "1": [
      [
-      0.3,
+      0.28,
       "triple"
      ],
      [
-      0.79,
+      0.7,
       "door",
       {
        "light": 0.4
       }
+     ],
+     [
+      0.92,
+      "sash"
      ]
     ],
     "2": [
@@ -1555,13 +1595,13 @@
   "porches": [
    {
     "kind": "open",
-    "at": 0.79,
+    "at": 0.7,
     "wide": 2.4,
     "deep": 1.5,
     "height": 3.3,
     "posts": "square",
     "roof": "gable",
-    "rail": false,
+    "rail": true,
     "flight": 1.3,
     "colors": {
      "steps": [
