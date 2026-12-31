@@ -266,14 +266,15 @@ app.standBefore = async place => {
   app.emit('place', { place });
   const { x, z } = place;
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
+  app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
-  const go = () => (walk ? app.standBefore(place) : app.goToPlace(place));
+  const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
   if ((app.away ?? null) === map) return go();
-  const how = { at: place, stand: () => (walk ? app.standBefore(place) : app.goToPlace(place, { duration: 0 })) };
+  const how = { at: place, stand: () => go({ duration: 0 }) };
   return map ? app.toBloomfield(how) : app.toMontclair(undefined, how.stand);
 };
 /**
