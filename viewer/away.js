@@ -12,11 +12,11 @@ export function createAway(app, { trees, props }) {
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
   function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`. */
-  async function enter({ id, bounds, limit, spawn, placed, places }, list) {
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
+  async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.world.holdCampus(true); app.world.useGuest();
+    app.world.holdCampus(true); app.world.useGuest(level);
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
@@ -25,6 +25,7 @@ export function createAway(app, { trees, props }) {
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
     name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
+    if (stand) { await stand(); return; }
     const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
     app.player.faceToward(lookAt.x, lookAt.z);
@@ -65,7 +66,7 @@ export function createAway(app, { trees, props }) {
    */
   async function land(stop) {
     const { name, x, y, z } = stop;
-    look(stop); await app.setMode('walk', { at: { x, y, z } }); // the walker looks where the camera does
+    app.cancelFly(); look(stop); await app.setMode('walk', { at: { x, y, z } }); // the walker looks where the camera does
     const p = app.player.position; // where the campus begins, if the platform's files did not come
     if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say(`${name} station.`);
   }

@@ -6,7 +6,7 @@ import { groundAhead, glideFrom } from './ground-math.js';
 import { limitVelocity } from './flight-math.js';
 import { createUnstick } from './unstick-math.js';
 import { closedStops } from './rooms-math.js';
-import { clamp, ease, reach, solidity } from './avatar-math.js';
+import { clamp, createReach, ease, solidity } from './avatar-math.js';
 
 const EYE = 1.65, RADIUS = 0.3, STEP = 0.5, HEIGHT = 1.75;
 const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
@@ -36,7 +36,7 @@ export function createPlayer(app) {
   // the camera behind the walker: over the right shoulder, trailing a little, nearer where a wall is in the way
   const TRUNK = 0.6, grove = { x: Infinity, z: 0, t: 0, list: [] }; // m from a trunk's middle that the camera keeps
   const BACK = 3.6, SHOULDER = 0.45, trail = new THREE.Vector3(), seat = new THREE.Vector3(), rayFrom = new THREE.Vector3(), rayTo = new THREE.Vector3();
-  let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
+  const reach = createReach(); let open = 1, side = 1, sideFree = true, clear = 1, wallIn = 0; // shares of the way back and of the shoulder; what the last look for a wall found
   const SOON = 0.3, SOON_EVERY = 0.05, rest = new THREE.Vector3(); let soon = 1, soonIn = 0, yawWas = 0; // s that the camera looks ahead, and how often
   const status = text => app.emit('player:status', { text });
 
@@ -172,7 +172,7 @@ export function createPlayer(app) {
       }
       const turned = k ? (yaw - yawWas) / dt : 0, goes = Math.hypot(vel.x, vel.z); yawWas = yaw; soonIn -= dt;
       if (!k || goes < 0.3) soon = 1; else if (soonIn <= 0) { soonIn = SOON_EVERY; soon = ahead(head, goes, clamp(turned, -4, 4) * SOON); }
-      open = reach(open, clear, k ? dt : 0, soon);
+      open = reach(clear, k ? dt : 0, soon);
       camera.position.copy(head).lerp(seat, open); camera.lookAt(_b.copy(camera.position).add(look));
       figure?.step(dt, { at: _next.set(position.x, eyeY - EYE, position.z), yaw, grounded });
       if (figure) figure.solid = solidity(camera.position.distanceTo(head));

@@ -79,8 +79,8 @@ node share_geo.mjs "$S" --embed | tail -1
 # 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the
 # raised lawns, the tools (not those of the detail levels, which come after) and the pinned packages
-ground_tools() { find . -maxdepth 1 -name '*.mjs' ! -name 'level*' -print0 | LC_ALL=C sort -z | xargs -0 cat; }
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$R/blender/scripted/ground_patterns.json"; ground_tools; cat walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+ground_tools() { find . -maxdepth 1 -name '*.mjs' \( ! -name 'level*' -o -name level_curbs.mjs \) -print0 | LC_ALL=C sort -z | xargs -0 cat; }
+ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json"; ground_tools; cat walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
 if [ -e "$ground" ]; then
   tar -xf "$ground" -C "$S"
   touch "$ground"
@@ -92,6 +92,7 @@ else
   node join_walks.mjs "$S" "$OUT/viewer/paths.json" | grep '^walks: '
   # 2c2. lawns modelled lower than the real ground come up to it (raise_ground.json)
   node raise_ground.mjs "$S" | grep '^raise ground: '
+  node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c2b. one road: older leftovers in a new road go, sheets meet level
   # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
@@ -100,6 +101,7 @@ else
   node ground_edges.mjs "$S" | grep '^ground edges: '
   # 2f. ground that paving of its own tile hides whole goes, so a phone does not load it
   printf '%s\0' "$S"/*.glb | xargs -0 -n 1 -P "$(nproc)" node buried.mjs
+  node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
