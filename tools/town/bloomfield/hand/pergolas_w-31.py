@@ -125,12 +125,13 @@ def half_timbers(h, p, ends):
     at = lambda s, z: w.at(s, h.low + z, 0.028)  # noqa: E731
     run = (z1 - z0) / p.rise
     w.flat(0.3, w.len - 0.3, h.low + z0, h.low + z0 + 0.14, "trim", 0.028)
-    w.flat(run + 0.15, w.len - run - 0.15, h.low + z1, h.low + z1 + 0.14, "trim", 0.028)
+    for s0, s1 in ((run + 0.15, mid - free), (mid + free, w.len - run - 0.15)):  # free of the window
+        w.flat(s0, s1, h.low + z1, h.low + z1 + 0.14, "trim", 0.028)
     n = round(w.len / 0.85)
     for k in range(1, n):
         s = w.len * k / n
-        low = z1 + 0.14 if abs(s - mid) < free else z0 + 0.14
-        if min(top(s - 0.07), top(s + 0.07)) > low + 0.15:
+        low = z0 + 0.14
+        if abs(s - mid) > free and min(top(s - 0.07), top(s + 0.07)) > low + 0.15:
             ring = [(s - 0.07, low), (s + 0.07, low), (s + 0.07, top(s + 0.07)),
                     (s - 0.07, top(s - 0.07))]  # fmt: skip
             h.m.poly([at(*q) for q in ring], h.mats["trim"])
