@@ -1412,7 +1412,9 @@
       0.16,
       "door",
       {
-       "light": 0.7
+       "light": 0.7,
+       "glass": "oval",
+       "sides": "right"
       }
      ],
      [
@@ -1470,7 +1472,8 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "base_high": 1.35
  },
@@ -1544,7 +1547,12 @@
       0.8,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "grid": [
+        3,
+        4
+       ],
+       "sides": "left"
       }
      ]
     ],
@@ -1592,7 +1600,8 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "base_high": 1.35
  },
@@ -1937,7 +1946,8 @@
       0.12,
       "door",
       {
-       "light": 0.75
+       "light": 0.75,
+       "glass": "oval"
       }
      ],
      [
@@ -1952,7 +1962,9 @@
       "garage",
       {
        "w": 2.3,
-       "h": 1.65
+       "h": 1.65,
+       "panels": 4,
+       "glazed": true
       }
      ]
     ],
@@ -2053,7 +2065,8 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ]
  },
  "1289150671": {
@@ -2817,7 +2830,8 @@
       "boards",
       "#2f4a38"
      ]
-    }
+    },
+    "lattice": "#e9e1cc"
    }
   ],
   "windows": {
@@ -2990,7 +3004,12 @@
       0.8,
       "door",
       {
-       "light": 0.7
+       "light": 0.7,
+       "grid": [
+        3,
+        4
+       ],
+       "sides": true
       }
      ]
     ],
@@ -3163,7 +3182,8 @@
       "door",
       {
        "light": 0.7,
-       "shutters": false
+       "shutters": false,
+       "sides": true
       }
      ]
     ],
@@ -3312,7 +3332,7 @@
   ],
   "chimneys": [
    [
-    7.0,
+    8.25,
     4.6,
     9.6
    ]
@@ -3592,7 +3612,8 @@
     "roof": "hip",
     "posts": "square",
     "height": 3.4,
-    "steps": 0.5
+    "steps": 0.5,
+    "lattice": "#efeee8"
    }
   ],
   "windows": {
@@ -3623,7 +3644,8 @@
    }
   },
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street, October 2026"
   ],
   "walls": {
    "front.1": [
@@ -3799,7 +3821,8 @@
       0.17,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "sides": true
       }
      ],
      [
@@ -3967,7 +3990,8 @@
    ]
   ],
   "src": [
-   "seen in the street, view of 2025"
+   "seen in the street, view of 2025",
+   "seen in the street, October 2026"
   ],
   "base_high": 0.85
  },
