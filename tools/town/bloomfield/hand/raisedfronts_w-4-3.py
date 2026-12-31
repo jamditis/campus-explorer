@@ -7,8 +7,10 @@ stone beside its windows (a free photograph of 2006 on Wikimedia Commons); a chi
 a brick front room with one wide white window beside brick steps; porch steps wider than their
 door; round and square stacks of metal; the wooden wing of the stone house; lattice under a porch
 and between its paired posts, a rail of crosses, a line of teeth, small piers and black rails
-beside the steps; doors and round-headed windows with small panes; a closed porch with three bands
-of glass; garage doors like lattices; a hood with a round arch, one on scrolled posts. The rest was
+beside the steps; a closed parapet round the roof of a box bay; doors and round-headed windows
+with small panes; a closed porch with three bands
+of glass; garage doors like lattices; a hood with a round arch, one on scrolled posts; a side stair
+along the wall and a closed end of a porch of brick; a low wide chimney. The rest was
 seen in the street, 2018 to 2026, and from the air, October 2026.
 UNVERIFIED: all sizes, and what the stair under the right-hand hood is made of."""
 
@@ -49,8 +51,10 @@ STAIRS = {
     "s-627_-442": {"wide": 1.8, "deep": 1.2, "wall": ("brick", "#7c4f40"), "hood": True},
     "s-638_-459": {"wide": 1.7, "deep": 1.1, "wall": ("brick", "#7c4f40"), "hood": True},
 }
+DECK = "s-587_-331"
 GLAZED, GARAGES, GREEN = "s-595_-407", "s-530_-474", "s-570_-411"
 CROSSED, TOOTHED, CELLAR = "s-494_-406", "s-554_-413", "s-510_-410"
+BESIDE = "s-481_-400"  # its side stair runs along the wall, so that the drive stays free
 # id: the slats under its porch and the masonry of the piers between them
 SKIRTS = {
     LATTICE: ("#f2efe6", ("brick", "#8b5145")),
@@ -63,10 +67,10 @@ PIERS = {
     CELLAR: (("concrete", "#e2ddd1"), (1,)),
 }
 # id: the small panes of the front door's glass, across and up; the share of the leaf it takes
-LIGHTS = {CROSSED: (3, 2, 0.3), HALF: (3, 3, 0.5)}
+LIGHTS = {CROSSED: (3, 2, 0.3), HALF: (3, 3, 0.5), DECK: (3, 5, 0.85)}
 ARCHES = {CROSSED: "fan", TOOTHED: "grid"}  # the panes of the round-headed windows
 IDS = (*STAIRS, *WIDE, HALF, STONE, CARPORT, LATTICE, BAND, *PALE, *STACKS, ROOM, GLAZED, GARAGES,
-       GREEN, CELLAR)  # fmt: skip
+       GREEN, CELLAR, DECK, BESIDE)  # fmt: skip
 
 
 def slat(w, p, q, half, mat, out=0.0, both=False):
@@ -108,6 +112,12 @@ class House(houses.House):
             kept[0](h, ends, s, cuts, gates, z, head, spec)
 
         def steps(h, mid, out, wide=0.75, foot=0.0, flight=None):
+            if key == BESIDE and out != h.head:  # from the landing's front edge to the street
+                q = next(q for q in h.look["porches"] if q.get("side") == "left")
+                (ax, ay), (bx, by) = fore.OUT[h.head], fore.OUT[out]
+                half, deep = q["wide"] / 2, q["deep"] / 2
+                mid = (mid[0] + ax * half - bx * deep, mid[1] + ay * half - by * deep)
+                out, wide, flight = h.head, deep, 1.5
             self.flights.append((mid, out, wide))
             kept[1](h, mid, out, wide, foot, flight)
 
@@ -430,13 +440,17 @@ def side_walk(h):
     away, far, way = fore.OUT[s], abs(r[axis] - q[axis]), 1 if r[axis] > q[axis] else -1
     along = (way, 0) if s in "sn" else (0, way)
     turn, half = 3.4, 0.45  # how far before the porch it turns, half its width
-    spots = [(0.0, d) for d in (1.4, 2.0, 2.6, 3.2)]
-    spots += [(0.3 * k, turn) for k in range(int((far - half) / 0.3) + 1)]
-    for e, d in spots:
-        c = h.xy(q[0] + along[0] * e + away[0] * d, q[1] + along[1] * e + away[1] * d)
-        out = (half, 0.3) if d < turn else (0.15 if e else half, half)
-        h.m.box(c, h.u if s in "sn" else h.v, out, h.ground(*c) - 0.2, h.ground(*c) + 0.04,
-                h.mats["floor"])  # fmt: skip
+    spot = lambda e, d: h.xy(q[0] + along[0] * e + away[0] * d,  # noqa: E731
+                             q[1] + along[1] * e + away[1] * d)  # fmt: skip
+    up = lambda c: (*c, h.ground(*c) + 0.04)  # noqa: E731
+    n = max(1, round((far - half) / 0.8))
+    runs = [[(spot(-half, d), spot(half, d)) for d in (1.4, 2.2, turn - half, turn + half)],
+            [(spot(half + (far - half) * k / n, turn - half),
+              spot(half + (far - half) * k / n, turn + half)) for k in range(n + 1)]]  # fmt: skip
+    for run in runs:
+        for (a, b), (c, d) in zip(run, run[1:], strict=False):
+            for tri in ((a, b, c), (b, d, c)):
+                h.m.poly(fore.outward([up(x) for x in tri], (0, 0, 1)), h.mats["floor"])
 
 
 def black_rails(h):
@@ -450,6 +464,23 @@ def black_rails(h):
     for e in (-1, 1) if n > 1 else ():
         fore.hand_rail(h, mid, s, e * (wide - 0.05), (0.05, 0.28 * n - 0.05), drop, n)
     h.mats = kept
+
+
+def closed_end(h):
+    """The right end of the porch is closed with brick as high as its rail."""
+    s = h.side_named("right")
+    ends = next(e for e, q, *_ in h.sides if q == s)
+    w, z = edge_wall(h, ends), h.low + h.base
+    c, long = w.at(w.len / 2, 0, -0.12)[:2], w.len / 2
+    h.m.box(c, w.u, (long, 0.12), z, z + 0.86, h.mats["pier"])
+    h.m.box(c, w.u, (long, 0.15), z + 0.86, z + 0.94, h.mats["trim"], bottom=True)
+
+
+def wide_chimney(h):
+    """The low chimney of the stone house, wide to the street (the photograph of 2006)."""
+    c, stones = h.xy(4.4, 3.9), looks.material("brick", "#5d4437")
+    h.m.box(c, h.v, (0.62, 0.36), h.low + 6.4, h.low + 9.1, stones)
+    h.m.box(c, h.v, (0.68, 0.42), h.low + 9.1, h.low + 9.24, stones, bottom=True)
 
 
 def teeth(h):
@@ -548,6 +579,19 @@ def arched_hood(h):
     sides.ring(w, m, z + 0.2, 0.08, 0.035, "shade", math.tau, 12, deep + 0.012)
     for e in (a, b - 0.18):  # the feet of the board on the posts
         w.slab(e, e + 0.18, spring - 0.12, spring, deep + 0.03, "trim", back=deep - 0.1)
+
+
+def parapet(h):
+    """Closed boards of the house's own siding round the deck on the box bay, a white cap on them.
+    The bay is the flat part of this house, which looks along x."""
+    p = next(q for q in h.solids if q.kind == "flat")
+    z, cap = h.low + p.low, h.mats["trim"]
+    x0, x1, y0, y1 = p.x0, p.x1 - 0.06, p.y0 + 0.06, p.y1 - 0.06
+    for c, along, long in (((x1, (y0 + y1) / 2), h.v, (y1 - y0) / 2),
+                           (((x0 + x1) / 2, y0), h.u, (x1 - x0) / 2),
+                           (((x0 + x1) / 2, y1), h.u, (x1 - x0) / 2)):  # fmt: skip
+        h.m.box(h.xy(*c), along, (long + 0.06, 0.06), z - 0.02, z + 0.85, h.mats["wall"])
+        h.m.box(h.xy(*c), along, (long + 0.1, 0.1), z + 0.85, z + 0.93, cap, bottom=True)
 
 
 def before(h, line):
@@ -770,7 +814,7 @@ def fitted(h, key, detail):
         grids(h, detail)
     for one, draw in ((GREEN, transom), (CROSSED, crosses), (TOOTHED, teeth),
                       (CELLAR, cellar_lights), (BAND, arched_hood),
-                      (GLAZED, side_walk)):  # fmt: skip
+                      (GLAZED, side_walk), (DECK, parapet), (BESIDE, closed_end)):  # fmt: skip
         if key == one:
             draw(h)
 
@@ -804,9 +848,11 @@ def build(m, p):
             carport(h, detail)
         elif key == LATTICE and detail:
             lattice(h)
-        elif key == STONE and detail:
-            portico(h, detail)
-            brick(h)
+        elif key == STONE:
+            wide_chimney(h)
+            if detail:
+                portico(h, detail)
+                brick(h)
         if h.doorway:
             p.homes.append((key, *h.doorway))
         p.fronts += h.fronts

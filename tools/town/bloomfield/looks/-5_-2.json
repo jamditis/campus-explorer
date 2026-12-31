@@ -178,7 +178,10 @@
   "src": [
    "seen in the street, view of 2025",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "drive": {
+   "side": "left"
+  }
  },
  "s-641_-259": {
   "front": "ne",
@@ -621,7 +624,9 @@
     "color": "#8a8f94",
     "from": 0,
     "to": 1,
-    "gate": 0.24
+    "gate": 0.24,
+    "material": "fieldstone",
+    "cap": "#9a9fa3"
    }
   ]
  },
@@ -925,7 +930,8 @@
      "roof": "#7f8f86"
     }
    }
-  ]
+  ],
+  "edge": ""
  },
  "s-677_-207": {
   "front": "ne",
@@ -1009,7 +1015,11 @@
       0.686,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "grid": [
+        2,
+        3
+       ]
       }
      ]
     ],
@@ -1197,7 +1207,8 @@
    "base"
   ],
   "roof": "#81776a",
-  "shutters": "#efede6"
+  "shutters": "#efede6",
+  "edge": ""
  },
  "s-689_-198": {
   "front": "ne",
@@ -1277,7 +1288,8 @@
       "door",
       {
        "light": 0.5,
-       "surround": "#a9bacb"
+       "surround": "#a9bacb",
+       "panels": 4
       }
      ],
      [
@@ -1471,7 +1483,8 @@
      "roof": "#3d4145"
     }
    }
-  ]
+  ],
+  "edge": ""
  },
  "s-716_-197": {
   "front": "nw",
@@ -1684,7 +1697,8 @@
       "wood",
       "#4a4745"
      ]
-    }
+    },
+    "lattice": "#3b3f43"
    }
   ],
   "src": [
@@ -1698,7 +1712,8 @@
    "door",
    "windows",
    "base",
-   "panes"
+   "panes",
+   "porches"
   ],
   "base_high": 1.5,
   "bargeboard": true,
@@ -1707,7 +1722,8 @@
     "siding",
     "#e3e6e6"
    ]
-  }
+  },
+  "edge": "fence_iron"
  },
  "s-713_-181": {
   "front": "ne",
@@ -2127,6 +2143,20 @@
     ]
    },
    {}
-  ]
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "hydrangea",
+    "at": 0.62,
+    "to": 0.95,
+    "n": 3,
+    "out": 1.0,
+    "high": 0.9
+   }
+  ],
+  "drive": {
+   "side": "right"
+  }
  }
 }

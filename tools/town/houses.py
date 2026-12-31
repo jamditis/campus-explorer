@@ -420,6 +420,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
@@ -518,9 +521,14 @@ class House:
         return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
-        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        """A step under each front door without a porch, stoop or deck; none before a garage."""
+        lo, hi = self.extent[self.head]
+        decks = [(lo + (hi - lo) * q.get("at", 0.5), q.get("wide", 3.5) / 2)
+                 for q in self.look.get("decks", [])
+                 if q.get("side", "front") == "front"]  # fmt: skip
         for t, half in groups if self.base > 0.3 else []:
-            lo, hi = self.extent[self.head]
+            if any(abs(t - c) < wide for c, wide in decks):
+                continue
             fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
     def before(self, p):
@@ -974,7 +982,8 @@ class House:
                     continue
                 sides.strip(w, z + z0, z + z1, row, self.look, detail,
                             self.base + (eaves - self.base) / n * k - z0)  # fmt: skip
-                if k + 1 >= self.look.get("timbers", {}).get("from", 99) and detail:
+                beams = self.look.get("timbers", {})
+                if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
             self.attic(w, name, t0, z, eaves, peak, s)

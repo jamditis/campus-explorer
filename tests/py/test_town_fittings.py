@@ -46,6 +46,14 @@ class Houses(unittest.TestCase):
         self.assertAlmostEqual(max(xs), 7.65, 1)
         self.assertFalse([x for x in xs if 2.6 < x < 5.4])
 
+    def test_a_low_wall_is_of_brick_with_a_coping(self):
+        f = {"kind": "wall", "material": "brick", "color": "#884433", "cap": "#010203", "high": 0.6}
+        m, _ = house(CLEAR | {"wall": ["siding", "#ffffff"], "fences": [f]})
+        brick = [p for k, v in m.parts.items() if k[0][0] == "brick" for p in v[0]]
+        self.assertAlmostEqual(
+            max(p[2] for p in brick), min(p[2] for p in near(m, "concrete", "#010203"))
+        )
+
     def test_solar_panels_lie_over_their_slope(self):
         m, _ = house(CLEAR | {"solar": [{"side": "right", "cols": 3, "rows": 1}]})
         pts = near(m, "metal", "#161c28")
@@ -141,6 +149,25 @@ class Yards(unittest.TestCase):
         slats = near(m, "concrete", "#112233")
         self.assertGreater(min(z for *_, z in slats), 10.0)
         self.assertLess(max(z for *_, z in slats), 10.9)
+
+    def test_a_deck_stands_before_its_wall_with_a_way_down(self):
+        q = {"at": 0.5, "wide": 4.0, "deep": 2.5, "colors": {"floor": "#112233", "rail": "#332211"}}
+        look = CLEAR | {"base_high": 0.9}
+        m, _ = house(look | {"decks": [q]})
+        floor = [p for p in near(m, "concrete", "#112233") if p[2] > 10.75]
+        self.assertAlmostEqual(min(y for _, y, _ in floor), 0.35 - 2.5, 2)
+        self.assertAlmostEqual(max(x for x, _, _ in floor) - min(x for x, _, _ in floor), 4.0, 2)
+        posts = near(m, "concrete", "#332211")
+        self.assertGreater(max(z for *_, z in posts), 11.7)
+        gate = [p for p in posts if p[1] < -1.95 and abs(p[0] - 4.0) < 0.55]
+        self.assertFalse(gate)
+        bare, _ = house(look | {"decks": [q | {"rail": False}]})
+        self.assertLess(max(z for *_, z in near(bare, "concrete", "#332211")), 10.9)
+
+    def test_a_rail_has_crosses(self):
+        flat = lambda rail: len(near(house(CLEAR | {"porches": [self.PORCH | {  # noqa: E731
+            "rail": rail, "colors": {"rail": "#112233"}}]})[0], "concrete", "#112233"))  # fmt: skip
+        self.assertTrue(0 < flat("crossed") < flat(True))
 
     def test_a_rail_stands_on_a_flat_porch_roof_only(self):
         for roof, there in (("flat", True), ("shed", False)):

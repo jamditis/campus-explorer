@@ -26,6 +26,7 @@ UNIT = looks.paint("#a4a8a8", "metal")
 IRON = looks.paint("#44474a", "metal")
 BACK = 0.9  # how far the stair tower stands behind the front
 TOWER_HIGH = 8.2
+NAME = (("LITTLE PREP", 1), ("ACADEMY", 0))  # of 1238417703, read in the street, October 2026
 
 
 def build(m, p):
@@ -100,7 +101,7 @@ def tall(m, p, all_, b, known):
                "mark": looks.paint("#d8752c")}  # fmt: skip
     mid = w.len / 2
     w.slab(mid - 3.7, mid + 3.7, z + 3.02, z + 3.78, 0.14, "black")
-    letters.write(w, "BEAUTY SCHOOL", 0.4, mid + 0.4, z + 3.2, "white", 0.16)
+    letters.write(w, "EMPIRE BEAUTY SCHOOL", 0.31, mid + 0.42, z + 3.245, "white", 0.16)
     disc = [(0.27 * math.cos(k * math.pi / 8), 0.27 * math.sin(k * math.pi / 8)) for k in range(16)]
     m.poly([w.at(mid - 3.2 + x, z + 3.4 + y, 0.16) for x, y in disc], w.mats["mark"])
     w.slab(w.len * 0.015, w.len * 0.135, z - 0.6, z, 0.32, "stone")  # the step of the left door
@@ -156,7 +157,8 @@ def low(m, p, all_, b, known):
         s = w.len * 0.435 + k * 0.78
         w.flat(s, s + 0.7, z + 0.75, z + 1.75, "leaf", -0.07)
     w.mats["gold"] = looks.paint("#d9b558")
-    letters.write(w, "PRESCHOOL", 0.15, w.len * 0.31, z + 2.54, "gold", 1.33)
+    for line, up in NAME:
+        letters.write(w, line, 0.13, w.len * 0.31, z + 2.46 + 0.17 * up, "gold", 1.33)
     u = body.along("front")
     roof = z + top - known.get("parapet", 0.6)
     spots = [(-179.5, -167.3), (-172.3, -170.0), (-180.0, -174.0), (-169.6, -176.3),
@@ -176,9 +178,11 @@ def low(m, p, all_, b, known):
     )
     foot = z + top
     w.slab(0.3, 3.3, foot + 0.3, foot + 1.55, -0.32, "board", back=-0.4)
-    letters.write(w, "PRESCHOOL", 0.32, 1.8, foot + 0.76, "cream", -0.3)
+    for line, up in NAME:
+        letters.write(w, line, 0.3, 1.8, foot + 0.5 + 0.48 * up, "cream", -0.3)
     w.slab(0.6, w.len * 0.48, z + 1.0, z + 3.0, 0.08, "cream")  # the sign on the wall itself
-    letters.write(w, "PRESCHOOL", 0.6, 0.3 + w.len * 0.24, z + 1.7, "ink", 0.1)
+    for line, up in NAME:
+        letters.write(w, line, 0.55, 0.3 + w.len * 0.24, z + 1.2 + 0.9 * up, "ink", 0.1)
     w.slab(0.25, 3.35, foot + 0.24, foot + 0.3, -0.3, "iron", back=-0.42)
     with m.inferred():
         for s in (0.7, 1.8, 2.9):

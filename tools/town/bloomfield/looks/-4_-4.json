@@ -853,7 +853,13 @@
    "seen in the street, view of 2024",
    "aerial 2020 (shape of the roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "drive": {
+   "side": "front",
+   "at": 0.28,
+   "wide": 5.4,
+   "mat": "brick"
+  }
  },
  "s-579_-487": {
   "front": "se",
@@ -1602,7 +1608,14 @@
    "aerial 2020 (shape of the roof)",
    "seen from above in Google Earth, by eye, December 2026"
   ],
-  "rail": "#1f2123"
+  "rail": "#1f2123",
+  "drive": {
+   "side": "left",
+   "wide": 2.6,
+   "out": 0.5,
+   "to": 1.25,
+   "mat": "asphalt"
+  }
  },
  "s-547_-511": {
   "front": "w",
@@ -1883,7 +1896,7 @@
    "#8fb2d0"
   ],
   "roof": "#44484b",
-  "door": "#7a3a28",
+  "door": "#8a5a38",
   "trim": "#f4f3ee",
   "dormers": [
    {
@@ -1916,8 +1929,59 @@
   ],
   "rail": "#f3f2ed",
   "edge": "",
-  "unverified": [
-   "edge"
+  "drive": {
+   "side": "right",
+   "wide": 2.8,
+   "out": 0.6,
+   "to": 1.0,
+   "mat": "asphalt"
+  },
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.36,
+    "out": 0.9,
+    "high": 0.7
+   },
+   {
+    "kind": "ball",
+    "at": 0.36,
+    "out": 2.2,
+    "high": 0.7
+   },
+   {
+    "kind": "ball",
+    "at": 0.36,
+    "out": 3.5,
+    "high": 0.7
+   },
+   {
+    "kind": "ball",
+    "at": 0.06,
+    "out": 0.9,
+    "high": 0.7
+   },
+   {
+    "kind": "ball",
+    "at": 0.06,
+    "out": 2.2,
+    "high": 0.7
+   }
+  ],
+  "walk": [
+   "concrete",
+   "#d6cfbf"
+  ],
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "left",
+    "out": 2.6,
+    "from": 0.0,
+    "to": 1.4,
+    "high": 1.0,
+    "color": "#f1f0ea"
+   }
   ]
  },
  "s-538_-484": {
@@ -2936,8 +3000,8 @@
     "flight": 1.2,
     "colors": {
      "steps": [
-      "concrete",
-      "#86837d"
+      "brick",
+      "#8d4a3a"
      ]
     }
    }
@@ -2977,12 +3041,11 @@
   "walls": {
    "gable": [
     "shingles",
-    "#4a4d52"
+    "#343c48"
    ]
   },
   "unverified": [
-   "returns",
-   "edge"
+   "returns"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -2990,7 +3053,14 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "rail": "#1f2123",
-  "edge": ""
+  "edge": "",
+  "drive": {
+   "side": "right",
+   "wide": 2.8,
+   "out": 0.6,
+   "to": 1.0,
+   "mat": "asphalt"
+  }
  },
  "s-605_-483": {
   "front": "nw",
@@ -3053,9 +3123,9 @@
      ],
      [
       0.55,
-      "door",
+      "double",
       {
-       "light": 0.4
+       "light": 0.6
       }
      ],
      [
@@ -3194,7 +3264,7 @@
    "#eceae3"
   ],
   "roof": "#b4b8b8",
-  "door": "#2f3234",
+  "door": "#7b4a2d",
   "trim": "#f3f2ed",
   "dormers": [
    {
@@ -3219,8 +3289,7 @@
   "shut": false,
   "wings": true,
   "unverified": [
-   "windows",
-   "plants"
+   "windows"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -3236,18 +3305,54 @@
    },
    {
     "kind": "ball",
-    "at": 0.15,
-    "out": 0.9,
+    "at": 0.1,
+    "out": 0.7,
     "high": 0.8
    },
    {
     "kind": "ball",
-    "at": 0.8,
-    "out": 0.9,
+    "at": 0.24,
+    "out": 0.7,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.38,
+    "out": 0.7,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.72,
+    "out": 0.7,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.86,
+    "out": 0.7,
     "high": 0.8
    }
   ],
-  "drive": ""
+  "drive": {
+   "side": "left",
+   "wide": 2.7,
+   "out": 4.6,
+   "to": 1.15,
+   "mat": "asphalt"
+  },
+  "edge": "",
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "right",
+    "out": 3.2,
+    "from": -0.5,
+    "to": 0.5,
+    "high": 0.8,
+    "color": "#f1f0ea"
+   }
+  ]
  },
  "s-618_-558": {
   "front": "nw",

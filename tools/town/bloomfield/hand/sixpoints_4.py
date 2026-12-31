@@ -4,6 +4,7 @@ Each is drawn by the kit (build.block) from its look in looks/-1_-2.json; here a
 [(outline, height over its foot)], and the ornament on some fronts (DRESS) that a look has no word
 for. A second look is for a part that fronts another street."""
 
+import itertools
 import json
 import math
 from pathlib import Path
@@ -213,6 +214,17 @@ def pediment(w, s, half, z, rise, out=0.2):
         )
 
 
+def round_head(w, s, half, z, rise, out):
+    """A low arched field over a door, `half` metres to each side of `s`, with its top."""
+    line = [
+        (s + half * math.cos(t), z + rise * math.sin(t))
+        for t in (math.pi * k / 10 for k in range(11))
+    ]
+    w.m.poly([w.at(*p, out - 0.05) for p in line], w.mats["stone"])
+    for p, q in itertools.pairwise(line):
+        w.m.poly([w.at(*p, 0), w.at(*q, 0), w.at(*q, out), w.at(*p, out)], w.mats["stone"])
+
+
 def segment(w, a, b, foot, top, out=0.03):
     """The wall over a flat arch from a to b, in front of a square shop window, and its ring."""
     c, r, rise = (a + b) / 2, (b - a) / 2, top - foot
@@ -395,8 +407,10 @@ def diaper_front(w, z):  # 1238417723
             s = n / 2 + (i - 1.5) * 0.3
             disc(w, s, z + 4.85 + j * 0.44, 0.14, 0.2, 0.012, "dark", 4)
             disc(w, s, z + 4.85 + j * 0.44, 0.07, 0.11, 0.018, "buff", 4)
-    s = n * 0.88  # over the door to the flats
-    pediment(w, s, 0.95, z + 2.85, 0.42, 0.35)
+    pediment(w, n * 0.24, 0.95, z + 3.2, 0.36, 0.3)  # pointed over the shop's door
+    s = n * 0.88  # a round one over the door to the flats
+    w.slab(s - 0.95, s + 0.95, z + 2.85, z + 2.97, 0.35, "stone")
+    round_head(w, s, 0.95, z + 2.97, 0.5, 0.3)
     for d in (-0.75, 0.75):
         w.slab(s + d - 0.09, s + d + 0.09, z + 2.4, z + 2.85, 0.26, "stone")
 
