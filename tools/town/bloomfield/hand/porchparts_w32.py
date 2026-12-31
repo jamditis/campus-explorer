@@ -1,7 +1,7 @@
 """Houses that the kit builds from their looks (looks/-3_-2.json), each with the one thing that a
 look cannot say: closed blue panels on the upper porch only, a wide flight of steps, brick piers up
 to the roof, one brick pier among white posts, white lattice under a porch, one arch over the window
-in a gable, pointed dormers, a ramp, flower boxes, a small gable on a porch, roofs of several
+in a gable, pointed dormers, a ramp, a small gable on a porch, roofs of several
 colours. Seen in the street, 2017 to 2026, and from above in Google Earth, by eye, December 2026.
 UNVERIFIED: all sizes."""
 
@@ -17,7 +17,7 @@ from shapely.geometry import Point, Polygon
 
 PANELS, WIDE, PIERS, CORNER = "s-378_-286", "s-463_-187", "s-463_-267", "s-375_-252"
 LATTICE, ARCH, POINTED = "s-363_-161", "s-418_-234", "s-462_-173"
-RAMP, BOXES = "s-424_-309", "s-419_-262"
+RAMP = "s-424_-309"
 GABLET = "s-366_-209"
 ONE_WAY = ("s-376_-271", GABLET)  # no steps at the piece of the porch round the corner
 LATTICES = (LATTICE, "s-414_-221", "s-408_-183", "s-365_-193", "s-381_-300")
@@ -25,7 +25,7 @@ TONES = {  # roofs of one outline in several colours: (kind, eaves of the part):
     "s-439_-160": {("ridge_x", 2.5): "#7d5f55", ("ridge_x", 2.6): "#a9adae"},
     "s-419_-248": {("hip", 3.7): "#e6e2d6"},
 }
-IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, BOXES, GABLET, *LATTICES, *TONES, *ONE_WAY)
+IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, GABLET, *LATTICES, *TONES, *ONE_WAY)
 SURE = (PANELS, PIERS)  # what is made here the notes say in full, but for its size
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
@@ -308,19 +308,6 @@ def bar(h, w, a, b, o, mat):
             h.m.poly(ring[::turn], mat)
 
 
-def boxes(h):
-    """An orange-red flower box under each of the two sashes left of the porch."""
-    red = looks.paint("#c24a2e", "wood")
-    for at, kind, more in sides.row_of(h.look, "front", 1):
-        if kind == "door":
-            continue
-        w, s, _ = wall_at(h, "front", at, 1)
-        wide, _, sill, _ = sides.size(kind, more)
-        w.mats = w.mats | {"box": red}
-        z = h.low + h.base + sill - 0.12
-        w.slab(s - wide / 2 - 0.1, s + wide / 2 + 0.1, z - 0.26, z, 0.26, "box")
-
-
 def gablet(h, half=1.35, rise=0.85):
     """A small gable on the roof of the porch, over the way in."""
     p, s, t = porch_of(h)[0], h.head, h.groups[0][0]
@@ -338,7 +325,7 @@ def gablet(h, half=1.35, rise=0.85):
         h.face(fore.outward(ring, side), "roof")
 
 
-MADE = {PANELS: panels, PIERS: piers, CORNER: corner, ARCH: over_triple, RAMP: ramp, BOXES: boxes,
+MADE = {PANELS: panels, PIERS: piers, CORNER: corner, ARCH: over_triple, RAMP: ramp,
         GABLET: gablet} | dict.fromkeys(LATTICES, lattice)  # fmt: skip
 
 
