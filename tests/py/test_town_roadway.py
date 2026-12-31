@@ -14,7 +14,9 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN.parent), str(TOWN)]
     import build
     import own
+    import paving
     import props
+    from shapely import set_precision
     from shapely.geometry import LineString, Point
 
 
@@ -28,7 +30,9 @@ class Bloomfield(unittest.TestCase):
         ground = ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")
         d = own.redraw(plan, {k: plan.shape(k) for k in ground})  # the curbs as they are drawn
         ox, oy = json.loads((TOWN / "place.json").read_text())["origin"]
-        cls.road = d["road"] | d["white"] | d["yellow"]
+        # its corners are arcs, as paving.mend draws them: first off the survey's millimetre net
+        d = {k: paving.whole(set_precision(d[k], 0)) for k in ("road", "white", "yellow")}
+        cls.road, _ = paving.smooth(d["road"] | d["white"] | d["yellow"])
         props.prepare(cls.road)
         cls.rows = []
         for f in sorted((ROOT / "models" / "bloomfield").glob("*.glb")):
