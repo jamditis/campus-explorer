@@ -11,6 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "town"
+sys.path.insert(0, str(TOOL))  # what the kit's modules import from one another
 
 
 def load(name):

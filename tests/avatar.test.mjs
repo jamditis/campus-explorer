@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
-import { gait, reach, solidity, walkerOf } from '../viewer/avatar-math.js';
+import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
@@ -12,9 +12,9 @@ const file = name => new URL(`../${name.replace(/^\.\//, '')}`, import.meta.url)
 globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b = readFileSync(file(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
 
 /** `ground(x, z)`: its height there. */
-async function stand(ground = () => 0, who = 'hawk') {
+async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 };
-  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
@@ -61,9 +61,16 @@ test('it turns the way it goes, and rests within a second and a half of the stop
   w.seen.draws = w.seen.rays = 0; for (let i = 0; i < 60; i++) w.avatar.step(1 / 60, { at: w.at, yaw: -Math.PI / 2, grounded: true }); assert.deepEqual(w.seen, { draws: 0, rays: 0 });
 });
 
-test('the camera comes in at once and goes out gently, and a body it comes close to thins out', () => {
-  assert.equal(reach(1, 0.3, 1 / 60), 0.3); const out = reach(0.3, 1, 1 / 60); assert.ok(out > 0.3 && out < 0.4); let r = 0.3; for (let i = 0; i < 180; i++) r = reach(r, 1, 1 / 60); assert.equal(r, 1);
-  let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = reach(near, 1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.34 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
+test('the camera comes in fast but never at a stroke, goes out gently, and a body it comes close to thins out', () => {
+  for (const hz of [30, 60, 144]) {
+    const reach = createReach(), all = [1]; assert.equal(reach(1, 0), 1); let i = 0; while (all.at(-1) > 0.3 && i++ < hz) all.push(reach(0.3, 1 / hz)); assert.ok(i / hz < 0.3, `${hz} Hz: in after ${i} frames`); reach(0.3, 1 / hz); // a post comes between
+    for (let n = 0; n < 2 * hz; n++) all.push(reach(1, 1 / hz)); assert.equal(all.at(-1), 1); assert.ok(all.every((v, n) => v >= 0.3 && v <= 1));
+    const pace = all.slice(1).map((v, n) => (v - all[n]) * hz), jolt = pace.slice(1).map((v, n) => Math.abs(v - pace[n]) / 80 * hz); assert.ok(jolt.filter(v => v > 1.01).length <= 2, `${hz} Hz`); // but where it arrives
+    assert.equal(reach(0.4, 0), 0.4); // set down: there at once
+  }
+  for (let n = 1; n < 20; n++) { const off = createReach(); for (let i = 0; i < n; i++) off(0.1, 1 / 60); for (let i = 0; i < 60; i++) assert.ok(off(1, 1 / 60) >= 0.1, `let go after ${n} frames`); } // never through the head
+  const by = createReach(); let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = by(1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.36 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
+  const back = createReach(); back(1, 0); for (let i = 0, wall = 1; i < 60; i++) { wall -= 0.01; assert.ok(back(wall, 1 / 60) - wall < 0.02); } // a wall that comes nearer behind: with it
   assert.equal(solidity(3), 1); assert.equal(solidity(0.4), 0); assert.ok(solidity(0.8) > 0 && solidity(0.8) < 1);
 });
 
@@ -100,4 +107,15 @@ test('Screech wobbles after a run, stays where the walker is, rests, and fidgets
   document.hidden = true; t.mock.timers.tick(60000); document.hidden = false; assert.equal(w.seen.draws, 0);
   calm = true; w.go(1 / 60, 0, -7); for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(rest().n < 75); w.seen.draws = 0; t.mock.timers.tick(60000); assert.equal(w.seen.draws, 0); calm = false;
   await w.avatar.wear('hawk'); t.mock.timers.tick(60000); assert.equal(w.group.getObjectByName('eye'), undefined);
+});
+
+test('a wide body is drawn off a wall, in the middle of a narrow way, and rests there; the walker stays where it is', async () => {
+  // walls that face each other at x = -left and x = right, as world.pushOut finds them
+  const between = (left, right) => (a, b, r, out) => { let hit = false; if (right - (a.x + out.x) < r) { out.x = right - r - a.x; hit = true; } if (a.x + out.x + left < r) { out.x = r - left - a.x; hit = true; } return hit; };
+  const one = await stand(undefined, 'screech', between(9, 0.3)); assert.ok(Math.abs(one.group.position.x + 0.35) < 0.02, `${one.group.position.x}`); assert.equal(one.at.x, 0);
+  const door = await stand(undefined, 'screech', between(0.45, 0.45)); assert.ok(Math.abs(door.group.position.x) < 0.06, `${door.group.position.x}`);
+  const free = await stand(undefined, 'screech', between(2, 2)); assert.equal(free.group.position.x, 0);
+  let shut = true; const by = await stand(undefined, 'screech', (...a) => between(9, shut ? 0.3 : 9)(...a)), idle = () => { for (let i = 0; i < 120; i++) by.avatar.step(1 / 60, { at: by.at, yaw: 0, grounded: true }); return by.group.position.x; };
+  assert.ok(idle() < -0.3); shut = false; assert.equal(idle(), 0); shut = true; assert.ok(idle() < -0.3); by.seen.draws = 0; idle(); assert.equal(by.seen.draws, 0); // a door beside him while he stands
+  for (let i = 0; i < 60; i++) one.go(1 / 60, 0, -2); let n = 0; while (one.avatar.step(1 / 60, { at: one.at, yaw: 0, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
 });

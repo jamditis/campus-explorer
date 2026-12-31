@@ -90,6 +90,27 @@ export function goalsFor(g, place, { stepFree = false, any = false } = {}) {
   return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : [];
 }
 
+const BEFORE_M = 8; // metres before the door: the building is in view, not only its wall
+
+/**
+ * Where to stand on the way to a place's entrance, a few metres before it, looking at it: { x, z, face }. Of several
+ * `goals` (goalsFor) the one nearest `from`. Null without any.
+ */
+export function approach(g, goals, place, from) {
+  const at = o => (o.node !== undefined ? { x: g.x[o.node], z: g.z[o.node] } : { x: o.x, z: o.z });
+  const far = (p, q) => Math.hypot(p.x - q.x, p.z - q.z);
+  const goal = goals.map(o => ({ o, ...at(o) })).sort((a, b) => far(a, from) - far(b, from))[0];
+  if (!goal) return null;
+  if (goal.o.node === undefined) return { x: goal.x, z: goal.z, face: { x: place.x, z: place.z } }; // a path beside it: no door is known
+  const door = { x: goal.x, z: goal.z };
+  // back along the path that leads away from the building
+  const ways = g.adj[goal.o.node].map(i => g.edges[i]).map(e => at({ node: e.a === goal.o.node ? e.b : e.a })).filter(p => far(p, door) > 0.5);
+  const out = p => (far(p, place) - far(door, place)) / far(p, door), back = ways.sort((a, b) => out(b) - out(a))[0];
+  if (!back) return { ...door, face: { x: place.x, z: place.z } };
+  const t = Math.min(1, BEFORE_M / far(back, door));
+  return { x: door.x + (back.x - door.x) * t, z: door.z + (back.z - door.z) * t, face: door };
+}
+
 // a small binary heap of [priority, value]
 function heap() {
   const h = [];

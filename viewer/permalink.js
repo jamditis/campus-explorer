@@ -3,6 +3,7 @@
 
 const VERSION = 1;
 const MODES = ['orbit', 'fly', 'walk'];
+const PLACES = ['bloomfield']; // away.js ids; a link that names none is to the campus
 const WEATHER = ['clear', 'cloudy', 'overcast', 'rain', 'storm', 'snow', 'fog']; // weather-math.js NAMES
 const COORD_LIMIT = 20000;
 const COORD_PATTERN = /^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/;
@@ -60,13 +61,15 @@ function isTime(value) {
  * Encode a view as a URL hash body (no leading '#').
  * position and target are three.js viewer metres (x east, y up, -z grid north), rounded to 0.1 m.
  * time is local wall-clock 'YYYY-MM-DDTHH:MM' or null. Invalid or missing fields are left out.
- * @param {{mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null, summer?: boolean}} view
+ * @param {{place?: string|null, mode?: string, position?: number[], target?: number[], time?: string|null, labels?: boolean, weather?: string|null, summer?: boolean}} view
+ *   place: the other place the view is in (`p`); left out on the campus
  *   summer: the trees stand in summer green, not by the date (left out when they follow it)
  * @returns {string}
  */
 export function encodeView(view) {
   const v = view && typeof view === 'object' ? view : {};
   const parts = [`v=${VERSION}`];
+  if (PLACES.includes(v.place)) parts.push(`p=${v.place}`);
   if (MODES.includes(v.mode)) parts.push(`m=${v.mode}`);
   if (isVector(v.position)) parts.push(`c=${formatVector(v.position)}`);
   if (isVector(v.target)) parts.push(`t=${formatVector(v.target)}`);
@@ -83,7 +86,7 @@ export function encodeView(view) {
  * time null and an absent 'l' means labels false, matching what encodeView leaves out.
  * Coordinates are three.js viewer metres, each within +-20000.
  * @param {string} hash
- * @returns {{mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean, summer?: boolean} | null}
+ * @returns {{place?: string, mode?: string, position?: number[], target?: number[], time?: string|null, labels: boolean, summer?: boolean} | null}
  *   null when no field was usable.
  */
 export function decodeView(hash) {
@@ -108,6 +111,8 @@ export function decodeView(hash) {
     labels: false,
   };
 
+  const place = get('p');
+  if (PLACES.includes(place)) { view.place = place; usable++; }
   const mode = get('m');
   if (mode !== null && MODES.includes(mode)) { view.mode = mode; usable++; }
   const c = get('c');

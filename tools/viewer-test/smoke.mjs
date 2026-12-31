@@ -114,7 +114,7 @@ try {
     assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.2, 'day mix in May');
     assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.1, 'and it is heard');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    await comes(page, 60, 'no insects at night', () => window.__campus.app.sound.readout().gains.insects > 0.25); // the night's loops load when night comes
+    await comes(page, 60, 'no insects and crickets at night', () => { const { insects, crickets } = window.__campus.app.sound.readout().gains; return insects > 0.25 && crickets > 0.05; }); // the night's loops load when night comes, each by itself
     const late = await app(() => window.__campus.app.sound.readout().gains);
     assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.target.traffic < day.target.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -346,6 +346,52 @@ try {
     await page.fill('#search', 'kasser');
     await page.click('#search-results li');
     await page.waitForFunction(() => { const t = window.__campus.controls.target; return Math.hypot(t.x + 216, t.z - 30) < 15; });
+  });
+  await step('Bloomfield: a link opens the view that made it, a reload and Back too; the search answers; no walk to a place begins on a roof', async () => {
+    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing });
+    try {
+      const p = own.page, at = place => p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? null) === w && document.getElementById('load').hidden; }, place);
+      const view = () => p.evaluate(() => { const { app: { state, away }, camera, controls } = window.__campus; return { away, mode: state.mode, at: [...camera.position.toArray(), ...controls.target.toArray()].map(v => Math.round(v * 10) / 10) }; });
+      const LINKED = { away: 'bloomfield', mode: 'orbit', at: [-34.7, 90.4, 6988.3, -60.5, 48.4, 7038] };
+      await at('bloomfield'); assert.deepEqual(await view(), LINKED);
+      await p.evaluate(() => { document.activeElement?.blur?.(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); });
+      await p.keyboard.press('k'); await p.waitForFunction(() => document.getElementById('toast').textContent === 'Link copied'); assert.match(await p.evaluate(() => window.__copied), /p=bloomfield&m=orbit&c=-34\.7,90\.4,6988\.3/);
+      await p.reload(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after a reload');
+      // K at once: the page writes its address before the `hashchange` event has come, and must leave the new link there
+      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', bubbles: true })); }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
+      await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
+      await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
+      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
+      const high = await p.evaluate(async () => {
+        const { app: a } = window.__campus, out = [];
+        for (const q of a.places) {
+          await a.goToPlace(q, { duration: 0 }); await a.setMode('walk'); const { x, y, z } = a.player.position;
+          if (!a.player.placed || y - q.floor > 2.5 || Math.hypot(x - q.x, z - q.z) > q.r + 60) out.push(`${q.name}: ${[x, y, z].map(Math.round)}, its floor at ${q.floor}`);
+        }
+        return out;
+      });
+      assert.deepEqual(high, [], 'a walk begins on a roof or far off');
+      await p.click('#campus-montclair'); await at(null); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
+      const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
+      await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
+      await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
+      assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
+      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
+      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
+        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
+        const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
+        for (const ask of asks) {
+          const [{ place, map }] = a.finder.find(ask).results; await a.goToFound(place, { map, walk: true });
+          const p = a.player.position, to = new THREE.Vector3(place.x - p.x, 0, place.z - p.z), far = to.length(), wall = a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), to.normalize(), far)?.distance ?? far;
+          a.camera.getWorldDirection(look).setY(0).normalize();
+          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || look.dot(to) < 0.9) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
+        }
+        return asks.length > 90 ? out : ['too few addresses'];
+      });
+      assert.deepEqual(lost, [], 'an address leads to a spot that is not before its house');
+      assert.deepEqual(own.problems, []);
+    } finally { await own.browser.close(); }
   });
   await step('nothing is drawn while the view is still', async () => {
     // the sway is off (lighten), so only stray draws are left. In software the GPU process can still work through frames

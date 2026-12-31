@@ -78,7 +78,7 @@ export async function createTrains(app, params) {
   // the film (cinema.js) runs a train of its own: a second of the ordinary weekday it starts from, or `held` stands at.
   // The panel's row keeps the real clock
   let filmAt = null;
-  function film(second, { held = false } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held }; sleepUntil = 0; }
+  function film(second, { held = false, plan: day = plan } = {}) { filmAt = second === null ? null : { second, asked: performance.now(), held, plan: day }; sleepUntil = 0; }
   const filmSecond = now => filmAt.second + (filmAt.held ? 0 : Math.max(0, now - filmAt.asked) / 1000);
 
   // ---- the meshes ----
@@ -246,7 +246,7 @@ export async function createTrains(app, params) {
     // the film moves the camera in every frame, and a train that moves in only some of them trembles
     if (!filmAt && !paceDue(now - last, FPS[app.batteryLow ? 'low' : lite ? 'lite' : 'full'])) return;
     last = now;
-    const days = filmAt ? [{ plan, t: filmSecond(now) }]
+    const days = filmAt ? [{ plan: filmAt.plan, t: filmSecond(now) }]
       : serviceDays(clock()).map(({ date, t }) => { const d = dayPlan(date); settle(d.plan, t, d.lead, (now - settledAt) / 1000); return { ...d, t }; });
     settledAt = now;
     const before = list.length;
@@ -317,7 +317,7 @@ export async function createTrains(app, params) {
     timetable: date => timetableOf(service, date),
     /** Set the test clock ('2026-12-22T17:07', or null for the real one), for tests and pictures. */
     setClock,
-    /** The film's trains: those of `second` (after midnight, an ordinary weekday) and on, or held there; null gives the clock back. */
+    /** The film's trains: those of `second` (after midnight, an ordinary weekday) and on, or held there, of the campus's line or of a `plan`; null gives the clock back. */
     film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },

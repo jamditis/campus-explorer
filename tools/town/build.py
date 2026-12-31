@@ -9,6 +9,7 @@ when each was built. What they do not hold gets a usual look for its year, heigh
 (UNVERIFIED). Needs shapely; tools/web-export/town_pack.mjs makes the file small.
 """
 
+import collections
 import copy
 import importlib
 import json
@@ -156,7 +157,10 @@ def areas(g):
                         if q.geom_type == "Polygon"])  # fmt: skip
 
 
-def surfaces(p, hand=()):
+CIVIC = ("college", "school", "government", "library")  # their courts are no drives
+
+
+def surfaces(p, hand=(), gates=()):
     """{kind: area} of the ground: the survey with what the place draws by hand in its stead, and in
     a place with a streetscape the faults mended (paving.py)."""
     d = {k: p.shape(k) for k in ("white", "yellow", "road", "lawn", "pave", "stall", "lot", "yard")}
@@ -172,7 +176,9 @@ def surfaces(p, hand=()):
         green = green | p.own.green()
     d["lawn"] = d["lawn"].union(green.difference(d["road"] | d["pave"] | d["lot"]))
     if hasattr(p.own, "streetscape"):
-        for line in paving.mend(p, d):
+        walls = [footprint(b) for b in p.d["buildings"]]
+        civic = [w for w, b in zip(walls, p.d["buildings"], strict=True) if b.get("use") in CIVIC]
+        for line in paving.mend(p, d, walls, gates, civic):
             print(line)
         if p.window.area > 1e6:
             for name, at in paving.faults(d, p.d["white"]).items():
@@ -188,6 +194,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
     p.laid = {k: d[k].difference(street) for k in ("pave", "lawn")} | {"road": street}  # for props
+    p.laid["yard"], p.laid["lot"] = (d[k].difference(street) for k in ("yard", "lot"))
     if walks is not None:
         # to the millimetre: edges that nearly lie on each other break the exact overlay
         taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
@@ -423,15 +430,19 @@ def spare(p):
     return trial
 
 
-def front_walks(p, table, hand, d):
-    """The walks to the doors of all houses (frontwalks.py), and why a door has none. The houses are
-    built once into a mesh that nobody keeps: the ground is laid before them, their doors are known
-    after."""
+def rehearse(p, table, hand):
+    """(plan, mesh) with all houses built, which nobody keeps: the ground is laid before them, their
+    doors are known after."""
     trial, m = spare(p), mesh_math.Mesh()
     buildings(m, trial, table, p.shape("road"), LineString(p.own.ROUTE))
     for q in hand:
         q.build(m, trial)
     enter(trial, m.houses)
+    return trial, m
+
+
+def front_walks(p, trial, d):
+    """The walks to the doors of all houses (frontwalks.py), and why a door has none."""
     paved = [d[k] for k in ("pave", "yard", "lot")]
     outlines = {b["id"]: footprint(b) for b in p.d["buildings"]}
     shut = {b["id"] for b in p.d["buildings"] if b.get("use") in ("garage", "shed")}
@@ -741,12 +752,14 @@ def main(folder, out, window=None):
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
-    d = surfaces(p, hand)
-    each, laid = front_walks(p, table, hand, d)[0], {}
-    for key, w in each:
+    trial, once = rehearse(p, table, hand)
+    d = surfaces(p, hand, once.gates)
+    (rows, why), laid = front_walks(p, trial, d), {}
+    for key, w in rows:
         if "walk" in (table.get(key) or {}):
             laid.setdefault(tuple(table[key]["walk"]), []).append(w)
-    walks = unary_union([w for _, w in each])
+    walks = unary_union([w for _, w in rows])
+    print(f"walks to house doors: {len(rows)};", dict(collections.Counter(why.values())))
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
     laid = {k: unary_union(v) for k, v in laid.items()}
     ground(m, p, d, holes, ends, walks, where["square"], laid)

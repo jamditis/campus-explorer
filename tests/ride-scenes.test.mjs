@@ -3,7 +3,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
+import { ALONG, HOME, SCENES, sceneRun, sceneAt, scenePose } from '../viewer/ride-scenes.js';
+import { planTown } from '../viewer/town-trains.js';
 import { STOPS } from '../viewer/ride-math.js';
 import { parseTracks, planDay, trainsOn, consist, carPose, pointAt } from '../viewer/trains-math.js';
 
@@ -58,4 +59,19 @@ test('the camera of a scene is never in the train, looks at it, and moves gently
       }
     }
   });
+});
+
+test('the shots that go with the train have it in front of them all the way, on the campus and in Bloomfield, and move without a jerk', () => {
+  const town = parseTracks(read('bloomfield')), day = planTown(read('bloomfield-trains').timetables[0], town);
+  for (const [name, shots, routes, trains] of [['campus', ALONG.campus, tracks.routes, plan], ['town', [...HOME, ...ALONG.town], town.routes, day]]) for (const [i, s] of shots.entries()) {
+    let last = null;
+    for (let t = 0; t <= s.seconds; t += 0.1) {
+      const on = trainsOn(trains, sceneAt(trains, s) + t), what = `${name} ${i} at ${t.toFixed(1)} s`; assert.equal(on.length, 1, `${what}: ${on.length} trains`);
+      const { s: at } = on[0], route = routes[s.route], { position: p, target: q } = scenePose(s, t, m => pointAt(route, at + m, []));
+      const near = cars.map(c => carPose(route, at, c, {})).map(c => Math.hypot(p[0] - c.x, p[1] - c.y, p[2] - c.z)); assert.ok(Math.min(...near) > 7 && Math.min(...near) < 90, `${what}: ${Math.min(...near).toFixed(0)} m to the train`);
+      const way = q.map((v, k) => v - p[k]), d = Math.hypot(...way), u = way.map(v => v / d);
+      if (last) assert.ok(Math.acos(Math.min(1, u[0] * last[0] + u[1] * last[1] + u[2] * last[2])) * 180 / Math.PI < 1.6, `${what}: it whips round`);
+      last = u;
+    }
+  }
 });

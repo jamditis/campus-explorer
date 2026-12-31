@@ -8,6 +8,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { LEVELS, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
 import { compileReady } from './compile.js';
+import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 
 const STEP = 3; // metres the eye goes before the levels are picked again
@@ -24,9 +25,8 @@ export function createProps(app) {
   /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
   function load() {
     return asked ??= (async () => {
-      const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetch(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
-      if (!got.ok) throw new Error(`${meta.file}: ${got.status}`);
-      const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './');
+      const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
+      const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './');
       scene.updateMatrixWorld(true); app.look.decorate(scene); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       scene.traverse(o => {
         if (!o.isMesh) return;
