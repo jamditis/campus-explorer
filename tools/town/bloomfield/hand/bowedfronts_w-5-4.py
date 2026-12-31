@@ -11,7 +11,6 @@ UNVERIFIED: all sizes and curves, how high the stairs climb, how wide the cottag
 the skylight lies, and which edge of the porch is the green one."""
 
 import math
-from functools import partial
 from pathlib import Path
 
 import houses
@@ -110,14 +109,9 @@ class House(houses.House):
         self.mats, p.low = old, low
 
     def dormer(self, d, spec=None):
-        if self.row["id"] != ARCHED or d[4] != self.head:
-            super().dormer(d, spec)
-            return
-        kept, sides.flat_window = sides.flat_window, partial(sides.flat_window, kind="arch")
-        try:
-            super().dormer(d, spec)
-        finally:
-            sides.flat_window = kept
+        if self.row["id"] == ARCHED and d[4] == self.head:
+            spec = (spec or {}) | {"kind": "arch"}
+        super().dormer(d, spec)
 
 
 def front(h, at, floor=1):

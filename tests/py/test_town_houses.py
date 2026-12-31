@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches")
+NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches", "roofparts")
 
 
 def load():
@@ -171,7 +171,8 @@ class Houses(unittest.TestCase):
                 self.assertEqual(marked, {True: want, False: every - want})
 
     def test_a_chimney_may_have_a_colour_of_its_own(self):
-        m = built([GABLE], chimneys=[[4, 3, 10.8], [4, 9, 10.8, ["brick", "#d8c7a0"]]])
+        m = built([GABLE], chimneys=[[4, 3, 10.8], [4, 9, 10.8, ["brick", "#d8c7a0"]]],
+                  says={"pots": 0})  # fmt: skip
         tops = {(mat[2], round(q[1])) for (mat, *_), (pos, *_) in m.parts.items()
                 for q in pos if q[2] > 20}  # fmt: skip
         self.assertIn(("#808080", 3), tops)
