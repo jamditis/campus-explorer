@@ -138,6 +138,7 @@ class Houses(unittest.TestCase):
         self.assertGreater(count(more), count(plain))
 
     def test_a_bay_a_dormer_and_a_fence(self):
+        names = ("fence", "SW_foliage_hedge")
         m, mats = house({"bays": [{"side": "left", "at": 0.5, "floors": [1, 2]}]})
         self.assertTrue(points(m, mats["glass"], lambda p: p[0] < -0.3))
         for roof in ("gable", "shed"):
@@ -146,7 +147,7 @@ class Houses(unittest.TestCase):
             self.assertTrue(points(m, mats["glass"], lambda p: p[2] > 16.4 and p[0] > 5))
         for kind in ("picket", "iron", "chain", "hedge", "wall", "board"):
             m, _ = house({"fences": [{"kind": kind, "out": 4, "gate": 0.5}]})
-            got = [p for k, v in m.parts.items() if k[0][1].startswith("fence") for p in v[0]]
+            got = [p for k, v in m.parts.items() if k[0][1].startswith(names) for p in v[0]]
             self.assertTrue(got)
             self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
 
