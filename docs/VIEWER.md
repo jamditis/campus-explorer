@@ -36,11 +36,11 @@ heading, and some are a label or the first words of a paragraph in that file.
 - [export-steps.md](viewer/export-steps.md): "Far-field steps of the export"
 - [plants.md](viewer/plants.md): "Leaf light", "Tree sway", "Trees and shrubs"
 - [water-and-flags.md](viewer/water-and-flags.md): "Water", "Flags"
-- [light.md](viewer/light.md): "Daylight against the photographs", "Night sky", "Tower clocks"
+- [light.md](viewer/light.md): "Daylight against the photographs", "Night sky", "Tower clocks", "Light after dark"
 - [weather.md](viewer/weather.md): "The campus as it is now", "Weather"
 - [film.md](viewer/film.md): "Film"
 - [trains.md](viewer/trains.md): "Trains"
-- [bloomfield.md](viewer/bloomfield.md): "Bloomfield", with its small rooms and street kit
+- [bloomfield.md](viewer/bloomfield.md): "Bloomfield", "Small rooms", "Street kit"
 - [sound.md](viewer/sound.md): "Ambient sound", "The mix"
 - [walking.md](viewer/walking.md): "Moving to a place", "Walking character", "Follow me", "Finds"
 - [directions.md](viewer/directions.md): "Path network", "Walking directions", "Navigation HUD", "Directions to a room"
