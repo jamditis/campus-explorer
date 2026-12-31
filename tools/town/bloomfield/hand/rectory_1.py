@@ -62,8 +62,8 @@ def gable_stones(kit):
     """The same stones for the windows laid on a gable, which the kit draws without `casing`; the
     dormers (narrow walls) have none."""
 
-    def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
-        kit(w, s, z0, wide, tall, look, kind, panes)
+    def flat_window(w, s, z0, wide, tall, look, kind="sash", *rest, **more):
+        kit(w, s, z0, wide, tall, look, kind, *rest, **more)
         if w.len > 5:
             a, b = s - wide / 2 - 0.1, s + wide / 2 + 0.1
             stones(lambda *_: None)(w, a, b, z0, z0 + tall, False, kind)
