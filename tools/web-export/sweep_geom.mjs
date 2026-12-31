@@ -325,3 +325,18 @@ export function shareUnderRoof(points, foot, top) {
   }
   return { share: n / (points.length || 1), name: Object.entries(names).sort((a, b) => b[1] - a[1])[0]?.[0] };
 }
+/** The plan segment [x0, y0, x1, y1, zmin, zmax] of a triangle that stands within about 6 degrees of upright; null for any other. */
+export function wallOf([a, b, c]) {
+  const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+  const det = ux * vy - uy * vx, l = Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, det);
+  if (l < 1e-6 || Math.abs(det) / l > 0.1) return null;
+  const long = ([p, q]) => Math.hypot(q[0] - p[0], q[1] - p[1]), [p, q] = [[a, b], [b, c], [c, a]].sort((s, t) => long(t) - long(s))[0];
+  return [p[0], p[1], q[0], q[1], Math.min(a[2], b[2], c[2]), Math.max(a[2], b[2], c[2])];
+}
+/** Whether a person at (x, y) on ground z can walk `far` metres off in at least 3 of 16 directions without a wall at breast height. */
+export function openSided(x, y, z, walls, far = 12) {
+  const near = walls.filter(w => w[4] < z + 1.2 && w[5] > z + 1.2 && segDist(x, y, w) < far);
+  let open = 0;
+  for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8 + 0.01; if (!near.some(w => crosses(x, y, x + far * Math.cos(a), y + far * Math.sin(a), w))) open++; }
+  return open >= 3;
+}
