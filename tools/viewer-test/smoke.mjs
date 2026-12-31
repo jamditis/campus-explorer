@@ -359,7 +359,7 @@ try {
       await p.reload(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after a reload');
       await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
       await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
-      await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Nothing in Bloomfield is called “fraklin hall”.*Franklin Street Residence Hall/);
+      await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
       await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
       const high = await p.evaluate(async () => {
         const { app: a } = window.__campus, out = [];
@@ -371,6 +371,24 @@ try {
       });
       assert.deepEqual(high, [], 'a walk begins on a roof or far off');
       await p.click('#campus-montclair'); await at(null); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
+      const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
+      await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
+      await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
+      assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
+      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
+      const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
+        const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
+        const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
+        for (const ask of asks) {
+          const [{ place, map }] = a.finder.find(ask).results; await a.goToFound(place, { map, walk: true });
+          const p = a.player.position, to = new THREE.Vector3(place.x - p.x, 0, place.z - p.z), far = to.length(), wall = a.world.raycast(new THREE.Vector3(p.x, p.y + 2.2, p.z), to.normalize(), far)?.distance ?? far;
+          a.camera.getWorldDirection(look).setY(0).normalize();
+          if (`${place.name}, ${place.where}` !== ask || !a.player.placed || p.y - a.world.groundsAt(p.x, p.z).at(-1) > 2.5 || wall > 25 || look.dot(to) < 0.9) out.push(`${ask}: ${[p.x, p.y, p.z, wall].map(Math.round)}`);
+        }
+        return asks.length > 90 ? out : ['too few addresses'];
+      });
+      assert.deepEqual(lost, [], 'an address leads to a spot that is not before its house');
       assert.deepEqual(own.problems, []);
     } finally { await own.browser.close(); }
   });

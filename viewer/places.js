@@ -121,7 +121,7 @@ const SMALL = new Set(['of', 'the', 'and', 'for', 'at', 'in', 'a', 'to']);
 const wordsOf = text => normalize(text).split(' ').filter(w => w && !SMALL.has(w));
 
 /** Letters to change, add, drop or swap to make `a` into `b`. */
-function edits(a, b) {
+export function edits(a, b) {
   let two = [], one = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const row = [i];

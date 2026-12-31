@@ -27,6 +27,8 @@ cd tools/edge && npx wrangler versions list && npx wrangler rollback VERSION_ID
 
 The next merge publishes `main` again, so revert the bad change as well.
 
+**Old runs:** runs on `main` wait for each other, and the publish is part of the run, so an older push cannot publish after a newer one. A manual rerun of an old run puts its old files live. Rerun only the newest run on `main`, and revert to bring back an old state.
+
 **To look at work before it goes live:** `CONFIG=preview.toml tools/edge/publish.sh _site`, by hand, puts a built site at `campus-explorer-preview.<account>.workers.dev`.
 
 ## The old address
