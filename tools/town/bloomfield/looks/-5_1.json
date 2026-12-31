@@ -1575,24 +1575,10 @@
     "from": 0.35,
     "to": 1.4,
     "high": 2.1
-   },
-   {
-    "kind": "hedge",
-    "side": "left",
-    "out": -2.9,
-    "from": 1.22,
-    "to": 1.75,
-    "high": 0.7
-   },
-   {
-    "kind": "hedge",
-    "side": "left",
-    "out": -5.4,
-    "from": 1.22,
-    "to": 1.75,
-    "high": 0.7
    }
-  ]
+  ],
+  "edge": "hedge",
+  "gutters": false
  },
  "s-663_212": {
   "front": "nw",

@@ -166,8 +166,10 @@ class Canted(Home):
             self.m.poly([w.at(*e, out) for e in ring], self.mats[mat])
         z, s, slope = self.low + p.low, w.len / 2, p.rise
         w.flat(0.25, w.len - 0.25, z + 0.1, z + 0.24, "trim", 0.025)
+        reach = s - 1.2 / slope  # the rail under the window, from slope to slope
+        w.flat(s - reach, s + reach, z + 1.06, z + 1.18, "trim", 0.025)
         for t in (-1.9, -1.0, 1.0, 1.9):  # the uprights of its timber pattern
-            top = z + slope * (s - abs(t)) - 0.35
+            top = z + slope * (s - abs(t)) - 0.02
             if s - abs(t) > 0.3 and top > z + 0.5:
                 w.flat(s + t - 0.06, s + t + 0.06, z + 0.24, top, "trim", 0.025)
         q, r = self.main.side("n")

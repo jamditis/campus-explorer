@@ -111,6 +111,9 @@ def porch(h, p, sawn):
     for k, (a, b) in enumerate(zip(spots, spots[1:], strict=False)):
         if k not in gates:
             rails(h, ((line, a[1] + 0.12), (line, b[1] - 0.12)), h.v, sawn)
+    if sawn:  # scroll brackets under the beam
+        fore.braces(h, lambda t: (line, y0 + t), [q[1] - y0 for q in spots], y1 - y0,
+                    lambda *q: p.z(*q) - 0.02, h.mats["trim"])  # fmt: skip
     for y in (y0 + 0.12, y1 - 0.12):  # its two ends, back to the wall
         rails(h, ((x0 + 0.05, y), (line - 0.12, y)), h.u, sawn)
 
