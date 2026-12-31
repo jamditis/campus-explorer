@@ -32,6 +32,13 @@ class Plants(unittest.TestCase):
         row = {"kind": "low", "at": 0.1, "to": 0.9, "n": 3, "out": 1}
         self.assertEqual([(1, -1), (5, -1), (9, -1)], self.at(row))
 
+    def test_the_low_eaves_of_a_gambrel_roof_are_walls_too(self):
+        import build
+
+        rows = [[0, 16, 2, 13, "gambrel_x", 3.4, 1.2], [8, 15, 13, 15, "ridge_y", 5.2, 0.6]]
+        foot = build.footprint({"at": (0, 0), "turn": (1, 0), "parts": rows})
+        self.assertGreater(foot.area, 130)
+
     def test_a_plant_stands_before_the_porch_and_not_in_it(self):
         porch = [{"kind": "enclosed", "at": 0.5, "wide": 4, "deep": 2.5}]
         row = {"kind": "ball", "at": 0.1, "to": 0.5, "n": 2, "out": 1}
