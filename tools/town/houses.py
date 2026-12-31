@@ -974,7 +974,8 @@ class House:
                     continue
                 sides.strip(w, z + z0, z + z1, row, self.look, detail,
                             self.base + (eaves - self.base) / n * k - z0)  # fmt: skip
-                if k + 1 >= self.look.get("timbers", {}).get("from", 99) and detail:
+                beams = self.look.get("timbers", {})
+                if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
             self.attic(w, name, t0, z, eaves, peak, s)

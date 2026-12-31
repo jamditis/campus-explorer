@@ -274,5 +274,16 @@ class Looks(unittest.TestCase):
         self.assertGreater(len(xs), 0)
 
 
+class Timbers(unittest.TestCase):
+    def test_only_the_named_sides_have_them(self):
+        def beams(**more):
+            look = {"timbers": {"from": 2, "color": "#4a372b", **more}}
+            m = built([[0, 8, 0, 12, "ridge_y", 6.0, 0.8]], says=look, storeys=2)
+            return {tuple(round(c) for c in n[:2]) for _, n in faces(m, "wood")}
+
+        self.assertEqual(len(beams()), 4)
+        self.assertEqual(len(beams(sides=["front"])), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
