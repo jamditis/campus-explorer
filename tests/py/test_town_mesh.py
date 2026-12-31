@@ -102,9 +102,16 @@ class Meshes(unittest.TestCase):
         with m.inferred(lambda mat: mat[0] == "glass"):
             m.poly(tri, MATS["glass"])
             m.poly(tri, ("metal", "rail_steel", "#000000"))
+        m.named("MOVE_known")
+        m.poly(tri, MATS["wall"])
+        with m.inferred():
+            m.named("MOVE_guess")
+            m.poly(tri, MATS["wall"])
+        m.named(None)
         with tempfile.TemporaryDirectory() as d:
             names = sorted(n["name"] for n in written(m, Path(d) / "x.glb")["nodes"])
-        self.assertEqual(names, ["TOWN_rail_steel_0_0", "TOWN_wall_brick_0_0",
+        self.assertEqual(names, ["MOVE_guess_UNVERIFIED", "MOVE_known",
+                                 "TOWN_rail_steel_0_0", "TOWN_wall_brick_0_0",
                                  "TOWN_wall_brick_UNVERIFIED_0_0",
                                  "TOWN_window_UNVERIFIED_0_0"])  # fmt: skip
 

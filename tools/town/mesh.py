@@ -307,7 +307,9 @@ def write_glb(mesh, path, scene_extras=None, about=""):
                                        "material": mat_i[mat]}]})  # fmt: skip
         label = f"{name}_near" if own == NEAR else name
         label = f"{label}_UNVERIFIED" if guess else label
-        said = own[0] if own and own != NEAR else f"{mesh.mark}_{label}_{i}_{j}"
+        said = f"{mesh.mark}_{label}_{i}_{j}"
+        if own and own != NEAR:
+            said = f"{own[0]}_UNVERIFIED" if guess else own[0]
         node = {"mesh": len(meshes) - 1, "name": said}
         if own and own[1] != "{}":
             node["extras"] = json.loads(own[1])

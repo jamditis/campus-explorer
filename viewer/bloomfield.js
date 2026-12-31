@@ -58,9 +58,9 @@ export function createBloomfield(app, { away }) {
   const bytes = (url, how) => fetchBytes(url, how).catch(() => fetchBytes(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
   /** The town's own data, once: where its squares lie, and its trains. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null;
-  /** The rooms behind its doors. Without the list the doors stay shut, and the next visit asks for it again. */
-  const small = async how => { try { rooms ??= createSmallRooms(app, 'bloomfield', await json('smallrooms', how)); } catch (e) { if (!how.signal.aborted) console.warn(e); } };
+  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
+  /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
+  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
     meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
@@ -75,7 +75,7 @@ export function createBloomfield(app, { away }) {
     let last = Promise.resolve();
     const alone = job => (last = last.then(async () => { await pause(); stop.signal.throwIfAborted(); return job(); }));
     load.ready = (async () => {
-      const data = know(how), list = small(how); data.catch(() => {}); await campusReady(app); await data; await list; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
+      const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       load.spawn = arrive ? meta.platform : meta.spawn;
       const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.rest = rest;
