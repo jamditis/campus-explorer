@@ -160,7 +160,9 @@ def areas(g):
                         if q.geom_type == "Polygon"])  # fmt: skip
 
 
-CIVIC = ("college", "school", "government", "library")  # their courts are no drives
+# whose courts are no drives, by their use
+CIVIC = ("college", "school", "government", "library", "church", "retail", "commercial",
+         "fire_station")  # fmt: skip
 
 
 def surfaces(p, hand=(), gates=()):

@@ -149,6 +149,13 @@ class Bloomfield(unittest.TestCase):
             self.assertEqual(at, [], name)
         self.assertLess(len(left["steps in the edge of a drive"]), 80)
 
+    def test_no_lawn_lies_on_the_forecourt_of_a_filling_station(self):
+        p = build.Plan(json.loads((TOWN / "bloomfield" / "plan.json").read_text()), own)
+        p.window = box(465, 105, 535, 170)
+        court = own.forecourts().intersection(p.window)
+        self.assertGreater(court.area, 500)
+        self.assertLess(build.surfaces(p)["lawn"].intersection(court).area, 1)
+
     def test_the_drive_of_the_flats_is_split_by_a_low_divider(self):
         import drives
 

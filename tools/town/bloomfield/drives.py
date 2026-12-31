@@ -49,7 +49,8 @@ PATHS = [  # Park Avenue: at the west corner of each of the three flats, a thin 
 # the ground round the pumps of the filling stations, as the aerial has it: no lawn there
 FORECOURTS = [
     [(-169, -151.5), (-151.5, -141.5), (-136, -170), (-161.5, -184)],  # Bloomfield Avenue 630
-    [(484, 150), (492, 150), (492, 157), (484, 157)],  # Beach Street
+    [(482.5, 165), (479.5, 131), (490, 127), (499, 122), (511, 113), (515, 117), (497, 138.5),
+     (503, 145), (492, 157)],  # Beach Street: paved from the walk to the shop and the bank
     [(-261.5, 121), (-238, 122), (-232, 108), (-233, 99), (-247, 94)],  # Bloomfield Avenue 717
 ]
 # the paving between a drive and the roadway

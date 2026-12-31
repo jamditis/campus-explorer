@@ -530,12 +530,14 @@ def mend(p, d, walls=(), gates=(), civic=()):
     # a filling station is paved from wall to walk
     court = getattr(p, "own", None) and getattr(p.own, "forecourts", None)
     if court:
-        court = court().intersection(d["lawn"])
-        d["yard"], d["lawn"] = whole(d["yard"] | court), whole(d["lawn"].difference(court))
-        say.append(f"lawn on the forecourts of filling stations: {court.area:.0f} m2")
+        court = court()
+        green = court.intersection(d["lawn"])
+        d["yard"], d["lawn"] = whole(d["yard"] | green), whole(d["lawn"].difference(green))
+        say.append(f"lawn on the forecourts of filling stations: {green.area:.0f} m2")
     # the drives: straight edges, a way out, no scraps
     drawn = getattr(getattr(p, "own", None), "drawn", None)
-    courts = unary_union([w.buffer(4) for w in civic] + ([drawn()] if drawn else []))
+    courts = [w.buffer(4) for w in civic] + ([drawn()] if drawn else [])
+    courts = unary_union([*courts, *([court] if court else [])])
     kept = {k: d[k].intersection(courts) for k in ("yard", "lawn")}
     n = len(jags(d["yard"], d["lawn"]))
     for _ in range(2):
