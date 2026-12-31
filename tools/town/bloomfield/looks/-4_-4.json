@@ -1058,7 +1058,13 @@
   ],
   "unverified": [
    "windows.left"
-  ]
+  ],
+  "drive": {
+   "side": "left",
+   "wide": 2.9,
+   "out": 0.4,
+   "to": 1.0
+  }
  },
  "s-549_-553": {
   "front": "w",
@@ -3240,7 +3246,8 @@
     "out": 0.9,
     "high": 0.8
    }
-  ]
+  ],
+  "drive": ""
  },
  "s-618_-558": {
   "front": "nw",
