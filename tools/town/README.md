@@ -33,6 +33,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `houses.py` | A house as faces: siding, windows, doors, porches, eaves, chimneys |
 | `cover.py` | Lawn, drives and yards from the aerial and the scan's brightness; a tree weakens the scan's light, so under it the strongest returns count (needs the evidence folder) |
 | `verges.py` | The strip of lawn between a street's curb and its sidewalk, and the walk where the scan shows it (needs the evidence folder) |
+| `strips.py` | Private drives as strips with parallel edges, square to a wall or a walk near them, in place of the survey's patches; a drive from each garage door that has none to the street. The courts of the college and of civic buildings stay as they are. Where such a drive lies is a guess (UNVERIFIED) unless `drives.py` of the place draws it from the aerial |
 | `paving.py` | The faults of the ground as classes: `faults` lists them for a whole town (crossings in each other, corners that are no arc, steps in the edges of drives, slits and blots of lawn, drives and walks that end before they arrive, loose paint), `mend` takes them out before the ground is drawn. A build of a whole place prints what is left |
 | `dips.py` | Where the curb goes down: before drives and at crossings; the plates and covers on the drawn ground; the joints of the walks |
 | `treebeds.py` | Trees that the survey has in the paving: to the lawn beside it, or into a bed of soil at the curb with 1.2 m left to walk |

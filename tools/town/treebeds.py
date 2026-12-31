@@ -11,17 +11,18 @@ SOIL = ("mulch", "tree_soil", "#5a4a3b")
 STONE = 0.15  # of the kerb
 BED, SLIM = 1.2, 0.8  # metres: a bed's side, and its depth where the walk is narrow
 FREE = 1.2  # what is left to walk on
+DRIVE = 6.0  # how far a tree is moved out of a drive or a yard
 LAWN, KERB = 2.5, 4.5  # how far a tree is moved to the lawn, and how far from the kerb it may be
 ASIDE = (0, 1.5, -1.5, 3, -3, 4.5, -4.5)  # along the kerb, past a drive or a crossing
 
 
-def onto(lawn, spot, ways):
+def onto(lawn, spot, ways, most=LAWN):
     """The nearest place on a lawn, 0.45 m from its edge, or None."""
     if lawn.is_empty:
         return None
     q = nearest_points(lawn, spot)[0]
     d = q.distance(spot)
-    if not 0 < d < LAWN:
+    if not 0 < d < most:
         return None
     u = ((q.x - spot.x) / d, (q.y - spot.y) / d)
     at = Point(q.x + u[0] * 0.45, q.y + u[1] * 0.45)
@@ -59,13 +60,21 @@ def place(spot, pave, road, dip, taken):
 def plant(m, p, built):
     """Moves the trees of the plan and draws their beds. Returns what it did, in numbers."""
     pave, lawn, road = (p.laid[k] for k in ("pave", "lawn", "road"))
+    drives = p.laid.get("yard", Point()) | p.laid.get("lot", Point())
+    prepare(drives)
     for g in (pave, lawn, road, built):
         prepare(g)
     count = {"in all": 0, "to the lawn": 0, "to a bed at the kerb": 0, "a bed where it stands": 0}
-    count |= {"taken out": 0}
+    count |= {"taken out": 0, "out of a drive to the lawn": 0, "taken out of a drive": 0}
     rows, taken = [], [t[:2] for t in p.d["trees"] if not pave.contains(Point(t[:2]))]
     for t in p.d["trees"]:
         spot = Point(t[:2])
+        if drives.contains(spot):
+            green = onto(lawn, spot, road, DRIVE)
+            if green:
+                rows.append([green.x, green.y, *t[2:]])
+            count["out of a drive to the lawn" if green else "taken out of a drive"] += 1
+            continue
         if not pave.contains(spot):
             rows.append(t)
             continue

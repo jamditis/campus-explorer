@@ -233,7 +233,8 @@ class Streets:
         self.x, self.p, self.look = props, props.p, look
         self.curbs = curbs(props.road, streets["streets"])
         self.map = streets
-        yards = [self.p.shape(k) for k in ("yard", "lot")]
+        laid = getattr(self.p, "laid", {})  # as drawn, which is not as surveyed
+        yards = [laid.get(k) or self.p.shape(k) for k in ("yard", "lot")]
         self.drives = unary_union(yards)
         prepare(self.drives)
         self.corners = [Point(c) for c in streets["crossing"]]
@@ -953,24 +954,34 @@ def yard(x, key, a, b, *doors):
 
 
 def driveways(x, p, full=0.4):
-    """A car in a house's own drive: a yard about as wide as one."""
-    n = 0
-    for ring in p.d["yard"]:
-        g = Polygon(ring[0], ring[1:]).buffer(0)
-        if not 16 < g.area < 160:
+    """A car in a house's own drive, along its longest edge, nose to the garage."""
+    n, laid = 0, getattr(p, "laid", {}).get("yard")
+    rows = [Polygon(r[0], r[1:]).buffer(0) for r in p.d["yard"]] if laid is None else [laid]
+    for g in (q for r in rows for q in getattr(r, "geoms", [r]) if q.geom_type == "Polygon"):
+        if not 16 < g.area < 260 or dice("drive", *(round(v) for v in g.bounds)) > full:
             continue
-        r = list(g.minimum_rotated_rectangle.exterior.coords)
-        e = sorted(((math.dist(r[i], r[i + 1]), i) for i in (0, 1)), reverse=True)
-        (long, i), (wide, _) = e
-        if not (long > 6.5 and 2.3 < wide < 5.5) or dice("drive", *r[0]) > full:
-            continue
-        turn = math.atan2(r[i + 1][1] - r[i][1], r[i + 1][0] - r[i][0])
-        c = g.representative_point()
-        if g.buffer(0.35).contains(Point(c.x, c.y).buffer(0.9)):
-            near = nearest_points(x.road, c)[0]
-            if math.cos(turn) * (near.x - c.x) + math.sin(turn) * (near.y - c.y) > 0:
+        ring = list(g.exterior.coords)
+        sides = sorted(zip(ring, ring[1:], strict=False), key=lambda s: -math.dist(*s))[:3]
+        for a, b in sides:
+            long = math.dist(a, b)
+            if long < 5.5:
+                break
+            u = (b[0] - a[0]) / long, (b[1] - a[1]) / long
+            sign = 1 if g.exterior.is_ccw else -1
+            turn, room = math.atan2(u[1], u[0]), g.buffer(0.1)
+            spots = [(long * k / 8, off) for k in (4, 5, 3, 6, 2) for off in (1.4, 1.2)]
+            for s, off in spots:
+                c = a[0] + u[0] * s - u[1] * off * sign, a[1] + u[1] * s + u[0] * off * sign
+                ends = [(c[0] + u[0] * e, c[1] + u[1] * e) for e in (-2.4, 2.4)]
+                if room.contains(LineString(ends).buffer(1.0, cap_style="flat")):
+                    break
+            else:
+                continue
+            near = nearest_points(x.road, Point(c))[0]
+            if u[0] * (near.x - c[0]) + u[1] * (near.y - c[1]) > 0:
                 turn += math.pi  # nose to the garage
-            n += x.car(c.x, c.y, turn, *r[0])
+            n += x.car(*c, turn, round(c[0]), round(c[1]))
+            break
     return n
 
 
