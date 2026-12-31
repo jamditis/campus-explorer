@@ -110,15 +110,15 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|---|---|---|---|
 | **3** | 2/2 | 5/5 | 15/16 | 7/7 | 11/11 | 15/15 | 18/18 | 24/24 | 5/5 |
-| **2** | 6/6 | 7/7 | 9/9 | 61/61 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
-| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 21/21 | 10/11 | 32/32 | 37/37 | 1/1 |
-| **0** | 16/16 | 28/29 | 18/18 | 18/18 | 35/36 | 9/11 | 28/28 | 46/46 | 4/4 |
-| **-1** | 14/14 | 37/37 | 37/37 | 26/26 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
+| **2** | 6/6 | 7/7 | 9/9 | 61/61 | 22/24 | 21/21 | 23/23 | 41/41 | 7/7 |
+| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 21/22 | 10/11 | 32/32 | 37/37 | 1/1 |
+| **0** | 16/17 | 28/29 | 18/18 | 18/18 | 35/36 | 9/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 14/14 | 37/37 | 37/37 | 26/27 | 10/10 | 10/10 | 23/24 | 25/25 | 5/5 |
 | **-2** | 15/16 | 37/37 | 38/38 | 8/8 | 24/24 | 17/17 | 26/26 | 28/28 | 13/13 |
-| **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
+| **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 23/23 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,362 buildings 1,352 have a look or a module. The 1,272 looks in `looks/`: 56 are UNVERIFIED throughout (the usual look
+Of 1,368 buildings 1,354 have a look or a module. The 1,272 looks in `looks/`: 56 are UNVERIFIED throughout (the usual look
 of their year and kind, with roof, size and height from the scan and the aerial), 1,055 in part, 161 not at all. The other
 houses are in modules. A photograph or somebody who stood there backs 1,164 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
@@ -153,18 +153,19 @@ How to go on:
      roof, pointed dormers, brackets along the slopes of a gable, a sign with two lines of words.
    - The plan ends at x -720 and y 560. A house that stands across that edge is whole in the plan; the next ones are plain far
      houses, among them two west of s-287_556 that one sees well from the street.
-   - Small buildings seen from the air that are not drawn, because no source gives their place well enough: a shed at about
-     (484, 413), garages north of s-526_-205, behind s-300_-15 and behind s-253_385 (a second one), perhaps one at (-704, -70), a
-     shed at (-672, 74), a canopy at (341, 38) and one at the corner beside 1238417704, a small house near (231, -372). Those whose
-     place is sure go into `sheds` of `place.json`, as six did in train 11.
+   - Small buildings seen from the air that are not drawn, because no source gives their place well enough: garages north of
+     s-526_-205 and behind s-253_385 (a second one), perhaps one at (-704, -70), a shed at (-672, 74), a canopy at the corner beside
+     1238417704, a building of two floors near (231, -372) that the scan of 2023 does not have. Those whose place is sure go into
+     `sheds` of `place.json`, as six did in train 11 and six in train 15. The place of s484_413 is a guess.
+   - Seven of the older `sheds` stand on the aerial of 2020 and not in the scan of 2023, so they may be gone: s-263_-41, s-373_112,
+     s-527_-392, s-98_273, s-95_273, s344_-193, s348_-192.
    - 42 outlines stay as they are, because a module draws several houses in them or a look was fitted to them: `joined` in `place.json` names them.
      All others that the scan had joined are houses of their own since train 8.
    - About a dozen doors and as many garages of looks find no room on their wall and are left out. `square.py X_Y --build`
      names them: "no room for a door".
    - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
-   - Two garages, s-706_-455 and s-651_-340, have no drive. A small shed stands between 1289132301 and 1289132302 that
-     the plan does not have. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
+   - Two garages, s-706_-455 and s-651_-340, have no drive. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
    the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else strokes.
