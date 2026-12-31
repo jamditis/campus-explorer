@@ -61,7 +61,9 @@ def board(m, p, b, known, near, road):
     r.flat(0, w.len, low + step - 0.02, low + top, "wall")
     w.slab(-0.05, w.len + 0.05, low + top - 0.05, low + top + 0.1, 0.06, "trim", back=-back - 0.05)
     side = Wall(m, at(0, 16.0), at(0, 0), mats)  # the frame on its left side
-    with m.inferred():
+    side.mats["mural"] = looks.paint("#5b8a5e")
+    with m.inferred():  # a green mural fills it; UNVERIFIED: what is painted there
+        side.flat(1.2, 12.4, low + 1.1, low + 5.9, "mural", 0.02)
         for s0, s1, z0, z1 in ((1.0, 12.6, 0.9, 1.18), (1.0, 12.6, 5.82, 6.1),
                                (1.0, 1.28, 0.9, 6.1), (12.32, 12.6, 0.9, 6.1)):  # fmt: skip
             side.flat(s0, s1, low + z0, low + z1, "blue", 0.03)
