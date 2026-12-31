@@ -4,7 +4,8 @@
 // With --roads, before road_gaps.mjs and pave_ground.mjs, which then see one road:
 //  1. what is left of the older ground's roads, gutters, curbs and terrain inside a scripted road goes: its edges stood out of
 //     the asphalt as lines and strips;
-//  2. where one road sheet's rim stands over the next, that one comes up to it over 2 m. Else no road moves.
+//  2. where one road sheet's rim stands over the next, that one comes up to it over 2 m, with the walk, lawn, curb and
+//     paint beside it. Else no road moves.
 // Without it, after pave_ground.mjs and ground_edges.mjs, which would take ground that stands over the road beside it down again:
 //  3. a curb comes down to the road over RAMP metres at an end where nothing goes on;
 //  4. walk, brick border and lawn behind a curb come up to its top and ease out over EASE metres (curbs.lift), held where a road
@@ -167,7 +168,7 @@ for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
 }
 // where a road sheet's rim stands a little over the next sheet, that one comes up to it (paving is only raised, AGENTS.md rule 6):
 // else a dark line crosses the road
-const joins = new Near(2), none = new Near(2), sheets = new TopIndex();
+const joins = new Near(2), rims = new Near(2), none = new Near(2), sheets = new TopIndex();
 if (ROADS) for (const [sheet, T] of roads) for (const t of T) sheets.add(...t, sheet);
 function joinTo(sheet, p, n) {
   // the next sheet, also across a slit of lawn (which road_gaps.mjs then fills), but not across a curb
@@ -176,7 +177,9 @@ function joinTo(sheet, p, n) {
   if (slit && [0.06, 0.15, 0.25, 0.4].some(d => tops.top(p[0] + n[0] * d, p[1] + n[1] * d) !== null)) return;
   if (out?.[1] === 'road' && own?.[1] === 'road' && own[0] < p[2] + 0.02 && p[2] - out[0] > 0.01) {
     const lower = sheets.all(p[0] + n[0] * 0.06, p[1] + n[1] * 0.06).concat(sheets.all(p[0] + n[0] * 0.6, p[1] + n[1] * 0.6)).find(([h, k]) => k !== sheet && Math.abs(h - out[0]) < 0.1);
-    if (lower) joins.add(p[0], p[1], { n: n.map(v => -v), z: out[0], up: p[2] - 0.002 - out[0], sheet: lower[1] });
+    if (!lower) return;
+    const join = { n: n.map(v => -v), z: out[0], up: p[2] - 0.002 - out[0] };
+    joins.add(p[0], p[1], { ...join, sheet: lower[1] }); rims.add(p[0], p[1], join);
   }
 }
 // a road's edge without a curb: the ground there meets the road as it is
@@ -321,7 +324,7 @@ const BEND = 0.015, bender = up => (...t) => nearCurb(t) && t.some((a, i) => {
   const b = t[(i + 1) % 3], m = a.map((v, k) => (v + b[k]) / 2);
   return Math.hypot(b[0] - a[0], b[1] - a[1]) > LMIN && Math.abs(up(...m) - (up(...a) + up(...b)) / 2) > BEND;
 });
-const bends = bender(rise), meet = sheet => (x, y, z) => lift(joins, none, x, y, z, { ...JOIN, sheet });
+const bends = bender(rise), meet = q => q.road ? (x, y, z) => lift(joins, none, x, y, z, { ...JOIN, sheet: area(q.name) }) : (x, y, z) => lift(rims, none, x, y, z, JOIN);
 function finer(doc, q, w, bends) {
   const P = pointsOf(w, q.prim), size = P.length, ix = Array.from(q.prim.getIndices().getArray());
   const { tris, added } = refine({ X: P.map(p => p[0]), Y: P.map(p => p[1]), Z: P.map(p => p[2]) }, ix, bends);
@@ -366,10 +369,11 @@ for (const f of files) {
   const doc = await io.read(`${dir}/${f}`), meshes = new Map();
   let changed = !ROADS && copies(doc);
   for (const [index, q] of [...prims(doc)].entries()) {
-    if (ROADS !== q.road) continue;
+    // the walk, lawn, curb and paint beside a road that comes up go with it
+    if (!ROADS && q.road || ROADS && (q.what === 'plant' || q.what === 'cover')) continue;
     const w = q.node.getWorldMatrix();
     if (!ROADS && (q.what === 'paving' || q.what === 'soft')) { q.prim = finer(doc, q, w, bends); q.low = strips(doc, q, w); }
-    if (ROADS) q.prim = finer(doc, q, w, bender(meet(area(q.name))));
+    if (ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w, bender(meet(q)));
     if (q.what === 'curb' && stray.size) {
       const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), keep = [];
       for (let t = 0; t < ix.length; t += 3) if (!stray.has([P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]].flat().map(v => v.toFixed(3)).join())) keep.push(ix[t], ix[t + 1], ix[t + 2]);
@@ -381,7 +385,15 @@ for (const f of files) {
       }
     }
     const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), dz = new Float64Array(P.length);
-    if (q.road) { const up = meet(area(q.name)); P.forEach((p, i) => { dz[i] = up(...p); }); }
+    if (ROADS) {
+      const up = meet(q), T = q.what === 'other' ? trisOf(P, ix) : [];
+      if (q.what !== 'other') P.forEach((p, i) => { dz[i] = up(...p); });
+      else if (T.some(nearCurb)) {
+        const at = new Map(T.map((t, k) => [t, 3 * k]));
+        for (const part of parts(T)) if (Math.max(...part.flat().map(p => p[2])) - Math.min(...part.flat().map(p => p[2])) < 0.06) // paint
+          for (const t of part) t.forEach((p, k) => { dz[ix[at.get(t) + k]] = up(...p); });
+      }
+    }
     else if (q.what === 'curb') P.forEach((p, i) => {
       const keep = kept(...p);
       if (keep > 0.999) return;
