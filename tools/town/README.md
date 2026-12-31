@@ -52,6 +52,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
+| `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `roofparts.py` | Gutters and downspouts, the caps and pots of chimneys, brackets along a gable, lanterns, skylights, the roofs of pointed and round dormers (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
