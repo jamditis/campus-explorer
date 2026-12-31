@@ -596,8 +596,7 @@
    "chimneys",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "src": [
    "NJDEP survey",
@@ -677,49 +676,6 @@
       "#efeee9"
      ]
     }
-   }
-  ],
-  "edge": "",
-  "plants": [
-   {
-    "kind": "ball",
-    "at": 0.3,
-    "out": 1.7,
-    "high": 2.0
-   },
-   {
-    "kind": "ball",
-    "at": 0.72,
-    "out": 0.9,
-    "high": 0.9
-   },
-   {
-    "kind": "ball",
-    "at": 0.88,
-    "out": 0.9,
-    "high": 0.8
-   }
-  ],
-  "drive": {
-   "side": "right",
-   "wide": 2.7,
-   "out": 0.5,
-   "to": 1.0
-  },
-  "skylights": [
-   {
-    "side": "back",
-    "at": 0.3,
-    "up": 1.6,
-    "wide": 0.6,
-    "high": 0.8
-   },
-   {
-    "side": "back",
-    "at": 0.7,
-    "up": 1.6,
-    "wide": 0.6,
-    "high": 0.8
    }
   ]
  },
@@ -819,8 +775,7 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "roof": "#5b5a58",
   "windows": {
@@ -830,11 +785,7 @@
       0.18,
       "door",
       {
-       "light": 0.25,
-       "grid": [
-        3,
-        1
-       ]
+       "light": 0.25
       }
      ],
      [
@@ -875,41 +826,7 @@
     "siding",
     "#eceae4"
    ]
-  },
-  "edge": "",
-  "drive": {
-   "side": "left",
-   "wide": 3.8,
-   "out": 0.0,
-   "to": "s-336_-256",
-   "mat": "gravel"
-  },
-  "plants": [
-   {
-    "kind": "ball",
-    "at": 0.42,
-    "out": 0.9,
-    "high": 0.9
-   },
-   {
-    "kind": "ball",
-    "at": 0.54,
-    "out": 0.9,
-    "high": 0.85
-   },
-   {
-    "kind": "ball",
-    "at": 0.67,
-    "out": 0.9,
-    "high": 1.0
-   },
-   {
-    "kind": "NorwaySpruce",
-    "at": 1.22,
-    "out": 1.5,
-    "high": 9.0
-   }
-  ]
+  }
  },
  "s-373_-238": {
   "base_high": 0.8,
@@ -1006,19 +923,19 @@
     ],
     "2": [
      [
-      0.14,
+      0.17,
       "sash"
      ],
      [
-      0.38,
+      0.33,
       "sash"
      ],
      [
-      0.62,
+      0.67,
       "sash"
      ],
      [
-      0.86,
+      0.83,
       "sash"
      ]
     ],
@@ -1329,11 +1246,7 @@
    [
     13,
     6.5,
-    12.8,
-    [
-     "brick",
-     "#54392f"
-    ]
+    12.8
    ]
   ],
   "dormers": [],
@@ -1458,8 +1371,7 @@
   "unverified": [
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "roof": "#5c493f",
   "windows": {
@@ -1497,11 +1409,10 @@
     "attic": [
      [
       0.5,
-      "pair",
+      "flanked",
       {
-       "w": 1.5,
-       "h": 1.3,
-       "shutters": "#f2f1ec"
+       "w": 2.2,
+       "h": 1.3
       }
      ]
     ]
@@ -1551,11 +1462,7 @@
    [
     4,
     3.73,
-    11.0,
-    [
-     "brick",
-     "#4a3a34"
-    ]
+    11.0
    ]
   ],
   "bays": [
@@ -1577,28 +1484,7 @@
    "seen in the street, view of 2021",
    "seen from above in Google Earth, by eye, December 2026"
   ],
-  "rail": "#b8352c",
-  "edge": "",
-  "plants": [
-   {
-    "kind": "ball",
-    "at": 0.14,
-    "out": 0.9,
-    "high": 1.0
-   },
-   {
-    "kind": "ball",
-    "at": 0.66,
-    "out": 0.9,
-    "high": 0.95
-   },
-   {
-    "kind": "ball",
-    "at": 0.84,
-    "out": 0.9,
-    "high": 0.95
-   }
-  ]
+  "rail": "#b8352c"
  },
  "s-366_-172": {
   "base_high": 0.9,
@@ -1656,8 +1542,7 @@
    }
   ],
   "unverified": [
-   "windows",
-   "plants"
+   "windows"
   ],
   "windows": {
    "front": {
@@ -1702,8 +1587,7 @@
       "concrete",
       "#a5a49f"
      ]
-    },
-    "lattice": true
+    }
    },
    {
     "kind": "enclosed",
@@ -1716,10 +1600,6 @@
     "glazing": "picture",
     "steps": false,
     "wall": [
-     "boards",
-     "#f2f1ec"
-    ],
-    "knee": [
      "siding",
      "#d3dbe0"
     ]
@@ -1744,22 +1624,6 @@
   "base": [
    "brick",
    "#8e5a48"
-  ],
-  "plants": [
-   {
-    "kind": "ball",
-    "at": 0.5,
-    "out": 1.3,
-    "high": 0.9
-   },
-   {
-    "kind": "low",
-    "at": 0.72,
-    "to": 0.92,
-    "n": 3,
-    "out": 0.8,
-    "high": 0.45
-   }
   ]
  },
  "s-363_-161": {
@@ -1809,11 +1673,7 @@
    [
     9.25,
     4.5,
-    11.2,
-    [
-     "brick",
-     "#b9ab9a"
-    ]
+    11.2
    ]
   ],
   "dormers": [
@@ -1854,8 +1714,16 @@
       0.2,
       "door",
       {
-       "light": 0.5,
-       "sides": "right"
+       "light": 0.5
+      }
+     ],
+     [
+      0.31,
+      "sash",
+      {
+       "w": 0.35,
+       "h": 1.9,
+       "sill": 0.15
       }
      ],
      [
@@ -1908,8 +1776,7 @@
    "seen in the street, view of 2021",
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ],
-  "edge": ""
+  ]
  },
  "s-424_-309": {
   "base_high": 0.8,
@@ -2081,8 +1948,7 @@
     "shingles",
     "#d5cbb6"
    ]
-  },
-  "edge": ""
+  }
  },
  "s-420_-278": {
   "base_high": 0.8,
@@ -2223,8 +2089,7 @@
      "roof": "#f2f1ec"
     }
    }
-  ],
-  "edge": ""
+  ]
  },
  "s-419_-262": {
   "base_high": 0.8,
@@ -2287,8 +2152,7 @@
    "panes",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "src": [
    "NJDEP survey",
@@ -2302,17 +2166,11 @@
     "1": [
      [
       0.16,
-      "sash",
-      {
-       "box": "#c24a2e"
-      }
+      "sash"
      ],
      [
       0.44,
-      "sash",
-      {
-       "box": "#c24a2e"
-      }
+      "sash"
      ],
      [
       0.8,
@@ -2391,24 +2249,6 @@
     "wide": 2.4,
     "deep": 0.7,
     "roof": "none"
-   }
-  ],
-  "edge": "",
-  "plants": [
-   {
-    "kind": "hydrangea",
-    "at": 0.68,
-    "out": 0.5,
-    "high": 0.45,
-    "tint": "#f4f2ea"
-   },
-   {
-    "kind": "low",
-    "at": 0.06,
-    "to": 0.56,
-    "n": 4,
-    "out": 0.7,
-    "high": 0.45
    }
   ]
  },
@@ -2597,13 +2437,6 @@
     "siding",
     "#cfe0d3"
    ]
-  },
-  "edge": "",
-  "drive": {
-   "side": "right",
-   "wide": 2.8,
-   "out": 1.0,
-   "to": 1.0
   }
  },
  "s-418_-234": {
@@ -2814,19 +2647,14 @@
    [
     9.5,
     5,
-    12.3,
-    [
-     "brick",
-     "#c4b094"
-    ]
+    12.3
    ]
   ],
   "dormers": [],
   "unverified": [
    "windows.front.1",
    "windows.right",
-   "windows.back",
-   "drive"
+   "windows.back"
   ],
   "src": [
    "NJDEP survey",
@@ -2894,11 +2722,12 @@
     "attic": [
      [
       0.61,
-      "palladian",
+      "arch",
       {
-       "w": 2.0,
+       "w": 1.4,
        "h": 1.5,
-       "sill": 0.5
+       "sill": 0.6,
+       "leaves": 2
       }
      ]
     ]
@@ -2945,14 +2774,7 @@
      ]
     }
    }
-  ],
-  "edge": "",
-  "drive": {
-   "side": "right",
-   "wide": 2.8,
-   "out": 0.3,
-   "to": 1.0
-  }
+  ]
  },
  "s-414_-206": {
   "base_high": 0.8,
@@ -3156,8 +2978,7 @@
    "panes",
    "windows",
    "dormers.right",
-   "chimneys",
-   "plants"
+   "chimneys"
   ],
   "roof": "#a9756a",
   "windows": {
@@ -3210,23 +3031,6 @@
    "seen in the street, view of 2017",
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ],
-  "edge": "",
-  "plants": [
-   {
-    "kind": "low",
-    "at": 0.3,
-    "to": 0.55,
-    "n": 3,
-    "out": 0.8,
-    "high": 0.55
-   },
-   {
-    "kind": "RedMaple",
-    "at": 0.72,
-    "out": 3.4,
-    "high": 7.0
-   }
   ]
  },
  "s-408_-183": {
@@ -3308,8 +3112,7 @@
       0.78,
       "door",
       {
-       "light": 0.6,
-       "glass": "oval"
+       "light": 0.6
       }
      ]
     ],
@@ -3504,11 +3307,11 @@
     "attic": [
      [
       0.672,
-      "half",
+      "arch",
       {
-       "w": 0.86,
-       "h": 0.43,
-       "sill": 0.8
+       "w": 0.55,
+       "h": 0.6,
+       "sill": 0.7
       }
      ]
     ]
@@ -3596,8 +3399,7 @@
     "rise": 0.45
    }
   ],
-  "rail": "#33302e",
-  "edge": ""
+  "rail": "#33302e"
  },
  "s-465_-306": {
   "base_high": 0.8,
@@ -3648,8 +3450,7 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "front": "n",
   "storeys": 2,
@@ -3714,26 +3515,7 @@
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
   ],
-  "rail": "#6b4a35",
-  "edge": "",
-  "walk": [
-   "brick",
-   "#8a4a3a"
-  ],
-  "plants": [
-   {
-    "kind": "cone",
-    "at": 0.12,
-    "out": 1.3,
-    "high": 5.0
-   },
-   {
-    "kind": "cone",
-    "at": 0.78,
-    "out": 1.3,
-    "high": 5.4
-   }
-  ]
+  "rail": "#6b4a35"
  },
  "s-463_-267": {
   "base_high": 0.8,
@@ -3820,8 +3602,7 @@
       0.4,
       "door",
       {
-       "light": 0.45,
-       "glass": "fan"
+       "light": 0.45
       }
      ],
      [
@@ -3907,7 +3688,7 @@
   "base_high": 0.8,
   "wall": [
    "siding",
-   "#e3e4e1"
+   "#e6e2d4"
   ],
   "trim": "#eeebe2",
   "door": "#5a4632",
@@ -3946,7 +3727,23 @@
     0.2
    ]
   ],
-  "chimneys": [],
+  "walls": {
+   "2+": [
+    "shingles",
+    "#a59d87"
+   ],
+   "gable": [
+    "shingles",
+    "#a59d87"
+   ]
+  },
+  "chimneys": [
+   [
+    9.5,
+    7,
+    10.9
+   ]
+  ],
   "dormers": [
    {
     "side": "front",
@@ -3958,13 +3755,7 @@
     "windows": 3
    }
   ],
-  "unverified": [
-   "trim",
-   "door",
-   "panes",
-   "base_high",
-   "windows"
-  ],
+  "unverified": true,
   "roof": "#454b51",
   "windows": {
    "front": {
@@ -3999,9 +3790,6 @@
     "kind": "open",
     "posts": "round"
    }
-  ],
-  "src": [
-   "seen from above in Google Earth, by eye, December 2026"
   ]
  },
  "s-467_-201": {
@@ -4058,8 +3846,7 @@
   "unverified": [
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "roof": "#8e9aa2",
   "windows": {
@@ -4103,9 +3890,9 @@
       0.4,
       "vent",
       {
-       "w": 0.3,
-       "h": 0.42,
-       "sill": 0.7
+       "w": 0.22,
+       "h": 0.3,
+       "sill": 0.9
       }
      ]
     ]
@@ -4131,8 +3918,7 @@
       "wood",
       "#a4683f"
      ]
-    },
-    "lattice": "#a4683f"
+    }
    }
   ],
   "storeys": 2,
@@ -4141,31 +3927,6 @@
    "aerial 2020",
    "seen in the street, view of 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ],
-  "edge": "",
-  "drive": {
-   "side": "right",
-   "wide": 2.8,
-   "out": 0.6,
-   "to": 1.0
-  },
-  "plants": [
-   {
-    "kind": "low",
-    "at": 0.02,
-    "to": 0.36,
-    "n": 4,
-    "out": 0.8,
-    "high": 0.45
-   },
-   {
-    "kind": "low",
-    "at": 0.7,
-    "to": 0.95,
-    "n": 3,
-    "out": 0.9,
-    "high": 0.4
-   }
   ]
  },
  "s-463_-187": {
@@ -4253,9 +4014,7 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "plants",
-   "drive"
+   "windows.back"
   ],
   "roof": "#75695f",
   "windows": {
@@ -4315,28 +4074,7 @@
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
   ],
-  "frame": "#6d2e2c",
-  "edge": "",
-  "drive": {
-   "side": "right",
-   "wide": 2.8,
-   "out": 0.4,
-   "to": 1.0
-  },
-  "plants": [
-   {
-    "kind": "ball",
-    "at": 0.12,
-    "out": 0.9,
-    "high": 0.7
-   },
-   {
-    "kind": "RedMaple",
-    "at": 0.86,
-    "out": 2.2,
-    "high": 2.8
-   }
-  ]
+  "frame": "#6d2e2c"
  },
  "s-462_-173": {
   "base_high": 0.8,
@@ -4425,8 +4163,7 @@
    "panes",
    "windows.front.1",
    "windows.right",
-   "windows.back",
-   "plants"
+   "windows.back"
   ],
   "src": [
    "Glen Ridge nomination 1978-80",
@@ -4532,53 +4269,13 @@
     "roof": "none"
    }
   ],
-  "rail": "#4b382d",
-  "edge": "",
-  "walk": [
-   "brick",
-   "#8a4a3a"
-  ],
-  "plants": [
-   {
-    "kind": "cone",
-    "at": 0.12,
-    "out": 0.9,
-    "high": 1.5
-   },
-   {
-    "kind": "cone",
-    "at": 0.6,
-    "out": 0.9,
-    "high": 1.3
-   },
-   {
-    "kind": "cone",
-    "at": 0.9,
-    "out": 0.9,
-    "high": 1.5
-   },
-   {
-    "kind": "low",
-    "at": 0.67,
-    "to": 0.83,
-    "n": 2,
-    "out": 0.9,
-    "high": 0.4
-   },
-   {
-    "kind": "RedMaple",
-    "at": -0.12,
-    "out": 1.5,
-    "high": 7.0
-   }
-  ]
+  "rail": "#4b382d"
  },
  "s-454_-309": {
   "unverified": [
    "windows.left",
    "windows.right",
-   "windows.back",
-   "drive"
+   "windows.back"
   ],
   "wall": [
    "siding",
@@ -4609,11 +4306,7 @@
     "1": [
      [
       0.5,
-      "wide_garage",
-      {
-       "panels": 8,
-       "glazed": true
-      }
+      "wide_garage"
      ]
     ],
     "attic": []
@@ -4637,12 +4330,7 @@
    "seen in the street, view of 2025",
    "aerial 2020",
    "seen in the street, October 2026"
-  ],
-  "drive": {
-   "side": "front",
-   "wide": 4.3,
-   "at": 0.5
-  }
+  ]
  },
  "s-337_-272": {
   "unverified": [
@@ -4881,10 +4569,7 @@
     "1": [
      [
       0.5,
-      "wide_garage",
-      {
-       "lamps": true
-      }
+      "wide_garage"
      ]
     ],
     "attic": [
@@ -5196,7 +4881,7 @@
    }
   },
   "front": "w",
-  "roof": "#566069",
+  "roof": "#7b8783",
   "src": [
    "aerial 2020"
   ]
@@ -5340,8 +5025,7 @@
    "windows.front.1",
    "windows.left",
    "windows.right",
-   "windows.back",
-   "drive"
+   "windows.back"
   ],
   "windows": {
    "front": {
@@ -5436,8 +5120,6 @@
   "src": [
    "seen in the street, view of 2017",
    "aerial 2020"
-  ],
-  "drive": "",
-  "edge": ""
+  ]
  }
 }

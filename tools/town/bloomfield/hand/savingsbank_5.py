@@ -2,7 +2,7 @@
 raised letters, its front a wide flat frame of grey-tan stone round two fields of green glass, with
 a navy sign band between them (seen in the street in October 2026, from the road in December). The
 kit draws the walls from its look (looks/0_-3.json), here are the front and the letters. UNVERIFIED:
-the letters' size, place and colour, the number of panes."""
+the letters' size, place and colour, the number of panes, the door's place."""
 
 from pathlib import Path
 
@@ -59,11 +59,7 @@ def front(w, z):
         w.slab(a - 0.35, b + 0.35, z + h, z + h + 0.12, 0.5, "white")
     letters.write(w, "Provident", 0.62, mid - 0.9, z + 5.25, "white", 0.32, bold=False)
     letters.write(w, "BANK", 0.42, mid + 2.35, z + 5.25, "white", 0.32, bold=False)
-    # the door stands at the far left, in a strip of grey and white panels under a thin white shelf
-    w.slab(a - 0.08, a + 2.7, z + 0.02, z + 3.1, 0.09, "steel")
-    w.slab(a - 0.08, a + 2.9, z + 3.1, z + 3.24, 0.7, "white")
-    w.flat(a + 2.15, a + 2.6, z + 0.1, z + 3.0, "white", 0.1)
-    s = a + 1.05
+    s = a + (b - a) * 3.5 / 8 + 0.8  # the door: two leaves between two of the panes
     w.slab(s - 1.0, s + 1.0, z + 0.05, z + 2.55, 0.1, "steel")
     for k in (-0.95, 0.04):
         w.flat(s + k, s + k + 0.91, z + 0.1, z + 2.45, "deep", 0.11)

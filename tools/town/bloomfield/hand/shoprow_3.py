@@ -8,11 +8,9 @@ from pathlib import Path
 
 import build as town
 import looks
-from shapely.geometry import Polygon
 
 ID = "786603416"
 RING, TOP = [(-54.79, -400.3), (-43.21, -409.17), (-40.1, -400.5), (-48.35, -391.4)], 9.6
-LOW = [(-40.15, -380.07), (-48.35, -391.4), (-40.1, -400.5), (-33.48, -382.19)]  # the salon
 CREAM, BLACK, RED = ["stucco", "#e2d6bd"], "#1f2021", ["brick", "#7a4636"]
 ROW = [[0.1, "sash"], [0.27, "sash"], [0.5, "triple"], [0.73, "sash"], [0.9, "sash"]]
 HIGH = {
@@ -34,8 +32,7 @@ HIGH = {
 def build(m, p):
     b = next(q for q in p.d["buildings"] if q["id"] == ID)
     known, road = looks.table(Path(__file__).parents[1])[ID], p.shape("road")
-    rows = ((LOW, b["low"] + known["top"], known), (RING, b["low"] + TOP, HIGH))
-    for ring, top, says in rows:  # each knows the other as its neighbour: no wall is there twice
-        one = copy.deepcopy(b) | {"body": [[ring, top]]}
-        near = [(Polygon(q), t) for q, t, _ in rows if q is not ring]
-        town.block(m, p, one, says, looks.of(one, says), near, road, 2)
+    for body, says in (((b["body"][0][0], b["low"] + known["top"]), known),
+                       ((RING, b["low"] + TOP), HIGH)):  # fmt: skip
+        one = copy.deepcopy(b) | {"body": [list(body)]}
+        town.block(m, p, one, says, looks.of(one, says), [], road, 2)

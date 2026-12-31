@@ -190,6 +190,7 @@
   },
   "unverified": [
    "trim",
+   "porches",
    "front",
    "door"
   ],
@@ -197,10 +198,6 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, view of 2025"
-  ],
-  "guesses": [
-   "which side is open",
-   "the sizes under the roof"
   ]
  },
  "s72_-438": {
@@ -2294,8 +2291,7 @@
    "form"
   ],
   "guesses": [
-   "how far back the high front goes",
-   "what the green mural shows"
+   "how far back the high front goes"
   ]
  },
  "1238387532": {
@@ -2316,7 +2312,7 @@
      0.5
     ],
     "recess": 0.2,
-    "frame": "#4e2a24",
+    "frame": "#4a332a",
     "wall": [
      "stucco",
      "#a59a8e"
@@ -2325,8 +2321,7 @@
      "color": "#1f2022",
      "high": 0.7,
      "deep": 1.0
-    },
-    "leaves": 2
+    }
    },
    {
     "from": 0.34,
@@ -2517,16 +2512,7 @@
     "sill": 0.6,
     "head": 2.8,
     "pane": 2.4,
-    "frame": "#ad7a4a",
-    "sign": {
-     "color": "#ad7a4a",
-     "ink": "#2b2624",
-     "z": 3.55,
-     "high": 0.55,
-     "from": 0.1,
-     "to": 0.7,
-     "text": "Pure Medical"
-    }
+    "frame": "#ad7a4a"
    }
   ],
   "windows": {
@@ -2617,7 +2603,7 @@
      "at": 0.5,
      "wide": 3.0,
      "shape": "octagon",
-     "high": 8.1,
+     "high": 7.4,
      "peak": 3.6,
      "roof": "cone"
     }
@@ -2739,21 +2725,21 @@
      "1": [],
      "2": [
       [
-       0.2,
+       0.25,
        "sash"
       ]
      ],
      "attic": [
       [
-       0.58,
+       0.35,
        "small"
       ],
       [
-       0.69,
+       0.5,
        "small"
       ],
       [
-       0.8,
+       0.65,
        "small"
       ]
      ]
@@ -2773,11 +2759,11 @@
    },
    "dormers": [
     {
-     "side": "front",
-     "at": 0.2,
-     "wide": 1.6,
-     "high": 1.3,
-     "back": 0.8,
+     "side": "left",
+     "at": 0.4,
+     "wide": 1.8,
+     "high": 1.4,
+     "back": 1.0,
      "roof": "hip",
      "windows": 1
     }
@@ -2785,8 +2771,8 @@
    "bays": [
     {
      "side": "front",
-     "at": 0.69,
-     "wide": 3.0,
+     "at": 0.65,
+     "wide": 2.8,
      "deep": 0.7,
      "floors": [
       2

@@ -171,7 +171,7 @@ def spot(s, d):
 MATS = {
     "wall": looks.material("siding", "#a9adaf"),
     "white": looks.material("metal", "#dedbd2"),
-    "red": looks.material("siding", "#7a3b36"),
+    "red": looks.material("siding", "#74393f"),
     "board": looks.material("siding", "#c6c6c1"),
     "black": looks.material("brick", "#5d6975"),
     "brown": looks.material("brick", "#8c6252"),
@@ -181,7 +181,7 @@ MATS = {
     "cream": looks.paint("#d6cbb2"),
     "pale": looks.paint("#dcd8cd"),
     "cap": looks.paint("#d9d5ca"),
-    "orange": looks.paint("#b5503f"),
+    "orange": looks.paint("#8c4046"),
     "boards": looks.material("siding", "#d9d2bf"),
     "oak": looks.paint("#5f4130"),
     "band": looks.paint("#5d6066"),
