@@ -58,6 +58,17 @@ class Boards(unittest.TestCase):
         self.assertEqual(self.doors(5, {"doors": [0.5]}), [1.0])
         self.assertEqual(self.doors(5, {"doors": [0.5], "leaves": 2}), [1.7])
 
+    def test_a_short_wall_far_behind_the_front_has_no_ornament(self):
+        ring = [(0, 0), (10, 0), (10, 9), (8.5, 9), (8.5, 12), (0, 12), (0, 0)]
+        for front, wide in (((0, -1), 10), ((0, 1), 8.5)):
+            b = fronts.Block(Mesh(), ring, 0, 8, {}, MATS, front)
+            walls = {w[4] - w[3]: b.aside(w) for w in b.walls if w[2] == "front"}
+            self.assertFalse(walls[wide])
+            self.assertEqual(walls.get(1.5), None if wide == 10 else False)
+        ring[2], ring[3] = (10, 8), (8.5, 8)
+        b = fronts.Block(Mesh(), ring, 0, 8, {}, MATS, (0, 1))
+        self.assertTrue(next(b.aside(w) for w in b.walls if w[2] == "front" and w[4] - w[3] == 1.5))
+
     def test_the_same_shop_keeps_its_word(self):
         self.assertEqual(letters.shop(10.2, 5.1), letters.shop(10.2, 5.1))
         self.assertGreater(len({letters.shop(9 * k, 3) for k in range(12)}), 6)
