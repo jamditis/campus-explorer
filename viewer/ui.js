@@ -93,6 +93,7 @@ export function createUI(app) {
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // A level that failed can settle and move the bar, but only one that is in counts as new data.
@@ -205,6 +206,7 @@ export function createUI(app) {
   $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
   $('welcome-bloomfield').onclick = () => { enter('above'); app.toBloomfield(); };
   // the two campuses: one switch, which shows where the visitor is
+  for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
   $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
   app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
   function dropPoster() {
@@ -361,20 +363,19 @@ export function createUI(app) {
       labels: !!tools.labels?.visible, summer: !app.season, ...lightFor(time, app.weather.name, app.weatherNow.on),
     };
   }
-  let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
+  let hashTimer = 0, held = location.hash, wantLabels; // held: the address as the page last wrote or read it; wantLabels: the setting from a link until the labels tool has loaded
   // while the walker stands where follow me put them, the view is the user's real position: the address holds no view,
   // nor while a film plays: its poses and clock are not the user's view (its end restores the view, which writes)
   const unlinkable = () => app.follow?.private || tools.cinema?.running || app.view.owner === 'ride';
   const writeHash = ({ shared = false } = {}) => {
     if (!app.state.ready || app.travelling) return; // the end of a trip writes ('travel')
+    if (location.hash !== held) return; // a link just put in the address, whose `hashchange` event is still to come: the old view never goes over it
     const v = currentView(), home = app.arrivalPose();
     // nor at the opening view in the light it opens in, so a reload opens on the poster again; a shared link always holds it
     const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && !app.away && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
-    history.replaceState(null, '', unlinkable() || opening ? location.pathname + location.search : `#${encodeView(v)}`);
+    history.replaceState(null, '', unlinkable() || opening ? location.pathname + location.search : `#${encodeView(v)}`); held = location.hash;
   };
-  // in two tasks: on a slow page the wait can be over before the `hashchange` event of a link just put in the address has
-  // come. That event then goes first, and ends this write, which would put the old view over the link
-  const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(() => { hashTimer = setTimeout(writeHash); }, 700); };
+  const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(writeHash, 700); };
   app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash); app.on('travel', scheduleHash); app.on('cinema', scheduleHash);
   /** The time and the trees of a link (decodeView). As the page opens they are set before the campus loads, so that the first trees are those of its day. False when it holds no time. */
   function applyDay(v) {
@@ -399,7 +400,7 @@ export function createUI(app) {
     if (tools.labels) { if (tools.labels.visible !== v.labels) tools.labels.setVisible(v.labels); wantLabels = undefined; }
     else wantLabels = v.labels;
   }
-  addEventListener('hashchange', () => { clearTimeout(hashTimer); applyView(decodeView(location.hash)); });
+  addEventListener('hashchange', () => { clearTimeout(hashTimer); held = location.hash; applyView(decodeView(location.hash)); });
   async function share() {
     writeHash({ shared: true });
     try { await navigator.clipboard.writeText(location.href); toast('Link copied'); }

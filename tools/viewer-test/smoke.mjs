@@ -114,7 +114,7 @@ try {
     assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.2, 'day mix in May');
     assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.1, 'and it is heard');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    await comes(page, 60, 'no insects at night', () => window.__campus.app.sound.readout().gains.insects > 0.25); // the night's loops load when night comes
+    await comes(page, 60, 'no insects and crickets at night', () => { const { insects, crickets } = window.__campus.app.sound.readout().gains; return insects > 0.25 && crickets > 0.05; }); // the night's loops load when night comes, each by itself
     const late = await app(() => window.__campus.app.sound.readout().gains);
     assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.target.traffic < day.target.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });
@@ -357,7 +357,8 @@ try {
       await p.evaluate(() => { document.activeElement?.blur?.(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); });
       await p.keyboard.press('k'); await p.waitForFunction(() => document.getElementById('toast').textContent === 'Link copied'); assert.match(await p.evaluate(() => window.__copied), /p=bloomfield&m=orbit&c=-34\.7,90\.4,6988\.3/);
       await p.reload(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after a reload');
-      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
+      // K at once: the page writes its address before the `hashchange` event has come, and must leave the new link there
+      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', bubbles: true })); }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
       await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
       await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
       await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
