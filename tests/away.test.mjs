@@ -8,7 +8,7 @@ function page() {
   const said = [], hud = { map: true, setMap(on) { this.map = on; } }, labels = { visible: true, setVisible(on) { this.visible = on; } }, none = () => {};
   globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
   const app = {
-    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none },
+    said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
     bounds: { min: V(), max: V(), clone: none, copy: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
     camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh),
   };

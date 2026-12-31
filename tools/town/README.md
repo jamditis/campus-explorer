@@ -17,6 +17,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `looks/SX_SY.json` | The same as `looks.json`, for one square of the map (160 m; square 0_-3 begins at x 0, y -480). A building stands in one file only |
 | `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
 | `trades.json` | `[x, y, word]`: the trade of each shop on OpenStreetMap (optional), for the boards that nobody read |
+| `rooms/NAME.py` | The room behind a door of `hand/NAME.py` (optional): `KEY`, the door's name, and `room(p)` (see "A building with a room") |
 | `years.json` | When each building was built, by its id (optional): what no look says follows the year and the width (`looks.py` `usual`), UNVERIFIED |
 | `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `forecourts` (optional: filling stations, paved from wall to walk), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 
@@ -48,6 +49,10 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `facade.py` | Walls with openings: bays, floors, windows, storefronts, cornices (pure) |
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
+| `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
+| `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
+| `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
+| `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
@@ -139,6 +144,27 @@ node tools/web-export/town_clash.mjs models/bloomfield               # trees in 
 ```
 
 `town_pack.mjs` moves the smaller of two such faces 6 mm forward, 30 mm on a flat roof (`settle.mjs`).
+
+## A building with a room
+
+A room is a model of its own, so that the street does not carry it. The viewer brings it when a walker comes within 40 m of its door
+and drops it past 70 m (docs/VIEWER.md, "Small rooms"). A new one needs a module for the building, a module for the room, and no code
+in the viewer:
+
+1. `hand/NAME.py` draws the building with a hole in its wall (`doorway.hole` or `doorway.sides`) and hangs the door
+   (`doorway.leaves(w, KEY, s, z, origin)`). `KEY` is the door's name.
+2. `rooms/NAME.py` has the same `KEY` and `room(p)`, which returns the `door`, the `ring` of the inside, `floor`, `ceiling` and
+   `draw(m)`. It can import its building as `hand_NAME`. A part that moves is a node of its own:
+   `m.named("MOVE_...", {"move": {...}})` with a door's extras and `seconds` and `rest`.
+3. Build the town (below), then the rooms:
+
+```sh
+/tmp/town/bin/python tools/town/rooms.py tools/town/bloomfield /tmp/rooms
+node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
+```
+
+`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 31,900
+triangles in 16 meshes and 267 KB.
 
 ## Build
 

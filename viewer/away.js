@@ -36,7 +36,7 @@ export function createAway(app, { trees, props }) {
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
     root.visible = true; if (!root.parent) app.scene.add(root);
-    root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); roots.push(root);
+    root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
@@ -75,7 +75,7 @@ export function createAway(app, { trees, props }) {
   }
 
   function dispose(root) {
-    app.clocks.forget(root); app.look.forget(root);
+    app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
     root.traverse(o => {
       if (!o.isMesh) return;
       o.geometry?.dispose();

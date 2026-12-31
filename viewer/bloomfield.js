@@ -9,6 +9,7 @@ import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME } from './ride-scenes.js';
+import { createSmallRooms } from './smallrooms.js';
 import { planTown } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
@@ -57,9 +58,10 @@ export function createBloomfield(app, { away }) {
   const bytes = (url, how) => fetchBytes(url, how).catch(() => fetchBytes(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
   /** The town's own data, once: where its squares lie, and its trains. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null;
+  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null;
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
+    rooms ??= await json('smallrooms', how).then(j => createSmallRooms(app, 'bloomfield', j), e => { if (how?.signal?.aborted) throw e; console.warn(e); return null; }); // without them their doors stay shut
     meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
 
@@ -142,5 +144,5 @@ export function createBloomfield(app, { away }) {
     if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
     app.invalidate();
   }
-  return { go, leave, know, get busy() { return busy; } };
+  return { go, leave, know, get busy() { return busy; }, get rooms() { return rooms; } };
 }
