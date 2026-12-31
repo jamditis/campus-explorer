@@ -733,7 +733,7 @@ def footprint(b):
     rows = [
         box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre")
         for r in b["parts"]
-        if r[5] >= 3.6 or tall < 3.6
+        if r[5] >= 3.6 or tall < 3.6 or str(r[4]).startswith("gambrel")  # its low eaves are walls
     ]
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 

@@ -485,6 +485,48 @@ class Openings(unittest.TestCase):
         self.assertEqual((plain[0], glazed[0], look({"panels": 0})[0]), (16, 12, 0))
         self.assertEqual(glazed[1] - plain[1], 16)
 
+    def test_the_outer_door_of_a_closed_porch_takes_the_words_of_a_door(self):
+        def leaf(**more):
+            porch = {"kind": "enclosed", "at": 0.5, "wide": 5.0, "deep": 2.0} | more
+            m, mats = self.front([0.5, "door"], porches=[porch])
+            return len(points(m, mats["frame"]))
+
+        self.assertGreater(leaf(door={"sides": True}), leaf())
+
+    def test_a_barn_door_has_crossed_boards_in_two_leaves(self):
+        def look(more):
+            m, mats = self.front([0.5, "garage", more])
+            return len(points(m, mats["trim"])), len(points(m, mats["glass"]))
+
+        barn, glazed = look({"panels": "x"}), look({"panels": "x", "glazed": True})
+        self.assertGreater(barn[0], look({})[0])
+        self.assertGreater(barn[0], glazed[0])
+        self.assertGreater(glazed[1], barn[1])
+
+    def test_shutters_and_a_box_of_plants_come_where_the_row_says_so(self):
+        blue = ("wood", "trim_26354a", "#26354a")
+        m, _ = self.front([0.5, "sash", {"shutters": "#26354a"}])
+        self.assertTrue(points(m, blue))
+        row = [[0.5, "sash", {"shutters": "#26354a"}]]
+        gable, _ = house(self.LOOK | {"windows": {"front": {"1": [], "2": [], "attic": row}}})
+        self.assertGreater(min(q[2] for q in points(gable, blue)), 16)
+        bare, _ = self.front([0.5, "sash", {"shutters": False}])
+        self.assertFalse(points(bare, blue))
+        leaves = lambda m: points(m, ("grass", "box_leaves", "#46603a"))  # noqa: E731
+        self.assertTrue(leaves(self.front([0.5, "sash", {"box": True}])[0]))
+        self.assertFalse(leaves(bare) + leaves(self.front([0.5, "door", {"box": True}])[0]))
+
+    def test_a_look_places_the_windows_of_a_dormer(self):
+        def glass(row):
+            spec = {"side": "left", "at": 0.5, "wide": 5, "high": 1.6, "roof": "shed"}
+            m, mats = house(self.LOOK | {"dormers": [spec | {"windows": row}], "windows": {}})
+            return [q for q in points(m, mats["glass"]) if q[2] > 16.4 and 1 < q[1] < 11]
+
+        apart = glass([[0.15, "sash"], [0.85, "sash"]])
+        self.assertEqual(len(apart), len(glass(2)))
+        spread = [max(q[1] for q in g) - min(q[1] for q in g) for g in (apart, glass(2))]
+        self.assertGreater(spread[0], spread[1] + 0.8)
+
     def test_no_columns_are_small_panes_set_across_in_that_sash_only(self):
         def bars(panes, low, high):
             row = [[0.5, "sash", {"panes": panes}]]
