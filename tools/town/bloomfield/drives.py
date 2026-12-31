@@ -105,10 +105,11 @@ def build(m, p):
         side = (b.y - a.y) * s, (a.x - b.x) * s
         rows.append([(q.x + side[0] * e, q.y + side[1] * e) for e in (-1, 1)])
     low, top = (lambda q: (*q, p.top(*q) - 0.1)), (lambda q: (*q, p.top(*q) + HIGH))
-    for (a, b), (c, d) in zip(rows, rows[1:], strict=False):  # left and right, here and next
-        m.poly([top(a), top(b), top(d), top(c)], STONE)
-        m.poly([low(b), low(d), top(d), top(b)], STONE)
-        m.poly([low(c), low(a), top(a), top(c)], STONE)
-    (a, b), (c, d) = rows[0], rows[-1]
-    m.poly([low(a), low(b), top(b), top(a)], STONE)
-    m.poly([low(d), low(c), top(c), top(d)], STONE)
+    with m.inferred():  # its height is a guess
+        for (a, b), (c, d) in zip(rows, rows[1:], strict=False):  # left and right, here and next
+            m.poly([top(a), top(b), top(d), top(c)], STONE)
+            m.poly([low(b), low(d), top(d), top(b)], STONE)
+            m.poly([low(c), low(a), top(a), top(c)], STONE)
+        (a, b), (c, d) = rows[0], rows[-1]
+        m.poly([low(a), low(b), top(b), top(a)], STONE)
+        m.poly([low(d), low(c), top(c), top(d)], STONE)

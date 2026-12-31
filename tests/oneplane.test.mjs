@@ -12,6 +12,11 @@ test('two faces of different looks in one plane are found with the area they sha
   assert.ok(Math.abs(area([level(0, 0, 1, 20), 0], [level(1, 1, 1, 10), 1]) - 100) < 1e-6);
 });
 
+test('two faces on either side of the border of a cell are found, once', () => {
+  assert.ok(Math.abs(area([level(2, 2, 3.999, 2), 0], [level(2, 2, 4.001, 2), 1]) - 4) < 1e-9);
+  assert.ok(Math.abs(area([level(2, 2, -0.001, 2), 0], [level(2, 2, 0.001, 2), 1]) - 4) < 1e-9);
+});
+
 test('one look, faces apart, faces that look away from each other and faces side by side do not count', () => {
   assert.equal(area([level(4, 4, 1, 3), 0], [level(4, 4, 1, 3), 0]), 0);
   assert.equal(area([level(4, 4, 1, 3), 0], [level(4, 4, 1.02, 3), 1]), 0);

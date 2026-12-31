@@ -834,7 +834,7 @@ def main(folder, out, window=None):
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
-        p.props.rows = [r for r in p.props.rows if p.window.intersects(Point(r[1], r[2]))]
+        p.props.keep(lambda row: p.window.intersects(Point(row[1], row[2])))
         extras = {"treeList": tree_list(p, []),
                   "propList": p.props.square(None, None, m.cell, where["origin"])}  # fmt: skip
         mesh_math.write_glb(m.square(None, None, where["origin"]), out, extras,
