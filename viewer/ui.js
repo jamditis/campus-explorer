@@ -62,7 +62,7 @@ export function createUI(app) {
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
     app.covered = on;
-    for (const el of document.body.children) if (!['load', 'error', 'toast', poster ? 'welcome' : ''].includes(el.id)) el.inert = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', poster ? 'welcome' : ''].includes(el.id)) el.inert = on;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
