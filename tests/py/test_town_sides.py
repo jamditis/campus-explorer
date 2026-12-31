@@ -445,10 +445,13 @@ class Openings(unittest.TestCase):
         m, mats = house(look)
         top = max(p[2] for p in points(m, mats["glass"], lambda p: p[1] < 1))
         over = lambda p: p[1] < 1 and p[2] > top + 0.02  # noqa: E731
-        brick, stone = points(m, mats["head"], over), points(m, mats["sill"], over)
-        self.assertTrue(brick)
-        self.assertLess(min(p[0] for p in stone), min(p[0] for p in brick) - 0.15)
-        self.assertGreater(max(p[0] for p in stone), max(p[0] for p in brick) + 0.15)
+        stone = {round(p[0], 2) for p in points(m, mats["sill"], over)}
+        glass = [p[0] for p in points(m, mats["glass"], lambda p: p[1] < 1)]
+        left, right = min(glass), max(glass)
+        self.assertTrue(stone)
+        self.assertFalse([x for x in stone if left + 0.1 < x < right - 0.1])
+        self.assertLess(min(stone), left - 0.15)
+        self.assertGreater(max(stone), right + 0.15)
 
     def front(self, *row, **more):
         return house(self.LOOK | more | {"windows": {"front": {"1": list(row), "2": []}}})
