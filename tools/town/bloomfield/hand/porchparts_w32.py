@@ -19,7 +19,7 @@ PANELS, WIDE, PIERS, CORNER = "s-378_-286", "s-463_-187", "s-463_-267", "s-375_-
 LATTICE, ARCH, POINTED = "s-363_-161", "s-418_-234", "s-462_-173"
 RAMP = "s-424_-309"
 GABLET = "s-366_-209"
-ONE_WAY = ("s-376_-271", GABLET)  # no steps at the piece of the porch round the corner
+ONE_WAY = ("s-376_-271", "s-370_-223", GABLET)  # no steps round the corner
 LATTICES = (LATTICE, "s-414_-221", "s-408_-183", "s-365_-193", "s-381_-300")
 TONES = {  # roofs of one outline in several colours: (kind, eaves of the part): colour
     "s-439_-160": {("ridge_x", 2.5): "#7d5f55", ("ridge_x", 2.6): "#a9adae"},
@@ -152,6 +152,13 @@ def way_in(h):
     """Where the walk ends: before the steps, where they do not lie before the door."""
     a, b, *_ = porch_of(h)[1][h.head]
     k = porch(h)["steps"]
+    return h.xy(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
+
+
+def stairs(h):
+    """Where the walk ends at the house with the ramp: before the stairs, right of its landing."""
+    a, b, *_ = porch_of(h)[1][h.head]
+    k = (h.groups[1][0] - h.sign(h.head) * a[0 if h.head in "sn" else 1]) / math.dist(a, b)
     return h.xy(a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k)
 
 
@@ -345,5 +352,7 @@ def build(m, p):
         if h.doorway:
             if "steps" in (known.get("porches") or [{}])[0]:
                 h.doorway = [*h.doorway[:2], way_in(h)]
+            if b["id"] == RAMP:
+                h.doorway = [*h.doorway[:2], stairs(h)]
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

@@ -879,8 +879,8 @@
   "edge": "",
   "drive": {
    "side": "left",
-   "wide": 3.7,
-   "out": 0.1,
+   "wide": 3.8,
+   "out": 0.0,
    "to": "s-336_-256",
    "mat": "gravel"
   },
@@ -1006,19 +1006,19 @@
     ],
     "2": [
      [
-      0.17,
+      0.14,
       "sash"
      ],
      [
-      0.33,
+      0.38,
       "sash"
      ],
      [
-      0.67,
+      0.62,
       "sash"
      ],
      [
-      0.83,
+      0.86,
       "sash"
      ]
     ],
@@ -1656,7 +1656,8 @@
    }
   ],
   "unverified": [
-   "windows"
+   "windows",
+   "plants"
   ],
   "windows": {
    "front": {
@@ -1715,6 +1716,10 @@
     "glazing": "picture",
     "steps": false,
     "wall": [
+     "boards",
+     "#f2f1ec"
+    ],
+    "knee": [
      "siding",
      "#d3dbe0"
     ]
@@ -1739,6 +1744,22 @@
   "base": [
    "brick",
    "#8e5a48"
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.5,
+    "out": 1.3,
+    "high": 0.9
+   },
+   {
+    "kind": "low",
+    "at": 0.72,
+    "to": 0.92,
+    "n": 3,
+    "out": 0.8,
+    "high": 0.45
+   }
   ]
  },
  "s-363_-161": {
@@ -4556,7 +4577,8 @@
   "unverified": [
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "drive"
   ],
   "wall": [
    "siding",
@@ -4615,7 +4637,12 @@
    "seen in the street, view of 2025",
    "aerial 2020",
    "seen in the street, October 2026"
-  ]
+  ],
+  "drive": {
+   "side": "front",
+   "wide": 4.3,
+   "at": 0.5
+  }
  },
  "s-337_-272": {
   "unverified": [
