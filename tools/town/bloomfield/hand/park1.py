@@ -243,6 +243,31 @@ def side_porch(f, ground):
     f.face([(*q[3], 44.33), (*q[0], 44.33), ridge[0]], ROOF, (-1, 0, 1))
 
 
+def way_up(f, ground):
+    """The white wooden stair before the small porch, and the ramp from it along the south side."""
+    e0, e1, n = E0 + SIDE[0], E0 + SIDE[1], N0 - SIDE[2]
+    a, b = e0 + 1.1, e1 - 1.1
+    low = ground(*f.at((a + b) / 2, n - 1.8))
+    count = max(2, round((DECK - low) / 0.18))
+    rise = (DECK - low) / count
+    for k in range(1, count):
+        z = DECK - k * rise
+        f.solid(a, b, n - 0.3 * k, n - 0.3 * (k - 1), LOW, z, WHITE)
+    foot = n - 0.3 * (count - 1)
+    for e in (a + 0.05, b - 0.05):
+        balustrade(f, (e, n), (e, foot), DECK, low + rise, WHITE, WHITE)
+        newel(f, (e, foot), low - 0.1, 1.15, WHITE)
+    for p, q in ((e0 + 0.1, a), (b, e1 - 0.1)):
+        balustrade(f, (p, n + 0.06), (q, n + 0.06), DECK, DECK, WHITE, WHITE)
+    n0, n1, far = n + 0.1, n + 1.3, e1 + 8.0
+    end = ground(*f.at(far, (n0 + n1) / 2)) + 0.03
+    f.face([(e1, n0, DECK), (far, n0, end), (far, n1, end), (e1, n1, DECK)], FLOOR, (0, 0, 1))
+    for y, way in ((n0, -1), (n1, 1)):
+        f.face([(e1, y, LOW), (far, y, LOW), (far, y, end), (e1, y, DECK)], WHITE, (0, way, 0))
+        balustrade(f, (e1, y), (far, y), DECK, end, WHITE, WHITE)
+        newel(f, (far, y), end - 0.1, 1.05, WHITE)
+
+
 def body(f):
     """The walls and roofs of the house."""
     west(f)
@@ -314,6 +339,8 @@ def building(m, ground):
     body(f)
     porch(f, ground)
     side_porch(f, ground)
+    with m.inferred():
+        way_up(f, ground)
 
 
 def build(m, p):

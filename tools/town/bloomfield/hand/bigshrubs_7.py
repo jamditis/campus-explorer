@@ -17,7 +17,7 @@ import porches as fore
 from facade import Wall
 from shapely.geometry import Point
 
-SPRUCE, STONE = "1289161139", "1289161138"
+SPRUCE, STONE, ARCH = "1289161139", "1289161138", "1289161175"
 BUSHES = {  # in the plan: east, north, radius, height
     "1289161142": [(384.0, 14.9, 1.7, 2.6), (389.2, 14.0, 1.2, 2.0), (395.5, 14.6, 1.6, 2.4)],
     "1289161144": [(344.4, 18.6, 0.65, 1.1), (346.6, 18.4, 0.65, 1.1), (348.8, 18.2, 0.65, 1.1)],
@@ -54,6 +54,19 @@ def twin_doors(h):
         w.flat(a + 0.14, a + 0.74, z + 0.35, z + 1.95, "glass", 0.07)
 
 
+def columns(h):
+    """Two round white columns under the outer corners of the arched hood."""
+    a, b = h.doorway[:2]
+    way = (b[0] - a[0], b[1] - a[1])
+    long = math.hypot(*way) or 1.0
+    n = (way[0] / long, way[1] / long)
+    for side in (-0.82, 0.82):
+        x, y = a[0] + n[0] * 1.05 - n[1] * side, a[1] + n[1] * 1.05 + n[0] * side
+        ring = [(x + 0.09 * math.cos(math.pi * k / 4), y + 0.09 * math.sin(math.pi * k / 4))
+                for k in range(8)]  # fmt: skip
+        h.m.prism(ring, h.ground(x, y) - 0.05, h.low + h.base + 2.4, h.mats["trim"])
+
+
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
     for t in p.d["trees"] if "RedMaple" in p.d["kinds"] else ():
@@ -82,6 +95,8 @@ def build(m, p):
                 lattice(h, Wall(m, w.at(a, 0, 0)[:2], w.at(b, 0, 0)[:2], w.mats), porch["deep"])
                 for q in ROW:
                     garden.cypress(m, q, p.z(*q) - 0.05, 0.7, 4.0, GREEN)
+            if me == ARCH and h.doorway:
+                columns(h)
             if me == SPRUCE:
                 twin_doors(h)
                 at = (402.3, 72.3)

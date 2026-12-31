@@ -83,7 +83,7 @@ def boards(h):
     ends = [h.xy(*q) for q in h.owner(s, h.extent[s][0] + 1.0, 1).side(s)]
     far = [h.xy(*q) for q in h.owner(s, h.extent[s][1] - 1.0, 1).side(s)]
     rows = ((ends[0], ends[1], ("Premier Family", "Dentistry"), 0.24),
-            (far[0], far[1], ("iCare Pharmacy",), 0.3))  # fmt: skip
+            (far[0], far[1], ("iCare Pharmacy",), 0.25))  # fmt: skip
     for a, b, words, high in rows:
         w = Wall(h.m, a, b, {"green": looks.paint("#22443a"), "gold": looks.paint("#d6c68f"),
                  "beam": looks.paint("#b9b0a2"), "iron": RAIL})  # fmt: skip

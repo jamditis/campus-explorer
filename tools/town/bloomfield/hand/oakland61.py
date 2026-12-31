@@ -51,6 +51,9 @@ def building(m, ground):
     gabled(f, MAIN, 0.35, EAVE, RIDGE, roof, trim, "e", 0.18, 0.35)
     gabled(f, REAR, 0.3, 44.65, 45.9, roof, trim, "e", 0.16, 0.3)
     f.solid(LEAN[0], LEAN[1] + 0.2, LEAN[2] - 0.2, LEAN[3], 42.9, 43.05, trim, True)
+    # the chimney off the middle, that the record of 1977 speaks of
+    f.solid(5.6, 6.2, 5.0, 5.6, 46.4, 49.0, ("brick", "wall_brick_7d4c3d", "#7d4c3d"))
+    f.solid(5.54, 6.26, 4.94, 5.66, 48.85, 49.0, STONE)
     n0, n1 = 3.15, 4.85  # the steps
     foot = ground(*f.at(-1.2, 4.0))
     f.solid(-0.35, 0.4, n0, n1, foot - 0.4, FLOOR, STONE)
