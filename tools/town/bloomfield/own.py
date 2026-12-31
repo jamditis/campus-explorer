@@ -62,7 +62,8 @@ GROUND = {
     **streetpark.GROUND,
     "yard": ("asphalt", "drive_worn", "#66656a"),  # drives and yards (UNVERIFIED)
     "pave": ("concrete", "walk_squares", "#b5aa99"),  # pale concrete on the campus's photographs
-    "kerb": ("concrete", "kerb", "#a79f91"),  # pale stone (UNVERIFIED)
+    # weathered concrete, a little darker than the walk: seen on five streets in December 2026
+    "kerb": ("concrete", "kerb", "#a79f91"),
 }
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
