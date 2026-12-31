@@ -36,7 +36,7 @@ notes/
   UNIFY_SWEEP.md                Ranked breakage and wobble list, worst first, with status
   BOUNDARY.md                   How the modelled area was chosen and extended
   DATA.md, ADDONS.md            Data inputs and the free Blender add-ons used
-AGENTS.md                       Operating rules for AI coding agents (also CLAUDE.md, CODEX.md, GEMINI.md)
+AGENTS.md                       Operating rules for AI coding agents (CLAUDE.md and GEMINI.md import it)
 ```
 
 The `.blend` models are not in git. Each day's model is attached to a [GitHub Release](https://github.com/jamditis/campus-explorer/releases) instead (about 340 MB per file).

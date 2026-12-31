@@ -21,8 +21,8 @@ What is fixed is in [`decisions.md`](decisions.md): read it before you change an
 
 ## What is not here
 
-- **Films, frames, stills and contact sheets.** They are renders, and the repository keeps none (`CLAUDE.md`, hard
-  rule 2). The maintainer has the approved small cuts and their sheets; ask for them when you must compare. Without them,
+- **Films, frames, stills and contact sheets.** They are renders, and the repository keeps none (`AGENTS.md`, hard
+  rule 9). The maintainer has the approved small cuts and their sheets; ask for them when you must compare. Without them,
   film a small cut first: the same plan gives the same film.
 - **The raw recordings** behind the music (some 600 MB). `CREDITS.md` of each score names every source with its page,
   commit or record number and its licence, so they can be fetched again. You need them only to change the music.
