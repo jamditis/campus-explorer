@@ -521,9 +521,14 @@ class House:
         return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
-        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        """A step under each front door without a porch, stoop or deck; none before a garage."""
+        lo, hi = self.extent[self.head]
+        decks = [(lo + (hi - lo) * q.get("at", 0.5), q.get("wide", 3.5) / 2)
+                 for q in self.look.get("decks", [])
+                 if q.get("side", "front") == "front"]  # fmt: skip
         for t, half in groups if self.base > 0.3 else []:
-            lo, hi = self.extent[self.head]
+            if any(abs(t - c) < wide for c, wide in decks):
+                continue
             fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
     def before(self, p):
