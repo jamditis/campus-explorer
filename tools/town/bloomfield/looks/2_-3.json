@@ -631,7 +631,8 @@
       "wood",
       "#7b4a38"
      ]
-    }
+    },
+    "lattice": "#f3f1e8"
    }
   ],
   "src": [
@@ -927,7 +928,8 @@
    "https://commons.wikimedia.org/wiki/File:Mapillary_(alrekur)_2026-01-27_20H13M06S419_(879761978362104_at_k39M74IOvK5PZQ8oBcDWrp_with_Google_Pixel_9_Pro).jpg",
    "https://commons.wikimedia.org/wiki/File:Mapillary_(alrekur)_2026-01-27_20H13M07S353_(1840794069954156_at_k39M74IOvK5PZQ8oBcDWrp_with_Google_Pixel_9_Pro).jpg",
    "seen in the street, October 2026"
-  ]
+  ],
+  "edge": ""
  },
  "1289132310": {
   "front": "e",
@@ -1093,7 +1095,8 @@
     "windows": "sash"
    }
   ],
-  "rail": "#2c2e30"
+  "rail": "#2c2e30",
+  "edge": ""
  },
  "1289132309": {
   "front": "e",
@@ -1221,7 +1224,8 @@
    "https://commons.wikimedia.org/wiki/File:Mapillary_(alrekur)_2026-01-27_20H13M05S351_(904972208895465_at_k39M74IOvK5PZQ8oBcDWrp_with_Google_Pixel_9_Pro).jpg",
    "https://commons.wikimedia.org/wiki/File:Mapillary_(alrekur)_2026-01-27_20H13M06S419_(879761978362104_at_k39M74IOvK5PZQ8oBcDWrp_with_Google_Pixel_9_Pro).jpg",
    "seen in the street, October 2026"
-  ]
+  ],
+  "edge": ""
  },
  "1289132308": {
   "front": "s",
@@ -1971,11 +1975,11 @@
   "fences": [
    {
     "kind": "picket",
-    "side": "front",
-    "out": 2.2,
+    "side": "left",
+    "out": 3.3,
     "high": 0.95,
-    "from": -0.38,
-    "to": -0.02
+    "from": -0.05,
+    "to": 1.0
    }
   ],
   "casing": "#a6b6c3",

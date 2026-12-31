@@ -530,12 +530,14 @@ def mend(p, d, walls=(), gates=(), civic=()):
     # a filling station is paved from wall to walk
     court = getattr(p, "own", None) and getattr(p.own, "forecourts", None)
     if court:
-        court = court().intersection(d["lawn"])
-        d["yard"], d["lawn"] = whole(d["yard"] | court), whole(d["lawn"].difference(court))
-        say.append(f"lawn on the forecourts of filling stations: {court.area:.0f} m2")
+        court = court()
+        green = court.intersection(d["lawn"])
+        d["yard"], d["lawn"] = whole(d["yard"] | green), whole(d["lawn"].difference(green))
+        say.append(f"lawn on the forecourts of filling stations: {green.area:.0f} m2")
     # the drives: straight edges, a way out, no scraps
     drawn = getattr(getattr(p, "own", None), "drawn", None)
-    courts = unary_union([w.buffer(4) for w in civic] + ([drawn()] if drawn else []))
+    courts = [w.buffer(4) for w in civic] + ([drawn()] if drawn else [])
+    courts = unary_union([*courts, *([court] if court else [])])
     kept = {k: d[k].intersection(courts) for k in ("yard", "lawn")}
     n = len(jags(d["yard"], d["lawn"]))
     for _ in range(2):
@@ -613,6 +615,27 @@ def mend(p, d, walls=(), gates=(), civic=()):
     for k in d:  # the net again, for the overlays that follow
         d[k] = whole(shapely.set_precision(d[k], 0.001))
     return say
+
+
+def fill(d, gap, reach=0.8):
+    """Gives the ground that the survey has no kind for to its neighbours in `d`: most of it lies
+    where a house is drawn smaller than its outline. Beside paving a strip `reach` metres wide goes
+    on as that, so that a drive meets its garage; the rest is lawn, or what it borders on most."""
+    hard = [(k, near(d[k])) for k in ("lot", "yard", "pave")]
+    green, got = near(d["lawn"]), {k: [] for k in ("lot", "yard", "pave", "lawn")}
+    for g in polygons(gap):
+        rim = g.buffer(0.05)
+        at = {k: f(g, 1).intersection(rim).area for k, f in [*hard, ("lawn", green)]}
+        most, rest = max(at, key=at.get), g
+        if most == "lawn":
+            for k, f in hard:
+                if at[k]:
+                    wide = f(g, 1).buffer(reach, join_style="mitre")
+                    got[k].append(rest.intersection(wide))
+                    rest = rest.difference(wide)
+        got[most if at[most] else "yard"].append(rest)
+    for k, more in got.items():
+        d[k] = whole(unary_union([d[k], *more]))
 
 
 def no_island(g):

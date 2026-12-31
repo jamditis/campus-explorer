@@ -27,7 +27,8 @@ export function pairs(P, look, gap, each, { flat = 0.9998, whole = false } = {})
     const o = i * 9, ux = P[o + 3] - P[o], uy = P[o + 4] - P[o + 1], uz = P[o + 5] - P[o + 2], vx = P[o + 6] - P[o], vy = P[o + 7] - P[o + 1], vz = P[o + 8] - P[o + 2];
     const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx, l = Math.hypot(x, y, z); if (l < 1e-4) continue; // under half a square centimetre
     N[i * 3] = x / l; N[i * 3 + 1] = y / l; N[i * 3 + 2] = z / l;
-    const lo = [0, 1, 2].map(k => Math.floor(Math.min(P[o + k], P[o + 3 + k], P[o + 6 + k]) / CELL)), hi = [0, 1, 2].map(k => Math.floor(Math.max(P[o + k], P[o + 3 + k], P[o + 6 + k]) / CELL));
+    // `gap` more on each side: the other face of a pair can lie just past the border of a cell
+    const lo = [0, 1, 2].map(k => Math.floor((Math.min(P[o + k], P[o + 3 + k], P[o + 6 + k]) - gap) / CELL)), hi = [0, 1, 2].map(k => Math.floor((Math.max(P[o + k], P[o + 3 + k], P[o + 6 + k]) + gap) / CELL));
     if ((hi[0] - lo[0]) * (hi[1] - lo[1]) * (hi[2] - lo[2] + 1) > MOST) continue;
     for (let a = lo[0]; a <= hi[0]; a++) for (let b = lo[1]; b <= hi[1]; b++) for (let c = lo[2]; c <= hi[2]; c++) {
       const m = [(a + 0.5) * CELL, (b + 0.5) * CELL, (c + 0.5) * CELL], d = (P[o] - m[0]) * N[i * 3] + (P[o + 1] - m[1]) * N[i * 3 + 1] + (P[o + 2] - m[2]) * N[i * 3 + 2];

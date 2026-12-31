@@ -14,8 +14,11 @@ import copy
 import importlib
 import json
 import math
+import os
 import sys
 import zlib
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 from pathlib import Path
 
 import byhand
@@ -48,6 +51,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 from shapes import cdt, edges, faces_of, scraps
 
+FORK = get_context("fork")
 KERB, CELL = 0.15, 15.0
 TOP = 0.15  # how broad the top of a kerb is, level with the walk or the lawn behind it
 GROUND = {
@@ -158,7 +162,9 @@ def areas(g):
                         if q.geom_type == "Polygon"])  # fmt: skip
 
 
-CIVIC = ("college", "school", "government", "library")  # their courts are no drives
+# whose courts are no drives, by their use
+CIVIC = ("college", "school", "government", "library", "church", "retail", "commercial",
+         "fire_station")  # fmt: skip
 
 
 def surfaces(p, hand=(), gates=()):
@@ -187,15 +193,21 @@ def surfaces(p, hand=(), gates=()):
         if named:
             driveways.lay(d, named, walls)
         if p.window.area > 1e6:
-            for name, at in paving.faults(d, p.d["white"]).items():
-                print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]))
+            FORK.Process(target=report, args=(d, p.d["white"])).start()
     return d
+
+
+def report(d, white):
+    """Prints the faults that are left in the ground, beside the build: it takes a minute."""
+    for name, at in paving.faults(d, white).items():
+        print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]), flush=True)
 
 
 def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
     the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
     walks to doors that are of it}, where a look says so."""
+    paving.fill(d, p.window.difference(unary_union([*d.values(), holes, hidden])))
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
@@ -464,19 +476,22 @@ def uncovered(hand, p):
     """The places inside the outlines of the modules by hand over which they draw nothing: a court,
     the foot of a stair. The ground goes on there. Each module builds once into a mesh that nobody
     keeps, with a plan of its own."""
-    trial = spare(p)
-    out = []
-    for q in hand:
-        if not hasattr(q, "footprint"):
-            continue
-        m = mesh_math.Mesh()
-        q.build(m, trial)
-        faces = [Polygon([pos[k][:2] for k in idx[i : i + 3]])
-                 for pos, nrm, idx in m.parts.values() for i in range(0, len(idx), 3)
-                 if nrm[idx[i]][2] > 0.05]  # fmt: skip
-        over = unary_union([f.buffer(0.02) for f in faces if f.area > 1e-5])
-        out.append(q.footprint().difference(over).buffer(-0.04).buffer(0.06))
-    return unary_union(out)
+    bare.all = [q for q in hand if hasattr(q, "footprint")], p
+    with ProcessPoolExecutor(min(12, os.cpu_count() or 1), FORK) as pool:
+        return unary_union(list(pool.map(bare, range(len(bare.all[0])))))
+
+
+def bare(k):
+    """What the module number `k` of `bare.all` leaves open inside its outline. Only in a process of
+    its own: a module may spoil the plan."""
+    hand, p = bare.all
+    q, m = hand[k], mesh_math.Mesh()
+    q.build(m, p)
+    faces = [Polygon([pos[k][:2] for k in idx[i : i + 3]])
+             for pos, nrm, idx in m.parts.values() for i in range(0, len(idx), 3)
+             if nrm[idx[i]][2] > 0.05]  # fmt: skip
+    over = unary_union([f.buffer(0.02) for f in faces if f.area > 1e-5])
+    return q.footprint().difference(over).buffer(-0.04).buffer(0.06)
 
 
 def planted(p, table, road):
@@ -745,6 +760,7 @@ def main(folder, out, window=None):
     p = Plan(read(folder, "plan"), importlib.import_module("own"))
     hand = byhand.modules(folder)
     p.taken = p.own.OWN | set(byhand.owned(hand))
+    letters.trades[:] = read(folder, "trades")
     if window:
         p.window = box(*window).intersection(p.window)
         p.d["buildings"] = [
@@ -760,8 +776,8 @@ def main(folder, out, window=None):
     rail_z = tracks(m, p)
     made = [q.footprint() for q in hand if hasattr(q, "footprint")]
     drawn = {k for q in hand if hasattr(q, "footprint") for k in byhand.ids(q)} | p.own.OWN
-    bare = uncovered([*hand, *getattr(p.own, "BUILT", ())], p)
-    made = unary_union([p.own.holes(), *made]).difference(bare)
+    open_ = uncovered([*hand, *getattr(p.own, "BUILT", ())], p)
+    made = unary_union([p.own.holes(), *made]).difference(open_)
     own = made.buffer(0.4)  # no tree grows through what the place builds itself
     p.d["trees"] = [t for t in p.d["trees"] if not own.contains(Point(t[0], t[1]))]
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
@@ -813,10 +829,12 @@ def main(folder, out, window=None):
     turned = outward.town(m)
     for name, at, size in turned:
         print("inside out:", name, " x ".join(map(str, size)), "m, middle at", at)
+    known = sum(letters.drawn.values())
+    print(f"boards that nobody read: {len(letters.drawn)}, {known} with the map's trade")
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
-        p.props.rows = [r for r in p.props.rows if p.window.intersects(Point(r[1], r[2]))]
+        p.props.keep(lambda row: p.window.intersects(Point(row[1], row[2])))
         extras = {"treeList": tree_list(p, []),
                   "propList": p.props.square(None, None, m.cell, where["origin"])}  # fmt: skip
         mesh_math.write_glb(m.square(None, None, where["origin"]), out, extras,

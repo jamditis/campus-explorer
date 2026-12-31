@@ -147,6 +147,12 @@ class Props:
             self.hold(*q, 0.95)
         return self.put(kind, x, y, turn, tint=tint, lie=2.7, always=True)
 
+    def keep(self, wanted):
+        """Leaves the rows for which `wanted(row)` is true; what they say goes with them."""
+        rows = [(n, row) for n, row in enumerate(self.rows) if wanted(row)]
+        self.says = {k: self.says[n] for k, (n, _) in enumerate(rows) if n in self.says}
+        self.rows = [row for _, row in rows]
+
     def square(self, i, j, cell, origin):
         """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
         kinds, out, says = [], [], {}

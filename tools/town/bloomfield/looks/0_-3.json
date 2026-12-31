@@ -2062,7 +2062,8 @@
     "sign": {
      "color": "#efeee8",
      "ink": "#b3262a",
-     "high": 0.7
+     "high": 0.7,
+     "text": ""
     }
    },
    {
@@ -2090,7 +2091,8 @@
     ],
     "sign": {
      "color": "#1f2022",
-     "high": 0.8
+     "high": 0.8,
+     "text": ""
     },
     "awning": {
      "color": "#1f2022",

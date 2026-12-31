@@ -49,7 +49,8 @@ PATHS = [  # Park Avenue: at the west corner of each of the three flats, a thin 
 # the ground round the pumps of the filling stations, as the aerial has it: no lawn there
 FORECOURTS = [
     [(-169, -151.5), (-151.5, -141.5), (-136, -170), (-161.5, -184)],  # Bloomfield Avenue 630
-    [(484, 150), (492, 150), (492, 157), (484, 157)],  # Beach Street
+    [(482.5, 165), (479.5, 131), (490, 127), (499, 122), (511, 113), (515, 117), (497, 138.5),
+     (503, 145), (492, 157)],  # Beach Street: paved from the walk to the shop and the bank
     [(-261.5, 121), (-238, 122), (-232, 108), (-233, 99), (-247, 94)],  # Bloomfield Avenue 717
 ]
 # the paving between a drive and the roadway
@@ -104,10 +105,11 @@ def build(m, p):
         side = (b.y - a.y) * s, (a.x - b.x) * s
         rows.append([(q.x + side[0] * e, q.y + side[1] * e) for e in (-1, 1)])
     low, top = (lambda q: (*q, p.top(*q) - 0.1)), (lambda q: (*q, p.top(*q) + HIGH))
-    for (a, b), (c, d) in zip(rows, rows[1:], strict=False):  # left and right, here and next
-        m.poly([top(a), top(b), top(d), top(c)], STONE)
-        m.poly([low(b), low(d), top(d), top(b)], STONE)
-        m.poly([low(c), low(a), top(a), top(c)], STONE)
-    (a, b), (c, d) = rows[0], rows[-1]
-    m.poly([low(a), low(b), top(b), top(a)], STONE)
-    m.poly([low(d), low(c), top(c), top(d)], STONE)
+    with m.inferred():  # its height is a guess
+        for (a, b), (c, d) in zip(rows, rows[1:], strict=False):  # left and right, here and next
+            m.poly([top(a), top(b), top(d), top(c)], STONE)
+            m.poly([low(b), low(d), top(d), top(b)], STONE)
+            m.poly([low(c), low(a), top(a), top(c)], STONE)
+        (a, b), (c, d) = rows[0], rows[-1]
+        m.poly([low(a), low(b), top(b), top(a)], STONE)
+        m.poly([low(d), low(c), top(c), top(d)], STONE)
