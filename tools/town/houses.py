@@ -655,6 +655,8 @@ class House:
             away, d = fore.OUT[s], gap[s] - p.over[s] + 0.28
             x, y = x + away[0] * d, y + away[1] * d
             foot = self.ground(*self.xy(x, y)) - self.low - 0.3
+        elif not inside:  # a look puts it before the wall
+            foot = self.ground(*self.xy(x, y)) - self.low - 0.3
         if top > p.z(x, y) + 0.3:
             half = (0.42, 0.3) if s in "sn" else (0.3, 0.42)
             roofparts.cap(self, x, y, half, foot, top, mat or self.mats["chimney"],
