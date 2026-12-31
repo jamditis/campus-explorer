@@ -44,18 +44,20 @@ def plain_notches(body):
 def theatre_front(m, b, mats, ground):
     """The closed theatre's front as seen in the street in October 2026 and on photographs of 2018:
     a square panel of patterned brick in a frame of pale stone with one small window, a tall strip
-    of dark glass with thin mullions on each side, a plain tan wall under them, and the bare steel
-    of the marquee. UNVERIFIED: the sizes."""
+    of blackened panels with thin metal ribs on each side, a plain tan wall under them, and the
+    bare steel of the marquee. UNVERIFIED: the sizes."""
     dark, tile = looks.material("brick", "#8a6c4c"), looks.paint("#d9d0b4")
     more = {
         "dark": dark,
         "tile": tile,
         "light": looks.material("brick", "#a98d68"),
-        "strip": ("glass", "window_23262b", "#23262b"),
-        "mullion": looks.paint("#14161a", "metal"),
+        "strip": looks.paint("#232426", "metal"),
+        "mullion": looks.paint("#4a4d50", "metal"),
         # fmt: skip
         "door": looks.paint("#cfcfc2", "metal"),
         "rust": looks.paint("#38302d", "metal"),
+        "ticket": looks.paint("#8e9092", "metal"),
+        "dark_door": looks.paint("#33302e", "metal"),
     }
     (ax, ay), (bx, by) = THEATRE_FRONT
     w = Wall(m, (ax, ay), (bx, by), mats | more)
@@ -88,6 +90,13 @@ def theatre_front(m, b, mats, ground):
         w.flat(s - 0.8, s + 0.8, foot, z + 3.0, "tile", 0.04)
         w.flat(s - 0.7, s - 0.02, foot, z + 2.9, "door", 0.06)
         w.flat(s + 0.02, s + 0.7, foot, z + 2.9, "door", 0.06)
+    for mid, way in ((0.09, 1), (0.91, -1)):  # at each end a ticket window and a dark door
+        for k, (s, wide, low, high) in enumerate(((-0.6, 0.9, 1.1, 2.4), (0.6, 0.95, 0.0, 2.3))):
+            s = n * mid + s * way
+            foot = max(z, ground(*w.at(s, 0)[:2]) + 0.05)
+            a, e, h0, h1 = s - wide / 2, s + wide / 2, foot + low, foot + high
+            w.flat(a - 0.08, e + 0.08, h0, h1 + 0.08, "tile", 0.04)
+            w.flat(a, e, h0, h1, "dark_door" if k else "ticket", 0.06)
     a, e = n * 0.2, n * 0.8
     for h in (3.35, 4.15):  # the frame of the marquee: two rings, posts, cross bars
         w.slab(a, e, z + h, z + h + 0.12, 2.3, "rust", back=2.18)
@@ -155,8 +164,8 @@ def build(m, p):
             side = max((q for q in body.walls if q[2] == "right"), key=lambda q: q[4] - q[3])
             w, top = Wall(m, *side[:2], {}), body_top(b)
             with m.inferred():
-                for wide, z0, z1, mat in ((0.5, top - 1.0, top + 1.05, "#7a5647"),
-                                          (0.56, top + 1.05, top + 1.17, "#4d3a33")):  # fmt: skip
+                for wide, z0, z1, mat in ((0.5, top - 1.0, top + 1.05, "#a88e66"),
+                                          (0.56, top + 1.05, top + 1.17, "#6b5a43")):  # fmt: skip
                     s, o = 2.5, wide - 0.5
                     ring = [w.at(s + i, 0, j)[:2] for i, j in (
                             (-wide, 0.03 + o), (-wide, -0.7 - o),
