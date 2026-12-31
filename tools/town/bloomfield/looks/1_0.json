@@ -4,8 +4,7 @@
    "Bloomfield Green nomination 1977",
    "Bloomfield Green nomination 1977, photograph",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "door",
@@ -103,8 +102,7 @@
    {
     "kind": "open",
     "posts": "round",
-    "solid": false,
-    "lattice": true
+    "solid": false
    },
    {
     "kind": "open",
@@ -989,8 +987,7 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "unverified": [
    "windows.left",
@@ -1041,7 +1038,7 @@
   ],
   "chimneys": [
    [
-    15.75,
+    15.1,
     3.75,
     9.0
    ]
@@ -1082,8 +1079,7 @@
       0.5,
       "door",
       {
-       "light": 0.8,
-       "sides": true
+       "light": 0.8
       }
      ],
      [
@@ -1136,11 +1132,7 @@
    }
   },
   "garage": "#eeeeea",
-  "storeys": 2,
-  "chimney": [
-   "stucco",
-   "#e9e6de"
-  ]
+  "storeys": 2
  },
  "1289161166": {
   "src": [
@@ -1788,8 +1780,7 @@
       "wood",
       "#6e3a2e"
      ]
-    },
-    "lattice": true
+    }
    }
   ],
   "windows": {
@@ -1799,8 +1790,7 @@
       0.58,
       "door",
       {
-       "light": 0.3,
-       "sides": true
+       "light": 0.3
       }
      ],
      [
@@ -2028,15 +2018,6 @@
     "from": 0.3,
     "to": 1.15
    }
-  ],
-  "skylights": [
-   {
-    "side": "left",
-    "at": 0.45,
-    "up": 2.0,
-    "wide": 0.8,
-    "high": 1.1
-   }
   ]
  },
  "1289161151": {
@@ -2137,11 +2118,7 @@
      ],
      [
       0.81,
-      "door",
-      {
-       "light": 0.25,
-       "over": true
-      }
+      "door"
      ]
     ],
     "2": "3 arch",
@@ -2357,11 +2334,7 @@
      ],
      [
       0.87,
-      "door",
-      {
-       "light": 0.3,
-       "over": true
-      }
+      "door"
      ]
     ],
     "2": 4,
@@ -2526,16 +2499,14 @@
       0.12,
       "door",
       {
-       "light": 0.4,
-       "color": "#26282a"
+       "light": 0.4
       }
      ],
      [
       0.87,
       "door",
       {
-       "light": 0.6,
-       "color": "#c3d0c4"
+       "light": 0.6
       }
      ]
     ],
@@ -3021,8 +2992,7 @@
       "brick",
       "#8a4b3e"
      ]
-    },
-    "rail": "iron"
+    }
    }
   ],
   "windows": {
@@ -3391,8 +3361,7 @@
       0.5,
       "double",
       {
-       "light": 0.35,
-       "glass": "fan"
+       "light": 0.35
       }
      ],
      [

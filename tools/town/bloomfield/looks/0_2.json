@@ -81,51 +81,22 @@
       0.77,
       "door",
       {
-       "light": 0.8,
-       "sides": true,
-       "surround": "#efeee9"
+       "light": 0.8
       }
      ]
     ],
     "2": [
      [
       0.17,
-      "sash",
-      {
-       "panes": [
-        3,
-        2,
-        3,
-        2
-       ],
-       "shutters": true
-      }
+      "sash"
      ],
      [
       0.5,
-      "sash",
-      {
-       "panes": [
-        3,
-        2,
-        3,
-        2
-       ],
-       "shutters": true
-      }
+      "sash"
      ],
      [
       0.83,
-      "sash",
-      {
-       "panes": [
-        3,
-        2,
-        3,
-        2
-       ],
-       "shutters": true
-      }
+      "sash"
      ]
     ]
    },
@@ -224,7 +195,7 @@
     "kind": "stoop",
     "at": 0.77,
     "deep": 1.3,
-    "rail": "iron",
+    "rail": true,
     "colors": {
      "steps": [
       "brick",
@@ -552,8 +523,7 @@
       0.33,
       "door",
       {
-       "light": 0.3,
-       "sides": true
+       "light": 0.3
       }
      ],
      [
@@ -1146,8 +1116,7 @@
       0.59,
       "door",
       {
-       "light": 0.25,
-       "color": "#2c4a3a"
+       "light": 0.5
       }
      ],
      [
@@ -1204,14 +1173,7 @@
     "at": 0.75,
     "wide": 4.6,
     "deep": 2.2,
-    "roof": "shed",
-    "colors": {
-     "steps": [
-      "concrete",
-      "#7a3a32"
-     ]
-    },
-    "rail": "iron"
+    "roof": "shed"
    }
   ],
   "parts": [

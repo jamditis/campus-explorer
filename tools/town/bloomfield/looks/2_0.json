@@ -62,13 +62,7 @@
       {
        "w": 1.2,
        "h": 0.65,
-       "sill": 1.0,
-       "panes": [
-        3,
-        2,
-        1,
-        1
-       ]
+       "sill": 1.0
       }
      ]
     ]
@@ -139,8 +133,7 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, view of 2025"
   ],
   "chimneys": [
    [
@@ -189,8 +182,7 @@
       "door",
       {
        "light": 0.85,
-       "color": "#eeece5",
-       "sides": true
+       "color": "#eeece5"
       }
      ]
     ],
@@ -246,8 +238,7 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ]
  },
  "1289150684": {
@@ -268,7 +259,7 @@
   "chimneys": [
    [
     3.5,
-    -0.25,
+    0.6,
     8.85
    ]
   ],
@@ -530,8 +521,7 @@
   "rail": "#2c2e30",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "roof": "#8f8579",
   "chimneys": [
@@ -1002,11 +992,7 @@
       0.25,
       "door",
       {
-       "light": 0.5,
-       "grid": [
-        3,
-        3
-       ]
+       "light": 0.5
       }
      ],
      [
@@ -1125,8 +1111,7 @@
   "shutters": "#6e2a2b",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ]
  },
  "1289150689": {
@@ -1589,7 +1574,7 @@
   "chimneys": [
    [
     4.6,
-    -0.25,
+    0.4,
     10.9
    ]
   ],
@@ -1600,9 +1585,7 @@
   "rail": "#eeece5",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen from the air, words of December 2026",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "base": [
    "concrete",
@@ -1819,9 +1802,7 @@
   "roof": "#8f7063",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen from the air, words of December 2026",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "base": [
    "concrete",
@@ -1830,13 +1811,9 @@
   "chimneys": [
    [
     2.6,
-    8.25,
+    7.6,
     10.6
    ]
-  ],
-  "chimney": [
-   "stucco",
-   "#a49c84"
   ]
  },
  "s438_152": {
@@ -2060,8 +2037,7 @@
       "door",
       {
        "light": 0.7,
-       "shutters": false,
-       "glass": "oval"
+       "shutters": false
       }
      ]
     ]
@@ -2104,8 +2080,7 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "roof": "#927765",
   "shutters": "#7a4539",
@@ -2163,8 +2138,7 @@
       0.13,
       "door",
       {
-       "light": 0.8,
-       "sides": "right"
+       "light": 0.8
       }
      ],
      [
@@ -2228,8 +2202,7 @@
   ],
   "src": [
    "Bloomfield Green nomination 1977",
-   "seen in the street, view of 2025",
-   "seen in the street, October 2026"
+   "seen in the street, view of 2025"
   ],
   "walls": {
    "1": [
@@ -2318,7 +2291,7 @@
   "chimneys": [
    [
     5.6,
-    -0.25,
+    0.7,
     9.0
    ]
   ],
@@ -2399,15 +2372,13 @@
       "wood",
       "#6b2f2b"
      ]
-    },
-    "lattice": "#eceae4"
+    }
    }
   ],
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "roof": "#6d7986"
  },
@@ -3322,8 +3293,7 @@
       "boards",
       "#c4cbb8"
      ]
-    },
-    "lattice": "#efeee8"
+    }
    }
   ],
   "unverified": [
@@ -4555,36 +4525,28 @@
       0.13,
       "garage",
       {
-       "w": 2.3,
-       "panels": 4,
-       "glazed": true
+       "w": 2.3
       }
      ],
      [
       0.377,
       "garage",
       {
-       "w": 2.3,
-       "panels": 4,
-       "glazed": true
+       "w": 2.3
       }
      ],
      [
       0.623,
       "garage",
       {
-       "w": 2.3,
-       "panels": 4,
-       "glazed": true
+       "w": 2.3
       }
      ],
      [
       0.87,
       "garage",
       {
-       "w": 2.3,
-       "panels": 4,
-       "glazed": true
+       "w": 2.3
       }
      ]
     ],
@@ -4613,8 +4575,7 @@
   "roof": "#55585a",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "parts": [
    [
@@ -4744,9 +4705,7 @@
       0.5,
       "garage",
       {
-       "w": 4.6,
-       "panels": 6,
-       "glazed": true
+       "w": 4.6
       }
      ]
     ],
@@ -4778,8 +4737,7 @@
   "roof": "#535e69",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "garage": "#efeee9"
  },
@@ -4834,18 +4792,7 @@
   "roof": "#4e5864",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen from the air, view of 2025",
-   "seen from the air, words of December 2026",
-   "seen in the street, October 2026"
-  ],
-  "solar": [
-   {
-    "side": "left",
-    "at": 0.5,
-    "up": 0.6,
-    "cols": 3,
-    "rows": 2
-   }
+   "seen from the air, view of 2025"
   ]
  },
  "1289150697": {
@@ -4866,9 +4813,7 @@
       0.5,
       "garage",
       {
-       "w": 4.4,
-       "panels": 6,
-       "glazed": true
+       "w": 4.4
       }
      ]
     ],
@@ -4890,8 +4835,7 @@
   "roof": "#736a5f",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ]
  },
  "1289161178": {
@@ -4910,19 +4854,11 @@
     "1": [
      [
       0.25,
-      "garage",
-      {
-       "panels": 4,
-       "glazed": true
-      }
+      "garage"
      ],
      [
       0.75,
-      "garage",
-      {
-       "panels": 4,
-       "glazed": true
-      }
+      "garage"
      ]
     ],
     "attic": []
@@ -4949,8 +4885,7 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "garage": "#efeee9",
   "parts": [
@@ -4981,19 +4916,11 @@
     "1": [
      [
       0.25,
-      "garage",
-      {
-       "panels": 4,
-       "glazed": true
-      }
+      "garage"
      ],
      [
       0.75,
-      "garage",
-      {
-       "panels": 4,
-       "glazed": true
-      }
+      "garage"
      ]
     ],
     "attic": []
@@ -5021,8 +4948,7 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "garage": "#efeee9"
  },

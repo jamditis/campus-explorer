@@ -1412,9 +1412,7 @@
       0.16,
       "door",
       {
-       "light": 0.7,
-       "glass": "oval",
-       "sides": "right"
+       "light": 0.7
       }
      ],
      [
@@ -1472,8 +1470,7 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "base_high": 1.35
  },
@@ -1541,18 +1538,13 @@
     "1": [
      [
       0.3,
-      "pair"
+      "flanked"
      ],
      [
       0.8,
       "door",
       {
-       "light": 0.5,
-       "grid": [
-        3,
-        4
-       ],
-       "sides": "left"
+       "light": 0.5
       }
      ]
     ],
@@ -1600,8 +1592,7 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "base_high": 1.35
  },
@@ -1864,8 +1855,7 @@
   },
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "walls": {
    "right": [
@@ -1874,11 +1864,7 @@
    ]
   },
   "casing": "#2c3850",
-  "frame": "#eceae4",
-  "chimney": [
-   "brick",
-   "#2f3645"
-  ]
+  "frame": "#eceae4"
  },
  "1289150672": {
   "unverified": [
@@ -1951,8 +1937,7 @@
       0.12,
       "door",
       {
-       "light": 0.75,
-       "glass": "oval"
+       "light": 0.75
       }
      ],
      [
@@ -1967,9 +1952,7 @@
       "garage",
       {
        "w": 2.3,
-       "h": 1.65,
-       "panels": 4,
-       "glazed": true
+       "h": 1.65
       }
      ]
     ],
@@ -2055,17 +2038,6 @@
     "colors": {
      "roof": "#dedcd4"
     }
-   },
-   {
-    "side": "front",
-    "from": 0.76,
-    "to": 1,
-    "z": 2.75,
-    "deep": 0.6,
-    "rise": 0.35,
-    "colors": {
-     "roof": "#8f938f"
-    }
    }
   ],
   "fences": [
@@ -2081,10 +2053,8 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
-  ],
-  "dormers": []
+   "seen in the street and from the air, views of 2020 to 2025"
+  ]
  },
  "1289150671": {
   "unverified": [
@@ -2307,7 +2277,7 @@
    ]
   },
   "trim": "#efeee9",
-  "door": "#c8552e",
+  "door": "#b8482b",
   "roof": "#353b41",
   "panes": [
    1,
@@ -2323,8 +2293,7 @@
     "wide": 2.8,
     "deep": 1.7,
     "roof": "shed",
-    "posts": "pier",
-    "rail": "iron"
+    "posts": "pier"
    }
   ],
   "windows": {
@@ -2398,15 +2367,6 @@
     "ridge_y",
     5.54,
     0.56
-   ],
-   [
-    6.0,
-    10.0,
-    8.0,
-    12.0,
-    "hip",
-    8.4,
-    0.3
    ]
   ],
   "pents": [
@@ -2441,8 +2401,7 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "window": "sash",
   "pier": [
@@ -2463,11 +2422,7 @@
    [
     6.5,
     4.9,
-    12.4,
-    [
-     "brick",
-     "#8d8a86"
-    ]
+    12.4
    ],
    [
     11.5,
@@ -2574,23 +2529,20 @@
     "to": 1.1,
     "out": 4.1,
     "high": 0.4,
-    "color": "#a09a8e",
-    "gate": 0.72
+    "color": "#a09a8e"
    },
    {
     "kind": "hedge",
     "from": 0.36,
     "to": 1.1,
     "out": 3.75,
-    "high": 1.5,
-    "gate": 0.72
+    "high": 1.5
    }
   ],
   "src": [
    "seen in the street, view of 2020",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "front": "w",
   "base": [
@@ -2612,53 +2564,16 @@
       "#ecebe6"
      ]
     }
-   },
-   {
-    "side": "left",
-    "at": 0.3,
-    "wide": 2.2,
-    "high": 1.5,
-    "back": 0.8,
-    "roof": "gable",
-    "windows": 2,
-    "colors": {
-     "wall": [
-      "siding",
-      "#ecebe6"
-     ]
-    }
-   },
-   {
-    "side": "left",
-    "at": 0.75,
-    "wide": 2.2,
-    "high": 1.5,
-    "back": 0.8,
-    "roof": "gable",
-    "windows": 2,
-    "colors": {
-     "wall": [
-      "siding",
-      "#ecebe6"
-     ]
-    }
    }
   ],
-  "rail": "#2c2e30",
-  "panes": [
-   1,
-   1,
-   1,
-   1
-  ]
+  "rail": "#2c2e30"
  },
  "1289197390": {
   "src": [
    "Bloomfield Green nomination 1977",
    "NJDEP survey",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.left",
@@ -2716,8 +2631,7 @@
       "brick",
       "#8f5545"
      ]
-    },
-    "rail": "iron"
+    }
    }
   ],
   "windows": {
@@ -2738,8 +2652,7 @@
       0.84,
       "door",
       {
-       "light": 0.35,
-       "glass": "fan"
+       "light": 0.3
       }
      ]
     ],
@@ -2831,19 +2744,7 @@
     "high": 1.8
    }
   ],
-  "casing": "#f1efe9",
-  "rail": "#26282a",
-  "plants": [
-   {
-    "kind": "RedMaple",
-    "at": 0.2,
-    "out": 5.0,
-    "high": 7.0
-   }
-  ],
-  "guesses": [
-   "plants: the place and the size of the red maple"
-  ]
+  "casing": "#f1efe9"
  },
  "1289132269": {
   "src": [
@@ -2884,15 +2785,6 @@
     "ridge_x",
     6.4,
     0.84
-   ],
-   [
-    5.0,
-    9,
-    11,
-    13.3,
-    "ridge_y",
-    5.8,
-    0.62
    ]
   ],
   "chimneys": [
@@ -2925,8 +2817,7 @@
       "boards",
       "#2f4a38"
      ]
-    },
-    "lattice": "#e9e1cc"
+    }
    }
   ],
   "windows": {
@@ -3060,8 +2951,8 @@
   ],
   "chimneys": [
    [
-    7.85,
-    4.2,
+    7.55,
+    5.0,
     10.6
    ]
   ],
@@ -3099,12 +2990,7 @@
       0.8,
       "door",
       {
-       "light": 0.7,
-       "grid": [
-        3,
-        4
-       ],
-       "sides": true
+       "light": 0.7
       }
      ]
     ],
@@ -3247,7 +3133,7 @@
   ],
   "chimneys": [
    [
-    7.85,
+    7.15,
     3.75,
     10.9
    ]
@@ -3277,8 +3163,7 @@
       "door",
       {
        "light": 0.7,
-       "shutters": false,
-       "sides": true
+       "shutters": false
       }
      ]
     ],
@@ -3427,7 +3312,7 @@
   ],
   "chimneys": [
    [
-    8.25,
+    7.0,
     4.6,
     9.6
    ]
@@ -3707,8 +3592,7 @@
     "roof": "hip",
     "posts": "square",
     "height": 3.4,
-    "steps": 0.5,
-    "lattice": "#efeee8"
+    "steps": 0.5
    }
   ],
   "windows": {
@@ -3739,8 +3623,7 @@
    }
   },
   "src": [
-   "seen in the street, view of 2025",
-   "seen in the street, October 2026"
+   "seen in the street, view of 2025"
   ],
   "walls": {
    "front.1": [
@@ -3783,17 +3666,7 @@
     0.8
    ]
   ],
-  "dormers": [
-   {
-    "side": "right",
-    "at": 0.35,
-    "wide": 2.0,
-    "high": 1.5,
-    "back": 0.8,
-    "roof": "gable",
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "porches": [
    {
     "kind": "open",
@@ -3802,7 +3675,7 @@
     "deep": 1.9,
     "posts": "square",
     "roof": "gable",
-    "rail": true,
+    "rail": "wall",
     "colors": {
      "trim": "#e8e3d2",
      "wall": [
@@ -3882,14 +3755,9 @@
   "frame": "#3e5b44",
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
-  "returns": true,
-  "chimney": [
-   "brick",
-   "#4a3a34"
-  ]
+  "returns": true
  },
  "1289150674": {
   "unverified": [
@@ -3931,12 +3799,7 @@
       0.17,
       "door",
       {
-       "light": 0.5,
-       "sides": true,
-       "grid": [
-        2,
-        2
-       ]
+       "light": 0.5
       }
      ],
      [
@@ -4104,8 +3967,7 @@
    ]
   ],
   "src": [
-   "seen in the street, view of 2025",
-   "seen in the street, October 2026"
+   "seen in the street, view of 2025"
   ],
   "base_high": 0.85
  },

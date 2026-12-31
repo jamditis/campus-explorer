@@ -55,8 +55,7 @@
       {
        "sill": 0.6,
        "h": 2.4,
-       "light": 0.7,
-       "over": true
+       "light": 0.7
       }
      ],
      [
@@ -796,8 +795,7 @@
      "roof": "#75553c",
      "trim": "#efeee8"
     },
-    "roof": "hip",
-    "lattice": "#efeee8"
+    "roof": "hip"
    }
   ],
   "wall": [
@@ -830,8 +828,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2019 to 2026"
   ]
  },
  "1288467564": {
@@ -957,8 +954,7 @@
       "concrete",
       "#9a9a97"
      ]
-    },
-    "lattice": "#efeee8"
+    }
    }
   ],
   "panes": [
@@ -978,8 +974,7 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2020",
    "seen in the street and from the air, views of 2019 to 2026",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "shutters": "#232425",
   "roof": "#535c67",
@@ -1369,9 +1364,7 @@
       0.82,
       "door",
       {
-       "light": 0.75,
-       "glass": "oval",
-       "sides": true
+       "light": 0.75
       }
      ]
     ],
@@ -1492,9 +1485,7 @@
       0.16,
       "door",
       {
-       "light": 0.7,
-       "sides": true,
-       "over": true
+       "light": 0.7
       }
      ],
      [
@@ -1537,8 +1528,7 @@
       "concrete",
       "#9a9a97"
      ]
-    },
-    "lattice": "#4a4744"
+    }
    }
   ],
   "wall": [
@@ -1649,8 +1639,7 @@
       "wood",
       "#8b8174"
      ]
-    },
-    "lattice": "#efeee8"
+    }
    }
   ],
   "wall": [
@@ -1780,8 +1769,7 @@
       "wood",
       "#8b8174"
      ]
-    },
-    "lattice": "#efeee8"
+    }
    }
   ],
   "wall": [
@@ -1794,8 +1782,7 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street and from the air, views of 2019 to 2026",
-   "seen from the air, view of 2025",
-   "seen in the street, October 2026"
+   "seen from the air, view of 2025"
   ],
   "trim": "#efeee8",
   "base": [
@@ -2226,8 +2213,7 @@
     "colors": {
      "trim": "#f0efea",
      "roof": "#4b5a50"
-    },
-    "lattice": "#efeee8"
+    }
    }
   ],
   "wall": [
@@ -2268,8 +2254,7 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026",
-   "seen in the street, October 2026"
+   "seen in the street and from the air, views of 2019 to 2026"
   ],
   "bays": [
    {
@@ -3194,8 +3179,7 @@
       "wood",
       "#8b8174"
      ]
-    },
-    "lattice": "#e9e1cc"
+    }
    }
   ],
   "casing": "#cdb996",

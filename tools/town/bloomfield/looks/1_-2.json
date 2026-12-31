@@ -500,8 +500,7 @@
       "concrete",
       "#96958f"
      ]
-    },
-    "lattice": true
+    }
    }
   ],
   "dormers": [],
@@ -887,8 +886,7 @@
       0.45,
       "door",
       {
-       "light": 0.55,
-       "surround": "#efeee9"
+       "light": 0.4
       }
      ],
      [
@@ -1235,7 +1233,7 @@
       0.66,
       "door",
       {
-       "light": 0.55
+       "light": 0.4
       }
      ]
     ]
@@ -1324,8 +1322,7 @@
       "boards",
       "#7a6550"
      ]
-    },
-    "lattice": true
+    }
    }
   ],
   "panes": [

@@ -38,7 +38,7 @@
   ],
   "chimneys": [
    [
-    9.75,
+    9.4,
     5.2,
     10.7
    ]
@@ -170,7 +170,7 @@
   "chimneys": [
    [
     5.5,
-    -0.25,
+    0.8,
     10.4
    ]
   ],
@@ -195,8 +195,7 @@
       0.25,
       "door",
       {
-       "light": 0.5,
-       "lamps": true
+       "light": 0.5
       }
      ],
      [
@@ -727,8 +726,7 @@
   "src": [
    "seen in the street, October 2026",
    "seen in the street, view of 2025"
-  ],
-  "rail": "#efeeea"
+  ]
  },
  "s393_372": {
   "front": "s",
@@ -1277,23 +1275,7 @@
   ],
   "roof": "#7b847c",
   "rail": "#26282a",
-  "base_high": 0.85,
-  "skylights": [
-   {
-    "side": "front",
-    "at": 0.18,
-    "up": 2.2,
-    "wide": 0.7,
-    "high": 1.0
-   },
-   {
-    "side": "front",
-    "at": 0.36,
-    "up": 2.2,
-    "wide": 0.7,
-    "high": 1.0
-   }
-  ]
+  "base_high": 0.85
  },
  "s387_390": {
   "front": "e",
@@ -1482,12 +1464,10 @@
     "attic": [
      [
       0.516,
-      "sash",
+      "pair",
       {
-       "w": 0.75,
-       "h": 1.1,
-       "shutters": true,
-       "head": "hood"
+       "w": 1.4,
+       "h": 1.1
       }
      ]
     ]
@@ -1508,8 +1488,7 @@
       "wood",
       "#eceae3"
      ]
-    },
-    "brackets": true
+    }
    }
   ],
   "shutters": "#26282a",
@@ -1595,7 +1574,7 @@
      ],
      [
       0.84,
-      "small"
+      "sash"
      ]
     ],
     "attic": [
@@ -1710,15 +1689,7 @@
     "1": [
      [
       0.2,
-      "pair",
-      {
-       "panes": [
-        3,
-        2,
-        3,
-        2
-       ]
-      }
+      "pair"
      ],
      [
       0.5,
@@ -1729,15 +1700,7 @@
      ],
      [
       0.8,
-      "pair",
-      {
-       "panes": [
-        3,
-        2,
-        3,
-        2
-       ]
-      }
+      "pair"
      ]
     ],
     "2": [
@@ -1847,16 +1810,12 @@
       0.18,
       "door",
       {
-       "light": 0.5,
-       "lamps": true
+       "light": 0.5
       }
      ],
      [
       0.66,
-      "pair",
-      {
-       "shutters": true
-      }
+      "triple"
      ]
     ],
     "2": [
@@ -1885,9 +1844,10 @@
     "attic": [
      [
       0.5,
-      "sash",
+      "pair",
       {
-       "shutters": true
+       "w": 1.4,
+       "h": 1.1
       }
      ]
     ]
@@ -2020,14 +1980,6 @@
      [
       0.5,
       "sash"
-     ],
-     [
-      0.72,
-      "door",
-      {
-       "light": 0.4,
-       "color": "#a03a34"
-      }
      ]
     ],
     "2": [
@@ -2064,8 +2016,7 @@
       "wood",
       "#7a3a34"
      ]
-    },
-    "lattice": true
+    }
    }
   ],
   "roof": "#62676a",
@@ -2199,8 +2150,7 @@
       0.83,
       "door",
       {
-       "light": 0.25,
-       "over": true
+       "light": 0.25
       }
      ]
     ],
@@ -2428,8 +2378,7 @@
     "wide": 2.8,
     "deep": 1.6,
     "posts": "box",
-    "roof": "gable",
-    "rail": true
+    "roof": "gable"
    }
   ],
   "roof": "#616b73",
@@ -2441,30 +2390,6 @@
   "base": [
    "stucco",
    "#74777a"
-  ],
-  "rail": "#f0eee8",
-  "skylights": [
-   {
-    "side": "left",
-    "at": 0.3,
-    "up": 1.8,
-    "wide": 0.7,
-    "high": 1.0
-   },
-   {
-    "side": "left",
-    "at": 0.45,
-    "up": 1.8,
-    "wide": 0.7,
-    "high": 1.0
-   },
-   {
-    "side": "left",
-    "at": 0.6,
-    "up": 1.8,
-    "wide": 0.7,
-    "high": 1.0
-   }
   ]
  },
  "s456_399": {
@@ -2538,8 +2463,7 @@
       0.82,
       "door",
       {
-       "light": 0,
-       "panels": 6
+       "light": 0
       }
      ]
     ],
@@ -2675,9 +2599,7 @@
       0.82,
       "door",
       {
-       "light": 0.35,
-       "glass": "fan",
-       "lamps": true
+       "light": 0.3
       }
      ]
     ],
@@ -3012,28 +2934,12 @@
       }
      ],
      [
-      0.52,
-      "pair",
-      {
-       "panes": [
-        3,
-        2,
-        1,
-        1
-       ]
-      }
+      0.5,
+      "pair"
      ],
      [
-      0.82,
-      "pair",
-      {
-       "panes": [
-        3,
-        2,
-        1,
-        1
-       ]
-      }
+      0.8,
+      "pair"
      ]
     ],
     "2": [
@@ -3359,8 +3265,7 @@
       "concrete",
       "#cfcbc0"
      ]
-    },
-    "lattice": true
+    }
    }
   ],
   "roof": "#545558",
@@ -3397,10 +3302,9 @@
     "1": [
      [
       0.3,
-      "door",
+      "double",
       {
-       "light": 0.6,
-       "sides": true
+       "light": 0.6
       }
      ],
      [
@@ -3504,31 +3408,7 @@
    ]
   ],
   "src": [
-   "seen in the street, view of 2026",
-   "seen in the street, October 2026"
-  ],
-  "skylights": [
-   {
-    "side": "right",
-    "at": 0.3,
-    "up": 1.6,
-    "wide": 0.7,
-    "high": 1.0
-   },
-   {
-    "side": "right",
-    "at": 0.42,
-    "up": 1.6,
-    "wide": 0.7,
-    "high": 1.0
-   },
-   {
-    "side": "right",
-    "at": 0.85,
-    "up": 1.6,
-    "wide": 0.7,
-    "high": 1.0
-   }
+   "seen in the street, view of 2026"
   ]
  },
  "s396_471": {
@@ -3582,10 +3462,7 @@
     "attic": [
      [
       0.5,
-      "triple",
-      {
-       "head": "hood"
-      }
+      "triple"
      ]
     ]
    }
@@ -3665,8 +3542,7 @@
   "src": [
    "seen in the street, view of 2026",
    "seen from the air, October 2026",
-   "chimney colour from the street and air notes",
-   "seen in the street, October 2026"
+   "chimney colour from the street and air notes"
   ]
  },
  "s356_475": {
@@ -3727,8 +3603,7 @@
       0.14,
       "door",
       {
-       "light": 0.5,
-       "sides": "left"
+       "light": 0.5
       }
      ],
      [
@@ -3797,13 +3672,7 @@
    "seen in the street, October 2026",
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen from the air, October 2026"
-  ],
-  "walls": {
-   "front.1": [
-    "siding",
-    "#ece3c4"
-   ]
-  }
+  ]
  },
  "s333_478": {
   "front": "n",
