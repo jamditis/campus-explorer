@@ -146,7 +146,8 @@ class Houses(unittest.TestCase):
             self.assertTrue(points(m, mats["glass"], lambda p: p[2] > 16.4 and p[0] > 5))
         for kind in ("picket", "iron", "chain", "hedge", "wall", "board"):
             m, _ = house({"fences": [{"kind": kind, "out": 4, "gate": 0.5}]})
-            got = [p for k, v in m.parts.items() if k[0][1].startswith("fence") for p in v[0]]
+            name = "SW_foliage_hedge" if kind == "hedge" else "fence"
+            got = [p for k, v in m.parts.items() if k[0][1].startswith(name) for p in v[0]]
             self.assertTrue(got)
             self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
 
@@ -404,6 +405,7 @@ class Tables(unittest.TestCase):
             (Path(d) / "looks/0_0.json").write_text(json.dumps({"2": {"name": "b"}}))
             self.assertEqual(set(looks.table(d)), {"1", "2"})
             (Path(d) / "looks/0_1.json").write_text(json.dumps({"1": {}}))
+            looks.table.cache_clear()
             with self.assertRaises(ValueError):
                 looks.table(d)
 

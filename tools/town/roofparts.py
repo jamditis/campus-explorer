@@ -229,11 +229,17 @@ def skylight(h, q):
     t = lo + (hi - lo) * q.get("at", 0.5)
     p, sign = h.owner(s, t, 1), h.sign(s)
     edge, way, run = h.face_of(p, s), 1 if s in "sw" else -1, q.get("up", 1.8)
-    slope = (p.climb(run + 0.1) - p.climb(run)) / 0.1
+    flat = lambda e, r: (sign * e, edge + way * r) if s in "sn" else (edge + way * r, sign * e)  # noqa: E731
+    (x, y), d = flat(t, run + 0.05), 0.02  # the plane of the roof there, also over a gable's side
+    base, dx, dy = p.z(x, y), p.z(x + d, y) - p.z(x - d, y), p.z(x, y + d) - p.z(x, y - d)
+    dx, dy = dx / (2 * d), dy / (2 * d)
+    slope = way * (dy if s in "sn" else dx)
     far, half = run + q.get("high", 1.1) / math.hypot(1, slope), q.get("wide", 0.75) / 2
-    spot = lambda e, r, z: (*((sign * e, edge + way * r) if s in "sn"  # noqa: E731
-                              else (edge + way * r, sign * e)), p.low + p.climb(run)
-                            + slope * (r - run) + z)  # fmt: skip
+
+    def spot(e, r, z):
+        u, v = flat(e, r)
+        return u, v, base + dx * (u - x) + dy * (v - y) + z
+
     ring = [(t - half, run), (t + half, run), (t + half, far), (t - half, far)]
     top = [spot(e, r, 0.1) for e, r in ring]
     facing(h, top, h.mats["frame"], (0, 0), 1)

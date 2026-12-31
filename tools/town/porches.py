@@ -710,11 +710,11 @@ def hedge(house, a, b, spot, along, high):
     """A clipped hedge of the street kit from `a` to `b`, the same as those that the rule of
     props.yard plants."""
     size = high / 1.08  # the piece is 2 metres long and 1.08 high
-    n = math.ceil((b - a) / (2 * size) - 0.1)
+    n = max(1, math.ceil((b - a) / (2 * size) - 0.1))
     step, turn = (b - a) / n, math.atan2(-along[0], along[1])
-    for k in range(n):
-        q = spot(a + step * (k + 0.5))
-        house.m.props.put("hedge", *q, turn, step / 2 - 0.15, size, lie=step, always=True)
+    for k in range(n):  # the first and the last end where the hedge ends, so that a gate stays open
+        at = a + size + (b - a - 2 * size) * k / (n - 1) if n > 1 else (a + b) / 2
+        house.m.props.put("hedge", *spot(at), turn, step / 2 - 0.15, size, lie=step, always=True)
 
 
 def fence_paint(colour, kind):
@@ -745,9 +745,11 @@ def fenced(house, spec, extent, spot, along):
     runs.append((c, b))
     for c, e in runs:
         if kind == "hedge" and "color" not in spec and getattr(house.m, "props", None):
-            if e - c > 0.6:
+            if e - c <= 0.6:
+                continue
+            if e - c >= 2 * high / 1.08 - 0.02:  # a piece would close the gate
                 hedge(house, c, e, spot, along, high)
-            continue
+                continue
         n = max(1, round((e - c) / 2.4))
         if kind not in ("hedge", "wall") and e - c > 0.4:  # the last post of the run
             z = house.ground(*spot(e))

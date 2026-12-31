@@ -214,6 +214,19 @@ class Yards(unittest.TestCase):
         self.assertAlmostEqual(sum(r[1]["lie"] for r in rows), hi - lo - 2.0)
         self.assertFalse(m.parts, "no box of lawn beside it")
 
+    def test_a_hedge_leaves_the_gate_beside_it_open(self):
+        for wide in (2.0, 2.9, 5.0, 7.3):  # shorter than a piece of 1.6 m high, one, and more
+            m, rows = base.mesh.Mesh(), []
+            m.props = SimpleNamespace(put=lambda *q, **k: rows.append(q))  # noqa: B023
+            house = SimpleNamespace(m=m, ground=lambda x, y: 0.0, fine=2)
+            spec = {"kind": "hedge", "high": 1.6, "over": 0}
+            base.KIT["porches"].fenced(house, spec, (0.0, wide), lambda t: (t, 0.0), (1, 0))
+            ends = [t for q in rows for t in (q[1] - q[5], q[1] + q[5])]
+            ends += [p[0] for pos, _, _ in m.parts.values() for p in pos]
+            self.assertAlmostEqual(min(ends), 0.0, 1, wide)
+            self.assertAlmostEqual(max(ends), wide, 1, wide)
+            self.assertEqual(bool(rows), wide > 2.96)
+
     def test_lamps_hang_beside_a_house_door(self):
         for more, there in (({}, False), ({"lamps": True}, True)):
             door = {"windows": {"front": {"1": [[0.5, "door", more]]}}}
