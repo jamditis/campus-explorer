@@ -44,6 +44,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
+| `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |

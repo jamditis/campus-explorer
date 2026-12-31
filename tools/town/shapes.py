@@ -22,8 +22,9 @@ def areas(shape):
     return [g for g in getattr(shape, "geoms", [shape]) if g.area > 0]
 
 
-def faces_of(shapes, bounds, cell):
+def faces_of(shapes, bounds, cell, lines=()):
     """One net of faces from several outlines and a square grid: neighbours share every point.
+    `lines`: creases that the net follows too.
     Returns [(polygon, name of the first shape in `shapes` that holds it)]."""
     parts = {k: areas(s) for k, s in shapes.items()}
     x0, y0, x1, y1 = bounds
@@ -31,6 +32,7 @@ def faces_of(shapes, bounds, cell):
     net += [LineString([(x, y0), (x, y1)]) for x in frange(x0, x1, cell)]
     net += [LineString([(x0, y), (x1, y)]) for y in frange(y0, y1, cell)]
     net += [g.boundary for own in parts.values() for g in own]
+    net += lines
     net = unary_union(shapely.set_precision(net, 0.01))
     trees = {k: STRtree(own) for k, own in parts.items()}
     out = []

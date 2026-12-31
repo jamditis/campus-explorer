@@ -125,8 +125,8 @@ class Green(unittest.TestCase):
             m = mesh.Mesh()
             at = site(m)
             level = SimpleNamespace(z=lambda x, y, low=at.low: low)
-            # a cloth is open on purpose, and so are the boughs of a spruce
-            with mock.patch.object(civic, "flag"), mock.patch.object(garden, "cypress"):
+            # a cloth is open on purpose, and a spruce goes into the list of the trees
+            with mock.patch.object(civic, "flag"), mock.patch.object(garden, "conifer"):
                 part(m, *([level] if part is not civic.fire else []))
             self.closed(m, [at.z(h) for h in heights])
             for s, d, h in tops:

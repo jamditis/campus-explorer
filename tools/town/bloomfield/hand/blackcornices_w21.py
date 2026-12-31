@@ -1,8 +1,9 @@
 """The four-storey brick building of 2020 on Bloomfield Avenue, seen by eye in October 2026: five
-upright bays, the outer ones and the middle one under deep black box cornices, the two between them
-set back and of darker brick. The kit's block as its look says it (looks/-2_-1.json), the wall of
-those two bays in the darker brick; here also the long planter before the middle. UNVERIFIED: how
-high and deep the cornices are, the planter's place and size."""
+upright bays, the outer ones and the middle one under black cornices that lean outwards on
+brackets, the two between them set back and of darker brick. The kit's block as its look says it
+(looks/-2_-1.json), the wall of those two bays in the darker brick; here also the planters before
+the two blank bays.
+UNVERIFIED: how high and deep the cornices are, the size of the planters."""
 
 import math
 from pathlib import Path
@@ -32,6 +33,20 @@ class Bays(fronts.Block):
         self.mats = mats
 
 
+def leaning(w, z0, z1):
+    """A cornice whose face leans outwards, on brackets."""
+    a, c, black = -0.2, w.len + 0.2, w.mats["black"]
+    line = [(-0.4, z0 + 0.25), (0.12, z0 + 0.25), (0.8, z1), (-0.4, z1)]
+    for (o0, h0), (o1, h1) in zip(line, line[1:] + line[:1], strict=True):
+        w.m.poly([w.at(a, h0, o0), w.at(c, h0, o0), w.at(c, h1, o1), w.at(a, h1, o1)], black)
+    w.m.poly([w.at(a, h, o) for o, h in line], black)
+    w.m.poly([w.at(c, h, o) for o, h in line[::-1]], black)
+    n = max(2, round(w.len / 1.1))
+    for k in range(n + 1):
+        s = 0.1 + (w.len - 0.2) * k / n
+        w.slab(s - 0.07, s + 0.07, z0, z0 + 0.45, 0.32, "black")
+
+
 def build(m, p):
     all_ = {b["id"]: b for b in p.d["buildings"]}
     b, known = all_[ID], looks.table(Path(__file__).parents[1])[ID]
@@ -55,8 +70,9 @@ def build(m, p):
     row = sorted((q for q in row if not bays.back(q)), key=lambda q: q[3])
     for a, c, *_ in row:
         w = Wall(m, a, c, mats)
-        w.slab(-0.25, w.len + 0.25, top - 0.55, top + 0.35, 0.75, "black", back=-0.5)
-    a, c, *_ = row[len(row) // 2]
-    w = Wall(m, a, c, mats)
-    w.slab(0.5, w.len - 0.5, b["low"] - 0.3, b["low"] + 0.5, 1.0, "black", back=0.45)
-    w.slab(0.6, w.len - 0.6, b["low"] + 0.5, b["low"] + 0.8, 0.92, "green", back=0.53)
+        leaning(w, top - 0.7, top + 0.35)
+    for q in [q for q in bays.walls if q[2] == "front" and bays.back(q)]:
+        w = Wall(m, q[0], q[1], mats)
+        if w.len > 3:
+            w.slab(0.5, w.len - 0.5, b["low"] - 0.3, b["low"] + 0.5, 0.8, "black", back=0.25)
+            w.slab(0.6, w.len - 0.6, b["low"] + 0.5, b["low"] + 0.8, 0.72, "green", back=0.33)

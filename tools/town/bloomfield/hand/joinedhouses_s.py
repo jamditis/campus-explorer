@@ -47,7 +47,8 @@ def look(unsure, seen=(), **k):
 
 # Their colours, the porches, the chimney of S354_LEFT and the middle door of S354_RIGHT: seen in
 # the street, view of 2025. The shed dormer in the north slope and where the chimney stands:
-# aerial 2020.
+# aerial 2020. Roof, siding and brown brick chimney of S354_RIGHT: seen from above in Google Earth,
+# by eye, December 2026; the windows of its south wall: seen in the street, view of 2025.
 S354_LEFT = look(
     ["windows"],
     wall=["siding", "#2c3d5c"],
@@ -89,15 +90,21 @@ S354_LEFT = look(
 )
 SIDELIGHT = {"w": 0.34, "h": 2.0, "sill": 0.1, "panes": [1, 3, 1, 1]}
 S354_RIGHT = look(
-    ["windows", "returns"],
+    ["windows.left", "windows.back", "windows.front.1", "returns"],
+    seen=["trim", "door"],
+    src=[
+        *SRC,
+        "seen in the street, view of 2025",
+        "seen from above in Google Earth, by eye, December 2026",
+    ],
     wall=["siding", "#c9c2b3"],
     trim="#f2f0ea",
     door="#a35f30",
     front="nw",
-    roof="#4c5257",
+    roof="#525c66",
     parts=[[11, 20.5, 2.5, 13.5, "ridge_y", 6.3, 0.85]],
     chimneys=[[19.4, 7.5, 10.2]],
-    chimney=["brick", "#4a4340"],
+    chimney=["brick", "#75503f"],
     base_high=0.95,
     returns=True,
     porches=[
@@ -105,7 +112,7 @@ S354_RIGHT = look(
             "kind": "open",
             "wide": 9.2,
             "deep": 2.5,
-            "roof": "shed",
+            "roof": "hip",
             "posts": "square",
             "steps": 0.5,
             "colors": {"roof": "#48525c", "steps": ["concrete", "#e9e6de"]},
@@ -122,7 +129,8 @@ S354_RIGHT = look(
             ],
             "2": [[0.5, "triple", {"w": 3.6, "leaves": 4}]],
             "attic": [[0.5, "square"]],
-        }
+        },
+        "right": {"1": [[0.3, "pair"], [0.7, "sash"]], "2": [[0.3, "sash"], [0.7, "sash"]]},
     },
 )
 S323_LEFT = look(

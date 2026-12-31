@@ -36,7 +36,6 @@ ROW = [
 ]
 IDS = {SPRUCE, STONE, CONES, *BUSHES}
 RED = (350.3, 126.5)
-NEEDLES = looks.paint("#5b767a")
 GREEN = looks.paint("#3f5a3c")
 WHITE = ("fieldstone", "#ffffff")
 
@@ -86,7 +85,7 @@ def build(m, p):
             if me == SPRUCE:
                 twin_doors(h)
                 at = (402.3, 72.3)
-                garden.cypress(m, at, p.z(*at) - 0.05, 1.7, 6.5, NEEDLES)
+                garden.conifer(p, at, 6.5, 1.7)
         if h.doorway:
             p.homes.append((me, *h.doorway))
         p.fronts += h.fronts

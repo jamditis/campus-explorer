@@ -178,7 +178,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "window",
    "windows.left",
    "windows.right",
    "bays"
@@ -195,7 +194,13 @@
     "high": 1.0
    }
   ],
-  "sill": "#f3eedd"
+  "sill": "#f3eedd",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ]
  },
  "s-592_-28": {
   "front": "nw",
@@ -297,11 +302,31 @@
       }
      ],
      [
+      0.293,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2,
+       "shutters": false
+      }
+     ],
+     [
       0.363,
       "door",
       {
        "light": 0.8,
        "surround": "#f5f3ec"
+      }
+     ],
+     [
+      0.433,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2,
+       "shutters": false
       }
      ],
      [
@@ -392,7 +417,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "window",
    "windows.left",
    "windows.right"
   ],
@@ -595,7 +619,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "window",
    "windows.front.attic",
    "windows.left",
    "windows.right",
@@ -609,6 +632,23 @@
     "to": 0,
     "out": 2.0,
     "high": 1.0
+   }
+  ],
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ],
+  "dormers": [
+   {
+    "side": "back",
+    "at": 0.37,
+    "wide": 1.6,
+    "high": 1.5,
+    "back": 1.4,
+    "roof": "gable",
+    "windows": 1
    }
   ]
  },
@@ -795,7 +835,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "window",
    "windows.left",
    "windows.right.1"
   ],
@@ -815,7 +854,13 @@
    "#86715d"
   ],
   "roof": "#3b3e42",
-  "rail": "#93a3b2"
+  "rail": "#93a3b2",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ]
  },
  "s-486_-45": {
   "front": "n",
@@ -976,7 +1021,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "window",
    "windows.left",
    "base_high",
    "windows.right.1"
@@ -1002,7 +1046,13 @@
     "back": -0.03
    }
   ],
-  "rail": "#2e3238"
+  "rail": "#2e3238",
+  "panes": [
+   1,
+   1,
+   1,
+   1
+  ]
  },
  "s-543_-44": {
   "front": "nw",
@@ -1112,14 +1162,32 @@
    "front": {
     "1": [
      [
-      0.1,
+      0.085,
       "tall"
+     ],
+     [
+      0.205,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2
+      }
      ],
      [
       0.3,
       "door",
       {
        "light": 0.6
+      }
+     ],
+     [
+      0.395,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2
       }
      ]
     ],
@@ -1638,7 +1706,8 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "windows.left"
+   "windows.left",
+   "windows.right.1"
   ],
   "roof": "#64676b"
  },
@@ -2498,7 +2567,7 @@
    "#cfcabd"
   ],
   "trim": "#f4f3ee",
-  "door": "#7a2f3a",
+  "door": "#ece7dc",
   "shutters": "#a9c8bf",
   "panes": [
    3,
@@ -2515,7 +2584,14 @@
     "roof": "gable",
     "posts": "square",
     "arches": "trim",
-    "rail": false
+    "rail": false,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4a3c"
+     ]
+    },
+    "flight": 1.4
    }
   ],
   "windows": {
@@ -2529,8 +2605,31 @@
       }
      ],
      [
+      0.29,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2,
+       "shutters": false
+      }
+     ],
+     [
       0.35,
-      "door"
+      "door",
+      {
+       "light": 0.8
+      }
+     ],
+     [
+      0.41,
+      "tall",
+      {
+       "w": 0.28,
+       "h": 1.8,
+       "sill": 0.2,
+       "shutters": false
+      }
      ],
      [
       0.72,
@@ -2596,8 +2695,13 @@
       0.45,
       "door",
       {
-       "color": "#f1efe8",
-       "light": 0.6
+       "light": 0.6,
+       "panes": [
+        3,
+        2,
+        3,
+        2
+       ]
       }
      ],
      [
@@ -2633,17 +2737,17 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "door",
    "panes",
    "windows.left",
-   "windows.right",
-   "windows.front.1"
+   "windows.front.1",
+   "windows.right.2"
   ],
   "roof": "#677068",
   "base": [
    "brick",
    "#85493b"
-  ]
+  ],
+  "rail": "#26282a"
  },
  "s-506_-152": {
   "front": "ne",
@@ -4678,55 +4782,68 @@
   ]
  },
  "s-547_-10": {
-  "front": "nw",
+  "front": "ne",
   "wall": [
    "siding",
-   "#d9d3bf"
+   "#eeeee9"
   ],
-  "trim": "#efece3",
+  "trim": "#f4f3ee",
   "unverified": [
-   "bays",
-   "chimneys",
-   "door",
-   "roof",
-   "trim",
-   "wall",
-   "windows"
-  ],
-  "parts": [
-   [
-    -0.01,
-    8.79,
-    -0.03,
-    8.47,
-    "ridge_y",
-    3.6,
-    0.5
-   ]
+   "windows.front.1",
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "windows": {
    "front": {
-    "1": [],
-    "attic": []
-   },
-   "left": {
     "1": [
      [
-      0.2541,
-      "garage"
+      0.27,
+      "garage",
+      {
+       "w": 2.6
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "vent",
+      {
+       "sill": 0.95
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.27,
+      "pair",
+      {
+       "w": 1.7
+      }
      ],
      [
-      0.7468,
-      "garage"
+      0.73,
+      "pair",
+      {
+       "w": 1.7
+      }
      ]
     ]
    },
+   "left": {
+    "1": [],
+    "2": [],
+    "attic": []
+   },
    "right": {
     "1": [],
+    "2": [],
     "attic": []
    },
    "back": {
     "1": [],
+    "2": [],
     "attic": []
    }
   },
@@ -4736,6 +4853,17 @@
    }
   ],
   "chimneys": [],
-  "dormers": []
+  "dormers": [],
+  "roof": "#4b4e52",
+  "garage": "#93a3b5",
+  "panes": [
+   3,
+   2,
+   1,
+   1
+  ],
+  "src": [
+   "seen in the street, October 2026"
+  ]
  }
 }

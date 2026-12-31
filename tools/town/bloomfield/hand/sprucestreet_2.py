@@ -31,7 +31,6 @@ SPRUCE, BROADLEAF, BEHIND = (410.4, -98.2), (412.0, -98.2), "1289150673"
 # the foot of its middle, the way along the wall, half its width, the top of the foundation
 GARAGE = "1289150672"
 DRIVE = ((409.8345, -120.7218), (0.10122, 0.99486), 1.15, 39.12)
-NEEDLES = looks.paint("#4a6350")
 WHITE, CHAIR = looks.paint("#eceae4"), looks.paint("#5b8a5f", "wood")
 LIME = ("leaf", "flower_8f9d45", "#8f9d45")
 MAROON = ("leaf", "flower_74302e", "#74302e")
@@ -123,7 +122,7 @@ def build(m, p):
         if BESIDE in here:
             maple(m, p.z(*MAPLE))
         if BEHIND in here:
-            garden.cypress(m, SPRUCE, p.z(*SPRUCE) - 0.05, 2.1, 13.0, NEEDLES)
+            garden.conifer(p, SPRUCE, 13.0, 2.1, "NorwaySpruce")
         if GARAGE in here:
             garage(m, p)
         if POTS in here:

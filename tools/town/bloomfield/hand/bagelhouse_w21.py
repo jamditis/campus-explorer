@@ -1,9 +1,12 @@
-"""The two-storey shop of brown brick on Bloomfield Avenue: the kit's house as its look says it
-(looks/-2_-1.json), with what the kit has not. Street photographs of August 2018 and the street
-seen by eye in October 2026: the stepped parapet with a raised middle and its small round ornament,
-the thin stone band under it, the dark red tiled pent roof over the whole ground floor, and the
-blue and red sign over its left part, here with a neutral word.
-UNVERIFIED: the steps' widths and heights, the sign's size."""
+"""Two shops: the small one of red-brown brick before a stucco house, with its stepped parapet and
+a pattern of diamonds (seen in the street, October 2026); and the two-storey shop of brown brick
+on Bloomfield Avenue: the kit's house as its look says it (looks/-2_-1.json), with what the kit
+has not. Street photographs of August 2018 and the street seen by eye in October 2026: the stepped
+parapet with a raised middle and its small round ornament, the thin stone band under it, the dark
+red tiled pent roof over the whole ground floor, and the blue and red sign over its left part,
+here with a neutral word. On the bow-shaped rear roof five grey air units near its right edge
+(seen from above in Google Earth, by eye, December 2026).
+UNVERIFIED: the steps' widths and heights, the sign's size, the units' size."""
 
 import math
 from pathlib import Path
@@ -16,14 +19,56 @@ import looks
 from facade import Wall
 from shapely.geometry import Point
 
-ID = "1238417708"
-STEPS = [(0, 0.1, 0.95), (0.1, 0.17, 0.75), (0.17, 0.24, 0.55), (0.24, 0.42, 0.4),
-         (0.42, 0.58, 1.05), (0.58, 0.76, 0.4), (0.76, 0.83, 0.55), (0.83, 0.9, 0.75),
-         (0.9, 1, 0.95)]  # fmt: skip
+ID, SMALL = IDS = ("1238417708", "1238417710")
+STEPS = [(0, 0.3, 0.35), (0.3, 0.38, 0.55), (0.38, 0.44, 0.8), (0.44, 0.56, 1.05),
+         (0.56, 0.62, 0.8), (0.62, 0.7, 0.55), (0.7, 1, 0.35)]  # fmt: skip
+
+
+class Dark(houses.House):
+    """A house whose flat roofs are black."""
+
+    def roof(self, p):
+        mats = self.mats
+        if p.kind == "flat":
+            self.mats = mats | {"roof": looks.paint("#343536")}
+        super().roof(p)
+        self.mats = mats
 
 
 def build(m, p):
-    b, road = next(q for q in p.d["buildings"] if q["id"] == ID), p.shape("road")
+    all_ = {b["id"]: b for b in p.d["buildings"]}
+    if ID in all_:
+        large(m, p, all_[ID])
+    if SMALL in all_:
+        small(m, p, all_[SMALL])
+
+
+def small(m, p, b):
+    """The low shop before a stucco house: a stepped parapet and a diamond of light bricks."""
+    road, look = p.shape("road"), looks.table(Path(__file__).parents[1])[SMALL]
+    row = looks.shaped({k: v for k, v in b.items() if k != "dormers"}, look, 1900)
+    home = Dark(m, row, looks.home_mats(row, look), p.z,
+                lambda x, y: road.distance(Point(x, y)))  # fmt: skip
+    with m.inferred(looks.guessed(row, look).__contains__):
+        home.build(p.own.detail(kit.Polygon(b["body"][0][0])))
+    part = max(home.solids, key=lambda q: q.x1)
+    mats = {"wall": looks.material("brick", "#74483a"), "stone": looks.paint("#b9ab97")}
+    w = Wall(m, *(home.xy(*q) for q in part.side(home.head)), mats)
+    top = home.low + part.low
+    with m.inferred():  # how wide and high the steps are
+        for a, c, high in ((0, 0.2, 0.3), (0.2, 0.35, 0.55), (0.35, 0.65, 0.85),
+                           (0.65, 0.8, 0.55), (0.8, 1, 0.3)):  # fmt: skip
+            w.slab(a * w.len, c * w.len, top - 0.02, top + high, 0.02, "wall", back=-0.3)
+            w.slab(a * w.len, c * w.len, top + high, top + high + 0.07, 0.05, "stone", back=-0.34)
+        for at in (0.25, 0.5, 0.75):
+            s, z = at * w.len, top - 0.25
+            for r, mat, out in ((0.38, "stone", 0.03), (0.28, "wall", 0.04)):
+                m.poly([w.at(s, z - r, out), w.at(s + r, z, out), w.at(s, z + r, out),
+                        w.at(s - r, z, out)], mats[mat])  # fmt: skip
+
+
+def large(m, p, b):
+    road = p.shape("road")
     look = looks.table(Path(__file__).parents[1])[ID]
     bare = {k: v for k, v in b.items() if k not in ("says", "usual", "given", "dormers")}
     row = looks.shaped(bare, look, 1927)
@@ -55,3 +100,7 @@ def build(m, p):
     w.slab(s - 1.9, s + 1.9, pent - 0.75, pent + 0.05, 0.62, "sign", back=0.5)
     w.slab(s - 1.9, s + 1.9, pent - 0.75, pent - 0.63, 0.63, "red", back=0.5)
     letters.write(w, "BAGELS", 0.46, s, pent - 0.58, "ink", 0.64)
+    with m.inferred():
+        for k in range(5):  # on the rear roof
+            at, z = home.xy(2.5 + 2.9 * k, 18.6), home.low + 5.1
+            m.box(at, home.u, (0.6, 0.45), z, z + 1.9, looks.paint("#a4a8aa", "metal"))

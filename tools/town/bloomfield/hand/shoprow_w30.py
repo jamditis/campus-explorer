@@ -2,13 +2,14 @@
 (looks/-3_0.json), and here what a look cannot say: the fascia of the right-hand shop as a box
 that steps forward and turns the north corner, the canopy and the long green sign round that
 corner, the thick yellow letters that stand on the fascia itself, the holes in the corner pier,
-and the sign on two posts at the road, and the teal bars of the left shop's glass, broader than
+and the sign on two posts at the road, and the white bars of the left shop's glass, broader than
 the kit's, with two rows of small panes on top. After street photographs of August 2018 (the look
-names one) and the aerial of 2020, which shows how far the fascia goes round the corner, where the
-sign at the road stands and the clipped hedge along the pavement (seen in the street too, October
-2026, like the teal frames). UNVERIFIED: the widths of the bars and panes, how far the right-hand
-box steps out, the sizes of the letters and of the sign at the road, how far canopy and green sign
-go along the north side; the words are neutral ones."""
+names one) and the aerial of 2020, which shows how far the fascia goes round the corner, where
+the sign at the road stands and the clipped hedge along the pavement (seen in the street too,
+October 2026, like the white frames, the brick of the piers and the yellow edges of the road
+sign). UNVERIFIED: the widths of the bars and panes, how far the right-hand box steps out, the
+sizes of the letters and of the sign at the road, how far canopy and green sign go along the
+north side; the words are neutral ones."""
 
 import math
 from pathlib import Path
@@ -23,7 +24,7 @@ ID = "1362892636"
 STEP = 31.4  # metres from the south corner to where the fascia of the right-hand shop begins
 CANOPY, FASCIA, TOP = 3.62, 3.92, 6.6  # heights over the building's low point
 OUT, BOX, NORTH = 1.2, 1.1, 6.2  # the canopy, the box before the wall, its way round the corner
-BAR, SMALL = 0.11, 0.42  # the teal bars, the height of the small panes
+BAR, SMALL = 0.11, 0.42  # the bars, the height of the small panes
 HEDGES = [((-279.9, 98.3), (-275.4, 90.6)), ((-274.4, 89.0), (-271.2, 83.4)),
           ((-269.9, 81.0), (-267.4, 76.4))]  # fmt: skip
 PYLON, ALONG = (-284.0, 100.8), (0.91, 0.414)  # the sign at the road and the way it runs
@@ -35,7 +36,7 @@ MATS = looks.mats("siding", "#dcdace", "#dcd9cf", "#24483c") | {
     "green": looks.paint("#38473e", "metal"),
     "pale": looks.paint("#c3d2c6"),
     "hole": looks.paint("#1d1c1a"),
-    "bars": looks.paint("#8fcfc8", "metal"),  # pale: the canopy shades it
+    "bars": looks.paint("#f0f0ec", "metal"),
     "teal": looks.paint("#1f8391", "metal"),
     "hedge": looks.paint("#3c5230"),
     "disc": looks.paint("#234f40", "metal"),
@@ -75,8 +76,8 @@ def head(front, north, low):
 
 
 def grid(front, b, look):
-    """The bars of the left shop's glass before the kit's thin ones: two rows of small panes over
-    large ones, and a rail across those."""
+    """The white bars of the left shop's glass before the kit's thin ones: two rows of small panes
+    over large ones, and a rail across those."""
     q, long = look["shops"][0], front.len
     a, c = (long * q[k] for k in ("from", "to"))
     door = a + (c - a) * q["doors"][0]
@@ -118,6 +119,14 @@ def pylon(m, p):
         for word, high, z in (("WINE", 0.78, 5.1), ("SHOP", 0.78, 4.05), ("DISCOUNT", 0.27, 2.6),
                               ("WINE - BEER", 0.2, 1.85)):  # fmt: skip
             letters.write(w, word, high, 2, foot + z, "yellow", 0.175)
+        for half, z0, z1 in ((1.65, 3.7, 6.2), (1.07, 1.45, 3.2)):  # their yellow edges
+            for q in (
+                (2 - half, 2 + half, z0, z0 + 0.07),
+                (2 - half, 2 + half, z1 - 0.07, z1),
+                (2 - half, 2 - half + 0.07, z0, z1),
+                (2 + half - 0.07, 2 + half, z0, z1),
+            ):
+                w.flat(q[0], q[1], foot + q[2], foot + q[3], "yellow", 0.17)
         w.flat(1.15, 2.85, foot + 2.36, foot + 2.4, "yellow", 0.175)
 
 

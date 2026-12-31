@@ -25,7 +25,7 @@ import letters
 import looks
 import sides
 from facade import Wall
-from letters import word, write
+from letters import write
 from openings import bar
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -285,7 +285,8 @@ POT = ("concrete", "trim_a8553a", "#a8553a")
 STEEL = ("metal", "trim_8b8f92", "#8b8f92")
 DRESS = {"glass": ("glass", "glass", "#3c4850"), "dark": ("metal", "trim_2b2f33", "#2b2f33"),
          "shade": ("", "trim_30302f", "#30302f"), "steel": STEEL, "red": RED, "wine": WINE,
-         "white": WHITE, "pale": ("plaster", "wall_a9c6c0", "#a9c6c0"),
+         "ink": looks.paint("#9d2b38"), "white": WHITE,
+         "pale": ("plaster", "wall_a9c6c0", "#a9c6c0"),
          "alu": ("metal", "trim_b9bfc0", "#b9bfc0"),
          "stone": ("concrete", "wall_ded8ca", "#ded8ca"),
          "tan": ("concrete", "wall_b99c72", "#b99c72"),
@@ -348,10 +349,10 @@ def doors(w, s, z, n=2, high=2.2, mat="dark", glass=True):
         w.slab(c + 0.32, c + 0.36, z + 0.85, z + 1.25, 0.1, "steel", back=0.05)
 
 
-def written(m, ring, i, j, mid, text, high, z, mat):
+def written(m, ring, i, j, mid, text, high, z, mat, **font):
     """Letters fixed to the curve, each square to the wall where it stands."""
     line = LineString(ring[i : j + 1])
-    wide = [0.4 * high if c == " " else letters.word(c, high)[1] for c in text]
+    wide = [0.4 * high if c == " " else letters.word(c, high, **font)[1] for c in text]
     gap = 0.16 * high
     s = mid - (sum(wide) + gap * (len(text) - 1)) / 2
     for letter, own in zip(text, wide, strict=True):
@@ -359,8 +360,8 @@ def written(m, ring, i, j, mid, text, high, z, mat):
         s += own + gap
         if letter != " ":
             w = wall(m, a, b)
-            letters.write(w, letter, high, w.len / 2, z, mat, 0.16)
-            letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1)
+            letters.write(w, letter, high, w.len / 2, z, mat, 0.16, **font)
+            letters.write(w, letter, high, w.len / 2 + 0.03, z - 0.03, "shade", 0.1, **font)
 
 
 def pane(w, s0, s1, z0, z1, every=1.25, floors=()):
@@ -433,15 +434,10 @@ def south_wing(m, p, low, high):
             w.slab(s - 0.45, s + 0.45, g - 0.3, g + 3.35, 0.6, "stone")
             for k in range(4):
                 w.flat(s - 0.45, s + 0.45, g + 0.7 + 0.75 * k, g + 0.74 + 0.75 * k, "joint", 0.625)
-    for w, text, small, way in ((walls[4], "BLOOMFIELD", "HOME OF THE", 1),
-                                (walls[5], "HIGH SCHOOL", "BENGALS", -1)):  # fmt: skip
-        g = ground[4]
-        wide = word(text, 0.68, face="DejaVu Serif")[1] * 0.98
-        s = w.len - 0.25 - wide / 2 if way > 0 else 0.25 + wide / 2
-        write(w, text, 0.68, s, g + 6.75, "ink", 0.12, 0.98, face="DejaVu Serif")
-        wide = word(small, 0.34, face="DejaVu Serif")[1]
-        s = w.len - 0.12 - wide / 2 if way > 0 else 0.12 + wide / 2
-        write(w, small, 0.34, s, g + 5.85, "ink", 0.12, face="DejaVu Serif")
+    mid, z = LineString(SOUTH[6:10]).length / 2, ground[4]
+    for text, high, up in (("BLOOMFIELD HIGH SCHOOL", 0.68, 6.75),
+                           ("HOME OF THE BENGALS", 0.34, 5.85)):  # fmt: skip
+        written(m, SOUTH, 6, 9, mid, text, high, z + up, "ink", face="DejaVu Serif")
     # the tall glass at the corner, which turns into the wall to the north
     for w, g in zip(walls[6:], ground[6:], strict=True):
         pane(w, 0.0, w.len, g + 0.9, top - 0.9, floors=floors)
@@ -831,7 +827,7 @@ def long_board(m, p, c, wide, lines):
     for i, j in ((a, b), (b, a)):
         w = wall(m, i, j)
         w.slab(0, w.len, z + 0.5, z + 1.45, 0.04, "red")
-        letters.write(w, lines[0], 0.225, w.len / 2, z + 0.8, "white", 0.05)
+        letters.write(w, lines[0], 0.2, w.len / 2, z + 0.8, "white", 0.05)
 
 
 def pier_sign(m, p):

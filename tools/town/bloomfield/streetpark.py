@@ -73,7 +73,7 @@ SHOPS = (-34.5, -377.8)  # behind the curved wall, from two pictures from the ro
 ROWS = [  # the white panels from the top: (words, colour) from left to right
     [("Super Foodtown", "#b5262f")], [("SOAR N BOUNCE", "#2b3a75")], [("LEVELUP MD", "#8a2f2c")],
     [("BUY RITE", "#c79a1e")], [], [("", ""), ("verizon", "#f1f0ea")],
-    [("VARITAGE", "#2e3133"), ("KUMON", "#4a6f9a")], [("FACTORY", "#2e3133"), ("", "")],
+    [("VARITAGE", "#2e3133"), ("KUMON", "#4a6f9a")], [("WNB FACTORY", "#2e3133"), ("", "")],
     [("RETAIL PARKING AVAILABLE", "#1b1c1e")], [("WELCOME", "#77797b")],
 ]  # fmt: skip
 

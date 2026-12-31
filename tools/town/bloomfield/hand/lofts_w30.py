@@ -29,7 +29,7 @@ ENTRY = (-5.8, 0.0, 3.4, 8.1)
 LOW = (WIDE, 23.4, 0.6, 7.6)
 STACK = (21.8, 5.9)
 GARAGE = [(-393.6, 164.7), (-390.0, 159.9), (-385.3, 163.4), (-388.9, 168.2)]
-BRICK, OLD, DARK = ["brick", "#8a4a3a"], ["brick", "#9c5a44"], "#27343a"
+BRICK, OLD, DARK = ["brick", "#9c4f39"], ["brick", "#9c5a44"], "#27343a"
 MATS = looks.mats(*BRICK, "#e6e3da", "#4b4f52", DARK, ["brownstone", "#7a584c"]) | {
     "roof": looks.paint("#5c6569"),
     "dark": looks.paint(DARK, "metal"),

@@ -3,7 +3,7 @@ look cannot say. From photographs of 1978-79: a lattice of boards in a front gab
 October 2026), the finials on two towers, a tower with a dark ground floor and a round top storey
 with diamond panes, and a house with round hoods over its windows, arched bargeboards and a
 bracketed cornice on its porch. Seen in the street in October 2026: a small balcony behind two
-round arches, a fan in an arched attic window, dark frames in a gable, two dark chimneys.
+round arches, a fan in an arched attic window, tan diamonds in the lattice, a copper finial.
 UNVERIFIED: all sizes, the number of the lattice's boards, and where the tower's top windows are."""
 
 import math
@@ -19,17 +19,15 @@ from shapely.geometry import Point, Polygon
 LATTICE, BALCONY = "s-509_59", "s-602_45"
 FINIALS = {"s-576_90": "point", "s-494_16": "ball"}
 TOWER, HOODS = "s-576_90", "s-554_117"
-FAN, FRAMES, CHIMNEYS = "s-618_29", "s-511_153", "s-523_40"
-IDS = (LATTICE, BALCONY, *FINIALS, HOODS, FAN, FRAMES, CHIMNEYS)
-DARK = looks.paint("#4a4d50")
+FAN = "s-618_29"
+IDS = (LATTICE, BALCONY, *FINIALS, HOODS, FAN)
+DARK, COPPER, TAN = (looks.paint(c) for c in ("#4a4d50", "#a8553a", "#d6bd84"))
 
 
 class House(houses.House):
     """A house of the kit with the work in its front gable."""
 
     def attic(self, w, name, t0, z, eaves, peak, s):
-        if self.row["id"] == FRAMES and name == "right":
-            w.mats = w.mats | {"casing": w.mats["frame"]}
         super().attic(w, name, t0, z, eaves, peak, s)
         if self.row["id"] == HOODS and peak - eaves > 1.3:
             bargeboard(w, z + eaves, peak - eaves)
@@ -82,21 +80,34 @@ def board(w, a, b, half=0.05, out=0.06, mat="trim"):
 
 
 def lattice(w, z, high):
-    """White boards over the windows: a tie, a post up to the ridge and crossed boards."""
-    mid, half = w.len / 2, w.len / 2
-    tie = z + 2.25
+    """White boards in squares round the windows of a gable, a tan diamond in each square."""
+    mid, half, step = w.len / 2, w.len / 2, 0.62
+    lo, hi, free = z + 0.65, z + 2.2, 0.9  # the windows
+    foot, r = z + 0.12, step / 2 - 0.08
     top = lambda s: z + high * (1 - abs(s - mid) / half) - 0.12  # noqa: E731
-    wide = half * (1 - 2.25 / high) - 0.1
-    board(w, (mid - wide, tie), (mid + wide, tie), 0.08)
-    board(w, (mid, tie), (mid, top(mid)), 0.07, 0.07)
-    step = 0.42
-    for way in (1, -1):
-        for k in range(-8, 9):
-            a = mid + k * step
-            line = [(a + way * t * 0.1, tie + t * 0.1) for t in range(40)]
-            line = [q for q in line if abs(q[0] - mid) < half and q[1] < top(q[0])]
-            if len(line) > 2:
-                board(w, line[0], line[-1], 0.03, 0.05)
+    for k in range(-9, 10):
+        s = mid + k * step
+        low = hi if abs(s - mid) < free else foot
+        if top(s) - low > 0.15:
+            board(w, (s, low), (s, top(s)), 0.035, 0.05)
+    for n in range(9):
+        up = foot + n * step
+        reach = half * (1 - (up + 0.12 - z) / high)
+        if reach < 0.15:
+            break
+        if not lo < up < hi:
+            board(w, (mid - reach, up), (mid + reach, up), 0.035, 0.055)
+        elif reach > free + 0.1:
+            for way in (-1, 1):
+                a, b = sorted((mid + way * free, mid + way * reach))
+                board(w, (a, up), (b, up), 0.035, 0.055)
+        for k in range(-9, 9):
+            s, h = mid + (k + 0.5) * step, up + step / 2
+            at_window = abs(s - mid) < free + r and lo < h + r and h - r < hi
+            if at_window or min(top(s - step / 2), top(s + step / 2)) < up + step:
+                continue
+            ring = [(s, h - r), (s + r, h), (s, h + r), (s - r, h)]
+            w.m.poly([w.at(a, b, 0.04) for a, b in ring], TAN)
 
 
 def balcony(w, z, wide=3.0, deep=0.8):
@@ -302,11 +313,12 @@ def finial(h, q):
     x, y = middle(h, q)
     c, z = h.xy(x, y), h.low + q["high"] + q["peak"]
     high = 0.75 if FINIALS[h.row["id"]] == "point" else 0.45
-    h.m.box(c, h.u, (0.035, 0.035), z - 0.2, z + high, DARK)
+    mat = DARK if high > 0.5 else COPPER
+    h.m.box(c, h.u, (0.035, 0.035), z - 0.2, z + high, mat)
     size, at = (0.13, 0.35) if high > 0.5 else (0.09, 0.2)
     ring = [(c[0] + size * math.cos(math.tau * k / 8), c[1] + size * math.sin(math.tau * k / 8))
             for k in range(8)]  # fmt: skip
-    h.m.prism(ring, z + at, z + at + (0.07 if high > 0.5 else 0.18), DARK, bottom=True)
+    h.m.prism(ring, z + at, z + at + (0.07 if high > 0.5 else 0.18), mat, bottom=True)
 
 
 def build(m, p):
@@ -314,8 +326,6 @@ def build(m, p):
     for b in (q for q in p.d["buildings"] if q["id"] in IDS):
         known = table[b["id"]]
         mats = looks.home_mats(b, known)
-        if b["id"] == CHIMNEYS:
-            mats["chimney"] = looks.material("brick", "#4b3a36")
         h = House(m, b, mats, p.z, lambda x, y: road.distance(Point(x, y)))
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(p.own.detail(Polygon(b["body"][0][0])))
