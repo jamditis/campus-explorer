@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { countOf, dayOf, EVERY, finds, FOUND_AT, GLINT, glintAt, hasCard, HEARD_AT, lineFor, loudness, merged, parseCards, readRecord, withCard } from '../viewer/cards-math.js';
+import { countOf, dayOf, EVERY, finds, FOUND_AT, GLINT, glintAt, hasCard, HEARD_AT, lineFor, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
-const set = { id: 's', many: 'story cards', name: 'S', colour: '#000', icon: 'M0 0' }, card = id => ({ id, set: 's', room: 'r', title: 'T', text: 'X.', sources: ['u'] });
+const set = { id: 's', many: 'story cards', name: 'S', colour: '#000', icon: 'M0 0' }, card = id => ({ id, set: 's', room: 'r', title: 'T', text: 'X.', sources: [{ name: 'N', url: 'https://example.org/' }] });
 
 test('a broken card, a second one of the same id, one without a source and an empty set are left out', () => {
-  const sets = parseCards({ sets: [set, { ...set, id: 'empty' }, null], cards: [card('a'), card('a'), { ...card('b'), sources: [] }, null, { ...card('c'), text: 3 }, card('d')] });
+  const sets = parseCards({ sets: [set, { ...set, id: 'empty' }, null], cards: [card('a'), card('a'), { ...card('b'), sources: [] }, { ...card('e'), sources: [{ name: 'N', url: 'javascript:x' }] }, { ...card('f'), sources: ['https://example.org/'] }, null, { ...card('c'), text: 3 }, card('d')] });
   assert.deepEqual(sets.map(s => [s.id, s.cards.map(c => c.id)]), [['s', ['a', 'd']]]);
   for (const broken of [null, {}, { sets: 'x' }]) assert.deepEqual(parseCards(broken), []);
 });
@@ -35,6 +35,18 @@ test('a card is found from near by one who looks its way', () => {
   const eye = { x: 0, y: 1.6, z: 0 }, at = d => ({ x: 0, y: 1.6, z: -d }), ahead = { x: 0, y: 0, z: -1 };
   assert.ok(finds(at(FOUND_AT - 0.1), eye, ahead)); assert.ok(!finds(at(FOUND_AT + 0.1), eye, ahead)); assert.ok(!finds(at(1), eye, { x: 0, y: 0, z: 1 }));
   assert.ok(finds({ x: 0, y: 1, z: -1 }, eye, ahead), 'it lies lower than the eye');
+});
+
+test('a large card stays for one who still walks up to it, and closes for one who walks on', () => {
+  const go = (card, steps) => { const way = {}; return steps.map(([z, ms]) => walkedOn(way, { x: 0, z }, ms, card)); }, card = { x: 0, z: 0 };
+  assert.deepEqual(go(card, [[1.8, 0], [1.5, 100], [1.2, 200], [0.7, 300]]), [false, false, false, false], 'up to the card');
+  assert.deepEqual(go(card, [[1.8, 0], [1.2, 200], [1.1, 5000], [0.7, 5200]]), [false, false, false, true], 'a stop, then on');
+  assert.deepEqual(go(card, [[1.8, 0], [2.3, 100], [2.5, 200]]), [false, false, true], 'too far away');
+  assert.deepEqual(go(null, [[90, 0], [90.3, 100], [90.5, 200]]), [false, false, true], 'one from the panel closes with the first steps');
+});
+
+test('a screen reader hears both sides of a card', () => {
+  assert.equal(wordsOf({ title: 'T', text: 'X.', when: 'W.', note: 'N.' }), 'T. X. W. N.'); assert.equal(wordsOf({ title: 'T', text: 'X.' }), 'T. X.');
 });
 
 test('a card is louder the nearer it is, and silent from far; its glint crosses and rests', () => {

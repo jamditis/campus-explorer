@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find (viewer/cards.js). A card lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `emblem`: shapes in a square of 100 units, drawn in order; `icon` of a set: one path in a square of 24.",
+ "about": "The cards that a walker can find (viewer/cards.js). A card lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `emblem`: shapes in a square of 100 units, drawn in order; `icon` of a set: one path in a square of 24. The front shows the emblem and the title, the back `text`, `when`, `note` and the sources.",
  "sets": [
   {
    "id": "story",
@@ -16,6 +16,8 @@
    "room": "bloomfield_parkhouse",
    "title": "Boats that climbed the hill",
    "text": "The Morris Canal carried coal across New Jersey, and in Bloomfield a hill stood in its way. A boat floated into a cradle on rails, and a rope pulled both of them more than 50 feet up the slope. At the top it floated off and went on.",
+   "when": "The canal was finished in 1831.",
+   "note": "The engine house here is imagined. The real plane, Plane 11 East, was on the hilly part of John F. Kennedy Drive, just north of Foley Field.",
    "emblem": [
     { "d": "M0 0H100V100H0Z", "fill": "#dfe6df" },
     { "d": "M56 13a9 9 0 1 0 .1 0Z", "fill": "#e6b765" },
@@ -34,9 +36,10 @@
     { "d": "M38 47 Q46 38 53 38.5 L54 40Z", "fill": "#26262a" }
    ],
    "sources": [
-    "https://www.loc.gov/resource/hhh.nj0903.photos/?sp=117",
-    "https://www.bloomfieldtwpnj.com/340/History-of-Bloomfield",
-    "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/"
+    { "name": "Historic American Engineering Record NJ-29", "url": "https://www.loc.gov/resource/hhh.nj0903.photos/?sp=117" },
+    { "name": "Township of Bloomfield", "url": "https://www.bloomfieldtwpnj.com/340/History-of-Bloomfield" },
+    { "name": "The Observer, 2012", "url": "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/" },
+    { "name": "American Society of Civil Engineers", "url": "https://www.asce.org/about-civil-engineering/history-and-heritage/historic-landmarks/hydraulic-powered-inclined-plane-system-of-the-morris-canal" }
    ]
   }
  ]

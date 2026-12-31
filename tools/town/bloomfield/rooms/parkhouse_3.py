@@ -52,7 +52,7 @@ def room(p):
         "ceiling": low + HIGH,
         "outline": b["body"][0][0],
         "ring": [flat(x, y) for x, y in ((E0, N0), (E1, N0), (E1, N1), (E0, N1))],
-        "card": slope(s.inner((*STAND, 0))).inner((0, 0.01, 0.02)),
+        "card": holder(s.inner((*STAND, 0))).inner((0, 0.0, 0.026)),
         "draw": lambda m: draw(outside.local(m, low), p.d["origin"]),
     }
 
@@ -599,8 +599,13 @@ def house(s, x, y, z):
 
 
 def slope(q):
-    """The top of the reading desk, on which the card lies."""
+    """The top of the reading desk."""
     return q.inner((0, 0, 1.0), lean=28)
+
+
+def holder(q):
+    """The little block on the desk in which the card stands, leaning back to one who comes near."""
+    return q.inner((0, 0.02, 1.03), lean=72)
 
 
 def stand(q):
@@ -612,6 +617,8 @@ def stand(q):
     t = slope(q)
     t.box((-0.42, 0.42), (-0.28, 0.28), (-0.03, 0.02), OAK)
     t.box((-0.42, 0.42), (-0.28, -0.25), (0.02, 0.05), OAK2)
+    q.box((-0.045, 0.045), (-0.015, 0.075), (1.0, 1.05), DARK)
+    holder(q).box((-0.025, 0.025), (-0.01, 0.07), (0.016, 0.022), DARK)  # what the card leans on
 
 
 def drawing(s):

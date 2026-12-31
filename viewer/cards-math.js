@@ -17,7 +17,7 @@ export function parseCards(json) {
   const ids = new Set(), list = v => (Array.isArray(v) ? v : []);
   return list(json?.sets).filter(s => text(s?.id) && text(s.many) && text(s.colour) && text(s.icon)).map(s => ({
     ...s, cards: list(json.cards).filter(c => {
-      const good = c?.set === s.id && text(c.id) && !ids.has(c.id) && text(c.room) && text(c.title) && text(c.text) && Array.isArray(c.sources) && c.sources.length > 0;
+      const good = c?.set === s.id && text(c.id) && !ids.has(c.id) && text(c.room) && text(c.title) && text(c.text) && Array.isArray(c.sources) && c.sources.length > 0 && c.sources.every(s => text(s?.name) && /^https:\/\//.test(s.url));
       if (good) ids.add(c.id);
       return good;
     }),
@@ -51,6 +51,25 @@ export function finds(at, eye, look) {
   const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, d = Math.hypot(x, y, z);
   return d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
+/** What a screen reader says of a card: its front, then its back. */
+export const wordsOf = c => [`${c.title}.`, c.text, c.when, c.note].filter(Boolean).join(' ');
+
+/** Metres from its card at which a large card closes, and how far a walker goes after a stop until it does. */
+const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;
+/**
+ * Whether a walker with a large card open has walked on. Who still walks up to the card keeps it; who has stood and walks again does not.
+ * `way` is kept between the calls: { x, z, at, stop }; `p` where the walker is; `card` where the card is, or null for one opened from the panel.
+ */
+export function walkedOn(way, p, now, card) {
+  if (card && Math.hypot(p.x - card.x, p.z - card.z) > LEFT_AT) return true;
+  if (way.x === undefined) Object.assign(way, { x: p.x, z: p.z, at: now, stop: card ? null : { x: p.x, z: p.z } });
+  if (Math.hypot(p.x - way.x, p.z - way.z) > 0.005) {
+    if (now - way.at > STOOD_MS) way.stop = { x: way.x, z: way.z };
+    Object.assign(way, { x: p.x, z: p.z, at: now });
+  }
+  return !!way.stop && Math.hypot(p.x - way.stop.x, p.z - way.stop.z) > STEP;
+}
+
 /** How loud (0 to 1) a card not yet found is, `d` metres away. */
 export const loudness = d => Math.max(0, 1 - d / HEARD_AT) ** 2;
 /** Where a glint is on its way over a card after `t` seconds (0 to 1), or null while it rests. */
