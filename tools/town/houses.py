@@ -420,6 +420,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
@@ -974,7 +977,8 @@ class House:
                     continue
                 sides.strip(w, z + z0, z + z1, row, self.look, detail,
                             self.base + (eaves - self.base) / n * k - z0)  # fmt: skip
-                if k + 1 >= self.look.get("timbers", {}).get("from", 99) and detail:
+                beams = self.look.get("timbers", {})
+                if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
             self.attic(w, name, t0, z, eaves, peak, s)
