@@ -1,15 +1,15 @@
 """Houses that the kit builds from their looks (looks/-5_-3.json), each with what a look cannot say.
 The house at the edge of the town, of which the scan has only a piece: its whole roof and the way it
 stands are measured on the aerial of 2020, and so is the way that the house with the steep gable
-stands. Seen in the street in October 2026: the black iron rail on a flat porch and the arched
-glass, side windows and transom of the door under it, the flat canopy on lacy iron posts, the small
-balcony under an arch in a gable, the lattice under a porch with its steps at the right end, the
+stands. Seen in the street in October 2026: the arched glass, side windows and transom of a
+door under a flat porch, the flat canopy on lacy iron posts, the small
+balcony under an arch in a gable, the steps at the right end of a porch, the
 chimneys up the outside of two houses, the shutters in a gable, and in the views of 2018 to 2024 the
 garage doors of many panes, the belt line, the arched hood and the iron rails at a street wall. From
 the air: the skylights, the thin chimney, the shutters of the upper windows on a gambrel, the row of
-small windows in a garage door. The house with the wide steps, its frieze, its dark pediment and its
-small panes are on a photograph of 1978-79. Two walks of red brick, seen in the street in October
-2026. UNVERIFIED: the sizes of all these, and how the balcony
+small windows in a garage door. In the notes of the street: the pots and lamp posts at a brick walk
+and the flag at a porch post. The house with the wide steps, its frieze, its dark pediment and its
+small panes are on a photograph of 1978-79. UNVERIFIED: the sizes of all these, and how the balcony
 lies behind its gable."""
 
 import json
@@ -24,8 +24,7 @@ import looks
 import porches as fore
 import sides
 from facade import Wall
-from frontwalks import REACH, wide
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import Point, Polygon
 from shapely.ops import unary_union
 
 EDGE, STEEP, RAIL, AWNING = "s-717_-442", "s-692_-345", "s-694_-402", "s-649_-434"
@@ -126,19 +125,6 @@ def entry(h):
         w.flat(q - 0.012, q + 0.012, z + 2.2, z + 2.48, "trim", 0.055)
 
 
-def balcony(h):
-    """The iron rail round the flat roof of the porch before the door."""
-    entry(h)
-    x0, x1, y0, y1, _, z, _ = fore.rect(h, h.look["porches"][0], h.head)
-    w, t0, _ = wall_of(h)
-    ends = sorted(h.sign(h.head) * k for k in ((x0, x1) if h.head in "sn" else (y0, y1)))
-    a, b = (t - t0 for t in ends)
-    out = ((y1 - y0) if h.head in "sn" else (x1 - x0)) - 0.12
-    ring = [(a + 0.12, 0.05), (a + 0.12, out), (b - 0.12, out), (b - 0.12, 0.05)]
-    for p, q in zip(ring, ring[1:], strict=False):
-        bars(h, w, p, q, h.low + z + 0.02, 0.8, "iron")
-
-
 def canopy(h, half=1.1, out=1.5):
     """A flat white canopy on lacy iron posts, the side light of the door, the cooler in the small
     window over it, the darker brick round the corner, the thin chimney at the peak."""
@@ -168,7 +154,7 @@ def canopy(h, half=1.1, out=1.5):
     w.slab(s - 0.6, s - 0.05, up, up + 0.38, 0.3, "white", under=True)
     e = p.side(h.side_named("left"))
     f = Wall(h.m, h.xy(*e[0]), h.xy(*e[1]), h.mats)
-    f.flat(f.len - 1.5, f.len, h.low + h.base, h.low + p.low - 0.1, "wall", 0.02)
+    f.slab(f.len - 1.5, f.len, h.low + h.base, h.low + p.low - 0.1, 0.02, "wall")
     c = h.xy((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2)
     h.m.box(c, h.u, (0.2, 0.2), h.low + p.top() - 0.4, h.low + p.top() + 0.8, h.mats["chimney"])
 
@@ -188,42 +174,10 @@ def recess(h, half=0.85, high=1.6):
     bars(h, w, (s - half, 0.08), (s + half, 0.08), z + high + 0.16, 0.34)
 
 
-def lattice(h, ring):
-    """Crossed laths before the dark under a porch, on its free sides, in panels that go down with
-    the ground."""
-    dark, lath = looks.paint("#34322f"), looks.paint("#eeece6")
-    for p, q in zip(ring, ring[1:] + ring[:1], strict=True):
-        w = Wall(h.m, p, q, h.mats)
-        x, y, _ = w.at(w.len / 2, 0, 0.3)
-        x, y = x - h.at[0], y - h.at[1]
-        x, y = x * h.u[0] + y * h.u[1], x * h.v[0] + y * h.v[1]
-        if any(k.x0 < x < k.x1 and k.y0 < y < k.y1 for k in h.parts):
-            continue
-        n, z1 = max(1, round(w.len / 1.2)), h.low + h.base - 0.16
-        for k in range(n):
-            a, b = w.len * k / n + 0.05, w.len * (k + 1) / n - 0.05
-            z0 = max(h.ground(*w.at(s, 0)[:2]) for s in (a, b)) + 0.03
-            high = z1 - z0
-            if high < 0.12:
-                continue
-            w.m.poly([w.at(a, z0, 0.015), w.at(b, z0, 0.015), w.at(b, z1, 0.015),
-                      w.at(a, z1, 0.015)], dark)  # fmt: skip
-            for j in range(-int(high / 0.2), int((b - a) / 0.2) + 1):
-                c, e = max(0.0, 0.2 * j), min(b - a - 0.03, 0.2 * j + high)
-                if e - c < 0.05:
-                    continue
-                za, zb = z0 + c - 0.2 * j, z0 + e - 0.2 * j
-                for s, t, out in ((a + c, a + e, 0.025), (b - c - 0.03, b - e - 0.03, 0.03)):
-                    w.m.poly([w.at(s, za, out), w.at(s + 0.03, za, out), w.at(t + 0.03, zb, out),
-                              w.at(t, zb, out)], lath)  # fmt: skip
-
-
 def side_steps(h, share=0.85, half=0.75):
-    """The balcony, the lattice, the balustrade round the porch with its gap, and the steps with
+    """The balcony, the balustrade round the porch with its gap, and the steps with
     white rails at the front's right end, with the walk to them."""
     recess(h)
-    for ring in h.fronts:
-        lattice(h, ring)
     a, b, _ = h.doorway
     w = Wall(h.m, a, b, h.mats)
     pieces = {p.piece: p for p in h.parts if getattr(p, "piece", "")}
@@ -264,7 +218,7 @@ def diamonds(h):
 
 def broad(h):
     """The diamond panes; the light frieze under the eaves, round the bays too; the shingled face of
-    the pediment; the lattice, and a stone pier at each side of the wide steps."""
+    the pediment; a stone pier at each side of the wide steps."""
     diamonds(h)
     p, low, mats = h.main, h.low, h.mats | {"pier": looks.paint("#b5b0a4")}
     for s in "senw":
@@ -281,7 +235,6 @@ def broad(h):
             for a, b in zip(pts, pts[1:], strict=False):
                 f = Wall(h.m, a, b, mats)
                 f.slab(0, f.len, low + p.low - 0.45, low + p.low - 0.06, 0.04, "trim")
-    lattice(h, h.fronts[0])
     ring, i = h.fronts[1], "senw".index(h.head)
     w = Wall(h.m, ring[i], ring[(i + 1) % 4], mats)
     q = next(q for q in h.parts if q not in h.solids and q.kind.startswith("ridge"))
@@ -412,28 +365,43 @@ def slab(h, w, p, q, mat, half=0.02, high=0.05):
         h.m.poly(list(ring), mat)
 
 
-def brick_walk(h, p):
-    """Red brick over the walk from the door straight out to the pavement."""
-    a, b, door = h.doorway
-    way = ((b[1] - a[1]) / math.dist(a, b), (a[0] - b[0]) / math.dist(a, b))
-    ray = LineString([door, (door[0] + way[0] * REACH, door[1] + way[1] * REACH)])
-    hit = ray.intersection(p.shape("pave"))
-    if hit.is_empty:
-        return
-    porch = [Polygon(q).buffer(0).intersection(ray) for q in h.fronts]
-    near = max((Point(door).hausdorff_distance(g) for g in porch if not g.is_empty), default=0.0)
-    far, half = Point(door).distance(hit), wide(h.row["id"]) / 2
-    n = max(1, round((far - near) / 0.8))
-    at = lambda d, s: (door[0] + way[0] * d - way[1] * s, door[1] + way[1] * d + way[0] * s)  # noqa: E731
-    cuts = [near + (far - near) * k / n for k in range(n + 1)]
-    for c, d in zip(cuts, cuts[1:], strict=False):
-        ring = Polygon([at(c, -half), at(d, -half), at(d, half), at(c, half)])
-        town.lay(h.m, ring, looks.material("brick", "#8a4636"), lambda x, y: p.z(x, y) + 0.03, p.up)
+def approach(h):
+    """The door, two pots before the porch and a lamp post at each side of the brick walk."""
+    entry(h)
+    w, t0, _ = wall_of(h)
+    s, clay, green = h.groups[0][0] - t0, looks.paint("#8a5a48"), looks.paint("#4f6b45")
+    ring = lambda x, y, r: [(x + r * math.cos(math.pi * k / 4), y + r * math.sin(math.pi * k / 4))  # noqa: E731
+                            for k in range(8)]  # fmt: skip
+    for t in (s - 1.15, s + 1.15):
+        x, y = w.at(t, 0, 2.75)[:2]
+        z = h.ground(x, y)
+        h.m.prism(ring(x, y, 0.2), z - 0.1, z + 0.42, clay)
+        h.m.prism(ring(x, y, 0.24), z + 0.42, z + 0.72, green)
+        x, y = w.at(t, 0, 5.6)[:2]
+        z = h.ground(x, y)
+        h.m.box((x, y), w.u, (0.035, 0.035), z - 0.2, z + 1.55, w.mats["iron"])
+        h.m.box((x, y), w.u, (0.09, 0.09), z + 1.55, z + 1.83, w.mats["white"], bottom=True)
+        h.m.box((x, y), w.u, (0.12, 0.12), z + 1.83, z + 1.88, w.mats["iron"], bottom=True)
 
 
-MORE = {RAIL: balcony, AWNING: canopy, STEEP: side_steps, BROAD: broad, STACK: stack,
+def gambrel(h):
+    """The shutters of the wide dormer, and the flag at the left post of the open porch."""
+    dormer_shutters(h)
+    w, t0, _ = wall_of(h)
+    t, top, out = h.groups[0][0] - t0 - 1.05, h.low + h.base + 2.3, 2.2
+    n, blue = (w.u[1], -w.u[0]), looks.paint("#2f3f66")
+    red, white = looks.paint("#a03a3a"), w.mats["white"]
+    h.m.box(w.at(t, 0, out + 0.55)[:2], n, (0.6, 0.012), top, top + 0.025, white, bottom=True)
+    for k in range(7):
+        z = top - 0.08 * (k + 1)
+        h.m.box(w.at(t, 0, out + 0.7)[:2], n, (0.42, 0.006), z, z + 0.08, white if k % 2 else red,
+                bottom=True)  # fmt: skip
+    h.m.box(w.at(t, 0, out + 0.96)[:2], n, (0.16, 0.01), top - 0.32, top, blue, bottom=True)
+
+
+MORE = {RAIL: approach, AWNING: canopy, STEEP: side_steps, BROAD: broad, STACK: stack,
         EDGE: edge_house, GATE: gate_rails, TALL: tall_stack, CLOSED: gable_shutters,
-        GAMBREL: dormer_shutters, PANES: lambda h: lights(h, 6, 5, tone="#7d7a88"),
+        GAMBREL: gambrel, PANES: lambda h: lights(h, 6, 5, tone="#7d7a88"),
         ROWS: lambda h: lights(h, 8, 1, 0.72)}  # fmt: skip
 
 
@@ -465,8 +433,6 @@ def build(m, p):
         if name in MORE:
             with m.inferred():
                 MORE[name](h)
-                if name in (AWNING, STACK):
-                    brick_walk(h, p)
         if h.doorway:
             p.homes.append((name, *h.doorway))
         p.fronts += h.fronts

@@ -109,10 +109,10 @@ HOUSES = [
                     wide=1.9,
                     deep=1.1,
                     hood=True,
-                    roof="round",
+                    roof="gable",
                     rise=0.6,
                     flight=1.3,
-                    colors=STEPS | {"roof": "#8f3a30"},
+                    colors=STEPS | {"roof": "#6b3a30"},
                 )
             ],
         ),
@@ -185,6 +185,7 @@ HOUSES = [
                     roof="gable",
                     rise=0.6,
                     flight=1.1,
+                    colors={"trim": "#f0eee6", "roof": "#6e2a2c"},
                 )
             ],
         ),
@@ -337,6 +338,8 @@ def build(m, p):
             home.build(2)
         if h["id"] == "s-428_-504 north":
             creeper(home)
+        if p.props:  # no other fence or hedge was seen than the low white one of the last house
+            p.props.edges[h["id"]] = ""
         if home.doorway:
             p.homes.append((h["id"], *home.doorway))
         p.fronts += home.fronts

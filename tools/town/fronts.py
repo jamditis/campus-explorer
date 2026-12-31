@@ -14,7 +14,7 @@ from facade import Wall, bays_of
 from looks import ink, material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
-        "split", "pents", "escapes", "quoins", "blades", "awnings", "shutters",
+        "split", "pents", "escapes", "balconies", "quoins", "blades", "awnings", "shutters",
         "entrances"}  # fmt: skip
 
 
@@ -240,11 +240,11 @@ class Block:
         lo, hi = self.extent.get(name, (0, 0))
         look = look | {k: [q for q in look[k] if q.get("body", self.number) == self.number]
                        for k in ("bands", "pilasters", "bays", "cornices", "parapets",
-                                 "escapes")
+                                 "escapes", "balconies")
                        if k in look}  # fmt: skip
         told = look.get("unverified")
         up = start > low + 1.0  # a body on a roof has no fire escape of the house under it
-        look = look | {"escapes": []} if up else look
+        look = look | {"escapes": [], "balconies": []} if up else look
         fittings.draw(look, (name,), Spots(self, w, wall, s0), low, levels, self.top,
                       told if isinstance(told, list) else (), detail)  # fmt: skip
         here = lambda q: name in q.get("sides", ["front"])  # noqa: E731
