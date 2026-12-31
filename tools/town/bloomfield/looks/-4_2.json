@@ -188,6 +188,38 @@
   "unverified": [
    "windows.right",
    "windows.back"
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.3,
+    "to": 0.4,
+    "n": 2,
+    "out": 2.6,
+    "high": 0.9
+   },
+   {
+    "kind": "low",
+    "at": 0.62,
+    "to": 0.72,
+    "n": 2,
+    "out": 2.0
+   },
+   {
+    "kind": "hydrangea",
+    "at": 0.74,
+    "to": 0.94,
+    "n": 4,
+    "out": 1.2,
+    "high": 0.8
+   },
+   {
+    "kind": "cone",
+    "at": 0.66,
+    "n": 1,
+    "out": 1.1,
+    "high": 1.6
+   }
   ]
  },
  "1202455730": {
@@ -260,7 +292,7 @@
   "trim": "#4a4038",
   "frame": "#cbc1a6",
   "door": "#cbc1a6",
-  "sill": "#8a6555",
+  "sill": "#a87a65",
   "heads": "stone",
   "year": 1888,
   "chimneys": [
@@ -401,8 +433,8 @@
   "towers": [
    {
     "side": "front",
-    "at": 0.82,
-    "out": -1.7,
+    "at": 0.835,
+    "out": -1.4,
     "wide": 5.0,
     "shape": "octagon",
     "high": 5.9,
@@ -416,7 +448,26 @@
    "brownstone",
    "#b07f69"
   ],
-  "casing": "#cbc1a6"
+  "casing": "#cbc1a6",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.62,
+    "to": 1.0,
+    "n": 5,
+    "out": 1.7,
+    "high": 0.6
+   },
+   {
+    "kind": "shrub",
+    "at": 0.05,
+    "to": 0.8,
+    "n": 6,
+    "side": "right",
+    "out": 1.2,
+    "high": 0.9
+   }
+  ]
  },
  "1510704089": {
   "front": 50,

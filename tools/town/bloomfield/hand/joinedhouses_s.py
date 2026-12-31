@@ -88,7 +88,6 @@ S354_LEFT = look(
         }
     ],
 )
-SIDELIGHT = {"w": 0.34, "h": 2.0, "sill": 0.1, "panes": [1, 3, 1, 1]}
 S354_RIGHT = look(
     ["windows.left", "windows.back", "windows.front.1", "returns"],
     seen=["trim", "door"],
@@ -121,9 +120,7 @@ S354_RIGHT = look(
     windows={
         "front": {
             "1": [
-                [0.5, "door", D],
-                [0.419, "sash", SIDELIGHT],
-                [0.581, "sash", SIDELIGHT],
+                [0.5, "door", D | {"sides": True}],
                 [0.18, "pair"],
                 [0.82, "pair"],
             ],
@@ -190,6 +187,7 @@ S323_RIGHT = look(
 )
 S251_NORTH = look(
     ["wall", "windows", "porches", "bays", "parts"],
+    storeys=2,
     src=[*SRC, "aerial 2020"],
     wall=["siding", "#c5cbc6"],
     door="#5a2a26",
@@ -210,6 +208,7 @@ S251_NORTH = look(
 )
 S251_SOUTH = look(
     ["walls", "windows"],
+    storeys=2,
     src=[*SRC, "aerial 2020"],
     walls={
         "1": ["siding", "#e2dac4"],

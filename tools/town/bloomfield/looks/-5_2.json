@@ -786,7 +786,8 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": true,
+  "base_high": 0.28
  },
  "s-678_467": {
   "front": "sw",
@@ -871,7 +872,8 @@
   "src": [
    "seen from the air, October 2026",
    "scan of 2023 (roof)"
-  ]
+  ],
+  "base_high": 0.28
  },
  "s-714_338": {
   "front": "se",

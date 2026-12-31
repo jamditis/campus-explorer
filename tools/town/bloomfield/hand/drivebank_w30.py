@@ -21,7 +21,7 @@ EAVES, TOP, STEEP, IN = 46.0, 47.17, 1.45, 0.55
 HOUSE = 8.05  # where the brick house begins, metres from the west
 FLOOR = 43.4
 POST = (-305.8, 143.4)  # the sign on the lawn, its place from the aerial
-MATS = looks.mats("brick", "#ad6048", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
+MATS = looks.mats("brick", "#b4603f", "#e9e7e0", "#e4e3dc", "#e9e7e0") | {
     "roof": ("shingle", "roof_6e5344", "#6e5344"),
     "flat": looks.paint("#dddeda"),
     "floor": looks.paint("#c9c6bd"),
@@ -71,6 +71,10 @@ def cased(w, s, z0, wide, tall):
               (a, b, z0 + tall / 2 - 0.04, z0 + tall / 2 + 0.04), (a, b, z0 + tall - 0.08,
                                                                  z0 + tall)):  # fmt: skip
         w.flat(*q, "trim", -0.1)
+    for k in (1, 2):  # small panes
+        w.flat(a + wide * k / 3 - 0.013, a + wide * k / 3 + 0.013, z0, z0 + tall, "trim", -0.1)
+    for k in (1, 3):
+        w.flat(a, b, z0 + tall * k / 4 - 0.013, z0 + tall * k / 4 + 0.013, "trim", -0.1)
     for s0, s1 in ((a - 0.34, a), (b, b + 0.34)):
         w.slab(s0, s1, z0 - 0.1, z0 + tall + 0.1, 0.06, "trim")
     w.slab(a - 0.4, b + 0.4, z0 - 0.2, z0 - 0.08, 0.1, "trim")

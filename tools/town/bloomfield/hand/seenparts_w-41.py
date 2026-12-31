@@ -433,7 +433,7 @@ def wine(h):
     paint(w, "red", red)
     z, mid = foot_of_gable(h, "w", p), w.len / 2
     more = h.look["windows"]["front"]["attic"][0][2]
-    head = z + more["sill"] + more["h"]
+    head = z + more.get("sill", 0.0) + more["h"]
     leaves(w, mid, more["w"], z + more["sill"], head, "red", 0.3)
     half(w, mid, head + 0.19, 0.45, "red")
     w, _ = wall(h, "w", p, houses.OVER + 0.02)
@@ -695,9 +695,9 @@ def club(h):
     w, t0 = wall(h, "w", h.numbered[3])
     w.slab(0, w.len, h.low + 4.62, h.low + 4.85, 0.16, "trim")
     lo, hi = h.extent["w"]
-    for at, _, more in h.look["windows"]["left"]["1"]:  # keystones of the three under the arches
-        if more["h"] > 1.7:
-            s, z = lo + (hi - lo) * at - t0, h.low + h.base + more["sill"] + more["h"]
+    for at, kind, more in h.look["windows"]["left"]["1"]:  # keystones of the three under the arches
+        if kind == "french":
+            s, z = lo + (hi - lo) * at - t0, h.low + h.base + more.get("sill", 0.0) + more["h"]
             w.slab(s - 0.1, s + 0.1, z, z + 0.28, 0.06, "trim")
     colonnade(h, h.numbered[10])
     copper = looks.paint("#7fa596", "metal")

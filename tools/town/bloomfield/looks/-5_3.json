@@ -386,6 +386,7 @@
    "garage",
    "windows",
    "porches"
-  ]
+  ],
+  "base_high": 0.01
  }
 }
