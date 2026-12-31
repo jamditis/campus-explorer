@@ -100,20 +100,22 @@ export function createRideFilm(app) {
     app.say(`Going to ${name}.`);
     const { enabled, maxPolarAngle } = controls, raise = () => { open(); root.classList.add('play'); tell(); };
     controls.enabled = false;
-    if (!app.covered) raise(); // else the page's own loading cover (ui.js) stays until the train can be shown
+    // while the first shot has to wait for something, the bars answer the press; else they come with its first picture. Under the page's own loading
+    // cover (ui.js) that stays instead
+    const waits = () => { if (!app.covered) raise(); return wait(100); };
     try {
-      while (opens(0) && !app.trains && !app.trainsLost) await wait(100);
+      while (opens(0) && !app.trains && !app.trainsLost) await waits();
       if (opens(0) && app.trains) {
         plan = day();
         const seen = i => [0, 1].map(k => app.world.groundFor(pose(list[i], k * list[i].seconds))), stands = fs => fs.map(f => f()).every(Boolean); // asks for all of them
-        while (opens(0) && !stands(seen(0))) await wait(100);
+        while (opens(0) && !stands(seen(0))) await waits();
         for (let i = 0; i < list.length && opens(i); i++) {
           const s = list[i];
           if (i === 0) {
             hold(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
             controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
-            app.look.setFilm(true); raise(); cut(s); app.emit('film');
-            await thaw(() => cut(s)); // the shot's clock starts with the first picture that is seen
+            app.look.setFilm(true); cut(s); app.emit('film');
+            await thaw(() => { raise(); cut(s); }); // the bars and the shot's clock start with the first picture that is seen
           } else cut(s);
           if (calm) break; // one still picture
           if (list[i + 1]) stands(seen(i + 1));
