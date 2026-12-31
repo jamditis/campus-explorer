@@ -445,10 +445,11 @@ def gable(w, q, lo, hi, top):
 
 
 def storefront(w, a, b, z0, z1, q, detail):
-    """One shop from a to b: `doors` and `stairs` (shares of the shop; a stair's door is solid),
-    `panes`, `base` (the wall under the glass) and its height `sill`, `head` (where the glass ends),
-    `frame`, `sign` {color, high, z, text, ink, light}, `awning` {color, kind, deep, high},
-    `recess` (how deep the doors lie), `shutter` (rolled down), `wall` (its own piers)."""
+    """One shop from a to b: `doors` (`leaves`: 2 for double doors) and `stairs` (shares of the
+    shop; a stair's door is solid), `pane`, `base` (the wall under the glass) and its height
+    `sill`, `head` (where the glass ends), `frame`, `sign` {color, high, z, text, ink, light},
+    `awning` {color, kind, deep, high}, `recess` (how deep the doors lie), `shutter` (rolled
+    down), `wall` (its own piers)."""
     mats = w.mats | {"frame": paint(q.get("frame", "#3a3d40"), "metal")}
     if "wall" in q:
         mats["wall"] = material(*q["wall"])
@@ -457,8 +458,11 @@ def storefront(w, a, b, z0, z1, q, detail):
     wide, sill = f.len, q.get("sill", 0.5)
     head = min(z0 + q.get("head", 2.75), z1 - 0.35)
     pier, deep, back = q.get("pier", 0.25), 0.12, q.get("recess", 0.0)
-    doors = [(wide * at, 0.5, "door") for at in q.get("doors", [0.5])]
-    doors += [(wide * at, 0.5, "stair") for at in q.get("stairs", [])]
+    pier = min(pier, max((wide - 1.0) / 2, 0.02))  # a narrow front keeps its door, not its piers
+    half = 0.85 if q.get("leaves") == 2 and wide > 1.8 + 2 * pier else 0.5
+    half = min(half, wide / 2 - pier)
+    doors = [(wide * at, half, "door") for at in q.get("doors", [0.5])]
+    doors += [(wide * at, min(half, 0.5), "stair") for at in q.get("stairs", [])]
     f.flat(0, wide, head, z1, "wall")
     end, runs = pier, []
     f.flat(0, pier, z0, head, "wall")
@@ -507,7 +511,7 @@ def entry(f, a, b, z0, head, kind, back, deep):
         f.flat(a, b, z0, top, "door", o)
     else:
         f.flat(a, b, z0, top, "glass", o)
-        sides.leaves(f, a, b, z0, top, 1, o + 0.02, "frame", 0.09, 0.25)
+        sides.leaves(f, a, b, z0, top, 2 if b - a > 1.5 else 1, o + 0.02, "frame", 0.09, 0.25)
     f.flat(a, b, top, head, "glass", o)
     f.flat(a, b, top - 0.03, top + 0.04, "frame", o + 0.03)
 
