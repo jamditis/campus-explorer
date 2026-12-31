@@ -421,6 +421,19 @@ stateDiagram-v2
 - **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`). A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
 - **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and each step asks for a frame. With reduced motion they stand halfway and ask for none.
 
+### Cards
+
+`viewer/cards.js` knows two states of a card, `open` and `found`, and reads them from the saved record (`campus-cards`, docs/VIEWER.md "What is saved").
+
+```
+  open --> found: walk mode, the walker is placed, the eye within 1.8 m of the card and the view its way (`finds` in `cards-math.js`)
+  found --> open: only when the saved record goes (another tab, or the browser's own controls)
+```
+
+- **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the panel is drawn anew, the line shows (`#found-line`, 5 s, a second find starts it again), `app.say` gives the words, the chime plays and `card` is emitted.
+- **While open and its room stands:** the hum follows the distance and stops with walk mode, the find or the room; the glint asks for frames while the camera is within 14 m. With reduced motion there is no glint and no frame is asked for.
+- **The panel held with B:** shown on keydown, hidden on keyup and when the window loses focus. It is not shown while someone types or the controls dialog is open.
+
 ### Labels and places
 
 - **State** (`viewer/labels.js`): `visible` (localStorage `campus-labels`, `:35`, `:45`), `highlighted` (cleared after 6 s, `:17`, `:226`), and per label `hit`, `checks`, `found`, `nextTry`, `shown` (`:34`).

@@ -1,4 +1,4 @@
-// Ambient sound, opt-in: real recordings only, but for Screech's call (tools/sound/screech.py), nothing made in the browser, mixed from the season, the sun, the
+// Ambient sound, opt-in: real recordings only, but for Screech's call (tools/sound/screech.py) and what cards.js makes in the browser (a card's hum, the chime of a find), mixed from the season, the sun, the
 // place and the walls round the visitor (viewer/sound-math.js). This module has the states, the loops and the way out:
 //   what sounds outdoors -> `outside` (a low-pass: walls) -> master; what sounds in the room -> `inside` -> master;
 //   master -> `glue` (one compressor: what is loud leaves room, nothing clips) -> the speakers.

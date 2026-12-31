@@ -106,9 +106,9 @@ test('the calls of the moment: by day, sun and place, never indoors, from high u
   assert.ok(callGap(list, 0.5) < callGap(winter, 0.5) && callGap(winter, 1) <= 67.5 && callGap(list, 0) > 1.5);
 });
 
-test('every sound is a file: the viewer makes none itself', () => {
+test('every sound is a file: the viewer makes none itself, but for a card\'s hum and chime', () => {
   const dir = new URL('../viewer/', import.meta.url);
-  for (const f of readdirSync(dir).filter(n => n.endsWith('.js'))) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /createOscillator|OscillatorNode|\.createBuffer\((?!\))|new AudioBuffer\(/, f); // WebGL's createBuffer() takes nothing, a sound's takes its length
+  for (const f of readdirSync(dir).filter(n => n.endsWith('.js') && n !== 'cards.js')) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /createOscillator|OscillatorNode|\.createBuffer\((?!\))|new AudioBuffer\(/, f); // WebGL's createBuffer() takes nothing, a sound's takes its length
 });
 
 test('every bed and clip is there in both formats, and every call has takes inside its file', () => {

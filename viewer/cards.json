@@ -1,0 +1,43 @@
+{
+ "about": "The cards that a walker can find (viewer/cards.js). A card lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `emblem`: shapes in a square of 100 units, drawn in order; `icon` of a set: one path in a square of 24.",
+ "sets": [
+  {
+   "id": "story",
+   "many": "story cards",
+   "name": "Stories",
+   "colour": "#2f6f5e",
+   "icon": "M12 6.2C9.8 4.6 6.6 4.1 3 4.4v13.4c3.6-.3 6.8.2 9 1.8 2.2-1.6 5.4-2.1 9-1.8V4.4c-3.6-.3-6.8.2-9 1.8zM11 7.8v9.3c-1.7-.8-3.8-1.2-6-1.2V6.3c2.4 0 4.5.4 6 1.5z"
+  }
+ ],
+ "cards": [
+  {
+   "id": "canal-boats-uphill",
+   "set": "story",
+   "room": "bloomfield_parkhouse",
+   "title": "Boats that climbed the hill",
+   "text": "The Morris Canal carried coal across New Jersey, and in Bloomfield a hill stood in its way. A boat floated into a cradle on rails, and a rope pulled both of them more than 50 feet up the slope. At the top it floated off and went on.",
+   "emblem": [
+    { "d": "M0 0H100V100H0Z", "fill": "#dfe6df" },
+    { "d": "M56 13a9 9 0 1 0 .1 0Z", "fill": "#e6b765" },
+    { "d": "M0 90 L16 88 L84 47 L100 46 V100 H0Z", "fill": "#6d8262" },
+    { "d": "M0 90 L16 88 L84 47 L100 46", "stroke": "#3c4b3c", "width": 1.6 },
+    { "d": "M22 84.4 l3 5 M32 78.4 l3 5 M42 72.4 l3 5 M52 66.3 l3 5 M62 60.3 l3 5 M72 54.2 l3 5", "stroke": "#4a3b2d", "width": 2.2 },
+    { "d": "M0 93 q4 -2 8 0 t8 0", "stroke": "#cfe0e4", "width": 1.6 },
+    { "d": "M64 56 L91 34", "stroke": "#4a3b2d", "width": 1 },
+    { "d": "M86 46 V32 M96 46 V32 M83 33 L91 25 L99 33Z", "stroke": "#4a3b2d", "width": 1.8, "fill": "#8c4a3a" },
+    { "d": "M31 76.5 a3 3 0 1 0 .1 0Z M59 59.5 a3 3 0 1 0 .1 0Z", "fill": "#2f2d2b" },
+    { "d": "M24 71 L62 48 L66 54.5 L28 77.5Z", "fill": "#4a3b2d" },
+    { "d": "M20 61 L59 37.5 Q66 38 65 46 L29 68 Q23 68 20 61Z", "fill": "#8a3f2f" },
+    { "d": "M20 61 L59 37.5", "stroke": "#f2ecdc", "width": 2.2 },
+    { "d": "M25 55.5 L22 50.5 L31 45 L34 50Z", "fill": "#3f5a48" },
+    { "d": "M28 46.5 L26 42.5", "stroke": "#2f2d2b", "width": 1.8 },
+    { "d": "M38 47 Q46 38 53 38.5 L54 40Z", "fill": "#26262a" }
+   ],
+   "sources": [
+    "https://www.loc.gov/resource/hhh.nj0903.photos/?sp=117",
+    "https://www.bloomfieldtwpnj.com/340/History-of-Bloomfield",
+    "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/"
+   ]
+  }
+ ]
+}

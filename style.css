@@ -181,11 +181,23 @@ body:has(#welcome:not([hidden])) #credit{position:fixed;left:50%;right:auto;bott
 .info-stats dt{color:var(--muted)}
 .info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
 #model-updated:empty{display:none}
+/* viewer/cards.js: what is found, in the info panel and while B is held, and the line of a find over the view */
+#cards{margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+#cards-held{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;z-index:20;font-size:14px;pointer-events:none}
+.cards{list-style:none;margin:0;padding:0}
+.cards li{display:flex;align-items:center;gap:8px;min-height:28px}
+.card-icon{width:22px;height:22px;flex:none}
+.card-star{width:15px;height:15px;flex:none;color:#b98a1e}
+.card-dashes{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:6px}
+.card-dashes i{width:16px;height:2px;border-radius:1px;background:#9a9ea3}
+.card-dashes i.found{height:7px;border-radius:2px;background:currentColor}
+#found-line{position:fixed;left:50%;bottom:22%;transform:translateX(-50%);margin:0;width:max-content;max-width:92vw;text-align:center;font-size:19px;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.85),0 1px 4px rgba(0,0,0,.8),0 0 18px rgba(0,0,0,.7);pointer-events:none;z-index:6;animation:found-line 5s ease both}
+@keyframes found-line{0%{opacity:0}8%,70%{opacity:1}100%{opacity:0}}
 #info details{margin-top:8px}
 #info summary{cursor:pointer;font-weight:600}
 
 /* no browser full screen (iPhone Safari): hide the interface instead */
-body.immersive>:not(#viewer):not(#overlay):not(#immersive-exit):not(#toast){display:none!important}
+body.immersive>:not(#viewer):not(#overlay):not(#immersive-exit):not(#toast):not(#found-line){display:none!important}
 #immersive-exit{position:fixed;top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font-size:12px;opacity:.85;z-index:30}
 canvas,#overlay,header,#info-dock{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #canvas{touch-action:none}

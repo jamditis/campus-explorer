@@ -44,7 +44,7 @@ export function createSmallRooms(app, place, json) {
     }
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
-    app.doors.free(room.id, true); app.emit('room', { id: room.id, root }); app.look.invalidateShadows(); app.invalidate();
+    app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
   }
   function drop(id) {
     const { stop, root } = here.get(id); here.delete(id); stop.abort();
@@ -81,5 +81,5 @@ export function createSmallRooms(app, place, json) {
 
   app.on('camera', check); app.on('mode', check); app.on('away', check); app.on('frame', ({ dt }) => step(dt));
   check();
-  return { rooms, has: id => !!here.get(id)?.root };
+  return { rooms, has: id => !!here.get(id)?.root, get standing() { return [...here.values()].filter(e => e.root).map(({ root, room }) => ({ id: room.id, root, card: room.card })); } };
 }

@@ -10,6 +10,7 @@ import {
 } from './hud-math.js';
 import { standY, outsideRoof, isDeck } from './rooms-math.js';
 import { createMapPicture } from './map-picture.js';
+import { drawMarks } from './map-marks.js';
 
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
@@ -318,6 +319,7 @@ export function createHud(app) {
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
     }
+    if (app.away && app.smallRooms) drawMarks(sctx, app.smallRooms.rooms, e, span, k, W / view.clientWidth);
     const way = app.nav?.ahead;
     if (way) drawWay(way, e, k, W, H);
     const due = mapOn && nearDue();
