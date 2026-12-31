@@ -34,6 +34,7 @@ def planting(m, p, w, c, half):
     October 2026, and on the photographs of August 2018. UNVERIFIED: their number and places, how
     deep the lawn is."""
     turf = ("grass", "lawn_front", "#5d7a3c")
+    leaves = [garden.leafy(looks.paint(c)) for c in ("#5b2f33", "#5b2f33", "#9aa04a")]
     with m.inferred():
         for a, b, spots in (
             (0.1, c - half - 0.5, ((0.8, 0.75, 1.15), (2.2, 0.8, 1.2), (3.4, 0.5, 0.75))),
@@ -46,10 +47,10 @@ def planting(m, p, w, c, half):
                     q = [(s0, o1), (s1, o1), (s1, o0), (s0, o0)]
                     pts = [w.at(s, 0, o)[:2] for s, o in q]
                     m.poly([(*e, p.z(*e) + 0.05) for e in pts], turf)
-            for s, r, high in spots:
+            for k, (s, r, high) in enumerate(spots):
                 if a + s + r * 0.6 < b:
                     at = w.at(a + s, 0, 0.95)[:2]
-                    garden.bush(m, at, p.z(*at) - 0.05, r, high)
+                    garden.bush(m, at, p.z(*at) - 0.05, r, high, leaves[k])
 
 
 def roof(m, ring, mats, top):
