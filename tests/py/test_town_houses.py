@@ -150,7 +150,7 @@ class Houses(unittest.TestCase):
         )
 
     def test_a_window_that_is_a_guess_on_one_side_is_marked_there_only(self):
-        rows = {s: {"1": 2, "2": 2} for s in ("front", "left", "right", "back")}
+        rows = {s: {"0": [], "1": 2, "2": 2} for s in ("front", "left", "right", "back")}
         names = {(0, -1): "front", (0, 1): "back", (-1, 0): "left", (1, 0): "right"}
         every = {(s, floor) for s in names.values() for floor in (1, 2)}
         for usual, want in (

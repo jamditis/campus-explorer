@@ -7,6 +7,7 @@ import zlib
 from pathlib import Path
 
 import plants
+from sides import shade
 
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
@@ -142,6 +143,8 @@ def recolored(mats, colors):
         elif k in mats or k == "casing":
             cat, name, _ = mats.get(k, mats["trim"])
             out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
+        if k == "door" and "panel" in mats:
+            out["panel"] = shade(out["door"])
     if "sign" in colors and "ink" in mats:
         out["ink"] = paint(ink(colors["sign"]), "metal")
     return out
@@ -298,6 +301,7 @@ def home_mats(b, known):
     cat = known.get("roofing", "shingle")
     return out | sometimes(known) | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
+                  "panel": shade(("metal", "trim_" + door[1:], door)),
                   "floor": paint(known.get("floor", "#a9a59b")),
                   "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
@@ -315,6 +319,8 @@ def guessed(b, known):
                                                    if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
+    if "door" in given:
+        given.add("panel")
     if "slope" not in unsure(known, None):
         given.add("slope")
     table = home_mats(b, known)
