@@ -1469,7 +1469,8 @@
   "unverified": [
    "year",
    "base_high",
-   "windows"
+   "windows",
+   "balconies"
   ],
   "src": [
    "seen in the street, view of 2018",
@@ -1499,7 +1500,19 @@
     }
    }
   ],
-  "rail": "#eeece6"
+  "rail": "#eeece6",
+  "balconies": [
+   {
+    "side": "right",
+    "at": 0.14,
+    "floors": [
+     2
+    ],
+    "wide": 1.8,
+    "deep": 0.8,
+    "color": "#26282a"
+   }
+  ]
  },
  "s554_-337": {
   "front": "n",
