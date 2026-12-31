@@ -31,3 +31,9 @@ export function pictureShift(a, b, { tan, aspect, height, near }) {
   }
   return most / tan * height / 2;
 }
+
+/**
+ * The near plane (metres) of an orbit whose eye is `rise` metres over what it looks at: `least` near the ground, farther from the air, where nothing comes
+ * close. The depth of a pixel is so much finer: with 0.5 m, two surfaces 1 cm apart are one from 300 m away, and a roof flickers with the coping under it.
+ */
+export const orbitNear = (rise, least) => Math.min(8, Math.max(least, rise * 0.015));

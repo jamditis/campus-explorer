@@ -58,7 +58,7 @@ class Green(unittest.TestCase):
         self.assertAlmostEqual(top_at(m, *c.at(0.2, c.MIDDLE + 0.1)), c.z(121), delta=0.6)
 
     def test_the_library_of_1927_is_closed_and_as_high_as_the_scan(self):
-        with mock.patch.object(garden, "conifer"):  # the boughs of its firs are open
+        with mock.patch.object(garden, "cypress"):  # the boughs of its firs are open
             m, c = built(oldlibrary), oldlibrary
         self.assertEqual(seen_into(m, (42.0, 43.5, 45.0, 46.5, 48.0, 50.0, 51.5)), [])
         self.assertAlmostEqual(top_at(m, *c.at(c.RIDGE + 0.02, 5)), 52.62, delta=0.2)

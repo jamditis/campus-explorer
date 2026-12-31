@@ -26,6 +26,7 @@ and the door that it leads to are guesses. The five steps with rails: seen, but 
 import math
 
 import garden
+import letters
 from greenkit import BLACK, FLAT, GLASS, SLAT, STONE, WHITE, boards, chimney, rows, steps
 from houseparts import balustrade, cased, gable, gabled, pierced, shutters, wall
 from looks import material
@@ -45,7 +46,7 @@ TAN = {**BASE, "wall": material("siding", "#a59c8d"), "roof": DARK,
 SHUT = ("wood", "door_6b2a2b", "#6b2a2b")
 RED = {**BASE, "wall": material("shingles", "#7d3a35"), "shutter": SHUT, "slat": SHUT,
        "door": ("wood", "door_6b2529", "#6b2529"),
-       "sign": ("wood", "trim_ddd8c8", "#ddd8c8"),
+       "sign": ("wood", "trim_ddd8c8", "#ddd8c8"), "ink": ("metal", "trim_26282b", "#26282b"),
        "cloth": ("wood", "door_6e2529", "#6e2529")}  # fmt: skip
 BRICK = {**RED, "wall": material("brick", "#93493c")}
 TAUPE = {**RED, "wall": material("siding", "#b0a391")}
@@ -487,6 +488,7 @@ def shopfront(f, z, ground):
     p0, p1, edge, _ = TWO[SAGE][2]
     w = wall(f, (p0, edge), (p1, edge), BRICK)
     w.slab(0.35, 5.5, z(3.12), z(3.6), 0.08, "sign")
+    letters.fill(w, 0.35, 5.5, z(3.12), z(3.6), "ink", 0.095)
     a, b, top, low, out = 5.62, 6.98, z(3.55), z(3.0), 0.95
     at, put = w.at, lambda *q: [w.m.poly(list(r), w.mats["cloth"]) for r in (q, q[::-1])]
     put(at(a, low, out), at(b, low, out), at(b, top, 0.02), at(a, top, 0.02))

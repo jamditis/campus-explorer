@@ -43,6 +43,7 @@ MIX = [
     ("Cherry", 14, 0, 8.5),
     ("NorwaySpruce", 5, 8, 26),
     ("WhitePine", 2, 12, 26),
+    ("AmericanBeech", 3, 12, 99),
 ]
 BUSY = {
     "Broad Street": 0.62,
@@ -337,7 +338,7 @@ def beacons(x, m):
     """The flashing lights over three crossings: a mast at each of two corners, its head over the
     middle of the road; the third hangs on a wire between two poles. They are lit, they do
     not flash."""
-    n = 0
+    n, soft = 0, x.walk.union(x.lawn)  # once: the whole town's
     for (cx, cy), red, kind, masts in BEACONS:
         turn = math.radians(90 - red)
         spots = [
@@ -346,8 +347,8 @@ def beacons(x, m):
         feet = []
         for u in spots:
             far = next((k / 4 for k in range(16, 80)
-                        if x.walk.union(x.lawn).contains(Point(cx + u[0] * k / 4, cy + u[1] * k / 4)
-                                                         .buffer(0.3))), None)  # fmt: skip
+                        if soft.contains(Point(cx + u[0] * k / 4, cy + u[1] * k / 4)
+                                         .buffer(0.3))), None)  # fmt: skip
             if far is None:  # a crossing outside the squares that are built
                 break
             foot = (cx + u[0] * (far + 0.3), cy + u[1] * (far + 0.3))

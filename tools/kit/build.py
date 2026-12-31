@@ -79,10 +79,11 @@ def write(props, path):
         return len(acc) - 1
 
     for name, e in sorted(props.items()):
-        tris, lamp = [], None
+        tris, lamp, said = [], None, []
         for lod in range(3):
             s = make(e, lod)
             tris.append(s.count())
+            said = said or s.said
             assert s.count() <= e["most"][lod], (
                 f"{name} lod {lod}: {s.count()} triangles, most {e['most'][lod]}"
             )
@@ -119,6 +120,7 @@ def write(props, path):
             | ({"solid": list(e["solid"])} if e["solid"] else {})
             | ({"lamp": lamp} if lamp else {})
             | ({"wires": e["wires"]} if "wires" in e else {})
+            | ({"words": said} if said else {})
         )
     gltf = {
         "asset": {"version": "2.0", "generator": "campus-explorer tools/kit"},

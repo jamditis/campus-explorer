@@ -18,6 +18,7 @@ import zlib
 from pathlib import Path
 
 import byhand
+import crowns
 import cuttings
 import dips
 import facade
@@ -755,6 +756,7 @@ def main(folder, out, window=None):
     with m.inferred():
         print("props", street.build(m, p, read(folder, "streets")))
     print("own buildings", m.triangles() - n)
+    crowns.clear(m, p)
     astray = p.props.in_the_road()
     for kind, x, y in astray:
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")

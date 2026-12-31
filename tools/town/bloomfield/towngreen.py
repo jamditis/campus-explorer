@@ -147,6 +147,13 @@ def pad(i, share, side):
             for s, t in ((-1.15, -0.8), (1.15, -0.8), (1.15, 0.5), (-1.15, 0.5))]  # fmt: skip
 
 
+# kinds of the green's trees, how high and how wide each is beside the survey's crown (UNVERIFIED)
+PARK = [("PinOak", 1.1, 0.95), ("SugarMaple", 1, 1), ("LondonPlane", 1.12, 1.1),
+        ("AmericanBeech", 1, 0.95), ("HoneyLocust", 0.92, 1), ("RedMaple", 0.85, 0.85),
+        ("TulipPoplar", 1.25, 0.8), ("Sweetgum", 1.02, 0.75), ("WhitePine", 1.1, 0.7),
+        ("Cherry", 0.6, 0.72)]  # fmt: skip
+
+
 def grown(trees):
     """The trees of the green: few old ones with broad crowns, open lawn between them, a spruce in
     the middle. A tree less than 9 m from a higher one is not drawn (UNVERIFIED which)."""
@@ -156,6 +163,11 @@ def grown(trees):
             rest.append(t)
         elif t[2] > 7 and all(math.dist(t[:2], k[:2]) > 9 for k in [*keep, [*SPRUCE], [*WAR]]):
             keep.append([t[0], t[1], max(t[2], 13.0), max(4.6, min(8.5, t[2] * 0.36)), *t[4:]])
+    # an old park has many kinds: each the one that those round it have not
+    for i, t in enumerate(keep):
+        near = [k[4] for k in sorted(keep[:i], key=lambda k, t=t: math.dist(t[:2], k[:2]))[:5]]
+        kind, k, wide = next(q for q in PARK[i % len(PARK) :] + PARK if q[0] not in near)
+        t[2:5] = [round(t[2] * k, 1), round(t[3] * wide, 1), kind]
     return rest + keep
 
 
@@ -429,8 +441,5 @@ def meters(m, p):
             q = (c.x + (a.x - c.x) / d * 0.45, c.y + (a.y - c.y) / d * 0.45)
             if not p.props.clear(*q, 0.3):
                 continue
-            p.props.hold(*q, 0.35)
-            z = p.z(*q)
-            turned(m, q, [(0.035, z - 0.1), (0.035, z + 1.05)], IRON, 6)
-            turned(m, q, [(0.04, z + 1.05), (0.085, z + 1.12), (0.09, z + 1.3), (0.06, z + 1.4),
-                          (0.0, z + 1.44)], METER, 8)  # fmt: skip
+            face = math.atan2(a.y - c.y, a.x - c.x)  # it looks at who stands on the walk
+            p.props.put("meter_single", *q, face, 0.3)

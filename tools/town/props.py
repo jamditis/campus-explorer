@@ -49,6 +49,7 @@ PLATES = {"hatch_storm": (0.3, 0.6), "manhole": (0.33, 0.33), "grate_tree": (0.7
 class Props:
     def __init__(self, p):
         self.p, self.rows, self.spots, self.last = p, [], {}, None
+        self.says = {}  # the number of a row: what its slots for words say (tools/kit/words.py)
         self.kinds = kinds()
         self.planted = set()  # houses whose look names the plants before them (plants.py)
 
@@ -147,12 +148,14 @@ class Props:
 
     def square(self, i, j, cell, origin):
         """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
-        kinds, out = [], []
-        for kind, x, y, z, turn, scale, tint, pitch, roll in self.rows:
+        kinds, out, says = [], [], {}
+        for n, (kind, x, y, z, turn, scale, tint, pitch, roll) in enumerate(self.rows):
             if i is not None and (math.floor(x / cell), math.floor(y / cell)) != (i, j):
                 continue
             if kind not in kinds:
                 kinds.append(kind)
+            if n in self.says:
+                says[len(out) // ROW] = self.says[n]
             out += [
                 kinds.index(kind),
                 round(x + origin[0], 2),
@@ -164,7 +167,7 @@ class Props:
                 round(pitch, 3),
                 round(roll, 3),
             ]
-        return {"kinds": kinds, "rows": out}
+        return {"kinds": kinds, "rows": out} | ({"says": says} if says else {})
 
 
 class Curb:
@@ -418,12 +421,36 @@ class Streets:
                 n += self.x.put(kind, *q, face, 0.3, always=True)
                 name = (q[0] - c * 1.6 + s * 0.1, q[1] - s * 1.6 - c * 0.1)
                 if side > 0 and self.beside(name):
-                    self.x.put("sign_street_name", *name, face, 0.3)
+                    own, cross = self.names((x, y), u)
+                    if not (own and cross):
+                        self.lost.append(("street name", x, y, heading, side))
+                    elif self.x.put("sign_street_name", *name, face, 0.3):
+                        self.x.says[len(self.x.rows) - 1] = {"own": own, "cross": cross}
         return n
 
-    def approach(self, corner, u):
+    def names(self, corner, u):
+        """The names of the street on which a driver comes to `corner` looking along `u`, and of the
+        one that crosses it: of the lines of the map near the corner, that most nearly along `u`
+        and, of those with another name, that most nearly across."""
+        rows = []
+        for s in self.map["streets"]:
+            line = LineString(s["line"])
+            far = line.distance(Point(corner))
+            if far > 14 or not s["name"]:
+                continue
+            at = line.project(Point(corner))
+            a, b = line.interpolate(max(at - 9, 0)), line.interpolate(at + 9)
+            d = a.distance(b) or 1.0
+            rows.append((abs((b.x - a.x) * u[0] + (b.y - a.y) * u[1]) / d, -far, s["name"]))
+        if not rows:
+            return None, None
+        way = self.approach(corner, u, True)
+        own = way or max(rows)[2]
+        return own, min((r for r in rows if r[2] != own), default=(0, 0, None))[2]
+
+    def approach(self, corner, u, named=False):
         """The street on which a driver comes to `corner` looking along `u`, as a line that begins
-        there."""
+        there, or its name."""
         best = None
         for s in self.map["streets"]:
             line = LineString(s["line"])
@@ -436,7 +463,7 @@ class Streets:
                 cos = ((corner[0] - far.x) * u[0] + (corner[1] - far.y) * u[1]) / max(d, 0.1)
                 if d > 12 and cos > 0.8 and (best is None or cos > best[0]):
                     piece = substring(line, at, end)
-                    best = cos, piece
+                    best = cos, s["name"] if named else piece
         return best and best[1]
 
     def before_the_corner(self, way, side, back=0.65):
@@ -873,6 +900,14 @@ def species(d, mix, seed="kind"):
 
 # ---- before the houses ----
 YARDS = ["bare", "round", "round", "low", "mixed", "mixed", "hydrangea", "hedge", "tall"]
+# what a garden has of each sort: a row keeps one or two, the next house has others
+SORTS = {
+    "round": ["shrub_round", "shrub_small", "shrub_wide", "shrub_loose", "shrub_gold"],
+    "low": ["shrub_low", "shrub_wide", "shrub_small", "shrub_red", "shrub_low"],
+    "tall": ["shrub_tall", "shrub_cone", "shrub_loose", "shrub_tall"],
+    "mixed": ["shrub_round", "shrub_low", "hydrangea", "shrub_tall", "shrub_wide", "shrub_loose",
+              "shrub_small", "shrub_cone", "shrub_red", "shrub_gold"],
+}  # fmt: skip
 
 
 def yard(x, key, a, b, *doors):
@@ -899,14 +934,14 @@ def yard(x, key, a, b, *doors):
         if not q:
             continue
         kind = {
-            "round": "shrub_round",
-            "low": "shrub_low",
+            "round": pick(SORTS["round"], key, "sort", dice(key, k, "other") < 0.3),
+            "low": pick(SORTS["low"], key, "sort", dice(key, k, "other") < 0.3),
             "hydrangea": "hydrangea",
             "hedge": "shrub_round",
-            "tall": "shrub_tall" if k % 2 else "shrub_low",
-            "mixed": pick(["shrub_round", "shrub_low", "hydrangea", "shrub_tall"], key, k),
+            "tall": pick(SORTS["tall" if k % 2 else "low"], key, "sort"),
+            "mixed": pick(SORTS["mixed"], key, k),
         }[look]
-        size = 0.75 + 0.35 * dice(key, k, "size")
+        size = 0.7 + 0.5 * dice(key, k, "size")
         count += x.put(kind, *q, dice(key, k) * math.tau, 0.5, scale=size)
     for s in (0.5, d - 0.5):  # an upright one at a corner
         q = at(s, 1.0)

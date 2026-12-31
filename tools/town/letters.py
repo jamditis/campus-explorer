@@ -1,5 +1,6 @@
 """Words as flat faces: outlines of the DejaVu faces that come with matplotlib."""
 
+from contextlib import nullcontext
 from functools import cache
 
 from shapely.geometry import Polygon
@@ -7,6 +8,18 @@ from shapely.ops import unary_union
 from shapes import cdt
 
 past = []  # (text, east, north) of the words that `write` set beyond an end of their wall
+
+# What a shop's board says where nobody read the real one (made up, UNVERIFIED)
+SHOPS = (
+    "SHOES", "GRILL", "BAKERY", "CLEANERS", "BARBER", "FLOWERS", "DELI", "NAILS", "TAILOR",
+    "HARDWARE", "JEWELRY", "PHARMACY", "OPTICIAN", "TRAVEL", "HAIR SALON", "GIFTS", "MARKET",
+    "BOOKS", "INSURANCE", "COFFEE", "FABRICS", "PHOTO", "TOYS", "RECORDS",
+)  # fmt: skip
+
+
+def shop(x, y):
+    """A word for the board of the shop at (x, y): always the same one there."""
+    return SHOPS[(round(x) * 7 + round(y) * 13) % len(SHOPS)]
 
 
 @cache
@@ -44,3 +57,22 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
         past.append((text, *wall.at(s, z, out)[:2]))
     for t in shape:
         wall.m.poly([wall.at(s + x * wide, z + y, out) for x, y in t], wall.mats[mat])
+
+
+def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
+    """`text` in the middle of a board from s0 to s1 and z0 to z1, `tall` of its height at the
+    most. Without a text the board gets a word that names no real shop, marked as a guess."""
+    known = text is not None
+    text = text if known else shop(*wall.at((s0 + s1) / 2, z0)[:2])
+    high = min((z1 - z0) * tall, (s1 - s0) * 0.85 / max(word(text, 1.0)[1], 0.1))
+    with nullcontext() if known else wall.m.inferred():
+        write(wall, text, high, (s0 + s1) / 2, (z0 + z1 - high) / 2, mat, out)
+
+
+def advert(wall, s0, s1, z0, z1, mat, out, lines):
+    """A made-up poster of a billboard: a large line over a small one with a bar between them."""
+    with wall.m.inferred():
+        cut = z0 + (z1 - z0) * 0.42
+        fill(wall, s0, s1, cut, z1, mat, out, lines[0], 0.6)
+        wall.flat(s0 + 0.15 * (s1 - s0), s1 - 0.15 * (s1 - s0), cut - 0.05, cut + 0.05, mat, out)
+        fill(wall, s0, s1, z0, cut, mat, out, lines[1], 0.42)
