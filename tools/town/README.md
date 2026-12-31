@@ -109,7 +109,7 @@ so two squares never change the same file.
 
 ## Sweeps
 
-Faults that no single building shows, each with a count and a list (issue #782). They read the packed files:
+These two tools find faults that a look at one building misses (issue #782). Each prints a count and a list. They read the packed files:
 
 ```sh
 node tools/web-export/oneplane.mjs models/bloomfield --gap 0.004     # two colours in one plane, which flicker; also models/main
