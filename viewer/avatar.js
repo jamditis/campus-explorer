@@ -9,7 +9,7 @@ const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
 const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/rig.py)
-const SLIM = 0.3, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
+const SLIM = 0.3, STEP = 0.5, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
 const AGAIN = 0.25; // s between two looks for walls while it stands and something else moves
 const REST = 1e-3; // what is left of a movement that no one sees
 
@@ -118,9 +118,11 @@ export function createAvatar(app, group) {
     for (let r = SLIM + 0.05; r < girth + 0.05; r += 0.05) {
       put(Math.min(r, girth)); app.world.pushOut(_lo, _hi, Math.min(r, girth), _next.copy(_room));
       if (app.world.pushOut(_lo, _hi, r - 0.06, _was.copy(_next))) break; // out of one wall and into another
+      _lo.y = at.y + STEP + SLIM; if (app.world.pushOut(_lo, _hi, SLIM - 0.04, _was.copy(_next))) break; // or into a low one
+      if (_next.setY(0).length() > girth - SLIM + 0.05) break;
       _room.copy(_next);
     }
-    return _room.setY(0).clampLength(0, girth - SLIM + 0.05);
+    return _room;
   }
   const _lo = new THREE.Vector3(), _hi = new THREE.Vector3(), _next = new THREE.Vector3(), _was = new THREE.Vector3(), _room = new THREE.Vector3(), aside = new THREE.Vector3(), looked = new THREE.Vector3(); let again = 0; // `looked`: where it last looked for walls
 
