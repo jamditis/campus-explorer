@@ -3,6 +3,7 @@
 import pathlib
 import sys
 import unittest
+from unittest import mock
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "town"))
@@ -40,6 +41,22 @@ class Boards(unittest.TestCase):
     def test_ink_can_be_read_on_its_board(self):
         self.assertEqual(looks.ink("#f3f3f0"), "#26282b")
         self.assertEqual(looks.ink("#1f2022"), "#f2f0ea")
+
+    def doors(self, wide, shop):
+        """The width of each door that a front of `wide` metres gets."""
+        f = facade.Wall(Mesh(), (0, 0), (wide, 0), MATS)
+        with mock.patch.object(fronts, "entry", wraps=fronts.entry) as drawn:
+            fronts.storefront(f, 0, wide, 0, 3.4, shop, 2)
+        return [round(c.args[2] - c.args[1], 2) for c in drawn.call_args_list]
+
+    def test_a_narrow_front_keeps_its_door(self):
+        shop = {"doors": [], "stairs": [0.5], "closed": True}
+        for wide, door in ((0.9, 0.86), (1.1, 1.0), (1.48, 1.0), (2.4, 1.0)):
+            self.assertEqual(self.doors(wide, shop), [door], wide)
+
+    def test_a_shop_can_have_double_doors(self):
+        self.assertEqual(self.doors(5, {"doors": [0.5]}), [1.0])
+        self.assertEqual(self.doors(5, {"doors": [0.5], "leaves": 2}), [1.7])
 
     def test_the_same_shop_keeps_its_word(self):
         self.assertEqual(letters.shop(10.2, 5.1), letters.shop(10.2, 5.1))
