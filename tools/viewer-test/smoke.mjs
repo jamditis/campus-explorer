@@ -114,7 +114,7 @@ try {
     assert.ok(day.target.birds > 0.25 && !(day.target.insects > 0.01) && day.target.traffic > 0.2, 'day mix in May');
     assert.ok(day.gains.birds > 0.12 && !(day.gains.insects > 0.01) && day.gains.traffic > 0.1, 'and it is heard');
     const night = await mix('night on a lawn', [-190, 110, 0, -5], '2026-09-22T23:00:00-04:00');
-    await comes(page, 60, 'no insects at night', () => window.__campus.app.sound.readout().gains.insects > 0.25); // the night's loops load when night comes
+    await comes(page, 60, 'no insects and crickets at night', () => { const { insects, crickets } = window.__campus.app.sound.readout().gains; return insects > 0.25 && crickets > 0.05; }); // the night's loops load when night comes, each by itself
     const late = await app(() => window.__campus.app.sound.readout().gains);
     assert.ok(late.crickets > 0.05 && !(late.birds > 0.02) && night.target.traffic < day.target.traffic, `September night mix: ${JSON.stringify(late)}`);
     await app(() => { Object.defineProperty(document, 'hidden', { configurable: true, get: () => true }); document.dispatchEvent(new Event('visibilitychange')); });

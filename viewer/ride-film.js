@@ -82,8 +82,9 @@ export function createRideFilm(app) {
     ready.catch(() => { whole = false; }).then(() => { done = true; nudge?.(); }); await wait(0); // it can be ready already
     skip = () => { whole = false; own = Math.min(own, now + 1); short = true; show(); nudge?.(); }; cancel = () => { went = false; nudge?.(); };
     if (!goes()) { skip = cancel = null; return went; }
+    app.view.take('ride'); // the idle film ends here: its cover goes, and the controls are the visitor's again
     const { enabled, maxPolarAngle } = controls, telling = setInterval(tell, 250), raise = () => { open(); root.classList.add('play'); show(); };
-    app.view.take('ride'); controls.enabled = false; // the idle film ends here, and its cover with it
+    controls.enabled = false;
     if (!app.covered) raise(); // else the page's own loading cover (ui.js) stays until the train can be shown
     try {
       while (goes() && !app.trains) await wait(100);

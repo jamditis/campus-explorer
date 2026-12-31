@@ -643,7 +643,7 @@ export function createWorld(app, prepare, release = () => {}) {
       // What no level stands in for holds this view too: the town round the campus (townIn), and tiles in view that have none. It comes beside them, for it is
       // dressed on the page's thread, which has time while the line brings the levels; not for a visitor who asked to walk meanwhile
       const bare = () => { const seen = new Set(inView()); return tiles.filter(t => t.state === 'queued' && (t.center ? !t.square && seen.has(t) && stillNear(t) : !t.stand)).map(t => loadTile(t, my)); };
-      const town = async () => { if (lite && man.town) await loadTown(man.town, my); if (my === token && app.covered && app.state.mode === 'orbit' && !hurried) rest = bare(); };
+      const town = async () => { if (lite && man.town) await loadTown(man.town, my); if (my === token && app.covered && app.state.mode === 'orbit' && !hurried && !away()) rest = bare(); };
       if (my === token) await Promise.all([town(), levels.viewed(() => my === token)]);
     }
     if (my !== token) return;
@@ -955,6 +955,7 @@ export function createWorld(app, prepare, release = () => {}) {
     await Promise.all(tilesAt(x, z).map(async t => {
       while (my === token && t.state === 'loading') await sleep(100); // on its way since before
       if (t.state !== 'ready') await (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }));
+      if (t.state === 'error') { t.state = 'queued'; t.fails = 0; progress.loaded -= t.bytes; } // it is here now: who lands there waits until it stands
     }));
   }
 
