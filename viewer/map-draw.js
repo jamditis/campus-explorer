@@ -218,23 +218,27 @@ export function createDrawnMap(data) {
     lines.forEach((t, i) => text(ctx, t, x, y + (i - (lines.length - 1) / 2) * size * 1.12 * px, size, C, px));
     return true;
   }
-  /** Each street's longest straight run on the map, the longest first: [name, { u, v, angle, length }]. */
+  /** Each street's longest straight run on the map, over the joints of its pieces, the longest first: [name, { a, b, angle, length }]. */
   function lanes(streets, view, px) {
-    const best = new Map(), { w: W, h: H } = view, pad = 6 * px;
-    for (const { name, pts, level } of streets) {
-      for (let i = 1; i < pts.length; i++) {
-        const [a, b] = clip(view.to(...pts[i - 1]), view.to(...pts[i]), pad, W, H) ?? []; if (!a) continue;
-        const length = Math.hypot(b[0] - a[0], b[1] - a[1]), was = best.get(name);
-        if (!was || length > was.length) { let angle = Math.atan2(b[1] - a[1], b[0] - a[0]); if (angle > Math.PI / 2) angle -= Math.PI; if (angle <= -Math.PI / 2) angle += Math.PI; best.set(name, { a, b, angle, length, level }); }
-      }
+    const runs = new Map(), { w: W, h: H } = view, pad = 6 * px;
+    for (const { name, pts, level } of streets) for (let i = 1; i < pts.length; i++) {
+      const piece = clip(view.to(...pts[i - 1]), view.to(...pts[i]), pad, W, H); if (!piece) continue;
+      if (!runs.has(name)) runs.set(name, { level, pieces: [] }); runs.get(name).pieces.push(piece);
     }
-    return [...best].sort((a, b) => Math.max(1, a[1].level) - Math.max(1, b[1].level) || b[1].length - a[1].length);
+    const best = [...runs].map(([name, { level, pieces }]) => {
+      const long = ([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]), [a, b] = pieces.reduce((p, q) => (long(q) > long(p) ? q : p)), l = long([a, b]) || 1, c = (b[0] - a[0]) / l, s = (b[1] - a[1]) / l;
+      let lo = 0, hi = l;
+      for (const p of pieces) if (p.every(([u, v]) => Math.abs((v - a[1]) * c - (u - a[0]) * s) < 3.5 * px)) for (const [u, v] of p) { const t = (u - a[0]) * c + (v - a[1]) * s; lo = Math.min(lo, t); hi = Math.max(hi, t); }
+      let angle = Math.atan2(s, c); if (angle > Math.PI / 2) angle -= Math.PI; if (angle <= -Math.PI / 2) angle += Math.PI;
+      return [name, { a: [a[0] + c * lo, a[1] + s * lo], b: [a[0] + c * hi, a[1] + s * hi], angle, length: hi - lo, level }];
+    });
+    return best.sort((a, b) => Math.max(1, a[1].level) - Math.max(1, b[1].level) || b[1].length - a[1].length);
   }
   /** A street's name along it, where its run is long enough. */
   function turned(ctx, name, { a, b, angle, length }, C, px, held) {
     const said = name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
     setFont(ctx, 10, px, 600);
-    const wide = ctx.measureText(said).width; if (length < wide * 0.45) return false;
+    const wide = ctx.measureText(said).width; if (length < wide * 0.7) return false;
     const n = Math.ceil(wide / (12 * px)), c = Math.cos(angle), s = Math.sin(angle), reach = Math.max(0, 0.5 - wide / length / 2);
     for (const t of [0.5, 0.5 - reach, 0.5 + reach, 0.5 - reach / 2, 0.5 + reach / 2]) {
       const u = a[0] + (b[0] - a[0]) * t, v = a[1] + (b[1] - a[1]) * t;
