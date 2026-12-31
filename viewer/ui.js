@@ -2,7 +2,7 @@
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
-import { searchPlaces } from './places.js';
+import { nearPlaces, searchPlaces } from './places.js';
 import { searchPool } from './rooms-math.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
@@ -14,7 +14,7 @@ const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
 const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus' };
-const BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
+const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
 export function createUI(app) {
@@ -91,8 +91,8 @@ export function createUI(app) {
   // browser reloaded, whose address holds the last view. Under the poster it then cross-fades: the still and the live
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
-  // after its retries (on lite the ground's light stand-in and the houses).
-  const settled = () => app.world.paused || viewNow().ready && (!poster || app.townIn());
+  // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
@@ -123,6 +123,7 @@ export function createUI(app) {
     // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
     if (chose || start0 || installed()) { dropPoster(); asked = null; }
     if (chose) applyView(start0, { pose: false });
+    else if (start0?.place) { jump(app.overviewPose()); applyView(start0); } // the way back from there leads to the overview
     else if (!applyView(start0)) {
       if (installed()) { jump(app.overviewPose()); app.world.startIn().then(() => app.walkIn()); }
       else if (poster || asked) jump(app.arrivalPose()); // the poster's pose: the cross-fade shows the same picture
@@ -278,7 +279,7 @@ export function createUI(app) {
   $('sun-time').oninput = sunFromInputs; $('sun-date').onchange = sunFromInputs;
   $('sun-now').onclick = () => app.followTime();
   $('sun-reset').onclick = () => app.resetTime();
-  const nudgeSun = minutes => app.setTime(new Date(app.time.date.getTime() + minutes * 60000));
+  const nudgeSun = minutes => { app.setTime(new Date(app.time.date.getTime() + minutes * 60000)); const p = zonedParts(app.time.date); toast(fmtTime(p.hour, p.minute)); };
 
   // ---- weather, over the sunlight controls: as it is in Montclair now, or one made up for the view ----
   const WEATHER = { now: 'Now', clear: 'Clear', cloudy: 'Cloudy', overcast: 'Overcast', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog' };
@@ -300,9 +301,10 @@ export function createUI(app) {
   }
 
   // ---- search ----
-  const box = $('search'), list = $('search-results'); let results = [], cursor = -1;
+  const box = $('search'), list = $('search-results'); let results = [], cursor = -1, note = '';
   function renderResults() {
     list.textContent = '';
+    if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
     results.forEach(({ place }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
@@ -312,32 +314,43 @@ export function createUI(app) {
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
       other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
-      li.append(name, kind); if (place !== BLOOMFIELD) li.append(other);
+      li.append(name, kind); if (place.kind !== 'campus') li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
       // holding mousedown keeps focus in the box so the list is not closed before the click lands
       li.onmousedown = e => e.preventDefault(); li.onclick = () => choose(i);
       list.append(li);
     });
-    const open = results.length > 0;
+    const open = results.length > 0 || !!note;
     list.hidden = !open; box.setAttribute('aria-expanded', open);
     if (open && cursor >= 0) box.setAttribute('aria-activedescendant', `search-option-${cursor}`); else box.removeAttribute('aria-activedescendant');
   }
   function choose(i, other = false) {
     const r = results[i]; if (!r) return;
-    box.value = r.place.name; results = []; cursor = -1; renderResults(); box.blur();
-    if (r.place === BLOOMFIELD) { box.value = ''; app.toBloomfield(); return; } // there the field finds the town's places
-    const walk = !app.away && (app.state.mode === 'walk') !== other; // the directions know only the campus
-    if (!walk && !tools.labels?.visible) toast(r.place.name); // the directions name the place themselves
+    closeResults(); box.value = r.place.name; box.blur();
+    if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
+    if (r.place === MONTCLAIR) { app.toMontclair(); return; }
+    const walk = (app.state.mode === 'walk') !== other;
+    if (!(walk && !app.away) && !tools.labels?.visible) toast(r.place.name); // the campus's directions name the place themselves
     if (walk) app.walkTo(r.place); else app.goToPlace(r.place);
   }
-  box.oninput = () => { results = searchPlaces([...(app.away ? [] : [BLOOMFIELD]), ...searchPool(app.places, app.roomPlaces ?? [], box.value)], box.value, 8); cursor = results.length ? 0 : -1; renderResults(); };
+  function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
+  box.oninput = () => {
+    const pool = [app.away ? MONTCLAIR : BLOOMFIELD, ...searchPool(app.places, app.roomPlaces ?? [], box.value)], town = app.away ? 'Bloomfield' : 'Montclair';
+    results = searchPlaces(pool, box.value, 8); cursor = results.length ? 0 : -1; note = '';
+    if (!results.length && box.value.trim()) {
+      results = nearPlaces(pool, box.value, 3); // none is chosen by Enter alone: they are guesses
+      note = `Nothing in ${town} is called “${box.value.trim()}”.${results.length ? ' Close to it:' : ''}`; app.say(note);
+    }
+    renderResults();
+  };
+  app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
   box.onkeydown = e => {
-    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = (cursor + (e.key === 'ArrowDown' ? 1 : -1) + results.length) % results.length; renderResults(); } e.preventDefault(); }
-    else if (e.key === 'Enter') { choose(Math.max(0, cursor), e.shiftKey); e.preventDefault(); }
-    else if (e.key === 'Escape') { box.value = ''; results = []; renderResults(); box.blur(); }
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { if (results.length) { cursor = e.key === 'ArrowDown' ? (cursor + 1) % results.length : (cursor > 0 ? cursor : results.length) - 1; renderResults(); } e.preventDefault(); }
+    else if (e.key === 'Enter') { choose(cursor, e.shiftKey); e.preventDefault(); }
+    else if (e.key === 'Escape') { box.value = ''; closeResults(); box.blur(); }
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
-  box.onblur = () => setTimeout(() => { if (document.activeElement !== box && results.length) { results = []; renderResults(); } }, 200);
+  box.onblur = () => setTimeout(() => { if (document.activeElement !== box && !list.hidden) closeResults(); }, 200);
   box.onfocus = () => { if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
@@ -347,24 +360,25 @@ export function createUI(app) {
     // in walk mode the link holds the walker's eye, not the third-person camera behind them
     const eye = app.state.mode === 'walk' && app.player.placed ? app.player.position.clone().setY(app.player.position.y + 1.65) : camera.position;
     return {
-      mode: app.state.mode, position: eye.toArray(), target: target.toArray(),
+      place: app.away, mode: app.state.mode, position: eye.toArray(), target: target.toArray(),
       labels: !!tools.labels?.visible, summer: !app.season, ...lightFor(time, app.weather.name, app.weatherNow.on),
     };
   }
   let hashTimer = 0, wantLabels; // label setting from a link, held until the labels tool has loaded
-  // while the walker stands where follow me put them, the view is the user's real position: the address holds no view
-  // nor while the film plays: its poses and clock are not the user's view (stopping it restores the view, which writes)
+  // while the walker stands where follow me put them, the view is the user's real position: the address holds no view,
+  // nor while a film plays: its poses and clock are not the user's view (its end restores the view, which writes)
+  const unlinkable = () => app.follow?.private || tools.cinema?.running || app.view.owner === 'ride';
   const writeHash = ({ shared = false } = {}) => {
-    if (!app.state.ready || tools.cinema?.running || app.away) return;
+    if (!app.state.ready || app.travelling) return; // the end of a trip writes ('travel')
     const v = currentView(), home = app.arrivalPose();
     // nor at the opening view in the light it opens in, so a reload opens on the poster again; a shared link always holds it
-    const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
-    history.replaceState(null, '', app.follow?.private || opening ? location.pathname + location.search : `#${encodeView(v)}`);
+    const own = app.live ? !v.time && !v.weather : app.time.preset && v.weather === 'clear', opening = !shared && !app.away && own && v.mode === 'orbit' && camera.position.distanceTo(home.position) < 1 && controls.target.distanceTo(home.target) < 1;
+    history.replaceState(null, '', unlinkable() || opening ? location.pathname + location.search : `#${encodeView(v)}`);
   };
   // in two tasks: on a slow page the wait can be over before the `hashchange` event of a link just put in the address has
   // come. That event then goes first, and ends this write, which would put the old view over the link
   const scheduleHash = () => { clearTimeout(hashTimer); hashTimer = setTimeout(() => { hashTimer = setTimeout(writeHash); }, 700); };
-  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash);
+  app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash); app.on('travel', scheduleHash); app.on('cinema', scheduleHash);
   /** The time and the trees of a link (decodeView). As the page opens they are set before the campus loads, so that the first trees are those of its day. False when it holds no time. */
   function applyDay(v) {
     if (typeof v?.summer === 'boolean') { const on = followsDate(new URLSearchParams(location.search).get('season'), null, v.summer); if (on !== app.season) app.setSeason(on); }
@@ -377,17 +391,9 @@ export function createUI(app) {
     const { weather } = lightIn(v), whole = pose && v.position; if (!applyDay(v) && whole) app.openTime();
     if (weather) app.weather.set(weather, { seconds: 0, by: 'link' }); else if (whole) app.openWeather({ seconds: 0 });
     if (!pose) { applyLabels(v); return false; }
-    if (!v.position || !v.target) return false;
-    const position = new THREE.Vector3(...v.position), target = new THREE.Vector3(...v.target);
-    if (position.distanceTo(target) < 0.5) return false;
-    // go through orbit so the pose is not overwritten by the fly or walk controller on the next frame
-    if (app.state.mode !== 'orbit') app.setMode('orbit');
-    if (v.mode === 'fly' || v.mode === 'walk') {
-      // set the pose directly: the orbit controls would clamp an upward look and move the camera
-      app.cancelFly(); camera.position.copy(position); controls.target.copy(target); camera.lookAt(target); app.invalidate();
-      if (v.mode === 'fly') app.setMode('fly');
-      else app.setMode('walk', { at: position.clone().setY(position.y - 1.65) });
-    } else jump({ position, target });
+    const posed = !!v.position && !!v.target && Math.hypot(...v.position.map((n, i) => n - v.target[i])) >= 0.5;
+    if (!posed && !v.place) return false;
+    app.openView(posed ? v : { ...v, position: undefined });
     applyLabels(v);
     return true;
   }
@@ -520,18 +526,18 @@ export function createUI(app) {
     Digit1: () => app.setMode('orbit'), Digit2: () => app.setMode('fly'), Digit3: () => app.setMode('walk'),
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
     KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
-    KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); },
+    KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); else toast('First and third person are for walking'); },
     BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
   };
-  const CAMPUS_KEYS = new Set(['KeyG', 'KeyN', 'KeyK']); // tour, film and links know only the campus
+  const CAMPUS_ONLY = { KeyG: 'The tour is in Montclair', KeyN: 'The film is in Montclair' }; // their stops and shots are of the campus
   addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey || e.repeat && !e.code.startsWith('Bracket')) return;
     const t = e.target;
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(t.tagName))) return;
     if ($('help-dialog').open) return;
-    const fn = KEYS[e.code]; if (!fn || (app.away && CAMPUS_KEYS.has(e.code))) return;
-    fn(e); e.preventDefault();
+    const fn = KEYS[e.code]; if (!fn) return;
+    if (app.away && CAMPUS_ONLY[e.code]) toast(CAMPUS_ONLY[e.code]); else fn(e); e.preventDefault();
   });
 
   return {
@@ -540,7 +546,7 @@ export function createUI(app) {
       applyDay(start0);
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
-      app.load({ view: start0 });
+      app.load({ view: start0?.place ? null : start0 });
     },
   };
 }

@@ -11,6 +11,19 @@ export function beginWith(squares, { x, z }) {
   return { first: all.slice(0, n).map(a => a[1]), rest: all.slice(n).map(a => a[1]) };
 }
 
+/** The spot { x, z } that a link's view is about: where it walks or flies, or what it circles. Null without one. */
+export function viewCentre(view) {
+  const at = view?.mode === 'walk' || view?.mode === 'fly' ? view.position : view?.target;
+  return at ? { x: at[0], z: at[2] } : null;
+}
+
+/** The height of the town's land at (x, z), from its net of heights (bloomfield.json `ground`), between its points in proportion. */
+export function levelOf({ x0, z0, step, wide, y }, x, z) {
+  const cell = (v, n) => { const i = Math.max(0, Math.min(n - 2, Math.floor(v))); return [i, Math.max(0, Math.min(1, v - i))]; };
+  const [i, a] = cell((x - x0) / step, wide), [j, b] = cell((z - z0) / step, y.length / wide), at = (p, q) => y[q * wide + p];
+  return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
+}
+
 /** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south; the file's name has the square's place, counted east and north from `origin`): { position, index }. */
 export function plainGround({ origin, x0, z0, step, wide, y }, { file }) {
   const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
