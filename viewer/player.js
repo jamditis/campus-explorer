@@ -95,6 +95,9 @@ export function createPlayer(app) {
     return false;
   }
 
+  /** Off the ground, once: event `jump`. */
+  function leap() { if (!grounded) return; vel.y = JUMP; grounded = false; app.emit('jump', {}); }
+
   function walk(dt, intent) {
     if (busy) return;
     const speed = intent.run ? RUN : WALK;
@@ -102,7 +105,7 @@ export function createPlayer(app) {
     const k = 1 - Math.exp(-dt * (grounded ? 12 : 3));
     vel.x += (_want.x - vel.x) * k; vel.z += (_want.z - vel.z) * k;
     if (grounded && _want.lengthSq() === 0 && Math.hypot(vel.x, vel.z) < WALK_END) vel.x = vel.z = 0;
-    if (intent.jump && grounded) { vel.y = JUMP; grounded = false; }
+    if (intent.jump) leap();
     const dx = vel.x * dt, dz = vel.z * dt, d = Math.hypot(dx, dz);
     if (d > 1e-5) {
       const n = Math.ceil(d / SUBSTEP);
@@ -263,7 +266,7 @@ export function createPlayer(app) {
 
   return {
     position, step, teleport, respawn, lookFromCamera, faceToward,
-    jump() { if (grounded && !busy) { vel.y = JUMP; grounded = false; } },
+    jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
     /** Cancel the teleport numbered `n` if it is still the current one, without touching the walker (it resolves null). */

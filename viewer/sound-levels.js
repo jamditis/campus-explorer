@@ -16,7 +16,7 @@ export const LEVELS = {
   crowd: 54, rink: 50, practice: 42, singers: 42, // as they reach the walker: across the field, through the walls, through the window
   // with a place
   robin: 62, sparrow: 60, jay: 66, crow: 70, crows: 68, wren: 65, nuthatch: 56, woodpecker: 56, redwing: 62, geese: 74, flicker: 66, killdeer: 64, owl: 62, hawk: 72,
-  door: 56, train: 88, arrival: 86, bell: 96,
+  door: 56, screech: 58, train: 88, arrival: 86, bell: 96,
   thunder: 97, roll: 97, rumble: 97, // from 1 km, not 10 m
 };
 
