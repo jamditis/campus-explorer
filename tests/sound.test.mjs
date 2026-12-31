@@ -108,6 +108,8 @@ test('the calls of the moment: by day, sun and place, never indoors, from high u
 
 test('every sound is a file: the viewer makes none itself, but for a card\'s hum and chime', () => {
   const dir = new URL('../viewer/', import.meta.url);
+  const cards = readFileSync(new URL('cards.js', dir), 'utf8'); // one place for the hum, one for the chime, no more
+  assert.equal(cards.match(/createOscillator|OscillatorNode/g).length, 1); assert.equal(cards.match(/createBuffer\(|new AudioBuffer\(/g).length, 1);
   for (const f of readdirSync(dir).filter(n => n.endsWith('.js') && n !== 'cards.js')) assert.doesNotMatch(readFileSync(new URL(f, dir), 'utf8'), /createOscillator|OscillatorNode|\.createBuffer\((?!\))|new AudioBuffer\(/, f); // WebGL's createBuffer() takes nothing, a sound's takes its length
 });
 

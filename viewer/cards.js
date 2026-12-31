@@ -26,7 +26,7 @@ export async function createCards(app) {
   function show() {
     const html = sets.map(set => {
       const n = countOf(set, record), full = n === set.cards.length;
-      return `<li>${svg(set.icon, 'card-icon', set.colour)}<span class="card-set">${set.name}</span><span class="sr-only">${lineFor(set, record)}</span><span class="card-dashes" aria-hidden="true" style="color:${set.colour}">${set.cards.map(c => `<i${hasCard(record, c.id) ? ' class="found"' : ''}></i>`).join('')}</span>${full ? svg(STAR, 'card-star') : ''}</li>`;
+      return `<li>${svg(set.icon, 'card-icon', set.colour)}<span class="card-set">${set.name}</span><span class="sr-only">${[lineFor(set, record), ...set.cards.filter(c => hasCard(record, c.id)).map(c => `${c.title}. ${c.text}`)].join('. ')}</span><span class="card-dashes" aria-hidden="true" style="color:${set.colour}">${set.cards.map(c => `<i${hasCard(record, c.id) ? ' class="found"' : ''}></i>`).join('')}</span>${full ? svg(STAR, 'card-star') : ''}</li>`;
     }).join('');
     for (const el of [panel, held]) el.querySelector('ul').innerHTML = html;
     panel.hidden = false;
