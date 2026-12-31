@@ -156,6 +156,7 @@ def cooke(m, ground):
     front_gable(f, mid, z)
     chimney(f, mid, 6.4, z(10.8), z(13.35), (0.55, 0.45))
     portico(f, z, ground)
+    front_yard(f, ground)
     with m.inferred():
         for e, n, r, h in ((1.1, -1.2, 0.75, 1.9), (2.0, -2.1, 0.6, 1.3),
                            (wide - 1.1, -1.2, 0.8, 2.0),
@@ -268,6 +269,31 @@ def portico(f, z, ground):
         rod(f, (e, -out + 0.1, z(1.98)), (e, foot + 0.2, base + 0.9), 0.02, IRON)
         for n0, h0, h1 in ((-out + 0.1, z(1.0), z(1.98)), (foot + 0.2, base - 0.1, base + 0.9)):
             f.solid(e - 0.02, e + 0.02, n0 - 0.02, n0 + 0.02, h0, h1, IRON)
+
+
+def front_yard(f, ground):
+    """A white picket fence along the sidewalk, open at the walk, and a black sign on two posts in
+    the garden, both as seen in October 2026; the words on it were not read."""
+    height = lambda s, n: ground(*f.at(s, n))  # noqa: E731
+    a, b, _ = PORCH[COOKE]
+    mid, n = (a + b) / 2, -9.6
+    with f.m.inferred():
+        for lo, hi in ((-2.5, mid - 1.0), (mid + 1.0, SIZE[COOKE][0] + 2.5)):
+            count = round((hi - lo) / 2.0)
+            for k in range(count):
+                p, q = lo + (hi - lo) * k / count, lo + (hi - lo) * (k + 1) / count
+                z = height((p + q) / 2, n)
+                f.solid(p - 0.05, p + 0.05, n - 0.05, n + 0.05, z - 0.2, z + 1.05, WHITE)
+                for low in (0.22, 0.72):
+                    f.solid(p, q, n + 0.01, n + 0.05, z + low, z + low + 0.08, WHITE)
+                for i in range(1, 13):
+                    t = p + (q - p) * i / 13
+                    f.solid(t - 0.035, t + 0.035, n - 0.02, n + 0.01, z + 0.08, z + 0.95, WHITE)
+        s, n = mid - 3.2, -7.4
+        z = height(s, n)
+        for e in (s - 0.7, s + 0.7):
+            f.solid(e - 0.05, e + 0.05, n - 0.05, n + 0.05, z - 0.2, z + 1.75, IRON)
+        f.solid(s - 0.65, s + 0.65, n - 0.03, n + 0.03, z + 0.75, z + 1.6, IRON, True)
 
 
 def greek(m, ground):
