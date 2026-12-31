@@ -636,6 +636,17 @@ def fence_of_flat(block, spec, ground, detail):
            lambda t: (u[0] * t + u[1] * d, u[1] * t - u[0] * d), u)  # fmt: skip
 
 
+def hedge(house, a, b, spot, along, high):
+    """A clipped hedge of the street kit from `a` to `b`, the same as those that the rule of
+    props.yard plants."""
+    size = high / 1.08  # the piece is 2 metres long and 1.08 high
+    n = math.ceil((b - a) / (2 * size) - 0.1)
+    step, turn = (b - a) / n, math.atan2(-along[0], along[1])
+    for k in range(n):
+        q = spot(a + step * (k + 0.5))
+        house.m.props.put("hedge", *q, turn, step / 2 - 0.15, size, lie=step, always=True)
+
+
 def fence_paint(colour, kind):
     cat = {"hedge": "grass", "wall": "stone", "picket": "wood", "board": "wood"}
     return (cat.get(kind, "metal"), f"fence_{kind}_{colour[1:]}", colour)
@@ -658,6 +669,10 @@ def fenced(house, spec, extent, spot, along):
         c = max(c, share(at) + wide / 2)
     runs.append((c, b))
     for c, e in runs:
+        if kind == "hedge" and "color" not in spec and getattr(house.m, "props", None):
+            if e - c > 0.6:
+                hedge(house, c, e, spot, along, high)
+            continue
         n = max(1, round((e - c) / 2.4))
         if kind not in ("hedge", "wall") and e - c > 0.4:  # the last post of the run
             z = house.ground(*spot(e))
