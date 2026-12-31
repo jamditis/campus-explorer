@@ -416,7 +416,7 @@ def outhouse(m, p, c, size, high, rise, mats, split):
         eave = top - e * tilt
         q = [(*at(f + e, side * (s + e)), eave), (*at(f + e, 0), top + rise),
              (*at(-f - e, 0), top + rise), (*at(-f - e, side * (s + e)), eave)]  # fmt: skip
-        q = q if side > 0 else q[::-1]
+        q = q if side < 0 else q[::-1]
         m.poly([(x, y, v + 0.08) for x, y, v in q], mats["roof"])
         m.poly(q[::-1], mats["trim"])
         for a, b in zip(q, [*q[1:], q[0]], strict=True):

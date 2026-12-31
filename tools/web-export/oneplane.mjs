@@ -4,7 +4,7 @@
 // Reads the files as the viewer gets them. --gap: metres between two faces that still count as one plane (the packing
 // moves a corner by up to 1.3 mm). --least: square metres of a place that is worth a line. Exits 1 with more than
 // --limit places. Two faces of one material and one colour are left out, and so is what another face hides within 0.6 m.
-import { readdirSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
@@ -15,16 +15,17 @@ const args = process.argv.slice(2), option = (k, d) => { const i = args.indexOf(
 const gap = +option('--gap', 0.004), least = +option('--least', 0.01), limit = +option('--limit', 0), json = option('--json', null);
 const all = args.includes('--all'), given = args.filter(a => a !== '--all');
 const FAR = /^(?!.*(^|_)t_)(?!bloomfield_-?\d)/; // of a folder: the campus's tiles and the town's squares, not the country round them
+const NEAR = /_near_(?=-?\d)/; // what only a near eye sees of a square is looked at together with the square
 const files = (given.length ? given : [new URL('../../models/bloomfield', import.meta.url).pathname])
-  .flatMap(p => statSync(p).isDirectory() ? readdirSync(p).filter(f => f.endsWith('.glb') && !FAR.test(f)).sort().map(f => join(p, f)) : [p]);
+  .flatMap(p => statSync(p).isDirectory() ? readdirSync(p).filter(f => f.endsWith('.glb') && !FAR.test(f) && !NEAR.test(f)).sort().map(f => join(p, f)) : [p]);
 
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
 
-/** The solid triangles of a file, x east, y north, z up: { P: nine numbers each, look: what each shows, looks: their names }. */
-export async function soup(file) {
-  const doc = await io.read(file), P = [], look = [], looks = [], at = new Map();
-  for (const node of doc.getRoot().listNodes()) {
+/** The solid triangles of `files` together, x east, y north, z up: { P: nine numbers each, look: what each shows, looks: their names }. */
+export async function soup(files) {
+  const docs = await Promise.all(files.map(f => io.read(f))), P = [], look = [], looks = [], at = new Map();
+  for (const node of docs.flatMap(d => d.getRoot().listNodes())) {
     const mesh = node.getMesh(); if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
     const w = node.getWorldMatrix(), name = node.getName() || mesh.getName();
     for (const prim of mesh.listPrimitives()) {
@@ -48,7 +49,7 @@ export async function soup(file) {
 
 const rows = [];
 for (const file of files) {
-  const { P, look, looks } = await soup(file), what = i => looks[i].split('|')[0];
+  const fine = file.replace(/_(-?\d+_-?\d+\.glb)$/, '_near_$1'), { P, look, looks } = await soup(fine !== file && existsSync(fine) ? [file, fine] : [file]), what = i => looks[i].split('|')[0];
   const shows = looks.map(k => k.split('|')[0]), first = shows.map(k => shows.indexOf(k));
   const places = overlaps(P, look.map(l => first[l]), { gap }).filter(o => o.area >= least);
   for (const o of places) rows.push({ file: basename(file, '.glb'), area: +o.area.toFixed(3), at: o.at.map(v => +v.toFixed(2)), up: +o.normal[2].toFixed(2), one: what(o.a), other: what(o.b) });

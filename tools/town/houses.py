@@ -433,7 +433,8 @@ class House:
             for x, y, top, *own in self.row.get("chimneys", []):
                 self.chimney(x, y, top, self.paint(own[0]) if own else None)
         with self.m.inferred(lambda mat: "gutters" not in self.given or self.guesses("gutters")):
-            roofparts.gutters(self, RISES, OVER, EDGE)
+            with self.m.nearby():
+                roofparts.gutters(self, RISES, OVER, EDGE)
         for q in self.look.get("skylights", []):
             with self.m.inferred(lambda mat: self.guesses("skylights")):
                 roofparts.skylight(self, q)

@@ -860,7 +860,11 @@ def main(folder, out, window=None):
         put = p.props.square(i, j, m.cell, where["origin"])
         extras |= {"propList": put} if put["rows"] else {}
         path = Path(out) / f"{where['name']}_{i}_{j}.glb"
-        mesh_math.write_glb(m.square(i, j, where["origin"]), path, extras, about)
+        mesh_math.write_glb(m.square(i, j, where["origin"], near=False), path, extras, about)
+        fine = m.square(i, j, where["origin"], near=True)
+        if fine.parts:  # gutters and the like, which a phone never loads
+            path = Path(out) / f"{where['name']}_near_{i}_{j}.glb"
+            mesh_math.write_glb(fine, path, None, about)
     if far:
         far_trees = squared(tree_list(p, wild), None, None, m.cell, where["origin"])
         path = Path(out) / f"{where['name']}_far.glb"

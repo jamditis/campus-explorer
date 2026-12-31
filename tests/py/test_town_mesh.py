@@ -108,6 +108,19 @@ class Meshes(unittest.TestCase):
                                  "TOWN_wall_brick_UNVERIFIED_0_0",
                                  "TOWN_window_UNVERIFIED_0_0"])  # fmt: skip
 
+    def test_what_only_a_near_eye_sees_is_a_file_of_its_own(self):
+        m, tri = mesh.Mesh(), [(0, 0, 0), (1, 0, 0), (0, 1, 0)]
+        m.poly(tri, MATS["wall"])
+        with m.inferred(), m.nearby():
+            m.poly(tri, MATS["wall"])
+        m.poly([(300, 0, 0), (301, 0, 0), (300, 1, 0)], MATS["wall"])
+        self.assertEqual([m.square(0, 0, (0, 0), near=k).triangles() for k in (None, True, False)],
+                         [2, 1, 1])  # fmt: skip
+        self.assertEqual(m.square(1, 0, (0, 0), near=True).triangles(), 0)
+        with tempfile.TemporaryDirectory() as d:
+            out = written(m.square(0, 0, (0, 0), near=True), Path(d) / "x.glb")
+        self.assertEqual([n["name"] for n in out["nodes"]], ["TOWN_wall_brick_near_UNVERIFIED_0_0"])
+
 
 class Walls(unittest.TestCase):
     def test_floors_and_bays_fill_the_wall(self):

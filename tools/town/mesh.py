@@ -34,6 +34,9 @@ SHARED = {
 ROAD = {"road": "#5b5d61", "lot": "#5c5d5e", "white": "#d9d9d4", "yellow": "#c99a2e"}
 
 
+NEAR = ("near", "{}")  # what only a near eye can see: the parts of a file of its own (Mesh.nearby)
+
+
 class Mesh:
     """Faces in cells of `cell` metres, so that the viewer can leave out what is not in view."""
 
@@ -49,6 +52,16 @@ class Mesh:
     def named(self, name, extras=None):
         """What is added next is a node of its own with this name (None: no longer)."""
         self.own = name and (name, json.dumps(extras or {}, sort_keys=True))
+
+    @contextmanager
+    def nearby(self):
+        """What is added inside is so small that only a near eye sees it: it goes in the square's
+        second file, which a phone never loads (square, build.py)."""
+        old, self.own = self.own, NEAR
+        try:
+            yield
+        finally:
+            self.own = old
 
     @contextmanager
     def inferred(self, which=lambda mat: True):
@@ -143,14 +156,15 @@ class Mesh:
         if bottom:
             self.poly([(*p, z0) for p in reversed(ring)], mat)
 
-    def square(self, i, j, origin):
+    def square(self, i, j, origin, near=None):
         """The part of cell (i, j) as a mesh, moved by `origin`: a square of the map. With
-        None, all of it."""
+        None, all of it. `near`: True for only what a near eye sees (nearby), False without it."""
         out = Mesh(self.cell, self.place, self.mark)
         x, y = origin
         for key, (pos, nrm, idx) in self.parts.items():
-            if i is None or key[1:3] == (i, j):
-                out.parts[key] = ([(p[0] + x, p[1] + y, p[2]) for p in pos], nrm, idx)
+            if (i is None or key[1:3] == (i, j)) and near in (None, key[3] == NEAR):
+                moved = [(p[0] + x, p[1] + y, p[2]) for p in pos]
+                out.parts[key] = (moved, nrm, idx)
                 if key in self.ways:
                     out.ways[key] = self.ways[key]
         return out
@@ -247,7 +261,7 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         kind = name.split("_")[0]
         shared = kind in SHARED and SHARED[kind].format(cat, mesh.place)
         key = (cat, shared, None) if shared else (cat, name, colour)
-        if own:
+        if own and own != NEAR:
             i = j = 0
         row = joined.setdefault((key, i, j, own, guess), ([], [], [], [], []))
         ps, ns, cs, ix, ws = row
@@ -291,8 +305,10 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         index = put(struct.pack(f"<{len(idx)}I", *idx), 34963, len(idx), "SCALAR", 5125)
         meshes.append({"primitives": [{"attributes": at, "indices": index,
                                        "material": mat_i[mat]}]})  # fmt: skip
-        label = f"{name}_UNVERIFIED" if guess else name
-        node = {"mesh": len(meshes) - 1, "name": own[0] if own else f"{mesh.mark}_{label}_{i}_{j}"}
+        label = f"{name}_near" if own == NEAR else name
+        label = f"{label}_UNVERIFIED" if guess else label
+        said = own[0] if own and own != NEAR else f"{mesh.mark}_{label}_{i}_{j}"
+        node = {"mesh": len(meshes) - 1, "name": said}
         if own and own[1] != "{}":
             node["extras"] = json.loads(own[1])
         nodes.append(node)

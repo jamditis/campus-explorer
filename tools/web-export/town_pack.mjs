@@ -1,6 +1,6 @@
 // The raw model of tools/town/build.py as the files the viewer loads: points shared, meshopt, 16-bit places.
 //   node tools/web-export/town_pack.mjs RAW_DIR OUT_DIR ABOUT.json
-// A file for each square of the map; the json lists them, each with its middle, and has what the viewer needs of the place.
+// A file for each square of the map, and a second one of what only a near eye sees there (`near`); the json lists them, each square with its middle, and has what the viewer needs of the place.
 import { NodeIO, getBounds } from '@gltf-transform/core';
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 import { dedup, meshopt, prune, weld } from '@gltf-transform/functions';
@@ -26,10 +26,11 @@ async function pack(from, to) {
 }
 
 rmSync(out, { recursive: true, force: true }); mkdirSync(out, { recursive: true });
-const squares = []; let far;
+const squares = [], near = new Map(); let far;
 for (const name of readdirSync(raw).filter(f => f.endsWith('.glb')).sort()) {
   const { file, at } = await pack(join(raw, name), join(out, name));
-  if (name.endsWith('_far.glb')) far = file; else squares.push({ ...file, at });
+  if (name.endsWith('_far.glb')) far = file; else if (/_near_/.test(name)) near.set(name.replace('_near_', '_'), file); else squares.push({ ...file, at });
 }
+for (const s of squares) if (near.has(s.file)) s.near = near.get(s.file);
 const { about: text, ...place } = JSON.parse(readFileSync(join(raw, 'place.json')));
 if (about) writeFileSync(about, `${JSON.stringify({ about: text, ...place, far, squares }, null, 1)}\n`);

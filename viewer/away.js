@@ -43,6 +43,9 @@ export function createAway(app, { trees, props }) {
   /** One more root of the place that is shown. */
   function add(root) { take(root); show(); app.emit('ground', { fresh: false }); }
 
+  /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
+  function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); app.scene.add(root); root.updateMatrixWorld(true); roots.push(root); }
+
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
@@ -84,5 +87,5 @@ export function createAway(app, { trees, props }) {
     });
     app.scene.remove(root);
   }
-  return { props, dress, enter, add, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

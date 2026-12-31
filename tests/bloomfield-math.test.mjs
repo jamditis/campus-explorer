@@ -1,13 +1,17 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { awayFrom, beginWith, campusReady, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
 test('the distance to a square is to its nearest edge, and nothing for one who stands in it', () => {
   assert.equal(awayFrom(at(0, 0), 30, -70), 0);
   assert.equal(awayFrom(at(0, 0), 180, 0), 100);
+});
+test('an eye high over a square is far from its gutters, and one on foot is not', () => {
+  assert.equal(eyeFrom(at(0, 0), { x: 0, y: 41.7, z: 0 }, 40), 0);
+  assert.ok(eyeFrom(at(0, 0), { x: 0, y: 200, z: 0 }, 40) > FINE.keep); assert.ok(FINE.show < FINE.keep && FINE.keep < FINE.ask);
 });
 test('the squares round the visitor come first, and all come once, the nearest first', () => {
   const squares = [at(800, 0), at(0, 0), at(160, 0), at(480, 0)], { first, rest } = beginWith(squares, { x: 0, z: 0 });

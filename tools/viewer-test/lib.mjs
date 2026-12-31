@@ -176,7 +176,7 @@ export function viewTools() {
   const until = ok => new Promise(done => { const tick = () => (ok() ? done() : setTimeout(tick, 250)); tick(); });
   let polar = null;
   const comes = () => { if (app.away) return false; const names = w.near?.waiting; return !!names?.length && w.tiles.some(t => t.state === 'queued' && names.includes(t.file)); }; // not one that failed
-  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
+  const busy = () => { app.focus(focus); return comes() || gl.isContextLost() || w.levels?.loading || app.townFine?.loading || w.tiles.some(t => t.state === 'loading' || (t.farLoading && !t.far)) || !w.isLoaded(focus.x, focus.z); };
   window.__view = {
     until,
     async groundAt(x, z) {
