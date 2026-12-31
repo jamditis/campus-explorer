@@ -13,7 +13,7 @@ from shapely.geometry import Polygon
 ID = "786603416"
 RING, TOP = [(-54.79, -400.3), (-43.21, -409.17), (-40.1, -400.5), (-48.35, -391.4)], 9.6
 LOW = [(-40.15, -380.07), (-48.35, -391.4), (-40.1, -400.5), (-33.48, -382.19)]  # the salon
-CREAM, BLACK, RED = ["stucco", "#e2d6bd"], "#1f2021", ["brick", "#7a4636"]
+BLACK, RED = "#1f2021", ["brick", "#7a4636"]
 ROW = [[0.1, "sash"], [0.27, "sash"], [0.5, "triple"], [0.73, "sash"], [0.9, "sash"]]
 HIGH = {
     "front": "nw", "floors": 3, "base_high": 3.6, "wall": ["stucco", "#c9ae88"], "trim": "#e9e4d6",
@@ -21,7 +21,7 @@ HIGH = {
     "heads": "none", "parapet": 0.5, "cornices": [{"kind": "cap", "color": "#6a4a38"}],
     "windows": {"front": {"1": [], "+": ROW}, "left": [], "right": [],
                 "back": {"1": [[0.5, "door"]], "+": 3}},
-    "pilasters": [{"at": [0, 1], "wide": 0.6, "out": 0.05, "from": 3.7, "wall": CREAM}],
+    "quoins": [{"sides": ["front"], "at": [0, 1], "color": "#e2d6bd", "from": 3.7, "high": 0.34}],
     "shops": [
         {"from": 0.02, "to": 0.84, "doors": [0.16], "sill": 0.5, "pane": 1.6, "frame": BLACK,
          "base": RED, "awning": {"kind": "slope", "color": BLACK, "high": 0.9, "deep": 1.1}},
