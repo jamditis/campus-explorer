@@ -15,7 +15,7 @@ import porches
 from facade import Wall
 from shapely.geometry import Point
 
-YEWS = [(350.3, 332.3, 1.2, 3.2), (340.4, 332.9, 1.6, 3.8)]  # east, north, radius, height
+YEWS = [(350.9, 332.6, 1.2, 3.4), (339.4, 333.6, 1.3, 3.4)]  # east, north, radius, height
 CONIFER, MAPLE = (426.2, 448.5), (435.0, 470.1)
 WHITE = looks.paint("#dcdcd6")
 
@@ -74,7 +74,9 @@ def coolers(h):
 
 def yews(h):
     for x, y, r, high in YEWS:
-        garden.bush(h.m, (x, y), h.ground(x, y) - 0.05, r, high)
+        garden.bush(
+            h.m, (x, y), min(h.ground(x + r, y), h.ground(x, y + r), h.ground(x, y)) - 0.35, r, high
+        )
 
 
 MORE = {

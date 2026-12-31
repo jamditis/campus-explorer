@@ -262,7 +262,27 @@
     "floors": [
      1
     ],
-    "windows": "tall"
+    "windows": "tall",
+    "wall": [
+     "siding",
+     "#eeece6"
+    ]
+   },
+   {
+    "side": "left",
+    "at": 0.68,
+    "wide": 2.8,
+    "deep": 1.8,
+    "floors": [
+     2
+    ],
+    "shape": "square",
+    "roof": "flat",
+    "windows": "tall",
+    "wall": [
+     "siding",
+     "#eceae4"
+    ]
    }
   ],
   "porches": [
@@ -328,7 +348,8 @@
     10.6
    ]
   ],
-  "roof": "#75818f"
+  "roof": "#75818f",
+  "bargeboard": true
  },
  "1289132261": {
   "wall": [
@@ -461,12 +482,14 @@
   },
   "porches": [
    {
-    "kind": "enclosed",
+    "kind": "open",
     "at": 0.16,
     "wide": 3.1,
     "deep": 3.1,
     "roof": "hip",
-    "glazing": "picture",
+    "posts": "square",
+    "rail": true,
+    "flight": 1.2,
     "colors": {
      "steps": [
       "wood",
@@ -486,6 +509,17 @@
   "unverified": [
    "base",
    "windows.right"
+  ],
+  "chimneys": [
+   [
+    9.75,
+    7.25,
+    9.7,
+    [
+     "brick",
+     "#3f3a39"
+    ]
+   ]
   ]
  },
  "1289132263": {
@@ -529,9 +563,9 @@
   ],
   "chimneys": [
    [
-    4.5,
+    7.0,
     10.75,
-    10.9
+    10.6
    ]
   ],
   "dormers": [],
@@ -540,10 +574,10 @@
     "1": [
      [
       0.17,
-      "door",
+      "double",
       {
        "light": 0.7,
-       "w": 1.3
+       "w": 1.6
       }
      ],
      [
@@ -642,7 +676,9 @@
     "windows": "tall"
    }
   ],
-  "roof": "#9c806c"
+  "roof": "#9c806c",
+  "plants": [],
+  "bargeboard": true
  },
  "1289132265": {
   "wall": [
@@ -721,7 +757,12 @@
     "attic": [
      [
       0.83,
-      "small"
+      "small",
+      {
+       "w": 0.55,
+       "h": 0.8,
+       "sill": 0.5
+      }
      ]
     ]
    },
@@ -879,6 +920,24 @@
       "#93a3b0"
      ]
     }
+   },
+   {
+    "side": "right",
+    "at": 0.36,
+    "wide": 1.4,
+    "high": 1.35,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 1
+   },
+   {
+    "side": "right",
+    "at": 0.52,
+    "wide": 1.4,
+    "high": 1.35,
+    "back": 0.9,
+    "roof": "gable",
+    "windows": 1
    }
   ],
   "windows": {
@@ -974,8 +1033,8 @@
   "trim": "#efede6",
   "door": "#2f4236",
   "base": [
-   "brick",
-   "#7f4f40"
+   "boards",
+   "#c9c8c2"
   ],
   "storeys": 2,
   "panes": [
@@ -1001,9 +1060,9 @@
     3.5,
     2.5,
     12.5,
-    "ridge_x",
-    6.6,
-    0.25
+    "flat",
+    6.9,
+    0
    ],
    [
     0.5,
@@ -1017,9 +1076,9 @@
   ],
   "chimneys": [
    [
-    10,
-    10.25,
-    9.9
+    9.6,
+    11.6,
+    10.4
    ]
   ],
   "dormers": [],
@@ -1154,11 +1213,14 @@
     "roof": "flat",
     "height": 4.1,
     "posts": "square",
-    "steps": 0.86,
     "colors": {
      "steps": [
       "wood",
       "#b8976b"
+     ],
+     "base": [
+      "wood",
+      "#b9b7b0"
      ]
     },
     "lattice": true
@@ -1172,8 +1234,6 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "base",
-   "chimneys",
    "shutters",
    "windows.left",
    "windows.back"
@@ -1320,6 +1380,32 @@
   ],
   "unverified": [
    "windows.back"
+  ],
+  "stacks": [
+   {
+    "side": "left",
+    "at": 0.72,
+    "back": 0.9,
+    "wide": 0.8,
+    "deep": 0.8,
+    "high": 2.2,
+    "wall": [
+     "brick",
+     "#7d4a3c"
+    ]
+   },
+   {
+    "side": "left",
+    "at": 0.25,
+    "back": 0.9,
+    "wide": 0.7,
+    "deep": 0.7,
+    "high": 1.5,
+    "wall": [
+     "brick",
+     "#3c3736"
+    ]
+   }
   ]
  },
  "1289132264": {
@@ -1466,8 +1552,8 @@
   "bays": [
    {
     "side": "front",
-    "at": 0.64,
-    "wide": 3.2,
+    "at": 0.62,
+    "wide": 4.0,
     "deep": 0.35,
     "floors": [
      1
@@ -1475,6 +1561,32 @@
     "shape": "square",
     "roof": "none",
     "windows": "tall"
+   },
+   {
+    "side": "left",
+    "at": 0.3,
+    "wide": 3.0,
+    "deep": 0.8,
+    "floors": [
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "tall"
+   }
+  ],
+  "stacks": [
+   {
+    "side": "front",
+    "at": 0.35,
+    "back": 5.0,
+    "wide": 0.8,
+    "deep": 0.8,
+    "high": 1.4,
+    "wall": [
+     "brick",
+     "#6b4438"
+    ]
    }
   ]
  },
@@ -1519,9 +1631,10 @@
      ],
      [
       0.79,
-      "door",
+      "double",
       {
-       "light": 0.5
+       "light": 0.5,
+       "w": 1.5
       }
      ]
     ],
@@ -1572,6 +1685,19 @@
      ]
     },
     "brackets": true
+   },
+   {
+    "kind": "open",
+    "side": "left",
+    "at": 0.22,
+    "wide": 2.8,
+    "deep": 1.5,
+    "roof": "flat",
+    "height": 3.3,
+    "posts": "square",
+    "colors": {
+     "roof": "#3b4048"
+    }
    }
   ],
   "cornices": [
@@ -1600,7 +1726,21 @@
    "windows.left",
    "windows.right"
   ],
-  "rail": "#3b4048"
+  "rail": "#3b4048",
+  "stacks": [
+   {
+    "side": "front",
+    "at": 0.12,
+    "back": 1.6,
+    "wide": 0.7,
+    "deep": 0.7,
+    "high": 1.3,
+    "wall": [
+     "brick",
+     "#dcdad4"
+    ]
+   }
+  ]
  },
  "786603388": {
   "wall": [
@@ -1703,7 +1843,12 @@
    },
    "right": {
     "1": 3,
-    "2": 3,
+    "2": [
+     [
+      0.72,
+      "sash"
+     ]
+    ],
     "attic": [
      [
       0.5,
@@ -1727,7 +1872,8 @@
      "steps": [
       "brick",
       "#8a5344"
-     ]
+     ],
+     "trim": "#eeece6"
     }
    }
   ],
@@ -2367,6 +2513,38 @@
      5
     ]
    }
+  ],
+  "walls": {
+   "left": [
+    "brick",
+    "#7d4c3c"
+   ]
+  },
+  "stacks": [
+   {
+    "side": "back",
+    "at": 0.25,
+    "back": 3.5,
+    "wide": 0.9,
+    "deep": 0.9,
+    "high": 2.0,
+    "wall": [
+     "brick",
+     "#7d4c3c"
+    ]
+   },
+   {
+    "side": "back",
+    "at": 0.72,
+    "back": 3.5,
+    "wide": 0.9,
+    "deep": 0.9,
+    "high": 2.0,
+    "wall": [
+     "brick",
+     "#7d4c3c"
+    ]
+   }
   ]
  },
  "s179_-30": {
@@ -2566,11 +2744,11 @@
  "s232_-28": {
   "wall": [
    "siding",
-   "#cbc19f"
+   "#e6e4dd"
   ],
   "base": [
    "siding",
-   "#cbc19f"
+   "#e6e4dd"
   ],
   "parts": [
    [
@@ -2580,7 +2758,7 @@
     6.5,
     "ridge_x",
     2.65,
-    0.7
+    0.4
    ]
   ],
   "front": "n",
@@ -2605,7 +2783,12 @@
     "attic": []
    },
    "right": {
-    "1": [],
+    "1": [
+     [
+      0.5,
+      "small"
+     ]
+    ],
     "attic": []
    },
    "left": {
@@ -2873,94 +3056,59 @@
    "front": {
     "1": [
      [
-      0.039,
+      0.0625,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.1156,
+      0.1875,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.1923,
+      0.3125,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.2689,
+      0.4375,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.3456,
+      0.5625,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.4222,
+      0.6875,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.4989,
+      0.8125,
       "garage",
       {
-       "w": 2.35
+       "w": 2.7
       }
      ],
      [
-      0.5755,
+      0.9375,
       "garage",
       {
-       "w": 2.35
-      }
-     ],
-     [
-      0.6522,
-      "garage",
-      {
-       "w": 2.35
-      }
-     ],
-     [
-      0.7288,
-      "garage",
-      {
-       "w": 2.35
-      }
-     ],
-     [
-      0.8055,
-      "garage",
-      {
-       "w": 2.35
-      }
-     ],
-     [
-      0.8821,
-      "garage",
-      {
-       "w": 2.35
-      }
-     ],
-     [
-      0.9588,
-      "garage",
-      {
-       "w": 2.35
+       "w": 2.7
       }
      ]
     ],
@@ -2977,22 +3125,32 @@
    "back": {
     "1": [
      [
-      0.7376,
+      0.3,
       "garage",
       {
-       "w": 2.5
+       "w": 2.7
       }
      ],
      [
-      0.8488,
+      0.406,
       "garage",
       {
-       "w": 2.5
+       "w": 2.7
       }
      ],
      [
-      0.9711,
-      "door"
+      0.513,
+      "garage",
+      {
+       "w": 2.7
+      }
+     ],
+     [
+      0.617,
+      "garage",
+      {
+       "w": 2.7
+      }
      ]
     ]
    }
@@ -3048,27 +3206,18 @@
   ],
   "parts": [
    [
-    4.8,
-    14.3,
-    0,
-    7.5,
-    "ridge_y",
     3.6,
-    0.53
-   ],
-   [
-    19,
-    27.3,
+    9.4,
     0,
-    6.8,
+    6.6,
     "ridge_y",
     2.6,
-    0.44
+    0.5
    ],
    [
     16.2,
     22.7,
-    6.8,
+    0,
     33.2,
     "flat",
     2.95,
@@ -3076,7 +3225,7 @@
    ],
    [
     0,
-    6.5,
+    3.4,
     8,
     33.5,
     "flat",
@@ -3120,7 +3269,17 @@
   ],
   "src": [
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, words of December 2026"
+  ],
+  "split": [
+   {
+    "to": 0.45,
+    "roof": "#8a5444"
+   },
+   {
+    "roof": "#cbcac5"
+   }
   ]
  },
  "s268_-37": {
