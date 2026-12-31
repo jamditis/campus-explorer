@@ -342,11 +342,7 @@
   "shops": [
    {
     "from": 0.02,
-    "to": 0.98,
-    "doors": [
-     0.26,
-     0.55
-    ],
+    "to": 0.36,
     "recess": 0.4,
     "base": [
      "brick",
@@ -357,11 +353,48 @@
      "#2d2e30"
     ],
     "frame": "#1f2022",
+    "doors": [
+     0.73
+    ]
+   },
+   {
+    "from": 0.36,
+    "to": 0.72,
+    "recess": 0.4,
+    "base": [
+     "brick",
+     "#2d2e30"
+    ],
+    "wall": [
+     "brick",
+     "#2d2e30"
+    ],
+    "frame": "#1f2022",
+    "doors": [
+     0.52
+    ],
     "sign": {
      "text": "PINK MOON COFFEE",
      "color": "#24272b",
-     "ink": "#e2c7c9"
+     "ink": "#e2c7c9",
+     "high": 0.55,
+     "out": 0.56
     }
+   },
+   {
+    "from": 0.72,
+    "to": 0.98,
+    "recess": 0.4,
+    "base": [
+     "brick",
+     "#2d2e30"
+    ],
+    "wall": [
+     "brick",
+     "#2d2e30"
+    ],
+    "frame": "#1f2022",
+    "doors": []
    }
   ],
   "windows": {
@@ -650,9 +683,9 @@
     6.5,
     0,
     4.5,
-    "shed_n",
-    3.4,
-    0.15
+    "hip",
+    3.3,
+    0.22
    ],
    [
     0,
