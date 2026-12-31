@@ -124,8 +124,8 @@
   ],
   "chimneys": [
    [
-    14.7,
-    7.26,
+    15.6,
+    9.6,
     12.0
    ]
   ],
@@ -796,7 +796,9 @@
     "from": -0.3,
     "to": 1.3,
     "gate": 0.86,
-    "high": 0.6
+    "high": 0.6,
+    "material": "fieldstone",
+    "color": "#8a857a"
    }
   ],
   "bays": [
@@ -1680,19 +1682,16 @@
       "triple"
      ]
     ],
-    "3": []
+    "3": [],
+    "attic": [
+     [
+      0.75,
+      "small"
+     ]
+    ]
    }
   },
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.758,
-    "wide": 3.8,
-    "back": 0.7,
-    "high": 1.7,
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "porches": [
    {
     "kind": "stoop",
@@ -1717,7 +1716,9 @@
    "windows.right",
    "plants",
    "base_high",
-   "decks"
+   "decks",
+   "parts",
+   "windows.front.attic"
   ],
   "parts": [
    [
@@ -1728,6 +1729,15 @@
     "ridge_y",
     6.9,
     0.83
+   ],
+   [
+    0.0,
+    5.2,
+    0.09,
+    5.3,
+    "gambrel_x",
+    6.9,
+    1.35
    ],
    [
     10.24,
@@ -2223,7 +2233,7 @@
    },
    {
     "kind": "low",
-    "at": 0.62,
+    "at": 0.74,
     "to": 1.0,
     "n": 5,
     "out": 1.2
@@ -2571,6 +2581,32 @@
      ]
     ],
     "3": []
+   },
+   "back": {
+    "1": [
+     [
+      0.14,
+      "sash"
+     ],
+     [
+      0.34,
+      "sash"
+     ],
+     [
+      0.7,
+      "door",
+      {
+       "light": 0.6
+      }
+     ],
+     [
+      0.9,
+      "sash",
+      {
+       "w": 0.7
+      }
+     ]
+    ]
    }
   },
   "dormers": [
@@ -2671,7 +2707,7 @@
   "decks": [
    {
     "side": "back",
-    "at": 0.4,
+    "at": 0.7,
     "wide": 3.6,
     "deep": 2.4,
     "steps": 0.2,
@@ -2682,7 +2718,8 @@
    }
   ],
   "unverified": [
-   "decks"
+   "decks",
+   "windows.back"
   ]
  },
  "s-639_-231": {
@@ -3045,7 +3082,11 @@
    }
   ],
   "edge": "",
-  "drive": ""
+  "drive": "",
+  "chimney": [
+   "brick",
+   "#5e332b"
+  ]
  },
  "s-533_-235": {
   "front": "sw",
@@ -3883,8 +3924,7 @@
     "to": 0.98,
     "n": 6,
     "out": 0.9,
-    "high": 1.2,
-    "tint": 0
+    "high": 1.2
    }
   ]
  },
@@ -4544,7 +4584,8 @@
    "#83584b"
   ],
   "unverified": [
-   "windows"
+   "windows",
+   "base_high"
   ],
   "edge": "",
   "plants": [
@@ -4578,7 +4619,8 @@
     "out": 5.0,
     "high": 5.0
    }
-  ]
+  ],
+  "base_high": 0.95
  },
  "s-504_-186": {
   "src": [
@@ -5596,23 +5638,19 @@
       0.72,
       "sash"
      ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "small"
+     ]
     ]
    }
   },
-  "dormers": [
-   {
-    "side": "front",
-    "at": 0.5,
-    "wide": 3.0,
-    "high": 1.5,
-    "back": 0.4,
-    "roof": "gable",
-    "windows": 1
-   }
-  ],
+  "dormers": [],
   "unverified": [
-   "dormers",
-   "trim"
+   "trim",
+   "parts"
   ],
   "parts": [
    [
@@ -5620,9 +5658,18 @@
     11.95,
     2.74,
     11.84,
-    "hip",
-    6.8,
-    0.8
+    "ridge_x",
+    6.4,
+    0.9
+   ],
+   [
+    5.2,
+    9.2,
+    2.74,
+    11.84,
+    "ridge_y",
+    6.4,
+    1.6
    ],
    [
     12.08,
@@ -5677,14 +5724,14 @@
    "front": {
     "1": [
      [
-      0.2016,
+      0.42,
       "door",
       {
        "light": 0.5
       }
      ],
      [
-      0.6888,
+      0.74,
       "triple"
      ]
     ],
@@ -5713,7 +5760,8 @@
     "wide": 7.8,
     "deep": 2.2,
     "roof": "hip",
-    "posts": "square"
+    "posts": "square",
+    "flight": 2.0
    }
   ],
   "dormers": [],
@@ -5774,16 +5822,29 @@
   "plants": [
    {
     "kind": "RedMaple",
-    "at": 0.72,
-    "out": 3.4,
-    "high": 3.6
+    "at": 0.17,
+    "out": -0.4,
+    "high": 3.4
    },
    {
     "kind": "low",
-    "at": 0.5,
-    "to": 0.95,
+    "at": 0.66,
+    "to": 0.98,
     "n": 4,
     "out": 0.8
+   }
+  ],
+  "fences": [
+   {
+    "kind": "wall",
+    "material": "fieldstone",
+    "side": "front",
+    "out": 9.5,
+    "from": -0.02,
+    "to": 0.94,
+    "gate": 0.42,
+    "high": 0.45,
+    "color": "#8a857a"
    }
   ]
  },
