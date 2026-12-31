@@ -6831,7 +6831,8 @@
    "front",
    "windows",
    "trim"
-  ]
+  ],
+  "base_high": 0.02
  },
  "s-95_273": {
   "front": "e",

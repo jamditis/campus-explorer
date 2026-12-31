@@ -455,7 +455,8 @@
   "src": [
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.28
  },
  "s-381_514": {
   "src": [
@@ -1586,7 +1587,8 @@
     2.5,
     0.4
    ]
-  ]
+  ],
+  "base_high": -0.18
  },
  "s-409_542": {
   "unverified": true,

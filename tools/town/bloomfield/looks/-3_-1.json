@@ -3252,7 +3252,8 @@
   "unverified": [
    "trim",
    "windows"
-  ]
+  ],
+  "base_high": -0.03
  },
  "s-432_-141": {
   "unverified": [
@@ -3364,7 +3365,8 @@
   "roof": "#74808a",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-416_-112": {
   "unverified": [
@@ -3416,7 +3418,8 @@
   "roof": "#838c80",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-422_-104": {
   "unverified": [
@@ -3483,7 +3486,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.01
  },
  "s-415_-83": {
   "unverified": [
@@ -3586,7 +3590,8 @@
     "attic": []
    }
   },
-  "unverified": true
+  "unverified": true,
+  "base_high": 0.01
  },
  "s-402_-60": {
   "src": [
@@ -3819,7 +3824,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.27
  },
  "s-443_-1": {
   "src": [

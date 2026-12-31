@@ -5771,7 +5771,8 @@
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, views of 2017 to 2025"
   ],
-  "garage": "#e8e6df"
+  "garage": "#e8e6df",
+  "base_high": -0.01
  },
  "1289202464": {
   "front": "e",

@@ -1346,7 +1346,8 @@
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.04
  },
  "s-602_45": {
   "front": "se",
@@ -1559,7 +1560,8 @@
   "trim": "#efece3",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.05
  },
  "s-488_50": {
   "front": "nw",
@@ -1595,7 +1597,8 @@
   "src": [
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": 0.22
  },
  "s-509_59": {
   "front": "nw",
@@ -3435,7 +3438,8 @@
   "src": [
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.33
  },
  "s-629_140": {
   "front": "sw",
@@ -3923,7 +3927,8 @@
   "garage": "#b98f62",
   "src": [
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.04
  },
  "s-511_153": {
   "front": "se",
@@ -4297,7 +4302,8 @@
   "src": [
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.11
  },
  "s-537_147": {
   "front": 17,
@@ -4361,7 +4367,8 @@
   "garage": "#efeee8",
   "src": [
    "seen in the street, October 2026"
-  ]
+  ],
+  "base_high": -0.02
  },
  "s-567_145": {
   "wall": [

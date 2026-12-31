@@ -58,7 +58,8 @@
   "src": [
    "seen in the street and from the air, views of 2024 to 2026",
    "seen from the air, view of 2025"
-  ]
+  ],
+  "base_high": -0.1
  },
  "1202455742": {
   "unverified": [
@@ -1536,7 +1537,8 @@
     "high": 1.7,
     "color": "#6d3e32"
    }
-  ]
+  ],
+  "base_high": -0.07
  },
  "s-121_466": {
   "unverified": [
@@ -1899,7 +1901,8 @@
    "front",
    "windows",
    "wall"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-128_371": {
   "wall": [
@@ -1952,7 +1955,8 @@
   },
   "chimneys": [],
   "dormers": [],
-  "unverified": true
+  "unverified": true,
+  "base_high": -0.14
  },
  "s-16_428": {
   "src": [
