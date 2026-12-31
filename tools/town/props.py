@@ -560,7 +560,7 @@ class Streets:
                         (s0, h0), (s1, h1) = ring[i], ring[(i + 1) % 3]
                         q = [
                             (p[0] + v[0] * s * r, p[1] + v[1] * s * r, p[2] + h * r)
-                            for p, s, h in ((p0, s0, h0), (p1, s0, h0), (p1, s1, h1), (p0, s1, h1))
+                            for p, s, h in ((p0, s1, h1), (p1, s1, h1), (p1, s0, h0), (p0, s0, h0))
                         ]
                         m.poly(q, mat)
 
