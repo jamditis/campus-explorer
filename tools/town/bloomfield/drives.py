@@ -10,7 +10,13 @@ from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
 # what the survey has there goes: [(x0, y0, x1, y1)]
-CLEAR = [(88.5, 97, 131, 107), (84, 58, 119, 66), (124, 33.5, 137.5, 42), (72.8, -82, 108, -75.5)]
+CLEAR = [
+    (88.5, 97, 131, 107),
+    (84, 58, 119, 66),
+    (124, 33.5, 137.5, 42),
+    (72.8, -82, 108, -75.5),
+    (-142.5, 247, -127.5, 266),
+]
 DRIVES = {
     # east of the green, from the north
     "north house": [(110.6, 174.9), (115.9, 174.9), (117.2, 210.0), (111.9, 210.0)],
@@ -25,9 +31,13 @@ DRIVES = {
     "south of the church": [(72.5, -80.3), (81.2, -79.4), (107.5, -80.6), (107.5, -83.3),
                             (84.8, -83.3), (72.5, -83.3)],
     # Park Avenue: the left lane to the garages of the flats, the right one to the brick house
-    "flats": [(-149, 256.2), (-147.6, 263.4), (-144.5, 276.9), (-139.5, 300), (-139.3, 316),
+    "flats": [(-149.4, 254.9), (-147.6, 263.4), (-144.5, 276.9), (-139.5, 300), (-139.3, 316),
               (-131.5, 316), (-133.2, 308.5), (-137, 282), (-140, 265.6), (-142.1, 253.6)],
+    "beside the flats": [(-141.7, 261.3), (-135.8, 260.1), (-136.4, 254.8), (-142.2, 256)],
 }  # fmt: skip
+# paving of the survey behind the walk that the aerial does not have, and a front walk it does
+NO_PAVING = [[(-144.5, 257), (-136, 255.8), (-136, 252.95), (-144.5, 254.55)]]
+WALKS = [[(-135.2, 264.6), (-133.4, 264.3), (-134.9, 252.3), (-136.4, 252.6)]]
 # the ground round the pumps of the filling stations, as the aerial has it: no lawn there
 FORECOURTS = [
     [(-169, -151.5), (-151.5, -141.5), (-136, -170), (-161.5, -184)],  # Bloomfield Avenue 630
@@ -35,7 +45,7 @@ FORECOURTS = [
     [(-261.5, 121), (-238, 122), (-232, 108), (-233, 99), (-247, 94)],  # Bloomfield Avenue 717
 ]
 # the paving between a drive and the roadway
-APRONS = [[(-149.6, 257.5), (-141.4, 255.5), (-142.6, 249.5), (-150.8, 251.5)]]
+APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
 OVERCAST = ("corner house", "south of the church", "flats")
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
 BROAD, HIGH = 0.35, 0.15
@@ -43,13 +53,15 @@ STONE = looks.material("concrete", "#c4beb1")
 
 
 def redraw(d):
+    gone = unary_union([Polygon(r) for r in NO_PAVING]).intersection(d["pave"])
+    d["pave"], d["lawn"] = d["pave"].difference(gone), d["lawn"] | gone
     old = unary_union([Polygon([(a, b), (c, b), (c, e), (a, e)]) for a, b, c, e in CLEAR])
     new = unary_union([Polygon(r).buffer(0) for r in DRIVES.values()])
     new = new.difference(unary_union([d["road"], d["white"], d["yellow"], d["pave"], d["lot"]]))
     scraps = d["yard"].intersection(old).difference(new)
     d["yard"] = d["yard"].difference(old) | new
     d["lawn"] = (d["lawn"] | scraps).difference(new)
-    apron = unary_union([Polygon(r) for r in APRONS]).intersection(d["lawn"])
+    apron = unary_union([Polygon(r) for r in APRONS + WALKS]).intersection(d["lawn"])
     d["pave"], d["lawn"] = d["pave"] | apron, d["lawn"].difference(apron)
     return d
 
