@@ -68,6 +68,7 @@ test('the camera comes in fast but never at a stroke, goes out gently, and a bod
     const pace = all.slice(1).map((v, n) => (v - all[n]) * hz), jolt = pace.slice(1).map((v, n) => Math.abs(v - pace[n]) / 80 * hz); assert.ok(jolt.filter(v => v > 1.01).length <= 2, `${hz} Hz`); // but where it arrives
     assert.equal(reach(0.4, 0), 0.4); // set down: there at once
   }
+  for (let n = 1; n < 20; n++) { const off = createReach(); for (let i = 0; i < n; i++) off(0.1, 1 / 60); for (let i = 0; i < 60; i++) assert.ok(off(1, 1 / 60) >= 0.1, `let go after ${n} frames`); } // never through the head
   const by = createReach(); let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = by(1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.36 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
   const back = createReach(); back(1, 0); for (let i = 0, wall = 1; i < 60; i++) { wall -= 0.01; assert.ok(back(wall, 1 / 60) - wall < 0.02); } // a wall that comes nearer behind: with it
   assert.equal(solidity(3), 1); assert.equal(solidity(0.4), 0); assert.ok(solidity(0.8) > 0 && solidity(0.8) < 1);

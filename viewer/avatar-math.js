@@ -39,9 +39,10 @@ export function createReach() {
   return (open, dt, soon = 1) => {
     if (!(dt > 0)) { pace = 0; return at = open; }
     const to = Math.min(open, soon), gap = to - at, want = open < at ? Math.min(gap * CUT, -LEAST) : gap * (gap < 0 ? 11 : 4);
-    pace += clamp(want - pace, -PULL * dt, PULL * dt); const next = at + pace * dt;
+    pace += clamp(want - pace, -PULL * dt, PULL * dt); const next = Math.max(at + pace * dt, Math.min(at, NEAREST)); if (next <= NEAREST) pace = Math.max(0, pace);
     if (Math.abs(to - next) < 1e-3 || (to - next) * gap < 0 || gap === 0) { pace = gap / dt; at = to; } else at = next; // it is there, and goes on as fast as that itself moves
     return at;
   };
 }
+const NEAREST = 0.1; // the share that player.js always leaves free: what lets go while the camera comes in does not send it through the head
 const CUT = 20, LEAST = 2, PULL = 80; // 1/s, shares a second and shares a second squared: the way in past something that cuts the view
