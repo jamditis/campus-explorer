@@ -44,8 +44,9 @@ export function createProps(app) {
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
   async function writing() {
-    const sheet = await (await fetch('./viewer/words.json')).json(), got = await fetch(`./models/kit/${sheet.file}?v=${sheet.sha256.slice(0, 12)}`); if (!got.ok) throw new Error(`${sheet.file}: ${got.status}`);
-    const picture = await createImageBitmap(await got.blob()), half = app.world.profile === 'lite' ? 0.5 : 1, canvas = Object.assign(document.createElement('canvas'), { width: picture.width * half, height: picture.height * half });
+    // fetchBytes gives up on a download that stalls: the town waits for the kit, and the kit for this
+    const sheet = JSON.parse(new TextDecoder().decode(await fetchBytes('./viewer/words.json'))), got = await fetchBytes(`./models/kit/${sheet.file}?v=${sheet.sha256.slice(0, 12)}`);
+    const picture = await createImageBitmap(new Blob([got], { type: 'image/webp' })), half = app.world.profile === 'lite' ? 0.5 : 1, canvas = Object.assign(document.createElement('canvas'), { width: picture.width * half, height: picture.height * half });
     canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height); picture.close();
     const map = new THREE.CanvasTexture(canvas); map.anisotropy = 8;
     const material = new THREE.MeshStandardMaterial({ name: 'prop_words', alphaMap: map, transparent: true, depthWrite: false, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });

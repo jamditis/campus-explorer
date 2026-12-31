@@ -72,6 +72,15 @@ class Places(unittest.TestCase):
         self.x.p.d["trees"].append([30.0, 0.0, 9, 3, 0])
         self.assertEqual(self.x.in_the_road(), [("signal_mast", 50, 4.5), ("tree", 30.0, 0.0)])
 
+    def test_a_sign_keeps_its_names_when_props_outside_the_window_go(self):
+        for kind, x, y in (("bench", 90, 7), ("sign_street_name", 10, 7), ("bench", 30, 7)):
+            self.x.put(kind, x, y, 0, always=True)
+        self.x.says = {1: {"own": "Broad St", "cross": "Park St"}}
+        self.x.keep(lambda row: row[1] < 50)
+        self.assertEqual([r[0] for r in self.x.rows], ["sign_street_name", "bench"])
+        got = self.x.square(None, None, 160, (0, 0))
+        self.assertEqual(got["says"], {0: {"own": "Broad St", "cross": "Park St"}})
+
     def test_a_prop_that_the_kit_does_not_have_stops_the_build(self):
         with self.assertRaises(KeyError):
             self.x.put("mailbox", 50, 7, 0)
