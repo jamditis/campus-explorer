@@ -125,8 +125,8 @@ known, from the aerial. Most others that are known in part rest on the nominatio
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
 **Second round, square by square** (since train 14). A worker corrects a square from the notes, draws it, looks at it, and
-somebody who did not build it compares each building with its evidence. All squares are done but
-0_-3 and -2_-3. The kit draws gutters, downspouts and chimney caps on each house by rule
+somebody who did not build it compares each building with its evidence. All 72
+squares are done. The kit draws gutters, downspouts and chimney caps on each house by rule
 (`tools/town/roofparts.py`, UNVERIFIED). They are 116,000 triangles and lie in a second file of each square
 (`Mesh.nearby`, `bloomfield_near_X_Y.glb`), which only a computer loads. Put other parts of that size there too.
 
