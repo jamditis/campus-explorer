@@ -125,7 +125,7 @@ def half_timbers(h, p, ends):
     at = lambda s, z: w.at(s, h.low + z, 0.028)  # noqa: E731
     run = (z1 - z0) / p.rise
     w.flat(0.3, w.len - 0.3, h.low + z0, h.low + z0 + 0.14, "trim", 0.028)
-    for s0, s1 in ((run + 0.15, mid - free), (mid + free, w.len - run - 0.15)):  # free of the window
+    for s0, s1 in ((run + 0.15, mid - free), (mid + free, w.len - run - 0.15)):
         w.flat(s0, s1, h.low + z1, h.low + z1 + 0.14, "trim", 0.028)
     n = round(w.len / 0.85)
     for k in range(1, n):
