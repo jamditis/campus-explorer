@@ -8,9 +8,10 @@ openings on a floor is a number (so many sashes, evenly), a text ('3 pair') or a
 head (none, stone, brick, hood, pediment), color (of a door), shutters, surround (the colour of the
 pilasters round a door; with the head pediment a gable over them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
-the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a rise:
-an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf), `grid`
-([columns, rows] of bars in that light), `panels` (how many; 6 without a light, 0 for a flat leaf).
+the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a
+rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
+`grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf).
+A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
 `leaded` on a window: small panes set across, in the upper sash ('upper') or in all of it (true).
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
@@ -261,10 +262,7 @@ def door(w, a, b, c, d, kind, more, depth, detail):
     if kind == "french":
         leaves(w, a, b, c, d, 2, o, mat, 0.12, 0.2)
     elif "garage" in kind:
-        w.flat(a, b, c, d, "garage", o)
-        for k in range(1, 4):  # the joints of its panels, dark: they show from across the street
-            z = c + (d - c) * k / 4
-            w.flat(a, b, z - 0.012, z + 0.012, "iron", o + 0.01)
+        garage(w, a, b, c, d, more, o, detail)
     else:
         n = 2 if kind == "double" else 1
         light = more.get("light", 0.0)  # the share of the leaf that is glass, from above
@@ -284,6 +282,24 @@ def door(w, a, b, c, d, kind, more, depth, detail):
             panels(w, s0, s1, c, c + foot, told, o)
         if kind == "double":
             w.flat((a + b) / 2 - 0.015, (a + b) / 2 + 0.015, c, d, "frame", o + 0.01)
+
+
+def garage(w, a, b, c, d, more, out, detail):
+    """A garage door of four leaves over each other, each with its sunk panels, the uppermost of
+    them glass where the look says `glazed`; `panels` 0: flat leaves."""
+    w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
+             w.mats | {k: shade(w.mats["garage"], by)
+                       for k, by in (("sunk", 0.86), ("joint", 0.55))})  # fmt: skip
+    w.flat(a, b, c, d, "garage", out)
+    tall, n = (d - c) / 4, more.get("panels", 4 * max(1, round((b - a) / 2.6)))
+    for k in range(4):
+        low = c + tall * k
+        if k and detail:
+            w.flat(a, b, low - 0.008, low + 0.008, "joint", out + 0.01)
+        for i in range(n) if detail else ():
+            s0, wide = a + (b - a) * (i + 0.12) / n, (b - a) * 0.76 / n
+            mat = "glass" if k == 3 and more.get("glazed") else "sunk"
+            w.flat(s0, s0 + wide, low + 0.2 * tall, low + 0.8 * tall, mat, out + 0.008)
 
 
 def bars(w, a, b, c, d, cols, rows, out):
@@ -311,7 +327,7 @@ def panels(w, a, b, c, d, n, out):
 
 
 def in_the_leaf(w, a, b, c, d, shape, out):
-    """A light of its own shape in a leaf, `oval` or `fan`; gives how high the leaf goes under it."""
+    """A light of its own shape in a leaf, `oval` or `fan`; its foot comes back."""
     m, tall = (a + b) / 2, d - c
     if shape == "oval":
         r, high, mid = 0.27 * (b - a), 0.27 * tall, c + 0.62 * tall

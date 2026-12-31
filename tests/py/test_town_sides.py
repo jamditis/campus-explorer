@@ -474,10 +474,25 @@ class Openings(unittest.TestCase):
                 len(points(m, mats["glass"])), len(points(bare, mats["glass"])), kind
             )
 
+    def test_a_garage_door_has_panels_and_glass_in_the_upper_ones(self):
+        def look(more):
+            m, mats = self.front([0.5, "garage", more])
+            near = lambda q: q[1] < 0.2 and 12.4 < q[2] < 13.2  # noqa: E731
+            sunk = sides.shade(mats["garage"], 0.86)
+            return len(points(m, sunk)) / 4, len(points(m, mats["glass"], near))
+
+        plain, glazed = look({}), look({"glazed": True})
+        self.assertEqual((plain[0], glazed[0], look({"panels": 0})[0]), (16, 12, 0))
+        self.assertEqual(glazed[1] - plain[1], 16)
+
     def test_low_windows_in_a_foundation(self):
         low = lambda q: q[2] < 10.98  # noqa: E731
-        for told, some in (({}, True), ({"left": {"0": []}, "right": {"0": []}}, False),
-                           ({"left": {"0": [[0.5, "cellar"]]}, "right": {"0": []}}, True)):  # fmt: skip
+        none, one = {"0": []}, {"0": [[0.5, "cellar"]]}
+        for told, some in (
+            ({}, True),
+            ({"left": none, "right": none}, False),
+            ({"left": one, "right": none}, True),
+        ):
             m, mats = house(self.LOOK | {"windows": told})
             self.assertEqual(bool(points(m, mats["glass"], low)), some, told)
         m, mats = house(self.LOOK | {"base_high": 0.3})
