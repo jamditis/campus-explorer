@@ -152,7 +152,7 @@ for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   feet.add(p[0], p[1], { z: p[2], road: front[0], n: e.n });
   // the piece of the edge that this sample stands for
   const at = d => p.map((v, k) => v + (e.b[k] - e.a[k]) / e.l * d);
-  fronts.push({ a: at(-len / 2), b: at(len / 2), n: e.n, high: p[2] - front[0], strip: front[1] === 'road' && first[1] !== 'road' });
+  fronts.push({ a: at(-len / 2), b: at(len / 2), n: e.n, high: p[2] - front[0], strip: front[1] === 'road' });
   if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0]]);
 }
 // a curb with one road on both sides of most of it is another plan's: this area's road runs on there
@@ -228,7 +228,12 @@ function inset(x, y, z) {
   const out = c ? (x - a) * c.n[0] + (y - b) * c.n[1] : -1;
   // the foot of that edge, which hangs up to a metre down, moves with it
   const to = c && c.edge > c.z + 0.01 ? CLIMBS : INSIDE;
-  return out > -to && out < OVER + 0.01 && rise(x, y, c.edge) > 0.02 ? [-c.n[0] * (out + to), -c.n[1] * (out + to)] : null;
+  if (out <= -to || out >= OVER + 0.01 || rise(x, y, c.edge) <= 0.02) return null;
+  // only under a curb that goes on to both sides, and only where the ground ends there: at a curb's end, or where a walk runs on
+  // before it, the move would open a hole
+  const at = (o, s) => [x + c.n[0] * (o - out) - c.n[1] * s, y + c.n[1] * (o - out) + c.n[0] * s];
+  if (![-0.35, 0, 0.35].every(s => tops.top(...at(-0.07, s)) !== null) || near(...at(OVER + 0.05, 0), c.edge, 0.15, 0.15)?.[1] !== 'road') return null;
+  return [-c.n[0] * (out + to), -c.n[1] * (out + to)];
 }
 // where (x, y) lies at the nearest curb: { out: metres toward the road from its road edge, top, strip }
 function beside(x, y, z, r = 0.6) {
@@ -357,16 +362,20 @@ function finer(doc, q, w, bends) {
   n.split += added.length;
   return prim;
 }
-// such a strip is cut from the ground behind along the middle of the curb, which hides the step. Returns the corners that stay
+// such a strip is cut from the ground behind along the middle of the curb, which hides the step. Often it is a few centimetres
+// wide: the road ends on a true arc and the curb runs on a chord of it. Returns the corners that stay
 function strips(doc, q, w) {
-  const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length, MID = -WIDTH / 2, low = new Set();
+  const MID = -WIDTH / 2, FRONT = 0.003, low = new Set();
+  // the triangles there made small first, so that all their corners lie at this curb
+  q.prim = finer(doc, q, w, (...t) => nearCurb(t) && t.some(p => { const c = beside(...p, 0.4); return c?.strip && c.out > FRONT && c.out < 0.6; }));
+  const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length;
   const out = P.map(p => { const c = beside(...p, 0.9); return c?.strip ? c.out : null; });
-  if (!out.some(o => o > OVER)) return low;
+  if (!out.some(o => o > FRONT)) return low;
   const added = [], twin = new Map(), tris = [];
   const make = (key, weights) => { let i = twin.get(key); if (i === undefined) { i = size + added.length; added.push(weights); twin.set(key, i); if (key[0] === 'f') low.add(i); } return i; };
   for (let t = 0; t < ix.length; t += 3) {
     const T = [ix[t], ix[t + 1], ix[t + 2]], o = T.map(i => out[i]);
-    if (o.includes(null) || Math.max(...o) <= 0.01) { tris.push(...T); continue; }
+    if (o.includes(null) || Math.max(...o) <= FRONT) { tris.push(...T); continue; }
     for (const side of ['f', 'b']) {
       const inside = v => side === 'f' ? v >= MID : v < MID, ring = [];
       T.forEach((i, k) => {
