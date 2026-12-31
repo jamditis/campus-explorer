@@ -82,7 +82,7 @@ export function createAvatar(app, group) {
    */
   function step(dt, { at, yaw, grounded }) {
     const jump = !(dt > 0) || !had; had = true;
-    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at);
+    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at).add(aside);
     if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
     if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) {
@@ -102,7 +102,7 @@ export function createAvatar(app, group) {
     air += ((flown > 0.06 ? 1 : 0) - air) * ease(grounded ? 16 : 11, dt); if (air < REST) air = 0;
     landing = Math.min(1, landing + dt / (pace > 1 ? 0.45 : 0.85));
     gaze += (gazeOf(yaw) - gaze) * ease(6, dt);
-    if (body) { if (jump || at.distanceTo(looked) > 0.08 || (speed === 0 && !at.equals(looked))) beside(looked.copy(at)); group.position.add(aside.lerp(_room, jump ? 1 : ease(9, dt))); if (aside.distanceTo(_room) < REST) aside.copy(_room); pose(dt, grounded, speed, yaw); app.look.invalidateShadows(); }
+    if (body) { if (jump || at.distanceTo(looked) > 0.08 || (speed === 0 && !at.equals(looked))) beside(looked.copy(at)); aside.lerp(_room, jump ? 1 : ease(9, dt)); if (aside.distanceTo(_room) < REST) aside.copy(_room); group.position.copy(at).add(aside); pose(dt, grounded, speed, yaw); app.look.invalidateShadows(); }
     still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || (feet.settled && aside.equals(_room))) && !body?.own?.busy;
     if (!still) app.invalidate(); else body?.own?.rest();
     return !still;
