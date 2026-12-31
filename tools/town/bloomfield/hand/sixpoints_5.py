@@ -32,13 +32,13 @@ CHURCH, HALL, SHOP = "1238387530", "1238387535", "1238387532"
 # shop's outline in the house's frame, its top
 SHOPS = {
     SHOP: (None, (0.4, 9.0, 23.4, 30.0), 4.7),
-    "1238387533": ([[0, 8.5, 0, 12.5, "ridge_x", 6.4, 0.75]], (0.3, 8.0, 12.2, 17.2), 4.6),
-    "1238387534": ([[0.3, 9.2, 3.0, 15.7, "ridge_x", 6.2, 0.8],
-                    [0.3, 3.7, 9.4, 15.8, "ridge_y", 6.2, 1.35],
-                    [5.8, 9.2, 9.4, 15.8, "ridge_y", 6.2, 1.35],
+    "1238387533": ([[0, 8.5, 0, 12.5, "ridge_x", 7.2, 0.75]], (0.3, 8.0, 12.2, 17.2), 4.6),
+    "1238387534": ([[0.3, 9.2, 3.0, 15.7, "ridge_x", 7.2, 0.8],
+                    [0.3, 5.7, 9.4, 15.8, "ridge_y", 7.2, 1.2],
                     [3.8, 9.2, 0.3, 3.0, "flat", 4.0, 0]], (0.6, 9.2, 15.4, 19.0), 4.7),
 }  # fmt: skip
-IDS = (CHURCH, HALL, *SHOPS, "786603394", "786603395", "786603404", "786603405")
+BOOTH = "s57_-340"
+IDS = (CHURCH, HALL, BOOTH, *SHOPS, "786603394", "786603395", "786603404", "786603405")
 FILE = Path(__file__).parent.parent / "looks" / "0_-3.json"
 
 # the flat bodies: building -> [(outline, top over its ground, what differs from its look)]
@@ -93,6 +93,7 @@ def footprint():
         ),
         *(Polygon(shop_ring(rows[k])).buffer(-0.1) for k in SHOPS),
         town.footprint(rows[HALL] | {"parts": table[HALL]["parts"]}),
+        Polygon(rows[BOOTH]["body"][0][0]).buffer(-0.1),
     ]
     for k, bodies in FLATS.items():
         made.append(
@@ -138,8 +139,12 @@ def hall(m, p, b, known, road, detail):
     tall grey panel high at the rear of its side. UNVERIFIED: the sizes."""
     h = home(m, p, b, known["parts"], known, road, detail)
     grey, white = looks.paint("#8f918e"), ("stucco", "wall_stucco_eceeee", "#eceeee")
-    mats = h.mats | {"board": grey, "trim": white, "cap": white,
-                     "fascia": looks.paint("#2e3032", "metal")}
+    mats = h.mats | {
+        "board": grey,
+        "trim": white,
+        "cap": white,
+        "fascia": looks.paint("#2e3032", "metal"),
+    }
     w = Wall(m, h.xy(32, 12.5), h.xy(18, 12.5), mats)
     with m.inferred():
         w.flat(12.0, 13.2, h.low + 6.8, h.low + 9.2, "trim", 0.03)
@@ -166,6 +171,9 @@ def hall(m, p, b, known, road, detail):
         for r, z0, z1, mat in ((0.3, -0.3, 0.55, "fascia"), (0.4, 0.55, 0.7, "fascia")):
             m.prism([(x + r * math.cos(math.tau * k / 10), y + r * math.sin(math.tau * k / 10))
                      for k in range(10)], eave + z0, eave + z1, mats[mat], bottom=True)  # fmt: skip
+        c, u = h.xy(x0 + 0.8, y0 - 0.42), (f.u[0], f.u[1])  # the chimney outside its left wall
+        m.box(c, u, (0.42, 0.42), h.low - 0.3, eave + 2.9, white)
+        m.box(c, u, (0.26, 0.26), eave + 2.9, eave + 3.4, looks.paint("#a5553c"))
         boards(f, h.low)
         porch(m, p, h)
 
@@ -310,6 +318,50 @@ def corner_shop(m, p, low):
         m.prism(ring(q[:2], r, 12), z - 0.2, foot - 0.37, mats["post"])
 
 
+def deck(m, w, z):
+    """The black rail with four pale posts along the edge of a flat shop's roof."""
+    black, pale = looks.paint("#26282a", "metal"), looks.paint("#d5d2c8")
+    u = ((w.at(1, 0)[0] - w.at(0, 0)[0]), (w.at(1, 0)[1] - w.at(0, 0)[1]))
+    mid = w.at(w.len / 2, 0, -0.45)[:2]
+    with m.inferred():
+        for up in (0.25, 0.55, 0.85):
+            m.box(mid, u, (w.len / 2 - 0.3, 0.02), z + up, z + up + 0.05, black, True)
+        for k in range(4):
+            at = w.at(0.3 + (w.len - 0.6) * k / 3, 0, -0.45)[:2]
+            m.box(at, u, (0.06, 0.06), z - 0.5, z + 1.0, pale)
+
+
+def booth(m, p, b):
+    """The small drive-up booth behind the bank: a flat dark roof that reaches far over pale block
+    posts, a low house under it, open to the lane on one side. UNVERIFIED: which side is open, the
+    sizes under the roof."""
+    ring_, top = b["body"][0]
+    ring_ = [tuple(q[:2]) for q in ring_[:4]]
+    pale, dark = looks.material("block", "#b9b4a8"), looks.paint("#474b53")
+    glass, edge = looks.paint("#3a4046", "metal"), looks.paint("#5a5e64", "metal")
+    x, y = (sum(q[k] for q in ring_) / 4 for k in (0, 1))
+    d = math.dist(ring_[0], ring_[1])
+    u = ((ring_[1][0] - ring_[0][0]) / d, (ring_[1][1] - ring_[0][1]) / d)
+    v, half = (-u[1], u[0]), d / 2
+    spot = lambda s, t: (x + u[0] * s + v[0] * t, y + u[1] * s + v[1] * t)  # noqa: E731
+    low = min(p.z(*q) for q in ring_)
+    with m.inferred():
+        m.box((x, y), u, (half - 0.02, half - 0.02), low - 0.4, max(p.z(*q) for q in ring_) + 0.05,
+              looks.material("concrete", "#aaa69c"))  # fmt: skip
+        m.box((x, y), u, (half, half), top - 0.5, top, edge, True)
+        m.box((x, y), u, (half - 0.15, half - 0.15), top - 0.02, top + 0.03, dark)
+        for s in (-1, 0, 1):
+            for t in (-1, 0, 1):
+                if (s, t) != (0, 0) and (s, t) != (1, 0):  # the lane's side has no middle post
+                    m.box(spot(s * (half - 0.6), t * (half - 0.6)), u, (0.2, 0.2), low - 0.3,
+                          top - 0.48, pale)  # fmt: skip
+        m.box(spot(-1.0, 0), u, (1.2, 1.7), low - 0.3, top - 0.49, pale)
+        a, e = spot(0.2, -1.7), spot(0.2, 1.7)
+        w = Wall(m, a, e, {"glass": glass, "edge": edge})
+        w.slab(0.5, 2.9, low + 1.0, low + 2.3, 0.05, "edge")
+        w.flat(0.6, 2.8, low + 1.1, low + 2.2, "glass", 0.06)
+
+
 def extras(m, p, key, low):
     """What pictures from the road show beside the looks: the signs of 786603394 and 786603395, the
     round tile on 786603404, the small hipped roof behind 786603394."""
@@ -373,6 +425,9 @@ def build(m, p):
         if key == CHURCH:
             firstbaptist.build(m, p)
             continue
+        if key == BOOTH:
+            booth(m, p, b)
+            continue
         whole = Polygon(b["body"][0][0]).buffer(0)
         near = [
             (s, t) for s, t, k in solid if k != key and k not in FLATS and s.distance(whole) < 2
@@ -393,11 +448,8 @@ def build(m, p):
             home(m, p, b, parts, house, road, detail)
             ring = shop_ring(b)
             flat(m, p, b, ring, SHOPS[key][2], known, [], road, detail)
-            if key == SHOP:  # the small black awning over its red doors
-                (ax, ay), (bx, by) = ring[2], ring[3]
-                w = Wall(m, *((ax + (bx - ax) * k, ay + (by - ay) * k) for k in (0.7, 0.96)), {})
-                fronts.shade(w, {"color": "#1f2021", "deep": 0.9, "high": 0.55}, 0,
-                             b["low"] + 3.1, 0)  # fmt: skip
+            if key == "1238387533":
+                deck(m, Wall(m, ring[2], ring[3], {}), b["low"] + SHOPS[key][2])
             continue
         bodies = [(r or b["body"][0][0], t, q) for r, t, q in FLATS[key]]
         bodies = [(r[:-1] if r[0] == r[-1] else r, t, q) for r, t, q in bodies]
