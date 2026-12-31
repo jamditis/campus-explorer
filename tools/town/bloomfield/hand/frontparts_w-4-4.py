@@ -424,22 +424,21 @@ def outhouse(m, p, c, size, high, rise, mats, split):
 
 
 def outhouses(m, p):
-    """Two that the plan has not: a white shed with a picket fence at the end of the drive between
-    83 and 79 Clinton Street, and a white double garage behind 80 and 84. Seen in the street;
-    UNVERIFIED: their sizes and where they stand, give or take 4 m."""
+    """Two that the plan has not: a white shed at the end of the drive beside s-548_-527, left of
+    the house and behind it, with a short picket fence between them, and a white double garage
+    behind s-585_-502. Seen in the street. UNVERIFIED: their sizes, and where the garage stands,
+    give or take 4 m."""
     white = looks.paint("#f1f0ea")
     mats = {"wall": looks.material("siding", "#efeee9"), "trim": white, "door": white,
             "roof": looks.paint("#43474a", "plaster"), "line": GREY}  # fmt: skip
-    outhouse(m, p, (-536.2, -524.2), (-1, 2.0, 2.2), 1.85, 0.5, mats, 1)
+    outhouse(m, p, (-536.2, -521.4), (-1, 2.0, 2.2), 1.85, 0.5, mats, 1)
     outhouse(m, p, (-588.0, -516.6), (1, 5.6, 5.8), 2.4, 0.9, mats, 4)
-    for k in range(20):  # the pickets, a gap before the doors
-        y = -527.0 + 0.16 * k + (1.4 if k > 9 else 0.0)
-        q = (-538.0, y)
+    for k in range(16):  # the pickets
+        q = (-538.0, -525.0 + 0.16 * k)
         m.box(q, (0, 1), (0.04, 0.012), p.z(*q) + 0.05, p.z(*q) + 0.95, white)
-    for y in (-526.28, -523.28):
-        for up in (0.3, 0.7):
-            q = (-537.97, y)
-            m.box(q, (0, 1), (0.8, 0.02), p.z(*q) + up, p.z(*q) + up + 0.07, white, bottom=True)
+    for up in (0.3, 0.7):
+        q = (-538.03, -523.8)
+        m.box(q, (0, 1), (1.25, 0.02), p.z(*q) + up, p.z(*q) + up + 0.07, white, True)
 
 
 def peaked(h):
