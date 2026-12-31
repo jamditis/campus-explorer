@@ -131,6 +131,10 @@ The first prints the buildings with their sides and builds the square (5 s), the
 beside it. Work on a square goes into its own look file and modules only. The models are built from all of them in one step (below),
 so two squares never change the same file.
 
+- Before you add a detail to a look, look for a module that holds the same building.
+- Read all three pictures of a building at full size before you call it finished.
+- After each kit change, run `test_town_center_hand` and `test_town_frontwalks`: the quick tests do not find a module that a kit change breaks.
+
 ## Sweeps
 
 These two tools find faults that a look at one building misses (issue #782). Each prints a count and a list. They read the packed files:
