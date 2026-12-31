@@ -6811,18 +6811,7 @@
   ],
   "chimneys": [],
   "windows": {
-   "front": {
-    "1": [
-     [
-      0.5,
-      "garage",
-      {
-       "w": 2.4
-      }
-     ]
-    ],
-    "attic": []
-   },
+   "front": [],
    "left": [],
    "right": [],
    "back": []
@@ -6844,7 +6833,18 @@
   "roof": "#d8d3c6",
   "garage": "#e4e2dc",
   "windows": {
-   "front": [],
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.4,
+       "h": 2.0
+      }
+     ]
+    ]
+   },
    "left": [],
    "right": [],
    "back": []
@@ -6858,8 +6858,9 @@
   "base_high": 0.03,
   "unverified": [
    "front",
+   "trim",
    "wall",
-   "trim"
+   "windows"
   ],
   "src": [
    "seen from above in Google Earth, by eye, December 2026",
