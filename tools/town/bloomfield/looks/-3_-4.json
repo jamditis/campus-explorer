@@ -198,7 +198,8 @@
    "seen in the street, view of 2020",
    "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "edge": ""
  },
  "s-368_-557": {
   "wall": [
@@ -633,8 +634,8 @@
    },
    {
     "kind": "ball",
-    "at": 0.6,
-    "to": 0.92,
+    "at": 0.67,
+    "to": 0.9,
     "n": 3,
     "out": 0.9,
     "high": 0.8
@@ -2039,7 +2040,7 @@
   "front": "w",
   "wall": [
    "siding",
-   "#cfd3cd"
+   "#d9c490"
   ],
   "trim": "#efece4",
   "door": "#4b3428",
@@ -2100,15 +2101,11 @@
   ],
   "porches": [
    {
-    "kind": "open",
+    "kind": "enclosed",
     "at": 0.4,
     "wide": 7.4,
     "deep": 2.5,
-    "roof": "shed",
-    "posts": "square",
-    "rail": true,
-    "wrap": "right",
-    "along": 6
+    "roof": "shed"
    }
   ],
   "windows": {
@@ -2173,17 +2170,25 @@
    }
   },
   "unverified": [
-   "wall",
    "trim",
    "door",
    "windows",
-   "porches"
+   "plants"
   ],
   "src": [
+   "seen in the street, view of 2020",
    "aerial 2020 (roof, walk, chimney)"
   ],
-  "guesses": [
-   "the porch round the south-west corner: the scan has a low roof there"
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.42,
+    "to": 0.85,
+    "n": 3,
+    "out": 0.7,
+    "high": 0.7
+   }
   ]
  }
 }
