@@ -175,6 +175,7 @@ def door(w, a, b, c, d, kind, more, depth, detail):
         leaves(w, a, b, c, d, 2, o, mat, 0.12, 0.2)
     elif "garage" in kind:
         w.flat(a, b, c, d, "garage", o)
+        w.m.gates.append((w.at((a + b) / 2, c), w.n, b - a))
         for k in range(1, 4):  # the joints of its panels, dark: they show from across the street
             z = c + (d - c) * k / 4
             w.flat(a, b, z - 0.012, z + 0.012, "iron", o + 0.01)

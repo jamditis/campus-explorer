@@ -94,7 +94,7 @@
       "joints": {"z": 137.77, "s": 2.51},
       "floor": {"u": [0.72, 1.66], "z": [137.0, 137.545]},
       "doors": {
-        "building": "ccom_main", "plan": "ccom", "z0": 137.565, "z1": 140.05, "glass_back": 0.05, "frame": "#762c28",
+        "building": "ccom_main", "plan": "ccom", "z0": 137.565, "z1": 140.05, "glass_back": 0.05, "frame": "#693531",
         "leaf": {"stile": 0.17, "top": 0.17, "foot": 0.33, "thick": 0.05, "bar": 1.0, "pull": [0.85, 1.13]},
         "leaves": [
           {"name": "DOOR_ccom_main_B1", "pair": "B", "hinge": "at", "at": [-17.7947, 15.2643], "to": [-18.0101, 14.3627]},

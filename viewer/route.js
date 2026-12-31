@@ -2,11 +2,11 @@
 // entrance (viewer/paths.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
 // indoor-math.js). Starts from the walker: the GPS position when follow me is on, else wherever they stand in
 // the model. viewer/nav.js draws the route and guides.
-import { searchPlaces, suggestPlaces } from './places.js';
+import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
 import { parsePaths, route as findRoute, walkMinutes } from './route-math.js';
 import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
-import { searchPool, volumeAt, floorAt, roomHere } from './rooms-math.js';
+import { volumeAt, floorAt, roomHere } from './rooms-math.js';
 
 /**
  * Builds the destination picker. Returns { go(place), clear(), pick(), get current }. Emits `route` with { route, place,
@@ -20,7 +20,7 @@ export function createRoute(app) {
   open.innerHTML = '<svg class="follow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 21V4h10l-1.5 3.5L15 11H7v10z"/></svg><span class="follow-main">Go to a place</span>';
   open.setAttribute('aria-label', 'Go to a place');
   const pick = document.createElement('div'); pick.className = 'route-pick'; pick.hidden = true;
-  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Building, place or room" autocomplete="off" spellcheck="false" aria-label="Where to">
+  pick.innerHTML = `<div class="route-row"><input type="search" class="route-search" placeholder="Address, building or room" autocomplete="off" spellcheck="false" aria-label="Where to">
     <button type="button" class="route-close" aria-label="Close">×</button></div>
     <label class="route-free"><input type="checkbox" class="route-stepfree"> Step-free</label>
     <ul class="route-results" role="listbox" aria-label="Places"></ul>`;
@@ -44,7 +44,7 @@ export function createRoute(app) {
 
   function showPick(on) {
     pick.hidden = !on; open.setAttribute('aria-expanded', on);
-    if (on) { loadGraph(); input.value = ''; offer(); if (document.pointerLockElement) document.exitPointerLock(); input.focus(); }
+    if (on) { loadGraph(); app.finder.load().then(() => { if (!pick.hidden && input.value) offer(); }); input.value = ''; offer(); if (document.pointerLockElement) document.exitPointerLock(); input.focus(); }
   }
   open.onclick = () => showPick(pick.hidden);
   pick.querySelector('.route-close').onclick = () => showPick(false);
@@ -52,10 +52,10 @@ export function createRoute(app) {
   const last = [];
   function offer() {
     const from = player.guide ?? player.position;
-    const places = input.value.trim()
-      ? searchPlaces(searchPool(app.places ?? [], app.roomPlaces ?? [], input.value), input.value, 6).map(h => h.place)
-      : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
-    list.replaceChildren(...places.map(place => {
+    const asked = input.value.trim(), found = asked ? app.finder.find(asked, { limit: 6, only: null }) : { results: [], note: '' };
+    const places = asked ? found.results.map(h => h.place) : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
+    const note = text(found.note, 'route-none'); note.setAttribute('role', 'status');
+    list.replaceChildren(...(found.note ? [note] : []), ...places.map(place => {
       const li = document.createElement('li'); li.setAttribute('role', 'option');
       const b = document.createElement('button'); b.type = 'button';
       const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
@@ -65,10 +65,10 @@ export function createRoute(app) {
     }));
   }
   input.oninput = offer;
-  // the arrows step through the list and back to the box; Enter in the box takes the first
+  // the arrows step through the list and back to the box; Enter in the box takes the first (not one of the near names: they are guesses)
   pick.onkeydown = e => {
     if (e.key === 'Escape') { showPick(false); open.focus(); return; }
-    if (e.key === 'Enter' && e.target === input) { list.querySelector('button')?.click(); e.preventDefault(); return; }
+    if (e.key === 'Enter' && e.target === input) { if (!list.querySelector('.route-none')) list.querySelector('button')?.click(); e.preventDefault(); return; }
     if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
     e.stopPropagation(); // the arrows walk too (viewer/input.js), also with a button in focus
     const all = [input, ...list.querySelectorAll('button')], i = all.indexOf(document.activeElement);

@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parsePaths, snap, route, goalsFor, walkMinutes, STEPS, STEEP, STREET } from '../viewer/route-math.js';
+import { parsePaths, snap, route, approach, goalsFor, walkMinutes, STEPS, STEEP, STREET } from '../viewer/route-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -179,4 +179,11 @@ test('the published graph takes a step-free walker over the bridge to the other 
   g.entrances.set('way/bridge-end', [{ node, mapped: false }]);
   const r = route(g, { x: -209, z: -452 }, { osm: 'way/bridge-end', name: 'End', x: -295.5, z: -484.2, r: 5 }, { stepFree: true });
   assert.ok(r && r.length < 110, `straight over the bridge, not round: ${r?.length}`);
+});
+
+test('a walk begins on the way to the door, eight metres before it, and looks at it', () => {
+  // the building's middle at (0, 0), its door at (0, 10), one path along the wall and one away from it
+  const g = parsePaths({ nodes: [0, 10, 20, 10, 0, 40, 0, -30], edges: [[0, 1, 0, 0], [0, 2, 0, 0]], entrances: [{ osm: 'b', node: 0, mapped: true }, { osm: 'b', node: 3, mapped: false }] });
+  const place = { osm: 'b', x: 0, z: 0, r: 10 }; assert.deepEqual(approach(g, goalsFor(g, place), place, { x: 0, z: 100 }), { x: 0, z: 18, face: { x: 0, z: 10 } });
+  assert.equal(approach(g, [], place, { x: 0, z: 0 }), null);
 });

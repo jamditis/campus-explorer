@@ -223,6 +223,9 @@ jobs:
         run: tools/web-export/site.sh _site
       - name: A phone loads every tile it stands on, and none from far away
         run: node tools/ci/phone_tiles.mjs
+      - name: Curbs, walks, covers and roads agree in height
+        # 10 seconds; a new plan or another order of the ground steps can bring back curbs that stand over the walk like walls
+        run: node tools/web-export/curb_check.mjs _site/models/main --limits
       - name: Pack the site for the browser parts
         run: tar -cf site.tar _site
       - uses: actions/upload-artifact@v7
