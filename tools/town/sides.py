@@ -5,13 +5,15 @@ A side is 'front', 'right', 'back' or 'left', as one sees the building from the 
 openings on a floor is a number (so many sashes, evenly), a text ('3 pair') or a list of
 [at, kind, {more}]: `at` is the share of the whole side from its left end, seen from outside.
 `more`: w, h, sill (metres), panes (columns and rows of the upper sash, then of the lower one),
-head (none, stone, brick, hood, pediment), color (of a door), shutters, surround (the colour of the
-pilasters round a door; with the head pediment a gable over them).
+head (none, stone, brick, hood, pediment), color (of a door), shutters (false, true or
+a colour), surround (the colour of the pilasters round a door; with the head pediment a gable over
+them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
 the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
 `grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf).
 A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
+`box` (true or a colour) puts a box of plants under a window.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
@@ -417,11 +419,38 @@ def casing(w, a, b, c, d, arch, kind, more, look, masonry, detail):
         put, at, m = w.m.poly, w.at, (a + b) / 2
         put([at(a - 0.18, d + 0.2, 0.08), at(b + 0.18, d + 0.2, 0.08), at(m, d + 0.45, 0.08)],
             w.mats[edge(w)])  # fmt: skip
-    if "shutter" in w.mats and not foot and more.get("shutters", look.get("shut", True)):
-        leaf = min(0.45, (b - a) / 2)
-        for s0, s1 in ((a - 0.11 - leaf, a - 0.11), (b + 0.11, b + 0.11 + leaf)):
-            if s0 > 0.03 and s1 < w.len - 0.03:
-                w.slab(s0, s1, c - 0.05, d + 0.05, 0.05, "shutter")
+    if not foot:
+        told = more.get("shutters", "shutter" in w.mats and look.get("shut", True))
+        shutters(w, a, b, c, d, told)
+    if more.get("box") and not foot:
+        flower_box(w, a, b, c, more["box"])
+
+
+def shutters(w, a, b, c, d, told):
+    """The shutters of a window, `told` true or a colour of their own."""
+    if isinstance(told, str):
+        leaf = ("wood", "trim_" + told[1:], told)
+        w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], {"shutter": leaf})
+    if not told or "shutter" not in w.mats:
+        return
+    leaf = min(0.45, (b - a) / 2)
+    for s0, s1 in ((a - 0.11 - leaf, a - 0.11), (b + 0.11, b + 0.11 + leaf)):
+        if s0 > 0.03 and s1 < w.len - 0.03:
+            w.slab(s0, s1, c - 0.05, d + 0.05, 0.05, "shutter")
+
+
+def flower_box(w, a, b, c, colour):
+    """A box of plants under a window, in a colour of its own or in that of the frame."""
+    mat = w.mats[edge(w)] if colour is True else ("wood", "trim_" + colour[1:], colour)
+    leaves, bloom = ("grass", "box_leaves", "#46603a"), ("grass", "box_bloom", "#b5485a")
+    v = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
+             {"box": mat, "leaves": leaves, "bloom": bloom})  # fmt: skip
+    n = max(2, round((b - a) / 0.35))
+    v.slab(a, b, c - 0.34, c - 0.14, 0.24, "box")
+    for k in range(n):
+        s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        kind = "bloom" if k % 3 == 1 else "leaves"
+        v.slab(s0, s1, c - 0.14, c - (0.02 if k % 2 else -0.04), 0.27, kind, under=False)
 
 
 def surround(w, a, b, c, d, colour, head):
@@ -545,13 +574,15 @@ def glass(w, a, b, c, d, arch, out):
 
 
 def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True, more=None):
-    """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail."""
+    """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail.
+    It has shutters only where its own `more` says so."""
     a, b, c, d = s - wide / 2, s + wide / 2, z0, z0 + tall
     if kind in LAID:
         lay(w, a, b, c, d, kind, {})
         return
     arch = kind == "arch"
     top = d - wide / 2 if arch else d
+    shutters(w, a, b, c, top + 0.1 if arch else d, (more or {}).get("shutters"))
     glass(w, a, b, c, d, arch, 0.025)
     k = 0.1
     for r in ((a - k, a, c - k, top), (b, b + k, c - k, top), (a, b, c - k, c)):
