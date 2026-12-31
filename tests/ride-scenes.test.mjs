@@ -27,7 +27,7 @@ test('each stop has a train that leaves on the track that its scene names', () =
       const run = sceneRun(plan, s); assert.deepEqual([run.route, run.dir], [s.route, 'east'], name); assert.ok(run.stops.some(p => p.name === name), name);
       for (let t = 0; t <= s.seconds; t += 0.5) look(s, t); // alone from the first picture to the last
     }
-    const long = shots.reduce((n, s) => n + s.seconds, 0); assert.ok(long <= 15, `${name} lasts ${long} s`);
+    const long = shots.reduce((n, s) => n + s.seconds, 0); assert.ok(long <= 20, `${name} lasts ${long} s`); assert.ok(shots[0].seconds <= 7, `${name}: a place that is ready waits ${shots[0].seconds} s`);
   });
 });
 
