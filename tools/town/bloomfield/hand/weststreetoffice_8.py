@@ -6,10 +6,9 @@ aerial, moved to the wall that the 2023 scan has, the height from the scan. Wall
 windows, the canopy and the two chimney stubs are from words of December 2026, seen from the air.
 UNVERIFIED: the sizes of these, the lower windows and the steps.
 
-The far plan (far.json) holds the offices a second time, as a plain gabled house over this one. As
-long as it does, that house stands alone and the offices stay out; without it they are drawn."""
+The far plan (far.json) holds the offices a second time: outskirts.py leaves that house out, since
+this covers it."""
 
-import json
 from pathlib import Path
 
 import build as kit
@@ -23,16 +22,8 @@ HIGH = 6.7
 STONE = "#b5b1a6"
 
 
-def doubled():
-    """Does the far plan still have a house where the offices stand?"""
-    path = Path(__file__).parents[1] / "far.json"
-    rows = json.loads(path.read_text())["buildings"] if path.exists() else []
-    ours = Polygon(RING)
-    return any(Polygon(r).buffer(0).intersection(ours).area > 20 for r, _ in rows)
-
-
 def footprint():
-    return Polygon() if doubled() else Polygon(RING)
+    return Polygon(RING)
 
 
 def steps(m, door, u, half, floor):
@@ -46,9 +37,8 @@ def steps(m, door, u, half, floor):
 
 def build(m, p):
     table, road = looks.table(Path(__file__).parents[1]), p.shape("road")
-    skip = {OFFICE} if doubled() else set()
     for b in p.d["buildings"]:
-        if b["id"] not in IDS - skip:
+        if b["id"] not in IDS:
             continue
         known = table[b["id"]]
         row = {k: v for k, v in b.items() if k not in ("parts", "says", "usual", "chimneys")}
