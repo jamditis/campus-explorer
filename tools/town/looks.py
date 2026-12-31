@@ -70,7 +70,7 @@ def paint(colour, cat=None):
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
-chimneys cornices court door door_band dormer dormers down drive eaves edge entrance
+chimneys cornices court decks door door_band dormer dormers down drive eaves edge entrance
 entrances escapes fences flat floor floors flues form frame front front_part garage
 gutters heads house house_beside kind lanterns levels material name panes parapet
 parapets parts pent_ring pents pier pilasters plant plants porches pots quoins rail
@@ -144,7 +144,7 @@ def recolored(mats, colors):
     for k, c in colors.items():
         if k in ("wall", "base", "pier", "steps"):
             out[k] = material(*c)
-        elif k in mats or k == "casing":
+        elif k in mats or k in ("casing", "rail", "step_rail"):
             cat, name, _ = mats.get(k, mats["trim"])
             out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
         if k == "door" and "panel" in mats:

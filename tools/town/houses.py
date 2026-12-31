@@ -420,6 +420,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))

@@ -150,6 +150,25 @@ class Yards(unittest.TestCase):
         self.assertGreater(min(z for *_, z in slats), 10.0)
         self.assertLess(max(z for *_, z in slats), 10.9)
 
+    def test_a_deck_stands_before_its_wall_with_a_way_down(self):
+        q = {"at": 0.5, "wide": 4.0, "deep": 2.5, "colors": {"floor": "#112233", "rail": "#332211"}}
+        look = CLEAR | {"base_high": 0.9}
+        m, _ = house(look | {"decks": [q]})
+        floor = [p for p in near(m, "concrete", "#112233") if p[2] > 10.75]
+        self.assertAlmostEqual(min(y for _, y, _ in floor), 0.35 - 2.5, 2)
+        self.assertAlmostEqual(max(x for x, _, _ in floor) - min(x for x, _, _ in floor), 4.0, 2)
+        posts = near(m, "concrete", "#332211")
+        self.assertGreater(max(z for *_, z in posts), 11.7)
+        gate = [p for p in posts if p[1] < -1.95 and abs(p[0] - 4.0) < 0.55]
+        self.assertFalse(gate)
+        bare, _ = house(look | {"decks": [q | {"rail": False}]})
+        self.assertLess(max(z for *_, z in near(bare, "concrete", "#332211")), 10.9)
+
+    def test_a_rail_has_crosses(self):
+        flat = lambda rail: len(near(house(CLEAR | {"porches": [self.PORCH | {  # noqa: E731
+            "rail": rail, "colors": {"rail": "#112233"}}]})[0], "concrete", "#112233"))  # fmt: skip
+        self.assertTrue(0 < flat("crossed") < flat(True))
+
     def test_a_rail_stands_on_a_flat_porch_roof_only(self):
         for roof, there in (("flat", True), ("shed", False)):
             q = self.PORCH | {"roof": roof, "height": 3.0, "balcony": "#112233"}
