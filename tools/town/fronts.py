@@ -89,6 +89,11 @@ class Block:
                  and w[4] - w[3] > 0.4]  # fmt: skip
         return bool(there) and max(there, key=lambda w: w[5]) is wall
 
+    def aside(self, wall):
+        """Whether `wall` is a short one far behind the outermost of its side, as a court has."""
+        out = max((w[5] for w in self.walls if w[2] == wall[2] and w[4] - w[3] > 0.4), default=0)
+        return wall[4] - wall[3] < 2.5 and out - wall[5] > 3
+
     def row(self, wall, floor, s0):
         """The openings of a floor on a piece of a wall, `s0` from its beginning, or None."""
         name, lo, hi = wall[2], *self.extent.get(wall[2], (0, 0))
@@ -242,6 +247,9 @@ class Block:
                        for k in ("bands", "pilasters", "bays", "cornices", "parapets",
                                  "escapes", "balconies")
                        if k in look}  # fmt: skip
+        if self.aside(wall):  # it has the plain edge of the roof, not the front's ornament
+            plain = [q for q in look.get("cornices", []) if q["kind"] == "cap"]
+            look = look | {"pilasters": [], "bands": [], "parapets": [], "cornices": plain}
         told = look.get("unverified")
         up = start > low + 1.0  # a body on a roof has no fire escape of the house under it
         look = look | {"escapes": [], "balconies": []} if up else look
@@ -385,7 +393,8 @@ def flutes(w, s, half, z0, z1, q):
 
 def pediment(w, q, s, top):
     """A curved pediment, broken in its middle, round `s` of the wall: `wide`, `high`, `deep`,
-    `gap` (the open share of it) and a moulding under it. `top`: where its curve would close."""
+    `gap` (the open share of it), a round medallion `disc` metres wide in the gap and a moulding
+    under it. `top`: where its curve would close."""
     half, high, deep = q.get("wide", 3.0) / 2, q.get("high", 0.6), q.get("deep", 0.25)
     mats = w.mats | {"c": paint(q["color"], q.get("mat")) if "color" in q else w.mats["trim"]}
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], mats)
@@ -405,6 +414,11 @@ def pediment(w, q, s, top):
         for t, turn in ((ts[0], 1), (ts[-1], -1)):
             a, y = s + t, curve(t)
             put(*[at(a, y), at(a, y, deep), at(a, y + thick, deep), at(a, y + thick)][::turn])
+    if q.get("disc"):
+        r, z = q["disc"] / 2, foot + rise / 2 + thick / 2
+        ring = [(math.cos(math.tau * k / 14), math.sin(math.tau * k / 14)) for k in range(14)]
+        for big, out in ((r, deep * 0.6), (r * 0.72, deep * 0.6 + 0.04)):
+            put(*[at(s + big * x, z + big * y, out) for x, y in ring])
 
 
 def cut(line, end):
