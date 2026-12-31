@@ -15,7 +15,7 @@ from looks import ink, material, paint, recolored, swaps
 
 KEYS = {"windows", "shops", "walls", "cornices", "parapets", "bands", "levels", "bays", "pilasters",
         "split", "pents", "escapes", "balconies", "quoins", "blades", "awnings", "shutters",
-        "entrances"}  # fmt: skip
+        "entrances", "stacks", "flues"}  # fmt: skip
 
 
 class Spots:

@@ -9,10 +9,11 @@ import math
 
 import fronts
 import letters
+import roofparts
 from facade import Wall
 from looks import material, paint
 
-ON_WALLS = ("escapes", "balconies", "quoins", "blades", "awnings")
+ON_WALLS = ("escapes", "balconies", "quoins", "blades", "awnings", "stacks", "flues")
 
 
 def draw(look, here, on, low, levels, top, unsure, detail):
@@ -140,7 +141,8 @@ def blade(q, name, on, low, levels, top, detail):
 
 def awning(q, name, on, low, levels, top, detail):
     """One awning `from` ... `to` of a side, over several shops: as a shop's own (fronts.shade), its
-    upper edge at `z` metres over the ground."""
+    upper edge at `z` metres over the ground, `out` metres before the wall (on the front of a
+    closed porch)."""
     a, b = q.get("from", 0), q.get("to", 1)
     spot = on(name, (a + b) / 2, 1)
     if not spot:
@@ -148,12 +150,12 @@ def awning(q, name, on, low, levels, top, detail):
     w, s = spot
     half = (b - a) * on.long(name) / 2
     a, b = max(s - half, 0.0), min(s + half, w.len)
-    f = Wall(w.m, w.at(a, 0)[:2], w.at(b, 0)[:2], w.mats)
+    f = Wall(w.m, *(w.at(t, 0, q.get("out", 0.0))[:2] for t in (a, b)), w.mats)
     fronts.shade(f, {k: v for k, v in q.items() if k not in ("from", "to")}, low, low + 3.1, 0.0)
 
 
 ONE = {"escapes": escape, "balconies": balcony, "quoins": quoins, "blades": blade,
-       "awnings": awning}  # fmt: skip
+       "awnings": awning, "stacks": roofparts.stack, "flues": roofparts.flue}  # fmt: skip
 
 
 def solar(house, q):
