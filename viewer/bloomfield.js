@@ -8,7 +8,7 @@ import { FINE, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround } 
 import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { createRideFilm } from './ride-film.js';
-import { ALONG, HOME } from './ride-scenes.js';
+import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { planTown } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
@@ -52,7 +52,7 @@ export function createBloomfield(app, { away }) {
     } catch (e) { console.warn(e); if (my === trip) fine.set(s.file, { wait: performance.now() + 15000 }); } finally { asked--; }
   }
 
-  app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains.visit(line); }); // they came after the visitor
+  app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains?.visit(line); }); // they came after the visitor
 
   const bytes = (url, how) => fetchBytes(url, how).catch(() => fetchBytes(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
@@ -65,21 +65,20 @@ export function createBloomfield(app, { away }) {
 
   /**
    * Everything that the visitor sees on arrival, loaded while the campus is still shown: `ready` settles when it can be entered, `roots` holds the dressed
-   * squares, `part()` says how much is here, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
+   * squares, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
   function prepare({ arrive, begin }) {
-    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [], part: () => (all ? Math.min(1, got / all) : 0) };
-    let got = 0, all = 0, last = Promise.resolve();
+    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] };
+    let last = Promise.resolve();
     const alone = job => (last = last.then(async () => { await pause(); stop.signal.throwIfAborted(); return job(); }));
     load.ready = (async () => {
       const data = know(how); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       load.spawn = arrive ? meta.platform : meta.spawn;
       const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.rest = rest;
-      all = files.reduce((n, f) => n + f.bytes, 0);
       const kit = away.props.load();
       await inLines(files, LINES, async f => {
-        const file = await bytes(urlOf(f), { ...how, onBytes: n => { got += n; } });
+        const file = await bytes(urlOf(f), how);
         await kit; const root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
         await alone(() => away.dress(root)); await alone(() => compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }));
       });
@@ -88,14 +87,14 @@ export function createBloomfield(app, { away }) {
     return load;
   }
 
-  /** From the campus to the town; `arrive`: by train, onto the platform; `shots`: the ride's scenes, which play to their end (ride-scenes.js); `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
-  async function go({ arrive = false, shots = null, at: begin = null, stand = null } = {}) {
+  /** From the campus to the town; `arrive`: by train, onto the platform; `shots`: the ride's scenes (ride-scenes.js); `scenes`: a campus button, which plays those of the campus station; `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
+  async function go({ arrive = false, scenes = false, shots = scenes ? SCENES.msu : null, at: begin = null, stand = null } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     const load = prepare({ arrive, begin }), { roots } = load;
     try {
-      const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield', part: load.part, whole: !!shots });
+      const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
       await load.ready; const { spawn, rest } = load;
       await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
@@ -121,19 +120,19 @@ export function createBloomfield(app, { away }) {
     await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
   }
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
-  /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
-  async function leave(stop, stand = null, at = null) {
+  /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. A train and a campus button (`scenes`) play the scenes of the way home. */
+  async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
     if (busy || app.away !== 'bloomfield') return;
-    busy = true; document.exitPointerLock?.(); const from = viewNow(); let resume; halt = new Promise(r => { resume = r; });
+    busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
+    if (spot) halt = new Promise(r => { resume = r; }); // the line is for the campus's tiles; with none to fetch the town's squares go on, under the scenes
     try {
-      const spot = stop ?? at; if (spot) {
-        const ready = app.world.early(spot.x, spot.z), day = () => line.plan(line.service.timetables[0], {});
-        const went = await film.play({ shots: stop ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair', whole: !!stop });
-        film.hold(); if (!went) { await restore(from); return; }
-        try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
-      }
+      const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
+      const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
+      film.hold(); if (!went) { await restore(from); return; }
+      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
       film.hold(); trip++; home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
-    } finally { halt = null; resume(); busy = false; await film.end(); }
+      if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
+    } finally { halt = null; resume?.(); busy = false; await film.end(); }
   }
   function viewNow() { return { mode: app.state.mode, eye: app.camera.position.clone(), look: app.camera.quaternion.clone(), aim: app.controls.target.clone(), at: app.player.position.clone() }; }
   async function restore({ mode, eye, look, aim, at }) {

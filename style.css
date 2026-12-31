@@ -483,7 +483,7 @@ p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min
 @media (max-width:700px),(max-height:520px){
   .ride-board,#ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}
 }
-body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load){display:none!important}
+body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load):not(#say){display:none!important}
 .ride-film{position:fixed;inset:0;z-index:40;color:#fff;font:600 15px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-shadow:0 1px 3px #000}
 .ride-film[hidden]{display:none}
 .ride-film::before,.ride-film::after{content:"";position:absolute;left:0;right:0;z-index:1;height:9vh;background:#000;opacity:0;transition:opacity .45s linear}
@@ -492,12 +492,15 @@ body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load){display:none!im
 .ride-film::after{bottom:0}
 .ride-still{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .45s linear}
 .ride-still.on{opacity:1;transition:none}
-.ride-wait,.ride-skip{position:absolute;bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2}
-.ride-wait{left:calc(16px + env(safe-area-inset-left,0px));right:calc(2px + env(safe-area-inset-right,0px));display:flex;align-items:center;font-variant-numeric:tabular-nums;white-space:pre}
+.ride-end{position:absolute;right:calc(2px + env(safe-area-inset-right,0px));bottom:calc(max(4.5vh,30px) + env(safe-area-inset-bottom,0px));transform:translateY(50%);z-index:2}
+.ride-veil{position:absolute;inset:0;-webkit-backdrop-filter:blur(0);backdrop-filter:blur(0);transition:-webkit-backdrop-filter 1.5s linear,backdrop-filter 1.5s linear}
+.ride-veil.on{-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.ride-film.play .ride-late{animation:ride-late 0s 2s backwards}
+@keyframes ride-late{from{visibility:hidden}}
+.ride-still.drift{animation:ride-drift 40s ease-out forwards}
+@keyframes ride-drift{to{transform:scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.ride-still.drift{animation:none}}
 .ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
-.ride-wait .ride-button{margin-left:auto}
-.ride-skip{right:calc(2px + env(safe-area-inset-right,0px))}
-:is(.ride-wait,.ride-skip)[hidden]{display:none}
 /* In another place (viewer/away.js) what works only on the campus goes. */
 body.away :is(#load-rest,.follow,#trains-row,#tool-tour,#tool-cinema){display:none}
 .ride-choice{display:grid;gap:6px;padding:10px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}

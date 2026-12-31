@@ -204,10 +204,10 @@ export function createUI(app) {
     if (way === 'walk') { if (app.state.ready) walkNow(); else app.world.startIn(); }
   }
   $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
-  $('welcome-bloomfield').onclick = () => { enter('above'); app.toBloomfield(); };
+  $('welcome-bloomfield').onclick = () => { enter('above'); app.toBloomfield({ scenes: true }); };
   // the two campuses: one switch, which shows where the visitor is
   for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
-  $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
+  $('campus-montclair').onclick = () => app.toMontclair(undefined, null, null, { scenes: true }); $('campus-bloomfield').onclick = () => app.toBloomfield({ scenes: true });
   app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
   function dropPoster() {
     if (!poster) return;
