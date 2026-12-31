@@ -1,15 +1,15 @@
 """Seven buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
 what a look cannot say: the blue chimney outside the gable of a gambrel house on Clark Street; the
-yellow shutters of a gable window, the broad chimney with its dark cap and the lattice under the
+the broad chimney with its dark cap and the lattice under the
 porch of a house on Park Street; and on Bloomfield Avenue the white cornice and the cream board
 with an oval on it of the red house, and the signboard, the white pier and the pale panel of the
 garage beside it with its grey corner, the steel
 door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges;
 the white chimney and the evergreens of a
 house with two gables.
-From the street photographs of August 2018 that the looks name; the words on
-the boards are made up. UNVERIFIED: how far each stands out, and the shaft of the blue chimney
-below the trees that hide it."""
+From the street photographs of August 2018 that the looks name. The trade of the garage is
+the map's; strokes stand for words that nobody read. UNVERIFIED: how far each stands out, and the
+shaft of the blue chimney below the trees that hide it."""
 
 import json
 import math
@@ -158,15 +158,6 @@ def yellow(m, p, b, known):
         m.box(c, h.u, (0.36, 0.52), h.low + q.z(x, y) - 0.6, h.low + top - 0.42, brick)
         m.box(c, h.u, (0.42, 0.58), h.low + top - 0.42, h.low + top - 0.1, brick, True)
         m.box(c, h.u, (0.48, 0.64), h.low + top - 0.1, h.low + top, cap, True)
-    at, _, more = known["windows"]["front"]["attic"][0]
-    tint = {"shutter": ("wood", "trim_" + more["shutters"][1:], more["shutters"])}
-    lo, hi = h.extent[h.head]
-    q, s = h.main, h.head
-    w = houses.Wall(m, *(h.xy(*e) for e in q.side(s)), h.mats | tint)
-    c, z = lo + (hi - lo) * at - h.line(q, s)[0], h.low + q.low + more["sill"]
-    half = more.get("w", 0.75) / 2 + 0.12
-    for e in (c - half - 0.36, c + half):
-        w.slab(e, e + 0.36, z - 0.05, z + more["h"] + 0.05, 0.06, "shutter")
     # the panel of white laths under the four windows
     white, dark = looks.paint(known["trim"]), looks.paint("#4b4f4d")
     w, _, _ = wall(h, "front", 0.36, {"lath": white, "dark": dark})
@@ -329,9 +320,9 @@ def garage(m, p, b, known):
     s = w.len * 0.53
     w.slab(s - 1.5, s + 1.5, low + 3.14, low + 4.36, 0.62, "board")
     with m.inferred():
-        for z, high, text in ((3.92, 0.34, "AUTO REPAIR"), (3.6, 0.24, "TIRES - BRAKES"),
-                              (3.3, 0.24, "OIL CHANGE")):  # fmt: skip
-            letters.fill(w, s - 1.4, s + 1.4, low + z, low + z + high, "ink", 0.635, text, 0.75)
+        letters.fill(w, s - 1.4, s + 1.4, low + 3.92, low + 4.26, "ink", 0.635, "AUTO REPAIR", 0.75)
+        for z in (3.6, 3.3):
+            letters.strokes(w, s - 1.4, s + 1.4, low + z, low + z + 0.24, "ink", 0.635, 0.75)
     w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.625)
 
 

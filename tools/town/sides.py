@@ -5,14 +5,17 @@ A side is 'front', 'right', 'back' or 'left', as one sees the building from the 
 openings on a floor is a number (so many sashes, evenly), a text ('3 pair') or a list of
 [at, kind, {more}]: `at` is the share of the whole side from its left end, seen from outside.
 `more`: w, h, sill (metres), panes (columns and rows of the upper sash, then of the lower one),
-head (none, stone, brick, hood, pediment), color (of a door), shutters, surround (the colour of the
-pilasters round a door; with the head pediment a gable over them).
+head (none, stone, brick, hood, pediment), color (of a door), shutters (false, true or
+a colour), surround (the colour of the pilasters round a door; with the head pediment a gable over
+them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
 the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
 `grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf),
 `lamps` (true: a black lantern at each side of it).
-A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
+A garage door has sunk panels (`panels` in a row, 0 for none, "x" for
+two barn leaves with crossed boards), the upper ones glass with `glazed`.
+`box` (true or a colour) puts a box of plants under a window.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
@@ -292,11 +295,13 @@ def door(w, a, b, c, d, kind, more, depth, detail):
 
 def garage(w, a, b, c, d, more, out, detail):
     """A garage door of four leaves over each other, each with its sunk panels, the uppermost of
-    them glass where the look says `glazed`; `panels` 0: flat leaves."""
+    them glass where the look says `glazed`; `panels` 0: flat leaves, "x": two barn leaves."""
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
              w.mats | {k: shade(w.mats["garage"], by)
                        for k, by in (("sunk", 0.92), ("joint", 0.55))})  # fmt: skip
     w.flat(a, b, c, d, "garage", out)
+    if more.get("panels") == "x":
+        return barn(w, a, b, c, d, more, out) if detail else None
     tall, n = (d - c) / 4, more.get("panels", 4 * max(1, round((b - a) / 2.6)))
     for k in range(4):
         low = c + tall * k
@@ -306,6 +311,26 @@ def garage(w, a, b, c, d, more, out, detail):
             s0, wide = a + (b - a) * (i + 0.12) / n, (b - a) * 0.76 / n
             mat = "glass" if k == 3 and more.get("glazed") else "sunk"
             w.flat(s0, s0 + wide, low + 0.2 * tall, low + 0.8 * tall, mat, out + 0.008)
+
+
+def barn(w, a, b, c, d, more, out):
+    """Two leaves side by side, each a frame of boards with a cross rail in the middle and an X
+    below it; above it another X, or glass where the look says `glazed`."""
+    wide, mid, out = 0.11, (c + d) / 2, out + 0.02
+    for s0, s1 in ((a, (a + b) / 2 - 0.01), ((a + b) / 2 + 0.01, b)):
+        for low, high in ((c, mid), (mid, d)):
+            if low == mid and more.get("glazed"):
+                w.flat(s0, s1, low, high, "glass", out - 0.01)
+                continue
+            w.flat(s0, s1, low, high, "sunk", out - 0.01)
+            for z0, z1 in ((low, high), (high, low)):
+                up = wide * math.hypot(s1 - s0, d - c) / (s1 - s0) / 2
+                line = [(s0, z0 - up), (s1, z1 - up), (s1, z1 + up), (s0, z0 + up)]
+                w.m.poly([w.at(s, min(max(z, low), high), out) for s, z in line], w.mats["trim"])
+        for t in (s0, s1 - wide):
+            w.flat(t, t + wide, c, d, "trim", out + 0.01)
+        for z in (c, mid - wide / 2, d - wide):
+            w.flat(s0, s1, z, z + wide, "trim", out + 0.01)
 
 
 def bars(w, a, b, c, d, cols, rows, out):
@@ -422,11 +447,38 @@ def casing(w, a, b, c, d, arch, kind, more, look, masonry, detail):
         put, at, m = w.m.poly, w.at, (a + b) / 2
         put([at(a - 0.18, d + 0.2, 0.08), at(b + 0.18, d + 0.2, 0.08), at(m, d + 0.45, 0.08)],
             w.mats[edge(w)])  # fmt: skip
-    if "shutter" in w.mats and not foot and more.get("shutters", look.get("shut", True)):
-        leaf = min(0.45, (b - a) / 2)
-        for s0, s1 in ((a - 0.11 - leaf, a - 0.11), (b + 0.11, b + 0.11 + leaf)):
-            if s0 > 0.03 and s1 < w.len - 0.03:
-                w.slab(s0, s1, c - 0.05, d + 0.05, 0.05, "shutter")
+    if not foot:
+        told = more.get("shutters", "shutter" in w.mats and look.get("shut", True))
+        shutters(w, a, b, c, d, told)
+    if more.get("box") and not foot:
+        flower_box(w, a, b, c, more["box"])
+
+
+def shutters(w, a, b, c, d, told):
+    """The shutters of a window, `told` true or a colour of their own."""
+    if isinstance(told, str):
+        leaf = ("wood", "trim_" + told[1:], told)
+        w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], {"shutter": leaf})
+    if not told or "shutter" not in w.mats:
+        return
+    leaf = min(0.45, (b - a) / 2)
+    for s0, s1 in ((a - 0.11 - leaf, a - 0.11), (b + 0.11, b + 0.11 + leaf)):
+        if s0 > 0.03 and s1 < w.len - 0.03:
+            w.slab(s0, s1, c - 0.05, d + 0.05, 0.05, "shutter")
+
+
+def flower_box(w, a, b, c, colour):
+    """A box of plants under a window, in a colour of its own or in that of the frame."""
+    mat = w.mats[edge(w)] if colour is True else ("wood", "trim_" + colour[1:], colour)
+    leaves, bloom = ("grass", "box_leaves", "#46603a"), ("grass", "box_bloom", "#b5485a")
+    v = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
+             {"box": mat, "leaves": leaves, "bloom": bloom})  # fmt: skip
+    n = max(2, round((b - a) / 0.35))
+    v.slab(a, b, c - 0.34, c - 0.14, 0.24, "box")
+    for k in range(n):
+        s0, s1 = a + (b - a) * k / n, a + (b - a) * (k + 1) / n
+        kind = "bloom" if k % 3 == 1 else "leaves"
+        v.slab(s0, s1, c - 0.14, c - (0.02 if k % 2 else -0.04), 0.27, kind, under=False)
 
 
 def surround(w, a, b, c, d, colour, head):
@@ -550,13 +602,15 @@ def glass(w, a, b, c, d, arch, out):
 
 
 def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True, more=None):
-    """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail."""
+    """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail.
+    It has shutters only where its own `more` says so."""
     a, b, c, d = s - wide / 2, s + wide / 2, z0, z0 + tall
     if kind in LAID:
         lay(w, a, b, c, d, kind, {})
         return
     arch = kind == "arch"
     top = d - wide / 2 if arch else d
+    shutters(w, a, b, c, top + 0.1 if arch else d, (more or {}).get("shutters"))
     glass(w, a, b, c, d, arch, 0.025)
     k = 0.1
     for r in ((a - k, a, c - k, top), (b, b + k, c - k, top), (a, b, c - k, c)):

@@ -3,7 +3,7 @@ kit's house from its look (looks/1_-3.json, 1_-4.json), and beside it, after the
 and notes that the look names: the two pointed dormers of the blue-grey house, small towers in its
 roof; the oriel that stands on a porch roof, without a foot under it; the board on two posts before
 the brick flats. UNVERIFIED: the measures of all of them, how the pointed dormers look from the
-sides, and the exact place of the board, whose writing cannot be read and is left out."""
+sides, and the exact place of the board and its word, for its writing cannot be read."""
 
 import math
 
@@ -66,7 +66,8 @@ def arch(w, s, z, rx, ry, mat, out, wide=0.0, n=12):
         w.m.poly([w.at(*q, out) for q in (a, b, c, d)], w.mats[mat])
 
 
-def signboard(m, ground, at, way, wide, high, foot, board, post, stripe=None, below=0):
+def signboard(m, ground, at, way, wide, high, foot, board, post, stripe=None, below=0,
+              text=None):  # fmt: skip
     """A board on two posts at `at` of the plan, its foot over the ground, seen from the right of
     `way`; `stripe`: a coloured band in its lower part; `below`: narrow boards under it."""
     z = ground(*at) + foot
@@ -78,7 +79,7 @@ def signboard(m, ground, at, way, wide, high, foot, board, post, stripe=None, be
     w = Wall(m, a, b, mats | {"stripe": looks.paint(stripe or board)})
     w.mats["ink"] = looks.paint(looks.ink(board))
     low = z + (0.36 if stripe else 0.05)
-    letters.fill(w, 0.06, wide - 0.06, low, z + high - 0.05, "ink", 0.055)
+    letters.fill(w, 0.06, wide - 0.06, low, z + high - 0.05, "ink", 0.055, text)
     if stripe:
         w.flat(0.06, wide - 0.06, z + 0.12, z + 0.34, "stripe", 0.05)
         m.box(at, way, (wide / 2 + 0.15, 0.14), z + high + 0.05, z + high + 0.13, mats["post"],
@@ -118,4 +119,4 @@ def build(m, p):
     if h := raised(m, p, FLATS):
         with m.inferred():
             signboard(m, p.z, h.xy(-3.6, 5.6), (-h.v[0], -h.v[1]), 1.5, 1.2, 1.1, "#d9d6bd",
-                      "#6b665e")  # fmt: skip
+                      "#6b665e", text="APARTMENTS")  # fmt: skip
