@@ -146,16 +146,6 @@ def murdoch(m, p, b, known):
                    v.mats[ink(v, colour)])  # fmt: skip
 
 
-def shoes(m, p, b, known):
-    """The old shoe shop's board on the roof, to those who come down the avenue."""
-    w, top = front(m, b, known, p.shape("road")), max(t for _, t in b["body"]) - 0.4
-    words = (("Economy", 0.24, 1.2, 0.36, BLACK, SERIF), ("Shoes", 0.24, 0.68, 0.36, BLACK, SERIF),
-             ("SNEAKER", 0.75, 1.3, 0.3, "#8a5a5c", "DejaVu Sans"),
-             ("WORLD", 0.75, 0.75, 0.3, "#8a5a5c", "DejaVu Sans"),
-             ("ACTIVEWEAR", 0.7, 0.2, 0.26, BLACK, "DejaVu Sans"))  # fmt: skip
-    hoarding(m, w.at(3.0, 0, -3.6)[:2], turned(w, 50), 5.4, top, 1.15, 1.95, "#c9ccca", words)
-
-
 def pancakes(m, p, *_):
     """The blue board between two rails on a blue post, by the drive."""
     street = streetlines.Way("Bloomfield Avenue")
@@ -176,7 +166,7 @@ def pancakes(m, p, *_):
                  v.mats[ink(v, "#c9403a")])  # fmt: skip
 
 
-MORE = {"1238417701": murdoch, "786603406": shoes, "1238387562": pancakes}
+MORE = {"1238417701": murdoch, "1238387562": pancakes}
 
 
 def plant(m, p):

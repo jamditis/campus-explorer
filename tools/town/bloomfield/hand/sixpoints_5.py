@@ -31,11 +31,11 @@ CHURCH, HALL, SHOP = "1238387530", "1238387535", "1238387532"
 # an old house with a shop built out to the street: the parts of the house (None: the scan's), the
 # shop's outline in the house's frame, its top
 SHOPS = {
-    SHOP: (None, (0.4, 9.0, 23.4, 30.0), 4.7),
-    "1238387533": ([[0, 8.5, 0, 12.5, "ridge_x", 7.2, 0.75]], (0.3, 8.0, 12.2, 17.2), 4.6),
+    SHOP: (None, (0.4, 9.0, 23.4, 30.0), 4.0),
+    "1238387533": ([[0, 8.5, 0, 12.5, "gambrel_x", 7.2, 0.75]], (0.3, 8.0, 12.2, 17.2), 4.3),
     "1238387534": ([[0.3, 9.2, 3.0, 15.7, "ridge_x", 7.2, 0.8],
                     [0.3, 5.7, 9.4, 15.8, "ridge_y", 7.2, 1.2],
-                    [3.8, 9.2, 0.3, 3.0, "flat", 4.0, 0]], (0.6, 9.2, 15.4, 19.0), 4.7),
+                    [3.8, 9.2, 0.3, 3.0, "flat", 4.0, 0]], (0.6, 9.2, 15.4, 19.0), 4.2),
 }  # fmt: skip
 BOOTH = "s57_-340"
 IDS = (CHURCH, HALL, BOOTH, *SHOPS, "786603394", "786603395", "786603404", "786603405")
@@ -55,8 +55,7 @@ FLATS = {
         ([(-4.29, -359.65), (5.75, -377.96), (36.68, -388.45), (41.06, -375.13), (29.65, -371.97),
           (31.3, -364.9), (26.12, -364.09)], 6.15, {}),  # its parapet, the roof lies lower
         ([(29.65, -371.97), (41.06, -375.13), (49.67, -348.94), (37.13, -344.99)], 8.6,
-         PLAIN | {"floors": 2, "windows": BARE | {"right": {"1": [[0.3, "door"], [0.6, "garage"]],
-                                                            "2": "5 sash"}}}),
+         PLAIN | {"floors": 2, "windows": BARE}),
         ([(26.12, -364.09), (31.3, -364.9), (37.13, -344.99), (29.47, -341.31)], 4.82,
          PLAIN | {"windows": BARE}),
     ],
@@ -152,11 +151,13 @@ def hall(m, p, b, known, road, detail):
     x0, x1, y0, y1, _, eave, rise = known["parts"][0]
     f = Face(m, h.xy(x1 - 0.3, y0 + 0.3), h.xy(x1 - 0.3, y1 - 0.3), mats)
     n, eave, deep, up = f.len, h.low + eave, 2.0, 0.65
-    gable = Polygon([(0, eave - 0.6), (n, eave - 0.6), (n, eave + up),
-                     (n / 2, eave + up + rise * n / 2), (0, eave + up)])  # fmt: skip
+    peak, flat = eave + up + rise * n / 2, 0.9  # a small level shoulder at each end of the gable
+    gable = Polygon([(0, eave - 0.6), (n, eave - 0.6), (n, eave + up), (n - flat, eave + up),
+                     (n / 2, peak), (flat, eave + up), (0, eave + up)])  # fmt: skip
     f.raised(gable, "wall", 0.12, -deep)
-    for s, e, z0, z1 in ((-0.12, n / 2, 0.0, 1.0), (n / 2, n + 0.12, 1.0, 0.0)):
-        z0, z1 = (eave + up + rise * n / 2 * z for z in (z0, z1))
+    top = [(-0.12, eave + up), (flat, eave + up), (n / 2, peak), (n - flat, eave + up),
+           (n + 0.12, eave + up)]  # fmt: skip
+    for (s, z0), (e, z1) in zip(top, top[1:], strict=False):
         o, i = 0.2, -deep - 0.08
         m.poly([f.at(s, z0 + 0.12, o), f.at(e, z1 + 0.12, o), f.at(e, z1 + 0.12, i),
                 f.at(s, z0 + 0.12, i)], mats["cap"])  # fmt: skip
@@ -272,6 +273,10 @@ def junction(m, low):
     for z in (3.45, 4.73):
         w.slab(0.1, n - 0.1, low + z, low + z + 0.12, 0.16, "gold")
     write(w, "DOLLAR JUNCTION", 0.6, n * 0.745, low + 3.86, "gold", 0.15)
+    mats["iron"] = looks.paint("#232426", "metal")
+    for k in (0.1, 0.33, 0.56, 0.79):  # the small lamps on the brick over the band
+        w.slab(n * k - 0.02, n * k + 0.02, low + 5.17, low + 5.21, 0.34, "iron")
+        w.slab(n * k - 0.11, n * k + 0.11, low + 5.02, low + 5.17, 0.42, "iron", back=0.24)
     for a, b in ((0.012, 0.085), (0.955, 0.99)):
         for z in (3.85, 4.1, 4.35):
             w.flat(n * a, n * b, low + z, low + z + 0.08, "gold", 0.14)
@@ -289,6 +294,13 @@ def corner_shop(m, p, low):
     for out in (0.05, 0.1):
         write(w, "VALUE ZONE", 0.62, w.len * 0.55, low + 4.75, "blue", out)
         write(w, "DEPARTMENT STORE", 0.3, w.len * 0.55, low + 4.25, "red", out)
+    side = Wall(m, (36.68, -388.45), (49.67, -348.94), mats | {
+        "frame": looks.paint("#3c4658", "metal"), "board": looks.paint("#c9ccc8"),
+        "box": looks.paint("#b3262a", "metal")})  # fmt: skip
+    with m.inferred():  # the painted panel high up, its words unknown, and the fire box
+        side.slab(3.0, 10.6, low + 3.6, low + 5.4, 0.05, "frame")
+        side.flat(3.15, 10.45, low + 3.75, low + 5.25, "board", 0.06)
+        side.slab(6.3, 6.75, low + 1.2, low + 1.85, 0.16, "box")
     deep, foot, top = 2.0, low + 3.05, low + 4.45
     k = deep * math.tan((math.atan2(v.u[1], v.u[0]) - math.atan2(w.u[1], w.u[0])) / 2)
     n = w.len
@@ -372,8 +384,8 @@ def extras(m, p, key, low):
     if key == "786603404":
         ring = FLATS[key][0][0]
         w = Wall(m, ring[-1], ring[0], {"red": looks.paint("#8a3b33")})
-        spot = [(w.len / 2 + 0.42 * math.cos(math.tau * k / 12),
-                 low + 6.35 + 0.42 * math.sin(math.tau * k / 12)) for k in range(12)]  # fmt: skip
+        spot = [(w.len / 2 + 0.3 * math.cos(math.tau * k / 14),
+                 low + 6.35 + 0.19 * math.sin(math.tau * k / 14)) for k in range(14)]  # fmt: skip
         m.poly([w.at(*q, 0.05) for q in spot], w.mats["red"])
     if key == "786603394":
         roof = ("shingle", "roof_4b4a48", "#4b4a48")
@@ -390,16 +402,17 @@ def extras(m, p, key, low):
 
 
 def roof_sign(m, b):
-    """The board on steel legs on the roof of 786603406, across the avenue, without its words
-    (photographs of July 2018 and March 2019). UNVERIFIED: its size."""
+    """The white and blue board on steel legs on the roof of 786603406, at the right end of its
+    front, without its words. UNVERIFIED: its size, how the colours lie."""
     ring, top = b["body"][0]
     x, y = min(ring, key=lambda q: q[0] * 0.887 + q[1] * 0.462)[:2]  # the corner by the avenue
     c = Polygon(ring).centroid
     d = math.dist((x, y), (c.x, c.y))
     u = ((c.x - x) / d, (c.y - y) / d)
     a, e = ((x + u[0] * t, y + u[1] * t) for t in (1.2, 7.2))
-    w = Wall(m, a, e, {"board": looks.paint("#dfe3d6", "metal"), "edge": looks.paint("#3f6b58"),
-                       "iron": looks.paint("#2b2c2e", "metal")})  # fmt: skip
+    w = Wall(m, a, e, {"board": looks.paint("#e9ebe8", "metal"), "edge": looks.paint("#8f9496"),
+                       "iron": looks.paint("#2b2c2e", "metal"),
+                       "blue": looks.paint("#2f5a94", "metal")})  # fmt: skip
     n = w.len
     for s in (0.4, n / 2, n - 0.4):
         w.slab(s - 0.06, s + 0.06, top - 0.8, top + 1.0, 0.06, "iron", back=-0.06)
@@ -407,6 +420,34 @@ def roof_sign(m, b):
     r = Wall(m, e, a, w.mats)
     for q in (w, r):
         q.flat(0.1, n - 0.1, top + 1.0, top + 2.8, "board", 0.17)
+        q.flat(0.1, n - 0.1, top + 1.0, top + 1.6, "blue", 0.18)
+
+
+def blue_sign(m, ring, low):
+    """The blue sign over the middle of the shop before 1238387534."""
+    w = Wall(m, ring[2], ring[3], {"blue": looks.paint("#2f5a94", "metal"),
+                                   "pale": looks.paint("#e8e8e2")})  # fmt: skip
+    a, b = w.len * 0.27, w.len * 0.73
+    w.slab(a, b, low + 2.92, low + 3.5, 0.12, "blue")
+    w.flat(a + 0.3, b - 0.3, low + 3.16, low + 3.24, "pale", 0.13)
+
+
+def hood(m, h):
+    """The small hood over the door in the side of the house of 1238387534."""
+    w = Wall(m, h.xy(9.2, 0.3), h.xy(9.2, 15.7), {"hood": looks.paint("#eceae4")})
+    with m.inferred():
+        w.slab(11.3, 12.8, h.low + 2.85, h.low + 3.0, 0.75, "hood")
+
+
+def bars(m, low):
+    """The bars before the two shop windows of 1385595544, one window on each side of the door."""
+    w = Wall(m, (50.8, -461.5), (53.7, -467.0), {"bar": looks.paint("#1f2022", "metal")})
+    for a, b in ((0.66, 2.5), (w.len - 2.5, w.len - 0.66)):
+        for k in range(1, round((b - a) / 0.2)):
+            s = a + 0.2 * k
+            w.slab(s - 0.012, s + 0.012, low + 0.92, low + 2.38, -0.04, "bar", back=-0.07)
+        for z in (1.25, 2.05):
+            w.slab(a, b, low + z, low + z + 0.025, -0.035, "bar", back=-0.075)
 
 
 def build(m, p):
@@ -417,6 +458,8 @@ def build(m, p):
     if "786603406" in rows:
         with m.inferred():
             roof_sign(m, rows["786603406"])
+    if "1385595544" in rows:
+        bars(m, rows["1385595544"]["low"])
     for key in IDS:
         b = rows.get(key)
         if not b:
@@ -445,11 +488,14 @@ def build(m, p):
         if key in SHOPS:
             house = known["house"] | {"unverified": True}
             parts = SHOPS[key][0] or b["parts"][:1] + b["parts"][2:]
-            home(m, p, b, parts, house, road, detail)
+            h = home(m, p, b, parts, house, road, detail)
             ring = shop_ring(b)
             flat(m, p, b, ring, SHOPS[key][2], known, [], road, detail)
             if key == "1238387533":
                 deck(m, Wall(m, ring[2], ring[3], {}), b["low"] + SHOPS[key][2])
+            if key == "1238387534":
+                blue_sign(m, ring, b["low"])
+                hood(m, h)
             continue
         bodies = [(r or b["body"][0][0], t, q) for r, t, q in FLATS[key]]
         bodies = [(r[:-1] if r[0] == r[-1] else r, t, q) for r, t, q in bodies]
