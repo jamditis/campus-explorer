@@ -463,10 +463,11 @@ def uncovered(hand, p):
 
 
 def bare(k):
-    """What the module number `k` of `bare.all` leaves open inside its outline."""
+    """What the module number `k` of `bare.all` leaves open inside its outline. Only in a process of
+    its own: a module may spoil the plan."""
     hand, p = bare.all
     q, m = hand[k], mesh_math.Mesh()
-    q.build(m, spare(p))
+    q.build(m, p)
     faces = [Polygon([pos[k][:2] for k in idx[i : i + 3]])
              for pos, nrm, idx in m.parts.values() for i in range(0, len(idx), 3)
              if nrm[idx[i]][2] > 0.05]  # fmt: skip
