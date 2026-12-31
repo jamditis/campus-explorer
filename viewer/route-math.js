@@ -1,8 +1,10 @@
 // Pure routing for viewer/route.js: the walkable graph from viewer/paths.json and A* over it.
 // No imports, so node --test can run it without three or a DOM.
 
-export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8;
+export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8, BESIDE = 32; // BESIDE: a street with a sidewalk of its own (a town's)
 const STREET_COST = 1.25; // walking along a street counts a quarter longer than a footway
+const BESIDE_COST = 4;    // and in the road beside a sidewalk is for want of any other way
+const FRONT_M = 7;        // metres from the middle of a street: the sidewalk before a house
 const SNAP_M = 120;       // farther than this from any path, there is no route
 
 /**
@@ -49,16 +51,16 @@ export function parsePaths(json, blocked = null) {
 }
 
 const usable = (edge, stepFree) => !edge.blocked && (!stepFree || !(edge.flags & (STEPS | STEEP)));
-const cost = edge => edge.length * (edge.flags & STREET ? STREET_COST : 1);
+const cost = edge => edge.length * (edge.flags & BESIDE ? BESIDE_COST : edge.flags & STREET ? STREET_COST : 1);
 
 /**
  * The nearest points on usable edges to (x, z), nearest first, at most `limit`, within `reach` metres:
- * [{ edge, t, x, z, distance }]. `t` runs from the edge's a (0) to b (1).
+ * [{ edge, t, x, z, distance }]. `t` runs from the edge's a (0) to b (1). Not in the road where it has a sidewalk.
  */
 export function snaps(g, x, z, { stepFree = false, reach = SNAP_M, limit = 6 } = {}) {
   const out = [];
   g.edges.forEach((e, i) => {
-    if (!usable(e, stepFree)) return;
+    if (!usable(e, stepFree) || e.flags & BESIDE) return;
     const ax = g.x[e.a], az = g.z[e.a], dx = g.x[e.b] - ax, dz = g.z[e.b] - az;
     const len2 = dx * dx + dz * dz;
     const t = len2 > 0 ? Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / len2)) : 0;
@@ -86,8 +88,14 @@ export function goalsFor(g, place, { stepFree = false, any = false } = {}) {
     const ok = ent.filter(e => g.adj[e.node].some(i => usable(g.edges[i], stepFree))), mapped = ok.filter(e => e.mapped);
     return mapped.length && !any ? mapped : ok;
   }
-  const s = snap(g, place.x, place.z, { stepFree, reach: (place.r ?? 0) + SNAP_M });
+  const { x, z } = front(place), s = snap(g, x, z, { stepFree, reach: (place.r ?? 0) + SNAP_M });
   return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : [];
+}
+
+/** Where to look for the way to a place: for one on a street (`foot`, viewer/find.js) the sidewalk on its side, not a path behind it. */
+function front({ x, z, foot }) {
+  const far = foot ? Math.hypot(x - foot.x, z - foot.z) : 0; if (far <= FRONT_M) return { x, z };
+  return { x: foot.x + (x - foot.x) / far * FRONT_M, z: foot.z + (z - foot.z) / far * FRONT_M };
 }
 
 const BEFORE_M = 8; // metres before the door: the building is in view, not only its wall

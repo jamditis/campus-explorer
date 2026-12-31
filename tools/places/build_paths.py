@@ -9,10 +9,12 @@ building entrances. Ground heights for the slope check come from the USGS 3DEP 1
 Usage:
     python3 tools/places/build_paths.py --cache /some/dir/outside/the/repo
     python3 tools/places/build_paths.py --cache DIR --offline   # use cached responses only
+    python3 tools/places/build_paths.py --cache DIR --town bloomfield   # a town's
 
 Output (three.js metres, the frame of places.json):
     nodes      flat [x0, z0, x1, z1, ...], 0.1 m
     edges      [[a, b, flags, grade], ...]  flags: 1 steps, 2 steep, 4 street, 8 crossing
+               and in a town 32: a street with a walk beside it
                grade: steepest 20 m stretch along the edge (end to end when shorter), percent,
                rounded; 0 on bridges; -1 where the DEM gave no height (unknown)
     entrances  [{"osm": "way/..", "node": i, "mapped": bool}, ...] for every building in places.json
@@ -42,6 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_places as bp  # noqa: E402
+import sidewalks  # noqa: E402
 
 DEM = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 FOOT = {"footway", "path", "pedestrian", "steps", "cycleway", "living_street", "track", "bridleway"}
@@ -62,6 +65,7 @@ SIMPLIFY_M = 0.6  # shape points closer than this to the straight run are droppe
 STEEP_PCT = 8.33  # 1:12, the steepest ramp the ADA standards allow
 TAGGED_STEEP = 16  # while building: the steep flag is from an OSM incline tag, not from the DEM
 MEASURED = 512  # a slope measured on the walk itself (known_walks.json): the DEM does not change it
+INTERNAL = TAGGED_STEEP | MEASURED | sidewalks.SERVICE  # flags that stay out of the file
 GRADE_STEP_M = 10.0  # heights are sampled this far apart along each path
 GRADE_RUN_M = 20.0  # slope is measured over stretches this long
 SHORT_RUN_M = 2.0  # shorter edges count as level
@@ -125,6 +129,8 @@ def build_graph(data: bp.OsmData, tiles: list):
         flags = walkable(data.way_tags.get(wid, {}))
         if flags is None or len(nds) < 2 or any(n not in data.nodes for n in nds):
             continue
+        if data.way_tags[wid].get("highway") == "service":
+            flags |= sidewalks.SERVICE
         kept.append((wid, flags, nds))
         for i, n in enumerate(nds):
             uses[n] = uses.get(n, 0) + (2 if i in (0, len(nds) - 1) else 1)
@@ -528,6 +534,17 @@ def regrade(nodes, edges, n, heights: Heights) -> None:
         e[2:] = [flags, -1 if grade is None else round(grade)]
 
 
+def town_squares(file: Path) -> list[tuple[float, float]]:
+    """The middles of squares over a town's walkable area (viewer/<town>.json `limit`)."""
+    lim, side = json.loads(file.read_text())["limit"], round(2 * bp.TILE_HALF)
+    first = {k: math.floor(lim[k] + bp.TILE_HALF) for k in ("x0", "z0")}
+    return [
+        (x, z)
+        for x in range(first["x0"], math.ceil(lim["x1"] + bp.TILE_HALF), side)
+        for z in range(first["z0"], math.ceil(lim["z1"] + bp.TILE_HALF), side)
+    ]
+
+
 def main(argv: list[str] | None = None) -> int:
     repo = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
@@ -538,14 +555,18 @@ def main(argv: list[str] | None = None) -> int:
         help="directory for raw OSM and DEM responses (keep it outside the repository)",
     )
     parser.add_argument("--offline", action="store_true", help="use cached responses only")
-    parser.add_argument("--out", type=Path, default=repo / "viewer" / "paths.json")
+    parser.add_argument("--town", help="a town of viewer/<town>.json instead of the campus")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    viewer = repo / "viewer"
+    args.out = args.out or viewer / (f"{args.town}-paths.json" if args.town else "paths.json")
 
-    tiles = bp.load_tiles(repo)
+    tiles = town_squares(viewer / f"{args.town}.json") if args.town else bp.load_tiles(repo)
     fetcher = bp.Fetcher(args.cache, args.offline)
     data = bp.OsmData()
     bp.fetch_area(fetcher, data, bp.fetch_bbox(tiles))
-    places = json.loads((repo / "viewer" / "places.json").read_text())["places"]
+    listed = json.loads((viewer / f"{args.town or 'places'}.json").read_text())["places"]
+    places = [p for p in listed if "osm" in p]  # a town's stations are no outlines of the map
     buildings = [p for p in places if p["kind"] == "building"]
     bp.complete_relations(
         fetcher,
@@ -596,6 +617,8 @@ def main(argv: list[str] | None = None) -> int:
     # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
     # ends to the nearest path point
     known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
+    if args.town:
+        known_walks = {"closed": [], "walks": []}  # they are the campus's
     # (before the walks join: none may end on a path that goes)
     for c in known_walks["closed"]:
         drop_closed(nodes, out_edges, [tuple(p) for p in c["points"]])
@@ -627,6 +650,13 @@ def main(argv: list[str] | None = None) -> int:
             out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
         if w.get("free_end") or w.get("steps"):
             led.update(ids)
+
+    if args.town:
+        folder = repo / "tools" / "town" / args.town
+        plan = json.loads((folder / "plan.json").read_text())
+        ox, oy = plan["origin"]
+        paving = sidewalks.Paving(plan["pave"], plan["box"], lambda x, z: (x - ox, -z - oy))
+        sidewalks.add_sidewalks(nodes, out_edges, paving.at)
 
     # entrances: OSM entrance nodes on each building's outline, else the nearest graph node to it
     degree = [0] * len(nodes)
@@ -693,10 +723,10 @@ def main(argv: list[str] | None = None) -> int:
         "licence": "Data (c) OpenStreetMap contributors, ODbL 1.0; 3DEP public domain",
         "fetched": fetched[-1] if fetched else dt.date.today().isoformat(),
         "frame": bp.FRAME,
-        "flags": {"steps": 1, "steep": 2, "street": 4, "crossing": 8},
+        "flags": {"steps": 1, "steep": 2, "street": 4, "crossing": 8, "beside": 32},
         "steep_pct": STEEP_PCT,
         "nodes": [round(v, 1) for p in nodes for v in p],
-        "edges": [[a, b, f & ~(TAGGED_STEEP | MEASURED), g] for a, b, f, g in out_edges],
+        "edges": [[a, b, f & ~INTERNAL, g] for a, b, f, g in out_edges],
         "entrances": entrances,
     }
     args.out.write_text(json.dumps(out, separators=(",", ":")) + "\n")

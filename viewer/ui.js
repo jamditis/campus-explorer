@@ -302,6 +302,8 @@ export function createUI(app) {
   // ---- search ----
   const finder = app.finder = createFinder(app);
   const box = $('search'), list = $('search-results'); let results = [], cursor = -1, note = '';
+  // a walker is led to anything in the same place; from above, a walk leads to a place of the campus and begins before all else
+  const byFoot = ({ place, map }) => (app.away ?? null) === map && (app.state.mode === 'walk' || !map && !place.foot);
   function renderResults() {
     list.textContent = '';
     if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
@@ -312,7 +314,7 @@ export function createUI(app) {
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
-      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
+      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : byFoot({ place, map }) ? 'Walking directions' : 'Stand before it';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
       li.append(name, kind); if (place.kind !== 'campus') li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
@@ -330,7 +332,7 @@ export function createUI(app) {
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
     const walk = (app.state.mode === 'walk') !== other;
-    const routed = walk && !app.away && !r.map && !r.place.foot; // the campus's directions, which name the place themselves
+    const routed = walk && byFoot(r); // the directions name the place themselves
     if (!routed && !tools.labels?.visible) toast(r.place.name);
     if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }

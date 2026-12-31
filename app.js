@@ -253,7 +253,7 @@ app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.go
  * campus's start; else where the view looks.
  */
 app.walkTo = async place => {
-  if (app.away) return app.standBefore(place); // the directions know only the campus's paths
+  if (app.away && app.state.mode !== 'walk') return app.standBefore(place); // a town has no start of its own to walk from
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');

@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parsePaths, snap, route, approach, goalsFor, walkMinutes, STEPS, STEEP, STREET } from '../viewer/route-math.js';
+import { parsePaths, snap, route, approach, goalsFor, walkMinutes, STEPS, STEEP, STREET, CROSSING, BESIDE } from '../viewer/route-math.js';
+import { findAny, parseIndex } from '../viewer/find.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -186,4 +187,27 @@ test('a walk begins on the way to the door, eight metres before it, and looks at
   const g = parsePaths({ nodes: [0, 10, 20, 10, 0, 40, 0, -30], edges: [[0, 1, 0, 0], [0, 2, 0, 0]], entrances: [{ osm: 'b', node: 0, mapped: true }, { osm: 'b', node: 3, mapped: false }] });
   const place = { osm: 'b', x: 0, z: 0, r: 10 }; assert.deepEqual(approach(g, goalsFor(g, place), place, { x: 0, z: 100 }), { x: 0, z: 18, face: { x: 0, z: 10 } });
   assert.equal(approach(g, [], place, { x: 0, z: 0 }), null);
+});
+
+test('a street with a sidewalk beside it: the way runs on the walk, begins and ends on it, and an address on its side', () => {
+  // a street 0-1 with a walk 5 m on either side (2-3 north, 4-5 south) and a crossing at its west end
+  const g = parsePaths({ nodes: [0, 0, 100, 0, 0, -5, 100, -5, 0, 5, 100, 5], edges: [[0, 1, STREET | BESIDE, 0], [2, 3, 0, 0], [4, 5, 0, 0], [2, 4, CROSSING, 0]], entrances: [] });
+  assert.equal(snap(g, 50, 0.5).z, 5, 'a walker in the road starts on the nearer walk');
+  const house = { name: '8 Oak Street', x: 80, z: -20, r: 8, foot: { x: 80, z: 0 } };
+  const r = route(g, { x: 90, z: 6 }, house);
+  assert.deepEqual(r.points, [[90, 5], [0, 5], [0, -5], [80, -5]]); assert.equal(r.street, 0);
+});
+
+test('Bloomfield: from one address to another on the sidewalks, not in the road', () => {
+  const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url)));
+  const g = parsePaths(json('bloomfield-paths.json'), json('bloomfield-paths-blocked.json')), index = parseIndex(json('search.json'), [null, 'bloomfield']);
+  const at = q => findAny(index, [], q, { here: 'bloomfield' }).hits[0].place;
+  let length = 0, street = 0;
+  for (const [from, to] of [['55 Park Avenue', '225 Franklin Street'], ['699 Bloomfield Avenue', '24 Fremont Street'], ['15 Broad Street', '80 Beach Street'], ['46 Park Place', '146 Washington Street']]) {
+    const a = at(from), b = at(to), r = route(g, a.foot, b); assert.ok(r, `${from} to ${to}`);
+    const line = Math.hypot(a.x - b.x, a.z - b.z); assert.ok(r.length < line * 1.7 + 60, `${from} to ${to}: ${r.length} m for ${line} m`);
+    const [x, z] = r.points.at(-1); assert.ok(Math.hypot(x - b.foot.x, z - b.foot.z) < 20, `${to}: ends before the house`);
+    length += r.length; street += r.street;
+  }
+  assert.ok(street < length * 0.05, `${street} of ${length} m in the road`);
 });

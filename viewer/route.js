@@ -1,5 +1,5 @@
-// Walking directions in walk mode: pick a building, place or room, get a route along the campus paths to its
-// entrance (viewer/paths.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
+// Walking directions in walk mode, in both places: pick a building, place, address or room, get a route along the paths to
+// its entrance (viewer/paths.json, a town's <town>-paths.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
 // indoor-math.js). Starts from the walker: the GPS position when follow me is on, else wherever they stand in
 // the model. viewer/nav.js draws the route and guides.
 import { suggestPlaces } from './places.js';
@@ -28,16 +28,21 @@ export function createRoute(app) {
   box.append(open, pick, card);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
-  let graph = null, unblocked = null, loading = null, indoor = null, indoorLoading = null, current = null, ask = 0;
+  let indoor = null, indoorLoading = null, current = null, ask = 0;
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
   // missing list blocks nothing
-  const blocked = () => fetch('./viewer/paths-blocked.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const loadGraph = () => loading ??= Promise.all([fetch('./viewer/paths.json').then(r => r.json()), blocked()])
-    .then(([j, b]) => { unblocked = b ? parsePaths(j) : null; return (graph = parsePaths(j, b)); })
-    .catch(() => { loading = null; return (graph = null); });
+  const nets = new Map(); // the campus's paths and each town's: { graph, unblocked, loading }
+  const net = () => { const at = app.away ?? ''; if (!nets.has(at)) nets.set(at, { graph: null, unblocked: null, loading: null }); return nets.get(at); };
+  const loadGraph = () => {
+    const n = net(), file = `./viewer/${app.away ? `${app.away}-` : ''}paths`;
+    const blocked = () => fetch(`${file}-blocked.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    return n.loading ??= Promise.all([fetch(`${file}.json`).then(r => r.json()), blocked()])
+      .then(([j, b]) => { n.unblocked = b ? parsePaths(j) : null; return (n.graph = parsePaths(j, b)); })
+      .catch(() => { n.loading = null; return null; });
+  };
   // a place every way to which crosses a blocked edge still gets a route, over it: better than none
-  const outdoor = (from, place, opts) => findRoute(graph, from, place, opts) ?? (unblocked && findRoute(unblocked, from, place, opts));
+  const outdoor = (from, place, opts) => { const { graph, unblocked } = net(); return findRoute(graph, from, place, opts) ?? (unblocked && findRoute(unblocked, from, place, opts)); };
   // the indoor graphs, the first time a room is chosen
   const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
@@ -52,15 +57,15 @@ export function createRoute(app) {
   const last = [];
   function offer() {
     const from = player.guide ?? player.position;
-    const asked = input.value.trim(), found = asked ? app.finder.find(asked, { limit: 6, only: null }) : { results: [], note: '' };
-    const places = asked ? found.results.map(h => h.place) : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
+    const asked = input.value.trim(), found = asked ? app.finder.find(asked, { limit: 6 }) : { results: [], note: '' }, here = app.away ?? null;
+    const places = asked ? found.results : suggestPlaces(app.places ?? [], from.x, from.z, last, 6).map(place => ({ place, map: here }));
     const note = text(found.note, 'route-none'); note.setAttribute('role', 'status');
-    list.replaceChildren(...(found.note ? [note] : []), ...places.map(place => {
+    list.replaceChildren(...(found.note ? [note] : []), ...places.map(({ place, map }) => {
       const li = document.createElement('li'); li.setAttribute('role', 'option');
       const b = document.createElement('button'); b.type = 'button';
-      const far = text(roundDistance(Math.hypot(place.x - from.x, place.z - from.z)), 'route-far');
+      const far = text(map === here ? roundDistance(Math.hypot(place.x - from.x, place.z - from.z)) : `By train, ${map ? 'Bloomfield' : 'Montclair'}`, 'route-far');
       b.append(text(place.name), far);
-      b.onclick = () => { showPick(false); go(place); };
+      b.onclick = () => { showPick(false); if (map === here) go(place); else toTrain(place, from); };
       li.append(b); return li;
     }));
   }
@@ -96,6 +101,13 @@ export function createRoute(app) {
   function text(t, cls = '') { const s = document.createElement('span'); s.className = cls; s.textContent = t; return s; }
   function clearButton() { const b = document.createElement('button'); b.type = 'button'; b.className = 'route-clear'; b.textContent = 'Clear route'; b.onclick = clear; return b; }
 
+  /** The other place is a train ride away: the way to the nearest station here. */
+  function toTrain(place, from) {
+    const far = p => Math.hypot(p.x - from.x, p.z - from.z), stop = (app.places ?? []).filter(p => p.kind === 'station').sort((a, b) => far(a) - far(b))[0];
+    if (!stop) return;
+    app.toast(app.away ? 'Take the train to Montclair' : 'Take the train to Bloomfield'); go(stop);
+  }
+
   /** Route from the walker to `place`. Resolves the route, or null when there is none. */
   async function go(place, { stepFree = free.checked, again = false } = {}) {
     const my = ++ask;
@@ -103,6 +115,7 @@ export function createRoute(app) {
     // the walker's position is stale until walk mode has put them on the ground
     while (!player.guide && (!player.placed || player.busy) && my === ask && app.state.mode === 'walk') await new Promise(r => setTimeout(r, 150));
     if (my !== ask) return null; // cleared, or left walk mode, while the map loaded or the walker landed
+    const { graph, unblocked } = net();
     if (!graph) { app.toast('Directions did not load'); return null; }
     const from = player.guide ?? player.position;
     let r = null;
@@ -143,6 +156,7 @@ export function createRoute(app) {
   }
 
   app.on('mode', ({ mode }) => { if (mode !== 'walk') { showPick(false); clear(); } });
+  app.on('away', () => { last.length = 0; showPick(false); clear(); }); // the paths and names there are others
 
-  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, get graph() { return graph; }, loadGraph };
+  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, get graph() { return net().graph; }, loadGraph };
 }
