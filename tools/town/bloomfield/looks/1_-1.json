@@ -437,6 +437,24 @@
    "left": {
     "1": 2,
     "2": 2
+   },
+   "back": {
+    "1": [
+     [
+      0.5,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "pair"
+     ],
+     [
+      0.72,
+      "small"
+     ]
+    ]
    }
   },
   "porches": [
@@ -460,12 +478,12 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
    "base",
-   "windows.right",
-   "windows.back"
+   "windows.right"
   ]
  },
  "1289132263": {
@@ -899,6 +917,19 @@
      ]
     ],
     "attic": []
+   },
+   "back": {
+    "1": [
+     [
+      0.3,
+      "door"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
+    "2": 1
    }
   },
   "porches": [
@@ -922,10 +953,10 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ],
   "unverified": [
-   "windows.back",
    "windows.left"
   ],
   "shutters": "#aac4d8",
@@ -2329,11 +2360,11 @@
  "s179_-30": {
   "wall": [
    "block",
-   "#aaa79d"
+   "#b9b8b2"
   ],
   "base": [
    "block",
-   "#aaa79d"
+   "#b9b8b2"
   ],
   "parts": [
    [
@@ -2410,7 +2441,15 @@
     "attic": []
    },
    "right": {
-    "1": [],
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 2.35
+      }
+     ]
+    ],
     "attic": []
    },
    "left": {
@@ -2431,7 +2470,15 @@
   "chimneys": [],
   "trim": "#d6d2c6",
   "garage": "#cfcbc0",
-  "unverified": true
+  "unverified": [
+   "windows",
+   "trim",
+   "garage"
+  ],
+  "roof": "#4a4b4c",
+  "src": [
+   "seen from the air, view of 2025"
+  ]
  },
  "s200_-32": {
   "wall": [
@@ -2649,7 +2696,6 @@
    "base",
    "front",
    "windows",
-   "porches",
    "trim",
    "garage",
    "door"
@@ -2657,7 +2703,8 @@
   "roof": "#9aa497",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s274_-61": {
@@ -2790,14 +2837,14 @@
   "unverified": [
    "wall",
    "base",
-   "porches",
    "trim",
    "garage",
    "door"
   ],
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s271_-42": {

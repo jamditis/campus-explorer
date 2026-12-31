@@ -204,12 +204,12 @@ def skin(rows, n, half=False):
     return f
 
 
-def fan(s, c, r, h, n, hue, turn=0.0):
+def fan(s, c, r, h, n, hue, turn=0.0, mat="paint"):
     """A low cone of n petals with its rim at c: a flower from afar."""
     pts = [polar(r, n, i + turn, c[2], c) for i in range(n)] + [(c[0], c[1], c[2] + h)]
     f = [(i, (i + 1) % n, n) for i in range(n)]
     tone = (hue, shade(hue, 0.86)) if n > 3 else (hue, hue)
-    s.tris(pts, f, "paint", [tone[i % 2] for i in range(n)])
+    s.tris(pts, f, mat, [tone[i % 2] for i in range(n)])
 
 
 @prop("arborvitae", most=BODY, solid=(-0.4, -0.4, 0.4, 0.4, 3.2), reach=260)
@@ -425,6 +425,106 @@ def steps_pot(s, lod):
         x, y, _ = polar(0.085, leaves, i, 0)
         plant(s, (x, y, 0.28), 0.1, 0.17, geranium[i % 3], dice, 6, 0.027, POTTED)
     plant(s, (0, 0, 0.33), 0.11, 0.19, geranium[0], dice, 7, 0.03, POTTED)
+
+
+def paddle(s, a, foot, long, wide, rise, hue, parts=3):
+    """A broad leaf that goes up out of a stem, bends over and ends in a point: two halves with a
+    fold between them, seen from both sides."""
+    c, d = math.cos(a), math.sin(a)
+    line = [(k / parts, math.sin(math.pi * (0.1 + 0.9 * (k / parts)) ** 0.8)) for k in range(parts)]
+    rows = []
+    for t, w in [*line, (1.0, 0.0)]:
+        out, up = long * (0.25 * t + 0.75 * t * t), rise * (1.55 * t - 0.62 * t * t)
+        half = wide / 2 * w
+        for side in (-1, 0, 1):
+            x, y = foot[0] + out * c - side * half * d, foot[1] + out * d + side * half * c
+            rows.append((x, y, foot[2] + up + 0.35 * half * abs(side)))
+    f = []
+    for k in range(parts):
+        for j in (0, 1):
+            p, q = 3 * k + j, 3 * k + 3 + j
+            f += [(p, q, q + 1), (p, q + 1, p + 1)] if k < parts - 1 else [(p, 3 * parts, p + 1)]
+    tones = [shade(hue, 1.12 if t[0] % 3 == 0 else 0.9) for t in f]
+    s.tris(rows, [t[::-1] for t in f], "paint", tones)
+    s.tris(rows, f, "paint", [shade(t, 0.82) for t in tones])
+
+
+@prop("canna", most=(900, 410, 120), reach=160)
+def canna(s, lod):
+    """Three cannas in a clump, 1.25 m high: bronze leaves 0.45 m long, a spike of red flowers."""
+    dice = random.Random(12)
+    bronze, reds = ("#6b4238", "#5c3d33", "#754a3a"), ("#cf2f2a", "#d9453a", "#b9272a")
+    for i in range(3):
+        x, y, _ = polar(0.17, 3, i, 0)
+        high, spin = 0.92 + 0.12 * i, 2.1 * i
+        if lod < 2:
+            s.tube([(x, y, 0), (x, y, high + 0.2)], 0.011, "paint", "#5f5a38", (5, 3)[lod])
+        for k in range((6, 5, 3)[lod]):
+            z = high * (0.06 + 0.14 * k * (1, 1.2, 2)[lod])
+            long = (0.36 - 0.025 * k) * dice.uniform(0.9, 1.1) * (1, 1, 1.15)[lod]
+            hue = bronze[(i + k) % 3]
+            paddle(s, spin + 2.3 * k, (x, y, z), long, 0.2, 0.42, hue, (4, 3, 2)[lod])
+        if lod == 2:
+            fan(s, (x, y, high + 0.12), 0.08, 0.16, 4, reds[0], i)
+            continue
+        for k in range((14, 7)[lod]):  # petals round the spike, the lower ones open
+            t, a = k / (13, 6)[lod], 2.4 * k + spin
+            r = (0.085 - 0.04 * t) * (1, 1.3)[lod]
+            with s.move(x, y, high + 0.04 + 0.19 * t, turn=math.degrees(a), pitch=-8 - 34 * t):
+                q = [(0, 0, 0), (r * 0.7, -r * 0.75, r * 0.5), (r * 1.5, 0, r * 1.15)]
+                q += [(r * 0.7, r * 0.75, r * 0.5)]
+                hue = reds[k % 3]
+                s.tris(q, [(0, 1, 2), (0, 2, 3)], "paint", [hue, shade(hue, 0.86)])
+                s.tris(q, [(2, 1, 0), (3, 2, 0)], "paint", [shade(hue, 0.8), shade(hue, 0.9)])
+
+
+BEDDING = [(-0.2, -0.21), (0.17, -0.2), (-0.02, 0.0), (-0.22, 0.2), (0.2, 0.19)]
+
+
+@prop("bed_flowers", most=OTHER, reach=120)
+def bed_flowers(s, lod):
+    """0.7 m by 0.7 of a bed planted close with low red and white begonias, 0.24 m high."""
+    dice = random.Random(21)
+    hues = ("#c8323a", IVORY, "#d2434a", "#c8323a", "#bd2f3a")
+    if lod == 0:
+        for (x, y), hue in zip(BEDDING, hues, strict=True):
+            plant(s, (x, y, 0.0), 0.225, 0.23, hue, dice, 15, 0.03)
+        return
+    n, m = ((5, 5), (3, 2))[lod - 1]
+    high = lambda i, j: 0.0 if i in (0, n - 1) else 0.2 + 0.03 * math.sin(2.3 * i + 3.1 * j)  # noqa: E731
+    if lod == 1:
+        rows = [[(0.38 * (2 * j / (m - 1) - 1), 0.38 * (2 * i / (n - 1) - 1),
+                  high(i, j) if 0 < j < m - 1 else 0.0) for j in range(m)]
+                for i in range(n)]  # fmt: skip
+        spots = [(0.62 * dice.random() - 0.31, 0.62 * dice.random() - 0.31, hues[k % 5])
+                 for k in range(26)]  # fmt: skip
+        cover(s, rows, spots, 0.045, dice, closed=False)
+        return
+    ring = lambda e, z: [(-e, -e, z), (e, -e, z), (e, e, z), (-e, e, z)]  # noqa: E731
+    leaf = mix(FAR, hues[0], 0.05)
+    s.loft([ring(0.36, 0), ring(0.33, 0.2)], "paint", leaf, caps=False)
+    q = ring(0.33, 0.2)
+    s.tris([*q, (0, 0, 0.23)], [(0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], "paint",
+           [mix(FAR, h, k) for h, k in ((hues[0], 0.5), (IVORY, 0.35), (hues[2], 0.4),
+                                        (hues[4], 0.3))])  # fmt: skip
+
+
+@prop("bloom", most=OTHER, reach=120)
+def bloom(s, lod):
+    """One low plant in flower, 0.3 m wide and 0.22 high; the spot colours its flowers."""
+    dice = random.Random(5)
+    n = (7, 5, 4)[lod]
+    rows = [[polar(0.15 * k * dice.uniform(0.94, 1.06), n, i, 0.2 * t) for i in range(n)]
+            for k, t in LOWS]  # fmt: skip
+    f = skin(2, n) + [(n + i, n + (i + 1) % n, 2 * n) for i in range(n)]
+    s.tris([p for row in rows for p in row] + [(0, 0, 0.2)], f, "leaf", LEAF)
+    for i in range((13, 7, 3)[lod]):
+        k = math.sqrt((i + 0.4) / (13, 7, 3)[lod])
+        a, r = 2.39996 * i, 0.135 * k
+        up = 0.215 - 0.1 * k * k
+        with s.move(*polar(r, 1, a / (2 * math.pi), up), turn=math.degrees(a), pitch=60 * k * k):
+            q = (0.027, 0.036, 0.062)[lod] * dice.uniform(0.85, 1.2)
+            fan(s, (0, 0, 0), q, q * 0.45, (5, 4, 3)[lod], "#ffffff", dice.random(), "petal")
 
 
 # ---- fences ----

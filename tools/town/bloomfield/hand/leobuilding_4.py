@@ -1,9 +1,10 @@
 """The Frank M. Leo Associates Building at the Six Points, the former Bloomfield Bank and Trust:
-a limestone base, its lower half painted white, with windows under flat arches, brown brick over it
-and a higher tower at the corner.
+a limestone base, its lower half painted white, with windows under flat arches, buff brick over it
+with dark brick between the windows of the long sides, and a higher tower at the corner.
 Outline and heights from the plan; the avenue's side and the entrance from a photograph of 2011
 (looks/-1_-2.json `src`), the Broad Street side after an old card, the rear and the
-awnings from photographs of August 2018 (Mapillary, page 332425728321457 and its neighbours)."""
+windows from photographs of August 2018 (Mapillary, page 332425728321457 and its neighbours), the
+colours and the two awnings as seen in the street in December 2026."""
 
 import math
 
@@ -23,15 +24,16 @@ RING = [
 BASE, STOREY, MAIN, TOWER, DEEP = 9.0, 3.35, 30.0, 34.3, 14.2  # DEEP: of the tower along a side
 PAINT = 4.4  # the white paint on the base ends here
 STONE = ("square_block", "wall_limestone_d9d4bf", "#d9d4bf")
-BRICK = material("brick", "#7d7265")
+BRICK = material("brick", "#a68f76")
 MATS = {
     "wall": STONE, "stone": STONE, "brick": BRICK, "plinth": material("concrete", "#7d848c"),
-    "trim": paint("#cbc5b6"), "dark": paint("#7d6e60"), "frame": paint("#34383a", "metal"),
+    "trim": paint("#cbc5b6"), "spandrel": material("brick", "#6f6050"),
+    "pier": material("brick", "#b6a78b"),
+    "dark": paint("#7d6e60"), "frame": paint("#34383a", "metal"),
     "glass": ("glass", "window", "#2b3640"), "ink": paint("#35322e", "metal"),
     "white": paint("#e4e4e0", "metal"), "paint": ("square_block", "wall_limestone_e9e6d8",
     "#e9e6d8"),
     "dark_green": paint("#24543a", "plaster"), "lime": paint("#9ab53d", "plaster"),
-    "blue": paint("#2f62b5", "plaster"),
     "bronze": paint("#3a2f28", "metal"),
     "sash": paint("#73808c", "metal"),
 }  # fmt: skip
@@ -105,8 +107,9 @@ def side(m, a, b, low, flip):
         )
         end = s + 1.5
     if not flip:  # the avenue's side, from the far end to the corner
-        for s, cloth in zip(arches, ("dark_green", "lime", "blue", "blue"), strict=True):
+        for s, cloth in zip(arches, ("dark_green", "lime"), strict=False):
             awning(w, s, z, cloth)
+        letters.write(w, "SUBWAY", 0.42, arches[0], z + 4.35, "lime", 0.1)
     p.flat(end, p.len, z + 1.6, z + big, "stone")
     p.flat(end, p.len, z + 1.6, z + PAINT, "paint", 0.012)
     p.flat(0, p.len, z + big, z + BASE, "stone")
@@ -138,13 +141,13 @@ def side(m, a, b, low, flip):
     for k in range(6):
         f = z + BASE + STOREY * k
         row = [(c + d, 0.85, f + 0.85, f + 2.65) for c in mids for d in (-0.62, 0.62)]
-        holes(p, f, f + STOREY, row, "brick", detail=2 if k < 3 else 1)
+        holes(p, f, f + STOREY, row, "spandrel", detail=2 if k < 3 else 1)
     p.flat(0, p.len, z + BASE + 6 * STOREY, z + MAIN, "brick")
     for c in range(9):
         s = min(max(pair * c, 0.35), p.len - 0.35)
-        p.slab(s - 0.3, s + 0.3, z + BASE + 0.1, z + MAIN - 0.5, 0.2, "brick")
+        p.slab(s - 0.3, s + 0.3, z + BASE + 0.1, z + MAIN - 0.5, 0.2, "pier")
     for c in mids:
-        p.slab(c - 0.13, c + 0.13, z + BASE + 0.1, z + MAIN - 0.9, 0.12, "brick")
+        p.slab(c - 0.13, c + 0.13, z + BASE + 0.1, z + MAIN - 0.9, 0.12, "pier")
         p.slab(c - 0.22, c + 0.22, z + MAIN - 1.0, z + MAIN - 0.35, 0.2, "trim")
     p.slab(-0.02, p.len + 0.02, z + MAIN, z + MAIN + 0.14, 0.08, "trim", back=-0.34)
     crown(

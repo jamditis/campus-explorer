@@ -19,6 +19,7 @@ CREASE = math.cos(math.radians(38))
 # what the viewer makes of each: viewer/props.js
 MATS = (
     "paint",  # painted metal, plastic, stone, wood, soil: its colour alone
+    "petal",  # flowers: the colour times the instance's own tint
     "gloss",  # a car's body: the colour times the instance's own tint
     "glass",  # a car's window, a shelter's pane: dark and smooth
     "lens",  # the glass of a street lamp over a road, lit after dark

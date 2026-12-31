@@ -151,15 +151,16 @@ def ground(m, p, holes, hidden, hand=(), walks=None, square=0):
         new = areas(walks.difference(taken, grid_size=0.001))
         d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
     shapes = {"hole": unary_union([holes, hidden]), **d}
-    low = {"road", "white", "yellow"}
+    low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
     with m.inferred(lambda mat: mat != GROUND["lawn"]):
-        side, whose = {}, {}
+        side, whose, plan = {}, {}, box(p.x0, p.y0, p.x1, p.y1)
         for f, name in faces_of(shapes, p.window.bounds, CELL):
             if name == "hole":
                 continue
-            name = name or "yard"
+            if name is None:  # past the plan's edge a walk or a street goes on over the grass
+                name = "yard" if plan.contains(f.representative_point()) else "lawn"
             drop = KERB if name in low else 0.0
             at = lay(m, f, look[name], lambda x, y, drop=drop: p.z(x, y) - drop, p.up)
             for a, b in edges(f):
@@ -657,7 +658,8 @@ def main(folder, out, window=None):
     ground(m, p, holes, ends, hand, walks, where["square"])
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
-    p.props = props.Props(p)
+    p.own.grown(p.d)  # trees whose kind somebody saw
+    p.props = m.props = props.Props(p)
     p.props.ready(p.laid["road"], holes)
     n = mesh_math.Mesh.triangles(m)
     print("ground and decks", n)
@@ -681,8 +683,11 @@ def main(folder, out, window=None):
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
     if window:
-        mesh_math.write_glb(m.square(None, None, where["origin"]), out,
-                            {"treeList": tree_list(p, [])}, "tools/town/square.py")  # fmt: skip
+        p.props.rows = [r for r in p.props.rows if p.window.intersects(Point(r[1], r[2]))]
+        extras = {"treeList": tree_list(p, []),
+                  "propList": p.props.square(None, None, m.cell, where["origin"])}  # fmt: skip
+        mesh_math.write_glb(m.square(None, None, where["origin"]), out, extras,
+                            "tools/town/square.py")  # fmt: skip
         return
     far = read(folder, "far")
     # the river and the parks lie where the map has them

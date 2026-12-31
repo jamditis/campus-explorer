@@ -1,10 +1,12 @@
-"""Nine houses that the kit builds from their looks (looks/-4_-2.json), each with the one thing a
-look cannot say, as it was seen in the street in 2020, 2025 and 2026: an open balcony on the roof of
-the porch, a porch with a half-round front, a closed porch with openings of its own (round arches,
-or windows without the shutters of the house), a porch of four equal arches, a door with a round
-head in a small gable of brick, shutters in a gable, a red-brown edge of the roof, steps in two
-flights with a landing between them. UNVERIFIED: the sizes of all of them, and where
-the openings of the closed porches stand."""
+"""Nine houses that the kit builds from their looks (looks/-4_-2.json), each with what a look
+cannot say, as it was seen in the street in 2018 to 2026: an open balcony on the roof of the porch,
+a porch whose piece round the corner is closed, a porch with a half-round front, a closed porch
+with openings of its own, an open recess behind a round arch, a porch of four equal arches,
+shutters in a gable, a dark red line between the floors and at the eaves, a red-brown edge of the
+roof, steps in two flights with a landing between them, a hipped dormer in the pointed roof of a
+corner bay, columns on piers of block, basement windows, a bay that ends on the porch roof.
+UNVERIFIED: the sizes of all of them, and where the openings of the closed porches and of the
+basement stand."""
 
 import math
 from contextlib import contextmanager
@@ -18,28 +20,47 @@ from facade import Wall
 from shapely.geometry import Point, Polygon
 
 BALCONY = ("s-493_-256", "s-607_-191")
+SIDED = "s-493_-256"
 BOW = "s-639_-231"
 FOUR = "s-636_-172"
-ROUND_DOOR = "s-548_-226"
 GAMBREL = "s-554_-283"
 GLAZED = "s-533_-235"
 EDGED = "s-607_-191"
 # the openings of the front of a closed porch, from its left end: (share, kind, more); the door
 # stands where the look has it
-ARCH = {"w": 1.05, "h": 1.95, "sill": 0.55, "shutters": False}
-PAIR = {"w": 1.4, "h": 1.45, "sill": 0.75, "shutters": False}
+ARCH = {"w": 1.02, "h": 1.95, "sill": 0.55, "shutters": False}
 CLOSED = {
-    "s-623_-241": [(k, "arch", ARCH) for k in (0.09, 0.25, 0.41, 0.75, 0.91)],
+    "s-623_-241": [(k, "arch", ARCH) for k in (0.08, 0.22, 0.36, 0.5, 0.89)],
     GAMBREL: [
         (None, "arch", {"w": 2.3, "h": 2.5, "sill": 0.0, "shutters": False}),
-        (0.72, "pair", PAIR | {"w": 2.2}),
     ],
     GLAZED: [
         (k, "picture", {"w": 0.42, "h": 1.55, "sill": 0.5, "shutters": False}) for k in (0.13, 0.87)
     ],
-    "s-630_-309": [(k, "pair", PAIR) for k in (0.13, 0.37, 0.87)],
 }
-IDS = (*BALCONY, BOW, FOUR, ROUND_DOOR, *CLOSED)  # fmt: skip
+POINTED = (BOW, "s-623_-241")  # a dormer in the pointed roof of the corner bay
+SHUT_GABLES = (GAMBREL, "s-630_-309")
+IDS = (*BALCONY, BOW, FOUR, *CLOSED, "s-630_-309")
+
+
+def recess(w, t, more, z0, z1, thick=0.16):
+    """A wall with an open round arch, no glass in it: what lies behind shows."""
+    r, n, wall = more["w"] / 2, 14, w.mats["wall"]
+    foot = min(z0 + more["h"], z1 - 0.16) - r
+    arc = [(t - r * math.cos(math.pi * k / n), foot + r * math.sin(math.pi * k / n))
+           for k in range(n + 1)]  # fmt: skip
+    line = [(t - r, z0), *arc, (t + r, z0)]
+    rings = [[(0, z0), (t - r, z0), (t - r, z1), (0, z1)],
+             [(t + r, z0), (w.len, z0), (w.len, z1), (t + r, z1)]]  # fmt: skip
+    rings += [[p, q, (q[0], z1), (p[0], z1)] for p, q in zip(arc, arc[1:], strict=False)]
+    for ring in rings:
+        w.m.poly([w.at(*q) for q in ring], wall)
+        w.m.poly([w.at(*q, -thick) for q in ring[::-1]], wall)
+    for p, q in zip(line, line[1:], strict=False):
+        w.m.poly([w.at(*p), w.at(*p, -thick), w.at(*q, -thick), w.at(*q)], w.mats["trim"])
+    for a, b in ((t - r - 0.12, t - r), (t + r, t + r + 0.12)):
+        w.flat(a, b, z0, foot, "trim", 0.035)
+    sides.ring(w, t, foot, r, 0.12, "trim", out=0.035)
 
 
 def closed(rows):
@@ -59,13 +80,17 @@ def closed(rows):
                         (door, "door", {"light": 0.6})
                     ]
             else:
-                row = [(w.len / 2, *rows[-1][1:])] if w.len > 1.4 else []
+                plain = any(at is None for at, *_ in rows)  # the ends of an open recess
+                row = [(w.len / 2, *rows[-1][1:])] if w.len > 1.4 and not plain else []
                 row = [(t, k, more | {"w": min(more["w"], w.len - 0.5)}) for t, k, more in row]
-            sides.strip(w, low, house.low + head, row, house.look, 2)
-            for t, kind, more in row:  # an open arch: dark, without the bars of a sash
-                if kind == "arch" and not more["sill"]:
-                    half = more["w"] / 2
-                    sides.glass(w, t - half, t + half, low, low + more["h"], True, -0.03)
+            if row and not row[-1][2].get("sill", 1):
+                recess(w, row[-1][0], row[-1][2], low, house.low + head)
+            else:
+                sides.strip(w, low, house.low + head, row, house.look, 2)
+                if any(at is None for at, *_ in rows):  # seen from within through the arch
+                    ring = [(0, low), (w.len, low), (w.len, low + head), (0, low + head)]
+                    ring = [w.at(t, min(z, house.low + head), -0.03) for t, z in ring]
+                    w.m.poly(ring[::-1], w.mats["wall"])
             za, zb = p.z(*a), p.z(*b)
             if max(za, zb) > head + 0.05:  # up to a roof that leans on the house
                 house.face([(*a, head), (*b, head), (*b, zb), (*a, za)], "wall")
@@ -153,27 +178,121 @@ class Edged(houses.House):
         self.m.prism(ring, z - 0.19, z + 0.01, looks.paint(self.EDGE), bottom=True)
 
 
-class Tudor(houses.House):
-    """A house whose small front gables are of brick on every side."""
+def axis_of(h, q):
+    """The middle of a tower on the front: `spot(t, d)`, t metres to the right of it and d before
+    it, in the frame of the house."""
+    s = h.head
+    (lo, hi), way, sign = h.extent[s], sum(fore.OUT[s]), h.sign(s)
+    t0 = lo + (hi - lo) * q["at"]
+    face = h.wall_line(h.owner(s, min(max(t0, lo), hi), 1), s) + way * q["out"]
 
-    def walls(self, p, *more):
-        old = self.look
-        if p is not self.main and p.kind == "ridge_x":
-            brick = old["walls"]["front"]
-            self.look = old | {"walls": dict.fromkeys(("front", "left", "right"), brick)}
-        super().walls(p, *more)
-        self.look = old
+    def spot(t, d):
+        a, b = sign * (t0 + t), face + way * d
+        return (a, b) if s in "sn" else (b, a)
+
+    return spot
+
+
+def band(h, q, size, z0, z1, mat):
+    """A board round a tower, `size` times as wide as it is."""
+    x, y = axis_of(h, q)(0, 0)
+    ring = [h.xy(x + a * size, y + b * size) for a, b in fore.plan_of(q["shape"], q["wide"])]
+    h.m.prism(ring, h.low + z0, h.low + z1, mat, bottom=True)
+
+
+class Pointed(houses.House):
+    """A corner bay with a pointed roof and a hipped dormer with one window in the front of it."""
+
+    def tower(self, q):
+        strip = sides.strip
+
+        def one_below(w, z0, z1, row, *more):
+            """One wide window on the first floor, the pair on the second."""
+            if z0 < self.low + self.base + 0.1:
+                row = [(s, "sash", {"w": 1.3, "h": 1.6}) for s, *_ in row]
+            strip(w, z0, z1, row, *more)
+
+        with instead("strip", one_below if self.look["id"] == BOW else strip, sides):
+            super().tower(q)
+        spot, wide = axis_of(self, q), q["wide"]
+        rim, half, near = wide / 2 * 1.14, 0.6, wide / 2 - 0.12
+        up = lambda d: q["high"] + q["peak"] * (1 - d / rim)  # noqa: E731
+        foot, eaves, top = up(near), q["high"] + 1.7, q["high"] + 2.45
+        ends = [spot(t, d) for t in (-half, half) for d in (near, 0.3)]
+        xs, ys = (sorted(e[k] for e in ends) for k in (0, 1))
+        with self.m.inferred():
+            far = spot(0, 0.3)[1 if self.head in "sn" else 0]
+            self.small_hip([xs[0], xs[-1], ys[0], ys[-1], self.head, top], eaves, far)
+            for a, b in ((spot(-half, near), spot(half, near)), (spot(half, near), spot(half, 0.3)),
+                         (spot(-half, 0.3), spot(-half, near))):  # fmt: skip
+                w = Wall(self.m, self.xy(*a), self.xy(*b), self.mats)
+                w.flat(0, w.len, self.low + foot - 0.35, self.low + eaves, "wall")
+                if a == spot(-half, near):
+                    sides.flat_window(w, half, self.low + foot + 0.16, 0.74, eaves - foot - 0.3,
+                                      self.look)  # fmt: skip
+
+
+def window_box(h, w, s, z, wide):
+    """A white box with plants under a window, its upper edge at z."""
+    w.slab(s - wide / 2, s + wide / 2, z - 0.24, z, 0.26, "trim")
+    green = Wall(h.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
+                 w.mats | {"green": h.solid("#4c6638", "hedge")})  # fmt: skip
+    green.slab(s - wide / 2 + 0.05, s + wide / 2 - 0.05, z, z + 0.13, 0.22, "green", back=0.05)
+
+
+def ends_on_the_porch(window):
+    """porches.bay_window for a bay whose foot stands on the roof of the porch."""
+
+    def own(w, s, z0, z1, spec, look, detail, storeys, _foot):
+        window(w, s, z0, z1, spec, look, detail, storeys, z0 - 0.12)
+
+    return own
+
+
+def piered(post):
+    """porches.post, a round column on a pier of block that goes down to the ground."""
+
+    def own(house, q, kind, z, top, *more):
+        c = house.xy(*q)
+        house.m.box(c, house.u, (0.26, 0.26), house.ground(*c) - 0.2, house.low + z + 0.92,
+                    house.mats["pier"])  # fmt: skip
+        post(house, q, kind, z + 0.92, top, *more)
+
+    return own
+
+
+def turned_rail(bay):
+    """porches.bay with the bars of its rail, however plain the rest of the house is drawn."""
+
+    def own(house, *more):
+        fine, house.fine = house.fine, 2
+        bay(house, *more)
+        house.fine = fine
+
+    return own
+
+
+def basement(h):
+    """Low windows in the high foundation at both flanks of the house."""
+    for name, places in (("left", (0.16, 0.34, 0.68)), ("right", (0.3, 0.6))):
+        s = h.side_named(name)
+        lo, hi = h.extent[s]
+        for at in places:
+            t = lo + (hi - lo) * at
+            p = h.owner(s, t, 1)
+            w = Wall(h.m, *(h.xy(*q) for q in p.side(s)), h.mats)
+            sides.flat_window(w, t - h.line(p, s)[0], h.low + 0.36, 0.75, 0.42, h.look, panes=False)
 
 
 @contextmanager
-def instead(name, own):
-    """One function of the kit's porches replaced while a house is built."""
-    old = getattr(fore, name)
-    setattr(fore, name, own)
+def instead(name, own, of=fore):
+    """One function of the kit replaced while a house is built."""
+    old = getattr(of, name)
+    setattr(of, name, own)
     try:
         yield
     finally:
-        setattr(fore, name, old)
+        setattr(of, name, old)
 
 
 def balcony(h):
@@ -198,9 +317,9 @@ def balcony(h):
             fore.bay(h, line[s], s, cuts, (), p.low, top, {"posts": "square"})
 
 
-def bow(h, at=0.72, r=2.25, straight=0.7, top=3.35):
+def bow(h, at=0.72, r=2.25, straight=0.7, tall=2.8):
     """A flat-roofed porch with a half-round front on paired columns, before an east side."""
-    s, m, mats, low = h.head, h.m, h.mats, h.low
+    s, m, mats, low, top = h.head, h.m, h.mats, h.low, h.base + tall
     lo, hi = h.extent[s]
     t0, face = lo + (hi - lo) * at, h.wall_line(h.owner(s, lo + (hi - lo) * at, 1), s)
     way, sign = sum(fore.OUT[s]), h.sign(s)
@@ -248,27 +367,40 @@ def bow(h, at=0.72, r=2.25, straight=0.7, top=3.35):
     fore.steps(h, spot(0, straight + r), s, 0.8)
 
 
-def round_head(h):
-    """The half circle over the front door: its dark boards in a ring of the trim."""
-    s = h.head
-    t = h.groups[0][0]
-    p = h.owner(s, t, 1)
-    w = Wall(h.m, *(h.xy(*q) for q in p.side(s)), h.mats)
-    mid, z = t - h.line(p, s)[0], h.low + h.base + 2.1
-    for r, out, mat in ((0.62, 0.05, "trim"), (0.5, 0.07, "door")):
-        ring = [w.at(mid + r * math.cos(math.pi * k / 12), z + r * math.sin(math.pi * k / 12), out)
-                for k in range(13)]  # fmt: skip
-        h.m.poly(ring, h.mats[mat])
-
-
 def gable_shutters(h):
     """Two shutters beside the wide window in the front gable."""
-    s, at = h.head, h.look["windows"]["front"]["attic"][0]
-    w = Wall(h.m, *(h.xy(*q) for q in h.main.side(s)), h.mats)
-    mid, half = w.len * at[0], at[2]["w"] / 2
-    z = h.low + h.main.z(*h.main.side(s)[0]) + at[2]["sill"]
-    for a in (mid - half - 0.62, mid + half + 0.14):
-        w.slab(a, a + 0.48, z - 0.05, z + at[2]["h"] + 0.05, 0.05, "shutter")
+    s, (at, _, more) = h.head, h.look["windows"]["front"]["attic"][0]
+    p = next((q for q in h.parts if q.kind == "gambrel_x"), h.main)
+    w = Wall(h.m, *(h.xy(*q) for q in p.side(s)), h.mats)
+    (lo, hi), half = h.extent[s], more["w"] / 2
+    mid, leaf = lo + (hi - lo) * at - h.line(p, s)[0], 0.48 if half > 0.8 else 0.3
+    z = h.low + p.z(*p.side(s)[0]) + more["sill"]
+    for a in (mid - half - 0.14 - leaf, mid + half + 0.14):
+        w.slab(a, a + leaf, z - 0.05, z + more["h"] + 0.05, 0.05, "shutter")
+
+
+def closed_side(porch):
+    """porches.porch, the piece round the corner closed with windows."""
+
+    def own(house, p, spec, shut):
+        if p.piece == "side":
+            spec = spec | {"kind": "enclosed", "wall": house.look["walls"]["1"]}
+        porch(house, p, spec, shut)
+
+    return own
+
+
+def line_round(h, colour="#6d2a28"):
+    """A thin dark red board between the floors, and one on the edge of the eaves."""
+    p, mat = h.main, looks.paint(colour)
+    for s in houses.SIDES:
+        for inset, z, half, out in ((True, h.base + h.storey(p), 0.06, 0.05),
+                                    (False, p.low - 0.05, 0.05, 0.02)):  # fmt: skip
+            w = Wall(h.m, *(h.xy(*q) for q in p.side(s, inset)), h.mats | {"line": mat})
+            w.slab(0, w.len, h.low + z - half, h.low + z + half, out, "line", under=True)
+    for q in h.look["towers"]:
+        band(h, q, 1.027, h.base + h.storey(p) - 0.06, h.base + h.storey(p) + 0.06, mat)
+        band(h, q, 1.155, q["high"] - 0.1, q["high"] + 0.005, mat)
 
 
 def back_of(h):
@@ -288,27 +420,44 @@ def build(m, p):
         if i not in IDS:
             continue
         known = table[i]
-        kind = {ROUND_DOOR: Tudor, EDGED: Edged}.get(i, houses.House)
-        h = kind(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
+        kind = {EDGED: Edged} | dict.fromkeys(POINTED, Pointed)
+        h = kind.get(i, houses.House)(
+            m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y))
+        )
+        h.look = h.look | {"id": i}
         detail = p.own.detail(Polygon(b["body"][0][0]))
         own = ("walls", closed(CLOSED[i])) if i in CLOSED else ("spaced", four)
+        if i == SIDED:
+            own = ("porch", closed_side(fore.porch))
+            h.mats["chimney"] = looks.material("brick", "#4b4644")  # small and dark
+        elif i == EDGED:
+            own = ("bay_window", ends_on_the_porch(fore.bay_window))
+        rail = turned_rail(fore.bay) if i in BALCONY else fore.bay
+        post = piered(fore.post) if i == SIDED else fore.post
         with m.inferred(looks.guessed(b, known).__contains__):
-            if i in CLOSED or i == FOUR:
+            if i in CLOSED or i in (FOUR, SIDED, EDGED):
                 two = flights(i == GLAZED) if i in (GLAZED, FOUR) else fore.steps
-                with instead(*own), instead("steps", two):
-                    h.build(detail)
+                with instead(*own), instead("steps", two), instead("bay", rail):
+                    with instead("post", post):
+                        h.build(detail)
             else:
                 h.build(detail)
         with m.inferred():
             if i in BALCONY:
-                balcony(h)
+                with instead("bay", rail):
+                    balcony(h)
             elif i == BOW:
                 bow(h)
-            elif i == ROUND_DOOR and h.groups:
-                round_head(h)
+                line_round(h)
+                q = h.look["towers"][0]
+                spot, d, z = axis_of(h, q), q["wide"] / 2, (h.base + q["high"]) / 2 + 0.78
+                w = Wall(m, *(h.xy(*spot(t, d)) for t in (-1.2, 1.2)), h.mats)
+                window_box(h, w, 1.2, h.low + z - 0.12, 1.7)
+            if i == SIDED:
+                basement(h)
             if i == FOUR:
                 back_of(h)
-            if i == GAMBREL:
+            if i in SHUT_GABLES:
                 gable_shutters(h)
         if h.doorway:
             p.homes.append((i, *h.doorway))

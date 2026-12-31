@@ -1,13 +1,14 @@
 """Six houses that the kit builds from their looks (looks/-5_-4.json), each with what a look
 cannot say. Two houses of the 1960s and 70s with two floors over garages: the front door one floor
-up at the head of a stair, low walls beside the drive, and at one of them a bow window. A house with
-a rail on its flat porch and white sheets on its four flat roof corners. A large hipped house with
-bows at both ends of its front, white boards up its corners and round heads on the three windows of
-its dormer. A house with a green edge to its porch, and a cottage with a thick chimney of rough
-stone before its front and a drive beside it. All of it was seen in the street in views of 2024 or
-from the air in October 2026; one stair and the white corners show on the aerial of 2020.
-UNVERIFIED: all sizes, how many faces the bows have, that they go through both floors, what the
-stairs are made of, how wide the cottage's drive is, and where the skylight lies."""
+up at the head of a stair, low walls beside the drive, and at one of them a shallow bow of three
+panes. A house with white sheets on its four flat roof corners. A large hipped house with bows at
+both ends of its front, a white panel with a niche between them, white boards up its corners and
+round heads on the three windows of its dormer. A house with a green edge to its porch, green sills
+and a stack of brick up its side, and a cottage with a thick chimney before its front, lamps at its
+door and a drive beside it. All of it was seen in the street in views of 2024 or from the air in
+October 2026; one stair, the pipes, the chimneys and the white corners show on the aerial of 2020.
+UNVERIFIED: all sizes and curves, how high the stairs climb, how wide the cottage's drive is, where
+the skylight lies, and which edge of the porch is the green one."""
 
 import math
 from functools import partial
@@ -26,11 +27,17 @@ ARCHED, GREEN, COTTAGE = "s-679_-513", "s-666_-496", "s-658_-483"
 IDS = (LOW_BROWN, BOW, CORNERS, ARCHED, GREEN, COTTAGE)
 # id: the stair's place on the front and its flight in metres, the two edges of the drive
 STAIRS = {LOW_BROWN: (0.13, 3.0, (0.28, 0.98)), BOW: (0.88, 3.0, (0.03, 0.75))}
+# id: what the stair is made of
+TREADS = {LOW_BROWN: ("brick", "#94523f"), BOW: ("concrete", "#7b6c62")}
+# id: a small pipe on the roof: its place in the house's frame, how high it stands, half its width
+PIPES = {LOW_BROWN: (8.25, 4.5, 0.5, 0.05), BOW: (11.4, 0.9, 0.45, 0.07),
+         CORNERS: (5.25, 1.4, 1.1, 0.07)}  # fmt: skip
 # id: the bows, (place on the front, width, depth, floors, sill, height of the glass)
 BOWS = {
-    BOW: [(0.36, 2.9, 0.5, (2,), 0.7, 1.35)],
-    ARCHED: [(0.16, 3.1, 0.8, (1, 2), 0.7, 1.75), (0.84, 3.1, 0.8, (1, 2), 0.7, 1.75)],
+    BOW: [(0.4, 3.0, 0.4, (2,), 0.7, 1.35)],
+    ARCHED: [(0.137, 2.9, 0.8, (1, 2), 0.7, 1.75), (0.863, 2.9, 0.8, (1, 2), 0.7, 1.75)],
 }
+POSTS = (0.37, 4.22, 8.05, 9.98)  # the green porch's, in metres along its roof's edge
 # id: the drive: the plan's corner and turn of the house, its four corners in that frame (from the
 # garages or the back to the sidewalk), its colour
 DRIVES = {
@@ -128,7 +135,9 @@ def stair(h, at, flight, drive, deep=1.2, half=0.75):
     w, s, p = front(h, at, 2)
     old, h.base = h.base, h.base + h.storey(p)
     spec = {"at": at, "wide": 2 * half, "deep": deep, "flight": flight, "rail": True}
+    kept, h.mats = h.mats, h.mats | {"steps": looks.material(*TREADS[h.row["id"]])}
     fore.stoop(h, spec, h.head)
+    h.mats = kept
     z, h.base = h.low + h.base, old
     rail = h.mats.get("rail", h.mats["trim"])
     for e in (s - half + 0.05, s + half - 0.05):  # as high as the post at the head of the flight
@@ -175,16 +184,15 @@ def drive(h, ring, colour):
             h.m.poly(f[::-1], mat)
 
 
-def pipe(h):
-    """The small dark pipe at the peak of the roof."""
-    p = h.main
-    c = h.xy((p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2)
-    top = h.low + p.top()
-    h.m.box(c, h.u, (0.05, 0.05), top - 0.1, top + 0.5, looks.paint("#3b3a39", "metal"))
+def pipe(h, x, y, high, half):
+    """A small dark pipe on the roof."""
+    top = h.low + max(p.z(x, y) for p in h.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1)
+    h.m.box(h.xy(x, y), h.u, (half, half), top - 0.2, top + high, looks.paint("#3b3a39", "metal"))
 
 
-def bow(h, at, wide, deep, floors, sill, tall, n=5):
-    """A window in a shallow curve of `n` faces before the front, a pane in each."""
+def bow(h, at, wide, deep, floors, sill, tall, n=3):
+    """A window in a shallow curve of `n` faces before the front, a pane in each; where it goes
+    through two floors the lower one has a window in the middle face only."""
     w, s, p = front(h, at, max(floors))
     line = [(s - wide / 2 * math.cos(math.pi * k / n), deep * math.sin(math.pi * k / n))
             for k in range(n + 1)]  # fmt: skip
@@ -194,10 +202,12 @@ def bow(h, at, wide, deep, floors, sill, tall, n=5):
     hangs = min(floors) > 1
     z0, z1 = (z0 + 0.35, z1 - 0.12) if hangs else (z0, z1)
     white = "trim" if hangs else "wall"
-    for (a, oa), (b, ob) in zip(line, line[1:], strict=False):
+    for k, ((a, oa), (b, ob)) in enumerate(zip(line, line[1:], strict=False)):
         q = Wall(h.m, w.at(a, 0, oa)[:2], w.at(b, 0, ob)[:2], h.mats)
         q.flat(0, q.len, z0, z1, white)
         for f in floors:
+            if not hangs and f == 1 and k != n // 2:
+                continue
             z = h.low + h.base + high * (f - 1) + sill
             side = 0.07 if hangs else 0.16
             sides.flat_window(q, q.len / 2, z, q.len - 2 * side, tall, h.look, panes=not hangs)
@@ -219,7 +229,7 @@ def before_porch(h):
 
 
 def corners(h):
-    """White sheets on the flat corners of the roof, and white balusters round the porch's."""
+    """White sheets on the flat corners of the roof and a skylight."""
     white = looks.paint("#eceae4")
     for p in h.solids:
         if p.kind == "flat":
@@ -231,51 +241,121 @@ def corners(h):
     for a, b in zip(ring, [*ring[1:], ring[0]], strict=True):
         h.m.poly([h.pt(*b), h.pt(*a), h.pt(*a[:2], a[2] + 0.1), h.pt(*b[:2], b[2] + 0.1)], white)
     h.m.poly([h.pt(x, y, z + 0.1) for x, y, z in ring], white)
-    w, p = before_porch(h)
-    deep = (p.y1 - p.y0) if h.head in "sn" else (p.x1 - p.x0)
-    z, high, e = h.low + p.low, 0.75, 0.15
-    runs = [
-        ((e, -e), (w.len - e, -e)),
-        ((e, -e), (e, -deep)),
-        ((w.len - e, -e), (w.len - e, -deep)),
-    ]
-    for a, b in runs:
-        long, n = math.dist(a, b), max(2, round(math.dist(a, b) / (0.16 if h.fine > 1 else 0.3)))
-        p0, p1 = w.at(a[0], 0, a[1])[:2], w.at(b[0], 0, b[1])[:2]
-        u = ((p1[0] - p0[0]) / long, (p1[1] - p0[1]) / long)
-        mid = ((p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2)
-        for z0, z1 in ((0.06, 0.12), (high - 0.08, high)):
-            h.m.box(mid, u, (long / 2, 0.04), z + z0, z + z1, h.mats["trim"], bottom=True)
-        for k in range(n + 1):
-            r = 0.06 if k in (0, n) else 0.02
-            q = (p0[0] + u[0] * long * k / n, p0[1] + u[1] * long * k / n)
-            h.m.box(q, u, (r, r), z, z + high - (0 if r > 0.02 else 0.08), h.mats["trim"])
 
 
 def boards(h):
-    """White boards up the corners of the front."""
+    """White boards up the corners of the front, and on its upper floor a white panel with a niche
+    that has a round head."""
     w, _, p = front(h, 0.02)
+    s, z = w.len / 2, h.low + h.base + h.storey(p)
+    w.slab(s - 0.75, s + 0.75, z + 0.25, h.low + p.low - 0.15, 0.05, "trim")
+    r, foot, top = 0.36, z + 0.6, z + 1.75
+    turn = [math.pi * k / 10 for k in range(11)]
+    ring = [(s - r, foot), (s + r, foot), *((s + r * math.cos(t), top + r * math.sin(t))
+                                            for t in turn)]  # fmt: skip
+    h.m.poly([w.at(*q, 0.06) for q in ring], looks.paint("#a9aaa6"))
+    sides.ring(w, s, top, r, 0.09, "trim", out=0.09)
+    w.slab(s - r - 0.12, s + r + 0.12, foot - 0.1, foot, 0.16, "trim")
     for a, b in ((0.0, 0.32), (w.len - 0.32, w.len)):
         w.slab(a, b, h.low + h.base, h.low + p.low - 0.1, 0.06, "trim")
         w.slab(a, b, h.low + p.low - 0.4, h.low + p.low - 0.1, 0.1, "trim")
 
 
 def green_edge(h):
-    """A green board at the edge of the porch's roof, along its front and round both ends."""
+    """A green board at the edge of the porch's floor, along its front and round both ends, small
+    brackets at its posts, green sills on the upper floor."""
     _, p = before_porch(h)
     back = {"s": "n", "n": "s", "e": "w", "w": "e"}[h.head]
     for s in "senw":
         if s != back:
             a, b = p.side(s, inset=False)
             w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-            e = 0.03 if s == h.head else 0.0  # the front one covers the ends of the others
-            w.slab(-e, w.len + e, h.low + p.low - 0.2, h.low + p.low + 0.02, 0.03, "green")
+            after = "senw"["senw".index(h.head) - 3] == s  # it begins at the front's corner
+            c = 0.2 if s == h.head or after else 0.0
+            d = 0.2 if s == h.head or not after else 0.0
+            w.slab(c, w.len - d, h.low + h.base - 0.2, h.low + h.base + 0.02,
+                   -0.2, "green", back=-0.3)  # fmt: skip
+    w, p = before_porch(h)
+    z, low = h.low + p.low - 0.3, h.low + h.base + h.storey(h.main)
+    for t in POSTS:
+        for way in (-1, 1):
+            if 0.3 < t + 0.4 * way < w.len - 0.3:
+                q = [
+                    w.at(t + way * e, z + f, -0.37) for e, f in ((0.12, 0), (0.42, 0), (0.12, -0.3))
+                ]
+                h.m.poly(q, h.mats["trim"])
+                h.m.poly(q[::-1], h.mats["trim"])
+    for at in (0.13, 0.5, 0.87):
+        w, s, _ = front(h, at, 2)
+        w.slab(s - 0.62, s + 0.62, low + 0.36, low + 0.48, 0.11, "sills")
+
+
+def stack(h):
+    """A broad stack of red brick up the outside of the left wall."""
+    c = h.xy(8.75, -0.2)
+    h.m.box(c, h.u, (0.6, 0.3), h.ground(*c) - 0.3, h.low + 6.4, h.mats["chimney"])
+    h.m.box(c, h.u, (0.45, 0.3), h.low + 6.4, h.low + 10.3, h.mats["chimney"])
+
+
+def fan(h):
+    """A half-round light with a white rim and three bars in the top of the white door."""
+    w, s, p = front(h, 0.13, 2)
+    z, r, out = h.low + h.base + h.storey(p) + 1.55, 0.33, -0.12
+    turn = [math.pi * k / 12 for k in range(13)]
+    h.m.poly([w.at(s + r * math.cos(t), z + r * math.sin(t), out) for t in turn], h.mats["glass"])
+    sides.ring(w, s, z, r, 0.05, "trim", out=out + 0.01)
+    w.flat(s - r - 0.05, s + r + 0.05, z - 0.05, z, "trim", out + 0.01)
+    for t in (math.pi / 4, math.pi / 2, 3 * math.pi / 4):
+        c, d = math.cos(t), math.sin(t)
+        q = [(-0.012, 0), (0.012, 0), (0.012, r), (-0.012, r)]
+        h.m.poly([w.at(s + f * c + e * d, z + f * d - e * c, out + 0.01) for e, f in q],
+                 h.mats["trim"])  # fmt: skip
+
+
+def scrolls(h, w, s, z):
+    """The head of the cottage's door: two curved pieces that rise to a gap in the middle, each
+    with a round end."""
+    white, n, rim = looks.paint("#f3f1ea"), 8, 0.16
+    for way in (-1, 1):
+        low, top = [], []
+        for k in range(n + 1):
+            e = k / n
+            t = s + way * (0.83 - 0.63 * e)
+            low.append((t, z))
+            top.append((t, z + 0.07 + 0.31 * (3 * e * e - 2 * e**3)))
+        for k in range(n):
+            q = [low[k], low[k + 1], top[k + 1], top[k]]
+            h.m.poly([w.at(*c, rim) for c in (q if way < 0 else q[::-1])], white)
+            q = [w.at(*top[k], rim), w.at(*top[k + 1], rim), w.at(*top[k + 1], 0), w.at(*top[k], 0)]
+            h.m.poly(q if way < 0 else q[::-1], white)
+        q = [w.at(*low[n], rim), w.at(*low[n], 0), w.at(*top[n], 0), w.at(*top[n], rim)]
+        h.m.poly(q if way < 0 else q[::-1], white)
+        turn = [math.tau * k / 12 for k in range(12)]
+        c = (s + way * 0.21, z + 0.33)
+        h.m.poly([w.at(c[0] + 0.1 * math.cos(t), c[1] + 0.1 * math.sin(t), rim + 0.02)
+                  for t in turn], white)  # fmt: skip
+        turn = [(c[0] + 0.045 * math.cos(t), c[1] + 0.045 * math.sin(t)) for t in turn]
+        h.m.poly([w.at(*q, rim + 0.03) for q in turn], looks.paint("#bdb9ae"))
+
+
+def lamps(h):
+    """The cottage's door: a cross of bars over its pane, a scroll head on its frame and a black
+    lantern on each side."""
+    w, s, _ = front(h, 0.175)
+    foot = h.low + h.base
+    a, b, c, d = s - 0.36, s + 0.36, foot + 1.3325, foot + 1.92  # the pane, inside its stiles
+    out = -0.04 if h.fine > 1 else 0.052  # the leaf lies in its hole or on the wall
+    w.flat(s - 0.025, s + 0.025, c, d, "door", out)
+    w.flat(a, b, (c + d) / 2 - 0.025, (c + d) / 2 + 0.025, "door", out)
+    scrolls(h, w, s, foot + 2.38)
+    for t in (s - 1.05, s + 1.05):
+        w.slab(t - 0.08, t + 0.08, h.low + h.base + 1.5, h.low + h.base + 1.85, 0.16, "iron")
 
 
 def stone(h):
-    """The chimney of rough stones between the two gables, narrower over its shoulders."""
+    """The chimney of brown and red stones between the two gables, narrower over its shoulders."""
     w, s, _ = front(h, 0.43)
-    rock, cap = looks.material("fieldstone", "#8a7663"), looks.paint("#b9b2a4")
+    rock, cap = looks.material("fieldstone", "#8f6654"), looks.paint("#b9b2a4")
     c = w.at(s, 0, 0.3)[:2]
     foot, low = h.ground(*c) - 0.4, h.low
     for half, z0, z1 in ((0.72, foot, low + 4.0), (0.6, low + 4.0, low + 4.35),
@@ -284,7 +364,7 @@ def stone(h):
     h.m.box(c, w.u, (0.55, 0.53), low + 10.5, low + 10.65, cap, bottom=True)
 
 
-MORE = {CORNERS: corners, ARCHED: boards, GREEN: green_edge}
+MORE = {LOW_BROWN: fan, CORNERS: corners, ARCHED: boards, GREEN: green_edge, COTTAGE: lamps}
 
 
 def build(m, p):
@@ -293,7 +373,10 @@ def build(m, p):
         name = b["id"]
         known = table[name]
         b = looks.shaped(b, known, known.get("year"))
-        mats = looks.home_mats(b, known) | {"green": looks.paint("#5f8c62")}
+        mats = looks.home_mats(b, known)
+        mats |= {"green": looks.paint("#6c9470"), "sills": looks.paint("#3f6547")}
+        if name == ARCHED:
+            mats["chimney"] = looks.material("brick", "#80756b")
         h = House(m, b, mats, p.z, lambda x, y: road.distance(Point(x, y)))
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(p.own.detail(Polygon(b["body"][0][0]).buffer(0)))
@@ -302,8 +385,10 @@ def build(m, p):
                 stair(h, *STAIRS[name])
             if name in DRIVES:
                 drive(h, *DRIVES[name][2:])
-            if name == LOW_BROWN:
-                pipe(h)
+            if name in PIPES:
+                pipe(h, *PIPES[name])
+            if name == GREEN:
+                stack(h)
             if name == COTTAGE:
                 stone(h)
             for q in BOWS.get(name, ()):

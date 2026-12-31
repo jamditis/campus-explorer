@@ -1,6 +1,10 @@
 """The streets and car parks past campus, as a map of distances (models/main/streetmap.webp).
 
     python tools/web-export/streetmap.py OUT.webp DUMP_DIR OSM.json...
+    python tools/web-export/streetmap.py --box X0,Y0,X1,Y1 OUT.webp DUMP_DIR OSM.json...
+
+With --box only that box (model metres) is made anew and OUT keeps the rest: for a new area whose
+streets must go. The dump and the extract then need to hold only the box and what lies near it.
 
 The viewer (look.js) draws asphalt on the open ground where this map is above zero. One grey pixel
 holds the distance to the nearest street edge, positive on the street, so a street has an even width
@@ -83,7 +87,6 @@ def missing(line, have):
     return [r for r in parts if len(r) > 1 and (len(r) == len(pts) or long(r) >= SHORT)]
 
 
-
 def open_lot(ring, have):
     """Whether the car park `ring` (its first point not said again) is one that the model does not
     have. A corner of it may touch a road that the model has; its middle and most of its edge may not."""
@@ -152,6 +155,14 @@ def metres(v):
     return (v.astype(np.float32) - ZERO) / SCALE
 
 
+def patched(old, new, box, half=HALF):
+    """`old` with the cells of `new` whose middles lie in the box (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = box
+    at = (np.arange(len(old)) + 0.5) * 2 * half / len(old) - half
+    rows, cols = (-at >= y0) & (-at <= y1), (at >= x0) & (at <= x1)
+    return np.where(np.outer(rows, cols), new, old)
+
+
 def paved(dump, half=HALF, cell=1.0):
     """A grid of `cell` metres, row 0 in the south: where the model's own tiles have paving."""
     from PIL import Image, ImageDraw
@@ -174,7 +185,7 @@ def paved(dump, half=HALF, cell=1.0):
     return np.array(img)
 
 
-def main(out, dump, *files):
+def main(out, dump, *files, box=None):
     from PIL import Image, ImageDraw
 
     ways, nodes, rels = {}, {}, {}
@@ -233,6 +244,8 @@ def main(out, dump, *files):
                 if open_lot(pts[:-1], drawn):
                     lots.append(pts[:-1])
     pixels = encode(field(streets, lots))
+    if box:
+        pixels = patched(np.array(Image.open(out).convert("L")), pixels, box)
     Image.fromarray(pixels, "L").save(out, quality=90, method=6)  # 6 cm off on average
     print(
         f"street map: {total / 1000:.0f} km of streets, {len(lots)} car parks, {Path(out).stat().st_size} bytes"
@@ -240,6 +253,9 @@ def main(out, dump, *files):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) < 4:
+    args, part = sys.argv[1:], None
+    if args[:1] == ["--box"]:
+        part, args = [float(v) for v in args[1].split(",")], args[2:]
+    if len(args) < 3:
         sys.exit(__doc__)
-    main(*sys.argv[1:])
+    main(*args, box=part)

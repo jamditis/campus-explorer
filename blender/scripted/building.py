@@ -88,6 +88,7 @@ from spraguelibrary import model as sprague_library
 from stationdeck import model as station_deck
 from stationground import model as station_ground
 from stonebohn import model as cast_seats
+from stonechurch import model as stone_church
 from stonehall import model as stone_hall
 from streetcrossing import model as street_crossing
 from studentcenter import model as student_center
@@ -205,6 +206,7 @@ EXTERIOR_MODELS = {
     "round_seat": cast_seats.build_seat,
     "route46": route46.build,
     "deltastation": delta_station.build,
+    "stonechurch": stone_church.build,
     "ring_bench": arena_porch.build_ring_bench,
     "picnic_table": arena_porch.build_picnic,
     "edging_blocks": arena_porch.build_blocks,

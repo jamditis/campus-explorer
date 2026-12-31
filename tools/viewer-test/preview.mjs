@@ -1,5 +1,5 @@
 // A quick look at raw squares of a town while one works on them: the files of tools/town/build.py in the viewer's materials
-// and light (preview-page.js), in software, without packing, site build, campus or trees. Final pictures come from shots.mjs.
+// and light (preview-page.js), in software, with the street kit but without packing, site build, campus or trees. Final pictures come from shots.mjs.
 //   node tools/viewer-test/preview.mjs POSES.json OUT_DIR RAW.glb [MORE.glb ...] [--size 960x720]
 // A pose is one of shots.mjs with absolute heights, and optionally `fov` and `photo` (the path of a reference photograph,
 // or a list): then the picture has the photographs left of the view. Writes OUT_DIR/<name>.jpg.

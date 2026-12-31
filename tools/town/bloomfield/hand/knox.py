@@ -14,6 +14,7 @@ the flagpole's place and the paving that widens at the steps are from the 2020 a
 import math
 
 import garden
+import kerbside
 import towngreen
 import windows
 from facade import Wall, bays_of
@@ -33,6 +34,7 @@ BRICK = material("brick", "#ead8b0")
 STONE = ("concrete", "wall_d9d3c4", "#d9d3c4")
 SHADE = ("concrete", "trim_a9a598", "#a9a598")
 IRON = ("metal", "trim_2e3331", "#2e3331")
+BANNER = ("leaf", "trim_a01c2d", "#a01c2d")
 ROOF = ("roof", "roof_77756f", "#77756f")
 UNIT = ("metal", "duct_c3cbc8", "#c3cbc8")
 YEW = ("", "BF_shrub_mass_yew", "#243522")
@@ -390,3 +392,27 @@ def build(m, p):
         garden.bed(m, [f.at(*q)[:2] for q in ring], p.z)
     with m.inferred():
         planting(m, p, f)
+        street(m, p, f)
+
+
+def street(m, p, f):
+    """At the sidewalk: a white wooden post with two hanging boards, two parking meters, a wooden
+    pole with the college's red banner. UNVERIFIED: their places."""
+    at = lambda s, o: f.at(s, 0, o)[:2]  # noqa: E731
+    c, u = at(f.len / 2 - 3.2, 9.0), f.u
+    z = p.z(*c)
+    m.box(c, u, (0.06, 0.06), z - 0.2, z + 2.15, WHITE, True)
+    arm = (c[0] + u[0] * 0.5, c[1] + u[1] * 0.5)
+    m.box(arm, u, (0.5, 0.04), z + 1.92, z + 2.02, WHITE, True, True)
+    for z0, z1 in ((1.42, 1.84), (0.94, 1.36)):
+        m.box((arm[0] + u[0] * 0.05, arm[1] + u[1] * 0.05), u, (0.38, 0.02), z + z0, z + z1, WHITE,
+              True)  # fmt: skip
+        for k in (-0.25, 0.35):
+            m.box((arm[0] + u[0] * k, arm[1] + u[1] * k), u, (0.008, 0.008), z + z1, z + 1.94, IRON)
+    for s in (f.len / 2 - 8.0, f.len / 2 + 7.0):
+        kerbside.put(p, "meter_station", at(s, 9.0))
+    x, y, z = kerbside.pole(m, p, at(f.len / 2 + 1.5, 9.0))
+    m.box((x + u[0] * 0.5, y + u[1] * 0.5), u, (0.34, 0.015), z + 3.6, z + 5.1, BANNER, True)
+    for h in (3.6, 5.1):
+        m.box((x + u[0] * 0.42, y + u[1] * 0.42), u, (0.44, 0.015), z + h - 0.02, z + h + 0.02,
+              IRON, True)  # fmt: skip

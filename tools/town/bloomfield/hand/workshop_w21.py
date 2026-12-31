@@ -1,7 +1,8 @@
-"""The car workshop on Bloomfield Avenue: the kit's block as its look says it (looks/-2_-1.json),
-and the long band over its front, blue on the left and orange on the right with a slanted white
-stripe between them, without its words (seen in the street, October 2026). UNVERIFIED: the band's
-height and the slant of the stripe."""
+"""The car workshop on Bloomfield Avenue: the kit's block as its look says it (looks/-2_-1.json) and
+the band over its front as it was on 30 December 2026: blue with the name on the left, a white slash
+that leans right, orange to the right end, a thin white top edge that rises a little to the right,
+and lamps on arms under it. No sign stands on the roof any more. The side toward the fuel station
+has a narrow blue band. UNVERIFIED: the heights of the bands, the lamps' number and places."""
 
 from pathlib import Path
 
@@ -9,6 +10,8 @@ import build as kit
 import fronts
 import looks
 from facade import Wall
+from letters import write
+from openings import bar
 from shapely.geometry import Polygon
 
 ID = "1238417707"
@@ -27,17 +30,57 @@ def build(m, p):
         ring = ring[::-1]
     block = fronts.Block(m, ring, b["low"], top, known, {}, fronts.sides.compass(known["front"]))
     a, c, *_ = max((q for q in block.walls if q[2] == "front"), key=lambda q: q[4] - q[3])
-    w = Wall(m, a, c, {"blue": looks.paint("#1f5fae", "metal"), "white": looks.paint("#f1f2f0"),
-                       "orange": looks.paint("#d9622b", "metal")})  # fmt: skip
-    z0, z1, out = b["low"] + 3.15, top + 0.6, 0.2
-    mid, lean, half = w.len / 2, 0.55, 0.3
-    cut = mid - lean - half  # the band is blue up to the stripe's foot
-    w.slab(0, cut, z0, z1, out, "blue", under=True, back=-0.3)
-    w.slab(cut, w.len, z0, z1, out, "orange", under=True, back=-0.3)
+    mats = {
+        "blue": looks.paint("#1f5fae", "metal"),
+        "orange": looks.paint("#d9622b", "metal"),
+        "white": looks.paint("#f1f2f0"),
+        "dark": looks.paint("#232527", "metal"),
+        "steel": looks.paint("#4a4d50", "metal"),
+    }
+    w, low = Wall(m, a, c, mats), b["low"]
+    foot, tops = low + 3.5, (top + 0.5, top + 0.8)
+
+    def edge(s):
+        return tops[0] + (tops[1] - tops[0]) * s / w.len
+
+    # the slash: from its foot to the top edge it runs LEAN to the right
+    s0, s1, lean = w.len * 0.24, w.len * 0.285, 0.9
+    cut = [0, s0, s1, w.len]
+    for k, mat in enumerate(("blue", "white", "orange")):
+        l0, l1 = (lean if 0 < q < w.len else 0 for q in cut[k : k + 2])
+        q0, q1 = cut[k], cut[k + 1]
+        face = [(q0, foot), (q1, foot), (q1 + l1, edge(q1 + l1)), (q0 + l0, edge(q0 + l0))]
+        m.poly([w.at(s, z, 0.2) for s, z in face], mats[mat])
+        m.poly([w.at(q0, foot, 0), w.at(q1, foot, 0), w.at(q1, foot, 0.2), w.at(q0, foot, 0.2)],
+               mats[mat])  # fmt: skip
+    for s, mat in ((0, "blue"), (w.len, "orange")):  # its ends, down to the wall behind it
+        ring = [w.at(s, foot, -0.3), w.at(s, foot, 0.2), w.at(s, edge(s), 0.2),
+                w.at(s, edge(s), -0.3)]  # fmt: skip
+        m.poly(ring if s == 0 else ring[::-1], mats[mat])
+    m.poly([w.at(w.len, top - 0.3, -0.3), w.at(0, top - 0.3, -0.3), w.at(0, edge(0), -0.3),
+            w.at(w.len, edge(w.len), -0.3)], mats["white"])  # fmt: skip
+    trim = [(0, edge(0)), (w.len, edge(w.len))]
+    for q in (
+        [(s, z, 0.24) for s, z in trim] + [(s, z + 0.12, 0.24) for s, z in trim[::-1]],
+        [(s, z + 0.12, 0.24) for s, z in trim] + [(s, z + 0.12, -0.3) for s, z in trim[::-1]],
+        [(s, z, -0.3) for s, z in trim[::-1]] + [(s, z + 0.12, -0.3) for s, z in trim],
+    ):
+        m.poly([w.at(*v) for v in q], mats["white"])
+    write(w, "AAMCO", 0.72, s0 * 0.5, foot + 0.42, "white", 0.22)
+    write(w, "TRANSMISSIONS & TOTAL CAR CARE", 0.5, (s1 + w.len) / 2, foot + 0.55, "white", 0.22)
+    for s in (0.335, 0.735):  # narrow dark sign panels beside the two bays
+        w.slab(w.len * s - 0.35, w.len * s + 0.35, low + 0.5, low + 2.85, 0.05, "dark")
+    bay = w.len * 0.635
+    w.slab(bay - 1.7, bay + 1.7, low + 2.3, low + 3.0, 0.1, "blue", back=0.02)
+    write(w, "DIAGNOSTIC", 0.22, bay, low + 2.7, "white", 0.12)
+    write(w, "EXPERTS", 0.22, bay, low + 2.39, "white", 0.12)
     with m.inferred():
-        for s0, s1, mat, o in (
-            (-half - 2 * lean, half, "blue", 0.01),
-            (-half, half, "white", 0.02),
-        ):
-            line = [(s0 - lean, z0), (s1 - lean, z0), (s1 + lean, z1), (s0 + lean, z1)]
-            m.poly([w.at(mid + s, z, out + o) for s, z in line], w.mats[mat])
+        for k in range(6):
+            s = w.len * (k + 0.5) / 6
+            tip = w.at(s, foot + 0.05, 1.15)
+            bar(m, w.at(s, foot - 0.08, 0.0), tip, 0.03, mats["steel"])
+            m.box(tip[:2], w.u, (0.17, 0.1), tip[2] - 0.05, tip[2] + 0.2, mats["dark"], bottom=True)
+    far = max((q for q in block.walls if q[2] == "left"), key=lambda q: q[4] - q[3])
+    side = Wall(m, far[0], far[1], mats)
+    side.slab(0, side.len, low + 3.3, low + 4.1, 0.08, "blue")
+    write(side, "TRANSMISSIONS & TOTAL CAR CARE", 0.45, side.len / 2, low + 3.48, "white", 0.1)

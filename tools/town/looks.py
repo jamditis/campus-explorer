@@ -63,6 +63,17 @@ def paint(colour, cat=None):
     return (cat or "concrete", "trim_" + colour[1:], colour)
 
 
+# what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
+KEYS = set(
+    """awnings bands bargeboard base base_high bay bays bodies brick casing chimney chimneys
+cornices court door door_band dormer dormers down eaves entrance entrances escapes fences flat floor
+floors form frame front front_part garage heads house house_beside kind levels material name panes
+parapet parapets parts pent_ring pents pier pilasters plant porches quoins rail recess returns roof
+roof_low roofing shops shut shutters side_front sill sills slope solar split storeys strip style
+timbers top towers trim wall wall_gables walls window windows wing wings year""".split()
+)
+
+
 def table(folder):
     """What is known of a place's buildings: looks.json and, for each square of the map, a file in
     looks/. A building stands in one of them only."""
@@ -72,6 +83,12 @@ def table(folder):
         for key, look in (json.loads(path.read_text()) if path.exists() else {}).items():
             if key in out:
                 raise ValueError(f"{key} stands in {where[key]} and in {path.name}")
+            told = look.get("unverified")
+            for q in told if isinstance(told, list) else ():
+                if q.split(".")[0] not in KEYS:  # a sentence goes into `guesses`
+                    raise ValueError(
+                        f"{path.name}, {key}: `unverified` names {q!r}, no key of a look"
+                    )
             out[key], where[key] = look, path.name
     return out
 

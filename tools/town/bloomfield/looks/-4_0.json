@@ -1008,7 +1008,7 @@
   "front": "sw",
   "wall": [
    "siding",
-   "#7f9bb6"
+   "#8496a5"
   ],
   "windows": {
    "front": {
@@ -1033,7 +1033,29 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "parts",
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
+  "roof": "#4a5660",
+  "trim": "#efece3",
+  "parts": [
+   [
+    0,
+    7.5,
+    0,
+    6.5,
+    "ridge_x",
+    3.09,
+    0.52
+   ]
+  ],
+  "src": [
+   "seen from above, December 2026"
+  ]
  },
  "s-602_45": {
   "front": "se",
@@ -1194,7 +1216,7 @@
   "front": "se",
   "wall": [
    "siding",
-   "#f1da94"
+   "#ebeae4"
   ],
   "windows": {
    "front": {
@@ -1219,7 +1241,17 @@
     "kind": "none"
    }
   ],
-  "unverified": true
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
+  "roof": "#a9b4bd",
+  "trim": "#efece3",
+  "src": [
+   "seen from above, December 2026"
+  ]
  },
  "s-488_50": {
   "front": "nw",
@@ -3230,7 +3262,12 @@
     "kind": "none"
    }
   ],
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "parts": [
    [
@@ -3238,10 +3275,15 @@
     6.5,
     0,
     6.5,
-    "ridge_y",
+    "hip",
     2.44,
     0.56
    ]
+  ],
+  "roof": "#8a5544",
+  "garage": "#b98f62",
+  "src": [
+   "seen from above, December 2026"
   ]
  },
  "s-511_153": {

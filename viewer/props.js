@@ -44,7 +44,7 @@ export function createProps(app) {
     const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
     o.geometry.computeBoundingBox(); const b = o.geometry.boundingBox, tall = b.max.y > 0.1, big = b.max.y > 1.25; // a cover in the road throws no shadow, a hydrant one near the eye alone
     mesh.castShadow = name.endsWith('0') ? tall : name.endsWith('1') && big; mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
-    mesh.userData.tinted = o.material.name === 'kit_gloss'; group.add(mesh); return mesh;
+    mesh.userData.tinted = /^kit_(gloss|petal)$/.test(o.material.name); group.add(mesh); return mesh;
   }
   function room(mesh, n) {
     const cap = mesh.instanceMatrix.count; if (n <= cap) return;

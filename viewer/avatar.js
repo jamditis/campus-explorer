@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { clamp, ease, gait, half } from './avatar-math.js';
+import { clamp, ease, gait, half, smooth } from './avatar-math.js';
 
 const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
 const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
@@ -14,7 +14,7 @@ const REST = 1e-3; // what is left of a movement that no one sees
 /** `group`: where the character stands in the scene (player.js). */
 export function createAvatar(app, group) {
   const fade = { value: 1 }, inner = new THREE.Group(); inner.rotation.order = 'YXZ'; group.add(inner);
-  let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid }
+  let body = null, asked = 0; // body: { id, root, mixer, clips, strides, bone, laid, own: what only Screech does }
   let heading = 0, phase = 0, pace = 0, turning = 0, air = 0, flown = 0, landing = 1, lean = 0, gaze = 0, sunk = 0, still = false, had = false;
   const last = new THREE.Vector3(), feet = { L: { h: 0, n: UP.clone() }, R: { h: 0, n: UP.clone() } };
 
@@ -39,12 +39,14 @@ export function createAvatar(app, group) {
     const my = ++asked; if (body?.id === id) return;
     const got = await fetch(`./models/walkers/${id}.glb`); if (!got.ok) throw new Error(`walkers/${id}.glb: ${got.status}`);
     const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (my !== asked) return;
+    const quirks = id === 'screech' ? await import('./screech.js') : null; if (my !== asked) return;
     const root = gltf.scene, bone = {}, mixer = new THREE.AnimationMixer(root), clips = {}, { strides } = root.userData;
     shadowOf(root);
     root.traverse(o => { if (o.isBone) bone[o.name] = o; if (o.isMesh) { o.castShadow = o.receiveShadow = true; o.frustumCulled = false; thins(o.material); } });
     for (const c of gltf.animations) { const a = clips[c.name] = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); }
-    if (body) { inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
-    body = { id, root, mixer, clips, strides, bone, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; app.look.invalidateShadows(); app.invalidate();
+    if (body) { body.own?.reset(); inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
+    const own = quirks?.createScreech(bone, () => { if (body?.id !== id || !still || !group.visible || document.hidden) return false; still = false; app.invalidate(); return true; });
+    body = { id, root, mixer, clips, strides, bone, own, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].filter(n => bone[n]).map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; app.look.invalidateShadows(); app.invalidate();
   }
 
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _hip = new THREE.Vector3(), _knee = new THREE.Vector3(), _foot = new THREE.Vector3(), _goal = new THREE.Vector3(), _way = new THREE.Vector3(), _bend = new THREE.Vector3();
@@ -54,6 +56,9 @@ export function createAvatar(app, group) {
   /** The leg of side `s` with its ankle `up` metres higher and its sole along the ground there: two bones, the knee in the plane it has. */
   function leg(s, up, n, fwd) {
     const thigh = body.bone[`thigh${s}`], shin = body.bone[`shin${s}`], foot = body.bone[`foot${s}`];
+    if (!thigh) { // Screech has no legs to bend: the foot goes, and the skin with it
+      foot.getWorldPosition(_goal); foot.getWorldQuaternion(_hold); _goal.y += up; foot.position.copy(foot.parent.worldToLocal(_goal)); lay(foot, n); return;
+    }
     thigh.getWorldPosition(_hip); shin.getWorldPosition(_knee); foot.getWorldPosition(_foot); foot.getWorldQuaternion(_hold);
     const a = _hip.distanceTo(_knee), b = _knee.distanceTo(_foot);
     _goal.copy(_foot); _goal.y += up; _way.subVectors(_goal, _hip);
@@ -64,8 +69,10 @@ export function createAvatar(app, group) {
     turn(thigh, _q.setFromUnitVectors(_v, _w));
     shin.getWorldPosition(_knee); foot.getWorldPosition(_foot);
     turn(shin, _q.setFromUnitVectors(_v.subVectors(_foot, _knee).normalize(), _w.subVectors(_goal, _knee).normalize()));
-    foot.parent.getWorldQuaternion(_p); foot.quaternion.copy(_p.invert()).multiply(_q.setFromUnitVectors(UP, n)).multiply(_hold); foot.updateMatrixWorld(true);
+    lay(foot, n);
   }
+  /** The sole as it was in the world (`_hold`), tilted to the ground. */
+  function lay(foot, n) { foot.parent.getWorldQuaternion(_p); foot.quaternion.copy(_p.invert()).multiply(_q.setFromUnitVectors(UP, n)).multiply(_hold); foot.updateMatrixWorld(true); }
 
   /**
    * One frame: the character at `at` (its feet) with the visitor looking along `yaw`. `dt` 0 sets it down there, facing that way.
@@ -74,7 +81,7 @@ export function createAvatar(app, group) {
   function step(dt, { at, yaw, grounded }) {
     const jump = !(dt > 0) || !had; had = true;
     const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at);
-    if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; }
+    if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
     if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) return false;
     // the way it goes, and how hard it leans into a turn
@@ -89,25 +96,28 @@ export function createAvatar(app, group) {
     air += ((flown > 0.06 ? 1 : 0) - air) * ease(grounded ? 16 : 11, dt); if (air < REST) air = 0;
     landing = Math.min(1, landing + dt / (pace > 1 ? 0.45 : 0.85));
     gaze += (gazeOf(yaw) - gaze) * ease(6, dt);
-    if (body) { pose(dt, grounded); app.look.invalidateShadows(); }
-    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || feet.settled);
-    if (!still) app.invalidate();
+    if (body) { pose(dt, grounded, speed, yaw); app.look.invalidateShadows(); }
+    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || feet.settled) && !body?.own?.busy;
+    if (!still) app.invalidate(); else body?.own?.rest();
     return !still;
   }
   /** Where the head turns: to what the visitor looks at, as far as a neck goes; ahead when that is behind. */
   function gazeOf(yaw) { const d = half(yaw - heading); return Math.abs(d) > 2.2 ? 0 : clamp(d, -1.1, 1.1); }
 
-  function pose(dt, grounded) {
-    const { clips, strides, bone, mixer } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;
-    const land = landing < 1 ? 0.6 * (1 - landing) ** 0.7 * (1 - 0.6 * Math.min(1, pace / 3)) : 0, ground = (1 - air) * (1 - land);
+  function pose(dt, grounded, speed, yaw) {
+    const { clips, strides, bone, mixer, own } = body, { mix, rate } = gait(pace, strides); phase = (phase + rate * dt) % 1;
+    // Screech stumbles through his whole landing; the others only take it up
+    const land = landing < 1 ? (own ? 1 - smooth(0.75, 1, landing) : 0.6) * (1 - landing) ** 0.7 * (1 - 0.6 * Math.min(1, pace / 3)) : 0, extra = own?.clips(dt, { speed, grounded }), ground = (1 - air) * (1 - land) * (extra ? (1 - extra.stop[0]) * (1 - extra.fidget[0]) : 1);
     const put = (name, weight, time) => { const a = clips[name]; a.setEffectiveWeight(weight); a.time = time * a.getClip().duration * 0.9999; };
     put('idle', mix.idle * ground, 0); for (const n of LOOPS) put(n, mix[n] * ground, phase);
-    put('air', air, Math.min(1, flown * 0.5)); put('land', land * (1 - air), 0.09 + 0.5 * landing);
+    put('air', air, Math.min(1, flown * 0.5)); put('land', land * (1 - air), own ? landing : 0.09 + 0.5 * landing);
+    if (extra) for (const n of ['stop', 'fidget']) put(n, extra[n][0] * (n === 'stop' ? 1 : 1 - extra.stop[0]) * (1 - air) * (1 - land), extra[n][1]);
     // the mixer writes only what changed since it last wrote: what was laid over its pose goes first
     for (const k of body.laid) { k.o.quaternion.copy(k.q); k.o.position.copy(k.p); }
     mixer.update(0);
     for (const k of body.laid) { k.q.copy(k.o.quaternion); k.p.copy(k.o.position); }
     for (const [name, share] of [['neck', 0.4], ['head', 0.6]]) bone[name].quaternion.premultiply(_q.setFromAxisAngle(UP, gaze * share));
+    own?.face(dt, { pace, air, ahead: gazeOf(yaw) - gaze });
     group.updateMatrixWorld(true);
     // each foot on what is under it; the hips come down for the lower one
     const base = group.position.y; let low = 0, sinks = false; feet.settled = true;
@@ -123,6 +133,7 @@ export function createAvatar(app, group) {
       const ball = bone[`toe${s}`].getWorldPosition(_v).y - BALL, heel = bone[`foot${s}`].getWorldPosition(_v).y - ANKLE; f.lift = air ? 0 : Math.max(0, base - Math.min(ball, heel)); sinks ||= f.lift > REST;
       low = Math.min(low, f.h);
     }
+    if (!bone.thighL) low = (feet.L.h + feet.R.h) / 2; // legs too short to reach down: he stands between his feet
     sunk += (low - sunk) * (dt > 0 ? ease(14, dt) : 1); if (Math.abs(low - sunk) > REST) feet.settled = false; else sunk = low;
     if (!sinks && sunk === 0 && feet.L.h === 0 && feet.R.h === 0 && feet.L.n.y > 0.9999 && feet.R.n.y > 0.9999) return;
     bone.hips.position.y += sunk; bone.hips.updateMatrixWorld(true); _way.set(0, 0, 0);

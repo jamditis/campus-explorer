@@ -623,7 +623,8 @@
    "Bloomfield Green nomination 1977, photograph 40",
    "https://www.mapillary.com/app/?pKey=199964091844635",
    "seen in the street, October 2026",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "sw",
   "year": 1890,
@@ -736,12 +737,31 @@
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3,
+    "1": [
+     [
+      0.3,
+      "door"
+     ]
+    ],
+    "2": [
+     [
+      0.35,
+      "pair"
+     ],
+     [
+      0.7,
+      "sash"
+     ]
+    ],
     "attic": [
      [
-      0.613,
-      "pair"
+      0.5,
+      "ribbon",
+      {
+       "w": 2.4,
+       "h": 1.1,
+       "leaves": 4
+      }
      ]
     ]
    }
@@ -785,9 +805,6 @@
    "boards",
    "#5a2a2c"
   ],
-  "unverified": [
-   "windows.left"
-  ],
   "bays": [
    {
     "side": "right",
@@ -811,7 +828,8 @@
    "Bloomfield Green nomination 1977",
    "Bloomfield Green nomination 1977, photograph 40",
    "seen in the street, October 2026",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "front": "sw",
   "year": 1870,
@@ -933,8 +951,8 @@
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3
+    "1": 1,
+    "2": 1
    }
   },
   "porches": [
@@ -1004,9 +1022,6 @@
     "roof": "hip",
     "rise": 0.3
    }
-  ],
-  "unverified": [
-   "windows.left"
   ],
   "walls": {
    "1": [
@@ -2902,27 +2917,14 @@
     ]
    },
    "left": {
-    "1": 3,
+    "1": [],
     "attic": [
      [
-      0.363,
-      "sash",
-      {
-       "w": 0.9,
-       "h": 1.35,
-       "sill": 0.8
-      }
-     ],
-     [
-      0.637,
-      "sash",
-      {
-       "w": 0.9,
-       "h": 1.35,
-       "sill": 0.8
-      }
+      0.5,
+      "sash"
      ]
-    ]
+    ],
+    "2": 2
    },
    "right": {
     "1": [
@@ -3009,10 +3011,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2024",
-   "seen in the street and from the air, view of 2025"
-  ],
-  "unverified": [
-   "windows.left"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ],
   "bays": [
    {
@@ -4217,12 +4217,8 @@
  },
  "1289132295": {
   "unverified": [
-   "porches",
-   "dormers",
-   "chimneys",
    "wall",
-   "trim",
-   "door"
+   "trim"
   ],
   "front": "e",
   "windows": {
@@ -4264,17 +4260,14 @@
   "roof": "#826a5a",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289132292": {
   "unverified": [
    "front",
    "windows",
-   "porches",
-   "dormers",
-   "chimneys",
-   "wall",
    "garage",
    "trim",
    "parts",
@@ -4320,14 +4313,11 @@
   ],
   "roof": "#818683",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, view of 2025"
   ]
  },
  "1289132293": {
-  "unverified": [
-   "porches",
-   "door"
-  ],
   "front": "sw",
   "windows": {
    "front": {
@@ -4370,16 +4360,14 @@
   "roof": "#6b5140",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s222_-334": {
   "unverified": [
    "front",
    "windows",
-   "porches",
-   "dormers",
-   "chimneys",
    "garage",
    "trim",
    "door"
@@ -4417,7 +4405,8 @@
   "roof": "#a5a6a6",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "s241_-332": {
@@ -4547,15 +4536,7 @@
  },
  "1289132291": {
   "unverified": [
-   "front",
-   "windows",
-   "porches",
-   "dormers",
-   "chimneys",
-   "wall",
-   "garage",
-   "trim",
-   "door"
+   "trim"
   ],
   "front": "e",
   "windows": {
@@ -4590,11 +4571,12 @@
    "siding",
    "#e2dfd5"
   ],
-  "garage": "#c4bfb2",
+  "garage": "#e6e3da",
   "trim": "#e8e5dc",
   "roof": "#949990",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "seen from the air, view of 2025"
   ]
  },
  "s175_-400": {
@@ -4746,13 +4728,14 @@
  },
  "s222_-384": {
   "unverified": [
-   "windows",
+   "base",
    "door",
-   "base"
+   "parts",
+   "windows"
   ],
   "front": "sw",
   "year": 1950,
-  "storeys": 2,
+  "storeys": 1,
   "base_high": 0.2,
   "parts": [
    [
@@ -4761,7 +4744,7 @@
     -0.3,
     7.2,
     "ridge_x",
-    5.45,
+    3.0,
     0.62
    ]
   ],
@@ -4770,42 +4753,31 @@
    "front": {
     "1": [
      [
-      0.228,
-      "sash"
-     ],
-     [
-      0.5064,
-      "door",
+      0.27,
+      "garage",
       {
-       "light": 0.6
+       "w": 2.7,
+       "h": 2.4
       }
      ],
      [
-      0.7875,
-      "sash"
-     ]
-    ],
-    "2": [
-     [
-      0.228,
-      "sash"
-     ],
-     [
-      0.7875,
-      "sash"
+      0.73,
+      "garage",
+      {
+       "w": 2.7,
+       "h": 2.4
+      }
      ]
     ]
    },
    "left": {
-    "1": 3,
-    "2": 3
+    "1": []
    },
    "right": {
-    "1": 2
+    "1": []
    },
    "back": {
-    "1": 1,
-    "2": 1
+    "1": []
    }
   },
   "porches": [
@@ -4816,15 +4788,16 @@
   "dormers": [],
   "wall": [
    "siding",
-   "#dcc98f"
+   "#dfe4e5"
   ],
   "trim": "#eceae2",
   "door": "#4a372c",
   "roof": "#5e5f62",
-  "garage": "#e9e2cc",
+  "garage": "#d3d9db",
   "src": [
    "https://unearththevoyage.com/the-cozy-new-jersey-dinner-spot-where-steak-lovers-and-seafood-fans-both-win/",
-   "seen in the street and from the air, view of 2025"
+   "seen in the street and from the air, view of 2025",
+   "seen from the air, view of 2025"
   ]
  },
  "1289132296": {
@@ -6364,7 +6337,7 @@
   ],
   "casing": "#2b2c2e",
   "unverified": [
-   "the number of garage doors and windows at the back"
+   "windows.back"
   ],
   "garage": "#5a3029",
   "bands": [
@@ -6386,6 +6359,9 @@
     "out": 0.03,
     "color": "#6b392d"
    }
+  ],
+  "guesses": [
+   "the number of garage doors and windows at the back"
   ]
  },
  "1202455600": {

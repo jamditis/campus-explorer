@@ -15,6 +15,7 @@ import math
 
 import garden
 import grounds
+import kerbside
 import seibertquad
 import windows
 from facade import Wall
@@ -125,7 +126,9 @@ def north_ground(m, p):
         for x, y, r, high in ((78.0, -123.45, 0.4, 0.5), (77.1, -123.3, 0.36, 0.42),
                               (76.2, -123.45, 0.42, 0.5)):  # fmt: skip
             garden.bush(m, (x, y), p.z(x, y) - 0.05, r, high)
-    if getattr(p, "props", None):
+    if getattr(p, "props", None):  # at the mouth of the car park (UNVERIFIED: the exact spot)
+        kerbside.put(p, "meter_station", (78.4, -123.0))
+        kerbside.keep_off(p, (86.8, -122.2, 1.0))  # no "no parking" sign there
         for x, y in seibertquad.under(RING[2:4]):
             p.props.hold(x, y, 1.2)
         for k, s in enumerate((3.4, 6.3, 9.2)):  # cars with their fronts to the wall

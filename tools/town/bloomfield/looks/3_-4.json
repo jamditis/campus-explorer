@@ -234,7 +234,11 @@
    [
     8.3,
     2.75,
-    9.95
+    9.95,
+    [
+     "brick",
+     "#b9b7b1"
+    ]
    ]
   ],
   "windows": {
@@ -359,13 +363,10 @@
     0.33
    ]
   ],
-  "unverified": [
-   "windows.right",
-   "windows.back"
-  ],
   "src": [
    "seen in the street, view of 2024",
-   "seen in the street, October 2026"
+   "seen in the street, October 2026",
+   "chimney colour from the street and air notes"
   ]
  },
  "s484_-533": {
@@ -797,7 +798,11 @@
    [
     7.6,
     5.6,
-    10.0
+    10.0,
+    [
+     "brick",
+     "#b9b7b1"
+    ]
    ]
   ],
   "windows": {
@@ -918,15 +923,10 @@
     }
    }
   ],
-  "unverified": [
-   "base",
-   "windows.left",
-   "windows.right",
-   "windows.back"
-  ],
   "src": [
    "seen in the street, October 2026",
-   "seen from the air, words of December 2026"
+   "seen from the air, words of December 2026",
+   "chimney colour from the street and air notes"
   ]
  },
  "s530_-559": {

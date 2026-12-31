@@ -1,10 +1,12 @@
 """The shelter at the corner of Bloomfield Avenue and Freeman Parkway: a low gabled roof, red with a
-bright red board along its gable, that stands out over dark red-brown walls, open to the street,
-with a grey bench and a low grey wall. Seen in street photographs of August 2018 from the east,
-which also settle the way of its ridge (to the street); roof outline and heights from the scan.
+dark red board along its gable, a small brown sign at its top, on dark red posts. It is open to the
+street and to the back; at each end stands a low white wall with a blue bench on its inner side, and
+behind it two low notice boards on wooden posts (seen in the street, October 2026). Street
+photographs of August 2018 settle the way of its ridge (to the street); roof outline and heights
+from the scan.
 Beside it stand three poster panels in a dark red frame under a thin grey top (the same
 photographs; their place and bend from the aerial of 2020) and a round clipped bush. UNVERIFIED: the
-sides that no photograph shows, the posts, the back of the panels, what hangs in them."""
+number of the posts, the back of the panels, what hangs in them."""
 
 import garden
 import looks
@@ -19,11 +21,17 @@ EAVE, RIDGE = 58.93, 60.0
 SIDE, BACK, OPEN = 0.75, 0.45, 0.85  # how far the walls stand in from the roof's edges
 MATS = {
     "roof": ("shingle", "roof_8d5c5a", "#8d5c5a"),
-    "edge": looks.paint("#a5494b", "wood"),
+    "edge": looks.paint("#7e2b2e", "wood"),
     "wall": looks.material("boards", "#4b3833"),
-    "beam": looks.paint("#40302c", "wood"),
-    "low": looks.paint("#a7a5a1"),
-    "floor": looks.paint("#a9a69e"),
+    "beam": looks.paint("#6b2a2a", "wood"),
+    "low": looks.paint("#e6e4de"),
+    "joint": looks.paint("#cbc8c0"),
+    "bench": looks.paint("#2f5f96", "wood"),
+    "sign": looks.paint("#5a3d2b", "wood"),
+    "post": looks.paint("#7a5c43", "wood"),
+    "sheet": looks.paint("#d9d8d0"),
+    "stone": looks.paint("#a49c8f"),
+    "gap": looks.paint("#7d776c"),
 }
 
 
@@ -48,6 +56,12 @@ def footprint():
 def plaza():
     """The paving between it and the walk."""
     return Polygon(area(LONG - 0.3, LONG + 1.6, SIDE + 0.4, WIDE - SIDE - 0.4))
+
+
+def green():
+    """The lawn round it, where the plan has its outline."""
+    whole = Polygon(area(-0.4, LONG + 0.4, -0.4, WIDE + 0.4))
+    return whole.difference(plaza()).difference(footprint())
 
 
 def panels(m, p):
@@ -81,27 +95,56 @@ def build(m, p):
     slope = (RIDGE - EAVE) / mid
     top = lambda y: EAVE + slope * min(y, WIDE - y)  # noqa: E731
     roof(m, mid)
-    m.prism(area(BACK, LONG - 0.2, SIDE, WIDE - SIDE), floor - 0.7, floor, MATS["floor"])
+    m.prism(area(BACK, LONG - 0.2, SIDE, WIDE - SIDE), floor - 0.7, floor, MATS["gap"])
     a, b, c, d = BACK, LONG - OPEN, SIDE, WIDE - SIDE
-    walls = (((a, c), (b, c), 1), ((b, d), (a, d), 1), ((a, d), (a, c), 0))
-    for q, r, flank in walls:
-        w = Wall(m, spot(*q), spot(*r), MATS)
-        back = Wall(m, spot(*r), spot(*q), MATS)  # its inner face
-        with m.inferred(lambda mat, flank=flank: not flank or mat == MATS["low"]):
-            for e in (w, back):
-                e.flat(0, e.len, floor - 0.6, floor + 0.85, "low")
-                e.flat(0, e.len, floor + 0.85, top(c), "wall")
+    flags(m, floor)
+    for y, way in ((c, 1), (d, -1)):  # the low walls at both ends, the benches inside
+        mid_y = y + 0.07 * way  # its outer face stands clear of the slab's side
+        half = (b - a) / 2
+        m.box(spot((a + b) / 2, mid_y), U, (half, 0.1), floor - 0.6, floor + 1.2, MATS["low"])
+        for face, turn in ((mid_y - 0.1, 1), (mid_y + 0.1, -1)):
+            q, r = (spot(a, face), spot(b, face))[::turn]
+            w = Wall(m, q, r, MATS)
+            for k in range(1, 6):  # its courses of blocks
+                w.flat(0, w.len, floor + 0.2 * k - 0.008, floor + 0.2 * k + 0.008, "joint", 0.004)
+        seat = y + 0.42 * way
+        m.box(spot((a + b) / 2, seat), U, ((b - a) / 2 - 0.12, 0.2), floor + 0.4, floor + 0.47,
+              MATS["bench"], bottom=True)  # fmt: skip
+        for x in (a + 0.4, b - 0.4):
+            m.box(spot(x, seat), U, (0.05, 0.16), floor, floor + 0.4, MATS["bench"])
+        for x in (a + 0.1, b - 0.1):
+            m.box(spot(x, mid_y), U, (0.075, 0.075), floor + 1.2, top(y) - 0.02, MATS["beam"])
+        m.box(spot((a + b) / 2, mid_y), U, ((b - a) / 2, 0.06), top(y) - 0.2, top(y) - 0.02,
+              MATS["beam"], bottom=True)  # fmt: skip
     for x, way in ((a, 1), (a + 0.02, -1), (b, 1), (b + 0.12, -1)):  # the gables: boards
         ring = [(x, c, top(c)), (x, d, top(d)), (x, mid, RIDGE)][::way]
         m.poly([(*spot(*q[:2]), q[2] - 0.03) for q in ring[::-1]], MATS["wall"])
-    with m.inferred():
-        for y in (c + 0.08, d - 0.08):
-            m.box(spot(b, y), U, (0.08, 0.08), floor, top(y) - 0.05, MATS["beam"])
-        m.box(spot(b, mid), V, ((d - c) / 2, 0.07), top(c) - 0.2, top(c), MATS["beam"], bottom=True)
-    m.box(spot(a + 0.4, mid), V, ((d - c) / 2 - 0.3, 0.22), floor + 0.38, floor + 0.46, MATS["low"],
+    for x in (a, b):
+        m.box(spot(x, mid), V, ((d - c) / 2, 0.07), top(c) - 0.2, top(c), MATS["beam"], bottom=True)
+    # the small brown sign at the top of the gable, before its boards
+    m.box(spot(LONG + 0.09, mid), V, (0.42, 0.02), RIDGE - 0.62, RIDGE - 0.3, MATS["sign"],
           bottom=True)  # fmt: skip
-    for y in (c + 0.6, mid, d - 0.6):
-        m.box(spot(a + 0.4, y), V, (0.06, 0.18), floor, floor + 0.38, MATS["low"])
+    for y in (mid - 1.3, mid + 1.3):  # the notice boards behind it
+        z = p.z(*spot(-0.7, y))
+        for s in (-0.55, 0.55):
+            m.box(spot(-0.7, y + s), U, (0.045, 0.045), z - 0.4, z + 1.35, MATS["post"])
+        m.box(spot(-0.7, y), V, (0.5, 0.03), z + 0.62, z + 1.25, MATS["sheet"], bottom=True)
+        for z0, z1 in ((0.57, 0.63), (1.25, 1.31)):
+            m.box(spot(-0.7, y), V, (0.6, 0.045), z + z0, z + z1, MATS["post"], bottom=True)
+
+
+def flags(m, floor):
+    """Flat stones of uneven length on the floor."""
+    x0, x1, y0, y1 = BACK, LONG - 0.2, SIDE, WIDE - SIDE
+    for k in range(5):
+        a, b = (x0 + (x1 - x0) * (k + e) / 5 for e in (0, 1))
+        y, i = y0 - 0.3 * (k % 2), 2 * k
+        while y < y1:
+            c, d = max(y, y0), min(y + (0.9, 0.65, 1.15, 0.8)[i % 4], y1)
+            if d - c > 0.05:
+                one = area(a + 0.012, b - 0.012, c + 0.012, d - 0.012)
+                m.poly([(*q, floor + 0.006) for q in one], MATS["stone"])
+            y, i = y + (0.9, 0.65, 1.15, 0.8)[i % 4], i + 1
 
 
 def roof(m, mid):

@@ -22,10 +22,13 @@ import math
 from pathlib import Path
 
 import build as town
+import garden
 import houses
 import looks
+import openings
 import sides
 from facade import Wall
+from letters import write
 from shapely.geometry import LineString, Point, Polygon
 
 ID, INSTITUTE = "1316392823", "1316392824"
@@ -56,7 +59,7 @@ def build(m, p):
         if key in here:
             garages(m, home(m, p, key), side)
     if OFFICES in here:
-        home(m, p, OFFICES, 2)
+        boards(home(m, p, OFFICES, 2))
 
 
 def home(m, p, key, detail=None):
@@ -71,6 +74,29 @@ def home(m, p, key, detail=None):
         p.homes.append((b["id"], *h.doorway))
     p.fronts += h.fronts
     return h
+
+
+def boards(h):
+    """The dark green boards of the two shops, gold letters on them, and three bent lamps over each;
+    the stone beam over the wide windows. Seen in the street, December 2026."""
+    s = h.head
+    ends = [h.xy(*q) for q in h.owner(s, h.extent[s][0] + 1.0, 1).side(s)]
+    far = [h.xy(*q) for q in h.owner(s, h.extent[s][1] - 1.0, 1).side(s)]
+    rows = ((ends[0], ends[1], ("Premier Family", "Dentistry"), 0.24),
+            (far[0], far[1], ("iCare Pharmacy",), 0.3))  # fmt: skip
+    for a, b, words, high in rows:
+        w = Wall(h.m, a, b, {"green": looks.paint("#22443a"), "gold": looks.paint("#d6c68f"),
+                 "beam": looks.paint("#b9b0a2"), "iron": RAIL})  # fmt: skip
+        z, c, tall = h.low + h.base + 2.98, w.len / 2, 0.34 + 0.36 * len(words)
+        w.slab(0.35, w.len - 0.35, z - 0.3, z - 0.06, 0.08, "beam")
+        w.slab(c - 1.35, c + 1.35, z, z + tall, 0.1, "green")
+        for k, text in enumerate(reversed(words)):
+            write(w, text, high, c, z + 0.18 + 0.36 * k, "gold", 0.13, 0.9, face="DejaVu Serif")
+        for e in (-0.8, 0.0, 0.8):
+            x, y, q = w.at(c + e, z + tall + 0.22, 0.02)
+            x1, y1, _ = w.at(c + e, 0, 0.5)
+            openings.beam(h.m, (x, y, q), (x1, y1, q + 0.06), 0.014, RAIL)
+            h.m.prism(garden.ring_of((x1, y1), 0.09), q - 0.1, q + 0.06, RAIL, bottom=True)
 
 
 def garages(m, h, side):

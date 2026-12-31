@@ -9,9 +9,13 @@ import math
 import sys
 from pathlib import Path
 
+import avenuesigns
+import broadstreet
 import furniture
 import glenridge
 import mesh
+import monument
+import parkavenue
 import props
 import sixcorners
 import streetpark
@@ -54,16 +58,12 @@ LIT = ("John F. Kennedy",)  # lamps of their own, no poles
 # From photographs taken in the streets in 2018 and 2019 (tools/kit/CREDITS.md), places within 5 m:
 # the heads and the masts of the signals, [(x, y, reach, kind)], the first that fits
 SIGNALS = [
-    (-18, -353, 60, "signal_mast_black"),  # the six corners
     (-165, -515, 30, "signal_mast_black"),
     (350, -480, 40, "signal_mast_black"),
     (0, -110, 30, "signal_mast_grey"),  # Liberty Street
     (17, -169, 40, "signal_mast_grey"),  # Franklin Street, at the round tower
     (210, -495, 30, "signal_mast_grey"),  # Montgomery Street
 ]
-# masts that the aerial of 2020 shows elsewhere than at the walk nearest to the map's signal: the
-# signal, the foot, the end of the arm. East of the column, seen in the street in October 2026
-MASTS = [((21.3, -138.7), (33.1, -152.5), (26.0, -155.4))]
 GOOSE = ["lamp_goose", "lamp_goose_banner", "lamp_goose_banner", "lamp_goose_basket"]
 COBRA = ["lamp_cobra_banner", "lamp_cobra_banner", "lamp_cobra"]
 POLES = {  # the side of a street with the wooden poles, as the way from the street to them
@@ -85,12 +85,15 @@ AUSTIN = [
 THREE = 3  # the pole of the list with a row of three cans; before the front of Schweitzer Hall,
 # between it and the next pole, no wires were seen
 KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
-    ("hydrant", (-10, -375), 0.65, 0),
+    ("hydrant", (-6.0, -363.4), 0.65, 0),  # the six corners
+    ("hydrant", (-15.6, -386.0), 0.65, 0),
+    ("hydrant", (-51.5, -361.5), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
     ("hydrant_cream", (35, 235), 0.65, 0),
     ("hydrant_cream", (63.5, -103), 0.65, 0),  # at the corner of Park Place and Liberty Street
     ("hydrant_cream", (-311, 202), 0.65, 0),  # at the drive of Christ Church
     ("hydrant", (88, -300), 0.65, 0),
+    ("hydrant", (-119.5, -142), 0.65, 0),  # State Street at Bloomfield Avenue
     ("hydrant", (-160, 125), 0.65, 0),
     ("hydrant", (-38, 386), 0.65, 0),
     ("planter_town", (10, -415), 0.95, 0),
@@ -103,10 +106,13 @@ KNOWN = [  # kind, spot, metres from the curb, turn against the way to the stree
 SHELTERS = [(16, -66), (160, -455), (85, -555)]
 # stops whose shelter is drawn by hand; the last two have none (seen in October 2026)
 OWN_SHELTERS = [streetpark.SHELTER, (-345, 262), (116, -538.7)]
+PLAIN_CURBS = streetpark.CURBS  # grey stone, without the yellow paint
+BARS = (-152, -90, 6)  # a crossing of bars beside the avenue: the round end of Venner Park
 PADDLES = [(150, -510), (80, -285), (34, 235), (50, 350)]
 # crossings of two lines and not of bars: beside Bloomfield Avenue, and round these spots
-TWO_LINES = [(-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
+TWO_LINES = [(-114, -89, 8), (-165, -515, 30), (210, -495, 32), (27, 145, 10), (34, 219, 12)]
 NO_PARKING = ("John F. Kennedy", "Municipal")
+OWN_SIGNS = ("Park Avenue",)  # streets whose small signs are placed by hand
 
 
 # the signs of the drivers who come to a corner, as seen in the street (props.py corner_signs)
@@ -133,6 +139,7 @@ SEEN = [
 ]
 STREETS = json.loads((Path(__file__).parent / "streets.json").read_text())["streets"]
 AVENUE = [s["line"] for s in STREETS if s["name"] == "Bloomfield Avenue"]
+LEFT = [(-53.7, -313.4), (-63.3, -295.8)]  # its young trees before the shops by the Leo building
 
 
 def parking(street, q):
@@ -162,6 +169,8 @@ def lamp(name, q, out):
         return ["lamp_cobra"], 36
     if name == "Lackawanna Place":
         return (GOOSE[:3], 20) if out[0] > 0.3 else None
+    if name == "Broad Street" and broadstreet.lamp_here(q):
+        return None
     if name == "Broad Street" and -90 < q[1] < 350:  # the side of the green
         return (["lamp_cobra"], 45) if out[0] > 0.3 else None
     if name == "Franklin Street":
@@ -191,6 +200,8 @@ def crossings(p, d):
         (x, y), u = g[0]
         at = [(c[0] - x) * u[0] + (c[1] - y) * u[1] for c, _ in g]
         mid = Point(sum(c[0] for c, _ in g) / len(g), sum(c[1] for c, _ in g) / len(g))
+        if math.dist((mid.x, mid.y), BARS[:2]) < BARS[2]:
+            continue
         if len(g) < 5 or (
             avenue.distance(mid) > 20
             and not any(math.dist((mid.x, mid.y), k[:2]) < k[2] for k in TWO_LINES)
@@ -255,6 +266,9 @@ def wired(name, q):
         ("John F. Kennedy", "Bloomfield Avenue", "Municipal", "Farrand", "Lacka", "Austin Place")
     ):
         return False
+    # the poles of the one are known (parkavenue.py), the other has steel lamps (broadstreet.py)
+    if name in ("Park Avenue", "Broad Street"):
+        return False
     if name == "Franklin Street" and q[1] > -262:  # nor before the residence hall
         return False
     if q[0] < -370 and 340 < q[1] < 530:  # nor before the two schools of Glen Ridge
@@ -306,6 +320,19 @@ def green(x):
     return n
 
 
+def young(s, x, p):
+    """The young trees, but for Bloomfield Avenue, whose walks had none but two in December 2026."""
+    rows, trees = len(x.rows), len(p.d["trees"])
+    n = s.trees(YOUNG)
+    way = unary_union([LineString(q) for q in AVENUE]).buffer(16)
+    bare = lambda q: way.contains(Point(q)) and all(math.dist(q, k) > 4 for k in LEFT)  # noqa: E731
+    keep = [r for r in x.rows[rows:] if r[0] != "grate_tree" or not bare(r[1:3])]
+    gone = len(x.rows) - rows - len(keep)
+    x.rows[rows:] = keep
+    p.d["trees"][trees:] = [q for q in p.d["trees"][trees:] if not bare(q[:2])]
+    return n - gone
+
+
 def beacons(x, m):
     """The flashing lights over three crossings: a mast at each of two corners, its head over the
     middle of the road; the third hangs on a wire between two poles. They are lit, they do
@@ -355,12 +382,24 @@ def build(m, p, streets):
         x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
-    for foot, to in [q[1:] for q in MASTS] + furniture.corners(p, [q[0] for q in MASTS]):
+    for foot, to in furniture.corners(p):
+        if (monument.AREA | sixcorners.AREA).contains(Point(foot)):
+            continue  # their masts stand where they were seen
+        if math.dist(to, broadstreet.JUNCTION) < 15:
+            continue  # its masts are known (broadstreet.py)
+        if math.dist(foot, streetpark.MAST[0]) < 3:
+            continue
         kind = next((k for x0, y0, r, k in SIGNALS if math.dist(to, (x0, y0)) < r), "signal_mast")
         x.put(kind, *foot, math.atan2(to[1] - foot[1], to[0] - foot[0]), 0.4)
     x.put("lamp_cobra", 27.2, -138.3, math.radians(190), 0.5)  # beside the way past the column
     for name, rule in (
         ("green", lambda: green(x)),
+        (
+            "Park Avenue",
+            lambda: parkavenue.plant(s, m, p, ("asphalt", "painted_street", mesh.ROAD["yellow"])),
+        ),
+        ("Broad Street", lambda: broadstreet.plant(s, m, p)),
+        ("Bloomfield Avenue's signs", lambda: avenuesigns.plant(m, p)),
         ("park at State Street", lambda: streetpark.plant(p)),
         ("six corners", lambda: sixcorners.furnish(x)),
         ("Glen Ridge station", lambda: glenridge.plant(p)),
@@ -379,15 +418,16 @@ def build(m, p, streets):
                 [("fence_iron", 2.4, 0.3), ("hedge", 2.0, 1.1)],
             ),
         ),
+        ("park kept free", lambda: streetpark.keep(x)),
         ("hydrants", s.hydrants),
         ("lamps", s.lamps),
         ("spots kept free", s.fronts),
-        ("young trees", lambda: s.trees(YOUNG)),
+        ("young trees", lambda: young(s, x, p)),
         ("poles of Austin Place", lambda: austin(s, m)),
         ("poles", s.poles),
         ("parkway lamps", s.parkway),
         ("shops", s.shops),
-        ("small signs", s.small_signs),
+        ("small signs", lambda: broadstreet.without(x, s.small_signs)),
         ("cars at the curb", s.parked),
         ("cars in lots", s.lots),
         ("drives", lambda: props.driveways(x, p)),

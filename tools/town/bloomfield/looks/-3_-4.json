@@ -276,7 +276,7 @@
    "windows"
   ],
   "src": [
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -526,7 +526,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ],
   "sill": "#8a6648",
@@ -675,6 +675,7 @@
   "unverified": true
  },
  "s-434_-531": {
+  "front": "e",
   "wall": [
    "siding",
    "#dcdfdd"
@@ -855,7 +856,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1115,7 +1116,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1268,7 +1269,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1497,7 +1498,7 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1562,7 +1563,7 @@
    "windows"
   ],
   "src": [
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1888,7 +1889,7 @@
    "windows.back"
   ],
   "src": [
-   "seen from above, December 2026",
+   "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
   ]
  },
@@ -1896,7 +1897,7 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street, October 2026",
-   "seen from above, December 2026"
+   "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
    "windows.left",
@@ -1908,7 +1909,7 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street, October 2026",
-   "seen from above, December 2026"
+   "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
    "windows.left",

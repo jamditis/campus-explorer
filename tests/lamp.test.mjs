@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
+import { beaconsUp, bodies, clusters, FLASH_S, flashAt, flashing, groundLit, lampKind, LAMP_POST, lampsOf, lampsUp, litSurface, nearestLamps, onePerPost, packLamps, paintLamps, evenLight, poolAt, reachOf, unpackLamps } from '../viewer/lamp-math.js';
 
 const row = xs => xs.flatMap(x => [x, 4, 0]);
 
@@ -162,6 +162,12 @@ test('litSurface: a deck\'s tubes outshine what they light, and no other surface
   assert.ok(litSurface('SW_plastic_station_lit_board_white') > litSurface('SW_metal_station_lit_white') && litSurface('SW_metal_station_lit_white') > 0, 'the signs on US 46 outshine what the pump roof lights');
   assert.ok(litSurface('SW_plastic_burger_golden_arch') > 1); assert.equal(lampKind('SW_plastic_lamp_canopy_lens', 'SW_Route46_Station_canopy_canopy_lamp').id, 'canopy');
   assert.equal(lampKind('SW_plaster_deck_lit_tube', 'SW_Red_Hawk_Deck_lamps'), null); // it throws no light on the ground map
+});
+
+test('groundLit: the ground lights the ceiling over the pumps by day, and no wall, sign or lamp', () => {
+  assert.ok(groundLit('SW_metal_station_lit_ceiling_delta') > 0.2 && groundLit('SW_metal_station_lit_ceiling') > 0.2);
+  assert.ok(litSurface('SW_metal_station_lit_ceiling') > 0, 'the lamps in it light it after dark');
+  for (const name of ['SW_metal_station_lit_white', 'SW_plastic_lamp_canopy_lens', 'SW_concrete_deck_lit_slab', undefined]) assert.equal(groundLit(name), 0);
 });
 
 // the TV tower's red lamps (blender/scripted/tvmast/mast.json): three at each of four heights on its legs, one on its top
