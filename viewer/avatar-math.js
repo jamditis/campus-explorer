@@ -2,6 +2,8 @@
 
 /** The characters a visitor can walk as (models/walkers/<id>.glb), the first one unless they chose another. */
 const WALKERS = ['hawk', 'hoodie', 'tee', 'screech'];
+/** m from the middle of each to its hands as it runs, or stands if that is more: so far from a wall it is drawn (`beside` in avatar.js). */
+export const GIRTH = { hawk: 0.55, hoodie: 0.45, tee: 0.45, screech: 0.65 };
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -28,11 +30,19 @@ export function gait(speed, strides) {
 export const solidity = far => smooth(0.55, 1.1, far);
 
 /**
- * How far out the camera stands, as a share of its full way: never past what is free now (`open`), and out again gently.
- * What will be in the way in a moment (`soon`) draws it in before it is there, so that a corner does not make the picture jump.
+ * How far out the camera stands, as a share of its full way: `(open, dt, soon)` gives the next one. What is free now (`open`) is the most.
+ * When something comes between, the camera comes in within about a fifth of a second and passes it, for one jump tears the picture; it goes
+ * out gently. What will be in the way in a moment (`soon`) draws it in before it is there. Its pace never changes at a stroke. `dt` 0: there at once.
  */
-export function reach(now, open, dt, soon = 1) {
-  if (open <= now || !(dt > 0)) now = open;
-  const to = Math.min(open, soon); if (!(dt > 0) || to === now) return now;
-  const next = now + (to - now) * ease(to < now ? 11 : 4, dt); return Math.abs(to - next) < 1e-3 ? to : next;
+export function createReach() {
+  let at = 1, pace = 0;
+  return (open, dt, soon = 1) => {
+    if (!(dt > 0)) { pace = 0; return at = open; }
+    const to = Math.min(open, soon), gap = to - at, want = open < at ? Math.min(gap * CUT, -LEAST) : gap * (gap < 0 ? 11 : 4);
+    pace += clamp(want - pace, -PULL * dt, PULL * dt); const next = Math.max(at + pace * dt, Math.min(at, NEAREST)); if (next <= NEAREST) pace = Math.max(0, pace);
+    if (Math.abs(to - next) < 1e-3 || (to - next) * gap < 0 || gap === 0) { pace = gap / dt; at = to; } else at = next; // it is there, and goes on as fast as that itself moves
+    return at;
+  };
 }
+const NEAREST = 0.1; // the share that player.js always leaves free: what lets go while the camera comes in does not send it through the head
+const CUT = 20, LEAST = 2, PULL = 80; // 1/s, shares a second and shares a second squared: the way in past something that cuts the view
