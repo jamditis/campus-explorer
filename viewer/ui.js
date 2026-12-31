@@ -91,8 +91,8 @@ export function createUI(app) {
   // browser reloaded, whose address holds the last view. Under the poster it then cross-fades: the still and the live
   // view are the same picture. Walking lifts it as soon as the walker stands (walkNow).
   // The poster shows the town round the campus (the tiles with no square), so the view waits for it too, in or settled
-  // after its retries (on lite the ground's light stand-in and the houses).
-  const settled = () => app.world.paused || viewNow().ready && (!poster || app.townIn());
+  // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
+  const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
