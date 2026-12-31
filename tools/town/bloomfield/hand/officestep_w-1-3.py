@@ -39,4 +39,5 @@ def build(m, p):
     town.block(m, p, one, known, looks.of(one, known), near, road, 2)
     z = max(p.z(*spot(s, 0)) for s in (0.43, 0.53)) + 0.03
     floor = [(*spot(*q), z) for q in ((0.43, 0.0), (0.43, 1.3), (0.53, 1.3), (0.53, 0.0))]
-    m.poly(floor, looks.material("concrete", "#aaa69c"))
+    with m.inferred():  # the recess's depth
+        m.poly(floor, looks.material("concrete", "#aaa69c"))
