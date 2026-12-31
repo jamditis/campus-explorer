@@ -30,7 +30,7 @@ export function readRecord(saved) {
   try { r = JSON.parse(saved); } catch { /* not ours, or cut off */ }
   if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
   const found = r.found && typeof r.found === 'object' && !Array.isArray(r.found) ? r.found : {};
-  return { ...r, v: Number.isFinite(r.v) ? r.v : 1, found: Object.fromEntries(Object.entries(found).filter(([, day]) => /^\d{4}-\d\d-\d\d$/.test(day))) }; // a find without its day is not one
+  return { ...r, v: Number.isFinite(r.v) ? r.v : 1, found: Object.fromEntries(Object.entries(found).filter(([, day]) => text(day) && /^\d{4}-\d\d-\d\d$/.test(day))) }; // a find without its day is not one
 }
 /** The record with the card `id` found on `day` (YYYY-MM-DD). The day of the first time stays, and so do ids nobody knows. */
 export const withCard = (record, id, day) => (Object.hasOwn(record.found, id) ? record : { ...record, found: { ...record.found, [id]: day } });
@@ -64,7 +64,7 @@ export function walkedOn(way, p, now, card) {
   if (card && Math.hypot(p.x - card.x, p.z - card.z) > LEFT_AT) return true;
   if (way.x === undefined) Object.assign(way, { x: p.x, z: p.z, at: now, stop: card ? null : { x: p.x, z: p.z } });
   if (Math.hypot(p.x - way.x, p.z - way.z) > 0.005) {
-    if (now - way.at > STOOD_MS) way.stop = { x: way.x, z: way.z };
+    if (now - way.at > STOOD_MS) way.stop ??= { x: way.x, z: way.z }; // the first stop alone: with slow frames every step looks like one
     Object.assign(way, { x: p.x, z: p.z, at: now });
   }
   return !!way.stop && Math.hypot(p.x - way.stop.x, p.z - way.stop.z) > STEP;

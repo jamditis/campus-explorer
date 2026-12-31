@@ -14,7 +14,7 @@ test('a broken card, a second one of the same id, one without a source and an em
 });
 
 test('the saved record: old, unknown and broken ones', () => {
-  for (const broken of [null, '', '{"v":1,"fou', '[]', '7', '"x"', 'null', '{"v":1,"found":[]}', '{"found":"a"}', '{"v":1,"found":{"a":true,"b":"soon"}}']) assert.deepEqual(readRecord(broken), { v: 1, found: {} }, String(broken));
+  for (const broken of [null, '', '{"v":1,"fou', '[]', '7', '"x"', 'null', '{"v":1,"found":[]}', '{"found":"a"}', '{"v":1,"found":{"a":true,"b":"soon","c":["2027-01-03"]}}']) assert.deepEqual(readRecord(broken), { v: 1, found: {} }, String(broken));
   const later = readRecord('{"v":2,"found":{"gone":"2026-05-01"},"more":[1]}');
   assert.deepEqual(later, { v: 2, found: { gone: '2026-05-01' }, more: [1] });
   const now = withCard(later, 'a', '2027-01-03');
@@ -42,6 +42,7 @@ test('a large card stays for one who still walks up to it, and closes for one wh
   assert.deepEqual(go(card, [[1.8, 0], [1.5, 100], [1.2, 200], [0.7, 300]]), [false, false, false, false], 'up to the card');
   assert.deepEqual(go(card, [[1.8, 0], [1.2, 200], [1.1, 5000], [0.7, 5200]]), [false, false, false, true], 'a stop, then on');
   assert.deepEqual(go(card, [[1.8, 0], [2.3, 100], [2.5, 200]]), [false, false, true], 'too far away');
+  assert.deepEqual(go(null, [[90, 0], [90.3, 2000], [90.6, 4000]]), [false, false, true], 'one frame in 2 s');
   assert.deepEqual(go(null, [[90, 0], [90.3, 100], [90.5, 200]]), [false, false, true], 'one from the panel closes with the first steps');
 });
 
