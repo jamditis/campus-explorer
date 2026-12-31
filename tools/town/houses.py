@@ -644,7 +644,11 @@ class House:
         inside = [p for p in self.solids if p.x0 <= x <= p.x1 and p.y0 <= y <= p.y1]
         if not inside and "chimneys" not in self.look:
             return
-        p = max(inside, key=lambda p: p.z(x, y), default=self.main)
+        if inside:
+            p = max(inside, key=lambda p: p.z(x, y))
+        else:  # the part that it stands beside
+            p = min(self.solids or [self.main], key=lambda p: math.hypot(
+                max(p.x0 - x, 0, x - p.x1), max(p.y0 - y, 0, y - p.y1)))  # fmt: skip
         gap = {"s": y - p.y0, "n": p.y1 - y, "w": x - p.x0, "e": p.x1 - x}
         s = min(gap, key=gap.get)
         top = min(top, max(q.top() for q in self.parts) + 1.7)
