@@ -38,7 +38,7 @@ class House(houses.House):
         if self.row["id"] == LATTICE:
             lattice(w, z + eaves, peak - eaves)
         elif self.row["id"] == BALCONY:
-            balcony(w, z + eaves)
+            balcony(self, w, z + eaves)
 
     def row_on(self, p, s, name, floor, t0, length):
         row = super().row_on(p, s, name, floor, t0, length)
@@ -110,22 +110,27 @@ def lattice(w, z, high):
             w.m.poly([w.at(a, b, 0.04) for a, b in ring], TAN)
 
 
-def balcony(w, z, wide=3.0, deep=0.8):
-    """A floor on brackets, a closed parapet, and two round arches between three posts."""
+def balcony(h, w, z, wide=3.0, deep=0.8):
+    """A floor on brackets, a rail, and two round arches between three posts; two windows behind."""
     m, mats, mid = w.m, w.mats, w.len / 2
     a, b, foot, spring = mid - wide / 2, mid + wide / 2, z + 0.05, z + 1.6
-    dark = [(a, foot), (b, foot), (b, spring + 0.7), (a, spring + 0.7)]
-    m.poly([w.at(s, h, 0.02) for s, h in dark], DARK)
+    for t in (a + wide * 0.26, a + wide * 0.74):
+        sides.flat_window(w, t, foot + 0.55, 0.8, 1.35, h.look)
     w.slab(a - 0.1, b + 0.1, foot - 0.16, foot, deep, "trim", under=True)
+    for t in (a + 0.1, b - 0.1):
+        for k in range(3):  # a bracket in steps under the floor
+            w.slab(t - 0.05, t + 0.05, foot - 0.3 - 0.14 * k, foot - 0.16 - 0.14 * k,
+                   deep * (0.8 - 0.25 * k), "trim", under=True)  # fmt: skip
     for s, e, side in ((a, b, "front"), (a, a, "left"), (b, b, "right")):
         ends = {"front": ((s, deep), (e, deep)), "left": ((s, 0), (s, deep)),
                 "right": ((s, deep), (s, 0))}[side]  # fmt: skip
         f = Wall(m, *(w.at(t, 0, o)[:2] for t, o in ends), mats)
-        back = Wall(m, *(w.at(t, 0, o)[:2] for t, o in ends[::-1]), mats)
-        for g in (f, back):
-            g.flat(0, g.len, foot, foot + 0.75, "wall", 0.0)
-        f.slab(0, f.len, foot + 0.75, foot + 0.83, 0.05, "trim", under=True)
-        arches(f, foot + 0.83, spring, 2 if side == "front" else 1)
+        n = max(2, round(f.len / 0.14))
+        for k in range(1, n):
+            c = f.at(f.len * k / n, 0, -0.03)[:2]
+            m.box(c, h.u, (0.018, 0.018), foot, foot + 0.76, mats["trim"], top=False)
+        f.slab(0, f.len, foot + 0.75, foot + 0.83, 0.03, "trim", back=-0.06, under=True)
+        arches(f, foot, spring, 2 if side == "front" else 1)
     lid = [w.at(a - 0.1, spring + 0.8, deep + 0.1), w.at(b + 0.1, spring + 0.8, deep + 0.1),
            w.at(b + 0.1, spring + 1.1, 0), w.at(a - 0.1, spring + 1.1, 0)]  # fmt: skip
     m.poly(lid, mats["roof"])
