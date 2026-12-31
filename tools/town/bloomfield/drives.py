@@ -6,7 +6,7 @@ UNVERIFIED where a tree or a shadow lies over them (OVERCAST), and how high the 
 import math
 
 import looks
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Polygon, box
 from shapely.ops import unary_union
 
 # what the survey has there goes: [(x0, y0, x1, y1)]
@@ -16,6 +16,7 @@ CLEAR = [
     (124, 33.5, 137.5, 42),
     (72.8, -82, 108, -75.5),
     (-142.5, 247, -127.5, 266),
+    (-655.5, -252.5, -644, -239),  # a pool
 ]
 DRIVES = {
     # east of the green, from the north
@@ -38,6 +39,13 @@ DRIVES = {
 # paving of the survey behind the walk that the aerial does not have, and a front walk it does
 NO_PAVING = [[(-144.5, 257), (-136, 255.8), (-136, 252.95), (-144.5, 254.55)]]
 WALKS = [[(-135.2, 264.6), (-133.4, 264.3), (-134.9, 252.3), (-136.4, 252.6)]]
+PATHS = [  # Park Avenue: at the west corner of each of the three flats, a thin walk to its side
+    ((-209.7, 277.0), (-211.7, 267.4), 1.1),
+    ((-187.1, 272.2), (-188.5, 263.2), 1.1),
+    ((-163.9, 267.4), (-165.8, 257.6), 1.1),
+    ((-180.7, 261.5), (-181.0, 257.5), 2.5),  # and two ways over the strip at the curb
+    ((-157.6, 257.4), (-158.0, 253.0), 2.6),
+]
 # the ground round the pumps of the filling stations, as the aerial has it: no lawn there
 FORECOURTS = [
     [(-169, -151.5), (-151.5, -141.5), (-136, -170), (-161.5, -184)],  # Bloomfield Avenue 630
@@ -61,9 +69,21 @@ def redraw(d):
     scraps = d["yard"].intersection(old).difference(new)
     d["yard"] = d["yard"].difference(old) | new
     d["lawn"] = (d["lawn"] | scraps).difference(new)
-    apron = unary_union([Polygon(r) for r in APRONS + WALKS]).intersection(d["lawn"])
+    apron = unary_union(
+        [
+            *(Polygon(r) for r in APRONS + WALKS),
+            *(LineString([a, b]).buffer(w / 2, cap_style="flat") for a, b, w in PATHS),
+        ]
+    ).intersection(d["lawn"])
     d["pave"], d["lawn"] = d["pave"] | apron, d["lawn"].difference(apron)
     return d
+
+
+def drawn():
+    """What is no strip: the drives above, and the courts of the college's halls and the plaza at
+    the green, pale paving with curved edges that the survey has as asphalt (open)."""
+    courts = [box(75, -300, 170, -135), box(-50, -50, 12, 15)]
+    return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *courts])
 
 
 def forecourts():

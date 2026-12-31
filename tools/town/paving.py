@@ -8,6 +8,7 @@ import math
 import dips
 import props
 import shapely
+import strips
 import verges
 from shapely import prepare
 from shapely.geometry import LineString, Point, Polygon, box
@@ -222,7 +223,7 @@ def jags(shape, lawn):
                  for i in range(n)]  # fmt: skip
             for i in range(n):
                 a, b = turn(h[i - 1], h[i]), turn(h[i], h[(i + 1) % n])
-                if (math.dist(c[i], c[(i + 1) % n]) < JAG and a * b < 0
+                if (0.02 < math.dist(c[i], c[(i + 1) % n]) < JAG and a * b < 0
                         and min(abs(a), abs(b)) > 0.35 and soft.contains(Point(c[i]))
                         and free.contains(Point(c[i]))):  # fmt: skip
                     out.append(c[i])
@@ -485,6 +486,7 @@ def faults(d, white):
         "corners that are no arc": [o.interpolate(0.5, True).coords[0] for o, n in corners(street)
                                     if off_arc((o, n)) > WAVE],
         "steps in the edge of a drive": jags(whole(d["yard"]), lawn),
+        "drives with ragged edges": at(strips.ragged(whole(d["yard"]), lawn)),
         "slits of lawn between pavings": at(slits(lawn, unary_union([street, asphalt, pave]))),
         "blots of lawn in asphalt": at(
             [g for g in blots(lawn, unary_union([street, asphalt])) if no_island(g)]),
@@ -502,11 +504,13 @@ def faults(d, white):
     }  # fmt: skip
 
 
-def mend(p, d):
-    """Takes the faults out of the surfaces `d`; tells what it did, a line each."""
+def mend(p, d, walls=(), gates=(), civic=()):
+    """Takes the faults out of the surfaces `d`; tells what it did, a line each. `walls`: the
+    outlines of the buildings; `gates`: the garage doors (strips.to_gates); `civic`: outlines whose
+    courts are no drives."""
     say = []
-    for k in d:
-        d[k] = whole(d[k])
+    for k in d:  # without a net of millimetres, which puts a jog into every slanting edge
+        d[k] = whole(shapely.set_precision(d[k], 0))
     # the streets: one arc round each corner
     street = d["road"] | d["white"] | d["yellow"]
     new, n = smooth(street)
@@ -530,14 +534,40 @@ def mend(p, d):
         d["yard"], d["lawn"] = whole(d["yard"] | court), whole(d["lawn"].difference(court))
         say.append(f"lawn on the forecourts of filling stations: {court.area:.0f} m2")
     # the drives: straight edges, a way out, no scraps
+    drawn = getattr(getattr(p, "own", None), "drawn", None)
+    courts = unary_union([w.buffer(4) for w in civic] + ([drawn()] if drawn else []))
+    kept = {k: d[k].intersection(courts) for k in ("yard", "lawn")}
     n = len(jags(d["yard"], d["lawn"]))
     for _ in range(2):
         d["yard"], d["lawn"] = straight(d["yard"], d["lawn"])
+    for k, g in kept.items():
+        d[k] = whole(d[k].difference(courts) | g)
     say.append(f"steps in the edges of drives: {n}, now {len(jags(d['yard'], d['lawn']))}")
+    n = len(strips.ragged(d["yard"], d["lawn"]))
+    d["yard"], d["lawn"], made, kept = strips.redraw(
+        d["yard"],
+        d["lawn"],
+        strips.sides([*walls, d["pave"]]),
+        street | d["pave"],
+        courts,
+    )
+    gone = unary_union(strips.spurs(d["yard"], street | d["pave"] | d["lot"], gates))
+    d["yard"], d["lawn"] = whole(d["yard"].difference(gone)), whole(d["lawn"] | gone)
+    say.append(f"drives laid as strips: {made}, left as they were {kept}; ragged ones: {n}, "
+               f"now {len(strips.ragged(d['yard'], d['lawn']))}")  # fmt: skip
     more, less, lost = reach_out(d["yard"], d["lawn"], unary_union([street, d["pave"], d["lot"]]))
     d["yard"] = whole(d["yard"].difference(less) | more)
     d["lawn"] = whole(d["lawn"].difference(more) | less)
     say.append(f"drives led to the walk: {len(polygons(more))}, something in the way of {lost}")
+    if gates:
+        at = unary_union([street, d["pave"]])
+        led = [g for g in polygons(d["yard"] | d["lot"]) if g.distance(at) < 0.3]
+        solid = [q for w in walls for q in polygons(w.buffer(-0.3))]
+        more, fine, n, lost = strips.to_gates(
+            gates, unary_union([at, *led]), d["lawn"], solid, p.d["trees"]
+        )
+        d["yard"], d["lawn"] = whole(d["yard"] | more), whole(d["lawn"].difference(more))
+        say.append(f"garage doors: {fine} on paving, {n} got a drive, {len(lost)} have none")
     more, _, lost = reach_out(d["pave"], d["lawn"], hard_ground(d), slim=0.6)
     d["pave"], d["lawn"] = whole(d["pave"] | more), whole(d["lawn"].difference(more))
     say.append(f"walks led on: {len(polygons(more))}, something in the way of {lost}")
@@ -580,6 +610,8 @@ def mend(p, d):
         d[k] = whole(d[k].difference(gone))
     say.append(f"leaps of a centre line: {leapt}, short pieces left out: {n}")
     say.append(f"short dashes left out: {len(polygons(dash))}")
+    for k in d:  # the net again, for the overlays that follow
+        d[k] = whole(shapely.set_precision(d[k], 0.001))
     return say
 
 
