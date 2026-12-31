@@ -19,6 +19,7 @@ GROWS = Path(__file__).parents[2] / "viewer" / "tree-grow-math.js"
 BUILT = ("wall_", "roof_", "window", "stone_", "brick_")  # what houses are made of, by material
 RUNS = ("hedge", "fence_")  # what stands in rows, a length beside the next
 CELL, LOW = 0.5, 2.0  # metres: a cell of the map of roofs; what is lower is a step or a fence
+PORCH = 4.0  # metres over the ground: the highest roof of a porch or a kiosk
 FREE = 0.25  # metres between the leaves and a wall
 UNEVEN = 1.07  # a crown is so much wider here and there than its outline (`lobes`)
 STEPS = [0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4]
@@ -53,9 +54,17 @@ class Roofs:
     """How high what is built reaches over each cell of the map."""
 
     def __init__(self, mesh, ground):
+        self.lo, self.top = self.cells(mesh, BUILT)
+        self.ground = ground
+        # a porch or a kiosk has a roof of trim: what is as low as that is no balcony
+        self.trim = self.cells(mesh, ("trim_",))
+
+    @staticmethod
+    def cells(mesh, names):
+        """The corner of the map and the highest point of what `names` make in each of its cells."""
         spots = [np.empty((0, 3))]
         for (mat, *_), (pos, _, idx) in mesh.parts.items():
-            if not mat[1].startswith(BUILT) or not idx:
+            if not mat[1].startswith(names) or not idx:
                 continue
             t = np.asarray(pos, float)[np.asarray(idx).reshape(-1, 3)]
             side = np.linalg.norm(t - np.roll(t, 1, 1), axis=2).max(1)
@@ -66,12 +75,12 @@ class Roofs:
                 k = np.stack([a, b, 1 - a - b], 1)
                 spots.append(np.einsum("kc,tcx->tkx", k, t[cuts == n]).reshape(-1, 3))
         at = np.concatenate(spots)
-        self.lo = np.floor(at[:, :2].min(0) / CELL) - 1 if len(at) else np.zeros(2)
-        ij = (at[:, :2] / CELL - self.lo).astype(int)
+        lo = np.floor(at[:, :2].min(0) / CELL) - 1 if len(at) else np.zeros(2)
+        ij = (at[:, :2] / CELL - lo).astype(int)
         size = ij.max(0) + 2 if len(at) else (1, 1)
-        self.top = np.full(size, -np.inf)
-        np.maximum.at(self.top, (ij[:, 0], ij[:, 1]), at[:, 2])
-        self.ground = ground
+        top = np.full(size, -np.inf)
+        np.maximum.at(top, (ij[:, 0], ij[:, 1]), at[:, 2])
+        return lo, top
 
     def near(self, x, y, r):
         """(x, y, top) of the cells within `r` that carry something higher than a fence."""
@@ -83,13 +92,17 @@ class Roofs:
         q = np.stack([i + a, j + b], 1)
         return np.column_stack([(q + self.lo + 0.5) * CELL, part[i, j]])
 
-    def over(self, x, y, r=0.25):
-        """Whether something higher than a fence stands over (x, y) and round it."""
+    def over(self, x, y, r=0.1):
+        """Whether a house, or a roof of trim no higher than a porch's, stands over (x, y)."""
         at = np.array([(x + i, y + j) for i in (-r, r) for j in (-r, r)])
-        i, j = np.floor(at / CELL - self.lo).astype(int).T
-        if min(i.min(), j.min()) < 0 or i.max() >= len(self.top) or j.max() >= len(self.top[0]):
-            return False
-        return bool((self.top[i, j] > self.ground(x, y) + LOW).all())
+        for (lo, top), most in (((self.lo, self.top), np.inf), (self.trim, PORCH)):
+            i, j = np.floor(at / CELL - lo).astype(int).T
+            if min(i.min(), j.min()) < 0 or i.max() >= len(top) or j.max() >= len(top[0]):
+                continue
+            high = top[i, j] - self.ground(x, y)
+            if ((high > LOW) & (high < most)).all():
+                return True
+        return False
 
 
 def inside(near, x, y, z, high, wide, row):
@@ -138,7 +151,7 @@ def clear(m, p, say=print):
         out.append([*found, k, *t[5:]])
     p.d["trees"] = out
     if len(things) and getattr(p, "props", None):
-        open_hedges(p, roofs)
+        say(f"{open_hedges(p, roofs)} hedges, fences and carts stood in houses: taken out")
     say(f"crowns: {bad} of {len(out) + gone} trees stood in a house: {moved} moved or narrower, "
         f"{gone} taken out")  # fmt: skip
     return bad, moved, gone
@@ -148,7 +161,7 @@ def open_hedges(p, roofs=None):
     """A length of hedge or fence with a trunk in it is left out: the tree was there first. So is
     one, or a cart, that stands in a house (a module by hand can reach past the plan's outline)."""
     trunks = np.array([t[:2] for t in p.d["trees"]] or [(1e9, 1e9)])
-    keep, says = [], {}
+    keep, says, sunk = [], {}, 0
     for n, row in enumerate(p.props.rows):
         kind, x, y, _, turn = row[:5]
         if kind.startswith(RUNS):
@@ -157,11 +170,13 @@ def open_hedges(p, roofs=None):
             if ((abs(u[:, 0]) < 0.55) & (abs(u[:, 1]) < 1.5)).any():
                 continue
         if roofs and kind.startswith((*RUNS, "cart_")) and roofs.over(x, y):
+            sunk += 1
             continue
         if n in p.props.says:
             says[len(keep)] = p.props.says[n]
         keep.append(row)
     p.props.rows, p.props.says = keep, says
+    return sunk
 
 
 def place(near, p, close, things, others, tree, row, fixed):
