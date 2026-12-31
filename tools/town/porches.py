@@ -718,7 +718,9 @@ def hedge(house, a, b, spot, along, high):
 
 
 def fence_paint(colour, kind):
-    cat = {"hedge": "grass", "wall": "stone", "picket": "wood", "board": "wood"}
+    if kind == "hedge":  # the viewer draws clipped leaves on this name (viewer/cat.js), not lawn
+        return ("grass", f"SW_foliage_hedge_{colour[1:]}", colour)
+    cat = {"wall": "stone", "picket": "wood", "board": "wood"}
     return (cat.get(kind, "metal"), f"fence_{kind}_{colour[1:]}", colour)
 
 
