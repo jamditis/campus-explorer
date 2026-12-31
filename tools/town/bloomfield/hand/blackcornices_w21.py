@@ -39,8 +39,8 @@ def leaning(w, z0, z1):
     line = [(-0.4, z0 + 0.25), (0.12, z0 + 0.25), (0.8, z1), (-0.4, z1)]
     for (o0, h0), (o1, h1) in zip(line, line[1:] + line[:1], strict=True):
         w.m.poly([w.at(a, h0, o0), w.at(c, h0, o0), w.at(c, h1, o1), w.at(a, h1, o1)], black)
-    w.m.poly([w.at(a, h, o) for o, h in line[::-1]], black)
-    w.m.poly([w.at(c, h, o) for o, h in line], black)
+    w.m.poly([w.at(a, h, o) for o, h in line], black)
+    w.m.poly([w.at(c, h, o) for o, h in line[::-1]], black)
     n = max(2, round(w.len / 1.1))
     for k in range(n + 1):
         s = 0.1 + (w.len - 0.2) * k / n

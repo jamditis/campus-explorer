@@ -59,8 +59,8 @@ def walk(m, b, look):
     for (o0, h0), (o1, h1) in zip(line, line[1:], strict=False):
         m.poly([w.at(0, h0, o0), w.at(w.len, h0, o0), w.at(w.len, h1, o1), w.at(0, h1, o1)],
                mats["under" if h0 == h1 == low else "board"])  # fmt: skip
-    m.poly([w.at(0, h, o) for o, h in line[::-1]], mats["board"])
-    m.poly([w.at(w.len, h, o) for o, h in line], mats["board"])
+    m.poly([w.at(0, h, o) for o, h in line], mats["board"])
+    m.poly([w.at(w.len, h, o) for o, h in line[::-1]], mats["board"])
     n = 10
     with m.inferred():
         for k in range(n + 1):
