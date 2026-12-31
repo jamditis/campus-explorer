@@ -11,10 +11,10 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   beside it the step leaves what they would draw and says so.
   It also drops the far-field filler `look.js` hides in `context.glb` (`FILLER`: the canopy carpet `WS62_crown_*`,
   its trunks and the 1,300-triangle street-tree crowns `Icosphere.001`, about 3.1 M triangles in 133,000 instances,
-  never drawn because they float above the skirt): 3.3 MB that was downloaded and decoded for nothing.
+  never drawn because they float above the skirt).
 - `skirt.mjs`: the skirt simplified to 5 cm (borders locked, only existing vertices kept), once (marked in extras).
 - `skirt_ground.mjs`: the skirt where it is the campus's only ground. In the ring of campus tiles that no area or
-  session has built (65.9 ha when this was written), the skirt was the ground, with triangles about 10 m across
+  session has built, the skirt was the ground, with triangles about 10 m across
   and 42.9 % of it more than 0.5 m off the 1 m LiDAR (#216). Inside the campus box (x -700..700, y -700..1700,
   60 m past the tiles) the step takes the heights of `skirt_dem.py`'s grid: 3DEP class-2 ground on a 1 m grid
   (2017, else 2014), gaps under roofs and canopy filled from round them, lightly smoothed, and OpenStreetMap
@@ -32,7 +32,7 @@ The export applies five steps to the published files (`build_web.sh`, after supe
   the ring after the step ran on a published skirt stays over the re-heighted skirt until the skirt is exported
   again (a fresh skirt carries no mark).
 - `drop_zero.mjs`: triangles of zero area in the stored positions are dropped from every tile
-  (3.98 M of 22.4 M when this was written, 2.75 M of them in the skirt). They draw nothing. Most come from the
+  They draw nothing. Most come from the
   main model: the skirt's `*_skirt_under_*` geometry-node patches each subdivide the mesh again (levels 2 to 5),
   so 5.3 M of the 7.0 M evaluated triangles have an edge under 6 cm, the 16-bit position step over the skirt's
   4 km; quantized, they collapse.
@@ -101,8 +101,7 @@ bits and the error does not add up. A rotation batch with quaternions off unit l
 filter stores unit quaternions, and normalizing one moves its card by more than 1 mm) keeps its 16-bit values.
 
 Then `pos_grid.mjs` stores the positions of the full tiles, the light ones and the land on a grid of 2^-11 m through the
-same EXPONENTIAL filter. They were raw floats, and the last bits of a float are noise that no compression shortens:
-positions were 79 % of the bytes that a visitor's browser takes in tiles. No point moves more than 0.25 mm along an axis
+same EXPONENTIAL filter. The last bits of a raw float are noise that no compression shortens. No point moves more than 0.25 mm along an axis
 on the campus: a mesh that its node or its instances make larger (the land round the campus is stored in units of
 1,980 m) gets a grid as much finer. The far ground, 12 km wide, moves by no more than the last step of its own floats,
 1 mm. A point that two tiles share stays shared. Measured on the site of 28 December 2026, in gzip bytes as GitHub Pages

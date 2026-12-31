@@ -136,7 +136,7 @@ slabs, chimneys, the Meadowlands with its stadium and its mall. `models/main/pla
   campus along its streets (`STREET_GLOW`, from the street map). Strengths UNVERIFIED, set by eye beside a night photograph
   from the campus.
 
-**The far ground's tone.** The 4 km square used to lie on the plain as a brighter lawn with a sharp edge. The far ground now has the
+**The far ground's tone.** The far ground has the
 square's tone where they meet and its own from 8 km on (`FAR_RIM`, `farTone`). Almost edge on, one sees less of a plain's ground
 than of the walls, crowns and reeds that stand on it, and in the golden hour these are lit while flat ground is dark. So
 its normal leans toward the eye over the same distance, by `FAR_LEAN` (`farSun`; water stays flat): UNVERIFIED, set by eye

@@ -50,14 +50,14 @@ The solids are filed by ground cell of 32 m (`viewer/solids-math.js`), so a ray,
 
 A visit that opens on the view from above gets, in this order: the scripts in one trip (`tools/web-export/preload.mjs`), the ground, the detail levels that the view is drawn from, the light town; then the picture. The full tiles round the walk's start and the levels out of view follow. A visitor who asks to walk before that gets the full tiles first (`world.startIn`). The maintainer asked for a faster and smoother viewer with no loss of quality (28 December 2026, recorded in [#727](https://github.com/jamditis/campus-explorer/pull/727)).
 
-Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache, before and after this order:
+Measured on 28 December 2026 in headless Chrome with the draw calls left out, the median of three visits with an empty cache:
 
 | | Line | First picture | Downloaded until then |
 |---|---|---|---|
-| Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 37.2 s, now 19.6 s | 37.8 MB, now 19.9 MB |
-| Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 17.2 s, now 11.4 s | 48.9 MB, now 35.1 MB |
+| Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 19.6 s | 19.9 MB |
+| Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 11.4 s | 35.1 MB |
 
-The price: who taps Walk around campus on that phone line just after the picture has come waits up to 14 s for the full tiles; before, these came ahead of the picture. A tap in the first seconds takes as long as before (19 s). One visit each.
+The price: who taps Walk around campus on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
 
 ### Tiles near the visitor
 

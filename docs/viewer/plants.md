@@ -181,10 +181,9 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   Bare wood with no snow about it is darker and browner than beside snow (`BARE`, `viewer/treecards-math.js`). Lawns, beds and shrubs stay as they are: the shrubs of the tiles carry no species, so which of them shed is not known.
   "Sun and weather" > "Trees" has the choice: by the date, or summer. It is kept on the device (`campus-trees`), a link holds it only for summer trees (`s=1`), and `?season=0` or `?season=1` goes over both. The day and the trees of a link are set before the campus loads (`applyDay`, `viewer/ui.js`), so its first view has them. The default light of `?live=0` is a day in September: green.
   Dated photographs of the campus set the frame (October 2020 and 2024, December 2020, April 2023); the days of each kind, the sorts of the woods and all tones: UNVERIFIED.
-- **Cost.** Triangles / draw calls of the trees alone (Medium, 1000 x 600, the picture | the shadow map). Lite, with the tiles' tree meshes as it was and now: the
-  quad .09 M / 33 | .14 M / 23 and .02 M / 7 | .02 M / 7; before Morehead Hall .23 M / 62 | .14 M / 21 and .08 M / 13 | .08 M / 13; the Alumni Green .29 M / 76 | .22 M / 27
-  and .04 M / 11 | .04 M / 11; the campus from the air .31 M / 146 | .35 M / 178 and .01 M / 1 | .01 M / 1. The full profile
-  now: the quad .23 M / 88 | .22 M / 71, Morehead Hall .36 M / 74 | .34 M / 56, the Alumni Green .15 M / 72 | .14 M / 52, the campus from the air .03 M / 28 | .03 M / 17.
+- **Cost.** Triangles / draw calls of the trees alone (Medium, 1000 x 600, the picture | the shadow map). Lite: the
+  quad .02 M / 7 | .02 M / 7; before Morehead Hall .08 M / 13 | .08 M / 13; the Alumni Green .04 M / 11 | .04 M / 11; the campus from the air .01 M / 1 | .01 M / 1. The full profile:
+  the quad .23 M / 88 | .22 M / 71, Morehead Hall .36 M / 74 | .34 M / 56, the Alumni Green .15 M / 72 | .14 M / 52, the campus from the air .03 M / 28 | .03 M / 17.
   A form takes 52 to 67 ms to grow, in idle slices of 6 ms each. The meshes of a visit are up to 23 MB on the full profile and 3 to 14 MB on lite.
 - **Shrubs.** A shrub is a core and thousands of instanced leaf cards of about 2 x 5 cm (876,000 cards in 12 batches on the sw16 tiles),
   drawn whole at any distance before. Past the reach one card in 8 is drawn (`thinPick`, a hash of the index), grown by the
