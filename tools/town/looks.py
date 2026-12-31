@@ -69,12 +69,13 @@ def paint(colour, cat=None):
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
-chimneys cornices court door door_band dormer dormers down eaves entrance entrances escapes
-fences flat floor floors form frame front front_part garage heads house house_beside kind
-levels material name panes parapet parapets parts pent_ring pents pier pilasters plant
-plants porches quoins rail recess returns roof roof_low roofing shops shut shutters
-side_front sill sills slope solar split storeys strip style timbers top towers trim walk
-wall wall_gables walls window windows wing wings year""".split()
+chimneys cornices court door door_band dormer dormers down eaves entrance entrances
+escapes fences flat floor floors form frame front front_part garage gutters heads
+house house_beside kind lanterns levels material name panes parapet parapets parts
+pent_ring pents pier pilasters plant plants porches pots quoins rail rake recess
+returns roof roof_low roofing shops shut shutters side_front sill sills skylights
+slope solar split storeys strip style timbers top towers trim walk wall wall_gables
+walls window windows wing wings year""".split()
 )
 
 
@@ -218,8 +219,8 @@ def framed(b):
 
 
 def formed(parts, form):
-    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip'
-    or 'gable'; their places and heights stay."""
+    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip',
+    'gable' or 'jerkin'; their places and heights stay."""
     size = lambda r: (r[1] - r[0]) * (r[3] - r[2])  # noqa: E731
     most, out = max(map(size, parts)), []
     slope = {"flat": 0.0, "hip": 0.5, "ridge_x": 0.5, "ridge_y": 0.5}
@@ -237,7 +238,7 @@ def formed(parts, form):
             out.append([x0, x1, y0, y1, "mansard", round(top - 2.3, 2), 2.3])
             continue
         low = low if kind != "flat" else top - min(0.9 * half, 3.4)
-        kind = {"gambrel": "gambrel_", "gable": "ridge_"}.get(form)
+        kind = {"gambrel": "gambrel_", "gable": "ridge_", "jerkin": "jerkin_"}.get(form)
         kind = kind + ("x" if x else "y") if kind else "hip"
         half = min(w, h) / 2 if kind == "hip" else half
         out.append([x0, x1, y0, y1, kind, round(low, 2), round((top - low) / half, 3)])

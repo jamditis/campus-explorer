@@ -52,6 +52,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
+| `roofparts.py` | Gutters and downspouts, the caps and pots of chimneys, brackets along a gable, lanterns, skylights, the roofs of pointed and round dormers (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
@@ -82,7 +83,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `split` | Houses side by side in one outline, from left to right along the front: `[{to, wall, roof, trim, door, shutters, base}, ...]`, `to` a share of the front (the last has none); what a row does not say it has from the look. On a flat building `only: "front"` keeps a row's colours off the other sides |
 | `colors` | In a porch, stoop, bay, tower, dormer or pent roof: colours of its own, `{roof, trim, wall, base, pier, steps}`; `steps` as `[kind, colour]` |
 | `bays` | `{side, at, wide, deep, floors: [1, 2], shape: canted, square or round, roof: hip, flat, gable, cone or none, windows, wall, under}`, `under` the colour of its sloped underside |
-| `dormers` | `{side, at, wide, high, back, roof: gable, hip, shed or eyebrow (a wave of the roof over a low window), windows}`, or rows as in the plan. They take the place of the scan's |
+| `dormers` | `{side, at, wide, high, back, roof: gable, pointed (a steep little spire), round (an arch), hip, shed or eyebrow (a wave of the roof over a low window), windows, kind}`, `kind` that of its windows (`arch` under a round roof), or rows as in the plan. They take the place of the scan's |
 | `fences` | On houses and on flat buildings: `{kind: picket, iron, chain, board, wall or hedge, side, out, high, gate, color, from, to, gaps}`: `from` and `to` are shares of the side, also under 0 and over 1 (a front yard's fence along the right side: `side: right, from: -0.4, to: 0`); `gaps` for drives: `[[at, metres], ...]` |
 | `plants` | `[{kind, at, side, to, n, out, high, tint}]`, for any building: `kind` is ball, low, shrub, cone, hydrangea or a tree by its name (BlueSpruce, NorwaySpruce, RedMaple ...); `at` a share of the side as for `fences`, `to` and `n` a row; `out` metres from the wall or the porch there; `high` metres. The rule's own bushes stay away from a house that has it (`plants.py`) |
 | `escapes` | Iron fire escapes: `{side, at, floors: [2, 3], wide, deep, first, color}`; without `floors` on all but the first; `first`: one more landing so many metres over the ground |
@@ -92,11 +93,16 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `blades` | Boards on a bracket out from the wall: `{side, at, z, wide, high, color, ink, text}`, `text` a line or a list of lines |
 | `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge) and the words of a shop's `awning` |
 | `chimney` | `[kind, colour]` of the chimneys of a house; without it brown-red brick. A row of `chimneys` (`[x, y, top]`) takes a colour of its own as a fourth value |
+| `pots` | How many clay pots stand on each chimney of a house (1); every chimney has two courses that stand out under its top |
+| `gutters` | Every house with a sloping roof has gutters along its level eaves and downspouts at the corners of its walls, in the colour of the trim, by rule (UNVERIFIED); garages and shops have none. `false`: none. `{color, spouts}`: their colour, `spouts: false` for gutters alone |
+| `rake` | Under the slopes of a gable: `brackets`, small ones all along, or `braces`, wooden struts at its feet, half way up and at its peak |
+| `lanterns` | A small house with windows on the ridge: `{at, wide, high, roof: pyramid, dome or flat, peak, windows, kind, vane, colors}`, `at` along the ridge from the left, or from the front where the ridge runs away from the street |
+| `skylights` | `{side, at, up, wide, high}`, `up` metres in from the eaves |
 | `slope` | The colour of the front slope of a house's roof where it differs from the others |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
 | `wings` | `true`: low parts of the scan at the street are rooms, not porches |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
-| `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`. A part's own kinds: `ridge_x`, `ridge_y`, `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
+| `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`, `jerkin` (a gable with a small hip at its peak). A part's own kinds: `ridge_x`, `ridge_y`, `jerkin_x`, `jerkin_y` (clipped at both ends), `jerkin_s`, `jerkin_n`, `jerkin_e`, `jerkin_w` (at that end of its frame alone), `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |
 | `towers` | `{side, at, out, wide, shape: round, octagon, square or rounded (square with round corners), high (its eaves), peak (its roof), roof: cone, dome or flat, windows, every, wall}`; `every`: a window in each free face of a round or octagonal one, not in every second; at 0 or 1 it stands on the corner |
 | `timbers` | Half-timbering from a floor up: `{from: 2, color}` |
