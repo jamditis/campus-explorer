@@ -1,6 +1,5 @@
 """Words as flat faces: outlines of the DejaVu faces that come with matplotlib."""
 
-from contextlib import nullcontext
 from functools import cache
 
 from shapely.geometry import Polygon
@@ -9,17 +8,22 @@ from shapes import cdt
 
 past = []  # (text, east, north) of the words that `write` set beyond an end of their wall
 
-# What a shop's board says where nobody read the real one (made up, UNVERIFIED)
-SHOPS = (
-    "SHOES", "GRILL", "BAKERY", "CLEANERS", "BARBER", "FLOWERS", "DELI", "NAILS", "TAILOR",
-    "HARDWARE", "JEWELRY", "PHARMACY", "OPTICIAN", "TRAVEL", "HAIR SALON", "GIFTS", "MARKET",
-    "BOOKS", "INSURANCE", "COFFEE", "FABRICS", "PHOTO", "TOYS", "RECORDS",
-)  # fmt: skip
+trades = []  # [east, north, word] of each shop on the map (the place's trades.json)
+drawn = {}  # {(east, north) of a board that nobody read: whether the map has its trade}
 
 
-def shop(x, y):
-    """A word for the board of the shop at (x, y): always the same one there."""
-    return SHOPS[(round(x) * 7 + round(y) * 13) % len(SHOPS)]
+def trade(wall, s0, s1, z):
+    """The trade of the shop that the map has behind a board, or None. The map's point stands in the
+    shop or on the pavement before its door."""
+    (x, y), (e, n) = wall.at((s0 + s1) / 2, z, 0)[:2], wall.at((s0 + s1) / 2, z, 1)[:2]
+    e, n, found = e - x, n - y, []
+    for east, north, says in trades:
+        out = (east - x) * e + (north - y) * n
+        aside = abs((east - x) * n - (north - y) * e)
+        if -8 < out < 3 and aside <= (s1 - s0) / 2:
+            found.append((aside, says))
+    drawn[round(x, 1), round(y, 1)] = bool(found)
+    return min(found)[1] if found else None
 
 
 @cache
@@ -61,18 +65,35 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
 
 def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
     """`text` in the middle of a board from s0 to s1 and z0 to z1, `tall` of its height at the
-    most. Without a text the board gets a word that names no real shop, marked as a guess."""
-    known = text is not None
-    text = text if known else shop(*wall.at((s0 + s1) / 2, z0)[:2])
+    most. Without a text the board gets the trade that the map has there, else strokes."""
+    text = text or trade(wall, s0, s1, z0)
+    if not text:
+        return strokes(wall, s0, s1, z0, z1, mat, out, tall)
     high = min((z1 - z0) * tall, (s1 - s0) * 0.85 / max(word(text, 1.0)[1], 0.1))
-    with nullcontext() if known else wall.m.inferred():
-        write(wall, text, high, (s0 + s1) / 2, (z0 + z1 - high) / 2, mat, out)
+    write(wall, text, high, (s0 + s1) / 2, (z0 + z1 - high) / 2, mat, out)
 
 
-def advert(wall, s0, s1, z0, z1, mat, out, lines):
-    """A made-up poster of a billboard: a large line over a small one with a bar between them."""
+def strokes(wall, s0, s1, z0, z1, mat, out, tall=0.5):
+    """A line of writing that nobody read, as short upright strokes in groups like words."""
+    high = min((z1 - z0) * tall, (s1 - s0) / 6)
+    x, y = wall.at(s0, z0)[:2]
+    seed, step = round(x) * 7 + round(y) * 13, high * 0.62
+    line, room = [], int((s1 - s0) * 0.8 / step)
+    while len(line) < min(room, 16):
+        line += [True] * (3 + (seed + len(line)) % 4) + [False]
+    line = line[: min(room, 16)]
+    s, z = (s0 + s1 - step * len(line)) / 2, (z0 + z1 - high) / 2
     with wall.m.inferred():
-        cut = z0 + (z1 - z0) * 0.42
-        fill(wall, s0, s1, cut, z1, mat, out, lines[0], 0.6)
+        for k, there in enumerate(line):
+            if there:
+                top = z + high * (1 if (seed + k * 5) % 3 else 0.7)
+                wall.flat(s + k * step, s + (k + 0.45) * step, z, top, mat, out)
+
+
+def advert(wall, s0, s1, z0, z1, mat, out):
+    """The poster of a billboard that nobody read: a large line over a small one, a bar between."""
+    cut = z0 + (z1 - z0) * 0.42
+    strokes(wall, s0, s1, cut, z1, mat, out, 0.6)
+    strokes(wall, s0, s1, z0, cut, mat, out, 0.42)
+    with wall.m.inferred():
         wall.flat(s0 + 0.15 * (s1 - s0), s1 - 0.15 * (s1 - s0), cut - 0.05, cut + 0.05, mat, out)
-        fill(wall, s0, s1, z0, cut, mat, out, lines[1], 0.42)
