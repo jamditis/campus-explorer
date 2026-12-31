@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1299032,
- "sha256": "16c47beb40c27936f99e03ab1e029235e5d72dc0cb4e93e04a508f22d6a22abf",
+ "bytes": 1299996,
+ "sha256": "123b5f44042c3309689da8f4153ca59301544e0c7e296f41f4a5f44af474b4db",
  "kinds": {
   "arborvitae": {
    "reach": 260,

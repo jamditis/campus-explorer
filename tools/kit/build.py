@@ -33,9 +33,19 @@ ROUGH = {
 }
 
 
-def material(m):
+def material(m, own=""):
     pbr = {"metallicFactor": 0, "roughnessFactor": ROUGH[m]}
-    return {"name": NAMES.get(m, f"kit_{m}"), "pbrMetallicRoughness": pbr}
+    return {"name": NAMES.get(m, f"kit_{m}") + own, "pbrMetallicRoughness": pbr}
+
+
+def own_green(mat, c):
+    """The colour of a bush or hedge for its material's name: the viewer draws the leaves of one
+    material in one colour, which it reads there (viewer/cat.js ownGreen)."""
+    if mat not in ("leaf", "hedge"):
+        return ""
+    assert np.ptp(c, axis=0).max() < 1e-6, f"{mat} in more than one colour"
+    v = np.where(c[0] <= 0.0031308, c[0] * 12.92, 1.055 * c[0] ** (1 / 2.4) - 0.055)
+    return "_own_" + bytes(np.round(v * 255).astype(np.uint8)).hex()
 
 
 def load():
@@ -63,6 +73,7 @@ def make(entry, lod):
 
 def write(props, path):
     blob, views, acc, meshes, nodes, kinds = bytearray(), [], [], [], [], {}
+    mats = [(m, "") for m in MATS if m not in ("leaf", "hedge")]
 
     def put(a, kind, comp, target, norm=False, span=False):
         while len(blob) % 4:
@@ -96,6 +107,9 @@ def write(props, path):
                         "glass": mat,
                         "at": [round(float(v), 2) for v in (q.min(0) + q.max(0)) / 2],
                     }
+                key = (mat, own_green(mat, c))
+                if key not in mats:
+                    mats.append(key)
                 col = np.hstack([np.round(c * 65535), np.full((len(c), 1), 65535)]).astype("<u2")
                 prims.append(
                     {
@@ -105,7 +119,7 @@ def write(props, path):
                             "COLOR_0": put(col, "VEC4", 5123, 34962, True),
                         },
                         "indices": put(f.astype("<u4").ravel(), "SCALAR", 5125, 34963),
-                        "material": MATS.index(mat),
+                        "material": mats.index(key),
                     }
                 )
             meshes.append({"name": f"{name}_{lod}", "primitives": prims})
@@ -127,7 +141,7 @@ def write(props, path):
         "scene": 0,
         "scenes": [{"nodes": list(range(len(nodes))), "extras": {"kinds": kinds}}],
         "nodes": nodes, "meshes": meshes, "accessors": acc, "bufferViews": views,
-        "materials": [material(m) for m in MATS],
+        "materials": [material(*m) for m in mats],
         "buffers": [{"byteLength": len(blob)}],
     }  # fmt: skip
     head = json.dumps(gltf, separators=(",", ":")).encode()

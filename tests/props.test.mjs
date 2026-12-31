@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { LEVELS, ROW, lampPoints, levelAt, matrixOf, rowProps, solidBoxes, wordsOf } from '../viewer/props-math.js';
+import { shrubPart, ownGreen } from '../viewer/cat.js';
 
 register('./three-hook.mjs', import.meta.url);
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url)), kit = JSON.parse(read('viewer/kit.json'));
@@ -51,7 +52,13 @@ test('the walls of a prop stand round it, and its lamp is over it', () => {
 
 test('the kit keeps each kind of glass and leaf that the viewer tells apart by name', () => {
   const names = glb(read(`models/kit/${kit.file}`)).materials.map(m => m.name);
-  for (const n of ['kit_paint', 'kit_gloss', 'kit_glass', 'lamp_lens', 'lamp_globe', 'ShrubCore_kit', 'SW_foliage_hedge_kit']) assert.ok(names.includes(n), n);
+  for (const n of ['kit_paint', 'kit_gloss', 'kit_glass', 'lamp_lens', 'lamp_globe']) assert.ok(names.includes(n), n);
+});
+
+test('every bush and hedge of the kit wears the leaves of the viewer in its own colour', () => {
+  const g = glb(read(`models/kit/${kit.file}`)), of = kind => g.meshes[g.nodes.find(n => n.name.startsWith(`${kind}_0`)).mesh].primitives.map(p => g.materials[p.material].name).filter(shrubPart);
+  for (const kind of Object.keys(kit.kinds).filter(k => /^(shrub|hydrangea|hedge|arborvitae)/.test(k))) { const coats = of(kind); assert.equal(coats.length, 1, kind); assert.ok(ownGreen(coats[0]), `${kind}: ${coats[0]}`); }
+  assert.notEqual(ownGreen(of('shrub_red')[0]), ownGreen(of('shrub_gold')[0]), 'a red bush and a golden one');
 });
 
 test('the kit is the file that viewer/kit.json names, with three levels of every prop that a square of Bloomfield asks for', () => {
