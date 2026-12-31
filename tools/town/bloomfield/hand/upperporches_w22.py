@@ -3,8 +3,8 @@ cannot say: a second open porch, narrower than the one it stands on, with its ow
 rail; the slanted bars of the diamond panes in a closed porch; a front gable that runs back to the
 main ridge; closed parapets at a stair; a wide flight of steps; a wall of rubble at the street;
 flower boxes; a star on the wall; dark screens round an upper porch. Seen in the street, 2025 and
-2026. UNVERIFIED: all sizes; where the upper porches begin and end; the colour of the star and of the boxes (the flowers of one house
-are red, of the others unknown)."""
+2026. UNVERIFIED: all sizes; where the upper porches begin and end; the colour of the star and of
+the boxes (the flowers of one house are red, of the others unknown)."""
 
 import math
 from pathlib import Path
