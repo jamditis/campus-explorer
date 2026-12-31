@@ -12,6 +12,7 @@ MATERIALS = {key: COLLEGE[key] for key in SHARED} | {
     "sill": ("concrete", "life_sill", "#bfb0a1", 0.9, 0),
     "gold": ("metal", "life_gold", "#d9a93a", 0.4, 0.3),
     "post": ("metal", "life_brown_post", "#857a70", 0.6, 0.1),
+    "bronze": ("metal", "life_strip_mullion", "#756f64", 0.5, 0.2),
     "steel": ("metal", "life_pull", "#b7b9bb", 0.35, 0.3),
     "brick": ("brick", "life_tan_brick", "#d5cfb3", 0.9, 0),
     "cast": ("concrete", "life_cast_base", "#bab293", 0.9, 0),
