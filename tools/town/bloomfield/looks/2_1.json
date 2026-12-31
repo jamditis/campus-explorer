@@ -1306,8 +1306,8 @@
   "plants": [
    {
     "kind": "NorwaySpruce",
-    "at": 0.1,
-    "out": 3.6,
+    "at": 0.22,
+    "out": 2.6,
     "high": 8.5
    },
    {
