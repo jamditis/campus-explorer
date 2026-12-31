@@ -135,6 +135,23 @@ class Trees(unittest.TestCase):
 
 
 @unittest.skipUnless(HAS_LIBS, "needs shapely, numpy and matplotlib")
+class Gaps(unittest.TestCase):
+    def test_a_gap_beside_a_house_is_lawn_but_the_drive_goes_on_to_the_garage(self):
+        gap, drive = box(0, 0, 10, 2), box(0, -8, 3, 0)
+        d = {"lawn": box(3, -8, 20, 0), "yard": drive, "pave": Polygon(), "lot": Polygon()}
+        paving.fill(d, gap)
+        self.assertTrue(d["yard"].buffer(0.01).covers(box(0, 0, 3, 0.8)))
+        self.assertTrue(d["lawn"].buffer(0.01).covers(box(4, 0, 10, 2)))
+        self.assertAlmostEqual(d["yard"].union(d["lawn"]).area, 8 * 20 + gap.area, 2)
+
+    def test_a_gap_with_paving_all_round_is_paved(self):
+        d = {"lawn": Polygon(), "yard": Polygon(), "pave": Polygon()}
+        d["lot"] = box(-9, -9, 9, 9).difference(box(0, 0, 4, 4))
+        paving.fill(d, box(0, 0, 4, 4))
+        self.assertAlmostEqual(d["lot"].area, 18 * 18, 2)
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely, numpy and matplotlib")
 class Bloomfield(unittest.TestCase):
     """A piece of the town round the green; the build prints the sweep of the whole."""
 

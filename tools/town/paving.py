@@ -617,6 +617,27 @@ def mend(p, d, walls=(), gates=(), civic=()):
     return say
 
 
+def fill(d, gap, reach=0.8):
+    """Gives the ground that the survey has no kind for to its neighbours in `d`: most of it lies
+    where a house is drawn smaller than its outline. Beside paving a strip `reach` metres wide goes
+    on as that, so that a drive meets its garage; the rest is lawn, or what it borders on most."""
+    hard = [(k, near(d[k])) for k in ("lot", "yard", "pave")]
+    green, got = near(d["lawn"]), {k: [] for k in ("lot", "yard", "pave", "lawn")}
+    for g in polygons(gap):
+        rim = g.buffer(0.05)
+        at = {k: f(g, 1).intersection(rim).area for k, f in [*hard, ("lawn", green)]}
+        most, rest = max(at, key=at.get), g
+        if most == "lawn":
+            for k, f in hard:
+                if at[k]:
+                    wide = f(g, 1).buffer(reach, join_style="mitre")
+                    got[k].append(rest.intersection(wide))
+                    rest = rest.difference(wide)
+        got[most if at[most] else "yard"].append(rest)
+    for k, more in got.items():
+        d[k] = whole(unary_union([d[k], *more]))
+
+
 def no_island(g):
     """Whether a small lawn in asphalt is no bed of a car park: too small or too slim for one."""
     return g.area < 8 or g.buffer(-0.6).is_empty

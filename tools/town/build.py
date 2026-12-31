@@ -199,6 +199,7 @@ def report(d, white):
 def ground(m, p, d, holes, hidden, walks=None, square=0):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
     the rest; `square`: the side of the squares that get a file each."""
+    paving.fill(d, p.window.difference(unary_union([*d.values(), holes, hidden])))
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
