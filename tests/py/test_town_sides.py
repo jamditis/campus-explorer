@@ -436,6 +436,40 @@ class Tables(unittest.TestCase):
 class Openings(unittest.TestCase):
     LOOK = {"wall": ["siding", "#d9d2bf"], "door": "#7a2a26", "base_high": 1.0}
 
+    def test_a_head_with_pale_ends_has_a_stone_at_both_sides_of_the_brick(self):
+        look = {"wall": ["brick", "#8a4a3c"], "heads": "ends", "sill": "#dddddd",
+                "porches": [{"kind": "none"}],
+                "windows": {"front": {"1": [[0.5, "sash", {"w": 1.0, "h": 1.5, "sill": 0.8}]],
+                                      "2": [], "attic": []}, **dict.fromkeys(
+                                          ("left", "right", "back"),
+                                          {"1": [], "2": []})}}  # fmt: skip
+        m, mats = house(look)
+        top = max(p[2] for p in points(m, mats["glass"], lambda p: p[1] < 1))
+        over = lambda p: p[1] < 1 and p[2] > top + 0.02  # noqa: E731
+        stone = {round(p[0], 2) for p in points(m, mats["sill"], over)}
+        glass = [p[0] for p in points(m, mats["glass"], lambda p: p[1] < 1)]
+        left, right = min(glass), max(glass)
+        self.assertTrue(stone)
+        self.assertFalse([x for x in stone if left + 0.1 < x < right - 0.1])
+        self.assertLess(min(stone), left - 0.15)
+        self.assertGreater(max(stone), right + 0.15)
+
+    def test_a_window_with_a_colour_has_its_frame_and_casing_in_it(self):
+        m, mats = self.front([0.3, "sash"], [0.7, "picture", {"color": "#5b2f28"}])
+        red = [p for (mat, *_), (pos, *_) in m.parts.items()
+               if mat == ("metal", "trim_5b2f28", "#5b2f28") for p in pos]  # fmt: skip
+        self.assertTrue(red)
+        wide = max(p[0] for p in red) - min(p[0] for p in red)
+        self.assertAlmostEqual(wide, sides.size("picture", {})[0] + 0.22, delta=0.03)
+        self.assertTrue(points(m, mats["frame"], lambda p: p[1] < 1))  # the other keeps its own
+
+    def test_a_picture_window_has_bars_with_a_grid(self):
+        def count(more):
+            m, _ = self.front([0.5, "picture", more])
+            return sum(len(idx) for *_, idx in m.parts.values())
+
+        self.assertGreater(count({"grid": [4, 3]}), count({}))
+
     def front(self, *row, **more):
         return house(self.LOOK | more | {"windows": {"front": {"1": list(row), "2": []}}})
 
