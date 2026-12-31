@@ -29,6 +29,7 @@ import looks
 import loose
 import mesh as mesh_math
 import outskirts
+import plants
 import props
 import shapely
 import sides
@@ -425,6 +426,21 @@ def uncovered(hand, p):
     return unary_union(out)
 
 
+def planted(p, table, road):
+    """The plants that looks name; no rule sets bushes before those houses (props.yard)."""
+    count = 0
+    for b in p.d["buildings"]:
+        known = table.get(b["id"]) or {}
+        if rows := known.get("plants"):
+            foot = footprint(looks.shaped(b, known))  # the walls as they are drawn
+            ring = max(getattr(foot, "geoms", [foot]), key=lambda g: g.area).exterior.coords
+            count += plants.place(
+                p, p.props, rows, ring, heading(b, known, road), known.get("porches", ())
+            )
+            p.props.planted.add(b["id"])
+    return count
+
+
 def enter(p, houses_):
     """The doors and porches of the houses drawn, for what stands round them (props.py)."""
     known = [q[1:] for q in p.homes]
@@ -708,6 +724,7 @@ def main(folder, out, window=None):
         q.build(m, p)
     enter(p, m.houses)  # those of the modules by hand too
     off_the_porches(p)
+    print("plants of looks", planted(p, table, road))
     with m.inferred():
         print("props", street.build(m, p, read(folder, "streets")))
     print("own buildings", m.triangles() - n)

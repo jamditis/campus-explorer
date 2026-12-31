@@ -1010,7 +1010,8 @@
    "seen in the street, October 2026"
   ],
   "unverified": [
-   "base"
+   "base",
+   "plants"
   ],
   "name": "Lyons/Schuyler House",
   "front": "n",
@@ -1193,6 +1194,20 @@
     "roof": "flat",
     "posts": "round",
     "rail": false
+   }
+  ],
+  "plants": [
+   {
+    "kind": "cone",
+    "at": 0.24,
+    "out": 1.0,
+    "high": 4.4
+   },
+   {
+    "kind": "cone",
+    "at": 0.44,
+    "out": 1.0,
+    "high": 4.0
    }
   ]
  },

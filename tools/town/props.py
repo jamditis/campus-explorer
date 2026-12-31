@@ -49,6 +49,7 @@ class Props:
     def __init__(self, p):
         self.p, self.rows, self.spots, self.last = p, [], {}, None
         self.kinds = kinds()
+        self.planted = set()  # houses whose look names the plants before them (plants.py)
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -883,7 +884,8 @@ def yard(x, key, a, b, *doors):
     ways = [(q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] for q in doors] or [d / 2]
     way = ways[0]
     lawn = lambda q, r=0.3: x.lawn.contains(Point(q).buffer(r))  # noqa: E731
-    look, count = pick(YARDS, "yard", key), 0
+    planted = key in x.planted
+    look, count = "bare" if planted else pick(YARDS, "yard", key), 0
     for k in range(int((d - 0.8) / 1.25)):
         s = 0.9 + 1.25 * k
         if look == "bare" or any(abs(s - w) < 1.5 for w in ways):
@@ -904,7 +906,7 @@ def yard(x, key, a, b, *doors):
         count += x.put(kind, *q, dice(key, k) * math.tau, 0.5, scale=size)
     for s in (0.5, d - 0.5):  # an upright one at a corner
         q = at(s, 1.0)
-        if dice("corner", key, s) < 0.16 and lawn(q, 0.4):
+        if not planted and dice("corner", key, s) < 0.16 and lawn(q, 0.4):
             count += x.put(
                 "arborvitae", *q, dice(key, s) * 6, 0.55, scale=0.7 + 0.5 * dice(key, "a", s)
             )

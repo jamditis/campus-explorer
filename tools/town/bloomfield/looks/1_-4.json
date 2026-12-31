@@ -946,7 +946,8 @@
   "unverified": [
    "windows.right",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=224828565705214",
@@ -979,6 +980,20 @@
     "at": 0.54,
     "wide": 2.2,
     "color": "#d6cfc0"
+   }
+  ],
+  "plants": [
+   {
+    "kind": "BlueSpruce",
+    "at": 0.16,
+    "out": 2.8,
+    "high": 6.0
+   },
+   {
+    "kind": "BlueSpruce",
+    "at": 0.84,
+    "out": 2.8,
+    "high": 5.4
    }
   ]
  },

@@ -377,6 +377,17 @@
     9.3,
     8.3
    ]
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.12,
+    "to": 0.62,
+    "n": 4
+   }
+  ],
+  "unverified": [
+   "plants"
   ]
  },
  "s333_227": {
@@ -1274,7 +1285,25 @@
    }
   ],
   "base_high": 0.95,
-  "shut": false
+  "shut": false,
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.1,
+    "out": 3.6,
+    "high": 8.5
+   },
+   {
+    "kind": "low",
+    "at": 0.3,
+    "to": 0.7,
+    "n": 4,
+    "out": 2.6
+   }
+  ],
+  "unverified": [
+   "plants"
+  ]
  },
  "s339_302": {
   "parts": [
@@ -2089,10 +2118,19 @@
    1
   ],
   "unverified": [
-   "windows.front"
+   "windows.front",
+   "plants"
   ],
   "guesses": [
    "the middle behind the evergreen"
+  ],
+  "plants": [
+   {
+    "kind": "cone",
+    "at": 0.74,
+    "out": 1.2,
+    "high": 3.4
+   }
   ]
  },
  "s366_229": {
@@ -2686,7 +2724,26 @@
    }
   ],
   "base_high": 1.0,
-  "rail": "#26282a"
+  "rail": "#26282a",
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.35,
+    "out": 3.2,
+    "high": 11.0,
+    "side": "right"
+   },
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.75,
+    "out": 3.4,
+    "high": 9.5,
+    "side": "right"
+   }
+  ],
+  "unverified": [
+   "plants"
+  ]
  },
  "s380_236": {
   "parts": [
@@ -5322,15 +5379,6 @@
   "roof": "#4a4a4d",
   "fences": [
    {
-    "kind": "hedge",
-    "side": "front",
-    "out": 3.6,
-    "high": 1.9,
-    "from": -0.12,
-    "to": 0.26,
-    "color": "#40532f"
-   },
-   {
     "kind": "picket",
     "side": "front",
     "out": 3.7,
@@ -5348,7 +5396,18 @@
   ],
   "rail": "#25272a",
   "unverified": [
-   "porches"
+   "porches",
+   "plants"
+  ],
+  "plants": [
+   {
+    "kind": "shrub",
+    "at": -0.06,
+    "to": 0.2,
+    "n": 3,
+    "out": 3.6,
+    "high": 2.6
+   }
   ]
  },
  "s473_300": {
