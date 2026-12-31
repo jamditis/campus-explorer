@@ -336,7 +336,8 @@
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
-  ]
+  ],
+  "edge": ""
  },
  "1238387574": {
   "front": "nw",
@@ -400,7 +401,8 @@
     ],
     "frame": "#2c2d2d",
     "sign": {
-     "color": "#5a3a32"
+     "color": "#5a3a32",
+     "text": ""
     }
    },
    {
@@ -1099,7 +1101,8 @@
     "sign": {
      "color": "#d8cdbd",
      "high": 0.8,
-     "out": 0.05
+     "out": 0.05,
+     "text": ""
     }
    }
   ],
