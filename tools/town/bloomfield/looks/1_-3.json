@@ -543,12 +543,20 @@
    {
     "kind": "open",
     "at": 0.455,
-    "wide": 5.6,
+    "wide": 4.4,
     "deep": 1.9,
     "roof": "shed",
     "posts": "square",
     "height": 3.1,
-    "rail": true
+    "rail": false,
+    "arches": "wall",
+    "rise": 1.0,
+    "colors": {
+     "steps": [
+      "brick",
+      "#86503f"
+     ]
+    }
    }
   ],
   "dormers": [
@@ -650,7 +658,11 @@
       0.17,
       "door",
       {
-       "light": 0.7
+       "light": 0.7,
+       "grid": [
+        3,
+        5
+       ]
       }
      ],
      [
@@ -747,7 +759,14 @@
     "deep": 2.2,
     "roof": "shed",
     "posts": "round",
-    "rail": true
+    "rail": true,
+    "steps": 0.5,
+    "colors": {
+     "steps": [
+      "brick",
+      "#86503f"
+     ]
+    }
    }
   ],
   "dormers": [],
@@ -1011,7 +1030,29 @@
     "shingles",
     "#eceae2"
    ]
-  }
+  },
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.7,
+    "to": 0.96,
+    "n": 3,
+    "out": 0.8,
+    "high": 0.6
+   },
+   {
+    "kind": "ball",
+    "at": 0.08,
+    "to": 0.45,
+    "n": 3,
+    "out": 0.8,
+    "high": 0.8
+   }
+  ],
+  "unverified": [
+   "plants"
+  ]
  },
  "1238387536": {
   "src": [
@@ -1771,7 +1812,8 @@
    2,
    1,
    1
-  ]
+  ],
+  "edge": ""
  },
  "1289132285": {
   "front": "e",
@@ -2672,7 +2714,19 @@
    ]
   },
   "frame": "#33493c",
-  "roof": "#a3ab9c"
+  "roof": "#a3ab9c",
+  "edge": "",
+  "rail": "#26282a",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.12,
+    "to": 0.62,
+    "n": 4,
+    "out": 0.7,
+    "high": 0.7
+   }
+  ]
  },
  "1289132282": {
   "front": "e",
@@ -2866,7 +2920,8 @@
     11.0
    ]
   ],
-  "roof": "#7b838b"
+  "roof": "#7b838b",
+  "edge": ""
  },
  "1289132281": {
   "front": "e",
@@ -3061,7 +3116,8 @@
     "deep": 0.6,
     "rise": 0.4
    }
-  ]
+  ],
+  "edge": ""
  },
  "1289132280": {
   "front": "e",
@@ -3279,7 +3335,8 @@
     "boards",
     "#d0b063"
    ]
-  }
+  },
+  "edge": ""
  },
  "1289132288": {
   "front": "e",
@@ -3316,7 +3373,8 @@
         4,
         3,
         4
-       ]
+       ],
+       "shutters": false
       }
      ],
      [
@@ -3416,7 +3474,22 @@
     "high": 2.0,
     "back": 0.7,
     "roof": "shed",
-    "windows": 2
+    "windows": [
+     [
+      0.27,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.73,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
    },
    {
     "side": "back",
@@ -3446,7 +3519,7 @@
    "seen in the street and from the air, view of 2025"
   ],
   "roof": "#8d938b",
-  "shutters": "#bfc5bd",
+  "shutters": "#cfd3cd",
   "pents": [
    {
     "side": "front",
@@ -4794,7 +4867,7 @@
   "front": "sw",
   "year": 1950,
   "storeys": 1,
-  "base_high": 0.2,
+  "base_high": 0.05,
   "parts": [
    [
     0.66,
@@ -5771,7 +5844,8 @@
     "brick",
     "#e4e2dc"
    ]
-  }
+  },
+  "edge": ""
  },
  "1202455758": {
   "src": [
