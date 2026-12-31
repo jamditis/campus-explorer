@@ -12,7 +12,7 @@ the lights beside it), `over` (true or a height: a row of small lights over it),
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
 `grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf).
 A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
-`leaded` on a window: small panes set across, in the upper sash ('upper') or in all of it (true).
+In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
 
@@ -191,19 +191,19 @@ def sashes(w, a, b, c, d, arch, kind, more, look, depth, detail):
         if kind in ("picture", "glass") or (kind == "flanked" and n == 1):
             continue
         w.flat(s0, s1, mid - 0.03, mid + 0.03, "frame", o)
-        if detail < 2 and not (more.get("panes") or more.get("leaded") or look.get("panes")):
+        if detail < 2 and not (more.get("panes") or look.get("panes")):
             continue
-        if more.get("leaded"):
-            leaded(w, s0, s1, c if more["leaded"] is True else mid, top, o)
-            continue
-        for (cols, rows), (e, f) in zip((panes[:2], panes[2:]), ((mid, top), (c, mid)),
-                                        strict=True):  # fmt: skip
-            for i in range(1, cols):
-                s = s0 + (s1 - s0) * i / cols
-                w.flat(s - 0.012, s + 0.012, e, f, "frame", o)
-            for i in range(1, rows):
-                z = e + (f - e) * i / rows
-                w.flat(s0, s1, z - 0.012, z + 0.012, "frame", o)
+        across(w, s0, s1, c, mid, top, panes, o)
+
+
+def across(w, a, b, c, mid, d, panes, out):
+    """The bars of two sashes that meet at `mid`: [columns, rows] of the upper one, then of the
+    lower one; no columns: small panes set across."""
+    for (cols, rows), (e, f) in zip((panes[:2], panes[2:]), ((mid, d), (c, mid)), strict=True):
+        if cols:
+            bars(w, a, b, e, f, cols, rows, out)
+        else:
+            leaded(w, a, b, e, f, out)
 
 
 def leaded(w, a, b, c, d, out):
@@ -543,7 +543,7 @@ def glass(w, a, b, c, d, arch, out):
     w.m.poly([w.at(*p, out) for p in pts], w.mats["glass"])
 
 
-def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
+def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True, more=None):
     """A window laid on the wall, for a gable or a dormer: glass, casing and the meeting rail."""
     a, b, c, d = s - wide / 2, s + wide / 2, z0, z0 + tall
     if kind in LAID:
@@ -564,4 +564,7 @@ def flat_window(w, s, z0, wide, tall, look, kind="sash", panes=True):
         q = a + wide * i / n
         w.flat(q - 0.05, q + 0.05, c, top, edge(w), 0.035)
     if panes:
-        w.flat(a, b, (c + top) / 2 - 0.025, (c + top) / 2 + 0.025, "frame", 0.03)
+        mid, told = (c + top) / 2, (more or {}).get("panes") or look.get("panes") or [1, 1, 1, 1]
+        w.flat(a, b, mid - 0.025, mid + 0.025, "frame", 0.03)
+        for i in range(n):
+            across(w, a + wide * i / n, a + wide * (i + 1) / n, c, mid, top, told, 0.03)

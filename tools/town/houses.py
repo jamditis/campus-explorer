@@ -957,7 +957,7 @@ class House:
             m = lo + (hi - lo) * at - t0
             if wide / 2 < m < w.len - wide / 2 and tall > 0.4:
                 sides.flat_window(
-                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind
+                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind, more=more
                 )
 
     def eyebrow(self, p, d):

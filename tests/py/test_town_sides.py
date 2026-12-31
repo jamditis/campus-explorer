@@ -485,6 +485,24 @@ class Openings(unittest.TestCase):
         self.assertEqual((plain[0], glazed[0], look({"panels": 0})[0]), (16, 12, 0))
         self.assertEqual(glazed[1] - plain[1], 16)
 
+    def test_no_columns_are_small_panes_set_across_in_that_sash_only(self):
+        def bars(panes, low, high):
+            row = [[0.5, "sash", {"panes": panes}]]
+            m, mats = house(self.LOOK | {"windows": {"front": {"1": [], "2": [], "attic": row}}})
+            near = lambda q: q[1] < 0.2 and low < q[2] < high  # noqa: E731
+            return len(points(m, mats["frame"], near))
+
+        z = sorted({q[2] for q in self.attic([1, 1, 1, 1])})
+        mid = (z[0] + z[-1]) / 2
+        plain, upper = [1, 1, 1, 1], [0, 0, 1, 1]
+        self.assertGreater(bars(upper, mid, z[-1] + 1), bars(plain, mid, z[-1] + 1))
+        self.assertEqual(bars(upper, 0, mid - 0.1), bars(plain, 0, mid - 0.1))
+
+    def attic(self, panes):
+        row = [[0.5, "sash", {"panes": panes}]]
+        m, mats = house(self.LOOK | {"windows": {"front": {"1": [], "2": [], "attic": row}}})
+        return points(m, mats["glass"], lambda q: q[1] < 0.2 and q[2] > 16)
+
     def test_low_windows_in_a_foundation(self):
         low = lambda q: q[2] < 10.98  # noqa: E731
         none, one = {"0": []}, {"0": [[0.5, "cellar"]]}
