@@ -1,6 +1,6 @@
 // The rooms behind the doors of Bloomfield's buildings: each a small model of its own (models/rooms/, tools/town/rooms.py),
 // which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
-// (doors.js lock). While it stands, its volume has the light of an interior (look.js setInteriors), and what is marked
+// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors), and what is marked
 // to move in it (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -20,7 +20,6 @@ export function createSmallRooms(app, place, json) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), calm = matchMedia('(prefers-reduced-motion: reduce)'), _m = new THREE.Matrix4();
   const lost = new Map(); // id -> { fails, at }: a room whose download failed, and when it is asked for again
   let t = 0;
-  for (const r of rooms) app.doors.lock(r.id, true);
 
   const walker = () => (app.away === place && app.state.mode === 'walk' && app.player.placed ? app.player.position : null);
   function check() {
@@ -45,12 +44,12 @@ export function createSmallRooms(app, place, json) {
     }
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
-    app.doors.lock(room.id, false); app.emit('room', { id: room.id, root }); app.look.invalidateShadows(); app.invalidate();
+    app.doors.free(room.id, true); app.emit('room', { id: room.id, root }); app.look.invalidateShadows(); app.invalidate();
   }
   function drop(id) {
     const { stop, root } = here.get(id); here.delete(id); stop.abort();
     if (!root) return;
-    app.doors.lock(id, true); root.traverse(o => { if (o.isMesh) app.world.removeSolid(o); });
+    app.doors.free(id, false); root.traverse(o => { if (o.isMesh) app.world.removeSolid(o); });
     app.emit('room', { id, root: null }); app.scene.remove(root); discard(root); light(); app.look.invalidateShadows(); app.invalidate();
   }
   function discard(root) {
@@ -71,7 +70,7 @@ export function createSmallRooms(app, place, json) {
   function move({ movers }) {
     for (const { o, how, way, base, parentInv } of movers) {
       _m.fromArray(leafMove(how, calm.matches ? STILL : wayAt(t, way)));
-      o.matrix.copy(parentInv).multiply(_m).multiply(base); o.updateMatrixWorld(true);
+      o.matrix.copy(parentInv).multiply(_m).multiply(base); app.world.refit(o); // what a walker meets goes along
     }
   }
   function step(dt) {
