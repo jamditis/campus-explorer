@@ -2976,8 +2976,8 @@
   },
   {
    "file": "bloomfield_0_-4.glb",
-   "bytes": 441888,
-   "sha256": "a21ed46efc97df28b4cdb91b1367905d7f325328422c9eecdd81602079e0b3e2",
+   "bytes": 441924,
+   "sha256": "36695d0deb4410460340c93920c9273b29c4635568f67a031ac9dd71f90a3702",
    "at": [
     84,
     7571
@@ -3074,8 +3074,8 @@
   },
   {
    "file": "bloomfield_1_-3.glb",
-   "bytes": 674284,
-   "sha256": "8fbef7ff1b1a7d523be9808043be3d07282809fd271de14a975a245a766d0e36",
+   "bytes": 674492,
+   "sha256": "1cb83aed16dc67ecef7a059adb5e793c10ddb1a64042555d7d9f019d05a20698",
    "at": [
     232,
     7449
@@ -3088,8 +3088,8 @@
   },
   {
    "file": "bloomfield_1_-4.glb",
-   "bytes": 581892,
-   "sha256": "09a1e84692b65aeaeccc4e4bb4f1e5a42a3e77f2ff102f07947ebcf504f9fd0f",
+   "bytes": 581844,
+   "sha256": "d3f7f2e8db43dd07a634ce99d345da31a6ee70fe1cef099d6d7df604a90fcc5a",
    "at": [
     236,
     7559
