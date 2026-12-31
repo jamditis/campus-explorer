@@ -834,13 +834,7 @@
   "roof": "#5a636b",
   "heads": "stone",
   "year": 1909,
-  "chimneys": [
-   [
-    14.25,
-    7.25,
-    11.4
-   ]
-  ],
+  "chimneys": [],
   "src": [
    "Glen Ridge nomination 1978-80",
    "seen in the street, October 2026",
@@ -911,7 +905,10 @@
      ],
      [
       0.9,
-      "sash"
+      "door",
+      {
+       "light": 0.4
+      }
      ]
     ],
     "2": [
@@ -948,7 +945,25 @@
     "posts": "round",
     "roof": "flat",
     "rail": false,
-    "height": 3.5
+    "height": 3.5,
+    "balcony": true
+   },
+   {
+    "kind": "stoop",
+    "side": "front",
+    "at": 0.9,
+    "wide": 2.2,
+    "deep": 0.9,
+    "hood": true,
+    "roof": "gable",
+    "rise": 0.6,
+    "brackets": true,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4a3c"
+     ]
+    }
    }
   ],
   "shutters": "#2c3236",
