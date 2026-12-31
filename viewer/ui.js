@@ -93,6 +93,7 @@ export function createUI(app) {
   // after its retries (on lite the ground's light stand-in and the houses). In another place the campus is held, and the cover of the trip there has waited for its squares.
   const settled = () => !!app.away || app.world.paused || viewNow().ready && (!poster || app.townIn());
   app.on('frame', () => { if (waiting && app.covered && (!poster && app.state.mode !== 'orbit' || settled()) && app.treesIn()) uncover(); });
+  app.on('film', () => { if (waiting) uncover(); }); // the train of a trip that began under the cover (ride-film.js)
   // a level or the light town on its way counts from its first bytes: on a slow line a file takes longer than STALL_MS
   app.on('bytes', () => { lastBytesAt = performance.now(); });
   // A level that failed can settle and move the bar, but only one that is in counts as new data.
@@ -205,6 +206,7 @@ export function createUI(app) {
   $('welcome-walk').onclick = () => enter('walk'); $('welcome-above').onclick = () => enter('above');
   $('welcome-bloomfield').onclick = () => { enter('above'); app.toBloomfield(); };
   // the two campuses: one switch, which shows where the visitor is
+  for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
   $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
   app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
   function dropPoster() {

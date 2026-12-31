@@ -1,9 +1,8 @@
 // Hidden NJ Transit ride from a station in Montclair (`STOPS`, ride-math.js) to Bloomfield (bloomfield.js), and from its two
-// stations back to the stop the visitor chooses (ride-home.js). Loaded after the trains (app.js). A cutscene of the train
-// (ride-film.js) stands for the way there, and one place gives way to the other under its black.
+// stations back to the stop the visitor chooses (ride-home.js). Loaded after the trains (app.js). A film of the train
+// (ride-film.js) stands for the way, and the other place loads while it plays (bloomfield.js).
 import { boardingTrain, watchedTrain, berths, STOPS } from './ride-math.js';
 import { SCENES } from './ride-scenes.js';
-import { rideFilm } from './ride-film.js';
 import { createRideHome } from './ride-home.js';
 import { carPose, consist } from './trains-math.js';
 
@@ -15,7 +14,6 @@ export function createRide(app) {
   prompt.innerHTML = '<kbd>B</kbd><span>Board to Bloomfield</span>'; prompt.addEventListener('click', () => board()); // the key shows where there is a keyboard (style.css)
   const next = el('p', { id: 'ride-next', className: 'ride-board', hidden: true }); // on a platform with no train at it: when the next one comes
   document.body.append(prompt, next);
-  const film = rideFilm(app);
   const home = createRideHome({ stops: STOPS, ride: rideBack });
   document.addEventListener('keydown', e => {
     if (e.code !== 'KeyB' || prompt.hidden || e.ctrlKey || e.metaKey || e.altKey || e.repeat || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
@@ -55,6 +53,7 @@ export function createRide(app) {
   function check() {
     if (riding) return;
     const here = standing();
+    if (here && !app.away && prompt.hidden) app.expectBloomfield?.();
     prompt.hidden = !here || !!app.away; home.beside(here && app.away); showNext(!here);
   }
 
@@ -67,16 +66,7 @@ export function createRide(app) {
   async function board() {
     const t = riding || app.away ? null : standing();
     if (!t) return;
-    const { mode } = app.state, { x, y, z } = app.player.position, eye = app.camera.position.clone(), turn = app.camera.quaternion.clone(), aim = app.controls.target.clone();
-    await trip(async () => {
-      app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
-      await film.cover(); await film.play(SCENES[t.at], 'Bloomfield');
-      // it covers the page itself, and brings the visitor back here if the town does not load
-      if (await app.toBloomfield({ arrive: true, from: { mode, eye, look: turn, aim, at: { x, y, z } } })) return;
-      app.camera.position.copy(eye); app.camera.quaternion.copy(turn); app.controls.target.copy(aim); // its code did not come
-      if (mode === 'walk') await app.setMode('walk', { at: { x, y, z } });
-      await film.end();
-    });
+    await trip(() => app.toBloomfield({ arrive: true, shots: SCENES[t.at] })); // the visitor is back here if the town does not load
   }
 
   /** From Bloomfield to a stop of STOPS. */

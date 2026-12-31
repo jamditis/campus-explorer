@@ -1,14 +1,21 @@
 // Pure. Which squares of Bloomfield come first, and how its files and the campus are waited for. No three, no DOM.
 
-const HALF = 80, NEAR = 230; // half a square of the map; metres round the visitor that are in before the cover goes
+const HALF = 80, NEAR = 230; // half a square of the map; metres round the visitor that are in when the view opens
+const BESIDE = 60, AHEAD = 160, SIDE = 50; // for one who looks along a known way: metres round them, metres ahead, degrees to each side of that way
 
 /** Metres from (x, z) to the nearest point of a square. */
 export const awayFrom = ({ at }, x, z) => Math.hypot(Math.max(0, Math.abs(at[0] - x) - HALF), Math.max(0, Math.abs(at[1] - z) - HALF));
 
-/** `squares` as those round the spot where the visitor begins and the others, both the nearest first. */
-export function beginWith(squares, { x, z }) {
-  const all = squares.map(s => [awayFrom(s, x, z), s]).sort((a, b) => a[0] - b[0]), n = all.filter(([d]) => d < NEAR).length;
-  return { first: all.slice(0, n).map(a => a[1]), rest: all.slice(n).map(a => a[1]) };
+/** `squares` as those that the visitor needs at once at the spot where they begin, and the others, both the nearest first. `look`: the point they face there; without it the squares count on every side. */
+export function beginWith(squares, { x, z }, look = null) {
+  const all = squares.map(s => [awayFrom(s, x, z), s]).sort((a, b) => a[0] - b[0]);
+  const now = ([d, s]) => (look ? d < BESIDE || (d < AHEAD && ahead(s, { x, z }, look)) : d < NEAR);
+  return { first: all.filter(now).map(a => a[1]), rest: all.filter(a => !now(a)).map(a => a[1]) };
+}
+/** Whether a part of a square (its corners, sides and middle) lies within SIDE degrees of the way from `at` to `look`. */
+function ahead(square, at, look) {
+  const way = Math.atan2(look.x - at.x, look.z - at.z), steps = [-HALF, 0, HALF];
+  return steps.some(i => steps.some(j => Math.abs(Math.atan2(Math.sin(way - Math.atan2(square.at[0] + i - at.x, square.at[1] + j - at.z)), Math.cos(way - Math.atan2(square.at[0] + i - at.x, square.at[1] + j - at.z)))) < SIDE * Math.PI / 180));
 }
 
 /** The spot { x, z } that a link's view is about: where it walks or flies, or what it circles. Null without one. */

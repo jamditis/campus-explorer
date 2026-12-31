@@ -14,6 +14,12 @@ test('the squares round the visitor come first, and all come once, the nearest f
   assert.deepEqual(first.map(s => s.at[0]), [0, 160]);
   assert.deepEqual(rest.map(s => s.at[0]), [480, 800]);
 });
+test('one who looks along a known way gets the squares beside them and ahead at once, and those behind them later', () => {
+  const squares = [at(0, 0), at(160, 0), at(-160, 0), at(-320, 0), at(320, 0), at(480, 0)], { first, rest } = beginWith(squares, { x: 30, z: 0 }, { x: 60, z: 0 });
+  assert.deepEqual(first.map(s => s.at[0]), [0, 160]); // 320 begins 210 m ahead, -160 lies 110 m behind
+  assert.deepEqual(rest.map(s => s.at[0]), [-160, 320, -320, 480]);
+  assert.deepEqual(beginWith(squares, { x: 70, z: 0 }, { x: 0, z: 0 }).first.map(s => s.at[0]), [0, 160, -160]);
+});
 
 test('until a square is there, plain ground lies in its place: whole over the town, face up, on the heights of the net', () => {
   const { ground, squares, bounds } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8')); let area = 0;

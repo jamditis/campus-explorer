@@ -102,6 +102,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // another place (away.js) has solids of its own, the campus's wait here
+  let resting = false, light = new AbortController(); // resting: another place loads, and has the whole line; light: the levels that are on their way
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
   let views = [], narrow = false;        // what is about to be shown (foresee); narrow: nothing beside the picture and those views is needed
   let crew = new Set(), flowing = false, viewing = false; // the loads on their way (pump); flowing: the first batch is in, the rest comes; viewing: the levels of the first view do
@@ -143,7 +144,7 @@ export function createWorld(app, prepare, release = () => {}) {
     textures.release(root); pictures.release(root); // a shared texture goes with the last tile that uses it
   }
   function dispose() {
-    token++; abort?.abort(); abort = null; clearInterval(watch); clearTimeout(thinning); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
+    token++; abort?.abort(); abort = null; light.abort(); light = new AbortController(); resting = false; for (const t of tiles) t.early?.then(r => { if (r) free(r); }, () => {}); clearInterval(watch); clearTimeout(thinning); clearTimeout(retryTimer); retryTimer = 0; retryTimerAt = Infinity;
     freeMaterials(materials.clear(), MATERIAL_MAPS, textures); parts.clear(); free(group); textures.clear(); pictures.clear(); texSeen = new Set();
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
@@ -225,12 +226,13 @@ export function createWorld(app, prepare, release = () => {}) {
     tile.state = 'loading'; tile.got = 0;
     let root;
     try {
-      const buf = await fetchBytes(base + tile.file, {
-        signal: abort.signal,
-        onBytes: n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); },
-      });
-      if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
-      root = await unpack(buf, tile.file, nameOf(tile.file), my); if (!root) return;
+      const come = n => { tile.got += n; progress.loaded += n; app.emit('progress', progress); }, had = tile.early; tile.early = null;
+      if (had) { root = await had; come(tile.bytes); } else {
+        const buf = await fetchBytes(base + tile.file, { signal: abort.signal, onBytes: come });
+        if (my === token && !stillNear(tile)) { putBack(tile); return; } // the visitor has gone on: nothing of it is unpacked, and the browser keeps the file
+        root = await unpack(buf, tile.file, nameOf(tile.file), my);
+      }
+      if (!root) return;
       prepare(root, tile);
       share(root);
       freeze(root);
@@ -366,7 +368,7 @@ export function createWorld(app, prepare, release = () => {}) {
   };
   /** File `f` of a level, called `name`, brought to the chip: as `done(root)` says, or null when nobody waits for it any more. `of`: the square or the tile that it stands for. */
   async function takeLevel(f, name, of, wanted, done) {
-    const my = token, buf = await fetchBytes(base + f.file, { signal: abort.signal, onBytes: arrived });
+    const my = token, buf = await fetchBytes(base + f.file, { signal: light.signal, onBytes: arrived });
     while (campusHeld && wanted()) await sleep(200); // it is unpacked on the campus
     const root = wanted() ? await unpack(buf, f.file, name, my) : null; if (!root) return null;
     const undo = () => { free(root); release(root); return null; };
@@ -451,7 +453,7 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Whether the visitor is in another place (away.js), or back and not yet set down on the campus: a spot there says nothing about the campus. Of the campus nothing goes then, and nothing starts to load but the ground asked for by name. */
   function away() {
     if (parked && app.focus(_focus).distanceTo(parked) >= ASK_M) { parked = null; _last.x = Infinity; }
-    return campusHeld || !!parked;
+    return campusHeld || resting || !!parked;
   }
   /** Metres round the visitor within which the tiles are to be in: a phone's own (near-math.js), or as far as this screen shows the full tiles with the lens of `fov` degrees. */
   const ring = (fov = Math.max(camera.fov, BASE_FOV)) => (near.byEye ? levels.reachAt(fov) + near.margin : near.ring);
@@ -947,6 +949,12 @@ export function createWorld(app, prepare, release = () => {}) {
     if (out && (paused || flowing)) pump(token);
   }
 
+  /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
+  async function early(x, z) {
+    const my = token;
+    await Promise.all(tilesAt(x, z).filter(t => t.state !== 'ready' && t.state !== 'loading').map(t => (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }))));
+  }
+
   /** The centred tiles in the camera frustum, interiors left out, with how rough their squares look now. */
   function inView() {
     levels.look(); onlyNear = near && !levels.squares.length ? choose().want : null;
@@ -1000,6 +1008,14 @@ export function createWorld(app, prepare, release = () => {}) {
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
     /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
     isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
+    early,
+    /** For a camera at `position` that looks at `target`: a function that says whether something stands in all it sees, and asks for what is missing, also while the campus rests. */
+    groundFor({ position, target, fov }) {
+      const cam = new THREE.PerspectiveCamera(fov, camera.aspect, 0.5, camera.far); cam.position.set(...position); cam.lookAt(...target); const sees = seesFrom(cam);
+      return () => campusHeld || levels.ground(sees);
+    },
+    /** While another place loads nothing of the campus is asked for, but for tiles that someone waits for by name. Levels on their way stop, and come again later. */
+    rest(on) { if (resting === on) return; resting = on; if (on) { light.abort(); light = new AbortController(); } if (on || campusHeld) return; if (near) { _last.x = Infinity; ask(token, true); } else if (flowing) pump(token); levels.pump(); land.pump(); },
     /** Hide the campus and stop streaming while another place (away.js) is shown. */
     holdCampus(on) {
       campusHeld = !!on;

@@ -275,7 +275,7 @@ app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } =
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
   if ((app.away ?? null) === map) return go();
   const how = { at: place, stand: () => go({ duration: 0 }) };
-  return map ? app.toBloomfield(how) : app.toMontclair(undefined, how.stand);
+  return map ? app.toBloomfield(how) : app.toMontclair(undefined, how.stand, how.at);
 };
 /**
  * Where a move to a place ends: looking at its ground from 70 m or more, along the current heading, or
@@ -342,7 +342,7 @@ app.openView = async view => {
   const my = ++opens; while (app.travelling) await trip.catch(() => {});
   if (my !== opens) return;
   if ((app.away ?? null) === (view.place ?? null)) await app.goToView(view);
-  else { const stand = view.position && view.target ? () => app.goToView(view) : null; if (view.place) await app.toBloomfield({ at: viewCentre(view), stand }); else await app.toMontclair(undefined, stand); }
+  else { const stand = view.position && view.target ? () => app.goToView(view) : null, at = viewCentre(view); if (view.place) await app.toBloomfield({ at, stand }); else await app.toMontclair(undefined, stand, stand && at); }
 };
 /** Glide down to eye level at the spawn (or go straight there: `glide: false`), then walk from there facing its landmark. */
 app.walkIn = async ({ glide = true } = {}) => {
@@ -622,13 +622,15 @@ app.sound = createSound(app);
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
+const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));
+/** Someone is about to go there: its code and the list of its files come (50 KB), no models. */
+app.expectBloomfield = () => { const asked = townCode(); asked.then(t => t.know().catch(() => {}), () => { town = null; }); }; // what fails is asked for again by the trip
 /** Resolves to false when its code did not come: asked for again the next time. */
 app.toBloomfield = how => travel(async () => {
-  town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere }));
-  let there; try { there = await town; } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
+  let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, stand) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand); return true; });
+app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {
