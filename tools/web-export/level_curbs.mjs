@@ -216,7 +216,7 @@ const cutAt = (p, n) => {
   }
   return -Math.max(least - 0.02, 0.01);
 };
-for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
+for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p, len] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, half: len / 2, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
 let up = 0, metres = 0;
 for (const [p, len, n, front, back, strip] of sides) {
   const rise = Math.max(0, front + (p[2] - front) * kept(...p) - LIP - back);
@@ -244,18 +244,21 @@ function inset(x, y, z) {
   return [-c.n[0] * (out + to), -c.n[1] * (out + to)];
 }
 // where (x, y) lies at the nearest curb, or the nearest beside a road: { out: metres toward the road from its road edge, along: metres
-// from the sample beside it (more than END: past the curb's end), n, top, strip, front: metres toward the road from the cut }
+// from the sample beside it, covered: not past the curb's end, n, top, strip, front: metres toward the road from the cut }
 function beside(x, y, z, r = 0.6, road = false) {
   let best = r, at = null;
   for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5 && (c.strip || !road)) {
     best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
     at.front = at.out - c.cut;
+    // beside the piece of curb that the sample stands for, or, at a bend, beside the curb that goes on: not past the curb's end
+    const s = c.cut / 2 - at.out;
+    at.covered = at.along < c.half + 0.001 || at.along < 0.2 && tops.all(x + c.n[0] * s, y + c.n[1] * s).some(([h]) => Math.abs(h - c.z) < 0.1);
   }
   return at;
 }
-const FRONT = 0.01, END = 0.2;
+const FRONT = 0.01;
 // ground before the cut under a road's curb, which stays with the road
-const before = (x, y, z) => { const c = beside(x, y, z, 0.6, true); return c !== null && c.along < END && c.front > FRONT; };
+const before = (x, y, z) => { const c = beside(x, y, z, 0.6, true); return c !== null && c.covered && c.front > FRONT; };
 const known = new Map(); // the corners of many triangles are one point
 const rise = (x, y, z) => {
   const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.round(z * 250) % 1000;
@@ -269,7 +272,7 @@ function settle(x, y, z, d) {
   if (d > 0 && before(x, y, z)) return 0;
   const c = d > 0 ? beside(x, y, z) : null;
   if (!c || c.out < -0.3) return d;
-  if (c.out > OVER) return c.strip && c.along < END ? 0 : d;
+  if (c.out > OVER) return c.strip && c.covered ? 0 : d;
   return Math.max(0, Math.min(d, c.top - 0.002 - z));
 }
 const n = { split: 0, strip: 0, ground: 0, curb: 0, cover: 0, flat: 0, thing: 0, plant: 0, stray: 0 };
@@ -397,7 +400,7 @@ function strips(doc, q, w) {
     if (i === undefined) {
       i = size + added.length; added.push(weights); twin.set(key, i);
       const at = [0, 1, 2].map(k => weights.reduce((v, [j, f]) => v + f * P[j][k], 0));
-      if (key[0] === 'f' && (weights.length < 2 ? before(...at) : beside(...at, 0.6, true)?.along < END)) low.add(i);
+      if (key[0] === 'f' && (weights.length < 2 ? before(...at) : beside(...at, 0.6, true)?.covered)) low.add(i);
     }
     return i;
   };
