@@ -763,7 +763,8 @@
       0.62,
       "door",
       {
-       "light": 0.5
+       "light": 0.6,
+       "over": true
       }
      ],
      [

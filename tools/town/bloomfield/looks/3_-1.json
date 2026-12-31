@@ -88,7 +88,8 @@
       "boards",
       "#e6e4dd"
      ]
-    }
+    },
+    "lattice": "#e6e4dd"
    },
    {
     "kind": "stoop",
@@ -113,7 +114,8 @@
       0.8,
       "door",
       {
-       "light": 0.3
+       "light": 0.3,
+       "glass": "fan"
       }
      ]
     ],
@@ -233,7 +235,8 @@
      2,
      3
     ],
-    "wide": 3.6
+    "wide": 3.6,
+    "first": 0.3
    }
   ],
   "src": [
@@ -296,7 +299,8 @@
       0.1,
       "door",
       {
-       "light": 0.3
+       "light": 0.3,
+       "sides": "right"
       }
      ],
      [
@@ -672,7 +676,9 @@
       0.46,
       "door",
       {
-       "light": 0.3
+       "light": 0.35,
+       "glass": "fan",
+       "color": "#eeece6"
       }
      ],
      [

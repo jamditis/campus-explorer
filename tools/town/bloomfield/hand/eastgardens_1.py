@@ -154,7 +154,7 @@ def build(m, p):
         if "s398_513" in here:
             at = spot("s398_513", 2.6, 3.8)
             fountain(m, at, p.z(*at))
-            for right in (-7.6, -4.1, -2.6, 0.0, 2.6, 4.1, 7.6):  # the piers of the low wall
+            for right in (-7.6, -2.6, 2.6, 7.6):  # the piers of the low wall
                 at = spot("s398_513", right, 6.2)
                 m.box(at, (0.994, -0.108), (0.24, 0.24), p.z(*at) - 0.3, p.z(*at) + 0.95, WHITE)
         if "1289132258" in here:

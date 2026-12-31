@@ -573,11 +573,17 @@
     "1": [
      [
       0.15,
-      "tall"
+      "tall",
+      {
+       "shutters": false
+      }
      ],
      [
       0.42,
-      "tall"
+      "tall",
+      {
+       "shutters": false
+      }
      ],
      [
       0.8,
@@ -625,11 +631,12 @@
     "kind": "stoop",
     "at": 0.8,
     "hood": true,
-    "roof": "shed",
+    "roof": "round",
     "brackets": true,
     "colors": {
      "roof": "#7d4a3c"
-    }
+    },
+    "rail": true
    }
   ],
   "unverified": [
@@ -645,8 +652,8 @@
   "shutters": "#6b2b2c",
   "chimneys": [
    [
-    4.2,
-    7.4,
+    3.4,
+    7.2,
     10.4
    ]
   ],
@@ -689,7 +696,16 @@
     "to": 0.62
    }
   ],
-  "rail": "#232426"
+  "rail": "#232426",
+  "solar": [
+   {
+    "side": "left",
+    "at": 0.35,
+    "up": 0.8,
+    "cols": 3,
+    "rows": 2
+   }
+  ]
  },
  "s207_500": {
   "front": "n",
@@ -881,7 +897,8 @@
       0.6,
       "door",
       {
-       "light": 0.6
+       "light": 0.6,
+       "w": 1.0
       }
      ],
      [
@@ -898,20 +915,20 @@
     "attic": [
      [
       0.41,
-      "pair",
+      "sash",
       {
        "sill": -1.35,
        "h": 1.2,
-       "w": 1.8
+       "w": 1.0
       }
      ],
      [
       0.79,
-      "pair",
+      "sash",
       {
        "sill": -1.35,
        "h": 1.2,
-       "w": 1.8
+       "w": 1.0
       }
      ]
     ]
@@ -921,7 +938,8 @@
   "porches": [
    {
     "kind": "stoop",
-    "at": 0.6
+    "at": 0.6,
+    "rail": true
    }
   ],
   "unverified": [
@@ -950,8 +968,13 @@
    "gable": [
     "boards",
     "#ebe4cf"
+   ],
+   "2": [
+    "siding",
+    "#e9e3d4"
    ]
-  }
+  },
+  "rail": "#26282a"
  },
  "s310_525": {
   "front": "s",
@@ -1393,9 +1416,14 @@
      "steps": [
       "brick",
       "#8f5444"
+     ],
+     "wall": [
+      "siding",
+      "#6c87a0"
      ]
     },
-    "lattice": true
+    "lattice": true,
+    "flight": 1.2
    }
   ],
   "pier": [
@@ -1427,7 +1455,12 @@
     -0.25,
     9.7
    ]
-  ]
+  ],
+  "base": [
+   "concrete",
+   "#eceae3"
+  ],
+  "rail": "#26282a"
  },
  "s193_540": {
   "front": "s",
@@ -1619,7 +1652,7 @@
       0.75,
       "pair",
       {
-       "w": 2.1,
+       "w": 1.7,
        "shutters": true
       }
      ]
@@ -1639,7 +1672,7 @@
     "wide": 2.0,
     "deep": 1.2,
     "hood": true,
-    "roof": "gable",
+    "roof": "round",
     "brackets": true,
     "rail": true,
     "flight": 1.4,
