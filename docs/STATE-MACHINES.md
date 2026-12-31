@@ -137,6 +137,8 @@ stateDiagram-v2
   arrived --> idle: route null, or 12 s later
 ```
 **Unstick** (`viewer/unstick-math.js`, fed by `walk` in `viewer/player.js`): a walker wedged in the model is put back where it last walked freely, never moved through a wall. A step refused at a closed building's outline counts as blocked, like a wall. While grounded it keeps a spot every 1 m it moves (the newest 12). A teleport clears them.
+
+**Out of a prop** (`createBoxes` in `viewer/props-math.js`, `outOfProp` in `viewer/player.js`): no walker stands in the box of a parked car, a hedge or another solid prop of a town. A step that would end in one is refused, and so is a step in the air that would pass under a roof the feet are not over. A walker who is in one all the same (a link or a trip put them there, or the square came in round them) goes to the nearest free ground at the next frame: on the same level, with no wall there or on the way. With no such ground within 6 m, they stand on the prop. Event `player:unstuck`.
 ```mermaid
 stateDiagram-v2
   [*] --> free

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { LEVELS, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
+import { LEVELS, createBoxes, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
 import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
@@ -20,7 +20,7 @@ export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
   const group = new THREE.Group(), pools = new Map(); group.name = 'street_props'; // `kind_level` -> its meshes, one for each material
   const held = new Map(); // a square's root -> its props
-  let eye = null, all = [], words = null; // words: { sheet: the table of what stands where on it, mesh }
+  let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
   function load() {
@@ -97,7 +97,7 @@ export function createProps(app) {
   }
   /** The props of the squares that are shown; null: the campus is, which has none of these. */
   function visit(roots) {
-    all = (roots ?? []).flatMap(r => held.get(r) ?? []);
+    all = (roots ?? []).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
     if (!roots) held.clear();
     if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
     eye = null; update();
@@ -124,5 +124,5 @@ export function createProps(app) {
   /** Compiled before the first picture of the place. */
   const ready = () => kinds ? compileReady(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget }) : null;
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
-  return { load, dress, visit, ready, get count() { return all.length; } };
+  return { load, dress, visit, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }
