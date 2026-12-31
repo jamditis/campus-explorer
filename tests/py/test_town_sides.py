@@ -432,5 +432,57 @@ class Tables(unittest.TestCase):
                         sides.items(row)
 
 
+class Openings(unittest.TestCase):
+    LOOK = {"wall": ["siding", "#d9d2bf"], "door": "#7a2a26", "base_high": 1.0}
+
+    def front(self, *row, **more):
+        return house(self.LOOK | more | {"windows": {"front": {"1": list(row), "2": []}}})
+
+    def test_a_door_with_lights_beside_and_over_it_is_one_opening(self):
+        self.assertEqual(sides.size("door", {})[:2], (0.98, 2.1))
+        wide, high, *_ = sides.size("door", {"sides": True, "over": True})
+        self.assertAlmostEqual(wide, 0.98 + 2 * (0.3 + sides.POST))
+        self.assertAlmostEqual(high, 2.1 + 0.32 + sides.POST)
+        self.assertAlmostEqual(sides.size("door", {"sides": "left"})[0], 0.98 + 0.3 + sides.POST)
+
+    def test_the_leaf_stays_where_it_is_with_a_light_on_one_side(self):
+        def leaf(more):
+            m, mats = self.front([0.5, "door", more])
+            x = [q[0] for q in points(m, mats["door"], lambda q: q[2] > 11)]
+            return min(x), max(x)
+
+        for a, b in zip(leaf({}), leaf({"sides": "right"}), strict=True):
+            self.assertAlmostEqual(a, b, places=2)
+
+    def test_a_door_takes_its_own_colour(self):
+        m, mats = self.front([0.5, "door", {"color": "#26354a"}])
+        self.assertTrue(points(m, ("metal", "trim_26354a", "#26354a")))
+        self.assertFalse(points(m, mats["door"]))
+
+    def test_an_arched_light_stands_over_the_door(self):
+        plain, mats = self.front([0.5, "door"])
+        arched, _ = self.front([0.5, "door", {"fan": True}])
+        over = lambda q: q[1] < 0.2 and 11 < q[2] < 14 and abs(q[0] - 4) < 1  # noqa: E731
+        top = [max(q[2] for q in points(m, mats["glass"], over)) for m in (plain, arched)]
+        self.assertGreater(top[1], top[0] + 0.4)
+
+    def test_windows_of_a_shape_of_their_own_stand_on_the_wall_and_in_a_gable(self):
+        for kind in sides.SHAPES:
+            m, mats = self.front([0.5, "door"], [0.15, kind])
+            bare, _ = self.front([0.5, "door"])
+            self.assertGreater(
+                len(points(m, mats["glass"])), len(points(bare, mats["glass"])), kind
+            )
+
+    def test_low_windows_in_a_foundation(self):
+        low = lambda q: q[2] < 10.98  # noqa: E731
+        for told, some in (({}, True), ({"left": {"0": []}, "right": {"0": []}}, False),
+                           ({"left": {"0": [[0.5, "cellar"]]}, "right": {"0": []}}, True)):  # fmt: skip
+            m, mats = house(self.LOOK | {"windows": told})
+            self.assertEqual(bool(points(m, mats["glass"], low)), some, told)
+        m, mats = house(self.LOOK | {"base_high": 0.3})
+        self.assertFalse(points(m, mats["glass"], lambda q: q[2] < 10.3))
+
+
 if __name__ == "__main__":
     unittest.main()
