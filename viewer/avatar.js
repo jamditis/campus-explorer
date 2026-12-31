@@ -10,6 +10,7 @@ const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/rig.py)
 const SLIM = 0.3, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
+const AGAIN = 0.25; // s between two looks for walls while it stands and something else moves
 const REST = 1e-3; // what is left of a movement that no one sees
 
 /** `group`: where the character stands in the scene (player.js). */
@@ -84,7 +85,11 @@ export function createAvatar(app, group) {
     const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at);
     if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
-    if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) return false;
+    if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) {
+      again -= dt; if (!body || again > 0) return false;
+      again = AGAIN; if (beside(at).distanceTo(aside) < REST) { _room.copy(aside); return false; } // a door beside it opened, or a wall came in
+      still = false;
+    }
     // the way it goes, and how hard it leans into a turn
     let left = 0;
     if (speed > 0.15) { left = half(Math.atan2(-dx, -dz) - heading); const by = left * ease(11, dt); heading += by; turning += (by / dt - turning) * ease(8, dt); } else turning *= 1 - ease(8, dt || 1);
@@ -117,7 +122,7 @@ export function createAvatar(app, group) {
     }
     return _room.setY(0).clampLength(0, girth - SLIM + 0.05);
   }
-  const _lo = new THREE.Vector3(), _hi = new THREE.Vector3(), _next = new THREE.Vector3(), _was = new THREE.Vector3(), _room = new THREE.Vector3(), aside = new THREE.Vector3(), looked = new THREE.Vector3(); // `looked`: where it last looked for walls
+  const _lo = new THREE.Vector3(), _hi = new THREE.Vector3(), _next = new THREE.Vector3(), _was = new THREE.Vector3(), _room = new THREE.Vector3(), aside = new THREE.Vector3(), looked = new THREE.Vector3(); let again = 0; // `looked`: where it last looked for walls
 
   /** Where the head turns: to what the visitor looks at, as far as a neck goes; ahead when that is behind. */
   function gazeOf(yaw) { const d = half(yaw - heading); return Math.abs(d) > 2.2 ? 0 : clamp(d, -1.1, 1.1); }

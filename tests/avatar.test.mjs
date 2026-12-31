@@ -114,5 +114,7 @@ test('a wide body is drawn off a wall, in the middle of a narrow way, and rests 
   const one = await stand(undefined, 'screech', between(9, 0.3)); assert.ok(Math.abs(one.group.position.x + 0.35) < 0.02, `${one.group.position.x}`); assert.equal(one.at.x, 0);
   const door = await stand(undefined, 'screech', between(0.45, 0.45)); assert.ok(Math.abs(door.group.position.x) < 0.06, `${door.group.position.x}`);
   const free = await stand(undefined, 'screech', between(2, 2)); assert.equal(free.group.position.x, 0);
+  let shut = true; const by = await stand(undefined, 'screech', (...a) => between(9, shut ? 0.3 : 9)(...a)), idle = () => { for (let i = 0; i < 120; i++) by.avatar.step(1 / 60, { at: by.at, yaw: 0, grounded: true }); return by.group.position.x; };
+  assert.ok(idle() < -0.3); shut = false; assert.equal(idle(), 0); shut = true; assert.ok(idle() < -0.3); by.seen.draws = 0; idle(); assert.equal(by.seen.draws, 0); // a door beside him while he stands
   for (let i = 0; i < 60; i++) one.go(1 / 60, 0, -2); let n = 0; while (one.avatar.step(1 / 60, { at: one.at, yaw: 0, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
 });
