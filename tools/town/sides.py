@@ -10,7 +10,8 @@ pilasters round a door; with the head pediment a gable over them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
 the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
-`grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf).
+`grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf),
+`lamps` (true: a black lantern at each side of it).
 A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
@@ -241,6 +242,10 @@ def door(w, a, b, c, d, kind, more, depth, detail):
             w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2], w.mats | {"leaf": leaf, "panel": shade(leaf)}
         )
         mat = "leaf"
+    if more.get("lamps"):  # a black lantern at each side
+        import entrances  # only here: it needs the letters
+
+        entrances.lamps(w, (a + b) / 2, (b - a) / 2 + 0.3, min(c + 1.6, d - 0.5))
     left, right = beside(more)
     if high := over(more):
         d -= high + POST
