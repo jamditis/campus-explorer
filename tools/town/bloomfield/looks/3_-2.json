@@ -32,7 +32,14 @@
     "wide": 1.5,
     "hood": true,
     "roof": "shed",
-    "rail": true
+    "rail": true,
+    "height": 2.35,
+    "colors": {
+     "steps": [
+      "concrete",
+      "#6d6a66"
+     ]
+    }
    }
   ],
   "windows": {
@@ -143,7 +150,8 @@
       "door",
       {
        "light": 0.4,
-       "surround": "#efede6"
+       "surround": "#efede6",
+       "glass": "oval"
       }
      ],
      [
@@ -208,7 +216,10 @@
    "concrete",
    "#bab7ae"
   ],
-  "rail": "#26282a"
+  "rail": "#26282a",
+  "gutters": {
+   "color": "#5a2f28"
+  }
  },
  "s533_-262": {
   "unverified": [
@@ -279,14 +290,18 @@
       "sash"
      ],
      [
-      0.3,
+      0.27,
       "pair"
      ],
      [
-      0.55,
+      0.5,
       "door",
       {
-       "light": 0.6
+       "light": 0.6,
+       "grid": [
+        3,
+        3
+       ]
       }
      ],
      [
@@ -355,13 +370,28 @@
     "kind": "chain",
     "out": 2.7,
     "high": 1.05,
-    "gate": 0.55
+    "gate": 0.5
    }
   ],
   "src": [
    "seen in the street, view of 2018",
    "seen from the air, October 2026",
-   "chimney colour from the street and air notes"
+   "chimney colour from the street and air notes",
+   "seen in the street, words of December 31, 2026"
+  ],
+  "plants": [
+   {
+    "kind": "cone",
+    "at": 0.16,
+    "out": -0.3,
+    "high": 3.2
+   },
+   {
+    "kind": "cone",
+    "at": 0.84,
+    "out": -0.3,
+    "high": 3.2
+   }
   ]
  },
  "s559_-258": {
@@ -409,7 +439,8 @@
       0.85,
       "door",
       {
-       "light": 0.4
+       "light": 0.4,
+       "glass": "fan"
       }
      ]
     ],
@@ -499,6 +530,10 @@
      [
       0.42,
       "sash"
+     ],
+     [
+      0.79,
+      "triple"
      ]
     ],
     "2": [
@@ -635,7 +670,8 @@
       "concrete",
       "#b0ada4"
      ]
-    }
+    },
+    "flight": 1.6
    }
   ],
   "windows": {
@@ -949,7 +985,8 @@
       0.84,
       "door",
       {
-       "light": 0.4
+       "light": 0.4,
+       "glass": "oval"
       }
      ]
     ],
@@ -977,9 +1014,23 @@
   "fences": [
    {
     "kind": "picket",
-    "out": 3.4,
+    "side": "left",
+    "out": 1.6,
     "high": 0.95,
-    "gate": 0.495,
+    "color": "#efeee8"
+   },
+   {
+    "kind": "picket",
+    "side": "back",
+    "out": 1.6,
+    "high": 0.95,
+    "color": "#efeee8"
+   },
+   {
+    "kind": "picket",
+    "side": "right",
+    "out": 1.6,
+    "high": 0.95,
     "color": "#efeee8"
    }
   ],
@@ -1067,7 +1118,8 @@
       0.3,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "lamps": true
       }
      ],
      [

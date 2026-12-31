@@ -56,7 +56,7 @@
   "returns": true,
   "wall": [
    "siding",
-   "#d8d2d5"
+   "#e0d6d3"
   ],
   "trim": "#f4f2ee",
   "frame": "#4b3f4e",
@@ -158,7 +158,11 @@
      ],
      [
       0.28,
-      "sash"
+      "door",
+      {
+       "color": "#eeece6",
+       "light": 0.4
+      }
      ],
      [
       0.666,
@@ -248,6 +252,18 @@
     "posts": "square",
     "roof": "flat",
     "rail": false
+   },
+   {
+    "kind": "stoop",
+    "side": "left",
+    "at": 0.28,
+    "wide": 1.8,
+    "deep": 1.0,
+    "hood": true,
+    "roof": "gable",
+    "colors": {
+     "roof": "#7a4638"
+    }
    }
   ],
   "src": [
@@ -255,12 +271,21 @@
    "NJDEP survey",
    "https://commons.wikimedia.org/wiki/File:2021-09-25_12_00_21_View_south_along_Essex_County_Route_509_(Broad_Street)_from_the_overpass_for_the_rail_line_between_State_Street_and_Maple_Street_in_Bloomfield_Township,_Essex_County,_New_Jersey.jpg",
    "seen in the street and from the air, views of 2020 to 2025"
+  ],
+  "skylights": [
+   {
+    "side": "back",
+    "at": 0.7,
+    "up": 1.6,
+    "wide": 0.8,
+    "high": 1.1
+   }
   ]
  },
  "s134_506": {
   "wall": [
    "siding",
-   "#d8d2d5"
+   "#e0d6d3"
   ],
   "roof": "#8f7d6a",
   "trim": "#f4f2ee",
@@ -306,7 +331,7 @@
  "s143_487": {
   "wall": [
    "siding",
-   "#c9ced0"
+   "#e8e4d9"
   ],
   "roof": "#525658",
   "trim": "#e9e6dd",
@@ -344,7 +369,6 @@
    }
   ],
   "unverified": [
-   "wall",
    "trim",
    "garage",
    "windows",
@@ -353,7 +377,8 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026"
   ]
  },
  "s149_502": {
@@ -537,10 +562,10 @@
     "1": [
      [
       0.22,
-      "double",
+      "door",
       {
        "light": 0.5,
-       "w": 1.5
+       "sides": "right"
       }
      ],
      [
@@ -708,7 +733,7 @@
       "door",
       {
        "light": 0.7,
-       "w": 1.5
+       "sides": true
       }
      ],
      [
@@ -942,7 +967,13 @@
     "kind": "open",
     "posts": "square",
     "rail": true,
-    "roof": "shed"
+    "roof": "shed",
+    "colors": {
+     "steps": [
+      "brick",
+      "#8a4a3c"
+     ]
+    }
    }
   ],
   "src": [
@@ -1171,7 +1202,7 @@
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#6f6d69",
+  "roof": "#cbcbc6",
   "door": "#4b4138",
   "panes": [
    1,
@@ -1616,7 +1647,8 @@
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
    "seen in the street, October 2026",
-   "seen in the street, December 2026"
+   "seen in the street, December 2026",
+   "seen from the air, words of December 2026"
   ],
   "base": [
    "brick",
@@ -1691,7 +1723,7 @@
   ],
   "trim": "#eeece6",
   "frame": "#c9c8c2",
-  "roof": "#6f6d69",
+  "roof": "#cbcbc6",
   "door": "#4b4138",
   "panes": [
    1,
@@ -2104,7 +2136,8 @@
    "listing photograph, about 2024",
    "listing photograph from the air, about 2024",
    "seen in the street, October 2026",
-   "seen in the street, December 2026"
+   "seen in the street, December 2026",
+   "seen from the air, words of December 2026"
   ],
   "base": [
    "brick",
@@ -2846,7 +2879,11 @@
       0.14,
       "door",
       {
-       "light": 0.7
+       "light": 0.6,
+       "grid": [
+        3,
+        3
+       ]
       }
      ],
      [
@@ -2856,12 +2893,28 @@
     ],
     "2": [
      [
-      0.27,
-      "sash"
+      0.21,
+      "sash",
+      {
+       "panes": [
+        3,
+        2,
+        1,
+        1
+       ]
+      }
      ],
      [
-      0.73,
-      "sash"
+      0.69,
+      "sash",
+      {
+       "panes": [
+        3,
+        2,
+        1,
+        1
+       ]
+      }
      ]
     ]
    },
@@ -2897,10 +2950,76 @@
    "windows.right",
    "windows.back",
    "base",
-   "timbers"
+   "dormers"
   ],
   "guesses": [
-   "timbers: the half timbering is not drawn"
+   "dormers: the scan shows one wide dormer at the back"
+  ],
+  "parts": [
+   [
+    0,
+    14.5,
+    0,
+    10,
+    "ridge_y",
+    2.93,
+    0.93
+   ],
+   [
+    0,
+    7,
+    0.7,
+    5.5,
+    "ridge_x",
+    5.2,
+    1.0
+   ],
+   [
+    0,
+    6,
+    6.2,
+    9.6,
+    "ridge_x",
+    5.2,
+    1.0
+   ],
+   [
+    14.5,
+    17.5,
+    0,
+    10,
+    "flat",
+    3.77,
+    0
+   ]
+  ],
+  "wings": true,
+  "dormers": [
+   {
+    "side": "back",
+    "at": 0.5,
+    "wide": 7,
+    "back": 2.2,
+    "high": 1.4,
+    "roof": "shed",
+    "windows": 3
+   }
+  ],
+  "timbers": {
+   "from": 2,
+   "color": "#f1efe8"
+  },
+  "rail": "#26282a",
+  "chimneys": [
+   [
+    8.2,
+    6.8,
+    11.1
+   ]
+  ],
+  "src": [
+   "seen in the street, October 2026",
+   "seen from the air, words of December 2026"
   ]
  }
 }

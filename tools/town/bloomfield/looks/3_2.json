@@ -604,7 +604,8 @@
       "door",
       {
        "light": 0.35,
-       "surround": "#efece4"
+       "surround": "#efece4",
+       "glass": "fan"
       }
      ],
      [
