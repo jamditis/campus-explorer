@@ -931,7 +931,10 @@ class House:
         for q in p.knees(a, b):
             line.append((*q, p.z(*q)))
         line.sort(key=lambda q: -math.dist(q[:2], a))
-        gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
+        # just under the roof where that goes on past the wall: in one plane, the wall shows through
+        drop = 0.03 if p.over[s] > EDGE else 0.0
+        gable = [(*a, eaves), (*b, eaves)]
+        gable += [(x, y, h - drop) for x, y, h in line if h > eaves + 0.02 + drop]
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
                 self.look, name, max(1, self.floors(p)))  # fmt: skip

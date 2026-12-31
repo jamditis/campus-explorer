@@ -134,7 +134,7 @@ class Houses(unittest.TestCase):
                 if min(az, bz, cz) >= p.z(p.over["w"], 0) + 10 - 0.01:
                     area += abs((bx - ax) * (cz - az) - (cx - ax) * (bz - az)) / 2
         half = 4 - p.over["w"]
-        self.assertAlmostEqual(area, 0.8 * half * half, places=2)
+        self.assertAlmostEqual(area, 0.8 * half * half, delta=0.15)  # 3 cm under the roof
 
     def test_the_foot_of_the_house_closes_at_its_corners(self):
         found = faces(built([GABLE]), "base")
@@ -272,6 +272,15 @@ class Looks(unittest.TestCase):
         self.assertEqual((sum(x < 1.5 for x in xs), sum(x > 2.5 for x in xs)),
                          (len(xs) // 2, len(xs) // 2))  # fmt: skip
         self.assertGreater(len(xs), 0)
+
+    def test_the_wall_of_a_gable_stays_under_its_roof(self):
+        for kind in ("ridge_y", "gambrel_y"):
+            part = [0, 8, 0, 12, kind, 6.0, 0.8]
+            roof = houses.Part(part)
+            high = [q[2] - 10.0 - roof.z(q[0], q[1]) for t, _ in faces(built([part]), "wall")
+                    for q in t if q[2] > 16.5]  # fmt: skip
+            self.assertTrue(high)
+            self.assertLess(max(high), -0.02)
 
 
 class Timbers(unittest.TestCase):
