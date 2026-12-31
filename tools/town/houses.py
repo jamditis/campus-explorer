@@ -281,6 +281,8 @@ class Spots:
 
 
 class House:
+    over = None  # while the windows of a gable are drawn: the height of the roof over its wall
+
     def __init__(self, m, row, mats, ground, street=None):
         self.m, self.mats, self.low = m, mats, row["low"]
         self.at, self.u = row["at"], row["turn"]
@@ -995,8 +997,9 @@ class House:
                 if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
-            top = lambda t: p.z(*(a[i] + (b[i] - a[i]) * t / w.len for i in (0, 1)))  # noqa: E731
-            self.attic(w, name, t0, z, eaves, peak, s, top)
+            self.over = lambda t: p.z(*(a[i] + (b[i] - a[i]) * t / w.len for i in (0, 1)))
+            self.attic(w, name, t0, z, eaves, peak, s)
+            self.over = None
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
 
@@ -1049,10 +1052,11 @@ class House:
                 row = [r for r in row if abs(r[0] - m) > half + sides.size(*r[1:])[0] / 2]
         return row
 
-    def attic(self, w, name, t0, z, eaves, peak, s, top):
+    def attic(self, w, name, t0, z, eaves, peak, s):
         """The windows in a gable: the look's row 'attic' of the side, else one in its middle. The
-        row is for all gables of the side: each has those that fit under its own roof (`top`), up
+        row is for all gables of the side: each has those that fit under its own roof (`over`), up
         to a hand lower than the row says."""
+        top = self.over or (lambda t: math.inf)
         rows = (self.look.get("windows") or {}).get(name)
         row = rows.get("attic") if isinstance(rows, dict) else None
         if peak - eaves < 1.3 or w.len < 2.5:
