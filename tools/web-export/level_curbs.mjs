@@ -133,9 +133,22 @@ const near = (x, y, z, over = 0.4, below = 0.6) => {
   return best;
 };
 for (const p of sills) { const g = ground.all(p[0], p[1]).find(([h]) => Math.abs(h - p[2]) < 0.12); if (g) held.add(p[0], p[1], g[0]); } // a door's foot
+// a curb with one road on both sides of most of it is another plan's: this area's road runs on there. It goes, and no ground
+// rises for it
+const stray = new Set();
+for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
+  let both = 0, all = 0;
+  for (const e of rim(part)) for (const [p, len] of along(e.a, e.b, 0.5)) {
+    const at = [0.1, 0.8, -WIDTH - 0.1, -WIDTH - 0.8].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
+    if (tops.all(p[0] - e.n[0] * WIDTH * 1.6, p[1] - e.n[1] * WIDTH * 1.6).some(([h]) => Math.abs(h - p[2]) < 0.25)) continue; // an end
+    all += len;
+    if (at.every(g => g?.[1] === 'road') && Math.abs(at[0][0] - at[2][0]) < 0.05) both += len;
+  }
+  if (both > 0.8 * all) for (const t of part) stray.add(t.flat().map(v => v.toFixed(3)).join());
+}
 // the ends where nothing goes on, and each curb's road side
 const ends = new Near(2), lines = [];
-for (const T of curbs) for (const part of parts(T)) for (const e of rim(part)) {
+for (const T of curbs) for (const part of parts(T)) for (const e of stray.has(part[0].flat().map(v => v.toFixed(3)).join()) ? [] : rim(part)) {
   const m = [0, 1, 2].map(k => (e.a[k] + e.b[k]) / 2), own = (x, y) => tops.all(x, y).some(([h]) => Math.abs(h - m[2]) < 0.25);
   if (!own(m[0] - e.n[0] * WIDTH * 1.6, m[1] - e.n[1] * WIDTH * 1.6)) { lines.push(e); continue; }
   if (e.l > WIDTH * 1.6 || own(m[0] + e.n[0] * 0.12, m[1] + e.n[1] * 0.12)) continue;
@@ -153,19 +166,7 @@ for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   // the piece of the edge that this sample stands for
   const at = d => p.map((v, k) => v + (e.b[k] - e.a[k]) / e.l * d);
   fronts.push({ a: at(-len / 2), b: at(len / 2), n: e.n, high: p[2] - front[0], strip: front[1] === 'road' });
-  if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0]]);
-}
-// a curb with one road on both sides of most of it is another plan's: this area's road runs on there
-const stray = new Set();
-for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
-  let both = 0, all = 0;
-  for (const e of rim(part)) for (const [p, len] of along(e.a, e.b, 0.5)) {
-    const at = [0.1, 0.8, -WIDTH - 0.1, -WIDTH - 0.8].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
-    if (tops.all(p[0] - e.n[0] * WIDTH * 1.6, p[1] - e.n[1] * WIDTH * 1.6).some(([h]) => Math.abs(h - p[2]) < 0.25)) continue; // an end
-    all += len;
-    if (at.every(g => g?.[1] === 'road') && Math.abs(at[0][0] - at[2][0]) < 0.05) both += len;
-  }
-  if (both > 0.8 * all) for (const t of part) stray.add(t.flat().map(v => v.toFixed(3)).join());
+  if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0], front[1] === 'road']);
 }
 // where a road sheet's rim stands a little over the next sheet, that one comes up to it (paving is only raised, AGENTS.md rule 6):
 // else a dark line crosses the road
@@ -205,12 +206,22 @@ const kept = (x, y, z) => keeps(Math.min(ends.least(x, y, RAMP, h => Math.abs(h 
 const behind = new Near(2);
 // the curb's top as it ends up, close together along it
 const caps = new Near(0.5);
-for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, top: p[2] - high * (1 - kept(...p)), z: p[2] });
+// where the ground behind is cut under the curb: metres from its road edge, 2 cm from its back. Some plans' curbs are narrower
+const cutAt = (p, n) => {
+  let least = WIDTH;
+  for (const s of [-0.1, 0, 0.1]) {
+    let d = 0.01;
+    while (d < WIDTH && tops.all(p[0] - n[0] * d - n[1] * s, p[1] - n[1] * d + n[0] * s).some(([h]) => Math.abs(h - p[2]) < 0.1)) d += 0.01;
+    if (d > 0.01) least = Math.min(least, d);
+  }
+  return -Math.max(least - 0.02, 0.01);
+};
+for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, cut: strip ? cutAt(p, n) : 0, top: p[2] - high * (1 - kept(...p)), z: p[2] });
 let up = 0, metres = 0;
-for (const [p, len, n, front, back] of sides) {
+for (const [p, len, n, front, back, strip] of sides) {
   const rise = Math.max(0, front + (p[2] - front) * kept(...p) - LIP - back);
   const edge = near(p[0] - n[0] * 0.02, p[1] - n[1] * 0.02, back, 0.1, 0.1);
-  behind.add(p[0], p[1], { n, z: back, up: Math.min(0.3, rise), edge: edge?.[0] ?? back });
+  behind.add(p[0], p[1], { n, strip, z: back, up: Math.min(0.3, rise), edge: edge?.[0] ?? back });
   metres += len; up += rise * len;
 }
 if (ROADS) console.log(`level curbs: ${Math.round(joins.n / 2)} m of road edge over the next sheet, which comes up to it`);
@@ -229,17 +240,22 @@ function inset(x, y, z) {
   // the foot of that edge, which hangs up to a metre down, moves with it
   const to = c && c.edge > c.z + 0.01 ? CLIMBS : INSIDE;
   if (out <= -to || out >= OVER + 0.01 || rise(x, y, c.edge) <= 0.02) return null;
-  if (beside(x, y, c.edge, 0.9, true)) return null; // beside a road the ground is cut instead (strips)
+  if (c.strip || before(x, y, c.edge)) return null; // beside a road the ground is cut instead (strips)
   return [-c.n[0] * (out + to), -c.n[1] * (out + to)];
 }
-// where (x, y) lies at the nearest curb: { out: metres toward the road from its road edge, top, strip }
+// where (x, y) lies at the nearest curb, or the nearest beside a road: { out: metres toward the road from its road edge, along: metres
+// from the sample beside it (more than END: past the curb's end), n, top, strip, front: metres toward the road from the cut }
 function beside(x, y, z, r = 0.6, road = false) {
   let best = r, at = null;
   for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5 && (c.strip || !road)) {
-    best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip };
+    best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip, n: c.n };
+    at.front = at.out - c.cut;
   }
   return at;
 }
+const FRONT = 0.01, END = 0.2;
+// ground before the cut under a road's curb, which stays with the road
+const before = (x, y, z) => { const c = beside(x, y, z, 0.6, true); return c !== null && c.along < END && c.front > FRONT; };
 const known = new Map(); // the corners of many triangles are one point
 const rise = (x, y, z) => {
   const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.round(z * 250) % 1000;
@@ -249,12 +265,11 @@ const rise = (x, y, z) => {
 };
 // ground at a curb ends under its top, also where it climbs toward the road; the strip of an older plan's walk or lawn that
 // reaches out before the curb stays with the road
-const CUT = 0.02 - WIDTH; // metres from the curb's road edge: under the curb, near its back
 function settle(x, y, z, d) {
+  if (d > 0 && before(x, y, z)) return 0;
   const c = d > 0 ? beside(x, y, z) : null;
   if (!c || c.out < -0.3) return d;
-  if (c.strip && c.along < 0.2 && c.out > CUT + 0.01) return 0; // before the cut
-  if (c.out > OVER) return c.strip ? 0 : d;
+  if (c.out > OVER) return c.strip && c.along < END ? 0 : d;
   return Math.max(0, Math.min(d, c.top - 0.002 - z));
 }
 const n = { split: 0, strip: 0, ground: 0, curb: 0, cover: 0, flat: 0, thing: 0, plant: 0, stray: 0 };
@@ -352,35 +367,59 @@ const sinks = (...t) => t.some((a, i) => {
   return along(a, b, 0.5).some(([p], k, all) => Math.abs(lower(...p) - d - (e - d) * (k + 0.5) / all.length) > 0.01);
 });
 const bends = bender(rise), meet = q => q.road ? (x, y, z) => lift(joins, none, x, y, z, { ...JOIN, sheet: area(q.name) }) : (x, y, z) => lift(rims, none, x, y, z, JOIN);
-function finer(doc, q, w, bends) {
+function finer(doc, q, w, bends, least) {
   const P = pointsOf(w, q.prim), size = P.length, ix = Array.from(q.prim.getIndices().getArray());
-  const { tris, added } = refine({ X: P.map(p => p[0]), Y: P.map(p => p[1]), Z: P.map(p => p[2]) }, ix, bends);
+  const { tris, added } = refine({ X: P.map(p => p[0]), Y: P.map(p => p[1]), Z: P.map(p => p[2]) }, ix, bends, least);
   if (!added.length) return q.prim;
   const prim = ownPrim(doc, q.node, q.prim);
   rewrite(prim, size, added, tris);
   n.split += added.length;
   return prim;
 }
-// such a strip is cut from the ground behind under the curb, which hides the step. Often it is a few centimetres
-// wide: the road ends on a true arc and the curb runs on a chord of it. Returns the corners that stay
+// the ground behind a road's curb is cut under the curb, which hides the step: the part before the cut stays with the road. Past the
+// curb's end both parts rise alike, so the cut is closed there. Returns the corners that stay
 function strips(doc, q, w) {
-  const FRONT = CUT + 0.01, low = new Set();
+  const low = new Set();
   // the triangles there made small first, so that all their corners lie at this curb
-  q.prim = finer(doc, q, w, (...t) => nearCurb(t) && t.some(p => { const c = beside(...p, 0.4, true); return c && c.out > FRONT; }));
+  q.prim = finer(doc, q, w, (...t) => nearCurb(t) && t.some(p => { const c = beside(...p, 0.4, true); return c && c.front > FRONT; }));
+  // round a sharp corner of the curb, or on a narrow island, smaller still, so that the cut stays under both sides
+  q.prim = finer(doc, q, w, (...t) => {
+    if (!nearCurb(t)) return false;
+    const at = t.map(p => beside(...p, 0.6, true));
+    return !at.includes(null) && at.some(c => c.front > -0.1) && at.some(c => c.n[0] * at[0].n[0] + c.n[1] * at[0].n[1] < 0.85);
+  }, 0.08);
   const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length;
-  const out = P.map(p => beside(...p, 1.2, true)?.out ?? null);
-  if (!out.some(o => o > FRONT)) return low;
+  const front = P.map(p => beside(...p, 1.2, true)?.front ?? null);
+  if (!front.some(o => o > FRONT)) return low;
   const added = [], twin = new Map(), tris = [];
-  const make = (key, weights) => { let i = twin.get(key); if (i === undefined) { i = size + added.length; added.push(weights); twin.set(key, i); if (key[0] === 'f') low.add(i); } return i; };
+  const make = (key, weights) => {
+    let i = twin.get(key);
+    if (i === undefined) {
+      i = size + added.length; added.push(weights); twin.set(key, i);
+      const at = [0, 1, 2].map(k => weights.reduce((v, [j, f]) => v + f * P[j][k], 0));
+      if (key[0] === 'f' && (weights.length < 2 ? before(...at) : beside(...at, 0.6, true)?.along < END)) low.add(i);
+    }
+    return i;
+  };
+  // where the edge from corner g to corner h, which lie on two sides of the cut, crosses it
+  const cross = (g, h) => {
+    let lo = 0, hi = 1;
+    for (let k = 0; k < 12; k++) {
+      const u = (lo + hi) / 2, v = beside(...P[g].map((p, m) => p + (P[h][m] - p) * u), 1.2, true)?.front;
+      if (v === undefined) return front[g] / (front[g] - front[h]);
+      if (v >= 0 === front[g] >= 0) lo = u; else hi = u;
+    }
+    return (lo + hi) / 2;
+  };
   for (let t = 0; t < ix.length; t += 3) {
-    const T = [ix[t], ix[t + 1], ix[t + 2]], o = T.map(i => out[i]);
+    const T = [ix[t], ix[t + 1], ix[t + 2]], o = T.map(i => front[i]);
     if (o.includes(null) || Math.max(...o) <= FRONT) { tris.push(...T); continue; }
     for (const side of ['f', 'b']) {
-      const inside = v => side === 'f' ? v >= CUT : v < CUT, ring = [];
+      const inside = v => side === 'f' ? v >= 0 : v < 0, ring = [];
       T.forEach((i, k) => {
         const j = T[(k + 1) % 3], [a, b] = [o[k], o[(k + 1) % 3]];
         if (inside(a)) ring.push(side === 'f' ? make(`f${i}`, [[i, 1]]) : i);
-        if (inside(a) !== inside(b)) { const [g, h, c, d] = i < j ? [i, j, a, b] : [j, i, b, a], u = (CUT - c) / (d - c); ring.push(make(`${side}${g} ${h}`, [[g, 1 - u], [h, u]])); }
+        if (inside(a) !== inside(b)) { const [g, h] = i < j ? [i, j] : [j, i], u = cross(g, h); ring.push(make(`${side}${g} ${h}`, [[g, 1 - u], [h, u]])); }
       });
       for (let k = 2; k < ring.length; k++) tris.push(ring[0], ring[k - 1], ring[k]);
     }
