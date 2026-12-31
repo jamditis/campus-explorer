@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
-import { gait, reach, solidity, walkerOf } from '../viewer/avatar-math.js';
+import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
 globalThis.self ??= globalThis; globalThis.document ??= { hidden: false }; let calm = false; globalThis.matchMedia = () => ({ get matches() { return calm; } });
@@ -61,9 +61,15 @@ test('it turns the way it goes, and rests within a second and a half of the stop
   w.seen.draws = w.seen.rays = 0; for (let i = 0; i < 60; i++) w.avatar.step(1 / 60, { at: w.at, yaw: -Math.PI / 2, grounded: true }); assert.deepEqual(w.seen, { draws: 0, rays: 0 });
 });
 
-test('the camera comes in at once and goes out gently, and a body it comes close to thins out', () => {
-  assert.equal(reach(1, 0.3, 1 / 60), 0.3); const out = reach(0.3, 1, 1 / 60); assert.ok(out > 0.3 && out < 0.4); let r = 0.3; for (let i = 0; i < 180; i++) r = reach(r, 1, 1 / 60); assert.equal(r, 1);
-  let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = reach(near, 1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.34 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
+test('the camera comes in fast but never at a stroke, goes out gently, and a body it comes close to thins out', () => {
+  for (const hz of [30, 60, 144]) {
+    const reach = createReach(), all = [1]; assert.equal(reach(1, 0), 1); let i = 0; while (all.at(-1) > 0.3 && i++ < hz) all.push(reach(0.3, 1 / hz)); assert.ok(i / hz < 0.3, `${hz} Hz: in after ${i} frames`); reach(0.3, 1 / hz); // a post comes between
+    for (let n = 0; n < 2 * hz; n++) all.push(reach(1, 1 / hz)); assert.equal(all.at(-1), 1); assert.ok(all.every((v, n) => v >= 0.3 && v <= 1));
+    const pace = all.slice(1).map((v, n) => (v - all[n]) * hz), jolt = pace.slice(1).map((v, n) => Math.abs(v - pace[n]) / 80 * hz); assert.ok(jolt.filter(v => v > 1.01).length <= 2, `${hz} Hz`); // but where it arrives
+    assert.equal(reach(0.4, 0), 0.4); // set down: there at once
+  }
+  const by = createReach(); let near = 1, most = 0; for (let i = 0; i < 18; i++) { const was = near; near = by(1, 1 / 60, 0.3); most = Math.max(most, was - near); } assert.ok(near < 0.36 && most < 0.13, `${near} ${most}`); // a wall seen 0.3 s ahead
+  const back = createReach(); back(1, 0); for (let i = 0, wall = 1; i < 60; i++) { wall -= 0.01; assert.ok(back(wall, 1 / 60) - wall < 0.02); } // a wall that comes nearer behind: with it
   assert.equal(solidity(3), 1); assert.equal(solidity(0.4), 0); assert.ok(solidity(0.8) > 0 && solidity(0.8) < 1);
 });
 

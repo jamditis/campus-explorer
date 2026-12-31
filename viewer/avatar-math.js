@@ -28,11 +28,18 @@ export function gait(speed, strides) {
 export const solidity = far => smooth(0.55, 1.1, far);
 
 /**
- * How far out the camera stands, as a share of its full way: never past what is free now (`open`), and out again gently.
- * What will be in the way in a moment (`soon`) draws it in before it is there, so that a corner does not make the picture jump.
+ * How far out the camera stands, as a share of its full way: `(open, dt, soon)` gives the next one. What is free now (`open`) is the most.
+ * When something comes between, the camera comes in within about a fifth of a second and passes it, for one jump tears the picture; it goes
+ * out gently. What will be in the way in a moment (`soon`) draws it in before it is there. Its pace never changes at a stroke. `dt` 0: there at once.
  */
-export function reach(now, open, dt, soon = 1) {
-  if (open <= now || !(dt > 0)) now = open;
-  const to = Math.min(open, soon); if (!(dt > 0) || to === now) return now;
-  const next = now + (to - now) * ease(to < now ? 11 : 4, dt); return Math.abs(to - next) < 1e-3 ? to : next;
+export function createReach() {
+  let at = 1, pace = 0;
+  return (open, dt, soon = 1) => {
+    if (!(dt > 0)) { pace = 0; return at = open; }
+    const to = Math.min(open, soon), gap = to - at, want = open < at ? Math.min(gap * CUT, -LEAST) : gap * (gap < 0 ? 11 : 4);
+    pace += clamp(want - pace, -PULL * dt, PULL * dt); const next = at + pace * dt;
+    if (Math.abs(to - next) < 1e-3 || (to - next) * gap < 0 || gap === 0) { pace = gap / dt; at = to; } else at = next; // it is there, and goes on as fast as that itself moves
+    return at;
+  };
 }
+const CUT = 20, LEAST = 2, PULL = 80; // 1/s, shares a second and shares a second squared: the way in past something that cuts the view
