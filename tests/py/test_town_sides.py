@@ -485,6 +485,16 @@ class Openings(unittest.TestCase):
         self.assertEqual((plain[0], glazed[0], look({"panels": 0})[0]), (16, 12, 0))
         self.assertEqual(glazed[1] - plain[1], 16)
 
+    def test_a_barn_door_has_crossed_boards_in_two_leaves(self):
+        def look(more):
+            m, mats = self.front([0.5, "garage", more])
+            return len(points(m, mats["trim"])), len(points(m, mats["glass"]))
+
+        barn, glazed = look({"panels": "x"}), look({"panels": "x", "glazed": True})
+        self.assertGreater(barn[0], look({})[0])
+        self.assertGreater(barn[0], glazed[0])
+        self.assertGreater(glazed[1], barn[1])
+
     def test_shutters_and_a_box_of_plants_come_where_the_row_says_so(self):
         blue = ("wood", "trim_26354a", "#26354a")
         m, _ = self.front([0.5, "sash", {"shutters": "#26354a"}])

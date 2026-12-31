@@ -13,7 +13,8 @@ the lights beside it), `over` (true or a height: a row of small lights over it),
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
 `grid` ([columns, rows] of bars in that light), `panels` (6 without a light, 0 for a flat leaf),
 `lamps` (true: a black lantern at each side of it).
-A garage door has sunk panels (`panels` in a row, 0 for none), the upper ones glass with `glazed`.
+A garage door has sunk panels (`panels` in a row, 0 for none, "x" for
+two barn leaves with crossed boards), the upper ones glass with `glazed`.
 `box` (true or a colour) puts a box of plants under a window.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
@@ -294,11 +295,13 @@ def door(w, a, b, c, d, kind, more, depth, detail):
 
 def garage(w, a, b, c, d, more, out, detail):
     """A garage door of four leaves over each other, each with its sunk panels, the uppermost of
-    them glass where the look says `glazed`; `panels` 0: flat leaves."""
+    them glass where the look says `glazed`; `panels` 0: flat leaves, "x": two barn leaves."""
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
              w.mats | {k: shade(w.mats["garage"], by)
                        for k, by in (("sunk", 0.92), ("joint", 0.55))})  # fmt: skip
     w.flat(a, b, c, d, "garage", out)
+    if more.get("panels") == "x":
+        return barn(w, a, b, c, d, more, out) if detail else None
     tall, n = (d - c) / 4, more.get("panels", 4 * max(1, round((b - a) / 2.6)))
     for k in range(4):
         low = c + tall * k
@@ -308,6 +311,26 @@ def garage(w, a, b, c, d, more, out, detail):
             s0, wide = a + (b - a) * (i + 0.12) / n, (b - a) * 0.76 / n
             mat = "glass" if k == 3 and more.get("glazed") else "sunk"
             w.flat(s0, s0 + wide, low + 0.2 * tall, low + 0.8 * tall, mat, out + 0.008)
+
+
+def barn(w, a, b, c, d, more, out):
+    """Two leaves side by side, each a frame of boards with a cross rail in the middle and an X
+    below it; above it another X, or glass where the look says `glazed`."""
+    wide, mid, out = 0.11, (c + d) / 2, out + 0.02
+    for s0, s1 in ((a, (a + b) / 2 - 0.01), ((a + b) / 2 + 0.01, b)):
+        for low, high in ((c, mid), (mid, d)):
+            if low == mid and more.get("glazed"):
+                w.flat(s0, s1, low, high, "glass", out - 0.01)
+                continue
+            w.flat(s0, s1, low, high, "sunk", out - 0.01)
+            for z0, z1 in ((low, high), (high, low)):
+                up = wide * math.hypot(s1 - s0, d - c) / (s1 - s0) / 2
+                line = [(s0, z0 - up), (s1, z1 - up), (s1, z1 + up), (s0, z0 + up)]
+                w.m.poly([w.at(s, min(max(z, low), high), out) for s, z in line], w.mats["trim"])
+        for t in (s0, s1 - wide):
+            w.flat(t, t + wide, c, d, "trim", out + 0.01)
+        for z in (c, mid - wide / 2, d - wide):
+            w.flat(s0, s1, z, z + wide, "trim", out + 0.01)
 
 
 def bars(w, a, b, c, d, cols, rows, out):
