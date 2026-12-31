@@ -44,7 +44,9 @@ HIDDEN = {
     ("tower", "_east_ground_storey_UNVERIFIED"),
     ("tower", "_east_south_strip_UNVERIFIED"),
     ("dining", "_low_south_wall_UNVERIFIED"),
-    ("dining", "_east_and_north_walls_UNVERIFIED"),
+    ("dining", "_east_walls_UNVERIFIED"),
+    ("dining", "_north_glass_UNVERIFIED"),
+    ("dining", "_wing_glass_UNVERIFIED"),
     ("dining", "_east_glass_UNVERIFIED"),
     ("dining", "_west_entrance_UNVERIFIED"),
     ("diningroof", "_canopies_UNVERIFIED"),
@@ -269,6 +271,14 @@ class Dining(unittest.TestCase):
         self.assertLessEqual(low["high"], 121.5)
         self.assertLessEqual(low["low"], 123.8)
         self.assertLessEqual(low["link"], 124.8)
+
+    def test_the_north_front_is_glass(self):
+        """Photographs of December 2026: two tall lights at the corner, then three rows."""
+        north = Side(43.0, 270).line
+        panes = openings(ALL["dining", "_walls"][0], north, 0.5, ("glass",))
+        self.assertEqual(len(panes), 2 + 3 * 6)
+        self.assertEqual(sum(p[3] - p[2] > 2.4 for p in panes), 2)
+        self.assertAlmostEqual(max(abs(x) for p in panes for x in p[:2]), 28.9, delta=0.05)
 
     def test_the_glass_over_red_panels(self):
         made = ALL["dining", "_walls"][0]

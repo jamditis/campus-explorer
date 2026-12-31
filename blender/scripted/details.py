@@ -271,13 +271,14 @@ def lettering(name, p, ground):
 
 
 def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1f1ee", word=None,
-              back=False, band=None, lines=None, unverified=True):  # fmt: skip
+              back=False, band=None, lines=None, ink=None, disc=None, unverified=True):  # fmt: skip
     """A small sign (a parking rule, a crossing) on one square grey post: the plate is `width` wide
     and `board` high, its top at `height`, and faces `angle`. Two bars stand for its lettering.
     With a `word` the plate has eight sides and the white word across it (a stop sign); with `back`
     its back is bare metal like the post, for a sign that people see from behind. `lines` of
-    [text, height] stand white on the plate instead of the bars, spread over it under a `band` of
-    another colour along its top."""
+    [text, height] stand on the plate instead of the bars, white or in the colour `ink`, spread over
+    it under a `band` of another colour along its top. A `disc` of its own colour fills the plate
+    behind two lines, with a white bar between them (no entry)."""
     b, H = kit.Builder(_name(name, unverified)), height
     plate = kit.mat("sign", f"plate_{colour[1:]}", kit.srgb(colour), rough=0.45)
     _box(b, at, angle, (-0.025, 0.025), (-0.025, 0.025), (-0.05, H - 0.04), _m("galv"))
@@ -305,13 +306,34 @@ def post_sign(name, at, angle, width=0.3, board=0.45, height=2.3, *, colour="#f1
         _box(b, at, angle, (0.021, 0.033), (-width / 2, width / 2), (H - 0.18 * board, H), strip)
     if lines:
         P, top = kit.placer(at, angle), H - (0.18 * board if band else 0)
+        paint, front = _m("xbuck"), 0.0335
+        if ink:
+            paint = kit.mat("sign", f"ink_{ink[1:]}", kit.srgb(ink), rough=0.45)
+        if disc:
+            red, front, mid = kit.srgb(disc), 0.037, H - board / 2
+            red = kit.mat("sign", f"plate_{disc[1:]}", red, rough=0.45)
+            turn = [2 * math.pi * i / 24 for i in range(24)]
+            ring = [
+                P(0.034, 0.46 * width * math.cos(a), mid + 0.46 * width * math.sin(a)) for a in turn
+            ]
+            b.faces(ring, [tuple(range(24))], red)
+            across = (-0.36 * width, 0.36 * width)
+            _box(
+                b,
+                at,
+                angle,
+                (0.033, 0.0365),
+                across,
+                (mid - 0.06 * width, mid + 0.06 * width),
+                paint,
+            )
         gap = (top - (H - board) - sum(high for _, high in lines)) / (len(lines) + 1)
         for text, high in lines:  # the reader in front has the line's start left
             top -= gap + high
             rings = letters.pieces(text, high)
             fit = min(1.0, 0.44 * width / max(x for ring in rings for x, _ in ring))
             for ring in rings:
-                b.faces([P(0.0335, x * fit, top + y) for x, y in ring], [(0, 1, 2, 3)], _m("xbuck"))
+                b.faces([P(front, x * fit, top + y) for x, y in ring], [(0, 1, 2, 3)], paint)
         return b.finish(weld=0, recalc=False)
     for lo, hi, half in ((0.58, 0.76, 0.36), (0.26, 0.38, 0.3)):
         bar = (H - board + lo * board, H - board + hi * board)
@@ -405,12 +427,17 @@ def vent_pipe(name, at, angle, height=0.9, *, thick=0.1, bend=True, colour="#e3e
     return b.finish(weld=0, recalc=False)
 
 
-def street_lamp(name, at, angle, height=6.7, *, arm=2.5, colour="#9ca0a4", unverified=True):
+def street_lamp(name, at, angle, height=6.7, *, arm=2.5, colour="#9ca0a4", footing=0.0,
+                unverified=True):  # fmt: skip
     """A street lamp: a round tapered pole with one arm toward `angle` and a flat head at its end,
-    the glass on its under side."""
+    the glass on its under side. A `footing` is the height of the concrete foot it stands on."""
     b, P, H = kit.Builder(_name(name, unverified)), kit.placer(at, angle), height
     m = _paint("streetlamp", colour, rough=0.45, metal=0.6)
     b.tube(P(0, 0, -0.05), P(0, 0, H), 0.1, m, sides=10, radius1=0.055)
+    if footing:
+        k = math.sqrt(0.5)
+        foot = ((0.5 * k, -0.1), (0.5 * k, 0.0), (0.38 * k, footing), (0.0, footing))
+        _lathe(b, at, foot, _m("footing"), sides=4, turn=angle + 45, smooth=False)
     b.tube(P(0, 0, H - 0.35), P(arm, 0, H - 0.05), 0.035, m, sides=8, radius1=0.028)
     _box(b, at, angle, (arm - 0.12, arm + 0.5), (-0.13, 0.13), (H - 0.1, H), m)
     _box(b, at, angle, (arm, arm + 0.45), (-0.1, 0.1), (H - 0.115, H - 0.09), _m("lamp_lens"))
@@ -483,13 +510,16 @@ KINDS = {
     "cover": (cover, ("length", "width", "colour")),
     "post_sign": (
         post_sign,
-        ("width", "board", "height", "colour", "word", "back", "band", "lines"),
+        (
+            *("width", "board", "height", "colour", "word", "back", "band"),
+            *("lines", "ink", "disc"),
+        ),
     ),
     "hall_sign": (hall_sign, ("width", "board", "clear", "words", "band", "colour")),
     "planter": (planter, ("width", "height", "colour", "square")),
     "hydrant": (hydrant, ("height", "colour")),
     "vent_pipe": (vent_pipe, ("height", "thick", "bend", "colour")),
-    "street_lamp": (street_lamp, ("height", "arm", "colour")),
+    "street_lamp": (street_lamp, ("height", "arm", "colour", "footing")),
     "garden_chair": (garden_chair, ("colour",)),
     "flood_pole": (flood_pole, ("height", "colour")),
     "shelter": (shelter, ("length", "width", "height", "colour")),

@@ -863,13 +863,16 @@ def mini_high_platform(name, ring, top_z, ground_z, *, ramp=None, unverified=Tru
     return b.finish()
 
 
-def utility_pole(name, at, angle, height=11.0, *, unverified=True):
+def utility_pole(name, at, angle, height=11.0, *, arms=True, unverified=True):
     """Wooden utility pole (0.32 m butt, 0.22 m top, creosote brown) with one 2.4 m cross arm
     across the line (the line runs along `angle`), two braces and three insulators. Estimated
-    (typical class 4 pole, 2.4 m arm); real heights not measured."""
+    (typical class 4 pole, 2.4 m arm); real heights not measured. Without `arms` it is a
+    bare pole."""
     b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
     wood = _m("pole")
     b.tube(P(0, 0, -0.05), P(0, 0, height), 0.16, wood, radius1=0.11)
+    if not arms:
+        return b.finish()
     wa = height - 0.5
     b.box(P(0.16, 0, wa), (0.09, 2.4, 0.11), wood, angle=angle)
     for s in (-1, 1):

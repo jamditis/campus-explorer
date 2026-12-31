@@ -299,7 +299,7 @@ def points(lay, terrain):
         elif kind == "ticket_machine":
             out.append(fixtures.ticket_machine(name, at, angle))
         elif kind == "utility_pole":
-            out.append(fixtures.utility_pole(name, at, angle, **opt))
+            out.append(fixtures.utility_pole(name, at, angle, arms=p.get("arms", True), **opt))
         elif kind == "mini_high" and p.get("ring"):
             ring = [(q[0], q[1]) for q in p["ring"]]
             out.append(
