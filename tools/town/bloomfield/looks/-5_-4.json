@@ -1137,7 +1137,8 @@
    "windows",
    "fences",
    "dormers",
-   "parts"
+   "parts",
+   "plants"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -1164,7 +1165,27 @@
    "brick",
    "#8d5c4b"
   ],
-  "base_high": 0.95
+  "base_high": 0.95,
+  "plants": [
+   {
+    "kind": "hydrangea",
+    "at": 0.12,
+    "to": 0.27,
+    "n": 2,
+    "out": 1.3,
+    "high": 0.9,
+    "tint": "#a5602f"
+   },
+   {
+    "kind": "hydrangea",
+    "at": 0.73,
+    "to": 0.88,
+    "n": 2,
+    "out": 1.3,
+    "high": 0.9,
+    "tint": "#a5602f"
+   }
+  ]
  },
  "s-658_-483": {
   "src": [
