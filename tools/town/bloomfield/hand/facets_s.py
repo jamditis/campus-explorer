@@ -155,7 +155,7 @@ class Canted(Home):
         self.m.box(self.xy(x, y), self.u, half, foot, self.low + top, mat)
 
     def gable_windows(self):
-        """Three corners in the front gable; a quarter of a circle at both ends of the side's."""
+        """Three corners and white timbers in the front gable; a quarter of a circle at both ends of the side's."""
         p = next(q for q in self.solids if q is not self.main and q.x0 < 3.5)
         q, r = p.side("w")
         w = Wall(self.m, self.xy(*q), self.xy(*r), self.mats)
@@ -164,6 +164,12 @@ class Canted(Home):
             z, s = self.low + p.low + foot, w.len / 2
             ring = [(s - half, z), (s + half, z), (s, z + high)]
             self.m.poly([w.at(*e, out) for e in ring], self.mats[mat])
+        z, s, slope = self.low + p.low, w.len / 2, p.rise
+        w.flat(0.25, w.len - 0.25, z + 0.1, z + 0.24, "trim", 0.025)
+        for t in (-1.9, -1.0, 1.0, 1.9):  # the uprights of its timber pattern
+            top = z + slope * (s - abs(t)) - 0.35
+            if s - abs(t) > 0.3 and top > z + 0.5:
+                w.flat(s + t - 0.06, s + t + 0.06, z + 0.24, top, "trim", 0.025)
         q, r = self.main.side("n")
         w = Wall(self.m, self.xy(*q), self.xy(*r), self.mats)
         z = self.low + self.main.low + 0.7
@@ -243,6 +249,7 @@ class Canted(Home):
             cuts += [c0 + (c - c0) * (k + 1) / n for k in range(n)]
         for t in cuts:
             fore.post(self, at(min(max(t, 0.1), length - 0.1)), "turned", self.base, CEIL)
+        fore.braces(self, at, cuts, length, lambda *_: CEIL, trim)
         for c, d in zip(cuts, cuts[1:], strict=False):
             if gate and abs(c - gate[0]) < 0.01:
                 continue
