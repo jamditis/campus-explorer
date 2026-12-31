@@ -192,6 +192,19 @@ class Houses(unittest.TestCase):
         self.assertNotIn(("#808080", 9), tops)
         self.assertEqual({y for tone, y in tops if tone != "#808080"}, {9})
 
+    def test_a_chimney_before_the_wall_goes_down_to_the_ground(self):
+        wing = [GABLE[1], GABLE[1] + 4, 0, 4, "flat", 3, 0]
+
+        def foot(y, x=4, parts=(GABLE,)):
+            row = [[x, y, 10.8, ["brick", "#d8c7a0"]]]
+            m = built([*parts], chimneys=row, says={"chimneys": row, "pots": 0})
+            return min(q[2] for (mat, *_), (pos, *_) in m.parts.items()
+                       if mat[0] == "brick" for q in pos)  # fmt: skip
+
+        self.assertLess(foot(-0.25), foot(3) - 3)
+        # beside a low wing, too: the wing is the part that it belongs to, not the house
+        self.assertAlmostEqual(foot(4.25, GABLE[1] + 2, (GABLE, wing)), foot(-0.25), 2)
+
     def test_a_square_of_the_map_holds_its_own_faces_at_their_true_place(self):
         m = mesh.Mesh(160, "town", "T")
         m.box((10, 10), (1, 0), (1, 1), 0, 2, MATS["wall"])
