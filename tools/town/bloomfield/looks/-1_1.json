@@ -5926,11 +5926,12 @@
    {
     "kind": "chain",
     "side": "front",
-    "out": 4.4,
+    "out": 2.5,
     "high": 1.05,
     "from": -0.1,
     "to": 1.12,
-    "color": "#26282a"
+    "color": "#26282a",
+    "gate": 0.474
    }
   ],
   "base_high": 1.1,
@@ -6566,11 +6567,12 @@
    {
     "kind": "chain",
     "side": "front",
-    "out": 4.4,
+    "out": 3.6,
     "high": 1.05,
     "from": -0.12,
     "to": 1.0,
-    "color": "#26282a"
+    "color": "#26282a",
+    "gate": 0.526
    }
   ],
   "base_high": 1.1
@@ -6792,7 +6794,9 @@
     "out": 4.2,
     "high": 0.25,
     "color": "#8a4c3c",
-    "gate": 0.55
+    "gate": 0.55,
+    "from": 0.08,
+    "to": 0.98
    }
   ]
  },

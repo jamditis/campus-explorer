@@ -464,16 +464,16 @@
   ],
   "shutters": "#6d2528",
   "fences": [
-   {
-    "kind": "wall",
-    "side": "front",
-    "out": 9.6,
-    "high": 0.45,
-    "from": -0.05,
-    "to": 1.1,
-    "gate": 0.5
-   }
-  ]
+    {
+     "kind": "wall",
+     "side": "front",
+     "out": 9.6,
+     "high": 0.45,
+     "from": 0.2,
+     "to": 0.98,
+     "gate": 0.5
+    }
+   ]
  },
  "s-494_16": {
   "front": "sw",
