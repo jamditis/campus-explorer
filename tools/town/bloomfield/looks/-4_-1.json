@@ -414,7 +414,7 @@
     "kind": "hedge",
     "from": -0.05,
     "to": 1.0,
-    "out": 6.3,
+    "out": 5.5,
     "high": 2.2,
     "color": "#2c3a24",
     "gaps": [

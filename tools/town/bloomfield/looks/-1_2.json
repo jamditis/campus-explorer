@@ -208,7 +208,7 @@
    {
     "kind": "hedge",
     "side": "front",
-    "out": 3.6,
+    "out": 3.3,
     "high": 0.95,
     "from": -0.1,
     "to": 1.1,

@@ -936,9 +936,9 @@
    {
     "kind": "picket",
     "side": "right",
-    "out": 3.4,
+    "out": 3.1,
     "from": -0.42,
-    "to": 0.75,
+    "to": 0.05,
     "high": 1.0,
     "color": "#f2f1ec"
    }
@@ -1430,8 +1430,8 @@
    {
     "kind": "wall",
     "side": "front",
-    "out": 5.0,
-    "from": -0.21,
+    "out": 4.0,
+    "from": -0.117,
     "to": 1.05,
     "high": 0.35,
     "color": "#75604a",
@@ -1440,8 +1440,8 @@
    {
     "kind": "chain",
     "side": "front",
-    "out": 5.0,
-    "from": -0.21,
+    "out": 4.0,
+    "from": -0.117,
     "to": 1.05,
     "high": 1.35,
     "gate": 0.47
@@ -1449,18 +1449,18 @@
    {
     "kind": "wall",
     "side": "left",
-    "out": 2.2,
+    "out": 1.2,
     "from": 0.1,
-    "to": 1.42,
+    "to": 1.34,
     "high": 0.35,
     "color": "#75604a"
    },
    {
     "kind": "chain",
     "side": "left",
-    "out": 2.2,
+    "out": 1.2,
     "from": 0.1,
-    "to": 1.42,
+    "to": 1.34,
     "high": 1.35
    }
   ],

@@ -14,6 +14,7 @@ import math
 import fronts
 import looks
 from facade import Wall
+from shapely.geometry import Polygon
 
 ID = "289098762"
 EAST, LOW, DECK, MID, TOP = 42.35, 44.98, 48.3, 55.09, 61.1
@@ -74,6 +75,10 @@ def brick(n, door=None):
     if door is not None:
         row[door] = [(door + 0.5) / n, "double", {"light": 0.8}]
     return row
+
+
+def footprint():
+    return Polygon(P).buffer(0)
 
 
 def stand(b, caps):
