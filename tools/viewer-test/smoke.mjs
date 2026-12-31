@@ -357,7 +357,8 @@ try {
       await p.evaluate(() => { document.activeElement?.blur?.(); Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async t => { window.__copied = t; } } }); });
       await p.keyboard.press('k'); await p.waitForFunction(() => document.getElementById('toast').textContent === 'Link copied'); assert.match(await p.evaluate(() => window.__copied), /p=bloomfield&m=orbit&c=-34\.7,90\.4,6988\.3/);
       await p.reload(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after a reload');
-      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
+      // K at once: the page writes its address before the `hashchange` event has come, and must leave the new link there
+      await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', bubbles: true })); }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
       await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
       await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
       await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
