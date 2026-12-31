@@ -239,7 +239,7 @@ function beside(x, y, z, r = 0.6) {
 }
 const known = new Map(); // the corners of many triangles are one point
 const rise = (x, y, z) => {
-  const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.floor(z * 4) % 1000;
+  const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.round(z * 250) % 1000;
   let d = known.get(k);
   if (d === undefined) { if (known.size > 5e6) known.clear(); known.set(k, d = settle(x, y, z, lift(behind, held, x, y, z))); }
   return d && sunk(x, y, z) ? 0 : d;
@@ -324,6 +324,21 @@ const BEND = 0.015, bender = up => (...t) => nearCurb(t) && t.some((a, i) => {
   const b = t[(i + 1) % 3], m = a.map((v, k) => (v + b[k]) / 2);
   return Math.hypot(b[0] - a[0], b[1] - a[1]) > LMIN && Math.abs(up(...m) - (up(...a) + up(...b)) / 2) > BEND;
 });
+// how far a curb's top comes down near an open end; its long straight edges are split there, or a whole run would sink with its end
+function lower(x, y, z) {
+  const keep = kept(x, y, z);
+  if (keep > 0.999) return 0;
+  let best = 0.6, c = null;
+  for (const [e, , , v] of feet.within(x, y, 0.6)) if (e < best && Math.abs(v.z - z) < 0.1) [best, c] = [e, v];
+  return c && z > c.road + 0.02 ? (c.road + 0.004 - z) * (1 - keep) : 0;
+}
+// a long edge can have a flat field at its ends and its middle and a ramp between: a curb is asked every half metre
+const sinks = (...t) => t.some((a, i) => {
+  const b = t[(i + 1) % 3], l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  if (l <= LMIN) return false;
+  const [d, e] = [lower(...a), lower(...b)];
+  return along(a, b, 0.5).some(([p], k, all) => Math.abs(lower(...p) - d - (e - d) * (k + 0.5) / all.length) > 0.01);
+});
 const bends = bender(rise), meet = q => q.road ? (x, y, z) => lift(joins, none, x, y, z, { ...JOIN, sheet: area(q.name) }) : (x, y, z) => lift(rims, none, x, y, z, JOIN);
 function finer(doc, q, w, bends) {
   const P = pointsOf(w, q.prim), size = P.length, ix = Array.from(q.prim.getIndices().getArray());
@@ -384,6 +399,7 @@ for (const f of files) {
         rewrite(q.prim, P.length, [], keep);
       }
     }
+    if (!ROADS && q.what === 'curb') q.prim = finer(doc, q, w, sinks);
     const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), dz = new Float64Array(P.length);
     if (ROADS) {
       const up = meet(q), T = q.what === 'other' ? trisOf(P, ix) : [];
@@ -394,13 +410,7 @@ for (const f of files) {
           for (const t of part) t.forEach((p, k) => { dz[ix[at.get(t) + k]] = up(...p); });
       }
     }
-    else if (q.what === 'curb') P.forEach((p, i) => {
-      const keep = kept(...p);
-      if (keep > 0.999) return;
-      let best = 0.6, c = null;
-      for (const [e, , , v] of feet.within(p[0], p[1], 0.6)) if (e < best && Math.abs(v.z - p[2]) < 0.1) [best, c] = [e, v];
-      if (c && p[2] > c.road + 0.02) dz[i] = (c.road + 0.004 - p[2]) * (1 - keep);
-    });
+    else if (q.what === 'curb') P.forEach((p, i) => { dz[i] = lower(...p); });
     else if (q.what === 'paving' || q.what === 'soft') { q.aside = new Map(); P.forEach((p, i) => { if (q.low?.has(i)) return; dz[i] = rise(...p); const s = inset(...p); if (s) q.aside.set(i, s); }); }
     else if (q.what === 'plant') { const tree = /^(Leaf|Bark)_/.test(q.mat); P.forEach((p, i) => { dz[i] = follow(...p, 1, tree ? 30 : 4); }); }
     else {
@@ -452,4 +462,4 @@ for (const f of files) {
   }
   await save(f, doc);
 }
-if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground (${n.split} of them new, ${n.strip} at strips before a curb) and ${n.curb} of curbs moved, ${n.cover} covers laid on their ground, ${n.flat} flat things, ${n.thing} small things and ${n.plant} copies of plants and trees moved with it, ${n.stray} triangles of stray curb out`);
+if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground and ${n.curb} of curbs moved, ${n.split} new ones where the lift bends and ${n.strip} at strips before a curb, ${n.cover} covers laid on their ground, ${n.flat} flat things, ${n.thing} small things and ${n.plant} copies of plants and trees moved with it, ${n.stray} triangles of stray curb out`);
