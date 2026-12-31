@@ -1,6 +1,7 @@
 """What stands before the walls of a house: porches, stoops, bay windows, fences and hedges. Works
 in the frame of a houses.House. Pure (tests/py/test_town_sides.py)."""
 
+import itertools
 import math
 from types import SimpleNamespace
 
@@ -335,17 +336,20 @@ def bay(house, ends, s, cuts, gates, z, head, spec):
                 mats["pier" if kind == "pier" else "wall"],
             )
             continue
-        rails(house, at, along, a, b, z, rail)
+        rails(house, at, along, a, b, z, rail, spec.get("rail") == "crossed")
 
 
-def rails(house, at, along, a, b, z, rail):
+def rails(house, at, along, a, b, z, rail, crossed=False):
     """A top and a bottom bar from a to b along `at` and the flat bars between them, fewer and
-    broader ones on a house far from the route."""
+    broader ones on a house far from the route. `crossed`: two slanting bars in each field."""
     m, low, c = house.m, house.low, at((a + b) / 2)
     for z0, z1 in ((0.82, 0.9), (0.1, 0.16)):
         m.box(house.xy(*c), along, ((b - a) / 2, 0.03), low + z + z0, low + z + z1, rail,
               bottom=True)  # fmt: skip
     if not house.fine:
+        return
+    if crossed:
+        crosses(house, at, a, b, z, rail)
         return
     step, half = (0.17, 0.02) if house.fine > 1 else (0.27, 0.027)
     w, n = Wall(m, house.xy(*at(a)), house.xy(*at(b)), house.mats), max(2, round((b - a) / step))
@@ -355,6 +359,70 @@ def rails(house, at, along, a, b, z, rail):
             r = [w.at(t + k * half, low + z + h, out)
                  for k, h in ((-1, 0.16), (1, 0.16), (1, 0.82), (-1, 0.82))]  # fmt: skip
             m.poly(r if out > 0 else r[::-1], rail)
+
+
+def crosses(house, at, a, b, z, rail):
+    """A cross in each field of a rail, the fields about a metre wide, with a bar between two."""
+    w = Wall(house.m, house.xy(*at(a)), house.xy(*at(b)), house.mats)
+    n, lo, hi = max(1, round((b - a) / 1.0)), house.low + z + 0.16, house.low + z + 0.82
+    wide = (b - a) / n
+    for j in range(n):
+        s, t = wide * j, wide * (j + 1)
+        bars = [[(s, lo), (s + 0.07, lo), (t, hi), (t - 0.07, hi)],
+                [(t - 0.07, lo), (t, lo), (s + 0.07, hi), (s, hi)]]  # fmt: skip
+        if j < n - 1:
+            bars.append([(t - 0.02, lo), (t + 0.02, lo), (t + 0.02, hi), (t - 0.02, hi)])
+        for k, ring in enumerate(bars):
+            for out in (0.012 + 0.006 * k, -0.012 - 0.006 * k):
+                pts = [w.at(q, h, out) for q, h in ring]
+                w.m.poly(pts if out > 0 else pts[::-1], rail)
+
+
+def deck(house, spec):
+    """A floor before a door without a roof over it, as high as the floor of the house: boards on
+    posts, or with `solid` a terrace of the foundation's masonry; a rail round it (`rail`: false,
+    or crossed), `lattice` under it, and `steps` away from the house at that share of its width."""
+    s = house.side_named(spec.get("side", "front"))
+    lo, hi = house.extent[s]
+    half, sign = min(spec.get("wide", 3.5), hi - lo) / 2, house.sign(s)
+    t = min(max(lo + (hi - lo) * spec.get("at", 0.5), lo + half), hi - half)
+    face, away = house.wall_line(house.owner(s, t, 1), s), OUT[s]
+    deep, z = spec.get("deep", 3.0), house.base - 0.02
+    spot = lambda t, d: ((sign * t, face + away[1] * d) if s in "sn" else  # noqa: E731
+                         (face + away[0] * d, sign * t))  # fmt: skip
+    m, mats, low, along = house.m, house.mats, house.low, house.u if s in "sn" else house.v
+    c = house.xy(*spot(t, deep / 2))
+    corners = [spot(t - half, 0), spot(t - half, deep), spot(t + half, deep), spot(t + half, 0)]
+    foot = min(house.ground(*house.xy(*q)) for q in corners) - 0.2
+    if spec.get("solid") or spec.get("lattice"):
+        under = mats["base"] if spec.get("solid") else DARK
+        m.box(c, along, (half - 0.02, deep / 2 - 0.02), foot, low + z - 0.12, under)
+    m.box(c, along, (half, deep / 2), low + z - 0.12, low + z, mats["floor"], bottom=True)
+    way = -half + 2 * half * spec.get("steps", 0.5) if spec.get("steps", 0.5) is not False else None
+    if way is not None:
+        way = min(max(way, 0.65 - half), half - 0.65)
+        steps(house, spot(t + way, deep), s, 0.6, 0.0, spec.get("flight"))
+    rail, high = mats.get("rail", mats["trim"]), spec.get("rail", True)
+    beside = house.v if s in "sn" else house.u
+    for k, (p, q) in enumerate(itertools.pairwise(corners)):  # left, front and right, from outside
+        long = math.dist(p, q)
+        u = ((q[0] - p[0]) / long, (q[1] - p[1]) / long)
+        at = lambda d, p=p, u=u: (p[0] + u[0] * d - u[1] * 0.08,  # noqa: E731
+                                  p[1] + u[1] * d + u[0] * 0.08)  # fmt: skip
+        gate = [half + way - 0.65, half + way + 0.65] if k == 1 and way is not None else []
+        ends = [0.08, *gate, long - 0.08]
+        for a, b in zip(ends[::2], ends[1::2], strict=True):
+            if b - a < 0.1:
+                continue
+            n = max(1, round((b - a) / 2.0))
+            cuts = [a + (b - a) * j / n for j in range(n + 1)]
+            for d in cuts:
+                g, top = house.xy(*at(d)), low + z + (0.98 if high else -0.01)
+                m.box(g, along, (0.05, 0.05), house.ground(*g) - 0.2, top, rail)
+            for c, d in itertools.pairwise(cuts) if high else ():
+                rails(house, at, along if k == 1 else beside, c, d, z, rail, high == "crossed")
+        if spec.get("lattice") and not spec.get("solid"):
+            lattice(house, p, q, own_colour(house, spec["lattice"]))
 
 
 def arcade(house, at, length, cuts, z, head, spec):
@@ -435,7 +503,8 @@ def hand_rail(house, mid, out, aside, run, drop, n, string=None):
     first to the last of `run`: a post at each end, two slanting bars and the bars between
     them. `string`: what the slanting board is made of that carries steps of wood; the posts then
     stand on the ground."""
-    m, away, mat = house.m, OUT[out], house.mats.get("rail", house.mats["trim"])
+    m, away, usual = house.m, OUT[out], house.mats.get("rail", house.mats["trim"])
+    mat = house.mats.get("step_rail", usual)
     along = house.u if out in "sn" else house.v
     spot = lambda d: house.xy(mid[0] + away[0] * d + away[1] * aside,  # noqa: E731
                               mid[1] + away[1] * d + away[0] * aside)  # fmt: skip

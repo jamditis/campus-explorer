@@ -321,7 +321,7 @@ class House:
     def build(self, detail=2):
         main, self.fine = self.main, detail
         self.m.houses.append(self)
-        wings = self.look.get("wings")  # low parts at the street are rooms, no porches
+        wings = self.look.get("wings") or self.bare()  # low parts at the street are rooms
         porches = [p for p in self.parts if p is not main and not wings and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest
@@ -420,6 +420,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
@@ -518,9 +521,14 @@ class House:
         return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
-        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        """A step under each front door without a porch, stoop or deck; none before a garage."""
+        lo, hi = self.extent[self.head]
+        decks = [(lo + (hi - lo) * q.get("at", 0.5), q.get("wide", 3.5) / 2)
+                 for q in self.look.get("decks", [])
+                 if q.get("side", "front") == "front"]  # fmt: skip
         for t, half in groups if self.base > 0.3 else []:
-            lo, hi = self.extent[self.head]
+            if any(abs(t - c) < wide for c, wide in decks):
+                continue
             fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
     def before(self, p):
@@ -697,6 +705,12 @@ class House:
             return self.street(*self.xy((ax + bx) / 2, (ay + by) / 2))
 
         return min(SIDES, key=off)
+
+    def bare(self):
+        """A building as low as a garage whose look says that it has no porch: the ground is cut
+        out under all its parts (build.footprint), so all of them are drawn."""
+        told = self.look.get("porches") or [{"kind": "open"}]
+        return max(p.low for p in self.parts) < 3.6 and all(q["kind"] == "none" for q in told)
 
     def is_porch(self, p, main):
         """A low, narrow roof on the street side: a porch, open between its posts."""
@@ -923,7 +937,10 @@ class House:
         for q in p.knees(a, b):
             line.append((*q, p.z(*q)))
         line.sort(key=lambda q: -math.dist(q[:2], a))
-        gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
+        # just under the roof where that goes on past the wall: in one plane, the wall shows through
+        drop = 0.03 if p.over[s] > EDGE else 0.0
+        gable = [(*a, eaves), (*b, eaves)]
+        gable += [(x, y, h - drop) for x, y, h in line if h > eaves + 0.02 + drop]
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
                 self.look, name, max(1, self.floors(p)))  # fmt: skip
