@@ -66,7 +66,7 @@ def grand(m, p, b, known, near, road, detail):
         "iron": ("metal", "trim_26282a", "#26282a"),
         "stone": looks.material("limestone", known["trim"]),
         "pale": looks.material(*known["base"]),
-        "hedge": ("grass", "fence_hedge_3f5230", "#3f5230"),
+        "hedge": ("grass", "SW_foliage_hedge_3f5230", "#3f5230"),
     }
     names = ("left", "front", "right")
     walls = {k: Face(m, ring[n], ring[n + 1], mats) for n, k in enumerate(names)}
