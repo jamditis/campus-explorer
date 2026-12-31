@@ -584,7 +584,8 @@
       "concrete",
       "#d6d2c6"
      ]
-    }
+    },
+    "balcony": "#ebe9e2"
    }
   ],
   "unverified": [
@@ -592,7 +593,8 @@
    "panes",
    "windows",
    "chimneys",
-   "fences"
+   "fences",
+   "plants"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -609,6 +611,15 @@
     "from": 1.03,
     "to": 1.28,
     "color": "#2f4028"
+   }
+  ],
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.05,
+    "to": 0.6,
+    "n": 4,
+    "out": 0.7
    }
   ]
  },
@@ -845,7 +856,8 @@
    "window",
    "panes",
    "windows",
-   "porches"
+   "porches",
+   "plants"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -876,6 +888,16 @@
     "shape": "square",
     "roof": "flat",
     "windows": "sash"
+   }
+  ],
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.08,
+    "to": 0.62,
+    "n": 5,
+    "out": 0.8,
+    "high": 0.7
    }
   ]
  },
@@ -1423,5 +1445,55 @@
    ]
   ],
   "chimneys": []
+ },
+ "s-698_-491": {
+  "unverified": true,
+  "wall": [
+   "siding",
+   "#e6dcb4"
+  ],
+  "trim": "#f2efe4",
+  "garage": "#efece4",
+  "roof": "#6d655b",
+  "base_high": -0.2,
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.27,
+      "garage",
+      {
+       "w": 2.4
+      }
+     ],
+     [
+      0.73,
+      "garage",
+      {
+       "w": 2.4
+      }
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.5,
+      "small"
+     ]
+    ]
+   },
+   "right": {
+    "1": []
+   },
+   "back": {
+    "1": []
+   }
+  },
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ]
  }
 }
