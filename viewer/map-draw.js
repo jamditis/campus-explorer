@@ -163,8 +163,9 @@ export function createDrawnMap(data) {
   function signs(ctx, { S, C, view, px, places, near, far, streets, at, street }) {
     const { w: W, h: H, ox, oy } = view, edge = 11 * px, held = room([[ox - 10 * px, oy - 10 * px, ox + 10 * px, oy + 10 * px]]);
     if (!S.round) held.take([W - 30 * px, 0, W, 30 * px]); // the close button
+    const foot = S.turns && street ? footLine(ctx, short(street), W, H, oy, px) : null;
     if (S.turns) { // north, on the rim
-      if (street) held.take([W * 0.2, H - 29 * px, W * 0.8, H - 13 * px]);
+      if (foot) held.take([W / 2 - foot.half, foot.y - 8 * px, W / 2 + foot.half, foot.y + 8 * px]);
       const c = W / 2, d = c - 9 * px, u = c + Math.sin(view.turn) * d, v = c - Math.cos(view.turn) * d;
       held.take([u - 8 * px, v - 8 * px, u + 8 * px, v + 8 * px]); ctx.beginPath(); ctx.arc(u, v, 7.5 * px, 0, 7); ctx.fillStyle = C.halo; ctx.fill(); text(ctx, 'N', u, v + 0.5 * px, 10, C, px, 800);
     }
@@ -195,7 +196,16 @@ export function createDrawnMap(data) {
       const along = () => { let s = far ? 2 : 3; for (const [name, spot] of lanes(streets.filter(r => r.level < (far ? 2 : 4)), view, px)) { if (!s) break; if (turned(ctx, name, spot, C, px, held)) s--; } };
       if (near) { n = 3; for (const o of named) { if (!n) break; if (words(ctx, shortName(o.p), o.uv, C, px, held, W, H)) n--; } along(); } else { along(); for (const o of named) { if (!n) break; if (words(ctx, shortName(o.p), o.uv, C, px, held, W, H)) n--; } }
     }
-    if (S.turns && street) text(ctx, street, W / 2, H - 21 * px, 10.5, C, px, 700);
+    if (foot) text(ctx, foot.name, W / 2, foot.y, 10.5, C, px, 700);
+  }
+  const short = name => name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
+  /** Where the visitor's street is named on the round map: as low as the circle is wide enough for it, or null when that is up at the arrow. */
+  function footLine(ctx, name, W, H, oy, px) {
+    setFont(ctx, 10.5, px, 700);
+    const half = ctx.measureText(name).width / 2 + 4 * px, r = Math.min(W, H) / 2;
+    if (half >= r) return null;
+    const y = Math.min(H - 21 * px, H / 2 + Math.sqrt(r * r - half * half) - 7 * px);
+    return y < oy + 18 * px ? null : { name, half, y };
   }
 
   const setFont = (ctx, size, px, weight) => { ctx.font = `${weight} ${size * px}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; };
@@ -236,7 +246,7 @@ export function createDrawnMap(data) {
   }
   /** A street's name along it, where its run is long enough. */
   function turned(ctx, name, { a, b, angle, length }, C, px, held) {
-    const said = name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
+    const said = short(name);
     setFont(ctx, 10, px, 600);
     const wide = ctx.measureText(said).width; if (length < wide * 0.7) return false;
     const n = Math.ceil(wide / (12 * px)), c = Math.cos(angle), s = Math.sin(angle), reach = Math.max(0, 0.5 - wide / length / 2);
