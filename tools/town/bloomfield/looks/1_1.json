@@ -4619,9 +4619,18 @@
   ],
   "unverified": [
    "windows.back",
-   "windows.left"
+   "windows.left",
+   "plants"
   ],
-  "roof": "#55616d"
+  "roof": "#55616d",
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.18,
+    "out": 4.5,
+    "high": 13.0
+   }
+  ]
  },
  "s291_281": {
   "front": "w",

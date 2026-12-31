@@ -58,7 +58,7 @@ def shade(c, k):
 
 class Shape:
     def __init__(self):
-        self.tri, self.col, self.at = {}, {}, [np.eye(4)]
+        self.tri, self.col, self.at, self.said = {}, {}, [np.eye(4)], []
 
     # ---- where the next form goes ----
     @contextmanager
@@ -211,6 +211,15 @@ class Shape:
         for i in range(n):
             j = (i + 1) % n
             self.poly([rear[i], rear[j], front[j], front[i]], mat, back or colour)
+
+    def words(self, slot, z, wide, high, x=0.0):
+        """Room for words on a face that looks along x, its middle at the height `z`: the viewer
+        writes there from the sheet (words.py) what the place says for `slot`."""
+        m, slot = self.at[-1], {"slot": slot}
+        for k, v in (("at", (x, 0, z, 1)), ("along", (0, wide, 0, 0)), ("up", (0, 0, high, 0))):
+            p = m @ v
+            slot[k] = [round(float(q), 4) for q in (p[0], p[2], -p[1])]
+        self.said.append(slot)
 
     # ---- the end ----
     def count(self):

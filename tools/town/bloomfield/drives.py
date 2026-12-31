@@ -1,0 +1,115 @@
+"""Drives as the state's aerial of 2020 shows them, round the green and between the flats and the
+brick house on Park Avenue. The survey takes the dark ground of a scan for a drive, so a tree's
+shadow cut notches into some and hid others. Edges are read off the aerial, within half a metre;
+UNVERIFIED where a tree or a shadow lies over them (OVERCAST), and how high the divider is."""
+
+import math
+
+import looks
+from shapely.geometry import LineString, Polygon, box
+from shapely.ops import unary_union
+
+# what the survey has there goes: [(x0, y0, x1, y1)]
+CLEAR = [
+    (88.5, 97, 131, 107),
+    (84, 58, 119, 66),
+    (124, 33.5, 137.5, 42),
+    (72.8, -82, 108, -75.5),
+    (-142.5, 247, -127.5, 266),
+    (-655.5, -252.5, -644, -239),  # a pool
+]
+DRIVES = {
+    # east of the green, from the north
+    "north house": [(110.6, 174.9), (115.9, 174.9), (117.2, 210.0), (111.9, 210.0)],
+    "two garages": [(86, 105.6), (99.8, 104.6), (118.1, 104.3), (125.3, 107.8), (129.8, 107.8),
+                    (130.1, 98.9), (118.1, 97.2), (117, 94.7), (112, 94.7), (86, 94.7)],
+    "corner house": [(84, 64.7), (96.7, 64.4), (100, 65.2), (114.2, 64.7), (123.4, 61.3),
+                     (129.8, 60.6), (129.8, 58.3), (116.3, 59.3), (107.8, 60.6), (96.4, 60.2),
+                     (84, 59.9)],
+    "brown garage": [(134.5, 43.2), (139.1, 43.2), (139.4, 31), (136.2, 31)],
+    "church": [(73.5, -50.6), (84.8, -51.3), (105.2, -52.9), (111.5, -51.1), (111.5, -55.1),
+               (104.3, -55.4), (84.8, -53.8), (73.5, -53.6)],
+    "south of the church": [(72.5, -80.3), (81.2, -79.4), (107.5, -80.6), (107.5, -83.3),
+                            (84.8, -83.3), (72.5, -83.3)],
+    # Park Avenue: the left lane to the garages of the flats, the right one to the brick house
+    "flats": [(-149.4, 254.9), (-147.6, 263.4), (-144.5, 276.9), (-139.5, 300), (-139.3, 316),
+              (-131.5, 316), (-133.2, 308.5), (-137, 282), (-140, 265.6), (-142.1, 253.6)],
+    "beside the flats": [(-141.7, 261.3), (-135.8, 260.1), (-136.4, 254.8), (-142.2, 256)],
+}  # fmt: skip
+# paving of the survey behind the walk that the aerial does not have, and a front walk it does
+NO_PAVING = [[(-144.5, 257), (-136, 255.8), (-136, 252.95), (-144.5, 254.55)]]
+WALKS = [[(-135.2, 264.6), (-133.4, 264.3), (-134.9, 252.3), (-136.4, 252.6)]]
+PATHS = [  # Park Avenue: at the west corner of each of the three flats, a thin walk to its side
+    ((-209.7, 277.0), (-211.7, 267.4), 1.1),
+    ((-187.1, 272.2), (-188.5, 263.2), 1.1),
+    ((-163.9, 267.4), (-165.8, 257.6), 1.1),
+    ((-180.7, 261.5), (-181.0, 257.5), 2.5),  # and two ways over the strip at the curb
+    ((-157.6, 257.4), (-158.0, 253.0), 2.6),
+]
+# the ground round the pumps of the filling stations, as the aerial has it: no lawn there
+FORECOURTS = [
+    [(-169, -151.5), (-151.5, -141.5), (-136, -170), (-161.5, -184)],  # Bloomfield Avenue 630
+    [(482.5, 165), (479.5, 131), (490, 127), (499, 122), (511, 113), (515, 117), (497, 138.5),
+     (503, 145), (492, 157)],  # Beach Street: paved from the walk to the shop and the bank
+    [(-261.5, 121), (-238, 122), (-232, 108), (-233, 99), (-247, 94)],  # Bloomfield Avenue 717
+]
+# the paving between a drive and the roadway
+APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
+OVERCAST = ("corner house", "south of the church", "flats")
+DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
+BROAD, HIGH = 0.35, 0.15
+STONE = looks.material("concrete", "#c4beb1")
+
+
+def redraw(d):
+    gone = unary_union([Polygon(r) for r in NO_PAVING]).intersection(d["pave"])
+    d["pave"], d["lawn"] = d["pave"].difference(gone), d["lawn"] | gone
+    old = unary_union([Polygon([(a, b), (c, b), (c, e), (a, e)]) for a, b, c, e in CLEAR])
+    new = unary_union([Polygon(r).buffer(0) for r in DRIVES.values()])
+    new = new.difference(unary_union([d["road"], d["white"], d["yellow"], d["pave"], d["lot"]]))
+    scraps = d["yard"].intersection(old).difference(new)
+    d["yard"] = d["yard"].difference(old) | new
+    d["lawn"] = (d["lawn"] | scraps).difference(new)
+    apron = unary_union(
+        [
+            *(Polygon(r) for r in APRONS + WALKS),
+            *(LineString([a, b]).buffer(w / 2, cap_style="flat") for a, b, w in PATHS),
+        ]
+    ).intersection(d["lawn"])
+    d["pave"], d["lawn"] = d["pave"] | apron, d["lawn"].difference(apron)
+    return d
+
+
+def drawn():
+    """What is no strip: the drives above, and the courts of the college's halls and the plaza at
+    the green, pale paving with curved edges that the survey has as asphalt (open)."""
+    courts = [box(75, -300, 170, -135), box(-50, -50, 12, 15)]
+    return unary_union([*(Polygon(r).buffer(0) for r in DRIVES.values()), *courts])
+
+
+def forecourts():
+    return unary_union([Polygon(q) for q in FORECOURTS])
+
+
+def build(m, p):
+    """The low divider of pale stone along the middle of the drive on Park Avenue."""
+    line = LineString(DIVIDER)
+    if not p.window.intersects(line):
+        return
+    n = round(line.length / 4)
+    rows = []
+    for k in range(n + 1):
+        q = line.interpolate(k / n, True)
+        a, b = line.interpolate(max(k / n - 0.01, 0), True), line.interpolate(k / n + 0.01, True)
+        s = BROAD / 2 / math.dist(a.coords[0], b.coords[0])
+        side = (b.y - a.y) * s, (a.x - b.x) * s
+        rows.append([(q.x + side[0] * e, q.y + side[1] * e) for e in (-1, 1)])
+    low, top = (lambda q: (*q, p.top(*q) - 0.1)), (lambda q: (*q, p.top(*q) + HIGH))
+    with m.inferred():  # its height is a guess
+        for (a, b), (c, d) in zip(rows, rows[1:], strict=False):  # left and right, here and next
+            m.poly([top(a), top(b), top(d), top(c)], STONE)
+            m.poly([low(b), low(d), top(d), top(b)], STONE)
+            m.poly([low(c), low(a), top(a), top(c)], STONE)
+        (a, b), (c, d) = rows[0], rows[-1]
+        m.poly([low(a), low(b), top(b), top(a)], STONE)
+        m.poly([low(d), low(c), top(c), top(d)], STONE)

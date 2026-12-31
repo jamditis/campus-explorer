@@ -8,6 +8,7 @@ import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer';
 import { createHash } from 'node:crypto';
 import { mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
+import { settle } from './settle.mjs';
 
 const [raw, out, about] = process.argv.slice(2);
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
@@ -15,11 +16,12 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 
 /** Writes `to` (all its meshes on one grid of a few millimetres, so that two that meet leave no gap), and gives its size and hash, and the middle of its ground. */
 async function pack(from, to) {
-  const doc = await io.read(from), { min, max } = getBounds(doc.getRoot().listScenes()[0]);
+  const doc = await io.read(from), { min, max } = getBounds(doc.getRoot().listScenes()[0]); let apart = 0, most = 0;
+  for (let k = 0, moved = 1; moved && k < 3; k++) { const did = settle(doc); apart += moved = did.moved; most = Math.max(most, did.most); } // a face that came forward can meet the next one
   await doc.transform(dedup(), weld(), prune(), meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 16, quantizationVolume: 'scene', quantizeNormal: 8 }));
   await io.write(to, doc);
   const bytes = readFileSync(to);
-  console.log(`${to}: ${bytes.length} bytes, ${doc.getRoot().listMeshes().length} meshes`);
+  console.log(`${to}: ${bytes.length} bytes, ${doc.getRoot().listMeshes().length} meshes, ${apart} faces out of another's plane, by ${Math.round(most * 1000)} mm at the most`);
   return { file: { file: basename(to), bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') }, at: [0, 2].map(k => Math.round((min[k] + max[k]) / 2)) };
 }
 

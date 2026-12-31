@@ -3,6 +3,7 @@ and bins, as triangles. The names of the leaves' materials tell the viewer to dr
 (viewer/cat.js shrubPart)."""
 
 import math
+import zlib
 
 from furniture import GLOBE
 from shapely import affinity
@@ -18,7 +19,12 @@ RED = ("wood", "trim_8e2a2c", "#8e2a2c")
 GREEN = ("metal", "trim_1f4a3a", "#1f4a3a")
 GREY = ("metal", "trim_8d9290", "#8d9290")
 SCARLET, BLOOM = ("", "trim_b3262b", "#b3262b"), ("", "trim_f1eee6", "#f1eee6")
-SIDES, ROWS = 10, 5
+SIDES, ROWS = 12, 6
+# the forms that a bush grows to: how far its masses stand out, how many they are, how much wider it
+# is one way than the other, where it is widest (0 the ground, 1 the top), how pointed its top is
+FORMS = [(0.07, 5, 1.0, 0.42, 1.0), (0.16, 7, 1.22, 0.36, 1.0), (0.2, 9, 1.08, 0.5, 0.9),
+         (0.12, 4, 1.35, 0.3, 1.1), (0.14, 6, 0.95, 0.3, 1.5),
+         (0.22, 11, 1.15, 0.55, 0.8)]  # fmt: skip
 FORM = {"NorwaySpruce": 1.6}  # the viewer draws this kind so much narrower than its list says
 
 
@@ -38,25 +44,56 @@ def conifer(p, at, high, r, kind="BlueSpruce"):
     p.d["trees"].append([*at, high, r * FORM.get(kind, 1), kinds.index(kind)])
 
 
-def bush(m, at, z, r, high, mat=BODY):
-    """A round bush on the ground `z` at `at`, `r` its radius, a little flat at its foot."""
-    pts, faces, normals = [], [], []
+def bush(m, at, z, r, high, mat=BODY, form=None):
+    """A bush on the ground `z` at `at`, about `r` its radius. Its place chooses one of FORMS, its
+    turn and its masses, so that no two beside each other are one shape again; `form`: which."""
+    seed = zlib.crc32(f"{at[0]:.1f} {at[1]:.1f}".encode())
+    out, count, long, mid, tip = FORMS[seed % len(FORMS) if form is None else form]
+    turn, k = seed % 628 / 100, 0.9 + (seed >> 9) % 100 / 450
+    c, s = math.cos(turn), math.sin(turn)
+    bumps = [(1 - 1.5 * (i + 0.5) / count, i * 2.39996 + turn) for i in range(count)]
+    bumps = [(math.sqrt(1 - q * q) * math.cos(a), math.sqrt(1 - q * q) * math.sin(a), q)
+             for q, a in bumps]  # fmt: skip
+    pts = []
     for j in range(ROWS + 1):
         a = -0.5 + (math.pi / 2 + 0.5) * j / ROWS
-        for i in range(SIDES):
+        for i in range(1 if j == ROWS else SIDES):
             t = 2 * math.pi * (i + 0.5 * (j % 2)) / SIDES
             n = (math.cos(a) * math.cos(t), math.cos(a) * math.sin(t), math.sin(a))
-            pts.append((at[0] + r * n[0], at[1] + r * n[1], z + high * (0.42 + 0.58 * n[2])))
-            normals.append(n)
+            near = max(sum(p * q for p, q in zip(n, b, strict=True)) for b in bumps)
+            far = 1 - out / 2 + out * max(0.0, near * 3.2 - 2.2)
+            u, v = n[0] * far * long**0.5, n[1] * far / long**0.5
+            up = abs(n[2]) ** tip * (1 if n[2] > 0 else -1) * far
+            up = mid + ((1 - mid) if up > 0 else mid * 1.1) * up
+            x, y = u * c - v * s, u * s + v * c
+            pts.append((at[0] + r * k * x, at[1] + r * k * y, z + high * k * up))
+    faces, top = [], ROWS * SIDES
     for j in range(ROWS):
         for i in range(SIDES):
             a, b = j * SIDES + i, j * SIDES + (i + 1) % SIDES
-            c, d = a + SIDES, b + SIDES
-            if j % 2:
-                faces += [(a, b, d), (a, d, c)]
+            p, q = a + SIDES, b + SIDES
+            if j == ROWS - 1:
+                faces.append((a, b, top))
+            elif j % 2:
+                faces += [(a, b, q), (a, q, p)]
             else:
-                faces += [(a, b, c), (b, d, c)]
-    m.tris(pts, faces, leafy(mat) if r > 0.12 else mat, normals)
+                faces += [(a, b, p), (b, q, p)]
+    m.tris(pts, faces, leafy(mat) if r > 0.12 else mat, smooth(pts, faces))
+
+
+def smooth(pts, faces):
+    """The normal at each point of a closed skin: the mean of the faces that meet there."""
+    out = [[0.0, 0.0, 0.0] for _ in pts]
+    for f in faces:
+        a, b, c = (pts[i] for i in f)
+        u, v = (
+            [q - p for p, q in zip(a, b, strict=True)],
+            [q - p for p, q in zip(a, c, strict=True)],
+        )
+        n = (u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0])
+        for i in f:
+            out[i] = [p + q for p, q in zip(out[i], n, strict=True)]
+    return [tuple(v / (math.hypot(*n) or 1.0) for v in n) for n in out]
 
 
 def cypress(m, at, z, r, high, mat, sides=16, tiers=20):

@@ -3432,7 +3432,24 @@
    }
   ],
   "unverified": [
-   "windows.left"
+   "windows.left",
+   "plants"
+  ],
+  "plants": [
+   {
+    "kind": "cone",
+    "at": 0.1,
+    "to": 0.58,
+    "n": 4,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "cone",
+    "at": 0.94,
+    "out": 0.9,
+    "high": 0.9
+   }
   ]
  },
  "1289132289": {

@@ -1,24 +1,26 @@
 // The street kit (tools/kit): lamps, benches, bins, signs, parked cars, poles, hedges and flowers of a place that lists them. One file of small models
 // (viewer/kit.json, models/kit/) serves every place; a square says only which prop stands where (`propList`, tools/town/props.py). Each kind is drawn
 // many times in one call, at one of three levels by its distance (props-math.js), wherever the camera looks, so a turn of the head writes nothing.
+// The names on the street signs and the plates of the cars are one more draw: squares that each show a piece of one sheet (tools/kit/words.py).
 // Walkers meet boxes that nobody sees, and look.js finds the lamps by small bodies of their glass, as in the tiles.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { LEVELS, lampPoints, levelAt, rowProps, solidBoxes } from './props-math.js';
+import { LEVELS, lampPoints, levelAt, rowProps, solidBoxes, wordReach, wordsOf } from './props-math.js';
 import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 
 const STEP = 3; // metres the eye goes before the levels are picked again
 const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glass as look.js knows it (lamp-math.js)
+const INK = { plate: [0.012, 0.018, 0.06], name: [0.9, 0.9, 0.88] }; // linear
 const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', visible: false }), { userData: { cat: 'metal' } });
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
   const group = new THREE.Group(), pools = new Map(); group.name = 'street_props'; // `kind_level` -> its meshes, one for each material
   const held = new Map(); // a square's root -> its props
-  let eye = null, all = [];
+  let eye = null, all = [], words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
   function load() {
@@ -37,8 +39,32 @@ export function createProps(app) {
         if (!pools.has(name)) pools.set(name, []);
         pools.get(name).push(poolOf(o, name));
       });
-      kinds = meta.kinds;
+      kinds = meta.kinds; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
     })().catch(e => { asked = null; console.warn('street props:', e); });
+  }
+  /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
+  async function writing() {
+    // fetchBytes gives up on a download that stalls: the town waits for the kit, and the kit for this
+    const sheet = JSON.parse(new TextDecoder().decode(await fetchBytes('./viewer/words.json'))), got = await fetchBytes(`./models/kit/${sheet.file}?v=${sheet.sha256.slice(0, 12)}`);
+    const picture = await createImageBitmap(new Blob([got], { type: 'image/webp' })), half = app.world.profile === 'lite' ? 0.5 : 1, canvas = Object.assign(document.createElement('canvas'), { width: picture.width * half, height: picture.height * half });
+    canvas.getContext('2d').drawImage(picture, 0, 0, canvas.width, canvas.height); picture.close();
+    const map = new THREE.CanvasTexture(canvas); map.anisotropy = 8;
+    const material = new THREE.MeshStandardMaterial({ name: 'prop_words', alphaMap: map, transparent: true, depthWrite: false, roughness: 0.6, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -8 });
+    material.onBeforeCompile = s => { s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 cell;').replace('#include <uv_vertex>', '#include <uv_vertex>\nvAlphaMapUv = cell.xy + uv * cell.zw;'); };
+    material.customProgramCacheKey = () => 'prop_words';
+    const mesh = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), material, 0);
+    Object.assign(mesh, { name: 'prop_words', visible: false, frustumCulled: false, count: 0, receiveShadow: true }); mesh.userData.treeLod = mesh.userData.tinted = true; group.add(mesh);
+    return { sheet, mesh };
+  }
+  /** Writes on the signs and plates near the eye. */
+  function write(cp, bands) {
+    if (!words) return;
+    const { sheet, mesh } = words, reach = wordReach(bands), list = [];
+    for (const p of all) if (kinds[p.kind].words && Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z) < (p.says ? reach.name : reach.plate)) list.push(...wordsOf(p, kinds, sheet));
+    room(mesh, list.length); mesh.count = list.length; mesh.visible = list.length > 0; if (!list.length) return;
+    let cell = mesh.geometry.getAttribute('cell'); if (cell?.count !== mesh.instanceMatrix.count) mesh.geometry.setAttribute('cell', cell = new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 4), 4).setUsage(THREE.DynamicDrawUsage));
+    list.forEach((q, i) => { mesh.instanceMatrix.array.set(q.m, i * 16); mesh.instanceColor.array.set(INK[q.slot] ?? INK.name, i * 3); cell.array.set(q.cell, i * 4); });
+    for (const a of [mesh.instanceMatrix, mesh.instanceColor, cell]) a.needsUpdate = true;
   }
   function poolOf(o, name) {
     const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
@@ -93,6 +119,7 @@ export function createProps(app) {
         upload(app.renderer, o.instanceColor ? [o.instanceMatrix, o.instanceColor] : [o.instanceMatrix], list.length);
       }
     }
+    write(cp, bands);
   }
   /** Compiled before the first picture of the place. */
   const ready = () => kinds ? compileReady(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget }) : null;

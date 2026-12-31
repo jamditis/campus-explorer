@@ -470,7 +470,22 @@
   "unverified": [
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "plants"
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.2,
+    "out": 1.0,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.8,
+    "out": 1.0,
+    "high": 0.8
+   }
   ]
  },
  "s-0_517": {
@@ -936,7 +951,8 @@
   ],
   "unverified": [
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "chimneys": [
    [
@@ -944,6 +960,15 @@
     -0.25,
     11.3
    ]
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.05,
+    "to": 0.4,
+    "n": 3,
+    "out": 0.9
+   }
   ]
  },
  "s11_551": {

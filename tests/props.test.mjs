@@ -4,7 +4,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
-import { LEVELS, ROW, lampPoints, levelAt, matrixOf, rowProps, solidBoxes } from '../viewer/props-math.js';
+import { LEVELS, ROW, lampPoints, levelAt, matrixOf, rowProps, solidBoxes, wordsOf } from '../viewer/props-math.js';
+import { shrubPart, ownGreen } from '../viewer/cat.js';
 
 register('./three-hook.mjs', import.meta.url);
 const read = p => readFileSync(new URL(`../${p}`, import.meta.url)), kit = JSON.parse(read('viewer/kit.json'));
@@ -51,7 +52,13 @@ test('the walls of a prop stand round it, and its lamp is over it', () => {
 
 test('the kit keeps each kind of glass and leaf that the viewer tells apart by name', () => {
   const names = glb(read(`models/kit/${kit.file}`)).materials.map(m => m.name);
-  for (const n of ['kit_paint', 'kit_gloss', 'kit_glass', 'lamp_lens', 'lamp_globe', 'ShrubCore_kit', 'SW_foliage_hedge_kit']) assert.ok(names.includes(n), n);
+  for (const n of ['kit_paint', 'kit_gloss', 'kit_glass', 'lamp_lens', 'lamp_globe']) assert.ok(names.includes(n), n);
+});
+
+test('every bush and hedge of the kit wears the leaves of the viewer in its own colour', () => {
+  const g = glb(read(`models/kit/${kit.file}`)), of = kind => g.meshes[g.nodes.find(n => n.name.startsWith(`${kind}_0`)).mesh].primitives.map(p => g.materials[p.material].name).filter(shrubPart);
+  for (const kind of Object.keys(kit.kinds).filter(k => /^(shrub|hydrangea|hedge|arborvitae)/.test(k))) { const coats = of(kind); assert.equal(coats.length, 1, kind); assert.ok(ownGreen(coats[0]), `${kind}: ${coats[0]}`); }
+  assert.notEqual(ownGreen(of('shrub_red')[0]), ownGreen(of('shrub_gold')[0]), 'a red bush and a golden one');
 });
 
 test('the kit is the file that viewer/kit.json names, with three levels of every prop that a square of Bloomfield asks for', () => {
@@ -68,14 +75,30 @@ test('the kit is the file that viewer/kit.json names, with three levels of every
 });
 
 test('the kit leaves no lamp of its own behind: the lamps of the campus are as many after a visit as before', async t => {
-  const { createProps } = await import('../viewer/props.js'), lamps = new Set(['campus']), seen = [], old = { fetch: globalThis.fetch, warn: console.warn }, file = b => ({ ok: true, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) });
-  t.after(() => { globalThis.fetch = old.fetch; console.warn = old.warn; });
+  const { createProps } = await import('../viewer/props.js'), lamps = new Set(['campus']), seen = [], old = { fetch: globalThis.fetch, warn: console.warn }, file = b => ({ ok: true, blob: async () => b, json: async () => JSON.parse(b), arrayBuffer: async () => b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) });
+  t.after(() => { globalThis.fetch = old.fetch; console.warn = old.warn; delete globalThis.createImageBitmap; delete globalThis.document; });
+  globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} }); globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) };
   globalThis.fetch = async url => file(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); console.warn = (...a) => seen.push(a.join(' '));
-  const app = { on() {}, invalidate() {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorate: r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
+  const app = { on() {}, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorate: r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
   await createProps(app).load();
   assert.deepEqual(seen, [], 'the kit came'); assert.equal(lamps.size, 1);
 });
 
 test('a walker\'s view of Bloomfield aims at the town, its heights counted from the ground', () => {
   for (const p of JSON.parse(read('tools/viewer-test/poses/bloomfield.json'))) if (p.mode === 'walk' && p.ground) assert.ok(p.camera[1] < 30 && p.target[1] < 30, `${p.name} looks at ${p.target[1]} m over the ground`);
+});
+
+test('the words stand upright on both faces of a sign, the right way round for who reads them, each from its place on the sheet', () => {
+  const words = JSON.parse(read('viewer/words.json')), file = read(`models/kit/${words.file}`);
+  assert.equal(file.length, words.bytes); assert.equal(createHash('sha256').update(file).digest('hex'), words.sha256);
+  const [sign] = rowProps({ kinds: ['sign_street_name'], rows: [0, 10, 0, 20, 0, 1, -1, 0, 0], says: { 0: { own: 'Park Street', cross: 'State Street' } } }, kit.kinds);
+  const all = wordsOf(sign, kit.kinds, words); assert.equal(all.length, 4);
+  for (const q of all) {
+    const along = q.m.slice(0, 3), up = q.m.slice(4, 7), face = q.m.slice(8, 11), out = [0, 1, 2].map(k => q.m[12 + k] - [10, 0, 20][k]);
+    assert.ok(up[1] > 0.1 && Math.abs(along[1]) < 1e-6, 'upright'); assert.ok(face[0] * out[0] + face[2] * out[2] > 0, 'it looks away from the post');
+    assert.ok(Math.abs(Math.hypot(...face) - 1) < 1e-9);
+    const name = q.slot === 'own' ? 'Park Street' : 'State Street', [x, y] = words.names[name]; assert.ok(Math.abs(q.cell[0] * words.size[0] - x) < 1e-6 && Math.abs((1 - q.cell[1] - q.cell[3]) * words.size[1] - y) < 1e-6);
+    assert.equal(Math.abs(along[2]) > 0.1, q.slot === 'cross', 'a name runs as its street does: the crossing one across the way of the reader');
+  }
+  assert.equal(wordsOf(rowProps({ kinds: ['car_sedan'], rows: [0, 5, 0, 5, 1, 1, -1, 0, 0] }, kit.kinds)[0], kit.kinds, words).length, 2, 'a plate before and one behind');
 });

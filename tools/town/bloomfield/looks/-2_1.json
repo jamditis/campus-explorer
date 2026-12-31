@@ -3673,9 +3673,7 @@
   "unverified": [
    "levels",
    "heads",
-   "windows.left",
-   "walls.left",
-   "walls.back"
+   "windows.left"
   ],
   "front": "e",
   "wall": [
@@ -3685,7 +3683,7 @@
   "walls": {
    "left": [
     "brick",
-    "#a18563"
+    "#8f5040"
    ],
    "right": [
     "brick",
@@ -3693,7 +3691,7 @@
    ],
    "back": [
     "brick",
-    "#a18563"
+    "#8f5040"
    ]
   },
   "trim": "#cdbd9e",
@@ -3908,7 +3906,9 @@
   "src": [
    "aerial 2020",
    "seen in the street, view of 2018",
-   "seen in the street, December 2026"
+   "seen in the street, December 2026",
+   "seen in the street, October 2026",
+   "seen from above in Google Earth, by eye, December 2026"
   ],
   "escapes": [
    {

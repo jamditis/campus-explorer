@@ -1,7 +1,8 @@
 // The page of preview.mjs: raw squares in the materials, the sky and the light of the viewer (look.js), without the campus,
-// the app and the trees. preview.mjs calls load(), then shoot() for each pose.
+// the app and the trees, with the props that a square lists. preview.mjs calls load(), then shoot() for each pose.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
 // pictures on their way: files, and those that a worker draws (viewer/aside.js). A picture that is not in yet is grey in the view.
 let coming = 0, last = 0;
@@ -34,7 +35,7 @@ const jpeg = c => c.toDataURL('image/jpeg', 0.88).split(',')[1];
 window.preview = {
   async load(urls) {
     look.setPaint([], ''); look.applyQuality('medium'); renderer.setSize(innerWidth, innerHeight, false); look.resize(); daylight();
-    const loader = new GLTFLoader(), roots = []; await props.load();
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), roots = []; await props.load();
     for (const url of urls) {
       const { scene: root } = await loader.parseAsync(await (await fetch(url)).arrayBuffer(), '/');
       props.dress(root); root.updateMatrixWorld(true); look.decorate(root); scene.add(root); roots.push(root);

@@ -2,9 +2,12 @@
 look for its height and use, chosen by its number so that it is the same in every build
 (UNVERIFIED). Pure."""
 
+import functools
 import json
 import zlib
 from pathlib import Path
+
+import plants
 
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
@@ -68,15 +71,17 @@ KEYS = set(
     """awnings bands bargeboard base base_high bay bays bodies brick casing chimney chimneys
 cornices court door door_band dormer dormers down eaves entrance entrances escapes fences flat floor
 floors form frame front front_part garage heads house house_beside kind levels material name panes
-parapet parapets parts pent_ring pents pier pilasters plant porches quoins rail recess returns roof
+parapet parapets parts pent_ring pents pier pilasters plant plants porches
+quoins rail recess returns roof
 roof_low roofing shops shut shutters side_front sill sills slope solar split storeys strip style
 timbers top towers trim wall wall_gables walls window windows wing wings year""".split()
 )
 
 
+@functools.cache
 def table(folder):
     """What is known of a place's buildings: looks.json and, for each square of the map, a file in
-    looks/. A building stands in one of them only."""
+    looks/. A building stands in one of them only. Read once: nobody writes into it."""
     out, where = {}, {}
     folder = Path(folder)
     for path in [folder / "looks.json", *sorted((folder / "looks").glob("*.json"))]:
@@ -89,8 +94,15 @@ def table(folder):
                     raise ValueError(
                         f"{path.name}, {key}: `unverified` names {q!r}, no key of a look"
                     )
+            plants.check(f"{path.name}, {key}", look.get("plants", ()))
             out[key], where[key] = look, path.name
     return out
+
+
+def ink(board):
+    """The colour of letters that can be read on a board of colour `board` (#rrggbb)."""
+    r, g, b = (int(board[k : k + 2], 16) for k in (1, 3, 5))
+    return "#26282b" if 0.3 * r + 0.59 * g + 0.11 * b > 135 else "#f2f0ea"
 
 
 def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
@@ -98,7 +110,8 @@ def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
     return {"wall": w, "base": material(*base) if base else w,
             "trim": ("concrete", "trim_" + trim[1:], trim),
             "frame": ("metal", "trim_" + frame[1:], frame),
-            "sign": ("metal", "trim_" + sign[1:], sign), "sill": paint("#b9b3a6"),
+            "sign": ("metal", "trim_" + sign[1:], sign), "ink": paint(ink(sign), "metal"),
+            "sill": paint("#b9b3a6"),
             "head": material("brick", "#7a4436"), "door": paint("#4a3b32", "metal"),
             "garage": paint("#e4e2dc", "metal"), "iron": paint("#26282a", "metal"),
             "glass": ("glass", "window", "#2b3640")}  # fmt: skip
@@ -126,6 +139,8 @@ def recolored(mats, colors):
         elif k in mats or k == "casing":
             cat, name, _ = mats.get(k, mats["trim"])
             out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
+    if "sign" in colors and "ink" in mats:
+        out["ink"] = paint(ink(colors["sign"]), "metal")
     return out
 
 

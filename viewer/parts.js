@@ -54,6 +54,7 @@ function layoutOf(o) {
   if (m.vertexColors) add('color');
   if (a.roof && m.userData.tp === 'rooftile') add('roof');
   if (a.room && m.userData.gi) add('room');
+  if (a._way) add('_way'); // the joints of a walk (walk-math.js)
   return { rows, size: at, key: rows.map(r => r[0] + r[1] + r[2].name + r[3]).join() };
 }
 

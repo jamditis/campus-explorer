@@ -39,13 +39,14 @@ class Center(unittest.TestCase):
     def test_a_part_of_the_town_builds_with_any_one_of_a_modules_buildings(self):
         folder = TOWN / "bloomfield"
         d, table = json.loads((folder / "plan.json").read_text()), looks.table(folder)
-        rows = {b["id"]: b for b in d["buildings"]}
+        rows, plan = {b["id"]: b for b in d["buildings"]}, build.Plan(d, own)
         for module in byhand.modules(folder):
             ids = sorted(byhand.ids(module))
             for key in ids if len(ids) > 1 else ():
                 if key in rows:
                     row = looks.shaped(copy.deepcopy(rows[key]), table.get(key))
-                    p = build.Plan(d | {"buildings": [row], "trees": list(d["trees"])}, own)
+                    p = copy.copy(plan)
+                    p.d = d | {"buildings": [row], "trees": list(d["trees"])}
                     with self.subTest(module.__name__, id=key):
                         module.build(mesh.Mesh(), p)
 
@@ -55,10 +56,13 @@ class Center(unittest.TestCase):
         years = json.loads((folder / "years.json").read_text())
         d["buildings"] = [looks.shaped(b, table.get(b["id"]), years.get(b["id"]))
                           for b in d["buildings"]]  # fmt: skip
+        plan = build.Plan(d, own)
         for module in byhand.modules(folder):
             if "UNVERIFIED" in (module.__doc__ or ""):
                 m = mesh.Mesh()
-                module.build(m, build.Plan(d | {"trees": list(d["trees"])}, own))
+                p = copy.copy(plan)
+                p.d = d | {"trees": list(d["trees"])}
+                module.build(m, p)
                 with self.subTest(module.__name__):
                     self.assertTrue(any(key[4] for key in m.parts))
 

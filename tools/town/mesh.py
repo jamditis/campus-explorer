@@ -40,6 +40,8 @@ class Mesh:
     def __init__(self, cell=200.0, place="town", mark="TOWN"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
         self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
+        self.ways = {}  # {part: a number for each of its points}: how a walk's joints run (joints)
+        self.gates = []  # (middle, the way out, width) of each garage door at the ground (sides.py)
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
         self.props = None  # props.Props of the place, for the plants of its beds
         self.place, self.mark = place, mark  # in the names of shared materials and of nodes
@@ -70,9 +72,11 @@ class Mesh:
             self.zones = old
 
     def _part(self, mat, x, y, sure=True):
+        return self.parts.setdefault(self._key(mat, x, y, sure), ([], [], []))
+
+    def _key(self, mat, x, y, sure=True):
         guess = bool(self.guess and self.guess(mat)) or not sure
-        key = (mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own, guess)
-        return self.parts.setdefault(key, ([], [], []))
+        return mat, math.floor(x / self.cell), math.floor(y / self.cell), self.own, guess
 
     def poly(self, pts, mat):
         """A flat face, anticlockwise from outside."""
@@ -96,14 +100,18 @@ class Mesh:
         for three in triangles(pts, n):
             idx.extend(k + i for i in three)
 
-    def tris(self, pts, faces, mat, normals=None, at=None):
+    def tris(self, pts, faces, mat, normals=None, at=None, way=None):
         """Triangles that share points, with a normal for each point (up when none is given);
-        `at`: a point in the cell they belong to, their own first one when not given."""
+        `at`: a point in the cell they belong to, their own first one when not given; `way`: a
+        number that the viewer's shader reads for them."""
         if not faces:
             return
         at = at or pts[faces[0][0]]
         pos, nrm, idx = self._part(mat, at[0], at[1])
         k = len(pos)
+        if way is not None:
+            row = self.ways.setdefault(self._key(mat, at[0], at[1]), [])
+            row.extend([0.0] * (k - len(row)) + [way] * len(pts))
         pos.extend(pts)
         nrm.extend(normals or [(0.0, 0.0, 1.0)] * len(pts))
         for f in faces:
@@ -143,6 +151,8 @@ class Mesh:
         for key, (pos, nrm, idx) in self.parts.items():
             if i is None or key[1:3] == (i, j):
                 out.parts[key] = ([(p[0] + x, p[1] + y, p[2]) for p in pos], nrm, idx)
+                if key in self.ways:
+                    out.ways[key] = self.ways[key]
         return out
 
     def triangles(self):
@@ -230,21 +240,25 @@ def write_glb(mesh, path, scene_extras=None, about=""):
         return len(acc) - 1
 
     joined = {}
-    for ((cat, name, colour), i, j, own, guess), (pos, nrm, idx) in sorted(
+    for part, (pos, nrm, idx) in sorted(
         mesh.parts.items(), key=lambda e: (e[0][:3], e[0][3] or (), e[0][4])
     ):
+        (cat, name, colour), i, j, own, guess = part
         kind = name.split("_")[0]
         shared = kind in SHARED and SHARED[kind].format(cat, mesh.place)
         key = (cat, shared, None) if shared else (cat, name, colour)
         if own:
             i = j = 0
-        ps, ns, cs, ix = joined.setdefault((key, i, j, own, guess), ([], [], [], []))
+        row = joined.setdefault((key, i, j, own, guess), ([], [], [], [], []))
+        ps, ns, cs, ix, ws = row
+        if part in mesh.ways:
+            ws.extend([0.0] * (len(ps) - len(ws)) + mesh.ways[part])
         ix.extend(k + len(ps) for k in idx)
         ps.extend(pos)
         ns.extend(nrm)
         if kind in SHARED:
             cs.extend([(*(round(65535 * v) for v in _hex(colour)), 65535)] * len(pos))
-    for (mat, i, j, own, guess), (pos, nrm, cols, idx) in joined.items():
+    for (mat, i, j, own, guess), (pos, nrm, cols, idx, ways) in joined.items():
         cat, name, colour = mat
         if mat not in mat_i:
             mat_i[mat] = len(mats)
@@ -267,6 +281,13 @@ def write_glb(mesh, path, scene_extras=None, about=""):
             c = [v for q in cols for v in q]
             at["COLOR_0"] = put(struct.pack(f"<{len(c)}H", *c), 34962, len(p), "VEC4", 5123)
             acc[at["COLOR_0"]]["normalized"] = True
+        if ways:
+            c = [round(65535 * v) for v in (*ways, *[0.0] * (len(p) - len(ways)))]
+            at["_WAY"] = put(
+                b"".join(struct.pack("<Hxx", v) for v in c), 34962, len(p), "SCALAR", 5123
+            )
+            acc[at["_WAY"]]["normalized"] = True
+            views[-1]["byteStride"] = 4
         index = put(struct.pack(f"<{len(idx)}I", *idx), 34963, len(idx), "SCALAR", 5125)
         meshes.append({"primitives": [{"attributes": at, "indices": index,
                                        "material": mat_i[mat]}]})  # fmt: skip

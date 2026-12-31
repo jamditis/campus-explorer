@@ -1596,7 +1596,14 @@
    "windows",
    "door",
    "front",
-   "trim"
-  ]
+   "trim",
+   "base_high"
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026",
+   "aerial 2020 (roof)"
+  ],
+  "base_high": 0.12,
+  "door": "#4c5a52"
  }
 }

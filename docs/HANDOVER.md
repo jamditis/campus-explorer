@@ -4,7 +4,7 @@ For the next person or agent. It says where the work stands, how one round of it
 Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
-## Now: Bloomfield (30 December 2026)
+## Now: Bloomfield (31 December 2026)
 
 The maintainer asked for the university's Bloomfield campus, with the town center and both stations (Bloomfield, Glen
 Ridge), later the whole town. The choices, the design and the six steps are in [`tasks/todo.md`](../tasks/todo.md), first
@@ -18,7 +18,7 @@ one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
 [#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765),
 [#767](https://github.com/jamditis/campus-explorer/pull/767), [#769](https://github.com/jamditis/campus-explorer/pull/769),
-[#776](https://github.com/jamditis/campus-explorer/pull/776), [#784](https://github.com/jamditis/campus-explorer/pull/784)), and it goes on: train 12 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
+[#776](https://github.com/jamditis/campus-explorer/pull/776), [#784](https://github.com/jamditis/campus-explorer/pull/784), [#793](https://github.com/jamditis/campus-explorer/pull/793)), and it goes on: train 13 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
 `viewer/bloomfield.json`: they collide in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
@@ -89,6 +89,11 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Words stay on their wall: the build of Bloomfield names each text that runs past an end of its wall ("reaches past its wall").
    - Closed bodies look outside: `tools/town/outward.py` finds those whose faces point into them, and the build of Bloomfield ends
      with an error when there is one. It does not judge a shape that is open somewhere.
+   - Private drives are straight strips from the curb to the garage (`tools/town/strips.py`), and each front door gets a walk.
+     Ground whose kind the survey does not know takes the kind of its neighbor (`paving.fill`): it was asphalt round most houses.
+     Courts of shops, churches and filling stations stay paved. A named tree does not stand in paving: the build moves it, or
+     leaves it out and says so ("no lawn for a ...").
+   - CI checks the packed town for doubled buildings (`town_clash.mjs`) and for faces in one plane (`oneplane.mjs`).
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
      build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
@@ -99,7 +104,7 @@ both sides), build and pack once, run all tests, take the same views before and 
 4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 12). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (31 December 2026, train 13). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
@@ -113,8 +118,8 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,362 buildings 1,352 have a look or a module. The 1,265 looks in `looks/`: 62 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,032 in part, 171 not at all. The other
+Of 1,362 buildings 1,352 have a look or a module. The 1,265 looks in `looks/`: 59 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,038 in part, 168 not at all. The other
 houses are in modules. A photograph or somebody who stood there backs 1,164 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
@@ -150,14 +155,16 @@ How to go on:
      names them: "no room for a door".
    - Front walks run by rule from each house door to the pavement (`tools/town/frontwalks.py`, their places UNVERIFIED). Of the
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
+   - Two garages, s-706_-455 and s-651_-340, have no drive. A small shed stands between 1289132301 and 1289132302 that
+     the plan does not have. Two small buildings near (-615, 416) and (-602, 412) and a garage near (-658, 31) need a check of their form.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
-   the words that somebody read in the street; where nobody did, a neutral one (SHOES, GRILL).
+   the words that somebody read in the street; where nobody did, the trade that OpenStreetMap has there (`trades.json`), else strokes.
 5. What a look calls `unverified` must be a key of a look, else the build stops (`looks.py`, `KEYS`); a sentence for people goes
    into `guesses`. A tree whose kind somebody saw has its name in its row, and `props.species` leaves it.
 
-**To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes about 80 seconds and needs no
-survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
+**To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes 10 to 15 minutes on a busy machine
+with 32 threads and needs no survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box
 in the campus's frame: x -740 to 580, y -7620 to -6460): `lid/lidar.npz` with `fetch.py scan` (the four squares J6B5, J6B6, J6B9,
 J6B10; one connection at a time, the server refuses more), `osm/map1.osm` and `map2.osm`, `st/structures.json` with
 `fetch.py structures`, and the aerial with `fetch.py ortho` in four quarters `oa` to `od`. Then

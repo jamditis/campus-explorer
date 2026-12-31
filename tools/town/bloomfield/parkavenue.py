@@ -52,7 +52,8 @@ POLES = [  # side, s, kind
     (-1, 290, "utility_pole_transformer"), (-1, 322, "utility_pole_lamp"),
     (-1, 356, "utility_pole"),
 ]  # fmt: skip
-STUBS = [(1, 103.5, 7.6), (1, 126, 7.8), (1, 179, 7.2), (1, 263, 8.4), (-1, 204.5, 6.4),
+# the third stands beside the drive east of the flats, not in it: its place on the street is by eye
+STUBS = [(1, 103.5, 7.6), (1, 126, 7.8), (1, 173.5, 7.2), (1, 263, 8.4), (-1, 204.5, 6.4),
          (-1, 261, 5.6)]  # fmt: skip
 SIGNS = [  # side, s, kind, the way the driver looks who reads it
     (1, 229, "sign_hump", 282),

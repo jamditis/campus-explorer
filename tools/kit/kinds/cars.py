@@ -19,7 +19,7 @@ RUBBER, TREAD, HOLE = "#222324", "#2a2b2c", "#1b1c1e"
 TRIM, SEAM, GRILLE = "#27292b", "#3b3d3f", "#202224"
 ALLOY, RED = "#aeb2b5", "#8f1a1d"
 LAMP, GLOW = ("#767d82", "#a3abb0", "#a3abb0"), "#e4e9ec"  # the housing at each lod, and its light
-PLATE, INK = "#ece2ae", "#33363d"
+PLATE = "#ece2ae"
 MOST = (3600, 800, 120)
 ARCH = 2.25  # how square a wheel arch is (2 is an ellipse)
 
@@ -555,7 +555,8 @@ def wheel(s, c, x, lod):
 
 
 def plate(s, x, z, way, lod):
-    """The half of a New Jersey plate (12 x 6 inches) on the left of the middle line."""
+    """The half of a New Jersey plate (12 x 6 inches) on the left of the middle line; its characters
+    are the sheet's (words.py)."""
     y0, y1, h = 0, 0.152, 0.076
     order = 1 if way > 0 else -1
 
@@ -565,8 +566,9 @@ def plate(s, x, z, way, lod):
 
     if lod == 0:
         face(y0, y1 + 0.014, z - h - 0.012, z + h + 0.012, 0.0, TRIM)
-        for k in range(3):
-            face(0.018 + k * 0.044, 0.046 + k * 0.044, z - 0.034, z + 0.03, 0.012, INK)
+        if np.linalg.det(s.at[-1][:3, :3]) > 0:  # once, and not on the mirrored half
+            with s.move(x=x, turn=0 if way > 0 else 180):
+                s.words("plate", z, 0.29, 0.145, 0.008)
     face(y0, y1, z - h, z + h, 0.006, PLATE)
 
 

@@ -7,9 +7,9 @@ garage beside it with its grey corner, the steel
 door and its ramp; the mesh of a chain fence on the corner of Park Street; dark clipped hedges;
 the white chimney and the evergreens of a
 house with two gables.
-From the street photographs of August 2018 that the looks name; the boards have
-no names on them. UNVERIFIED: how far each stands out, and the shaft of the blue chimney below the
-trees that hide it."""
+From the street photographs of August 2018 that the looks name. The trade of the garage is
+the map's; strokes stand for words that nobody read. UNVERIFIED: how far each stands out, and the
+shaft of the blue chimney below the trees that hide it."""
 
 import json
 import math
@@ -18,6 +18,7 @@ from pathlib import Path
 import build as town
 import garden
 import houses
+import letters
 import looks
 import porches
 from shapely.geometry import Point, Polygon
@@ -204,7 +205,7 @@ def red(m, p, b, known):
     up = known["windows"]["front"]["2"]
     w, s, _ = wall(h, "front", (up[0][0] + up[1][0]) / 2, {
         "board": looks.paint("#d9d2ac"), "rim": looks.paint("#e9e3c4"),
-        "oval": looks.paint("#e2b79a")})  # fmt: skip
+        "oval": looks.paint("#e2b79a"), "ink": looks.paint("#5a2f2a")})  # fmt: skip
     z = h.low + h.base + h.storey(h.main)
     w.slab(-0.12, w.len, z - 0.2, z - 0.02, 0.16, "trim")
     low_part, _, _ = wall(h, "front", 0.85, {})
@@ -229,6 +230,7 @@ def red(m, p, b, known):
         garden.hedge(m, w.at(2.6, 0, 5.0)[:2], w.at(w.len - 1.2, 0, 5.0)[:2], p.z, 0.7, 0.7)
     a, e, z0, z1 = s - 1.7, s + 1.7, z + 0.1, z + 0.62
     w.slab(a, e, z0, z1, 0.06, "board")
+    letters.fill(w, a, e, z0 + 0.07, z1 - 0.07, "ink", 0.075, tall=0.7)
     for q in (z0, z1 - 0.07):
         w.slab(a - 0.04, e + 0.04, q, q + 0.07, 0.09, "rim")
     for size, out, mat in ((1.0, 0.1, "rim"), (0.82, 0.11, "oval")):
@@ -326,8 +328,10 @@ def garage(m, p, b, known):
            w.mats["white"])  # fmt: skip
     s = w.len * 0.53
     w.slab(s - 1.5, s + 1.5, low + 3.14, low + 4.36, 0.62, "board")
-    for z, half in ((3.98, 0.7), (3.72, 1.2), (3.54, 1.1), (3.36, 1.0)):  # lines, no words
-        w.flat(s - half, s + half, low + z, low + z + 0.07, "ink", 0.625)
+    with m.inferred():
+        letters.fill(w, s - 1.4, s + 1.4, low + 3.92, low + 4.26, "ink", 0.635, "AUTO REPAIR", 0.75)
+        for z in (3.6, 3.3):
+            letters.strokes(w, s - 1.4, s + 1.4, low + z, low + z + 0.24, "ink", 0.635, 0.75)
     w.flat(s - 1.5, s + 1.5, low + 3.16, low + 3.24, "ink", 0.625)
 
 

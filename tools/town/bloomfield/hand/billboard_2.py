@@ -1,10 +1,10 @@
 """The low shops on Bloomfield Avenue with a double billboard on a steel frame on the roof (street
 photographs of August 2018). The shops are the kit's, as their look says them (looks/-2_-1.json);
-the scan gives the board's place and height. The posters are left plain. One red sign of three
-boards runs over the right-hand openings (photographs of 2018; seen in the street, October 2026),
-a dark, a steel-grey and a bright blue door stand between the windows (seen in the street, October
-2026). The rear part of the roof is black (seen from above in Google Earth, by eye, December
-2026).
+the scan gives the board's place and height. Strokes stand for the words of the posters. One red
+sign of three boards runs over the right-hand openings (photographs of 2018; seen in the street,
+October 2026), a dark, a steel-grey and a bright blue door stand between the windows (seen in the
+street, October 2026). The rear part of the roof is black (seen from above in Google Earth, by eye,
+December 2026).
 UNVERIFIED: the frame's bars, the size and words of the three boards, the two scrolls under the
 left end of the cornice."""
 
@@ -38,10 +38,14 @@ def build(m, p):
             "right": looks.paint("#3f6f9c", "metal")}  # fmt: skip
     w = Wall(m, a, c, mats)
     z, cut = roof + FOOT, w.len * SPLIT
-    for s0, s1, mat in ((0.0, cut - 0.04, "left"), (cut + 0.04, w.len, "right")):
+    for s0, s1, mat, ink in (
+        (0.0, cut - 0.04, "left", "right"),
+        (cut + 0.04, w.len, "right", "trim"),
+    ):
         w.slab(s0, s1, z, top, 0.0, "back", under=True, back=-0.25)
         w.flat(s0, s1, z, top, "trim", 0.01)
         w.flat(s0 + 0.12, s1 - 0.12, z + 0.12, top - 0.12, mat, 0.02)
+        letters.advert(w, s0 + 0.2, s1 - 0.2, z + 0.3, top - 0.3, ink, 0.035)
     with m.inferred():
         w.slab(0, w.len, z - 0.35, z - 0.28, 0.55, "iron", under=True)  # the walk before the boards
         n = 6
