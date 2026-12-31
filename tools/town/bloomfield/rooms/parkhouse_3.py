@@ -50,7 +50,6 @@ def room(p):
         "door": s.at(sum(outside.DOOR) / 2, 0, 0),
         "floor": low,
         "ceiling": low + HIGH,
-        "outline": b["body"][0][0],
         "ring": [flat(x, y) for x, y in ((E0, N0), (E1, N0), (E1, N1), (E0, N1))],
         "card": holder(s.inner((*STAND, 0))).inner((0, 0.0, 0.026)),
         "draw": lambda m: draw(outside.local(m, low), p.d["origin"]),

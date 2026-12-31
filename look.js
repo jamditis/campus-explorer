@@ -249,7 +249,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const HORIZON = new THREE.Color('#c6d4e1');
   // aerial perspective: on a clear day about 6 % haze at 2 km, 10 % at 3 km and a third (of the red light) at New York, as in
   // clear-day photographs; the far term (HAZE.shape) takes over at about 2.7 km. Its colour is read off the sky (sampleHorizon)
-  // it stays in the scene (three makes other programs for a scene without fog): renderPlain only takes its strength away
+  // it stays in the scene at every strength: three makes other programs for a scene without fog
   const FOG = new THREE.FogExp2(HORIZON, STATES.clear.near);
   scene.fog = FOG;
   scene.background = HORIZON;

@@ -36,8 +36,6 @@ app = {
   placePose(place, from), // the pose a move to a place starts from: along the heading, or 'southwest' (the tour)
   hold,              // viewer/hold.js: run(fn) calls fn now, or once the first walk view is up on lite; opened by ui.js
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
-  renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap), always in the light of a clear day; undoes view culling for it.
-                               // The fog stays in the scene with no strength, and a target marked `isXRRenderTarget` gets the canvas's tone and encoding, so the view's own programs draw it
   goToView(view), openView(view), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first
   goToFound(place, { map, walk }), // to what the search found, in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there

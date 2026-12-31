@@ -1,6 +1,6 @@
 // Lighter levels of the ground round the campus (tools/web-export/land_levels.mjs), on the full profile: each piece of it, a `cell`, is drawn as the
 // coarsest one whose bumps nobody can see on this screen (level-math.js). The pieces of the tile itself stay in the scene: a walker stands on
-// them, rays and the grass read them, and the minimap shows them. They are drawn where no level is as good, and until one is in.
+// them, rays and the grass read them. They are drawn where no level is as good, and until one is in.
 // Whatever is not drawn is on a layer that no camera shows; its own `visible` is look.js's. docs/STATE-MACHINES.md "Detail levels"
 import { levelFor, pixelAngle, landErrors } from './level-math.js';
 import { boxAway } from './square-math.js';

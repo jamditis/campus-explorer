@@ -7,7 +7,6 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
 `room(p)`, which returns
   door     the door's middle at the floor, in the plan's frame
   ring     the corners of the room's inside, in the plan's frame
-  outline  the corners of the building, in the plan's frame, for its mark on the minimap
   floor, ceiling   heights over the sea
   card     optional: where a card lies in it, as a frame (shaped.Shaped) with x across the card, y
            up it and z out of it
@@ -52,7 +51,6 @@ def facts(module, room, where):
         "place": where["name"],
         "door": at(*room["door"][:2], low),
         "ring": [at(x, y, 0)[::2] for x, y in room["ring"]],
-        "outline": [at(x, y, 0)[::2] for x, y in room["outline"]],
         "y0": round(low - 0.05, 2),
         "y1": round(high + 0.05, 2),
         "ceiling": round(high, 2),

@@ -22,18 +22,35 @@ from shapely.strtree import STRtree
 
 ROOT = Path(__file__).resolve().parents[2]
 UNIT = 4  # steps in a metre
-# the kind of a street on the map, and its width in metres where none is on record (UNVERIFIED: common local widths)
+# the kind of a street on the map, and its width in metres where none is on record
+# (UNVERIFIED: common local widths)
 ROAD = {
-    "motorway": (0, 14), "trunk": (0, 11), "primary": (1, 12), "secondary": (1, 11), "tertiary": (2, 10),
-    "residential": (3, 8.5), "unclassified": (3, 8), "living_street": (3, 7), "service": (4, 5),
-}  # fmt: skip
+    "motorway": (0, 14),
+    "trunk": (0, 11),
+    "primary": (1, 12),
+    "secondary": (1, 11),
+    "tertiary": (2, 10),
+    "residential": (3, 8.5),
+    "unclassified": (3, 8),
+    "living_street": (3, 7),
+    "service": (4, 5),
+}
 WALK = {"footway", "path", "pedestrian", "steps", "cycleway"}
 GREEN = {
-    ("leisure", "park"): 0, ("leisure", "garden"): 0, ("leisure", "golf_course"): 0, ("leisure", "nature_reserve"): 1,
-    ("landuse", "grass"): 0, ("landuse", "recreation_ground"): 0, ("landuse", "cemetery"): 0,
-    ("natural", "wood"): 1, ("landuse", "forest"): 1, ("natural", "scrub"): 1,
-    ("leisure", "pitch"): 2, ("leisure", "stadium"): 2, ("leisure", "track"): 2,
-}  # fmt: skip
+    ("leisure", "park"): 0,
+    ("leisure", "garden"): 0,
+    ("leisure", "golf_course"): 0,
+    ("leisure", "nature_reserve"): 1,
+    ("landuse", "grass"): 0,
+    ("landuse", "recreation_ground"): 0,
+    ("landuse", "cemetery"): 0,
+    ("natural", "wood"): 1,
+    ("landuse", "forest"): 1,
+    ("natural", "scrub"): 1,
+    ("leisure", "pitch"): 2,
+    ("leisure", "stadium"): 2,
+    ("leisure", "track"): 2,
+}
 # the two boxes in the viewer's frame: what the map can show from anywhere a visitor can stand
 BOX = {"campus": (-1750, -1750, 1750, 1750), "bloomfield": (-1550, 5600, 1450, 8450)}
 TOWN = 7040  # the plan's own middle, south of the campus's
@@ -93,8 +110,13 @@ class Extract:
                 if m["type"] == "way" and m["ref"] in self.way:
                     pts = self.line(self.way[m["ref"]])
                     if len(pts) > 1:
-                        rings["inner" if m.get("role") == "inner" else "outer"].append(LineString(pts))
-            shape = {k: unary_union(list(polygonize(unary_union(v)))) if v else Polygon() for k, v in rings.items()}
+                        rings["inner" if m.get("role") == "inner" else "outer"].append(
+                            LineString(pts)
+                        )
+            shape = {
+                k: unary_union(list(polygonize(unary_union(v)))) if v else Polygon()
+                for k, v in rings.items()
+            }
             yield tags, shape["outer"].difference(shape["inner"])
 
 
@@ -105,7 +127,16 @@ def number(text):
 
 def draw(name, file, own_names):
     osm, frame = Extract(file), box(*BOX[name])
-    out = {"box": BOX[name], "water": [], "green": [], "ground": [], "roads": [], "walks": [], "rail": [], "buildings": []}
+    out = {
+        "box": BOX[name],
+        "water": [],
+        "green": [],
+        "ground": [],
+        "roads": [],
+        "walks": [],
+        "rail": [],
+        "buildings": [],
+    }
     water, green = [], {0: [], 1: [], 2: []}
     built, plan = [], None
 
@@ -118,20 +149,32 @@ def draw(name, file, own_names):
         if area.is_empty or not area.intersects(frame):
             continue
         if tags.get("building", "no") != "no":
-            if tags["building"] == "roof" or tags.get("location") == "underground" or inside.contains(area.centroid):
+            if (
+                tags["building"] == "roof"
+                or tags.get("location") == "underground"
+                or inside.contains(area.centroid)
+            ):
                 continue
-            built += [(g, tags.get("building") in ("university", "dormitory", "college")) for g in parts(area, "Polygon")]
+            built += [
+                (g, tags.get("building") in ("university", "dormitory", "college"))
+                for g in parts(area, "Polygon")
+            ]
         elif tags.get("natural") == "water" or tags.get("waterway") == "riverbank":
             water.append(area)
         elif tags.get("amenity") in ("university", "college"):
-            out["ground"] += [flat(g.simplify(1).exterior.coords) for g in parts(area.intersection(frame), "Polygon")]
+            out["ground"] += [
+                flat(g.simplify(1).exterior.coords)
+                for g in parts(area.intersection(frame), "Polygon")
+            ]
         for (key, value), kind in GREEN.items():
             if tags.get(key) == value:
                 green[kind].append(area)
                 break
     if plan:
         for b in plan["buildings"]:
-            shape = unary_union([Polygon([(x, TOWN - y) for x, y in ring]).buffer(0) for ring, _ in b["body"]])
+            shape = unary_union(
+                [Polygon([(x, TOWN - y) for x, y in ring]).buffer(0) for ring, _ in b["body"]]
+            )
             built += [(g, b["use"] == "college") for g in parts(shape, "Polygon")]
 
     names = [(Point(p["x"], p["z"]), p) for p in own_names]
@@ -155,7 +198,11 @@ def draw(name, file, own_names):
         line = line.intersection(frame)
         if line.is_empty:
             continue
-        hidden = tags.get("tunnel", "no") != "no" or tags.get("covered") == "yes" or tags.get("indoor") == "yes"
+        hidden = (
+            tags.get("tunnel", "no") != "no"
+            or tags.get("covered") == "yes"
+            or tags.get("indoor") == "yes"
+        )
         if base in ROAD and not hidden:
             if tags.get("service") in ("driveway", "drive-through", "parking_aisle"):
                 continue
@@ -167,13 +214,23 @@ def draw(name, file, own_names):
             for g in parts(line, "LineString"):
                 pts = flat(g.simplify(0.4).coords)
                 if pts:
-                    out["roads"].append([level, round(wide, 1), tags.get("name", "") if level < 4 else "", pts])
-        elif kind in WALK and not hidden and tags.get("footway") not in ("sidewalk", "crossing", "traffic_island"):
+                    out["roads"].append(
+                        [level, round(wide, 1), tags.get("name", "") if level < 4 else "", pts]
+                    )
+        elif (
+            kind in WALK
+            and not hidden
+            and tags.get("footway") not in ("sidewalk", "crossing", "traffic_island")
+        ):
             for g in parts(line, "LineString"):
                 pts = flat(g.simplify(0.4).coords)
                 if pts:
                     out["walks"].append(pts)
-        elif tags.get("railway") == "rail" and not hidden and tags.get("service") not in ("yard", "siding", "spur"):
+        elif (
+            tags.get("railway") == "rail"
+            and not hidden
+            and tags.get("service") not in ("yard", "siding", "spur")
+        ):
             for g in parts(line, "LineString"):
                 pts = flat(g.simplify(0.4).coords)
                 if pts:
@@ -187,20 +244,36 @@ def draw(name, file, own_names):
     for kind, shapes in green.items():
         for shape in parts(unary_union(shapes).intersection(frame).simplify(0.8), "Polygon"):
             if shape.area > 60:
-                out["green"].append([kind, [r for r in (flat(r.coords[:-1]) for r in (shape.exterior, *shape.interiors)) if r]])
+                out["green"].append(
+                    [
+                        kind,
+                        [
+                            r
+                            for r in (
+                                flat(r.coords[:-1]) for r in (shape.exterior, *shape.interiors)
+                            )
+                            if r
+                        ],
+                    ]
+                )
 
     return out
 
 
 def main(campus, bloomfield):
-    for name, file, names in (("campus", campus, "places.json"), ("bloomfield", bloomfield, "bloomfield.json")):
+    for name, file, names in (
+        ("campus", campus, "places.json"),
+        ("bloomfield", bloomfield, "bloomfield.json"),
+    ):
         lines = draw(name, file, json.loads((ROOT / "viewer" / names).read_text())["places"])
         head = {
-            "about": "The lines of the small map (tools/places/build_map.py), quarter metres of the viewer's frame",
+            "about": "The small map's lines (tools/places/build_map.py), quarter metres",
             "licence": "Data (c) OpenStreetMap contributors, ODbL 1.0",
         }
         out = ROOT / f"viewer/map-{name}.json"
-        out.write_text(json.dumps({**head, **lines}, separators=(",", ":"), ensure_ascii=False) + "\n")
+        out.write_text(
+            json.dumps({**head, **lines}, separators=(",", ":"), ensure_ascii=False) + "\n"
+        )
         print(name, {k: len(v) for k, v in lines.items()}, out.stat().st_size, "bytes")
 
 
