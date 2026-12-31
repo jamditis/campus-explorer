@@ -405,6 +405,7 @@ class Tables(unittest.TestCase):
             (Path(d) / "looks/0_0.json").write_text(json.dumps({"2": {"name": "b"}}))
             self.assertEqual(set(looks.table(d)), {"1", "2"})
             (Path(d) / "looks/0_1.json").write_text(json.dumps({"1": {}}))
+            looks.table.cache_clear()  # one process reads the files once
             with self.assertRaises(ValueError):
                 looks.table(d)
 
