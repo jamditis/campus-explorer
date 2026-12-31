@@ -280,6 +280,4 @@ def flue(q, name, on, low, levels, top, detail):
     foot, head = low + q.get("from", 0.6), low + q["to"] if "to" in q else top + 1.4
     w.m.box(c, w.u, (half, half), foot, head, mat, bottom=True)
     w.m.box(c, w.u, (half + 0.06, half + 0.06), head, head + 0.1, mat, bottom=True)
-    w.slab(
-        s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim"
-    )  # its elbow
+    w.slab(s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim")  # its elbow
