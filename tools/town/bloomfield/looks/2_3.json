@@ -1936,7 +1936,18 @@
    }
   ],
   "frame": "#6b352c",
-  "casing": "#6b352c"
+  "casing": "#6b352c",
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.22,
+    "out": 2.6,
+    "high": 9.0
+   }
+  ],
+  "guesses": [
+   "plants: the kind and the height of the evergreen"
+  ]
  },
  "s463_530": {
   "parts": [

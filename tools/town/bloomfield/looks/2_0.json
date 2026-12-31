@@ -1589,7 +1589,7 @@
   "chimneys": [
    [
     4.6,
-    0.4,
+    -0.25,
     10.9
    ]
   ],
@@ -1600,7 +1600,9 @@
   "rail": "#eeece5",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026",
+   "seen in the street, October 2026"
   ],
   "base": [
    "concrete",
@@ -1817,7 +1819,9 @@
   "roof": "#8f7063",
   "src": [
    "seen in the street, view of 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026",
+   "seen in the street, October 2026"
   ],
   "base": [
    "concrete",
@@ -1829,6 +1833,10 @@
     8.25,
     10.6
    ]
+  ],
+  "chimney": [
+   "stucco",
+   "#a49c84"
   ]
  },
  "s438_152": {
@@ -4826,7 +4834,18 @@
   "roof": "#4e5864",
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026",
+   "seen in the street, October 2026"
+  ],
+  "solar": [
+   {
+    "side": "left",
+    "at": 0.5,
+    "up": 0.6,
+    "cols": 3,
+    "rows": 2
+   }
   ]
  },
  "1289150697": {
