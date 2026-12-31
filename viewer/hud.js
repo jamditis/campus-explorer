@@ -319,7 +319,7 @@ export function createHud(app) {
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
     }
-    if (app.away && app.smallRooms) drawMarks(sctx, app.smallRooms.rooms, e, span, k, W / view.clientWidth);
+    if ((ext || near) && app.away && app.smallRooms) drawMarks(sctx, app.smallRooms.rooms, e, span, k, W / view.clientWidth);
     const way = app.nav?.ahead;
     if (way) drawWay(way, e, k, W, H);
     const due = mapOn && nearDue();

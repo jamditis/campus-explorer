@@ -432,7 +432,7 @@ stateDiagram-v2
 
 - **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the panel is drawn anew, the line shows (`#found-line`, 5 s, a second find starts it again), `app.say` gives the words, the chime plays and `card` is emitted.
 - **While open and its room stands:** the hum follows the distance and stops with walk mode, the find or the room; the glint asks for frames while the camera is within 14 m. With reduced motion there is no glint and no frame is asked for.
-- **The panel held with B:** shown on keydown, hidden on keyup and when the window loses focus. It is not shown while someone types or the controls dialog is open.
+- **The panel held with P:** shown on keydown, hidden on keyup and when the window loses focus. It is not shown while someone types or the controls dialog is open.
 
 ### Labels and places
 

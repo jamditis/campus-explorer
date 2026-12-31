@@ -44,7 +44,9 @@ export function createSound(app) {
 
   function save() { try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch { /* private mode */ } }
 
+  let told = state; // the last state that `sound` gave
   function render() {
+    if (state !== told) { told = state; app.emit('sound', { state }); }
     if (!btn) return;
     btn.setAttribute('aria-pressed', on);
     btn.classList.toggle('active', on);

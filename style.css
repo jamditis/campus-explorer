@@ -181,7 +181,7 @@ body:has(#welcome:not([hidden])) #credit{position:fixed;left:50%;right:auto;bott
 .info-stats dt{color:var(--muted)}
 .info-stats dd{margin:0;font-variant-numeric:tabular-nums;min-width:0}
 #model-updated:empty{display:none}
-/* viewer/cards.js: what is found, in the info panel and while B is held, and the line of a find over the view */
+/* viewer/cards.js: what is found, in the info panel and while P is held, and the line of a find over the view */
 #cards{margin-top:8px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 #cards-held{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);padding:14px 18px;z-index:20;font-size:14px;pointer-events:none}
 .cards{list-style:none;margin:0;padding:0}

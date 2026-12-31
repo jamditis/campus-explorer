@@ -32,8 +32,8 @@ export async function createCards(app) {
     panel.hidden = false;
   }
   const typing = e => e.target instanceof HTMLElement && (e.target.isContentEditable || ['INPUT', 'SELECT', 'TEXTAREA'].includes(e.target.tagName));
-  addEventListener('keydown', e => { if (e.code === 'KeyB' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && !document.getElementById('help-dialog').open) held.hidden = false; });
-  addEventListener('keyup', e => { if (e.code === 'KeyB') held.hidden = true; });
+  addEventListener('keydown', e => { if (e.code === 'KeyP' && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e) && !document.getElementById('help-dialog').open) held.hidden = false; });
+  addEventListener('keyup', e => { if (e.code === 'KeyP') held.hidden = true; });
   addEventListener('blur', () => { held.hidden = true; });
   addEventListener('storage', e => { if (e.key === KEY || e.key === null) { record = load(); show(); lookAgain(); } }); // another tab
 
@@ -79,7 +79,7 @@ export async function createCards(app) {
 
   // ---- the cards in their rooms ----
   function lay({ id, root, card: spot }) {
-    const old = here.get(id); if (old) { here.delete(id); for (const o of [old.mesh, old.glint]) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } humAt(0); }
+    const old = here.get(id); if (old) { here.delete(id); app.look.forget(old.mesh); for (const o of [old.mesh, old.glint]) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } humAt(0); }
     const own = root && spot && all.find(e => e.card.room === id); if (!own) return;
     const map = new THREE.CanvasTexture(drawCard(own.card, own.set.colour)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const x = new THREE.Vector3(...spot.across), y = new THREE.Vector3(...spot.up), z = new THREE.Vector3().crossVectors(x, y), at = new THREE.Vector3(...spot.at);
@@ -89,6 +89,7 @@ export async function createCards(app) {
     const glint = new THREE.Mesh(mesh.geometry.clone(), new THREE.MeshBasicMaterial({ map: shine, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
     glint.name = 'card_glint'; glint.matrix.copy(mesh.matrix).setPosition(at.clone().addScaledVector(z, 0.008)); glint.matrixAutoUpdate = false; glint.visible = false;
     const inv = root.matrixWorld.clone().invert(); for (const o of [mesh, glint]) { o.matrix.premultiply(inv); root.add(o); o.updateMatrixWorld(true); }
+    app.look.decorate(mesh); // the room's own light, and its shadows
     here.set(id, { ...own, mesh, glint, at }); check(); app.invalidate();
   }
   function frame({ dt }) {
@@ -99,6 +100,7 @@ export async function createCards(app) {
       if (near || was) app.redraw();
     }
   }
+  app.on('sound', check); // it starts or stops while the walker stands
   app.on('room', lay); app.on('camera', check); app.on('mode', check); app.on('frame', frame);
   for (const e of app.smallRooms?.standing ?? []) lay(e);
   show();
