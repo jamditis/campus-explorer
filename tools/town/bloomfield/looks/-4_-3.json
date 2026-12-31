@@ -1054,7 +1054,7 @@
    {
     "kind": "BlueSpruce",
     "at": 0.9,
-    "out": 1.9,
+    "out": 2.5,
     "high": 10.0
    },
    {
@@ -2184,14 +2184,14 @@
   "plants": [
    {
     "kind": "BlueSpruce",
-    "at": 1.36,
-    "out": 1.8,
+    "at": 1.42,
+    "out": 2.3,
     "high": 12.0
    },
    {
     "kind": "BlueSpruce",
-    "at": -0.12,
-    "out": 2.0,
+    "at": -0.16,
+    "out": 2.4,
     "high": 9.0
    },
    {
