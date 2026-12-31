@@ -155,7 +155,7 @@ class Canted(Home):
         self.m.box(self.xy(x, y), self.u, half, foot, self.low + top, mat)
 
     def gable_windows(self):
-        """Three corners and white timbers in the front gable; quarter circles at both ends of the side."""
+        """Three corners and timbers in the front gable; quarter circles at both ends of the side."""
         p = next(q for q in self.solids if q is not self.main and q.x0 < 3.5)
         q, r = p.side("w")
         w = Wall(self.m, self.xy(*q), self.xy(*r), self.mats)
