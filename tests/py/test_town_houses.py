@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[2]
-NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches")
+NAMES = ("facade", "mesh", "houses", "looks", "sides", "porches", "roofparts")
 
 
 def load():
@@ -77,6 +77,19 @@ def crossing(t, y, z):
     if u < 0 or v < 0 or u + v > 1:
         return None
     return t[0][0] + u * (t[1][0] - t[0][0]) + v * (t[2][0] - t[0][0]), area
+
+
+def corners(pos, idx):
+    """The triangles of a part."""
+    flat = [int(k) for k in getattr(idx, "flat", idx)]
+    return [[pos[k] for k in flat[n : n + 3]] for n in range(0, len(flat), 3)]
+
+
+def holds(t, x, z):
+    """Whether a triangle in a wall along x covers a point of it."""
+    turn = [(b[0] - a[0]) * (z - a[2]) - (b[2] - a[2]) * (x - a[0]) for a, b in
+            zip(t, t[1:] + t[:1], strict=True)]  # fmt: skip
+    return all(k > 0 for k in turn) or all(k < 0 for k in turn)
 
 
 class Houses(unittest.TestCase):
@@ -150,7 +163,7 @@ class Houses(unittest.TestCase):
         )
 
     def test_a_window_that_is_a_guess_on_one_side_is_marked_there_only(self):
-        rows = {s: {"1": 2, "2": 2} for s in ("front", "left", "right", "back")}
+        rows = {s: {"0": [], "1": 2, "2": 2} for s in ("front", "left", "right", "back")}
         names = {(0, -1): "front", (0, 1): "back", (-1, 0): "left", (1, 0): "right"}
         every = {(s, floor) for s in names.values() for floor in (1, 2)}
         for usual, want in (
@@ -171,7 +184,8 @@ class Houses(unittest.TestCase):
                 self.assertEqual(marked, {True: want, False: every - want})
 
     def test_a_chimney_may_have_a_colour_of_its_own(self):
-        m = built([GABLE], chimneys=[[4, 3, 10.8], [4, 9, 10.8, ["brick", "#d8c7a0"]]])
+        m = built([GABLE], chimneys=[[4, 3, 10.8], [4, 9, 10.8, ["brick", "#d8c7a0"]]],
+                  says={"pots": 0})  # fmt: skip
         tops = {(mat[2], round(q[1])) for (mat, *_), (pos, *_) in m.parts.items()
                 for q in pos if q[2] > 20}  # fmt: skip
         self.assertIn(("#808080", 3), tops)
@@ -215,6 +229,21 @@ class Looks(unittest.TestCase):
                 self.assertAlmostEqual(top, 10 + 6.0 + 0.8 * 4, delta=0.05)
                 for z in (11.0, 14.0, 10 + part[5] + 0.6):
                     self.assertEqual(seen_into(built([part]), z), [])
+
+    def test_a_second_wall_in_one_plane_hides_no_window(self):
+        looks, main = KIT["looks"], [0, 8, 0, 12, "ridge_x", 6.0, 0.6]
+        known = {"front": "s", "windows": {"front": {"1": [[0.25, "sash"]], "2": []}}}
+        for y0 in (0.0, 0.3):  # a cross gable in the plane of the front, and one behind it
+            row = {"id": "s1_2", "low": 10.0, "at": [0, 0], "turn": [1, 0],
+                   "parts": [main, [0, 4, y0, 6, "ridge_y", 6.0, 0.8]]}  # fmt: skip
+            row, m = looks.shaped(row, known), mesh.Mesh(160, "town", "T")
+            KIT["houses"].House(m, row, looks.home_mats(row, known), lambda x, y: 10.0,
+                                lambda x, y: y + 30).build()  # fmt: skip
+            wall = [t for key, (pos, _, idx) in m.parts.items() if "wall" in key[0][1]
+                    for t in corners(pos, idx)]  # fmt: skip
+            low = [t for t in wall if all(p[1] < 0.8 for p in t) and min(p[2] for p in t) < 12]
+            self.assertTrue(low)
+            self.assertFalse([t for t in low if holds(t, 2.18, 12.2)], y0)
 
     def test_shutters_stand_on_both_sides_of_a_window(self):
         looks = KIT["looks"]

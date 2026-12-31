@@ -8,6 +8,7 @@ from pathlib import Path
 
 import driveways
 import plants
+from sides import shade
 
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
@@ -69,11 +70,12 @@ def paint(colour, cat=None):
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
-chimneys cornices court door door_band dormer dormers down drive eaves edge entrance entrances
-escapes fences flat floor floors form frame front front_part garage heads house house_beside kind
-levels material name panes parapet parapets parts pent_ring pents pier pilasters plant
-plants porches quoins rail recess returns roof roof_low roofing shops shut shutters
-side_front sill sills slope solar split storeys strip style timbers top towers trim walk
+chimneys cornices court door door_band dormer dormers down drive eaves edge entrance
+entrances escapes fences flat floor floors flues form frame front front_part garage
+gutters heads house house_beside kind lanterns levels material name panes parapet
+parapets parts pent_ring pents pier pilasters plant plants porches pots quoins rail
+rake recess returns roof roof_low roofing shops shut shutters side_front sill sills
+skylights slope solar split stacks storeys strip style timbers top towers trim walk
 wall wall_gables walls window windows wing wings year""".split()
 )
 
@@ -145,6 +147,8 @@ def recolored(mats, colors):
         elif k in mats or k == "casing":
             cat, name, _ = mats.get(k, mats["trim"])
             out[k] = (cat, name.rsplit("_", 1)[0] + "_" + c[1:], c)
+        if k == "door" and "panel" in mats:
+            out["panel"] = shade(out["door"])
     if "sign" in colors and "ink" in mats:
         out["ink"] = paint(ink(colors["sign"]), "metal")
     return out
@@ -223,8 +227,8 @@ def framed(b):
 
 
 def formed(parts, form):
-    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip'
-    or 'gable'; their places and heights stay."""
+    """The large roofs of a house in another form than the scan's fit: 'gambrel', 'mansard', 'hip',
+    'gable' or 'jerkin'; their places and heights stay."""
     size = lambda r: (r[1] - r[0]) * (r[3] - r[2])  # noqa: E731
     most, out = max(map(size, parts)), []
     slope = {"flat": 0.0, "hip": 0.5, "ridge_x": 0.5, "ridge_y": 0.5}
@@ -242,7 +246,7 @@ def formed(parts, form):
             out.append([x0, x1, y0, y1, "mansard", round(top - 2.3, 2), 2.3])
             continue
         low = low if kind != "flat" else top - min(0.9 * half, 3.4)
-        kind = {"gambrel": "gambrel_", "gable": "ridge_"}.get(form)
+        kind = {"gambrel": "gambrel_", "gable": "ridge_", "jerkin": "jerkin_"}.get(form)
         kind = kind + ("x" if x else "y") if kind else "hip"
         half = min(w, h) / 2 if kind == "hip" else half
         out.append([x0, x1, y0, y1, kind, round(low, 2), round((top - low) / half, 3)])
@@ -301,6 +305,7 @@ def home_mats(b, known):
     cat = known.get("roofing", "shingle")
     return out | sometimes(known) | {"roof": (cat, "roof_" + roof[1:], roof),
                   "door": ("metal", "trim_" + door[1:], door),
+                  "panel": shade(("metal", "trim_" + door[1:], door)),
                   "floor": paint(known.get("floor", "#a9a59b")),
                   "pier": material(*known.get("pier", ("brick", "#8c4f3f"))),
                   "garage": paint(known.get("garage", "#e4e2dc"), "metal"),
@@ -318,6 +323,8 @@ def guessed(b, known):
                                                    if known.get(k)} | {"shutter"}  # fmt: skip
     if known.get("roof") or b.get("tone"):
         given.add("roof")
+    if "door" in given:
+        given.add("panel")
     if "slope" not in unsure(known, None):
         given.add("slope")
     table = home_mats(b, known)
