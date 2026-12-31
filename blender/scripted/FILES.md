@@ -31,3 +31,8 @@ room list.
 | `fitout.py`, `office.py`, `auditorium.py`, `broadcast.py` | Furniture of a floor from its `fitout` list, what stands in an office beside its desks, a hall with fanned seats, a stage and a screen, and what a radio or podcast studio has on its desks, as boxes (pure, tested) |
 | `adopt.py` | Carries named objects over from the release `.blend` (checked by sha256), optionally moved and corrected by a fix function under `blender/` |
 | `build.py` | Entry point, run inside Blender |
+| `edge.py` | Samples the ground of the published tiles along an area's footprint, so that the new ground meets it flush |
+| `kit.py` | Small `bpy` helpers that the builders share: materials, meshes, boxes, tubes, placement |
+| `plainhouse.py` | A plain house from a short plan: closed blocks with roofs, windows, doors, porch, dormers, chimneys, garage door (pure) |
+| `restroom.py`, `studio.py` | Boxes for `fitout.py`: stalls, washbasins and urinals; what stands and hangs in a television or film studio |
+| `rough.py` | Rough interiors: floors made from a building's footprint, floor levels and public evidence instead of a floor plan |
