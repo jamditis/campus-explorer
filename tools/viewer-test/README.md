@@ -88,3 +88,7 @@ A pose with `frametime` is timed in the page after its view is settled (every ti
 
 `frametime.json` in the output folder holds the browser version, `gpu`, the viewport and one entry per pose and build: `pose`, `build` (`after`/`before` with `--compare`), `lite`, `quality`, `renderer` (the WebGL renderer string, for example `ANGLE (NVIDIA, NVIDIA GeForce RTX 4080 SUPER ...)`), `frames` (the number timed), `median_ms`, `p95_ms`, `min_ms`, `max_ms`, `mean_ms` `triangles` and `calls` (drawn in one frame, every render pass). With `--gpu`, every page logs its WebGL renderer once its tiles are in, and a software renderer (SwiftShader, for example) fails the run, with or without `frametime` poses. The tool prints one line per pose; quote those in a PR. Run it twice and give the spread when two numbers are close: a GPU shared with other work moves a few per cent between runs.
 
+
+## First view of Bloomfield on a phone
+
+`node tools/viewer-test/townfirst.mjs main=http://127.0.0.1:8431 new=http://127.0.0.1:8432` opens builds that are already served with the light profile, ten rounds by default (`--rounds N`), and times the way to the town's first view. The order of the builds moves on by one in each round. In a fixed order a machine that got slower during the series made the last build look 0.8 s slower than it was. Compare the medians, and the differences within the rounds, which the last lines give.
