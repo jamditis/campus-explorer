@@ -450,12 +450,6 @@ class House:
     def paint(self, wall):
         return material(*wall)
 
-    def solid(self, colour, kind):
-        cat = {"hedge": "grass", "wall": "stone", "picket": "wood", "board": "wood"}.get(
-            kind, "metal"
-        )
-        return (cat, f"fence_{kind}_{colour[1:]}", colour)
-
     def sill_steps(self, groups):
         """A step under each front door that no porch and no stoop covers; none before a garage."""
         for t, half in groups if self.base > 0.3 else []:

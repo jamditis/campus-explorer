@@ -33,6 +33,7 @@ import outskirts
 import outward
 import paving
 import plants
+import porches
 import props
 import shapely
 import sides
@@ -179,9 +180,10 @@ def surfaces(p, hand=()):
     return d
 
 
-def ground(m, p, d, holes, hidden, walks=None, square=0):
+def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
-    the rest; `square`: the side of the squares that get a file each."""
+    the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
+    walks to doors that are of it}, where a look says so."""
     if walks is not None:
         d["lawn"] = d["lawn"].difference(walks)
     street = d["road"] | d["white"] | d["yellow"]  # it lies over the others (faces_of)
@@ -191,10 +193,15 @@ def ground(m, p, d, holes, hidden, walks=None, square=0):
         taken, walks = areas(d["road"] | d["lot"] | d["yard"]), areas(walks)
         new = areas(walks.difference(taken, grid_size=0.001))
         d["pave"] = areas(d["pave"]).union(new, grid_size=0.001)
-    shapes = {"hole": unary_union([holes, hidden]), **d}
+        own = {k: areas(areas(w).intersection(new, grid_size=0.001))
+               for k, w in (laid or {}).items()}  # fmt: skip
+    else:
+        own = {}
+    shapes = {"hole": unary_union([holes, hidden]), **own, **d}
     low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
+    look = look | {k: (looks.CAT[k[0]], f"walk_{k[0]}_{k[1][1:]}", k[1]) for k in own}
     lower = unary_union([d[k] for k in low]).buffer(0.01)
     if hasattr(p.own, "streetscape"):
         yards = d["yard"] | d["lot"]
@@ -647,6 +654,10 @@ def block(m, p, b, known, look, near, road, detail):
             body.build(lambda s, e, hem=hem: pieces(s, e, hem), foot, detail, low is None)
             par = 0.05 if plant else known.get("parapet", 0.6)
             roof(m, r[:-1], top - par, top, look["roof"], mats["trim"])
+        if not done:
+            for q in known.get("fences", []):
+                with m.inferred(lambda mat, unsure=unsure: "fences" in unsure):
+                    porches.fence_of_flat(body, q, p.z, detail)
         done.append((shape, top))
         roofs.append(top - par)
     return done
@@ -731,9 +742,14 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
     d = surfaces(p, hand)
-    walks = unary_union([w for _, w in front_walks(p, table, hand, d)[0]])
+    each, laid = front_walks(p, table, hand, d)[0], {}
+    for key, w in each:
+        if "walk" in (table.get(key) or {}):
+            laid.setdefault(tuple(table[key]["walk"]), []).append(w)
+    walks = unary_union([w for _, w in each])
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
-    ground(m, p, d, holes, ends, walks, where["square"])
+    laid = {k: unary_union(v) for k, v in laid.items()}
+    ground(m, p, d, holes, ends, walks, where["square"], laid)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
     p.own.grown(p.d)  # trees whose kind somebody saw
