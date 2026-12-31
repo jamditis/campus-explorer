@@ -229,17 +229,14 @@ function inset(x, y, z) {
   // the foot of that edge, which hangs up to a metre down, moves with it
   const to = c && c.edge > c.z + 0.01 ? CLIMBS : INSIDE;
   if (out <= -to || out >= OVER + 0.01 || rise(x, y, c.edge) <= 0.02) return null;
-  // only under a curb that goes on to both sides, and only where the ground ends there: at a curb's end, or where a walk runs on
-  // before it, the move would open a hole
-  const at = (o, s) => [x + c.n[0] * (o - out) - c.n[1] * s, y + c.n[1] * (o - out) + c.n[0] * s];
-  if (![-0.35, 0, 0.35].every(s => tops.top(...at(-0.07, s)) !== null) || near(...at(OVER + 0.05, 0), c.edge, 0.15, 0.15)?.[1] !== 'road') return null;
+  if (beside(x, y, c.edge, 0.9, true)) return null; // beside a road the ground is cut instead (strips)
   return [-c.n[0] * (out + to), -c.n[1] * (out + to)];
 }
 // where (x, y) lies at the nearest curb: { out: metres toward the road from its road edge, top, strip }
-function beside(x, y, z, r = 0.6) {
+function beside(x, y, z, r = 0.6, road = false) {
   let best = r, at = null;
-  for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5) {
-    best = d; at = { out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip };
+  for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5 && (c.strip || !road)) {
+    best = d; at = { along: Math.abs((y - b) * c.n[0] - (x - a) * c.n[1]), out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip };
   }
   return at;
 }
@@ -252,9 +249,11 @@ const rise = (x, y, z) => {
 };
 // ground at a curb ends under its top, also where it climbs toward the road; the strip of an older plan's walk or lawn that
 // reaches out before the curb stays with the road
+const CUT = 0.02 - WIDTH; // metres from the curb's road edge: under the curb, near its back
 function settle(x, y, z, d) {
   const c = d > 0 ? beside(x, y, z) : null;
   if (!c || c.out < -0.3) return d;
+  if (c.strip && c.along < 0.2 && c.out > CUT + 0.01) return 0; // before the cut
   if (c.out > OVER) return c.strip ? 0 : d;
   return Math.max(0, Math.min(d, c.top - 0.002 - z));
 }
@@ -362,14 +361,14 @@ function finer(doc, q, w, bends) {
   n.split += added.length;
   return prim;
 }
-// such a strip is cut from the ground behind along the middle of the curb, which hides the step. Often it is a few centimetres
+// such a strip is cut from the ground behind under the curb, which hides the step. Often it is a few centimetres
 // wide: the road ends on a true arc and the curb runs on a chord of it. Returns the corners that stay
 function strips(doc, q, w) {
-  const MID = -WIDTH / 2, FRONT = 0.003, low = new Set();
+  const FRONT = CUT + 0.01, low = new Set();
   // the triangles there made small first, so that all their corners lie at this curb
-  q.prim = finer(doc, q, w, (...t) => nearCurb(t) && t.some(p => { const c = beside(...p, 0.4); return c?.strip && c.out > FRONT && c.out < 0.6; }));
+  q.prim = finer(doc, q, w, (...t) => nearCurb(t) && t.some(p => { const c = beside(...p, 0.4, true); return c && c.out > FRONT; }));
   const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length;
-  const out = P.map(p => { const c = beside(...p, 0.9); return c?.strip ? c.out : null; });
+  const out = P.map(p => beside(...p, 1.2, true)?.out ?? null);
   if (!out.some(o => o > FRONT)) return low;
   const added = [], twin = new Map(), tris = [];
   const make = (key, weights) => { let i = twin.get(key); if (i === undefined) { i = size + added.length; added.push(weights); twin.set(key, i); if (key[0] === 'f') low.add(i); } return i; };
@@ -377,11 +376,11 @@ function strips(doc, q, w) {
     const T = [ix[t], ix[t + 1], ix[t + 2]], o = T.map(i => out[i]);
     if (o.includes(null) || Math.max(...o) <= FRONT) { tris.push(...T); continue; }
     for (const side of ['f', 'b']) {
-      const inside = v => side === 'f' ? v >= MID : v < MID, ring = [];
+      const inside = v => side === 'f' ? v >= CUT : v < CUT, ring = [];
       T.forEach((i, k) => {
         const j = T[(k + 1) % 3], [a, b] = [o[k], o[(k + 1) % 3]];
         if (inside(a)) ring.push(side === 'f' ? make(`f${i}`, [[i, 1]]) : i);
-        if (inside(a) !== inside(b)) { const [g, h, c, d] = i < j ? [i, j, a, b] : [j, i, b, a], u = (MID - c) / (d - c); ring.push(make(`${side}${g} ${h}`, [[g, 1 - u], [h, u]])); }
+        if (inside(a) !== inside(b)) { const [g, h, c, d] = i < j ? [i, j, a, b] : [j, i, b, a], u = (CUT - c) / (d - c); ring.push(make(`${side}${g} ${h}`, [[g, 1 - u], [h, u]])); }
       });
       for (let k = 2; k < ring.length; k++) tris.push(ring[0], ring[k - 1], ring[k]);
     }
