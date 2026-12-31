@@ -16,18 +16,18 @@ const node = () => { const on = {}, classes = new Set(); return { prepend() {}, 
 globalThis.document = { body: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true });
 const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
-const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} };
+const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
 /** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called. */
 async function visit(set, { slow = null, lost = false, late = false, near = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
   const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }] };
   const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [900, 1, 900] }] });
   globalThis.fetch = async url => {
-    const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
+    const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/smallrooms\.json$/.test(f)) return new Response('{"rooms":[]}'); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
     asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; return lost ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square); }
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
-  Object.assign(app, { THREE, clocks, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
+  Object.assign(app, { THREE, clocks, doors, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
   const player = app.player = createPlayer(app); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at } = {}) => { player.stop(); if (mode === 'orbit') { app.state.mode = mode; return; } player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });

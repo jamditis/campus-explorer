@@ -1,0 +1,38 @@
+{
+ "about": "The rooms behind the doors of buildings (tools/town/rooms.py), written by tools/web-export/room_pack.mjs: places in the viewer's metres",
+ "rooms": [
+  {
+   "id": "bloomfield_parkhouse",
+   "place": "bloomfield",
+   "door": [
+    518.16,
+    36.43,
+    6492.3
+   ],
+   "ring": [
+    [
+     511.83,
+     6494.03
+    ],
+    [
+     531.35,
+     6487.6
+    ],
+    [
+     528.52,
+     6478.99
+    ],
+    [
+     508.99,
+     6485.43
+    ]
+   ],
+   "y0": 36.38,
+   "y1": 40.48,
+   "ceiling": 40.43,
+   "file": "parkhouse_3.glb",
+   "bytes": 267456,
+   "sha256": "4825923bdbdcdc09fa562b11820a7ec12b60f22bf2366f3fd9ac73dd8e1d707e"
+  }
+ ]
+}

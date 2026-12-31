@@ -1,0 +1,85 @@
+// The rooms behind the doors of Bloomfield's buildings: each a small model of its own (models/rooms/, tools/town/rooms.py),
+// which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
+// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors), and what is marked
+// to move in it (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { compileReady } from './compile.js';
+import { doorFrom, leafMove } from './doors-math.js';
+import { fetchBytes, retryWait } from './fetching.js';
+import { inVolume } from './rooms-math.js';
+import { parseSmallRooms, roomsFor, wayAt } from './smallrooms-math.js';
+
+const BASE = './models/rooms/';
+const STILL = 0.5; // with reduced motion: how far along its way everything stands
+
+/** `place`: the place whose rooms these are (app.away); `json`: viewer/smallrooms.json. */
+export function createSmallRooms(app, place, json) {
+  const rooms = parseSmallRooms(json, place), here = new Map(); // id -> { stop } on its way, { root, room, movers } when it stands
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), calm = matchMedia('(prefers-reduced-motion: reduce)'), _m = new THREE.Matrix4();
+  const lost = new Map(); // id -> { fails, at }: a room whose download failed, and when it is asked for again
+  let t = 0;
+
+  const walker = () => (app.away === place && app.state.mode === 'walk' && app.player.placed ? app.player.position : null);
+  function check() {
+    if (app.away === place && !walker() && here.size) return; // a look from above in between: what stands stays
+    const want = roomsFor(rooms, walker(), here);
+    for (const id of [...here.keys()]) if (!want.has(id)) drop(id);
+    for (const r of rooms) if (want.has(r.id) && !here.has(r.id) && !(performance.now() < lost.get(r.id)?.at)) bring(r);
+  }
+  async function bring(room) {
+    const stop = new AbortController(), entry = { stop }; here.set(room.id, entry);
+    let root = null;
+    try {
+      const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
+      ({ scene: root } = await loader.parseAsync(bytes, BASE)); stop.signal.throwIfAborted();
+      root.name = `room_${room.id}`; root.updateMatrixWorld(true);
+      app.look.decorate(root); await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); stop.signal.throwIfAborted();
+    } catch (e) {
+      if (root) discard(root);
+      if (stop.signal.aborted) return;
+      const fails = (lost.get(room.id)?.fails ?? 0) + 1; console.warn(e); here.delete(room.id); lost.set(room.id, { fails, at: performance.now() + retryWait(fails) }); // with a step after that
+      return;
+    }
+    lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
+    app.scene.add(root); app.world.addGuest(root); light(); move(entry);
+    app.doors.free(room.id, true); app.emit('room', { id: room.id, root }); app.look.invalidateShadows(); app.invalidate();
+  }
+  function drop(id) {
+    const { stop, root } = here.get(id); here.delete(id); stop.abort();
+    if (!root) return;
+    app.doors.free(id, false); root.traverse(o => { if (o.isMesh) app.world.removeSolid(o); });
+    app.emit('room', { id, root: null }); app.scene.remove(root); discard(root); light(); app.look.invalidateShadows(); app.invalidate();
+  }
+  function discard(root) {
+    app.look.forget(root);
+    root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
+  }
+  /** The rooms that stand have an interior's light, beside the campus's own. */
+  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root).map(e => e.room)]); }
+
+  function moversOf(root) {
+    const out = [];
+    root.traverse(o => {
+      const way = o.userData.move, how = doorFrom(way); if (!how || !(way.seconds > 0)) return;
+      o.matrixAutoUpdate = false; out.push({ o, how, way, base: o.matrixWorld.clone(), parentInv: o.parent.matrixWorld.clone().invert() });
+    });
+    return out;
+  }
+  function move({ movers }) {
+    for (const { o, how, way, base, parentInv } of movers) {
+      _m.fromArray(leafMove(how, calm.matches ? STILL : wayAt(t, way)));
+      o.matrix.copy(parentInv).multiply(_m).multiply(base); app.world.refit(o); // what a walker meets goes along
+    }
+  }
+  function step(dt) {
+    if (!here.size || calm.matches || app.away !== place) return;
+    const { x, y, z } = app.camera.position;
+    for (const e of here.values()) if (e.movers?.length && inVolume(e.room, x, y, z, 1)) { t += dt; move(e); app.redraw(); }
+  }
+
+  app.on('camera', check); app.on('mode', check); app.on('away', check); app.on('frame', ({ dt }) => step(dt));
+  check();
+  return { rooms, has: id => !!here.get(id)?.root };
+}

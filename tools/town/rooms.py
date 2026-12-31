@@ -1,0 +1,102 @@
+"""The rooms behind the doors of a town's buildings: each a small model of its own that the viewer
+loads when a walker comes near its door (viewer/smallrooms.js).
+
+usage: python tools/town/rooms.py PLACE_DIR OUT_DIR [NAME ...]
+
+A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorway.leaves had it) and
+`room(p)`, which returns
+  door     the door's middle at the floor, in the plan's frame
+  ring     the corners of the room's inside, in the plan's frame
+  floor, ceiling   heights over the sea
+  draw(m)  draws it
+Writes OUT_DIR/<name>.glb with what viewer/smallrooms.json needs in the scene's extras;
+tools/web-export/room_pack.mjs packs them. Ends with an error when a part hangs in the air or is
+inside out."""
+
+import argparse
+import importlib
+import importlib.util
+import sys
+from pathlib import Path
+
+import build
+import byhand
+import letters
+import loose
+import mesh
+import outward
+
+
+def modules(folder, names=()):
+    """{name: module} of a place's rooms."""
+    out = {}
+    for path in sorted((Path(folder) / "rooms").glob("*.py")):
+        if not names or path.stem in names:
+            spec = importlib.util.spec_from_file_location(f"room_{path.stem}", path)
+            out[path.stem] = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(out[path.stem])
+    return out
+
+
+def facts(module, room, where):
+    """What the viewer needs to know of a room before it loads it, in the viewer's frame."""
+    ox, oy = where["origin"]
+    at = lambda x, y, z: [round(x + ox, 2), round(z, 2), round(-y - oy, 2)]  # noqa: E731
+    low, high = room["floor"], room["ceiling"]
+    return {
+        "id": module.KEY,
+        "place": where["name"],
+        "door": at(*room["door"][:2], low),
+        "ring": [at(x, y, 0)[::2] for x, y in room["ring"]],
+        "y0": round(low - 0.05, 2),
+        "y1": round(high + 0.05, 2),
+        "ceiling": round(high, 2),
+    }
+
+
+def model(room, where):
+    """The room as a mesh, and what is wrong with it."""
+    m = mesh.Mesh(where["square"], where["name"], "ROOM")
+    letters.past.clear()
+    with m.inferred():
+        room["draw"](m)
+    wrong = [
+        f"hangs in the air: {size} m at {at}"
+        for at, size in loose.town(m, lambda x, y: room["floor"])
+    ]
+    wrong += [f"inside out: {name}, {size} m at {at}" for name, at, size in outward.town(m)]
+    wrong += [f"reaches past its wall: {text!r}" for text, *_ in letters.past]
+    return m, wrong
+
+
+def main():
+    ask = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ask.add_argument("place", type=Path)
+    ask.add_argument("out", type=Path)
+    ask.add_argument("names", nargs="*")
+    args = ask.parse_args()
+    sys.path.insert(0, str(args.place))
+    where = build.read(args.place, "place")
+    p = build.Plan(build.read(args.place, "plan"), importlib.import_module("own"))
+    byhand.modules(args.place)  # a room imports what it shares with its outside: hand_<name>
+    args.out.mkdir(parents=True, exist_ok=True)
+    bad = False
+    for name, module in modules(args.place, args.names).items():
+        room = module.room(p)
+        m, wrong = model(room, where)
+        for line in wrong:
+            print(f"{name}: {line}")
+        bad = bad or bool(wrong)
+        mesh.write_glb(
+            m.square(None, None, where["origin"]),
+            args.out / f"{name}.glb",
+            {"room": facts(module, room, where)},
+            "campus-explorer tools/town/rooms.py",
+        )
+        print(f"{name}: {m.triangles()} triangles")
+    if bad:
+        raise SystemExit("some parts are wrong")
+
+
+if __name__ == "__main__":
+    main()

@@ -9,6 +9,7 @@ import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
+import { createSmallRooms } from './smallrooms.js';
 import { planTown } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
@@ -57,7 +58,9 @@ export function createBloomfield(app, { away }) {
   const bytes = (url, how) => fetchBytes(url, how).catch(() => fetchBytes(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
   /** The town's own data, once: where its squares lie, and its trains. */
-  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null;
+  const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
+  /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
+  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
     meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
@@ -72,7 +75,7 @@ export function createBloomfield(app, { away }) {
     let last = Promise.resolve();
     const alone = job => (last = last.then(async () => { await pause(); stop.signal.throwIfAborted(); return job(); }));
     load.ready = (async () => {
-      const data = know(how); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
+      const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       load.spawn = arrive ? meta.platform : meta.spawn;
       const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.rest = rest;
@@ -141,5 +144,5 @@ export function createBloomfield(app, { away }) {
     if (mode === 'orbit') { app.camera.position.copy(eye); app.controls.target.copy(aim); app.controls.update(); }
     app.invalidate();
   }
-  return { go, leave, know, get busy() { return busy; } };
+  return { go, leave, know, get busy() { return busy; }, get rooms() { return rooms; } };
 }
