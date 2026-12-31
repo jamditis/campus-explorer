@@ -6,6 +6,7 @@
 import { sceneAt, scenePose, sceneRun } from './ride-scenes.js';
 import { lensFor } from './shot-math.js';
 import { pointAt, trainsOn } from './trains-math.js';
+import { createStory } from './ride-story.js';
 
 const FADE = 450; // ms; style.css .ride-film has the same
 const STILL_PX = 1600; // the picture on top is at most so wide
@@ -17,7 +18,9 @@ export function createRideFilm(app) {
   const late = make('div', 'ride-late'), veil = make('div', 'ride-veil'); // late: "Skip" comes a moment into the film (style.css); veil: the blur past the last shot
   root.id = 'ride-film'; root.hidden = backBtn.hidden = skipBtn.hidden = true; backBtn.type = skipBtn.type = 'button';
   still.setAttribute('aria-hidden', 'true');
-  late.append(skipBtn); root.append(still, veil, backBtn, late); document.body.append(root);
+  late.append(skipBtn);
+  const story = createStory(); // past the last shot: pictures and lines over the still
+  root.append(still, veil, story.box, backBtn, late); document.body.append(root);
 
   let shot = null, t0 = 0, plan = null; // shot: the one that plays, since t0; plan: its day's trains
   let skip = null, cancel = null, held = false; // held: the still is on top, and nothing is drawn under it
@@ -40,13 +43,13 @@ export function createRideFilm(app) {
     still.width = Math.max(1, Math.round(from.width * k)); still.height = Math.max(1, Math.round(from.height * k)); still.getContext('2d').drawImage(from, 0, 0, still.width, still.height);
     still.classList.add('on'); app.covered = held = true;
   }
-  /** Fade to what is under the still, once that has been drawn. */
-  async function thaw() {
-    if (!held) return;
-    app.covered = held = false; await drawn(2); still.classList.remove('on'); await sleep(FADE);
+  /** Fade to what is under the still, once that has been drawn; `show` runs as the fade begins. */
+  async function thaw(show) {
+    if (!held) return show?.();
+    app.covered = held = false; await drawn(2); still.classList.remove('on'); show?.(); await sleep(FADE);
   }
   /** The end of a trip: the page is the visitor's again. */
-  async function end() { root.classList.remove('play'); veil.classList.remove('on'); await thaw(); still.classList.remove('drift'); root.hidden = true; document.body.classList.remove('riding'); }
+  async function end() { root.classList.remove('play'); veil.classList.remove('on'); await thaw(story.end); still.classList.remove('drift'); story.clear(); root.hidden = true; document.body.classList.remove('riding'); }
   /** After `n` drawn pictures, or 1.5 s. */
   const drawn = n => new Promise(done => {
     const stop = () => { app.off('drawn', on); clearTimeout(timer); done(); }, on = () => { if (--n > 0) app.invalidate(); else stop(); };
@@ -56,7 +59,7 @@ export function createRideFilm(app) {
   /** The camera `t` seconds into shot `s`. */
   function pose(s, t) {
     const [train] = trainsOn([sceneRun(plan, s)], sceneAt(plan, s) + t), route = app.trains.tracks.routes[s.route];
-    const p = scenePose(s, t, m => pointAt(route, (train?.s ?? 0) + m, []));
+    const p = scenePose(s.tall && camera.aspect < 1 ? { ...s, ...s.tall } : s, t, m => pointAt(route, (train?.s ?? 0) + m, []));
     return { ...p, fov: lensFor(p.fov, camera.aspect) };
   }
   function apply(p) {
@@ -86,7 +89,7 @@ export function createRideFilm(app) {
    */
   async function play({ shots = [], more, day = () => app.trains.plan, ready, name }) {
     const list = shots.length ? shots : more, must = !calm && (shots.length > 0 || !app.covered); // must: the first shot plays also when all is ready
-    let done = false, went = true, over = false, past = false, ended = false, blurred = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
+    let done = false, went = true, over = false, past = false, ended = false, covered = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
     const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), woken = () => new Promise(r => { nudge = r; });
     const opens = i => went && !over && (!done || must && i === 0); // the cut before shot `i`: whether it plays
     const tell = () => { if (ended) return; skipBtn.hidden = !done || over; backBtn.hidden = done || !past; }; // `ready` can settle after this film, under the next one's buttons
@@ -109,7 +112,8 @@ export function createRideFilm(app) {
           if (i === 0) {
             hold(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
             controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
-            app.look.setFilm(true); raise(); cut(s); app.emit('film'); await thaw();
+            app.look.setFilm(true); raise(); cut(s); app.emit('film');
+            await thaw(() => cut(s)); // the shot's clock starts with the first picture that is seen
           } else cut(s);
           if (calm) break; // one still picture
           if (list[i + 1]) stands(seen(i + 1));
@@ -118,13 +122,14 @@ export function createRideFilm(app) {
       }
       if (went && !done) {
         past = true; tell();
-        if (shot && !calm) { // the blur comes while the train still runs
-          veil.addEventListener('transitionend', () => { blurred = true; nudge?.(); }, { once: true }); veil.classList.add('on');
-          while (went && !done && !blurred) await woken();
+        if (shot && !calm) { // a picture comes over the train while it still runs; with none to hand, a blur
+          const blur = () => new Promise(r => { veil.addEventListener('transitionend', r, { once: true }); veil.classList.add('on'); });
+          (story.show() ?? blur()).then(() => { covered = true; nudge?.(); });
+          while (went && !done && !covered) await woken();
         }
       }
       if (went && !done) { // nothing is drawn under the picture, so that the load has the machine
-        hold(); unset(); if (!calm) { veil.classList.add('on'); still.classList.add('drift'); } raise();
+        hold(); unset(); if (!calm) { veil.classList.add('on'); still.classList.add('drift'); } story.run(); raise();
         while (went && !done) await woken();
       }
     } finally {
@@ -133,5 +138,5 @@ export function createRideFilm(app) {
     }
     return went;
   }
-  return { play, hold, end };
+  return { play, hold, end, ahead: story.ahead };
 }

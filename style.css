@@ -543,7 +543,17 @@ body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load):not(#say){displ
 @keyframes ride-late{from{visibility:hidden}}
 .ride-still.drift{animation:ride-drift 40s ease-out forwards}
 @keyframes ride-drift{to{transform:scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.ride-still.drift{animation:none}}
+/* past the last shot (viewer/ride-story.js): a picture in one slow move that goes there and back, and one line at a time */
+.ride-story{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s linear,visibility 0s .45s}
+.ride-story.on{opacity:1;visibility:visible;transition:none}
+.ride-picture{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.5s linear;animation:ride-ken 12s ease-in-out infinite alternate}
+.ride-picture.on{opacity:1}
+@keyframes ride-ken{to{transform:scale(1.1) translate(-1.5%,-1%)}}
+.ride-fact{position:absolute;z-index:1;left:0;right:0;bottom:calc(9vh + 28px + env(safe-area-inset-bottom,0px));margin:0 auto;padding:40px 20px 0;max-width:32em;box-sizing:border-box;text-align:center;font-size:18px;line-height:1.45;text-wrap:balance;text-shadow:0 1px 3px #000,0 0 14px #000;animation:ride-line 7s linear infinite}
+.ride-fact:empty{display:none}
+@keyframes ride-line{0%,100%{opacity:0}8%,92%{opacity:1}}
+@keyframes ride-hold{from,to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ride-still.drift,.ride-picture{animation:none}.ride-fact{animation-name:ride-hold}}
 .ride-button{min-width:64px;min-height:44px;padding:0 14px;background:none;border:0;color:inherit;font:inherit;text-shadow:inherit;cursor:pointer}
 /* In another place (viewer/away.js) what works only on the campus goes. */
 body.away :is(#load-rest,.follow,#trains-row,#tool-tour,#tool-cinema){display:none}

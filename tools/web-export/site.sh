@@ -58,7 +58,7 @@ node "$W/preload.mjs" "$OUT"
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|sw\.js$|LICENSE|social-card\.png$)|\.md$")
+skip = re.compile(r"^(models/|viewer/ending-|sw\.js$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
 h = hashlib.sha256(json.dumps(shell).encode())
