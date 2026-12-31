@@ -1,0 +1,41 @@
+{
+ "zone": "uppermountain door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {},
+ "surfaces": [
+  {
+   "name": "door way of a house at -337, 496",
+   "kind": "concrete",
+   "ring": [
+    [
+     -333.14,
+     495.62
+    ],
+    [
+     -333.44,
+     494.46
+    ],
+    [
+     -336.86,
+     495.32
+    ],
+    [
+     -337.38,
+     495.65
+    ],
+    [
+     -336.93,
+     496.78
+    ],
+    [
+     -335.68,
+     496.26
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  }
+ ]
+}

@@ -1,0 +1,229 @@
+{
+ "zone": "crossingsground door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {},
+ "surfaces": [
+  {
+   "name": "door way of Hawk Crossings at -310, 650",
+   "kind": "concrete",
+   "ring": [
+    [
+     -310.19,
+     649.06
+    ],
+    [
+     -310.03,
+     650.39
+    ],
+    [
+     -309.47,
+     650.32
+    ],
+    [
+     -308.86,
+     650.63
+    ],
+    [
+     -308.26,
+     649.43
+    ],
+    [
+     -308.82,
+     649.15
+    ],
+    [
+     -308.85,
+     648.89
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Hawk Crossings at -304, 673",
+   "kind": "concrete",
+   "ring": [
+    [
+     -302.53,
+     673.39
+    ],
+    [
+     -300.53,
+     673.05
+    ],
+    [
+     -299.85,
+     673.38
+    ],
+    [
+     -299.27,
+     672.18
+    ],
+    [
+     -300.23,
+     671.71
+    ],
+    [
+     -300.95,
+     671.71
+    ],
+    [
+     -304.04,
+     672.32
+    ],
+    [
+     -303.86,
+     673.65
+    ],
+    [
+     -302.52,
+     673.46
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Hawk Crossings at -299, 688",
+   "kind": "concrete",
+   "ring": [
+    [
+     -298.01,
+     689.05
+    ],
+    [
+     -295.79,
+     688.3
+    ],
+    [
+     -295.79,
+     688.48
+    ],
+    [
+     -294.45,
+     688.48
+    ],
+    [
+     -294.45,
+     687.6
+    ],
+    [
+     -295.1,
+     686.95
+    ],
+    [
+     -295.99,
+     686.95
+    ],
+    [
+     -297.82,
+     687.57
+    ],
+    [
+     -298.9,
+     687.72
+    ],
+    [
+     -298.72,
+     689.05
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Hawk Crossings at -280, 737",
+   "kind": "concrete",
+   "ring": [
+    [
+     -279.95,
+     736.04
+    ],
+    [
+     -279.79,
+     737.36
+    ],
+    [
+     -278.27,
+     737.28
+    ],
+    [
+     -278.27,
+     735.96
+    ],
+    [
+     -278.6,
+     735.96
+    ],
+    [
+     -278.61,
+     735.87
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Hawk Crossings at -273, 768",
+   "kind": "concrete",
+   "ring": [
+    [
+     -272.01,
+     768.28
+    ],
+    [
+     -269.77,
+     767.54
+    ],
+    [
+     -269.55,
+     767.54
+    ],
+    [
+     -269.55,
+     767.73
+    ],
+    [
+     -268.21,
+     767.73
+    ],
+    [
+     -268.21,
+     766.84
+    ],
+    [
+     -268.84,
+     766.22
+    ],
+    [
+     -269.99,
+     766.22
+    ],
+    [
+     -271.93,
+     766.86
+    ],
+    [
+     -272.89,
+     766.98
+    ],
+    [
+     -272.73,
+     768.3
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  }
+ ]
+}

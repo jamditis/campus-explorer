@@ -1,0 +1,1061 @@
+{
+ "zone": "gatestreets door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {
+  "door way of a garage at -257, -366": [
+   [
+    -257.37,
+    -366.83,
+    118.365
+   ],
+   [
+    -257.8,
+    -366.69,
+    118.355
+   ],
+   [
+    -256.51,
+    -364.29,
+    118.365
+   ],
+   [
+    -256.94,
+    -364.14,
+    118.355
+   ],
+   [
+    -257.72,
+    -363.82,
+    118.281
+   ],
+   [
+    -258.62,
+    -366.46,
+    118.253
+   ]
+  ],
+  "door way of a garage at -251, -349": [
+   [
+    -251.31,
+    -350.7,
+    118.605
+   ],
+   [
+    -251.74,
+    -350.56,
+    118.595
+   ],
+   [
+    -250.51,
+    -348.1,
+    118.605
+   ],
+   [
+    -250.94,
+    -347.97,
+    118.595
+   ],
+   [
+    -251.74,
+    -347.67,
+    118.505
+   ],
+   [
+    -252.57,
+    -350.36,
+    118.487
+   ]
+  ],
+  "door way of a garage at -352, -300": [
+   [
+    -350.56,
+    -300.06,
+    113.905
+   ],
+   [
+    -350.67,
+    -300.5,
+    113.895
+   ],
+   [
+    -353.18,
+    -299.42,
+    113.905
+   ],
+   [
+    -353.28,
+    -299.85,
+    113.895
+   ],
+   [
+    -353.61,
+    -300.96,
+    113.802
+   ],
+   [
+    -350.9,
+    -301.63,
+    113.816
+   ]
+  ],
+  "door way of a garage at -399, -378": [
+   [
+    -397.38,
+    -377.85,
+    113.345
+   ],
+   [
+    -397.49,
+    -378.28,
+    113.335
+   ],
+   [
+    -400.0,
+    -377.17,
+    113.345
+   ],
+   [
+    -400.11,
+    -377.61,
+    113.335
+   ],
+   [
+    -400.37,
+    -378.42,
+    113.272
+   ],
+   [
+    -397.66,
+    -379.12,
+    113.213
+   ]
+  ],
+  "door way of a garage at -386, -363": [
+   [
+    -386.9,
+    -362.19,
+    113.265
+   ],
+   [
+    -386.79,
+    -361.76,
+    113.255
+   ],
+   [
+    -384.28,
+    -362.87,
+    113.265
+   ],
+   [
+    -384.17,
+    -362.43,
+    113.255
+   ],
+   [
+    -386.78,
+    -358.02,
+    113.195
+   ],
+   [
+    -383.98,
+    -358.02,
+    113.244
+   ],
+   [
+    -383.98,
+    -361.6,
+    113.23
+   ],
+   [
+    -383.91,
+    -361.62,
+    113.231
+   ]
+  ],
+  "door way of a garage at -354, -370": [
+   [
+    -355.5,
+    -369.38,
+    113.745
+   ],
+   [
+    -355.39,
+    -368.94,
+    113.735
+   ],
+   [
+    -352.88,
+    -370.02,
+    113.745
+   ],
+   [
+    -352.78,
+    -369.59,
+    113.735
+   ],
+   [
+    -352.52,
+    -368.77,
+    113.704
+   ],
+   [
+    -355.24,
+    -365.43,
+    113.681
+   ],
+   [
+    -352.46,
+    -365.63,
+    113.775
+   ],
+   [
+    -352.69,
+    -368.73,
+    113.701
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "door way of a house at -257, -313",
+   "kind": "concrete",
+   "ring": [
+    [
+     -256.32,
+     -312.7
+    ],
+    [
+     -256.79,
+     -313.86
+    ],
+    [
+     -257.35,
+     -313.68
+    ],
+    [
+     -258.04,
+     -313.35
+    ],
+    [
+     -258.01,
+     -313.28
+    ],
+    [
+     -259.79,
+     -312.22
+    ],
+    [
+     -260.98,
+     -312.22
+    ],
+    [
+     -260.98,
+     -311.02
+    ],
+    [
+     -259.45,
+     -311.02
+    ],
+    [
+     -257.37,
+     -312.27
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -257, -366",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -257.34,
+     -366.9
+    ],
+    [
+     -256.45,
+     -364.25
+    ],
+    [
+     -257.72,
+     -363.82
+    ],
+    [
+     -258.62,
+     -366.46
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -257, -366",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -251, -349",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -251.28,
+     -350.76
+    ],
+    [
+     -250.45,
+     -348.07
+    ],
+    [
+     -251.74,
+     -347.67
+    ],
+    [
+     -252.57,
+     -350.36
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -251, -349",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -293, -414",
+   "kind": "concrete",
+   "ring": [
+    [
+     -294.4,
+     -414.38
+    ],
+    [
+     -295.16,
+     -416.88
+    ],
+    [
+     -296.3,
+     -416.54
+    ],
+    [
+     -295.36,
+     -413.38
+    ],
+    [
+     -294.54,
+     -413.17
+    ],
+    [
+     -294.36,
+     -412.69
+    ],
+    [
+     -293.1,
+     -413.18
+    ],
+    [
+     -293.55,
+     -414.34
+    ],
+    [
+     -293.87,
+     -414.24
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -276, -364",
+   "kind": "concrete",
+   "ring": [
+    [
+     -275.9,
+     -363.52
+    ],
+    [
+     -276.35,
+     -364.68
+    ],
+    [
+     -277.61,
+     -364.19
+    ],
+    [
+     -277.45,
+     -363.8
+    ],
+    [
+     -277.91,
+     -363.22
+    ],
+    [
+     -278.48,
+     -363.22
+    ],
+    [
+     -278.48,
+     -362.02
+    ],
+    [
+     -277.33,
+     -362.02
+    ],
+    [
+     -276.25,
+     -363.39
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -265, -332",
+   "kind": "concrete",
+   "ring": [
+    [
+     -265.53,
+     -332.3
+    ],
+    [
+     -265.08,
+     -331.14
+    ],
+    [
+     -266.34,
+     -330.65
+    ],
+    [
+     -266.79,
+     -331.81
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -352, -300",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -353.61,
+     -300.96
+    ],
+    [
+     -353.21,
+     -299.36
+    ],
+    [
+     -350.5,
+     -300.03
+    ],
+    [
+     -350.9,
+     -301.63
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -352, -300",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -392, -307",
+   "kind": "concrete",
+   "ring": [
+    [
+     -393.1,
+     -306.94
+    ],
+    [
+     -391.88,
+     -307.23
+    ],
+    [
+     -391.9,
+     -307.33
+    ],
+    [
+     -386.03,
+     -310.51
+    ],
+    [
+     -386.61,
+     -311.57
+    ],
+    [
+     -392.19,
+     -308.53
+    ],
+    [
+     -393.41,
+     -308.25
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial: the walk runs along the front",
+   "grade": false
+  },
+  {
+   "name": "door way of a house at -379, -310",
+   "kind": "concrete",
+   "ring": [
+    [
+     -376.78,
+     -311.34
+    ],
+    [
+     -376.78,
+     -313.48
+    ],
+    [
+     -377.98,
+     -313.48
+    ],
+    [
+     -377.98,
+     -311.9
+    ],
+    [
+     -378.81,
+     -311.22
+    ],
+    [
+     -379.59,
+     -311.03
+    ],
+    [
+     -379.5,
+     -310.65
+    ],
+    [
+     -379.62,
+     -310.55
+    ],
+    [
+     -379.28,
+     -309.72
+    ],
+    [
+     -378.06,
+     -310.01
+    ],
+    [
+     -378.11,
+     -310.23
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial",
+   "grade": false
+  },
+  {
+   "name": "door way of a house at -362, -315",
+   "kind": "concrete",
+   "ring": [
+    [
+     -363.06,
+     -314.7
+    ],
+    [
+     -361.82,
+     -314.99
+    ],
+    [
+     -362.13,
+     -316.3
+    ],
+    [
+     -363.36,
+     -315.98
+    ],
+    [
+     -368.98,
+     -315.98
+    ],
+    [
+     -368.98,
+     -314.78
+    ],
+    [
+     -363.08,
+     -314.78
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -399, -378",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -397.32,
+     -377.81
+    ],
+    [
+     -400.03,
+     -377.11
+    ],
+    [
+     -400.37,
+     -378.42
+    ],
+    [
+     -397.66,
+     -379.12
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -399, -378",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -386, -363",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -384.25,
+     -362.93
+    ],
+    [
+     -386.96,
+     -362.23
+    ],
+    [
+     -386.78,
+     -361.54
+    ],
+    [
+     -386.78,
+     -358.02
+    ],
+    [
+     -383.98,
+     -358.02
+    ],
+    [
+     -383.98,
+     -361.6
+    ],
+    [
+     -383.91,
+     -361.62
+    ],
+    [
+     -383.98,
+     -362.11
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -386, -363",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a garage at -354, -370",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -352.52,
+     -368.77
+    ],
+    [
+     -352.85,
+     -370.08
+    ],
+    [
+     -354.95,
+     -369.56
+    ],
+    [
+     -355.57,
+     -369.49
+    ],
+    [
+     -355.24,
+     -365.43
+    ],
+    [
+     -352.46,
+     -365.63
+    ],
+    [
+     -352.69,
+     -368.73
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of a garage at -354, -370",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -389, -395",
+   "kind": "concrete",
+   "ring": [
+    [
+     -389.6,
+     -394.88
+    ],
+    [
+     -388.36,
+     -395.17
+    ],
+    [
+     -388.67,
+     -396.48
+    ],
+    [
+     -389.78,
+     -396.22
+    ],
+    [
+     -394.23,
+     -396.22
+    ],
+    [
+     -394.23,
+     -395.02
+    ],
+    [
+     -389.63,
+     -395.02
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -374, -345",
+   "kind": "concrete",
+   "ring": [
+    [
+     -375.02,
+     -344.93
+    ],
+    [
+     -374.68,
+     -341.95
+    ],
+    [
+     -373.48,
+     -342.11
+    ],
+    [
+     -373.71,
+     -343.86
+    ],
+    [
+     -373.49,
+     -343.91
+    ],
+    [
+     -373.8,
+     -345.22
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -360, -401",
+   "kind": "concrete",
+   "ring": [
+    [
+     -365.44,
+     -402.24
+    ],
+    [
+     -365.5,
+     -401.04
+    ],
+    [
+     -360.35,
+     -400.8
+    ],
+    [
+     -360.3,
+     -400.56
+    ],
+    [
+     -359.08,
+     -400.85
+    ],
+    [
+     -359.39,
+     -402.16
+    ],
+    [
+     -360.1,
+     -401.99
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -347, -320",
+   "kind": "concrete",
+   "ring": [
+    [
+     -343.94,
+     -324.53
+    ],
+    [
+     -344.88,
+     -325.27
+    ],
+    [
+     -348.01,
+     -321.36
+    ],
+    [
+     -348.29,
+     -321.29
+    ],
+    [
+     -348.23,
+     -321.07
+    ],
+    [
+     -348.3,
+     -320.99
+    ],
+    [
+     -347.98,
+     -319.98
+    ],
+    [
+     -346.74,
+     -320.27
+    ],
+    [
+     -346.88,
+     -320.85
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -343, -353",
+   "kind": "concrete",
+   "ring": [
+    [
+     -343.48,
+     -352.99
+    ],
+    [
+     -343.29,
+     -352.19
+    ],
+    [
+     -343.51,
+     -350.62
+    ],
+    [
+     -342.33,
+     -350.44
+    ],
+    [
+     -342.11,
+     -351.93
+    ],
+    [
+     -341.95,
+     -351.97
+    ],
+    [
+     -342.05,
+     -352.38
+    ],
+    [
+     -342.0,
+     -352.73
+    ],
+    [
+     -342.32,
+     -353.33
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial",
+   "grade": false
+  },
+  {
+   "name": "door way of a house at -336, -409",
+   "kind": "concrete",
+   "ring": [
+    [
+     -339.77,
+     -411.06
+    ],
+    [
+     -340.15,
+     -409.92
+    ],
+    [
+     -336.36,
+     -408.65
+    ],
+    [
+     -336.3,
+     -408.4
+    ],
+    [
+     -335.08,
+     -408.69
+    ],
+    [
+     -335.39,
+     -410.0
+    ],
+    [
+     -336.11,
+     -409.83
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -332, -324",
+   "kind": "concrete",
+   "ring": [
+    [
+     -329.99,
+     -325.35
+    ],
+    [
+     -330.71,
+     -326.31
+    ],
+    [
+     -331.71,
+     -325.56
+    ],
+    [
+     -332.51,
+     -325.37
+    ],
+    [
+     -332.2,
+     -324.06
+    ],
+    [
+     -331.01,
+     -324.31
+    ],
+    [
+     -331.01,
+     -324.58
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -325, -391",
+   "kind": "concrete",
+   "ring": [
+    [
+     -324.11,
+     -391.63
+    ],
+    [
+     -325.42,
+     -391.32
+    ],
+    [
+     -325.13,
+     -390.1
+    ],
+    [
+     -324.71,
+     -390.2
+    ],
+    [
+     -320.95,
+     -387.44
+    ],
+    [
+     -320.23,
+     -388.4
+    ],
+    [
+     -324.0,
+     -391.17
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -325, -357",
+   "kind": "concrete",
+   "ring": [
+    [
+     -323.77,
+     -356.37
+    ],
+    [
+     -324.08,
+     -357.68
+    ],
+    [
+     -325.3,
+     -357.39
+    ],
+    [
+     -325.25,
+     -357.18
+    ],
+    [
+     -326.3,
+     -356.48
+    ],
+    [
+     -328.23,
+     -356.48
+    ],
+    [
+     -328.23,
+     -355.28
+    ],
+    [
+     -325.94,
+     -355.28
+    ],
+    [
+     -324.6,
+     -356.17
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  }
+ ]
+}

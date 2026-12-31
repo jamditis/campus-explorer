@@ -1,0 +1,499 @@
+{
+ "zone": "quads door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {
+  "door way of Calcia Hall at -77, 179": [
+   [
+    -77.27,
+    180.1,
+    139.305
+   ],
+   [
+    -76.82,
+    180.07,
+    139.295
+   ],
+   [
+    -77.43,
+    177.88,
+    139.305
+   ],
+   [
+    -76.98,
+    177.84,
+    139.295
+   ],
+   [
+    -74.03,
+    180.04,
+    139.162
+   ],
+   [
+    -74.03,
+    177.72,
+    139.16
+   ],
+   [
+    -75.97,
+    180.04,
+    139.138
+   ]
+  ],
+  "door way of Calcia Hall at -77, 188": [
+   [
+    -76.59,
+    188.74,
+    139.305
+   ],
+   [
+    -76.15,
+    188.71,
+    139.295
+   ],
+   [
+    -76.77,
+    186.5,
+    139.305
+   ],
+   [
+    -76.32,
+    186.46,
+    139.295
+   ],
+   [
+    -75.47,
+    186.35,
+    139.157
+   ],
+   [
+    -73.53,
+    188.8,
+    139.154
+   ],
+   [
+    -73.53,
+    186.44,
+    139.157
+   ],
+   [
+    -75.47,
+    186.44,
+    139.157
+   ]
+  ],
+  "door way of Calcia Hall at -75, 203": [
+   [
+    -75.39,
+    204.46,
+    139.305
+   ],
+   [
+    -74.95,
+    204.43,
+    139.295
+   ],
+   [
+    -75.57,
+    202.28,
+    139.305
+   ],
+   [
+    -75.12,
+    202.24,
+    139.295
+   ],
+   [
+    -72.28,
+    204.53,
+    139.087
+   ],
+   [
+    -72.28,
+    202.23,
+    139.099
+   ],
+   [
+    -74.27,
+    202.23,
+    139.137
+   ],
+   [
+    -74.27,
+    202.13,
+    139.137
+   ]
+  ],
+  "door way of Russ Hall at -161, -229": [
+   [
+    -161.76,
+    -228.5,
+    123.605
+   ],
+   [
+    -161.65,
+    -228.06,
+    123.595
+   ],
+   [
+    -160.36,
+    -228.84,
+    123.605
+   ],
+   [
+    -160.25,
+    -228.41,
+    123.595
+   ],
+   [
+    -160.0,
+    -227.59,
+    123.625
+   ],
+   [
+    -161.5,
+    -227.22,
+    123.625
+   ]
+  ]
+ },
+ "surfaces": [
+  {
+   "name": "door way of Calcia Hall at -77, 179",
+   "kind": "concrete",
+   "ring": [
+    [
+     -74.03,
+     180.04
+    ],
+    [
+     -74.03,
+     177.72
+    ],
+    [
+     -77.03,
+     177.72
+    ],
+    [
+     -77.6,
+     177.86
+    ],
+    [
+     -77.44,
+     178.45
+    ],
+    [
+     -77.31,
+     180.16
+    ],
+    [
+     -75.97,
+     180.04
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of Calcia Hall at -77, 179",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Calcia Hall at -77, 188",
+   "kind": "concrete",
+   "ring": [
+    [
+     -75.47,
+     186.35
+    ],
+    [
+     -76.82,
+     186.45
+    ],
+    [
+     -76.64,
+     188.8
+    ],
+    [
+     -73.53,
+     188.8
+    ],
+    [
+     -73.53,
+     186.44
+    ],
+    [
+     -75.47,
+     186.44
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of Calcia Hall at -77, 188",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Calcia Hall at -75, 203",
+   "kind": "concrete",
+   "ring": [
+    [
+     -75.44,
+     204.52
+    ],
+    [
+     -72.28,
+     204.53
+    ],
+    [
+     -72.28,
+     202.23
+    ],
+    [
+     -74.27,
+     202.23
+    ],
+    [
+     -74.27,
+     202.13
+    ],
+    [
+     -75.62,
+     202.23
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of Calcia Hall at -75, 203",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Cole Hall at -162, -73",
+   "kind": "concrete",
+   "ring": [
+    [
+     -162.72,
+     -74.69
+    ],
+    [
+     -164.03,
+     -74.37
+    ],
+    [
+     -163.95,
+     -74.05
+    ],
+    [
+     -164.47,
+     -73.8
+    ],
+    [
+     -163.41,
+     -71.64
+    ],
+    [
+     -162.81,
+     -71.94
+    ],
+    [
+     -162.09,
+     -72.12
+    ],
+    [
+     -162.12,
+     -72.24
+    ],
+    [
+     -162.04,
+     -72.27
+    ],
+    [
+     -162.25,
+     -72.78
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Cole Hall at -161, -72",
+   "kind": "concrete",
+   "ring": [
+    [
+     -159.86,
+     -70.7
+    ],
+    [
+     -160.26,
+     -72.3
+    ],
+    [
+     -161.91,
+     -71.89
+    ],
+    [
+     -161.51,
+     -70.29
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Morehead Hall at -15, -59",
+   "kind": "concrete",
+   "ring": [
+    [
+     -16.85,
+     -62.5
+    ],
+    [
+     -15.65,
+     -62.5
+    ],
+    [
+     -15.65,
+     -64.1
+    ],
+    [
+     -16.85,
+     -64.1
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "photograph of December 30, 2026: steps lead down to the walk",
+   "grade": false
+  },
+  {
+   "name": "door way of Panzer Athletic Center at -259, -213",
+   "kind": "concrete",
+   "ring": [
+    [
+     -257.13,
+     -213.66
+    ],
+    [
+     -258.63,
+     -213.28
+    ],
+    [
+     -258.61,
+     -213.21
+    ],
+    [
+     -258.71,
+     -213.19
+    ],
+    [
+     -258.43,
+     -212.07
+    ],
+    [
+     -258.33,
+     -212.09
+    ],
+    [
+     -258.31,
+     -212.02
+    ],
+    [
+     -256.81,
+     -212.4
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Russ Hall at -170, -228",
+   "kind": "concrete",
+   "ring": [
+    [
+     -174.22,
+     -229.5
+    ],
+    [
+     -174.22,
+     -227.25
+    ],
+    [
+     -170.98,
+     -227.25
+    ],
+    [
+     -170.94,
+     -227.08
+    ],
+    [
+     -169.62,
+     -227.4
+    ],
+    [
+     -170.15,
+     -229.58
+    ],
+    [
+     -170.7,
+     -229.5
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of Russ Hall at -161, -229",
+   "kind": "concrete",
+   "ring": [
+    [
+     -161.82,
+     -228.53
+    ],
+    [
+     -160.32,
+     -228.9
+    ],
+    [
+     -160.0,
+     -227.59
+    ],
+    [
+     -161.5,
+     -227.22
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "field": "door way of Russ Hall at -161, -229",
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of the Speech Building at 73, 127",
+   "kind": "concrete",
+   "ring": [
+    [
+     74.29,
+     126.46
+    ],
+    [
+     70.79,
+     127.95
+    ],
+    [
+     68.29,
+     122.12
+    ],
+    [
+     71.78,
+     120.62
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial: a pale walk 3.8 m wide",
+   "grade": false
+  }
+ ]
+}

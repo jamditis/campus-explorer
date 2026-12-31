@@ -1,0 +1,40 @@
+{
+ "zone": "valleybank door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {},
+ "surfaces": [
+  {
+   "name": "door way of a house at -8, -188",
+   "kind": "concrete",
+   "ring": [
+    [
+     -9.44,
+     -191.92
+    ],
+    [
+     -10.56,
+     -191.48
+    ],
+    [
+     -9.42,
+     -188.53
+    ],
+    [
+     -9.56,
+     -188.46
+    ],
+    [
+     -8.93,
+     -187.27
+    ],
+    [
+     -7.82,
+     -187.85
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial",
+   "grade": false
+  }
+ ]
+}

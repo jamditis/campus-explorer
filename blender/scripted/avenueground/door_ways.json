@@ -1,0 +1,78 @@
+{
+ "zone": "avenueground door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {},
+ "surfaces": [
+  {
+   "name": "door way of a house at -231, -312",
+   "kind": "concrete",
+   "ring": [
+    [
+     -230.4,
+     -311.87
+    ],
+    [
+     -231.52,
+     -311.4
+    ],
+    [
+     -232.04,
+     -312.64
+    ],
+    [
+     -230.93,
+     -313.11
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  },
+  {
+   "name": "door way of a house at -390, -256",
+   "kind": "concrete",
+   "ring": [
+    [
+     -389.31,
+     -256.48
+    ],
+    [
+     -390.47,
+     -256.2
+    ],
+    [
+     -390.15,
+     -254.88
+    ],
+    [
+     -389.6,
+     -255.0
+    ],
+    [
+     -389.79,
+     -254.81
+    ],
+    [
+     -388.95,
+     -253.95
+    ],
+    [
+     -388.02,
+     -254.87
+    ],
+    [
+     -388.02,
+     -255.85
+    ],
+    [
+     -389.18,
+     -256.13
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial: the walk ends at the door",
+   "grade": false
+  }
+ ]
+}

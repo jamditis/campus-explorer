@@ -1,0 +1,131 @@
+{
+ "zone": "stonebohn door ways",
+ "notes": "Paving from the foot of a door to the next walk or drive, where the plans left lawn or a bed between them. tools/evidence/door_ways.py finds such doors in the tiles.",
+ "fields": {},
+ "surfaces": [
+  {
+   "name": "door way of Stone Hall at 151, 266",
+   "kind": "concrete",
+   "ring": [
+    [
+     151.37,
+     265.98
+    ],
+    [
+     150.23,
+     266.42
+    ],
+    [
+     150.29,
+     266.56
+    ],
+    [
+     150.23,
+     266.6
+    ],
+    [
+     150.5,
+     267.1
+    ],
+    [
+     152.05,
+     275.34
+    ],
+    [
+     153.33,
+     275.1
+    ],
+    [
+     151.74,
+     266.66
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial: the pale walk joins the round plaza",
+   "grade": false
+  },
+  {
+   "name": "door way of Stone Hall at 156, 246",
+   "kind": "concrete",
+   "ring": [
+    [
+     156.22,
+     246.22
+    ],
+    [
+     157.46,
+     245.69
+    ],
+    [
+     157.4,
+     245.55
+    ],
+    [
+     160.07,
+     243.12
+    ],
+    [
+     159.19,
+     242.16
+    ],
+    [
+     156.27,
+     244.82
+    ],
+    [
+     155.73,
+     245.06
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "2020 aerial",
+   "grade": false
+  },
+  {
+   "name": "door way of Stone Hall at 164, 260",
+   "kind": "concrete",
+   "ring": [
+    [
+     164.79,
+     260.1
+    ],
+    [
+     163.59,
+     260.61
+    ],
+    [
+     164.12,
+     261.85
+    ],
+    [
+     167.59,
+     268.78
+    ],
+    [
+     168.13,
+     269.27
+    ],
+    [
+     171.47,
+     269.27
+    ],
+    [
+     171.47,
+     267.97
+    ],
+    [
+     168.64,
+     267.97
+    ],
+    [
+     165.2,
+     261.06
+    ]
+   ],
+   "layer": 2.95,
+   "evidence": "the door, in the published building",
+   "grade": false,
+   "unverified": "no picture shows the ground at this door; drawn by the shortest way to the next paving"
+  }
+ ]
+}
