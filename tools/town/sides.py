@@ -5,9 +5,10 @@ A side is 'front', 'right', 'back' or 'left', as one sees the building from the 
 openings on a floor is a number (so many sashes, evenly), a text ('3 pair') or a list of
 [at, kind, {more}]: `at` is the share of the whole side from its left end, seen from outside.
 `more`: w, h, sill (metres), panes (columns and rows of the upper sash, then of the lower one),
-head (none, stone, brick, hood, pediment), color (of a door), shutters (false, true or
-a colour), surround (the colour of the pilasters round a door; with the head pediment a gable over
-them).
+head (none, stone, brick, ends, hood, pediment), color (of a door, or of a window's frame and
+casing), grid ([columns, rows] of bars in the wide pane of a picture, glass or flanked window),
+shutters (false, true or a colour), surround (the colour of the pilasters round a door; with the
+head pediment a gable over them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
 the lights beside it), `over` (true or a height: a row of small lights over it), `fan` (true or a
 rise: an arched light over the whole), `glass` (oval or fan: the shape of the light in its leaf),
@@ -17,9 +18,11 @@ A garage door has sunk panels (`panels` in a row, 0 for none, "x" for
 two barn leaves with crossed boards), the upper ones glass with `glazed`.
 `box` (true or a colour) puts a box of plants under a window.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
+The head 'ends' is a flat one of the wall's own brick with a pale stone at both of its ends.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
 
+import copy
 import math
 
 from facade import Wall
@@ -158,16 +161,26 @@ def strip(w, z0, z1, row, look, detail, floor=0.0):
         for a, b, c, d, arch, *_ in holes if detail else []:
             glass(w, a, b, c, d, arch, 0.01)
     for a, b, c, d, arch, kind, more in holes:
+        own = w if kind in DOORS else painted(w, more)
         if not detail:
             w.flat(a, b, c, d, "door" if kind in DOORS else "glass", 0.03)
         elif kind in DOORS:
             door(w, a, b, c, d, kind, more, depth, detail)
         else:
-            sashes(w, a, b, c, d, arch, kind, more, look, depth, detail)
+            sashes(own, a, b, c, d, arch, kind, more, look, depth, detail)
         if detail:
-            casing(w, a, b, c, d, arch, kind, more, look, masonry, detail)
+            casing(own, a, b, c, d, arch, kind, more, look, masonry, detail)
     for a, b, c, d, _, kind, more in laid:
         lay(w, a, b, c, d, kind, more)
+
+
+def painted(w, more):
+    """The wall `w` for a window with a `color` of its own: its frame and casing in that paint."""
+    if "color" not in more:
+        return w
+    paint, own = ("metal", "trim_" + more["color"][1:], more["color"]), copy.copy(w)
+    own.mats = w.mats | {"frame": paint, "casing": paint}
+    return own
 
 
 def edge(w):
@@ -193,6 +206,8 @@ def sashes(w, a, b, c, d, arch, kind, more, look, depth, detail):
         for q in (s0, s1 - 0.05) if detail > 1 else ():
             w.flat(q, q + 0.05, c, top, "frame", o)
         if kind in ("picture", "glass") or (kind == "flanked" and n == 1):
+            if "grid" in more:
+                bars(w, s0, s1, c, top, *more["grid"], o)
             continue
         w.flat(s0, s1, mid - 0.03, mid + 0.03, "frame", o)
         if detail < 2 and not (more.get("panes") or look.get("panes")):
@@ -435,6 +450,9 @@ def casing(w, a, b, c, d, arch, kind, more, look, masonry, detail):
         )
     elif masonry and head in ("stone", "brick", "toothed") and not (foot and more.get("fan")):
         w.flat(a - 0.1, b + 0.1, d, d + 0.2, "head" if head == "brick" else "sill", 0.015)
+    elif masonry and head == "ends" and not (foot and more.get("fan")):
+        for e in (a - 0.24, b + 0.02):
+            w.flat(e, e + 0.22, d, d + 0.24, "sill", 0.02)
     if masonry and head == "toothed" and detail:
         n = max(3, round((d - c) / 0.25))
         for k in range(n):
