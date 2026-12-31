@@ -1,7 +1,7 @@
 # Handover: going on with this work
 
 For the next person or agent. It says where the work stands, how one round of it goes, and which small faults are known.
-Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
+Rules are in [AGENTS.md](../AGENTS.md); every file has a row in one of the indexes that AGENTS.md lists; larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
 ## Now: Bloomfield (31 December 2026)
