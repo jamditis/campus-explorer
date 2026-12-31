@@ -257,6 +257,46 @@
        "h": 2.9,
        "sill": 1.3
       }
+     ],
+     [
+      0.25,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.42,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.58,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.75,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.91,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
      ]
     ]
    },
@@ -306,6 +346,46 @@
        "h": 2.9,
        "sill": 1.3
       }
+     ],
+     [
+      0.09,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.25,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.42,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.58,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
+     ],
+     [
+      0.75,
+      "cellar",
+      {
+       "sill": -0.9,
+       "h": 0.5
+      }
      ]
     ]
    },
@@ -328,7 +408,8 @@
   ],
   "unverified": [
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "base_high"
   ],
   "floor": "#c9a994",
   "rail": "#2f3032",
@@ -337,7 +418,8 @@
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
   ],
-  "edge": ""
+  "edge": "",
+  "base_high": 1.15
  },
  "1238387574": {
   "front": "nw",
@@ -726,6 +808,34 @@
       {
        "sill": 1.7
       }
+     ],
+     [
+      0.08,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.23,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.55,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.9,
+      "cellar",
+      {
+       "sill": 0.3
+      }
      ]
     ],
     "+": [
@@ -797,6 +907,34 @@
       "sash",
       {
        "sill": 1.7
+      }
+     ],
+     [
+      0.1,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.28,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.77,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.92,
+      "cellar",
+      {
+       "sill": 0.3
       }
      ]
     ],
@@ -880,7 +1018,8 @@
   ],
   "unverified": [
    "parapets",
-   "windows.left"
+   "windows.left",
+   "windows.right"
   ],
   "sill": "#ecebe5",
   "bays": [
@@ -1178,7 +1317,7 @@
     "1": [],
     "+": [
      [
-      0.2,
+      0.4,
       "tall"
      ]
     ]
