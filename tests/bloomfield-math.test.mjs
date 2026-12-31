@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { awayFrom, beginWith, campusReady, inLines, plainGround } from '../viewer/bloomfield-math.js';
+import { awayFrom, beginWith, campusReady, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -51,4 +51,11 @@ test('a file that fails stops the others only when they are done, so that nothin
   let over = false; run.catch(() => { over = true; });
   await new Promise(go => setTimeout(go, 5)); assert.equal(over, false); late();
   await assert.rejects(run, /one/); assert.deepEqual(done, [2]);
+});
+
+test('the land under a building is known from the net of heights, and a link begins where it walks or at what it circles', () => {
+  const town = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8'));
+  for (const p of town.places.filter(p => p.kind === 'building')) assert.ok(Math.abs(levelOf(town.ground, p.x, p.z) - p.floor) < 1, p.name);
+  assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 5, 5), 15); assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 99, -5), 10, 'past its edge: the edge');
+  const position = [1, 2, 3], target = [4, 5, 6]; assert.deepEqual([viewCentre({ mode: 'walk', position, target }), viewCentre({ mode: 'orbit', position, target }), viewCentre(null)], [{ x: 1, z: 3 }, { x: 4, z: 6 }, null]);
 });

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { searchPlaces, nearestPlace, normalize, suggestPlaces } from '../viewer/places.js';
+import { nearPlaces, searchPlaces, nearestPlace, normalize, suggestPlaces } from '../viewer/places.js';
 
 const place = (name, extra = {}) => ({
   name, kind: 'building', x: 0, z: 0, lat: 0, lon: 0, r: 10, osm: 'way/1', tags: {}, ...extra,
@@ -38,8 +38,8 @@ test('empty query returns nothing', () => {
 
 test('ranking: exact (name or other name) > prefix > word prefix > alt name', () => {
   // Cole: exact. Susan A. Cole Hall: its short name is exactly Cole, so it ties, after the shorter name.
-  // Coleman House: starts with. College Hall and Nicholas Center only match as subsequences (c-o-l-e).
-  assert.deepEqual(top('cole'), ['Cole', 'Susan A. Cole Hall', 'Coleman House', 'College Hall', 'Nicholas Center']);
+  // Coleman House: starts with. College Hall with letters left out (c-o-l-l-e); in Nicholas Center they lie too far apart.
+  assert.deepEqual(top('cole'), ['Cole', 'Susan A. Cole Hall', 'Coleman House', 'College Hall']);
   const scores = searchPlaces(places, 'cole').map((h) => h.score);
   assert.deepEqual([...scores].sort((a, b) => b - a), scores);
   assert.equal(scores[0], scores[1]);
@@ -146,4 +146,16 @@ test('an empty box offers the last places walked to, then the sought ones neares
   assert.deepEqual(offer.slice(0, 2).map(p => p.name), ['Sprague Field', 'University Hall']);
   assert.equal(offer.length, 6); assert.equal(new Set(offer).size, 6);
   assert.ok(!offer.includes(cole));
+});
+
+test('other names in use find a place, and a kind of place finds all of it', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8')).places, campus = read('places'), town = read('bloomfield');
+  assert.equal(top('School of Communication and Media', campus)[0], 'College of Communication and Media'); assert.equal(top('College Hall', campus)[0], 'Susan A. Cole Hall'); assert.equal(top('College Hall', town)[0], 'College Hall');
+  assert.ok(searchPlaces(campus, 'parking').every(h => h.place.kind === 'parking')); assert.equal(top('library', campus)[0], 'Sprague Library'); assert.equal(top('library', town).length, 3);
+});
+
+test('a query that finds nothing gives the names close to it, three at the most, and none when nothing is close', () => {
+  const near = q => nearPlaces(places, q).map(h => h.place.name);
+  assert.deepEqual(searchPlaces(places, 'Univresity Hall'), []); assert.equal(near('Univresity Hall')[0], 'University Hall'); assert.equal(near('Blantin Hall')[0], 'Blanton Hall');
+  assert.deepEqual(near('Starbucks'), []); assert.deepEqual(near(''), []); assert.ok(near('some hall').length <= 3);
 });

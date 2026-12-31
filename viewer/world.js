@@ -764,7 +764,9 @@ export function createWorld(app, prepare, release = () => {}) {
   }
   /** Every walkable surface at (x, z), highest first: the ground, deck levels, floors, stair landings, a flat roof. */
   function groundsAt(x, z, opts) {
-    return surfacesDown(top => castDown(x, z, top, opts), skyTop());
+    const out = surfacesDown(top => castDown(x, z, top, opts), skyTop()), low = out.length ? guest?.level?.(x, z) ?? Infinity : Infinity;
+    if (low < out.at(-1)) out.push(low); // a town has no ground under its buildings
+    return out;
   }
   /** The first surface from the sky down at (x, z): { y, ny, name (the object), mat (its material), cat } or null. */
   function topAt(x, z, opts) { return castDown(x, z, skyTop(), opts); }
@@ -1008,8 +1010,8 @@ export function createWorld(app, prepare, release = () => {}) {
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },
-    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. */
-    useGuest() { campusSolids ??= solids; solids = createSolids(); guest = true; },
+    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands. */
+    useGuest(level = null) { campusSolids ??= solids; solids = createSolids(); guest = { level }; },
     addGuest(root) { collect(root); },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; changes++;

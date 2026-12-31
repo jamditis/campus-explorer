@@ -26,7 +26,7 @@ async function visit(set, { slow = null, lost = false } = {}) {
     if (/models\/bloomfield\//.test(f)) return lost ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square);
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
-  Object.assign(app, { THREE, clocks, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, look: { ...app.look, invalidateShadows() {}, decorate() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
+  Object.assign(app, { THREE, clocks, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3() }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, look: { ...app.look, invalidateShadows() {}, decorate() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
   const player = app.player = createPlayer(app); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at }) => { player.stop(); player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });

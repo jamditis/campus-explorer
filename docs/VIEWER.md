@@ -125,6 +125,7 @@ viewer/player.js    Fly and walk movement, collision, first and third person cam
 viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure); screech.js: what only Screech does
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
 viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, saved as a file on the device (#271)
+viewer/landing.js   Where a walk from a view above begins: on the ground, on the way to the entrance, never on a roof
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
 viewer/nav.js       Navigation HUD: route ribbon on the ground, direction arrow, next turn and the one after, distance and time, arrival
 viewer/nav-marker.js The marker over the end of the way, or at the side of the screen to turn to
@@ -206,6 +207,7 @@ app = {
   limit,             // the flight limit { x0, x1, z0, z1, y1 } (see "Flight limit"), null before the manifest
   renderPlain(camera, target), // draw the whole campus with another camera into a render target (minimap), always in the light of a clear day; undoes view culling for it.
                                // The fog stays in the scene with no strength, and a target marked `isXRRenderTarget` gets the canvas's tone and encoding, so the view's own programs draw it
+  goToView(view), openView(view), // the view of a link (permalink.js) at once: in the place that is shown; in its own place, gone to first
   goToPlace(place),  // fly to a place from places.json; emits `place`. A room: glide to its floor, then walk there
   overview(), topView(),
   isIdle(),          // true when the camera has been still for a moment
@@ -252,6 +254,7 @@ app = {
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
+| `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
 | `player:unstuck` | `{ x, y, z }` | A walker who pushed 2 s without moving was put back on its last open spot (`viewer/unstick-math.js`). |
@@ -1646,8 +1649,11 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the pag
   reach for the ground, soles lie along a slope.
 - **Turning:** the body turns the way it goes and leans into it; the head turns to where the visitor looks, up to 63 degrees.
 - **Camera:** 3.6 m back over the right shoulder, right behind on an upright phone, where the thumb is on the left. It trails the walker a little, and stairs and
-  jumps more softly. A ray from the head keeps it on this side of walls: it comes in at once, first behind the head, and goes out
-  gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
+  jumps more softly. A ray from the head keeps it on this side of walls, first behind the head. When something comes between, the camera
+  comes in within about a fifth of a second with no jump (`createReach` in `avatar-math.js`), so it can look through a wall's end for a few frames; it goes out gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
+- **Walls beside it:** the walker is 0.3 m wide to each side for every character, so all go through the same doors. The body is drawn up to its
+  `GIRTH` (`avatar-math.js`: the hands in a run) off walls and posts higher than 0.55 m, and in the middle of a narrow way (`beside` in `avatar.js`);
+  while it stands and the page draws for something else, a door that opens, it looks again four times a second.
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
