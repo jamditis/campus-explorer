@@ -22,6 +22,7 @@ import byhand
 import crowns
 import cuttings
 import dips
+import driveways
 import facade
 import fronts
 import frontwalks
@@ -178,8 +179,13 @@ def surfaces(p, hand=(), gates=()):
     if hasattr(p.own, "streetscape"):
         walls = [footprint(b) for b in p.d["buildings"]]
         civic = [w for w, b in zip(walls, p.d["buildings"], strict=True) if b.get("use") in CIVIC]
+        named = getattr(p, "drives", ())
+        if named:  # before the faults are mended, so that no rule leads a second one to the garage
+            driveways.lay(d, named, walls)
         for line in paving.mend(p, d, walls, gates, civic):
             print(line)
+        if named:
+            driveways.lay(d, named, walls)
         if p.window.area > 1e6:
             for name, at in paving.faults(d, p.d["white"]).items():
                 print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]))
@@ -204,11 +210,14 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
                for k, w in (laid or {}).items()}  # fmt: skip
     else:
         own = {}
-    shapes = {"hole": unary_union([holes, hidden]), **own, **d}
+    of = driveways.kinds(getattr(p, "drives", ()))
+    of = {("drive", k): areas(g.intersection(d["yard"]).difference(street)) for k, g in of.items()}
+    shapes = {"hole": unary_union([holes, hidden]), **own, **of, **d}
     low = {"road", "white", "yellow"} | getattr(p.own, "SUNK", set())
     # kerbs, widths of streets, lane lines and what a yard is paved with are guesses (plan.py)
     look = GROUND | getattr(p.own, "GROUND", {})
     look = look | {k: (looks.CAT[k[0]], f"walk_{k[0]}_{k[1][1:]}", k[1]) for k in own}
+    look = look | {k: driveways.MATS[k[1]] for k in of}
     lower = unary_union([d[k] for k in low]).buffer(0.01)
     if hasattr(p.own, "streetscape"):
         yards = d["yard"] | d["lot"]
@@ -475,6 +484,11 @@ def planted(p, table, road):
     count = 0
     for b in p.d["buildings"]:
         known = table.get(b["id"]) or {}
+        edge = known.get("edge")
+        if edge is None and any(q.get("side", "front") == "front" for q in known.get("fences", ())):
+            edge = ""  # the look has its own fence there
+        if edge is not None:
+            p.props.edges[b["id"]] = edge
         if rows := known.get("plants"):
             foot = footprint(looks.shaped(b, known))  # the walls as they are drawn
             ring = max(getattr(foot, "geoms", [foot]), key=lambda g: g.area).exterior.coords
@@ -719,7 +733,7 @@ def footprint(b):
     rows = [
         box(r[0], r[2], r[1], r[3]).buffer(-0.45, join_style="mitre")
         for r in b["parts"]
-        if r[5] >= 3.6 or tall < 3.6
+        if r[5] >= 3.6 or tall < 3.6 or str(r[4]).startswith("gambrel")  # its low eaves are walls
     ]
     return affine_transform(unary_union(rows), [ux, -uy, uy, ux, x, y])
 
@@ -753,6 +767,8 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
     trial, once = rehearse(p, table, hand)
+    way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
+    p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
     d = surfaces(p, hand, once.gates)
     (rows, why), laid = front_walks(p, trial, d), {}
     for key, w in rows:

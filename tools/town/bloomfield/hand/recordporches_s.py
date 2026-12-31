@@ -3,7 +3,7 @@ a fieldstone wall with a round arch before the door (two houses), porches round 
 piece, one of them with a round roof on the corner, a porch with paired columns and a closed
 railing, a round arched hood on consoles, lattice under a round hood, a garage door under a low
 window, a chimney outside its gable, windows in two pointed dormers, a long dormer with two windows
-apart and rafter ends, lattice between paired posts, shutters beside an arched attic window, a walk
+apart and rafter ends, lattice between paired posts, a walk
 of red brick, a gambrel's shed dormer as wide as the house, a painted band between two floors, an
 open porch between two houses.
 Sources: Glen Ridge nomination, 1978-80; seen in the street, 2020 to 2026;
@@ -32,9 +32,9 @@ STONE = {
 }
 LSHAPE, PAIRED, HOOD, WIDE = "s-631_-80", "s-573_-130", "s-606_-52", "s-557_-137"
 CORNER, LATTICE, LOW, STACK = "s-568_-14", "s-543_-143", "s-481_-112", "s-575_-74"
-BRICK, POSTS, ATTIC, BEND = "s-532_-95", "s-557_-86", "s-592_-28", "s-506_-152"
+BRICK, POSTS, BEND = "s-532_-95", "s-557_-86", "s-506_-152"
 TWO = (BRICK, STACK)
-IDS = (*STONE, LSHAPE, PAIRED, HOOD, CORNER, LATTICE, LOW, POSTS, ATTIC, WIDE, BEND, *TWO)
+IDS = (*STONE, LSHAPE, PAIRED, HOOD, CORNER, LATTICE, LOW, POSTS, WIDE, BEND, *TWO)
 # brick chimneys outside an end wall, down to the ground: x, y, half their size, top
 STACKS = {
     WIDE: [(4.5, 0.05, (0.5, 0.34), 10.9)],
@@ -420,20 +420,6 @@ def lattice_posts(h):
                     h.m.poly([w.at(q, z, out) for q, z in ring], h.mats["trim"])
 
 
-def attic_shutters(h):
-    """A small shutter at each side of the arched window in the front gable."""
-    s, p = h.head, h.main
-    a, b = p.side(s)
-    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-    lo, hi = h.extent[s]
-    at, _, more = h.look["windows"]["front"]["attic"][0]
-    t, half = lo + (hi - lo) * at - h.line(p, s)[0], more["w"] / 2
-    z = h.low + p.low + more["sill"]
-    for e in (-1, 1):
-        c = t + e * (half + 0.12 + 0.17)
-        w.slab(c - 0.17, c + 0.17, z - 0.05, z + more["h"] - half + 0.12, 0.06, "shutter")
-
-
 def brick_walk(m, p, h):
     """The straight walk of red brick from the foot of the east house's steps to the pavement; the
     kit finds no way for one there."""
@@ -486,7 +472,6 @@ def build(m, p):
         STACK: long_dormer,
         POSTS: lattice_posts,
         WIDE: wide_dormer,
-        ATTIC: attic_shutters,
     }
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
