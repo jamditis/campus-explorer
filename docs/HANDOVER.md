@@ -127,7 +127,8 @@ survey, which describe a house in words. So most houses have not been compared w
 **Second round, square by square** (since train 14). A worker corrects a square from the notes, draws it, looks at it, and
 somebody who did not build it compares each building with its evidence. Done: -5_3 to -5_-1, -5_-3, -5_-4, -4_3, -3_3, -2_3, -1_3, -4_-4 to
 3_-4, 3_-3, 3_-2 to 3_3, 2_3, 1_3 and 0_3. The kit draws gutters, downspouts and chimney caps on each house by rule
-(`tools/town/roofparts.py`, UNVERIFIED); they are a tenth of the town's triangles.
+(`tools/town/roofparts.py`, UNVERIFIED). They are 116,000 triangles and lie in a second file of each square
+(`Mesh.nearby`, `bloomfield_near_X_Y.glb`), which only a computer loads. Put other parts of that size there too.
 
 How to go on:
 

@@ -8,10 +8,10 @@ const SAME = 0.001, MOST = 0.12; // metres under which two faces have no order o
 
 const find = (up, i) => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
 
-/** Moves the corners of `doc`'s faces. Returns { faces, moved }: how many faces it has, how many came forward. */
-export function settle(doc) {
+/** Moves the corners of the faces of `docs`, one document or several that are drawn together. Returns { faces, moved }: how many faces it has, how many came forward. */
+export function settle(docs) {
   const P = [], look = [], from = [], looks = new Map(), prims = []; // `from`: the primitive and the first of the three indices of each triangle
-  for (const node of doc.getRoot().listNodes()) {
+  for (const node of [].concat(docs).flatMap(d => d.getRoot().listNodes())) {
     const mesh = node.getMesh(); if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
     if (node.getWorldMatrix().some((v, k) => v !== +(k % 5 === 0))) continue; // a hand of a clock turns: it stays as it is
     for (const prim of mesh.listPrimitives()) {
