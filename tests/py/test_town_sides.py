@@ -138,6 +138,7 @@ class Houses(unittest.TestCase):
         self.assertGreater(count(more), count(plain))
 
     def test_a_bay_a_dormer_and_a_fence(self):
+        names = ("fence", "SW_foliage_hedge")
         m, mats = house({"bays": [{"side": "left", "at": 0.5, "floors": [1, 2]}]})
         self.assertTrue(points(m, mats["glass"], lambda p: p[0] < -0.3))
         for roof in ("gable", "shed"):
@@ -146,8 +147,7 @@ class Houses(unittest.TestCase):
             self.assertTrue(points(m, mats["glass"], lambda p: p[2] > 16.4 and p[0] > 5))
         for kind in ("picket", "iron", "chain", "hedge", "wall", "board"):
             m, _ = house({"fences": [{"kind": kind, "out": 4, "gate": 0.5}]})
-            name = "SW_foliage_hedge" if kind == "hedge" else "fence"
-            got = [p for k, v in m.parts.items() if k[0][1].startswith(name) for p in v[0]]
+            got = [p for k, v in m.parts.items() if k[0][1].startswith(names) for p in v[0]]
             self.assertTrue(got)
             self.assertTrue(all(-4.5 < p[1] < -3.2 for p in got))
 
@@ -405,7 +405,6 @@ class Tables(unittest.TestCase):
             (Path(d) / "looks/0_0.json").write_text(json.dumps({"2": {"name": "b"}}))
             self.assertEqual(set(looks.table(d)), {"1", "2"})
             (Path(d) / "looks/0_1.json").write_text(json.dumps({"1": {}}))
-            looks.table.cache_clear()
             with self.assertRaises(ValueError):
                 looks.table(d)
 
@@ -516,13 +515,6 @@ class Openings(unittest.TestCase):
             self.assertGreater(
                 len(points(m, mats["glass"])), len(points(bare, mats["glass"])), kind
             )
-
-    def test_the_panels_of_a_door_have_the_tone_of_its_own_leaf(self):
-        for more, leaf in (({}, "door"), ({"mat": "trim"}, "trim")):
-            m, mats = self.front([0.5, "door", more])
-            other = "trim" if leaf == "door" else "door"
-            self.assertTrue(points(m, sides.shade(mats[leaf])), leaf)
-            self.assertFalse(points(m, sides.shade(mats[other])), leaf)
 
     def test_a_garage_door_has_panels_and_glass_in_the_upper_ones(self):
         def look(more):

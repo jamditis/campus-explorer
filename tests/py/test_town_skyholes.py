@@ -11,6 +11,8 @@ if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import mesh
     import skyholes
+    from shapely.geometry import box
+    from shapely.ops import unary_union
 
 LAWN = ("grass", "city_lawn", "#7fae5a")
 STONE = ("stone", "trim_888888", "#888888")
@@ -46,6 +48,15 @@ class Skyholes(unittest.TestCase):
 
     def test_a_slit_is_no_hole(self):
         self.assertEqual([], skyholes.town(self.ground(0.3), (0, 0, 20, 20)))
+
+    def test_ground_cut_under_a_part_that_nobody_draws_is_left_open(self):
+        m = mesh.Mesh()
+        m.prism([(2, 2), (8, 2), (8, 8), (2, 8)], 0, 3, STONE)
+        cut = unary_union([box(2.4, 2.4, 7.6, 7.6), box(7, 4, 11, 6)])
+        left = skyholes.left_open(m, cut, (0, 0, 20, 20))
+        self.assertAlmostEqual(6.0, left.area, delta=0.2)
+        self.assertGreater(left.bounds[0], 7.9)
+        self.assertTrue(skyholes.left_open(m, box(2.4, 2.4, 7.6, 7.6), (0, 0, 20, 20)).is_empty)
 
 
 if __name__ == "__main__":
