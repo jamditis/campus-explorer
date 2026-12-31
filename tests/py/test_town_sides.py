@@ -462,6 +462,13 @@ class Openings(unittest.TestCase):
         self.assertAlmostEqual(wide, sides.size("picture", {})[0] + 0.22, delta=0.03)
         self.assertTrue(points(m, mats["frame"], lambda p: p[1] < 1))  # the other keeps its own
 
+    def test_a_garage_without_a_porch_keeps_its_low_part_at_the_street(self):
+        """The ground is cut out under every part of so low a building."""
+        parts = [[0.0, 12.0, 0.0, 6.0, "flat", 3.1, 0.0], [2.0, 6.0, -3.0, 0.0, "flat", 2.9, 0.0]]
+        look = {"wall": ["block", "#cccccc"], "porches": [{"kind": "none"}]}
+        m, mats = house(look, parts)
+        self.assertLess(min(p[1] for p in points(m, mats["wall"])), -2.0)
+
     def test_a_picture_window_has_bars_with_a_grid(self):
         def count(more):
             m, _ = self.front([0.5, "picture", more])
