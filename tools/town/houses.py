@@ -1052,6 +1052,15 @@ class House:
                     w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind, more=more
                 )
 
+    def dormer_windows(self, w, row, foot, head):
+        """The windows of a dormer that its look places: shares of its own wall, their heads in one
+        line under its eave."""
+        for at, kind, more in sides.items(row):
+            wide = more.get("w") or {"pair": 1.5, "triple": 2.2}.get(kind, 0.8)
+            tall, mid = min(more.get("h", 1.2), head - foot), w.len * at
+            if wide / 2 < mid < w.len - wide / 2 and tall > 0.4:
+                sides.flat_window(w, mid, head - tall, wide, tall, self.look, kind, more=more)
+
     def eyebrow(self, p, d):
         """A low window under a wave of the roof, with no walls beside it."""
         x0, x1, y0, y1, s, top = d
@@ -1157,7 +1166,11 @@ class House:
             peak = [put(*k) for k in line[-2:0:-1]] if roof not in ("shed", "hip") else []
             self.face([(*a, foot), (*b, foot), (*b, eaves), *peak, (*a, eaves)], "wall")
             w = Wall(self.m, self.xy(*a), self.xy(*b), self.mats)
-            n = spec.get("windows") or max(1, round(w.len / 1.9))
+            told = spec.get("windows")
+            if isinstance(told, list):
+                self.dormer_windows(w, told, self.low + foot + 0.2, self.low + eaves - 0.12)
+                continue
+            n = told or max(1, round(w.len / 1.9))
             each = min(0.9, (w.len - 0.4) / n - 0.2)
             if each > 0.35 and eaves - foot > 0.9:
                 with self.m.inferred(lambda mat: "windows" not in spec):

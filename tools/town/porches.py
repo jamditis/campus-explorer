@@ -236,7 +236,7 @@ def spaced(length, free, ways, step):
 
 def walls(house, p, spec, line, open_, out, ways, cuts):
     """An enclosed porch: a band of windows on every open side, and a door before each of the
-    house's."""
+    house's, with the words of `door` as a window row's (sides.py)."""
     m, mats = house.m, house.mats
     if spec.get("wall"):
         mats = mats | {"wall": house.paint(spec["wall"])}
@@ -247,7 +247,8 @@ def walls(house, p, spec, line, open_, out, ways, cuts):
         w = Wall(m, house.xy(*a), house.xy(*b), mats)
         k = max(1, round(w.len / 2.4))
         where = cuts if s == out else [w.len * j / k for j in range(k + 1)]
-        row = [(t, "door", {"light": 0.6}) for t, _ in ways] if s == out else []
+        leaf = {"light": 0.6} | spec.get("door", {})
+        row = [(t, "door", leaf) for t, _ in ways] if s == out else []
         kind = "picture" if leaves == 1 else "pair"
         for c, d in zip(where, where[1:], strict=False):
             if d - c > 0.9 and not (s == out and any(c <= t <= d for t, _ in ways)):

@@ -37,7 +37,8 @@ class Recess(houses.House):
     DEEP, WIDE, THICK, CEILING = 2.55, 3.9, 0.22, 3.4  # metres; the ceiling over the ground
     ARCH, HEAD, SILL = 1.4, 2.6, 0.75  # wide, high over the floor, the low wall under two of them
 
-    def hiding(self, p, s):  # below the roof the cross gable has no wall to hide the front
+    def hiding(self, p, s):
+        """The front stays one wall, whatever part lies in its plane: the porch is cut out of it."""
         return () if p is self.main else super().hiding(p, s)
 
     def wall(self, p, s, ends, against, detail):
