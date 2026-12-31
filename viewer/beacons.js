@@ -29,8 +29,8 @@ export function beaconGlow({ scene, map, dress }) {
   };
   material.customProgramCacheKey = () => 'beacons';
   const points = new THREE.Points(new THREE.BufferGeometry(), material); points.name = 'beacon_glow'; points.visible = false; scene.add(points);
-  let count = 0, strength = 0, shown = true, moving = [];
-  const _v = new THREE.Vector3(), see = () => { points.visible = shown && count > 0 && strength > 0.02; };
+  let count = 0, strength = 0, moving = [];
+  const _v = new THREE.Vector3(), see = () => { points.visible = count > 0 && strength > 0.02; };
   return {
     /** Every lamp there is: [x, y, z] each. */
     set(places) {
@@ -43,8 +43,6 @@ export function beaconGlow({ scene, map, dress }) {
     light(k) { strength = material.opacity = k; see(); },
     /** The light of the flashing ones, 0 to 1. True when that changed. */
     beat(v) { if (v === beat.value) return false; beat.value = v; return true; },
-    /** Hide them for a picture (the minimap) and show them again. */
-    show(on) { shown = on; see(); },
     get on() { return count > 0 && strength > 0.02; },
     get now() { return beat.value; },
     /** True when a flashing one is on the screen or its glow reaches in (it may stand behind a building). */

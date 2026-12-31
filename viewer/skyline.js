@@ -104,8 +104,6 @@ export function createSkyline(renderer, { through, layer }) {
     setClock(t) { skClock.value = t % 3600; },
     /** Whether red lights that pulse can be in the picture of `camera`: it is dark, and the view, up to 100 degrees wide, is not turned away from all of them. */
     pulses(camera) { return city > 0.02 && camera.getWorldDirection(_p).dot(CITY) > -0.25; },
-    /** For a picture without sky and haze (the minimap): out of it, and back. */
-    show(on) { for (const o of walls) o.visible = on; for (const o of lamps) o.visible = on && city > 0.02; },
     material: wall, uniforms: U,
   };
 }

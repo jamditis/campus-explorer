@@ -87,10 +87,10 @@ test('a tree that goes over to its card tells the shadow map, one that stays doe
 });
 
 test('an eye that walks sideways or back has every tree and plant at the edge of its picture, and one that walks on picks no oftener for it', async () => {
-  const p = await page(24, 25, bed()), m = new THREE.Matrix4(), pic = new THREE.Frustum(), at = new THREE.Vector3(), side = new THREE.Vector3(); p.turn(0); await p.grown(); clock = real();
-  const places = list => new Set(list.flatMap(o => Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return `${m.elements[12].toFixed(1)} ${m.elements[14].toFixed(1)}`; })));
+  const all300 = bed(), m = new THREE.Matrix4(), places = list => new Set(list.flatMap(o => Array.from({ length: o.count }, (_, i) => { o.getMatrixAt(i, m); return `${m.elements[12].toFixed(1)} ${m.elements[14].toFixed(1)}`; })));
+  const low = [...places([all300])], p = await page(24, 25, all300), pic = new THREE.Frustum(), at = new THREE.Vector3(), side = new THREE.Vector3(); p.turn(0); await p.grown(); clock = real();
   const plants = () => { const out = []; p.root.traverse(o => { if (o.isInstancedMesh && o.visible) out.push(o); }); return out; };
-  const trees = [...places(p.cast().filter(o => /^grown_crown_/.test(o.name)))], low = []; p.trees.showAll(); low.push(...places(plants())); assert.ok(trees.length === 24 && low.length === 300);
+  const trees = [...places(p.cast().filter(o => /^grown_crown_/.test(o.name)))]; assert.ok(trees.length === 24 && low.length === 300);
   /** Whether some of what stands at `key`, `r` metres round a point `y` over the ground, is in the picture. */
   const shows = (key, y, r) => { const [x, z] = key.split(' ').map(Number); return [-1, 0, 1].some(k => pic.containsPoint(at.set(x, y, z).addScaledVector(side, k * r))); };
   for (const [name, speed, right, back] of [['left', 1.4, -1, 0], ['right, at a run', 7, 1, 0], ['back', 2.8, 0, 1], ['sideways in flight', 40, 1, 0], ['on', 1.4, 0, -1]]) for (const yaw of [0, 100]) {

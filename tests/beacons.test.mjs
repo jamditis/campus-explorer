@@ -23,7 +23,6 @@ test('the beacons are one set of points, no light of the scene, and drawn only w
   const { scene, g } = glow(); let lights = 0, points = []; scene.traverse(o => { if (o.isLight) lights++; if (o.isPoints) points.push(o); });
   assert.equal(lights, 0); assert.equal(points.length, 1); assert.equal(points[0].visible, false);
   g.light(1); assert.equal(points[0].visible, true); assert.ok(g.on);
-  g.show(false); assert.equal(points[0].visible, false, 'not on the minimap'); g.show(true); assert.equal(points[0].visible, true);
   g.light(0); assert.equal(points[0].visible, false); g.light(1); g.set([]); assert.equal(points[0].visible, false); assert.ok(!g.on);
 });
 test('by day nothing is drawn for them', () => { const r = rig(); assert.equal(r.run(10), 0); });

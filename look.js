@@ -30,7 +30,7 @@ import { aside } from './viewer/aside.js';
 import { PICTURES } from './viewer/aside-jobs.js';
 import * as WXG from './viewer/weather-glsl.js';
 import { SORTS, woodsOn } from './viewer/season-math.js';
-import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, skyMissing, shadeStep, treeWind } from './viewer/weather-math.js';
+import { STATES, SURFACE, light, keyDirection, front, hazeUnder, sheetHorizon, mapCentre, mapFocus, mapSize, layerDepth, MAP, hazeBlue, skyOf, shadeStep, treeWind } from './viewer/weather-math.js';
 import { zoomOf } from './viewer/shot-math.js';
 import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
@@ -1477,55 +1477,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     endShadows();
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
-  // A map is read at every hour and in every weather, and its picture is kept for a long time. So it is always drawn in the
-  // light of a clear afternoon: strengths, colours and the sun's place are lent for one draw (never a light on or off, so
-  // nothing compiles). Returns what gives the light back
-  // MAP_SKY: the light of a clear afternoon's sky on level ground (linear), for what the sky of now does not give (UNVERIFIED, measured on pictures of the core)
-  const MAP_SUN = new THREE.Vector3(-0.483, 0.663, 0.572), MAP_SKY = new THREE.Color().setRGB(1.20, 1.67, 2.33);
-  function lendDaylight() {
-    if (elevation > 20 && wx.cover < 0.02) return () => {};
-    const L = light(STATES.clear, 45), glows = [CITY.value, LAMPS.box.value.w], key = [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity];
-    const tints = [sun.color, hemi.color, hemi.groundColor], colours = tints.map(c => c.clone()), at = sun.position.clone();
-    [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = [L.key, 0, 1, L.env];
-    sun.color.copy(SUN_HIGH); hemi.groundColor.copy(SOIL_DAY).multiplyScalar(L.hemi); CITY.value = LAMPS.box.value.w = 0;
-    hemi.color.copy(MAP_SKY).multiplyScalar(skyMissing(wx.s, elevation)).add(SKY_DAY.clone().multiplyScalar(L.hemi));
-    sun.position.copy(sun.target.position).addScaledVector(MAP_SUN, 1500);
-    return () => {
-      [sun.intensity, sun.shadow.intensity, hemi.intensity, scene.environmentIntensity] = key; [CITY.value, LAMPS.box.value.w] = glows;
-      tints.forEach((c, i) => c.copy(colours[i])); sun.position.copy(at);
-    };
-  }
   /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
   function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
-  /**
-   * Draw the scene with another camera into `target` without sky or fog (minimap, thumbnails), in the light of a clear day.
-   * A target with `isXRRenderTarget` gets the canvas's tone and encoding (viewer/map-picture.js), any other linear light.
-   */
-  function renderPlain(cam, target) {
-    const auto = sun.shadow.needsUpdate, giveBack = lendDaylight(), day = exposureAt(90);
-    skyline.show(false);
-    const G = WX.ground.value, was = { ...G }, shade = WX.shade.value.x, woods = WXG.WOODS.value.slice(); G.x = G.y = G.w = WX.shade.value.x = 0; WXG.WOODS.value.set(woodsOn(null)); // the minimap keeps its lawns, roads and leaves
-    // the fog stays in the scene with no strength, and the tone stays on: with either gone three checks the program of
-    // every material again, here and for the next picture of the view, and links those it does not have
-    const thick = FOG.density, layer = WX.fog.value.x, out = HAZE.sun.value.y, tone = renderer.toneMappingExposure;
-    FOG.density = WX.fog.value.x = 0; renderer.toneMappingExposure = day;
-    HAZE.sun.value.y = target && !target.isXRRenderTarget ? day : 0; // linear light: the haze shader tones, mixes and undoes it as on High
-    sky.visible = false; glow.visible = false; beacons.show(false);
-    // screen-size culling was decided for the main camera: show everything for this one, then hide the same again
-    const hidden = []; for (const { o } of items) if (!o.visible && !o.userData.treeLod) { hidden.push(o); o.visible = true; }
-    // a render that throws (a lost WebGL context) must not leave the scene without its fog, sky or glow: the
-    // restored context draws the scene as it is left (#295)
-    try {
-      renderer.setRenderTarget(target); renderer.render(scene, cam);
-    } finally {
-      renderer.setRenderTarget(null);
-      FOG.density = thick; WX.fog.value.x = layer; HAZE.sun.value.y = out; renderer.toneMappingExposure = tone;
-      sky.visible = true; glow.visible = lampsOn(); beacons.show(true); sun.shadow.needsUpdate = auto;
-      skyline.show(true);
-      Object.assign(G, was); WX.shade.value.x = shade; WXG.WOODS.value.set(woods); giveBack();
-      for (const o of hidden) o.visible = false;
-    }
-  }
   function fixMaterials(root) {
     root.traverse(o => {
       if (!o.isMesh) return;
@@ -1956,7 +1909,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
-    applyQuality, update, render, renderPlain, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

@@ -266,7 +266,7 @@ body.shoot>:not(#viewer){display:none!important}
 @media (prefers-reduced-motion:no-preference){.touch-btn{transition:background-color .1s,opacity .1s}}
 
 /* ==== viewer/hud.js ==== */
-/* HUD from viewer/hud.js: compass, scale bar and minimap at the bottom left; the position readout sits in the info panel. */
+/* HUD from viewer/hud.js: compass, scale bar and the small round map at the bottom left; the position readout sits in the info panel. */
 .hud{position:fixed;left:calc(12px + env(safe-area-inset-left,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));display:flex;align-items:flex-end;gap:8px;pointer-events:none;font:12px/1.3 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
 .hud[hidden],.hud [hidden]{display:none}
 .hud-left{display:flex;flex-direction:column;align-items:flex-start;gap:8px}
@@ -281,12 +281,18 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-dial-s,.hud-dial-tick{fill:var(--muted);stroke:var(--muted);stroke-width:1.5}
 .hud-dial-label{fill:var(--accent);font:700 12px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle;dominant-baseline:central}
 .hud-bearing{min-width:4.6em;text-align:left;white-space:nowrap}
-.hud-map{pointer-events:auto;position:relative;width:200px;height:200px;border:1px solid var(--line);border-radius:var(--radius,10px);background:#e9ecef;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08));overflow:hidden}
-.hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:manipulation;border-radius:inherit}
+.hud-map{--size:200px;pointer-events:auto;position:relative;width:var(--size);height:var(--size);box-sizing:border-box;border:3px solid #fff;border-radius:50%;background:#eef0f2;box-shadow:0 0 0 1px var(--line),var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud[data-light=night] .hud-map{background:#141920}
+.hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:manipulation;border-radius:50%;overflow:hidden}
 .hud-map-pic,.hud-map-marks{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud-wedge{fill:var(--accent);fill-opacity:.16;stroke:none}
-.hud-arrow{fill:var(--accent);stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 .6px 1px rgba(0,0,0,.35))}
-.hud-map-close{position:absolute;top:4px;right:4px;width:24px;height:24px;padding:0;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--ink);font:16px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.hud-arrow{fill:#b3282d;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 .6px 1px rgba(0,0,0,.35))}
+.hud[data-light=night] .hud-wedge{fill:#fff;fill-opacity:.2}
+.hud[data-light=night] .hud-arrow{fill:#ff7a73;stroke:#0a0d11}
+/* 44 px to tap, its middle 22 px off the circle on the way to the upper right (--across, --up: that way's cosine and sine), so it covers nothing of the map; the disc that shows is smaller */
+.hud-map-close{--across:.7071;--up:.7071;isolation:isolate;position:absolute;left:calc(var(--size)/2 - 25px + (var(--size)/2 + 22px)*var(--across));top:calc(var(--size)/2 - 25px - (var(--size)/2 + 22px)*var(--up));width:44px;height:44px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:var(--ink);font:18px/1 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+.hud-map-close::before{content:"";position:absolute;inset:8px;z-index:-1;border:1px solid var(--line);border-radius:50%;background:#fff;box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
+.hud-map-close:hover::before{border-color:var(--muted)}
 .hud-scale{background:var(--card);border:1px solid var(--line);border-radius:var(--radius,10px);box-shadow:var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud-scale{display:flex;flex-direction:column;align-items:flex-start;gap:3px;padding:5px 8px 4px;font-size:11px}
 .hud-scale-bar{display:block;height:6px;border:2px solid var(--ink);border-top:0;box-sizing:border-box}
@@ -296,19 +302,19 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-readout span:empty{display:none}
 .hud-where{font-weight:600}
 .hud-where::after,.hud-elev::before{content:" · ";font-weight:400;color:var(--muted)}
-@media (prefers-reduced-motion:no-preference){.hud-compass,.hud-map-close{transition:border-color .12s,background-color .12s}}
+@media (prefers-reduced-motion:no-preference){.hud-compass,.hud-map-close::before{transition:border-color .12s,background-color .12s}}
 /* Narrow screens: one column, info on top, everything kept left of the touch buttons. */
 @media (max-width:599px),(max-height:520px){
   .hud{flex-direction:column;align-items:flex-start;gap:6px}
   .hud-info{order:-1;max-width:220px}
   .hud-left{gap:6px}
-  .hud-map{width:150px;height:150px}
+  .hud-map{--size:150px}
   .hud-compass{padding-right:8px}
   .hud-dial{width:28px;height:28px}
   .hud-elev{display:block}
   .hud-elev::before{content:none}
 }
-@media (max-height:520px){.hud-map{width:120px;height:120px}}
+@media (max-height:520px){.hud-map{--size:120px}.hud-map-close{--across:.94;--up:.342}} /* there the compass is close over the map */
 
 /* ==== viewer/labels.js ==== */
 /* Place labels from viewer/labels.js. The layer covers the view and ignores the pointer; labels take it back.
@@ -471,7 +477,7 @@ body.following .touch-jump{display:none}
 
 /* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
    for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
-   at the bottom only the compass, which shows the minimap, when it is on, when tapped (viewer/hud.js). */
+   at the bottom only the compass, which shows the small map, when it is on, when tapped (viewer/hud.js). */
 @media (max-width:700px){
   body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
   body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
