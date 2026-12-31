@@ -74,20 +74,21 @@ def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
 
 
 def strokes(wall, s0, s1, z0, z1, mat, out, tall=0.5):
-    """A line of writing that nobody read, as short upright strokes in groups like words."""
-    high = min((z1 - z0) * tall, (s1 - s0) / 6)
+    """A line of writing that nobody read: thin upright strokes in groups like words, most as high
+    as small letters, some as high as capitals."""
+    high = min((z1 - z0) * tall * 0.8, (s1 - s0) / 5)
     x, y = wall.at(s0, z0)[:2]
-    seed, step = round(x) * 7 + round(y) * 13, high * 0.62
-    line, room = [], int((s1 - s0) * 0.8 / step)
-    while len(line) < min(room, 16):
-        line += [True] * (3 + (seed + len(line)) % 4) + [False]
-    line = line[: min(room, 16)]
+    seed, step = round(x) * 7 + round(y) * 13, high * 0.34
+    line, room = [], min(int((s1 - s0) * 0.8 / step), 26)
+    while len(line) < room:
+        many = 5 + (seed + len(line)) % 5
+        line += [1.0, *(1.0 if (seed + k * k) % 5 == 0 else 0.66 for k in range(many)), 0]
+    line = line[:room]
     s, z = (s0 + s1 - step * len(line)) / 2, (z0 + z1 - high) / 2
     with wall.m.inferred():
-        for k, there in enumerate(line):
-            if there:
-                top = z + high * (1 if (seed + k * 5) % 3 else 0.7)
-                wall.flat(s + k * step, s + (k + 0.45) * step, z, top, mat, out)
+        for k, up in enumerate(line):
+            if up:
+                wall.flat(s + k * step, s + (k + 0.42) * step, z, z + high * up, mat, out)
 
 
 def advert(wall, s0, s1, z0, z1, mat, out):
