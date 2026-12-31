@@ -39,6 +39,7 @@ import porches
 import props
 import shapely
 import sides
+import skyholes
 import treebeds
 import verges
 from cuttings import deck_heights
@@ -813,6 +814,8 @@ def main(folder, out, window=None):
     turned = outward.town(m)
     for name, at, size in turned:
         print("inside out:", name, " x ".join(map(str, size)), "m, middle at", at)
+    for at, area in skyholes.town(m, p.window.bounds):
+        print(f"no surface under the sky: {area} m2 round {at[0]}, {at[1]}")
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
