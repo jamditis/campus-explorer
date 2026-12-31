@@ -631,7 +631,7 @@ app.toBloomfield = how => travel(async () => {
   let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
+app.toMontclair = (stop, stand, at, how) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at, how); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {
@@ -640,10 +640,10 @@ function travel(go) {
 }
 // NJ Transit trains by the real timetable (viewer/trains.js), in the same way
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
-  app.trains = t; app.emit('trains:there'); // Bloomfield can be on the screen before them
+  app.trains = t; app.trainsLost = !t; app.emit('trains:there'); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
   return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
-}, e => console.warn(e))); });
+}, e => { app.trainsLost = true; console.warn(e); })); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();
 resize();

@@ -10,11 +10,11 @@ import { shotPose, travel, lerp } from './shot-math.js';
 const leaves = (stop, shots) => shots.map(s => ({ stop, route: 'inMain', near: 0.3, ...s }));
 export const SCENES = {
   msu: leaves('msu', [
-    { t: -1, seconds: 5, fov: [42, 40], pos: [[-22.4, 109.5, -1027], [-22.4, 109.5, -1025.6]], look: [[-19, 109.5, -1090], [-20, 109.5, -1085]] },
+    { t: -0.5, seconds: 7, fov: [42, 40], pos: [[-22.4, 109.5, -1027], [-22.4, 109.5, -1025.6]], look: [[-19, 109.5, -1090], [-20, 109.5, -1085]] },
     { t: 14.5, seconds: 9.5, fov: [38, 25], near: 1, pos: [[-5, 129, -1152], [-4, 133, -1156]], follow: [[-20, 2], [20, 2]] },
   ]),
   heights: leaves('heights', [
-    { t: -1, seconds: 5, fov: [42, 40], pos: [[-444.6, 116.9, 384], [-444.7, 116.9, 385.4]], look: [[-452, 116.6, 320], [-453, 116.6, 326]] },
+    { t: -0.5, seconds: 7, fov: [42, 40], pos: [[-444.6, 116.9, 384], [-444.7, 116.9, 385.4]], look: [[-452, 116.6, 320], [-453, 116.6, 326]] },
     { t: 17, seconds: 9, fov: [40, 22], near: 1, pos: [[-425, 128, 212], [-425, 132, 208]], follow: [[-50, 2], [-40, 2]] },
   ]),
 };
@@ -29,7 +29,7 @@ export const ALONG = {
 };
 /** The way home: the train that leaves Bloomfield station. */
 export const HOME = goes('bloomfield', 'outBloomfield', [
-  { t: -1, seconds: 5, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]] },
+  { t: -0.5, seconds: 7, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]] },
   { t: 12, seconds: 9, fov: [42, 42], ride: [[-130, 22, 4], [-112, 18, 4]], follow: [[20, 2], [40, 2]] },
 ]);
 

@@ -371,7 +371,10 @@ try {
         return out;
       });
       assert.deepEqual(high, [], 'a walk begins on a roof or far off');
-      await p.click('#campus-montclair'); await at(null); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      // the switch plays the station's scenes each way; "Skip" shows once the place is ready, on the way back at once
+      const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
+      await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
       // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
@@ -646,7 +649,7 @@ try {
       };
       await p.evaluate(async () => { const { STOPS: { msu: { x, y, z } } } = await import('./viewer/ride-math.js'); await window.__campus.app.setMode('walk', { at: { x, y, z } }); });
       const own = await stands('msu'); assert.ok(own.off < 0.5, `not on the platform: ${JSON.stringify(own)}`);
-      await boards('2026-12-22T16:18:05', '#ride-board'); await comes(p, PHONE_S, 'phone profile: the ride has no button to skip it', taps, '.ride-skip');
+      await boards('2026-12-22T16:18:05', '#ride-board');
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');

@@ -304,7 +304,8 @@ async function shootPose(page, job, build, pose, secs) {
     await log(`${build.label} ${pose.name}: route to ${to}, ${marks.length} frames, at ${secs()} s`);
     return list;
   }
-  const { press = null, hold = null, every = 5, frames = 6 } = pose.strip;
+  const { press = null, click = [], hold = null, every = 5, frames = 6 } = pose.strip;
+  for (const selector of [click].flat()) await page.click(selector);
   if (press) await page.keyboard.press(press);
   if (hold) await page.keyboard.down(hold); // held for the whole strip: a walk into a wall (Playwright key name, `KeyW`)
   // frame i is due `i * every` s after the start, however long a screenshot takes; each label is its real time
