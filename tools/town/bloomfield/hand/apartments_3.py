@@ -9,6 +9,7 @@ from pathlib import Path
 
 import build as kit
 import looks
+import treebeds
 from facade import Wall
 from shapely.geometry import LineString, Polygon
 
@@ -156,8 +157,10 @@ def terrace(m, p):
                 m.box(at, u, (0.14, 0.16), z + 0.75, z + 1.3, MATS["block"])
 
 
-def young(p):
-    """Young maples in the walks along both streets."""
+def young(m, p):
+    """Young maples in the walks along both streets, each in a bed of soil (treebeds.py runs
+    before the modules)."""
+    half = treebeds.BED / 2
     if "RedMaple" not in p.d["kinds"]:
         p.d["kinds"].append("RedMaple")
     kind = p.d["kinds"].index("RedMaple")
@@ -171,6 +174,9 @@ def young(p):
         for k, s in enumerate(places):
             x, y = ax + u[0] * s + u[1] * out, ay + u[1] * s - u[0] * out
             p.d["trees"].append([round(x, 1), round(y, 1), (5.6, 6.2)[k % 2], 1.4, kind])
+            square = ((-half, -half), (half, -half), (half, half), (-half, half))
+            ring = [(x + u[0] * a - u[1] * b, y + u[1] * a + u[0] * b) for a, b in square]
+            m.poly([(*q, p.top(*q) + 0.015) for q in treebeds.up(ring)], treebeds.SOIL)
 
 
 def build(m, p):
@@ -189,4 +195,4 @@ def build(m, p):
         stair(m, b["low"])
         wing(m, b["low"])
         terrace(m, p)
-        young(p)
+        young(m, p)
