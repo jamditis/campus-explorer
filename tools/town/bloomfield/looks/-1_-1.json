@@ -60,12 +60,12 @@
   "shops": [
    {
     "side": "front",
-    "from": 0.0325,
-    "to": 0.1175,
+    "from": 0.07,
+    "to": 0.23,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -77,9 +77,7 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
@@ -87,12 +85,12 @@
    },
    {
     "side": "front",
-    "from": 0.1525,
-    "to": 0.2375,
+    "from": 0.29,
+    "to": 0.45,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -104,9 +102,7 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
@@ -114,12 +110,12 @@
    },
    {
     "side": "front",
-    "from": 0.2725,
-    "to": 0.3575,
+    "from": 0.52,
+    "to": 0.6,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -131,9 +127,7 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
@@ -141,40 +135,12 @@
    },
    {
     "side": "front",
-    "from": 0.44,
-    "to": 0.56,
-    "doors": [
-     0.5
-    ],
-    "sill": 0.85,
-    "head": 2.75,
-    "pane": 2.1,
-    "transom": 0.45,
-    "base": [
-     "brick",
-     "#8b4a3b"
-    ],
-    "pier": 0.15,
-    "wall": [
-     "stucco",
-     "#d9b79f"
-    ],
-    "sign": {
-     "color": "#4a2c26",
-     "ink": "#ead9ae",
-     "high": 0.6,
-     "z": 2.95,
-     "text": "GRILL"
-    }
-   },
-   {
-    "side": "front",
-    "from": 0.6425,
-    "to": 0.7275,
+    "from": 0.67,
+    "to": 0.9,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -186,22 +152,20 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
     }
    },
    {
-    "side": "front",
-    "from": 0.7625,
-    "to": 0.8475,
+    "side": "left",
+    "from": 0.1,
+    "to": 0.32,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -213,22 +177,20 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
     }
    },
    {
-    "side": "front",
-    "from": 0.8825,
-    "to": 0.9675,
+    "side": "left",
+    "from": 0.39,
+    "to": 0.61,
     "doors": [],
     "sill": 0.85,
     "head": 2.75,
-    "pane": 2.1,
+    "pane": 1.5,
     "transom": 0.45,
     "base": [
      "brick",
@@ -240,9 +202,32 @@
      "#d9b79f"
     ],
     "awning": {
-     "color": "#c8502f",
-     "stripe": "#efe3cf",
-     "step": 0.22,
+     "color": "#8c3b2c",
+     "high": 0.6,
+     "deep": 0.8,
+     "z": 2.85
+    }
+   },
+   {
+    "side": "left",
+    "from": 0.68,
+    "to": 0.9,
+    "doors": [],
+    "sill": 0.85,
+    "head": 2.75,
+    "pane": 1.5,
+    "transom": 0.45,
+    "base": [
+     "brick",
+     "#8b4a3b"
+    ],
+    "pier": 0.15,
+    "wall": [
+     "stucco",
+     "#d9b79f"
+    ],
+    "awning": {
+     "color": "#8c3b2c",
      "high": 0.6,
      "deep": 0.8,
      "z": 2.85
@@ -250,7 +235,19 @@
    }
   ],
   "windows": {
-   "right": [],
+   "right": [
+    [
+     0.2,
+     "double",
+     {
+      "sill": 1.0,
+      "h": 2.2,
+      "w": 1.8,
+      "light": 0.85,
+      "color": "#e9e2cd"
+     }
+    ]
+   ],
    "back": [
     [
      0.3,
@@ -313,8 +310,6 @@
    "frame",
    "parapet",
    "roof",
-   "shops.doors",
-   "shops.sign",
    "windows"
   ],
   "src": [
@@ -495,12 +490,7 @@
    "windows.left",
    "windows.back"
   ],
-  "walls": {
-   "left": [
-    "stucco",
-    "#d5d3cc"
-   ]
-  },
+  "walls": {},
   "panes": [
    4,
    4,
@@ -524,7 +514,8 @@
    "https://cimls.com/data_lease/documents/flyer_427322.pdf",
    "https://www.mapillary.com/app/?pKey=794350541206057&focus=photo",
    "seen in the street, view of 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, words of December 2026"
   ],
   "pilasters": [
    {
@@ -610,7 +601,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, words of December 2026"
   ],
   "unverified": [
    "windows.back"
@@ -649,74 +641,119 @@
    [
     21.5,
     7.8,
-    16.6
+    16.6,
+    [
+     "brick",
+     "#b09468"
+    ]
    ]
   ],
   "dormers": [
-   [
-    3.9000000000000004,
-    5.5,
-    1.0,
-    3.5,
-    "s",
-    11.5
-   ],
-   [
-    6.95,
-    8.55,
-    1.0,
-    3.5,
-    "s",
-    11.5
-   ],
-   [
-    10.0,
-    11.600000000000001,
-    1.0,
-    3.5,
-    "s",
-    11.5
-   ],
-   [
-    13.049999999999999,
-    14.65,
-    1.0,
-    3.5,
-    "s",
-    11.5
-   ],
-   [
-    16.099999999999998,
-    17.7,
-    1.0,
-    3.5,
-    "s",
-    11.5
-   ],
-   [
-    5.5,
-    8.7,
-    12.5,
-    14.5,
-    "n",
-    11.7
-   ],
-   [
-    14,
-    15.6,
-    12.5,
-    14.5,
-    "n",
-    11.5
-   ],
-   [
-    17.1,
-    18.7,
-    12.5,
-    14.5,
-    "n",
-    11.5
-   ]
+   {
+    "side": "right",
+    "at": 0.2,
+    "wide": 1.6,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.32978723404255317,
+    "wide": 1.6,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.45957446808510644,
+    "wide": 1.6,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.5893617021276596,
+    "wide": 1.6,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "right",
+    "at": 0.7191489361702127,
+    "wide": 1.6,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "gable",
+    "windows": 1,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "left",
+    "at": 0.3,
+    "wide": 2.8,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "shed",
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   },
+   {
+    "side": "left",
+    "at": 0.68,
+    "wide": 2.8,
+    "high": 1.7,
+    "back": 0.7,
+    "roof": "shed",
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "siding",
+      "#efece3"
+     ]
+    }
+   }
   ],
   "windows": {
    "front": {
@@ -911,20 +948,23 @@
    "left": {
     "1": [
      [
-      0.2,
+      0.12,
+      "sash"
+     ],
+     [
+      0.3,
+      "door",
+      {
+       "color": "#5b4335"
+      }
+     ],
+     [
+      0.55,
+      "sash"
+     ],
+     [
+      0.8,
       "triple"
-     ],
-     [
-      0.45,
-      "sash"
-     ],
-     [
-      0.7,
-      "door"
-     ],
-     [
-      0.88,
-      "sash"
      ]
     ],
     "2": [
@@ -1034,7 +1074,7 @@
   "shops": [
    {
     "from": 0.01,
-    "to": 0.216,
+    "to": 0.17,
     "doors": [
      0.75
     ],
@@ -1044,11 +1084,11 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#e6dfcc"
+     "#c9683f"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#3f7fbd",
+     "color": "#2c4a80",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -1056,10 +1096,10 @@
     "pier": 0.25
    },
    {
-    "from": 0.216,
-    "to": 0.422,
+    "from": 0.17,
+    "to": 0.33,
     "doors": [
-     0.12
+     0.2
     ],
     "recess": 0.8,
     "transom": 0.4,
@@ -1067,11 +1107,11 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#e6dfcc"
+     "#c9683f"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#3f7fbd",
+     "color": "#2c4a80",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -1079,31 +1119,8 @@
     "pier": 0.25
    },
    {
-    "from": 0.422,
-    "to": 0.627,
-    "doors": [
-     0.5
-    ],
-    "recess": 0.8,
-    "transom": 0.4,
-    "sill": 0.5,
-    "head": 2.7,
-    "base": [
-     "stucco",
-     "#e6dfcc"
-    ],
-    "frame": "#2e3133",
-    "awning": {
-     "color": "#3f7fbd",
-     "high": 0.95,
-     "deep": 1.2,
-     "z": 3.22
-    },
-    "pier": 0.25
-   },
-   {
-    "from": 0.627,
-    "to": 0.833,
+    "from": 0.33,
+    "to": 0.49,
     "doors": [
      0.5
     ],
@@ -1113,11 +1130,11 @@
     "head": 2.7,
     "base": [
      "stucco",
-     "#e6dfcc"
+     "#c9683f"
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#3f7fbd",
+     "color": "#2c4a80",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22
@@ -1125,10 +1142,35 @@
     "pier": 0.25
    },
    {
-    "from": 0.833,
+    "from": 0.49,
+    "to": 0.65,
+    "doors": [
+     0.5
+    ],
+    "recess": 0.8,
+    "transom": 0.4,
+    "sill": 0.5,
+    "head": 2.7,
+    "base": [
+     "stucco",
+     "#c9683f"
+    ],
+    "frame": "#2e3133",
+    "awning": {
+     "color": "#2c4a80",
+     "high": 0.95,
+     "deep": 1.2,
+     "z": 3.22
+    },
+    "pier": 0.25
+   },
+   {
+    "from": 0.65,
     "to": 1.0,
-    "doors": [],
-    "recess": 0,
+    "doors": [
+     0.5
+    ],
+    "recess": 0.8,
     "transom": 0.4,
     "sill": 0.5,
     "head": 2.7,
@@ -1138,7 +1180,7 @@
     ],
     "frame": "#2e3133",
     "awning": {
-     "color": "#3f7fbd",
+     "color": "#2c4a80",
      "high": 0.95,
      "deep": 1.2,
      "z": 3.22

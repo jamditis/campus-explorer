@@ -1071,6 +1071,24 @@
     2.45,
     0.52
    ]
+  ],
+  "front": "w",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.42,
+      "garage"
+     ]
+    ]
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "windows",
+   "front"
   ]
  }
 }

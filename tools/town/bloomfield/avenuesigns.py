@@ -19,7 +19,7 @@ from looks import paint
 SERIF = "DejaVu Serif"
 WHITE, BLACK, STEEL = "#f1efe8", "#26272a", "#4b4d4f"
 WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
-    "1238417702": [("Pearl Nails", 0.5, 3.3, 0.26, "#33478f", 0.13, SERIF)],
+    "1238417702": [("Pearl Nails", 0.41, 3.3, 0.26, "#33478f", 0.13, SERIF)],
     "1238417699": [
         ("SPARK COMPLETE AUTOCARE", 0.62, 4.3, 0.27, "#b3262a", 0.07, None),
         ("Save & Rave", 0.17, 3.95, 0.22, "#d9b45a", 0.14, SERIF),
@@ -51,7 +51,7 @@ WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
     ],
 }
 BOARDS = {  # building: [(s, z, width, height, colour, before the wall)]
-    "1238417702": [(0.11, 3.2, 2.0, 0.5, WHITE, 0.1), (0.5, 3.2, 2.4, 0.46, WHITE, 0.1)],
+    "1238417702": [(s, 3.2, 2.4, 0.46, WHITE, 0.1) for s in (0.09, 0.25, 0.41, 0.57)],
     "1238417699": [(0.17, 3.5, 3.4, 0.8, BLACK, 0.11)],
     "1238417685": [(0.9, 2.82, 4.9, 0.95, "#3a4a42", 0.17)],
     "786603422": [(0.75, 3.28, 2.5, 1.0, BLACK, 0.95)],

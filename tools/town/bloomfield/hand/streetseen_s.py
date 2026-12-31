@@ -128,7 +128,7 @@ def court(m, p, ring, b, known, mats):
 
 def grill(m, p, ring, b, known, mats):
     tile = looks.paint("#b0603c")
-    for (x, y), free in (((-108.9, -106.4), (0.33, 0.67)), ((-95.9, -98.6), (2, 2))):
+    for (x, y), free in (((-108.9, -106.4), (2, 2)), ((-95.9, -98.6), (2, 2))):
         w = wall(m, ring, mats, x, y)
         n = round((w.len - 2.4) / 1.5)
         for k in range(n + 1):
