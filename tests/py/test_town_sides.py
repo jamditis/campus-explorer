@@ -440,7 +440,8 @@ class Openings(unittest.TestCase):
                 "porches": [{"kind": "none"}],
                 "windows": {"front": {"1": [[0.5, "sash", {"w": 1.0, "h": 1.5, "sill": 0.8}]],
                                       "2": [], "attic": []}, **dict.fromkeys(
-                                          ("left", "right", "back"), {"1": [], "2": []})}}  # fmt: skip
+                                          ("left", "right", "back"),
+                                          {"1": [], "2": []})}}  # fmt: skip
         m, mats = house(look)
         top = max(p[2] for p in points(m, mats["glass"], lambda p: p[1] < 1))
         over = lambda p: p[1] < 1 and p[2] > top + 0.02  # noqa: E731
