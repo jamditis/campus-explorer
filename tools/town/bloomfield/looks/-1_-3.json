@@ -4844,7 +4844,9 @@
      "color": "#1f2021",
      "ink": "#efe6ea",
      "text": "CASA DE FLORA",
-     "high": 0.85
+     "high": 0.85,
+     "from": 0.17,
+     "to": 0.93
     }
    },
    {
