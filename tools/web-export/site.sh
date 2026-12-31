@@ -92,8 +92,8 @@ else
   node join_walks.mjs "$S" "$OUT/viewer/paths.json" | grep '^walks: '
   # 2c2. lawns modelled lower than the real ground come up to it (raise_ground.json)
   node raise_ground.mjs "$S" | grep '^raise ground: '
-  node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c3. one road: older leftovers in a new road go, sheets meet level
-  # 2c4. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
+  node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c2b. one road: older leftovers in a new road go, sheets meet level
+  # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
