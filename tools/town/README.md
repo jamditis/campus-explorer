@@ -106,7 +106,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `skylights` | `{side, at, up, wide, high}`, `up` metres in from the eaves |
 | `slope` | The colour of the front slope of a house's roof where it differs from the others |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
-| `wings` | `true`: low parts of the scan at the street are rooms, not porches |
+| `wings` | `true`: low parts of the scan at the street are rooms, not porches. By rule so for a building as low as a garage whose `porches` say `none` |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
 | `form` | The large roofs in another form than the scan's fit, at the same height: `gambrel`, `mansard`, `hip`, `gable`, `jerkin` (a gable with a small hip at its peak). A part's own kinds: `ridge_x`, `ridge_y`, `jerkin_x`, `jerkin_y` (clipped at both ends), `jerkin_s`, `jerkin_n`, `jerkin_e`, `jerkin_w` (at that end of its frame alone), `gambrel_x`, `gambrel_y`, `hip`, `mansard`, `shed_n` ..., `flat`; dormers in a mansard stand with `back` 0.1 |
 | `eaves`, `returns`, `bargeboard` | `brackets`, `rafters` or `dentils` under level eaves; `true`: short returns of the eaves at a gable's feet; `true`: a deep board along a gable with a finial |

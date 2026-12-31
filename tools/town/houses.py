@@ -321,7 +321,7 @@ class House:
     def build(self, detail=2):
         main, self.fine = self.main, detail
         self.m.houses.append(self)
-        wings = self.look.get("wings")  # low parts at the street are rooms, no porches
+        wings = self.look.get("wings") or self.bare()  # low parts at the street are rooms
         porches = [p for p in self.parts if p is not main and not wings and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest
@@ -705,6 +705,12 @@ class House:
             return self.street(*self.xy((ax + bx) / 2, (ay + by) / 2))
 
         return min(SIDES, key=off)
+
+    def bare(self):
+        """A building as low as a garage whose look says that it has no porch: the ground is cut
+        out under all its parts (build.footprint), so all of them are drawn."""
+        told = self.look.get("porches") or [{"kind": "open"}]
+        return max(p.low for p in self.parts) < 3.6 and all(q["kind"] == "none" for q in told)
 
     def is_porch(self, p, main):
         """A low, narrow roof on the street side: a porch, open between its posts."""
