@@ -96,6 +96,123 @@
    },
    "back": {
     "2": 2
+   },
+   "left": {
+    "1": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.45,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.18,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.4,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.82,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.18,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.4,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -152,7 +269,8 @@
    "aerial 2020 (roof)",
    "seen in the street, view of 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "s-391_-466": {
   "unverified": [
@@ -325,7 +443,8 @@
    "aerial 2020 (roof)",
    "seen in the street, view of 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "s-391_-450": {
   "unverified": [
@@ -333,7 +452,8 @@
    "base_high",
    "windows.left.1",
    "windows.left.2",
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "chimneys": [
    [
@@ -466,6 +586,17 @@
    "seen in the street, view of 2025",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.1,
+    "to": 0.32,
+    "n": 3,
+    "out": 0.6,
+    "high": 0.5
+   }
   ]
  },
  "s-366_-478": {
@@ -681,7 +812,8 @@
    "windows.back",
    "windows.front",
    "bays",
-   "panes"
+   "panes",
+   "drive"
   ],
   "front": "n",
   "wall": [
@@ -847,7 +979,7 @@
      "siding",
      "#efefea"
     ],
-    "glazing": "picture",
+    "glazing": "sash",
     "colors": {
      "roof": "#e2e2dd"
     }
@@ -949,7 +1081,8 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "drive": ""
  },
  "s-473_-447": {
   "unverified": [
@@ -1066,6 +1199,36 @@
        "shutters": false
       }
      ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.65,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.88,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
     ]
    },
    "right": {
@@ -1073,6 +1236,29 @@
      [
       0.5,
       "pair",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
       {
        "shutters": false
       }
@@ -1133,7 +1319,8 @@
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "s-456_-444": {
   "unverified": [
@@ -1299,6 +1486,27 @@
    "seen in the street, October 2026",
    "aerial 2020 (shape of the roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "cone",
+    "at": -1.45,
+    "out": -2.2,
+    "high": 6.0
+   },
+   {
+    "kind": "cone",
+    "at": -1.5,
+    "out": 0.4,
+    "high": 6.6
+   },
+   {
+    "kind": "ball",
+    "at": -0.95,
+    "out": 0.9,
+    "high": 0.9
+   }
   ]
  },
  "s-467_-397": {
@@ -1413,6 +1621,17 @@
   "src": [
    "seen in the street, October 2026",
    "aerial 2020 (roof)"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.55,
+    "to": 0.95,
+    "n": 4,
+    "out": 0.7,
+    "high": 0.55
+   }
   ]
  },
  "s-454_-395": {
@@ -1420,7 +1639,8 @@
    "base",
    "windows.left",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "front": "s",
   "wall": [
@@ -1532,6 +1752,23 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.5,
+    "to": 0.95,
+    "n": 4,
+    "out": 0.8,
+    "high": 0.6
+   },
+   {
+    "kind": "RedMaple",
+    "at": 1.13,
+    "out": 3.4,
+    "high": 6.5
+   }
   ]
  },
  "s-438_-390": {
@@ -1626,11 +1863,11 @@
    "right": {
     "1": [
      [
-      0.29,
+      0.39,
       "sash"
      ],
      [
-      0.43,
+      0.53,
       "square",
       {
        "w": 0.7,
@@ -1638,7 +1875,7 @@
       }
      ],
      [
-      0.57,
+      0.67,
       "sash"
      ]
     ],
@@ -1648,13 +1885,13 @@
       "sash"
      ],
      [
-      0.43,
+      0.53,
       "pair"
      ]
     ],
     "attic": [
      [
-      0.43,
+      0.53,
       "sash"
      ]
     ]
@@ -1733,14 +1970,16 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "s-437_-365": {
   "unverified": [
    "base_high",
    "windows.left.2",
    "windows.right",
-   "windows.back"
+   "windows.back",
+   "fences"
   ],
   "front": "e",
   "base_high": 2.2,
@@ -1796,7 +2035,98 @@
    },
    "left": {
     "1": [],
-    "2": "2 small"
+    "2": [
+     [
+      0.35,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "small",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.1,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.52,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.74,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.92,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.1,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.72,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.92,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -1834,6 +2164,18 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "left",
+    "out": 1.6,
+    "high": 1.3,
+    "from": 0.35,
+    "to": 1.1,
+    "color": "#2c4425"
+   }
   ]
  },
  "s-434_-346": {
@@ -1898,11 +2240,91 @@
       }
      ]
     ],
-    "2": 3
+    "2": [
+     [
+      0.2,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    },
    "right": {
-    "1": "4 small",
-    "2": "4 small"
+    "1": [
+     [
+      0.12,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.88,
+      "small",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.12,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.62,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.88,
+      "small",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "parts": [
@@ -1980,6 +2402,18 @@
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "balconies": [
+   {
+    "side": "front",
+    "at": 0.6,
+    "floors": [
+     1
+    ],
+    "wide": 2.9,
+    "deep": 0.16
+   }
   ]
  },
  "s-431_-323": {
@@ -1996,7 +2430,7 @@
    "siding",
    "#eeede8"
   ],
-  "trim": "#f2f1ec",
+  "trim": "#7a4639",
   "door": "#efeee9",
   "roof": "#5b6266",
   "parts": [
@@ -2146,7 +2580,11 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": "",
+  "casing": "#f2f1ec",
+  "rail": "#f2f1ec",
+  "frame": "#f2f1ec"
  },
  "s-458_-323": {
   "unverified": [
@@ -2344,7 +2782,9 @@
    "windows.left",
    "windows.right.1",
    "windows.back",
-   "fences"
+   "fences",
+   "drive",
+   "chimney"
   ],
   "front": "w",
   "wall": [
@@ -2462,7 +2902,8 @@
     ],
     "hangs": true,
     "shape": "square",
-    "roof": "hip"
+    "roof": "hip",
+    "windows": "pair"
    }
   ],
   "fences": [
@@ -2476,12 +2917,21 @@
     "color": "#efefea"
    }
   ],
-  "rail": "#26282a",
   "src": [
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "chimney": [
+   "stucco",
+   "#a1988a"
+  ],
+  "drive": {
+   "side": "right",
+   "wide": 2.8,
+   "out": 0.4,
+   "to": 1.0
+  }
  },
  "s-392_-345": {
   "unverified": [
@@ -2590,6 +3040,16 @@
       0.38,
       "pair"
      ]
+    ],
+    "0": [
+     [
+      0.2,
+      "cellar"
+     ],
+     [
+      0.54,
+      "cellar"
+     ]
     ]
    },
    "left": {
@@ -2637,7 +3097,14 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": "",
+  "drive": {
+   "side": "right",
+   "wide": 2.8,
+   "out": 0.5,
+   "to": "s-366_-345"
+  }
  },
  "s-386_-330": {
   "unverified": [
@@ -2772,7 +3239,9 @@
       "concrete",
       "#55565a"
      ]
-    }
+    },
+    "lattice": true,
+    "flight": 1.2
    }
   ],
   "panes": [
@@ -2786,7 +3255,9 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": "",
+  "base_high": 0.8
  },
  "s-366_-345": {
   "unverified": [
@@ -3053,6 +3524,15 @@
     "back": 0.6,
     "roof": "gable",
     "windows": 2
+   },
+   {
+    "side": "left",
+    "at": 0.5,
+    "wide": 1.7,
+    "high": 1.3,
+    "back": 0.8,
+    "roof": "gable",
+    "windows": 1
    }
   ],
   "returns": true,
@@ -3152,7 +3632,8 @@
       "#8f9090"
      ],
      "roof": "#4b5055"
-    }
+    },
+    "lattice": true
    }
   ],
   "panes": [
@@ -3177,13 +3658,36 @@
      2
     ],
     "roof": "hip"
+   },
+   {
+    "side": "right",
+    "at": 0.28,
+    "wide": 2.8,
+    "deep": 0.5,
+    "floors": [
+     1,
+     2
+    ],
+    "roof": "hip"
+   },
+   {
+    "side": "right",
+    "at": 0.72,
+    "wide": 2.8,
+    "deep": 0.5,
+    "floors": [
+     1,
+     2
+    ],
+    "roof": "hip"
    }
   ],
   "src": [
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "1531423299": {
   "unverified": [
@@ -3252,7 +3756,7 @@
   "towers": [
    {
     "side": "front",
-    "at": 0.86,
+    "at": 0.9,
     "out": -0.35,
     "wide": 3.1,
     "shape": "round",
@@ -3271,7 +3775,7 @@
    },
    {
     "side": "front",
-    "at": 0.86,
+    "at": 0.9,
     "out": -0.35,
     "wide": 0.24,
     "shape": "round",
@@ -3323,12 +3827,9 @@
      "steps": [
       "concrete",
       "#8f9090"
-     ],
-     "base": [
-      "boards",
-      "#7a342c"
      ]
-    }
+    },
+    "lattice": "#7a342c"
    }
   ],
   "frame": "#6d342b",
@@ -3349,7 +3850,8 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": ""
  },
  "1531423298": {
   "unverified": [
@@ -3367,7 +3869,7 @@
   "trim": "#f2f0e8",
   "door": "#efeee9",
   "roof": "#7a7067",
-  "base_high": 0.55,
+  "base_high": 0.85,
   "parts": [
    [
     0.4,
@@ -3421,6 +3923,109 @@
      [
       0.5,
       "sash"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.38,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.55,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.47,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.58,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ]
    }
@@ -3488,6 +4093,39 @@
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.24,
+    "out": 0.9,
+    "high": 1.0
+   },
+   {
+    "kind": "ball",
+    "at": 0.38,
+    "out": 0.9,
+    "high": 0.85
+   },
+   {
+    "kind": "ball",
+    "at": 0.72,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.9,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "Cherry",
+    "at": -0.09,
+    "out": 4.0,
+    "high": 3.0
+   }
   ]
  },
  "1531423297": {
@@ -3591,7 +4229,7 @@
     "roof": "hip",
     "posts": "round",
     "rail": true,
-    "flight": 1.2,
+    "flight": 1.3,
     "colors": {
      "steps": [
       "concrete",
@@ -3657,7 +4295,9 @@
    "seen in the street, October 2026",
    "aerial 2020 (shape of the roof)",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "edge": "",
+  "base_high": 0.9
  },
  "1531423290": {
   "unverified": [
@@ -3749,8 +4389,38 @@
     ]
    },
    "right": {
-    "1": 2,
-    "2": 2,
+    "1": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
     "attic": [
      [
       0.36,
@@ -3774,6 +4444,60 @@
      ]
     ],
     "2": "3 small"
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.64,
+      "pair"
+     ]
+    ]
    }
   },
   "porches": [
@@ -3787,7 +4511,7 @@
     "arches": "trim",
     "rise": 0.5,
     "rail": false,
-    "flight": 1.2,
+    "flight": 1.4,
     "colors": {
      "steps": [
       "concrete",
@@ -3810,13 +4534,46 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "base_high": 0.9,
+  "base": [
+   "fieldstone",
+   "#8f8e89"
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.08,
+    "out": 0.9,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.24,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.4,
+    "out": 0.9,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.56,
+    "out": 0.9,
+    "high": 0.9
+   }
   ]
  },
  "1531423303": {
   "unverified": [
    "parts",
    "base_high",
-   "windows.left"
+   "windows.left",
+   "fences"
   ],
   "front": "n",
   "wall": [
@@ -4016,6 +4773,24 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 3.3,
+    "high": 0.75,
+    "from": 0,
+    "to": 1,
+    "gaps": [
+     [
+      0.3,
+      2.2
+     ]
+    ],
+    "color": "#2c4425"
+   }
   ]
  },
  "1531423302": {
@@ -4143,7 +4918,8 @@
       "concrete",
       "#55565a"
      ]
-    }
+    },
+    "lattice": true
    }
   ],
   "bays": [
@@ -4169,6 +4945,27 @@
    "seen in the street, October 2026",
    "aerial 2020 (shape of the roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.1,
+    "out": 0.9,
+    "high": 1.0
+   },
+   {
+    "kind": "ball",
+    "at": 0.3,
+    "out": 0.9,
+    "high": 1.0
+   },
+   {
+    "kind": "ball",
+    "at": 0.5,
+    "out": 0.9,
+    "high": 1.0
+   }
   ]
  },
  "1531423301": {
@@ -4179,7 +4976,9 @@
    "windows.front.1",
    "windows.front.2",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "fences",
+   "windows.right.1"
   ],
   "front": "n",
   "wall": [
@@ -4256,14 +5055,99 @@
       0.58,
       "sash"
      ]
+    ],
+    "1": [
+     [
+      0.3,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.55,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.6,
+      "sash",
+      {
+       "shutters": false,
+       "h": 1.2,
+       "sill": 0.7
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false,
+       "h": 1.2,
+       "sill": 0.7
+      }
+     ]
     ]
    },
    "right": {
-    "2": 2,
+    "2": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false,
+       "h": 1.2,
+       "sill": 0.7
+      }
+     ],
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": false,
+       "h": 1.2,
+       "sill": 0.7
+      }
+     ]
+    ],
     "attic": [
      [
       0.4,
       "sash"
+     ]
+    ],
+    "1": [
+     [
+      0.15,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.42,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.8,
+      "sash",
+      {
+       "shutters": false
+      }
      ]
     ]
    },
@@ -4360,6 +5244,26 @@
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "out": 1.3,
+    "high": 1.0,
+    "from": -0.02,
+    "to": 0.64,
+    "color": "#2c4425"
+   }
+  ],
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.97,
+    "out": 0.8,
+    "high": 0.5
+   }
   ]
  },
  "1531423300": {
@@ -4471,7 +5375,10 @@
     "1": [
      [
       0.15,
-      "sash"
+      "sash",
+      {
+       "shutters": false
+      }
      ],
      [
       0.6,
@@ -4484,18 +5391,91 @@
     "2": [
      [
       0.17,
-      "triple"
+      "triple",
+      {
+       "shutters": false
+      }
      ],
      [
       0.5,
-      "small"
+      "small",
+      {
+       "shutters": false
+      }
      ],
      [
       0.7,
-      "small"
+      "small",
+      {
+       "shutters": false
+      }
      ]
     ],
     "3": []
+   },
+   "left": {
+    "1": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.6,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.6,
+      "sash",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.85,
+      "sash",
+      {
+       "shutters": false
+      }
+     ]
+    ],
+    "3": [
+     [
+      0.4,
+      "small",
+      {
+       "shutters": false
+      }
+     ],
+     [
+      0.75,
+      "small",
+      {
+       "shutters": false
+      }
+     ]
+    ]
    }
   },
   "porches": [
@@ -4543,6 +5523,17 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "edge": "",
+  "plants": [
+   {
+    "kind": "low",
+    "at": 0.44,
+    "to": 0.98,
+    "n": 5,
+    "out": 2.8,
+    "high": 0.6
+   }
   ]
  },
  "1531423289": {
@@ -4757,14 +5748,17 @@
     "to": 0.98,
     "doors": [
      0.5
-    ]
-   }
-  ],
-  "bands": [
-   {
-    "z": 3.45,
-    "color": "#6d4735",
-    "high": 0.65
+    ],
+    "sign": {
+     "text": "Vintage",
+     "color": "#2f2a27",
+     "ink": "#efe9da",
+     "high": 0.36,
+     "z": 2.98,
+     "from": 0.72,
+     "to": 0.96,
+     "out": 0.08
+    }
    }
   ],
   "cornices": [
@@ -4837,6 +5831,20 @@
    "seen in the street, October 2026",
    "aerial 2020 (roof)",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "pents": [
+   {
+    "side": "front",
+    "from": 0,
+    "to": 1,
+    "z": 3.4,
+    "deep": 0.4,
+    "rise": 0.7,
+    "colors": {
+     "roof": "#6d4735",
+     "trim": "#4a3228"
+    }
+   }
   ]
  },
  "1531423288": {
@@ -5669,6 +6677,32 @@
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.08,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.24,
+    "out": 0.9,
+    "high": 0.9
+   },
+   {
+    "kind": "ball",
+    "at": 0.42,
+    "out": 0.9,
+    "high": 0.85
+   },
+   {
+    "kind": "ball",
+    "at": 0.58,
+    "out": 0.9,
+    "high": 0.9
+   }
   ]
  },
  "s-476_-336": {

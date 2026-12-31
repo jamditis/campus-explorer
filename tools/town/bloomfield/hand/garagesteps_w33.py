@@ -1,10 +1,14 @@
-"""Ten houses that the kit builds from their looks (looks/-3_-3.json), each with what a look cannot
-say: garage doors in the high base under the first floor (two houses), a small gable over the steps
-of a porch, a small eight-sided window in a white frame beside a large round evergreen, two
+"""Sixteen houses that the kit builds from their looks (looks/-3_-3.json), each with what a look
+cannot say: garage doors in the high base under the first floor (two houses), a small gable over the
+steps of a porch, a small eight-sided window in a white frame beside a large round evergreen, two
 cone-shaped bushes at the steps of a porch and a wooden deck behind the house, a thick chimney, a
 black fire stair in the inner corner of a wing, a red awning over the way into a closed porch, a low
 wing in colours of its own, a white roof on a back part, a dark edge round the flat roof of a porch
-with white posts, a small window that stands on its corner. Seen in the street, view of 2025 and
+with white posts, a small window that stands on its corner, brick piers from the ground up under the
+round posts of three porches, a dark pent roof and a dark roof edge over two ground floors, a white
+rail round a flat roof, black rails at the steps of a porch with white ones, a chimney with a pale
+upper half, shutters at two attic windows.
+Seen in the street, view of 2025 and
 October 2026, and from above in Google Earth, by eye, December 2026;
 the place of the two bushes from the aerial of 2020.
 UNVERIFIED: all sizes, where the evergreen stands."""
@@ -22,21 +26,42 @@ from shapely.geometry import Point, Polygon
 GARAGES, TAN, GABLE, EIGHT = "s-437_-365", "s-434_-346", "s-386_-330", "s-391_-466"
 CONES, CHIMNEY, STAIR, EDGE = "s-391_-450", "1531423304", "s-437_-452", "s-456_-444"
 DIAMOND, WHITE = "s-467_-397", "s-394_-361"
-IDS = (GARAGES, TAN, GABLE, EIGHT, CONES, CHIMNEY, STAIR, EDGE, DIAMOND, WHITE)
+PENT, SHOPFRONT, CREAM, DECK = "s-393_-477", "s-392_-345", "1531423302", "1531423303"
+LEAVES = {"1531423298": (0.5, 0.75, 1.15), "s-473_-447": (0.39, 1.5, 1.15)}  # at, wide, tall
+IDS = (GARAGES, TAN, GABLE, EIGHT, CONES, CHIMNEY, STAIR, EDGE, DIAMOND, WHITE, PENT, SHOPFRONT,
+       CREAM, DECK, *LEAVES)  # fmt: skip
+PIERS = (CONES, CREAM, DECK)
 SCANNED = (-400.2, -463.3)  # the plan's tree there, 5.2 m high: taken for the evergreen
 EVERGREEN = ("grass", "BF_shrub_mass_25361f", "#25361f")
 DARK = looks.paint("#3a3634")
 LOW_WING = {"wall": looks.material("siding", "#e6dfca"),
             "roof": ("shingle", "roof_6f7a6e", "#6f7a6e")}  # fmt: skip
+CHARCOAL = {"roof": ("shingle", "roof_46494c", "#46494c")}
 PALE = {"roof": ("shingle", "roof_e2e3e0", "#e2e3e0")}
 
 
 class House(houses.House):
     """A house of the kit whose chimney or porch roof is not the usual one."""
 
+    def before_a_door(self, q):
+        """Every post of an open porch comes past here: on three houses it stands on a pier."""
+        way = super().before_a_door(q)
+        if self.row["id"] in PIERS and not way:
+            self.feet = getattr(self, "feet", set()) | {q}
+        return way
+
+    def piers(self):
+        for q in getattr(self, "feet", ()):
+            c = self.xy(*q)
+            self.m.box(c, self.u, (0.23, 0.23), self.ground(*c) - 0.2, self.low + self.base + 0.04,
+                       self.mats["pier"])  # fmt: skip
+
     def chimney(self, x, y, top, mat=None):
         if self.row["id"] != CHIMNEY:
             super().chimney(x, y, top, mat)
+            if self.row["id"] == EDGE and y < 8:  # the slim one: its upper half is pale
+                self.m.box(self.xy(x, y), self.u, (0.44, 0.32), self.low + top - 0.9,
+                           self.low + top + 0.03, looks.paint("#c9c6bf"), bottom=True)  # fmt: skip
             return
         foot = self.main.z(x, y) - 0.7
         self.m.box(self.xy(x, y), self.u, (0.45, 0.62), self.low + foot, self.low + top,
@@ -62,6 +87,10 @@ class House(houses.House):
             self.mats = old | PALE
         if self.row["id"] == EDGE and p not in self.solids:
             self.mats = old | {"trim": DARK}
+        if self.row["id"] == PENT and p.kind == "shed_w":
+            self.mats = old | CHARCOAL
+        if self.row["id"] == SHOPFRONT and p.kind == "shed_w":
+            self.mats = old | CHARCOAL | {"trim": DARK}
         super().roof(p)
         self.mats = old
 
@@ -239,8 +268,40 @@ def diamond(h):
     pane(h, 0.14, 1.75, 0.34, 4, 0.0, 1)
 
 
+def deck(h):
+    """A white rail round the flat roof of the back part."""
+    p = min(h.solids, key=lambda q: q.y0)
+    z, x0, x1, y0, y1 = h.low + p.low, p.x0 + 0.2, p.x1 - 0.2, p.y0 + 0.2, p.y1
+    for a, b in (((x0, y0), (x1, y0)), ((x0, y0), (x0, y1)), ((x1, y0), (x1, y1))):
+        bars(h, a, b, z, mat="trim")
+
+
+def black_rails(h):
+    """At both sides of the steps to the porch."""
+    p, out = next(q for q in h.parts if q not in h.solids), h.head
+    away = fore.OUT[out]
+    mid = (h.face_of(p, out) - 0.25 * away[0], h.sign(out) * h.groups[0][0])
+    drop = h.low + h.base - h.ground(*h.xy(mid[0] + 0.9 * away[0], mid[1]))
+    n = max(1, min(9, math.ceil(drop / 0.19) - 1))
+    old, h.mats = h.mats, h.mats | {"rail": h.mats["iron"]}
+    for side in (-1, 1):
+        fore.hand_rail(h, mid, out, side * (h.groups[0][1] - 0.15), (0.05, 0.28 * n), drop, n)
+    h.mats = old
+
+
+def leaves(h):
+    """Shutters at the window in the front gable."""
+    at, wide, tall = LEAVES[h.row["id"]]
+    w, begin = front(h)
+    lo, hi = h.extent[h.head]
+    t, z, leaf = lo + (hi - lo) * at - begin, h.low + h.main.low + 0.4, 0.36
+    for s in (t - wide / 2 - 0.12 - leaf, t + wide / 2 + 0.12):
+        w.slab(s, s + leaf, z - 0.03, z + tall + 0.03, 0.05, "shutter")
+
+
 MADE = {GARAGES: garages, TAN: garages, GABLE: gable, EIGHT: evergreen, CONES: cones,
-        STAIR: stair, DIAMOND: diamond}  # fmt: skip
+        STAIR: stair, DIAMOND: diamond, DECK: deck, WHITE: black_rails,
+        **dict.fromkeys(LEAVES, leaves)}  # fmt: skip
 GUESS = (EIGHT, CONES)  # their places or their sizes are
 
 
@@ -254,6 +315,7 @@ def build(m, p):
         detail = p.own.detail(Polygon(b["body"][0][0]))
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(detail)
+        h.piers()
         if detail and b["id"] in MADE:
             with m.inferred(lambda mat, key=b["id"]: key in GUESS):
                 MADE[b["id"]](h)
