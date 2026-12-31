@@ -424,9 +424,9 @@ def outhouse(m, p, c, size, high, rise, mats, split):
 
 
 def outhouses(m, p):
-    """Two that the plan has not: a white shed with a picket fence at the end of the drive between
-    83 and 79 Clinton Street, and a white double garage behind 80 and 84. Seen in the street;
-    UNVERIFIED: their sizes and where they stand, give or take 4 m."""
+    """Two that the plan has not: a white shed with a picket fence at the end of the drive beside
+    s-548_-527, and a white double garage behind s-585_-502. Seen in the street; UNVERIFIED: their
+    sizes and where they stand, give or take 4 m."""
     white = looks.paint("#f1f0ea")
     mats = {"wall": looks.material("siding", "#efeee9"), "trim": white, "door": white,
             "roof": looks.paint("#43474a", "plaster"), "line": GREY}  # fmt: skip
