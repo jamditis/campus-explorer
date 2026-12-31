@@ -767,7 +767,10 @@
     "1": [
      [
       0.13,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.43,
@@ -785,46 +788,140 @@
      ],
      [
       0.87,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "2": [
      [
       0.13,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.37,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.63,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.87,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
     "attic": []
    },
    "left": {
-    "1": 3,
-    "2": 3,
+    "1": [
+     [
+      0.167,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.833,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.167,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.5,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.833,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
     "attic": []
    },
    "right": {
     "1": [
      [
       0.2,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ],
      [
       0.45,
-      "sash"
+      "sash",
+      {
+       "shutters": true
+      }
      ]
     ],
-    "2": 4,
+    "2": [
+     [
+      0.125,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.375,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.625,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.875,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ],
     "attic": []
    },
    "back": {
@@ -872,7 +969,12 @@
     "side": "front",
     "out": 4.0,
     "high": 1.0,
-    "gate": 0.5
+    "gaps": [
+     [
+      0.5,
+      3.6
+     ]
+    ]
    }
   ],
   "src": [
@@ -960,7 +1062,8 @@
     "n": 3,
     "out": 0.8
    }
-  ]
+  ],
+  "shut": false
  },
  "s-584_-459": {
   "front": "w",
