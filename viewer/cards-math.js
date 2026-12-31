@@ -30,7 +30,7 @@ export function readRecord(saved) {
   try { r = JSON.parse(saved); } catch { /* not ours, or cut off */ }
   if (!r || typeof r !== 'object' || Array.isArray(r)) r = {};
   const found = r.found && typeof r.found === 'object' && !Array.isArray(r.found) ? r.found : {};
-  return { ...r, v: Number.isFinite(r.v) ? r.v : 1, found: { ...found } };
+  return { ...r, v: Number.isFinite(r.v) ? r.v : 1, found: Object.fromEntries(Object.entries(found).filter(([, day]) => /^\d{4}-\d\d-\d\d$/.test(day))) }; // a find without its day is not one
 }
 /** The record with the card `id` found on `day` (YYYY-MM-DD). The day of the first time stays, and so do ids nobody knows. */
 export const withCard = (record, id, day) => (Object.hasOwn(record.found, id) ? record : { ...record, found: { ...record.found, [id]: day } });

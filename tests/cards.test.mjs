@@ -14,7 +14,7 @@ test('a broken card, a second one of the same id, one without a source and an em
 });
 
 test('the saved record: old, unknown and broken ones', () => {
-  for (const broken of [null, '', '{"v":1,"fou', '[]', '7', '"x"', 'null', '{"v":1,"found":[]}', '{"found":"a"}']) assert.deepEqual(readRecord(broken), { v: 1, found: {} }, String(broken));
+  for (const broken of [null, '', '{"v":1,"fou', '[]', '7', '"x"', 'null', '{"v":1,"found":[]}', '{"found":"a"}', '{"v":1,"found":{"a":true,"b":"soon"}}']) assert.deepEqual(readRecord(broken), { v: 1, found: {} }, String(broken));
   const later = readRecord('{"v":2,"found":{"gone":"2026-05-01"},"more":[1]}');
   assert.deepEqual(later, { v: 2, found: { gone: '2026-05-01' }, more: [1] });
   const now = withCard(later, 'a', '2027-01-03');

@@ -47,7 +47,7 @@ export async function createCards(app) {
 
   // ---- a card, large ----
   function open(e, { said = '', closed = null, focus = false, at = null } = {}) {
-    way = { card: at, stop: null }; large.open({ ...e, day: record.found[e.card.id], focus, closed: () => { way = null; closed?.(); check(); } });
+    large.close(); way = { card: at }; large.open({ ...e, day: record.found[e.card.id], focus, closed: () => { way = null; closed?.(); check(); } });
     app.say(`${said}${wordsOf(e.card)}`); check();
   }
   const reopen = () => { if (near && !large.shown) open(near, { focus: true, at: near.at }); };
