@@ -7,7 +7,9 @@ wing in colours of its own, a white roof on a back part, a dark edge round the f
 with white posts, a small window that stands on its corner, brick piers from the ground up under the
 round posts of three porches, a dark pent roof and a dark roof edge over two ground floors, a white
 rail round a flat roof, black rails at the steps of a porch with white ones, a chimney with a pale
-upper half, shutters at two attic windows.
+upper half, shutters at an attic window. And on the brick block of flats over shops, which
+the kit builds: the two walls of its light courts that look to the street are of the dark brick of
+its sides, not of the pale brick of its front.
 Seen in the street, view of 2025 and
 October 2026, and from above in Google Earth, by eye, December 2026;
 the place of the two bushes from the aerial of 2020.
@@ -27,10 +29,12 @@ GARAGES, TAN, GABLE, EIGHT = "s-437_-365", "s-434_-346", "s-386_-330", "s-391_-4
 CONES, CHIMNEY, STAIR, EDGE = "s-391_-450", "1531423304", "s-437_-452", "s-456_-444"
 DIAMOND, WHITE = "s-467_-397", "s-394_-361"
 PENT, SHOPFRONT, CREAM, DECK = "s-393_-477", "s-392_-345", "1531423302", "1531423303"
-LEAVES = {"1531423298": (0.5, 0.75, 1.15), "s-473_-447": (0.39, 1.5, 1.15)}  # at, wide, tall
+LEAVES = {"s-473_-447": (0.39, 1.5, 1.15)}  # at, wide, tall
 IDS = (GARAGES, TAN, GABLE, EIGHT, CONES, CHIMNEY, STAIR, EDGE, DIAMOND, WHITE, PENT, SHOPFRONT,
        CREAM, DECK, *LEAVES)  # fmt: skip
 PIERS = (CONES, CREAM, DECK)
+BLOCK = "1531423289"
+COURTS = (((-349.04, -403.53), (-351.04, -404.72)), ((-332.96, -395.13), (-334.63, -396.05)))
 SCANNED = (-400.2, -463.3)  # the plan's tree there, 5.2 m high: taken for the evergreen
 EVERGREEN = ("grass", "BF_shrub_mass_25361f", "#25361f")
 DARK = looks.paint("#3a3634")
@@ -305,7 +309,19 @@ MADE = {GARAGES: garages, TAN: garages, GABLE: gable, EIGHT: evergreen, CONES: c
 GUESS = (EIGHT, CONES)  # their places or their sizes are
 
 
+def courts(m, p):
+    """The walls of the block's light courts that look to the street, in the brick of its sides."""
+    row = next((b for b in p.d["buildings"] if b["id"] == BLOCK), None)
+    if row is None:
+        return
+    top = row["body"][0][1]
+    for a, b in COURTS:
+        w = Wall(m, a, b, {"wall": looks.material("brick", "#6f3f34")})
+        w.flat(0, w.len, min(p.z(*a), p.z(*b)) - 0.2, top - 0.02, "wall", 0.02)
+
+
 def build(m, p):
+    courts(m, p)
     table, road = looks.table(Path(__file__).parent.parent), p.shape("road")
     for b in p.d["buildings"]:
         if b["id"] not in IDS:
