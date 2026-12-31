@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { awayFrom, beginWith, campusReady, inLines, plainGround } from '../viewer/bloomfield-math.js';
+import { awayFrom, beginWith, campusReady, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -13,6 +13,12 @@ test('the squares round the visitor come first, and all come once, the nearest f
   const squares = [at(800, 0), at(0, 0), at(160, 0), at(480, 0)], { first, rest } = beginWith(squares, { x: 0, z: 0 });
   assert.deepEqual(first.map(s => s.at[0]), [0, 160]);
   assert.deepEqual(rest.map(s => s.at[0]), [480, 800]);
+});
+test('one who looks along a known way gets the squares beside them and ahead at once, and those behind them later', () => {
+  const squares = [at(0, 0), at(160, 0), at(-160, 0), at(-320, 0), at(320, 0), at(480, 0)], { first, rest } = beginWith(squares, { x: 30, z: 0 }, { x: 60, z: 0 });
+  assert.deepEqual(first.map(s => s.at[0]), [0, 160]); // 320 begins 210 m ahead, -160 lies 110 m behind
+  assert.deepEqual(rest.map(s => s.at[0]), [-160, 320, -320, 480]);
+  assert.deepEqual(beginWith(squares, { x: 70, z: 0 }, { x: 0, z: 0 }).first.map(s => s.at[0]), [0, 160, -160]);
 });
 
 test('until a square is there, plain ground lies in its place: whole over the town, face up, on the heights of the net', () => {
@@ -51,4 +57,11 @@ test('a file that fails stops the others only when they are done, so that nothin
   let over = false; run.catch(() => { over = true; });
   await new Promise(go => setTimeout(go, 5)); assert.equal(over, false); late();
   await assert.rejects(run, /one/); assert.deepEqual(done, [2]);
+});
+
+test('the land under a building is known from the net of heights, and a link begins where it walks or at what it circles', () => {
+  const town = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8'));
+  for (const p of town.places.filter(p => p.kind === 'building')) assert.ok(Math.abs(levelOf(town.ground, p.x, p.z) - p.floor) < 1, p.name);
+  assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 5, 5), 15); assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 99, -5), 10, 'past its edge: the edge');
+  const position = [1, 2, 3], target = [4, 5, 6]; assert.deepEqual([viewCentre({ mode: 'walk', position, target }), viewCentre({ mode: 'orbit', position, target }), viewCentre(null)], [{ x: 1, z: 3 }, { x: 4, z: 6 }, null]);
 });

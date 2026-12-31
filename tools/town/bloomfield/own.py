@@ -153,6 +153,10 @@ def redraw(p, d):
     return drives.redraw(monument.paint(streetpark.redraw(d)))
 
 
+def drawn():
+    return drives.drawn()
+
+
 def forecourts():
     return drives.forecourts()
 

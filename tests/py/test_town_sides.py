@@ -478,7 +478,7 @@ class Openings(unittest.TestCase):
         def look(more):
             m, mats = self.front([0.5, "garage", more])
             near = lambda q: q[1] < 0.2 and 12.4 < q[2] < 13.2  # noqa: E731
-            sunk = sides.shade(mats["garage"], 0.86)
+            sunk = sides.shade(mats["garage"], 0.92)
             return len(points(m, sunk)) / 4, len(points(m, mats["glass"], near))
 
         plain, glazed = look({}), look({"glazed": True})

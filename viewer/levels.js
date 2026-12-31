@@ -139,6 +139,12 @@ export function createLevels(app, { take, add, drop, allIn, stays, may, cap, spa
       }
       return best;
     },
+    /** Whether something stands in each square that `sees` (a function of a box) finds, or its last level failed; what is missing is asked for, that level alone, also while `may` holds the others back. */
+    ground(sees) {
+      const out = squares.filter(s => s.cells.some(c => c.now < 0 && sees(c.box))).map(s => s.files.at(-1)).filter(f => !f.root && !f.fails);
+      for (const f of out.filter(f => !f.job).slice(0, Math.max(0, PARALLEL - jobs.size))) bring(f);
+      return !out.length;
+    },
     /** Whether something stands in every cell of a square. */
     stands: s => s.cells.every(c => c.now >= 0),
     /** From so many metres on the first level is as good as the full tiles; `reachAt(fov)`: with another lens. */

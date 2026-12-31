@@ -10,6 +10,7 @@ from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
 REACH = 24.0  # metres to look for the pavement or a drive
+BESIDE = 1.2  # a porch this near the door is the door's own
 TURNS = [math.radians(k) for k in (0, 12, -12, 25, -25, 40, -40)]
 
 
@@ -48,7 +49,7 @@ def plan(homes, porches, outlines, paved, road, trees):
         for k, q in enumerate(doors):
             here = box(q[0] - REACH, q[1] - REACH, q[0] + REACH, q[1] + REACH)
             porch = [g for g in getattr(fronts.at(here), "geoms", [fronts.at(here)])
-                     if g.distance(Point(q)) < 0.4]  # fmt: skip
+                     if g.distance(Point(q)) < BESIDE]  # fmt: skip
             ray = LineString([q, step(9, out, q)])
             foot = max((Point(q).hausdorff_distance(c) for c in (g.intersection(ray) for g in porch)
                         if not c.is_empty), default=0.0) + 0.5  # fmt: skip
@@ -59,7 +60,8 @@ def plan(homes, porches, outlines, paved, road, trees):
             if any(w.distance(Point(foot)) < 1.0 for w in own):
                 why[name, k] = "shares the walk beside it"
                 continue
-            others = [walls[i] for i in built.query(here) if names[i] != name]
+            others = [walls[i] for i in built.query(here)  # a row's houses share an outline
+                      if names[i] != name and walls[i].distance(Point(q)) > 0.3]  # fmt: skip
             stops = unary_union([*others, road.at(here), fronts.at(here).difference(
                 unary_union(porch).buffer(0.1))])  # fmt: skip
             found, seen = None, False
@@ -81,6 +83,8 @@ def plan(homes, porches, outlines, paved, road, trees):
             if found:
                 own.append(found[1])
                 walks.append((name, found[1]))
+            elif goal.intersects(LineString([q, foot])):  # its steps end on the pavement
+                why[name, k] = "paved at the door"
             else:
                 why[name, k] = "something in the way" if seen else "nothing paved within reach"
     return walks, why

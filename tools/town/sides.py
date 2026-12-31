@@ -263,6 +263,7 @@ def door(w, a, b, c, d, kind, more, depth, detail):
         leaves(w, a, b, c, d, 2, o, mat, 0.12, 0.2)
     elif "garage" in kind:
         garage(w, a, b, c, d, more, o, detail)
+        w.m.gates.append((w.at((a + b) / 2, c), w.n, b - a))
     else:
         n = 2 if kind == "double" else 1
         light = more.get("light", 0.0)  # the share of the leaf that is glass, from above
@@ -289,7 +290,7 @@ def garage(w, a, b, c, d, more, out, detail):
     them glass where the look says `glazed`; `panels` 0: flat leaves."""
     w = Wall(w.m, w.at(0, 0)[:2], w.at(w.len, 0)[:2],
              w.mats | {k: shade(w.mats["garage"], by)
-                       for k, by in (("sunk", 0.86), ("joint", 0.55))})  # fmt: skip
+                       for k, by in (("sunk", 0.92), ("joint", 0.55))})  # fmt: skip
     w.flat(a, b, c, d, "garage", out)
     tall, n = (d - c) / 4, more.get("panels", 4 * max(1, round((b - a) / 2.6)))
     for k in range(4):

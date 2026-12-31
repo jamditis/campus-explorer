@@ -1,0 +1,70 @@
+// What stands on the ground, for level_curbs.mjs and curb_check.mjs: lamps, benches, signs, bins and other small things as groups
+// of parts that touch, each with its foot. A thing that touches a building, a wall or a stair is part of it. Pure; unit-tested.
+// Model frame: x east, y north, z up, metres.
+
+export const PLANT = /^(SW_foliage|SW_blossom|Leaf_|Bark_)/; // by material: they stand on the ground one by one
+export const FENCE = /rail|fence|guard|gate|hedge|chain/i; // long things that follow the ground along their length
+const SMALL = 4, TOUCH = 0.03, VOXEL = 0.15; // metres: a thing's most in plan; parts this near are one thing; the grid of what is built
+const vox = p => (Math.floor(p[0] / VOXEL) + 1e5) * 4e10 + (Math.floor(p[1] / VOXEL) + 1e5) * 2e5 + Math.floor(p[2] / VOXEL) + 5e4;
+
+/** The box of a list of triangles: [[least, most] in x, y, z]. */
+export function boxOf(tris) {
+  const b = [0, 1, 2].map(() => [Infinity, -Infinity]);
+  for (const t of tris) for (const p of t) for (let k = 0; k < 3; k++) { if (p[k] < b[k][0]) b[k][0] = p[k]; if (p[k] > b[k][1]) b[k][1] = p[k]; }
+  return b;
+}
+export const long = b => Math.max(b[0][1] - b[0][0], b[1][1] - b[1][0]) > SMALL;
+
+/** Collects parts, then tells which of them stand together. */
+export class Things {
+  constructor() { this.parts = []; this.walls = []; this.built = new Set(); }
+  /** A small part, `id` whatever its owner finds it by again. */
+  add(id, tris) { this.parts.push({ id, tris, box: boxOf(tris) }); }
+  /** Something built that is no small thing (a wall, a floor): what touches it does not stand on the ground. */
+  build(tris) { for (const t of tris) this.walls.push(t); }
+  // the grid cells of what is built, only in the square metres where a small part is
+  mark() {
+    const at = new Map(), n0 = Math.floor;
+    for (const { box: [x, y, z] } of this.parts) for (let i = n0(x[0] - 0.3); i <= x[1] + 0.3; i++) for (let j = n0(y[0] - 0.3); j <= y[1] + 0.3; j++) {
+      const k = i * 1e5 + j, h = at.get(k);
+      if (h) { h[0] = Math.min(h[0], z[0]); h[1] = Math.max(h[1], z[1]); } else at.set(k, [...z]);
+    }
+    const hit = (x, y, lo, hi) => { const h = at.get(n0(x) * 1e5 + n0(y)); return h !== undefined && hi > h[0] - VOXEL && lo < h[1] + VOXEL; };
+    for (const [a, b, c] of this.walls) {
+      const [lo, hi] = [0, 1, 2].map(k => [Math.min(a[k], b[k], c[k]), Math.max(a[k], b[k], c[k])]).reduce(([l, h], [p, q]) => [[...l, p], [...h, q]], [[], []]);
+      let any = false;
+      for (let i = n0(lo[0]); i <= hi[0] && !any; i++) for (let j = n0(lo[1]); j <= hi[1] && !any; j++) any = hit(i, j, lo[2], hi[2]);
+      if (!any) continue;
+      const n = Math.max(1, Math.ceil(Math.max(...[[a, b], [b, c], [c, a]].map(([p, q]) => Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]))) / VOXEL));
+      if (n > 400) continue;
+      for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+        const u = i / n, v = j / n, x = a[0] + (b[0] - a[0]) * u + (c[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * u + (c[1] - a[1]) * v, z = a[2] + (b[2] - a[2]) * u + (c[2] - a[2]) * v;
+        if (hit(x, y, z, z)) this.built.add(vox([x, y, z]));
+      }
+    }
+  }
+  /** The groups: { ids, box, foot: [x, y, z], fixed: touches something built, or longer than a small thing }. */
+  groups() {
+    this.mark();
+    const up = this.parts.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; }, cells = new Map();
+    this.parts.forEach(({ box: b }, i) => {
+      for (let x = Math.floor(b[0][0] - TOUCH); x <= b[0][1] + TOUCH; x++) for (let y = Math.floor(b[1][0] - TOUCH); y <= b[1][1] + TOUCH; y++) {
+        const k = `${x} ${y}`, l = cells.get(k);
+        if (!l) { cells.set(k, [i]); continue; }
+        for (const j of l) if (find(i) !== find(j) && [0, 1, 2].every(k => b[k][0] < this.parts[j].box[k][1] + TOUCH && b[k][1] > this.parts[j].box[k][0] - TOUCH)) up[find(i)] = find(j);
+        l.push(i);
+      }
+    });
+    const out = new Map();
+    this.parts.forEach((p, i) => { const r = find(i), l = out.get(r); if (l) l.push(p); else out.set(r, [p]); });
+    return [...out.values()].map(l => {
+      const tris = l.flatMap(p => p.tris), box = boxOf(tris), low = tris.flat().filter(p => p[2] < box[2][0] + 0.1);
+      const foot = [0, 1].map(k => (Math.min(...low.map(p => p[k])) + Math.max(...low.map(p => p[k]))) / 2);
+      return { ids: l.map(p => p.id), box, foot: [...foot, box[2][0]], fixed: long(box) || this.touches(tris) };
+    });
+  }
+  touches(tris) {
+    for (const t of tris) for (const p of t) for (const dx of [-VOXEL, 0, VOXEL]) for (const dy of [-VOXEL, 0, VOXEL]) if (this.built.has(vox([p[0] + dx, p[1] + dy, p[2]]))) return true;
+    return false;
+  }
+}
