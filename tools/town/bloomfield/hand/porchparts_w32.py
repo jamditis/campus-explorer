@@ -26,6 +26,7 @@ TONES = {  # roofs of one outline in several colours: (kind, eaves of the part):
     "s-419_-248": {("hip", 3.7): "#e6e2d6"},
 }
 IDS = (PANELS, WIDE, PIERS, CORNER, ARCH, POINTED, RAMP, BOXES, GABLET, *LATTICES, *TONES, *ONE_WAY)
+SURE = (PANELS, PIERS)  # what is made here the notes say in full, but for its size
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
 
@@ -352,7 +353,8 @@ def build(m, p):
         with m.inferred(looks.guessed(b, known).__contains__):
             h.build(detail)
         if detail and b["id"] in MADE:
-            MADE[b["id"]](h)
+            with m.inferred(lambda mat, k=b["id"]: k not in SURE):
+                MADE[b["id"]](h)
         if h.doorway:
             if "steps" in (known.get("porches") or [{}])[0]:
                 h.doorway = [*h.doorway[:2], way_in(h)]
