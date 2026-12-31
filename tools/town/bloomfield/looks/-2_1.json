@@ -594,7 +594,8 @@
    {
     "kind": "none"
    }
-  ]
+  ],
+  "base_high": -0.07
  },
  "s-255_204": {
   "unverified": [
@@ -1927,7 +1928,8 @@
     "high": 1.6,
     "color": "#bdb5a6"
    }
-  ]
+  ],
+  "base_high": -0.01
  },
  "1126027204": {
   "unverified": [
