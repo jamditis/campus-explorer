@@ -3,12 +3,13 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { clamp, ease, gait, half, smooth } from './avatar-math.js';
+import { GIRTH, clamp, ease, gait, half, smooth } from './avatar-math.js';
 
 const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
 const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
 const DOWN = new THREE.Vector3(0, -1, 0), UP = new THREE.Vector3(0, 1, 0);
 const BALL = 0.03, ANKLE = 0.1; // m of the joints over the sole (tools/walker/rig.py)
+const SLIM = 0.3, OVER = 0.55; // m: how wide the walker itself is (player.js), and what is lower than this it reaches over
 const REST = 1e-3; // what is left of a movement that no one sees
 
 /** `group`: where the character stands in the scene (player.js). */
@@ -46,7 +47,7 @@ export function createAvatar(app, group) {
     for (const c of gltf.animations) { const a = clips[c.name] = mixer.clipAction(c); a.play(); a.setEffectiveWeight(0); }
     if (body) { body.own?.reset(); inner.remove(body.root); body.root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); o.material.dispose(); o.skeleton.dispose(); } }); }
     const own = quirks?.createScreech(bone, () => { if (body?.id !== id || !still || !group.visible || document.hidden) return false; still = false; app.invalidate(); return true; });
-    body = { id, root, mixer, clips, strides, bone, own, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].filter(n => bone[n]).map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; app.look.invalidateShadows(); app.invalidate();
+    body = { id, root, mixer, clips, strides, bone, own, laid: ['hips', 'neck', 'head', ...SIDES.flatMap(s => [`thigh${s}`, `shin${s}`, `foot${s}`])].filter(n => bone[n]).map(n => ({ o: bone[n], q: bone[n].quaternion.clone(), p: bone[n].position.clone() })) }; inner.add(root); still = false; looked.set(Infinity, 0, 0); app.look.invalidateShadows(); app.invalidate();
   }
 
   const _v = new THREE.Vector3(), _w = new THREE.Vector3(), _hip = new THREE.Vector3(), _knee = new THREE.Vector3(), _foot = new THREE.Vector3(), _goal = new THREE.Vector3(), _way = new THREE.Vector3(), _bend = new THREE.Vector3();
@@ -96,11 +97,28 @@ export function createAvatar(app, group) {
     air += ((flown > 0.06 ? 1 : 0) - air) * ease(grounded ? 16 : 11, dt); if (air < REST) air = 0;
     landing = Math.min(1, landing + dt / (pace > 1 ? 0.45 : 0.85));
     gaze += (gazeOf(yaw) - gaze) * ease(6, dt);
-    if (body) { pose(dt, grounded, speed, yaw); app.look.invalidateShadows(); }
-    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || feet.settled) && !body?.own?.busy;
+    if (body) { if (jump || at.distanceTo(looked) > 0.08 || (speed === 0 && !at.equals(looked))) beside(looked.copy(at)); group.position.add(aside.lerp(_room, jump ? 1 : ease(9, dt))); if (aside.distanceTo(_room) < REST) aside.copy(_room); pose(dt, grounded, speed, yaw); app.look.invalidateShadows(); }
+    still = grounded && speed === 0 && pace === 0 && turning === 0 && lean === 0 && air === 0 && landing === 1 && Math.abs(gazeOf(yaw) - gaze) < 0.01 && (!body || (feet.settled && aside.equals(_room))) && !body?.own?.busy;
     if (!still) app.invalidate(); else body?.own?.rest();
     return !still;
   }
+  /**
+   * How far beside the walker's place the body is drawn, so that arms and wings stay out of walls and posts: the walker is as slim for every
+   * character and goes through the same doors. Between two walls it stays in the middle.
+   */
+  function beside(at) {
+    const girth = GIRTH[body.id], put = r => { _lo.set(at.x, at.y + OVER + r, at.z); _hi.set(at.x, Math.max(_lo.y, at.y + 1.3), at.z); };
+    put(girth); if (!app.world.pushOut(_lo, _hi, girth, _next.set(0, 0, 0))) return _room.set(0, 0, 0);
+    _room.set(0, 0, 0);
+    for (let r = SLIM + 0.05; r < girth + 0.05; r += 0.05) {
+      put(Math.min(r, girth)); app.world.pushOut(_lo, _hi, Math.min(r, girth), _next.copy(_room));
+      if (app.world.pushOut(_lo, _hi, r - 0.06, _was.copy(_next))) break; // out of one wall and into another
+      _room.copy(_next);
+    }
+    return _room.setY(0).clampLength(0, girth - SLIM + 0.05);
+  }
+  const _lo = new THREE.Vector3(), _hi = new THREE.Vector3(), _next = new THREE.Vector3(), _was = new THREE.Vector3(), _room = new THREE.Vector3(), aside = new THREE.Vector3(), looked = new THREE.Vector3(); // `looked`: where it last looked for walls
+
   /** Where the head turns: to what the visitor looks at, as far as a neck goes; ahead when that is behind. */
   function gazeOf(yaw) { const d = half(yaw - heading); return Math.abs(d) > 2.2 ? 0 : clamp(d, -1.1, 1.1); }
 

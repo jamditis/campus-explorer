@@ -1644,8 +1644,10 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the pag
   reach for the ground, soles lie along a slope.
 - **Turning:** the body turns the way it goes and leans into it; the head turns to where the visitor looks, up to 63 degrees.
 - **Camera:** 3.6 m back over the right shoulder, right behind on an upright phone, where the thumb is on the left. It trails the walker a little, and stairs and
-  jumps more softly. A ray from the head keeps it on this side of walls: it comes in at once, first behind the head, and goes out
-  gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
+  jumps more softly. A ray from the head keeps it on this side of walls, first behind the head. When something comes between, the camera
+  comes in within about a fifth of a second with no jump (`createReach` in `avatar-math.js`), so it can look through a wall's end for a few frames; it goes out gently. While the walker moves, it also looks 0.3 s ahead along the way they go and turn, and draws in before the wall is there. A post with room on both sides is no wall; a tree's trunk is (`app.treesNear`). The body thins out from 1.1 m and is gone at 0.55 m.
+- **Walls beside it:** the walker is 0.3 m wide to each side for every character, so all go through the same doors. The body is drawn up to its
+  `GIRTH` (`avatar-math.js`: the hands in a run) off walls and posts higher than 0.55 m, and in the middle of a narrow way (`beside` in `avatar.js`).
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.

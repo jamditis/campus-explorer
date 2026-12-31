@@ -2,6 +2,8 @@
 
 /** The characters a visitor can walk as (models/walkers/<id>.glb), the first one unless they chose another. */
 const WALKERS = ['hawk', 'hoodie', 'tee', 'screech'];
+/** m from the middle of each to its hands as it runs, or stands if that is more: so far from a wall it is drawn (`beside` in avatar.js). */
+export const GIRTH = { hawk: 0.55, hoodie: 0.45, tee: 0.45, screech: 0.65 };
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

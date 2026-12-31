@@ -12,9 +12,9 @@ const file = name => new URL(`../${name.replace(/^\.\//, '')}`, import.meta.url)
 globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b = readFileSync(file(name)); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); } });
 
 /** `ground(x, z)`: its height there. */
-async function stand(ground = () => 0, who = 'hawk') {
+async function stand(ground = () => 0, who = 'hawk', push = () => false) {
   const group = new THREE.Group(), seen = { draws: 0, rays: 0 };
-  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
@@ -106,4 +106,13 @@ test('Screech wobbles after a run, stays where the walker is, rests, and fidgets
   document.hidden = true; t.mock.timers.tick(60000); document.hidden = false; assert.equal(w.seen.draws, 0);
   calm = true; w.go(1 / 60, 0, -7); for (let i = 0; i < 90; i++) w.go(1 / 60, 0, -7); assert.ok(rest().n < 75); w.seen.draws = 0; t.mock.timers.tick(60000); assert.equal(w.seen.draws, 0); calm = false;
   await w.avatar.wear('hawk'); t.mock.timers.tick(60000); assert.equal(w.group.getObjectByName('eye'), undefined);
+});
+
+test('a wide body is drawn off a wall, in the middle of a narrow way, and rests there; the walker stays where it is', async () => {
+  // walls that face each other at x = -left and x = right, as world.pushOut finds them
+  const between = (left, right) => (a, b, r, out) => { let hit = false; if (right - (a.x + out.x) < r) { out.x = right - r - a.x; hit = true; } if (a.x + out.x + left < r) { out.x = r - left - a.x; hit = true; } return hit; };
+  const one = await stand(undefined, 'screech', between(9, 0.3)); assert.ok(Math.abs(one.group.position.x + 0.35) < 0.02, `${one.group.position.x}`); assert.equal(one.at.x, 0);
+  const door = await stand(undefined, 'screech', between(0.45, 0.45)); assert.ok(Math.abs(door.group.position.x) < 0.06, `${door.group.position.x}`);
+  const free = await stand(undefined, 'screech', between(2, 2)); assert.equal(free.group.position.x, 0);
+  for (let i = 0; i < 60; i++) one.go(1 / 60, 0, -2); let n = 0; while (one.avatar.step(1 / 60, { at: one.at, yaw: 0, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
 });
