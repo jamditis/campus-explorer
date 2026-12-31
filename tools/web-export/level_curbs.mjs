@@ -19,7 +19,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, parts, RAMP, rim, WIDTH } from './curbs.mjs';
+import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, RAMP, rim, WIDTH } from './curbs.mjs';
 import { dropUnused, rewrite, toModel } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
@@ -147,7 +147,7 @@ for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   const front = first && [first, ...more].find(g => g?.[1] === 'road' && Math.abs(g[0] - first[0]) < 0.1) || first, back = near(p[0] - e.n[0] * (WIDTH + 0.08), p[1] - e.n[1] * (WIDTH + 0.08), p[2]);
   // the curb of a road, or the kerb of a bed or lawn beside a walk
   if (!front || !(front[1] === 'road' || front[1] === 'paving' && back?.[1] === 'soft') || p[2] - front[0] > 0.3 || p[2] - front[0] < 0.03) continue;
-  feet.add(p[0], p[1], { z: p[2], road: front[0] });
+  feet.add(p[0], p[1], { z: p[2], road: front[0], n: e.n });
   if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0]]);
 }
 // a curb with one road on both sides of most of it is another plan's: this area's road runs on there
@@ -155,10 +155,10 @@ const stray = new Set();
 for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
   let both = 0, all = 0;
   for (const e of rim(part)) for (const [p, len] of along(e.a, e.b, 0.5)) {
-    const [f, b] = [0.1, -WIDTH - 0.1].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
+    const at = [0.1, 0.8, -WIDTH - 0.1, -WIDTH - 0.8].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
     if (tops.all(p[0] - e.n[0] * WIDTH * 1.6, p[1] - e.n[1] * WIDTH * 1.6).some(([h]) => Math.abs(h - p[2]) < 0.25)) continue; // an end
     all += len;
-    if (f?.[1] === 'road' && b?.[1] === 'road' && Math.abs(f[0] - b[0]) < 0.05) both += len;
+    if (at.every(g => g?.[1] === 'road') && Math.abs(at[0][0] - at[2][0]) < 0.05) both += len;
   }
   if (both > 0.8 * all) for (const t of part) stray.add(t.flat().map(v => v.toFixed(3)).join());
 }
@@ -176,7 +176,16 @@ for (const [sheet, T] of roads) for (const e of rim(T)) for (const [p] of along(
   if (ROADS) { joinTo(sheet, p, e.n); continue; }
   if (feet.least(p[0], p[1], 0.8, c => Math.abs(c.road - p[2]) < 0.3) < 0.8) continue;
   const g = near(p[0] + e.n[0] * 0.06, p[1] + e.n[1] * 0.06, p[2], 0.15, 0.15), own = near(p[0] - e.n[0] * 0.06, p[1] - e.n[1] * 0.06, p[2], 0.15, 0.15);
-  if (g && g[1] !== 'road' && own?.[1] === 'road') { held.add(...p); open.add(...p); } // not the rim of a sheet that a walk covers
+  if (!g || g[1] === 'road' || own?.[1] !== 'road') continue; // the rim of a sheet that a walk covers
+  // where a curb runs alongside, two plans differ by a little: no opening. The curb keeps its height, and so does ground behind
+  // it on which the road goes on
+  let beside = 0;
+  for (const [, x, y, c] of feet.within(p[0], p[1], 2)) {
+    const out = (p[0] - x) * c.n[0] + (p[1] - y) * c.n[1], along = Math.abs((p[1] - y) * c.n[0] - (p[0] - x) * c.n[1]);
+    if (along < 0.5 && Math.abs(c.road - p[2]) < 0.3) { beside = out > 0 ? 1 : -1; if (beside > 0) break; }
+  }
+  if (beside <= 0) held.add(...p);
+  if (!beside) open.add(...p);
 }
 // how much of its height the curb at (x, y) with its top at z keeps: it comes down at an open end and at an open road edge
 const kept = (x, y, z) => keeps(Math.min(ends.least(x, y, RAMP, h => Math.abs(h - z) < 0.3), open.least(x, y, RAMP, h => h > z - 0.22 && h < z - 0.08)));
@@ -193,6 +202,16 @@ else console.log(`level curbs: ${Math.round(metres)} m of curb, ${ends.n} open e
 
 // move the vertices. Ground that pave_ground.mjs took under a road's edge stays under it
 const sunk = (x, y, z) => ground.all(x, y).some(([h, k]) => k === 'road' && h > z + 0.015 && h < z + 0.3);
+// ground that ends on the curb's road edge ends 3 cm inside the curb once it is up: its own upright edge lay in the plane of the
+// curb's face and showed through it
+const INSIDE = 0.03;
+function inset(x, y, z) {
+  let best = 0.5, c = null, a, b;
+  for (const [d, i, j, v] of behind.within(x, y, 0.5)) if (d < best && v.z - z < 1 && z - v.z < 0.3) [best, c, a, b] = [d, v, i, j];
+  const out = c ? (x - a) * c.n[0] + (y - b) * c.n[1] : -1;
+  // the foot of that edge, which hangs up to a metre down, moves with it
+  return out > -INSIDE && out < OVER + 0.01 && rise(x, y, c.z) > 0.02 ? [-c.n[0] * (out + INSIDE), -c.n[1] * (out + INSIDE)] : null;
+}
 const known = new Map(); // the corners of many triangles are one point
 const rise = (x, y, z) => {
   const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.floor(z * 4) % 1000;
@@ -243,11 +262,16 @@ function copies(doc) {
   }
   return any;
 }
-// one metre up, in the space of a node with world matrix w
-function unitUp(w) {
+// one metre up, or along `v` (model frame), in the space of a node with world matrix w
+function unitUp(w, v = [0, 0, 1]) {
   const m = [w[0], w[1], w[2], w[4], w[5], w[6], w[8], w[9], w[10]];
   const det = m[0] * (m[4] * m[8] - m[5] * m[7]) - m[3] * (m[1] * m[8] - m[2] * m[7]) + m[6] * (m[1] * m[5] - m[2] * m[4]);
-  return [(m[5] * m[6] - m[3] * m[8]) / det, (m[0] * m[8] - m[2] * m[6]) / det, (m[2] * m[3] - m[0] * m[5]) / det];
+  const [x, y, z] = [v[0], v[2], -v[1]]; // viewer axes; then the inverse of m, a column for each axis
+  return [
+    (x * (m[4] * m[8] - m[5] * m[7]) + y * (m[5] * m[6] - m[3] * m[8]) + z * (m[3] * m[7] - m[4] * m[6])) / det,
+    (x * (m[2] * m[7] - m[1] * m[8]) + y * (m[0] * m[8] - m[2] * m[6]) + z * (m[1] * m[6] - m[0] * m[7])) / det,
+    (x * (m[1] * m[5] - m[2] * m[4]) + y * (m[2] * m[3] - m[0] * m[5]) + z * (m[0] * m[4] - m[1] * m[3])) / det,
+  ];
 }
 // the ground's height at (x, y) once it has moved: the road's, or what is no road, and which of the two it is
 const after = (x, y, z, over, road) => {
@@ -301,7 +325,7 @@ for (const f of files) {
       for (const [e, , , v] of feet.within(p[0], p[1], 0.6)) if (e < best && Math.abs(v.z - p[2]) < 0.1) [best, c] = [e, v];
       if (c && p[2] > c.road + 0.02) dz[i] = (c.road + 0.004 - p[2]) * (1 - keep);
     });
-    else if (q.what === 'paving' || q.what === 'soft') P.forEach((p, i) => { dz[i] = rise(...p); });
+    else if (q.what === 'paving' || q.what === 'soft') { q.aside = new Map(); P.forEach((p, i) => { dz[i] = rise(...p); const s = inset(...p); if (s) q.aside.set(i, s); }); }
     else if (q.what === 'plant') { const tree = /^(Leaf|Bark)_/.test(q.mat); P.forEach((p, i) => { dz[i] = follow(...p, 1, tree ? 30 : 4); }); }
     else {
       // things, covers, and flat things on the ground
@@ -327,13 +351,13 @@ for (const f of files) {
         }
       }
     }
-    if (!dz.some(d => Math.abs(d) > 0.0005)) continue;
+    if (!q.aside?.size && !dz.some(d => Math.abs(d) > 0.0005)) continue;
     const l = meshes.get(q.node) ?? meshes.set(q.node, []).get(q.node);
     l.push({ ...q, w, P, dz });
   }
   if (!meshes.size) { if (changed) await save(f, doc); continue; }
   for (const [node, list] of meshes) {
-    const unit = unitUp(list[0].w);
+    const unit = unitUp(list[0].w), east = unitUp(list[0].w, [1, 0, 0]), north = unitUp(list[0].w, [0, 1, 0]);
     const own = node.getMesh().listPrimitives(), order = list.map(q => own.indexOf(q.prim));
     ownPrim(doc, node, list[0].prim);
     const now = node.getMesh().listPrimitives(), done = [];
@@ -341,7 +365,8 @@ for (const f of files) {
       const prim = now[order[k]], acc = loose(prim.getAttribute('POSITION')), p = [0, 0, 0], size = acc.getCount(), moved = new Uint8Array(size), P = new Float64Array(3 * size);
       for (let i = 0; i < size; i++) {
         acc.getElement(i, p);
-        if (q.dz[i]) { acc.setElement(i, [p[0] + unit[0] * q.dz[i], p[1] + unit[1] * q.dz[i], p[2] + unit[2] * q.dz[i]]); moved[i] = 1; if (q.what === 'curb') n.curb++; else if (q.what === 'paving' || q.what === 'soft') n.ground++; }
+        const s = q.aside?.get(i);
+        if (q.dz[i] || s) { const [e, o] = s ?? [0, 0]; acc.setElement(i, p.map((v, k) => v + unit[k] * q.dz[i] + east[k] * e + north[k] * o)); moved[i] = 1; if (q.what === 'curb') n.curb++; else if (q.what === 'paving' || q.what === 'soft') n.ground++; }
         P.set(acc.getElement(i, p), 3 * i);
       }
       prim.setAttribute('POSITION', acc);

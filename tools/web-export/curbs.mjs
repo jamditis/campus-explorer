@@ -66,6 +66,7 @@ export function plane(pts) {
 
 // --- the ground behind a curb comes up to its top (level_curbs.mjs) ---
 export const LIP = 0.008; // metres: the ground ends this far under the curb's top, so the two do not flicker
+export const OVER = 0.05; // metres: paving that reaches this far past a curb's road edge still belongs behind it
 export const LEVEL = 1.5, EASE = 9; // metres from the curb: the ground is up in full to LEVEL and as it was from EASE on (13 cm over 7.5 m: a walk away from the road gets less than 2 % steeper)
 export const JOIN = { level: 0, ease: 2 }; // a road sheet's rim over the next sheet runs down to it over 2 m
 export const RAMP = 2.5; // metres (13 cm at 1 in 12 at the steepest, as a ramp may be: UNVERIFIED for each place) over which curb and ground come down to an open end, an open road edge or a door
@@ -105,7 +106,7 @@ export const keeps = d => smooth(d / RAMP);
 export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet } = {}) {
   let sum = 0, weight = 0, first = ease;
   for (const [d, a, b, c] of curbs.within(x, y, ease)) {
-    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > 0.02 || Math.abs(z - c.z) > 0.3 + 0.25 * d) continue;
+    if (sheet !== c.sheet || (x - a) * c.n[0] + (y - b) * c.n[1] > OVER || Math.abs(z - c.z) > 0.3 + 0.25 * d) continue;
     const w = 1 / (d + 0.02) ** 4;
     sum += w * c.up; weight += w;
     if (d < first) first = d;
