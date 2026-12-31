@@ -768,6 +768,8 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
     trial, once = rehearse(p, table, hand)
+    # under a part that a house does not draw the ground goes on
+    holes = holes.difference(skyholes.left_open(once, holes, p.window.bounds).buffer(0.02))
     way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
     p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
     d = surfaces(p, hand, once.gates)
