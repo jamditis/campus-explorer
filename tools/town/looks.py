@@ -6,6 +6,7 @@ import json
 import zlib
 from pathlib import Path
 
+import driveways
 import plants
 
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
@@ -68,8 +69,8 @@ def paint(colour, cat=None):
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
-chimneys cornices court door door_band dormer dormers down eaves edge entrance entrances escapes
-fences flat floor floors form frame front front_part garage heads house house_beside kind
+chimneys cornices court door door_band dormer dormers down drive eaves edge entrance entrances
+escapes fences flat floor floors form frame front front_part garage heads house house_beside kind
 levels material name panes parapet parapets parts pent_ring pents pier pilasters plant
 plants porches quoins rail recess returns roof roof_low roofing shops shut shutters
 side_front sill sills slope solar split storeys strip style timbers top towers trim walk
@@ -96,6 +97,8 @@ def table(folder):
                         f"{path.name}, {key}: `unverified` names {q!r}, no key of a look"
                     )
             plants.check(f"{path.name}, {key}", look.get("plants", ()))
+            if "drive" in look:
+                driveways.check(f"{path.name}, {key}", look["drive"])
             if look.get("edge", "") not in EDGES:
                 raise ValueError(f"{path.name}, {key}: no `edge` {look['edge']!r}")
             out[key], where[key] = look, path.name
