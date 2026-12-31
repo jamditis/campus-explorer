@@ -45,14 +45,18 @@
   ],
   "chimneys": [
    [
-    11.75,
-    4.75,
-    10.6
+    8.4,
+    4.05,
+    11.6,
+    [
+     "stucco",
+     "#f0eee8"
+    ]
    ],
    [
-    4.75,
-    14.75,
-    11.4
+    11.6,
+    14.4,
+    10.9
    ]
   ],
   "windows": {
@@ -111,9 +115,10 @@
        "w": 3.9,
        "h": 1.75,
        "sill": 0.65,
+       "leaves": 3,
        "panes": [
-        4,
-        2,
+        1,
+        1,
         1,
         1
        ]
@@ -196,9 +201,10 @@
        "w": 3.7,
        "h": 1.75,
        "sill": 0.65,
+       "leaves": 4,
        "panes": [
-        4,
-        2,
+        1,
+        1,
         1,
         1
        ]
@@ -211,9 +217,10 @@
        "w": 3.7,
        "h": 1.75,
        "sill": 0.65,
+       "leaves": 4,
        "panes": [
-        4,
-        2,
+        1,
+        1,
         1,
         1
        ]
@@ -313,7 +320,7 @@
    "stucco",
    "#e6e3d9"
   ],
-  "trim": "#efede5",
+  "trim": "#f3f2ed",
   "door": "#6b4a35",
   "panes": [
    3,
@@ -322,7 +329,6 @@
    2
   ],
   "roof": "#a4aa9b",
-  "eaves": "rafters",
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
@@ -339,7 +345,11 @@
   ],
   "guesses": [
    "the number of windows in the dormer"
-  ]
+  ],
+  "sills": "#f3f2ed",
+  "gutters": {
+   "color": "#f3f2ed"
+  }
  },
  "1288467578": {
   "unverified": [
@@ -348,15 +358,6 @@
   "front": "s",
   "parts": [
    [
-    1.3,
-    5.9,
-    2.25,
-    8.5,
-    "ridge_y",
-    7.1,
-    1.0
-   ],
-   [
     0,
     9.5,
     2.5,
@@ -364,6 +365,15 @@
     "ridge_x",
     7.1,
     0.85
+   ],
+   [
+    -0.4,
+    4.5,
+    8.2,
+    13.0,
+    "ridge_x",
+    7.1,
+    1.0
    ],
    [
     9.5,
@@ -429,34 +439,24 @@
     ],
     "2": [
      [
-      0.12,
+      0.1,
       "sash"
      ],
      [
-      0.3,
+      0.26,
       "sash"
      ],
      [
-      0.48,
+      0.42,
       "sash"
      ],
      [
-      0.68,
+      0.63,
       "pair"
      ],
      [
-      0.92,
+      0.9,
       "sash"
-     ]
-    ],
-    "attic": [
-     [
-      0.24,
-      "small"
-     ],
-     [
-      0.34,
-      "small"
      ]
     ]
    },
@@ -479,12 +479,26 @@
     "1": 3,
     "2": [
      [
-      0.5,
-      "triple"
+      0.3,
+      "sash"
      ],
      [
-      0.78,
+      0.72,
+      "triple"
+     ]
+    ],
+    "attic": [
+     [
+      0.35,
       "small"
+     ],
+     [
+      0.72,
+      "triple",
+      {
+       "h": 1.3,
+       "sill": 0.6
+      }
      ]
     ]
    }
@@ -501,10 +515,38 @@
       "#96958f"
      ]
     },
-    "lattice": true
+    "lattice": true,
+    "flight": 1.5
    }
   ],
-  "dormers": [],
+  "dormers": [
+   {
+    "side": "front",
+    "at": 0.3,
+    "wide": 3.2,
+    "high": 1.5,
+    "back": 0.35,
+    "roof": "round",
+    "windows": [
+     [
+      0.3,
+      "sash",
+      {
+       "w": 0.7,
+       "h": 1.1
+      }
+     ],
+     [
+      0.7,
+      "sash",
+      {
+       "w": 0.7,
+       "h": 1.1
+      }
+     ]
+    ]
+   }
+  ],
   "wall": [
    "siding",
    "#dfe5e9"
@@ -533,7 +575,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026"
   ],
   "roof": "#98a5b0"
  },
@@ -780,8 +823,29 @@
     ],
     "attic": [
      [
+      0.3,
+      "sash",
+      {
+       "w": 0.9,
+       "h": 1.4,
+       "sill": 0.9
+      }
+     ],
+     [
+      0.68,
+      "sash",
+      {
+       "w": 0.9,
+       "h": 1.4,
+       "sill": 0.9
+      }
+     ],
+     [
       0.5,
-      "sash"
+      "small",
+      {
+       "sill": 3.4
+      }
      ]
     ]
    },
@@ -813,7 +877,13 @@
     "height": 3.1,
     "rail": false,
     "bays": 2,
-    "at": 0.68
+    "at": 0.68,
+    "colors": {
+     "steps": [
+      "boards",
+      "#8f8d87"
+     ]
+    }
    }
   ],
   "panes": [
@@ -835,7 +905,24 @@
     "high": 2.25,
     "back": 0.4,
     "roof": "shed",
-    "windows": 4
+    "windows": [
+     [
+      0.27,
+      "pair",
+      {
+       "shutters": true,
+       "w": 2.1
+      }
+     ],
+     [
+      0.73,
+      "pair",
+      {
+       "shutters": true,
+       "w": 2.1
+      }
+     ]
+    ]
    },
    {
     "side": "back",
@@ -935,10 +1022,6 @@
    "right": {
     "1": [
      [
-      0.25,
-      "sash"
-     ],
-     [
       0.75,
       "sash"
      ]
@@ -1004,7 +1087,28 @@
     "high": 2.25,
     "back": 0.4,
     "roof": "shed",
-    "windows": 2
+    "windows": [
+     [
+      0.24,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.72,
+      "pair",
+      {
+       "shutters": true,
+       "panes": [
+        1,
+        1,
+        1,
+        1
+       ]
+      }
+     ]
+    ]
    },
    {
     "side": "back",
@@ -1166,7 +1270,15 @@
     "roof": "hip",
     "at": 0.5,
     "colors": {
-     "roof": "#3c3d41"
+     "roof": "#3c3d41",
+     "steps": [
+      "brick",
+      "#7d4a3c"
+     ]
+    },
+    "door": {
+     "light": 0.8,
+     "color": "#efeee9"
     }
    }
   ],
@@ -1325,7 +1437,8 @@
       "#7a6550"
      ]
     },
-    "lattice": true
+    "lattice": true,
+    "steps": 0.42
    }
   ],
   "panes": [
@@ -1348,7 +1461,28 @@
     "high": 2.25,
     "back": 0.3,
     "roof": "shed",
-    "windows": 2
+    "windows": [
+     [
+      0.22,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.78,
+      "sash",
+      {
+       "shutters": true,
+       "panes": [
+        1,
+        1,
+        1,
+        1
+       ]
+      }
+     ]
+    ]
    }
   ],
   "src": [
@@ -1477,7 +1611,7 @@
     "kind": "open",
     "wide": 7.4,
     "deep": 2.1,
-    "posts": "pier",
+    "posts": "round",
     "roof": "shed",
     "rail": false,
     "at": 0.5,
@@ -1487,7 +1621,7 @@
       "stucco",
       "#bba47f"
      ],
-     "trim": "#bba47f"
+     "trim": "#ebe0b4"
     },
     "height": 2.55
    }
@@ -1511,7 +1645,22 @@
     "high": 2.25,
     "back": 0.3,
     "roof": "shed",
-    "windows": 2
+    "windows": [
+     [
+      0.22,
+      "sash",
+      {
+       "shutters": true
+      }
+     ],
+     [
+      0.78,
+      "sash",
+      {
+       "shutters": true
+      }
+     ]
+    ]
    }
   ],
   "src": [
@@ -1525,11 +1674,20 @@
   "pier": [
    "stucco",
    "#bba47f"
+  ],
+  "fences": [
+   {
+    "kind": "hedge",
+    "side": "front",
+    "from": 0.0,
+    "to": 0.3,
+    "out": 2.9,
+    "high": 1.5
+   }
   ]
  },
  "1288467574": {
   "unverified": [
-   "trim",
    "base",
    "wall"
   ],
@@ -1546,7 +1704,7 @@
    ],
    [
     5.5,
-    10,
+    8.5,
     0,
     7,
     "shed_w",
@@ -1601,12 +1759,12 @@
   "src": [
    "seen in the street and from the air, views of 2020 to 2025",
    "seen from the air, view of 2025"
-  ]
+  ],
+  "trim": "#5a6572"
  },
  "1288467580": {
   "unverified": [
    "front",
-   "garage",
    "base",
    "dormers",
    "door"
@@ -1628,12 +1786,11 @@
    "front": {
     "1": [
      [
-      0.241,
-      "garage"
-     ],
-     [
-      0.759,
-      "garage"
+      0.5,
+      "garage",
+      {
+       "w": 4.9
+      }
      ]
     ],
     "attic": []
@@ -1660,7 +1817,7 @@
    "siding",
    "#ebeae4"
   ],
-  "garage": "#dcd9d0",
+  "garage": "#4a3529",
   "base": [
    "concrete",
    "#8d8a82"
@@ -1670,7 +1827,8 @@
   "src": [
    "New Jersey's aerial photograph of 2020 (roof)",
    "seen in the street and from the air, views of 2020 to 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ]
  },
  "s211_-200": {
@@ -1751,14 +1909,14 @@
  },
  "s209_-247": {
   "unverified": true,
-  "front": "w",
+  "front": "e",
   "parts": [
    [
     0,
     6,
     0,
     2.5,
-    "shed_s",
+    "shed_n",
     2.65,
     0.3
    ]
@@ -1855,7 +2013,7 @@
      ],
      [
       0.25,
-      "sash",
+      "pair",
       {
        "sill": 1.8
       }
@@ -1908,7 +2066,7 @@
      ],
      [
       0.25,
-      "sash",
+      "pair",
       {
        "sill": 0.8
       }
@@ -2183,7 +2341,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2024",
    "seen in the street, October 2026",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen from the air, words of December 2026"
   ],
   "base": [
    "concrete",
@@ -2274,7 +2433,11 @@
    ],
    "back": [
     "brick",
-    "#85563f"
+    "#7a4a3b"
+   ],
+   "right": [
+    "brick",
+    "#7a4a3b"
    ]
   },
   "escapes": [

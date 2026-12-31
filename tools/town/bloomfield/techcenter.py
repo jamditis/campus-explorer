@@ -27,9 +27,8 @@ RED, BRICK = ("brick", "wall_a5584a", "#a5584a"), ("brick", "wall_a87a62", "#a87
 SIDING, STEEL = ("siding", "wall_3c3f46", "#3c3f46"), ("metal", "trim_2e3338", "#2e3338")
 SLATE = ("shingle", "roof_79838d", "#79838d")  # blue-grey, on the mansion and the lean-to
 SHINGLE = ("shingle", "roof_5b5f65", "#5b5f65")  # darker, on the brick wing
-COPPER = ("metal", "trim_86ab9b", "#86ab9b")
 WOOD = ("plaster", "trim_ead7b2", "#ead7b2")  # the mansion's cornice
-HOOD, BASE = ("limestone", "stone_a39c90", "#a39c90"), ("square_block", "wall_7b736a", "#7b736a")
+HOOD, BASE = ("limestone", "stone_a39c90", "#a39c90"), ("brick", "wall_944c40", "#944c40")
 TERRACE = ("concrete", "walk_d2b990", "#d2b990")
 LIGHT, SILVER = ("metal", "trim_cdd2d1", "#cdd2d1"), ("metal", "screen_b7bdbf", "#b7bdbf")
 PANE = ("glass", "window_4d6a60", "#4d6a60")
@@ -201,10 +200,12 @@ def wing(t):
 
 def turret(t):
     """The bay of the mansion's front: eight sides under a steep cone of slate that rises
-    straight from its cornice, a little hollow in outline, with a cap of green copper."""
+    straight from its cornice, a little hollow in outline,
+    with a cream cap under a thin dark top."""
     c, r, turn = at(15.0, 37.0), 1.95, math.pi / 8 - TURN
     m = t.m
-    turned(m, c, [(r + 0.05, STREET - 0.4), (r + 0.05, 41.0)], BASE, 8, turn)
+    turned(m, c, [(r + 0.05, STREET - 0.4), (r + 0.05, 40.82)], BASE, 8, turn)
+    turned(m, c, [(r + 0.09, 40.8), (r + 0.09, 41.0), (r, 41.0)], HOOD, 8, turn)
     pts = ring(c, r, 8, turn)
     for i in range(8):
         a, b = pts[i], pts[(i + 1) % 8]
@@ -221,12 +222,12 @@ def turret(t):
     turned(m, c, rows, WOOD, 8, turn)
     cone = [(r + 0.3, 48.95), (1.72, 50.0), (1.28, 51.3), (0.92, 52.6), (0.72, 53.5)]
     turned(m, c, cone, SLATE, 8, turn)
-    cap = [(0.72, 53.4), (1.0, 53.7), (1.0, 54.0), (0.85, 54.1), (0.0, 54.25)]
-    turned(m, c, cap, COPPER, 8, turn)
+    turned(m, c, [(0.72, 53.4), (1.0, 53.7), (1.0, 54.0)], CREAM, 8, turn)
+    turned(m, c, [(1.04, 54.0), (1.04, 54.08), (0.0, 54.25)], DARK, 8, turn)
 
 
 def cellar(w, middles):
-    """Low windows of the basement in the dark stone at the ground."""
+    """Low windows of the basement in the brick at the ground."""
     for s in middles:
         w.flat(s - 0.42, s + 0.42, 40.1, 40.65, "glass", 0.06)
         for a in (s - 0.42, s - 0.02, s + 0.38):
@@ -265,7 +266,8 @@ def mansion(t):
     ]
     for w, low, high, sure in walls:
         with t.m.inferred(lambda mat, sure=sure: not sure):
-            w.slab(-0.05, w.len + 0.05, STREET - 0.4, ground, 0.05, "base", ends=False)
+            w.slab(-0.05, w.len + 0.05, STREET - 0.4, ground - 0.18, 0.05, "base", ends=False)
+            w.slab(-0.08, w.len + 0.08, ground - 0.18, ground, 0.09, "hood", ends=False)
             cellar(w, [s for s in low if s > 3] or ([4.2] if w is walls[2][0] else []))
             t.windows(w, ground, 48.45, [(*first, low, 0.95, True), (*second, high, 0.95, False)])
             corbels(w)
@@ -298,7 +300,7 @@ def mansion(t):
 
 
 def gable(t, c, out):
-    """An ornate white dormer: an arched window, a curved hood, a scroll on either side."""
+    """An ornate white dormer: an arched window under a pointed hood on two brackets."""
     u = (-out[1], out[0])
     low, spring, wide = 49.0, 50.65, 0.62
 
@@ -306,7 +308,8 @@ def gable(t, c, out):
         return c[0] + u[0] * s + out[0] * d, c[1] + u[1] * s + out[1] * d, z
 
     arc = [(math.cos(math.pi * k / 8), math.sin(math.pi * k / 8)) for k in range(9)]
-    front = [(-wide, low), (wide, low), *((wide * x, spring + 0.5 * y) for x, y in arc)]
+    eave, peak = spring - 0.05, spring + 0.78
+    front = [(-wide, low), (wide, low), (wide, eave), (0, peak - 0.1), (-wide, eave)]
     t.face([p(s, 0, z) for s, z in front], WHITE)
     for s, turn in ((wide, 1), (-wide, -1)):
         side = [p(s, 0, low), p(s, -1.2, low), p(s, -1.2, spring), p(s, 0, spring)]
@@ -316,21 +319,23 @@ def gable(t, c, out):
     t.face([p(s, 0.02, z) for s, z in glass], GLASS)
     t.face([p(s, 0.035, z) for s, z in ((-0.34, 49.95), (0.34, 49.95), (0.34, 50.02),
                                         (-0.34, 50.02))], WHITE)  # fmt: skip
-    outer = [(0.84 * x, spring - 0.05 + 0.74 * y) for x, y in arc]
-    inner = [(0.66 * x, spring - 0.05 + 0.55 * y) for x, y in arc]
-    for k in range(8):
-        (a, b), (e, d), (g, h), (i, j) = outer[k], outer[k + 1], inner[k + 1], inner[k]
-        t.face([p(i, 0.3, j), p(a, 0.3, b), p(e, 0.3, d), p(g, 0.3, h)], WHITE)
-        t.face([p(a, 0.3, b), p(a, -1.4, b), p(e, -1.4, d), p(e, 0.3, d)], HOOD_ROOF)
-        t.face([p(i, 0.3, j), p(g, 0.3, h), p(g, 0, h), p(i, 0, j)], WHITE)
     for s in (-1, 1):
-        t.face([p(q * s, 0.3, spring - 0.05) for q in (0.66, 0.84)][::s]
-               + [p(q * s, 0.0, spring - 0.05) for q in (0.84, 0.66)][::s], WHITE)  # fmt: skip
-        for q, z, r in ((0.78, low + 0.2, 0.2), (0.74, spring - 0.25, 0.14)):  # the scrolls
-            t.face([p(s * q + r * math.cos(a), 0.05, z + r * math.sin(a))
-                    for a in (math.pi * k / 5 for k in range(10))], WHITE)  # fmt: skip
-            t.face([p(s * q + r / 2 * math.cos(a), 0.06, z + r / 2 * math.sin(a))
-                    for a in (math.pi * k / 4 for k in range(8))], HOOD)  # fmt: skip
+        foot, top = (0.92 * s, eave - 0.12), (0, peak)
+        under, tip = (0.92 * s, eave - 0.28), (0, peak - 0.17)
+        t.face([p(q, 0.3, z) for q, z in (under, foot, top, tip)][::s], WHITE)
+        t.face([p(q, 0.0, z) for q, z in (under, tip)] + [p(q, 0.3, z) for q, z in (tip, under)],
+               WHITE)  # fmt: skip
+        t.face([p(q, d, z) for (q, z), d in ((foot, 0.3), (foot, -1.4), (top, -1.4), (top, 0.3))],
+               HOOD_ROOF)  # fmt: skip
+        t.face([p(0.92 * s, d, z) for d, z in ((0.3, eave - 0.28), (-1.4, eave - 0.28),
+                                               (-1.4, eave - 0.12), (0.3, eave - 0.12))],
+               WHITE)  # fmt: skip
+        for q in (0.56, 0.68):  # the bracket under the foot of the hood
+            t.face([p(s * q, d, z) for d, z in ((0, eave - 0.85), (0.24, eave - 0.3),
+                                                (0, eave - 0.3))], WHITE)  # fmt: skip
+        t.face([p(s * q, d, z) for q, d, z in ((0.56, 0, eave - 0.85), (0.68, 0, eave - 0.85),
+                                               (0.68, 0.24, eave - 0.3), (0.56, 0.24, eave - 0.3))],
+               WHITE)  # fmt: skip
 
 
 def stairs(t, e0, e1, n, top, count, deep=0.3, north=1, foot=STREET):
@@ -472,7 +477,7 @@ def porch(t):
         w = t.wall((-1.15, 5.3), (13.2, 5.3), grey)
         holes = [(0.9 + 1.52 * k, 0.9 + 1.52 * k + 1.36, FLOOR + 0.15, 43.05) for k in range(8)]
         w.row(FLOOR - 0.6, 43.4, holes, 2, 0.1, "sash")
-        t.box(-1.15, -0.45, 4.9, 5.3, FLOOR, 43.4, BRICK)
+        t.box(-1.15, -0.45, 4.9, 5.36, FLOOR, 43.4, BRICK)
     t.box(13.2, 16.8, 1.0, 5.4, FLOOR, 43.4, BRICK)
     lamps = t.wall((16.8, 1.0), (16.8, 4.2), {"white": WHITE})
     for s in (0.6, 1.4, 2.2):

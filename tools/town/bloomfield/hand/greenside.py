@@ -101,8 +101,8 @@ def sides(f, wide, deep, cuts, floors, mats, skip=()):
         boards(w, cuts[0], cuts[-1] - 0.05)
 
 
-def wing(f, rect, low, high, mats, roof, base):
-    """A plain wing behind a house, under a flat roof or a gable."""
+def wing(f, rect, low, high, mats, roof, base, reach=4.0):
+    """A plain wing behind a house, under a flat roof or a gable that goes `reach` into its roof."""
     a, b, c, d = rect
     top = low + high
     for p, q in (((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c))):
@@ -117,7 +117,7 @@ def wing(f, rect, low, high, mats, roof, base):
         f.solid(a - 0.15, b + 0.15, c, d + 0.15, top, top + 0.25, WHITE, True)
         f.flats([(a - 0.1, b + 0.1, c, d + 0.1)], top + 0.26, FLAT)
     else:
-        gabled(f, (a, b, c - 4, d), 0.25, top, base, SLATE, WHITE, "n", 0.18)
+        gabled(f, (a, b, c - reach, d), 0.25, top, base, SLATE, WHITE, "n", 0.18)
         gable(f, (b, d), (a, d), top, base, mats)
 
 
@@ -405,7 +405,7 @@ def bricks(m, ground):
             hole = (deep / 2 - 0.35, deep / 2 + 0.35, z(6.0), z(7.1))
             cased(gable(f, a, b, z(5.35), peak - 0.1, RED, hole=hole), hole, (2, 2), wide=0.08)
         r = WINGS[BRICKS][0]
-        wing(f, r[:4], low, r[4], RED, "gable", low + 5.7)
+        wing(f, r[:4], low, r[4], RED, "gable", low + 5.7, 0.0)
     gabled(f, (0, wide, 0, deep), 0.3, z(5.45), peak, SLATE, WHITE, "e", 0.18, 0.2)
     for e in (0.8, wide - 0.8):
         chimney(f, e, deep / 2, peak - 0.8, z(9.7), (0.35, 0.55))

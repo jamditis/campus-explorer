@@ -1,44 +1,25 @@
 """Four houses of Fremont Street and Oakland Avenue: the kit's houses from their looks
 (looks/1_-2.json), with what stands before them and a look cannot say: clipped cones (CONES), a red
-brick walk and two red chairs (CHAIRS), dark red shutters at its upper windows, which are dormers
-(SHUTTERS); a closed porch has none. Two of the scan's trees get their kind: the huge pine east of
-SHUTTERS (PINE) and the big maple before CHAIRS (MAPLE). Seen in the street, October 2026.
-UNVERIFIED: the sizes, how many cones, where the chairs stand, which windows have the shutters,
-which of the scan's trees are the pine and the maple, and the kind of either."""
+brick walk and two red chairs (CHAIRS). Two of the scan's trees get their kind: the huge pine east
+of PLAIN (PINE) and the big maple before CHAIRS (MAPLE). Seen in the street, October 2026.
+UNVERIFIED: the sizes, how many cones, where the chairs stand, which of the scan's trees are the
+pine and the maple, and the kind of either."""
 
 import math
 from pathlib import Path
 
 import garden
-import houses
 import looks
-from facade import Wall
 from shapely.geometry import Point
 
-CHAIRS, SHUTTERS = "1288467565", "1289132275"
+CHAIRS, PLAIN = "1288467565", "1289132275"
 CONES = {  # shares of the front; metres before the wall, radius, height
     "1288467579": ((0.05, 0.14, 0.23, 0.32, 0.4, 0.56, 0.64, 0.73, 0.82, 0.91), 1.3, 0.5, 1.7),
     "1288467578": ((0.32, 0.5, 0.68, 0.86), 3.5, 0.45, 1.6),
 }
-IDS = {CHAIRS, SHUTTERS, *CONES}
+IDS = {CHAIRS, PLAIN, *CONES}
 PINE, MAPLE = (233.8, -312.2), (297.0, -266.0)
 RED = looks.paint("#a8332f")
-
-
-def shutters(h, d, windows):
-    """Two beside the windows of a dormer, whose windows are the kit's (houses.dormer)."""
-    x0, x1, y0, y1, s, top = d
-    p = next(q for q in h.parts if q.x0 <= (x0 + x1) / 2 <= q.x1 and q.y0 <= (y0 + y1) / 2 <= q.y1)
-    front = houses.Part([x0, x1, y0, y1, "flat", 0.0, 0.0])
-    front.over = dict.fromkeys("senw", 0.0)
-    a, b = front.side(s)
-    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
-    each = min(0.9, (w.len - 0.4) / windows - 0.2)
-    half = (windows * each + (windows - 1) * 0.25) / 2 + 0.1
-    head = h.low + top - 0.47
-    foot = max(h.low + min(p.z(*a), p.z(*b)) + 0.2, head - 1.3)
-    for e in (w.len / 2 - half - 0.38, w.len / 2 + half):
-        w.slab(e, e + 0.38, foot, head, 0.05, "shutter")
 
 
 def chair(m, w, p, s, out):
@@ -77,10 +58,7 @@ def build(m, p):
         p.fronts += h.fronts
         w, _ = front(h)
         with m.inferred():
-            if me == SHUTTERS:
-                for d in known["dormers"]:
-                    if d["side"] == "front":
-                        shutters(h, h.dormer_row(d), d["windows"])
+            if me == PLAIN:
                 continue
             if me == CHAIRS:
                 walk(m, p, h, 1.2)
