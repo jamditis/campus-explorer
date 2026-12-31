@@ -139,7 +139,8 @@ def high_wall(v, tile, gutter):
     body = blocks.shell(ring, *v["z"], {2: patchwork.skin(line, pieces)})
     body["wall"] += body.pop("dark")
     r = v["roof"]
-    return [body, *shed(v["s"], r["u"], r["z"], r["thick"], tile, gutter)]
+    return [body, *shed(v["s"], r["u"], r["z"], r["thick"], tile, gutter),
+            crown((v["s"][0] + 0.03, v["s"][1] - 0.03), v["u"][1], r)]  # fmt: skip
 
 
 def shed(s, u, z, thick, tile, gutter):
@@ -149,13 +150,37 @@ def shed(s, u, z, thick, tile, gutter):
     n, slope = round((s[1] - s[0]) / tile["pitch"]), (z[0] - z[1]) / (u[1] - u[0])
     end = u[1] + tile["proud"], z[1] - tile["low"]
     points = [(s[0] + (s[1] - s[0]) * (i + 0.5) / n, *end) for i in range(n)]
-    out = {"tile": [top], "wood": [*sides, *under], "round clay": [], "clay": []}
+    out = {"tile": [top], "trim": [*sides, *under], "round clay": [], "clay": []}
     for skin, more, low in lowroof.row(points, [(0, 1)] * n, slope, tile["reach"], tile["radius"],
                                        tile["low"]):  # fmt: skip
         out["round clay"] += skin
         out["clay"] += [*more, low]
     path = [(s[1], u[1]), (s[0], u[1])]
     return [out, {"gutter": blocks.strip(path, [(o, z[1] + h) for o, h in gutter])}]
+
+
+def crown(s, u, r):
+    """The stepped white cornice under the eave, on the wall at `u` between the two `s`."""
+    (u0, u1), (z0, z1) = r["u"], r["z"]
+    top = z1 - r["thick"] - 0.03 + (z0 - z1) / (u1 - u0) * (u1 - u)
+    return {"trim": blocks.strip([(s[1], u), (s[0], u)], [(o, top + h) for o, h in r["crown"]])}
+
+
+def verge(s, r, tile):
+    """The clay tiles that lie down the slope along the open end of a roof, each over the next."""
+    (u0, u1), (z0, z1), (long, radius) = r["u"], r["z"], tile["verge"]
+    n = round((u1 - u0) / long)
+
+    def at(k, up):
+        t = k / n
+        return s, u1 + (u0 - u1) * t, z1 + (z0 - z1) * t + up
+
+    out = {"round clay": [], "clay": []}
+    for k in range(n):
+        skin, more, low = lowroof.barrel(at(k, 0.02), at(k + 0.96, 0.0), radius, radius * 0.86, 4)
+        out["round clay"] += skin
+        out["clay"] += [*more, low]
+    return out
 
 
 def casement(a, z, n, panes, sash):
@@ -206,6 +231,10 @@ def lean(v, plan, sash):
         d = v["door"]
         bodies.append(door(front, [s1 - s for s in reversed(d["s"])], d["z"], plan["low"]["doors"]))
         bodies.append({"box": [f for b in v["boxes"] for f in blocks.box(*b)]})
+    end = v["s"][1] if v["open"] > 0 else v["s"][0]
+    bodies.append(verge(end - 0.05 * v["open"], w, plan["tile"]))
+    a, b = (0.03, 0.1) if v["open"] > 0 else (-0.1, -0.03)
+    bodies.append(crown((s0 + a, s1 + b), f, w))
     return [*bodies, *shed(v["s"], (u0, u1), (z0, z1), w["thick"], plan["tile"], plan["gutter"])]
 
 

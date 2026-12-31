@@ -414,10 +414,42 @@ def table_chairs(name, at, angle, chairs=4, *, umbrella=None, unverified=True):
     return b.finish(weld=0, recalc=False)
 
 
-def game_table(name, at, angle, *, unverified=True):
+def _bucket(b, at, angle, material):
+    """A seat moulded in one piece, whose back is away from the table: the shell rises from a low
+    lip at the front to a round back, 5 cm thick, on a square post."""
+    n, rows = 16, []
+    turn = [math.tau * i / n for i in range(n)]
+    back = [(0.5 + 0.5 * math.cos(t)) ** 1.5 for t in turn]
+    P = kit.placer(at, angle)
+    for r, z, up, lean in (
+        (0.1, 0.28, 0.0, 0.0),
+        (0.2, 0.33, 0.0, 0.0),
+        (0.245, 0.4, 0.06, 0.02),
+        (0.255, 0.44, 0.32, 0.07),
+        (0.215, 0.45, 0.32, 0.07),
+        (0.19, 0.415, 0.05, 0.02),
+        (0.1, 0.395, 0.0, 0.0),
+    ):
+        rows.append(
+            [
+                P((r + lean * h) * math.cos(t), (r + lean * h) * math.sin(t), z + up * h)
+                for t, h in zip(turn, back, strict=True)
+            ]
+        )
+    f = [
+        (k * n + i, k * n + (i + 1) % n, (k + 1) * n + (i + 1) % n, (k + 1) * n + i)
+        for k in range(len(rows) - 1)
+        for i in range(n)
+    ]
+    f += [tuple(range(n))[::-1], tuple(range((len(rows) - 1) * n, len(rows) * n))]
+    b.faces([p for row in rows for p in row], f, material, smooth=True)
+    b.box(P(0, 0, 0.13), (0.15, 0.15, 0.32), material, angle=angle)
+
+
+def game_table(name, at, angle, *, seats="slab", unverified=True):
     """A stone game table: a pale terrazzo top 0.9 m wide with cut corners and a chess board, on a
-    pedestal, and four fixed grey-green concrete seats round it, each with an open back. `angle`
-    is the way one side looks."""
+    pedestal, and four fixed grey-green concrete seats round it: `seats` is `slab` (a square seat
+    with an open back) or `shell` (moulded in one piece). `angle` is the way one side looks."""
     b, P = kit.Builder(_name(name, unverified)), kit.placer(at, angle)
     stone = kit.mat("concrete", "game_table_terrazzo", kit.srgb("#cbc6ba"), rough=0.5)
     seat = kit.mat("concrete", "game_table_seat", kit.srgb("#8d968a"), rough=0.85)
@@ -440,6 +472,9 @@ def game_table(name, at, angle, *, unverified=True):
         Q = kit.placer(
             (at[0] + 0.85 * math.cos(a), at[1] + 0.85 * math.sin(a), at[2]), angle + 90 * k
         )
+        if seats == "shell":
+            _bucket(b, Q(0, 0, 0), angle + 90 * k, seat)
+            continue
         _lathe(b, Q(0, 0, 0), ((0.16, -0.02), (0.11, 0.08), (0.11, 0.3), (0.2, 0.4)), seat, sides=8)
         b.box(Q(0, 0, 0.42), (0.42, 0.42, 0.06), seat, angle=angle + 90 * k)
         for side in (-0.18, 0.18):  # the back stands away from the table, open in its middle
@@ -457,7 +492,7 @@ KINDS = {
     "blue_light": (blue_light, ("height",)),
     "flagpole": (flagpole, ("height", "flags", "colour")),
     "table_chairs": (table_chairs, ("chairs", "umbrella")),
-    "game_table": (game_table, ()),
+    "game_table": (game_table, ("seats",)),
     "string_lights": (string_lights, ("height", "sag", "step", "posts")),
 }
 
