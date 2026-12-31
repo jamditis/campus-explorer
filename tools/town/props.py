@@ -52,6 +52,7 @@ class Props:
         self.says = {}  # the number of a row: what its slots for words say (tools/kit/words.py)
         self.kinds = kinds()
         self.planted = set()  # houses whose look names the plants before them (plants.py)
+        self.edges = {}  # what a look says of the hedge or fence at the walk: its kind, "" for none
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -956,9 +957,10 @@ def yard(x, key, a, b, *doors):
     cut = ray.intersection(x.walk)
     if not cut.is_empty:
         out = Point(mid).distance(cut) + 0.2
-        kind = pick(
-            ["hedge"] * 4 + ["fence_picket", "fence_iron", "fence_chain"] + [None] * 14, "edge", key
-        )
+        kind = x.edges.get(key)
+        if kind is None:
+            rows = ["hedge"] * 4 + ["fence_picket", "fence_iron", "fence_chain"] + [None] * 14
+            kind = pick(rows, "edge", key)
         step = 2.0 if kind == "hedge" else 2.4
         if kind and out > 3.2:
             for k in range(-int((way + 1) / step) - 1, int((d - way + 1) / step) + 1):

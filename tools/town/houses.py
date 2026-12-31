@@ -845,6 +845,9 @@ class House:
                     continue
                 e = sorted((k - a[axis]) * u[axis] for k in shared)
                 spans.append((max(0.0, e[0]), min(length, e[1]), q))
+            for q, shared in self.hiding(p, s):
+                e = sorted((k - a[axis]) * u[axis] for k in shared)
+                spans.append((max(0.0, e[0]), min(length, e[1]), q))
             cuts = sorted({0.0, length, *(k for x in spans for k in x[:2])})
             for c, d in zip(cuts, cuts[1:], strict=False):
                 if d - c < 0.05:
@@ -852,6 +855,25 @@ class House:
                 q = next((q for e, f, q in spans if e - 0.01 <= (c + d) / 2 <= f + 0.01), None)
                 ends = [(a[0] + u[0] * k, a[1] + u[1] * k) for k in (c, d)]
                 self.wall(p, s, ends, q, detail)
+
+    def hiding(self, p, s):
+        """The rooms that the wall of `p` on the side `s` lies inside of, or in one plane with, and
+        from where to where: a second wall there would hide the windows of the first."""
+        axis, way = 0 if s in "sn" else 1, 1 if s in "ne" else -1
+        back = {"s": "n", "n": "s", "e": "w", "w": "e"}[s]
+        mine = p.side(s)[0][1 - axis] * way
+        for k, q in enumerate(self.solids):
+            if q is p or p not in self.solids:
+                continue
+            out = q.side(s)[0][1 - axis] * way - mine
+            if out < -0.05 or mine < q.side(back)[0][1 - axis] * way + 0.05:
+                continue
+            if out < 0.05 and k > self.solids.index(p):  # one plane: the first has the windows
+                continue
+            a, b = (sorted(e[axis] for e in part.side(s)) for part in (p, q))
+            low, high = max(a[0], b[0]), min(a[1], b[1])
+            if high - low > 0.05:
+                yield q, (low, high)
 
     def joints(self, p, porches):
         """The walls stand in from the eaves: what closes the strip between a part and the next one
