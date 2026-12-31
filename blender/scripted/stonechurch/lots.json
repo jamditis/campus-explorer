@@ -1,0 +1,584 @@
+{
+ "zone": "stonechurch ground",
+ "notes": "The church lot and the crossing of Valley Road and Mount Hebron Road: the rising lawn, walks, the worn edge of gravel, carriageways, kerbs and crosswalks, as photographed on 30 December 2026.",
+ "surfaces": [
+  {
+   "name": "church lawn",
+   "kind": "lawn",
+   "layer": 0.5,
+   "ring": [[-290.0, -726.4], [-285.3, -728.6], [-285.6, -732.6], [-290.4, -742.0], [-273.4, -742.0], [-268.6, -734.4], [-264.4, -731.6], [-258.0, -730.6], [-236.0, -733.0], [-215.0, -735.6], [-192.0, -738.6], [-192.8, -728.9], [-190.0, -726.0], [-176.4, -704.2], [-236.2, -676.9], [-235.6, -672.6], [-239.6, -671.8], [-249.0, -689.8], [-262.2, -689.8], [-269.3, -702.7], [-275.0, -710.4], [-279.6, -709.9], [-290.0, -705.4]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)"
+  },
+  {
+   "name": "church carriageways",
+   "kind": "asphalt",
+   "layer": 3,
+   "ring": [[-268.5, -702.6], [-273.4, -711.4], [-275.2, -713.6], [-277.8, -714.4], [-281.2, -713.3], [-290.0, -709.6], [-290.0, -722.7], [-285.0, -725.0], [-283.0, -726.7], [-282.6, -729.2], [-284.2, -732.4], [-289.4, -742.0], [-273.9, -742.0], [-269.4, -734.0], [-266.6, -731.2], [-262.5, -729.7], [-256.0, -729.6], [-236.0, -732.0], [-215.0, -734.6], [-192.1, -737.6], [-192.6, -729.0], [-205.0, -726.9], [-219.1, -724.6], [-223.2, -724.1], [-231.5, -722.8], [-234.7, -722.3], [-243.4, -721.6], [-246.9, -721.4], [-250.5, -720.9], [-255.5, -719.6], [-259.2, -717.6], [-261.0, -715.4], [-261.2, -713.0], [-258.7, -708.3], [-249.0, -689.8], [-261.6, -689.8]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs: the edge of Mount Hebron Road",
+   "road": true,
+   "unverified": "kerbs read to about 0.4 m"
+  },
+  {
+   "name": "church gravel edge",
+   "kind": "gravel",
+   "layer": 2,
+   "ring": [[-247.2, -721.9], [-243.4, -722.2], [-234.7, -722.9], [-223.2, -724.7], [-207, -727.2], [-207.5, -724.2], [-213.5, -722.6], [-219.0, -721.6], [-226.0, -720.2], [-233.2, -718.4], [-239.5, -717.2], [-246.0, -717.6], [-249.0, -719.6]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m): worn verge where cars stop",
+   "colour": "#8a8375",
+   "unverified": "its edge toward the lawn, which fades out"
+  },
+  {
+   "name": "church walk along Valley Road",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-236.3, -672.4], [-237.6, -671.9], [-257.3, -708.6], [-259.6, -712.2], [-260.6, -713.9], [-260.4, -715.3], [-258.6, -717.0], [-256.6, -717.9], [-256.1, -715.6], [-255.4, -713.0], [-256.1, -709.6]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1",
+   "road": true
+  },
+  {
+   "name": "church curved path to the steps",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-256.4, -714.4], [-252.4, -713.6], [-249.4, -711.7], [-246.0, -709.9], [-242.2, -709.0], [-238.0, -708.9], [-237.4, -708.6], [-237.6, -707.2], [-238.2, -707.2], [-242.4, -707.5], [-246.6, -708.4], [-250.2, -710.3], [-253.0, -712.2], [-256.6, -712.9]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1"
+  },
+  {
+   "name": "church walk along the front",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-236.85, -708.22], [-233.86, -709.63], [-233.99, -709.9], [-230.01, -712.01], [-225.24, -713.62], [-220.61, -714.59], [-219.85, -714.62], [-217.5, -715.74], [-217.2, -715.11], [-220.36, -713.61], [-224.99, -712.63], [-229.56, -711.06], [-233.43, -708.95], [-233.23, -707.83], [-236.03, -706.5]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1",
+   "unverified": "its line behind the shrubs, to 0.5 m"
+  },
+  {
+   "name": "church path to the wing",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-222.07, -719.99], [-220.8, -720.59], [-218.23, -715.17], [-219.5, -714.57]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1"
+  },
+  {
+   "name": "church walk on the north-west corner",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-290, -706.3], [-290, -707.9], [-279.2, -712.6], [-277.7, -713.7], [-275.6, -713.0], [-273.9, -711.0], [-275.0, -710.6], [-278.2, -711.2]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1"
+  },
+  {
+   "name": "church walk on the south-west corner",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-290, -725.7], [-285.0, -728.3], [-285.2, -731.6], [-284.6, -731.6], [-283.3, -729.0], [-283.7, -727.0], [-285.3, -725.9], [-290, -724.0]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1"
+  },
+  {
+   "name": "church ramp on the south-east corner",
+   "kind": "concrete",
+   "layer": 5,
+   "ring": [[-262.6, -730.1], [-266.1, -731.4], [-268.4, -733.6], [-267.7, -733.6], [-264.4, -731.3], [-262.6, -730.7]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#b9b2a1"
+  },
+  {
+   "name": "church bed along the front",
+   "kind": "mulch",
+   "layer": 1.5,
+   "ring": [[-233.17, -708.63], [-229.41, -710.75], [-224.82, -712.26], [-220.46, -713.12], [-219.73, -711.58], [-231.84, -705.83]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#5f4f40"
+  },
+  {
+   "name": "church bed before the hall",
+   "kind": "mulch",
+   "layer": 1.5,
+   "ring": [[-214.71, -714.3], [-215.7, -716.37], [-209.33, -719.73], [-204.62, -720.31], [-200.41, -718.21], [-201.11, -716.88], [-206.0, -718.32], [-207.57, -718.13], [-212.9, -715.6]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#5f4f40"
+  },
+  {
+   "name": "church bed at the west front",
+   "kind": "mulch",
+   "layer": 1.5,
+   "ring": [[-237.96, -704.03], [-235.79, -705.06], [-234.08, -701.45], [-232.73, -701.87], [-229.08, -694.19], [-232.55, -693.1], [-236.8, -699.27]],
+   "evidence": "photographs of 30 December 2026 from both roads; NJ 2020 ortho (0.1 m)",
+   "colour": "#6b5340"
+  },
+  {
+   "name": "church cemetery drive",
+   "kind": "asphalt",
+   "layer": 3,
+   "ring": [[-187.248, -699.247], [-193.866, -696.226], [-190.904, -703.542], [-183.208, -712.152], [-181.861, -712.954], [-179.214, -708.71], [-179.992, -708.248], [-186.596, -700.858]],
+   "evidence": "OpenStreetMap; NJ 2020 ortho (0.1 m)",
+   "road": true,
+   "unverified": "its width: as the street map has it"
+  }
+ ],
+ "curbs": [
+  {
+   "name": "church kerb of Valley Road, north-east",
+   "path": [[-249.0, -689.8], [-258.7, -708.3], [-260.9, -712.3]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  },
+  {
+   "name": "church kerb at the corner",
+   "path": [[-257.6, -718.7], [-255.5, -719.6], [-250.5, -720.9], [-248.4, -721.2]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  },
+  {
+   "name": "church kerb of Valley Road, north-west",
+   "path": [[-261.6, -689.8], [-268.5, -702.6], [-273.0, -710.7]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  },
+  {
+   "name": "church kerb of Mount Hebron Road, north-west",
+   "path": [[-278.9, -714.1], [-281.2, -713.3], [-290.0, -709.6]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  },
+  {
+   "name": "church kerb of Mount Hebron Road, south-west",
+   "path": [[-290.0, -722.7], [-285.4, -724.8]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  },
+  {"name": "church kerb of Valley Road, south-west", "path": [[-284.4, -732.8], [-289.4, -742.0]], "evidence": "NJ 2020 ortho (0.1 m); photographs"},
+  {"name": "church kerb of Valley Road, south-east", "path": [[-273.9, -742.0], [-269.8, -734.7]], "evidence": "NJ 2020 ortho (0.1 m); photographs"},
+  {
+   "name": "church kerb of Mount Hebron Road, south-east",
+   "path": [[-261.5, -729.7], [-256.0, -729.6], [-236.0, -732.0], [-215.0, -734.6], [-192.1, -737.6]],
+   "evidence": "NJ 2020 ortho (0.1 m); photographs"
+  }
+ ],
+ "markings": [
+  {
+   "type": "crosswalk",
+   "line": [[-273.2, -714.6], [-261.2, -715.4]],
+   "width": 2.4,
+   "style": "ladder",
+   "bar": 0.42,
+   "spacing": 1.0,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m); photograph along Valley Road"
+  },
+  {
+   "type": "crosswalk",
+   "line": [[-259.3, -717.6], [-266.9, -729.6]],
+   "width": 2.4,
+   "style": "ladder",
+   "bar": 0.42,
+   "spacing": 1.0,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m); photograph along Valley Road"
+  },
+  {
+   "type": "crosswalk",
+   "line": [[-281.1, -728.6], [-269.3, -733.4]],
+   "width": 2.4,
+   "style": "ladder",
+   "bar": 0.42,
+   "spacing": 1.0,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m); photograph along Valley Road"
+  },
+  {
+   "type": "crosswalk",
+   "line": [[-282.2, -725.8], [-276.6, -715.6]],
+   "width": 2.4,
+   "style": "ladder",
+   "bar": 0.42,
+   "spacing": 1.0,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m); photograph along Valley Road"
+  },
+  {"type": "line", "path": [[-267.9, -705.2], [-263.2, -707.8]], "width": 0.5, "colour": "white", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-279.4, -736.7], [-274.9, -739.4]], "width": 0.5, "colour": "white", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-256.7, -719.8], [-257.1, -723.8]], "width": 0.5, "colour": "white", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-283.0, -719.4], [-285.0, -723.6]], "width": 0.5, "colour": "white", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-255.62, -689.86], [-262.72, -703.46]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-280.02, -737.2], [-282.52, -742.0]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {
+   "type": "line",
+   "path": [[-257.2, -724.32], [-247.0, -726.12], [-236.0, -727.52], [-215.0, -730.02], [-192.4, -733.32]],
+   "width": 0.12,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho (0.1 m)"
+  },
+  {"type": "line", "path": [[-283.4, -719.22], [-290.0, -716.32]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-255.38, -689.74], [-262.48, -703.34]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {"type": "line", "path": [[-279.78, -737.2], [-282.28, -742.0]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {
+   "type": "line",
+   "path": [[-257.2, -724.08], [-247.0, -725.88], [-236.0, -727.28], [-215.0, -729.78], [-192.4, -733.08]],
+   "width": 0.12,
+   "colour": "yellow",
+   "evidence": "NJ 2020 ortho (0.1 m)"
+  },
+  {"type": "line", "path": [[-283.4, -718.98], [-290.0, -716.08]], "width": 0.12, "colour": "yellow", "evidence": "NJ 2020 ortho (0.1 m)"},
+  {
+   "type": "line",
+   "path": [[-254.6, -720.6], [-247.0, -722.0], [-236.0, -723.4], [-219.0, -725.7], [-205.0, -727.9], [-192.6, -729.9]],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m)"
+  },
+  {
+   "type": "line",
+   "path": [[-256.0, -728.7], [-236.0, -731.1], [-215.0, -733.7], [-192.2, -736.7]],
+   "width": 0.12,
+   "colour": "white",
+   "evidence": "NJ 2020 ortho (0.1 m)"
+  }
+ ],
+ "fences": [
+  {
+   "name": "church iron fence",
+   "kind": "rail_pickets",
+   "path": [[-236.0, -677.4], [-206.2, -691.0], [-195.2, -696.0]],
+   "height": 1.25,
+   "closed": false,
+   "colour": "#17181a",
+   "evidence": "OpenStreetMap: the cemetery's edge; photographs of 30 December 2026 from both roads: black pickets behind the trees",
+   "unverified": "its line to 1 m"
+  }
+ ],
+ "points": [
+  {
+   "name": "church clipped shrub 1",
+   "kind": "clump",
+   "at": [-232.48, -708.35],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.5,
+   "width": 1.7,
+   "colour": "#3a4a24",
+   "angle": 0,
+   "unverified": "the species"
+  },
+  {
+   "name": "church clipped shrub 2",
+   "kind": "clump",
+   "at": [-222.66, -711.91],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.35,
+   "width": 1.4,
+   "colour": "#3a4a24",
+   "angle": 47,
+   "unverified": "the species"
+  },
+  {
+   "name": "church clipped shrub 3",
+   "kind": "clump",
+   "at": [-221.06, -712.61],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.4,
+   "width": 1.4,
+   "colour": "#3a4a24",
+   "angle": 94,
+   "unverified": "the species"
+  },
+  {
+   "name": "church clipped shrub 4",
+   "kind": "clump",
+   "at": [-214.55, -715.81],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.35,
+   "width": 1.3,
+   "colour": "#3a4a24",
+   "angle": 141,
+   "unverified": "the species"
+  },
+  {
+   "name": "church clipped shrub 5",
+   "kind": "clump",
+   "at": [-213.62, -716.2],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.2,
+   "width": 1.2,
+   "colour": "#3a4a24",
+   "angle": 188,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 1",
+   "kind": "clump",
+   "at": [-230.36, -708.08],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.5,
+   "width": 2.1,
+   "colour": "#55562c",
+   "angle": 0,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 2",
+   "kind": "clump",
+   "at": [-229.22, -709.18],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.9,
+   "width": 2.0,
+   "colour": "#465026",
+   "angle": 61,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 3",
+   "kind": "clump",
+   "at": [-227.64, -709.82],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.5,
+   "width": 2.0,
+   "colour": "#465026",
+   "angle": 122,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 4",
+   "kind": "clump",
+   "at": [-226.16, -710.41],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.5,
+   "width": 1.9,
+   "colour": "#55562c",
+   "angle": 183,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 5",
+   "kind": "clump",
+   "at": [-224.71, -710.88],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.7,
+   "width": 1.9,
+   "colour": "#465026",
+   "angle": 244,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 6",
+   "kind": "clump",
+   "at": [-212.15, -717.06],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.35,
+   "width": 1.9,
+   "colour": "#465026",
+   "angle": 305,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 7",
+   "kind": "clump",
+   "at": [-210.57, -717.92],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.4,
+   "width": 2.0,
+   "colour": "#55562c",
+   "angle": 366,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 8",
+   "kind": "clump",
+   "at": [-208.9, -718.61],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.3,
+   "width": 1.9,
+   "colour": "#465026",
+   "angle": 427,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 9",
+   "kind": "clump",
+   "at": [-206.97, -718.97],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.4,
+   "width": 2.0,
+   "colour": "#465026",
+   "angle": 488,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 10",
+   "kind": "clump",
+   "at": [-204.96, -718.93],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.5,
+   "width": 2.0,
+   "colour": "#55562c",
+   "angle": 549,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 11",
+   "kind": "clump",
+   "at": [-202.51, -718.43],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.5,
+   "width": 2.0,
+   "colour": "#465026",
+   "angle": 610,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 12",
+   "kind": "clump",
+   "at": [-217.19, -717.88],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.9,
+   "width": 2.2,
+   "colour": "#465026",
+   "angle": 671,
+   "unverified": "the species"
+  },
+  {
+   "name": "church shrub 13",
+   "kind": "clump",
+   "at": [-216.98, -719.31],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.7,
+   "width": 1.9,
+   "colour": "#55562c",
+   "angle": 732,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 1",
+   "kind": "clump",
+   "at": [-236.9, -703.21],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 1.9549999999999998,
+   "width": 1.9,
+   "colour": "#644834",
+   "angle": 0,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 2",
+   "kind": "clump",
+   "at": [-235.54, -702.19],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.07,
+   "width": 1.8,
+   "colour": "#644834",
+   "angle": 53,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 3",
+   "kind": "clump",
+   "at": [-236.64, -700.56],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.3,
+   "width": 2.2,
+   "colour": "#644834",
+   "angle": 106,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 4",
+   "kind": "clump",
+   "at": [-234.82, -700.21],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.415,
+   "width": 2.2,
+   "colour": "#644834",
+   "angle": 159,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 5",
+   "kind": "clump",
+   "at": [-232.96, -699.32],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.3,
+   "width": 2.2,
+   "colour": "#644834",
+   "angle": 212,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 6",
+   "kind": "clump",
+   "at": [-232.37, -697.39],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.1849999999999996,
+   "width": 2.2,
+   "colour": "#644834",
+   "angle": 265,
+   "unverified": "the species"
+  },
+  {
+   "name": "church dry shrub 7",
+   "kind": "clump",
+   "at": [-231.42, -695.62],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 2.07,
+   "width": 2.1,
+   "colour": "#644834",
+   "angle": 318,
+   "unverified": "the species"
+  },
+  {
+   "name": "church ivy round the sign",
+   "kind": "clump",
+   "at": [-248.42, -710.91],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 0.3,
+   "width": 1.8,
+   "colour": "#36471f",
+   "unverified": "the species"
+  },
+  {
+   "name": "church ivy round the sign 2",
+   "kind": "clump",
+   "at": [-249.16, -709.9],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "look": "green",
+   "height": 0.28,
+   "width": 1.5,
+   "colour": "#36471f",
+   "unverified": "the species"
+  },
+  {
+   "name": "church parking sign",
+   "kind": "post_sign",
+   "at": [-248.43, -699.5],
+   "evidence": "photographs of 30 December 2026 from both roads",
+   "angle": -120,
+   "width": 0.32,
+   "board": 0.62,
+   "height": 2.5,
+   "unverified": "its words are left out"
+  }
+ ],
+ "buildings": []
+}

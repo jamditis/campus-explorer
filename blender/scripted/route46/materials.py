@@ -27,6 +27,8 @@ MATERIALS = {
     "tiger": ("plastic", "station_orange_disc", "#d9772b", 0.5, 0),
     # what the lamps under its roof light at night, and its lit boards (viewer/lamp-math.js `LIT`):
     # the names with `station_lit`; colours read off three photographs taken at night
+    # over the pumps; the viewer lights it by day too (viewer/lamp-math.js `groundLit`)
+    "station_ceiling": ("metal", "station_lit_ceiling", "#e4e5e3", 0.5, 0.05),
     "station_white": ("metal", "station_lit_white", "#e4e5e3", 0.5, 0.05),
     "station_red": ("plastic", "station_lit_red", "#d5202f", 0.45, 0),
     "station_blue": ("plastic", "station_lit_blue", "#2348b8", 0.45, 0),

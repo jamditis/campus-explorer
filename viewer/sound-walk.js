@@ -1,11 +1,12 @@
 // The room round the walker and the entrance doors. A few rays to its walls and ceiling give the size of the room; sound.js
-// takes from `room()` how much the walls dull what is outside. The walker's own steps make no sound. Loaded by sound.js
-// with the first start.
+// takes from `room()` how much the walls dull what is outside. The walker's own steps make no sound; Screech calls when he
+// jumps. Loaded by sound.js with the first start.
 import { muffled, roomSize } from './sound-math.js';
 import { LEVELS, clipGain, fromAfar } from './sound-levels.js';
 import { volumeAt } from './rooms-math.js';
 
 const LOOK_MS = 400, REACH = 25;
+const LATE_MS = 200; // after this a call would come when the jump is over
 const OPEN = { indoors: false, roof: false, muffled: 0, area: 0, walls: 0, door: 0 };
 
 export function createSoundWalk(app, bus) {
@@ -42,6 +43,21 @@ export function createSoundWalk(app, bus) {
       const src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = k.buf; g.gain.value = clipGain(fromAfar(LEVELS.door, far) - (opening ? 7 : 0)); // it opens softly and falls shut
       src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { src.disconnect(); g.disconnect(); };
     }, e => console.warn('sound:', e));
+  });
+
+  // ---- Screech's try at a hawk's call: once for a jump, in third person, never over the last one ----
+  let calling = false;
+  const call = () => bus.clip('screech'), ready = () => { if (app.walker === 'screech' && app.state.mode === 'walk' && app.state.view === 'third') call().catch(e => console.warn('sound:', e)); };
+  app.on('walker', ready); app.on('mode', ready); ready();
+  app.on('jump', () => {
+    if (!bus.playing || calling || app.walker !== 'screech' || app.state.mode !== 'walk' || app.state.view !== 'third') return;
+    calling = true; const asked = performance.now();
+    call().then(({ buf, takes }) => {
+      if (!bus.playing || performance.now() - asked > LATE_MS) { calling = false; return; } // he is down again
+      const [start, seconds] = takes[Math.floor(Math.random() * takes.length)], src = ctx.createBufferSource(), g = ctx.createGain(); src.buffer = buf;
+      g.gain.value = clipGain(fromAfar(LEVELS.screech, app.camera.position.distanceTo(app.player.avatar.position)));
+      src.connect(g).connect(bus.inside); src.start(0, start, seconds); src.onended = () => { calling = false; src.disconnect(); g.disconnect(); };
+    }).catch(e => { calling = false; console.warn('sound:', e); });
   });
 
   return { room, get last() { return last; } };

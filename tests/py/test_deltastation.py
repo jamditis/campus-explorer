@@ -19,6 +19,7 @@ for _name in ("sheet_material", "sheet_uvs"):  # the facades' mesh maker takes t
 
 import geom  # noqa: E402
 import layout  # noqa: E402
+import plainhouse  # noqa: E402
 import solids  # noqa: E402
 from deltastation import feathers, materials, model  # noqa: E402
 
@@ -105,6 +106,20 @@ class Measured(unittest.TestCase):
             "Yard_south_sign_letters",
         ):
             self.assertIn(part + "_UNVERIFIED", labels)
+
+
+class Neighbours(unittest.TestCase):
+    def test_every_window_stands_in_its_wall(self):
+        # a window told by itself has its sill as a height in the model, not over the floor
+        near = json.loads((FOLDER / "neighbours.json").read_text())["buildings"]
+        for house in (h for h in near if h["style"] == "plain_house"):
+            blocks = plainhouse.blocks_of(house)
+            rows = plainhouse.rows(house, blocks, [])
+            self.assertTrue(rows, house["name"])
+            for wall, place, (low, high), _ in rows:
+                with self.subTest((house["name"], wall.face, place)):
+                    self.assertGreater(low, house["floor"])
+                    self.assertLess(high, wall.block.wall_top(wall.face, place))
 
 
 class Words(unittest.TestCase):

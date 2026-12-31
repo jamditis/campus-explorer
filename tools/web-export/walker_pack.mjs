@@ -27,7 +27,7 @@ for (const file of readdirSync(raw).filter(f => f.endsWith('.json')).sort()) {
   for (const [clip, c] of Object.entries(clips)) {
     const n = c.hips.length / 3, times = put('SCALAR', Float32Array.from({ length: n }, (_, i) => c.seconds * i / (n - 1))), anim = doc.createAnimation(clip);
     const track = (node, path, type, array) => { const s = doc.createAnimationSampler().setInput(times).setOutput(put(type, new Float32Array(array))); anim.addSampler(s).addChannel(doc.createAnimationChannel().setTargetNode(node).setTargetPath(path).setSampler(s)); };
-    track(nodes[0], 'translation', 'VEC3', c.hips); bones.forEach((b, i) => track(nodes[i], 'rotation', 'VEC4', c.turns[b.name]));
+    track(nodes[0], 'translation', 'VEC3', c.hips); bones.forEach((b, i) => { if (c.turns[b.name]) track(nodes[i], 'rotation', 'VEC4', c.turns[b.name]); if (c.moves?.[b.name]) track(nodes[i], 'translation', 'VEC3', c.moves[b.name]); });
   }
   await doc.transform(meshopt({ encoder: MeshoptEncoder, level: 'high', quantizePosition: 13, quantizeNormal: 8, quantizeColor: 8, quantizeWeight: 8 }));
   // the same points in fewer triangles: what the viewer draws into the shadow map (viewer/avatar.js)

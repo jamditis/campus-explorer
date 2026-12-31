@@ -9,7 +9,7 @@ Anything inferred rather than measured is marked UNVERIFIED in the notes and in 
 ## What's here
 
 ```
-index.html, app.js, look.js,    Static three.js viewer (no build step), served by GitHub Pages
+index.html, app.js, look.js,    Static three.js viewer (no build step), served by Cloudflare
 style.css, viewer/              (viewer/ holds the modules; see docs/VIEWER.md)
 trees.js                        Per-tree level of detail (near trees in full, middle versions with fewer twigs, far trees as simple crowns)
 models/main/                    The campus as meshopt-compressed GLB tiles (160 m squares), one snapshot label per tile
@@ -115,7 +115,7 @@ The models are built from free public data. The source data is credited here but
 | [USGS 3DEP](https://www.usgs.gov/3d-elevation-program) LiDAR of New York City (2017), via the [public Entwine bucket](https://registry.opendata.aws/usgs-lidar/), and the 3DEP ground model | Setbacks of New York's towers, and the ground under them | Public domain (USGS) |
 | Wikipedia's [lists of tallest buildings](https://en.wikipedia.org/wiki/List_of_tallest_buildings_in_New_York_City) (New York City, Jersey City, Newark, New Jersey), read 2026-12-22 | Heights of 196 known towers, to check and correct the maps by (`tools/skyline/known.json`) | Facts only; the lists are [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) |
 | [ambientCG](https://ambientcg.com/) | PBR textures | CC0 |
-| [Quaternius](https://quaternius.com/): Universal Animation Library, Hoodie Character, Animated Woman, Adventurer | The clips of the walking characters, the bodies of two of them and their backpack (`models/walkers/`); files and pages in [tools/walker/CREDITS.md](tools/walker/CREDITS.md) | CC0 |
+| [Quaternius](https://quaternius.com/): Universal Animation Library, Hoodie Character, Animated Woman, Adventurer | The clips of three walking characters, the bodies of two of them and their backpack (`models/walkers/`); files and pages in [tools/walker/CREDITS.md](tools/walker/CREDITS.md) | CC0 |
 | [Yale Bright Star Catalogue](http://tdc-www.harvard.edu/catalogs/bsc5.html), 5th revised edition (Hoffleit and Warren 1991; CDS V/50) | The 892 stars brighter than magnitude 4.5 in the night sky (`viewer/stars.json`, `tools/sky/build_stars.py`) | Public domain |
 | Blender add-ons listed in [notes/ADDONS.md](notes/ADDONS.md) | Modelling helpers | GPL (not redistributed) |
 

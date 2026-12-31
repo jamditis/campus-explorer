@@ -122,7 +122,7 @@ trees.js            Which tree stands where, and what draws of it: grown meshes 
 viewer/plants.js    Bed plants (`SW_clump_*`): whole, or one of two lighter versions, or none, by distance and view
 viewer/input.js     Keyboard, pointer lock, touch sticks and gamepad -> one intent object
 viewer/player.js    Fly and walk movement, collision, first and third person camera
-viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure)
+viewer/avatar.js    The walking character in third person (models/walkers), loaded with the first walk; avatar-math.js: how its clips mix (pure); screech.js: what only Screech does
 viewer/follow.js    Follow me: the phone's GPS position and compass drive walk mode
 viewer/sensorlog.js With ?sensors=1, Follow me's raw compass and GPS values, saved as a file on the device (#271)
 viewer/route.js     Walking directions: pick a place or room, route along viewer/paths.json from the walker, on indoors to a room
@@ -180,7 +180,7 @@ app = {
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
-  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee'), kept on the device; wear(): bring it in. Event `walker`
+  walker, wear(id),  // the character of third person ('hawk', 'hoodie', 'tee', 'screech'), kept on the device; wear(): bring it in. Event `walker`
   follow,            // viewer/follow.js: { start(), stop(), active }
   route,             // viewer/route.js: { go(place, { stepFree }), clear(), current, graph }
   places,            // array from viewer/places.json, limited to places a tile covers (set before the `places` event)
@@ -246,6 +246,7 @@ app = {
 | `level` | `{ square, level }` | A file of a square's detail levels was added, or its download failed. |
 | `scene:complete` | none | What is asked for is in: the tiles near the visitor, or every one (`world.whole`). Sent again after `world.loadAll`. |
 | `mode` | `{ mode, view }` | Navigation mode or walking view changed. |
+| `jump` | `{}` | The walker leaves the ground by a jump, once for each. |
 | `sun` | `{ azimuth, elevation, date, preset, live, step }` | The sun moved: once a minute while the campus follows the clock. `step`: one of many small steps of a time lapse (the film), so what costs a while can wait. |
 | `weather` | `{ name, by }` | A weather was set (`app.weather.set`); the change itself takes some seconds. `by`: `live`, `link`, `film`, or null for the visitor. |
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
@@ -416,7 +417,7 @@ An image that two or more published files carry (the leaf textures are in almost
 - Images: the shared textures of `look.js` and `trees.js` load through `viewer/bitmap.js`, which decodes them to an ImageBitmap on another thread. An `<img>` is decoded on the main thread at its first draw, and the first frame draws two dozen at once. The land cover and canopy maps share the connection with the tiles; every other image goes behind them.
 - Memory: GLTFLoader makes a new texture per tile. `world.js` swaps it for the texture an earlier tile already has for the same file, sampler, colour space and UV transform (`viewer/texshare.js`), so the GPU holds one copy. `free()` does not dispose a shared texture; the share disposes it with the last tile that uses it (the lite profile evicts tiles one by one). Nor does it dispose a shared material (`freeMaterials`): three.js would drop its shader, and the next frame would compile it again in view. `look.js` sets only `anisotropy` on a texture, the same for every tile. In a run that starts lite every tile texture is resized before its first upload to at most 1024 px on its longest side (`viewer/fit.js`), also after Load full campus; without `createImageBitmap`, or when a resize fails, the original stays. The scripted area's facade sheets run to 2950 px.
 - Materials: a tile brings its own copy of each material, and `look.js` dresses it (`decorate`). After that `world.js` puts the material of an earlier tile in the place of each equal one (`shareMaterials`, `viewer/texshare.js`), so three.js sets a material once for all the meshes that wear it. Equal means the same text of `materialKey`: every property, the pictures, `userData` and the key of the shader program. So a shader hook may hold only numbers that follow from these; leaves (`userData.sway`: the foot of their own plant) and the glass of lamps (`userData.lampDay`: lit through the list of its tile) stay with their tile, and the scripted tiles share among themselves (`seeThrough` tells them apart). A mesh with instances, or with colours of four numbers, needs another program and does not wear the same material as one without. A common material has `userData.common` and goes with the last tile that wears it; a copy of one (a room's light, clear glass) keeps the mark and is never disposed. One material is common from the start: `CROWN`, the round crowns of the context model (`look.js`, `userData.shared`).
-- Pictures (`viewer/pictures.js`): a shared file is asked for and decoded once for as long as a tile in memory uses it; it goes with the last of them, and the next tile asks again, which the browser's cache answers (GitHub Pages sends `max-age=600`, then revalidates). Once three.js has sent a picture to the GPU (`texture.onUpdate`, for every texture made of it) the decoded ImageBitmap is closed and the texture shows one grey pixel: the decoded pictures of the whole campus are 1.9 GB in the page beside the same on the GPU. So nothing may read `texture.image` of a tile, or set `needsUpdate` on its texture, once the tile is in the scene: its pictures are sent before that ("To the graphics chip"). A lost WebGL context needs them again: at `webglcontextrestored` the files are read anew, four at a time, and surfaces are plain grey until their picture is back; the shadows are drawn once more when all are in, for leaves throw theirs by the picture. A picture stays when nobody could bring it back: one image placed two ways in a tile (`KHR_texture_transform`), and the `<img>` elements that GLTFLoader makes in Safari before 17 and Firefox before 98.
+- Pictures (`viewer/pictures.js`): a shared file is asked for and decoded once for as long as a tile in memory uses it; it goes with the last of them, and the next tile asks again, which the browser's cache answers (the name holds the hash, so it is kept for a year). Once three.js has sent a picture to the GPU (`texture.onUpdate`, for every texture made of it) the decoded ImageBitmap is closed and the texture shows one grey pixel: the decoded pictures of the whole campus are 1.9 GB in the page beside the same on the GPU. So nothing may read `texture.image` of a tile, or set `needsUpdate` on its texture, once the tile is in the scene: its pictures are sent before that ("To the graphics chip"). A lost WebGL context needs them again: at `webglcontextrestored` the files are read anew, four at a time, and surfaces are plain grey until their picture is back; the shadows are drawn once more when all are in, for leaves throw theirs by the picture. A picture stays when nobody could bring it back: one image placed two ways in a tile (`KHR_texture_transform`), and the `<img>` elements that GLTFLoader makes in Safari before 17 and Firefox before 98.
 - Tools that read published tiles (`supersede.mjs`, `compact.mjs`, `levels.mjs`, `tools/evidence/dump_tiles.mjs`) read the images through gltf-transform's NodeIO, which resolves the URI against the tile's folder. gltf-transform writes every image into a GLB, so `compact.mjs` writes through `keepShared` (tex.mjs), which points the unchanged shared images back at their files; the export's last step catches anything else.
 
 ### Shared geometry
@@ -532,7 +533,7 @@ and of the far houses:
   (UNVERIFIED), the asphalt tone (`STREET` in `farview-math.js`) and shine those of the scripted build's roads (`asphaltTone`,
   `viewer/tone.js`), so a modelled road that ends on this land goes on in the same tone. The model's own streets, campus and the scripted
   areas are left out of the map: run the tool again (its header gives the steps) when an area adds or drops a street,
-  or two streets show side by side.
+  or two streets show side by side; `--box` makes only the ground round that area anew.
 - **Far houses** take the canopy colour by the cover share where they stand, walls more than roofs, so they sink into
   the trees instead of standing on a lawn.
 - **Far 3DEP ground.** It has no land cover of its own (one grey, `BD_farfield_ortho_haze_bm`), so it takes it from
@@ -964,7 +965,8 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   a small tree is no small old one. Each age has one to three forms (`seeds`), so a row is not one tree again and again; 52 forms
   in all. `PLACES` names what stands where the tiles say something else: the old red cedars before Cole Hall's south door are
   white pines there, and the wide oak before Morehead Hall, 18.7 m high and a column in the tile, takes
-  the form of an old one, 1.35 times as wide (UNVERIFIED which of the two oaks there it is). `wideOf` gives the width of an instance, so that the crown in leaf is as wide as the tile's tree. A tree is
+  the form of an old one, 1.35 times as wide (UNVERIFIED which of the two oaks there it is). Five trees round the stone church on Valley
+  Road are named there too: the low wide one at the corner, one of many stems, two broad pines and a spruce. `wideOf` gives the width of an instance, so that the crown in leaf is as wide as the tile's tree. A tree is
   turned about its trunk only, never mirrored.
 - **How a tree grows** (`viewer/tree-grow-math.js` `HABIT`, `grow`, `mesh`). A trunk, limbs and three levels of branches, each into the
   emptiest part of the crown and no further than the crown's outline. The width, the outline and the trunk's foot are measured on the
@@ -1188,6 +1190,7 @@ following the camera; a still view is not redrawn.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
   lit the same way (`station_lit_…`, `route46/materials.py`), with the lit signs there; the lamps in its roof are lamps like the others.
+  The ceiling over the pumps (`station_lit_ceiling…`) shows pale by day too (`groundLit`): in the world the sunlit ground lights it from below.
 - **Floodlights** of the sports fields are lamps too (`field` in `viewer/lamp-math.js`), but off (`look.setFloods`): the film turns
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
   the lamps' light holds a lamp no more than 18 m over the ground, so a mast stands in it at 8.5 m (`MAST_LOW`) with the reach
@@ -1602,6 +1605,9 @@ gable of Cole Hall strikes the full hours, one stroke for each: three at 3, twel
 faint at the stadium, and through walls inside. A time that the visitor chose stands still, so nothing strikes then, and
 a recording that comes more than 5 s after the hour is not played. The stroke is another college's bell tower, and how far it carries is UNVERIFIED.
 
+**Screech's call** (`viewer/sound-walk.js`): on `jump`, in third person as Screech, one take of `screech`, never over the last one, and none
+when it comes more than 0.2 s late. It is the one sound that is made in code (`tools/sound/screech.py`), stored as a file like the others.
+
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
 0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
 door; a deck or a canopy counts by how closed its sides are. Entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
@@ -1631,7 +1637,7 @@ Search results, place labels and the guided tour fly to a place through `app.pla
 ## Walking character
 
 `viewer/player.js` moves the walker and both cameras; `viewer/avatar.js` is what third person shows. The first walk loads the module
-and the chosen character (`models/walkers/<id>.glb`, 135 to 165 KB), not the page's start.
+and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the page's start.
 
 - **Gait** (`gait` in `avatar-math.js`): the character's speed is the ground it really covered, so it stands while it pushes against
   a wall. The speed gives the mix of standing, walk, jog and sprint, and the mixed stride (from the file, measured by
@@ -1645,6 +1651,11 @@ and the chosen character (`models/walkers/<id>.glb`, 135 to 165 KB), not the pag
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
+- **Screech** (`viewer/screech.js`, loaded with him): a cyclops 1.1 m high, on a skeleton of his own without knees. His feet hang from the hips
+  and move by themselves, and on a stair he stands between them. The eye goes first to where he looks and blinks while he moves; the mouth
+  opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s he wobbles for 1.15 s; he stumbles through a landing.
+  After 15 to 20 s of standing he looks the wrong way and scratches his belly for 3.4 s, and nothing is drawn between; never with reduced motion
+  or a hidden page. All of it is his look: the walker's place, speed and control stay the same as for the others.
 - **Rest:** when the walker, the turn, the landing and the feet have settled, `step` returns without a ray, a draw or a new shadow map.
   The character does not breathe while it stands, for nothing is drawn while nothing moves.
 - **Phone:** the stick walks up to its ring and runs past it (`stickLeash`); beyond that the ring follows the thumb.
