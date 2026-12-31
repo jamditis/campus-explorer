@@ -257,7 +257,7 @@ def stack(q, name, on, low, levels, top, detail):
     w, s = spot
     c, wall = w.at(s, 0, -q.get("back", 3.0))[:2], material(*q.get("wall", ("brick", "#7f4a3c")))
     half, z = (q.get("wide", 0.9) / 2, q.get("deep", 0.6) / 2), top + q.get("high", 1.5)
-    w.m.box(c, w.u, half, top - 0.6, z, wall)
+    w.m.box(c, w.u, half, top - 1.6, z, wall)  # the roof lies under the parapet
     if detail < 2 or half[0] > 1:  # a stair box has no courses and no pots
         return
     w.m.box(c, w.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, wall, bottom=True)
@@ -280,6 +280,4 @@ def flue(q, name, on, low, levels, top, detail):
     foot, head = low + q.get("from", 0.6), low + q["to"] if "to" in q else top + 1.4
     w.m.box(c, w.u, (half, half), foot, head, mat, bottom=True)
     w.m.box(c, w.u, (half + 0.06, half + 0.06), head, head + 0.1, mat, bottom=True)
-    w.slab(
-        s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim"
-    )  # its elbow
+    w.slab(s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim")  # its elbow

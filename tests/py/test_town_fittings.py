@@ -91,7 +91,8 @@ class Houses(unittest.TestCase):
             m, "brick", base.looks.material("brick", "#0b0c0d")[2]
         )  # the kit shifts it a little
         self.assertTrue(pts)
-        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 2.1, 2)
+        # its foot reaches the roof behind a parapet of 1.5 m
+        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 3.1, 2)
 
     def test_a_door_with_a_surround(self):
         row = {"front": {"1": [[0.5, "door", {"surround": "#0a0b0c", "head": "pediment"}]]}}
@@ -195,6 +196,11 @@ class Yards(unittest.TestCase):
         tops = [max(z for *_, z in near(shop(word(t))[0], "metal", "#112233"))
                 for t in ("ONE", ["ONE", "TWO"])]  # fmt: skip
         self.assertGreater(tops[1], tops[0])
+
+    def test_a_hedge_in_its_own_colour_is_a_hedge_to_the_viewer(self):
+        m, _ = house(CLEAR | {"fences": [{"kind": "hedge", "out": 3.0, "color": "#2c3a24"}]})
+        names = {key[0][1] for key in m.parts if "2c3a24" in str(key)}
+        self.assertEqual(names, {"SW_foliage_hedge_2c3a24"})  # viewer/cat.js shrubPart
 
     def test_a_hedge_is_that_of_the_street_kit_with_its_gap(self):
         m, rows = base.mesh.Mesh(), []
