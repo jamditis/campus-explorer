@@ -92,6 +92,10 @@ for C in $CHUNKS; do
   DECIMATE=$DEC CHUNK=$C OUT=$B/raw/$C.glb WD_MIN=1500 bash $R/montclair-state/scripts/ws33/wd.sh $BL -b --factory-startup --python-exit-code 1 --python $W/export_web.py 2>&1 | grep --line-buffered -E "WEB (appended|from libraries|missing library|trimmed|main ground|WARNING|materials|decal|baked|bake failed|unflattened|WROTE|MEM|stand-in)|rror|Trace|WATCH"
   [ "${PIPESTATUS[0]}" -eq 0 ] && [ -s $B/raw/$C.glb ] || fail "export $C (no new GLB; not publishing)"
 done
+for C in $CHUNKS; do  # a reused raw tile too
+  [ -n "${ONLY:-}" ] && [[ " $ONLY " != *" $C "* ]] && continue
+  python3 $W/plan_pins.py --check $B/raw/$C.glb || fail "pinned object in $C"
+done
 EXPORTED=""  # the tiles this run writes, labelled at the end
 cd $R/web/tools
 # geometry the published tiles share (geo/, share_geo.mjs) goes back into them first: gltf-transform writes a GLB
