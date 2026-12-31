@@ -41,7 +41,7 @@ export function dropUnused(doc) {
 }
 
 /** A point turned by a unit quaternion. */
-function turned([a, b, c, d], [x, y, z]) {
+export function turned([a, b, c, d], [x, y, z]) {
   const tx = 2 * (b * z - c * y), ty = 2 * (c * x - a * z), tz = 2 * (a * y - b * x);
   return [x + d * tx + b * tz - c * ty, y + d * ty + c * tx - a * tz, z + d * tz + a * ty - b * tx];
 }
@@ -57,7 +57,7 @@ function halfway(list) {
 /** Where a copied mesh stands, in its own space: the foot of its trunk. Packing puts a tree mesh's origin at a corner
  *  of its box, up to 9 m from the trunk. The trunk is where half of the bark's area lies to each side; the lowest bark
  *  would not do, because a pin oak's lowest twigs hang 2.5 m under its foot. A mesh without bark stands at its origin. */
-function standOf(mesh) {
+export function standOf(mesh) {
   const faces = [];
   let low = Infinity, high = -Infinity;
   for (const p of mesh.listPrimitives()) {

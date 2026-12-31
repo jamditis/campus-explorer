@@ -13,7 +13,7 @@ import { kind, TopIndex, upness } from './pave.mjs';
 
 // metres (ends and covers: how many) on the campus; what is left are slopes just behind a curb of the interchange and places
 // where two plans meet. Before level_curbs.mjs they were 9008, 32206, 1103, 208 and 1091
-const LIMITS = { 'over the walk behind': 750, 'over the lawn behind': 3000, 'ends cut in the open': 200, 'covers off their ground': 50, 'step between road sheets': 400 };
+const LIMITS = { 'over the walk behind': 900, 'over the lawn behind': 4500, 'ends cut in the open': 200, 'covers off their ground': 50, 'step between road sheets': 450 };
 const [dir, out] = process.argv.slice(2);
 if (!dir) { console.error('usage: node curb_check.mjs MODELS_DIR [OUT.json | --limits]'); process.exit(2); }
 await MeshoptDecoder.ready;

@@ -4,7 +4,7 @@
 // With --roads, before road_gaps.mjs and pave_ground.mjs, which then see one road:
 //  1. what is left of the older ground's roads, gutters, curbs and terrain inside a scripted road goes: its edges stood out of
 //     the asphalt as lines and strips;
-//  2. where one road sheet's rim stands over the next, it runs down to it over 2 m. Else no road moves.
+//  2. where one road sheet's rim stands over the next, that one comes up to it over 2 m. Else no road moves.
 // Without it, after pave_ground.mjs and ground_edges.mjs, which would take ground that stands over the road beside it down again:
 //  3. a curb comes down to the road over RAMP metres at an end where nothing goes on;
 //  4. walk, brick border and lawn behind a curb come up to its top and ease out over EASE metres (curbs.lift), held where a road
@@ -20,7 +20,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, RAMP, rim, WIDTH } from './curbs.mjs';
-import { dropUnused, rewrite, toModel } from './glbcut.mjs';
+import { dropUnused, rewrite, standOf, toModel, turned } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -140,7 +140,7 @@ for (const T of curbs) for (const part of parts(T)) for (const e of rim(part)) {
   const g = near(m[0] + e.n[0] * 0.12, m[1] + e.n[1] * 0.12, m[2]);
   if (g && m[2] - g[0] > 0.04) ends.add(m[0], m[1], m[2]);
 }
-const feet = new Near(2), sides = [];
+const feet = new Near(2), sides = [], fronts = [];
 for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   // the road, or what lies before the curb; a strip of the curb's own area can lie between it and another area's road
   const [first, ...more] = [0.1, 0.25, 0.4, 0.6].map(d => near(p[0] + e.n[0] * d, p[1] + e.n[1] * d, p[2]));
@@ -148,6 +148,9 @@ for (const e of lines) for (const [p, len] of along(e.a, e.b, 0.75)) {
   // the curb of a road, or the kerb of a bed or lawn beside a walk
   if (!front || !(front[1] === 'road' || front[1] === 'paving' && back?.[1] === 'soft') || p[2] - front[0] > 0.3 || p[2] - front[0] < 0.03) continue;
   feet.add(p[0], p[1], { z: p[2], road: front[0], n: e.n });
+  // the piece of the edge that this sample stands for
+  const at = d => p.map((v, k) => v + (e.b[k] - e.a[k]) / e.l * d);
+  fronts.push({ a: at(-len / 2), b: at(len / 2), n: e.n, high: p[2] - front[0], strip: front[1] === 'road' && first[1] !== 'road' });
   if (back && back[1] !== 'road') sides.push([p, len, e.n, front[0], back[0]]);
 }
 // a curb with one road on both sides of most of it is another plan's: this area's road runs on there
@@ -162,14 +165,19 @@ for (const T of ROADS ? [] : curbs) for (const part of parts(T)) {
   }
   if (both > 0.8 * all) for (const t of part) stray.add(t.flat().map(v => v.toFixed(3)).join());
 }
-// a road sheet's rim that stands a little over the next sheet comes down to it: else a dark line crosses the road
-const joins = new Near(2), none = new Near(2);
+// where a road sheet's rim stands a little over the next sheet, that one comes up to it (paving is only raised, AGENTS.md rule 6):
+// else a dark line crosses the road
+const joins = new Near(2), none = new Near(2), sheets = new TopIndex();
+if (ROADS) for (const [sheet, T] of roads) for (const t of T) sheets.add(...t, sheet);
 function joinTo(sheet, p, n) {
   // the next sheet, also across a slit of lawn (which road_gaps.mjs then fills), but not across a curb
   const at = d => near(p[0] + n[0] * d, p[1] + n[1] * d, p[2], 0.05, 0.2), first = at(0.06), slit = !first || first[1] === 'soft';
   const out = !slit ? first : [0.15, 0.25, 0.4, 0.6].map(at).find(g => g?.[1] === 'road'), own = near(p[0] - n[0] * 0.06, p[1] - n[1] * 0.06, p[2], 0.2, 0.05);
   if (slit && [0.06, 0.15, 0.25, 0.4].some(d => tops.top(p[0] + n[0] * d, p[1] + n[1] * d) !== null)) return;
-  if (out?.[1] === 'road' && own?.[1] === 'road' && own[0] < p[2] + 0.02 && p[2] - out[0] > 0.01) joins.add(p[0], p[1], { n, z: p[2], up: out[0] + 0.002 - p[2], sheet });
+  if (out?.[1] === 'road' && own?.[1] === 'road' && own[0] < p[2] + 0.02 && p[2] - out[0] > 0.01) {
+    const lower = sheets.all(p[0] + n[0] * 0.06, p[1] + n[1] * 0.06).concat(sheets.all(p[0] + n[0] * 0.6, p[1] + n[1] * 0.6)).find(([h, k]) => k !== sheet && Math.abs(h - out[0]) < 0.1);
+    if (lower) joins.add(p[0], p[1], { n: n.map(v => -v), z: out[0], up: p[2] - 0.002 - out[0], sheet: lower[1] });
+  }
 }
 // a road's edge without a curb: the ground there meets the road as it is
 for (const [sheet, T] of roads) for (const e of rim(T)) for (const [p] of along(e.a, e.b, 0.5)) {
@@ -191,35 +199,57 @@ for (const [sheet, T] of roads) for (const e of rim(T)) for (const [p] of along(
 const kept = (x, y, z) => keeps(Math.min(ends.least(x, y, RAMP, h => Math.abs(h - z) < 0.3), open.least(x, y, RAMP, h => h > z - 0.22 && h < z - 0.08)));
 // how far the ground behind each curb comes up
 const behind = new Near(2);
+// the curb's top as it ends up, close together along it
+const caps = new Near(0.5);
+for (const { a, b, n, strip, high } of ROADS ? [] : fronts) for (const [p] of along(a, b, 0.25)) caps.add(p[0], p[1], { n, strip, top: p[2] - high * (1 - kept(...p)), z: p[2] });
 let up = 0, metres = 0;
 for (const [p, len, n, front, back] of sides) {
   const rise = Math.max(0, front + (p[2] - front) * kept(...p) - LIP - back);
-  behind.add(p[0], p[1], { n, z: back, up: Math.min(0.3, rise) });
+  const edge = near(p[0] - n[0] * 0.02, p[1] - n[1] * 0.02, back, 0.1, 0.1);
+  behind.add(p[0], p[1], { n, z: back, up: Math.min(0.3, rise), edge: edge?.[0] ?? back });
   metres += len; up += rise * len;
 }
-if (ROADS) console.log(`level curbs: ${Math.round(joins.n / 2)} m of road edge over the next sheet come down to it`);
+if (ROADS) console.log(`level curbs: ${Math.round(joins.n / 2)} m of road edge over the next sheet, which comes up to it`);
 else console.log(`level curbs: ${Math.round(metres)} m of curb, ${ends.n} open ends; the ground behind comes up ${(up / metres).toFixed(3)} m on average`);
 
 // move the vertices. Ground that pave_ground.mjs took under a road's edge stays under it
 const sunk = (x, y, z) => ground.all(x, y).some(([h, k]) => k === 'road' && h > z + 0.015 && h < z + 0.3);
 // ground that ends on the curb's road edge ends 3 cm inside the curb once it is up: its own upright edge lay in the plane of the
-// curb's face and showed through it
-const INSIDE = 0.03;
+// curb's face and showed through it. A lawn that climbs toward the road ends 14 cm inside, near the curb's back, where it is as
+// high as the curb
+const INSIDE = 0.03, CLIMBS = 0.14;
 function inset(x, y, z) {
   let best = 0.5, c = null, a, b;
   for (const [d, i, j, v] of behind.within(x, y, 0.5)) if (d < best && v.z - z < 1 && z - v.z < 0.3) [best, c, a, b] = [d, v, i, j];
   const out = c ? (x - a) * c.n[0] + (y - b) * c.n[1] : -1;
   // the foot of that edge, which hangs up to a metre down, moves with it
-  return out > -INSIDE && out < OVER + 0.01 && rise(x, y, c.z) > 0.02 ? [-c.n[0] * (out + INSIDE), -c.n[1] * (out + INSIDE)] : null;
+  const to = c && c.edge > c.z + 0.01 ? CLIMBS : INSIDE;
+  return out > -to && out < OVER + 0.01 && rise(x, y, c.edge) > 0.02 ? [-c.n[0] * (out + to), -c.n[1] * (out + to)] : null;
+}
+// where (x, y) lies at the nearest curb: { out: metres toward the road from its road edge, top, strip }
+function beside(x, y, z, r = 0.6) {
+  let best = r, at = null;
+  for (const [d, a, b, c] of caps.within(x, y, r)) if (d < best && Math.abs(z - c.z) < 0.5) {
+    best = d; at = { out: (x - a) * c.n[0] + (y - b) * c.n[1], top: c.top, strip: c.strip };
+  }
+  return at;
 }
 const known = new Map(); // the corners of many triangles are one point
 const rise = (x, y, z) => {
   const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.floor(z * 4) % 1000;
   let d = known.get(k);
-  if (d === undefined) { if (known.size > 5e6) known.clear(); known.set(k, d = lift(behind, held, x, y, z)); }
+  if (d === undefined) { if (known.size > 5e6) known.clear(); known.set(k, d = settle(x, y, z, lift(behind, held, x, y, z))); }
   return d && sunk(x, y, z) ? 0 : d;
 };
-const n = { split: 0, ground: 0, curb: 0, cover: 0, flat: 0, thing: 0, plant: 0, stray: 0 };
+// ground at a curb ends under its top, also where it climbs toward the road; the strip of an older plan's walk or lawn that
+// reaches out before the curb stays with the road
+function settle(x, y, z, d) {
+  const c = d > 0 ? beside(x, y, z) : null;
+  if (!c || c.out < -0.3) return d;
+  if (c.out > OVER) return c.strip ? 0 : d;
+  return Math.max(0, Math.min(d, c.top - 0.002 - z));
+}
+const n = { split: 0, strip: 0, ground: 0, curb: 0, cover: 0, flat: 0, thing: 0, plant: 0, stray: 0 };
 // how far a plant, or a point of a fence, goes up: as the ground under it, up to `down` metres lower
 const seen = new Map();
 function follow(x, y, z, over, down) {
@@ -249,10 +279,13 @@ function copies(doc) {
     const x = node.getMesh() && node.getExtension('EXT_mesh_gpu_instancing'), t = x && x.getAttribute('TRANSLATION');
     if (!t) continue;
     const w = node.getWorldMatrix(), up = unitUp(w), tree = node.getMesh().listPrimitives().some(p => /^(Leaf|Bark)_/.test(p.getMaterial()?.getName() ?? '')), own = Float32Array.from({ length: 3 * t.getCount() });
+    // a tree's place in the file is a corner of its box: it is its trunk's foot that stands on the ground
+    const foot = standOf(node.getMesh()), turn = x.getAttribute('ROTATION'), size = x.getAttribute('SCALE'), r = [0, 0, 0, 1], s = [1, 1, 1];
     let moved = false;
     for (let i = 0, p = [0, 0, 0]; i < t.getCount(); i++) {
       t.getElement(i, p);
-      const d = follow(...toModel(w, p), 1, tree ? 30 : 1);
+      turn?.getElement(i, r); size?.getElement(i, s);
+      const at = turned(r, foot.map((v, k) => v * s[k])), d = follow(...toModel(w, p.map((v, k) => v + at[k])), 1, tree ? 4 : 1);
       if (d > 0.002) { moved = true; n.plant++; }
       for (let k = 0; k < 3; k++) own[3 * i + k] = p[k] + up[k] * d;
     }
@@ -284,11 +317,12 @@ const after = (x, y, z, over, road) => {
 };
 // ground is split where the field bends over an edge: else a long edge of one sheet leaves the corners of the next, and a
 // dark crack opens between the two
-const BEND = 0.015, bends = (...t) => nearCurb(t) && t.some((a, i) => {
+const BEND = 0.015, bender = up => (...t) => nearCurb(t) && t.some((a, i) => {
   const b = t[(i + 1) % 3], m = a.map((v, k) => (v + b[k]) / 2);
-  return Math.hypot(b[0] - a[0], b[1] - a[1]) > LMIN && Math.abs(rise(...m) - (rise(...a) + rise(...b)) / 2) > BEND;
+  return Math.hypot(b[0] - a[0], b[1] - a[1]) > LMIN && Math.abs(up(...m) - (up(...a) + up(...b)) / 2) > BEND;
 });
-function finer(doc, q, w) {
+const bends = bender(rise), meet = sheet => (x, y, z) => lift(joins, none, x, y, z, { ...JOIN, sheet });
+function finer(doc, q, w, bends) {
   const P = pointsOf(w, q.prim), size = P.length, ix = Array.from(q.prim.getIndices().getArray());
   const { tris, added } = refine({ X: P.map(p => p[0]), Y: P.map(p => p[1]), Z: P.map(p => p[2]) }, ix, bends);
   if (!added.length) return q.prim;
@@ -296,6 +330,35 @@ function finer(doc, q, w) {
   rewrite(prim, size, added, tris);
   n.split += added.length;
   return prim;
+}
+// such a strip is cut from the ground behind along the middle of the curb, which hides the step. Returns the corners that stay
+function strips(doc, q, w) {
+  const P = pointsOf(w, q.prim), ix = Array.from(q.prim.getIndices().getArray()), size = P.length, MID = -WIDTH / 2, low = new Set();
+  const out = P.map(p => { const c = beside(...p, 0.9); return c?.strip ? c.out : null; });
+  if (!out.some(o => o > OVER)) return low;
+  const added = [], twin = new Map(), tris = [];
+  const make = (key, weights) => { let i = twin.get(key); if (i === undefined) { i = size + added.length; added.push(weights); twin.set(key, i); if (key[0] === 'f') low.add(i); } return i; };
+  for (let t = 0; t < ix.length; t += 3) {
+    const T = [ix[t], ix[t + 1], ix[t + 2]], o = T.map(i => out[i]);
+    if (o.includes(null) || Math.max(...o) <= 0.01) { tris.push(...T); continue; }
+    for (const side of ['f', 'b']) {
+      const inside = v => side === 'f' ? v >= MID : v < MID, ring = [];
+      T.forEach((i, k) => {
+        const j = T[(k + 1) % 3], [a, b] = [o[k], o[(k + 1) % 3]];
+        if (inside(a)) ring.push(side === 'f' ? make(`f${i}`, [[i, 1]]) : i);
+        if (inside(a) !== inside(b)) { const [g, h, c, d] = i < j ? [i, j, a, b] : [j, i, b, a], u = (MID - c) / (d - c); ring.push(make(`${side}${g} ${h}`, [[g, 1 - u], [h, u]])); }
+      });
+      for (let k = 2; k < ring.length; k++) tris.push(ring[0], ring[k - 1], ring[k]);
+    }
+  }
+  if (!added.length) return low;
+  q.prim = ownPrim(doc, q.node, q.prim);
+  // rewrite() packs the corners anew: the ones that stay are found again by their place in the triangles
+  const stay = tris.map(i => low.has(i));
+  rewrite(q.prim, size, added, tris);
+  n.strip += added.length;
+  const now = q.prim.getIndices().getArray();
+  return new Set(Array.from(now).filter((_, k) => stay[k]));
 }
 // a copy of a position accessor that holds any height: whole numbers end at the mesh's own box
 const loose = a => { const n = a.getCount(), out = new Float32Array(3 * n), p = [0, 0, 0]; for (let i = 0; i < n; i++) out.set(a.getElement(i, p), 3 * i); return a.clone().setNormalized(false).setArray(out); };
@@ -305,7 +368,8 @@ for (const f of files) {
   for (const [index, q] of [...prims(doc)].entries()) {
     if (ROADS !== q.road) continue;
     const w = q.node.getWorldMatrix();
-    if (!ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w);
+    if (!ROADS && (q.what === 'paving' || q.what === 'soft')) { q.prim = finer(doc, q, w, bends); q.low = strips(doc, q, w); }
+    if (ROADS) q.prim = finer(doc, q, w, bender(meet(area(q.name))));
     if (q.what === 'curb' && stray.size) {
       const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), keep = [];
       for (let t = 0; t < ix.length; t += 3) if (!stray.has([P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]].flat().map(v => v.toFixed(3)).join())) keep.push(ix[t], ix[t + 1], ix[t + 2]);
@@ -317,7 +381,7 @@ for (const f of files) {
       }
     }
     const P = pointsOf(w, q.prim), ix = q.prim.getIndices().getArray(), dz = new Float64Array(P.length);
-    if (q.road) P.forEach((p, i) => { dz[i] = lift(joins, none, ...p, { ...JOIN, sheet: area(q.name) }); });
+    if (q.road) { const up = meet(area(q.name)); P.forEach((p, i) => { dz[i] = up(...p); }); }
     else if (q.what === 'curb') P.forEach((p, i) => {
       const keep = kept(...p);
       if (keep > 0.999) return;
@@ -325,7 +389,7 @@ for (const f of files) {
       for (const [e, , , v] of feet.within(p[0], p[1], 0.6)) if (e < best && Math.abs(v.z - p[2]) < 0.1) [best, c] = [e, v];
       if (c && p[2] > c.road + 0.02) dz[i] = (c.road + 0.004 - p[2]) * (1 - keep);
     });
-    else if (q.what === 'paving' || q.what === 'soft') { q.aside = new Map(); P.forEach((p, i) => { dz[i] = rise(...p); const s = inset(...p); if (s) q.aside.set(i, s); }); }
+    else if (q.what === 'paving' || q.what === 'soft') { q.aside = new Map(); P.forEach((p, i) => { if (q.low?.has(i)) return; dz[i] = rise(...p); const s = inset(...p); if (s) q.aside.set(i, s); }); }
     else if (q.what === 'plant') { const tree = /^(Leaf|Bark)_/.test(q.mat); P.forEach((p, i) => { dz[i] = follow(...p, 1, tree ? 30 : 4); }); }
     else {
       // things, covers, and flat things on the ground
@@ -376,4 +440,4 @@ for (const f of files) {
   }
   await save(f, doc);
 }
-if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground (${n.split} of them new) and ${n.curb} of curbs moved, ${n.cover} covers laid on their ground, ${n.flat} flat things, ${n.thing} small things and ${n.plant} copies of plants and trees moved with it, ${n.stray} triangles of stray curb out`);
+if (!ROADS) console.log(`level curbs: ${n.ground} vertices of ground (${n.split} of them new, ${n.strip} at strips before a curb) and ${n.curb} of curbs moved, ${n.cover} covers laid on their ground, ${n.flat} flat things, ${n.thing} small things and ${n.plant} copies of plants and trees moved with it, ${n.stray} triangles of stray curb out`);

@@ -68,7 +68,7 @@ export function plane(pts) {
 export const LIP = 0.008; // metres: the ground ends this far under the curb's top, so the two do not flicker
 export const OVER = 0.05; // metres: paving that reaches this far past a curb's road edge still belongs behind it
 export const LEVEL = 1.5, EASE = 9; // metres from the curb: the ground is up in full to LEVEL and as it was from EASE on (13 cm over 7.5 m: a walk away from the road gets less than 2 % steeper)
-export const JOIN = { level: 0, ease: 2 }; // a road sheet's rim over the next sheet runs down to it over 2 m
+export const JOIN = { level: 0, ease: 2 }; // where a road sheet's rim lies over the next sheet, that one comes up to it over 2 m
 export const RAMP = 2.5; // metres (13 cm at 1 in 12 at the steepest, as a ramp may be: UNVERIFIED for each place) over which curb and ground come down to an open end, an open road edge or a door
 const smooth = t => { const u = Math.min(1, Math.max(0, t)); return u * u * (3 - 2 * u); };
 
@@ -112,8 +112,7 @@ export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet }
     if (d < first) first = d;
   }
   if (!weight) return 0;
-  const free = held.least(x, y, RAMP, h => Math.abs(h - z) < 0.5) / RAMP;
-  return sum / weight * (1 - smooth((first - level) / (ease - level))) * smooth(free);
+  return sum / weight * (1 - smooth((first - level) / (ease - level))) * smooth(held.least(x, y, RAMP, h => Math.abs(h - z) < 0.5) / RAMP);
 }
 
 /** The heights that lay a flat plate on the ground: points [x, y, z] of a plate (its top level, its sides down from it) and
