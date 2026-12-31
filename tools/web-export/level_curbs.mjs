@@ -33,7 +33,7 @@ const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies(
 const files = readdirSync(dir).filter(f => /^(\w+_)?(t_-?\d+_-?\d+|context)\.glb$/.test(f) && !f.startsWith('sw_in_')).sort();
 const SCRIPTED_ROAD = /^SW_ground_\w+_asphalt/, OLD_EDGE = /curb|kerb|gutter/i, STAIR = /step|stair|tread|ramp/i, DOOR = /(^|_)doors?(_|$)|^DOOR_/i;
 const ON_TOP = /wall|deck|roof|terrace|stair|step|bridge|landing|porch/i; // a fence on something that stays
-const BUILT = /^SW_barriers_|^SW_bridge_|_bridge_/i; // concrete barriers, walls and bridges (roadworks.py): built things stay
+const BUILT = /^SW_(?!ground_)/; // paving by its material, but a deck, foundation, facade, platform or wall of the scripted builds: a thing, no ground
 const small = t => [0, 1].every(k => Math.max(t[0][k], t[1][k], t[2][k]) - Math.min(t[0][k], t[1][k], t[2][k]) < 60); // not the far land's faces
 
 function* prims(doc) {
@@ -44,7 +44,7 @@ function* prims(doc) {
       if (prim.getMode() !== 4 || !prim.getIndices()) continue;
       const mat = prim.getMaterial()?.getName() ?? '', cat = prim.getMaterial()?.getExtras()?.cat ?? '', name = mesh.getName();
       const what = PLANT.test(mat) ? 'plant' : CURB.test(mat) ? 'curb' : COVER.test(mat) ? 'cover' : kind(name, mat, cat) ?? 'other', road = what === 'paving' && cat === 'asphalt';
-      yield { node, mesh, prim, mat, cat, name, road, what: what === 'paving' && !road && BUILT.test(name) ? 'built' : what };
+      yield { node, mesh, prim, mat, cat, name, road, what: (what === 'paving' || what === 'soft') && !road && BUILT.test(name) ? 'other' : what };
     }
   }
 }
@@ -393,7 +393,7 @@ for (const f of files) {
   let changed = !ROADS && copies(doc);
   for (const [index, q] of [...prims(doc)].entries()) {
     // the walk, lawn, curb and paint beside a road that comes up go with it
-    if (!ROADS && q.road || q.what === 'built' || ROADS && (q.what === 'plant' || q.what === 'cover')) continue;
+    if (!ROADS && q.road || ROADS && (q.what === 'plant' || q.what === 'cover')) continue;
     const w = q.node.getWorldMatrix();
     if (!ROADS && (q.what === 'paving' || q.what === 'soft')) { q.prim = finer(doc, q, w, bends); q.low = strips(doc, q, w); }
     if (ROADS && (q.what === 'paving' || q.what === 'soft')) q.prim = finer(doc, q, w, bender(meet(q)));
