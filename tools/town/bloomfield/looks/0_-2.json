@@ -100,7 +100,8 @@
      "high": 0.8,
      "z": 4.0,
      "from": 0.25,
-     "to": 0.75
+     "to": 0.75,
+     "out": 0.03
     }
    }
   ],
@@ -138,7 +139,8 @@
    "seen in the street, October 2026",
    "seen in the street and from the air, views of 2020 to 2025"
   ],
-  "roof": "#c3c4c1"
+  "roof": "#c3c4c1",
+  "down": 0.2
  },
  "786603401": {
   "unverified": [
@@ -160,7 +162,7 @@
     "recess": 0.7,
     "head": 2.85,
     "sill": 0.3,
-    "pane": 2.4,
+    "pane": 4.6,
     "frame": "#2b2d2f",
     "base": [
      "stucco",
@@ -168,7 +170,8 @@
     ],
     "sign": {
      "color": "#f1f0ea",
-     "high": 0.85
+     "high": 0.85,
+     "ink": "#28325c"
     }
    }
   ],
@@ -225,7 +228,8 @@
      "#a83a33"
     ]
    }
-  ]
+  ],
+  "down": 0.42
  },
  "786603400": {
   "unverified": [
@@ -259,7 +263,8 @@
     "wall": [
      "brick",
      "#80664f"
-    ]
+    ],
+    "leaves": 2
    },
    {
     "side": "back",
@@ -284,6 +289,15 @@
    }
   ],
   "bands": [
+   {
+    "z": 3.05,
+    "color": "#4a443c",
+    "high": 0.07,
+    "out": 0.09,
+    "sides": [
+     "front"
+    ]
+   },
    {
     "z": 3.12,
     "color": "#e2d8be",
@@ -312,8 +326,8 @@
     ],
     "wide": 1.9,
     "out": 0.05,
-    "from": 4.15,
-    "to": 5.1,
+    "from": 4.45,
+    "to": 5.55,
     "wall": [
      "stucco",
      "#cfc6b2"
@@ -325,8 +339,8 @@
     ],
     "wide": 1.5,
     "out": 0.09,
-    "from": 4.3,
-    "to": 4.95,
+    "from": 4.62,
+    "to": 5.38,
     "wall": [
      "stucco",
      "#ddd5c2"
@@ -334,15 +348,42 @@
    },
    {
     "at": [
-     0.3825
+     0.1335,
+     0.6315
     ],
-    "wide": 14.3,
+    "wide": 5.2,
     "out": 0.07,
-    "from": 5.3,
-    "to": 5.46,
+    "from": 6.02,
+    "to": 6.16,
     "wall": [
      "stucco",
      "#b5ab98"
+    ]
+   },
+   {
+    "at": [
+     0.3825
+    ],
+    "wide": 5.0,
+    "out": 0.07,
+    "from": 6.27,
+    "to": 6.4,
+    "wall": [
+     "stucco",
+     "#b5ab98"
+    ]
+   },
+   {
+    "at": [
+     0.333,
+     0.432
+    ],
+    "wide": 0.34,
+    "out": 0.05,
+    "to": 3.0,
+    "wall": [
+     "stucco",
+     "#e8e5dc"
     ]
    },
    {
@@ -378,7 +419,30 @@
     "#c6c8c5"
    ]
   },
-  "roof": "#2f3032"
+  "roof": "#2f3032",
+  "down": 0.7,
+  "parapets": [
+   {
+    "line": [
+     [
+      0.2615,
+      0
+     ],
+     [
+      0.262,
+      0.25
+     ],
+     [
+      0.503,
+      0.25
+     ],
+     [
+      0.5035,
+      0
+     ]
+    ]
+   }
+  ]
  },
  "786603398": {
   "front": "w",
@@ -394,7 +458,7 @@
     "from": 0.19,
     "to": 0.82,
     "doors": [],
-    "head": 2.7,
+    "head": 2.9,
     "sill": 0.35,
     "pane": 1.1,
     "pier": 0.12,
@@ -415,7 +479,7 @@
      0.5
     ],
     "recess": 1.0,
-    "head": 2.7,
+    "head": 2.9,
     "sill": 0.35,
     "pier": 0.12,
     "frame": "#7d4530",
@@ -462,13 +526,14 @@
   ],
   "bands": [
    {
-    "z": 2.72,
+    "z": 2.92,
     "color": "#2d2723",
     "high": 0.1,
     "out": 0.16
    }
   ],
-  "roof": "#c4c3be"
+  "roof": "#c4c3be",
+  "down": 0.52
  },
  "786603397": {
   "unverified": [
@@ -510,14 +575,13 @@
    {
     "from": 0.33,
     "doors": [
-     0.43826,
-     0.56174
+     0.5
     ],
     "recess": 0.35,
     "transom": 0.45,
     "head": 2.8,
     "sill": 0.35,
-    "pane": 1.0,
+    "pane": 1.9,
     "pier": 0.35,
     "frame": "#a9adae",
     "base": [
@@ -535,7 +599,7 @@
      "z": 3.4,
      "from": 0.3,
      "to": 0.7,
-     "out": 0.08,
+     "out": 0.065,
      "text": "AT&T"
     }
    }
@@ -563,7 +627,7 @@
     "from": 3.0,
     "to": 4.55,
     "wall": [
-     "stucco",
+     "metal",
      "#e3dac2"
     ]
    },
@@ -574,10 +638,10 @@
     "wide": 9.2,
     "out": 0.06,
     "from": 2.82,
-    "to": 2.98,
+    "to": 2.99,
     "wall": [
      "metal",
-     "#3a3b3a"
+     "#8f9392"
     ]
    }
   ],
@@ -621,7 +685,8 @@
     "only": "front"
    }
   ],
-  "roof": "#3c3d3f"
+  "roof": "#3c3d3f",
+  "down": 0.2
  },
  "786603399": {
   "unverified": [
@@ -759,8 +824,7 @@
   "shops": [
    {
     "doors": [
-     0.42,
-     0.567
+     0.49
     ],
     "recess": 0.8,
     "pier": 0.3,
@@ -782,7 +846,8 @@
     "stairs": [
      0.93
     ],
-    "from": 0.14
+    "from": 0.14,
+    "leaves": 2
    }
   ],
   "porches": [
@@ -795,6 +860,7 @@
    "seen in the street and from the air, views of 2020 to 2025"
   ],
   "casing": "#ece9df",
-  "door": "#2a2523"
+  "door": "#2a2523",
+  "base_high": -0.2
  }
 }
