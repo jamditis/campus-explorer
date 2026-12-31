@@ -1577,7 +1577,8 @@
     "high": 2.1
    }
   ],
-  "edge": "hedge"
+  "edge": "hedge",
+  "gutters": false
  },
  "s-663_212": {
   "front": "nw",
