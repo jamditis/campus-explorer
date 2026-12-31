@@ -576,7 +576,38 @@
    "chimney colour from the street and air notes"
   ],
   "shutters": "#f0eee8",
-  "rail": "#26282a"
+  "rail": "#26282a",
+  "awnings": [
+   {
+    "side": "front",
+    "from": 0.44,
+    "to": 0.9,
+    "z": 2.95,
+    "out": 2.4,
+    "deep": 0.9,
+    "high": 0.55,
+    "color": "#ebe6d8"
+   },
+   {
+    "side": "front",
+    "from": 0.17,
+    "to": 0.35,
+    "z": 2.95,
+    "out": 2.4,
+    "deep": 0.7,
+    "high": 0.4,
+    "color": "#ebe6d8"
+   },
+   {
+    "side": "left",
+    "from": 0.68,
+    "to": 0.82,
+    "z": 2.75,
+    "deep": 0.7,
+    "high": 0.4,
+    "color": "#ebe6d8"
+   }
+  ]
  },
  "s398_513": {
   "parts": [
@@ -1435,7 +1466,29 @@
     ]
    },
    "left": 4,
-   "right": 4
+   "right": {
+    "1": [
+     [
+      0.2,
+      "sash"
+     ],
+     [
+      0.5,
+      "door",
+      {
+       "light": 0.4
+      }
+     ],
+     [
+      0.75,
+      "sash"
+     ],
+     [
+      0.92,
+      "sash"
+     ]
+    ]
+   }
   },
   "porches": [
    {
@@ -1445,6 +1498,14 @@
     "roof": "shed",
     "height": 2.95,
     "at": 0.5
+   },
+   {
+    "kind": "stoop",
+    "side": "right",
+    "at": 0.5,
+    "wide": 1.6,
+    "hood": true,
+    "roof": "gable"
    }
   ],
   "unverified": [
@@ -1472,7 +1533,15 @@
    "seen in the street, view of 2026",
    "seen from the air, October 2026"
   ],
-  "roof": "#a2a6a6"
+  "roof": "#a2a6a6",
+  "flues": [
+   {
+    "side": "right",
+    "at": 0.12,
+    "to": 6.2,
+    "color": "#e6e6e2"
+   }
+  ]
  },
  "s427_521": {
   "parts": [
@@ -1508,16 +1577,14 @@
       0.17,
       "sash",
       {
-       "w": 0.8,
-       "shutters": false
+       "w": 0.8
       }
      ],
      [
       0.42,
       "sash",
       {
-       "w": 0.8,
-       "shutters": false
+       "w": 0.8
       }
      ],
      [
@@ -1596,8 +1663,7 @@
    "seen in the street, October 2026",
    "seen from the air, October 2026"
   ],
-  "roof": "#98a199",
-  "shutters": "#efeeea"
+  "roof": "#98a199"
  },
  "s371_524": {
   "parts": [
@@ -1630,7 +1696,7 @@
    ]
   ],
   "wall": [
-   "boards",
+   "shingles",
    "#8c7765"
   ],
   "trim": "#6b352c",
@@ -2416,7 +2482,8 @@
       "#85837d"
      ],
      "roof": "#7c4f42"
-    }
+    },
+    "brackets": true
    }
   ],
   "unverified": [
@@ -2554,17 +2621,19 @@
    "front": {
     "1": [
      [
-      0.3,
+      0.27,
       "garage",
       {
-       "h": 1.5
+       "w": 1.9,
+       "h": 1.6
       }
      ],
      [
-      0.7,
+      0.73,
       "garage",
       {
-       "h": 1.5
+       "w": 1.9,
+       "h": 1.6
       }
      ]
     ],

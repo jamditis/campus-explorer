@@ -38,18 +38,12 @@
    ]
   ],
   "wall": [
-   "shingles",
-   "#6b5a4a"
+   "siding",
+   "#e6e3da"
   ],
-  "walls": {
-   "1": [
-    "brownstone",
-    "#7a5a49"
-   ]
-  },
-  "trim": "#cdc3a4",
-  "door": "#3f3229",
-  "garage": "#4d3b30",
+  "trim": "#56614f",
+  "door": "#56614f",
+  "garage": "#e6e3da",
   "base_high": 0.15,
   "storeys": 2,
   "panes": [
@@ -99,7 +93,60 @@
     "attic": [
      [
       0.5,
-      "pair"
+      "round"
+     ]
+    ]
+   },
+   "left": {
+    "1": [
+     [
+      0.3,
+      "small",
+      {
+       "h": 1.0
+      }
+     ],
+     [
+      0.38,
+      "small",
+      {
+       "h": 1.0
+      }
+     ],
+     [
+      0.76,
+      "double",
+      {
+       "w": 2.1,
+       "h": 2.3,
+       "color": "#d9d6cc"
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.15,
+      "sash"
+     ],
+     [
+      0.5,
+      "sash"
+     ]
+    ]
+   },
+   "right": {
+    "1": [
+     [
+      0.2,
+      "french"
+     ],
+     [
+      0.5,
+      "french"
+     ],
+     [
+      0.8,
+      "french"
      ]
     ]
    }
@@ -123,22 +170,29 @@
    "front",
    "parts",
    "chimneys",
-   "wall",
-   "walls",
    "trim",
    "door",
    "garage",
    "base_high",
-   "storeys",
    "panes",
    "eaves",
-   "windows",
+   "windows.front",
+   "windows.right",
+   "windows.back",
    "dormers",
    "porches"
   ],
   "roof": "#4f5257",
   "src": [
-   "New Jersey's aerial photograph of 2020 (roof)"
+   "New Jersey's aerial photograph of 2020 (roof)",
+   "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/81000390_text (a large two-storey wood garage; photographs of 1981: white boards, a white chimney, a pair of small windows and double doors on the north-east side)"
+  ],
+  "chimney": [
+   "stucco",
+   "#dcd8ce"
+  ],
+  "guesses": [
+   "the glazed doors stand on the long side of the low wing; the photograph of 1981 shows them on the coop at the rear"
   ]
  }
 }
