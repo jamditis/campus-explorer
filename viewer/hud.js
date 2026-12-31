@@ -10,16 +10,21 @@ import {
 } from './hud-math.js';
 import { standY, outsideRoof, isDeck } from './rooms-math.js';
 import { createMapPicture } from './map-picture.js';
+import { drawnSpan } from './map-math.js';
+import { createDrawnMap, drawRoom, STYLES } from './map-draw.js';
 
 const DRAW_MS = 50;            // the minimap redraws at most 20 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
 const NEAR_M = 400;            // the close picture round the focus, in metres: a walk's 220 m map at 1.3 to 2.6 px a metre
 const NEAR_SPAN = 280;          // the map uses and refreshes the close picture when it shows this many metres or fewer
 const NEAR_MOVE = 50;          // redraw the close picture once the focus is this far from its middle
+const PHOTO = { walk: 160, least: 220, most: 420 }; // metres across the picture of `?map=photo`, on a map of 200 pixels: never so many that a house is a speck
 const KEY_STEP = 20;           // metres per arrow key press on the map
 const PAPER = [233, 236, 239]; // map background where the model has nothing
 const PAPER_CSS = `rgb(${PAPER.join(',')})`;
 const STORE = 'campus-map';
+// The buildings with a room to go in, until their list is on main (viewer/smallrooms.json): the outline of the plan of Bloomfield, and where the light stands.
+const ROOMS = { bloomfield: [{ ring: [[518.83, 6469.89], [519.71, 6472.57], [505.85, 6477.14], [511.61, 6494.46], [531.98, 6487.75], [525.33, 6467.74]], light: [518.9, 6483.5] }] };
 const CONV = convergenceDeg(CAMPUS.lat, CAMPUS.lon);
 const SVG = 'http://www.w3.org/2000/svg';
 
@@ -106,6 +111,26 @@ export function createHud(app) {
   let pending = true, lastReadout = -Infinity;
   const shown = { dial: NaN, bearing: '', where: null, latlon: '', elev: '', scaleOn: null, metres: -1, px: -1, u: NaN, v: NaN, g: NaN, fov: NaN };
   const _f = new THREE.Vector3(), _d = new THREE.Vector3();
+
+  // ---- the map's style, to choose from: today's picture, `photo` (the same, sharp and with a limit) or one of STYLES ----
+  let style = new URLSearchParams(location.search).get('map'), drawn = null, asked = false, drawnView = null, streetName = '';
+  const isDrawn = () => style in STYLES;
+  const night = () => (app.sun?.elevation ?? 90) < -3;
+  function setStyle(name) {
+    style = name in STYLES || name === 'photo' ? name : null;
+    map.classList.toggle('round', !!STYLES[style]?.round); map.dataset.map = style ?? 'today';
+    if (isDrawn() && !asked) { asked = true; fetch('./viewer/map.json').then(r => r.json()).then(j => { drawn = createDrawnMap(j); drawDue = true; if (mapOn) drawMap(); }).catch(() => { asked = false; }); }
+    near = null; shown.g = NaN; updateMarks(); drawDue = true; if (!isDrawn()) schedule(0);
+  }
+  /** Metres from the eye to what it looks at, or to the ground under it in the air. */
+  function eyeAway() {
+    if (app.state.mode === 'orbit') return camera.position.distanceTo(controls.target);
+    const g = app.world.groundAt(camera.position.x, camera.position.z, null, { builtOnly: true }) ?? app.world.roughGroundAt(camera.position.x, camera.position.z) ?? 100;
+    return Math.max(0, camera.position.y - g) * 2;
+  }
+  /** Metres across the picture that the map shows. */
+  const pictureSpan = () => (style === 'photo' ? drawnSpan(app.state.mode, eyeAway(), PHOTO) * (view.clientWidth || 200) / 200 : mapSpan(app.state.mode, camera.position.distanceTo(controls.target)));
+  const nearSize = () => (style === 'photo' ? pictureSpan() * 1.5 : NEAR_M);
 
   // ---- compass ----
   function updateCompass() {
@@ -214,7 +239,7 @@ export function createHud(app) {
   async function renderNear() {
     if (app.bounds.isEmpty() || !isFinite(app.bounds.max.y)) return false;
     app.focus(_f);
-    const e = nearFor = centredExtent(_f.x, _f.z, NEAR_M);
+    const e = nearFor = centredExtent(_f.x, _f.z, nearSize());
     nearStale = false; nearHeld = heldBy(app.world.tiles);
     nearCost = await render(e, nctx);
     near = e;
@@ -225,10 +250,11 @@ export function createHud(app) {
    * blurry picture), 'stale' when tiles changed under it, else false.
    */
   function nearDue() {
-    if (mapSpan(app.state.mode, camera.position.distanceTo(controls.target)) > NEAR_SPAN) return false; // walking, and orbit close in
+    if (style !== 'photo' && pictureSpan() > NEAR_SPAN) return false; // walking, and orbit close in
     if (!near) return 'moved';
     app.focus(_f);
-    if (Math.max(Math.abs(_f.x - near.x0 - NEAR_M / 2), Math.abs(_f.z - near.z0 - NEAR_M / 2)) > NEAR_MOVE) return 'moved';
+    if (Math.max(Math.abs(_f.x - near.x0 - near.size / 2), Math.abs(_f.z - near.z0 - near.size / 2)) > near.size * NEAR_MOVE / NEAR_M) return 'moved';
+    if (style === 'photo' && Math.abs(Math.log(near.size / nearSize())) > 0.25) return 'moved';
     return nearStale ? 'stale' : false;
   }
   /** Resolves to the milliseconds it took. Nothing waits for the graphics card: the pixels come some frames later. */
@@ -256,6 +282,7 @@ export function createHud(app) {
   async function tryMap() {
     timer = 0;
     const due = mapOn && nearDue();
+    if (isDrawn()) return; // no picture of the model is needed
     if (busy || !mapOn || !(stale || due)) return; // busy: the picture under way asks again when it is there
     if (!app.isIdle() || app.view.owner === 'film' || !picture.ready) return schedule(500); // never stall a moving camera, nor a film between two shots
     const wait = rush ? 0 : mapGap(due === 'moved', due === 'moved' ? nearCost : mapCost) - (performance.now() - lastMap);
@@ -293,7 +320,14 @@ export function createHud(app) {
     if (!W || !H || !view.clientWidth) return;
     drawDue = false; lastDraw = performance.now();
     app.focus(_f);
-    const span = mapSpan(app.state.mode, camera.position.distanceTo(controls.target));
+    if (isDrawn()) {
+      if (!drawn) return;
+      const mode = app.state.mode, px = W / view.clientWidth, place = app.away ?? 'campus';
+      if (style === 'compass' && mode === 'walk') streetName = drawn.streetAt(place, _f.x, _f.z); else streetName = '';
+      drawnView = drawn.draw(sctx, { style, night: night(), place, mode, at: [_f.x, _f.z], away: eyeAway(), heading: (app.heading() - CONV) * Math.PI / 180, px, places: app.places ?? [], rooms: ROOMS[place] ?? [], way: app.nav?.ahead, street: streetName });
+      return;
+    }
+    const span = pictureSpan();
     const e = shownExt = centredExtent(_f.x, _f.z, span), k = W / span;
     sctx.setTransform(1, 0, 0, 1, 0, 0);
     sctx.fillStyle = PAPER_CSS; sctx.fillRect(0, 0, W, H);
@@ -302,9 +336,9 @@ export function createHud(app) {
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
       sctx.drawImage(pic, (e.x0 - ext.x0) / m, (e.z0 - ext.z0) / m, span / m, span / m, 0, 0, W, H);
     }
-    if (near && span <= NEAR_SPAN) { // the same range that keeps it fresh: a stale one never covers newer tiles
+    if (near && (span <= NEAR_SPAN || style === 'photo')) { // the same range that keeps it fresh: a stale one never covers newer tiles
       sctx.imageSmoothingEnabled = true; sctx.imageSmoothingQuality = 'high';
-      sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, NEAR_M * k, NEAR_M * k);
+      sctx.drawImage(nearPic, (near.x0 - e.x0) * k, (near.z0 - e.z0) * k, near.size * k, near.size * k);
     }
     if (ext || near) {
       sctx.fillStyle = 'rgba(244,242,236,.15)'; sctx.fillRect(0, 0, W, H); // a light veil so the paths and the arrow lead
@@ -317,6 +351,12 @@ export function createHud(app) {
       sctx.strokeStyle = 'rgba(60,62,66,.3)'; sctx.lineWidth = 2.6 * px / k; sctx.stroke(walks);
       sctx.strokeStyle = '#fbf3d6'; sctx.lineWidth = 2.8 * px / k; sctx.stroke(streets);
       sctx.strokeStyle = '#ffffff'; sctx.lineWidth = 1.4 * px / k; sctx.stroke(walks);
+    }
+    if (style === 'photo') {
+      const px = W / view.clientWidth;
+      sctx.setTransform(1, 0, 0, 1, 0, 0);
+      if (night()) { sctx.globalCompositeOperation = 'multiply'; sctx.fillStyle = '#5b6b92'; sctx.fillRect(0, 0, W, H); sctx.globalCompositeOperation = 'source-over'; }
+      for (const r of ROOMS[app.away ?? 'campus'] ?? []) drawRoom(sctx, r, (x, z) => [(x - e.x0) * k, (z - e.z0) * k], k, px);
     }
     const way = app.nav?.ahead;
     if (way) drawWay(way, e, k, W, H);
@@ -339,11 +379,11 @@ export function createHud(app) {
   function updateMarks(h = app.heading()) {
     if (!mapOn) return;
     drawDue = true;
-    const g = Math.round((h - CONV) * 2) / 2; // grid bearing; the map is drawn grid north up
+    const turns = !!STYLES[style]?.turns, g = turns ? 0 : Math.round((h - CONV) * 2) / 2; // grid bearing; the map is drawn grid north up
     const fov = Math.min(150, Math.round(horizontalFov(camera.fov, aspect)));
     if (g === shown.g && fov === shown.fov) return;
     shown.g = g; shown.fov = fov;
-    turn.setAttribute('transform', `rotate(${g})`);
+    turn.setAttribute('transform', turns ? `translate(0 ${(STYLES[style].ahead - 0.5) * 100})` : `rotate(${g})`);
     const r = 30, a0 = (-fov / 2) * Math.PI / 180, a1 = (fov / 2) * Math.PI / 180;
     const p = (a) => `${(Math.sin(a) * r).toFixed(1)} ${(-Math.cos(a) * r).toFixed(1)}`;
     wedge.setAttribute('d', `M0 0 L${p(a0)} A${r} ${r} 0 0 1 ${p(a1)} Z`);
@@ -369,8 +409,13 @@ export function createHud(app) {
     }
   }
   function onMapClick(e) {
-    if (!shownExt) return;
     const r = view.getBoundingClientRect(); // a click, not a frame: one layout read is fine
+    if (isDrawn()) {
+      if (!drawnView) return;
+      const to = drawnView.from((e.clientX - r.left) / r.width * drawnView.w, (e.clientY - r.top) / r.height * drawnView.h);
+      return moveTo(to.x, to.z, 0.9);
+    }
+    if (!shownExt) return;
     const { x, z } = mapToWorld((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height, shownExt, 1);
     moveTo(x, z, 0.9);
   }
@@ -411,17 +456,18 @@ export function createHud(app) {
     }),
     app.on('mode', () => { pending = true; lastReadout = -Infinity; drawDue = true; }),
     app.on('resize', ({ height }) => { canvasH = app.canvas.clientHeight || height; aspect = camera.aspect; pending = true; shown.fov = NaN; }),
-    app.on('tile', onTile),
+    app.on('tile', onTile), app.on('sun', () => { drawDue = true; }), app.on('places', () => { drawDue = true; }),
     app.on('route', () => { drawDue = true; app.invalidate(); }),
     app.on('level', ({ square }) => square.tiles.forEach(tile => onTile({ tile }))),
     app.on('scene:complete', onComplete), app.on('ground', onGround),
     app.on('scene:start', () => { stale = nearStale = true; held = nearHeld = heldBy([]); }),
   ];
-  updateMarks(updateCompass());
+  updateMarks(updateCompass()); setStyle(style);
   if (app.state.ready) schedule(0);
 
   return {
-    setMap,
+    setMap, setStyle, drawMap,
+    get picture() { return { near: near && { ...near }, due: nearDue(), stale, cost: mapCost, nearCost }; },
     get map() { return mapOn; },
     setVisible(on) { root.hidden = !on; },
     dispose() {
