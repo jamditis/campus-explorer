@@ -403,6 +403,22 @@ stateDiagram-v2
 - **Walk inside:** see "Entering walk". Room labels show in walk mode or with the camera inside a volume (`visibleRooms`, `viewer/rooms-math.js:128`).
 - **A building with more than one volume** (a plan with `part_of`, see "Site build"): the light, the glass and the walker's floor go by volume; room labels take the camera's floor from the levels of all its volumes together, and show when the camera is inside any of them; a room is found, and routed to, under the building's name; the film goes only into its first volume (`planPlay`, `viewer/cinema-math.js`).
 
+### Small rooms
+
+`viewer/smallrooms.js` keeps one state for each room of `viewer/smallrooms.json` that belongs to the place.
+
+```
+  away --> coming: a walker is within 40 m of the door (`ROOM_COMES`)
+  coming --> standing: the file is in, decorated and compiled; the door unlocks, its volume joins the interiors, `room` { id, root }
+  coming --> away: the walker is 70 m away (`ROOM_GOES`) or has left the place; the download stops
+  coming --> lost: the download or the file failed
+  lost --> coming: a step after the pause of `retryWait`, which grows with each failure
+  standing --> away: the walker is 70 m away or has left the place; the door locks, `room` { id, root: null }, the memory is given back
+```
+
+- **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`). A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
+- **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and each step asks for a frame. With reduced motion they stand halfway and ask for none.
+
 ### Labels and places
 
 - **State** (`viewer/labels.js`): `visible` (localStorage `campus-labels`, `:35`, `:45`), `highlighted` (cleared after 6 s, `:17`, `:226`), and per label `hit`, `checks`, `found`, `nextTry`, `shown` (`:34`).

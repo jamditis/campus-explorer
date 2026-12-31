@@ -1,9 +1,9 @@
-"""Three buildings with flat roofs, built by the kit from their looks, each with what was seen in
+"""Two buildings with flat roofs, built by the kit from their looks, each with what was seen in
 the street in 2026 and a look cannot say: the apartment house on Liberty Street with stones
 at the corners of its windows, steps in its court, clipped bushes and a green sign; the restaurant
-on State Street with diamond tiles, a scalloped awning and a terrace; the park building with a
-mansard of dark shingles all round. UNVERIFIED: the sizes of all of it, the number of tiles, how
-long the terrace is, the words on the sign."""
+on State Street with diamond tiles, a scalloped awning and a terrace.
+UNVERIFIED: the sizes of all of it, the number of tiles, how long the terrace is, the words on the
+sign."""
 
 import math
 from contextlib import contextmanager
@@ -18,8 +18,8 @@ from facade import Wall
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 
-COURT, GRILL, PARK = "786603390", "1084096935", "468475960"
-IDS = (COURT, GRILL, PARK)
+COURT, GRILL = "786603390", "1084096935"
+IDS = (COURT, GRILL)
 SEEN = []  # the walls of the court house with their windows, for the paint on one of them
 GREEN, IRON = looks.paint("#4b5d38", "grass"), looks.paint("#26282a", "metal")
 
@@ -78,7 +78,7 @@ def build(m, p):
                 instead(fronts, "shade", scallops):  # fmt: skip
             kit.block(m, p, b, known, look, near, p.shape("road"), 2)
         with m.inferred():
-            {COURT: court, GRILL: grill, PARK: mansard}[b["id"]](m, p, ring, b, known, mats)
+            {COURT: court, GRILL: grill}[b["id"]](m, p, ring, b, known, mats)
 
 
 def wall(m, ring, mats, x, y):
@@ -149,25 +149,3 @@ def grill(m, p, ring, b, known, mats):
     for k in range(n + 1):
         stand(w, p, long * k / n, deep, (0.24, 0.24), 2.1, brick)
         stand(w, p, long * k / n, deep, (0.29, 0.29), 2.19, looks.paint("#d8d1bf"), 2.1)
-
-
-def mansard(m, p, ring, b, known, mats):
-    """The steep dark roof from an edge before the walls up to the flat deck."""
-    pts, n = ring[:-1], len(ring) - 1
-    out = []
-    for i in range(n):
-        a, v, c = pts[i - 1], pts[i], pts[(i + 1) % n]
-        n1, n2 = (((e[1] - d[1]) / math.dist(d, e), (d[0] - e[0]) / math.dist(d, e))
-                  for d, e in ((a, v), (v, c)))  # fmt: skip
-        k = 1 + n1[0] * n2[0] + n1[1] * n2[1]
-        out.append(((n1[0] + n2[0]) / k, (n1[1] + n2[1]) / k))
-    line = lambda d, z: [(v[0] + o[0] * d, v[1] + o[1] * d, z)  # noqa: E731
-                         for v, o in zip(pts, out, strict=True)]  # fmt: skip
-    top, foot = b["body"][0][1] + 0.02, b["low"] + 2.7
-    roof, edge = ("shingle", "roof_" + known["roof"][1:], known["roof"]), looks.paint(known["trim"])
-    walls, under = line(0, foot), line(0.75, foot)
-    fascia, high = line(0.75, foot + 0.16), line(0, top)
-    for low, up, mat in ((walls, under, edge), (under, fascia, edge), (fascia, high, roof)):
-        for i in range(n):
-            j = (i + 1) % n
-            m.poly([low[i], low[j], up[j], up[i]], mat)
