@@ -420,6 +420,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
@@ -518,9 +521,14 @@ class House:
         return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
-        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        """A step under each front door without a porch, stoop or deck; none before a garage."""
+        lo, hi = self.extent[self.head]
+        decks = [(lo + (hi - lo) * q.get("at", 0.5), q.get("wide", 3.5) / 2)
+                 for q in self.look.get("decks", [])
+                 if q.get("side", "front") == "front"]  # fmt: skip
         for t, half in groups if self.base > 0.3 else []:
-            lo, hi = self.extent[self.head]
+            if any(abs(t - c) < wide for c, wide in decks):
+                continue
             fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
     def before(self, p):
@@ -923,7 +931,10 @@ class House:
         for q in p.knees(a, b):
             line.append((*q, p.z(*q)))
         line.sort(key=lambda q: -math.dist(q[:2], a))
-        gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
+        # just under the roof where that goes on past the wall: in one plane, the wall shows through
+        drop = 0.03 if p.over[s] > EDGE else 0.0
+        gable = [(*a, eaves), (*b, eaves)]
+        gable += [(x, y, h - drop) for x, y, h in line if h > eaves + 0.02 + drop]
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
                 self.look, name, max(1, self.floors(p)))  # fmt: skip
