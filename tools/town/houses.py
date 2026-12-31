@@ -875,6 +875,8 @@ class House:
 
     def wall(self, p, s, ends, against, detail):
         """A piece of wall up to the roof over it; over a lower neighbour only what shows."""
+        if s == self.head:  # what a walker stands before is drawn whole in every street
+            detail = 2
         (a, b), tops = ends, [p.z(*e) for e in ends]
         ridge = p.ridge(a, b)
         peak = p.z(*ridge) if ridge else max(tops)
@@ -903,6 +905,7 @@ class House:
         z = self.low
         if not against:
             w.flat(0, w.len, z + foot, z + self.base, "base")
+            self.cellar(w, p, s, name, self.line(p, s)[0] + math.dist(p.side(s)[0], a))
             foot = self.base
         if eaves - foot < 0.2:
             return
@@ -950,6 +953,26 @@ class House:
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
 
+    def cellar(self, w, p, s, name, t0):
+        """The low windows in the foundation: the look's row "0" of the side; else two under the
+        windows of a high one at the left and at the right (UNVERIFIED)."""
+        rows = (self.look.get("windows") or {}).get(name)
+        told = isinstance(rows, dict) and "0" in rows
+        row = sides.items(rows["0"]) if told else []
+        lo, hi = self.extent[s]
+        if not told and (rows == [] or self.base < 0.5 or name in ("front", "back") or w.len < 6):
+            return
+        put = [(lo + (hi - lo) * at - t0, kind, more) for at, kind, more in row] if told else [
+            (w.len * at, "cellar", {}) for at in (0.25, 0.75)]  # fmt: skip
+        hid = [sorted(self.sign(s) * k - t0 for k in common(p, q, s) or (0, 0))
+               for _, _, q in p.next[s] if q not in self.solids]  # fmt: skip
+        doors = [r[0] for r in self.row_on(p, s, name, 1, t0, w.len) if r[1] in DOORS]
+        put = [q for q in put if not any(a - 0.4 < q[0] < b + 0.4 for a, b in hid)
+               and all(abs(q[0] - k) > 1.4 for k in doors)
+               and self.ground(*w.at(q[0], 0)[:2]) < self.low + self.base - 0.5]  # fmt: skip
+        with self.m.inferred(lambda mat: not told or self.guesses("windows", name, 0)):
+            sides.cellar_row(w, self.low + self.base, put)
+
     def row_on(self, p, s, name, floor, t0, length):
         """The openings of one piece of wall [(metres from its left end, kind, more)]."""
         lo, hi = self.extent[s]
@@ -992,11 +1015,13 @@ class House:
             return
         for at, kind, more in sides.items(row):
             wide, tall = more.get("w"), min(more.get("h", 1.15), peak - eaves - 0.5)
-            wide = wide or {"pair": 1.5, "triple": 2.2}.get(kind, 0.75)
+            own = sides.KINDS[kind] if kind in sides.SHAPES else (0.75, 1.15)
+            wide = wide or {"pair": 1.5, "triple": 2.2}.get(kind, own[0])
+            tall = min(more.get("h", own[1]), peak - eaves - 0.5)
             m = lo + (hi - lo) * at - t0
             if wide / 2 < m < w.len - wide / 2 and tall > 0.4:
                 sides.flat_window(
-                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind
+                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind, more=more
                 )
 
     def eyebrow(self, p, d):

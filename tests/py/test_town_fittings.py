@@ -63,6 +63,27 @@ class Houses(unittest.TestCase):
         self.assertFalse(wall(house(known, parts)[0]))
         self.assertTrue(wall(house(known | {"wings": True}, parts)[0]))
 
+    def test_an_awning_stands_out_before_a_closed_porch(self):
+        q = {"side": "front", "from": 0.2, "to": 0.8, "z": 2.8, "color": "#0b0c0d", "deep": 0.5}
+        ys = [[p[1] for p in near(house(CLEAR | {"awnings": [q | more]})[0], "plaster", "#0b0c0d")]
+              for more in ({}, {"out": 2.0})]  # fmt: skip
+        self.assertAlmostEqual(max(ys[0]) - max(ys[1]), 2.0, 2)
+
+    def test_a_flue_runs_up_outside_the_wall_and_over_the_eaves(self):
+        m, _ = house(CLEAR | {"flues": [{"side": "right", "at": 0.3, "color": "#0b0c0d"}]})
+        pts = near(m, "metal", "#0b0c0d")
+        self.assertGreater(max(p[2] for p in pts), 10 + 6.3 + 1)  # the eaves
+        self.assertGreater(min(p[0] for p in pts), 7.65)  # clear of the wall
+
+    def test_a_stack_stands_on_a_flat_roof(self):
+        q = {"side": "front", "at": 0.5, "back": 3, "high": 1.5, "wall": ["brick", "#0b0c0d"]}
+        m, _ = shop({"stacks": [q]})
+        pts = near(
+            m, "brick", base.looks.material("brick", "#0b0c0d")[2]
+        )  # the kit shifts it a little
+        self.assertTrue(pts)
+        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 2.1, 2)
+
     def test_a_door_with_a_surround(self):
         row = {"front": {"1": [[0.5, "door", {"surround": "#0a0b0c", "head": "pediment"}]]}}
         m, _ = house(CLEAR | {"windows": row})
