@@ -2818,12 +2818,12 @@
   "trim": "#ebe8df",
   "frame": "#eceae3",
   "sill": "#ddd4be",
-  "heads": "stone",
+  "heads": "ends",
   "roof": "#d9d8d3",
   "front": 193,
   "wall": [
    "brick",
-   "#b48e62"
+   "#a98a64"
   ],
   "walls": {
    "back": [

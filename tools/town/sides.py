@@ -5,7 +5,7 @@ A side is 'front', 'right', 'back' or 'left', as one sees the building from the 
 openings on a floor is a number (so many sashes, evenly), a text ('3 pair') or a list of
 [at, kind, {more}]: `at` is the share of the whole side from its left end, seen from outside.
 `more`: w, h, sill (metres), panes (columns and rows of the upper sash, then of the lower one),
-head (none, stone, brick, hood, pediment), color (of a door), shutters (false, true or
+head (none, stone, brick, ends, hood, pediment), color (of a door), shutters (false, true or
 a colour), surround (the colour of the pilasters round a door; with the head pediment a gable over
 them).
 A door has more words, all in one frame: `sides` (true, 'left', 'right', or the width in metres of
@@ -17,6 +17,7 @@ A garage door has sunk panels (`panels` in a row, 0 for none, "x" for
 two barn leaves with crossed boards), the upper ones glass with `glazed`.
 `box` (true or a colour) puts a box of plants under a window.
 In `panes` 0 columns are small panes set across: [0, 0, 1, 1] in the upper sash only.
+The head 'ends' is a flat one of brick with a pale stone at both of its ends.
 The head 'toothed' puts long and short stones by turns beside a window in masonry.
 """
 
@@ -435,6 +436,10 @@ def casing(w, a, b, c, d, arch, kind, more, look, masonry, detail):
         )
     elif masonry and head in ("stone", "brick", "toothed") and not (foot and more.get("fan")):
         w.flat(a - 0.1, b + 0.1, d, d + 0.2, "head" if head == "brick" else "sill", 0.015)
+    elif masonry and head == "ends" and not (foot and more.get("fan")):
+        w.flat(a - 0.02, b + 0.02, d, d + 0.24, "head", 0.012)
+        for e in (a - 0.24, b + 0.02):
+            w.flat(e, e + 0.22, d, d + 0.24, "sill", 0.02)
     if masonry and head == "toothed" and detail:
         n = max(3, round((d - c) / 0.25))
         for k in range(n):

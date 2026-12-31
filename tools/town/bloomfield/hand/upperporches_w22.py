@@ -2,7 +2,7 @@
 cannot say: a second open porch, narrower than the one it stands on, with its own posts, arches and
 rail; the slanted bars of the diamond panes in a closed porch; a front gable that runs back to the
 main ridge; closed parapets at a stair; a wide flight of steps; a wall of rubble at the street;
-flower boxes; a star on the wall. Seen in the street, 2025 and 2026. UNVERIFIED: all sizes; where
+flower boxes; a star on the wall; dark screens round an upper porch. Seen in the street, 2025 and 2026. UNVERIFIED: all sizes; where
 the upper porches begin and end; the colour of the star and of the boxes (the flowers of one house
 are red, of the others unknown)."""
 
@@ -23,16 +23,17 @@ BOX = {"s-207_412": "#6d2527"}  # dark red, the others are of wood painted white
 # id: where it stands along the front, how wide and deep, from which height, how far to its roof
 UPPER = {
     "s-277_441": {"at": 0.5, "wide": 5.6, "deep": 2.0, "z": 3.65, "tall": 2.85, "bays": 1,
-                  "posts": "pier", "arches": "trim", "rise": 0.7, "rail": "wall"},
+                  "posts": "pier", "arches": "trim", "rise": 0.7, "rail": "wall", "screen": True},
     "s-258_478": {"at": 0.5, "wide": 5.4, "deep": 2.0, "z": 3.65, "tall": 2.8, "bays": 1,
                   "posts": "box", "arches": "trim", "rise": 0.55, "rail": True},
     "s-262_469": {"at": 0.32, "wide": 4.2, "deep": 2.3, "z": 3.65, "tall": 2.8, "bays": 2,
                   "posts": "round", "pairs": True, "rail": True},
     "s-294_409": {"at": 0.55, "wide": 5.6, "deep": 2.2, "z": 3.65, "tall": 2.85, "bays": 1,
                   "posts": "pier", "arches": "wall", "rise": 0.45, "rail": "wall",
-                  "colors": {"trim": "#dccb9b"}},
+                  "colors": {"trim": "#4f382b"}},
 }  # fmt: skip
-IDS = (*UPPER, PANES, GABLE, STAIR, WIDE, STAR, *BOXES)
+SCREENED = ("s-317_459", STAIR)  # the upper one of two porches
+IDS = (*UPPER, PANES, GABLE, STAIR, WIDE, STAR, *BOXES, SCREENED[0])
 BACK = {"s": "n", "n": "s", "e": "w", "w": "e"}
 
 
@@ -44,6 +45,11 @@ class House(houses.House):
         super().set_doors(porches)
         if self.row["id"] == WIDE:  # the steps and the bay before them follow the group's width
             self.groups = [(t, 1.3) for t, _ in self.groups]
+
+    aloft = False  # while the posts of an upper porch are set
+
+    def before_a_door(self, q):
+        return not self.aloft and super().before_a_door(q)
 
     def solid(self, colour, kind):
         if self.row["id"] == STAIR and kind == "wall":
@@ -77,12 +83,33 @@ def upper(h, spec):
     ring = [h.xy(*q) for q in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
     h.m.prism(ring, h.low + z - 0.04, h.low + z, h.mats["floor"])
     h.m.prism(ring, h.low + top, h.low + top + 0.16, h.mats["trim"], bottom=True)
+    h.aloft = True
     for side in "senw":
         if side != back:
+            if spec.get("screen"):
+                screen(h, line[side], z, top - 0.5)
             n = spec["bays"] if side == s else 1
             long = spec["wide"] if side == s else spec["deep"]
             cuts = [long * k / n for k in range(n + 1)]
             fore.bay(h, line[side], side, cuts, (), z, lambda *q: top, spec)
+
+
+def screen(h, ends, z0, z1):
+    """Dark insect screens between the rail and the beam of a porch, behind its posts."""
+    w = Wall(h.m, h.xy(*ends[0]), h.xy(*ends[1]), h.mats | {"mesh": looks.paint("#34393c")})
+    n = max(1, round(w.len / 1.4))
+    for k in range(n):
+        a, b = 0.12 + (w.len - 0.24) * k / n, 0.12 + (w.len - 0.24) * (k + 1) / n
+        w.flat(a, b, h.low + z0 + 0.1, h.low + z1, "mesh", -0.24)
+        w.slab(b - 0.03, b + 0.03, h.low + z0 + 0.1, h.low + z1, -0.2, "trim", back=-0.23)
+
+
+def screens(h):
+    """The same on the upper one of two porches that the kit draws one over the other."""
+    p = next(q for q in h.parts if q not in h.solids)
+    deck = h.base + h.storey(None)
+    for ends in porch_lines(h).values():
+        screen(h, ends, deck, p.low - 0.3)
 
 
 def porch_lines(h):
@@ -183,10 +210,11 @@ def star(h, at=0.655, r=0.3):
 
 def parapets(h, thick=0.07):
     """Closed sides at the stair before the porch, over the kit's open rails."""
+    screens(h)
     s, away = h.head, fore.OUT[h.head]
     (a, b), spec = porch_lines(h)[s], h.look["porches"][0]
     run, share = spec["flight"], spec.get("steps")
-    mat, along = looks.paint("#a8412f", "wood"), h.u if s in "sn" else h.v
+    mat, along = looks.paint("#8a4535", "wood"), h.u if s in "sn" else h.v
     if share is None:
         ways = [(t * h.sign(s), half) for t, half in h.groups]
     else:  # the look says where on the porch the stair lies, not before the door
@@ -214,7 +242,7 @@ def parapets(h, thick=0.07):
             h.m.poly(fore.outward([f[2], g[2], g[3], f[3]], way), mat)
 
 
-MADE = {STAIR: parapets, STAR: star, **dict.fromkeys(BOXES, boxes)}
+MADE = {STAIR: parapets, SCREENED[0]: screens, STAR: star, **dict.fromkeys(BOXES, boxes)}
 
 
 def build(m, p):

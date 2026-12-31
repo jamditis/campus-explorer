@@ -288,7 +288,8 @@
       1.6
      ]
     ],
-    "color": "#a39684"
+    "color": "#a39684",
+    "material": "fieldstone"
    }
   ],
   "drive": {
