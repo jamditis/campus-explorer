@@ -350,7 +350,7 @@
     15,
     0,
     7.5,
-    "ridge_x",
+    "jerkin_e",
     6.35,
     0.87
    ],
@@ -2111,6 +2111,87 @@
  "s559_-336": {
   "front": "n",
   "roof": "#8a7660",
-  "unverified": true
+  "storeys": 2,
+  "wall": [
+   "siding",
+   "#d8caaa"
+  ],
+  "trim": "#f1efe8",
+  "door": "#f1efe8",
+  "rail": "#232425",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.17,
+      "door",
+      {
+       "light": 0.4
+      }
+     ]
+    ],
+    "2": [
+     [
+      0.22,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "small"
+     ]
+    ]
+   }
+  },
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.7,
+    "wide": 2.8,
+    "deep": 0.6,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "pair"
+   }
+  ],
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 7.3,
+    "deep": 2.3,
+    "height": 3.0,
+    "roof": "shed",
+    "posts": "square",
+    "rail": true,
+    "steps": 0.36,
+    "flight": 0.9,
+    "colors": {
+     "roof": "#5a4434",
+     "steps": [
+      "wood",
+      "#8a6a4a"
+     ]
+    }
+   }
+  ],
+  "drive": {
+   "side": "left",
+   "mat": "asphalt"
+  },
+  "unverified": [
+   "trim",
+   "windows.left",
+   "windows.right",
+   "windows.back"
+  ],
+  "src": [
+   "seen in the street, view of 2018"
+  ]
  }
 }
