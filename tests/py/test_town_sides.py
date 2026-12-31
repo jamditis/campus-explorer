@@ -577,6 +577,15 @@ class Openings(unittest.TestCase):
         spread = [max(q[1] for q in g) - min(q[1] for q in g) for g in (apart, glass(2))]
         self.assertGreater(spread[0], spread[1] + 0.8)
 
+    def test_an_attic_window_stays_with_a_sill_under_the_eaves(self):
+        def glass(sill):
+            row = [[0.5, "sash", {"sill": sill}]]
+            m, mats = house(self.LOOK | {"windows": {"front": {"1": [], "2": [], "attic": row}}})
+            return sorted(q[2] for q in points(m, mats["glass"], lambda q: q[1] < 0.2))
+
+        self.assertTrue(glass(-0.9))
+        self.assertAlmostEqual(glass(0.4)[0] - glass(-0.9)[0], 1.3, delta=0.01)
+
     def test_no_columns_are_small_panes_set_across_in_that_sash_only(self):
         def bars(panes, low, high):
             row = [[0.5, "sash", {"panes": panes}]]

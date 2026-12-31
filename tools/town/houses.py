@@ -1075,7 +1075,9 @@ class House:
             m = lo + (hi - lo) * at - t0
             sill, roof = more.get("sill", 0.4), min(top(m - wide / 2), top(m + wide / 2)) - eaves
             low = min(sill, roof + 0.1 - tall)
-            if wide / 2 < m < w.len - wide / 2 and tall > 0.4 and low > max(0.0, sill - 0.3):
+            # a sill that a look puts under the eaves stays there
+            least = max(0.0, sill - 0.3) if sill > 0 else sill - 0.3
+            if wide / 2 < m < w.len - wide / 2 and tall > 0.4 and low > least:
                 sides.flat_window(w, m, z + eaves + low, wide, tall, self.look, kind, more=more)
 
     def dormer_windows(self, w, row, foot, head):

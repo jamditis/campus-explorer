@@ -9,6 +9,7 @@ HAS_LIBS = all(importlib.util.find_spec(n) for n in ("shapely", "numpy"))
 TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
+    import build
     import mesh
     import skyholes
     from shapely.geometry import box
@@ -57,6 +58,14 @@ class Skyholes(unittest.TestCase):
         self.assertAlmostEqual(6.0, left.area, delta=0.2)
         self.assertGreater(left.bounds[0], 7.9)
         self.assertTrue(skyholes.left_open(m, box(2.4, 2.4, 7.6, 7.6), (0, 0, 20, 20)).is_empty)
+
+    def test_the_ground_goes_on_under_an_undrawn_part_but_never_over_water(self):
+        m, brook = mesh.Mesh(), box(11, 0, 13, 20)
+        m.prism([(2, 2), (8, 2), (8, 8), (2, 8)], 0, 3, STONE)
+        cut = unary_union([box(2.4, 2.4, 7.6, 7.6), box(7, 4, 11, 6), brook])
+        left = build.mended(cut, brook, m, (0, 0, 20, 20))
+        self.assertAlmostEqual(brook.area, left.intersection(brook).area, delta=0.01)
+        self.assertLess(left.intersection(box(8.1, 4, 10.9, 6)).area, 0.1)
 
 
 if __name__ == "__main__":
