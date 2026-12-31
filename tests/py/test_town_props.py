@@ -94,6 +94,18 @@ class Places(unittest.TestCase):
                 self.assertTrue(all((r[1] < 30) == west for r in carts), carts)
             self.assertEqual(stood > 0, lawns is not None)
 
+    def test_a_look_says_what_stands_at_the_walk(self):
+        """`edge` of a look goes before the rule, and "" means that nothing stands there."""
+        for edge in ("", "fence_iron"):
+            for key in range(30):
+                x = props.Props(Plan())
+                x.ready(box(0, -20, 100, -10), box(30, 9, 40, 20))
+                x.lawn, x.walk = box(0, 2, 100, 9), box(0, 0, 100, 2)
+                x.edges[f"w{key}"] = edge
+                props.yard(x, f"w{key}", (30, 9), (40, 9), (35, 9))
+                rows = {r[0] for r in x.rows if r[0] == "hedge" or r[0].startswith("fence")}
+                self.assertEqual(rows, {edge} - {""})
+
     def test_a_prop_on_a_slope_lies_on_it(self):
         self.x.put("hatch_storm", 40, 0, 0, lie=2.0)
         self.x.put("hatch_storm", 60, 0, math.pi / 2, lie=2.0)

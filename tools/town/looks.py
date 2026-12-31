@@ -68,13 +68,16 @@ def paint(colour, cat=None):
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
-chimneys cornices court door door_band dormer dormers down eaves entrance entrances escapes
+chimneys cornices court door door_band dormer dormers down eaves edge entrance entrances escapes
 fences flat floor floors form frame front front_part garage heads house house_beside kind
 levels material name panes parapet parapets parts pent_ring pents pier pilasters plant
 plants porches quoins rail recess returns roof roof_low roofing shops shut shutters
 side_front sill sills slope solar split storeys strip style timbers top towers trim walk
 wall wall_gables walls window windows wing wings year""".split()
 )
+
+
+EDGES = ("", "hedge", "fence_picket", "fence_iron", "fence_chain")  # at the walk (props.yard)
 
 
 def table(folder):
@@ -93,6 +96,8 @@ def table(folder):
                         f"{path.name}, {key}: `unverified` names {q!r}, no key of a look"
                     )
             plants.check(f"{path.name}, {key}", look.get("plants", ()))
+            if look.get("edge", "") not in EDGES:
+                raise ValueError(f"{path.name}, {key}: no `edge` {look['edge']!r}")
             out[key], where[key] = look, path.name
     return out
 

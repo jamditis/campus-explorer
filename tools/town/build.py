@@ -475,6 +475,11 @@ def planted(p, table, road):
     count = 0
     for b in p.d["buildings"]:
         known = table.get(b["id"]) or {}
+        edge = known.get("edge")
+        if edge is None and any(q.get("side", "front") == "front" for q in known.get("fences", ())):
+            edge = ""  # the look has its own fence there
+        if edge is not None:
+            p.props.edges[b["id"]] = edge
         if rows := known.get("plants"):
             foot = footprint(looks.shaped(b, known))  # the walls as they are drawn
             ring = max(getattr(foot, "geoms", [foot]), key=lambda g: g.area).exterior.coords
