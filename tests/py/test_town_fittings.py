@@ -46,6 +46,14 @@ class Houses(unittest.TestCase):
         self.assertAlmostEqual(max(xs), 7.65, 1)
         self.assertFalse([x for x in xs if 2.6 < x < 5.4])
 
+    def test_a_low_wall_is_of_brick_with_a_coping(self):
+        f = {"kind": "wall", "material": "brick", "color": "#884433", "cap": "#010203", "high": 0.6}
+        m, _ = house(CLEAR | {"wall": ["siding", "#ffffff"], "fences": [f]})
+        brick = [p for k, v in m.parts.items() if k[0][0] == "brick" for p in v[0]]
+        self.assertAlmostEqual(
+            max(p[2] for p in brick), min(p[2] for p in near(m, "concrete", "#010203"))
+        )
+
     def test_solar_panels_lie_over_their_slope(self):
         m, _ = house(CLEAR | {"solar": [{"side": "right", "cols": 3, "rows": 1}]})
         pts = near(m, "metal", "#161c28")

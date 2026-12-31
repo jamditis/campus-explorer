@@ -436,6 +436,20 @@ class Tables(unittest.TestCase):
 class Openings(unittest.TestCase):
     LOOK = {"wall": ["siding", "#d9d2bf"], "door": "#7a2a26", "base_high": 1.0}
 
+    def test_a_head_with_pale_ends_has_a_stone_at_both_sides_of_the_brick(self):
+        look = {"wall": ["brick", "#8a4a3c"], "heads": "ends", "sill": "#dddddd",
+                "porches": [{"kind": "none"}],
+                "windows": {"front": {"1": [[0.5, "sash", {"w": 1.0, "h": 1.5, "sill": 0.8}]],
+                                      "2": [], "attic": []}, **dict.fromkeys(
+                                          ("left", "right", "back"), {"1": [], "2": []})}}  # fmt: skip
+        m, mats = house(look)
+        top = max(p[2] for p in points(m, mats["glass"], lambda p: p[1] < 1))
+        over = lambda p: p[1] < 1 and p[2] > top + 0.02  # noqa: E731
+        brick, stone = points(m, mats["head"], over), points(m, mats["sill"], over)
+        self.assertTrue(brick)
+        self.assertLess(min(p[0] for p in stone), min(p[0] for p in brick) - 0.15)
+        self.assertGreater(max(p[0] for p in stone), max(p[0] for p in brick) + 0.15)
+
     def front(self, *row, **more):
         return house(self.LOOK | more | {"windows": {"front": {"1": list(row), "2": []}}})
 
