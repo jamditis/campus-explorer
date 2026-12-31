@@ -1,8 +1,11 @@
 """Low shops that reach back to Franklin Street: the high white panel over its front there with
 a box sign, and the grey side wall that rises behind the corner. The rest is the kit's, as the
 look says it (looks/0_-2.json). After photographs of August 2018, which show only the north corner.
+The blue globe on the sign wall of the phone shop two doors south is here too: a look has no word
+for it.
 UNVERIFIED: every height, how far the high part of the side wall runs and how far the panel does."""
 
+import math
 from pathlib import Path
 
 import build as kit
@@ -33,6 +36,19 @@ def build(m, p):
     with m.inferred():
         street(m, b["low"], b["body"][0][1])
         side(m, b["low"], b["body"][0][1])
+    globe(m, next(q for q in p.d["buildings"] if q["id"] == "786603397")["low"])
+
+
+def globe(m, low):
+    """The blue globe left of the letters, with its paler bands."""
+    blue, pale = looks.paint("#1688c9", "metal"), looks.paint("#d8ecf6", "metal")
+    w = Wall(m, (3.79, -305.26), (1.66, -319.06), {})
+    s, z, r = w.len * 0.665 - 1.05, low + 3.55, 0.28
+    turns = [2 * math.pi * k / 20 for k in range(20)]
+    m.poly([w.at(s + r * math.cos(t), z + r * math.sin(t), 0.085) for t in turns], blue)
+    for y, a, b in ((0.12, -0.17, 0.08), (0.02, -0.2, 0.13), (-0.08, -0.17, 0.12)):
+        ring = [(a, y - 0.018), (b, y - 0.018), (b, y + 0.018), (a, y + 0.018)]
+        m.poly([w.at(s + x, z + q, 0.092) for x, q in ring], pale)
 
 
 def street(m, low, top):

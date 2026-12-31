@@ -967,14 +967,16 @@
    {
     "kind": "hedge",
     "side": "front",
-    "out": 4.0,
+    "out": 3.2,
     "high": 1.0,
     "gaps": [
      [
       0.5,
       3.6
      ]
-    ]
+    ],
+    "from": 0.0,
+    "to": 1.0
    }
   ],
   "src": [
@@ -2162,7 +2164,7 @@
    {
     "kind": "picket",
     "side": "front",
-    "out": 4.6,
+    "out": 3.6,
     "high": 1.0,
     "color": "#877c6e",
     "from": -0.1,
@@ -2172,7 +2174,7 @@
    {
     "kind": "hedge",
     "side": "front",
-    "out": 3.9,
+    "out": 3.1,
     "high": 1.1,
     "from": 0.5,
     "to": 1.25

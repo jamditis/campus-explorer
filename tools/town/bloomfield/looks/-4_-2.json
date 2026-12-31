@@ -1422,7 +1422,7 @@
     "wide": 7.9,
     "deep": 2.0,
     "solid": true,
-    "steps": 0.82,
+    "steps": 0.791,
     "colors": {
      "base": [
       "fieldstone",
@@ -4083,7 +4083,7 @@
     "kind": "wall",
     "material": "fieldstone",
     "side": "front",
-    "out": 9.8,
+    "out": 8.4,
     "from": -0.05,
     "to": 1.05,
     "gate": 0.247,
