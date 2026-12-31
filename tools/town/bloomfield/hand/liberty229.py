@@ -76,7 +76,7 @@ def building(m, ground):
         h.block(REAR, {2: rows((1.3,), DOWN, UP, (47.2, 48.4))}, 49.1, skip=(0,))
         hipped(f, (13.0, REAR[1], *REAR[2:]), 0.3, 49.1, 49.75, roof, trim, 0.15)
     hipped(f, MAIN, 0.5, EAVE, 50.4, roof, trim, 0.2)
-    hipped(f, (WING[0], WING[1], 6.4, WING[3]), 0.4, EAVE, 49.5, roof, trim, 0.2)
+    hipped(f, (WING[0], WING[1], 6.4, WING[3]), 0.4, EAVE, 48.15, roof, trim, 0.2)
     dormer(f, (3.9, 5.0), 1.7, 47.6, 48.9, 49.6, 3.0, (-1, 0), MATS, panes=2)
 
 

@@ -118,15 +118,15 @@ metres north of the plan's origin. A cell says how many buildings have a look or
 | **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
 | **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,362 buildings 1,352 have a look or a module. The 1,266 looks in `looks/`: 57 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,047 in part, 162 not at all. The other
+Of 1,362 buildings 1,352 have a look or a module. The 1,272 looks in `looks/`: 57 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,054 in part, 161 not at all. The other
 houses are in modules. A photograph or somebody who stood there backs 1,164 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
 **Second round, square by square** (since train 14). A worker corrects a square from the notes, draws it, looks at it, and
-somebody who did not build it compares each building with its evidence. Done: -5_3 to -5_-1, -5_-3, -5_-4, -4_3, -3_3, -2_3, -1_3, -4_-4 to
-3_-4, 3_-3, 3_-2 to 3_3, 2_3, 1_3 and 0_3. The kit draws gutters, downspouts and chimney caps on each house by rule
+somebody who did not build it compares each building with its evidence. All squares are done but -3_-2, -2_-2, -1_-2, 0_-2,
+-2_-3, -1_-3, 0_-3, 1_-3 and 2_-3. The kit draws gutters, downspouts and chimney caps on each house by rule
 (`tools/town/roofparts.py`, UNVERIFIED). They are 116,000 triangles and lie in a second file of each square
 (`Mesh.nearby`, `bloomfield_near_X_Y.glb`), which only a computer loads. Put other parts of that size there too.
 
@@ -147,6 +147,8 @@ How to go on:
    - 786603410: the photograph with the dark cornice may show the building beside it.
    - Buildings in done squares that still have no look are those where the plan's number is smaller than the second one in the table.
    - A large building beside s559_33 is not in the plan at all.
+   - 229 Liberty Street: on a photograph of October 2024 the hipped roof comes down over the left part of the front; the model has
+     it lower and flatter, at the height of the scan (48.15 m).
    - The kit cannot draw: a door with sidelights and a fanlight in one frame, a half-round light over a door, a lantern on a
      roof, pointed dormers, brackets along the slopes of a gable, a sign with two lines of words.
    - The plan ends at x -720 and y 560. A house that stands across that edge is whole in the plan; the next ones are plain far
