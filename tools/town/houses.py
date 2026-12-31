@@ -281,6 +281,8 @@ class Spots:
 
 
 class House:
+    over = None  # while the windows of a gable are drawn: the height of the roof over its wall
+
     def __init__(self, m, row, mats, ground, street=None):
         self.m, self.mats, self.low = m, mats, row["low"]
         self.at, self.u = row["at"], row["turn"]
@@ -937,8 +939,8 @@ class House:
         for q in p.knees(a, b):
             line.append((*q, p.z(*q)))
         line.sort(key=lambda q: -math.dist(q[:2], a))
-        # just under the roof where that goes on past the wall: in one plane, the wall shows through
-        drop = 0.03 if p.over[s] > EDGE else 0.0
+        # up to the underside of the eaves: nearer to the slope, the wall shows through it in dots
+        drop = EDGE - 0.03 if p.over[s] > EDGE else 0.0
         gable = [(*a, eaves), (*b, eaves)]
         gable += [(x, y, h - drop) for x, y, h in line if h > eaves + 0.02 + drop]
         if len(gable) > 2:
@@ -995,7 +997,9 @@ class House:
                 if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
+            self.over = lambda t: p.z(*(a[i] + (b[i] - a[i]) * t / w.len for i in (0, 1)))
             self.attic(w, name, t0, z, eaves, peak, s)
+            self.over = None
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
 
@@ -1049,14 +1053,17 @@ class House:
         return row
 
     def attic(self, w, name, t0, z, eaves, peak, s):
-        """The windows in a gable: the look's row 'attic' of the side, else one in its middle."""
+        """The windows in a gable: the look's row 'attic' of the side, else one in its middle. The
+        row is for all gables of the side: each has those that fit under its own roof (`over`), up
+        to a hand lower than the row says."""
+        top = self.over or (lambda t: math.inf)
         rows = (self.look.get("windows") or {}).get(name)
         row = rows.get("attic") if isinstance(rows, dict) else None
         if peak - eaves < 1.3 or w.len < 2.5:
             return
         lo, hi = self.extent[s]
         if row is None:
-            if peak - eaves > 2.6 and w.len > 5:
+            if peak - eaves > 2.6 and w.len > 5 and top(w.len / 2) > eaves + 1.7:
                 sides.flat_window(w, w.len / 2, z + eaves + 0.45, 0.8, 1.1, self.look)
             return
         for at, kind, more in sides.items(row):
@@ -1065,10 +1072,10 @@ class House:
             wide = wide or {"pair": 1.5, "triple": 2.2}.get(kind, own[0])
             tall = min(more.get("h", own[1]), peak - eaves - 0.5)
             m = lo + (hi - lo) * at - t0
-            if wide / 2 < m < w.len - wide / 2 and tall > 0.4:
-                sides.flat_window(
-                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind, more=more
-                )
+            sill, roof = more.get("sill", 0.4), min(top(m - wide / 2), top(m + wide / 2)) - eaves
+            low = min(sill, roof + 0.1 - tall)
+            if wide / 2 < m < w.len - wide / 2 and tall > 0.4 and low > max(0.0, sill - 0.3):
+                sides.flat_window(w, m, z + eaves + low, wide, tall, self.look, kind, more=more)
 
     def dormer_windows(self, w, row, foot, head):
         """The windows of a dormer that its look places: shares of its own wall, their heads in one
