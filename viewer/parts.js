@@ -18,8 +18,8 @@ class Named extends THREE.Layers {
 }
 
 const plainHook = THREE.Object3D.prototype.onBeforeRender;
-/** Whether `o` moves in its tile: a leaf of a door (doors.js) or a hand of a clock (clocks.js). One of several materials is a group, and only the group has the name. */
-const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK)_/.test(p.name)) return true; return false; };
+/** Whether `o` moves in its tile: a leaf of a door (doors.js), a hand of a clock (clocks.js) or a thing in a room (smallrooms.js). One of several materials is a group, and only the group has the name. */
+const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK|MOVE)_/.test(p.name)) return true; return false; };
 const own = m => { for (const k in m) if (m[k]?.isTexture) return true; return false; };
 /** Whether the mesh `o` can be a part: one solid material without a picture of its own (a sign, a sheet of paint: hardly two meshes share one), points that stand still, nothing drawn in a way of its own. */
 export function canBePart(o) {

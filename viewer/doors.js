@@ -9,6 +9,7 @@ import { doorFrom, wantsOpen, stepOpen, leafMove, DOOR_PASS } from './doors-math
 /** @param app the shared app object (docs/VIEWER.md) */
 export function createDoors(app) {
   const doors = new Map(); // id -> { leaves: [{ o, door (its own hinge or travel), root, base (world), parentInv }], at, s }
+  const locked = new Set(); // ids of doors that stay shut: what is behind them has not come yet (smallrooms.js)
   const _m = new THREE.Matrix4(), _box = new THREE.Box3(), _look = new THREE.Vector3();
 
   function add(root) {
@@ -17,7 +18,7 @@ export function createDoors(app) {
       if (!o.name.startsWith('DOOR_')) return;
       const door = doorFrom(o.userData.door); if (!door) return;
       let d = doors.get(door.id);
-      if (!d) doors.set(door.id, d = { leaves: [], at: new THREE.Vector3(), s: 0 });
+      if (!d) doors.set(door.id, d = { id: door.id, leaves: [], at: new THREE.Vector3(), s: 0 });
       o.matrixAutoUpdate = false;
       d.leaves.push({ o, door, root, base: o.matrixWorld.clone(), parentInv: o.parent ? o.parent.matrixWorld.clone().invert() : new THREE.Matrix4() });
       _box.makeEmpty(); for (const l of d.leaves) _box.expandByObject(l.o); _box.getCenter(d.at);
@@ -46,7 +47,7 @@ export function createDoors(app) {
     if (walking) app.camera.getWorldDirection(_look);
     let moved = false;
     for (const d of doors.values()) {
-      const want = walking && wantsOpen(d.at, app.player.position, { x: _look.x, z: _look.z }, d.s > 0);
+      const want = walking && !locked.has(d.id) && wantsOpen(d.at, app.player.position, { x: _look.x, z: _look.z }, d.s > 0);
       const s = walking ? stepOpen(d.s, want, dt) : 0; // outside walk mode every door is shut at once
       if (s === d.s) continue;
       if (walking && (d.s === 0 || s === 0)) app.emit('door', { at: d.at, opening: d.s === 0 }); // heard (sound-walk.js)
@@ -62,6 +63,10 @@ export function createDoors(app) {
     openNear(p, reach) { let best = 0; for (const d of doors.values()) if (d.s > 0) best = Math.max(best, d.s * (1 - d.at.distanceTo(p) / reach)); return best; },
     /** How far open (0 to 1) the door `id` is, or null when no loaded tile has it. */
     open: id => doors.get(id)?.s ?? null,
+    /** The leaves of a root that is no tile: another place's square (away.js), a room (smallrooms.js). */
+    add,
+    /** Keep the door `id` shut (`on`), or let it open again. */
+    lock(id, on) { if (on) locked.add(id); else locked.delete(id); },
     get count() { return doors.size; },
     /** Forget the leaves of a tile that was dropped from memory (world.js release, with the root itself). */
     forget: remove,
