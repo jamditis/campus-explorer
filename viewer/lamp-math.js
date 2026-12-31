@@ -78,6 +78,12 @@ const LIT = [[/deck_lit_tube/i, 5], [/deck_lit_(emergency|exit)/i, 2.5], [/deck_
 export const litSurface = name => LIT.find(([re]) => re.test(name ?? ''))?.[1] ?? 0;
 
 /**
+ * How bright a ceiling under an open roof shows by day, in shares of its own colour: the sunlit ground round and under it lights
+ * it from below, and no light of the scene does. Set by eye beside photographs of a white one at 10:45 in December (UNVERIFIED).
+ */
+export const groundLit = name => (/station_lit_ceiling/i.test(name ?? '') ? 0.34 : 0);
+
+/**
  * The separate bodies of a mesh: the export joins the glass of all the lamps of a tile into one mesh, and each lamp's
  * glass is a body of its own in it. Vertices at one place (split at a crease) belong together.
  * @param {ArrayLike<number>} xyz vertex positions, x, y, z, ...

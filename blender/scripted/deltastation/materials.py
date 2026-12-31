@@ -23,6 +23,7 @@ MATERIALS = {
     "lamp_head": ("metal", "delta_flood_lamp", "#2d2f31", 0.6, 0.2),
     # the canopy; `station_lit` are what the lamps under it light at night, and the lit boards of
     # the signs (viewer/lamp-math.js `LIT`): UNVERIFIED, no photograph was taken at night
+    "station_ceiling": ("metal", "station_lit_ceiling", "#e4e5e3", 0.5, 0.05),
     "station_white": ("metal", "station_lit_delta_white", "#e9eaea", 0.5, 0.05),
     "station_stripe": ("plastic", "station_lit_delta_stripe", "#3b70b6", 0.45, 0),
     "station_field": ("plastic", "station_lit_delta_field", "#1d4488", 0.45, 0),

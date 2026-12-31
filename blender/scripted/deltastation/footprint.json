@@ -11,6 +11,12 @@
   "drop": ["far_houses"],
   "tuck": 0.5,
   "claim": ["interchange"],
+  "earlier": [
+   {
+    "mark": "r61afb51e",
+    "why": "before the volumes of the four neighbours came in: the rest is the same, so a tile done then has lost no more than it loses today"
+   }
+  ],
   "volumes": [
    {
     "name": "delta_trees_on_the_old_ground",
@@ -18,6 +24,34 @@
     "keep": ["^(?!Tree_)"],
     "scripted": "shared",
     "why": "trees of older models inside the outline: they stood where the yard is"
+   },
+   {
+    "name": "far_house_brick",
+    "ring": [[511.07, 968.78], [518.65, 976.69], [511.9, 983.15], [526.21, 996.07], [515.76, 1009.03], [492.41, 985.45]],
+    "keep": ["^(?!far_houses)"],
+    "drop": "all",
+    "why": "the town's plain house, which stands here in its own colours"
+   },
+   {
+    "name": "far_house_grey",
+    "ring": [[472.77, 933.08], [479.02, 948.24], [465.71, 953.73], [459.46, 938.57]],
+    "keep": ["^(?!far_houses)"],
+    "drop": "all",
+    "why": "the town's plain house, which stands here in its own colours"
+   },
+   {
+    "name": "far_house_dark",
+    "ring": [[481.32, 869.85], [487.57, 885.01], [477.22, 889.28], [470.97, 874.12]],
+    "keep": ["^(?!far_houses)"],
+    "drop": "all",
+    "why": "the town's plain house, which stands here in its own colours"
+   },
+   {
+    "name": "far_house_tan",
+    "ring": [[468.72, 879.16], [475.04, 894.5], [462.56, 899.65], [456.24, 884.3]],
+    "keep": ["^(?!far_houses)"],
+    "drop": "all",
+    "why": "the town's plain house, which stands here in its own colours"
    }
   ]
  }

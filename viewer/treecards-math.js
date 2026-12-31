@@ -62,9 +62,11 @@ export function farShape(kinds, k, across, high) {
   const [row, width] = fit[Math.min(fit.length - 1, Math.floor(k * fit.length))], wide = Math.min(STRETCH, Math.max(1 / STRETCH, want / width));
   return { row, wide, h: Math.min(high, across / (width * wide)) };
 }
+/** Kinds without a picture of their own, for a few trees of PLACES (tree-grow-math.js), and whose they wear: the kind nearest to them in width. */
+const WEARS = { Cherry: 'HoneyLocust' };
 /** The atlas row for a campus tree: its kind at its age, else its kind. */
-export function rowOf(rows, { name, age }) {
-  const i = rows.findIndex(r => r.name === name && r.age === age); return i >= 0 ? i : rows.findIndex(r => r.name === name);
+export function rowOf(rows, { name: own, age }) {
+  const name = WEARS[own] ?? own, i = rows.findIndex(r => r.name === name && r.age === age); return i >= 0 ? i : rows.findIndex(r => r.name === name);
 }
 
 /**

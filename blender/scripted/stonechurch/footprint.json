@@ -1,0 +1,22 @@
+{
+ "zone": "stonechurch footprint",
+ "notes": "The corner of Valley Road and Mount Hebron Road: the church lot up to the cemetery's fence and the crossing with its four crosswalks.",
+ "footprint": [[-290.0, -726.4], [-285.3, -728.6], [-285.6, -732.6], [-290.4, -742.0], [-273.4, -742.0], [-268.6, -734.4], [-264.4, -731.6], [-258.0, -730.6], [-236.0, -733.0], [-215.0, -735.6], [-192.0, -738.6], [-192.8, -728.9], [-190.0, -726.0], [-176.4, -704.2], [-236.2, -676.9], [-235.6, -672.6], [-239.6, -671.8], [-249.0, -689.8], [-262.2, -689.8], [-269.3, -702.7], [-275.0, -710.4], [-279.6, -709.9], [-290.0, -705.4]],
+ "own_tiles": true,
+ "own_tiles_why": "No scripted area lies beside it: the far ground goes on round it.",
+ "supersede": {
+  "notes": "clip: the far ground. drop: the far house, whose box stood for the church.",
+  "clip": ["Context_skirt", "BD_farfield_3DEP", "North_ground_ortho2020", "MH_ground_ortho2020"],
+  "drop": ["far_houses"],
+  "tuck": 0.5,
+  "volumes": [
+   {
+    "name": "church_trees_on_the_old_ground",
+    "ring": [[-290.0, -726.4], [-285.3, -728.6], [-285.6, -732.6], [-290.4, -742.0], [-273.4, -742.0], [-268.6, -734.4], [-264.4, -731.6], [-258.0, -730.6], [-236.0, -733.0], [-215.0, -735.6], [-192.0, -738.6], [-192.8, -728.9], [-190.0, -726.0], [-176.4, -704.2], [-236.2, -676.9], [-235.6, -672.6], [-239.6, -671.8], [-249.0, -689.8], [-262.2, -689.8], [-269.3, -702.7], [-275.0, -710.4], [-279.6, -709.9], [-290.0, -705.4]],
+    "keep": ["^(?!Tree_)"],
+    "scripted": "shared",
+    "why": "trees of older models inside the outline"
+   }
+  ]
+ }
+}
