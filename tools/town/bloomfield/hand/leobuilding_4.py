@@ -1,6 +1,7 @@
 """The Frank M. Leo Associates Building at the Six Points, the former Bloomfield Bank and Trust:
-a limestone base, its lower half painted white, with windows under flat arches, buff brick over it
-with dark brick between the windows of the long sides, and a higher tower at the corner.
+a base of smooth limestone, its lower half painted white, with windows under flat arches, grey-brown
+brick over it with darker brick between the windows of the long sides, and a higher tower at the
+corner.
 Outline and heights from the plan; the avenue's side and the entrance from a photograph of 2011
 (looks/-1_-2.json `src`), the Broad Street side after an old card, the rear and the
 windows from photographs of August 2018 (Mapillary, page 332425728321457 and its neighbours), the
@@ -23,16 +24,15 @@ RING = [
 ]
 BASE, STOREY, MAIN, TOWER, DEEP = 9.0, 3.35, 30.0, 34.3, 14.2  # DEEP: of the tower along a side
 PAINT = 4.4  # the white paint on the base ends here
-STONE = ("square_block", "wall_limestone_d9d4bf", "#d9d4bf")
-BRICK = material("brick", "#a68f76")
+STONE = material("stucco", "#cdc6b0")  # its joints do not show from the street
+BRICK = material("brick", "#706b66")
 MATS = {
     "wall": STONE, "stone": STONE, "brick": BRICK, "plinth": material("concrete", "#7d848c"),
-    "trim": paint("#cbc5b6"), "spandrel": material("brick", "#6f6050"),
-    "pier": material("brick", "#b6a78b"),
+    "trim": paint("#cbc5b6"), "spandrel": material("brick", "#544b44"),
+    "pier": material("brick", "#827d76"),
     "dark": paint("#7d6e60"), "frame": paint("#34383a", "metal"),
     "glass": ("glass", "window", "#2b3640"), "ink": paint("#35322e", "metal"),
-    "white": paint("#e4e4e0", "metal"), "paint": ("square_block", "wall_limestone_e9e6d8",
-    "#e9e6d8"),
+    "white": paint("#e4e4e0", "metal"), "paint": material("stucco", "#e9e6d8"),
     "dark_green": paint("#24543a", "plaster"), "lime": paint("#9ab53d", "plaster"),
     "bronze": paint("#3a2f28", "metal"),
     "sash": paint("#73808c", "metal"),

@@ -22,8 +22,8 @@
    "seen in the street, December 2026"
   ],
   "wall": [
-   "limestone",
-   "#dcd8c6"
+   "stucco",
+   "#d2ccb8"
   ],
   "trim": "#cfc9b4",
   "roof": "#c9c8c4",
@@ -949,9 +949,9 @@
   ],
   "wall": [
    "stucco",
-   "#cdc8ba"
+   "#adb8be"
   ],
-  "trim": "#574d47",
+  "trim": "#47494c",
   "roof": "#b9b5b5",
   "garage": "#5a5f63",
   "door": "#4a4e52",
@@ -1101,7 +1101,7 @@
   "bands": [
    {
     "z": 4.8,
-    "color": "#574d47",
+    "color": "#47494c",
     "high": 0.2,
     "out": 0.08
    }
@@ -1178,7 +1178,7 @@
     ],
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1198,7 +1198,7 @@
     ],
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    }
   ],
@@ -1214,7 +1214,7 @@
     "to": 8.04,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1230,7 +1230,7 @@
     "to": 8.04,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1246,7 +1246,7 @@
     "to": 8.04,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1307,7 +1307,7 @@
     "body": 1,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1320,7 +1320,7 @@
     "to": 3.8,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1333,7 +1333,7 @@
     "to": 4.0,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    },
    {
@@ -1346,7 +1346,7 @@
     "to": 3.8,
     "wall": [
      "stucco",
-     "#574d47"
+     "#47494c"
     ]
    }
   ],
@@ -2783,7 +2783,7 @@
     "#8a4e40"
    ],
    "front.1": [
-    "limestone",
+    "stucco",
     "#e4e2da"
    ]
   },
@@ -2797,11 +2797,11 @@
     "transom": 0.5,
     "frame": "#1f2022",
     "wall": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ],
     "base": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ]
    },
@@ -2814,11 +2814,11 @@
     "pane": 2.2,
     "frame": "#1f2022",
     "wall": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ],
     "base": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ]
    },
@@ -2832,7 +2832,7 @@
     "closed": true,
     "head": 2.7,
     "wall": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ]
    }
@@ -2955,7 +2955,7 @@
     "out": 0.14,
     "to": 3.95,
     "wall": [
-     "limestone",
+     "stucco",
      "#e4e2da"
     ],
     "flutes": 3
@@ -3415,11 +3415,11 @@
     "pier": 0.4,
     "frame": "#c9cbc8",
     "wall": [
-     "limestone",
+     "stucco",
      "#dedbd0"
     ],
     "base": [
-     "limestone",
+     "stucco",
      "#dedbd0"
     ]
    }
@@ -3462,7 +3462,7 @@
   ],
   "walls": {
    "front.1": [
-    "limestone",
+    "stucco",
     "#dedbd0"
    ]
   }
@@ -3630,27 +3630,6 @@
     "#6d352c"
    ]
   },
-  "pilasters": [
-   {
-    "at": [
-     0.08,
-     0.248,
-     0.416,
-     0.584,
-     0.752,
-     0.92
-    ],
-    "wide": 0.5,
-    "out": 0.08,
-    "from": 9.72,
-    "to": 10.22,
-    "wall": [
-     "stucco",
-     "#b5654a"
-    ],
-    "body": 1
-   }
-  ],
   "stacks": [
    {
     "side": "right",
