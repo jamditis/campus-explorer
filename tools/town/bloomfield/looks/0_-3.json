@@ -2568,8 +2568,8 @@
     "sign": {
      "color": "#ad7a4a",
      "ink": "#2b2624",
-     "z": 3.55,
-     "high": 0.55,
+     "z": 3.05,
+     "high": 0.6,
      "from": 0.04,
      "to": 0.99,
      "text": "Pure Medical"
