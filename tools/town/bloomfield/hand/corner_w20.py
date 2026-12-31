@@ -1,6 +1,6 @@
 """Seven buildings of the square -2_0, each the kit's as its look says it (looks/-2_0.json), with
 what a look cannot say: the blue chimney outside the gable of a gambrel house on Clark Street; the
-yellow shutters of a gable window, the broad chimney with its dark cap and the lattice under the
+the broad chimney with its dark cap and the lattice under the
 porch of a house on Park Street; and on Bloomfield Avenue the white cornice and the cream board
 with an oval on it of the red house, and the signboard, the white pier and the pale panel of the
 garage beside it with its grey corner, the steel
@@ -158,15 +158,6 @@ def yellow(m, p, b, known):
         m.box(c, h.u, (0.36, 0.52), h.low + q.z(x, y) - 0.6, h.low + top - 0.42, brick)
         m.box(c, h.u, (0.42, 0.58), h.low + top - 0.42, h.low + top - 0.1, brick, True)
         m.box(c, h.u, (0.48, 0.64), h.low + top - 0.1, h.low + top, cap, True)
-    at, _, more = known["windows"]["front"]["attic"][0]
-    tint = {"shutter": ("wood", "trim_" + more["shutters"][1:], more["shutters"])}
-    lo, hi = h.extent[h.head]
-    q, s = h.main, h.head
-    w = houses.Wall(m, *(h.xy(*e) for e in q.side(s)), h.mats | tint)
-    c, z = lo + (hi - lo) * at - h.line(q, s)[0], h.low + q.low + more["sill"]
-    half = more.get("w", 0.75) / 2 + 0.12
-    for e in (c - half - 0.36, c + half):
-        w.slab(e, e + 0.36, z - 0.05, z + more["h"] + 0.05, 0.06, "shutter")
     # the panel of white laths under the four windows
     white, dark = looks.paint(known["trim"]), looks.paint("#4b4f4d")
     w, _, _ = wall(h, "front", 0.36, {"lath": white, "dark": dark})
