@@ -82,14 +82,14 @@ export function createRideFilm(app) {
   /**
    * The film of a trip: the shots of `shots`, or of `more` when there are none, each one whole. At each cut the film ends
    * when `ready` (a promise) has settled, so a place that is ready at once gets one shot; the link that opens the page gets
-   * none then. Past the last shot the picture blurs while it still moves, and then stands. "Skip" ends the film at once when
+   * none then. Past the last shot a picture (ride-story.js), or a blur, comes over it while it still moves. "Skip" ends the film at once when
    * all is ready; "Go back" shows past the last shot. The view stays as it is until the train can be shown. `day()`: the
    * trains of the shots; `name`: the place that loads, said once. The last picture stays on top (hold). A load that fails
    * ends it at once. Resolves to false when the visitor went back.
    */
   async function play({ shots = [], more, day = () => app.trains.plan, ready, name }) {
     const list = shots.length ? shots : more, must = !calm && (shots.length > 0 || !app.covered); // must: the first shot plays also when all is ready
-    let done = false, went = true, over = false, past = false, ended = false, covered = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
+    let done = false, went = true, over = false, past = false, ended = false, pictured = false, nudge = null; // over: skipped, or the load failed; past: no shot is left to play
     const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), woken = () => new Promise(r => { nudge = r; });
     const opens = i => went && !over && (!done || must && i === 0); // the cut before shot `i`: whether it plays
     const tell = () => { if (ended) return; skipBtn.hidden = !done || over; backBtn.hidden = done || !past; }; // `ready` can settle after this film, under the next one's buttons
@@ -124,8 +124,8 @@ export function createRideFilm(app) {
         past = true; tell();
         if (shot && !calm) { // a picture comes over the train while it still runs; with none to hand, a blur
           const blur = () => new Promise(r => { veil.addEventListener('transitionend', r, { once: true }); veil.classList.add('on'); });
-          (story.show() ?? blur()).then(() => { covered = true; nudge?.(); });
-          while (went && !done && !covered) await woken();
+          (story.show() ?? blur()).then(() => { pictured = true; nudge?.(); });
+          while (went && !done && !pictured) await woken();
         }
       }
       if (went && !done) { // nothing is drawn under the picture, so that the load has the machine

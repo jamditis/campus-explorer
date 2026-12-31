@@ -1,9 +1,8 @@
 [
- {"name": "montclair-1", "time": "18:40", "quality": "high", "lite": false, "camera": [-420, 300, 330], "target": [120, 130, -80]},
- {"name": "montclair-2", "time": "18:40", "quality": "high", "lite": false, "mode": "walk", "ground": [-200, 88], "camera": [-203, 1.65, 92], "target": [-150, 6, 95]},
- {"name": "montclair-3", "time": "18:40", "quality": "high", "lite": false, "camera": [30, 140, -985], "target": [-40, 112, -1130]},
- {"name": "montclair-4", "time": "18:40", "quality": "high", "lite": false, "camera": [181.9, 350.75, 410.6], "target": [-45, 120, 60]},
- {"name": "bloomfield-1", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "mode": "walk", "ground": [30, 7132], "camera": [30, 1.65, 7132], "target": [48, 4, 7020]},
- {"name": "bloomfield-2", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "ground": [90, 6772], "camera": [45, 40, 6850], "target": [90, 6, 6772]},
- {"name": "bloomfield-3", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "ground": [-6, 7250], "camera": [60, 70, 7420], "target": [-20, 4, 7200]}
+ {"name": "ending-montclair-1", "time": "18:40", "quality": "high", "lite": false, "camera": [-420, 300, 330], "target": [120, 130, -80], "params": {"all": "1"}},
+ {"name": "ending-montclair-2", "time": "18:40", "quality": "high", "lite": false, "mode": "walk", "ground": [-200, 88], "camera": [-203, 1.65, 92], "target": [-150, 6, 95], "params": {"all": "1"}},
+ {"name": "ending-montclair-3", "time": "18:40", "quality": "high", "lite": false, "camera": [30, 140, -985], "target": [-40, 112, -1130], "params": {"all": "1"}},
+ {"name": "ending-bloomfield-1", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "ground": [90, 6772], "camera": [45, 40, 6850], "target": [90, 6, 6772], "params": {"all": "1"}},
+ {"name": "ending-bloomfield-2", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "ground": [-6, 7250], "camera": [60, 70, 7420], "target": [-20, 4, 7200], "params": {"all": "1"}},
+ {"name": "ending-bloomfield-3", "time": "18:40", "quality": "high", "lite": false, "away": "bloomfield", "mode": "walk", "ground": [30, 7132], "camera": [30, 1.65, 7132], "target": [48, 4, 7020], "params": {"all": "1"}}
 ]
