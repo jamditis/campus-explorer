@@ -2169,7 +2169,6 @@
     "roof": "shed",
     "posts": "square",
     "rail": true,
-    "steps": 0.36,
     "flight": 0.9,
     "colors": {
      "roof": "#5a4434",
