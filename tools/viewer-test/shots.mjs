@@ -171,13 +171,13 @@ async function afterSite() {
   writeFileSync(stamp, hash); // in _site, so any other site.sh run removes it
   return site;
 }
-const PAGES = 'https://jamditis.github.io/campus-explorer/', DEPLOYS = 'repos/jamditis/campus-explorer/deployments';
+const PAGES = 'https://redhawk.world/', DEPLOYS = 'repos/jamditis/campus-explorer/deployments';
 /** The published site, when GitHub says its newest successful deployment is REF's commit; else null (REF is built). */
 async function publishedSite(ref) {
   const sha = git('rev-parse', '--verify', `${ref}^{commit}`);
   const api = (path, jq) => execFileSync('gh', ['api', path, '--jq', jq], { encoding: 'utf8', timeout: 30000, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   try {
-    const [id, live] = api(`${DEPLOYS}?environment=github-pages&per_page=1`, '.[0] | "\\(.id) \\(.sha)"').split(' ');
+    const [id, live] = api(`${DEPLOYS}?environment=cloudflare&per_page=1`, '.[0] | "\\(.id) \\(.sha)"').split(' ');
     if (live === sha && api(`${DEPLOYS}/${id}/statuses?per_page=1`, '.[0].state') === 'success') {
       const r = await fetch(`${PAGES}models/main/manifest.json`, { signal: AbortSignal.timeout(20000) }).catch(() => null);
       if (r?.ok) { console.log(`before: ${ref} at ${sha.slice(0, 12)}, the published site ${PAGES}`); return PAGES; }

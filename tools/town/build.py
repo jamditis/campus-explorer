@@ -29,6 +29,7 @@ import looks
 import loose
 import mesh as mesh_math
 import outskirts
+import outward
 import plants
 import props
 import shapely
@@ -734,6 +735,9 @@ def main(folder, out, window=None):
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)
+    turned = outward.town(m)
+    for name, at, size in turned:
+        print("inside out:", name, " x ".join(map(str, size)), "m, middle at", at)
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:
@@ -770,15 +774,17 @@ def main(folder, out, window=None):
         shifted = wide.square(None, None, where["origin"])
         mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray)
+    finish(free, astray, turned)
 
 
-def finish(free, astray):
+def finish(free, astray, turned=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
     if astray:
         sys.exit(f"{len(astray)} props and trees stand in the road (props.py)")
+    if turned:
+        sys.exit(f"{len(turned)} closed bodies are inside out (outward.py)")
 
 
 def squared(trees, i, j, cell, origin):

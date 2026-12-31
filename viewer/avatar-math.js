@@ -1,10 +1,10 @@
 // The numbers of the walking character and of the camera behind it: no three.js, no page (tests/avatar.test.mjs).
 
 /** The characters a visitor can walk as (models/walkers/<id>.glb), the first one unless they chose another. */
-const WALKERS = ['hawk', 'hoodie', 'tee'];
+const WALKERS = ['hawk', 'hoodie', 'tee', 'screech'];
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
-const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
 export const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 /** The share of the way to go in `dt` seconds, the same at every frame rate. */
 export const ease = (rate, dt) => 1 - Math.exp(-rate * dt);

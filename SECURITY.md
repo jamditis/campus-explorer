@@ -6,7 +6,7 @@ Please report security problems privately through [GitHub's private vulnerabilit
 
 ## Scope
 
-Campus explorer is a static site (three.js viewer and GLB files on GitHub Pages) plus Blender and Python scripts. There is no backend, no database, no user accounts, no forms, no cookies and no analytics. The main concerns are:
+Campus explorer is a static site (three.js viewer and GLB files on Cloudflare) plus Blender and Python scripts. There is no backend, no database, no user accounts, no forms, no cookies and no analytics. The main concerns are:
 
 - **Supply chain.** Viewer libraries are vendored in `vendor/` rather than loaded from a CDN. GitHub Actions are kept current by Dependabot and scanned by CodeQL.
 - **Secrets.** Secret scanning and push protection are on. No tokens or credentials belong in the repo. The key that publishes to Cloudflare is in the GitHub environment `cloudflare`, which only `main` may use; no pull request can read it, and only the publish step gets it.

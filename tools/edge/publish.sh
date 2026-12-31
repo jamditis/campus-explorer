@@ -1,13 +1,13 @@
 #!/bin/bash
 # Publish a built site at Cloudflare (README.md): tools/edge/publish.sh SITE [PAST]
 # A page that is open during a release asks for files of its own release, and a place that Cloudflare has not reached yet gives the old
-# ones. So a release goes out in two steps, and no page asks for a file that is not there:
+# ones. So a release goes out in two steps, and a page finds its files at a place that is one step behind or ahead:
 #   1. the site as it is, with the files that are new in this release beside it
 #   2. the new site, with the files that the last ten releases dropped beside it
 # PAST (default .past in the checkout) holds the last site (0) and what each release before it dropped (1 to 9).
 set -euo pipefail
 W=$(cd "$(dirname "$0")" && pwd); R=$(cd "$W/../.." && pwd)
-SITE=$(realpath "$1"); PAST=$(realpath -m "${2:-$R/.past}"); OUT=$R/.release # OUT: `directory` in site.toml
+SITE=$(realpath "$1"); PAST=$(realpath -m "${2:-$R/.past}"); OUT=$R/.release # OUT: `directory` in wrangler.toml
 WRANGLER=${WRANGLER:-$W/node_modules/.bin/wrangler}
 test -s "$SITE/index.html"
 
@@ -17,7 +17,7 @@ deploy() {
   rm -rf "$OUT"; mkdir -p "$OUT"
   for d in "$@"; do if [ -d "$d" ]; then cp -a --update=none "$d/." "$OUT/"; fi; done
   cp "$W/_headers" "$OUT/"
-  "$WRANGLER" deploy --config "$W/site.toml" --message "$message"
+  "$WRANGLER" deploy --config "$W/${CONFIG:-wrangler.toml}" --message "$message"
 }
 
 name=${GITHUB_SHA:-by hand}

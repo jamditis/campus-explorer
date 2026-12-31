@@ -208,7 +208,7 @@ def scroll(m, f, s, z, r):
     m.poly([f.at(a, b, 0.02) for a, b in pts], STONE)
     m.poly([f.at(s + (a - s) * 0.45, z + (b - z) * 0.45, 0.03) for a, b in pts], SHADE)
     for (a, b), (c, d) in zip(pts, pts[1:] + pts[:1], strict=True):
-        m.poly([f.at(a, b, 0.02), f.at(c, d, 0.02), f.at(c, d, -0.84), f.at(a, b, -0.84)], STONE)
+        m.poly([f.at(c, d, 0.02), f.at(a, b, 0.02), f.at(a, b, -0.84), f.at(c, d, -0.84)], STONE)
 
 
 def rail(f, a, b, z, out):

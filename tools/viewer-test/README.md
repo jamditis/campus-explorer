@@ -2,7 +2,7 @@
 
 - `shots.mjs`: screenshots of the viewer from a pose file. Every worker uses it for before/after pictures; do not write a shoot script of your own.
 - `preview.mjs`: a quick look at raw squares of a town (`tools/town/square.py`) while one works on them: `node tools/viewer-test/preview.mjs POSES.json OUT_DIR RAW.glb [MORE.glb ...] [--size 960x720]`. The viewer's own materials and light, and the street kit; no campus, no trees, no packing; 12 views in 20 s, in software. It has three slots of its own (`/tmp/campus-preview`; one slot when the load passes 40 or less than 24 GB is free) and does not wait for `shots.mjs`. A pose has absolute heights, and can name reference photographs (`photo`) that go beside its picture. The pictures of a pull request come from `shots.mjs`.
-- `smoke.mjs`: browser check of every mode and tool. CI builds the site once and runs it as four parallel parts (`--part N`) behind the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; 6 to 15 minutes for the site on hosted runners, 5 to 20 for the parts. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`.
+- `smoke.mjs`: browser check of every mode and tool. CI builds the site once and runs it as five parallel parts (`--part N`) behind the required `viewer-smoke` job (`.github/workflows/ci.yml`) on every PR and push to `main`: the runner's system Chrome, sandbox on, SwiftShader WebGL, `playwright-core` from `PLAYWRIGHT_PATH`; 6 to 15 minutes for the site on hosted runners, 5 to 20 for the parts. Run it by hand with `node tools/viewer-test/smoke.mjs` after `tools/web-export/site.sh`. Its waits have limits in seconds in which the page answers (`comes` in `lib.mjs`): one picture drawn in software can hold the page for half a minute, and a limit on the wall clock then fails a page that works. A state that is set when a key press returns is read at once.
 - `offline.mjs`: check of the offline cache (`sw.js`) on the built site: install criteria, offline reload, budget, manifest, update, kill switch, `?sw=0` (about 4 minutes; no screenshots, under the same lock as `shots.mjs`).
 - `nearcount.mjs`: what the memory caps of the viewer (`viewer/near-math.js`) come to on a built site, counted from its files without a browser: the memory round each place of the campus, the places where a cap leaves squares out, and what the film's shots still wait for. Run it when the campus has grown (a few seconds).
 - `lib.mjs`: the static server and the Chrome launch the tools use.
@@ -21,7 +21,7 @@ Chrome always runs with its sandbox on, which it cannot do as root. Started as r
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shots                 # this working tree
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/standard.json /tmp/shots --compare       # origin/main against this working tree
 node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --compare --base my-branch~1 --only overview,top
-node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://jamditis.github.io/campus-explorer/
+node tools/viewer-test/shots.mjs my-poses.json /tmp/shots --before-url https://redhawk.world/
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft --gpu                # frame times on the GPU (Legion, a4000 WSL; halo)
 node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft --gpu --compare      # before and after
 ```
@@ -29,7 +29,7 @@ node tools/viewer-test/shots.mjs tools/viewer-test/poses/frametime.json /tmp/ft 
 | Option | What it does |
 |---|---|
 | `--compare` | Before/after. Shoots `--base` (default `origin/main`; fetch first) and the working tree, and writes `<name>.before.png`, `<name>.after.png` (a strip's frames as `<name>.before-NN.png`, `<name>.after-NN.png`) and `<name>.compare.png` (before left, after right) |
-| `--base REF` | The before build. When the newest successful Pages deployment is REF's commit (`gh api`), it is the published site and nothing is built. Otherwise built once per commit with `site.sh` in a detached worktree under `~/.cache/campus-shots/<sha>`, kept for later runs (`git worktree remove` it when done). The detail levels share the repo's `.lodcache` |
+| `--base REF` | The before build. When the newest successful deployment is REF's commit (`gh api`), it is the published site and nothing is built. Otherwise built once per commit with `site.sh` in a detached worktree under `~/.cache/campus-shots/<sha>`, kept for later runs (`git worktree remove` it when done). The detail levels share the repo's `.lodcache` |
 | `--before-url URL` | Before/after against a site that is already served (the live site, for example) instead of building one |
 | `--url URL` | Shoot this site instead of the working tree. Without it the tool builds the working tree's `_site/` with `site.sh`, unless the last build came from the same tree (its commit, changes and new files with their contents) |
 | `--only a,b` | Only these poses |

@@ -34,9 +34,9 @@ def bar(m, a, b, r, mat):
              for j, k in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for p in (a, b)]  # fmt: skip
     for k in range(4):
         i = (k + 1) % 4
-        m.poly([ring[0][k], ring[0][i], ring[1][i], ring[1][k]][::-1], mat)
-    m.poly(ring[0], mat)
-    m.poly(ring[1][::-1], mat)
+        m.poly([ring[0][k], ring[0][i], ring[1][i], ring[1][k]], mat)
+    m.poly(ring[0][::-1], mat)
+    m.poly(ring[1], mat)
 
 
 def draw(q, w, door, ground, detail):
