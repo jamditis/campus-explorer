@@ -18,6 +18,9 @@ CLEAR = [
     (-142.5, 247, -127.5, 266),
     (-655.5, -252.5, -644, -239),  # a pool
 ]
+NO_YARD = [  # a drive that spread before the porch of a house with its own drive on the other side
+    [(-357.0, 474.1), (-353.7, 480.4), (-361.3, 484.3), (-364.6, 478.0)],
+]
 DRIVES = {
     # east of the green, from the north
     "north house": [(110.6, 174.9), (115.9, 174.9), (117.2, 210.0), (111.9, 210.0)],
@@ -63,7 +66,8 @@ STONE = looks.material("concrete", "#c4beb1")
 def redraw(d):
     gone = unary_union([Polygon(r) for r in NO_PAVING]).intersection(d["pave"])
     d["pave"], d["lawn"] = d["pave"].difference(gone), d["lawn"] | gone
-    old = unary_union([Polygon([(a, b), (c, b), (c, e), (a, e)]) for a, b, c, e in CLEAR])
+    old = unary_union([Polygon([(a, b), (c, b), (c, e), (a, e)]) for a, b, c, e in CLEAR]
+                      + [Polygon(r) for r in NO_YARD])  # fmt: skip
     new = unary_union([Polygon(r).buffer(0) for r in DRIVES.values()])
     new = new.difference(unary_union([d["road"], d["white"], d["yellow"], d["pave"], d["lot"]]))
     scraps = d["yard"].intersection(old).difference(new)
