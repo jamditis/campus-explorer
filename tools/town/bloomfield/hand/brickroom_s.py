@@ -1,7 +1,8 @@
 """The blue gabled house on Montgomery Street: the kit's house from its look (looks/2_-4.json).
 Its front room is brick on its two short sides too, and the gable over it has short returns of the
 eaves; the kit leaves both out where a low room stands before the gable (seen in the street, view
-of 2018). UNVERIFIED: how far the returns run."""
+of 2018). The low roof over that room is darker than the house's. UNVERIFIED: how far the returns
+run."""
 
 from pathlib import Path
 
@@ -10,6 +11,18 @@ import looks
 from shapely.geometry import Point
 
 ID = "1504534505"
+ROOF = "#4f5256"  # the dark grey shingle of the front room's roof
+
+
+class Fronted(houses.House):
+    """A house whose low room at the street has a roof of its own colour."""
+
+    def roof(self, p):
+        mats = self.mats
+        if p.y1 > self.main.y1 + 0.5:
+            self.mats = looks.recolored(mats, {"roof": ROOF})
+        super().roof(p)
+        self.mats = mats
 
 
 def build(m, p):
@@ -18,8 +31,8 @@ def build(m, p):
         return
     known, road = looks.table(Path(__file__).parents[1])[ID], p.shape("road")
     b = looks.shaped(b, known)
-    home = houses.House(m, b, looks.home_mats(b, known), p.z,
-                        lambda x, y: road.distance(Point(x, y)))  # fmt: skip
+    home = Fronted(m, b, looks.home_mats(b, known), p.z,
+                   lambda x, y: road.distance(Point(x, y)))  # fmt: skip
     with m.inferred(looks.guessed(b, known).__contains__):
         home.build(p.own.detail(Point(b["at"])))
     main, edge = home.main, houses.EDGE

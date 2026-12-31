@@ -2,7 +2,7 @@
 with what a look cannot say, seen in the street and from the air in October 2026: the colours of
 their chimneys; three chimneys that stand outside an end wall, from the ground up; the white walls
 of two glazed low wings, one on white lattice; the grey shutters of one side; the round-topped
-triple and the half-round fan in two eyebrow dormers; a door with an arched light, one with a
+triple and the half-round fan in two eyebrow dormers; a door with a
 classical frame and a wide transom; benches under a round hood; the small panes of a long dormer;
 the grooves of a garage door; the lower front gable with its window, the shingled porch gable and
 the brackets of a porch; and the half-timbered house: its jetty, the V braces in its gable, the
@@ -314,28 +314,6 @@ class Stacked(houses.House):
                         w.at(t, low, 0.0)]  # fmt: skip
                 self.m.poly(face[::way], iron)
 
-    def arched_door(self):
-        """The light of the white door: small panes with a round head."""
-        w, t = self.at_front(self.groups[0][0])
-        z, r = self.low + self.base, 0.33
-        foot, spring, o = z + 1.2, z + 1.57, -0.04
-        arc = [(t + r * math.cos(math.pi * k / 12), spring + r * math.sin(math.pi * k / 12))
-               for k in range(13)]  # fmt: skip
-        ring = [(t - r, foot), (t + r, foot), *arc]
-        self.m.poly([w.at(*q, o) for q in ring], self.mats["glass"])
-        for e in (-1, 0, 1):
-            top = spring + math.sqrt(r * r - (e * 0.13) ** 2) - 0.01
-            w.flat(t + e * 0.13 - 0.012, t + e * 0.13 + 0.012, foot, top, "frame", o + 0.01)
-        for h in (foot + 0.18, spring):
-            w.flat(t - r, t + r, h - 0.012, h + 0.012, "frame", o + 0.01)
-        for a, b, c, d in ((-0.38, -0.05, 0.2, 1.0), (0.05, 0.38, 0.2, 1.0)):  # its panels
-            line = looks.paint("#c9c9c3")
-            for q in ((a, b, c, c + 0.02), (a, b, d - 0.02, d), (a, a + 0.02, c, d),
-                      (b - 0.02, b, c, d)):  # fmt: skip
-                self.m.poly([w.at(t + s, z + h, o) for s, h in
-                             ((q[0], q[2]), (q[1], q[2]), (q[1], q[3]), (q[0], q[3]))],
-                            line)  # fmt: skip
-
     def classical_door(self):
         """Pilasters, a wide glazed transom over door and side lights, a beam with a cornice, and
         a lamp on each side; the white boards at the corners of the front gable."""
@@ -438,7 +416,7 @@ class Stacked(houses.House):
 
 
 WORKS = {TUDOR: (Stacked.braces, Stacked.wall_dormer, Stacked.pergola, Stacked.awning),
-         FAN: (Stacked.arched_door,), FRAMED: (Stacked.classical_door,),
+         FRAMED: (Stacked.classical_door,),
          WHITE: (Stacked.benches,), GARAGE: (Stacked.grooves,),
          GABLES: (Stacked.porch_work,)}  # fmt: skip
 

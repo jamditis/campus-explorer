@@ -71,7 +71,8 @@ def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
         cut = z1 - (z1 - z0) * 1.2 / (len(text) + 0.2)
         fill(wall, s0, s1, cut, z1, mat, out, text[0], tall)
         return fill(wall, s0, s1, z0, cut, mat, out, text[1:], tall)
-    text = text[0] if isinstance(text, list) else text or trade(wall, s0, s1, z0)
+    text = text[0] if isinstance(text, list) else text
+    text = text or trade(wall, s0, s1, z0)
     if not text:
         return strokes(wall, s0, s1, z0, z1, mat, out, tall)
     high = min((z1 - z0) * tall, (s1 - s0) * 0.85 / max(word(text, 1.0)[1], 0.1))
