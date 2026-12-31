@@ -10,10 +10,10 @@
   "sill": "#c9b48e",
   "frame": "#e8e5dc",
   "door": "#332c28",
-  "heads": "stone",
+  "heads": "none",
   "base": [
-   "concrete",
-   "#a8a397"
+   "brick",
+   "#a88c66"
   ],
   "levels": [
    0,
@@ -23,8 +23,8 @@
   ],
   "parapet": 1.6,
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -33,68 +33,88 @@
    "front": {
     "1": [
      [
-      0.2306,
-      "triple",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.3967,
+      0.1,
       "sash",
       {
        "sill": 1.95
       }
      ],
      [
-      0.5628,
+      0.28,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.46,
       "double",
       {
        "w": 1.8,
        "h": 2.4,
        "sill": 0.6,
-       "light": 0.7,
-       "head": "pediment"
+       "light": 0.7
       }
      ],
      [
-      0.729,
+      0.68,
       "sash",
       {
        "sill": 1.95
       }
      ],
      [
-      0.8951,
-      "triple",
+      0.88,
+      "sash",
       {
        "sill": 1.95
+      }
+     ],
+     [
+      0.1,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.28,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.68,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.88,
+      "cellar",
+      {
+       "sill": 0.3
       }
      ]
     ],
     "+": [
      [
-      0.2306,
-      "triple"
-     ],
-     [
-      0.3967,
+      0.12,
       "sash"
      ],
      [
-      0.5628,
-      "pair",
-      {
-       "w": 1.5
-      }
-     ],
-     [
-      0.729,
-      "sash"
-     ],
-     [
-      0.8951,
+      0.35,
       "triple"
+     ],
+     [
+      0.65,
+      "triple"
+     ],
+     [
+      0.88,
+      "sash"
      ]
     ]
    },
@@ -298,99 +318,75 @@
     "line": [
      [
       0,
-      0.01
-     ],
-     [
-      0.0015,
       0.55
      ],
      [
-      0.09,
+      0.102,
       0.55
      ],
      [
-      0.0915,
+      0.1035,
       0.01
      ],
      [
-      0.1685,
+      0.2145,
       0.01
      ],
      [
-      0.17,
+      0.216,
       0.55
      ],
      [
-      0.23,
+      0.284,
       0.55
      ],
      [
-      0.2315,
+      0.2855,
       0.01
      ],
      [
-      0.3085,
+      0.362,
       0.01
      ],
      [
-      0.31,
-      0.55
-     ],
-     [
-      0.37,
-      0.55
-     ],
-     [
-      0.3715,
-      0.01
-     ],
-     [
-      0.4413,
-      0.01
-     ],
-     [
-      0.4428,
+      0.3635,
       0.7
      ],
      [
-      0.6828,
+      0.6365,
       0.7
      ],
      [
-      0.6843,
+      0.638,
       0.01
      ],
      [
-      0.7485,
+      0.7145,
       0.01
      ],
      [
-      0.75,
+      0.716,
       0.55
      ],
      [
-      0.81,
+      0.784,
       0.55
      ],
      [
-      0.8115,
+      0.7855,
       0.01
      ],
      [
-      0.9085,
+      0.8965,
       0.01
      ],
      [
-      0.91,
-      0.55
-     ],
-     [
-      0.9985,
+      0.898,
       0.55
      ],
      [
       1,
-      0.01
+      0.55
      ]
     ]
    },
@@ -441,12 +437,15 @@
   "src": [
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
    "https://www.mapillary.com/app/?pKey=224828565705214",
-   "https://www.mapillary.com/app/?pKey=386882095853569"
+   "https://www.mapillary.com/app/?pKey=386882095853569",
+   "seen in the street, view of 2024",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
-   "door",
-   "base",
-   "entrances"
+   "windows.left",
+   "windows.right",
+   "windows.back",
+   "windows.front"
   ],
   "escapes": [
    {
@@ -455,13 +454,57 @@
     "wide": 4.6,
     "first": 2.3,
     "color": "#4a3029"
+   },
+   {
+    "side": "left",
+    "at": 0.9,
+    "wide": 4.6,
+    "color": "#242526"
    }
   ],
   "entrances": [
    {
-    "at": 0.5628,
+    "at": 0.46,
     "wide": 2.2,
     "color": "#d6cfc0"
+   }
+  ],
+  "awnings": [
+   {
+    "side": "front",
+    "from": 0.365,
+    "to": 0.555,
+    "z": 4.05,
+    "kind": "round",
+    "color": "#263352",
+    "high": 1.15,
+    "deep": 1.5
+   }
+  ],
+  "walls": {
+   "left": [
+    "brick",
+    "#aa9a80"
+   ]
+  },
+  "guesses": [
+   "the places of the front's windows"
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0,
+     1
+    ],
+    "wide": 1.5,
+    "out": 0.04,
+    "sides": [
+     "front"
+    ],
+    "wall": [
+     "brick",
+     "#b3a78f"
+    ]
    }
   ]
  },
@@ -478,8 +521,8 @@
   "door": "#332c28",
   "heads": "stone",
   "base": [
-   "concrete",
-   "#a8a397"
+   "brick",
+   "#9c7c5c"
   ],
   "levels": [
    0,
@@ -489,8 +532,8 @@
   ],
   "parapet": 1.6,
   "panes": [
-   3,
-   2,
+   1,
+   1,
    1,
    1
   ],
@@ -500,20 +543,20 @@
     "1": [
      [
       0.12,
-      "triple",
-      {
-       "sill": 1.95
-      }
-     ],
-     [
-      0.3099,
       "sash",
       {
        "sill": 1.95
       }
      ],
      [
-      0.4999,
+      0.32,
+      "sash",
+      {
+       "sill": 1.95
+      }
+     ],
+     [
+      0.54,
       "double",
       {
        "w": 1.8,
@@ -523,7 +566,7 @@
       }
      ],
      [
-      0.69,
+      0.72,
       "sash",
       {
        "sill": 1.95
@@ -531,35 +574,56 @@
      ],
      [
       0.88,
-      "triple",
+      "sash",
       {
        "sill": 1.95
+      }
+     ],
+     [
+      0.12,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.32,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.72,
+      "cellar",
+      {
+       "sill": 0.3
+      }
+     ],
+     [
+      0.88,
+      "cellar",
+      {
+       "sill": 0.3
       }
      ]
     ],
     "+": [
      [
       0.12,
+      "sash"
+     ],
+     [
+      0.35,
       "triple"
      ],
      [
-      0.3099,
-      "sash"
-     ],
-     [
-      0.4999,
-      "pair",
-      {
-       "w": 1.5
-      }
-     ],
-     [
-      0.69,
-      "sash"
+      0.65,
+      "triple"
      ],
      [
       0.88,
-      "triple"
+      "sash"
      ]
     ]
    },
@@ -880,26 +944,21 @@
    }
   ],
   "unverified": [
-   "door",
-   "base",
-   "sill",
-   "heads",
-   "panes",
    "windows.right",
    "windows.left",
-   "windows.back",
-   "entrances"
+   "windows.back"
   ],
   "src": [
    "https://www.mapillary.com/app/?pKey=224828565705214",
    "https://www.mapillary.com/app/?pKey=386882095853569",
-   "seen in the street, view of 2024"
+   "seen in the street, view of 2024",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "awnings": [
    {
     "side": "front",
-    "from": 0.4034,
-    "to": 0.5966,
+    "from": 0.445,
+    "to": 0.635,
     "z": 4.05,
     "kind": "round",
     "color": "#23304f",
@@ -917,7 +976,7 @@
   ],
   "entrances": [
    {
-    "at": 0.4999,
+    "at": 0.54,
     "wide": 2.2,
     "color": "#d6cfc0"
    }
@@ -927,7 +986,8 @@
   "src": [
    "https://commons.wikimedia.org/wiki/File:Bloomfield_Fire_HQ_west_jeh.jpg",
    "https://www.mapillary.com/app/?pKey=921465048414191&focus=photo",
-   "https://www.mapillary.com/app/?pKey=1629331493943766&focus=photo"
+   "https://www.mapillary.com/app/?pKey=1629331493943766&focus=photo",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "unverified": [
    "windows.right"

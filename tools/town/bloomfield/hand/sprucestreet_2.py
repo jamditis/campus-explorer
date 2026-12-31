@@ -30,7 +30,7 @@ MAPLES = ((350.8, -2.7), (325.6, -0.2), (384.9, -37.4))
 SPRUCE, BROADLEAF, BEHIND = (410.4, -98.2), (412.0, -98.2), "1289150673"
 # the foot of its middle, the way along the wall, half its width, the top of the foundation
 GARAGE = "1289150672"
-DRIVE = ((409.4603, -120.9405), (0.10122, 0.99486), 1.15, 39.12)
+DRIVE = ((409.8345, -120.7218), (0.10122, 0.99486), 1.15, 39.12)
 NEEDLES = looks.paint("#4a6350")
 WHITE, CHAIR = looks.paint("#eceae4"), looks.paint("#5b8a5f", "wood")
 LIME = ("leaf", "flower_8f9d45", "#8f9d45")
@@ -51,8 +51,7 @@ def garage(m, p):
     at, along, half, top = DRIVE
     foot = p.z(*at) - 0.1
     m.box(at, along, (half, 0.02), foot, top, looks.paint("#efeee9", "metal"))
-    for z in (top, top - 0.41):
-        m.box(at, along, (half, 0.03), z - 0.012, z + 0.012, looks.paint("#26282a", "metal"))
+    m.box(at, along, (half, 0.03), top - 0.012, top + 0.012, looks.paint("#26282a", "metal"))
     for side in (-half - 0.055, half + 0.055):
         c = (at[0] + along[0] * side, at[1] + along[1] * side)
         m.box(c, along, (0.055, 0.035), foot, top, WHITE)

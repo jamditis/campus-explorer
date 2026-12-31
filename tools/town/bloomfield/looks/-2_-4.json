@@ -5,16 +5,16 @@
   "floors": 1,
   "wall": [
    "stucco",
-   "#cdbfa3"
+   "#bdb3a1"
   ],
-  "trim": "#e6e0d2",
-  "roof": "#4a4e52",
+  "trim": "#cbc3b3",
+  "roof": "#33383d",
   "parapet": 0.9,
-  "frame": "#d8d6d0",
+  "frame": "#3a2f28",
   "walls": {
    "back": [
     "block",
-    "#b7ac96"
+    "#aea594"
    ]
   },
   "shops": [
@@ -25,15 +25,12 @@
      0.3,
      0.7
     ],
-    "sill": 0.45,
+    "sill": 0.4,
     "head": 2.8,
-    "sign": {
-     "color": "#6a2f2b",
-     "high": 0.8
-    },
+    "frame": "#3a2f28",
     "base": [
      "brick",
-     "#94644f"
+     "#935744"
     ]
    },
    {
@@ -42,16 +39,21 @@
     "doors": [
      0.5
     ],
-    "sill": 0.45,
+    "sill": 0.4,
     "head": 2.8,
-    "sign": {
-     "color": "#e9e7e0",
-     "high": 0.8
-    },
+    "frame": "#3a2f28",
     "base": [
      "brick",
-     "#94644f"
-    ]
+     "#935744"
+    ],
+    "sign": {
+     "color": "#bdb3a1",
+     "ink": "#a3262a",
+     "high": 1.2,
+     "z": 3.02,
+     "out": -0.005,
+     "text": "SHOPPING PLAZA"
+    }
    },
    {
     "from": 0.66,
@@ -60,15 +62,12 @@
      0.25,
      0.72
     ],
-    "sill": 0.45,
+    "sill": 0.4,
     "head": 2.8,
-    "sign": {
-     "color": "#2f4a3c",
-     "high": 0.8
-    },
+    "frame": "#3a2f28",
     "base": [
      "brick",
-     "#94644f"
+     "#935744"
     ]
    }
   ],
@@ -92,61 +91,34 @@
   },
   "bands": [
    {
-    "z": 3.0,
-    "color": "#b9aa8c",
-    "high": 0.15,
-    "out": 0.08,
+    "z": 4.45,
+    "color": "#cbc3b3",
+    "high": 0.14,
+    "out": 0.06,
     "sides": [
      "front",
      "left",
      "right"
     ]
-   }
-  ],
-  "pilasters": [
+   },
    {
-    "at": [
-     0.01,
-     0.345,
-     0.655,
-     0.99
-    ],
-    "wide": 0.6,
-    "out": 0.2,
-    "wall": [
-     "brick",
-     "#94644f"
-    ]
-   }
-  ],
-  "parapets": [
-   {
-    "line": [
-     [
-      0.38,
-      0
-     ],
-     [
-      0.38,
-      0.7
-     ],
-     [
-      0.62,
-      0.7
-     ],
-     [
-      0.62,
-      0
-     ]
+    "z": 4.59,
+    "color": "#cbc3b3",
+    "high": 0.14,
+    "out": 0.12,
+    "sides": [
+     "front",
+     "left",
+     "right"
     ]
    }
   ],
   "cornices": [
    {
-    "kind": "plain",
-    "color": "#e6e0d2",
-    "high": 0.35,
-    "deep": 0.25,
+    "kind": "dentil",
+    "color": "#cbc3b3",
+    "high": 0.6,
+    "deep": 0.38,
     "sides": [
      "front",
      "left",
@@ -154,6 +126,20 @@
     ]
    }
   ],
-  "unverified": true
+  "unverified": [
+   "trim",
+   "parapet",
+   "shops",
+   "walls.left",
+   "walls.right",
+   "walls.back",
+   "windows.left",
+   "windows.right",
+   "windows.back"
+  ],
+  "src": [
+   "seen in the street, view of 2018 (stucco, cornice, brick sills, shop frames, red letters)",
+   "aerial 2020 (roof, straight parapet)"
+  ]
  }
 }

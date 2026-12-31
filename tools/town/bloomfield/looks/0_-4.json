@@ -1,11 +1,7 @@
 {
  "1238387562": {
   "unverified": [
-   "door",
-   "trim",
-   "windows",
-   "porches",
-   "the small roof unit left of the white box"
+   "form"
   ],
   "name": "IHOP",
   "wall": [
@@ -15,46 +11,50 @@
   "trim": "#e2dccd",
   "frame": "#5b4a3c",
   "door": "#4b382c",
-  "roof": "#5268a8",
+  "roof": "#3f66b4",
   "front": "se",
   "windows": {
    "front": {
     "1": [
      [
-      0.07,
-      "picture"
+      0.55,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4
+      }
      ],
      [
-      0.17,
-      "picture"
+      0.645,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4
+      }
      ],
      [
-      0.27,
-      "picture"
+      0.74,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4
+      }
      ],
      [
-      0.37,
-      "picture"
-     ],
-     [
-      0.5,
-      "double"
-     ],
-     [
-      0.63,
-      "picture"
-     ],
-     [
-      0.73,
-      "picture"
-     ],
-     [
-      0.83,
-      "picture"
+      0.835,
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4
+      }
      ],
      [
       0.93,
-      "picture"
+      "picture",
+      {
+       "w": 1.7,
+       "h": 1.4
+      }
      ]
     ],
     "attic": []
@@ -63,11 +63,35 @@
     "1": [
      [
       0.2,
-      "picture"
+      "picture",
+      {
+       "w": 1.2,
+       "h": 1.4
+      }
      ],
      [
-      0.55,
-      "picture"
+      0.4,
+      "picture",
+      {
+       "w": 1.2,
+       "h": 1.4
+      }
+     ],
+     [
+      0.6,
+      "picture",
+      {
+       "w": 1.2,
+       "h": 1.4
+      }
+     ],
+     [
+      0.8,
+      "picture",
+      {
+       "w": 1.2,
+       "h": 1.4
+      }
      ]
     ],
     "attic": []
@@ -84,16 +108,20 @@
    "back": {
     "1": [
      [
-      0.4,
-      "sash"
-     ],
-     [
-      0.5,
+      0.1,
       "door"
      ],
      [
-      0.6,
+      0.3,
       "sash"
+     ],
+     [
+      0.42,
+      "sash"
+     ],
+     [
+      0.62,
+      "door"
      ]
     ],
     "attic": []
@@ -145,28 +173,32 @@
   "walls": {
    "front": [
     "stucco",
-    "#cfc3ab"
+    "#e0d6c0"
    ],
    "back": [
     "stucco",
-    "#cfc3ab"
+    "#e0d6c0"
    ],
    "right.1": [
     "stucco",
-    "#cfc3ab"
+    "#e0d6c0"
    ],
    "gable": [
     "boards",
-    "#a4633d"
+    "#7b2f2b"
    ]
   },
   "src": [
    "https://www.mapillary.com/app/?pKey=762188337781740",
    "https://www.mapillary.com/app/?pKey=963811774365846",
    "https://www.mapillary.com/app/?pKey=280786640277112",
-   "https://www.mapillary.com/app/?pKey=527361604960625"
+   "https://www.mapillary.com/app/?pKey=527361604960625",
+   "seen in the street and from the air, views of 2020 to 2025"
   ],
   "roofing": "ribbed",
-  "dormers": []
+  "dormers": [],
+  "guesses": [
+   "the small roof unit left of the white box"
+  ]
  }
 }

@@ -17,13 +17,14 @@ one pull request ([#759](https://github.com/jamditis/campus-explorer/pull/759),
 [#760](https://github.com/jamditis/campus-explorer/pull/760), [#761](https://github.com/jamditis/campus-explorer/pull/761),
 [#762](https://github.com/jamditis/campus-explorer/pull/762), [#763](https://github.com/jamditis/campus-explorer/pull/763),
 [#764](https://github.com/jamditis/campus-explorer/pull/764), [#765](https://github.com/jamditis/campus-explorer/pull/765),
-[#767](https://github.com/jamditis/campus-explorer/pull/767)), and it goes on: train 9 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
+[#767](https://github.com/jamditis/campus-explorer/pull/767), [#769](https://github.com/jamditis/campus-explorer/pull/769),
+[#776](https://github.com/jamditis/campus-explorer/pull/776)), and it goes on: train 11 is the last one described here. Only the one who runs the train commits `models/bloomfield/` and
 `viewer/bloomfield.json`: they collide in every merge. How a train runs: merge the source branches one by one (`viewer-test/poses/bloomfield.json` takes the lines of
 both sides), build and pack once, run all tests, take the same views before and after, open the pull request on `main`.
 
 **Where things are:**
 
-- The town kit [`tools/town/`](../tools/town/README.md): Newark's generator for any place.
+- The town kit [`tools/town/`](../tools/town/README.md).
 - The plan of the town: `tools/town/bloomfield/` (`place.json`, `own.py`, `looks.json` with 36 known buildings and their
   sources, `far.json`, `plan.json`), and by hand the towers, columns and stations (`landmarks.py`,
   `station.py`, `glenridge.py`) and the railway (`rails.py`).
@@ -32,7 +33,7 @@ both sides), build and pack once, run all tests, take the same views before and 
   `greenkit.py`, `openings.py`). Buildings that a table describes: `looks/<x>_<y>.json`, a file for each square of 160 m.
   What a source does not show is built inside `m.inferred()`, which puts UNVERIFIED into its name.
 - Pictures: `tools/viewer-test/poses/bloomfield.json`. In a walking view all heights are counted from the ground.
-- The viewer: `viewer/away.js` (what Newark and another place share), `viewer/bloomfield.js`, `viewer/town-trains.js`,
+- The viewer: `viewer/away.js` (another place in the campus's scene), `viewer/bloomfield.js`, `viewer/town-trains.js`,
   `viewer/ride.js`. The model is in `models/bloomfield/`.
 
 **Not done, in this order:**
@@ -61,7 +62,7 @@ both sides), build and pack once, run all tests, take the same views before and 
    - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
-   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 10 buildings without a look have the
+   - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 9 buildings without a look have the
      usual one of their year and kind (`years.json`), all UNVERIFIED.
    - Sources that may be used: drawings of the Historic American Buildings Survey, photographs of the National Register
      nominations, Wikimedia Commons, the 2020 aerial, the 2023 scan. Street-level imagery is looked at, never copied.
@@ -80,36 +81,36 @@ both sides), build and pack once, run all tests, take the same views before and 
      which somebody saw in the street; no rule adds one. Two of them find no spot at the curb: Municipal Plaza (31, -538) and
      the left sign at (-202, -316). The flashing lights of three crossings and of the one before Glen Ridge station are lit but
      do not flash (`BEACONS` and `SEEN` in `streetscape.py`).
+   - Nothing upright stands in the roadway: `Props.in_the_road` (`tools/town/props.py`) compares each prop and tree with the
+     ground as it is drawn, after the modules by hand, and the build of Bloomfield ends with an error when there is one. It does
+     not see what a module draws as faces of its own.
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
-     build of Bloomfield ends with an error when there is one. Newark's wires and lamps hang (21 parts), so it only prints them.
+     build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
 2. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
-3. Newark builds with the kit (`tools/town/newark`): 809,515 triangles, 99 fewer than the file in `models/newark/`, because
-   small loose paving is lawn now and the railway bank has 104 fewer wall triangles. Look at the bank (x -415 to 5, y 600 to
-   750) in pictures before the new file goes in.
-4. The rest of the town: a larger `box` in `place.json`, and more squares.
-5. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
+3. The rest of the town: a larger `box` in `place.json`, and more squares.
+4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
    profile is about half of it. Give that step a part of its own before the town grows more.
 
-**The squares of Bloomfield** (30 December 2026, train 9). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
+**The squares of Bloomfield** (30 December 2026, train 11). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
 
 | y \ x | -5 | -4 | -3 | -2 | -1 | 0 | 1 | 2 | 3 |
 |---|---|---|---|---|---|---|---|---|---|
-| **3** | 2/2 | 5/5 | 15/16 | 6/6 | 10/10 | 16/16 | 18/18 | 23/23 | 5/5 |
-| **2** | 6/6 | 7/7 | 8/8 | 59/59 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
-| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 19/19 | 10/11 | 32/32 | 37/37 | 1/1 |
-| **0** | 16/16 | 28/29 | 17/17 | 18/18 | 37/38 | 9/11 | 28/28 | 46/46 | 4/4 |
-| **-1** | 13/13 | 37/37 | 37/37 | 25/25 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
-| **-2** | 15/16 | 37/37 | 38/38 | 8/8 | 24/24 | 17/17 | 26/26 | 26/26 | 13/13 |
-| **-3** | 23/23 | 32/32 | 40/40 | 7/7 | 24/24 | 18/18 | 36/36 | 22/22 | 15/15 |
-| **-4** | 7/8 | 24/24 | 14/14 | 1/1 | 11/11 | 2/2 | 5/5 | 5/5 | 8/8 |
+| **3** | 2/2 | 5/5 | 15/16 | 7/7 | 11/11 | 15/15 | 18/18 | 24/24 | 5/5 |
+| **2** | 6/6 | 7/7 | 9/9 | 61/61 | 22/24 | 21/21 | 23/23 | 41/41 | 6/6 |
+| **1** | 9/9 | 18/18 | 13/13 | 21/21 | 21/21 | 10/11 | 32/32 | 37/37 | 1/1 |
+| **0** | 16/16 | 28/29 | 18/18 | 18/18 | 35/36 | 9/11 | 28/28 | 46/46 | 4/4 |
+| **-1** | 14/14 | 37/37 | 37/37 | 26/26 | 10/10 | 10/10 | 23/23 | 25/25 | 5/5 |
+| **-2** | 15/16 | 37/37 | 38/38 | 8/8 | 24/24 | 17/17 | 26/26 | 28/28 | 13/13 |
+| **-3** | 23/23 | 33/33 | 40/40 | 7/7 | 23/23 | 18/18 | 36/36 | 22/22 | 15/15 |
+| **-4** | 7/8 | 24/24 | 15/15 | 1/1 | 11/11 | 2/2 | 6/6 | 5/5 | 9/9 |
 
-Of 1,349 buildings 1,339 have a look or a module. The 1,254 looks in `looks/`: 233 are UNVERIFIED throughout (the usual look
-of their year and kind, with roof, size and height from the scan and the aerial), 1,012 in part, 9 not at all. The other
-houses are in modules. A photograph or somebody who stood there backs 771 looks; for many more only the roof's colour is
+Of 1,362 buildings 1,353 have a look or a module. The 1,265 looks in `looks/`: 66 are UNVERIFIED throughout (the usual look
+of their year and kind, with roof, size and height from the scan and the aerial), 1,043 in part, 156 not at all. The other
+houses are in modules. A photograph or somebody who stood there backs 1,132 looks; for many more only the roof's colour is
 known, from the aerial. Most others that are known in part rest on the nominations of 1977 and 1978-80 and on the state's
 survey, which describe a house in words. So most houses have not been compared with the real ones yet.
 
@@ -132,8 +133,13 @@ How to go on:
    - A large building beside s559_33 is not in the plan at all.
    - The kit cannot draw: a door with sidelights and a fanlight in one frame, a half-round light over a door, a lantern on a
      roof, pointed dormers, brackets along the slopes of a gable, a sign with two lines of words.
-   - The plan ends at x -720 and y 560. It cuts s-717_-442 and s-717_496, and two houses west of s-287_556 lie outside it.
-   - 28 outlines hold several houses that a module draws one by one, or one twin house: `joined` in `place.json` names them.
+   - The plan ends at x -720 and y 560. A house that stands across that edge is whole in the plan; the next ones are plain far
+     houses, among them two west of s-287_556 that one sees well from the street.
+   - Small buildings seen from the air that are not drawn, because no source gives their place well enough: a shed at about
+     (484, 413), garages north of s-526_-205, behind s-300_-15 and behind s-253_385 (a second one), perhaps one at (-704, -70), a
+     shed at (-672, 74), a canopy at (341, 38) and one at the corner beside 1238417704, a small house near (231, -372). Those whose
+     place is sure go into `sheds` of `place.json`, as six did in train 11.
+   - 42 outlines stay as they are, because a module draws several houses in them or a look was fitted to them: `joined` in `place.json` names them.
      All others that the scan had joined are houses of their own since train 8.
    - About a dozen doors and as many garages of looks find no room on their wall and are left out. `square.py X_Y --build`
      names them: "no room for a door".
@@ -141,7 +147,9 @@ How to go on:
      doors without one, 25 have something in the way and 16 have nothing paved within 24 m.
    - 1316392820 and 1316392821 are twin blocks with equal colors. The solar panels on the roof of s285_525 are not drawn.
 4. A building stands in one file only, and either in a table or in a module: the build stops at the first double. A sign has
-   neutral words (SHOES, GRILL), never the name of a shop or of a person.
+   the words that somebody read in the street; where nobody did, a neutral one (SHOES, GRILL).
+5. What a look calls `unverified` must be a key of a look, else the build stops (`looks.py`, `KEYS`); a sentence for people goes
+   into `guesses`. A tree whose kind somebody saw has its name in its row, and `props.species` leaves it.
 
 **To build again:** the commands are in the [kit's README](../tools/town/README.md); the build takes about 80 seconds and needs no
 survey. **To make the plan new** (a larger box) the survey is needed, which is never in the repository. Into one folder EV (box

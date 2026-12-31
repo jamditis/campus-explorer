@@ -1,5 +1,6 @@
 """A house on Belleville Avenue: the kit's house from its look (looks/2_1.json), its dormers at the
-front with round tops, as they were seen in the street in 2025, which a look cannot say.
+front and at both sides with round tops, as they were seen in the street in 2025, which a look
+cannot say; the one at the back has a gable (seen from the air).
 UNVERIFIED: the sizes and the places of the dormers."""
 
 import math
@@ -52,11 +53,11 @@ def build(m, p):
     b = looks.shaped(b, known)
     h = houses.House(m, b, looks.home_mats(b, known), p.z, lambda x, y: road.distance(Point(x, y)))
     rows = h.look["dormers"]
-    h.look["dormers"] = [d for d in rows if d["side"] != "front"]
+    h.look["dormers"] = [d for d in rows if d["side"] == "back"]
     with m.inferred(looks.guessed(b, known).__contains__):
         h.build(p.own.detail(Point(b["at"])))
         for d in rows:
-            if d["side"] == "front":
+            if d["side"] != "back":
                 dormer(h, h.dormer_row(d))
     if h.doorway:
         p.homes.append((ID, *h.doorway))

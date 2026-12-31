@@ -1,5 +1,5 @@
 """Walls of city buildings with real openings: bays, floors, reveals, glass, piers, storefronts and
-cornices. Pure: no numpy, no shapely (tests/py/test_newark_facade.py).
+cornices. Pure: no numpy, no shapely (tests/py/test_town_facade.py).
 
 A wall is one edge of an outline (anticlockwise), so its outside is to the right of a -> b. All
 openings of a wall come from a style:

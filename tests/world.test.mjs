@@ -90,14 +90,14 @@ test('collision is built before a walker, not for one who flies or stands, and i
   } finally { close(); }
 });
 
-test('Newark has solids of its own while it is shown, and a tile that comes meanwhile belongs to the campus', async () => {
+test('another place has solids of its own while it is shown, and a tile that comes meanwhile belongs to the campus', async () => {
   const n = 13, x = (n - 1) * TILE_SIZE, set = row(n), name = `t_${n - 1}_0.glb`; set.files[name] = glb({ parts: [{ name: 'Shed', at: [x, 2, 0], size: [4, 4, 4] }] });
-  const { app, world, close } = await campus({ ...set, profile: 'lite' }), newark = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20)), train = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2)), top = x => world.raycast(new THREE.Vector3(x, 30, 0), DOWN, 60)?.object ?? null;
+  const { app, world, close } = await campus({ ...set, profile: 'lite' }), town = new THREE.Mesh(new THREE.BoxGeometry(20, 1, 20)), train = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2)), top = x => world.raycast(new THREE.Vector3(x, 30, 0), DOWN, 60)?.object ?? null;
   try {
     await until(() => outlined(world)); const last = world.tiles.at(-1), get = globalThis.fetch; let open, asked = false; const gate = new Promise(r => { open = r; }); assert.ok(!last.root); assert.equal(top(0).name, 'Roof');
     globalThis.fetch = async (url, o) => { if (String(url.url ?? url).endsWith(`main/${name}`)) { asked = true; await gate; } return get(url, o); };
-    app.camera.position.x = x; await until(() => asked); newark.updateMatrixWorld(); world.holdCampus(true); world.useGuest(); world.addGuest(newark); world.addSolid(train); assert.equal(top(0), train);
-    open(); await until(() => last.root); assert.equal(top(x), null, 'it is not in Newark'); world.removeSolid(train); assert.equal(top(0), newark);
-    world.clearGuest(); world.holdCampus(false); assert.equal(top(x).name, 'Shed'); assert.notEqual(top(0), newark); globalThis.fetch = get;
+    app.camera.position.x = x; await until(() => asked); town.updateMatrixWorld(); world.holdCampus(true); world.useGuest(); world.addGuest(town); world.addSolid(train); assert.equal(top(0), train);
+    open(); await until(() => last.root); assert.equal(top(x), null, 'it is not in the other place'); world.removeSolid(train); assert.equal(top(0), town);
+    world.clearGuest(); world.holdCampus(false); assert.equal(top(x).name, 'Shed'); assert.notEqual(top(0), town); globalThis.fetch = get;
   } finally { close(); }
 });

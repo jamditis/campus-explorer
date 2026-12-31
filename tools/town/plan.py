@@ -39,6 +39,7 @@ E0, N0, FT = 575880.0, 738340.0, 3937 / 1200
 CAR = {"primary", "secondary", "tertiary", "residential", "unclassified", "primary_link",
        "secondary_link", "tertiary_link", "living_street"}  # fmt: skip
 FAST = {"motorway", "motorway_link"}
+RIM = 24.0  # metres past the plan's box in which a house that stands across its edge is looked for
 TREES = ["HoneyLocust", "LondonPlane", "PinOak", "RedMaple"]
 
 
@@ -499,8 +500,8 @@ def roofed(built, x, y, z, look, ground, banks, bounds, under, byhand):
     """{id: row} of the houses with sloping roofs, and of every roof that the map does not have.
     `under`: a tree of the points below the eaves; `byhand`, from place.json: `joined`, {id: ids} of
     the outlines that hold several houses which a hand module draws one by one, with the houses
-    beside them that it does not draw, and `turned`, {id: degrees} of the houses whose wings hide
-    from the scan which way they stand."""
+    beside them that it does not draw, `turned`, {id: degrees} of the houses whose wings hide from
+    the scan which way they stand, and `sheds` (shed), what the scan takes for no roof."""
     joined, turned = byhand.get("joined", {}), byhand.get("turned", {})
     jobs = []
     for k, q, _ in built:
@@ -513,8 +514,9 @@ def roofed(built, x, y, z, look, ground, banks, bounds, under, byhand):
         if len(i) > 60:
             jobs.append((k, i, frame_of(list(q.exterior.coords))))
     taken = unary_union([banks, *(q for _, q, _ in built)])
-    for i in houseplan.clusters(x, y, taken, bounds):
-        jobs.append((f"s{x[i].mean():.0f}_{y[i].mean():.0f}", i, None))
+    x0, y0, x1, y1 = bounds
+    for i in houseplan.clusters(x, y, taken, (x0 - RIM, y0 - RIM, x1 + RIM, y1 + RIM)):
+        jobs.append((called(x[i], y[i], bounds), i, None))
     global _one
 
     def _one(job):
@@ -528,9 +530,8 @@ def roofed(built, x, y, z, look, ground, banks, bounds, under, byhand):
         reach = math.hypot(x1 - x0, y1 - y0) / 2
         low = under.query_ball_point([(x0 + x1) / 2, (y0 + y1) / 2], reach)
         rows = houseplan.houses(points, z[i], ground, under.data[low])
-        at = [points[j].mean(0) for j, _ in rows]  # the largest keeps the name of them all
-        named = [(f"s{c[0]:.0f}_{c[1]:.0f}" if n else k, r)
-                 for n, (c, (_, r)) in enumerate(zip(at, rows, strict=True))]  # fmt: skip
+        named = [(called(*points[j].T, bounds) if n else k, r)  # the largest keeps the whole's name
+                 for n, (j, r) in enumerate(rows)]  # fmt: skip
         for n, (name, _) in enumerate(named):
             if name in turned:
                 j, way = rows[n][0], math.radians(turned[name])
@@ -542,7 +543,34 @@ def roofed(built, x, y, z, look, ground, banks, bounds, under, byhand):
 
     with multiprocessing.get_context("fork").Pool() as pool:
         got = pool.map(_one, jobs, chunksize=4)
-    return {k: r for rows in got for k, r in rows}
+    rows = {k: r for rows in got for k, r in rows if within(r, bounds)}
+    return rows | {k: shed(*v, ground) for k, v in byhand.get("sheds", {}).items()}
+
+
+def called(x, y, bounds):
+    """The name of a roof that the map does not have: the middle of its points in the plan's box."""
+    here = (x > bounds[0]) & (x < bounds[2]) & (y > bounds[1]) & (y < bounds[3])
+    here = here if here.any() else ~here
+    return f"s{x[here].mean():.0f}_{y[here].mean():.0f}"
+
+
+def within(row, bounds):
+    """Whether a house reaches into the plan's box: then it is the plan's, whole."""
+    q = Polygon(row["body"][0][0])
+    return q.intersection(box(*bounds)).area > 0.05 * q.area
+
+
+def shed(x, y, wide, deep, way, eaves, rise, kind, ground):
+    """The row of a small building measured on the aerial: the middle, the size and the direction
+    (degrees) of its walls, the height of its eaves, how steep its roof is, its kind (roofs.py)."""
+    a, b = math.cos(math.radians(way)), math.sin(math.radians(way))
+    to = lambda s, t: [round(x + s * a - t * b, 2), round(y + s * b + t * a, 2)]  # noqa: E731
+    low, w, d = round(float(ground(x, y)), 2), wide / 2, deep / 2
+    half = {"ridge_x": d, "ridge_y": w, "hip": min(w, d), "flat": 0.0}[kind]
+    return dict(low=low, at=to(-w, -d), turn=[round(a, 5), round(b, 5)],
+                parts=[[0.0, wide, 0.0, deep, kind, eaves, rise]],
+                body=[[[to(-w, -d), to(w, -d), to(w, d), to(-w, d)],
+                       round(low + eaves + half * rise, 2)]])  # fmt: skip
 
 
 def tones(rows, colour, road, bounds):
@@ -551,6 +579,7 @@ def tones(rows, colour, road, bounds):
     gain = np.array([0x5B, 0x5D, 0x61]) / np.maximum(street * 255, 1)
     for row in rows:
         q = Polygon(row["body"][0][0]).buffer(-0.6)
+        q = q.intersection(box(*bounds))
         x0, y0, x1, y1 = q.bounds if not q.is_empty else (0, 0, 0, 0)
         small = (x0, y0, x1, y1) = [math.floor(x0), math.floor(y0), math.ceil(x1), math.ceil(y1)]
         i, j = (round((a - b) / cover.STEP) for a, b in ((x0, bounds[0]), (y0, bounds[1])))
@@ -601,21 +630,42 @@ def edged(bodies):
                                 not b["id"].startswith("s")) for b in bodies])  # fmt: skip
 
 
-def renew(out, homes, ev, origin, road, bounds, joined):
+def named(homes, old):
+    """The rows by the names of `old`: a house whose middle has moved a little keeps its name."""
+    form = lambda b: Polygon(b["body"][0][0]).buffer(0)  # noqa: E731
+    news, names = {k: form(r) for k, r in homes.items() if k.startswith("s")}, {}
+    for n, g in sorted(((k, form(b)) for k, b in old.items() if k.startswith("s")),
+                       key=lambda e: -e[1].area):  # fmt: skip
+        best = max(news, key=lambda k: news[k].intersection(g).area)
+        if best not in names and news[best].intersection(g).area > 0.6 * g.area:
+            names[best] = n
+    out = {names.get(k, k): r for k, r in homes.items() if k in names or k not in names.values()}
+    for k in names.values():  # who had this name by its middle, and is another house
+        if k in homes and k not in names:
+            c = news[k].centroid
+            out[f"s{c.x:.0f}_{c.y:.0f}"] = homes[k]
+    return out
+
+
+def renew(out, homes, ev, origin, road, bounds, joined, gone):
     """Only the houses that the map does not have, anew in the plan `out`: a row stays as it is
-    unless its outline has changed, and always where a hand module stands on it (`joined`)."""
+    unless a third of its outline has changed, and always where a module or a look stands on it
+    (`joined`). `gone`: the buildings that somebody saw to be none."""
     plan, uses = json.loads(out.read_text()), structures(ev, origin)
-    old = {b["id"]: b for b in plan["buildings"]}
+    old = {b["id"]: b for b in plan["buildings"] if b["id"] not in gone}
+    homes = named(homes, old)
 
     def same(k):
         a, b = (Polygon(q["body"][0][0]).buffer(0) for q in (old[k], homes[k]))
-        return a.symmetric_difference(b).area < 0.01 * a.area
+        return a.symmetric_difference(b).area < 0.3 * a.area
 
     stays = {k for k in homes if k in old and (k in joined or same(k))}
     fresh = [used(dict(id=k) | homes[k], uses) for k in homes if k[0] == "s" and k not in stays]
     tones(fresh, cover.aerial(ev, origin, bounds), road, bounds)
     rows = {b["id"]: b for b in fresh}
-    kept = [rows.pop(k, b) for k, b in old.items() if not k.startswith("s") or k in homes]
+    kept = [
+        rows.pop(k, b) for k, b in old.items() if not k.startswith("s") or k in homes or k in joined
+    ]
     every = [*kept, *rows.values()]
     edges = edged(every)
     plan["buildings"] = [b for b in every if b["id"] not in edges]
@@ -630,7 +680,7 @@ def renew(out, homes, ev, origin, road, bounds, joined):
 def main(folder, evidence, only=""):
     where, out = read_place(folder), Path(folder) / "plan.json"
     ev, origin, bounds = Path(evidence), where["origin"], where["box"]
-    frame, joined = box(*bounds), where.get("joined", {})
+    frame, joined, gone = box(*bounds), where.get("joined", {}), where.get("gone", {})
     ways, rels, nodes = read_osm(ev / "osm", origin)
     pts = np.load(ev / "lid" / "lidar.npz")["pts"]
     x, y, z, cls = pts[:, 0] - origin[0], pts[:, 1] - origin[1], pts[:, 2], pts[:, 3]
@@ -643,7 +693,7 @@ def main(folder, evidence, only=""):
     built = areas(ways, rels, lambda t: t.get("building", "no") not in ("no", "roof")
                   and t.get("location") != "underground")  # fmt: skip
     built = [(k, g, t) for k, q, t in built for g in getattr(q, "geoms", [q])
-             if g.area > 25 and frame.contains(g.centroid)]  # fmt: skip
+             if g.area > 25 and frame.contains(g.centroid) and k not in gone]  # fmt: skip
     built.sort(key=lambda b: -b[1].area)
     known = [q for _, q, _ in built]
     houses = unary_union(known)
@@ -662,6 +712,7 @@ def main(folder, evidence, only=""):
         eaves = eaves[z[eaves] < ground(x[eaves], y[eaves]) + 2.6]
         under = cKDTree(np.c_[x[eaves], y[eaves]])
         homes = roofed(built, rx, ry, rz, look, ground, banks, bounds, under, where)
+        homes = {k: r for k, r in homes.items() if k not in gone}
         found = [Polygon(r["body"][0][0]).buffer(0) for r in homes.values()]
         kept = [q for k, q, _ in built if k not in homes]
         houses = unary_union(kept + found)
@@ -669,7 +720,7 @@ def main(folder, evidence, only=""):
     road, strips = streets(ways)
     road = road.intersection(frame).difference(houses.buffer(0.4))
     if only == "--houses":
-        renew(out, homes, ev, origin, road, bounds, joined)
+        renew(out, homes, ev, origin, road, bounds, joined, gone)
         return
     bars, places = crossings(ways, road)
     white, yellow = lines(strips, places, road)
@@ -782,18 +833,12 @@ def main(folder, evidence, only=""):
                for p, t in ways.values() if t.get("railway") == "rail" and len(p) > 1
                for g in [LineString(p).intersection(frame)] if g.geom_type == "LineString"
                and not g.is_empty],
-        tram=[[[round(a, 2), round(b, 2)] for a, b in g.coords]
-              for p, t in ways.values() if t.get("railway") == "light_rail" and len(p) > 1
-              and t.get("tunnel") != "yes" for g in [LineString(p).intersection(frame)]
-              if g.geom_type == "LineString" and not g.is_empty],
         buildings=[b for b in bodies if b["id"] not in edges],
         kinds=TREES,
         trees=beside(
             trees(x, y, z, pts[:, 5], ground,
                   unary_union([houses.buffer(1.0), banks.buffer(3), road.buffer(-5)]), bounds),
             road),
-        lamps=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
-               if t.get("highway") == "street_lamp" and frame.contains(Point(p))],
         signals=[[round(p[0], 2), round(p[1], 2)] for p, t in nodes
                  if t.get("highway") == "traffic_signals" and frame.contains(Point(p))],
     )  # fmt: skip

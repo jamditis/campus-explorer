@@ -41,6 +41,7 @@ UNVERIFIED = {
     "east_steel_figures_UNVERIFIED",
     "roof_machines_UNVERIFIED", "memorial_stair_UNVERIFIED", "roof_machines_cases_UNVERIFIED",
     "east_porch_front_UNVERIFIED",
+    "halls_porch_landing_UNVERIFIED",
 }  # fmt: skip
 
 

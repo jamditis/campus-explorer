@@ -1,8 +1,8 @@
 {
  "about": "The street kit (tools/kit), written by tools/web-export/kit_pack.mjs: each prop with the metres past which it is not drawn, its triangles at three levels, the box a walker cannot enter and where its lamp is",
  "file": "street.glb",
- "bytes": 1248908,
- "sha256": "479d43eeadee1615ef62aef2410e1c8abd14a1da916fb1d7d721bf6ad70e8c15",
+ "bytes": 1218352,
+ "sha256": "8a7f86776eb2ca11420f6bca1d627cccef1299682cad0332a2b5a7e1b049e24e",
  "kinds": {
   "arborvitae": {
    "reach": 260,
@@ -50,6 +50,14 @@
     6.6
    ]
   },
+  "bed_flowers": {
+   "reach": 120,
+   "tris": [
+    465,
+    84,
+    12
+   ]
+  },
   "bench": {
    "reach": 200,
    "tris": [
@@ -95,6 +103,14 @@
     1
    ]
   },
+  "bloom": {
+   "reach": 120,
+   "tris": [
+    86,
+    43,
+    21
+   ]
+  },
   "box_signal": {
    "reach": 160,
    "tris": [
@@ -113,9 +129,9 @@
   "cabinet_utility": {
    "reach": 170,
    "tris": [
-    295,
-    120,
-    24
+    304,
+    40,
+    28
    ],
    "solid": [
     -0.24,
@@ -128,9 +144,9 @@
   "cafe_set": {
    "reach": 130,
    "tris": [
-    1399,
-    414,
-    78
+    576,
+    156,
+    132
    ],
    "solid": [
     -0.7,
@@ -138,6 +154,14 @@
     0.7,
     0.35,
     0.75
+   ]
+  },
+  "canna": {
+   "reach": 160,
+   "tris": [
+    720,
+    408,
+    120
    ]
   },
   "car_crossover": {
@@ -370,9 +394,9 @@
   "hydrant": {
    "reach": 170,
    "tris": [
-    878,
-    234,
-    54
+    1523,
+    541,
+    90
    ],
    "solid": [
     -0.2,
@@ -385,9 +409,9 @@
   "hydrant_cream": {
    "reach": 170,
    "tris": [
-    878,
-    234,
-    54
+    1523,
+    541,
+    90
    ],
    "solid": [
     -0.2,

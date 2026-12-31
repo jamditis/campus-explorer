@@ -89,7 +89,7 @@ export function createLabels(app) {
   }
 
   function measure(all = false) {
-    if (!visible || (app.away && !app.named)) return;
+    if (!visible) return;
     for (const l of labels) if (all || !l.w) { l.w = l.el.offsetWidth; l.h = l.el.offsetHeight; }
   }
 

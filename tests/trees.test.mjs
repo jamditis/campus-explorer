@@ -76,13 +76,13 @@ test('a tree wears the picture of its kind at its age, or else of its kind', asy
 
 test('the pictures of the cards are of the trees that the page grows, in the views the viewer reads', async () => {
   const { TREE_AZ, TREE_EL, TREE_FRAME, viewsOf, rowOf } = await import('../viewer/treecards-math.js'), { KINDS } = await import('../viewer/trees-math.js');
-  const { habitOf, AGES } = await import('../viewer/tree-grow-math.js'), { ROWS } = await import('../tools/treebake/bake.mjs'), { readFileSync } = await import('node:fs');
+  const { habitOf, AGES, HABIT, EVERGREENS } = await import('../viewer/tree-grow-math.js'), { ROWS } = await import('../tools/treebake/bake.mjs'), { readFileSync } = await import('node:fs');
   const meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url))), { rows } = meta;
   assert.deepEqual(meta.az, TREE_AZ); assert.deepEqual(meta.el, TREE_EL); assert.equal(meta.frame, TREE_FRAME);
   assert.deepEqual(meta.grid, [viewsOf().length, rows.length]); assert.deepEqual(rows.map(r => [r.name, r.age]), ROWS);
   // baked again when a tree grows another way: its first seed and its width say so
   for (const r of rows) { const S = habitOf(r.name, r.age), n = `${r.name} ${r.age}`; assert.equal(r.seed, S.seeds[0], n); assert.equal(r.width, S.box, n); assert.ok(r.r > 0.48 && r.r < 0.75, n); assert.ok(r.wood.every(v => v > 0.03 && v < 0.4), n); }
-  for (const name of [...KINDS, 'OldCedar']) for (const age of Object.keys(AGES)) assert.ok(rowOf(rows, { name, age }) >= 0, name);
+  for (const name of [...KINDS, ...Object.keys(HABIT), ...Object.keys(EVERGREENS)]) for (const age of Object.keys(AGES)) assert.ok(rowOf(rows, { name, age }) >= 0, name);
   for (const f of ['treecards.webp', 'treecards-tone.webp', 'treecards-n.webp']) assert.ok(readFileSync(new URL(`../viewer/${f}`, import.meta.url)).length < 300000, f);
 });
 

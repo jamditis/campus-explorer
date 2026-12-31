@@ -10,10 +10,8 @@ LOD: a prop is built three times, `lod` 0 (seen from 1 m on), 1 (from about 18 m
 triangles that each may have.
 """
 
-import json
 import math
 from contextlib import contextmanager
-from pathlib import Path
 
 import numpy as np
 
@@ -21,6 +19,7 @@ CREASE = math.cos(math.radians(38))
 # what the viewer makes of each: viewer/props.js
 MATS = (
     "paint",  # painted metal, plastic, stone, wood, soil: its colour alone
+    "petal",  # flowers: the colour times the instance's own tint
     "gloss",  # a car's body: the colour times the instance's own tint
     "glass",  # a car's window, a shelter's pane: dark and smooth
     "lens",  # the glass of a street lamp over a road, lit after dark
@@ -29,7 +28,6 @@ MATS = (
     "hedge",  # the same for a hedge with level sides
 )
 PROPS = {}
-ASSETS = Path(__file__).with_name("assets")
 
 
 def prop(name, most=(1800, 450, 70), solid=None, reach=260, unverified=True):
@@ -213,20 +211,6 @@ class Shape:
         for i in range(n):
             j = (i + 1) % n
             self.poly([rear[i], rear[j], front[j], front[i]], mat, back or colour)
-
-    def taken(self, name, lod, mat="paint", tint=None):
-        """A ready CC0 model that kit_take.mjs made small (assets/NAME.json); `tint`: one colour for
-        all of it, its own light and dark kept."""
-        d = json.loads((ASSETS / f"{name}.json").read_text())[lod]
-        p, c = np.array(d["p"]).reshape(-1, 3) / 1000, np.array(d["c"]).reshape(-1, 3)
-        f = np.array(d["f"]).reshape(-1, 3)
-        k = c[f].mean(1)
-        if tint:
-            grey = k.mean(1) / max(1, k.mean())
-            k = np.clip(
-                np.array([int(tint[i : i + 2], 16) for i in (1, 3, 5)]) * grey[:, None], 0, 255
-            )
-        self.tris(p, f, mat, ["#" + bytes(int(v) for v in r).hex() for r in k])
 
     # ---- the end ----
     def count(self):

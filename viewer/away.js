@@ -1,5 +1,5 @@
-// Another place in the campus's scene: Newark (viewer/ride.js) or Bloomfield (viewer/bloomfield.js). Its roots stand in the same
-// Three.js scene; the campus's groups stay in it but hidden, and the campus's per-frame work pauses. One place at a time.
+// Another place in the campus's scene: Bloomfield (viewer/bloomfield.js). Its roots stand in the same Three.js scene; the
+// campus's groups stay in it but hidden, and the campus's per-frame work pauses.
 
 // what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
 const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
@@ -12,19 +12,18 @@ export function createAway(app, { trees, props }) {
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
   function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name, if any) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`. */
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`. */
   async function enter({ id, bounds, limit, spawn, placed, places }, list) {
-    saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, labels: app.tools?.labels?.visible, places: app.places, rooms: app.roomPlaces, map: app.tools?.hud?.map };
+    saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
     app.world.holdCampus(true); app.world.useGuest();
-    app.away = id; document.body.classList.add('away'); document.body.dataset.away = id; app.emit('away', { place: id }); roots = [];
+    app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
     app.limit = { ...limit }; app.home = { x: spawn.x, z: spawn.z };
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
-    app.named = !!places?.length;
-    if (app.named) { document.body.classList.add('named'); name(places, []); } else { app.tools?.labels?.setVisible(false); app.tools?.hud?.setMap(false); }
+    name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
     const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
@@ -46,13 +45,10 @@ export function createAway(app, { trees, props }) {
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    roots = []; app.away = null; document.body.classList.remove('away', 'named'); delete document.body.dataset.away; app.emit('away', { place: null });
+    roots = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
-      const { named } = app; if (named) name(saved.places, saved.rooms); app.named = false;
-      if (saved.labels) app.tools?.labels?.setVisible(true);
-      if (saved.map && !named) app.tools?.hud?.setMap(true); // a named place has the map too: on or off as the visitor left it
-      saved = null;
+      name(saved.places, saved.rooms); saved = null;
     }
     look(stop); for (const [o, v] of held) o.visible = v;
     held = []; app.world.holdCampus(false); trees.leave(); props.visit(null); app.emit('ground', { fresh: true });

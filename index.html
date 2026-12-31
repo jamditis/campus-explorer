@@ -88,6 +88,12 @@ try {
         <button type="button" id="view-first" class="active" aria-pressed="true">First person</button>
         <button type="button" id="view-third" aria-pressed="false">Third person</button>
       </div>
+      <div class="mode walk-as" role="group" aria-label="Walk as" hidden>
+        <button type="button" data-walker="hawk" aria-pressed="false">Red hawk</button>
+        <button type="button" data-walker="hoodie" aria-pressed="false">Hoodie</button>
+        <button type="button" data-walker="tee" aria-pressed="false">T-shirt</button>
+        <button type="button" data-walker="screech" aria-pressed="false">Screech</button>
+      </div>
       <div class="row"><button type="button" id="jump">Jump</button><button type="button" id="respawn">Back to start</button></div>
       <p id="walk-status" role="status" aria-live="polite"></p>
     </div>
@@ -190,7 +196,7 @@ if (document.documentElement.classList.contains('poster')) {
 <section id="info" class="card" aria-labelledby="info-title" hidden>
   <div class="info-head"><h2 id="info-title">About this map</h2><button type="button" id="info-close" class="icon" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div>
   <p>Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · skyline © <a href="https://overturemaps.org/" target="_blank" rel="noopener">Overture Maps Foundation</a> · houses in Bloomfield © <a href="https://gis-fema.hub.arcgis.com/pages/usa-structures" target="_blank" rel="noopener">USA Structures</a>, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
-  <p>Surfaces: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) · Heights: NJ and USGS LiDAR · Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, Caldwell airport · Trains: NJ Transit</p>
+  <p>Surfaces: <a href="https://ambientcg.com/" target="_blank" rel="noopener">ambientCG</a> (CC0) · Walkers: <a href="https://quaternius.com/" target="_blank" rel="noopener">Quaternius</a> (CC0) · Heights: NJ and USGS LiDAR · Weather: <a href="https://www.weather.gov/" target="_blank" rel="noopener">National Weather Service</a>, Caldwell airport · Trains: NJ Transit</p>
   <dl class="info-stats">
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>

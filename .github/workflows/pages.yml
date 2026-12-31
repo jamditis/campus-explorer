@@ -1,5 +1,5 @@
 name: site
-# Builds the site GitHub Pages serves from the committed files (tools/web-export/site.sh: detail levels, shared
+# Builds the site and publishes it at Cloudflare (redhawk.world) from the committed files (tools/web-export/site.sh: detail levels, shared
 # images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
 # its checks pass on main. Pull requests build the generated files without committing them (#136).
 
@@ -11,6 +11,10 @@ on:
       deploy:
         type: boolean
         default: false
+    secrets:
+      # a workflow that is called gets the key of its environment only when the caller names it
+      CLOUDFLARE_API_TOKEN:
+        required: false
 
 permissions:
   contents: read
@@ -51,22 +55,54 @@ jobs:
             for d in models/main models/main/levels models/main/land models/main/geo models/main/tex; do echo "| $d | $(du -sb _site/$d | cut -f1) |"; done
             echo "| manifest total_bytes | $(python3 -c "import json;print(json.load(open('_site/models/main/manifest.json'))['total_bytes'])") |"
           } >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-pages-artifact@v5
+      - name: Pack the site for Cloudflare
+        if: inputs.deploy && github.ref == 'refs/heads/main'
+        run: tar -cf site.tar _site
+      - uses: actions/upload-artifact@v7
         if: inputs.deploy && github.ref == 'refs/heads/main'
         with:
-          path: _site
+          name: site
+          path: site.tar
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
 
-  deploy:
+  cloudflare:
+    # tools/edge/README.md. The environment gives its key to main alone, and only the publish step gets it
     if: inputs.deploy && github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
+    timeout-minutes: 15
     environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
+      name: cloudflare
+      url: https://redhawk.world/
     steps:
-      - id: deploy
-        uses: actions/deploy-pages@v5
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Cloudflare's tool
+        run: npm ci --ignore-scripts --prefix tools/edge
+      - uses: actions/download-artifact@v8
+        with:
+          name: site
+      - name: Unpack the site
+        run: tar -xf site.tar && rm site.tar
+      - name: The last site and what the releases before it dropped
+        uses: actions/cache/restore@v6
+        with:
+          path: .past
+          key: past-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: past-
+      - name: Publish
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          WRANGLER_SEND_METRICS: 'false'
+        run: tools/edge/publish.sh _site
+      - uses: actions/cache/save@v6
+        with:
+          path: .past
+          key: past-${{ github.run_id }}-${{ github.run_attempt }}

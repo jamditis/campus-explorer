@@ -89,6 +89,34 @@ class Corners(unittest.TestCase):
         self.assertGreater(out["brick"].area, 10)
         self.assertLess(out["brick"].difference(out["pave"]).area, 0.01)
 
+    def test_masts_and_things_stand_on_the_walks_and_arms_end_over_the_road(self):
+        d = {k: streetlines.whole(PLAN[k]) for k in ("road", "white", "yellow", "pave", "lawn",
+                                                     "yard", "lot")}  # fmt: skip
+        d = sixcorners.redraw(d, box(-300, -500, 200, 0))
+        road = d["road"] | d["white"] | d["yellow"]
+        houses = streetlines.whole([b["body"][0][0:1] for b in PLAN["buildings"]])
+        c = sixcorners
+        feet = c.feet() + c.BINS + [c.FLAG, c.POT, c.POT_WEST, c.POT_NORTH, c.POT_SHOP, c.CABINET]
+        for q in feet + [k[0] for k in c.LAMPS]:
+            with self.subTest(at=q):
+                self.assertTrue(d["pave"].contains(Point(q)))
+                self.assertGreater(road.distance(Point(q)), 0.4)
+                self.assertGreater(houses.distance(Point(q)), 0.6)
+        for k, (foot, end, *_) in enumerate(c.ARMS):
+            self.assertTrue(road.contains(Point(end)), end)
+            for other in c.feet()[k + 1 :]:  # no two masts at one corner
+                self.assertGreater(Point(foot).distance(Point(other)), 3)
+
+    def test_the_crossings_are_white_bars(self):
+        d = {k: Polygon() for k in ("white", "yellow")}
+        d["road"] = box(-70, -430, 40, -300)
+        sixcorners.painted(d)
+        for a, b, _ in sixcorners.CROSSINGS:
+            line = LineString([a, b])
+            self.assertGreater(len(streetlines.areas(line.buffer(0.05) & d["white"])), 6)
+            self.assertAlmostEqual(line.intersection(d["white"]).length / line.length, 0.45,
+                                   delta=0.12)  # fmt: skip
+
 
 if __name__ == "__main__":
     unittest.main()

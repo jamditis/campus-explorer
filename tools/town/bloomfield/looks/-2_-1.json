@@ -1202,14 +1202,7 @@
   ]
  },
  "s-213_-69": {
-  "src": [
-   "planning application, 1 June 2025, sheet PB-010 (street photographs)"
-  ],
-  "unverified": [
-   "roof",
-   "door",
-   "windows"
-  ],
+  "unverified": true,
   "dormers": [],
   "front": "sw",
   "parts": [
@@ -2354,10 +2347,10 @@
     "pier": 0.25
    },
    {
-    "from": 0.74,
+    "from": 0.76,
     "to": 0.98,
     "doors": [],
-    "pane": 2.4,
+    "pane": 1.1,
     "sill": 0.45,
     "head": 2.75,
     "frame": "#1f2123",
@@ -2367,10 +2360,6 @@
   "windows": {
    "front": {
     "1": [
-     [
-      0.335,
-      "door"
-     ],
      [
       0.45,
       "garage",
@@ -2425,15 +2414,6 @@
     "color": "#ddd6c0",
     "high": 1.0,
     "out": 0.04,
-    "sides": [
-     "left"
-    ]
-   },
-   {
-    "z": 3.2,
-    "color": "#27406f",
-    "high": 0.8,
-    "out": 0.05,
     "sides": [
      "left"
     ]
@@ -3851,5 +3831,44 @@
     "attic": []
    }
   }
+ },
+ "s-263_-41": {
+  "front": "w",
+  "wall": [
+   "block",
+   "#e9e8e2"
+  ],
+  "trim": "#efeee9",
+  "roof": "#e4e3dd",
+  "porches": [
+   {
+    "kind": "none"
+   }
+  ],
+  "chimneys": [],
+  "garage": "#8f9294",
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.5,
+      "garage",
+      {
+       "w": 3.0
+      }
+     ]
+    ],
+    "attic": []
+   },
+   "left": [],
+   "right": [],
+   "back": []
+  },
+  "unverified": [
+   "door"
+  ],
+  "guesses": [
+   "the width of the door"
+  ]
  }
 }

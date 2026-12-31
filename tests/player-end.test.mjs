@@ -49,7 +49,7 @@ test('the camera behind the walker looks for a wall when it moves, and four time
   const s = await start('walk', 'third'), { app, player } = s; for (let i = 0; i < 60; i++) player.step(1 / 60, REST);
   s.reset(); for (let i = 0; i < 60; i++) player.step(1 / 60, REST); assert.ok(s.rays >= 3 && s.rays <= 5, `${s.rays} rays in a second`);
   s.reset(); for (let i = 0; i < 60; i++) player.step(1 / 60, { ...REST, lookX: 0.01 }); assert.equal(s.rays, 60);
-  const back = app.camera.position.distanceTo(player.position); app.world.wall = { distance: 1.3 }; // a tile came in with a wall
+  const back = app.camera.position.distanceTo(player.position); app.world.wall = { distance: 1.3, normal: new THREE.Vector3(0, 0, -1) }; // a tile came in with a wall
   for (let i = 0; i < 20; i++) player.step(1 / 60, REST); assert.ok(app.camera.position.distanceTo(player.position) < back - 1);
 });
 
@@ -72,4 +72,15 @@ test('back to the start: only the start itself has a known height, home and the 
 test('a walk to another place in the meantime ends the first one, also between the building and the ground outside it', async () => {
   const { app, player } = await start('walk'); let warmed = 0, second = null; app.world.warm = async () => { if (++warmed === 2) second = player.teleport(5, 5); };
   assert.equal(await player.teleport(900, 0, null, { outside: () => ({ x: 930, z: 0 }) }), null); assert.equal(await second, true); assert.deepEqual([player.position.x, player.position.z], [5, 5]);
+});
+
+test('a curb with a sloped face is one step up, and a bank of two steps still stops the walker', async () => {
+  for (const [high, over] of [[0.15, true], [0.35, true], [0.49, true], [0.8, false]]) {
+    const { app, player } = await start('walk'), face = 0.08, n = new THREE.Vector3(0, face, high).normalize(); // it rises toward -z over 8 cm
+    const at = z => (z > -2 ? 0 : z < -2 - face ? high : (-2 - z) / face * high);
+    app.world.raycast = (o, d, far) => { const y = at(o.z); return y > o.y || o.y - y > far ? null : { point: new THREE.Vector3(o.x, y, o.z), normal: o.z <= -2 && o.z >= -2 - face ? n : new THREE.Vector3(0, 1, 0), distance: o.y - y }; };
+    app.world.pushOut = (a, b, r, out) => { if (high <= 0.5 || a.z - r > -2 - face || a.z < -2 - face) return false; out.z = -2 - face + r - a.z; return true; };
+    for (let i = 0; i < 90; i++) player.step(1 / 60, { ...REST, moveZ: 1 });
+    assert.equal(player.position.z < -3, over, `${high} m: ${player.position.z}`); assert.ok(!over || Math.abs(player.position.y - high) < 1e-6);
+  }
 });

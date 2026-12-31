@@ -1028,7 +1028,7 @@
   "dormers": [
    {
     "side": "front",
-    "at": 0.5,
+    "at": 0.34,
     "wide": 4.2,
     "high": 1.75,
     "back": 1.4,
@@ -1076,7 +1076,7 @@
    {
     "kind": "open",
     "at": 0.5,
-    "wide": 7.8,
+    "wide": 7.4,
     "deep": 2.4,
     "roof": "shed",
     "posts": "square",
@@ -2922,11 +2922,16 @@
   ]
  },
  "s-432_-141": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#e0d7b9"
+   "#ecebe5"
   ],
   "garage": "#dedbd0",
   "chimneys": [],
@@ -2966,14 +2971,23 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#a9abab",
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-427_-122": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#ccd3d8"
+   "#b3b6b7"
   ],
   "garage": "#dedbd0",
   "chimneys": [],
@@ -3013,14 +3027,23 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#74808a",
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-416_-112": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#ebe6d8"
+   "#aeb1b0"
   ],
   "garage": "#c9c5b8",
   "chimneys": [],
@@ -3056,14 +3079,23 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#838c80",
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-422_-104": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#d9d8cf"
+   "#e9e8e3"
   ],
   "garage": "#dedbd0",
   "chimneys": [],
@@ -3103,14 +3135,34 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#d9dad8",
+  "parts": [
+   [
+    0,
+    7.5,
+    0,
+    7,
+    "flat",
+    2.95,
+    0
+   ]
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-415_-83": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#b7c2ca"
+   "#ebeae4"
   ],
   "garage": "#dedbd0",
   "chimneys": [],
@@ -3150,7 +3202,11 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#4c4f52",
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-418_-68": {
   "unverified": true,
@@ -3247,11 +3303,16 @@
   }
  },
  "s-338_-42": {
-  "unverified": true,
+  "unverified": [
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
-   "#e9e5d9"
+   "#cdb795"
   ],
   "garage": "#dedbd0",
   "chimneys": [],
@@ -3291,10 +3352,32 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#87898a",
+  "parts": [
+   [
+    0,
+    7,
+    0,
+    7,
+    "hip",
+    2.59,
+    0.4
+   ]
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-352_-41": {
-  "unverified": true,
+  "unverified": [
+   "wall",
+   "roof",
+   "garage",
+   "windows",
+   "trim",
+   "porches"
+  ],
   "trim": "#efece3",
   "wall": [
    "siding",
@@ -3338,7 +3421,22 @@
     ],
     "attic": []
    }
-  }
+  },
+  "roof": "#87898a",
+  "parts": [
+   [
+    0,
+    7.5,
+    0,
+    7.5,
+    "hip",
+    2.16,
+    0.38
+   ]
+  ],
+  "src": [
+   "seen from above in Google Earth, by eye, December 2026"
+  ]
  },
  "s-454_-125": {
   "trim": "#4f3b2d",

@@ -4,7 +4,8 @@
 const MOUSE_SENSITIVITY = 0.0022; // rad per pixel
 const TOUCH_LOOK = 0.004; // rad per pixel
 const STICK_RADIUS = 56; // px
-const STICK_RUN = 0.9;
+const STICK_RUN = 1.25; // pushed past its ring by a quarter, the stick runs, and walks again once back inside
+const STICK_LEASH = 1.35; // farther than this the ring comes after the thumb, so the way back is never long
 const STICK_DEAD = 0.12; // a resting thumb's wobble moves nothing
 const STICK_STRAIGHT = 0.2; // sideways under this share of forward is dropped: a push ahead walks straight
 const STICK_ZONE = 0.45; // left share of the canvas that spawns the move stick
@@ -87,6 +88,15 @@ export function stickMove(moveX, moveZ, dead = STICK_DEAD, straight = STICK_STRA
   const [x, z] = applyDeadZone(moveX, moveZ, dead);
   if (Math.abs(x) >= straight * Math.abs(z)) return [x, z];
   return [0, Math.sign(z) * Math.hypot(x, z)];
+}
+
+/**
+ * A thumb `dx`, `dy` px from the ring's middle: how far the ring comes after it, and whether the walker runs (`was`: ran already).
+ * @returns {{dx: number, dy: number, run: boolean}}
+ */
+export function stickLeash(dx, dy, radius, was) {
+  const far = Math.hypot(dx, dy) / radius, k = far > STICK_LEASH ? 1 - STICK_LEASH / far : 0;
+  return { dx: dx * k, dy: dy * k, run: far > (was ? 1 : STICK_RUN) };
 }
 
 // Squared response keeps small stick movements precise while full deflection still turns fast.
@@ -208,6 +218,7 @@ export function createInput(canvas, overlay, options = {}) {
     stickEl.style.left = `${stick.x - rect.left}px`;
     stickEl.style.top = `${stick.y - rect.top}px`;
     thumbEl.style.transform = `translate(${stick.knobX}px, ${stick.knobY}px)`;
+    stickEl.classList.toggle('touch-run', stick.run);
     stickEl.hidden = false;
   }
 
@@ -337,10 +348,11 @@ export function createInput(canvas, overlay, options = {}) {
 
   on(canvas, 'pointermove', (e) => {
     if (stick && e.pointerId === stick.id) {
+      const pull = stickLeash(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS, stick.run); stick.x += pull.dx; stick.y += pull.dy;
       const s = stickFromTouch(e.clientX - stick.x, e.clientY - stick.y, STICK_RADIUS);
       stick.moveX = s.moveX; // raw: the walk filter is applied when the intent is read, in the mode of that moment
       stick.moveZ = s.moveZ;
-      stick.run = s.amount > STICK_RUN;
+      stick.run = pull.run;
       stick.knobX = s.knobX;
       stick.knobY = s.knobY;
       drawStick();
@@ -352,7 +364,7 @@ export function createInput(canvas, overlay, options = {}) {
       const dy = e.clientY - t.y;
       t.x = e.clientX;
       t.y = e.clientY;
-      if (lookTouches.size >= 2) {
+      if (mode === 'fly' && lookTouches.size >= 2) { // two fingers change the speed of a flight; on foot there is nothing to pinch
         const d = currentPinch();
         zoom += (d - pinchDist) / PINCH_SCALE;
         pinchDist = d;

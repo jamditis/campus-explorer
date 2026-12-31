@@ -10,6 +10,7 @@ UNVERIFIED: the south side and the back.
 import math
 
 import garden
+import kerbside
 from houseparts import balustrade, barrel, clad, hipped, pitch, porch, stairs, win
 from quad import Frame
 from shapely.ops import unary_union
@@ -19,12 +20,12 @@ ID = "786595797"
 WHITE = ("plaster", "trim_f0ede2", "#f0ede2")
 BROWN = ("wood", "trim_4a2b27", "#4a2b27")
 TAN = ("wood", "trim_9a7a5e", "#9a7a5e")
-OAK = ("wood", "trim_a9643b", "#a9643b")
+OAK = ("wood", "trim_c29a68", "#c29a68")
 AMBER = ("metal", "trim_c9a24a", "#c9a24a")
 IRON = ("metal", "trim_232527", "#232527")
 ROOF = ("shingle", "roof_54524f", "#54524f")
 PIER = ("brick", "wall_brick_7d4c3d", "#7d4c3d")
-MATS = {"wall": ("siding", "wall_siding_efe8cf", "#efe8cf"), "case": WHITE, "sash": WHITE,
+MATS = {"wall": ("siding", "wall_siding_f2f0ea", "#f2f0ea"), "case": WHITE, "sash": WHITE,
         "glass": GLASS, "trim": WHITE, "shutter": ("wood", "trim_44647f", "#44647f"),
         "slat": ("wood", "trim_38556e", "#38556e"), "brown": BROWN, "oak": OAK, "amber": AMBER,
         "iron": IRON, "base": PIER}  # fmt: skip
@@ -75,13 +76,15 @@ def building(m, ground):
 def build(m, p):
     building(m, p.z)
     f = frame(m)
-    gold = ("wood", "trim_8f9a45", "#8f9a45")
-    for n, r, high, mat in ((1.2, 0.55, 0.7, gold), (2.2, 0.6, 0.75, gold), (3.2, 0.5, 0.7, gold),
-                            (8.4, 0.55, 0.72, gold), (9.4, 0.6, 0.75, gold), (10.4, 0.5, 0.7, gold),
-                            (-0.9, 1.25, 2.6, garden.BODY), (12.9, 1.35, 2.7, garden.BODY),
-                            (14.6, 0.8, 0.9, garden.BODY)):  # fmt: skip
-        spot = f.at(-1.75, n)
-        garden.bush(m, spot, p.z(*spot), r, high, mat)
+    for n, r, high in ((2.9, 1.3, 2.3), (0.2, 1.35, 2.4), (8.7, 0.9, 1.5), (10.3, 1.0, 1.7),
+                       (12.2, 1.15, 2.1), (14.0, 1.0, 1.6)):  # fmt: skip
+        spot = f.at(-2.1, n)  # large round yews
+        garden.bush(m, spot, p.z(*spot), r, high)
+    with m.inferred():  # UNVERIFIED: the places of the meter and of the pole with its solar panel
+        kerbside.put(p, "meter_station", f.at(-12.0, 9.0))
+        x, y, z = kerbside.pole(m, p, f.at(-12.0, 1.5), high=7.0)
+        m.box((x + 0.2, y - 0.2), (1.0, 0.0), (0.3, 0.3), z + 4.4, z + 4.44,
+              ("metal", "roof_1d2430", "#1d2430"), True)  # fmt: skip
 
 
 def pairs(s, z, wide=0.62, gap=0.84, rise=0.16, shut=True):

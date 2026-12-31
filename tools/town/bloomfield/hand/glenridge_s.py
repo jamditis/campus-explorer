@@ -1,8 +1,8 @@
 """Houses of the Glen Ridge district with what their National Register entries tell and a look
 cannot say: pent roofs and an arched board on a gable, a fan over the steps, polygonal dormers,
 porches with a round or a polygonal end, a diamond window. The houses themselves are those of their
-looks (looks/-4_1.json, looks/-5_0.json). One house and a church hall that the plan's edge cuts get
-the frame of the aerial. UNVERIFIED: the sizes of all these parts."""
+looks (looks/-4_3.json, looks/-5_0.json). One house that the plan's edge cuts gets the frame of the
+aerial. UNVERIFIED: the sizes of all these parts."""
 
 import json
 import math
@@ -20,42 +20,125 @@ from shapely.ops import unary_union
 TABLE = looks.table(Path(__file__).parents[1])
 EDGE = {  # where the plan's edge cuts the outline: a corner and the direction of x, from the aerial
     "s-715_35": ([-716.6, 25.2], [0.65, 0.76]),
-    "s-709_133": ([-702.2, 119.2], [0.65, 0.76]),
 }
 # pent roofs: (part, side, height); arch: (part, side); fan: (side, at, height, out); recess: how
 # far
 # the ground floor stands back under the main roof, with the look's porch in it; cornice: the dormer
 # that has one; screen: the part that is a screened porch; room: the enclosed part of a porch is a
 # part of the look, with windows and no door of its own; corner: the front porch carried back
-# to the wing (x0, x1, y0, y1, its roof); down: the garage doors that lie lower
+# to the wing (x0, x1, y0, y1, its roof); down: the garage doors that lie lower;
+# pale: the colour of the flat roofs; returns: how far the front porch goes back along both side
+# walls (UNVERIFIED); dark: the screened part of a porch (from, to along y, its front); terrace: a
+# low brick landing with steps before the front (x0, x1, y0, y1); balcony: a white rail there;
+# cap: the pale top of a chimney (x, y, z); stair: the brown stair at the end of the street wall
+# (x0, x1, its top landing's end, its foot at the pavement)
 MORE = {
-    "s-553_186": {"pent": [(0, "e", 5.75)], "pediment": [("e", 3.6, 2.0, 2.85, 2.85)]},
-    "s-589_217": {"pent": [(0, "e", 6.3)]},
-    "s-614_235": {"pent": [(0, "s", 6.4), (0, "n", 6.4)], "dormer": [(6.2, 5.2, 1.45, 7.6, 10.5)]},
-    "s-572_202": {
-        "dormer": [(4.6, 13.6, 1.35, 7.4, 9.7), (12.4, 6.6, 1.2, 7.6, 10.0)],
-        "gable": (2.75, 6.4, 9.0, 4.8),
-        "screen": 2,
-    },
-    "s-579_284": {"recess": 2.2, "cornice": 0},
     "s-657_76": {"recess": 2.3},
-    "s-516_555": {"modillions": True},
+    "s-516_555": {
+        "modillions": True,
+        "terrace": (0.6, 3.4, 12.0, 15.2),
+        "balcony": True,
+        "cap": (14.25, 7.25, 11.4),
+        "stair": (20.1, 21.5, 26.2, 31.2),
+    },
     "s-655_50": {"down": [0.25, 0.75]},
     "s-665_33": {"down": [0.256, 0.744]},
-    "s-534_244": {"arch": [(1, "w")]},
-    "s-555_263": {"fan": ("e", 5.8, 3.0, 2.78), "room": True},
-    "s-642_1": {"pediment": [("w", 3.4, 2.5, 3.55, 3.15, 0.24)]},
-    "s-651_155": {"corner": (3.0, 10.0, 10.6, 14.0, 3.9)},
-    "s-700_15": {"round": (17.0, 12.0, 2.1, 12, 3.4)},
-    "s-667_91": {"round": (13.8, 3.6, 2.7, 8, 3.3)},
-    "1427130807": {"fan": ("w", 24.4, 2.82, 0.04)},
+    "s-642_1": {
+        "returns": 2.5,
+        "pediment": [("w", 7.3, 2.5, 3.55, 3.15, 0.3)],
+        "tympanum": "#aebb9c",
+    },
+    "s-651_155": {"pale": "#e8e8e4", "corner": (3.0, 10.0, 10.6, 14.0, 3.9)},
+    "s-700_15": {"round": (17.0, 12.0, 2.1, 12, 3.4), "dark": (7.0, 10.0)},
+    "s-667_91": {"round": (13.8, 9.6, 2.7, 8, 3.3), "square": True},
     "s-715_35": {},
-    "s-709_133": {},
 }
 IDS = set(MORE)
-HALL = [(-716.0, 146.0), (-704.2, 135.2), (-711.5, 126.8), (-720.4, 118.0), (-720.4, 141.5)]
+# drawn in full wherever they stand: rails with all their bars, small panes
+FINE = {"s-657_76", "s-642_1", "s-651_155", "s-700_15", "s-667_91", "s-715_35"}
+STACKS = {  # chimneys of another colour than the kit's, seen in October 2026
+    "s-667_91": ("stucco", "#d9d9d4"),
+    "s-700_15": ("brick", "#a98b6c"),
+    "s-642_1": ("brick", "#96664e"),
+}
 PLAN = json.loads((Path(__file__).parents[1] / "plan.json").read_text())["buildings"]
 ROWS = {b["id"]: b for b in PLAN if b["id"] in IDS}
+
+
+class Home(houses.House):
+    """A house whose flat roofs or whose porch differ from the kit's."""
+
+    def roof(self, p):
+        more, mats = MORE[self.row["id"]], self.mats
+        if "returns" in more and p not in self.solids:
+            wrapped_roof(self, p, more["returns"])
+            return
+        if "pale" in more and p.kind == "flat":
+            self.mats = mats | {"roof": looks.paint(more["pale"])}
+        super().roof(p)
+        self.mats = mats
+
+
+def wrapped_roof(h, p, back):
+    """The roof of a porch on the west front (`p`) that goes on `back` metres along the south and
+    the north wall: three slopes that meet in hips, their boards, the ceiling of both ends."""
+    x0, y0, y1, rise = p.x0, p.y0, p.y1, p.rise
+    wall, end = h.wall_line(h.main, "w"), h.wall_line(h.main, "w") + back
+    run, z = wall - x0, p.low
+    top = z + rise * run
+    h.face([(x0, y1, z), (x0, y0, z), (wall, y0 + run, top), (wall, y1 - run, top)], "roof")
+    board = lambda a, b: h.face(  # noqa: E731
+        [(*a, z - houses.EDGE), (*b, z - houses.EDGE), (*b, z), (*a, z)], "trim")  # fmt: skip
+    board((x0, y1), (x0, y0))
+    for y, s, way in ((y0, "s", 1), (y1, "n", -1)):
+        side = h.wall_line(h.main, s)
+        at = z + rise * abs(side - y)
+        ring = [(x0, y, z), (end, y, z), (end, side, at), (wall, side, at),
+                (wall, y + way * run, top)]  # fmt: skip
+        h.face(ring[::way], "roof")
+        board(*((x0, y), (end, y))[::way])
+        low = z - houses.EDGE
+        h.face([(end, y, low), (end, side, low), (end, side, at), (end, y, z)][::way], "trim")
+        h.face([(wall, y, low), (wall, side, low), (end, side, low), (end, y, low)][::way], "trim")
+
+
+def returned(h, back):
+    """The floor, the columns and the rail under the two ends of that roof."""
+    p = next(q for q in h.parts if q not in h.solids)
+    wall, base = h.wall_line(h.main, "w"), h.base
+    end, spec = wall + back - 0.25, TABLE[h.row["id"]]["porches"][0]
+    head = lambda *_: p.low - 0.05  # noqa: E731
+    for s, y in (("s", p.y0 + 0.25), ("n", p.y1 - 0.25)):
+        a, b = sorted((y, h.wall_line(h.main, s)))
+        deck = [h.xy(*q) for q in ((wall, a), (end, a), (end, b), (wall, b))]
+        foot = min(h.ground(*q) for q in deck) - 0.3
+        h.m.prism(deck, foot, h.low + base - 0.12, h.mats["base"], top=False)
+        h.m.prism(deck, h.low + base - 0.12, h.low + base, h.mats["floor"], bottom=True)
+        h.fronts.append(deck)
+        run, cuts = ((wall, y), (end, y)), [0.0, end - wall]
+        if s == "s":
+            porches.bay(h, run, s, cuts, (), base, head, spec | {"bare": [0]})
+        else:
+            porches.bay(h, run[::-1], s, cuts, (), base, head, spec | {"bare": [-1]})
+        porches.bay(h, ((end, a), (end, b)), "e", [0.0, b - a], (), base, head,
+                    {"posts": "none"})  # fmt: skip
+
+
+def dark(h, a, b):
+    """The part of the east front's porch between y = `a` and `b` behind dark fly screens."""
+    mats = h.mats | {"screen": looks.paint("#343936", "metal")}
+    p = next(q for q in h.parts if q not in h.solids)
+    wall, front = h.wall_line(h.main, "e") + 0.02, p.x1 - 0.55
+    z0, z1 = h.low + h.base, h.low + p.low - 0.2
+    for q, r in (((wall, a), (front, a)), ((front, a), (front, b)), ((front, b), (wall, b))):
+        for c, d in ((q, r), (r, q)):
+            w = Wall(h.m, h.xy(*c), h.xy(*d), mats)
+            w.flat(0, w.len, z0, z1, "screen", 0.01)
+            n = max(1, round(w.len / 1.0))
+            for k in range(n + 1):
+                t = min(max(w.len * k / n, 0.03), w.len - 0.03)
+                w.flat(t - 0.03, t + 0.03, z0, z1, "trim", 0.02)
+            w.flat(0, w.len, z0 + 0.85, z0 + 0.91, "trim", 0.02)
 
 
 def row(b):
@@ -77,9 +160,26 @@ def ground(b):
 
 
 def footprint():
-    out = Polygon(HALL).buffer(-0.2)
+    out = Polygon()
     for b in ROWS.values():
         out |= ground(row(b))
+    return out
+
+
+def plaza():
+    """The walk along the front of the house on the high lawn: from the paved spot before the brick
+    landing at the right end past the porch to the left, then down to the stair in the street wall
+    (aerial 2020; its bend under the trees is a guess)."""
+    b = row(ROWS["s-516_555"])
+    (x, y), (ux, uy) = b["at"], b["turn"]
+    out = Polygon()
+    for x0, x1, y0, y1 in (
+        (0.2, 3.8, 15.0, 18.0),
+        (0.2, 21.5, 16.7, 18.0),
+        (20.1, 21.5, 17.0, 26.4),
+    ):
+        r = box(x0, y0, x1, y1).exterior.coords
+        out |= Polygon([(x + ux * s - uy * t, y + uy * s + ux * t) for s, t in r])
     return out
 
 
@@ -120,8 +220,9 @@ def fan(w, s, z, r):
         )
 
 
-def rounded(h, x, y, r, n, high):
-    """The end of a porch as a drum of `n` sides: floor, columns outside the walls, a low roof."""
+def rounded(h, x, y, r, n, high, square=False):
+    """The end of a porch as a drum of `n` sides: floor, columns outside the walls with a rail
+    between them, a low roof. `square`: posts in place of the columns."""
     c, m, low = h.xy(x, y), h.m, h.low
     turn = math.atan2(h.u[1], h.u[0]) + math.pi / n
     disc = [
@@ -131,14 +232,31 @@ def rounded(h, x, y, r, n, high):
     foot = min(h.ground(*q) for q in disc) - 0.3
     m.prism(disc, foot, low + h.base - 0.1, h.mats["base"])
     m.prism(disc, low + h.base - 0.1, low + h.base + 0.01, h.mats["floor"], bottom=True)
-    for q in disc:
+    stand = {}
+    for k, q in enumerate(disc):
         q = (c[0] + (q[0] - c[0]) * 0.93, c[1] + (q[1] - c[1]) * 0.93)
         d = (q[0] - h.at[0], q[1] - h.at[1])
         e = (d[0] * h.u[0] + d[1] * h.u[1], d[0] * h.v[0] + d[1] * h.v[1])
         if all(
             not (p.x0 - 0.1 < e[0] < p.x1 + 0.1 and p.y0 - 0.1 < e[1] < p.y1 + 0.1) for p in h.parts
         ) and not h.before_a_door(e):
-            column(m, q, 0.13, low + h.base, low + high - 0.2, h.mats["trim"], 8)
+            stand[k] = q
+            if square:
+                m.box(q, h.u, (0.1, 0.1), low + h.base, low + high - 0.2, h.mats["trim"])
+            else:
+                column(m, q, 0.13, low + h.base, low + high - 0.2, h.mats["trim"], 8)
+    for k, a in stand.items():
+        b = stand.get((k + 1) % n)
+        mid = b and ((a[0] + b[0]) / 2 - h.at[0], (a[1] + b[1]) / 2 - h.at[1])
+        if not b or h.before_a_door(tuple(mid[0] * e[0] + mid[1] * e[1] for e in (h.u, h.v))):
+            continue
+        w, z = Wall(m, a, b, h.mats), low + h.base
+        for z0, z1 in ((0.82, 0.9), (0.1, 0.16)):
+            m.box(w.at(w.len / 2, 0)[:2], w.u, (w.len / 2, 0.03), z + z0, z + z1, h.mats["trim"],
+                  bottom=True)  # fmt: skip
+        for j in range(1, max(2, round(w.len / 0.17))):
+            t = w.len * j / max(2, round(w.len / 0.17))
+            m.box(w.at(t, 0)[:2], w.u, (0.018, 0.018), z + 0.16, z + 0.82, h.mats["trim"])
     turned(
         m,
         c,
@@ -256,6 +374,52 @@ def modillions(h, p):
             w.slab(t - 0.06, t + 0.06, z - 0.26, z - 0.12, 0.08, "trim", back=-0.2)
 
 
+def balcony(h, p):
+    """A white rail round the flat roof of the front porch."""
+    back = {"s": "n", "n": "s", "e": "w", "w": "e"}[h.head]
+    z = h.low + p.low + 0.02
+    for s, (a, b) in edges(p, 0.25).items():
+        if s == back:
+            continue
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+        for z0, z1 in ((0.1, 0.17), (0.72, 0.8)):
+            w.slab(0, w.len, z + z0, z + z1, 0.03, "trim", back=-0.03)
+            w.flat(0, w.len, z + z0, z + z1, "trim", -0.029)
+        n = round(w.len / 0.2)
+        for k in range(n + 1):
+            q = 0.05 if k in (0, n) else 0.02
+            c = w.at(w.len * k / n, 0)[:2]
+            h.m.box(c, w.u, (q, q), z, z + (0.92 if k in (0, n) else 0.75), h.mats["trim"])
+
+
+def terrace(h, x0, x1, y0, y1):
+    """A low landing of red brick at the end of the front, open to the front, where three steps go
+    down to the walk."""
+    m, deep, high = h.m, 0.32, 0.16
+    size = lambda c, d: (h.xy((x0 + x1) / 2, (c + d) / 2), h.u, ((x1 - x0) / 2, (d - c) / 2))  # noqa: E731
+    low = h.ground(*h.xy((x0 + x1) / 2, y1))
+    tread = looks.paint("#b9aea0")
+    for k in range(3):
+        z, out = low + high * (3 - k), y1 - deep * (2 - k)
+        m.box(*size(y0, out), low - 0.3, z - 0.05, h.mats["wall"])
+        m.box(*size(y0, out + 0.02), z - 0.05, z, tread if k else h.mats["wall"])
+
+
+def street_stair(h, x0, x1, back, front):
+    """The brown stair at the left end of the street wall, up to the walk on the lawn, between two
+    low cheeks."""
+    m, mid = h.m, (x0 + x1) / 2
+    brown = looks.material("brownstone", "#7d5c49")
+    size = lambda a, b, c, d: (h.xy((a + b) / 2, (c + d) / 2), h.u, ((b - a) / 2, (d - c) / 2))  # noqa: E731
+    foot, top = h.ground(*h.xy(mid, front)), h.ground(*h.xy(mid, back)) + 0.02
+    n = max(3, math.ceil((top - foot) / 0.17))
+    for k in range(n):
+        m.box(*size(x0, x1, back, front - 0.32 * (n - 1 - k)), foot - 0.4,
+              top - (top - foot) * k / n, brown)  # fmt: skip
+    for a in (x0 - 0.3, x1):
+        m.box(*size(a, a + 0.3, back + 0.6, front - 0.3), foot - 0.4, top + 0.35, brown)
+
+
 def door_down(h, at):
     """A garage door drawn down to the ground where that lies lower than the floor."""
     lo, hi = h.extent[h.head]
@@ -308,15 +472,32 @@ def corner(h, x0, x1, y0, y1, top):
 def extras(h, more):
     m, low = h.m, h.low
     if "recess" in more:
-        recessed(h, more["recess"], TABLE[h.row["id"]]["porches"][0])
+        spec = TABLE[h.row["id"]]["porches"][0]
+        with h.painted(spec):
+            recessed(h, more["recess"], spec)
     if "cornice" in more:
         dormer_cornice(h, h.look["dormers"][more["cornice"]])
     if "corner" in more:
-        corner(h, *more["corner"])
+        with h.painted(TABLE[h.row["id"]]["porches"][0]):
+            corner(h, *more["corner"])
+    if "returns" in more:
+        returned(h, more["returns"])
+    if "dark" in more:
+        dark(h, *more["dark"])
     if "screen" in more:
         screen(h, h.parts[more["screen"]])
     if "modillions" in more:
         modillions(h, h.parts[-1])
+    if "balcony" in more:
+        balcony(h, h.parts[-1])
+    if "terrace" in more:
+        terrace(h, *more["terrace"])
+    if "cap" in more:
+        x, y, z = more["cap"]
+        m.box(h.xy(x, y), h.u, (0.4, 0.52), low + z - 0.05, low + z + 0.12, looks.paint("#ddd8ca"),
+              bottom=True)  # fmt: skip
+    if "stair" in more:
+        street_stair(h, *more["stair"])
     if "down" in more:
         for at in more["down"]:
             door_down(h, at)
@@ -335,6 +516,10 @@ def extras(h, more):
             "gable",
             wide * (slope[0] if slope else 0.36),
         )
+        if "tympanum" in more:  # its small gable has the wall's colour, not the trim's
+            up, z0 = wide * slope[0] - 0.2, low + z + 0.03
+            pts = [(t - wide / 2 + 0.3, z0), (t + wide / 2 - 0.3, z0), (t, z0 + up)]
+            m.poly([w.at(*q, out + 0.02) for q in pts], looks.paint(more["tympanum"]))
     for part, s in more.get("arch", []):
         w, _ = side_wall(h, s, h.parts[part], houses.OVER + 0.02)
         sides.ring(w, w.len / 2, low + h.parts[part].low, w.len * 0.38, 0.2, "trim", n=12)
@@ -384,7 +569,7 @@ def extras(h, more):
         )
         turned(m, c, [(r * 1.18, low + z1), (0, low + z1 + r * 1.25)], h.mats["roof"], 6, turn)
     if "round" in more:
-        rounded(h, *more["round"])
+        rounded(h, *more["round"], square=more.get("square", False))
 
 
 def build(m, p):
@@ -401,25 +586,19 @@ def build(m, p):
         back = MORE[b["id"]].get("recess")
         if back:  # the porch is drawn by hand, and the front wall stands back under the roof
             b = b | {"says": b["says"] | {"porches": [{"kind": "none"}]}}
-        h = houses.House(m, b, looks.home_mats(b, known), p.z, near)
+        mats = looks.home_mats(b, known)
+        if b["id"] in STACKS:
+            mats["chimney"] = looks.material(*STACKS[b["id"]])
+        h = Home(m, b, mats, p.z, near)
         if "room" in MORE[b["id"]]:  # low and narrow at the street, but closed: not a porch
             h.is_porch = lambda *_: False
         if back:
             h.main.over[h.front(h.main)] = back
         with m.inferred(looks.guessed(b, known).__contains__):
-            h.build(p.own.detail(Polygon(b["body"][0][0])))
+            near_road = p.own.detail(Polygon(b["body"][0][0]))
+            h.build(2 if b["id"] in FINE else near_road)
         with m.inferred():
             extras(h, MORE[b["id"]])
-            if b["id"] == "s-709_133":  # the white flat roof of the hall, as far as the plan goes
-                top = b["low"] + 7.1
-                wall, roof = h.mats["wall"], looks.paint("#d9d9d6")
-                m.prism(HALL[::-1], b["low"] - 0.8, top, wall, top=False)
-                m.prism([(x, y) for x, y in HALL[::-1]], top, top + 0.15, roof)
-                w = Wall(m, HALL[1], HALL[0], h.mats)
-                for k in range(4):
-                    t = w.len * (k + 0.5) / 4
-                    for z in (b["low"] + 1.4, b["low"] + 4.5):
-                        sides.flat_window(w, t, z, 1.9, 1.7, known, "pair")
         if h.doorway:
             p.homes.append((b["id"], *h.doorway))
         p.fronts += h.fronts

@@ -4,14 +4,13 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 
 | Place | What it is |
 |---|---|
-| [`newark/`](newark/README.md) | Downtown Newark round Broad Street Station, the other end of the train ride |
 | [`bloomfield/`](bloomfield) | Bloomfield, with the university's campus there, the green and the stations |
 
 ## A place's folder
 
 | File | What it holds |
 |---|---|
-| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). With `square` (metres), the place comes as one file for each square of the map. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls |
+| `place.json` | Its `name`, its `title`, the `mark` its nodes start with, its `origin` (metres of the campus's frame) and its `box` (metres of its own frame). `square` (metres): the side of the squares of the map that get a file each. `joined`: `{id: [ids]}`, outlines that stay whole although the scan has several houses in them, because a module draws those, with the houses beside them that it does not draw. `turned`: `{id: degrees}`, houses whose wings hide the direction of their walls. `gone`: `{id: what is there}`, outlines where somebody saw no building. `sheds`: `{id: [x, y, width, depth, degrees, eaves, rise, kind]}`, small buildings that the scan has no roof for, measured on the aerial; `kind` a roof of `roofs.py` |
 | `plan.json` | Written by `plan.py` from the evidence |
 | `far.json` | Written by `far.py`: the country round it, to 1.8 km (optional). A body of it that a module of `hand/` covers stays out |
 | `looks.json` | What each known building looks like, by its OpenStreetMap id, with the source; of a house also `parts`, `dormers` and `chimneys` where they are known better than from the scan, `bay` (metres from window to window), `storeys`, `shutters` (their colour) and `sills` (stone over and under each window) |
@@ -26,7 +25,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
 | `far.py` | The country round it (needs the evidence folder) |
-| `build.py` | Entry point: the place's folder to one raw model |
+| `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
 | `houseplan.py` | A house as parts, each with its own roof, from its outline and the survey (needs the evidence folder) |
@@ -44,23 +43,23 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `frontwalks.py` | The walk from each front door to the pavement or a drive, laid with the ground; a door without one has a named reason (pure) |
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
-| `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build of a place in squares ends with an error |
+| `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
 | `byhand.py` | Finds the modules in a place's `hand/` |
 | `square.py` | One square alone: what stands there, a build of a few seconds, and the views of each building for `tools/viewer-test/preview.mjs` |
-| `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Signals and lamps; words as faces; the far country; helpers |
-| `props.py`, `streetmap.py`, `bloomfield/streetscape.py`, `bloomfield/signs.json`, `bloomfield/streetpark.py` | The signs at the corners stand where `signs.json` says that somebody saw them. What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (the lamps, signals, poles and crossings of each street and the spots that photographs of 2018 and 2019 show, which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). Front walks and house doors keep the curb before them free, a car's length where a mapped walk leads to a building (`fronts`, `front`). Curb paint and the red plates at crossings are part of the squares; a square otherwise gets only a list of places; the models are the [street kit](../kit/README.md)'s. A place without a `streetscape.py` (Newark) keeps the lamps and signals of `furniture.py` |
+| `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Where the traffic signals stand; words as faces; the far country; helpers |
+| `props.py`, `streetmap.py`, `bloomfield/streetscape.py`, `bloomfield/signs.json`, `bloomfield/streetpark.py` | The signs at the corners stand where `signs.json` says that somebody saw them. What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (the lamps, signals, poles and crossings of each street and the spots that photographs of 2018 and 2019 show, which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). Front walks and house doors keep the curb before them free, a car's length where a mapped walk leads to a building (`fronts`, `front`). Curb paint and the red plates at crossings are part of the squares; a square otherwise gets only a list of places; the models are the [street kit](../kit/README.md)'s. |
 | `mesh.py` | Faces to a GLB file, y up (pure) |
-| `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/newark.json`, `viewer/bloomfield.json`): start, limits, sizes and hashes; for Bloomfield also its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`) |
+| `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/bloomfield.json`): start, limits, sizes and hashes, its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`) |
 
 ## What a look can say
 
 Sides are `front`, `right`, `back` and `left`, as one sees the building from the street. `at` is a share of the whole side, 0 at
 its left end seen from outside. The front doors are the `door`s of the front's first floor: the posts of a porch stand beside them, the steps lie before them
 (`tests/py/test_town_doors.py`). Every key is optional; a look that rests on no photograph has `"unverified": true`, any other
-names its source in `src`, and `"unverified": ["trim", "door"]` names those of its keys that the source does not give. The kit marks as UNVERIFIED what the look does not say.
+names its source in `src`, and `"unverified": ["trim", "door"]` names those of its keys that the source does not give, on one side also as `"windows.left"`; a word that is no key stops the build, and what needs a sentence stands in `guesses`, which nothing reads. The kit marks as UNVERIFIED what the look does not say.
 
 | Key | What it says |
 |---|---|
@@ -80,6 +79,8 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `quoins` | Corner stones: `{sides, at: [0, 1], color, high, from, to}`, `at` the corners as shares of a side; without `sides` round the whole building |
 | `blades` | Boards on a bracket out from the wall: `{side, at, z, wide, high, color, ink, text}`, `text` a line or a list of lines |
 | `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge) and the words of a shop's `awning` |
+| `chimney` | `[kind, colour]` of the chimneys of a house; without it brown-red brick. A row of `chimneys` (`[x, y, top]`) takes a colour of its own as a fourth value |
+| `slope` | The colour of the front slope of a house's roof where it differs from the others |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
 | `wings` | `true`: low parts of the scan at the street are rooms, not porches |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |
@@ -110,12 +111,9 @@ The plans are in the repository, so a build needs no survey data:
 
 ```sh
 python3 -m venv /tmp/town && /tmp/town/bin/pip install shapely numpy matplotlib
-/tmp/town/bin/python tools/town/build.py tools/town/newark /tmp/newark-raw.glb
 (cd tools/web-export && npm ci)
-node tools/web-export/town_pack.mjs /tmp/newark-raw.glb models/newark/newark.glb viewer/newark.json
-
 mkdir /tmp/bloomfield && /tmp/town/bin/python tools/town/build.py tools/town/bloomfield /tmp/bloomfield
 node tools/web-export/town_pack.mjs /tmp/bloomfield models/bloomfield viewer/bloomfield.json
 ```
 
-To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and for a town of houses also the outlines of USA Structures (`fetch.py structures`, to `st/` and `far/houses.json`), run `tools/town/plan.py PLACE FOLDER` and `tools/town/far.py PLACE FOLDER`. `plan.py PLACE FOLDER --houses` makes only the houses new and leaves streets, lawns and trees as they are. That folder never goes into the repository.
+To make the plans new, get the point cloud with `tools/evidence/fetch.py` and the map from `https://api.openstreetmap.org/api/0.6/map?bbox=...` into one folder (`lid/lidar.npz`, `osm/map*.osm`, `far/*.osm`), and for a town of houses also the outlines of USA Structures (`fetch.py structures`, to `st/` and `far/houses.json`), run `tools/town/plan.py PLACE FOLDER` and `tools/town/far.py PLACE FOLDER`. `plan.py PLACE FOLDER --houses` makes only the houses new and leaves streets, lawns and trees as they are. A house that stands across the edge of the `box` is whole in the plan, and the far town leaves it out. A house keeps its row until a third of its outline changes, and its name when only its middle moves. That folder never goes into the repository.

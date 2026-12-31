@@ -2,9 +2,10 @@
 TOOTHED,
 on Oakland Avenue: the toothed cream stone frames round the windows of its front and the tall stone
 frame round its door, those of the block of the same type on Fremont Street (toothframes_2.py); seen
-in the street, view of 2024. ARCHED, of the type of the twins by the green (parkstreet_5.py): the
-high pale stone basement, corner stones round the windows, the stone doorway with its arch, two urns
-before it, the iron fence before the court towards its twin; seen in the street, view of 2018.
+in the street, view of 2024; its side on Fremont Street has the frames too, seen October
+2026. ARCHED, of the type of the twins by the green (parkstreet_5.py): the high pale stone
+basement, corner stones round the windows, the stone doorway with its arch, two urns before it,
+the iron fence before the court towards its twin; seen in the street, view of 2018.
 UNVERIFIED: every size, the exact place of the urns, and the windows of ARCHED's sides."""
 
 from pathlib import Path
@@ -50,7 +51,7 @@ def block(m, p, b, known):
     body = town.fronts.Block(m, ring, b["low"], top, known, mats, way)
     for wall in body.walls:
         head = wall[2] == "front"
-        if wall[2] == "back" or (b["id"] == TOOTHED and not head):
+        if wall[2] == "back" or (b["id"] == TOOTHED and wall[2] not in ("front", "left")):
             continue
         w = Face(m, wall[0], wall[1], mats)
         doors = []

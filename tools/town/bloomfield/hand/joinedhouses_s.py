@@ -1,9 +1,10 @@
-"""Houses that the plan holds two to one outline, each drawn as a house of its own: 15 and 17 High
-Street, 25 and 27 High Street, 209 and 211, 210 and 212 Hillside Avenue in Glen Ridge.
+"""Houses that the plan holds two to one outline, each drawn as a house of its own: s-354_470,
+s-323_532, s-251_492 and s-290_512.
 
 Storeys, walls, roof forms, porches and later changes are from the Glen Ridge nomination (1978-80),
-outlines and heights from the plan. UNVERIFIED: the colours, the windows that the entries do not
-name, and the porch of 211, of which there is no entry."""
+outlines and heights from the plan; what was seen in the street stands beside the houses.
+UNVERIFIED: the colours, but where a source is named; the windows that no source names; the porch
+of the north house of s-251_492, of which there is no entry."""
 
 import houses
 import looks
@@ -31,57 +32,100 @@ UPPER = {
     "windows": "pair",
 }
 
+SIDE = {"wide": 2.2, "high": 1.5, "back": 0.3, "roof": "gable", "windows": 1}
+
 
 def two(at):
     """The two front doors of a two-family house, side by side."""
     return [[at - 0.075, "door", D], [at + 0.075, "door", D]]
 
 
-def look(unsure, **k):
-    return {"src": SRC, "unverified": ["trim", "door", *unsure], "trim": WHITE, "chimneys": []} | k
+def look(unsure, seen=(), **k):
+    unsure = [key for key in ("trim", "door", *unsure) if key not in seen]
+    return {"src": SRC, "unverified": unsure, "trim": WHITE, "chimneys": []} | k
 
 
-HIGH15 = look(
-    ["wall", "windows"],
-    wall=["siding", "#d6d0bd"],
+# Their colours, the porches, the chimney of S354_LEFT and the middle door of S354_RIGHT: seen in
+# the street, view of 2025. The shed dormer in the north slope and where the chimney stands:
+# aerial 2020.
+S354_LEFT = look(
+    ["windows"],
+    wall=["siding", "#2c3d5c"],
+    trim="#f2f0ea",
     door="#3b2d24",
     front="nw",
-    roof="#6e7073",
+    roof="#4b5054",
     parts=[[0, 9.5, 0.5, 13.5, "hip", 5.75, 0.6]],
-    chimneys=[[5.5, 6.5, 9.6]],
     porches=[
-        {"kind": "open", "at": 0.72, "wide": 5.4, "deep": 2.9, "roof": "flat", "posts": "square"}
+        {"kind": "open", "at": 0.74, "wide": 2.8, "deep": 2.2, "roof": "flat", "posts": "square"}
     ],
     dormers=[
         {
-            "side": "front",
-            "at": 0.5,
+            "side": "left",
+            "at": 0.62,
             "wide": 2.6,
-            "high": 1.5,
-            "back": 0.8,
+            "high": 1.3,
+            "back": 1.0,
             "roof": "shed",
             "windows": 2,
         }
     ],
     windows={
-        "front": {"1": [[0.72, "door", D], [0.24, "pair"]], "2": [[0.24, "pair"], [0.76, "pair"]]}
+        "front": {
+            "1": [[0.74, "door", D], [0.13, "sash"]],
+            "2": [[0.13, "sash"], [0.74, "pair"]],
+        }
+    },
+    fences=[
+        {
+            "kind": "hedge",
+            "side": "right",
+            "out": 1.6,
+            "high": 1.2,
+            "from": -0.45,
+            "to": 0.35,
+        }
+    ],
+)
+SIDELIGHT = {"w": 0.34, "h": 2.0, "sill": 0.1, "panes": [1, 3, 1, 1]}
+S354_RIGHT = look(
+    ["windows", "returns"],
+    wall=["siding", "#c9c2b3"],
+    trim="#f2f0ea",
+    door="#a35f30",
+    front="nw",
+    roof="#4c5257",
+    parts=[[11, 20.5, 2.5, 13.5, "ridge_y", 6.3, 0.85]],
+    chimneys=[[19.4, 7.5, 10.2]],
+    chimney=["brick", "#4a4340"],
+    base_high=0.95,
+    returns=True,
+    porches=[
+        {
+            "kind": "open",
+            "wide": 9.2,
+            "deep": 2.5,
+            "roof": "shed",
+            "posts": "square",
+            "steps": 0.5,
+            "colors": {"roof": "#48525c", "steps": ["concrete", "#e9e6de"]},
+        }
+    ],
+    windows={
+        "front": {
+            "1": [
+                [0.5, "door", D],
+                [0.419, "sash", SIDELIGHT],
+                [0.581, "sash", SIDELIGHT],
+                [0.18, "pair"],
+                [0.82, "pair"],
+            ],
+            "2": [[0.5, "triple", {"w": 3.6, "leaves": 4}]],
+            "attic": [[0.5, "square"]],
+        }
     },
 )
-HIGH17 = look(
-    ["returns", "windows"],
-    wall=["siding", "#e9e7de"],
-    door="#26323f",
-    front="nw",
-    roof="#53585c",
-    parts=[[11, 20.5, 2.5, 13.5, "ridge_y", 6.3, 0.85]],
-    returns=True,
-    pier=["siding", "#e9e7de"],
-    porches=[
-        {"kind": "open", "wide": 9.2, "deep": 2.5, "roof": "flat", "posts": "pier", "rail": "wall"}
-    ],
-    windows={"front": {"1": [[0.24, "door", D], [0.68, "pair"]], "2": 2, "attic": [[0.5, "pair"]]}},
-)
-HIGH25 = look(
+S323_LEFT = look(
     ["wall", "windows"],
     wall=["siding", "#c9c3ae"],
     door="#5a2a26",
@@ -110,7 +154,7 @@ HIGH25 = look(
         "left": {"1": 3, "attic": 2},
     },
 )
-HIGH27 = look(
+S323_RIGHT = look(
     ["windows"],
     walls={
         "1": ["brick", "#8c5545"],
@@ -136,8 +180,9 @@ HIGH27 = look(
         "left": {"1": 3},
     },
 )
-HILL211 = look(
+S251_NORTH = look(
     ["wall", "windows", "porches", "bays", "parts"],
+    src=[*SRC, "aerial 2020"],
     wall=["siding", "#c5cbc6"],
     door="#5a2a26",
     front="nw",
@@ -155,8 +200,9 @@ HILL211 = look(
         }
     },
 )
-HILL209 = look(
-    ["windows"],
+S251_SOUTH = look(
+    ["walls", "windows"],
+    src=[*SRC, "aerial 2020"],
     walls={
         "1": ["siding", "#e2dac4"],
         "2+": ["shingles", "#a4977c"],
@@ -173,12 +219,13 @@ HILL209 = look(
             "wide": 7.4,
             "deep": 2.5,
             "roof": "flat",
-            "posts": "pier",
+            "posts": "box",
             "rail": "wall",
             "height": 3.65,
         }
     ],
     bays=[UPPER],
+    dormers=[SIDE | {"side": "left", "at": 0.7}],
     windows={
         "front": {
             "1": [*two(0.76), [0.28, "pair"]],
@@ -187,42 +234,61 @@ HILL209 = look(
         }
     },
 )
-HILL212 = look(
-    ["wall", "windows"],
-    wall=["siding", "#dcd3bb"],
-    door="#4a3b32",
+S290_NORTH = {  # blurred in the street: a plain usual house on the plan's roofs
+    "unverified": True,
+    "front": "se",
+    "parts": [[4.0, 17, 0.4, 7.7, "gambrel_x", 7.2, 1.3], [17, 19, 0.6, 7.5, "flat", 7.7, 0]],
+}
+# Walls, the two-storey porch right with its white rails, the yellow-orange double door on high
+# steps: seen in the street, view of 2025. Roof and dormer: aerial 2020.
+# UNVERIFIED: the upper door, in the white of the trim.
+S290_SOUTH = look(
+    ["bays", "windows"],
+    seen=["trim", "door"],
+    src=[*SRC, "seen in the street, view of 2025", "aerial 2020"],
+    wall=["siding", "#efeee8"],
+    trim="#f4f3ee",
+    door="#dc9a35",
     front="se",
-    roof="#6a5c55",
-    parts=[[4.0, 17, 0.4, 7.7, "gambrel_x", 7.2, 1.3], [17, 19, 0.6, 7.5, "flat", 7.7, 0]],
-    porches=[{"kind": "enclosed", "wide": 7.1, "deep": 2.5, "roof": "flat", "height": 3.65}],
-    bays=[UPPER],
+    roof="#949c97",
+    parts=[[3.6, 16.6, 8.5, 16.3, "gambrel_x", 7.25, 1.2], [16.6, 19.4, 8.7, 16.1, "flat", 7.7, 0]],
+    porches=[
+        {
+            "kind": "two",
+            "at": 0.69,
+            "wide": 4.9,
+            "deep": 2.6,
+            "roof": "flat",
+            "posts": "round",
+            "flight": 2.0,
+        }
+    ],
+    bays=[
+        {
+            "side": "front",
+            "at": 0.18,
+            "floors": [1, 2],
+            "shape": "canted",
+            "wide": 2.6,
+            "deep": 0.9,
+            "roof": "flat",
+        }
+    ],
+    dormers=[SIDE | {"side": "right", "at": 0.47}],
     windows={
         "front": {
-            "1": [*two(0.24), [0.72, "pair"]],
-            "2": [],
-            "attic": [[0.4, "sash"], [0.6, "sash"]],
+            "1": [[0.55, "double", {"light": 0.6}], [0.86, "sash"]],
+            "2": [[0.55, "door", D | {"mat": "trim"}], [0.84, "sash"]],
+            "attic": TRIPLE,
         }
     },
 )
-HILL210 = look(
-    [],
-    wall=["siding", "#e8e6dd"],
-    door="#5a2a26",
-    front="se",
-    roof="#a9adaa",
-    parts=[[3.6, 16.6, 8.5, 16.3, "gambrel_x", 7.25, 1.2], [16.6, 19.4, 8.7, 16.1, "flat", 7.7, 0]],
-    porches=[
-        {"kind": "open", "wide": 7.6, "deep": 2.6, "roof": "flat", "posts": "round", "height": 3.65}
-    ],
-    bays=[UPPER | {"windows": "triple"}],
-    windows={"front": {"1": [*two(0.24), [0.72, "pair"]], "2": [], "attic": TRIPLE}},
-)
 
 PAIRS = {  # the plan's outline: where its frame begins, the way its x runs, its ground, the houses
-    "s-354_470": ([-350.87, 457.56], [0.4571, 0.88942], 54.84, [HIGH15, HIGH17]),
-    "s-323_532": ([-322.18, 519.85], [0.47947, 0.87756], 54.39, [HIGH25, HIGH27]),
-    "s-251_492": ([-238.46, 495.27], [-0.88404, 0.46741], 49.32, [HILL211, HILL209]),
-    "s-290_512": ([-276.66, 514.65], [-0.88832, 0.45922], 51.47, [HILL212, HILL210]),
+    "s-354_470": ([-350.87, 457.56], [0.4571, 0.88942], 54.84, [S354_LEFT, S354_RIGHT]),
+    "s-323_532": ([-322.18, 519.85], [0.47947, 0.87756], 54.39, [S323_LEFT, S323_RIGHT]),
+    "s-251_492": ([-238.46, 495.27], [-0.88404, 0.46741], 49.32, [S251_NORTH, S251_SOUTH]),
+    "s-290_512": ([-276.66, 514.65], [-0.88832, 0.45922], 51.47, [S290_NORTH, S290_SOUTH]),
 }
 IDS = set(PAIRS)
 
@@ -239,6 +305,18 @@ def rows():
                 "use": "house",
             }
             yield looks.shaped(row, said, 1908), said
+
+
+def front_chimney(m, p, b):
+    """The broad chimney of red-brown brick before the front wall of S354_LEFT (seen in the street,
+    view of 2025; its place from the aerial of 2020). UNVERIFIED: how wide it is, its shoulders."""
+    u, (x, y), brick = b["turn"], b["at"], looks.material("brick", "#8c4a38")
+    at = lambda s, t: (x + u[0] * s - u[1] * t, y + u[1] * s + u[0] * t)  # noqa: E731
+    low, s, t = b["low"], 6.3, 13.8
+    foot = p.z(*at(s, t)) - 0.3
+    m.box(at(s, t), u, (0.95, 0.36), foot, low + 3.6, brick)
+    m.box(at(s, t), u, (0.72, 0.36), low + 3.6, low + 8.6, brick)
+    m.box(at(s, t), u, (0.8, 0.44), low + 8.6, low + 8.8, brick, bottom=True)
 
 
 def footprint():
@@ -260,11 +338,12 @@ def build(m, p):
                 for s, t in ((q[0], q[2]), (q[1], q[2]), (q[1], q[3]), (q[0], q[3]))
             ]
         )
-        home = houses.House(
-            m, b, looks.home_mats(b, said), p.z, lambda s, t: road.distance(Point(s, t))
-        )
+        mats = looks.home_mats(b, said)
+        home = houses.House(m, b, mats, p.z, lambda s, t: road.distance(Point(s, t)))
         with m.inferred(looks.guessed(b, said).__contains__):
             home.build(p.own.detail(first))
+        if said is S354_LEFT:
+            front_chimney(m, p, b)
         if home.doorway:
             p.homes.append((b["id"], *home.doorway))
         p.fronts += home.fronts

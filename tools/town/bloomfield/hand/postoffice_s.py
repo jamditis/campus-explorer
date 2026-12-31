@@ -1,8 +1,10 @@
 """The post office of 1936 in Glen Ridge: the frieze with its letters, the arched doorway, the
 cupola, the ramp and the paving before the door, measured on a photograph (Glen_Ridge_PO_jeh.JPG on
 Wikimedia Commons). The cornice and the frieze cross the gables too (the National Register). The
-house itself is the one of its look (looks/-4_2.json). UNVERIFIED: the windows and doors of the
-other sides, which no photograph shows."""
+house itself is the one of its look (looks/-4_2.json). The slate, the flat dark roof behind, the
+tall chimney at the back corner and the north-east side are as seen in the street in December
+2026, the open shelter behind it from the air. UNVERIFIED: the windows of the south-west side and
+the rear."""
 
 import json
 import math
@@ -28,7 +30,9 @@ PIPE = looks.paint("#33302e", "metal")
 POLE = (-599.4, 368.7)  # the flagpole on the lawn, from the 2020 aerial
 INK = looks.paint("#2c2d2e", "metal")
 LAMP = ("glass", "window_lamp", "#d9d3bd")
-UNSEEN = ("left", "right", "back")
+UNSEEN = ("right", "back")
+TAR = looks.paint("#4b4a48")
+BLACK = looks.paint("#1d1e20", "metal")
 OPENINGS = ("trim", "window", "door", "garage")
 RAMP = (4.5, 6.0, 7.2)  # its first leg, from and to along the front; how far before the wall
 WORDS = (("UNITED", -2.32), ("STATES", -0.61), ("POST", 0.87), ("OFFICE", 2.32))
@@ -272,6 +276,47 @@ def pediment(h, s):
         w.slab(t - 0.07, t + 0.07, z - 0.32, z - 0.2, 0.12, "trim")
 
 
+def lunettes(h):
+    """A white half round with louvres in each gable."""
+    p = h.parts[0]
+    for s in "sn":
+        a, b = p.side(s)
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats | {"louvre": looks.paint("#d9d8d2")})
+        c, z, r = w.len / 2, h.low + p.low + 0.32, 0.55
+        turn = [math.pi * k / 12 for k in range(13)]
+        w.m.poly([w.at(c + r * math.cos(q), z + r * math.sin(q), 0.02) for q in turn],
+                 w.mats["louvre"])  # fmt: skip
+        sides.ring(w, c, z, r, 0.1, "trim", n=12, out=0.05)
+        w.slab(c - r - 0.12, c + r + 0.12, z - 0.09, z, 0.09, "trim")
+        for k in range(1, 5):
+            y = 0.1 * k
+            x = math.sqrt(r * r - y * y)
+            w.flat(c - x, c + x, z + y - 0.012, z + y + 0.012, "frame", 0.035)
+
+
+def behind(h):
+    """The chimney from the ground at the back corner, the flat roof's pale edge, the shelter."""
+    m, q = h.m, h.parts[1]
+    c = h.xy(q.x1 - 0.8, q.y1 + 0.35)
+    m.box(c, h.u, (0.75, 0.4), h.ground(*c) - 0.3, h.low + 10.0, h.mats["wall"])
+    m.box(c, h.u, (0.82, 0.47), h.low + 9.55, h.low + 9.75, h.mats["wall"], bottom=True)
+    m.box(c, h.u, (0.55, 0.22), h.low + 10.0, h.low + 10.03, BLACK)
+    z = h.low + q.low
+    m.prism([h.xy(*k) for k in ((q.x0 + 0.3, q.y0 + 0.3), (q.x1 - 0.3, q.y0 + 0.3),
+                                (q.x1 - 0.3, q.y1 - 0.3), (q.x0 + 0.3, q.y1 - 0.3))],
+            z - 0.1, z + 0.05, TAR)  # fmt: skip
+    x0, x1, y0, y1 = q.x1, q.x1 + 7.0, 6.0, 15.0
+    ring = [h.xy(*k) for k in ((x0, y0), (x1, y0), (x1, y1), (x0, y1))]
+    z = h.low + 3.55
+    m.prism(ring, z, z + 0.32, WHITE, bottom=True)
+    m.prism([h.xy(*k) for k in ((x0, y0 + 0.12), (x1 - 0.12, y0 + 0.12), (x1 - 0.12, y1 - 0.12),
+                                (x0, y1 - 0.12))], z + 0.3, z + 0.34, TAR)  # fmt: skip
+    for x in (x0 + 0.3, x1 - 0.3):
+        for y in (y0 + 0.3, (y0 + y1) / 2, y1 - 0.3):
+            k = h.xy(x, y)
+            m.box(k, h.u, (0.07, 0.07), h.ground(*k) - 0.2, z, WHITE)
+
+
 def cupola(h):
     m, low = h.m, h.low
     p = h.parts[0]
@@ -356,6 +401,10 @@ def build(m, p):
     ramp(h, w, p)
     steps(h, w, p)
     towngreen.flagpole(m, p, POLE, 9.6, 0.5)
+    towngreen.black_flag(m, p, POLE, 8.2)
+    lunettes(h)
+    with m.inferred():
+        behind(h)
     cupola(h)
     if h.doorway:
         p.homes.append((ID, *h.doorway))

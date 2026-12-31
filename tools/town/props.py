@@ -39,9 +39,14 @@ def pick(rows, *key):
     return rows[int(dice(*key) * len(rows))]
 
 
+# what belongs in a roadway: cars, covers, the paddles at a crossing, lights over it
+ON_ROAD = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
+
+
 class Props:
     def __init__(self, p):
         self.p, self.rows, self.spots, self.last = p, [], {}, None
+        self.kinds = kinds()
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -71,15 +76,17 @@ class Props:
             math.dist((x, y), s[:2]) >= r + s[2] for s in near
         ) and not self.built.intersects(Point(x, y).buffer(r))
 
-    def put(self, kind, x, y, turn, r=0.3, scale=1.0, tint=-1, lie=0.0, always=False):
+    def put(self, kind, x, y, turn, r=0.3, scale=1.0, tint=-1, lie=0.0, always=False, on=None):
         """A prop that faces `turn` (radians), if its spot is free. `lie`: over so many metres it
-        lies on the slope."""
+        lies on the slope. `on`: the spot of what carries it, whose ground gives its height."""
+        if kind not in self.kinds:
+            raise KeyError(f"the kit has no {kind} (viewer/kit.json)")
         if not always and not self.clear(x, y, r):
             return False
         self.hold(x, y, r)
-        z, pitch, roll = self.p.z(x, y), 0.0, 0.0
+        z, pitch, roll = self.p.z(*(on or (x, y))), 0.0, 0.0
         roadway, under = getattr(self.p, "sunk", None) or (None, 0.0)
-        if roadway is not None and roadway.contains(Point(x, y)):
+        if roadway is not None and roadway.contains(Point(on or (x, y))):
             z -= under  # a car or a drain stands on the roadway, not at the height of the walk
         if lie:
             c, s, e = math.cos(turn), math.sin(turn), lie / 2
@@ -90,6 +97,21 @@ class Props:
             tint = int(tint[1:], 16)
         self.rows.append([kind, x, y, z, turn, scale, tint, pitch, roll])
         return True
+
+    def grow(self, kind, x, y, z, turn, scale=1.0, tint=-1):
+        """A plant of a bed at the height `z`: it asks for no spot and takes none."""
+        if kind not in self.kinds:
+            raise KeyError(f"the kit has no {kind} (viewer/kit.json)")
+        tint = int(tint[1:], 16) if isinstance(tint, str) else tint
+        self.rows.append([kind, x, y, z, turn, scale, tint, 0.0, 0.0])
+
+    def in_the_road(self, deep=0.1):
+        """[(kind, x, y)] of what stands upright `deep` metres or more inside the roadway."""
+        road = self.road.buffer(-deep)
+        prepare(road)
+        feet = [(*r[:3],) for r in self.rows if not r[0].startswith(ON_ROAD)]
+        feet += [("tree", *t[:2]) for t in self.p.d["trees"]]
+        return [q for q in feet if road.contains(Point(q[1], q[2]))]
 
     def car(self, x, y, turn, *key, kind=None):
         kind = kind or pick(CARS, "car", *key)
@@ -107,10 +129,10 @@ class Props:
         return self.put(kind, x, y, turn, tint=tint, lie=2.7, always=True)
 
     def square(self, i, j, cell, origin):
-        """The list of one square of the map, y up, as the viewer reads it."""
+        """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
         kinds, out = [], []
         for kind, x, y, z, turn, scale, tint, pitch, roll in self.rows:
-            if (math.floor(x / cell), math.floor(y / cell)) != (i, j):
+            if i is not None and (math.floor(x / cell), math.floor(y / cell)) != (i, j):
                 continue
             if kind not in kinds:
                 kinds.append(kind)
@@ -530,7 +552,10 @@ class Streets:
                 q, t = c.at(s)
                 q = nearest_points(edge, Point(q))[0]  # a run of the curb is a simplified line
                 a, b = ((q.x + math.sin(t) * e, q.y - math.cos(t) * e) for e in (-0.02, 0.15))
-                rows.append((a, b) if self.shopping(a) and self.paved(c.at(s, 0.4)[0]) else None)
+                yellow = self.shopping(a) and self.paved(c.at(s, 0.4)[0])
+                if hasattr(self.look, "PLAIN_CURBS"):
+                    yellow = yellow and not self.look.PLAIN_CURBS.contains(Point(a))
+                rows.append((a, b) if yellow else None)
             for one, two in zip(rows, rows[1:], strict=False):
                 if not one or not two:
                     continue
@@ -650,7 +675,8 @@ class Streets:
     def small_signs(self):
         n = 0
         for c in self.curbs:
-            for s in along(c, 44.0, 3.0, 2.0):
+            known = c.street["name"] in getattr(self.look, "OWN_SIGNS", ())
+            for s in along(c, 44.0, 3.0, 2.0) if not known else ():
                 q, t = c.at(s, 0.6)
                 kind = "sign_no_parking" if dice("sign", *q) < 0.6 else "sign_parking"
                 if self.beside(q) and not self.drive(c, s, 0.6):
@@ -789,10 +815,14 @@ class Streets:
 
 def species(d, mix, seed="kind"):
     """The kinds of the plan's trees by their shares in the town: `mix` [(name, share, least height,
-    most height)]. The survey knows how tall a tree is and not its kind (UNVERIFIED)."""
+    most height)]. The survey knows how tall a tree is and not its kind (UNVERIFIED); a tree whose
+    kind somebody saw has its name in the row and keeps it."""
     names = [m[0] for m in mix]
     d["kinds"] = names
     for t in d["trees"]:
+        if isinstance(t[4], str):
+            t[4] = names.index(t[4])
+            continue
         fit = [(i, m[1]) for i, m in enumerate(mix) if m[2] <= t[2] < m[3]]
         left = dice(seed, *t[:2]) * sum(w for _, w in fit)
         for i, w in fit:

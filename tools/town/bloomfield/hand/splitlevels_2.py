@@ -20,12 +20,15 @@ from shapely.geometry import Point
 STAIRS = {
     "s264_376": (2.37, 2, 0.14, {"deep": 1.2, "wide": 1.7, "flight": 3.0,
                                  "colors": {"steps": ["fieldstone", "#9a8f80"]}}),
-    "s279_373": (0.95, 1, 0.26, {"deep": 1.3, "wide": 2.0, "flight": 1.3}),
-    "s277_427": (0.95, 1, 0.48, {"deep": 1.3, "wide": 2.0, "flight": 1.3, "hood": True,
+    "s279_373": (2.37, 2, 0.32, {"deep": 1.3, "wide": 1.8, "flight": 3.0}),
+    "s277_427": (2.37, 2, 0.48, {"deep": 1.3, "wide": 2.0, "flight": 3.0, "hood": True,
                                  "roof": "gable", "rise": 0.75, "brackets": True}),
-    "s273_412": (0.95, 1, 0.67, {"deep": 1.2, "wide": 1.8, "flight": 1.3}),
-    "s272_396": (0.95, 1, 0.83, {"deep": 1.2, "wide": 1.8, "flight": 1.3, "hood": True,
-                                 "roof": "round", "rise": 0.55, "colors": {"roof": "#3f3029"}}),
+    "s273_412": (2.37, 2, 0.67, {"deep": 1.2, "wide": 1.8, "flight": 3.0, "hood": True,
+                                 "roof": "flat", "colors": {"roof": "#e9e9e5"}}),
+    "s272_396": (2.37, 2, 0.85, {"deep": 1.2, "wide": 1.8, "flight": 3.0, "hood": True,
+                                 "roof": "gable", "rise": 0.6, "colors": {"roof": "#3f3029"}}),
+    "s256_463": (0.95, 1, 0.85, {"deep": 1.2, "wide": 1.8, "flight": 1.5, "hood": True,
+                                 "roof": "gable", "rise": 0.5, "colors": {"roof": "#40464d"}}),
     "s227_448": (0.75, 1, 0.58, {"deep": 1.2, "wide": 1.8, "flight": 1.1, "hood": True,
                                  "roof": "round", "rise": 0.4,
                                  "colors": {"steps": ["brick", "#8c4236"]}}),
@@ -80,24 +83,23 @@ def spot(h, at, floor=1):
     return wall_of(h, p), t - h.line(p, h.head)[0]
 
 
-def uprights(w, s0, s1, z0, z1, row, beam, step=0.95):
-    """Dark boards on a piece of wall, between its windows `row` [(middle, half)]."""
-    w.mats = w.mats | {"beam": beam}
-    for z in (z0, z1 - 0.18):
-        w.flat(s0, s1, z, z + 0.18, "beam", 0.03)
-    n = max(1, round((s1 - s0) / step))
-    for k in range(n + 1):
-        s = min(max(s0 + (s1 - s0) * k / n, s0 + 0.08), s1 - 0.08)
-        if all(abs(s - q) > half + 0.12 for q, half in row):
-            w.flat(s - 0.08, s + 0.08, z0 + 0.18, z1 - 0.18, "beam", 0.03)
-
-
 def cross(w, s0, s1, z0, z1, beam):
     """Two boards crossed from corner to corner of a field."""
     d = 0.08 * math.hypot(s1 - s0, z1 - z0) / (z1 - z0)
     for a, b in ((s0, s1), (s1, s0)):
         ring = [(a - d, z0), (a + d, z0), (b + d, z1), (b - d, z1)]
         w.m.poly([w.at(min(max(s, s0), s1), z, 0.032) for s, z in ring], beam)
+
+
+def braces(h, row, floors, beam):
+    """A panel of two pairs of crossed boards under each window of `row` [(share, half)]."""
+    each = (h.main.low - h.base) / h.look["storeys"]
+    for floor in floors:
+        z = h.low + h.base + each * (floor - 1)
+        for at, half in row:
+            w, s = spot(h, at, floor)
+            for d in (-half / 2, half / 2):
+                cross(w, s + d - half / 2, s + d + half / 2, z + 0.1, z + 0.62, beam)
 
 
 def panes(w, s, z, wide, n=4):
@@ -124,14 +126,11 @@ def fan(w, s, z, r):
 def details(h, key):
     low = h.low
     if key == "s264_376":
-        gable(h, 0.5, paint("#54402f"))
-    elif key == "s279_373":  # its left part alone is half-timbered
-        beam = paint("#54402f")
-        w, _ = spot(h, 0.2, 2)
-        z = low + h.base + (h.main.low - h.base) / 2
-        top = low + h.main.low - 0.09
-        uprights(w, 0, w.len, z, top, [(w.len / 2, 1.45)], beam, 0.85)
-        gable(h, 0.2, beam)
+        gable(h, 0.5, paint("#7a4630"))
+        braces(h, ((0.5, 1.35),), (3,), paint("#7a4630"))
+    elif key == "s279_373":
+        gable(h, 0.2, paint("#54402f"))
+        braces(h, ((0.2, 1.35), (0.57, 1.1), (0.83, 1.1)), (3,), paint("#54402f"))
     elif key == "s277_427":  # beams in the small gable of the hood
         w, s = spot(h, STAIRS[key][2])
         w.mats["beam"], z = paint("#4a382d"), low + STAIRS[key][0] + 2.45
@@ -144,15 +143,8 @@ def details(h, key):
         w.flat(s - 1.0, s + 1.0, z - 0.12, z, "beam", 1.02)
     elif key == "s272_396":
         beam = paint("#46362c")
-        for at in (0.3, 0.8):
-            gable(h, at, beam)
-        z0 = low + h.base + (6.6 - h.base) / 2
-        for at in (0.3, 0.8):  # under the windows and beside them
-            w, s = spot(h, at, 2)
-            w.mats["beam"] = beam
-            w.flat(0, w.len, z0 - 0.2, z0 + 0.15, "beam", 0.03)  # the dark band
-            for d in (-0.62, 0.62):
-                cross(w, s + d - 0.6, s + d + 0.6, z0 + 0.33, z0 + 1.0, beam)
+        gable(h, 0.3, beam)
+        braces(h, ((0.31, 1.35),), (2, 3), beam)
     elif key == "s227_448":  # the wreath
         w, s = spot(h, STAIRS[key][2])
         green = ("grass", "SW_foliage_hedge_bf", "#3a5529")
@@ -161,17 +153,15 @@ def details(h, key):
                    s, z, 0.13, 0.1, "leaf", math.tau, 14, -0.06)  # fmt: skip
     elif key == GAMBREL:
         w, s = spot(h, 0.5)
-        z = low + h.main.low + h.main.climb(houses.OVER) + 0.85
-        for at in (0.3, 0.7):
-            _, s = spot(h, at)
-            for d in (-1.28, 0.88):
-                w.slab(s + d, s + d + 0.4, z - 0.05, z + 1.4, 0.06, "shutter")
+        z = low + h.main.low + h.main.climb(houses.OVER) + 0.65
+        for d in (-1.95, 1.55):
+            w.slab(s + d, s + d + 0.4, z, z + 1.35, 0.06, "shutter")
     elif key == FANS:
         for at in (0.1, 0.28):
             w, s = spot(h, at)
-            panes(w, s, low + h.base + 1.65, 2.3)
+            panes(w, s, low + h.base + 1.45, 2.3)
         w, s = spot(h, 0.53)
-        fan(w, s, low + h.base + 2.24, 0.85)
+        fan(w, s, low + h.base + 2.06, 0.6)
         x, y, _ = w.at(s + 2.6, 0, 1.9)
         garden.bush(h.m, (x, y), h.ground(x, y), 0.65, 1.7, garden.HEDGE)
         x, y, _ = w.at(s + 4.2, 0, 2.3)
