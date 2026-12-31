@@ -75,31 +75,31 @@ export function createRideFilm(app) {
    * A load that fails ends it at once. Resolves to false when the visitor cancelled the trip.
    */
   async function play({ shots = [], more, day = () => app.trains.plan, ready, name, part = null, whole = false }) {
-    let done = false, went = true, nudge = null; whole &&= !calm;
+    let done = false, went = true, nudge = null, now = -1, own = shots.length, short = false; whole &&= !calm; // now: the shot that plays; own: so many of `shots` play; short: this one ends here
     const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), goes = () => went && (whole || !done);
     const tell = () => { share.textContent = part && !whole ? ` ${Math.floor(part() * 100)}%` : ''; };
     const show = () => { skipBtn.hidden = !whole; line.hidden = whole; word.textContent = whole ? '' : `Loading ${name}…`; tell(); };
     ready.catch(() => { whole = false; }).then(() => { done = true; nudge?.(); }); await wait(0); // it can be ready already
-    skip = () => { whole = false; show(); nudge?.(); }; cancel = () => { went = false; nudge?.(); };
+    skip = () => { whole = false; own = Math.min(own, now + 1); short = true; show(); nudge?.(); }; cancel = () => { went = false; nudge?.(); };
     if (!goes()) { skip = cancel = null; return went; }
     const { enabled, maxPolarAngle } = controls, telling = setInterval(tell, 250), raise = () => { open(); root.classList.add('play'); show(); };
+    app.view.take('ride'); controls.enabled = false; // the idle film ends here, and its cover with it
     if (!app.covered) raise(); // else the page's own loading cover (ui.js) stays until the train can be shown
-    app.view.take('ride'); controls.enabled = false;
     try {
       while (goes() && !app.trains) await wait(100);
       if (goes()) plan = day();
-      const at = i => (i < shots.length ? shots[i] : more[(i - shots.length) % more.length]);
+      const at = i => (i < own ? shots[i] : more[(i - own) % more.length]);
       const seen = i => [0, 1].map(k => app.world.groundFor(pose(at(i), k * at(i).seconds))), stands = list => list.map(f => f()).every(Boolean); // asks for all of them
-      for (const first = goes() ? seen(0) : []; goes() && !stands(first);) await wait(100);
+      while (goes() && !stands(seen(0))) await wait(100);
       for (let i = 0; goes(); i++) {
-        const s = at(i); if (i >= shots.length && whole) skip();
+        now = i; if (i >= own && whole) skip(); short = false; const s = at(i);
         if (!goes()) break;
         if (i === 0) {
           hold(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
           controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
           app.look.setFilm(true); raise(); cut(s); app.emit('film'); await thaw();
         } else cut(s);
-        stands(seen(i + 1)); for (let left; goes() && (left = calm ? 1e9 : s.seconds * 1000 - (performance.now() - t0)) > 0;) await wait(left);
+        stands(seen(i + 1)); for (let left; goes() && !short && (left = calm ? 1e9 : s.seconds * 1000 - (performance.now() - t0)) > 0;) await wait(left);
       }
     } finally {
       hold(); clearInterval(telling); skip = cancel = nudge = null;

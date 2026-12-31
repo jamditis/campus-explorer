@@ -12,7 +12,7 @@ const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), rest = ms =
 const until = async f => { for (let i = 0; i < 1000; i++) { if (f()) return; await rest(5); } assert.fail(`never: ${f}`); };
 // the few elements that the ride and the walker ask for; those that were made last are in `made`, by their class
 const pen = new Proxy({}, { get: (o, k) => o[k] ?? (() => ({ addColorStop() {}, width: 1 })) }), made = {};
-const node = () => { const on = {}; return { prepend() {}, style: {}, dataset: {}, classList: { add() {}, remove() {} }, append() {}, addEventListener(type, f) { on[type] = f; }, click() { on.click(); }, setAttribute() {}, getContext: () => pen, set className(name) { made[name] = this; } }; };
+const node = () => { const on = {}, classes = new Set(); return { prepend() {}, style: {}, dataset: {}, classes, classList: { add(...k) { k.forEach(c => classes.add(c)); }, remove(...k) { k.forEach(c => classes.delete(c)); } }, append() {}, addEventListener(type, f) { on[type] = f; }, click() { on.click(); }, setAttribute() {}, getContext: () => pen, set className(name) { made[name] = this; } }; };
 globalThis.document = { body: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true });
 const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
@@ -62,7 +62,7 @@ test('a train to Bloomfield that does not get there leaves the visitor on the pl
   try {
     app.trains = { tracks: { routes }, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
     assert.ok(await player.teleport(x, z, y)); const warn = console.warn; console.warn = () => {}; try { await ride.board(); } finally { console.warn = warn; }
-    assert.ok(!app.away && !app.scene.getObjectByName('bloomfield_-2_-3')); assert.match(told.at(-1), /Bloomfield did not load/); assert.equal(app.state.mode, 'walk');
+    assert.ok(!app.away && !app.scene.getObjectByName('bloomfield_-2_-3')); assert.match(told.at(-1), /Bloomfield did not load/); assert.ok(!document.body.classes.has('riding') && !app.covered, 'the page is the visitor\'s again'); assert.equal(app.state.mode, 'walk');
     assert.ok(player.placed && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
   } finally { c.close(); }
 });
@@ -86,10 +86,10 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
   try {
     app.trains = { tracks, plan, visit() {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
     const trip = app.toBloomfield({ arrive: true }); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
-    assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way');
+    assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');
     made['ride-button'].click(); await trip;
-    assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it');
+    assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it'); assert.ok(!document.body.classes.has('riding') && !app.covered);
     c.open(); await rest(100); assert.ok(!app.scene.children.some(o => /^bloomfield_/.test(o.name)));
     await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05);
   } finally { c.close(); }

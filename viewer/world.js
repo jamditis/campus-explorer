@@ -952,7 +952,10 @@ export function createWorld(app, prepare, release = () => {}) {
   /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
   async function early(x, z) {
     const my = token;
-    await Promise.all(tilesAt(x, z).filter(t => t.state !== 'ready' && t.state !== 'loading').map(t => (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }))));
+    await Promise.all(tilesAt(x, z).map(async t => {
+      while (my === token && t.state === 'loading') await sleep(100); // on its way since before
+      if (t.state !== 'ready') await (t.early ??= fetchBytes(base + t.file, { signal: abort.signal }).then(buf => unpack(buf, t.file, nameOf(t.file), my)).catch(e => { t.early = null; throw e; }));
+    }));
   }
 
   /** The centred tiles in the camera frustum, interiors left out, with how rough their squares look now. */
