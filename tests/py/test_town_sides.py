@@ -485,6 +485,14 @@ class Openings(unittest.TestCase):
         self.assertEqual((plain[0], glazed[0], look({"panels": 0})[0]), (16, 12, 0))
         self.assertEqual(glazed[1] - plain[1], 16)
 
+    def test_the_outer_door_of_a_closed_porch_takes_the_words_of_a_door(self):
+        def leaf(**more):
+            porch = {"kind": "enclosed", "at": 0.5, "wide": 5.0, "deep": 2.0} | more
+            m, mats = self.front([0.5, "door"], porches=[porch])
+            return len(points(m, mats["frame"]))
+
+        self.assertGreater(leaf(door={"sides": True}), leaf())
+
     def test_a_barn_door_has_crossed_boards_in_two_leaves(self):
         def look(more):
             m, mats = self.front([0.5, "garage", more])
