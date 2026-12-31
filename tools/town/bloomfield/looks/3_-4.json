@@ -196,6 +196,42 @@
     "color": "#eeece6",
     "from": -0.105,
     "to": 0
+   },
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 1.5,
+    "high": 0.9,
+    "color": "#dcd9d2",
+    "from": 0.0,
+    "to": 0.058
+   },
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 1.5,
+    "high": 0.9,
+    "color": "#dcd9d2",
+    "from": 0.2,
+    "to": 0.258
+   },
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 1.5,
+    "high": 0.9,
+    "color": "#dcd9d2",
+    "from": 0.45,
+    "to": 0.508
+   },
+   {
+    "kind": "wall",
+    "side": "front",
+    "out": 1.5,
+    "high": 0.9,
+    "color": "#dcd9d2",
+    "from": 0.742,
+    "to": 0.8
    }
   ],
   "unverified": [
@@ -478,7 +514,7 @@
      ],
      [
       0.62,
-      "sash"
+      "pair"
      ],
      [
       0.85,
@@ -552,7 +588,6 @@
    }
   ],
   "unverified": [
-   "windows.right",
    "windows.back"
   ],
   "src": [
@@ -1174,19 +1209,25 @@
     "1": [
      [
       0.25,
-      "ribbon",
+      "blind",
       {
        "w": 4.4,
        "h": 1.7,
        "sill": 0.8,
-       "leaves": 3
+       "mat": "sill"
       }
      ],
      [
       0.67,
       "door",
       {
-       "light": 0.6
+       "light": 0.6,
+       "panes": [
+        3,
+        3,
+        1,
+        1
+       ]
       }
      ]
     ]
@@ -1233,7 +1274,7 @@
    "seen from the air, words of December 2026"
   ],
   "heads": "none",
-  "sill": "#e2e2dc",
+  "sill": "#b39b77",
   "awnings": [
    {
     "side": "front",
@@ -2031,7 +2072,9 @@
    "windows.right",
    "windows.back",
    "pilasters",
-   "bays"
+   "bays",
+   "plants",
+   "fences"
   ],
   "src": [
    "seen in the street, view of 2024",
@@ -2066,6 +2109,114 @@
      "brick",
      "#c09a58"
     ]
+   }
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.05,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.16,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.25,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.35,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.45,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.55,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.65,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.75,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.85,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "at": 0.95,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "side": "left",
+    "at": 0.05,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "side": "left",
+    "at": 0.15,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "side": "left",
+    "at": 0.25,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "side": "left",
+    "at": 0.35,
+    "out": 0.75,
+    "high": 0.8
+   },
+   {
+    "kind": "ball",
+    "side": "left",
+    "at": 0.45,
+    "out": 0.75,
+    "high": 0.8
+   }
+  ],
+  "fences": [
+   {
+    "kind": "iron",
+    "side": "left",
+    "out": 0.1,
+    "high": 1.8,
+    "color": "#a8382c",
+    "from": -0.3,
+    "to": -0.02
    }
   ]
  },
