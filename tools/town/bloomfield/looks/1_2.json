@@ -518,7 +518,7 @@
    {
     "kind": "iron",
     "side": "front",
-    "out": 7.5,
+    "out": 7.0,
     "high": 1.1,
     "color": "#1f2122",
     "gate": 0.89
@@ -526,7 +526,7 @@
    {
     "kind": "hedge",
     "side": "front",
-    "out": 6.8,
+    "out": 6.3,
     "high": 1.35,
     "gate": 0.89
    }
