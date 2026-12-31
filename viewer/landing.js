@@ -10,6 +10,7 @@ const UNDER = 1.2; // metres over the camera's storey that still count as its fl
 const PAVED = /pav|walk|path|plaza|platform|terrace|steps/i; // materials of the campus and the town
 const WALK = /walk|paver|terrace|^SW_concrete_(base|worn_base|[\da-f]{6})$/i; // what a street's sidewalk is made of
 const CLOSE_M = 40; // metres from its street: a house farther back has a drive of its own
+const BRIDGE = /road|asphalt|walk|lane|bridge|SW_coat/i, ROOF = /roof|rubber/i; // the top of a bridge is a way, not a roof (a roof can be of asphalt, or have a walkway's mats)
 const SEEN_M = 24; // metres: from no farther away than this
 const STEP_M = 2, FAR_M = 60, BEARINGS = 24, SEE_M = 3.5;
 
@@ -23,9 +24,9 @@ export function createLanding(app) {
 
   /** The place the orbit view circles because someone chose it, or null once they have moved on. */
   function here(at) { return chosen && chosen.kind !== 'room' && Math.hypot(chosen.x - at.x, chosen.z - at.z) < 2 ? chosen : null; }
-  /** Whether (x, z) under height `y` (null: from the sky) is the top of a building. A deck's level or a storey of a building with rooms is not. */
+  /** Whether (x, z) under height `y` (null: from the sky) is the top of a building. A bridge, a deck's level or a storey of a building with rooms is not. */
   function onRoof(x, z, y, { decks = true } = {}) {
-    if (decks && isDeck(world.topAt(x, z))) return false;
+    const top = world.topAt(x, z)?.mat ?? ''; if (decks && isDeck(world.topAt(x, z)) || BRIDGE.test(top) && !ROOF.test(top)) return false;
     const all = world.groundsAt(x, z), under = all.filter(h => y === null || h <= y + UNDER);
     return roofed(under) && !(under.length < all.length && volumes().some(v => inRing(v.ring, x, z)));
   }
