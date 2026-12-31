@@ -61,7 +61,13 @@ def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
 
 def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
     """`text` in the middle of a board from s0 to s1 and z0 to z1, `tall` of its height at the
-    most. Without a text the board gets a word that names no real shop, marked as a guess."""
+    most; a list is so many lines, the first with a little more of the height. Without a text the
+    board gets a word that names no real shop, marked as a guess."""
+    if isinstance(text, list) and len(text) > 1:
+        cut = z1 - (z1 - z0) * 1.2 / (len(text) + 0.2)
+        fill(wall, s0, s1, cut, z1, mat, out, text[0], tall)
+        return fill(wall, s0, s1, z0, cut, mat, out, text[1:], tall)
+    text = text[0] if isinstance(text, list) else text
     known = text is not None
     text = text if known else shop(*wall.at((s0 + s1) / 2, z0)[:2])
     high = min((z1 - z0) * tall, (s1 - s0) * 0.85 / max(word(text, 1.0)[1], 0.1))

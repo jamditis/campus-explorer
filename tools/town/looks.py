@@ -67,13 +67,13 @@ def paint(colour, cat=None):
 
 # what `unverified` can name: the keys of a look, each also with a side or a floor ("windows.left")
 KEYS = set(
-    """awnings bands bargeboard base base_high bay bays bodies brick casing chimney chimneys
-cornices court door door_band dormer dormers down eaves entrance entrances escapes fences flat floor
-floors form frame front front_part garage heads house house_beside kind levels material name panes
-parapet parapets parts pent_ring pents pier pilasters plant plants porches
-quoins rail recess returns roof
-roof_low roofing shops shut shutters side_front sill sills slope solar split storeys strip style
-timbers top towers trim wall wall_gables walls window windows wing wings year""".split()
+    """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
+chimneys cornices court door door_band dormer dormers down eaves entrance entrances escapes
+fences flat floor floors form frame front front_part garage heads house house_beside kind
+levels material name panes parapet parapets parts pent_ring pents pier pilasters plant
+plants porches quoins rail recess returns roof roof_low roofing shops shut shutters
+side_front sill sills slope solar split storeys strip style timbers top towers trim walk
+wall wall_gables walls window windows wing wings year""".split()
 )
 
 

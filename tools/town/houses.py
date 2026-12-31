@@ -451,10 +451,7 @@ class House:
         return material(*wall)
 
     def solid(self, colour, kind):
-        cat = {"hedge": "grass", "wall": "stone", "picket": "wood", "board": "wood"}.get(
-            kind, "metal"
-        )
-        return (cat, f"fence_{kind}_{colour[1:]}", colour)
+        return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
         """A step under each front door that no porch and no stoop covers; none before a garage."""
