@@ -20,7 +20,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, RAMP, rim, WIDTH } from './curbs.mjs';
+import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, plane, RAMP, rim, WIDTH } from './curbs.mjs';
 import { dropUnused, rewrite, standOf, toModel, turned } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
@@ -414,8 +414,11 @@ for (const f of files) {
       if (q.what !== 'other') P.forEach((p, i) => { dz[i] = up(...p); });
       else if (T.some(nearCurb)) {
         const at = new Map(T.map((t, k) => [t, 3 * k]));
-        for (const part of parts(T)) if (Math.max(...part.flat().map(p => p[2])) - Math.min(...part.flat().map(p => p[2])) < 0.06) // paint
-          for (const t of part) t.forEach((p, k) => { dz[ix[at.get(t) + k]] = up(...p); });
+        for (const part of parts(T)) {
+          // paint: a sheet no thicker than 3 cm, also on a slope
+          const pts = part.flat(), [x, y, z, a, b] = plane(pts);
+          if (pts.every(p => Math.abs(p[2] - z - a * (p[0] - x) - b * (p[1] - y)) < 0.03)) for (const t of part) t.forEach((p, k) => { dz[ix[at.get(t) + k]] = up(...p); });
+        }
       }
     }
     else if (q.what === 'curb') P.forEach((p, i) => { dz[i] = lower(...p); });
