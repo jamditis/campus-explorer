@@ -95,7 +95,7 @@ test('a train goes to Bloomfield, and from its platform home to the stop that wa
   } finally { c.close(); }
 });
 
-test('the train goes on while Bloomfield loads and nothing of the campus loads beside it; Cancel brings the visitor back, and the next trip arrives', async () => {
+test('the train goes on while Bloomfield loads and nothing of the campus loads beside it; Go back brings the visitor back, and the next trip arrives', async () => {
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', far = 't_4_0.glb', slab = (cx, top, cz) => glb({ parts: [{ name: 'Platform', at: [cx, top - 0.1, cz], size: [60, 0.2, 60] }] });
   const c = await visit({ files: { [name]: slab(x, y, z), [far]: slab(640, y, 0) }, tiles: [{ file: name, center: [-80, -1040] }, { file: far, center: [640, 0] }], whole: true, at: { x, z } }, { late: true }), { player, app, world, asked } = c, p = player.position;
   const tracks = parseTracks(JSON.parse(read('viewer/tracks.json'))), plan = planDay(JSON.parse(read('viewer/service.json')).timetables[0], tracks); let played = 0;
@@ -104,7 +104,7 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
     const trip = app.toBloomfield({ arrive: true }); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
     assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');
-    made['ride-button'].click(); await trip;
+    made['ride-button ride-end ride-back'].click(); await trip;
     assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it'); assert.ok(!document.body.classes.has('riding') && !app.covered);
     c.open(); await rest(100); assert.ok(!app.scene.children.some(o => /^bloomfield_/.test(o.name)));
     await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05);
