@@ -242,7 +242,7 @@ S251_SOUTH = look(
         }
     },
 )
-S290_NORTH = {  # blurred in the street: a plain usual house on the plan's roofs
+S290_NORTH = {  # a usual house on the plan's roofs
     "unverified": True,
     "front": "se",
     "parts": [[4.0, 17, 0.4, 7.7, "gambrel_x", 7.2, 1.3], [17, 19, 0.6, 7.5, "flat", 7.7, 0]],
