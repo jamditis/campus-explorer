@@ -66,3 +66,5 @@ export function shrubPart(name) {
   if (/^Leaf_Shrub_/.test(name)) return /yew/i.test(name) ? 'twig' : 'leaf';
   return /^ShrubCore_|_shrub_mass|_boxwood$|^Shrub_leaves$/.test(name) ? 'body' : /^SW_foliage_hedge/.test(name) ? 'hedge' : null;
 }
+/** The colour of a shrub that is not green (tools/town/bloomfield/garden.py leafy), six hex digits, or null. */
+export const ownGreen = name => /_own_([0-9a-f]{6})/.exec(name ?? '')?.[1] ?? null;

@@ -52,7 +52,7 @@ class Frame:
                 for e in (p, q)]  # fmt: skip
         for i in range(4):
             j = (i + 1) % 4
-            self.face(mat, ring[0][i], ring[1][i], ring[1][j], ring[0][j])
+            self.face(mat, ring[0][j], ring[1][j], ring[1][i], ring[0][i])
 
     def fence(self, a, b, z, mat, tall=1.07, step=2.4):
         """Posts and rails from a to b on z(s, v); the bars between are a sheet's work, not here."""

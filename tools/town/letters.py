@@ -6,6 +6,8 @@ from shapely.geometry import Polygon
 from shapely.ops import unary_union
 from shapes import cdt
 
+past = []  # (text, east, north) of the words that `write` set beyond an end of their wall
+
 
 @cache
 def word(text, height, bold=True, face="DejaVu Sans"):
@@ -36,5 +38,9 @@ def cdt_all(shape):
 def write(wall, text, height, s, z, mat, out=0.02, wide=1.0, **font):
     """`text` on a facade.Wall: its middle at s, its foot at z.
     `wide`: the letters' width beside their own. `font`: bold and face, as for `word`."""
-    for t in word(text, height, **font)[0]:
+    shape, long = word(text, height, **font)
+    half = long * wide / 2
+    if s - half < -0.05 or s + half > wall.len + 0.05:
+        past.append((text, *wall.at(s, z, out)[:2]))
+    for t in shape:
         wall.m.poly([wall.at(s + x * wide, z + y, out) for x, y in t], wall.mats[mat])

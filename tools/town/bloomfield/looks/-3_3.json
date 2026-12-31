@@ -18,7 +18,7 @@
   ],
   "trim": "#efe8d2",
   "door": "#2e2622",
-  "roof": "#705c4d",
+  "roof": "#8f7760",
   "rail": "#6b4a35",
   "base": [
    "brownstone",
@@ -333,7 +333,7 @@
    {
     "side": "left",
     "at": 0.65,
-    "wide": 2.6,
+    "wide": 3.4,
     "high": 1.7,
     "back": 0.7,
     "roof": "hip",
@@ -455,7 +455,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
-   "door",
    "porches",
    "panes",
    "windows.front.1",
@@ -537,7 +536,7 @@
     "high": 1.5,
     "back": 0.8,
     "roof": "gable",
-    "windows": 3,
+    "windows": 2,
     "colors": {
      "wall": [
       "siding",
@@ -686,7 +685,8 @@
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
    "Glen Ridge nomination 1978-80",
-   "aerial 2020 (roof)"
+   "aerial 2020 (roof)",
+   "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
    "parts",
@@ -705,7 +705,7 @@
   },
   "trim": "#edece7",
   "door": "#33302f",
-  "roof": "#55595c",
+  "roof": "#5a656e",
   "shutters": "#2f3336",
   "shut": false,
   "parts": [
@@ -949,7 +949,8 @@
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
    "Glen Ridge nomination 1978-80",
-   "aerial 2020 (roof)"
+   "aerial 2020 (roof)",
+   "seen from above in Google Earth, by eye, December 2026"
   ],
   "unverified": [
    "panes",
@@ -1161,7 +1162,7 @@
   ],
   "wall": [
    "siding",
-   "#ecebe5"
+   "#e2e3e1"
   ],
   "trim": "#f0efea",
   "door": "#eeede8",
@@ -1275,7 +1276,36 @@
      ]
     ]
    }
-  }
+  },
+  "walls": {
+   "front.1": [
+    "siding",
+    "#6a7583"
+   ],
+   "right": [
+    "siding",
+    "#6a7583"
+   ]
+  },
+  "pents": [
+   {
+    "side": "front",
+    "z": 6.36,
+    "deep": 0.36,
+    "rise": 0.2
+   }
+  ],
+  "fences": [
+   {
+    "kind": "picket",
+    "side": "front",
+    "out": -1.5,
+    "high": 1.0,
+    "from": 1.02,
+    "to": 1.3,
+    "color": "#f0efea"
+   }
+  ]
  },
  "s-437_551": {
   "src": [
@@ -1323,9 +1353,9 @@
   ],
   "chimneys": [
    [
-    2.2,
-    10.7,
-    12.4
+    10.0,
+    11.2,
+    12.0
    ]
   ],
   "porches": [
@@ -1750,9 +1780,9 @@
     2.5,
     2.5,
     12.5,
-    "flat",
-    3.6,
-    0
+    "shed_e",
+    3.0,
+    0.4
    ],
    [
     5.5,

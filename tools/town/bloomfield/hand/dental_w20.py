@@ -1,7 +1,8 @@
 """The front of the office house of 2004 at Bloomfield Avenue and Park Street, whose look
 (looks/-2_0.json) cannot say it: a white cornice that steps up over the middle of the front, and
 one slot of dark glass in a white frame through both floors. From the street photographs of 2018
-that the look names. UNVERIFIED: the bars in the glass."""
+that the look names; what stands on the roof and the pipes on the back wall: seen from above in
+Google Earth, by eye, December 2026. UNVERIFIED: the bars in the glass."""
 
 import json
 from pathlib import Path
@@ -51,6 +52,23 @@ def planting(m, p, w, c, half):
                     garden.bush(m, at, p.z(*at) - 0.05, r, high)
 
 
+def roof(m, ring, mats, top):
+    """Three air units in the middle, a red-brown box and thin pipes; two white pipes at the back.
+    UNVERIFIED: their places."""
+    pts = ring[:-1] if ring[0] == ring[-1] else ring
+    w = Wall(m, pts[0], pts[1], mats)
+    s = [(x - pts[0][0]) * w.u[0] + (y - pts[0][1]) * w.u[1] for x, y in pts]
+    o = [(x - pts[0][0]) * w.n[0] + (y - pts[0][1]) * w.n[1] for x, y in pts]
+    c, d = sum(s) / len(s), sum(o) / len(o)
+    unit, box = looks.paint("#b9bdbd", "metal"), looks.paint("#7c4a3c")
+    with m.inferred():
+        for k in (-1, 0, 1):
+            m.box(w.at(c + 1.7 * k, 0, d)[:2], w.u, (0.6, 0.6), top - 0.6, top + 0.7, unit, True)
+        m.box(w.at(c + 3.2, 0, d - 2)[:2], w.u, (0.35, 0.35), top - 0.6, top + 0.4, box, True)
+        for a, b in ((-3, 1.5), (-2, -2.4), (1, 2), (2.6, 1.2)):
+            m.box(w.at(c + a, 0, d + b)[:2], w.u, (0.05, 0.05), top - 0.6, top + 0.5, unit, True)
+
+
 def build(m, p):
     b = next((q for q in p.d["buildings"] if q["id"] == ID), None)
     if b is None:
@@ -98,5 +116,9 @@ def build(m, p):
         c = side.at(s, 0, 0.5 + 0.15 * k)[:2]
         half = (0.7, 0.5 + 0.15 * k)
         m.box(c, side.u, half, p.z(*c) - 0.2, z - 0.17 * k, looks.paint("#b5b1a7"))
+    roof(m, ring, mats, top)
+    rear = Wall(m, ring[2], ring[3], mats)
+    for s in (0.25, rear.len - 0.35):
+        rear.slab(s, s + 0.1, low, top - 0.3, 0.12, "trim")
     letters.write(side, "DENTAL", 0.75, side.len * 0.4, low + 5.6, "white", 0.06)
     letters.write(side, "CENTER", 0.75, side.len * 0.4, low + 4.6, "blue", 0.06)

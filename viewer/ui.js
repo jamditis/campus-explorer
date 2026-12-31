@@ -2,8 +2,7 @@
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
-import { nearPlaces, searchPlaces } from './places.js';
-import { searchPool } from './rooms-math.js';
+import { createFinder } from './finder.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
 import { noteOf } from './weather-now.js';
@@ -13,7 +12,7 @@ import { detailWords, downloadOf } from './near-math.js';
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
 const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
-const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus' };
+const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner' };
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
 
@@ -301,18 +300,19 @@ export function createUI(app) {
   }
 
   // ---- search ----
+  const finder = app.finder = createFinder(app);
   const box = $('search'), list = $('search-results'); let results = [], cursor = -1, note = '';
   function renderResults() {
     list.textContent = '';
     if (note) { const li = document.createElement('li'); li.className = 'search-note'; li.setAttribute('role', 'presentation'); li.textContent = note; li.onmousedown = e => e.preventDefault(); list.append(li); }
-    results.forEach(({ place }, i) => {
+    results.forEach(({ place, map }, i) => {
       const li = document.createElement('li'); li.id = `search-option-${i}`; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', i === cursor);
       const name = document.createElement('span'); name.textContent = place.name;
-      const kind = document.createElement('small'); kind.textContent = KIND[place.kind] ?? '';
+      const kind = document.createElement('small'), town = place.where ?? (map && !app.away ? 'Bloomfield' : !map && app.away ? 'Montclair' : ''); kind.textContent = [place.what ?? KIND[place.kind] ?? '', place.kind === 'campus' ? '' : town].filter(Boolean).join(', ');
       // the other way to get there: a walk from the wide views, a flight while walking
       const walking = app.state.mode === 'walk', other = document.createElement('button');
       other.type = 'button'; other.tabIndex = -1; other.className = 'result-other'; other.textContent = walking ? 'Fly' : 'Walk';
-      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : 'Walking directions';
+      other.setAttribute('aria-label', walking ? `Fly to ${place.name}` : `Walk to ${place.name}`); other.title = walking ? 'Fly there' : place.foot || map !== (app.away ?? null) ? 'Stand before it' : 'Walking directions';
       other.onclick = e => { e.stopPropagation(); choose(i, true); };
       li.append(name, kind); if (place.kind !== 'campus') li.append(other);
       // select on a finished tap or click, so a swipe that starts on a result scrolls the list instead;
@@ -330,17 +330,14 @@ export function createUI(app) {
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
     const walk = (app.state.mode === 'walk') !== other;
-    if (!(walk && !app.away) && !tools.labels?.visible) toast(r.place.name); // the campus's directions name the place themselves
-    if (walk) app.walkTo(r.place); else app.goToPlace(r.place);
+    const routed = walk && !app.away && !r.map && !r.place.foot; // the campus's directions, which name the place themselves
+    if (!routed && !tools.labels?.visible) toast(r.place.name);
+    if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }
   function closeResults() { results = []; cursor = -1; note = ''; renderResults(); }
   box.oninput = () => {
-    const pool = [app.away ? MONTCLAIR : BLOOMFIELD, ...searchPool(app.places, app.roomPlaces ?? [], box.value)], town = app.away ? 'Bloomfield' : 'Montclair';
-    results = searchPlaces(pool, box.value, 8); cursor = results.length ? 0 : -1; note = '';
-    if (!results.length && box.value.trim()) {
-      results = nearPlaces(pool, box.value, 3); // none is chosen by Enter alone: they are guesses
-      note = `Nothing in ${town} is called “${box.value.trim()}”.${results.length ? ' Close to it:' : ''}`; app.say(note);
-    }
+    ({ results, note } = finder.find(box.value, { more: [app.away ? MONTCLAIR : BLOOMFIELD] })); cursor = results.length && !note ? 0 : -1; // guesses are not chosen by Enter alone
+    if (note) app.say(note);
     renderResults();
   };
   app.on('away', () => { box.value = ''; closeResults(); }); // the names there are others
@@ -351,7 +348,7 @@ export function createUI(app) {
   };
   // close a moment after focus leaves, so a tap that moved focus still reaches its result
   box.onblur = () => setTimeout(() => { if (document.activeElement !== box && !list.hidden) closeResults(); }, 200);
-  box.onfocus = () => { if (box.value) box.oninput(); };
+  box.onfocus = () => { finder.load().then(() => { if (document.activeElement === box && box.value) box.oninput(); }); if (box.value) box.oninput(); };
 
   // ---- share link and permalink ----
   function currentView() {

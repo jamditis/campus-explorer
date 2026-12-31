@@ -46,7 +46,6 @@ WHITE = civic.WHITE
 PINK = ("concrete", "trim_b58c80", "#b58c80")
 PAVED = civic.PAVED
 ASPHALT = ("asphalt", "drive_worn", "#66656a")
-BLUE_SPRUCE = ("", "trim_6d8794", "#6d8794")
 MATS = {**civic.MATS, "wall": BRICK, "band": BAND, "trim": LIME, "white": LIME, "worn": WORN,
         "cut": CUT, "step": STEP, "wood": DOOR, "paint": WHITE}  # fmt: skip
 SIDE, DEEP, FLOOR, TOP = 9.0, 22.8, 1.3, 11.0
@@ -611,7 +610,7 @@ def forecourt(site, p):
     civic.missing(m, c, z(10.1), math.radians(35))
     for s, high in ((2.4, 6.4), (36.8, 6.2)):  # a blue spruce before the outer bay of each wing
         q = site.at(s, -2.7)
-        garden.cypress(m, q, p.z(*q), 1.75, high, BLUE_SPRUCE, 18, 26)
+        garden.conifer(p, q, high, 1.75)
     q = site.at(-4.3, -10.8)  # the white board that shows the way, its words not read
     g = p.z(*q)
     m.box(q, site.u, (0.05, 0.05), g - 0.2, g + 2.3, WHITE)

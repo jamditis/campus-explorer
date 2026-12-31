@@ -51,7 +51,7 @@ HOUSES = [
         says=dict(
             wall=["siding", "#e2e5e4"],
             walls={"right": ["brick", "#8c5748"]},
-            roof="#85847f",
+            roof="#7a868f",
             door="#f0efe9",
             trim="#f1efe8",
             wings=True,
@@ -66,7 +66,7 @@ HOUSES = [
                     roof="gable",
                     rise=0.6,
                     brackets=True,
-                    colors={"roof": "#7a6250"},
+                    colors={"roof": "#7a6250", "steps": ["boards", "#e9e7e0"]},
                 )
             ],
         ),
@@ -78,7 +78,7 @@ HOUSES = [
             [7.4, 14.6, 9.2, 19.6, "ridge_y", 6.6, 0.76],
             [7.6, 13.5, 6, 9.2, "flat", 3.9, 0],
         ],
-        chimneys=[[11.2, 10.7, 10.4]],
+        chimneys=[[11.2, 13.2, 10.4]],
         says=dict(
             wall=["siding", "#e8dca6"],
             roof="#6f6057",
@@ -109,10 +109,10 @@ HOUSES = [
                     wide=1.9,
                     deep=1.1,
                     hood=True,
-                    roof="gable",
+                    roof="round",
                     rise=0.6,
                     flight=1.3,
-                    colors=STEPS | {"roof": "#7c3a30"},
+                    colors=STEPS | {"roof": "#8f3a30"},
                 )
             ],
         ),
@@ -125,10 +125,10 @@ HOUSES = [
             [15.5, 20.5, 6, 9, "flat", 6.5, 0],
             [16, 20, 4, 6, "flat", 3.9, 0],
         ],
-        chimneys=[[20.6, 10.2, 9.9]],
+        chimneys=[[21.0, 14.6, 9.6], [19.1, 9.6, 10.2]],
         says=dict(
             wall=["siding", "#eceae3"],
-            roof="#85705a",
+            roof="#96704f",
             split=[{"to": 0.5}, {"roof": "#44464a"}],
             chimney=["brick", "#b39a78"],
             door="#2c3a55",
@@ -164,7 +164,7 @@ HOUSES = [
         chimneys=[[8.4, 4.0, 11.0]],
         says=dict(
             wall=["siding", "#d6bba7"],
-            roof="#8e4a42",
+            roof="#9a453c",
             door="#6b3a2e",
             trim="#6e2a2c",
             rail="#f0eee6",

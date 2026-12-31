@@ -94,7 +94,7 @@ def head(m, s, d):
         t = math.pi / 2 * k / 5
         g, z = h * max(math.cos(t), 0.12), TOP + 0.15 + 0.42 * math.sin(t)
         rows.append([(*spot(s + i * g, d + j * g), z) for i, j in
-                     ((-1, -1), (-1, 1), (1, 1), (1, -1))])  # fmt: skip
+                     ((-1, -1), (1, -1), (1, 1), (-1, 1))])  # fmt: skip
     for low, high in zip(rows, rows[1:], strict=False):
         for k in range(4):
             j = (k + 1) % 4

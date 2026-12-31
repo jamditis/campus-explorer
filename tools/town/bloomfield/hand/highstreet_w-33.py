@@ -1,10 +1,11 @@
-"""Five houses that the kit builds from their looks (looks/-3_3.json), each with what a look cannot
+"""Seven houses that the kit builds from their looks (looks/-3_3.json), each with what a look cannot
 say: a sun room with one band of white sashes, a screened porch, the pointed top of a dormer in a
 colour of its own, a hip roof cut off by a flat deck, wide steps with black rails and a light over a
 door, and the yards that fall to the street: long stairs, a white wall under round clipped bushes, a
-bank of dry field stones with loose shrubs, tall pale grasses. Seen in the street, October 2026 and
-view of 2025; the deck from the aerial of 2020. UNVERIFIED: all sizes, the number of steps, bushes,
-shrubs and grasses, and how many panes the small ones are."""
+bank of dry field stones with loose shrubs, tall pale grasses; the brown boards of a gambrel's ends,
+white corner boards on dark walls, dark flower boxes. Seen in the street,
+October 2026 and view of 2025; the deck from the aerial of 2020. UNVERIFIED: all sizes, the number
+of steps, bushes, shrubs and grasses, and how many panes the small ones are."""
 
 import math
 from contextlib import contextmanager
@@ -19,9 +20,14 @@ from facade import Wall
 from shapely.geometry import Point, Polygon
 
 GRASSES, WHITEWALL, STONES = "1500282990", "s-373_531", "s-366_547"
-SCREEN, DECK = "s-343_485", "s-437_551"
-IDS = (GRASSES, WHITEWALL, STONES, SCREEN, DECK)
-SASHES = {GRASSES: 3, WHITEWALL: 4}  # white sashes side by side in the front of the sun room
+SCREEN, DECK, FLOWERS = "s-343_485", "s-437_551", "s-339_499"
+CLOSED = "s-381_514"  # the right part of its porch
+IDS = (GRASSES, WHITEWALL, STONES, SCREEN, DECK, FLOWERS, CLOSED)
+SASHES = {
+    GRASSES: 3,
+    WHITEWALL: 4,
+    CLOSED: 4,
+}  # white sashes side by side in the front of the sun room
 TOPS = {SCREEN: "#705c4d", DECK: "#98a1b4"}  # the pointed tops of the front dormers
 WHITE = looks.paint("#f5f3ec")
 MESH = looks.paint("#2c302f", "metal")
@@ -59,6 +65,16 @@ class House(houses.House):
             self.face([(*q, p.z(*q)) for q in p.deck()], "deck")
             self.mats = old
 
+    def face(self, pts, mat):
+        """The boards along the slanting edges of the gambrel are dark brown, not cream."""
+        if mat == "trim" and self.row["id"] == SCREEN and len(pts) == 4:
+            if abs(pts[2][2] - pts[3][2]) > 0.02:
+                old, self.mats = self.mats, self.mats | {"rake": looks.paint("#6b4c3a")}
+                super().face(pts, "rake")
+                self.mats = old
+                return
+        super().face(pts, mat)
+
     def dormer(self, d, spec=None):
         super().dormer(d, spec)
         s, top = d[4:]
@@ -87,7 +103,10 @@ def band(house, p, spec, line, open_, out, ways, cuts):
     if spec.get("wall"):
         mats |= {"wall": house.paint(spec["wall"])}
     each = math.dist(*line[out]) / n
-    look = house.look | {"heads": "none", "panes": [3, 2, 1, 1]}
+    look = house.look | {
+        "heads": "none",
+        "panes": [1, 1, 1, 1] if house.row["id"] == CLOSED else [3, 2, 1, 1],
+    }
     for s in open_:
         a, b = line[s]
         w = Wall(house.m, house.xy(*a), house.xy(*b), mats)
@@ -262,6 +281,7 @@ def stones(h):
     stair(h, t, 4.8, 11.0, 0.7, looks.material("limestone", "#a19889"), BLACK)
     runs = runs_of(h, -0.6, 0.5, t, 0.8)
     wall(h, 9.7, runs, 0.55, looks.material("fieldstone", "#8f8778"), batter=0.75, wide=0.4)
+    corners(h)
     k = 0
     for a, b in runs:
         q = a + 0.3
@@ -273,6 +293,28 @@ def stones(h):
                 f = 0.75 + 0.5 * uneven(k + 50)
                 garden.bush(h.m, at, z - 0.05, r * f, high * (0.8 + 0.4 * uneven(k + 90)))
             q, k = q + 0.7 + 0.8 * uneven(k + 30), k + 1
+
+
+def corners(h):
+    """White boards at the corners of the dark walls: the whole right side, the first floor of the
+    front."""
+    for name, floors in (("front", 1), ("right", 2)):
+        a, b = h.main.side(h.side_named(name))
+        w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats)
+        z0 = h.low + h.base
+        z1 = z0 + h.storey(h.main) * floors - 0.05
+        for c in (0.0, w.len - 0.14):
+            w.slab(c, c + 0.14, z0, z1, 0.035, "trim")
+
+
+def boxes(h):
+    """Dark flower boxes under the bay and under the single sash of the second floor."""
+    lo, hi = h.extent[h.head]
+    z = h.low + h.base + h.storey(h.main) + 0.72
+    dark = looks.paint("#2d2c2a")
+    for at, d, half in ((0.26, 0.86, 0.62), (0.75, 0.13, 0.75)):
+        h.m.box(land(h, lo + (hi - lo) * at, d)[0], along(h), (half, 0.11), z - 0.22, z, dark,
+                bottom=True)  # fmt: skip
 
 
 def entry(h):
@@ -292,7 +334,7 @@ def entry(h):
     w.flat(c - 0.85, c + 0.85, z + 0.08, z + 0.34, "glass", 0.055)
 
 
-MADE = {GRASSES: grasses, WHITEWALL: whitewall, STONES: stones, DECK: entry}
+MADE = {GRASSES: grasses, WHITEWALL: whitewall, STONES: stones, DECK: entry, FLOWERS: boxes}
 
 
 def build(m, p):

@@ -19,6 +19,23 @@ GREEN = ("metal", "trim_1f4a3a", "#1f4a3a")
 GREY = ("metal", "trim_8d9290", "#8d9290")
 SCARLET, BLOOM = ("", "trim_b3262b", "#b3262b"), ("", "trim_f1eee6", "#f1eee6")
 SIDES, ROWS = 10, 5
+FORM = {"NorwaySpruce": 1.6}  # the viewer draws this kind so much narrower than its list says
+
+
+def leafy(mat):
+    """The leaves of a plant in the colour of `mat`: the viewer reads it from the name."""
+    if mat in (BODY, HEDGE):
+        return mat
+    return ("grass", f"BF_shrub_mass_own_{mat[2][1:]}", mat[2])
+
+
+def conifer(p, at, high, r, kind="BlueSpruce"):
+    """A fir with boughs down to the grass, of the viewer's own trees; no other stands there."""
+    kinds = p.d["kinds"]
+    if kind not in kinds:
+        kinds.append(kind)
+    p.d["trees"] = [t for t in p.d["trees"] if math.dist(t[:2], at) > 1.0]
+    p.d["trees"].append([*at, high, r * FORM.get(kind, 1), kinds.index(kind)])
 
 
 def bush(m, at, z, r, high, mat=BODY):
@@ -39,11 +56,12 @@ def bush(m, at, z, r, high, mat=BODY):
                 faces += [(a, b, d), (a, d, c)]
             else:
                 faces += [(a, b, c), (b, d, c)]
-    m.tris(pts, faces, mat, normals)
+    m.tris(pts, faces, leafy(mat) if r > 0.12 else mat, normals)
 
 
 def cypress(m, at, z, r, high, mat, sides=16, tiers=20):
     """A narrow evergreen, `r` its radius near the foot: tiers of boughs, uneven all round."""
+    mat = leafy(mat)
     for k in range(tiers):
         t = k / (tiers + 0.6)
         foot, wide = high * t, r * (0.8 + 0.2 * min(1, t * 5)) * (1 - t**1.6) ** 0.8

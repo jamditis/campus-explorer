@@ -409,7 +409,7 @@ def front(site, mid, p0, p1, z, top):
             m.box(site.at(mid + k * q, 0.1), site.u, (0.42, 0.42), z(7.1), z(7.35), STONE, True)
             m.box(site.at(mid + k * q, 0.1), site.u, (0.42, 0.42), z(floor), z(floor + 0.2), STONE)
     w.slab(0.1, w.len - 0.1, z(10.65), z(top - 0.05), 0.07, "tan")
-    letters.write(w, "+ SACRED + HEART + SCHOOL +", 0.36, c, z(10.84), "cut", 0.074, 1.12,
+    letters.write(w, "+ SACRED + HEART + SCHOOL +", 0.36, c, z(10.84), "cut", 0.074, 1.04,
                   bold=False, face="DejaVu Serif")  # fmt: skip
     back = site.face((p0, deep), (p1, deep), BRICKS)
     tall = pane(c, 1.05, z(floor), z(7.0))
@@ -609,7 +609,7 @@ def yard(site, mid):
                   IRON, True)  # fmt: skip
     w = site.face((f + 4.5, -5.2), (f + 8.3, -5.2), BRICKS)  # a banner on the wall
     w.slab(0, w.len, z(0.25), z(1.1), 0.03, "frame")
-    letters.write(w, "SUMMER CAMP", 0.34, w.len / 2, z(0.5), "red", 0.04)
+    letters.write(w, "SUMMER CAMP", 0.3, w.len / 2, z(0.5), "red", 0.04)
     c = site.at(f + 5.2, -3.4)
     turned(m, c, [(0.1, z(-0.5)), (0.09, z(2.6))], RUST, 8)
     turned(m, c, [(0.085, z(2.6)), (0.05, z(11.4)), (0.09, z(11.45)), (0.0, z(11.6))], WHITE, 8)

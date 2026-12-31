@@ -2,13 +2,12 @@
 // was a whole sheet of leaves, so a bush looked like moss on a stone. Here a card is one leaf, or a twig of needles, and the body wears leaves of the same
 // size and green, so that nobody sees the stone. Shaders alone: no picture and no point more. Where a leaf is smaller than a pixel all is as it was.
 import * as THREE from 'three';
-import { shrubPart } from './cat.js';
+import { shrubPart, ownGreen } from './cat.js';
 import { leafGreen } from './farview-math.js';
 import { SURFACE } from './weather-math.js';
 import { cellDiceGLSL } from './noise-math.js';
 
 const LEAF = 0.022; // half the length of a leaf on a body, about, m (UNVERIFIED: box has 0.02, azalea 0.04 in all)
-const GREEN = leafGreen(0.18).map(v => v.toFixed(4)).join(', '); // the mean light of the leaves' picture (look.js leafLight)
 const WINTER = 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.62, 0.66, 0.70), 0.7 * wxGround.y);'; // beside snow a green is dark and grey, as the needles' (leaves.js)
 const NUMBER = 'fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453)';
 
@@ -40,9 +39,9 @@ export function shrubLeaf(m) {
 
 /** The body under them, or a bush or hedge that has none: leaves lying every way on it, one over the other and dark between them, in masses of a hand's width and more. The edge of a round one is made of leaves too. */
 export function shrubBody(m) {
-  const round = shrubPart(m.name) === 'body'; m.color.setRGB(1, 1, 1); m.roughness = 0.9; const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
+  const round = shrubPart(m.name) === 'body', own = new THREE.Color(...leafGreen(0.18)); if (ownGreen(m.name)) own.set(`#${ownGreen(m.name)}`); m.color.setRGB(1, 1, 1); m.roughness = 0.9; const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
   m.onBeforeCompile = (sh, r) => {
-    base.call(m, sh, r); sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.needle) };
+    base.call(m, sh, r); sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE.needle) }; sh.uniforms.shOwn = { value: own };
     sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vShP, vShNrm;').replace('#include <begin_vertex>', `#include <begin_vertex>
       mat4 shM = modelMatrix;
       #ifdef USE_INSTANCING
@@ -50,7 +49,7 @@ export function shrubBody(m) {
       #endif
       vShP = (shM * vec4(transformed, 1.0)).xyz; vShNrm = mat3(shM) * (objectNormal / vec3(dot(shM[0].xyz, shM[0].xyz), dot(shM[1].xyz, shM[1].xyz), dot(shM[2].xyz, shM[2].xyz)));`);
     sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
-      varying vec3 vShP, vShNrm; vec3 shLean = vec3(0.0);
+      varying vec3 vShP, vShNrm; uniform vec3 shOwn; vec3 shLean = vec3(0.0);
       /** The leaf on top at p (in leaves): the way it leans, a number of its own, and whether one lies there. */
       vec4 shLeaf(vec2 p) {
         vec2 here = floor(p); float top = 0.0; vec4 best = vec4(0.0);
@@ -78,7 +77,7 @@ export function shrubBody(m) {
 ${round ? `        if (leaf.z * leaf.w < near * (1.0 - 3.0 * abs(dot(normalize(vShNrm), normalize(cameraPosition - vShP))))) discard; // the nearer its edge, the fewer leaves: no corners against the sky
 ` : ''}        vec3 mass = shMass(on, px); vec2 lean = near * leaf.xy - 3.0 * mass.yz;
         shLean = top ? vec3(lean.x, 0.0, lean.y) : east ? vec3(0.0, lean.y, lean.x) : vec3(lean, 0.0);
-        diffuseColor.rgb = vec3(${GREEN}) * mix(0.76, leaf.w > 0.5 ? 0.62 + 0.55 * leaf.z : 0.3, near) * (0.5 + mass.x);
+        diffuseColor.rgb = shOwn * mix(0.76, leaf.w > 0.5 ? 0.62 + 0.55 * leaf.z : 0.3, near) * (0.5 + mass.x);
         ${WINTER}
       }`).replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
       normal = normalize(normal + mat3(viewMatrix) * shLean);`).replace('#include <lights_fragment_end>', `#include <lights_fragment_end>

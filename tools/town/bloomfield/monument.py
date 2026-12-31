@@ -95,7 +95,7 @@ def curb(m, p, outline):
         outer = outer[::-1]
     for a, b in zip(outer, outer[1:] + outer[:1], strict=True):
         c, d = (line.interpolate(line.project(Point(q))).coords[0] for q in (b, a))
-        za, zb = p.z(*a) + 0.03, p.z(*b) + 0.03
+        za, zb = p.z(*a) + 0.012, p.z(*b) + 0.012  # level with the grass behind it
         m.poly([(*a, za - 0.2), (*b, zb - 0.2), (*b, zb), (*a, za)], CURB)
         m.poly([(*a, za), (*b, zb), (*c, zb), (*d, za)], CURB)
 
@@ -557,7 +557,7 @@ def row(m, p, a, b, half, high, mat):
             out = half * w * math.copysign(abs(math.cos(t)) ** 0.6, math.cos(t))
             ring_.append((q[0] + u[1] * out, q[1] - u[0] * out,
                           z - 0.05 + high * w * math.sin(t) ** 0.6))  # fmt: skip
-        rings.append(ring_)
+        rings.append(ring_[::-1])
     loft(m, rings, mat)
 
 

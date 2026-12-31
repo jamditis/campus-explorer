@@ -34,7 +34,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .brand-mark{flex:none;width:30px;height:30px;border-radius:7px}
 .search{position:relative}
 #search-results{position:absolute;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);max-height:50vh;overflow:auto;z-index:5}
-#search-results li{display:flex;justify-content:space-between;gap:8px;align-items:baseline;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+#search-results li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 8px;border-radius:6px;font-size:13px;cursor:pointer}
 #search-results li[aria-selected=true],#search-results li:hover{background:#f3e4e4}
 #search-results li>span{flex:1;min-width:0}
 #search-results .search-note,#search-results .search-note:hover{color:var(--muted);background:none;cursor:default;overflow-wrap:anywhere}
