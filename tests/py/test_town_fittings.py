@@ -91,7 +91,8 @@ class Houses(unittest.TestCase):
             m, "brick", base.looks.material("brick", "#0b0c0d")[2]
         )  # the kit shifts it a little
         self.assertTrue(pts)
-        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 2.1, 2)
+        # its foot reaches the roof behind a parapet of 1.5 m
+        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 3.1, 2)
 
     def test_a_door_with_a_surround(self):
         row = {"front": {"1": [[0.5, "door", {"surround": "#0a0b0c", "head": "pediment"}]]}}
