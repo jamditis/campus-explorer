@@ -252,7 +252,7 @@ def shade(mat, by=0.8):
 def door(w, a, b, c, d, kind, more, depth, detail):
     """The leaves of a door in front of the glass behind them, with the lights in its frame."""
     o, mat = -depth + 0.03, more.get("mat", "door")
-    if "color" in more or "panel" not in w.mats:
+    if "color" in more or mat != "door" or "panel" not in w.mats:  # its panels: its own colour
         leaf = w.mats[mat]
         if "color" in more:
             leaf = ("metal", "trim_" + more["color"][1:], more["color"])

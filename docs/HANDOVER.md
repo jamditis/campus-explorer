@@ -1,7 +1,7 @@
 # Handover: going on with this work
 
 For the next person or agent. It says where the work stands, how one round of it goes, and which small faults are known.
-Rules are in [AGENTS.md](../AGENTS.md); every file has a row in [CLAUDE.md](../CLAUDE.md); larger plans are in
+Rules are in [AGENTS.md](../AGENTS.md); every file has a row in one of the indexes that AGENTS.md lists; larger plans are in
 [ROADMAP.md](ROADMAP.md). Change this file in the pull request that changes the state.
 
 ## Now: Bloomfield (31 December 2026)
@@ -127,7 +127,8 @@ survey, which describe a house in words. So most houses have not been compared w
 **Second round, square by square** (since train 14). A worker corrects a square from the notes, draws it, looks at it, and
 somebody who did not build it compares each building with its evidence. Done: -5_3 to -5_-1, -5_-3, -5_-4, -4_3, -3_3, -2_3, -1_3, -4_-4 to
 3_-4, 3_-3, 3_-2 to 3_3, 2_3, 1_3 and 0_3. The kit draws gutters, downspouts and chimney caps on each house by rule
-(`tools/town/roofparts.py`, UNVERIFIED); they are a tenth of the town's triangles.
+(`tools/town/roofparts.py`, UNVERIFIED). They are 116,000 triangles and lie in a second file of each square
+(`Mesh.nearby`, `bloomfield_near_X_Y.glb`), which only a computer loads. Put other parts of that size there too.
 
 How to go on:
 

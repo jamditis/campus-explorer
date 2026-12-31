@@ -107,12 +107,13 @@ def cap(h, x, y, half, foot, top, mat, pots):
     h.m.box(c, h.u, half, h.low + foot, z, mat)
     if not h.fine or top - foot < 0.8:
         return
-    h.m.box(c, h.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, mat, bottom=True)
     long, clay = 0 if half[0] > half[1] else 1, paint("#9c6a50")
-    for k in range(pots):
-        d = (k - (pots - 1) / 2) * 2 * half[long] / max(pots, 1)
-        at = h.xy(x + d, y) if long == 0 else h.xy(x, y + d)
-        h.m.box(at, h.u, (0.11, 0.11), z - 0.02, z + 0.24, clay)
+    with h.m.nearby():
+        h.m.box(c, h.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, mat, bottom=True)
+        for k in range(pots):
+            d = (k - (pots - 1) / 2) * 2 * half[long] / max(pots, 1)
+            at = h.xy(x + d, y) if long == 0 else h.xy(x, y + d)
+            h.m.box(at, h.u, (0.11, 0.11), z - 0.02, z + 0.24, clay)
 
 
 def rake(h, p, s, over, edge):
@@ -260,12 +261,13 @@ def stack(q, name, on, low, levels, top, detail):
     w.m.box(c, w.u, half, top - 1.6, z, wall)  # the roof lies under the parapet
     if detail < 2 or half[0] > 1:  # a stair box has no courses and no pots
         return
-    w.m.box(c, w.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, wall, bottom=True)
     n = q.get("pots", 0)
-    for k in range(n):
-        d = (k - (n - 1) / 2) * 2 * half[0] / n
-        at = (c[0] + w.u[0] * d, c[1] + w.u[1] * d)
-        w.m.box(at, w.u, (0.11, 0.11), z - 0.02, z + 0.24, paint("#9c6a50"))
+    with w.m.nearby():
+        w.m.box(c, w.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, wall, bottom=True)
+        for k in range(n):
+            d = (k - (n - 1) / 2) * 2 * half[0] / n
+            at = (c[0] + w.u[0] * d, c[1] + w.u[1] * d)
+            w.m.box(at, w.u, (0.11, 0.11), z - 0.02, z + 0.24, paint("#9c6a50"))
 
 
 def flue(q, name, on, low, levels, top, detail):

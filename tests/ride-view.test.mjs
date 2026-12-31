@@ -18,9 +18,9 @@ const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = aw
 
 const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} };
 /** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called. */
-async function visit(set, { slow = null, lost = false, late = false } = {}) {
+async function visit(set, { slow = null, lost = false, late = false, near = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
-  const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z] }] };
+  const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }] };
   const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [900, 1, 900] }] });
   globalThis.fetch = async url => {
     const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
@@ -52,6 +52,22 @@ test('the ride home ends on the platform, under its canopy and not on the statio
       await home; assert.ok(player.placed && player.grounded); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
       const [a, b] = [ahead(player), along(STOPS.msu)]; assert.ok(a[0] * b[0] + a[1] * b[1] > 0.999, 'looks along the platform'); assert.equal(c.said.at(-1), 'Montclair State University station.');
       if (!slow) { await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield', 'a second trip in the same visit'); await ride.rideBack('msu'); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05); }
+    } finally { c.close(); }
+  }
+});
+
+test('a computer loads what only a near eye sees when the visitor comes near and hides it from afar; a phone never asks for it', async () => {
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }];
+  for (const profile of ['full', 'lite']) {
+    const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: true }, { near: true }), { app } = c, part = () => app.scene.getObjectByName('bloomfield_near_-2_-3'), eye = app.camera.position;
+    const look = async () => { await rest(300); app.emit('frame', { dt: 0.3, time: performance.now() }); };
+    try {
+      app.world.profile === profile || assert.fail(`the page has the profile ${app.world.profile}`);
+      await app.toBloomfield({ arrive: true }); eye.set(START.x, START.y + 1.65, START.z); await look();
+      if (profile === 'lite') { await rest(100); await look(); assert.ok(!part() && !c.asked.some(f => /_near_/.test(f)), 'a phone'); continue; }
+      await until(() => part() && !app.townFine.loading); await look(); assert.ok(part().visible, 'near');
+      eye.y += 300; await look(); assert.ok(!part().visible, 'from high above'); eye.y -= 300; await look(); assert.ok(part().visible); assert.equal(c.asked.filter(f => /_near_/.test(f)).length, 1, 'once');
+      await app.toMontclair(); assert.ok(!part(), 'it goes with the town');
     } finally { c.close(); }
   }
 });

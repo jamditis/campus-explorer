@@ -508,6 +508,13 @@ class Openings(unittest.TestCase):
                 len(points(m, mats["glass"])), len(points(bare, mats["glass"])), kind
             )
 
+    def test_the_panels_of_a_door_have_the_tone_of_its_own_leaf(self):
+        for more, leaf in (({}, "door"), ({"mat": "trim"}, "trim")):
+            m, mats = self.front([0.5, "door", more])
+            other = "trim" if leaf == "door" else "door"
+            self.assertTrue(points(m, sides.shade(mats[leaf])), leaf)
+            self.assertFalse(points(m, sides.shade(mats[other])), leaf)
+
     def test_a_garage_door_has_panels_and_glass_in_the_upper_ones(self):
         def look(more):
             m, mats = self.front([0.5, "garage", more])

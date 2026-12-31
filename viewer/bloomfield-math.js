@@ -18,6 +18,10 @@ function ahead(square, at, look) {
   return steps.some(i => steps.some(j => Math.abs(Math.atan2(Math.sin(way - Math.atan2(square.at[0] + i - at.x, square.at[1] + j - at.z)), Math.cos(way - Math.atan2(square.at[0] + i - at.x, square.at[1] + j - at.z)))) < SIDE * Math.PI / 180));
 }
 
+export const FINE = { ask: 160, show: 100, keep: 120 }; // metres from the eye: what only a near eye sees of a square (its `near` file) is asked for, shown, and hidden again; a gutter 12 cm wide is a pixel at 100 m
+/** Metres from the eye { x, y, z } to a square, the height over the land at `land` with it. */
+export const eyeFrom = (square, { x, y, z }, land) => Math.hypot(awayFrom(square, x, z), Math.max(0, y - land - 10));
+
 /** The spot { x, z } that a link's view is about: where it walks or flies, or what it circles. Null without one. */
 export function viewCentre(view) {
   const at = view?.mode === 'walk' || view?.mode === 'fly' ? view.position : view?.target;
