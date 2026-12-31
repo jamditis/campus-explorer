@@ -22,7 +22,8 @@ test('a card of a shrub is one leaf, or a twig of needles, in shaders alone', ()
 
 test('the body of a shrub wears leaves of the green of those on it', () => {
   const m = shrubBody(mat('ShrubCore_Boxwood', { color: 0x443322 })), sh = dressed(m); assert.deepEqual(m.color.toArray(), [1, 1, 1], 'its own brown is gone');
-  for (const s of ['shLeaf(', `vec3(${leafGreen(0.18).map(v => v.toFixed(4)).join(', ')})`, 'mat3(viewMatrix) * shLean']) assert.ok(sh.fragmentShader.includes(s), s);
+  assert.deepEqual(sh.uniforms.shOwn.value.toArray(), leafGreen(0.18)); const red = dressed(shrubBody(mat('BF_shrub_mass_own_5b3a3c', { color: 0x5b3a3c }))).uniforms.shOwn.value; assert.ok(red.r > 1.5 * red.g, 'a red bush of a town keeps its red');
+  for (const s of ['shLeaf(', 'diffuseColor.rgb = shOwn *', 'mat3(viewMatrix) * shLean']) assert.ok(sh.fragmentShader.includes(s), s);
   assert.ok(sh.vertexShader.includes('vShP = (shM * vec4(transformed, 1.0)).xyz')); assert.deepEqual(sh.uniforms.wxMat.value.toArray(), SURFACE.needle);
 });
 

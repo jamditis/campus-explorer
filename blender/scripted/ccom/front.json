@@ -107,24 +107,24 @@
     {
       "name": "south", "style": "ccom_exterior",
       "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
-      "evidence": "Seven drone photographs of 2020, 2023 and 2024 from 230 to 340 m to the south, laid on the wall's plane and set right on the scan's eave and hip: windows, lintels, downspouts, lamps, base and corner agree within 5 cm across them. The wall stands 1.32 m behind the gutter's lip (2023 LiDAR), as the west wall does; the old outline (OSM) had the corner 0.74 m further out. The red roller door's right edge and head, the door beside it and the short window over them: two photographs of 2020 (5 cm).",
+      "evidence": "Seven drone photographs of 2020, 2023 and 2024 from 230 to 340 m to the south, laid on the wall's plane and set right on the scan's eave and hip: windows, lintels, downspouts, lamps, base and corner agree within 5 cm across them. The wall stands 1.32 m behind the gutter's lip (2023 LiDAR), as the west wall does; the old outline (OSM) had the corner 0.74 m further out. The red roller door's right edge and head, the door beside it and the short window over them: two photographs of 2020 (5 cm). The heights of the bars, the bands and the lintels: two photographs of 30 December 2026 from the yard (5 cm).",
       "unverified": "What Morehead Hall hides in every photograph: the wall's foot west of u 35, the sill of the first window, the foot of the first downspout, the roller door's left edge (from the ground's plan of the dock) and the lower halves of both doors; the glazing's depth in the wall, the colour of the panel before floor 2, how far the blinds hang down, and the depth of the base.",
       "ring": [[-12.7465, -18.6836], [18.28, -26.0976], [18.6286, -24.6387], [-12.3978, -17.2246]],
       "wall": {"s": 27.33, "u": [14.45, 45.98], "foot": 134.0, "top": 147.0, "thick": 0.4},
       "windows": {
-        "at": [20.24, 25.775, 31.31, 36.845, 42.38], "half": 1.51, "head": 145.25, "foot": 138.25, "short": {"1": 141.02}, "sill": 0.03,
-        "lintel": {"over": 0.3, "high": 0.26, "out": 0.06},
+        "at": [20.24, 25.775, 31.31, 36.845, 42.38], "half": 1.51, "head": 145.15, "foot": 138.25, "short": {"1": 140.9}, "sill": 0.03,
+        "lintel": {"over": 0.37, "high": 0.3, "out": 0.1},
         "frame": {"front": 0.11, "back": 0.26, "edge": 0.07, "bar": 0.085, "pane": 0.23},
-        "mullions": [-0.95, 0.0, 0.95], "transoms": [139.47, 141.0, 142.55, 144.08], "fin": {"out": 0.035, "thick": 0.045, "over": 0.0},
-        "middle": {"d": [0.285, 0.315], "dark": [140.99, 142.56], "pale": [142.57, 143.02]},
-        "blind": {"d": [0.29, 0.302], "z": [[143.05, 145.2], [139.5, 140.97]]}
+        "mullions": [-0.95, 0.0, 0.95], "transoms": [139.41, 140.88, 142.37, 143.85], "fin": {"out": 0.035, "thick": 0.045, "over": 0.0},
+        "middle": {"d": [0.285, 0.315], "dark": [140.87, 142.38], "pale": [142.39, 142.84]},
+        "blind": {"d": [0.29, 0.302], "z": [[142.87, 145.1], [139.44, 140.85]]}
       },
       "dock": {
         "sill": 137.55, "roller": {"a": [23.36, 26.65], "head": 140.08, "d": 0.16, "slat": 0.11},
         "person": {"a": [27.12, 28.24], "head": 139.82, "d": 0.12}
       },
-      "string": {"z": [143.76, 143.91], "out": 0.04},
-      "plinth": {"z": [137.48, 138.05], "out": 0.05, "foot": 135.86, "foot_out": 0.03},
+      "string": {"z": [143.8, 143.93], "out": 0.05},
+      "plinth": {"z": [137.55, 138.15], "out": 0.05, "foot": 135.85, "foot_out": 0.03},
       "spouts": {"wide": 0.1, "off": 0.03, "gutter": [1.24, 147.28], "bend": 146.3, "at": [[17.5, 136.3], [39.25, 135.5]]},
       "lamps": {"at": [26.85, 33.75, 39.75], "z": [140.2, 140.4], "half": [0.21, 0.175], "out": 0.24}
     }

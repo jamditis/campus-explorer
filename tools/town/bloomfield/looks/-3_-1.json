@@ -3748,65 +3748,6 @@
    "seen from above in Google Earth, by eye, December 2026"
   ]
  },
- "s-397_-106": {
-  "unverified": true,
-  "trim": "#f0eee6",
-  "front": "e",
-  "wall": [
-   "siding",
-   "#d9d8cf"
-  ],
-  "door": "#5b3630",
-  "storeys": 2,
-  "chimneys": [],
-  "dormers": [],
-  "porches": [
-   {
-    "kind": "open",
-    "at": 0.5,
-    "wide": 6.8,
-    "deep": 2.4,
-    "roof": "hip",
-    "posts": "square"
-   }
-  ],
-  "windows": {
-   "front": {
-    "1": [
-     [
-      0.24,
-      "door",
-      {
-       "light": 0.5
-      }
-     ],
-     [
-      0.66,
-      "pair"
-     ]
-    ],
-    "2": [
-     [
-      0.25,
-      "sash"
-     ],
-     [
-      0.75,
-      "sash"
-     ]
-    ],
-    "attic": [
-     [
-      0.5,
-      "sash",
-      {
-       "h": 1.2
-      }
-     ]
-    ]
-   }
-  }
- },
  "s-443_-1": {
   "src": [
    "seen in the street, view of 2020",
@@ -3913,5 +3854,64 @@
    "base",
    "windows.front.2"
   ]
+ },
+ "s-397_-106": {
+  "unverified": true,
+  "trim": "#f0eee6",
+  "front": "e",
+  "wall": [
+   "siding",
+   "#d9d8cf"
+  ],
+  "door": "#5b3630",
+  "storeys": 2,
+  "chimneys": [],
+  "dormers": [],
+  "porches": [
+   {
+    "kind": "open",
+    "at": 0.5,
+    "wide": 6.8,
+    "deep": 2.4,
+    "roof": "hip",
+    "posts": "square"
+   }
+  ],
+  "windows": {
+   "front": {
+    "1": [
+     [
+      0.24,
+      "door",
+      {
+       "light": 0.5
+      }
+     ],
+     [
+      0.66,
+      "pair"
+     ]
+    ],
+    "2": [
+     [
+      0.25,
+      "sash"
+     ],
+     [
+      0.75,
+      "sash"
+     ]
+    ],
+    "attic": [
+     [
+      0.5,
+      "sash",
+      {
+       "h": 1.2
+      }
+     ]
+    ]
+   }
+  }
  }
 }

@@ -405,7 +405,8 @@
    "window",
    "windows",
    "parts",
-   "porches"
+   "porches",
+   "plants"
   ],
   "front": "n",
   "parts": [
@@ -685,6 +686,14 @@
     "colors": {
      "roof": "#6b4d3d"
     }
+   }
+  ],
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.75,
+    "out": 5.0,
+    "high": 11.0
    }
   ]
  },

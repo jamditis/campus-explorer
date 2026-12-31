@@ -11,9 +11,9 @@ import math
 
 import build as town
 import fronts
-import furniture
 import garden
 import looks
+import openings
 from facade import Wall
 from letters import word, write
 
@@ -196,7 +196,7 @@ def shops(m, p, low, top):
         s = 14.9 + 1.18 * k
         x, y, q = w.at(s, line + 0.6, 0.05)
         x1, y1, _ = w.at(s, 0, 0.62)
-        furniture.beam(m, (x, y, q), (x1, y1, q + 0.08), 0.014, names["dark"])
+        openings.beam(m, (x, y, q), (x1, y1, q + 0.08), 0.014, names["dark"])
         for r, z0, z1 in ((0.09, -0.12, -0.04), (0.05, -0.04, 0.08)):
             m.prism(garden.ring_of((x1, y1), r), q + z0, q + z1, names["dark"], bottom=True)
     for k in range(9):  # small points on the parapet

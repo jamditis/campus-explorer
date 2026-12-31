@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyDeadZone, clampUnit, keysToAxes, stickFromTouch, stickMove } from '../viewer/input.js';
+import { applyDeadZone, clampUnit, keysToAxes, stickFromTouch, stickLeash, stickMove } from '../viewer/input.js';
 
 const close = (a, b, eps = 1e-9) => assert.ok(Math.abs(a - b) < eps, `${a} != ${b}`);
 
@@ -92,4 +92,10 @@ test('stick move: a resting thumb moves nothing, a push mostly ahead walks strai
   close(sx, sz);
   const [px] = stickMove(1, 0);
   close(px, 1);
+});
+
+test('stick: past its ring the walker runs until the thumb is back inside, and the ring comes after a thumb that goes far', () => {
+  assert.deepEqual(stickLeash(0, -56, 56, false), { dx: 0, dy: -0, run: false }); // at the ring: a walk
+  assert.equal(stickLeash(0, -72, 56, false).run, true); assert.equal(stickLeash(0, -60, 56, true).run, true); assert.equal(stickLeash(0, -54, 56, true).run, false);
+  const far = stickLeash(200, 0, 56, false); assert.ok(Math.abs(200 - far.dx - 56 * 1.35) < 1e-9); assert.equal(far.run, true);
 });

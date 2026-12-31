@@ -1,8 +1,9 @@
 """The names over the shops of Bloomfield Avenue from State Street to Municipal Plaza, the boards
 on two roofs and the pancake house's sign on its blue posts, as seen in the street in December
 2026. The shops themselves are the kit's, from their looks, or their own modules'; here is only what
-stands on their fronts. `s` is a share of the front from its left end seen from the street, `z` is
-over the building's floor.
+stands on their fronts. The shops round the west square of the six corners have theirs in
+sixcorners.py. `s` is a share of the front from its left end seen from the street, `z` is over the
+building's floor.
 UNVERIFIED: the sizes of letters and boards, how the boards on the roofs are turned."""
 
 import math
@@ -38,11 +39,6 @@ WORDS = {  # building: [(text, s, z, height, colour, before the wall, face)]
         ("BLOOMFIELD", 0.9, 3.3, 0.22, "#d8dcd2", 0.2, SERIF),
         ("PHARMACY", 0.9, 2.92, 0.28, "#d8dcd2", 0.2, SERIF),
     ],
-    "786603418": [("Six Points Pub", 0.5, 3.55, 0.42, WHITE, 0.16, SERIF)],
-    "786603420": [
-        ("easy", 0.3, 5.45, 0.55, "#a83a68", 0.06, None),
-        ("pickins", 0.3, 4.7, 0.55, "#a83a68", 0.06, None),
-    ],
     "786603422": [
         ("BLOOMFIELD", 0.235, 3.48, 0.27, "#b8487a", 0.15, SERIF),
         ("SMOKE & CONVENIENCE", 0.235, 3.2, 0.17, "#2b3566", 0.15, None),
@@ -66,7 +62,6 @@ CLOTH = {  # words on awnings: (text, s, height, colour, foot, head), each (z, b
                    ("BEAUTY SALON", 0.5, 0.18, WHITE, (2.36, 1.26), (2.56, 1.21))],
     "786595792": [("DOLLAR", 0.3366, 0.36, "#6d6840", (3.2, 1.1), (3.54, 0.98)),
                   ("GENERAL", 0.5567, 0.36, "#6d6840", (3.2, 1.1), (3.54, 0.98))],
-    "786603419": [("Jewelry", 0.61, 0.5, WHITE, (2.68, 0.63), (3.12, 0.34))],
     "1238417684": [("Carvel", 0.9, 0.42, WHITE, (2.65, 0.88), (3.0, 0.5)),
                    ("4 SEASONS NAILS", 0.7, 0.28, WHITE, (2.68, 0.85), (2.92, 0.59)),
                    ("CROWN FRIED CHICKEN", 0.465, 0.26, WHITE, (2.68, 0.85), (2.9, 0.61)),

@@ -1,0 +1,56 @@
+{
+  "zone": "ccom_east",
+  "notes": "The walls of the College of Communication and Media to the east, on the service lane. Frame as in front.json; along a wall that faces east `a` is minus s, along one that faces south it is u.",
+  "buildings": [
+    {
+      "name": "east", "style": "ccom_exterior",
+      "frame": {"origin": [-20.05, 11.85], "toward": [-0.232415, -0.972617]},
+      "evidence": "Seven photographs of 30 December 2026 from the lane, their cameras solved together on the corners of the 2023 laser scan and laid straight on each wall: windows, bars, sills, bands, downspouts, lamps, vent and door agree within 3 to 10 cm between them. The walls stand 1.32 m behind the gutters' lips, as the south and west walls do; the old outline (OSM) had them 0.9 to 1.1 m further out.",
+      "unverified": "How deep the panes lie in the walls. The panel before floor 2 is the south wall's. The blinds stand as the photographs show them on one day.",
+      "ring": [[16.0, -27.0], [21.5, -28.3], [36.5, 7.5], [31.0, 8.8]],
+      "z": {"foot": 134.0, "top": 147.0}, "thick": 0.4,
+      "lintel": {"over": 0.37, "high": 0.3, "out": 0.1},
+      "windows": {"frame": {"front": 0.11, "back": 0.26, "edge": 0.07, "bar": 0.085, "pane": 0.23}, "fin": {"out": 0.035, "thick": 0.045, "over": 0.0}, "thin": 0.024}, "sill": 0.09,
+      "tall": {"foot": 138.25, "head": 145.15, "transoms": [139.41, 140.88, 142.37, 143.85]},
+      "middle": {"d": [0.285, 0.315], "dark": [140.87, 142.38], "pale": [142.39, 142.75]},
+      "string": {"z": [143.8, 143.93], "out": 0.05},
+      "plinth": {"z": [137.55, 138.15], "out": 0.05, "foot": 135.85, "foot_out": 0.03, "course": 135.3},
+      "joints": {"band": 2.35, "foot": 1.17, "wide": 0.012},
+      "spouts": {"wide": 0.11, "off": 0.03, "gutter": [1.24, 147.28], "bend": 146.3, "low": 0.16, "shoe": [134.95, 135.2]},
+      "lamps": {"z": [137.17, 137.37], "half": [0.21, 0.175], "out": 0.24},
+      "walls": [
+        {
+          "label": "_east_wall_south", "start": [0.0, 45.98], "toward": 180, "a": [-26.93, -18.65], "bands": [-27.38, -18.7],
+          "tall": [{"at": -23.33, "half": 1.425, "mullions": [-0.71, 0.0, 0.71], "middle": true}],
+          "spouts": [-26.65], "hoods": [[-25.85, 136.95]]
+        },
+        {
+          "label": "_east_step_south", "start": [18.65, 0.0], "toward": 90, "a": [45.58, 49.83], "bands": [45.98, 49.83],
+          "small": [{"at": 47.8, "half": 0.89, "foot": 142.75, "head": 145.1, "grid": [3, 4]}, {"at": 47.8, "half": 0.89, "foot": 138.25, "head": 140.65, "grid": [3, 4]}],
+          "plates": [[47.74, 48.03, 136.68, 137.13]]
+        },
+        {
+          "label": "_east_wall_middle", "start": [0.0, 49.83], "toward": 180, "a": [-18.25, -3.07], "bands": [-18.7, -3.12],
+          "tall": [
+            {"at": -16.2, "half": 1.165, "mullions": [-0.4, 0.4], "middle": true},
+            {"at": -12.46, "half": 1.165, "mullions": [-0.4, 0.4], "middle": true},
+            {"at": -8.71, "half": 1.165, "mullions": [-0.4, 0.4], "middle": true}
+          ],
+          "door": {"a": [-4.97, -3.96], "z": [135.08, 137.28]},
+          "spouts": [-18.12, -6.52], "lamps": [-5.97, -3.45], "alarms": [[-6.88, 137.22]]
+        },
+        {
+          "label": "_east_step_north", "start": [3.07, 0.0], "toward": 90, "a": [49.43, 53.6], "bands": [49.83, 53.6],
+          "small": [{"at": 51.65, "half": 0.885, "foot": 142.75, "head": 145.1, "grid": [3, 4]}, {"at": 51.65, "half": 0.885, "foot": 138.25, "head": 140.6, "grid": [3, 4]}]
+        },
+        {
+          "label": "_east_bay", "start": [0.0, 53.6], "toward": 180, "a": [-2.67, 6.71], "bands": [-3.12, 6.71],
+          "tall": [{"at": 1.285, "half": 2.615, "mullions": [-1.74, -0.87, 0.0, 0.87, 1.74]}],
+          "low": {"at": 1.305, "half": 1.775, "foot": 135.27, "head": 136.44, "mullions": [0.0], "grid": [4, 3]},
+          "spouts": [-2.2, 4.95]
+        }
+      ],
+      "low_blind": [0.3, 0.32]
+    }
+  ]
+}

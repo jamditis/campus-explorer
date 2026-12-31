@@ -1,4 +1,4 @@
-"""The generator of downtown Newark (tools/town): the parts that need no survey and no shapely."""
+"""The faces, walls and usual looks of the town kit (tools/town): the parts that need no shapely."""
 
 import importlib.util
 import json
@@ -11,12 +11,11 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 TOOL = ROOT / "tools" / "town"
-PLACE = TOOL / "newark"
 
 
 def load(name):
     """A module of the tool under its own name: blender/scripted has files with the same names."""
-    spec = importlib.util.spec_from_file_location(f"newark_{name}", TOOL / f"{name}.py")
+    spec = importlib.util.spec_from_file_location(f"town_{name}", TOOL / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     sys.modules[spec.name] = module
     spec.loader.exec_module(module)
@@ -74,7 +73,7 @@ class Meshes(unittest.TestCase):
             mesh.write_glb(m, Path(d) / "x.glb", {"place": 1})
             doc = head(Path(d) / "x.glb")
         self.assertEqual([x["name"] for x in doc["materials"]].count("wall_brick"), 1)
-        walls = next(n for n in doc["nodes"] if n["name"].startswith("NW_wall_brick"))
+        walls = next(n for n in doc["nodes"] if n["name"].startswith("TOWN_wall_brick"))
         at = doc["meshes"][walls["mesh"]]["primitives"][0]["attributes"]
         self.assertIn("COLOR_0", at)  # each wall keeps its own colour
         self.assertEqual(doc["accessors"][at["POSITION"]]["min"], [0, 3, -11])
@@ -88,7 +87,7 @@ class Meshes(unittest.TestCase):
             m.poly([(x, 0, 0), (x + 1, 0, 0), (x, 1, 0)], ("asphalt", "painted_street", colour))
         with tempfile.TemporaryDirectory() as d:
             doc = written(m, Path(d) / "x.glb")
-        self.assertEqual([x["name"] for x in doc["materials"]], ["SW_asphalt_painted_newark"])
+        self.assertEqual([x["name"] for x in doc["materials"]], ["SW_asphalt_painted_town"])
         self.assertEqual(len(doc["nodes"]), 1)
         for name in ("road", "lot"):  # viewer/tone.js ASPHALT: drawn as they are
             r, g, b = mesh._hex(mesh.ROAD[name])
@@ -104,16 +103,9 @@ class Meshes(unittest.TestCase):
             m.poly(tri, ("metal", "rail_steel", "#000000"))
         with tempfile.TemporaryDirectory() as d:
             names = sorted(n["name"] for n in written(m, Path(d) / "x.glb")["nodes"])
-        self.assertEqual(names, ["NW_rail_steel_0_0", "NW_wall_brick_0_0",
-                                 "NW_wall_brick_UNVERIFIED_0_0",
-                                 "NW_window_UNVERIFIED_0_0"])  # fmt: skip
-
-    def test_the_committed_model_names_what_was_inferred(self):
-        nodes = [n["name"] for n in head(ROOT / "models/newark/newark.glb")["nodes"]]
-        for kind in ("lamp_lens", "signal_red", "far_town", "SW_asphalt_painted_newark"):
-            mine = [n for n in nodes if n.startswith(f"NW_{kind}")]
-            self.assertTrue(mine and all("_UNVERIFIED" in n for n in mine), kind)
-        self.assertFalse([n for n in nodes if "street_paint" in n])
+        self.assertEqual(names, ["TOWN_rail_steel_0_0", "TOWN_wall_brick_0_0",
+                                 "TOWN_wall_brick_UNVERIFIED_0_0",
+                                 "TOWN_window_UNVERIFIED_0_0"])  # fmt: skip
 
 
 class Walls(unittest.TestCase):
@@ -144,14 +136,6 @@ class Walls(unittest.TestCase):
 
 
 class Looks(unittest.TestCase):
-    def test_every_known_building_is_in_the_plan_and_says_where_its_look_comes_from(self):
-        table = json.loads((PLACE / "looks.json").read_text())
-        ids = {b["id"] for b in json.loads((PLACE / "plan.json").read_text())["buildings"]}
-        self.assertEqual(set(table) - ids, set())
-        for k, v in table.items():
-            self.assertTrue(v["src"] or v.get("unverified"), f"{k} {v['name']}")
-            self.assertIn(v["kind"], looks.KINDS, k)
-
     def test_a_building_looks_the_same_in_every_build(self):
         ring = [[0, 0], [20, 0], [20, 15], [0, 15]]
         b = {"id": "1", "low": 10, "body": [[ring, 24.0]]}

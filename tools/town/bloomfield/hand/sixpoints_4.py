@@ -335,7 +335,7 @@ def pent_front(w, z):  # 786595793, after photographs of July 2018
     for way in (1, -1):  # its words to both sides, seen in December 2026
         far, near = w.at(s + 0.16 * way, 0, 2.2)[:2], w.at(s + 0.16 * way, 0, 0.45)[:2]
         v = Wall(w.m, *((far, near) if way > 0 else (near, far)), w.mats)
-        letters.write(v, "Aaron's", 0.34, v.len / 2, z + 11.0, "pale", 0.03)
+        letters.write(v, "Aaron's", 0.26, v.len / 2, z + 11.0, "pale", 0.03)
         c = 0.95 if way > 0 else v.len - 0.95  # the middle of the upright board
         for k, sign in enumerate("Aaron's"):
             letters.write(v, sign, 0.5, c, z + 9.95 - 0.82 * k, "pale", 0.0)

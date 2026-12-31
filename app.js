@@ -39,6 +39,7 @@ import { createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewer/glide-math.js';
 import { createAway } from './viewer/away.js';
 import { createProps } from './viewer/props.js';
+import { walkerOf } from './viewer/avatar-math.js';
 
 const params = new URLSearchParams(location.search);
 const canvas = document.getElementById('canvas');
@@ -238,7 +239,6 @@ app.topPose = () => {
 };
 /** Fly to a place from places.json, keeping the current heading so the move is easy to follow. */
 app.goToPlace = (place, opts) => {
-  if (app.away && !app.named) return;
   if (place.kind === 'room') return goToRoom(place, opts);
   if (!app.away) app.world.prioritize(place.x, place.z);
   app.emit('place', { place });
@@ -389,6 +389,18 @@ app.setView = view => {
   app.state.view = view; app.player.avatar.visible = app.state.mode === 'walk' && view === 'third';
   app.player.refresh(); app.emit('mode', { mode: app.state.mode, view }); app.invalidate();
 };
+
+// ---- who walks in third person (viewer/avatar.js): loaded with the first walk, and kept as this device's choice ----
+let figure = null; // a promise of the module's character
+app.walker = walkerOf((() => { try { return localStorage.getItem('campus-walker'); } catch { return null; } })());
+/** Walk as `id` from now on; without one, bring the character that is chosen. */
+app.wear = async id => {
+  if (id) { app.walker = walkerOf(id); try { localStorage.setItem('campus-walker', app.walker); } catch { /* private mode */ } app.emit('walker', { id: app.walker }); }
+  // a file that fails is asked for again with the next walk or choice, by the same avatar: the body that is there stays its own
+  figure ??= import('./viewer/avatar.js').then(({ createAvatar }) => (app.player.figure = createAvatar(app, app.player.avatar))).catch(e => { figure = null; throw e; });
+  try { await (await figure).wear(app.walker); } catch (e) { console.warn('walker:', e); }
+};
+app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
@@ -576,7 +588,7 @@ app.toMontclair = async stop => { if (app.away === 'bloomfield') await (await to
 const offTrains = app.on('scene:ready', () => { offTrains(); app.hold.run(() => import('./viewer/trains.js').then(m => m.createTrains(app, params)).then(t => {
   app.trains = t; app.emit('trains:there'); // Bloomfield can be on the screen before them
   // the hidden ride waits for the trains: boarding needs a train standing at the campus station
-  return import('./viewer/ride.js').then(m => m.createRide(app, { away: elsewhere })).then(r => { app.ride = r; }, e => console.warn(e));
+  return import('./viewer/ride.js').then(m => m.createRide(app)).then(r => { app.ride = r; }, e => console.warn(e));
 }, e => console.warn(e))); });
 app.setQuality(startup.quality);
 app.live ? app.followTime() : app.resetTime();

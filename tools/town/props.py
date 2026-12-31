@@ -41,6 +41,8 @@ def pick(rows, *key):
 
 # what belongs in a roadway: cars, covers, the paddles at a crossing, lights over it
 ON_ROAD = ("car_", "manhole", "hatch_storm", "sign_centre", "beacon_head")
+# half the length and width of what lies flat on the ground (tools/kit)
+PLATES = {"hatch_storm": (0.3, 0.6), "manhole": (0.33, 0.33), "grate_tree": (0.75, 0.75)}
 
 
 class Props:
@@ -48,6 +50,7 @@ class Props:
         self.p, self.rows, self.spots, self.last = p, [], {}, None
         self.says = {}  # the number of a row: what its slots for words say (tools/kit/words.py)
         self.kinds = kinds()
+        self.planted = set()  # houses whose look names the plants before them (plants.py)
 
     def ready(self, road, built):
         """The ground is known: what a prop must keep off. `built`: outlines of all buildings."""
@@ -85,15 +88,21 @@ class Props:
         if not always and not self.clear(x, y, r):
             return False
         self.hold(x, y, r)
-        z, pitch, roll = self.p.z(*(on or (x, y))), 0.0, 0.0
+        at = on or (x, y)
+        z, pitch, roll = getattr(self.p, "top", self.p.z)(*at), 0.0, 0.0
         roadway, under = getattr(self.p, "sunk", None) or (None, 0.0)
-        if roadway is not None and roadway.contains(Point(on or (x, y))):
-            z -= under  # a car or a drain stands on the roadway, not at the height of the walk
+        if roadway is not None and roadway.contains(Point(at)):
+            # a car or a drain stands on the roadway, not at the height of the walk
+            z = self.p.z(*at) - under
         if lie:
             c, s, e = math.cos(turn), math.sin(turn), lie / 2
             rise = self.p.z(x + c * e, y + s * e) - self.p.z(x - c * e, y - s * e)
             side = self.p.z(x - s * e, y + c * e) - self.p.z(x + s * e, y - c * e)
             pitch, roll = -math.atan2(rise, lie), math.atan2(side, lie)
+        net = getattr(self.p, "net", None)
+        flat = net and kind in PLATES and net.plate(x, y, turn, PLATES[kind], z)
+        if flat:
+            z, pitch, roll = flat
         if isinstance(tint, str):
             tint = int(tint[1:], 16)
         self.rows.append([kind, x, y, z, turn, scale, tint, pitch, roll])
@@ -130,10 +139,10 @@ class Props:
         return self.put(kind, x, y, turn, tint=tint, lie=2.7, always=True)
 
     def square(self, i, j, cell, origin):
-        """The list of one square of the map, y up, as the viewer reads it."""
+        """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
         kinds, out, says = [], [], {}
         for n, (kind, x, y, z, turn, scale, tint, pitch, roll) in enumerate(self.rows):
-            if (math.floor(x / cell), math.floor(y / cell)) != (i, j):
+            if i is not None and (math.floor(x / cell), math.floor(y / cell)) != (i, j):
                 continue
             if kind not in kinds:
                 kinds.append(kind)
@@ -192,6 +201,20 @@ def thin(bar):
     return (b[0] - a[0]) / d, (b[1] - a[1]) / d
 
 
+def bits(four, n, k):
+    """A four-cornered plate cut in `n` by `k` pieces."""
+
+    def at(a, b):
+        (p, q, r, s), (a, b) = four, (a / n, b / k)
+        return tuple(
+            (1 - a) * ((1 - b) * p[i] + b * s[i]) + a * ((1 - b) * q[i] + b * r[i]) for i in (0, 1)
+        )
+
+    for i in range(n):
+        for j in range(k):
+            yield [at(i, j), at(i + 1, j), at(i + 1, j + 1), at(i, j + 1)]
+
+
 def along(curb, step, first, last):
     s = first
     while s <= curb.len - last:
@@ -219,7 +242,10 @@ class Streets:
         return self.look.CENTER.contains(Point(q))
 
     def drive(self, c, s, half=0.0):
-        """Whether a driveway meets the curb within `half` metres of `s`."""
+        """Whether a driveway meets the curb within `half` metres of `s`, or the curb is low."""
+        dip = getattr(self.p, "dip", None)
+        if dip and dip.low(c.at(s)[0], half):
+            return True
         return any(self.drives.contains(Point(c.at(s + e, 1.2)[0])) for e in {-half, 0.0, half})
 
     def front(self, c, s, half=0.0):
@@ -568,6 +594,7 @@ class Streets:
 
     def paint(self, m, mat):
         """The yellow curb of the shopping streets: at corners, crossings, hydrants, bus stops."""
+        top = getattr(self.p, "top", self.p.z)
         n, whole = 0, [(c, 0, 7) for c in self.curbs] + [(c, c.len - 7, c.len) for c in self.curbs]
         edge = self.x.road.boundary
         for c, s0, s1 in self.no_stop + whole:
@@ -587,7 +614,7 @@ class Streets:
                 if not one or not two:
                     continue
                 (a, b), (d, e) = one, two
-                up = [(*q, self.p.z(*q) + 0.012) for q in (a, d, e, b)]
+                up = [(*q, top(*q) + 0.012) for q in (a, d, e, b)]
                 foot = [(*q, self.p.z(*q) - 0.15) for q in (a, d)]
                 m.poly([up[3], up[2], up[1], up[0]], mat)
                 m.poly([foot[1], foot[0], up[0], up[1]], mat)
@@ -597,7 +624,12 @@ class Streets:
     def plates(self, m, mat):
         """The red plates with domes for the feet at both ends of every marked crossing: where the
         paint of the crossing faces a walk."""
-        done = []
+        done, net = [], getattr(self.p, "net", None)
+
+        def top(x, y):  # the ground as drawn, else as it was measured
+            z = getattr(self.p, "top", self.p.z)(x, y)
+            return (net and net.z(x, y, z)) or z
+
         for ring in self.p.d["white"]:
             bar = Polygon(ring[0])
             if not 1.3 < bar.area < 1.6:
@@ -618,7 +650,8 @@ class Streets:
                     if any(math.dist(q, e) < 1.6 for e in done):
                         break
                     if all(self.paved(e) for e in four):
-                        m.poly([(*e, self.p.z(*e) + 0.012) for e in four], mat)
+                        for bit in bits(four, 2, 5):  # it follows the slope down to the roadway
+                            m.poly([(*e, top(*e) + 0.012) for e in bit], mat)
                         done.append(q)
                         break
         return len(done)
@@ -700,7 +733,7 @@ class Streets:
         return n
 
     def small_signs(self):
-        n = 0
+        n, edge = 0, (getattr(self.p, "sunk", None) or [self.x.road])[0].boundary
         for c in self.curbs:
             known = c.street["name"] in getattr(self.look, "OWN_SIGNS", ())
             for s in along(c, 44.0, 3.0, 2.0) if not known else ():
@@ -714,7 +747,9 @@ class Streets:
                 if self.beside(q):
                     n += self.x.put("sign_speed", *q, t + math.pi, 0.3)
             for s in along(c, 75.0, 5.0, 4.0):  # the drains of the street lie at its edge
-                q, t = c.at(s, -0.36)
+                q, t = c.at(s)
+                q = nearest_points(edge, Point(q))[0]  # the run of the curb is a simplified line
+                q = q.x - math.sin(t) * 0.34, q.y + math.cos(t) * 0.34
                 if not self.drive(c, s, 1):
                     n += self.x.put("hatch_storm", *q, t + math.pi / 2, 0.0, lie=1.2, always=True)
         lights = [Point(q) for q in self.p.d["signals"]]
@@ -884,7 +919,8 @@ def yard(x, key, a, b, *doors):
     ways = [(q[0] - a[0]) * u[0] + (q[1] - a[1]) * u[1] for q in doors] or [d / 2]
     way = ways[0]
     lawn = lambda q, r=0.3: x.lawn.contains(Point(q).buffer(r))  # noqa: E731
-    look, count = pick(YARDS, "yard", key), 0
+    planted = key in x.planted
+    look, count = "bare" if planted else pick(YARDS, "yard", key), 0
     for k in range(int((d - 0.8) / 1.25)):
         s = 0.9 + 1.25 * k
         if look == "bare" or any(abs(s - w) < 1.5 for w in ways):
@@ -905,7 +941,7 @@ def yard(x, key, a, b, *doors):
         count += x.put(kind, *q, dice(key, k) * math.tau, 0.5, scale=size)
     for s in (0.5, d - 0.5):  # an upright one at a corner
         q = at(s, 1.0)
-        if dice("corner", key, s) < 0.16 and lawn(q, 0.4):
+        if not planted and dice("corner", key, s) < 0.16 and lawn(q, 0.4):
             count += x.put(
                 "arborvitae", *q, dice(key, s) * 6, 0.55, scale=0.7 + 0.5 * dice(key, "a", s)
             )

@@ -134,6 +134,10 @@ export const EVERGREENS = {
     bark: [0.24, 0.20, 0.165], twigs: [0.17, 0.14, 0.11],
   },
 };
+{ // a blue spruce of a front lawn: the same cone, stiffer: its boughs stand out and no twig hangs from them
+  const N = EVERGREENS.NorwaySpruce, stiff = { hang: [0, 0, 0.05] };
+  EVERGREENS.BlueSpruce = { ...N, ...stiff, seeds: { young: [22], grown: [2], old: [42] }, tile: 0.5, limbs: { ...N.limbs, from: 0.03, low: 96, high: 50, rise: 0.25, droop: 0.12 }, young: { limbs: { from: 0.02, low: 92, high: 46 } } };
+}
 const ALL = { ...HABIT, ...EVERGREENS };
 /**
  * A young tree is no small old one: it has fewer shoots, each longer against its height, and an even crown; an old crown falls into

@@ -13,7 +13,7 @@ Change none of these without asking the maintainer.
 - A film for phones is a vertical film of its own (1080 x 1920): its own cameras, framing, cards and words for the tall screen.
   It is never a crop of the wide film, and a smaller file of the wide film is not a phone version (25 December).
 - The vertical cuts of the old travel film and of "Night drive" are approved as they are (25 December).
-- The hidden ride to Newark is a secret of the viewer: no film shows it.
+- The hidden train ride is a secret of the viewer: no film shows it.
 - Shots, order, cuts, words, music, grade and end cards of the approved cuts stay. Full size means filmed larger on the newest
   model, nothing else.
 

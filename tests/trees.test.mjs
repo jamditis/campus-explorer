@@ -82,7 +82,7 @@ test('the pictures of the cards are of the trees that the page grows, in the vie
   assert.deepEqual(meta.grid, [viewsOf().length, rows.length]); assert.deepEqual(rows.map(r => [r.name, r.age]), ROWS);
   // baked again when a tree grows another way: its first seed and its width say so
   for (const r of rows) { const S = habitOf(r.name, r.age), n = `${r.name} ${r.age}`; assert.equal(r.seed, S.seeds[0], n); assert.equal(r.width, S.box, n); assert.ok(r.r > 0.48 && r.r < 0.75, n); assert.ok(r.wood.every(v => v > 0.03 && v < 0.4), n); }
-  for (const name of [...KINDS, 'OldCedar']) for (const age of Object.keys(AGES)) assert.ok(rowOf(rows, { name, age }) >= 0, name);
+  for (const name of [...KINDS, 'OldCedar', 'BlueSpruce']) for (const age of Object.keys(AGES)) assert.ok(rowOf(rows, { name, age }) >= 0, name);
   for (const f of ['treecards.webp', 'treecards-tone.webp', 'treecards-n.webp']) assert.ok(readFileSync(new URL(`../viewer/${f}`, import.meta.url)).length < 300000, f);
 });
 

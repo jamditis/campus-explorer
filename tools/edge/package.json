@@ -1,0 +1,9 @@
+{
+  "name": "campus-explorer-edge",
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare's tool that publishes the site (publish.sh)",
+  "dependencies": {
+    "wrangler": "4.177.0"
+  }
+}

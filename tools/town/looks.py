@@ -6,6 +6,8 @@ import json
 import zlib
 from pathlib import Path
 
+import plants
+
 ROOFS = ["#8d8a84", "#6f6d6a", "#a9a7a1", "#5b5a58", "#c9c8c4"]
 SIGNS = ["#2f4f3a", "#7a2a26", "#26406b", "#3a3a3c", "#8a6a2c", "#5d2b4a"]
 CAT = {"brick": "brick", "limestone": "square_block", "terracotta": "plaster",
@@ -68,7 +70,8 @@ KEYS = set(
     """awnings bands bargeboard base base_high bay bays bodies brick casing chimney chimneys
 cornices court door door_band dormer dormers down eaves entrance entrances escapes fences flat floor
 floors form frame front front_part garage heads house house_beside kind levels material name panes
-parapet parapets parts pent_ring pents pier pilasters plant porches quoins rail recess returns roof
+parapet parapets parts pent_ring pents pier pilasters plant plants porches
+quoins rail recess returns roof
 roof_low roofing shops shut shutters side_front sill sills slope solar split storeys strip style
 timbers top towers trim wall wall_gables walls window windows wing wings year""".split()
 )
@@ -89,6 +92,7 @@ def table(folder):
                     raise ValueError(
                         f"{path.name}, {key}: `unverified` names {q!r}, no key of a look"
                     )
+            plants.check(f"{path.name}, {key}", look.get("plants", ()))
             out[key], where[key] = look, path.name
     return out
 

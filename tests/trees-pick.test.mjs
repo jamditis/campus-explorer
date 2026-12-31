@@ -58,14 +58,14 @@ test('near the eye the meshes of the trees in the picture draw, all of them, how
   assert.deepEqual(places(p.cast().filter(o => /^grown_crown_/.test(o.name))), shade, 'a turn changes no shadow');
 });
 
-/** The scene of another place as newark.glb has it: each kind a group with its crowns and its wood instanced, here pin oaks `at` [x, z]. */
+/** The scene of another place as its file has it: each kind a group with its crowns and its wood instanced, here pin oaks `at` [x, z]. */
 function place(at) {
   const root = new THREE.Group(), tree = new THREE.Group(), box = new THREE.BoxGeometry(6, 8, 6).translate(0, 8, 0), pole = new THREE.BoxGeometry(0.4, 6, 0.4).translate(0, 3, 0); root.add(tree);
   for (const [g, name] of [[pole, 'PaletteMaterial003'], [box, 'Leaf_PinOak']]) { const o = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ name }), at.length); at.forEach(([x, z], i) => o.setMatrixAt(i, new THREE.Matrix4().makeTranslation(x, 0, z))); tree.add(o); }
   return root;
 }
 
-test('while another place is shown (the ride to Newark, which stands at the campus origin too) its trees stand alone, as cards, meshes and shadows; then the campus has its own back and nothing of the others stays', async () => {
+test('while another place is shown its trees stand alone, as cards, meshes and shadows; then the campus has its own back and nothing of the others stays', async () => {
   const p = await page(24, 25, bed()), { trees } = p, plants = () => { let n = 0; p.root.traverse(o => { if (o.isInstancedMesh && o.visible) n += o.count; }); return n; }; p.turn(0); await p.grown();
   const cardsAt = () => Array.from({ length: p.cards.count }, (_, i) => `${Math.round(p.cards.instanceMatrix.array[i * 16 + 12])} ${Math.round(p.cards.instanceMatrix.array[i * 16 + 14])}`).sort(), kinds = list => [...new Set(list.map(o => /_(RedMaple|PinOak)_|clump/.exec(o.name)?.[0]))].sort();
   const here = p.cast().length, own = cardsAt(), forms = trees.stats.grown.forms, count = plants(); assert.ok(here > 0 && count > 0); assert.deepEqual(kinds(p.cast()), ['_RedMaple_', 'clump']);

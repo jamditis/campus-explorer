@@ -3097,7 +3097,8 @@
   "unverified": [
    "parts",
    "windows.left",
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "src": [
    "seen in the street, view of 2018",
@@ -3123,7 +3124,16 @@
     "rise": 0.5
    }
   ],
-  "roof": "#9a9c9c"
+  "roof": "#9a9c9c",
+  "plants": [
+   {
+    "kind": "NorwaySpruce",
+    "at": 0.35,
+    "out": 3.0,
+    "high": 12.0,
+    "side": "left"
+   }
+  ]
  },
  "1289202469": {
   "front": "n",
@@ -3849,7 +3859,8 @@
    }
   },
   "unverified": [
-   "windows.back"
+   "windows.back",
+   "plants"
   ],
   "casing": "#efece3",
   "pents": [
@@ -3860,24 +3871,6 @@
     "z": 3.05,
     "deep": 0.9,
     "rise": 0.5
-   }
-  ],
-  "fences": [
-   {
-    "kind": "hedge",
-    "side": "front",
-    "out": 1.1,
-    "high": 0.7,
-    "from": 0.04,
-    "to": 0.34
-   },
-   {
-    "kind": "hedge",
-    "side": "front",
-    "out": 1.1,
-    "high": 0.7,
-    "from": 0.66,
-    "to": 0.96
    }
   ],
   "src": [
@@ -3909,7 +3902,29 @@
    "brick",
    "#7a3a31"
   ],
-  "roof": "#7c756f"
+  "roof": "#7c756f",
+  "plants": [
+   {
+    "kind": "BlueSpruce",
+    "at": 0.88,
+    "out": 5.0,
+    "high": 9.0
+   },
+   {
+    "kind": "ball",
+    "at": 0.06,
+    "to": 0.32,
+    "n": 4,
+    "out": 1.2
+   },
+   {
+    "kind": "ball",
+    "at": 0.68,
+    "to": 0.94,
+    "n": 4,
+    "out": 1.2
+   }
+  ]
  },
  "s-135_154": {
   "front": "s",

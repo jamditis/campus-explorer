@@ -25,6 +25,7 @@ export const LEAVES = {
   Cherry: { kind: 'cherry', card: 0.062, level: 0.30, hang: 0.55, shade: 0.12, cover: 0.48, through: 0.95 },
   WhitePine: { kind: 'pine', card: 0.050, level: 0.68, hang: -0.18, shade: 0.06, cover: 0.42, through: 0.5 },
   NorwaySpruce: { kind: 'spruce', card: 0.044, level: 0.0, hang: 1.8, shade: 0.05, cover: 0.50, through: 0.3 },
+  BlueSpruce: { kind: 'spruce', card: 0.044, level: 0.3, hang: 0.2, shade: 0.05, cover: 0.50, through: 0.25 },
   OldCedar: { kind: 'cedar', card: 0.038, level: 0.50, hang: -0.12, shade: 0.28, cover: 0.43, through: 0.35 },
 };
 /** A spray against the tree's height: a small tree's leaves are not small ones. And how many sprays the last twigs of an old tree bear. */
