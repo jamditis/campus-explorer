@@ -70,12 +70,12 @@ def paint(colour, cat=None):
 KEYS = set(
     """awnings balconies bands bargeboard base base_high bay bays bodies brick casing chimney
 chimneys cornices court door door_band dormer dormers down eaves entrance entrances
-escapes fences flat floor floors form frame front front_part garage gutters heads
-house house_beside kind lanterns levels material name panes parapet parapets parts
-pent_ring pents pier pilasters plant plants porches pots quoins rail rake recess
+escapes fences flat floor floors flues form frame front front_part garage gutters
+heads house house_beside kind lanterns levels material name panes parapet parapets
+parts pent_ring pents pier pilasters plant plants porches pots quoins rail rake recess
 returns roof roof_low roofing shops shut shutters side_front sill sills skylights
-slope solar split storeys strip style timbers top towers trim walk wall wall_gables
-walls window windows wing wings year""".split()
+slope solar split stacks storeys strip style timbers top towers trim walk wall
+wall_gables walls window windows wing wings year""".split()
 )
 
 

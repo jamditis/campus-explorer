@@ -91,7 +91,9 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `walk` | `[kind, colour]` of the walk to the front door where it is not of concrete: `["brick", "#8a4a3a"]` |
 | `quoins` | Corner stones: `{sides, at: [0, 1], color, high, from, to}`, `at` the corners as shares of a side; without `sides` round the whole building |
 | `blades` | Boards on a bracket out from the wall: `{side, at, z, wide, high, color, ink, text}`, `text` a line or a list of lines |
-| `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge) and the words of a shop's `awning` |
+| `awnings` | One awning over several shops: `{side, from, to, z}` (`z` its upper edge), `out` metres before the wall (on the front of a closed porch), and the words of a shop's `awning` |
+| `stacks` | Chimneys and stair boxes on a flat roof: `{side, at, back, wide, deep, high, wall, pots}`: `at` a share of the side, `back` metres in from its wall, `high` over the roof, `wall` as `[kind, colour]`. A house has `chimneys` |
+| `flues` | Metal pipes up the outside of a wall: `{side, at, from, to, wide, out, color}`, `from` and `to` metres over the ground floor |
 | `chimney` | `[kind, colour]` of the chimneys of a house; without it brown-red brick. A row of `chimneys` (`[x, y, top]`) takes a colour of its own as a fourth value |
 | `pots` | How many clay pots stand on each chimney of a house (1); every chimney has two courses that stand out under its top |
 | `gutters` | Every house with a sloping roof has gutters along its level eaves and downspouts at the corners of its walls, in the colour of the trim, by rule (UNVERIFIED); garages and shops have none. `false`: none. `{color, spouts}`: their colour, `spouts: false` for gutters alone |

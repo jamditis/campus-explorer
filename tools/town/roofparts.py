@@ -7,7 +7,7 @@ steep roofs of dormers. Pure: no numpy, no shapely (tests/py/test_town_roofparts
 import math
 
 from facade import Wall
-from looks import paint
+from looks import material, paint
 
 GUTTER = 0.11  # how far a gutter stands out from the eaves' board, and how high it is
 PIPE = (0.04, 0.03)  # half the width and half the depth of a downspout
@@ -246,3 +246,40 @@ def skylight(h, q):
         j = (i + 1) % 4
         out = ((top[i][0] + top[j][0]) / 2 - mid[0], (top[i][1] + top[j][1]) / 2 - mid[1])
         facing(h, [low[i], low[j], top[j], top[i]], h.mats["frame"], out)
+
+
+def stack(q, name, on, low, levels, top, detail):
+    """A chimney or a stair box on a flat roof: `at` a share of the side, its middle `back` metres
+    in from that wall, `wide`, `deep` and `high` over the roof, `wall` [kind, colour], `pots`."""
+    spot = on(name, q.get("at", 0.5), 1)
+    if not spot:
+        return
+    w, s = spot
+    c, wall = w.at(s, 0, -q.get("back", 3.0))[:2], material(*q.get("wall", ("brick", "#7f4a3c")))
+    half, z = (q.get("wide", 0.9) / 2, q.get("deep", 0.6) / 2), top + q.get("high", 1.5)
+    w.m.box(c, w.u, half, top - 0.6, z, wall)
+    if detail < 2 or half[0] > 1:  # a stair box has no courses and no pots
+        return
+    w.m.box(c, w.u, (half[0] + 0.05, half[1] + 0.05), z - 0.3, z - 0.1, wall, bottom=True)
+    n = q.get("pots", 0)
+    for k in range(n):
+        d = (k - (n - 1) / 2) * 2 * half[0] / n
+        at = (c[0] + w.u[0] * d, c[1] + w.u[1] * d)
+        w.m.box(at, w.u, (0.11, 0.11), z - 0.02, z + 0.24, paint("#9c6a50"))
+
+
+def flue(q, name, on, low, levels, top, detail):
+    """A metal pipe up the outside of a wall: `at` a share of the side, `from` and `to` metres over
+    the ground floor, `wide`, `color`, with a hat."""
+    spot = on(name, q.get("at", 0.5), 1)
+    if not spot:
+        return
+    w, s = spot
+    half, out = q.get("wide", 0.2) / 2, q.get("out", 0.4)
+    c, mat = w.at(s, 0, out + half)[:2], paint(q.get("color", "#d9d9d6"), "metal")
+    foot, head = low + q.get("from", 0.6), low + q["to"] if "to" in q else top + 1.4
+    w.m.box(c, w.u, (half, half), foot, head, mat, bottom=True)
+    w.m.box(c, w.u, (half + 0.06, half + 0.06), head, head + 0.1, mat, bottom=True)
+    w.slab(
+        s - half, s + half, foot, foot + 2 * half, out + 0.01, "trim"
+    )  # its elbow
