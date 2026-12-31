@@ -25,7 +25,8 @@
       0.104,
       "door",
       {
-       "light": 0.35
+       "light": 0.35,
+       "glass": "oval"
       }
      ],
      [
@@ -37,10 +38,10 @@
        "sill": 0.75,
        "leaves": 5,
        "panes": [
-        3,
-        4,
-        3,
-        4
+        0,
+        0,
+        1,
+        1
        ],
        "shutters": false
       }
@@ -182,7 +183,7 @@
     "kind": "iron",
     "side": "front",
     "out": 1.5,
-    "high": 0.85,
+    "high": 1.0,
     "color": "#eeece6",
     "from": 0,
     "to": 0.8,
@@ -201,8 +202,8 @@
     "kind": "wall",
     "side": "front",
     "out": 1.5,
-    "high": 0.9,
-    "color": "#dcd9d2",
+    "high": 0.6,
+    "color": "#f4f1ea",
     "from": 0.0,
     "to": 0.058
    },
@@ -210,8 +211,8 @@
     "kind": "wall",
     "side": "front",
     "out": 1.5,
-    "high": 0.9,
-    "color": "#dcd9d2",
+    "high": 0.6,
+    "color": "#f4f1ea",
     "from": 0.2,
     "to": 0.258
    },
@@ -219,8 +220,8 @@
     "kind": "wall",
     "side": "front",
     "out": 1.5,
-    "high": 0.9,
-    "color": "#dcd9d2",
+    "high": 0.6,
+    "color": "#f4f1ea",
     "from": 0.45,
     "to": 0.508
    },
@@ -228,8 +229,8 @@
     "kind": "wall",
     "side": "front",
     "out": 1.5,
-    "high": 0.9,
-    "color": "#dcd9d2",
+    "high": 0.6,
+    "color": "#f4f1ea",
     "from": 0.742,
     "to": 0.8
    }
@@ -284,7 +285,8 @@
       0.17,
       "door",
       {
-       "light": 0.22
+       "light": 0.22,
+       "glass": "fan"
       }
      ],
      [
@@ -294,10 +296,10 @@
        "w": 2.5,
        "h": 1.45,
        "panes": [
-        6,
-        3,
-        6,
-        3
+        0,
+        0,
+        1,
+        1
        ]
       }
      ]
