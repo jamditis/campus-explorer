@@ -129,7 +129,8 @@
       "wood",
       "#4a4038"
      ]
-    }
+    },
+    "lattice": true
    }
   ],
   "src": [
@@ -278,7 +279,8 @@
       "wood",
       "#e6e4dc"
      ]
-    }
+    },
+    "lattice": true
    },
    {
     "kind": "open",
@@ -763,7 +765,8 @@
       "concrete",
       "#9d9a92"
      ]
-    }
+    },
+    "lattice": true
    }
   ],
   "src": [
@@ -1157,7 +1160,8 @@
       "wood",
       "#b8976b"
      ]
-    }
+    },
+    "lattice": true
    }
   ],
   "src": [
@@ -1228,7 +1232,9 @@
       {
        "light": 0.5,
        "w": 1.05,
-       "h": 2.3
+       "h": 2.3,
+       "glass": "oval",
+       "over": true
       }
      ]
     ],
@@ -1287,7 +1293,8 @@
       "wood",
       "#8b968a"
      ]
-    }
+    },
+    "brackets": true
    }
   ],
   "cornices": [
@@ -1407,7 +1414,8 @@
       "wood",
       "#7a4638"
      ]
-    }
+    },
+    "lattice": true
    },
    {
     "kind": "open",
@@ -1424,7 +1432,8 @@
       "wood",
       "#7a4638"
      ]
-    }
+    },
+    "lattice": true
    }
   ],
   "cornices": [
@@ -1561,7 +1570,8 @@
       "wood",
       "#77787a"
      ]
-    }
+    },
+    "brackets": true
    }
   ],
   "cornices": [
@@ -1644,7 +1654,8 @@
       0.115,
       "garage",
       {
-       "w": 3.0
+       "w": 3.0,
+       "glazed": true
       }
      ],
      [
@@ -1725,7 +1736,8 @@
    "NJDEP survey",
    "https://jnatoli.com/?p=1350",
    "seen in the street, view of 2025",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.left",

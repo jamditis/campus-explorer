@@ -56,6 +56,14 @@ def garage(front):
             "porches": [{"kind": "none"}], "dormers": []}  # fmt: skip
 
 
+SHOP = {
+    "wall": ["stucco", "#4d5560"], "door": "#4d5560", "trim": "#e6e5e0", "roof": "#dadad6",
+    "pents": [{"side": "front", "from": 0, "to": 1, "z": 2.55, "deep": 0.3, "rise": 1.0,
+               "colors": {"roof": "#2b2c2e"}}],
+    "seen": ("wall", "door", "pents", "windows"),
+}  # fmt: skip
+
+
 def square(back, **more):
     """A foursquare under a steep hipped roof with a dormer to the street."""
     return {"front": "sw", "parts": [[0, 8.9, 0, 10.6, "hip", 7.0, 0.78], back], "storeys": 2,
@@ -223,17 +231,25 @@ HOUSES = {
     ],
     "s529_-178": [  # the first three: street, views of 2018 and 2020
         {"at": [529.56, -203.88], "turn": [-0.13121, 0.99135], "front": "w",
-         "parts": [[0, 11.3, 0, 7.8, "ridge_x", 4.35, 0.47]], "wall": ["siding", "#b3c6d3"],
-         "roof": "#a17c5c", "door": "#e9e6dd", "trim": "#efece2", "dormers": [],
-         "chimneys": [[5.6, 5.2, 7.2]], "seen": ("wall",),
-         "windows": rows([door(0.35), [0.75, "pair"]], [], side=2),
-         "porches": porch("enclosed", wide=6.5, deep=2.5, roof="shed",
-                          wall=["siding", "#b3c6d3"])},
+         "parts": [[5.0, 11.3, 0, 7.8, "ridge_x", 3.7, 0.65],
+                   [0, 5.0, 0, 8.0, "ridge_y", 5.0, 0.6]],
+         "wall": ["siding", "#e6e9ea"], "roof": "#a17c5c", "door": "#e9e6dd", "trim": "#efece2",
+         "sill": "#7c3a34", "base": ["concrete", "#c9ab9c"], "wings": True, "rail": "#eceae4",
+         "dormers": [{"side": "front", "at": 0.28, "wide": 2.2, "high": 1.4, "back": 0.6,
+                      "roof": "gable", "windows": 2}],
+         "chimneys": [[5.6, 5.2, 7.2]],
+         "seen": ("wall", "sill", "base", "dormers", "porches", "windows"),
+         "windows": rows([door(0.07), [0.24, "sash"], [0.42, "sash"], [0.67, "sash"],
+                          [0.88, "sash"]], [[0.67, "sash"], [0.88, "sash"]], side=2),
+         "porches": porch(at=0.27, wide=5.6, deep=2.2, roof="shed", posts="square", rail="wall",
+                          steps=0.12, height=2.7)},
         # two open balconies of wood, one over the other
         {"at": [538.41, -189.76], "turn": [-0.10521, 0.99445], "front": "w", "storeys": 2,
          "parts": [[0, 9.4, 0, 19.4, "flat", 7.5, 0]], "wall": ["siding", "#cdd0cd"],
          "roof": "#596267", "trim": "#e9e7e0", "frame": "#e9e7e0", "door": "#59493d",
-         "dormers": [], "chimneys": [], "seen": ("wall", "porches"),
+         "dormers": [], "chimneys": [], "seen": ("wall", "porches", "pents"),
+         "pents": [{"side": "front", "from": 0, "to": 1, "z": 6.45, "deep": 0.45, "rise": 1.0,
+                    "colors": {"roof": "#4b4a4c"}}],
          "porches": porch("two", wide=8.6, deep=1.8, height=6.3, roof="flat", posts="square",
                           colors={"trim": "#8a705a", "steps": ["wood", "#8a705a"]}),
          "windows": {"front": {"1": [[0.24, "pair"], door(0.5), [0.76, "pair"]],
@@ -249,14 +265,13 @@ HOUSES = {
                           colors={"trim": "#26272a"}),
          "windows": {"front": {"1": [[0.2, "pair"], [0.5, "double"], [0.8, "pair"]], "2": []},
                      "left": {"1": 3, "2": 5}, "right": {"1": 3, "2": 5}, "back": 2}},
-        garage([[0.5, "garage", {"w": 3.2, "h": 2.6}]]) | {
+        # the low shop behind its yard, no windows to the street, a steep black strip over the wall
+        garage([]) | SHOP | {
          "at": [544.65, -166.38], "turn": [-0.11389, 0.99349], "front": "w",
-         "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]], "wall": ["block", "#b9b5a9"],
-         "roof": "#dadad6", "garage": "#b9b6ac"},
-        garage([[0.25, "garage", {"w": 3.2, "h": 2.6}], [0.72, "garage", {"w": 3.2, "h": 2.6}]])
+         "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]]},
+        garage([[0.8, "door", {"light": 0, "panels": 0}]]) | SHOP
         | {"at": [542.7, -160.91], "turn": [-0.15711, 0.98758], "front": "w",
-           "parts": [[0, 12.7, 0, 7.8, "flat", 4.25, 0]], "wall": ["block", "#c4c0b4"],
-           "roof": "#dadad6", "garage": "#b9b6ac"},
+           "parts": [[0, 12.7, 0, 7.8, "flat", 4.25, 0]]},
     ],
 }  # fmt: skip
 IDS = set(HOUSES)

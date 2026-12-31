@@ -551,7 +551,7 @@
   "chimneys": [
    [
     6.5,
-    0.2,
+    -0.25,
     10.4
    ]
   ],
@@ -685,7 +685,7 @@
   ],
   "chimneys": [
    [
-    0.15,
+    -0.25,
     5.25,
     10.5
    ]
@@ -933,7 +933,8 @@
       0.4,
       "door",
       {
-       "light": 0
+       "light": 0,
+       "panels": 6
       }
      ]
     ],
@@ -1182,7 +1183,8 @@
     "hood": true,
     "roof": "gable",
     "wide": 1.8,
-    "deep": 1.1
+    "deep": 1.1,
+    "brackets": true
    },
    {
     "kind": "open",
@@ -1287,7 +1289,8 @@
       "door",
       {
        "light": 0.2,
-       "surround": "#f1efe8"
+       "surround": "#f1efe8",
+       "sides": true
       }
      ]
     ],
@@ -1349,7 +1352,7 @@
     "flight": 1.2
    }
   ],
-  "rail": "#eeece4"
+  "rail": "#efeeea"
  },
  "s188_331": {
   "src": [
@@ -1441,7 +1444,8 @@
       0.58,
       "door",
       {
-       "light": 0.5
+       "light": 0.5,
+       "sides": "right"
       }
      ],
      [
@@ -1647,7 +1651,8 @@
       "door",
       {
        "h": 1.95,
-       "light": 0.5
+       "light": 0.75,
+       "glass": "oval"
       }
      ],
      [
@@ -1752,7 +1757,8 @@
     "z": 2.75,
     "rise": 0.45
    }
-  ]
+  ],
+  "rail": "#26282a"
  },
  "s264_376": {
   "front": "s",
@@ -2492,7 +2498,8 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "pents": [
    {
@@ -2831,7 +2838,17 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
+  ],
+  "skylights": [
+   {
+    "side": "back",
+    "at": 0.5,
+    "up": 2.6,
+    "wide": 2.4,
+    "high": 0.7
+   }
   ]
  },
  "s227_448": {
@@ -2897,7 +2914,8 @@
       "wide_garage",
       {
        "h": 1.95,
-       "shutters": false
+       "shutters": false,
+       "glazed": true
       }
      ],
      [
@@ -3010,7 +3028,8 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
   "shutters": "#ecebe4",
   "bays": [
@@ -3206,9 +3225,19 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2020 to 2025"
+   "seen in the street and from the air, views of 2020 to 2025",
+   "seen in the street, October 2026"
   ],
-  "shutters": "#ecebe4"
+  "shutters": "#ecebe4",
+  "skylights": [
+   {
+    "side": "back",
+    "at": 0.4,
+    "up": 2.4,
+    "wide": 0.8,
+    "high": 1.1
+   }
+  ]
  },
  "s239_467": {
   "unverified": [
@@ -4212,7 +4241,9 @@
       "door",
       {
        "light": 0.4,
-       "h": 2.4
+       "h": 2.4,
+       "over": true,
+       "lamps": true
       }
      ],
      [

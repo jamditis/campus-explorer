@@ -270,8 +270,10 @@
       0.49,
       "door",
       {
-       "light": 0.4,
-       "surround": "#f4f1e6"
+       "light": 0.55,
+       "surround": "#f4f1e6",
+       "lamps": true,
+       "color": "#232f4d"
       }
      ],
      [
@@ -451,7 +453,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
    "seen in the street, October 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "parts",
@@ -649,7 +652,7 @@
   "chimneys": [
    [
     4.4,
-    10.75,
+    11.75,
     9.9
    ]
   ],
@@ -918,7 +921,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, October 2026",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026"
   ],
   "unverified": [
    "windows.right"
@@ -1179,7 +1183,7 @@
   "chimneys": [
    [
     5,
-    4.75,
+    3.75,
     10.4
    ],
    [
@@ -1707,7 +1711,8 @@
       0.4853,
       "door",
       {
-       "light": 0.4
+       "light": 0.4,
+       "lamps": true
       }
      ],
      [
@@ -2258,7 +2263,7 @@
   "chimneys": [
    [
     6.75,
-    0.9,
+    0.25,
     8.4
    ]
   ],
@@ -2299,7 +2304,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2018",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "door",
@@ -2994,7 +3000,8 @@
       {
        "light": 0.8,
        "w": 1.05,
-       "surround": "#f5f3ec"
+       "surround": "#f5f3ec",
+       "sides": true
       }
      ],
      [
@@ -3183,7 +3190,8 @@
   "src": [
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2018",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.left",
@@ -3252,7 +3260,8 @@
       0.1383,
       "wide_garage",
       {
-       "w": 4.4
+       "w": 4.4,
+       "glazed": true
       }
      ]
     ],
@@ -3501,14 +3510,16 @@
       0.12,
       "garage",
       {
-       "w": 2.5
+       "w": 2.5,
+       "glazed": true
       }
      ],
      [
       0.33,
       "garage",
       {
-       "w": 2.5
+       "w": 2.5,
+       "glazed": true
       }
      ],
      [
@@ -3735,7 +3746,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2025",
    "seen in the street, October 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.left",
@@ -3974,7 +3986,8 @@
    "seen in the street, view of 2025",
    "seen in the street, view of 2026",
    "seen in the street, October 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ]
  },
  "s196_261": {
@@ -4318,7 +4331,7 @@
   ],
   "chimneys": [
    [
-    10.5,
+    11.25,
     3,
     9.7
    ]
@@ -4332,7 +4345,8 @@
   "src": [
    "seen in the street, October 2026",
    "seen in the street, October 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen from the air, words of December 2026"
   ]
  },
  "s247_285": {
@@ -4862,7 +4876,8 @@
       0.36,
       "door",
       {
-       "light": 0.4
+       "light": 0.5,
+       "glass": "oval"
       }
      ],
      [
@@ -5011,7 +5026,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2026",
    "seen in the street, October 2025",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "unverified": [
    "windows.left",

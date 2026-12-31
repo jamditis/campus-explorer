@@ -942,7 +942,10 @@
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
-  ]
+  ],
+  "gutters": {
+   "color": "#efeeea"
+  }
  },
  "1289161163": {
   "wall": [
