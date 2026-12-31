@@ -6,7 +6,7 @@ from types import SimpleNamespace
 
 import sides
 from facade import Wall
-from looks import paint
+from looks import material, paint
 
 OUT = {"s": (0, -1), "n": (0, 1), "e": (1, 0), "w": (-1, 0)}
 LEAN = {"s": "shed_n", "n": "shed_s", "e": "shed_w", "w": "shed_e"}  # a roof that rises to the wall
@@ -236,7 +236,7 @@ def spaced(length, free, ways, step):
 
 def walls(house, p, spec, line, open_, out, ways, cuts):
     """An enclosed porch: a band of windows on every open side, and a door before each of the
-    house's."""
+    house's, with the words of `door` as a window row's (sides.py)."""
     m, mats = house.m, house.mats
     if spec.get("wall"):
         mats = mats | {"wall": house.paint(spec["wall"])}
@@ -247,7 +247,8 @@ def walls(house, p, spec, line, open_, out, ways, cuts):
         w = Wall(m, house.xy(*a), house.xy(*b), mats)
         k = max(1, round(w.len / 2.4))
         where = cuts if s == out else [w.len * j / k for j in range(k + 1)]
-        row = [(t, "door", {"light": 0.6}) for t, _ in ways] if s == out else []
+        leaf = {"light": 0.6} | spec.get("door", {})
+        row = [(t, "door", leaf) for t, _ in ways] if s == out else []
         kind = "picture" if leaves == 1 else "pair"
         for c, d in zip(where, where[1:], strict=False):
             if d - c > 0.9 and not (s == out and any(c <= t <= d for t, _ in ways)):
@@ -662,6 +663,9 @@ def fenced(house, spec, extent, spot, along):
     b = share(spec["to"]) if "to" in spec else hi + over
     usual = {"hedge": "#3f5230", "iron": "#26282a", "chain": "#8f9496", "wall": "#8d8578"}
     mat = fence_paint(spec.get("color", usual.get(kind, "#e8e6df")), kind)
+    if kind == "wall" and "material" in spec:  # of brick or stone, as a house wall is
+        mat = material(spec["material"], spec.get("color", "#8a4a3c"))
+    cap = paint(spec["cap"]) if kind == "wall" and spec.get("cap") else None
     gaps = [*spec.get("gaps", []), *([[spec["gate"], 1.4]] if spec.get("gate") is not None else [])]
     runs, c = [], a
     for at, wide in sorted(gaps):
@@ -686,6 +690,9 @@ def fenced(house, spec, extent, spot, along):
                 house.m.box(
                     mid, along, (half, 0.35 if kind == "hedge" else 0.15), z - 0.3, z + high, mat
                 )
+                if cap:
+                    top = z + high
+                    house.m.box(mid, along, (half, 0.2), top, top + 0.07, cap, bottom=True)
                 continue
             house.m.box(spot(q0), along, (0.04, 0.04), z - 0.2, z + high, mat)
             for h in (0.15, high - 0.12):
