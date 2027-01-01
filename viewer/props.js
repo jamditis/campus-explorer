@@ -25,9 +25,9 @@ const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', v
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
-  const held = new Map(); // a square's root -> its props
+  const held = new WeakMap(); // a square's root -> its props; a root that is dropped goes
   let gone = false; // the tender plants are (winter-props.js)
-  const lenses = {}, heads = new Map(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
+  const lenses = {}, heads = new WeakMap(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
   group.add(app.look.signals.mesh);
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
@@ -141,7 +141,6 @@ export function createProps(app) {
     all = (roots ?? []).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
     const own = (roots ?? []).map(r => heads.get(r)).filter(Boolean), of = key => own.flatMap(h => h[key]);
     app.look.signals.set([...all.flatMap(p => (lenses[p.kind] ?? []).map(l => placed(l, p.m))), ...turns(of('green'), of('red')), ...of('hand').map(l => ({ ...l, lit: 'hand' }))]);
-    if (!roots) { held.clear(); heads.clear(); }
     if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
     eye = null; update();
   }
