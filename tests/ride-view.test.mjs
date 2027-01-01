@@ -31,7 +31,7 @@ async function visit(set, { slow = null, lost = false, late = false, near = fals
   const player = app.player = createPlayer(app); app.focus = v => v.copy(player.focus);
   app.setMode = async (mode, { at } = {}) => { player.stop(); if (mode === 'orbit') { app.state.mode = mode; return; } player.lookFromCamera(); app.state.mode = mode; return player.teleport(at.x, at.z, at.y); }; // app.js
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
-  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, ready: async () => {} } }) });
+  const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, ready: async () => {} } }) });
   app.toBloomfield = async how => { await town.go(how); return true; }; app.toMontclair = stop => town.leave(stop); // app.js
   return { ...c, player, said, told, asked, ride: createRide(app), open, close() { open(); c.close(); } };
 }

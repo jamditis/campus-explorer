@@ -13,7 +13,7 @@ import { createSmallRooms } from './smallrooms.js';
 import { planTown } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
-const BASE = './models/bloomfield/', LINES = 4; // files on their way at the same time
+const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
 
 /** `away`: another place in the campus's scene (away.js). */
 export function createBloomfield(app, { away }) {
@@ -115,10 +115,17 @@ export function createBloomfield(app, { away }) {
     } finally { app.world.rest(false); busy = false; await film.end(); }
   }
   /** The other squares, each in the place of its plain ground. */
-  const follow = (rest, my) => bringRest(rest, {
-    lines: LINES, held: () => halt, wanted: () => my === trip,
-    load: f => fetchBytes(urlOf(f)), unpack, add: (root, f) => { away.dress(root); away.add(root); lift(f.file); },
-  });
+  function follow(rest, my) {
+    let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
+    return bringRest(rest, {
+      lines: LINES, held: () => halt, wanted: () => my === trip,
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { away.add(root); lift(f.file); if (++n % TOGETHER === 0) plant(); }, apart,
+    }).then(plant);
+  }
+  let queue = Promise.resolve(); // the work on the squares for a visitor who walks: one job after each picture
+  const apart = job => { const mine = queue.then(picture).then(job); queue = mine.catch(() => {}); return mine; };
+  /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
+  const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. A train and a campus button (`scenes`) play the scenes of the way home. */
   async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
