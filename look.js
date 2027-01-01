@@ -45,6 +45,7 @@ import { cellDiceGLSL } from './viewer/noise-math.js';
 import { MIX_GLSL } from './viewer/mix-math.js';
 import { FLAT, GRAVEL, LAWN_GLSL, NOISE_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf } from './viewer/surfaces.js';
+import { layWindows } from './viewer/house-windows.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -1999,7 +2000,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         const shrub = shrubPart(m.name || ''); if (shrub === 'body') roundOff(o.geometry); if (shrub && !m.userData.shrub) { m.userData.shrub = true; (m.userData.leaf ? shrubLeaf : shrubBody)(m); }
         if (m.userData.leaf) sway(m, (o.geometry.boundingBox ?? (o.geometry.computeBoundingBox(), o.geometry.boundingBox)).min.y);
         // after texturize, which sets the shader hook that this one chains
-        if (/^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
+        if (cat === 'farwall' && !o.geometry.attributes.pane) layWindows(o); // the walls past the edge of a town
+        if (cat === 'farwall' || /^(far_houses|HouseProxy_(Brick|Siding))/i.test(m.name)) cityLights(m);
         if (/farfield_ortho/i.test(m.name)) canopy(m, 'far'); // the far 3DEP ground out to 29 km
         else if ((cat === 'grass' && !m.map) || /(ground|skirt)_ortho/i.test(m.name)) canopy(m, 'terrain'); // every untextured lawn: one landscape with the skirt
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
