@@ -1,4 +1,4 @@
-// The page's part of a card in the hand (card-held.js draws it): the place where it lies, its line below it, its two buttons, and the text of its back, which
+// The page's part of a card in the hand (card-held.js draws it): the place where it lies, its line above it, its two buttons, and the text of its back, which
 // stands on the turned card once that has come to rest. A click, a tap, Enter, Space or E turns it; Escape, the X, a click beside it or walking on (cards.js) puts it away.
 import { INK, SECOND } from './card-art.js';
 import { DISPLAY, TEXT } from './card-type.js';

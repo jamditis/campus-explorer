@@ -35,8 +35,8 @@ ${SHOWN}
     c = mix(c, vec3(0.97, 0.94, 0.86), worn * 0.5) * (0.985 + 0.03 * noise(vUv * 260.0));
     vec3 a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
     c *= mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
-    vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)} * sign(vSide.z), vUv.y) - vec2(0.06, 0.05), along = vec2(0.8, -0.6); // the thumb's shadow on the side to the eye
-    c *= 1.0 - 0.42 * grip * smoothstep(0.075, 0.03, length(q - along * max(0.0, dot(q, along))));
+    vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)} * sign(vSide.z), vUv.y) - vec2(0.08, 0.035), along = vec2(0.8, -0.6); // the thumb's shadow on the side to the eye
+    c *= 1.0 - 0.42 * grip * smoothstep(0.065, 0.02, length(q - along * max(0.0, dot(q, along))));
     c += 0.13 * pow(max(dot(reflect(normalize(vEye), n), normalize(vec3(-0.3, 0.55, 0.78))), 0.0), 14.0);
     gl_FragColor = vec4(c, 1.0);
   }`;

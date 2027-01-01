@@ -15,12 +15,22 @@ from pathlib import Path
 import numpy as np
 
 CARD = 1 / 0.064  # the card's height in the hand, cm
-LEAN = np.radians(-22)  # the whole hand leans to the right round the thumb's tip, so that the wrist is in view
+LEAN = np.radians(
+    -22
+)  # the whole hand leans to the right round the thumb's tip, so that the wrist is in view
 SHAPE = 5 / 7
 SKIN = {"hoodie": "#b98260", "tee": "#8a5a3e"}  # tools/walker/build.py
 CLOTH, PLUM = "#a9242b", "#8f4a86"
-HAWK = {"scale": "#dba63a", "horn": "#2c2a2b", "bark": "#5d4030", "umber": "#452e23",
-        "night": "#2b1f1a", "rust": "#96593a", "cream": "#ecdcc0", "tan": "#c39a6e"}  # fmt: skip
+HAWK = {
+    "scale": "#dba63a",
+    "horn": "#2c2a2b",
+    "bark": "#5d4030",
+    "umber": "#452e23",
+    "night": "#2b1f1a",
+    "rust": "#96593a",
+    "cream": "#ecdcc0",
+    "tan": "#c39a6e",
+}
 
 
 def linear(hexa):
@@ -68,13 +78,38 @@ def frame(along, out):
 
 
 # a right hand that comes from below: the thumb's tip on the stub, the fingers curled behind
-THUMB = [(6.3, -7.6, 0.4, 1.5), (3.9, -4.6, 1.5, 1.12), (2.0, -1.95, 1.45, 0.94), (0.8, 0.2, 0.86, 0.8)]
+THUMB = [
+    (6.3, -7.6, 0.4, 1.5),
+    (3.9, -4.6, 1.5, 1.12),
+    (2.0, -1.95, 1.45, 0.94),
+    (0.8, 0.2, 0.86, 0.8),
+]
 FINGERS = [
-    [(7.3, -3.4, -2.4, 1.05), (5.2, 0.3, -4.9, 0.92), (3.2, 0.9, -3.2, 0.8), (1.3, 0.3, -1.0, 0.72)],
-    [(8.0, -4.9, -3.3, 1.08), (5.3, -1.6, -6.1, 0.95), (3.2, -1.4, -4.4, 0.83), (1.9, -1.9, -2.4, 0.74)],
-    [(8.4, -6.5, -3.8, 1.0), (5.5, -3.7, -6.4, 0.9), (3.5, -3.6, -4.7, 0.79), (3.0, -4.2, -2.8, 0.7)],
-    [(8.6, -8.0, -3.8, 0.9), (6.1, -5.9, -5.9, 0.78), (4.5, -5.8, -4.5, 0.68), (4.2, -6.4, -3.0, 0.62)],
-]  # fmt: skip
+    [
+        (7.3, -3.4, -2.4, 1.05),
+        (5.2, 0.3, -4.9, 0.92),
+        (3.2, 0.9, -3.2, 0.8),
+        (1.3, 0.3, -1.0, 0.72),
+    ],
+    [
+        (8.0, -4.9, -3.3, 1.08),
+        (5.3, -1.6, -6.1, 0.95),
+        (3.2, -1.4, -4.4, 0.83),
+        (1.9, -1.9, -2.4, 0.74),
+    ],
+    [
+        (8.4, -6.5, -3.8, 1.0),
+        (5.5, -3.7, -6.4, 0.9),
+        (3.5, -3.6, -4.7, 0.79),
+        (3.0, -4.2, -2.8, 0.7),
+    ],
+    [
+        (8.6, -8.0, -3.8, 0.9),
+        (6.1, -5.9, -5.9, 0.78),
+        (4.5, -5.8, -4.5, 0.68),
+        (4.2, -6.4, -3.0, 0.62),
+    ],
+]
 TIP = np.array((0.8, 0.2, 0.0))
 WRIST, ELBOW = (10.6, -12.4, -0.9), (17.5, -24.0, 0.5)
 
@@ -110,7 +145,9 @@ def human(p, sleeve):
         s = (p - a) @ u
         folds = 0.13 * np.sin(s * 2.1 + 0.8 * np.sin(p[:, 0] * 0.9)) * np.clip(s - 1.4, 0, 1)
         cuff = np.maximum(limb(p, a - u * 1.4, a + u * 1.3, 3.0, 3.05), -1.25 - s)
-        cuff = np.maximum(cuff, s - 1.5) + 0.05 * np.cos(np.arctan2(*(p - a - s[:, None] * u).T[:2]) * 26)
+        cuff = np.maximum(cuff, s - 1.5) + 0.05 * np.cos(
+            np.arctan2(*(p - a - s[:, None] * u).T[:2]) * 26
+        )
         arm = np.maximum(limb(p, a + u, b, 3.35, 4.6) + folds, 0.9 - s)
         cloth = join(cuff, arm, 0.35)
         tint[cloth < d] = linear(CLOTH)
@@ -127,7 +164,11 @@ def screech(p):
         [(8.6, -6.2, -4.0, 1.9), (5.0, -3.4, -6.4, 1.7), (2.3, -3.4, -3.2, 1.45)],
         [(9.0, -9.0, -3.6, 1.8), (5.9, -6.9, -5.9, 1.6), (3.9, -6.9, -3.3, 1.4)],
     ]
-    d = join(limb(p, (10.5, -11.5, -0.8), (18, -24, 0.5), 4.1, 5.2), ball(p, (8.6, -7.6, -1.4), (3.7, 4.4, 3.4)), 1.8)
+    d = join(
+        limb(p, (10.5, -11.5, -0.8), (18, -24, 0.5), 4.1, 5.2),
+        ball(p, (8.6, -7.6, -1.4), (3.7, 4.4, 3.4)),
+        1.8,
+    )
     d = join(d, np.min([chain(p, q, 0.6) for q in f], axis=0), 0.6)
     d = join(d, chain(p, t, 0.9), 0.8)
     pale = np.clip(1 - np.linalg.norm(p - np.array(t[2][:3]), axis=1) / 3.2, 0, 1)[:, None]
@@ -138,22 +179,43 @@ def hawk(p):
     """A scaly toe with its claw on the stub, two behind the card, and the wing's feathers."""
     d, tint = np.full(len(p), 9e9), np.tile(linear(HAWK["scale"]), (len(p), 1))
 
-    def put(one, colour, k=0.0):
+    def put(one, colour):
+        """`colour`: a name of HAWK, or one colour for each point."""
         nonlocal d
         near = one < d
-        tint[near] = (colour if isinstance(colour, np.ndarray) else linear(HAWK[colour]))[near] if isinstance(colour, np.ndarray) and colour.ndim == 2 else (colour if isinstance(colour, np.ndarray) else linear(HAWK[colour]))  # fmt: skip
-        d = join(d, one, k) if k else np.minimum(d, one)
+        tint[near] = linear(HAWK[colour]) if isinstance(colour, str) else colour[near]
+        d = np.minimum(d, one)
 
     toes = [
-        [(6.8, -7.2, 0.3, 1.25), (4.6, -4.6, 1.7, 1.12), (2.7, -2.3, 1.75, 0.98), (1.75, -0.95, 1.35, 0.85)],
-        [(7.4, -6.6, -2.2, 1.2), (6.0, -1.9, -4.8, 1.05), (3.6, 0.2, -3.0, 0.9), (2.3, 0.3, -1.6, 0.8)],
-        [(8.2, -8.0, -2.6, 1.2), (6.4, -4.8, -5.6, 1.05), (4.0, -3.6, -4.1, 0.9), (2.8, -3.7, -2.6, 0.8)],
-    ]  # fmt: skip
+        [
+            (6.8, -7.2, 0.3, 1.25),
+            (4.6, -4.6, 1.7, 1.12),
+            (2.7, -2.3, 1.75, 0.98),
+            (1.75, -0.95, 1.35, 0.85),
+        ],
+        [
+            (7.4, -6.6, -2.2, 1.2),
+            (6.0, -1.9, -4.8, 1.05),
+            (3.6, 0.2, -3.0, 0.9),
+            (2.3, 0.3, -1.6, 0.8),
+        ],
+        [
+            (8.2, -8.0, -2.6, 1.2),
+            (6.4, -4.8, -5.6, 1.05),
+            (4.0, -3.6, -4.1, 0.9),
+            (2.8, -3.7, -2.6, 0.8),
+        ],
+    ]
     claws = [
-        [(1.75, -0.95, 1.5, 0.74), (1.0, -0.05, 1.5, 0.52), (0.55, 0.65, 0.95, 0.26), (0.45, 0.95, 0.3, 0.06)],
+        [
+            (1.75, -0.95, 1.5, 0.74),
+            (1.0, -0.05, 1.5, 0.52),
+            (0.55, 0.65, 0.95, 0.26),
+            (0.45, 0.95, 0.3, 0.06),
+        ],
         [(2.3, 0.3, -1.6, 0.66), (1.4, 0.9, -1.2, 0.4), (0.9, 1.2, -0.5, 0.08)],
         [(2.8, -3.7, -2.6, 0.66), (1.9, -3.5, -1.8, 0.4), (1.3, -3.9, -1.0, 0.08)],
-    ]  # fmt: skip
+    ]
     for t in toes:
         s, ring = 0.0, np.zeros(len(p))
         for a, b in zip(t, t[1:], strict=False):  # scales: rings along the toe
@@ -162,19 +224,28 @@ def hawk(p):
             k = (p - a3) @ v / n
             ring = np.where((k > 0) & (k < n), np.abs(np.sin((s + k) * 3.6)), ring)
             s += n
-        put(chain(p, t, 0.4) - 0.09 * ring, linear(HAWK["scale"])[None] * (0.72 + 0.32 * ring[:, None]), 0.0)
+        put(
+            chain(p, t, 0.4) - 0.035 * ring,
+            linear(HAWK["scale"])[None] * (0.5 + 0.55 * ring[:, None] ** 0.5),
+        )
     for c in claws:
         put(chain(p, c, 0.12), "horn")
     a, b = np.array((8.4, -8.2, -1.2)), np.array((18.0, -23.0, 0.5))
     u = (b - a) / np.linalg.norm(b - a)
     put(limb(p, a, b, 2.1, 3.4), "cream")
-    side, face = np.cross(u, (0, 0, 1.0)), None
+    side = np.cross(u, (0, 0, 1.0))
     side /= np.linalg.norm(side)
     face = np.cross(side, u)
     rows = [  # from the wrist up the arm: how far out to each side, colours
-        (0.4, 2.1, 1.5, "tan"), (1.9, 2.5, 1.7, "rust"), (3.6, 2.9, 1.9, "bark"), (5.4, 3.2, 2.1, "rust"),
-        (7.3, 3.5, 2.3, "umber"), (9.3, 3.7, 2.5, "bark"), (11.4, 3.9, 2.7, "umber"), (13.6, 4.1, 2.8, "bark"),
-    ]  # fmt: skip
+        (0.4, 2.1, 1.5, "tan"),
+        (1.9, 2.5, 1.7, "rust"),
+        (3.6, 2.9, 1.9, "bark"),
+        (5.4, 3.2, 2.1, "rust"),
+        (7.3, 3.5, 2.3, "umber"),
+        (9.3, 3.7, 2.5, "bark"),
+        (11.4, 3.9, 2.7, "umber"),
+        (13.6, 4.1, 2.8, "bark"),
+    ]
     for s, r, long, colour in rows:
         n = 9
         for i in range(n):
@@ -185,7 +256,13 @@ def hawk(p):
             q = (p - c) @ way
             tip = np.clip((q[:, 1] + long) / (2 * long), 0, 1)
             wide = 1.15 * np.sqrt(np.clip(1 - tip**2.6, 0, 1)) + 0.02
-            one = np.maximum.reduce([np.abs(q[:, 0]) - wide, np.abs(q[:, 1]) - long, np.abs(q[:, 2] + 0.16 * q[:, 0] ** 2) - 0.13])
+            one = np.maximum.reduce(
+                [
+                    np.abs(q[:, 0]) - wide,
+                    np.abs(q[:, 1]) - long,
+                    np.abs(q[:, 2] + 0.16 * q[:, 0] ** 2) - 0.13,
+                ]
+            )
             dark = linear(HAWK[colour]) * (1 - 0.45 * np.clip(tip - 0.55, 0, 1) / 0.45)[:, None]
             dark = np.where((np.abs(q[:, 0]) < 0.07)[:, None], dark * 1.5, dark)
             put(one * 0.75, dark)
@@ -229,7 +306,10 @@ def look(path, size=560):
     out = []
     for f in HANDS.values():
         u, v = np.meshgrid(np.linspace(-7, 17, size), np.linspace(10, -14, size))
-        eye, to = np.array([0.0, 5.0, 46.0]), np.stack([u.ravel(), v.ravel(), np.zeros(size * size)], 1)
+        eye, to = (
+            np.array([0.0, 5.0, 46.0]),
+            np.stack([u.ravel(), v.ravel(), np.zeros(size * size)], 1),
+        )
         ray = to - eye
         ray /= np.linalg.norm(ray, axis=1)[:, None]
         t, live = np.full(len(ray), 34.0), np.ones(len(ray), bool)
@@ -270,7 +350,9 @@ def sample(f, step):
     grid = np.kron(far, np.ones((wide,) * 3, np.float32))[: n[0], : n[1], : n[2]].astype(np.float32)
     near = np.abs(grid) < wide * step * 2.2
     at = np.argwhere(near)
-    grid[near] = np.concatenate([f(LOW + q * step)[0] for q in np.array_split(at, len(at) // 60000 + 1)])
+    grid[near] = np.concatenate(
+        [f(LOW + q * step)[0] for q in np.array_split(at, len(at) // 60000 + 1)]
+    )
     return grid
 
 
@@ -280,7 +362,12 @@ def skin(f, step):
     g[:, 0] = g[-1] = 1.0  # closed where it leaves the picture
     inside = g < 0
     corners = np.array([(i, j, k) for i in (0, 1) for j in (0, 1) for k in (0, 1)])
-    some = sum(inside[i : g.shape[0] - 1 + i, j : g.shape[1] - 1 + j, k : g.shape[2] - 1 + k].astype(np.int8) for i, j, k in corners)  # fmt: skip
+    some = sum(
+        inside[i : g.shape[0] - 1 + i, j : g.shape[1] - 1 + j, k : g.shape[2] - 1 + k].astype(
+            np.int8
+        )
+        for i, j, k in corners
+    )
     cells = np.argwhere((some > 0) & (some < 8))
     number = np.full(some.shape, -1)
     number[tuple(cells.T)] = np.arange(len(cells))
@@ -319,7 +406,12 @@ def write(out):
         n = normals(f, p)
         colour = f(p)[1] * shade(f, p, n)[:, None]
         at = (p - (0, CARD / 2, 0)) / CARD
-        raw = {"position": at.round(5), "normal": n.round(3), "color": np.clip(colour, 0, 1).round(4), "index": faces}  # fmt: skip
+        raw = {
+            "position": at.round(5),
+            "normal": n.round(3),
+            "color": np.clip(colour, 0, 1).round(4),
+            "index": faces,
+        }
         raw = {k: v.ravel().tolist() for k, v in raw.items()}
         (out / f"hand-{name}.json").write_text(json.dumps(raw))
         print(f"{name}: {len(p)} points, {len(faces)} triangles before the packing")
