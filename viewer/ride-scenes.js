@@ -11,8 +11,7 @@ import { shotPose, travel, lerp } from './shot-math.js';
 const leaves = (stop, shots) => shots.map(s => ({ stop, route: 'inMain', near: 0.3, ...s }));
 export const SCENES = {
   msu: leaves('msu', [
-    { t: 16, seconds: 7, fov: [42, 40], pos: [[-22.4, 109.5, -1027], [-22.4, 109.5, -1025.6]], look: [[-19, 109.5, -1090], [-20, 109.5, -1085]],
-      tall: { fov: [32, 31], pos: [[-24.6, 109.5, -1027], [-24.6, 109.5, -1025.6]], look: [[-28, 112.5, -1052], [-28, 112.5, -1050]] } },
+    { t: 16.5, seconds: 7, fov: [48, 47], pos: [[-24.6, 109.5, -1027], [-24.6, 109.5, -1025.6]], look: [[-28, 112.5, -1052], [-28, 112.5, -1050]], tall: { fov: [32, 31] } },
     { t: 23.5, seconds: 9.5, fov: [38, 25], near: 1, pos: [[-5, 129, -1152], [-4, 133, -1156]], follow: [[-20, 2], [20, 2]] },
   ]),
   heights: leaves('heights', [
