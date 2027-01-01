@@ -69,7 +69,9 @@ export function createBloomfield(app, { away }) {
 
   app.on('trains:there', () => { if (app.away === 'bloomfield') app.trains?.visit(line); }); // they came after the visitor
 
-  const bytes = (url, how) => fetchBytes(url, how).catch(() => fetchBytes(url, how)); // a download that fails is tried once more
+  /** A download that takes back with `onBytes` what came when it fails. */
+  const once = (url, { onBytes = () => {}, ...how } = {}) => { let came = 0; return fetchBytes(url, { ...how, onBytes: n => { came += n; onBytes(n); } }).catch(e => { onBytes(-came); throw e; }); };
+  const bytes = (url, how) => once(url, how).catch(() => once(url, how)); // a download that fails is tried once more
   const json = async (f, how) => JSON.parse(new TextDecoder().decode(await bytes(`./viewer/${f}.json`, how)));
   /** The town's own data, once: where its squares lie, and its trains. */
   const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
@@ -90,13 +92,13 @@ export function createBloomfield(app, { away }) {
     load.ready = (async () => {
       const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
-      const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform;
+      const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform, files = [meta.far, ...first], total = files.reduce((n, f) => n + f.bytes, 0); let got = 0;
       const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
       const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
-      await inLines([meta.far, ...first], LINES, async f => {
+      await inLines(files, LINES, async f => {
         let root = null;
         try {
-          const file = await (needed(f) ? bytes : fetchBytes)(urlOf(f), how);
+          const file = await (needed(f) ? bytes : once)(urlOf(f), { ...how, onBytes: n => { got += n; app.emit('town:bytes', { share: Math.min(1, got / total) }); } });
           await kit; root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
           await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
           load.came.push(f);
@@ -113,15 +115,15 @@ export function createBloomfield(app, { away }) {
 
   // The visitor sees a train go, so they get off at a station: Bloomfield's, or on the way back Montclair Heights or the stop they chose. Only who
   // asked for a place (`stand`) is put there, and sees no station on the way.
-  /** From the campus to the town. `shots`: the scenes of the station where the train leaves (ride-scenes.js); `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
-  async function go({ at: begin = null, stand = null, shots = stand ? [] : SCENES.msu } = {}) {
+  /** From the campus to the town. `shots`: the scenes of the station where the train leaves (ride-scenes.js); `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found); `opens`: the page opens there, under its own loading cover and without the film. */
+  async function go({ at: begin = null, stand = null, opens = false, shots = stand ? [] : SCENES.msu } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
-    film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
+    if (!opens) film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
     const load = prepare({ begin }), { roots } = load;
     try {
-      const went = await film.play({ shots, more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
+      const went = opens ? await load.ready.then(() => true) : await film.play({ shots, more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
       await load.ready; const { came } = load, squares = createSquares([meta.far, ...meta.squares], (f, x, z) => covers(meta.ground, f, x, z)); came.forEach(squares.came);
       const placed = () => { // before the visitor stands there: they can wait for a square by name

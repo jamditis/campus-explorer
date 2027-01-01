@@ -17,15 +17,17 @@ const node = () => { const on = {}, classes = new Set(); return { prepend() {}, 
 globalThis.document = { body: node(), createElement: node, getElementById: () => null, addEventListener() {} }; globalThis.matchMedia = () => ({ matches: true }); globalThis.requestAnimationFrame ??= f => setTimeout(f, 1);
 const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
+/** An answer that breaks off in the middle. */
+const cutOff = body => { let n = 0; return new Response(new ReadableStream({ pull(c) { if (n++) c.error(new TypeError('cut off')); else c.enqueue(new Uint8Array(body).slice(0, body.byteLength / 2)); } })); };
 const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
-/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time; `beside`: a second square, 300 m east of the platform, whose file is 'late' or fails so many times; `high`: how many metres over its plain ground it lies, as land or as a `roof`. */
-async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null, beside = null, high = null, roof = false } = {}) {
+/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time; `broken`: the platform's square breaks off in the middle at the first time; `beside`: a second square, 300 m east of the platform, whose file is 'late' or fails so many times; `high`: how many metres over its plain ground it lies, as land or as a `roof`. */
+async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null, broken = false, beside = null, high = null, roof = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
-  const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }, ...(beside === null ? [] : [{ ...file('bloomfield_0_-3.glb'), at: [START.x + 300, START.z] }])] };
   const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [500, 1, 500] }] }), east = glb({ parts: [{ name: high === null ? 'Lot' : roof ? 'Roof' : 'BF_lot_asphalt', at: [START.x + 300, (high === null ? START.y : levelOf(TOWN.ground, START.x + 300, START.z) + high) - 0.5, START.z], size: [90, 1, 90] }] });
+  const file = (name, { byteLength } = square) => ({ file: name, bytes: byteLength, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb', far), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }, ...(beside === null ? [] : [{ ...file('bloomfield_0_-3.glb', east), at: [START.x + 300, START.z] }])] };
   globalThis.fetch = async url => {
     const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/smallrooms\.json$/.test(f)) return new Response('{"rooms":[]}'); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
-    asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square); }
+    asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : broken && first && /_-2_-3/.test(f) ? cutOff(square) : new Response(/_far/.test(f) ? far : square); }
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
   Object.assign(app, { THREE, clocks, doors, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
@@ -158,6 +160,24 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
     assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it'); assert.ok(!document.body.classes.has('riding') && !app.covered);
     c.open(); await rest(100); assert.ok(!app.scene.children.some(o => /^bloomfield_/.test(o.name)));
     await app.toBloomfield(); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05);
+  } finally { c.close(); }
+});
+
+test('a link that opens the page in the town shows no film, and says how much of the town is in', async () => {
+  const name = 't_0_0.glb', c = await visit({ files: { [name]: glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles: [{ file: name, center: [0, 0] }], whole: true }, { late: true }), { player, app, town, asked } = c, p = player.position, at = { x: START.x + 20, y: START.y, z: START.z + 5 }, shares = []; let played = 0;
+  try {
+    app.trains = { visit() {}, warm: async () => {}, film: second => { if (second !== null) played++; } }; app.covered = true; app.on('town:bytes', e => shares.push(e.share));
+    const trip = town.go({ at, stand: () => app.setMode('walk', { at }), opens: true }); await until(() => asked.some(f => /bloomfield_far/.test(f))); await rest(50);
+    assert.ok(!app.away && !document.body.classes.has('riding'), 'the loading cover stays'); c.open(); await trip;
+    assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - at.x, p.z - at.z) < 0.05); assert.equal(played, 0); assert.equal(app.covered, true, 'the page lifts its cover itself'); assert.ok(shares.length && shares.every((s, i) => s > 0 && s <= 1 && s >= (shares[i - 1] ?? 0)));
+  } finally { c.close(); }
+});
+
+test('bytes that came before a download broke off do not count twice', async () => {
+  const name = 't_0_0.glb', c = await visit({ files: { [name]: glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles: [{ file: name, center: [0, 0] }], whole: true }, { broken: true }), { app, town, asked } = c, shares = [];
+  try {
+    app.trains = { visit() {}, warm: async () => {}, film() {} }; app.on('town:bytes', e => shares.push(e.share)); await town.go({ at: START, stand: () => app.setMode('walk', { at: START }), opens: true });
+    assert.equal(app.away, 'bloomfield'); assert.equal(asked.filter(f => /_-2_-3/.test(f)).length, 2); assert.equal(shares.at(-1), 1); assert.equal(shares.indexOf(1), shares.length - 1, 'all of it only with the last byte'); assert.ok(shares.some((s, i) => s < shares[i - 1]), 'the first try is taken back');
   } finally { c.close(); }
 });
 
