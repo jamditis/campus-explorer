@@ -70,11 +70,9 @@ SEATS, LAMPS = (94, 138, 182, 226, 270, 342), (100, 178, 262, 355)
 MAST = ((-169.1, -98.7), (-160.6, -94.3))  # across the avenue from the round end: foot, arm's end
 BINS = [(-127.6, -111.0), (-139.4, -113.6)]
 SHOPS = (-34.5, -377.8)  # behind the curved wall, from two pictures from the road, December 2026
-ROWS = [  # the white panels from the top: (words, colour) from left to right
-    [("Super Foodtown", "#b5262f")], [("SOAR N BOUNCE", "#2b3a75")], [("LEVELUP MD", "#8a2f2c")],
-    [("BUY RITE", "#c79a1e")], [], [("", ""), ("verizon", "#f1f0ea")],
-    [("VARITAGE", "#2e3133"), ("KUMON", "#4a6f9a")], [("WNB FACTORY", "#2e3133"), ("", "")],
-    [("RETAIL PARKING AVAILABLE", "#1b1c1e")], [("WELCOME", "#77797b")],
+ROWS = [  # the white panels from the top, left to right: names in plain letters, no company's mark
+    ["SUPER FOODTOWN"], ["SOAR N BOUNCE"], ["LEVELUP MD"], ["BUY RITE"], [""], ["", "VERIZON"],
+    ["VARITAGE", "KUMON"], ["WNB FACTORY", ""], ["RETAIL PARKING AVAILABLE"], ["WELCOME"],
 ]  # fmt: skip
 
 
@@ -369,9 +367,8 @@ def signs(m, p):
     """The tall sign of the shops at Six Points: a dark head with a round top, white panels
     between two black posts. UNVERIFIED: its back, whose small
     names are left out, and their order."""
-    inks = {c: ("plaster", "sign_" + c[1:], c) for r in ROWS for _, c in r if c}
-    mats = inks | {"post": BLACK, "field": ("metal", "trim_3a3d42", "#3a3d42"), "light": CREAM,
-                   "white": WHITE, "red": ("plaster", "sign_b5262f", "#b5262f")}  # fmt: skip
+    mats = {"post": BLACK, "field": ("metal", "trim_3a3d42", "#3a3d42"), "light": CREAM,
+            "white": WHITE, "ink": BLACK}  # fmt: skip
     wide = 3.4
     z, sides = board(m, p, SHOPS, (0.0, 1.0), wide, 2.7, 8.1, mats)
     for s in (-wide / 2, wide / 2):
@@ -381,23 +378,19 @@ def signs(m, p):
         f, mid = Face(m, w.at(0, 0)[:2], w.at(wide, 0)[:2], mats), wide / 2
         f.raised(Point(mid, z + 7.95).buffer(0.62).intersection(box(0, z + 8.1, wide, z + 9)),
                  "field", 0.0, -0.06)  # fmt: skip
-        f.sheet(Point(mid, z + 8.12).buffer(0.3).difference(Point(mid, z + 8.12).buffer(0.26)),
-                "light", 0.02)  # fmt: skip
-        write(f, "BS", 0.2, mid, z + 8.02, "light", 0.02, face="DejaVu Serif")
         write(f, "THE SHOPS AT", 0.09, mid, z + 7.66, "light", 0.02)
         write(f, "BLOOMFIELD", 0.27, mid, z + 7.3, "light", 0.02, face="DejaVu Serif")
         write(f, "STATION", 0.27, mid, z + 6.93, "light", 0.02, face="DejaVu Serif")
         top = z + 6.8
         for row in ROWS:
-            cells = max(1, len(row))
-            for k in range(cells):
+            cells = len(row)
+            for k, text in enumerate(row):
                 a = 0.2 + (wide - 0.4) * k / cells
                 e = 0.2 + (wide - 0.4) * (k + 1) / cells - (0.03 if k < cells - 1 else 0)
-                text, ink = row[k] if row else ("", "")
-                f.flat(a, e, top - 0.36, top, "red" if text == "verizon" else "white", 0.02)
+                f.flat(a, e, top - 0.36, top, "white", 0.02)
                 if text and north:
                     high = min(0.17, 0.85 * (e - a) / word(text, 1.0)[1])
-                    write(f, text, high, (a + e) / 2, top - 0.18 - high / 2, ink, 0.035)
+                    write(f, text, high, (a + e) / 2, top - 0.18 - high / 2, "ink", 0.035)
             top -= 0.405
 
 
