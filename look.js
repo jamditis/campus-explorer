@@ -1028,8 +1028,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
               vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
               diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
-            }
-            diffuseColor.rgb *= mix(wxLawn, vec3(1.0), caWet);`}
+            }`}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1039,11 +1038,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
             float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
             diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
-            diffuseColor.rgb *= mix(wxLawn, vec3(1.0), 0.5 * fc.r * fOwn); // where it is built up, half of it is no grass
             caWet = fc.g;
             caGlow = pow(fc.r, 1.5) * (1.0 - fc.g) * smoothstep(${FAR_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farGlow
             caLean = ${FAR_LEAN} * fOwn * (1.0 - fc.g); // farview-math.js farSun: walls, crowns and reeds, seen edge on
           }` : ''}
+          ${(land || far) && !m.userData.shrub ? 'diffuseColor.rgb *= mix(vec3(1.0), wxLawn, clamp(4.0 - 4.0 * max(diffuseColor.r, diffuseColor.b) / max(diffuseColor.g, 0.001), 0.0, 1.0)); // as far as the land is green: water and built land keep their colour' : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;

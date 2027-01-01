@@ -76,7 +76,7 @@ export const woodsBare = woods => woods[SORTS.length * 8 + 3];
  * What a lawn's summer colour (linear albedo) is taken times at the height of winter: olive, a little darker, as the drone photographs of December show the campus lawns (docs/viewer/light.md). It goes over on the days `fade`,
  * and the grass greens up on the days `green`, when the soil is warm enough for it to grow. The factor and the days: UNVERIFIED, by eye.
  */
-export const WINTER_LAWN = { times: [1.15, 0.79, 1.3], fade: [322, 356], green: [72, 108] };
+export const WINTER_LAWN = { times: [1.08, 0.81, 1.2], fade: [322, 356], green: [72, 108] };
 /** The factor on the colour of every lawn on `day` (null: summer). */
 export function lawnOn(day) {
   const { times, fade, green } = WINTER_LAWN, dull = day === null ? 0 : day < 200 ? 1 - smooth(green[0], green[1], day) : smooth(fade[0], fade[1], day);

@@ -69,7 +69,7 @@ test('the trees follow the date unless someone wants summer; the address goes ov
 test('the lawns are olive and a little darker from late December to the middle of March, and as green as ever from May to the middle of November', () => {
   const light = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b, on = (m, d) => LAWN_TONE.map((v, i) => v * lawnOn(dayOf(m, d))[i]), summer = light(LAWN_TONE);
   for (const day of [null, dayOf(5, 1), dayOf(7, 4), dayOf(10, 27), dayOf(11, 15)]) assert.deepEqual([...lawnOn(day)], [1, 1, 1]);
-  for (const [m, d] of [[12, 23], [1, 1], [2, 17], [3, 10]]) { const w = on(m, d); near(w[0] / w[1], 0.95, 0.06, 'olive'); assert.ok(light(w) > 0.05 && light(w) < 0.105 && light(w) < summer, `${light(w)}`); }
+  for (const [m, d] of [[12, 23], [1, 1], [2, 17], [3, 10]]) { const w = on(m, d); near(w[0] / w[1], 0.84, 0.05, 'olive'); assert.ok(light(w) > 0.05 && light(w) < 0.105 && light(w) < summer, `${light(w)}`); }
   for (let day = 1; day <= 366; day++) { const a = lawnOn(day), b = lawnOn(day % 366 + 1); a.forEach((v, i) => near(v, b[i], 0.021, `no day snaps: ${day}`)); }
   assert.deepEqual(seasonAt(dayOf(1, 1)).lawn, lawnOn(dayOf(1, 1))); assert.ok(WINTER_LAWN.fade[1] < 366);
 });
