@@ -14,6 +14,7 @@ import { stillGroup } from './still.js';
 import { dayOf } from './season-math.js';
 import { zonedParts } from './sun.js';
 import { POTS, emptied, frosted, worn } from './winter-props.js';
+import { SIGNAL, lensesOf, litAs, placed, turns } from './signals-math.js';
 
 const STEP = 3; // metres the eye goes before the levels are picked again
 const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glass as look.js knows it (lamp-math.js)
@@ -26,6 +27,8 @@ export function createProps(app) {
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new Map(); // a square's root -> its props
   let gone = false; // the tender plants are (winter-props.js)
+  const lenses = {}, heads = new Map(); // the lit glass of the kit's signals by kind; a square's root -> that of the signals in its own model
+  group.add(app.look.signals.mesh);
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; the next visit asks again. `turn(job)` does a piece of the work when its turn comes. */
@@ -47,6 +50,7 @@ export function createProps(app) {
         if (!pools.has(name)) pools.set(name, []);
         pools.get(name).push(poolOf(o, name));
         const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
+        if (SIGNAL.test(name) && name.endsWith('_0') && o.material.name === 'kit_paint') lenses[name.slice(0, -2)] = litIn(o.geometry);
       });
       kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
     })().catch(e => { asked = null; console.warn('street props:', e); });
@@ -92,6 +96,22 @@ export function createProps(app) {
     mesh.castShadow = name.endsWith('0') ? tall : name.endsWith('1') && big; mesh.receiveShadow = true; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
     mesh.userData.tinted = /^kit_(gloss|petal)$/.test(o.material.name); group.add(mesh); return mesh;
   }
+  /** The lit glass of one of the kit's signals. */
+  function litIn(g) {
+    const at = g.attributes.position, c = g.attributes.color, xyz = Float32Array.from({ length: at.count * 3 }, (_, i) => at.getComponent(Math.floor(i / 3), i % 3)), of = {};
+    for (let t = 0; t + 2 < g.index.count; t += 3) { const i = [0, 1, 2].map(k => g.index.getX(t + k)), lit = litAs([0, 1, 2].map(k => c.getComponent(i[0], k))); if (lit) (of[lit] ??= []).push(...i); }
+    return Object.entries(of).flatMap(([lit, index]) => lensesOf(xyz, index, lit === 'hand').map(l => ({ ...l, lit })));
+  }
+  /** The glass of the signals that stand in a square's own model (tools/town/bloomfield/monument.py head, walk_light). */
+  function headsIn(root) {
+    const out = { green: [], red: [], hand: [] }, v = new THREE.Vector3(); root.updateMatrixWorld(true);
+    root.traverse(o => {
+      const key = o.isMesh && { signal_green: 'green', signal_red: 'red', sign_d9552b: 'hand' }[o.material.name]; if (!key) return;
+      const at = o.geometry.attributes.position, xyz = []; for (let i = 0; i < at.count; i++) xyz.push(...v.fromBufferAttribute(at, i).applyMatrix4(o.matrixWorld).toArray());
+      out[key].push(...lensesOf(xyz, o.geometry.index ? [...o.geometry.index.array] : [...xyz.keys()].slice(0, at.count)));
+    });
+    return out;
+  }
   function room(mesh, n) {
     const cap = mesh.instanceMatrix.count; if (n <= cap) return;
     const size = Math.max(16, n + (n >> 1)); mesh.dispose();
@@ -101,6 +121,7 @@ export function createProps(app) {
 
   /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
   function dress(root) {
+    if (kinds) heads.set(root, headsIn(root));
     const list = root.userData.propList; if (!list || !kinds) return;
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
     for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];
@@ -118,7 +139,9 @@ export function createProps(app) {
   /** The props of the squares that are shown; null: the campus is, which has none of these. */
   function visit(roots) {
     all = (roots ?? []).flatMap(r => held.get(r) ?? []); boxes = all.length ? createBoxes(all, kinds) : null;
-    if (!roots) held.clear();
+    const own = (roots ?? []).map(r => heads.get(r)).filter(Boolean), of = key => own.flatMap(h => h[key]);
+    app.look.signals.set([...all.flatMap(p => (lenses[p.kind] ?? []).map(l => placed(l, p.m))), ...turns(of('green'), of('red')), ...of('hand').map(l => ({ ...l, lit: 'hand' }))]);
+    if (!roots) { held.clear(); heads.clear(); }
     if (roots && !group.parent) app.scene.add(group); if (!roots) group.removeFromParent();
     eye = null; update();
   }
@@ -126,7 +149,7 @@ export function createProps(app) {
   function update() {
     const cp = app.camera.position; if (!group.parent || !kinds || (eye && eye.distanceTo(cp) < STEP)) return;
     eye = (eye ?? new THREE.Vector3()).copy(cp);
-    const bands = LEVELS[app.world.profile === 'lite' ? 'lite' : app.look.quality] ?? LEVELS.medium, now = new Map();
+    const bands = LEVELS[app.world.profile === 'lite' ? 'lite' : app.look.quality] ?? LEVELS.medium, now = new Map(); app.look.signals.far(bands.mid);
     for (const p of all) {
       const kind = worn(p.kind, gone); if (!kind) continue;
       const l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[kind].reach, bands); if (l < 0) continue;
