@@ -439,7 +439,7 @@ stateDiagram-v2
 
 ```
   none --> wait: it is picked up (the mesh leaves the world), or chosen in the pile; the world is drawn once more
-  wait --> in:   that picture is kept as the background, and the card flies to the eye (0.45 s) and stays
+  wait --> in:   that picture is kept as the background, and the card flies to the eye (0.45 s), where the hand takes it, and stays
   in   --> out:  Escape, the X or a click beside it; it flies to the button of the pile (0.28 s)
   out  --> none: the world is drawn again. Walking on (`walkedOn`: 2.4 m from its place, or 0.4 m after a stop), the end of walk mode, a camera that leaves and reduced motion go from `in` to `none` at once
 ```

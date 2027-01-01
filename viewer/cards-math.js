@@ -50,7 +50,7 @@ export function finds(at, eye, look) {
   return d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
 /** What a screen reader says of a card: its front, then its back. */
-export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, value]) => `${label}: ${value}.`), c.text, c.note].filter(Boolean).join(' ');
+export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, value]) => `${label}: ${value}.`), c.text].join(' ');
 /** How large a card's name is, in its text size: a short one fills the line, a long one goes on two or three. */
 export const nameSize = title => Math.min(3, Math.max(1.9, 31 / title.length));
 

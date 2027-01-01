@@ -1,4 +1,4 @@
-// The page's part of a card in the hand (card-held.js draws it): the place where it lies, its line below it, its two buttons, and the text of its back, which
+// The page's part of a card in the hand (card-held.js draws it): the place where it lies, its two buttons, and the text of its back, which
 // stands on the turned card once that has come to rest. A click, a tap, Enter, Space or E turns it; Escape, the X, a click beside it or walking on (cards.js) puts it away.
 import { INK, SECOND } from './card-art.js';
 import { DISPLAY, TEXT } from './card-type.js';
@@ -14,9 +14,9 @@ const PHONE_LEAN = 25; // degrees that a phone is turned for the whole lean of t
 export function createCardView(app, held) {
   const root = el('div', ''); root.id = 'card-view'; root.hidden = true; root.setAttribute('role', 'dialog');
   for (const [k, v] of Object.entries({ ink: INK, second: SECOND, text: TEXT, display: DISPLAY })) root.style.setProperty(`--ticket-${k}`, v);
-  const place = el('div', 'card-place'), front = el('div', 'sr-only'), back = el('div', 'ticket'), line = el('p', 'card-line'), tools = el('div', 'card-tools');
+  const place = el('div', 'card-place'), front = el('div', 'sr-only'), back = el('div', 'ticket'), tools = el('div', 'card-tools');
   const turnBtn = button('Turn the card over (E)', 'M4 10a6 6 0 0 1 10.5-4M16 10a6 6 0 0 1-10.5 4M14.5 2.5V6H11M5.5 17.5V14H9'), closeBtn = button('Put the card away (Esc)', 'M5 5l10 10M15 5L5 15');
-  place.append(front, back); tools.append(turnBtn, closeBtn); root.append(place, line, tools); document.body.append(root);
+  place.append(front, back); tools.append(turnBtn, closeBtn); root.append(place, tools); document.body.append(root);
   let done = null, from = null, over = false, level = null;
 
   const rect = () => { const r = place.getBoundingClientRect(); return { left: r.left, top: r.top, width: r.width, height: r.height }; };
@@ -33,14 +33,14 @@ export function createCardView(app, held) {
   addEventListener('resize', () => { if (!root.hidden) held.place(rect()); }); // the window moved round a card of the same size
 
   function write({ card, day }) {
-    front.replaceChildren(el('h2', '', card.title), Object.assign(el('p', '', card.picture.alt)), el('p', '', `${card.kind.name}, ${card.of}, ${card.year}`)); line.textContent = card.what;
+    front.replaceChildren(el('h2', '', card.title), el('p', '', card.picture.alt), el('p', '', card.what), el('p', '', `${card.kind.name}, ${card.of}, ${card.year}`));
     const frame = el('div', 'ticket-frame'), stub = el('div', 'ticket-stub'), facts = el('dl', ''), sources = el('p', 'ticket-small', 'Sources: '), drew = el('p', 'ticket-small', 'Picture: '), { title, author, license, changes } = card.picture;
     for (const [label, value] of card.facts) { const row = el('div', ''); row.append(el('dt', '', label), el('dd', '', value)); facts.append(row); }
     card.sources.forEach((s, i) => sources.append(i ? ', ' : '', link(s, s.name)));
     drew.append(link(card.picture, title), ` by ${author}. ${license}.${changes ? ` ${changes}` : ''}`);
     const [y, m, d] = (day ?? '').split('-').map(Number), found = y && new Date(y, m - 1, d), stamp = el('p', 'ticket-stamp');
     if (found) { stamp.append(el('b', '', `${found.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} `), el('span', '', String(y))); stub.append(el('span', '', 'You found this card'), stamp); }
-    frame.append(head(card), name(card), facts, el('p', '', card.text), ...(card.note ? [el('p', 'ticket-small', card.note)] : []), sources, drew); back.replaceChildren(frame, stub);
+    frame.append(head(card), name(card), facts, el('p', '', card.text), sources, drew); back.replaceChildren(frame, stub);
     root.ariaLabel = card.title;
   }
   /** `pictures`: { front, back, mesh } for card-held.js; `day`: when it was found (YYYY-MM-DD); `closed` runs once at its end. */
@@ -63,7 +63,7 @@ export function createCardView(app, held) {
     if (root.hidden || e.beta === null) return;
     level ??= { b: e.beta, g: e.gamma }; held.lean((e.gamma - level.g) / PHONE_LEAN, (e.beta - level.b) / PHONE_LEAN);
   });
-  root.addEventListener('click', e => { if (e.target === root || e.target === line) close(); });
+  root.addEventListener('click', e => { if (e.target === root) close(); });
   place.addEventListener('click', e => { if (!e.target.closest('a') && !String(getSelection())) turn(); });
   turnBtn.addEventListener('click', () => turn()); closeBtn.addEventListener('click', () => close());
   addEventListener('keydown', e => {

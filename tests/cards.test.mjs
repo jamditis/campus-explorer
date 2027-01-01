@@ -51,7 +51,7 @@ test('a card in the hand stays for one who still walks up to its place, and is p
 });
 
 test('a screen reader hears both sides of a card', () => {
-  assert.equal(wordsOf({ ...card('a'), note: 'N.' }), 'T. W. F: V. X. N.'); assert.equal(wordsOf(card('a')), 'T. W. F: V. X.');
+  assert.equal(wordsOf(card('a')), 'T. W. F: V. X.');
 });
 
 test('a card is louder the nearer it is, and silent from far; its glint crosses and rests', () => {
@@ -77,7 +77,7 @@ test('the type has every letter that the cards use, and the files are those of t
   for (const f of [text, display]) { const b = bytes(`fonts/${f.file}`); assert.equal(b.length, f.bytes); assert.equal(sha(b), f.sha256, f.file); }
   const lacks = (font, s) => [...s].filter(c => !font.letters.includes(c)).join('');
   for (const c of json.cards) {
-    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, c.note ?? '', p.title, p.author, p.license, p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
+    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, p.title, p.author, p.license, p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
     assert.equal(lacks(text, words.join('')), '', c.id); assert.equal(lacks(display, c.title), '', c.id);
     const b = bytes(`cards/${p.file}`); assert.equal(sha(b), p.sha256, p.file); assert.ok(b.length < 200e3, `${p.file} ${b.length}`);
     for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.ok(!b.subarray(0, 4096).includes(chunk) && !b.subarray(-4096).includes(chunk), `${p.file} holds ${chunk}`);
