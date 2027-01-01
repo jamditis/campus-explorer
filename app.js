@@ -387,8 +387,10 @@ app.setMode = async (mode, { at = null } = {}) => {
   // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
   if (mode === 'walk' && at && app.roomsReady) {
-    at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady; await app.smallRooms?.wait(at);
+    at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady;
+    const look = camera.quaternion.clone(); await app.smallRooms?.wait(at);
     if (ask !== app.modeAsk) return;
+    camera.quaternion.copy(look); // the orbit controls lower an upward look meanwhile
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
