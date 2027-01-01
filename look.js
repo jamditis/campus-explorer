@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -41,6 +41,7 @@ import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
+import { LAWN_GLSL, STREET_GLSL, WORN } from './viewer/wear-math.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -76,9 +77,9 @@ const SHADE_AT = { value: { x: 0.5, y: 0.5, z: 1 } };
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
   for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.directionalLightShadows) lib.uniforms.shadowAt = SHADE_AT;
 }
-// The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
-// by eye); the land shader (canopy 'terrain') then gives each its tone by position
-const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+// The one lawn colour of the open ground, every untextured lawn and the skirt. Inside the land map the land shader (canopy 'terrain')
+// gives each its tone by position; Bloomfield lies outside it and keeps this one
+const LAWN = new THREE.Color(...LAWN_TONE);
 // Half of one of the screen's 256 steps at most, another at each pixel: without it the slow colours of fog and dusk stand in bands
 const GRAIN = '( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) / 255.0';
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
@@ -1038,7 +1039,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
-          }
+          }${land && !m.userData.shrub ? LAWN_GLSL : ''}
 `)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
@@ -1074,6 +1075,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
             }
+            ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
+              vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
+              diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
+            }`}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1090,7 +1095,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
-            float cover = caIn ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            // the map is read only where its crowns or its litter show
+            float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
             if (wxWoods[${2 * SORTS.length}].a > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
@@ -1192,6 +1198,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;
     const layered = isAsphalt && takesPaintLayers(m.name), squares = WALK_NAMED.test(m.name); // squares: viewer/walk-math.js
+    const worn = squares ? 'wrSlab(walkSquare(vTpPos.xz, vWay), px)' : WORN.road.test(m.name) ? 'wrRoad(vTpPos.xz, px, tpDrops)' : WORN.kerb.test(m.name) ? 'wrKerb(vTpPos.xz, px, normalize(vTpNrm).y)' : ''; // viewer/wear-math.js
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
       // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
@@ -1205,6 +1212,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
+      if (worn) sh.uniforms.tpDrops = { value: WORN.yard.test(m.name) ? 1 : 0 }; // where cars stand
       if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
@@ -1226,6 +1234,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
+          ${worn ? `uniform float tpDrops; float tpWear = 0.0;${STREET_GLSL}` : ''}
           ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
           ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
@@ -1262,6 +1271,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }
+            ${worn ? `if (${squares ? 'true' : 'tpMacro > 0.5'}) {
+              vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
+              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn};
+              diffuseColor.rgb *= k.x; tpWear = k.y;
+            }` : ''}
             ${layered ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
               if (i >= pN) break;
@@ -1274,7 +1288,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             }` : ''}
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
+          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH))${worn ? ' + tpWear' : ''}, 0.04, 1.0);`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
@@ -1300,7 +1314,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? worn.slice(0, 6) : '');
     m.needsUpdate = true;
   }
 
@@ -1533,16 +1547,56 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
   // outside the pane stays solid as it does on a building with no interior.
-  const LIT = { value: 0.6 }, WINDOW_LIT = 0.95; // the share of rooms with their light on (setSun); how bright a full one is (UNVERIFIED, by eye)
-  // The panes of the town kit (tools/town, its only material named so): shop windows a storey high, which one even
-  // sheen leaves flat and grey. They mirror a street by the direction of the mirrored ray alone: the road low down,
-  // roofs of uneven height, the sky above them (the roofs are nobody's, UNVERIFIED).
-  const PANE_STREET = `
-              vec3 giR = reflect(V, Nw); float giA = atan(giR.z, giR.x) * 7.0, giC = floor(giA), giT = giA - giC;
-              vec2 giH = fract(sin(vec2(giC, giC + 1.0) * 12.9898) * 43758.5453);
-              float roof = 0.16 + 0.2 * mix(giH.x, giH.y, smoothstep(0.42, 0.58, giT));
-              float up = smoothstep(roof - 0.05, roof + 0.05, giR.y), wallUp = smoothstep(-0.1, 0.02, giR.y);
-              sheen = mix(mix(0.3, 0.72, wallUp), 1.55 + 0.9 * clamp(giR.y - roof, 0.0, 0.6), up);`;
+  const LIT = { value: 0.6 }; // the share of rooms with their light on (setSun)
+  // What stands behind a pane, worked out for each corner of it from the room's dice (window-math.js roomLightsOf), so a
+  // pixel has two edges and one mirrored ray to do. Everything lies in the pane itself: nothing shifts as one walks past.
+  // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
+  const PANE_ROOM = town => `
+          bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
+          vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
+          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
+          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
+          float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
+          float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
+          vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
+          if (giQ < 1.0) { if (!giHome || giQ < 0.5) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
+          vGiTone = vec4(giShop ? vec3(giE, giF, giD) : mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.07 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y) + (giShop ? 0.3 : 0.0)); // a shop has its dice here; w: the higher the pane, the lower the roofs it mirrors, and a shop looks across the whole street
+          bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
+          float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
+          float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
+          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.85 + 0.15 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
+          vGiGlow.a = giShop ? 1.0 : 0.0;`;
+  const PANE_LOOK = `
+          vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
+          float giCover = max(giEdge.x, giEdge.y);
+          // a shop, in metres from the middle and the foot of its glass: a low table (higher where the glass is so high that it begins at the floor) with boxes, bottles and stacks of 15 to 45 cm, a sheet of paper on some panes,
+          // and a few lamps under the ceiling; where a thing is narrower than a pixel, the mean of them
+          vec3 giDx = dFdx(vViewPosition), giDy = dFdy(vViewPosition), giUpward = viewMatrix[1].xyz;
+          vec2 giRise = vec2(dot(giDx, giUpward), dot(giDy, giUpward)), giAlong = vec2(length(giDx - giRise.x * giUpward), length(giDy - giRise.y * giUpward));
+          float giGoods = 0.0, giSign = 0.0, giLamps = 0.0; vec3 giHue = vec3(0.0);
+          vec2 giMetres = vec2(length(giAlong) / max(length(vec2(dFdx(vGi.x), dFdy(vGi.x))), 1e-6), length(giRise) / max(length(vec2(dFdx(vGi.y), dFdy(vGi.y))), 1e-6));
+          if (vGiGlow.a > 0.5) {
+            giMetres = clamp(giMetres, 0.5, 9.0); vec2 giP = vGi.xy * giMetres, giPx = giW * giMetres;
+            float giCell = giP.x / 0.3 + 31.0 * vGiTone.r, giPane = floor(giCell / 4.0), giFar = clamp(giPx.x / 0.15 - 0.5, 0.0, 1.0);
+            float giAny = fract(giPane * 0.618 + vGiTone.g), giOne = mix(fract(floor(giCell) * 0.755 + vGiTone.b), 0.5, giFar), giTwo = fract(giOne * 13.7), giAside = mix(abs(fract(giCell) - 0.5) * 0.3, 0.07, giFar);
+            float giUpon = giP.y - (0.3 + 0.4 * vGiTone.b + (giMetres.y > 2.7 ? 0.2 : 0.0)); if (giAny > 0.7 && giUpon > 0.56) { giUpon -= 0.6; giOne = fract(giOne + 0.37); giTwo = fract(giOne * 13.7); } // some have a shelf over the table
+            float giTall = giOne > 0.72 ? 0.3 : 0.15 + 0.3 * giTwo;
+            float giWide = giOne > 0.72 ? (giUpon > 0.2 ? 0.014 : 0.04) : giOne < 0.17 ? -1.0 : 0.06 + 0.085 * fract(giOne * 5.3); // a bottle, a gap, a box
+            float giLaid = giOne > 0.5 && giOne < 0.72 ? 1.0 - 0.6 * (1.0 - giFar) * giBar(0.008 - abs(fract(giUpon / 0.09) - 0.5) * 0.09, giPx.y) : 1.0; // a stack
+            giGoods = step(0.5, giAny) * max(giBar(giWide - giAside, giPx.x) * giBar(giTall - giUpon, giPx.y) * giBar(giUpon, giPx.y) * giLaid, giBar(0.02 - abs(giUpon + 0.02), giPx.y));
+            giSign = step(0.8, fract(giAny * 7.3)) * giBar(0.15 - abs(fract(giCell / 4.0) - 0.5) * 1.2, giPx.x) * giBar(0.21 - abs(giP.y - 1.25), giPx.y);
+            giLamps = giBar(0.035 - abs(giP.y - giMetres.y + 0.4), giPx.y) * giBar(0.05 - abs(fract(giCell / 4.0 + 0.5) - 0.5) * 1.2, giPx.x) * smoothstep(0.02, 0.03, vGiGlow.g);
+            giHue = giUpon < 0.0 ? vec3(0.2, 0.14, 0.09) : giTwo < 0.4 ? vec3(0.12, 0.1, 0.085) * (0.6 + 2.5 * giTwo) : giTwo < 0.55 ? vec3(0.32, 0.06, 0.045) : giTwo < 0.7 ? vec3(0.06, 0.12, 0.22) : giTwo < 0.83 ? vec3(0.36, 0.26, 0.11) : vec3(0.5, 0.48, 0.43);
+          }`;
+  // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
+  // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
+  const PANE_MIRROR = (road, roof) => THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+          vec3 giR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+          radiance += textureCubeUV(envMap, envMapRotation * giR, material.roughness).rgb * envMapIntensity;
+          if (!giIn) {
+            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giSw = min(fwidth(giS), 0.5) + 1e-4, giRw = fwidth(giR.y) + 0.004, giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = mix(fract(giC * 0.618), fract(giC * 0.618 + 0.618), giBar(fract(giS) - 1.0 + 0.5 * giSw, giSw)), giTop = (${roof} + 0.25 * giT - vGiTone.w) * 1.6 * saturate(dot(geometryNormal, geometryViewDir)); // along the street the fronts are far away and low
+            radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(vec3(${road}), vec3(1.15, 1.0, 0.82) * (0.7 + 0.8 * giT), giBar(giR.y + 0.01, giRw)), radiance * MIRROR, giBar(giR.y - giTop, giRw));
+          }`);
   function glassInterior(m, vol = 0) {
     const town = m.name === 'window';
     m.userData.gi = true;
@@ -1550,20 +1604,23 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (vol) Object.assign(sh.uniforms, giUniforms);
       sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm; attribute vec4 room; varying vec3 vRoom;')
+        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
+        // no two panes hang quite alike, and old glass is not flat: each mirrors its own piece of the sky
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          if (room.w < 0.999) objectNormal = normalize(objectNormal + 0.03 * (fract(room.y * vec3(91.7, 57.3, 33.1)) - 0.5) + vec3(-objectNormal.z * (room.w - 0.5), room.z - 0.5, objectNormal.x * (room.w - 0.5)) * 0.03);`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             mat4 giM = modelMatrix * instanceMatrix;
           #else
             mat4 giM = modelMatrix;
-          #endif
-          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);
-          vRoom = room.xyz; // window-math.js roomLights; an instanced pane has none: the dice of its place
-          if (room.w > 0.5) { vec3 at = floor(giM[3].xyz + 0.5); vRoom = vec3(fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453), fract(sin(dot(at, vec3(39.346, 11.135, 83.155))) * 24634.6345), 0.7); }`);
+          #endif${vol ? `
+          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);` : ''}${PANE_ROOM(town)}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vGiPos; varying vec3 vGiNrm; varying vec3 vRoom; uniform float giCity; uniform float giLit;
+          ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow;
+          const float MIRROR = 1.5, FACE = 0.13;
           bool giIn = false; float giFres = 0.0;
+          float giBar(float inside, float pixel) { return clamp(inside / pixel + 0.5, 0.0, 1.0); } // an edge as soft as a pixel is wide
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
           bool giVol(int v, vec3 p) {
@@ -1591,25 +1648,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           }` : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           {
-            vec3 Nw = normalize(vGiNrm);
-            if (!gl_FrontFacing) Nw = -Nw;
-            vec3 V = normalize(vGiPos - cameraPosition);
-            ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
-            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
-            if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
-              // everything here lies in the pane itself, so nothing shifts behind the glass as the camera moves. By day
-              // calm, dark glass; after dark (giCity) each room's light is on or off (giLit: the share that is on), from
-              // warm to white and weak to strong by the room, brighter toward the ceiling
-              vec3 lamp = mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.92, 0.78), fract(vRoom.y * 5.0)) * (0.3 + 0.7 * vRoom.y) * (0.5 + 0.5 * vRoom.z);
-              vec3 col = mix(vec3(0.02), vRoom.x < giLit ? ${WINDOW_LIT.toFixed(2)} * lamp : vec3(0.012, 0.013, 0.016), giCity);
-              float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
-              totalEmissiveRadiance += col * (1.0 - fres);
-              // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
-              // black holes: they get more of the sheen.
-              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? PANE_STREET : ''}
-              totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
+            ${vol ? 'giIn = abs(normalize(vGiNrm).y) < 0.5 && giInside(vGiPos);' : ''}
+            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
+            if (!giIn) {${PANE_LOOK}
+              diffuseColor.rgb = mix(mix(mix(vec3(0.024, 0.027, 0.031), giHue, giGoods), vec3(0.72, 0.7, 0.64), giSign), vGiTone.rgb, giCover);
+              totalEmissiveRadiance += vGiGlow.rgb * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps;
+              metalnessFactor = 0.0;
             }
-          }`);
+          }`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n          if (!giIn) material.specularColor = vec3(FACE); // two sheets of glass, each with two faces')
+        .replace('#include <lights_fragment_maps>', PANE_MIRROR(...(town ? ['0.3', '0.3'] : ['0.9', '0.1'])) /* the campus: pale walks and lawns, and trees far off */);
       // real glass: mostly see-through face on, mostly reflection at grazing angles
       // vol 3: dark glazing, looked through but still dark
       if (vol >= 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>

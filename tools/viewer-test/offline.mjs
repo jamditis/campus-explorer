@@ -9,23 +9,20 @@
 //   7. ?sw=0 removes them on this device.
 //   node tools/viewer-test/offline.mjs
 // Playwright and Chrome as tools/viewer-test/README.md (lib.mjs). It takes no screenshots (shots.mjs does), and
-// shares shots.mjs's lock: one Chrome per machine, with a hard time limit.
+// takes a browser slot as shots.mjs does (slot.mjs), with a hard time limit.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { extname, join, normalize } from 'node:path';
 import { MODEL_BUDGET } from '../../viewer/offline.js';
 import { ROOT, SITE_ROOT, checkChrome, chromeOptions, playwright, still } from './lib.mjs';
 
-// run again under the shots locks (flock on the working tree, whose site this serves, then the browser's folder) and a time limit that stops this run's whole process group
-const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+// run again under flock on the working tree, whose site this serves, in a browser slot (slot.mjs), and a time limit that stops this run's whole process group
 if (!process.env.CAMPUS_OFFLINE_LOCKED) {
-  const mask = process.umask(0);
-  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
-  const r = spawnSync('flock', ['-x', ROOT, 'flock', '-x', LOCK, 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)],
+  const r = spawnSync('flock', ['-x', ROOT, process.execPath, join(ROOT, 'tools/viewer-test/slot.mjs'), 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)],
     { stdio: 'inherit', env: { ...process.env, CAMPUS_OFFLINE_LOCKED: '1' } });
   process.exit(r.status ?? 1);
 }
