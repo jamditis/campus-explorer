@@ -5,7 +5,7 @@
 # houses and trees stood on it (ground_far.mjs) and its third of the plain before New York (plain_lite.mjs), the land
 # round the campus cut into pieces (land_split.mjs) with lighter levels of its ground (land/, land_levels.mjs), the
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
-# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), soft ground put under
+# modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
 # that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
@@ -96,6 +96,8 @@ else
   node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c2b. one road: older leftovers in a new road go, sheets meet level
   # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
+  # 2c4. what the old terrain left hanging in the air goes: threads, flaps and sheets that stand free
+  node loose_ground.mjs "$S" | grep '^loose ground: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '
   # 2e. an open edge of soft ground with lower ground beside it, or none, gets a face down from it, so it reads as a bank
