@@ -480,7 +480,7 @@ app.on('scene:start', async ({ manifest, base }) => {
   try { app.places = (await (await fetch('./viewer/places.json')).json()).places.filter(p => app.world.tileAt(p.x, p.z)); } catch { app.places = []; }
   app.rooms = await app.roomsReady;
   app.roomPlaces = roomPlaces(app.rooms);
-  app.look.setInteriors(app.rooms.volumes);
+  app.look.setInteriors(app.interiors = app.rooms.volumes);
   app.emit('places');
 });
 app.on('scene:ready', () => {

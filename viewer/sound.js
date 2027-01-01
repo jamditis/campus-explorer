@@ -95,10 +95,12 @@ export function createSound(app) {
     for (const [name, of] of extra) if (!of.users.size && performance.now() - of.idleAt > FORGET_MS) extra.delete(name);
   }
 
-  /** The street network for the traffic layer; a failed fetch leaves none and is tried again at the next start. */
+  /** The streets of the place that is shown, for the traffic layer; a failed fetch leaves none and is tried again at the next start. */
   async function loadStreets() {
-    try { segs = streetSegments(await (await fetch('./viewer/paths.json')).json()); } catch { /* tried again at the next start */ }
+    const place = app.away, file = place ? `paths-${place}` : 'paths'; segs = new Float32Array(0);
+    try { const got = streetSegments(await (await fetch(`./viewer/${file}.json`)).json()); if (place === app.away) segs = got; } catch { /* tried again at the next start */ }
   }
+  app.on('away', () => { if (loading) loadStreets(); });
 
   /** The bed `name`, loaded and running, silent. */
   async function open(name) {

@@ -60,7 +60,7 @@ export function createFollow(app) {
     const b = app.bounds;
     const where = campusCheck(x, z, { x0: b.min.x, x1: b.max.x, z0: b.min.z, z1: b.max.z });
     if (!where.on) {
-      say(`${formatDistance(where.distance)} from the campus`);
+      say(`${formatDistance(where.distance)} off this map`);
       return;
     }
     if (acc > WEAK_M) { say(`Weak GPS · ±${Math.round(acc)} m`); return; }

@@ -86,7 +86,7 @@ export function createSoundLife(app, bus) {
   function calls() {
     if (ctx.currentTime < next) return;
     const c = app.camera.position, d = zonedParts(app.time?.date ?? new Date()), s = app.weather?.state.s;
-    const list = callsNow({ day: dayOf(d.month, d.day), elevation: app.sun?.elevation ?? 30, height: bus.height, pond: pondDistance(c.x, c.z), falling: Math.min(1, (s?.rain ?? 0) + (s?.snow ?? 0)), indoors: !!app.sound.indoors || !!app.away });
+    const list = callsNow({ day: dayOf(d.month, d.day), elevation: app.sun?.elevation ?? 30, height: bus.height, pond: pondDistance(c.x, c.z), falling: Math.min(1, (s?.rain ?? 0) + (s?.snow ?? 0)), indoors: !!app.sound.indoors });
     const again = bout && list.find(k => k.name === bout.name); // a bird sings on from its tree for a while
     const one = again ?? pickCall(list, Math.random()), at = again ? bout.at : one && spot(one.where);
     if (!again) bout = one?.bout ? { name: one.name, at, left: Math.floor(rnd(0, one.bout + 1)) } : null; else bout.left--;

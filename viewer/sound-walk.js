@@ -19,8 +19,8 @@ export function createSoundWalk(app, bus) {
   function room(force = false) {
     const now = performance.now(); if (!force && now - lookedAt < LOOK_MS) return last;
     lookedAt = now; last = OPEN;
-    const p = app.camera.position, walking = app.state.mode === 'walk' && app.player.placed && !app.away;
-    const indoors = !app.away && !!app.rooms?.volumes.length && volumeAt(app.rooms.volumes, p) >= 0;
+    const p = app.camera.position, walking = app.state.mode === 'walk' && app.player.placed;
+    const indoors = volumeAt(app.interiors ?? [], p) >= 0;
     if (walking || indoors) {
       eye.copy(p); const top = app.world.raycast(eye, UP, 30, near)?.distance ?? null;
       if (indoors || top != null) {

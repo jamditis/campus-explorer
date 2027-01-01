@@ -19,7 +19,7 @@ what these animals do in New Jersey, not measured on the campus):
 | `insects`, `crickets` | after dark, summer and to October |
 | `peepers` | spring nights, loud at the two ponds (`PONDS`), faint elsewhere |
 | `leaves`, `dry` | trees in leaf; dry leaves in autumn; more in wind |
-| `traffic` | a faint hum everywhere that rises within about 100 m of a street (`viewer/paths.json`), 8 dB softer at night |
+| `traffic` | a faint hum everywhere that rises within about 100 m of a street of the place that is shown (`viewer/paths.json`, `viewer/paths-bloomfield.json`), 8 dB softer at night |
 | `wind` | under everything, louder high up |
 | `room`, `vent` | indoors: the air of a large empty hall, the ventilation of a small room (`indoorGains`) |
 

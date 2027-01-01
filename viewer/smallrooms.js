@@ -64,8 +64,8 @@ export function createSmallRooms(app, place, json) {
     app.look.forget(root);
     root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
   }
-  /** The rooms that stand have an interior's light, beside the campus's own. */
-  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root && !e.room.open).map(e => e.room)]); }
+  /** The rooms that stand have an interior's light, beside the campus's own. `app.interiors`: all of both, for the sound too. */
+  function light() { app.look.setInteriors(app.interiors = [...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root && !e.room.open).map(e => e.room)]); }
 
   function moversOf(root) {
     const out = [];
