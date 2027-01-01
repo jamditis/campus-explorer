@@ -430,7 +430,7 @@ def build(m, p, streets):
         ("shops", s.shops),
         ("small signs", lambda: broadstreet.without(x, s.small_signs)),
         ("cars at the curb", s.parked),
-        ("cars in lots", lambda: s.lots(0.22)),  # about 190 cars: a phone draws each one
+        ("cars in lots", lambda: s.lots(0.23)),  # about 190 cars: a phone draws each one
         ("drives", lambda: props.driveways(x, p)),
         (
             "yards",

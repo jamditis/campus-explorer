@@ -26,10 +26,12 @@ class Stalls(unittest.TestCase):
             self.assertAlmostEqual(math.dist(ring[1], ring[2]), stallrows.WIDE, 2)
             self.assertEqual(sorted({round(q[1], 2) for q in ring}), [2.5, 7.5])
 
-    def test_a_long_line_is_two_stalls_end_to_end(self):
+    def test_a_long_line_is_two_stalls_with_a_line_between_them(self):
         rings = stallrows.lines([0, 0, 2.7, 0, 2, 90, 10])
-        self.assertEqual(len(rings), 4)
-        self.assertEqual([round(middle(q)[1], 2) for q in rings], [-2.5, 2.5, -2.5, 2.5])
+        self.assertEqual([round(middle(q)[1], 2) for q in rings], [-2.5, 2.5, -2.5, 2.5, 0])
+        between = rings[-1]
+        self.assertEqual(sorted({q[0] for q in between}), [0, 2.7])
+        self.assertAlmostEqual(math.dist(between[1], between[2]), stallrows.WIDE, 3)
 
     def test_every_row_has_stalls_that_a_car_fits(self):
         for row in stallrows.ROWS:
