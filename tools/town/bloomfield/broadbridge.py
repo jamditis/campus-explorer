@@ -93,7 +93,8 @@ def smooth(t):
 
 def ground(x, y, z):
     """The ground outside is known each 120 m, and there the bank lifts it over the street. By the
-    survey the land round the bank is flat; it goes over into `z` at the plan's edge and 50 m out."""
+    survey the land round the bank is flat. It goes over into `z` at the plan's edge and 50 m
+    out."""
     a = (x - CENTRE[0]) * TRACK[0] + (y - CENTRE[1]) * TRACK[1]
     flat = FLOOR + min(1.2, 0.01 * max(0.0, abs(a) - 20))
     out = math.hypot(max(60 - x, x - 250, 0), max(y - 720, 0))
