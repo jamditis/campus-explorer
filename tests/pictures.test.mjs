@@ -99,3 +99,17 @@ test('no part of the viewer copies the texture of a tile: a copy would keep the 
   const files = ['look.js', ...readdirSync(new URL('../viewer/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)];
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /[mM]ap\.clone\(/, f);
 });
+
+test('tree card pictures that arrived are let go when one of them fails, also one that arrives after that, and the next call gets them all', async () => {
+  const { loadCards } = await import('../viewer/treecards.js'), p = createPictures(), at = open, real = globalThis.fetch; let broken = true, late; const held = new Promise(r => { late = r; });
+  globalThis.fetch = async url => {
+    if (broken && /-n\.webp$/.test(url)) return new Response('', { status: 503 });
+    if (broken && /-tone\.webp$/.test(url)) await held;
+    return new Response(/json$/.test(url) ? '{}' : new Uint8Array(4));
+  };
+  try {
+    await assert.rejects(loadCards(p)); late(); await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.deepEqual([p.stats.here, open - at], [0, 0]);
+    broken = false; await loadCards(p); assert.deepEqual([p.stats.here, open - at], [3, 3]);
+  } finally { globalThis.fetch = real; }
+});
