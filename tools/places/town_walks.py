@@ -473,7 +473,7 @@ class Town:
                     for far in (8.0, 6.0, 4.0, 2.5):
                         s, t = on(p, a, far), on(q, b, far)
                         if self._clear(s[1], t[1], over):
-                            links[len(links)] = ((p, *s), (q, *t), 8 if over else 0)
+                            links[len(links)] = ((p, *s), (q, *t), m, 8 if over else 0)
                             break
         number: dict[tuple, int] = {}
 
@@ -488,10 +488,11 @@ class Town:
             return number[key]
 
         made = {}
-        for (p, *s), (q, *t), flags in links.values():
+        for (p, *s), (q, *t), m, flags in links.values():
             a, b = point(p, *s), point(q, *t)
-            steep = (edges[p][2] | edges[q][2]) & 2
-            made[min(a, b), max(a, b)] = [a, b, flags | steep, max(edges[p][3], edges[q][3])]
+            slopes = [edges[i] for i in (p, m, q)]  # it is as steep as the steepest that it passes
+            steep = max(e[2] & 2 for e in slopes)
+            made[min(a, b), max(a, b)] = [a, b, flags | steep, max(e[3] for e in slopes)]
         for i, places in cuts.items():
             a, b, flags, grade = edges[i]
             line = [a, *(n for _share, n in sorted(places)), b]

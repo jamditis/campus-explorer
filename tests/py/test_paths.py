@@ -242,10 +242,10 @@ class Town(unittest.TestCase):
         town, *_rest = crossroads()
         # the walk along the street, 2 m wide, with a side step of 1 m in it
         nodes = [(20.0, 6.0), (40.0, 6.0), (41.0, 7.0), (60.0, 7.0)]
-        edges = [[0, 1, 0, 2], [1, 2, 0, 9], [2, 3, 0, 4]]
+        edges = [[0, 1, 0, 2], [1, 2, 2, 9], [2, 3, 0, 4]]
         self.assertEqual(town.shorten(nodes, edges), 1)
         a, b, flags, grade = edges[-1]
-        self.assertEqual((flags, grade), (0, 4))
+        self.assertEqual((flags, grade), (2, 9))  # as steep as the step that it passes
         self.assertGreater(abs(nodes[a][0] - nodes[b][0]), 10)
         self.assertEqual([nodes[a][1], nodes[b][1]], [6.0, 7.0])
         self.assertEqual(len(edges), 6)  # the two walks are cut where it joins them
