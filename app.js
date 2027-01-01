@@ -64,7 +64,6 @@ controls.target.set(-80, 130, -160);
 
 // ---- the startup profile ----
 const saved = (() => { try { return localStorage.getItem('campus-quality'); } catch { return null; } })();
-const savedTrees = (() => { try { return localStorage.getItem('campus-trees'); } catch { return null; } })();
 const phone = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
 const startup = startupProfile({
   lite: params.get('lite'), phone, memory: navigator.deviceMemory, cores: navigator.hardwareConcurrency,
@@ -86,7 +85,7 @@ const app = {
   places: [], home: null, limit: null, rooms: { volumes: [], rooms: [] }, roomPlaces: [],
   live: params.get('live') !== '0', // open as it is now
   time: { date: zonedDate(DEFAULT_TIME), preset: true, live: false },
-  season: followsDate(params.get('season'), savedTrees), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
+  season: followsDate(params.get('season')), // the trees by the day shown (viewer/scenery.js followSeason); off, they stand in their summer green
   // lite profile on a battery at 20 % or less and not charging (Battery API, below); read when asked, so a
   // profile change counts at once
   get batteryLow() { return lowCharge && app.world.profile === 'lite'; },
@@ -201,11 +200,8 @@ app.setTime = (date, { preset = false, live = false, step = false } = {}) => {
   app.emit('sun', { azimuth, elevation, date, preset, live, step }); if (!step) app.invalidate();
 };
 app.resetTime = () => app.setTime(zonedDate(DEFAULT_TIME), { preset: true });
-/** The trees by the day that is shown (on, as the page opens), or in their summer green. `keep`: a visitor chose it, for the next visit too. Event 'season' { on }. */
-app.setSeason = (on, { keep = false } = {}) => {
-  app.season = !!on; if (keep) try { localStorage.setItem('campus-trees', on ? 'date' : 'summer'); } catch { /* private mode */ }
-  const done = scenery.followSeason(); app.emit('season', { on: app.season }); return done;
-};
+/** The trees by the day that is shown (on, as the page opens), or in their summer green (a link with s=1, ?season=0). Event 'season' { on }. */
+app.setSeason = on => { app.season = !!on; const done = scenery.followSeason(); app.emit('season', { on: app.season }); return done; };
 Object.assign(app, createClock(app)); // followTime(): the time it is now, and on with the clock; putTime(time)
 /** The time and the weather the campus opens with, `app.live` or not. Nothing happens when it has them. */
 app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app.time.preset || app.resetTime(); };

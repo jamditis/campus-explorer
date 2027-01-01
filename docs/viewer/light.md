@@ -45,7 +45,7 @@ photographs trees hide nearly all of them.
 
 ## Night sky
 
-What the sky shows after sunset, for the date and time chosen under Sun and weather. Nothing here runs per frame except
+What the sky shows after sunset, for the date and time chosen in the bar for sun and weather. Nothing here runs per frame except
 following the camera; a still view is not redrawn.
 
 - **Stars** (`viewer/sky.js`, `viewer/sky-math.js`). The 892 stars of the Yale Bright Star Catalogue brighter than

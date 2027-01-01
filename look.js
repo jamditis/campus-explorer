@@ -536,8 +536,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
    * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `localHour`
-   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse): the
-   * shadows follow four times a second (`update`).
+   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse, the slider
+   * under a finger): the shadows follow four times a second (`update`), and without a lapse the sky light too.
    */
   function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
@@ -553,7 +553,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
     CITY.value = 1 - smooth(-6, 2, elevation);
     applyLight();
-    const bake = !envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const turned = envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const bake = !envTarget || turned && !(step && !lapse && performance.now() - bakedAt < LAPSE_MS); // under a hand on the slider as often as the shadows
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
     lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
   }

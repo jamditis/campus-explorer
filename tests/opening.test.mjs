@@ -60,14 +60,14 @@ test('a tap on the welcome card shows the loading bar until the campus is there'
     assert.equal(at.welcome.hidden, true); assert.equal(window.campusAsked, way); assert.equal(names.has('poster'), false, 'the plain look, with the bar');
   }
 });
-test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then, and green for who chose summer', () => {
+test('the still shows the trees of the day: as bare, as coloured or as green as most of the woods are then', () => {
   for (let day = 1; day <= 365; day++) {
     const t = Date.UTC(2027, 0, day, 17), at = poster(t, { trees: true }), woods = woodsOn(day), down = woodsBare(woods), red = woods[SORTS.length * 8] / woodsOn(290)[SORTS.length * 8];
     if (down > 0.75) assert.equal(at, 'winter', `day ${day}`); if (down < 0.2 && red < 0.2) assert.equal(at, 'summer', `day ${day}`); if (down < 0.6 && red > 0.8) assert.equal(at, 'autumn', `day ${day}`);
   }
   const winter = Date.UTC(2026, 11, 24, 17);
   for (const chose of [null, 'date', 'shut']) assert.equal(poster(winter, { trees: true, chose }), 'winter', `${chose}`);
-  assert.equal(poster(winter, { trees: true, chose: 'summer' }), 'summer'); assert.equal(poster(winter, { trees: true, chose: 'summer', search: '?season=1' }), 'winter');
+  assert.equal(poster(winter, { trees: true, search: '?season=1' }), 'winter');
   assert.equal(poster(winter, { trees: true, search: '?season=0' }), 'summer'); assert.equal(poster(winter, { trees: true, search: '?live=0' }), 'summer', 'the checks\' day is in September'); assert.equal(poster(winter, { chose: 'shut' }), true);
 });
 test('the six stills are there under the names that the page asks for, small enough for a first paint, and no other', () => {
