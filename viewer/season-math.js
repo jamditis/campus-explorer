@@ -71,10 +71,22 @@ export function woodsOn(day) {
 /** How bare the woods are on the whole, of what woodsOn gives. */
 export const woodsBare = woods => woods[SORTS.length * 8 + 3];
 
-/** What trees.js setSeason takes, for a day: `of`, one tree as seasonOf gives it; `reach`, reachOf by kind; `most`, the most that any tree has lost; `woods`, woodsOn. */
+// ---- the lawns ----
+/**
+ * What a lawn's summer colour (linear albedo) is taken times at the height of winter: olive, a little darker, as the drone photographs of December show the campus lawns (docs/viewer/light.md). It goes over on the days `fade`,
+ * and the grass greens up on the days `green`, when the soil is warm enough for it to grow. The factor and the days: UNVERIFIED, by eye.
+ */
+export const WINTER_LAWN = { times: [1.15, 0.79, 1.3], fade: [322, 356], green: [72, 108] };
+/** The factor on the colour of every lawn on `day` (null: summer). */
+export function lawnOn(day) {
+  const { times, fade, green } = WINTER_LAWN, dull = day === null ? 0 : day < 200 ? 1 - smooth(green[0], green[1], day) : smooth(fade[0], fade[1], day);
+  return Float32Array.from(times, v => 1 + (v - 1) * dull);
+}
+
+/** What trees.js setSeason takes, for a day: `of`, one tree as seasonOf gives it; `reach`, reachOf by kind; `most`, the most that any tree has lost; `woods`, woodsOn; `lawn`, lawnOn. */
 export const seasonAt = day => {
   const by = Object.fromEntries(Object.keys(YEAR).map(name => [name, reachOf(day, name)]));
-  return { day, of: (name, a, b, green) => seasonOf(day, name, a, b, green), reach: name => by[name] ?? [0, 0], most: Math.max(...Object.values(by).map(r => r[1])), woods: woodsOn(day) };
+  return { day, of: (name, a, b, green) => seasonOf(day, name, a, b, green), reach: name => by[name] ?? [0, 0], most: Math.max(...Object.values(by).map(r => r[1])), woods: woodsOn(day), lawn: lawnOn(day) };
 };
 /** Whether the trees follow the date: what the address asks (?season=), else what a share link holds (permalink.js `summer`), else yes. */
 export const followsDate = (asked, summer) => (asked === '0' || asked === '1' ? asked === '1' : !summer);

@@ -965,7 +965,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const base = m.onBeforeCompile, key = m.customProgramCacheKey.call(m);
     m.onBeforeCompile = (sh, r) => {
       base.call(m, sh, r);
-      Object.assign(sh.uniforms, CANOPY_U, { wxWoods: WXG.WOODS }, houses ? {} : { cityK: CITY });
+      Object.assign(sh.uniforms, CANOPY_U, { wxWoods: WXG.WOODS, wxLawn: WXG.LAWN }, houses ? {} : { cityK: CITY });
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vCaPos; varying vec3 vCaNrm;')
         .replace('#include <begin_vertex>', `#include <begin_vertex>
@@ -978,7 +978,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         .replace('#include <common>', `#include <common>
           uniform sampler2D canopyMap; uniform vec4 canopyBox; uniform float canopyOn; varying vec3 vCaPos; varying vec3 vCaNrm;
           uniform sampler2D farMap; uniform vec4 farBox; uniform float farOn;
-          uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun;
+          uniform sampler2D landMap; uniform vec4 landBox; uniform float landOn; uniform vec3 caSun; uniform vec3 wxLawn;
           uniform sampler2D streetMap; uniform float streetOn;${houses ? '' : ' uniform float cityK;'}
           ${cellDiceGLSL('caHash')}
           float caNoise(vec2 p) {
@@ -1028,7 +1028,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
               vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
               diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
-            }`}
+            }
+            diffuseColor.rgb *= mix(wxLawn, vec3(1.0), caWet);`}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1038,6 +1039,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             vec2 fc = fuv.x > 0.0 && fuv.y > 0.0 && fuv.x < 1.0 && fuv.y < 1.0 ? texture2D(farMap, fuv).rg : vec2(${FARCOVER.mean.built}, 0.0);
             float fFar = length(vCaPos.xz), fOwn = smoothstep(${FAR_RIM.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farview-math.js farTone: the skirt's tone where it ends
             diffuseColor.rgb = mix(mix(vec3(${FAR_RIM.open.join(', ')}), vec3(${FAR_OPEN.join(', ')}), fOwn), mix(vec3(${FAR_RIM.built.join(', ')}), vec3(${FAR_BUILT.join(', ')}), fOwn), fc.r);
+            diffuseColor.rgb *= mix(wxLawn, vec3(1.0), 0.5 * fc.r * fOwn); // where it is built up, half of it is no grass
             caWet = fc.g;
             caGlow = pow(fc.r, 1.5) * (1.0 - fc.g) * smoothstep(${FAR_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farGlow
             caLean = ${FAR_LEAN} * fOwn * (1.0 - fc.g); // farview-math.js farSun: walls, crowns and reeds, seen edge on
@@ -1482,7 +1484,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The full resolution at once, without a picture: for what draws in the world's place (app.instead). The canvas is empty then. */
   function sharpen() { if (applied !== 1) applyScale(1); }
   /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
-  function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
+  function setWoods(woods, lawn) { WXG.WOODS.value.set(woods); WXG.LAWN.value.set(lawn); onChange(); }
   function fixMaterials(root) {
     root.traverse(o => {
       if (!o.isMesh) return;

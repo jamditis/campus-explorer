@@ -8,7 +8,7 @@
 import * as THREE from 'three';
 import { SURFACE } from './viewer/weather-math.js';
 import { WOOD, WOODS, BARE_WOOD } from './viewer/weather-glsl.js';
-import { woodsBare, woodsOn } from './viewer/season-math.js';
+import { woodsBare, lawnOn, woodsOn } from './viewer/season-math.js';
 import { farCells, crowdBook, rowTrees, LOW_PLANT } from './viewer/trees-math.js';
 import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
@@ -311,7 +311,7 @@ export function createTrees(app, onChange = () => {}) {
   function wearSeason(S) {
     season = S; open = 1 - 0.8 * (S ? woodsBare(S.woods) : 0); stale = true;
     for (const t of known()) if (S) dressTree(t); else { t.down = 0; t.colour = t.green; }
-    grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null)); update(true); onChange(true);
+    grown?.setSeason(S?.reach ?? null, open); dressFar(); app.look.setWoods(S?.woods ?? woodsOn(null), S?.lawn ?? lawnOn(null)); update(true); onChange(true);
   }
 
   // ---- a pick of what draws ----
