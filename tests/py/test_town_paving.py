@@ -80,6 +80,8 @@ class Shapes(unittest.TestCase):
         self.assertEqual(len(paving.blots(box(5, 5, 7, 7), lot.difference(box(5, 5, 7, 7)))), 1)
         row = [box(2.65 * k, 0, 2.65 * k + 0.1, 5) for k in range(5)]
         self.assertEqual(len(paving.lone(unary_union([*row, box(50, 0, 50.1, 5)]))), 1)
+        joined = unary_union([*row, box(0, 2.45, 10.7, 2.55)])
+        self.assertEqual(paving.lone(joined), [])
 
     def test_a_centre_line_is_led_over_where_it_leaps(self):
         def pair(x0, x1, y):

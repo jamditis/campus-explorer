@@ -249,7 +249,8 @@ def share_out(d, rows):
 
 
 def lone(stalls):
-    """The lines of stalls that stand alone or in twos: a row of stalls has more."""
+    """The lines of stalls that stand alone or in twos: a row of stalls has more, or is one large
+    shape where a line between the cars joins them."""
     parts = polygons(stalls)
     tree, seen, out = STRtree(parts), set(), []
     for i in range(len(parts)):
@@ -263,7 +264,7 @@ def lone(stalls):
             seen.add(k)
             group.append(k)
             todo += tree.query(parts[k], predicate="dwithin", distance=3.0).tolist()
-        if len(group) < 3:
+        if len(group) < 3 and all(parts[k].area < 1.5 for k in group):
             out += [parts[k] for k in group]
     return out
 
