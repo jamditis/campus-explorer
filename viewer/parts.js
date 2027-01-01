@@ -271,7 +271,8 @@ export function createParts(renderer, scene) {
      */
     stow(roots) {
       const own = new Set(roots.flatMap(r => [...byRoot.get(r) ?? []])), out = [];
-      for (const k of kinds.values()) for (const p of k.pages) if ((!p.stowed || p.back) && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry))) out.push({ bytes: bytesOf(p), run() { if ((p.stowed && !p.back) || !k.pages.includes(p)) return; p.stowed = true; p.back = false; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
+      const can = p => (!p.stowed || p.back) && p.kind.pages.includes(p) && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry)); // asked again at its turn: a part can have come in between
+      for (const k of kinds.values()) for (const p of k.pages) if (can(p)) out.push({ bytes: bytesOf(p), run() { if (!can(p)) return; p.stowed = true; p.back = false; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
       return out;
     },
     unstow() { return [...kinds.values()].flatMap(k => k.pages.filter(p => p.stowed).flatMap(pieces)); },

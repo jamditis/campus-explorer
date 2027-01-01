@@ -112,6 +112,7 @@ test('pages of the campus leave the chip and come back with their bytes; one tha
   run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers - 2); s.gl.all.forEach(b => { b.data = null; }); s.parts.restore(); assert.equal(s.gl.all.size, buffers, 'a lost context brings new buffers for what is shown alone: two more in this list');
   const late = tile(s.scene, s.parts, mesh(3, 0, 0)); run(s.parts.unstow()); assert.deepEqual(s.parts.unstow(), []); s.parts.release(late); assert.deepEqual(draw(s), was, 'and what came meanwhile stood in a page of its own');
   const shared = tile(s.scene, s.parts, mesh(4, 0, 0, { side: THREE.DoubleSide })); assert.equal(s.parts.stow([shared]).length, 0); assert.ok(other);
+  const waits = s.parts.stow([root]); assert.equal(waits.length, 1); tile(s.scene, s.parts, mesh(5, 0, 0)); const now = s.gl.all.size; run(waits); assert.equal(s.gl.all.size, now, 'a part of another place came into the page while it stood in line: it stays');
 });
 
 test('a page on its way back: a lost context brings it at once, and one that leaves again half way comes back whole', () => {
