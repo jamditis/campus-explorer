@@ -1,6 +1,7 @@
 """The names of Bloomfield's places for the viewer's labels and its search (pure): the college's
 buildings, churches, schools, libraries, the town's houses and both stations, as on
-OpenStreetMap. Shops and offices are left out: they change."""
+OpenStreetMap, and Six Points, the crossing in the middle of the town. Shops and offices are left
+out: they change."""
 
 import math
 import re
@@ -21,9 +22,10 @@ def area_and_middle(ring):
     return abs(twice) / 2, x / (3 * twice), y / (3 * twice)
 
 
-def places(buildings, stations, move):
-    """`stations`: name, x, y, ground. `move`: from the plan's frame to the campus's (x, y).
-    `floor`: the ground there, for a view that goes to a square that has not come yet."""
+def places(buildings, stations, move, crossings=()):
+    """`stations` and `crossings`: name, x, y, ground. `move`: from the plan's frame to the
+    campus's (x, y). `floor`: the ground there, for a view that goes to a square that has not come
+    yet."""
     out = []
     for b in buildings:
         name = SPELLED.get(b.get("name"), b.get("name"))
@@ -34,7 +36,8 @@ def places(buildings, stations, move):
                     "z": round(-y - move[1], 1), "floor": b["low"],
                     "r": round(math.sqrt(size / math.pi), 1),
                     "osm": f"way/{b['id']}"})  # fmt: skip
-    for name, x, y, z in stations:
-        out.append({"name": name, "kind": "station", "x": x + move[0], "z": -y - move[1],
-                    "floor": z, "r": 30})  # fmt: skip
+    for kind, rows in (("station", stations), ("intersection", crossings)):
+        for name, x, y, z in rows:
+            out.append({"name": name, "kind": kind, "x": x + move[0], "z": -y - move[1],
+                        "floor": z, "r": 30})  # fmt: skip
     return sorted(out, key=lambda p: (p["name"], p["x"]))

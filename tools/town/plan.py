@@ -785,7 +785,8 @@ def main(folder, evidence, only=""):
         lawn = unary_union([lawn.difference(walk), verge])
         yard = yard.difference(unary_union([verge, walk]))
     lot = lots.intersection(yard).buffer(-0.05).buffer(0.05)
-    marks = unary_union(stalls(ways, lot))
+    read = (Path(folder) / "stalls.json").exists()  # a place that has read its rows needs no guess
+    marks = Polygon() if read else unary_union(stalls(ways, lot))
     yard = yard.difference(lot)
 
     bodies = []

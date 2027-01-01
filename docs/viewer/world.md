@@ -16,8 +16,8 @@ world.groundsAt(x, z, opts)      // -> [y, ...]. Every walkable surface at (x, z
 world.topAt(x, z, opts)          // -> { y, ny, name, mat, cat } | null. The first surface from the sky down at (x, z): object and material names
 world.roughGroundAt(x, z)        // -> y | null. The same where the full tiles are not in: on the last level of the square, within 1 m (labels, the readout, the end of a flight)
 world.pick(clientX, clientY)     // -> same as raycast, through the camera; `rough` where the full tiles are not in: on the last level of the square then, within 1 m of the real surface
-world.pickExact(clientX, clientY) // -> a promise of the same on the full tiles, which come first where they are not in (Measure); still `rough` when they do not come in 15 s
-world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried)
+world.pickExact(clientX, clientY) // -> a promise of the same on the full tiles, which come first where they are not in (Measure); still `rough` when they do not come in 15 s, and null in Bloomfield, where only plain ground stands then
+world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried). In Bloomfield this, isReady and prioritize answer for its squares (viewer/town-squares.js)
 world.isReady(x, z)              // -> true when the tiles that cover (x, z) are in the scene (not only settled after failing)
 world.addSolid(mesh), removeSolid(mesh) // a mesh outside the tiles (the finds' art, a standing train) that the walker and rays collide with
 world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (themselves, or their square stands without them as well as it will, also where the cap of a phone leaves no place for a finer level, or settled; a square's shrub leaves never hold it, shownInView in schedule.js) and their bytes
@@ -38,6 +38,8 @@ world.foreseen()                 // -> true when what those views need, but for 
 world.groundFor({ position, target, fov }) // -> a function: whether something stands in all that this camera sees; it asks for the last detail level where nothing does
 world.rest(on)                   // -> while on, nothing of the campus starts to load but what is asked for by name: another place has the line
 world.early(x, z)                // -> a promise: the tiles over (x, z) are fetched and unpacked while another place is shown, for the way back; fails when one does not come
+world.stow()                     // on a phone, while another place is shown: what only the campus shows leaves the graphics chip, in steps
+world.unstow(inTurn)             // -> a promise: all of it is there again; inTurn(job) does one piece of the work when its turn comes
 world.near                       // { ring, cap, held, waiting, cut }, or null when every tile stays: metres round the visitor within which the tiles are in full, the most and what
                                  //    the tiles in memory hold (bytes), the files asked for and not in, and those within the ring that find no place under the cap (viewer/near-math.js)
 ```
@@ -88,6 +90,13 @@ three.js sends a mesh and its pictures in the first frame that draws them. So th
 - A tile goes to the chip as it arrives, also one whose square still stands in a level, so a turn finds all of it there. Its pictures leave the page for it (`viewer/pictures.js`): with the whole campus in, the page holds 1 MB of decoded pictures and 2.3 GB have gone to the chip, where 1.1 GB waited in the page and 1.1 GB had gone after a turn round at the start. The sum is the same but for the smaller copies of the pictures; a graphics card with memory of its own holds twice as much.
 - A picture larger than 1024 x 1024 is more than a step and goes alone. Only the full profile has such pictures: 140, the largest 20 MB.
 - A part of a page (next section) is written into its page by the same line. It counts 4 kB at the least, another mesh 32 kB.
+
+**The campus leaves a phone's chip while Bloomfield is shown** (`stow`): 226 MB less than the 641 on Broad Street. Nothing of it may cost a download on the way back:
+
+- Pictures (`pictures.stow`): those of the tiles and levels. The paint sheets of `look.js` and the land and street maps stay (73 MB): some go up in one piece of more than 20 MB, which holds the film of the way home. The page reads the packed file of each first (`gather`), and only then does the picture leave the chip: one whose file does not come stays there.
+- Shapes: the pages of `viewer/parts.js` whose parts are all of the campus, and single meshes, where the page still has their numbers (`staysHere`). The numbers of a level have left the page (`lendShapes`), so a level stays on the chip.
+- What something outside the campus wears or uses stays (`worn`, `used`).
+- A lost context brings back what is shown; what is stowed waits for `unstow`.
 
 ### One draw for many parts
 

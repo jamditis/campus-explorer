@@ -24,7 +24,7 @@ at for reference and not in this repository).
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
-  fifth as light as the concrete beside them. The viewer has the lawns of summer, as its trees. Modelled asphalt lies
+  fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`winter` of the grass, `viewer/surfaces.js`). Modelled asphalt lies
   between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
   have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
   over from one to the other, and a change of tone there read as the end of the road.
@@ -35,7 +35,7 @@ at for reference and not in this repository).
 | Walks of concrete | 0.33 to 0.38 | 0.34 to 0.35 |
 | Brick paving | 0.28 | 0.27 |
 | Clay roofs | 0.12 to 0.19 | 0.19 |
-| Lawns (photographs of autumn, winter and spring; the viewer has summer) | 0.05 to 0.09 | 0.08 to 0.11 |
+| Lawns (photographs of autumn, winter and spring; the viewer in summer) | 0.05 to 0.09 | 0.08 to 0.11 |
 | Mulch | 0.04 | 0.04 |
 | Land from 1 km to the horizon | 0.07 to 0.12 | 0.10 to 0.12 |
 | New York, 21 km away | 0.19 and 0.27 | 0.25 |
@@ -118,6 +118,10 @@ following the camera; a still view is not redrawn.
   Floodlights are aimed so that the light lies even: where many lamps add up, `evenLight` in `viewer/lamp-math.js` holds
   the sum under 2.1 times one lamp's light, so the seats and walks under a mast keep their colour, and on snow the lamps'
   light is damped the more the brighter it is (`viewer/lamp-glsl.js`), as in a camera set for snow (UNVERIFIED numbers, set by eye).
+- **Traffic lights** (`viewer/signals.js`, `signals-math.js`). From dusk, and in weather as thick as rain, each lit lens of Bloomfield's signals shines and has a soft halo; by day the
+  glass keeps the color of the model. The lenses are read from the shapes: in the street kit by the color of lit glass (`litAs`), in the squares by the names `signal_green`, `signal_red`
+  and `sign_d9552b` (the hand). Every hand-built head has a green lens that is bright: at a crossing (60 m) the street that most heads look along keeps it, and the others show red (`turns`,
+  UNVERIFIED). The lights are steady, those that flash in the world too. All are one mesh in one draw call and light nothing round them. A lens is never drawn smaller than 0.16 % of its distance.
 - **Obstruction lamps** (`viewer/beacons.js`). Glass whose material name holds `lamp_beacon` is a red lamp on a tall tower
   (kind `beacon` in `viewer/lamp-math.js`). It comes on with the campus lamps, and by day in rain, storm, snow and fog
   (`beaconsUp`). It lights nothing round it and costs no light of the scene: all of them are one draw call of points,
@@ -127,7 +131,7 @@ following the camera; a still view is not redrawn.
   (`flashing`, `flashAt`); those between burn steadily, as a [lamp maker's summary](https://www.flashtechnology.com/wp-content/uploads/2020/01/FAA-Advisory-Circular-70-7460-1L-key-changes.pdf)
   gives FAA circular AC 70/7460-1 for a tower of this height before its edition of 2015. Which lamps the real tower has and which of them flash is UNVERIFIED: no photograph shows them. A still view draws one frame
   for each step of a flash, 4 a second, and only with a flashing lamp on the screen; under reduced motion, on a low battery and 2 minutes
-  after the last input (45 s on lite) all of them burn steadily.
+  after the last input or move of the view (45 s on lite) all of them burn steadily.
 
 ## Tower clocks
 

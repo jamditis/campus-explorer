@@ -301,7 +301,7 @@ def glen_white(w):
     wing(f, "white", [(1.6, 2), (4.9, 2), (8.2, 2)], 10.8, SILLS[1:])
     f.flat(0, f.len, 5.6, 10.8, "tan")
     f.win(0.4, f.len - 0.4, 6.9, 10.4, 9, (0.33, 0.66), frame="iron", out=0.05)
-    f.pierced(-1.0, 5.6, [(1.2, 8.6, -1.0, 3.9)], "tan", 5.0)
+    f.pierced(-1.0, 5.6, [(1.2, 8.6, -0.05, 3.9)], "tan", 5.0)
     f.slab(1.0, 8.8, 3.95, 5.15, 0.15, "green")
     letters.write(f, "GARAGE", 0.6, 4.9, 4.25, "pale", 0.17)
 
@@ -343,7 +343,7 @@ def lack(m, a, b, bays, way=7.4):
         n = f.len
         if p < way:
             gate = f.part(0, way)
-            gate.pierced(-1.0, 5.7, [(0.5, way - 0.8, -1.0, 4.6)], "tan", 6.0)
+            gate.pierced(-1.0, 5.7, [(0.5, way - 0.8, 0.1, 4.6)], "tan", 6.0)
             under(f, way, n, 5.7, 4.8)
             f.slab(way - 0.65, way + 0.75, 1.9, 3.2, 0.1, "pale")
             for k, text in enumerate(("SERVICE &", "DELIVERY", "ENTRANCE")):
@@ -425,13 +425,21 @@ def footprint():
     return footprint_of(OUTER, DECK, [W, SW, (-115, -425.8), (-117.2, -364.7)])
 
 
+def bays(w, levels, under, out):
+    """What one sees in the open bays of the deck: each floor from end to end, up to the beam
+    `under` the next one."""
+    for z, top in zip(levels, levels[1:], strict=False):
+        ring = [(0, z), (w.len, z), (w.len, top - under), (0, top - under)]
+        w.m.poly([w.at(*q, out) for q in ring], looks.OPENING)
+
+
 def parking(m):
     """The deck: four floors with open bays under the parked roof; frame and brick bands."""
     levels = [0.0, 3.6, 7.0, 10.5, 14.0]
     a, b = DECK[0], DECK[1]
     w = Face(m, a, b, LOW, MATS)
     n = w.len
-    w.flat(0, n, -1.0, 15.2, "dark", -1.4)
+    bays(w, levels, 0.75, -1.4)
     for k, z in enumerate(levels):
         if k:
             w.slab(0, n, z - 0.75, z + 1.05, 0.0, "stone", back=-1.4)
@@ -463,7 +471,7 @@ def parking(m):
     with m.inferred():
         for p, q in zip(DECK[1:], [*DECK[2:], DECK[0]], strict=True):
             v = Face(m, p, q, LOW, MATS)
-            v.flat(0, v.len, -1.0, 15.0, "dark", -0.8)
+            bays(v, levels, 0.6, -0.8)
             for k, z in enumerate(levels):
                 if k:
                     v.slab(0, v.len, z - 0.6, z + 1.0, 0.0, "deck", back=-0.8)

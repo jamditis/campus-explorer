@@ -10,6 +10,13 @@
 # the test address is not for search engines
 https://:worker.:account.workers.dev/*
   X-Robots-Tag: noindex
+# the loading screen: a page that opens again has its crest and its still at once. A still of yesterday does no harm
+/viewer/crest.svg
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
+/viewer/poster-*
+  ! Cache-Control
+  Cache-Control: public, max-age=86400
 # the names hold a hash of what is in the file
 /models/main/tex/*
   ! Cache-Control

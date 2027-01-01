@@ -39,8 +39,8 @@ test('a picture goes once the GPU has every texture made of it, and none that no
   const p = createPictures(), im = new ImageBitmap(64, 64), [t, u, v] = [texture(im), texture(im), texture(new ImageBitmap(8, 8))], at = open;
   await p.lend(new Map([[t, { url: 'tex/a.webp' }], [u, { url: 'tex/a.webp' }], [v, null]]), Infinity);
   draw(t); assert.equal(open, at, 'the other needs it still'); assert.equal(t.image, im); draw(u); assert.equal(open, at - 1); assert.equal(t.image.width, 1); assert.equal(u.image.width, 1);
-  draw(v); assert.equal(v.image.width, 8); draw(t); assert.equal(sizes.get(t), 64, 'nothing is sent again'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2 });
-  t.dispose(); u.dispose(); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 0 });
+  draw(v); assert.equal(v.image.width, 8); draw(t); assert.equal(sizes.get(t), 64, 'nothing is sent again'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
+  t.dispose(); u.dispose(); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 0, stowed: 0 });
   const w = texture(new ImageBitmap(4, 4)); await p.lend(new Map([[w, { url: 'tex/w.webp' }]]), Infinity); w.dispose(); assert.equal(open, at - 1, 'a tile that left before it was drawn');
 });
 
@@ -61,7 +61,7 @@ test('two tiles that wait for one texture bring its picture once', async () => {
   let n = 0; const p = createPictures({ decode: async () => { n++; return new ImageBitmap(32, 32); } }), held = await load(p.loader(inner, { owner: 'a', max: Infinity }), 'tex/q.webp');
   const t = texture(held); await p.lend(new Map([[t, { url: 'tex/q.webp' }]])); draw(t); t.dispose();
   const u = texture(await load(p.loader(inner, { owner: 'b', max: Infinity }), 'tex/q.webp')), at = open; await Promise.all([1, 2].map(() => p.lend(new Map([[u, { url: 'tex/q.webp' }]]))));
-  assert.equal(n, 2, 'once at first, once for both that wait'); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0 });
+  assert.equal(n, 2, 'once at first, once for both that wait'); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0, stowed: 0 });
 });
 
 test('a context lost while one of two textures waits: both are sent again before the picture goes', async () => {
@@ -114,4 +114,39 @@ test('tree card pictures that arrived are let go when one of them fails, also on
     assert.deepEqual([p.stats.here, open - at], [0, 0]);
     broken = false; await loadCards(p); assert.deepEqual([p.stats.here, open - at], [3, 3]);
   } finally { globalThis.fetch = real; }
+});
+
+/** Three pictures on the chip, two of one tile and one drawn in code, then off it. `reads`: what was decoded, and whether its file was at hand. */
+async function away({ gate = async () => {} } = {}) {
+  const reads = [], p = createPictures({ decode: async o => { await gate(); reads.push([o.url ?? 'made', !!o.blob]); return new ImageBitmap(64, 32); }, wait: async () => {} }), from = [{ url: 't.glb', image: 0 }, { url: 't.glb', image: 1 }, { make: () => {} }], list = from.map(() => texture(new ImageBitmap(64, 32)));
+  await p.lend(new Map(list.map((t, i) => [t, from[i]]))); list.forEach(draw); const at = open, gl = new Set(list); for (const t of list) t.addEventListener('dispose', () => { gl.delete(t); drawn.delete(t); });
+  const send = async t => { gl.add(t); draw(t); }; return { p, list, reads, gl, send, at };
+}
+const tileFile = () => glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1]), new Uint8Array([2])] });
+test('what only the campus shows leaves the chip and comes back from the page, with no download', async () => {
+  const was = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(u); return new Response(tileFile()); };
+  try {
+    const { p, list, reads, gl, send, at } = await away(), here = texture(new ImageBitmap(8, 8)); await p.lend(new Map([[here, { url: 'h' }]])); const off = await p.gather([...list, here]);
+    assert.deepEqual(off, list, 'a picture that the chip has not got yet stays'); assert.deepEqual(asked, ['t.glb'], 'one read for both of its pictures'); assert.equal(gl.size, 3);
+    off.forEach(p.stow); assert.equal(gl.size, 0); assert.deepEqual([p.stats.stowed, p.stats.sent], [3, 0]); await p.restore(); assert.equal(reads.length, 0, 'a lost context does not bring what is stowed');
+    await p.unstow(send); assert.equal(gl.size, 3); assert.deepEqual(reads.sort(), [['made', false], ['t.glb', true], ['t.glb', true]]); assert.deepEqual([p.stats.stowed, p.stats.sent, open], [0, 3, at + 1]); assert.equal(asked.length, 1);
+  } finally { globalThis.fetch = was; }
+});
+test('a picture whose file does not come stays on the chip', async () => {
+  const was = globalThis.fetch; globalThis.fetch = async () => new Response('', { status: 404 }); try { const { p, list } = await away(); assert.deepEqual(await p.gather(list), [list[2]]); } finally { globalThis.fetch = was; }
+});
+test('a way home that is given up brings no more; the next one brings the rest and waits for what was on its way', async () => {
+  let open2; const held = new Promise(r => { open2 = r; }); let hold = true; const { p, list, gl, send } = await away({ gate: () => hold && held }); let wanted = true; list.forEach(p.stow);
+  const first = p.unstow(send, () => wanted); wanted = false; await new Promise(setImmediate); hold = false; let done = false; const next = p.unstow(send).then(() => { done = true; }); await new Promise(setImmediate); await new Promise(setImmediate); assert.equal(done, false);
+  open2(); await Promise.all([first, next]); assert.equal(gl.size, 3); assert.equal(p.stats.stowed, 0);
+  list.forEach(p.stow); list[0].dispose(); await p.unstow(send); assert.equal(gl.has(list[0]), false, 'a tile that left meanwhile'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
+});
+test('a picture that does not come back stops the way home, and the next one brings it', async () => {
+  let broken = true; const { p, list, gl, send } = await away({ gate: async () => { if (broken) throw new Error('no memory'); } }); list.forEach(p.stow); const warn = console.warn; console.warn = () => {};
+  try { await assert.rejects(p.unstow(send), /3 pictures did not come back/); } finally { console.warn = warn; } assert.deepEqual([gl.size, p.stats.stowed, p.stats.sent], [0, 3, 0]); broken = false; await p.unstow(send); assert.deepEqual([gl.size, p.stats.stowed], [3, 0]);
+});
+test('a way home that waits for the work of the one before it fails with that work', async () => {
+  let fail; const held = new Promise((_, no) => { fail = no; }); held.catch(() => {}); let hold = true; const { p, list, send } = await away({ gate: () => hold && held }); let wanted = true; list.forEach(p.stow); const warn = console.warn; console.warn = () => {};
+  try { const first = p.unstow(send, () => wanted); wanted = false; const next = p.unstow(send); fail(new Error('no memory')); await first; await assert.rejects(next, /3 pictures did not come back/); } finally { console.warn = warn; }
+  hold = false; await p.unstow(send); assert.equal(p.stats.stowed, 0);
 });

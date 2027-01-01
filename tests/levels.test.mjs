@@ -204,6 +204,7 @@ test('the colours that look.js gives lawns, water and panes are the ones repeate
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);
   assert.ok(near(lookOf({ name: 'SW_glass_window', cat: 'glass', color }).drawn, glass.toArray(), 1e-3));
+  const way = lookOf({ name: 'opening', cat: 'glass', color }); assert.equal(way.kind, 'other', 'the way into a garage is no window, which would be lit at night'); assert.ok(near(way.drawn, color));
 });
 
 test('the tone of a surface is counted once: the kind\'s own colour times the vertex colour is the colour of the full tile', () => {

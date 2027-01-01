@@ -7,14 +7,16 @@ import { cardShape, createHeld } from './card-held.js';
 import { createCardStack } from './card-stack.js';
 import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
-import { dayOf, finds, foundOf, GLINT_AT, glintAt, hasCard, KEY, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from './cards-math.js';
+import { dayOf, finds, foundOf, GLINT_AT, glintAt, glintClock, hasCard, KEY, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
+import { createAsker } from './pace.js';
 
 const HIGH = 0.12; // metres: a card's height. A real one of 9 cm is too small to see on a shelf
 const HUM = 0.05, HUM_HERTZ = [196, 293.66, 392.6]; // how loud a card is at its place; its three soft tones
 const CHIME_GAIN = 0.35;
 const TAP = 0.15; // metres beside a card's middle that a click may be
 const GONE_AT = 1; // metres that the eye has moved, not on foot, when a card in the hand is put away: a film or a flight has begun
+const GLINT_FPS = 15; // pictures a second for a glint in a still view
 const PILE = 0.5; // share of a card's picture in the pile
 
 export async function createCards(app) {
@@ -123,13 +125,16 @@ export async function createCards(app) {
     app.look.decorate(mesh); // the room's own light, and its shadows
     here.set(id, { ...own, room: id, mesh, glint, at, sheet }); type.load(); held.ready(sheet.map, backOf()).catch(e => console.warn(e)); check();
   }
-  function frame({ dt }) {
+  const ask = createAsker(() => app.redraw(), GLINT_FPS);
+  function frame({ dt, time }) {
+    let moved = false;
     for (const { glint, at } of here.values()) {
-      const close = !calm.matches && !app.instead && at.distanceTo(app.camera.position) < GLINT_AT; if (close) t += dt;
+      const close = !calm.matches && !app.instead && at.distanceTo(app.camera.position) < GLINT_AT; if (close) t = glintClock(t, dt, app.rests({ saving: false })); // also with a low battery: it shows where a card lies
       const k = close ? glintAt(t) : null, was = glint.visible; glint.visible = k !== null;
       if (k !== null) glint.material.map.offset.x = 1 - 2 * k;
-      if (k !== null || was) app.redraw();
+      moved ||= k !== null || was;
     }
+    ask(time, moved);
   }
   app.on('sound', check); // it starts or stops while the walker stands
   app.on('room', lay); app.on('camera', check); app.on('mode', check); app.on('frame', frame);

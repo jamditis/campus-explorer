@@ -59,9 +59,11 @@ export function createLanding(app) {
     }
     return other;
   }
+  /** The highest ground from which a place with its floor at this height is looked at: a station in a cutting is not seen from the street over it. */
+  const storey = floor => (Number.isFinite(floor) ? floor + 2 : Infinity);
   /** A spot from which the building at (x, z) can be seen: on the side the camera looks at, if there is one with room. */
   function beside(x, z, floor) {
-    const below = Number.isFinite(floor) ? floor + 2 : Infinity;
+    const below = storey(floor);
     const at = around(x, z, { clear: 8, turn: Math.PI / 3, far: 36, below }) ?? around(x, z, { clear: 4, turn: Math.PI, plain: true, below }) ?? openGroundNear(x, z, (px, pz) => world.groundsAt(px, pz));
     return at && { x: at.x, z: at.z, face: { x, z } };
   }
@@ -86,8 +88,8 @@ export function createLanding(app) {
   /** In a room one can go into: of the campus, or one of Bloomfield's that stands. */
   const inRoom = (x, y, z) => volumes().some(v => inVolume(v, x, y + 1, z)) || !!app.smallRooms?.rooms.some(r => !r.open && inVolume(r, x, y + 1, z));
   /** A spot at (x, z) with the building at (bx, bz) before it: { x, z, face }, or null where a walker sees a wall alone, or stands on or under something. */
-  function seen(x, z, bx, bz, want) {
-    const lies = world.groundsAt(x, z); if (!lies.length || roofed(lies) || onRoof(x, z, null) || world.raycast(_eye.set(x, lies[0] + EYE, z), _to.set(0, 1, 0), LOW_M)) return null;
+  function seen(x, z, bx, bz, { want, below = Infinity } = {}) {
+    const lies = world.groundsAt(x, z); if (!lies.length || lies[0] > below || roofed(lies) || onRoof(x, z, null) || world.raycast(_eye.set(x, lies[0] + EYE, z), _to.set(0, 1, 0), LOW_M)) return null;
     const at = Math.atan2(bx - x, z - bz), { turn, clear } = glance(t => Math.min(...[-FAN, 0, FAN].map(f => ray(x, lies[0] + EYE, z, Math.sin(at + t + f), -Math.cos(at + t + f), 30))), want); if (clear < SEE_M) return null;
     return { x, z, face: { x: x + 10 * Math.sin(at + turn), z: z - 10 * Math.cos(at + turn) } };
   }
@@ -98,7 +100,7 @@ export function createLanding(app) {
     return true;
   }
   /** The nearest spot on a public walk before the building at (x, z), looking at it; with none, open ground near it. `toward`: on this side of it alone. */
-  function front(x, z, { toward = null, reach = WALKS_M } = {}) {
+  function front(x, z, { toward = null, reach = WALKS_M, below = Infinity } = {}) {
     let other = null, left = LOOKED;
     for (const w of walksNear(graph(), x, z, { toward, reach })) {
       if (!left--) break; let at = w;
@@ -106,34 +108,33 @@ export function createLanding(app) {
         const g = world.groundAt(w.x, w.z); if (g === null) continue;
         const ux = (x - w.x) / w.far, uz = (z - w.z) / w.far, on = Math.min(6, ray(w.x, g + EYE, w.z, ux, uz, 12) - SEE_M - 1); if (on > 0) at = { x: w.x + ux * on, z: w.z + uz * on };
       }
-      const to = seen(at.x, at.z, x, z); if (!to) continue;
+      const to = seen(at.x, at.z, x, z, { below }); if (!to) continue;
       if (first(at.x, at.z, x, z)) return to;
       other ??= to;
     }
     return other;
   }
   /** Open ground round (x, z), without the paths: where one sees more than a wall and can walk away. */
-  function open(x, z) {
+  function open(x, z, below) {
     const known = new Set();
     for (let r = STEP_M; r <= FAR_M; r += STEP_M) for (let i = 0; i < BEARINGS; i++) {
-      const a = i / BEARINGS * 2 * Math.PI, to = seen(x + Math.sin(a) * r, z - Math.cos(a) * r, x, z); if (to && !shutIn(to.x, world.groundAt(to.x, to.z), to.z, solid, { known })) return to;
+      const a = i / BEARINGS * 2 * Math.PI, to = seen(x + Math.sin(a) * r, z - Math.cos(a) * r, x, z, { below }); if (to && !shutIn(to.x, world.groundAt(to.x, to.z), to.z, solid, { known })) return to;
     }
     return null;
   }
-  const outside = (x, z) => { const at = openGroundNear(x, z, (px, pz) => world.groundsAt(px, pz)); return at && { x: at.x, z: at.z, face: { x, z } }; };
   /**
    * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): { x, z, face }, or null: right there. Ask when
    * the tiles there are in (player.js teleport, `outside`).
    */
   function spot(x, z, y = null) {
     let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
-    const wanted = here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, SEE_M); if (look) return look; }
+    const wanted = here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, { want: SEE_M }); if (look) return look; }
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
-    const roof = onRoof(x, z, y, { decks: !wanted });
+    const below = storey(wanted?.floor), roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
     if (y === null && !wanted && volumes().some(v => inRing(v.ring, x, z))) return there; // a stair or lift core of a building with rooms: its top (standY)
-    if (!roof && floor !== null && wanted?.kind !== 'building' && !shutIn(x, floor, z, solid)) return there; // a lot, a field, a green, a deck, the open ground: in it
-    return front(x, z) ?? open(x, z) ?? front(x, z, { reach: 2 * WALKS_M }) ?? outside(x, z);
+    if (!roof && floor !== null && floor <= below && wanted?.kind !== 'building' && !shutIn(x, floor, z, solid)) return there; // a lot, a field, a green, a deck, the open ground: in it
+    return front(x, z, { below }) ?? open(x, z, below) ?? front(x, z, { reach: 2 * WALKS_M, below }) ?? beside(x, z, wanted?.floor);
   }
   /** Whether a walker can stand at (x, y, z), a spot with a height of its own (a link, a stop; null: the top there): on ground near that height, not shut in. */
   function stands(x, y, z) {

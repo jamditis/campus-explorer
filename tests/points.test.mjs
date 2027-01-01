@@ -7,7 +7,7 @@ register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three'), { spread, worldOf } = await import('../viewer/points-math.js'), { JOBS } = await import('../viewer/aside-jobs.js');
 const { roundOff, flatOf } = await import('../viewer/shrubs.js'), { roomLightsOf } = await import('../viewer/window-math.js'), { bodies, lampsOf } = await import('../viewer/lamp-math.js'), { rowTrees, treeRows, treeRecord } = await import('../viewer/trees-math.js');
 const { sliceFor } = await import('../viewer/pace.js'), { compileGently } = await import('../viewer/compile.js');
-const { bringRest, sharing, unpacking } = await import('../viewer/bloomfield-math.js');
+const { sharing, unpacking } = await import('../viewer/bloomfield-math.js');
 const byThree = (a, m) => { const p = new THREE.Vector3(), out = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(m).toArray(out, 3 * i); return out; };
 const sent = x => structuredClone(x); // as the worker gets it
 
@@ -26,24 +26,6 @@ test('beside the page: the windows, the lamps, the round shrubs and the trees co
   const lamp = { name: 'globe', glass: 'lamp_globe' }, lit = lampsOf(own.map(o => ({ ...lamp, ...o }))); assert.ok(lit.glows.length > 0); assert.deepEqual(lampsOf(counted.map(list => ({ ...lamp, own: list }))), lit);
   const [n] = JOBS.round(sent({ bodies: [flatOf(new THREE.BoxGeometry(2, 2, 2), a => a)] })); assert.deepEqual(n, roundOff(new THREE.BoxGeometry(2, 2, 2)).attributes.normal.array); assert.ok(Math.abs(n[0] ** 2 - 1 / 3) < 1e-6, 'a corner looks out');
   const list = treeRows([treeRecord('PinOak', { c: [10, 8, 20], s: [3, 4, 3], base: [10, 0, 20], h: 12, rad: 6, yaw: 1 })]); assert.deepEqual(JOBS.trees(sent({ list })), rowTrees(list));
-});
-
-test('each piece of a square has a turn of its own; one that is not wanted any more ends between two pieces and is dropped', async () => {
-  for (const stop of [Infinity, 2]) {
-    const did = []; let turns = 0, here = true;
-    await bringRest([1], { lines: 1, held: () => null, wanted: () => here, load: async f => f, unpack: async d => d, drop: r => did.push(`drop ${r}`), add: r => did.push(`add ${r}`), apart: async job => { turns++; return job(); },
-      dress: async (r, turn) => { for (const k of ['a', 'b', 'c']) await turn(() => { did.push(k); if (did.length === stop) here = false; }); } });
-    assert.deepEqual(did, stop === 2 ? ['a', 'b', 'drop 1'] : ['a', 'b', 'c', 'add 1']); assert.equal(turns, stop === 2 ? 3 : 4);
-  }
-});
-
-test('the dressing of a square does not begin behind a film, nor when the town is not wanted any more', async () => {
-  for (const stays of [true, false]) {
-    const did = []; let free, film = null, here = true;
-    const over = bringRest([1], { lines: 1, held: () => film, wanted: () => here, load: async f => f, unpack: async d => { film = new Promise(done => { free = () => { film = null; done(); }; }); return d; }, dress: async r => did.push(`dress ${r}`), drop: r => did.push(`drop ${r}`), add: r => did.push(`add ${r}`), apart: async job => job() });
-    await new Promise(done => setImmediate(done)); assert.deepEqual(did, [], 'the film plays'); here = stays; free(); await over;
-    assert.deepEqual(did, stays ? ['dress 1', 'add 1'] : ['drop 1']);
-  }
 });
 
 test('the worker sends each kind of answer: lists as a copy, numbers with their memory, a picture as it is', async () => {

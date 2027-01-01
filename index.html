@@ -29,6 +29,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Campus explorer">
 <link rel="stylesheet" href="./style.css">
+<!-- no paint before the loading screen is in the page: a browser can else paint the empty page while it still reads -->
+<!-- [html-validate-disable-next attribute-misuse -- the validator does not know rel="expect", to which the HTML standard gives `blocking`] -->
+<link rel="expect" href="#load" blocking="render">
 <script>
 // a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
@@ -52,6 +55,15 @@ try {
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
 </head>
 <body>
+<div id="load">
+  <div class="load-body">
+    <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72" fetchpriority="high" onload="this.parentNode.classList.add('in')"></div>
+    <h2 class="load-title">Montclair State University</h2>
+    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
+    <p id="load-text" role="status" aria-live="polite">Preparing campus…</p>
+  </div>
+  <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
+</div>
 <main id="viewer" aria-label="Interactive 3D map">
   <canvas id="canvas" tabindex="0" aria-label="3D view. Use the controls to orbit, fly, or walk in first or third person."></canvas>
 </main>
@@ -133,15 +145,6 @@ try {
     <button type="button" id="sky-close" aria-label="Close sun and weather" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </section>
-<div id="load">
-  <div class="load-body">
-    <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72"></div>
-    <h2 class="load-title">Montclair State University</h2>
-    <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
-    <p id="load-text" role="status" aria-live="polite">Preparing campus…</p>
-  </div>
-  <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
-</div>
 <section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
   <img class="welcome-crest" src="./viewer/crest.svg" alt="" width="56" height="56">
   <h2 id="welcome-title">Montclair State University</h2>
