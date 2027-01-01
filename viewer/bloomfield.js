@@ -128,7 +128,6 @@ export function createBloomfield(app, { away }) {
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
-      app.world.stow();
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
       if (app.away) home(); else load.drop();
@@ -159,8 +158,8 @@ export function createBloomfield(app, { away }) {
       film.ahead('Montclair');
       const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
-      film.hold(); if (!went) { app.world.stow(); await restore(from); return; }
-      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); app.world.stow(); await restore(from); return; }
+      film.hold(); if (!went) { await restore(from); return; }
+      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
       film.hold(); home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
