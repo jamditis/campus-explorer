@@ -58,6 +58,8 @@ export function inRound([x0, y0, x1, y1], { w, h }, margin = 0) {
   return Math.hypot(Math.max(Math.abs(x0 - w / 2), Math.abs(x1 - w / 2)), Math.max(Math.abs(y0 - h / 2), Math.abs(y1 - h / 2))) <= r;
 }
 
+/** The middle of the corners of `ring` ([[x, z], ...]). */
+export const middle = ring => [0, 1].map(i => ring.reduce((sum, p) => sum + p[i], 0) / ring.length);
 /** Whether (x, z) lies in the outline `ring` ([[x, z], ...]). */
 export function within(ring, x, z) {
   let yes = false;

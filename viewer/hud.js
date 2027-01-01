@@ -176,8 +176,9 @@ export function createHud(app) {
     const have = maps[place];
     if (have?.draw) return have;
     if (!have || (have.failed && performance.now() - have.failed > AGAIN_MS)) {
-      maps[place] = Promise.all([import('./map-draw.js'), fetch(`./viewer/map-${place}.json`).then(r => { if (!r.ok) throw new Error(`${r.status}`); return r.json(); })])
-        .then(([m, lines]) => { maps[place] = m.createSmallMap(lines); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
+      const file = name => fetch(`./viewer/${name}.json`).then(r => { if (!r.ok) throw new Error(`${name}: ${r.status}`); return r.json(); });
+      maps[place] = Promise.all([import('./map-draw.js'), file(`map-${place}`), file('smallrooms').catch(() => null)]) // without the rooms the map lacks only their marks
+        .then(([m, lines, rooms]) => { maps[place] = m.createSmallMap(lines, place, rooms); stand = m.STAND; if (!gone) { shown.g = NaN; updateMarks(); drawMap(); } }, e => { maps[place] = { failed: performance.now() }; console.warn('the map did not load', e); });
     }
     return null;
   }
