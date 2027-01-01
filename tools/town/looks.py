@@ -132,7 +132,7 @@ def mats(wall, colour, trim, sign, frame="#3a3d40", base=None):
             "trim": ("concrete", "trim_" + trim[1:], trim),
             "frame": ("metal", "trim_" + frame[1:], frame),
             "sign": ("metal", "trim_" + sign[1:], sign), "ink": paint(ink(sign), "metal"),
-            "worn": paint(mixed(sign, ink(sign), 0.12), "metal"),
+            "worn": paint(mixed(sign, ink(sign), 0.08), "metal"),
             "sill": paint("#b9b3a6"),
             "head": material("brick", "#7a4436"), "door": paint("#4a3b32", "metal"),
             "garage": paint("#e4e2dc", "metal"), "iron": paint("#26282a", "metal"),

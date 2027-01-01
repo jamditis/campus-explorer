@@ -81,7 +81,7 @@ def fill(wall, s0, s1, z0, z1, mat, out, text=None, tall=0.5):
 
 def worn(wall, s0, s1, z0, z1, out):
     """A board that nobody read stays without words: a field a little nearer to the letters' colour,
-    where older ones kept the sun off, and a streak under it. Walls without "worn" get nothing."""
+    where older ones kept the sun off. Walls without "worn" get nothing."""
     if "worn" not in wall.mats:
         return
     x, y = wall.at(s0, z0)[:2]
@@ -90,5 +90,3 @@ def worn(wall, s0, s1, z0, z1, out):
     b = a + min(long * 0.56, high * 6)
     with wall.m.inferred():
         wall.flat(a, b, z0 + high * 0.28, z1 - high * 0.24, "worn", out)
-        c = a + (b - a) * (0.2 + 0.1 * (seed % 6))
-        wall.flat(c, c + high * 0.16, z0, z0 + high * 0.28, "worn", out)

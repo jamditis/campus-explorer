@@ -537,7 +537,7 @@ def band(f, sign, z0, head, z1, pier, detail):
     board = sign.get("color", "#3a3a3c")
     f.mats = f.mats | {"sign": paint(board, "metal"),
                        "ink": paint(sign.get("ink", ink(board)), "metal"),
-                       "worn": paint(mixed(board, ink(board), 0.12), "metal")}  # fmt: skip
+                       "worn": paint(mixed(board, ink(board), 0.08), "metal")}  # fmt: skip
     z = z0 + sign["z"] if "z" in sign else head + 0.1
     high = min(sign.get("high", 0.7), z1 - z - 0.02)
     lo, hi = pier * 0.5, f.len - pier * 0.5
