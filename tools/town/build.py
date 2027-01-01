@@ -143,10 +143,12 @@ def lay(m, face, mat, z, up=None, net=None, way=None):
     return pts[idx[0][0]] if idx else None
 
 
-def apron(m, a, b, z, mat, at, deep=0.12):
+def apron(m, a, b, z, mat, at, beyond, deep=0.12):
     """A face down from an edge of a square: each square's file is rounded by itself, which leaves
-    a hair's breadth open between two of them. It is lit as the ground it hangs from."""
-    u = 0.02 / math.dist(a, b)
+    a hair's breadth open between two of them. It is lit as the ground it hangs from. It reaches
+    under the ground `beyond`, so that an eye right above meets it; where that lies lower, it
+    stays behind the kerb."""
+    u = (0.02 if beyond(*a) < z(*a) - 0.01 else -0.02) / math.dist(a, b)
     foot = [(x - (b[1] - a[1]) * u, y + (b[0] - a[0]) * u, z(x, y) - deep) for x, y in (a, b)]
     pts = [*foot, (*b, z(*b)), (*a, z(*a))]
     m.tris(pts, [(0, 1, 2), (0, 2, 3)], mat, [(0.0, 0.0, 1.0)] * 4, at)
@@ -271,8 +273,9 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
                 if square and at and a != b:
                     whose[(a, b)] = (at[0] // square, at[1] // square), at, level, look[name]
         for (a, b), (own, at, level, mat) in whose.items():
-            if whose.get((b, a), (own,))[0] != own:
-                apron(m, a, b, level, mat, at)
+            other = whose.get((b, a))
+            if other and other[0] != own:
+                apron(m, a, b, level, mat, at, other[2])
         inside = p.window.buffer(-0.1)
         shapely.prepare(lower)
         p.sunk = lower, KERB
