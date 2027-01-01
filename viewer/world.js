@@ -17,6 +17,7 @@ import { compileReady } from './compile.js';
 import { createUpload } from './upload.js';
 import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
+import { readsBlocks } from './blocks.js';
 import { createLevels } from './levels.js';
 import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
@@ -603,7 +604,10 @@ export function createWorld(app, prepare, release = () => {}) {
       const keep = new Set(nearestTiles(list, at, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
-    tiles = list; profile = start; small = lite; hide = new Set(man.hide || []); texSizes = man.tex || {};
+    tiles = list; profile = start; small = lite; hide = new Set(man.hide || []);
+    const packed = small && readsBlocks(renderer) ? man.etc ?? {} : {}; texSizes = { ...man.tex }; const files = new Map(); // the ground paint as blocks, in files of their own
+    for (const [f, [file, bytes]] of Object.entries(packed)) { files.set(resolveUri(base, f), resolveUri(base, file)); texSizes[f] = bytes; }
+    pictures.packs(files);
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });

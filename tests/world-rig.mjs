@@ -51,7 +51,7 @@ export function plain(bytes) {
 
 /** A renderer that draws nothing. */
 const noParts = { plan() {}, put() {}, release() {}, clear() {}, restore() {}, toCompile: root => root }; // the pages of parts.js want a chip: under blind() every mesh stands for itself
-const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {}, programs: [] }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
+const blind = (blocks = false) => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {}, programs: [] }, extensions: { has: () => blocks }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
 /**
  * The manifest's `levels` for `tiles` that stand each in a square of their own, one cell in each, 4 m high; their files go into `files`: a box of 4 m, 0.1 m
@@ -69,13 +69,13 @@ export function levelsOf(tiles, files, make = (k, _, name) => glb({ parts: [{ na
 /**
  * A world of `files` (name -> bytes) with the manifest `tiles` and `levels`, loaded. `prepare`, `release`, `profile`, `whole`, `begin`: as world.js takes them; `idle`: what app.isIdle() says;
  * the camera stands `up` metres over `at`; `focus`: the place (Vector3) that an orbit view looks at; without it the camera walks; `renderer`: one of three.js (fake-gl.mjs).
- * `wait`: false gives the world back while it loads; `stream`: as world.load takes it.
+ * `wait`: false gives the world back while it loads; `stream`: as world.load takes it; `etc`: the sheets that the manifest offers as blocks, which the chip reads when `blocks` is true.
  */
-export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', whole = false, at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, renderer = blind() }) {
+export async function campus({ files, tiles, levels, prepare = () => {}, release = () => {}, profile = 'full', whole = false, at = { x: 0, z: 0 }, up = 2, begin = null, focus = null, idle = true, stream = true, wait = stream, blocks = false, renderer = blind(blocks), etc }) {
   const was = globalThis.fetch, asked = [];
   globalThis.fetch = async url => {
     const name = String(url.url ?? url).replace('./models/main/', ''); asked.push(name);
-    const body = name === 'manifest.json' ? JSON.stringify({ tiles: tiles.map(t => ({ bytes: files[t.file].length, ...t })), levels }) : files[name];
+    const body = name === 'manifest.json' ? JSON.stringify({ tiles: tiles.map(t => ({ bytes: files[t.file].length, ...t })), levels, etc }) : files[name];
     return new Response(body ?? 'none', { status: body ? 200 : 404 });
   };
   const on = {}, app = {

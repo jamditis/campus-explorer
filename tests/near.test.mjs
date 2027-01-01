@@ -187,7 +187,7 @@ test('the visitor is followed while a file is still on its way, and one that com
 /** A renderer that draws nothing, and whose shaders for the scene `name` are ready only after open(). */
 function slowShaders(name) {
   const M = {}; let open = false, asked = 0; const program = { isReady: () => open };
-  return { open: () => { open = true; }, get asked() { return asked; }, renderer: { compile: r => (r.name === name ? (asked++, new Set([M])) : new Set()), properties: { get: m => (m === M ? { currentProgram: program } : {}) }, getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) } };
+  return { open: () => { open = true; }, get asked() { return asked; }, renderer: { compile: r => (r.name === name ? (asked++, new Set([M])) : new Set()), properties: { get: m => (m === M ? { currentProgram: program } : {}) }, getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, extensions: { has: () => false }, info: { render: {} }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) } };
 }
 
 test('a square that is ready only after the visitor has gone on, and stands still, goes again', async () => {

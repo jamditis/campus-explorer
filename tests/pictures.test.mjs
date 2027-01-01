@@ -13,6 +13,8 @@ globalThis.createImageBitmap = async (im, o = {}) => new ImageBitmap(o.resizeWid
 const { createPictures, pictureAt } = await import('../viewer/pictures.js');
 
 const inner = { isImageBitmapLoader: true, asked: [], load(url, ok, _, fail) { this.asked.push(url); setTimeout(() => (url.includes('gone') ? fail(new Error('404')) : ok(new ImageBitmap(2048, 1024)))); } };
+/** How a file of its own is read: as `inner`, which the viewer asks for the pictures inside a tile alone. */
+const decode = o => load(inner, o.url);
 const load = (l, url) => new Promise((r, j) => l.load(url, r, undefined, j));
 /** What three.js does when it draws with a texture for the first time, and after a change. */
 const draw = t => { const p = drawn.get(t); if (t.version > 0 && p !== t.version) { assert.ok(t.image.width > 0, 'a closed picture cannot go to the GPU'); drawn.set(t, t.version); sizes.set(t, t.image.width); t.onUpdate?.(t); } };
@@ -20,7 +22,7 @@ let drawn = new WeakMap(); const sizes = new WeakMap();
 const texture = (image, colorSpace = SRGBColorSpace) => Object.assign(new Texture(image), { colorSpace, needsUpdate: true });
 
 test('one decode for all tiles that use a file, for as long as one of them does', async () => {
-  const p = createPictures(), a = p.loader(inner, { owner: 'a', max: Infinity }), b = p.loader(inner, { owner: 'b', max: Infinity }), url = './models/main/tex/x.webp'; inner.asked = [];
+  const p = createPictures({ decode }), a = p.loader(inner, { owner: 'a', max: Infinity }), b = p.loader(inner, { owner: 'b', max: Infinity }), url = './models/main/tex/x.webp'; inner.asked = [];
   const [x, y] = await Promise.all([load(a, url), load(b, './models/main/levels/../tex/x.webp')]); assert.equal(x, y); assert.equal(inner.asked.length, 1);
   p.release('a'); assert.equal(await load(p.loader(inner, { owner: 'c', max: Infinity }), url), x, 'b holds it'); p.release('b'); p.hand('c', 'tile'); p.release('c'); assert.equal(p.stats.files, 1);
   p.release('tile'); assert.equal(p.stats.files, 0); assert.notEqual(await load(a, url), x); assert.equal(inner.asked.length, 2);
@@ -30,7 +32,7 @@ test('one decode for all tiles that use a file, for as long as one of them does'
 });
 
 test('on a phone the held picture is the small one', async () => {
-  const p = createPictures(), im = await load(p.loader(inner, { owner: 'a', max: 512 }), 'tex/y.webp'); assert.deepEqual([im.width, im.height], [512, 256]);
+  const p = createPictures({ decode }), im = await load(p.loader(inner, { owner: 'a', max: 512 }), 'tex/y.webp'); assert.deepEqual([im.width, im.height], [512, 256]);
 });
 
 test('a picture goes once the GPU has every texture made of it, and none that nobody can bring back goes', async () => {
@@ -44,9 +46,9 @@ test('a picture goes once the GPU has every texture made of it, and none that no
 
 test('a tile that comes when the picture has gone to the GPU gets the texture, or the picture anew for one of its own', async () => {
   const decoded = [], p = createPictures({ decode: async o => { decoded.push(o.url); return new ImageBitmap(2048, 2048); } }), l = owner => p.loader(inner, { owner, max: Infinity });
-  const t = texture(await load(l('a'), 'tex/z.webp')); await p.lend(new Map([[t, { url: 'tex/z.webp' }]]), Infinity); draw(t); const asked = inner.asked.length;
-  const u = texture(await load(l('b'), 'tex/z.webp')); assert.equal(inner.asked.length, asked); assert.equal(u.image.width, 1); // world.js drops u for t when the two show it the same way
-  await p.lend(new Map([[t, null], [u, { url: 'tex/z.webp' }]]), 1024); assert.deepEqual(decoded, ['tex/z.webp']); draw(u); assert.equal(sizes.get(u), 1024); assert.equal(p.stats.sent, 2);
+  const t = texture(await load(l('a'), 'tex/z.webp')); await p.lend(new Map([[t, { url: 'tex/z.webp' }]]), Infinity); draw(t);
+  const u = texture(await load(l('b'), 'tex/z.webp')); assert.equal(decoded.length, 1); assert.equal(u.image.width, 1); // world.js drops u for t when the two show it the same way
+  await p.lend(new Map([[t, null], [u, { url: 'tex/z.webp' }]]), 1024); assert.deepEqual(decoded, ['tex/z.webp', 'tex/z.webp'], 'once for both tiles, and once for the texture that is its own'); draw(u); assert.equal(sizes.get(u), 1024); assert.equal(p.stats.sent, 2);
 });
 
 test('two placings of one image in a tile keep their picture: three.js sends a source once', async () => {
@@ -59,7 +61,7 @@ test('two tiles that wait for one texture bring its picture once', async () => {
   let n = 0; const p = createPictures({ decode: async () => { n++; return new ImageBitmap(32, 32); } }), held = await load(p.loader(inner, { owner: 'a', max: Infinity }), 'tex/q.webp');
   const t = texture(held); await p.lend(new Map([[t, { url: 'tex/q.webp' }]])); draw(t); t.dispose();
   const u = texture(await load(p.loader(inner, { owner: 'b', max: Infinity }), 'tex/q.webp')), at = open; await Promise.all([1, 2].map(() => p.lend(new Map([[u, { url: 'tex/q.webp' }]]))));
-  assert.equal(n, 1); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0 });
+  assert.equal(n, 2, 'once at first, once for both that wait'); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0 });
 });
 
 test('a context lost while one of two textures waits: both are sent again before the picture goes', async () => {
@@ -98,4 +100,18 @@ test('a picture inside a tile is read from the tile again', async () => {
 test('no part of the viewer copies the texture of a tile: a copy would keep the picture, which only the first one lets go', () => {
   const files = ['look.js', ...readdirSync(new URL('../viewer/', import.meta.url)).filter(f => f.endsWith('.js')).map(f => `viewer/${f}`)];
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(`../${f}`, import.meta.url), 'utf8'), /[mM]ap\.clone\(/, f);
+});
+
+test('tree card pictures that arrived are let go when one of them fails, also one that arrives after that, and the next call gets them all', async () => {
+  const { loadCards } = await import('../viewer/treecards.js'), p = createPictures(), at = open, real = globalThis.fetch; let broken = true, late; const held = new Promise(r => { late = r; });
+  globalThis.fetch = async url => {
+    if (broken && /-n\.webp$/.test(url)) return new Response('', { status: 503 });
+    if (broken && /-tone\.webp$/.test(url)) await held;
+    return new Response(/json$/.test(url) ? '{}' : new Uint8Array(4));
+  };
+  try {
+    await assert.rejects(loadCards(p)); late(); await new Promise(setImmediate); await new Promise(setImmediate);
+    assert.deepEqual([p.stats.here, open - at], [0, 0]);
+    broken = false; await loadCards(p); assert.deepEqual([p.stats.here, open - at], [3, 3]);
+  } finally { globalThis.fetch = real; }
 });
