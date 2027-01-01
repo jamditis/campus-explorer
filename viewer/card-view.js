@@ -56,6 +56,7 @@ export function createCardView(app, held) {
   }
   const free = () => { if (!root.hidden && document.pointerLockElement) document.exitPointerLock(); }; // the mouse is for the card now
 
+  app.canvas.addEventListener('webglcontextrestored', () => close({ atOnce: true })); // the picture behind the card is lost with the context
   document.addEventListener('pointerlockchange', free);
   root.addEventListener('pointermove', e => { const r = rect(); held.lean((e.clientX - r.left - r.width / 2) / r.width, (e.clientY - r.top - r.height / 2) / r.height); });
   addEventListener('deviceorientation', e => { // it comes where the phone gives it unasked, or has been allowed to for the compass

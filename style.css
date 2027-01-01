@@ -186,6 +186,7 @@ body:has(#welcome:not([hidden])) #credit{position:fixed;left:50%;right:auto;bott
 .card-place{position:relative;height:min(72dvh,calc(100dvh - 140px),calc((100vw - 32px)*1.4));aspect-ratio:5/7;container-type:inline-size;cursor:pointer}
 .card-line{margin:0;width:min(34rem,calc(100vw - 32px));min-height:2.6em;font-size:1rem;line-height:1.3;text-align:center;text-wrap:balance;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #card-view.over .card-line{visibility:hidden}
+body.holding #overlay{opacity:0} /* a label sets its own visibility */
 body.holding>:not(#viewer):not(#card-view):not(#toast):not(#say):not(dialog){visibility:hidden!important}
 /* the ticket: its type grows with the card and with the reader's own text size, and scrolls in the frame when it is larger than that. Its parts lie in the frame and on the stub that card-art.js paints, whose sizes are pixels of 750 to the card's width here */
 .ticket{position:absolute;inset:0;display:flex;flex-direction:column;visibility:hidden;color:var(--ticket-ink);font:1rem/1.27 var(--ticket-text);font-size:max(1rem,4.47cqw)}
