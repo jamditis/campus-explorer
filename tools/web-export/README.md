@@ -37,12 +37,12 @@ A new step gets one row here.
 | `tools/web-export/trees_ground.mjs`, `treefall.mjs` | In the site build, a tree whose foot hangs over the ground, on a bank at the lower edge of its trunk, gets it onto the ground and keeps its top, in the lists of its tile; the page moves no tree |
 | `tools/web-export/lamps.mjs` | In the site build, one list of every lamp head and bulb of the campus (`viewer/lamp-math.js` `lampsOf`) for the manifest, so that the lamps of tiles not in memory shine after dark too |
 | `tools/web-export/oneplane.mjs`, `oneplane_geom.mjs`, `settle.mjs`, `town_clash.mjs` | Sweeps with a count: two colours in one plane (they flicker), in Montclair's tiles and in a town's squares; and in a town, trees in houses, props in each other, signs without names, copies. `settle.mjs` moves such faces apart when `town_pack.mjs` packs a town |
-| `build_web.sh`, `plan_chunks.py`, `plan_pins.py`, `make_chunks.py`, `export_web.py`, `export_skip.py` | The export of a `.blend`: list its objects, assign them to tiles (`plan_pins.json` holds the pinned ones), and export each tile with web-safe materials and without the skipped names |
-| `workspace.sh` | Runs the export on a host without `/workspace`, with a folder of yours mapped there |
-| `manifest.py`, `glb_refs.py` | `models/main/manifest.json` and the tiles' labels; the files that a tile names by URI |
-| `inventory.py`, `matprobe.py`, `published_colours.mjs` | Look into the `.blend` (its objects, a tree's materials) and read the published colour of each material for the export |
-| `check_floating.mjs`, `check_rooftile.mjs` | Export checks: no small mesh floats; no roof tile material exports grey |
-| `tint_leaves.mjs`, `leaf_tint.mjs`, `meshopt-float.mjs`, `mat4.mjs` | Repair leaf card materials before optimisation; keep shared edge positions when compressing; node matrices |
-| `kit_pack.mjs`, `walker_pack.mjs`, `town_pack.mjs` | Pack the raw street kit, walkers and town squares into the files the viewer loads (`models/kit/`, `models/walkers/`, `models/bloomfield/`) |
-| `town_lite.mjs`, `town_mesh.mjs`, `far_thin.py`, `paint_lite.mjs`, `paint.py` | The phone's light town ground and half-size paint sheets; far trees thinned with distance; the lot-marking paint layers |
-| `start_cut.mjs`, `seen.mjs`, `cells.mjs`, `zero.mjs` | What nobody sees from the start of the walk moves into files of its own (`rest_*.glb`); pure helpers for plan cells and triangles that draw nothing |
+| `tools/web-export/build_web.sh`, `plan_chunks.py`, `plan_pins.py`, `make_chunks.py`, `export_web.py`, `export_skip.py` | The export of a `.blend`: list its objects, assign them to tiles (`plan_pins.json` holds the pinned ones), and export each tile with web-safe materials and without the skipped names |
+| `tools/web-export/workspace.sh` | Runs the export on a host without `/workspace`, with a folder of yours mapped there |
+| `tools/web-export/manifest.py`, `glb_refs.py` | `models/main/manifest.json` and the tiles' labels; the files that a tile names by URI |
+| `tools/web-export/inventory.py`, `matprobe.py`, `published_colours.mjs` | Look into the `.blend` (its objects, a tree's materials) and read the published colour of each material for the export |
+| `tools/web-export/check_floating.mjs`, `check_rooftile.mjs` | Export checks: no small mesh floats; no roof tile material exports grey |
+| `tools/web-export/tint_leaves.mjs`, `leaf_tint.mjs`, `meshopt-float.mjs`, `mat4.mjs` | Repair leaf card materials before optimisation; keep shared edge positions when compressing; node matrices |
+| `tools/web-export/kit_pack.mjs`, `walker_pack.mjs`, `town_pack.mjs` | Pack the raw street kit, walkers and town squares into the files the viewer loads (`models/kit/`, `models/walkers/`, `models/bloomfield/`) |
+| `tools/web-export/town_lite.mjs`, `town_mesh.mjs`, `far_thin.py`, `paint_lite.mjs`, `paint.py` | The phone's light town ground and half-size paint sheets; far trees thinned with distance; the lot-marking paint layers |
+| `tools/web-export/start_cut.mjs`, `seen.mjs`, `cells.mjs`, `zero.mjs` | What nobody sees from the start of the walk moves into files of its own (`rest_*.glb`); pure helpers for plan cells and triangles that draw nothing |
