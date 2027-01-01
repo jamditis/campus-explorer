@@ -332,7 +332,6 @@ app.goToView = async ({ mode, position, target }) => {
   if (app.state.mode !== 'orbit') app.setMode('orbit');
   if (mode === 'fly' || mode === 'walk') {
     app.cancelFly(); camera.position.copy(eye); controls.target.copy(aim); camera.lookAt(aim); app.invalidate();
-    if (mode === 'walk') await app.smallRooms?.wait(eye);
     await app.setMode(mode, mode === 'walk' ? { at: eye.setY(eye.y - 1.65) } : undefined);
   } else await app.flyTo({ position: eye, target: aim }, { duration: 0 });
   return true;
@@ -388,7 +387,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   // changes, so closedDoor below knows the closed buildings (app.rooms starts empty); a later mode change wins
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
   if (mode === 'walk' && at && app.roomsReady) {
-    at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady;
+    at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady; await app.smallRooms?.wait(at);
     if (ask !== app.modeAsk) return;
   }
   const from = app.state.mode;

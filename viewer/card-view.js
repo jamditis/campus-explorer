@@ -6,6 +6,8 @@ const el = (tag, cls, text = '') => Object.assign(document.createElement(tag), {
 const icon = d => `<svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="${d}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const button = (label, d) => { const b = el('button', 'icon card'); b.type = 'button'; b.title = b.ariaLabel = label; b.innerHTML = icon(d); return b; };
 
+const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown', 'Home', 'End']);
+
 export function createCardView() {
   const root = el('div', ''); root.id = 'card-view'; root.hidden = true; root.setAttribute('role', 'dialog');
   const flip = el('div', 'card-flip'), front = el('div', 'card-face'), back = el('div', 'card-face card-back'), tools = el('div', 'card-tools');
@@ -39,6 +41,7 @@ export function createCardView() {
   turnBtn.addEventListener('click', () => turn()); closeBtn.addEventListener('click', close);
   addEventListener('keydown', e => {
     if (root.hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.closest?.('input, textarea, select, [contenteditable], dialog')) return;
+    if (SCROLL_KEYS.has(e.code) && back.contains(e.target)) { e.stopPropagation(); return; } // they scroll the back, and do not walk
     const own = e.target.closest?.('button, a'); // which has its own Enter and Space
     if (e.key === 'Escape') close(); else if (e.code === 'KeyE' || (!own && (e.code === 'Enter' || e.code === 'Space'))) { if (!e.repeat) turn(); e.preventDefault(); } else return;
     e.stopPropagation();

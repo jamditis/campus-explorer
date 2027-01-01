@@ -86,7 +86,9 @@ app = {
 | `weather:now` | `{ on, asking, report }` | The campus began or ceased to follow the actual weather, or a report came. |
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
-| `room` | `{ id, root }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). |
+| `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
+| `card` | `{ id }` | A walker found a card (`viewer/cards.js`). |
+| `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |
 | `player:status` | `{ text }` | Walk mode status line (empty string clears it). |
