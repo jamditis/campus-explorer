@@ -214,6 +214,12 @@ class Streets(unittest.TestCase):
             span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
             self.assertEqual((a, b), (span[0], span[2]), y)
 
+    def test_no_wedge_stays_open_where_two_rows_meet_at_a_bend(self):
+        lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [130, 420]]]]
+        got = outskirts.streets(lanes, self.core)["road"]
+        self.assertTrue(got.contains(build.Point(95.2, 300.4)))
+        self.assertEqual(0, len(got.interiors))
+
     def test_no_window_reaches_over_its_wall(self):
         ring = [(0, 0), (8, 0), (8, 8), (0, 8)]
         for high, rows in ((2.5, 1), (4.5, 1), (5.0, 2), (7.5, 3), (11.0, 4)):

@@ -212,6 +212,10 @@ def curbs(road, streets):
     return out
 
 
+def inside(p, q):
+    return p.x0 < q[0] < p.x1 and p.y0 < q[1] < p.y1
+
+
 def thin(bar):
     """The direction across a bar of paint: along its short side."""
     q = list(bar.minimum_rotated_rectangle.exterior.coords)
@@ -760,7 +764,9 @@ class Streets:
                     q = nearest_points(edge, Point(q))[0]  # the run is a simplified line
                     q = q.x - math.sin(t) * 0.34, q.y + math.cos(t) * 0.34
                     marks = len(self.bars.query(Point(q), predicate="dwithin", distance=1.2))
-                    if not marks and not self.drive(c, k, 1):
+                    # past the plan's edge a run also goes across a street's end
+                    edged = inside(self.p, q) or self.beside(c.at(k, 1.0)[0])
+                    if edged and not marks and not self.drive(c, k, 1):
                         lies = {"lie": 1.2, "always": True}
                         n += self.x.put("hatch_storm", *q, t + math.pi / 2, 0.0, **lies)
                         break

@@ -99,6 +99,18 @@ def crossings(lines):
     return found
 
 
+def joints_of(arms):
+    """A round piece where the ends of two streets [(line, half its width)] meet: each ends square,
+    and at a bend a wedge of grass would stay open between them."""
+    ends = [(Point(q), half) for g, half in arms for q in (g.coords[0], g.coords[-1])]
+    tree, out = STRtree([q for q, _ in ends]), []
+    for i, (q, half) in enumerate(ends):
+        for j in tree.query(q.buffer(0.1), predicate="intersects"):
+            if j > i:
+                out.append(q.buffer(min(half, ends[j][1]), quad_segs=4))
+    return out
+
+
 def eased(row, to, over=40.0):
     """A street's line (from the edge outward) that starts at `to`, the middle of the town's own
     roadway there, and comes to the map's line within `over` metres: the two lie up to some metres
@@ -157,7 +169,7 @@ def streets(lanes, core, road=None, yellow=None):
     the walks and how far the line goes are UNVERIFIED."""
     # on the edge itself a curb that runs along it can lie to either side
     just_in = core.buffer(-IN, join_style="mitre").exterior
-    edge, out = core.exterior, {"road": [], "line": [], "walk": []}
+    edge, out, arms = core.exterior, {"road": [], "line": [], "walk": []}, []
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
         ruled = None  # where the yellow line goes, when it is not the street's middle
@@ -199,6 +211,8 @@ def streets(lanes, core, road=None, yellow=None):
             far = line.intersection(core.buffer(SEEN))
             a, b = (far.buffer(wide / 2 + VERGE + w, cap_style="flat") for w in (WALK, 0))
             out["walk"].append(a.difference(b))
+        arms.append((line, wide / 2))
+    out["road"] += joints_of(arms)
     out = {k: unary_union(v) for k, v in out.items()}
     cross = out["road"].buffer(1.0)  # no line over a crossing, no walk over a street
     joints = unary_union([q.buffer(9) for q in crossings([LineString(row) for _, row in lanes])])

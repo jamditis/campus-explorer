@@ -39,6 +39,13 @@ class BroadBridge(unittest.TestCase):
             self.assertEqual(43.0, land(x, y), (x, y))
         self.assertAlmostEqual(bridge.FLOOR, land(*bridge.CENTRE))
 
+    def test_the_street_meets_the_towns_own_without_a_step(self):
+        (x, y), (u, v) = bridge.ENDS, bridge.STREET
+        at = [land(x + u * s, y + v * s) for s in range(0, 25)]
+        self.assertAlmostEqual(bridge.TOWN, at[0])
+        self.assertLess(max(abs(a - b) for a, b in zip(at, at[1:], strict=False)), 0.03)
+        self.assertLess(land(x - u, y - v), bridge.TOWN - 0.03)  # under the town's roadway
+
     def test_nothing_but_curbs_stands_in_the_opening(self):
         for name, points in self.points.items():
             for x, y, z in points:

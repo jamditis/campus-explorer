@@ -20,6 +20,7 @@ CENTRE, TRACK, STREET = (141.0, 641.0), (0.7165, -0.6976), (0.41, 0.9121)
 SIDES = (-5.8, 3.8)  # the outer faces
 HALF, DEEP = 12.2, 1.9  # from the street's middle to an abutment, and how thick that is
 FLOOR, SEAT, BAND = 40.0, 44.1, 47.35  # the street, the girders' lower edge, the concrete's
+ENDS, TOWN = (131.2, 619.1), 40.23  # where the town's own roadway ends, and just under its top
 LIP = 48.95  # the top of the concrete band in the middle
 FALL = 0.0155  # the track falls to the east, the bridge with it
 EDGE = 560.02  # where the plan's own ground begins
@@ -109,12 +110,24 @@ def ground(x, y, z):
     flat = FLOOR + min(1.2, 0.01 * max(0.0, abs(a) - 20))
     out = math.hypot(max(60 - x, x - 250, 0), max(y - 720, 0))
     w = smooth((y - 560) / 14) * smooth(1 - out / 50)
+    along, beside = on_street(x, y)
+    meets = min(1.0, max(0.0, 1 + along / 6 if along < 0 else 1 - along / 18))
+    flat += (TOWN - FLOOR) * meets * smooth((24 - abs(beside)) / 10)
     return z + (flat - z) * w
+
+
+def on_street(x, y):
+    """(metres along the street from where the town's own roadway ends, metres beside it)."""
+    dx, dy = x - ENDS[0], y - ENDS[1]
+    return dx * STREET[0] + dy * STREET[1], dx * STREET[1] - dy * STREET[0]
 
 
 def net():
     """Lines for the net of the land, where `ground` bends it."""
     rows = [LineString([(10, y), (300, y)]) for y in (567, 574, *range(590, 771, 20))]
+    for s in (-6, 0, 9, 18):
+        x, y = ENDS[0] + STREET[0] * s, ENDS[1] + STREET[1] * s
+        rows.append(LineString([(x + STREET[1] * k, y - STREET[0] * k) for k in (-24, 24)]))
     return rows + [LineString([(x, 560), (x, 770)]) for x in range(10, 301, 20)]
 
 
