@@ -4,8 +4,7 @@
 
 What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile loads its light version `lite/skirt.glb`), `context.glb` (campus terrain, roads and paths, the far
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km),
-`skyline.glb` (New York; see "Skyline" in [skyline.md](skyline.md)), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `lakes.glb`, `far_trees.bin` and `landcover.webp`. Three
-facts set what of it can be seen. The haze (see "Haze" below) fades far surfaces. The flight limit keeps the
+`skyline.glb` (New York; see "Skyline" in [skyline.md](skyline.md)), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `lakes.glb`, `far_trees.bin` and `landcover.webp`. Two facts set what of it can be seen. The haze (see "Haze" below) fades far surfaces. The flight limit keeps the
 camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
 without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 

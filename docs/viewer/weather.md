@@ -2,7 +2,7 @@
 
 ## The campus as it is now
 
-The campus opens at the time and in the weather it is in Montclair : after dark
+The campus opens at the time and in the weather it is in Montclair: after dark
 with the lamps and the windows lit, in rain when it rains. Neither is stored; both hold until the visitor chooses another.
 
 - **Time** (`viewer/clock.js`). `app.followTime()` puts the sun where it stands now and goes on with it once a minute, from
@@ -14,7 +14,7 @@ with the lamps and the windows lit, in rain when it rains. Neither is stored; bo
   the campus wet. It is there at once under the loading screen, else as a change of 6 s. It asks again every 10 minutes
   while the page is in front. The report's wind (`windOf`: speed, gusts, bearing) flies the flags and carries the clouds and what falls. The panel names the report, its wind and time, and the service.
 - **One other host.** Besides the trains' relay, `api.weather.gov` is the only host other than the page's own that the viewer asks, approved for this one
-  use . The request is one fixed public address with no cookie, no page address
+  use. The request is one fixed public address with no cookie, no page address
   (`no-referrer`) and nothing about the visitor or the view; the service sees the visitor's internet address and the site's
   origin, as every host a page asks does. The info box's notes say so. Nobody is asked while a chosen weather shows, and
   `sw.js` leaves the answer alone. No answer within 8 s, or no report younger than 3 hours: a clear sky, and the panel says that.
