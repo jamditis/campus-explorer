@@ -199,7 +199,7 @@ async function goAway(place) {
   await app.toBloomfield();
   if (app.away !== place) throw new Error(`${place} did not load`);
   const { squares } = await (await fetch('./viewer/bloomfield.json')).json(), names = new Set(squares.map(s => s.file.replace('.glb', '')));
-  await window.__view.until(() => app.scene.children.filter(o => names.has(o.name)).length === names.size);
+  await window.__view.until(() => [...app.scene.children, ...app.scene.getObjectByName('away')?.children ?? []].filter(o => names.has(o.name)).length === names.size);
 }
 
 /** Open a group's page and wait until what it asks for is in (the tiles near the view, or every tile with `all`). Returns { context, page, problems, crashed }. */
