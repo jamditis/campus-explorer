@@ -68,9 +68,11 @@ export function createUI(app) {
   function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
     // a returning visitor: the card was the way in while the campus loaded. It stays for one who has pressed on it or whose focus is in it
-    if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) { endWelcome(); if (document.activeElement === document.body) canvas.focus({ preventScroll: true, focusVisible: false }); }
+    if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) endWelcome();
     if (greet) { const from = greet; greet = null; showWelcome(from); }
-    if (find) toSearch(); else if (load.contains(document.activeElement)) canvas.focus({ focusVisible: viaKeys }); // the loading words or a credit link had focus
+    // the focus was nowhere yet, or on the loading words or a credit link: it goes to the card, so that Tab leads into it, or to the view
+    const at = document.activeElement;
+    if (find) toSearch(); else if (start && at === document.body || load.contains(at)) (welcome.hidden ? canvas : welcome).focus({ preventScroll: true, focusVisible: viaKeys && welcome.hidden });
     load.classList.add('lift');
     // hidden on a timer of the fade's length: a tab that is not in front runs CSS transitions late
     clearTimeout(liftTimer); liftTimer = setTimeout(() => { load.hidden = true; }, FADE_MS);
