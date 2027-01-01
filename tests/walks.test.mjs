@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { kind, TopIndex } from '../tools/web-export/pave.mjs';
 import { cutVolume, region } from '../tools/web-export/volume.mjs';
 import { apron, CELL, closings, corners, DROP, faces, lawn, leftovers, ring, routes, seam, section, setStrip, sourceOf, stations, strips } from '../tools/web-export/walks.mjs';
@@ -242,8 +244,14 @@ test('every strip in walk_strips.json has a name, a reason and sides that face t
 });
 
 test('the site build makes the ground steps again when a hand-set strip changes', () => {
-  const key = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8').split('\n').find(l => l.startsWith('ground=$CACHE/'));
-  assert.match(key, / walk_strips\.json /);
+  // the key has the text of every file that the ground steps are made of (tool-files.test.mjs: a change in one shows)
+  const site = readFileSync(new URL('../tools/web-export/site.sh', import.meta.url), 'utf8');
+  const steps = /^ground_steps\(\) \{\n([\s\S]*?)\n\}$/m.exec(site)[1], scripts = [...new Set(steps.match(/[\w-]+\.mjs/g))];
+  assert.match(site, /^ground_tools=\$\(node .*tool_files\.mjs \$\(declare -f ground_steps /m);
+  assert.match(site, /^ground=\$CACHE\/.*echo "\$ground_tools"/m);
+  const { status, stdout, stderr } = spawnSync(process.execPath, ['--experimental-vm-modules', '--no-warnings', fileURLToPath(new URL('../tools/web-export/tool_files.mjs', import.meta.url)), '--names', ...scripts], { encoding: 'utf8' });
+  assert.equal(status, 0, stderr);
+  assert.ok(stdout.split('\n').includes('walk_strips.json'), stdout);
 });
 
 test('the seam round a lawn piece closes small steps, not where paving covers it or the ground is another level', () => {
