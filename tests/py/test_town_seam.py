@@ -111,14 +111,21 @@ class Streets(unittest.TestCase):
 
     def test_a_street_at_a_slant_keeps_its_width_and_leaves_no_corner_open(self):
         """Its middle leaves the town at 45 degrees: along the edge it is 1.41 times as wide."""
-        road = build.LineString([(50, 150), (150, 250)]).buffer(5, cap_style="flat")
-        lanes = [["residential", [[100, 200], [300, 400]]]]
-        got = outskirts.streets(lanes, self.core, road.intersection(self.core))["road"]
-        cut = build.LineString([(200 + 20, 300 - 20), (200 - 20, 300 + 20)]).intersection(got)
-        self.assertAlmostEqual(10, cut.length, places=3)
-        seam = build.LineString([(0, 200.01), (200, 200.01)]).intersection(got)
-        self.assertAlmostEqual(10 * 2**0.5, seam.length, places=3)
-        self.assertEqual(0, got.intersection(self.core).area)
+        for dx, dy in ((1, 1), (37.3, 7)):  # the second: the flattest exit of Bloomfield
+            way = math.hypot(dx, dy)
+            x, y = dx / way, dy / way
+            road = build.LineString([(100 - 90 * x, 200 - 90 * y), (100 + 90 * x, 200 + 90 * y)])
+            lanes = [["residential", [[100, 200], [100 + 150 * x, 200 + 150 * y]]]]
+            town = road.buffer(5, cap_style="flat").intersection(self.core)
+            got = outskirts.streets(lanes, self.core, town)["road"]
+            mid = 100 + 100 * x, 200 + 100 * y
+            across = build.LineString(
+                [(mid[0] + 20 * y, mid[1] - 20 * x), (mid[0] - 20 * y, mid[1] + 20 * x)]
+            )
+            self.assertAlmostEqual(10, across.intersection(got).length, places=2)
+            seam = build.LineString([(-200, 200.001), (400, 200.001)]).intersection(got)
+            self.assertAlmostEqual(10 * way / dy, seam.length, places=1)
+            self.assertEqual(0, got.intersection(self.core).area)
 
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]

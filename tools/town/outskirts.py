@@ -95,17 +95,19 @@ def streets(lanes, core, road=None, yellow=None):
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
         for q, (dx, dy) in leaves(row, edge):
+            upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
+            slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
             if road is not None:
-                at = edge.intersection(road.intersection(q.buffer(18)))
+                at = edge.intersection(road.intersection(q.buffer(18 / slant)))
                 own = [g for g in getattr(at, "geoms", [at]) if g.distance(q) < 3]
                 # the edge cuts a street at a slant: its width is across it, not along the edge
-                upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
-                size = sum(g.length for g in own) * abs(dx if upright else dy)
+                size = sum(g.length for g in own) * slant
                 if 0.6 * wide < size < 1.6 * wide:
                     wide = size
                 mid = yellow is not None and yellow.distance(q) < 3
             # from inside the town, so that no corner of its end stays open at a slant
-            back = (q.x - dx * 2 * wide, q.y - dy * 2 * wide)
+            deep = 1 + (wide / 2 + VERGE + WALK) / slant
+            back = (q.x - dx * deep, q.y - dy * deep)
             row = [back, *row] if q.equals(Point(row[0])) else [*row, back]
         line = LineString(row)
         out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
