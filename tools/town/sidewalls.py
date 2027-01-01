@@ -166,26 +166,42 @@ def of_run(tri, rows, s, n, u, flat, near, nrm, wall, tree, tops, bodies, least,
             hide[i] = max(hide[i], tops[k])
     free &= z0 + np.arange(shape[1]) * CELL > hide[:, None]
     found = []
-    while True:
-        area, i0, i1, k0, k1 = rectangle(free)
-        if area * CELL * CELL < least:
-            return found
-        free[i0:i1, k0:k1] = False
-        wide, tall = (i1 - i0) * CELL, (k1 - k0) * CELL
-        if wide < NARROW or tall < LOW:
-            continue
-        mid = (i0 + i1) // 2
-        own = tree.query(shapely.Point(in_[mid]), predicate="within")
-        if not len(own):
-            continue
-        body = max(own.tolist(), key=lambda k: tops[k])
-        a, b = (tuple(n * flat + u * (s0 + q * CELL)) for q in (i0, i1))
-        low, c = z0 + k0 * CELL, (s0 + (i0 + i1) / 2 * CELL, z0 + (k0 + k1) / 2 * CELL)
-        d = np.abs(s.mean(1) - c[0]) + np.abs(z.mean(1) - c[1])
-        found.append(SimpleNamespace(
-            a=a, b=b, z0=low, z1=low + tall, mat=mats[number[rows[int(d.argmin())]]],
-            id=bodies[body][2], top=float(tops[body]), wide=wide, tall=tall,
-            head=k1 >= shape[1] - 1, ends=(i0 <= 1, i1 >= shape[0] - 1)))  # fmt: skip
+    for name, columns in owners(inner.T.tolist(), bodies, tops, shape[0]):
+        mine = free & columns[:, None]
+        while True:
+            area, i0, i1, k0, k1 = rectangle(mine)
+            if area * CELL * CELL < least:
+                break
+            mine[i0:i1, k0:k1] = False
+            wide, tall = (i1 - i0) * CELL, (k1 - k0) * CELL
+            behind = [tops[k] for q, k in inner.T.tolist() if q == (i0 + i1) // 2]
+            if wide < NARROW or tall < LOW or not behind:
+                continue
+            a, b = (tuple(n * flat + u * (s0 + q * CELL)) for q in (i0, i1))
+            low, c = z0 + k0 * CELL, (s0 + (i0 + i1) / 2 * CELL, z0 + (k0 + k1) / 2 * CELL)
+            d = np.abs(s.mean(1) - c[0]) + np.abs(z.mean(1) - c[1])
+            found.append(SimpleNamespace(
+                a=a, b=b, z0=low, z1=low + tall, mat=mats[number[rows[int(d.argmin())]]],
+                id=name, top=float(max(behind)), wide=wide, tall=tall,
+                head=k1 >= shape[1] - 1, ends=(i0 <= 1, i1 >= shape[0] - 1)))  # fmt: skip
+    return found
+
+
+def owners(within, bodies, tops, n):
+    """[(building, whether each of the `n` columns of a wall is its own)]: two buildings side by
+    side can have their walls in one plane. `within`: [(column, body behind it)]; a column with
+    nothing behind it goes with the one before."""
+    best = {}
+    for i, k in within:
+        if i not in best or tops[k] > tops[best[i]]:
+            best[i] = k
+    if not best:
+        return []
+    last, names = bodies[best[min(best)]][2], []
+    for i in range(n):
+        last = bodies[best[i]][2] if i in best else last
+        names.append(last)
+    return [(q, np.array([v == q for v in names])) for q in dict.fromkeys(names)]
 
 
 def mixed(colour, other, k):

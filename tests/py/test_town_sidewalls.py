@@ -129,6 +129,17 @@ class Dress(unittest.TestCase):
             self.assertAlmostEqual(area, 9 * (wide[key[1:3]][1] - wide[key[1:3]][0]))
         self.assertEqual(wide, {(0, -1): (100, 160), (1, -1): (160, 200)})
 
+    def test_two_buildings_in_one_plane_have_a_sheet_each(self):
+        import sidewalls
+
+        rows = [house(), house(key="b", x=14.0)]
+        m = drawn(*rows)
+        south = [q for q in sidewalls.sheets(m, sidewalls.outlines(rows)) if q.a[1] == q.b[1] == 0]
+        self.assertEqual(sorted(q.id for q in south), sorted(b["id"] for b in rows))
+        done = dressed(rows, {"b": {"plain": True}})[1]
+        self.assertNotIn("b", {q.id for q in done})
+        self.assertLessEqual(max(max(q.a[0], q.b[0]) for q in done), 14.3)
+
     def test_plain_own_churches_and_wooden_houses_stay_as_they_are(self):
         self.assertEqual(dressed([house()], {"a": {"plain": True}})[1], [])
         self.assertEqual(dressed([house()], own={"a"})[1], [])

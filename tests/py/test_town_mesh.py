@@ -170,6 +170,13 @@ class Walls(unittest.TestCase):
         facade.wall(m, (0, 0), (18, 0), 0, 16, MATS, {}, side="party", party=16)
         self.assertNotIn("window", {name for name, _ in faces(m)})
 
+    def test_only_a_shallow_part_has_no_underside(self):
+        for out, back, seen in ((0.05, 0.0, False), (0.3, 0.0, True), (0.0, -1.3, True)):
+            m = mesh.Mesh()
+            facade.Wall(m, (0, 0), (10, 0), MATS).slab(2, 4, 3, 3.2, out, "trim", back=back)
+            down = [n for _, nrm, _ in m.parts.values() for n in nrm if n[2] < -0.9]
+            self.assertEqual(bool(down), seen, (out, back))
+
 
 class Looks(unittest.TestCase):
     def test_a_building_looks_the_same_in_every_build(self):

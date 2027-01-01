@@ -27,7 +27,7 @@ STYLE = {
 }  # fmt: skip
 
 
-SHALLOW = 0.085  # metres: how far a part stands out from its wall whose underside is not drawn
+SHALLOW = 0.085  # metres: how deep a part is whose underside is not drawn
 
 
 def floors_of(low, high, base, storey, count=None):
@@ -76,7 +76,7 @@ class Wall:
         self.flat(s0, s1, z0, z1, mat, out)
         at, put = self.at, lambda *p: self.m.poly(list(p), self.mats[mat])
         put(at(s0, z1, out), at(s1, z1, out), at(s1, z1, back), at(s0, z1, back))
-        if under and (back > 0 or out > SHALLOW):
+        if under and out - back > SHALLOW:
             put(at(s0, z0, back), at(s1, z0, back), at(s1, z0, out), at(s0, z0, out))
         if ends:
             put(at(s0, z0, back), at(s0, z0, out), at(s0, z1, out), at(s0, z1, back))
