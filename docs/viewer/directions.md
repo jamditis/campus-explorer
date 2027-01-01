@@ -11,6 +11,18 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - `edges`: `[a, b, flags, grade]`. Flags: 1 steps, 2 steep, 4 street, 8 crossing. `grade` is the steepest 20 m stretch along the OSM edge in percent (end to end for an edge under 20 m, and over the last 20 m before its end; under 2 m is level), from the USGS 3DEP 1 m bare-earth DEM sampled every 10 m (0 on bridges and tunnels, where the DEM is not the walking surface; -1 where the DEM gave no height, which is unknown, not level). Only a complete DEM answer is cached; a failed, partial or unreadable one is tried three times, then those heights are unknown. Steeper than 8.33 % (1:12, the ADA ramp limit) sets the steep flag. A DEM cell on a wall or kerb can still read steep: the grade is evidence, not a survey.
 - `entrances`: `{ osm, node, mapped }` for each building in `places.json` the graph reaches. A door the model has and OSM does not, listed in `tools/places/known_doors.json` (Cole Hall's north gable doors, the Kasser Theater's porch doors, and Red Hawk Deck's glass door, the one parking deck with an entrance), comes first: the path point nearest it within 15 m, `mapped: true`, and the path on each side of that point gets a grade of its own (past the door the DEM is filled in under the building), beside the building's usual entrances, which a step-free route uses when it cannot reach the door (`goalsFor` in `route-math.js`). OSM maps no entrances on the campus yet (Nov. 2026), so every other one is `mapped: false`: a footway dead end within 6 m of the outline, or a path point within 3 m of it, else the nearest point on a path within 25 m, which splits that edge (UNVERIFIED). An `entrance=*` node on the outline in OSM replaces the guesses for that building the next time the file is built.
 
+### The graph of a town
+
+`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer does not load it yet. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
+
+- Every way ends at the town's limit (`limit` in `viewer/bloomfield.json`).
+- The model draws a strip of lawn between the curb and the walk, and the sidewalks of the map lie up to a few metres beside the drawn ones. A point of a walk that lies on lawn in `plan.json` goes to the drawn walk, up to 4 m away.
+- A street that has a drawn walk in `plan.json` and none on the map gets its walk from the plan, in the middle of the paving. Paving narrower than 0.8 m is a curb.
+- The ends of these walks join the next walk round the corner, cross the street at a corner, and part where they cross a drive, so that a route can turn in.
+- Only the largest connected piece stays, because no route leads to the others.
+
+`node tools/viewer-test/routecheck.mjs --place bloomfield` walks it on the town's squares and writes `viewer/paths-blocked-bloomfield.json`.
+
 ## Walking directions
 
 In walk mode "Go to a place" (under "Use my location") opens the same search as the main one (`app.finder`), over the campus alone. With an empty box it offers the last two places walked to and then the places most visitors look for (`suggestPlaces` in `places.js`), nearest first, each with its distance in a straight line; the arrow keys step through the list. The main search and the place labels lead there too: a pick is a walk in walk mode and a flight in the other modes (`app.pickPlace`), and the small button beside each result does the other of the two (Shift and Enter on the keyboard). `app.walkTo` starts a walk from any mode: at the campus's start when the view is a wide one or looks at the place itself, else where the view looks.

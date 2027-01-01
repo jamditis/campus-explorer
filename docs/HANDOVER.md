@@ -94,12 +94,15 @@ both sides), build and pack once, run all tests, take the same views before and 
      Courts of shops, churches and filling stations stay paved. A named tree does not stand in paving: the build moves it, or
      leaves it out and says so ("no lawn for a ...").
    - CI checks the packed town for doubled buildings (`town_clash.mjs`) and for faces in one plane (`oneplane.mjs`).
+   - Plain walls of over 24 m2 get the usual look of a free side wall (`tools/town/sidewalls.py`), and bare flat roofs get vents,
+     hatches and units (`tools/town/rooftops.py`), all UNVERIFIED. A photograph is better: when one shows a side, put its
+     windows in the look, or `plain` when it has none. Open: the city hall's west side and back (`cityhall.py`).
    - Nothing hangs in the air: `tools/town/loose.py` looks for parts that touch nothing that stands on the ground, and the
      build of Bloomfield ends with an error when there is one.
      Open: the kind of lamp inside the green (UNVERIFIED), the poles' small solar panels, blue Atlas cedars and Norway maples
      (`viewer/tree-grow-math.js` cannot grow them), the shields of County Routes 506 and 509, the kit on Montclair's campus.
-2. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
-   campus.
+2. Walking directions in the town. Its paths and entrances are ready (`viewer/paths-bloomfield.json`, `docs/viewer/directions.md`).
+   "Go to a place" and "Use my location" do not use them yet.
 3. The rest of the town: a larger `box` in `place.json`, and more squares.
 
 **The squares of Bloomfield** (31 December 2026, train 14). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160

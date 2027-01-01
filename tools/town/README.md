@@ -62,6 +62,8 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
 | `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
+| `sidewalls.py` | Finds the plain sheets of walls on the drawn town (rectangles of over 24 m2 with nothing within 0.9 m, that no neighbor hides) and gives them the usual look of a free side wall, UNVERIFIED: joints, a head of another tone and the windows of a corridor on new buildings; patches, walled-up and barred windows, a faded field of paint, tie plates and a pipe on old masonry. `OWN` buildings, churches and wooden houses stay as they are, and a side whose windows a look gives, not named in `unverified`, gets no others |
+| `rooftops.py` | A hatch, a unit, fans and vent pipes on the free part of each flat roof, by its size, UNVERIFIED |
 | `roofparts.py` | Gutters and downspouts, the caps and pots of chimneys, brackets along a gable, lanterns, skylights, the roofs of pointed and round dormers (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |
 | `fronts.py` | A building with a flat roof as its look says it: storefronts one by one, signs, awnings, bands, pilasters, cornices, parapets |
@@ -70,7 +72,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `furniture.py`, `letters.py`, `outskirts.py`, `shapes.py` | Where the traffic signals stand; words as faces; the far country; helpers |
 | `bloomfield/broadbridge.py` | The railroad bridge over Broad Street with its banks, which stands outside the plan. `FAR["more"]` in `own.py` names such modules. `outskirts.py` calls their `ground` (the land's height where the elevation model is too coarse), `net` (lines for the land's net), `footprint`, `trees`, `shrubs` and `build(m, z, road)` |
 | `props.py`, `streetmap.py`, `bloomfield/streetscape.py`, `bloomfield/signs.json`, `bloomfield/streetpark.py` | The signs at the corners stand where `signs.json` says that somebody saw them. What stands along the streets and before the houses: lamps, benches, bins, hydrants, poles with wires, signs, parked cars, young trees, bushes, fences. `props.py` has the rules, `streetscape.py` the place's own choices (the lamps, signals, poles and crossings of each street and the spots that photographs of 2018 and 2019 show, which streets are for shopping, the shares of the kinds of tree, how full the curbs are), `streets.json` what the map knows (written by `streetmap.py`). Front walks and house doors keep the curb before them free, a car's length where a mapped walk leads to a building (`fronts`, `front`). Curb paint and the red plates at crossings are part of the squares; a square otherwise gets only a list of places; the models are the [street kit](../kit/README.md)'s. |
-| `mesh.py` | Faces to a GLB file, y up (pure) |
+| `mesh.py` | Faces to a GLB file, y up (pure). `gather`: a wall, trim or roof material with less than 6 m2 in a square goes in the square's painted stone, in its own colour, which saves a draw |
 | `tools/web-export/town_pack.mjs` | Makes the files small, writes the place's list for the viewer (`viewer/bloomfield.json`): start, limits, sizes and hashes, its places and the tracks of its trains (`bloomfield/names.py`, `rails.py`). What is drawn inside `Mesh.nearby()` (gutters, downspouts, the courses and pots of chimneys) goes in a second file of its square, which a phone never loads |
 
 ## What a look can say
@@ -116,6 +118,7 @@ names its source in `src`, and `"unverified": ["trim", "door"]` names those of i
 | `lanterns` | A small house with windows on the ridge: `{at, wide, high, roof: pyramid, dome or flat, peak, windows, kind, vane, colors}`, `at` along the ridge from the left, or from the front where the ridge runs away from the street |
 | `skylights` | `{side, at, up, wide, high}`, `up` metres in from the eaves |
 | `slope` | The colour of the front slope of a house's roof where it differs from the others |
+| `plain` | `true`, or a list of sides and `"roof"`: these are plain in the street, so `sidewalls.py` and `rooftops.py` add nothing. A building of `hand/` can have a look with this word alone |
 | `solar` | Panels on the slope over a side of a house: `{side, at, up, cols, rows}`, `up` metres in from the eaves |
 | `wings` | `true`: low parts of the scan at the street are rooms, not porches. By rule so for a building as low as a garage whose `porches` say `none` |
 | `house` | `true`: a building of which the plan has only the outline is built as a house, with porches, a `form` or `parts`; without `parts` one flat roof over its whole box |

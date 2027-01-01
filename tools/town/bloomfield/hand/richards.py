@@ -164,6 +164,9 @@ def white(f):
             boards(f, (e1, n1), (e0, n1), [], **args)
             if n0 < N0 - 1:  # the end that stands out past the wing
                 boards(f, (e0, WING[2]), (e0, n0), [], **args)
+            else:  # the wing stands a little before the house
+                clad(f, (e0, N0), (e0, n0), MATS,
+                     [(LOW, 40.45, "base"), (40.45, top - 0.05, "white")], [])  # fmt: skip
             for low in (n0 - 0.35, n1 + 0.35):
                 pitch_e(f, (e0 - 1.2, e1 + 0.35), low, (n0 + n1) / 2, top - 0.1, peak + 0.05)
         e0, e1, n0, n1, top = LOWER

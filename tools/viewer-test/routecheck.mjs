@@ -5,30 +5,41 @@
 // a step over the feet. At such a stop it tries up to 1 m to either side (a post, a bin, a stair's middle rail). A stop blocks the edge that way. Writes viewer/paths-blocked.json; route-math.js parsePaths
 // routes round those edges (down the same edge is fine), so a route does not send a walker up a bank it cannot climb
 // (the amphitheater's seating on the way to Dickson Hall).
-//   node tools/viewer-test/routecheck.mjs [--url <site>] [--out viewer/paths-blocked.json]
+//   node tools/viewer-test/routecheck.mjs [--place bloomfield] [--url <site>] [--out viewer/paths-blocked.json]
+// The graph is the one of this checkout, so a new one can be walked on a published model. --place: the graph of a town (viewer/paths-<place>.json) on the town's squares; writes viewer/paths-blocked-<place>.json.
 // It needs the whole model (`?all`): the built site (tools/web-export/site.sh) or --url, the published site. Run it in a
-// browser slot (slot.mjs), on a GPU if there is one; on halo it takes about 4 minutes.
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+// browser slot (slot.mjs), on a GPU if there is one; on halo it takes about 4 minutes. Runs that write to one folder go one after the other.
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { hold } from './slot.mjs';
 import { standing } from './standing.mjs';
 import { ROOT, launch, serve, still, waitFor } from './lib.mjs';
 
 const flag = (name, d = null) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : d; };
 const server = flag('--url') ? null : await serve();
 const url = flag('--url') ?? server.url;
-const out = flag('--out', join(ROOT, 'viewer/paths-blocked.json'));
+const place = flag('--place'), part = place ? `-${place}` : '', list = join(ROOT, `viewer/paths-blocked${part}.json`), out = flag('--out', list);
+const graph = JSON.parse(readFileSync(join(ROOT, `viewer/paths${part}.json`), 'utf8'));
+const turn = hold(dirname(out)); await turn.got;
 const browser = await launch(process.env.CAMPUS_GPU ? { angle: process.env.CAMPUS_GPU } : null);
 try {
   const page = await (await browser.newContext({ viewport: { width: 800, height: 600 } })).newPage();
   page.setDefaultTimeout(30 * 60 * 1000);
-  await page.goto(still(url + (url.includes('?') ? '&' : '?') + 'lite=0&all&quality=low&sw=0'));
-  await waitFor(page, 'loaded');
-  const res = await page.evaluate(async standingSource => {
+  const at = url + (url.includes('?') ? '&' : '?');
+  if (place) { // the campus stays at a few tiles: the town brings all its squares by itself
+    const { squares, spawn: { x, y, z } } = JSON.parse(readFileSync(join(ROOT, `viewer/${place}.json`), 'utf8'));
+    await page.goto(`${still(`${at}lite=0&tiles=2&quality=low&sw=0`)}#v=1&p=${place}&m=orbit&c=${x},${y + 60},${z + 60}&t=${x},${y},${z}`);
+    await page.waitForFunction(([place, n]) => { const a = window.__campus?.app; return a?.away === place && !a.travelling && a.scene.getObjectByName('away').children.filter(o => new RegExp(`^${place}_-?\\d`).test(o.name)).length >= n; }, [place, squares.length], { polling: 1000 });
+    if (!await page.evaluate(() => !!window.__campus.app.scene.getObjectByName('away').getObjectByName('prop_solids'))) throw new Error('the street props of the town did not load');
+  } else {
+    await page.goto(still(`${at}lite=0&all&quality=low&sw=0`));
+    await waitFor(page, 'loaded');
+  }
+  const res = await page.evaluate(async ([standingSource, j]) => {
     const standing = (0, eval)(`(${standingSource})`);
     const { app, THREE } = window.__campus, w = app.world, STEP = 0.5, SUB = 0.2, FOOT = [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]],
       ASIDE = [0.5, -0.5, 1, -1];
     const o = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
-    const j = await (await fetch('./viewer/paths.json')).json();
     const X = i => j.nodes[2 * i], Z = i => j.nodes[2 * i + 1];
     const surfaces = (x, z) => {
       const out = [];
@@ -89,16 +100,16 @@ try {
       if (i % 200 === 0) await new Promise(r => setTimeout(r, 0));
     }
     return { count: j.edges.length, edges };
-  }, standing.toString());
+  }, [standing.toString(), graph]);
   // ways shut by hand, over planting the walker could cross: the model cannot tell, so they are carried over
-  const kept = JSON.parse(readFileSync(join(ROOT, 'viewer/paths-blocked.json'), 'utf8')).edges.filter(e => e[5] === 'planting');
+  const kept = (existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')).edges : []).filter(e => e[5] === 'planting');
   const edges = [...res.edges, ...kept];
   const body = {
-    source: 'tools/viewer-test/routecheck.mjs: edges of paths.json the walker cannot follow on the model',
+    source: `tools/viewer-test/routecheck.mjs: edges of paths${part}.json the walker cannot follow on the model`,
     checked: new Date().toISOString().slice(0, 10), of: res.count,
     format: '[fx, fz, tx, tz, flags, why, x, z]: the edge (its ends and flags) walked from (fx, fz) to (tx, tz), why the walker stops, and where',
     edges,
   };
   writeFileSync(out, JSON.stringify(body) + '\n');
   console.log(`${edges.length} ways blocked on ${res.count} edges: ${out}`);
-} finally { await browser.close(); server?.close(); }
+} finally { await browser.close(); server?.close(); turn.drop(); }

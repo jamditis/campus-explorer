@@ -9,6 +9,8 @@ building entrances. Ground heights for the slope check come from the USGS 3DEP 1
 Usage:
     python3 tools/places/build_paths.py --cache /some/dir/outside/the/repo
     python3 tools/places/build_paths.py --cache DIR --offline   # use cached responses only
+    python3 tools/places/build_paths.py --cache DIR --place bloomfield   # a town of tools/town/
+        (town_walks.py), to viewer/paths-bloomfield.json
 
 Output (three.js metres, the frame of places.json):
     nodes      flat [x0, z0, x1, z1, ...], 0.1 m
@@ -42,6 +44,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_places as bp  # noqa: E402
+import town_walks  # noqa: E402
 
 DEM = "https://elevation.nationalmap.gov/arcgis/rest/services/3DEPElevation/ImageServer/getSamples"
 FOOT = {"footway", "path", "pedestrian", "steps", "cycleway", "living_street", "track", "bridleway"}
@@ -267,8 +270,8 @@ def simplify(points: list[tuple[float, float]], tol: float) -> list[int]:
     return sorted(keep)
 
 
-def drop_small_pieces(edges: dict, local: dict) -> dict:
-    """Keep connected pieces whose total length is at least MIN_PIECE_M."""
+def drop_small_pieces(edges: dict, local: dict, largest: bool = False) -> dict:
+    """Keep connected pieces whose total length is at least MIN_PIECE_M, or the largest alone."""
     adj: dict[int, list] = {}
     for a, b, _ in edges:
         adj.setdefault(a, []).append(b)
@@ -290,7 +293,8 @@ def drop_small_pieces(edges: dict, local: dict) -> dict:
         length[piece[a]] = length.get(piece[a], 0) + sum(
             math.dist(p, q) for p, q in zip(pts, pts[1:], strict=False)
         )
-    return {k: v for k, v in edges.items() if length[piece[k[0]]] >= MIN_PIECE_M}
+    least = max(length.values()) if largest else MIN_PIECE_M
+    return {k: v for k, v in edges.items() if length[piece[k[0]]] >= least}
 
 
 class Heights:
@@ -538,14 +542,19 @@ def main(argv: list[str] | None = None) -> int:
         help="directory for raw OSM and DEM responses (keep it outside the repository)",
     )
     parser.add_argument("--offline", action="store_true", help="use cached responses only")
-    parser.add_argument("--out", type=Path, default=repo / "viewer" / "paths.json")
+    parser.add_argument("--place", help="a town of tools/town/ in place of the campus")
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args(argv)
+    town = town_walks.Town(repo, args.place) if args.place else None
+    args.out = args.out or (town.out if town else repo / "viewer" / "paths.json")
 
-    tiles = bp.load_tiles(repo)
+    tiles = town.tiles if town else bp.load_tiles(repo)
     fetcher = bp.Fetcher(args.cache, args.offline)
     data = bp.OsmData()
     bp.fetch_area(fetcher, data, bp.fetch_bbox(tiles))
-    places = json.loads((repo / "viewer" / "places.json").read_text())["places"]
+    places = (
+        town.places if town else json.loads((repo / "viewer" / "places.json").read_text())["places"]
+    )
     buildings = [p for p in places if p["kind"] == "building"]
     bp.complete_relations(
         fetcher,
@@ -553,8 +562,22 @@ def main(argv: list[str] | None = None) -> int:
         [int(p["osm"].split("/")[1]) for p in buildings if p["osm"].startswith("relation/")],
     )
 
-    edges, local, way_of = build_graph(data, tiles)
-    edges = drop_small_pieces(drop_indoors(edges, local, data, way_of), local)
+    edges, local, way_of = build_graph(data, town.round if town else tiles)
+    edges = drop_indoors(edges, local, data, way_of)
+    if town:
+        ways = {k: way for (_a, _b, k), way in way_of.items()}
+        edges, metres = town.lay(
+            edges, local, {k: data.way_tags.get(way, {}).get("highway") for k, way in ways.items()}
+        )
+        way_of = {key: ways.get(key[2][0]) for key in edges}
+        print(
+            f"walks on lawn: {metres['moved']:.0f} m moved to the drawn walk, "
+            f"{metres['lawn']:.0f} m stay; "
+            f"{metres['added']:.0f} m of drawn walks added beside streets",
+            file=sys.stderr,
+        )
+    # (a town is cut at its limit: no way leads to the other pieces)
+    edges = drop_small_pieces(edges, local, largest=town is not None)
 
     # simplify each edge's shape; the kept shape points become graph nodes of their own
     index: dict[int, int] = {}
@@ -595,7 +618,9 @@ def main(argv: list[str] | None = None) -> int:
 
     # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
     # ends to the nearest path point
-    known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
+    known_walks = {"closed": [], "walks": []}  # the lists are the campus's
+    if not town:
+        known_walks = json.loads((repo / "tools" / "places" / "known_walks.json").read_text())
     # (before the walks join: none may end on a path that goes)
     for c in known_walks["closed"]:
         drop_closed(nodes, out_edges, [tuple(p) for p in c["points"]])
@@ -638,10 +663,11 @@ def main(argv: list[str] | None = None) -> int:
         n for n, t in data.node_tags.items() if ("entrance" in t or "door" in t) and n in index
     }
     known: dict[str, list] = {}
-    for d in json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]:
+    doors_list = json.loads((repo / "tools" / "places" / "known_doors.json").read_text())["doors"]
+    for d in [] if town else doors_list:
         known.setdefault(d["osm"], []).append((d["x"], d["z"]))
     # (a parking deck is no building in places.json: only its known doors count)
-    decks = [p for p in places if p["osm"] in known and p not in buildings]
+    decks = [p for p in places if p.get("osm") in known and p not in buildings]
     for b in sorted(buildings + decks, key=lambda p: p["osm"]):
         # a door the model has (known_doors.json): routes end at the path point nearest it,
         # each door found and split in turn, so a later door sees the edges the earlier ones split
