@@ -6,13 +6,15 @@ import math
 import numpy as np
 
 ASIDE = 0.004  # metres: a wider slit is found
+THIN = 0.02  # metres: how thick a flat bar is at most
 
 
 def seen_into(m, heights):
     """Places where a level ray from outside first meets the back of a face: an open slit. A ray
     exactly on an edge can slip between two faces that meet there, by the last digit of the
     machine's arithmetic, so a place counts only when a ray beside it and one over or under it
-    meet a back too."""
+    meet a back too. The open end of a flat iron bar is no slit: the other side of the bar lies
+    within THIN of the back that the ray meets there."""
     tri = np.array([[pos[k] for k in idx[i : i + 3]] for pos, _, idx in m.parts.values()
                     for i in range(0, len(idx), 3)])  # fmt: skip
     a, e1, e2 = tri[:, 0], tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]
@@ -25,6 +27,18 @@ def seen_into(m, heights):
         det = (e1 * p).sum(1)
         det[abs(det) < 1e-9] = np.nan
 
+        def bar(at, first):
+            """Whether another face lies close behind the back of the face `first` at `at`."""
+            n = np.cross(e1[first], e2[first])
+            n = -n / np.linalg.norm(n)
+            p = np.cross(n, e2)
+            det = (e1 * p).sum(1)
+            det[abs(det) < 1e-9] = np.nan
+            s = at - a
+            u, q = (s * p).sum(1) / det, np.cross(s, e1)
+            v, far = (q * n).sum(1) / det, (q * e2).sum(1) / det
+            return bool(((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 1e-4) & (far < THIN)).any())
+
         def back(start, way=way, p=p, det=det):
             """How far a ray from `start` goes when the first face it meets shows its back."""
             s = start - a
@@ -32,7 +46,8 @@ def seen_into(m, heights):
             v, far = (q * way).sum(1) / det, (q * e2).sum(1) / det
             hit = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (far > 0))[0]
             if len(hit) and det[hit[far[hit].argmin()]] < 0:
-                return far[hit].min()
+                first = hit[far[hit].argmin()]
+                return None if bar(start + way * far[first], first) else far[first]
             return None
 
         up = np.array([0.0, 0.0, 1.0])
