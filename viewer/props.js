@@ -121,7 +121,7 @@ export function createProps(app) {
 
   /** A square before it is dressed: its walls for the walker and its lamps' glass go into it. */
   function dress(root) {
-    if (kinds) heads.set(root, headsIn(root));
+    heads.set(root, headsIn(root)); // also without the kit
     const list = root.userData.propList; if (!list || !kinds) return;
     const props = rowProps(list, kinds), c = new THREE.Color(); held.set(root, props);
     for (const p of props) p.colour = p.tint >= 0 ? c.setHex(p.tint).toArray() : [1, 1, 1];

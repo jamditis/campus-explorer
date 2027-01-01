@@ -5,7 +5,6 @@
 import { MAP, BOUGH } from './weather-math.js';
 import { cellDiceGLSL } from './noise-math.js';
 import { SORTS, lawnOn, woodsOn } from './season-math.js';
-import { MIRRORED } from './lamp-glsl.js';
 
 const DEEP = MAP.deep.toFixed(1); // metres from the height map's top to its bottom
 
@@ -149,16 +148,18 @@ export const MAPS_TAIL = `
   if ( wxGloss > 0.0 ) { // wet ground mirrors the sky in full; a low ray meets walls and trees before it meets sky
     float wxR = ( vec4( reflect( - geometryViewDir, geometryNormal ), 0.0 ) * viewMatrix ).y;
     radiance *= mix( 1.0, wxGround.z * mix( 0.45, 1.0, smoothstep( 0.05, 0.35, wxR ) ), wxGloss );
+    #if WET_LAMPS > 0
     if ( wetLamps[ 0 ].w > 0.0 ) { // and the lamps, drawn out toward the eye; the film of water is smoother than the stones under it
       vec3 wetP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, wetN = normalize( mix( geometryNormal, nonPerturbedNormal, 0.8 ) );
       PhysicalMaterial film = material; film.roughness = max( film.roughness, 0.2 ); // rain keeps a puddle rough: a mirror would be a dark hole in the streak
-      for ( int i = 0; i < ${MIRRORED}; i ++ ) {
+      for ( int i = 0; i < WET_LAMPS; i ++ ) {
         if ( wetLamps[ i ].w <= 0.0 ) break;
         vec3 to = wetLamps[ i ].xyz - wetP; float far = dot( to, to );
         vec3 way = ( viewMatrix * vec4( to / sqrt( far ), 0.0 ) ).xyz;
         reflectedLight.directSpecular += wetRgb[ i ] * ( wetLamps[ i ].w / max( far, 1.0 ) * wxGloss * saturate( dot( wetN, way ) ) ) * BRDF_GGX( way, geometryViewDir, wetN, film );
       }
     }
+    #endif
   }
 #endif`;
 

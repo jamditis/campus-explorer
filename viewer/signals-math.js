@@ -67,7 +67,13 @@ const HAND = [[[-0.55, -0.1], [-0.3, -0.95], [0.3, -0.95], [0.5, -0.4], [0.5, 0.
 const HALO = [[1, 0.5], [1.8, 0.2], [3.2, 0.06], [5.5, 0]], SIDES = 10; // how far out, how much of the light
 
 /** Light of each, linear. More than this and the tone mapping turns it white. UNVERIFIED, set by eye. */
-const SHINE = { red: [0.95, 0.012, 0.008], green: [0.004, 0.6, 0.27], amber: [0.95, 0.4, 0.01], hand: [0.95, 0.2, 0.008], off: [0.004, 0.012, 0.009] };
+export const SHINE = { red: [0.95, 0.012, 0.008], green: [0.004, 0.6, 0.27], amber: [0.95, 0.4, 0.01], hand: [0.95, 0.2, 0.008], off: [0.004, 0.012, 0.009] };
+
+/** The lit lenses that look toward `eye`, each with its colour and how far it does, 0 to 1. */
+export const facing = (lenses, { x, y, z }) => lenses.flatMap(({ at, way, lit }) => {
+  const to = [x - at[0], y - at[1], z - at[2]], k = Math.min(1, (to.reduce((s, v, c) => s + v * way[c], 0) / (Math.hypot(...to) || 1) - 0.2) * 2.5);
+  return lit !== 'off' && k > 0 ? [{ at, rgb: SHINE[lit], k }] : [];
+});
 
 /** All lenses as one body. `position`: the middle of the lens; `spread`: from there to the point; `way`: where it looks, and its radius; `color` with its share of the light. */
 export function lensBody(lenses) {

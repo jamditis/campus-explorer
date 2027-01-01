@@ -56,6 +56,10 @@ included (the film). `ready` is false while the falling rain or snow is still lo
 - **Wet and white ground.** One block at the top of three's `lights_physical_fragment` darkens and glosses what is wet, stands
   puddles on level paving and lays snow on what faces up. How each surface takes it is in `SURFACE`, by texture category. Soft ground
   takes snow whatever its normal says, so the low steps of a lawn drift over, and near the eye the snow lies in low drifts.
+- **Lamps on wet ground.** After dark wet ground mirrors the lamps nearest to a point 30 m ahead of the eye (`mirrorLamps`, `look.js`; `MAPS_TAIL`, `viewer/weather-glsl.js`): 6 on Medium
+  and 8 on High (`QUALITY.mirrors`), up to 110 m away, and the 3 nearest traffic lights that look toward the eye. Each makes one highlight, which low rays draw out to a streak, at half of
+  what the lamp's light on the ground would give (UNVERIFIED, by eye). It knows no walls, so a lamp behind a house shows too. Dry ground and daylight skip it. On Low there is none, and on
+  a phone the shader does not have it: what a phone's chip pays was not measured.
 - **Leaves.** Between a tenth and half white (`bareOf`) the trees that shed lose their leaves, each leaf by a number
   of its own, the far cards texel by texel. From the first one on, branches grown for that day stand inside the leaves
   in place of the summer wood (see "Bare trees in snow" under "Trees and shrubs"). They are asked for with the first
