@@ -35,6 +35,7 @@ import quad
 import rails
 import sacredheart
 import sixpoints
+import stallrows
 import station
 import stjohns
 import streetlines
@@ -150,6 +151,7 @@ def plaza():
 def mend(d):
     """The plan before anything is built on it: roadways as wide as the aerial shows them."""
     streetlines.mend(d)
+    stallrows.mend(d)
     streetpark.mend(d)
     glenridge.mend(d)
     d["rails"] = rails.curves(d["rails"])
