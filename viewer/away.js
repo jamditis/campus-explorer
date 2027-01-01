@@ -7,7 +7,7 @@ const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', '
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
 export function createAway(app, { trees, props }) {
-  let held = [], saved = null, roots = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
+  let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
   function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
@@ -40,8 +40,9 @@ export function createAway(app, { trees, props }) {
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
-  /** One more root of the place that is shown. */
-  function add(root) { take(root); show(); app.emit('ground', { fresh: false }); }
+  /** One more root of the place that is shown; its trees, lamps and props stand with the next `plant()`, which several roots can share. */
+  function add(root) { take(root); bare.push(root); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
+  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
   function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); app.scene.add(root); root.updateMatrixWorld(true); roots.push(root); }
@@ -49,7 +50,7 @@ export function createAway(app, { trees, props }) {
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    roots = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
+    roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       name(saved.places, saved.rooms); saved = null;
@@ -87,5 +88,5 @@ export function createAway(app, { trees, props }) {
     });
     app.scene.remove(root);
   }
-  return { props, dress, enter, add, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

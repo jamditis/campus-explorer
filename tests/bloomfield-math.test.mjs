@@ -75,7 +75,7 @@ test('no square comes in while a film leads out of the town; "Go back" brings th
   const begin = () => {
     const c = { done: [], halt: null, here: true, come: [] };
     c.over = bringRest([1, 2, 3, 4, 5], {
-      lines: 2, held: () => c.halt, wanted: () => c.here, load: f => new Promise(r => { c.come.push(() => r(f)); }), unpack: async d => d, add: (root, f) => c.done.push(f),
+      lines: 2, held: () => c.halt, wanted: () => c.here, load: f => new Promise(r => { c.come.push(() => r(f)); }), unpack: async d => d, dress() {}, drop() {}, apart: async job => job(), add: (root, f) => c.done.push(f),
     });
     c.next = async () => { c.come.splice(0).forEach(f => f()); await settle(); };
     c.stop = () => { let go; c.halt = new Promise(r => { go = r; }); return () => { c.halt = null; go(); }; };
@@ -89,6 +89,14 @@ test('no square comes in while a film leads out of the town; "Go back" brings th
 
 test('a square that fails is tried once more, after the others', async () => {
   const seen = [], warn = console.warn; console.warn = () => {};
-  try { await bringRest([1, 2], { lines: 1, held: () => null, wanted: () => true, load: async f => { seen.push(f); if (f === 1 && seen.length === 1) throw new Error('no'); return f; }, unpack: async d => d, add() {} }); } finally { console.warn = warn; }
+  try { await bringRest([1, 2], { lines: 1, held: () => null, wanted: () => true, load: async f => { seen.push(f); if (f === 1 && seen.length === 1) throw new Error('no'); return f; }, unpack: async d => d, dress() {}, drop() {}, add() {}, apart: async job => job() }); } finally { console.warn = warn; }
   assert.deepEqual(seen, [1, 2, 1]);
+});
+
+test('a square that is dressed and does not get to stand is dropped: the visitor left between the two, or dressing failed', async () => {
+  const run = async (o) => { const did = []; let here = true; await bringRest([1], { lines: 1, held: () => null, wanted: () => here, load: async f => f, unpack: async d => `root ${d}`, dress: r => did.push(`dress ${r}`), add: r => did.push(`add ${r}`), drop: r => did.push(`drop ${r}`), apart: async job => job(), ...o(did, () => { here = false; }) }); return did; };
+  assert.deepEqual(await run(() => ({})), ['dress root 1', 'add root 1']);
+  assert.deepEqual(await run((did, leave) => ({ dress: r => { did.push(`dress ${r}`); leave(); } })), ['dress root 1', 'drop root 1']);
+  const warn = console.warn; console.warn = () => {}; let n = 0;
+  try { assert.deepEqual(await run(did => ({ dress: r => { did.push(`dress ${r}`); if (!n++) throw new Error('no'); } })), ['dress root 1', 'drop root 1', 'dress root 1', 'add root 1']); } finally { console.warn = warn; }
 });

@@ -226,9 +226,13 @@ export function createTrees(app, onChange = () => {}) {
    * The trees of the place in the scene `root` (prepare took them out of it) stand now, grown, lit and dressed as those of the campus, and none of the campus's.
    * Of the campus, tiles, lists and the day go on meanwhile and show when leave() brings it back.
    */
-  function visit(roots) { guest = roots.flatMap(r => found.get(r) ?? []).map(admit); for (const t of guest) t.beside = crownOf(t); crowdBook().put(guest); turn(); }
+  function visit(roots) { guest = []; guestCrowd = crowdBook(); roots.forEach(settle); turn(); }
+  /** More roots of that place: their trees stand with the others, which stay the very trees they were. */
+  function join(roots) { roots.forEach(settle); grown?.renew(); turn(); } // renew: the new trees take light from meshes that stand
+  let guestCrowd = null; // `crowd`, for the trees of that place
+  function settle(root) { const come = (found.get(root) ?? []).map(admit); for (const t of come) { t.beside = crownOf(t); guest.push(t); } guestCrowd.put(come); }
   /** The campus again; what was grown for the other place alone goes. */
-  function leave() { guest = null; grown?.keep(list); turn(); }
+  function leave() { guest = guestCrowd = null; grown?.keep(list); turn(); }
   function turn() { stale = true; if (far) far.visible = !guest; ensureCards(); update(true); }
 
   const tris = geo => (geo.index ? geo.index.count : geo.attributes.position.count) / 3;
@@ -409,7 +413,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, layLists, remove, visit, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, join, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */
