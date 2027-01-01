@@ -118,5 +118,5 @@ for (const name of Object.keys(PLACES)) {
 }
 test('the street kit hangs in a group that stands still', async () => {
   const { createProps } = await import('../viewer/props.js'), scene = new THREE.Scene(); stillScene(scene);
-  const props = createProps({ scene, camera: new THREE.PerspectiveCamera(), on() {}, world: {}, look: {} }); props.visit([]); scene.getObjectByName('street_props').add(new THREE.Mesh()); picture(scene); assert.equal(made(scene), 0);
+  const props = createProps({ scene, camera: new THREE.PerspectiveCamera(), on() {}, world: {}, look: { signals: { mesh: new THREE.Mesh(), set() {} } } }); props.visit([]); scene.getObjectByName('street_props').add(new THREE.Mesh()); picture(scene); assert.equal(made(scene), 0);
 });

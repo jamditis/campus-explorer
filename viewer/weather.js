@@ -159,7 +159,7 @@ export function createWeather(app, { trees = null, sky = null, names = NAMES, pr
     if (!m && !climbs && !rests) return; // a clear, dry day costs nothing
     const { changing, falls, clouds, ground } = m ?? {};
     push((changing && k === 1) || rests); if (rests) app.invalidate();
-    const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, still: app.sinceInput(), lite: lite(), reduced: calm.matches, battery: app.batteryLow, owner: app.view.owner });
+    const fps = changing ? (lite() ? 15 : 30) : drawRate({ falls, clouds, sheet: closedSheet(s), ground, pulses: app.look.pulses, rests: app.rests(), lite: lite(), owner: app.view.owner });
     // the frame a resting view is left with is never one lit by a flash
     if ((fps ? time - drawAt >= 1000 / fps - 2 : lit && !live.flash) && app.redraw()) { drawAt = time; lit = live.flash > 0; }
     // by the clock, since `dt` stops at a tenth of a second (app.js), and draw by draw: one long pause is one late draw

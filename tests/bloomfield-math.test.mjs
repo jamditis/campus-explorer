@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -39,6 +39,15 @@ test('until a square is there, plain ground lies in its place: whole over the to
   assert.ok(Math.min(...ground.y) > bounds.min[1] && Math.max(...ground.y) < 80);
 });
 
+test('a spot is on the square whose plain ground lies under it, also where the things on it stand to one side', () => {
+  const { ground, squares } = JSON.parse(readFileSync(new URL('../viewer/bloomfield.json', import.meta.url), 'utf8')), on = (x, z) => squares.filter(s => covers(ground, s, x, z)).map(s => s.file);
+  assert.deepEqual(on(-80, 7650), ['bloomfield_-1_-4.glb']); assert.deepEqual(on(0, 7650), ['bloomfield_-1_-4.glb', 'bloomfield_0_-4.glb']); assert.deepEqual(on(3000, 7650), []);
+  for (const s of squares) {
+    const { position: p, index: [a, b, c] } = plainGround(ground, s), mid = k => (p[a * 3 + k] + p[b * 3 + k] + p[c * 3 + k]) / 3;
+    assert.deepEqual(on(mid(0), mid(2)), [s.file]);
+  }
+});
+
 /** An app as far as campusReady asks it. */
 function fakeApp(ready) {
   const on = new Map();
@@ -70,33 +79,7 @@ test('the land under a building is known from the net of heights, and a link beg
   const position = [1, 2, 3], target = [4, 5, 6]; assert.deepEqual([viewCentre({ mode: 'walk', position, target }), viewCentre({ mode: 'orbit', position, target }), viewCentre(null)], [{ x: 1, z: 3 }, { x: 4, z: 6 }, null]);
 });
 
-test('no square comes in while a film leads out of the town; "Go back" brings the rest, and a town that is left gets no more', async () => {
-  const settle = async () => { for (let i = 0; i < 20; i++) await null; };
-  const begin = () => {
-    const c = { done: [], halt: null, here: true, come: [] };
-    c.over = bringRest([1, 2, 3, 4, 5], {
-      lines: 2, held: () => c.halt, wanted: () => c.here, load: f => new Promise(r => { c.come.push(() => r(f)); }), unpack: async d => d, dress() {}, drop() {}, apart: async job => job(), add: (root, f) => c.done.push(f),
-    });
-    c.next = async () => { c.come.splice(0).forEach(f => f()); await settle(); };
-    c.stop = () => { let go; c.halt = new Promise(r => { go = r; }); return () => { c.halt = null; go(); }; };
-    return c;
-  };
-  const c = begin(); await settle(); await c.next(); assert.deepEqual(c.done, [1, 2]);
-  let resume = c.stop(); await c.next(); assert.deepEqual(c.done, [1, 2], 'what was on its way waits too'); assert.equal(c.come.length, 0, 'and nothing more is asked for');
-  resume(); await settle(); assert.deepEqual(c.done, [1, 2, 3, 4], 'the visitor went back'); await c.next(); await c.over; assert.deepEqual(c.done, [1, 2, 3, 4, 5]);
-  const d = begin(); await settle(); resume = d.stop(); await d.next(); d.here = false; resume(); await d.over; assert.deepEqual(d.done, []); // the campus is shown
-});
-
-test('a square that fails is tried once more, after the others', async () => {
-  const seen = [], warn = console.warn; console.warn = () => {};
-  try { await bringRest([1, 2], { lines: 1, held: () => null, wanted: () => true, load: async f => { seen.push(f); if (f === 1 && seen.length === 1) throw new Error('no'); return f; }, unpack: async d => d, dress() {}, drop() {}, add() {}, apart: async job => job() }); } finally { console.warn = warn; }
-  assert.deepEqual(seen, [1, 2, 1]);
-});
-
-test('a square that is dressed and does not get to stand is dropped: the visitor left between the two, or dressing failed', async () => {
-  const run = async (o) => { const did = []; let here = true; await bringRest([1], { lines: 1, held: () => null, wanted: () => here, load: async f => f, unpack: async d => `root ${d}`, dress: r => did.push(`dress ${r}`), add: r => did.push(`add ${r}`), drop: r => did.push(`drop ${r}`), apart: async job => job(), ...o(did, () => { here = false; }) }); return did; };
-  assert.deepEqual(await run(() => ({})), ['dress root 1', 'add root 1']);
-  assert.deepEqual(await run((did, leave) => ({ dress: r => { did.push(`dress ${r}`); leave(); } })), ['dress root 1', 'drop root 1']);
-  const warn = console.warn; console.warn = () => {}; let n = 0;
-  try { assert.deepEqual(await run(did => ({ dress: r => { did.push(`dress ${r}`); if (!n++) throw new Error('no'); } })), ['dress root 1', 'drop root 1', 'dress root 1', 'add root 1']); } finally { console.warn = warn; }
+test('jobs go one by one, each in its turn, and one that fails holds up nothing', async () => {
+  const log = [], job = inOrder(async () => { log.push('turn'); }), all = [job(async () => { log.push('a'); await new Promise(setImmediate); log.push('a ends'); return 1; }), job(() => { log.push('b'); throw new Error('no'); }), job(() => { log.push('c'); return 3; })];
+  assert.deepEqual((await Promise.allSettled(all)).map(r => r.value ?? r.reason.message), [1, 'no', 3]); assert.deepEqual(log, ['turn', 'a', 'a ends', 'turn', 'b', 'turn', 'c']);
 });

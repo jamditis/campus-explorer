@@ -74,3 +74,5 @@ export function walkedOn(way, p, now, card) {
 export const loudness = d => Math.max(0, 1 - d / HEARD_AT) ** 2;
 /** Where a glint is on its way over a card after `t` seconds (0 to 1), or null while it rests. */
 export const glintAt = t => { const k = (t % EVERY) / GLINT; return k < 1 ? k : null; };
+/** The glint's clock, `dt` later. At rest it ends the crossing under way and then stands just before the next one, which starts at the first touch. */
+export const glintClock = (t, dt, rests) => (rests && (glintAt(t) === null || glintAt(t + dt) === null) ? EVERY - 1e-6 : t + dt);

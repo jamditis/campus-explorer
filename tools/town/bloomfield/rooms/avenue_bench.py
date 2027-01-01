@@ -1,10 +1,10 @@
-"""A bench at the Six Corners beside Bloomfield Avenue, with a paper bag, a scarf and a cup. An
+"""A bench at Six Points beside Bloomfield Avenue, with a paper bag, a scarf and a cup. An
 invention."""
 
 import math
 
 import looks
-import sixcorners
+import sixpoints
 import things
 
 KEY = "bloomfield_avenue_bench"
@@ -12,7 +12,7 @@ TOP = 0.45  # of the kit's bench (tools/kit/kinds/furniture.py)
 
 
 def room(p):
-    at, look = sixcorners.BENCHES[4]
+    at, look = sixpoints.BENCHES[4]
     z = p.top(*at)
     return things.bench(KEY, at, math.radians(look), z, z + TOP, draw, card)
 

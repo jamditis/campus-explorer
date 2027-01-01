@@ -59,7 +59,9 @@ both sides), build and pack once, run all tests, take the same views before and 
      with arched windows and shutters, porches, steps, round roofs): `houseparts.py`. The other churches: `landmarks.py`.
    - Walks, lawns and brick fields round the halls are read from the aerial (`grounds.py`); the planted banks before Talbott
      Hall are from the scan (`T_BANKS` in `quad.py`, `talbott.py`).
-   - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess.
+   - Toney's Brook and two pools stand in `water.json` (`brook.py`); that its banks are walls is measured, the concrete is a guess. So is the
+     form of the footbridge east of Glen Ridge station. The scan leaves out Montgomery Street's bridge over the Parkway:
+     `parkway.py` has its place from the map and its height from both ends of the street (UNVERIFIED).
    - Town center, by hand: the Church on the Green, the library of 1927, Park United Methodist Church, Sacred Heart with its
      schools, town hall, post office, fire headquarters, the green with its monuments, 98 to 112 Broad Street, 11 to 57 Park Place.
    - Squares: all 72 have had their round, see "The squares of Bloomfield" below. The 10 buildings without a look have the
@@ -75,7 +77,7 @@ both sides), build and pack once, run all tests, take the same views before and 
      `bloomfield/streetscape.py`); the models are the [street kit](../tools/kit/README.md)'s, which says how to add one.
      Lamps, signals, hydrants, shelters and crossings of the main streets follow photographs of 2018 and 2019 (`streetscape.py`).
      The park at State Street and the tall sign are drawn by hand (`streetpark.py`), so are the brick paving and the curved
-     walls at the six corners (`sixcorners.py`). Lane lines, stop lines, arrows, hatched medians and the islands before the
+     walls at Six Points (`sixpoints.py`). Lane lines, stop lines, arrows, hatched medians and the islands before the
      college are read from the aerial (`streetlines.py`). Stop and yield signs stand only at the corners of `signs.json`,
      which somebody saw in the street; no rule adds one. Two of them find no spot at the curb: Municipal Plaza (31, -538) and
      the left sign at (-202, -316). The flashing lights of three crossings and of the one before Glen Ridge station are lit but
