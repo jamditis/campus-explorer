@@ -1,6 +1,8 @@
 // The clay tiles of the campus's roofs: one channel tile drawn in code, and where the tiles lie on a roof. Every slope
 // has a frame of its own, so channels run down it and courses lie along its eave, whatever way the building is turned.
 
+import { cellDice } from './noise-math.js';
+
 /** One tile in metres, and the size of its picture. Measured on Cole Hall: drone photographs of October 2024 laid on the
  *  planes of its roof, about 2,600 tiles in three pictures (0.208 to 0.211 m across, 0.290 to 0.292 m per course). */
 export const TILE = { across: 0.21, course: 0.29, px: 64, py: 88 };
@@ -175,4 +177,35 @@ export function slopes(xyz, index) {
   for (let q = 0; q < nrm.length; q += 3) { const l = Math.hypot(nrm[q], nrm[q + 1], nrm[q + 2]); if (l > 0) for (let k = 0; k < 3; k++) nrm[q + k] /= l; }
   const from = new Uint32Array(all); for (let i = 0; i < all; i++) from[i] = i < count ? i : more[i - count];
   return { at, from, index: tri, nrm };
+}
+
+/**
+ * The flat roofs among the triangles of a mesh. `xyz`: points in the world, `index`: three to a triangle. Returns for each point `way`, the way
+ * of its roof's sheets, along the longest edge that the roof ends in, in whole degrees 0 to 179 (255: on no flat roof), and `seed`, a number
+ * from 0 to 1 that all points of one roof share, and that only its place decides.
+ */
+export function flatRoofs(xyz, index) {
+  const n = xyz.length / 3, way = new Uint8Array(n).fill(255), seed = new Float32Array(n), level = [], at = new Map(), same = new Map(), v = (i, k) => xyz[3 * i + k];
+  for (let t = 0; t < index.length; t += 3) {
+    const a = index[t], b = index[t + 1], c = index[t + 2];
+    const ux = v(b, 0) - v(a, 0), uy = v(b, 1) - v(a, 1), uz = v(b, 2) - v(a, 2), wx = v(c, 0) - v(a, 0), wy = v(c, 1) - v(a, 1), wz = v(c, 2) - v(a, 2);
+    const x = uy * wz - uz * wy, y = uz * wx - ux * wz, z = ux * wy - uy * wx;
+    if (y > 0.995 * Math.hypot(x, y, z)) level.push(t);
+  }
+  const up = new Map(), edges = new Map(), best = new Map();
+  const find = i => { while (up.get(i) !== i) { up.set(i, up.get(up.get(i))); i = up.get(i); } return i; };
+  for (const t of level) {
+    for (let k = 0; k < 3; k++) { // points of one place are one: a corner can be there once for each colour
+      const i = index[t + k], key = `${Math.round(v(i, 0) * 100)},${Math.round(v(i, 1) * 100)},${Math.round(v(i, 2) * 100)}`;
+      if (!at.has(key)) { at.set(key, i); up.set(i, i); } same.set(i, at.get(key));
+    }
+    const [a, b, c] = [0, 1, 2].map(k => same.get(index[t + k])); up.set(find(b), find(a)); up.set(find(c), find(a));
+    for (const [p, q] of [[a, b], [b, c], [c, a]]) { const k = p < q ? p * n + q : q * n + p; edges.set(k, (edges.get(k) ?? 0) + 1); }
+  }
+  for (const [k, times] of edges) if (times === 1) { // an edge of one triangle only is the roof's own
+    const p = Math.floor(k / n), q = k % n, dx = v(q, 0) - v(p, 0), dz = v(q, 2) - v(p, 2), long = Math.hypot(dx, dz), r = find(p);
+    if (long > (best.get(r)?.long ?? 0)) best.set(r, { long, way: (Math.round(Math.atan2(-dz, dx) / DEG) + 360) % 180, seed: cellDice(Math.round(v(p, 0) + v(q, 0)), Math.round(v(p, 2) + v(q, 2))) });
+  }
+  for (const t of level) for (let k = 0; k < 3; k++) { const i = index[t + k], b = best.get(find(same.get(i))); way[i] = b?.way ?? 0; seed[i] = b?.seed ?? 0; }
+  return { way, seed };
 }

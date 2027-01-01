@@ -1,7 +1,10 @@
 // Which sides of a surface the ground and wall shader reads its pictures from (look.js `texturize`). A picture lies on a
 // surface along the three axes of the world, each side weighed by how much the surface faces it. Level ground and a wall
 // along an axis face one side alone, and the relief is gone 120 m away: what would count nothing is not read.
-// GLSL and the same formula in JavaScript (tests/triplanar.test.mjs).
+// GLSL and the same formula in JavaScript (tests/triplanar.test.mjs). Shingles lie on their slope instead: one side, whatever way it looks.
+
+import { SHINGLE } from './cladding-math.js';
+import { cellDiceGLSL } from './noise-math.js';
 
 /** A side with less than this share is not read. The others lose as much, so a side comes in from nothing: no line on a slope. */
 export const CUT = 0.02;
@@ -50,6 +53,17 @@ export const TRIPLANAR_GLSL = `
               if (w.z > 0.0 && (!sure || isX || isY)) c += textureGrad(tpMap, p.xy, dx.xy, dy.xy) * w.z;
             }
             return c;
+          }`;
+
+/** For a picture that lies along the slopes: `tpEave(n)`, the level way along a slope with the normal `n` (x and z), and `tpSlope(n)`, the place on the
+ * picture: metres along the eave and up the slope, times `tpScale`. The way up comes from the height alone, so that each course is level. One read for each picture. */
+export const SLOPE_GLSL = `
+          vec2 tpEave(vec3 n) { return length(n.xz) > 1e-3 ? normalize(vec2(n.z, -n.x)) : vec2(1.0, 0.0); }
+          vec2 tpSlope(vec3 n) { return vec2(dot(vTpPos.xz, tpEave(n)), vTpPos.y / max(length(n.xz), 0.05)) * tpScale; }
+          ${cellDiceGLSL('tpDice')}
+          float tpTab(vec2 p, vec2 dx, vec2 dy) { // the tone of a shingle; gone where a pixel sees a few of them
+            vec2 q = p * vec2(${f(SHINGLE.size / SHINGLE.tab)}, ${f(SHINGLE.size / SHINGLE.course)}); float row = floor(q.y);
+            return 1.0 + 0.34 * (tpDice(vec2(floor(q.x + 0.5 * mod(row, 2.0)), row)) - 0.5) * (1.0 - smoothstep(0.5, 2.5, ${f(SHINGLE.size / SHINGLE.course)} * max(length(dx), length(dy))));
           }`;
 
 /** How much of the relief is left at a pixel, by its distance. */
