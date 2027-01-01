@@ -17,7 +17,6 @@ import { compileReady } from './compile.js';
 import { createUpload } from './upload.js';
 import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
-import { createPictures } from './pictures.js';
 import { createLevels } from './levels.js';
 import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
@@ -45,11 +44,10 @@ const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeo
  * @param release called with (root) when a tile is dropped from memory
  */
 export function createWorld(app, prepare, release = () => {}) {
-  const { renderer, scene, camera, parts } = app;
+  const { renderer, scene, camera, parts, pictures } = app;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   const upload = createUpload(app); // the way to the graphics chip, in steps
   // a shared image is decoded once for all the tiles that use it, and no picture stays once the GPU has it (pictures.js)
-  const pictures = createPictures({ changed: () => app.invalidate(true) });
   let asks = null; // the parse that starts now: { owner, max }
   loader.register(parser => { if (asks) parser.textureLoader = pictures.loader(parser.textureLoader, asks); return { name: 'pictures' }; });
   renderer.domElement.addEventListener('webglcontextrestored', async () => {

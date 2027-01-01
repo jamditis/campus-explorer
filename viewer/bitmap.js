@@ -16,12 +16,14 @@ async function behindTiles(url) {
  * A browser that cannot do it gets an <img>.
  * `first`: a webp that other downloads wait for (viewer/hold.js). It shares the connection with the tiles, and fails
  * after 30 s with no data, so the caller has to try again. Every other image goes behind the tiles.
+ * `pictures` (viewer/pictures.js) lets the image go once the GPU has it, and brings it back after a lost context: until
+ * then the texture shows `rgba`. Without it the texture keeps its image.
  */
-export async function loadInto(texture, url, first = false) {
-  const blob = first ? new Blob([await fetchBytes(url)], { type: 'image/webp' }) : await behindTiles(url);
+export async function loadInto(texture, url, { first = false, pictures = null, rgba } = {}) {
+  const flip = texture.flipY, blob = first ? new Blob([await fetchBytes(url)], { type: 'image/webp' }) : await behindTiles(url);
   let image = null;
   try {
-    image = await createImageBitmap(blob, { imageOrientation: texture.flipY ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    image = await createImageBitmap(blob, { imageOrientation: flip ? 'flipY' : 'none', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
     texture.flipY = false;
   } catch {
     const src = URL.createObjectURL(blob); image = new Image(); image.src = src;
@@ -30,5 +32,6 @@ export async function loadInto(texture, url, first = false) {
   // the GPU texture of a stand-in has fixed storage of its size: dispose frees it (looked up by the old source), and the
   // next draw makes a new one of the file's size
   texture.dispose(); texture.source = new Source(image); texture.needsUpdate = true;
+  await pictures?.lend(new Map([[texture, { url, flip, rgba }]]));
   return texture;
 }

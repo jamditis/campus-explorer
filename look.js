@@ -128,13 +128,14 @@ for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.Shader
 for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
-/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture)`. */
+/** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
 function drawn(name, normals, done) {
-  const { w: width, h: height } = PICTURES[name], t = new THREE.DataTexture(new Uint8Array(normals ? [128, 128, 251, 255] : [160, 160, 160, 175]), 1, 1);
+  const { w: width, h: height } = PICTURES[name], rgba = normals ? [128, 128, 251, 255] : [160, 160, 160, 175], t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1);
+  const make = async () => ({ data: await aside(normals ? 'normals' : 'picture', { name }), width, height, close() { this.data = null; this.width = this.height = 0; } });
   t.colorSpace = normals ? THREE.NoColorSpace : THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
   t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true;
   t.needsUpdate = true;
-  aside(normals ? 'normals' : 'picture', { name }).then(data => { t.dispose(); t.source = new THREE.Source({ data, width, height }); t.needsUpdate = true; done(t); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
+  make().then(picture => { t.dispose(); t.source = new THREE.Source(picture); t.needsUpdate = true; done(t, { make, rgba }); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
   return t;
 }
 const inCode = name => ({ drawn: name, size: PICTURES[name].size });
@@ -237,7 +238,7 @@ const CROWN = crownLook(new THREE.MeshStandardMaterial({ color: new THREE.Color(
 CROWN.userData.shared = true; // stays when a tile leaves (texshare.js freeMaterials)
 
 /** `onChange` is called when something drawn changed without the camera moving; with true for what came with an arriving tile or picture and can wait a moment (app.js invalidate). */
-export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null) {
+export function createLook(renderer, scene, camera, onChange = () => {}, hold = createHold(), parts = null, pictures = null) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = exposureAt(90);
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -901,32 +902,33 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const texCache = {};
   // a picture goes to the graphics chip as it arrives, not in the next draw, where several at once would hold that up; the view may be still then
   const arrive = t => { renderer.initTexture(t); onChange(true); };
-  const fill = (t, url) => { loadInto(t, url).then(arrive, e => console.warn('texture did not load', e)); };
+  const fill = (t, url, rgba) => { loadInto(t, url, { pictures, rgba }).then(arrive, e => console.warn('texture did not load', e)); };
+  const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
   // only FIRST_CATS load.
   const standIn = rgba => {
     const c = document.createElement('canvas'); c.width = c.height = 1;
-    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba})`; g.fillRect(0, 0, 1, 1); return c;
+    const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba.slice(0, 3)},${rgba[3] / 255})`; g.fillRect(0, 0, 1, 1); return c;
   };
   const catTex = (c, suffix, rgba, colorSpace) => {
     const t = new THREE.Texture(standIn(rgba));
     t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    const get = () => fill(t, `./textures/${CATS[c].file}${suffix}.webp`);
+    const get = () => fill(t, `./textures/${CATS[c].file}${suffix}.webp`, rgba);
     if (FIRST_CATS.has(c)) get(); else hold.run(get);
     return t;
   };
   // two categories may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
   const picOf = c => CATS[c].file ?? c;
-  const texFor = c => texCache[picOf(c)] ??= CATS[c].drawn ? drawn(c, false, arrive) : catTex(c, '', '160,160,160,0.5', THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawn ? drawn(c, true, arrive) : catTex(c, '_n', '128,128,255,1', THREE.NoColorSpace);
+  const texFor = c => texCache[picOf(c)] ??= CATS[c].drawn ? drawn(c, false, made) : catTex(c, '', [160, 160, 160, 128], THREE.SRGBColorSpace);
+  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawn ? drawn(c, true, made) : catTex(c, '_n', [128, 128, 255, 255], THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
   const PAINT_MAX = 8;
   const paintUniforms = { pMap: { value: [] }, pBox: { value: [] }, pN: { value: 0 } };
-  const EMPTY = new THREE.DataTexture(new Uint8Array(4), 1, 1); EMPTY.needsUpdate = true;
-  const paintTex = url => { const t = new THREE.Texture(); t.flipY = false; hold.run(() => fill(t, url)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const NONE = [0, 0, 0, 0], EMPTY = new THREE.DataTexture(new Uint8Array(NONE), 1, 1); EMPTY.needsUpdate = true;
+  const paintTex = url => { const t = new THREE.Texture(); t.flipY = false; hold.run(() => fill(t, url, NONE)); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
   function setPaint(list, base) {
     if (list.length > PAINT_MAX) console.warn('paint layers beyond', PAINT_MAX, 'ignored:', list.slice(PAINT_MAX).map(p => p.file));
     paint = list.slice(0, PAINT_MAX).map(p => ({ ...p, tex: paintTex(base + p.file) }));
@@ -978,6 +980,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     hold.run(() => LAND.file && loadMap(LAND.file, 'landMap', 'landOn', 'land cover', THREE.SRGBColorSpace), true);
     hold.run(() => LAND.streets && loadMap(LAND.streets, 'streetMap', 'streetOn', 'street', THREE.NoColorSpace, THREE.RedFormat)); // after what the first view needs
   }
+  // without its picture (a lost context) the land map is grey, which the shader takes for lawn, and the others say: no street, no woods, nothing built.
   // a map that failed is tried again by the next material that needs it and on a timer (15 s, doubling to 4 min):
   // the far ground's tile stays loaded, so no later material may come
   const retry = {}, tries = {};
@@ -987,7 +990,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const t = new THREE.Texture();
     t.flipY = false; t.colorSpace = space; t.format = format; t.anisotropy = 4;
     CANOPY_U[map].value = t;
-    return loadInto(t, file, true).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
+    return loadInto(t, file, { first: true, pictures, rgba: map === 'landMap' ? undefined : NONE }).then(() => { if (CANOPY_U[map].value === t) { CANOPY_U[on].value = 1; arrive(t); } }, e => {
       if (CANOPY_U[map].value !== t) return; // replaced meanwhile (setLand)
       console.warn(`${what} map did not load`, e); CANOPY_U[map].value = EMPTY;
       tries[map] = (tries[map] ?? 0) + 1;

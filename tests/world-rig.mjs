@@ -11,6 +11,7 @@ globalThis.self ??= globalThis; globalThis.window ??= globalThis;
 export const THREE = await import('three');
 const { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 MeshoptDecoder.useWorkers = undefined; // no workers here
+const { createPictures } = await import('../viewer/pictures.js');
 const { createWorld } = await import('../viewer/world.js');
 const { createParts } = await import('../viewer/parts.js');
 
@@ -83,7 +84,7 @@ export async function campus({ files, tiles, levels, prepare = () => {}, release
     on(name, f) { (on[name] ??= []).push(f); }, emit(name, e) { for (const f of on[name] ?? []) f(e); }, invalidate() {}, isIdle: () => app.idle,
     focus: v => v.copy(focus ?? app.camera.position), canvas: null,
   };
-  app.parts = renderer.getContext?.().createBuffer ? createParts(renderer, app.scene) : noParts;
+  app.pictures = createPictures({ changed: () => app.invalidate(true) }); app.parts = renderer.getContext?.().createBuffer ? createParts(renderer, app.scene) : noParts;
   app.camera.position.set(at.x, up, at.z);
   const world = app.world = createWorld(app, prepare, release); app.on('camera', () => world.updateLevels()); // as scenery.js does
   const all = new Promise(r => app.on('scene:complete', r));

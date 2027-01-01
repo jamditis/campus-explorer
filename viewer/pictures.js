@@ -1,4 +1,4 @@
-// The pictures of the tiles between their file and the GPU. GLTFLoader decodes an image again for each tile that names it,
+// The pictures of the tiles and of the surfaces (look.js, treecards.js) between their file and the GPU. GLTFLoader decodes an image again for each tile that names it,
 // and three.js keeps every decoded picture for as long as the texture lives: width x height x 4 bytes in the page beside
 // the same on the GPU, 2 GB for the whole campus. Here a file is decoded once for all the tiles that use it, and a picture goes
 // once the GPU has it. A lost WebGL context needs them again: restore() reads the files again, from the browser's cache.
@@ -9,14 +9,14 @@ import { retryWait, SETTLE_FAILS } from './fetching.js';
 
 const PARALLEL = 4; // pictures that come back at once
 const blanks = new WeakSet();
-/** What a texture shows whose picture has gone: a grey, or a level relief for one that holds no colours. Seen only after a lost context, till the picture is back. */
-function blank(t) {
-  const im = new ImageData(new Uint8ClampedArray(t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [150, 150, 150, 255]), 1, 1);
+/** What a texture shows whose picture has gone: what its origin says (`rgba`), else a grey, or a level relief for one that holds no colours. Seen only after a lost context, till the picture is back. */
+function blank(t, rgba = t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [150, 150, 150, 255]) {
+  const im = new ImageData(new Uint8ClampedArray(rgba), 1, 1);
   blanks.add(im); return im;
 }
 const gone = im => !!im && (im.width === 0 || blanks.has(im)); // a closed ImageBitmap has no width
 
-/** The encoded picture of `origin`: { url } a file of its own, { url, image } that image of a GLB. */
+/** The encoded picture of `origin`: { url } a file of its own (`flip`: it stands on its head there), { url, image } that image of a GLB. One that is drawn in code has { make } in place of a file: a function that draws it again. */
 export async function pictureAt({ url, image }, get = fetch) {
   const res = await get(url); if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
   if (image === undefined) return res.blob();
@@ -24,7 +24,7 @@ export async function pictureAt({ url, image }, get = fetch) {
   const im = json.images[image], v = json.bufferViews[im.bufferView];
   return new Blob([new Uint8Array(buf, 28 + n + (v.byteOffset ?? 0), v.byteLength)], { type: im.mimeType });
 }
-const decodeAt = async origin => createImageBitmap(await pictureAt(origin), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' }); // as three.js ImageBitmapLoader does
+const decodeAt = async origin => (origin.make ? origin.make() : createImageBitmap(await pictureAt(origin), { ...(origin.flip && { imageOrientation: 'flipY' }), premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); // as three.js ImageBitmapLoader does
 
 /** `changed()`: a picture is back, so the view must be drawn again. `decode` and `wait` are for the tests. */
 export function createPictures({ changed = () => {}, decode = decodeAt, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
@@ -38,7 +38,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   function settle(im) {
     const e = made.get(im); if (!e || e.left.size || kept.has(im)) return;
     made.delete(im); im.close();
-    for (const t of e.all) { t.image = blank(t); sent.add(t); }
+    for (const t of e.all) { t.image = blank(t, from.get(t)?.rgba); sent.add(t); }
   }
   function forget({ target: t }) {
     t.removeEventListener('dispose', forget); t.onUpdate = null; from.delete(t); sent.delete(t);
@@ -94,8 +94,8 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
     release(owner) { for (const [key, e] of held) if (e.users.delete(owner) && !e.users.size) held.delete(key); },
     clear() { held.clear(); },
     /**
-     * The textures of a tile are ready to draw: from now on each lets its picture go when the GPU has it. `origins`: texture -> where its picture can
-     * be had again, or null when that is not known: then it stays. So do those of textures with one source (two placings of one image in a tile):
+     * These textures are ready to draw: from now on each lets its picture go when the GPU has it. `origins`: texture -> where its picture can
+     * be had again (and `rgba`, what it shows without), or null when that is not known: then it stays. So do those of textures with one source (two placings of one image in a tile):
      * three.js sends that once, and the second would find nothing.
      */
     async lend(origins, max = Infinity) {
@@ -105,7 +105,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
         if (!coming.has(t.source)) coming.set(t.source, bring(t, { ...o, max }).finally(() => coming.delete(t.source)));
         return coming.get(t.source);
       }));
-      const stays = ([t, o]) => !o || sources.get(t.source) > 1 || !t.image?.close; // close: an ImageBitmap
+      const stays = ([t, o]) => !o || sources.get(t.source) > 1 || !t.image?.close; // close: an ImageBitmap, or a picture drawn in code
       for (const e of fresh) if (stays(e)) { kept.add(e[0]); if (e[0].image) kept.add(e[0].image); }
       for (const [t, o] of fresh) if (!kept.has(t) && !kept.has(t.image) && !from.has(t)) { from.set(t, { ...o, max }); t.addEventListener('dispose', forget); watch(t); }
     },

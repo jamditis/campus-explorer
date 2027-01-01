@@ -9,6 +9,7 @@ app = {
   THREE, renderer, scene, camera, canvas,
   controls,          // OrbitControls; enabled only in orbit mode
   look,              // see look.js
+  pictures,          // viewer/pictures.js: decoded pictures go once the GPU has them, and come back after a lost context (campus.md "Shared images")
   world,             // see viewer/world.js
   input,             // see viewer/input.js
   player,            // see viewer/player.js. player.guide = { x, z, look } makes walk mode glide to (x, z) (follow me)
