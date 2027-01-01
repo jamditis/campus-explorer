@@ -67,6 +67,8 @@ export const streetGlow = (into, away) => sstep(...STREET_GLOW.edge, into) * sst
 export const LAND_LIFT = [0.87, 0.98, 0.68], WATER_LIFT = [1.75, 1.95, 1.75];
 /** The land cover map's open-land colour (landcover.py PAL base, linear): what grey in the map becomes on the model's ground. */
 export const LAND_BASE = [0.098, 0.141, 0.048];
+/** The lawn of a town outside that map: the map's open land as look.js draws it near the camera, 15 % of its colour off the 40 % that is not LAND_BASE. */
+export const LAWN_TONE = LAND_BASE.map((v, i) => (v + 0.4 * 0.15 * (0.2126 * LAND_BASE[0] + 0.7152 * LAND_BASE[1] + 0.0722 * LAND_BASE[2] - v)) * LAND_LIFT[i]);
 /** The street map (streetmap.webp, tools/web-export/streetmap.py): the pixel value at a street's edge and per metre from it, and the
  * asphalt's albedo (linear): what look.js makes of a road of the scripted build, so a road that goes on from the model onto
  * the far land keeps its tone. */

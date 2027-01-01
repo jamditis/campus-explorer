@@ -6,7 +6,8 @@ import { GRID, HALF, beamOf, beams, byCell, cellAt, closeJoints, cutAt, dressed,
   normal, parted, piecesOf, rodOf, single, staysWhole, strips, thinRods, together } from '../tools/web-export/level_geom.mjs';
 import { SURFACE } from '../viewer/weather-math.js';
 import { TONE as WATER } from '../viewer/water-math.js';
-import { KINDS, LAWN, WARM, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
+import { LAWN_TONE } from '../viewer/farview-math.js';
+import { KINDS, WARM, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
 import { closes, faced, forward, glassIn, isPanel, paneMesh, panesAt, panesOf, widened } from '../tools/web-export/level_panes.mjs';
 import { beds, bent, dome, extentOf, grown, lumps, planted, reachOf, seenTone } from '../tools/web-export/level_plants.mjs';
 import { lostEnds, lostRims, shareFar, skinMarks, skins, soup, spread, treeOf } from '../tools/web-export/level_check.mjs';
@@ -198,8 +199,7 @@ test('every kind has a real material name that the viewer puts into that kind, a
 
 test('the colours that look.js gives lawns, water, panes and paving are the ones repeated for the levels', () => {
   const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), numbers = re => re.exec(look)[1].split(',').map(Number);
-  const lawn = new THREE.Color().setHSL(...numbers(/const LAWN = new THREE\.Color\(\)\.setHSL\(([^)]*)\)/));
-  assert.ok(near(LAWN, lawn.toArray(), 1e-3), lawn.toArray().join());
+  assert.ok(look.includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
   assert.ok(near(lookOf({ name: 'SW_water_base', cat: 'water' }).drawn, WATER));
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);
