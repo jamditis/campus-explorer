@@ -1,12 +1,15 @@
 // Another place in the campus's scene: Bloomfield (viewer/bloomfield.js). Its roots stand in the same Three.js scene; the
 // campus's groups stay in it but hidden, and the campus's per-frame work pauses.
 
+import { stillGroup, freeze } from './still.js';
+
 // what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
 const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
 export function createAway(app, { trees, props }) {
+  const ground = stillGroup('away'); // the roots hang here: they stand still, as the campus's tiles do (still.js)
   let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
@@ -16,7 +19,7 @@ export function createAway(app, { trees, props }) {
   async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.world.holdCampus(true); app.world.useGuest(level);
+    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest(level);
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();
@@ -35,8 +38,8 @@ export function createAway(app, { trees, props }) {
   /** What the labels and the search know. */
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
-    root.visible = true; if (!root.parent) app.scene.add(root);
-    root.updateMatrixWorld(true); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
+    root.visible = true; if (!root.parent) ground.add(root);
+    freeze(root); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
@@ -45,12 +48,12 @@ export function createAway(app, { trees, props }) {
   function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
-  function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); app.scene.add(root); root.updateMatrixWorld(true); roots.push(root); }
+  function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); ground.add(root); freeze(root); roots.push(root); }
 
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
+    app.scene.remove(ground); roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       name(saved.places, saved.rooms); saved = null;
@@ -86,7 +89,7 @@ export function createAway(app, { trees, props }) {
         m.dispose();
       }
     });
-    app.scene.remove(root);
+    root.removeFromParent();
   }
   return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

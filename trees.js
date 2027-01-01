@@ -14,6 +14,7 @@ import { createPlants } from './viewer/plants.js';
 import { takeTrees } from './viewer/trees-find.js';
 import { farKinds, farShape, rowOf, hash2, leafColour, sheds } from './viewer/treecards-math.js';
 import { loadCards, loadBare, cardMaterial, cardGeometry, readTarget, upload } from './viewer/treecards.js';
+import { stillGroup } from './viewer/still.js';
 import { openOf, turnOf, spareOf, widen, holds } from './viewer/pick-math.js';
 import { thinPick, scaleLinear, swapBand, BARE_NEAR, SHRUB_REACH, SHRUB_THIN } from './viewer/treelod-math.js';
 
@@ -370,7 +371,7 @@ export function createTrees(app, onChange = () => {}) {
     if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
     if (far) { scene.remove(far); for (const o of far.children) { o.geometry.dispose(); o.dispose(); } }
-    far = new THREE.Group(); far.name = 'far_trees_cells'; const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
+    far = stillGroup('far_trees_cells'); const base = new THREE.Vector3(), rgb = [0, 0, 0], kinds = farKinds(rows);
     const beside = Array.from({ length: Math.floor(a.length / 5) }, (_, i) => {
       const [x, y, z, r, high] = a.subarray(i * 5, i * 5 + 5), shape = farShape(kinds, hash2(x, z), 2 * r * CROWN_FILL, high); return { shape, beside: [x, z, r * CROWN_FILL, y + 0.62 * shape.h, y + shape.h], crowd: 0 };
     });
