@@ -268,13 +268,14 @@ export function createPlayer(app) {
   function faceToward(x, z) {
     yaw = Math.atan2(-(x - position.x), -(z - position.z)); pitch = 0; basis(); place(0); app.invalidate();
   }
+  const middle = () => { const { x, z } = app.bounds.getCenter(new THREE.Vector3()); return { x, z }; };
   /** Back to the start: the spawn facing its landmark (app.walkIn), else where loading began, else the middle. */
   async function respawn() {
     const spawn = app.spawn?.() ?? null;
-    for (const start of [spawn, app.home, app.bounds.getCenter(new THREE.Vector3())]) {
+    for (const start of [spawn, app.home, middle()]) {
       if (!start) continue;
       for (const [dx, dz] of [[0, 0], [12, 0], [-12, 0], [0, 12], [0, -12], [30, 30], [-30, -30]]) {
-        const ok = await teleport(start.x + dx, start.z + dz, start === spawn ? start.y ?? null : null); // home and the middle know no height
+        const ok = await teleport(start.x + dx, start.z + dz, start.y ?? null); // without a height: the ground from above
         if (ok && start === spawn) faceToward(spawn.face.x, spawn.face.z);
         if (ok !== false) return ok; // arrived, or cancelled
       }

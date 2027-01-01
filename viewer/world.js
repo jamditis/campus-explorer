@@ -705,7 +705,7 @@ export function createWorld(app, prepare, release = () => {}) {
   }
 
   // The proxy stand-ins are not in the scene graph: drop their BVHs with the scene.
-  function home(at) { app.home ??= new THREE.Vector3(at.x, 0, at.z); }
+  function home(at) { app.home ??= { x: at.x, z: at.z }; }
 
   // ---- collision ----
   /** Bring the collision boxes of the meshes under `obj` to where they are now (doors.js, after a leaf moved). */

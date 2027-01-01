@@ -24,8 +24,8 @@ export function createAway(app, { trees, props }) {
     await turn(() => shareMaterials(root, materials));
   }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
-  async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name; `spawn`: its start, for Back to start and a walk from above) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `arrival`, or where `stand` puts them; `level(x, z)`: the height of its land. */
+  async function enter({ id, bounds, limit, spawn, arrival = spawn, placed, places, level = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
     app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest(level);
@@ -33,12 +33,12 @@ export function createAway(app, { trees, props }) {
     for (const root of list) take(root);
     placed?.(); show();
     app.bounds.min.set(...bounds.min); app.bounds.max.set(...bounds.max);
-    app.limit = { ...limit }; app.home = { x: spawn.x, z: spawn.z };
+    app.limit = { ...limit }; app.home = { x: arrival.x, y: arrival.y, z: arrival.z }; // is in from the first moment; the start can still be on its way
     app.spawn = () => ({ ...spawn, face: spawn.lookAt });
     name(places, []);
     app.emit('ground', { fresh: true }); // the map is of this place now
     if (stand) { await stand(); return; }
-    const { x, y, z, lookAt } = spawn; // the floor by its height: from above, a platform's roof is the ground
+    const { x, y, z, lookAt } = arrival; // the floor by its height: from above, a platform's roof is the ground
     await app.setMode('walk', { at: { x, y, z } });
     app.player.faceToward(lookAt.x, lookAt.z);
     app.player.pitch = Math.atan2(lookAt.y - y - 1.65, Math.hypot(lookAt.x - x, lookAt.z - z));

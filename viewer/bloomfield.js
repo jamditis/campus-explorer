@@ -10,6 +10,7 @@ import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
+import { STOPS } from './ride-math.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { createSmallRooms } from './smallrooms.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
@@ -78,15 +79,14 @@ export function createBloomfield(app, { away }) {
    * Everything that the visitor sees on arrival, loaded while the campus is still shown: `ready` settles when it can be entered, `roots` holds the dressed
    * squares, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
-  function prepare({ arrive, begin }) {
-    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
+  function prepare({ begin }) {
+    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
     let last = Promise.resolve(); const turn = sharing(clearing(), sliceFor);
     const inTurn = job => { const mine = last.then(turn).then(job); last = mine.catch(() => {}); return mine; }, alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
-      load.spawn = arrive ? meta.platform : meta.spawn;
-      const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.rest = rest;
+      const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), files = [meta.far, ...first]; load.rest = rest;
       const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
       await inLines(files, LINES, async f => {
         const file = await bytes(urlOf(f), how);
@@ -98,18 +98,20 @@ export function createBloomfield(app, { away }) {
     return load;
   }
 
-  /** From the campus to the town; `arrive`: by train, onto the platform; `shots`: the ride's scenes (ride-scenes.js); `scenes`: a campus button, which plays those of the campus station; `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
-  async function go({ arrive = false, scenes = false, shots = scenes ? SCENES.msu : null, at: begin = null, stand = null } = {}) {
+  // The visitor sees a train go, so they get off at a station: Bloomfield's, or on the way back the campus station or the stop they chose. Only who
+  // asked for a place (`stand`) is put there, and sees no station on the way.
+  /** From the campus to the town. `shots`: the scenes of the station where the train leaves (ride-scenes.js); `at` and `stand`: begin round that spot, where `stand` puts the visitor (a link's view, what the search found). */
+  async function go({ at: begin = null, stand = null, shots = stand ? [] : SCENES.msu } = {}) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
     film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
-    const load = prepare({ arrive, begin }), { roots } = load;
+    const load = prepare({ begin }), { roots } = load;
     try {
-      const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
+      const went = await film.play({ shots, more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
-      await load.ready; const { spawn, rest } = load;
-      await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
+      await load.ready; const { rest } = load;
+      await away.enter({ id: 'bloomfield', ...meta, arrival: meta.platform, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
       let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
       for (const square of rest) lay(square, lawn);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
@@ -136,18 +138,19 @@ export function createBloomfield(app, { away }) {
   /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
   const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
-  /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. A train and a campus button (`scenes`) play the scenes of the way home. */
-  async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
+  /** Back to the campus: to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. */
+  async function leave(stop, stand = null, at = null) {
     if (busy || app.away !== 'bloomfield') return;
+    if (!stand) stop ??= STOPS.msu;
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
     halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
       const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
-      const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
+      const went = await film.play({ shots: stop ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
       film.hold(); if (!went) { await restore(from); return; }
       try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
-      film.hold(); trip++; home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
+      film.hold(); trip++; home(stop); await (stop ? away.land(stop) : stand());
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; await film.end(); }
   }

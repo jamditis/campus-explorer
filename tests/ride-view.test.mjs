@@ -33,7 +33,7 @@ async function visit(set, { slow = null, lost = false, late = false, near = fals
   await app.setMode('walk', { at: { x: 0, y: null, z: 0 } });
   const town = createBloomfield(app, { away: createAway(app, { trees: { prepare() {}, visit() {}, join() {}, leave() {} }, props: { dress() {}, visit() {}, load: async () => {}, ready: async () => {} } }) });
   app.toBloomfield = async how => { await town.go(how); return true; }; app.toMontclair = stop => town.leave(stop); // app.js
-  return { ...c, player, said, told, asked, ride: createRide(app), open, close() { open(); c.close(); } };
+  return { ...c, town, player, said, told, asked, ride: createRide(app), open, close() { open(); c.close(); } };
 }
 /** Where the walker looks, level. */
 const ahead = p => [-Math.sin(p.yaw), -Math.cos(p.yaw)], along = ({ x, z, face }) => { const d = Math.hypot(face.x - x, face.z - z); return [(face.x - x) / d, (face.z - z) / d]; };
@@ -45,13 +45,13 @@ test('the ride home ends on the platform, under its canopy and not on the statio
   for (const [profile, slow] of [['full', null], ['full', 'sw_t_-1_6.glb'], ['lite', 'sw_t_-1_6.glb'], ['lite', 't_-1_6.glb']]) { // null: the whole campus is loaded
     const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile, whole: !slow }, { slow }), { player, ride, app, world } = c, p = player.position;
     try {
-      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, `${profile}: the station is far from the start`); await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05, `on Bloomfield's platform, under its roof, not at ${p.toArray()}`);
+      assert.equal(world.tiles.some(t => t.root && t.center[1] < 0), !slow, `${profile}: the station is far from the start`); await app.toBloomfield(); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05, `on Bloomfield's platform, under its roof, not at ${p.toArray()}`);
       const home = ride.rideBack('msu'); if (slow) {
         await until(() => c.asked.some(f => f.endsWith(slow))); await rest(200); assert.equal(app.away, 'bloomfield', 'the train is still under way while the platform loads'); c.open();
       }
       await home; assert.ok(player.placed && player.grounded); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
       const [a, b] = [ahead(player), along(STOPS.msu)]; assert.ok(a[0] * b[0] + a[1] * b[1] > 0.999, 'looks along the platform'); assert.equal(c.said.at(-1), 'Montclair State University station.');
-      if (!slow) { await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield', 'a second trip in the same visit'); await ride.rideBack('msu'); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05); }
+      if (!slow) { await app.toBloomfield(); assert.equal(app.away, 'bloomfield', 'a second trip in the same visit'); await ride.rideBack('msu'); assert.ok(Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05); }
     } finally { c.close(); }
   }
 });
@@ -63,7 +63,7 @@ test('a computer loads what only a near eye sees when the visitor comes near and
     const look = async () => { await rest(300); app.emit('frame', { dt: 0.3, time: performance.now() }); };
     try {
       app.world.profile === profile || assert.fail(`the page has the profile ${app.world.profile}`);
-      await app.toBloomfield({ arrive: true }); eye.set(START.x, START.y + 1.65, START.z); await look();
+      await app.toBloomfield(); eye.set(START.x, START.y + 1.65, START.z); await look();
       if (profile === 'lite') { await rest(100); await look(); assert.ok(!part() && !c.asked.some(f => /_near_/.test(f)), 'a phone'); continue; }
       await until(() => part() && !app.townFine.loading); await look(); assert.ok(part().visible, 'near');
       eye.y += 300; await look(); assert.ok(!part().visible, 'from high above'); eye.y -= 300; await look(); assert.ok(part().visible); assert.equal(c.asked.filter(f => /_near_/.test(f)).length, 1, 'once');
@@ -90,8 +90,20 @@ test('a train goes to Bloomfield, and from its platform home to the stop that wa
     app.trains = { tracks: { routes }, warm: async () => {}, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
     app.toBloomfield = async how => { went.push(how); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
     assert.ok(await player.teleport(x, z, y)); await ride.board();
-    assert.deepEqual(went[0], { arrive: true, shots: SCENES.msu }, 'by train, with the scenes of this station');
+    assert.deepEqual(went[0], { shots: SCENES.msu }, 'by train, with the scenes of this station');
     await ride.board(); assert.equal(went.length, 1, 'in Bloomfield a train goes only back'); await ride.rideBack('heights'); assert.equal(went[1], STOPS.heights); assert.equal(app.away, null);
+  } finally { c.close(); }
+});
+
+test('who asks only for the town or the campus gets off at its station; who asks for a place stands there', async () => {
+  const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', start = 't_0_0.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }), [start]: glb({ parts: [{ name: 'Lawn', at: [0, y - 1, 0], size: [160, 2, 160] }] }) };
+  const c = await visit({ files, tiles: [{ file: name, center: [-80, -1040] }, { file: start, center: [0, 0] }], whole: true }), { player, app, town } = c, p = player.position, off = s => Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z);
+  const to = spot => () => app.setMode('walk', { at: spot }), place = { x: START.x + 20, y: START.y, z: START.z + 5 }, lawn = { x: 10, y, z: 10 };
+  try {
+    assert.ok(off(STOPS.msu) > 900, 'the visitor is far from the station');
+    await town.go(); assert.ok(off(START) < 0.05, `the town: ${p.toArray()}`); await town.leave(); assert.ok(off(STOPS.msu) < 0.05, `the campus: ${p.toArray()}`);
+    await town.go({ at: place, stand: to(place) }); assert.ok(off(place) < 0.05, `a place in the town: ${p.toArray()}`);
+    await town.leave(undefined, to(lawn), lawn); assert.ok(off(lawn) < 0.05, `a place on the campus: ${p.toArray()}`);
   } finally { c.close(); }
 });
 
@@ -101,13 +113,13 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
   const tracks = parseTracks(JSON.parse(read('viewer/tracks.json'))), plan = planDay(JSON.parse(read('viewer/service.json')).timetables[0], tracks); let played = 0;
   try {
     app.trains = { tracks, plan, visit() {}, warm: async () => {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
-    const trip = app.toBloomfield({ arrive: true }); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
+    const trip = app.toBloomfield(); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
     assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');
     made['ride-button ride-end ride-back'].click(); await trip;
     assert.ok(!app.away && app.state.mode === 'walk' && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`); assert.deepEqual(c.told, [], 'no message: the visitor asked for it'); assert.ok(!document.body.classes.has('riding') && !app.covered);
     c.open(); await rest(100); assert.ok(!app.scene.children.some(o => /^bloomfield_/.test(o.name)));
-    await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05);
+    await app.toBloomfield(); assert.equal(app.away, 'bloomfield'); assert.ok(Math.hypot(p.x - START.x, p.y - START.y, p.z - START.z) < 0.05);
   } finally { c.close(); }
 });
 
