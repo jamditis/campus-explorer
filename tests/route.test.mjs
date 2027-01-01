@@ -286,3 +286,12 @@ test('the walked lines of the town have few jogs', () => {
   }
   assert.ok(n > 50 && after < before / 4, `${n} routes: ${before} jogs on the graph, ${after} on the walked line`);
 });
+
+test('the room of the campus comes from the walk on the model, one number for each edge', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url))), paths = read('paths'), list = read('paths-blocked');
+  assert.equal(list.rooms.length, paths.edges.length, 'run routecheck.mjs again');
+  paths.edges.forEach(([, , flags], i) => assert.equal(list.rooms[i] < 0, !!(flags & (STEPS | STREET)), `edge ${i}`));
+  const json = { nodes: [0, 0, 50, 0], edges: [[0, 1, 0, 0]], entrances: [] };
+  assert.deepEqual(parsePaths(json, { edges: [], rooms: [12 * 16 + 3] }).edges[0].room, [1.2, 0.3]);
+  assert.deepEqual(parsePaths(json, { edges: [], rooms: [1, 2] }).edges[0].room, parsePaths(json).edges[0].room, 'rooms of another graph are left');
+});

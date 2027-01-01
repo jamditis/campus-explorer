@@ -7,12 +7,12 @@ export const STEPS = 1, STEEP = 2, STREET = 4, CROSSING = 8;
 const STREET_COST = 1.25; // walking along a street counts a quarter longer than a footway
 const SNAP_M = 120;       // farther than this from any path, there is no route
 
-// [right, left]: metres that a walker may leave the middle of an edge on the way from its a to its b. The town's graph has
-// them measured (decimetres to the edge of the paving, 16 times the right and the left); else a walk has a little, a crossing its
-// stripes, a street more, and stairs are walked as they lie
+// [right, left]: metres that a walker may leave the middle of an edge on the way from its a to its b. Measured
+// (decimetres to the edge of the paving, 16 times the right and the left) in the town's graph, and for the campus in the `rooms` of
+// paths-blocked.json; else a walk has a little, a crossing its stripes, a street more, and stairs are walked as they lie
 const roomOf = (flags, measured) => {
-  if (Number.isFinite(measured)) return [(measured >> 4) / 10, (measured & 15) / 10];
-  const m = flags & STEPS ? STAIRS_M : flags & CROSSING ? 1 : flags & STREET ? 1.5 : 0.6; return [m, m];
+  if (measured >= 0) return [(measured >> 4) / 10, (measured & 15) / 10];
+  const m = flags & STEPS ? STAIRS_M : flags & CROSSING ? 1 : flags & STREET ? 1.5 : 0.3; return [m, m];
 };
 
 /**
@@ -28,7 +28,7 @@ export const edgeKey = (ax, az, bx, bz, flags) => {
  * Graph from paths.json: { x, z (Float64Array), edges [{ a, b, flags, grade, length }], adj [[edge index]], entrances }.
  * `blocked` (viewer/paths-blocked.json): edges the walker cannot follow on the model one way, from (fx, fz) to
  * (tx, tz), with the edge's flags: a rise higher than a step, ground too steep, or no ground ([[fx, fz, tx, tz, flags,
- * ...], ...]). Going down the
+ * ...], ...]), and the `rooms` of the edges where the graph has none. Going down the
  * same edge is fine (`oneWay`: the end no route leaves by it); an edge blocked both ways (`blocked`) takes no route.
  */
 export function parsePaths(json, blocked = null) {
@@ -42,11 +42,12 @@ export function parsePaths(json, blocked = null) {
     if (!shut.has(k)) shut.set(k, new Set());
     shut.get(k).add(end(fx, fz));
   }
+  const rooms = blocked?.rooms?.length === json?.edges?.length ? blocked.rooms : null; // of the graph as it was walked
   const edges = (json?.edges ?? []).map(([a, b, flags, grade, room], i) => {
     const from = shut.get(edgeKey(x[a], z[a], x[b], z[b], flags)), offA = !!from?.has(end(x[a], z[a])), offB = !!from?.has(end(x[b], z[b]));
     if (!(offA && offB)) { adj[a].push(i); adj[b].push(i); }
     return {
-      a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]), room: roomOf(flags, room),
+      a, b, flags, grade, length: Math.hypot(x[b] - x[a], z[b] - z[a]), room: roomOf(flags, room ?? rooms?.[i]),
       ...(offA && offB ? { blocked: true } : offA || offB ? { oneWay: offA ? a : b } : {}),
     };
   });

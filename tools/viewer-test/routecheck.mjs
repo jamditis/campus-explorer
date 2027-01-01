@@ -6,6 +6,8 @@
 // routes round those edges (down the same edge is fine), so a route does not send a walker up a bank it cannot climb
 // (the amphitheater's seating on the way to Dickson Hall).
 //   node tools/viewer-test/routecheck.mjs [--place bloomfield] [--url <site>] [--out viewer/paths-blocked.json]
+// Where the graph has no widths (the campus), it also writes `rooms`, one number for each edge in the order of the graph: how far a walker may leave the middle
+// before the paving ends (decimetres, 16 times the side to the right of a to b and the other side, as `rooms` in tools/places/town_walks.py), -1 for streets and stairs.
 // The graph is the one of this checkout, so a new one can be walked on a published model. --place: the graph of a town (viewer/paths-<place>.json) on the town's squares; writes viewer/paths-blocked-<place>.json.
 // It needs the whole model (`?all`): the built site (tools/web-export/site.sh) or --url, the published site. Run it in a
 // browser slot (slot.mjs), on a GPU if there is one; on halo it takes about 4 minutes. Runs that write to one folder go one after the other.
@@ -90,16 +92,41 @@ try {
       }
       return null;
     };
-    const edges = [];
+    // what one stands on at (x, z), seen from the height y + STEP
+    const under = (x, z, y) => {
+      const h = w.raycast(o.set(x, y + STEP, z), DOWN, STEP + 2); if (!h) return null;
+      const mat = [].concat(h.object.material)[0]?.name ?? '';
+      return { y: h.point.y, kind: /^SW_(lawn|mulch)/.test(mat) ? 'green' : /^SW_asphalt/.test(mat) ? 'asphalt' : /^SW_(concrete_(?!wall|curb)|pavers)/.test(mat) ? 'paved' : mat };
+    };
+    const roomOf = ([a, b, flags]) => {
+      const len = Math.hypot(X(b) - X(a), Z(b) - Z(a)); if (flags & 5) return -1; if (!len) return 0;
+      const ux = (X(b) - X(a)) / len, uz = (Z(b) - Z(a)) / len, most = flags & 8 ? [10, 10] : [15, 15], n = Math.ceil(len / 0.5);
+      let y = standing(surfaces(X(a), Z(a)))[0], seen = false; if (y === undefined) return 0;
+      for (let k = 0; k <= n; k++) {
+        const x = X(a) + ux * len * k / n, z = Z(a) + uz * len * k / n, mid = under(x, z, y); if (!mid) continue;
+        y = mid.y; if (mid.kind === 'green') continue; // a path that the model does not have
+        seen = true;
+        [1, -1].forEach((way, side) => {
+          for (let d = 1; d <= most[side]; d++) {
+            const at = under(x - uz * way * d / 10, z + ux * way * d / 10, y);
+            if (at && Math.abs(at.y - y) < 0.3 && (flags & 8 ? at.kind !== 'green' : at.kind === 'paved' || at.kind === mid.kind)) continue;
+            most[side] = d - 1;
+          }
+        });
+      }
+      return seen ? most[0] * 16 + most[1] : 0;
+    };
+    const edges = [], rooms = j.edges.some(e => e.length > 4) ? null : [];
     for (let i = 0; i < j.edges.length; i++) {
       const [a, b, flags] = j.edges[i];
       // each way on its own: a rise the walker cannot climb going up is a drop it walks down the other way
       const up = walk(X(a), Z(a), X(b), Z(b)), down = walk(X(b), Z(b), X(a), Z(a));
       if (up) edges.push([X(a), Z(a), X(b), Z(b), flags, up.why, ...up.at]);
       if (down) edges.push([X(b), Z(b), X(a), Z(a), flags, down.why, ...down.at]);
+      rooms?.push(roomOf(j.edges[i]));
       if (i % 200 === 0) await new Promise(r => setTimeout(r, 0));
     }
-    return { count: j.edges.length, edges };
+    return { count: j.edges.length, edges, rooms };
   }, [standing.toString(), graph]);
   // ways shut by hand, over planting the walker could cross: the model cannot tell, so they are carried over
   const kept = (existsSync(list) ? JSON.parse(readFileSync(list, 'utf8')).edges : []).filter(e => e[5] === 'planting');
@@ -108,7 +135,7 @@ try {
     source: `tools/viewer-test/routecheck.mjs: edges of paths${part}.json the walker cannot follow on the model`,
     checked: new Date().toISOString().slice(0, 10), of: res.count,
     format: '[fx, fz, tx, tz, flags, why, x, z]: the edge (its ends and flags) walked from (fx, fz) to (tx, tz), why the walker stops, and where',
-    edges,
+    edges, ...(res.rooms ? { rooms: res.rooms } : {}),
   };
   writeFileSync(out, JSON.stringify(body) + '\n');
   console.log(`${edges.length} ways blocked on ${res.count} edges: ${out}`);

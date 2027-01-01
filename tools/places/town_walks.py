@@ -33,6 +33,7 @@ JOG_DEG = 15.0
 WAY_M = 0.3  # half the width that is looked at under a straight way
 STRIPES_M = 1.2  # the stripes of a crossing go this far to either side
 ROOM_M = 1.5  # a walker leaves the middle of a walk no farther than this
+NO_STRIPES_M = 0.3
 SAME_M = 1.6  # a point of a walk this near the drawn one's middle lies on it
 NEW = -1  # the number of the edges that are no edge of the map
 
@@ -379,13 +380,14 @@ class Town:
         return self.walk.has(x, z) and not self.road.has(x, z)
 
     def rooms(self, nodes: list, edges: list) -> None:
-        """Adds to each walk and crossing how far a walker may leave its middle, decimetres: to the
-        edge of the paving, or of the stripes. 16 times the side to the right of a -> b (x to the
-        east, z to the south), and the other side."""
+        """Adds to each edge but stairs how far a walker may leave its middle, decimetres: on a walk
+        to the edge of the paving, on a crossing to that of the stripes, on a street to the lawn.
+        16 times the side to the right of a -> b (x to the east, z to the south), and the other
+        side."""
         for edge in edges:
             a, b, flags = nodes[edge[0]], nodes[edge[1]], edge[2]
             long = math.dist(a, b)
-            if flags & 5:
+            if flags & 1:
                 continue
             if not long:
                 edge.append(0)
@@ -393,18 +395,21 @@ class Town:
             nx, nz = -(b[1] - a[1]) / long, (b[0] - a[0]) / long
             most = [round((STRIPES_M if flags & 8 else ROOM_M) * 10)] * 2
             n = math.ceil(long / 0.5)
+            road = 0
             for i in range(n + 1):
                 x, z = a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n
-                if not flags & 8 and not self._paved(x, z):
+                if self.lawn.has(x, z) if flags & 12 else not self._paved(x, z):
+                    road += self.road.has(x, z)
                     continue  # the face of a curb, or a walk that is not drawn
                 for side, sign in enumerate((0.1, -0.1)):
                     for d in range(1, most[side] + 1):
                         p = x + nx * sign * d, z + nz * sign * d
-                        bare = self.lawn.has(*p) if flags & 8 else not self._paved(*p)
-                        if bare:
+                        if self.lawn.has(*p) if flags & 12 else not self._paved(*p):
                             most[side] = d - 1
                             break
-            edge.append(most[0] * 16 + most[1])
+            if road > 2 and not flags & 12:  # a walk over a roadway without stripes
+                most = [min(m, NO_STRIPES_M * 10) for m in most]
+            edge.append(round(most[0]) * 16 + round(most[1]))
 
     def _clear(self, a: tuple, b: tuple, over: list) -> bool:
         """Is the straight way from a to b paved on its width, or inside the crossings `over`."""

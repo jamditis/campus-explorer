@@ -37,7 +37,7 @@ export function createRoute(app) {
   const loadGraph = () => {
     const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetch(`./viewer/paths-blocked${of}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
     return map.loading ??= Promise.all([fetch(`./viewer/paths${of}.json`).then(r => r.json()), blocked()])
-      .then(([j, b]) => { map.unblocked = b ? parsePaths(j) : null; return (map.graph = parsePaths(j, b)); })
+      .then(([j, b]) => { map.unblocked = b ? parsePaths(j, { rooms: b.rooms }) : null; return (map.graph = parsePaths(j, b)); })
       .catch(() => { map.loading = null; return (map.graph = null); });
   };
   // a place every way to which crosses a blocked edge still gets a route, over it: better than none

@@ -264,8 +264,7 @@ class Town(unittest.TestCase):
         self.assertAlmostEqual(right, 14, delta=1)
         self.assertAlmostEqual(left, 4, delta=1)
         self.assertEqual(divmod(edges[1][4], 16), (left, right))
-        self.assertEqual(len(edges[2]), 5)
-        self.assertEqual([len(e) for e in edges[3:]], [4, 4])  # a street, stairs
+        self.assertEqual([len(e) for e in edges[2:]], [5, 5, 4])  # no room on stairs
 
 
 class Published(unittest.TestCase):
@@ -279,7 +278,7 @@ class Published(unittest.TestCase):
         for a, b, flags, grade, *room in d["edges"]:
             self.assertTrue(0 <= a < len(points) and 0 <= b < len(points) and a != b)
             self.assertTrue(flags & ~15 == 0 and grade >= -1)
-            self.assertEqual(len(room), 0 if flags & 5 else 1)
+            self.assertEqual(len(room), 0 if flags & 1 else 1)
             self.assertTrue(all(0 <= v < 256 for v in room))
         osm = {p.get("osm") for p in town["places"]}
         for e in d["entrances"]:
