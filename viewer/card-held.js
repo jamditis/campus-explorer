@@ -1,0 +1,144 @@
+// A card that was picked up: a real one in front of the eye, over a dark and soft still picture of what was seen (app.instead). It flies there from its
+// place, leans with the pointer or the phone, and turns over. Its text is card-view.js's. Nothing of the world is drawn while it is held.
+import * as THREE from 'three';
+import { cellDiceGLSL } from './noise-math.js';
+import { SHAPE, STUB_AT, NOTCH_AT } from './card-art.js';
+
+const FOV = 28, THICK = 0.011; // degrees of the eye that sees the card alone; its thickness, for a card 1 high
+const FLY = 0.45, LEAVE = 0.28; // seconds from its place to the eye, and away
+const LEAN = 0.24, REST = [-0.05, 0.1, -0.025]; // radians: the most it leans with the pointer, and how it is held
+const SOFT = 200; // pixels in the height of the soft picture
+const AWAY = [0.42, -0.42]; // where it goes when it is put away, in shares of the view: to the button of the found cards
+
+const FLAT = 'varying vec2 vUv; void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }';
+const BLUR = `uniform sampler2D from; uniform vec2 step1; varying vec2 vUv;
+  void main() { vec3 c = vec3(0.0); float w = 0.0; for (int i = -7; i <= 7; i++) { float g = exp(-float(i * i) / 18.0); c += g * texture2D(from, vUv + step1 * float(i)).rgb; w += g; } gl_FragColor = vec4(c / w, 1.0); }`;
+const BACK = `uniform sampler2D sharp, soft; uniform float k; varying vec2 vUv;
+  void main() { gl_FragColor = vec4(mix(texture2D(sharp, vUv).rgb, texture2D(soft, vUv).rgb * 0.5, k), 1.0); }`;
+const SHADE = `uniform float k; varying vec2 vUv;
+  void main() { vec2 d = abs(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * k * smoothstep(1.0, 0.62, d.x) * smoothstep(1.0, 0.7, d.y)); }`;
+const CARD_V = `varying vec2 vUv; varying vec3 vN, vSide, vEye;
+  void main() { vUv = uv; vSide = normal; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vEye = p.xyz; gl_Position = projectionMatrix * p; }`;
+// the light on it is that of the soft picture: its mean gives the strength and the tone, its sides the slope of it
+const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; varying vec2 vUv; varying vec3 vN, vSide, vEye;
+  ${cellDiceGLSL('hash')}
+  float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+  vec3 shown(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+  void main() {
+    vec3 n = normalize(vN), c = paper * 0.84;
+    if (vSide.z > 0.5) c = shown(texture2D(front, vUv).rgb); else if (vSide.z < -0.5) c = shown(texture2D(back, vec2(1.0 - vUv.x, vUv.y)).rgb);
+    vec2 e = min(vUv, 1.0 - vUv) * vec2(${SHAPE.toFixed(4)}, 1.0);
+    float worn = smoothstep(0.013, 0.0, min(e.x, e.y) + 0.016 * (noise(vUv * 41.0) - 0.3));
+    c = mix(c, vec3(0.97, 0.94, 0.86), worn * 0.5) * (0.985 + 0.03 * noise(vUv * 260.0));
+    vec3 a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
+    c *= mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
+    c += 0.13 * pow(max(dot(reflect(normalize(vEye), n), normalize(vec3(-0.3, 0.55, 0.78))), 0.0), 14.0);
+    gl_FragColor = vec4(c, 1.0);
+  }`;
+
+/** A ticket 1 high about its middle, with its two notches, its front to +z. Its caps are group 0, its rim group 1. */
+export function cardShape() {
+  const w = SHAPE / 2, r = 0.012, s = new THREE.Shape(), y = STUB_AT - 0.5, q = Math.PI / 2;
+  s.moveTo(-w + r, -0.5); s.lineTo(w - r, -0.5); s.absarc(w - r, r - 0.5, r, -q, 0); s.lineTo(w, y - NOTCH_AT); s.absarc(w, y, NOTCH_AT, -q, q, true);
+  s.lineTo(w, 0.5 - r); s.absarc(w - r, 0.5 - r, r, 0, q); s.lineTo(r - w, 0.5); s.absarc(r - w, 0.5 - r, r, q, 2 * q); s.lineTo(-w, y + NOTCH_AT); s.absarc(-w, y, NOTCH_AT, q, -q, true);
+  s.lineTo(-w, r - 0.5); s.absarc(r - w, r - 0.5, r, 2 * q, 3 * q);
+  const g = new THREE.ExtrudeGeometry(s, { depth: THICK, bevelEnabled: false, curveSegments: 6 }), p = g.attributes.position, uv = g.attributes.uv;
+  for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / SHAPE + 0.5, p.getY(i) + 0.5);
+  return g;
+}
+const ease = t => 1 - (1 - t) ** 3;
+
+/** `calm()`: whether the visitor wants less motion. */
+export function createHeld(app, calm) {
+  const { renderer } = app, scene = new THREE.Scene(), eye = new THREE.PerspectiveCamera(FOV, 1, 0.1, 60), T = Math.tan(FOV * Math.PI / 360);
+  const plane = new THREE.PlaneGeometry(2, 2), one = new THREE.PlaneGeometry(1, 1), mat = (vertexShader, fragmentShader, uniforms, more = {}) => new THREE.ShaderMaterial({ vertexShader, fragmentShader, uniforms, ...more });
+  const soft = [0, 1].map(i => new THREE.WebGLRenderTarget(4, 4, { depthBuffer: false, generateMipmaps: i === 1, minFilter: i ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter }));
+  const blur = mat(FLAT, BLUR, { from: { value: null }, step1: { value: new THREE.Vector2() } }, { depthTest: false, depthWrite: false });
+  const wall = mat(FLAT, BACK, { sharp: { value: null }, soft: { value: soft[1].texture }, k: { value: 0 } }, { depthTest: false, depthWrite: false });
+  const shade = mat('varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', SHADE, { k: { value: 0 } }, { transparent: true, depthWrite: false, depthTest: false });
+  const face = mat(CARD_V, CARD_F, { front: { value: null }, back: { value: null }, soft: { value: soft[1].texture }, paper: { value: new THREE.Color().setRGB(0.937, 0.89, 0.776) } }, { transparent: true }); // it is not, but so it comes after its shadow; that one lies so near that a card cuts it as it turns
+  const behind = new THREE.Mesh(plane, wall), under = new THREE.Mesh(one, shade), body = new THREE.Mesh(cardShape(), face), hand = new THREE.Group(); // hand: the card, and what holds it
+  behind.frustumCulled = false; behind.renderOrder = -2; under.renderOrder = -1; body.renderOrder = 1; hand.add(body); scene.add(behind, under, hand);
+  const passScene = new THREE.Scene(), pass = new THREE.Mesh(plane, blur); pass.frustumCulled = false; passScene.add(pass);
+
+  const from = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1 }, rest = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, lean = new THREE.Vector2(), want = new THREE.Vector2();
+  const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
+  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null;
+
+  /** What is on the canvas now becomes the picture behind the card: as it is, and soft. */
+  function keep() {
+    const size = renderer.getDrawingBufferSize(new THREE.Vector2());
+    if (!still || still.image.width !== size.x || still.image.height !== size.y) { still?.dispose(); still = new THREE.FramebufferTexture(size.x, size.y); still.minFilter = still.magFilter = THREE.LinearFilter; }
+    renderer.setRenderTarget(null); renderer.copyFramebufferToTexture(still);
+    const h = SOFT, w = Math.max(1, Math.round(h * size.x / size.y)); for (const r of soft) r.setSize(w, h);
+    const u = blur.uniforms; u.from.value = still; u.step1.value.set(1 / w, 0); renderer.setRenderTarget(soft[0]); renderer.render(passScene, eye);
+    u.from.value = soft[0].texture; u.step1.value.set(0, 1 / h); renderer.setRenderTarget(soft[1]); renderer.render(passScene, eye); renderer.setRenderTarget(null);
+    wall.uniforms.sharp.value = still;
+  }
+  /** The card at rest lies on the box that the page keeps for it: a card 1 high is that many pixels. */
+  function place() {
+    const w = innerWidth, h = innerHeight; eye.aspect = w / h; eye.updateProjectionMatrix();
+    const d = h / (2 * T * box.height); rest.p.set((box.left + box.width / 2 - w / 2) / box.height, (h / 2 - box.top - box.height / 2) / box.height, -d);
+  }
+  /** From the card's place in the world, as the walker's eye sees it, to the same place and size for this one. */
+  function start(mesh) {
+    if (!mesh) { from.p.copy(rest.p); from.p.y -= 0.5; from.q.setFromEuler(_e.set(-0.5, 0.3, 0)); from.s = 0.5; return; }
+    app.camera.updateMatrixWorld(); _m.copy(app.camera.matrixWorld).invert().multiply(mesh.matrixWorld).decompose(from.p, from.q, _s);
+    const k = Math.tan(app.camera.fov * Math.PI / 360) / T, far = -from.p.z; from.s = _s.y; from.p.set(from.p.x, from.p.y, -far * k); // the sides stay, the depth gives the lens
+  }
+  function pose(dt) {
+    const quick = calm(), g = over ? Math.PI : 0;
+    turn = quick ? g : turn + (g - turn) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - turn) < 0.002) turn = g;
+    _v.set(over || quick ? 0 : want.x, over || quick ? 0 : want.y, 0); lean.x += (_v.x - lean.x) * (1 - Math.exp(-dt * 10)); lean.y += (_v.y - lean.y) * (1 - Math.exp(-dt * 10));
+    const flat = 1 - Math.abs(turn) / Math.PI;
+    rest.q.setFromEuler(_e.set(REST[0] * flat + lean.y * LEAN, REST[1] * flat + lean.x * LEAN, REST[2] * flat, 'XYZ')).multiply(_q.setFromAxisAngle(Y, turn));
+    const k = ease(t); hand.position.lerpVectors(from.p, rest.p, k); hand.quaternion.copy(from.q).slerp(rest.q, k); hand.scale.setScalar(from.s + (1 - from.s) * k);
+    const s = hand.scale.x; under.position.copy(hand.position).add(_v.set(0.012, -0.03, -0.08).multiplyScalar(s)); under.scale.set(s * SHAPE * 1.25 * Math.max(0.15, Math.abs(Math.cos(turn))), s * 1.18, 1); shade.uniforms.k.value = state === 'out' ? 0 : k * k;
+    wall.uniforms.k.value = k;
+    return Math.abs(turn - g) > 0 || Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002;
+  }
+  function draw() {
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    if (state === 'in') t = Math.min(1, t + dt / FLY); else if (state === 'out') t = Math.max(0, t - dt / LEAVE);
+    if (calm()) t = state === 'out' ? 0 : 1;
+    if (state === 'out' && t === 0) { end(); return; }
+    const moves = pose(dt) || t < 1;
+    renderer.setRenderTarget(null); renderer.render(scene, eye);
+    if (moves) app.invalidate();
+  }
+  function end() {
+    off?.(); off = null; state = ''; app.instead = null; want.set(0, 0); lean.set(0, 0); face.uniforms.front.value = null;
+    const then = done; done = null; app.invalidate(); then?.();
+  }
+  /**
+   * Picks the card up. `front`, `back`: its pictures; `mesh`: the card in the world, or null for one from the stack; `rect`: where the page keeps its place.
+   * `taken` runs when the world's picture is kept: the card may leave the world then.
+   */
+  function open({ front, back, mesh, rect, taken }) {
+    if (state) end();
+    state = 'wait'; over = false; turn = 0; t = 0; box = rect; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh);
+    if (mesh) mesh.visible = false; // the picture behind is the place without it
+    off = app.on('drawn', () => { off(); off = null; keep(); app.look.sharpen(); taken?.(); state = 'in'; last = performance.now(); app.instead = draw; draw(); });
+    app.invalidate();
+  }
+  /** Puts it away; `atOnce`: a walker goes on and wants to see the way. `then` runs at the end. */
+  function close({ atOnce = false, then = null } = {}) {
+    if (!state) { then?.(); return; }
+    done = then; if (atOnce || state === 'wait' || calm()) { end(); return; }
+    from.p.copy(rest.p).add(_v.set(AWAY[0] * 2 * T * eye.aspect * -rest.p.z, AWAY[1] * 2 * T * -rest.p.z, 0)); from.q.setFromEuler(_e.set(0, 0, -0.5)); from.s = 0.12; state = 'out'; last = performance.now(); app.invalidate();
+  }
+  /** Before a card can be picked up: its programs and pictures go to the graphics chip, so that the pick-up does not wait for them. */
+  async function ready(...textures) {
+    for (const x of textures) renderer.initTexture(x);
+    face.uniforms.front.value ??= textures[0]; face.uniforms.back.value ??= textures[1];
+    await Promise.all([renderer.compileAsync(scene, eye), renderer.compileAsync(passScene, eye)]);
+  }
+  return {
+    open, close, ready, hand,
+    turn(on) { over = on; if (state) app.invalidate(); },
+    /** How far the pointer is from the card's middle, -1 to 1 each way: the card leans that way. */
+    lean(x, y) { want.set(THREE.MathUtils.clamp(x, -1, 1), THREE.MathUtils.clamp(y, -1, 1)); if (state && !over) app.invalidate(); },
+    place(rect) { box = rect; if (state) { place(); app.invalidate(); } },
+    get shown() { return !!state; }, get still() { return state === 'in' && t === 1 && turn === (over ? Math.PI : 0); },
+  };
+}

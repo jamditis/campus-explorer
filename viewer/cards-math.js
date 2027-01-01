@@ -1,25 +1,25 @@
 // Pure. The cards that a walker can find (viewer/cards.js, data in viewer/cards.json): their list, what is saved of them
-// on this device, when one is found, and the numbers for the panel.
+// on this device, when one can be picked up, and how it shines and sounds.
 
 /** The saved record's place in localStorage. Its form: {"v":1,"found":{"<card id>":"2027-01-03"}}. */
 export const KEY = 'campus-cards';
-/** Metres from a card to the walker's eye at which it is found, when they look its way; and the cosine of how far it may be from the middle of the view. */
+/** Metres from a card to the walker's eye at which it can be picked up, when they look its way; and the cosine of how far it may be from the middle of the view. */
 export const FOUND_AT = 1.8, FACING = 0.6;
-/** Metres within which a card not yet found is heard. */
-export const HEARD_AT = 9;
+/** Metres within which a card that lies there is heard, and within which it glints: little more than a room, so that they help only who is there. */
+export const HEARD_AT = 5, GLINT_AT = 6;
 /** A glint crosses a card in `GLINT` seconds, once in `EVERY`. */
 export const GLINT = 1.8, EVERY = 6;
 
 const text = v => typeof v === 'string' && v !== '';
 
 const link = v => /^https:\/\//.test(v.url);
-const good = c => ['id', 'room', 'number', 'place', 'year', 'title', 'what', 'of', 'text'].every(k => text(c?.[k])) && ['file', 'alt', 'credit', 'title', 'author', 'license'].every(k => text(c.picture?.[k])) && link(c.picture)
+const good = c => ['id', 'room', 'number', 'place', 'year', 'title', 'what', 'of', 'text'].every(k => text(c?.[k])) && ['file', 'alt', 'title', 'author', 'license'].every(k => text(c.picture?.[k])) && link(c.picture)
   && Array.isArray(c.facts) && c.facts.every(f => text(f?.[0]) && text(f[1])) && Array.isArray(c.sources) && c.sources.length > 0 && c.sources.every(s => text(s?.name) && link(s));
 
 /** The sets of cards.json, each with its cards, and each card with its kind as { name, icon }. A broken card, a second one of the same id and a set without cards are left out. */
 export function parseCards(json) {
   const ids = new Set(), list = v => (Array.isArray(v) ? v : []), kinds = new Map(list(json?.kinds).filter(k => text(k?.id) && text(k.name) && text(k.icon)).map(k => [k.id, k]));
-  return list(json?.sets).filter(s => text(s?.id) && text(s.many) && text(s.colour) && text(s.icon) && text(s.sign)).map(s => ({
+  return list(json?.sets).filter(s => text(s?.id) && text(s.sign)).map(s => ({
     ...s, cards: list(json.cards).filter(c => c?.set === s.id && good(c) && kinds.has(c.kind) && !ids.has(c.id) && ids.add(c.id)).map(c => ({ ...c, kind: kinds.get(c.kind) })),
   })).filter(s => s.cards.length);
 }
@@ -41,26 +41,24 @@ export const merged = (a, b) => ({ ...a, ...b, found: { ...b.found, ...a.found }
 /** The day of a date where the visitor is, as YYYY-MM-DD. */
 export const dayOf = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
-/** How many cards of a set are found. */
-export const countOf = (set, record) => set.cards.filter(c => hasCard(record, c.id)).length;
-/** The line that a find shows. */
-export const lineFor = (set, record) => `${countOf(set, record)} of ${set.cards.length} ${set.many} collected`;
+/** Of the cards `all`, [{ card, ... }], those that are found, the newest first; of one day the later in the list first. */
+export const foundOf = (all, record) => all.filter(e => hasCard(record, e.card.id)).reverse().sort((a, b) => record.found[b.card.id].localeCompare(record.found[a.card.id]));
 
-/** Whether a walker whose eye is at `eye` and who looks along `look` (one metre long) finds the card at `at`. Points are { x, y, z }. */
+/** Whether a walker whose eye is at `eye` and who looks along `look` (one metre long) can pick up the card at `at`. Points are { x, y, z }. */
 export function finds(at, eye, look) {
   const x = at.x - eye.x, y = at.y - eye.y, z = at.z - eye.z, d = Math.hypot(x, y, z);
   return d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
 /** What a screen reader says of a card: its front, then its back. */
 export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, value]) => `${label}: ${value}.`), c.text, c.note].filter(Boolean).join(' ');
-/** How large the name on a ticket's front is, in its text size: a short one fills the line, a long one goes on two or three. */
+/** How large a card's name is, in its text size: a short one fills the line, a long one goes on two or three. */
 export const nameSize = title => Math.min(3, Math.max(1.9, 31 / title.length));
 
-/** Metres from its card at which a large card closes, and how far a walker goes after a stop until it does. */
+/** Metres from its place at which a card in the hand is put away, and how far a walker goes after a stop until it does. */
 const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;
 /**
- * Whether a walker with a large card open has walked on. Who still walks up to the card keeps it; who has stood and walks again does not.
- * `way` is kept between the calls: { x, z, at, stop }; `p` where the walker is; `card` where the card is, or null for one opened from the panel.
+ * Whether a walker with a card in the hand has walked on. Who still walks up to its place keeps it; who has stood and walks again does not.
+ * `way` is kept between the calls: { x, z, at, stop }; `p` where the walker is; `card` where it lay, or null for one from the pile.
  */
 export function walkedOn(way, p, now, card) {
   if (card && Math.hypot(p.x - card.x, p.z - card.z) > LEFT_AT) return true;
@@ -72,7 +70,7 @@ export function walkedOn(way, p, now, card) {
   return !!way.stop && Math.hypot(p.x - way.stop.x, p.z - way.stop.z) > STEP;
 }
 
-/** How loud (0 to 1) a card not yet found is, `d` metres away. */
+/** How loud (0 to 1) a card is, `d` metres away. */
 export const loudness = d => Math.max(0, 1 - d / HEARD_AT) ** 2;
 /** Where a glint is on its way over a card after `t` seconds (0 to 1), or null while it rests. */
 export const glintAt = t => { const k = (t % EVERY) / GLINT; return k < 1 ? k : null; };

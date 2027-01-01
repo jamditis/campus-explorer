@@ -116,6 +116,7 @@ const app = {
   heading() { camera.getWorldDirection(_v); return gridToTrueBearing(THREE.MathUtils.radToDeg(Math.atan2(_v.x, -_v.z)), CAMPUS.lat, CAMPUS.lon); },
   hold: createHold(startup.profile === 'lite'), // downloads the first view does without; ui.js opens it
   covered: false, // the loading overlay (ui.js) or the film's still in a join (cinema.js) hides the view: nothing is drawn
+  instead: null, // draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   isIdle: () => performance.now() - lastMove > 400,
   toast(text) { app.emit('toast', { text }); },
   /** Tell a screen reader what the screen already shows elsewhere (no toast). */
@@ -643,9 +644,12 @@ function run(now, woken) {
   const settle = pace.view(now, changed, gliding); // a movement has ended: one sharp frame with fresh culling
   moving = changed;
   if (!app.covered && (changed || settle || dirty > 0)) {
-    app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
+    if (app.instead) app.instead();
+    else {
+      app.look.update(mode === 'orbit' ? controls.target : null, settle || (dirty > 0 && !swayFrame));
+      triangles = counted(renderer.info, () => app.look.render(pace.scale));
+    }
     swayFrame = false;
-    triangles = counted(renderer.info, () => app.look.render(pace.scale));
     if (dirty > 0) dirty--;
     drew = true; drawnAt = performance.now(); lazyAt = 0; // this draw shows whatever a lazy request was waiting for
     pace.drew(); frames++; app.emit('drawn');
@@ -668,7 +672,7 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
-// cards in the rooms of Bloomfield, and what is found of them (viewer/cards.js)
+// cards that lie about in Bloomfield, and those that were picked up (viewer/cards.js)
 const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;

@@ -1,8 +1,7 @@
 // The small map drawn from lines (viewer/map-campus.json, map-bloomfield.json): streets, footprints, water, tracks and signs
 // on a round map that turns with the view. What is too small to read at a scale is left out there, not shrunk. Canvas 2D
 // only, no three. hud.js loads it when the map first shows.
-import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
-import { parseSmallRooms } from './smallrooms-math.js';
+import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
 
 const UNIT = 4, CELL = 240; // steps in a metre in the files; metres of a square of lines that are drawn or skipped together
 const FONT = 'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
@@ -31,7 +30,7 @@ const trace = (path, pts, close) => { pts.forEach(([x, z], i) => (i ? path.lineT
 
 /** The lines of a place, by square, ready to draw. */
 function index(data) {
-  const cells = new Map(), streets = [], halls = [], blocks = []; // halls: the outlines of the university's buildings and the named ones; blocks: of all
+  const cells = new Map(), streets = [], halls = []; // halls: the outlines of the university's buildings and the named ones
   const cellOf = pts => {
     const x = pts.reduce((s, p) => s + p[0], 0) / pts.length, z = pts.reduce((s, p) => s + p[1], 0) / pts.length, key = `${Math.floor(x / CELL)} ${Math.floor(z / CELL)}`;
     let c = cells.get(key);
@@ -51,9 +50,9 @@ function index(data) {
   }
   for (const line of data.walks) add('walk', points(line));
   for (const line of data.rail) add('rail', points(line));
-  for (const [own, area, line] of data.buildings) { const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); blocks.push(ring); if (own) halls.push(ring); }
+  for (const [own, area, line] of data.buildings) { const ring = points(line); add(own ? 'own' : area > 420 ? 'large' : 'small', ring, true); if (own) halls.push(ring); }
   const ground = new Path2D(); for (const ring of data.ground) trace(ground, points(ring), true);
-  return { cells: [...cells.values()], ground, streets, halls, blocks, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
+  return { cells: [...cells.values()], ground, streets, halls, roads: [...widths].sort((a, b) => b[1].level - a[1].level || a[1].wide - b[1].wide) };
 }
 
 const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], [/^Irvin D\. /, ''], [/^Montclair State University /, ''], [/ & Learning Center$/, ''], [/^Harry A\. /, ''], [/ School of Business$/, ' School'], [/^Bloomfield (?=Presb|Public|Fire|College G)/, ''], [/ Athletic Center$/, ' Center'], [/^Student Recreation Center$/, 'Recreation Center'], [/^College of Communication and Media$/, 'CCOM']];
@@ -61,20 +60,9 @@ const SHORT = [[/^Susan A\. /, ''], [/^Alexander /, ''], [/^Francis A\. /, ''], 
 const shortStreet = name => name.replace(/ Avenue$/, ' Ave').replace(/ Street$/, ' St').replace(/ Road$/, ' Rd').replace(/ Place$/, ' Pl').replace(/ Drive$/, ' Dr').replace(/^(North|South) /, '');
 const shortName = p => (p.name.length > 16 && p.tags?.short_name) || SHORT.reduce((n, [a, b]) => n.replace(a, b), p.name);
 
-/** The mark of a building with a room to go in: a cream outline and a warm light, like a lit window. `px`: canvas pixels for a CSS pixel. */
-function drawRoom(ctx, { block, at }, view, px) {
-  const [u, v] = view.to(...at), r = Math.max(5 * px, 5.5 * view.k);
-  if (u < -r || v < -r || u > view.w + r || v > view.h + r) return;
-  ctx.beginPath(); trace(ctx, block.map(p => view.to(...p)), true); ctx.fillStyle = '#4a3a33'; ctx.fill();
-  ctx.lineJoin = 'round'; ctx.strokeStyle = 'rgba(40,33,24,.75)'; ctx.lineWidth = 4.2 * px; ctx.stroke(); ctx.strokeStyle = '#fbf1d8'; ctx.lineWidth = 2.1 * px; ctx.stroke();
-  const g = ctx.createRadialGradient(u, v, 0, u, v, r); g.addColorStop(0, '#ffeebe'); g.addColorStop(0.4, 'rgba(255,206,112,.95)'); g.addColorStop(1, 'rgba(255,190,90,0)');
-  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(u, v, r, 0, 7); ctx.fill();
-}
-
-/** The small map of `place` from its file's `data`; `smallRooms`: smallrooms.json, whose buildings get a mark. */
-export function createSmallMap(data, place, smallRooms) {
+/** The small map of a place from its file's `data`. */
+export function createSmallMap(data) {
   const D = index(data), glyphs = Object.fromEntries(Object.entries(GLYPH).map(([k, d]) => [k, new Path2D(d)]));
-  const rooms = parseSmallRooms(smallRooms, place).flatMap(({ ring }) => { const at = middle(ring), block = D.blocks.find(b => within(b, ...at)); return block ? [{ at, block }] : []; });
 
   /**
    * Draws into `ctx`. `at` [x, z]: the visitor; `away`: metres of the eye from what it looks at (orbit) or from the ground
@@ -117,7 +105,6 @@ export function createSmallMap(data, place, smallRooms) {
     fill('large', C.other); fill('own', C.own);
 
     flat();
-    for (const r of rooms) drawRoom(ctx, r, view, px);
     if (way) route(ctx, way, view, px);
     signs(ctx, { C, view, px, places, near, far, at, still, street, hall });
     return view;

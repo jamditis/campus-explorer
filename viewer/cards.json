@@ -1,12 +1,8 @@
 {
- "about": "The cards that a walker can find (viewer/cards.js). A card lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, `credit` who made it; viewer/card-type.json has the letters that a card can use. The back: `facts` (label, value), the story in `text` (50 to 75 words), `note` and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `icon` in the panel, `sign` on the ticket.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands below the card, the rest on its back: `facts` (label, value), the story in `text` (50 to 75 words), `note` and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
-   "many": "story cards",
-   "name": "Stories",
-   "colour": "#2f6f5e",
-   "icon": "M12 6.2C9.8 4.6 6.6 4.1 3 4.4v13.4c3.6-.3 6.8.2 9 1.8 2.2-1.6 5.4-2.1 9-1.8V4.4c-3.6-.3-6.8.2-9 1.8zM11 7.8v9.3c-1.7-.8-3.8-1.2-6-1.2V6.3c2.4 0 4.5.4 6 1.5z",
    "sign": "M12 1.5a10.5 10.5 0 1 0 .1 0ZM5.5 14.6H8.7L14.7 8.1H18.5V10.1H15.6L9.6 16.6H5.5Z"
   }
  ],
@@ -22,7 +18,7 @@
    "id": "canal-boats-uphill",
    "set": "story",
    "room": "bloomfield_parkhouse",
-   "number": "BLM-001",
+   "number": "1",
    "place": "Bloomfield",
    "year": "1831–1924",
    "title": "Morris Canal",
@@ -33,7 +29,6 @@
     "file": "morris-canal.webp",
     "sha256": "96d81dddde1b21a0c527231270bbdefdda71da1c0254c1e7eba20d17bdc2f348",
     "alt": "A long red boat full of coal rides up a grassy hill on rails. It sits in a big wooden cart. One worker stands on the boat and one beside the rails. A stone house stands behind them.",
-    "credit": "Picture: Campus Explorer",
     "title": "A 3D model of the boat and the hill",
     "author": "Campus Explorer",
     "license": "CC BY 4.0",
@@ -47,7 +42,7 @@
     ["Today", "John F. Kennedy Drive"]
    ],
    "text": "Workers dug the canal by hand. Most came from Ireland. Families ran most boats. Two mules pulled each boat. At the hill in Bloomfield, the boat floated onto a big cart on rails. A worker let water rush in to turn a big wheel. The wheel wound up a strong rope. The rope pulled the boat up the hill.",
-   "note": "We designed the engine house in this room ourselves.",
+   "note": "We made up this room.",
    "sources": [
     { "name": "Library of Congress", "url": "https://www.loc.gov/item/nj0903/" },
     { "name": "Scientific American, 1883", "url": "https://www.catskillarchive.com/rrextra/abnjmc.Html" },

@@ -182,17 +182,16 @@ if (document.documentElement.classList.contains('poster')) {
     <section><h3>Fly and walk</h3><dl>
       <dt>W A S D or arrows</dt><dd>Move</dd><dt>Mouse or right thumb</dt><dd>Look</dd><dt>Shift</dt><dd>Faster</dd><dt>Space</dt><dd>Jump, or rise when flying</dd><dt>Q or C, and E</dt><dd>Down and up when flying</dd><dt>Scroll</dt><dd>Flight speed</dd><dt>V</dt><dd>First or third person</dd><dt>Gamepad</dt><dd>Sticks move and look, A jumps</dd></dl></section>
     <section><h3>Anywhere</h3><dl>
-      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>U</dt><dd>Next weather (in orbit, Shift+U goes back)</dd><dt>K</dt><dd>Copy link</dd><dt>F</dt><dd>Full screen</dd><dt>Hold P</dt><dd>Cards found</dd><dt>I</dt><dd>About this map</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
+      <dt>1 2 3</dt><dd>Orbit, fly, walk</dd><dt>/</dt><dd>Find a place</dd><dt>O, T</dt><dd>Overview, top view</dd><dt>L, M</dt><dd>Labels, map</dd><dt>R, G</dt><dd>Measure, tour</dd><dt>N</dt><dd>Film (any key or click stops it)</dd><dt>[ and ]</dt><dd>Earlier and later sunlight</dd><dt>U</dt><dd>Next weather (in orbit, Shift+U goes back)</dd><dt>K</dt><dd>Copy link</dd><dt>F</dt><dd>Full screen</dd><dt>I</dt><dd>About this map</dd><dt>Esc</dt><dd>Release the mouse or close a tool</dd></dl></section>
   </div>
   <form method="dialog"><button type="submit" id="help-close">Close</button></form>
 </dialog>
 <div id="toast" class="card" role="status" aria-live="polite" hidden></div>
-<p id="found-line" aria-hidden="true" hidden></p>
-<div id="cards-held" class="card" hidden><ul class="cards"></ul></div>
 <p id="say" class="sr-only" role="status" aria-live="polite"></p>
 <button type="button" id="immersive-exit" class="card" hidden>Show controls</button>
 <div id="info-dock">
   <span id="credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a></span>
+  <button type="button" id="cards-open" class="icon" aria-label="Your cards" title="Your cards" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M8.2 4.2 13 3a1 1 0 0 1 1.2.7l2.2 8.8a1 1 0 0 1-.7 1.2l-1.7.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><rect x="4" y="5.6" width="7.6" height="11.2" rx="1" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></button>
   <button type="button" id="info-toggle" class="icon" aria-expanded="false" aria-controls="info" aria-label="About this map" title="About this map (I)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="10" cy="6.3" r="1.2" fill="currentColor"/><path d="M10 9v5.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </div>
 <section id="info" class="card" aria-labelledby="info-title" hidden>
@@ -203,7 +202,6 @@ if (document.documentElement.classList.contains('poster')) {
     <dt>Position</dt><dd id="info-position"></dd>
     <dt>Drawing</dt><dd id="performance" aria-live="off"></dd>
   </dl>
-  <section id="cards" aria-label="Cards found" hidden><ul class="cards"></ul></section>
   <p id="model-updated"></p>
   <details>
     <summary>Notes</summary>
