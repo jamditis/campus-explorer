@@ -19,18 +19,23 @@ export function walkable({ ny, name = '', cat = '' }) {
   return ny >= FLAT && cat !== 'bark' && !TREE.test(name);
 }
 
-/** The land itself, by the exporter's names: terrain, paved and planted ground, streets and the skirt. Not the foot of a wall sunk into it. */
-export const LAND = /^((SW|MID|MH|WS\d+|WJ|OK|North)_)?(terrain|ground)_|^Terrain_|^Context_skirt|^MID_streets|_LiDAR_patch|_lawn_embankment/i;
+/**
+ * What was built and is no land, by the exporter's names: the scripted builds except their ground (the foot of a wall sunk into
+ * the land is walkable from above), and the far houses. Every other name counts as land (tools/web-export/buried.mjs has the same line).
+ */
+export const BUILT = /^(SW_(?!ground_)|far_houses)/;
+/** Metres a point can be under a sheet of land and still count as over it: a second sheet can lie just below. */
+export const SUNK = 1;
 /** Two sheets of land closer than this have no room between them: one ground. A deck or a bridge stands higher. */
 export const LAYER = 3;
 
 /**
  * The land under a point at height `y`, from the heights of the land sheets over one spot, highest first. The highest
- * sheet that the point is over (`sunk` metres under it still counts), else the lowest; sheets that lie close over that
+ * sheet that the point is over (SUNK under it still counts), else the lowest; sheets that lie close over that
  * one are the same ground. null where there is no land.
  */
-export function landIn(heights, y, sunk = 1) {
-  let i = heights.findIndex(h => h <= y + sunk);
+export function landIn(heights, y) {
+  let i = heights.findIndex(h => h <= y + SUNK);
   if (i < 0) i = heights.length - 1;
   while (i > 0 && heights[i - 1] - heights[i] < LAYER) i--;
   return heights[i] ?? null;

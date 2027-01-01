@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB, LAND, landIn } from '../viewer/ground-math.js';
+import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB, BUILT, landIn } from '../viewer/ground-math.js';
 
 // A column of surfaces under one point, highest first, as a ray straight down meets them.
 const column = list => top => list.find(s => s.y < top) ?? null;
@@ -80,7 +80,7 @@ test('the land under a point is told by its sheets: close ones are one ground, a
   assert.equal(landIn([], 100), null);
 });
 
-test('land surfaces are told from the parts of buildings that say ground', () => {
-  for (const name of ['SW_ground_quads_lawn_-1_0', 'Terrain_LiDAR_DTM_1m_pf_1', 'North_terrain_LiDAR_1m', 'WS60_terrain_edge_apron_LiDAR_to_skirt', 'Context_skirt_lite_3', 'MID_streets_far_20261015ag']) assert.ok(LAND.test(name), name);
-  for (const name of ['SW_Blanton_Hall_ground_walls001', 'SW_Richardson_Hall_ground_entrance_1', 'SW_Red_Hawk_Deck_levels_slabs_UNVERIFIED', 'far_houses_osm']) assert.ok(!LAND.test(name), name);
+test('what was built is told from the land, whatever the land is called', () => {
+  for (const name of ['SW_ground_quads_lawn_-1_0', 'Terrain_LiDAR_DTM_1m_pf_1', 'M3b_north_LiDAR_DTM_1m_west_rail_corridor_UNVERIFIED_seam_mesh', 'WF_east_dorm_LiDAR_terrain_patch_UNVERIFIED', 'Context_skirt_lite_3']) assert.ok(!BUILT.test(name), name);
+  for (const name of ['SW_Blanton_Hall_ground_walls001', 'SW_Richardson_Hall_ground_entrance_1', 'SW_Red_Hawk_Deck_levels_slabs_UNVERIFIED', 'far_houses_osm']) assert.ok(BUILT.test(name), name);
 });

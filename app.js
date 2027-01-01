@@ -30,7 +30,7 @@ import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-m
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { floorPose } from './viewer/pose-math.js';
-import { LAND, LAYER, landIn, surfacesDown } from './viewer/ground-math.js';
+import { BUILT, FLAT, LAYER, SUNK, landIn, surfacesDown } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
@@ -508,14 +508,19 @@ for (const type of ['tile', 'tile:gone', 'level', 'ground', 'away']) app.on(type
 const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 /**
  * The height of the ground under a point at height `y`, above `y` when the point has sunk into it; null where it is not known. Told by
- * the land's own surfaces (ground-math.js landIn), so a roof or a floor is not taken for it. In a town, which has its net of land
+ * the land's sheets (ground-math.js landIn, BUILT), so a roof, a floor or a footing is not taken for it. In a town, which has its net of land
  * heights, else the lowest surface. With neither (a building the terrain is cut under, or full tiles that are not in: the last detail
  * level's then) a surface farther over the point than a storey is a roof.
  */
 function groundUnder(x, z, y) {
   const w = app.world; let low;
   if (w.isReady(x, z)) {
-    const cast = top => { const h = w.raycast(_from.set(x, top, z), DOWN); return h && { y: h.point.y, ny: LAND.test(h.object.name) ? h.normal.y : 0 }; };
+    let found = false; // nothing under the first sheet of land that the point is over changes the answer
+    const cast = top => {
+      const h = !found && w.raycast(_from.set(x, top, z), DOWN); if (!h) return null;
+      const name = h.object.name, land = !BUILT.test(name); found = land && h.normal.y >= FLAT && h.point.y <= y + SUNK;
+      return { y: h.point.y, ny: land ? h.normal.y : 0, name };
+    };
     const land = landIn(surfacesDown(cast, app.bounds.max.y + 50), y);
     if (land !== null) return land;
     low = w.groundsAt(x, z).at(-1) ?? null;
