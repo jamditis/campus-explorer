@@ -135,6 +135,13 @@ def platform(way):
     return Polygon(ring).buffer(0)
 
 
+def trackbed():
+    """The bed from platform to platform, a little under both their edges."""
+    s0, s1 = EAST[0], WEST[1]
+    at = [s0 + (s1 - s0) * i / 16 for i in range(17)]
+    return Polygon([(s, middle(s) - 3.7) for s in at] + [(s, middle(s) + 3.7) for s in at[::-1]])
+
+
 def well():
     """What the west stair opens in the ground (tracks' frame)."""
     s0, s1, v0, v1 = FLIGHT
@@ -145,7 +152,8 @@ def raised():
     """Where a platform is the ground; under the bridge the street is."""
     f, bridge = frame(), street()
     bed = box(EAST[0], -5.4, WEST[1], 5.4)  # and the strip between it and the track
-    out = unary_union([q.difference(bridge) for q in (platform(-1), platform(1), bed)] + [well()])
+    parts = (platform(-1), platform(1), bed, trackbed())
+    out = unary_union([q.difference(bridge) for q in parts] + [well()])
     return unary_union([Polygon([f.xy(*q) for q in g.exterior.coords]).buffer(0)
                         for g in getattr(out, "geoms", [out])])  # fmt: skip
 
@@ -175,7 +183,8 @@ def mend(d):
     ends = ((side(v, east), v) for v, east in ((-10.9, 0), (-10.9, 1), (5.9, 1), (5.9, 0)))
     bed = d["decks"]["rail"]
     whole = unary_union([Polygon(r[0], r[1:]).buffer(0) for r in bed["area"]]
-                        + [Polygon([f.xy(*q) for q in ends])])  # fmt: skip
+                        + [Polygon([f.xy(*q) for q in ring])
+                           for ring in (ends, trackbed().exterior.coords)])  # fmt: skip
     bed["area"] = [rings(g) for g in areas(whole)]
 
 
