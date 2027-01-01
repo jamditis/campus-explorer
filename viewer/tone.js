@@ -44,7 +44,7 @@ export const MEASURED = {
 
 /** What the viewer makes of an asphalt's colour. Colours sampled from the ortho come out far too pale (up to linear
  * 0.58, like fresh concrete): each surface keeps its relative tone, between the tones the photographs show, `low` (the
- * old roads) and `high` (grey lots and the roads of the scripted build). Then WARM in look.js: channel gains, and the
+ * old roads) and `high` (grey lots and the roads of the scripted build). Then `warm` in surfaces.js: channel gains, and the
  * share of its hue it loses. */
 export const ASPHALT = { gain: 0.42, low: 0.11, high: 0.19, warm: [1.04, 1, 0.92], desat: 0.55 };
 /** The factor on an asphalt's colour (linear r, g, b) that brings its light between those tones. */

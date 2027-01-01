@@ -7,7 +7,7 @@ import { GRID, HALF, beamOf, beams, byCell, cellAt, closeJoints, cutAt, dressed,
 import { SURFACE } from '../viewer/weather-math.js';
 import { TONE as WATER } from '../viewer/water-math.js';
 import { LAWN_TONE } from '../viewer/farview-math.js';
-import { KINDS, WARM, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
+import { KINDS, joinKinds, lookOf, sheetTone, vertexColour } from '../tools/web-export/level_look.mjs';
 import { closes, faced, forward, glassIn, isPanel, paneMesh, panesAt, panesOf, widened } from '../tools/web-export/level_panes.mjs';
 import { beds, bent, dome, extentOf, grown, lumps, planted, reachOf, seenTone } from '../tools/web-export/level_plants.mjs';
 import { lostEnds, lostRims, shareFar, skinMarks, skins, soup, spread, treeOf } from '../tools/web-export/level_check.mjs';
@@ -197,14 +197,13 @@ test('every kind has a real material name that the viewer puts into that kind, a
   }
 });
 
-test('the colours that look.js gives lawns, water, panes and paving are the ones repeated for the levels', () => {
-  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8'), numbers = re => re.exec(look)[1].split(',').map(Number);
+test('the colours that look.js gives lawns, water and panes are the ones repeated for the levels', () => {
+  const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
   assert.ok(look.includes('const LAWN = new THREE.Color(...LAWN_TONE);') && near(lookOf({ name: 'SW_lawn_base', cat: 'grass' }).drawn, LAWN_TONE));
   assert.ok(near(lookOf({ name: 'SW_water_base', cat: 'water' }).drawn, WATER));
   const [, pane, share] = /m\.color\.lerp\(new THREE\.Color\('(#\w+)'\), ([\d.]+)\)/.exec(look), color = [0.2, 0.3, 0.4];
   const glass = new THREE.Color(...color).lerp(new THREE.Color(pane), +share);
   assert.ok(near(lookOf({ name: 'SW_glass_window', cat: 'glass', color }).drawn, glass.toArray(), 1e-3));
-  for (const k of ['brick', 'concrete', 'pavers']) assert.deepEqual(WARM[k], numbers(new RegExp(`const WARM = \\{.*?\\b${k}: \\[([^\\]]*)\\]`)), k);
 });
 
 test('the tone of a surface is counted once: the kind\'s own colour times the vertex colour is the colour of the full tile', () => {

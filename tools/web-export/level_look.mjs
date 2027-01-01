@@ -10,14 +10,12 @@
 import { fixCat, isSeeThroughSolid, shrubPart } from '../../viewer/cat.js';
 import { ASPHALT, asphaltGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
 import { LAWN_TONE, leafGreen, ownLeaf } from '../../viewer/farview-math.js';
+import { SURFACES } from '../../viewer/surfaces.js';
 import { lampKind, litSurface } from '../../viewer/lamp-math.js';
 
 const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
-/** What look.js WARM makes of a colour: it loses a share of its hue, then each channel has its gain. */
+/** What the `warm` of a kind of surface makes of a colour: it loses a share of its hue, then each channel has its gain. */
 const warmed = (c, [r, g, b, desat]) => { const l = lum(c); return [r, g, b].map((k, i) => (c[i] + (l - c[i]) * desat) * k); };
-export const WARM = {
-  brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1, 0.92, 0.55], pavers: [1.04, 1, 0.94, 0.55],
-};
 const PLAIN = [1, 1, 1, 0], WHITE = [1, 1, 1];
 const WATER = [0.012, 0.03, 0.03], TURF = [0.03, 0.12, 0.04]; // water-math.js TONE; tone.js TURF
 const PANE = [0.0116, 0.0194, 0.0273]; // look.js: a window's own colour goes four fifths of the way to #1c262e
@@ -29,12 +27,12 @@ const paned = c => c.map((v, i) => 0.2 * v + 0.8 * PANE[i]);
  * what the viewer draws where the vertex colour is white (`drawn`). `ground` lies on the ground.
  */
 export const KINDS = {
-  asphalt: { name: 'SW_asphalt_base', cat: 'asphalt', drawn: WARM.asphalt.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
+  asphalt: { name: 'SW_asphalt_base', cat: 'asphalt', drawn: SURFACES.asphalt.warm.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
   // shows the paint layers of paint.json
-  lot: { name: 'fn_lot_asphalt', cat: 'asphalt', drawn: WARM.asphalt.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
-  concrete: { name: 'SW_concrete_carparc_white', cat: 'concrete', drawn: WARM.concrete.slice(0, 3), ground: true },
-  pavers: { name: 'SW_pavers_977f78', cat: 'pavers', drawn: WARM.pavers.slice(0, 3), ground: true },
-  brick: { name: 'SW_brick_calcia_brick', cat: 'brick', drawn: WARM.brick.slice(0, 3) },
+  lot: { name: 'fn_lot_asphalt', cat: 'asphalt', drawn: SURFACES.asphalt.warm.slice(0, 3).map(v => v * ASPHALT.high), ground: true },
+  concrete: { name: 'SW_concrete_carparc_white', cat: 'concrete', drawn: SURFACES.concrete.warm.slice(0, 3), ground: true },
+  pavers: { name: 'SW_pavers_977f78', cat: 'pavers', drawn: SURFACES.pavers.warm.slice(0, 3), ground: true },
+  brick: { name: 'SW_brick_calcia_brick', cat: 'brick', drawn: SURFACES.brick.warm.slice(0, 3) },
   plaster: { name: 'SW_stucco_student_center_white', cat: 'plaster', drawn: WHITE },
   stone: { name: 'SW_stone_boulder', cat: 'stone', drawn: WHITE },
   gravel: { name: 'SW_gravel_a39480', cat: 'gravel', drawn: WHITE, ground: true },
@@ -87,21 +85,21 @@ export function lookOf({ name, object = '', cat = '', color = WHITE, blend = fal
   if (shrubPart(name) || (cards && !ownLeaf(name))) return is('shrub', SHRUB); // the viewer gives these leaves its own greens
   if (own === 'leaf' || CLUMP.test(name)) return is('plant', rgb);
   if (map && /_painted_/.test(name)) return is(`sheet:${own}`, rgb);
-  if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, WARM[own] ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
+  if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
   if (own === 'grass') return is('grass', LAWN_TONE);
   if (own === 'asphalt') {
     const k = map ? 1 : asphaltGain(c);
-    return is(takesPaintLayers(name) ? 'lot' : 'asphalt', warmed(rgb.map(v => v * k), WARM.asphalt));
+    return is(takesPaintLayers(name) ? 'lot' : 'asphalt', warmed(rgb.map(v => v * k), SURFACES.asphalt.warm));
   }
   const kind = kindOfCat[own] ?? (KINDS[own] ? own : 'other');
-  return is(kind, warmed(rgb, WARM[own] ?? PLAIN), { ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
+  return is(kind, warmed(rgb, SURFACES[own]?.warm ?? PLAIN), { ...(kind === 'metal' && { metal }), ...(kind === 'other' && LINE.test(name) && { line: true }),
     ...(LETTER.test(`${name} ${object}`) && { letter: true }) });
 }
 
 /** The colour of a painted sheet's picture where a sheet becomes a plain surface: paint in colour keeps its hue (look.js `painted`). */
 export function sheetTone(cls, rgb) {
   const l = lum(rgb), chroma = (Math.max(...rgb) - Math.min(...rgb)) / Math.max(l, 0.001), t = Math.min(1, Math.max(0, (chroma - 0.15) / 0.3));
-  const [r, g, b, desat] = WARM[cls] ?? PLAIN;
+  const [r, g, b, desat] = SURFACES[cls]?.warm ?? PLAIN;
   return warmed(rgb, [r, g, b, desat * (1 - t * t * (3 - 2 * t))]);
 }
 

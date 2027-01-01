@@ -35,32 +35,39 @@ export const LAWN_GLSL = `${NOISE_GLSL}
             return k;
           }`;
 
-/** The surfaces of a town that wear. No material of the campus has one of these names: its roads have paint sheets of their own. */
-export const WORN = { road: /painted_bloomfield|^drive_worn/, yard: /^drive_worn/, kerb: /^kerb/ };
+/**
+ * The recipes of wear, which the rows of viewer/surfaces.js name: `numbers`, the strengths that a row gives, in the order of `wear` in the
+ * shader (one that it does not give is 0), `call`, and `phone`: drawn on low quality too.
+ * ground: `wide` light and dark, the share of places with sealed `cracks`, of fields with a mended place (`mends`), and of places with the oil `drops` of cars that stood.
+ * squares: how far the `tone` of a walk's squares differs. side: the `dirt` on the side of a kerb.
+ */
+export const RECIPES = {
+  ground: { numbers: ['wide', 'cracks', 'mends', 'drops'], call: 'wrGround(vTpPos.xz, px, tpAge)' },
+  squares: { numbers: ['tone'], call: 'wrSquare(walkSquare(vTpPos.xz, vWay), px, tpAge.x)', phone: true },
+  side: { numbers: ['dirt'], call: 'wrSide(vTpPos.xz, px, normalize(vTpNrm).y, tpAge.x)' },
+};
 
 /**
- * What time leaves on a street, for medium and high. Each answers (the factor on the light, the change of the roughness) at `p` (metres),
- * `px` metres to a pixel: tar and oil are smooth, a new patch is dull.
- * `wrRoad`: wide light and dark, sealed cracks, a square repair here and there, its sides along the town's main streets, and with `drops`
- * the oil of cars that stood. `wrSlab`: the tone of a walk's square `i`. `wrKerb`: the dirt on a kerb's side, `up` its normal's height.
+ * The text of the recipes. Each answers (the factor on the light, the change of the roughness) at `p` (metres), `px` metres to a pixel: tar
+ * and oil are smooth, a new patch is dull. Mended places have their sides along the town's main streets. `up`: the height of the normal.
  */
-export const STREET_GLSL = `${NOISE_GLSL}
+export const WEAR_GLSL = `${NOISE_GLSL}
           ${cellDiceGLSL('wrDice')}
           // a sealed crack in each strip of 7 m across v.x: it wanders with the noise w and runs only on part of its way
-          float wrCrack(vec2 v, float w, float px) {
+          float wrCrack(vec2 v, float w, float px, float share) {
             float x = v.x + 1.6 * w, i = floor(x / 7.0); vec2 at = vec2(i, floor(v.y / 9.0 + wrDice(vec2(i, 5.0))));
             float d = abs(x - (i + 0.2 + 0.6 * wrDice(vec2(i, 2.0))) * 7.0), y = abs(fract(v.y / 9.0 + wrDice(vec2(i, 5.0))) - 0.5);
-            return step(wrDice(at), 0.45) * (1.0 - smoothstep(0.02, 0.02 + max(px, 0.015), d)) * (1.0 - smoothstep(0.34, 0.44, y)) * min(1.0, 0.07 / px);
+            return step(wrDice(at), share) * (1.0 - smoothstep(0.02, 0.02 + max(px, 0.015), d)) * (1.0 - smoothstep(0.34, 0.44, y)) * min(1.0, 0.07 / px);
           }
-          vec2 wrRoad(vec2 p, float px, float drops) {
+          vec2 wrGround(vec2 p, float px, vec4 wear) {
             p = vec2(0.9945 * p.x + 0.1045 * p.y, 0.9945 * p.y - 0.1045 * p.x); // along the main streets: most walks run so
             float n = wrNoise(p / 11.0), near = 1.0 - smoothstep(0.5, 1.2, px);
-            vec2 k = vec2(1.0 + 0.40 * (n - 0.5) * (1.0 - smoothstep(3.0, 8.0, px)), -0.10 * n);
+            vec2 k = vec2(1.0 + wear.x * (n - 0.5) * (1.0 - smoothstep(3.0, 8.0, px)), -0.25 * wear.x * n);
             if (near <= 0.0) return k;
-            float w = wrNoise(p / 1.9) + 0.25 * wrNoise(p / 0.45), tar = near * max(wrCrack(p, w, px), wrCrack(p.yx + 400.0, w, px));
-            // a repair in one of three fields of 12 by 8 m, often as long as a trench
+            float w = wrNoise(p / 1.9) + 0.25 * wrNoise(p / 0.45), tar = near * max(wrCrack(p, w, px, wear.y), wrCrack(p.yx + 400.0, w, px, wear.y));
+            // a repair in some of the fields of 12 by 8 m, often as long as a trench
             vec2 q = p / vec2(12.0, 8.0), i = floor(q);
-            if (wrDice(i + 3.0) < 0.35) {
+            if (wrDice(i + 3.0) < wear.z) {
               vec2 e = vec2(0.5 + 3.2 * wrDice(i + 11.0) * wrDice(i + 29.0), 0.4 + 1.0 * wrDice(i + 23.0)), c = (q - i - 0.5) * vec2(12.0, 8.0);
               e = abs(wrDice(i + 41.0) < 0.5 ? c : c.yx) - e;
               float s = max(e.x, e.y), inside = near * (1.0 - smoothstep(-px, px, s)), fresh = step(wrDice(i + 37.0), 0.65);
@@ -68,18 +75,18 @@ export const STREET_GLSL = `${NOISE_GLSL}
               tar = max(tar, 0.8 * near * (1.0 - smoothstep(0.025, 0.025 + max(px, 0.02), abs(s))) * min(1.0, 0.1 / px));
             }
             k.x *= 1.0 - 0.5 * tar; k.y -= 0.10 * tar;
-            if (drops > 0.5) {
+            if (wear.w > 0.0) {
               vec2 o = p / 2.6, j = floor(o); float r = 2.6 * length(o - j - 0.3 - 0.4 * vec2(wrDice(j + 51.0), wrDice(j + 67.0)));
-              float oil = near * step(wrDice(j + 79.0), 0.25) * (1.0 - smoothstep(0.05, 0.2 + 0.3 * wrDice(j + 83.0), r));
+              float oil = near * step(wrDice(j + 79.0), wear.w) * (1.0 - smoothstep(0.05, 0.2 + 0.3 * wrDice(j + 83.0), r));
               k.x *= 1.0 - 0.45 * oil; k.y -= 0.15 * oil;
             }
             return k;
           }
-          vec2 wrSlab(vec2 i, float px) {
+          vec2 wrSquare(vec2 i, float px, float tone) {
             float a = wrDice(i), far = 1.0 - smoothstep(0.5, 1.4, px); // one in fourteen is new and light, one in fourteen old and dark
-            return vec2(1.0 + far * (0.22 * (a - 0.5) + 0.12 * step(0.93, a) - 0.12 * step(a, 0.07)), 0.0);
+            return vec2(1.0 + far * tone * (a - 0.5 + 0.55 * step(0.93, a) - 0.55 * step(a, 0.07)), 0.0);
           }
-          vec2 wrKerb(vec2 p, float px, float up) {
+          vec2 wrSide(vec2 p, float px, float up, float dirt) {
             float side = 1.0 - smoothstep(0.3, 0.8, up);
-            return vec2(1.0 - side * (0.35 + 0.35 * wrNoise(p / 0.9) * (1.0 - smoothstep(0.2, 0.6, px))), 0.0);
+            return vec2(1.0 - side * dirt * (1.0 + wrNoise(p / 0.9) * (1.0 - smoothstep(0.2, 0.6, px))), 0.0);
           }`;
