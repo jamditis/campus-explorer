@@ -180,6 +180,18 @@ export function createPace({ fixed = false } = {}) {
   };
 }
 
+const AWAKE_S = 120, AWAKE_LITE_S = 45;
+/**
+ * The one rule for what moves by itself in a still view (clouds, rain, the red lamps, the glint of a card, the machine in a room):
+ * whether it rests, so that no picture is drawn for it. `still`: seconds since the last input or move of the view; `owner`: app.view.owner.
+ */
+export const atRest = ({ still, lite, reduced = false, battery = false, owner = null }) => reduced || battery || (still >= (lite ? AWAKE_LITE_S : AWAKE_S) && owner !== 'film' && owner !== 'tour');
+/** For something that moves by itself: call it in every frame with whether it has changed, and it asks for `fps` pictures a second at the most, the last change included. */
+export function createAsker(redraw, fps) {
+  let at = -Infinity, owed = false;
+  return (now, changed) => { owed ||= changed; if (owed && now - at >= 1000 / fps - 2 && redraw()) { at = now; owed = false; } };
+}
+
 const DOZE_MS = 60; // with the wait for the refresh under a tenth of a second, the longest step of time that the loop passes on (app.js)
 /**
  * The loop itself: `run(now, woken)` in every animation frame that is due. While `idle(now)` it sleeps DOZE_MS between two

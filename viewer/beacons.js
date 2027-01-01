@@ -50,17 +50,12 @@ export function beaconGlow({ scene, map, dress }) {
   };
 }
 
-const REST_S = 120, REST_LITE_S = 45; // a still view with nobody at it needs no frames: as the clouds (weather-math.js drawRate)
-
 /** The clock of the flashing lamps. @param app the shared app object (docs/VIEWER.md) */
 export function createBeacons(app) {
-  const calm = matchMedia('(prefers-reduced-motion: reduce)'); let owed = false;
-  /** Steady: reduced motion, a low battery, a still whose weather is held, or nobody there. */
-  const rests = () => calm.matches || app.batteryLow
-    || (app.sinceInput() > (app.world.profile === 'lite' ? REST_LITE_S : REST_S) && app.view.owner !== 'film' && app.view.owner !== 'tour');
+  let owed = false;
   app.on('frame', ({ time }) => {
     const lamps = app.look.beacons; if (!lamps.on) { owed = false; return; }
-    const t = rests() ? null : app.weather.clock(time);
+    const t = app.rests() ? null : app.weather.clock(time); // steady at rest, and in a still whose weather is held
     if (lamps.beat(t === null ? 1 : flashAt(t))) owed = true;
     if (owed && (!lamps.inView(app.camera) || app.redraw())) owed = false; // out of view: the move that brings them back draws them
   });

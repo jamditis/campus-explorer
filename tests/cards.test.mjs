@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, glintClock, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
@@ -54,6 +54,12 @@ test('a screen reader hears both sides of a card', () => {
   assert.equal(wordsOf(card('a')), 'T. W. F: V. X.');
 });
 
+test('at rest a glint ends its way over the card and waits, and the first touch starts the next one at once', () => {
+  const go = (t, seconds, rests) => { let seen = 0; for (let i = 0; i < seconds * 60; i++) { t = glintClock(t, 1 / 60, rests); seen += glintAt(t) !== null; } return [t, seen / 60]; };
+  let [t, seen] = go(GLINT / 2, 60, true); assert.ok(Math.abs(seen - GLINT / 2) < 0.05, `${seen} s`); assert.equal(glintAt(t), null);
+  assert.equal(go(GLINT + 1, 60, true)[1], 0, 'none starts'); t = glintClock(t, 1 / 60, false); assert.ok(glintAt(t) < 0.02);
+  assert.ok(Math.abs(go(0, 10 * EVERY, false)[1] - 10 * GLINT) < 0.3);
+});
 test('a card is louder the nearer it is, and silent from far; its glint crosses and rests', () => {
   assert.equal(loudness(HEARD_AT), 0); assert.equal(loudness(50), 0); assert.ok(loudness(1) > loudness(3) && loudness(0) === 1);
   assert.equal(glintAt(0), 0); assert.equal(glintAt(GLINT / 2), 0.5); assert.equal(glintAt(GLINT + 0.1), null); assert.equal(glintAt(EVERY), 0);
