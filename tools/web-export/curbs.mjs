@@ -1,6 +1,6 @@
 // Pure geometry of the curbs for level_curbs.mjs and curb_check.mjs: what is a curb's top, its two long edges and its ends,
 // and the ground beside them. Model frame: x east, y north, z up, metres. No dependencies but pave.mjs; unit-tested.
-import { upness } from './pave.mjs';
+import { DEPTH, FLUSH, upness } from './pave.mjs';
 
 // the scripted builds' curbs (blender/scripted/ground.py `curbs`), by their material: --join merges one material of an area
 // into one mesh, so the mesh's name does not say it
@@ -113,6 +113,16 @@ export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet }
   }
   if (!weight) return 0;
   return sum / weight * (1 - smooth((first - level) / (ease - level))) * smooth(held.least(x, y, RAMP, h => Math.abs(h - z) < 0.5) / RAMP);
+}
+
+/** How far the ground at (x, y, z) can go up under things with a top of their own, such as a platform: to pave.DEPTH under the
+ * lowest top over it, up to 1 m over it, and not at all where it is flush with one (pave.FLUSH); Infinity where there is none. `tops`: a TopIndex. The ground is cut at a platform's
+ * outline, so a point 2 cm beside one counts as under it. */
+export function room(tops, x, y, z) {
+  let best = Infinity;
+  for (const u of [0, -0.02, 0.02]) for (const v of [0, -0.02, 0.02])
+    for (const [h] of tops.all(x + u, y + v)) if (h > z - FLUSH && h < z + 1) best = Math.min(best, Math.max(0, h - DEPTH - z));
+  return best;
 }
 
 /** The heights that lay a flat plate on the ground: points [x, y, z] of a plate (its top level, its sides down from it) and

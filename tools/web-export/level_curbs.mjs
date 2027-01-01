@@ -20,7 +20,7 @@ import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, plane, RAMP, rim, WIDTH } from './curbs.mjs';
+import { along, COVER, CURB, JOIN, keeps, lay, lift, LIP, Near, OVER, parts, plane, RAMP, rim, room, WIDTH } from './curbs.mjs';
 import { dropUnused, rewrite, standOf, toModel, turned } from './glbcut.mjs';
 import { kind, LMIN, normals, reach, refine, TERRAIN_REACH, TopIndex, upness } from './pave.mjs';
 import { boxOf, FENCE, long, PLANT, Things } from './things.mjs';
@@ -109,20 +109,25 @@ for (const f of files) for (const { node, prim, what } of prims(await io.read(`$
   if (what === 'curb') curbs.push(T);
   for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy));
 }
-const nearCurb = t => {
-  if (!small(t)) return false;
+const byCurb = t => {
   const [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(t[0][k], t[1][k], t[2][k]), Math.max(t[0][k], t[1][k], t[2][k])]);
   for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(`${x} ${y}`)) return true;
   return false;
 };
+const nearCurb = t => small(t) && byCurb(t);
+const paves = name => p => kind(name, p.getMaterial()?.getName() ?? '', p.getMaterial()?.getExtras()?.cat ?? '') === 'paving';
+// a platform, a deck or a terrace is a thing and stays: the ground under its top, where pave_ground.mjs put it, may not rise through it
+const decks = new TopIndex(0.9);
 const ground = new TopIndex(), tops = new TopIndex(), roads = [], held = new Near(2), open = new Near(2), sills = [];
-for (const f of files) for (const { node, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
+for (const f of files) for (const { node, mesh, prim, what, road, mat, name } of prims(await io.read(`${dir}/${f}`))) {
   const stair = what === 'other' && STAIR.test(`${name} ${mat}`);
   if (what === 'other' && DOOR.test(mat)) for (const p of pointsOf(node.getWorldMatrix(), prim)) if (where.has(cell(p[0], p[1]))) sills.push(p);
-  if (what !== 'paving' && what !== 'soft' && !stair) continue;
-  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(nearCurb);
+  const deck = what === 'other' && BUILT.test(name) && mesh.listPrimitives().some(paves(name)); // with the line painted on it
+  if (what !== 'paving' && what !== 'soft' && !stair && !deck) continue;
+  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(deck ? byCurb : nearCurb); // a platform has faces over 60 m long
   if (stair) for (const t of T) { if (upness(...t) > 0.8) for (const p of t) held.add(...p); }
-  else for (const t of T) ground.add(...t, road ? 'road' : what);
+  if (deck) for (const t of T) decks.add(...t);
+  if (!stair && !deck) for (const t of T) ground.add(...t, road ? 'road' : what);
   if (road) roads.push([area(name), T]);
 }
 if (doorFile && existsSync(doorFile)) for (const d of JSON.parse(readFileSync(doorFile, 'utf8')).doors) held.add(...d.at);
@@ -264,7 +269,7 @@ const rise = (x, y, z) => {
   const k = (Math.round(x * 250) + 1.5e6) * 3e9 + (Math.round(y * 250) + 1.5e6) * 1e3 + Math.round(z * 250) % 1000;
   let d = known.get(k);
   if (d === undefined) { if (known.size > 5e6) known.clear(); known.set(k, d = settle(x, y, z, lift(behind, held, x, y, z))); }
-  return d && sunk(x, y, z) ? 0 : d;
+  return d && sunk(x, y, z) ? 0 : d && Math.min(d, room(decks, x, y, z));
 };
 // ground at a curb ends under its top, also where it climbs toward the road; the strip of an older plan's walk or lawn that
 // reaches out before the curb stays with the road

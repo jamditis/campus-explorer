@@ -17,6 +17,11 @@ function page() {
   return { trees, look, cards, far, renderer, down: () => [...far().geometry.attributes.cardIn.array].filter((_, i) => i % 3 === 2).reduce((a, v) => a + v, 0) / 40 };
 }
 
+test('the far trees stand still: no picture walks them (viewer/still.js)', async () => {
+  broken = false; const p = page(); await until(() => p.far()); const scene = p.far().parent.parent; scene.updateMatrix(); scene.matrixAutoUpdate = false; scene.updateMatrixWorld();
+  let n = 0; p.far().updateMatrixWorld = () => { n++; }; scene.updateMatrixWorld(); assert.equal(n, 0);
+});
+
 test('without the picture of the bare trees a page in December still shows its trees, near and far in summer green, and they turn bare when the picture comes', async () => {
   broken = true; const p = page(); p.trees.setSeason(december()); await until(() => p.trees.cardsSettled && p.far());
   assert.equal(p.cards().visible, true, 'the trees stand'); assert.equal(p.down(), 0); assert.equal(woodsBare(p.look.woods), 0, 'the woods beyond with them'); assert.equal(p.trees.day, null, 'so the next step of the clock asks again');

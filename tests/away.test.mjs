@@ -1,7 +1,10 @@
 // Another place in the campus's scene (viewer/away.js): what stays on the screen there and on the way back.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createAway } from '../viewer/away.js';
+import { register } from 'node:module';
+
+register('./three-hook.mjs', import.meta.url);
+const THREE = await import('three'), { createAway } = await import('../viewer/away.js');
 
 const V = () => ({ at: [], set(...a) { this.at = a; }, copy() {} });
 function page() {
@@ -14,7 +17,7 @@ function page() {
   };
   return { app, hud, labels, away: createAway(app, { trees: { visit: none, leave: none, prepare: none }, props: { dress: none, visit: none } }) };
 }
-const root = () => ({ parent: 1, updateMatrixWorld() {}, traverse() {} }), spawn = { x: 0, y: 0, z: 0, lookAt: { x: 1, y: 1, z: 0 } }, stop = { x: 0, y: 0, z: 0, face: { x: 1, z: 0 } };
+const root = () => new THREE.Group(), spawn = { x: 0, y: 0, z: 0, lookAt: { x: 1, y: 1, z: 0 } }, stop = { x: 0, y: 0, z: 0, face: { x: 1, z: 0 } };
 const place = { bounds: { min: [0, 0, 0], max: [1, 1, 1] }, limit: {}, spawn };
 
 test('the map is of the place that is shown: a new one for the place, for each part that comes, and for the campus again; map and names stay as the visitor left them', async () => {
