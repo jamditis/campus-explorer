@@ -18,7 +18,7 @@ const [first, second] = SCENES.msu.map(s => s.seconds * 1000);
 
 /** A film of the campus station's scenes, on a clock that `run(ms)` moves. `seen`: the shots that began, and whether it is over. */
 function trip(t) {
-  let clock = 0, settle, fail;
+  let clock = 0, settle, fail, last = null;
   t.mock.timers.enable({ apis: ['setTimeout'] }); t.mock.method(performance, 'now', () => clock);
   const heard = {}, seen = { cuts: 0, went: null };
   const make = document.createElement; document.createElement = tag => { const e = make(tag); (made[tag] ??= []).push(e); return e; }; t.after(() => { document.createElement = make; });
@@ -26,7 +26,8 @@ function trip(t) {
   const app = {
     state: { mode: 'orbit' }, covered: false, controls: { enabled: true, maxPolarAngle: 1, target: { set() {} } }, camera: { aspect: 1.6, position: { set() {} }, lookAt() {} },
     renderer: { domElement: { width: 1280, height: 800 } }, look: { update() {}, render() {}, setFilm() {}, invalidateShadows() {} }, world: { groundFor: () => () => true },
-    trains: { tracks, plan, film: second => { if (second !== null) seen.cuts++; } }, view: { define() {}, take() {}, release() {} },
+    // a shot's clock starts again with its first picture: the same second is the same shot
+    trains: { tracks, plan, film: second => { if (second !== null && second !== last) seen.cuts++; last = second; } }, view: { define() {}, take() {}, release() {} },
     on: (name, f) => { (heard[name] ??= new Set()).add(f); }, off: (name, f) => heard[name]?.delete(f), emit() {}, say() {}, setLens() {}, refreshView() {}, setMode: async () => {},
     invalidate: () => queueMicrotask(() => heard.drawn?.forEach(f => f())),
   };

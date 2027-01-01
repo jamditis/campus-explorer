@@ -95,6 +95,7 @@ export function createBloomfield(app, { away }) {
     if (busy || app.away) return;
     busy = true; const my = ++trip, from = back = viewNow();
     app.follow?.stop?.(); app.route?.clear?.(); document.exitPointerLock?.();
+    film.ahead('Bloomfield'); // the first picture of a long wait comes before the town's files
     const load = prepare({ arrive, begin }), { roots } = load;
     try {
       const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
@@ -129,6 +130,7 @@ export function createBloomfield(app, { away }) {
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
     if (spot) halt = new Promise(r => { resume = r; }); // the line is for the campus's tiles; with none to fetch the town's squares go on, under the scenes
     try {
+      film.ahead('Montclair');
       const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
       film.hold(); if (!went) { await restore(from); return; }

@@ -6,16 +6,17 @@ import { shotPose, travel, lerp } from './shot-math.js';
 // A shot: it begins `t` seconds after the train of `route` leaves `stop`; `pos` and `look` in metres as in film-shots.js,
 // or `follow`: [metres ahead of the train's middle, metres over the rails], at the start and at the end, in place of
 // `look`; or `ride` too, in place of `pos`: [metres ahead of the train's middle, metres over the rails, metres to their right],
-// a camera that goes with the train; `fov` at the start and at the end.
+// a camera that goes with the train; `fov` at the start and at the end. `tall`: what a picture higher than it is wide changes.
+// The first shot of a station begins with the train already rolling and ends just after it has left the picture.
 const leaves = (stop, shots) => shots.map(s => ({ stop, route: 'inMain', near: 0.3, ...s }));
 export const SCENES = {
   msu: leaves('msu', [
-    { t: -0.5, seconds: 7, fov: [42, 40], pos: [[-22.4, 109.5, -1027], [-22.4, 109.5, -1025.6]], look: [[-19, 109.5, -1090], [-20, 109.5, -1085]] },
-    { t: 14.5, seconds: 9.5, fov: [38, 25], near: 1, pos: [[-5, 129, -1152], [-4, 133, -1156]], follow: [[-20, 2], [20, 2]] },
+    { t: 16.5, seconds: 7, fov: [48, 47], pos: [[-24.6, 109.5, -1027], [-24.6, 109.5, -1025.6]], look: [[-28, 112.5, -1052], [-28, 112.5, -1050]], tall: { fov: [32, 31] } },
+    { t: 23.5, seconds: 9.5, fov: [38, 25], near: 1, pos: [[-5, 129, -1152], [-4, 133, -1156]], follow: [[-20, 2], [20, 2]] },
   ]),
   heights: leaves('heights', [
-    { t: -0.5, seconds: 7, fov: [42, 40], pos: [[-444.6, 116.9, 384], [-444.7, 116.9, 385.4]], look: [[-452, 116.6, 320], [-453, 116.6, 326]] },
-    { t: 17, seconds: 9, fov: [40, 22], near: 1, pos: [[-425, 128, 212], [-425, 132, 208]], follow: [[-50, 2], [-40, 2]] },
+    { t: 18, seconds: 7, fov: [42, 40], pos: [[-444.6, 116.9, 384], [-444.7, 116.9, 385.4]], look: [[-452, 116.6, 320], [-453, 116.6, 326]] },
+    { t: 25.5, seconds: 9, fov: [40, 22], near: 1, pos: [[-425, 128, 212], [-425, 132, 208]], follow: [[-50, 2], [-40, 2]] },
   ]),
 };
 
@@ -29,8 +30,8 @@ export const ALONG = {
 };
 /** The way home: the train that leaves Bloomfield station. */
 export const HOME = goes('bloomfield', 'outBloomfield', [
-  { t: -0.5, seconds: 7, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]] },
-  { t: 12, seconds: 9, fov: [42, 42], ride: [[-130, 22, 4], [-112, 18, 4]], follow: [[20, 2], [40, 2]] },
+  { t: 8, seconds: 7, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]], tall: { ride: [[108, 17, 3], [104, 16, 3]], follow: [[64, -2], [64, -2]] } },
+  { t: 17, seconds: 9, fov: [42, 42], ride: [[-130, 22, 4], [-112, 18, 4]], follow: [[20, 2], [40, 2]] },
 ]);
 
 /** The train of a shot: the first of the day's plan (trains-math.js planDay) that stops there on its track with no other train near its time. */
