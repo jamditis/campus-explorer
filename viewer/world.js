@@ -24,6 +24,7 @@ import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
 import { stillScene, stillGroup, freeze } from './still.js';
 import { clockPart } from './clocks-math.js';
+import { LAWN_TONE } from './farview-math.js';
 import { isWideAndLow } from './land-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -69,14 +70,14 @@ export function createWorld(app, prepare, release = () => {}) {
   // not in the campus group. The town lies lower than the floor, so once the town is in the floor is cut to the squares
   // still missing (trimFloor), and shows no more once something stands in all of them
   let floor = null, floorWanted = false; // wanted from the first batch on
-  // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (that of the last level may lie up to 1 m low, tools/web-export/levels.mjs)
-  const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
+  // FLOOR_DROP: m under the lowest ground (that of the last level may lie up to 1 m low, tools/web-export/levels.mjs)
+  const FLOOR_DROP = 2;
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
     // the land round the campus, never as a flat colour
     const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }))
-      : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
+      : new THREE.MeshLambertMaterial({ color: new THREE.Color(...LAWN_TONE) });
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
@@ -806,17 +807,21 @@ export function createWorld(app, prepare, release = () => {}) {
     return { point: low.point, normal, distance: low.distance, object: low.object, rough: true };
   }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
-  /** The same on the full tiles: those of what the ray meets are asked for by name, and it is cast again when they are in. Where they do not come, `rough` as it is. */
+  /**
+   * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
+   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`.
+   */
   async function pickExact(clientX, clientY) {
-    const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token; let hit = firstOn(caster);
-    while (hit?.rough && my === token) {
-      const { x, z } = hit.point; prioritize(x, z); while (!isLoaded(x, z) && performance.now() < end) await sleep(50);
+    const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token, on = (f, hit) => f(hit.point.x, hit.point.z);
+    // the last level where all tiles over the spot are in: another tile of its square is still to come, none over this spot
+    const meet = () => { const hit = firstOn(caster); return hit?.rough && on(isReady, hit) ? raycast(caster.ray.origin, caster.ray.direction, PICK_M) : hit; };
+    let hit = meet();
+    while (hit && !on(isLoaded, hit) && performance.now() < end) {
+      on(prioritize, hit); while (!on(isLoaded, hit) && performance.now() < end) await sleep(50);
       if (my !== token) return null;
-      const next = firstOn(caster), same = next?.rough && next.point.distanceTo(hit.point) < 0.01; hit = next;
-      if (same && tilesAt(x, z).every(t => t.state === 'ready')) return raycast(caster.ray.origin, caster.ray.direction, PICK_M); // another tile of the square is still to come, none over this spot
-      if (same || performance.now() >= end) break;
+      hit = meet();
     }
-    return hit;
+    return hit && !on(isReady, hit) ? { ...hit, rough: true } : hit;
   }
 
   // ---- capsule against walls (walk mode) ----
@@ -944,6 +949,8 @@ export function createWorld(app, prepare, release = () => {}) {
 
   // a square can hold more than one tile (the two source models overlap in places)
   /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
+  /** Whether every tile over (x, z) is in, not only settled after failing. */
+  const isReady = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready');
   const isLoaded = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
   function prioritize(x, z) {
     if (guest) return;
@@ -1017,7 +1024,7 @@ export function createWorld(app, prepare, release = () => {}) {
     get progress() { return progress; },
     get paused() { return paused; },
     resume() { resume?.(); resume = null; },
-    isLoaded, prioritize,
+    isLoaded, isReady, prioritize,
     /**
      * The tiles the camera sees now and how far they are: { ready, loaded, total } (bytes). A tile counts as in when its
      * square stands (schedule.js shownInView: the lite profile keeps only the tiles near the visitor), when it is ready, or
@@ -1038,8 +1045,6 @@ export function createWorld(app, prepare, release = () => {}) {
       return { paused, pumping: crew.size > 0, urgent: asked.filter(t => t.state !== 'ready').length, tiles: waitingTiles(inView(), shown, t => asked.has(t)) };
     },
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
-    /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
-    isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
     early, stow, unstow,
     /** For a camera at `position` that looks at `target`: a function that says whether something stands in all it sees, and asks for what is missing, also while the campus rests. */
     groundFor({ position, target, fov }) {

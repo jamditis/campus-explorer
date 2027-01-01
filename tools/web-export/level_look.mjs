@@ -9,7 +9,7 @@
 // colour is `drawn` divided by what the viewer makes of the kind's own base colour. Pure: no file, no three.js.
 import { fixCat, isSeeThroughSolid, shrubPart } from '../../viewer/cat.js';
 import { ASPHALT, asphaltGain, fixClayRoofTone, fixTone, takesPaintLayers } from '../../viewer/tone.js';
-import { leafGreen, ownLeaf } from '../../viewer/farview-math.js';
+import { LAWN_TONE, leafGreen, ownLeaf } from '../../viewer/farview-math.js';
 import { lampKind, litSurface } from '../../viewer/lamp-math.js';
 
 const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722;
@@ -19,7 +19,6 @@ export const WARM = {
   brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1, 0.92, 0.55], pavers: [1.04, 1, 0.94, 0.55],
 };
 const PLAIN = [1, 1, 1, 0], WHITE = [1, 1, 1];
-export const LAWN = [0.309, 0.378, 0.162]; // look.js LAWN: setHSL(0.22, 0.4, 0.27), which three.js takes as linear light
 const WATER = [0.012, 0.03, 0.03], TURF = [0.03, 0.12, 0.04]; // water-math.js TONE; tone.js TURF
 const PANE = [0.0116, 0.0194, 0.0273]; // look.js: a window's own colour goes four fifths of the way to #1c262e
 const SHRUB = leafGreen(0.18); // viewer/shrubs.js GREEN
@@ -44,7 +43,7 @@ export const KINDS = {
   rooftile: { name: 'SW_rooftile_recreation_clay', cat: 'rooftile', drawn: WHITE },
   metal: { name: 'SW_metal_galvanised', cat: 'metal', drawn: WHITE },
   other: { name: 'SW_rubber_service_roof_seam', cat: '', drawn: WHITE },
-  grass: { name: 'SW_lawn_base', cat: 'grass', drawn: LAWN, ground: true }, // look.js gives every lawn one colour and tones it by place
+  grass: { name: 'SW_lawn_base', cat: 'grass', drawn: LAWN_TONE, ground: true }, // look.js gives every lawn one colour and tones it by place
   turf: { name: 'SW_turf_base', cat: 'turf', base: TURF, drawn: TURF, ground: true },
   water: { name: 'SW_water_base', cat: 'water', drawn: WATER, ground: true },
   glass: { name: 'SW_glass_window', cat: 'glass', drawn: paned(WHITE) },
@@ -89,7 +88,7 @@ export function lookOf({ name, object = '', cat = '', color = WHITE, blend = fal
   if (own === 'leaf' || CLUMP.test(name)) return is('plant', rgb);
   if (map && /_painted_/.test(name)) return is(`sheet:${own}`, rgb);
   if (litSurface(name)) return is(`lit:${name}`, warmed(rgb, WARM[own] ?? PLAIN), { base: rgb, cat: own }); // it shines in its base colour
-  if (own === 'grass') return is('grass', LAWN);
+  if (own === 'grass') return is('grass', LAWN_TONE);
   if (own === 'asphalt') {
     const k = map ? 1 : asphaltGain(c);
     return is(takesPaintLayers(name) ? 'lot' : 'asphalt', warmed(rgb.map(v => v * k), WARM.asphalt));

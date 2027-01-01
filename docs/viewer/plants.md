@@ -118,6 +118,10 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   has a lit and a shaded side and dark hollows on every quality level. Leaves lie more level than the crown's own shape; the sun
   and the sky light a leaf from above, and from below one sees the clearer green that comes through. The leaves cast the
   shadow of slightly smaller cards, so that light finds its way in. Needles stand every way, have no lit face and do not fall.
+  A leaf also hands some of the sun on to the next one, so the inside of a crown is dim and not black (`GLOW`, `viewer/treecards.js`, the same for a mesh and a card): a share of the
+  sun that grows with how open the crown is there and is largest for an eye that looks toward the sun. The shadow map has no part in it. On its way the light takes on more of the leaf's own
+  colour (`treeHue`), so red leaves stay red. Where a crown is closed, `SHADE` of the sky's light still reaches a leaf, and a quarter of it a limb. UNVERIFIED, by eye at 10 AM in June, where from under the trees the crowns
+  were nearly black. The numbers of light under "In a wood" and "Colour" below were measured before this.
 - **In a wood.** What stands beside a crown takes the light from its sides. `crowdBook` (`viewer/trees-math.js`) keeps for each tree how much of the
   horizon the crowns round it hide, 0 for one alone, 1 in a closed wood; a tile that comes or goes changes it for its own trees and those beside
   them. `treeAmong` (`viewer/treecards.js` `AMONG`) makes shade of it, the same for leaves, wood and cards: none in the top 20 % of a tree, most of it
