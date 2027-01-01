@@ -13,7 +13,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 
 ### The graph of a town
 
-`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer does not load it yet. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
+`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The landing rule reads it (`viewer/landing.js`), the directions do not yet. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
 
 - Every way ends at the town's limit (`limit` in `viewer/bloomfield.json`).
 - The model draws a strip of lawn between the curb and the walk, and the sidewalks of the map lie up to a few metres beside the drawn ones. A point of a walk that lies on lawn in `plan.json` goes to the drawn walk, up to 4 m away.

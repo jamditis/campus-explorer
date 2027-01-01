@@ -111,4 +111,4 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
-| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield; the viewer does not load them yet |
+| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield: the landing rule reads them (`landing.js`), the directions do not yet |

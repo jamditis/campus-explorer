@@ -263,8 +263,8 @@ app.standBefore = async place => {
   const { x, z } = place;
   if (app.state.mode !== 'walk') { if (await app.goToPlace(place, { duration: 0 })) await app.setMode('walk'); return; }
   app.view.take(null, 'move'); app.cancelFly(); app.route.clear(); // follow me and the way to somewhere else end here
-  let to = null; await landing.bring();
-  if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
+  let to = null;
+  if (await app.player.teleport(x, z, null, { outside: async () => { await landing.bring(); return to = landing.spot(x, z, null); } }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
@@ -421,8 +421,7 @@ app.setMode = async (mode, { at = null } = {}) => {
     // false: nothing to stand on there, so start from the middle. null: the user moved on; leave the camera alone.
     // the storey under the camera, not the roof above it (walkStartY): from fly mode inside a building too
     const y = at ? spot.y : walkStartY(from, spot.y); let aside = null;
-    await landing.bring();
-    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: () => (door || at && landing.stands(spot.x, y ?? null, spot.z) ? null : aside = landing.spot(spot.x, spot.z, y ?? null)) });
+    const ok = await app.player.teleport(spot.x, spot.z, y, { outside: async () => { if (door || at && landing.stands(spot.x, y ?? null, spot.z)) return null; await landing.bring(); return aside = landing.spot(spot.x, spot.z, y ?? null); } });
     if (ok === false) await app.player.respawn();
     else if (ok && aside?.face) app.player.faceToward(aside.face.x, aside.face.z);
     else if (ok && door) app.player.faceToward(door.face.x, door.face.z);

@@ -33,7 +33,7 @@ const world = {
 const PATHS = { nodes: [-60, 0, 60, 0, -60, 6, 60, 6, -40, 31.5, 40, 31.5], edges: [[0, 1, 4, 0], [2, 3, 0, 0], [4, 5, 1, 0]], entrances: [] }; // the street, its walk, and steps in the slit
 function start({ volumes = [], small = [], paths = PATHS } = {}) {
   const went = [], app = { world, camera: { position: { x: 0, y: 40, z: 60 } }, on: () => () => {}, away: null, rooms: { volumes }, smallRooms: { rooms: small }, route: { graph: paths && parsePaths(paths), loadGraph: async () => {} } };
-  app.player = { position: { x: 0, y: 0, z: 0 }, async teleport(x, z, y, { outside }) { const to = outside() ?? { x, z }; went.push([to.x, to.z, y]); return true; }, faceToward: (x, z) => went.at(-1).push([x, z]) };
+  app.player = { position: { x: 0, y: 0, z: 0 }, async teleport(x, z, y, { outside }) { const to = await outside() ?? { x, z }; went.push([to.x, to.z, y]); return true; }, faceToward: (x, z) => went.at(-1).push([x, z]) };
   return { landing: createLanding(app), app, went };
 }
 const clear = (p, far = 20) => { const dx = p.face.x - p.x, dz = p.face.z - p.z, l = Math.hypot(dx, dz); return world.raycast({ x: p.x, y: 1.65, z: p.z }, { x: dx / l, y: 0, z: dz / l }, far)?.distance ?? far; };
@@ -58,6 +58,7 @@ test('a room one can go into keeps its walker; a height of its own stands only w
 test('the map puts a walker on the floor of a hall, else before the building, looking at it', async () => {
   const ring = [[-40, 10], [-6, 10], [-6, 30], [-40, 30]], { landing, went } = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [] }] });
   await landing.go(-20, 20); assert.deepEqual(went.pop(), [-20, 20, 0.5]); await landing.go(0, -30); assert.deepEqual(went.pop(), [0, -30, null]);
+  const core = start({ volumes: [{ ring, y0: 0, y1: 8, levels: [{ y: 0.5 }], blocks: [{ ring: [[-22, 18], [-18, 18], [-18, 22], [-22, 22]], y0: 0, y1: 8 }] }] }); await core.landing.go(-20, 20); assert.deepEqual(core.went, [[-20, 20, null]], 'a stair core: its top');
   await landing.go(20, 20); const [, z, y, face] = went.pop(); assert.ok(z < 9 && y === null && face[1] > z);
 });
 test('follow me keeps its side of a building while the fix moves about in the middle of it', () => {

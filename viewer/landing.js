@@ -130,6 +130,7 @@ export function createLanding(app) {
     const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
     const roof = onRoof(x, z, y, { decks: !wanted });
     if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
+    if (y === null && !wanted && volumes().some(v => inRing(v.ring, x, z))) return there; // a stair or lift core of a building with rooms: its top (standY)
     if (!roof && floor !== null && wanted?.kind !== 'building' && !shutIn(x, floor, z, solid)) return there; // a lot, a field, a green, a deck, the open ground: in it
     return front(x, z) ?? open(x, z) ?? front(x, z, { reach: 2 * WALKS_M }) ?? outside(x, z);
   }
@@ -139,8 +140,8 @@ export function createLanding(app) {
   }
   /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
   async function go(x, z) {
-    const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null; await bring();
-    const ok = await player.teleport(x, z, floor, { outside: () => (to = floor === null ? spot(x, z) : null) });
+    const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null;
+    const ok = await player.teleport(x, z, floor, { outside: async () => { if (floor !== null) return null; await bring(); return to = spot(x, z); } });
     if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
     return ok;
   }
