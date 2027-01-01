@@ -114,6 +114,12 @@ test('pages of the campus leave the chip and come back with their bytes; one tha
   const shared = tile(s.scene, s.parts, mesh(4, 0, 0, { side: THREE.DoubleSide })); assert.equal(s.parts.stow([shared]).length, 0); assert.ok(other);
 });
 
+test('a page on its way back: a lost context brings it at once, and one that leaves again half way comes back whole', () => {
+  const s = setup(), root = tile(s.scene, s.parts, ...Array.from({ length: 3000 }, (_, i) => mesh(i % 20, i / 300, 0))), was = draw(s), buffers = s.gl.all.size, run = list => list.forEach(w => w.run());
+  run(s.parts.stow([root])); const some = s.parts.unstow(); assert.ok(some.length > 3, `${some.length} pieces`); run(some.slice(0, 2)); for (const b of s.gl.all) b.data = null; s.parts.restore(); run(some.slice(2)); assert.deepEqual(draw(s), was);
+  run(s.parts.stow([root])); run(s.parts.unstow().slice(0, 2)); run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers, 'this list keeps two of the lost context, and the page has none'); run(s.parts.unstow()); assert.deepEqual(draw(s), was);
+});
+
 test('a level that stands in whole numbers under a scale and a place lies where it stood', () => {
   const s = setup(), o = mesh(0, 0, 0); o.geometry.setAttribute('position', new THREE.BufferAttribute(new Int16Array([0, 0, 0, 32767, 0, 0, 0, 32767, 0]), 3, true)); o.geometry.boundingSphere = null; o.position.set(10, 0, 0); o.scale.setScalar(4); o.updateMatrixWorld();
   tile(s.scene, s.parts, o); const cam = camera(); cam.position.x = 10; cam.updateMatrixWorld(); assert.deepEqual(draw(s, cam), ['10 0 0 0', '10 4 0 0', '14 0 0 0']);

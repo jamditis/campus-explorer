@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
 
+const PIECE = 2 ** 16;            // bytes of a page that go to the chip in one piece of work, when a whole page comes back (unstow)
 const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
 const TONES = 256;                // colours of a table: one byte of a point names its own
 const CLOSE = 80 ** 2;            // a page nearer than this, metres squared, is drawn in its turn from near to far; those beyond it material by material
@@ -109,9 +110,18 @@ export function createParts(renderer, scene) {
     return p;
   }
   const bytesOf = p => p.points.size * p.kind.layout.size + p.corners.size * 2;
-  /** New buffers for `p`, with all its parts. */
-  function fill(p) {
-    p.vb = buffer(p.points.size * p.kind.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
+  /** New buffers for `p`, with nothing in them. */
+  function room(p) {
+    gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = buffer(p.points.size * p.kind.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib;
+  }
+  /** The work that brings the stowed page `p` back, in pieces of about PIECE bytes: its room, then its parts. The last piece takes all that is left, for parts can come and go in between. */
+  function pieces(p) {
+    const size = bytesOf(p), n = Math.ceil(size / PIECE), here = () => p.stowed && p.kind.pages.includes(p), done = new Set();
+    return [{ bytes: PIECE, run() { if (here()) room(p); } }, ...Array.from({ length: n }, (_, i) => ({ bytes: PIECE, run() {
+      if (!here() || !p.vb) return; let left = i < n - 1 ? PIECE : Infinity;
+      for (const part of p.parts) { if (left <= 0) return; if (done.has(part)) continue; done.add(part); write(part); left -= part.n * p.kind.layout.size + part.c * 2; }
+      p.stowed = false;
+    } }))];
   }
   function closePage(page) {
     const { kind, table, mesh } = page; home.remove(mesh); mesh.geometry.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
@@ -252,7 +262,7 @@ export function createParts(renderer, scene) {
     restore() {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
-        if (!p.stowed) fill(p);
+        if (p.stowed && !p.vb) continue; p.stowed = false; p.vb = p.ib = null; room(p); for (const part of p.parts) write(part); // one on its way back is here at once
       }
     },
     /**
@@ -261,13 +271,10 @@ export function createParts(renderer, scene) {
      */
     stow(roots) {
       const own = new Set(roots.flatMap(r => [...byRoot.get(r) ?? []])), out = [];
-      for (const k of kinds.values()) for (const p of k.pages) if (!p.stowed && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry))) out.push({ bytes: bytesOf(p), run() { if (p.stowed || !k.pages.includes(p)) return; p.stowed = true; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
+      for (const k of kinds.values()) for (const p of k.pages) if ((!p.stowed || p.vb) && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry))) out.push({ bytes: bytesOf(p), run() { if ((p.stowed && !p.vb) || !k.pages.includes(p)) return; p.stowed = true; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
       return out;
     },
-    unstow() {
-      const out = []; for (const k of kinds.values()) for (const p of k.pages) if (p.stowed) out.push({ bytes: bytesOf(p), run() { if (!p.stowed || !k.pages.includes(p)) return; p.stowed = false; fill(p); } });
-      return out;
-    },
+    unstow() { return [...kinds.values()].flatMap(k => k.pages.filter(p => p.stowed).flatMap(pieces)); },
     /** Bytes that the chip takes for the planned mesh `o`; 0 when it has it. */
     costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.layout.size + o.userData.part.c * 2),
     kinds, get stats() { let pages = 0, parts = 0, points = 0, room = 0, bytes = 0, used = 0; for (const k of kinds.values()) for (const p of k.pages) { pages++; parts += p.parts.length; points += p.points.size - p.points.free; room += p.points.size; used += (p.points.size - p.points.free) * k.layout.size + (p.corners.size - p.corners.free) * 2; bytes += p.points.size * k.layout.size + p.corners.size * 2; } return { kinds: kinds.size, pages, parts, points, room, bytes, used }; },
