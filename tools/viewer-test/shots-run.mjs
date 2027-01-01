@@ -40,6 +40,7 @@ function chromePid() {
 
 /** Default date for a pose's "HH:MM" time: the viewer's default day, in Montclair's daylight time. */
 const DAY = '2026-09-22', ZONE = '-04:00';
+const timeOf = pose => (/^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null);
 
 /**
  * In the page: put the camera at the pose, then wait until the view is settled (lib.mjs viewTools: the one wait).
@@ -81,9 +82,9 @@ async function poseAndSettle({ pose, time, quietMs }) {
  * readPixels, which waits until the GPU has finished it, so a sample is CPU and GPU time for one frame. Frames are
  * drawn back to back, not on the display's clock (headless Chrome paces requestAnimationFrame at 60 Hz).
  * `blank`: everything in the scene but its lights hidden while timing (shown and drawn again after), so the result is what a frame
- * costs with nothing to draw: the passes, the clears, the readPixels wait and this loop.
+ * costs with nothing to draw: the passes, the clears, the readPixels wait and this loop. `least`: the fewest frames.
  */
-async function frameTimes({ frames, warmup, seconds, blank = false }) {
+async function frameTimes({ frames, warmup, seconds, blank = false, least = 5 }) {
   const c = window.__campus, app = c.app, gl = app.renderer.getContext();
   const info = gl.getExtension('WEBGL_debug_renderer_info');
   const renderer = info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
@@ -109,12 +110,59 @@ async function frameTimes({ frames, warmup, seconds, blank = false }) {
     return ms;
   };
   for (let i = 0; i < warmup && performance.now() < end; i++) await one();
-  while (t.length < frames && (t.length < 5 || performance.now() < end)) t.push(await one());
+  while (t.length < frames && (t.length < least || performance.now() < end)) t.push(await one());
   // the scene back, drawn once, so the pose's picture is not the last blank frame
   if (blank) { for (const o of hidden) o.visible = true; app.look.update(target, false); app.look.render(false); }
-  t.sort((a, b) => a - b);
-  const at = q => t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)], r2 = v => Math.round(v * 100) / 100;
-  return { renderer, frames: t.length, median_ms: r2(at(0.5)), p95_ms: r2(at(0.95)), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles, calls };
+  return { renderer, times: t, triangles, calls };
+}
+
+/** In a page before it starts: `__hold(true)` stops what the page draws by itself, until `__hold(false)`. */
+function holdFrames() {
+  const ask = window.requestAnimationFrame.bind(window); let held = null;
+  window.requestAnimationFrame = f => (held ? (held.push(f), 0) : ask(f));
+  window.__hold = on => { if (on) { held ??= []; return; } const all = held ?? []; held = null; for (const f of all) ask(f); };
+}
+
+const TURNS = 4; // each build's frames are timed in so many turns
+/**
+ * Time a pose that is settled on each of `pages` ({ page, build }): one build, or two in turns, A B B A A B B A, so that whatever else the machine
+ * does meets both alike. Sends one result a build; `turns_ms` holds the median of each turn: their spread says how far to trust the median.
+ */
+async function timePose(pages, job, pose) {
+  const { frames = 300, warmup = 30, seconds = 60, blank = false } = pose.frametime === true ? {} : pose.frametime;
+  const turn = { frames: Math.ceil(frames / TURNS), warmup: Math.ceil(warmup / TURNS), seconds: seconds / TURNS, blank, least: 2 }, got = pages.map(() => []);
+  const hold = on => Promise.all(pages.map(({ page }) => page.evaluate(on => window.__hold(on), on)));
+  await hold(true); // else the page that waits draws on the same card
+  for (let n = 0; n < TURNS; n++) for (const i of n % 2 ? pages.map((_, i) => i).reverse() : pages.keys()) {
+    await step(`${pages[i].build.label} ${pose.name}: timing frames, turn ${n + 1} of ${TURNS}`.trim());
+    for (const [k, p] of pages.entries()) await p.slow?.(k === i); // two slowed pages slow each other: only the one that is timed is slow
+    got[i].push(await pages[i].page.evaluate(frameTimes, turn));
+  }
+  await hold(false); for (const p of pages) await p.slow?.(true);
+  for (const [i, { build }] of pages.entries()) {
+    const sorted = list => [...list].sort((a, b) => a - b), r2 = v => Math.round(v * 100) / 100, at = (t, q) => r2(t[Math.min(t.length - 1, Math.ceil(q * t.length) - 1)]);
+    const t = sorted(got[i].flatMap(g => g.times)), turns = got[i].map(g => at(sorted(g.times), 0.5)), { renderer, triangles, calls } = got[i][0];
+    const ft = { renderer, frames: t.length, median_ms: at(t, 0.5), turns_ms: turns, p95_ms: at(t, 0.95), min_ms: r2(t[0]), max_ms: r2(t[t.length - 1]), mean_ms: r2(t.reduce((a, b) => a + b, 0) / t.length), triangles, calls };
+    await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, blank, ...ft } });
+    await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, turns ${Math.min(...turns)} to ${Math.max(...turns)} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`.trim());
+  }
+}
+/** With --compare, before any picture: both builds open beside each other, and each pose with `frametime` timed in turns. A strip is timed as it is shot. */
+const inTurns = (job, pose) => job.compare && pose.frametime && !pose.strip;
+async function timeBuilds(browser, job) {
+  for (const [n, group] of job.builds[0].groups.entries()) {
+    const poses = group.poses.filter(p => inTurns(job, p) && !job.builds.every(b => job.done.includes(`${b.label}/${p.name}`)));
+    if (!poses.length) continue;
+    const open = [];
+    try {
+      for (const build of job.builds) open.push({ build, ...await openGroup(browser, job, build, build.groups[n], Date.now()) });
+      for (const pose of poses) {
+        const time = timeOf(pose);
+        for (const { page, build } of open) { await step(`${build.label} ${pose.name}: settling the view to time it`); await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs }); }
+        await timePose(open, job, pose);
+      }
+    } finally { for (const g of open) await g.context.close().catch(() => {}); }
+  }
 }
 
 /**
@@ -204,10 +252,18 @@ async function goAway(place) {
 
 /** Open a group's page and wait until what it asks for is in (the tiles near the view, or every tile with `all`). Returns { context, page, problems, crashed }. */
 async function openGroup(browser, job, build, group, t0) {
-  const context = await browser.newContext({ viewport: { width: job.width, height: job.height } });
+  const context = await browser.newContext({ viewport: { width: job.width, height: job.height }, deviceScaleFactor: job.scale });
+  await context.addInitScript(holdFrames);
   const page = await context.newPage();
+  let slow = async () => {};
+  if (job.slow > 1 || job.line) { // for the page itself: its workers keep their speed
+    const cdp = await context.newCDPSession(page), [mbit, ms = 0] = job.line ?? [], bytes = mbit * 1e6 / 8;
+    slow = on => cdp.send('Emulation.setCPUThrottlingRate', { rate: on ? job.slow : 1 });
+    await slow(true);
+    if (job.line) { await cdp.send('Network.enable'); await cdp.send('Network.emulateNetworkConditions', { offline: false, latency: ms, downloadThroughput: bytes, uploadThroughput: bytes }); }
+  }
   page.setDefaultTimeout(0); // shots.mjs owns the time limit and kills the whole run
-  const g = { context, page, problems: [], crashed: false };
+  const g = { context, page, slow, problems: [], crashed: false };
   page.on('crash', () => { g.crashed = true; });
   page.on('console', m => {
     if (m.type() === 'error') g.problems.push(`console: ${m.text()}`);
@@ -260,15 +316,9 @@ async function loadGroup({ page, problems }, build, group, t0, job) {
 async function shootPose(page, job, build, pose, secs) {
   const stem = job.compare ? `${pose.name}.${build.label}` : pose.name;
   const take = async (file, label) => { const png = (await page.screenshot()).toString('base64'); await send({ file, png }); return { file, label, png }; };
-  const time = /^\d\d:\d\d$/.test(pose.time ?? '') ? `${DAY}T${pose.time}:00${ZONE}` : pose.time ?? null;
+  const time = timeOf(pose);
   const name = `${build.label} ${pose.name}`.trim();
-  const timed = async () => {
-    const { frames = 300, warmup = 30, seconds = 60, blank = false } = pose.frametime === true ? {} : pose.frametime;
-    await step(`${name}: timing frames`);
-    const ft = await page.evaluate(frameTimes, { frames, warmup, seconds, blank });
-    await send({ frametime: { pose: pose.name, build: build.label || null, lite: pose.lite ?? null, quality: pose.quality ?? job.quality, blank, ...ft } });
-    await log(`${build.label} ${pose.name} frame time: median ${ft.median_ms} ms, p95 ${ft.p95_ms} ms over ${ft.frames} frames (${ft.renderer})`);
-  };
+  const timed = () => timePose([{ page, build }], job, pose);
   if (pose.strip?.film) {
     // a film strip: one frame at each share of the shot (`at`), in the light and weather of a programme's row; no camera
     const { film, at: marks = [0, 0.5, 1], ...row } = pose.strip, list = [];
@@ -285,7 +335,7 @@ async function shootPose(page, job, build, pose, secs) {
   await step(`${name}: settling the view`);
   const p = await page.evaluate(poseAndSettle, { pose, time, quietMs: job.quietMs });
   const at = p.map(n => +n.toFixed(1)).join(' ');
-  if (pose.frametime) await timed();
+  if (pose.frametime && !inTurns(job, pose)) await timed();
   await step(`${name}: taking the picture`);
   if (!pose.strip) {
     const shot = [await take(`${stem}.png`, `${build.label || pose.name}`)];
@@ -402,6 +452,7 @@ async function main(job) {
     await send({ chrome: chromePid(), winPid: process.platform === 'win32' ? process.pid : null, version: browser.version() });
     if (job.gpu && !job.probe) await gpuSettled(browser);
     const results = [];
+    if (!job.probe) await timeBuilds(browser, job);
     for (const build of job.probe ? [] : job.builds) results.push(await shootBuild(browser, job, build));
     if (relaunches) await log(`renderer relaunches this run: ${relaunches}`);
     const [after, before] = results;
