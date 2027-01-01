@@ -102,7 +102,7 @@ export function createFollow(app) {
       // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
       const y = standY(app.rooms.volumes, x, z);
       // a building with no inside to stand in: before it, never on its roof (#584)
-      const fx = x, fz = z, outside = async () => { await app.landing.bring(); const out = aimAt(fx, fz, y); return out.x === fx && out.z === fz ? null : out; };
+      const fx = x, fz = z, outside = async () => { await app.landing.bring(); const out = aim = aimAt(fx, fz, y); return out.x === fx && out.z === fz ? null : out; };
       let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
       let ok = await move;
       if (my !== gen) return;
