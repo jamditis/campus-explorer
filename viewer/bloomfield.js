@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, awayFrom, beginWith, campusReady, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, beginWith, campusReady, covers, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
@@ -90,7 +90,7 @@ export function createBloomfield(app, { away }) {
       app.world.rest(true);
       load.spawn = arrive ? meta.platform : meta.spawn;
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), spot = begin ?? load.spawn;
-      const needed = f => !f.wide && awayFrom(f, spot.x, spot.z) === 0; // where the visitor will stand; any other that fails comes later (follow)
+      const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
       const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
       await inLines([meta.far, ...first], LINES, async f => {
         let root = null;
@@ -120,7 +120,7 @@ export function createBloomfield(app, { away }) {
     try {
       const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
-      await load.ready; const { spawn, came } = load, squares = createSquares([meta.far, ...meta.squares]); came.forEach(squares.came);
+      await load.ready; const { spawn, came } = load, squares = createSquares([meta.far, ...meta.squares], (f, x, z) => covers(meta.ground, f, x, z)); came.forEach(squares.came);
       const placed = () => { // before the visitor stands there: they can wait for a square by name
         const lawn = roots.map(lawnOf).find(Boolean) ?? new THREE.MeshStandardMaterial({ color: '#5f7a43', roughness: 1 }); // until the far country is in
         for (const square of squares.left) if (!square.wide) lay(square, lawn);
@@ -141,7 +141,7 @@ export function createBloomfield(app, { away }) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     more = bringSquares(squares, {
       lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (awayFrom(f, app.player.position.x, app.player.position.z) === 0) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: plant,
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (f.wide) { const lawn = lawnOf(root); for (const mesh of plain.values()) mesh.material = lawn; } else if (covers(meta.ground, f, app.player.position.x, app.player.position.z)) app.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: plant,
     });
     squares.onAsk(more);
   }

@@ -5,12 +5,12 @@ import { retryWait, SETTLE_FAILS } from './fetching.js';
 export const ROUND = 230; // metres from the visitor: with data saver on only these squares come, and those that someone waits for
 
 /**
- * The squares of `list` (bloomfield.json) and the state of each: 'queued', 'loading', 'ready', or 'queued' again after a failure, until retryWait is over. isReady, isLoaded and
+ * The squares of `list` (bloomfield.json), `covers(square, x, z)` whether a spot is on one of them, and the state of each: 'queued', 'loading', 'ready', or 'queued' again after a failure, until retryWait is over. isReady, isLoaded and
  * prioritize answer for a spot as the campus does (world.js): a square that failed SETTLE_FAILS times in a row counts as loaded for one who waits, and is still asked for. A spot outside every square has nothing to wait for. A `wide` one, the far country, covers no spot and is near everywhere.
  */
-export function createSquares(list, now = () => performance.now()) {
+export function createSquares(list, covers, now = () => performance.now()) {
   const all = new Map(list.map(s => [s, { state: 'queued', fails: 0, due: -Infinity, asked: 0 }])); let asks = 0, wake = () => {}; // asked: the number of the last ask by name, 0 without one
-  const over = (x, z) => list.filter(s => !s.wide && awayFrom(s, x, z) === 0).map(s => all.get(s)), ready = s => s.state === 'ready';
+  const over = (x, z) => list.filter(s => !s.wide && covers(s, x, z)).map(s => all.get(s)), ready = s => s.state === 'ready';
   return {
     isReady: (x, z) => over(x, z).every(ready), isLoaded: (x, z) => over(x, z).every(s => ready(s) || s.fails >= SETTLE_FAILS),
     prioritize(x, z) { const out = over(x, z).filter(s => !ready(s)); if (!out.length) return; asks++; for (const s of out) s.asked = asks; wake(); },

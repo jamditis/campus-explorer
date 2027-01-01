@@ -3,7 +3,7 @@
 const HALF = 80, NEAR = 230; // half a square of the map; metres round the visitor that are in when the view opens
 const BESIDE = 60, AHEAD = 160, SIDE = 50; // for one who looks along a known way: metres round them, metres ahead, degrees to each side of that way
 
-/** Metres from (x, z) to the nearest point of a square. */
+/** Metres from (x, z) to a square, as near as `at` tells it: the middle of what stands there, which at the edge of the town is up to 67 m from the middle of the map square. */
 export const awayFrom = ({ at }, x, z) => Math.hypot(Math.max(0, Math.abs(at[0] - x) - HALF), Math.max(0, Math.abs(at[1] - z) - HALF));
 
 /** `squares` as those that the visitor needs at once at the spot where they begin, and the others, both the nearest first. `look`: the point they face there; without it the squares count on every side. */
@@ -35,11 +35,18 @@ export function levelOf({ x0, z0, step, wide, y }, x, z) {
   return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
 }
 
-/** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south; the file's name has the square's place, counted east and north from `origin`): { position, index }. */
-export function plainGround({ origin, x0, z0, step, wide, y }, { file }) {
-  const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
+/** The west and north edge { x, z } of a square on the map: the file's name has its place, counted east and north from `origin` (bloomfield.json `ground`). */
+function cornerOf({ origin }, { file }) {
+  const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number); return { x: origin[0] + east * 2 * HALF, z: origin[1] - (north + 1) * 2 * HALF };
+}
+/** Whether (x, z) is on a square of the map, its edges with it. */
+export function covers(ground, square, x, z) { const c = cornerOf(ground, square); return x >= c.x && x <= c.x + 2 * HALF && z >= c.z && z <= c.z + 2 * HALF; }
+
+/** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south): { position, index }. */
+export function plainGround(ground, square) {
+  const { x0, z0, step, wide, y } = ground, corner = cornerOf(ground, square), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
   const span = (v, from, n) => { const a = (v - from) / step; return [Math.max(0, a), Math.min(n - 1, a + side)]; };
-  const [i0, i1] = span(origin[0] + east * 2 * HALF, x0, wide), [j0, j1] = span(origin[1] - (north + 1) * 2 * HALF, z0, rows), n = i1 - i0 + 1;
+  const [i0, i1] = span(corner.x, x0, wide), [j0, j1] = span(corner.z, z0, rows), n = i1 - i0 + 1;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     position.push(x0 + i * step, y[j * wide + i], z0 + j * step);
     if (i < i1 && j < j1) { const a = (j - j0) * n + i - i0; index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
