@@ -1,6 +1,7 @@
 // Another place in the campus's scene: Bloomfield (viewer/bloomfield.js). Its roots stand in the same Three.js scene; the
 // campus's groups stay in it but hidden, and the campus's per-frame work pauses.
 
+import { aside } from './aside.js';
 import { stillGroup, freeze } from './still.js';
 
 // what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
@@ -12,8 +13,11 @@ export function createAway(app, { trees, props }) {
   const ground = stillGroup('away'); // the roots hang here: they stand still, as the campus's tiles do (still.js)
   let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
-  /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). */
-  function dress(root) { root.updateMatrixWorld(true); trees.prepare(root); props.dress(root); app.look.decorate(root); }
+  /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). What only counts is done beside the page (aside.js), and the rest in pieces: `turn(job)` does one when its turn comes, and throws to end the work. */
+  async function dress(root, turn = async job => job()) {
+    root.updateMatrixWorld(true); const list = root.userData.treeList, [listed] = await Promise.all([list ? aside('trees', { list }) : null, app.look.roundApart(root)]);
+    await turn(() => trees.prepare(root, listed)); await turn(() => props.dress(root)); await app.look.decorateApart(root, turn);
+  }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
   async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {

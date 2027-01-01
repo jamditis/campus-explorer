@@ -5,6 +5,10 @@ import { SHINGLE, SIDING, shinglePixels, sidingPixels } from './cladding-math.js
 import { TILE, tileNormals, tilePixels } from './roof-math.js';
 import { reliefPixels } from './relief-math.js';
 import { wavePicture } from './water-math.js';
+import { bodies } from './lamp-math.js';
+import { roundNormals, worldOf } from './points-math.js';
+import { rowTrees } from './trees-math.js';
+import { roomLightsOf } from './window-math.js';
 
 /** A picture drawn in code and the normal map of its own heights. */
 const inRelief = (def, pixels) => ({ w: def.px, h: def.px, size: def.size, pixels: () => pixels(def), normals: own => reliefPixels(own(), def.px, def.size, def.relief) });
@@ -30,6 +34,15 @@ export const JOBS = {
   normals({ name }) { const { pixels, normals } = PICTURES[name], n = normals(() => drawn.get(name) ?? pixels()); drawn.delete(name); return n; },
   /** The square of waves on all water (water.js). */
   waves: () => wavePicture(),
+  // What a square of the town needs counted before it can stand (look.js decorateApart, away.js dress). `at`: a mesh's points (points-math.js spread)
+  /** The light of the room behind each vertex of some glass: window-math.js. */
+  rooms: ({ meshes }) => roomLightsOf(meshes.map(({ at, index }) => ({ xyz: worldOf(at), index }))),
+  /** The separate bodies of each mesh of lamp glass: lamp-math.js. */
+  bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
+  /** The normals of round shrubs. */
+  round: ({ bodies: list }) => list.map(([xyz, normals]) => roundNormals(worldOf(xyz), worldOf(normals))),
+  /** The trees of a list: trees-math.js. */
+  trees: ({ list }) => rowTrees(list),
   /** A smaller copy of an ImageBitmap (fit.js). The browser scales it at once, wherever it is asked. */
   async smaller({ image, how }) { const small = await createImageBitmap(image, how); image.close(); return small; },
 };

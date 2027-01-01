@@ -50,6 +50,8 @@ export function createRideFilm(app) {
   }
   /** The end of a trip: the page is the visitor's again. */
   async function end() { root.classList.remove('play'); veil.classList.remove('on'); await thaw(story.end); still.classList.remove('drift'); story.clear(); root.hidden = true; document.body.classList.remove('riding'); }
+  /** The next picture's turn, so that two long jobs do not fall into one; a hidden tab has none, and goes on by the clock. */
+  const next = () => new Promise(done => { requestAnimationFrame(done); setTimeout(done, 100); });
   /** After `n` drawn pictures, or 1.5 s. */
   const drawn = n => new Promise(done => {
     const stop = () => { app.off('drawn', on); clearTimeout(timer); done(); }, on = () => { if (--n > 0) app.invalidate(); else stop(); };
@@ -114,7 +116,7 @@ export function createRideFilm(app) {
         for (let i = 0; i < list.length && opens(i); i++) {
           const s = list[i];
           if (i === 0) {
-            hold(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
+            hold(); await next(); if (app.state.mode !== 'orbit') await app.setMode('orbit');
             controls.enabled = false; controls.maxPolarAngle = Math.PI - 0.01; // it may look up from the platform
             app.look.setFilm(true); cut(s); app.emit('film');
             await thaw(() => { raise(); cut(s); }); // the bars and the shot's clock start with the first picture that is seen

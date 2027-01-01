@@ -24,12 +24,12 @@ export function createProps(app) {
   const held = new Map(); // a square's root -> its props
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
-  /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
-  function load() {
+  /** The kit, once. A place shows without it when it does not come; the next visit asks again. `turn(job)` does a piece of the work when its turn comes. */
+  function load(turn = async job => job()) {
     return asked ??= (async () => {
       const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
-      const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './');
-      scene.updateMatrixWorld(true); app.look.decorate(scene); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
+      const { scene } = await turn(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './'));
+      scene.updateMatrixWorld(true); await app.look.decorateApart(scene, turn); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       const meshes = []; scene.traverse(o => { if (o.isMesh) meshes.push(o); });
       let began = performance.now();
       for (const o of meshes) {

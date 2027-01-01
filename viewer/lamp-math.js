@@ -193,9 +193,9 @@ export function beaconsUp(elevation, { near, fog }) {
  */
 export function lampsOf(meshes) {
   const glows = [], posts = meshes.flatMap(m => m.posts ?? []), strung = new Map(), masts = new Map(); // kind -> its bulbs, its masts' lamps
-  for (const { name, glass, xyz, index = null } of meshes) {
-    const kind = xyz && lampKind(glass, name); if (!kind) continue;
-    const heads = bodies(xyz, index).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
+  for (const { name, glass, xyz, index = null, own = null } of meshes) { // own: its bodies, when they are known
+    const kind = (xyz || own) && lampKind(glass, name); if (!kind) continue;
+    const heads = (own ?? bodies(xyz, index)).filter(b => b.size <= LONG).flatMap(b => b.at), each = kind.strung || kind.beacon || kind.field ? heads : apart(onePerPost(heads)); // a globe and its collar are one lamp; a tower's lamps hang over each other
     if (kind.field) masts.set(kind, (masts.get(kind) ?? []).concat(heads));
     if (kind.strung) strung.set(kind, (strung.get(kind) ?? []).concat(heads));
     for (let i = 0; i < each.length; i += 3) glows.push({ at: each.slice(i, i + 3), kind });
