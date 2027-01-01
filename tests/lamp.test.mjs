@@ -130,7 +130,7 @@ test('the lamps\' shader text finds its place in the vendored three.js', async (
 test('wet ground mirrors the lamps on Medium and High; on Low none, and a phone does not even compile it', async () => {
   const { ShaderChunk } = await import('../vendor/three.module.js'), { joinLamps } = await import('../viewer/lamp-glsl.js'), { MAPS_TAIL } = await import('../viewer/weather-glsl.js'), look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
   for (const n of [0, 11]) { const chunk = { ...ShaderChunk }; joinLamps(chunk, n); assert.ok(chunk.lights_physical_pars_fragment.includes(`#define WET_LAMPS ${n}\n`)); }
-  assert.match(MAPS_TAIL, /#if WET_LAMPS > 0\n[^#]*wetLamps\[ i \][^#]*#endif/); assert.match(look, /MIRRORED = COARSE \? 0 : 11/);
+  assert.match(MAPS_TAIL, /#if WET_LAMPS > 0\n[^#]*wetLamps\[ 2 \* i \][^#]*#endif/); assert.match(look, /MIRRORED = COARSE \? 0 : 11/);
   const levels = [...look.matchAll(/ mirrors: (\d+) }/g)].map(m => +m[1]), signals = +look.match(/SIGNALS = (\d+)/)[1]; assert.equal(levels.length, 3); assert.equal(levels[0], 0); assert.ok(Math.max(...levels) + signals <= 11);
 });
 

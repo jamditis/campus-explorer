@@ -153,10 +153,10 @@ export const MAPS_TAIL = `
       vec3 wetP = cameraPosition - ( vec4( vViewPosition, 0.0 ) * viewMatrix ).xyz, wetN = normalize( mix( geometryNormal, nonPerturbedNormal, 0.8 ) );
       PhysicalMaterial film = material; film.roughness = max( film.roughness, 0.2 ); // rain keeps a puddle rough: a mirror would be a dark hole in the streak
       for ( int i = 0; i < WET_LAMPS; i ++ ) {
-        if ( wetLamps[ i ].w <= 0.0 ) break;
-        vec3 to = wetLamps[ i ].xyz - wetP; float far = dot( to, to );
+        vec4 lamp = wetLamps[ 2 * i ]; if ( lamp.w <= 0.0 ) break;
+        vec3 to = lamp.xyz - wetP; float far = dot( to, to );
         vec3 way = ( viewMatrix * vec4( to / sqrt( far ), 0.0 ) ).xyz;
-        reflectedLight.directSpecular += wetRgb[ i ] * ( wetLamps[ i ].w / max( far, 1.0 ) * wxGloss * saturate( dot( wetN, way ) ) ) * BRDF_GGX( way, geometryViewDir, wetN, film );
+        reflectedLight.directSpecular += wetLamps[ 2 * i + 1 ].rgb * ( lamp.w / max( far, 1.0 ) * wxGloss * saturate( dot( wetN, way ) ) ) * BRDF_GGX( way, geometryViewDir, wetN, film );
       }
     }
     #endif

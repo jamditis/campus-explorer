@@ -9,8 +9,7 @@ const PARS = n => `#ifdef STANDARD
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
 #if WET_LAMPS > 0
-uniform vec4 wetLamps[ WET_LAMPS ]; // the lights that wet ground mirrors: where they hang, and candela (0: no more of them)
-uniform vec3 wetRgb[ WET_LAMPS ];
+uniform vec4 wetLamps[ 2 * WET_LAMPS ]; // the lights that wet ground mirrors, two each: where it hangs and candela (0: no more of them), and its colour
 #endif
 uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground
 #endif

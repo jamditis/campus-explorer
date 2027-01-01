@@ -127,12 +127,13 @@ const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new TH
 LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
 // who walks (viewer/avatar.js) and the light that it keeps off the ground (footing-glsl.js)
 const COARSE = matchMedia('(pointer: coarse)').matches;
-// the lights that wet ground mirrors (weather-glsl.js MAPS_TAIL): place and candela, and colour. None on a phone: what its chip pays for them was not measured
-const MIRRORED = COARSE ? 0 : 11, WET = { at: { value: Array.from({ length: MIRRORED }, () => new THREE.Vector4()) }, rgb: { value: Array.from({ length: MIRRORED }, () => new THREE.Color()) } };
+// the lights that wet ground mirrors (weather-glsl.js MAPS_TAIL), eight numbers each: place, candela, colour, 0. Plain numbers, for three.js copies objects into such a list for every
+// material of every picture, wet or dry. None on a phone: what its chip pays for them was not measured
+const MIRRORED = COARSE ? 0 : 11, WET = { value: new Float32Array(8 * MIRRORED) };
 const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
 joinFooting(THREE.ShaderChunk);
 for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk, MIRRORED)]) console.warn('three.js changed, no place for', a);
-for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, wetLamps: WET.at, wetRgb: WET.rgb, footing: FOOT });
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, wetLamps: WET, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
 /** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
@@ -786,13 +787,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** The lamps and the traffic lights that wet ground shows. */
   function mirrorLamps() {
     if (!MIRRORED) return; let i = 0;
-    const put = (at, rgb, cd) => { if (cd <= 0) return; WET.at.value[i].set(...at, cd); WET.rgb.value[i++].setRGB(...rgb); };
+    const put = (at, rgb, cd) => { if (cd <= 0) return; WET.value.set([...at, cd, ...rgb], 8 * i++); };
     if (q.mirrors && lampsOn() && wx.wet + wx.white > 0.02) {
       const eye = camera.position; camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(eye);
       for (const n of nearestLamps(lampXyz, _ahead.x, _ahead.y, _ahead.z, q.mirrors, MIRROR_REACH, 15)) { const { at, k, kind } = lights[n.i]; put(at, kind.rgb.map((v, c) => v * POOL_RGB.toArray()[c]), MIRROR_K * LAMP_LUX * kind.h ** 2 * lampK * n.w * k); }
       const seen = signals.facing(eye); for (const n of nearestLamps(seen.flatMap(l => l.at), _ahead.x, _ahead.y, _ahead.z, SIGNALS, MIRROR_REACH / 2, 15)) put(seen[n.i].at, seen[n.i].rgb, SIGNAL_CD * lampK * n.w * seen[n.i].k);
     }
-    if (i < MIRRORED) WET.at.value[i].w = 0;
+    if (i < MIRRORED) WET.value[8 * i + 3] = 0;
   }
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
   /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
