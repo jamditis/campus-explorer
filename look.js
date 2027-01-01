@@ -41,7 +41,7 @@ import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
-import { LAWN_GLSL } from './viewer/wear-math.js';
+import { LAWN_GLSL, STREET_GLSL, WORN } from './viewer/wear-math.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -1198,6 +1198,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const warm = WARM[cat];
     const hasN = NRM[cat] !== undefined;
     const layered = isAsphalt && takesPaintLayers(m.name), squares = WALK_NAMED.test(m.name); // squares: viewer/walk-math.js
+    const worn = squares ? 'wrSlab(walkSquare(vTpPos.xz, vWay), px)' : WORN.road.test(m.name) ? 'wrRoad(vTpPos.xz, px, tpDrops)' : WORN.kerb.test(m.name) ? 'wrKerb(vTpPos.xz, px, normalize(vTpNrm).y)' : ''; // viewer/wear-math.js
     m.onBeforeCompile = sh => {
       sh.uniforms.tpMap = { value: texFor(pattern) };
       // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
@@ -1211,6 +1212,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
       sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
       sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
+      if (worn) sh.uniforms.tpDrops = { value: WORN.yard.test(m.name) ? 1 : 0 }; // where cars stand
       if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
@@ -1232,6 +1234,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
+          ${worn ? `uniform float tpDrops; float tpWear = 0.0;${STREET_GLSL}` : ''}
           ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
           ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
@@ -1268,6 +1271,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }
+            ${worn ? `if (${squares ? 'true' : 'tpMacro > 0.5'}) {
+              vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
+              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn};
+              diffuseColor.rgb *= k.x; tpWear = k.y;
+            }` : ''}
             ${layered ? `
             for (int i = 0; i < ${PAINT_MAX}; i++) {
               if (i >= pN) break;
@@ -1280,7 +1288,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             }` : ''}
           }`)
         .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH)), 0.04, 1.0);`)
+          roughnessFactor = clamp(roughnessFactor * (0.9 + 0.25 * (1.0 - tpH))${worn ? ' + tpWear' : ''}, 0.04, 1.0);`)
         .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>
           iblIrradiance *= tpSky;`)
         .replace('#include <aomap_fragment>', `#include <aomap_fragment>
@@ -1306,7 +1314,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? worn.slice(0, 6) : '');
     m.needsUpdate = true;
   }
 
