@@ -506,11 +506,12 @@ function clampView() {
 const stoodEye = new THREE.Vector3(NaN), stoodAim = new THREE.Vector3(); // the pose last looked at: a still view costs nothing
 for (const type of ['tile', 'tile:gone', 'level', 'ground', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
 const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls of most buildings
 /**
  * The height of the ground under a point at height `y`, above `y` when the point has sunk into it; null where it is not known. Told by
  * the land's sheets (ground-math.js landIn, BUILT), so a roof, a floor or a footing is not taken for it. In a town, which has its net of land
- * heights, else the lowest surface. With neither (a building the terrain is cut under, or full tiles that are not in: the last detail
- * level's then) a surface farther over the point than a storey is a roof.
+ * heights, else the lowest surface. In a building the terrain is cut under, a surface farther over the point than a storey is a roof.
+ * Where the full tiles are not in, the last detail level tells, by the lowest round the point when the point is far under it.
  */
 function groundUnder(x, z, y) {
   const w = app.world; let low;
@@ -529,9 +530,11 @@ function groundUnder(x, z, y) {
     const land = landIn(near, y);
     if (land !== null) return land;
     low = w.groundsAt(x, z).at(-1) ?? null;
-    if (app.away) return low;
-  } else low = w.roughGroundAt(x, z);
-  return low !== null && low <= y + LAYER ? low : null;
+    return app.away || low <= y + LAYER ? low : null;
+  }
+  low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
+  if (low > y + LAYER) for (const [dx, dz] of AROUND) low = Math.min(low, w.roughGroundAt(x + dx, z + dz) ?? low); // under the land only if it stands over the point all round
+  return low;
 }
 function holdOverGround() {
   // the film and the ride place their own camera, which looks up from low down
