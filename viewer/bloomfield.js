@@ -47,7 +47,7 @@ export function createBloomfield(app, { away }) {
   // What only a near eye sees of each square (gutters, chimney pots) is a file of its own: a computer loads it as the visitor comes near, a phone never does.
   const fine = new Map(); let asked = 0, looked = 0; // square's file: { root } once it is in, { wait } after a download that failed; asked: how many are on their way
   app.townFine = { get loading() { return asked > 0; } };
-  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && !busy && now - looked > 250) { looked = now; closeUp(now); more?.(); } });
+  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && now - looked > 250) { looked = now; if (!busy) closeUp(now); more?.(); } }); // a trip, too, can wait for a square
   function closeUp(now) {
     const eye = app.camera.position, land = levelOf(meta.ground, eye.x, eye.z), lite = app.world.profile === 'lite'; let changed = false;
     for (const s of meta.squares) {
@@ -155,13 +155,14 @@ export function createBloomfield(app, { away }) {
   async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
+    const stay = () => { halt = null; resume?.(); more?.(); return restore(from); }; // the walker may stand where a square is still to come: the squares go on first
     halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
       const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
-      film.hold(); if (!went) { await restore(from); return; }
-      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
+      film.hold(); if (!went) { await stay(); return; }
+      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
       film.hold(); home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
