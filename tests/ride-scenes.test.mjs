@@ -84,7 +84,7 @@ test('the camera of a scene is never in the train, looks at it, and moves gently
 
 test('the shots that go with the train have it in front of them all the way, on the campus and in Bloomfield, and move without a jerk', () => {
   const town = parseTracks(read('bloomfield')), day = planTown(read('bloomfield-trains').timetables[0], town);
-  for (const [name, shots, routes, trains] of [['campus', ALONG.campus, tracks.routes, plan], ['town', [...HOME, ...ALONG.town], town.routes, day]]) for (const [i, s] of shots.entries()) {
+  for (const [name, shots, routes, trains] of [['campus', ALONG.campus, tracks.routes, plan], ['town', [...HOME, ...ALONG.town], town.routes, day]]) for (const [i, s] of [...shots, ...shots.filter(s => s.tall).map(s => ({ ...s, ...s.tall }))].entries()) {
     let last = null;
     for (let t = 0; t <= s.seconds; t += 0.1) {
       const on = trainsOn(trains, sceneAt(trains, s) + t), what = `${name} ${i} at ${t.toFixed(1)} s`; assert.equal(on.length, 1, `${what}: ${on.length} trains`);

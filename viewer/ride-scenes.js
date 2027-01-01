@@ -30,7 +30,7 @@ export const ALONG = {
 };
 /** The way home: the train that leaves Bloomfield station. */
 export const HOME = goes('bloomfield', 'outBloomfield', [
-  { t: 8, seconds: 7, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]] },
+  { t: 8, seconds: 7, fov: [40, 38], ride: [[120, 13, 3], [116, 12, 3]], follow: [[40, 2], [40, 2]], tall: { ride: [[108, 17, 3], [104, 16, 3]], follow: [[64, -2], [64, -2]] } },
   { t: 17, seconds: 9, fov: [42, 42], ride: [[-130, 22, 4], [-112, 18, 4]], follow: [[20, 2], [40, 2]] },
 ]);
 
