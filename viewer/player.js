@@ -72,6 +72,10 @@ export function createPlayer(app) {
     _a.set(_next.x, _next.y + STEP + RADIUS, _next.z); _b.set(_next.x, _next.y + HEIGHT - RADIUS, _next.z);
     _out.set(0, 0, 0);
     if (world.pushOut(_a, _b, RADIUS, _out)) { _next.x += _out.x; _next.z += _out.z; }
+    // High in a jump the capsule passes over the side of a low car while the ray to the ground still starts under its roof: it would land in the car.
+    // And a push out of one car can end in the next one.
+    if (!grounded && world.raycast(_o.set(_next.x, _next.y + HEIGHT, _next.z), DOWN, HEIGHT - STEP)) return false;
+    if (app.props?.boxes?.holding(_next.x, _next.y, _next.z)) return false;
     // a closed building's doors and glass are shut (rooms-math.js closedStops; app.rooms starts empty, rooms.json comes first)
     if (!app.away && closedStops((app.roomsLoaded ?? app.rooms)?.closed, position.x, position.z, _next.x, _next.z, RADIUS)) return false;
     const hit = world.raycast(_o.set(_next.x, _next.y + STEP, _next.z), DOWN, STEP + 60);
@@ -95,11 +99,31 @@ export function createPlayer(app) {
     return false;
   }
 
+  /**
+   * A walker who stands in the box of a prop (a link, a trip or follow me put them there, or its square came in round them) goes to the nearest free
+   * ground at once: no wall there and none on the way, on this level. With none in reach, onto the prop.
+   */
+  function outOfProp() {
+    const boxes = app.props?.boxes, p = boxes?.holding(position.x, position.y, position.z); if (!p) return false;
+    const { x, y, z } = position; let to = null;
+    for (const [px, pz] of boxes.waysOut(p, x, z, RADIUS + 0.05)) {
+      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes.holding(px, g, pz) || boxes.crossed(x, y, z, px, g, pz)) continue;
+      _a.set(px, g + STEP + RADIUS, pz); _b.set(px, g + HEIGHT - RADIUS, pz); if (world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0))) continue;
+      const far = Math.hypot(x - px, z - pz), wall = world.raycast(_o.set(px, g + 1, pz), _want.set((x - px) / far, 0, (z - pz) / far), far);
+      if (wall && wall.object?.name !== 'prop_solids') continue;
+      to = [px, g, pz]; break;
+    }
+    to ??= [x, world.groundAt(x, z, y + 6) ?? y, z];
+    position.set(...to); level = position.y; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; unstick.reset(); app.emit('player:unstuck', { x: to[0], y: to[1], z: to[2] }); app.invalidate();
+    return true;
+  }
+
   /** Off the ground, once: event `jump`. */
   function leap() { if (!grounded) return; vel.y = JUMP; grounded = false; app.emit('jump', {}); }
 
   function walk(dt, intent) {
     if (busy) return;
+    outOfProp();
     const speed = intent.run ? RUN : WALK;
     _want.set(0, 0, 0).addScaledVector(fwd, intent.moveZ).addScaledVector(right, intent.moveX).multiplyScalar(speed);
     const k = 1 - Math.exp(-dt * (grounded ? 12 : 3));
@@ -233,7 +257,7 @@ export function createPlayer(app) {
       const out = outside?.(); if (out) { ({ x, z } = out); y = null; if (!await ready()) return null; }
       const g = world.groundAt(x, z, y === null ? null : y + 1.2);
       if (g === null) { status('Nothing to stand on there'); return false; }
-      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset();
+      position.set(x, g + 0.02, z); level = g; vel.set(0, 0, 0); grounded = true; eyeY = position.y + EYE; placed = true; unstick.reset(); outOfProp();
       basis(); place(0); app.invalidate();
       status('');
       return true;
