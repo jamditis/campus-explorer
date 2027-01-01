@@ -1,0 +1,197 @@
+// Ground that stops a little short of what it should reach: another area's ground (two areas are built alone and their
+// outlines are not quite the same line), or the wall or flight of steps that an opening was cut for, a little wider than
+// what stands in it. Through the slit a visitor sees the sky, or the far land's skirt. In the site build (site.sh), after every
+// step that moves ground, each slit up to WIDE wide with nothing but the skirt in it is closed: the ground runs on in
+// its own material until it meets ground or something built (gaps.mjs). Then it lists each gap left open over 0.5 m long
+// through which a visitor 3 m away sees the sky or the skirt. The skirt's own sheets get a lip where one meets another higher up.
+//   node ground_seams.mjs MODELS_DIR
+import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
+import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
+import { readdirSync, writeFileSync } from 'node:fs';
+import { FLUSH, kind, TopIndex } from './pave.mjs';
+import { EYE, gapQuads, joined, lips, looks, meetsLook, openEdges, reaches } from './gaps.mjs';
+import { TILES } from './loose.mjs';
+import { toModel } from './glbcut.mjs';
+import { keepShared, sharedRefs } from './tex.mjs';
+
+const [dir] = process.argv.slice(2);
+if (!dir) { console.error('usage: node ground_seams.mjs MODELS_DIR'); process.exit(2); }
+await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
+const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
+const files = readdirSync(dir).filter(f => TILES.test(f) || f === 'skirt.glb').sort();
+const FAR = /skirt|farfield/i; // the land outside the campus
+const LOOSE = /^(Tree|Shrub|Bush)|leaf|bark|(^|[_ ])(hand|guard)?rails?([_ ]|$)|fence|lamp|wire|cable/i; // over a gap these close nothing
+const ACROSS = 3; // metres: ground again this near on the other side, or it is the edge of the ground beside a building or the land, no gap in it
+const NARROW = 0.02; // metres: a thinner slit is under two pixels wide from 3 m off (a choice: UNVERIFIED)
+const SHORT = 0.2; // metres: the shortest slit closed
+const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
+const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
+
+function* prims(doc) {
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh();
+    if (!mesh || node.getExtension('EXT_mesh_gpu_instancing')) continue;
+    const w = node.getWorldMatrix(), name = mesh.getName();
+    for (const prim of mesh.listPrimitives()) {
+      if (prim.getMode() !== 4 || !prim.getIndices()) continue;
+      const m = prim.getMaterial(), cat = m?.getExtras()?.cat ?? '', pos = prim.getAttribute('POSITION'), p = [0, 0, 0];
+      const what = FAR.test(name) ? 'far' : kind(name, m?.getName() ?? '', cat) ?? (LOOSE.test(`${name} ${m?.getName()}`) ? null : 'built');
+      if (what) yield { mat: m, what, plain: PLAIN[cat] ?? PLAIN[what],
+        points: () => Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))), ix: prim.getIndices().getArray() };
+    }
+  }
+}
+
+// 1. the campus's ground, and its open edges with no ground beside them
+const ground = new TopIndex(LYING), docs = new Map(), all = [];
+for (const f of files) {
+  docs.set(f, await io.read(`${dir}/${f}`));
+  for (const { mat, what, plain, points, ix } of prims(docs.get(f))) {
+    if (what !== 'soft' && what !== 'paving') continue;
+    const P = points(), flat = [], label = `${f}\n${mat.getBaseColorTexture() ? plain : mat.getName()}`;
+    for (let t = 0; t < ix.length; t += 3) if (ground.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], label)) flat.push(ix[t], ix[t + 1], ix[t + 2]);
+    all.push(...openEdges(P, flat));
+  }
+}
+const CELL = 1, spots = new Set(), spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
+const edges = all.filter(([a, b]) => {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / CELL);
+  if (l < 1e-6) return false;
+  const u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
+  let open = false;
+  const at = (t, d) => ground.all(a[0] + (b[0] - a[0]) * t + u[0] * d, a[1] + (b[1] - a[1]) * t + u[1] * d).length > 0;
+  for (let i = 0; i < n && !open; i++) {
+    const t = (i + 0.5) / n;
+    if (!at(t, NARROW)) for (let d = 0.05; d <= ACROSS && !open; d += 0.1) open = at(t, d);
+  }
+  if (open) for (let i = 0; i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
+  return open;
+});
+
+// 2. what is built at those edges, and the skirt there
+const built = new TopIndex(0), far = new Map(); // the skirt's faces by spot: the largest are wider than an index of all their cells can hold
+const places = [...spots].map(s => s.split(' ').map(Number));
+for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
+  if (what !== 'built' && what !== 'far') continue;
+  const P = points();
+  for (let t = 0; t < ix.length; t += 3) {
+    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], xs = T.map(p => p[0]), ys = T.map(p => p[1]);
+    const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL), y0 = Math.floor(Math.min(...ys) / CELL), y1 = Math.floor(Math.max(...ys) / CELL);
+    const here = [];
+    if ((x1 - x0 + 1) * (y1 - y0 + 1) > places.length) for (const [x, y] of places) { if (x >= x0 && x <= x1 && y >= y0 && y <= y1) here.push(`${x} ${y}`); }
+    else for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (spots.has(`${x} ${y}`)) here.push(`${x} ${y}`);
+    if (what === 'far') for (const k of here) far.has(k) ? far.get(k).push(T) : far.set(k, [T]);
+    else if (here.length) built.add(...T);
+  }
+}
+/** The height of triangle a, b, c at plan point (x, y), or null beside it. */
+function heightAt([a, b, c], x, y) {
+  const d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
+  const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d;
+  return d && u >= 0 && v >= 0 && u + v <= 1 ? u * a[2] + v * b[2] + (1 - u - v) * c[2] : null;
+}
+// where the skirt is as high as the edge it is the ground there, and nothing is open
+const skirtOver = (x, y, z) => (far.get(spot(x, y)) ?? []).some(T => { const h = heightAt(T, x, y); return h !== null && h > z - FLUSH; });
+const meets = reaches((x, y) => ground.all(x, y).map(([z]) => z), (x, y) => built.all(x, y).length > 0);
+const quads = joined(gapQuads(edges, ground, skirtOver, { meets, least: NARROW, speck: SHORT }));
+
+// 3. each piece in the tile and the material of the ground it runs on from
+const into = new Map();
+let lost = 0;
+for (const q of quads) {
+  const z = (q[0][2] + q[3][2]) / 2, at = [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].flatMap(d => {
+    const p = q[i], o = q[j], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1;
+    return ground.all(p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d);
+  })).sort((a, b) => Math.abs(a[0] - z) - Math.abs(b[0] - z))[0];
+  if (!at) { lost++; continue; }
+  into.has(at[1]) ? into.get(at[1]).push(q) : into.set(at[1], [q]);
+}
+const base = {}; // the plain materials as some tile has them
+for (const doc of docs.values()) for (const m of doc.getRoot().listMaterials()) if (Object.values(PLAIN).includes(m.getName())) base[m.getName()] ??= m;
+const changed = new Set();
+const acc = (doc, type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(doc.getRoot().listBuffers()[0]);
+/** A mesh of its own for quads [p, q, r, s] in `doc`, lit as lying ground. */
+function lay(doc, name, mat, list, extras = {}) {
+  const root = doc.getRoot(), P = list.flat(), tris = list.flatMap((_, i) => [4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3]);
+  const prim = doc.createPrimitive().setMaterial(mat).setExtras(extras).setAttribute('POSITION', acc(doc, 'VEC3', new Float32Array(P.flatMap(([x, y, z]) => [x, z, -y]))))
+    .setAttribute('NORMAL', acc(doc, 'VEC3', new Float32Array(P.flatMap(() => [0, 1, 0])))).setIndices(acc(doc, 'SCALAR', P.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris)));
+  (root.getDefaultScene() ?? root.listScenes()[0]).addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)));
+}
+for (const [k, list] of into) {
+  const [f, name] = k.split('\n'), doc = docs.get(f), root = doc.getRoot();
+  const mat = root.listMaterials().find(m => m.getName() === name && !m.getBaseColorTexture()) ?? doc.createMaterial(name).setExtras({ ...base[name].getExtras() })
+    .setBaseColorFactor(base[name].getBaseColorFactor()).setRoughnessFactor(base[name].getRoughnessFactor()).setMetallicFactor(base[name].getMetallicFactor());
+  lay(doc, `SW_ground_seam_${name}_UNVERIFIED`, mat, list);
+  changed.add(f);
+}
+// the skirt is made of sheets too, and where two meet a little apart in height the sky showed as a white line in the grass
+const steps = [];
+if (docs.has('skirt.glb')) {
+  const doc = docs.get('skirt.glb'), sheets = [];
+  let like = null;
+  for (const { mat, what, points, ix } of prims(doc)) if (what === 'far') {
+    like ??= mat;
+    const P = points();
+    for (const i of ix) sheets.push(P[i]);
+  }
+  steps.push(...lips(openEdges(sheets, Uint32Array.from(sheets, (_, i) => i))));
+  if (steps.length) { lay(doc, 'Context_skirt_seams', like, steps); changed.add('skirt.glb'); }
+}
+for (const f of changed) {
+  const doc = docs.get(f), path = `${dir}/${f}`;
+  doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
+  writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+}
+const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
+console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${lost ? `; ${lost} with no ground to run on from` : ''}; ${steps.length} steps in the skirt closed`);
+
+// 4. what is still open: places along the edges with no ground, nothing built and no skirt at their height, grouped
+for (const q of quads) { ground.add(q[0], q[1], q[2]); ground.add(q[0], q[2], q[3]); }
+const LEFT = 0.5, EVERY = 0.25, LEVEL = 0.1, NEAR = 2; // metres: the shortest gap listed, between two samples, how far under the edge the skirt still is the ground, and between two samples of one gap
+const open = [];
+for (const [a, b] of edges) {
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / EVERY), u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, [x, y, z] = a.map((v, k) => v + (b[k] - v) * t + (u[k] ?? 0) * NARROW);
+    if (ground.all(x, y).length || built.all(x, y).length || skirtOver(x, y, z - LEVEL)) continue;
+    let more = false;
+    for (let d = 0.05; d <= ACROSS && !more; d += 0.1) more = ground.all(x + u[0] * d, y + u[1] * d).length > 0;
+    if (more) open.push({ x, y, z, u, long: l / n });
+  }
+}
+const gaps = [];
+for (const s of open) {
+  const g = gaps.find(g => Math.hypot(g.x - s.x, g.y - s.y) < NEAR && Math.abs(g.z - s.z) < 1);
+  if (g) { g.long += s.long; if (g.looks.length < 50) g.looks.push(...looks(s.x, s.y, s.z, ...s.u)); } else gaps.push({ ...s, looks: looks(s.x, s.y, s.z, ...s.u) });
+}
+const wide = gaps.filter(g => g.long > LEFT), rays = wide.flatMap(g => g.looks.map(r => Object.assign(r, { first: Infinity, what: 'sky' })));
+for (const r of rays) { // a visitor stands on the ground there, on a bank's upper side over it
+  const up = Math.max(0, (ground.top(r.from[0], r.from[1]) ?? -Infinity) + EYE - r.from[2]);
+  r.from[2] += up; r.dir[2] -= up;
+}
+const REACH = 100; // times a look's own length: 340 m on
+const boxes = rays.map(r => [0, 1, 2].map(k => [Math.min(r.from[k], r.from[k] + REACH * r.dir[k]), Math.max(r.from[k], r.from[k] + REACH * r.dir[k])]));
+const cross = (lo, hi, list) => list.filter(i => {
+  let from = 0, to = REACH; // the part of the look inside the box
+  for (let k = 0; k < 3; k++) {
+    if (boxes[i][k][1] < lo[k] || boxes[i][k][0] > hi[k]) return false;
+    const s = (lo[k] - rays[i].from[k]) / rays[i].dir[k], e = (hi[k] - rays[i].from[k]) / rays[i].dir[k];
+    if (Number.isNaN(s) || Number.isNaN(e)) continue;
+    from = Math.max(from, Math.min(s, e)); to = Math.min(to, Math.max(s, e));
+  }
+  return from <= to;
+});
+const limits = list => [Math.min, Math.max].map(f => [0, 1, 2].map(k => list.reduce((m, p) => f(m, p[k]), f === Math.min ? Infinity : -Infinity)));
+const every = rays.map((_, i) => i);
+if (rays.length) for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
+  const P = points(), some = cross(...limits(P), every);
+  if (some.length) for (let t = 0; t < ix.length; t += 3) {
+    const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
+    for (const i of cross(...limits(T), some)) { const d = meetsLook(rays[i], ...T); if (d !== null && d < rays[i].first) { rays[i].first = d; rays[i].what = what; } }
+  }
+}
+const seen = wide.map(g => ({ ...g, sky: g.looks.filter(r => r.what === 'sky').length, far: g.looks.filter(r => r.what === 'far' && r.first > 1 - 1e-3).length })).filter(g => g.sky || g.far);
+console.log(`ground seams: ${seen.length} gaps over ${LEFT} m left that a visitor sees through: ${seen.filter(g => g.sky).length} to the sky, ${seen.filter(g => !g.sky).length} to the far land`);
+for (const g of seen.sort((a, b) => b.sky - a.sky || b.long - a.long)) console.log(`ground seams:   viewer ${g.x.toFixed(1)}, ${g.z.toFixed(1)}, ${(-g.y).toFixed(1)}: ${g.long.toFixed(1)} m of edge, ${g.sky} looks of ${g.looks.length} to the sky, ${g.far} to the far land`);
+if (process.env.SEAMS) writeFileSync(process.env.SEAMS, JSON.stringify(quads));
