@@ -134,6 +134,23 @@ def opening(edge, road, q, upright, slant):
     return (a, b) if max(a - here, here - b) < 5 else None
 
 
+def painted(row, q, marks, upright, way):
+    """The way of the yellow line: it goes on from the town's own, which need not be in the
+    middle, and comes to the middle of the street `row`. None when the town's is not at `q`."""
+    near = marks.intersection(q.buffer(3))
+    if near.is_empty:
+        return None
+    x0, y0, x1, y1 = near.bounds
+    dx, dy = way
+    if upright:
+        to = Point(q.x, (y0 + y1) / 2 + IN * dy / max(abs(dx), 0.1))
+    else:
+        to = Point((x0 + x1) / 2 + IN * dx / max(abs(dy), 0.1), q.y)
+    first = q.distance(Point(row[1])) < 1e-6  # row[0] lies inside the town
+    line = row[1:] if first else row[-2::-1]
+    return eased(line, to)
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
@@ -143,6 +160,7 @@ def streets(lanes, core, road=None, yellow=None):
     edge, out = core.exterior, {"road": [], "line": [], "walk": []}
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
+        ruled = None  # where the yellow line goes, when it is not the street's middle
         for q, (dx, dy) in leaves(row, edge):
             upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
             slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
@@ -170,10 +188,12 @@ def streets(lanes, core, road=None, yellow=None):
             deep = 1 + (wide / 2 + VERGE + WALK) / slant
             back = (q.x - dx * deep, q.y - dy * deep)
             row = [back, *row] if q.equals(Point(row[0])) else [*row, back]
+            if mid and road is not None:
+                ruled = painted(row, q, just_in.intersection(yellow), upright, (dx, dy))
         line = LineString(row)
         out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
         if mid and not kind.startswith("motorway"):
-            out["line"] += [line.offset_curve(d).buffer(0.06, cap_style="flat")
+            out["line"] += [LineString(ruled or row).offset_curve(d).buffer(0.06, cap_style="flat")
                             for d in (-0.15, 0.15)]  # fmt: skip
         if kind in WALKED:
             far = line.intersection(core.buffer(SEEN))

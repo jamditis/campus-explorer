@@ -43,7 +43,7 @@ class BroadBridge(unittest.TestCase):
         for name, points in self.points.items():
             for x, y, z in points:
                 if name != "kerb" and abs(self.across(x, y)) < bridge.HALF - 0.1:
-                    self.assertGreaterEqual(z, bridge.SEAT - 1e-6, name)
+                    self.assertGreaterEqual(z, bridge.SEAT - 0.25, name)
         self.assertLess(max(z for *_, z in self.points["kerb"]), bridge.FLOOR + 3.2)
 
     def test_the_bank_ends_on_the_ground_at_the_plans_edge(self):

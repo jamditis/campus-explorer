@@ -18,13 +18,14 @@ from shapes import cdt
 CENTRE, TRACK, STREET = (141.0, 641.0), (0.7165, -0.6976), (0.41, 0.9121)
 SIDES = (-5.8, 3.8)  # the outer faces
 HALF, DEEP = 12.2, 1.9  # from the street's middle to an abutment, and how thick that is
-FLOOR, SEAT, BAND = 40.0, 44.2, 47.35  # the street, the girders' lower edge, the concrete's
+FLOOR, SEAT, BAND = 40.0, 44.1, 47.35  # the street, the girders' lower edge, the concrete's
 LIP = 48.95  # the top of the concrete band in the middle
+FALL = 0.0155  # the track falls to the east, the bridge with it
 EDGE = 560.02  # where the plan's own ground begins
 TO = -165.0  # how far west the bank goes
 
 CONCRETE = ("concrete", "bridge_concrete", "#8d8577")
-STAIN = ("concrete", "bridge_stain", "#6a645a")
+STAIN = ("concrete", "bridge_stain", "#7a7266")
 PALE = ("concrete", "bridge_pale", "#a29a8b")
 STEEL = ("metal", "bridge_steel", "#a7b3a4")
 RUST = ("metal", "bridge_rust", "#7c5f49")
@@ -57,7 +58,13 @@ TREES = (
     (126, 700, 10), (130, 696, 10), (199, 598, 10), (121, 703, 10), (204, 599, 10),
     (170, 650, 10), (189, 603, 10), (172, 636, 10), (122, 696, 10), (137, 683, 10),
     (170, 632, 10), (192, 625, 10), (208, 612, 10), (172, 627, 9), (116, 703, 9), (161, 612, 9),
-    (96, 660, 9), (131, 663, 9), (157, 615, 9),
+    (96, 660, 9), (131, 663, 9), (157, 615, 9), (118, 641, 2), (117, 651, 3), (107, 653, 3),
+    (146, 615, 3), (133, 667, 3), (111, 653, 4), (112, 646, 4), (103, 651, 4), (181, 629, 4),
+    (115, 654, 5), (150, 622, 5), (168, 626, 5), (149, 619, 5), (98, 657, 5), (113, 641, 5),
+    (117, 674, 6), (123, 645, 6), (150, 613, 6), (133, 671, 6), (109, 659, 7), (166, 632, 7),
+    (121, 686, 7), (119, 670, 8), (166, 605, 8), (173, 618, 8), (188, 623, 8), (106, 665, 9),
+    (163, 609, 9), (104, 660, 9), (123, 672, 9), (99, 663, 9), (162, 605, 9), (119, 678, 9),
+    (155, 610, 9), (127, 680, 9), (167, 637, 9), (136, 673, 9), (177, 631, 9),
 )  # fmt: skip
 
 
@@ -73,7 +80,7 @@ def along(h, b):
 
 def bed(a):
     """The track's bed falls to the east."""
-    return 48.5 - 0.0155 * a
+    return 48.5 - FALL * a
 
 
 def start(side, b):
@@ -209,62 +216,72 @@ def abutment(m, z, side):
     low = min(z(*q) for q in ring) - 0.4
     for a, b in ((b0, b0 + 1.1), (b1 - 1.1, b1)):  # the squared ends beside the track
         block = [xy(along(h, q), q) for h, q in ((near, a), (far, a), (far, b), (near, b))]
-        m.prism(block, low, LIP - 0.0155 * along(near, a) + 0.1, CONCRETE)
+        m.prism(block, low, LIP - FALL * along(near, a) + 0.1, CONCRETE)
     inner = [(near, b0 + 1.1), (far, b0 + 1.1), (far, b1 - 1.1), (near, b1 - 1.1)]
     m.prism([xy(along(h, b), b) for h, b in inner], low, BAND + 0.3, CONCRETE)
+
+
+def slab(m, b, way, ends, off, wide, z0, z1, mat, bottom=False):
+    """A beam along the track that falls with it. `b`, `way`: the bridge's outer face and its side;
+    `ends`: from and to along the track; `off`: how far it lies behind that face; `z0`, `z1`: its
+    heights in the middle of the bridge."""
+    out, back = b - way * off, b - way * (off + wide)
+    at = lambda a, q, z: (*xy(a, q), z - FALL * a)  # noqa: E731
+    (a0, a1), c = ends, xy(sum(ends) / 2, (out + back) / 2)
+    facing(m, [at(a0, out, z0), at(a1, out, z0), at(a1, out, z1), at(a0, out, z1)], mat,
+           (*xy(a0, out + way), z0))  # fmt: skip
+    facing(m, [at(a0, back, z0), at(a1, back, z0), at(a1, back, z1), at(a0, back, z1)], mat,
+           (*xy(a0, back - way), z0))  # fmt: skip
+    facing(m, [at(a0, out, z1), at(a1, out, z1), at(a1, back, z1), at(a0, back, z1)], mat,
+           (*c, 1000.0))  # fmt: skip
+    if bottom:
+        facing(m, [at(a0, out, z0), at(a1, out, z0), at(a1, back, z0), at(a0, back, z0)], mat,
+               (*c, 0.0))  # fmt: skip
 
 
 def span(m):
     """Two plate girders with ribs, the band of concrete on them with its lip, and the railing."""
     for b, way in ((SIDES[0], -1), (SIDES[1], 1)):
         a0, a1 = along(-HALF, b), along(HALF, b)
-        mid = (a0 + a1) / 2
-        half = (a1 - a0) / 2
 
-        def slab(at, size, off, wide, z0, z1, mat, bottom=False, way=way, b=b):
-            """A box along the girder, `off` behind the outer face and `wide` across."""
-            c = xy(at, b - way * (off + wide / 2))
-            m.box(c, TRACK, (size, wide / 2), z0, z1, mat, bottom=bottom)
+        def put(ends, *more, b=b, way=way):
+            slab(m, b, way, ends, *more)
 
-        slab(mid, half, 0.42, 0.05, SEAT, BAND, STEEL)  # the plate
-        slab(mid, half, 0.2, 0.5, SEAT + 0.05, SEAT + 0.13, STEEL)
-        slab(mid, half, 0.2, 0.5, SEAT, SEAT + 0.05, RUST, True)
-        slab(mid, half, 0.2, 0.5, BAND - 0.08, BAND, STEEL, True)
+        full = a0, a1
+        put(full, 0.42, 0.05, SEAT, BAND, STEEL)  # the plate
+        put(full, 0.2, 0.5, SEAT + 0.05, SEAT + 0.13, STEEL)
+        put(full, 0.2, 0.5, SEAT, SEAT + 0.05, RUST, True)
+        put(full, 0.2, 0.5, BAND - 0.08, BAND, STEEL, True)
         for k in range(13):
             at = a0 + 0.12 + (a1 - a0 - 0.24) * k / 12
-            slab(at, 0.05, 0.25, 0.18, SEAT + 0.13, BAND - 0.08, STEEL)
-        # the band follows the track's fall
-        n = 6
-        for k in range(n):
-            s0, s1 = (a0 + (a1 - a0) * i / n for i in (k, k + 1))
-            at, size = (s0 + s1) / 2, (s1 - s0) / 2
-            top = LIP - 0.0155 * at
-            slab(at, size, 0.12, 0.5, BAND, top - 0.22, CONCRETE, True)
-            slab(at, size, 0.0, 0.62, top - 0.22, top, PALE, True)
-            for j in range(3):  # what the rain has left
-                s = s0 + (s1 - s0) * (j + 0.5 + 0.3 * math.sin(k * 2.7 + j * 1.9)) / 3
-                long = 0.35 + 0.7 * abs(math.sin(k * 1.3 + j * 2.1))
-                slab(s, 0.06 + 0.1 * abs(math.sin(k + j * 3.3)), 0.11, 0.02,
-                     max(BAND + 0.02, top - 0.22 - long), top - 0.22, STAIN)  # fmt: skip
+            m.box(xy(at, b - way * 0.34), TRACK, (0.05, 0.09), SEAT + 0.1 - FALL * at,
+                  BAND - 0.05 - FALL * at, STEEL)  # fmt: skip
+        put(full, 0.12, 0.5, BAND, LIP - 0.22, CONCRETE, True)
+        put(full, 0.0, 0.62, LIP - 0.22, LIP, PALE, True)
+        for k in range(26):  # what the rain has left: a flat mark on the band
+            s = a0 + (a1 - a0) * (k + 0.5 + 0.35 * math.sin(k * 2.7)) / 26
+            half = 0.03 + 0.07 * abs(math.sin(k * 3.3))
+            foot = max(BAND + 0.03, LIP - 0.22 - 0.3 - 0.9 * abs(math.sin(k * 1.9)))
+            q = b - way * 0.112
+            mark = [(*xy(a, q), z - FALL * a) for a, z in (
+                (s - half, LIP - 0.22), (s + half, LIP - 0.22), (s + half * 0.3, foot),
+                (s - half * 0.4, foot))]  # fmt: skip
+            facing(m, mark, STAIN, (*xy(s, q + way), foot))
         for k in range(14):
             at = a0 + (a1 - a0) * k / 13
-            top = LIP - 0.0155 * at
-            slab(at, 0.025, 0.25, 0.05, top, top + 1.05, PIPE)
-        for k in range(2):
-            s0, s1 = (a0, mid) if k == 0 else (mid, a1)
-            for high in (0.55, 1.03):
-                lift = LIP - 0.0155 * (s0 + s1) / 2 + high
-                slab((s0 + s1) / 2, (s1 - s0) / 2, 0.25, 0.05, lift, lift + 0.05, PIPE, True)
-    b0, b1 = SIDES[0] + 0.45, SIDES[1] - 0.45
+            m.box(xy(at, b - way * 0.275), TRACK, (0.025, 0.025), LIP - FALL * at,
+                  LIP + 1.05 - FALL * at, PIPE)  # fmt: skip
+        for high in (0.55, 1.03):
+            put(full, 0.25, 0.05, LIP + high, LIP + high + 0.05, PIPE, True)
+    b0, b1 = SIDES[0] + 0.5, SIDES[1] - 0.5
     corners = [(along(h, b), b) for h, b in ((-HALF, b0), (HALF, b0), (HALF, b1), (-HALF, b1))]
-    top = [(*xy(a, b), bed(a) - 0.05) for a, b in corners]
-    facing(m, top, BED, (*CENTRE, 1000.0))
-    facing(m, [(x, y, SEAT + 1.1) for x, y, _ in top], UNDER, (*CENTRE, 0.0))
+    facing(m, [(*xy(a, b), bed(a) - 0.05) for a, b in corners], BED, (*CENTRE, 1000.0))
+    facing(m, [(*xy(a, b), SEAT + 1.1 - FALL * a) for a, b in corners], UNDER, (*CENTRE, 0.0))
     for k in range(1, 8):  # beams from girder to girder
-        h = -HALF + 2 * HALF * k / 8
         c = (b0 + b1) / 2
-        m.box(xy(along(h, c), c), (-TRACK[1], TRACK[0]), ((b1 - b0) / 2, 0.15), SEAT + 0.4,
-              SEAT + 1.1, UNDER, bottom=True)  # fmt: skip
+        at = along(-HALF + 2 * HALF * k / 8, c)
+        m.box(xy(at, c), (-TRACK[1], TRACK[0]), ((b1 - b0) / 2, 0.15), SEAT + 0.4 - FALL * at,
+              SEAT + 1.1 - FALL * at, UNDER, bottom=True)  # fmt: skip
 
 
 def rails(m):
@@ -283,8 +300,8 @@ def rails(m):
 
 
 def kerbs(m, z, road):
-    """Curbs of the street on its way under the bridge."""
-    here = LineString([(CENTRE[0] - STREET[0] * 70, CENTRE[1] - STREET[1] * 70),
+    """Curbs of the street on its way under the bridge, from where those of the town end."""
+    here = LineString([(CENTRE[0] - STREET[0] * 20, CENTRE[1] - STREET[1] * 20),
                        (CENTRE[0] + STREET[0] * 45, CENTRE[1] + STREET[1] * 45)])  # fmt: skip
     zone = here.buffer(13, cap_style="flat").intersection(box(-400, 560.1, 600, 900))
     strip = road.buffer(0.15, join_style="mitre").difference(road).intersection(zone)
