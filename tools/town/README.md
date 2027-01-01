@@ -18,6 +18,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `hand/NAME.py` | A building made by hand, found by its place in this folder: `ID` or `IDS`, `build(m, p)`, and `footprint()` where the plan's outline is not the ground it covers; optional `plaza()` and `green()`: its walks, and where the plan's ground beside it is lawn |
 | `trades.json` | `[x, y, word]`: the trade of each shop on OpenStreetMap (optional), for the boards that nobody read |
 | `rooms/NAME.py` | The room behind a door of `hand/NAME.py` (optional): `KEY`, the door's name, and `room(p)` (see "A building with a room") |
+| `stalls.json` | The painted rows of stalls in the car parks, each read on an aerial photograph as seven numbers (optional; the place's `own.mend` lays them, in Bloomfield with `stallrows.py`). Without it `plan.py` lays rows by rule |
 | `years.json` | When each building was built, by its id (optional): what no look says follows the year and the width (`looks.py` `usual`), UNVERIFIED |
 | `own.py` | What is particular to the place: `OWN` (buildings the kit leaves out), `holes`, `plaza`, `NEAR` (metres from the route within which bars and rails are drawn), `stalls` and `green` (optional: painted lines of parking stalls, and where a yard of the plan is lawn), `forecourts` (optional: filling stations, paved from wall to walk), `raised`, `build`, `place` (what the viewer needs to know), `ROUTE` and `CENTRE` (where the most detail goes); if it needs them, `GROUND` and `FAR` (other colours of the ground and of the far country) |
 

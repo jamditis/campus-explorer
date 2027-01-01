@@ -5,19 +5,22 @@ import math
 from pathlib import Path
 
 WIDE = 0.1  # metres, as a painted line of a stall is
+TWO = 7.0  # metres: a longer line has a car at each end, nose to nose
 ROWS = json.loads(Path(__file__).with_name("stalls.json").read_text())["rows"]
 
 
 def lines(row):
-    """The outlines of a row's lines."""
+    """The outlines of a row's lines, one for each car's length."""
     ax, ay, bx, by, n, turn, long = row
     u, v = math.cos(math.radians(turn)), math.sin(math.radians(turn))
+    ends = [(-long / 2, 0), (0, long / 2)] if long > TWO else [(-long / 2, long / 2)]
     out = []
     for i in range(n):
         x, y = ax + (bx - ax) * i / (n - 1), ay + (by - ay) * i / (n - 1)
-        out.append([(round(x + u * a * long / 2 - v * b * WIDE / 2, 3),
-                     round(y + v * a * long / 2 + u * b * WIDE / 2, 3))
-                    for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))])  # fmt: skip
+        for a, b in ends:
+            spots = ((a, -WIDE / 2), (b, -WIDE / 2), (b, WIDE / 2), (a, WIDE / 2))
+            out.append([(round(x + u * s - v * t, 3), round(y + v * s + u * t, 3))
+                        for s, t in spots])  # fmt: skip
     return out
 
 
