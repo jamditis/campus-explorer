@@ -50,7 +50,7 @@ export async function createCards(app) {
     large.close(); way = { card: at }; large.open({ ...e, day: record.found[e.card.id], focus, closed: () => { way = null; closed?.(); check(); } });
     app.say(`${said}${wordsOf(e.card)}`); check();
   }
-  const reopen = () => { if (near && !large.shown) open(near, { focus: true, at: near.at }); };
+  const reopen = () => { if (near && !large.shown && !document.querySelector('dialog[open]')) open(near, { focus: true, at: near.at }); };
   again.addEventListener('click', reopen);
   addEventListener('keydown', e => { if (e.code === 'KeyE' && !again.hidden && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); reopen(); } });
   const ray = new THREE.Raycaster(), spot = new THREE.Vector2();
