@@ -6,6 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { sunPosition } from '../viewer/sun.js';
 import { CAMPUS } from '../viewer/geo.js';
 import { still } from '../tools/viewer-test/lib.mjs';
+import { withTiny } from '../tools/web-export/tiny_stills.mjs';
 import { SORTS, woodsBare, woodsOn } from '../viewer/season-math.js';
 
 const script = /<script>\n([\s\S]*?)<\/script>/.exec(readFileSync(new URL('../index.html', import.meta.url), 'utf8'))[1];
@@ -41,6 +42,21 @@ test('every visit has the campus picture behind its loading bar, darker once the
   const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(css, /#load::before\{[^}]*background:var\(--still\)[^}]*filter:blur/); assert.match(css, /html\.poster #load::before\{[^}]*filter:none/, 'the first visit fades into the same picture: it stays sharp');
   assert.ok(!/load-floor/.test(css + page), 'the red grid is gone');
+});
+test('the first paint has the campus: every still is also in the style sheet, under the real one, and the page shows nothing before the loading screen', async () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), asked = [];
+  const built = await withTiny(css, async f => { asked.push(f); return Buffer.from(f); });
+  assert.equal(new Set(asked).size, 6); assert.equal(asked.length, 6);
+  const pairs = [...built.matchAll(/--still:url\(([^)]+)\);--tiny:url\(data:image\/webp;base64,([^)]+)\)/g)];
+  assert.equal(pairs.length, built.match(/--still:/g).length); for (const [, file, data] of pairs) assert.equal(Buffer.from(data, 'base64').toString(), file);
+  assert.match(css, /#load::before\{[^}]*var\(--still\)[^}]*var\(--tiny\)/, 'the real still lies on top');
+  await assert.rejects(withTiny(css, async () => Buffer.alloc(3000)), /3000 bytes/); await assert.rejects(withTiny('', async () => Buffer.alloc(1)), /no still/);
+  assert.match(page, /<body>\n<div id="load">/); assert.match(page, /<link rel="expect" href="#load" blocking="render">/);
+});
+test('the crest, the bar and the words wait a moment in their own room, and a failure shows them at once', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), page = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(css, /\.load-body\{[^}]*opacity:0;animation:load-body [^}]*forwards\}/); assert.match(css, /#load\.failed \.load-body\{opacity:1;animation:none\}/);
+  assert.match(css, /\.load-mark:not\(\.in\)\{opacity:0\}/); assert.match(page, /class="load-mark"><img [^>]*onload="this\.parentNode\.classList\.add\('in'\)"/);
 });
 test('both opening screens name the university under its crest, whose file stays as the university made it', () => {
   const page = readFileSync(new URL('../index.html', import.meta.url), 'utf8'), crest = readFileSync(new URL('../viewer/crest.svg', import.meta.url));
