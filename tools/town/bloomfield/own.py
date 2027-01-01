@@ -47,7 +47,7 @@ import westminster
 from shapely.geometry import LineString, Polygon
 from shapely.ops import unary_union
 
-__all__ = ["streetscape", "track"]
+__all__ = ["streetscape"]
 OWN = (
     station.OWN
     | glenridge.OWN
@@ -58,7 +58,6 @@ OWN = (
     | {gymnasium.ID, stjohns.ID, hall225.ID}
     | {churchgreen.ID, oldlibrary.ID, parkchurch.ID, sacredheart.ID}
 )
-track = glenridge.track
 GROUND = {
     **sixcorners.GROUND,
     **streetpark.GROUND,
@@ -147,6 +146,7 @@ def mend(d):
     streetlines.mend(d)
     streetpark.mend(d)
     glenridge.mend(d)
+    d["rails"] = rails.curves(d["rails"])
 
 
 def redraw(p, d):
