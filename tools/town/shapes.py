@@ -52,8 +52,8 @@ def frange(a, b, step):
 
 
 def edges(face):
-    """The edges of a face, its inside on the left. A sliver under a millimetre wide rounds to a line
-    that runs out and back: it has none, or it would stand between the two faces beside it."""
+    """The edges of a face, its inside on the left. A sliver under a millimetre wide rounds to a
+    line that runs out and back: it has none, or it would part the two faces beside it."""
     f = shapely.geometry.polygon.orient(face)
     rings = [[(round(p[0], 3), round(p[1], 3)) for p in r.coords]
              for r in (f.exterior, *f.interiors)]  # fmt: skip
