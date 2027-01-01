@@ -102,6 +102,23 @@ def eased(row, to, over=40.0):
     return out
 
 
+def opening(edge, road, q, upright, slant):
+    """(from, to) along the town's edge: the roadway that ends there at `q`, or None. Its painted
+    lines divide it, so what lies within 10 cm is one."""
+    at = edge.intersection(road.buffer(0.05)).intersection(q.buffer(30 / slant))
+    rows = sorted((g.bounds[1], g.bounds[3]) if upright else (g.bounds[0], g.bounds[2])
+                  for g in getattr(at, "geoms", [at]) if g.length > 0)  # fmt: skip
+    whole = []
+    for a, b in rows:
+        if whole and a - whole[-1][1] < 0.1:
+            whole[-1][1] = max(whole[-1][1], b)
+        else:
+            whole.append([a, b])
+    here = q.y if upright else q.x
+    a, b = min(whole, key=lambda w: max(w[0] - here, here - w[1]), default=(here + 9, here + 9))
+    return (a + 0.05 / slant, b - 0.05 / slant) if max(a - here, here - b) < 3 else None
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
@@ -113,14 +130,19 @@ def streets(lanes, core, road=None, yellow=None):
             upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
             slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
             if road is not None:
-                at = edge.intersection(road.intersection(q.buffer(18 / slant)))
-                own = [g for g in getattr(at, "geoms", [at]) if g.distance(q) < 3]
+                ends = opening(edge, road, q, upright, slant)
                 # the edge cuts a street at a slant: its width is across it, not along the edge
-                size = sum(g.length for g in own) * slant
-                if 0.6 * wide < size < 1.6 * wide:
-                    wide = size
+                size = (ends[1] - ends[0]) * slant if ends else 0
+                if size > 3:
+                    middle = sum(ends) / 2
+                    if size < 1.6 * wide:
+                        wide = size
+                    else:  # a crossing lies on the edge: its streets share the opening
+                        here, half = q.y if upright else q.x, wide / 2 / slant
+                        middle = min(max(here, ends[0] + half), ends[1] - half)
                     first = q.equals(Point(row[0]))
-                    row = eased(row if first else row[::-1], unary_union(own).centroid)
+                    to = Point(q.x, middle) if upright else Point(middle, q.y)
+                    row = eased(row if first else row[::-1], to)
                     row = row if first else row[::-1]
                     q = Point(row[0] if first else row[-1])
                 mid = yellow is not None and yellow.distance(q) < 3

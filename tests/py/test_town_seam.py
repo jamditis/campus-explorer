@@ -137,6 +137,25 @@ class Streets(unittest.TestCase):
                 self.assertAlmostEqual(low, span[0], delta=0.05)
                 self.assertAlmostEqual(high, span[2], delta=0.05)
 
+    def test_a_painted_line_does_not_divide_the_roadway(self):
+        """The real width of a narrow street counts, not that of the strip beside its line."""
+        road = build.box(97, 0, 99.9, 200) | build.box(99.9, 0, 100.1, 200)
+        road = [road, build.box(100.1, 0, 102.5, 200)]
+        got = outskirts.streets(
+            [["residential", [[100, 200], [100, 420]]]], self.core, build.unary_union(road)
+        )
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(97, span[0], delta=0.01)
+        self.assertAlmostEqual(102.5, span[2], delta=0.01)
+
+    def test_two_streets_that_share_an_opening_stay_in_it(self):
+        road = build.box(80, 0, 115, 200)
+        rows = [[[82, 200], [82, 420]], [[112, 200], [112, 420]]]
+        got = outskirts.streets([["residential", r] for r in rows], self.core, road)["road"]
+        span = got.intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(80, span[0], delta=0.05)
+        self.assertAlmostEqual(115, span[2], delta=0.05)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)
