@@ -30,6 +30,7 @@ import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-m
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { floorPose } from './viewer/pose-math.js';
+import { LAND, LAYER, landIn, surfacesDown } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
@@ -503,17 +504,24 @@ function clampView() {
 
 // the Orbit camera stays over the ground under it (pose-math.js floorPose), however it got there
 const stoodEye = new THREE.Vector3(NaN), stoodAim = new THREE.Vector3(); // the pose last looked at: a still view costs nothing
-const SUNK = 1; // metres
-for (const type of ['tile', 'level', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
+for (const type of ['tile', 'tile:gone', 'level', 'ground', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
+const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 /**
- * The ground under a point at height `y`: the first to stand on below it, else, once it has sunk in, the lowest above. Where the
- * full tiles are not in, the last level's. Looked for from SUNK over the point, because a second sheet (the far land at the
- * campus's edge) can lie under the ground one has just sunk into. A deck or a ceiling farther over the point is not met.
+ * The height of the ground under a point at height `y`, above `y` when the point has sunk into it; null where it is not known. Told by
+ * the land's own surfaces (ground-math.js landIn), so a roof or a floor is not taken for it. In a town, which has its net of land
+ * heights, else the lowest surface. With neither (a building the terrain is cut under, or full tiles that are not in: the last detail
+ * level's then) a surface farther over the point than a storey is a roof.
  */
 function groundUnder(x, z, y) {
-  const w = app.world;
-  if (!w.isLoaded(x, z)) return w.roughGroundAt(x, z);
-  return w.groundAt(x, z, y + SUNK) ?? w.groundsAt(x, z).at(-1) ?? null;
+  const w = app.world; let low;
+  if (w.isReady(x, z)) {
+    const cast = top => { const h = w.raycast(_from.set(x, top, z), DOWN); return h && { y: h.point.y, ny: LAND.test(h.object.name) ? h.normal.y : 0 }; };
+    const land = landIn(surfacesDown(cast, app.bounds.max.y + 50), y);
+    if (land !== null) return land;
+    low = w.groundsAt(x, z).at(-1) ?? null;
+    if (app.away) return low;
+  } else low = w.roughGroundAt(x, z);
+  return low !== null && low <= y + LAYER ? low : null;
 }
 function holdOverGround() {
   // the film and the ride place their own camera, which looks up from low down

@@ -19,6 +19,23 @@ export function walkable({ ny, name = '', cat = '' }) {
   return ny >= FLAT && cat !== 'bark' && !TREE.test(name);
 }
 
+/** The land itself, by the exporter's names: terrain, paved and planted ground, streets and the skirt. Not the foot of a wall sunk into it. */
+export const LAND = /^((SW|MID|MH|WS\d+|WJ|OK|North)_)?(terrain|ground)_|^Terrain_|^Context_skirt|^MID_streets|_LiDAR_patch|_lawn_embankment/i;
+/** Two sheets of land closer than this have no room between them: one ground. A deck or a bridge stands higher. */
+export const LAYER = 3;
+
+/**
+ * The land under a point at height `y`, from the heights of the land sheets over one spot, highest first. The highest
+ * sheet that the point is over (`sunk` metres under it still counts), else the lowest; sheets that lie close over that
+ * one are the same ground. null where there is no land.
+ */
+export function landIn(heights, y, sunk = 1) {
+  let i = heights.findIndex(h => h <= y + sunk);
+  if (i < 0) i = heights.length - 1;
+  while (i > 0 && heights[i - 1] - heights[i] < LAYER) i--;
+  return heights[i] ?? null;
+}
+
 /**
  * Height of the first walkable surface straight down from `top`, or null. `cast(top)` returns the first
  * surface below that height as { y, ny, name, cat } or null. Surfaces that are not walkable are passed
