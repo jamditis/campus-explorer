@@ -58,7 +58,7 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
     }
     put('weather-note', noteOf(app.weatherNow));
   }
-  app.on('sun', ({ step }) => { if (!step || dragging) show(); }); // a time lapse of the film: the bar is out of sight
+  app.on('sun', ({ step }) => { if (!step) dragging = false; if (!step || dragging) show(); }); // the time set by something else ends a drag; in a time lapse of the film the bar is out of sight
   app.on('weather', show); app.on('weather:now', show); app.on('season', show);
   app.on('frame', () => { if (!bar.hidden && bare() !== wasBare) { wasBare = bare(); show(); } }); // the leaves go and come back some seconds after the snow
 
