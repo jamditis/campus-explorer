@@ -10,7 +10,7 @@ import math
 import forms
 import letters
 import looks
-from cuttings import deck_heights
+from cuttings import deck_heights, lowered
 from frame import Frame, between
 from openings import Face, arch, pane, plate, slope
 from shapely.geometry import LineString, Polygon, box
@@ -231,10 +231,15 @@ def level(x, y, z):
     return max(z, 58.3 - 0.047 * max(0.0, v) - 1.3 * away) if v > -30 else z
 
 
+def floors(f, p):
+    """The height of the platforms at a place along the tracks."""
+    bed = deck_heights(lowered(p.d["decks"]["rail"]["z"])[0])
+    return lambda s, v: bed(*f.xy(s, middle(s))) + RISE
+
+
 def build(m, p):
     f, h = frame(m), askew(m)
-    bed = deck_heights(p.d["decks"]["rail"]["z"])
-    floor = lambda s, v: bed(*f.xy(s, middle(s))) + RISE  # noqa: E731
+    floor = floors(f, p)
     platforms(f, p, floor)
     bridge(f)
     house(h)
