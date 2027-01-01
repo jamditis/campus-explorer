@@ -302,7 +302,7 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): on the paved
+ * Where a visitor starts walking (Montclair on the start card, the home screen, Back to start): on the paved
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
@@ -392,7 +392,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   const from = app.state.mode;
   if (mode === from && !at) return;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
-  // off: walk in at the spawn instead, as the welcome's Walk around campus does
+  // off: walk in at the spawn instead, as Montclair on the start card does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
@@ -688,7 +688,7 @@ app.toBloomfield = how => travel(async () => {
   let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, stand, at, how) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at, how); return true; });
+app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {
