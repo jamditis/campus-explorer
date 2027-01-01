@@ -63,6 +63,6 @@ test('a crown that has lost a third of its leaves still hides most of what is be
   assert.equal(gapsOf(0), 0); near(gapsOf(1), 1, 1e-9); assert.ok(gapsOf(0.33) < 0.16 && gapsOf(0.7) < 0.5); for (let d = 0; d < 1; d += 0.05) assert.ok(gapsOf(d + 0.05) > gapsOf(d));
 });
 test('the trees follow the date unless someone wants summer; the address goes over a link, and a link over what was chosen before', () => {
-  assert.equal(followsDate(null, null, true), false); assert.equal(followsDate(null, 'summer', false), true); assert.equal(followsDate('1', null, true), true); assert.equal(followsDate('0', null, false), false); assert.equal(followsDate(null, 'summer', undefined), false);
-  assert.equal(followsDate(null, null), true); assert.equal(followsDate(null, 'summer'), false); assert.equal(followsDate(null, 'date'), true); assert.equal(followsDate('1', 'summer'), true); assert.equal(followsDate('0', 'date'), false); assert.equal(followsDate('x', null), true);
+  assert.equal(followsDate(null, true), false, 'a link with s=1'); assert.equal(followsDate(null, false), true); assert.equal(followsDate('1', true), true); assert.equal(followsDate('0', false), false);
+  assert.equal(followsDate(null), true); assert.equal(followsDate('0'), false); assert.equal(followsDate('x'), true);
 });

@@ -76,5 +76,5 @@ export const seasonAt = day => {
   const by = Object.fromEntries(Object.keys(YEAR).map(name => [name, reachOf(day, name)]));
   return { day, of: (name, a, b, green) => seasonOf(day, name, a, b, green), reach: name => by[name] ?? [0, 0], most: Math.max(...Object.values(by).map(r => r[1])), woods: woodsOn(day) };
 };
-/** Whether the trees follow the date: what the address asks (?season=), else what a share link holds (permalink.js `summer`), else what this visitor chose before, else yes. */
-export const followsDate = (asked, saved, summer) => (asked === '0' || asked === '1' ? asked === '1' : typeof summer === 'boolean' ? !summer : saved !== 'summer');
+/** Whether the trees follow the date: what the address asks (?season=), else what a share link holds (permalink.js `summer`), else yes. */
+export const followsDate = (asked, summer) => (asked === '0' || asked === '1' ? asked === '1' : !summer);

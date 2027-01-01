@@ -50,7 +50,7 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 .mode button svg{display:none}
 #flight-controls,#walk-controls{margin:0 0 8px}
 #flight-controls label{display:inline;margin:0}#speed-label{font-size:12px;font-variant-numeric:tabular-nums}
-#walk-status,#sun-readout{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0}
+#walk-status{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0}
 #walk-status:empty{display:none}
 .tools{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:8px}
 .tools button{padding:6px 2px;font-size:12px}
@@ -63,19 +63,49 @@ button.icon{flex:none;display:grid;place-items:center;width:36px;height:36px;pad
 #trains-row{margin-top:8px}#trains-row[hidden]{display:none}
 #trains-row p{margin:0 0 6px;font-size:13px;line-height:1.35}#trains-watch{display:flex;flex-wrap:wrap;gap:4px 6px;font-size:13px}#trains-watch-name{flex:0 0 100%}
 #trains-watch button{flex:1 1 auto;min-height:36px;padding:0 6px;font-size:13px;white-space:nowrap}
-#more,#sky{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}#sky+#more{margin-top:4px}
-#more>summary,#sky>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
-#more>summary::-webkit-details-marker,#sky>summary::-webkit-details-marker{display:none}
-#more>summary::before,#sky>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
-#more[open]>summary::before,#sky[open]>summary::before{transform:rotate(45deg)}
-#more>summary:hover,#sky>summary:hover{color:var(--ink)}
-.weather{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:6px}
-.weather button{padding:6px 2px;min-height:36px;font-size:12px}
-#weather-note{color:var(--muted);font-size:12px;line-height:1.45;margin:8px 0 0}#weather-note:empty{display:none}
-.sun{min-width:0;border:0;border-top:1px solid var(--line);margin:12px 0 0;padding:8px 0 0}
-.sun legend{font-size:12px;color:var(--muted);padding:0 6px 0 0;float:left;width:100%;margin-bottom:2px}
-.sun .row{flex-wrap:wrap;clear:left}.sun .row>input{flex-basis:100%} /* the date over its two buttons: beside them it cut "Afternoon" off */
-#sun-readout{margin-bottom:0;font-variant-numeric:tabular-nums}
+#more{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+#more>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:6px;min-height:32px;font-size:12px;color:var(--muted);border-radius:6px}
+#more>summary::-webkit-details-marker{display:none}
+#more>summary::before{content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1.6px 1.6px 0;transform:rotate(-45deg);transition:transform .15s;margin:0 3px}
+#more[open]>summary::before{transform:rotate(45deg)}
+#more>summary:hover{color:var(--ink)}
+#sky-open{width:100%;min-height:36px;margin-top:6px;display:flex;align-items:center;justify-content:center;gap:6px}
+
+/* ---- the bar for sun and weather (viewer/sky-bar.js): at the bottom, beside the small map. By day and by night it has its own colours ---- */
+#sky{--bar:rgba(246,247,245,.96);--edge:#d0d4d6;--text:#1c1d1f;--soft:#565b61;--key:#fff;--key-edge:#d0d4d6;--key-over:#8f969c;--on:#b3282d;--on-text:#fff;--tag:#1c1d1f;--tag-text:#fff;--knob:#fff;--knob-edge:#1c1d1f;--track-edge:#737a83;
+  position:fixed;z-index:6;left:max(324px,calc(50% - 280px));width:min(560px,calc(100vw - 424px));bottom:max(10px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px));padding:8px;background:var(--bar);border-color:var(--edge);color:var(--text);color-scheme:light}
+#sky[data-light=night]{--bar:rgba(22,27,36,.95);--edge:#3a4453;--text:#eef1f5;--soft:#a9b3c0;--key:#232b38;--key-edge:#435063;--key-over:#8896a9;--on:#ff8b84;--on-text:#26090a;--tag:#eef1f5;--tag-text:#141922;--knob:#eef1f5;--knob-edge:#0d1118;--track-edge:#7d8a9c;color-scheme:dark}
+#sky button,#sky input:not([type=range]){min-height:44px;background:var(--key);border-color:var(--key-edge);color:var(--text);font-size:14px}
+#sky button:hover{border-color:var(--key-over)}
+#sky button[aria-pressed=true]{background:var(--on);border-color:var(--on);color:var(--on-text)}
+#sky :is(button,input):focus-visible{outline:2px solid var(--on);outline-offset:2px}
+#sky svg{flex:none;display:block}
+.sky-row{display:flex;gap:6px;margin-top:6px}
+.sky-row button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 10px;white-space:nowrap}
+#sky-weather-open,#sky-season-open{flex:1 1 0;min-width:0}#sky-close{flex:none;width:44px;padding:0}
+.sky-chevron{transition:rotate .15s}[aria-expanded=true]>.sky-chevron{rotate:180deg}
+.sky-time{--x:calc(22px + var(--t,.6)*(100% - 44px));position:relative;height:66px;padding-top:22px}
+#sun-track{position:absolute;left:0;right:0;top:36px;height:16px;box-sizing:border-box;border:1px solid var(--track-edge);border-radius:8px;background-origin:border-box}
+/* the browser's own slider lies over the picture of it: its keys, its touch and its word for a screen reader */
+#sun-time{-webkit-appearance:none;appearance:none;position:relative;display:block;width:100%;height:44px;margin:0;background:none;cursor:pointer;touch-action:none}
+#sun-time::-webkit-slider-runnable-track{height:44px;background:none}#sun-time::-moz-range-track{height:44px;background:none}
+#sun-time::-webkit-slider-thumb{-webkit-appearance:none;width:44px;height:44px;background:none;border:0;cursor:grab}
+#sun-time::-moz-range-thumb{width:44px;height:44px;background:none;border:0;cursor:grab}
+#sky #sun-time:focus-visible{outline:0}#sun-time:focus-visible~#sun-at>#sun-handle{outline:2px solid var(--on);outline-offset:2px}
+#sun-at{position:absolute;left:var(--x);top:0;pointer-events:none}
+#sun-readout{position:absolute;left:0;top:0;translate:-50%;height:20px;padding:0 7px;border-radius:5px;background:var(--tag);color:var(--tag-text);font-size:13px;line-height:20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+#sun-handle{position:absolute;left:-20px;top:24px;width:40px;height:40px;box-sizing:border-box;display:grid;place-items:center;border:2px solid var(--knob-edge);border-radius:50%;background:var(--knob);color:#1c1d1f;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+/* a drawer takes the slider's place, so the bar keeps its height under what stands over it; a tall phone has room for both */
+#sky.drawn .sky-time{display:none}
+.sky-drawer{height:66px}
+.sky-drawer [role=group]{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+#sky .sky-drawer button{display:grid;justify-items:center;align-content:center;gap:1px;min-width:0;padding:2px 0;font-size:12px;line-height:1.2}
+#sky-weather button{min-height:48px}
+#weather-note{height:16px;margin:2px 0 0;color:var(--soft);font-size:12px;line-height:16px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#sky-season:not([hidden]){display:flex;align-items:center;gap:6px}#sky-season [role=group]{flex:1;grid-template-columns:repeat(4,1fr)}
+.sky-exact{display:flex;gap:6px}#sky .sky-exact input{width:auto;min-width:0;border:1px solid var(--key-edge);border-radius:7px;padding:4px 6px;font:inherit;font-size:13px}
+body:has(#sky:not([hidden])) #toast{bottom:calc(var(--sky-top,0px) + 8px)}
+@media (prefers-reduced-motion:reduce){.sky-chevron{transition:none}}
 
 /* ---- loading, errors, toast, help ---- */
 #error{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);border-color:#e3a0a0;padding:16px;max-width:min(380px,92vw);background:#fff}
@@ -247,7 +277,7 @@ body.shoot>:not(#viewer){display:none!important}
   .panel{top:calc(var(--top-h,96px) + var(--gap));left:auto;width:min(300px,calc(100vw - 2*var(--gap)));max-height:calc(100dvh - var(--top-h,96px) - 56px);z-index:10}
   #top:has(#search-results:not([hidden])){z-index:11} /* the results lie over the open controls */
   .tools button{font-size:13px}
-  .weather button,#sky>summary,#more>summary{min-height:44px}
+  #sky-open,#more>summary{min-height:44px}
   #credit{position:absolute;right:0;bottom:100%;margin-bottom:6px}
   #info-toggle{width:36px;height:36px}
   #toast{bottom:calc(64px + env(safe-area-inset-bottom))}
@@ -591,3 +621,18 @@ body.away :is(#load-rest,.follow,#tool-tour,#tool-cinema){display:none}
   body.walking #toast{top:calc(124px + env(safe-area-inset-top));bottom:auto}
 }
 @media (max-width:360px){ body.walking #top{gap:4px} }
+
+/* ---- the bar for sun and weather on a narrow screen: the full width, over the compass and the small map; on foot and in flight it
+   stands under the header, clear of the thumbs, the prompts beside a card or a train and the sticks ---- */
+@media (max-width:759px) and (min-height:521px){
+  #sky{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;bottom:calc(max(var(--hud-top,0px),var(--tour-top,0px),72px) + 8px)}
+  body:not([data-mode=orbit]) #sky{bottom:auto;top:calc(max(var(--top-h,96px),var(--follow-end,0px)) + 8px)}
+  body:has(#sky:not([hidden])) .hud-scale{visibility:hidden}
+  body:not([data-mode=orbit]):has(#sky:not([hidden])) #toast{bottom:auto;top:calc(var(--sky-end,0px) + 8px)}
+  .sky-drawer{height:auto}.sky-drawer [role=group]{grid-template-columns:repeat(4,1fr)}
+  #sky-season:not([hidden]){display:grid}.sky-exact input{flex:1}
+  .sky-row button{padding:0 8px;gap:5px}
+}
+@media (max-width:759px) and (min-height:700px){#sky.drawn .sky-time{display:block}.sky-drawer{margin-bottom:8px}}
+@media (max-width:374px){#sky .sky-chevron{display:none}#sky-now svg{display:none}}
+@media (max-height:520px){#sky{left:max(232px,calc(50% - 280px));width:min(560px,calc(100vw - 332px));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}}
