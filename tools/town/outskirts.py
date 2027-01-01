@@ -5,6 +5,7 @@ Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no bui
 import math
 import zlib
 
+import mesh as mesh_math
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -13,9 +14,10 @@ from shapes import faces_of
 
 MATS = {
     "river": ("water", "far_river", "#3d4a49"),
-    "road": ("", "far_road", "#55565a"),
-    "line": ("", "far_line", "#c9a437"),
-    "walk": ("", "far_walk", "#b5aa99"),
+    # by these kinds and names the viewer gives them the snow, the rain and the grain of the town's
+    "road": ("asphalt", "far_road", mesh_math.ROAD["road"]),
+    "line": ("", "far_line_yellow", "#c9a437"),
+    "walk": ("concrete", "far_walk", "#b5aa99"),
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
@@ -105,7 +107,7 @@ def eased(row, to, over=40.0):
 def opening(edge, road, q, upright, slant):
     """(from, to) along the town's edge: the roadway that ends there at `q`, or None. Its painted
     lines divide it, so what lies within 10 cm is one."""
-    at = edge.intersection(road.buffer(0.05)).intersection(q.buffer(30 / slant))
+    at = edge.intersection(road).intersection(q.buffer(30 / slant))
     rows = sorted((g.bounds[1], g.bounds[3]) if upright else (g.bounds[0], g.bounds[2])
                   for g in getattr(at, "geoms", [at]) if g.length > 0)  # fmt: skip
     whole = []
@@ -116,7 +118,7 @@ def opening(edge, road, q, upright, slant):
             whole.append([a, b])
     here = q.y if upright else q.x
     a, b = min(whole, key=lambda w: max(w[0] - here, here - w[1]), default=(here + 9, here + 9))
-    return (a + 0.05 / slant, b - 0.05 / slant) if max(a - here, here - b) < 3 else None
+    return (a, b) if max(a - here, here - b) < 3 else None
 
 
 def streets(lanes, core, road=None, yellow=None):

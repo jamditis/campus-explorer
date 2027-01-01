@@ -166,6 +166,15 @@ class Streets(unittest.TestCase):
         lanes[1][1][0] = [50, 300]
         self.assertGreater(outskirts.streets(lanes, self.core)["line"].distance(at), 8)
 
+    def test_snow_rain_and_night_treat_the_land_outside_as_the_town(self):
+        """The viewer keeps snow thin on asphalt and lights glass: by a material's kind and name."""
+        kinds = {k: m[:2] for k, m in outskirts.MATS.items()}
+        self.assertEqual(("asphalt", "concrete"), (kinds["road"][0], kinds["walk"][0]))
+        self.assertRegex(kinds["line"][1], "line_yellow")
+        ring, drawn = [(0, 0), (8, 0), (8, 8), (0, 8)], build.mesh_math.Mesh()
+        outskirts.panes(drawn, ring, 0, 6)
+        self.assertEqual({("glass", "window")}, {part[0][:2] for part in drawn.parts})
+
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
         self.assertTrue(got["walk"].is_empty and got["line"].is_empty)
