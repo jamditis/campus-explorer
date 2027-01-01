@@ -5,6 +5,10 @@
 // docs/STATE-MACHINES.md "Frame loop"
 import { frameSkip, frameTime } from './shot-math.js';
 
+const SLICE_MS = 6, SLICE_MOST_MS = 40;
+/** Milliseconds of work between two pictures for a load behind a film, after a wait of `waited` ms for the last picture. Where pictures are slow, a fixed 6 ms to each made a load of 4 s take 28: the work keeps a quarter of the time. */
+export const sliceFor = waited => Math.min(SLICE_MOST_MS, Math.max(SLICE_MS, waited / 3));
+
 /** Shares of the full resolution for a moving picture. A still one always has all of it. Half is soft to the eye: only where 30 a second would not hold without it. */
 export const STEPS = [1, 0.85, 0.7, 0.5];
 const LAST = STEPS.length - 1, SOFTEST = LAST - 1; // the last step while there is a slower rate to go to

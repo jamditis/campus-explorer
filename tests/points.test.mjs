@@ -6,6 +6,7 @@ import { register } from 'node:module';
 register('./three-hook.mjs', import.meta.url);
 const THREE = await import('three'), { spread, worldOf } = await import('../viewer/points-math.js'), { JOBS } = await import('../viewer/aside-jobs.js');
 const { roundOff, flatOf } = await import('../viewer/shrubs.js'), { roomLightsOf } = await import('../viewer/window-math.js'), { bodies, lampsOf } = await import('../viewer/lamp-math.js'), { rowTrees, treeRows, treeRecord } = await import('../viewer/trees-math.js');
+const { sliceFor } = await import('../viewer/pace.js'), { compileGently } = await import('../viewer/compile.js');
 const { bringRest, sharing, unpacking } = await import('../viewer/bloomfield-math.js');
 const byThree = (a, m) => { const p = new THREE.Vector3(), out = new Float32Array(a.count * 3); for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(m).toArray(out, 3 * i); return out; };
 const sent = x => structuredClone(x); // as the worker gets it
@@ -59,6 +60,18 @@ test('the town waits for a tile of the campus that is being unpacked, and not fo
 });
 
 test('small pieces of work share a turn, and a long one ends it', async () => {
-  let t = 0, waits = 0; const turn = sharing(async () => { waits++; }, 6, () => t), piece = async ms => { await turn(); t += ms; return waits; };
+  let t = 0, waits = 0; const turn = sharing(async () => { waits++; }, undefined, () => t), piece = async ms => { await turn(); t += ms; return waits; };
   assert.deepEqual([await piece(2), await piece(2), await piece(1), await piece(20), await piece(1), await piece(1)], [1, 1, 1, 1, 2, 2]); t += 100; assert.equal(await piece(1), 3, 'what comes later waits again');
+});
+
+test('where pictures are slow, a turn does more work, so that a load does not take a picture for each small piece', async () => {
+  assert.deepEqual([0, 17, 60, 1000].map(sliceFor), [6, 6, 20, 40]);
+  const turns = async picture => { let t = 0, n = 0; const turn = sharing(async () => { n++; t += picture; return picture; }, sliceFor, () => t); for (let i = 0; i < 90; i++) { await turn(); t += 5; } return n; };
+  assert.equal(await turns(17), 45); assert.equal(await turns(180), 12);
+});
+
+test('the shaders of a place take fewer pictures where pictures are slow', async () => {
+  const builds = async picture => { let t = 0, n = 0; const meshes = Array.from({ length: 40 }, (_, i) => ({ material: { type: 'M', name: `${i}` } })), renderer = { info: { programs: [] }, compile() { t += 5; return new Set(); } };
+    await compileGently(renderer, { traverse: f => meshes.forEach(f) }, null, null, { now: () => t, pause: async () => { n++; t += picture; } }); return n; };
+  assert.equal(await builds(17), 20); assert.ok(await builds(180) <= 6);
 });

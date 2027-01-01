@@ -7,6 +7,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
+import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { createSmallRooms } from './smallrooms.js';
@@ -14,7 +15,7 @@ import { planTown } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
-const HOLD_MS = 3000; // the town waits no longer than this for a tile of the campus; the longest wait of 10 trips on a slow phone was 1.2 s
+const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
 
 /** `away`: another place in the campus's scene (away.js). */
 export function createBloomfield(app, { away }) {
@@ -23,8 +24,11 @@ export function createBloomfield(app, { away }) {
   let meta = null, line = null, trip = 0, busy = false, back = null, halt = null; // trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
   const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16));
-  /** Until no tile of the campus whose bytes are here is being unpacked: the film's next scene needs them, and both at once hold a picture up. */
-  const clear = async () => { const from = performance.now(); do await pause(); while (!app.away && unpacking(app.world.tiles) && performance.now() - from < HOLD_MS); };
+  /** A wait for the next picture that gives the ms it took, and goes on until no tile of the campus whose bytes are here is being unpacked: the film's next scene needs them, and both at once hold a picture up. */
+  const clearing = () => {
+    let left = HOLD_MS;
+    return async () => { for (let first = true; ; first = false) { const from = performance.now(); await pause(); const took = performance.now() - from; if (!first) left -= took; if (app.away || left <= 0 || !unpacking(app.world.tiles)) return took; } };
+  };
   async function unpack(data, { file }) { const { scene } = await loader.parseAsync(data, BASE); scene.name = file.replace('.glb', ''); return scene; }
 
   const plain = new Map(); // square's file: the plain ground in its place, in the lawn of the far country
@@ -75,7 +79,7 @@ export function createBloomfield(app, { away }) {
    */
   function prepare({ arrive, begin }) {
     const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
-    let last = Promise.resolve(); const turn = sharing(clear);
+    let last = Promise.resolve(); const turn = sharing(clearing(), sliceFor);
     const inTurn = job => { const mine = last.then(turn).then(job); last = mine.catch(() => {}); return mine; }, alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in

@@ -67,10 +67,10 @@ export async function inLines(list, n, job) {
 /** Whether a tile of the campus is being unpacked: its bytes are here and it does not stand yet. One that is still on the line holds nothing up. */
 export const unpacking = tiles => tiles.some(t => t.state === 'loading' && t.got >= t.bytes);
 
-/** `wait` for pieces of work that share its turn: it is waited for again only when `ms` have gone by since the last turn began. Small pieces follow each other at once, and a long one ends the turn. */
-export function sharing(wait, ms = 6, now = () => performance.now()) {
-  let began = -Infinity;
-  return async () => { if (now() - began < ms) return; await wait(); began = now(); };
+/** `wait` for pieces of work that share its turn: it is waited for again only when `slice` ms have gone by since the last turn began. Small pieces follow each other at once, and a long one ends the turn. `slice(waited)`: from what `wait` gives, the ms that the last picture took. */
+export function sharing(wait, slice = () => 6, now = () => performance.now()) {
+  let began = -Infinity, ms = 0;
+  return async () => { if (now() - began < ms) return; ms = slice(await wait()); began = now(); };
 }
 
 const GONE = new Error('the town is not wanted any more');

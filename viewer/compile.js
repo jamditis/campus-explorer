@@ -2,6 +2,7 @@
 // from a timer; a material whose program is gone by then (its tile unloaded, its material disposed) throws in that
 // timer, outside any caller's try, and the promise never settles (#222). Every compile in the viewer goes through
 // compileReady instead. No three import: it takes the renderer, so node --test can run it with a stand-in.
+import { sliceFor } from './pace.js';
 
 /** Longest wait for a parallel compile, in milliseconds. After it the promise settles anyway: the first draw compiles what is left. */
 export const COMPILE_LIMIT = 30000;
@@ -40,7 +41,7 @@ export function compileReady(renderer, scene, camera, target = null, {
 
 /**
  * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
- * the other, and after `most` new shaders, or SLICE_MS of work, it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
+ * the other, and after `most` new shaders, or a slice of work (pace.js sliceFor), it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
  * together at the end. A kind: a material's type and name, and whether its mesh has copies. `pause` may throw to end it.
  */
 export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, now = () => performance.now(), ...rest }) {
@@ -51,16 +52,15 @@ export async function compileGently(renderer, root, camera, target, { into, know
     if (known.has(kind)) old.push(o); else if (fresh.has(kind)) fresh.get(kind).push(o); else fresh.set(kind, [o]);
   });
   const count = () => renderer.info.programs.length, compile = meshes => compileReady(renderer, listOf(meshes), camera, target, { into, now, ...rest });
-  let under = [], had = count(), began = now();
+  let under = [], had = count(), began = now(), slice = sliceFor(0);
   for (const [kind, meshes] of fresh) {
     under.push(compile(meshes)); known.add(kind);
-    if (count() - had < most && now() - began < SLICE_MS) continue;
-    await Promise.all(under); await pause(); under = []; had = count(); began = now();
+    if (count() - had < most && now() - began < slice) continue;
+    await Promise.all(under); const from = now(); await pause(); under = []; had = count(); began = now(); slice = sliceFor(began - from);
   }
   if (old.length) under.push(compile(old));
   await Promise.all(under);
 }
-const SLICE_MS = 6;
 /** What renderer.compile reads of an object: the meshes stay where they are. */
 const listOf = meshes => ({ traverse: f => meshes.forEach(f), traverseVisible() {} });
 
