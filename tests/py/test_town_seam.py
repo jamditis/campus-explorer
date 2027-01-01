@@ -127,6 +127,16 @@ class Streets(unittest.TestCase):
             self.assertAlmostEqual(10 * way / dy, seam.length, places=1)
             self.assertEqual(0, got.intersection(self.core).area)
 
+    def test_a_street_starts_on_the_middle_of_the_towns_roadway(self):
+        """The map's line lies 2 m beside it: no side of the street may run into the town's walk."""
+        road = build.box(97, 0, 107, 200)
+        for row in ([[100, 200], [100, 420]], [[100, 420], [100, 200]]):
+            got = outskirts.streets([["residential", row]], self.core, road)["road"]
+            for y, low, high in ((200.1, 97, 107), (241, 95, 105), (400, 95, 105)):
+                span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
+                self.assertAlmostEqual(low, span[0], delta=0.05)
+                self.assertAlmostEqual(high, span[2], delta=0.05)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)

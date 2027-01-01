@@ -87,6 +87,21 @@ def crossings(lines):
     return found
 
 
+def eased(row, to, over=40.0):
+    """A street's line (from the edge outward) that starts at `to`, the middle of the town's own
+    roadway there, and comes to the map's line within `over` metres: the two lie up to some metres
+    apart, and one side of the street would run into the town's walk."""
+    line = LineString(row)
+    dx, dy = to.x - row[0][0], to.y - row[0][1]
+    at = {line.project(Point(q)) for q in row} | {5.0 * k for k in range(int(over / 5) + 1)}
+    out = []
+    for s in sorted(a for a in at if a <= line.length):
+        q, t = line.interpolate(s), max(0.0, 1 - s / over)
+        t = t * t * (3 - 2 * t)
+        out.append((q.x + dx * t, q.y + dy * t))
+    return out
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
@@ -104,6 +119,10 @@ def streets(lanes, core, road=None, yellow=None):
                 size = sum(g.length for g in own) * slant
                 if 0.6 * wide < size < 1.6 * wide:
                     wide = size
+                    first = q.equals(Point(row[0]))
+                    row = eased(row if first else row[::-1], unary_union(own).centroid)
+                    row = row if first else row[::-1]
+                    q = Point(row[0] if first else row[-1])
                 mid = yellow is not None and yellow.distance(q) < 3
             # from inside the town, so that no corner of its end stays open at a slant
             deep = 1 + (wide / 2 + VERGE + WALK) / slant
@@ -146,7 +165,8 @@ def homes(m, ring, foot, eaves, wall, roof):
 
 
 def panes(m, ring, z, eaves):
-    """The windows of a house beside the plan: dark faces on its walls, two rows of them."""
+    """The windows of a house beside the plan, two rows of them. They are the town's glass, so some of
+    them have light at night."""
     floors = max(1, round((eaves - z) / 2.9))
     high = (eaves - z) / floors
     for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
@@ -161,7 +181,7 @@ def panes(m, ring, z, eaves):
                 a, b = ((ax + ux * q + uy * 0.05, ay + uy * q - ux * 0.05)
                         for q in (s - 0.45, s + 0.45))  # fmt: skip
                 lo, hi = z + high * k + 1.0, z + high * k + 2.4
-                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("", "trim_far", "#4b5157"))
+                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("glass", "window", "#2b3640"))
 
 
 def garden(rows, blocked, land, inner):
