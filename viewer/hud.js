@@ -270,9 +270,14 @@ export function createHud(app) {
   });
 
   // ---- events ----
+  let late = 0;
   const offs = [
     app.on('camera', () => { pending = true; updateMarks(updateCompass()); }),
-    app.on('frame', ({ time }) => { if (drawDue && mapOn && time - lastDraw >= DRAW_MS) drawMap(); }),
+    app.on('frame', ({ time }) => {
+      if (!drawDue || !mapOn) return;
+      clearTimeout(late);
+      if (time - lastDraw >= DRAW_MS) drawMap(); else late = setTimeout(drawMap, DRAW_MS); // the view may have come to rest with this frame
+    }),
     app.on('frame', ({ time }) => {
       if (!pending || time - lastReadout < READOUT_MS) return;
       pending = false; lastReadout = time;
@@ -293,7 +298,7 @@ export function createHud(app) {
     setVisible(on) { root.hidden = !on; },
     dispose() {
       for (const off of offs) off();
-      gone = true; fits.disconnect(); calm.removeEventListener('change', onCalm);
+      gone = true; clearTimeout(late); fits.disconnect(); calm.removeEventListener('change', onCalm);
       root.remove(); readout.remove();
     },
   };
