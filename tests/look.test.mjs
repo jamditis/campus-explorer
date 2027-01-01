@@ -120,6 +120,7 @@ test('fixTone gives turf that lost its colour in the export the scripted turf to
 });
 
 import { fixCat } from '../viewer/cat.js';
+import { SURFACES } from '../viewer/surfaces.js';
 
 test('fixCat refiles fieldstone and concrete bed curbs, and labels amphitheater nosings as stone', () => {
   assert.equal(fixCat('hn_amphi_base_fieldstone', 'grass'), 'stone');
@@ -211,6 +212,7 @@ test('a see-through sheet with two sides is drawn once: three.js would draw it b
 
 test('the shader reads only fields that the table of surfaces has: a drawn picture gets no large-scale mix', () => {
   const look = readFileSync(new URL('../look.js', import.meta.url), 'utf8');
-  for (const [, field] of look.matchAll(/\bdef\.(\w+)/g)) assert.ok(['drawn', 'file', 'size', 'k'].includes(field), `def.${field}`);
-  assert.match(look, /tpMacro = def\.drawn \? \{ value: 0 \}/);
+  const fields = new Set(Object.values(SURFACES).flatMap(Object.keys));
+  for (const [, field] of look.matchAll(/\brow\.(\w+)/g)) assert.ok(fields.has(field), `row.${field}`);
+  assert.match(look, /tpMacro = row\.drawn \? \{ value: 0 \}/);
 });

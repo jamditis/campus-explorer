@@ -45,7 +45,7 @@ photographs trees hide nearly all of them.
 
 ## Night sky
 
-What the sky shows after sunset, for the date and time chosen under Sun and weather. Nothing here runs per frame except
+What the sky shows after sunset, for the date and time chosen in the bar for sun and weather. Nothing here runs per frame except
 following the camera; a still view is not redrawn.
 
 - **Stars** (`viewer/sky.js`, `viewer/sky-math.js`). The 892 stars of the Yale Bright Star Catalogue brighter than
@@ -114,7 +114,7 @@ following the camera; a still view is not redrawn.
   them on for a shot, and Sprague Field for a walker at dusk (see "Finds"). All heads of one mast are one light. The map of
   the lamps' light holds a lamp no more than 18 m over the ground, so a mast stands in it at 8.5 m (`MAST_LOW`) with the reach
   of its real height. No lamp shines on a material from lower than 30 degrees (`viewer/lamp-glsl.js`), and artificial turf keeps
-  the lawn's small share of sheen (`SPEC` in `look.js`): else a floodlit field turned white far from the eye, like plastic.
+  the lawn's small share of sheen (`spec` in `viewer/surfaces.js`): else a floodlit field turned white far from the eye, like plastic.
   Floodlights are aimed so that the light lies even: where many lamps add up, `evenLight` in `viewer/lamp-math.js` holds
   the sum under 2.1 times one lamp's light, so the seats and walks under a mast keep their colour, and on snow the lamps'
   light is damped the more the brighter it is (`viewer/lamp-glsl.js`), as in a camera set for snow (UNVERIFIED numbers, set by eye).

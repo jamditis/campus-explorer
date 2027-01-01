@@ -8,7 +8,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, ASPHALT, asphaltGain } from './viewer/tone.js';
+import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers, hasOwnPaint, asphaltGain } from './viewer/tone.js';
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
@@ -39,9 +39,10 @@ import { createAgain } from './viewer/again.js';
 import { clockPart, stepsAhead } from './viewer/clocks-math.js';
 import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
-import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
+import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
-import { LAWN_GLSL, STREET_GLSL, WORN } from './viewer/wear-math.js';
+import { LAWN_GLSL, RECIPES, WEAR_GLSL } from './viewer/wear-math.js';
+import { SURFACES, surfaceOf } from './viewer/surfaces.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -139,58 +140,6 @@ function drawn(name, normals, done) {
   make().then(picture => { t.dispose(); t.source = new THREE.Source(picture); t.needsUpdate = true; done(t, { make, rgba }); }, e => console.warn('picture not drawn', name, e)); // dispose: bitmap.js loadInto
   return t;
 }
-const inCode = name => ({ drawn: name, size: PICTURES[name].size });
-
-// the categories a walk's first view needs at once (the start plaza's paving, beds and walls); on the lite profile the
-// others load once the walk has started (viewer/hold.js), so a slow phone's wire carries the start square first
-const FIRST_CATS = new Set(['pavers', 'stone', 'mulch', 'plaster', 'concrete', 'brick']);
-
-// metres per texture repeat, and how strongly the texture modulates the model's own colour
-const CATS = {
-  asphalt: { file: 'asphalt', size: 3.5, k: 0.8 },
-  concrete: { file: 'concrete', size: 2.5, k: 0.7 },
-  // drawn in code too: the macro mix of the old photo texture drew bricks 2 m long on every wall, which read as planks
-  brick: { ...inCode('brick'), k: 0.9 },
-  square_block: { ...inCode('square_block'), k: 0.9 },
-  plaster: { file: 'plaster', size: 3, k: 0.6 },
-  rooftile: { ...inCode('rooftile'), k: 1 },
-  pavers: { ...inCode('pavers'), k: 0.85 },
-  herringbone: { ...inCode('herringbone'), k: 0.85 }, // every other table reads 'pavers', for it and the next two
-  flagstone: { ...inCode('flagstone'), k: 0.85 },
-  octagon: { ...inCode('octagon'), k: 0.85 },
-  ribbed: { ...inCode('ribbed'), k: 0.6 },
-  siding: { ...inCode('siding'), k: 0.8 },
-  shingle: { ...inCode('shingle'), k: 0.9 },
-  grass: { file: 'grass', size: 2.4, k: 0.9 },
-  turf: { file: 'grass', size: 1.4, k: 0.45 }, // artificial turf: finer and more even than lawn, and it carries painted lines
-  mulch: { file: 'mulch', size: 1.6, k: 0.9 },
-  gravel: { file: 'gravel', size: 1.5, k: 0.8 },
-  stone: { file: 'stone', size: 1.8, k: 0.6 },
-  rubble: { ...inCode('rubble'), k: 0.9 },
-  metal: { file: 'metal', size: 1, k: 0.35 },
-  wood: { file: 'wood', size: 1.2, k: 0.7 },
-  bark: { file: 'bark', size: 1.0, k: 0.8 },
-};
-const ROUGH = { asphalt: 0.92, concrete: 0.85, brick: 0.88, plaster: 0.9, ribbed: 0.9, siding: 0.7, shingle: 0.95, rooftile: 0.75, pavers: 0.85, grass: 1, turf: 0.9, mulch: 1, gravel: 0.95, stone: 0.7, rubble: 0.9, metal: 0.45, wood: 0.8, bark: 0.95 };
-// image-based (sky) reflection: rough ground and masonry reflect little of it
-// the sky's diffuse light on a category, times scene.environmentIntensity (three.js r170 lights every material by
-// that, not by envMapIntensity, so ENV below shapes only reflections of a material's own envMap). White stucco in
-// shade is lit almost only by the sky (UNVERIFIED, set by measuring the plaza arcade against Joe's photos)
-const SKY_FILL = { plaster: 1.3, ribbed: 1.3 };
-// share of the specular light (sun glint and sky sheen) a category keeps. Grass blades, bark mulch and porous paving
-// shade their own facets, so seen low they show far less sheen than one smooth rough surface: in full, a sunlit lawn
-// at eye level read pale and grey-green (saturation 0.40, Joe's campus photos 0.52 to 0.59) and paving went
-// cream toward the sun (#227), and artificial turf under floodlights went white far from the eye, like plastic. UNVERIFIED
-// shares, set by eye against those photos; open water keeps its reflection
-export const SPEC = { grass: 0.3, turf: 0.3, mulch: 0.3, gravel: 0.6, concrete: 0.6, pavers: 0.6 };
-const ENV = { asphalt: 0.22, concrete: 0.28, pavers: 0.28, grass: 0.3, turf: 0.3, mulch: 0.25, gravel: 0.25, stone: 0.4, rubble: 0.3, plaster: 0.45, ribbed: 0.45, siding: 0.4, shingle: 0.2, brick: 0.4, rooftile: 0.5, metal: 1, wood: 0.45, bark: 0.3 };
-// tangent-space normal maps for these categories, applied triplanar; strength. From ambientCG (NormalGL, CC0), or of a
-// drawn picture's own heights. Stone and metal have none: cut stone and painted metal are smooth, and ambientCG's are flat
-const NRM = { asphalt: 0.8, concrete: 0.7, brick: 1, plaster: 0.6, ribbed: 1, siding: 1, shingle: 0.8, rooftile: 1, pavers: 1, grass: 0.8, turf: 0.4, mulch: 1, gravel: 1, rubble: 1, wood: 0.7, bark: 1.2 };
-// slight colour warmth per category, applied after texturing (sky-lit shade otherwise reads blue)
-// [r, g, b, desaturation]; plaster keeps its own colour (cream and white stucco) and only loses the sky-blue cast
-const WARM = { brick: [1.22, 1.18, 1.14, 0], asphalt: [...ASPHALT.warm, ASPHALT.desat], concrete: [1.05, 1.0, 0.92, 0.55], pavers: [1.04, 1.0, 0.94, 0.55], plaster: [1, 1, 1, 0], ribbed: [1, 1, 1, 0], siding: [1, 1, 1, 0] }; // white stucco is white: the sun makes it warm, a yellow base made the sky-lit shade green
-
 // the clay of the roofs (viewer/roof-math.js lays the tiles): no tile has quite its neighbour's tone. Measured in the
 // drone photographs of Cole Hall: from tile to tile the light differs by 5 % and red against green by 6 % (standard
 // deviations), a few tiles are plainly more orange, and so are whole lots of tiles a few wide; others are greyer.
@@ -536,8 +485,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /**
    * Point the sun. `dir` is a unit vector toward the sun in viewer space; `elevationDeg` its height above
    * the horizon. Below the horizon the sun light is off and a dim sky light keeps the model readable. `localHour`
-   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse): the
-   * shadows follow four times a second (`update`).
+   * (0 to 24): how many of the city's windows are lit. `step`: a small move, one a frame (the film's time lapse, the slider
+   * under a finger): the shadows follow four times a second (`update`), and without a lapse the sky light too.
    */
   function setSun(dir, elevationDeg, localHour = hour, { step = false } = {}) {
     sunDir.copy(dir).normalize(); elevation = elevationDeg; hour = localHour; LIT.value = litShare(hour); lapsing = step;
@@ -553,7 +502,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const T = twilight(elevation); NIGHT_SKY.twi.value.set(T.blue, T.band, T.rose, T.grey);
     CITY.value = 1 - smooth(-6, 2, elevation);
     applyLight();
-    const bake = !envTarget || envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const turned = envDir.angleTo(sunDir) > (elevation < 3 && elevation > -13 ? 0.012 : 0.03); // the sky changes fast at dusk
+    const bake = !envTarget || turned && !(step && !lapse && performance.now() - bakedAt < LAPSE_MS); // under a hand on the slider as often as the shadows
     if (bake) bakeEnvironment(!lapse); if (!bake || lapse) mixHorizon();
     lampK = lampsUp(elevation); glow.visible = lampsOn(); glowMat.opacity = lampK * (0.6 + 0.4 * night); placePools(null);
   }
@@ -907,22 +857,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const made = async (t, origin) => { await pictures?.lend(new Map([[t, origin]])); arrive(t); };
   // Until its file arrives a category draws with a 1x1 stand-in, not black: mid-grey with half alpha is no texture
   // to the shader (t *= 2.7, tpH 0.5), and 128,128,255 is a flat normal. While the hold is closed (viewer/hold.js)
-  // only FIRST_CATS load.
+  // only the kinds of a walk's first view load (`first` in viewer/surfaces.js).
   const standIn = rgba => {
     const c = document.createElement('canvas'); c.width = c.height = 1;
     const g = c.getContext('2d'); g.fillStyle = `rgba(${rgba.slice(0, 3)},${rgba[3] / 255})`; g.fillRect(0, 0, 1, 1); return c;
   };
-  const catTex = (c, suffix, rgba, colorSpace) => {
+  const fileTex = ({ picture, first }, suffix, rgba, colorSpace) => {
     const t = new THREE.Texture(standIn(rgba));
     t.colorSpace = colorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.needsUpdate = true;
-    const get = () => fill(t, `./textures/${CATS[c].file}${suffix}.webp`, rgba);
-    if (FIRST_CATS.has(c)) get(); else hold.run(get);
+    const get = () => fill(t, `./textures/${picture}${suffix}.webp`, rgba);
+    if (first) get(); else hold.run(get);
     return t;
   };
-  // two categories may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
-  const picOf = c => CATS[c].file ?? c;
-  const texFor = c => texCache[picOf(c)] ??= CATS[c].drawn ? drawn(c, false, made) : catTex(c, '', [160, 160, 160, 128], THREE.SRGBColorSpace);
-  const nrmFor = c => texCache[picOf(c) + '_n'] ??= CATS[c].drawn ? drawn(c, true, made) : catTex(c, '_n', [128, 128, 255, 255], THREE.NoColorSpace);
+  // two kinds may wear one picture (artificial turf is lawn at another size, which the shader sets): one texture for both, loaded once
+  const texFor = row => texCache[row.picture] ??= row.drawn ? drawn(row.picture, false, made) : fileTex(row, '', [160, 160, 160, 128], THREE.SRGBColorSpace);
+  const nrmFor = row => texCache[row.picture + '_n'] ??= row.drawn ? drawn(row.picture, true, made) : fileTex(row, '_n', [128, 128, 255, 255], THREE.NoColorSpace);
   let paint = []; // [{tex, x0,x1,z0,z1}]
   // paint layers (one webp mask per modelling session that painted markings); every layer is a sampler on
   // asphalt materials, and WebGL2 guarantees 16 per shader, so 8 leaves room for the textures and shadows
@@ -1165,11 +1114,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             normal = normalize(normal + (viewMatrix * vec4(toEye.x, 0.0, toEye.y, 0.0)).xyz * caLean);
           }` : ''}
           ${houses ? '' : `totalEmissiveRadiance += vec3(${FAR_GLOW.tone.join(', ')}) * caGlow * cityK; // the streets' lamps on the ground`}`)
-        // open land keeps the lawn's share of specular light (SPEC.grass), the same on every ground so no edge shows
+        // open land keeps the lawn's share of specular light (SURFACES.grass.spec), the same on every ground so no edge shows
         // where the skirt meets the far ground; water keeps all of its reflection. A ground texturize() already
         // shares out (its /*caWet*/ mark) is not cut again
         .replace('#include <aomap_fragment>', far && !sh.fragmentShader.includes('/*caWet*/') ? `#include <aomap_fragment>
-          { float caS = mix(${SPEC.grass.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
+          { float caS = mix(${SURFACES.grass.spec.toFixed(2)}, 1.0, caWet); reflectedLight.directSpecular *= caS; reflectedLight.indirectSpecular *= caS; }` : '#include <aomap_fragment>')
         // so do the far streets, which shine as the model's roads do
         .replace('/*caWet*/', ` + (1.0 - tpSpec) * ${land ? 'max(caWet, caRoad)' : 'caWet'}`);
     };
@@ -1180,40 +1129,35 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function lawnGround(m) { m.color.copy(LAWN); texturize(m, 'grass'); canopy(m, 'terrain'); return m; }
   /** Wood that the viewer grows itself (viewer/growntrees.js): the bark texture and the snow of the model's own trunks. */
   function barkWood(m) { texturize(m, 'bark'); return m; }
-  function texturize(m, cat) {
-    const named = { pavers: /herringbone|flagstone|octagon/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
-    const pattern = named?.exec(m.name)?.[0].toLowerCase() ?? cat;
-    const def = CATS[pattern]; if (!def || m.userData.tp) return;
-    m.userData.tp = cat;
+  /** Give a material the look of its kind (viewer/surfaces.js). */
+  function texturize(m, category) {
+    const row = surfaceOf(m.name, category, m.userData.surface); if (!row || m.userData.tp) return;
+    const cat = m.userData.tp = row.base;
     const roof = cat === 'rooftile'; // its pattern lies on each slope (laySlopes)
     const mixedRoof = roof && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
     if (roof && !mixedRoof && !m.map) fixClayRoofTone(m.name, m.color);
-    if (ROUGH[cat] !== undefined && !m.roughnessMap) m.roughness = ROUGH[cat];
+    if (!m.roughnessMap) m.roughness = row.rough;
     if (cat !== 'metal') m.metalness = 0;
-    m.envMapIntensity = ENV[cat] ?? 0.5;
+    m.envMapIntensity = row.env;
     const isAsphalt = cat === 'asphalt', painted = hasOwnPaint(m.name);
     if (isAsphalt && !m.map && !painted) {
       m.color.multiplyScalar(asphaltGain(m.color)); // viewer/tone.js
     }
-    const warm = WARM[cat];
-    const hasN = NRM[cat] !== undefined;
-    const layered = isAsphalt && takesPaintLayers(m.name), squares = WALK_NAMED.test(m.name); // squares: viewer/walk-math.js
-    const worn = squares ? 'wrSlab(walkSquare(vTpPos.xz, vWay), px)' : WORN.road.test(m.name) ? 'wrRoad(vTpPos.xz, px, tpDrops)' : WORN.kerb.test(m.name) ? 'wrKerb(vTpPos.xz, px, normalize(vTpNrm).y)' : ''; // viewer/wear-math.js
+    const hasN = row.relief !== undefined, layered = isAsphalt && takesPaintLayers(m.name), squares = row.kind === 'squares', worn = RECIPES[row.wear?.recipe];
     m.onBeforeCompile = sh => {
-      sh.uniforms.tpMap = { value: texFor(pattern) };
-      // river stones along the walks (blender/scripted, kind river_stone): the gravel picture, three times larger
-      sh.uniforms.tpScale = { value: 1 / (def.size * (cat === 'gravel' && /river/i.test(m.name) ? 3 : 1)) };
-      sh.uniforms.tpK = { value: def.k };
+      sh.uniforms.tpMap = { value: texFor(row) };
+      sh.uniforms.tpScale = { value: 1 / (row.size ?? PICTURES[row.picture].size) };
+      sh.uniforms.tpK = { value: row.k };
       // a drawn pattern has no large-scale variation to mix in: at 0.13 scale its blocks would show 1.5 m wide
-      sh.uniforms.tpMacro = def.drawn ? { value: 0 } : macroUniform;
+      sh.uniforms.tpMacro = row.drawn ? { value: 0 } : macroUniform;
       sh.uniforms.tpMixedRoof = { value: mixedRoof ? 1 : 0 };
-      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(pattern) }; sh.uniforms.tpNStr = { value: NRM[cat] }; }
+      if (hasN) { sh.uniforms.tpNMap = { value: nrmFor(row) }; sh.uniforms.tpNStr = { value: row.relief }; }
       if (layered) Object.assign(sh.uniforms, paintUniforms);
-      sh.uniforms.tpWarm = { value: new THREE.Vector4(...(warm ?? [1, 1, 1, 0])) }; // [1, 1, 1, 0] leaves the colour as it is
-      sh.uniforms.tpSky = { value: SKY_FILL[cat] ?? 1 }; // a uniform, not baked into the source: the categories share programs
-      sh.uniforms.tpSpec = { value: SPEC[cat] ?? 1 };
-      if (worn) sh.uniforms.tpDrops = { value: WORN.yard.test(m.name) ? 1 : 0 }; // where cars stand
-      if (SURFACE[cat]) sh.uniforms.wxMat = { value: new THREE.Vector4(...SURFACE[cat]) };
+      sh.uniforms.tpWarm = { value: new THREE.Vector4(...row.warm) }; // [1, 1, 1, 0] leaves the colour as it is
+      sh.uniforms.tpSky = { value: row.sky }; // a uniform, not baked into the source: the kinds share programs
+      sh.uniforms.tpSpec = { value: row.spec };
+      if (worn) sh.uniforms.tpAge = { value: new THREE.Vector4(...Array.from({ length: 4 }, (_, i) => row.wear[worn.numbers[i]] ?? 0)) };
+      sh.uniforms.wxMat = { value: new THREE.Vector4(...row.weather) };
       sh.vertexShader = sh.vertexShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vTpPos; varying vec3 vTpNrm;${roof ? ' attribute vec3 roof; varying vec3 vRoof;' : ''}${squares ? ' attribute float _way; varying float vWay;' : ''}`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>${roof ? '\n          vRoof = roof;' : ''}${squares ? '\n          vWay = _way;' : ''}
@@ -1234,7 +1178,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float tpH = 0.5;
           float tpTile = 1.0;
           ${layered ? `uniform sampler2D pMap[${PAINT_MAX}]; uniform vec4 pBox[${PAINT_MAX}]; uniform int pN;` : ''}
-          ${worn ? `uniform float tpDrops; float tpWear = 0.0;${STREET_GLSL}` : ''}
+          ${worn ? `uniform vec4 tpAge; float tpWear = 0.0;${WEAR_GLSL}` : ''}
           ${roof ? ROOF_GLSL : ''}${squares ? `varying float vWay;${WALK_GLSL}` : ''}
           ${roof ? '' : `vec3 tpW; // the share of each side${TRIPLANAR_GLSL}${hasN ? RELIEF_GLSL : ''}`}`)
         .replace('#include <map_fragment>', `#include <map_fragment>
@@ -1271,9 +1215,9 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
                 desat *= 1.0 - smoothstep(0.15, 0.45, chroma / max(l, 0.001));` : ''}
               diffuseColor.rgb = mix(diffuseColor.rgb, vec3(l), desat) * tpWarm.rgb;
             }
-            ${worn ? `if (${squares ? 'true' : 'tpMacro > 0.5'}) {
+            ${worn ? `if (${worn.phone ? 'true' : 'tpMacro > 0.5'}) {
               vec2 rx = dFdx(vTpPos.xz), ry = dFdy(vTpPos.xz);
-              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn};
+              float px = sqrt(max(dot(rx, rx), dot(ry, ry))); vec2 k = ${worn.call};
               diffuseColor.rgb *= k.x; tpWear = k.y;
             }` : ''}
             ${layered ? `
@@ -1314,7 +1258,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     // One program per shader text, not per category: what differs by category is in uniforms (the warmth too), and
     // materials with the same key share a program, each with its own uniforms. A program per category made a visit
     // in the lite profile build 62 programs, 37 to 40 this way (iOS Simulator); each is a link to wait for (#323).
-    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? worn.slice(0, 6) : '');
+    m.customProgramCacheKey = () => 'tp' + (hasN ? '_n' : '') + (layered ? '_layers' : '') + (painted ? '_painted' : '') + (roof ? '_roof' : '') + (squares ? '_squares' : '') + (worn ? '_' + row.wear.recipe : '');
     m.needsUpdate = true;
   }
 
@@ -1957,7 +1901,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           m.transparent = false; m.opacity = 1; m.depthWrite = true; glassInterior(m);
         } else if (cat === 'water') {
           water.dress(m); water.add(root, o);
-        } else if (cat && CATS[cat]) {
+        } else if (surfaceOf(m.name, cat, m.userData.surface)) {
           // lawn/terrain colours averaged from aerial-draped materials come out grey: give them a lawn tone
           // Every untextured lawn (aerial-draped ground, lawn copies, scripted lawns) is one lawn: the sources' own
           // tones ran from lightness 0.18 to 0.33, and each one's edge showed as a straight line where two met (#227, #228)
