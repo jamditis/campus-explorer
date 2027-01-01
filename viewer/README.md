@@ -36,7 +36,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/flags.js`, `flags-math.js` | The flags in the wind of the weather (the airport's own under the actual weather): one mesh a tile, laid by the vertex shader; `BUILT` follows `furniture.py` `flag_cloth` |
 | `viewer/water.js`, `water-math.js` | Every water surface: waves made in code (in the worker) that run with the wind, the sky and the woods of the shore mirrored, rings in rain |
 | `viewer/clocks.js` | The clocks on the towers: hands (`CLOCK_*` nodes from the build) that show the time of the campus |
-| `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode (position never leaves the device) |
+| `viewer/follow.js` | Follow me: phone GPS and compass drive walk mode on the campus and in Bloomfield (position never leaves the device) |
 | `viewer/sensorlog.js` | With `?sensors=1`, Follow me's raw compass and GPS values in memory, saved by the user as a JSON file on the device (#271) |
 | `viewer/input.js` | Keyboard, pointer lock, touch sticks, gamepad |
 | `viewer/clock.js`, `viewer/weather-now.js` | The campus as it is now: the clock's sun, and the weather from the National Weather Service's newest report (api.weather.gov, one of the two other hosts the viewer may ask; the other is the trains' relay); `?live=0` turns both off, for checks and stills |
