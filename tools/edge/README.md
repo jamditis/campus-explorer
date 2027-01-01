@@ -5,6 +5,7 @@ The built site (`tools/web-export/site.sh`) is at Cloudflare as Workers static a
 | File | How long it is kept |
 |---|---|
 | `models/main/tex/`, `models/main/geo/`, and `models/bloomfield/`, `models/kit/` with `?v=HASH` | A year. The name holds the hash of the content, and with `?v=` the hash is checked first |
+| The crest and the stills of the loading screen (`viewer/crest.svg`, `viewer/poster-*`) | A day |
 | Everything else | A minute, so a release is at every visitor soon |
 
 - **Files.** Cloudflare gives a file without starting any code, which is free. `_headers` says how long each is kept and has the models packed on the way (half the size).
