@@ -71,7 +71,7 @@ included (the film). `ready` is false while the falling rain or snow is still lo
   The shader keeps each drop at its place in the world while the box moves with the eye. In a lens longer than the usual
   50 degrees the boxes move ahead into the narrow view (`fallAhead`), so that about as many drops show.
 - **Drawing.** Rain and snow draw a still view 30 times a second (15 on the lite profile) and drifting cloud 4, for 2
-  minutes after the last input (45 s on lite; as long as a film or the tour runs); a drying or melting ground draws 2 until
+  minutes after the last input or move of the view (45 s on lite; as long as a film or the tour runs); a drying or melting ground draws 2 until
   it is done. A closed sheet of cloud, but for a storm's, draws 1: it drifts so slowly and is so soft that no pixel changes by more
   than 2 of 255 in a second (`drawRate`). The film draws its clouds 8 times a second (4), and so does a night view toward New
   York, whose red lights pulse with the frames that are drawn. A GPU that makes most of the draws of 4 s later than an eighth of a second is spared the falling, until the next weather. With reduced motion or a low battery nothing moves: the sky and the ground still

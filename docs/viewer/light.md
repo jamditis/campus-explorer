@@ -127,7 +127,7 @@ following the camera; a still view is not redrawn.
   (`flashing`, `flashAt`); those between burn steadily, as a [lamp maker's summary](https://www.flashtechnology.com/wp-content/uploads/2020/01/FAA-Advisory-Circular-70-7460-1L-key-changes.pdf)
   gives FAA circular AC 70/7460-1 for a tower of this height before its edition of 2015. Which lamps the real tower has and which of them flash is UNVERIFIED: no photograph shows them. A still view draws one frame
   for each step of a flash, 4 a second, and only with a flashing lamp on the screen; under reduced motion, on a low battery and 2 minutes
-  after the last input (45 s on lite) all of them burn steadily.
+  after the last input or move of the view (45 s on lite) all of them burn steadily.
 
 ## Tower clocks
 
