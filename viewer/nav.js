@@ -275,5 +275,5 @@ export function createNav(app) {
     if (!calm) material.map.offset.y = (material.map.offset.y - Math.min(dt, 0.1) * FLOW) % 1;
   });
 
-  return { get active() { return !!nav; }, /** The way still ahead, for the minimap: [[x, z], ...], or null. */ get ahead() { return nav && !arrived ? [pointAt(nav.line, nav.s), ...nav.line.pts.filter((_, i) => nav.line.at[i] > nav.s)] : null; } };
+  return { get active() { return !!nav; }, /** The way still ahead, for the small map: [[x, z], ...], or null. */ get ahead() { return nav && !arrived ? [pointAt(nav.line, nav.s), ...nav.line.pts.filter((_, i) => nav.line.at[i] > nav.s)] : null; } };
 }

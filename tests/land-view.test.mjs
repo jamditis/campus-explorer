@@ -35,11 +35,10 @@ test('each piece of the land draws the coarsest level that nobody can tell from 
   } finally { c.close(); }
 });
 
-test('a walker, a ray and the minimap have the tile itself, also where a level is drawn', async () => {
+test('a walker and a ray have the tile itself, also where a level is drawn', async () => {
   const c = await campus(land()), { world } = c;
   try {
-    await until(() => settled(world)); const was = drawn(c); assert.ok(was.endsWith('0.5')); assert.equal(world.groundAt(1400, 0), 0);
-    const back = world.wholeLand(); assert.equal(drawn(c), '0 0 0 0 0 0 0 0'); back(); assert.equal(drawn(c), was);
+    await until(() => settled(world)); assert.ok(drawn(c).endsWith('0.5')); assert.equal(world.groundAt(1400, 0), 0);
   } finally { c.close(); }
 });
 

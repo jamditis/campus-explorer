@@ -139,8 +139,6 @@ export const hazeUnder = (clear, sheets, cover) => clear.map((c, j) => c.map((v,
 /** How blue the far haze is under the `cover` that is drawn, 1 as on a clear day: under cloud the light in the air is grey, and drops and flakes scatter every
  *  colour alike, so a ridge in rain is grey (haze-math.js HAZE_RGB). */
 export const hazeBlue = (s, cover = s.cover) => (1 - smooth(STATES.cloudy.near, STATES.rain.near, s.near)) * (1 - 0.65 * cover);
-/** The share of a clear afternoon's sky light that the sky of now does not give: 0 on such a day, 1 after dark (the small map is drawn as on a clear day). */
-export const skyMissing = (s, el) => clamp(1 - Math.min(1, daylight(el)) * lerp(1, (s.zg + s.hg) / 2.4, s.cover), 0, 1);
 
 // ---- the layer ----
 export const FOG_Y = 95, FOG_H = 45, MIST = { d: 0.0035, y: 85, h: 14 };

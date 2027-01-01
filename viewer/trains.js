@@ -237,7 +237,7 @@ export async function createTrains(app, params) {
   }
 
   // ---- every frame, and nothing at all while the line is empty ----
-  let guest = null, last = 0, settledAt = 0, shadowAt = 0, list = [], shown = true, owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
+  let guest = null, last = 0, settledAt = 0, shadowAt = 0, list = [], owed = false; // owed: a frame is wanted and app.redraw has not taken it yet
   function step(now) {
     beyond.visible = !app.away;
     if (app.away && !guest) { group.visible = false; return; }
@@ -260,7 +260,7 @@ export async function createTrains(app, params) {
       return;
     }
     glow.material.size = (1.2 + 2.6 * uniforms.trainNight.value) * zoomOf(app.camera.fov); // as large in the scene through any lens
-    draw(list); group.visible = shown;
+    draw(list); group.visible = true;
     frustum.setFromProjectionMatrix(_m.multiplyMatrices(app.camera.projectionMatrix, app.camera.matrixWorldInverse));
     if (list.length !== before) owed = true; // one came or went
     for (const t of list) if (wants(t, now)) owed = true;
@@ -321,8 +321,6 @@ export async function createTrains(app, params) {
     film,
     /** The trains on the line now, as trains-math.js trainsOn gives them. */
     get now() { return list; },
-    /** The minimap's picture from above leaves the trains out (app.renderPlain). */
-    show(on) { shown = on; group.visible = on && list.length > 0; },
   };
 }
 

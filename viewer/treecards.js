@@ -11,7 +11,7 @@ import { sheds, trunkTone, JULY, BARE, LAYERS } from './treecards-math.js';
 
 /**
  * What is drawn into, read before each draw that asks (three.js onBeforeRender, onBeforeShadow): x half the least width of a line in it (its height is 2), y its samples in a pixel.
- * A material whose see-through goes to those samples blends only where there are some: into a picture of floats without samples (the minimap) many GPUs cannot blend, and the draw is lost.
+ * A material whose see-through goes to those samples blends only where there are some: into a picture of floats without samples many GPUs cannot blend, and the draw is lost.
  */
 export const TARGET = { value: new THREE.Vector2(0, 1) };
 export function readTarget(renderer, scene, camera, geometry, material) {

@@ -1,6 +1,6 @@
 // Lighter levels of the ground round the campus (tools/web-export/land_levels.mjs), on the full profile: each piece of it, a `cell`, is drawn as the
 // coarsest one whose bumps nobody can see on this screen (level-math.js). The pieces of the tile itself stay in the scene: a walker stands on
-// them, rays and the grass read them, and the minimap shows them. They are drawn where no level is as good, and until one is in.
+// them, rays and the grass read them. They are drawn where no level is as good, and until one is in.
 // Whatever is not drawn is on a layer that no camera shows; its own `visible` is look.js's. docs/STATE-MACHINES.md "Detail levels"
 import { levelFor, pixelAngle, landErrors } from './level-math.js';
 import { boxAway } from './square-math.js';
@@ -74,11 +74,6 @@ export function createLand(app, { tiles, take, add, drop, may }) {
   return {
     update, pump,
     stop() { clearTimeout(timer); timer = 0; job = null; lands.clear(); },
-    /** For a picture that is kept (the minimap): the tiles' own pieces all over, until the function that this gives is called. */
-    whole() {
-      const shown = [...lands.values()].flatMap(l => l.cells.filter(c => c.now)), turn = on => { for (const c of shown) { show(c.parts[c.now], !on); show(c.parts[0], on); } };
-      turn(true); return () => turn(false);
-    },
     /** `cells`: how many pieces draw each level, the tiles' own first; `loading`: files on their way; `waiting`: asked for and not in. */
     get stats() {
       const cells = []; for (const l of lands.values()) for (const c of l.cells) cells[c.now] = (cells[c.now] ?? 0) + 1;

@@ -160,7 +160,7 @@ export function walkStartY(from, y) {
 }
 
 /**
- * Height to give player.teleport for a walker sent to (x, z) with no height of its own (minimap, follow me).
+ * Height to give player.teleport for a walker sent to (x, z) with no height of its own (small map, follow me).
  * Inside a building with an interior: the walker's own height when it already stands in that building (it
  * stays on its floor), else the building's ground floor. Elsewhere null: the top surface, which is the ground
  * in the open and the roof of a building with no interior (there is no inside to stand in; the walker can
@@ -302,7 +302,7 @@ export function roofed(surfaces) {
 }
 
 /**
- * The nearest open ground round (x, z) for a walker sent into a building with no inside to stand in (minimap,
+ * The nearest open ground round (x, z) for a walker sent into a building with no inside to stand in (small map,
  * follow me): rings `step`..`max` metres out, `bearings` points each, the first point with ground and no roof over
  * it (`surfacesAt(x, z)`: walkable heights, highest first), on the bearing whose edge is nearest. A further `clear` metres out on the same bearing when that
  * is open too, so the walker sees the building, not only its wall. With `toward` (a bearing, radians: 0 north, -z),

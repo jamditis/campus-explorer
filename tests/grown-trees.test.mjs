@@ -58,7 +58,7 @@ test('no function of the trees or the weather is called before it is there, in t
   }
 });
 
-test('leaves and cards blend only into a target with samples: many GPUs draw nothing that blends into the floats of the minimap', async () => {
+test('leaves and cards blend only into a target with samples: many GPUs draw nothing that blends into floats without samples', async () => {
   const { readTarget, TARGET, cardMaterial } = await import('../viewer/treecards.js'), { leafMaterial } = await import('../viewer/leaves.js');
   const map = new THREE.Texture(), meta = JSON.parse(readFileSync(new URL('../viewer/treecards.json', import.meta.url), 'utf8')), mats = [leafMaterial(map), cardMaterial(meta, { cover: map, tone: map, open: map }, { value: new THREE.Vector3() })];
   const draw = (target, m) => readTarget({ getRenderTarget: () => target, getContextAttributes: () => ({ antialias: true }), domElement: { height: 600 } }, null, null, null, m);

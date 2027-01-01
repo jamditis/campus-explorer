@@ -332,7 +332,7 @@ export function createTrees(app, onChange = () => {}) {
   let nearest = 0, jump = 0; // at the last pick: so far off was the nearest crown or bed of plants that a pick leaves out when it is not in view; metres to a place that has nothing to do with it
   /** `force`: now, not PICK_MS after the last one. `still`: for one picture, so a tree that crosses the distance has its other side at once. */
   function update(force, still = false) {
-    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); } if (mapped) { mapped = false; dressFar(); }
+    const now = performance.now(); if (!force && now - last < PICK_MS) return; last = now; pick++; if (force && fresh) { clearTimeout(fresh); fresh = 0; relist(); }
     if (still) rate = [0, 0, 0]; aim();
     const cp = camera.position, name = lite ? 'lite' : quality, leaf = swapBand(name), wood = swapBand(name, bare), reach = Math.max(leaf.at, swapBand(name, fallen() ? 1 : bare).at) + leaf.half + 30;
     const cut = still || !eye || eye.distanceTo(cp) > jump; jump = 15 + 0.35 * leaf.at; eye = (eye ?? new THREE.Vector3()).copy(cp); picked = bare; nearest = Infinity; // cut: a jump to another place, and no way there
@@ -357,13 +357,11 @@ export function createTrees(app, onChange = () => {}) {
   const thrown = [];
   function castInto(box) { thrown.length = 0; grown?.cast(box, thrown); if (!guest) plants.cast(box, thrown); return thrown; }
   app.look.setCasters?.(castInto);
-  /** Draw every tree of the place as a card in leaf, whatever the camera sees (for a map, from another camera). `update(true)` undoes it. */
-  function showAll() { plants.showAll(); if (!cards) return; grown?.hide(); if (season) { dressFar(null); mapped = true; } stale = true; const all = standing(); room(all.length); let ni = 0; for (const t of all) setCard(ni++, t, 0, 0, 0, t.green); sendCards(ni); }
 
   // far-field trees from land cover: [x, y, z, crown radius, height] in three.js axes, always cards. One instanced
   // mesh per FAR_CELL ground cell (trees-math.js), each with its own bounding sphere, so the frustum skips the cells
   // out of view in the view and in the shadow map. Built once the pictures are in.
-  let far = null, farPending = null, mapped = false; // mapped: the town's trees are green for a map (showAll)
+  let far = null, farPending = null;
   function addFar(a) {
     if (!cards) { farPending = a; ensureCards(); return; }
     farPending = null; const { rows } = cards.meta, look = dressed ? winter : cards;
@@ -411,7 +409,7 @@ export function createTrees(app, onChange = () => {}) {
   const crownsNear = (x, z, r) => standing().filter(({ c }) => Math.abs(c.x - x) <= r && Math.abs(c.z - z) <= r);
 
   return {
-    prepare, load: ensureCards, add, addLists, layLists, remove, visit, leave, showAll, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
+    prepare, load: ensureCards, add, addLists, layLists, remove, visit, leave, addFar, update, follow, tick, grow, setQuality, setLite, setBare, bareTrees, setSeason, reset, crownsNear,
     /** The day of the year that the trees wear or wait for; null: summer. */
     get day() { return wanted?.day ?? null; },
     /** The cards' pictures are not on their way: in, so every tree is drawn, or their load failed. */

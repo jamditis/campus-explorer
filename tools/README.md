@@ -6,7 +6,7 @@ their own index in [web-export/README.md](web-export/README.md). A new tool gets
 | File | What it does |
 |---|---|
 | `tools/places/build_rooms.py`, `build_indoor.py` | `viewer/rooms.json` and `viewer/indoor.json` from the interior plans, the tiles and the door index (`models/main/doors`); `site.sh` runs them |
-| `tools/places/` (the other builders) | `build_places.py` writes `viewer/places.json`, `build_paths.py` `viewer/paths.json`, `build_tracks.py` `viewer/tracks.json` and `build_search.py` `viewer/search.json`; `build_trains.py` writes `viewer/service.json` and `viewer/bloomfield-trains.json` from NJ Transit's open schedule |
+| `tools/places/` (the other builders) | `build_places.py` writes `viewer/places.json`, `build_paths.py` `viewer/paths.json`, `build_tracks.py` `viewer/tracks.json`, `build_map.py` the small map's `viewer/map-<place>.json` and `build_search.py` `viewer/search.json`; `build_trains.py` writes `viewer/service.json` and `viewer/bloomfield-trains.json` from NJ Transit's open schedule |
 | `tools/web-export/` | The export from a `.blend` to the viewer's tiles (paths assume the modelling box layout) and the site build; index in [web-export/README.md](web-export/README.md) |
 | `tools/live-trains/` | Cloudflare Worker that gives the viewer NJ Transit's live delays; its [README](live-trains/README.md) has the deploy steps |
 | `tools/edge/` | Publishes the built site at Cloudflare (redhawk.world), with the page that forwards from the old address; its [README](edge/README.md) has the release steps |

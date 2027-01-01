@@ -983,7 +983,7 @@ export function createWorld(app, prepare, release = () => {}) {
       return c && { ...near, ring: ring(), held: bytesOf(tiles.filter(t => t.center && t.state === 'ready'), holds), waiting: files([...c.want].filter(t => t.state !== 'ready')), cut: files(c.cut) };
     },
     get profile() { return profile; }, /** Whether every tile is asked for, or in. */ get whole() { return !near; }, get townIn() { return townIn(); },
-    updateLevels, refit, wholeLand: land.whole, get squares() { return levels.squares; }, get levels() { return allLevels(); }, get pictures() { return pictures.stats; },
+    updateLevels, refit, get squares() { return levels.squares; }, get levels() { return allLevels(); }, get pictures() { return pictures.stats; },
     get tiles() { return tiles; },
     get group() { return group; },
     get progress() { return progress; },
