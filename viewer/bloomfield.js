@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
@@ -29,6 +29,8 @@ export function createBloomfield(app, { away }) {
     let left = HOLD_MS;
     return async () => { for (let first = true; ; first = false) { const from = performance.now(); await pause(); const took = performance.now() - from; if (!first) left -= took; if (app.away || left <= 0 || !unpacking(app.world.tiles)) return took; } };
   };
+  /** Jobs behind a film, one by one, with their share of the time. */
+  const behind = () => inOrder(sharing(clearing(), sliceFor));
   async function unpack(data, { file }) { const { scene } = await loader.parseAsync(data, BASE); scene.name = file.replace('.glb', ''); return scene; }
 
   const plain = new Map(); // square's file: the plain ground in its place, in the lawn of the far country
@@ -79,8 +81,7 @@ export function createBloomfield(app, { away }) {
    */
   function prepare({ arrive, begin }) {
     const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
-    let last = Promise.resolve(); const turn = sharing(clearing(), sliceFor);
-    const inTurn = job => { const mine = last.then(turn).then(job); last = mine.catch(() => {}); return mine; }, alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
+    const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
@@ -114,7 +115,7 @@ export function createBloomfield(app, { away }) {
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
-      follow(rest, my);
+      follow(rest, my); app.world.stow();
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
       if (app.away) home(); else load.drop();
@@ -129,9 +130,7 @@ export function createBloomfield(app, { away }) {
       load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { away.add(root); lift(f.file); if (++n % TOGETHER === 0) plant(); }, apart,
     }).then(plant);
   }
-  let queue = Promise.resolve(); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
-  const apart = job => { const mine = queue.then(turn).then(job); queue = mine.catch(() => {}); return mine; };
-  const turn = sharing(() => picture());
+  const apart = inOrder(sharing(() => picture())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
   /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
   const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
@@ -142,10 +141,10 @@ export function createBloomfield(app, { away }) {
     halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
-      const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
+      const ready = Promise.all([app.world.unstow(behind()), spot && app.world.early(spot.x, spot.z)]), day = () => line.plan(line.service.timetables[0], {});
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
-      film.hold(); if (!went) { await restore(from); return; }
-      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await restore(from); return; }
+      film.hold(); if (!went) { app.world.stow(); await restore(from); return; }
+      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); app.world.stow(); await restore(from); return; }
       film.hold(); trip++; home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; await film.end(); }

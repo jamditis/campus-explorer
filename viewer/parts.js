@@ -17,6 +17,8 @@ class Named extends THREE.Layers {
   test(asks) { return asks.mask === -1 && super.test(asks); }
 }
 
+/** Whether the page keeps the numbers of shape `g` for as long as it lives: those of a level leave once the chip has them (world.js lendShapes). */
+export const staysHere = g => [g.index, ...Object.values(g.attributes)].every(a => { const d = a && (a.data ?? a); return !d || (!!d.array && !Object.hasOwn(d, 'onUploadCallback')); });
 const plainHook = THREE.Object3D.prototype.onBeforeRender;
 /** Whether `o` moves in its tile: a leaf of a door (doors.js), a hand of a clock (clocks.js) or a thing in a room (smallrooms.js). One of several materials is a group, and only the group has the name. */
 const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK|MOVE)_/.test(p.name)) return true; return false; };
@@ -106,6 +108,11 @@ export function createParts(renderer, scene) {
     p.customProgramCacheKey = () => `${key}_part`;
     return p;
   }
+  const bytesOf = p => p.points.size * p.kind.layout.size + p.corners.size * 2;
+  /** New buffers for `p`, with all its parts. */
+  function fill(p) {
+    p.vb = buffer(p.points.size * p.kind.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
+  }
   function closePage(page) {
     const { kind, table, mesh } = page; home.remove(mesh); mesh.geometry.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
     if (!--table.pages) { kind.tables.splice(kind.tables.indexOf(table), 1); table.material.dispose(); table.tones.dispose(); }
@@ -135,7 +142,7 @@ export function createParts(renderer, scene) {
   /** Room for `n` points and `c` corners of kind `k`: { page, at, cat, tone }. */
   function roomIn(k, m, n, c) {
     for (const page of k.pages) {
-      if (page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
+      if (page.stowed || page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
       const at = page.points.take(n); if (at < 0) continue; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
       return { page, at, cat, tone };
     }
@@ -245,8 +252,21 @@ export function createParts(renderer, scene) {
     restore() {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
-        p.vb = buffer(p.points.size * k.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
+        if (!p.stowed) fill(p);
       }
+    },
+    /**
+     * The pages that hold parts of `roots` alone, whose shapes the page still has all, as work for the line to the chip (upload.js pass): each leaves the chip. Nothing of
+     * `roots` may be drawn until the work that `unstow` gives is done: each of those pages with its parts as they are then.
+     */
+    stow(roots) {
+      const own = new Set(roots.flatMap(r => [...byRoot.get(r) ?? []])), out = [];
+      for (const k of kinds.values()) for (const p of k.pages) if (!p.stowed && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry))) out.push({ bytes: bytesOf(p), run() { if (p.stowed || !k.pages.includes(p)) return; p.stowed = true; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
+      return out;
+    },
+    unstow() {
+      const out = []; for (const k of kinds.values()) for (const p of k.pages) if (p.stowed) out.push({ bytes: bytesOf(p), run() { if (!p.stowed || !k.pages.includes(p)) return; p.stowed = false; fill(p); } });
+      return out;
     },
     /** Bytes that the chip takes for the planned mesh `o`; 0 when it has it. */
     costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.layout.size + o.userData.part.c * 2),
