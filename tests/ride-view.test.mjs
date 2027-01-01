@@ -18,11 +18,11 @@ globalThis.document = { body: node(), createElement: node, getElementById: () =>
 const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
 const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
-/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time; `beside`: a second square, 300 m east of the platform, whose file is 'late' or fails so many times; `high`: how many metres over its plain ground it lies. */
-async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null, beside = null, high = null } = {}) {
+/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time; `beside`: a second square, 300 m east of the platform, whose file is 'late' or fails so many times; `high`: how many metres over its plain ground it lies, as land or as a `roof`. */
+async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null, beside = null, high = null, roof = false } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
   const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }, ...(beside === null ? [] : [{ ...file('bloomfield_0_-3.glb'), at: [START.x + 300, START.z] }])] };
-  const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [500, 1, 500] }] }), east = glb({ parts: [{ name: 'Lot', at: [START.x + 300, (high === null ? START.y : levelOf(TOWN.ground, START.x + 300, START.z) + high) - 0.5, START.z], size: [90, 1, 90] }] });
+  const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [500, 1, 500] }] }), east = glb({ parts: [{ name: high === null ? 'Lot' : roof ? 'Roof' : 'BF_lot_asphalt', at: [START.x + 300, (high === null ? START.y : levelOf(TOWN.ground, START.x + 300, START.z) + high) - 0.5, START.z], size: [90, 1, 90] }] });
   globalThis.fetch = async url => {
     const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/smallrooms\.json$/.test(f)) return new Response('{"rooms":[]}'); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
     asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const tries = asked.filter(a => a === f).length, first = tries === 1; if (/_0_-3/.test(f)) { if (beside === 'late') await gate; return tries <= beside ? new Response('', { status: 404 }) : new Response(east); } return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square); }
@@ -103,6 +103,11 @@ test('one who stands on plain ground is raised with it when the square that come
     await app.toBloomfield({ arrive: true }); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.05); player.position.set(east, low + 0.02, START.z); c.open();
     await until(() => app.world.isReady(east, START.z)); await until(() => !player.busy); await rest(100); assert.deepEqual(player.position.toArray().map(v => +v.toFixed(1)), [east, low + 2.32, START.z].map(v => +v.toFixed(1)));
   } finally { c.close(); }
+  const d = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3, roof: true });
+  try {
+    await d.app.toBloomfield({ arrive: true }); d.player.position.set(east, low + 0.02, START.z); d.app.home = new THREE.Vector3(START.x, START.y, START.z); d.open();
+    await until(() => d.app.world.isReady(east, START.z)); await until(() => !d.player.busy && Math.abs(d.player.position.x - START.x) < 20); // not on a low roof: back to the start
+  } finally { d.close(); }
 });
 
 test('a train to Bloomfield that does not get there leaves the visitor on the platform, on the campus, and able to try again', async () => {
