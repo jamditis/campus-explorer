@@ -407,10 +407,10 @@ try {
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
-      // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
+      // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
-      await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
+      await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
       await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
       const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
