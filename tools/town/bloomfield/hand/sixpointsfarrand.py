@@ -123,7 +123,7 @@ def garage(w):
     """Right of it, metre 49.5 to 29: the open bays with their yellow bars, wooden shutters over."""
     n = w.len
     ways = [(0.3, 3.6), (4.4, 9.4), (10.2, 15.2)]
-    w.pierced(-1.2, 8.9, [(a, b, -1.2, 3.1) for a, b in ways], "stone", 7.0)
+    w.pierced(-1.2, 8.9, [(a, b, -0.2, 3.1) for a, b in ways], "stone", 7.0)
     for a, b in ways:
         w.slab(a + 0.2, b - 0.2, 2.72, 2.86, -0.5, "yellow", back=-0.64)
     slats(w, 0, n, 3.35, 4.35)
@@ -362,7 +362,7 @@ def east_base(m, w):
         w.slab(4.9, 12.0, 0.5 + 0.44 * k, 0.56 + 0.44 * k, 0.36, "iron", back=0.3)
     # the drive under it and the parapet before it
     g = w.part(r, n)
-    g.pierced(-1.2, 5.3, [(1.0, g.len - 1.8, -1.2, 3.3)], "stone", 6.0)
+    g.pierced(-1.2, 5.3, [(1.0, g.len - 1.8, -0.4, 3.3)], "stone", 6.0)
     slats(g, 0, g.len, 3.75, 4.95)
     g.slab(0, g.len, 5.3, 5.45, 0.08, "sill", back=-0.3)
     deep, ways = 2.05, ((0, 0), (g.len, 0), (g.len, -2.05), (0, -2.05))

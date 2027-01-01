@@ -1,8 +1,8 @@
 """The names over the shops of Bloomfield Avenue from State Street to Municipal Plaza, the boards
 on two roofs and the pancake house's sign on its blue posts, as seen in the street in December
 2026. The shops themselves are the kit's, from their looks, or their own modules'; here is only what
-stands on their fronts. The shops round the west square of the six corners have theirs in
-sixcorners.py. `s` is a share of the front from its left end seen from the street, `z` is over the
+stands on their fronts. The shops round the west square of Six Points have theirs in
+sixpoints.py. `s` is a share of the front from its left end seen from the street, `z` is over the
 building's floor.
 UNVERIFIED: the sizes of letters and boards, how the boards on the roofs are turned."""
 

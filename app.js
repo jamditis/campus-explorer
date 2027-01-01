@@ -246,10 +246,9 @@ app.goToPlace = (place, opts) => {
 app.pickPlace = place => (app.state.mode === 'walk' ? app.walkTo(place) : app.goToPlace(place));
 /**
  * Walk to a place from any mode. From a view that looks at the place itself, or a wide one, the walk begins at the
- * campus's start; else where the view looks.
+ * start of the campus or of the town; else where the view looks.
  */
 app.walkTo = async place => {
-  if (app.away) return app.standBefore(place); // the directions know only the campus's paths
   if (app.state.mode !== 'walk') {
     const at = app.state.mode === 'orbit' ? controls.target : camera.position;
     if (Math.hypot(at.x - place.x, at.z - place.z) < (place.r || 20) + 60) await app.walkIn(); else await app.setMode('walk');
@@ -266,6 +265,8 @@ app.standBefore = async place => {
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
+/** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
+app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
@@ -301,7 +302,7 @@ async function goToRoom(room, opts) {
   return ok;
 }
 /**
- * Where a visitor starts walking (the welcome's Walk around campus, the home screen, Back to start): on the paved
+ * Where a visitor starts walking (Montclair on the start card, the home screen, Back to start): on the paved
  * plaza by Cole Hall, facing the open arcade and its white figures, with the plaza leading on. Chosen from eye-level renders.
  * Null where the campus has no tile there (?tiles=n).
  */
@@ -391,7 +392,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   const from = app.state.mode;
   if (mode === from && !at) return;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
-  // off: walk in at the spawn instead, as the welcome's Walk around campus does
+  // off: walk in at the spawn instead, as Montclair on the start card does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
@@ -446,6 +447,8 @@ app.wear = async id => {
 app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
+/** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
+Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
 app.load = async ({ view = null } = {}) => {
   app.state.ready = app.state.complete = false;
@@ -453,10 +456,9 @@ app.load = async ({ view = null } = {}) => {
   if (startup.profile === 'lite') app.hold.close();
   app.look.reset(); app.home = null;
   const limit = Number(params.get('tiles')) || Infinity;
-  const saver = navigator.connection?.saveData === true && !params.has('all');
   try {
     await app.world.load({
-      limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
+      limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
       profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
@@ -514,7 +516,7 @@ const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls
  */
 function groundUnder(x, z, y) {
   const w = app.world; let low;
-  if (w.isReady(x, z)) {
+  if (app.away || w.isReady(x, z)) { // a town has its plain ground where a square is still to come
     // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
     const sheets = top => {
       let found = false;
@@ -686,7 +688,7 @@ app.toBloomfield = how => travel(async () => {
   let there; try { there = await townCode(); } catch (e) { console.warn(e); town = null; app.toast('Bloomfield did not load. Try again.'); return false; }
   await there.go(how); return true;
 });
-app.toMontclair = (stop, stand, at, how) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at, how); return true; });
+app.toMontclair = (stop, stand, at) => travel(async () => { if (app.away === 'bloomfield') await (await town).leave(stop, stand, at); return true; });
 /** One trip between the places at a time; `app.travelling` while it runs, event 'travel' when it is over. */
 let trip = Promise.resolve();
 function travel(go) {

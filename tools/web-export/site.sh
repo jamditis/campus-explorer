@@ -7,7 +7,7 @@
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
-# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
 # share_geo.mjs), the ground paint for a phone's graphics chip (tex/*.etc, paint_etc.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
@@ -87,7 +87,7 @@ cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 
-# 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
 # given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
 # version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
@@ -112,6 +112,8 @@ ground_steps() {
   node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
+  # 2h. ground that stops a little short of its neighbour, a wall or a flight of steps runs on to it; what stays open is listed
+  node ground_seams.mjs "$S" | grep '^ground seams: '
 }
 # shellcheck disable=SC2046 # a list of file names
 ground_tools=$(node --experimental-vm-modules --no-warnings tool_files.mjs $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))

@@ -15,8 +15,8 @@ world.groundsAt(x, z, opts)      // -> [y, ...]. Every walkable surface at (x, z
 world.topAt(x, z, opts)          // -> { y, ny, name, mat, cat } | null. The first surface from the sky down at (x, z): object and material names
 world.roughGroundAt(x, z)        // -> y | null. The same where the full tiles are not in: on the last level of the square, within 1 m (labels, the readout, the end of a flight)
 world.pick(clientX, clientY)     // -> same as raycast, through the camera; `rough` where the full tiles are not in: on the last level of the square then, within 1 m of the real surface
-world.pickExact(clientX, clientY) // -> a promise of the same on the full tiles, which come first where they are not in (Measure); still `rough` when they do not come in 15 s
-world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried)
+world.pickExact(clientX, clientY) // -> a promise of the same on the full tiles, which come first where they are not in (Measure); still `rough` when they do not come in 15 s, and null in Bloomfield, where only plain ground stands then
+world.isLoaded(x, z)             // -> true when the tiles that cover (x, z) are in the scene, or failed 3 times in a row (they are still retried). In Bloomfield this, isReady and prioritize answer for its squares (viewer/town-squares.js)
 world.isReady(x, z)              // -> true when the tiles that cover (x, z) are in the scene (not only settled after failing)
 world.addSolid(mesh), removeSolid(mesh) // a mesh outside the tiles (the finds' art, a standing train) that the walker and rays collide with
 world.viewState()                // -> { ready, loaded, total }: the centred tiles in the camera frustum, all in (themselves, or their square stands without them as well as it will, also where the cap of a phone leaves no place for a finer level, or settled; a square's shrub leaves never hold it, shownInView in schedule.js) and their bytes
@@ -58,7 +58,7 @@ Measured on 28 December 2026 in headless Chrome with the draw calls left out, th
 | Phone (412 by 915, lite) | 10 Mbit/s, 100 ms | 19.6 s | 19.9 MB |
 | Laptop (1440 by 900, full) | 50 Mbit/s, 25 ms | 11.4 s | 35.1 MB |
 
-The price: who taps Walk around campus on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
+The price: who taps Montclair on the start card on that phone line just after the picture has come waits up to 14 s for the full tiles. A tap in the first seconds takes 19 s. One visit each.
 
 ### Tiles near the visitor
 
