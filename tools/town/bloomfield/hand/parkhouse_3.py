@@ -138,15 +138,15 @@ def front(m, p, low, top, ground):
 
 
 def path(m, p, s):
-    """Gravel trodden into the lawn, from the walk of the street to the door."""
+    """Gravel trodden into the lawn, from the walk of the street to the door, clear of the trees."""
     way = [
         (6.9, -1.0),
         (6.7, -2.6),
-        (5.2, -4.6),
-        (2.4, -5.9),
-        (-1.2, -6.5),
-        (-4.6, -6.7),
-        (-7.6, -6.7),
+        (5.4, -4.2),
+        (2.6, -5.0),
+        (-1.2, -5.2),
+        (-4.6, -5.4),
+        (-7.6, -6.2),
     ]
     rims = []
     for k, (x, y) in enumerate(way):
