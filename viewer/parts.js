@@ -8,6 +8,7 @@ import { levelAt } from './far-lists.js';
 import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
 
+const PIECE = 2 ** 16;            // bytes of a page that go to the chip in one piece of work, when a whole page comes back (unstow)
 const MOST = 65535, FIRST = 2048; // points of a page: at most (its corners are 16-bit numbers), and at least. A new page takes all that waits, or a quarter of what the kind has
 const TONES = 256;                // colours of a table: one byte of a point names its own
 const CLOSE = 80 ** 2;            // a page nearer than this, metres squared, is drawn in its turn from near to far; those beyond it material by material
@@ -18,6 +19,8 @@ class Named extends THREE.Layers {
   test(asks) { return asks.mask === -1 && super.test(asks); }
 }
 
+/** Whether the page keeps the numbers of shape `g` for as long as it lives: those of a level leave once the chip has them (world.js lendShapes). */
+export const staysHere = g => [g.index, ...Object.values(g.attributes)].every(a => { const d = a && (a.data ?? a); return !d || (!!d.array && !Object.hasOwn(d, 'onUploadCallback')); });
 const plainHook = THREE.Object3D.prototype.onBeforeRender;
 /** Whether `o` moves in its tile: a leaf of a door (doors.js), a hand of a clock (clocks.js) or a thing in a room (smallrooms.js). One of several materials is a group, and only the group has the name. */
 const moves = o => { for (let p = o; p; p = p.parent) if (/^(DOOR|CLOCK|MOVE)_/.test(p.name)) return true; return false; };
@@ -109,6 +112,23 @@ export function createParts(renderer, scene) {
     p.customProgramCacheKey = () => `${key}_part`;
     return p;
   }
+  const bytesOf = p => p.points.size * p.kind.layout.size + p.corners.size * 2;
+  /** New buffers for `p`, with nothing in them. */
+  function room(p) {
+    gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = buffer(p.points.size * p.kind.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib;
+  }
+  /**
+   * The work that brings the stowed page `p` back, in pieces of about PIECE bytes: its room, then its parts. The last piece takes all that is left, for parts can come and go in between. `p.back` is
+   * the list of this way back: a piece of an earlier one, which the page left half way, does nothing. While the context is lost there are no buffers: then restore() brings the page.
+   */
+  function pieces(p) {
+    const size = bytesOf(p), n = Math.ceil(size / PIECE), done = new Set();
+    return [{ bytes: PIECE, run() { if (!p.stowed || !p.kind.pages.includes(p)) return; p.back = done; if (!gl.isContextLost()) room(p); } }, ...Array.from({ length: n }, (_, i) => ({ bytes: PIECE, run() {
+      if (p.back !== done || !p.kind.pages.includes(p) || gl.isContextLost()) return; let left = i < n - 1 ? PIECE : Infinity;
+      for (const part of p.parts) { if (left <= 0) return; if (done.has(part)) continue; done.add(part); write(part); left -= part.n * p.kind.layout.size + part.c * 2; }
+      p.stowed = false; p.back = null;
+    } }))];
+  }
   function closePage(page) {
     const { kind, table, mesh } = page; home.remove(mesh); mesh.geometry.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
     if (!--table.pages) { kind.tables.splice(kind.tables.indexOf(table), 1); table.material.dispose(); table.tones.dispose(); }
@@ -140,7 +160,7 @@ export function createParts(renderer, scene) {
   /** Room for `n` points and `c` corners in lot `k`: { page, at, cat, tone }. */
   function roomIn(k, m, n, c) {
     for (const page of k.pages) {
-      if (page.points.free < n || (!k.frame && page.corners.free < c)) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
+      if (page.stowed || page.points.free < n || (!k.frame && page.corners.free < c)) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
       const at = page.points.take(n); if (at < 0) continue; if (k.frame) return { page, at, cat: at, tone }; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
       return { page, at, cat, tone };
     }
@@ -295,9 +315,20 @@ export function createParts(renderer, scene) {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
         if (p.lot.frame) { p.vb = p.ib = null; p.filled = 0; for (const l of p.lists) l.from = -1; p.lists = []; continue; } // the next picture asks for what it needs
-        p.vb = buffer(p.points.size * k.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
+        if (p.stowed && !p.back) continue; p.stowed = false; p.back = null; p.vb = p.ib = null; room(p); for (const part of p.parts) write(part); // one on its way back is here at once
       }
     },
+    /**
+     * The pages that hold parts of `roots` alone, whose shapes the page still has all, as work for the line to the chip (upload.js pass): each leaves the chip. Nothing of
+     * `roots` may be drawn until the work that `unstow` gives is done: each of those pages with its parts as they are then.
+     */
+    stow(roots) {
+      const own = new Set(roots.flatMap(r => [...byRoot.get(r) ?? []])), out = [];
+      const can = p => (!p.stowed || p.back) && p.kind.pages.includes(p) && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry)); // asked again at its turn: a part can have come in between
+      for (const k of kinds.values()) for (const p of k.pages) if (can(p)) out.push({ bytes: bytesOf(p), run() { if (!can(p)) return; p.stowed = true; p.back = null; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
+      return out;
+    },
+    unstow() { return [...kinds.values()].flatMap(k => k.pages.filter(p => p.stowed).flatMap(pieces)); },
     /** Bytes that the chip takes for the planned mesh `o`; 0 when it has it. */
     costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.kind.layout.size + o.userData.part.c * 2),
     kinds, get stats() { let pages = 0, parts = 0, points = 0, room = 0, bytes = 0, used = 0; for (const k of kinds.values()) for (const p of k.pages) { pages++; parts += p.parts.length; const here = p.points.size - p.points.free; points += here; room += p.points.size; if (p.lot.frame) { const b = p.vb ? p.points.size * k.layout.size + p.filled * 2 : 0; bytes += b; used += b; continue; } used += here * k.layout.size + (p.corners.size - p.corners.free) * 2; bytes += p.points.size * k.layout.size + p.corners.size * 2; } return { kinds: kinds.size, pages, parts, points, room, bytes, used }; },
