@@ -53,6 +53,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
+| `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
 | `entrances.py` | Steps, rails, urns and a flat stone front at the door of a flat building (pure) |
 | `crowns.py` | No branch and no trunk in a house: each tree against all that is built, with the outline that the viewer grows it to; a tree that meets a wall steps away, grows narrower or goes, and a length of hedge or fence with a trunk in it goes too |
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
@@ -160,8 +161,8 @@ in the viewer:
 
 1. `hand/NAME.py` draws the building with a hole in its wall (`doorway.hole` or `doorway.sides`) and hangs the door
    (`doorway.leaves(w, KEY, s, z, origin)`). `KEY` is the door's name.
-2. `rooms/NAME.py` has the same `KEY` and `room(p)`, which returns the `door`, the `ring` of the inside, `floor`, `ceiling` and
-   `draw(m)`. It can import its building as `hand_NAME`. A part that moves is a node of its own:
+2. `rooms/NAME.py` has the same `KEY` and `room(p)`, which returns the `door`, the `ring` of the inside, the `outline` of the
+   building, `floor`, `ceiling` and `draw(m)`. It can import its building as `hand_NAME`. A part that moves is a node of its own:
    `m.named("MOVE_...", {"move": {...}})` with a door's extras and `seconds` and `rest`.
 3. Build the town (below), then the rooms:
 

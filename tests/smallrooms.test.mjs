@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
+import { marksOn, markSizes } from '../viewer/map-marks.js';
 import { parseSmallRooms, ROOM_COMES, ROOM_GOES, roomsFor, wayAt } from '../viewer/smallrooms-math.js';
 
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url));
@@ -34,4 +35,12 @@ test("each room of the list has its file, and a door of its name in the place's 
     assert.equal(bytes.length, r.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'), r.sha256);
     assert.ok(names.includes(r.id), `${r.id}: no door`);
   }
+});
+
+test('the minimap marks the buildings in its view, and a small one less than a large one', () => {
+  const at = x => ({ outline: [[x, 0], [x + 10, 0], [x + 10, 10]] }), e = { x0: -50, z0: -50 };
+  assert.deepEqual(marksOn([at(0), at(45), at(80), { ...good }], e, 100), [at(0), at(45)]);
+  const [far, near, nearer] = [2, 14, 60].map(markSizes);
+  for (const key of ['line', 'light', 'alpha']) assert.ok(far[key] < near[key] && near[key] === nearer[key], key);
+  for (const r of JSON.parse(read('viewer/smallrooms.json')).rooms) assert.ok(marksOn([r], { x0: r.door[0] - 50, z0: r.door[2] - 50 }, 100).length, r.id);
 });

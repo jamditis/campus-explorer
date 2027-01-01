@@ -24,6 +24,7 @@ import landmarks
 import library
 import monument
 import names
+import noticeboard
 import oldlibrary
 import parkavenue
 import parkchurch
@@ -209,6 +210,7 @@ def build(m, p, _rail_z):
     esplanade.build(m, p)
     towngreen.build(m, p)
     monument.build(m, p)
+    noticeboard.build(m, p)
     parkway.build(m, p)
     streetpark.build(m, p)
     sixcorners.build(m, p)
