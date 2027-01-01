@@ -193,8 +193,8 @@ def streets(lanes, core, road=None, yellow=None):
         line = LineString(row)
         out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
         if mid and not kind.startswith("motorway"):
-            out["line"] += [LineString(ruled or row).offset_curve(d).buffer(0.06, cap_style="flat")
-                            for d in (-0.15, 0.15)]  # fmt: skip
+            out["line"] += [LineString(ruled or row).offset_curve(d).buffer(0.053, cap_style="flat")
+                            for d in (-0.108, 0.108)]  # as the town's own  # fmt: skip
         if kind in WALKED:
             far = line.intersection(core.buffer(SEEN))
             a, b = (far.buffer(wide / 2 + VERGE + w, cap_style="flat") for w in (WALK, 0))
