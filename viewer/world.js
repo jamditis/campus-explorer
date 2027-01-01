@@ -604,8 +604,9 @@ export function createWorld(app, prepare, release = () => {}) {
       list = list.filter(t => !t.center || keep.has(t));
     }
     tiles = list; profile = start; small = lite; hide = new Set(man.hide || []);
-    const packed = small && readsBlocks(renderer) ? man.etc ?? {} : {}; texSizes = { ...man.tex, ...packed }; // the ground paint as blocks, in files of their own
-    pictures.packs(new Map(Object.keys(packed).map(f => [resolveUri(base, f), resolveUri(base, f.replace(/webp$/, 'etc'))])));
+    const packed = small && readsBlocks(renderer) ? man.etc ?? {} : {}; texSizes = { ...man.tex }; const files = new Map(); // the ground paint as blocks, in files of their own
+    for (const [f, [file, bytes]] of Object.entries(packed)) { files.set(resolveUri(base, f), resolveUri(base, file)); texSizes[f] = bytes; }
+    pictures.packs(files);
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });

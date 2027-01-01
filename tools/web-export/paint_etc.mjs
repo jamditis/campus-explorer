@@ -1,6 +1,6 @@
 // The ground paint in the format that a phone's graphics chip reads as it is (etc2.mjs): an eighth of the memory, no picture to decode. Every picture that a *_painted_* material
-// wears, in the tiles and in the detail levels, becomes a file of its own, tex/<hash>.webp, with tex/<hash>.etc beside it, and etc.json lists the sizes of those
-// (manifest.py reads it into the manifest). The viewer takes one of the two (viewer/blocks.js), so a device downloads each sheet once.
+// wears, in the tiles and in the detail levels, becomes a file of its own, tex/<hash>.webp, and a second one, tex/<hash>.etc, each named by what is in it. etc.json says which
+// belong together: webp -> [etc, its bytes] (manifest.py reads it into the manifest). The viewer takes one of the two (viewer/blocks.js), so a device downloads each sheet once.
 //   node paint_etc.mjs DIR CACHE      (DIR: models/main of the site build, after share_tex.mjs; CACHE keeps each .etc under a hash of its picture and of the tools)
 // A .etc file is gzip over: width and height (two little-endian uint32), then the blocks of each size, the largest first, each half of the one before, down to 1 x 1.
 import { createHash } from 'node:crypto';
@@ -74,8 +74,8 @@ async function main([dir, cache]) {
     w.on('message', out => { put(job.at, out); next(); }); w.on('error', fail); next();
   })));
   const keep = new Set(jobs.map(j => j.at)); for (const f of readdirSync(cache)) if (f.startsWith('etc-') && !keep.has(join(cache, f))) rmSync(join(cache, f));
-  const sizes = {}; let webp = 0, etc = 0; for (const { name, bytes, at } of jobs.sort((a, b) => (a.name < b.name ? -1 : 1))) { const out = readFileSync(at), file = `${name.split('.')[0]}.etc`; put(join(tex, file), out); sizes[`tex/${name}`] = out.length; webp += bytes.length; etc += out.length; }
-  writeFileSync(join(dir, 'etc.json'), JSON.stringify(sizes));
+  const list = {}; let webp = 0, etc = 0; for (const { name, bytes, at } of jobs.sort((a, b) => (a.name < b.name ? -1 : 1))) { const out = readFileSync(at), file = `${createHash('sha256').update(out).digest('hex').slice(0, 20)}.etc`; put(join(tex, file), out); list[`tex/${name}`] = [`tex/${file}`, out.length]; webp += bytes.length; etc += out.length; }
+  writeFileSync(join(dir, 'etc.json'), JSON.stringify(list));
   console.log(`paint etc: ${jobs.length} sheets (${todo.length} new, ${moved} moved out of their files), webp ${(webp / 1e6).toFixed(2)} MB, etc ${(etc / 1e6).toFixed(2)} MB, ${((performance.now() - t0) / 1000).toFixed(0)} s`);
 }
 if (!isMainThread) { sharp.concurrency(1); parentPort.on('message', async ({ bytes, cheap }) => parentPort.postMessage(await etcFile(Buffer.from(bytes), cheap))); } else if (process.argv[1] === import.meta.filename) await main(process.argv.slice(2));
