@@ -1539,16 +1539,44 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // 3 (dark glazing) is see-through like 2 but darker; in a rough volume only from inside it: a rough
   // interior's shell lays its dark panes on its own wall (precast, stucco, brick a few cm behind), so from
   // outside the pane stays solid as it does on a building with no interior.
-  const LIT = { value: 0.6 }, WINDOW_LIT = 0.95; // the share of rooms with their light on (setSun); how bright a full one is (UNVERIFIED, by eye)
-  // The panes of the town kit (tools/town, its only material named so): shop windows a storey high, which one even
-  // sheen leaves flat and grey. They mirror a street by the direction of the mirrored ray alone: the road low down,
-  // roofs of uneven height, the sky above them (the roofs are nobody's, UNVERIFIED).
-  const PANE_STREET = `
-              vec3 giR = reflect(V, Nw); float giA = atan(giR.z, giR.x) * 7.0, giC = floor(giA), giT = giA - giC;
-              vec2 giH = fract(sin(vec2(giC, giC + 1.0) * 12.9898) * 43758.5453);
-              float roof = 0.16 + 0.2 * mix(giH.x, giH.y, smoothstep(0.42, 0.58, giT));
-              float up = smoothstep(roof - 0.05, roof + 0.05, giR.y), wallUp = smoothstep(-0.1, 0.02, giR.y);
-              sheen = mix(mix(0.3, 0.72, wallUp), 1.55 + 0.9 * clamp(giR.y - roof, 0.0, 0.6), up);`;
+  const LIT = { value: 0.6 }; // the share of rooms with their light on (setSun)
+  // What stands behind a pane, worked out for each corner of it from the room's dice (window-math.js roomLightsOf), so a
+  // pixel has two edges and one mirrored ray to do. Everything lies in the pane itself: nothing shifts as one walks past.
+  // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
+  const PANE_ROOM = town => `
+          bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
+          vec3 giAt3 = floor(vec3(giM[3]) + 0.5);
+          vec2 giDice = giOwn ? room.xy : fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345));
+          float giK = giOwn ? floor(giDice.y * 3.984) : 3.0, giD = fract(giDice.y * 3.984);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
+          bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
+          float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
+          float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
+          vGi = vec4(giOwn ? room.w * 2.0 - 1.0 : 0.0, giOwn ? room.z : 0.7, 2.0, 2.0);
+          if (giShop) vGi.z = 0.9; // the lit ceiling
+          else if (giQ < 1.0) { if (!giHome || giQ < 0.5) vGi.z = mix(0.3, 0.8, giF); else if (giQ < 0.85) vGi.w = mix(0.45, 0.75, giF); else vGi.z = 0.04; }
+          vGiTone = vec4(mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.05 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y)); // w: the higher the pane, the lower the roofs it mirrors
+          bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
+          float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
+          float giFull = giShop ? mix(0.2, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
+          vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.6 + 0.4 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
+          vGiGlow.a = giShop ? 0.85 : 0.0;`;
+  const PANE_LOOK = `
+          vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
+          float giCover = max(giEdge.x, giEdge.y);
+          // a shop: goods on a low shelf, darker cases along the back wall, and a row of lamps under the ceiling
+          float giX = vGi.x * 3.5 + vGiTone.r * 40.0, giHump = abs(fract(giX) - 0.5), giKind = fract(floor(giX) * 0.618);
+          float giGoods = vGiGlow.a * clamp((0.1 + 0.16 * giKind - 1.5 * max(giHump - 0.34, 0.0) - vGi.y) * 25.0, 0.0, 1.0);
+          float giCase = vGiGlow.a * smoothstep(0.66, 0.6, vGi.y) * (0.45 + 0.4 * fract(giKind * 5.0)) * smoothstep(0.5, 0.46, giHump);
+          float giLamps = vGiGlow.a * clamp((0.035 - abs(vGi.y - 0.82)) / giW.y, 0.0, 1.0) * clamp((0.2 - giHump) / (3.5 * giW.x), 0.0, 1.0);`;
+  // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
+  // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
+  const PANE_MIRROR = (roof) => THREE.ShaderChunk.lights_fragment_maps.replace('radiance += getIBLRadiance( geometryViewDir, geometryNormal, material.roughness );', `
+          vec3 giR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
+          radiance += textureCubeUV(envMap, envMapRotation * giR, material.roughness).rgb * envMapIntensity;
+          if (!giIn) {
+            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = fract(giC * 0.618), giTop = ${roof} + 0.25 * giT - vGiTone.w;
+            radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(0.16, 0.3 + 0.3 * giT, smoothstep(-0.1, 0.02, giR.y)), radiance * MIRROR, smoothstep(-0.04, 0.04, giR.y - giTop));
+          }`);
   function glassInterior(m, vol = 0) {
     const town = m.name === 'window';
     m.userData.gi = true;
@@ -1556,19 +1584,21 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       if (vol) Object.assign(sh.uniforms, giUniforms);
       sh.uniforms.giCity = CITY; sh.uniforms.giLit = LIT;
       sh.vertexShader = sh.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vGiPos; varying vec3 vGiNrm; attribute vec4 room; varying vec3 vRoom;')
+        .replace('#include <common>', `#include <common>\n${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} attribute vec4 room; varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow; uniform float giCity; uniform float giLit;\nconst float PALE = 0.34; // the share of homes with something pale behind the glass by day`)
+        // no two panes hang quite alike, and old glass is not flat: each mirrors its own piece of the sky
+        .replace('#include <beginnormal_vertex>', `#include <beginnormal_vertex>
+          if (room.w < 0.999) objectNormal = normalize(objectNormal + 0.03 * (fract(room.y * vec3(91.7, 57.3, 33.1)) - 0.5) + vec3(-objectNormal.z * (room.w - 0.5), room.z - 0.5, objectNormal.x * (room.w - 0.5)) * 0.03);`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           #ifdef USE_INSTANCING
             mat4 giM = modelMatrix * instanceMatrix;
           #else
             mat4 giM = modelMatrix;
-          #endif
-          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);
-          vRoom = room.xyz; // window-math.js roomLights; an instanced pane has none: the dice of its place
-          if (room.w > 0.5) { vec3 at = floor(giM[3].xyz + 0.5); vRoom = vec3(fract(sin(dot(at, vec3(12.9898, 78.233, 37.719))) * 43758.5453), fract(sin(dot(at, vec3(39.346, 11.135, 83.155))) * 24634.6345), 0.7); }`);
+          #endif${vol ? `
+          vGiPos = (giM * vec4(transformed, 1.0)).xyz; vGiNrm = normalize(mat3(giM) * objectNormal);` : ''}${PANE_ROOM(town)}`);
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
-          varying vec3 vGiPos; varying vec3 vGiNrm; varying vec3 vRoom; uniform float giCity; uniform float giLit;
+          ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow;
+          const float MIRROR = 1.5, FACE = 0.12;
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
@@ -1597,25 +1627,16 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           }` : ''}`)
         .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
           {
-            vec3 Nw = normalize(vGiNrm);
-            if (!gl_FrontFacing) Nw = -Nw;
-            vec3 V = normalize(vGiPos - cameraPosition);
-            ${vol ? 'giIn = abs(Nw.y) < 0.5 && giInside(vGiPos);' : ''}
-            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(V, Nw)), 0.0, 1.0), 5.0);' : ''}
-            if (!giIn && abs(Nw.y) < 0.5 && dot(V, Nw) < 0.0) {
-              // everything here lies in the pane itself, so nothing shifts behind the glass as the camera moves. By day
-              // calm, dark glass; after dark (giCity) each room's light is on or off (giLit: the share that is on), from
-              // warm to white and weak to strong by the room, brighter toward the ceiling
-              vec3 lamp = mix(vec3(1.0, 0.7, 0.4), vec3(1.0, 0.92, 0.78), fract(vRoom.y * 5.0)) * (0.3 + 0.7 * vRoom.y) * (0.5 + 0.5 * vRoom.z);
-              vec3 col = mix(vec3(0.02), vRoom.x < giLit ? ${WINDOW_LIT.toFixed(2)} * lamp : vec3(0.012, 0.013, 0.016), giCity);
-              float fres = 0.04 + 0.96 * pow(1.0 - clamp(dot(-V, Nw), 0.0, 1.0), 5.0);
-              totalEmissiveRadiance += col * (1.0 - fres);
-              // By day a soft sky sheen. Looking up at a window its mirror image is the ground, so upper rows read as
-              // black holes: they get more of the sheen.
-              float sheen = 0.6 + 0.8 * clamp(V.y * 2.0, 0.0, 1.0);${town ? PANE_STREET : ''}
-              totalEmissiveRadiance += vec3(0.34, 0.39, 0.45) * 0.15 * sheen * (1.0 - giCity);
+            ${vol ? 'giIn = abs(normalize(vGiNrm).y) < 0.5 && giInside(vGiPos);' : ''}
+            ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
+            if (!giIn) {${PANE_LOOK}
+              diffuseColor.rgb = mix(vec3(0.014, 0.016, 0.019) + giGoods * mix(vec3(0.2, 0.06, 0.04), vec3(0.1, 0.13, 0.17), giKind), vGiTone.rgb, giCover);
+              totalEmissiveRadiance += vGiGlow.rgb * (mix((1.0 - giGoods) * (1.0 - giCase), 1.25, giCover) + 2.0 * giLamps);
+              metalnessFactor = 0.0;
             }
-          }`);
+          }`)
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n          if (!giIn) material.specularColor = vec3(FACE); // two sheets of glass, each with two faces')
+        .replace('#include <lights_fragment_maps>', PANE_MIRROR(town ? '0.35' : '0.1'));
       // real glass: mostly see-through face on, mostly reflection at grazing angles
       // vol 3: dark glazing, looked through but still dark
       if (vol >= 2) sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', `#include <opaque_fragment>
