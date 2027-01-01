@@ -625,6 +625,11 @@ try {
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls
       await comes(p, PHONE_S, inVain('the touch controls did not show after a touch on the view'), shows, '.touch-jump');
       assert.match(await p.evaluate(() => { const b = document.querySelector('.touch-jump').getBoundingClientRect(); return document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)?.className ?? 'nothing'; }), /touch-jump/, 'the jump button does not receive taps');
+      // the Map button and the map agree, on foot too
+      for (const on of [true, false]) {
+        await p.evaluate(() => document.getElementById('tool-map').click());
+        await comes(p, PHONE_S, inVain(`on foot the small map does not go ${on ? 'on' : 'off'} with its button`), x => document.getElementById('tool-map').getAttribute('aria-pressed') === String(x) && !!document.querySelector('.hud-map').clientWidth === x, on);
+      }
       // the position readout waits in the info panel behind the button at the bottom right
       assert.equal(await p.isVisible('.hud-readout'), false, 'the position readout is on the open screen');
       await p.tap('#info-toggle');
