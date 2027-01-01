@@ -99,7 +99,7 @@ export function room(taken = []) {
 
 const KINDS = [
   ['train', null, p => p.kind === 'station'], ['book', /library/i], ['stage', /theat|auditorium|arts center/i],
-  ['ball', /stadium|field\b|arena|recreation|panzer|gymnasium|courts/i, p => p.kind === 'sports'], ['food', /diner|kitchen|dante|student center$/i],
+  ['ball', /stadium|\bfield\b|arena|recreation|panzer|gymnasium|courts/i, p => p.kind === 'sports'], ['food', /diner|kitchen|dante|student center$/i],
 ];
 /** What picture stands for a place, or null: most halls have none. */
 export const iconOf = p => KINDS.find(([, words, own]) => own?.(p) || words?.test(p.name))?.[0] ?? null;
