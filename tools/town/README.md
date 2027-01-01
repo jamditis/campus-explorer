@@ -26,7 +26,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | File | What it does |
 |---|---|
 | `plan.py` | The survey and the map as one plan (needs the evidence folder) |
-| `far.py` | The country round it (needs the evidence folder) |
+| `far.py` | The country round it (needs the evidence folder). `far.py PLACE EVIDENCE lanes` writes only the streets beside the town new, from `far/m*.osm`: they go on for 400 m |
 | `build.py` | Entry point: the place's folder to raw models, one for each square |
 | `looks.py` | The usual looks of buildings that `looks.json` does not hold (UNVERIFIED) |
 | `roofs.py` | The planes of a sloping roof from the survey's heights: gables, hips, mansards, flat tops (pure) |
@@ -58,6 +58,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `loose.py` | Finds what hangs in the air: a part that touches nothing that stands on the ground is printed, and the build ends with an error |
 | `outward.py` | Finds closed bodies whose faces point into them, which look hollow; the build prints them and ends with an error |
 | `skyholes.py` | Finds places without a surface under the sky: ground cut for a building that does not cover it. The build prints them, with their size and middle |
+| `seam.py` | The heights of the town's own ground along its edge, which the land outside meets (`outskirts.py`), and the check of it: land that starts over the town's ground is a crack to the sky, and the build stops |
 | `fittings.py` | Fire escapes, quoins, boards on a bracket, long awnings, solar panels (pure) |
 | `roofparts.py` | Gutters and downspouts, the caps and pots of chimneys, brackets along a gable, lanterns, skylights, the roofs of pointed and round dormers (pure) |
 | `porches.py` | Porches (open, enclosed, of two storeys), stoops, bay windows, fences (pure) |

@@ -95,7 +95,8 @@ class Streets(unittest.TestCase):
     core = build.box(0, 0, 200, 200) if HAS_LIBS else None
 
     def test_a_street_goes_on_as_wide_as_the_town_ends_it_with_its_line_and_walks(self):
-        lanes = [["residential", row] for row in ([[100, 200], [100, 420]], [[100, 300], [200, 300]])]
+        rows = [[100, 200], [100, 420]], [[100, 300], [200, 300]]
+        lanes = [["residential", row] for row in rows]
         road, yellow = build.box(94, 0, 106, 200), build.box(99.9, 0, 100.1, 200)
         got = outskirts.streets(lanes, self.core, road, yellow)
         at = build.Point
