@@ -11,7 +11,7 @@
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
 # share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
-# interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
+# interior plans and the tiles' object names), and lighter triangle lists in the squares of Bloomfield (town_levels.mjs). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
 #   tools/web-export/site.sh [OUT]          (default OUT: _site in the checkout)
 # Needs `npm ci --prefix tools/web-export` (Node tools) and python3. LOD_CACHE (default .lodcache in the
@@ -50,6 +50,14 @@ print(f"site: doors.json {len(doors)} doors")
 PY
 # the walking graph inside each building, from the interior plans and the same door files
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
+# lighter triangle lists for the distance in Bloomfield's squares (town_levels.mjs), with their new sizes and hashes in
+# viewer/bloomfield.json: before the shell step, which takes the hash of that file; from the cache where nothing changed
+town=$CACHE/town-$( (cat "$OUT/viewer/bloomfield.json" "$W"/{town_levels,tridist,tex}.mjs "$W/package-lock.json"; cd "$OUT/models/bloomfield"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$town" ]; then tar -xf "$town" -C "$OUT"; say "town levels from the cache"
+else
+  node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
+  (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
+fi
 # every script of the start in the page's head, so that the browser asks for all of them at once
 node "$W/preload.mjs" "$OUT"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
