@@ -16,7 +16,7 @@ import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrub
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
-import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
+import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FAR_GLOW, STREET_GLOW, LAND_LIFT, WATER_LIFT, LAND_BASE, LAWN_TONE, STREET, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, leafUv, NOISE_Q } from './viewer/farview-math.js';
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
@@ -41,6 +41,7 @@ import { TILE, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { KEEP as WALK_KEEP, NAMED as WALK_NAMED, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
+import { LAWN_GLSL } from './viewer/wear-math.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
 import { createWater } from './viewer/water.js';
@@ -76,9 +77,9 @@ const SHADE_AT = { value: { x: 0.5, y: 0.5, z: 1 } };
 \t\treturn mix( 1.0, shadow, shadowIntensity * smoothstep(0.0, 0.05, min(sbE.x, sbE.y) + sbW - 0.012) );\n\t}\n\tvec2 cubeToUV`);
   for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.directionalLightShadows) lib.uniforms.shadowAt = SHADE_AT;
 }
-// The one lawn colour of the open ground, every untextured lawn and the skirt (a September lawn, UNVERIFIED, set
-// by eye); the land shader (canopy 'terrain') then gives each its tone by position
-const LAWN = new THREE.Color().setHSL(0.22, 0.4, 0.27);
+// The one lawn colour of the open ground, every untextured lawn and the skirt. Inside the land map the land shader (canopy 'terrain')
+// gives each its tone by position; Bloomfield lies outside it and keeps this one
+const LAWN = new THREE.Color(...LAWN_TONE);
 // Half of one of the screen's 256 steps at most, another at each pixel: without it the slow colours of fog and dusk stand in bands
 const GRAIN = '( fract( sin( dot( gl_FragCoord.xy, vec2( 12.9898, 78.233 ) ) ) * 43758.5453 ) - 0.5 ) / 255.0';
 THREE.ShaderChunk.fog_pars_vertex = '#ifdef USE_FOG\n\tvarying float vFogDepth;\n\tvarying vec3 vFogPos;\n#endif';
@@ -1038,7 +1039,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
-          }
+          }${land && !m.userData.shrub ? LAWN_GLSL : ''}
 `)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
@@ -1074,6 +1075,10 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
               diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
             }
+            ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
+              vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
+              diffuseColor.rgb *= mix(wrLawn(vCaPos.xz, sqrt(max(dot(lx, lx), dot(ly, ly))), tpMacro), vec3(1.0), smoothstep(150.0, 600.0, caDist));
+            }`}
           }` : ''}
           ${far ? `
           if (farOn > 0.0) {
@@ -1090,7 +1095,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;
-            float cover = caIn ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
+            // the map is read only where its crowns or its litter show
+            float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
             if (wxWoods[${2 * SORTS.length}].a > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {

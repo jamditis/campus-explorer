@@ -22,6 +22,7 @@ import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
 import { stillScene, stillGroup, freeze } from './still.js';
 import { clockPart } from './clocks-math.js';
+import { LAWN_TONE } from './farview-math.js';
 import { isWideAndLow } from './land-math.js';
 
 THREE.Mesh.prototype.raycast = acceleratedRaycast;
@@ -66,14 +67,14 @@ export function createWorld(app, prepare, release = () => {}) {
   // not in the campus group. The town lies lower than the floor, so once the town is in the floor is cut to the squares
   // still missing (trimFloor), and shows no more once something stands in all of them
   let floor = null, floorWanted = false; // wanted from the first batch on
-  // FLOOR_HSL: look.js LAWN; FLOOR_DROP: m under the lowest ground (that of the last level may lie up to 1 m low, tools/web-export/levels.mjs)
-  const FLOOR_HSL = [0.22, 0.4, 0.27], FLOOR_DROP = 2;
+  // FLOOR_DROP: m under the lowest ground (that of the last level may lie up to 1 m low, tools/web-export/levels.mjs)
+  const FLOOR_DROP = 2;
   function addFloor() {
     const b = app.bounds; if (b.isEmpty() || !isFinite(b.min.y)) return;
     // the skirt's own material (look.lawnGround: the lawn, the land map by position, the haze), so the floor reads as
     // the land round the campus, never as a flat colour
     const mat = app.look?.lawnGround ? app.look.lawnGround(new THREE.MeshStandardMaterial({ roughness: 0.95, envMapIntensity: 0.3 }))
-      : new THREE.MeshLambertMaterial({ color: new THREE.Color().setHSL(...FLOOR_HSL) });
+      : new THREE.MeshLambertMaterial({ color: new THREE.Color(...LAWN_TONE) });
     floor = new THREE.Mesh(floorGeometry([[b.min.x, b.min.z, b.max.x, b.max.z]]), mat);
     floor.position.y = b.min.y - FLOOR_DROP;
     floor.name = 'floor'; floor.matrixAutoUpdate = false; floor.updateMatrix();
