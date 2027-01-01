@@ -60,6 +60,8 @@ STEP_M = 4.0  # sampling along a route
 EASE_M = 6.0  # a mapped corner becomes a bend over about twice this length
 STIFF = 1e4  # how much an even bend counts against the map beyond the modelled rails
 HOLD = 1e6  # how much a modelled rail counts there: the line stays on it
+TIES = 60.0  # and the modelled ties and ballast past the rails' north end, up to this northing:
+TIES_Y = 1425.0  # the line stays within 0.3 m of them
 THIN_M = 0.03  # how far a dropped point may be off
 RAIL_REACH_M = 1.0  # a modelled rail this near the centreline belongs to it (rails are 0.75 m off)
 BLEND_M = 150.0  # DEM heights ease onto the modelled rails' over this length
@@ -115,12 +117,22 @@ def ease(pts: list, step: float, reach: float) -> list:
     return out
 
 
-def curve(pts: list, held: list[bool]) -> list:
-    """A line at even steps with its corners out: where it is not `held`, as near to the map as the
-    least change of its curvature lets it be. The map draws a curve as straight pieces of 40 m with
-    a corner of 3 to 7 degrees between them, and a train would turn at each.
+def weights(line: list, s: list[float], rails: list[float]) -> list[float]:
+    """How much the map counts at each point of a line for `curve`, by what the model has there."""
+    first, last = rails
+    return [
+        HOLD if first - 8 <= m <= last + 8 else TIES if 1200 < p[1] < TIES_Y and p[0] > -60 else 1.0
+        for p, m in zip(line, s, strict=True)
+    ]
+
+
+def curve(pts: list, weight: list[float]) -> list:
+    """A line at even steps with its corners out: as near to the map, each point with its `weight`,
+    as the least change of its curvature lets it be; its ends stay. The map draws a curve as
+    straight pieces of 40 m with a corner of 3 to 7 degrees between them, and a train would turn
+    at each.
     """
-    w = np.where(held, HOLD, 1.0)
+    w = np.array(weight, dtype=float)
     w[[0, -1]] = HOLD
     d = np.diff(np.eye(len(pts)), 3, axis=0)
     out = np.linalg.solve(np.diag(w) + STIFF * d.T @ d, w[:, None] * np.array(pts))
@@ -291,8 +303,7 @@ def main(argv: list[str] | None = None) -> int:
         s = lengths(line)
         ground = [v[0] for v in ease([(g,) for g in fill(ground)], STEP_M, SMOOTH_M)]
         found = rail_heights(line, rails)
-        first, last = rail_span(found, s, False)
-        line = curve(line, [first - 8 <= m <= last + 8 for m in s])
+        line = curve(line, weights(line, s, rail_span(found, s, False)))
         top = rail_top(found, ground, s, BLEND_M)
         top = [v[0] for v in ease([(t,) for t in top], STEP_M, 8)]
         pts = [(x, y, h) for (x, y), h in zip(line, top, strict=True)]

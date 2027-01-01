@@ -51,7 +51,7 @@ class Shape(unittest.TestCase):
         ring = [(500 * math.sin(a), 500 * math.cos(a)) for a in (i * 40 / 500 for i in range(12))]
         p = bt.steps(ring, 4)
         held = [i > len(p) * 0.7 for i in range(len(p))]
-        r = bt.curve(p, held)
+        r = bt.curve(p, [bt.HOLD if h else 1 for h in held])
         self.assertLess(max(math.dist(a, b) for a, b in zip(p, r, strict=True)), 1)
         self.assertLess(max(math.dist(a, b) for a, b, h in zip(p, r, held, strict=True) if h), 0.02)
         free = r[2 : int(len(p) * 0.6)]
@@ -135,9 +135,10 @@ class Committed(unittest.TestCase):
         for name, r in self.data["routes"].items():
             line = bt.steps([(p[0], p[2]) for p in self.points(name)], 12)
             at = bt.lengths(line)
-            for d, turn in zip(at[1:], bends(line), strict=False):
+            for p, d, turn in zip(line[1:], at[1:], bends(line), strict=False):
                 if not r["rails"][0] - 12 < d < r["rails"][1] + 12:
-                    self.assertLess(turn, math.degrees(12 / 190), f"{name} at {d:.0f} m")
+                    tied = 1200 < -p[1] < bt.TIES_Y + 12 and p[0] > -60
+                    self.assertLess(turn, 5.5 if tied else 3.6, f"{name} at {d:.0f} m")
 
     def test_trains_pass_under_the_road_bridge(self):
         for name in self.data["routes"]:
