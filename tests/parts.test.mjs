@@ -5,7 +5,7 @@ const { canBePart, evenScale, createParts } = await import('../viewer/parts.js')
 
 // ---- a chip that only remembers: the buffers' bytes, and what each draw takes from them ----
 function chip({ many = true } = {}) {
-  const T = ['ARRAY_BUFFER', 'ELEMENT_ARRAY_BUFFER', 'COPY_WRITE_BUFFER', 'STATIC_DRAW', 'FLOAT', 'BYTE', 'UNSIGNED_BYTE', 'UNSIGNED_SHORT', 'TRIANGLES', 'VERTEX_ARRAY_BINDING'], gl = Object.fromEntries(T.map((k, i) => [k, i + 1])), bound = {}, draws = [];
+  const T = ['ARRAY_BUFFER', 'ELEMENT_ARRAY_BUFFER', 'COPY_WRITE_BUFFER', 'STATIC_DRAW', 'FLOAT', 'BYTE', 'UNSIGNED_BYTE', 'UNSIGNED_SHORT', 'TRIANGLES', 'VERTEX_ARRAY_BINDING', 'SHORT'], gl = Object.fromEntries(T.map((k, i) => [k, i + 1])), bound = {}, draws = [];
   const bytes = a => (ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : new Uint8Array(a));
   const all = new Set();
   Object.assign(gl, {
@@ -222,4 +222,17 @@ test('the lists of a part go with it, and come back to an empty chip', () => {
   const s = setup(), o = mesh(0, 0, 0), far = camera(); o.geometry.userData.lists = [null, null, new THREE.BufferAttribute(new Uint16Array([2, 1, 0]), 1)]; const root = tile(s.scene, s.parts, o, mesh(3, 0, 0));
   far.position.z = 900; far.updateMatrixWorld(); const before = draw(s, far); assert.equal(before.length, 6); s.gl.all.clear(); s.parts.restore(); assert.deepEqual(draw(s, far), before);
   s.parts.release(root); assert.deepEqual([s.parts.stats.pages, s.parts.stats.used, s.gl.all.size], [0, 0, 0]);
+});
+
+test("Bloomfield's squares keep the numbers of their files: each has pages of its own with its matrix, no byte more than in the meshes and no room left over; the table and the material are common", () => {
+  const s = setup(), square = (x, ...looks) => {
+    const root = new THREE.Group(), all = looks.map((look, i) => { const o = mesh(0, 0, 0, look); o.geometry.setAttribute('position', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(Int16Array.from([i, 0, -32768, 9, 32767, 5, 7, 9, -400, 77, 8, 9]), 4), 3, 0, true)); o.position.set(x, 40, 7000); o.scale.setScalar(99.5); o.updateMatrixWorld(); return o; });
+    root.add(...all); s.parts.plan(root, { apart: true }); for (const o of all) s.parts.put(o); s.scene.add(root); return root;
+  };
+  const a = square(0, { color: '#ff0000' }, { color: '#00ff00' }), b = square(150, { color: '#0000ff' }), [one, two] = s.parts.home.children;
+  assert.deepEqual([s.parts.stats.kinds, s.parts.stats.pages, s.parts.stats.parts], [1, 2, 3]); assert.equal(one.material, two.material); assert.equal(s.parts.stats.bytes, 9 * (8 + 4) + 9 * 2); assert.equal(s.parts.stats.used, s.parts.stats.bytes);
+  s.scene.updateMatrixWorld(true); assert.deepEqual(one.matrixWorld.elements, a.children[0].matrixWorld.elements); assert.deepEqual(two.matrixWorld.elements, b.children[0].matrixWorld.elements);
+  const { position, part, normal } = one.geometry.attributes, f = new DataView(position.data.buffer.data.buffer); assert.ok(position.normalized && position.data.type === s.gl.SHORT);
+  assert.deepEqual([0, 3, 4].map(i => [0, 1, 2].map(k => f.getInt16(i * 12 + k * 2, true))), [[0, 0, -32768], [1, 0, -32768], [32767, 5, 7]]); assert.deepEqual([0, 3].map(i => f.getUint8(i * 12 + part.offset)), [0, 1]); assert.equal(f.getInt8(normal.offset + 2), 127);
+  s.parts.release(a); assert.equal(s.parts.stats.pages, 1); s.parts.again(b); assert.equal(s.parts.stats.parts, 1); s.parts.release(b); assert.deepEqual([s.parts.stats.kinds, s.gl.all.size], [0, 0]);
 });

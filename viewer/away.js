@@ -27,7 +27,7 @@ export function createAway(app, { trees, props }) {
   /** The plain solid meshes of `root` share their draws with others of their kind (parts.js), which needs them on the chip first. What cannot be joined, or a root where that fails, is drawn mesh by mesh. */
   async function join(root, turn) {
     try {
-      const mine = []; await turn(() => { app.parts.plan(root); root.traverse(o => { if (o.userData.part) mine.push(o); }); });
+      const mine = []; await turn(() => { app.parts.plan(root, { apart: true }); root.traverse(o => { if (o.userData.part) mine.push(o); }); });
       while (mine.length) await turn(() => { const end = performance.now() + JOIN_MS; do app.parts.put(mine.pop()); while (mine.length && performance.now() < end); });
     } catch (e) { app.parts.release(root); if (e?.name === 'AbortError') throw e; console.warn('a square is drawn mesh by mesh:', e); }
   }

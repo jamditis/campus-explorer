@@ -47,11 +47,11 @@ function lookOf(m, renderer, shared) {
   return out;
 }
 
-const TYPES = new Map([[Float32Array, THREE.FloatType], [Uint8Array, THREE.UnsignedByteType], [Uint16Array, THREE.UnsignedShortType], [Int8Array, THREE.ByteType]]), WHOLE = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]), listOf = a => a.array ?? a.data.array;
-/** The attributes of a page: [name, numbers, their kind of array, stand for 0 to 1 or -1 to 1, place in the point (bytes)], and the bytes of a point. Colours stay as the tile has them. */
-function layoutOf(o) {
-  const { attributes: a } = o.geometry, m = o.material, rows = [['position', 3, Float32Array, false, 0], ['normal', 3, Int8Array, true, 12], ['part', 1, Uint8Array, false, 15]];
-  let at = 16; const add = name => { const { itemSize: n, normalized } = a[name], T = TYPES.has(listOf(a[name]).constructor) ? listOf(a[name]).constructor : Float32Array; rows.push([name, n, T, normalized, at]); at += Math.ceil(n * T.BYTES_PER_ELEMENT / 4) * 4; };
+const TYPES = new Map([[Float32Array, THREE.FloatType], [Uint8Array, THREE.UnsignedByteType], [Uint16Array, THREE.UnsignedShortType], [Int8Array, THREE.ByteType], [Int16Array, THREE.ShortType]]), WHOLE = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]), listOf = a => a.array ?? a.data.array;
+/** The attributes of a page: [name, numbers, their kind of array, stand for 0 to 1 or -1 to 1, place in the point (bytes)], and the bytes of a point. Colours stay as the tile has them. `own`: the place too, in the whole numbers of its file, and the page has the matrix (plan). */
+function layoutOf(o, own) {
+  const { attributes: a } = o.geometry, m = o.material, rows = own ? [['position', 3, Int16Array, true, 0], ['part', 1, Uint8Array, false, 6], ['normal', 3, Int8Array, true, 8]] : [['position', 3, Float32Array, false, 0], ['normal', 3, Int8Array, true, 12], ['part', 1, Uint8Array, false, 15]];
+  let at = own ? 12 : 16; const add = name => { const { itemSize: n, normalized } = a[name], T = TYPES.has(listOf(a[name]).constructor) ? listOf(a[name]).constructor : Float32Array; rows.push([name, n, T, normalized, at]); at += Math.ceil(n * T.BYTES_PER_ELEMENT / 4) * 4; };
   if (m.vertexColors) add('color');
   if (a.roof && m.userData.tp === 'rooftile') add('roof');
   if (a.room && m.userData.gi) add('room');
@@ -64,7 +64,7 @@ function layoutOf(o) {
  * @param scene the pages stand in it
  */
 export function createParts(renderer, scene) {
-  const gl = renderer.getContext(), GL_TYPE = new Map([[Float32Array, gl.FLOAT], [Int8Array, gl.BYTE], [Uint8Array, gl.UNSIGNED_BYTE], [Uint16Array, gl.UNSIGNED_SHORT]]);
+  const gl = renderer.getContext(), GL_TYPE = new Map([[Float32Array, gl.FLOAT], [Int8Array, gl.BYTE], [Uint8Array, gl.UNSIGNED_BYTE], [Uint16Array, gl.UNSIGNED_SHORT], [Int16Array, gl.SHORT]]);
   let many = gl.getExtension('WEBGL_multi_draw'); // null: a draw for each run, still with nothing set anew between them
   const home = new THREE.Group(); home.name = 'pages'; home.matrixAutoUpdate = false; scene.add(home);
   const looks = new WeakMap(), shared = new Map(), kinds = new Map(), byRoot = new Map(); // material -> its look; uniform -> its number; key -> { pages, material }; root -> its parts
@@ -81,8 +81,8 @@ export function createParts(renderer, scene) {
     const tones = new THREE.DataTexture(new Float32Array(TONES * 8), TONES, 2, THREE.RGBAFormat, THREE.FloatType); tones.needsUpdate = true;
     const table = { tones, tone: new Map(), material: dress(kind.of, tones), pages: 0, near: Infinity }; kind.tables.push(table); return table; // near: how far the nearest of its pages in the view is of those that are not CLOSE, squared
   }
-  function newPage(kind, table, points, corners) {
-    const { layout } = kind, stride = layout.size, vb = buffer(points * stride), ib = buffer(corners * 2, gl.ELEMENT_ARRAY_BUFFER), g = new THREE.BufferGeometry();
+  function newPage(lot, table, points, corners) {
+    const { kind } = lot, { layout } = kind, stride = layout.size, vb = buffer(points * stride), ib = buffer(corners * 2, gl.ELEMENT_ARRAY_BUFFER), g = new THREE.BufferGeometry();
     const views = new Map(), view = T => { // three.js reads one type from one buffer: a view of the same buffer for each
       if (!views.has(T)) { const size = T.BYTES_PER_ELEMENT; views.set(T, { isGLBufferAttribute: true, buffer: vb, type: GL_TYPE.get(T), elementSize: size, stride: stride / size, count: points, version: 0, size }); }
       return views.get(T);
@@ -90,11 +90,11 @@ export function createParts(renderer, scene) {
     for (const [name, n, T, norm, at] of layout.rows) { const v = view(T); g.setAttribute(name, new THREE.InterleavedBufferAttribute(v, n, at / v.size, norm)); }
     g.setIndex(new THREE.GLBufferAttribute(ib, gl.UNSIGNED_SHORT, 1, 2, corners));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
-    const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true;
+    const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true; if (lot.frame) { mesh.matrix.copy(lot.frame); mesh.matrixWorld.copy(lot.frame); }
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
-    const page = { kind, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
+    const page = { kind, lot, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
     mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
-    home.add(mesh); kind.pages.push(page); return page;
+    home.add(mesh); kind.pages.push(page); lot.pages.push(page); return page;
   }
   /** The material of a kind's pages: that of its first part, but the colour, the roughness and the share of metal come from the table. */
   function dress(m, tones) {
@@ -110,9 +110,9 @@ export function createParts(renderer, scene) {
   function closePage(page) {
     const { kind, table, mesh } = page; home.remove(mesh); mesh.geometry.dispose(); gl.deleteBuffer(page.vb); gl.deleteBuffer(page.ib);
     if (!--table.pages) { kind.tables.splice(kind.tables.indexOf(table), 1); table.material.dispose(); table.tones.dispose(); }
-    kind.pages.splice(kind.pages.indexOf(page), 1); closeKind(kind);
+    kind.pages.splice(kind.pages.indexOf(page), 1); page.lot.pages.splice(page.lot.pages.indexOf(page), 1); closeLot(page.lot);
   }
-  function closeKind(kind) { if (!kind.pages.length && !kind.wait) { kinds.delete(kind.key); kind.stand.material.dispose(); kind.stand.geometry.dispose(); } }
+  function closeLot({ kind, key, pages, wait }) { if (!pages.length && !wait) kind.lots.delete(key); if (!kind.lots.size) { kinds.delete(kind.key); kind.stand.material.dispose(); kind.stand.geometry.dispose(); } }
 
   /** A mesh of nothing that asks for the program of the pages of a kind: for the compile ahead (toCompile). */
   function standIn(m, o) {
@@ -121,11 +121,13 @@ export function createParts(renderer, scene) {
   }
 
   // ---- parts come and go ----
-  function kindOf(o) {
+  /** Where `o` finds its pages: the lot of its kind. The campus's tiles share one; with `own` the meshes of one matrix have one of their own. null: it is no part. */
+  function lotOf(o, own) {
     const m = o.material; if (!looks.has(m)) looks.set(m, lookOf(m, renderer, shared)); const look = looks.get(m); if (look === null) return null;
-    const layout = layoutOf(o), key = `${layout.key}|${look}`;
-    if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], tables: [], points: 0, corners: 0, wait: 0, waitCorners: 0, stand: standIn(m, o) }); // points, corners: those it has; wait: those still to come
-    return kinds.get(key);
+    const a = o.geometry.attributes.position, mine = own && a.normalized && listOf(a) instanceof Int16Array, layout = layoutOf(o, mine), key = `${layout.key}|${look}`, place = mine ? o.matrixWorld.elements.join() : '';
+    if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], tables: [], lots: new Map(), stand: standIn(m, o) });
+    const kind = kinds.get(key); if (!kind.lots.has(place)) kind.lots.set(place, { key: place, kind, frame: mine ? o.matrixWorld.clone() : null, pages: [], points: 0, corners: 0, wait: 0, waitCorners: 0 }); // points, corners: those it has; wait: those still to come
+    return kind.lots.get(place);
   }
   /** The number of the part's colour, roughness and share of metal in `table`, or -1 when that is full. */
   function toneIn(table, m) {
@@ -133,15 +135,15 @@ export function createParts(renderer, scene) {
     if (i === undefined) { if (table.tone.size === TONES) return -1; i = table.tone.size; table.tone.set(key, i); table.tones.image.data.set([m.color.r, m.color.g, m.color.b, m.roughness], i * 4); table.tones.image.data[(TONES + i) * 4] = m.metalness; table.tones.needsUpdate = true; }
     return i;
   }
-  /** Room for `n` points and `c` corners of kind `k`: { page, at, cat, tone }. */
+  /** Room for `n` points and `c` corners in lot `k`: { page, at, cat, tone }. */
   function roomIn(k, m, n, c) {
     for (const page of k.pages) {
       if (page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
       const at = page.points.take(n); if (at < 0) continue; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
       return { page, at, cat, tone };
     }
-    const points = Math.min(MOST, Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil(1.05 * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the kind has on the whole
-    const table = k.tables.find(t => toneIn(t, m) >= 0) ?? newTable(k), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
+    const points = Math.min(MOST, k.frame ? Math.max(n, k.wait) : Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil((k.frame ? 1 : 1.05) * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the lot has on the whole; what has a matrix of its own comes whole, in one go, and needs no room to grow
+    const { kind } = k, table = kind.tables.find(t => toneIn(t, m) >= 0) ?? newTable(kind), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
   }
   /** The lists of corners of a shape: the full one, then its lighter ones for the distance (far-lists.js), each once. */
   function cornersOf(g) {
@@ -153,13 +155,13 @@ export function createParts(renderer, scene) {
     return lists.map(l => { if (!l) return { from: 0, count: full }; if (!l.count) return { from: 0, count: 0 }; if (!at.has(l)) { at.set(l, end); end += l.count; } return { from: at.get(l), count: l.count }; });
   }
   const sizeOf = g => { const full = g.index?.count ?? g.attributes.position.count, far = farOf(g, full); return { n: g.attributes.position.count, c: far ? Math.max(full, ...far.map(l => l.from + l.count)) : full, full, far }; }, ball = new THREE.Sphere(), v = new THREE.Vector3();
-  /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), so the numbers are taken as they lie, without three.js's getters: a third less time. */
+  /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), or the page has it, so the numbers are taken as they lie, without three.js's getters: a third less time. */
   function write({ o, page, at, cat, n, c, tone }) {
     const g = o.geometry, { rows, size } = page.kind.layout, block = new ArrayBuffer(n * size), e = o.matrixWorld.elements;
     for (const [name, k, T, , from] of rows) {
       const to = new T(block), step = size / T.BYTES_PER_ELEMENT, j0 = from / T.BYTES_PER_ELEMENT;
       if (name === 'part') { for (let i = 0, j = j0; i < n; i++, j += step) to[j] = tone; continue; }
-      const a = g.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, place = name === 'position', one = place && a.normalized ? 1 / WHOLE.get(list.constructor) : 1;
+      const a = g.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, place = name === 'position' && !page.lot.frame, one = place && a.normalized ? 1 / WHOLE.get(list.constructor) : 1;
       for (let q = 0; q < k; q++) {
         if (place) { const s = e[5 * q] * one, t = e[12 + q], low = one === 1 ? -Infinity : -1 / one; for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = Math.max(list[l], low) * s + t; }
         else for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = list[l];
@@ -180,14 +182,17 @@ export function createParts(renderer, scene) {
   }
   function take(o) {
     const part = o.userData.part; if (!part) return; delete o.userData.part; if (o.layers instanceof Named) { const { mask } = o.layers; o.layers = new THREE.Layers(); o.layers.mask = mask; }
-    const { page, k } = part; if (!page) { k.wait -= part.n; k.waitCorners -= part.c; closeKind(k); return; }
+    const { page, k } = part; if (!page) { k.wait -= part.n; k.waitCorners -= part.c; closeLot(k); return; }
     page.points.give(part.at, part.n); page.corners.give(part.cat, part.c); k.points -= part.n; k.corners -= part.c; page.parts.splice(page.parts.indexOf(part), 1); page.balls = null; if (!page.parts.length) closePage(page);
   }
-  /** Say which meshes under `root` are to be parts. They are drawn as such once they are `put`. */
-  function plan(root) {
-    const own = byRoot.get(root) ?? byRoot.set(root, new Set()).get(root);
+  /**
+   * Say which meshes under `root` are to be parts. They are drawn as such once they are `put`. `apart` (Bloomfield's squares): those of one matrix have
+   * pages of their own, which keep the whole numbers of the file. A point then takes the bytes that it takes in the mesh, and the chip does the same sums.
+   */
+  function plan(root, { apart = byRoot.get(root)?.apart ?? false } = {}) {
+    const own = byRoot.get(root) ?? byRoot.set(root, Object.assign(new Set(), { apart })).get(root);
     root.traverse(o => {
-      if (o.userData.part || !canBePart(o)) return; const k = kindOf(o); if (!k) return;
+      if (o.userData.part || !canBePart(o)) return; const k = lotOf(o, apart); if (!k) return;
       const { n, c, full, far } = sizeOf(o.geometry); o.userData.part = { o, k, n, c, full, far, page: null }; k.wait += n; k.waitCorners += c; own.add(o); // c: the corners of all its lists; full: those of the full one
     });
   }
@@ -247,13 +252,13 @@ export function createParts(renderer, scene) {
     forShadow(f) { each(f, 'shade', true); },
     /** What to compile for `root`, a tile or the scene (compile.js): its meshes that are no parts, and for a tile the pages of the kinds of those that are. */
     toCompile(root) {
-      const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.stand));
+      const stand = new Set([...byRoot.get(root) ?? []].map(o => o.userData.part.k.kind.stand));
       return { traverse(f) { root.traverse(o => { if (!o.userData.part) f(o); }); for (const o of stand) f(o); }, traverseVisible() {} };
     },
     /** Other materials for some meshes under `root` (look.js claim): each goes to the pages of its new kind, or stands for itself again. */
     again(root) {
       const own = byRoot.get(root); if (!own) return; const back = [];
-      for (const o of [...own]) { const { part } = o.userData; if (canBePart(o) && kindOf(o) === part.k) continue; if (part.page) back.push(o); take(o); own.delete(o); }
+      for (const o of [...own]) { const { part } = o.userData; if (canBePart(o) && lotOf(o, own.apart) === part.k) continue; if (part.page) back.push(o); take(o); own.delete(o); }
       plan(root); for (const o of back) put(o);
     },
     release(root) { for (const o of byRoot.get(root) ?? []) take(o); byRoot.delete(root); },
@@ -266,7 +271,7 @@ export function createParts(renderer, scene) {
       }
     },
     /** Bytes that the chip takes for the planned mesh `o`; 0 when it has it. */
-    costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.layout.size + o.userData.part.c * 2),
+    costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.kind.layout.size + o.userData.part.c * 2),
     kinds, get stats() { let pages = 0, parts = 0, points = 0, room = 0, bytes = 0, used = 0; for (const k of kinds.values()) for (const p of k.pages) { pages++; parts += p.parts.length; points += p.points.size - p.points.free; room += p.points.size; used += (p.points.size - p.points.free) * k.layout.size + (p.corners.size - p.corners.free) * 2; bytes += p.points.size * k.layout.size + p.corners.size * 2; } return { kinds: kinds.size, pages, parts, points, room, bytes, used }; },
   };
 }
