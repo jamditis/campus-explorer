@@ -16,7 +16,6 @@ import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
-const BACK_MS = 4; // of work between two pictures of the film home, for the campus on its way to the chip: it has the whole film for it, so no picture waits longer where pictures are slow
 const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
 
 /** `away`: another place in the campus's scene (away.js). */
@@ -31,8 +30,8 @@ export function createBloomfield(app, { away }) {
     let left = HOLD_MS;
     return async () => { for (let first = true; ; first = false) { const from = performance.now(); await pause(); const took = performance.now() - from; if (!first) left -= took; if (app.away || left <= 0 || !unpacking(app.world.tiles)) return took; } };
   };
-  /** Jobs behind a film, one by one, with their share of the time: `slice` as `sharing` takes it. */
-  const behind = (slice = sliceFor) => inOrder(sharing(clearing(), slice));
+  /** Jobs behind a film, one by one, with their share of the time. */
+  const behind = () => inOrder(sharing(clearing(), sliceFor));
   async function unpack(data, { file }) { const { scene, parser } = await loader.parseAsync(data, BASE); await readLists(scene, parser); scene.name = file.replace('.glb', ''); return scene; }
 
   const plain = new Map(); // square's file: the plain ground in its place, in the lawn of the far country
@@ -143,7 +142,7 @@ export function createBloomfield(app, { away }) {
     halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
-      const ready = Promise.all([app.world.unstow(behind(() => BACK_MS)), spot && app.world.early(spot.x, spot.z)]), day = () => line.plan(line.service.timetables[0], {});
+      const ready = Promise.all([app.world.unstow(behind()), spot && app.world.early(spot.x, spot.z)]), day = () => line.plan(line.service.timetables[0], {});
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
       film.hold(); if (!went) { app.world.stow(); await restore(from); return; }
       try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); app.world.stow(); await restore(from); return; }
