@@ -41,3 +41,12 @@ test('squares wear one material where their own are equal; it goes with the last
   gone.length = 0; await away.enter({ ...place, id: 'bloomfield', places: [] }, [b.r, c.r]); away.leave(stop); assert.deepEqual(gone.sort(), ['brick a', 'picture b', 'picture c', 'sign b', 'sign c']);
   gone.length = 0; const d = await square('d'); assert.equal(d.wall.material.userData.common, true); assert.notEqual(d.wall.material, a.wall.material, 'the next trip has a new one'); away.drop(d.r); assert.ok(gone.includes('brick d') && !gone.includes('the brick of the campus'));
 });
+
+test('the sky, the lights and the clouds of the weather stay there, the campus does not', async () => {
+  const { Sky } = await import('three/addons/objects/Sky.js'), { app, away } = page();
+  const named = name => Object.assign(new THREE.Group(), { name }), sky = new Sky(), sun = new THREE.DirectionalLight(), rain = named('wx_rain'), campus = named('t_0_0');
+  app.scene.children.push(sky, sun, rain, campus);
+  await away.enter({ ...place, id: 'bloomfield', places: [] }, [root()]);
+  assert.deepEqual([sky, sun, rain, campus].map(o => o.visible), [true, true, true, false]);
+  away.leave(stop); assert.ok(campus.visible && sky.visible);
+});
