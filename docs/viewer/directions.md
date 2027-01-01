@@ -19,6 +19,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - The model draws a strip of lawn between the curb and the walk, and the sidewalks of the map lie up to a few metres beside the drawn ones. A point of a walk that lies on lawn in `plan.json` goes to the drawn walk, up to 4 m away.
 - A street that has a drawn walk in `plan.json` and none on the map gets its walk from the plan, in the middle of the paving. Paving narrower than 0.8 m is a curb.
 - The ends of these walks join the next walk round the corner, cross the street at a corner, and part where they cross a drive, so that a route can turn in.
+- Only the largest connected piece stays, because no route leads to the others.
 
 `node tools/viewer-test/routecheck.mjs --place bloomfield` walks it on the town's squares and writes `viewer/paths-blocked-bloomfield.json`.
 

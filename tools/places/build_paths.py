@@ -270,8 +270,8 @@ def simplify(points: list[tuple[float, float]], tol: float) -> list[int]:
     return sorted(keep)
 
 
-def drop_small_pieces(edges: dict, local: dict) -> dict:
-    """Keep connected pieces whose total length is at least MIN_PIECE_M."""
+def drop_small_pieces(edges: dict, local: dict, largest: bool = False) -> dict:
+    """Keep connected pieces whose total length is at least MIN_PIECE_M, or the largest alone."""
     adj: dict[int, list] = {}
     for a, b, _ in edges:
         adj.setdefault(a, []).append(b)
@@ -293,7 +293,8 @@ def drop_small_pieces(edges: dict, local: dict) -> dict:
         length[piece[a]] = length.get(piece[a], 0) + sum(
             math.dist(p, q) for p, q in zip(pts, pts[1:], strict=False)
         )
-    return {k: v for k, v in edges.items() if length[piece[k[0]]] >= MIN_PIECE_M}
+    least = max(length.values()) if largest else MIN_PIECE_M
+    return {k: v for k, v in edges.items() if length[piece[k[0]]] >= least}
 
 
 class Heights:
@@ -575,7 +576,8 @@ def main(argv: list[str] | None = None) -> int:
             f"{metres['added']:.0f} m of drawn walks added beside streets",
             file=sys.stderr,
         )
-    edges = drop_small_pieces(edges, local)
+    # (a town is cut at its limit: no way leads to the other pieces)
+    edges = drop_small_pieces(edges, local, largest=town is not None)
 
     # simplify each edge's shape; the kept shape points become graph nodes of their own
     index: dict[int, int] = {}

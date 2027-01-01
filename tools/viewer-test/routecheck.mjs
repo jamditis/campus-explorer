@@ -6,7 +6,7 @@
 // routes round those edges (down the same edge is fine), so a route does not send a walker up a bank it cannot climb
 // (the amphitheater's seating on the way to Dickson Hall).
 //   node tools/viewer-test/routecheck.mjs [--place bloomfield] [--url <site>] [--out viewer/paths-blocked.json]
-// --place: the graph of a town (viewer/paths-<place>.json) on the town's squares; writes viewer/paths-blocked-<place>.json.
+// The graph is the one of this checkout, so a new one can be walked on a published model. --place: the graph of a town (viewer/paths-<place>.json) on the town's squares; writes viewer/paths-blocked-<place>.json.
 // It needs the whole model (`?all`): the built site (tools/web-export/site.sh) or --url, the published site. Run it in a
 // browser slot (slot.mjs), on a GPU if there is one; on halo it takes about 4 minutes. Runs that write to one folder go one after the other.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,6 +30,7 @@ try {
     const { squares, spawn: { x, y, z } } = JSON.parse(readFileSync(join(ROOT, `viewer/${place}.json`), 'utf8'));
     await page.goto(`${still(`${at}lite=0&tiles=2&quality=low&sw=0`)}#v=1&p=${place}&m=orbit&c=${x},${y + 60},${z + 60}&t=${x},${y},${z}`);
     await page.waitForFunction(([place, n]) => { const a = window.__campus?.app; return a?.away === place && !a.travelling && a.scene.getObjectByName('away').children.filter(o => new RegExp(`^${place}_-?\\d`).test(o.name)).length >= n; }, [place, squares.length], { polling: 1000 });
+    if (!await page.evaluate(() => !!window.__campus.app.scene.getObjectByName('away').getObjectByName('prop_solids'))) throw new Error('the street props of the town did not load');
   } else {
     await page.goto(still(`${at}lite=0&all&quality=low&sw=0`));
     await waitFor(page, 'loaded');

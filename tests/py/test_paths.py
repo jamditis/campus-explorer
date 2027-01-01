@@ -131,6 +131,12 @@ class Shapes(unittest.TestCase):
         yard = [(4, 4), (6, 4), (6, 6), (4, 6)]
         self.assertFalse(bpaths.enters((4.5, 5), (5.5, 5), ((0, 10, 0, 10), [square], [yard])))
 
+    def test_a_town_keeps_its_largest_piece_alone(self):
+        local = {1: (0, 0), 2: (90, 0), 3: (0, 50), 4: (70, 50), 5: (0, 90), 6: (20, 90)}
+        edges = {(a, a + 1, a): (0, [a, a + 1]) for a in (1, 3, 5)}
+        self.assertEqual(list(bpaths.drop_small_pieces(edges, local)), [(1, 2, 1), (3, 4, 3)])
+        self.assertEqual(list(bpaths.drop_small_pieces(edges, local, largest=True)), [(1, 2, 1)])
+
     def test_inside(self):
         square = [(0, 0), (10, 0), (10, 10), (0, 10)]
         self.assertTrue(bpaths.inside((5, 5), square))
