@@ -38,6 +38,13 @@ class Names(unittest.TestCase):
         self.assertEqual(
             (got["name"], got["kind"], got["z"]), ("Six Points", "intersection", 7395.0)
         )
+        rows = [{"id": "1238417689", "use": "church", "low": 41.0, "body": [ring]}]
+        green = ("Bloomfield Town Green", 49.0, 30.0, 42.0)
+        got = kit.places(rows, [], (0.0, -7040.0), parks=[green])
+        self.assertEqual(
+            [(p["name"], p["kind"]) for p in got],
+            [("Bloomfield Town Green", "landmark"), ("Sacred Heart Church", "building")],
+        )
 
 
 if __name__ == "__main__":
