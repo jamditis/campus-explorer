@@ -65,8 +65,18 @@ export async function compileGently(renderer, root, camera, target, { into, know
   if (old.length) under.push(compile(old));
   await Promise.all(under);
 }
+/** What of `root` may need a shader that nothing in `seen` asked for, one mesh for each: all that decides on a shader of ours is in the key. `seen` learns them. */
+export function unseen(root, seen) {
+  const out = [];
+  root.traverse(o => {
+    if (!o.material) return;
+    const key = [].concat(o.material).map(m => `${m.type}:${m.name}:${m.customProgramCacheKey()}:${m.side}${m.transparent}${m.alphaTest > 0}${m.vertexColors}${m.flatShading}${['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'].map(k => +!!m[k]).join('')}`).join() + !!o.isInstancedMesh + !!o.instanceColor + o.geometry.attributes.color?.itemSize;
+    if (!seen.has(key)) { seen.add(key); out.push(o); }
+  });
+  return listOf(out);
+}
 /** What renderer.compile reads of an object: the meshes stay where they are. */
-const listOf = meshes => ({ traverse: f => meshes.forEach(f), traverseVisible() {} });
+const listOf = meshes => ({ size: meshes.length, traverse: f => meshes.forEach(f), traverseVisible() {} });
 
 /** `scene` as its shadow map sees it, the `target` of a compile of shadow materials: three.js counts the lights for them too, but knows no fog and no sky there. */
 export const shadeOf = scene => Object.assign(Object.create(scene), { fog: null, environment: null });

@@ -159,21 +159,24 @@ export function createParts(renderer, scene) {
    * are there. So the chip has only what was in view. `trim`: of each part the list that it was drawn with last stays, the others go; not for a shadow map, for the picture that waits knows where its lists lie.
    */
   function fill(page, trim) {
-    if (!page.vb) { page.vb = buffer(page.points.size * page.kind.layout.size); for (const v of page.views.values()) v.buffer = page.vb; for (const part of page.parts) writeOwn(part); }
+    if (!page.vb) { page.vb = buffer(page.points.size * page.kind.layout.size); for (const v of page.views.values()) v.buffer = page.vb; writeOwn(page, page.parts, 0, page.points.size); }
     if (trim) page.lists = page.lists.filter(l => l.part.now === l || (l.from = -1, false)); page.lists.push(...page.asked); page.asked = [];
     page.filled = page.lists.reduce((sum, l) => sum + l.count, 0); const idx = new Uint16Array(page.filled); let n = 0;
     for (const l of page.lists) { const { part: { at }, array, count } = l; l.from = n; for (let i = 0; i < count; i++) idx[n++] = at + (array ? array[i] : i); }
     gl.deleteBuffer(page.ib); page.ib = buffer(page.filled * 2, gl.ELEMENT_ARRAY_BUFFER); gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.ib); gl.bufferSubData(gl.COPY_WRITE_BUFFER, 0, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
     page.mesh.geometry.setIndex(new THREE.GLBufferAttribute(page.ib, gl.UNSIGNED_SHORT, 1, 2, page.filled));
   }
-  /** Write the points of a part of a square: the numbers of the file as they lie, and the number of its colour beside the normal. */
-  function writeOwn({ o, page, at, n, tone }) {
+  /** Write the points of some parts of a square, those from `start` on, `n` of them, in one go for each row: the numbers of the file as they lie, and the number of the colour beside the normal. */
+  function writeOwn(page, parts, start, n) {
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.vb);
     for (const [name, k, T, , from, step] of page.kind.layout.rows) {
-      if (name === 'part') continue; const a = o.geometry.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, to = new T(n * step / T.BYTES_PER_ELEMENT), s = step / T.BYTES_PER_ELEMENT;
-      if (w === s && !off && list instanceof T) to.set(list.subarray(0, Math.min(list.length, n * s))); else for (let q = 0; q < k; q++) for (let i = 0, j = q, l = off + q; i < n; i++, j += s, l += w) to[j] = list[l];
-      if (name === 'normal') { const b = new Uint8Array(to.buffer); for (let i = 3; i < b.length; i += 4) b[i] = tone; }
-      gl.bufferSubData(gl.COPY_WRITE_BUFFER, from * page.points.size + at * step, to);
+      if (name === 'part') continue; const s = step / T.BYTES_PER_ELEMENT, to = new T(n * s), bytes = new Uint8Array(to.buffer);
+      for (const p of parts) {
+        const a = p.o.geometry.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, j0 = (p.at - start) * s;
+        if (w === s && !off && list instanceof T) to.set(list.length > p.n * s ? list.subarray(0, p.n * s) : list, j0); else for (let q = 0; q < k; q++) for (let i = 0, j = j0 + q, l = off + q; i < p.n; i++, j += s, l += w) to[j] = list[l];
+        if (name === 'normal') for (let i = (p.at - start) * 4 + 3, end = i + p.n * 4; i < end; i += 4) bytes[i] = p.tone;
+      }
+      gl.bufferSubData(gl.COPY_WRITE_BUFFER, from * page.points.size + start * step, to);
     }
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
   }
@@ -197,7 +200,7 @@ export function createParts(renderer, scene) {
     const part = o.userData.part; if (!part || part.page) return; const { k, n, c } = part;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
     Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
-    if (k.frame) { listsOf(part); if (part.page.vb) writeOwn(part); } else write(part);
+    if (k.frame) { listsOf(part); if (part.page.vb) writeOwn(part.page, [part], part.at, n); } else write(part);
     const l = part.page.parts; let i = l.length; while (i && l[i - 1].cat > part.cat) i--; l.splice(i, 0, part); part.page.balls = null;
     if (!(o.layers instanceof Named)) o.layers = new Named(o.layers);
     if (!k.frame) for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUploadCallback?.(); // the chip has it: a level's own copy goes (world.js lendShapes)

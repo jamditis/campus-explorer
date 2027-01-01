@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileGently, compileReady } from '../viewer/compile.js';
+import { compileGently, compileReady, unseen } from '../viewer/compile.js';
 
 // A renderer stand-in: compile returns the materials still compiling; properties.get gives each one's program.
 function stand(programs, { throws = false } = {}) {
@@ -103,4 +103,11 @@ test('behind a film new shaders are built two at a time, and a kind that is know
   assert.deepEqual(had, [2, 4], 'brick2 wears the shader of brick and costs no pause'); assert.deepEqual(calls[0], ['brick', 'brick']);
   calls.length = had.length = 0; await compileGently(renderer, root(['roof', 'glass', 'roof']), {}, { traverseVisible() {} }, { known, pause, now: () => 0 });
   assert.deepEqual(calls, [['roof', 'glass', 'roof']]); assert.deepEqual(had, []);
+});
+
+test('of what comes later only the meshes whose shader nothing before asked for are compiled, one for each', () => {
+  const mesh = (name, key, more = {}) => ({ material: { type: 'MeshStandardMaterial', name, customProgramCacheKey: () => key, side: 0, alphaTest: 0, ...more }, geometry: { attributes: { color: { itemSize: 4 } } } });
+  const of = (...all) => ({ traverse: f => all.forEach(f) }), got = list => { const out = []; list.traverse(o => out.push(o)); assert.equal(out.length, list.size); return out; }, seen = new Set();
+  const roof = mesh('roof', 'flat'), page = mesh('roof', 'flat_part'), hand = mesh('roof', 'flat'), glass = mesh('roof', 'flat', { transparent: true });
+  assert.deepEqual(got(unseen(of({ material: null }, page), seen)), [page]); assert.deepEqual(got(unseen(of(page, hand, roof, glass), seen)), [hand, glass], 'a hand of a clock beside the page of its roof'); assert.equal(unseen(of(roof, page), seen).size, 0);
 });

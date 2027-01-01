@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
-import { compileGently, compileReady } from './compile.js';
+import { compileGently, compileReady, unseen } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
@@ -112,7 +112,7 @@ export function createBloomfield(app, { away }) {
       await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
       let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
       for (const square of rest) lay(square, lawn);
-      for (const root of roots) await compileReady(app.renderer, app.parts.toCompile(root), app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
+      shaders.clear(); for (const root of roots) { unseen(app.parts.toCompile(root), shaders); await compileReady(app.renderer, app.parts.toCompile(root), app.camera, app.scene, { into: app.look.drawTarget }); } // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
       follow(rest, my);
@@ -122,12 +122,18 @@ export function createBloomfield(app, { away }) {
       await restore(from);
     } finally { app.world.rest(false); busy = false; await film.end(); }
   }
+  const shaders = new Set(); // what the squares that stand asked for (compile.js unseen)
+  /** A square that comes while the visitor is there: dressed, and with the shaders that none before it had, so that no picture waits for them. */
+  async function dress(root, turn) {
+    await away.dress(root, turn); let built;
+    await turn(() => { const list = unseen(app.parts.toCompile(root), shaders); if (list.size) built = compileReady(app.renderer, list, app.camera, app.scene, { into: app.look.drawTarget }); }); await built;
+  }
   /** The other squares, each in the place of its plain ground. */
   function follow(rest, my) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
     return bringRest(rest, {
       lines: LINES, held: () => halt, wanted: () => my === trip,
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { away.add(root); lift(f.file); if (++n % TOGETHER === 0) plant(); }, apart,
+      load: f => fetchBytes(urlOf(f)), unpack, dress, drop: away.drop, add: (root, f) => { away.add(root); lift(f.file); if (++n % TOGETHER === 0) plant(); }, apart,
     }).then(plant);
   }
   let queue = Promise.resolve(); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
