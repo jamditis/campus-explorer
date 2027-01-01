@@ -5,11 +5,12 @@ The built site (`tools/web-export/site.sh`) is at Cloudflare as Workers static a
 | File | How long it is kept |
 |---|---|
 | `models/main/tex/`, `models/main/geo/`, and `models/bloomfield/`, `models/kit/` with `?v=HASH` | A year. The name holds the hash of the content, and with `?v=` the hash is checked first |
+| The crest and the stills of the loading screen (`viewer/crest.svg`, `viewer/poster-*`) | A day |
 | Everything else | A minute, so a release is at every visitor soon |
 
 - **Files.** Cloudflare gives a file without starting any code, which is free. `_headers` says how long each is kept and has the models packed on the way (half the size).
 - **Code.** `worker.js` runs for a model that is asked for with `?v=HASH`, to compare the hash before anybody keeps the file for a year, and for a file that is not there (404).
-- **Limits.** Cloudflare takes files of up to 25 MiB (`site.sh` checks it) and 100,000 files; the site has about 1,500.
+- **Limits.** Cloudflare takes files of up to 25 MiB (`site.sh` checks it) and 100,000 files; the site has about 2,450.
 - **Parts of a file.** Cloudflare answers a `Range` request with the whole file. The site plays no sound or film from an address: `viewer/sound.js` loads each sound whole and decodes it.
 - **One address.** A redirect rule of the zone sends `www` and `http` to `https://redhawk.world`, before any file is looked for: `redirect-rule.json`.
 

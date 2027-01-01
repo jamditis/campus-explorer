@@ -15,8 +15,12 @@
 // env      how much of a material's own sky picture it mirrors
 // weather  [colour when wet, roughness when wet, puddle threshold (2: none), snow it holds (over 1: soft ground, where the snow drifts over low steps too)]
 // wear     what time leaves on it, a recipe of viewer/wear-math.js and its strengths; none: it stays clean
+// winter   what its colour (linear albedo) is taken times in the dead of winter, as far as it is green; season-math.js lawnOn has the days
 // of       the row that gives all that this one does not say
 import { ASPHALT } from './tone.js';
+
+// A town's roof: where it lies flat, it has sheets of some metres, and narrow ones when it is dark (tar paper)
+const ROOF = { recipe: 'flatroof', dirt: 0.28, sheet: 3, narrow: 1, mends: 0.45 };
 
 const ROWS = {
   asphalt: { picture: 'asphalt', size: 3.5, k: 0.8, relief: 0.8, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
@@ -34,7 +38,7 @@ const ROWS = {
   flagstone: { of: 'pavers', picture: 'flagstone' },
   octagon: { of: 'pavers', picture: 'octagon' },
 
-  grass: { picture: 'grass', size: 2.4, k: 0.9, relief: 0.8, rough: 1, spec: 0.3, env: 0.3, weather: [0.85, 0.75, 2, 1.2] },
+  grass: { picture: 'grass', size: 2.4, k: 0.9, relief: 0.8, rough: 1, spec: 0.3, env: 0.3, weather: [0.85, 0.75, 2, 1.2], winter: [1.08, 0.81, 1.2] },
   turf: { picture: 'grass', size: 1.4, k: 0.45, relief: 0.4, rough: 0.9, spec: 0.3, env: 0.3, weather: [0.85, 0.70, 2, 1.2] }, // artificial: finer and more even than lawn, and it carries painted lines
   mulch: { picture: 'mulch', size: 1.6, k: 0.9, first: true, relief: 1, rough: 1, spec: 0.3, env: 0.25, weather: [0.60, 0.70, 2, 0.85] },
   gravel: { picture: 'gravel', size: 1.5, k: 0.8, relief: 1, rough: 0.95, spec: 0.6, env: 0.25, weather: [0.65, 0.60, 2, 0.85] },
@@ -53,6 +57,11 @@ const ROWS = {
 
   rooftile: { picture: 'rooftile', drawn: true, k: 1, relief: 1, rough: 0.75, env: 0.5, weather: [0.70, 0.45, 2, 1] },
   shingle: { picture: 'shingle', drawn: true, k: 0.9, relief: 0.8, rough: 0.95, env: 0.2, weather: [0.60, 0.60, 2, 1] },
+  plaster_roof: { of: 'plaster', wear: ROOF },
+  concrete_roof: { of: 'concrete', wear: ROOF },
+  metal_roof: { of: 'metal', wear: ROOF },
+  ribbed_roof: { of: 'ribbed', wear: ROOF },
+  shingle_roof: { of: 'shingle', wear: ROOF },
 };
 
 /** Every kind with all its numbers: `base` is the category it belongs to, which shares its shader. */
@@ -67,6 +76,7 @@ const NAMES = [
   ['gravel', /river/i, 'river'],
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
   ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p|^fn_lot_/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
+  ...['plaster', 'concrete', 'metal', 'ribbed', 'shingle'].map(category => [category, /^roof_/, `${category}_roof`]),
   ['concrete', /walk_squares/i, 'squares'], ['concrete', /^kerb/, 'kerb'],
 ];
 

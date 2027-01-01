@@ -26,6 +26,7 @@ export function fixCat(name, cat) {
   if (cat === 'grass' && /plinth/i.test(name) && !/lawn|grass|turf|skirt|terrain/i.test(name)) return 'concrete';
   // box bushes, filed as wood by their name, wore the picture of planks
   if (cat === 'wood' && /boxwood/i.test(name)) return '';
+  if (cat === 'roof') return 'plaster'; // the flat roofs of a town
   if (cat) return cat;
   if (/amphi/i.test(name) && /stone|nosing|fieldstone/i.test(name)) return 'stone';
   if (/^Bark_/i.test(name)) return 'bark';

@@ -174,7 +174,7 @@ export function bytesOf(tiles, parts) {
   let sum = 0; for (const n of all.values()) sum += n; return sum;
 }
 
-/** What a picture holds on the graphics chip, bytes, with its smaller copies. The page lets it go once it is there (pictures.js). */
+/** What a picture holds on the graphics chip, bytes, with its smaller copies. A sheet of blocks (blocks.js) counts by its pixels too: a phone that reads blocks keeps the same tiles and levels as one that does not, and has the rest free. The page lets it go once it is there (pictures.js). */
 export const pictureBytes = im => (im?.width && im.height ? im.width * im.height * 4 * 4 / 3 : 0);
 /**
  * What a tile holds, [[key, bytes]]: its geometry, which stays in the page beside the chip's, under `file`, and its pictures.

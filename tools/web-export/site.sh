@@ -7,9 +7,9 @@
 # ground taken out of the rough interiors' rooms (rooms_cut.mjs), the walks of several sources joined into one surface (join_walks.mjs), lawns
 # modelled too low raised (raise_ground.mjs), slits between road surfaces filled (road_gaps.mjs), loose pieces of the old terrain taken out (loose_ground.mjs), soft ground put under
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
-# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
+# that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), slits in the ground closed (ground_seams.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
-# share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
+# share_geo.mjs), the ground paint for a phone's graphics chip (tex/*.etc, paint_etc.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
 # interior plans and the tiles' object names), and lighter triangle lists in the squares of Bloomfield (town_levels.mjs). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
@@ -58,6 +58,8 @@ else
   node "$W/town_levels.mjs" "$OUT"; rm -f "$CACHE"/town-*.tar
   (cd "$OUT" && tar -cf "$town.part" viewer/bloomfield.json models/bloomfield/*.glb) && mv "$town.part" "$town"; say "town levels built"
 fi
+# the stills of the loading screen, very small and in style.css, for the first paint
+node "$W/tiny_stills.mjs" "$OUT"
 # every script of the start in the page's head, so that the browser asks for all of them at once
 node "$W/preload.mjs" "$OUT"
 # the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
@@ -85,7 +87,7 @@ cd "$W"
 node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 
-# 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
+# 2b to 2h change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
 # key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
 # given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
 # version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
@@ -110,6 +112,8 @@ ground_steps() {
   node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
+  # 2h. ground that stops a little short of its neighbour, a wall or a flight of steps runs on to it; what stays open is listed
+  node ground_seams.mjs "$S" | grep '^ground seams: '
 }
 # shellcheck disable=SC2046 # a list of file names
 ground_tools=$(node --experimental-vm-modules --no-warnings tool_files.mjs $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
@@ -204,9 +208,10 @@ node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1
+node paint_etc.mjs "$S" "$CACHE/etc"  # the ground paint in files of its own, and in the format of a phone's graphics chip (tex/*.etc)
 node share_geo.mjs "$S" | tail -1
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
-rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json"  # read into manifest.json; the viewer never fetches them
+rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json" "$S/etc.json"  # read into manifest.json; the viewer never fetches them
 find "$OUT" -size +25M | grep . && { echo "site: a file over 25 MiB, which Cloudflare does not take" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"

@@ -104,6 +104,9 @@ def tower(f):
                 low, high = (z0 - grow, z1 + grow) if grow is not None else (
                     (z0 + z1) / 2 - 0.03, (z0 + z1) / 2 + 0.03)  # fmt: skip
                 f.face([(*a, low), (*b, low), (*b, high), (*a, high)], MATS[mat], (*out, 0))
+                for s, way in ((half, across), (-half, (-across[0], -across[1]))):  # its edges
+                    a, b = at(s, r - 0.05), at(s, r)
+                    f.face([(*a, low), (*b, low), (*b, high), (*a, high)], MATS[mat], (*way, 0))
 
 
 def sunroom(f, h, ground):

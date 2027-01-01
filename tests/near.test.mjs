@@ -187,7 +187,7 @@ test('the visitor is followed while a file is still on its way, and one that com
 /** A renderer that draws nothing, and whose shaders for the scene `name` are ready only after open(). */
 function slowShaders(name) {
   const M = {}; let open = false, asked = 0; const program = { isReady: () => open };
-  return { open: () => { open = true; }, get asked() { return asked; }, renderer: { compile: r => (r.name === name ? (asked++, new Set([M])) : new Set()), properties: { get: m => (m === M ? { currentProgram: program } : {}) }, getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) } };
+  return { open: () => { open = true; }, get asked() { return asked; }, renderer: { compile: r => (r.name === name ? (asked++, new Set([M])) : new Set()), properties: { get: m => (m === M ? { currentProgram: program } : {}) }, getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, extensions: { has: () => false }, info: { render: {} }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) } };
 }
 
 test('a square that is ready only after the visitor has gone on, and stands still, goes again', async () => {
@@ -398,5 +398,8 @@ test('an exact pick of a square whose tile never comes gives what stands there',
   try {
     await until(() => outlined(world) && world.tiles[1].fails); app.canvas = { getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 100 }) }; app.camera.position.set(0, 2, 20); app.camera.lookAt(0, 2, 0); app.camera.updateMatrixWorld();
     world.tiles[1].fails = 3; const hit = await world.pickExact(100, 50); assert.ok(hit); // both squares' walls stand at the origin in this set
+    for (const ready of [true, false]) { // a town: what stands there is measured, the plain ground of a square that does not come is not
+      const ground = new THREE.Mesh(new THREE.BoxGeometry(20, 20, 1)); ground.updateMatrixWorld(); world.useGuest({ squares: { isReady: () => ready, isLoaded: () => true, prioritize() {} } }); world.addSolid(ground); assert.equal(Boolean(await world.pickExact(100, 50)), ready);
+    }
   } finally { console.error = was; c.close(); }
 });

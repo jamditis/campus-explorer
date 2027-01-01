@@ -40,9 +40,11 @@ import paving
 import plants
 import porches
 import props
+import rooftops
 import seam
 import shapely
 import sides
+import sidewalls
 import skyholes
 import treebeds
 import verges
@@ -91,6 +93,7 @@ class Plan:
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.net = None  # the ground as drawn (`dips.Net`)
+        self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
 
@@ -295,7 +298,15 @@ def decks(m, p, streets, ways):
     for kind, d in p.d["decks"].items():
         shape = p.shape("area", d)
         d["z"], high = cuttings.lowered(d["z"])
-        z, over = deck_heights(d["z"]), cuttings.crossing(high, ways, shape)
+        known = p.own.bridges() if kind == "freeway" and hasattr(p.own, "bridges") else None
+        over = cuttings.crossing(high, ways, shape, known)
+        z, ramps = deck_heights(d["z"]), Polygon()
+        if kind == "freeway":
+            road = p.shape("road")
+            on = lambda x, y, r=road: p.z(x, y) - KERB * (r.distance(Point(x, y)) < 0.01)  # noqa: E731
+            z, ramps = cuttings.joined(z, ways, over, shape, on)
+            p.ramps = ramps.buffer(0.5), road
+            shape = cuttings.dense(shape, *p.ramps)
         span(m, p, over, shape)
         both = streets.intersection(shape)
         under = [g for g in getattr(both, "geoms", [both])
@@ -318,11 +329,9 @@ def decks(m, p, streets, ways):
                 del r
             for a, b in edges(f):
                 side[(a, b)] = name
-        for (a, b), name in side.items():
-            other = side.get((b, a))
-            if other == name or (name == "gap" and other):
-                continue
-            za, zb = z(*a), z(*b)
+        rows = [(a, b, name, side.get((b, a)), z(*a), z(*b)) for (a, b), name in side.items()]
+        rows = [q for q in rows if q[3] != q[2] and not (q[2] == "gap" and q[3])]
+        for a, b, name, other, za, zb in cuttings.at_ramps(rows, ramps.buffer(0.3)):
             ga, gb = p.z(*a) - 0.3, p.z(*b) - 0.3
             if other == "gap":  # an abutment under the bridge
                 m.poly([(*a, ga), (*b, gb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
@@ -335,6 +344,10 @@ def decks(m, p, streets, ways):
                 mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
                 if raised.distance(mid) < 0.6:
                     continue  # a platform stands there
+                if ramps.distance(mid) < 0.3:  # a ramp goes on: only what closes the joint
+                    edge(m, a, b, lambda x, y, z=z: z(x, y) - 0.3, z, DECK[kind], 0.05)
+                    edge(m, b, a, lambda x, y, z=on: z(x, y) - 0.3, on, DECK[kind], 0.05)
+                    continue
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)
@@ -802,6 +815,8 @@ def main(folder, out, window=None):
     walks = unary_union([w for _, w in rows])
     print(f"walks to house doors: {len(rows)};", dict(collections.Counter(why.values())))
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
+    if p.ramps:  # the street has its points where the ramp has them, so that they fit
+        ends = cuttings.dense(ends, *p.ramps)
     laid = {k: unary_union(v) for k, v in laid.items()}
     ground(m, p, d, holes, ends, walks, where["square"], laid)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
@@ -820,6 +835,9 @@ def main(folder, out, window=None):
     p.own.build(m, p, rail_z)
     for q in hand:
         q.build(m, p)
+    plain = sidewalls.town(m, p.d["buildings"], table, years, p.own.OWN, way)
+    print("plain sheets of walls dressed:", len(plain))
+    print("flat roofs with parts:", rooftops.town(m, p.d["buildings"], table, p.own.OWN))
     enter(p, m.houses)  # those of the modules by hand too
     off_the_porches(p)
     print("plants of looks", planted(p, table, road))
@@ -832,6 +850,7 @@ def main(folder, out, window=None):
         print(f"stands in the road: {kind} at {x:.1f}, {y:.1f}")
     for kind, x, y in p.props.in_the_paint():
         print(f"lies in the paint of a crossing: {kind} at {x:.1f}, {y:.1f}")
+    print("small draws put in others:", mesh_math.gather(m))
     free = loose.town(m, p.z)
     for at, size in free:
         print("hangs in the air:", " x ".join(map(str, size)), "m, middle at", at)

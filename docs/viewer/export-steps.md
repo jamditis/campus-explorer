@@ -55,6 +55,13 @@ The site build (`site.sh`) adds the far-field steps that depend on the skirt or 
   122 kB. It stands in for those three tiles (about 5 MB) until each is in.
 - `paint_lite.mjs`: every lot-marking sheet at 5 cm a pixel for the lite profile, half the published size. 33.7 to 8.4
   million pixels in all, so about 180 to 45 MB on the GPU with mipmaps.
+- `paint_etc.mjs`: every picture of a `*_painted_*` material, in the tiles and in the detail levels, as a file of its own
+  (`tex/<hash>.webp`) and in ETC2 for a phone (`tex/<hash>.etc`), at most 1024 pixels long, with all smaller sizes. It first
+  takes out the noise that lossy webp leaves beside the lines. The encoder (`etc2.mjs`) is our own: that of `etcpak` left
+  olive and green spots beside white lines, because it counts the blue less. It uses the words of earlier blocks again where
+  that costs little (`cheap`) and does not move the mean colour of the block (`TINT`), so the 513 files are 4.6 MB, and the
+  webp files 5.6 MB. `LOD_CACHE/etc` keeps each file under a hash of its picture and the tools; without it the step takes
+  3 minutes of one processor.
 - `plain_lite.mjs`: the lite profile's plain, `lite/plain.glb`: every mast, and the rows, whole buildings and lamps that show
   most from the campus. `tools/skyline/plain.py` marks them (the lowest bit of their number), so the step only reads the mark.
 - `lakes.mjs`: the town's lakes, before all these steps. See "The town's lakes".

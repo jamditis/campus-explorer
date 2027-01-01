@@ -14,9 +14,11 @@ import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
-import { createUpload } from './upload.js';
+import { createUpload, STEP } from './upload.js';
+import { staysHere } from './parts.js';
 import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
+import { readsBlocks } from './blocks.js';
 import { createLevels } from './levels.js';
 import { createLand } from './land-levels.js';
 import { zoomOf, BASE_FOV } from './shot-math.js';
@@ -35,6 +37,7 @@ const WARM_RADIUS = 250;     // metres round a still view whose collision is bui
 const AHEAD = 60, AHEAD_MS = 3; // metres before a walker, and time in a frame, for collision that is built while walking
 const SLICE_MS = 6;          // of collision in one task (warm)
 const PART_TRIS = 3000;      // a bigger mesh comes apart before its collision tree is built: no build is a long task
+const TURN = 16;             // shapes that go back to the chip together (unstow)
 const SPLIT_TRIS = 60000;    // one bigger than this does so when it arrives
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => { const t = performance.now(); fn({ timeRemaining: () => 8 - (performance.now() - t) }); }, 60));
@@ -148,7 +151,7 @@ export function createWorld(app, prepare, release = () => {}) {
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
-    tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
+    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -603,7 +606,10 @@ export function createWorld(app, prepare, release = () => {}) {
       const keep = new Set(nearestTiles(list, at, limit));
       list = list.filter(t => !t.center || keep.has(t));
     }
-    tiles = list; profile = start; small = lite; hide = new Set(man.hide || []); texSizes = man.tex || {};
+    tiles = list; profile = start; small = lite; hide = new Set(man.hide || []);
+    const packed = small && readsBlocks(renderer) ? man.etc ?? {} : {}; texSizes = { ...man.tex }; const files = new Map(); // the ground paint as blocks, in files of their own
+    for (const [f, [file, bytes]] of Object.entries(packed)) { files.set(resolveUri(base, f), resolveUri(base, file)); texSizes[f] = bytes; }
+    pictures.packs(files);
     app.bounds.makeEmpty();
     if (b) app.bounds.set(new THREE.Vector3(b.minX, Infinity, b.minZ), new THREE.Vector3(b.maxX, -Infinity, b.maxZ));
     Object.assign(progress, { loaded: 0, total: tiles.reduce((s, t) => s + t.bytes, 0) + sharedBytes(tiles, texSizes), tiles: 0, count: tiles.length });
@@ -803,7 +809,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
   /**
    * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
-   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`.
+   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`, and null in a town.
    */
   async function pickExact(clientX, clientY) {
     const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token, on = (f, hit) => f(hit.point.x, hit.point.z);
@@ -815,7 +821,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my !== token) return null;
       hit = meet();
     }
-    return hit && !on(isReady, hit) ? { ...hit, rough: true } : hit;
+    return !hit || on(isReady, hit) ? hit : guest ? null : { ...hit, rough: true }; // in a town only the plain ground stands there, and a roof may come over it
   }
 
   // ---- capsule against walls (walk mode) ----
@@ -944,14 +950,38 @@ export function createWorld(app, prepare, release = () => {}) {
   // a square can hold more than one tile (the two source models overlap in places)
   /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
   /** Whether every tile over (x, z) is in, not only settled after failing. */
-  const isReady = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready');
-  const isLoaded = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
+  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
   function prioritize(x, z) {
-    if (guest) return;
+    if (guest) { guest.squares?.prioritize(x, z); return; }
     // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
     // that is in stays in
     let out = false; for (const t of tilesAt(x, z)) { asked.add(t, performance.now()); out ||= t.state !== 'ready'; }
     if (out && (paused || flowing)) pump(token);
+  }
+
+  // ---- the campus leaves the graphics chip while another place is shown, on a phone, and is back before the way home ends ----
+  const under = o => { for (let p = o; p; p = p.parent) if (p === group) return true; return false; };
+  let stowing = 0; const shapes = new Set(); // stowing: a new number ends what still goes or comes; shapes: a mesh for each shape that has gone
+  /** In steps, as all that goes to the chip (upload.js): the pictures that only the campus wears, and the shapes whose numbers the page has. What only a download would bring back stays there, and so do the sheets of the ground paint and the maps of the land (look.js): some go up in one piece of 20 MB and more, which holds the film of the way home. */
+  function stow() {
+    if (!small || !campusHeld) return;
+    const my = ++stowing, wanted = () => my === stowing, worn = new Set(), used = new Set(), work = parts.stow(group.children);
+    for (const o of scene.children) if (o !== group) { for (const t of texturesOf(o)) worn.add(t); o.traverse(p => { if (p.geometry) used.add(p.geometry); }); }
+    group.traverse(o => {
+      const g = o.geometry; if (!o.isMesh || o.userData.part || used.has(g) || !staysHere(g)) return; used.add(g);
+      work.push({ bytes: STEP / 16, run() { g.dispose(); upload.gone(o); shapes.add(o); } });
+    });
+    const off = pictures.gather([...texturesOf(group)].filter(t => !worn.has(t)), wanted).then(list => upload.pass(list.map(t => ({ bytes: STEP / 4, run: () => pictures.stow(t) })), wanted));
+    return Promise.all([upload.pass(work, wanted), off]);
+  }
+  /** All of it goes to the chip again, in pieces: `inTurn(job)` does one when its turn comes. The promise is kept when it is there, or when the campus is stowed anew. */
+  async function unstow(inTurn) {
+    const my = ++stowing, wanted = () => my === stowing, pages = parts.unstow(), put = things => inTurn(() => upload.put(things)), bring = async () => {
+      for (const page of pages) { if (!wanted()) return; await put([page]); }
+      for (let some; wanted() && (some = [...shapes].slice(0, TURN)).length;) { for (const o of some) shapes.delete(o); await put(some.filter(under)); }
+    };
+    await Promise.all([pictures.unstow(t => put([t]), wanted), bring()]);
   }
 
   /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
@@ -1015,7 +1045,7 @@ export function createWorld(app, prepare, release = () => {}) {
       return { paused, pumping: crew.size > 0, urgent: asked.filter(t => t.state !== 'ready').length, tiles: waitingTiles(inView(), shown, t => asked.has(t)) };
     },
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
-    early,
+    early, stow, unstow,
     /** For a camera at `position` that looks at `target`: a function that says whether something stands in all it sees, and asks for what is missing, also while the campus rests. */
     groundFor({ position, target, fov }) {
       const cam = new THREE.PerspectiveCamera(fov, camera.aspect, 0.5, camera.far); cam.position.set(...position); cam.lookAt(...target); const sees = seesFrom(cam);
@@ -1033,8 +1063,8 @@ export function createWorld(app, prepare, release = () => {}) {
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },
-    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands. */
-    useGuest(level = null) { campusSolids ??= solids; solids = createSolids(); guest = { level }; },
+    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
+    useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
     addGuest(root) { collect(root); },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; changes++;

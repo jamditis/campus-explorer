@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RECIPES, WEAR_GLSL, wearDice } from '../viewer/wear-math.js';
+import { FLAT, GRAVEL, RECIPES, WEAR_GLSL, roofAge, wearDice } from '../viewer/wear-math.js';
 import { SURFACES } from '../viewer/surfaces.js';
 
 test('the patches of a lawn have no favourite tone, no rows and no repeat over the town', () => {
@@ -21,4 +21,11 @@ test('each recipe is drawn by a function that the shader has, and a row gives on
     const taken = new RegExp(` ${/^\w+/.exec(call)[0]}(\\([^)]*\\))`).exec(WEAR_GLSL); assert.ok(taken, name); assert.equal(count(call), count(taken[1]), name); assert.ok(numbers.length <= 4, 'they travel in one vec4');
   }
   for (const { kind, wear } of Object.values(SURFACES)) if (wear) for (const k of Object.keys(wear)) assert.ok(k === 'recipe' ? RECIPES[wear.recipe] : RECIPES[wear.recipe].numbers.includes(k), `${kind}: ${k}`);
+});
+
+test('no flat roof stays white, an old one is darker than a new one, and a dark roof fades with its age', () => {
+  const light = ([r, g, b]) => 0.2126 * r + 0.7152 * g + 0.0722 * b, white = seed => light(roofAge(0.9, 0.9, 0.9, seed)), tar = seed => light(roofAge(0.03, 0.03, 0.03, seed));
+  assert.ok(white(0) < 0.75 && white(1) < 0.6 * white(0)); assert.ok(tar(0) === light([0.03, 0.03, 0.03]) && tar(1) > 1.8 * tar(0));
+  assert.equal(roofAge(0.5, 0.4, 0.3, 0)[3], true); assert.equal(roofAge(0.9, 0.9, 0.9, 0.1)[3], false);
+  assert.ok(180 < GRAVEL && GRAVEL / 255 < FLAT, 'gravel is no way of a sheet, and still a flat roof');
 });

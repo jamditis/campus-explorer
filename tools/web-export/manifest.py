@@ -139,6 +139,7 @@ head = sources.get("main", dict(saved="", version=""))
 hide = json.load(open(S + "/hide.json")) if os.path.exists(S + "/hide.json") else []
 
 levels = level_squares(S)  # levels.mjs
+etc = json.load(open(S + "/etc.json")) if os.path.exists(S + "/etc.json") else {}
 lamps = json.load(open(S + "/lamps.json")) if os.path.exists(S + "/lamps.json") else None
 json.dump(
     dict(
@@ -159,6 +160,7 @@ json.dump(
         exported=datetime.datetime.now(CAMPUS).strftime(SAVED_FMT),
         # the tiles' own bytes and, once each, the shared files (images, geometry) they name (levels are not counted)
         tex=tex_sizes,
+        etc=etc,  # the ground paint for a phone: picture -> [its .etc file, bytes] (paint_etc.mjs)
         total_bytes=sum(t["bytes"] for t in tiles) + shared_bytes(tiles, tex_sizes),
     ),
     open(S + "/manifest.json", "w"),

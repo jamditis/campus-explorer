@@ -9,7 +9,7 @@ function chip({ many = true } = {}) {
   const bytes = a => (ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : new Uint8Array(a));
   const all = new Set();
   Object.assign(gl, {
-    draws, all, createBuffer: () => { const b = { data: null, target: 0 }; all.add(b); return b; }, deleteBuffer: b => all.delete(b), getParameter: () => null, bindVertexArray() {},
+    draws, all, createBuffer: () => { const b = { data: null, target: 0 }; all.add(b); return b; }, deleteBuffer: b => all.delete(b), getParameter: () => null, bindVertexArray() {}, isContextLost: () => gl.lost === true,
     bindBuffer(t, b) { // WebGL: a buffer first bound for corners is never bound for points, and the other way round
       if (b && t !== gl.COPY_WRITE_BUFFER) { assert.ok(!b.target || b.target === t, 'a buffer changes what it is for'); b.target = t; } else if (b) assert.ok(b.target, 'a buffer is written before it has a use');
       bound[t] = b;
@@ -105,6 +105,22 @@ test('another material moves a part to the pages of its new kind, or makes it a 
 
 test('after a lost context every page has its bytes again', () => {
   const s = setup(); tile(s.scene, s.parts, mesh(0, 0, 0), mesh(1, 0, 0)); const was = draw(s); for (const b of s.gl.all) b.data = null; s.parts.restore(); assert.deepEqual(draw(s), was);
+});
+
+test('pages of the campus leave the chip and come back with their bytes; one that it shares with another place stays', () => {
+  const s = setup(), root = tile(s.scene, s.parts, mesh(0, 0, 0), mesh(1, 0, 0)), other = tile(s.scene, s.parts, mesh(2, 0, 0, { side: THREE.DoubleSide })), was = draw(s), buffers = s.gl.all.size, run = list => { for (const w of list) { assert.ok(w.bytes > 0); w.run(); } };
+  run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers - 2); s.gl.all.forEach(b => { b.data = null; }); s.parts.restore(); assert.equal(s.gl.all.size, buffers, 'a lost context brings new buffers for what is shown alone: two more in this list');
+  const late = tile(s.scene, s.parts, mesh(3, 0, 0)); run(s.parts.unstow()); assert.deepEqual(s.parts.unstow(), []); s.parts.release(late); assert.deepEqual(draw(s), was, 'and what came meanwhile stood in a page of its own');
+  const shared = tile(s.scene, s.parts, mesh(4, 0, 0, { side: THREE.DoubleSide })); assert.equal(s.parts.stow([shared]).length, 0); assert.ok(other);
+  const waits = s.parts.stow([root]); assert.equal(waits.length, 1); tile(s.scene, s.parts, mesh(5, 0, 0)); const now = s.gl.all.size; run(waits); assert.equal(s.gl.all.size, now, 'a part of another place came into the page while it stood in line: it stays');
+});
+
+test('a page on its way back: a lost context brings it at once, and one that leaves again half way comes back whole', () => {
+  const s = setup(), root = tile(s.scene, s.parts, ...Array.from({ length: 3000 }, (_, i) => mesh(i % 20, i / 300, 0))), was = draw(s), buffers = s.gl.all.size, run = list => list.forEach(w => w.run());
+  run(s.parts.stow([root])); const some = s.parts.unstow(); assert.ok(some.length > 3, `${some.length} pieces`); run(some.slice(0, 2)); for (const b of s.gl.all) b.data = null; s.parts.restore(); run(some.slice(2)); assert.deepEqual(draw(s), was);
+  run(s.parts.stow([root])); s.gl.lost = true; run(s.parts.unstow()); s.gl.lost = false; s.parts.restore(); assert.deepEqual(draw(s), was, 'all of the way back while the context was lost');
+  run(s.parts.stow([root])); run(s.parts.unstow().slice(0, 2)); run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers, 'two are left here of the context that was lost, and the page has none'); run(s.parts.unstow()); assert.deepEqual(draw(s), was);
+  run(s.parts.stow([root])); const old = s.parts.unstow(); run(old.slice(0, 2)); run(s.parts.stow([root])); const again = s.parts.unstow(); run(old.slice(2, 3)); run(again.slice(0, 2)); run(old.slice(3)); run(again.slice(2)); assert.deepEqual(draw(s), was, 'pieces of the way back that was given up come late and write nothing');
 });
 
 test('a level that stands in whole numbers under a scale and a place lies where it stood', () => {

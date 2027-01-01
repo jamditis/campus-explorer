@@ -3,7 +3,7 @@
 const HALF = 80, NEAR = 230; // half a square of the map; metres round the visitor that are in when the view opens
 const BESIDE = 60, AHEAD = 160, SIDE = 50; // for one who looks along a known way: metres round them, metres ahead, degrees to each side of that way
 
-/** Metres from (x, z) to the nearest point of a square. */
+/** Metres from (x, z) to a square, as near as `at` tells it: the middle of what stands there, which at the edge of the town is up to 67 m from the middle of the map square. */
 export const awayFrom = ({ at }, x, z) => Math.hypot(Math.max(0, Math.abs(at[0] - x) - HALF), Math.max(0, Math.abs(at[1] - z) - HALF));
 
 /** `squares` as those that the visitor needs at once at the spot where they begin, and the others, both the nearest first. `look`: the point they face there; without it the squares count on every side. */
@@ -35,11 +35,18 @@ export function levelOf({ x0, z0, step, wide, y }, x, z) {
   return (at(i, j) * (1 - a) + at(i + 1, j) * a) * (1 - b) + (at(i, j + 1) * (1 - a) + at(i + 1, j + 1) * a) * b;
 }
 
-/** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south; the file's name has the square's place, counted east and north from `origin`): { position, index }. */
-export function plainGround({ origin, x0, z0, step, wide, y }, { file }) {
-  const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
+/** The west and north edge { x, z } of a square on the map: the file's name has its place, counted east and north from `origin` (bloomfield.json `ground`). */
+function cornerOf({ origin }, { file }) {
+  const [east, north] = file.match(/(-?\d+)_(-?\d+)\.glb$/).slice(1).map(Number); return { x: origin[0] + east * 2 * HALF, z: origin[1] - (north + 1) * 2 * HALF };
+}
+/** Whether (x, z) is on a square of the map, its edges with it. */
+export function covers(ground, square, x, z) { const c = cornerOf(ground, square); return x >= c.x && x <= c.x + 2 * HALF && z >= c.z && z <= c.z + 2 * HALF; }
+
+/** The plain ground of one square until its file is there, from the town's net of heights (bloomfield.json `ground`: rows of `wide` from north to south): { position, index }. */
+export function plainGround(ground, square) {
+  const { x0, z0, step, wide, y } = ground, corner = cornerOf(ground, square), rows = y.length / wide, side = 2 * HALF / step, position = [], index = [];
   const span = (v, from, n) => { const a = (v - from) / step; return [Math.max(0, a), Math.min(n - 1, a + side)]; };
-  const [i0, i1] = span(origin[0] + east * 2 * HALF, x0, wide), [j0, j1] = span(origin[1] - (north + 1) * 2 * HALF, z0, rows), n = i1 - i0 + 1;
+  const [i0, i1] = span(corner.x, x0, wide), [j0, j1] = span(corner.z, z0, rows), n = i1 - i0 + 1;
   for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
     position.push(x0 + i * step, y[j * wide + i], z0 + j * step);
     if (i < i1 && j < j1) { const a = (j - j0) * n + i - i0; index.push(a, a + n, a + 1, a + 1, a + n, a + n + 1); }
@@ -73,23 +80,8 @@ export function sharing(wait, slice = () => 6, now = () => performance.now()) {
   return async () => { if (now() - began < ms) return; ms = slice(await wait()); began = now(); };
 }
 
-const GONE = new Error('the town is not wanted any more');
-/**
- * The squares of a place that is shown already: `load`, `unpack`, `dress` and `add` one after the other for each, `lines` side by side, but the last two go through
- * `apart(job)`, which runs one job at a time, a picture between two: `dress(root, turn)` does each piece of its work in a `turn(job)`; one that is dressed and not wanted any more is dropped (`drop`); one that fails is tried once more at
- * the end. Before each step it waits for `held()` (a promise, or null), so that nothing is done behind a film, and it ends when they are not `wanted()` any more.
- */
-export async function bringRest(list, { lines, held, wanted, load, unpack, dress, add, drop, apart }) {
-  const failed = [], go = async () => { while (held()) await held(); return wanted(); };
-  const bring = async f => {
-    let dressed = null; // a root that is dressed and does not stand yet: nobody else lets go of it
-    try {
-      if (!await go()) return; const data = await load(f);
-      if (!await go()) return; const root = await unpack(data, f);
-      const turn = job => apart(async () => { if (!await go()) throw GONE; return job(); }); // one piece of the work, for one picture
-      dressed = root; if (!await go()) throw GONE; // `dress` begins with work outside a turn
-      await dress(root, turn); await turn(() => { dressed = null; add(root, f); });
-    } catch (e) { if (e !== GONE) { console.warn(e); failed.push(f); } } finally { if (dressed) drop(dressed); }
-  };
-  await inLines(list, lines, bring); await inLines(failed.splice(0), lines, bring);
+/** One job after the other, each when `turn()` lets it: gives what the job gives, and one that fails holds up nothing. */
+export function inOrder(turn) {
+  let last = Promise.resolve();
+  return job => { const mine = last.then(turn).then(job); last = mine.catch(() => {}); return mine; };
 }

@@ -38,7 +38,7 @@ import { startupProfile, softwareRendererHint } from './viewer/startup-profile.j
 import { followsDate } from './viewer/season-math.js';
 import { createStartupRenderer } from './viewer/startup-error.js';
 import { counted } from './viewer/draw-count.js';
-import { createPace, createTicker } from './viewer/pace.js';
+import { atRest, createPace, createTicker } from './viewer/pace.js';
 import { glideShare, pictureShift, GLIDE_END, SEEN_PX, orbitNear } from './viewer/glide-math.js';
 import { createLanding } from './viewer/landing.js';
 import { createAway } from './viewer/away.js';
@@ -265,6 +265,8 @@ app.standBefore = async place => {
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
+/** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
+app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it
@@ -445,6 +447,8 @@ app.wear = async id => {
 app.on('mode', ({ mode }) => { if (mode === 'walk') app.wear(); });
 
 // ---- the campus ----
+/** Data saver is on: the places bring what the visitor needs, and the rest when asked. */
+Object.defineProperty(app, 'saver', { get: () => navigator.connection?.saveData === true && !params.has('all') });
 /** Load the campus tiles. `view` is a decoded permalink; its target decides which tiles come first. */
 app.load = async ({ view = null } = {}) => {
   app.state.ready = app.state.complete = false;
@@ -452,10 +456,9 @@ app.load = async ({ view = null } = {}) => {
   if (startup.profile === 'lite') app.hold.close();
   app.look.reset(); app.home = null;
   const limit = Number(params.get('tiles')) || Infinity;
-  const saver = navigator.connection?.saveData === true && !params.has('all');
   try {
     await app.world.load({
-      limit, stream: !saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
+      limit, stream: !app.saver, focus: view?.target ? { x: view.target[0], z: view.target[2] } : null,
       begin: view?.target ? null : { x: SPAWN.x, z: SPAWN.z },
       profile: startup.profile, whole: params.has('all'), // every tile, also of the squares that nobody is near
     });
@@ -513,7 +516,7 @@ const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls
  */
 function groundUnder(x, z, y) {
   const w = app.world; let low;
-  if (w.isReady(x, z)) {
+  if (app.away || w.isReady(x, z)) { // a town has its plain ground where a square is still to come
     // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
     const sheets = top => {
       let found = false;
@@ -562,6 +565,10 @@ navigator.getBattery?.().then(b => {
 }).catch(() => {});
 /** Seconds since the last input: what moves by itself rests after a while (viewer/weather.js). */
 app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+/** Whether what moves by itself rests now (viewer/pace.js atRest). A view that moves counts as input: a thumb held still on the stick, or a gamepad, sends none.
+ * `saving: false`: a low battery alone does not count. */
+app.rests = ({ saving = true } = {}) => atRest({ still: Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
 /** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */

@@ -24,11 +24,11 @@ export function createAway(app, { trees, props }) {
     await turn(() => shareMaterials(root, materials));
   }
 
-  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
-  async function enter({ id, bounds, limit, spawn, placed, places, level = null, stand = null }, list) {
+  /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land; `squares`: which of it is in (town-squares.js). */
+  async function enter({ id, bounds, limit, spawn, placed, places, level = null, squares = null, stand = null }, list) {
     saved = { bounds: app.bounds.clone(), limit: app.limit, spawn: app.spawn, home: app.home, places: app.places, rooms: app.roomPlaces };
     held = app.scene.children.filter(o => !KEEP(o) && !list.includes(o)).map(o => { const was = o.visible; o.visible = false; return [o, was]; });
-    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest(level);
+    app.scene.add(ground); app.world.holdCampus(true); app.world.useGuest({ level, squares });
     app.away = id; document.body.classList.add('away'); app.emit('away', { place: id }); roots = [];
     for (const root of list) take(root);
     placed?.(); show();

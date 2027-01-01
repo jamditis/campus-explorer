@@ -56,7 +56,8 @@ app = {
   weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount, wind }), hold(t), step(dt), clock(now), wind(now), keep() }. See "Weather"
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"
   clocks,            // viewer/clocks.js: { count, forget(root) }. See "Tower clocks"
-  sinceInput(),      // seconds since the last input: what moves by itself rests after a while
+  sinceInput(),      // seconds since the last input
+  rests({ saving }), // whether what moves by itself rests now: the one rule (pace.js atRest). `saving: false`: a low battery alone does not count
   finds,             // viewer/finds.js, set once it loads after `scene:ready`: { finds, here }
   trains,            // viewer/trains.js, set once it loads after `scene:ready` (null if its data failed): { now, plan, clock(), watch(), setClock(text), film(second, { held }) }
   batteryLow,        // lite profile on a battery at 20 % or less and not charging (Battery API): no idle sway, no idle film
