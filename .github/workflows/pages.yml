@@ -1,10 +1,9 @@
 name: site
 # Builds the site and publishes it at Cloudflare (redhawk.world) from the committed files (tools/web-export/site.sh: detail levels, shared
 # images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
-# its checks pass on main; when that run built and tested the site, that one is published and nothing is built here. Pull requests build the generated files without committing them (#136).
+# its checks pass on main; when that run built and tested the site, that one is published and nothing is built here. The `viewer-smoke site` job of ci.yml builds the site of a pull request.
 
 on:
-  pull_request:
   workflow_dispatch:
   workflow_call:
     inputs:
@@ -26,7 +25,6 @@ permissions:
 concurrency:
   # one deploy at a time; a newer push to main replaces a queued one (each build covers everything merged so far)
   group: site-${{ github.event_name == 'push' && 'main' || github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:

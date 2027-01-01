@@ -227,8 +227,8 @@ jobs:
       - name: Sizes
         run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
       - name: Keep the ground steps and detail levels for later builds
-        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails
-        if: github.ref == 'refs/heads/main'
+        # before the checks: what is kept is named by a hash of all that it is made of, so it is right even when a check fails.
+        # GitHub gives the cache of a pull request to that pull request alone, so no run on main can take it
         uses: actions/cache/save@v6
         with:
           path: .lodcache
