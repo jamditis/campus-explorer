@@ -3,7 +3,9 @@
 import importlib.util
 import json
 import math
+import struct
 import sys
+import tempfile
 import types
 import unittest
 from pathlib import Path
@@ -185,6 +187,34 @@ class Bloomfield(unittest.TestCase):
         lane = Polygon(drives.DRIVES["flats"])
         self.assertGreater(line.intersection(lane).length, 0.9 * line.length)
         self.assertTrue(math.isclose(drives.HIGH, 0.15))
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely, numpy and matplotlib")
+class Rolled(unittest.TestCase):
+    def test_the_bars_of_a_crossing_wear_where_wheels_go(self):
+        at = paving.rolled([[(0, -50), (0, 50)]])
+        bars = [at(box(x - 0.25, -1.5, x + 0.25, 1.5)) for x in (0, 1, 1.8, 2.6, 5)]
+        self.assertGreater(min(bars[1], bars[3]), 0.9)
+        self.assertLess(max(bars[0], bars[2], bars[4]), 0.1)
+        self.assertEqual(at(box(0.2, -0.2, 3.4, 0.2)), 0.0)  # a line to stop at
+        self.assertEqual(paving.rolled([])(box(0, 0, 0.5, 3)), 0.0)
+
+    def test_worn_paint_says_so_in_its_points(self):
+        m = mesh.Mesh(place="t")
+        for way, x in ((0.25, 0), (None, 5)):
+            m.tris([(x, 0, 0), (x + 1, 0, 0), (x, 1, 0)], [(0, 1, 2)],
+                   ("asphalt", "painted_street", "#ffffff"), way=way)  # fmt: skip
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "a.glb"
+            mesh.write_glb(m, path)
+            raw = path.read_bytes()
+        n = struct.unpack("<I", raw[12:16])[0]
+        j, blob = json.loads(raw[20 : 20 + n]), raw[28 + n :]
+        at = j["meshes"][0]["primitives"][0]["attributes"]
+        self.assertNotIn("_WAY", at)
+        start = j["bufferViews"][j["accessors"][at["COLOR_0"]]["bufferView"]]["byteOffset"]
+        alpha = [struct.unpack_from("<4H", blob, start + 8 * k)[3] for k in range(6)]
+        self.assertEqual(alpha, [49151] * 3 + [65535] * 3)
 
 
 if __name__ == "__main__":

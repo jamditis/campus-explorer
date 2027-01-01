@@ -43,7 +43,7 @@ class Mesh:
     def __init__(self, cell=200.0, place="town", mark="TOWN"):
         self.cell, self.parts, self.own, self.guess = cell, {}, None, None
         self.zones = None  # (cuts, colours of each piece, whether a source has them): parted()
-        self.ways = {}  # {part: a number for each of its points}: how a walk's joints run (joints)
+        self.ways = {}  # {part: a number for each of its points}: a walk's joints, paint's wear
         self.gates = []  # (middle, the way out, width) of each garage door at the ground (sides.py)
         self.houses = []  # the houses drawn into it (houses.py), for their doors and porches
         self.props = None  # props.Props of the place, for the plants of its beds
@@ -320,13 +320,16 @@ def write_glb(mesh, path, scene_extras=None, about=""):
             i = j = 0
         row = joined.setdefault((key, i, j, own, guess), ([], [], [], [], []))
         ps, ns, cs, ix, ws = row
-        if part in mesh.ways:
-            ws.extend([0.0] * (len(ps) - len(ws)) + mesh.ways[part])
+        way = mesh.ways.get(part)
+        if way and kind not in SHARED:
+            ws.extend([0.0] * (len(ps) - len(ws)) + way)
         ix.extend(k + len(ps) for k in idx)
         ps.extend(pos)
         ns.extend(nrm)
         if kind in SHARED:
-            cs.extend([(*(round(65535 * v) for v in _hex(colour)), 65535)] * len(pos))
+            rgb = [round(65535 * v) for v in _hex(colour)]
+            way = [*(way or []), *[0.0] * (len(pos) - len(way or []))]
+            cs.extend((*rgb, round(65535 * (1 - v))) for v in way)  # worn paint: less than full
     for (mat, i, j, own, guess), (pos, nrm, cols, idx, ways) in joined.items():
         cat, name, colour = mat
         if mat not in mat_i:
