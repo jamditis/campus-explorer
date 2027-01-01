@@ -29,6 +29,7 @@ import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
+import { floorPose } from './viewer/pose-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
@@ -500,6 +501,30 @@ function clampView() {
   if (app.state.mode === 'orbit') controls.target.copy(clampToLimit(controls.target, app.limit));
 }
 
+// the Orbit camera stays over the ground under it (pose-math.js floorPose), however it got there
+const stoodEye = new THREE.Vector3(NaN), stoodAim = new THREE.Vector3(); // the pose last looked at: a still view costs nothing
+const SUNK = 1; // metres
+for (const type of ['tile', 'level', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
+/**
+ * The ground under a point at height `y`: the first to stand on below it, else, once it has sunk in, the lowest above. Where the
+ * full tiles are not in, the last level's. Looked for from SUNK over the point, because a second sheet (the far land at the
+ * campus's edge) can lie under the ground one has just sunk into. A deck or a ceiling farther over the point is not met.
+ */
+function groundUnder(x, z, y) {
+  const w = app.world;
+  if (!w.isLoaded(x, z)) return w.roughGroundAt(x, z);
+  return w.groundAt(x, z, y + SUNK) ?? w.groundsAt(x, z).at(-1) ?? null;
+}
+function holdOverGround() {
+  // the film and the ride place their own camera, which looks up from low down
+  if (app.state.mode !== 'orbit' || app.view.owner === 'film' || app.view.owner === 'ride') return;
+  const eye = camera.position, aim = controls.target;
+  if (eye.distanceToSquared(stoodEye) < 1e-6 && aim.distanceToSquared(stoodAim) < 1e-6) return;
+  const next = floorPose({ position: eye, target: aim }, groundUnder);
+  if (next) { eye.copy(next.position); aim.copy(next.target); camera.lookAt(aim); }
+  stoodEye.copy(eye); stoodAim.copy(aim);
+}
+
 // ---- idle sway: in a storm the trees move while the view is still (look.js sway), and a flag or water near by waves in any
 // weather. A slow redraw loop, 14 frames a second for the trees (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
@@ -581,6 +606,7 @@ function run(now, woken) {
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }
   clampView();
+  holdOverGround();
   const want = lens ?? FOV[mode];
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();
