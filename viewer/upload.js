@@ -57,6 +57,7 @@ export function createUpload(app) {
   const dot = new THREE.WebGLRenderTarget(1, 1, { depthBuffer: false });
 
   function costOf(o) {
+    if (o.run) return o.bytes;
     if (o.userData?.part) { const n = app.parts.costOf(o); return n && Math.max(SMALL, n); }
     if (o.isTexture) return !o.version || !o.image?.width || renderer.properties.get(o).__version === o.version ? 0 : o.image.width * o.image.height * 4;
     let n = 0; for (const a of partsOf(o)) if (!there.has(a)) n += a.array?.byteLength ?? 0;
@@ -64,7 +65,7 @@ export function createUpload(app) {
   }
   function send(things) {
     const meshes = [];
-    for (const t of things) if (t.isTexture) renderer.initTexture(t); else if (t.userData.part) app.parts.put(t); else { meshes.push(t); for (const a of partsOf(t)) there.add(a); }
+    for (const t of things) if (t.run) t.run(); else if (t.isTexture) renderer.initTexture(t); else if (t.userData.part) app.parts.put(t); else { meshes.push(t); for (const a of partsOf(t)) there.add(a); }
     if (!meshes.length) return;
     const into = renderer.getRenderTarget(), { calls, triangles, points, lines } = renderer.info.render, was = meshes.map(o => [o, o.visible, o.frustumCulled]);
     for (const o of meshes) { o.visible = true; o.frustumCulled = false; }
@@ -95,8 +96,13 @@ export function createUpload(app) {
     /** Everything under `root` and its `textures`, in that order: resolves when the chip has it, or when `wanted()` says that nobody waits for it. */
     send(root, textures = [], wanted) {
       const things = [...textures]; root.traverse(o => { if (o.isMesh) things.push(o); });
-      const through = line.add(things, wanted); if (unseen()) turn(Infinity); else if (!timer) next();
-      return through;
+      return this.pass(things, wanted);
     },
+    /** `things` in the same steps: meshes, textures, and pieces of other work with the chip, { bytes, run }. */
+    pass(things, wanted) { const through = line.add(things, wanted); if (unseen()) turn(Infinity); else if (!timer) next(); return through; },
+    /** `things` now, for one who shares out the time. */
+    put(things) { const left = things.filter(costOf); if (left.length) send(left); },
+    /** The chip no longer has the shape of mesh `o`. */
+    gone(o) { for (const a of partsOf(o)) there.delete(a); },
   };
 }
