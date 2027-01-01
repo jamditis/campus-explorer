@@ -2383,8 +2383,8 @@
  },
  "far": {
   "file": "bloomfield_far.glb",
-  "bytes": 1792224,
-  "sha256": "e3599809ceb888253f2a28f0f1da839f310ce2add3fdbed26043122f51368ead"
+  "bytes": 1795304,
+  "sha256": "df8664ef34487f2c78ec78a6ae7726f3474e6c7b3a91714ab1a7d29e599c1f2b"
  },
  "squares": [
   {
@@ -3032,8 +3032,8 @@
   },
   {
    "file": "bloomfield_0_3.glb",
-   "bytes": 273540,
-   "sha256": "c5b4340518bea292c14188a546c2747023e132e3d08634acd8f3aa71a1c2879c",
+   "bytes": 273496,
+   "sha256": "ca19023d832c0495f2520d5ac87eb06f61a07b012579a6b3635c1f8d775e28de",
    "at": [
     76,
     6509
