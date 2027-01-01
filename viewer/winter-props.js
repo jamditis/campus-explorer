@@ -1,4 +1,4 @@
-// Pure. What a New Jersey winter takes from the street kit (viewer/props.js): tender plants die with the first hard frost and come back when it is over. Hanging baskets
+// Pure. What a New Jersey winter takes from the street kit (viewer/props.js) and from the campus's beds (viewer/scenery.js): tender plants die with the first hard frost and come back when it is over. Hanging baskets
 // are taken down, beds stand empty, and a pot keeps its soil. Evergreen shrubs and hedges stay as they are. UNVERIFIED: nobody saw what the town does with its pots in winter.
 import { parts } from './lamp-math.js';
 
@@ -11,6 +11,8 @@ export const POTS = { flowerpot: { rim: 0.53, soil: 0.49, wide: 0.33 }, steps_po
 
 /** Whether the tender plants are gone on this day; null is summer (the visitor has the seasons off). */
 export const frosted = day => day !== null && (day >= GONE || day < BACK);
+/** The campus's beds (blender/scripted/plants.py), by the names of their materials: blossoms of every plant, and the leaves of bedding plants, celosias and broad-leaved perennials. Shrubs, conifers and grasses stay. */
+export const TENDER = /^SW_foliage_(blossom_|clump_(cushion|bedding|broad|\w+_(paddles|blade))$)/;
 /** The kind that is drawn for `kind`, or null for none. */
 export const worn = (kind, gone) => (gone && kind in INSTEAD ? INSTEAD[kind] : kind);
 

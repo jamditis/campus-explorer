@@ -206,3 +206,5 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   1 m radius changes farther off, in proportion. Past 1,000 times its radius, where a plant is about a pixel, it is
   not drawn. The lighter versions are made from the tile's own mesh in idle time, once per mesh, without a download;
   until then every plant in view draws whole.
+- **Beds in winter.** From November 10 to May 9 no blossom is drawn, nor the leaves of bedding plants, celosias and broad-leaved perennials (`TENDER`, `viewer/winter-props.js`, by the
+  names of their materials; `dateBeds`, `viewer/scenery.js`). Shrubs, conifers, hedges and dry grasses stay. UNVERIFIED: what the campus does with its beds in winter.

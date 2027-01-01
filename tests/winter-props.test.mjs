@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { POTS, emptied, frosted, worn } from '../viewer/winter-props.js';
+import { POTS, TENDER, emptied, frosted, worn } from '../viewer/winter-props.js';
 import { dayOf } from '../viewer/season-math.js';
 
 const kit = JSON.parse(readFileSync(new URL('../viewer/kit.json', import.meta.url))).kinds;
@@ -33,4 +33,10 @@ test('a pot keeps its wall, loses what grows in it and hangs over its rim, and g
     assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'its face looks up');
   }
   assert.ok(Math.max(...soil.xyz.filter((_, i) => i % 3 === 1)) <= pot.rim, 'under the rim');
+});
+
+test('the beds lose their blossoms and tender leaves; shrubs, conifers and grasses stay', () => {
+  for (const name of ['blossom_b3202c', 'clump_cushion', 'clump_bedding', 'clump_broad', 'clump_c3cf6b_paddles', 'clump_4d5a2c_blade']) assert.match(`SW_foliage_${name}`, TENDER);
+  for (const name of ['clump_green', 'clump_red', 'clump_cone', 'clump_juniper', 'clump_straw', 'clump_grass', 'clump_4f7a35_twig', 'clump_8b8058_blades', 'clump_hedge_evergreen', 'hedge_core']) assert.doesNotMatch(`SW_foliage_${name}`, TENDER);
+  assert.doesNotMatch('SW_metal_energy_plant_fan_blade', TENDER); assert.doesNotMatch('OA_lounge_cushion_crimson_UNVERIFIED', TENDER);
 });
