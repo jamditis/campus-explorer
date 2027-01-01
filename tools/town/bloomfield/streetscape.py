@@ -17,7 +17,7 @@ import mesh
 import monument
 import parkavenue
 import props
-import sixcorners
+import sixpoints
 import streetpark
 import towngreen
 from shapely.geometry import LineString, Point, Polygon
@@ -86,7 +86,7 @@ AUSTIN = [
 THREE = 3  # the pole of the list with a row of three cans; before the front of Schweitzer Hall,
 # between it and the next pole, no wires were seen
 KNOWN = [  # kind, spot, metres from the curb, turn against the way to the street
-    ("hydrant", (-6.0, -363.4), 0.65, 0),  # the six corners
+    ("hydrant", (-6.0, -363.4), 0.65, 0),  # Six Points
     ("hydrant", (-15.6, -386.0), 0.65, 0),
     ("hydrant", (-51.5, -361.5), 0.65, 0),
     ("hydrant_cream", (22, 60), 0.65, 0),
@@ -379,12 +379,12 @@ def beacons(x, m):
 def build(m, p, streets):
     x = p.props
     x.also(p.fronts)
-    for spot in streetpark.spots() + sixcorners.spots():
+    for spot in streetpark.spots() + sixpoints.spots():
         x.hold(*spot)
     s = props.Streets(x, streets, sys.modules[__name__])
     count = {}
     for foot, to in furniture.corners(p):
-        if (monument.AREA | sixcorners.AREA).contains(Point(foot)):
+        if (monument.AREA | sixpoints.AREA).contains(Point(foot)):
             continue  # their masts stand where they were seen
         if math.dist(to, broadstreet.JUNCTION) < 15:
             continue  # its masts are known (broadstreet.py)
@@ -402,7 +402,7 @@ def build(m, p, streets):
         ("Broad Street", lambda: broadstreet.plant(s, m, p)),
         ("Bloomfield Avenue's signs", lambda: avenuesigns.plant(m, p)),
         ("park at State Street", lambda: streetpark.plant(p)),
-        ("six corners", lambda: sixcorners.furnish(x)),
+        ("six points", lambda: sixpoints.furnish(x)),
         ("Glen Ridge station", lambda: glenridge.plant(p)),
         ("bus stops", s.stops),
         ("flashing lights", lambda: beacons(x, m)),

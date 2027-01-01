@@ -77,7 +77,7 @@ export function createLanding(app) {
   function spot(x, z, y) {
     const { graph } = app.route, asked = here({ x, z }); if (asked?.foot) return before(asked);
     const roof = onRoof(x, z, y, { decks: !asked });
-    const place = asked ?? (roof ? nearestPlace(app.places.filter(p => p.kind !== 'landmark'), x, z, 0)?.place : null);
+    const place = asked ?? (roof ? nearestPlace(app.places.filter(p => p.kind !== 'landmark' && p.kind !== 'intersection'), x, z, 0)?.place : null);
     if (!roof && place?.kind !== 'building') return null; // a lot, a field, a green, the open ground: in it
     const way = place && graph && !app.away ? approach(graph, goalsFor(graph, place), place, camera.position) : null;
     return way && !onRoof(way.x, way.z, null) ? way : roof ? beside(x, z, place?.floor) : null;
