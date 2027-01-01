@@ -1,6 +1,6 @@
 // Lighter triangle lists for the distance in the squares of Bloomfield (models/bloomfield/<square>.glb). A square keeps its points, and each
 // mesh gets up to three more lists over the same points, for an error of 12, 25 and 50 cm. The viewer draws with a list where its
-// error is smaller than a pixel (viewer/far-lists.js). Without them a phone at Six Corners draws 1.5 million triangles, most of them
+// error is smaller than a pixel (viewer/far-lists.js). Without them a phone at Six Points draws 1.5 million triangles, most of them
 // roof edges and trim more than 250 m away. In the file: accessors after all others, and `far: [accessor, ...]` in the extras of the primitive.
 //   node town_levels.mjs SITE     (the built site; writes the squares again, and their sizes and hashes in viewer/bloomfield.json)
 import { createHash } from 'node:crypto';

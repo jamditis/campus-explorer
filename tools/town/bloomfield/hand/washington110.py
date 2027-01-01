@@ -23,7 +23,6 @@ MATS = {
     "frame": looks.paint("#4d5254", "metal"),
     "iron": looks.paint("#2e3133", "metal"),
     "grey": looks.paint("#b6b9b9", "metal"),
-    "dark": looks.paint("#222325"),
     "door": looks.paint("#dadbd8"),
     "glass": GLASS,
 }
@@ -201,11 +200,11 @@ def build(m, p):
     edges = dict(zip(ring, [*ring[1:], ring[0]], strict=True))
     a, b, c = BASE[6], BASE[7], BASE[8]
     w = Face(m, a, b, LOW, MATS)
-    garage([(3.6, 12.0, -1.0), (13.2, 21.0, -1.0), (22.2, 29.4, -1.0), (30.4, 36.0, -1.0)])(w)
+    garage([(3.6, 12.0, -0.2), (13.2, 21.0, -0.2), (22.2, 29.4, -0.1), (30.4, 36.0, 0.0)])(w)
     w.flat(1.2, 2.3, -0.9, 1.4, "door", 0.03)
     w = Face(m, b, c, LOW, MATS)
     f = w.part(13.6, w.len)
-    garage([(1.2, 9.4, -1.6), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)])(f)
+    garage([(1.2, 9.4, -0.2), (11.0, 17.6, 0.6), (18.8, 26.0, 0.8), (27.2, 34.0, 0.9)])(f)
     w.flat(0, 4.7, -1.6, 5.0, "brick")
     w.slab(0, 4.7, 4.25, 4.37, 0.05, "stone")
     with m.inferred():

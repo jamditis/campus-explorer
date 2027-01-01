@@ -199,7 +199,7 @@ export function createSmallMap(data) {
   /** The building that (x, z) is in or at the wall of, one of `places`, or null. */
   let of = null, known = [];
   function hallAt(places, x, z) {
-    if (of !== places) { of = places; known = outlines(places.filter(p => p.kind !== 'station' && p.kind !== 'parking'), D.halls); }
+    if (of !== places) { of = places; known = outlines(places.filter(p => !['station', 'parking', 'intersection'].includes(p.kind)), D.halls); }
     let best = AT_WALL, hall = null;
     for (const { p, ring } of known) { const d = wallAway(ring, x, z); if (d < best) { best = d; hall = p; } }
     return hall;

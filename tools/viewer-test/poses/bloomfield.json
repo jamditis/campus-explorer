@@ -158,7 +158,7 @@
  {"name": "clark_street", "away": "bloomfield", "mode": "walk", "ground": [-400, 7060], "camera": [-400, 1.7, 7060], "target": [-425, 4, 7085]},
  {"name": "highland_avenue", "away": "bloomfield", "mode": "walk", "ground": [-590, 7267], "camera": [-590, 1.7, 7267], "target": [-610, 4, 7285]},
  {"name": "washington_street_west", "away": "bloomfield", "mode": "walk", "ground": [-524, 7480], "camera": [-524, 1.7, 7480], "target": [-524, 4, 7454]},
- {"name": "six_corners_row", "away": "bloomfield", "mode": "walk", "ground": [-75.7, 7442.2], "camera": [-75.7, 1.7, 7442.2], "target": [-56.9, 4, 7456.5]},
+ {"name": "six_points_row", "away": "bloomfield", "mode": "walk", "ground": [-75.7, 7442.2], "camera": [-75.7, 1.7, 7442.2], "target": [-56.9, 4, 7456.5]},
  {"name": "avenue_648", "away": "bloomfield", "mode": "walk", "ground": [-160, 7145], "camera": [-160, 1.7, 7145], "target": [-168, 4, 7154]},
  {"name": "park_avenue_brick", "away": "bloomfield", "mode": "walk", "ground": [-136.5, 6791.2], "camera": [-136.5, 1.7, 6791.2], "target": [-132.4, 4, 6768.8]},
  {"name": "sixpoints_wall", "away": "bloomfield", "mode": "walk", "ground": [-27, 7408], "camera": [-27, 1.65, 7408], "target": [-28.4, 2.5, 7415.2], "fov": 75},

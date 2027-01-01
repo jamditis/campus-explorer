@@ -436,7 +436,7 @@ def plant(s, m, p):
     if inside(q):
         school_sign(m, p.z(*q), q, 222)
         x.hold(*q, 1.6)
-    q, u = WAY.at(409.5, 13.4), WAY.frame(409.5)[1]
+    q, u = WAY.at(409.5, 12.4), WAY.frame(409.5)[1]
     if inside(q):
         bench(m, p.z(*q), q, u)
         x.hold(*q, 0.9)
