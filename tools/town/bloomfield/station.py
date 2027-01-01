@@ -18,23 +18,6 @@ from shapely.ops import unary_union
 ORIGIN, TURN = (-212.0, -425.0), (0.2726, -0.9621)  # s: south along the tracks, v: to the street
 OWN = {"s-226_-437", "s-208_-424"}
 STREET, DECK, FLOOR = 38.2, 42.05, 42.36
-WEST = [(-81.9, -14.7), (-81.3, -16.6), (-53.5, -16.9), (0, -16.9), (0, -16.1), (26, -16.1),
-        (26, -16.9), (109, -16.3), (108.7, -12.7), (55.7, -10.9), (34.8, -10.6), (8.2, -10.7),
-        (-6.8, -11.2), (-40.2, -12.4), (-53.5, -13.0)]  # fmt: skip
-EAST = [
-    (-82.2, -5.1),
-    (-82, -6.5),
-    (-26.1, -4.0),
-    (-3.4, -3.2),
-    (30.7, -3.2),
-    (58.1, -3.0),
-    (100.6, -4.5),
-    (100.6, -0.5),
-    (43.6, 1.6),
-    (-26.6, 1.6),
-    (-29.6, -0.7),
-    (-82.5, -3.5),
-]
 BASE = (-24.0, 29.0, 1.6, 10.0)  # the deck behind the tracks: s, s, v, v
 BLOCK = (-2.7, 5.7, -1.9, 9.8)
 RIDGE, HIGH = 6.6, 51.7
@@ -73,6 +56,25 @@ MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
     "eave": EAVE,
     "stone": ("concrete", "station_step", "#8d877d")}  # fmt: skip
 MIDDLE = 1.5  # the street door, in the pavilion's axis
+
+
+def edge(way, s):
+    """The edge of a platform toward its track (way -1: the western platform), one curve of about
+    1,600 m radius through the corners that the scan has, at most 0.23 m from them."""
+    a, b, c = (-3.408e-4, 0.02092, -10.954) if way < 0 else (-2.826e-4, 0.0168, -3.255)
+    return (a * s + b) * s + c
+
+
+def run(way, a, b):
+    """The edge of a platform from a to b, with a point each 8 m or less."""
+    n = math.ceil(abs(b - a) / 8)
+    return [(a + (b - a) * i / n, edge(way, a + (b - a) * i / n)) for i in range(n + 1)]
+
+
+WEST = [(-81.9, -14.7), (-81.3, -16.6), (-53.5, -16.9), (0, -16.9), (0, -16.1), (26, -16.1),
+        (26, -16.9), (109, -16.3), *run(-1, 108.7, -53.5)]  # fmt: skip
+EAST = [(-82.2, -5.1), *run(1, -82, 100.6), (100.6, -0.5), (43.6, 1.6), (-26.6, 1.6),
+        (-29.6, -0.7), (-82.5, -3.5)]  # fmt: skip
 
 
 def shape(pts):

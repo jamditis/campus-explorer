@@ -365,8 +365,6 @@ def tracks(m, p):
     z = deck_heights(p.d["decks"]["rail"]["z"])
     for line in p.d["rails"]:
         s = LineString(line)
-        if hasattr(p.own, "track"):  # the map's line, put where the scan has it
-            s = LineString([p.own.track(*q) for q in s.segmentize(5.0).coords])
         for off in (-0.7175, 0.7175):
             path = s.parallel_offset(abs(off), "left" if off > 0 else "right")
             for part in getattr(path, "geoms", [path]):
