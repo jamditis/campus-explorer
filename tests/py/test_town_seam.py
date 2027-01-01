@@ -109,6 +109,27 @@ class Streets(unittest.TestCase):
         self.assertEqual(0, got["walk"].intersection(got["road"]).area)
         self.assertFalse(got["line"].intersects(at(100, 300).buffer(5)), "none over a crossing")
 
+    def test_a_street_at_a_slant_keeps_its_width_and_leaves_no_corner_open(self):
+        """Its middle leaves the town at 45 degrees: along the edge it is 1.41 times as wide."""
+        road = build.LineString([(50, 150), (150, 250)]).buffer(5, cap_style="flat")
+        lanes = [["residential", [[100, 200], [300, 400]]]]
+        got = outskirts.streets(lanes, self.core, road.intersection(self.core))["road"]
+        cut = build.LineString([(200 + 20, 300 - 20), (200 - 20, 300 + 20)]).intersection(got)
+        self.assertAlmostEqual(10, cut.length, places=3)
+        seam = build.LineString([(0, 200.01), (200, 200.01)]).intersection(got)
+        self.assertAlmostEqual(10 * 2**0.5, seam.length, places=3)
+        self.assertEqual(0, got.intersection(self.core).area)
+
+    def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
+        lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
+        at = build.Point(100, 300)
+        self.assertLess(outskirts.streets(lanes, self.core)["line"].distance(at), 0.2)
+        lanes.append(["residential", [[100, 300], [200, 300]]])
+        self.assertGreater(outskirts.streets(lanes, self.core)["line"].distance(at), 8)
+        lanes[:2] = [["primary", [[100, 200], [100, 420]]]]
+        lanes[1][1][0] = [50, 300]
+        self.assertGreater(outskirts.streets(lanes, self.core)["line"].distance(at), 8)
+
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
         self.assertTrue(got["walk"].is_empty and got["line"].is_empty)

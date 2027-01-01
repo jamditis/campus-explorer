@@ -5,6 +5,7 @@ Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no bui
 import math
 import zlib
 
+from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
@@ -57,23 +58,56 @@ class Land:
         return self.dem(x, y) + w * (p.z(cx, cy) - self.dem(cx, cy)) - SINK * w
 
 
+def leaves(row, edge):
+    """[(the point where a street leaves the town, the way it goes on from there)]."""
+    out = []
+    for q, r in ((row[0], row[1]), (row[-1], row[-2])):
+        if edge.distance(Point(q)) < 0.5:
+            d = math.dist(q, r)
+            out.append((Point(q), ((r[0] - q[0]) / d, (r[1] - q[1]) / d)))
+    return out
+
+
+def crossings(lines):
+    """The points where three or more arms of streets meet. A street that only goes on in a second
+    row of the map has two."""
+    tree, found = STRtree(lines), []
+    at = [Point(q) for g in lines for q in (g.coords[0], g.coords[-1])]
+    for i, j in zip(*tree.query(lines, predicate="intersects"), strict=True):
+        if i < j:
+            both = lines[i].intersection(lines[j])
+            at += [q for q in getattr(both, "geoms", [both]) if q.geom_type == "Point"]
+    for q in at:
+        arms = 0
+        for i in tree.query(q.buffer(0.5), predicate="intersects"):
+            c = lines[i].coords
+            arms += sum(q.distance(Point(e)) < 0.5 for e in (c[0], c[-1])) or 2
+        if arms > 2:
+            found.append(q)
+    return found
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
     the walks and how far the line goes are UNVERIFIED."""
     edge, out = core.exterior, {"road": [], "line": [], "walk": []}
     for kind, row in lanes:
-        line = LineString(row)
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
-        ends = [Point(row[0]), Point(row[-1])]
-        meets = [q for q in ends if edge.distance(q) < 0.5]
-        if meets and road is not None:
-            at = edge.intersection(road.intersection(meets[0].buffer(18)))
-            own = [g for g in getattr(at, "geoms", [at]) if g.distance(meets[0]) < 3]
-            size = sum(g.length for g in own)
-            if 0.6 * wide < size < 1.6 * wide:
-                wide = size
-            mid = yellow is not None and yellow.distance(meets[0]) < 3
+        for q, (dx, dy) in leaves(row, edge):
+            if road is not None:
+                at = edge.intersection(road.intersection(q.buffer(18)))
+                own = [g for g in getattr(at, "geoms", [at]) if g.distance(q) < 3]
+                # the edge cuts a street at a slant: its width is across it, not along the edge
+                upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
+                size = sum(g.length for g in own) * abs(dx if upright else dy)
+                if 0.6 * wide < size < 1.6 * wide:
+                    wide = size
+                mid = yellow is not None and yellow.distance(q) < 3
+            # from inside the town, so that no corner of its end stays open at a slant
+            back = (q.x - dx * 2 * wide, q.y - dy * 2 * wide)
+            row = [back, *row] if q.equals(Point(row[0])) else [*row, back]
+        line = LineString(row)
         out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
         if mid and not kind.startswith("motorway"):
             out["line"] += [line.offset_curve(d).buffer(0.06, cap_style="flat")
@@ -84,10 +118,9 @@ def streets(lanes, core, road=None, yellow=None):
             out["walk"].append(a.difference(b))
     out = {k: unary_union(v) for k, v in out.items()}
     cross = out["road"].buffer(1.0)  # no line over a crossing, no walk over a street
-    joints = unary_union([Point(q).buffer(9) for _, row in lanes for q in (row[0], row[-1])
-                          if edge.distance(Point(q)) > 0.5])  # fmt: skip
+    joints = unary_union([q.buffer(9) for q in crossings([LineString(row) for _, row in lanes])])
     out["line"], out["walk"] = out["line"].difference(joints), out["walk"].difference(cross)
-    return out
+    return {k: v.difference(core) for k, v in out.items()}
 
 
 def wanted(area, away):
