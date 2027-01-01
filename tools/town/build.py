@@ -40,6 +40,7 @@ import paving
 import plants
 import porches
 import props
+import seam
 import shapely
 import sides
 import skyholes
@@ -858,9 +859,13 @@ def main(folder, out, window=None):
     with wide.inferred(lambda mat: mat[1] not in ("far_river", "far_green")):
         houses = [Polygon(b["body"][0][0]).buffer(0) for b in p.d["buildings"]]
         stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
-        made, wild = outskirts.build(wide, p, far, lay, stands) if far else (0, [])
+        rim = seam.Rim(m, p.d["box"], p.z) if far else None
+        made, wild = outskirts.build(wide, p, far, lay, stands, rim) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles())
     print("all", m.triangles())
+    split = seam.cracks(rim, wide) if far else []
+    for long, high, a, b in split:
+        print(f"crack at the town's edge: {long:.1f} m from {a} to {b}, up to {high} m")
     about = "campus-explorer tools/town"
     trees = tree_list(p, p.d["trees"])
     here = {"about": where["about"]} | p.own.place(p, rail_z)
@@ -883,10 +888,10 @@ def main(folder, out, window=None):
         shifted = wide.square(None, None, where["origin"])
         mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
-    finish(free, astray, turned)
+    finish(free, astray, turned, split)
 
 
-def finish(free, astray, turned=()):
+def finish(free, astray, turned=(), split=()):
     """A town with parts that hang in the air or with a pole in the roadway is not done."""
     if free:
         sys.exit(f"{len(free)} parts touch nothing that stands on the ground (loose.py)")
@@ -894,6 +899,8 @@ def finish(free, astray, turned=()):
         sys.exit(f"{len(astray)} props and trees stand in the road (props.py)")
     if turned:
         sys.exit(f"{len(turned)} closed bodies are inside out (outward.py)")
+    if split:
+        sys.exit(f"{len(split)} cracks between the town and the land round it (seam.py)")
 
 
 def squared(trees, i, j, cell, origin):

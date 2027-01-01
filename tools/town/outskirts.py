@@ -22,10 +22,11 @@ BLEND, SINK = 160.0, 0.35
 
 
 class Land:
-    """Ground heights outside the plan: the elevation model, led over to the plan's at its edge."""
+    """Ground heights outside the plan: the elevation model, led over to the plan's at its edge.
+    `rim`: the heights of the ground as it is drawn there (seam.py)."""
 
-    def __init__(self, p, far):
-        self.p, self.f = p, far
+    def __init__(self, p, far, rim=None):
+        self.p, self.f, self.rim = p, far, rim
         self.x0, self.y0 = p.x0 - far["reach"], p.y0 - far["reach"]
         z, n = far["z"], far["nx"]
         low = min(v for v in z if v is not None)
@@ -45,6 +46,8 @@ class Land:
         p = self.p
         cx, cy = min(max(x, p.x0), p.x1), min(max(y, p.y0), p.y1)
         w = max(0.0, 1 - math.hypot(x - cx, y - cy) / BLEND)
+        if self.rim:
+            return self.dem(x, y) + w * (self.rim.z(x, y) - self.dem(cx, cy))
         return self.dem(x, y) + w * (p.z(cx, cy) - self.dem(cx, cy)) - SINK * w
 
 
@@ -104,12 +107,13 @@ def garden(rows, blocked, land, inner):
     return out
 
 
-def build(m, p, far, lay, drawn=None):
+def build(m, p, far, lay, drawn=None, rim=None):
     """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
-    `drawn`: what the place's own modules cover; a body that they draw already stays out."""
+    `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
+    the town's ground along its edge, for the land to meet."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
-    land, core = Land(p, far), box(p.x0, p.y0, p.x1, p.y1)
+    land, core = Land(p, far, rim), box(p.x0, p.y0, p.x1, p.y1)
     reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
     shapes = {"core": inner}
     for key in ("river", "road", "green"):
@@ -118,7 +122,8 @@ def build(m, p, far, lay, drawn=None):
     bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
     disc = core.buffer(reach, quad_segs=6)
     shapes["out"] = box(*bounds).difference(disc)
-    for face, name in faces_of(shapes, bounds, far["step"]):
+    creases = rim.creases(1.0) if rim else ()
+    for face, name in faces_of(shapes, bounds, far["step"], creases):
         if name not in ("core", "out"):
             drop = 1.2 if name == "river" else 0.0
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
