@@ -15,6 +15,10 @@ test('the patches of a lawn have no favourite tone, no rows and no repeat over t
 });
 
 test('each recipe is drawn by a function that the shader has, and a row gives only strengths that its recipe reads', () => {
-  for (const [name, { numbers, call }] of Object.entries(RECIPES)) { assert.ok(WEAR_GLSL.includes(` ${/^\w+/.exec(call)[0]}(`), name); assert.ok(numbers.length <= 4, 'they travel in one vec4'); }
+  /** How many arguments stand between the outer brackets. */
+  const count = list => { let deep = 0, n = 0; for (const c of list) { if (c === '(') deep++; if (c === ')') deep--; if (c === ',' && deep === 1) n++; } return n + 1; };
+  for (const [name, { numbers, call }] of Object.entries(RECIPES)) {
+    const taken = new RegExp(` ${/^\w+/.exec(call)[0]}(\\([^)]*\\))`).exec(WEAR_GLSL); assert.ok(taken, name); assert.equal(count(call), count(taken[1]), name); assert.ok(numbers.length <= 4, 'they travel in one vec4');
+  }
   for (const { kind, wear } of Object.values(SURFACES)) if (wear) for (const k of Object.keys(wear)) assert.ok(k === 'recipe' ? RECIPES[wear.recipe] : RECIPES[wear.recipe].numbers.includes(k), `${kind}: ${k}`);
 });

@@ -66,7 +66,7 @@ const NAMES = [
   ['pavers', /herringbone/i, 'herringbone'], ['pavers', /flagstone/i, 'flagstone'], ['pavers', /octagon/i, 'octagon'], ['brick', /square_block/i, 'square_block'],
   ['gravel', /river/i, 'river'],
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
-  ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p/, 'lot'], ['asphalt', /^SW_asphalt_(base|painted_)/, 'road'],
+  ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
   ['concrete', /walk_squares/i, 'squares'], ['concrete', /^kerb/, 'kerb'],
 ];
 
