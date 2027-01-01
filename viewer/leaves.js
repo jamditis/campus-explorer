@@ -7,7 +7,7 @@ import { SPAN, REACH, FEW, GROWN } from './crown-math.js';
 import { SURFACE } from './weather-math.js';
 import { GROUND, BOUGH_SNOW } from './weather-glsl.js';
 import { JULY, BARE } from './treecards-math.js';
-import { TARGET, AMONG, AMONG_DEEP, AMONG_EYE, AMONG_SUN, AMONG_SKY } from './treecards.js';
+import { TARGET, AMONG, AMONG_DEEP, AMONG_EYE, AMONG_SUN, AMONG_SKY, AMONG_GLOW, GLOW, SHADE } from './treecards.js';
 
 /**
  * The texture of leafAtlas(): its own smaller pictures, no colour space (the numbers are no colours). One size is read at a time: a
@@ -148,6 +148,7 @@ vec4 wxRow; // the leaves' row of SURFACE or the needles'
 #define wxMat wxRow
 vec3 leafWay = vec3(0.0), leafTop = vec3(0.0); bool leafIsNeedle = false; float leafMapped = 0.0; // leafTop: the way the leaf's upper face looks; leafMapped: how far the shadow map speaks here
 vec3 leafThrough() { return vLeafTint.y * vec3(1.28, 1.5, 0.78); } // the light that comes through a leaf, against what it throws back
+${GLOW}
 float leafSees(vec3 way, float wide) { return clamp(vLeafOpen.w + wide * dot(vLeafOpen.xyz, way), 0.0, 1.0); }
 float leafAmong(float up, float least) { return treeAmong(vLeafTint.z, up, vLeafTint.w, least); }
 void RE_Direct_Leaf(const in IncidentLight light, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
@@ -163,7 +164,8 @@ void RE_Direct_Leaf(const in IncidentLight light, const in vec3 p, const in vec3
 void RE_IndirectDiffuse_Leaf(const in vec3 irradiance, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   vec3 sent = RECIPROCAL_PI * irradiance * leafAmong(max(0.5, dot(leafIsNeedle ? n : leafTop, viewMatrix[1].xyz)), ${AMONG_SKY});
   if (leafIsNeedle) { r.indirectDiffuse += sent * mix(mix(0.72, 0.45, smoothstep(-0.2, 0.6, dot(n, viewMatrix[1].xyz))), 1.0, leafSees(n, 0.667)) * (material.diffuseColor + 0.012); return; }
-  r.indirectDiffuse += sent * mix(0.045, 0.9, leafSees(leafTop, 0.667)) * (dot(n, leafTop) > 0.0 ? material.diffuseColor + 0.01 : material.diffuseColor * leafThrough());
+  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, leafSees(leafTop, 0.667)) * (dot(n, leafTop) > 0.0 ? material.diffuseColor + 0.01 : material.diffuseColor * leafThrough())
+    + RECIPROCAL_PI * treeGlow(vLeafOpen.w, v, viewMatrix[1].xyz) * leafAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vLeafTint.y;
 }
 void RE_IndirectSpecular_Leaf(const in vec3 radiance, const in vec3 irradiance, const in vec3 cr, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   RE_IndirectDiffuse_Leaf(irradiance, p, n, v, cn, material, r); // three.js hands the light of the sky over here
@@ -219,7 +221,7 @@ export function woodShade(m) {
     sh.vertexShader = into(sh.vertexShader, [['#include <common>', `#include <common>\nattribute float open; uniform vec4 wxGround; varying float vWoodOpen, vWoodAmong; flat varying float vWoodSeason;${AMONG}${AMONG_EYE}`], ['#include <begin_vertex>', `#include <begin_vertex>${matrix('woodM')}\n  vWoodOpen = open; vWoodSeason = stand.z; vWoodAmong = treeAmong(${AMONG_DEEP('position.y')}, 0.7, treeCrowd(stand.w, woodM, wxGround.w), ${AMONG_SKY});`]]);
     sh.fragmentShader = into(sh.fragmentShader, [['#include <common>', '#include <common>\nvarying float vWoodOpen, vWoodAmong; flat varying float vWoodSeason;'], ['#include <lights_fragment_end>', `#include <lights_fragment_end>
   {
-    float bare = vWoodSeason < 0.0 ? 0.0 : max(wxGround.w, vWoodSeason), sunny = mix(vWoodOpen * vWoodOpen * (2.0 - vWoodOpen), 1.0, bare), airy = mix(vWoodOpen, 1.0, bare) * vWoodAmong;
+    float bare = vWoodSeason < 0.0 ? 0.0 : max(wxGround.w, vWoodSeason), sunny = mix(vWoodOpen * vWoodOpen * (2.0 - vWoodOpen), 1.0, bare), airy = mix(0.25 + 0.75 * vWoodOpen, 1.0, bare) * vWoodAmong;
     vec3 tone = vWoodSeason < 0.0 ? vec3(1.0) : mix(vec3(${JULY.map(NUM).join(', ')}), mix(vec3(${BARE.map(NUM).join(', ')}), vec3(1.0), wxGround.w), bare);
     reflectedLight.directDiffuse *= sunny * tone; reflectedLight.directSpecular *= sunny; reflectedLight.indirectDiffuse *= airy * tone; reflectedLight.indirectSpecular *= airy;
   }`]]);

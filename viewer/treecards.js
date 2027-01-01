@@ -51,13 +51,25 @@ export function fadeMesh(m) {
 // ---- the light in a wood ----
 /**
  * The trees beside a crown take the light from its sides: none at its top, most of it lower down, and more of a low sun's than of what comes from above. `deep`: how far a place is under the
- * top of its tree (AMONG_DEEP of its height as a share of the tree's); `up`: the upward part of the way to the light; `least`: what finds its way in all the same (of the sun AMONG_SUN, of the sky AMONG_SKY);
+ * top of its tree (AMONG_DEEP of its height as a share of the tree's); `up`: the upward part of the way to the light; `least`: what finds its way in all the same (of the sun AMONG_SUN, of the sky AMONG_SKY, of GLOW AMONG_GLOW);
  * `crowd`: how closely they stand (trees-math.js crowdBook), for the eye by AMONG_EYE.
  * Set beside the wood east of the campus as the photograph 5Ghhq8c has it (a quarter of it under .015, the mean .053): UNVERIFIED.
  */
 export const AMONG = `
 float treeAmong(float deep, float up, float crowd, float least) { return mix(1.0, least + (1.0 - least) * exp(-deep * (0.35 + 0.65 * min(2.5, sqrt(max(0.0, 1.0 - up * up)) / max(up, 0.2)))), crowd); }`;
-export const AMONG_DEEP = y => `7.0 * max(0.0, 0.8 - ${y})`, AMONG_SUN = '0.07', AMONG_SKY = '0.25';
+/**
+ * The sun's light that the leaves hand on from one to the next, until it comes out in the shade inside a crown: a share of the sun for a place that is `open` so far, and more of it for an eye that
+ * looks toward the sun (`v` to the eye, `l` to the sun). A shadow map knows nothing of it. The same for the leaves of a mesh and for a card. UNVERIFIED, by eye.
+ */
+export const GLOW = `
+vec3 treeHue(vec3 c) { return c * (1.0 + 0.4 * c / max(max(c.r, c.g), 1e-4)); } // from leaf to leaf light takes on more of their colour: red leaves pass on red
+#if NUM_DIR_LIGHTS > 0
+  vec3 treeGlow(float open, vec3 v, vec3 up) { vec3 l = directionalLights[0].direction; float c = max(0.0, -dot(v, l)); return directionalLights[0].color * smoothstep(-0.05, 0.2, dot(l, up)) * mix(0.05, 0.17, open) * (0.65 + 1.15 * c * c); }
+#else
+  vec3 treeGlow(float open, vec3 v, vec3 up) { return vec3(0.0); }
+#endif`;
+export const SHADE = '0.11'; // so much of the sky's light reaches a leaf where the crown is closed
+export const AMONG_DEEP = y => `7.0 * max(0.0, 0.8 - ${y})`, AMONG_SUN = '0.07', AMONG_SKY = '0.25', AMONG_GLOW = '0.4';
 /**
  * How much of that shade an eye sees on a tree that stands by the matrix `m`. The picture has one exposure for the whole campus, an eye has not: in a wood it opens to the shade.
  * So the trees next to an eye that is lower than they are look as they do alone, and those further off, or seen from above, have their shade (UNVERIFIED, by eye). When the leaves are down, a wood is open.
@@ -97,6 +109,7 @@ float cardAmong(float up, float least) { // how high the crown's face is there: 
   return treeAmong(${AMONG_DEEP('(0.5 + vCardAt.y * sqrt(1.0 - vCardAt.z * vCardAt.z) + vCardAt.z * sqrt(max(0.0, 0.18 - dot(vCardAt.xy, vCardAt.xy))))')}, up, vCardAt.w, least);
 }
 vec3 cardLeaf(int i) { return normalize(cardBase + (i > 1 ? viewMatrix[2].xyz : viewMatrix[0].xyz) * ((i & 1) == 0 ? 1.0 : -1.0) * 1.3 * (cardIsNeedle ? 0.5 : ${LEAN.toFixed(2)})); }
+${GLOW}
 vec3 cardThrough() { return vCardLeaf.x * vec3(1.28, 1.5, 0.78); }
 void RE_Direct_Card(const in IncidentLight light, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   vec3 l = light.direction, lit = vec3(0.0), sent = RECIPROCAL_PI * light.color * material.diffuseColor;
@@ -119,7 +132,8 @@ void RE_IndirectDiffuse_Card(const in vec3 irradiance, const in vec3 p, const in
   if (cardBare) { r.indirectDiffuse += sent * (0.92 + 0.13 * dot(v, cardUp)) * material.diffuseColor; return; }
   if (cardIsNeedle) { r.indirectDiffuse += sent * mix(mix(0.72, 0.45, smoothstep(-0.2, 0.6, dot(cardTop, cardUp))), 1.0, cardSees(cardTop, 0.667)) * (material.diffuseColor + 0.012); return; }
   float above = 0.2; for (int i = 0; i < 4; i ++) { vec3 m = cardLeaf(i); above += 0.2 * step(0.0, dot(m, cardUp) * dot(m, v)); } // so many leaves show the face that the sky lights
-  r.indirectDiffuse += sent * mix(0.045, 0.9, cardSees(cardTop, 0.667)) * mix(material.diffuseColor * cardThrough(), material.diffuseColor + 0.01, above);
+  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, cardSees(cardTop, 0.667)) * mix(material.diffuseColor * cardThrough(), material.diffuseColor + 0.01, above)
+    + RECIPROCAL_PI * treeGlow(cardT.x, v, cardUp) * cardAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vCardLeaf.x;
 }
 void RE_IndirectSpecular_Card(const in vec3 radiance, const in vec3 irradiance, const in vec3 cr, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   RE_IndirectDiffuse_Card(irradiance, p, n, v, cn, material, r);
