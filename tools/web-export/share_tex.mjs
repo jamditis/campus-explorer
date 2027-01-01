@@ -3,7 +3,7 @@
 // .blend. An image only one tile carries stays inside that tile; a shared file no tile names any more is
 // deleted; an image that is no longer shared goes back into its tile. Geometry bytes are copied, not decoded.
 //   node share_tex.mjs DIR            (site.sh runs it before share_geo and manifest.py)
-//   node share_tex.mjs DIR --embed    (SHARE_TEX=0: every image back inside its tile, tex/ removed)
+//   node share_tex.mjs DIR --embed    (every image back inside its tile, tex/ removed)
 import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, renameSync, rmSync, statSync, rmdirSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { parseGlb, buildGlb, contentName, sharedName, sharedSet, planFile, rewriteGlb, imagesOf } from './tex.mjs';

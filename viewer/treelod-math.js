@@ -1,7 +1,7 @@
 // Pure. Where a tree goes over from its meshes to its card and the shrubs' thinned leaf cards (trees.js, growntrees.js), without three.js.
 //
 // Trees: a grown tree has two versions (tree-grow-math.js mesh, crown-math.js cards) and a card (treecards.js). Where it crosses the distance, meshes and
-// card share its pixels by one screen dither for SWAP_S, one tree at a time, so that a tree changes evenly and nobody sees it, and an eye at rest sees none half changed.
+// card share its pixels by one screen dither for SWAP_S, each tree by itself, so that a tree changes evenly and nobody sees it, and an eye at rest sees none half changed.
 //
 // Shrubs: each shrub is a core and thousands of instanced leaf cards of 2 x 5 cm. Past SHRUB_REACH (from the
 // camera to the box of a card batch) one card in SHRUB_THIN is drawn, grown by sqrt(SHRUB_THIN) about its own

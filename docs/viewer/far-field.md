@@ -5,10 +5,9 @@
 What is not the campus: `skirt.glb` (the 4 km 3DEP ground; the lite profile loads its light version `lite/skirt.glb`), `context.glb` (campus terrain, roads and paths, the far
 3DEP ground `BD_farfield_3DEP_ortho` out to 29 km, the mid-distance houses, street trees and canopy out to 10 km),
 `skyline.glb` (New York; see "Skyline" in [skyline.md](skyline.md)), `plain.glb` (what stands between; see "The plain before the city"), `n_context.glb`, `sw_context.glb`, `far_houses.glb`, `lakes.glb`, `far_trees.bin` and `landcover.webp`. Three
-facts set what of it can be seen. The haze (see "Haze" below) leaves 75 % of a surface's own colour at 2 km, 59 %
-in red and 43 % in blue at 4 km, 30 % and 6 % at 20 km (before it, 31 % at 4 km and nothing past 10 km). The camera's far plane (`app.js`) is 33 km. The flight limit keeps the
-camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as blue-grey
-shapes, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
+facts set what of it can be seen. The haze (see "Haze" below) fades far surfaces. The flight limit keeps the
+camera within about 2.5 km of the origin. So past 10 km the ground, the ridges and the skyline show as shapes
+without detail, and a 30 m wide building there is under 3 px wide at the walk view's 68 degrees on a 1080 px screen.
 
 ## The town's lakes
 
@@ -61,10 +60,10 @@ and of the far houses:
   outer 5 % of the sun's shadow box on a wavy line (`shadowmap_pars_fragment`), so the box's end draws no line. The
   colour at every distance is `landcover.webp` (OpenStreetMap) read by position, times `LAND_LIFT`: one tone by
   position on both meshes. Near the camera the lawn texture's light and dark stays on it, fading out from 150 to 600 m (the ground's colour divided
-  out). On the skirt, the map's grey (roads and car parks; rail and built land keep their map colour) is drawn sharp and dark. On the model's ground it
-  becomes the map's open-land colour (`LAND_BASE`), because the model has its own roads there. Near the camera
+  out). On both meshes the map's grey (roads and car parks; rail and built land keep their map colour) becomes
+  the map's open-land colour (`LAND_BASE`), and the street map (below) draws the streets sharp over it. Near the camera
   (full under 600 m, gone by 1500 m, both meshes alike), the map is read at a coarser mip (bias 1.5), so its 2 m
-  patches have soft edges and the skirt's near roads are softer. Its dark woods are lifted to the luminance of
+  patches have soft edges. Its dark woods are lifted to the luminance of
   `LAND_BASE`, and its tone is pulled 60 % toward `LAND_BASE`, so open land reads as rough grass and not
   camouflage. From afar the map is as it was. `LAND_LIFT` brings the map to the photographs: a sunlit lawn is about a
   seventh as light as the white walls beside it, near and far. The map's water has a lift of its own (`WATER_LIFT`, UNVERIFIED,
@@ -96,7 +95,7 @@ and of the far houses:
   Hackensack, Newark Bay and the Hudson show as lighter bands at a grazing view. Past the box the ground takes the
   box's mean built-up share. `FAR_OPEN`, `FAR_BUILT` and `FAR_WATER` in `farview-math.js`; UNVERIFIED colours, set by
   eye. The skirt and the model's ground take their land cover from `landcover.webp` (OpenStreetMap) under the crowns.
-- It changes the albedo (and the water's roughness) and the specular share only, so it is lit, shadowed and hazed like
+- It changes the albedo, the water's roughness, the specular share, and the ground's normal and night light (`farGlow`), so it is lit, shadowed and hazed like
   the ground. Lawn, mulch, gravel, concrete and pavers keep part of their specular light (`SPEC` in `look.js`: grass
   and mulch 0.3, the rest 0.6; a uniform in `texturize`), so a low view toward the sun puts no pale sheen on a lawn
   and no cream glare on paving. The far 3DEP ground keeps the lawn's share, applied once; water keeps all of its. No extra

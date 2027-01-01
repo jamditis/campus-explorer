@@ -45,8 +45,8 @@ photographs trees hide nearly all of them.
 
 ## Night sky
 
-What the sky shows after sunset, for the date and time chosen under Sun and weather. Nothing here runs per frame except
-following the camera; a still view is not redrawn.
+What the sky shows after sunset, for the date and time chosen under Sun and weather. The stars and the moon run nothing per frame except following the camera, and
+they do not redraw a still view. The flashing obstruction lamps (below) do.
 
 - **Stars** (`viewer/sky.js`, `viewer/sky-math.js`). The 892 stars of the Yale Bright Star Catalogue brighter than
   magnitude 4.5 (`viewer/stars.json`, 24 kB, 10 kB compressed), at their J2000 positions turned to the campus horizon
@@ -141,7 +141,7 @@ afternoon or the film's. `viewer/clocks.js` turns their hands; the pure parts ar
   when an angle changed. Nothing runs per frame. Seconds count too, so a hand may stand between two marks.
 - **One pair of hands.** A tile with a clock is in no detail level (`hasClock` in `tools/web-export/pack.mjs`): it is drawn
   whole at every distance and stays in memory on lite. The dial and its hands are culled together, as if their radius
-  were 20 m (`CLOCK_R` in `look.js`: to 1,000 m on Low), so a dial never stands without its hands.
+  were 20 m (`CLOCK_R` in `look.js`), so a dial never stands without its hands.
 - **No obstacle, no shadow.** The hands are left out of the collision (`world.js`). Dial and hands cast no shadow: they
   hang closer to the wall than the shadow map can tell apart.
 - **In front of the wall from afar.** From 650 m the depth buffer cannot tell a dial from the wall 5 cm behind it, so dial,
