@@ -266,6 +266,8 @@ app.standBefore = async place => {
   let to = null;
   if (await app.player.teleport(x, z, null, { outside: () => (to = landing.spot(x, z, null)) }) && to?.face) app.player.faceToward(to.face.x, to.face.z);
 };
+/** A square has come in under the walker (bloomfield.js): on its ground, and not in a house. */
+app.settle = () => app.player.settle(at => landing.spot(at.x, at.z, null));
 /** To what the search found (viewer/find.js), in its own place, gone to first: on foot before it, else a view of it. `map`: the place it is in, null the campus. */
 app.goToFound = async (place, { map = null, walk = app.state.mode === 'walk' } = {}) => {
   const onFoot = walk && place.kind !== 'room', go = opts => (onFoot ? app.standBefore(place) : app.goToPlace(place, opts)); // the flight to a room ends on foot in it

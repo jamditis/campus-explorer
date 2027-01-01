@@ -264,8 +264,8 @@ export function createPlayer(app) {
     } finally { if (my === seq) busy = false; }
   }
 
-  /** New ground has come in where the walker stands: they stand on it, or begin anew where a house stands now. A move that is under way sees it by itself. */
-  function settle() { if (placed && !busy && app.state.mode === 'walk') teleport(position.x, position.z, position.y).then(ok => ok === false && respawn()); }
+  /** New ground has come in where the walker stands: they stand on it, or where `outside(at)` says when a house stands there now. A move that is under way sees it by itself. */
+  function settle(outside) { if (placed && !busy && app.state.mode === 'walk') teleport(position.x, position.z, position.y, { outside: () => outside(position) }).then(ok => ok === false && respawn()); }
 
   /** Turn to look level toward (x, z). */
   function faceToward(x, z) {
