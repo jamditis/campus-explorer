@@ -181,6 +181,17 @@ test('the published graph takes a step-free walker over the bridge to the other 
   assert.ok(r && r.length < 110, `straight over the bridge, not round: ${r?.length}`);
 });
 
+test('the graph of Bloomfield leads from the station to each of its entrances, mostly off the roadway', () => {
+  const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}`, import.meta.url), 'utf8'));
+  const g = parsePaths(json('paths-bloomfield.json'), json('paths-blocked-bloomfield.json')), open = parsePaths(json('paths-bloomfield.json')), { places } = json('bloomfield.json');
+  const from = places.find(p => p.name === 'Bloomfield station'), to = places.filter(p => p !== from && g.entrances.has(p.osm));
+  assert.ok(to.length > 30, `${to.length} places with an entrance`);
+  let all = 0, street = 0;
+  for (const p of to) { const r = route(g, from, p) ?? route(open, from, p); assert.ok(r, p.name); // (over a blocked edge where no other way is left, as route.js does)
+    all += r.length; street += r.street; }
+  assert.ok(street < all * 0.1, `${Math.round(street)} of ${Math.round(all)} m along a street`);
+});
+
 test('a walk begins on the way to the door, eight metres before it, and looks at it', () => {
   // the building's middle at (0, 0), its door at (0, 10), one path along the wall and one away from it
   const g = parsePaths({ nodes: [0, 10, 20, 10, 0, 40, 0, -30], edges: [[0, 1, 0, 0], [0, 2, 0, 0]], entrances: [{ osm: 'b', node: 0, mapped: true }, { osm: 'b', node: 3, mapped: false }] });
