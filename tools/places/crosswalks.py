@@ -1,7 +1,8 @@
-"""The marked crossings of a town, as its model draws them: the plan gives each crossing of the map
-bars (`white` in plan.json), the main streets have theirs by hand as places along the street
-(streetlines.py), and the middle of the town as lines (sixcorners.py). Read as data: the modules
-that draw them need libraries that a build of the paths does not have.
+"""The marked crossings of a town, as its model draws them: the plan gives each crossing of the
+map bars (`white` in plan.json), the main streets have theirs by hand as places along the street
+(`MARKED` of a module in the town's folder), and the middle of the town as lines (`CROSSINGS`, each
+with its two ends and a way). Read as data: the modules that draw them need libraries that a build
+of the paths does not have.
 """
 
 import ast
@@ -139,27 +140,22 @@ def same(one: tuple, two: tuple) -> bool:
 def crosswalks(folder: Path, white: list) -> list:
     """[(one end, the other)] of the marked crossings, in metres of the plan: their middle lines."""
     out = barred(white)
-    lines = folder / "streetlines.py"
-    hand = []
-    if lines.exists():
-        names = constants(lines)
-        streets = json.loads((folder / "streets.json").read_text())["streets"]
-        for name, rows in value(names["MARKED"], names):
+    hand, middle = [], []
+    for path in sorted(folder.glob("*.py")):
+        names = constants(path)
+        for name, rows in value(names["MARKED"], names) if "MARKED" in names else ():
+            streets = json.loads((folder / "streets.json").read_text())["streets"]
             way = Way(streets, name, rows.get("part"))
             bars = [[way.at(*p) for p in (r[0], r[-1])] for r in rows.get("bar", ())]
             # two lines, one after the other along the street, are one crossing
             for one, two in zip(bars[::2], bars[1::2], strict=True):
-                hand.append(
-                    tuple(
-                        ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
-                        for p, q in zip(one, two, strict=True)
-                    )
-                )
+                ends = zip(one, two, strict=True)
+                hand.append(tuple(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2) for p, q in ends))
             hand += [(way.at(*a), way.at(*b)) for a, b, _wide in rows.get("rungs", ())]
-    middle = folder / "sixcorners.py"
-    if middle.exists():
-        names = constants(middle)
-        hand += [(tuple(a), tuple(b)) for a, b, _way in value(names["CROSSINGS"], names)]
+        for row in value(names["CROSSINGS"], names) if "CROSSINGS" in names else ():
+            if isinstance(row[0], list | tuple):  # a place with a name has the same list name
+                middle.append((tuple(row[0]), tuple(row[1])))
+    hand = [m for m in hand if not any(same(m, n) for n in middle)] + middle
     out += hand
     return [
         m

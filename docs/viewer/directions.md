@@ -20,7 +20,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - A street that has a drawn walk in `plan.json` and none on the map gets its walk from the plan, in the middle of the paving. Paving narrower than 0.8 m is a curb.
 - The ends of these walks join the next walk round the corner, cross the street at a corner, and part where they cross a drive, so that a route can turn in.
 - Only the largest connected piece stays, because no route leads to the others.
-- A crossing lies in the middle of the marked one (`mark`). `tools/places/crosswalks.py` reads where the model paints them: the bars in `plan.json`, and the crossings of the main streets in `streetlines.py` and `sixcorners.py`. A marked crossing that meets no walk on one side keeps the line of the map.
+- A crossing lies in the middle of the marked one (`mark`). `tools/places/crosswalks.py` reads where the model paints them: the bars in `plan.json`, and the lists `MARKED` and `CROSSINGS` in the modules of the town's folder. A marked crossing that meets no walk on one side keeps the line of the map.
 - Where a walk or a crossing meets the next one in a side step (`JOG_M`, up to 6 m), the graph gets a straight way past it, if the ground there is paved or lies inside the stripes (`shorten`).
 - Each of the `edges` but stairs has a fifth number (`rooms`): how far a walker may leave its middle, in decimetres, 16 times the side to the right of a to b and the other side. A walk ends with the paving and a street with the lawn. On a crossing the line stays within 0.4 m of the middle.
 

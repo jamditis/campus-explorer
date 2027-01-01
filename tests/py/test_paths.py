@@ -287,7 +287,7 @@ class Town(unittest.TestCase):
         white = json.loads((folder / "plan.json").read_text())["white"]
         lines = crosswalks.crosswalks(folder, white)
         self.assertGreater(len(lines), 100)
-        # the one from the island to the Six Points shops, drawn by hand in sixcorners.py
+        # the one from the island to the Six Points shops, drawn by hand in CROSSINGS
         self.assertIn(((-26.5, -325.5), (-39.9, -337.9)), lines)
         self.assertEqual(sum(crosswalks.same(line, lines[-1]) for line in lines), 1)
 
