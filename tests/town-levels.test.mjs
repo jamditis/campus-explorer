@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
 const skip = !existsSync(new URL('../tools/web-export/node_modules/meshoptimizer', import.meta.url)) && 'the export\'s node tools are not installed';
-const { LISTS, listsOf, near, partsOf, smears } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
+const { LISTS, listsOf, near, partsOf, smears, worthOf } = skip ? {} : await import('../tools/web-export/town_levels.mjs');
 if (!skip) await (await import('../tools/web-export/node_modules/meshoptimizer/index.js')).MeshoptSimplifier.ready;
 
 /** Flat cells of 1 m that share no points: { P, N, C, list }; `at(x, y)` gives a cell's corner and color. */
@@ -50,4 +50,9 @@ test('a wide list is measured right in its wide cells', { skip }, () => {
 });
 test('triangles that meet at a place are one part, also with points of their own', { skip }, () => {
   const P = Float32Array.from([0, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 0, 0, 1, 1, 0, 1, 9, 0, 0, 10, 0, 0, 9, 0, 1]), { of, count } = partsOf([0, 1, 2, 3, 4, 5, 6, 7, 8], P); assert.equal(count, 2); assert.equal(of[0], of[5]); assert.notEqual(of[0], of[6]);
+});
+
+test('only the lists that save enough for their bytes are kept', { skip }, () => {
+  assert.deepEqual(worthOf([{ count: 900, bytes: 900 }, { count: 300, bytes: 200 }, { count: 290, bytes: 200 }], 1000), [1]); assert.deepEqual(worthOf([null, { count: 950, bytes: 800 }, null], 1000), []);
+  assert.deepEqual(worthOf([null, null, null], 1000), []); assert.deepEqual(worthOf([null, null, { count: 0, bytes: 20 }], 100), [2], 'a list with nothing in it costs next to nothing');
 });

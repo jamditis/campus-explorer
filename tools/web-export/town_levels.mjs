@@ -9,6 +9,7 @@ import { availableParallelism } from 'node:os';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
+import { gzipSync } from 'node:zlib';
 import { MeshoptDecoder, MeshoptEncoder, MeshoptSimplifier } from 'meshoptimizer';
 import { buildGlb, parseGlb } from './tex.mjs';
 import { nearTo } from './tridist.mjs';
@@ -17,6 +18,8 @@ import { nearTo } from './tridist.mjs';
 export const LISTS = [{ error: 0.12, turn: 0.1 }, { error: 0.25, turn: 0.2 }, { error: 0.5, turn: 0.3 }];
 const FEWEST = 60;     // triangles: a mesh of fewer stays as it is
 const WORTH = 0.75;    // a list must have less than this share of the one before it
+const SEEN = [0.14, 0.36, 0.44]; // the share of views in which a mesh is as far off as each level asks (24 eyes on Broad Street and in the air)
+const PRICE = 0.6;     // triangles that a byte of download must save in the mean view: all lists were 1.4 MB, these are under half and keep three quarters of the saving
 const MOVES = /^(BF_flag|CLOCK_|DOOR_)/; // what moves keeps its shape
 const GROUND = /lawn|asphalt|walk|kerb|ground|grass|paving|plaza/i; // its edge meets another mesh: it stays, so that no gap opens
 const ROWS = /fence|picket|iron|rail/i; // narrow parts close together are a dark line from far off: they stay
@@ -102,6 +105,17 @@ export function listsOf(index, points, normals, { edge = false, rows = false, co
   return out;
 }
 
+/** The lists of a mesh that are worth their download: the set that saves the most triangles for the PRICE of its bytes. `lists`: null or { count, bytes } by level; `full`: the triangles of the mesh. Gives the levels to keep. */
+export function worthOf(lists, full) {
+  let best = 0, keep = [];
+  for (let set = 1; set < 1 << lists.length; set++) {
+    const levels = lists.map((_, k) => k).filter(k => set >> k & 1); if (levels.some(k => !lists[k])) continue;
+    let drawn = full, worth = 0; lists.forEach((list, k) => { if (levels.includes(k)) { drawn = list.count; worth -= PRICE * list.bytes; } worth += SEEN[k] * (full - drawn); });
+    if (worth > best) { best = worth; keep = levels; }
+  }
+  return keep;
+}
+
 /** The file again with the lists in it: { glb, full, lists: triangles by level }, or null when it has them already. */
 export function withLists(u8) {
   const { json, bin } = parseGlb(u8); if (json.meshes.some(m => m.primitives.some(p => p.extras?.far))) return null;
@@ -113,13 +127,14 @@ export function withLists(u8) {
       if (p.indices === undefined || (p.mode ?? 4) !== 4) continue;
       const index = Uint32Array.from(read(p.indices)); full += index.length / 3; const kind = json.materials?.[p.material]?.name ?? ''; if (MOVES.test(name) || PAINT.test(kind)) { LISTS.forEach((_, k) => { lists[k] += index.length / 3; }); continue; }
       const points = read(p.attributes.POSITION).map((v, i) => v * scale[i % 3]), normals = p.attributes.NORMAL === undefined ? null : read(p.attributes.NORMAL), got = listsOf(index, points, normals, { edge: GROUND.test(kind), rows: ROWS.test(kind), colors: p.attributes.COLOR_0 === undefined ? null : read(p.attributes.COLOR_0) }), far = []; let drawn = index.length;
-      LISTS.forEach((_, k) => {
-        const list = got[k]; if (!list) { far.push(k ? far[k - 1] : null); lists[k] += drawn / 3; return; } drawn = list.length; lists[k] += drawn / 3;
-        if (!list.length) { far.push(-1); return; } // nothing of it is left at that distance
-        const wide = points.length / 3 > 65535 ? 4 : 2, raw = new Uint8Array((wide === 4 ? list : Uint16Array.from(list)).buffer), packed = MeshoptEncoder.encodeGltfBuffer(raw, list.length, wide, 'TRIANGLES'), at = size;
-        parts.push(packed, new Uint8Array((4 - packed.length % 4) % 4)); size += packed.length + (4 - packed.length % 4) % 4; fallback += (4 - fallback % 4) % 4;
-        json.bufferViews.push({ buffer: 1, byteOffset: fallback, byteLength: raw.length, target: 34963, extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: at, byteLength: packed.length, mode: 'TRIANGLES', byteStride: wide, count: list.length } } }); fallback += raw.length;
-        json.accessors.push({ type: 'SCALAR', componentType: wide === 4 ? 5125 : 5123, count: list.length, bufferView: json.bufferViews.length - 1 }); far.push(json.accessors.length - 1);
+      const wide = points.length / 3 > 65535 ? 4 : 2, packed = got.map(list => { if (!list) return null; const raw = new Uint8Array((wide === 4 ? list : Uint16Array.from(list)).buffer), data = list.length ? MeshoptEncoder.encodeGltfBuffer(raw, list.length, wide, 'TRIANGLES') : new Uint8Array(0); return { count: list.length / 3, raw, data, bytes: gzipSync(data).length }; });
+      const keep = worthOf(packed, index.length / 3);
+      packed.forEach((list, k) => {
+        if (!keep.includes(k)) { far.push(k ? far[k - 1] : null); lists[k] += drawn / 3; return; } drawn = 3 * list.count; lists[k] += list.count;
+        if (!list.count) { far.push(-1); return; } // nothing of it is left at that distance
+        const { raw, data } = list, at = size, pad = (4 - data.length % 4) % 4; parts.push(data, new Uint8Array(pad)); size += data.length + pad; fallback += (4 - fallback % 4) % 4;
+        json.bufferViews.push({ buffer: 1, byteOffset: fallback, byteLength: raw.length, target: 34963, extensions: { EXT_meshopt_compression: { buffer: 0, byteOffset: at, byteLength: data.length, mode: 'TRIANGLES', byteStride: wide, count: drawn } } }); fallback += raw.length;
+        json.accessors.push({ type: 'SCALAR', componentType: wide === 4 ? 5125 : 5123, count: drawn, bufferView: json.bufferViews.length - 1 }); far.push(json.accessors.length - 1);
       });
       if (far.some(a => a !== null)) p.extras = { ...p.extras, far };
     }
