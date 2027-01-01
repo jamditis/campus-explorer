@@ -1,7 +1,7 @@
 name: site
 # Builds the site and publishes it at Cloudflare (redhawk.world) from the committed files (tools/web-export/site.sh: detail levels, shared
 # images and geometry, tree lists, manifest). Only the CI workflow can ask for a deploy, after
-# its checks pass on main. Pull requests build the generated files without committing them (#136).
+# its checks pass on main; when that run built and tested the site, that one is published and nothing is built here. Pull requests build the generated files without committing them (#136).
 
 on:
   pull_request:
@@ -11,6 +11,10 @@ on:
       deploy:
         type: boolean
         default: false
+      tested:
+        description: The artifact of this run that holds the tested site (site.tar). Empty builds the site here
+        type: string
+        default: ''
     secrets:
       # a workflow that is called gets the key of its environment only when the caller names it
       CLOUDFLARE_API_TOKEN:
@@ -27,6 +31,7 @@ concurrency:
 jobs:
   build:
     name: site
+    if: ${{ !inputs.tested }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -46,15 +51,7 @@ jobs:
       - name: Build the site
         run: tools/web-export/site.sh _site
       - name: Sizes
-        run: |
-          {
-            echo "### Site build"
-            echo "| | bytes |"
-            echo "|---|---|"
-            echo "| whole site | $(du -sb _site | cut -f1) |"
-            for d in models/main models/main/levels models/main/land models/main/geo models/main/tex; do echo "| $d | $(du -sb _site/$d | cut -f1) |"; done
-            echo "| manifest total_bytes | $(python3 -c "import json;print(json.load(open('_site/models/main/manifest.json'))['total_bytes'])") |"
-          } >> "$GITHUB_STEP_SUMMARY"
+        run: tools/ci/site_sizes.sh _site >> "$GITHUB_STEP_SUMMARY"
       - name: Pack the site for Cloudflare
         if: inputs.deploy && github.ref == 'refs/heads/main'
         run: tar -cf site.tar _site
@@ -69,7 +66,7 @@ jobs:
 
   cloudflare:
     # tools/edge/README.md. The environment gives its key to main alone, and only the publish step gets it
-    if: inputs.deploy && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && inputs.deploy && github.ref == 'refs/heads/main' && (inputs.tested || needs.build.result == 'success') }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -87,7 +84,7 @@ jobs:
         run: npm ci --ignore-scripts --prefix tools/edge
       - uses: actions/download-artifact@v8
         with:
-          name: site
+          name: ${{ inputs.tested || 'site' }}
       - name: Unpack the site
         run: tar -xf site.tar && rm site.tar
       - name: The last site and what the releases before it dropped
