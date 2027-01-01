@@ -64,7 +64,7 @@ float treeAmong(float deep, float up, float crowd, float least) { return mix(1.0
 export const GLOW = `
 vec3 treeHue(vec3 c) { return c * (1.0 + 0.4 * c / max(max(c.r, c.g), 1e-4)); } // from leaf to leaf light takes on more of their colour: red leaves pass on red
 #if NUM_DIR_LIGHTS > 0
-  vec3 treeGlow(float open, vec3 v, vec3 up) { vec3 l = directionalLights[0].direction; float c = max(0.0, -dot(v, l)); return directionalLights[0].color * smoothstep(-0.05, 0.2, dot(l, up)) * mix(0.05, 0.17, open) * (0.65 + 1.15 * c * c); }
+  vec3 treeGlow(float open, vec3 v, vec3 up) { vec3 l = directionalLights[0].direction; float c = max(0.0, -dot(v, l)); return directionalLights[0].color * smoothstep(-0.05, 0.2, dot(l, up)) * mix(0.1, 0.34, open) * (0.65 + 1.15 * c * c); }
 #else
   vec3 treeGlow(float open, vec3 v, vec3 up) { return vec3(0.0); }
 #endif`;
@@ -132,11 +132,11 @@ void RE_IndirectDiffuse_Card(const in vec3 irradiance, const in vec3 p, const in
   if (cardBare) { r.indirectDiffuse += sent * (0.92 + 0.13 * dot(v, cardUp)) * material.diffuseColor; return; }
   if (cardIsNeedle) { r.indirectDiffuse += sent * mix(mix(0.72, 0.45, smoothstep(-0.2, 0.6, dot(cardTop, cardUp))), 1.0, cardSees(cardTop, 0.667)) * (material.diffuseColor + 0.012); return; }
   float above = 0.2; for (int i = 0; i < 4; i ++) { vec3 m = cardLeaf(i); above += 0.2 * step(0.0, dot(m, cardUp) * dot(m, v)); } // so many leaves show the face that the sky lights
-  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, cardSees(cardTop, 0.667)) * mix(material.diffuseColor * cardThrough(), material.diffuseColor + 0.01, above)
-    + RECIPROCAL_PI * treeGlow(cardT.x, v, cardUp) * cardAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vCardLeaf.x;
+  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, cardSees(cardTop, 0.667)) * mix(material.diffuseColor * cardThrough(), material.diffuseColor + 0.01, above);
 }
 void RE_IndirectSpecular_Card(const in vec3 radiance, const in vec3 irradiance, const in vec3 cr, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   RE_IndirectDiffuse_Card(irradiance, p, n, v, cn, material, r);
+  if (!cardBare && !cardIsNeedle) r.indirectDiffuse += RECIPROCAL_PI * treeGlow(cardT.x, v, cardUp) * cardAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vCardLeaf.x;
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Card

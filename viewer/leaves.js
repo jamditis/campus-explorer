@@ -164,11 +164,11 @@ void RE_Direct_Leaf(const in IncidentLight light, const in vec3 p, const in vec3
 void RE_IndirectDiffuse_Leaf(const in vec3 irradiance, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   vec3 sent = RECIPROCAL_PI * irradiance * leafAmong(max(0.5, dot(leafIsNeedle ? n : leafTop, viewMatrix[1].xyz)), ${AMONG_SKY});
   if (leafIsNeedle) { r.indirectDiffuse += sent * mix(mix(0.72, 0.45, smoothstep(-0.2, 0.6, dot(n, viewMatrix[1].xyz))), 1.0, leafSees(n, 0.667)) * (material.diffuseColor + 0.012); return; }
-  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, leafSees(leafTop, 0.667)) * (dot(n, leafTop) > 0.0 ? material.diffuseColor + 0.01 : material.diffuseColor * leafThrough())
-    + RECIPROCAL_PI * treeGlow(vLeafOpen.w, v, viewMatrix[1].xyz) * leafAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vLeafTint.y;
+  r.indirectDiffuse += sent * mix(${SHADE}, 0.9, leafSees(leafTop, 0.667)) * (dot(n, leafTop) > 0.0 ? material.diffuseColor + 0.01 : material.diffuseColor * leafThrough());
 }
 void RE_IndirectSpecular_Leaf(const in vec3 radiance, const in vec3 irradiance, const in vec3 cr, const in vec3 p, const in vec3 n, const in vec3 v, const in vec3 cn, const in PhysicalMaterial material, inout ReflectedLight r) {
   RE_IndirectDiffuse_Leaf(irradiance, p, n, v, cn, material, r); // three.js hands the light of the sky over here
+  if (!leafIsNeedle) r.indirectDiffuse += RECIPROCAL_PI * treeGlow(vLeafOpen.w, v, viewMatrix[1].xyz) * leafAmong(0.7, ${AMONG_GLOW}) * treeHue(material.diffuseColor) * vLeafTint.y; // here alone: three.js calls the function above twice
 }
 #undef RE_Direct
 #define RE_Direct RE_Direct_Leaf
