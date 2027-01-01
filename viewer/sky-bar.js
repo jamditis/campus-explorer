@@ -47,9 +47,9 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
     const handle = handleAt(height, minute); if (bar.dataset.handle !== handle) { bar.dataset.handle = handle; $('sun-handle').innerHTML = icon(HANDLE[handle]); }
     const day = `${p.year}-${pad(p.month)}-${pad(p.day)}`; $('sun-date').value = day; $('sun-clock').value = `${pad(p.hour)}:${pad(p.minute)}`;
     if (day !== dayDrawn) {
-      dayDrawn = day; const noon = zonedDate({ ...p, hour: 12, minute: 0, second: 0 }).getTime();
+      dayDrawn = day;
       // the ends of the slider's way are half a handle inside the track
-      $('sun-track').style.background = skyGradient(m => sunPosition(new Date(noon + (m - 720) * 60000), CAMPUS.lat, CAMPUS.lon).elevation, k => `calc(22px + ${k.toFixed(4)} * (100% - 44px))`);
+      $('sun-track').style.background = skyGradient(m => sunPosition(zonedDate({ ...p, hour: Math.floor(m / 60), minute: m % 60, second: 0 }), CAMPUS.lat, CAMPUS.lon).elevation, k => `calc(22px + ${k.toFixed(4)} * (100% - 44px))`);
     }
     $('sky-now').setAttribute('aria-pressed', now);
     for (const [kind, list, chosen] of [['weather', WEATHER, name], ['season', SEASON, season]]) {
@@ -63,11 +63,12 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
   app.on('frame', () => { if (!bar.hidden && bare() !== wasBare) { wasBare = bare(); show(); } }); // the leaves go and come back some seconds after the snow
 
   // ---- what the visitor asks for ----
+  const lies = () => app.weather.state.white > 0 || app.weather.state.bare > 0; // snow on the ground, or leaves still off after it
   /** Snow does not stay on a day with leaves that someone asked for: it is gone at once, with what lies on the ground. */
   function thaw({ month, day }) {
     if (bareOn(month, day)) return;
     if (app.weather.name === 'snow') app.weather.set('clear', { seconds: 0 });
-    else if (app.weather.state.bare > 0) { if (app.weatherNow.on) app.weatherNow.follow({ seconds: 0 }); else app.weather.set(app.weather.name, { seconds: 0 }); }
+    else if (lies()) { if (app.weatherNow.on) app.weatherNow.follow({ seconds: 0 }); else app.weather.set(app.weather.name, { seconds: 0 }); }
   }
   const follow = () => { if (!app.season) app.setSeason(true); };
   function setDay(d) { follow(); app.setTime(zonedDate({ ...parts(), ...d })); thaw(d); }
@@ -78,7 +79,7 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
   }
   function rightNow() {
     follow(); app.followTime();
-    app.weatherNow.follow(app.weather.state.bare > 0 && !bareOn(parts().month, parts().day) ? { seconds: 0 } : undefined);
+    app.weatherNow.follow(lies() && !bareOn(parts().month, parts().day) ? { seconds: 0 } : undefined);
   }
   const setWeather = name => (name === 'now' ? app.weatherNow.follow() : app.weather.set(name));
   /** While the slider moves the shadows follow four times a second (setTime `step`); they are drawn in full when it is let go. */

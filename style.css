@@ -626,8 +626,8 @@ body.away :is(#load-rest,.follow,#tool-tour,#tool-cinema){display:none}
 
 /* ---- the bar for sun and weather on a narrow screen: the full width, over the compass and the small map; on foot and in flight it
    stands under the header, clear of the thumbs, the prompts beside a card or a train and the sticks ---- */
-@media (max-width:759px) and (min-height:521px){
-  #sky{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;bottom:calc(max(var(--hud-top,0px),var(--tour-top,0px),72px) + 8px)}
+@media (max-width:759px) and (min-height:521px),(max-width:639px){
+  #sky{left:max(8px,env(safe-area-inset-left));right:max(8px,env(safe-area-inset-right));width:auto;bottom:min(max(var(--hud-top,0px),var(--tour-top,0px),72px) + 8px,100dvh - var(--top-h,96px) - 142px)}
   body:not([data-mode=orbit]) #sky{bottom:auto;top:calc(max(var(--top-h,96px),var(--follow-end,0px)) + 8px)}
   body:has(#sky:not([hidden])) .hud-scale{visibility:hidden}
   body:not([data-mode=orbit]):has(#sky:not([hidden])) #toast{bottom:auto;top:calc(var(--sky-end,0px) + 8px)}
@@ -637,6 +637,6 @@ body.away :is(#load-rest,.follow,#tool-tour,#tool-cinema){display:none}
 }
 @media (max-width:759px) and (min-height:700px){#sky.drawn .sky-time{display:block}.sky-drawer{margin-bottom:8px}}
 @media (max-width:374px){#sky .sky-chevron{display:none}#sky-now svg{display:none}}
-@media (max-height:520px){#sky{--from:calc(254px + env(safe-area-inset-left));left:max(var(--from),calc(50% - 280px));width:min(560px,calc(100vw - var(--from) - 100px - env(safe-area-inset-right)));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}
+@media (max-height:520px) and (min-width:640px){#sky{--from:calc(254px + env(safe-area-inset-left));left:max(var(--from),calc(50% - 280px));width:min(560px,calc(100vw - var(--from) - 100px - env(safe-area-inset-right)));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}
   body:has(#sky:not([hidden])) #card-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the bar, where the other prompts stand */
 }

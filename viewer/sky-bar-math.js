@@ -25,7 +25,7 @@ export function skyColour(elevation) {
 }
 /** The day as a CSS gradient. `heightAt(minute)`: the sun's height; `at(share)`: where that share of the day stands on the track. */
 export function skyGradient(heightAt, at = k => `${(k * 100).toFixed(1)}%`) {
-  return `linear-gradient(90deg,${Array.from({ length: 73 }, (_, i) => `rgb(${skyColour(heightAt(i * 20))}) ${at(i / 72)}`).join(',')})`;
+  return `linear-gradient(90deg,${Array.from({ length: 73 }, (_, i) => `rgb(${skyColour(heightAt(Math.min(i * 20, 1439)))}) ${at(i / 72)}`).join(',')})`;
 }
 /** The handle: the sun, the sun at the horizon on its way up or down, or the moon. */
 export const handleAt = (elevation, minute) => (elevation > 6 ? 'sun' : elevation < -4 ? 'moon' : minute < 720 ? 'sunrise' : 'sunset');
