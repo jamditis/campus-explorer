@@ -515,13 +515,18 @@ const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
 function groundUnder(x, z, y) {
   const w = app.world; let low;
   if (w.isReady(x, z)) {
-    let found = false; // nothing under the first sheet of land that the point is over changes the answer
-    const cast = top => {
-      const h = !found && w.raycast(_from.set(x, top, z), DOWN); if (!h) return null;
-      const name = h.object.name, land = !BUILT.test(name); found = land && h.normal.y >= FLAT && h.point.y <= y + SUNK;
-      return { y: h.point.y, ny: land ? h.normal.y : 0, name };
+    // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
+    const sheets = top => {
+      let found = false;
+      return surfacesDown(from => {
+        const h = !found && w.raycast(_from.set(x, from, z), DOWN, from + 500); if (!h) return null;
+        const name = h.object.name, land = !BUILT.test(name); found = land && h.normal.y >= FLAT && h.point.y <= y + SUNK;
+        return { y: h.point.y, ny: land ? h.normal.y : 0, name };
+      }, top);
     };
-    const land = landIn(surfacesDown(cast, app.bounds.max.y + 50), y);
+    let near = sheets(y + SUNK + LAYER); // what stands higher over the point is not asked for
+    if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
+    const land = landIn(near, y);
     if (land !== null) return land;
     low = w.groundsAt(x, z).at(-1) ?? null;
     if (app.away) return low;
