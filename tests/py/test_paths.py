@@ -259,6 +259,7 @@ class Town(unittest.TestCase):
     def test_a_crossing_of_the_map_goes_to_the_middle_of_the_marked_one(self):
         town, *_rest = crossroads()
         town.marked = [((30.0, -3.5), (30.0, 3.5))]
+        town.lawn = town_walks.Ground([])  # the way from the curb to the walk is paved there
         # the walks on both sides, the crossing of the map 2 m beside the marked one, the street
         nodes = [
             (10, -6.5),

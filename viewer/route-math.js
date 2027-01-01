@@ -132,7 +132,7 @@ const FRONT_M = 6, HOUSE_R = 20; // metres from the middle of a street to its wa
  */
 export function frontsOf(g, place, { stepFree = false } = {}) {
   const ends = goalsFor(g, place, { stepFree }); if (ends.some(o => o.mapped)) return ends;
-  const walk = (x, z, reach) => { const s = snaps(g, x, z, { stepFree, reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & (STEPS | STREET | CROSSING))); return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : null; };
+  const walk = (x, z, reach) => { const s = snaps(g, x, z, { stepFree, reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & (STEPS | STREET | CROSSING)) && !g.edges[s.edge].oneWay); return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : null; };
   const { foot, x, z, r = 0 } = place, far = foot ? Math.hypot(x - foot.x, z - foot.z) : 0;
   const k = far ? Math.min(FRONT_M, far) / far : 0;
   if (foot && r <= HOUSE_R) return walk(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k, SNAP_M) ?? ends;

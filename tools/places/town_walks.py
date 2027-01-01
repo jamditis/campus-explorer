@@ -9,6 +9,7 @@ street as a crossing. Standard library only.
 
 from __future__ import annotations
 
+import heapq
 import json
 import math
 from collections import Counter, defaultdict
@@ -36,6 +37,7 @@ WAY_M = 0.3  # half the width that is looked at under a straight way
 STRIPES_M = 0.4  # a walker keeps this near to the middle of a crossing
 MARK_M = 4.0  # a crossing of the map this near to a marked one is that one
 LAWN_M, ROAD_M = 0.5, 2.0  # so much of them may lie between (paint ends before the curb)
+AROUND_M = 15.0  # a longer way round to a crossing is none
 MEET_M = 7.0  # a walk this far from the end of a marked crossing is the one it leads to
 ROOM_M = 1.5  # a walker leaves the middle of a walk no farther than this
 NO_STRIPES_M = 0.3
@@ -342,7 +344,9 @@ class Town:
                     continue
                 if abs((q[0] - p[0]) * u[0] + (q[1] - p[1]) * u[1]) < 0.85 * far:
                     continue
-                if beside_m(((p[0] + q[0]) / 2, (p[1] + q[1]) / 2), a, b) < MARK_M:
+                mid = ((p[0] + q[0]) / 2, (p[1] + q[1]) / 2)
+                on = (mid[0] - a[0]) * u[0] + (mid[1] - a[1]) * u[1]
+                if 0 <= on <= long and beside_m(mid, a, b) < MARK_M:  # (past its end it goes on)
                     old.add(i)
             skip = gone | old
             one = self._meets(nodes, edges, skip, a, (-u[0], -u[1]))
@@ -370,8 +374,31 @@ class Town:
             middle = [n for _share, n in sorted(line)]
             edges += [[m, n, 8 | steep, grade] for m, n in zip(middle, middle[1:], strict=False)]
             edges += [[ends[0], middle[0], steep, grade], [middle[-1], ends[1], steep, grade]]
+            # a walk that came to the crossing of the map comes to this one
+            for n in sorted({n for i in old for n in edges[i][:2]}):
+                live = [e for i, e in enumerate(edges) if i not in gone and not e[2] & 5]
+                if any(n in e[:2] for e in live) and not self._joined(nodes, live, n, middle):
+                    near = min(middle, key=lambda m: math.dist(nodes[m], nodes[n]))
+                    edges.append([n, near, 8 | steep, grade])
         edges[:] = [e for i, e in enumerate(edges) if i not in gone and e[0] != e[1]]
         return laid
+
+    @staticmethod
+    def _joined(nodes: list, edges: list, start: int, ends: list) -> bool:
+        """Does a way of at most AROUND_M lead from a node to one of `ends`."""
+        todo, seen = [(0.0, start)], set()
+        while todo:
+            far, n = heapq.heappop(todo)
+            if n in ends:
+                return True
+            if n in seen or far > AROUND_M:
+                continue
+            seen.add(n)
+            for a, b, _flags, _grade in edges:
+                if n in (a, b):
+                    m = b if a == n else a
+                    heapq.heappush(todo, (far + math.dist(nodes[n], nodes[m]), m))
+        return False
 
     def _meets(self, nodes: list, edges: list, skip: set, p: tuple, u: tuple):
         """(edge, share) where the way on from the end p of a crossing meets a walk: straight on,
