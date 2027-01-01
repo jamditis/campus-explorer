@@ -35,6 +35,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   const made = new WeakMap(); // picture -> { all: the textures made of it, left: those that the GPU has not got yet }
   const sent = new Set();    // the textures whose picture has gone
   const stowed = new Set();  // those that have left the GPU too, while another place is shown (stow)
+  const flying = new Set();  // the work of unstow that is not done: a promise for each texture on its way back
   const kept = new WeakSet(); // textures and pictures that stay as they are
   const lacks = new Set();   // the tiles that came without one of their pictures
   let packed = new Map();    // file of a picture -> its file of blocks (blocks.js), which this device takes in its place
@@ -127,19 +128,25 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       for (const t of from.keys()) if (!gone(t.image)) watch(t);
       await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) await back(t); }));
     },
-    /** Take `t` off the GPU until unstow(): nothing that is drawn meanwhile may wear it, for it would show the stand-in of a lost picture. One whose picture is still here, or cannot come back, stays. */
+    /**
+     * Read the packed file of each of `textures`, one file after the other and each once, and keep it in the page (encoded, a picture is few bytes). Gives those that can now leave
+     * the GPU (stow) and come back with no download. One whose file does not come, or whose picture the GPU has not got yet, is not among them.
+     */
+    async gather(textures, wanted = () => true) {
+      const list = textures.filter(t => sent.has(t)), files = new Map(); for (const t of list) { const o = from.get(t); if (o.url && !o.blob) files.set(o.url, [...files.get(o.url) ?? [], o]); }
+      for (const [url, origins] of files) { if (!wanted()) return []; try { (await picturesAt(packed.get(url) ?? url, origins.map(o => o.image))).forEach((b, i) => { origins[i].blob = b; }); } catch (e) { console.warn('a picture stays on the chip', url, e); } }
+      return list.filter(t => { const o = from.get(t); return o && (o.blob || o.make); });
+    },
+    /** Take `t` off the GPU until unstow(): nothing that is drawn meanwhile may wear it, for it would show the stand-in of a lost picture. */
     stow(t) {
       if (!sent.delete(t)) return;
       t.removeEventListener('dispose', forget); t.dispose(); t.addEventListener('dispose', forget); stowed.add(t);
     },
-    /** Read the files of what is stowed, one after the other and each once, so that unstow() has only to decode: encoded, the pictures are few bytes. What does not come is read then. */
-    async gather(wanted = () => true) {
-      const files = new Map(); for (const t of stowed) { const o = from.get(t); if (o.url && !o.blob) files.set(o.url, [...files.get(o.url) ?? [], o]); }
-      for (const [url, list] of files) { if (!wanted()) return; try { (await picturesAt(packed.get(url) ?? url, list.map(o => o.image))).forEach((b, i) => { list[i].blob = b; }); } catch { /* unstow() tries again */ } }
-    },
-    /** Bring all that was stowed, or as much as `wanted()` lets through: `send(texture)` takes it to the GPU, and the next ones are read when it is there. */
+    /** Bring all that was stowed, or as much as `wanted()` lets through: `send(texture)` takes it to the GPU, and the next ones are read when it is there. What an earlier call still brings is waited for too. */
     async unstow(send, wanted = () => true) {
-      await Promise.all(Array.from({ length: ALL_HERE }, async () => { for (let t; ([t] = stowed, t) && wanted();) { stowed.delete(t); const o = from.get(t), came = await back(t); delete o.blob; if (came) await send(t); } }));
+      const one = async t => { if (await back(t)) await send(t); };
+      await Promise.all(Array.from({ length: ALL_HERE }, async () => { for (let t; ([t] = stowed, t) && wanted();) { stowed.delete(t); const job = one(t).finally(() => flying.delete(job)); flying.add(job); await job; } }));
+      if (!wanted()) return; await Promise.all(flying); if (wanted()) for (const o of from.values()) delete o.blob;
     },
     /** `files` in use, textures whose picture is still `here`, those whose picture was `sent` and let go, and those that are `stowed`. */
     get stats() { return { files: held.size, here: [...from.keys()].filter(t => !gone(t.image)).length, sent: sent.size, stowed: stowed.size }; },

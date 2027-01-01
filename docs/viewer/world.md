@@ -92,7 +92,7 @@ three.js sends a mesh and its pictures in the first frame that draws them. So th
 
 **The campus leaves a phone's chip while Bloomfield is shown** (`stow`), 295 MB of 641 on Broad Street. Nothing of it may cost a download on the way back:
 
-- Pictures (`pictures.stow`): those of the tiles and levels, the paint sheets of `look.js`, and the land and street maps. The page keeps the packed file of each (`gather`).
+- Pictures (`pictures.stow`): those of the tiles and levels, the paint sheets of `look.js`, and the land and street maps. The page reads the packed file of each first (`gather`), and only then does the picture leave the chip: one whose file does not come stays there.
 - Shapes: the pages of `viewer/parts.js` whose parts are all of the campus, and single meshes, where the page still has their numbers (`staysHere`). The numbers of a level have left the page (`lendShapes`), so a level stays on the chip.
 - What something outside the campus wears or uses stays (`worn`, `used`).
 - A lost context brings back what is shown; what is stowed waits for `unstow`.

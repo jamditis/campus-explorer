@@ -961,12 +961,12 @@ export function createWorld(app, prepare, release = () => {}) {
     if (!small || !campusHeld) return;
     const my = ++stowing, wanted = () => my === stowing, worn = new Set(), used = new Set(), work = parts.stow(group.children);
     for (const o of scene.children) if (o !== group) { for (const t of texturesOf(o)) worn.add(t); o.traverse(p => { if (p.geometry) used.add(p.geometry); }); }
-    for (const t of [...app.look.campusPictures, ...texturesOf(group)]) if (!worn.has(t)) work.push({ bytes: STEP / 4, run: () => pictures.stow(t) });
     group.traverse(o => {
       const g = o.geometry; if (!o.isMesh || o.userData.part || used.has(g) || !staysHere(g)) return; used.add(g);
       work.push({ bytes: STEP / 16, run() { g.dispose(); upload.gone(o); shapes.add(o); } });
     });
-    return upload.pass(work, wanted).then(() => pictures.gather(wanted));
+    const off = pictures.gather([...new Set([...app.look.campusPictures, ...texturesOf(group)])].filter(t => !worn.has(t)), wanted).then(list => upload.pass(list.map(t => ({ bytes: STEP / 4, run: () => pictures.stow(t) })), wanted));
+    return Promise.all([upload.pass(work, wanted), off]);
   }
   /** All of it goes to the chip again, in pieces: `inTurn(job)` does one when its turn comes. The promise is kept when it is there, or when the campus is stowed anew. */
   async function unstow(inTurn) {

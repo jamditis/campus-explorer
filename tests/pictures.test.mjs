@@ -122,17 +122,22 @@ async function away({ gate = async () => {} } = {}) {
   await p.lend(new Map(list.map((t, i) => [t, from[i]]))); list.forEach(draw); const at = open, gl = new Set(list); for (const t of list) t.addEventListener('dispose', () => { gl.delete(t); drawn.delete(t); });
   const send = async t => { gl.add(t); draw(t); }; return { p, list, reads, fails, gl, send, at };
 }
+const tileFile = () => glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1]), new Uint8Array([2])] });
 test('what only the campus shows leaves the chip and comes back from the page, with no download', async () => {
-  const was = globalThis.fetch, file = glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1]), new Uint8Array([2])] }), asked = []; globalThis.fetch = async u => { asked.push(u); return new Response(file); };
+  const was = globalThis.fetch, asked = []; globalThis.fetch = async u => { asked.push(u); return new Response(tileFile()); };
   try {
-    const { p, list, reads, gl, send, at } = await away(), here = texture(new ImageBitmap(8, 8)); await p.lend(new Map([[here, { url: 'h' }]])); p.stow(here); assert.equal(p.stats.stowed, 0, 'a picture that the chip has not got yet stays');
-    for (const t of list) p.stow(t); assert.equal(gl.size, 0); assert.deepEqual([p.stats.stowed, p.stats.sent], [3, 0]); await p.gather(); assert.deepEqual(asked, ['t.glb'], 'one read for both of its pictures');
-    await p.restore(); assert.equal(reads.length, 0, 'a lost context does not bring what is stowed');
+    const { p, list, reads, gl, send, at } = await away(), here = texture(new ImageBitmap(8, 8)); await p.lend(new Map([[here, { url: 'h' }]])); const off = await p.gather([...list, here]);
+    assert.deepEqual(off, list, 'a picture that the chip has not got yet stays'); assert.deepEqual(asked, ['t.glb'], 'one read for both of its pictures'); assert.equal(gl.size, 3);
+    off.forEach(p.stow); assert.equal(gl.size, 0); assert.deepEqual([p.stats.stowed, p.stats.sent], [3, 0]); await p.restore(); assert.equal(reads.length, 0, 'a lost context does not bring what is stowed');
     await p.unstow(send); assert.equal(gl.size, 3); assert.deepEqual(reads.sort(), [['made', false], ['t.glb', true], ['t.glb', true]]); assert.deepEqual([p.stats.stowed, p.stats.sent, open], [0, 3, at + 1]); assert.equal(asked.length, 1);
   } finally { globalThis.fetch = was; }
 });
-test('a way home that is given up brings no more, and the next one brings the rest', async () => {
-  let wanted = true; const { p, list, gl, send } = await away(); for (const t of list) p.stow(t);
-  await p.unstow(async t => { await send(t); }, () => wanted && (wanted = false, true)); assert.ok(gl.size < 3 && p.stats.stowed > 0); list.forEach(t => p.stow(t)); assert.deepEqual([gl.size, p.stats.stowed], [0, 3]); await p.unstow(send); assert.equal(gl.size, 3);
-  list.forEach(t => p.stow(t)); list[0].dispose(); await p.unstow(send); assert.equal(gl.has(list[0]), false, 'a tile that left meanwhile'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
+test('a picture whose file does not come stays on the chip', async () => {
+  const was = globalThis.fetch; globalThis.fetch = async () => new Response('', { status: 404 }); try { const { p, list } = await away(); assert.deepEqual(await p.gather(list), [list[2]]); } finally { globalThis.fetch = was; }
+});
+test('a way home that is given up brings no more; the next one brings the rest and waits for what was on its way', async () => {
+  let open2; const held = new Promise(r => { open2 = r; }); let hold = true; const { p, list, gl, send } = await away({ gate: () => hold && held }); let wanted = true; list.forEach(p.stow);
+  const first = p.unstow(send, () => wanted); wanted = false; await new Promise(setImmediate); hold = false; let done = false; const next = p.unstow(send).then(() => { done = true; }); await new Promise(setImmediate); await new Promise(setImmediate); assert.equal(done, false);
+  open2(); await Promise.all([first, next]); assert.equal(gl.size, 3); assert.equal(p.stats.stowed, 0);
+  list.forEach(p.stow); list[0].dispose(); await p.unstow(send); assert.equal(gl.has(list[0]), false, 'a tile that left meanwhile'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
 });
