@@ -67,7 +67,7 @@ test('follow me keeps its side of a building while the fix moves about in the mi
 });
 test('a station in a cutting is looked at from its own floor, not from the street over it', () => {
   const on = {}, { app } = start(), low = { ...world, groundsAt: (x, z) => (Math.abs(x) < 15 ? [6, 0] : Math.abs(x) < 20 ? [6] : [0]), groundAt: (x, z, from = null) => low.groundsAt(x, z).find(y => from === null || y <= from) ?? null, topAt: () => ({ mat: 'walk_squares', name: '' }), raycast: () => null };
-  Object.assign(app, { world: low, away: 'bloomfield', on: (type, fn) => { on[type] = fn; } }); const landing = createLanding(app); globalThis.fetch ??= async () => { throw new Error('no network'); };
+  Object.assign(app, { world: low, away: 'bloomfield', on: (type, fn) => { on[type] = fn; } }); const landing = createLanding(app);
   assert.equal(landing.spot(0, -30), null, 'the street over it, pressed on the map'); on.place({ place: { kind: 'station', x: 0, z: -30, floor: 0 } });
   const p = landing.spot(0, -30); assert.ok(p && low.groundsAt(p.x, p.z)[0] === 0, `${p?.x} ${p?.z}`);
 });

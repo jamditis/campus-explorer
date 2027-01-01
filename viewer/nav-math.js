@@ -5,6 +5,7 @@
 const DEG = 180 / Math.PI;
 const MERGE_M = 6;     // bends closer together than this count as one turn
 const TURN_DEG = 30;   // a smaller change of direction is not a turn
+const FAINT_DEG = 5;   // a bend this small ends no turn, whichever way it goes
 
 /** Grid bearing of the step from a to b, degrees clockwise from -z. */
 export function bearing(ax, az, bx, bz) {
@@ -62,7 +63,8 @@ export function pointAt(line, s) {
 
 /**
  * The turns along the line: [{ s, angle }] where angle is the change of direction in degrees (+ right).
- * Bends the same way within MERGE_M of each other add up into one turn at their middle; under TURN_DEG is no turn.
+ * Bends the same way within MERGE_M of each other add up into one turn at their middle, and a faint bend between them counts
+ * with them; under TURN_DEG is no turn.
  * No turn is told at either end of a hop (the stair or lift sets the way the walker faces).
  */
 export function turns(line) {
@@ -77,8 +79,12 @@ export function turns(line) {
   for (let i = 0; i < bends.length;) {
     let j = i, sum = bends[i].angle;
     // a bend in the same direction close by is part of the same turn; one the other way is a turn of its own
-    while (j + 1 < bends.length && bends[j + 1].s - bends[j].s < MERGE_M && Math.sign(bends[j + 1].angle) === Math.sign(sum)) sum += bends[++j].angle;
-    if (Math.abs(sum) >= TURN_DEG) out.push({ s: (bends[i].s + bends[j].s) / 2, angle: sum });
+    const joins = next => Math.sign(next) === Math.sign(sum) || Math.min(Math.abs(next), Math.abs(sum)) < FAINT_DEG;
+    while (j + 1 < bends.length && bends[j + 1].s - bends[j].s < MERGE_M && joins(bends[j + 1].angle)) sum += bends[++j].angle;
+    if (Math.abs(sum) >= TURN_DEG) { // (at the middle of the bends that are seen)
+      const seen = bends.slice(i, j + 1).filter(b => Math.abs(b.angle) >= FAINT_DEG), at = seen.length ? seen : [bends[i], bends[j]];
+      out.push({ s: (at[0].s + at.at(-1).s) / 2, angle: sum });
+    }
     i = j + 1;
   }
   return out;

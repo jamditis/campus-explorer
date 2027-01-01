@@ -2,7 +2,7 @@
 // follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
 // it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance.
 import * as THREE from 'three';
-import { goalsFor, approach, parsePaths } from './route-math.js';
+import { goalsFor, approach } from './route-math.js';
 import { glance, SEE_M, shutIn, WALKS_M, walksNear } from './landing-math.js';
 import { inRing, inVolume, isDeck, keepAim, openGroundNear, roofed, standY } from './rooms-math.js';
 
@@ -14,6 +14,7 @@ const BRIDGE = /road|asphalt|walk|lane|bridge|SW_coat/i, ROOF = /roof|rubber/i; 
 const SEEN_M = 24; // metres: from no farther away than this
 const STEP_M = 2, FAR_M = 60, BEARINGS = 24;
 const LOOKED = 90; // spots on the walks that are looked at before the nearest open ground is taken
+const WAIT_MS = 4000; // a fetch that hangs gives no sign of it; 51 KB need about 1 s on a line of 400 kbit/s
 const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
 const FAN = 0.14; // radians to each side of the way one looks: a gap between two walls is no view
 const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
@@ -22,11 +23,9 @@ export function createLanding(app) {
   const { world, camera } = app;
   const _eye = new THREE.Vector3(), _to = new THREE.Vector3();
   let chosen = null; // the last place a move went to
-  let town = null, asked = null; // the walking paths of Bloomfield, and their file on its way
-  /** The walking paths of the place that is shown: in, or null. `bring` asks for them, and is done when they are in or did not come. */
-  const graph = () => (app.away ? town : app.route.graph);
-  const get = f => fetch(`./viewer/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
-  const bring = () => (app.away ? asked ??= Promise.all([get(`paths-${app.away}`), get(`paths-blocked-${app.away}`).catch(() => null)]).then(([j, b]) => { town = parsePaths(j, b); }).catch(e => { asked = null; console.warn(e); }) : app.route.loadGraph());
+  /** The walking paths of the place that is shown (route.js): in, or null. `bring` asks for them, and is done when they are in, did not come, or let a visitor wait for WAIT_MS. */
+  const graph = () => app.route.graph;
+  const bring = () => { let t; return Promise.race([app.route.loadGraph(), new Promise(r => { t = setTimeout(r, WAIT_MS); })]).finally(() => clearTimeout(t)); };
   app.on('place', ({ place }) => { chosen = place; bring(); }); // the paths are in by the end of the flight
   app.on('mode', ({ mode }) => { if (mode === 'walk') bring(); });
   app.on('away', () => { chosen = null; });

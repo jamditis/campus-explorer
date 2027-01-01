@@ -169,14 +169,14 @@ export function createFollow(app) {
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
   app.on('fly', () => { if (!active && shown === here()) shown = null; });
-  // sit under the header, whose height changes with the screen width (it wraps on a phone)
+  // sit under the header, whose height changes with the screen width (it wraps on a phone), and which is gone while the film of a trip plays
   function placeBox() {
     const bottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
     box.style.top = `${Math.round(Math.max(0, bottom)) + 8}px`;
   }
-  app.on('resize', placeBox);
+  new ResizeObserver(placeBox).observe(document.getElementById('top'));
   // body.walking: on a phone, walk mode folds the panels away from the view (style.css, "Walk mode on a phone")
-  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; document.body.classList.toggle('walking', mode === 'walk'); placeBox(); });
+  app.on('mode', ({ mode }) => { box.hidden = mode !== 'walk'; document.body.classList.toggle('walking', mode === 'walk'); });
   // the view owner (app.view): the tour, the film or measure taking the view, or leaving walk mode (a move to a place
   // switches to orbit) stops it. The user drags to look while following (without a compass the view turns only that
   // way), so input on the view leaves it running (userDriven)

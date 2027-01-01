@@ -60,7 +60,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
 | `viewer/cards.js`, `cards-math.js`, `chime-math.js` (pure), `card-art.js`, `card-held.js`, `card-view.js`, `card-stack.js`, `card-type.js`, `cards.json`, `card-type.json`, `models/kit/cards/`, `models/kit/fonts/` | The cards that lie in the small rooms: the pick-up, the card in front of the eye (`card-held.js` draws it, in the hand of the visitor's character, `models/walkers/hand-*.glb`, `card-view.js` has its text and buttons), the pile of the found ones, the type (`tools/kit/fonts.py`), glint, hum and chime; the found ids are kept on the device (`campus-cards`) |
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
-| `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay |
+| `viewer/winter-props.js` | Pure. What winter takes from the street kit: from November 10 to May 9 the hanging baskets and flowers are gone and the pots hold soil alone; evergreen shrubs stay. In the campus's beds the blossoms and the tender plants go (`TENDER`, `viewer/scenery.js`) |
 | `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-story.js`, `ending-*.webp`, `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
 | `viewer/landing.js` | Where a walker is put down, one rule for the map, the search, follow me, links and a change of mode: open ground as it is, a building without rooms from the walk before it |
@@ -93,6 +93,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/rooms-math.js` | Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places |
 | `viewer/nav-math.js` | Pure. Progress along a route, its turns, their words and what stands by them, the arrow's angle, the marker's place |
 | `viewer/route-math.js` | Pure. The path graph, snapping to it, A* to a place's entrances, walking time |
+| `viewer/walk-line.js` | Pure. The smooth line that a person walks along a route, for the ribbon, the small map and the turns |
 | `viewer/indoor-math.js` | Pure. The indoor graphs, the walk inside a building, the route to a room |
 | `viewer/ground-math.js` | Pure. What counts as walkable ground, and the scan down to it (world.groundAt) |
 | `viewer/follow-math.js` | Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271) |
@@ -113,5 +114,6 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/map-campus.json`, `viewer/map-bloomfield.json` | The small map's lines of each place: streets, walks, tracks, water, green and building outlines, built by `tools/places/build_map.py` from OpenStreetMap and Bloomfield's plan |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
+| `viewer/place-*.webp` | The two small pictures of the start card, one for each campus, shot from `tools/viewer-test/poses/places.json` |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
-| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield: the landing rule reads them (`landing.js`), the directions do not yet |
+| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield |
