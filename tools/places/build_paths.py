@@ -476,6 +476,26 @@ def nearest_on_edges(nodes, edges, ring, segs, near, limit=ENTRANCE_REACH_M):
     return best
 
 
+def largest(nodes, edges) -> float:
+    """Keeps the edges of the largest connected piece (by length). Returns the metres that go."""
+    root = list(range(len(nodes)))
+
+    def top(n):
+        while root[n] != n:
+            root[n] = root[root[n]]
+            n = root[n]
+        return n
+
+    for a, b, _f, _g in edges:
+        root[top(a)] = top(b)
+    metres = {}
+    for a, b, _f, _g in edges:
+        metres[top(a)] = metres.get(top(a), 0.0) + math.dist(nodes[a], nodes[b])
+    most = max(metres, key=metres.get)
+    edges[:] = [e for e in edges if top(e[0]) == most]
+    return sum(metres.values()) - metres[most]
+
+
 def split_edge(nodes, edges, k, t) -> int:
     """The node at t along edge k: an end within 1 m, else a new node that splits the edge."""
     a, b, flags, grade = edges[k]
@@ -616,6 +636,9 @@ def main(argv: list[str] | None = None) -> int:
         for a, b in zip(ids, ids[1:], strict=False):
             out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
     if town:
+        print(f"{town.mark(nodes, out_edges)} crossings on the marked ones", file=sys.stderr)
+        loose = largest(nodes, out_edges)
+        print(f"{loose:.0f} m of paths lead nowhere after that and go", file=sys.stderr)
         jogs = town.shorten(nodes, out_edges)
         print(f"{jogs} jogs have a straight way past them", file=sys.stderr)
 

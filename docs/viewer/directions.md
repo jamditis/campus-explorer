@@ -20,8 +20,9 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - A street that has a drawn walk in `plan.json` and none on the map gets its walk from the plan, in the middle of the paving. Paving narrower than 0.8 m is a curb.
 - The ends of these walks join the next walk round the corner, cross the street at a corner, and part where they cross a drive, so that a route can turn in.
 - Only the largest connected piece stays, because no route leads to the others.
+- A crossing lies in the middle of the marked one (`mark`). `tools/places/crosswalks.py` reads where the model paints them: the bars in `plan.json`, and the crossings of the main streets in `streetlines.py` and `sixcorners.py`. A marked crossing that meets no walk on one side keeps the line of the map.
 - Where a walk or a crossing meets the next one in a side step (`JOG_M`, up to 6 m), the graph gets a straight way past it, if the ground there is paved or lies inside the stripes (`shorten`).
-- Each of the `edges` but stairs has a fifth number (`rooms`): how far a walker may leave its middle, in decimetres, 16 times the side to the right of a to b and the other side. A walk ends with the paving, a crossing with its stripes, and a street with the lawn.
+- Each of the `edges` but stairs has a fifth number (`rooms`): how far a walker may leave its middle, in decimetres, 16 times the side to the right of a to b and the other side. A walk ends with the paving and a street with the lawn. On a crossing the line stays within 0.4 m of the middle.
 
 `node tools/viewer-test/routecheck.mjs --place bloomfield` walks it on the town's squares and writes `viewer/paths-blocked-bloomfield.json`.
 
@@ -43,7 +44,7 @@ The edges of the graph meet in side steps and hard corners. `asWalked` in `route
 ### Directions in Bloomfield
 
 "Go to a place" works the same way in Bloomfield, on the paths of the town (`app.away` names the files: `paths-bloomfield.json`, `paths-blocked-bloomfield.json`). The picker looks through the names, shops, corners and addresses of the town alone. A trip between the two places ends the route.
-The doors of the town are guesses, so a route ends on the walk before the place, and the walker turns to face the building (`frontsOf` in `route-math.js`). A house, a shop or a corner (`foot` in `viewer/search.json`) has the walk on its side of the street. A path that ends at a building is left 8 m before its end. A mapped entrance is the end itself. The ribbon is laid again each time a square of the town comes in.
+The doors of the town are guesses, so a route ends on the walk before the place, and the walker turns to face the building (`frontsOf` in `route-math.js`). A house, a shop or a corner (`foot` in `viewer/search.json`) has the walk on its side of the street. A place whose guessed doors lie at a drive or in a parking lot has the nearest walk. A path that ends at a building is left 8 m before its end. A mapped entrance is the end itself. The ribbon is laid again each time a square of the town comes in.
 "Use my location" does not work there yet, so its button is hidden.
 
 ### Navigation HUD

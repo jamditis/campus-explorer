@@ -295,3 +295,8 @@ test('the room of the campus comes from the walk on the model, one number for ea
   assert.deepEqual(parsePaths(json, { edges: [], rooms: [12 * 16 + 3] }).edges[0].room, [1.2, 0.3]);
   assert.deepEqual(parsePaths(json, { edges: [], rooms: [1, 2] }).edges[0].room, parsePaths(json).edges[0].room, 'rooms of another graph are left');
 });
+
+test('a place whose guessed door lies at a parking aisle has the nearest walk as its end', () => {
+  const g = parsePaths({ nodes: [0, 0, 60, 0, 30, 0, 30, 25, 50, 25], edges: [[0, 2, 0, 0], [2, 1, 0, 0], [2, 3, STREET, 0], [3, 4, STREET, 0]], entrances: [{ osm: 'way/1', node: 4, mapped: false }] });
+  const [end] = frontsOf(g, { osm: 'way/1', x: 50, z: 30, r: 5 }); near(end.x, 50, 1e-9, 'before it'); near(end.z, 0, 1e-9, 'on the walk');
+});

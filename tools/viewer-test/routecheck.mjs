@@ -100,7 +100,7 @@ try {
     };
     const roomOf = ([a, b, flags]) => {
       const len = Math.hypot(X(b) - X(a), Z(b) - Z(a)); if (flags & 5) return -1; if (!len) return 0;
-      const ux = (X(b) - X(a)) / len, uz = (Z(b) - Z(a)) / len, most = flags & 8 ? [10, 10] : [15, 15], n = Math.ceil(len / 0.5);
+      const ux = (X(b) - X(a)) / len, uz = (Z(b) - Z(a)) / len, most = flags & 8 ? [4, 4] : [15, 15], n = Math.ceil(len / 0.5);
       let y = standing(surfaces(X(a), Z(a)))[0], seen = false; if (y === undefined) return 0;
       for (let k = 0; k <= n; k++) {
         const x = X(a) + ux * len * k / n, z = Z(a) + uz * len * k / n, mid = under(x, z, y); if (!mid) continue;

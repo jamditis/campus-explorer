@@ -9,10 +9,10 @@ const SNAP_M = 120;       // farther than this from any path, there is no route
 
 // [right, left]: metres that a walker may leave the middle of an edge on the way from its a to its b. Measured
 // (decimetres to the edge of the paving, 16 times the right and the left) in the town's graph, and for the campus in the `rooms` of
-// paths-blocked.json; else a walk has a little, a crossing its stripes, a street more, and stairs are walked as they lie
+// paths-blocked.json; else a walk has a little, a crossing hardly more, a street much more, and stairs are walked as they lie
 const roomOf = (flags, measured) => {
   if (measured >= 0) return [(measured >> 4) / 10, (measured & 15) / 10];
-  const m = flags & STEPS ? STAIRS_M : flags & CROSSING ? 1 : flags & STREET ? 1.5 : 0.3; return [m, m];
+  const m = flags & STEPS ? STAIRS_M : flags & CROSSING ? 0.4 : flags & STREET ? 1.5 : 0.3; return [m, m];
 };
 
 /**
@@ -127,7 +127,8 @@ const FRONT_M = 6, HOUSE_R = 20; // metres from the middle of a street to its wa
 /**
  * Where a route to a place may end when its door is not known: on the walk before it, as goals for `route`. What stands on
  * a street (`foot`: the point of the street nearest to it, viewer/search.json) has the walk on its side of that street. A
- * path that ends at the building is left BEFORE_M from its end. A mapped entrance stays the goal.
+ * path that ends at the building is left BEFORE_M from its end, and a guess that only a drive leads to gives way to the
+ * nearest walk. A mapped entrance stays the goal.
  */
 export function frontsOf(g, place, { stepFree = false } = {}) {
   const ends = goalsFor(g, place, { stepFree }); if (ends.some(o => o.mapped)) return ends;
@@ -136,7 +137,9 @@ export function frontsOf(g, place, { stepFree = false } = {}) {
   const k = far ? Math.min(FRONT_M, far) / far : 0;
   if (foot && r <= HOUSE_R) return walk(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k, SNAP_M) ?? ends;
   if (!g.entrances.get(place.osm)?.length) return walk(x, z, r + SNAP_M) ?? ends;
-  return ends.map(o => {
+  // (a guess at a drive or an aisle of a parking lot is no way in)
+  const paths = ends.filter(o => g.adj[o.node].some(i => !(g.edges[i].flags & STREET))); if (!paths.length) return walk(x, z, r + SNAP_M) ?? ends;
+  return paths.map(o => {
     if (g.adj[o.node].length !== 1) return o;
     const edge = g.adj[o.node][0], e = g.edges[edge], back = Math.min(1, BEFORE_M / e.length), t = e.a === o.node ? back : 1 - back;
     return { edge, t, x: g.x[e.a] + (g.x[e.b] - g.x[e.a]) * t, z: g.z[e.a] + (g.z[e.b] - g.z[e.a]) * t, mapped: false };

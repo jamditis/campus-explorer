@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_paths as bpaths  # noqa: E402
+import crosswalks  # noqa: E402
 import town_walks  # noqa: E402
 
 
@@ -254,6 +255,40 @@ class Town(unittest.TestCase):
         # and a corner is no jog
         corner = [(20.0, 6.5), (6.5, 6.5), (6.5, 20.0)]
         self.assertEqual(town.shorten(corner, [[0, 1, 0, 0], [1, 2, 0, 0]]), 0)
+
+    def test_a_crossing_of_the_map_goes_to_the_middle_of_the_marked_one(self):
+        town, *_rest = crossroads()
+        town.marked = [((30.0, -3.5), (30.0, 3.5))]
+        # the walks on both sides, the crossing of the map 2 m beside the marked one, the street
+        nodes = [
+            (10, -6.5),
+            (60, -6.5),
+            (10, 6.5),
+            (60, 6.5),
+            (32, -6.5),
+            (32, 6.5),
+            (0, 0),
+            (99, 0),
+        ]
+        edges = [[0, 4, 0, 0], [4, 1, 0, 0], [2, 5, 0, 0], [5, 3, 0, 0], [4, 5, 8, 3], [6, 7, 4, 0]]
+        self.assertEqual(town.mark(nodes, edges), 1)
+        over = [(nodes[a], nodes[b]) for a, b, flags, _grade in edges if flags & 8]
+        self.assertEqual({p[0] for line in over for p in line}, {30.0})
+        self.assertAlmostEqual(sum(abs(b[1] - a[1]) for a, b in over), 7.0)
+        self.assertEqual(bpaths.largest(nodes, edges), 0)  # the walks and the street stay joined
+        # without a walk on one side the map's crossing stays
+        lone = [[0, 4, 0, 0], [4, 5, 8, 3]]
+        self.assertEqual(town.mark(nodes[:6], lone), 0)
+        self.assertEqual(len(lone), 2)
+
+    def test_the_marked_crossings_come_from_what_the_model_paints(self):
+        folder = ROOT / "tools" / "town" / "bloomfield"
+        white = json.loads((folder / "plan.json").read_text())["white"]
+        lines = crosswalks.crosswalks(folder, white)
+        self.assertGreater(len(lines), 100)
+        # the one from the island to the Six Points shops, drawn by hand in sixcorners.py
+        self.assertIn(((-26.5, -325.5), (-39.9, -337.9)), lines)
+        self.assertEqual(sum(crosswalks.same(line, lines[-1]) for line in lines), 1)
 
     def test_the_room_of_a_walk_ends_at_its_edge(self):
         town, *_rest = crossroads()
