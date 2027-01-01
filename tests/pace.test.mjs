@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { STEPS, ratesOf, createPace, createTicker } from '../viewer/pace.js';
+import { STEPS, ratesOf, atRest, createAsker, createPace, createTicker } from '../viewer/pace.js';
 
 const near = (a, b, by, what) => assert.ok(Math.abs(a - b) <= by, `${what ?? ''} ${a} is not ${b}`);
 
@@ -263,4 +263,16 @@ test('what asks for a picture wakes the loop with the next refresh, once, and it
 test('sleep does not change what the pace knows of the screen, and a listener that throws does not stop the loop', () => {
   const pace = createPace(), p = page({ pace, beat: 1000 / 120, idle: now => now > 2000 }); p.go(20); near(pace.refresh, 8.3, 0.1);
   const bad = page({ run: () => { throw new Error('a listener'); } }); bad.go(1); assert.equal(bad.runs.length, 60); assert.equal(bad.threw.message, 'a listener');
+});
+test('what moves by itself rests after 2 minutes, after 45 s on a phone, with reduced motion and a low battery, and never for want of input in a film', () => {
+  for (const [lite, s] of [[false, 120], [true, 45]]) {
+    assert.equal(atRest({ still: s - 1, lite }), false); assert.equal(atRest({ still: s, lite }), true);
+    for (const owner of ['film', 'tour']) { assert.equal(atRest({ still: 999, lite, owner }), false); assert.equal(atRest({ still: 0, lite, owner, battery: true }), true); }
+    assert.equal(atRest({ still: 0, lite, reduced: true }), true);
+  }
+});
+test('a thing that moves by itself asks for so many pictures a second at the most, and its last change is drawn too', () => {
+  let n = 0, no = false; const ask = createAsker(() => { if (no) return false; n++; return true; }, 15); let t = 0;
+  for (; t < 10000; t += 1000 / 60) ask(t, true); assert.ok(n > 130 && n <= 151, `${n} in 10 s`);
+  n = 0; no = true; ask(t += 100, true); no = false; ask(t += 100, false); assert.equal(n, 1, 'turned down once'); ask(t += 1000, false); assert.equal(n, 1, 'nothing has changed');
 });

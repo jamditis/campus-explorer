@@ -36,7 +36,7 @@ export const JOBS = {
   waves: () => wavePicture(),
   // What a square of the town needs counted before it can stand (look.js decorateApart, away.js dress). `at`: a mesh's points (points-math.js spread)
   /** The light of the room behind each vertex of some glass: window-math.js. */
-  rooms: ({ meshes }) => roomLightsOf(meshes.map(({ at, index }) => ({ xyz: worldOf(at), index }))),
+  rooms: ({ meshes }) => roomLightsOf(meshes.map(({ at, index, open }) => ({ xyz: worldOf(at), index, open }))),
   /** The separate bodies of each mesh of lamp glass: lamp-math.js. */
   bodies: ({ meshes }) => meshes.map(({ at, index }) => bodies(worldOf(at), index)),
   /** The normals of round shrubs. */

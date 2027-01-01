@@ -11,16 +11,21 @@ import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 import { stillGroup } from './still.js';
+import { dayOf } from './season-math.js';
+import { zonedParts } from './sun.js';
+import { POTS, emptied, frosted, worn } from './winter-props.js';
 
 const STEP = 3; // metres the eye goes before the levels are picked again
 const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glass as look.js knows it (lamp-math.js)
 const INK = { plate: [0.012, 0.018, 0.06], name: [0.9, 0.9, 0.88] }; // linear
+const ROAD_COVER = /^(manhole|hatch_storm)_/, SOIL = new THREE.Color('#4a382c');
 const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', visible: false }), { userData: { cat: 'metal' } });
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
   const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new Map(); // a square's root -> its props
+  let gone = false; // the tender plants are (winter-props.js)
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
   /** The kit, once. A place shows without it when it does not come; the next visit asks again. `turn(job)` does a piece of the work when its turn comes. */
@@ -28,6 +33,8 @@ export function createProps(app) {
     return asked ??= (async () => {
       const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
       const { scene } = await turn(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './'));
+      const cover = new Map(); // iron in the road holds as little snow as the road does: look.js knows such paint by its name
+      scene.traverse(o => { if (!o.isMesh || ![o.name, o.parent.name].some(n => ROAD_COVER.test(n))) return; if (!cover.has(o.material)) cover.set(o.material, Object.assign(o.material.clone(), { name: 'kit_hatch_paint' })); o.material = cover.get(o.material); });
       scene.updateMatrixWorld(true); await app.look.decorateApart(scene, turn); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       const meshes = []; scene.traverse(o => { if (o.isMesh) meshes.push(o); });
       for (const o of meshes) await turn(() => { // a film plays meanwhile
@@ -39,8 +46,9 @@ export function createProps(app) {
         for (const [k, lamp] of Object.entries(GLASS)) if (o.material.name === lamp) glass[k] = o.material;
         if (!pools.has(name)) pools.set(name, []);
         pools.get(name).push(poolOf(o, name));
+        const pot = POTS[name.slice(0, -2)]; if (pot && o.material.name === 'kit_paint') { const bare = `${name.slice(0, -2)}_bare${name.slice(-2)}`; pools.set(bare, [poolOf(new THREE.Mesh(emptyPot(o.geometry, pot), o.material), bare)]); }
       });
-      kinds = meta.kinds; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
+      kinds = { ...meta.kinds, ...Object.fromEntries(Object.keys(POTS).filter(k => meta.kinds[k]).map(k => [`${k}_bare`, meta.kinds[k]])) }; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }
   /** The sheet of words and the squares that show it. Without it the signs stay green and the plates plain. */
@@ -66,6 +74,17 @@ export function createProps(app) {
     let cell = mesh.geometry.getAttribute('cell'); if (cell?.count !== mesh.instanceMatrix.count) mesh.geometry.setAttribute('cell', cell = new THREE.InstancedBufferAttribute(new Float32Array(mesh.instanceMatrix.count * 4), 4).setUsage(THREE.DynamicDrawUsage));
     list.forEach((q, i) => { mesh.instanceMatrix.array.set(q.m, i * 16); mesh.instanceColor.array.set(INK[q.slot] ?? INK.name, i * 3); cell.array.set(q.cell, i * 4); });
     for (const a of [mesh.instanceMatrix, mesh.instanceColor, cell]) a.needsUpdate = true;
+  }
+  /** The pot's own shape with soil in it, without the plants. */
+  function emptyPot(g, pot) {
+    const { keep, soil } = emptied(g.attributes.position.array, g.index.array, pot), old = g.attributes.position.count, n = soil.xyz.length / 3, out = new THREE.BufferGeometry();
+    for (const [name, size, fresh] of [['position', 3, i => soil.xyz.slice(3 * i, 3 * i + 3)], ['normal', 3, () => [0, 1, 0]], ['color', g.attributes.color.itemSize, () => [...SOIL.toArray(), 1]]]) {
+      const from = g.attributes[name], to = new Float32Array((old + n) * size); // the packed numbers are read through the attribute
+      for (let i = 0; i < old; i++) for (let k = 0; k < size; k++) to[i * size + k] = from.getComponent(i, k);
+      for (let i = 0; i < n; i++) to.set(fresh(i).slice(0, size), (old + i) * size);
+      out.setAttribute(name, new THREE.BufferAttribute(to, size));
+    }
+    return out.setIndex([...keep, ...soil.index.map(i => old + i)]);
   }
   function poolOf(o, name) {
     const mesh = new THREE.InstancedMesh(o.geometry, o.material, 0); mesh.name = `prop_${name}`; mesh.visible = mesh.frustumCulled = false; mesh.count = 0;
@@ -109,8 +128,9 @@ export function createProps(app) {
     eye = (eye ?? new THREE.Vector3()).copy(cp);
     const bands = LEVELS[app.world.profile === 'lite' ? 'lite' : app.look.quality] ?? LEVELS.medium, now = new Map();
     for (const p of all) {
-      const l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[p.kind].reach, bands); if (l < 0) continue;
-      const key = `${p.kind}_${l}`; if (!now.has(key)) now.set(key, []); now.get(key).push(p);
+      const kind = worn(p.kind, gone); if (!kind) continue;
+      const l = levelAt(Math.hypot(p.x - cp.x, p.y - cp.y, p.z - cp.z), kinds[kind].reach, bands); if (l < 0) continue;
+      const key = `${kind}_${l}`; if (!now.has(key)) now.set(key, []); now.get(key).push(p);
     }
     for (const [key, meshes] of pools) {
       const list = now.get(key) ?? [];
@@ -124,6 +144,12 @@ export function createProps(app) {
   }
   /** Compiled before the first picture of the place. */
   const ready = () => kinds ? compileReady(app.renderer, group, app.camera, app.scene, { into: app.look.drawTarget }) : null;
+  /** The plants of the day that is shown, in summer when the visitor has the seasons off. */
+  function dated() {
+    const p = app.season ? zonedParts(app.time.date) : null, now = frosted(p && dayOf(p.month, p.day)); if (now === gone) return;
+    gone = now; eye = null; update(); if (group.parent) { app.look.invalidateShadows(); app.invalidate(); }
+  }
+  dated(); app.on('sun', dated); app.on('season', dated);
   app.on('camera', update); app.on('quality', () => { eye = null; update(); });
   return { load, dress, visit, ready, get boxes() { return boxes; }, get count() { return all.length; } };
 }

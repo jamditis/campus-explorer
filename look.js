@@ -20,7 +20,7 @@ import { CANOPY, FARCOVER, FAR_OPEN, FAR_BUILT, FAR_WATER, FAR_RIM, FAR_LEAN, FA
 import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
-import { roomLightsOf, litShare } from './viewer/window-math.js';
+import { INWARD, roomLightsOf, litShare } from './viewer/window-math.js';
 import { spread, worldOf } from './viewer/points-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
@@ -821,6 +821,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let composer = null, gtao = null;
   function buildComposer() {
     composer = new EffectComposer(renderer); composer.readBuffer.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); // the scene goes there; resize() sets the size
+    composer.readBuffer.samples = Math.min(4, renderer.capabilities.maxSamples); // as the canvas has without passes: else wires break into dashes and bare crowns into dots
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
@@ -1519,6 +1520,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
   const PANE_ROOM = town => `
           bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
+          bool giOpen = room.y > 0.998 && room.w < 0.999;
           vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
           float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
           bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
@@ -1531,7 +1533,33 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
           float giFull = giShop ? mix(0.05, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
           vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.85 + 0.15 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
-          vGiGlow.a = giShop ? 1.0 : 0.0;`;
+          vGiGlow.a = giShop ? 1.0 : 0.0;
+          if (giOpen) { vGi = vec4(room.w * 255.0 / 127.0 - 1.0, room.z, room.x * ${INWARD.toFixed(1)}, 2.0); vGiGlow = vec4(vec3(giDusk), 2.0); }`;
+  // An opening (window-math.js openingsOf): the way into a garage has no glass. vGi: across it (-1 to 1), up it, metres inward; its lamps are on day and night. What the model's box ends with, its back
+  // wall, is looked through: the eye's way goes on to the floor, a wall or the ceiling of a garage DEEP metres longer. Daylight fades inward from the opening, so all of it takes the light that falls on
+  // the opening itself. UNVERIFIED, by eye: nobody saw the inside.
+  const PANE_OPENING = `
+          const float DEEP = 16.0, LAMPS = 3.4;
+          vec3 opPos = -vViewPosition, opX = dFdx(opPos), opY = dFdy(opPos), opUp = viewMatrix[1].xyz;
+          bool opSide = abs(vGi.x) > 0.9999, opFlat = opSide || (vGi.y > 0.0001 && vGi.y < 0.9999);
+          vec2 opA = vec2(dFdx(vGi.x), dFdy(vGi.x)), opB = opFlat ? vec2(dFdx(vGi.y), dFdy(vGi.y)) : vec2(dFdx(vGi.z), dFdy(vGi.z)); // two numbers that change on this face: what a metre of each is
+          if (opFlat && opSide) opA = vec2(dFdx(vGi.z), dFdy(vGi.z));
+          float opDet = opA.x * opB.y - opA.y * opB.x; opDet = abs(opDet) < 1e-12 ? 1e-12 : opDet;
+          vec3 opS = (opX * opB.y - opY * opB.x) / opDet, opT = (opY * opA.x - opX * opA.y) / opDet, opIn = !opFlat ? normalize(opT) : opSide ? normalize(opS) : -normalize(vNormal);
+          float opWide = opFlat && opSide ? 4.0 : clamp(length(opS), 0.5, 40.0), opHigh = opFlat ? clamp(length(opT), 1.0, 9.0) : 3.5; // half its width, its height
+          vec3 opAt = vec3(vGi.x * opWide, vGi.y * opHigh, vGi.z);
+          int opFace = !opFlat ? (vGi.y > 0.5 ? 2 : 0) : 1;
+          if (opFlat && !opSide) {
+            vec3 opE = normalize(opPos), opWay = vec3(dot(opE, normalize(opS)), dot(opE, opUp), max(dot(opE, opIn), 0.02)), opTo = vec3((opWay.x > 0.0 ? opWide : -opWide) - opAt.x, (opWay.y > 0.0 ? opHigh : 0.0) - opAt.y, DEEP) / (sign(opWay) * max(abs(opWay), 1e-4));
+            float opGo = min(opTo.x, min(opTo.y, opTo.z)); opFace = opGo == opTo.y ? (opWay.y > 0.0 ? 2 : 0) : opGo == opTo.x ? 1 : 3; opAt += opWay * opGo;
+          }
+          vec2 opPx = min(vec2(fwidth(opAt.x), fwidth(opAt.z)), 1.5) + 1e-4;
+          float opRows = max(1.0, floor(opWide / 3.2 + 0.5)), opRow = 2.0 * opWide / opRows, opBeside = (fract((opAt.x + opWide) / opRow) - 0.5) * opRow, opAlong = (fract(opAt.z / LAMPS) - 0.5) * LAMPS, opOver = opHigh - 0.1 - opAt.y;
+          float opNear = 1.0 / (1.0 + opBeside * opBeside + opAlong * opAlong + opOver * opOver), opDay = 1.0 / (1.0 + 0.09 * opAt.z * opAt.z), opFar = exp(-0.07 * opAt.z);
+          vec3 opHue = opFace == 0 ? vec3(0.3, 0.29, 0.275) : opFace == 2 ? vec3(0.34, 0.335, 0.32) : mix(vec3(0.24, 0.235, 0.22), vec3(0.42, 0.41, 0.385), step(1.1, opAt.y));
+          float opLamp = opFace == 2 ? giBar(0.08 - abs(opBeside), opPx.x) * min(1.0, 0.16 / opPx.x) * giBar(0.62 - abs(opAlong), opPx.y) * min(1.0, 1.24 / opPx.y) : 0.0;
+          diffuseColor.rgb = opHue * opDay * (opFace == 2 ? 0.45 : opFace == 0 ? 0.95 : 0.65); normal = opFace == 2 ? -opUp : -opIn; /* no sun on a ceiling */ metalnessFactor = 0.0;
+          totalEmissiveRadiance += vec3(1.0, 0.95, 0.84) * opFar * (opHue * mix(0.3, 1.0, vGiGlow.g) * (opFace == 2 ? 0.1 : (opFace == 0 ? 2.2 : 1.0) * opNear + 0.04) + mix(0.45, 1.5, vGiGlow.g) * opLamp);`;
   const PANE_LOOK = `
           vec2 giW = fwidth(vGi.xy) + 1e-4, giEdge = clamp((vec2(vGi.y, abs(vGi.x)) - vGi.zw) / giW.yx + 0.5, 0.0, 1.0);
           float giCover = max(giEdge.x, giEdge.y);
@@ -1564,7 +1592,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(vec3(${road}), vec3(1.15, 1.0, 0.82) * (0.7 + 0.8 * giT), giBar(giR.y + 0.01, giRw)), radiance * MIRROR, giBar(giR.y - giTop, giRw));
           }`);
   function glassInterior(m, vol = 0) {
-    const town = m.name === 'window';
+    const town = m.name === 'window' || m.name === 'opening';
     m.userData.gi = true;
     m.onBeforeCompile = sh => {
       if (vol) Object.assign(sh.uniforms, giUniforms);
@@ -1616,13 +1644,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           {
             ${vol ? 'giIn = abs(normalize(vGiNrm).y) < 0.5 && giInside(vGiPos);' : ''}
             ${vol >= 2 ? 'giFres = 0.04 + 0.96 * pow(1.0 - clamp(abs(dot(normalize(vGiPos - cameraPosition), normalize(vGiNrm))), 0.0, 1.0), 5.0);' : ''}
-            if (!giIn) {${PANE_LOOK}
+            ${town ? `if (vGiGlow.a > 1.5) {${PANE_OPENING}
+            } else ` : ''}if (!giIn) {${PANE_LOOK}
               diffuseColor.rgb = mix(mix(mix(vec3(0.024, 0.027, 0.031), giHue, giGoods), vec3(0.72, 0.7, 0.64), giSign), vGiTone.rgb, giCover);
               totalEmissiveRadiance += vGiGlow.rgb * mix((1.0 - 0.9 * giGoods) * (1.0 - 0.4 * giSign), 1.25, giCover) + vec3(1.5, 1.35, 1.1) * giLamps;
               metalnessFactor = 0.0;
             }
           }`)
-        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n          if (!giIn) material.specularColor = vec3(FACE); // two sheets of glass, each with two faces')
+        .replace('#include <lights_physical_fragment>', '#include <lights_physical_fragment>\n          if (!giIn) material.specularColor = vec3(FACE); // two sheets of glass, each with two faces' + (town ? '\n          if (vGiGlow.a > 1.5) { material.specularColor = vec3(0.0); material.specularF90 = 0.0; }' : ''))
         .replace('#include <lights_fragment_maps>', PANE_MIRROR(...(town ? ['0.3', '0.3'] : ['0.9', '0.1'])) /* the campus: pale walks and lawns, and trees far off */);
       // real glass: mostly see-through face on, mostly reflection at grazing angles
       // vol 3: dark glazing, looked through but still dark
@@ -1887,14 +1916,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
-    wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index }))));
+    wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index, open: g.open }))));
     enlist(root, level); addLamps(root, lampsIn(root, !level));
   }
   /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
   async function decorateApart(root, turn) {
     await roundApart(root);
     await turn(() => wear(root, 0));
-    const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index }) => ({ at, index })) }) : [];
+    const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index, open }) => ({ at, index, open })) }) : [];
     const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
     const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : []; foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
   }
@@ -1959,7 +1988,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     root.traverse(o => {
       if (!o.isMesh) return;
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
-      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, ...pointsOf(o) });
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, open: o.material.name === 'opening', ...pointsOf(o) });
     });
     return [...panes.values()];
   }

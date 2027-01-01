@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { KIND, roomLights, roomLightsOf, litShare } from '../viewer/window-math.js';
+import { INWARD, KIND, OPENING, openingsOf, roomLights, roomLightsOf, litShare } from '../viewer/window-math.js';
 
 /** An upright pane on the wall z = `z`, two triangles without an index: [x, y] its lower left corner. */
 const pane = (x, y, w = 1, h = 1.4, z = 0) => [[x, y], [x + w, y], [x + w, y + h], [x, y], [x + w, y + h], [x, y + h]].flatMap(([a, b]) => [a, b, z]);
@@ -64,4 +64,25 @@ test('a vertex knows how far across its room it is, whichever way the wall runs,
     const a = across([pane(0, 0), pane(1.1, 0)], turn); assert.deepEqual([a[0], a[1], a[6], a[7]], [0, 121, 133, 254], 'over both leaves of a double window');
     assert.ok(Math.max(...across(Array.from({ length: 20 }, (_, i) => pane(i * 1.55, 0, 1.5, 3.6)), turn)) <= 254);
   }
+});
+test('an opening gives each corner its place: how far inward, how high and how far across, whichever way the wall runs', () => {
+  const quad = (a, b, c, d) => [a, b, c, a, c, d].flat();
+  for (const turn of [0, 0.7, 2.5, 4]) {
+    const at = (s, y, deep) => [30 + s * Math.cos(turn) + deep * Math.sin(turn), y, -12 - s * Math.sin(turn) + deep * Math.cos(turn)]; // the street is where `deep` is under 0
+    const put = (...p) => quad(...p.map(q => at(...q))), W = 8, H = 4, D = 5; // the five faces of royal.py hole, seen from inside
+    const box = [put([0, 0, 0], [0, 0, D], [0, H, D], [0, H, 0]), put([W, 0, D], [W, 0, 0], [W, H, 0], [W, H, D]), put([0, H, D], [W, H, D], [W, H, 0], [0, H, 0]), put([0, 0, 0], [W, 0, 0], [W, 0, D], [0, 0, D]), put([W, 0, D], [0, 0, D], [0, H, D], [W, H, D])];
+    const faced = box.map(f => { const [a, b, c] = [0, 1, 2].map(i => f.slice(3 * i, 3 * i + 3)), e = b.map((v, k) => v - a[k]), g = c.map((v, k) => v - a[k]), n = [e[1] * g[2] - e[2] * g[1], e[2] * g[0] - e[0] * g[2], e[0] * g[1] - e[1] * g[0]], mid = at(W / 2, H / 2, D / 2); return n.reduce((t, v, k) => t + v * (mid[k] - a[k]), 0) > 0 ? f : [0, 2, 1, 3, 5, 4].flatMap(i => f.slice(3 * i, 3 * i + 3)); });
+    const xyz = new Float32Array(faced.flat()), out = openingsOf({ xyz, index: null }), seen = new Set(), sides = new Set();
+    for (let v = 0; v < xyz.length / 3; v++) {
+      const [x, y, z] = xyz.subarray(3 * v), deep = (x - 30) * Math.sin(turn) + (z + 12) * Math.cos(turn), [inward, mark, up, across] = out.subarray(4 * v);
+      assert.equal(mark, OPENING); assert.equal(up, y > 1 ? 255 : 0); assert.ok(Math.abs(inward - 255 * deep / INWARD) < 1); assert.ok(across === 0 || across === 254);
+      const s = (x - 30) * Math.cos(turn) - (z + 12) * Math.sin(turn); sides.add(`${s > 1} ${across > 1}`); seen.add(`${inward} ${up} ${across}`);
+    }
+    assert.equal(seen.size, 8, 'its eight corners'); assert.equal(sides.size, 2, 'one side is one end of the scale');
+  }
+});
+test('a flat dark wall behind an opening stands a little inward, and the glass beside it has the light it has alone', () => {
+  const dark = { xyz: new Float32Array(pane(0, 0, 20, 3)), index: null, open: true }, glass = { xyz: new Float32Array(pane(0, 5)), index: null };
+  const [a, b] = roomLightsOf([dark, glass]); assert.ok(a[0] > 0 && a[0] === a[4]); assert.equal(a[1], OPENING);
+  assert.deepEqual([...b], [...roomLightsOf([glass])[0]]); assert.notEqual(b[1], OPENING);
 });
