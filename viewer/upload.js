@@ -58,7 +58,7 @@ export function createUpload(app) {
 
   function costOf(o) {
     if (o.userData?.part) { const n = app.parts.costOf(o); return n && Math.max(SMALL, n); }
-    if (o.isTexture) return !o.version || !o.image?.width || renderer.properties.get(o).__version === o.version ? 0 : o.image.width * o.image.height * 4;
+    if (o.isTexture) return !o.version || !o.image?.width || renderer.properties.get(o).__version === o.version ? 0 : o.image.bytes ?? o.image.width * o.image.height * 4;
     let n = 0; for (const a of partsOf(o)) if (!there.has(a)) n += a.array?.byteLength ?? 0;
     return n && Math.max(LEAST, n);
   }
