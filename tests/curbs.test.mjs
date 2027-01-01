@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { along, EASE, JOIN, keeps, lay, lift, LEVEL, Near, parts, plane, RAMP, rim } from '../tools/web-export/curbs.mjs';
+import { along, EASE, JOIN, keeps, lay, lift, LEVEL, Near, parts, plane, RAMP, rim, room } from '../tools/web-export/curbs.mjs';
+import { DEPTH, TopIndex } from '../tools/web-export/pave.mjs';
 
 // a curb 0.15 m wide along x from 0 to 4, its top at 0.15, the road south of it (y < 0)
 const top = [[[0, 0, 0.15], [4, 0, 0.15], [4, 0.15, 0.15]], [[0, 0, 0.15], [4, 0.15, 0.15], [0, 0.15, 0.15]]];
@@ -75,4 +76,16 @@ test("a road sheet's rim comes down to the next sheet, and only that sheet's", (
   assert.ok(at(1, 'a') < 0 && at(1, 'a') > -0.1);
   assert.equal(Math.abs(at(JOIN.ease, 'a')), 0);
   assert.equal(at(0, 'b'), 0);
+});
+
+test("the ground under a platform stays under its top, also at its outline", () => {
+  const tops = new TopIndex();
+  tops.add([0, 0, 0.2], [4, 0, 0.2], [4, 4, 0.2]);
+  tops.add([0, 0, 0.2], [4, 4, 0.2], [0, 4, 0.2]);
+  assert.ok(Math.abs(room(tops, 1, 2, 0) - (0.2 - DEPTH)) < 1e-9);
+  assert.equal(room(tops, 1, 2, 0.2 - DEPTH), 0);
+  assert.equal(room(tops, 1, 2, 0.19), 0); // nearly flush with it: it does not go down
+  assert.equal(room(tops, 1, 2, 0.203), 0); // flush with it, as pave_ground.mjs leaves it
+  for (const [x, y] of [[4.01, 2], [4.01, -0.01], [1.01, 0.99]]) assert.ok(room(tops, x, y, 0) < 0.2);
+  for (const [x, z] of [[4.1, 0], [1, 0.3], [1, -1]]) assert.equal(room(tops, x, 2, z), Infinity); // beside, over and far under it
 });
