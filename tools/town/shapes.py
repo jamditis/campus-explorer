@@ -52,11 +52,14 @@ def frange(a, b, step):
 
 
 def edges(face):
-    """The edges of a face, its inside on the left."""
+    """The edges of a face, its inside on the left. A sliver under a millimetre wide rounds to a line
+    that runs out and back: it has none, or it would stand between the two faces beside it."""
     f = shapely.geometry.polygon.orient(face)
-    for r in (f.exterior, *f.interiors):
-        c = [(round(p[0], 3), round(p[1], 3)) for p in r.coords]
-        yield from zip(c, c[1:], strict=False)
+    rings = [[(round(p[0], 3), round(p[1], 3)) for p in r.coords]
+             for r in (f.exterior, *f.interiors)]  # fmt: skip
+    both = [e for c in rings for e in zip(c, c[1:], strict=False)]
+    seen = set(both)
+    yield from ((a, b) for a, b in both if (b, a) not in seen)
 
 
 def scraps(lawn, yard, ways, small=60.0):
