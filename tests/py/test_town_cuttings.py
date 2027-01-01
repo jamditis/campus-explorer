@@ -52,6 +52,16 @@ class Cuttings(unittest.TestCase):
         self.assertEqual(steps, sorted(steps, reverse=True))
         self.assertLess(max(a - b for a, b in zip(steps, steps[1:], strict=False)), 0.2)
 
+    def test_both_sides_of_a_joint_get_the_same_points(self):
+        track, zone, road = box(0, 0, 40, 10), box(10, 9, 20, 11), box(12, 5, 30, 20)
+        both = [self.kit.dense(g, zone, road) for g in (track, box(-5, 10, 45, 30))]
+        rows = [sorted(round(x, 2) for x, y in g.exterior.coords if y == 10 and 10 < x < 20)
+                for g in both]  # fmt: skip
+        self.assertEqual(rows[0], rows[1])
+        self.assertGreaterEqual(len(rows[0]), 11)
+        self.assertTrue({11.97, 12.03} <= set(rows[0]))  # at the kerb
+        self.assertAlmostEqual(both[0].area, 400)
+
     def test_an_edge_is_cut_where_a_ramp_begins(self):
         rows = [((0, 0), (10, 0), "bank", None, 30.0, 31.0), ((0, 5), (10, 5), "bank", None, 1, 1)]
         cut = list(self.kit.at_ramps(rows, box(4, -2, 20, 2)))

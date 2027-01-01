@@ -93,6 +93,7 @@ class Plan:
         self.laid = {}  # walks and lawns as `ground` laid them, those drawn by hand too
         self.sunk = None  # the roadway and how far it lies under the walks (`ground`)
         self.net = None  # the ground as drawn (`dips.Net`)
+        self.ramps = None  # where a freeway's surface goes over into a street's, and the streets
         self.dip = None  # how far the walks go down to it at a spot (`dips.Dips`)
         self.props = None  # props.Props (main)
 
@@ -302,8 +303,10 @@ def decks(m, p, streets, ways):
         z, ramps = deck_heights(d["z"]), Polygon()
         if kind == "freeway":
             road = p.shape("road")
-            on = lambda x, y, by=0.3, r=road: p.z(x, y) - KERB * (r.distance(Point(x, y)) < by)  # noqa: E731
+            on = lambda x, y, r=road: p.z(x, y) - KERB * (r.distance(Point(x, y)) < 0.01)  # noqa: E731
             z, ramps = cuttings.joined(z, ways, over, shape, on)
+            p.ramps = ramps.buffer(0.5), road
+            shape = cuttings.dense(shape, *p.ramps)
         span(m, p, over, shape)
         both = streets.intersection(shape)
         under = [g for g in getattr(both, "geoms", [both])
@@ -342,13 +345,8 @@ def decks(m, p, streets, ways):
                 if raised.distance(mid) < 0.6:
                     continue  # a platform stands there
                 if ramps.distance(mid) < 0.3:  # a ramp goes on: only what closes the joint
-                    m.poly([(*a, za - 0.5), (*b, zb - 0.5), (*b, zb), (*a, za)], DECK[kind])
-                    n = math.ceil(math.dist(a, b) * 3)  # the street's edge bends over this one
-                    row = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
-                           for k in range(n + 1)]  # fmt: skip
-                    row = [(*q, on(*q, 0.01)) for q in row]
-                    for (*c, zc), (*e, ze) in zip(row, row[1:], strict=False):
-                        m.poly([(*e, ze - 0.5), (*c, zc - 0.5), (*c, zc), (*e, ze)], DECK[kind])
+                    edge(m, a, b, lambda x, y, z=z: z(x, y) - 0.3, z, DECK[kind], 0.05)
+                    edge(m, b, a, lambda x, y, z=on: z(x, y) - 0.3, on, DECK[kind], 0.05)
                     continue
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
@@ -817,6 +815,8 @@ def main(folder, out, window=None):
     walks = unary_union([w for _, w in rows])
     print(f"walks to house doors: {len(rows)};", dict(collections.Counter(why.values())))
     ends = unary_union([hidden, p.own.raised()]).buffer(-0.02)
+    if p.ramps:  # the street has its points where the ramp has them, so that they fit
+        ends = cuttings.dense(ends, *p.ramps)
     laid = {k: unary_union(v) for k, v in laid.items()}
     ground(m, p, d, holes, ends, walks, where["square"], laid)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]

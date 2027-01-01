@@ -4,7 +4,7 @@ on a bridge the scan sees the bridge: those points go down to the track's height
 import math
 import statistics
 
-from shapely.geometry import LineString, MultiPoint, Point
+from shapely.geometry import LineString, MultiPoint, Point, Polygon
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -52,6 +52,33 @@ def joined(z, ways, over, track, ground, reach=10.0):
         return z(x, y) * (1 - t) + ground(x, y) * t if t else z(x, y)
 
     return height, sides
+
+
+def dense(shape, zone, road, step=1.0):
+    """`shape` with a point at each metre of its edge within `zone`, and two where the edge leaves
+    `road`: two surfaces that meet there then have the same heights."""
+    if zone.is_empty:
+        return shape
+
+    def ring(coords):
+        out = []
+        for a, b in zip(coords, coords[1:], strict=False):
+            line = LineString([a[:2], b[:2]])
+            at = {0.0}
+            if line.distance(zone) == 0:
+                n = math.ceil(line.length / step)
+                cuts = line.intersection(road.boundary)
+                kerbs = [line.project(q) for q in getattr(cuts, "geoms", [cuts])
+                         if q.geom_type == "Point" and not q.is_empty]  # fmt: skip
+                at |= {line.length * k / n for k in range(n)}
+                at |= {s + e for s in kerbs for e in (-0.03, 0.03) if 0 < s + e < line.length}
+            spots = [(s, line.interpolate(s)) for s in sorted(at)]
+            out += [(q.x, q.y) for s, q in spots if s == 0 or zone.distance(q) == 0]
+        return [*out, out[0]]
+
+    parts = [g for g in getattr(shape, "geoms", [shape]) if g.geom_type == "Polygon"]
+    return unary_union([Polygon(ring(g.exterior.coords), [ring(h.coords) for h in g.interiors])
+                        for g in parts])  # fmt: skip
 
 
 def at_ramps(rows, ramps):
