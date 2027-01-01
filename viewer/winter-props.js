@@ -11,8 +11,13 @@ export const POTS = { flowerpot: { rim: 0.53, soil: 0.49, wide: 0.33 }, steps_po
 
 /** Whether the tender plants are gone on this day; null is summer (the visitor has the seasons off). */
 export const frosted = day => day !== null && (day >= GONE || day < BACK);
-/** The campus's beds (blender/scripted/plants.py), by the names of their materials: blossoms of every plant, and the leaves of bedding plants, celosias and broad-leaved perennials. Shrubs, conifers and grasses stay. */
-export const TENDER = /^SW_foliage_(blossom_|clump_(cushion|bedding|broad|\w+_(paddles|blade))$)/;
+/**
+ * The campus's beds (blender/scripted/plants.py), by the names of their materials: blossoms of every plant, and the leaves of bedding plants, celosias and broad-leaved perennials.
+ * Shrubs, conifers and grasses stay. The two colours are those of flower cushions in the plans: a cushion of another colour has the name that a shrub has, and lavender keeps its leaves.
+ */
+export const TENDER = /^SW_foliage_(blossom_|clump_(cushion|bedding|broad|(3c5026|5d4a30)_twig|\w+_(paddles|blade))$)/;
+/** Whether the whole plant goes, by the names of its materials: a shrub loses its blossoms alone. */
+export const tenderPlant = names => names.some(n => TENDER.test(n) && !n.startsWith('SW_foliage_blossom_'));
 /** The kind that is drawn for `kind`, or null for none. */
 export const worn = (kind, gone) => (gone && kind in INSTEAD ? INSTEAD[kind] : kind);
 

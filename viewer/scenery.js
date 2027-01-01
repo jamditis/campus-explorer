@@ -64,7 +64,7 @@ export function createScenery(app) {
     // each level brings the list of its square's trees (tools/web-export/levels.mjs), whichever comes first: they stand without the full tiles
     if (level) {
       root.traverse(o => { const g = o.geometry, room = g?.attributes._room; if (room) { g.setAttribute('room', room); g.deleteAttribute('_room'); } }); // the light behind a pane (window-math.js), by the loader's name for it
-      app.look.decorate(root, level); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
+      app.look.decorate(root, level); if (drawBeds(root)) beds.add(root); trees.addLists(root.userData.treeLists); if (isSkirt(tile) && manifest?.landcover) applyLandcover(root); return;
     }
     if (tile.file === 'far_houses.glb') flatNormals(root);
     trees.prepare(root); // before it is decorated: the file's own trees leave the scene, and the viewer's stand in their places
