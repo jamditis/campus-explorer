@@ -66,7 +66,7 @@ Read these when the task needs them. A new file gets its row there, not here:
 5. **Layered builds, then unification.** New sections use the hybrid layered build (terrain, paving, curbs, buildings, planting), then unification passes. Do not rebuild areas that are already fine-tuned; fix their seams.
 6. **Raise lot paving only.** The LiDAR terrain is re-snapped by geometry-node modifiers, so editing its vertices does nothing. Fix grade mismatches by raising paving, never lowering it.
 7. **Markings are paint.** Stall lines, accessible symbols and crosswalk bars are painted into the asphalt material, not modelled as strips.
-8. **Soft light and free data only.** No paid assets or add-ons. Textures come from CC0 sources such as ambientCG.
+8. **Soft light and free data only.** No paid assets or add-ons. Textures come from CC0 sources such as ambientCG. Art pictures (not wall, road or ground textures) may be generated from our own renders with an openly licensed model (Apache 2.0 or similar); name the model and source render in `textures/CREDITS.md` or the picture's own credits file. A generated picture never stands in for a real document or photograph.
 9. **Never commit** `.blend` files, reference photos (`refs/`, including Joe's), ortho or aerial imagery, LiDAR point clouds or rasters, cached grids (`.npz`, `.npy`), renders, exports, or secrets. Exceptions to the renders: the six stills of the opening view, `viewer/poster-*.webp` (Joe's decision, #672), and the link preview, `social-card.png` (Joe's decision, #683); also the tree card pictures, `viewer/treecards*.webp`, that `tools/treebake/bake.mjs` draws. Every file stays under 95 MB. `repo-guard` enforces this; don't weaken it to get a PR through.
 10. **No secret values, ever.** No tokens, passwords, API keys, credential-bearing URLs or personal contact data in commits, issues or comments.
 11. **Default branch is protected.** All changes go through a PR into `main`. Do not force-push or delete `main`. Opening a PR does not authorize merging it.
@@ -94,8 +94,8 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 ## Working on the viewer
 
 - Zero build step. Plain ES modules with an import map; libraries are vendored. Don't add a bundler or a CDN dependency.
-- Before changing the viewer, read [docs/VIEWER.md](docs/VIEWER.md) (the contract and the review checklist) and the file in `docs/viewer/` for the part you change. The contract lists the sections of each file.
-- One campus, one scene. Do not add a scene switch. The viewer loads `models/main/manifest.json`; the export merges north campus into it as `n_` tiles at their real coordinates. The owner's exception ([PR #741](https://github.com/jamditis/campus-explorer/pull/741)) is Bloomfield, with the university's campus there: the same scene, squares of `models/bloomfield/` fetched only when the visitor goes there, Montclair's groups hidden until the way back.
+- Before changing the viewer, read [docs/VIEWER.md](docs/VIEWER.md) (the contract and the review checklist) and the file in `docs/viewer/` for the part you change.
+- One campus, one scene. Do not add a scene switch. The owner's exception ([PR #741](https://github.com/jamditis/campus-explorer/pull/741)) is Bloomfield, with the university's campus there: the same scene, squares of `models/bloomfield/` fetched only when the visitor goes there, Montclair's groups hidden until the way back.
 - `models/` is generated (campus tiles by `tools/web-export/build_web.sh`). Don't hand-edit tiles; regenerate them.
 - Take every screenshot, before/after pair and frame strip with `node tools/viewer-test/shots.mjs`, under the limits in [its README](tools/viewer-test/README.md). Do not write your own shoot script.
 - Run `node --test`. CI runs the browser check `tools/viewer-test/smoke.mjs`; run it by hand only to reproduce a failure. Test locally with `python3 -m http.server 8000`. No console errors.
