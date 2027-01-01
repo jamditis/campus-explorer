@@ -126,6 +126,8 @@ Reference photographs, including Joe's own campus photos, guide the modelling bu
 - **Code** (scripts, viewer, tools, CI): [MIT](LICENSE).
 - **Models and written content** (GLB tiles, released .blend files, notes, renders): [CC BY 4.0](LICENSE-CONTENT). Credit "Joe Amditis, Campus explorer" and keep the OpenStreetMap, Overture Maps and Microsoft Building Footprints attributions, since parts of the geometry are derived from that ODbL data.
 - **The university's crest** (`viewer/crest.svg`, `favicon.svg`, the icons and `social-card.png`) is the icon file of [montclair.edu](https://www.montclair.edu/), unchanged. It is a mark of Montclair State University and neither licence here covers it: leave it out of a copy of this project for another place, and do not alter or redraw it.
+- **Fonts of the cards** (`models/kit/fonts/`): cut from [Besley](https://github.com/google/fonts/tree/main/ofl/besley) and [Abril Fatface](https://github.com/google/fonts/tree/main/ofl/abrilfatface), under the SIL Open Font License 1.1, whose texts lie beside them.
+- **Pictures of the cards** (`models/kit/cards/`): each has its author, license and source in `viewer/cards.json`.
 - **Vendored libraries** in `vendor/` keep their own MIT licences.
 
 Map data © OpenStreetMap contributors. Far-field building footprints © Microsoft (ODbL). New York's towers and the buildings before them © OpenStreetMap contributors, Overture Maps Foundation (ODbL). Created by [Joe Amditis](https://github.com/jamditis).

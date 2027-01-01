@@ -182,6 +182,8 @@ node leaves.mjs "$S" | tail -1
 node inst_filter.mjs "$S"/*.glb | tail -1
 # 4f. positions on a grid of 2^-11 m (pos_grid.mjs): a quarter fewer bytes to download, no point moves over 0.25 mm
 node pos_grid.mjs "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
+# 4g. no wire or rail on a grid coarser than half its thickness (lines.mjs): it would be a blade here and gone there
+node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1

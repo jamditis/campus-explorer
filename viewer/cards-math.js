@@ -12,15 +12,15 @@ export const GLINT = 1.8, EVERY = 6;
 
 const text = v => typeof v === 'string' && v !== '';
 
-/** The sets of cards.json, each with its cards. A broken card, a second one of the same id and a set without cards are left out. */
+const link = v => /^https:\/\//.test(v.url);
+const good = c => ['id', 'room', 'number', 'place', 'year', 'title', 'what', 'of', 'text'].every(k => text(c?.[k])) && ['file', 'alt', 'credit', 'title', 'author', 'license'].every(k => text(c.picture?.[k])) && link(c.picture)
+  && Array.isArray(c.facts) && c.facts.every(f => text(f?.[0]) && text(f[1])) && Array.isArray(c.sources) && c.sources.length > 0 && c.sources.every(s => text(s?.name) && link(s));
+
+/** The sets of cards.json, each with its cards, and each card with its kind as { name, icon }. A broken card, a second one of the same id and a set without cards are left out. */
 export function parseCards(json) {
-  const ids = new Set(), list = v => (Array.isArray(v) ? v : []);
-  return list(json?.sets).filter(s => text(s?.id) && text(s.many) && text(s.colour) && text(s.icon)).map(s => ({
-    ...s, cards: list(json.cards).filter(c => {
-      const good = c?.set === s.id && text(c.id) && !ids.has(c.id) && text(c.room) && text(c.title) && text(c.text) && Array.isArray(c.sources) && c.sources.length > 0 && c.sources.every(s => text(s?.name) && /^https:\/\//.test(s.url));
-      if (good) ids.add(c.id);
-      return good;
-    }),
+  const ids = new Set(), list = v => (Array.isArray(v) ? v : []), kinds = new Map(list(json?.kinds).filter(k => text(k?.id) && text(k.name) && text(k.icon)).map(k => [k.id, k]));
+  return list(json?.sets).filter(s => text(s?.id) && text(s.many) && text(s.colour) && text(s.icon) && text(s.sign)).map(s => ({
+    ...s, cards: list(json.cards).filter(c => c?.set === s.id && good(c) && kinds.has(c.kind) && !ids.has(c.id) && ids.add(c.id)).map(c => ({ ...c, kind: kinds.get(c.kind) })),
   })).filter(s => s.cards.length);
 }
 
@@ -52,7 +52,9 @@ export function finds(at, eye, look) {
   return d <= FOUND_AT && x * look.x + y * look.y + z * look.z >= FACING * d;
 }
 /** What a screen reader says of a card: its front, then its back. */
-export const wordsOf = c => [`${c.title}.`, c.text, c.when, c.note].filter(Boolean).join(' ');
+export const wordsOf = c => [`${c.title}.`, c.what, ...c.facts.map(([label, value]) => `${label}: ${value}.`), c.text, c.note].filter(Boolean).join(' ');
+/** How large the name on a ticket's front is, in its text size: a short one fills the line, a long one goes on two or three. */
+export const nameSize = title => Math.min(3, Math.max(1.9, 31 / title.length));
 
 /** Metres from its card at which a large card closes, and how far a walker goes after a stop until it does. */
 const LEFT_AT = 2.4, STEP = 0.4, STOOD_MS = 400;
