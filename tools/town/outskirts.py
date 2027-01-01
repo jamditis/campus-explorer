@@ -13,12 +13,18 @@ from shapes import faces_of
 MATS = {
     "river": ("water", "far_river", "#3d4a49"),
     "road": ("", "far_road", "#55565a"),
+    "line": ("", "far_line", "#c9a437"),
+    "walk": ("", "far_walk", "#b5aa99"),
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
 WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
 ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
 BLEND, SINK = 160.0, 0.35
+WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary": 11,
+        "residential": 9}  # fmt: skip
+WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
+VERGE, WALK, SEEN = 1.2, 1.5, 260  # m: grass beside the kerb, a walk, how far out walks are drawn
 
 
 class Land:
@@ -49,6 +55,39 @@ class Land:
         if self.rim:
             return self.dem(x, y) + w * (self.rim.z(x, y) - self.dem(cx, cy))
         return self.dem(x, y) + w * (p.z(cx, cy) - self.dem(cx, cy)) - SINK * w
+
+
+def streets(lanes, core, road=None, yellow=None):
+    """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
+    with their walks and with the middle line of those that have one there. Widths of the others,
+    the walks and how far the line goes are UNVERIFIED."""
+    edge, out = core.exterior, {"road": [], "line": [], "walk": []}
+    for kind, row in lanes:
+        line = LineString(row)
+        wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
+        ends = [Point(row[0]), Point(row[-1])]
+        meets = [q for q in ends if edge.distance(q) < 0.5]
+        if meets and road is not None:
+            at = edge.intersection(road.intersection(meets[0].buffer(18)))
+            own = [g for g in getattr(at, "geoms", [at]) if g.distance(meets[0]) < 3]
+            size = sum(g.length for g in own)
+            if 0.6 * wide < size < 1.6 * wide:
+                wide = size
+            mid = yellow is not None and yellow.distance(meets[0]) < 3
+        out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
+        if mid and not kind.startswith("motorway"):
+            out["line"] += [line.offset_curve(d).buffer(0.06, cap_style="flat")
+                            for d in (-0.15, 0.15)]  # fmt: skip
+        if kind in WALKED:
+            far = line.intersection(core.buffer(SEEN))
+            a, b = (far.buffer(wide / 2 + VERGE + w, cap_style="flat") for w in (WALK, 0))
+            out["walk"].append(a.difference(b))
+    out = {k: unary_union(v) for k, v in out.items()}
+    cross = out["road"].buffer(1.0)  # no line over a crossing, no walk over a street
+    joints = unary_union([Point(q).buffer(9) for _, row in lanes for q in (row[0], row[-1])
+                          if edge.distance(Point(q)) > 0.5])  # fmt: skip
+    out["line"], out["walk"] = out["line"].difference(joints), out["walk"].difference(cross)
+    return out
 
 
 def wanted(area, away):
@@ -107,10 +146,11 @@ def garden(rows, blocked, land, inner):
     return out
 
 
-def build(m, p, far, lay, drawn=None, rim=None):
+def build(m, p, far, lay, drawn=None, rim=None, town=()):
     """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
     `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
-    the town's ground along its edge, for the land to meet."""
+    the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
+    lines, which the streets that leave it go on from."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
     land, core = Land(p, far, rim), box(p.x0, p.y0, p.x1, p.y1)
@@ -118,6 +158,13 @@ def build(m, p, far, lay, drawn=None, rim=None):
     shapes = {"core": inner}
     for key in ("river", "road", "green"):
         shapes[key] = p.shape(key, far)
+    if far.get("lanes"):
+        more = streets(far["lanes"], core, *town)
+        whole = shapes["road"] | more["road"]
+        shapes |= {"line": more["line"].intersection(whole), "road": whole}
+        order = ("core", "river", "line", "road", "walk", "green")
+        shapes["walk"] = more["walk"].difference(whole)
+        shapes = {k: shapes[k] for k in order}
     old, m.cell = m.cell, 1500.0
     bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
     disc = core.buffer(reach, quad_segs=6)
@@ -155,6 +202,8 @@ def build(m, p, far, lay, drawn=None, rim=None):
         m.poly([(*q, top) for q in ring], roof)
         if tall > 13:
             bands(m, ring, land.z(c.x, c.y), tall)
+        elif close:  # a shop or a workshop beside a street that one can walk
+            panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])

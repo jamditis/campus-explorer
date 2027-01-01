@@ -860,7 +860,8 @@ def main(folder, out, window=None):
         houses = [Polygon(b["body"][0][0]).buffer(0) for b in p.d["buildings"]]
         stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
         rim = seam.Rim(m, p.d["box"], p.z) if far else None
-        made, wild = outskirts.build(wide, p, far, lay, stands, rim) if far else (0, [])
+        town = p.laid["road"], d["yellow"]
+        made, wild = outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [])
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles())
     print("all", m.triangles())
     split = seam.cracks(rim, wide) if far else []

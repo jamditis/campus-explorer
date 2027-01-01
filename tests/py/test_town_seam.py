@@ -1,6 +1,7 @@
 """The land round a town meets the town's own ground along its edge (tools/town/seam.py)."""
 
 import importlib.util
+import json
 import math
 import sys
 import types
@@ -87,6 +88,37 @@ class Seam(unittest.TestCase):
     def test_the_build_stops_at_a_crack(self):
         with self.assertRaisesRegex(SystemExit, "1 cracks"):
             build.finish([], [], (), [(5.0, 0.3, (0, 0), (5, 0))])
+
+
+@unittest.skipUnless(HAS_LIBS, "needs shapely and numpy")
+class Streets(unittest.TestCase):
+    core = build.box(0, 0, 200, 200) if HAS_LIBS else None
+
+    def test_a_street_goes_on_as_wide_as_the_town_ends_it_with_its_line_and_walks(self):
+        lanes = [["residential", row] for row in ([[100, 200], [100, 420]], [[100, 300], [200, 300]])]
+        road, yellow = build.box(94, 0, 106, 200), build.box(99.9, 0, 100.1, 200)
+        got = outskirts.streets(lanes, self.core, road, yellow)
+        at = build.Point
+        for inside, outside in ((at(105.9, 210), at(106.2, 210)), (at(150, 304.4), at(150, 304.7))):
+            self.assertTrue(got["road"].covers(inside))
+            self.assertFalse(got["road"].covers(outside))
+        self.assertLess(got["line"].distance(at(100, 250)), 0.2)
+        self.assertGreater(got["line"].distance(at(150, 300)), 30, "the town shows no line there")
+        self.assertTrue(got["walk"].covers(at(108, 250)))
+        self.assertEqual(0, got["walk"].intersection(got["road"]).area)
+        self.assertFalse(got["line"].intersects(at(100, 300).buffer(5)), "none over a crossing")
+
+    def test_a_motorway_has_no_walk(self):
+        got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
+        self.assertTrue(got["walk"].is_empty and got["line"].is_empty)
+        self.assertAlmostEqual(15 * 220, got["road"].area, delta=1)
+
+    def test_every_street_that_leaves_bloomfield_goes_on(self):
+        far = json.loads((TOWN / "bloomfield" / "far.json").read_text())
+        x0, y0, x1, y1 = json.loads((TOWN / "bloomfield" / "place.json").read_text())["box"]
+        edge = build.box(x0, y0, x1, y1).exterior
+        ends = [q for _, row in far["lanes"] for q in (row[0], row[-1])]
+        self.assertEqual(40, sum(edge.distance(build.Point(q)) < 0.5 for q in ends))
 
 
 if __name__ == "__main__":
