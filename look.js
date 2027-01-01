@@ -41,7 +41,7 @@ import { TILE, flatRoofs, slopes } from './viewer/roof-math.js';
 import { FADE, RELIEF_GLSL, SLOPE_GLSL, TRIPLANAR_GLSL } from './viewer/triplanar-math.js';
 import { KEEP as WALK_KEEP, WALK_GLSL } from './viewer/walk-math.js';
 import { cellDiceGLSL } from './viewer/noise-math.js';
-import { FLAT, GRAVEL, LAWN_GLSL, RECIPES, WEAR_GLSL, roofAge } from './viewer/wear-math.js';
+import { FLAT, GRAVEL, LAWN_GLSL, RECIPES, WEAR_GLSL, WINTER_GLSL, roofAge } from './viewer/wear-math.js';
 import { SURFACES, surfaceOf } from './viewer/surfaces.js';
 import { drawnAs } from './viewer/land-math.js';
 import { createFlags } from './viewer/flags.js';
@@ -989,7 +989,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float caQuantile(float u) { // farview-math.js noiseQuantile
             float t = clamp(u, 0.0, 1.0) * 20.0; int i = min(19, int(floor(t)));
             return mix(caQ[i], caQ[i + 1], t - float(i));
-          }${land && !m.userData.shrub ? LAWN_GLSL : ''}
+          }${land && !m.userData.shrub ? LAWN_GLSL : ''}${(land || far) && !m.userData.shrub ? WINTER_GLSL : ''}
 `)
         .replace('#include <lights_physical_pars_fragment>', `#include <lights_physical_pars_fragment>${WXG.WOOD}`)
         .replace('#include <alphamap_fragment>', `float caWet = 0.0; // open water share
@@ -1023,7 +1023,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
               lc = mix(lc, vec3(${LAND_BASE.join(', ')}), 0.6 * lNear * (1.0 - caWet));
               vec3 lTone = lc * mix(vec3(${LAND_LIFT.join(', ')}), vec3(${WATER_LIFT.join(', ')}), caWet);
               vec3 lDetail = diffuseColor.rgb / max(diffuse, vec3(0.01));
-              diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));
+              diffuseColor.rgb = lTone * mix(lDetail, vec3(1.0), smoothstep(150.0, 600.0, caDist));${m.userData.shrub ? '' : `
+              if (wxLawn.g < 1.0 && caDist < 600.0) { // in winter: lush and dried patches, as wrLawn has them in a town
+                wrPatch = (wrNoise(mat2(0.8, 0.6, -0.6, 0.8) * vCaPos.xz / 8.0) - 0.5) * (1.0 - smoothstep(150.0, 600.0, caDist));
+                if (tpMacro > 0.5 && caDist < 150.0) wrPatch += 0.6 * (wrNoise(mat2(0.6, -0.8, 0.8, 0.6) * vCaPos.xz / 1.7) - 0.5) * (1.0 - smoothstep(60.0, 150.0, caDist));
+              }`}
             }
             ${m.userData.shrub ? '' : `else if (caDist < 600.0 && (luv.x < 0.0 || luv.y < 0.0 || luv.x > 1.0 || luv.y > 1.0)) { // a town that the map does not show
               vec2 lx = dFdx(vCaPos.xz), ly = dFdy(vCaPos.xz);
@@ -1042,7 +1046,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             caGlow = pow(fc.r, 1.5) * (1.0 - fc.g) * smoothstep(${FAR_GLOW.reach.map(v => v.toFixed(1)).join(', ')}, fFar); // farGlow
             caLean = ${FAR_LEAN} * fOwn * (1.0 - fc.g); // farview-math.js farSun: walls, crowns and reeds, seen edge on
           }` : ''}
-          ${(land || far) && !m.userData.shrub ? 'diffuseColor.rgb *= mix(vec3(1.0), wxLawn, clamp(4.0 - 4.0 * max(diffuseColor.r, diffuseColor.b) / max(diffuseColor.g, 0.001), 0.0, 1.0)); // as far as the land is green: water and built land keep their colour' : ''}
+          ${(land || far) && !m.userData.shrub ? `diffuseColor.rgb *= wrWinter(diffuseColor.rgb, wxLawn, ${land ? 'wrPatch' : '0.0'});` : ''}
           {
             vec2 cuv = (vCaPos.xz - canopyBox.xy) / canopyBox.zw;
             bool caIn = canopyOn > 0.0 && cuv.x > 0.0 && cuv.y > 0.0 && cuv.x < 1.0 && cuv.y < 1.0;

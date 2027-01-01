@@ -7,6 +7,7 @@
 
 import { GREEN, gapsOf } from './treecards-math.js';
 import { CROWN_GREEN } from './farview-math.js';
+import { SURFACES } from './surfaces.js';
 
 /** Day of the year, 1 to 366, of a date in the campus's own time (the caller gives its month from 1 and its day). */
 export const dayOf = (month, day) => [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334][month - 1] + day;
@@ -72,15 +73,12 @@ export function woodsOn(day) {
 export const woodsBare = woods => woods[SORTS.length * 8 + 3];
 
 // ---- the lawns ----
-/**
- * What a lawn's summer colour (linear albedo) is taken times at the height of winter: olive, a little darker, as the drone photographs of December show the campus lawns (docs/viewer/light.md). It goes over on the days `fade`,
- * and the grass greens up on the days `green`, when the soil is warm enough for it to grow. The factor and the days: UNVERIFIED, by eye.
- */
-export const WINTER_LAWN = { times: [1.08, 0.81, 1.2], fade: [322, 356], green: [72, 108] };
+/** The days on which the lawns take their winter colour (`winter` of the grass, viewer/surfaces.js), and those on which the soil is warm enough and they green up. UNVERIFIED. */
+export const LAWN_DAYS = { fade: [322, 356], green: [72, 108] };
 /** The factor on the colour of every lawn on `day` (null: summer). */
 export function lawnOn(day) {
-  const { times, fade, green } = WINTER_LAWN, dull = day === null ? 0 : day < 200 ? 1 - smooth(green[0], green[1], day) : smooth(fade[0], fade[1], day);
-  return Float32Array.from(times, v => 1 + (v - 1) * dull);
+  const { fade, green } = LAWN_DAYS, dull = day === null ? 0 : day < 200 ? 1 - smooth(green[0], green[1], day) : smooth(fade[0], fade[1], day);
+  return Float32Array.from(SURFACES.grass.winter, v => 1 + (v - 1) * dull);
 }
 
 /** What trees.js setSeason takes, for a day: `of`, one tree as seasonOf gives it; `reach`, reachOf by kind; `most`, the most that any tree has lost; `woods`, woodsOn; `lawn`, lawnOn. */

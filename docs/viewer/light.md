@@ -24,7 +24,7 @@ at for reference and not in this repository).
 - **Land** (`LAND_LIFT`, `STREET`, `viewer/farview-math.js`). Lawns and the open land have one tone by position, about a
   seventh as light as the white walls. The drone photographs show the lawns of October, December and April (olive, 0.05 to
   0.09) and of August (0.08); photographs from the ground of July and August 2026 show them as a fresh green, a sixth to a
-  fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`WINTER_LAWN`, `viewer/season-math.js`). Modelled asphalt lies
+  fifth as light as the concrete beside them. The viewer's lawns go with the date, as its trees do: fresh green in summer, olive from December to March (`winter` of the grass, `viewer/surfaces.js`). Modelled asphalt lies
   between the old streets of the photographs (0.11) and grey lots (0.19: `ASPHALT`, `viewer/tone.js`). The streets past campus
   have the tone of the scripted roads (0.19), lighter than the old streets were in the photographs: US 46 and its side roads go
   over from one to the other, and a change of tone there read as the end of the road.

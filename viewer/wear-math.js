@@ -24,8 +24,10 @@ export function wearDice(x, y) { const n = Math.imul(x, 1597334673) ^ Math.imul(
  * to sun-dried, and with `fine` (medium and high) clover and thin places a metre or two wide.
  */
 export const LAWN_GLSL = `${NOISE_GLSL}
+          float wrPatch = 0.0; // the patch at this pixel: -0.5 lush, 0.5 dried
           vec3 wrLawn(vec2 p, float px, float fine) {
             float a = (wrNoise(mat2(0.8, 0.6, -0.6, 0.8) * p / 8.0) - 0.5) * (1.0 - smoothstep(2.0, 6.0, px));
+            wrPatch = a;
             vec3 k = 1.0 + a * vec3(0.62, 0.40, 0.30);
             if (fine > 0.5 && px < 0.7) {
               float b = wrNoise(mat2(0.6, -0.8, 0.8, 0.6) * p / 1.7 + 31.0), on = 1.0 - smoothstep(0.25, 0.7, px);
@@ -33,6 +35,17 @@ export const LAWN_GLSL = `${NOISE_GLSL}
               k *= mix(vec3(1.0), vec3(1.30, 1.08, 1.05), on * smoothstep(0.62, 0.90, 1.0 - b + 0.5 * a));
             }
             return k;
+          }`;
+
+/** How much of the winter's change of colour a lawn takes, [r, g, b], where it stays lush and where it goes to straw. UNVERIFIED, by eye. */
+export const WINTER_PATCH = { lush: [0.6, 0.6, 0.6], straw: [3.4, 0.92, 0.7] };
+/**
+ * `wrWinter(c, lawn)`: the factor on the land's colour `c` in its season: `lawn` (season-math.js lawnOn) as far as `c` is green, so streets, water, built land
+ * and straw keep their colour; uneven by the patch that `wrPatch` holds, as frost, feet and shade leave it.
+ */
+export const WINTER_GLSL = `
+          vec3 wrWinter(vec3 c, vec3 lawn, float dry) {
+            return 1.0 + clamp(4.0 - 4.0 * max(c.r, c.b) / max(c.g, 0.001), 0.0, 1.0) * (lawn - 1.0) * mix(vec3(${WINTER_PATCH.lush.join(', ')}), vec3(${WINTER_PATCH.straw.join(', ')}), clamp(0.5 + 1.3 * dry, 0.0, 1.0));
           }`;
 
 /** `wrRepair(p, share)`: a mended place in a `share` of the fields of 12 by 8 m, square or as long as a trench: how far outside its side `p` is
