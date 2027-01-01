@@ -29,3 +29,8 @@ test('each character has a hand that leaves the name, the picture and the ends o
     assert.ok(thumb > 20, `${id}: no thumb on the card`);
   }
 });
+
+test('a hand whose file does not come leaves the card alone, and not in the hand of another', () => {
+  const code = readFileSync(new URL('../viewer/card-held.js', import.meta.url), 'utf8'), take = code.slice(code.indexOf('async function take'), code.indexOf("app.on('walker'"));
+  assert.ok(take.indexOf('palm.visible = false') < take.indexOf('await fetch'));
+});

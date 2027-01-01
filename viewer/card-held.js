@@ -9,6 +9,7 @@ import { SHAPE, STUB_AT, NOTCH_AT } from './card-art.js';
 const FOV = 28, THICK = 0.011; // degrees of the eye that sees the card alone; its thickness, for a card 1 high
 const FLY = 0.45, LEAVE = 0.28; // seconds from its place to the eye, and away
 const LEAN = 0.24, REST = [-0.05, 0.1, -0.025]; // radians: the most it leans with the pointer, and how it is held
+const LOW = 0.27; // card heights that the hand goes down while the card turns
 const SOFT = 200; // pixels in the height of the soft picture
 const AWAY = [0.42, -0.42]; // where it goes when it is put away, in shares of the view: to the button of the found cards
 
@@ -111,8 +112,8 @@ export function createHeld(app, calm) {
     const k = ease(t); hand.position.lerpVectors(from.p, rest.p, k); hand.quaternion.copy(from.q).slerp(rest.q, k); hand.scale.setScalar(from.s + (1 - from.s) * k);
     const s = hand.scale.x; under.position.copy(hand.position).add(_s.set(0.012, -0.03, -0.08).multiplyScalar(s)); under.scale.set(s * SHAPE * 1.25 * Math.max(0.15, Math.abs(Math.cos(turn))), s * 1.18, 1); shade.uniforms.k.value = state === 'out' ? 0 : k * k;
     wall.uniforms.k.value = k;
-    // the hand comes from below to take the card, and lets go while the card turns
-    const off = Math.max(1 - smooth(0.55, 1, k), smooth(0, 0.3, Math.abs(Math.sin(turn)))); palm.position.set(off * 0.3, -off, THICK * 0.6); face.uniforms.grip.value = palm.visible ? (1 - off) ** 4 : 0;
+    // the hand comes from below to take the card; while the card turns it lets go and waits under it
+    const off = Math.max(1 - smooth(0.55, 1, k), LOW * smooth(0, 0.3, Math.abs(Math.sin(turn)))); palm.position.set(off * 0.3, -off, THICK * 0.6); face.uniforms.grip.value = palm.visible ? Math.max(0, 1 - off / LOW) ** 2 : 0;
     return Math.abs(turn - g) > 0 || Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002;
   }
   const stir = () => { asked = true; app.invalidate(); };
@@ -133,7 +134,7 @@ export function createHeld(app, calm) {
   }
   /** The hand of the character that the visitor walks as. Without its file the card stands alone. */
   async function take(id) {
-    if (held === id) return; held = id;
+    if (held === id) return; held = id; palm.visible = false; if (state) stir(); // not the hand of another
     try {
       const got = await fetch(`./models/walkers/hand-${id}.glb`); if (!got.ok) throw new Error(`hand-${id}.glb: ${got.status}`);
       const { scene: root } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (held !== id) return;

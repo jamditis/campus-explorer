@@ -84,6 +84,7 @@ def draw(s, origin):
     table(s.inner(TABLE, turn=6))
     shelf(s.inner(SHELF))
     coat(s.inner((9.0, 5.5, 0)))
+    pegs(s.inner((7.1, N1, 0)))
     braided(s.inner(TABLE, turn=10), 1.5, 1.12)
     woven(s.inner((7.5, 4.35, 0), turn=-5), 1.9, 1.05)
     woven(s.inner((6.95, 1.0, 0), turn=4), 1.1, 0.62, 3)
@@ -703,6 +704,40 @@ def coat(o):
             DARK,
             10,
         )
+
+
+def pegs(q):
+    """A rail of pegs on a wall with a felt hat, a lantern and a bag: `q` with y into the wall."""
+    q.box((-1.5, 1.5), (-0.025, 0), (1.86, 1.98), OAK)
+    for k in range(6):
+        x = -1.25 + 0.5 * k
+        q.rod((x, -0.02, 1.91), (x, -0.13, 1.935), 0.012, OAK2, 8)
+    brim, tip = (-0.75, -0.035, 1.87), (-0.75, -0.17, 1.84)
+    q.turned(
+        brim,
+        tip,
+        [(0, 0), (0, 0.175), (0.01, 0.178), (0.018, 0.1), (0.05, 0.097)],
+        HIDE,
+        28,
+    )
+    q.turned(brim, tip, [(0.018, 0.101), (0.05, 0.099)], DARK, 28)
+    q.turned(brim, tip, [(0.05, 0.097), (0.115, 0.088), (0.135, 0.065), (0.138, 0)], HIDE, 28)
+    x, y = 0.25, -0.11  # the lantern
+    for way in (-1, 1):
+        q.rod((x, y, 1.93), (x + way * 0.085, y, 1.8), 0.0035, IRON, 5)
+        q.rod((x + way * 0.085, y, 1.8), (x + way * 0.085, y, 1.55), 0.006, IRON, 6)
+    base = [(0, 0), (0, 0.085), (0.06, 0.085), (0.075, 0.05), (0.09, 0.05), (0.09, 0)]
+    q.turned((x, y, 1.5), (x, y, 1.59), base, RED, 18)
+    glass = [(0, 0.045), (0.06, 0.065), (0.12, 0.045)]
+    q.turned((x, y, 1.59), (x, y, 1.71), glass, GLOW, 18)
+    cap = [(0, 0), (0, 0.07), (0.03, 0.06), (0.05, 0.03), (0.08, 0.035), (0.09, 0)]
+    q.turned((x, y, 1.71), (x, y, 1.8), cap, RED, 18)
+    x = 1.25  # the bag
+    for way in (-1, 1):
+        q.beam((x, -0.1, 1.94), (x + way * 0.15, -0.07, 1.5), 0.03, 0.005, HIDE, (0, 1, 0))
+    q.box((x - 0.19, x + 0.19), (-0.1, -0.03), (1.2, 1.5), CLOTH)
+    q.box((x - 0.195, x + 0.195), (-0.108, -0.1), (1.32, 1.505), LINING)
+    q.box((x - 0.02, x + 0.02), (-0.113, -0.108), (1.3, 1.36), BRASS)
 
 
 def braided(q, a, b):

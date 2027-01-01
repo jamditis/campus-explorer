@@ -1,5 +1,5 @@
 {
- "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands above the card, the rest on its back: `facts` (label, value), the story in `text` (50 to 75 words), `note` and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
+ "about": "The cards that a walker can find and pick up (viewer/cards.js). A card is a thing that somebody left behind: it lies among everyday things in a place that would be there without it. It lies in the room whose door has the name in `room` (viewer/smallrooms.json says where). Its id is saved on visitors' devices: never change or reuse one. `title`: a proper name that a person from here has heard (a person, place, building, boat, train, company or event), never a technical or an archive name. `what`: one or two short sentences that say who did what. `kind`: one of `kinds` (`icon`: one path in a square of 24); `of`: the words beside it. `picture`: a file in models/kit/cards/, `alt` what it shows, and its record; viewer/card-type.json has the letters that a card can use. `what` stands under the picture (at most four lines), the rest on the back: `facts` (label, value), the story in `text` (50 to 75 words) and `sources`. Each fact is in one of the sources. Write for a reader of 7 and one of 80: everyday words, one idea in a sentence, who did what. Of a set: `sign`, one path in a square of 24, on the stub.",
  "sets": [
   {
    "id": "story",
@@ -22,7 +22,7 @@
    "place": "Bloomfield",
    "year": "1831–1924",
    "title": "Morris Canal",
-   "what": "Boats carried coal across New Jersey. In Bloomfield, a strong rope pulled them up a hill.",
+   "what": "Boats carried coal across New Jersey. In Bloomfield, they rode up a hill on rails.",
    "kind": "waterway",
    "of": "New Jersey",
    "picture": {
@@ -42,7 +42,6 @@
     ["Today", "John F. Kennedy Drive"]
    ],
    "text": "Workers dug the canal by hand. Most came from Ireland. Families ran most boats. Two mules pulled each boat. At the hill in Bloomfield, the boat floated onto a big cart on rails. A worker let water rush in to turn a big wheel. The wheel wound up a strong rope. The rope pulled the boat up the hill.",
-   "note": "We made up this room.",
    "sources": [
     { "name": "Library of Congress", "url": "https://www.loc.gov/item/nj0903/" },
     { "name": "Scientific American, 1883", "url": "https://www.catskillarchive.com/rrextra/abnjmc.Html" },
