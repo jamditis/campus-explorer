@@ -21,9 +21,14 @@ export function walkable({ ny, name = '', cat = '' }) {
 
 /**
  * What was built and is no land, by the exporter's names: the scripted builds except their ground (the foot of a wall sunk into
- * the land is walkable from above), and the far houses. Every other name counts as land (tools/web-export/buried.mjs has the same line).
+ * the land is walkable from above), the far houses and the solid boxes of the props. Every other name counts as land.
  */
-export const BUILT = /^(SW_(?!ground_)|far_houses)/;
+export const BUILT = /^(SW_(?!ground_)|far_houses|prop_solids)/;
+/**
+ * In a town only what is named here is land (tools/town/bloomfield's names): it has no ground under its buildings, so a roof
+ * or a wall taken for land would lift the view onto it. Where nothing named here lies, the town's net of heights tells.
+ */
+export const TOWN_LAND = /^BF_(city_lawn|SW_asphalt|drive_|walk_|sidewalk|far_(lawn|road|green)|herringbone_|lot_|bed_|paving_|paver_|slab_|track_ballast|freeway_|setts_|platform_(asphalt|concrete)|kerb|lane_|court_|yard_turf|lawn_|abutment_grass|forecourt_)/;
 /** Metres a point can be under a sheet of land and still count as over it: a second sheet can lie just below. */
 export const SUNK = 1;
 /** Two sheets of land closer than this have no room between them: one ground. A deck or a bridge stands higher. */

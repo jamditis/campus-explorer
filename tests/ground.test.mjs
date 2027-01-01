@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB, BUILT, landIn } from '../viewer/ground-math.js';
+import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB, BUILT, TOWN_LAND, landIn } from '../viewer/ground-math.js';
 
 // A column of surfaces under one point, highest first, as a ray straight down meets them.
 const column = list => top => list.find(s => s.y < top) ?? null;
@@ -83,4 +83,10 @@ test('the land under a point is told by its sheets: close ones are one ground, a
 test('what was built is told from the land, whatever the land is called', () => {
   for (const name of ['SW_ground_quads_lawn_-1_0', 'Terrain_LiDAR_DTM_1m_pf_1', 'M3b_north_LiDAR_DTM_1m_west_rail_corridor_UNVERIFIED_seam_mesh', 'WF_east_dorm_LiDAR_terrain_patch_UNVERIFIED', 'Context_skirt_lite_3']) assert.ok(!BUILT.test(name), name);
   for (const name of ['SW_Blanton_Hall_ground_walls001', 'SW_Richardson_Hall_ground_entrance_1', 'SW_Red_Hawk_Deck_levels_slabs_UNVERIFIED', 'far_houses_osm']) assert.ok(BUILT.test(name), name);
+});
+
+test('in a town only its ground meshes are land: no roof, wall, trim or prop box', () => {
+  for (const name of ['BF_city_lawn_0_0', 'BF_SW_asphalt_painted_bloomfield_UNVERIFIED', 'BF_walk_squares_UNVERIFIED_1_0', 'BF_far_lawn_UNVERIFIED', 'BF_kerb_UNVERIFIED', 'BF_platform_asphalt']) assert.ok(TOWN_LAND.test(name), name);
+  for (const name of ['BF_roof_concrete_0_0', 'BF_wall_brick', 'BF_trim_metal', 'BF_station_canopy', 'BF_fence_wall_8a4636', 'BF_platform_edge', 'BF_rail_steel', 'prop_solids']) assert.ok(!TOWN_LAND.test(name), name);
+  assert.ok(BUILT.test('prop_solids'));
 });
