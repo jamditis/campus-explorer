@@ -94,8 +94,10 @@ def crossings(lines):
 def eased(row, to, over=40.0):
     """A street's line (from the edge outward) that starts at `to`, the middle of the town's own
     roadway there, and comes to the map's line within `over` metres: the two lie up to some metres
-    apart, and one side of the street would run into the town's walk."""
+    apart, and one side of the street would run into the town's walk. A shorter row comes to it at
+    its end, where the next row goes on."""
     line = LineString(row)
+    over = min(over, line.length)
     dx, dy = to.x - row[0][0], to.y - row[0][1]
     at = {line.project(Point(q)) for q in row} | {5.0 * k for k in range(int(over / 5) + 1)}
     out = []

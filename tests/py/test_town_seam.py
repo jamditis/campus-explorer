@@ -170,6 +170,14 @@ class Streets(unittest.TestCase):
         span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
         self.assertAlmostEqual(100, span[2], delta=0.05)
 
+    def test_a_short_row_still_meets_the_next_one(self):
+        road = build.box(98, 0, 106, 200)
+        row = [[100, 200], [100, 205]]
+        self.assertEqual((100, 205), outskirts.eased(row, build.Point(102, 200))[-1])
+        rows = [["residential", row], ["residential", [[100, 205], [100, 420]]]]
+        got = outskirts.streets(rows, self.core, road)["road"]
+        self.assertEqual("Polygon", got.geom_type)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)
