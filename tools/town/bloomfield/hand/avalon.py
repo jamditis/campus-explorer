@@ -415,64 +415,102 @@ def footprint():
     return footprint_of(OUTER, DECK, [W, SW, (-115, -425.8), (-117.2, -364.7)])
 
 
-def bays(w, levels, under, out):
-    """What one sees in the open bays of the deck: each floor from end to end, up to the beam
-    `under` the next one."""
-    for z, top in zip(levels, levels[1:], strict=False):
-        ring = [(0, z), (w.len, z), (w.len, top - under), (0, top - under)]
+FLOORS, GAP, BEAM, STOREY = [-1.0, 4.0, 7.27, 10.53], 3.35, 2.05, 3.26  # the deck's storeys
+ROOF_DECK, PARAPET = 13.8, 15.18
+
+
+def bays(w, out):
+    """What one sees in the open bays of the deck: each floor from end to end, up to the beam."""
+    for k, z in enumerate(FLOORS):
+        top = GAP + STOREY * k
+        ring = [(0, z), (w.len, z), (w.len, top), (0, top)]
         w.m.poly([w.at(*q, out) for q in ring], looks.OPENING)
 
 
-def parking(m):
-    """The deck: four floors with open bays under the parked roof; frame and brick bands."""
-    levels = [0.0, 3.6, 7.0, 10.5, 14.0]
-    a, b = DECK[0], DECK[1]
-    w = Face(m, a, b, LOW, MATS)
+def beams(w, a, b, mat, back):
+    """The parapets of the floors between a and b; yields where each begins."""
+    for k in range(4):
+        z = GAP + STOREY * k
+        w.slab(a, b, z, z + BEAM, 0.0, mat, back=back)
+        yield z
+
+
+def street_wall(w):
+    """The deck to Lackawanna Place (frames of 2018; where its parts end is fitted to them, the
+    heights are the scan's): a brick stair house, an open bay, pale panels in a higher brick frame,
+    a wider open bay. No car goes in or out here: louvres over a low wall on the ground floor."""
     n = w.len
-    bays(w, levels, 0.75, -1.4)
-    for k, z in enumerate(levels):
-        if k:
-            w.slab(0, n, z - 0.75, z + 1.05, 0.0, "stone", back=-1.4)
-            for j in range(4):
-                a0, a1 = (n - 0.9) * j / 4 + 1.75, (n - 0.9) * (j + 1) / 4 - 0.4
-                w.flat(a0, a1, z - 0.45, z + 0.72, "brick", 0.02)
-            w.slab(0, n, z + 1.05, z + 1.15, 0.05, "stone", back=-0.3)
-    for k in range(5):
-        s = (n - 0.9) * k / 4
-        w.slab(s, s + 0.9, -1.0, 15.6, 0.14, "stone", back=-1.4)
-        if k < 4:
-            w.slab(s + 0.9, s + 1.35, 1.1, 15.2, 0.1, "brick", back=-0.3)
-    for j in (2, 3):  # the ground floor's two bays away from the ways in
-        a0, a1 = (n - 0.9) * j / 4 + 1.35, (n - 0.9) * (j + 1) / 4
-        w.slab(a0, a1, -1.0, 1.1, 0.05, "stone", back=-0.3)
-        w.flat(a0, a1, 1.1, 2.6, "dark", 0.0)
-        for i in range(8):
-            w.slab(a0, a1, 1.18 + 0.18 * i, 1.26 + 0.18 * i, 0.04, "iron", back=0.0)
-        for i in range(6):
-            t = a0 + (a1 - a0 - 0.08) * i / 5
-            w.slab(t, t + 0.08, 1.1, 2.6, 0.06, "iron", back=0.0)
-    w.slab(n * 0.25 + 0.2, n * 0.5, 7.0, 15.6, 0.08, "stone")
-    w.slab(1.2, n / 2 - 0.4, 2.55, 2.85, 0.1, "stone")
-    ways = (("signred", "EXIT ONLY"), ("teal", "ENTRANCE"))
-    for s, (mat, text) in zip((n / 8 + 0.6, n * 3 / 8 + 0.6), ways, strict=True):
-        w.slab(s - 2.2, s + 2.2, 2.6, 3.15, 0.2, mat)
-        letters.write(w, text, 0.34, s, 2.71, "pale", 0.22)
-        w.slab(s - 2.4, s + 2.4, 2.25, 2.4, 0.25, "yellow", back=0.1)
+    bays(w, -1.4)
+    for a, b in ((5.4, 14.2), (23.8, n - 1.2)):
+        for z in beams(w, a, b, "stone", -1.4):
+            w.flat(a + 0.5, b - 0.5, z + 0.5, z + 1.5, "brick", 0.02)
+        w.slab(a, b, -1.0, 1.9, 0.05, "stone", back=-0.3)
+        w.flat(a, b, 1.9, GAP, "dark", -0.12)
+        for i in range(7):
+            w.slab(a, b, 1.96 + 0.2 * i, 2.04 + 0.2 * i, -0.04, "iron", back=-0.1)
+        k = round((b - a) / 1.3)
+        for i in range(k + 1):
+            s = a + (b - a - 0.08) * i / k
+            w.slab(s, s + 0.08, 1.9, GAP, 0.0, "iron", back=-0.1)
+    # the stair house: a dark window on each floor
+    w.slab(0, 5.4, 1.9, 17.0, 0.1, "brick", back=-6.0)
+    w.slab(0, 5.4, -1.0, 1.9, 0.14, "stone", back=-1.4)
+    w.slab(0, 5.4, 17.0, 17.2, 0.16, "stone", back=-6.0)
+    for k in range(4):
+        w.win(2.9, 4.3, 2.9 + STOREY * k, 5.2 + STOREY * k, 2, 0.5, frame="iron", out=0.1)
+    # the frame in the middle
+    a, b, c, d = 14.2, 15.7, 21.3, 23.8
+    w.slab(a, d, -1.0, 1.9, 0.14, "stone", back=-1.4)
+    for p, q, z0, z1 in ((a, b, 1.9, 16.4), (c, d, 1.9, 16.4), (b, c, 6.85, 8.85),
+                         (b, c, 15.3, 16.4)):  # fmt: skip
+        w.slab(p, q, z0, z1, 0.14, "brick", back=-0.4)
+    for z0, z1 in ((1.9, 6.85), (8.85, 15.3)):
+        w.slab(b, c, z0, z1, 0.06, "stone", back=-0.4)
+        w.flat(b, c, (z0 + z1) / 2 - 0.03, (z0 + z1) / 2 + 0.03, "deck", 0.07)  # a joint
+    for z in (6.75, 8.8, 16.3):
+        w.slab(a if z > 16 else b - 0.1, d if z > 16 else c + 0.1, z, z + 0.16, 0.22, "stone",
+               back=-0.4)  # fmt: skip
+    w.slab(n - 1.2, n, -1.0, PARAPET, 0.16, "deck", back=-1.4)
+
+
+def court_wall(w, k, n):
+    """Bay `k` of `n` toward the court, the one way in and out of the deck on this side: cars leave
+    on the left and come in on the right (the flats' own plan; the boards after photographs of the
+    opening in 2013). Where along the wall it lies is read off that plan."""
+    a, b = w.len * k / n + 0.6, w.len * (k + 1) / n
+    for p, q in ((0, a), (b, w.len)):
+        w.slab(p, q, -1.0, 1.7, 0.0, "deck", back=-0.3)
+    half = (b - a) / 2
+    boards = (a + half / 2, "signred", "EXIT ONLY"), (b - half / 2, "teal", "ENTRANCE")
+    for s, mat, text in boards:
+        w.slab(s - 1.7, s + 1.7, 3.5, 4.05, 0.12, mat)
+        letters.write(w, text, 0.34, s, 3.61, "pale", 0.14)
+        w.slab(s - 1.6, s + 1.6, 2.95, 3.07, 0.2, "yellow", back=0.08)
+        for q in (s - 1.3, s + 1.3):  # its hangers
+            w.slab(q - 0.02, q + 0.02, 3.07, 3.52, 0.16, "iron", back=0.1)
+
+
+def parking(m):
+    """The deck: four floors with open bays under the parked roof."""
+    b = DECK[1]
+    street_wall(Face(m, DECK[0], b, LOW, MATS))
     with m.inferred():
         for p, q in zip(DECK[1:], [*DECK[2:], DECK[0]], strict=True):
             v = Face(m, p, q, LOW, MATS)
-            bays(v, levels, 0.6, -0.8)
-            for k, z in enumerate(levels):
-                if k:
-                    v.slab(0, v.len, z - 0.6, z + 1.0, 0.0, "deck", back=-0.8)
-            for k in range(max(2, round(v.len / 9)) + 1):
-                s = (v.len - 0.6) * k / max(2, round(v.len / 9))
-                v.slab(s, s + 0.6, -1.0, 15.0, 0.05, "deck", back=-0.8)
+            bays(v, -0.8)
+            for _ in beams(v, 0, v.len, "deck", -0.8):
+                pass
+            n = max(2, round(v.len / 9))
+            for k in range(n + 1):
+                s = (v.len - 0.6) * k / n
+                v.slab(s, s + 0.6, -1.0, PARAPET, 0.05, "deck", back=-0.8)
+            if q == DECK[0]:
+                court_wall(v, 5, n)
         way = unit(b, DECK[2])  # the stair house
         m.box((-115.0, -415.0), way, (5.4, 2.2), LOW - 1.0, LOW + 19.0, MATS["tan"])
     # the parked roof, its north half falling to the east as the scan has it
     p, q, r = DECK[:3]
-    z = LOW + 14.0
+    z = LOW + ROOF_DECK
     for t in cdt(Polygon(DECK)):
         m.poly([(*c, z) for c in t], FLOOR)
     white = looks.paint("#d9d9d4")
@@ -525,7 +563,7 @@ def build(m, p):
         v.win(0.35, 1.9, z + 0.1, z + 2.05, 2, 0.42)
     parking(m)
     for t in cdt(Polygon(DECK)):  # the ground floor of the deck, seen through its open bays
-        m.poly([(*q, min(p.z(*q), LOW + 0.3) - 0.05) for q in t], MATS["deck"])
+        m.poly([(*q, p.z(*q) - 0.15) for q in t], MATS["deck"])
     with m.inferred():
         shoprow(wash, 108.0, 122.6, 4.8)
         corner_wash(wash.part(122.6, wash.len))
