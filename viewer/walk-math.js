@@ -32,4 +32,9 @@ export const WALK_GLSL = `
             vec2 u = vec2(cos(a), -sin(a)), v = vec2(-u.y, u.x);
             float k = walkLine(dot(p, u), abs(dot(dx, u)) + abs(dot(dy, u)));
             return max(k, broad * walkLine(dot(p, v), abs(dot(dx, v)) + abs(dot(dy, v))));
+          }
+          vec2 walkSquare(vec2 p, float way) { // which square this is: whole numbers, the second one 0 on a narrow walk
+            float d = floor(way * 360.0 + 0.5), broad = step(179.5, d), a = radians(d - 180.0 * broad);
+            vec2 u = vec2(cos(a), -sin(a));
+            return floor(vec2(dot(p, u), broad * dot(p, vec2(-u.y, u.x))) / ${f(SQUARE)});
           }`;
