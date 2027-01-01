@@ -1546,7 +1546,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const PANE_ROOM = town => `
           bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
           vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
-          float giK = giOwn ? floor(giDice.y * 3.984) : 3.0, giD = fract(giDice.y * 3.984);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
+          float giBits = (giDice.y * 255.0 + 0.5) / 64.0, giK = giOwn ? floor(giBits) : 3.0, giD = fract(giBits);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
           bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
           float giPale = giHome ? mix(PALE, 0.62, giCity) : giK < 2.5 && !giShop ? 0.8 * PALE : 0.0, giQ = giE / max(giPale, 1e-3);
@@ -1565,7 +1565,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           // a shop: goods on a low shelf, darker cases along the back wall, and a row of lamps under the ceiling
           float giX = vGi.x * 3.5 + vGiTone.r * 40.0, giHump = abs(fract(giX) - 0.5), giKind = fract(floor(giX) * 0.618);
           float giGoods = vGiGlow.a * clamp((0.1 + 0.16 * giKind - 1.5 * max(giHump - 0.34, 0.0) - vGi.y) / max(0.04, 2.0 * giW.y), 0.0, 1.0);
-          float giCase = vGiGlow.a * smoothstep(0.66, 0.6, vGi.y) * mix(0.6, 0.3 + 0.55 * fract(giKind * 5.0), clamp((0.5 - giHump) / (3.5 * giW.x), 0.0, 1.0));
+          float giCase = vGiGlow.a * (1.0 - smoothstep(0.6, 0.66, vGi.y)) * mix(0.6, 0.3 + 0.55 * fract(giKind * 5.0), clamp((0.5 - giHump) / (3.5 * giW.x), 0.0, 1.0));
           float giLamps = vGiGlow.a * clamp((0.035 - abs(vGi.y - 0.82)) / giW.y, 0.0, 1.0) * clamp((0.2 - giHump) / (3.5 * giW.x), 0.0, 1.0);`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
   // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
