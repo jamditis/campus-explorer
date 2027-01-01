@@ -2,7 +2,8 @@
 // it: the card comes up large (card-view.js), then a line of text says how many there are, and the panel shows a dash for each.
 // What is found is saved on this device alone (localStorage, cards-math.js KEY). A found card opens again in its room and in the panel. A card not yet found has a slow glint and, when the sound is on, a quiet hum near it.
 import * as THREE from 'three';
-import { drawCard, drawGlint, SHAPE } from './card-art.js';
+import { drawGlint, paintCard, SHAPE } from './card-art.js';
+import { createCardType } from './card-type.js';
 import { createCardView } from './card-view.js';
 import { countOf, dayOf, finds, glintAt, hasCard, KEY, lineFor, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from './cards-math.js';
 import { CHIME, chimeSamples } from './chime-math.js';
@@ -22,6 +23,10 @@ export async function createCards(app) {
   let record = load(), t = 0, off = 0, hum = null, near = null, way = null; // the found card that the walker is at; how they walk since a card is open
   const large = createCardView(), again = Object.assign(document.createElement('button'), { type: 'button', id: 'card-near', className: 'ride-board', hidden: true });
   again.innerHTML = '<kbd>E</kbd><span>Look at the card</span>'; again.setAttribute('aria-keyshortcuts', 'E'); document.body.append(again);
+
+  const type = createCardType({ held: () => large.shown, put: () => { for (const e of here.values()) e.paint(); } });
+  const pictureOf = card => `./models/kit/cards/${card.picture.file}?v=${card.picture.sha256.slice(0, 12)}`;
+  document.getElementById('info-toggle').addEventListener('click', () => { if (all.some(e => hasCard(record, e.card.id))) type.load(); }); // a found card opens from there
 
   function load() { try { return readRecord(localStorage.getItem(KEY)); } catch { return readRecord(null); } }
   function save() { try { localStorage.setItem(KEY, JSON.stringify(record)); } catch { /* private mode, or full: it counts until the page closes */ } }
@@ -47,7 +52,7 @@ export async function createCards(app) {
 
   // ---- a card, large ----
   function open(e, { said = '', closed = null, focus = false, at = null } = {}) {
-    large.close(); way = { card: at }; large.open({ ...e, day: record.found[e.card.id], focus, closed: () => { way = null; closed?.(); check(); } });
+    large.close(); way = { card: at }; type.load(); large.open({ ...e, picture: pictureOf(e.card), day: record.found[e.card.id], focus, closed: () => { way = null; type.settle(); closed?.(); check(); } });
     app.say(`${said}${wordsOf(e.card)}`); check();
   }
   const reopen = () => { if (near && !large.shown && !document.querySelector('dialog[open]')) open(near, { focus: true, at: near.at }); };
@@ -110,7 +115,7 @@ export async function createCards(app) {
   function lay({ id, root, card: spot }) {
     const old = here.get(id); if (old) { here.delete(id); app.look.forget(old.mesh); for (const o of [old.mesh, old.glint]) { o.geometry.dispose(); o.material.map.dispose(); o.material.dispose(); } humAt(0); }
     const own = root && spot && all.find(e => e.card.room === id); if (!own) return;
-    const map = new THREE.CanvasTexture(drawCard(own.card, own.set.colour)); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
+    const canvas = document.createElement('canvas'), picture = new Image(), map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 8;
     const x = new THREE.Vector3(...spot.across), y = new THREE.Vector3(...spot.up), z = new THREE.Vector3().crossVectors(x, y), at = new THREE.Vector3(...spot.at);
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(HIGH * SHAPE, HIGH).translate(0, HIGH / 2, 0), // it stands on `at`
       new THREE.MeshStandardMaterial({ map, roughness: 0.75, metalness: 0 }));
@@ -120,7 +125,9 @@ export async function createCards(app) {
     glint.name = 'card_glint'; glint.matrix.copy(mesh.matrix).setPosition(at.clone().addScaledVector(z, 0.002)); glint.matrixAutoUpdate = false; glint.visible = false;
     const inv = root.matrixWorld.clone().invert(); for (const o of [mesh, glint]) { o.matrix.premultiply(inv); root.add(o); o.updateMatrixWorld(true); }
     app.look.decorate(mesh); // the room's own light, and its shadows
-    here.set(id, { ...own, mesh, glint, at }); check(); app.invalidate();
+    const paint = () => { if (here.get(id)?.mesh !== mesh) return; paintCard(canvas, own.card, picture.naturalWidth ? picture : null); map.needsUpdate = true; app.invalidate(); };
+    here.set(id, { ...own, mesh, glint, at, paint }); paint(); check();
+    picture.onload = paint; picture.src = pictureOf(own.card); type.load();
   }
   function frame({ dt }) {
     for (const { card, glint, at } of here.values()) {

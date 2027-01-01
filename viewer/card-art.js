@@ -1,37 +1,33 @@
-// A card's front, drawn in code: a frame, the emblem of viewer/cards.json and the title. Its back is text (card-view.js).
-const W = 750, H = 1050, PAPER = '#f3ecdc', INK = '#2b2d2a', SERIF = 'Georgia, "Times New Roman", serif';
+// A card's front as it stands in its room, drawn in code: a ticket with its picture, its name and a stub. card-view.js shows the same ticket large, as text.
+import { DISPLAY, TEXT } from './card-type.js';
+
+const W = 750, H = 1050, STUB = 104, EDGE = 20, NOTCH = 22;
+export const PAPER = '#efe3c6', INK = '#26302c', SECOND = '#a3261c';
 /** Width over height of a card. */
 export const SHAPE = W / H;
 
-/** The words of `text` in lines that are at most `wide` pixels. */
-function lines(ctx, text, wide) {
-  const out = [];
-  for (const word of text.split(' ')) {
-    const longer = out.length ? `${out.at(-1)} ${word}` : word;
-    if (out.length && ctx.measureText(longer).width <= wide) out[out.length - 1] = longer; else out.push(word);
-  }
-  return out;
+/** The largest size of `font` up to `most` at which `text` is at most `wide` pixels. */
+function fit(ctx, text, font, most, wide) {
+  ctx.font = `${most}px ${font}`;
+  const size = Math.min(most, most * wide / ctx.measureText(text).width); ctx.font = `${size}px ${font}`;
 }
-
-/** The front as a canvas, `scale` times 750 by 1050 pixels. */
-export function drawCard(card, colour, scale = 1) {
-  const canvas = document.createElement('canvas'); canvas.width = W * scale; canvas.height = H * scale;
-  const ctx = canvas.getContext('2d'); ctx.scale(scale, scale);
-  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H);
-  ctx.strokeStyle = colour; ctx.lineWidth = 16; ctx.strokeRect(24, 24, W - 48, H - 48);
-  const side = 630, left = (W - side) / 2, top = 60;
-  ctx.save(); ctx.beginPath(); ctx.rect(left, top, side, side); ctx.clip();
-  ctx.translate(left, top); ctx.scale(side / 100, side / 100); ctx.lineCap = ctx.lineJoin = 'round';
-  for (const { d, fill, stroke, width = 1 } of card.emblem ?? []) {
-    const path = new Path2D(d);
-    if (fill) { ctx.fillStyle = fill; ctx.fill(path); }
-    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(path); }
+/** Paints the front of `card` on a canvas; `picture` is an image, or null while it is on its way. */
+export function paintCard(canvas, card, picture = null) {
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d'), foot = H - STUB, left = EDGE + 8, wide = W - 2 * left, top = 250, high = 560;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = ctx.fillStyle = INK; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 3; ctx.strokeRect(EDGE, EDGE, W - 2 * EDGE, foot - EDGE - 12); ctx.strokeRect(EDGE + 7, EDGE + 7, W - 2 * EDGE - 14, foot - EDGE - 26);
+  ctx.font = `bold 30px ${TEXT}`; ctx.fillText(card.place, left + 24, 62); ctx.textAlign = 'right'; ctx.fillStyle = SECOND; ctx.fillText(`No. ${card.number}`, W - left - 24, 62);
+  ctx.textAlign = 'center'; ctx.fillStyle = INK; fit(ctx, card.title, DISPLAY, 130, wide - 48); ctx.fillText(card.title, W / 2, 165);
+  ctx.fillStyle = '#cdbf9c'; ctx.fillRect(left, top, wide, high);
+  if (picture) { // the middle of it, as `object-fit: cover` shows it
+    const k = Math.max(wide / picture.width, high / picture.height), w = wide / k, h = high / k;
+    ctx.drawImage(picture, (picture.width - w) / 2, (picture.height - h) / 2, w, h, left, top, wide, high);
   }
-  ctx.restore();
-  ctx.lineWidth = 4; ctx.strokeRect(left, top, side, side);
-  ctx.fillStyle = INK; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = `bold 76px ${SERIF}`;
-  const words = lines(ctx, card.title, side), middle = (top + side + H - 32) / 2;
-  words.forEach((line, i) => ctx.fillText(line, W / 2, middle + (i - (words.length - 1) / 2) * 86));
+  ctx.fillStyle = INK; ctx.fillRect(left, top - 4, wide, 4); ctx.fillRect(left, top + high, wide, 4);
+  fit(ctx, `${card.kind.name} · ${card.of}`, TEXT, 40, wide - 48); ctx.fillText(`${card.kind.name} · ${card.of}`, W / 2, (top + high + foot - 14) / 2);
+  ctx.setLineDash([5, 8]); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(NOTCH, foot); ctx.lineTo(W - NOTCH, foot); ctx.stroke(); ctx.setLineDash([]);
+  ctx.textAlign = 'right'; ctx.font = `30px ${TEXT}`; ctx.fillText(card.year, W - left - 24, (foot + H) / 2);
   return canvas;
 }
 /** A soft band of light that leans, for the glint: white, seen by its alpha. */

@@ -1,15 +1,19 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { countOf, dayOf, EVERY, finds, FOUND_AT, GLINT, glintAt, hasCard, HEARD_AT, lineFor, loudness, merged, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { countOf, dayOf, EVERY, finds, FOUND_AT, GLINT, glintAt, hasCard, HEARD_AT, lineFor, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
-const set = { id: 's', many: 'story cards', name: 'S', colour: '#000', icon: 'M0 0' }, card = id => ({ id, set: 's', room: 'r', title: 'T', text: 'X.', sources: [{ name: 'N', url: 'https://example.org/' }] });
+const set = { id: 's', many: 'story cards', name: 'S', colour: '#000', icon: 'M0 0', sign: 'M1 1' }, kinds = [{ id: 'k', name: 'Kind', icon: 'M2 2' }];
+const picture = { file: 'a.webp', alt: 'A', credit: 'C', title: 'P', author: 'W', license: 'L', url: 'https://example.org/p' };
+const card = id => ({ id, set: 's', kind: 'k', of: 'O', room: 'r', number: 'N-1', place: 'B', year: '1900', title: 'T', what: 'W.', picture, facts: [['F', 'V']], text: 'X.', sources: [{ name: 'N', url: 'https://example.org/' }] });
 
 test('a broken card, a second one of the same id, one without a source and an empty set are left out', () => {
-  const sets = parseCards({ sets: [set, { ...set, id: 'empty' }, null], cards: [card('a'), card('a'), { ...card('b'), sources: [] }, { ...card('e'), sources: [{ name: 'N', url: 'javascript:x' }] }, { ...card('f'), sources: ['https://example.org/'] }, null, { ...card('c'), text: 3 }, card('d')] });
-  assert.deepEqual(sets.map(s => [s.id, s.cards.map(c => c.id)]), [['s', ['a', 'd']]]);
+  const sets = parseCards({ kinds, sets: [set, { ...set, id: 'empty' }, null], cards: [card('a'), card('a'), { ...card('b'), sources: [] }, { ...card('e'), sources: [{ name: 'N', url: 'javascript:x' }] }, { ...card('f'), sources: ['https://example.org/'] }, null, { ...card('c'), text: 3 },
+    { ...card('g'), kind: 'x' }, { ...card('h'), picture: { ...picture, license: '' } }, { ...card('i'), facts: [['F']] }, card('d')] });
+  assert.deepEqual(sets.map(s => [s.id, s.cards.map(c => c.id)]), [['s', ['a', 'd']]]); assert.equal(sets[0].cards[0].kind.name, 'Kind');
   for (const broken of [null, {}, { sets: 'x' }]) assert.deepEqual(parseCards(broken), []);
 });
 
@@ -27,7 +31,7 @@ test('the saved record: old, unknown and broken ones', () => {
 });
 
 test('the line and the numbers of a set count its own cards alone', () => {
-  const [s] = parseCards({ sets: [set], cards: [card('a'), card('b')] }), record = readRecord('{"found":{"a":"2027-01-03","other":"2027-01-03"}}');
+  const [s] = parseCards({ kinds, sets: [set], cards: [card('a'), card('b')] }), record = readRecord('{"found":{"a":"2027-01-03","other":"2027-01-03"}}');
   assert.equal(countOf(s, record), 1); assert.equal(lineFor(s, record), '1 of 2 story cards collected');
 });
 
@@ -47,7 +51,7 @@ test('a large card stays for one who still walks up to it, and closes for one wh
 });
 
 test('a screen reader hears both sides of a card', () => {
-  assert.equal(wordsOf({ title: 'T', text: 'X.', when: 'W.', note: 'N.' }), 'T. X. W. N.'); assert.equal(wordsOf({ title: 'T', text: 'X.' }), 'T. X.');
+  assert.equal(wordsOf({ ...card('a'), note: 'N.' }), 'T. W. F: V. X. N.'); assert.equal(wordsOf(card('a')), 'T. W. F: V. X.');
 });
 
 test('a card is louder the nearer it is, and silent from far; its glint crosses and rests', () => {
@@ -66,4 +70,21 @@ test("each card of the list lies in a room that has a place for it", () => {
   assert.equal(sets.flatMap(s => s.cards).length, json.cards.length);
   for (const c of json.cards) assert.equal(rooms.find(r => r.id === c.room)?.card?.at.length, 3, c.id);
   assert.equal(new Set(json.cards.map(c => c.room)).size, json.cards.length, 'one card in a room');
+});
+
+test('the type has every letter that the cards use, and the files are those of the lists', () => {
+  const { fonts: [text, display] } = read('viewer/card-type.json'), json = read('viewer/cards.json'), bytes = f => readFileSync(new URL(`../models/kit/${f}`, import.meta.url)), sha = b => createHash('sha256').update(b).digest('hex');
+  for (const f of [text, display]) { const b = bytes(`fonts/${f.file}`); assert.equal(b.length, f.bytes); assert.equal(sha(b), f.sha256, f.file); }
+  const lacks = (font, s) => [...s].filter(c => !font.letters.includes(c)).join('');
+  for (const c of json.cards) {
+    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, c.note ?? '', p.credit, p.title, p.author, p.license, p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
+    assert.equal(lacks(text, words.join('')), '', c.id); assert.equal(lacks(display, c.title), '', c.id);
+    const b = bytes(`cards/${p.file}`); assert.equal(sha(b), p.sha256, p.file); assert.ok(b.length < 200e3, `${p.file} ${b.length}`);
+    for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.ok(!b.subarray(0, 4096).includes(chunk) && !b.subarray(-4096).includes(chunk), `${p.file} holds ${chunk}`);
+  }
+  assert.deepEqual(readdirSync(new URL('../models/kit/cards/', import.meta.url)).sort(), json.cards.map(c => c.picture.file).sort(), 'a picture without its record');
+});
+
+test('a short name is large, a long one never smaller than the limit', () => {
+  assert.equal(nameSize('Erie'), 3); assert.ok(nameSize('Morris Canal') < 3); assert.equal(nameSize('The Bloomfield Public Library and its readers'), 1.9);
 });
