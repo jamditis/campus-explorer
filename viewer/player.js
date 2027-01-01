@@ -15,6 +15,7 @@ const WALK = 2.8, RUN = 7, GRAVITY = 16, JUMP = 5.6, SUBSTEP = 0.2;
 const FLY_END = 0.05, WALK_END = 0.01, EYE_END = 2e-4;
 const WALL_S = 0.25; // seconds between two looks for a wall behind a walker who stands: a tile with one may have come in
 const DOWN = new THREE.Vector3(0, -1, 0);
+const ROUND_M = 45, LOOK_M = 120; // metres round a spot to walk from, and round one where the place to stand is looked for (landing.js): what is there in a town has to be in the page
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 export function createPlayer(app) {
@@ -235,12 +236,16 @@ export function createPlayer(app) {
 
   /** The town's land at (x, z) where nothing stands over it, or null: a roof is none. */
   const openLand = (x, z) => { const top = world.topAt(x, z); return top && TOWN_LAND.test(top.name) ? top.y : null; };
+  /** What a walk at (x, z) needs of a town is in the page; `look`: also for a place to stand near there. False, and the visitor is told, when it does not come: then nobody goes there. */
+  async function bringHere(x, z, look = false) {
+    const ok = await world.bringRound(x, z, look ? LOOK_M : ROUND_M); if (!ok) app.toast(globalThis.navigator?.onLine === false ? 'You are offline, and that place is not on this device.' : 'That place did not load. Try again.'); return ok;
+  }
   /**
    * Put the player on the ground at (x, z). Waits for the tile there and prepares collision first.
    * `y` picks a storey: the surface at or just below that height. `outside()`: asked once the tile there is in, for only then
    * is there a roof to see: another place { x, z } to stand at instead, on its ground, or null.
    * `raised`: where all the ground is higher than `y`, the town's open land.
-   * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it.
+   * Resolves true on arrival, false if there is nothing to stand on, null if something else cancelled it or the place does not load: the visitor stays.
    */
   async function teleport(x, z, y = null, { outside = null, raised = false } = {}) {
     const my = ++seq; busy = true;
@@ -248,6 +253,7 @@ export function createPlayer(app) {
     /** The tile at (x, z) in and its collision built: false when the walk was cancelled meanwhile. */
     const ready = async () => {
       going.set(x, y ?? 0, z);
+      if (app.away) { status('Loading…'); const ok = await bringHere(x, z, !!outside && !raised); if (cancelled()) return false; if (!ok) { status(''); return false; } }
       if (!world.isLoaded(x, z)) {
         status('Loading…'); world.prioritize(x, z);
         while (!world.isLoaded(x, z)) { await sleep(150); if (cancelled()) return false; }
@@ -295,7 +301,7 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, settle, respawn, lookFromCamera, faceToward,
+    position, step, teleport, bringHere, settle, respawn, lookFromCamera, faceToward,
     jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },

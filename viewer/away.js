@@ -14,7 +14,7 @@ const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', '
 export function createAway(app, { trees, props }) {
   const ground = stillGroup('away'); // the roots hang here: they stand still, as the campus's tiles do (still.js)
   const materials = createMaterialShare(), pictures = new WeakMap(); // one material for all the roots that wear an equal one, until the last of them goes; root -> the pictures of its own file
-  let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
+  let held = [], saved = null, roots = [], bare = []; const planted = new Set(); // held: the campus's groups; saved: its bounds, limit, spawn, labels, map; bare: roots whose trees and lamps do not stand yet; planted: the names of those whose trees do: a root that comes again (remove) brings no second ones
 
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). What only counts is done beside the page (aside.js), and the rest in pieces: `turn(job)` does one when its turn comes, and throws to end the work. */
   async function dress(root, turn = async job => job()) {
@@ -51,10 +51,13 @@ export function createAway(app, { trees, props }) {
     freeze(root); drawFar(root); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
-  function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
+  function show() { app.look.visit(roots); trees.visit(roots); for (const r of roots) planted.add(r.name); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
   /** One more root of the place that is shown; its trees, lamps and props stand with the next `plant()`, which several roots can share. */
   function add(root) { take(root); bare.push(root); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
-  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
+  function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare.filter(r => !planted.has(r.name))); for (const r of bare) planted.add(r.name); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
+
+  /** One root goes, and its trees stay: the same comes again (add). */
+  function remove(root) { roots = roots.filter(r => r !== root); bare = bare.filter(r => r !== root); app.world.dropGuest(root); dispose(root); app.look.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
   function trim(root) { note(root); root.updateMatrixWorld(true); app.look.decorate(root); shareMaterials(root, materials); ground.add(root); freeze(root); roots.push(root); }
@@ -62,7 +65,7 @@ export function createAway(app, { trees, props }) {
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
     app.look.visit(null); app.world.clearGuest(); for (const root of roots) dispose(root);
-    app.scene.remove(ground); roots = []; bare = []; app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
+    app.scene.remove(ground); roots = []; bare = []; planted.clear(); app.away = null; document.body.classList.remove('away'); app.emit('away', { place: null });
     if (saved) {
       app.bounds.copy(saved.bounds); app.limit = saved.limit; app.spawn = saved.spawn; app.home = saved.home;
       name(saved.places, saved.rooms); saved = null;
@@ -99,5 +102,5 @@ export function createAway(app, { trees, props }) {
     freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
     root.removeFromParent();
   }
-  return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
+  return { props, dress, enter, add, remove, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene
 }

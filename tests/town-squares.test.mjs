@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SETTLE_FAILS } from '../viewer/fetching.js';
-import { ROUND, bringSquares, createSquares } from '../viewer/town-squares.js';
+import { LET, ROUND, WALLS, bringSquares, createSquares } from '../viewer/town-squares.js';
 
-const row = n => Array.from({ length: n }, (_, i) => ({ file: `${i}`, at: [i * 160, 0] })), EYE = { x: 0, z: 0 }, on = ({ at }, x, z) => Math.abs(x - at[0]) <= 80 && Math.abs(z - at[1]) <= 80;
+const row = n => Array.from({ length: n }, (_, i) => ({ file: `${i}`, at: [i * 160, 0] })), EYE = { x: 0, z: 0 }, on = ({ at }, x, z) => Math.hypot(Math.max(0, Math.abs(x - at[0]) - 80), Math.max(0, Math.abs(z - at[1]) - 80));
 const settle = async () => { for (let i = 0; i < 30; i++) await null; };
 const quiet = async f => { const { warn } = console; console.warn = () => {}; try { return await f(); } finally { console.warn = warn; } };
 /** Lines over the squares `list` that note what they do in `did`. */
@@ -71,3 +71,32 @@ test('the dressing of a square does not begin behind a film, nor when the town i
     c.fill(); await settle(); assert.deepEqual(c.did, [], 'the film plays'); here = stays; free(); await settle(); assert.deepEqual(c.did, stays ? ['dress 0', 'add 0'] : ['drop 0']);
   }
 });
+
+test('a phone lends the squares that nobody near needs, and has them again before the visitor is there', () => {
+  let t = 0; const list = row(6), s = createSquares(list, on, () => t), idle = x => s.idle({ x, z: 0 }).map(q => q.file); for (const q of list) s.came(q);
+  assert.deepEqual(idle(0), ['3', '4', '5'], 'farther than LET'); assert.equal(400 - LET, 120); for (const q of s.idle(EYE)) s.lend(q); assert.deepEqual(idle(0), []); assert.deepEqual(s.left, [], 'they stand');
+  assert.ok(!s.isReady(480, 0)); assert.ok(!s.isLoaded(480, 0), 'nobody walks there yet'); assert.equal(s.next(EYE), null, 'farther than WALLS');
+  assert.equal(s.next({ x: 400 - WALLS, z: 0 }), null); assert.equal(s.next({ x: 401 - WALLS, z: 0 }).file, '3'); assert.ok(WALLS < LET, 'a step back and forth brings and lends nothing');
+  s.failed(list[3]); assert.ok(s.stands(list[3])); assert.equal(s.next({ x: 480, z: 0 }).file, '4', 'the one that failed waits'); t = 5000; assert.equal(s.next({ x: 480, z: 0 }).file, '3'); s.came(list[3]); assert.ok(s.isReady(480, 0));
+});
+
+test('an errand waits for the square under its spot and for those round it that are out, and keeps them until the next', async () => {
+  const list = row(7), s = createSquares(list, on, () => 0), told = [], bring = (x, r, o) => { const n = told.push(undefined) - 1; s.bring(x, 0, r, o).then(ok => { told[n] = ok; }); return n; };
+  for (const q of list.slice(0, 6)) s.came(q); assert.equal(await s.bring(0, 0, 100), true); for (const i of [3, 4, 5]) s.lend(list[i]);
+  let woken = 0; s.onAsk(() => { woken++; }); const a = bring(800, 100); assert.equal(woken, 1); assert.equal(s.next(EYE), list[5], 'where the visitor will stand comes first'); assert.equal(s.next(EYE), list[4]); assert.equal(s.next(EYE, 0), null, 'the seventh never came: its plain ground holds nobody up');
+  s.came(list[5]); await settle(); assert.equal(told[a], undefined); s.came(list[4]); await settle(); assert.equal(told[a], true);
+  assert.deepEqual(s.idle(EYE), [], 'the errand needs them'); await s.bring(0, 0); assert.deepEqual(s.idle(EYE), [list[4], list[5]]);
+  const b = bring(960, 0); assert.equal(s.next(EYE), list[6]); s.failed(list[6]); await settle(); assert.equal(told[b], undefined, 'it is tried again'); s.came(list[6]); await settle(); assert.equal(told[b], true);
+});
+
+test('an errand to a place that does not come ends: at once without a network, else after the second failure', async () => {
+  let t = 0; const [a, b] = row(2), s = createSquares([a, b], on, () => t), fail = () => { t += 5000; s.failed(s.next(EYE)); }; s.came(a); s.lend(a); let said;
+  s.bring(0, 0).then(ok => { said = ok; }); fail(); await settle(); assert.equal(said, undefined); fail(); await settle(); assert.equal(said, false); assert.ok(s.stands(a));
+  for (const x of [0, 160]) { said = undefined; s.bring(x, 0, 0, { offline: () => true }).then(ok => { said = ok; }); fail(); await settle(); assert.equal(said, false, `at ${x}`); }
+});
+
+test('after a lost graphics context what was out comes whole again, also when its points were on their way', () => quiet(async () => {
+  const list = row(4), s = createSquares(list, on, () => 0), put = []; for (const q of list) s.came(q); s.lend(list[2]); s.lend(list[3]); let give; const c = lines(s, { eye: () => ({ x: 320, z: 0 }), load: f => new Promise(r => { give = () => r(f); }), points: r => put.push(r) });
+  c.fill(); await settle(); assert.deepEqual(s.fell().map(q => q.file), ['2', '3']); assert.deepEqual(s.left.map(q => q.file), ['2', '3']); give(); await settle(); assert.deepEqual(put, []); assert.deepEqual(c.did, ['add 2']); give(); await settle(); assert.deepEqual(c.did, ['add 2', 'add 3']); assert.deepEqual(s.left, []);
+  s.lend(list[2]); c.fill(); await settle(); give(); await settle(); assert.deepEqual(put, ['2'], 'one that stands gets its points alone'); assert.equal(c.did.length, 2); assert.ok(s.isReady(320, 0));
+}));

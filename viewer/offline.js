@@ -22,6 +22,12 @@ async function askForNew(reg) {
   if (next) await within(new Promise(done => next.addEventListener('statechange', () => { if (next.state !== 'installing') done(); })), INSTALL_MS);
 }
 
+/** The addresses of the model files that this device keeps, and that a fetch of this page gets from there: none where the worker does not run. */
+export async function keptFiles() {
+  if (!navigator.serviceWorker?.controller || !await caches.has('models')) return new Set();
+  return new Set((await (await caches.open('models')).keys()).map(r => r.url));
+}
+
 /** Resolves when the campus may start loading: at once, or after a new version took over (then the page reloads). */
 export async function startOffline(app, params) {
   const sw = navigator.serviceWorker;

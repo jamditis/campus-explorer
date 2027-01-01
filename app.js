@@ -392,10 +392,16 @@ app.setMode = async (mode, { at = null } = {}) => {
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
+  const middle = () => { const r = canvas.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }; let met = null;
   // from a wide view (the welcome's, the overview) the middle of the view is no place anyone chose, often a wall far
   // off: walk in at the spawn instead, as the welcome's Walk around campus does
   if (mode === 'walk' && !at && from === 'orbit' && app.view.owner === null && app.spawn() && !landing.here(controls.target)
     && camera.position.distanceTo(controls.target) > WIDE_M) return app.walkIn();
+  if (mode === 'walk' && app.away && from !== 'walk') { // in a town what the visitor will stand on has to be in the page first: else the view stays as it is
+    met = !at && from === 'orbit' && !landing.here(controls.target) ? await app.world.pickSure(...middle()) : null;
+    const to = at ?? met?.point ?? (from === 'orbit' ? controls.target : camera.position);
+    if (ask !== app.modeAsk || !await app.player.bringHere(to.x, to.z, !at) || ask !== app.modeAsk) return;
+  }
   app.view.mode(mode); // an owner that runs in another mode gives the view back first
   cam.cancel(); app.player.stop();
   if (mode === 'orbit') {
@@ -413,8 +419,7 @@ app.setMode = async (mode, { at = null } = {}) => {
   if (mode === 'walk') {
     let spot = at;
     if (!spot) {
-      const r = canvas.getBoundingClientRect();
-      const hit = from === 'orbit' && !landing.here(controls.target) ? app.world.pick(r.left + r.width / 2, r.top + r.height / 2) : null;
+      const hit = app.away ? met : from === 'orbit' && !landing.here(controls.target) ? app.world.pick(...middle()) : null;
       spot = hit ? hit.point : from === 'orbit' ? controls.target : camera.position;
     }
     // inside a closed building (an old share link, a pick through its glass): start at its door
@@ -533,7 +538,7 @@ function groundUnder(x, z, y) {
     if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
     const land = landIn(near, y);
     if (land !== null) return land;
-    low = w.groundsAt(x, z).at(-1) ?? null;
+    low = w.groundsAt(x, z).at(-1) ?? w.roughGroundAt(x, z);
     return app.away || low <= y + LAYER ? low : null;
   }
   low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
