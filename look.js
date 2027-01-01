@@ -26,6 +26,7 @@ import { joinLamps } from './viewer/lamp-glsl.js';
 import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
 import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
+import { signalLight } from './viewer/signals.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
 import { compileReady, shadeOf } from './viewer/compile.js';
@@ -471,7 +472,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     Object.assign(WX.fog.value, wx.layer ? { x: wx.layer.d, y: wx.layer.y, z: 1 / wx.layer.h } : { x: 0 }, { w: Math.max(0, wx.s.near ** 2 - STATES.clear.near ** 2) });
     FOG.density = wx.s.near; Object.assign(HAZE.shape.value, { x: wx.s.far, y: wx.s.len, w: hazeBlue(wx.s, wx.cover) });
     CLOUDS.cloudK.value = qName === 'low' ? Math.min(1, (STATES.clear.cu0 - wx.s.cu0) / 0.18) : 1; // Low draws the clouds of cloudy weather only
-    beacons.light(beaconsUp(elevation, wx.s));
+    beacons.light(beaconsUp(elevation, wx.s)); signals.light(beaconsUp(elevation, wx.s));
   }
   /** What the sky is doing now (viewer/weather.js, every frame in which it changes). `settled`: bake the sky light at once. */
   function setWeather(w, settled = false) {
@@ -719,6 +720,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(0.3, 'rgba(255,255,255,.75)'); r.addColorStop(1, 'rgba(255,255,255,0)');
     g.fillStyle = r; g.fillRect(0, 0, 64, 64);
   }), dress: m => throughWeather(m, 0.12, true, true) });
+  const signals = signalLight(); // traffic lights, which burn when the red lamps do; props.js puts them into the picture
   // tile root (or 'list') -> { glows: [{ at, kind }], lights: [{ at, kind, k }], glass: the lamps' own materials, lit after dark }
   const lamps = new Map(); let lampList = null;
   let guest = null; // the roots of another place, while it is shown (viewer/away.js)
@@ -821,6 +823,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let composer = null, gtao = null;
   function buildComposer() {
     composer = new EffectComposer(renderer); composer.readBuffer.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); // the scene goes there; resize() sets the size
+    composer.readBuffer.samples = Math.min(4, renderer.capabilities.maxSamples); // as the canvas has without passes: else wires break into dashes and bare crowns into dots
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
@@ -2033,7 +2036,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     mapChanged(swap = false) { mapDirty = true; came = Math.max(came, swap ? 1 : 2); },
     /** Another level of the ground round the campus is drawn (viewer/land-levels.js): of its shadow a little changes, and of the height map less than the map can tell. */
     landSwapped() { came = Math.max(came, 1); },
-    sharpen, throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
+    sharpen, throughWeather, beacons, signals, // beacons: the red lamps of a tall tower (viewer/beacons.js); signals: traffic lights (viewer/signals.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

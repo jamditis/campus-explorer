@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, bringRest, campusReady, eyeFrom, inLines, inOrder, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -99,4 +99,9 @@ test('a square that is dressed and does not get to stand is dropped: the visitor
   assert.deepEqual(await run((did, leave) => ({ dress: r => { did.push(`dress ${r}`); leave(); } })), ['dress root 1', 'drop root 1']);
   const warn = console.warn; console.warn = () => {}; let n = 0;
   try { assert.deepEqual(await run(did => ({ dress: r => { did.push(`dress ${r}`); if (!n++) throw new Error('no'); } })), ['dress root 1', 'drop root 1', 'dress root 1', 'add root 1']); } finally { console.warn = warn; }
+});
+
+test('jobs go one by one, each in its turn, and one that fails holds up nothing', async () => {
+  const log = [], job = inOrder(async () => { log.push('turn'); }), all = [job(async () => { log.push('a'); await new Promise(setImmediate); log.push('a ends'); return 1; }), job(() => { log.push('b'); throw new Error('no'); }), job(() => { log.push('c'); return 3; })];
+  assert.deepEqual((await Promise.allSettled(all)).map(r => r.value ?? r.reason.message), [1, 'no', 3]); assert.deepEqual(log, ['turn', 'a', 'a ends', 'turn', 'b', 'turn', 'c']);
 });
