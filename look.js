@@ -1184,6 +1184,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     const named = { pavers: /herringbone|flagstone|octagon/i, brick: /square_block/i }[cat]; // patterns a material asks for by its name
     const pattern = named?.exec(m.name)?.[0].toLowerCase() ?? cat;
     const def = CATS[pattern]; if (!def || m.userData.tp) return;
+    if (cat === 'square_block') cat = 'brick'; // the town names the pattern itself; every other table reads 'brick'
     m.userData.tp = cat;
     const roof = cat === 'rooftile'; // its pattern lies on each slope (laySlopes)
     const mixedRoof = roof && !m.map && /^Roof_tile_or_membrane/i.test(m.name);
