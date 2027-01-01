@@ -127,6 +127,57 @@ class Streets(unittest.TestCase):
             self.assertAlmostEqual(10 * way / dy, seam.length, places=1)
             self.assertEqual(0, got.intersection(self.core).area)
 
+    def test_a_street_starts_on_the_middle_of_the_towns_roadway(self):
+        """The map's line lies 2 m beside it: no side of the street may run into the town's walk."""
+        road = build.box(97, 0, 107, 200)
+        for row in ([[100, 200], [100, 420]], [[100, 420], [100, 200]]):
+            got = outskirts.streets([["residential", row]], self.core, road)["road"]
+            for y, low, high in ((200.1, 97, 107), (241, 95, 105), (400, 95, 105)):
+                span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
+                self.assertAlmostEqual(low, span[0], delta=0.05)
+                self.assertAlmostEqual(high, span[2], delta=0.05)
+
+    def test_a_painted_line_does_not_divide_the_roadway(self):
+        """The real width of a narrow street counts, not that of the strip beside its line."""
+        road = build.box(97, 0, 99.9, 200) | build.box(99.9, 0, 100.1, 200)
+        road = [road, build.box(100.1, 0, 102.5, 200)]
+        got = outskirts.streets(
+            [["residential", [[100, 200], [100, 420]]]], self.core, build.unary_union(road)
+        )
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(97, span[0], delta=0.01)
+        self.assertAlmostEqual(102.5, span[2], delta=0.01)
+
+    def test_two_streets_that_share_an_opening_stay_in_it(self):
+        road = build.box(80, 0, 115, 200)
+        rows = [[[82, 200], [82, 420]], [[112, 200], [112, 420]]]
+        got = outskirts.streets([["residential", r] for r in rows], self.core, road)["road"]
+        span = got.intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(80, span[0], delta=0.05)
+        self.assertAlmostEqual(115, span[2], delta=0.05)
+
+    def test_a_curb_along_the_edge_does_not_widen_a_street(self):
+        """The town's roadway spreads in its last 10 cm, where its curb turns along the edge."""
+        road = build.unary_union([build.box(97, 0, 103, 200), build.box(97, 199.9, 108, 200)])
+        got = outskirts.streets([["residential", [[100, 200], [100, 420]]]], self.core, road)
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(97, span[0], delta=0.01)
+        self.assertAlmostEqual(103, span[2], delta=0.01)
+
+    def test_a_street_from_the_corner_of_a_crossing_leaves_through_it(self):
+        road = build.box(80, 0, 100, 200)
+        got = outskirts.streets([["residential", [[104, 200], [104, 420]]]], self.core, road)
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(100, span[2], delta=0.05)
+
+    def test_a_short_row_still_meets_the_next_one(self):
+        road = build.box(98, 0, 106, 200)
+        row = [[100, 200], [100, 205]]
+        self.assertEqual((100, 205), outskirts.eased(row, build.Point(102, 200))[-1])
+        rows = [["residential", row], ["residential", [[100, 205], [100, 420]]]]
+        got = outskirts.streets(rows, self.core, road)["road"]
+        self.assertEqual("Polygon", got.geom_type)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)
@@ -136,6 +187,23 @@ class Streets(unittest.TestCase):
         lanes[:2] = [["primary", [[100, 200], [100, 420]]]]
         lanes[1][1][0] = [50, 300]
         self.assertGreater(outskirts.streets(lanes, self.core)["line"].distance(at), 8)
+
+    def test_snow_rain_and_night_treat_the_land_outside_as_the_town(self):
+        """The viewer keeps snow thin on asphalt and lights glass: by a material's kind and name."""
+        kinds = {k: m[:2] for k, m in outskirts.MATS.items()}
+        self.assertEqual(("asphalt", "concrete"), (kinds["road"][0], kinds["walk"][0]))
+        self.assertRegex(kinds["line"][1], "line_yellow")
+        ring, drawn = [(0, 0), (8, 0), (8, 8), (0, 8)], build.mesh_math.Mesh()
+        outskirts.panes(drawn, ring, 0, 6)
+        self.assertEqual({("glass", "window")}, {part[0][:2] for part in drawn.parts})
+
+    def test_the_rough_road_of_the_map_ends_where_the_streets_have_lines(self):
+        road = build.box(97, 200, 103, 620)
+        rough = build.box(90, 200, 110, 1500)
+        got = outskirts.roadway(rough, road, self.core)
+        for y, a, b in ((200.1, 97, 103), (580, 97, 103), (700, 90, 110)):
+            span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
+            self.assertEqual((a, b), (span[0], span[2]), y)
 
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)

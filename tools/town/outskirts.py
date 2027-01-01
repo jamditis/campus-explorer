@@ -5,6 +5,7 @@ Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no bui
 import math
 import zlib
 
+import mesh as mesh_math
 from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
@@ -13,9 +14,10 @@ from shapes import faces_of
 
 MATS = {
     "river": ("water", "far_river", "#3d4a49"),
-    "road": ("", "far_road", "#55565a"),
-    "line": ("", "far_line", "#c9a437"),
-    "walk": ("", "far_walk", "#b5aa99"),
+    # by these kinds and names the viewer gives them the snow, the rain and the grain of the town's
+    "road": ("asphalt", "far_road", mesh_math.ROAD["road"]),
+    "line": ("", "far_line_yellow", "#c9a437"),
+    "walk": ("concrete", "far_walk", "#b5aa99"),
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
@@ -26,6 +28,8 @@ WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary":
         "residential": 9}  # fmt: skip
 WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 VERGE, WALK, SEEN = 1.2, 1.5, 260  # m: grass beside the kerb, a walk, how far out walks are drawn
+IN = 0.3  # m inside the town's edge: there the width of its roadway is read
+LINED = 390  # m round the town in which far.json has a line for each street (far.py, NEAR)
 
 
 class Land:
@@ -87,10 +91,47 @@ def crossings(lines):
     return found
 
 
+def eased(row, to, over=40.0):
+    """A street's line (from the edge outward) that starts at `to`, the middle of the town's own
+    roadway there, and comes to the map's line within `over` metres: the two lie up to some metres
+    apart, and one side of the street would run into the town's walk. A shorter row comes to it at
+    its end, where the next row goes on."""
+    line = LineString(row)
+    over = min(over, line.length)
+    dx, dy = to.x - row[0][0], to.y - row[0][1]
+    at = {line.project(Point(q)) for q in row} | {5.0 * k for k in range(int(over / 5) + 1)}
+    out = []
+    for s in sorted(a for a in at if a <= line.length):
+        q, t = line.interpolate(s), max(0.0, 1 - s / over)
+        t = t * t * (3 - 2 * t)
+        out.append((q.x + dx * t, q.y + dy * t))
+    return out
+
+
+def opening(edge, road, q, upright, slant):
+    """(from, to) along `edge`, a line just inside the town's: the roadway that ends there at `q`,
+    or None. Its painted lines divide it, so what lies within 10 cm is one. 5 m: a street of the
+    map that starts at a crossing's corner leaves through the crossing."""
+    at = edge.intersection(road).intersection(q.buffer(30 / slant))
+    rows = sorted((g.bounds[1], g.bounds[3]) if upright else (g.bounds[0], g.bounds[2])
+                  for g in getattr(at, "geoms", [at]) if g.length > 0)  # fmt: skip
+    whole = []
+    for a, b in rows:
+        if whole and a - whole[-1][1] < 0.1:
+            whole[-1][1] = max(whole[-1][1], b)
+        else:
+            whole.append([a, b])
+    here = q.y if upright else q.x
+    a, b = min(whole, key=lambda w: max(w[0] - here, here - w[1]), default=(here + 9, here + 9))
+    return (a, b) if max(a - here, here - b) < 5 else None
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
     the walks and how far the line goes are UNVERIFIED."""
+    # on the edge itself a curb that runs along it can lie to either side
+    just_in = core.buffer(-IN, join_style="mitre").exterior
     edge, out = core.exterior, {"road": [], "line": [], "walk": []}
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
@@ -98,12 +139,24 @@ def streets(lanes, core, road=None, yellow=None):
             upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
             slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
             if road is not None:
-                at = edge.intersection(road.intersection(q.buffer(18 / slant)))
-                own = [g for g in getattr(at, "geoms", [at]) if g.distance(q) < 3]
+                ends = opening(just_in, road, q, upright, slant)
+                if ends:  # from there out to the edge, along the street
+                    on = IN * (dy if upright else dx) / slant
+                    ends = ends[0] + on, ends[1] + on
                 # the edge cuts a street at a slant: its width is across it, not along the edge
-                size = sum(g.length for g in own) * slant
-                if 0.6 * wide < size < 1.6 * wide:
-                    wide = size
+                size = (ends[1] - ends[0]) * slant if ends else 0
+                if size > 3:
+                    middle = sum(ends) / 2
+                    if size < 1.6 * wide:
+                        wide = size
+                    else:  # a crossing lies on the edge: its streets share the opening
+                        here, half = q.y if upright else q.x, wide / 2 / slant
+                        middle = min(max(here, ends[0] + half), ends[1] - half)
+                    first = q.equals(Point(row[0]))
+                    to = Point(q.x, middle) if upright else Point(middle, q.y)
+                    row = eased(row if first else row[::-1], to)
+                    row = row if first else row[::-1]
+                    q = Point(row[0] if first else row[-1])
                 mid = yellow is not None and yellow.distance(q) < 3
             # from inside the town, so that no corner of its end stays open at a slant
             deep = 1 + (wide / 2 + VERGE + WALK) / slant
@@ -123,6 +176,12 @@ def streets(lanes, core, road=None, yellow=None):
     joints = unary_union([q.buffer(9) for q in crossings([LineString(row) for _, row in lanes])])
     out["line"], out["walk"] = out["line"].difference(joints), out["walk"].difference(cross)
     return {k: v.difference(core) for k, v in out.items()}
+
+
+def roadway(rough, road, core):
+    """The far roadway: near the town only the streets, which fit its openings. The map's rough
+    shape has one width for each kind of street and would lie before the town's kerbs there."""
+    return rough.difference(core.buffer(LINED, join_style="mitre")) | road
 
 
 def wanted(area, away):
@@ -146,7 +205,8 @@ def homes(m, ring, foot, eaves, wall, roof):
 
 
 def panes(m, ring, z, eaves):
-    """The windows of a house beside the plan: dark faces on its walls, two rows of them."""
+    """The windows of a house beside the plan, two rows of them, of the town's glass: some of
+    them have light at night."""
     floors = max(1, round((eaves - z) / 2.9))
     high = (eaves - z) / floors
     for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
@@ -161,7 +221,7 @@ def panes(m, ring, z, eaves):
                 a, b = ((ax + ux * q + uy * 0.05, ay + uy * q - ux * 0.05)
                         for q in (s - 0.45, s + 0.45))  # fmt: skip
                 lo, hi = z + high * k + 1.0, z + high * k + 2.4
-                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("", "trim_far", "#4b5157"))
+                m.poly([(*a, lo), (*b, lo), (*b, hi), (*a, hi)], ("glass", "window", "#2b3640"))
 
 
 def garden(rows, blocked, land, inner):
@@ -195,7 +255,7 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         shapes[key] = p.shape(key, far)
     if far.get("lanes"):
         more = streets(far["lanes"], core, *town)
-        whole = shapes["road"] | more["road"]
+        whole = roadway(shapes["road"], more["road"], core)
         shapes |= {"line": more["line"].intersection(whole), "road": whole}
         order = ("core", "river", "line", "road", "walk", "green")
         shapes["walk"] = more["walk"].difference(whole)
