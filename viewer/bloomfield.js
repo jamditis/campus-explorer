@@ -60,7 +60,7 @@ export function createBloomfield(app, { away }) {
   /** The town's own data, once: where its squares lie, and its trains. */
   const know = how => (known ??= read(how).catch(e => { known = null; throw e; })); let known = null, rooms = null, listing = null;
   /** The rooms behind its doors. The town does not wait for their list: until it is in, the doors stay shut. After a failure the next visit asks again. */
-  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
+  const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = app.smallRooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
     meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };

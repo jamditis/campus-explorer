@@ -7,7 +7,10 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
 `room(p)`, which returns
   door     the door's middle at the floor, in the plan's frame
   ring     the corners of the room's inside, in the plan's frame
+  outline  the corners of the building, in the plan's frame, for its mark on the minimap
   floor, ceiling   heights over the sea
+  card     optional: where a card lies in it, as a frame (shaped.Shaped) with x across the card, y
+           up it and z out of it
   draw(m)  draws it
 Writes OUT_DIR/<name>.glb with what viewer/smallrooms.json needs in the scene's extras;
 tools/web-export/room_pack.mjs packs them. Ends with an error when a part hangs in the air or is
@@ -43,15 +46,25 @@ def facts(module, room, where):
     ox, oy = where["origin"]
     at = lambda x, y, z: [round(x + ox, 2), round(z, 2), round(-y - oy, 2)]  # noqa: E731
     low, high = room["floor"], room["ceiling"]
-    return {
+    turned = lambda v: [round(v[0], 5), round(v[2], 5), round(-v[1], 5)]  # noqa: E731
+    out = {
         "id": module.KEY,
         "place": where["name"],
         "door": at(*room["door"][:2], low),
         "ring": [at(x, y, 0)[::2] for x, y in room["ring"]],
+        "outline": [at(x, y, 0)[::2] for x, y in room["outline"]],
         "y0": round(low - 0.05, 2),
         "y1": round(high + 0.05, 2),
         "ceiling": round(high, 2),
     }
+    if q := room.get("card"):
+        x, y, z = q.at(0, 0, 0)
+        out["card"] = {
+            "at": [round(x + ox, 4), round(z, 4), round(-y - oy, 4)],
+            "across": turned(q.way(1, 0, 0)),
+            "up": turned(q.way(0, 1, 0)),
+        }
+    return out
 
 
 def model(room, where):

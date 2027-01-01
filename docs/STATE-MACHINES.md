@@ -418,8 +418,22 @@ stateDiagram-v2
   standing --> away: the walker is 70 m away or has left the place; the door locks, `room` { id, root: null }, the memory is given back
 ```
 
-- **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`). A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
+- **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`), or a link or a reload whose spot is inside it: `app.setMode` waits for the room (`wait`) before it puts the walker there, and a later mode change wins, as the shell alone has no floor. A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
 - **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and each step asks for a frame. With reduced motion they stand halfway and ask for none.
+
+### Cards
+
+`viewer/cards.js` knows two states of a card, `open` and `found`, and reads them from the saved record (`campus-cards`, docs/VIEWER.md "What is saved").
+
+```
+  open --> found: walk mode, the walker is placed, the eye within 1.8 m of the card and the view its way (`finds` in `cards-math.js`)
+  found --> open: only when the saved record goes (another tab, or the browser's own controls)
+```
+
+- **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the panel is drawn anew, the card opens large, `app.say` gives its words, the chime plays and `card` is emitted. When the large card closes, the line shows (`#found-line`, 5 s, a second find starts it again).
+- **The large card** (`viewer/card-view.js`): hidden, picture side, back. It opens at the find, by E, `#card-near` or a click at a found card within reach, and from the panel, and lets go of the mouse. Escape, the X, leaving walk mode or `walkedOn` closes it: 2.4 m from the card, or 0.4 m after a stop, so that a walker who still comes up to the card keeps it. `#card-near` shows while a found card is within reach, no large card is open and the line is gone.
+- **While open and its room stands:** the hum follows the distance and stops with walk mode, the find or the room; the glint asks for frames while the camera is within 14 m. With reduced motion there is no glint and no frame is asked for.
+- **The panel held with P:** shown on keydown, hidden on keyup and when the window loses focus. It is not shown while someone types or the controls dialog is open.
 
 ### Labels and places
 

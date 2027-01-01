@@ -388,7 +388,9 @@ app.setMode = async (mode, { at = null } = {}) => {
   const ask = app.modeAsk = (app.modeAsk ?? 0) + 1;
   if (mode === 'walk' && at && app.roomsReady) {
     at = { x: at.x, y: at.y, z: at.z }; await app.roomsReady;
+    const look = camera.quaternion.clone(); await app.smallRooms?.wait(at);
     if (ask !== app.modeAsk) return;
+    camera.quaternion.copy(look); // the orbit controls lower an upward look meanwhile
   }
   const from = app.state.mode;
   if (mode === from && !at) return;
@@ -622,6 +624,8 @@ app.nav = createNav(app);
 app.sound = createSound(app);
 // places that answer a walker (viewer/finds.js): loaded once, after the campus
 const offFinds = app.on('scene:ready', () => { offFinds(); app.hold.run(() => import('./viewer/finds.js').then(m => m.createFinds(app)).then(f => { app.finds = f; }, e => console.warn(e))); });
+// cards in the rooms of Bloomfield, and what is found of them (viewer/cards.js)
+const offCards = app.on('scene:ready', () => { offCards(); app.hold.run(() => import('./viewer/cards.js').then(m => m.createCards(app)).then(c => { app.cards = c; }, e => console.warn(e))); });
 /** Bloomfield, with the university's campus there (viewer/bloomfield.js); its code comes with the first visit. */
 let town = null;
 const townCode = () => (town ??= import('./viewer/bloomfield.js').then(m => m.createBloomfield(app, { away: elsewhere })));

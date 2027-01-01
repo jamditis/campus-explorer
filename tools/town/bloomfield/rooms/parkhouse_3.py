@@ -42,14 +42,17 @@ MATS = {"wall": LIME, "stone": STONE, "ink": INK, "paper": PAPER, "timber": DARK
 
 
 def room(p):
-    low = next(b for b in p.d["buildings"] if b["id"] == outside.ID)["low"]
+    b = next(b for b in p.d["buildings"] if b["id"] == outside.ID)
+    low = b["low"]
     s = outside.local(None, low)
     flat = lambda x, y: s.at(x, y, 0)[:2]  # noqa: E731
     return {
         "door": s.at(sum(outside.DOOR) / 2, 0, 0),
         "floor": low,
         "ceiling": low + HIGH,
+        "outline": b["body"][0][0],
         "ring": [flat(x, y) for x, y in ((E0, N0), (E1, N0), (E1, N1), (E0, N1))],
+        "card": holder(s.inner((*STAND, 0))).inner((0, 0.0, 0.026)),
         "draw": lambda m: draw(outside.local(m, low), p.d["origin"]),
     }
 
@@ -595,15 +598,27 @@ def house(s, x, y, z):
         s.box((x - 0.145, x - 0.14), (y + e - 0.05, y + e + 0.05), (z + 0.02, z + 0.16), INK)
 
 
+def slope(q):
+    """The top of the reading desk."""
+    return q.inner((0, 0, 1.0), lean=28)
+
+
+def holder(q):
+    """The little block on the desk in which the card stands, leaning back to one who comes near."""
+    return q.inner((0, 0.02, 1.03), lean=72)
+
+
 def stand(q):
     """A reading desk with a slope, for one who comes in by the door."""
     for x in (-0.26, 0.26):
         q.box((x - 0.035, x + 0.035), (-0.05, 0.05), (0, 1.0), OAK2)
         q.box((x - 0.045, x + 0.045), (-0.25, 0.25), (0, 0.07), OAK2)
     q.box((-0.24, 0.24), (-0.02, 0.02), (0.28, 0.36), OAK)
-    t = q.inner((0, 0, 1.0), lean=28)
+    t = slope(q)
     t.box((-0.42, 0.42), (-0.28, 0.28), (-0.03, 0.02), OAK)
     t.box((-0.42, 0.42), (-0.28, -0.25), (0.02, 0.05), OAK2)
+    q.box((-0.045, 0.045), (-0.015, 0.075), (1.0, 1.05), DARK)
+    holder(q).box((-0.025, 0.025), (-0.01, 0.07), (0.016, 0.022), DARK)  # what the card leans on
 
 
 def drawing(s):

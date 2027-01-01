@@ -4,7 +4,7 @@
 
 `viewer/sound.js` plays the campus's sound behind the speaker button at the top. It is off by default; the choice is
 kept in localStorage. Every sound is a real recording, free of copyright or under a Creative Commons licence; nothing is
-synthesised, and the walker's steps make no sound (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721); `tests/sound.test.mjs` holds
+synthesised but the hum and the two notes of a card (`viewer/cards.js`, `chime-math.js`), which stand for no real sound, and the walker's steps make no sound (Joe, 27 December 2026, [recorded in #721](https://github.com/jamditis/campus-explorer/pull/721); `tests/sound.test.mjs` holds
 the modules to the first). Everything goes one of two ways to the master gain: what sounds outdoors through `outside`, a
 low-pass filter and a gain that stand for the walls, and what sounds in the room through `inside`.
 
