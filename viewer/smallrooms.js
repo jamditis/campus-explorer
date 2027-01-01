@@ -28,8 +28,9 @@ export function createSmallRooms(app, place, json) {
     for (const id of [...here.keys()]) if (!want.has(id)) drop(id);
     for (const r of rooms) if (want.has(r.id) && !here.has(r.id) && !(performance.now() < lost.get(r.id)?.at)) bring(r);
   }
-  async function bring(room) {
-    const stop = new AbortController(), entry = { stop }; here.set(room.id, entry);
+  function bring(room) { const entry = { stop: new AbortController() }; here.set(room.id, entry); entry.done = load(room, entry); }
+  async function load(room, entry) {
+    const { stop } = entry;
     let root = null;
     try {
       const bytes = await fetchBytes(`${BASE}${room.file}?v=${room.sha256.slice(0, 12)}`, { signal: stop.signal });
@@ -45,6 +46,12 @@ export function createSmallRooms(app, place, json) {
     lost.delete(room.id); Object.assign(entry, { root, room, movers: moversOf(root) });
     app.scene.add(root); app.world.addGuest(root); light(); move(entry);
     app.doors.free(room.id, true); app.emit('room', { id: room.id, root, card: room.card }); app.look.invalidateShadows(); app.invalidate();
+  }
+  /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
+  async function wait(p) {
+    const room = app.away === place && rooms.find(r => inVolume(r, p.x, p.y, p.z)); if (!room) return;
+    if (!here.has(room.id)) bring(room);
+    await here.get(room.id).done;
   }
   function drop(id) {
     const { stop, root } = here.get(id); here.delete(id); stop.abort();
@@ -81,5 +88,5 @@ export function createSmallRooms(app, place, json) {
 
   app.on('camera', check); app.on('mode', check); app.on('away', check); app.on('frame', ({ dt }) => step(dt));
   check();
-  return { rooms, has: id => !!here.get(id)?.root, get standing() { return [...here.values()].filter(e => e.root).map(({ root, room }) => ({ id: room.id, root, card: room.card })); } };
+  return { rooms, wait, has: id => !!here.get(id)?.root, get standing() { return [...here.values()].filter(e => e.root).map(({ root, room }) => ({ id: room.id, root, card: room.card })); } };
 }

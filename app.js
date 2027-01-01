@@ -332,6 +332,7 @@ app.goToView = async ({ mode, position, target }) => {
   if (app.state.mode !== 'orbit') app.setMode('orbit');
   if (mode === 'fly' || mode === 'walk') {
     app.cancelFly(); camera.position.copy(eye); controls.target.copy(aim); camera.lookAt(aim); app.invalidate();
+    if (mode === 'walk') await app.smallRooms?.wait(eye);
     await app.setMode(mode, mode === 'walk' ? { at: eye.setY(eye.y - 1.65) } : undefined);
   } else await app.flyTo({ position: eye, target: aim }, { duration: 0 });
   return true;

@@ -418,7 +418,7 @@ stateDiagram-v2
   standing --> away: the walker is 70 m away or has left the place; the door locks, `room` { id, root: null }, the memory is given back
 ```
 
-- **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`). A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
+- **Guards:** only a walker brings a room (`app.away` is the place, walk mode, `player.placed`), or a link or a reload whose spot is inside it: `app.goToView` waits for the room (`wait`) before it puts the walker there, as the shell alone has no floor. A look from above in between leaves a room that stands where it is. The door is locked in every state but `standing`.
 - **Movement:** while the camera is in the room (grown by 1 m), its `MOVE_*` nodes go to and fro by the time spent inside, and each step asks for a frame. With reduced motion they stand halfway and ask for none.
 
 ### Cards
