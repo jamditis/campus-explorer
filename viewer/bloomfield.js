@@ -4,7 +4,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
+import { FINE, awayFrom, beginWith, campusReady, eyeFrom, inLines, inOrder, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
 import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
@@ -12,6 +12,7 @@ import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { createSmallRooms } from './smallrooms.js';
+import { bringSquares, createSquares, ROUND } from './town-squares.js';
 import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
@@ -22,7 +23,7 @@ const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles
 export function createBloomfield(app, { away }) {
   const film = createRideFilm(app);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  let meta = null, line = null, trip = 0, busy = false, back = null, halt = null; // trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
+  let meta = null, line = null, trip = 0, busy = false, back = null, halt = null, more = null; // more: fills the lines of the squares that are still to come; trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
   const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16));
   /** A wait for the next picture that gives the ms it took, and goes on until no tile of the campus whose bytes are here is being unpacked: the film's next scene needs them, and both at once hold a picture up. */
@@ -38,14 +39,14 @@ export function createBloomfield(app, { away }) {
   function lay(square, lawn) {
     const { position, index } = plainGround(meta.ground, square), g = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
     g.setIndex(index); g.computeVertexNormals();
-    const mesh = new THREE.Mesh(g, lawn); mesh.name = 'plain ground'; plain.set(square.file, mesh); app.scene.add(mesh);
+    const mesh = new THREE.Mesh(g, lawn); mesh.name = 'plain ground'; plain.set(square.file, mesh); app.scene.add(mesh); app.world.addSolid(mesh); // one can stand on it
   }
-  function lift(file) { const mesh = plain.get(file); if (mesh) { mesh.removeFromParent(); mesh.geometry.dispose(); plain.delete(file); } }
+  function lift(file) { const mesh = plain.get(file); if (mesh) { app.world.removeSolid(mesh); mesh.removeFromParent(); mesh.geometry.dispose(); plain.delete(file); } }
 
   // What only a near eye sees of each square (gutters, chimney pots) is a file of its own: a computer loads it as the visitor comes near, a phone never does.
   const fine = new Map(); let asked = 0, looked = 0; // square's file: { root } once it is in, { wait } after a download that failed; asked: how many are on their way
   app.townFine = { get loading() { return asked > 0; } };
-  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && !busy && now - looked > 250) { looked = now; closeUp(now); } });
+  app.on('frame', () => { const now = performance.now(); if (app.away === 'bloomfield' && !busy && now - looked > 250) { looked = now; closeUp(now); more?.(); } });
   function closeUp(now) {
     const eye = app.camera.position, land = levelOf(meta.ground, eye.x, eye.z), lite = app.world.profile === 'lite'; let changed = false;
     for (const s of meta.squares) {
@@ -81,13 +82,13 @@ export function createBloomfield(app, { away }) {
    * squares, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
   function prepare({ arrive, begin }) {
-    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
+    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, first: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
     const inTurn = behind(), alone = job => inTurn(() => { stop.signal.throwIfAborted(); return job(); });
     load.ready = (async () => {
       const data = know(how); small(); data.catch(() => {}); await campusReady(app); await data; stop.signal.throwIfAborted(); // the start card's button can come before the campus is in
       app.world.rest(true);
       load.spawn = arrive ? meta.platform : meta.spawn;
-      const { first, rest } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.rest = rest;
+      const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, load.spawn, load.spawn.lookAt), files = [meta.far, ...first]; load.first = first;
       const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
       await inLines(files, LINES, async f => {
         const file = await bytes(urlOf(f), how);
@@ -109,32 +110,36 @@ export function createBloomfield(app, { away }) {
     try {
       const went = await film.play({ shots: shots ?? [], more: ALONG.campus, ready: load.ready, name: 'Bloomfield' });
       film.hold(); if (!went) { load.drop(); await restore(from); return; }
-      await load.ready; const { spawn, rest } = load;
-      await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
-      let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
-      for (const square of rest) lay(square, lawn);
+      await load.ready; const { spawn, first } = load, squares = createSquares(meta.squares); first.forEach(squares.came);
+      const placed = () => { // before the visitor stands there: they can wait for a square by name
+        let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
+        for (const square of squares.left) lay(square, lawn);
+        app.trains?.visit(line); follow(squares, my);
+      };
+      await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), squares, placed, stand }, roots);
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
-      follow(rest, my); app.world.stow();
+      app.world.stow();
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
       if (app.away) home(); else load.drop();
       await restore(from);
-    } finally { app.world.rest(false); busy = false; await film.end(); }
+    } finally { app.world.rest(false); busy = false; more?.(); await film.end(); }
   }
-  /** The other squares, each in the place of its plain ground. */
-  function follow(rest, my) {
+  /** The other squares, each in the place of its plain ground: the nearest to the visitor first, and before them one that somebody waits for, which comes also while the visitor arrives. With data saver on, those round the visitor. */
+  function follow(squares, my) {
     let n = 0; const plant = () => apart(async () => { await halt; if (my === trip) away.plant(); }); // the trees, lamps and props of TOGETHER squares in one go: that counts all that stand
-    return bringRest(rest, {
-      lines: LINES, held: () => halt, wanted: () => my === trip,
-      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { away.add(root); lift(f.file); if (++n % TOGETHER === 0) plant(); }, apart,
-    }).then(plant);
+    more = bringSquares(squares, {
+      lines: LINES, held: () => halt, wanted: () => my === trip, eye: () => app.focus(new THREE.Vector3()), reach: () => (busy ? 0 : app.saver ? ROUND : Infinity),
+      load: f => fetchBytes(urlOf(f)), unpack, dress: away.dress, drop: away.drop, add: (root, f) => { lift(f.file); away.add(root); if (awayFrom(f, app.player.position.x, app.player.position.z) === 0) app.player.settle(); if (++n % TOGETHER === 0) plant(); }, apart, rested: plant,
+    });
+    squares.onAsk(more);
   }
   const apart = inOrder(sharing(() => picture())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
   /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
   const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
-  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
+  function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = null; [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. A train and a campus button (`scenes`) play the scenes of the way home. */
   async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
     if (busy || app.away !== 'bloomfield') return;
@@ -146,9 +151,9 @@ export function createBloomfield(app, { away }) {
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
       film.hold(); if (!went) { app.world.stow(); await restore(from); return; }
       try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); app.world.stow(); await restore(from); return; }
-      film.hold(); trip++; home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
+      film.hold(); home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
-    } finally { halt = null; resume?.(); busy = false; await film.end(); }
+    } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
   }
   function viewNow() { return { mode: app.state.mode, eye: app.camera.position.clone(), look: app.camera.quaternion.clone(), aim: app.controls.target.clone(), at: app.player.position.clone() }; }
   async function restore({ mode, eye, look, aim, at }) {

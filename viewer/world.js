@@ -950,10 +950,10 @@ export function createWorld(app, prepare, release = () => {}) {
   // a square can hold more than one tile (the two source models overlap in places)
   /** Whether every tile over (x, z) is ready, or has failed SETTLE_FAILS times in a row: a waiter goes ahead over a hole then, and the retries go on. */
   /** Whether every tile over (x, z) is in, not only settled after failing. */
-  const isReady = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready');
-  const isLoaded = (x, z) => !!guest || tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
+  const isReady = (x, z) => guest ? guest.squares?.isReady(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready');
+  const isLoaded = (x, z) => guest ? guest.squares?.isLoaded(x, z) ?? true : tilesAt(x, z).every(t => t.state === 'ready' || t.fails >= SETTLE_FAILS);
   function prioritize(x, z) {
-    if (guest) return;
+    if (guest) { guest.squares?.prioritize(x, z); return; }
     // not only queued: a tile that failed or is loading stays asked for, so its retries come first (also while paused), and one
     // that is in stays in
     let out = false; for (const t of tilesAt(x, z)) { asked.add(t, performance.now()); out ||= t.state !== 'ready'; }
@@ -1063,8 +1063,8 @@ export function createWorld(app, prepare, release = () => {}) {
       else if (flowing) pump(token);
       retryLater(token); updateLevels();
     },
-    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands. */
-    useGuest(level = null) { campusSolids ??= solids; solids = createSolids(); guest = { level }; },
+    /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
+    useGuest({ level = null, squares = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; },
     addGuest(root) { collect(root); },
     clearGuest() {
       solids = campusSolids ?? solids; campusSolids = guest = null; changes++;
