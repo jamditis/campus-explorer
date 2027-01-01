@@ -52,6 +52,19 @@ test('the ways out lie off every side, the nearest first, and none in the box', 
   assert.ok(ways.every(([x, z], i) => !holding(x, 0, z) && (i === 0 || ways[i - 1][2] <= ways[i][2])));
 });
 
+test('a car on a slope holds who stands under the corner its roof leans over, in the next cell of the index too', () => {
+  const [car] = rowProps({ kinds: ['car'], rows: [0, 5.3, 0, 4, 0, 1, -1, 0.35, 0] }, kinds), { holding } = createBoxes([car], kinds); let found = 0;
+  const slow = (x, y, z) => { const [dx, dy, dz] = [x - car.x, y + 0.5 - car.y, z - car.z], q = [0, 8, 4].map((c, n) => (n === 1 ? -1 : 1) * (dx * car.m[c] + dy * car.m[c + 1] + dz * car.m[c + 2])), [x0, y0, x1, y1, h] = kinds.car.solid;
+    return q[0] > x0 && q[0] < x1 && q[1] > y0 && q[1] < y1 && q[2] < h && q[2] > -1.25; };
+  for (let x = 1; x < 10; x += 0.05) for (let y = -2; y < 2; y += 0.1) { const is = slow(x, y, 4); assert.equal(!!holding(x, y, 4), is, `${x.toFixed(2)} ${y.toFixed(1)}`); found += is && x >= 8; }
+  assert.ok(found > 0, 'some of it lies in the next cell');
+});
+
+test('nobody is taken through the next prop, a thin one too, and a way along it is free', () => {
+  const thin = { ...kinds, fence: { solid: [-3, -0.02, 3, 0.02, 1.2] } }, rows = [0, 0, 0, 0, 0, 1, -1, 0, 0, 1, 0, 0, 1.5, 0, 1, -1, 0, 0], { crossed } = createBoxes(rowProps({ kinds: ['car', 'fence'], rows }, thin), thin);
+  assert.equal(crossed(0, 0, 0.5, 0, 0, 2), true); assert.equal(crossed(0, 0, 0.5, 0, 0, 1.3), false, 'the car round the start does not count'); assert.equal(crossed(0, 0, 0.5, 0, 0, -3), false); assert.equal(crossed(0, 3, 0.5, 0, 3, 2), false, 'over it');
+});
+
 test('a jump at a parked car never ends in it, at any distance and frame rate', async () => { // the low one is the trap: the feet are high enough for the capsule to pass its side, and still under its roof
   for (const kind of ['low', 'car']) for (const run of [false, true]) for (const fps of [10, 15, 30, 60]) for (let from = 0.5; from < 4.5; from += 0.05) {
     const props = [prop(kind, 0, 0)], { player } = await walker(props, { at: [0, 0.95 + from] });

@@ -107,7 +107,7 @@ export function createPlayer(app) {
     const boxes = app.props?.boxes, p = boxes?.holding(position.x, position.y, position.z); if (!p) return false;
     const { x, y, z } = position; let to = null;
     for (const [px, pz] of boxes.waysOut(p, x, z, RADIUS + 0.05)) {
-      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes.holding(px, g, pz)) continue;
+      const g = world.groundAt(px, pz, y + 1.2); if (g === null || Math.abs(g - y) > 1 || boxes.holding(px, g, pz) || boxes.crossed(x, y, z, px, g, pz)) continue;
       _a.set(px, g + STEP + RADIUS, pz); _b.set(px, g + HEIGHT - RADIUS, pz); if (world.pushOut(_a, _b, RADIUS, _out.set(0, 0, 0))) continue;
       const far = Math.hypot(x - px, z - pz), wall = world.raycast(_o.set(px, g + 1, pz), _want.set((x - px) / far, 0, (z - pz) / far), far);
       if (wall && wall.object?.name !== 'prop_solids') continue;
