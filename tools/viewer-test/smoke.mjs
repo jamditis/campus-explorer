@@ -385,7 +385,7 @@ try {
       await p.evaluate(() => { location.hash = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0'; document.body.dispatchEvent(new KeyboardEvent('keydown', { code: 'KeyK', key: 'k', bubbles: true })); }); await at(null); assert.deepEqual((await view()).at, [-120, 260, 140, -200, 130, 80], 'a link to Montclair from there');
       await p.goBack(); await at('bloomfield'); assert.deepEqual(await view(), LINKED, 'after Back');
       await p.fill('#search', 'fraklin hall'); await p.waitForSelector('.search-note'); assert.match(await p.textContent('#search-results'), /Not on the map.*“fraklin hall”.*Franklin Street Residence Hall/);
-      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
+      await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70); // every square
       const high = await p.evaluate(async () => {
         const { app: a } = window.__campus, out = [];
         for (const q of a.places) {
@@ -404,7 +404,7 @@ try {
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
       await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
-      await p.waitForFunction(() => window.__campus.app.scene.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
+      await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
       const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it
         const { app: a, THREE } = window.__campus, all = await (await fetch('./viewer/search.json')).json(), out = [], look = new THREE.Vector3();
         const asks = all.streets.filter(s => s.map === 1).flatMap(s => s.numbers.map(r => `${r[0]} ${s.name}, ${all.towns[r[1]]}`)).filter((_, i) => i % 12 === 0);
@@ -663,7 +663,7 @@ try {
       await p.evaluate(drawNothing); // the last of this page: where the visitor stands and what is there, no picture
       const film = "document.getElementById('ride-film').hidden", stands = stop => p.evaluate(async stop => {
         const { app: a, trees } = window.__campus, { STOPS } = await import('./viewer/ride-math.js'), s = STOPS[stop] ?? (await (await fetch('./viewer/bloomfield.json')).json()).platform, q = a.player.position;
-        return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.children.filter(o => /^bloomfield_/.test(o.name)).length };
+        return { mode: a.state.mode, away: a.away, off: Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z), trees: trees.stats.trees, town: a.scene.getObjectByName('away')?.children.length ?? 0 };
       }, stop);
       /** Sets the trains' clock to a train that stands there, and taps `button` as soon as it shows; gives its height. */
       const boards = async (clock, button) => {

@@ -10,6 +10,7 @@ import { LEVELS, createBoxes, lampPoints, levelAt, rowProps, solidBoxes, wordRea
 import { compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
+import { stillGroup } from './still.js';
 
 const SLICE_MS = 6; // of work on the kit between two pictures
 const STEP = 3; // metres the eye goes before the levels are picked again
@@ -19,7 +20,7 @@ const HIDDEN = Object.assign(new THREE.MeshBasicMaterial({ name: 'prop_solid', v
 
 export function createProps(app) {
   let kinds = null, asked = null, glass = {}; // the kit's table, its load, its lamp glass
-  const group = new THREE.Group(), pools = new Map(); group.name = 'street_props'; // `kind_level` -> its meshes, one for each material
+  const group = stillGroup('street_props'), pools = new Map(); // `kind_level` -> its meshes, one for each material
   const held = new Map(); // a square's root -> its props
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
