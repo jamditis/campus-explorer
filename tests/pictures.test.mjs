@@ -39,8 +39,8 @@ test('a picture goes once the GPU has every texture made of it, and none that no
   const p = createPictures(), im = new ImageBitmap(64, 64), [t, u, v] = [texture(im), texture(im), texture(new ImageBitmap(8, 8))], at = open;
   await p.lend(new Map([[t, { url: 'tex/a.webp' }], [u, { url: 'tex/a.webp' }], [v, null]]), Infinity);
   draw(t); assert.equal(open, at, 'the other needs it still'); assert.equal(t.image, im); draw(u); assert.equal(open, at - 1); assert.equal(t.image.width, 1); assert.equal(u.image.width, 1);
-  draw(v); assert.equal(v.image.width, 8); draw(t); assert.equal(sizes.get(t), 64, 'nothing is sent again'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2 });
-  t.dispose(); u.dispose(); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 0 });
+  draw(v); assert.equal(v.image.width, 8); draw(t); assert.equal(sizes.get(t), 64, 'nothing is sent again'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
+  t.dispose(); u.dispose(); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 0, stowed: 0 });
   const w = texture(new ImageBitmap(4, 4)); await p.lend(new Map([[w, { url: 'tex/w.webp' }]]), Infinity); w.dispose(); assert.equal(open, at - 1, 'a tile that left before it was drawn');
 });
 
@@ -61,7 +61,7 @@ test('two tiles that wait for one texture bring its picture once', async () => {
   let n = 0; const p = createPictures({ decode: async () => { n++; return new ImageBitmap(32, 32); } }), held = await load(p.loader(inner, { owner: 'a', max: Infinity }), 'tex/q.webp');
   const t = texture(held); await p.lend(new Map([[t, { url: 'tex/q.webp' }]])); draw(t); t.dispose();
   const u = texture(await load(p.loader(inner, { owner: 'b', max: Infinity }), 'tex/q.webp')), at = open; await Promise.all([1, 2].map(() => p.lend(new Map([[u, { url: 'tex/q.webp' }]]))));
-  assert.equal(n, 2, 'once at first, once for both that wait'); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0 });
+  assert.equal(n, 2, 'once at first, once for both that wait'); draw(u); assert.equal(sizes.get(u), 32); assert.equal(open, at, 'it came and it went'); u.dispose(); assert.deepEqual(p.stats, { files: 1, here: 0, sent: 0, stowed: 0 });
 });
 
 test('a context lost while one of two textures waits: both are sent again before the picture goes', async () => {
