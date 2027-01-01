@@ -213,9 +213,9 @@ jobs:
         run: node tools/web-export/town_clash.mjs --limit 10
       - name: Check Bloomfield for faces that lie in one plane and flicker
         run: node tools/web-export/oneplane.mjs --limit 260
-      - name: The cut under the scripted areas, the detail levels, new paint and the ground's light, on small tiles
+      - name: The cut under the scripted areas, the detail levels, new paint, the ground's light and the sheets for phones, on small tiles
         # needs the export's node tools, which the unit test job does not install
-        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs
+        run: node --test tests/supersede.test.mjs tests/levels-file.test.mjs tests/repaint.test.mjs tests/ground_normals.test.mjs tests/town-levels.test.mjs tests/etc2.test.mjs
       - name: Ground steps and detail levels from the site builds
         uses: actions/cache/restore@v6
         with:

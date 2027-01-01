@@ -19,6 +19,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/parts.js`, `viewer/slots.js` | One draw for many parts: the plain solid meshes of all tiles lie in shared buffers, one set for each kind of material, and one draw shows what the camera sees of each; `slots.js` (pure, tested) hands out the room in a buffer |
 | `viewer/again.js` | The picture just drawn, once more with one material for all: the normals for the soft shadows in corners on High, from the list that three.js has |
 | `viewer/still.js`, `viewer/pictures.js`, `viewer/solids-math.js` (pure) | What `world.js` stands on: tiles that no picture walks or brings up; the images of the tiles, surfaces and tree cards, let go when the GPU has them, those of the tiles decoded once; the solids by ground cell and big meshes in parts, so collision is built where someone is |
+| `viewer/blocks.js` | The ground paint of a phone in the format of its graphics chip (ETC2): which devices take it, the file, and the texture that shows it |
 | `viewer/scenery.js`, `trees.js` | Which tree stands where and what draws of it (grown mesh near, card far), land cover, grass tufts near the camera. The cards' pictures (`viewer/treecards*`) are baked by `tools/treebake/bake.mjs` |
 | `viewer/growntrees.js`, `tree-grow-math.js`, `crown-math.js`, `leaf-math.js`, `leaves.js` | The campus's trees, grown in a worker after the first view: each species' wood, its leaves or needles, their light and sway, and the same trees bare in snow (docs/VIEWER.md "Trees and shrubs") |
 | `viewer/trees-find.js`, `treecards.js`, `treelod-math.js` | The trees out of a tile's file as records (place, kind, height, width); their cards with the light on them; where mesh and card change over |
@@ -69,6 +70,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |
 | `viewer/noise-math.js` | Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers: one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines |
+| `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
 | `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
@@ -108,3 +110,4 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
+| `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield; the viewer does not load them yet |

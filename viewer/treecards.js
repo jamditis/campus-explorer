@@ -298,9 +298,10 @@ let assets = null, wood = null;
 const url = f => new URL(f, import.meta.url).href, tex = (pictures, f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), { first: true, pictures, rgba: [0, 0, 0, 0] });
 export function loadCards(pictures) {
   if (assets) return assets;
-  assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tex(pictures, 'treecards.webp', THREE.RedFormat, 4), tex(pictures, 'treecards-tone.webp', THREE.RedFormat, 2), tex(pictures, 'treecards-n.webp', THREE.RGBAFormat, 1)])
+  const maps = [tex(pictures, 'treecards.webp', THREE.RedFormat, 4), tex(pictures, 'treecards-tone.webp', THREE.RedFormat, 2), tex(pictures, 'treecards-n.webp', THREE.RGBAFormat, 1)];
+  assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), ...maps])
     .then(([meta, cover, tone, open]) => ({ meta, maps: { cover, tone, open } }))
-    .catch(e => { assets = null; throw e; });
+    .catch(e => { assets = null; for (const m of maps) m.then(t => t.dispose(), () => {}); throw e; }); // one that arrives later goes too: `pictures` holds it until it is drawn or disposed of
   return assets;
 }
 /** The picture of the same trees without leaves, asked for when the season or a snow takes them, and kept. Red: the share of a texel that the wood covers; green: that times how much of it is bark and not twig. */

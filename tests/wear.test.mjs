@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { WORN, wearDice } from '../viewer/wear-math.js';
+import { RECIPES, WEAR_GLSL, wearDice } from '../viewer/wear-math.js';
+import { SURFACES } from '../viewer/surfaces.js';
 
 test('the patches of a lawn have no favourite tone, no rows and no repeat over the town', () => {
   const N = 500, at = (x, y) => wearDice(x - 250, y + 800); // cells of 8 m: 4 km
@@ -13,10 +14,11 @@ test('the patches of a lawn have no favourite tone, no rows and no repeat over t
   beside.forEach((b, k) => assert.ok(Math.abs(b / square) < 0.02, `cells ${steps[k]} apart go together: ${b / square}`));
 });
 
-test('only the surfaces of a town wear: the campus has its own paint sheets', () => {
-  const is = name => Object.keys(WORN).filter(k => WORN[k].test(name));
-  assert.deepEqual(is('SW_asphalt_painted_bloomfield'), ['road']);
-  assert.deepEqual(is('drive_worn'), ['road', 'yard']);
-  assert.deepEqual(is('kerb'), ['kerb']);
-  for (const campus of ['SW_asphalt_painted_yogidrive_p014_1', 'WS173_driveway_asphalt_aged_UNVERIFIED', 'SW_asphalt_drive_over_road', 'SW_metal_delta_island_kerb']) assert.deepEqual(is(campus), [], campus);
+test('each recipe is drawn by a function that the shader has, and a row gives only strengths that its recipe reads', () => {
+  /** How many arguments stand between the outer brackets. */
+  const count = list => { let deep = 0, n = 0; for (const c of list) { if (c === '(') deep++; if (c === ')') deep--; if (c === ',' && deep === 1) n++; } return n + 1; };
+  for (const [name, { numbers, call }] of Object.entries(RECIPES)) {
+    const taken = new RegExp(` ${/^\w+/.exec(call)[0]}(\\([^)]*\\))`).exec(WEAR_GLSL); assert.ok(taken, name); assert.equal(count(call), count(taken[1]), name); assert.ok(numbers.length <= 4, 'they travel in one vec4');
+  }
+  for (const { kind, wear } of Object.values(SURFACES)) if (wear) for (const k of Object.keys(wear)) assert.ok(k === 'recipe' ? RECIPES[wear.recipe] : RECIPES[wear.recipe].numbers.includes(k), `${kind}: ${k}`);
 });

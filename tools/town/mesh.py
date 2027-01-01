@@ -2,7 +2,7 @@
 
 Model metres: x east, y north, z up (NAVD88). The file is y up, with z = -y, as every tile of the
 viewer. A material is (category, name, colour): the category (`cat` in the extras) tells the
-viewer which texture to draw (look.js CATS), so the file holds no pictures and no texture
+viewer which texture to draw (viewer/surfaces.js), so the file holds no pictures and no texture
 coordinates. Materials whose name starts with a kind of SHARED are one material in the file, with
 the colour on the points: a city of a hundred wall colours is then a few draws for each cell. The
 street is one of them: its lines and crossings are paint in the asphalt itself (AGENTS.md rule 7).
