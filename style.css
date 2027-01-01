@@ -136,7 +136,7 @@ html[data-trees=winter] #load{--still:url(viewer/poster-winter-wide.webp)}
   html[data-trees=winter] #load{--still:url(viewer/poster-winter-tall.webp)}
 }
 /* the campus behind the loading bar: a still of the opening view, blurred and dimmed because another view comes; darker after
-   sunset. The first paint comes before that file: the built site has each still a second time, 48 pixels wide and in this file
+   sunset. The first paint comes before that file: the built site has each still a second time, small and blurred, in this file
    (--tiny, tools/web-export/tiny_stills.mjs). The red gradient shows in a checkout, which has none */
 #load::before{content:"";position:absolute;inset:-24px;background:var(--still) center/cover no-repeat,var(--tiny) center/cover no-repeat,radial-gradient(120% 80% at 50% 115%,#7a1b20 0%,#3a0d10 45%,#140708 100%);filter:blur(5px) brightness(.5)}
 html[data-dark] #load::before{filter:blur(5px) brightness(.24) saturate(.7)}
