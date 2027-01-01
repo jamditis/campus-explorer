@@ -9,7 +9,7 @@
 # the paving it stood over (pave_ground.mjs), faces down from soft ground's open edges (ground_edges.mjs), the ground
 # that paving hides taken out (buried.mjs), the light at the ground's edges put right (ground_normals.mjs), a list of the trees in place of their meshes (trees_out.mjs), the detail
 # levels of every square (levels/, levels.mjs), the shared images and geometry (tex/, geo/: share_tex.mjs,
-# share_geo.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
+# share_geo.mjs), the ground paint for a phone's graphics chip (tex/*.etc, paint_etc.mjs), the list of all lamps (lamps.mjs) and manifest.json (manifest.py), and the interiors' room list and
 # walking graph (viewer/rooms.json and viewer/indoor.json, tools/places/build_rooms.py and build_indoor.py, from the
 # interior plans and the tiles' object names). Each tile's own steps (compact, tree instances, filters, zero-area triangles)
 # stay in build_web.sh, so a committed tile is final; this script only adds what depends on several tiles.
@@ -190,9 +190,10 @@ node lines.mjs check "$S"/*.glb "$S"/lite/*.glb "$S"/land/*.glb
 
 # 5. what several tiles share, the lamps, the manifest
 node share_tex.mjs "$S" | tail -1
+node paint_etc.mjs "$S" "$CACHE/etc"  # the ground paint in files of its own, and in the format of a phone's graphics chip (tex/*.etc)
 node share_geo.mjs "$S" | tail -1
 node lamps.mjs "$S"  # every lamp of the campus, for the light after dark
 OUT=$S TZ=America/New_York python3 manifest.py  # its times are written as ET
-rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json"  # read into manifest.json; the viewer never fetches them
+rm -rf "$S/labels" "$S/hide.json" "$S/start.json" "$S/lamps.json" "$S/land/levels.json" "$S/etc.json"  # read into manifest.json; the viewer never fetches them
 find "$OUT" -size +25M | grep . && { echo "site: a file over 25 MiB, which Cloudflare does not take" >&2; exit 1; }
 say "done: $(du -sh "$OUT" | cut -f1), models/main $(du -sh "$S" | cut -f1)"
