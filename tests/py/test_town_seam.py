@@ -175,6 +175,14 @@ class Streets(unittest.TestCase):
         outskirts.panes(drawn, ring, 0, 6)
         self.assertEqual({("glass", "window")}, {part[0][:2] for part in drawn.parts})
 
+    def test_the_rough_road_of_the_map_ends_where_the_streets_have_lines(self):
+        road = build.box(97, 200, 103, 620)
+        rough = build.box(90, 200, 110, 1500)
+        got = outskirts.roadway(rough, road, self.core)
+        for y, a, b in ((200.1, 97, 103), (580, 97, 103), (700, 90, 110)):
+            span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
+            self.assertEqual((a, b), (span[0], span[2]), y)
+
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
         self.assertTrue(got["walk"].is_empty and got["line"].is_empty)

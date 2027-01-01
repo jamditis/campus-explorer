@@ -28,6 +28,7 @@ WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary":
         "residential": 9}  # fmt: skip
 WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 VERGE, WALK, SEEN = 1.2, 1.5, 260  # m: grass beside the kerb, a walk, how far out walks are drawn
+LINED = 390  # m round the town in which far.json has a line for each street (far.py, NEAR)
 
 
 class Land:
@@ -168,6 +169,12 @@ def streets(lanes, core, road=None, yellow=None):
     return {k: v.difference(core) for k, v in out.items()}
 
 
+def roadway(rough, road, core):
+    """The far roadway: near the town only the streets, which fit its openings. The map's rough
+    shape has one width for each kind of street and would lie before the town's kerbs there."""
+    return rough.difference(core.buffer(LINED, join_style="mitre")) | road
+
+
 def wanted(area, away):
     """A small house far off is under a pixel: it stays out."""
     return area > (45 if away < 450 else 110 if away < 900 else 260)
@@ -239,7 +246,7 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
         shapes[key] = p.shape(key, far)
     if far.get("lanes"):
         more = streets(far["lanes"], core, *town)
-        whole = shapes["road"] | more["road"]
+        whole = roadway(shapes["road"], more["road"], core)
         shapes |= {"line": more["line"].intersection(whole), "road": whole}
         order = ("core", "river", "line", "road", "walk", "green")
         shapes["walk"] = more["walk"].difference(whole)
