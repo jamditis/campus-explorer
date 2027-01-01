@@ -807,7 +807,7 @@ export function createWorld(app, prepare, release = () => {}) {
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
   /**
    * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
-   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`.
+   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`, and null in a town.
    */
   async function pickExact(clientX, clientY) {
     const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token, on = (f, hit) => f(hit.point.x, hit.point.z);
@@ -819,7 +819,7 @@ export function createWorld(app, prepare, release = () => {}) {
       if (my !== token) return null;
       hit = meet();
     }
-    return hit && !on(isReady, hit) ? { ...hit, rough: true } : hit;
+    return !hit || on(isReady, hit) ? hit : guest ? null : { ...hit, rough: true }; // in a town only the plain ground stands there, and a roof may come over it
   }
 
   // ---- capsule against walls (walk mode) ----
