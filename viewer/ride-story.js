@@ -15,7 +15,7 @@ export const picturesFor = to => [to, to === 'bloomfield' ? 'montclair' : 'bloom
 export function createStory() {
   const make = (tag, className) => { const e = document.createElement(tag); e.className = className; return e; };
   const box = make('div', 'ride-story'), line = make('p', 'ride-fact');
-  let pictures = [], at = 0, next = null, shown = null, lines = [], said = 0, trip = 0;
+  let pictures = [], at = 0, next = null, shown = null, lines = [], said = 0, trip = 0, running = false; // running: from run() to clear()
 
   function fetched(k) {
     const img = make('img', 'ride-picture'); img.alt = ''; img.fetchPriority = 'high'; img.src = pictures[k % pictures.length];
@@ -39,7 +39,7 @@ export function createStory() {
     ahead(name) {
       const to = name.toLowerCase(), my = ++trip;
       pictures = picturesFor(to); at = 0; next = fetched(0); lines = []; said = 0;
-      fetch('./viewer/facts.json').then(r => r.json()).then(({ facts }) => { if (my === trip) lines = linesFor(facts, to, matchMedia('(pointer: coarse)').matches); })
+      fetch('./viewer/facts.json').then(r => r.json()).then(({ facts }) => { if (my !== trip) return; lines = linesFor(facts, to, matchMedia('(pointer: coarse)').matches); if (running) speak(); })
         .catch(e => console.warn(e)); // the pictures go on without the lines
     },
     /** The first picture, if it has come: resolves when it covers the view. Null when there is none to show. */
@@ -51,14 +51,14 @@ export function createStory() {
     },
     /** The view is still now: the lines begin, and the pictures if they were not there for show(). */
     run() {
-      box.classList.add('on'); speak(); box.append(line);
+      box.classList.add('on'); running = true; speak(); box.append(line);
       const first = next;
       if (shown) return;
-      if (loaded(first)) turn(); else first?.addEventListener('load', () => { if (next === first && !shown) turn(); }, { once: true });
+      if (loaded(first)) turn(); else first?.addEventListener('load', () => { if (running && next === first && !shown) turn(); }, { once: true });
     },
     /** It fades with the film's end; its pictures go when the next trip begins. */
     end() { box.classList.remove('on'); },
     /** Out of the page's sight: nothing moves any more. */
-    clear() { box.replaceChildren?.(); shown = null; line.textContent = ''; }, // also a picture that was still fading out
+    clear() { running = false; box.replaceChildren?.(); shown = null; line.textContent = ''; }, // also a picture that was still fading out
   };
 }
