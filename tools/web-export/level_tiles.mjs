@@ -2,7 +2,7 @@
 // shows, what each one looks like, which lie as sheets, and everything welded and cut into the four cells once, so that all
 // levels start from the same places.
 import { Document } from '@gltf-transform/core';
-import { dice, roomLightsOf } from '../../viewer/window-math.js';
+import { dice, KIND, roomLightsOf } from '../../viewer/window-math.js';
 import { skinMarks, skins, soup, treeOf } from './level_check.mjs';
 import { apart, byCell, cellAt, closeJoints, cutAt, endsOf, isFlight, isSheet, joined, levelOrNot, lockNear, locks, merged, piecesOf, single,
   staysWhole, together } from './level_geom.mjs';
@@ -93,7 +93,7 @@ class Looks {
   }
 }
 
-const UPPER = 179; // look.js glassInterior: an instanced pane is lit as at 0.7 of its room's height
+const UPPER = 179, MIDDLE = 127; // look.js glassInterior: an instanced pane is lit as at 0.7 of its room's height, in the middle of it
 const DEEPEST = 3; // metres from the top of a plant down to its ground, at most
 const isPlant = p => p.look.kind === 'plant' || p.look.kind === 'shrub';
 /** The tone of each vertex of a part with a picture that is no paint sheet. */
@@ -122,7 +122,7 @@ function lightRooms(panes) {
   own.forEach((p, i) => { p.rooms = lights[i]; });
   for (const p of panes) {
     if (p.rooms) continue;
-    const room = [...dice(p.m[12], p.m[13], p.m[14]), UPPER, 0]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
+    const [a, b] = dice(p.m[12], p.m[13], p.m[14]), room = [a, 64 * KIND.hall + (b >> 2), UPPER, MIDDLE]; p.rooms = Uint8Array.from({ length: p.P.length / 3 * 4 }, (_, i) => room[i % 4]);
   }
 }
 
