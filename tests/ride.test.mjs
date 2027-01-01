@@ -26,9 +26,10 @@ test('berths: where a train would stand at every stop of the tracks, so the plat
 
 test('watchedTrain: the train that stands at the station the wide view looks at, and at no other', () => {
   const at = name => ({ at: name }), { msu, heights } = STOPS, eye = { x: msu.x - 8, z: msu.z + 140 };
-  assert.equal(watchedTrain([at(null), at('heights')], msu, eye), null, 'a train that runs, or stands elsewhere');
-  const here = at('msu'); assert.equal(watchedTrain([at('heights'), here], { x: msu.x, z: msu.z + 30 }, eye), here);
-  assert.equal(watchedTrain([here], { x: msu.x + 90, z: msu.z }, eye), null, 'the view looks past the station');
-  assert.equal(watchedTrain([here], msu, { x: msu.x, z: msu.z + 900 }), null, 'from far away');
-  assert.equal(watchedTrain([here], heights, heights), null); assert.equal(watchedTrain(undefined, msu, eye), null);
+  const stations = Object.fromEntries(Object.entries(STOPS).map(([k, { x, y, z }]) => [k, { target: [x, y, z] }])), watched = (...a) => watchedTrain(...a, stations);
+  assert.equal(watched([at(null), at('heights')], msu, eye), null, 'a train that runs, or stands elsewhere');
+  const here = at('msu'); assert.equal(watched([at('heights'), here], { x: msu.x, z: msu.z + 30 }, eye), here);
+  assert.equal(watched([here], { x: msu.x + 90, z: msu.z }, eye), null, 'the view looks past the station');
+  assert.equal(watched([here], msu, { x: msu.x, z: msu.z + 900 }), null, 'from far away');
+  assert.equal(watched([here], heights, heights), null); assert.equal(watched(undefined, msu, eye), null);
 });

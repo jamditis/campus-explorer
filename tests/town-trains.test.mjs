@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { planTown } from '../viewer/town-trains.js';
-import { berths, boardingTrain } from '../viewer/ride-math.js';
-import { parseTracks, trainsOn, consist, carPose, DWELL } from '../viewer/trains-math.js';
+import { planTown, TOWN_STATIONS } from '../viewer/town-trains.js';
+import { berths, boardingTrain, watchedTrain } from '../viewer/ride-math.js';
+import { parseTracks, pointAt, trainsOn, consist, carPose, DWELL } from '../viewer/trains-math.js';
 import { nextTrain, timetableOf } from '../viewer/service.js';
 
 const json = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url)));
@@ -57,4 +57,13 @@ test('the visitor who comes by train stands at Bloomfield station, beside the tr
   const all = berths(tracks.routes, cars); assert.equal(all.length, 4);
   for (const b of all.filter(b => b.at === 'bloomfield')) assert.equal(boardingTrain([b], x, z, b => b.cars), b);
   assert.equal(boardingTrain(all.filter(b => b.at === 'glenridge'), x, z, b => b.cars), null);
+});
+
+test('Watch looks at the stations of the line, and a train that stands there is the one it offers', () => {
+  const routes = Object.values(tracks.routes);
+  assert.deepEqual(new Set(Object.keys(TOWN_STATIONS)), new Set(routes.flatMap(r => Object.keys(r.stops))));
+  for (const [at, { position, target }] of Object.entries(TOWN_STATIONS)) {
+    for (const r of routes) { const [x, , z] = pointAt(r, r.stops[at].at, []); assert.ok(Math.hypot(x - target[0], z - target[2]) < 5, `${at} ${r.name}`); }
+    const xz = ([x, , z]) => ({ x, z }), train = { at }; assert.equal(watchedTrain([train], xz(target), xz(position), TOWN_STATIONS), train);
+  }
 });

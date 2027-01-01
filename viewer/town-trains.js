@@ -8,6 +8,12 @@ const WAYS = { west: ['outBloomfield', ['bloomfield', 'glenridge']], east: ['inB
 
 const APART = 230, HOLD = 15; // metres between the middles of two trains on one track, a train's length and a little; a train waits so many seconds at a time
 
+/** The stations of Bloomfield's line, in the form of trains.js STATIONS. */
+export const TOWN_STATIONS = {
+  bloomfield: { name: 'Bloomfield', position: [-252, 58, 7355], target: [-216.6, 43, 7475] },
+  glenridge: { name: 'Glen Ridge', position: [-528, 67, 6716], target: [-589.3, 53, 6629.5] },
+};
+
 /** The trains of a day: `timetable` of bloomfield-trains.json, `routes` as parseTracks makes them, `news` as planDay takes it. */
 export function planTown(timetable, { routes }, news = {}) {
   const plan = [], runs = [];

@@ -684,8 +684,12 @@ try {
       await comes(p, PHONE_S, 'phone profile: the ride does not come to Bloomfield', `() => window.__campus.app.away === 'bloomfield' && ${film}`);
       const there = await stands('bloomfield'); console.log(`     the ride: ${JSON.stringify({ own, there })}`);
       assert.ok(there.mode === 'walk' && there.off < 0.5 && there.town > 0, `Bloomfield station: ${JSON.stringify(there)}`); assert.ok(there.trees > 0 && there.trees !== own.trees, 'the trees of Bloomfield do not stand there');
+      // the menu has the trains and the stations of the place
+      const menu = () => p.evaluate(() => { const r = document.getElementById('trains-row'); return [getComputedStyle(r).display, /^Train /.test(document.getElementById('trains-next').textContent), ...[...r.querySelectorAll('button')].map(b => b.textContent)]; });
+      assert.deepEqual(await menu(), ['block', true, 'Bloomfield', 'Glen Ridge']);
       await boards('2026-12-22T10:01:30', '#ride-near [data-stop=heights]'); // train 1074
       await comes(p, PHONE_S, 'phone profile: no way back from Bloomfield', `() => !window.__campus.app.away && ${film}`);
+      assert.deepEqual(await menu(), ['block', true, 'Campus', 'Montclair Heights']);
       const back = await stands('heights'); assert.ok(back.mode === 'walk' && back.off < 0.5 && !back.town, `Montclair Heights: ${JSON.stringify(back)}`);
       assert.ok(Math.abs(back.trees - own.trees) < 0.05 * own.trees, `${back.trees} trees on the campus, ${own.trees} before the ride`); // the list of a square can come in between
       assert.deepEqual(phone.problems, [], 'the phone page reported problems');
