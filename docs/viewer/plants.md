@@ -76,6 +76,8 @@ the screen-size cull (`look.js`) go by rules of their own: a mesh of the full ti
   from a view that is opened wider to all sides (`EDGE`), more the way the camera turns, by what it turns in a quarter of a second (`widen`), and some metres round that (`spareOf`). The moment a picture could show
   something else, and before it is drawn, comes the next pick (`holds`): no tree or plant is missing at the edge, however fast the camera turns or goes sideways. Else a pick comes at most every 250 ms, once the eye has gone a metre. A pick
   sends only the sets of meshes that hold other trees than before. The shadows have meshes of their own (`cast` in `viewer/growntrees.js`), the same shapes with the places of all trees in the shadow map's box.
+- **On High** the scene is drawn with four samples a pixel (`buildComposer`, `look.js`), as the canvas of Low and Medium is: with one sample wires
+  broke into dashes and crowns without leaves into dots.
 - **On High** the occlusion pass (`buildComposer`, `look.js`) draws every mesh with a material of its own, which knows nothing of
   how a leaf or a card is cut out. So it holds the trunks and thick limbs, not the crowns and cards, and its occlusion is laid
   only where the picture shows the very surface it was reckoned of: a crown before a wall does not show the wall's.

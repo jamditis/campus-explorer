@@ -118,6 +118,10 @@ following the camera; a still view is not redrawn.
   Floodlights are aimed so that the light lies even: where many lamps add up, `evenLight` in `viewer/lamp-math.js` holds
   the sum under 2.1 times one lamp's light, so the seats and walks under a mast keep their colour, and on snow the lamps'
   light is damped the more the brighter it is (`viewer/lamp-glsl.js`), as in a camera set for snow (UNVERIFIED numbers, set by eye).
+- **Traffic lights** (`viewer/signals.js`, `signals-math.js`). From dusk, and in weather as thick as rain, each lit lens of Bloomfield's signals shines and has a soft halo; by day the
+  glass keeps the color of the model. The lenses are read from the shapes: in the street kit by the color of lit glass (`litAs`), in the squares by the names `signal_green`, `signal_red`
+  and `sign_d9552b` (the hand). Every hand-built head has a green lens that is bright: at a crossing (60 m) the street that most heads look along keeps it, and the others show red (`turns`,
+  UNVERIFIED). The lights are steady, those that flash in the world too. All are one mesh in one draw call and light nothing round them. A lens is never drawn smaller than 0.16 % of its distance.
 - **Obstruction lamps** (`viewer/beacons.js`). Glass whose material name holds `lamp_beacon` is a red lamp on a tall tower
   (kind `beacon` in `viewer/lamp-math.js`). It comes on with the campus lamps, and by day in rain, storm, snow and fog
   (`beaconsUp`). It lights nothing round it and costs no light of the scene: all of them are one draw call of points,

@@ -66,11 +66,11 @@ try {
     const webp = await page.evaluate(async ({ b64, kb }) => {
       const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
       const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; c.getContext('2d').drawImage(img, 0, 0);
-      for (let q = 0.9; q >= 0.3; q -= 0.05) {
+      for (let q = 0.9; q >= 0.2; q -= 0.05) {
         const d = c.toDataURL('image/webp', q), bytes = Math.round((d.length - 'data:image/webp;base64,'.length) * 3 / 4);
         if (bytes <= kb * 1024) return { d, q, bytes };
       }
-      const d = c.toDataURL('image/webp', 0.3); return { d, q: 0.3, bytes: Math.round(d.length * 3 / 4) };
+      const d = c.toDataURL('image/webp', 0.2); return { d, q: 0.2, bytes: Math.round(d.length * 3 / 4) };
     }, { b64: png.toString('base64'), kb: KB });
     writeFileSync(join(out, name), Buffer.from(webp.d.split(',')[1], 'base64'));
     console.log(`${name}: ${s.viewport.width * s.scale} x ${s.viewport.height * s.scale}, quality ${webp.q.toFixed(2)}, ${Math.round(webp.bytes / 1024)} KB`);
