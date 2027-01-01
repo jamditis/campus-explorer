@@ -78,15 +78,10 @@ node share_tex.mjs "$S" --embed | tail -1
 node share_geo.mjs "$S" --embed | tail -1
 
 # 2b to 2g change the ground of the tiles as a whole (minutes of one CPU), so their result is kept in the cache under a
-# key of everything they read: the tiles, the rooms, the routes, the ground patterns, the hand-set walk strips, the
-# raised lawns, the tools (not those of the detail levels, which come after) and the pinned packages
-ground_tools() { find . -maxdepth 1 -name '*.mjs' \( ! -name 'level*' -o -name level_curbs.mjs \) -print0 | LC_ALL=C sort -z | xargs -0 cat; }
-ground=$CACHE/ground-$( (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json"; ground_tools; cat walk_strips.json raise_ground.json package-lock.json; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
-if [ -e "$ground" ]; then
-  tar -xf "$ground" -C "$S"
-  touch "$ground"
-  say "ground steps from the cache"
-else
+# key of everything they read: the tiles, the rooms, the doors, the routes and the ground patterns that the steps are
+# given, the steps as they stand here, their scripts with every file those import or open beside them and the Node
+# version (tool_files.mjs, which stops the build when it cannot follow one), and the pinned packages
+ground_steps() {
   # 2b. no ground inside a rough interior's rooms (the viewer/rooms.json built in step 1), so none shows through a floor
   node rooms_cut.mjs "$OUT/viewer/rooms.json" "$R/blender/scripted/ground_patterns.json" "$S"
   # 2c. one walking surface: where two sources' walks stop short of each other, stand apart or lie on one another
@@ -107,6 +102,17 @@ else
   node level_curbs.mjs "$S" "$OUT/viewer/doors.json" | grep '^level curbs: '  # 2f2. ground and what stands on it up to the curbs' tops; 2d and 2e would undo it
   # 2g. lying ground is lit as lying ground up to its edges, so a seam between two areas shows no dark line
   node ground_normals.mjs "$S" | grep '^ground normals: '
+}
+# shellcheck disable=SC2046 # a list of file names
+ground_tools=$(node --experimental-vm-modules --no-warnings tool_files.mjs $(declare -f ground_steps | grep -oE '[A-Za-z0-9_-]+\.mjs' | LC_ALL=C sort -u))
+# set -e again: a command substitution drops it, and a file that cannot be read would leave a key without it
+ground=$CACHE/ground-$(set -e; (cat "$OUT/viewer/rooms.json" "$OUT/viewer/paths.json" "$OUT/viewer/doors.json" "$R/blender/scripted/ground_patterns.json" package-lock.json; declare -f ground_steps; echo "$ground_tools"; cd "$S"; sha256sum ./*.glb) | sha256sum | cut -c1-32).tar
+if [ -e "$ground" ]; then
+  tar -xf "$ground" -C "$S"
+  touch "$ground"
+  say "ground steps from the cache"
+else
+  ground_steps
   rm -f "$CACHE"/ground-*.tar  # one is enough: 140 MB
   (cd "$S" && tar -cf "$ground.part" ./*.glb) && mv "$ground.part" "$ground"
   say "ground steps built"
