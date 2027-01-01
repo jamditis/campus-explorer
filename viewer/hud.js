@@ -8,6 +8,7 @@ import { standY, outsideRoof, isDeck } from './rooms-math.js';
 
 const DRAW_MS = 30;            // the map redraws at most 33 times a second while the view moves
 const READOUT_MS = 200;        // position and scale update at most 5 times a second
+const DRAG_PX = 10;            // a finger that moves this far on the map drags the view, it does not tap the map
 const KEY_STEP = 20;           // metres a press of an arrow key on the map moves
 const STORE = 'campus-map';
 const AT_M = 2;                // metres to walk before the map asks again which street and building the walker is at
@@ -118,22 +119,7 @@ export function createHud(app) {
       app.player.refresh(); app.invalidate();
     }
   }
-  // walk mode on a phone (style.css, "Walk mode on a phone"): the compass alone stays up, and while the small map is on
-  // a tap on the compass shows or hides it instead of turning north (follow me turns the view with the phone)
-  const phone = matchMedia('(max-width:700px)');
-  const folded = () => phone.matches && app.state.mode === 'walk' && mapOn;
-  function syncCompass() {
-    const f = folded();
-    if (!f) root.classList.remove('open'); // out of walk mode on a phone the small map is always up: a later walk starts folded
-    const open = root.classList.contains('open');
-    const label = f ? (open ? 'Hide map' : 'Show map') : 'Face north';
-    compass.setAttribute('aria-label', label); compass.title = label;
-    if (f) compass.setAttribute('aria-expanded', String(open)); else compass.removeAttribute('aria-expanded');
-  }
-  compass.addEventListener('click', () => { if (folded()) { root.classList.toggle('open'); syncCompass(); fitScreen(); } else faceNorth(); });
-  phone.addEventListener('change', syncCompass);
-  app.on('mode', syncCompass);
-  syncCompass();
+  compass.addEventListener('click', faceNorth);
 
   // ---- scale bar and position readout ----
   function setText(node, key, text) {
@@ -190,7 +176,7 @@ export function createHud(app) {
   const fits = new ResizeObserver(fitScreen); fits.observe(view); // the map shows, or has another size
 
   function drawMap() {
-    // hidden (folded behind the compass on a phone, or under the welcome card): keep the request for when it shows
+    // hidden (under the welcome card): keep the request for when it shows
     if (!mapOn || !screen.width || !view.clientWidth) { drawDue = true; return; }
     drawDue = false; lastDraw = performance.now();
     const place = app.away ?? 'campus', map = mapOf(place), dark = night();
@@ -252,6 +238,15 @@ export function createHud(app) {
     moveTo(_f.x + to.x - shownMap.x, _f.z + to.z - shownMap.z, 0);
   }
   view.addEventListener('click', onMapClick);
+  // the map lies where a thumb starts to walk: a finger that drags from it, on foot or in flight, goes on as if it had come
+  // down on the view (viewer/input.js takes it there), and a tap still moves the walker
+  let finger = null; // the touch that came down on the map
+  view.addEventListener('pointerdown', e => { finger = e.pointerType === 'touch' && app.state.mode !== 'orbit' ? e : null; });
+  view.addEventListener('pointermove', e => {
+    if (e.pointerId !== finger?.pointerId || Math.hypot(e.clientX - finger.clientX, e.clientY - finger.clientY) < DRAG_PX) return;
+    const { pointerId, pointerType, isPrimary, clientX, clientY } = finger; finger = null;
+    app.canvas.dispatchEvent(new PointerEvent('pointerdown', { pointerId, pointerType, isPrimary, clientX, clientY, buttons: 1, bubbles: true, cancelable: true }));
+  });
   view.addEventListener('keydown', onMapKey);
 
   // ---- map on and off ----
@@ -260,7 +255,6 @@ export function createHud(app) {
     if (on === mapOn) return;
     mapOn = on; map.hidden = !on; save(on);
     if (on) { shown.g = NaN; updateMarks(); fitScreen(); }
-    syncCompass();
     app.emit('hud:map', { on });
   }
   close.addEventListener('click', () => {

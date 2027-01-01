@@ -264,7 +264,7 @@ body.shoot>:not(#viewer){display:none!important}
 
 /* ==== viewer/input.js ==== */
 /* Touch controls from viewer/input.js. Positioned absolutely inside #overlay, so nothing shifts the layout. */
-.touch-stick{position:absolute;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:var(--shadow);pointer-events:none;touch-action:none;opacity:.85}
+.touch-stick{position:absolute;z-index:1;width:112px;height:112px;margin:-56px 0 0 -56px;border-radius:50%;border:2px solid var(--line);background:color-mix(in srgb,var(--card) 45%,transparent);box-shadow:var(--shadow);pointer-events:none;touch-action:none;opacity:.85}
 .touch-stick[hidden]{display:none}
 .touch-run{border-color:var(--accent)}
 .touch-thumb{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:var(--card);border:2px solid var(--accent);box-shadow:var(--shadow)}
@@ -296,7 +296,7 @@ body.shoot>:not(#viewer){display:none!important}
 .hud-bearing{min-width:4.6em;text-align:left;white-space:nowrap}
 .hud-map{--size:200px;pointer-events:auto;position:relative;width:var(--size);height:var(--size);box-sizing:border-box;border:3px solid #fff;border-radius:50%;background:#eef0f2;box-shadow:0 0 0 1px var(--line),var(--shadow,0 2px 10px rgba(0,0,0,.08))}
 .hud[data-light=night] .hud-map{background:#141920}
-.hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:manipulation;border-radius:50%;overflow:hidden}
+.hud-map-view{position:absolute;inset:0;cursor:crosshair;touch-action:none;border-radius:50%;overflow:hidden}
 .hud-map-pic,.hud-map-marks{position:absolute;inset:0;width:100%;height:100%;display:block}
 .hud-wedge{fill:var(--accent);fill-opacity:.16;stroke:none}
 .hud-arrow{fill:#b3282d;stroke:#fff;stroke-width:1.6;stroke-linejoin:round;filter:drop-shadow(0 .6px 1px rgba(0,0,0,.35))}
@@ -327,7 +327,7 @@ body.shoot>:not(#viewer){display:none!important}
   .hud-elev{display:block}
   .hud-elev::before{content:none}
 }
-@media (max-height:520px){.hud-map{--size:120px}.hud-map-close{--across:.94;--up:.342}} /* there the compass is close over the map */
+@media (max-height:520px){.hud-left{flex-direction:row-reverse;align-items:flex-end}.hud-map{--size:120px}.hud-map-close{--across:.94;--up:.342}} /* low: the compass beside the map, as the way's banner ends over it, and the × over the compass */
 
 /* ==== viewer/labels.js ==== */
 /* Place labels from viewer/labels.js. The layer covers the view and ignores the pointer; labels take it back.
@@ -490,7 +490,7 @@ body.following .touch-jump{display:none}
 
 /* Walk mode on a phone: the view stays clear. Under the header, one slim turn banner that carries the route (tap it
    for the route card: notes and Clear route), then one row of round buttons (follow me, its accuracy, go to a place);
-   at the bottom only the compass, which shows the small map, when it is on, when tapped (viewer/hud.js). */
+   at the bottom the compass and the small map, when it is on. */
 @media (max-width:700px){
   body.walking .follow{left:var(--gap);right:var(--gap);display:grid;grid-template-columns:auto auto 1fr;align-items:center;gap:6px}
   body.walking .nav{grid-column:1/-1;grid-row:1;width:auto;pointer-events:auto;cursor:pointer;gap:8px;padding:5px 10px 5px 6px;font-size:13px}
@@ -506,9 +506,7 @@ body.following .touch-jump{display:none}
   body.walking .follow-info{grid-row:2;grid-column:2;padding:2px 7px;font-size:11px}
   body.walking .route-pick,body.walking .route-card{grid-column:1/-1}
   body.walking .follow-btn.follow-save{grid-row:3;grid-column:1/-1;justify-self:start;width:auto;height:auto;padding:7px 14px;border-radius:var(--radius);display:flex}
-  body.walking .hud:not(.open) .hud-map{display:none}
-  body.walking .hud:not(.open) .hud-bearing{display:none}
-  body.walking .hud:not(.open) .hud-compass{padding-right:3px}
+  body.walking .hud-map{--size:130px} /* the compass over it ends under the buttons beside a train or a card (.ride-board) */
   body.walking .touch-jump{min-width:56px;min-height:56px}
 }
 
@@ -525,7 +523,7 @@ body:has(#card-near:not([hidden])) #ride-next{margin-bottom:64px} /* when the ne
   button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}
 }
 @media (max-width:700px),(max-height:520px){
-  .ride-board,#ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}
+  .ride-board{bottom:calc(188px + env(safe-area-inset-bottom))}
 }
 body.riding>:not(#viewer):not(#ride-film):not(#toast):not(#load):not(#say){display:none!important}
 body.riding>#toast{opacity:0!important;pointer-events:none} /* a hint of the page would lie on the film; a screen reader still hears it, and the message of a failed load is still up when the film ends */
@@ -563,6 +561,7 @@ body.away :is(#load-rest,.follow,#trains-row,#tool-tour,#tool-cinema){display:no
 .ride-choice button{min-height:44px;padding:0 14px;font-size:14px;text-align:left}
 #ride-near button{display:flex;align-items:center;gap:10px}
 #ride-near{position:fixed;left:50%;bottom:calc(148px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:7;width:max-content;max-width:calc(100vw - 2*var(--gap))}
+@media (max-width:700px) and (min-height:521px){#ride-near{bottom:calc(188px + env(safe-area-inset-bottom))}} /* over the compass */
 
 /* ---- walking on a phone: one slim bar. The search is an icon that opens over the bar when tapped, the mode switch
    keeps its names (icons on the narrowest screens), the mark goes (viewer/follow.js sets body.walking) ---- */
