@@ -16,6 +16,33 @@ export function dice(x, y, z) {
   return [h & 255, (h >>> 8) & 255];
 }
 
+/** What look.js knows an opening by: a hall's number that no hall has (HALL_LOOK is theirs, and a pane without a room has no such fourth number). */
+export const OPENING = 255;
+export const INWARD = 16; // metres: the depth that an opening's first number reaches at 255
+const BEHIND = 1.5; // metres: how far a flat dark wall stands behind its opening
+
+/**
+ * Where each vertex of some openings (the ways into garages, drawn as boxes behind the wall) lies in its own: four numbers from 0 to 255 in the places of
+ * `roomLightsOf`: how far inward, OPENING, how high and how far across, never over 254. A box has no face to the street, so its faces look there together.
+ * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null }} mesh y up, the faces look into the box
+ */
+export function openingsOf({ xyz, index }) {
+  const { list, of } = parts(xyz, index), n = list.map(() => [0, 0]), count = index ? index.length : xyz.length / 3, at = (v, k) => xyz[3 * v + k];
+  for (let t = 0; t + 2 < count; t += 3) {
+    const [a, b, c] = [t, t + 1, t + 2].map(i => (index ? index[i] : i)), e = [0, 1, 2].map(k => at(b, k) - at(a, k)), f = [0, 1, 2].map(k => at(c, k) - at(a, k));
+    n[of[a]][0] += e[1] * f[2] - e[2] * f[1]; n[of[a]][1] += e[0] * f[1] - e[1] * f[0];
+  }
+  const ways = n.map(([x, z]) => { const l = Math.hypot(x, z) || 1; return [-x / l, -z / l]; }), put = v => { const [x, z] = ways[of[v]]; return [at(v, 0) * x + at(v, 2) * z, at(v, 1), at(v, 0) * z - at(v, 2) * x]; };
+  const box = list.map(() => [Infinity, Infinity, Infinity, -Infinity, -Infinity, -Infinity]), out = new Uint8Array(xyz.length / 3 * 4);
+  for (let v = 0; v < of.length; v++) if (of[v] >= 0) put(v).forEach((q, k) => { const b = box[of[v]]; b[k] = Math.min(b[k], q); b[k + 3] = Math.max(b[k + 3], q); });
+  for (let v = 0; v < of.length; v++) {
+    if (of[v] < 0) continue;
+    const b = box[of[v]], q = put(v), share = k => (q[k] - b[k]) / Math.max(b[k + 3] - b[k], 0.01), deep = b[3] - b[0] < 0.1 ? BEHIND : q[0] - b[0];
+    out.set([Math.round(255 * Math.min(1, deep / INWARD)), OPENING, Math.round(255 * share(1)), Math.round(254 * share(2))], 4 * v);
+  }
+  return out;
+}
+
 /** `roomLightsOf` for one mesh alone. */
 export const roomLights = (xyz, index) => roomLightsOf([{ xyz, index }])[0];
 
@@ -24,9 +51,10 @@ export const roomLights = (xyz, index) => roomLightsOf([{ xyz, index }])[0];
  * where the first is under the share of lit rooms, the second is what it is, KIND, and its strength and colour), the height in the room's glass,
  * and how far across it the vertex is, never over 254 (WebGL reads 1 there for a mesh without these numbers). The meshes of a tile
  * come together: a door leaf that opens is a mesh of its own in the glass wall round it, and has its light.
- * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null }[]} meshes vertices x, y, z, ..., y up; `index` null for none
+ * @param {{ xyz: ArrayLike<number>, index: ArrayLike<number>|null, open?: boolean }[]} meshes vertices x, y, z, ..., y up; `index` null for none; `open`: openings, which have no glass (openingsOf)
  */
 export function roomLightsOf(meshes) {
+  if (meshes.some(m => m.open)) { const rest = roomLightsOf(meshes.filter(m => !m.open)); return meshes.map(m => (m.open ? openingsOf(m) : rest.shift())); }
   const cut = meshes.map(m => parts(m.xyz, m.index)), list = cut.flatMap(c => c.list), up = list.map((_, i) => i), grid = new Map();
   const find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
   // panes with no more than a frame between them are one window
