@@ -48,6 +48,7 @@ app = {
   toast(text),       // short status message
   say(text),         // tell a screen reader only (a hidden status line): what the screen already shows elsewhere
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
+  instead,           // null, or a function that draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   treesIn,           // asked last before the cover lifts (viewer/ui.js): lays out the trees whose lists came, and tells whether the cards' pictures are in, or their load has failed
   season, setSeason(on, { keep }), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
@@ -85,7 +86,7 @@ app = {
 | `resize` | `{ width, height }` | The canvas size changed. |
 | `place` | `{ place }` | The view is going to a place. |
 | `room` | `{ id, root, card }` | A small room (`viewer/smallrooms.js`) stands in the scene, or is about to go (`root` null). `card`: where its card lies, if it has one. |
-| `card` | `{ id }` | A walker found a card (`viewer/cards.js`). |
+| `card` | `{ id }` | A walker picked up a card (`viewer/cards.js`). |
 | `sound` | `{ state }` | The ambient sound changed its state (`viewer/sound.js`). |
 | `travel` | none | A trip between Montclair and Bloomfield is over, there or not (`app.travelling` is true while it runs). |
 | `walker` | `{ id }` | The visitor chose another character for third person. |

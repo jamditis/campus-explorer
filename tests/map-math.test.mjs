@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, outlines, room, iconOf } from '../viewer/map-math.js';
+import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, within, wallAway, outlines, room, iconOf } from '../viewer/map-math.js';
 
 const near = (a, b, tol = 1e-6) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tol, `${a} is not ${b}`));
 const D = Math.PI / 180, STAND = 0.64;
@@ -56,14 +56,6 @@ test('a walker is at a building within its walls and near them', () => {
   const ell = [[0, 0], [20, 0], [20, 10], [10, 10], [10, 30], [0, 30]];
   assert.ok(within(ell, 5, 25)); assert.equal(within(ell, 15, 25), false);
   assert.equal(wallAway(ell, 5, 5), 0); near([wallAway(ell, 15, 25), wallAway(ell, 23, 14)], [5, 5]);
-});
-
-test('each room of the list stands in a building of its place\'s map, which gets the mark', () => {
-  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url), 'utf8')), { rooms } = read('smallrooms'); assert.ok(rooms.length > 0);
-  for (const { id, place, ring } of rooms) {
-    const blocks = read(`map-${place}`).buildings.map(([, , line]) => { const out = []; let x = 0, z = 0; for (let i = 0; i < line.length; i += 2) { x += line[i]; z += line[i + 1]; out.push([x / 4, z / 4]); } return out; });
-    assert.equal(blocks.filter(b => within(b, ...middle(ring))).length, 1, id);
-  }
 });
 
 test('signs do not lie on each other, and one without room takes none', () => {

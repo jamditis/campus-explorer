@@ -1,17 +1,18 @@
 """The engine house behind the stone front of hand/parkhouse_3.py: the drum that winds the rope of
-the inclined plane, the wheel that a man steered it by, a desk, and a model of the plane on a table
-with a boat that climbs. An invention: no plan of the engine house of plane 11 east was found. The
-hand wheel, the gear frame, the desk with the lamp and the chair follow photographs of plane houses
-in the Historic American Engineering Record, HAER NJ-29 (numbers 167 and 168)."""
+the inclined plane and the wheel that a man steered it by, in a room that people work and rest in:
+a table on a rug, a set of shelves with what they put down there, a desk, a stove, a coat. An
+invention: no plan of the engine house of plane 11 east was found. The hand wheel, the gear frame,
+the desk with the lamp and the chair follow photographs of plane houses in the Historic American
+Engineering Record, HAER NJ-29 (numbers 167 and 168)."""
 
 import math
 
 import doorway
 import hand_parkhouse_3 as outside
-import letters
 import looks
-from canalboat import DARK, GAUGE, IRON, OAK, OAK2, ROPE, SEAT, WORN, boat, car, ring
+from canalboat import DARK, IRON, OAK, OAK2, ROPE, WORN, ring
 from facade import Wall
+from shaped import cross, sub, unit
 
 KEY = outside.KEY
 E0, E1, N0, N1, HIGH = 0.34, 20.9, 0.34, 9.4, 4.0  # the inside: along the front, into the house, up
@@ -24,9 +25,11 @@ DRUM = (
     1.15,
 )  # from, to; its axle into the house and over the floor; radius
 TEETH, SMALL = 60, 12  # of the big gear and of the small one
-TABLE = (9.7, 13.7, 6.3, 7.5, 0.86)
-STAND = (6.9, 7.3)  # the reading desk that faces the door
-SECONDS, REST = 16, 4  # of the model boat's way up, and at each end
+TABLE = (3.25, 3.15, 0)  # left of the door
+SHELF = (7.55, 5.3, 0)  # its back, in the middle of the room, facing the door
+PLANK = 1.2  # its top board over the floor
+RUG = 0.036  # the top of a rug over the floor, the planks' being 0.023
+SECONDS, REST = 16, 4  # of the drum's way round, and at each end
 
 STONE, LIME = looks.material("fieldstone", "#b3ab9a"), looks.material("stucco", "#d2cab9")
 WAIST = 1.0  # metres of bare stone under the limewash
@@ -37,6 +40,18 @@ RED, GREEN = looks.paint("#7e3527", "metal"), looks.paint("#39523f", "metal")
 HILL, WATER = looks.paint("#5c6b41", "grass"), looks.paint("#4d6a70")
 INK, LINE = looks.paint("#2c3a33"), looks.paint("#8c3a2a")
 HATCH = looks.paint("#b8ad92")
+ENAMEL, RIM = looks.paint("#d9dad2"), looks.paint("#2f4a6b")
+RUGS = [looks.paint(c) for c in ("#8b655c", "#b6ab93", "#69747d", "#7f7c65")]
+FRINGE, LINING = looks.paint("#c2b594"), looks.paint("#3a3f39")
+CLOTH, HIDE = looks.paint("#4a4f47"), looks.paint("#94713f")
+COVERS = [looks.paint(c) for c in ("#6b3328", "#2f4a42", "#7a6236", "#39415a")]
+BOOKS = (
+    (0.032, 0.21, 0.145),
+    (0.024, 0.19, 0.13),
+    (0.04, 0.225, 0.15),
+    (0.028, 0.2, 0.14),
+    (0.03, 0.185, 0.13),
+)  # thick, high, deep
 GLOW = looks.paint("#f3dfa8")
 MATS = {"wall": LIME, "stone": STONE, "ink": INK, "paper": PAPER, "timber": DARK}
 
@@ -51,7 +66,7 @@ def room(p):
         "floor": low,
         "ceiling": low + HIGH,
         "ring": [flat(x, y) for x, y in ((E0, N0), (E1, N0), (E1, N1), (E0, N1))],
-        "card": holder(s.inner((*STAND, 0))).inner((0, 0.0, 0.026)),
+        "card": card(s.inner(SHELF)),
         "draw": lambda m: draw(outside.local(m, low), p.d["origin"]),
     }
 
@@ -66,9 +81,12 @@ def draw(s, origin):
     desk(s.inner((2.95, N1 - 0.02, 0)))
     chair(s.inner((3.1, N1 - 1.25, 0), turn=-160))
     stove(s, 1.05, 5.6)
-    model(s, origin)
-    stand(s.inner((*STAND, 0)))
-    drawing(s)
+    table(s.inner(TABLE, turn=6))
+    shelf(s.inner(SHELF))
+    coat(s.inner((9.0, 5.5, 0)))
+    braided(s.inner(TABLE, turn=10), 1.5, 1.12)
+    woven(s.inner((7.5, 4.35, 0), turn=-5), 1.9, 1.05)
+    woven(s.inner((6.95, 1.0, 0), turn=4), 1.1, 0.62, 3)
     stores(s)
     lamps(s)
 
@@ -188,7 +206,7 @@ def pit(s):
 
 
 def turning(s, name, origin, c, axis, degrees):
-    """What is added next turns about the axle through `c`, there and back with the model boat."""
+    """What is added next turns about the axle through `c`, there and back."""
     x, y, z = s.at(*c)
     s.m.named(
         f"MOVE_{KEY}_{name}",
@@ -501,175 +519,302 @@ def stove(s, x, y):
     s.box((x + 0.35, x + 0.75), (y + 0.75, y + 1.05), (0.02, 0.06), IRON)
 
 
-def model(s, origin):
-    """The plane at one to fifteen on a table: a hill, two tracks, water at its foot and its head,
-    and a boat in its car that climbs."""
-    x0, x1, y0, y1, z = TABLE
-    s.box((x0, x1), (y0, y1), (z - 0.05, z), OAK)
-    s.box((x0 + 0.08, x1 - 0.08), (y0 + 0.08, y1 - 0.08), (z - 0.16, z - 0.05), OAK2)
-    for x in (x0 + 0.16, (x0 + x1) / 2, x1 - 0.16):
-        for y in (y0 + 0.16, y1 - 0.16):
-            s.turned(
-                (x, y, 0.02),
-                (x, y, z - 0.05),
-                [
-                    (0, 0.035),
-                    (0.1, 0.05),
-                    (0.5, 0.04),
-                    (0.62, 0.055),
-                    (0.7, 0.055),
-                    (0.79, 0.055),
-                    (0.79, 0),
-                ],
-                OAK2,
-                12,
+def card(q):
+    """Where the card lies on the shelf, a corner of it under the mug."""
+    return q.inner((-0.03, -0.235, PLANK + 0.001), turn=16)
+
+
+def shelf(q):
+    """A low set of shelves in the room, with what people put down there."""
+    for x in (-0.87, 0.85):
+        q.box((x, x + 0.03), (-0.32, 0), (0.02, PLANK - 0.035), OAK2)
+    q.box((-0.9, 0.9), (-0.34, 0.01), (PLANK - 0.035, PLANK), OAK)
+    for z in (0.14, 0.66):
+        q.box((-0.84, 0.85), (-0.31, 0), (z - 0.03, z), OAK)
+    for z in (0.3, 0.84):
+        q.box((-0.84, 0.85), (-0.02, 0), (z, z + 0.12), OAK2)
+    x = -0.84
+    for k, (wide, high, deep) in enumerate(BOOKS):
+        book(q.inner((x + wide / 2, -0.03 - deep / 2, PLANK)), wide, deep, high, COVERS[k % 4])
+        x += wide + 0.003
+    for k, turn in enumerate((7, -11)):  # two that lie
+        o = q.inner((-0.36, -0.15, PLANK + 0.034 * k), turn=turn)
+        o.box((-0.075, 0.075), (-0.105, 0.105), (0, 0.032), COVERS[(k + 1) % 4])
+        o.box((-0.07, 0.078), (-0.107, 0.107), (0.004, 0.028), PAPER)
+    mug(q.inner((0.035, -0.14, PLANK), turn=-35))
+    tin(q.inner((0.36, -0.15, PLANK), turn=12))
+    lamp(q, 0.68, -0.15, PLANK)
+    q.box((-0.78, -0.3), (-0.29, -0.04), (0.66, 0.86), WORN)  # a tool box, jars, a folded blanket
+    q.rod((-0.68, -0.165, 0.9), (-0.4, -0.165, 0.9), 0.011, OAK2, 8)
+    for x in (-0.66, -0.42):
+        q.box((x - 0.006, x + 0.006), (-0.175, -0.155), (0.86, 0.905), IRON)
+    for x, high, mat in ((0.0, 0.13, GLOW), (0.11, 0.16, BRASS), (0.21, 0.12, GREEN)):
+        q.turned(
+            (x, -0.15, 0.66),
+            (x, -0.15, 0.66 + high),
+            [
+                (0, 0),
+                (0, 0.042),
+                (high - 0.03, 0.042),
+                (high - 0.02, 0.034),
+                (high, 0.036),
+                (high, 0),
+            ],
+            mat,
+            14,
+        )
+    for k, mat in enumerate((RUGS[0], RUGS[3], RUGS[0])):
+        q.box((0.38, 0.78), (-0.28, -0.03), (0.66 + 0.045 * k, 0.702 + 0.045 * k), mat)
+    for k in range(4):
+        ring(q, (-0.45, -0.165, 0.165 + 0.045 * k), 0.115, 0.022, ROPE, 16)
+    q.box((0.1, 0.7), (-0.3, -0.03), (0.14, 0.4), BOARDS[0])
+    q.box((0.3, 0.5), (-0.304, -0.3), (0.3, 0.34), DARK)
+
+
+def skin(s, rings, mat):
+    """A smooth closed skin round `rings`, which go upwards, each anticlockwise seen from above."""
+    n, pts = len(rings[0]), [s.at(*p) for r in rings for p in r]
+    faces, norm = [], [[0.0, 0.0, 0.0] for _ in pts]
+    for i in range(len(rings) - 1):
+        for k in range(n):
+            a, b = i * n + k, i * n + (k + 1) % n
+            faces += [(a, b, b + n), (a, b + n, a + n)]
+    for f in faces:
+        w = cross(sub(pts[f[1]], pts[f[0]]), sub(pts[f[2]], pts[f[0]]))
+        for c in f:
+            norm[c] = [p + q for p, q in zip(norm[c], w, strict=True)]
+    s.m.tris(pts, faces, mat, [unit(v) for v in norm])
+    s.face(mat, *rings[-1])
+    s.face(mat, *reversed(rings[0]))
+
+
+def book(o, wide, deep, high, cover):
+    """A book that stands, its back to the room."""
+    a, b = wide / 2, deep / 2
+    o.box((-a, a), (-b, -b + 0.004), (0, high), cover)
+    for x in (-a, a - 0.003):
+        o.box((x, x + 0.003), (-b + 0.004, b), (0, high), cover)
+    o.box((-a + 0.003, a - 0.003), (-b + 0.004, b - 0.005), (0.003, high - 0.004), PAPER)
+
+
+def mug(o):
+    """Enamel, with a blue rim."""
+    o.turned(
+        (0, 0, 0),
+        (0, 0, 0.085),
+        [(0, 0), (0, 0.04), (0.08, 0.042), (0.08, 0.038), (0.01, 0.036), (0.01, 0)],
+        ENAMEL,
+        20,
+    )
+    o.turned(
+        (0, 0, 0.079),
+        (0, 0, 0.085),
+        [(0, 0.038), (0, 0.0435), (0.006, 0.0435), (0.006, 0.038)],
+        RIM,
+        20,
+    )
+    bow = [
+        (0.04 + 0.028 * math.sin(t), 0.043 + 0.026 * math.cos(t))
+        for t in (math.pi * k / 6 for k in range(7))
+    ]
+    for (a, c), (b, d) in zip(bow, bow[1:], strict=False):
+        o.rod((a, 0, c), (b, 0, d), 0.0045, ENAMEL, 6)
+
+
+def tin(o):
+    """A lunch pail with a lid and a handle of wire."""
+    o.turned((0, 0, 0), (0, 0, 0.15), [(0, 0), (0, 0.075), (0.15, 0.075), (0.15, 0)], WORN, 24)
+    o.turned(
+        (0, 0, 0.15),
+        (0, 0, 0.18),
+        [(0, 0.079), (0.012, 0.079), (0.02, 0.06), (0.03, 0.012), (0.03, 0)],
+        WORN,
+        24,
+    )
+    bow = [
+        (0.08 * math.cos(t), 0.12 + 0.11 * math.sin(t)) for t in (math.pi * k / 8 for k in range(9))
+    ]
+    for (a, c), (b, d) in zip(bow, bow[1:], strict=False):
+        o.rod((a, 0, c), (b, 0, d), 0.0025, IRON, 5)
+
+
+def coat(o):
+    """A work coat that hangs by its collar on a hook in a post, `o` with y into the post."""
+    o.rod((0, 0.01, 1.74), (0, -0.07, 1.76), 0.009, IRON, 6)
+    o.rod((0, -0.07, 1.76), (0, -0.08, 1.8), 0.009, IRON, 6)
+    n = 36
+    rows = (
+        (0.84, 0.215, 0.085),
+        (0.95, 0.21, 0.085),
+        (1.1, 0.195, 0.08),
+        (1.25, 0.185, 0.078),
+        (1.4, 0.18, 0.076),
+        (1.52, 0.175, 0.072),
+        (1.6, 0.155, 0.064),
+        (1.665, 0.115, 0.052),
+        (1.71, 0.07, 0.042),
+        (1.745, 0.05, 0.036),
+    )
+    body = []
+    for z, wide, deep in rows:
+        loose = 1.0 - (z - 0.84) / 0.9  # the folds are deep at the hem and end at the collar
+        body.append([])
+        for k in range(n):
+            t = 2 * math.pi * k / n
+            fold = 0.16 * loose * math.sin(5 * t + 0.9 * z) + 0.07 * loose * math.sin(9 * t + 2 + z)
+            body[-1].append(
+                (wide * math.cos(t) * (1 + fold / 3), -0.1 + deep * math.sin(t) * (1 + fold), z)
             )
-    foot, head, rise = x0 + 0.55, x1 - 0.85, 0.52
-    mid, half = (y0 + y1) / 2, (y1 - y0) / 2 - 0.05
-    lean = math.atan2(rise, head - foot)
-    # the hill: a side seen from the front, drawn out over the table's depth
-    side = [
-        (x0 + 0.05, z),
-        (x1 - 0.05, z),
-        (x1 - 0.05, z + rise + 0.03),
-        (head, z + rise + 0.03),
-        (foot, z + 0.03),
-        (x0 + 0.05, z + 0.03),
-    ]
-    s.bar([(x, mid - half, h) for x, h in side], [(x, mid + half, h) for x, h in side], HILL)
-    for a, b, h in (
-        (x0 + 0.1, foot - 0.02, z + 0.034),
-        (head + 0.05, x1 - 0.42, z + rise + 0.034),
-    ):  # water
-        s.box((a, b), (mid - 0.32, mid + 0.32), (h - 0.01, h), WATER)
-        for y in (mid - 0.35, mid + 0.32):
-            s.box((a, b), (y, y + 0.03), (h - 0.01, h + 0.015), outside.SLATE)
-    k = 1 / 15
-    long = math.hypot(head - foot, rise)
-    ways = []
-    for y in (mid - 0.18, mid + 0.18):
-        # x of the frame looks to the front, y up the hill
-        t = s.inner((foot, y, z + 0.055), k, turn=-90, lean=math.degrees(lean))
-        ways.append(t)
-        far = long / k
-        for e in (-GAUGE, GAUGE):
-            t.box((e - 0.07, e + 0.07), (0, far), (-0.12, 0), WORN)
-        n = round(far / 1.3)
-        for j in range(n):
-            q = far * (j + 0.5) / n
-            t.box((-2.45, 2.45), (q - 0.17, q + 0.17), (-0.36, -0.12), OAK2)
-        t.rod((0, 0.5, 0.35), (0, far, 0.35), 0.05, ROPE, 5)
-    house(s, x1 - 0.23, mid, z + rise + 0.03)
-    t = ways[0]
-    span = long / k - 13.2
-    a, b = t.at(0, 0, 0), t.at(0, span, 0)
-    s.m.named(
-        f"MOVE_{KEY}_boat",
-        {
-            "move": {
-                "id": KEY,
-                "building": KEY,
-                "kind": "slide",
-                "travel": [round(b[i] - a[i], 4) for i in range(3)],
-                "seconds": SECONDS,
-                "rest": REST,
-            }
-        },
-    )
-    c = t.inner((0, 0.6, 0))
-    car(c, False)
-    boat(c.inner((0, 0.2, SEAT)), False)
-    s.m.named(None)
-    plate = Wall(s.m, s.at(x0, mid - half, 0)[:2], s.at(x1, mid - half, 0)[:2], {"ink": PAPER})
-    letters.write(plate, "Plane 11 east", 0.09, x1 - x0 - 0.62, s.o[2] + z + 0.2, "ink", 0.004)
-    letters.write(plate, "Bloomfield", 0.06, x1 - x0 - 0.62, s.o[2] + z + 0.09, "ink", 0.004)
-
-
-def house(s, x, y, z):
-    """The engine house of the model, its gable to the track."""
-    s.box((x - 0.14, x + 0.14), (y - 0.3, y + 0.3), (z, z + 0.24), outside.QUOIN)
-    s.bar(
-        [(x - 0.17, y - 0.33, z + 0.24), (x + 0.17, y - 0.33, z + 0.24), (x, y - 0.33, z + 0.4)],
-        [(x - 0.17, y + 0.33, z + 0.24), (x + 0.17, y + 0.33, z + 0.24), (x, y + 0.33, z + 0.4)],
-        DARK,
-    )
-    for e in (-0.18, 0.18):
-        s.box((x - 0.145, x - 0.14), (y + e - 0.05, y + e + 0.05), (z + 0.02, z + 0.16), INK)
-
-
-def slope(q):
-    """The top of the reading desk."""
-    return q.inner((0, 0, 1.0), lean=28)
-
-
-def holder(q):
-    """The little block on the desk in which the card stands, leaning back to one who comes near."""
-    return q.inner((0, 0.02, 1.03), lean=72)
-
-
-def stand(q):
-    """A reading desk with a slope, for one who comes in by the door."""
-    for x in (-0.26, 0.26):
-        q.box((x - 0.035, x + 0.035), (-0.05, 0.05), (0, 1.0), OAK2)
-        q.box((x - 0.045, x + 0.045), (-0.25, 0.25), (0, 0.07), OAK2)
-    q.box((-0.24, 0.24), (-0.02, 0.02), (0.28, 0.36), OAK)
-    t = slope(q)
-    t.box((-0.42, 0.42), (-0.28, 0.28), (-0.03, 0.02), OAK)
-    t.box((-0.42, 0.42), (-0.28, -0.25), (0.02, 0.05), OAK2)
-    q.box((-0.045, 0.045), (-0.015, 0.075), (1.0, 1.05), DARK)
-    holder(q).box((-0.025, 0.025), (-0.01, 0.07), (0.016, 0.022), DARK)  # what the card leans on
-
-
-def drawing(s):
-    """The canal's climb out of Newark as a line on a board, on the wall behind the reading desk.
-    UNVERIFIED: the shape of the line between its planes and locks."""
-    low = s.o[2]
-    mats = {"paper": PAPER, "ink": INK, "line": LINE, "wood": OAK2}
-    w = Wall(s.m, s.at(4.9, N1, 0)[:2], s.at(8.9, N1, 0)[:2], mats)
-    z0, z1 = low + 1.4, low + 3.0
-    doorway.lump(w, (0.0, 4.0), (z0, z1), (0, 0.03), "paper")
-    for a, b, c, d in (
-        (-0.06, 4.06, z0 - 0.06, z0),
-        (-0.06, 4.06, z1, z1 + 0.06),
-        (-0.06, 0, z0, z1),
-        (4, 4.06, z0, z1),
-    ):
-        doorway.lump(w, (a, b), (c, d), (0, 0.05), "wood")
-    letters.write(w, "UP THE HILL BY ROPE", 0.17, 2.0, z1 - 0.32, "ink", 0.034)
-    line = [
-        (0.25, 0.22),
-        (0.95, 0.22),
-        (1.12, 0.3),
-        (1.6, 0.3),
-        (2.3, 0.78),
-        (3.1, 0.78),
-        (3.18, 0.84),
-        (3.75, 0.84),
-    ]
-    for (a, c), (b, d) in zip(line, line[1:], strict=False):  # the canal, its plane in red
-        steep = d - c > 0.2
-        half = 0.022 if steep else 0.014
-        w.m.poly(
-            [
-                w.at(a, z0 + c - half, 0.034),
-                w.at(b, z0 + d - half, 0.034),
-                w.at(b, z0 + d + half, 0.034),
-                w.at(a, z0 + c + half, 0.034),
-            ],
-            mats["line" if steep else "ink"],
+    skin(o, body, CLOTH)
+    for way in (-1, 1):  # the sleeves, a little bent
+        line = (
+            (1.0, 0.25, -0.15, 0.046),
+            (1.03, 0.25, -0.15, 0.05),
+            (1.18, 0.245, -0.135, 0.052),
+            (1.34, 0.225, -0.115, 0.056),
+            (1.48, 0.19, -0.105, 0.06),
+            (1.58, 0.15, -0.1, 0.055),
+            (1.64, 0.11, -0.1, 0.035),
         )
-        w.m.poly(
+        skin(
+            o,
             [
-                w.at(a, z0 + 0.08, 0.032),
-                w.at(b, z0 + 0.08, 0.032),
-                w.at(b, z0 + d, 0.032),
-                w.at(a, z0 + c, 0.032),
+                [
+                    (
+                        way * x + r * math.cos(t) * (1 + 0.09 * math.sin(3 * t + 21 * z)),
+                        y + r * math.sin(t) * (1 + 0.09 * math.sin(3 * t + 21 * z)),
+                        z,
+                    )
+                    for t in (2 * math.pi * k / 14 for k in range(14))
+                ]
+                for z, x, y, r in line
             ],
-            HATCH,
+            CLOTH,
         )
-    letters.write(w, "Newark", 0.085, 0.55, z0 + 0.32, "ink", 0.034)
-    letters.write(w, "Plane 11 east", 0.085, 1.42, z0 + 0.62, "ink", 0.034)
-    letters.write(w, "Bloomfield", 0.085, 2.72, z0 + 0.88, "ink", 0.034)
+    for way in (-1, 1):  # the collar, folded down
+        o.beam(
+            (way * 0.012, -0.146, 1.7), (way * 0.075, -0.142, 1.63), 0.01, 0.045, LINING, (1, 0, 0)
+        )
+    for z in (1.5, 1.36, 1.22):
+        o.turned(
+            (0.012, -0.17, z),
+            (0.012, -0.184, z),
+            [(0, 0), (0, 0.011), (0.014, 0.011), (0.014, 0)],
+            DARK,
+            10,
+        )
+
+
+def braided(q, a, b):
+    """An oval rug of braids sewn round and round: `a` and `b` are half its length and width."""
+    n, turns = 48, 11
+    wide = b / turns
+    for k in range(turns):
+        mat = RUGS[(0, 1, 0, 2, 3, 2, 0, 1, 1, 3, 0)[k]]
+        rims = []
+        for share, z in ((0.0, RUG - 0.007), (0.3, RUG), (0.7, RUG), (1.0, RUG - 0.007)):
+            r = (k + share) * wide
+            rims.append(
+                [
+                    (
+                        (a - b + r) * math.cos(t) * (1 + 0.006 * math.sin(4 * t)),
+                        r * math.sin(t) * (1 + 0.008 * math.sin(3 * t + 1)),
+                        z,
+                    )
+                    for t in (-2 * math.pi * j / n for j in range(n))
+                ]
+            )
+        sheet(q, rims, mat)
+    rim = [(x, y, 0.012) for x, y, _ in rims[-1]]
+    sheet(q, [rims[-1], rim], mat)
+
+
+def sheet(q, lines, mat, closed=True):
+    """A smooth upper side through `lines` of points, each clockwise round the one before it."""
+    n, pts, faces = len(lines[0]), [q.at(*p) for line in lines for p in line], []
+    for i in range(len(lines) - 1):
+        for k in range(n if closed else n - 1):
+            a, b = i * n + k, i * n + (k + 1) % n
+            faces += [(a, b, b + n), (a, b + n, a + n)]
+    norm = [[0.0, 0.0, 0.0] for _ in pts]
+    for f in faces:
+        w = cross(sub(pts[f[1]], pts[f[0]]), sub(pts[f[2]], pts[f[0]]))
+        for c in f:
+            norm[c] = [p + v for p, v in zip(norm[c], w, strict=True)]
+    q.m.tris(pts, faces, mat, [unit(v) if any(v) else (0, 0, 1) for v in norm])
+
+
+def woven(q, long, wide, shift=0):
+    """A flat woven rug with stripes across and a fringe at both ends."""
+    a, b = long / 2, wide / 2
+    bends = lambda x: 0.011 * math.sin(3.1 * x + shift) + 0.006 * math.sin(7.3 * x)  # noqa: E731
+    x, k = -a, 0
+    while x < a - 1e-6:
+        end = min(a, x + (0.13, 0.05, 0.09, 0.05)[k % 4])
+        end = a if a - end < 0.04 else end
+        mat = RUGS[(0, 1, 2, 1, 3, 1, 2, 1)[(k + shift) % 8]]
+        lines = []
+        for u in (x, end):
+            y = bends(u)
+            lines.append(
+                [
+                    (u, y - b - 0.012, 0.012),
+                    (u, y - b, RUG - 0.004),
+                    (u, y - b + 0.02, RUG),
+                    (u, y, RUG),
+                    (u, y + b - 0.02, RUG),
+                    (u, y + b, RUG - 0.004),
+                    (u, y + b + 0.012, 0.012),
+                ]
+            )
+        sheet(q, lines[::-1], mat, closed=False)
+        x, k = end, k + 1
+    for way in (-1, 1):
+        y0 = bends(way * a)
+        for j in range(round(wide / 0.035)):
+            y = y0 - b + 0.02 + 0.035 * j
+            lean = 0.012 * math.sin(5.3 * j + way)
+            q.bar(
+                [
+                    (way * a, y, 0.012),
+                    (way * (a + 0.06), y + lean, 0.012),
+                    (way * (a + 0.06), y + lean + 0.012, 0.012),
+                    (way * a, y + 0.016, 0.012),
+                ],
+                [
+                    (way * a, y, RUG - 0.004),
+                    (way * (a + 0.06), y + lean, 0.028),
+                    (way * (a + 0.06), y + lean + 0.012, 0.028),
+                    (way * a, y + 0.016, RUG - 0.004),
+                ],
+                FRINGE,
+            )
+
+
+def table(q):
+    """A plain table with two chairs, a newspaper and gloves."""
+    q.box((-0.85, 0.85), (-0.42, 0.42), (0.72, 0.76), OAK)
+    q.box((-0.76, 0.76), (-0.34, 0.34), (0.62, 0.72), OAK2)
+    for x in (-0.72, 0.72):
+        for y in (-0.3, 0.3):
+            q.box((x - 0.035, x + 0.035), (y - 0.035, y + 0.035), (0.02, 0.62), OAK2)
+    o = q.inner((0.3, -0.12, 0.76), turn=-14)
+    o.box((-0.19, 0.19), (-0.14, 0.14), (0, 0.006), PAPER)
+    o.box((-0.19, 0.188), (-0.14, 0.136), (0.006, 0.01), HATCH)
+    mug(q.inner((-0.25, 0.05, 0.76), turn=60))
+    for x, y, turn in ((-0.55, -0.15, 20), (-0.5, 0.02, 65)):
+        o = q.inner((x, y, 0.76), turn=turn)
+        o.box((-0.045, 0.045), (-0.1, 0.03), (0, 0.022), HIDE)
+        for k in range(4):
+            o.box(
+                (-0.044 + 0.023 * k, -0.025 + 0.023 * k),
+                (0.03, 0.1 - 0.008 * abs(k - 1)),
+                (0, 0.018),
+                HIDE,
+            )
+        o.beam((0.04, -0.03, 0.01), (0.085, 0.03, 0.01), 0.02, 0.018, HIDE, (0, 0, 1))
+    chair(q.inner((-0.3, -0.72, 0), turn=185))
+    chair(q.inner((0.5, 0.78, 0), turn=-15))
 
 
 def stores(s):

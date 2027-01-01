@@ -172,8 +172,8 @@ in the viewer:
 node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
 ```
 
-`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 31,900
-triangles in 16 meshes and 267 KB.
+`room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 35,514
+triangles in 10 meshes and 258 KB.
 
 ## Build
 

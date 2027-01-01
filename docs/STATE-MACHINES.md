@@ -240,6 +240,7 @@ stateDiagram-v2
 - **Lazy redraw:** `invalidate(true)` is for what came with a tile and can wait a moment: the tile, a detail level that changes what is drawn (`viewer/world.js`, `viewer/levels.js`), a surface's picture, the maps of the lamps' light and of what lies under a roof (`look.js` `onChange(true)`). It draws one picture, not two, and puts it off to `lazyAt` when the smoothed frame time is over the slow threshold (`SLOW_FRAME_MS`): on a slow device pictures and loading share one processor. Any draw clears it.
 - **Idle:** `app.isIdle()` is true 400 ms after the last camera change (`app.js:60`). Collision warm-up waits for it.
 - **Small map** (`viewer/hud.js`, `viewer/map-draw.js`): for each place none, on its way, ready or failed. The first drawing of a map that shows asks for `map-draw.js` and the place's lines (`mapOf`); until they are in, the circle has the ground's colour and the arrow. A file that failed is asked for again after 10 s, with the next change of the view. The map is drawn again at most every 30 ms while the view moves, and when the sun, the places, the place or the route change; a map that does not show draws nothing. A walker's street and building are looked up again every 2 m.
+- **In place of the world:** while `app.instead` is set (`viewer/card-held.js`), the loop calls it where it would draw the world. Everything else of the loop goes on.
 - **Who calls `invalidate`:** texture arrival and interior setup (`look.js`), sun and time (`app.js:120`), resize (`app.js:128`), mode and view (`app.js:203`, `app.js:218`), what the scenery changes without a camera move (`viewer/scenery.js`: trees that go over to their cards, grass tufts laid, detail levels changed), evictions (`viewer/world.js`), teleport (`viewer/player.js:141`), measure edits, the weather (a choice, `hold`, `step`, and when what falls has loaded: `viewer/weather.js`).
 - **Shadow map:** redrawn only on a draw after `shadowDirty` was set (`look.js` `update`): by the sun (in the film's time lapse four times a second, `LAPSE_MS`), the weather (its key light turns overhead or back, the trees lose or regain their leaves), the quality level, a restored WebGL context, `app.refreshView()`, `invalidateShadows()` (doors, trains, a visible walking avatar, trees that have grown), a tile or a detail level that came into the box or left it (`mapChanged()`, then `standing` compares what is in the scene with what was), the rooms of a building that one enters, or the shadow box moving. `shadowLate` is set by what changes the map a little: culling that hid or showed something larger than 1.5 m, a tree that goes over between meshes and card (`throwsLater`), one detail level in the place of another or of the full tiles (`mapChanged(true)`), something new directly in the scene; it turns into `shadowDirty` when the view rests (`atRest`, `viewer/shadow-math.js`: the picture that a stop draws counts), or 4 s after the last map (`LATE_MS`). Neither a turn nor time alone redraws it.
 - **Shadow box** (`viewer/shadow-math.js` `shadowBox`): round the orbit target, the walker, or in flight the ground ahead (`look.setShadowGround`, from a ray down four times a second in `viewer/scenery.js`; null in the other modes). It stays while the view is within its slack (1/16 of its half-width in orbit, 1/8 on foot, 1/4 in flight), else it moves by whole points of the map to a place ahead on the way; it changes size in steps of 1.25, and shrinks only when it is more than a step too large. In a time lapse it stands as the last map was drawn.
@@ -425,18 +426,26 @@ stateDiagram-v2
 
 ### Cards
 
-`viewer/cards.js` knows two states of a card, `open` and `found`, and reads them from the saved record (`campus-cards`, docs/VIEWER.md "What is saved").
+`viewer/cards.js` knows two states of a card, `lies` and `found`, and reads them from the saved record (`campus-cards`, docs/VIEWER.md "What is saved").
 
 ```
-  open --> found: walk mode, the walker is placed, the eye within 1.8 m of the card and the view its way (`finds` in `cards-math.js`)
-  found --> open: only when the saved record goes (another tab, or the browser's own controls)
+  lies  --> found: the walker picks it up: E, `#card-near` or a click on the card, which are there on foot while the eye is within 1.8 m and looks its way (`finds` in `cards-math.js`)
+  found --> lies:  only when the saved record goes (another tab, or the browser's own controls)
 ```
 
-- **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the panel is drawn anew, the card opens large, `app.say` gives its words, the chime plays and `card` is emitted. When the large card closes, the line shows (`#found-line`, 5 s, a second find starts it again).
-- **The large card** (`viewer/card-view.js`): hidden, front, back. It opens at the find, by E, `#card-near` or a click at a found card within reach, and from the panel, and lets go of the mouse. Escape, the X, leaving walk mode or `walkedOn` closes it: 2.4 m from the card, or 0.4 m after a stop, so that a walker who still comes up to the card keeps it. `#card-near` shows while a found card is within reach, no large card is open and the line is gone.
-- **The type** (`viewer/card-type.js`): none, on its way, held, in. It is asked for when a room with a card stands, a card opens, or the panel opens with a found card. What arrives while a card is large waits (held) until that card closes. Then the card in the room is painted again. A load that fails leaves the fallback type, and the next request tries again.
-- **While open and its room stands:** the hum follows the distance and stops with walk mode, the find or the room; the glint asks for frames while the camera is within 14 m. With reduced motion there is no glint and no frame is asked for.
-- **The panel held with P:** shown on keydown, hidden on keyup and when the window loses focus. It is not shown while someone types or the controls dialog is open.
+- **A card that lies there** is a mesh in its room. The hum follows the distance and stops with walk mode, the find or the room; the glint asks for frames while the camera is within 6 m. With reduced motion there is no glint and no frame is asked for. Its programs and pictures go to the graphics chip when it is laid (`held.ready`), so that the pick-up does not wait for them. A found card is not laid.
+- **On a find:** the record is read again before it is written, so a find in another tab is kept. Then the pile has the card, `app.say` gives its words, the chime plays and `card` is emitted.
+- **A card in the hand** (`viewer/card-held.js`): none, wait, in, out.
+
+```
+  none --> wait: it is picked up (the mesh leaves the world), or chosen in the pile; the world is drawn once more
+  wait --> in:   that picture is kept as the background, and the card flies to the eye (0.45 s) and stays
+  in   --> out:  Escape, the X or a click beside it; it flies to the button of the pile (0.28 s)
+  out  --> none: the world is drawn again. Walking on (`walkedOn`: 2.4 m from its place, or 0.4 m after a stop), the end of walk mode, a camera that leaves and reduced motion go from `in` to `none` at once
+```
+
+- **The page's part** (`viewer/card-view.js`): hidden, front, back. `body.holding` hides the rest of the interface, and the mouse is let go. The text of the back shows when the turned card has come to rest. A card from the pile goes back to it: the pile opens again with the keyboard on that card.
+- **The type** (`viewer/card-type.js`): none, on its way, held, in. It is asked for when a card is laid or opens, or with the pile. What arrives while a card is in the hand waits (held) until it is put away. Then the cards are painted again. A load that fails leaves the fallback type, and the next request tries again.
 
 ### Labels and places
 

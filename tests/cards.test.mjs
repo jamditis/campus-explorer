@@ -2,12 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync } from 'node:fs';
-import { countOf, dayOf, EVERY, finds, FOUND_AT, GLINT, glintAt, hasCard, HEARD_AT, lineFor, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
+import { dayOf, EVERY, finds, FOUND_AT, foundOf, GLINT, glintAt, hasCard, HEARD_AT, loudness, merged, nameSize, parseCards, readRecord, walkedOn, withCard, wordsOf } from '../viewer/cards-math.js';
 import { CHIME, chimeSamples } from '../viewer/chime-math.js';
 
 const read = f => JSON.parse(readFileSync(new URL(`../${f}`, import.meta.url)));
-const set = { id: 's', many: 'story cards', name: 'S', colour: '#000', icon: 'M0 0', sign: 'M1 1' }, kinds = [{ id: 'k', name: 'Kind', icon: 'M2 2' }];
-const picture = { file: 'a.webp', alt: 'A', credit: 'C', title: 'P', author: 'W', license: 'L', url: 'https://example.org/p' };
+const set = { id: 's', sign: 'M1 1' }, kinds = [{ id: 'k', name: 'Kind', icon: 'M2 2' }];
+const picture = { file: 'a.webp', alt: 'A', title: 'P', author: 'W', license: 'L', url: 'https://example.org/p' };
 const card = id => ({ id, set: 's', kind: 'k', of: 'O', room: 'r', number: 'N-1', place: 'B', year: '1900', title: 'T', what: 'W.', picture, facts: [['F', 'V']], text: 'X.', sources: [{ name: 'N', url: 'https://example.org/' }] });
 
 test('a broken card, a second one of the same id, one without a source and an empty set are left out', () => {
@@ -30,24 +30,24 @@ test('the saved record: old, unknown and broken ones', () => {
   assert.equal(dayOf(new Date(2027, 0, 3, 23, 59)), '2027-01-03');
 });
 
-test('the line and the numbers of a set count its own cards alone', () => {
-  const [s] = parseCards({ kinds, sets: [set], cards: [card('a'), card('b')] }), record = readRecord('{"found":{"a":"2027-01-03","other":"2027-01-03"}}');
-  assert.equal(countOf(s, record), 1); assert.equal(lineFor(s, record), '1 of 2 story cards collected');
+test('the pile has the found cards alone, the newest first', () => {
+  const all = ['a', 'b', 'c', 'd'].map(id => ({ card: card(id) })), record = readRecord('{"found":{"a":"2027-01-03","c":"2027-01-05","d":"2027-01-03","gone":"2027-02-01"}}');
+  assert.deepEqual(foundOf(all, record).map(e => e.card.id), ['c', 'd', 'a']); assert.deepEqual(foundOf(all, readRecord(null)), []); assert.equal(all[0].card.id, 'a', 'the list itself stays');
 });
 
-test('a card is found from near by one who looks its way', () => {
+test('a card can be picked up from near by one who looks its way', () => {
   const eye = { x: 0, y: 1.6, z: 0 }, at = d => ({ x: 0, y: 1.6, z: -d }), ahead = { x: 0, y: 0, z: -1 };
   assert.ok(finds(at(FOUND_AT - 0.1), eye, ahead)); assert.ok(!finds(at(FOUND_AT + 0.1), eye, ahead)); assert.ok(!finds(at(1), eye, { x: 0, y: 0, z: 1 }));
   assert.ok(finds({ x: 0, y: 1, z: -1 }, eye, ahead), 'it lies lower than the eye');
 });
 
-test('a large card stays for one who still walks up to it, and closes for one who walks on', () => {
+test('a card in the hand stays for one who still walks up to its place, and is put away for one who walks on', () => {
   const go = (card, steps) => { const way = {}; return steps.map(([z, ms]) => walkedOn(way, { x: 0, z }, ms, card)); }, card = { x: 0, z: 0 };
   assert.deepEqual(go(card, [[1.8, 0], [1.5, 100], [1.2, 200], [0.7, 300]]), [false, false, false, false], 'up to the card');
   assert.deepEqual(go(card, [[1.8, 0], [1.2, 200], [1.1, 5000], [0.7, 5200]]), [false, false, false, true], 'a stop, then on');
   assert.deepEqual(go(card, [[1.8, 0], [2.3, 100], [2.5, 200]]), [false, false, true], 'too far away');
   assert.deepEqual(go(null, [[90, 0], [90.3, 2000], [90.6, 4000]]), [false, false, true], 'one frame in 2 s');
-  assert.deepEqual(go(null, [[90, 0], [90.3, 100], [90.5, 200]]), [false, false, true], 'one from the panel closes with the first steps');
+  assert.deepEqual(go(null, [[90, 0], [90.3, 100], [90.5, 200]]), [false, false, true], 'one from the pile is put away with the first steps');
 });
 
 test('a screen reader hears both sides of a card', () => {
@@ -77,7 +77,7 @@ test('the type has every letter that the cards use, and the files are those of t
   for (const f of [text, display]) { const b = bytes(`fonts/${f.file}`); assert.equal(b.length, f.bytes); assert.equal(sha(b), f.sha256, f.file); }
   const lacks = (font, s) => [...s].filter(c => !font.letters.includes(c)).join('');
   for (const c of json.cards) {
-    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, c.note ?? '', p.credit, p.title, p.author, p.license, p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
+    const p = c.picture, words = [c.place, c.number, c.year, c.what, c.of, c.text, c.note ?? '', p.title, p.author, p.license, p.changes ?? '', ...c.facts.flat(), ...c.sources.map(s => s.name), ...json.kinds.map(k => k.name)];
     assert.equal(lacks(text, words.join('')), '', c.id); assert.equal(lacks(display, c.title), '', c.id);
     const b = bytes(`cards/${p.file}`); assert.equal(sha(b), p.sha256, p.file); assert.ok(b.length < 200e3, `${p.file} ${b.length}`);
     for (const chunk of ['EXIF', 'XMP ', 'ICCP']) assert.ok(!b.subarray(0, 4096).includes(chunk) && !b.subarray(-4096).includes(chunk), `${p.file} holds ${chunk}`);

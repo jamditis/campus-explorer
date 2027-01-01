@@ -1493,6 +1493,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     endShadows();
     if (q.ao && composer) composer.render(); else renderer.render(scene, camera);
   }
+  /** The full resolution at once, without a picture: for what draws in the world's place (app.instead). The canvas is empty then. */
+  function sharpen() { if (applied !== 1) applyScale(1); }
   /** The woods of the land beyond in their season (viewer/season-math.js woodsOn); trees.js dresses those that stand. */
   function setWoods(woods) { WXG.WOODS.value.set(woods); onChange(); }
   function fixMaterials(root) {
@@ -1958,7 +1960,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     mapChanged(swap = false) { mapDirty = true; came = Math.max(came, swap ? 1 : 2); },
     /** Another level of the ground round the campus is drawn (viewer/land-levels.js): of its shadow a little changes, and of the height map less than the map can tell. */
     landSwapped() { came = Math.max(came, 1); },
-    throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
+    sharpen, throughWeather, beacons, // beacons: the red lamps of a tall tower (viewer/beacons.js)
     get quality() { return qName; }, get scale() { return applied; }, get night() { return night; },
   };
 }

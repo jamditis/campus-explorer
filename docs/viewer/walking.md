@@ -12,7 +12,6 @@ That guess is often wrong: far from the view the collision is not built and the 
 - **Shape and turn.** The map is round. What the view looks at is at its top, and the visitor stands at 64 % of its height, so more of it shows what lies ahead. The N on the rim marks north. With reduced motion north stays up, the visitor is in the middle and the arrow turns: a map that turns moves the whole circle.
 - **Scale.** 200 m across on foot. In the air it grows with the height, from 260 m to at most 900 m (`SPAN`). A smaller map shows less ground at the same scale (`px` a metre), so names and streets keep their size on a phone. Houses, walks and service roads go when the map shows more ground.
 - **Signs.** The nearest station stands at the rim, in its own direction and with its distance, when it lies outside. A walker's street is named at the foot, and a building within 8 m on the building itself, when the name has room (`hallAt`, `streetAt`).
-- **Rooms.** A building with a room behind its door (`viewer/smallrooms.json`) has a cream outline and a warm light. The map finds the building's outline by the middle of the room, so a new room needs nothing here.
 - **Colours.** `COLOURS` in `viewer/map-math.js` has a set for the day and one for the night (sun more than 3 degrees down). `tests/map-math.test.mjs` holds the arrow, the buildings and the streets at 3 to 1 against the ground, and names at 4.5 to 1.
 - **Clicks and keys.** A click moves the view to the ground drawn there. The arrow keys move it 20 m up, down, left or right on the map as it is turned.
 
