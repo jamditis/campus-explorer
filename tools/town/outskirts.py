@@ -5,6 +5,7 @@ Colours and roofs are UNVERIFIED: they give a city of brick and concrete, no bui
 import math
 import zlib
 
+from shapely import STRtree
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.prepared import prep
@@ -13,19 +14,26 @@ from shapes import faces_of
 MATS = {
     "river": ("water", "far_river", "#3d4a49"),
     "road": ("", "far_road", "#55565a"),
+    "line": ("", "far_line", "#c9a437"),
+    "walk": ("", "far_walk", "#b5aa99"),
     "green": ("grass", "far_green", "#5f7a43"),
     "town": ("", "far_town", "#7d786f"),
 }
 WALLS = ["#8a5f50", "#7d5548", "#93705a", "#a08a74", "#a39d90", "#8e8a82", "#b0a893", "#6f5a50"]
 ROOFS = ["#6d6b68", "#58585a", "#7f7c76", "#4c4d50"]
 BLEND, SINK = 160.0, 0.35
+WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary": 11,
+        "residential": 9}  # fmt: skip
+WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
+VERGE, WALK, SEEN = 1.2, 1.5, 260  # m: grass beside the kerb, a walk, how far out walks are drawn
 
 
 class Land:
-    """Ground heights outside the plan: the elevation model, led over to the plan's at its edge."""
+    """Ground heights outside the plan: the elevation model, led over to the plan's at its edge.
+    `rim`: the heights of the ground as it is drawn there (seam.py)."""
 
-    def __init__(self, p, far):
-        self.p, self.f = p, far
+    def __init__(self, p, far, rim=None):
+        self.p, self.f, self.rim = p, far, rim
         self.x0, self.y0 = p.x0 - far["reach"], p.y0 - far["reach"]
         z, n = far["z"], far["nx"]
         low = min(v for v in z if v is not None)
@@ -45,7 +53,76 @@ class Land:
         p = self.p
         cx, cy = min(max(x, p.x0), p.x1), min(max(y, p.y0), p.y1)
         w = max(0.0, 1 - math.hypot(x - cx, y - cy) / BLEND)
+        if self.rim:
+            return self.dem(x, y) + w * (self.rim.z(x, y) - self.dem(cx, cy))
         return self.dem(x, y) + w * (p.z(cx, cy) - self.dem(cx, cy)) - SINK * w
+
+
+def leaves(row, edge):
+    """[(the point where a street leaves the town, the way it goes on from there)]."""
+    out = []
+    for q, r in ((row[0], row[1]), (row[-1], row[-2])):
+        if edge.distance(Point(q)) < 0.5:
+            d = math.dist(q, r)
+            out.append((Point(q), ((r[0] - q[0]) / d, (r[1] - q[1]) / d)))
+    return out
+
+
+def crossings(lines):
+    """The points where three or more arms of streets meet. A street that only goes on in a second
+    row of the map has two."""
+    tree, found = STRtree(lines), []
+    at = [Point(q) for g in lines for q in (g.coords[0], g.coords[-1])]
+    for i, j in zip(*tree.query(lines, predicate="intersects"), strict=True):
+        if i < j:
+            both = lines[i].intersection(lines[j])
+            at += [q for q in getattr(both, "geoms", [both]) if q.geom_type == "Point"]
+    for q in at:
+        arms = 0
+        for i in tree.query(q.buffer(0.5), predicate="intersects"):
+            c = lines[i].coords
+            arms += sum(q.distance(Point(e)) < 0.5 for e in (c[0], c[-1])) or 2
+        if arms > 2:
+            found.append(q)
+    return found
+
+
+def streets(lanes, core, road=None, yellow=None):
+    """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
+    with their walks and with the middle line of those that have one there. Widths of the others,
+    the walks and how far the line goes are UNVERIFIED."""
+    edge, out = core.exterior, {"road": [], "line": [], "walk": []}
+    for kind, row in lanes:
+        wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
+        for q, (dx, dy) in leaves(row, edge):
+            upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
+            slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
+            if road is not None:
+                at = edge.intersection(road.intersection(q.buffer(18 / slant)))
+                own = [g for g in getattr(at, "geoms", [at]) if g.distance(q) < 3]
+                # the edge cuts a street at a slant: its width is across it, not along the edge
+                size = sum(g.length for g in own) * slant
+                if 0.6 * wide < size < 1.6 * wide:
+                    wide = size
+                mid = yellow is not None and yellow.distance(q) < 3
+            # from inside the town, so that no corner of its end stays open at a slant
+            deep = 1 + (wide / 2 + VERGE + WALK) / slant
+            back = (q.x - dx * deep, q.y - dy * deep)
+            row = [back, *row] if q.equals(Point(row[0])) else [*row, back]
+        line = LineString(row)
+        out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
+        if mid and not kind.startswith("motorway"):
+            out["line"] += [line.offset_curve(d).buffer(0.06, cap_style="flat")
+                            for d in (-0.15, 0.15)]  # fmt: skip
+        if kind in WALKED:
+            far = line.intersection(core.buffer(SEEN))
+            a, b = (far.buffer(wide / 2 + VERGE + w, cap_style="flat") for w in (WALK, 0))
+            out["walk"].append(a.difference(b))
+    out = {k: unary_union(v) for k, v in out.items()}
+    cross = out["road"].buffer(1.0)  # no line over a crossing, no walk over a street
+    joints = unary_union([q.buffer(9) for q in crossings([LineString(row) for _, row in lanes])])
+    out["line"], out["walk"] = out["line"].difference(joints), out["walk"].difference(cross)
+    return {k: v.difference(core) for k, v in out.items()}
 
 
 def wanted(area, away):
@@ -104,21 +181,31 @@ def garden(rows, blocked, land, inner):
     return out
 
 
-def build(m, p, far, lay, drawn=None):
+def build(m, p, far, lay, drawn=None, rim=None, town=()):
     """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
-    `drawn`: what the place's own modules cover; a body that they draw already stays out."""
+    `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
+    the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
+    lines, which the streets that leave it go on from."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
-    land, core = Land(p, far), box(p.x0, p.y0, p.x1, p.y1)
+    land, core = Land(p, far, rim), box(p.x0, p.y0, p.x1, p.y1)
     reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
     shapes = {"core": inner}
     for key in ("river", "road", "green"):
         shapes[key] = p.shape(key, far)
+    if far.get("lanes"):
+        more = streets(far["lanes"], core, *town)
+        whole = shapes["road"] | more["road"]
+        shapes |= {"line": more["line"].intersection(whole), "road": whole}
+        order = ("core", "river", "line", "road", "walk", "green")
+        shapes["walk"] = more["walk"].difference(whole)
+        shapes = {k: shapes[k] for k in order}
     old, m.cell = m.cell, 1500.0
     bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
     disc = core.buffer(reach, quad_segs=6)
     shapes["out"] = box(*bounds).difference(disc)
-    for face, name in faces_of(shapes, bounds, far["step"]):
+    creases = rim.creases(1.0) if rim else ()
+    for face, name in faces_of(shapes, bounds, far["step"], creases):
         if name not in ("core", "out"):
             drop = 1.2 if name == "river" else 0.0
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
@@ -150,6 +237,8 @@ def build(m, p, far, lay, drawn=None):
         m.poly([(*q, top) for q in ring], roof)
         if tall > 13:
             bands(m, ring, land.z(c.x, c.y), tall)
+        elif close:  # a shop or a workshop beside a street that one can walk
+            panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])

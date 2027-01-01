@@ -3,6 +3,7 @@ as a plain body, so that the streets do not end at a void.
 
 usage: python tools/town/far.py PLACE_DIR EVIDENCE_DIR     (reads EVIDENCE_DIR/far/*.osm, writes
 PLACE_DIR/far.json)
+`python tools/town/far.py PLACE_DIR EVIDENCE_DIR lanes` writes only the streets beside the town new.
 EVIDENCE_DIR/far/houses.json, if it is there, gives the buildings in the place of the map's: what
 tools/evidence/fetch.py structures writes.
 
@@ -28,6 +29,24 @@ REACH, STEP = 1800, 120
 WIDE = {"motorway": 15, "motorway_link": 7, "trunk": 14, "primary": 14, "secondary": 13,
         "tertiary": 11, "primary_link": 7, "residential": 9}  # fmt: skip
 MAIN = {"motorway", "motorway_link", "trunk", "primary", "secondary", "tertiary", "primary_link"}
+
+
+LANES, NEAR = {"residential", "unclassified", "living_street", "secondary_link"} | MAIN, 400
+
+
+def lanes(ways, core):
+    """[(kind, line)] of the streets outside `core` up to `NEAR` metres from it: those that leave
+    the town go on there (outskirts.py)."""
+    out, ring = [], core.buffer(NEAR, join_style="mitre").difference(core)
+    for p, t in ways.values():
+        if t.get("highway") not in LANES or t.get("tunnel") == "yes" or len(p) < 2:
+            continue
+        rest = LineString(p).intersection(ring)
+        for g in getattr(rest, "geoms", [rest]):
+            if g.geom_type == "LineString" and g.length > 1:
+                line = [[round(a, 1), round(b, 1)] for a, b in g.simplify(0.3).coords]
+                out.append([t["highway"], line])
+    return sorted(out)
 
 
 def samples(points, origin, cache):
@@ -69,10 +88,15 @@ def height(t, size):
     return 9.5 if size < 600 else 8.0 if use in ("industrial", "warehouse") else 11.0
 
 
-def main(folder, evidence):
+def main(folder, evidence, only=None):
     where, out, ev = plan.read_place(folder), Path(folder) / "far.json", Path(evidence)
     ways, rels, _ = plan.read_osm(ev / "far", where["origin"])
     core = box(*where["box"])
+    if only == "lanes":
+        data = json.loads(out.read_text()) | {"lanes": lanes(ways, core)}
+        out.write_text(json.dumps(data, separators=(",", ":")))
+        print(len(data["lanes"]), "streets beside the town")
+        return
     x0, y0, x1, y1 = where["box"]
     reach = core.buffer(REACH, quad_segs=4)
     nx, ny = [round((b - a + 2 * REACH) / STEP) + 1 for a, b in ((x0, x1), (y0, y1))]
@@ -116,11 +140,12 @@ def main(folder, evidence):
                          round(height(t, g.area), 1)])  # fmt: skip
     slim = lambda g: plan.rounded(g.difference(core).simplify(1.2), 1)  # noqa: E731
     data = dict(reach=REACH, step=STEP, nx=nx, ny=ny, z=z, river=slim(river),
-                green=slim(green.difference(river)), road=slim(roads), buildings=rows)  # fmt: skip
+                green=slim(green.difference(river)), road=slim(roads), buildings=rows,
+                lanes=lanes(ways, core))  # fmt: skip
     out.write_text(json.dumps(data, separators=(",", ":")))
     print({k: len(v) for k, v in data.items() if hasattr(v, "__len__")}, out.stat().st_size,
           "no height:", sum(v is None for v in z))  # fmt: skip
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:3])
+    main(*sys.argv[1:4])

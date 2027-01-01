@@ -650,14 +650,14 @@ stateDiagram-v2
   reading --> stopped: a look's unverified list holds a word that no reader knows (looks.py KEYS)
   drawing --> stopped: a rule or a module places a prop that the kit does not have (KeyError from Props.put), no file written
   drawing --> checking: ground, buildings and props are laid
-  checking --> writing: each part that hangs in the air, prop or tree in the roadway and closed body inside out is printed
+  checking --> writing: each part that hangs in the air, prop or tree in the roadway, closed body inside out and crack at the town's edge is printed
   writing --> done: one square (square.py), whatever the check found
   writing --> done: the whole town, and the check found nothing
   writing --> failed: the whole town, and the check found something; all files are written, the exit code is 1
   done --> packed: town_pack.mjs, by hand
 ```
 
-- **What each mode enforces:** the check runs in both. It ends the run with an error only in the build of the whole town (`finish`): first for loose parts (`loose.py`), then for props and trees in the roadway (`Props.in_the_road`), else for closed bodies whose faces point inward (`outward.py`). `square.py` prints the findings and goes on.
+- **What each mode enforces:** the check runs in both. It ends the run with an error only in the build of the whole town (`finish`): first for loose parts (`loose.py`), then for props and trees in the roadway (`Props.in_the_road`), then for closed bodies whose faces point inward (`outward.py`), else for cracks: places where the land outside starts over the town's ground (`seam.py`). Only the build of the whole town draws that land and looks for cracks. `square.py` prints the findings and goes on.
 - **After a failed build** the raw files lie in the output folder, and nothing keeps `town_pack.mjs` from packing them: pack only after exit code 0.
 
 ### Site build (`tools/web-export/site.sh`, `.github/workflows/pages.yml`)
