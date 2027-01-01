@@ -38,5 +38,31 @@ export function compileReady(renderer, scene, camera, target = null, {
   });
 }
 
+/**
+ * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
+ * the other, and after `most` new shaders, or SLICE_MS of work, it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
+ * together at the end. A kind: a material's type and name, and whether its mesh has copies. `pause` may throw to end it.
+ */
+export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, now = () => performance.now(), ...rest }) {
+  const fresh = new Map(), old = [];
+  root.traverse(o => {
+    if (!o.material) return;
+    const kind = [].concat(o.material).map(m => `${m.type}:${m.name}`).join() + !!o.isInstancedMesh + !!o.instanceColor;
+    if (known.has(kind)) old.push(o); else if (fresh.has(kind)) fresh.get(kind).push(o); else fresh.set(kind, [o]);
+  });
+  const count = () => renderer.info.programs.length, compile = meshes => compileReady(renderer, listOf(meshes), camera, target, { into, now, ...rest });
+  let under = [], had = count(), began = now();
+  for (const [kind, meshes] of fresh) {
+    under.push(compile(meshes)); known.add(kind);
+    if (count() - had < most && now() - began < SLICE_MS) continue;
+    await Promise.all(under); await pause(); under = []; had = count(); began = now();
+  }
+  if (old.length) under.push(compile(old));
+  await Promise.all(under);
+}
+const SLICE_MS = 6;
+/** What renderer.compile reads of an object: the meshes stay where they are. */
+const listOf = meshes => ({ traverse: f => meshes.forEach(f), traverseVisible() {} });
+
 /** `scene` as its shadow map sees it, the `target` of a compile of shadow materials: three.js counts the lights for them too, but knows no fog and no sky there. */
 export const shadeOf = scene => Object.assign(Object.create(scene), { fog: null, environment: null });

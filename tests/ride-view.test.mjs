@@ -76,7 +76,7 @@ test('a train to Bloomfield that does not get there leaves the visitor on the pl
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }) }, tiles = [{ file: name, center: [-80, -1040] }];
   const c = await visit({ files, tiles, whole: true, at: { x, z } }, { lost: true }), { player, ride, app, told } = c, p = player.position, { routes } = parseTracks(JSON.parse(read('viewer/tracks.json')));
   try {
-    app.trains = { tracks: { routes }, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
+    app.trains = { tracks: { routes }, warm: async () => {}, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
     assert.ok(await player.teleport(x, z, y)); const warn = console.warn; console.warn = () => {}; try { await ride.board(); } finally { console.warn = warn; }
     assert.ok(!app.away && !app.scene.getObjectByName('bloomfield_-2_-3')); assert.match(told.at(-1), /Bloomfield did not load/); assert.ok(!document.body.classes.has('riding') && !app.covered, 'the page is the visitor\'s again'); assert.equal(app.state.mode, 'walk');
     assert.ok(player.placed && Math.hypot(p.x - x, p.y - y, p.z - z) < 0.05, `stands at ${p.toArray()}`);
@@ -87,7 +87,7 @@ test('a train goes to Bloomfield, and from its platform home to the stop that wa
   const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }) }, tiles = [{ file: name, center: [-80, -1040] }];
   const c = await visit({ files, tiles, whole: true, at: { x, z } }), { player, ride, app } = c, { routes } = parseTracks(JSON.parse(read('viewer/tracks.json'))), went = [];
   try {
-    app.trains = { tracks: { routes }, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
+    app.trains = { tracks: { routes }, warm: async () => {}, next: () => '', now: [{ at: 'msu', route: 'outMain', s: routes.outMain.stops.msu.at }] };
     app.toBloomfield = async how => { went.push(how); app.away = 'bloomfield'; return true; }; app.toMontclair = async stop => { went.push(stop); app.away = null; }; // app.js
     assert.ok(await player.teleport(x, z, y)); await ride.board();
     assert.deepEqual(went[0], { arrive: true, shots: SCENES.msu }, 'by train, with the scenes of this station');
@@ -100,7 +100,7 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
   const c = await visit({ files: { [name]: slab(x, y, z), [far]: slab(640, y, 0) }, tiles: [{ file: name, center: [-80, -1040] }, { file: far, center: [640, 0] }], whole: true, at: { x, z } }, { late: true }), { player, app, world, asked } = c, p = player.position;
   const tracks = parseTracks(JSON.parse(read('viewer/tracks.json'))), plan = planDay(JSON.parse(read('viewer/service.json')).timetables[0], tracks); let played = 0;
   try {
-    app.trains = { tracks, plan, visit() {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
+    app.trains = { tracks, plan, visit() {}, warm: async () => {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
     const trip = app.toBloomfield({ arrive: true }); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
     assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');

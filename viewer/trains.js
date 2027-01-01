@@ -122,6 +122,10 @@ export async function createTrains(app, params) {
   const glow = new THREE.Points(glowGeo, app.look.throughWeather(new THREE.PointsMaterial({ map: glowTexture(), vertexColors: true, size: 3, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, fog: false, toneMapped: false })));
   glow.name = 'train_lamp_glow'; glow.frustumCulled = false; group.add(glow);
   app.scene.add(group);
+  /** The train's shaders, once for each quality, built before a train is seen: the film of a trip shows one in its first picture. */
+  const shade = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.BackSide }); // as three.js makes it for the train (WebGLShadowMap)
+  let warmed = null; const warm = () => warmed ??= Promise.all([app.look.warm(group.children), app.renderer.shadowMap.enabled && app.look.warm([Object.assign(Object.create(meshes.loco), { material: shade })], true)]);
+  app.on('quality', () => { warmed = null; warm(); }); warm();
 
   // the railway goes on past the model's rails: a plain track there, so a train does not run over a lawn
   const bed = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 });
@@ -310,7 +314,7 @@ export async function createTrains(app, params) {
   for (const b of places.querySelectorAll('button')) b.addEventListener('click', async () => { if (app.state.mode !== 'orbit') await app.setMode('orbit'); watch(b.dataset.stop); });
 
   return {
-    clock, watch, plan, tracks, setLive, visit,
+    clock, watch, plan, tracks, setLive, visit, warm,
     /** The words for the next train at a stop of the line that runs (service.js trainRow), for a walker on its platform. */
     next: stop => trainRow(line.service, clock(), live, stop),
     /** The timetable of a date ('2026-12-22'), null when no train stops here on it. */

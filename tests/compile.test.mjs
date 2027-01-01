@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compileReady } from '../viewer/compile.js';
+import { compileGently, compileReady } from '../viewer/compile.js';
 
 // A renderer stand-in: compile returns the materials still compiling; properties.get gives each one's program.
 function stand(programs, { throws = false } = {}) {
@@ -90,4 +90,17 @@ test('what a shadow map is drawn with is compiled for the lights of the scene, a
   const shade = new THREE.Mesh(wall.geometry, new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide })), one = new THREE.WebGLRenderTarget(1, 1), n = () => f.sent.programs;
   await compileReady(renderer, scene, camera, scene, { into: null }); const walls = n(); await compileReady(renderer, new THREE.Group().add(shade), camera, shadeOf(scene), { into: one }); assert.equal(n(), walls + 1);
   renderer.render(scene, camera); assert.equal(n(), walls + 1); assert.ok(f.sent.draws.length >= 2); // the wall in the map and in the picture
+});
+
+test('behind a film new shaders are built two at a time, and a kind that is known asks for none', async () => {
+  const mesh = name => ({ material: { type: 'MeshStandardMaterial', name } }), programs = [], calls = [], shared = { brick2: 'brick' };
+  const renderer = {
+    info: { programs }, properties: { get: () => ({ currentProgram: { isReady: () => true } }) },
+    compile(list) { const names = []; list.traverse(o => { const n = o.material.name, p = shared[n] ?? n; names.push(n); if (!programs.includes(p)) programs.push(p); }); calls.push(names); return new Set(names); },
+  };
+  const root = names => ({ traverse: f => names.map(mesh).forEach(f) }), known = new Set(), had = []; const pause = async () => { had.push(programs.length); };
+  await compileGently(renderer, root(['brick', 'brick2', 'roof', 'brick', 'glass', 'lawn', 'kerb']), {}, {}, { known, pause, now: () => 0 });
+  assert.deepEqual(had, [2, 4], 'brick2 wears the shader of brick and costs no pause'); assert.deepEqual(calls[0], ['brick', 'brick']);
+  calls.length = had.length = 0; await compileGently(renderer, root(['roof', 'glass', 'roof']), {}, {}, { known, pause, now: () => 0 });
+  assert.deepEqual(calls, [['roof', 'glass', 'roof']]); assert.deepEqual(had, []);
 });

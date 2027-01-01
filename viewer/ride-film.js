@@ -93,6 +93,7 @@ export function createRideFilm(app) {
     const wait = ms => new Promise(r => { const timer = setTimeout(r, ms); nudge = () => { clearTimeout(timer); r(); }; }), woken = () => new Promise(r => { nudge = r; });
     const opens = i => went && !over && (!done || must && i === 0); // the cut before shot `i`: whether it plays
     const tell = () => { if (ended) return; skipBtn.hidden = !done || over; backBtn.hidden = done || !past; }; // `ready` can settle after this film, under the next one's buttons
+    let warm = false; const heat = () => app.trains?.warm().then(() => { warm = true; }); heat(); // the train's shaders: without them its first picture stands still
     ready.then(() => { done = true; }, () => { done = over = true; }).then(() => { tell(); nudge?.(); }); await wait(0); // it can be ready already
     skip = () => { over = true; nudge?.(); }; cancel = () => { went = false; nudge?.(); };
     if (!opens(0)) { skip = cancel = null; return went; }
@@ -108,7 +109,8 @@ export function createRideFilm(app) {
       if (opens(0) && app.trains) {
         plan = day();
         const seen = i => [0, 1].map(k => app.world.groundFor(pose(list[i], k * list[i].seconds))), stands = fs => fs.map(f => f()).every(Boolean); // asks for all of them
-        while (opens(0) && !stands(seen(0))) await waits();
+        heat();
+        while (opens(0) && !(stands(seen(0)) && warm)) await waits();
         for (let i = 0; i < list.length && opens(i); i++) {
           const s = list[i];
           if (i === 0) {
