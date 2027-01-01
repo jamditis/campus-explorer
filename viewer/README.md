@@ -88,6 +88,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/rooms-math.js` | Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places |
 | `viewer/nav-math.js` | Pure. Progress along a route, its turns, their words and what stands by them, the arrow's angle, the marker's place |
 | `viewer/route-math.js` | Pure. The path graph, snapping to it, A* to a place's entrances, walking time |
+| `viewer/walk-line.js` | Pure. The smooth line that a person walks along a route, for the ribbon, the small map and the turns |
 | `viewer/indoor-math.js` | Pure. The indoor graphs, the walk inside a building, the route to a room |
 | `viewer/ground-math.js` | Pure. What counts as walkable ground, and the scan down to it (world.groundAt) |
 | `viewer/follow-math.js` | Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271) |

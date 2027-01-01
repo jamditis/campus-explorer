@@ -2,7 +2,9 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { parseIndex } from '../viewer/find.js';
-import { parsePaths, snap, route, approach, goalsFor, frontsOf, walkMinutes, STEPS, STEEP, STREET, CROSSING } from '../viewer/route-math.js';
+import { parsePaths, snap, route, approach, goalsFor, frontsOf, walkMinutes, asWalked, STEPS, STEEP, STREET, CROSSING } from '../viewer/route-math.js';
+import { walkedLine } from '../viewer/walk-line.js';
+import { polyline, turns } from '../viewer/nav-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -216,4 +218,71 @@ test('a walk begins on the way to the door, eight metres before it, and looks at
   const g = parsePaths({ nodes: [0, 10, 20, 10, 0, 40, 0, -30], edges: [[0, 1, 0, 0], [0, 2, 0, 0]], entrances: [{ osm: 'b', node: 0, mapped: true }, { osm: 'b', node: 3, mapped: false }] });
   const place = { osm: 'b', x: 0, z: 0, r: 10 }; assert.deepEqual(approach(g, goalsFor(g, place), place, { x: 0, z: 100 }), { x: 0, z: 18, face: { x: 0, z: 10 } });
   assert.equal(approach(g, [], place, { x: 0, z: 0 }), null);
+});
+
+// how many times a line turns over 20 degrees to one side and then to the other within 6 m
+const jogs = pts => {
+  const bends = [], dir = k => Math.atan2(pts[k + 1][1] - pts[k][1], pts[k + 1][0] - pts[k][0]); let s = 0;
+  for (let k = 1; k < pts.length - 1; k++) {
+    s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]);
+    const a = Math.atan2(Math.sin(dir(k) - dir(k - 1)), Math.cos(dir(k) - dir(k - 1))) * 180 / Math.PI, last = bends.at(-1);
+    if (last && last.a * a > 0 && s - last.end < 3) { last.at = (last.at * last.a + s * a) / (last.a + a); last.a += a; last.end = s; } else bends.push({ at: s, end: s, a });
+  }
+  const big = bends.filter(b => Math.abs(b.a) > 20);
+  return big.filter((b, k) => k && b.a * big[k - 1].a < 0 && b.at - big[k - 1].at < 6).length;
+};
+const beside = (pts, [x, z]) => Math.min(...pts.slice(1).map((b, k) => { // metres from a point to a line
+  const a = pts[k], dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / (dx * dx + dz * dz || 1)));
+  return Math.hypot(x - a[0] - t * dx, z - a[1] - t * dz);
+}));
+const WIDE = 15 * 16 + 15; // 1.5 m to either side
+
+test('a jog at a crossing goes: the walked line is straight, inside its room, and no turn is told', () => {
+  const pts = [[0, 0], [20, 0], [21, 1.5], [40, 1.5]], line = walkedLine(pts, [[1.5, 1.5], [1.2, 1.2], [1.5, 1.5]]);
+  assert.equal(jogs(pts), 1); assert.equal(jogs(line), 0); assert.deepEqual(turns(polyline(line)), []);
+  assert.ok(turns(polyline(pts)).length > 0, 'the graph itself has turns there');
+  assert.deepEqual([line[0], line.at(-1)], [pts[0], pts.at(-1)]);
+  for (const p of line) assert.ok(beside(pts, p) < 1.53, `${p} lies ${beside(pts, p)} m off`);
+});
+
+test('a real corner is one turn in a curve that stays on the walk', () => {
+  for (const r of [1.5, 0.75, 0.3]) {
+    const pts = [[0, 0], [30, 0], [30, 30]], line = walkedLine(pts, [[r, r], [r, r]]), told = turns(polyline(line));
+    assert.equal(told.length, 1, `one turn with ${r} m`); near(told[0].angle, 90, 12, 'its angle');
+    for (const p of line) assert.ok(beside(pts, p) < r + 0.03, `${p} lies off a walk of ${r} m`);
+  }
+  const wide = walkedLine([[0, 0], [30, 0], [30, 30]], [[1.5, 1.5], [1.5, 1.5]]);
+  assert.ok(wide.filter(([x, z]) => Math.hypot(x - 30, z) < 6).length > 4, 'the corner is a curve');
+});
+
+test('the room on each side counts: a line goes only to the side that is paved', () => {
+  const pts = [[0, 0], [20, 0], [20.5, 2], [40, 2]]; // right of the way east is south, +z
+  for (const [x, z] of walkedLine(pts, [[1.5, 0], [1.5, 1.5], [0, 1.5]])) assert.ok(z > -0.03 && z < 2.03, `${x}, ${z}`);
+  for (const [, z] of walkedLine([[0, 0], [20, 0], [20, -20]], [[1.5, 0], [0, 1.5]]).filter(p => p[0] < 15)) near(z, 0.75, 0.8, 'no step to the left');
+});
+
+test('asWalked: shorter than the graph, its steps indoors keep their places, and stairs are walked as they lie', () => {
+  const g = parsePaths({ nodes: [0, 0, 20, 0, 21, 1.5, 40, 1.5, 40, 30], edges: [[0, 1, 0, 0, WIDE], [1, 2, CROSSING, 0, WIDE], [2, 3, 0, 0, WIDE], [3, 4, STEPS, 0]], entrances: [{ osm: 'way/1', node: 4, mapped: true }] });
+  const r = route(g, { x: 0, z: 0 }, { osm: 'way/1', x: 40, z: 31, r: 1 }), w = asWalked(r);
+  assert.ok(w.length < r.length && w.length > 65); near(w.length, polyline(w.points).length, 1e-6, 'its length');
+  for (const p of w.points.filter(p => p[1] > 3)) near(p[0], 40, 0.11, 'on the stairs');
+  const inside = { ...r, points: [...r.points, [41, 31, 5], [45, 31, 5]], indoor: { events: [{ index: r.points.length - 1, to: r.points.length }] } }, v = asWalked(inside), e = v.indoor.events[0];
+  assert.deepEqual([v.points[e.index], v.points[e.to]], [[40, 30], [41, 31, 5]]);
+  const indoors = { points: [[0, 0, 1], [5, 0, 1], [5, 5, 1]], length: 10 }; assert.deepEqual(asWalked(indoors), indoors);
+});
+
+test('the room of an edge turns round with the way along it', () => {
+  const g = parsePaths({ nodes: [0, 0, 50, 0], edges: [[0, 1, 0, 0, 12 * 16 + 3]], entrances: [] }), to = (x, z) => ({ goals: [{ edge: 0, t: x / 50, x, z }] });
+  assert.deepEqual(route(g, { x: 5, z: 0 }, { x: 40, z: 0, r: 1 }, to(40, 0)).room, [[1.2, 0.3]]);
+  assert.deepEqual(route(g, { x: 40, z: 0 }, { x: 5, z: 0, r: 1 }, to(5, 0)).room, [[0.3, 1.2]]);
+});
+
+test('the walked lines of the town have few jogs', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url))), town = parsePaths(read('paths-bloomfield'), read('paths-blocked-bloomfield'));
+  const places = read('bloomfield').places; let before = 0, after = 0, n = 0;
+  for (const a of places) for (const b of places.filter((_, i) => i % 7 === 0)) {
+    if (a === b) continue; const r = route(town, a, b, { goals: frontsOf(town, b) }); if (!r || r.points.length < 3) continue;
+    const w = asWalked(r); n++; before += jogs(r.points); after += jogs(w.points); assert.ok(w.length <= r.length + 0.01, `${a.name} to ${b.name} is no longer`);
+  }
+  assert.ok(n > 50 && after < before / 4, `${n} routes: ${before} jogs on the graph, ${after} on the walked line`);
 });

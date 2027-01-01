@@ -615,6 +615,9 @@ def main(argv: list[str] | None = None) -> int:
         # the grade applies to the whole OSM edge; each simplified piece carries it
         for a, b in zip(ids, ids[1:], strict=False):
             out_edges.append([a, b, flags, -1 if grade is None else round(grade)])
+    if town:
+        jogs = town.shorten(nodes, out_edges)
+        print(f"{jogs} jogs have a straight way past them", file=sys.stderr)
 
     # walks under a building that OSM does not tag as a passage (known_walks.json), joined at both
     # ends to the nearest path point
@@ -714,6 +717,10 @@ def main(argv: list[str] | None = None) -> int:
             entrances.append({"osm": b["osm"], "node": i, "mapped": False})
 
     fetched = sorted(fetcher.fetched_dates)
+    flat = [round(v, 1) for p in nodes for v in p]
+    lines = [[a, b, f & ~(TAGGED_STEEP | MEASURED), g] for a, b, f, g in out_edges]
+    if town:
+        town.rooms(list(zip(flat[::2], flat[1::2], strict=True)), lines)
     out = {
         "source": "OpenStreetMap (API 0.6 map calls); heights USGS 3DEP 1 m DEM",
         "licence": "Data (c) OpenStreetMap contributors, ODbL 1.0; 3DEP public domain",
@@ -721,8 +728,8 @@ def main(argv: list[str] | None = None) -> int:
         "frame": bp.FRAME,
         "flags": {"steps": 1, "steep": 2, "street": 4, "crossing": 8},
         "steep_pct": STEEP_PCT,
-        "nodes": [round(v, 1) for p in nodes for v in p],
-        "edges": [[a, b, f & ~(TAGGED_STEEP | MEASURED), g] for a, b, f, g in out_edges],
+        "nodes": flat,
+        "edges": lines,
         "entrances": entrances,
     }
     args.out.write_text(json.dumps(out, separators=(",", ":")) + "\n")

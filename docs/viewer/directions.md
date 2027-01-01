@@ -20,6 +20,8 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 - A street that has a drawn walk in `plan.json` and none on the map gets its walk from the plan, in the middle of the paving. Paving narrower than 0.8 m is a curb.
 - The ends of these walks join the next walk round the corner, cross the street at a corner, and part where they cross a drive, so that a route can turn in.
 - Only the largest connected piece stays, because no route leads to the others.
+- Where a walk or a crossing meets the next one in a side step (`JOG_M`, up to 6 m), the graph gets a straight way past it, if the ground there is paved or lies inside the stripes (`shorten`).
+- `edges` of walks and crossings have a fifth number: how far a walker may leave the middle before the paving or the stripes end, in decimetres, 16 times the side to the right of a to b and the other side (`rooms`).
 
 `node tools/viewer-test/routecheck.mjs --place bloomfield` walks it on the town's squares and writes `viewer/paths-blocked-bloomfield.json`.
 
@@ -28,6 +30,15 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 In walk mode "Go to a place" (under "Use my location") opens the same search as the main one (`app.finder`), over the campus alone. With an empty box it offers the last two places walked to and then the places most visitors look for (`suggestPlaces` in `places.js`), nearest first, each with its distance in a straight line; the arrow keys step through the list. The main search and the place labels lead there too: a pick is a walk in walk mode and a flight in the other modes (`app.pickPlace`), and the small button beside each result does the other of the two (Shift and Enter on the keyboard). `app.walkTo` starts a walk from any mode: at the campus's start when the view is a wide one or looks at the place itself, else where the view looks.
 Choosing a place routes from the walker: the GPS point when follow me is on (`player.guide`), else where they stand. `route-math.js` snaps the start onto the nearest usable edge within 120 m (part way along it; if that piece of path cannot reach the place, the next of the six nearest edges), then runs A* to the place's entrances from `paths.json` (a place with none, such as a lot or a field, ends at the nearest point on a path beside it). When the route starts more than 8 m from the walker, the card says how far. Streets count 1.25 times their length, so a footway is preferred where one runs alongside. The step-free box leaves out steps and steep edges; if nothing is left, it says there is no step-free route on the path map.
 The card gives the walk in metres and minutes at 1.3 m/s, and says "Entrance approximate" when the entrance is a guess from the path map (UNVERIFIED), and when the route has stairs or steep stretches. The graph is fetched the first time the picker opens (29 kB gzipped). Leaving walk mode clears the route. A room routes on inside the building (see "Directions to a room").
+
+### The line that a person walks
+
+The edges of the graph meet in side steps and hard corners. `asWalked` in `route-math.js` makes one smooth line of a route once it is found (`walkedLine` in `viewer/walk-line.js`), and the ribbon, the small map, the turns, the distance and Follow me all use that line.
+
+- The line is pulled taut inside the room that each edge has to its right and left. A side step goes, and a crossing is walked straight over.
+- Each corner becomes a curve, the mean of the line 2 m to either side. Where the curve would leave the room it is made tighter.
+- The town's graph has the room measured. On the campus the graph has no widths, so a walk has 0.6 m to either side, a crossing 1 m and a street 1.5 m.
+- Stairs are walked as they lie. The start, the end and the part indoors do not move.
 
 ### Directions in Bloomfield
 

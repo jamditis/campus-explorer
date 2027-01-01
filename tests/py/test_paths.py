@@ -237,6 +237,36 @@ class Town(unittest.TestCase):
         self.assertEqual(metres["added"], 0)
         self.assertEqual(sum(1 for flags, _run in out.values() if not flags & 4), 1)
 
+    def test_a_jog_gets_a_straight_way_only_over_paving(self):
+        town, *_rest = crossroads()
+        # the walk along the street, 2 m wide, with a side step of 1 m in it
+        nodes = [(20.0, 6.0), (40.0, 6.0), (41.0, 7.0), (60.0, 7.0)]
+        edges = [[0, 1, 0, 2], [1, 2, 0, 9], [2, 3, 0, 4]]
+        self.assertEqual(town.shorten(nodes, edges), 1)
+        a, b, flags, grade = edges[-1]
+        self.assertEqual((flags, grade), (0, 4))
+        self.assertGreater(abs(nodes[a][0] - nodes[b][0]), 10)
+        self.assertEqual([nodes[a][1], nodes[b][1]], [6.0, 7.0])
+        self.assertEqual(len(edges), 6)  # the two walks are cut where it joins them
+        # the same step over the lawn beside the walk
+        lawn = [(20.0, 9.0), (40.0, 9.0), (41.0, 10.0), (60.0, 10.0)]
+        self.assertEqual(town.shorten(lawn, [[0, 1, 0, 0], [1, 2, 0, 0], [2, 3, 0, 0]]), 0)
+        # and a corner is no jog
+        corner = [(20.0, 6.5), (6.5, 6.5), (6.5, 20.0)]
+        self.assertEqual(town.shorten(corner, [[0, 1, 0, 0], [1, 2, 0, 0]]), 0)
+
+    def test_the_room_of_a_walk_ends_at_its_edge(self):
+        town, *_rest = crossroads()
+        nodes = [(20.0, 6.0), (60.0, 6.0), (10.0, 4.0), (10.0, -4.0)]
+        edges = [[0, 1, 0, 0], [1, 0, 0, 0], [2, 3, 8, 0], [0, 1, 4, 0], [0, 1, 1, 0]]
+        town.rooms(nodes, edges)
+        right, left = divmod(edges[0][4], 16)  # to the east: the block is on the right
+        self.assertAlmostEqual(right, 14, delta=1)
+        self.assertAlmostEqual(left, 4, delta=1)
+        self.assertEqual(divmod(edges[1][4], 16), (left, right))
+        self.assertEqual(len(edges[2]), 5)
+        self.assertEqual([len(e) for e in edges[3:]], [4, 4])  # a street, stairs
+
 
 class Published(unittest.TestCase):
     def test_the_town_graph_is_consistent_and_keeps_to_its_limit(self):
@@ -246,9 +276,11 @@ class Published(unittest.TestCase):
         at = town["limit"]
         for x, z in points:
             self.assertTrue(at["x0"] - 1 <= x <= at["x1"] + 1 and at["z0"] - 1 <= z <= at["z1"] + 1)
-        for a, b, flags, grade in d["edges"]:
+        for a, b, flags, grade, *room in d["edges"]:
             self.assertTrue(0 <= a < len(points) and 0 <= b < len(points) and a != b)
             self.assertTrue(flags & ~15 == 0 and grade >= -1)
+            self.assertEqual(len(room), 0 if flags & 5 else 1)
+            self.assertTrue(all(0 <= v < 256 for v in room))
         osm = {p.get("osm") for p in town["places"]}
         for e in d["entrances"]:
             self.assertIn(e["osm"], osm)

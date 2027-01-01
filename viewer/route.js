@@ -4,7 +4,7 @@
 // the model. viewer/nav.js draws the route and guides.
 import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
-import { frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
+import { asWalked, frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
 import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
 
@@ -138,6 +138,7 @@ export function createRoute(app) {
       card.hidden = false; card.replaceChildren(text(none), clearButton());
       app.emit('route', null); return null;
     }
+    r = asWalked(r);
     current = { route: r, place, stepFree, again };
     if (!again) { const i = last.indexOf(place); if (i >= 0) last.splice(i, 1); last.unshift(place); last.length = Math.min(last.length, 2); }
     describe(); card.hidden = false;
