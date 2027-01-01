@@ -65,13 +65,20 @@ test('small pieces of work share a turn, and a long one ends it', async () => {
 });
 
 test('where pictures are slow, a turn does more work, so that a load does not take a picture for each small piece', async () => {
-  assert.deepEqual([0, 17, 60, 1000].map(sliceFor), [6, 6, 20, 40]);
+  assert.deepEqual([0, 17, 60, 180, 1000].map(sliceFor), [6, 6, 20, 60, 100]);
   const turns = async picture => { let t = 0, n = 0; const turn = sharing(async () => { n++; t += picture; return picture; }, sliceFor, () => t); for (let i = 0; i < 90; i++) { await turn(); t += 5; } return n; };
-  assert.equal(await turns(17), 45); assert.equal(await turns(180), 12);
+  assert.equal(await turns(17), 45); assert.equal(await turns(180), 8);
 });
 
 test('the shaders of a place take fewer pictures where pictures are slow', async () => {
   const builds = async picture => { let t = 0, n = 0; const meshes = Array.from({ length: 40 }, (_, i) => ({ material: { type: 'M', name: `${i}` } })), renderer = { info: { programs: [] }, compile() { t += 5; return new Set(); } };
     await compileGently(renderer, { traverse: f => meshes.forEach(f) }, null, null, { now: () => t, pause: async () => { n++; t += picture; } }); return n; };
   assert.equal(await builds(17), 20); assert.ok(await builds(180) <= 6);
+});
+
+test('the lights of the scene are looked for once in each turn of the shaders, and each compile gets them', async () => {
+  const sun = { isLight: true }, house = {}, got = []; let walks = 0; const proto = { traverseVisible(f) { walks++; f(house); f(sun); } }, scene = Object.create(proto), meshes = Array.from({ length: 8 }, (_, i) => ({ material: { type: 'M', name: `${i}` } }));
+  const renderer = { info: { programs: [] }, compile(_, __, target) { assert.equal(target, scene); const l = []; target.traverseVisible(o => l.push(o)); got.push(l); this.info.programs.push(1); return new Set(); } };
+  await compileGently(renderer, { traverse: f => meshes.forEach(f) }, null, scene, { now: () => 0, pause: async () => { assert.equal(scene.traverseVisible, proto.traverseVisible, 'the picture walks the scene itself'); } });
+  assert.equal(got.length, 8); assert.ok(got.every(l => l.length === 1 && l[0] === sun)); assert.equal(walks, 5);
 });

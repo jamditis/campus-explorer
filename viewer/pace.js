@@ -5,7 +5,7 @@
 // docs/STATE-MACHINES.md "Frame loop"
 import { frameSkip, frameTime } from './shot-math.js';
 
-const SLICE_MS = 6, SLICE_MOST_MS = 40;
+const SLICE_MS = 6, SLICE_MOST_MS = 100;
 /** Milliseconds of work between two pictures for a load behind a film, after a wait of `waited` ms for the last picture. Where pictures are slow, a fixed 6 ms to each made a load of 4 s take 28: the work keeps a quarter of the time. */
 export const sliceFor = waited => Math.min(SLICE_MOST_MS, Math.max(SLICE_MS, waited / 3));
 

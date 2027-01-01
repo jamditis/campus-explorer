@@ -41,7 +41,7 @@ export function compileReady(renderer, scene, camera, target = null, {
 
 /**
  * compileReady for everything under `root` while a film plays: a dozen new shaders asked for at once hold the next picture. One kind of material after
- * the other, and after `most` new shaders, or a slice of work (pace.js sliceFor), it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
+ * the other, and after `most` new shaders (more in a long slice), or a slice of work (pace.js sliceFor), it waits for them and for `pause()`. `known`: the kinds that have their shaders; they come
  * together at the end. A kind: a material's type and name, and whether its mesh has copies. `pause` may throw to end it.
  */
 export async function compileGently(renderer, root, camera, target, { into, known = new Set(), pause, most = 2, now = () => performance.now(), ...rest }) {
@@ -51,12 +51,16 @@ export async function compileGently(renderer, root, camera, target, { into, know
     const kind = [].concat(o.material).map(m => `${m.type}:${m.name}`).join() + !!o.isInstancedMesh + !!o.instanceColor;
     if (known.has(kind)) old.push(o); else if (fresh.has(kind)) fresh.get(kind).push(o); else fresh.set(kind, [o]);
   });
-  const count = () => renderer.info.programs.length, compile = meshes => compileReady(renderer, listOf(meshes), camera, target, { into, now, ...rest });
-  let under = [], had = count(), began = now(), slice = sliceFor(0);
+  const count = () => renderer.info.programs.length, compile = meshes => {
+    if (target) target.traverseVisible = f => lights.forEach(f); // three.js walks the whole scene for its lights in each compile; one that stands in for the scene would make it look up every program again
+    try { return compileReady(renderer, listOf(meshes), camera, target, { into, now, ...rest }); } finally { if (target) target.traverseVisible = walk; }
+  };
+  const walk = target?.traverseVisible, lit = () => { const list = []; target?.traverseVisible(o => { if (o.isLight) list.push(o); }); return list; };
+  let under = [], had = count(), began = now(), slice = sliceFor(0), lights = lit();
   for (const [kind, meshes] of fresh) {
     under.push(compile(meshes)); known.add(kind);
-    if (count() - had < most && now() - began < slice) continue;
-    await Promise.all(under); const from = now(); await pause(); under = []; had = count(); began = now(); slice = sliceFor(began - from);
+    if (count() - had < most + Math.floor(slice / 20) && now() - began < slice) continue;
+    await Promise.all(under); const from = now(); await pause(); under = []; had = count(); began = now(); slice = sliceFor(began - from); lights = lit();
   }
   if (old.length) under.push(compile(old));
   await Promise.all(under);

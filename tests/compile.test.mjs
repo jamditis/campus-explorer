@@ -99,8 +99,8 @@ test('behind a film new shaders are built two at a time, and a kind that is know
     compile(list) { const names = []; list.traverse(o => { const n = o.material.name, p = shared[n] ?? n; names.push(n); if (!programs.includes(p)) programs.push(p); }); calls.push(names); return new Set(names); },
   };
   const root = names => ({ traverse: f => names.map(mesh).forEach(f) }), known = new Set(), had = []; const pause = async () => { had.push(programs.length); };
-  await compileGently(renderer, root(['brick', 'brick2', 'roof', 'brick', 'glass', 'lawn', 'kerb']), {}, {}, { known, pause, now: () => 0 });
+  await compileGently(renderer, root(['brick', 'brick2', 'roof', 'brick', 'glass', 'lawn', 'kerb']), {}, { traverseVisible() {} }, { known, pause, now: () => 0 });
   assert.deepEqual(had, [2, 4], 'brick2 wears the shader of brick and costs no pause'); assert.deepEqual(calls[0], ['brick', 'brick']);
-  calls.length = had.length = 0; await compileGently(renderer, root(['roof', 'glass', 'roof']), {}, {}, { known, pause, now: () => 0 });
+  calls.length = had.length = 0; await compileGently(renderer, root(['roof', 'glass', 'roof']), {}, { traverseVisible() {} }, { known, pause, now: () => 0 });
   assert.deepEqual(calls, [['roof', 'glass', 'roof']]); assert.deepEqual(had, []);
 });
