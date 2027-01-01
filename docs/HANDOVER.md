@@ -153,6 +153,8 @@ How to go on:
      roof, pointed dormers, brackets along the slopes of a gable, a sign with two lines of words.
    - Past the edge of the plan the 40 streets that leave the town go on for 400 m as plain roadway, as wide as the town's own, with walks
      for 260 m. The walks, the widths of the streets that do not touch the town, and the windows of the buildings there are UNVERIFIED.
+   - The railroad bridge over Broad Street stands 70 m outside the plan as a model of its own (`broadbridge.py`). A visitor sees it from the
+     walking limit. Its opening, what is between its girders and its railing are UNVERIFIED.
    - The plan ends at x -720 and y 560. A house that stands across that edge is whole in the plan; the next ones are plain far
      houses, among them two west of s-287_556 that one sees well from the street.
    - Small buildings seen from the air that are not drawn, because no source gives their place well enough: garages north of

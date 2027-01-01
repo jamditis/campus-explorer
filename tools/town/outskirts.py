@@ -34,10 +34,12 @@ LINED = 390  # m round the town in which far.json has a line for each street (fa
 
 class Land:
     """Ground heights outside the plan: the elevation model, led over to the plan's at its edge.
-    `rim`: the heights of the ground as it is drawn there (seam.py)."""
+    `rim`: the heights of the ground as it is drawn there (seam.py). `more`: modules of the place
+    that stand outside its plan; `ground` of one puts the land right where the model is too coarse.
+    """
 
-    def __init__(self, p, far, rim=None):
-        self.p, self.f, self.rim = p, far, rim
+    def __init__(self, p, far, rim=None, more=()):
+        self.p, self.f, self.rim, self.more = p, far, rim, more
         self.x0, self.y0 = p.x0 - far["reach"], p.y0 - far["reach"]
         z, n = far["z"], far["nx"]
         low = min(v for v in z if v is not None)
@@ -54,6 +56,12 @@ class Land:
         return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
 
     def z(self, x, y):
+        out = self.coarse(x, y)
+        for own in self.more:
+            out = own.ground(x, y, out)
+        return out
+
+    def coarse(self, x, y):
         p = self.p
         cx, cy = min(max(x, p.x0), p.x1), min(max(y, p.y0), p.y1)
         w = max(0.0, 1 - math.hypot(x - cx, y - cy) / BLEND)
@@ -91,6 +99,18 @@ def crossings(lines):
     return found
 
 
+def joints_of(arms):
+    """A round piece where the ends of two streets [(line, half its width)] meet: each ends square,
+    and at a bend a wedge of grass would stay open between them."""
+    ends = [(Point(q), half) for g, half in arms for q in (g.coords[0], g.coords[-1])]
+    tree, out = STRtree([q for q, _ in ends]), []
+    for i, (q, half) in enumerate(ends):
+        for j in tree.query(q.buffer(0.1), predicate="intersects"):
+            if j > i:
+                out.append(q.buffer(min(half, ends[j][1]), quad_segs=4))
+    return out
+
+
 def eased(row, to, over=40.0):
     """A street's line (from the edge outward) that starts at `to`, the middle of the town's own
     roadway there, and comes to the map's line within `over` metres: the two lie up to some metres
@@ -126,15 +146,33 @@ def opening(edge, road, q, upright, slant):
     return (a, b) if max(a - here, here - b) < 5 else None
 
 
+def painted(row, q, marks, upright, way):
+    """The way of the yellow line: it goes on from the town's own, which need not be in the
+    middle, and comes to the middle of the street `row`. None when the town's is not at `q`."""
+    near = marks.intersection(q.buffer(3))
+    if near.is_empty:
+        return None
+    x0, y0, x1, y1 = near.bounds
+    dx, dy = way
+    if upright:
+        to = Point(q.x, (y0 + y1) / 2 + IN * dy / max(abs(dx), 0.1))
+    else:
+        to = Point((x0 + x1) / 2 + IN * dx / max(abs(dy), 0.1), q.y)
+    first = q.distance(Point(row[1])) < 1e-6  # row[0] lies inside the town
+    line = row[1:] if first else row[-2::-1]
+    return eased(line, to)
+
+
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
     the walks and how far the line goes are UNVERIFIED."""
     # on the edge itself a curb that runs along it can lie to either side
     just_in = core.buffer(-IN, join_style="mitre").exterior
-    edge, out = core.exterior, {"road": [], "line": [], "walk": []}
+    edge, out, arms = core.exterior, {"road": [], "line": [], "walk": []}, []
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
+        ruled = None  # where the yellow line goes, when it is not the street's middle
         for q, (dx, dy) in leaves(row, edge):
             upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
             slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
@@ -162,15 +200,19 @@ def streets(lanes, core, road=None, yellow=None):
             deep = 1 + (wide / 2 + VERGE + WALK) / slant
             back = (q.x - dx * deep, q.y - dy * deep)
             row = [back, *row] if q.equals(Point(row[0])) else [*row, back]
+            if mid and road is not None:
+                ruled = painted(row, q, just_in.intersection(yellow), upright, (dx, dy))
         line = LineString(row)
         out["road"].append(line.buffer(wide / 2, cap_style="flat", join_style="mitre"))
         if mid and not kind.startswith("motorway"):
-            out["line"] += [line.offset_curve(d).buffer(0.06, cap_style="flat")
-                            for d in (-0.15, 0.15)]  # fmt: skip
+            out["line"] += [LineString(ruled or row).offset_curve(d).buffer(0.053, cap_style="flat")
+                            for d in (-0.108, 0.108)]  # as the town's own  # fmt: skip
         if kind in WALKED:
             far = line.intersection(core.buffer(SEEN))
             a, b = (far.buffer(wide / 2 + VERGE + w, cap_style="flat") for w in (WALK, 0))
             out["walk"].append(a.difference(b))
+        arms.append((line, wide / 2))
+    out["road"] += joints_of(arms)
     out = {k: unary_union(v) for k, v in out.items()}
     cross = out["road"].buffer(1.0)  # no line over a crossing, no walk over a street
     joints = unary_union([q.buffer(9) for q in crossings([LineString(row) for _, row in lanes])])
@@ -207,7 +249,7 @@ def homes(m, ring, foot, eaves, wall, roof):
 def panes(m, ring, z, eaves):
     """The windows of a house beside the plan, two rows of them, of the town's glass: some of
     them have light at night."""
-    floors = max(1, round((eaves - z) / 2.9))
+    floors = max(1, min(round((eaves - z) / 2.9), int((eaves - z) / 2.45)))  # the top row fits
     high = (eaves - z) / floors
     for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
         d = math.hypot(bx - ax, by - ay)
@@ -242,34 +284,39 @@ def garden(rows, blocked, land, inner):
 
 
 def build(m, p, far, lay, drawn=None, rim=None, town=()):
-    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
+    """Returns the number of buildings, the trees: [x, y, height, radius, kind, ground], and the
+    kit's things out there (props.py `listed`).
     `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
     the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
     lines, which the streets that leave it go on from."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
-    land, core = Land(p, far, rim), box(p.x0, p.y0, p.x1, p.y1)
+    more = own.get("more", ())  # what stands out there and has a module of its own
+    land, core = Land(p, far, rim, more), box(p.x0, p.y0, p.x1, p.y1)
     reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
     shapes = {"core": inner}
     for key in ("river", "road", "green"):
         shapes[key] = p.shape(key, far)
     if far.get("lanes"):
-        more = streets(far["lanes"], core, *town)
-        whole = roadway(shapes["road"], more["road"], core)
-        shapes |= {"line": more["line"].intersection(whole), "road": whole}
+        out = streets(far["lanes"], core, *town)
+        whole = roadway(shapes["road"], out["road"], core)
+        shapes |= {"line": out["line"].intersection(whole), "road": whole}
         order = ("core", "river", "line", "road", "walk", "green")
-        shapes["walk"] = more["walk"].difference(whole)
+        shapes["walk"] = out["walk"].difference(whole)
         shapes = {k: shapes[k] for k in order}
     old, m.cell = m.cell, 1500.0
     bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
     disc = core.buffer(reach, quad_segs=6)
     shapes["out"] = box(*bounds).difference(disc)
-    creases = rim.creases(1.0) if rim else ()
+    creases = [*(rim.creases(1.0) if rim else ()), *(g for o in more for g in o.net())]
     for face, name in faces_of(shapes, bounds, far["step"], creases):
         if name not in ("core", "out"):
             drop = 1.2 if name == "river" else 0.0
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
-    rail = unary_union([LineString(r) for r in p.d["rails"]]).buffer(12)
+    for o in more:
+        o.build(m, land.z, shapes["road"])
+    rail = unary_union([LineString(r).buffer(12) for r in p.d["rails"]]
+                       + [o.footprint() for o in more])  # fmt: skip
     n, near = 0, []
     for i, (ring, tall) in enumerate(far["buildings"]):
         poly = Polygon(ring)
@@ -301,8 +348,10 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
             panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
+    shut += [o.footprint(23) for o in more]
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
-    return n, garden(near, blocked, land, core)
+    trees = garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
+    return n, trees, [row for o in more for row in o.shrubs(land.z)]
 
 
 def bands(m, ring, z, tall):

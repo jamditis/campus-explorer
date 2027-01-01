@@ -178,6 +178,15 @@ class Streets(unittest.TestCase):
         got = outskirts.streets(rows, self.core, road)["road"]
         self.assertEqual("Polygon", got.geom_type)
 
+    def test_the_yellow_line_goes_on_from_the_towns_own(self):
+        road, yellow = build.box(93, 0, 107, 200), build.box(100.6, 0, 100.9, 200)
+        rows = [[100, 200], [100, 420]]
+        for row in (rows, rows[::-1]):
+            got = outskirts.streets([["primary", row]], self.core, road, yellow)["line"]
+            at = lambda y, g=got: build.LineString([(0, y), (200, y)]).intersection(g).centroid.x  # noqa: E731
+            self.assertAlmostEqual(100.75, at(200.1), places=2)
+            self.assertAlmostEqual(100, at(300), places=2)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)
@@ -204,6 +213,21 @@ class Streets(unittest.TestCase):
         for y, a, b in ((200.1, 97, 103), (580, 97, 103), (700, 90, 110)):
             span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
             self.assertEqual((a, b), (span[0], span[2]), y)
+
+    def test_no_wedge_stays_open_where_two_rows_meet_at_a_bend(self):
+        lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [130, 420]]]]
+        got = outskirts.streets(lanes, self.core)["road"]
+        self.assertTrue(got.contains(build.Point(95.2, 300.4)))
+        self.assertEqual(0, len(got.interiors))
+
+    def test_no_window_reaches_over_its_wall(self):
+        ring = [(0, 0), (8, 0), (8, 8), (0, 8)]
+        for high, rows in ((2.5, 1), (4.5, 1), (5.0, 2), (7.5, 3), (11.0, 4)):
+            m = build.mesh_math.Mesh()
+            outskirts.panes(m, ring, 0, high)
+            points = [p for part in m.parts.values() for p in part[0]]
+            self.assertLess(max(z for *_, z in points), high, high)
+            self.assertEqual(rows, len({round(z, 3) for *_, z in points}) // 2, high)
 
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)

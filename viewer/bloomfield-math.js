@@ -65,17 +65,20 @@ export async function inLines(list, n, job) {
   if (failed) throw failed;
 }
 /**
- * The squares of a place that is shown already: `load`, `unpack` and `add` one after the other for each, `lines` side by side; one that fails is tried once more at
+ * The squares of a place that is shown already: `load`, `unpack`, `dress` and `add` one after the other for each, `lines` side by side, but the last two go through
+ * `apart(job)`, which runs one job at a time, a picture between two; one that is dressed and not wanted any more is dropped (`drop`); one that fails is tried once more at
  * the end. Before each step it waits for `held()` (a promise, or null), so that nothing is done behind a film, and it ends when they are not `wanted()` any more.
  */
-export async function bringRest(list, { lines, held, wanted, load, unpack, add }) {
+export async function bringRest(list, { lines, held, wanted, load, unpack, dress, add, drop, apart }) {
   const failed = [], go = async () => { while (held()) await held(); return wanted(); };
   const bring = async f => {
+    let dressed = null; // a root that is dressed and does not stand yet: nobody else lets go of it
     try {
       if (!await go()) return; const data = await load(f);
       if (!await go()) return; const root = await unpack(data, f);
-      if (await go()) add(root, f);
-    } catch (e) { console.warn(e); failed.push(f); }
+      await apart(async () => { if (await go()) { dressed = root; dress(root); } });
+      if (dressed) await apart(async () => { if (await go()) { dressed = null; add(root, f); } });
+    } catch (e) { console.warn(e); failed.push(f); } finally { if (dressed) drop(dressed); }
   };
   await inLines(list, lines, bring); await inLines(failed.splice(0), lines, bring);
 }
