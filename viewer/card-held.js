@@ -21,13 +21,15 @@ const BACK = `uniform sampler2D sharp, soft; uniform float k; varying vec2 vUv;
 const SHADE = `uniform float k; varying vec2 vUv;
   void main() { vec2 d = abs(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * k * smoothstep(1.0, 0.62, d.x) * smoothstep(1.0, 0.7, d.y)); }`;
 const SHOWN = 'vec3 shown(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }';
+/** The tone of the light: a strong colour behind the card, such as a red bench, leaves its paper the colour of paper. */
+const TONE = 'vec3 tone(vec3 a, float l) { return mix(vec3(1.0), clamp(a / max(l, 0.08), 0.88, 1.12), 0.3); }';
 const CARD_V = `varying vec2 vUv; varying vec3 vN, vSide, vEye;
   void main() { vUv = uv; vSide = normal; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vEye = p.xyz; gl_Position = projectionMatrix * p; }`;
 // the light on it is that of the soft picture: its mean gives the strength and the tone, its sides the slope of it
 const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; uniform float grip; varying vec2 vUv; varying vec3 vN, vSide, vEye;
   ${cellDiceGLSL('hash')}
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-${SHOWN}
+${SHOWN}${TONE}
   void main() {
     vec3 n = normalize(vN), c = paper * 0.84;
     if (vSide.z > 0.5) c = shown(texture2D(front, vUv).rgb); else if (vSide.z < -0.5) c = shown(texture2D(back, vec2(1.0 - vUv.x, vUv.y)).rgb);
@@ -35,7 +37,7 @@ ${SHOWN}
     float worn = smoothstep(0.013, 0.0, min(e.x, e.y) + 0.016 * (noise(vUv * 41.0) - 0.3));
     c = mix(c, vec3(0.97, 0.94, 0.86), worn * 0.5) * (0.985 + 0.03 * noise(vUv * 260.0));
     vec3 a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
-    c *= mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
+    c *= tone(a, l) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
     vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)} * sign(vSide.z), vUv.y) - vec2(0.08, 0.035), along = vec2(0.8, -0.6); // the thumb's shadow on the side to the eye
     c *= 1.0 - 0.42 * grip * smoothstep(0.065, 0.02, length(q - along * max(0.0, dot(q, along))));
     c += 0.13 * pow(max(dot(reflect(normalize(vEye), n), normalize(vec3(-0.3, 0.55, 0.78))), 0.0), 14.0);
@@ -44,11 +46,11 @@ ${SHOWN}
 
 const HAND_V = 'varying vec3 vN, vC; void main() { vC = color; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
 const HAND_F = `uniform sampler2D soft; varying vec3 vN, vC;
-  ${SHOWN}
+  ${SHOWN}${TONE}
   void main() {
     vec3 n = normalize(vN), a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
     vec3 c = vC * (0.42 + 0.78 * max(dot(n, normalize(vec3(-0.35, 0.6, 0.72))), 0.0));
-    gl_FragColor = vec4(shown(min(c, 1.0)) * mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04), 1.0);
+    gl_FragColor = vec4(shown(min(c, 1.0)) * tone(a, l) * clamp(0.76 + 0.5 * l, 0.76, 1.04), 1.0);
   }`;
 
 /** A ticket 1 high about its middle, with its two notches, its front to +z. Its caps are group 0, its rim group 1. */
