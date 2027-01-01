@@ -18,6 +18,8 @@ export function signalLight() {
 	vec3 transformed = position + spread * max( 1.0, off * ${LEAST} / way.w ) + way.xyz * ( off < signalMid ? ${NEAR} : ${PROUD} );`)
       .replace('#include <color_vertex>', '#include <color_vertex>\n\tif ( color.a < 1.0 ) vColor.a *= smoothstep( 0.05, 0.5, dot( way.xyz, normalize( cameraPosition - position ) ) ); // from the side a halo would be a streak')
       .replace('#include <fog_vertex>', `#include <fog_vertex>\n#ifdef USE_FOG\n\tvFogDepth *= ${THROUGH}; vFogPos *= ${THROUGH};\n#endif`);
+    // High adds light up before the tone mapping, where half a halo looks far more than half
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n#ifndef TONE_MAPPING\n\tdiffuseColor.a = pow( diffuseColor.a, 2.0 );\n#endif');
   };
   material.customProgramCacheKey = () => 'signal_light';
   const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material); mesh.name = 'signal_light'; mesh.frustumCulled = mesh.visible = false; mesh.userData.treeLod = true; // drawn or hidden here alone (look.js)
