@@ -963,7 +963,7 @@ export function createWorld(app, prepare, release = () => {}) {
   // ---- the campus leaves the graphics chip while another place is shown, on a phone, and is back before the way home ends ----
   const under = o => { for (let p = o; p; p = p.parent) if (p === group) return true; return false; };
   let stowing = 0; const shapes = new Set(); // stowing: a new number ends what still goes or comes; shapes: a mesh for each shape that has gone
-  /** In steps, as all that goes to the chip (upload.js): the pictures that only the campus wears, and the shapes whose numbers the page has. What only a download would bring back stays there. */
+  /** In steps, as all that goes to the chip (upload.js): the pictures that only the campus wears, and the shapes whose numbers the page has. What only a download would bring back stays there, and so do the sheets of the ground paint and the maps of the land (look.js): some go up in one piece of 20 MB and more, which holds the film of the way home. */
   function stow() {
     if (!small || !campusHeld) return;
     const my = ++stowing, wanted = () => my === stowing, worn = new Set(), used = new Set(), work = parts.stow(group.children);
@@ -972,7 +972,7 @@ export function createWorld(app, prepare, release = () => {}) {
       const g = o.geometry; if (!o.isMesh || o.userData.part || used.has(g) || !staysHere(g)) return; used.add(g);
       work.push({ bytes: STEP / 16, run() { g.dispose(); upload.gone(o); shapes.add(o); } });
     });
-    const off = pictures.gather([...new Set([...app.look.campusPictures, ...texturesOf(group)])].filter(t => !worn.has(t)), wanted).then(list => upload.pass(list.map(t => ({ bytes: STEP / 4, run: () => pictures.stow(t) })), wanted));
+    const off = pictures.gather([...texturesOf(group)].filter(t => !worn.has(t)), wanted).then(list => upload.pass(list.map(t => ({ bytes: STEP / 4, run: () => pictures.stow(t) })), wanted));
     return Promise.all([upload.pass(work, wanted), off]);
   }
   /** All of it goes to the chip again, in pieces: `inTurn(job)` does one when its turn comes. The promise is kept when it is there, or when the campus is stowed anew. */
