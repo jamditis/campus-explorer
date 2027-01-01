@@ -43,7 +43,7 @@ export function createCardView(app, held) {
     frame.append(head(card), name(card), facts, el('p', '', card.text), ...(card.note ? [el('p', 'ticket-small', card.note)] : []), sources, drew); back.replaceChildren(frame, stub);
     root.ariaLabel = card.title;
   }
-  /** `pictures`: { front, back, mesh, taken } for card-held.js; `day`: when it was found (YYYY-MM-DD); `closed` runs once at its end. */
+  /** `pictures`: { front, back, mesh } for card-held.js; `day`: when it was found (YYYY-MM-DD); `closed` runs once at its end. */
   function open({ card, day, pictures, closed = null }) {
     close({ atOnce: true }); done = closed; from = document.activeElement; over = false; level = null; write({ card, day });
     root.hidden = false; document.body.classList.add('holding'); held.open({ ...pictures, rect: rect() }); turn(false); free(); turnBtn.focus({ preventScroll: true });

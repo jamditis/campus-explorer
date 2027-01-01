@@ -52,16 +52,16 @@ export async function createCards(app) {
   addEventListener('storage', e => { if (e.key !== KEY && e.key !== null) return; record = load(); for (const r of app.smallRooms?.standing ?? []) if (here.has(r.id) === hasCard(record, cardIn(r.id)?.card.id)) lay(r); show(); humAt(0); check(); }); // another tab
 
   // ---- a card in the hand ----
-  function open(e, { mesh = null, sheet = null, taken = null, closed = null, at = null } = {}) {
+  function open(e, { mesh = null, sheet = null, closed = null, at = null } = {}) {
     const front = sheet ?? sheetOf(e); type.load();
-    large.open({ card: e.card, day: record.found[e.card.id], pictures: { front: front.map, back: backOf(), mesh, taken }, closed: () => { way = null; front.dispose(); type.settle(); closed?.(); check(); } });
+    large.open({ card: e.card, day: record.found[e.card.id], pictures: { front: front.map, back: backOf(), mesh }, closed: () => { way = null; front.dispose(); type.settle(); closed?.(); check(); } });
     way = { card: at, eye: app.camera.position.clone() }; app.say(wordsOf(e.card)); check();
   }
   function pick() {
     if (!near || large.shown || document.querySelector('dialog[open]')) return;
-    const e = near, { card } = e; here.delete(e.room); near = null;
+    const e = near, { card } = e; here.delete(e.room); near = null; away(e); // before the next picture, which stands behind the card
     record = withCard(merged(load(), record), card.id, dayOf(new Date())); save(); show();
-    open(e, { mesh: e.mesh, sheet: e.sheet, at: e.at, taken: () => away(e) }); chime(); app.emit('card', { id: card.id });
+    open(e, { mesh: e.mesh, sheet: e.sheet, at: e.at, closed: () => app.look.invalidateShadows() }); chime(); app.emit('card', { id: card.id });
   }
   grab.addEventListener('click', pick);
   addEventListener('keydown', e => { if (e.code === 'KeyE' && !grab.hidden && !e.repeat && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e)) { e.preventDefault(); pick(); } });
@@ -106,12 +106,12 @@ export async function createCards(app) {
 
   // ---- the cards in their places ----
   const cardIn = room => all.find(e => e.card.room === room);
-  /** Out of the world. Its picture stays for as long as it is in the hand. */
+  /** Out of the world. Its front stays for as long as it is in the hand. */
   function away({ mesh, glint }) {
-    app.look.forget(mesh); for (const o of [mesh, glint]) { o.removeFromParent(); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } glint.material.map.dispose(); app.look.invalidateShadows(); app.invalidate();
+    app.look.forget(mesh); for (const o of [mesh, glint]) { o.removeFromParent(); o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } glint.material.map.dispose();
   }
   function lay({ id, root, card: place }) {
-    const old = here.get(id); if (old) { here.delete(id); away(old); old.sheet.dispose(); humAt(0); }
+    const old = here.get(id); if (old) { here.delete(id); away(old); old.sheet.dispose(); humAt(0); app.look.invalidateShadows(); app.invalidate(); }
     const own = root && place && cardIn(id); if (!own || hasCard(record, own.card.id)) { check(); return; }
     const x = new THREE.Vector3(...place.across), y = new THREE.Vector3(...place.up), z = new THREE.Vector3().crossVectors(x, y), at = new THREE.Vector3(...place.at).addScaledVector(y, HIGH / 2), sheet = sheetOf(own);
     const mesh = new THREE.Mesh(cardShape(), [new THREE.MeshStandardMaterial({ map: sheet.map, roughness: 0.6, metalness: 0 }), new THREE.MeshStandardMaterial({ color: '#d8ccb0', roughness: 0.9, metalness: 0 })]);

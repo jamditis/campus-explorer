@@ -63,7 +63,7 @@ export function createHeld(app, calm) {
 
   const from = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1 }, rest = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, lean = new THREE.Vector2(), want = new THREE.Vector2();
   const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
-  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null;
+  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null, asked = false, painted = -1;
 
   /** What is on the canvas now becomes the picture behind the card: as it is, and soft. */
   function keep() {
@@ -93,39 +93,41 @@ export function createHeld(app, calm) {
     const flat = 1 - Math.abs(turn) / Math.PI;
     rest.q.setFromEuler(_e.set(REST[0] * flat + lean.y * LEAN, REST[1] * flat + lean.x * LEAN, REST[2] * flat, 'XYZ')).multiply(_q.setFromAxisAngle(Y, turn));
     const k = ease(t); hand.position.lerpVectors(from.p, rest.p, k); hand.quaternion.copy(from.q).slerp(rest.q, k); hand.scale.setScalar(from.s + (1 - from.s) * k);
-    const s = hand.scale.x; under.position.copy(hand.position).add(_v.set(0.012, -0.03, -0.08).multiplyScalar(s)); under.scale.set(s * SHAPE * 1.25 * Math.max(0.15, Math.abs(Math.cos(turn))), s * 1.18, 1); shade.uniforms.k.value = state === 'out' ? 0 : k * k;
+    const s = hand.scale.x; under.position.copy(hand.position).add(_s.set(0.012, -0.03, -0.08).multiplyScalar(s)); under.scale.set(s * SHAPE * 1.25 * Math.max(0.15, Math.abs(Math.cos(turn))), s * 1.18, 1); shade.uniforms.k.value = state === 'out' ? 0 : k * k;
     wall.uniforms.k.value = k;
     return Math.abs(turn - g) > 0 || Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002;
   }
+  const stir = () => { asked = true; app.invalidate(); };
   function draw() {
-    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000); last = now;
+    const now = performance.now(), dt = Math.min(0.1, (now - last) / 1000), { version } = face.uniforms.front.value; last = now;
+    if (!asked && version === painted) return; // something of the world asks for a picture, which is not seen: the card stays on the canvas as it is
+    asked = false; painted = version;
     if (state === 'in') t = Math.min(1, t + dt / FLY); else if (state === 'out') t = Math.max(0, t - dt / LEAVE);
     if (calm()) t = state === 'out' ? 0 : 1;
     if (state === 'out' && t === 0) { end(); return; }
     const moves = pose(dt) || t < 1;
     renderer.setRenderTarget(null); renderer.render(scene, eye);
-    if (moves) app.invalidate();
+    if (moves) stir();
   }
   function end() {
     off?.(); off = null; state = ''; app.instead = null; want.set(0, 0); lean.set(0, 0); face.uniforms.front.value = null;
     const then = done; done = null; app.invalidate(); then?.();
   }
   /**
-   * Picks the card up. `front`, `back`: its pictures; `mesh`: the card in the world, or null for one from the stack; `rect`: where the page keeps its place.
-   * `taken` runs when the world's picture is kept: the card may leave the world then.
+   * Picks the card up. `front`, `back`: its pictures; `mesh`: the card as it lay, which has left the world already, or
+   * null for one from the pile; `rect`: where the page keeps its place. The next picture of the world becomes the background.
    */
-  function open({ front, back, mesh, rect, taken }) {
+  function open({ front, back, mesh, rect }) {
     if (state) end();
     state = 'wait'; over = false; turn = 0; t = 0; box = rect; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh);
-    if (mesh) mesh.visible = false; // the picture behind is the place without it
-    off = app.on('drawn', () => { off(); off = null; keep(); app.look.sharpen(); taken?.(); state = 'in'; last = performance.now(); app.instead = draw; draw(); });
+    off = app.on('drawn', () => { off(); off = null; keep(); app.look.sharpen(); state = 'in'; last = performance.now(); app.instead = draw; asked = true; draw(); });
     app.invalidate();
   }
   /** Puts it away; `atOnce`: a walker goes on and wants to see the way. `then` runs at the end. */
   function close({ atOnce = false, then = null } = {}) {
     if (!state) { then?.(); return; }
     done = then; if (atOnce || state === 'wait' || calm()) { end(); return; }
-    from.p.copy(rest.p).add(_v.set(AWAY[0] * 2 * T * eye.aspect * -rest.p.z, AWAY[1] * 2 * T * -rest.p.z, 0)); from.q.setFromEuler(_e.set(0, 0, -0.5)); from.s = 0.12; state = 'out'; last = performance.now(); app.invalidate();
+    from.p.copy(rest.p).add(_v.set(AWAY[0] * 2 * T * eye.aspect * -rest.p.z, AWAY[1] * 2 * T * -rest.p.z, 0)); from.q.setFromEuler(_e.set(0, 0, -0.5)); from.s = 0.12; state = 'out'; last = performance.now(); stir();
   }
   /** Before a card can be picked up: its programs and pictures go to the graphics chip, so that the pick-up does not wait for them. */
   async function ready(...textures) {
@@ -135,10 +137,10 @@ export function createHeld(app, calm) {
   }
   return {
     open, close, ready, hand,
-    turn(on) { over = on; if (state) app.invalidate(); },
+    turn(on) { over = on; if (state) stir(); },
     /** How far the pointer is from the card's middle, -1 to 1 each way: the card leans that way. */
-    lean(x, y) { want.set(THREE.MathUtils.clamp(x, -1, 1), THREE.MathUtils.clamp(y, -1, 1)); if (state && !over) app.invalidate(); },
-    place(rect) { box = rect; if (state) { place(); app.invalidate(); } },
+    lean(x, y) { want.set(THREE.MathUtils.clamp(x, -1, 1), THREE.MathUtils.clamp(y, -1, 1)); if (state && !over) stir(); },
+    place(rect) { box = rect; if (state) { place(); stir(); } },
     get shown() { return !!state; }, get still() { return state === 'in' && t === 1 && turn === (over ? Math.PI : 0); },
   };
 }
