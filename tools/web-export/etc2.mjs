@@ -3,7 +3,7 @@
 // each (4 bits a channel, or 5 and the difference), and T, one colour by itself beside a colour in three lights. All channels count the same: an encoder that minds the blue less
 // leaves olive and green spots on grey. Pure; tests/etc2.test.mjs.
 const TABLE = [[2, 8], [5, 17], [9, 29], [13, 42], [18, 60], [24, 80], [33, 106], [47, 183]].map(([a, b]) => [a, b, -a, -b]), DIST = [3, 6, 11, 16, 23, 32, 41, 64];
-const KEEP = 96, LOWS = 48, TRIES = 6; // colour words and patterns of the last blocks that a new block may use again; colour words tried with every pattern
+const KEEP = 96, LOWS = 48, TRIES = 6, TINT = 3; // colour words and patterns of the last blocks that a new block may use again; colour words tried with every pattern; how much more the eye minds a block of another colour than grain
 const clamp = v => (v < 0 ? 0 : v > 255 ? 255 : v), q5 = v => clamp(v) * 31 / 255 + 0.5 | 0, q4 = v => clamp(v) * 15 / 255 + 0.5 | 0, x5 = i => i << 3 | i >> 2, x4 = i => i * 17, signed = v => v << 29 >> 29, RGB = [0, 1, 2];
 // pixel i of a block stands at x = i >> 2, y = i & 3; the halves side by side, and one over the other
 const HALVES = [[[0, 1, 2, 3, 4, 5, 6, 7], [8, 9, 10, 11, 12, 13, 14, 15]], [[0, 1, 4, 5, 8, 9, 12, 13], [2, 3, 6, 7, 10, 11, 14, 15]]];
@@ -89,27 +89,34 @@ function pattern() {
   let lo = 0; for (let i = 0; i < 16; i++) { let m = 0; for (let j = 1; j < 4; j++) if (errs[i * 4 + j] < errs[i * 4 + m]) m = j; lo |= m >> 1 << i + 16 | (m & 1) << i; }
   return lo >>> 0;
 }
+/** How far the whole block goes to another colour: 16 times the squared error of its mean. */
+function shift({ colours, part }, lo) {
+  let r = 0, g = 0, b = 0;
+  for (let i = 0; i < 16; i++) { const o = part[i] * 12 + ((lo >>> i + 16 & 1) << 1 | lo >>> i & 1) * 3; r += colours[o] - px[i * 3]; g += colours[o + 1] - px[i * 3 + 1]; b += colours[o + 2] - px[i * 3 + 2]; }
+  return (r * r + g * g + b * b) / 16;
+}
 
 /**
  * The blocks of a picture: `rgba`, `w` x `h` pixels, both multiples of 4. `cheap`: the squared error over a block that 4 bytes may cost which the blocks before have not said. Such a
- * word packs into 2 bytes, so a file of thin lines halves, and its lines keep their place and nearly their colour.
+ * word packs into 2 bytes, so a file of thin lines halves, and its lines keep their place and nearly their colour. A colour word and a pattern that stood together before pack as one: they cost nothing,
+ * two that did not cost half.
  */
 export function encode(rgba, w, h, { cheap = 0 } = {}) {
   const src = new Uint32Array(rgba.buffer, rgba.byteOffset, w * h), out = new DataView(new ArrayBuffer(w * h / 2)), flat = new Map(), known = new Map(), lows = new Map(); let at = 0;
   const use = (map, k, v, most) => { map.delete(k); map.set(k, v); if (map.size > most) map.delete(map.keys().next().value); };
   function block(same) {
     let [hi, e] = halves(); if (e > 300) { const [t, te] = tee(); if (te < e) { hi = t; e = te; } }
-    const fresh = paints(hi); errorsOf(fresh); if (!cheap || same) return [hi, pattern()];
+    const fresh = { ...paints(hi), said: new Set() }; errorsOf(fresh); if (!cheap || same) return [hi, pattern()];
     const tries = []; let most = Infinity; // the best words that are known, and the new one
     for (const [word, p] of known) { const n = errorsOf(p, most); if (n >= most) continue; tries.push({ word, p, e: n, more: 0 }); if (tries.length > TRIES) { tries.sort((a, b) => a.e - b.e).pop(); } if (tries.length === TRIES) most = Math.max(...tries.map(t => t.e)); }
     if (!known.has(hi)) tries.push({ word: hi, p: fresh, e, more: cheap });
     let best = { cost: Infinity };
     for (const { word, p, e, more } of tries) {
       if (e + more >= best.cost) continue; errorsOf(p);
-      if (e + more + cheap < best.cost) best = { cost: e + more + cheap, word, p, lo: pattern() };
-      for (const lo of lows.keys()) { let n = more; for (let i = 0; i < 16 && n < best.cost; i++) n += errs[i * 4 + ((lo >>> i + 16 & 1) << 1 | lo >>> i & 1)]; if (n < best.cost) best = { cost: n, word, p, lo }; }
+      const own = pattern(), cost = e + more + (p.said.has(own) ? 0 : cheap) + shift(p, own) * TINT; if (cost < best.cost) best = { cost, word, p, lo: own };
+      for (const lo of lows.keys()) { let n = more + (p.said.has(lo) ? 0 : cheap / 2); for (let i = 0; i < 16 && n < best.cost; i++) n += errs[i * 4 + ((lo >>> i + 16 & 1) << 1 | lo >>> i & 1)]; if (n < best.cost && (n += shift(p, lo) * TINT) < best.cost) best = { cost: n, word, p, lo }; }
     }
-    use(known, best.word, best.p, KEEP); use(lows, best.lo, 1, LOWS); return [best.word, best.lo];
+    best.p.said.add(best.lo); use(known, best.word, best.p, KEEP); use(lows, best.lo, 1, LOWS); return [best.word, best.lo];
   }
   for (let y = 0; y < h; y += 4) for (let x = 0; x < w; x += 4, at += 8) {
     const o = y * w + x, first = src[o]; let same = true; for (let i = 0; i < 16; i++) { const v = src[o + (i & 3) * w + (i >> 2)]; same &&= v === first; px[i * 3] = v & 255; px[i * 3 + 1] = v >> 8 & 255; px[i * 3 + 2] = v >> 16 & 255; }

@@ -12,8 +12,8 @@ const { createPictures } = await import('../viewer/pictures.js'), { Blocks, read
 const TOOLS = new URL('../tools/web-export/', import.meta.url), skip = !existsSync(new URL('node_modules/sharp', TOOLS)) && 'npm ci in tools/web-export first';
 const build = () => import(new URL('paint_etc.mjs', TOOLS));
 const GREY = [121, 121, 119], WHITE = [238, 238, 232], YELLOW = [212, 175, 55], GREEN = [37, 95, 50];
-/** A sheet with a slanted line across it, its edge soft over a pixel. */
-const sheet = (ground, line, w = 64, h = 64) => { const a = new Uint8Array(w * h * 4).fill(255); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.max(0, Math.min(1, 2.5 - Math.abs(x - y * 0.6 - 12))); for (let c = 0; c < 3; c++) a[(y * w + x) * 4 + c] = Math.round(ground[c] + (line[c] - ground[c]) * k); } return a; };
+/** A sheet with a bent line across it, its edge soft over a pixel. */
+const sheet = (ground, line, w = 64, h = 64) => { const a = new Uint8Array(w * h * 4).fill(255); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const k = Math.max(0, Math.min(1, 2.5 - Math.abs(x - y * 0.6 - 12 - 9 * Math.sin(y / 23)))); for (let c = 0; c < 3; c++) a[(y * w + x) * 4 + c] = Math.round(ground[c] + (line[c] - ground[c]) * k); } return a; };
 const off = (a, b) => { let sum = 0, most = 0; for (let i = 0; i < a.length; i++) { const d = Math.abs(a[i] - b[i]); sum += d * d; most = Math.max(most, d); } return { rms: Math.sqrt(sum / (a.length * 0.75)), most }; };
 
 test('flat ground keeps its colour: grey within 2 of 255, any other within 4', () => {
@@ -26,6 +26,11 @@ test('a painted line keeps its place and colour, and a file with fewer new words
     const a = sheet(ground, line, 256, 256), fine = encode(a, 256, 256), lean = encode(a, 256, 256, { cheap: 1200 }), best = off(a, decode(fine, 256, 256)), less = off(a, decode(lean, 256, 256)), size = b => gzipSync(b, { level: 9 }).length;
     assert.ok(best.rms < 3, `${line} on ${ground}: ${best.rms}`); assert.ok(less.rms < 4, `${line} on ${ground}: ${less.rms}`); assert.ok(size(lean) < size(fine), `${size(lean)} of ${size(fine)} bytes`);
   }
+});
+
+test('a faint line stays the colour it is: no block of it goes to another one', () => {
+  const a = sheet([120, 112, 100], [92, 112, 134], 256, 256), b = decode(encode(a, 256, 256, { cheap: 1000 }), 256, 256);
+  for (let y = 0; y < 256; y += 4) for (let x = 0; x < 256; x += 4) for (let c = 0; c < 3; c++) { let sum = 0; for (let i = 0; i < 16; i++) { const o = ((y + (i >> 2)) * 256 + x + (i & 3)) * 4 + c; sum += b[o] - a[o]; } assert.ok(Math.abs(sum) / 16 < 10, `${x} ${y} ${c}: ${sum / 16}`); }
 });
 
 test('the noise of webp beside a line goes, and a half-size copy has the mean of the light', { skip }, async () => {
