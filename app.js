@@ -29,6 +29,8 @@ import { sunPosition, zonedDate, zonedParts } from './viewer/sun.js';
 import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-math.js';
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
+import { floorPose } from './viewer/pose-math.js';
+import { BUILT, LAYER, SUNK, TOWN_LAND, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
@@ -500,6 +502,52 @@ function clampView() {
   if (app.state.mode === 'orbit') controls.target.copy(clampToLimit(controls.target, app.limit));
 }
 
+// the Orbit camera stays over the ground under it (pose-math.js floorPose), however it got there
+const stoodEye = new THREE.Vector3(NaN), stoodAim = new THREE.Vector3(); // the pose last looked at: a still view costs nothing
+for (const type of ['tile', 'tile:gone', 'level', 'ground', 'away']) app.on(type, () => stoodEye.setX(NaN)); // the ground there may be another now
+const _from = new THREE.Vector3(), DOWN = new THREE.Vector3(0, -1, 0);
+const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls of most buildings
+/**
+ * The height of the ground under a point at height `y`, above `y` when the point has sunk into it; null where it is not known. Told by
+ * the land's sheets (ground-math.js landIn, BUILT), so a roof, a floor or a footing is not taken for it. In a town, which has its net of land
+ * heights, else the lowest surface. In a building the terrain is cut under, a surface farther over the point than a storey is a roof.
+ * Where the full tiles are not in, the last detail level tells, by the lowest round the point when the point is far under it.
+ */
+function groundUnder(x, z, y) {
+  const w = app.world; let low;
+  if (w.isReady(x, z)) {
+    // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
+    const sheets = top => {
+      let found = false;
+      return surfacesDown(from => {
+        const h = !found && w.raycast(_from.set(x, from, z), DOWN, from + 500); if (!h) return null;
+        const name = h.object.name, cat = [].concat(h.object.material)[0]?.userData.cat ?? ''; // bark is no land
+        const hit = { y: h.point.y, ny: (app.away ? !TOWN_LAND.test(name) : BUILT.test(name)) ? 0 : h.normal.y, name, cat };
+        found = walkable(hit) && hit.y <= y + SUNK;
+        return hit;
+      }, top);
+    };
+    let near = sheets(y + SUNK + LAYER); // what stands higher over the point is not asked for
+    if (!(near.at(-1) <= y + SUNK)) near = sheets(app.bounds.max.y + 50); // sunk under all the land there
+    const land = landIn(near, y);
+    if (land !== null) return land;
+    low = w.groundsAt(x, z).at(-1) ?? null;
+    return app.away || low <= y + LAYER ? low : null;
+  }
+  low = w.roughGroundAt(x, z); // the highest surface of the last level, a roof as well as the land
+  if (low > y + LAYER) for (const [dx, dz] of AROUND) low = Math.min(low, w.roughGroundAt(x + dx, z + dz) ?? low); // under the land only if it stands over the point all round
+  return low;
+}
+function holdOverGround() {
+  // the film and the ride place their own camera, which looks up from low down
+  if (app.state.mode !== 'orbit' || app.view.owner === 'film' || app.view.owner === 'ride') return;
+  const eye = camera.position, aim = controls.target;
+  if (eye.distanceToSquared(stoodEye) < 1e-6 && aim.distanceToSquared(stoodAim) < 1e-6) return;
+  const next = floorPose({ position: eye, target: aim }, groundUnder);
+  if (next) { eye.copy(next.position); aim.copy(next.target); camera.lookAt(aim); }
+  stoodEye.copy(eye); stoodAim.copy(aim);
+}
+
 // ---- idle sway: in a storm the trees move while the view is still (look.js sway), and a flag or water near by waves in any
 // weather. A slow redraw loop, 14 frames a second for the trees (8 on the lite profile), that stops 2 minutes after the last input, while the tab is hidden, and on a
 // phone whose battery is low and not charging (Battery API, where there is one). Any input starts it again. ----
@@ -581,6 +629,7 @@ function run(now, woken) {
   app.emit('frame', { dt, time: now });
   if (mode === 'orbit') orbit(moving ? dt : Math.min(dt, pace.interval / 1000)); else { gliding = false; app.player.step(dt, app.input.update(dt)); }
   clampView();
+  holdOverGround();
   const want = lens ?? FOV[mode];
   if (Math.abs(fov - want) > 0.05) { fov += (want - fov) * (1 - Math.exp(-dt * 6)); camera.fov = fov; camera.updateProjectionMatrix(); }
   const changed = cameraChanged();

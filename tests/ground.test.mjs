@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB } from '../viewer/ground-math.js';
+import { walkable, scanDown, groundAhead, surfacesDown, glideFrom, CLIMB, BUILT, TOWN_LAND, landIn } from '../viewer/ground-math.js';
 
 // A column of surfaces under one point, highest first, as a ray straight down meets them.
 const column = list => top => list.find(s => s.y < top) ?? null;
@@ -68,4 +68,25 @@ test('follow me glides from the chosen storey, or from the higher of the two on 
   assert.equal(glideFrom(137, 130), 130, 'down to the ground');
   assert.equal(glideFrom(131, 130), 131, 'downhill between fixes: from the feet, never under the slope');
   assert.equal(glideFrom(130, 131.5), 131.5, 'uphill between fixes');
+});
+
+test('the land under a point is told by its sheets: close ones are one ground, a deck with room under it is not', () => {
+  assert.equal(landIn([100], 104), 100);
+  assert.equal(landIn([100], 90), 100, 'sunk into it: the ground is above');
+  assert.equal(landIn([102, 100], 100.5), 102, 'a far sheet just under the terrain is the same ground');
+  assert.equal(landIn([102, 100], 90), 102, 'and from far under both');
+  assert.equal(landIn([106, 100], 101.5), 100, 'under a bridge the road is the ground');
+  assert.equal(landIn([106, 100], 107), 106, 'over it the bridge is');
+  assert.equal(landIn([], 100), null);
+});
+
+test('what was built is told from the land, whatever the land is called', () => {
+  for (const name of ['SW_ground_quads_lawn_-1_0', 'Terrain_LiDAR_DTM_1m_pf_1', 'M3b_north_LiDAR_DTM_1m_west_rail_corridor_UNVERIFIED_seam_mesh', 'WF_east_dorm_LiDAR_terrain_patch_UNVERIFIED', 'Context_skirt_lite_3']) assert.ok(!BUILT.test(name), name);
+  for (const name of ['SW_Blanton_Hall_ground_walls001', 'SW_Richardson_Hall_ground_entrance_1', 'SW_Red_Hawk_Deck_levels_slabs_UNVERIFIED', 'far_houses_osm']) assert.ok(BUILT.test(name), name);
+});
+
+test('in a town only its ground meshes are land: no roof, wall, trim or prop box', () => {
+  for (const name of ['BF_city_lawn_0_0', 'BF_SW_asphalt_painted_bloomfield_UNVERIFIED', 'BF_walk_squares_UNVERIFIED_1_0', 'BF_far_lawn_UNVERIFIED', 'BF_kerb_UNVERIFIED', 'BF_platform_asphalt']) assert.ok(TOWN_LAND.test(name), name);
+  for (const name of ['BF_roof_concrete_0_0', 'BF_wall_brick', 'BF_trim_metal', 'BF_station_canopy', 'BF_fence_wall_8a4636', 'BF_platform_edge', 'BF_rail_steel', 'prop_solids']) assert.ok(!TOWN_LAND.test(name), name);
+  assert.ok(BUILT.test('prop_solids'));
 });
