@@ -145,3 +145,8 @@ test('a picture that does not come back stops the way home, and the next one bri
   let broken = true; const { p, list, gl, send } = await away({ gate: async () => { if (broken) throw new Error('no memory'); } }); list.forEach(p.stow); const warn = console.warn; console.warn = () => {};
   try { await assert.rejects(p.unstow(send), /3 pictures did not come back/); } finally { console.warn = warn; } assert.deepEqual([gl.size, p.stats.stowed, p.stats.sent], [0, 3, 0]); broken = false; await p.unstow(send); assert.deepEqual([gl.size, p.stats.stowed], [3, 0]);
 });
+test('a way home that waits for the work of the one before it fails with that work', async () => {
+  let fail; const held = new Promise((_, no) => { fail = no; }); held.catch(() => {}); let hold = true; const { p, list, send } = await away({ gate: () => hold && held }); let wanted = true; list.forEach(p.stow); const warn = console.warn; console.warn = () => {};
+  try { const first = p.unstow(send, () => wanted); wanted = false; const next = p.unstow(send); fail(new Error('no memory')); await first; await assert.rejects(next, /3 pictures did not come back/); } finally { console.warn = warn; }
+  hold = false; await p.unstow(send); assert.equal(p.stats.stowed, 0);
+});

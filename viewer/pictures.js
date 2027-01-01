@@ -144,11 +144,11 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
     },
     /** Bring all that was stowed, or as much as `wanted()` lets through: `send(texture)` takes it to the GPU, and the next ones are read when it is there. What an earlier call still brings is waited for too. Fails when one does not come: it is stowed still, for the next call. */
     async unstow(send, wanted = () => true) {
-      const lost = [], one = async t => { if (await back(t)) await send(t); else if (from.has(t)) lost.push(t); };
-      await Promise.all(Array.from({ length: ALL_HERE }, async () => { for (let t; ([t] = stowed, t) && wanted();) { stowed.delete(t); const job = one(t).finally(() => flying.delete(job)); flying.add(job); await job; } }));
-      if (wanted()) await Promise.all(flying);
-      if (lost.length) { for (const t of lost) { sent.delete(t); stowed.add(t); } throw new Error(`${lost.length} pictures did not come back`); }
-      if (wanted()) for (const o of from.values()) delete o.blob;
+      const list = [...stowed], one = async t => { if (await back(t)) await send(t); else if (from.has(t)) { sent.delete(t); stowed.add(t); } };
+      await Promise.all(Array.from({ length: ALL_HERE }, async () => { for (let t; wanted() && (t = list.shift());) if (stowed.delete(t)) { const job = one(t).finally(() => flying.delete(job)); flying.add(job); await job; } }));
+      if (wanted()) await Promise.all(flying); if (!wanted()) return;
+      if (stowed.size) throw new Error(`${stowed.size} pictures did not come back`);
+      for (const o of from.values()) delete o.blob;
     },
     /** `files` in use, textures whose picture is still `here`, those whose picture was `sent` and let go, and those that are `stowed`. */
     get stats() { return { files: held.size, here: [...from.keys()].filter(t => !gone(t.image)).length, sent: sent.size, stowed: stowed.size }; },

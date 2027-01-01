@@ -9,7 +9,7 @@ function chip({ many = true } = {}) {
   const bytes = a => (ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : new Uint8Array(a));
   const all = new Set();
   Object.assign(gl, {
-    draws, all, createBuffer: () => { const b = { data: null, target: 0 }; all.add(b); return b; }, deleteBuffer: b => all.delete(b), getParameter: () => null, bindVertexArray() {},
+    draws, all, createBuffer: () => { const b = { data: null, target: 0 }; all.add(b); return b; }, deleteBuffer: b => all.delete(b), getParameter: () => null, bindVertexArray() {}, isContextLost: () => gl.lost === true,
     bindBuffer(t, b) { // WebGL: a buffer first bound for corners is never bound for points, and the other way round
       if (b && t !== gl.COPY_WRITE_BUFFER) { assert.ok(!b.target || b.target === t, 'a buffer changes what it is for'); b.target = t; } else if (b) assert.ok(b.target, 'a buffer is written before it has a use');
       bound[t] = b;
@@ -117,7 +117,8 @@ test('pages of the campus leave the chip and come back with their bytes; one tha
 test('a page on its way back: a lost context brings it at once, and one that leaves again half way comes back whole', () => {
   const s = setup(), root = tile(s.scene, s.parts, ...Array.from({ length: 3000 }, (_, i) => mesh(i % 20, i / 300, 0))), was = draw(s), buffers = s.gl.all.size, run = list => list.forEach(w => w.run());
   run(s.parts.stow([root])); const some = s.parts.unstow(); assert.ok(some.length > 3, `${some.length} pieces`); run(some.slice(0, 2)); for (const b of s.gl.all) b.data = null; s.parts.restore(); run(some.slice(2)); assert.deepEqual(draw(s), was);
-  run(s.parts.stow([root])); run(s.parts.unstow().slice(0, 2)); run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers, 'this list keeps two of the lost context, and the page has none'); run(s.parts.unstow()); assert.deepEqual(draw(s), was);
+  run(s.parts.stow([root])); s.gl.lost = true; run(s.parts.unstow()); s.gl.lost = false; s.parts.restore(); assert.deepEqual(draw(s), was, 'all of the way back while the context was lost');
+  run(s.parts.stow([root])); run(s.parts.unstow().slice(0, 2)); run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers, 'two are left here of the context that was lost, and the page has none'); run(s.parts.unstow()); assert.deepEqual(draw(s), was);
 });
 
 test('a level that stands in whole numbers under a scale and a place lies where it stood', () => {
