@@ -2,11 +2,21 @@
 //   node tools/kit/cards/render.mjs SCENE.glb OUT.png      (the site built with tools/web-export/site.sh)
 // The scene's extras hold `trees`: [kind, x, y, foot, height]. z is up in it, the picture is 1500 x 1000. Then: cwebp, and the
 // file's sha256 in viewer/cards.json.
-import { readFileSync } from 'node:fs';
-import { open, serve, waitFor } from '../../viewer-test/lib.mjs';
+import { spawnSync } from 'node:child_process';
+import { mkdirSync, readFileSync } from 'node:fs';
+import { open, ROOT, serve, waitFor } from '../../viewer-test/lib.mjs';
 
 const VIEW = { eye: [-8, -17, 2.1], at: [0.9, 15, 3.5], fov: 30, time: '2026-10-20T16:35:00-04:00', exposure: 1.65 };
 const UP = 120; // metres: the scene stands above the ground map, whose shade would fall on its grass
+
+// run again under the locks of shots.mjs (the working tree, whose site this serves, then the one browser) and a time limit, as viewer-test/offline.mjs does
+const LOCK = process.env.SHOTS_LOCK || '/tmp/campus-shots';
+if (!process.env.CARD_RENDER_LOCKED) {
+  const mask = process.umask(0);
+  try { mkdirSync(LOCK, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); }
+  const r = spawnSync('flock', ['-x', ROOT, 'flock', '-x', LOCK, 'timeout', '-k', '30', '20m', process.execPath, ...process.argv.slice(1)], { stdio: 'inherit', env: { ...process.env, CARD_RENDER_LOCKED: '1' } });
+  process.exit(r.status ?? 1);
+}
 
 const [glb, out] = process.argv.slice(2), site = await serve(), { browser, page, problems } = await open(`${site.url}?tiles=1&quality=high&lite=0`, { width: 1500, height: 1000 });
 await waitFor(page, 'loaded');
