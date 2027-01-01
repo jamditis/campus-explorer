@@ -123,6 +123,8 @@ for f in $B/raw/*.glb; do
   if [ "$SCENE" = sw ]; then
     node meshopt-float.mjs "$S/$C.glb" || fail "compress $C"
   fi
+  # wires and rails so long that optimize's grid is coarser than they are thick get their exact points back (lines.mjs)
+  cp $W/lines.mjs $W/pack.mjs $W/tex.mjs ./; node lines.mjs put $f $S/$C.glb || fail "thin parts $C"
   # optimize leaves an unused second copy of every instance transform in the file: drop it
   cp $W/compact.mjs $W/pack.mjs $W/tex.mjs ./; node compact.mjs $S/$C.glb || fail "compact $C"
   # fixes kept as scripts on the exported tile (tile_scripts.json, #542) run on every fresh export of that tile;
