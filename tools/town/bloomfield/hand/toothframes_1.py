@@ -13,6 +13,7 @@ from pathlib import Path
 import build as town
 import looks
 import sides
+from entrances import lamps
 from openings import Face
 from shapely.geometry import LineString, Polygon
 from shapely.geometry.polygon import orient
@@ -70,6 +71,9 @@ def block(m, p, b, known):
         if b["id"] == ARCHED:
             basement(w, b["low"], doors)
             if head and doors:
+                for q, kind, _ in body.row(wall, 1, 0.0) or []:  # four low windows
+                    if kind not in sides.DOORS and abs(q - doors[0]) > 2.6:
+                        w.flat(q - 0.45, q + 0.45, b["low"] + 0.6, b["low"] + 1.15, "glass", 0.08)
                 entrance(m, w, doors[0], b["low"])
                 court(m, p, w)
 
@@ -98,6 +102,7 @@ def entrance(m, w, mid, low):
     doorway(w, mid, low + LANDING)
     for out, z in ((1.5, LANDING), (1.82, 0.3), (2.14, 0.15)):
         w.slab(mid - 1.9, mid + 1.9, low - 0.4, low + z, out, "pale")
+    lamps(w, mid, 1.75, low + LANDING + 1.75)
     along = w.u
     for s in (mid - 2.25, mid + 2.25):
         c = w.at(s, 0, 1.75)[:2]

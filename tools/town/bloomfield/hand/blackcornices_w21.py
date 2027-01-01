@@ -60,7 +60,8 @@ def build(m, p):
         kit.block(m, p, b, known, b["look"], near, p.shape("road"), 2)
     finally:
         fronts.Block = plain
-    mats = {"black": looks.paint("#1f2123", "metal"), "green": ("grass", "hedge_4d6b3c", "#4d6b3c")}
+    mats = {"black": looks.paint("#1f2123", "metal"),
+            "green": ("grass", "SW_foliage_hedge_4d6b3c", "#4d6b3c")}  # fmt: skip
     ring, top = b["body"][0]
     ring = list(Polygon(ring).buffer(0).exterior.coords)
     if not Polygon(ring).exterior.is_ccw:

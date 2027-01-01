@@ -42,6 +42,7 @@ import porches
 import props
 import shapely
 import sides
+import skyholes
 import treebeds
 import verges
 from cuttings import deck_heights
@@ -462,6 +463,14 @@ def rehearse(p, table, hand):
     return trial, m
 
 
+def mended(holes, own, once, bounds):
+    """The cuts in the ground without those that nothing in the rehearsal `once` covers: under a
+    part that a house does not draw the ground goes on. What the place builds itself (`own`) is not
+    in the rehearsal and stays cut, or a brook or a pool would be laid over."""
+    left = skyholes.left_open(once, holes.difference(own), bounds)
+    return holes.difference(left.buffer(0.02).difference(own))
+
+
 def front_walks(p, trial, d):
     """The walks to the doors of all houses (frontwalks.py), and why a door has none."""
     paved = [d[k] for k in ("pave", "yard", "lot")]
@@ -783,6 +792,7 @@ def main(folder, out, window=None):
     holes = unary_union([made, *(footprint(b) for b in p.d["buildings"] if b["id"] not in drawn)])
     street = p.own.streetscape
     trial, once = rehearse(p, table, hand)
+    holes = mended(holes, p.own.holes(), once, p.window.bounds)
     way = lambda b: heading(b, table.get(b["id"]), road)  # noqa: E731
     p.drives = driveways.rows(p.d["buildings"], table, way, road, footprint)
     d = surfaces(p, hand, once.gates)
@@ -831,6 +841,8 @@ def main(folder, out, window=None):
         print("inside out:", name, " x ".join(map(str, size)), "m, middle at", at)
     known = sum(letters.drawn.values())
     print(f"boards that nobody read: {len(letters.drawn)}, {known} with the map's trade")
+    for at, area in skyholes.town(m, p.window.bounds):
+        print(f"no surface under the sky: {area} m2 round {at[0]}, {at[1]}")
     for text, x, y in letters.past:
         print(f"reaches past its wall: {text!r} at {x:.1f}, {y:.1f}")
     if window:

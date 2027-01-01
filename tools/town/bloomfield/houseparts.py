@@ -489,3 +489,16 @@ def bay(f, ring, fields, mats, wins, roof=None):
     if roof:
         f.face([(*p, roof) for p in ring], mats["roof"])
         f.face([(*p, fields[0][0]) for p in ring], mats["case"], (0, 0, -1))
+
+
+def coat(w, s0, s1, z0, z1, holes, mat, out=0.015):
+    """Paint or other cladding on a part of a wall that stands, round its windows `holes`
+    [(from, to, low, high)]: one strip after another from the foot up."""
+    levels = sorted({z0, z1, *(z for q in holes for z in q[2:] if z0 < z < z1)})
+    for low, high in zip(levels, levels[1:], strict=False):
+        s = s0
+        for a, b, *_ in sorted(q for q in holes if q[2] < high - 1e-3 and q[3] > low + 1e-3):
+            if s < a:
+                w.flat(s, min(a, s1), low, high, mat, out)
+            s = max(s, b)
+        w.flat(s, s1, low, high, mat, out)

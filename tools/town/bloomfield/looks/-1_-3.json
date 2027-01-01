@@ -5,9 +5,9 @@
    "#ddd2bb"
   ],
   "trim": "#7d4b3c",
-  "roof": "#755950",
-  "frame": "#26282b",
-  "door": "#26282b",
+  "roof": "#86483a",
+  "frame": "#3b2c25",
+  "door": "#3b2c25",
   "parts": [
    [
     0,
@@ -113,7 +113,7 @@
       "sash"
      ]
     ],
-    "+": [
+    "2": [
      [
       0.08,
       "sash",
@@ -163,7 +163,8 @@
        "w": 0.75
       }
      ]
-    ]
+    ],
+    "3": []
    },
    "left": [],
    "back": {
@@ -216,14 +217,30 @@
     "line": [
      [
       0,
+      0.95
+     ],
+     [
+      0.055,
+      0.95
+     ],
+     [
+      0.056,
       0.35
      ],
      [
-      0.299,
+      0.244,
       0.35
+     ],
+     [
+      0.245,
+      1.15
      ],
      [
       0.3,
+      1.15
+     ],
+     [
+      0.301,
       1.0
      ],
      [
@@ -243,16 +260,32 @@
       1.0
      ],
      [
-      0.7,
+      0.699,
       1.0
      ],
      [
-      0.701,
+      0.7,
+      1.15
+     ],
+     [
+      0.755,
+      1.15
+     ],
+     [
+      0.756,
       0.35
      ],
      [
-      1,
+      0.944,
       0.35
+     ],
+     [
+      0.945,
+      0.95
+     ],
+     [
+      1,
+      0.95
      ]
     ]
    }
@@ -270,19 +303,51 @@
   "sill": "#d9cdb4",
   "shops": [
    {
-    "from": 0.04,
-    "to": 0.96,
+    "from": 0.05,
+    "to": 0.27,
     "doors": [
-     0.1,
-     0.5,
-     0.87
+     0.5
     ],
-    "head": 2.6,
-    "frame": "#26282b",
-    "sign": {
-     "color": "#26282b",
-     "high": 0.8
-    }
+    "recess": 0.9,
+    "sill": 0.5,
+    "head": 2.75,
+    "frame": "#3b2c25"
+   },
+   {
+    "from": 0.37,
+    "to": 0.63,
+    "doors": [
+     0.5
+    ],
+    "leaves": 2,
+    "sill": 0.5,
+    "head": 2.75,
+    "frame": "#3b2c25"
+   },
+   {
+    "from": 0.71,
+    "to": 0.95,
+    "doors": [
+     0.5
+    ],
+    "leaves": 2,
+    "sill": 0.12,
+    "head": 2.75,
+    "frame": "#3b2c25"
+   }
+  ],
+  "gutters": {
+   "color": "#1f2021"
+  },
+  "flues": [
+   {
+    "side": "back",
+    "at": 0.93,
+    "wide": 0.45,
+    "color": "#b9bcbb",
+    "from": 0.6,
+    "to": 11.2,
+    "out": 0.1
    }
   ]
  },
@@ -319,7 +384,18 @@
      "#e8e6df"
     ],
     "awning": {
-     "color": "#1f2021"
+     "color": "#1f2021",
+     "z": 3.1,
+     "high": 0.8,
+     "deep": 0.9
+    },
+    "sign": {
+     "color": "#1f2021",
+     "ink": "#f2f0ea",
+     "text": "HAIR BRAIDING",
+     "high": 0.22,
+     "z": 2.08,
+     "out": 0.91
     }
    },
    {
@@ -351,7 +427,7 @@
     "+": [
      [
       0.27,
-      "triple",
+      "flanked",
       {
        "w": 3.2,
        "h": 1.9,
@@ -360,7 +436,7 @@
      ],
      [
       0.73,
-      "triple",
+      "flanked",
       {
        "w": 3.2,
        "h": 1.9,
@@ -462,9 +538,9 @@
     "#e8e6df"
    ]
   },
-  "frame": "#4f7060",
+  "frame": "#e8e8e2",
   "sill": "#c9c0ac",
-  "casing": "#4f7060",
+  "casing": "#2f5448",
   "escapes": [
    {
     "side": "back",
@@ -497,7 +573,6 @@
      "ink": "#8a2a28",
      "text": "PYRAMID CARDS & GIFTS"
     },
-    "transom": 0.45,
     "sill": 0.6,
     "base": [
      "stucco",
@@ -507,26 +582,46 @@
    },
    {
     "from": 0.5,
-    "to": 1,
-    "doors": [
-     0.3
-    ],
-    "sign": {
-     "color": "#4d5434",
-     "ink": "#e6c93c",
-     "text": "LEO'S PAINT"
-    },
+    "to": 0.71,
+    "doors": [],
+    "shutter": true,
+    "sill": 0.02,
+    "head": 2.75,
+    "pier": 0.55,
     "wall": [
      "stucco",
      "#4d5434"
     ],
-    "transom": 0.45,
+    "base": [
+     "stucco",
+     "#4d5434"
+    ],
+    "frame": "#b9bcbb"
+   },
+   {
+    "from": 0.71,
+    "to": 1,
+    "doors": [],
+    "wall": [
+     "stucco",
+     "#4d5434"
+    ],
     "base": [
      "stucco",
      "#4d5434"
     ],
     "frame": "#1f2021",
-    "sill": 0.7
+    "sill": 0.7,
+    "sign": {
+     "color": "#4d5434",
+     "ink": "#e6c93c",
+     "text": "LEO'S PAINT",
+     "from": -0.6,
+     "to": 0.95,
+     "high": 0.85,
+     "z": 3.2,
+     "out": 0.04
+    }
    }
   ],
   "windows": {
@@ -537,7 +632,7 @@
   "cornices": [
    {
     "kind": "cap",
-    "color": "#cfc6b2"
+    "color": "#8e8c85"
    }
   ],
   "src": [
@@ -557,31 +652,9 @@
     "#e8e4d8"
    ]
   },
-  "pilasters": [
-   {
-    "at": [
-     0.525,
-     0.575,
-     0.625,
-     0.675,
-     0.725,
-     0.775,
-     0.825,
-     0.875,
-     0.925,
-     0.975
-    ],
-    "wide": 1.05,
-    "out": 0.03,
-    "from": 2.75,
-    "to": 4.98,
-    "wall": [
-     "stucco",
-     "#4d5434"
-    ]
-   }
-  ],
-  "door": "#8f9294"
+  "pilasters": [],
+  "door": "#8f9294",
+  "sill": "#b9bcbb"
  },
  "786603413": {
   "unverified": [
@@ -810,7 +883,17 @@
      ]
     ]
    },
-   "right": [],
+   "right": {
+    "1": [
+     [
+      0.95,
+      "door",
+      {
+       "color": "#8a8d90"
+      }
+     ]
+    ]
+   },
    "back": {
     "1": [
      [
@@ -971,19 +1054,19 @@
     "from": 0,
     "to": 0.88,
     "doors": [
-     0.5
+     0.75
     ],
     "frame": "#1f2021",
+    "pier": 0.1,
     "sign": {
      "color": "#f0c52a",
      "ink": "#b3262a",
      "text": "PURPLE BEAUTY SUPPLY",
-     "high": 0.7
-    },
-    "awning": {
-     "color": "#f0c52a",
-     "high": 1.0,
-     "deep": 1.4
+     "high": 0.62,
+     "out": 1.3,
+     "z": 2.72,
+     "from": 0.12,
+     "to": 0.88
     }
    },
    {
@@ -994,11 +1077,7 @@
      0.5
     ],
     "closed": true,
-    "awning": {
-     "color": "#f0c52a",
-     "high": 1.0,
-     "deep": 1.4
-    }
+    "pier": 0.05
    }
   ],
   "windows": {
@@ -1124,7 +1203,79 @@
     "#ddd3bd"
    ]
   },
-  "door": "#6e4030"
+  "door": "#6e4030",
+  "awnings": [
+   {
+    "side": "front",
+    "from": 0,
+    "to": 1,
+    "z": 3.55,
+    "high": 1.0,
+    "deep": 1.4,
+    "color": "#f0c52a"
+   },
+   {
+    "side": "front",
+    "from": 0.091,
+    "to": 0.269,
+    "z": 7.2,
+    "high": 0.55,
+    "deep": 0.05,
+    "kind": "box",
+    "color": "#24453a"
+   },
+   {
+    "side": "front",
+    "from": 0.411,
+    "to": 0.589,
+    "z": 7.2,
+    "high": 0.55,
+    "deep": 0.05,
+    "kind": "box",
+    "color": "#24453a"
+   },
+   {
+    "side": "front",
+    "from": 0.731,
+    "to": 0.909,
+    "z": 7.2,
+    "high": 0.55,
+    "deep": 0.05,
+    "kind": "box",
+    "color": "#24453a"
+   },
+   {
+    "side": "front",
+    "from": 0.38,
+    "to": 0.54,
+    "z": 2.72,
+    "high": 2.6,
+    "deep": 0.05,
+    "kind": "box",
+    "color": "#a9acab"
+   }
+  ],
+  "pilasters": [
+   {
+    "at": [
+     0.02,
+     0.34,
+     0.66,
+     0.98
+    ],
+    "wide": 0.5,
+    "out": 0.08,
+    "from": 4.5,
+    "to": 8.9,
+    "wall": [
+     "brick",
+     "#a8864f"
+    ],
+    "sides": [
+     "front"
+    ]
+   }
+  ]
  },
  "786603415": {
   "unverified": [
@@ -1266,7 +1417,8 @@
   },
   "cornices": [
    {
-    "kind": "none"
+    "kind": "cap",
+    "color": "#3a3532"
    }
   ],
   "bands": [
@@ -1314,7 +1466,21 @@
    ]
   },
   "frame": "#3a332e",
-  "door": "#e8e6de"
+  "door": "#e8e6de",
+  "stacks": [
+   {
+    "side": "front",
+    "at": 0.9,
+    "back": 1.0,
+    "wide": 0.8,
+    "deep": 0.55,
+    "high": 1.2,
+    "wall": [
+     "brick",
+     "#96594a"
+    ]
+   }
+  ]
  },
  "786603416": {
   "unverified": [
@@ -1332,7 +1498,7 @@
   "shops": [
    {
     "from": 0,
-    "to": 0.72,
+    "to": 0.985,
     "doors": [
      0.42,
      0.9
@@ -1347,15 +1513,8 @@
      "high": 0.7,
      "out": 0.95,
      "z": 3.35,
-     "from": 0.1,
-     "to": 0.9
-    },
-    "awning": {
-     "kind": "slope",
-     "color": "#43342c",
-     "z": 4.6,
-     "high": 1.5,
-     "deep": 0.9
+     "from": 0.06,
+     "to": 0.94
     }
    },
    {
@@ -1365,13 +1524,6 @@
     "doors": [],
     "sill": 0.6,
     "frame": "#1f2021",
-    "awning": {
-     "kind": "slope",
-     "color": "#43342c",
-     "z": 4.6,
-     "high": 1.5,
-     "deep": 0.9
-    },
     "sign": {
      "color": "#c96a94",
      "ink": "#f6eef1",
@@ -1405,6 +1557,30 @@
    "seen in the street, October 2026",
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
+  ],
+  "pents": [
+   {
+    "side": "front",
+    "from": 0,
+    "to": 0.985,
+    "z": 3.1,
+    "deep": 0.85,
+    "rise": 1.5,
+    "colors": {
+     "roof": "#3f2e24"
+    }
+   },
+   {
+    "side": "left",
+    "from": 0,
+    "to": 1,
+    "z": 3.1,
+    "deep": 0.85,
+    "rise": 1.5,
+    "colors": {
+     "roof": "#3f2e24"
+    }
+   }
   ]
  },
  "786603417": {
@@ -1438,7 +1614,8 @@
     "sign": {
      "color": "#e4e2da",
      "high": 0.65,
-     "from": 0.3
+     "from": 0.3,
+     "text": ""
     },
     "awning": {
      "color": "#2f6a4a",
@@ -1512,6 +1689,11 @@
     "floor": 2,
     "color": "#d3cab6",
     "high": 0.2
+   },
+   {
+    "floor": 3,
+    "color": "#d3cab6",
+    "high": 0.2
    }
   ],
   "cornices": [
@@ -1529,7 +1711,23 @@
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
   ],
-  "pilasters": [],
+  "pilasters": [
+   {
+    "at": [
+     0.015,
+     0.985
+    ],
+    "wide": 0.4,
+    "out": 0.05,
+    "wall": [
+     "stucco",
+     "#c9bb9f"
+    ],
+    "sides": [
+     "front"
+    ]
+   }
+  ],
   "walls": {
    "right": [
     "stucco",
@@ -1544,7 +1742,8 @@
     "#cdb596"
    ]
   },
-  "frame": "#2e3032"
+  "frame": "#2e3032",
+  "sill": "#c9bb9f"
  },
  "786603418": {
   "src": [
@@ -1719,7 +1918,7 @@
     "from": 0,
     "to": 0.42,
     "doors": [
-     0.8
+     0.5
     ],
     "head": 2.9,
     "sill": 0.45,
@@ -1729,7 +1928,8 @@
      "high": 1.1,
      "deep": 1.0,
      "z": 4.05
-    }
+    },
+    "frame": "#b9bab5"
    },
    {
     "from": 0.42,
@@ -1744,7 +1944,8 @@
      "high": 1.2,
      "deep": 0.8,
      "z": 4.1
-    }
+    },
+    "frame": "#b9bab5"
    },
    {
     "from": 0.8,
@@ -1776,23 +1977,23 @@
     "1": [],
     "2": [
      [
-      0.27,
+      0.265,
       "ribbon",
       {
-       "w": 5.6,
+       "w": 6.6,
        "h": 1.9,
        "sill": 0.7,
-       "leaves": 4
+       "leaves": 7
       }
      ],
      [
-      0.72,
+      0.735,
       "ribbon",
       {
-       "w": 5.6,
+       "w": 6.6,
        "h": 1.9,
        "sill": 0.7,
-       "leaves": 4
+       "leaves": 7
       }
      ]
     ]
@@ -2269,7 +2470,8 @@
   "guesses": [
    "how deep the entrance lies",
    "the stair house on the roof (from the 2020 aerial and the scan)"
-  ]
+  ],
+  "casing": "#d8caa8"
  },
  "s-35_-432": {
   "unverified": [
@@ -2965,6 +3167,22 @@
     "sides": [
      "left"
     ]
+   },
+   {
+    "at": [
+     0.5
+    ],
+    "wide": 4.0,
+    "out": 0.02,
+    "from": 7.35,
+    "to": 8.2,
+    "wall": [
+     "brick",
+     "#8f714f"
+    ],
+    "sides": [
+     "left"
+    ]
    }
   ],
   "parapet": 0.9,
@@ -2974,7 +3192,8 @@
     "side": "back",
     "at": 0.4
    }
-  ]
+  ],
+  "frame": "#2f2723"
  },
  "1238417717": {
   "unverified": [
@@ -2982,7 +3201,6 @@
    "walls.left",
    "windows.back",
    "walls.back",
-   "shops",
    "escapes"
   ],
   "wall": [
@@ -3035,22 +3253,23 @@
     "from": 0.57,
     "to": 1,
     "doors": [
-     0.3
+     0.2
     ],
     "sill": 0.75,
     "frame": "#1f2022",
     "wall": [
      "brick",
-     "#9a6a58"
+     "#232324"
     ],
     "base": [
      "brick",
-     "#9a6a58"
+     "#232324"
     ],
-    "awning": {
-     "color": "#7c2028",
-     "high": 0.85,
-     "deep": 1.1
+    "sign": {
+     "color": "#1f2021",
+     "ink": "#f2f0ea",
+     "text": "SIX POINTS PIZZA",
+     "high": 0.6
     }
    }
   ],
@@ -3183,7 +3402,7 @@
    {
     "kind": "bracket",
     "z": 10.35,
-    "color": "#3f6b5c",
+    "color": "#536650",
     "high": 0.95,
     "deep": 0.7
    },
@@ -3203,7 +3422,8 @@
    "NJDEP survey",
    "https://www.bloomfieldtwpnj.com/DocumentCenter/View/965/Bloomfield-Center-Redevelopment-Phase-I-PDF",
    "seen in the street, October 2026",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, view of 2025"
   ],
   "pilasters": [
    {
@@ -3622,7 +3842,7 @@
    }
   ],
   "guesses": [
-   "colours of the signs and the awning (seen about 2008)",
+   "colours of the signs (seen about 2008)",
    "sizes of the fire escapes"
   ]
  },
@@ -3697,7 +3917,9 @@
     ],
     "sign": {
      "color": "#e4e4e2",
-     "high": 0.75
+     "high": 0.75,
+     "text": "T & D NAIL",
+     "ink": "#b3262a"
     }
    }
   ],
@@ -3773,7 +3995,7 @@
    {
     "kind": "bracket",
     "z": 10.35,
-    "color": "#3f6b5c",
+    "color": "#536650",
     "high": 0.95,
     "deep": 0.7
    },
@@ -3793,7 +4015,8 @@
    "NJDEP survey",
    "seen in the street, October 2026",
    "https://www.bloomfieldtwpnj.com/DocumentCenter/View/965/Bloomfield-Center-Redevelopment-Phase-I-PDF",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, view of 2025"
   ],
   "pilasters": [
    {
@@ -4230,6 +4453,32 @@
   "guesses": [
    "colours of the shops and their signs (seen about 2008)",
    "sizes of the fire escapes"
+  ],
+  "stacks": [
+   {
+    "side": "left",
+    "at": 0.68,
+    "back": 0.35,
+    "wide": 0.8,
+    "deep": 0.6,
+    "high": 1.6,
+    "wall": [
+     "brick",
+     "#8a4f3c"
+    ]
+   },
+   {
+    "side": "left",
+    "at": 0.3,
+    "back": 0.35,
+    "wide": 0.6,
+    "deep": 0.6,
+    "high": 0.7,
+    "wall": [
+     "brick",
+     "#8a4f3c"
+    ]
+   }
   ]
  },
  "1238417720": {
@@ -4298,7 +4547,8 @@
     "high": 0.62,
     "deep": 0.24,
     "z": 3.2,
-    "color": "#e6dcc4"
+    "color": "#e6dcc4",
+    "disc": 0.6
    },
    {
     "kind": "cap",
@@ -4348,7 +4598,7 @@
   "shops": [
    {
     "from": 0,
-    "to": 0.55,
+    "to": 0.5,
     "doors": [
      0.15
     ],
@@ -4380,10 +4630,10 @@
    "front": {
     "1": [
      [
-      0.79,
+      0.762,
       "double",
       {
-       "w": 2.6,
+       "w": 2.3,
        "h": 2.5,
        "light": 0.2
       }
@@ -4402,7 +4652,55 @@
    "seen in the street, view of 2025",
    "seen from the air, view of 2025"
   ],
-  "door": "#b8683a"
+  "door": "#b8683a",
+  "pilasters": [
+   {
+    "at": [
+     0.033,
+     0.535,
+     0.968
+    ],
+    "wide": 0.42,
+    "out": 0.09,
+    "wall": [
+     "brick",
+     "#8a6e52"
+    ],
+    "sides": [
+     "front"
+    ]
+   },
+   {
+    "at": [
+     0.033,
+     0.535,
+     0.968
+    ],
+    "wide": 0.2,
+    "out": 0.11,
+    "from": 3.3,
+    "to": 3.5,
+    "wall": [
+     "limestone",
+     "#cfc4a8"
+    ],
+    "sides": [
+     "front"
+    ]
+   }
+  ],
+  "bands": [
+   {
+    "z": 3.78,
+    "high": 0.22,
+    "out": 0.04,
+    "color": "#7e6248",
+    "mat": "brick",
+    "sides": [
+     "front"
+    ]
+   }
+  ]
  },
  "1238417721": {
   "unverified": [
@@ -4785,8 +5083,10 @@
     "sign": {
      "color": "#1f2021",
      "ink": "#efe6ea",
-     "text": "CASA DE FLORA",
-     "high": 0.85
+     "text": "CASA DE FLORA BAR",
+     "high": 0.85,
+     "from": 0.17,
+     "to": 0.93
     }
    },
    {
@@ -4986,6 +5286,32 @@
   "guesses": [
    "the right shop's door",
    "sizes of the fire escapes"
+  ],
+  "parapets": [
+   {
+    "line": [
+     [
+      0,
+      0
+     ],
+     [
+      0.4,
+      0
+     ],
+     [
+      0.5,
+      0.65
+     ],
+     [
+      0.6,
+      0
+     ],
+     [
+      1,
+      0
+     ]
+    ]
+   }
   ]
  }
 }

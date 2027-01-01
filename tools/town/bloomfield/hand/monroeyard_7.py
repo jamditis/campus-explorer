@@ -8,14 +8,16 @@ many doors there are, and which of them stand open."""
 
 from pathlib import Path
 
+import houseparts
 import houses
 import looks
+import sides
 from facade import Wall
 from shapely.geometry import Point
 
 ID = "s325_-56"
 IDS = {"786603388"}
-GABLES = (7.4, 11.5, 23.1)  # the middles of the doors on the north, by x of the frame
+GABLES = (5.0, 7.9, 19.4)  # the middles of the doors on the north, by x of the frame
 # The long walls with doors: side of the frame, x. The first faces the car park and Liberty Street,
 # the others the yard.
 YARD = [("w", 0.0), ("e", 6.5), ("w", 16.2)]
@@ -49,6 +51,26 @@ def garages(m, p):
         with m.inferred():
             for w, s in h.drives:
                 door(w, s, p)
+            if b["id"] == "786603388":
+                greige(h, known)
+
+
+def greige(h, known):
+    """The boards of floor 1 to the right of the door; the left half has brick (seen in the street,
+    October 2026)."""
+    lo, hi = h.extent[h.head]
+    p = h.owner(h.head, lo + 0.8 * (hi - lo), 1)
+    a, b = p.side(h.head)
+    w = Wall(h.m, h.xy(*a), h.xy(*b), h.mats | {"boards": looks.material("siding", "#b9b0a0")})
+    t0, each, holes = h.line(p, h.head)[0], (h.main.low - h.base) / 2, []
+    for at, kind, *more in known["windows"]["front"]["1"]:
+        wide, high, sill, _ = sides.size(kind, more[0] if more else {})
+        s = lo + (hi - lo) * at - t0
+        sill = 0.0 if kind == "door" else sill
+        z = h.low + h.base + sill
+        holes.append((s - wide / 2 - 0.13, s + wide / 2 + 0.13, z - 0.14, z + high + 0.16))
+    door_at = lo + (hi - lo) * 0.54 - t0
+    houseparts.coat(w, door_at, w.len, h.low + h.base, h.low + h.base + each, holes, "boards")
 
 
 def build(m, p):

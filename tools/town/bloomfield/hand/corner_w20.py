@@ -26,6 +26,13 @@ from shapely.geometry import Point, Polygon
 BLUE, YELLOW, RED, GARAGE = "s-267_30", "1289202473", "1289202477", "1289202475"
 TAN, BROWN = "s-188_151", "s-296_24"
 TWIN = "s-310_20"
+DOG = (  # a sitting dog in dark paint, metres from the middle of the oval, each part convex
+    ((-0.16, -0.3), (0.12, -0.3), (0.1, -0.05), (0.02, 0.12), (-0.08, 0.1), (-0.17, -0.12)),
+    ((-0.05, 0.08), (0.03, 0.08), (0.2, 0.12), (0.2, 0.18), (0.08, 0.27), (-0.03, 0.27),
+     (-0.08, 0.18)),
+    ((-0.08, 0.27), (-0.12, 0.08), (-0.05, 0.06), (0.0, 0.27)),
+    ((-0.16, -0.3), (-0.28, -0.22), (-0.26, -0.17), (-0.13, -0.23)),
+)  # fmt: skip
 IDS = (BLUE, YELLOW, RED, GARAGE, TAN, BROWN, TWIN)
 PALE = ("metal", "trim_e9ebe6", "#e9ebe6")
 
@@ -187,6 +194,11 @@ def yellow(m, p, b, known):
             w.slab(a - 0.06, e + 0.06, z, z + 0.08, 0.05, "lath")
         for s in (a - 0.06, e - 0.02):
             w.slab(s, s + 0.08, foot, z1, 0.05, "lath")
+    grey = garden.leafy(looks.paint("#8b9a80"))
+    with m.inferred():  # clipped round, before the laths: a photograph of August 2018
+        for s in (0.7, 1.65, 2.6, 3.5):
+            at = w.at(s, 0, 0.75)[:2]
+            garden.bush(m, at, p.z(*at) - 0.15, 0.52, 0.95, grey, 0)
 
 
 def red(m, p, b, known):
@@ -218,16 +230,17 @@ def red(m, p, b, known):
         for g in (foot, foot + 0.9):
             v.slab(q, q + 0.02, g, g + 0.04, 0.2, "iron")
     with m.inferred():  # clipped, low, between the left door and the path
-        garden.hedge(m, w.at(2.6, 0, 5.0)[:2], w.at(w.len - 1.2, 0, 5.0)[:2], p.z, 0.7, 0.7)
+        garden.hedge(m, w.at(0.9, 0, 5.0)[:2], w.at(w.len - 1.2, 0, 5.0)[:2], p.z, 0.7, 0.7)
     a, e, z0, z1 = s - 1.7, s + 1.7, z + 0.1, z + 0.62
     w.slab(a, e, z0, z1, 0.06, "board")
-    letters.fill(w, a, e, z0 + 0.07, z1 - 0.07, "ink", 0.075, tall=0.7)
     for q in (z0, z1 - 0.07):
         w.slab(a - 0.04, e + 0.04, q, q + 0.07, 0.09, "rim")
-    for size, out, mat in ((1.0, 0.1, "rim"), (0.82, 0.11, "oval")):
-        m.poly([w.at(s + 0.27 * size * math.cos(k * math.tau / 20),
-                     z1 + 0.16 + 0.34 * size * math.sin(k * math.tau / 20), out)
+    for size, out, mat in ((1.0, 0.1, "rim"), (0.86, 0.11, "oval")):
+        m.poly([w.at(s + 0.42 * size * math.cos(k * math.tau / 20),
+                     z0 + 0.42 + 0.5 * size * math.sin(k * math.tau / 20), out)
                 for k in range(20)], w.mats[mat])  # fmt: skip
+    for part in DOG:  # the name on the board: nobody has read it
+        m.poly([w.at(s + x, z0 + 0.42 + y, 0.12) for x, y in part], w.mats["ink"])
 
 
 def nook(h, known):
@@ -430,4 +443,4 @@ def twin(m, p, b, known):
     with m.inferred():
         for s in (0.09, 0.25, 0.41, 0.76, 0.92):
             at = w.at(w.len * s, 0, 3.6)[:2]
-            garden.bush(m, at, p.z(*at) - 0.05, 0.42, 2.3)
+            garden.bush(m, at, p.z(*at) - 0.8, 0.45, 3.0)  # a tall one begins over its foot

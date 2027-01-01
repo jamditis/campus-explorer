@@ -59,7 +59,7 @@
     "height": 3.6,
     "wrap": "right",
     "along": 5,
-    "solid": false
+    "lattice": "#eee9d8"
    }
   ],
   "windows": {
@@ -288,9 +288,14 @@
       1.6
      ]
     ],
-    "color": "#8f897c"
+    "color": "#a39684",
+    "material": "fieldstone"
    }
-  ]
+  ],
+  "drive": {
+   "side": "left",
+   "mat": "concrete"
+  }
  },
  "s-416_191": {
   "src": [
@@ -502,7 +507,13 @@
     "high": 2.55,
     "back": 0.45,
     "roof": "gable",
-    "windows": 2
+    "windows": 2,
+    "colors": {
+     "wall": [
+      "shingles",
+      "#e4ddca"
+     ]
+    }
    },
    {
     "side": "right",
@@ -543,7 +554,8 @@
       0.71,
       "door",
       {
-       "light": 0.6
+       "light": 0.6,
+       "sides": "right"
       }
      ],
      [
@@ -883,7 +895,11 @@
       0.6,
       "door",
       {
-       "light": 0.42
+       "light": 0.42,
+       "grid": [
+        3,
+        3
+       ]
       }
      ],
      [
@@ -965,7 +981,8 @@
    2,
    1,
    1
-  ]
+  ],
+  "base_high": 0.55
  },
  "s-451_231": {
   "src": [
@@ -1141,13 +1158,7 @@
     0.33
    ]
   ],
-  "chimneys": [
-   [
-    4.25,
-    5.4,
-    11.0
-   ]
-  ],
+  "chimneys": [],
   "porches": [
    {
     "kind": "open",
@@ -1271,7 +1282,42 @@
      "roof": "#e6e4dc"
     }
    }
-  ]
+  ],
+  "towers": [
+   {
+    "side": "left",
+    "at": 0.747,
+    "out": 0.2,
+    "wide": 0.72,
+    "shape": "square",
+    "high": 11.0,
+    "roof": "flat",
+    "wall": [
+     "brick",
+     "#8a4a3c"
+    ],
+    "colors": {
+     "base": [
+      "brick",
+      "#8a4a3c"
+     ],
+     "trim": "#8a4a3c"
+    }
+   }
+  ],
+  "plants": [
+   {
+    "kind": "ball",
+    "at": 0.2,
+    "to": 0.55,
+    "n": 4,
+    "out": 0.9,
+    "high": 0.9
+   }
+  ],
+  "drive": {
+   "side": "right"
+  }
  },
  "s-412_161": {
   "unverified": [
@@ -1386,7 +1432,8 @@
   "roof": "#515651",
   "src": [
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": -0.08
  },
  "s-386_197": {
   "unverified": [
@@ -1440,7 +1487,8 @@
   "roof": "#777d74",
   "src": [
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": 0.04
  },
  "s-465_249": {
   "unverified": [
@@ -1561,6 +1609,7 @@
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": -0.01
  }
 }

@@ -408,14 +408,13 @@ def grill(m, p):
     n = math.dist(a, b)
     u = ((b[0] - a[0]) / n, (b[1] - a[1]) / n)
     at = lambda s, t: (a[0] + u[0] * s + u[1] * t, a[1] + u[1] * s - u[0] * t)  # noqa: E731
-    for s0, s1 in ((1.0, 8.9), (11.1, 18.4)):  # open before the door
+    for s0, s1 in ((1.0, 9.6), (9.8, 18.4)):
         c = at((s0 + s1) / 2, 1.5)
         z = p.z(*c)
         m.box(c, u, ((s1 - s0) / 2, 0.12), z - 0.3, z + 0.75, BRICK)
         m.box(c, u, ((s1 - s0) / 2 + 0.04, 0.17), z + 0.75, z + 0.83, COPING, True)
     w = Face(m, a, b, {"foot": BRICK})
-    for s0, s1 in ((0.95, 0.445 * n), (0.555 * n, n - 0.95)):
-        w.slab(s0, s1, 39.7, 40.85, 0.06, "foot")
+    w.slab(0.95, n - 0.95, 39.7, 40.85, 0.06, "foot")
     c, v, z = (-104.0, -113.4), (0.8, 0.6), 43.75
     side = (-v[1], v[0])
     low, high = ([(c[0] + v[0] * s + side[0] * t, c[1] + v[1] * s + side[1] * t) for s in (-5, 5)]

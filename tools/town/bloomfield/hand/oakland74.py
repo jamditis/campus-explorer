@@ -1,4 +1,5 @@
-"""74 Oakland Avenue (about 1915), one of the college's houses: white boards, a broad steep gable to
+"""74 Oakland Avenue (about 1915), one of the college's houses: cream stucco with green
+trim, a broad steep gable to
 the street, and behind and under it one long roof that comes down over a deep porch on brick piers.
 
 Roofs and places are from the 2023 scan; the front from the college's small photograph (it shows
@@ -7,12 +8,15 @@ piers, steps, windows) and street-level imagery, October 2026, by eye. UNVERIFIE
 
 import garden
 from houseparts import balustrade, clad, peaked, pitch, stairs, win
+from looks import material
 from quad import Frame
 from woodhouse import House, area, clear, door, materials, rows
 
 ID = "1288467582"
 BRICK = ("brick", "wall_brick_7a3a30", "#7a3a30")
-MATS, PORCH = materials("#edece3", "#f1f0ea", "#7b746c", "#6b231d", base=BRICK)
+MATS, PORCH = materials("#e6dcc2", "#5e7a5f", "#857869", "#6b231d", base=BRICK)
+MATS["wall"] = material("stucco", "#e6dcc2")
+PORCH["floor"] = BRICK
 FLOOR = 40.7
 E0, E1, N0, N1 = 2.35, 14.6, 0.25, 10.8  # e from the street to the west, n to the south
 RIDGE, EAVE = (7.4, 50.6), (-0.1, 43.35)

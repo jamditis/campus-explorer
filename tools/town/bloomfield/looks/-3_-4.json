@@ -2040,10 +2040,10 @@
   "front": "w",
   "wall": [
    "siding",
-   "#d9c490"
+   "#d9ccad"
   ],
   "trim": "#efece4",
-  "door": "#4b3428",
+  "door": "#eeede7",
   "roof": "#8d7a62",
   "parts": [
    [
@@ -2076,14 +2076,14 @@
    [
     0.5,
     3.5,
-    2.5,
-    7,
+    0.3,
+    9.0,
     "flat",
-    3,
+    3.2,
     0
    ],
    [
-    0.5,
+    3.5,
     7.5,
     7,
     9,
@@ -2101,16 +2101,29 @@
   ],
   "porches": [
    {
-    "kind": "enclosed",
-    "at": 0.4,
-    "wide": 7.4,
-    "deep": 2.5,
-    "roof": "shed"
+    "kind": "stoop",
+    "at": 0.17,
+    "wide": 1.7,
+    "deep": 1.1,
+    "colors": {
+     "steps": [
+      "brick",
+      "#8d4a3a"
+     ]
+    }
    }
   ],
   "windows": {
    "front": {
     "1": [
+     [
+      0.075,
+      "sash",
+      {
+       "w": 0.4,
+       "h": 1.5
+      }
+     ],
      [
       0.17,
       "door",
@@ -2119,8 +2132,33 @@
       }
      ],
      [
-      0.52,
-      "pair"
+      0.265,
+      "sash",
+      {
+       "w": 0.4,
+       "h": 1.5
+      }
+     ],
+     [
+      0.46,
+      "sash"
+     ],
+     [
+      0.57,
+      "sash"
+     ],
+     [
+      0.68,
+      "sash"
+     ],
+     [
+      0.88,
+      "small",
+      {
+       "w": 1.2,
+       "h": 0.7,
+       "sill": 1.4
+      }
      ]
     ],
     "2": [
@@ -2129,16 +2167,20 @@
       "sash"
      ],
      [
-      0.56,
+      0.45,
+      "sash"
+     ],
+     [
+      0.7,
       "sash"
      ]
     ],
     "attic": [
      [
-      0.4,
-      "pair",
+      0.45,
+      "sash",
       {
-       "w": 1.4,
+       "w": 0.8,
        "h": 1.1
       }
      ]
@@ -2171,9 +2213,9 @@
   },
   "unverified": [
    "trim",
-   "door",
-   "windows",
-   "plants"
+   "windows.left",
+   "windows.right",
+   "windows.back"
   ],
   "src": [
    "seen in the street, view of 2020",
@@ -2189,6 +2231,14 @@
     "out": 0.7,
     "high": 0.7
    }
-  ]
+  ],
+  "wings": true,
+  "drive": {
+   "side": "right",
+   "wide": 2.7,
+   "out": 0.4,
+   "to": 0.9,
+   "mat": "asphalt"
+  }
  }
 }

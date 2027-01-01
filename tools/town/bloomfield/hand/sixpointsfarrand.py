@@ -28,8 +28,8 @@ MATS = {
     "wall": looks.material("siding", "#d5d7d9"),
     "boards": looks.material("siding", "#adadb5"),
     "white": looks.paint("#d3d3d8", "metal"),
-    "slate": looks.paint("#5a7487", "metal"),
-    "deep": looks.paint("#4c6475", "metal"),
+    "slate": looks.paint("#6b7a87", "metal"),
+    "deep": looks.paint("#596874", "metal"),
     "stone": looks.material("limestone", "#efe2c9"),
     "rough": looks.material("limestone", "#f4f1ea"),
     "pale": looks.paint("#eceded", "metal"),
@@ -107,7 +107,9 @@ def entrance(m):
             f.flat(a + (b - a) * p + 0.05, a + (b - a) * q - 0.05, 4.4 + 5.9 * y + 0.05,
                    4.4 + 5.9 * z - 0.05, "grey" if k == 1 else "glass", 0.055)  # fmt: skip
     f.slab(0.5, n + 0.1, 3.55, 3.9, 1.8, "iron")
-    letters.write(f, "SIX POINTS", 0.62, 5.6, 3.95, "frame", 1.72)
+    for x, z in ((-0.035, 0.03), (0.035, -0.02)):  # the white edge of the dark letters
+        letters.write(f, "SIX POINTS", 0.62, 5.6 + x, 3.96 + z, "frame", 1.7 + 0.1 * x)
+    letters.write(f, "SIX POINTS", 0.62, 5.6, 3.96, "ink", 1.74)
     for s, d0 in ((0.0, 4.2), (n, 4.2)):
         p, q = f.at(s, 0)[:2], f.at(s, 0, -d0)[:2]
         r = Face(m, q, p, LOW, MATS) if s == 0 else Face(m, p, q, LOW, MATS)
@@ -619,7 +621,7 @@ def build(m, p):
     farrand(m)(Face(m, spot(83.0, 2.6), spot(7.0, 4.2), LOW, MATS))
     with m.inferred():
         volume(m, LOW, ring, 7.5, TOP, MATS, ROOF, 0.5, "pale")
-        for q, z in ((spot(4.6, 17.0), 23.0), (spot(59.5, 16.6), 23.0), ((-242.6, -298.2), 23.2)):
+        for q, z in ((spot(4.6, 17.0), 23.0), (spot(59.5, 16.6), 23.0), ((-238.8, -296.5), 23.2)):
             m.box(q, U, (2.6, 1.7), LOW + 21, LOW + z, MATS["grey"])
         for k in range(44):  # the rows of small dark cooling units, in groups
             for d in () if k % 11 > 8 else (13.6, 15.0):

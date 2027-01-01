@@ -11,6 +11,8 @@ import math
 
 import garden
 import kerbside
+import letters
+from facade import Wall
 from houseparts import balustrade, barrel, clad, hipped, pitch, porch, stairs, win
 from quad import Frame
 from shapely.ops import unary_union
@@ -20,7 +22,7 @@ ID = "786595797"
 WHITE = ("plaster", "trim_f0ede2", "#f0ede2")
 BROWN = ("wood", "trim_4a2b27", "#4a2b27")
 TAN = ("wood", "trim_9a7a5e", "#9a7a5e")
-OAK = ("wood", "trim_c29a68", "#c29a68")
+OAK = ("wood", "trim_b07850", "#b07850")
 AMBER = ("metal", "trim_c9a24a", "#c9a24a")
 IRON = ("metal", "trim_232527", "#232527")
 ROOF = ("shingle", "roof_54524f", "#54524f")
@@ -38,6 +40,7 @@ MID, HALF = 5.85, 2.65  # the round gable
 BEHIND, WING = (8.0, 12.3, 5.6, 11.7), (9.4, 15.0, 0.1, 5.7)
 FRONT, SIDE = (-0.95, E0, 0.3, 11.4), (4.4, 7.6, N1, 13.35)  # the two porches
 STEPS = (4.45, 7.25)
+POSTS = (0.45, 4.0, 7.7, 11.25)
 UP, DOWN = (44.05, 45.65), (41.15, 43.15)
 
 
@@ -67,8 +70,9 @@ def building(m, ground):
         back(f)
     north(f)
     roofs(f)
-    porch(f, FRONT, FLOOR, 43.55, (0.45, 4.0, 7.7, 11.25), PORCH, ground, STEPS, 0.35, 0.42, 0.085,
+    porch(f, FRONT, FLOOR, 43.55, POSTS, PORCH, ground, STEPS, 0.35, 0.42, 0.085,
           brackets=BROWN)  # fmt: skip
+    inlays(f)
     lamps(f)
     entry(f, ground)
 
@@ -120,14 +124,42 @@ def front(f):
                        (0.12 + (0.65 if way > 0 else 0.0), 41.65 + k * 0.22 + 0.65)]  # fmt: skip
                 bar(w, c, pts, (0.12, 0.77, 41.62, 42.76))
     w.slab((a + b) / 2 - 0.02, (a + b) / 2 + 0.02, FLOOR, 42.95, 0.08, "brown")
-    sign = b + 0.35
-    w.slab(sign, sign + 1.15, 41.95, 42.45, 0.05, "case")
-    w.slab(sign + 0.35, sign + 0.8, 42.45, 42.58, 0.05, "case")
-    for z, wide in ((42.25, 0.85), (42.08, 0.5)):
-        w.flat(sign + 0.575 - wide / 2, sign + 0.575 + wide / 2, z, z + 0.07, "brown", 0.055)
+    for c in (-0.1, 0.1):  # the two handles
+        w.slab((a + b) / 2 + c - 0.02, (a + b) / 2 + c + 0.02, 41.3, 41.62, 0.12, "iron")
+    sign = b + 0.35  # a white board with a brown edge and a raised middle
+    for d, out, mat in ((0.03, 0.045, "brown"), (0.0, 0.055, "case")):
+        x = [(-d, 41.95 - d), (1.4 + d, 41.95 - d), (1.4 + d, 42.42 + d), (1.1, 42.42 + d),
+             (0.7, 42.62 + d), (0.3, 42.42 + d), (-d, 42.42 + d)]  # fmt: skip
+        w.m.poly([w.at(sign + q, z, out) for q, z in x], w.mats[mat])
+    letters.write(w, "VOORHEES HALL", 0.13, sign + 0.7, 42.17, "iron", 0.062)
+    w.flat(sign + 0.35, sign + 1.05, 42.05, 42.09, "brown", 0.062)
+    teeth(w, 0.05, s(MID) - HALF, 47.72)
+    teeth(w, s(MID) + HALF, w.len - 0.05, 47.72)
     corners(w)
     brackets(w, [s(n) for n in (11.0, 9.05, 2.7, 0.75)], EAVE - 0.24)
     w.slab(s(MID) - 0.07, s(MID) + 0.07, 48.42, 48.92, 0.4, "brown", under=True)
+
+
+def teeth(w, a, b, z, out=0.06):
+    """A brown strip whose lower edge is cut in small points."""
+    n = max(1, round((b - a) / 0.13))
+    step = (b - a) / n
+    w.flat(a, b, z + 0.05, z + 0.13, "brown", out)
+    for k in range(n):
+        s = a + step * k
+        w.m.poly([w.at(s, z + 0.05, out), w.at(s + step / 2, z - 0.02, out),
+                  w.at(s + step, z + 0.05, out)], w.mats["brown"])  # fmt: skip
+
+
+def inlays(f):
+    """The brown strips let into the posts of the porch, and the cut strip over its beam."""
+    e = FRONT[0] + 0.035
+    face = Wall(f.m, f.at(e, FRONT[3]), f.at(e, FRONT[2]), MATS)
+    for n in POSTS:
+        s = FRONT[3] - n
+        face.slab(s - 0.03, s + 0.03, 41.55, 42.85, 0.015, "brown")
+        face.slab(s - 0.03, s + 0.03, FLOOR + 0.12, FLOOR + 0.58, 0.05, "brown")
+    teeth(face, 0.1, face.len - 0.1, 43.33, 0.03)
 
 
 def bar(w, c, pts, area):

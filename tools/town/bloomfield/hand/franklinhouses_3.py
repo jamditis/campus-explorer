@@ -19,9 +19,11 @@ SPIRES, ORIEL, FLATS = IDS = ("1238387539", "1289132290", "1202455765")
 
 
 class Oriel(House):
-    """Its bay stands on the porch roof."""
+    """Its upper bay stands on the porch roof."""
 
     def bay(self, spec):
+        if 1 in spec.get("floors", []):  # the part under the porch stands on its floor
+            return super().bay(spec)
         s = self.side_named(spec.get("side", "front"))
         lo, hi = self.extent[s]
         t = lo + (hi - lo) * spec["at"]

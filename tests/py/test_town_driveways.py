@@ -71,6 +71,14 @@ class Drives(unittest.TestCase):
         driveways.lay(self.d, rows, [self.house])
         self.assertAlmostEqual(self.d["yard"].area, area)
 
+    def test_a_house_without_a_drive_lies_beside_a_lawn_with_a_stray_line(self):
+        from shapely.geometry import GeometryCollection, LineString
+
+        lawn = self.d["lawn"]
+        self.d["lawn"] = GeometryCollection([lawn, LineString([(40, 40), (41, 44)])])
+        driveways.lay(self.d, [(*self.plan(""), "")], [self.house])
+        self.assertGreaterEqual(self.d["lawn"].area, lawn.area)
+
     def test_only_what_is_not_of_asphalt_gets_a_material_of_its_own(self):
         drive, _ = self.plan({"side": "left"})
         rows = [(drive, None, "gravel"), (drive, None, "asphalt"), (None, None, "")]

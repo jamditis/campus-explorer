@@ -46,7 +46,7 @@ LOOK = {
                 [0.07, "sash"],
                 [0.2, "pair"],
                 [0.36, "sash"],
-                [0.5, "double", {"light": 0.7, "h": 2.6}],
+                [0.5, "double", {"light": 0.7, "h": 2.4, "sill": 1.15}],
                 [0.64, "sash"],
                 [0.8, "pair"],
                 [0.93, "sash"],
@@ -80,6 +80,15 @@ LOOK = {
     ],
     "cornices": [{"kind": "cap", "color": "#d9d0bc", "sides": SIDES}],
     "parapets": [{"line": CURVE, "sides": ["left", "front"]}],
+    "entrances": [
+        {
+            "at": 0.5,
+            "wide": 3.0,
+            "color": "#d9d0bc",
+            "rail": "#eceae4",
+            "portal": {"wide": 3.4, "high": 4.4, "color": "#ddd5c3", "cornice": 0.3},
+        }
+    ],
     "escapes": [
         {"side": "front", "at": 0.2, "wide": 3.4},
         {"side": "front", "at": 0.8, "wide": 3.4},
@@ -102,5 +111,6 @@ def build(m, p):
     mats["door"] = looks.paint(LOOK["door"], "metal")
     with m.inferred(lambda mat: mat[1].startswith(("window", "trim", "door"))):
         body = fronts.Block(m, [*RING, RING[0]], low, top, LOOK, mats, (-0.05, -1.0))
+        body.key = ID
         body.build(lambda a, c: [(a, c, None)], lambda a, c: min(p.z(*a), p.z(*c)) - 0.3, 2, True)
         town.roof(m, RING, top - 0.8, top, ("concrete", "roof_d7d7d7", "#d7d7d7"), mats["trim"])

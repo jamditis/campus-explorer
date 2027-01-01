@@ -128,6 +128,7 @@ class OldHalls(unittest.TestCase):
         for name, (module, _, _) in HALLS.items():
             reach = 2.7 if name[:2] == "19" or "Seibert" in name else 1.7  # an iron stair, a rail
             reach = 4.2 if "Franklin" in name else reach  # over its open walks
+            reach = 3.9 if name == "1 Park Place" else reach  # its stair and ramp
             near = module.footprint().buffer(reach, join_style="mitre")
             points = [p for pos, _, _ in self.m[name].parts.values() for p in pos]
             self.assertEqual([p for p in points if not near.contains(Point(p[:2]))], [], name)

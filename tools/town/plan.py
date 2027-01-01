@@ -647,10 +647,11 @@ def named(homes, old):
     return out
 
 
-def renew(out, homes, ev, origin, road, bounds, joined, gone):
+def renew(out, homes, ev, origin, road, bounds, joined, gone, sheds):
     """Only the houses that the map does not have, anew in the plan `out`: a row stays as it is
     unless a third of its outline has changed, and always where a module or a look stands on it
-    (`joined`). `gone`: the buildings that somebody saw to be none."""
+    (`joined`). `gone`: the buildings that somebody saw to be none. `sheds`: the outlines set by
+    hand, whose rows are always as place.json has them."""
     plan, uses = json.loads(out.read_text()), structures(ev, origin)
     old = {b["id"]: b for b in plan["buildings"] if b["id"] not in gone}
     homes = named(homes, old)
@@ -659,7 +660,7 @@ def renew(out, homes, ev, origin, road, bounds, joined, gone):
         a, b = (Polygon(q["body"][0][0]).buffer(0) for q in (old[k], homes[k]))
         return a.symmetric_difference(b).area < 0.3 * a.area
 
-    stays = {k for k in homes if k in old and (k in joined or same(k))}
+    stays = {k for k in homes if k in old and k not in sheds and (k in joined or same(k))}
     fresh = [used(dict(id=k) | homes[k], uses) for k in homes if k[0] == "s" and k not in stays]
     tones(fresh, cover.aerial(ev, origin, bounds), road, bounds)
     rows = {b["id"]: b for b in fresh}
@@ -671,7 +672,7 @@ def renew(out, homes, ev, origin, road, bounds, joined, gone):
     plan["buildings"] = [b for b in every if b["id"] not in edges]
     out.write_text(json.dumps(plan, separators=(",", ":")))
     now = {b["id"] for b in plan["buildings"]}
-    changed = sorted(b["id"] for b in fresh if b["id"] in old)
+    changed = sorted(b["id"] for b in fresh if b["id"] in old and b != old[b["id"]])
     print(
         "changed", changed, "new", sorted(now - set(old)), "gone", sorted(set(old) - now), sep="\n"
     )
@@ -720,7 +721,7 @@ def main(folder, evidence, only=""):
     road, strips = streets(ways)
     road = road.intersection(frame).difference(houses.buffer(0.4))
     if only == "--houses":
-        renew(out, homes, ev, origin, road, bounds, joined, gone)
+        renew(out, homes, ev, origin, road, bounds, joined, gone, where.get("sheds", {}))
         return
     bars, places = crossings(ways, road)
     white, yellow = lines(strips, places, road)

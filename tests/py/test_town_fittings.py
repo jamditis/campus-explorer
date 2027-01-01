@@ -91,7 +91,8 @@ class Houses(unittest.TestCase):
             m, "brick", base.looks.material("brick", "#0b0c0d")[2]
         )  # the kit shifts it a little
         self.assertTrue(pts)
-        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 2.1, 2)
+        # its foot reaches the roof behind a parapet of 1.5 m
+        self.assertAlmostEqual(max(p[2] for p in pts) - min(p[2] for p in pts), 3.1, 2)
 
     def test_a_door_with_a_surround(self):
         row = {"front": {"1": [[0.5, "door", {"surround": "#0a0b0c", "head": "pediment"}]]}}
@@ -150,6 +151,25 @@ class Yards(unittest.TestCase):
         self.assertGreater(min(z for *_, z in slats), 10.0)
         self.assertLess(max(z for *_, z in slats), 10.9)
 
+    def test_a_deck_stands_before_its_wall_with_a_way_down(self):
+        q = {"at": 0.5, "wide": 4.0, "deep": 2.5, "colors": {"floor": "#112233", "rail": "#332211"}}
+        look = CLEAR | {"base_high": 0.9}
+        m, _ = house(look | {"decks": [q]})
+        floor = [p for p in near(m, "concrete", "#112233") if p[2] > 10.75]
+        self.assertAlmostEqual(min(y for _, y, _ in floor), 0.35 - 2.5, 2)
+        self.assertAlmostEqual(max(x for x, _, _ in floor) - min(x for x, _, _ in floor), 4.0, 2)
+        posts = near(m, "concrete", "#332211")
+        self.assertGreater(max(z for *_, z in posts), 11.7)
+        gate = [p for p in posts if p[1] < -1.95 and abs(p[0] - 4.0) < 0.55]
+        self.assertFalse(gate)
+        bare, _ = house(look | {"decks": [q | {"rail": False}]})
+        self.assertLess(max(z for *_, z in near(bare, "concrete", "#332211")), 10.9)
+
+    def test_a_rail_has_crosses(self):
+        flat = lambda rail: len(near(house(CLEAR | {"porches": [self.PORCH | {  # noqa: E731
+            "rail": rail, "colors": {"rail": "#112233"}}]})[0], "concrete", "#112233"))  # fmt: skip
+        self.assertTrue(0 < flat("crossed") < flat(True))
+
     def test_a_rail_stands_on_a_flat_porch_roof_only(self):
         for roof, there in (("flat", True), ("shed", False)):
             q = self.PORCH | {"roof": roof, "height": 3.0, "balcony": "#112233"}
@@ -177,6 +197,11 @@ class Yards(unittest.TestCase):
                 for t in ("ONE", ["ONE", "TWO"])]  # fmt: skip
         self.assertGreater(tops[1], tops[0])
 
+    def test_a_hedge_in_its_own_colour_is_a_hedge_to_the_viewer(self):
+        m, _ = house(CLEAR | {"fences": [{"kind": "hedge", "out": 3.0, "color": "#2c3a24"}]})
+        names = {key[0][1] for key in m.parts if "2c3a24" in str(key)}
+        self.assertEqual(names, {"SW_foliage_hedge_2c3a24"})  # viewer/cat.js shrubPart
+
     def test_a_hedge_is_that_of_the_street_kit_with_its_gap(self):
         m, rows = base.mesh.Mesh(), []
         m.props = SimpleNamespace(put=lambda *q, **k: rows.append((q, k)))
@@ -188,6 +213,19 @@ class Yards(unittest.TestCase):
         self.assertEqual({r[0][0] for r in rows}, {"hedge"})
         self.assertAlmostEqual(sum(r[1]["lie"] for r in rows), hi - lo - 2.0)
         self.assertFalse(m.parts, "no box of lawn beside it")
+
+    def test_a_hedge_leaves_the_gate_beside_it_open(self):
+        for wide in (2.0, 2.9, 5.0, 7.3):  # shorter than a piece of 1.6 m high, one, and more
+            m, rows = base.mesh.Mesh(), []
+            m.props = SimpleNamespace(put=lambda *q, **k: rows.append(q))  # noqa: B023
+            house = SimpleNamespace(m=m, ground=lambda x, y: 0.0, fine=2)
+            spec = {"kind": "hedge", "high": 1.6, "over": 0}
+            base.KIT["porches"].fenced(house, spec, (0.0, wide), lambda t: (t, 0.0), (1, 0))
+            ends = [t for q in rows for t in (q[1] - q[5], q[1] + q[5])]
+            ends += [p[0] for pos, _, _ in m.parts.values() for p in pos]
+            self.assertAlmostEqual(min(ends), 0.0, 1, wide)
+            self.assertAlmostEqual(max(ends), wide, 1, wide)
+            self.assertEqual(bool(rows), wide > 2.96)
 
     def test_lamps_hang_beside_a_house_door(self):
         for more, there in (({}, False), ({"lamps": True}, True)):

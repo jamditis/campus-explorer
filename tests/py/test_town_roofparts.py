@@ -129,6 +129,14 @@ class Whole(unittest.TestCase):
             for x, y, z in t:
                 self.assertAlmostEqual(0.112, z - FOOT - roof.z(x, y), 2)
 
+    def test_a_skylight_over_the_side_of_a_gable_lies_on_the_slope_there(self):
+        m = says(gutters=False, windows={k: [] for k in ("front", "back", "left", "right")},
+                 skylights=[{"side": "right", "at": 0.25, "up": 1.5}])  # fmt: skip
+        glass, roof = [t for t, n in faces(m, "glass") if n[2] > 0.3], Part(LONG)
+        self.assertEqual(2, len(glass))
+        for x, y, z in (q for t in glass for q in t):
+            self.assertAlmostEqual(0.112, z - FOOT - roof.z(x, y), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

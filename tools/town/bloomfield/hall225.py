@@ -213,7 +213,15 @@ def building(m):
             length = Polygon([f.at(*a), f.at(*b), f.at(*b)]).length / 2
             if length > 0.1:
                 if a[0] or b[0]:  # the front to the street is known
-                    mat = "paint" if a[1] > 0 and b[1] > 0 else "wall"
+                    west = a[1] > 0 and b[1] > 0
+                    mat = "paint" if west else "wall"
+                    if west and b[0] < 1:  # blind by the street, but for one vent at the top
+                        w = wall(f, a, b, mat, TOP)
+                        w.slab(3.4, 3.9, 53.6, 54.1, 0.03, "steel")
+                        w.flat(w.len - 0.9, w.len, LOW, TOP, "old", 0.012)
+                        continue
+                    if west and a[0] > 20 and b[0] < 10:  # the middle is stucco
+                        mat = "cream"
                     wall(f, a, b, mat, TOP, spread(length) if length > 4 else ())
         f.flats([(0, SOUTH, 0, 15.5), (NORTH, 36.7, 0, 15.5), (SOUTH, NORTH, BAY, 12.55)], DECK,
                 ROOF)  # fmt: skip

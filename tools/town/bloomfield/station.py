@@ -55,6 +55,10 @@ WHITE = ("metal", "station_white", "#dcdad2")
 BOARD = ("wood", "station_boards", "#a8906c")
 BLACK = ("metal", "station_fence", "#232527")
 RUST = ("metal", "station_gantry", "#6d3f38")
+CANOPY = ("concrete", "station_canopy", "#b3a084")  # the platform roofs, a warmer concrete
+SHINGLE = ("rooftile", "roof_5e7a5f", "#5e7a5f")
+EAVE = ("wood", "trim_8f3f35", "#8f3f35")
+LAMP = ("glass", "lamp_globe", "#f3eedf")
 PAVED = ("asphalt", "platform_asphalt", "#5a5958")
 WORN = ("concrete", "station_terrace", "#837e73")
 STONES = ("gravel", "station_stones", "#b5b1a8")
@@ -66,8 +70,10 @@ MATS = looks.mats("concrete", "#8a8276", "#968e82", "#968e82", "#3b4a40") | {
     "white": WHITE, "shut": ("wood", "station_shut", "#b4afa3"), "board": BOARD,
     "green": ("wood", "trim_3f6b4c", "#3f6b4c"),
     "blue": ("concrete", "station_ornament", "#7d93a3"), "red": ("", "trim_b3262b", "#b3262b"),
+    "eave": EAVE,
     "stone": ("concrete", "station_step", "#8d877d")}  # fmt: skip
 MIDDLE = 1.5  # the street door, in the pavilion's axis
+
 
 def shape(pts):
     f = Frame(None, ORIGIN, TURN)
@@ -109,8 +115,12 @@ def build(m, p):
     block(f)
     for s0, wing in ((5.7, 1), (-2.7, -1)):
         side(f, s0, wing)
+    f.box((5.75, 6.45), (0.5, 1.2), (46.4, 50.15), WALL)
+    f.box((5.67, 6.53), (0.42, 1.28), (50.15, 50.33), TRIM, True)
     canopy(f, -56.0, 64.0, 25, -16.2, 45.0, -11.1, 46.65)
     canopy(f, -24.5, 28.6, 11, 1.7, 45.05, -3.1, 46.25)
+    seats(f, p, -56.0, 64.0, 25, -16.2, -11.1)
+    seats(f, p, -24.5, 28.6, 11, 1.7, -3.1)
     shelter(f)
     stationbridge.build(f, p)
     with m.inferred():
@@ -152,7 +162,7 @@ def lamp(f, s, v):
     f.bar((s, v, FLOOR + 4.1), (s, v + way * 0.8, FLOOR + 4.1), 0.03, BLACK)
     c = v + way * 0.8
     f.box((s - 0.16, s + 0.16), (c - 0.16, c + 0.16), (FLOOR + 3.55, FLOOR + 3.95),
-          ("glass", "lamp_globe", "#f3eedf"), True)  # fmt: skip
+          LAMP, True)  # fmt: skip
     f.box((s - 0.22, s + 0.22), (c - 0.22, c + 0.22), (FLOOR + 3.95, FLOOR + 4.08), BLACK, True)
 
 
@@ -381,7 +391,7 @@ def side(f, s, way):
     for (a, za), (b, zb) in zip(end, end[1:], strict=False):  # roof, and the coping over it
         for x0, x1, lift in ((s, e, 0.0), (e - way * 0.45, e + way * 0.12, 0.6)):
             q = [(x1, a, za + lift), (x1, b, zb + lift), (x0, b, zb + lift), (x0, a, za + lift)]
-            f.face(TRIM if lift else TILE, *(q if way > 0 else q[::-1]))
+            f.face(TRIM if lift else SHINGLE, *(q if way > 0 else q[::-1]))
             if lift:
                 f.face(DARK, *([(x, y, h - lift - 0.1) for x, y, h in q][:: -1 if way > 0 else 1]))
                 y, h = (a, za) if b == ridge else (b, zb)  # the coping's end over the eave
@@ -394,12 +404,16 @@ def side(f, s, way):
     walls = (f.wall((lo, v0), (hi, v0), MATS), f.wall((hi, v1), (lo, v1), MATS))
     for w in walls:
         w.flat(0, w.len, DECK - 0.1, low, "wall")
-        w.slab(0, w.len, low - 0.18, low + 0.02, 0.35, "sign")
+        w.slab(0, w.len, low - 0.3, low + 0.02, 0.35, "eave")
+    back, street = walls
+    for c in (1.4, 3.4):
+        street.slab(c - 0.52, c + 0.52, low - 1.66, low - 1.52, 0.14, "stone")
+        street.slab(c - 0.44, c + 0.44, low - 1.52, low - 0.3, 0.05, "eave")
+        street.flat(c - 0.37, c + 0.37, low - 1.45, low - 0.37, "shut", 0.07)
     with f.m.inferred():
-        for w in walls:
-            for c in (1.4, 3.4):
-                w.slab(c - 0.6, c + 0.6, DECK + 0.9, DECK + 2.9, 0.05, "frame")
-                w.flat(c - 0.5, c + 0.5, DECK + 1.0, DECK + 2.8, "glass", 0.07)
+        for c in (1.4, 3.4):
+            back.slab(c - 0.6, c + 0.6, DECK + 0.9, DECK + 2.9, 0.05, "frame")
+            back.flat(c - 0.5, c + 0.5, DECK + 1.0, DECK + 2.8, "glass", 0.07)
 
 
 def canopy(f, s0, s1, bays, v0, z0, v1, z1):
@@ -414,21 +428,63 @@ def canopy(f, s0, s1, bays, v0, z0, v1, z1):
         top = [(a, v0, z0), (b, v0, z0), (b, v1, z1), (a, v1, z1)]
         low = [(x, y, z - 0.22) for x, y, z in top]
         f.face(FELT, *(top if k > 0 else top[::-1]))
-        f.face(WOOD, *(low[::-1] if k > 0 else low))
+        f.face(CANOPY, *(low[::-1] if k > 0 else low))
         for j, turn in ((0, 1), (2, 1)):
             q = [low[j], low[j + 1], top[j + 1], top[j]]
-            f.face(PALE, *(q if k * turn > 0 else q[::-1]))
+            f.face(CANOPY, *(q if k * turn > 0 else q[::-1]))
         if not (BLOCK[0] - 5 < (a + b) / 2 < BLOCK[1] + 5 and v0 > 0):
-            f.box((a, b), (pier - 0.12, pier + 0.12), (FLOOR - 0.35, FLOOR + 1.0), WALL)
+            f.box((a, b), (pier - 0.12, pier + 0.12), (FLOOR - 0.35, FLOOR + 1.0), CANOPY)
     for i in range(bays + 1):
         s = min(max(s0 + i * step, s0 + 0.2), s1 - 0.2)
         if i in (0, bays):
             e = s0 if i == 0 else s1
             q = [(e, v0, z0 - 0.22), (e, v1, z1 - 0.22), (e, v1, z1), (e, v0, z0)]
-            f.face(PALE, *(q if (i > 0) == (k > 0) else q[::-1]))
-        f.box((s - 0.2, s + 0.2), (pier - 0.28, pier + 0.28), (FLOOR - 0.35, at(pier) - 0.2), WALL)
-        f.bar((s, v0 + k * 0.1, at(v0) - 0.32), (s, v1 - k * 0.1, at(v1) - 0.32), 0.1, WOOD)
-        f.bar((s, pier, at(pier) - 1.1), (s, pier + k * 1.9, at(pier + k * 1.9) - 0.4), 0.08, WOOD)
+            f.face(CANOPY, *(q if (i > 0) == (k > 0) else q[::-1]))
+        f.box(
+            (s - 0.2, s + 0.2), (pier - 0.28, pier + 0.28), (FLOOR - 0.35, at(pier) - 0.2), CANOPY
+        )
+        f.bar((s, v0 + k * 0.1, at(v0) - 0.34), (s, v1 - k * 0.1, at(v1) - 0.34), 0.13, CANOPY)
+        bracket(f, s, pier, k, at)
+        lantern(f, s, v1 - k * 0.3, at(v1 - k * 0.3) - 0.45)
+
+
+def bracket(f, s, pier, k, at):
+    """The curved foot of a beam on its pier."""
+    foot, knee = (pier, at(pier) - 1.25), (pier + k * 0.3, at(pier) - 0.45)
+    tip = (pier + k * 1.8, at(pier + k * 1.8) - 0.4)
+    pts = [
+        tuple((1 - t) ** 2 * a + 2 * (1 - t) * t * b + t * t * c for a, b, c in zip(foot, knee, tip,
+              strict=True))
+        for t in (0, 1 / 3, 2 / 3, 1)
+    ]  # fmt: skip
+    for (a, za), (b, zb) in zip(pts, pts[1:], strict=False):
+        f.bar((s, a, za), (s, b, zb), 0.1, CANOPY)
+
+
+def lantern(f, s, v, top):
+    """A black lantern that hangs from a beam."""
+    f.box((s - 0.03, s + 0.03), (v - 0.03, v + 0.03), (top - 0.14, top), BLACK)
+    f.box((s - 0.17, s + 0.17), (v - 0.17, v + 0.17), (top - 0.22, top - 0.14), BLACK, True)
+    f.box((s - 0.12, s + 0.12), (v - 0.12, v + 0.12), (top - 0.52, top - 0.22), LAMP, True)
+    f.box((s - 0.15, s + 0.15), (v - 0.15, v + 0.15), (top - 0.57, top - 0.52), BLACK, True)
+
+
+def seats(f, p, s0, s1, bays, v0, v1):
+    """Benches along the back of a platform roof, a bin beside every third."""
+    props = getattr(p, "props", None)
+    if not props:
+        return
+    k = 1 if v1 > v0 else -1
+    step = (s1 - s0) / bays
+    v = v0 + k * 1.45
+    turn = math.atan2(f.xy(0, k)[1] - f.xy(0, 0)[1], f.xy(0, k)[0] - f.xy(0, 0)[0])
+    for n, i in enumerate(range(1, bays - 1, 3)):
+        s = s0 + (i + 0.5) * step
+        if BLOCK[0] - 6 < s < BLOCK[1] + 6 and v0 > 0:
+            continue
+        props.grow("bench", *f.xy(s, v), FLOOR, turn)
+        if not n % 3:
+            props.grow("bin_town", *f.xy(s + 1.5, v), FLOOR, turn)
 
 
 def shelter(f):
