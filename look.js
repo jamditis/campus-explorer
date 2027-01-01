@@ -1556,7 +1556,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vGiTone = vec4(mix(vec3(0.5, 0.46, 0.38), vec3(0.42, 0.44, 0.46), giF) * (0.75 + 0.5 * giD), 0.05 * max(0.0, (giM * vec4(transformed, 1.0)).y - cameraPosition.y)); // w: the higher the pane, the lower the roofs it mirrors
           bool giOn = giDice.x < (giShop ? 1.45 * giLit : giLit);
           float giDusk = min(1.0, 1.6 * giCity); // the lamps go on before it is dark
-          float giFull = giShop ? mix(0.2, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
+          float giFull = giShop ? mix(0.36, 0.5, giDusk) * (0.75 + 0.25 * giD) : giHome ? giDusk * (0.18 + 0.5 * giD * giD) : giK < 2.5 ? mix(0.03, 0.24, giDusk) * (0.7 + 0.3 * giD) : giDusk * (0.2 + 0.16 * giD);
           vGiGlow.rgb = !giUp ? vec3(0.0) : giOn ? giFull * mix(vec3(1.0, 0.62, 0.3), vec3(1.0, 0.93, 0.82), giHome ? giF : 0.6 + 0.4 * giF) * (0.55 + 0.45 * vGi.y) * (giHome ? 1.0 + 0.5 * vGi.x * (giE - 0.5) : 1.0) : vec3(0.010, 0.011, 0.014) * giCity;
           vGiGlow.a = giShop ? 0.85 : 0.0;`;
   const PANE_LOOK = `
@@ -1565,7 +1565,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           // a shop: goods on a low shelf, darker cases along the back wall, and a row of lamps under the ceiling
           float giX = vGi.x * 3.5 + vGiTone.r * 40.0, giHump = abs(fract(giX) - 0.5), giKind = fract(floor(giX) * 0.618);
           float giGoods = vGiGlow.a * clamp((0.1 + 0.16 * giKind - 1.5 * max(giHump - 0.34, 0.0) - vGi.y) * 25.0, 0.0, 1.0);
-          float giCase = vGiGlow.a * smoothstep(0.66, 0.6, vGi.y) * (0.45 + 0.4 * fract(giKind * 5.0)) * smoothstep(0.5, 0.46, giHump);
+          float giCase = vGiGlow.a * smoothstep(0.66, 0.6, vGi.y) * mix(0.45, 0.2 + 0.5 * fract(giKind * 5.0), clamp((0.5 - giHump) / (3.5 * giW.x), 0.0, 1.0));
           float giLamps = vGiGlow.a * clamp((0.035 - abs(vGi.y - 0.82)) / giW.y, 0.0, 1.0) * clamp((0.2 - giHump) / (3.5 * giW.x), 0.0, 1.0);`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
   // weather as the scene's own sky light has it (the fronts are nobody's, UNVERIFIED).
@@ -1573,8 +1573,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vec3 giR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
           radiance += textureCubeUV(envMap, envMapRotation * giR, material.roughness).rgb * envMapIntensity;
           if (!giIn) {
-            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = fract(giC * 0.618), giTop = ${roof} + 0.25 * giT - vGiTone.w;
-            radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(0.16, 0.3 + 0.3 * giT, smoothstep(-0.1, 0.02, giR.y)), radiance * MIRROR, smoothstep(-0.04, 0.04, giR.y - giTop));
+            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = fract(giC * 0.618), giTop = (${roof} + 0.25 * giT - vGiTone.w) * 1.6 * saturate(dot(geometryNormal, geometryViewDir)); // along the street the fronts are far away and low
+            radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(0.25, 0.5 + 0.5 * giT, smoothstep(-0.1, 0.02, giR.y)), radiance * MIRROR, smoothstep(-0.04, 0.04, giR.y - giTop));
           }`);
   function glassInterior(m, vol = 0) {
     const town = m.name === 'window';
@@ -1597,7 +1597,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       sh.fragmentShader = sh.fragmentShader
         .replace('#include <common>', `#include <common>
           ${vol ? 'varying vec3 vGiPos; varying vec3 vGiNrm;' : ''} varying vec4 vGi; varying vec4 vGiTone; varying vec4 vGiGlow;
-          const float MIRROR = 1.5, FACE = 0.12;
+          const float MIRROR = 1.5, FACE = 0.13;
           bool giIn = false; float giFres = 0.0;
           ${vol ? `${GI_GLSL}
           // inside volume v's ring (or within GROW of it) and its height range (grown too): rooms-math inVolume
