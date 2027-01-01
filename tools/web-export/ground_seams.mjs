@@ -2,7 +2,7 @@
 // outlines are not quite the same line), or the wall or flight of steps that an opening was cut for, a little wider than
 // what stands in it. Through the slit a visitor sees the sky, or the far land's skirt. In the site build (site.sh), after every
 // step that moves ground, each slit up to WIDE wide with nothing but the skirt in it is closed: the ground runs on in
-// its own material until it meets ground or something built (gaps.mjs), and gets a face down where that lies lower. Then it lists each gap left open over 0.5 m long
+// its own material until it meets ground or something built (gaps.mjs), and gets a face down where that lies lower. A strip closes each crack where two sheets do not share a corner. Then it lists each gap left open over 0.5 m long
 // through which a visitor 3 m away sees the sky or the skirt. The skirt's own sheets get a lip where one meets another higher up.
 //   node ground_seams.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { FLUSH, kind, TopIndex } from './pave.mjs';
-import { EYE, gapQuads, joined, lips, looks, meetsLook, openEdges, reaches, risers, STEP, WIDE } from './gaps.mjs';
+import { cracks, EYE, gapQuads, joined, LEVEL as AS_HIGH, lips, looks, meetsLook, openEdges, reaches, risers, STEP, WIDE } from './gaps.mjs';
 import { TILES } from './loose.mjs';
 import { toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -27,6 +27,7 @@ const NARROW = 0.02; // metres: a thinner slit is under two pixels wide from 3 m
 const SHORT = 0.2; // metres: the shortest slit closed
 const LOW = 0.02; // metres: a step's top this little over the ground is still level with it
 const CURB = 0.2; // metres: ground this little lower lies beside a curb, which has its own face (level_curbs.mjs)
+const SAME = 5e-4; // metres: corners this near each other are one place
 const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
 const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
 
@@ -46,16 +47,23 @@ function* prims(doc) {
 }
 
 // 1. the campus's ground, and its open edges with no ground beside them
-const ground = new TopIndex(LYING), docs = new Map(), all = [];
+const ground = new TopIndex(LYING), docs = new Map(), all = [], rims = []; // rims: the open edges again, where only corners at the same place count as one
 for (const f of files) {
   docs.set(f, await io.read(`${dir}/${f}`));
   for (const { mat, what, plain, points, ix } of prims(docs.get(f))) {
     if (what !== 'soft' && what !== 'paving') continue;
     const P = points(), flat = [], label = `${f}\n${mat.getBaseColorTexture() ? plain : mat.getName()}`;
     for (let t = 0; t < ix.length; t += 3) if (ground.add(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], label)) flat.push(ix[t], ix[t + 1], ix[t + 2]);
-    all.push(...openEdges(P, flat));
+    all.push(...openEdges(P, flat)); rims.push(...openEdges(P, flat, SAME));
   }
 }
+const asked = new Map(); // sheets lie on each other, so most places are asked for again and again
+const thin = cracks(rims, (x, y, z) => { // corners that lie a little beside another sheet's edge
+  const k = `${Math.round(x * 1e3)} ${Math.round(y * 1e3)} ${Math.round(z * 1e2)}`;
+  if (!asked.has(k)) asked.set(k, ground.all(x, y).some(([h]) => Math.abs(h - z) < AS_HIGH));
+  return asked.get(k);
+});
+asked.clear(); rims.length = 0; // over a million: their memory is needed below
 const CELL = 1, spots = new Set(), spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
 const WALK = 0.1; // metres between two looks across
 /** Whether one of a few points along edge [a, b] has no ground as high beside it and, going straight out to `far` metres, `other(x, y, z)` somewhere. */
@@ -72,7 +80,7 @@ const beyond = ([a, b], far, other) => {
   return false;
 };
 const bare = all.filter(e => beyond(e, WALK, () => true)); // no ground as high right beside them
-all.length = 0; // over a million: their memory is needed below
+all.length = 0;
 for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL); i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
 
 // 2. what is built at those edges, and the skirt there
@@ -122,10 +130,11 @@ const keep = (list, places) => list.filter(q => {
   if (at) q.label = at[1];
   return at;
 });
-const quads = keep(found, q => [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].map(d => {
+const behind = (q, ends) => ends.flatMap(([i, j]) => [0, 0.03].map(d => {
   const p = q[i], o = q[j], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1;
   return [p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d];
-})));
+}));
+const quads = keep(found, q => behind(q, [[0, 1], [3, 2], [1, 0], [2, 3]]));
 for (const q of quads) { ground.add(q[0], q[1], q[2], q.label); ground.add(q[0], q[2], q[3], q.label); }
 // where the ground, or a piece laid here, now ends over something lower with nothing upright between, it gets a face down to it
 const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
@@ -147,13 +156,15 @@ const faces = keep(joined(down), ([a, , , b]) => { // the ground stands on the f
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return [0, 0.03].map(d => [m[0] - (b[1] - a[1]) / l * d, m[1] + (b[0] - a[0]) / l * d]);
 });
+const strips = keep(thin, q => behind(q, [[0, 1], [3, 2]]));
 const base = {}; // the plain materials as some tile has them
 for (const doc of docs.values()) for (const m of doc.getRoot().listMaterials()) if (Object.values(PLAIN).includes(m.getName())) base[m.getName()] ??= m;
 const changed = new Set();
 const acc = (doc, type, a) => doc.createAccessor().setType(type).setArray(a).setBuffer(doc.getRoot().listBuffers()[0]);
-/** A mesh of its own for quads [p, q, r, s] in `doc`, lit as lying ground. */
+/** A mesh of its own for quads [p, q, r, s] in `doc`, lit as lying ground; quads beside each other share their corners. */
 function lay(doc, name, mat, list, extras = {}) {
-  const root = doc.getRoot(), P = list.flat(), tris = list.flatMap((_, i) => [4 * i, 4 * i + 1, 4 * i + 2, 4 * i, 4 * i + 2, 4 * i + 3]);
+  const root = doc.getRoot(), P = [], at = new Map(), corner = p => { const k = p.map(Math.fround).join(); if (!at.has(k)) at.set(k, P.push(p) - 1); return at.get(k); };
+  const tris = list.flatMap(q => { const [a, b, c, d] = q.map(corner); return [a, b, c, a, c, d]; });
   const prim = doc.createPrimitive().setMaterial(mat).setExtras(extras).setAttribute('POSITION', acc(doc, 'VEC3', new Float32Array(P.flatMap(([x, y, z]) => [x, z, -y]))))
     .setAttribute('NORMAL', acc(doc, 'VEC3', new Float32Array(P.flatMap(() => [0, 1, 0])))).setIndices(acc(doc, 'SCALAR', P.length > 65535 ? new Uint32Array(tris) : new Uint16Array(tris)));
   (root.getDefaultScene() ?? root.listScenes()[0]).addChild(doc.createNode(name).setMesh(doc.createMesh(name).addPrimitive(prim)));
@@ -184,7 +195,7 @@ for (const f of changed) {
   writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 }
 const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
-console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${found.length > quads.length ? `; ${found.length - quads.length} with no ground to run on from` : ''}; ${faces.length} faces down (${faces.reduce((s, [a, , , d]) => s + Math.hypot(d[0] - a[0], d[1] - a[1]), 0).toFixed(0)} m); ${steps.length} steps in the skirt closed`);
+console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${found.length > quads.length ? `; ${found.length - quads.length} with no ground to run on from` : ''}; ${strips.length} strips under cracks; ${faces.length} faces down (${faces.reduce((s, [a, , , d]) => s + Math.hypot(d[0] - a[0], d[1] - a[1]), 0).toFixed(0)} m); ${steps.length} steps in the skirt closed`);
 
 // 4. what is still open: places along the edges with no ground, nothing built and no skirt at their height, grouped
 const LEFT = 0.5, EVERY = 0.25, LEVEL = 0.1, NEAR = 2; // metres: the shortest gap listed, between two samples, how far under the edge the skirt still is the ground, and between two samples of one gap

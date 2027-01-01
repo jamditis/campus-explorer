@@ -9,9 +9,9 @@ const LAP = 0.05, UNDER = 0.008; // metres the fill runs on under each surface, 
 const FLUSH = 0.003; // metres: a straight fill that rises this little in its laps still lies under both (UNDER)
 const SPECK = 0.4; // metres: the shortest gap worth filling
 
-/** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place count as one. */
-export function openEdges(P, ix) {
-  const at = new Map(), id = P.map(p => { const k = p.map(v => Math.round(v * 200)).join(); if (!at.has(k)) at.set(k, at.size); return at.get(k); });
+/** The edges [a, b] that only one triangle has, with the surface on their left. Points at one place (to `weld` metres) count as one. */
+export function openEdges(P, ix, weld = 0.005) {
+  const at = new Map(), id = P.map(p => { const k = p.map(v => Math.round(v / weld)).join(); if (!at.has(k)) at.set(k, at.size); return at.get(k); });
   const seen = new Map();
   for (let t = 0; t < ix.length; t += 3) {
     const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
@@ -88,6 +88,45 @@ export const reaches = (ground, built) => (x, y, z) => {
   const near = h.reduce((a, b) => Math.abs(b - z) < Math.abs(a - z) ? b : a);
   return Math.abs(near - z) <= STEP ? near : z;
 };
+
+const BY_IT = 0.02, TIP = 0.005, THIN = 0.003, BRIEF = 0.1, SAG = 0.002; // metres: how far from an edge a neighbour's corner belongs to it, and is the edge's own end; the narrowest and the shortest crack closed (choices: UNVERIFIED); how far under the ground its strip lies
+/**
+ * Strips [a, b, c, d] (facing up) under the cracks where a corner of one sheet lies up to BY_IT beside an edge of another, and not on it:
+ * the two sheets do not share that corner, and the sky shows between. `edges`: open edges with the surface on their left;
+ * `covered(x, y, z)`: whether ground lies there, about as high.
+ */
+export function cracks(edges, covered) {
+  const cell = 0.5, at = new Map(), out = [], key = (x, y) => Math.floor(x / cell) * 1e6 + Math.floor(y / cell);
+  for (const p of edges.flat()) { const k = key(p[0], p[1]); at.has(k) ? at.get(k).push(p) : at.set(k, [p]); }
+  for (const [a, b] of edges) {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (l < BRIEF) continue;
+    const n = Math.ceil(l / cell * 2), cells = new Set(), beside = new Map();
+    const u = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], out2 = [u[1], -u[0]], on = s => a.map((v, k) => v + (b[k] - v) * s / l), off = (p, d, z = p[2]) => [p[0] + out2[0] * d, p[1] + out2[1] * d, z - SAG];
+    for (let i = 0; i <= n; i++) for (const x of [-BY_IT, BY_IT]) for (const y of [-BY_IT, BY_IT]) cells.add(key(a[0] + (b[0] - a[0]) * i / n + x, a[1] + (b[1] - a[1]) * i / n + y));
+    for (const c of cells) for (const p of at.get(c) ?? []) {
+      const x = p[0] - a[0], y = p[1] - a[1], s = x * u[0] + y * u[1], d = x * out2[0] + y * out2[1];
+      if (d < THIN || d > BY_IT || s < 0 || s > l) continue;
+      const e = on(s); if (Math.abs(p[2] - e[2]) > LEVEL / 2 || covered(...off(e, d / 2), e[2])) continue;
+      const k = Math.round(s / TIP); if (!(beside.get(k)?.d >= d)) beside.set(k, { s, d, z: p[2] });
+    }
+    if (!beside.size) continue;
+    const near = []; // corners less than BRIEF apart count as one: as far out as the farthest, as low as the lowest
+    for (const p of [...beside.values()].sort((p, q) => p.s - q.s)) { const o = near.at(-1); if (o && p.s - o.from < BRIEF) { o.d = Math.max(o.d, p.d); o.z = Math.min(o.z, p.z); o.s = p.s; } else near.push({ ...p, from: p.s }); }
+    const line = near.flatMap(({ from, s, d, z }) => s - from > TIP ? [{ s: from, d, z }, { s, d, z }] : [{ s, d, z }]);
+    if (line[0].s > TIP) line.unshift({ s: 0, d: 0, z: a[2] });
+    if (line.at(-1).s < l - TIP) line.push({ s: l, d: 0, z: b[2] });
+    for (let i = 1; i < line.length - 1;) { // a corner that the strip between its neighbours covers needs none of its own
+      const [p, c, q] = line.slice(i - 1, i + 2), t = (c.s - p.s) / (q.s - p.s || 1), d = p.d + (q.d - p.d) * t, z = p.z + (q.z - p.z) * t;
+      if (d >= c.d - TIP / 2 && d <= c.d + TIP && Math.abs(z - c.z) < SAG) line.splice(i, 1); else i++;
+    }
+    for (let i = 1; i < line.length; i++) {
+      const [p, q] = [line[i - 1], line[i]].map(({ s, d, z }) => { const e = on(s); return [off(e, -TIP), off(e, d + TIP, z)]; });
+      out.push([p[0], p[1], q[1], q[0]]);
+    }
+  }
+  return out;
+}
 
 const BESIDE = 0.03, DEEP = 0.05; // metres in plan between two edges that face each other, and how far a lip goes under the lower one
 /**
