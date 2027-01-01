@@ -27,11 +27,11 @@ float footingShade( vec3 p, vec3 to ) {
   vec3 hips = ${at('hips')}.xyz; float r = ${at('head')}.w;
   return max( footingStops( p, to, hips, ${at('head')}.xyz, r ), max( footingStops( p, to, hips, ${at('heelL')}.xyz, 0.45 * r ), footingStops( p, to, hips, ${at('heelR')}.xyz, 0.45 * r ) ) );
 }
-// the light that a sole keeps off: dark where it stands, wide and weak when it is lifted
+// the light that a sole keeps off: dark where it stands, wide and weak when it is lifted, none on a step or a table over it (grass blades a little)
 float footingSole( vec3 p, vec3 a, vec3 b ) {
   vec2 ab = b.xz - a.xz, ap = p.xz - a.xz; float s = clamp( dot( ap, ab ) / max( dot( ab, ab ), 1e-4 ), 0.0, 1.0 );
   vec2 d = ap - ab * s; float h = mix( a.y, b.y, s ) - p.y, wide = 0.012 + 0.3 * h * h;
-  return 0.8 * exp( - dot( d, d ) / wide ) / ( 1.0 + 2.0 * h * h );
+  return 0.8 * smoothstep( - 0.15, - 0.03, h ) * exp( - dot( d, d ) / wide ) / ( 1.0 + 2.0 * h * h );
 }
 #endif
 #endif
