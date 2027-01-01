@@ -59,6 +59,6 @@ export function createStory() {
     /** It fades with the film's end; its pictures go when the next trip begins. */
     end() { box.classList.remove('on'); },
     /** Out of the page's sight: nothing moves any more. */
-    clear() { shown?.remove(); line.remove?.(); shown = null; line.textContent = ''; },
+    clear() { box.replaceChildren?.(); shown = null; line.textContent = ''; }, // also a picture that was still fading out
   };
 }
