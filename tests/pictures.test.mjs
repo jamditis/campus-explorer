@@ -118,9 +118,9 @@ test('tree card pictures that arrived are let go when one of them fails, also on
 
 /** Three pictures on the chip, two of one tile and one drawn in code, then off it. `reads`: what was decoded, and whether its file was at hand. */
 async function away({ gate = async () => {} } = {}) {
-  const reads = [], fails = { left: 0 }, p = createPictures({ decode: async o => { await gate(); reads.push([o.url ?? 'made', !!o.blob]); return new ImageBitmap(64, 32); }, wait: async () => {} }), from = [{ url: 't.glb', image: 0 }, { url: 't.glb', image: 1 }, { make: () => {} }], list = from.map(() => texture(new ImageBitmap(64, 32)));
+  const reads = [], p = createPictures({ decode: async o => { await gate(); reads.push([o.url ?? 'made', !!o.blob]); return new ImageBitmap(64, 32); }, wait: async () => {} }), from = [{ url: 't.glb', image: 0 }, { url: 't.glb', image: 1 }, { make: () => {} }], list = from.map(() => texture(new ImageBitmap(64, 32)));
   await p.lend(new Map(list.map((t, i) => [t, from[i]]))); list.forEach(draw); const at = open, gl = new Set(list); for (const t of list) t.addEventListener('dispose', () => { gl.delete(t); drawn.delete(t); });
-  const send = async t => { gl.add(t); draw(t); }; return { p, list, reads, fails, gl, send, at };
+  const send = async t => { gl.add(t); draw(t); }; return { p, list, reads, gl, send, at };
 }
 const tileFile = () => glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1]), new Uint8Array([2])] });
 test('what only the campus shows leaves the chip and comes back from the page, with no download', async () => {
@@ -140,4 +140,8 @@ test('a way home that is given up brings no more; the next one brings the rest a
   const first = p.unstow(send, () => wanted); wanted = false; await new Promise(setImmediate); hold = false; let done = false; const next = p.unstow(send).then(() => { done = true; }); await new Promise(setImmediate); await new Promise(setImmediate); assert.equal(done, false);
   open2(); await Promise.all([first, next]); assert.equal(gl.size, 3); assert.equal(p.stats.stowed, 0);
   list.forEach(p.stow); list[0].dispose(); await p.unstow(send); assert.equal(gl.has(list[0]), false, 'a tile that left meanwhile'); assert.deepEqual(p.stats, { files: 0, here: 0, sent: 2, stowed: 0 });
+});
+test('a picture that does not come back stops the way home, and the next one brings it', async () => {
+  let broken = true; const { p, list, gl, send } = await away({ gate: async () => { if (broken) throw new Error('no memory'); } }); list.forEach(p.stow); const warn = console.warn; console.warn = () => {};
+  try { await assert.rejects(p.unstow(send), /3 pictures did not come back/); } finally { console.warn = warn; } assert.deepEqual([gl.size, p.stats.stowed, p.stats.sent], [0, 3, 0]); broken = false; await p.unstow(send); assert.deepEqual([gl.size, p.stats.stowed], [3, 0]);
 });
