@@ -86,6 +86,6 @@ test("the ground under a platform stays under its top, also at its outline", () 
   assert.equal(room(tops, 1, 2, 0.2 - DEPTH), 0);
   assert.equal(room(tops, 1, 2, 0.19), 0); // nearly flush with it: it does not go down
   assert.equal(room(tops, 1, 2, 0.203), 0); // flush with it, as pave_ground.mjs leaves it
-  assert.ok(room(tops, 4.01, 2, 0) < 0.2);
+  for (const [x, y] of [[4.01, 2], [4.01, -0.01], [1.01, 0.99]]) assert.ok(room(tops, x, y, 0) < 0.2);
   for (const [x, z] of [[4.1, 0], [1, 0.3], [1, -1]]) assert.equal(room(tops, x, 2, z), Infinity); // beside, over and far under it
 });

@@ -120,7 +120,7 @@ export function lift(curbs, held, x, y, z, { level = LEVEL, ease = EASE, sheet }
  * outline, so a point 2 cm beside one counts as under it. */
 export function room(tops, x, y, z) {
   let best = Infinity;
-  for (const [u, v] of [[0, 0], [0.02, 0], [-0.02, 0], [0, 0.02], [0, -0.02]])
+  for (const u of [0, -0.02, 0.02]) for (const v of [0, -0.02, 0.02])
     for (const [h] of tops.all(x + u, y + v)) if (h > z - FLUSH && h < z + 1) best = Math.min(best, Math.max(0, h - DEPTH - z));
   return best;
 }
