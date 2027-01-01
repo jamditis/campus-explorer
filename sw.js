@@ -1,6 +1,7 @@
 // Service worker: a second visit starts from this device, offline or on weak campus wifi. docs/STATE-MACHINES.md
 // "Offline cache" has the states and the update flow.
-// - The app shell (every served file outside models/) is stored once per shell version, all or nothing, at install.
+// - The app shell (every served file outside models/, but the ending pictures of the trip film, viewer/ending-*.webp:
+//   only a long download shows them) is stored once per shell version, all or nothing, at install.
 //   tools/web-export/site.sh writes SHELL (each file with a hash of what is in it) and BUILD (a hash of all of them),
 //   so a deploy that changes only models keeps this worker; one that changes the shell installs a new worker, which
 //   downloads the changed files, takes the others from the stored shell, and waits. A page that starts asks for it, has

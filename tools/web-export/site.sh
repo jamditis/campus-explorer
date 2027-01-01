@@ -52,13 +52,14 @@ PY
 python3 tools/places/build_indoor.py --out "$OUT/viewer/indoor.json"
 # every script of the start in the page's head, so that the browser asks for all of them at once
 node "$W/preload.mjs" "$OUT"
-# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences or the social card),
+# the offline cache (sw.js): its app shell is every served file outside models/ (not the licences, the social card or
+# the ending pictures of the trip film, which only a long download shows; without them a blur comes),
 # each with a hash of what is in it (an update downloads only the files that changed), and its version a hash of all of
 # them, so a deploy that changes only models keeps the installed worker
 python3 - "$OUT" <<'PY'
 import hashlib, json, pathlib, re, sys
 out = pathlib.Path(sys.argv[1])
-skip = re.compile(r"^(models/|sw\.js$|LICENSE|social-card\.png$)|\.md$")
+skip = re.compile(r"^(models/|viewer/ending-|sw\.js$|LICENSE|social-card\.png$)|\.md$")
 files = sorted(p.relative_to(out).as_posix() for p in out.rglob("*") if p.is_file())
 shell = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()[:12] for f in files if not skip.search(f)}
 h = hashlib.sha256(json.dumps(shell).encode())
