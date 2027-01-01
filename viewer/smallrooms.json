@@ -2,6 +2,108 @@
  "about": "The rooms behind the doors of buildings (tools/town/rooms.py), written by tools/web-export/room_pack.mjs: places in the viewer's metres",
  "rooms": [
   {
+   "id": "bloomfield_avenue_bench",
+   "place": "bloomfield",
+   "door": [
+    -27.9,
+    38.5,
+    7422.3
+   ],
+   "ring": [
+    [
+     -26.95,
+     7422.33
+    ],
+    [
+     -28.64,
+     7421.71
+    ],
+    [
+     -28.85,
+     7422.27
+    ],
+    [
+     -27.16,
+     7422.89
+    ]
+   ],
+   "y0": 38.45,
+   "y1": 39.55,
+   "ceiling": 39.5,
+   "open": true,
+   "card": {
+    "at": [
+     -27.7265,
+     38.5006,
+     7422.2035
+    ],
+    "across": [
+     -0.98481,
+     0,
+     -0.17365
+    ],
+    "up": [
+     -0.17365,
+     0,
+     0.98481
+    ]
+   },
+   "file": "avenue_bench.glb",
+   "bytes": 8876,
+   "sha256": "9cc9092119d417770f8c998a728c892f3fc6986ae2f9914c3dbbdbae0ee65966"
+  },
+  {
+   "id": "bloomfield_green_bench",
+   "place": "bloomfield",
+   "door": [
+    39.05,
+    41.31,
+    7012.88
+   ],
+   "ring": [
+    [
+     38.13,
+     7013.09
+    ],
+    [
+     39.92,
+     7013.26
+    ],
+    [
+     39.98,
+     7012.67
+    ],
+    [
+     38.19,
+     7012.49
+    ]
+   ],
+   "y0": 41.26,
+   "y1": 42.36,
+   "ceiling": 42.31,
+   "open": true,
+   "card": {
+    "at": [
+     38.8287,
+     41.3099,
+     7012.9551
+    ],
+    "across": [
+     0.94219,
+     0,
+     0.33509
+    ],
+    "up": [
+     0.33509,
+     0,
+     -0.94219
+    ]
+   },
+   "file": "green_bench.glb",
+   "bytes": 10696,
+   "sha256": "07727fd1589eccf5e24ea8c11a1c3a13c8b766a8ce84b07df5a8755473376116"
+  },
+  {
    "id": "bloomfield_parkhouse",
    "place": "bloomfield",
    "door": [
@@ -50,6 +152,57 @@
    "file": "parkhouse_3.glb",
    "bytes": 265436,
    "sha256": "42e0a131e3badd2fa93678a83b70f45aad6f397f5d02bcf1c6f9869a6ade6c96"
+  },
+  {
+   "id": "bloomfield_station_bench",
+   "place": "bloomfield",
+   "door": [
+    -231.64,
+    42.81,
+    7449.78
+   ],
+   "ring": [
+    [
+     -231.11,
+     7450.56
+    ],
+    [
+     -231.6,
+     7448.83
+    ],
+    [
+     -232.17,
+     7449
+    ],
+    [
+     -231.68,
+     7450.73
+    ]
+   ],
+   "y0": 42.76,
+   "y1": 43.86,
+   "ceiling": 43.81,
+   "open": true,
+   "card": {
+    "at": [
+     -231.4669,
+     42.811,
+     7449.7673
+    ],
+    "across": [
+     -0.48196,
+     0,
+     -0.87619
+    ],
+    "up": [
+     -0.87619,
+     0,
+     0.48196
+    ]
+   },
+   "file": "station_bench.glb",
+   "bytes": 11604,
+   "sha256": "e0f4ac5b08e5cc718d995c86075e53f181c5e86a84add97a02a8ef067d122fbb"
   }
  ]
 }

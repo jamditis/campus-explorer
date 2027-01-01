@@ -10,6 +10,8 @@ A room is a module in PLACE_DIR/rooms/ with KEY (the name of its door, as doorwa
   floor, ceiling   heights over the sea
   card     optional: where a card lies in it, as a frame (shaped.Shaped) with x across the card, y
            up it and z out of it
+  open     optional: it is a place outdoors, such as a bench (things.py): no light of a room, no
+           door, and `floor` is the height that its things lie on
   draw(m)  draws it
 Writes OUT_DIR/<name>.glb with what viewer/smallrooms.json needs in the scene's extras;
 tools/web-export/room_pack.mjs packs them. Ends with an error when a part hangs in the air or is
@@ -55,6 +57,8 @@ def facts(module, room, where):
         "y1": round(high + 0.05, 2),
         "ceiling": round(high, 2),
     }
+    if room.get("open"):
+        out["open"] = True
     if q := room.get("card"):
         x, y, z = q.at(0, 0, 0)
         out["card"] = {

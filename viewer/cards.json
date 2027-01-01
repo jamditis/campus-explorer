@@ -11,6 +11,21 @@
    "id": "waterway",
    "name": "Waterway",
    "icon": "M2 7.5c2.5-2.5 4.5-2.5 6.7-.5s4.2 2 6.6 0 4.4-2 6.7.5v2.7c-2.5-2.3-4.3-2.2-6.5-.3-2.7 2.2-4.7 2.2-7 0C6.3 8 4.5 7.900 2 10.2ZM2 14.5c2.5-2.5 4.5-2.5 6.7-.5s4.2 2 6.6 0 4.4-2 6.7.5v2.7c-2.5-2.3-4.3-2.2-6.5-.3-2.7 2.2-4.7 2.2-7 0-2.2-1.900-4-2-6.5.3Z"
+  },
+  {
+   "id": "park",
+   "name": "Park",
+   "icon": "M12 2 5 11h3l-4 6h6.5v5h3v-5H20l-4-6h3Z"
+  },
+  {
+   "id": "station",
+   "name": "Station",
+   "icon": "M6 3h12v12a3 3 0 0 1-3 3l2 3h-2.5l-2-3h-1l-2 3H7l2-3a3 3 0 0 1-3-3ZM8 6v5h8V6Z"
+  },
+  {
+   "id": "road",
+   "name": "Road",
+   "icon": "M7 2h3L8 22H3Zm7 0h3l4 20h-5ZM11 4h2v4h-2zm0 6h2v4h-2zm0 6h2v4h-2z"
   }
  ],
  "cards": [
@@ -36,18 +51,199 @@
     "changes": "We made it after drawings from 1883. We chose the colors."
    },
    "facts": [
-    ["Open", "1831 to 1924"],
-    ["Carried", "Mostly coal"],
-    ["The hill", "54 feet high"],
-    ["Today", "John F. Kennedy Drive"]
+    [
+     "Open",
+     "1831 to 1924"
+    ],
+    [
+     "Carried",
+     "Mostly coal"
+    ],
+    [
+     "The hill",
+     "54 feet high"
+    ],
+    [
+     "Today",
+     "John F. Kennedy Drive"
+    ]
    ],
    "text": "Workers dug the canal by hand. Most came from Ireland. Families ran most boats. Two mules pulled each boat. At the hill in Bloomfield, the boat floated onto a big cart on rails. A worker let water rush in to turn a big wheel. The wheel wound up a strong rope. The rope pulled the boat up the hill.",
    "sources": [
-    { "name": "Library of Congress", "url": "https://www.loc.gov/item/nj0903/" },
-    { "name": "Scientific American, 1883", "url": "https://www.catskillarchive.com/rrextra/abnjmc.Html" },
-    { "name": "ASME", "url": "https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who%20We%20Are/Engineering%20History/Landmarks/38-Morris-Canal-Reaction-Turbine.pdf" },
-    { "name": "Canal Society of New Jersey", "url": "https://canalsocietynj.org/canal-history/morris-canal" },
-    { "name": "The Observer, 2012", "url": "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/" }
+    {
+     "name": "Library of Congress",
+     "url": "https://www.loc.gov/item/nj0903/"
+    },
+    {
+     "name": "Scientific American, 1883",
+     "url": "https://www.catskillarchive.com/rrextra/abnjmc.Html"
+    },
+    {
+     "name": "ASME",
+     "url": "https://www.asme.org/wwwasmeorg/media/ResourceFiles/AboutASME/Who%20We%20Are/Engineering%20History/Landmarks/38-Morris-Canal-Reaction-Turbine.pdf"
+    },
+    {
+     "name": "Canal Society of New Jersey",
+     "url": "https://canalsocietynj.org/canal-history/morris-canal"
+    },
+    {
+     "name": "The Observer, 2012",
+     "url": "https://www.theobserver.com/2012/04/04/historical-morris-canal-showcases-bloomfield%E2%80%99s-rich-history/"
+    }
+   ]
+  },
+  {
+   "id": "the-green",
+   "set": "story",
+   "room": "bloomfield_green_bench",
+   "number": "2",
+   "place": "Bloomfield",
+   "year": "1775",
+   "title": "The Green",
+   "what": "People play and rest on this grass. Soldiers trained here during the American Revolution.",
+   "kind": "park",
+   "of": "Bloomfield",
+   "picture": {
+    "file": "the-green.webp",
+    "sha256": "0d864eda6584b19a345858eddb1f2e0b7d2c1f9954c010a105e215cb7f6745ef",
+    "alt": "A path crosses the grass to a brick church with a tall white tower.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Soldiers trained here",
+     "From about 1775"
+    ],
+    [
+     "Land sold",
+     "1797"
+    ],
+    [
+     "Church begun",
+     "1797"
+    ]
+   ],
+   "text": "The soldiers here were militia: local people, not a full-time army. They drilled and held parades on this ground. Later, the land sold for 200 dollars and stayed open. A church went up at the north end the same year. It still stands there today.",
+   "sources": [
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/340/History-of-Bloomfield"
+    },
+    {
+     "name": "National Register",
+     "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/78001757_text"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bloomfield_Green_Historic_District"
+    }
+   ]
+  },
+  {
+   "id": "bloomfield-station",
+   "set": "story",
+   "room": "bloomfield_station_bench",
+   "number": "3",
+   "place": "Bloomfield",
+   "year": "1912",
+   "title": "Bloomfield station",
+   "what": "Trains stop high above the street here. Before 1912, they crossed the street on the ground.",
+   "kind": "station",
+   "of": "New Jersey",
+   "picture": {
+    "file": "bloomfield-station.webp",
+    "sha256": "20a46ca818030d7a81379d69fddc7e79651e21d2bde146f32c451693e00a8512",
+    "alt": "A train waits beside a long platform with a roof.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "Deal signed",
+     "1910"
+    ],
+    [
+     "Tracks lifted",
+     "1912"
+    ],
+    [
+     "Electric trains",
+     "Since 1930"
+    ]
+   ],
+   "text": "Trains once crossed Washington Street and Glenwood Avenue at street level. Local people asked for years to end those crossings. The town and the Lackawanna Railroad agreed, and crews lifted the tracks above the streets. The railroad also built a new station of concrete. Trains still stop here.",
+   "sources": [
+    {
+     "name": "Town book, 1912",
+     "url": "https://archive.org/stream/bloomfieldoldne00fols/bloomfieldoldne00fols_djvu.txt"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Bloomfield_station"
+    },
+    {
+     "name": "National Register",
+     "url": "https://npgallery.nps.gov/NRHP/GetAsset/NRHP/64000496_text"
+    },
+    {
+     "name": "SubwayNut",
+     "url": "https://subwaynut.com/njt/montclair_boonton/bloomfield/index.php"
+    }
+   ]
+  },
+  {
+   "id": "bloomfield-avenue",
+   "set": "story",
+   "room": "bloomfield_avenue_bench",
+   "number": "5",
+   "place": "Bloomfield",
+   "year": "1806",
+   "title": "Bloomfield Avenue",
+   "what": "You may ride on this street every day. It started as a road where drivers paid a fee.",
+   "kind": "road",
+   "of": "Essex County",
+   "picture": {
+    "file": "bloomfield-avenue.webp",
+    "sha256": "5c894d76ac89bb94f3bf4ea552cf0810e326971437e3c6e4d6fe3b8550a9c395",
+    "alt": "A wide street crossing with shops and a tall brick tower.",
+    "title": "3D model",
+    "author": "Campus Explorer",
+    "license": "CC BY 4.0",
+    "url": "https://github.com/jamditis/campus-explorer/blob/main/LICENSE-CONTENT"
+   },
+   "facts": [
+    [
+     "State said yes",
+     "1806"
+    ],
+    [
+     "Old road name",
+     "Newark and Pompton Turnpike"
+    ],
+    [
+     "County bought it",
+     "1870"
+    ]
+   ],
+   "text": "A private company built this road. Wagons carried people and goods on it. Taverns, blacksmiths and wagon makers opened beside it, and Bloomfield became a busy center of trade. Later, Essex County bought the road, made it wider and smoother, and gave it the name Bloomfield Avenue.",
+   "sources": [
+    {
+     "name": "Township",
+     "url": "https://bloomfieldtwpnj.com/340/History-of-Bloomfield"
+    },
+    {
+     "name": "Wikipedia",
+     "url": "https://en.wikipedia.org/wiki/Newark-Pompton_Turnpike"
+    },
+    {
+     "name": "County history, 1884",
+     "url": "https://archive.org/stream/historyofessexhu02shaw_0/historyofessexhu02shaw_0_djvu.txt"
+    }
    ]
   }
  ]
