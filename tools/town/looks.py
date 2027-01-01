@@ -63,6 +63,11 @@ def material(kind, colour):
     return (CAT[kind], f"wall_{kind}_{colour[1:]}", colour)
 
 
+# the inside of a way into a garage: the viewer draws its floor, its walls and its lamps (look.js,
+# by this name); the colour is for far off, where it is one dark place
+OPENING = ("glass", "opening", "#26282a")
+
+
 def paint(colour, cat=None):
     """A painted part: wood or stone (concrete) unless `cat` says another kind of surface."""
     return (cat or "concrete", "trim_" + colour[1:], colour)
