@@ -28,6 +28,7 @@ WIDE = {"motorway": 15, "trunk": 14, "primary": 14, "secondary": 13, "tertiary":
         "residential": 9}  # fmt: skip
 WALKED = {"primary", "secondary", "tertiary", "residential", "unclassified", "living_street"}
 VERGE, WALK, SEEN = 1.2, 1.5, 260  # m: grass beside the kerb, a walk, how far out walks are drawn
+IN = 0.3  # m inside the town's edge: there the width of its roadway is read
 LINED = 390  # m round the town in which far.json has a line for each street (far.py, NEAR)
 
 
@@ -106,8 +107,9 @@ def eased(row, to, over=40.0):
 
 
 def opening(edge, road, q, upright, slant):
-    """(from, to) along the town's edge: the roadway that ends there at `q`, or None. Its painted
-    lines divide it, so what lies within 10 cm is one."""
+    """(from, to) along `edge`, a line just inside the town's: the roadway that ends there at `q`,
+    or None. Its painted lines divide it, so what lies within 10 cm is one. 5 m: a street of the
+    map that starts at a crossing's corner leaves through the crossing."""
     at = edge.intersection(road).intersection(q.buffer(30 / slant))
     rows = sorted((g.bounds[1], g.bounds[3]) if upright else (g.bounds[0], g.bounds[2])
                   for g in getattr(at, "geoms", [at]) if g.length > 0)  # fmt: skip
@@ -119,13 +121,15 @@ def opening(edge, road, q, upright, slant):
             whole.append([a, b])
     here = q.y if upright else q.x
     a, b = min(whole, key=lambda w: max(w[0] - here, here - w[1]), default=(here + 9, here + 9))
-    return (a, b) if max(a - here, here - b) < 3 else None
+    return (a, b) if max(a - here, here - b) < 5 else None
 
 
 def streets(lanes, core, road=None, yellow=None):
     """{"road", "line", "walk"}: the streets that leave the town, as wide as its own at the edge,
     with their walks and with the middle line of those that have one there. Widths of the others,
     the walks and how far the line goes are UNVERIFIED."""
+    # on the edge itself a curb that runs along it can lie to either side
+    just_in = core.buffer(-IN, join_style="mitre").exterior
     edge, out = core.exterior, {"road": [], "line": [], "walk": []}
     for kind, row in lanes:
         wide, mid = WIDE.get(kind, 7), kind in ("primary", "secondary", "tertiary")
@@ -133,7 +137,10 @@ def streets(lanes, core, road=None, yellow=None):
             upright = min(abs(q.x - edge.bounds[0]), abs(q.x - edge.bounds[2])) < 0.5
             slant = max(abs(dx if upright else dy), 0.1)  # 1: straight out, near 0: along the edge
             if road is not None:
-                ends = opening(edge, road, q, upright, slant)
+                ends = opening(just_in, road, q, upright, slant)
+                if ends:  # from there out to the edge, along the street
+                    on = IN * (dy if upright else dx) / slant
+                    ends = ends[0] + on, ends[1] + on
                 # the edge cuts a street at a slant: its width is across it, not along the edge
                 size = (ends[1] - ends[0]) * slant if ends else 0
                 if size > 3:

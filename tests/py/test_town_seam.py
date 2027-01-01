@@ -156,6 +156,20 @@ class Streets(unittest.TestCase):
         self.assertAlmostEqual(80, span[0], delta=0.05)
         self.assertAlmostEqual(115, span[2], delta=0.05)
 
+    def test_a_curb_along_the_edge_does_not_widen_a_street(self):
+        """The town's roadway spreads in its last 10 cm, where its curb turns along the edge."""
+        road = build.unary_union([build.box(97, 0, 103, 200), build.box(97, 199.9, 108, 200)])
+        got = outskirts.streets([["residential", [[100, 200], [100, 420]]]], self.core, road)
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(97, span[0], delta=0.01)
+        self.assertAlmostEqual(103, span[2], delta=0.01)
+
+    def test_a_street_from_the_corner_of_a_crossing_leaves_through_it(self):
+        road = build.box(80, 0, 100, 200)
+        got = outskirts.streets([["residential", [[104, 200], [104, 420]]]], self.core, road)
+        span = got["road"].intersection(build.LineString([(0, 200.1), (200, 200.1)])).bounds
+        self.assertAlmostEqual(100, span[2], delta=0.05)
+
     def test_the_line_goes_on_where_the_map_only_starts_a_new_row(self):
         lanes = [["primary", [[100, 200], [100, 300]]], ["primary", [[100, 300], [100, 420]]]]
         at = build.Point(100, 300)
