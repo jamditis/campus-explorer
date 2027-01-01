@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "places"))
 
 import build_paths as bpaths  # noqa: E402
+import town_walks  # noqa: E402
 
 
 class Walkable(unittest.TestCase):
@@ -136,7 +137,117 @@ class Shapes(unittest.TestCase):
         self.assertFalse(bpaths.inside((15, 5), square))
 
 
+def crossroads():
+    """Two streets 8 m wide that meet at (0, 0); a strip of lawn, then a walk from 5.5 to 7.5 m."""
+    town = town_walks.Town.__new__(town_walks.Town)
+    town.limit = {"x0": -100, "x1": 100, "z0": -100, "z1": 100}
+
+    def four(ring):
+        return [[[(x * i, z * j) for x, z in ring]] for i in (1, -1) for j in (1, -1)]
+
+    walk = [(5.5, 5.5), (120, 5.5), (120, 7.5), (7.5, 7.5), (7.5, 120), (5.5, 120)]
+    verge = [(4, 4), (120, 4), (120, 5.5), (5.5, 5.5), (5.5, 120), (4, 120)]
+    block = [(7.5, 7.5), (120, 7.5), (120, 120), (7.5, 120)]
+    town.walk, town.lawn = (
+        town_walks.Ground(four(walk)),
+        town_walks.Ground(four(verge) + four(block)),
+    )
+    town.road = town_walks.Ground([[[(-120, -4), (120, -4), (120, 4), (-120, 4)]]])
+    across = town_walks.Ground([[[(-4, -120), (4, -120), (4, 120), (-4, 120)]]])
+    along, town.road = town.road, type("Both", (), {})()
+    town.road.has = lambda x, z: along.has(x, z) or across.has(x, z)
+    # the four arms from the middle (0), and a walk of the map on lawn beside one of them
+    local = {0: (0, 0), 1: (150, 0), 2: (-90, 0), 3: (0, 90), 4: (0, -90), 5: (20, 9), 6: (90, 9)}
+    edges = {(0, n, n): (4, [0, n]) for n in (1, 2, 3, 4)} | {(5, 6, 5): (0, [5, 6])}
+    kinds = dict.fromkeys((1, 2, 3, 4), "residential") | {5: "footway"}
+    return town, edges, local, kinds
+
+
+class Town(unittest.TestCase):
+    def setUp(self):
+        self.town, edges, self.local, kinds = crossroads()
+        self.edges, self.metres = self.town.lay(edges, self.local, kinds)
+        self.walks = {k: v for k, v in self.edges.items() if not v[0] & 4}
+
+    def test_walks_lie_on_the_drawn_ones_and_streets_are_cut_at_the_limit(self):
+        for flags, run in self.walks.values():
+            for n in run if not flags & 8 else ():
+                self.assertTrue(self.town.walk.has(*self.local[n]), self.local[n])
+        self.assertTrue(
+            all(
+                abs(v) <= 100 for _f, run in self.edges.values() for n in run for v in self.local[n]
+            )
+        )
+        self.assertAlmostEqual(self.metres["moved"], 72, delta=4)
+        self.assertEqual(self.metres["lawn"], 0)
+        # eight walks, and one of them is the map's already
+        self.assertAlmostEqual(self.metres["added"], 7 * 85, delta=60)
+
+    def test_a_walker_gets_everywhere_without_walking_along_a_street(self):
+        adj = {}
+        for a, b, _k in self.walks:
+            adj.setdefault(a, set()).add(b)
+            adj.setdefault(b, set()).add(a)
+        seen, todo = set(), [next(iter(adj))]
+        while todo:
+            n = todo.pop()
+            if n not in seen:
+                seen.add(n)
+                todo += adj[n]
+        self.assertEqual(seen, set(adj))
+
+    def test_each_street_is_crossed_once_at_the_corner(self):
+        over = [run for flags, run in self.walks.values() if flags & 8]
+        for run in over:
+            self.assertLess(max(math.hypot(*self.local[n]) for n in run), 24)
+        # a crossing meets the street in its middle: two parts for each of the four streets
+        street = {n for key, (flags, _run) in self.edges.items() if flags & 4 for n in key[:2]}
+        middles = [n for run in over for n in (run[0], run[-1]) if n in street]
+        self.assertEqual((len(over), len(middles), len(set(middles))), (8, 8, 4))
+
+    def test_a_drive_meets_the_walk_that_it_crosses(self):
+        town, edges, local, kinds = crossroads()
+        local |= {7: (-40, 0), 8: (-40, 30), 9: (-30, 3), 10: (-30, 12)}
+        edges |= {(7, 8, 7): (4, [7, 8]), (9, 10, 9): (0, [9, 10])}
+        out, _metres = town.lay(edges, local, kinds | {7: "service", 9: "footway"})
+        ends = {n for a, b, (k, _part) in out for n in (a, b) if k == 7}
+        walks = {n for key, (flags, _run) in out.items() if not flags & 5 for n in key[:2]}
+        joints = [local[n] for n in ends & walks]
+        self.assertEqual(len(joints), 1)
+        self.assertAlmostEqual(joints[0][0], -40)
+        self.assertAlmostEqual(joints[0][1], 6.5, delta=0.3)
+
+    def test_a_sliver_of_paving_at_the_curb_is_no_walk(self):
+        town, *_rest = crossroads()
+        walk, sliver = town.walk, town_walks.Ground([[[(4, 4), (120, 4), (120, 4.5), (4, 4.5)]]])
+        town.walk = type("Both", (), {})()
+        town.walk.has = lambda x, z: walk.has(x, z) or sliver.has(x, z)
+        far, _at = town._off((38, 0), (40, 0), (42, 0), 1)
+        self.assertAlmostEqual(far, 6.5, delta=0.3)
+
+    def test_a_street_without_a_walk_gets_none(self):
+        town, edges, local, _kinds = crossroads()
+        out, metres = town.lay(edges, local, dict.fromkeys((1, 2, 3, 4), "service"))
+        self.assertEqual(metres["added"], 0)
+        self.assertEqual(sum(1 for flags, _run in out.values() if not flags & 4), 1)
+
+
 class Published(unittest.TestCase):
+    def test_the_town_graph_is_consistent_and_keeps_to_its_limit(self):
+        d = json.loads((ROOT / "viewer" / "paths-bloomfield.json").read_text())
+        town = json.loads((ROOT / "viewer" / "bloomfield.json").read_text())
+        points = list(zip(d["nodes"][::2], d["nodes"][1::2], strict=True))
+        at = town["limit"]
+        for x, z in points:
+            self.assertTrue(at["x0"] - 1 <= x <= at["x1"] + 1 and at["z0"] - 1 <= z <= at["z1"] + 1)
+        for a, b, flags, grade in d["edges"]:
+            self.assertTrue(0 <= a < len(points) and 0 <= b < len(points) and a != b)
+            self.assertTrue(flags & ~15 == 0 and grade >= -1)
+        osm = {p.get("osm") for p in town["places"]}
+        for e in d["entrances"]:
+            self.assertIn(e["osm"], osm)
+            self.assertTrue(0 <= e["node"] < len(points))
+
     def test_paths_json_is_consistent(self):
         d = json.loads((ROOT / "viewer" / "paths.json").read_text())
         n = len(d["nodes"]) // 2
