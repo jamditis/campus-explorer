@@ -1,4 +1,4 @@
-"""The six corners, where Bloomfield Avenue meets Broad Street, Glenwood Avenue and Washington
+"""Six Points, where Bloomfield Avenue meets Broad Street, Glenwood Avenue and Washington
 Street: the two small squares with their curved brick walls, the white flagpole, the pots, the
 crossings of white bars, the black signal masts with their signs, the gravel lot at the west corner,
 and the words on the shops round the west square. And the strip of brick behind the curb of the

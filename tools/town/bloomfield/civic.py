@@ -95,6 +95,7 @@ def fire_site(m):
 
 
 BAY = (9.4, 18.4)  # the entrance bay of the fire headquarters toward Montgomery Street
+SILL = 0.38  # its step over the floor: the asphalt before it lies at 0.24
 
 
 def footprint():
@@ -905,8 +906,8 @@ def fire_entrance(m, site, face, top):
         face(a, b).flat(0, 0.6, z(-0.8), z(top + 0.4), "wall")
     w = face((b1, out), (b0, out))
     mid = w.len / 2
-    door = pane(mid, 1.0, z(0.12), z(3.3))
-    w.bars(door, [[(mid, z(0)), (mid, z(2.45))], [(mid - 1, z(2.45)), (mid + 1, z(2.45))]], 0.1,
+    door = pane(mid, 1.0, z(SILL), z(3.3))
+    w.bars(door, [[(mid, z(SILL)), (mid, z(2.45))], [(mid - 1, z(2.45)), (mid + 1, z(2.45))]], 0.1,
            "brown", 0.2, 0.1)  # fmt: skip
     letters.write(w, "BLOOMFIELD", 0.17, mid, z(2.95), "trim", -0.14)
     letters.write(w, "FIRE HEADQUARTERS", 0.14, mid, z(2.68), "trim", -0.14)
@@ -943,7 +944,7 @@ def fire_entrance(m, site, face, top):
     w.slab(-0.4, w.len + 0.4, z(9.1), z(9.3), 0.42, "trim")
     site.block(b0, b1, d - 0.35, out, 9.4, top + 0.4, TAN)
     site.block(b0 - 0.05, b1 + 0.05, d - 0.4, out + 0.05, top + 0.38, top + 0.5, STONE, True)
-    site.block(b0 + mid - 1.5, b0 + mid + 1.5, out, out + 1.1, -0.6, 0.12, STEP)
+    site.block(b0 + mid - 1.5, b0 + mid + 1.5, out, out + 1.1, -0.6, SILL, STEP)
 
 
 def fire_yard(m, p):

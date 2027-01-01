@@ -11,6 +11,7 @@ import letters
 import looks
 import shapely
 from facade import Wall
+from mesh import normal
 from shapely.geometry import Polygon
 from shapes import cdt
 
@@ -19,8 +20,6 @@ GLASS = ("glass", "window", "#2b3640")
 
 
 CARS = 4.0  # metres: a way in so deep is one for cars
-GARAGE = [looks.paint(c) for c in ("#b0aea6", "#94928b", "#797771")]  # its concrete, inward
-LAMP = looks.paint("#e9e6d6")
 
 
 class Face(Wall):
@@ -57,51 +56,38 @@ class Face(Wall):
         self.flat(s0 - wide, s1 + wide, z0 - wide, z1 + wide, case, 0.015)
         self.win(s0, s1, z0, z1, cols, cut, out=0.035)
 
-    def hole(self, s0, s1, z0, z1, deep=1.2, inside="dark"):
-        """A dark way in (a garage, a porch) drawn as a box behind the wall; the wall round it is
-        the caller's."""
-        at, put = self.at, lambda *p: self.m.poly([self.at(*q) for q in p], self.mats[inside])
-        put((s0, z0), (s0, z0, -deep), (s0, z1, -deep), (s0, z1))
-        put((s1, z0, -deep), (s1, z0), (s1, z1), (s1, z1, -deep))
-        put((s0, z1, -deep), (s1, z1, -deep), (s1, z1), (s0, z1))
-        put((s0, z0), (s1, z0), (s1, z0, -deep), (s0, z0, -deep))
-        self.m.poly(
-            [at(s0, z0, -deep), at(s1, z0, -deep), at(s1, z1, -deep), at(s0, z1, -deep)],
-            self.mats[inside],
+    def hole(self, s0, s1, z0, z1, deep=1.2):
+        """A way in (a garage) drawn as a box behind the wall, for the viewer to light; the wall
+        round it is the caller's. `z0`: a little under the ground before it, as the viewer's floor
+        is there. Its faces stay in one square of the map: the viewer measures the box."""
+        front, back = (
+            [self.at(*q, o) for q in ((s0, z0), (s1, z0), (s1, z1), (s0, z1))] for o in (0, -deep)
         )
+        for k in range(4):
+            n = (k + 1) % 4
+            self._inside([front[k], front[n], back[n], back[k]], front[0])
+        self._inside(back, front[0])
+
+    def _inside(self, quad, place):
+        turned = [normal(quad)] * 4
+        self.m.tris(quad, [(0, 1, 2), (0, 2, 3)], looks.OPENING, turned, at=place)
 
     def garage(self, s0, s1, z0, z1, deep):
-        """A way in for cars: concrete walls that grow darker inward, a floor that goes down, lamps
-        under the ceiling, and a rolled-up grille behind the wall (UNVERIFIED)."""
-        floor, half, grey = max(z0, 0.0), deep * 0.45, GARAGE
-        put = lambda mat, *p: self.m.poly([self.at(*q) for q in p], mat)  # noqa: E731
+        """A way in for cars, with a rolled-up grille behind the wall (UNVERIFIED)."""
         with self.m.inferred():
-            for a, b, tone in ((0.0, half, 0), (half, deep, 1)):
-                la, lb = (floor - 0.5 * q / deep for q in (a, b))
-                put(grey[tone], (s0, la, -a), (s0, lb, -b), (s0, z1, -b), (s0, z1, -a))
-                put(grey[tone], (s1, lb, -b), (s1, la, -a), (s1, z1, -a), (s1, z1, -b))
-                put(grey[tone + 1], (s0, z1, -b), (s1, z1, -b), (s1, z1, -a), (s0, z1, -a))
-                put(grey[tone], (s0, la, -a), (s1, la, -a), (s1, lb, -b), (s0, lb, -b))
-            put(grey[2], *((s, z, -deep) for s, z in (
-                (s0, floor - 0.5), (s1, floor - 0.5), (s1, z1), (s0, z1))))  # fmt: skip
-            self.flat(s0, s1, z0, floor, "pale")
-            mid = (s0 + s1) / 2
-            put(LAMP, *((s, z1 - 0.03, o) for s, o in (
-                (mid - 0.6, -half), (mid + 0.6, -half), (mid + 0.6, 0.25 - half),
-                (mid - 0.6, 0.25 - half))))  # fmt: skip
+            self.hole(s0, s1, z0, z1, deep)
             for k in range(5):  # the grille's last slats hang under its box
                 z = z1 - 0.1 - 0.13 * k
                 self.flat(s0, s1, z - 0.07, z, "iron" if "iron" in self.mats else "frame", -0.3)
 
-    def pierced(self, z0, z1, holes, mat, deep=1.2, inside="dark"):
+    def pierced(self, z0, z1, holes, mat, deep=1.2):
         """A strip of wall with ways in it [(s0, s1, z0, z1)] from left to right."""
         s = 0.0
         for a, b, h0, h1 in holes:
             self.flat(s, a, z0, z1, mat)
             self.flat(a, b, z0, h0, mat)
             self.flat(a, b, h1, z1, mat)
-            (self.garage if deep >= CARS else self.hole)(a, b, h0, h1, deep, *(
-                () if deep >= CARS else (inside,)))  # fmt: skip
+            (self.garage if deep >= CARS else self.hole)(a, b, h0, h1, deep)
             s = b
         self.flat(s, self.len, z0, z1, mat)
 
@@ -217,7 +203,6 @@ MATS = {
     "frame": looks.paint("#202327", "metal"),
     "rail": looks.paint("#d3d5d4", "metal"),
     "iron": looks.paint("#26282b", "metal"),
-    "dark": looks.paint("#1d1e20"),
     "banner": looks.paint("#1d2f45", "metal"),
     "ink": looks.paint("#e6e2d8", "metal"),
     "clear": looks.paint("#a9c3c8", "metal"),
@@ -387,7 +372,7 @@ def link(w, z=1.0, sign=None):
 def base_end(w):
     """The end by the neighbour: narrow windows over the garage gate; from s 61.7 to 50.2."""
     n = w.len
-    w.pierced(-1, 7.7, [(3.0, 9.4, -1, 4.0)], "black", 4.0)
+    w.pierced(-1, 7.7, [(3.0, 9.4, 0.65, 4.0)], "black", 4.0)
     w.slab(0, n, 7.7, 9.0, 0.12, "cream")
     w.slab(0, n, 8.8, 9.05, 0.2, "cap")
     for s in (2.1, 5.6, 9.0):
@@ -430,7 +415,7 @@ def house_row(w):
             w.flat(b + 0.02, b + 0.78, -0.4, 2.2, "frame", -0.66)
     g = w.part(36.6 - d, 46.8 - d, -0.35)
     mid = g.len / 2
-    ways = [(0.5, mid - 0.35, -1.2, 3.1), (mid + 0.35, g.len - 0.5, -1.2, 3.1)]
+    ways = [(0.5, mid - 0.35, 0.1, 3.1), (mid + 0.35, g.len - 0.5, 0.1, 3.1)]
     g.pierced(-1.2, 7.9, ways, "black", 5.0)
     g.slab(0, g.len, 6.85, 7.95, 0.08, "cream")
     g.slab(0, g.len, 7.95, 8.15, 0.16, "cap")

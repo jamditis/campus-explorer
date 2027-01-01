@@ -2,6 +2,8 @@
 the evidence folder) and built as a channel with moving water. A run is one open stretch between
 two bridges: a list of stations [left x, left y, right x, right y, water], looking downstream."""
 
+import math
+
 import numpy as np
 import shapes
 from shapely.geometry import LineString, Point, Polygon, box
@@ -21,6 +23,7 @@ FAR = 30.0  # metres without a clear section that are filled in from both ends
 WALL, WATER = ("concrete", "brook_wall", "#77736b"), ("water", "brook", "#3d4a49")
 POOL = ("water", "pool", "#4f97a6")
 DARK = ("metal", "culvert", "#0c0d0e")
+PLANKS, RAIL = ("wood", "station_boards", "#a8906c"), ("metal", "fence_iron", "#26282a")
 COPING, RIM = 0.35, 0.12  # width of the wall's top and its height over the ground
 
 
@@ -149,6 +152,27 @@ def head(m, p, r, flip):
     lid = max(w + 0.5, min(top) - 0.75)
     a, b = a + u * 0.4 + out, b - u * 0.4 + out
     m.poly([(*b, w - 0.2), (*a, w - 0.2), (*a, lid), (*b, lid)], DARK)
+
+
+def footbridge(m, p, runs, way, wide=1.8):
+    """A footbridge over the channel where the map's path `way` ([x, y, x, y]) crosses it: a deck
+    of planks from wall to wall and a rail on both sides. The place is the map's; the rest is a
+    guess."""
+    line = LineString([way[:2], way[2:]]).intersection(footprint(runs).buffer(COPING + 0.3))
+    (ax, ay), (bx, by) = line.coords[0], line.coords[-1]
+    long, mid = line.length, ((ax + bx) / 2, (ay + by) / 2)
+    u = ((bx - ax) / long, (by - ay) / long)
+    top = max(p.z(ax, ay), p.z(bx, by)) + RIM + 0.04
+    with m.inferred():
+        m.box(mid, u, (long / 2, wide / 2), top - 0.3, top, PLANKS, bottom=True)
+        for side in (-1, 1):
+            c = (mid[0] - u[1] * side * wide / 2, mid[1] + u[0] * side * wide / 2)
+            for h in (0.55, 1.05):
+                m.box(c, u, (long / 2, 0.03), top + h - 0.05, top + h, RAIL, bottom=True)
+            n = math.ceil(long / 1.8)
+            for k in range(n + 1):
+                s = (k / n - 0.5) * (long - 0.1)
+                m.box((c[0] + u[0] * s, c[1] + u[1] * s), u, (0.04, 0.04), top, top + 1.0, RAIL)
 
 
 def basin(m, p, ring):

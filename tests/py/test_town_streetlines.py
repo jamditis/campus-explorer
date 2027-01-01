@@ -1,4 +1,4 @@
-"""The main streets' paint and widths (tools/town/bloomfield/streetlines.py) and the six corners'
+"""The main streets' paint and widths (tools/town/bloomfield/streetlines.py) and Six Points'
 walls."""
 
 import copy
@@ -13,7 +13,7 @@ TOWN = Path(__file__).resolve().parents[2] / "tools" / "town"
 if HAS_LIBS:
     sys.path[:0] = [str(TOWN), str(TOWN / "bloomfield")]
     import mesh
-    import sixcorners
+    import sixpoints
     import streetlines
     from shapely.geometry import LineString, Point, Polygon, box
 
@@ -68,9 +68,9 @@ class Corners(unittest.TestCase):
             def z(self, *_):
                 return 40.0
 
-        for wall in sixcorners.WALLS:
+        for wall in sixpoints.WALLS:
             m = mesh.Mesh()
-            sixcorners.round_wall(m, Flat(), *wall)
+            sixpoints.round_wall(m, Flat(), *wall)
             (cx, cy), r = wall[0], wall[1]
             out = 0
             for pos, nrm, _ in m.parts.values():
@@ -85,17 +85,17 @@ class Corners(unittest.TestCase):
         none = Polygon()
         d = {k: none for k in ("lawn", "yard", "lot", "white", "yellow")}
         d |= {"road": box(-60, -350, -20, -340), "pave": box(-60, -340, -20, -300)}
-        out = sixcorners.redraw(d, box(-100, -400, 100, -200))
+        out = sixpoints.redraw(d, box(-100, -400, 100, -200))
         self.assertGreater(out["brick"].area, 10)
         self.assertLess(out["brick"].difference(out["pave"]).area, 0.01)
 
     def test_masts_and_things_stand_on_the_walks_and_arms_end_over_the_road(self):
         d = {k: streetlines.whole(PLAN[k]) for k in ("road", "white", "yellow", "pave", "lawn",
                                                      "yard", "lot")}  # fmt: skip
-        d = sixcorners.redraw(d, box(-300, -500, 200, 0))
+        d = sixpoints.redraw(d, box(-300, -500, 200, 0))
         road = d["road"] | d["white"] | d["yellow"]
         houses = streetlines.whole([b["body"][0][0:1] for b in PLAN["buildings"]])
-        c = sixcorners
+        c = sixpoints
         feet = c.feet() + c.BINS + [c.FLAG, c.POT, c.POT_WEST, c.POT_NORTH, c.POT_SHOP, c.CABINET]
         for q in feet + [k[0] for k in c.LAMPS]:
             with self.subTest(at=q):
@@ -110,8 +110,8 @@ class Corners(unittest.TestCase):
     def test_the_crossings_are_white_bars(self):
         d = {k: Polygon() for k in ("white", "yellow")}
         d["road"] = box(-70, -430, 40, -300)
-        sixcorners.painted(d)
-        for a, b, _ in sixcorners.CROSSINGS:
+        sixpoints.painted(d)
+        for a, b, _ in sixpoints.CROSSINGS:
             line = LineString([a, b])
             self.assertGreater(len(streetlines.areas(line.buffer(0.05) & d["white"])), 6)
             self.assertAlmostEqual(line.intersection(d["white"]).length / line.length, 0.45,
