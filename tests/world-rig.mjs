@@ -50,7 +50,7 @@ export function plain(bytes) {
 
 /** A renderer that draws nothing. */
 const noParts = { plan() {}, put() {}, release() {}, clear() {}, restore() {}, toCompile: root => root }; // the pages of parts.js want a chip: under blind() every mesh stands for itself
-const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {} }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
+const blind = () => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {}, programs: [] }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
 /**
  * The manifest's `levels` for `tiles` that stand each in a square of their own, one cell in each, 4 m high; their files go into `files`: a box of 4 m, 0.1 m
