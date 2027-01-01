@@ -3,7 +3,7 @@
 // one shot with its own lens, light and weather, some with a train, some with the floodlights of a field on. It starts from the Film button (N) or by
 // itself after IDLE_SECONDS with no input; any input stops it and gives back the view, the mode, the time, the weather
 // and the trains. A shot made while the film runs is checked against the built collision before it shows and skipped
-// when it fails; the library's own are checked in CI (tools/viewer-test/smoke.mjs part 4).
+// when it fails; the library's own are checked in CI (tools/viewer-test/smoke.mjs).
 // Joins are cross-fades: the last frame of a shot is copied to a page canvas and dissolves into the next. All that
 // changes between two shots (light, weather, train, shadow box, lens) changes behind it.
 import { CAMPUS } from './geo.js';

@@ -250,7 +250,7 @@ jobs:
 
   viewer-smoke-part:
     # tools/viewer-test/smoke.mjs on the built site: every mode and tool in headless Chrome (sandbox on,
-    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Five parts at the
+    # SwiftShader WebGL), through the same launch code as shots.mjs (tools/viewer-test/lib.mjs). Eight parts at the
     # same time, each with its own page: software rendering makes the steps slow one after the other
     name: viewer-smoke part ${{ matrix.part }}
     needs: viewer-smoke-site
@@ -260,7 +260,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4, 5]
+        part: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
