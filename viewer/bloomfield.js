@@ -92,13 +92,14 @@ export function createBloomfield(app, { away }) {
       app.world.rest(true);
       const { first } = begin ? beginWith(meta.squares, begin) : beginWith(meta.squares, meta.platform, meta.platform.lookAt), spot = begin ?? meta.platform;
       const needed = f => !f.wide && covers(meta.ground, f, spot.x, spot.z); // where the visitor will stand; any other that fails comes later (follow)
-      const kit = away.props.load(inTurn); // it goes on when the visitor turns back: the next trip has it
+      const kit = away.props.load(inTurn), gently = { known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }; // the kit goes on when the visitor turns back: the next trip has it
+      const made = kit.then(() => alone(() => away.props.compile(gently))); made.catch(() => {}); // told below
       await inLines([meta.far, ...first], LINES, async f => {
         let root = null;
         try {
           const file = await (needed(f) ? bytes : fetchBytes)(urlOf(f), how);
           await kit; root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
-          await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
+          await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, ...gently }));
           load.came.push(f);
         } catch (e) {
           if (needed(f) || stop.signal.aborted) throw e;
@@ -106,6 +107,7 @@ export function createBloomfield(app, { away }) {
         }
       });
       if (!load.roots.length) throw new Error('nothing of the town came');
+      await made;
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
     return load;
