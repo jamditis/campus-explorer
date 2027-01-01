@@ -6,8 +6,8 @@
 // routes round those edges (down the same edge is fine), so a route does not send a walker up a bank it cannot climb
 // (the amphitheater's seating on the way to Dickson Hall).
 //   node tools/viewer-test/routecheck.mjs [--url <site>] [--out viewer/paths-blocked.json]
-// It needs the whole model (`?all`): the built site (tools/web-export/site.sh) or --url, the published site. Run it under the
-// shots lock (SHOTS_LOCK, as shots.mjs), on a GPU if there is one; on halo it takes about 4 minutes.
+// It needs the whole model (`?all`): the built site (tools/web-export/site.sh) or --url, the published site. Run it in a
+// browser slot (slot.mjs), on a GPU if there is one; on halo it takes about 4 minutes.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { standing } from './standing.mjs';
