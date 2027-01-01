@@ -45,4 +45,6 @@ def places(buildings, stations, move, crossings=(), parks=()):
         for name, x, y, z in rows:
             out.append({"name": name, "kind": kind, "x": x + move[0], "z": -y - move[1],
                         "floor": z, "r": 60 if kind == "landmark" else 30})  # fmt: skip
+            if kind == "landmark":  # found by the word too
+                out[-1]["tags"] = {"alt_name": "park"}
     return sorted(out, key=lambda p: (p["name"], p["x"]))

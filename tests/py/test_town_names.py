@@ -45,6 +45,7 @@ class Names(unittest.TestCase):
             [(p["name"], p["kind"]) for p in got],
             [("Bloomfield Town Green", "landmark"), ("Sacred Heart Church", "building")],
         )
+        self.assertEqual(got[0]["tags"], {"alt_name": "park"})
 
 
 if __name__ == "__main__":

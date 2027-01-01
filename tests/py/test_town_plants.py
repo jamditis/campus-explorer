@@ -92,10 +92,12 @@ class Plants(unittest.TestCase):
         ((_, y, size),) = bush(cone, pave=box(-9, -5, 19, -1.6))
         self.assertEqual(size, full)
         self.assertGreaterEqual(y + 1.6, reach(size))
+        self.assertGreaterEqual(-y, plants.KIT["cone"][2] * size)  # and out of the wall
         # a bed of 0.6 m only: a smaller one
         ((_, y, size),) = bush(cone, pave=box(-9, -5, 19, -0.6))
         self.assertLess(size, full)
         self.assertGreaterEqual(y + 0.6, reach(size))
+        self.assertGreaterEqual(-y, plants.KIT["cone"][2] * size)
         self.assertEqual([], bush(cone, yard=box(-9, -9, 19, 0)))  # paved up to the wall
 
     def test_a_word_it_does_not_know_stops_the_build(self):

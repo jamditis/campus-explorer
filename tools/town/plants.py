@@ -21,6 +21,7 @@ KIT = {  # word: (the kit's prop, how high that is, how far its leaves reach, me
     "hydrangea": ("hydrangea", 1.0, 0.6),
 }
 OVER = 0.15  # metres that leaves may hang over a walk
+FOOT = 0.06  # metres between leaves and a wall: its foundation stands out a little
 TREES = {  # name: (its usual height, its crown's radius as a share of the height)
     "BlueSpruce": (7.0, 0.26), "NorwaySpruce": (12.0, 0.32), "WhitePine": (12.0, 0.3),
     "Cherry": (5.0, 0.42), "RedMaple": (8.0, 0.36), "SugarMaple": (9.0, 0.36),
@@ -96,7 +97,7 @@ def bed(q, way, row, hard, wide):
     to the wall, else a smaller one. None where there is only paving."""
     for size in (1.0, 0.85, 0.7, 0.55):
         reach = wide * size
-        if spot := off_the_paving(q, way, row, hard, max(reach - OVER, 0.1), reach * 0.8):
+        if spot := off_the_paving(q, way, row, hard, max(reach - OVER, 0.1), reach + FOOT):
             return spot, size
     return None
 
