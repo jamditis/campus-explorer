@@ -2,7 +2,7 @@
 // and caption text. No DOM and no three, so node --test can run them.
 
 /** How much a kind of place matters when labels compete for room. */
-export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, sports: 2, parking: 1 };
+export const KIND_WEIGHT = { building: 4, station: 4, landmark: 4, intersection: 4, sports: 2, parking: 1 };
 
 /** Stops of the guided tour, in visiting order. Names match viewer/places.json. */
 export const TOUR_NAMES = [
@@ -29,7 +29,7 @@ export function labelText(name) {
   return SHORT_NAMES[name] ?? name;
 }
 
-const KIND_TEXT = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark' };
+const KIND_TEXT = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', intersection: 'Intersection' };
 
 /**
  * Label priority: kind weight x footprint size x nearness. Bigger is more important.

@@ -35,6 +35,23 @@ class Cuttings(unittest.TestCase):
         self.assertAlmostEqual(over.area, 160, delta=1)
         self.assertTrue(self.kit.crossing([], ways, box(0, -5, 160, 5)).is_empty)
 
+    def test_a_bridge_that_the_scan_leaves_out_is_taken_from_the_place(self):
+        ways, track = box(68, -30, 84, 30).union(box(130, -30, 140, 30)), box(0, -5, 160, 5)
+        over = self.kit.crossing([], ways, track, box(128, -40, 142, 40))
+        self.assertAlmostEqual(over.area, 100, delta=1)
+        self.assertEqual(over.bounds[0], 130)
+
+    def test_a_ramp_meets_the_street_at_the_street_s_height(self):
+        ways, track = box(60, 2, 90, 30), box(0, -40, 160, 5)
+        z, ramps = self.kit.joined(
+            lambda _x, _y: 34.0, ways, box(0, 0, 0, 0), track, lambda _x, _y: 35.0
+        )
+        self.assertAlmostEqual(ramps.area, 90, delta=1)
+        self.assertEqual((z(75, 5), z(75, 2), z(75, -20)), (35.0, 35.0, 34.0))
+        steps = [z(75, 2 - k) for k in range(12)]
+        self.assertEqual(steps, sorted(steps, reverse=True))
+        self.assertLess(max(a - b for a, b in zip(steps, steps[1:], strict=False)), 0.2)
+
     def test_the_edge_of_a_mapped_building_is_no_house(self):
         path = KIT.with_name("shapes.py")
         spec = importlib.util.spec_from_file_location("town_shapes", path)

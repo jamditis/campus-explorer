@@ -297,7 +297,11 @@ def decks(m, p, streets, ways):
     for kind, d in p.d["decks"].items():
         shape = p.shape("area", d)
         d["z"], high = cuttings.lowered(d["z"])
-        z, over = deck_heights(d["z"]), cuttings.crossing(high, ways, shape)
+        known = p.own.bridges() if kind == "freeway" and hasattr(p.own, "bridges") else None
+        over = cuttings.crossing(high, ways, shape, known)
+        z, ramps = deck_heights(d["z"]), Polygon()
+        if kind == "freeway":
+            z, ramps = cuttings.joined(z, ways, over, shape, p.z)
         span(m, p, over, shape)
         both = streets.intersection(shape)
         under = [g for g in getattr(both, "geoms", [both])
@@ -335,8 +339,8 @@ def decks(m, p, streets, ways):
             elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
                 top = 0.9 if kind == "freeway" else 0.25
                 mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                if raised.distance(mid) < 0.6:
-                    continue  # a platform stands there
+                if raised.distance(mid) < 0.6 or ramps.distance(mid) < 0.3:
+                    continue  # a platform stands there, or a ramp goes on
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)

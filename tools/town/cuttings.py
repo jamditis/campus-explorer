@@ -28,12 +28,30 @@ def lowered(samples):
     return out + low, high
 
 
-def crossing(high, ways, track):
-    """The parts of the streets and walks `ways` that lie over `track` at the points `high`."""
+def crossing(high, ways, track, known=None):
+    """The parts of the streets and walks `ways` that lie over `track` at the points `high`, and on
+    the bridges `known` to the place, which the scan of the ground leaves out."""
     over = ways.buffer(0.6).buffer(-0.6).intersection(track)
     here = MultiPoint([s[:2] for s in high])
     parts = [g for g in getattr(over, "geoms", [over]) if g.area > 20]
-    return unary_union([g for g in parts if high and g.distance(here) < 2])
+    found = [g for g in parts if high and g.distance(here) < 2]
+    return unary_union(found + ([over.intersection(known)] if known else []))
+
+
+def joined(z, ways, over, track, ground, reach=10.0):
+    """The heights `z` of `track`, going over into the ground's where a street or a walk runs onto
+    it at the side: on a ramp. Returns them and those places."""
+    sides = ways.buffer(0.6).buffer(-0.6).intersection(track).difference(over.buffer(1.0))
+    sides = unary_union([g for g in getattr(sides, "geoms", [sides]) if g.area > 20])
+    if sides.is_empty:
+        return z, sides
+
+    def height(x, y):
+        t = max(0.0, 1 - sides.distance(Point(x, y)) / reach)
+        t = t * t * (3 - 2 * t)
+        return z(x, y) * (1 - t) + ground(x, y) * t if t else z(x, y)
+
+    return height, sides
 
 
 def deck_heights(samples):
