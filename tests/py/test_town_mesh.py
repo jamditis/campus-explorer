@@ -128,6 +128,21 @@ class Meshes(unittest.TestCase):
             out = written(m.square(0, 0, (0, 0), near=True), Path(d) / "x.glb")
         self.assertEqual([n["name"] for n in out["nodes"]], ["TOWN_wall_brick_near_UNVERIFIED_0_0"])
 
+    def test_a_small_draw_goes_in_the_painted_stone_of_its_square(self):
+        stone, wood = ("concrete", "trim_cccccc", "#cccccc"), ("wood", "trim_553311", "#553311")
+        m = mesh.Mesh(160)
+        m.box((20, 20), (1, 0), (15, 15), 0, 9, stone)
+        m.box((20, 20), (1, 0), (0.5, 0.5), 2, 3, wood)  # small, and inside the stone's box
+        m.box((20, 120), (1, 0), (15, 15), 0, 9, ("brick", "wall_803020", "#803020"))  # large
+        with m.inferred():
+            m.box((20, 20), (1, 0), (0.5, 0.5), 2, 3, wood)  # no guess is in the stone's draw
+        before = m.triangles()
+        self.assertEqual(mesh.gather(m), 1)
+        self.assertEqual(m.triangles(), before)
+        names = {(key[0][:2], key[4]) for key in m.parts}
+        self.assertEqual(names, {(stone[:2], False), (("concrete", "trim_553311"), False),
+                                 (("brick", "wall_803020"), False), (wood[:2], True)})  # fmt: skip
+
 
 class Walls(unittest.TestCase):
     def test_floors_and_bays_fill_the_wall(self):
