@@ -48,10 +48,10 @@ function lookOf(m, renderer, shared) {
 }
 
 const TYPES = new Map([[Float32Array, THREE.FloatType], [Uint8Array, THREE.UnsignedByteType], [Uint16Array, THREE.UnsignedShortType], [Int8Array, THREE.ByteType], [Int16Array, THREE.ShortType]]), WHOLE = new Map([[Int8Array, 127], [Uint8Array, 255], [Int16Array, 32767], [Uint16Array, 65535]]), listOf = a => a.array ?? a.data.array;
-/** The attributes of a page: [name, numbers, their kind of array, stand for 0 to 1 or -1 to 1, place in the point (bytes)], and the bytes of a point. Colours stay as the tile has them. `own`: the place too, in the whole numbers of its file, and the page has the matrix (plan). */
+/** The attributes of a page: [name, numbers, their kind of array, stand for 0 to 1 or -1 to 1, place in the point (bytes)], and the bytes of a point. Colours stay as the tile has them. `own`: the place too, in the whole numbers of its file, and the page has the matrix (plan); there the last number is where the points of this row start in the page, and its own step follows. */
 function layoutOf(o, own) {
-  const { attributes: a } = o.geometry, m = o.material, rows = own ? [['position', 3, Int16Array, true, 0], ['part', 1, Uint8Array, false, 6], ['normal', 3, Int8Array, true, 8]] : [['position', 3, Float32Array, false, 0], ['normal', 3, Int8Array, true, 12], ['part', 1, Uint8Array, false, 15]];
-  let at = own ? 12 : 16; const add = name => { const { itemSize: n, normalized } = a[name], T = TYPES.has(listOf(a[name]).constructor) ? listOf(a[name]).constructor : Float32Array; rows.push([name, n, T, normalized, at]); at += Math.ceil(n * T.BYTES_PER_ELEMENT / 4) * 4; };
+  const { attributes: a } = o.geometry, m = o.material, rows = own ? [['position', 3, Int16Array, true, 0, 8], ['normal', 3, Int8Array, true, 8, 4], ['part', 1, Uint8Array, false, 8, 4, 3]] : [['position', 3, Float32Array, false, 0], ['normal', 3, Int8Array, true, 12], ['part', 1, Uint8Array, false, 15]];
+  let at = own ? 12 : 16; const add = name => { const { itemSize: n, normalized } = a[name], T = TYPES.has(listOf(a[name]).constructor) ? listOf(a[name]).constructor : Float32Array; rows.push([name, n, T, normalized, at, Math.ceil(n * T.BYTES_PER_ELEMENT / 4) * 4]); at += Math.ceil(n * T.BYTES_PER_ELEMENT / 4) * 4; };
   if (m.vertexColors) add('color');
   if (a.roof && m.userData.tp === 'rooftile') add('roof');
   if (a.room && m.userData.gi) add('room');
@@ -82,17 +82,19 @@ export function createParts(renderer, scene) {
     const table = { tones, tone: new Map(), material: dress(kind.of, tones), pages: 0, near: Infinity }; kind.tables.push(table); return table; // near: how far the nearest of its pages in the view is of those that are not CLOSE, squared
   }
   function newPage(lot, table, points, corners) {
-    const { kind } = lot, { layout } = kind, stride = layout.size, vb = buffer(points * stride), ib = buffer(corners * 2, gl.ELEMENT_ARRAY_BUFFER), g = new THREE.BufferGeometry();
+    const { kind } = lot, { layout } = kind, stride = layout.size, late = !!lot.frame, vb = late ? null : buffer(points * stride), ib = late ? null : buffer(corners * 2, gl.ELEMENT_ARRAY_BUFFER), g = new THREE.BufferGeometry();
     const views = new Map(), view = T => { // three.js reads one type from one buffer: a view of the same buffer for each
       if (!views.has(T)) { const size = T.BYTES_PER_ELEMENT; views.set(T, { isGLBufferAttribute: true, buffer: vb, type: GL_TYPE.get(T), elementSize: size, stride: stride / size, count: points, version: 0, size }); }
       return views.get(T);
     };
-    for (const [name, n, T, norm, at] of layout.rows) { const v = view(T); g.setAttribute(name, new THREE.InterleavedBufferAttribute(v, n, at / v.size, norm)); }
+    if (late) for (const [name, n, T, norm, from, step, more = 0] of layout.rows) { // each row lies for itself: its points start behind those of the rows before it
+      const size = T.BYTES_PER_ELEMENT, v = { isGLBufferAttribute: true, buffer: null, type: GL_TYPE.get(T), elementSize: size, stride: step / size, count: points, version: 0, size }; views.set(name, v); g.setAttribute(name, new THREE.InterleavedBufferAttribute(v, n, (from * points + more) / size, norm));
+    } else for (const [name, n, T, norm, at] of layout.rows) { const v = view(T); g.setAttribute(name, new THREE.InterleavedBufferAttribute(v, n, at / v.size, norm)); }
     g.setIndex(new THREE.GLBufferAttribute(ib, gl.UNSIGNED_SHORT, 1, 2, corners));
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
     const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true; if (lot.frame) { mesh.matrix.copy(lot.frame); mesh.matrixWorld.copy(lot.frame); }
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
-    const page = { kind, lot, table, vb, ib, views, mesh, points: createSlots(points), corners: createSlots(corners), parts: [], balls: null, all: null, view: list(), shade: list() };
+    const page = { kind, lot, table, vb, ib, views, mesh, points: createSlots(points), corners: late ? null : createSlots(corners), filled: 0, asked: [], parts: [], balls: null, all: null, view: list(), shade: list() };
     mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
     home.add(mesh); kind.pages.push(page); lot.pages.push(page); return page;
   }
@@ -138,52 +140,71 @@ export function createParts(renderer, scene) {
   /** Room for `n` points and `c` corners in lot `k`: { page, at, cat, tone }. */
   function roomIn(k, m, n, c) {
     for (const page of k.pages) {
-      if (page.points.free < n || page.corners.free < c) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
-      const at = page.points.take(n); if (at < 0) continue; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
+      if (page.points.free < n || (!k.frame && page.corners.free < c)) continue; const tone = toneIn(page.table, m); if (tone < 0) continue;
+      const at = page.points.take(n); if (at < 0) continue; if (k.frame) return { page, at, cat: at, tone }; const cat = page.corners.take(c); if (cat < 0) { page.points.give(at, n); continue; }
       return { page, at, cat, tone };
     }
-    const points = Math.min(MOST, k.frame ? Math.max(n, k.wait) : Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil((k.frame ? 1 : 1.05) * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the lot has on the whole; what has a matrix of its own comes whole, in one go, and needs no room to grow
-    const { kind } = k, table = kind.tables.find(t => toneIn(t, m) >= 0) ?? newTable(kind), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
+    const points = Math.min(MOST, k.frame ? Math.max(n, k.wait) : Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil(1.05 * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the lot has on the whole; what has a matrix of its own comes whole, in one go, and its page needs no room to grow
+    const { kind } = k, table = kind.tables.find(t => toneIn(t, m) >= 0) ?? newTable(kind), page = newPage(k, table, points, corners); const at = page.points.take(n); return { page, at, cat: k.frame ? at : page.corners.take(c), tone: toneIn(table, m) };
   }
-  /** The lists of corners of a shape: the full one, then its lighter ones for the distance (far-lists.js), each once. */
-  function cornersOf(g) {
-    const full = g.index?.array ?? Uint16Array.from({ length: g.attributes.position.count }, (_, i) => i); return [...new Set([full, ...(g.userData.lists ?? []).filter(l => l?.count).map(l => l.array)])];
+  const sizeOf = g => [g.attributes.position.count, g.index?.count ?? g.attributes.position.count], ball = new THREE.Sphere(), v = new THREE.Vector3();
+  /** The lists of a part of a square: `full`, and by level the one to draw; `from`: where it lies in the page, -1 until a picture needs it. */
+  function listsOf(part) {
+    const g = part.o.geometry, one = new Map(), of = a => { if (!one.has(a)) one.set(a, { part, array: a?.array ?? null, count: a ? a.count : part.n, from: -1 }); return one.get(a); }, full = of(g.index ?? null);
+    if (!g.boundingBox) g.computeBoundingBox(); part.box = g.boundingBox.clone().applyMatrix4(part.o.matrixWorld); // how far it is, as far-lists.js reckons it
+    part.lists = { full, by: (g.userData.lists ?? []).map(l => (l ? of(l) : full)) };
   }
-  /** Where the lists of a shape lie behind each other: by level { from, count }, the full one for a level without a list of its own; null without lighter lists. */
-  function farOf(g, full) {
-    const { lists } = g.userData; if (!lists?.some(Boolean)) return null; const at = new Map(); let end = full;
-    return lists.map(l => { if (!l) return { from: 0, count: full }; if (!l.count) return { from: 0, count: 0 }; if (!at.has(l)) { at.set(l, end); end += l.count; } return { from: at.get(l), count: l.count }; });
+  /** Bring to the chip what a picture needs of a square's `page` and it does not have: the points of all its parts the first time, and the lists in `asked`, behind those that are there. So the chip has only what was in view, each shape with the lists that were drawn. */
+  function fill(page) {
+    const { rows, size } = page.kind.layout, all = page.points.size;
+    if (!page.vb) { page.vb = buffer(all * size); for (const v of page.views.values()) v.buffer = page.vb; for (const part of page.parts) writeOwn(part); }
+    const old = page.filled; for (const l of page.asked) { l.from = page.filled; page.filled += l.count; }
+    const ib = buffer(page.filled * 2, gl.ELEMENT_ARRAY_BUFFER), idx = new Uint16Array(page.filled - old);
+    for (const { part: { at }, array, count, from } of page.asked) for (let i = 0, j = from - old; i < count; i++) idx[j++] = at + (array ? array[i] : i);
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER, ib); if (old) { gl.bindBuffer(gl.COPY_READ_BUFFER, page.ib); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, old * 2); gl.bindBuffer(gl.COPY_READ_BUFFER, null); }
+    gl.bufferSubData(gl.COPY_WRITE_BUFFER, old * 2, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+    if (page.ib) gl.deleteBuffer(page.ib); page.ib = ib; page.mesh.geometry.setIndex(new THREE.GLBufferAttribute(ib, gl.UNSIGNED_SHORT, 1, 2, page.filled)); page.asked = [];
   }
-  const sizeOf = g => { const full = g.index?.count ?? g.attributes.position.count, far = farOf(g, full); return { n: g.attributes.position.count, c: far ? Math.max(full, ...far.map(l => l.from + l.count)) : full, full, far }; }, ball = new THREE.Sphere(), v = new THREE.Vector3();
-  /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), or the page has it, so the numbers are taken as they lie, without three.js's getters: a third less time. */
+  /** Write the points of a part of a square: the numbers of the file as they lie, and the number of its colour beside the normal. */
+  function writeOwn({ o, page, at, n, tone }) {
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.vb);
+    for (const [name, k, T, , from, step] of page.kind.layout.rows) {
+      if (name === 'part') continue; const a = o.geometry.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, to = new T(n * step / T.BYTES_PER_ELEMENT), s = step / T.BYTES_PER_ELEMENT;
+      if (w === s && !off && list instanceof T) to.set(list.subarray(0, Math.min(list.length, n * s))); else for (let q = 0; q < k; q++) for (let i = 0, j = q, l = off + q; i < n; i++, j += s, l += w) to[j] = list[l];
+      if (name === 'normal') { const b = new Uint8Array(to.buffer); for (let i = 3; i < b.length; i += 4) b[i] = tone; }
+      gl.bufferSubData(gl.COPY_WRITE_BUFFER, from * page.points.size + at * step, to);
+    }
+    gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+  }
+  /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), so the numbers are taken as they lie, without three.js's getters: a third less time. */
   function write({ o, page, at, cat, n, c, tone }) {
     const g = o.geometry, { rows, size } = page.kind.layout, block = new ArrayBuffer(n * size), e = o.matrixWorld.elements;
     for (const [name, k, T, , from] of rows) {
       const to = new T(block), step = size / T.BYTES_PER_ELEMENT, j0 = from / T.BYTES_PER_ELEMENT;
       if (name === 'part') { for (let i = 0, j = j0; i < n; i++, j += step) to[j] = tone; continue; }
-      const a = g.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, place = name === 'position' && !page.lot.frame, one = place && a.normalized ? 1 / WHOLE.get(list.constructor) : 1;
+      const a = g.attributes[name], list = listOf(a), w = a.data?.stride ?? k, off = a.offset ?? 0, place = name === 'position', one = place && a.normalized ? 1 / WHOLE.get(list.constructor) : 1;
       for (let q = 0; q < k; q++) {
         if (place) { const s = e[5 * q] * one, t = e[12 + q], low = one === 1 ? -Infinity : -1 / one; for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = Math.max(list[l], low) * s + t; }
         else for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = list[l];
       }
     }
-    const idx = new Uint16Array(c); let i = 0; for (const from of cornersOf(g)) for (let j = 0; j < from.length; j++) idx[i++] = at + from[j];
+    const idx = new Uint16Array(c), from = g.index?.array; for (let i = 0; i < c; i++) idx[i] = at + (from ? from[i] : i);
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.vb); gl.bufferSubData(gl.COPY_WRITE_BUFFER, at * size, block); gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.ib); gl.bufferSubData(gl.COPY_WRITE_BUFFER, cat * 2, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
   }
   /** Put the planned mesh `o` into a page of its kind. */
   function put(o) {
     const part = o.userData.part; if (!part || part.page) return; const { k, n, c } = part;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
-    Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); if (part.far) { if (!g.boundingBox) g.computeBoundingBox(); part.box = g.boundingBox.clone().applyMatrix4(o.matrixWorld); } // how far it is, as far-lists.js reckons it
-    k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
-    write(part); const l = part.page.parts; let i = l.length; while (i && l[i - 1].cat > part.cat) i--; l.splice(i, 0, part); part.page.balls = null;
+    Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
+    if (k.frame) { listsOf(part); if (part.page.vb) writeOwn(part); } else write(part);
+    const l = part.page.parts; let i = l.length; while (i && l[i - 1].cat > part.cat) i--; l.splice(i, 0, part); part.page.balls = null;
     if (!(o.layers instanceof Named)) o.layers = new Named(o.layers);
-    for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUploadCallback?.(); // the chip has it: a level's own copy goes (world.js lendShapes)
+    if (!k.frame) for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUploadCallback?.(); // the chip has it: a level's own copy goes (world.js lendShapes)
   }
   function take(o) {
     const part = o.userData.part; if (!part) return; delete o.userData.part; if (o.layers instanceof Named) { const { mask } = o.layers; o.layers = new THREE.Layers(); o.layers.mask = mask; }
     const { page, k } = part; if (!page) { k.wait -= part.n; k.waitCorners -= part.c; closeLot(k); return; }
-    page.points.give(part.at, part.n); page.corners.give(part.cat, part.c); k.points -= part.n; k.corners -= part.c; page.parts.splice(page.parts.indexOf(part), 1); page.balls = null; if (!page.parts.length) closePage(page);
+    page.points.give(part.at, part.n); page.corners?.give(part.cat, part.c); k.points -= part.n; k.corners -= part.c; page.parts.splice(page.parts.indexOf(part), 1); page.balls = null; if (!page.parts.length) closePage(page);
   }
   /**
    * Say which meshes under `root` are to be parts. They are drawn as such once they are `put`. `apart` (Bloomfield's squares): those of one matrix have
@@ -193,7 +214,7 @@ export function createParts(renderer, scene) {
     const own = byRoot.get(root) ?? byRoot.set(root, Object.assign(new Set(), { apart })).get(root);
     root.traverse(o => {
       if (o.userData.part || !canBePart(o)) return; const k = lotOf(o, apart); if (!k) return;
-      const { n, c, full, far } = sizeOf(o.geometry); o.userData.part = { o, k, n, c, full, far, page: null }; k.wait += n; k.waitCorners += c; own.add(o); // c: the corners of all its lists; full: those of the full one
+      const [n, c] = sizeOf(o.geometry); o.userData.part = { o, k, n, c, page: null }; k.wait += n; k.waitCorners += c; own.add(o);
     });
   }
 
@@ -214,15 +235,17 @@ export function createParts(renderer, scene) {
       if (!inside) { const x = balls[j], y = balls[j + 1], z = balls[j + 2], r = -balls[j + 3]; for (let i = 0; i < 6; i++) { const { normal: a, constant } = planes[i]; if (a.x * x + a.y * y + a.z * z + constant < r) continue next; } }
       const p = parts[q], { o } = p; if (!o.visible || (casts && !o.castShadow) || !(o.layers.mask & 1)) continue;
       let s = up.get(o.parent); if (s === undefined) up.set(o.parent, s = stands(o, scene)); if (!s) continue; // a tile stands or goes as one
-      let from = p.cat, count = p.full;
+      let from = p.cat, count = p.c, own = p.lists?.full;
       if (eye) {
         const x = p.x - eye.x, y = p.y - eye.y, z = p.z - eye.z, d = x * x + y * y + z * z; if (d < near) near = d;
-        if (p.far && sharp) { const k = levelAt(p.box.distanceToPoint(eye), sharp); if (k >= 0) { from += p.far[k].from; ({ count } = p.far[k]); if (!count) continue; } } // the lightest list whose error is under a pixel; none: nothing of it is left at that distance
+        if (sharp && p.lists?.by.length) { const k = levelAt(p.box.distanceToPoint(eye), sharp); if (k >= 0) own = p.lists.by[k]; } // the lightest list whose error is under a pixel
       }
+      if (own) { if (!own.count) continue; if (own.from < 0) { page.asked.push(own); continue; } ({ from, count } = own); } // no corners: nothing of it is left at that distance
       if (from === end) { out.count[n - 1] += count; end += count; continue; }
       if (n === out.from.length) for (const k of ['from', 'count']) { const more = new Int32Array(n * 2); more.set(out[k]); out[k] = more; }
       out.from[n] = from; out.count[n++] = count; end = from + count;
     }
+    if (page.asked.length) { fill(page); list(page, out, { planes }, casts, eye, sharp); return; }
     out.n = n; page.mesh.visible = n > 0; if (eye && n) { page.mesh.near = near; if (near >= CLOSE && near < page.table.near) page.table.near = near; }
   }
   const each = (f, name, casts, eye, sharp) => { up.clear(); for (const { pages, tables } of kinds.values()) { if (eye) for (const t of tables) t.near = Infinity; for (const page of pages) list(page, page[name], f, casts, eye, sharp); } };
@@ -267,11 +290,12 @@ export function createParts(renderer, scene) {
     restore() {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
+        if (p.lot.frame) { p.vb = p.ib = null; p.filled = 0; for (const { lists } of p.parts) for (const l of [lists.full, ...lists.by]) l.from = -1; continue; } // the next picture asks for what it needs
         p.vb = buffer(p.points.size * k.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
       }
     },
     /** Bytes that the chip takes for the planned mesh `o`; 0 when it has it. */
     costOf: o => (o.userData.part?.page ? 0 : o.userData.part.n * o.userData.part.k.kind.layout.size + o.userData.part.c * 2),
-    kinds, get stats() { let pages = 0, parts = 0, points = 0, room = 0, bytes = 0, used = 0; for (const k of kinds.values()) for (const p of k.pages) { pages++; parts += p.parts.length; points += p.points.size - p.points.free; room += p.points.size; used += (p.points.size - p.points.free) * k.layout.size + (p.corners.size - p.corners.free) * 2; bytes += p.points.size * k.layout.size + p.corners.size * 2; } return { kinds: kinds.size, pages, parts, points, room, bytes, used }; },
+    kinds, get stats() { let pages = 0, parts = 0, points = 0, room = 0, bytes = 0, used = 0; for (const k of kinds.values()) for (const p of k.pages) { pages++; parts += p.parts.length; const here = p.points.size - p.points.free; points += here; room += p.points.size; if (p.lot.frame) { const b = p.vb ? p.points.size * k.layout.size + p.filled * 2 : 0; bytes += b; used += b; continue; } used += here * k.layout.size + (p.corners.size - p.corners.free) * 2; bytes += p.points.size * k.layout.size + p.corners.size * 2; } return { kinds: kinds.size, pages, parts, points, room, bytes, used }; },
   };
 }
