@@ -512,7 +512,7 @@ What they do:
 | The exact date | that day, same hour | by the date | as for a season |
 | A weather, `U` | stays | stay; snow takes the leaves | chosen |
 
-While the slider is dragged the sun moves with `step` (shadows four times a second, and the sound waits); letting go sets the same time once more in full.
+While the slider is dragged the sun moves with `step` (the shadows and the sky light follow four times a second, the sound waits); letting go sets the same time once more in full.
 
 ### Weather
 
