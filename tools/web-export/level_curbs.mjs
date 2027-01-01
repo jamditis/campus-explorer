@@ -109,12 +109,12 @@ for (const f of files) for (const { node, prim, what } of prims(await io.read(`$
   if (what === 'curb') curbs.push(T);
   for (const t of T) for (const p of t) for (const dx of [-16, -8, 0, 8, 16]) for (const dy of [-16, -8, 0, 8, 16]) where.add(cell(p[0] + dx, p[1] + dy));
 }
-const nearCurb = t => {
-  if (!small(t)) return false;
+const byCurb = t => {
   const [x0, x1, y0, y1] = [0, 1].flatMap(k => [Math.min(t[0][k], t[1][k], t[2][k]), Math.max(t[0][k], t[1][k], t[2][k])]);
   for (let x = Math.floor(x0 / 8); x <= x1 / 8; x++) for (let y = Math.floor(y0 / 8); y <= y1 / 8; y++) if (where.has(`${x} ${y}`)) return true;
   return false;
 };
+const nearCurb = t => small(t) && byCurb(t);
 const paves = name => p => kind(name, p.getMaterial()?.getName() ?? '', p.getMaterial()?.getExtras()?.cat ?? '') === 'paving';
 // a platform, a deck or a terrace is a thing and stays: the ground under its top, where pave_ground.mjs put it, may not rise through it
 const decks = new TopIndex(0.9);
@@ -124,7 +124,7 @@ for (const f of files) for (const { node, mesh, prim, what, road, mat, name } of
   if (what === 'other' && DOOR.test(mat)) for (const p of pointsOf(node.getWorldMatrix(), prim)) if (where.has(cell(p[0], p[1]))) sills.push(p);
   const deck = what === 'other' && BUILT.test(name) && mesh.listPrimitives().some(paves(name)); // with the line painted on it
   if (what !== 'paving' && what !== 'soft' && !stair && !deck) continue;
-  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(nearCurb);
+  const T = trisOf(pointsOf(node.getWorldMatrix(), prim), prim.getIndices().getArray()).filter(deck ? byCurb : nearCurb); // a platform has faces over 60 m long
   if (stair) for (const t of T) { if (upness(...t) > 0.8) for (const p of t) held.add(...p); }
   if (deck) for (const t of T) decks.add(...t);
   if (!stair && !deck) for (const t of T) ground.add(...t, road ? 'road' : what);
