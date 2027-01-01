@@ -6,7 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const STILL = /--still:url\((viewer\/poster-[a-z-]+\.webp)\)/g, WIDTH = 48, QUALITY = 30, MOST = 2048;
+const STILL = /--still:url\((viewer\/poster-[a-z-]+\.webp)\)/g, WIDTH = 48, QUALITY = 40, MOST = 2048;
 
 /** `css` with `--tiny` behind each `--still`. `tiny(file)` gives the small WebP as a Buffer. */
 export async function withTiny(css, tiny) {
@@ -19,9 +19,10 @@ export async function withTiny(css, tiny) {
   return css.replace(STILL, (still, f) => `${still};--tiny:url(${uris.get(f)})`);
 }
 
+// the blur takes the edges away on which so small a WebP shows false colours
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { default: sharp } = await import('sharp');
   const site = resolve(process.argv[2]), file = join(site, 'style.css'), before = readFileSync(file, 'utf8');
-  const after = await withTiny(before, f => sharp(join(site, f)).resize({ width: WIDTH }).webp({ quality: QUALITY, effort: 6, smartSubsample: true }).toBuffer());
+  const after = await withTiny(before, f => sharp(join(site, f)).resize({ width: WIDTH }).blur(0.8).webp({ quality: QUALITY, effort: 6, smartSubsample: true }).toBuffer());
   writeFileSync(file, after); console.log(`tiny stills: ${after.length - before.length} bytes more in style.css`);
 }
