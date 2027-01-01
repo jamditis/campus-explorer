@@ -76,7 +76,7 @@ test('a computer loads what only a near eye sees when the visitor comes near and
 test('the trip goes on without a file that the visitor does not stand on, and the file comes after the arrival', async () => {
   const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { lack: 'bloomfield_far' }), { app, told, player } = c, warn = console.warn; console.warn = () => {};
   try {
-    await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.deepEqual(told, []); assert.ok(app.world.isReady(START.x, START.z)); assert.ok(player.placed);
+    await app.toBloomfield(); assert.equal(app.away, 'bloomfield'); assert.deepEqual(told, []); assert.ok(app.world.isReady(START.x, START.z)); assert.ok(player.placed);
     await until(() => { app.emit('frame', { dt: 0.3, time: performance.now() }); return app.scene.getObjectByName('bloomfield_far'); }); assert.equal(c.asked.filter(f => /_far/.test(f)).length, 2);
   } finally { console.warn = warn; c.close(); }
 });
@@ -87,7 +87,7 @@ test('a walk that waits for a square holds no trip up: Go back brings the square
   const a = await visit(set, { beside: 'late', slow: 't_-1_6.glb' }), draws = app => setInterval(() => app.emit('frame', { dt: 0.05, time: performance.now() }), 50); let timer = draws(a.app);
   a.app.trainsLost = true; // the film is its still picture
   try {
-    await a.app.toBloomfield({ arrive: true }); a.player.position.set(east, START.y, START.z); const home = a.ride.rideBack('msu'); await until(() => a.asked.some(f => f.endsWith('t_-1_6.glb')));
+    await a.app.toBloomfield(); a.player.position.set(east, START.y, START.z); const home = a.ride.rideBack('msu'); await until(() => a.asked.some(f => f.endsWith('t_-1_6.glb')));
     const button = made['ride-button ride-end ride-back']; await until(() => button.hidden === false); button.click(); await rest(200); a.open(); await home; assert.equal(a.app.away, 'bloomfield'); assert.ok(a.app.world.isReady(east, START.z)); assert.ok(a.player.placed && Math.abs(a.player.position.x - east) < 0.05);
   } finally { clearInterval(timer); a.close(); }
   const b = await visit(set, { beside: 1 }); timer = draws(b.app);
@@ -100,12 +100,12 @@ test('one who stands on plain ground is raised with it when the square that come
   const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], east = START.x + 300, low = levelOf(TOWN.ground, east, START.z);
   const c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3 }), { app, player } = c;
   try {
-    await app.toBloomfield({ arrive: true }); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.05); player.position.set(east, low + 0.02, START.z); c.open();
+    await app.toBloomfield(); assert.ok(Math.abs(app.world.groundAt(east, START.z) - low) < 0.05); player.position.set(east, low + 0.02, START.z); c.open();
     await until(() => app.world.isReady(east, START.z)); await until(() => !player.busy); await rest(100); assert.deepEqual(player.position.toArray().map(v => +v.toFixed(1)), [east, low + 2.32, START.z].map(v => +v.toFixed(1)));
   } finally { c.close(); }
   const d = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { beside: 'late', high: 2.3, roof: true });
   try {
-    await d.app.toBloomfield({ arrive: true }); d.player.position.set(east, low + 0.02, START.z); d.app.home = new THREE.Vector3(START.x, START.y, START.z); d.open();
+    await d.app.toBloomfield(); d.player.position.set(east, low + 0.02, START.z); d.app.home = new THREE.Vector3(START.x, START.y, START.z); d.open();
     await until(() => d.app.world.isReady(east, START.z)); await until(() => !d.player.busy && Math.abs(d.player.position.x - START.x) < 20); // not on a low roof: back to the start
   } finally { d.close(); }
 });
