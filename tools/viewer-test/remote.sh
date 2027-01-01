@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Times or shoots sites that this machine serves on another machine's graphics card, with one command (README.md, "On another machine's graphics card").
+#   bash tools/viewer-test/remote.sh --on HOST POSES.json OUTDIR http://127.0.0.1:PORT/ [BEFORE_URL] [options of shots.mjs]
+# HOST: a name that ssh knows, with WSL, Windows Chrome and a graphics card (or SHOTS_HOST in the environment).
+# One ssh session does it all: it keeps WSL open, carries the sites through a tunnel between the loopbacks, takes the tool there and brings the output folder back.
+# The run takes a browser slot there (slot.mjs); one with a `frametime` pose has the machine alone. Nothing stays there but Playwright (shots.mjs --gpu).
+set -euo pipefail
+host=${SHOTS_HOST:-}; if [ "${1:-}" = --on ]; then host=${2:-}; shift 2 || true; fi
+[ $# -ge 3 ] && [ -n "$host" ] || { sed -n '2,4p' "$0" >&2; exit 2; }
+poses=$1 out=$2 after=$3; shift 3
+before=; case ${1:-} in http*) before=$1; shift;; esac
+case " $* " in *' --stall '*) ;; *) set -- "$@" --stall 3;; esac # a graphics card needs seconds for a step, and others wait
+here=$(cd "$(dirname "$0")" && pwd)
+who=${SHOTS_WORKER:-$(pwd | sed -nE 's|.*-workers/([^/]+).*|\1|p')}; who=${who:-$(hostname)} # slot.mjs shares the slots out by worker
+tunnel=() there=() port=$((20000 + RANDOM % 20000))
+# the address of `1` as the browser there sees it: a port of this machine gets one on that loopback, any other address stays
+reach() {
+  if [[ $2 =~ ^http://(127\.0\.0\.1|localhost):([0-9]+)(/.*)?$ ]]; then
+    curl -sf -o /dev/null "$2" || { echo "$2 does not answer here" >&2; exit 2; }
+    tunnel+=(-R "127.0.0.1:$port:127.0.0.1:${BASH_REMATCH[2]}"); there+=("$1" "http://127.0.0.1:$port${BASH_REMATCH[3]:-/}"); port=$((port + 1))
+  else there+=("$1" "$2"); fi
+}
+reach --url "$after"; [ -z "$before" ] || reach --before-url "$before"
+pack=$(mktemp -d); trap 'rm -r -- "$pack"' EXIT
+mkdir -p "$pack/tool/tools/viewer-test" "$out"; cp "$here"/{lib,shots,shots-run,slot}.mjs "$pack/tool/tools/viewer-test/"; cp "$poses" "$pack/poses.json"
+# The output folder comes back as the last thing on standard output, as base64: what wsl.exe passes on is text. Standard input stays open for
+# as long as this script lives: when it closes there, the run there ends and gives its slot back. ssh has a session of its own, so a signal that stops
+# this script does not kill it before it has passed that on (Windows' sshd can miss a client that was killed). After a cut line the run there ends at --timeout.
+{
+  echo '{ set -u; dir=$(mktemp -d /tmp/campus-remote-XXXXXX); trap "rm -r -- \"$dir\"" EXIT; exec 4<&0; base64 -d <<"PACK" | tar -xz -C "$dir"'
+  tar -cz -C "$pack" tool poses.json | base64; echo PACK
+  printf 'SHOTS_WORKER=%q node "$dir/tool/tools/viewer-test/shots.mjs" "$dir/poses.json" "$dir/out" --gpu' "$who"
+  printf ' %q' "${there[@]}" "$@"; echo ' < /dev/null >&2 & run=$!'
+  echo '{ cat > /dev/null; kill -TERM $run; } <&4 2> /dev/null & line=$!'
+  echo 'wait $run; code=$?; [ ! -d "$dir/out" ] || tar -cz -C "$dir" out | base64; kill $line 2> /dev/null; exit $code; }'
+} > "$pack/run.sh"
+mkfifo "$pack/in"
+setsid ssh -o BatchMode=yes -o ExitOnForwardFailure=yes -o ServerAliveInterval=15 "${tunnel[@]}" "$host" 'wsl.exe -u root -- bash -s' < "$pack/in" > "$pack/back" & session=$!
+exec 3> "$pack/in"; cat "$pack/run.sh" >&3
+code=0; wait "$session" || code=$?
+[ ! -s "$pack/back" ] || tr -d '\r' < "$pack/back" | base64 -d | tar -xz -C "$out" --strip-components=1
+exit $code

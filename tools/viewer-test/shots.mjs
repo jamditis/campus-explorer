@@ -1,7 +1,7 @@
 // Screenshots of the viewer from a list of poses, for before/after comparison and visual checks. Every worker uses
 // this one tool; see tools/viewer-test/README.md for the pose file and the options.
 //   node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL]
-//        [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]
+//        [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]
 // This process never starts a browser. It takes one of the machine's browser slots (slot.mjs),
 // builds and serves the sites, and starts shots-run.mjs in its own process group to drive Chrome. On the time
 // limit, Ctrl-C, SIGTERM or SIGHUP it kills that group and Chrome's (Playwright starts Chrome in a group of its own)
@@ -15,7 +15,7 @@ import { createInterface } from 'node:readline';
 import { ROOT, checkChrome, serve } from './lib.mjs';
 import { LOCK, QUIET, SLOTS, hold, pressure, takeSlot } from './slot.mjs';
 
-const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
+const USAGE = 'usage: node tools/viewer-test/shots.mjs <poses.json> <outdir> [--compare [--base REF] | --before-url URL] [--url URL] [--only a,b] [--quality q] [--size WxH[@DENSITY]] [--slow N] [--line MBIT[,MS]] [--ui] [--timeout MIN] [--stall MIN] [--user NAME] [--gpu | --software] [--resume]';
 const args = process.argv.slice(2);
 const flag = (name, fallback = null) => { const i = args.indexOf(name); return i < 0 ? fallback : args.splice(i, 2)[1]; };
 const bool = name => { const i = args.indexOf(name); if (i >= 0) args.splice(i, 1); return i >= 0; };
@@ -24,6 +24,7 @@ const fail = (text, code = 2) => { console.error(text); process.exit(code); };
 const beforeUrl = flag('--before-url'), base = flag('--base', 'origin/main'), afterUrl = flag('--url');
 const compare = bool('--compare') || Boolean(beforeUrl), ui = bool('--ui'), askedGpu = bool('--gpu'), software = bool('--software'), resume = bool('--resume');
 const only = flag('--only')?.split(',') ?? null, quality = flag('--quality', 'medium'), size = flag('--size', '1280x800');
+const slow = Number(flag('--slow', '1')), line = flag('--line')?.split(',').map(Number) ?? null; // a slower processor and line, through the debugging protocol
 // on WSL with Windows interop (Legion, a4000) the browser runs on the GPU unless --software; `gpu` is settled after the lock
 let gpu = askedGpu || (!software && existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'));
 const minutes = Number(flag('--timeout', '60')), stallMin = Number(flag('--stall', '15')), shooter = flag('--user', process.env.SHOTS_USER || 'shooter');
@@ -31,8 +32,10 @@ const [posesFile, outArg] = args;
 if (!posesFile || !outArg || args.length !== 2) fail(USAGE);
 if (!(minutes > 0 && stallMin >= 1)) fail('--timeout and --stall take minutes, for example --timeout 30; --stall is 1 or more (a load reports every 10 s)');
 if (askedGpu && software) fail('--gpu and --software exclude each other');
-const [width, height] = size.split('x').map(Number);
-if (!(width > 0 && height > 0)) fail('--size takes WIDTHxHEIGHT, for example --size 1280x800');
+const [width, height, scale = 1] = size.split(/[x@]/).map(Number);
+if (!(width > 0 && height > 0 && scale > 0)) fail('--size takes WIDTHxHEIGHT, with @DENSITY for a phone, for example --size 1280x800 or --size 390x844@3');
+if (!(slow >= 1)) fail('--slow takes how many times slower the processor is, for example --slow 4');
+if (line && !(line.length <= 2 && line[0] > 0 && (line[1] ?? 0) >= 0)) fail('--line takes megabits a second and, after a comma, the delay in ms, for example --line 10,50');
 
 let poses = JSON.parse(readFileSync(posesFile, 'utf8'));
 if (only) poses = poses.filter(p => only.includes(p.name));
@@ -65,7 +68,7 @@ const tree = () => {
 let builtTree = null; // the tree the after build came from, set by afterSite
 const treeHash = () => createHash('sha256').update(tree()).digest('hex');
 let sameRun = null; // set after `gpu` is settled: pictures of a GPU run and a software run never mix
-const runHash = () => createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu,
+const runHash = () => createHash('sha256').update(JSON.stringify({ poses, compare, beforeUrl, afterUrl, quality, size, ui, gpu, slow, line,
   tree: builtTree, // null with --after-url or --url
   base: compare && !beforeUrl ? execFileSync('git', ['-C', ROOT, 'rev-parse', '--verify', `${base}^{commit}`], { encoding: 'utf8' }).trim() : null })).digest('hex').slice(0, 16);
 let progress = null, times = []; // times: frame time results (poses with "frametime"), kept in progress.json
@@ -316,11 +319,13 @@ async function gpuRunner() {
   for (const f of ['lib.mjs', 'shots-run.mjs']) copyFileSync(join(ROOT, 'tools/viewer-test', f), join(gpuDir, f));
   const runner = { cmd: 'node.exe', argv: [toWin(join(gpuDir, 'shots-run.mjs'))], opts: {}, pipe: true, gpu: { browser, playwright: `${toWin(pw)}\\node_modules` } };
   await tryLaunch(runner);
+  // Windows' own programs use the card too, and no lock knows them
+  if (timing) try { console.log(`the graphics card before the run: ${out('nvidia-smi.exe', ['--query-gpu=utilization.gpu,memory.used', '--format=csv,noheader'])}`); } catch { /* another maker's card */ }
   console.log(`--gpu: ${browser} through Windows node.exe`);
   return runner;
 }
 /** frametime.json: every frame time so far, rewritten as each pose's arrives. */
-function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, results: times }, null, 1)}\n`); }
+function writeFrametimes() { writeFileSync(join(out, 'frametime.json'), `${JSON.stringify({ browser: browserVersion, gpu, size, slow, line, results: times }, null, 1)}\n`); }
 // renderers that mean the GPU was not used
 const SOFTWARE = /SwiftShader|Basic Render|llvmpipe|software/i;
 
@@ -378,7 +383,7 @@ try {
   // the pictures of finished poses, for the compare sheets this run still has to draw
   const have = {};
   if (compare) for (const [key, d] of Object.entries(progress.done)) have[key] = d.frames.map(f => ({ ...f, png: readFileSync(join(out, f.file)).toString('base64') }));
-  const job = { builds, compare, width, height, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
+  const job = { builds, compare, width, height, scale, slow, line, ui, quality, quietMs: 1500, gpu: runner.gpu ?? null, done: Object.keys(progress.done), have };
   if (runner.pipe) {
     // one JSON message a line; anything else on node.exe's stdout is passed through
     createInterface({ input: child.stdout }).on('line', line => { let msg; try { msg = JSON.parse(line); } catch { console.log(line); return; } onMessage(msg); });
@@ -399,7 +404,7 @@ try {
   if (timed) {
     writeFrametimes();
     console.log(`frame times (ms, one still frame, CPU and GPU): ${join(out, 'frametime.json')}`);
-    for (const t of times) console.log(`  ${[t.build, t.pose].filter(Boolean).join(' ')}: median ${t.median_ms}, p95 ${t.p95_ms} (${t.frames} frames, ${t.triangles} triangles)`);
+    for (const t of times) console.log(`  ${[t.build, t.pose].filter(Boolean).join(' ')}: median ${t.median_ms} (turns ${Math.min(...t.turns_ms)} to ${Math.max(...t.turns_ms)}), p95 ${t.p95_ms} (${t.frames} frames, ${t.triangles} triangles)`);
     if (times.length < timed) { console.error(`frame times missing: ${timed - times.length} of ${timed}`); failed = true; }
   }
   const soft = renderers.filter(r => SOFTWARE.test(r.renderer));
