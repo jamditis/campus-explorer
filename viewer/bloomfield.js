@@ -4,8 +4,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { FINE, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround } from './bloomfield-math.js';
-import { compileReady } from './compile.js';
+import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround } from './bloomfield-math.js';
+import { compileGently, compileReady } from './compile.js';
 import { fetchBytes } from './fetching.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
@@ -19,7 +19,7 @@ const BASE = './models/bloomfield/', LINES = 4; // files on their way at the sam
 export function createBloomfield(app, { away }) {
   const film = createRideFilm(app);
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  let meta = null, line = null, trip = 0, busy = false, back = null, halt = null; // trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the train home is on its way no more squares are asked for
+  let meta = null, line = null, trip = 0, busy = false, back = null, halt = null; // trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
   const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16));
   async function unpack(data, { file }) { const { scene } = await loader.parseAsync(data, BASE); scene.name = file.replace('.glb', ''); return scene; }
@@ -71,7 +71,7 @@ export function createBloomfield(app, { away }) {
    * squares, and `drop()` ends the load and lets go of what came. Files come side by side; each is unpacked by itself, with pauses, so that the film goes on.
    */
   function prepare({ arrive, begin }) {
-    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] };
+    const stop = new AbortController(), how = { signal: stop.signal }, load = { roots: [], spawn: null, rest: [] }; const compiled = new Set(); // the kinds of materials whose shaders this trip has built; they go with the town
     let last = Promise.resolve();
     const alone = job => (last = last.then(async () => { await pause(); stop.signal.throwIfAborted(); return job(); }));
     load.ready = (async () => {
@@ -83,7 +83,7 @@ export function createBloomfield(app, { away }) {
       await inLines(files, LINES, async f => {
         const file = await bytes(urlOf(f), how);
         await kit; const root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
-        await alone(() => away.dress(root)); await alone(() => compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }));
+        await alone(() => away.dress(root)); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
       });
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
@@ -114,21 +114,17 @@ export function createBloomfield(app, { away }) {
       await restore(from);
     } finally { app.world.rest(false); busy = false; await film.end(); }
   }
-  /** The other squares; one that does not come is tried once more at the end. */
-  async function follow(rest, my) {
-    const failed = [];
-    const bring = async f => {
-      await halt; if (my !== trip) return;
-      try { const root = await unpack(await fetchBytes(urlOf(f)), f); if (my !== trip) return; away.dress(root); away.add(root); lift(f.file); } catch (e) { console.warn(e); failed.push(f); }
-    };
-    await inLines(rest, LINES, bring); await inLines(failed.splice(0), LINES, bring);
-  }
+  /** The other squares, each in the place of its plain ground. */
+  const follow = (rest, my) => bringRest(rest, {
+    lines: LINES, held: () => halt, wanted: () => my === trip,
+    load: f => fetchBytes(urlOf(f)), unpack, add: (root, f) => { away.dress(root); away.add(root); lift(f.file); },
+  });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
   /** Back to the campus: to the view that the visitor came from, which is still in memory, by train to `stop` (ride-math.js STOPS), or to the spot `at`, where `stand` puts the visitor. A train and a campus button (`scenes`) play the scenes of the way home. */
   async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
-    if (spot) halt = new Promise(r => { resume = r; }); // the line is for the campus's tiles; with none to fetch the town's squares go on, under the scenes
+    halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
       const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});

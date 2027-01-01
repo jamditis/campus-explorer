@@ -100,7 +100,7 @@ test('the train goes on while Bloomfield loads and nothing of the campus loads b
   const c = await visit({ files: { [name]: slab(x, y, z), [far]: slab(640, y, 0) }, tiles: [{ file: name, center: [-80, -1040] }, { file: far, center: [640, 0] }], whole: true, at: { x, z } }, { late: true }), { player, app, world, asked } = c, p = player.position;
   const tracks = parseTracks(JSON.parse(read('viewer/tracks.json'))), plan = planDay(JSON.parse(read('viewer/service.json')).timetables[0], tracks); let played = 0;
   try {
-    app.trains = { tracks, plan, visit() {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
+    app.trains = { tracks, plan, visit() {}, warm: async () => {}, film: second => { if (second !== null) played++; } }; assert.ok(await player.teleport(x, z, y));
     const trip = app.toBloomfield({ arrive: true }); await until(() => asked.some(f => /bloomfield_far/.test(f)) && played);
     assert.ok(app.state.mode === 'orbit' && !app.away && Math.hypot(app.camera.position.x - x, app.camera.position.z - z) > 60, 'the view is with the train on its way'); assert.ok(document.body.classes.has('riding'), 'the panels are away');
     const before = asked.length; world.tiles[1].state = 'queued'; world.resume?.(); await rest(200); assert.deepEqual(asked.slice(before).filter(f => /main/.test(f)), [], 'the campus asks for nothing');

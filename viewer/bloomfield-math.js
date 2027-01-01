@@ -64,3 +64,18 @@ export async function inLines(list, n, job) {
   }));
   if (failed) throw failed;
 }
+/**
+ * The squares of a place that is shown already: `load`, `unpack` and `add` one after the other for each, `lines` side by side; one that fails is tried once more at
+ * the end. Before each step it waits for `held()` (a promise, or null), so that nothing is done behind a film, and it ends when they are not `wanted()` any more.
+ */
+export async function bringRest(list, { lines, held, wanted, load, unpack, add }) {
+  const failed = [], go = async () => { while (held()) await held(); return wanted(); };
+  const bring = async f => {
+    try {
+      if (!await go()) return; const data = await load(f);
+      if (!await go()) return; const root = await unpack(data, f);
+      if (await go()) add(root, f);
+    } catch (e) { console.warn(e); failed.push(f); }
+  };
+  await inLines(list, lines, bring); await inLines(failed.splice(0), lines, bring);
+}

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { FINE, awayFrom, beginWith, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
+import { FINE, awayFrom, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, viewCentre } from '../viewer/bloomfield-math.js';
 
 const at = (x, z) => ({ file: `${x}_${z}`, at: [x, z] });
 
@@ -68,4 +68,27 @@ test('the land under a building is known from the net of heights, and a link beg
   for (const p of town.places.filter(p => p.kind === 'building')) assert.ok(Math.abs(levelOf(town.ground, p.x, p.z) - p.floor) < 1, p.name);
   assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 5, 5), 15); assert.equal(levelOf({ x0: 0, z0: 0, step: 10, wide: 2, y: [0, 10, 20, 30] }, 99, -5), 10, 'past its edge: the edge');
   const position = [1, 2, 3], target = [4, 5, 6]; assert.deepEqual([viewCentre({ mode: 'walk', position, target }), viewCentre({ mode: 'orbit', position, target }), viewCentre(null)], [{ x: 1, z: 3 }, { x: 4, z: 6 }, null]);
+});
+
+test('no square comes in while a film leads out of the town; "Go back" brings the rest, and a town that is left gets no more', async () => {
+  const settle = async () => { for (let i = 0; i < 20; i++) await null; };
+  const begin = () => {
+    const c = { done: [], halt: null, here: true, come: [] };
+    c.over = bringRest([1, 2, 3, 4, 5], {
+      lines: 2, held: () => c.halt, wanted: () => c.here, load: f => new Promise(r => { c.come.push(() => r(f)); }), unpack: async d => d, add: (root, f) => c.done.push(f),
+    });
+    c.next = async () => { c.come.splice(0).forEach(f => f()); await settle(); };
+    c.stop = () => { let go; c.halt = new Promise(r => { go = r; }); return () => { c.halt = null; go(); }; };
+    return c;
+  };
+  const c = begin(); await settle(); await c.next(); assert.deepEqual(c.done, [1, 2]);
+  let resume = c.stop(); await c.next(); assert.deepEqual(c.done, [1, 2], 'what was on its way waits too'); assert.equal(c.come.length, 0, 'and nothing more is asked for');
+  resume(); await settle(); assert.deepEqual(c.done, [1, 2, 3, 4], 'the visitor went back'); await c.next(); await c.over; assert.deepEqual(c.done, [1, 2, 3, 4, 5]);
+  const d = begin(); await settle(); resume = d.stop(); await d.next(); d.here = false; resume(); await d.over; assert.deepEqual(d.done, []); // the campus is shown
+});
+
+test('a square that fails is tried once more, after the others', async () => {
+  const seen = [], warn = console.warn; console.warn = () => {};
+  try { await bringRest([1, 2], { lines: 1, held: () => null, wanted: () => true, load: async f => { seen.push(f); if (f === 1 && seen.length === 1) throw new Error('no'); return f; }, unpack: async d => d, add() {} }); } finally { console.warn = warn; }
+  assert.deepEqual(seen, [1, 2, 1]);
 });
