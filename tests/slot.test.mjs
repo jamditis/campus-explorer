@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { hold, pressure, slotsFor, takeSlot } from '../tools/viewer-test/slot.mjs';
+import { hold, next, pressure, slotsFor, takeSlot, workerOf } from '../tools/viewer-test/slot.mjs';
 
 const none = spawnSync('flock', ['--version']).error ? 'flock is not installed' : false;
 const folder = t => { const dir = mkdtempSync(join(tmpdir(), 'slot-')); t.after(() => rmSync(dir, { recursive: true, force: true })); return dir; };
@@ -32,7 +32,7 @@ test('pictures: as many at the same time as there are slots, and the next one st
 test('a run alone waits for every picture run, and those that come later stand behind it', { skip: none }, async t => {
   const dir = folder(t), holders = [], take = alone => takeSlot({ dir, slots: 2, holders, alone });
   const first = await take(false), timing = take(true);
-  while (free(dir, 'gate')) await new Promise(f => setImmediate(f)); // it is in line
+  while (readdirSync(join(dir, 'line')).length < 2) await new Promise(f => setImmediate(f)); // it is in line
   const later = take(false);
   assert.equal(await now(timing, t), 'waits'); assert.equal(await now(later, t), 'waits');
   first(); const done = await timing; assert.equal(await now(later, t), 'waits');
@@ -59,4 +59,65 @@ test('a command that is stopped, or ends, leaves nothing running behind its slot
 test('pressure: the share of the last 10 seconds, null where the kernel has none', () => {
   assert.equal(pressure(() => 'some avg10=29.43 avg60=13.79 avg300=11.68 total=26924709185\nfull avg10=0.00 avg60=0.00 avg300=0.00 total=0\n'), 29.43);
   assert.equal(pressure(() => { throw new Error('ENOENT'); }), null);
+});
+
+/** A line from words such as 'a:run', 'A' (alone), 'b' (pictures of worker b), in order of arrival; its answer as the words' numbers. */
+const asks = (words, slots = 5) => {
+  const line = words.split(' ').map((w, i) => { const [who, state = 'wait'] = w.split(':'); return { n: i + 1, alone: who !== who.toLowerCase(), state, who: who.toLowerCase() }; });
+  const { start, batch } = next(line, slots); return [start.map(t => t.n), batch.map(t => t.n)];
+};
+
+test('next: pictures start in order while slots are free', () => {
+  assert.deepEqual(asks('a b c d e f'), [[1, 2, 3, 4, 5], []]);
+  assert.deepEqual(asks('a:run b:run c:run d:run e f'), [[5], []]);
+  assert.deepEqual(asks('a:run b:run', 2), [[], []]);
+});
+
+test('next: one worker does not take every slot', () => {
+  assert.deepEqual(asks('a a a a a a b'), [[1, 2, 3, 7], []], 'half while another waits');
+  assert.deepEqual(asks('a a a a a a'), [[1, 2, 3, 4], []], 'one stays free for who comes next');
+  assert.deepEqual(asks('a a a', 2), [[1, 2], []]); assert.deepEqual(asks('a', 1), [[1], []]);
+});
+
+test('next: runs alone go one after another, and what came later stands behind the pictures', () => {
+  assert.deepEqual(asks('A B c'), [[1], [1, 2]], 'an empty machine: the batch begins');
+  assert.deepEqual(asks('A:run B:batch c D'), [[], []]);
+  assert.deepEqual(asks('B:batch c D'), [[1], []], 'the next of the batch, not the pictures');
+  assert.deepEqual(asks('c D'), [[1], []], 'the batch is over');
+  assert.deepEqual(asks('c:run D e'), [[3], []], 'slots do not stand empty while a long run ends');
+  assert.deepEqual(asks('c:run D e f g h i j k', 2), [[3], []]); assert.deepEqual(asks('c:run D e:run f:run g h', 2), [[], []]);
+  assert.deepEqual(asks('c:run D e:run f:run g:run h:run i j'), [[], []], 'only as many places as there are slots');
+});
+
+test('next: in any order of arrivals every run has its turn, and never more than its limit is at work', () => {
+  let seed = 11; const rnd = n => (seed = (seed * 16807) % 2147483647) % n;
+  for (let round = 0; round < 200; round++) {
+    const slots = 1 + rnd(5); let line = [], n = 0, passed = new Map();
+    for (let step = 0; step < 300; step++) {
+      if (step < 200 && rnd(3)) line.push({ n: ++n, alone: rnd(3) === 0, state: 'wait', who: 'abc'[rnd(3)] });
+      for (;;) {
+        const { start, batch } = next(line, slots); for (const t of batch) t.state = 'batch'; if (!start.length) break;
+        start[0].state = 'run'; for (const t of line) if (t.state === 'wait' && t.n < start[0].n) passed.set(t.n, (passed.get(t.n) ?? 0) + 1);
+      }
+      const run = line.filter(t => t.state === 'run'); assert.ok(run.length || !line.length, 'somebody works while somebody waits');
+      assert.ok(run.some(t => t.alone) ? run.length === 1 : run.length <= slots);
+      if (run.length && (step >= 200 || rnd(2))) { const gone = run[rnd(run.length)]; line = line.filter(t => t !== gone); }
+    }
+    while (line.length) { const { start, batch } = next(line, slots); for (const t of batch) t.state = 'batch'; for (const t of start) t.state = 'run'; line = line.filter(t => t !== line.find(r => r.state === 'run')); }
+    for (const [t, by] of passed) assert.ok(by < 60, `run ${t} was passed ${by} times`);
+  }
+});
+
+test('a run that waits holds no slot, and a waiting run that is killed leaves the line', { skip: none }, async t => {
+  const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir };
+  const first = await takeSlot({ dir, slots: 1, who: 'a' }), stuck = spawn(process.execPath, [file, '--alone', 'true'], { env, stdio: 'ignore' });
+  while (readdirSync(join(dir, 'line')).length < 2) await new Promise(f => setImmediate(f));
+  const later = takeSlot({ dir, slots: 1, who: 'b' }); while (readdirSync(join(dir, 'line')).length < 3) await new Promise(f => setImmediate(f));
+  assert.ok(free(dir, 'gate')); stuck.kill('SIGKILL'); first(); (await later)();
+  while (readdirSync(join(dir, 'line')).length) await new Promise(f => setImmediate(f));
+  assert.ok(allFree(dir));
+});
+
+test('workerOf: the folder of the worker, whatever clone of it the run starts in', () => {
+  assert.equal(workerOf('/home/me/loj-workers/hlo-town/clean', ''), 'hlo-town'); assert.equal(workerOf('/srv/campus explorer', ''), 'srv.campus_explorer'); assert.equal(workerOf('/x', 'me/2'), 'me_2');
 });
