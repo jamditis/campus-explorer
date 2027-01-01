@@ -53,13 +53,18 @@ export function smears(list, colors) {
   for (let t = 0; t < list.length; t += 3) for (let c = 0; c < 4; c++) { const v = colors[4 * list[t] + c]; if (colors[4 * list[t + 1] + c] !== v || colors[4 * list[t + 2] + c] !== v) return true; }
   return false;
 }
-/** Whether each place on the list `from` is within `reach` metres of the list `to`. Places: a net on each triangle that `to` does not have, `reach` apart, at most 32 to a side. */
+/** Whether each place on the list `from` is within `reach` metres of the list `to`. Places: a net on each triangle that `to` does not have, `reach` apart. */
 function covers(to, from, P, reach) {
   const name = (l, t) => [l[t], l[t + 1], l[t + 2]].sort((x, y) => x - y).join(), same = new Set(); for (let t = 0; t < to.length; t += 3) same.add(name(to, t)); let close = null;
   for (let t = 0; t < from.length; t += 3) {
     if (same.has(name(from, t))) continue; close ??= nearTo(P, to, reach);
-    const a = 3 * from[t], b = 3 * from[t + 1], c = 3 * from[t + 2], side = (p, q) => Math.hypot(P[p] - P[q], P[p + 1] - P[q + 1], P[p + 2] - P[q + 2]), n = Math.min(32, Math.max(1, Math.ceil(Math.max(side(a, b), side(b, c), side(c, a)) / reach)));
-    for (let i = 0; i <= n; i++) for (let j = 0; i + j <= n; j++) { const s = i / n, r = j / n, q = 1 - s - r; if (!close(P[a] * q + P[b] * s + P[c] * r, P[a + 1] * q + P[b + 1] * s + P[c + 1] * r, P[a + 2] * q + P[b + 2] * s + P[c + 2] * r)) return false; }
+    let [a, b, c] = [3 * from[t], 3 * from[t + 1], 3 * from[t + 2]]; const side = (p, q) => Math.hypot(P[p] - P[q], P[p + 1] - P[q + 1], P[p + 2] - P[q + 2]);
+    for (let k = 0; k < 2 && side(b, c) < Math.max(side(a, b), side(a, c)); k++) [a, b, c] = [b, c, a]; // from the corner opposite the longest side: a long thin triangle gets few rows
+    const rows = Math.max(1, Math.ceil(side(a, b) / reach)), row = Math.max(1, Math.ceil(side(a, c) / reach));
+    for (let i = 0; i <= rows; i++) {
+      const s = i / rows, most = 1 - s, n = Math.ceil(most * row);
+      for (let j = 0; j <= n; j++) { const r = n ? most * j / n : 0, q = most - r; if (!close(P[a] * q + P[b] * s + P[c] * r, P[a + 1] * q + P[b + 1] * s + P[c + 1] * r, P[a + 2] * q + P[b + 2] * s + P[c + 2] * r)) return false; }
+    }
   }
   return true;
 }

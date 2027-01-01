@@ -40,6 +40,11 @@ test('a hole that closes and a strip that goes are found from both sides, unless
   for (const less of [hole, strip]) { assert.equal(near(whole.list, less.list, whole.P, 0.1), false); assert.equal(near(less.list, whole.list, whole.P, 0.1), false); }
   assert.ok(near(whole.list, hole.list, whole.P, 0.25), 'a hole of 40 cm is no more than 20 cm from its edge');
 });
+test('a small hole in a wide sheet is not closed', { skip }, () => {
+  // 100 m wide with a hole of half a metre in the middle: eight triangles round it against two over it
+  const P = Float32Array.from([0, 0, 0, 100, 0, 0, 100, 0, 100, 0, 0, 100, 50.1, 0, 47.2, 50.6, 0, 47.2, 50.6, 0, 47.7, 50.1, 0, 47.7]), ring = [0, 1, 2, 3].flatMap(i => { const j = (i + 1) % 4; return [i, 4 + i, j, j, 4 + i, 4 + j]; });
+  assert.equal(near(ring, [0, 2, 1, 0, 3, 2], P, 0.06), false);
+});
 test('a wide list is measured right in its wide cells', { skip }, () => {
   const { P, list } = sheet(20, 50), two = [0, 420, 20, 20, 420, 440]; assert.ok(near(list, two, P, 0.25)); assert.equal(near(list, two.slice(0, 3), P, 0.25), false);
 });
