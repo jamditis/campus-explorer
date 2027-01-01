@@ -1053,7 +1053,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
             // the map is read only where its crowns or its litter show
             float cover = caIn && (caNear > 0.0${houses ? '' : ` || wxWoods[${2 * SORTS.length}].a > 0.0`}) ? texture2D(canopyMap, cuv).r : 0.0; // percent * 2.55 / 255: the cover share
             ${houses ? '' : `// the floor of a wood is brown with leaves while its crowns are open; a lawn with a few trees stays a lawn
-            if (wxWoods[${2 * SORTS.length}].a > 0.0) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
+            if (wxWoods[${2 * SORTS.length}].a > 0.0 && cover > 0.35) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(${WXG.LITTER.join(', ')}) * (0.8 + 0.4 * caNoise(vCaPos.xz / 3.0)), 0.85 * smoothstep(0.35, 0.8, cover) * wxWoods[${2 * SORTS.length}].a * (1.0 - caWet));`}
             if (caIn && caNear > 0.0) {
               ${far ? 'caGlow *= 1.0 - 0.7 * cover;' : ''}
               // crown noise (farview-math.js crownNoise): two octaves of value noise at 9 m, rounded crowns
