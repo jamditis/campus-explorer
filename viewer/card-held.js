@@ -1,6 +1,8 @@
 // A card that was picked up: a real one in front of the eye, over a dark and soft still picture of what was seen (app.instead). It flies there from its
-// place, leans with the pointer or the phone, and turns over. Its text is card-view.js's. Nothing of the world is drawn while it is held.
+// place into the hand of the visitor's own character, leans with the pointer or the phone, and turns over. Its text is card-view.js's. Nothing of the world is drawn while it is held.
 import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { cellDiceGLSL } from './noise-math.js';
 import { SHAPE, STUB_AT, NOTCH_AT } from './card-art.js';
 
@@ -17,13 +19,14 @@ const BACK = `uniform sampler2D sharp, soft; uniform float k; varying vec2 vUv;
   void main() { gl_FragColor = vec4(mix(texture2D(sharp, vUv).rgb, texture2D(soft, vUv).rgb * 0.5, k), 1.0); }`;
 const SHADE = `uniform float k; varying vec2 vUv;
   void main() { vec2 d = abs(vUv - 0.5) * 2.0; gl_FragColor = vec4(0.0, 0.0, 0.0, 0.5 * k * smoothstep(1.0, 0.62, d.x) * smoothstep(1.0, 0.7, d.y)); }`;
+const SHOWN = 'vec3 shown(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }';
 const CARD_V = `varying vec2 vUv; varying vec3 vN, vSide, vEye;
   void main() { vUv = uv; vSide = normal; vN = normalize(normalMatrix * normal); vec4 p = modelViewMatrix * vec4(position, 1.0); vEye = p.xyz; gl_Position = projectionMatrix * p; }`;
 // the light on it is that of the soft picture: its mean gives the strength and the tone, its sides the slope of it
-const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; varying vec2 vUv; varying vec3 vN, vSide, vEye;
+const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; uniform float grip; varying vec2 vUv; varying vec3 vN, vSide, vEye;
   ${cellDiceGLSL('hash')}
   float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
-  vec3 shown(vec3 c) { return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
+${SHOWN}
   void main() {
     vec3 n = normalize(vN), c = paper * 0.84;
     if (vSide.z > 0.5) c = shown(texture2D(front, vUv).rgb); else if (vSide.z < -0.5) c = shown(texture2D(back, vec2(1.0 - vUv.x, vUv.y)).rgb);
@@ -32,8 +35,19 @@ const CARD_F = `uniform sampler2D front, back, soft; uniform vec3 paper; varying
     c = mix(c, vec3(0.97, 0.94, 0.86), worn * 0.5) * (0.985 + 0.03 * noise(vUv * 260.0));
     vec3 a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
     c *= mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04);
+    vec2 q = vec2((vUv.x - 0.5) * ${SHAPE.toFixed(4)} * sign(vSide.z), vUv.y) - vec2(0.06, 0.05), along = vec2(0.8, -0.6); // the thumb's shadow on the side to the eye
+    c *= 1.0 - 0.42 * grip * smoothstep(0.075, 0.03, length(q - along * max(0.0, dot(q, along))));
     c += 0.13 * pow(max(dot(reflect(normalize(vEye), n), normalize(vec3(-0.3, 0.55, 0.78))), 0.0), 14.0);
     gl_FragColor = vec4(c, 1.0);
+  }`;
+
+const HAND_V = 'varying vec3 vN, vC; void main() { vC = color; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }';
+const HAND_F = `uniform sampler2D soft; varying vec3 vN, vC;
+  ${SHOWN}
+  void main() {
+    vec3 n = normalize(vN), a = textureLod(soft, 0.5 + n.xy * 0.35, 5.0).rgb; float l = dot(a, vec3(0.3, 0.59, 0.11));
+    vec3 c = vC * (0.42 + 0.78 * max(dot(n, normalize(vec3(-0.35, 0.6, 0.72))), 0.0));
+    gl_FragColor = vec4(shown(min(c, 1.0)) * mix(vec3(1.0), a / max(l, 0.08), 0.3) * clamp(0.76 + 0.5 * l, 0.76, 1.04), 1.0);
   }`;
 
 /** A ticket 1 high about its middle, with its two notches, its front to +z. Its caps are group 0, its rim group 1. */
@@ -46,6 +60,7 @@ export function cardShape() {
   for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / SHAPE + 0.5, p.getY(i) + 0.5);
   return g;
 }
+const smooth = (a, b, v) => { const t = THREE.MathUtils.clamp((v - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
 const ease = t => 1 - (1 - t) ** 3;
 
 /** `calm()`: whether the visitor wants less motion. */
@@ -56,14 +71,15 @@ export function createHeld(app, calm) {
   const blur = mat(FLAT, BLUR, { from: { value: null }, step1: { value: new THREE.Vector2() } }, { depthTest: false, depthWrite: false });
   const wall = mat(FLAT, BACK, { sharp: { value: null }, soft: { value: soft[1].texture }, k: { value: 0 } }, { depthTest: false, depthWrite: false });
   const shade = mat('varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', SHADE, { k: { value: 0 } }, { transparent: true, depthWrite: false, depthTest: false });
-  const face = mat(CARD_V, CARD_F, { front: { value: null }, back: { value: null }, soft: { value: soft[1].texture }, paper: { value: new THREE.Color().setRGB(0.937, 0.89, 0.776) } }, { transparent: true }); // it is not, but so it comes after its shadow; that one lies so near that a card cuts it as it turns
-  const behind = new THREE.Mesh(plane, wall), under = new THREE.Mesh(one, shade), body = new THREE.Mesh(cardShape(), face), hand = new THREE.Group(); // hand: the card, and what holds it
-  behind.frustumCulled = false; behind.renderOrder = -2; under.renderOrder = -1; body.renderOrder = 1; hand.add(body); scene.add(behind, under, hand);
+  const face = mat(CARD_V, CARD_F, { front: { value: null }, back: { value: null }, soft: { value: soft[1].texture }, grip: { value: 0 }, paper: { value: new THREE.Color().setRGB(0.937, 0.89, 0.776) } }, { transparent: true }); // it is not, but so it comes after its shadow; that one lies so near that a card cuts it as it turns
+  const flesh = mat(HAND_V, HAND_F, { soft: { value: soft[1].texture } }, { vertexColors: true, transparent: true }), palm = new THREE.Group(); // transparent as the card is, to come after its shadow
+  const behind = new THREE.Mesh(plane, wall), under = new THREE.Mesh(one, shade), body = new THREE.Mesh(cardShape(), face), hand = new THREE.Group(); // hand: the card, and the palm that holds it
+  behind.frustumCulled = false; behind.renderOrder = -2; under.renderOrder = -1; body.renderOrder = 1; hand.add(body, palm); palm.visible = false; scene.add(behind, under, hand);
   const passScene = new THREE.Scene(), pass = new THREE.Mesh(plane, blur); pass.frustumCulled = false; passScene.add(pass);
 
   const from = { p: new THREE.Vector3(), q: new THREE.Quaternion(), s: 1 }, rest = { p: new THREE.Vector3(), q: new THREE.Quaternion() }, lean = new THREE.Vector2(), want = new THREE.Vector2();
   const _e = new THREE.Euler(), _q = new THREE.Quaternion(), _v = new THREE.Vector3(), _s = new THREE.Vector3(), _m = new THREE.Matrix4(), Y = new THREE.Vector3(0, 1, 0);
-  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null, asked = false, painted = -1;
+  let still = null, state = '', t = 0, last = 0, turn = 0, over = false, off = null, done = null, box = null, asked = false, painted = -1, held = null; // held: the character whose hand it is
 
   /** What is on the canvas now becomes the picture behind the card: as it is, and soft. */
   function keep() {
@@ -91,10 +107,12 @@ export function createHeld(app, calm) {
     turn = quick ? g : turn + (g - turn) * (1 - Math.exp(-dt * 9)); if (Math.abs(g - turn) < 0.002) turn = g;
     _v.set(over || quick ? 0 : want.x, over || quick ? 0 : want.y, 0); lean.x += (_v.x - lean.x) * (1 - Math.exp(-dt * 10)); lean.y += (_v.y - lean.y) * (1 - Math.exp(-dt * 10));
     const flat = 1 - Math.abs(turn) / Math.PI;
-    rest.q.setFromEuler(_e.set(REST[0] * flat + lean.y * LEAN, REST[1] * flat + lean.x * LEAN, REST[2] * flat, 'XYZ')).multiply(_q.setFromAxisAngle(Y, turn));
+    rest.q.setFromEuler(_e.set(REST[0] * flat + lean.y * LEAN, REST[1] * flat + lean.x * LEAN, REST[2] * flat, 'XYZ')); body.quaternion.setFromAxisAngle(Y, turn);
     const k = ease(t); hand.position.lerpVectors(from.p, rest.p, k); hand.quaternion.copy(from.q).slerp(rest.q, k); hand.scale.setScalar(from.s + (1 - from.s) * k);
     const s = hand.scale.x; under.position.copy(hand.position).add(_s.set(0.012, -0.03, -0.08).multiplyScalar(s)); under.scale.set(s * SHAPE * 1.25 * Math.max(0.15, Math.abs(Math.cos(turn))), s * 1.18, 1); shade.uniforms.k.value = state === 'out' ? 0 : k * k;
     wall.uniforms.k.value = k;
+    // the hand comes from below to take the card, and lets go while the card turns
+    const off = Math.max(1 - smooth(0.55, 1, k), smooth(0, 0.3, Math.abs(Math.sin(turn)))); palm.position.set(off * 0.3, -off, THICK * 0.6); face.uniforms.grip.value = palm.visible ? (1 - off) ** 4 : 0;
     return Math.abs(turn - g) > 0 || Math.abs(_v.x - lean.x) + Math.abs(_v.y - lean.y) > 0.002;
   }
   const stir = () => { asked = true; app.invalidate(); };
@@ -113,13 +131,24 @@ export function createHeld(app, calm) {
     off?.(); off = null; state = ''; app.instead = null; want.set(0, 0); lean.set(0, 0); face.uniforms.front.value = null;
     const then = done; done = null; app.invalidate(); then?.();
   }
+  /** The hand of the character that the visitor walks as. Without its file the card stands alone. */
+  async function take(id) {
+    if (held === id) return; held = id;
+    try {
+      const got = await fetch(`./models/walkers/hand-${id}.glb`); if (!got.ok) throw new Error(`hand-${id}.glb: ${got.status}`);
+      const { scene: root } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(await got.arrayBuffer(), './'); if (held !== id) return;
+      root.traverse(o => { if (o.isMesh) { o.material.dispose(); o.material = flesh; o.renderOrder = 1; o.frustumCulled = false; } });
+      palm.traverse(o => o.geometry?.dispose()); palm.clear(); palm.add(root); palm.visible = true; if (state) stir();
+    } catch (e) { if (held === id) held = null; console.warn(e); }
+  }
+  app.on('walker', ({ id }) => { if (held) take(id); });
   /**
    * Picks the card up. `front`, `back`: its pictures; `mesh`: the card as it lay, which has left the world already, or
    * null for one from the pile; `rect`: where the page keeps its place. The next picture of the world becomes the background.
    */
   function open({ front, back, mesh, rect }) {
     if (state) end();
-    state = 'wait'; over = false; turn = 0; t = 0; box = rect; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh);
+    state = 'wait'; over = false; turn = 0; t = 0; box = rect; face.uniforms.front.value = front; face.uniforms.back.value = back; place(); start(mesh); take(app.walker);
     off = app.on('drawn', () => { off(); off = null; keep(); app.look.sharpen(); state = 'in'; last = performance.now(); app.instead = draw; asked = true; draw(); });
     app.invalidate();
   }
@@ -131,12 +160,12 @@ export function createHeld(app, calm) {
   }
   /** Before a card can be picked up: its programs and pictures go to the graphics chip, so that the pick-up does not wait for them. */
   async function ready(...textures) {
-    for (const x of textures) renderer.initTexture(x);
+    await take(app.walker); for (const x of textures) renderer.initTexture(x);
     face.uniforms.front.value ??= textures[0]; face.uniforms.back.value ??= textures[1];
     await Promise.all([renderer.compileAsync(scene, eye), renderer.compileAsync(passScene, eye)]);
   }
   return {
-    open, close, ready, hand,
+    open, close, ready,
     turn(on) { over = on; if (state) stir(); },
     /** How far the pointer is from the card's middle, -1 to 1 each way: the card leans that way. */
     lean(x, y) { want.set(THREE.MathUtils.clamp(x, -1, 1), THREE.MathUtils.clamp(y, -1, 1)); if (state && !over) stir(); },
