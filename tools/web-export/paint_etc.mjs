@@ -15,7 +15,7 @@ import { encode } from './etc2.mjs';
 import { buildGlb, contentName, imagesOf, parseGlb, rewriteGlb, texUri } from './tex.mjs';
 
 const NEAR = 6; // lossy webp leaves noise round the lines: a pixel within NEAR of one of the colours that fill the sheet takes that colour, so that flat ground is one block again and again
-const CHEAP = { tile: 1600, level: 5000 }; // etc2.mjs encode: a level is seen from afar
+const CHEAP = { tile: 1000, level: 5000 }; // etc2.mjs encode: a level is seen from afar
 
 /** `px` (RGBA, a Uint32Array) with that noise gone. */
 export function clean(px) {
