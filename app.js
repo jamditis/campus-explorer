@@ -517,7 +517,7 @@ const AROUND = [[30, 0], [-30, 0], [0, 30], [0, -30]]; // metres: past the walls
  */
 function groundUnder(x, z, y) {
   const w = app.world; let low;
-  if (w.isReady(x, z)) {
+  if (app.away || w.isReady(x, z)) { // a town has its plain ground where a square is still to come
     // the sheets of land under `top`, down to the first that the point is over: nothing under that one changes the answer
     const sheets = top => {
       let found = false;
