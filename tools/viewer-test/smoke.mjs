@@ -48,6 +48,30 @@ const lighten = (pg, names) => pg.evaluate(names => {
   a.look.swayUniforms.k.value = 0; a.on('tile', hide); hide(); a.invalidate();
 }, names);
 /**
+ * A ?film= link starts the film at the first picture drawn with the cover lifted and the film's tool there (viewer/ui.js). So this waits for that state, for as
+ * long as more of the view comes in, and then for the film within 5 pictures. A limit ends each wait when nothing comes for it any more.
+ */
+const filmStarts = async pg => {
+  const QUIET_S = 180;
+  await pg.evaluate(() => {
+    const { app } = window.__campus, w = app.world, most = []; let drawn = 0, open = null; // `open`: the pictures drawn before the film could start
+    app.on('drawn', () => { drawn++; });
+    window.__film = {
+      state() { const { cinema } = window.__campus.tools, v = w.viewState(); return { tiles: w.progress.tiles, of: w.progress.count, bytes: w.progress.loaded, view: v.loaded, viewOf: v.total, trees: app.treesIn(), covered: app.covered, cinema: !!cinema, phase: cinema?.phase, drawn, open }; },
+      /** 'open' once the film can start, 'more' when something came in that was not in before. */
+      step() {
+        const s = this.state(); if (s.cinema && (s.phase !== 'off' || !s.covered)) { open = drawn; return 'open'; }
+        const now = [s.tiles, s.bytes, s.view, +s.trees, +s.cinema, +!s.covered], more = now.some((n, i) => n > (most[i] ?? -1));
+        now.forEach((n, i) => { most[i] = Math.max(most[i] ?? -1, n); }); return more && 'more';
+      },
+      started() { const { phase } = this.state(); return phase !== 'off' ? 'on' : drawn - open >= 5 && 'late'; },
+    };
+  });
+  const fails = why => async () => assert.fail(`?film= did not start the film: ${why}: ${await pg.evaluate(() => JSON.stringify(window.__film.state()))}`);
+  while (await comes(pg, QUIET_S, fails(`nothing more came in for ${QUIET_S} s and the view is not open`), () => window.__film.step()) !== 'open');
+  if (await comes(pg, QUIET_S, fails(`no 5 pictures in ${QUIET_S} s with the view open`), () => window.__film.started()) === 'late') await fails('5 pictures drawn with the view open')();
+};
+/**
  * In a page, as it opens or later: from now on the chip takes all that is sent to it and draws nothing, for steps that look at no picture (every draw
  * command, those of the extensions too: viewer/parts.js draws many parts with one of WEBGL_multi_draw).
  */
@@ -697,7 +721,7 @@ try {
     try {
       const p = own.page;
       await waitFor(p, 'loaded'); await lighten(p, FAR.lite);
-      await comes(p, 180, '?film= did not start the film', () => window.__campus.tools.cinema?.running);
+      await filmStarts(p);
       assert.equal(await p.evaluate(() => new URL(location.href).searchParams.has('film')), false, 'a reload would start the film again');
       await p.evaluate(() => window.__campus.tools.cinema.stop());
       await p.evaluate(viewTools);
