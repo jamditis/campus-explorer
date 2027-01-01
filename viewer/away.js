@@ -3,6 +3,7 @@
 
 import { aside } from './aside.js';
 import { stillGroup, freeze } from './still.js';
+import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
 
 // what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
 const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
@@ -11,12 +12,15 @@ const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', '
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
 export function createAway(app, { trees, props }) {
   const ground = stillGroup('away'); // the roots hang here: they stand still, as the campus's tiles do (still.js)
+  const materials = createMaterialShare(), pictures = new WeakMap(); // one material for all the roots that wear an equal one, until the last of them goes; root -> the pictures of its own file
   let held = [], saved = null, roots = [], bare = []; // held: the campus's groups; saved: its bounds, limit, spawn, labels, map
 
   /** A loaded root as the campus's own tiles are: from the file comes only where each tree stands, how large it is and of what kind; and its materials are the campus's (textures, wet and snow, the windows' lights). What only counts is done beside the page (aside.js), and the rest in pieces: `turn(job)` does one when its turn comes, and throws to end the work. */
   async function dress(root, turn = async job => job()) {
+    note(root);
     root.updateMatrixWorld(true); const list = root.userData.treeList, [listed] = await Promise.all([list ? aside('trees', { list }) : null, app.look.roundApart(root)]);
     await turn(() => trees.prepare(root, listed)); await turn(() => props.dress(root)); await app.look.decorateApart(root, turn);
+    await turn(() => shareMaterials(root, materials));
   }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
@@ -52,7 +56,7 @@ export function createAway(app, { trees, props }) {
   function plant() { if (!bare.length) return; app.look.visit(roots); trees.join(bare); bare = []; props.visit(roots); app.look.invalidateShadows(); app.invalidate(); app.emit('ground', { fresh: false }); }
 
   /** What only a near eye sees of a root that is here (gutters): drawn, but nobody walks into it, and it has no lamps, trees or clocks. */
-  function trim(root) { root.updateMatrixWorld(true); app.look.decorate(root); ground.add(root); freeze(root); roots.push(root); }
+  function trim(root) { note(root); root.updateMatrixWorld(true); app.look.decorate(root); shareMaterials(root, materials); ground.add(root); freeze(root); roots.push(root); }
 
   /** The other place goes for good, and the campus comes back with the eye at `stop`. */
   function leave(stop) {
@@ -82,17 +86,16 @@ export function createAway(app, { trees, props }) {
     if (app.player.placed && Math.hypot(p.x - x, p.z - z) < 2) app.say(`${name} station.`);
   }
 
+  /** The pictures that came with the file of `root`: they go with it. All others are look.js's, and the campus wears them too. */
+  function note(root) {
+    const own = new Set(); root.traverse(o => { for (const m of [].concat(o.material ?? [])) for (const k of PICTURES) if (m?.[k]) own.add(m[k]); });
+    pictures.set(root, own);
+  }
   function dispose(root) {
     app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
-    root.traverse(o => {
-      if (!o.isMesh) return;
-      o.geometry?.dispose();
-      for (const m of [].concat(o.material)) {
-        if (!m) continue;
-        for (const k of PICTURES) m[k]?.dispose();
-        m.dispose();
-      }
-    });
+    const mats = new Set(), own = pictures.get(root);
+    root.traverse(o => { if (!o.isMesh) return; o.geometry?.dispose(); for (const m of [].concat(o.material)) if (m) mats.add(m); });
+    freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
     root.removeFromParent();
   }
   return { props, dress, enter, add, plant, trim, leave, land, drop: dispose }; // drop: a dressed root that did not come into the scene

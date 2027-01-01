@@ -26,3 +26,18 @@ test('the map is of the place that is shown: a new one for the place, for each p
   away.add(root()); hud.setMap(false); labels.setVisible(false); away.leave(stop);
   assert.deepEqual(app.said, [true, false, true]); assert.deepEqual([hud.map, labels.visible], [false, false], 'off, as the visitor left them'); assert.deepEqual(app.places, ['campus']);
 });
+
+test('squares wear one material where their own are equal; it goes with the last of them, and the pictures of the campus stay', async () => {
+  const { app, away } = page(), gone = [], watch = (x, name) => { x.addEventListener('dispose', () => gone.push(name)); return x; }, brick = watch(new THREE.Texture(), 'the brick of the campus');
+  Object.assign(app.look, { roundApart: async () => {}, decorateApart: async r => r.traverse(o => { if (o.isMesh && o.material.name === 'brick') o.material.map = brick; }), decorate() {} });
+  const square = async n => {
+    const r = new THREE.Group(), mesh = m => { const o = new THREE.Mesh(new THREE.BoxGeometry(), m); r.add(o); return o; };
+    const wall = mesh(watch(new THREE.MeshStandardMaterial({ name: 'brick' }), `brick ${n}`)), sign = mesh(watch(new THREE.MeshStandardMaterial({ name: 'sign', map: watch(new THREE.Texture(), `picture ${n}`) }), `sign ${n}`));
+    await away.dress(r); return { r, wall, sign };
+  };
+  const [a, b, c] = [await square('a'), await square('b'), await square('c')];
+  assert.ok(a.wall.material === b.wall.material && b.wall.material === c.wall.material); assert.notEqual(a.sign.material, b.sign.material, 'each has a picture of its own');
+  away.drop(a.r); assert.deepEqual(gone.sort(), ['picture a', 'sign a'], 'the two others still wear the brick');
+  gone.length = 0; await away.enter({ ...place, id: 'bloomfield', places: [] }, [b.r, c.r]); away.leave(stop); assert.deepEqual(gone.sort(), ['brick a', 'picture b', 'picture c', 'sign b', 'sign c']);
+  gone.length = 0; const d = await square('d'); assert.equal(d.wall.material.userData.common, true); assert.notEqual(d.wall.material, a.wall.material, 'the next trip has a new one'); away.drop(d.r); assert.ok(gone.includes('brick d') && !gone.includes('the brick of the campus'));
+});
