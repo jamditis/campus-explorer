@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ROAD_ASPHALT, asphaltTone } from '../viewer/tone.js';
 import { GREEN, sheds } from '../viewer/treecards-math.js';
-import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
+import { CANOPY, FARCOVER, canopyUv, crownShare, crownNoise, NOISE_Q, leafGreen, CROWN_GREEN, LEAF_DEEP, LEAF_MID, ownLeaf, twigLeaf, leafUv, TWIG, LAND_BASE, LAWN_TONE, LAND_LIFT, STREET, FAR_OPEN, FAR_BUILT, farTone, farSun, farGlow, streetGlow } from '../viewer/farview-math.js';
 
 test('the canopy box is canopy.json\'s Blender box in the viewer frame', () => {
   const meta = JSON.parse(readFileSync(new URL('../viewer/canopy.json', import.meta.url)));
@@ -72,7 +72,7 @@ test('a bed plant keeps the colour of its plan; trees and the older shrubs take 
 });
 
 test('open land is as light as in the photographs, against walls of 0.6', () => {
-  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, lawn = LAND_BASE.map((v, i) => v * LAND_LIFT[i]), land = lum(lawn);
+  const lum = c => c[0] * 0.2126 + c[1] * 0.7152 + c[2] * 0.0722, lawn = LAWN_TONE, land = lum(lawn);
   assert.ok(land > 0.11 && land < 0.13, `lawn ${land}`); // about a seventh as light as a sunlit white wall, on screen
   assert.ok(lawn[0] / lawn[1] > 0.55 && lawn[0] / lawn[1] < 0.65, `green, not olive: ${lawn[0] / lawn[1]}`); // the summer photographs
 });
