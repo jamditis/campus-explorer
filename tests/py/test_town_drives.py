@@ -33,7 +33,7 @@ class Drives(unittest.TestCase):
         out = drives.redraw(d)
         both = out["yard"].intersection(here)
         self.assertLess(both.intersection(out["lawn"]).area, 1e-6)
-        total = sum(out[k].intersection(here).area for k in ("yard", "lawn", "pave"))
+        total = sum(out[k].intersection(here).area for k in ("yard", "lawn", "pave", "lot"))
         self.assertAlmostEqual(total, here.area, places=3)
 
 

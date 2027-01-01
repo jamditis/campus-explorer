@@ -49,13 +49,13 @@ DRIVES = {
                           (140.9, 158.6)],
     "before the barn": [(172.7, 103), (172.6, 99.6), (187, 98.4), (187, 101.2), (180, 103.2),
                         (176.1, 107.5), (172.7, 107.5)],
-    "behind the library": [(-45.8, -30.6), (-36.5, -32.6), (-35.2, -37.4), (-40, -40),
-                           (-45.8, -41)],
     # Park Avenue: the left lane to the garages of the flats, the right one to the brick house
     "flats": [(-149.4, 254.9), (-147.6, 263.4), (-144.5, 276.9), (-139.5, 300), (-139.3, 316),
               (-131.5, 316), (-133.2, 308.5), (-137, 282), (-140, 265.6), (-142.1, 253.6)],
     "beside the flats": [(-141.7, 261.3), (-135.8, 260.1), (-136.4, 254.8), (-142.2, 256)],
 }  # fmt: skip
+# the end of a lot, where no car stands: the walk to the Library Esplanade begins there
+LOT = [(-45.8, -30.6), (-36.5, -32.6), (-35.2, -37.4), (-40, -40), (-45.8, -41)]
 # a drive of one width along its middle: the points and metres across
 BENT = {
     "round the tree": ([(177.8, 155.8), (177.3, 148), (178.7, 143.6), (181.3, 140), (182.6, 136.6),
@@ -94,8 +94,8 @@ FORECOURTS = [
 ]
 # the paving between a drive and the roadway
 APRONS = [[(-149.6, 255.3), (-141.4, 253.7), (-142.6, 249.5), (-150.8, 251.5)]]
-OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "behind the library",
-            "before the barn")  # fmt: skip
+OVERCAST = ("corner house", "south of the church", "flats", "round the tree", "before the barn",
+            "LOT")  # fmt: skip
 DIVIDER = [(-145.9, 254.4), (-142.1, 270.4), (-138.8, 284.4), (-132.9, 308.2)]
 BROAD, HIGH = 0.35, 0.15
 STONE = looks.material("concrete", "#c4beb1")
@@ -128,7 +128,9 @@ def redraw(d):
     new = new.difference(unary_union([d["road"], d["white"], d["yellow"], d["pave"], d["lot"]]))
     scraps = d["yard"].intersection(old).difference(new)
     d["yard"] = d["yard"].difference(old) | new
-    d["lawn"] = (d["lawn"] | scraps).difference(new)
+    lot = Polygon(LOT).difference(d["pave"])
+    d["lot"] |= lot
+    d["lawn"] = (d["lawn"] | scraps).difference(new | lot)
     apron = unary_union(
         [
             *(Polygon(r) for r in APRONS + WALKS),
