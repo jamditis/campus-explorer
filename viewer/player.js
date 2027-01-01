@@ -264,6 +264,9 @@ export function createPlayer(app) {
     } finally { if (my === seq) busy = false; }
   }
 
+  /** New ground has come in where the walker stands: they stand on it, or begin anew where a house stands now. A move that is under way sees it by itself. */
+  function settle() { if (placed && !busy && app.state.mode === 'walk') teleport(position.x, position.z, position.y).then(ok => ok === false && respawn()); }
+
   /** Turn to look level toward (x, z). */
   function faceToward(x, z) {
     yaw = Math.atan2(-(x - position.x), -(z - position.z)); pitch = 0; basis(); place(0); app.invalidate();
@@ -289,7 +292,7 @@ export function createPlayer(app) {
   }
 
   return {
-    position, step, teleport, respawn, lookFromCamera, faceToward,
+    position, step, teleport, settle, respawn, lookFromCamera, faceToward,
     jump() { if (!busy) leap(); },
     /** The current move's number: read it right after calling teleport to cancel that move later. */
     get moveSeq() { return seq; },
