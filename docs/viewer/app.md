@@ -51,7 +51,7 @@ app = {
   treesNear(x, z, r), // tree crowns (and trunks) within r metres (trees.js crownsNear): not in the collision; the film's checks
   instead,           // null, or a function that draws in the world's place while it is set: a card in the hand (viewer/card-held.js)
   treesIn,           // asked last before the cover lifts (viewer/ui.js): lays out the trees whose lists came, and tells whether the cards' pictures are in, or their load has failed
-  season, setSeason(on, { keep }), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
+  season, setSeason(on), // whether the trees follow the day shown (viewer/season-math.js), as the page opens; off: summer green. Event 'season' { on }
   sound,             // viewer/sound.js: { state, on, toggle(), readout(), context, output }
   weather,           // viewer/weather.js: { name, names, amount, by, state, ready, set(name, { seconds, by, after, amount, wind }), hold(t), step(dt), clock(now), wind(now), keep() }. See "Weather"
   weatherNow,        // viewer/weather-now.js: { follow(opts), on, asking, report }. See "The campus as it is now"

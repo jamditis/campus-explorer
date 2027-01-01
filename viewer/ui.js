@@ -1,17 +1,16 @@
-// Panel wiring, search box, sunlight controls, keyboard shortcuts, help, toasts, share link
+// Panel wiring, search box, keyboard shortcuts, help, toasts, share link
 // and the loading display. The optional tools (map, labels, tour, measure) load after the
 // first view is up, so a problem in one of them cannot stop the viewer.
 import * as THREE from 'three';
 import { createFinder } from './finder.js';
 import { decodeView, encodeView, lightFor, lightIn } from './permalink.js';
 import { followsDate } from './season-math.js';
-import { noteOf } from './weather-now.js';
+import { createSkyBar, fmtTime } from './sky-bar.js';
 import { zonedDate, zonedParts } from './sun.js';
 import { detailWords, downloadOf } from './near-math.js';
 
 const $ = id => document.getElementById(id);
 const pad = n => String(n).padStart(2, '0');
-const fmtTime = (h, m) => `${h % 12 || 12}:${pad(m)} ${h < 12 ? 'am' : 'pm'}`;
 const KIND = { building: 'Building', parking: 'Parking', sports: 'Sports', station: 'Station', landmark: 'Landmark', room: 'Room', campus: 'Campus', address: 'Address', street: 'Street', corner: 'Corner' };
 const MONTCLAIR = { name: 'Montclair campus', kind: 'campus' }, BLOOMFIELD = { name: 'Bloomfield campus', kind: 'campus' }; // the search's way to the other campus (bloomfield.js)
 const HINT = { keyboard: 'Click to look · W A S D to move', touch: 'Left thumb moves · right thumb looks', gamepad: 'Left stick moves · right stick looks' }; // once on each device, at the first walk or flight
@@ -263,43 +262,17 @@ export function createUI(app) {
     $('performance').textContent = `${fps ? `${fps} fps` : 'idle'} · ${(triangles / 1e6).toFixed(1)} M triangles${res}`;
   });
 
-  // ---- sunlight ----
-  app.on('sun', ({ date, preset, live, step }) => {
-    if (step) return; // a time lapse of the film: the panel is out of sight
-    const p = zonedParts(date);
-    $('sun-time').value = p.hour * 60 + p.minute; $('sun-date').value = `${p.year}-${pad(p.month)}-${pad(p.day)}`;
-    $('sun-readout').textContent = fmtTime(p.hour, p.minute);
-    press('sun-now', live); press('sun-reset', preset);
-    $('sun-time').setAttribute('aria-valuetext', fmtTime(p.hour, p.minute));
+  // ---- sun and weather: one row of the menu opens the bar (viewer/sky-bar.js) ----
+  const sky = createSkyBar(app, {
+    toast,
+    home: () => { if (!viaKeys) canvas.focus({ preventScroll: true, focusVisible: false }); else $($('panel').hidden ? 'panel-toggle' : 'sky-open').focus(); },
+    opened(bar) {
+      if (viaKeys) $('sun-time').focus({ preventScroll: true });
+      const a = bar.getBoundingClientRect(), c = $('credit').getBoundingClientRect(); // on a low or a narrow screen they ask for the same place: the credit folds into its button
+      if (c.width && a.left < c.right && c.left < a.right && a.top < c.bottom && c.top < a.bottom) foldCredit();
+    },
   });
-  function sunFromInputs() {
-    const [year, month, day] = ($('sun-date').value || '2026-09-22').split('-').map(Number), min = +$('sun-time').value;
-    if (!year || !month || !day) return;
-    app.setTime(zonedDate({ year, month, day, hour: Math.floor(min / 60), minute: min % 60 }));
-  }
-  $('sun-time').oninput = sunFromInputs; $('sun-date').onchange = sunFromInputs;
-  $('sun-now').onclick = () => app.followTime();
-  $('sun-reset').onclick = () => app.resetTime();
-  const nudgeSun = minutes => { app.setTime(new Date(app.time.date.getTime() + minutes * 60000)); const p = zonedParts(app.time.date); toast(fmtTime(p.hour, p.minute)); };
-
-  // ---- weather, over the sunlight controls: as it is in Montclair now, or one made up for the view ----
-  const WEATHER = { now: 'Now', clear: 'Clear', cloudy: 'Cloudy', overcast: 'Overcast', rain: 'Rain', storm: 'Storm', snow: 'Snow', fog: 'Fog' };
-  const skyNow = () => {
-    const p = zonedParts(app.time.date), name = app.weather.name, now = app.weatherNow, chosen = now.on ? 'now' : name;
-    $('sky-now').textContent = `Sun and weather · ${fmtTime(p.hour, p.minute)}, ${WEATHER[name].toLowerCase()}`;
-    for (const b of $('weather').children) { const on = b.dataset.weather === chosen; b.setAttribute('aria-pressed', on); b.classList.toggle('active', on); }
-    $('weather-note').textContent = noteOf(now);
-  };
-  const setWeather = name => (name === 'now' ? app.weatherNow.follow() : app.weather.set(name)), weathers = ['now', ...app.weather.names];
-  for (const name of weathers) {
-    const b = document.createElement('button'); b.type = 'button'; b.dataset.weather = name; b.textContent = WEATHER[name];
-    b.onclick = () => setWeather(name); $('weather').append(b);
-  }
-  app.on('weather', skyNow); app.on('weather:now', skyNow); app.on('sun', ({ step }) => { if (!step) skyNow(); });
-  function nextWeather(step) {
-    const name = weathers[(weathers.indexOf(app.weatherNow.on ? 'now' : app.weather.name) + step + weathers.length) % weathers.length];
-    setWeather(name); toast(`Weather: ${WEATHER[name].toLowerCase()}`);
-  }
+  $('sky-open').onclick = () => { const open = !sky.open; sky.setOpen(open); if (open && narrow.matches) setPanel(false); };
 
   // ---- search ----
   const finder = app.finder = createFinder(app);
@@ -379,7 +352,7 @@ export function createUI(app) {
   app.on('camera', scheduleHash); app.on('sun', scheduleHash); app.on('mode', scheduleHash); app.on('labels', scheduleHash); app.on('weather', scheduleHash); app.on('weather:now', scheduleHash); app.on('season', scheduleHash); app.on('travel', scheduleHash); app.on('cinema', scheduleHash);
   /** The time and the trees of a link (decodeView). As the page opens they are set before the campus loads, so that the first trees are those of its day. False when it holds no time. */
   function applyDay(v) {
-    if (typeof v?.summer === 'boolean') { const on = followsDate(new URLSearchParams(location.search).get('season'), null, v.summer); if (on !== app.season) app.setSeason(on); }
+    if (typeof v?.summer === 'boolean') { const on = followsDate(new URLSearchParams(location.search).get('season'), v.summer); if (on !== app.season) app.setSeason(on); }
     const m = /^(\d+)-(\d+)-(\d+)T(\d+):(\d+)$/.exec(v?.time ?? ''); if (m) app.setTime(zonedDate({ year: +m[1], month: +m[2], day: +m[3], hour: +m[4], minute: +m[5] })); return !!m;
   }
   /** Apply a decoded share link. `pose: false` applies only its time, weather, trees and labels, keeping the user's mode and camera. False when it set no pose. */
@@ -409,9 +382,6 @@ export function createUI(app) {
 
   // ---- tools ----
   const press = (id, on) => { $(id).setAttribute('aria-pressed', !!on); $(id).classList.toggle('active', !!on); };
-  // the trees by the date shown, or summer trees on every day
-  const treesNow = () => { press('trees-date', app.season); press('trees-summer', !app.season); }; treesNow(); app.on('season', treesNow);
-  $('trees-date').onclick = () => app.setSeason(true, { keep: true }); $('trees-summer').onclick = () => app.setSeason(false, { keep: true });
   const toggles = {
     labels: () => tools.labels?.setVisible(!tools.labels.visible),
     map: () => tools.hud?.setMap(!tools.hud.map),
@@ -462,7 +432,7 @@ export function createUI(app) {
   // ---- panel: open on a desktop, a drop-down sheet on a phone ----
   const narrow = matchMedia('(max-width: 700px), (max-height: 520px)');
   function setPanel(open) { $('panel').hidden = !open; $('panel-toggle').setAttribute('aria-expanded', open); $('panel-toggle').classList.toggle('active', open && narrow.matches); }
-  $('panel-toggle').onclick = () => setPanel($('panel').hidden);
+  $('panel-toggle').onclick = () => { const open = $('panel').hidden; setPanel(open); if (!open) sky.setOpen(false); }; // the bar hides with the menu
   // on a phone the mode switch lives in the top bar, where a thumb can reach it without opening the sheet
   function layout() { (narrow.matches ? $('mode-slot') : $('panel-body')).prepend($('mode-group')); setPanel(!narrow.matches); }
   layout(); narrow.addEventListener('change', layout);
@@ -525,7 +495,7 @@ export function createUI(app) {
     KeyO: () => app.overview(), KeyT: () => app.topView(), KeyL: toggles.labels, KeyM: toggles.map, KeyR: toggles.measure,
     KeyG: toggles.tour, KeyN: toggles.cinema, KeyK: share, KeyF: fullscreen, KeyI: () => setInfo(info.hidden),
     KeyV: () => { if (app.state.mode === 'walk') app.setView(app.state.view === 'first' ? 'third' : 'first'); else toast('First and third person are for walking'); },
-    BracketLeft: () => nudgeSun(-15), BracketRight: () => nudgeSun(15), KeyU: e => nextWeather(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
+    BracketLeft: () => sky.nudge(-15), BracketRight: () => sky.nudge(15), KeyU: e => sky.next(e.shiftKey && app.state.mode === 'orbit' ? -1 : 1), // Shift is the run key in walk and fly
     Slash: e => { if (e.shiftKey) toggles.help(); else { if (document.pointerLockElement) document.exitPointerLock(); box.focus(); box.select(); } },
   };
   const CAMPUS_ONLY = { KeyG: 'The tour is in Montclair', KeyN: 'The film is in Montclair' }; // their stops and shots are of the campus

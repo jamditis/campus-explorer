@@ -164,21 +164,28 @@ try {
       set($('sun-time'), 12 * 60, 'input');
       return { noon, night };
     });
-    await app(() => { document.getElementById('sky').open = true; }); // the sunlight controls sit under Sun and weather
-    await page.click('#sun-reset');
+    await app(() => window.__campus.app.resetTime());
     assert.ok(Math.abs(noon.elevation - 25.7) < 1, `winter solstice noon elevation ${noon.elevation}`);
     assert.ok(night > 0.9, 'night');
-    assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the reset button brings the default light back');
+    assert.equal(await app(() => Math.round(window.__campus.app.sun.elevation)), Math.round(day.elevation), 'the default light comes back');
   });
   await beginPart(7);
-  await step('the trees follow the date, or stand in summer green', async () => {
+  await step('the trees follow the date and the season button, or stand in summer green for a link', async () => {
     const down = until => comes(page, 60, `the leaves are not ${until ? 'down' : 'on the trees'}`, k => { const d = window.__campus.trees.stats.down; return k ? d > 0.6 : d === 0; }, until);
     const date = v => app(d => { const e = document.getElementById('sun-date'); e.value = d; e.dispatchEvent(new Event('change', { bubbles: true })); }, v);
     assert.equal(await app(() => window.__campus.app.season), true, 'by the date as the page opens');
     await down(false); await date('2026-12-21'); await down(true);
-    await app(() => { document.getElementById('sky').open = true; }); await page.click('#trees-summer'); await down(false);
-    assert.equal(await app(() => localStorage.getItem('campus-trees')), 'summer', 'kept for the next visit');
-    await page.click('#trees-date'); await down(true); await page.click('#sun-reset'); await down(false);
+    await app(() => { location.hash = `${location.hash.replace(/&s=1/, '')}&s=1`; }); await down(false); // a link of before, with summer trees in December
+    const shown = () => app(() => ['sky-season-name', 'sky-weather-name'].map(id => document.getElementById(id).textContent)), pick = name => page.click(`.sky-drawer [data-name=${name}]`);
+    assert.equal(await page.isVisible('#sky'), false, 'the link opened the bar');
+    await page.click('#sky-open'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
+    await page.click('#sky-season-open'); await pick('winter'); await down(true); assert.deepEqual(await shown(), ['Winter', 'Clear']);
+    await pick('summer'); await down(false); assert.equal(await app(() => document.getElementById('sun-date').value.slice(5)), '07-01');
+    // snow makes winter of a summer day on every control, and a season with leaves ends it
+    await page.click('#sky-weather-open'); await pick('snow'); assert.deepEqual(await shown(), ['Winter', 'Snow']);
+    await page.click('#sky-season-open'); await pick('summer'); assert.deepEqual(await shown(), ['Summer', 'Clear']);
+    await page.keyboard.press('Escape'); assert.equal(await page.isVisible('#sky'), false, 'Escape left the bar open');
+    await app(() => window.__campus.app.resetTime()); await down(false);
   });
   await beginPart(2); // alone: 4 to 9 minutes by the runner's speed
   await step('weather and hours: every kind draws, and none compiles the campus again', async () => {
@@ -561,15 +568,15 @@ try {
     await app(() => { const { renderer: r, look } = window.__campus.app; look.render(false); const g = r.getContext(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); });
   });
   await step('phone size, and no button of the panel loses part of its word at any width', async () => {
-    await app(() => { for (const id of ['sky', 'more']) document.getElementById(id).open = true; });
+    await app(() => { document.getElementById('more').open = true; });
     for (const width of [1280, 320, 390]) {
       await page.setViewportSize({ width, height: 844 });
       // a new size draws a new frame, and a wait for the page stands behind it: seconds in software, 30 on a slow machine
       // the page hears of the width with that frame too. ui.js `layout` then moves the mode switch and opens or closes the panel, in one go: a look at the panel before it is of the old width
       await comes(page, 120, `the page did not change to ${width} px`, w => innerWidth === w && document.getElementById(w <= 700 ? 'mode-slot' : 'panel-body').contains(document.getElementById('mode-group')), width);
       await comes(page, 120, `the panel’s button did not show at ${width} px`, shows, '#panel-toggle');
-      if (!await page.isVisible('#sun-now')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
-      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sun-now');
+      if (!await page.isVisible('#sky-open')) await comes(page, 120, `the panel’s button takes no click at ${width} px`, taps, '#panel-toggle');
+      await comes(page, 120, `the panel did not open at ${width} px`, shows, '#sky-open');
       assert.deepEqual(await app(() => {
         const edge = document.getElementById('panel-body').getBoundingClientRect().right + 0.5;
         return [...document.querySelectorAll('#panel button')].filter(b => b.getClientRects().length && (b.scrollWidth > b.clientWidth || b.getBoundingClientRect().right > edge)).map(b => b.id || b.textContent);
@@ -601,16 +608,17 @@ try {
     };
     try {
       await viewReady(p); await lighten(p, FAR.lite);
-      const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, note: document.getElementById('weather-note').textContent, hash: location.hash }; });
+      const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
-      assert.equal(s.note, 'Fog, 62 °F');
       assert.match(await p.textContent('#welcome-now'), /^3:3\d\spm · fog · 62\s°F$/); assert.equal(await p.isVisible('#welcome-day'), false, 'it is day');
       assert.doesNotMatch(s.hash, /[&#][dw]=/, 'the address holds the time or the weather of now');
       // a weather of one's own ends it and is in the link; Now brings it back without a second question
-      const pick = name => p.evaluate(n => document.querySelector(`#weather [data-weather=${n}]`).click(), name);
-      await pick('clear'); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
-      await pick('now'); s = await sky(); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
+      await p.evaluate(() => document.getElementById('sky-open').click()); assert.equal(await p.textContent('#weather-note'), 'Fog, 62 °F');
+      await p.evaluate(() => document.querySelector('#sky-weather [data-name=clear]').click()); await comes(p, PHONE_S, 'a chosen weather is not in the address', () => /[&#]w=clear/.test(location.hash) && !window.__campus.app.weatherNow.on);
+      assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'false');
+      await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
+      await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
       assert.equal(await p.evaluate(() => document.getElementById('mode-group').parentElement.id), 'mode-slot', 'the mode switch belongs in the top bar on a phone');
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
