@@ -1,4 +1,4 @@
-// Loose ground: in the site build (site.sh), what the old terrain left hanging in the air goes (loose.mjs): threads, flaps
+// Loose ground: in the site build (site.sh), what the old terrain left hanging in the air goes (loose.mjs): threads
 // and free-standing sheets. Runs on the committed tiles' copies in _site, before ground_edges.mjs, which hangs a face
 // down from every open edge and made a wall of grass up to 10 m high of each thread.
 //   node loose_ground.mjs MODELS_DIR
@@ -25,7 +25,7 @@ function* grounds(doc) {
       const m = prim.getMaterial();
       if (prim.getMode() !== 4 || !prim.getIndices() || !kind(mesh.getName(), m?.getName() ?? '', m?.getExtras()?.cat ?? '')) continue;
       const w = node.getWorldMatrix(), pos = prim.getAttribute('POSITION'), p = [0, 0, 0];
-      yield { name: mesh.getName(), prim, P: Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))), ix: prim.getIndices().getArray() };
+      yield { name: mesh.getName(), node, prim, P: Array.from({ length: pos.getCount() }, (_, i) => toModel(w, pos.getElement(i, p))), ix: prim.getIndices().getArray() };
     }
   }
 }
@@ -42,23 +42,27 @@ for (const f of files) for (const { name, P, ix } of grounds(await io.read(`${di
   if (boxMeets([Math.min(a[0], b[0], c[0]), Math.min(a[1], b[1], c[1])], [Math.max(a[0], b[0], c[0]), Math.max(a[1], b[1], c[1])], box)) top.add(a, b, c, name);
 }
 // 2. the loose triangles go
-const gone = { thread: 0, flap: 0, sheet: 0 };
+const gone = { thread: 0, sheet: 0 };
 for (const f of old) {
   const doc = await io.read(`${dir}/${f}`);
   let changed = false;
-  for (const { name, prim, P, ix } of grounds(doc)) {
+  for (const { name, node, prim, P, ix } of [...grounds(doc)]) {
     if (!OLD.test(name)) continue;
-    const keep = [];
+    const mesh = node.getMesh(), keep = [];
+    if (mesh.listParents().filter(x => x.propertyType === 'Node').length > 1) throw new Error(`${f} ${name}: two nodes share this ground mesh`);
     for (let t = 0; t < ix.length; t += 3) {
       const why = loose(P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], (x, y) => top.all(x, y));
       if (why) gone[why]++; else keep.push(ix[t], ix[t + 1], ix[t + 2]);
     }
-    if (keep.length === ix.length || !keep.length) continue;
-    rewrite(prim, P.length, [], keep); changed = true;
+    if (keep.length === ix.length) continue;
+    changed = true;
+    if (keep.length) rewrite(prim, P.length, [], keep);
+    else { mesh.removePrimitive(prim); prim.dispose(); if (!mesh.listPrimitives().length) node.setMesh(null); }
   }
   if (!changed) continue;
+  for (const a of doc.getRoot().listAccessors()) if (!a.listParents().some(x => x.propertyType !== 'Root')) a.dispose();
   const path = `${dir}/${f}`;
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 }
-console.log(`loose ground: ${gone.thread} threads, ${gone.flap} flaps and ${gone.sheet} sheets of the old terrain in the air taken out`);
+console.log(`loose ground: ${gone.thread} threads and ${gone.sheet} sheets of the old terrain in the air taken out`);
