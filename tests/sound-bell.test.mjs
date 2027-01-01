@@ -1,8 +1,9 @@
-// The bell of Cole Hall strikes the hour while the campus goes by the clock (viewer/sound-life.js, sound-math.js `strokes`).
+// The bell of Cole Hall strikes the hour while the campus goes by the clock, and a train that comes in is heard (viewer/sound-life.js, sound-math.js `strokes`).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { BELL, strokes } from '../viewer/sound-math.js';
 import { createSoundLife } from '../viewer/sound-life.js';
+import { TOWN_STATIONS } from '../viewer/town-trains.js';
 
 const at = iso => Date.parse(iso);
 
@@ -47,5 +48,15 @@ test('a recording that comes too late does not strike: the hour is past, or the 
     let send; const s = stage(t, at('2026-12-27T19:59:58Z'), { clip: () => new Promise(f => { send = () => f({ buf: 'bell', takes: [[0.15, 5.5]] }); }) });
     await s.go(2500); off(s); await s.go(wait); send(); await s.go(500);
     assert.deepEqual(rung(s).map(h => h.strokes), rings, `after ${wait} ms`); t.mock.timers.reset();
+  }
+});
+test('a train that comes in is heard with its bell and brakes at the stations of the line that runs', async t => {
+  for (const [stations, heard] of [[TOWN_STATIONS, [[-217, 43, 7655]]], [{ msu: { target: [-25, 107.5, -1075] } }, []]]) {
+    const s = stage(t, at('2026-12-27T19:30:00Z')), [x, y, z] = TOWN_STATIONS.bloomfield.target, train = { train: 6252, route: 'in', s: 0, speed: 8 };
+    s.bus.loop = async () => ({ gain: { gain: { setTargetAtTime() {} } }, rate() {}, stop() {} });
+    Object.assign(s.app.camera.position, { x, y: 45, z });
+    s.app.trains = { now: [train], stations, tracks: { routes: { in: { d: [0, 400], points: [x, y, z + 400, x, y, z] } } } };
+    for (; train.s < 390; train.s += 10) await s.go(250);
+    assert.deepEqual(s.life.heard.filter(h => h.name === 'arrival').map(h => h.at), heard); t.mock.timers.reset();
   }
 });

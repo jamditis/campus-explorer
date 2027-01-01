@@ -37,7 +37,7 @@ export function createRide(app) {
   /** The train that a visitor can board: beside the walker on the platform, or the one that stands at the station the wide view looks at (Watch). */
   function standing() {
     if (app.state.mode !== 'orbit') return beside(() => app.trains.now, carsOf);
-    return !app.trains || app.away || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position);
+    return !app.trains || riding || app.view.owner ? null : watchedTrain(app.trains.now, app.controls.target, app.camera.position, app.trains.stations);
   }
   let places = null, of = null, told = { stop: null, at: 0 };
   /** The walker stands on a platform, no train does: say when the next one comes, looked up again after 5 s. */

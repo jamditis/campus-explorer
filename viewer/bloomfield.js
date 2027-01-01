@@ -11,7 +11,7 @@ import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
 import { ALONG, HOME, SCENES } from './ride-scenes.js';
 import { createSmallRooms } from './smallrooms.js';
-import { planTown } from './town-trains.js';
+import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
@@ -70,7 +70,7 @@ export function createBloomfield(app, { away }) {
   const small = () => (rooms ? null : (listing ??= json('smallrooms').then(list => { rooms = app.smallRooms = createSmallRooms(app, 'bloomfield', list); }).catch(e => { listing = null; console.warn(e); })));
   async function read(how) {
     const [town, service] = await Promise.all(['bloomfield', 'bloomfield-trains'].map(f => json(f, how))), { routes } = parseTracks(town); // its trains (trains.js visit)
-    meta = town; line = { routes, service, plan: (timetable, news) => planTown(timetable, { routes }, news) };
+    meta = town; line = { routes, service, stations: TOWN_STATIONS, plan: (timetable, news) => planTown(timetable, { routes }, news) };
   }
 
   /**
