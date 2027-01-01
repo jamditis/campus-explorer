@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readdirSync } from 'node:fs';
-import { loose, TILES } from '../tools/web-export/loose.mjs';
+import { loose, overhangs, TILES } from '../tools/web-export/loose.mjs';
 
 const flat = (z, name = 'Terrain_LiDAR_DTM_1m_pf') => () => [[z, name]];
 
@@ -32,4 +32,12 @@ test('the ground of every tile counts: only the land outside the campus is left 
   for (const f of ['t_0_0.glb', 'context.glb', 'sw_t_-2_9.glb', 'sw_eastbankpapa_t_0_0.glb', 'a_b_c_t_1_5.glb']) assert.ok(TILES.test(f), f);
   const out = readdirSync(new URL('../models/main/', import.meta.url)).filter(f => f.endsWith('.glb') && !TILES.test(f));
   assert.deepEqual(out.sort(), ['far_houses.glb', 'plain.glb', 'skirt.glb', 'skyline.glb']);
+});
+
+test('the old edge\'s apron goes only where other ground lies at all of it and is lower somewhere', () => {
+  const t = [[0, 0, 5], [20, 0, 5], [0, 20, 5]], own = [5, 'WS60_terrain_edge_apron'];
+  assert.equal(overhangs(...t, () => [own, [2, 'WJ_south_gully_LiDAR_patch']]), true);
+  assert.equal(overhangs(...t, x => [own, [x < 5 ? 2 : 9, 'WJ_south_gully_LiDAR_patch']]), true, 'it cuts through a slope');
+  assert.equal(overhangs(...t, () => [own, [9, 'WJ_south_gully_LiDAR_patch']]), false, 'wholly under the ground');
+  assert.equal(overhangs(...t, x => (x < 17 ? [own, [2, 'WJ_south_gully_LiDAR_patch']] : [own])), false, 'the real edge of the campus');
 });

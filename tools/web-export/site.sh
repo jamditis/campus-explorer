@@ -96,7 +96,7 @@ else
   node level_curbs.mjs "$S" --roads | grep '^level curbs: '  # 2c2b. one road: older leftovers in a new road go, sheets meet level
   # 2c3. a slit of lawn between two road surfaces that stop short of each other is filled with asphalt
   node road_gaps.mjs "$S" | grep '^road gaps: '
-  # 2c4. what the old terrain left hanging in the air goes: threads, and sheets that stand free
+  # 2c4. what the old terrain left hanging in the air goes: threads, sheets that stand free, the old edge's apron
   node loose_ground.mjs "$S" | grep '^loose ground: '
   # 2d. paving is the surface: soft ground standing a little over any tile's walk, plaza, lot or road goes under it
   node pave_ground.mjs "$S" | grep '^pave ground: '

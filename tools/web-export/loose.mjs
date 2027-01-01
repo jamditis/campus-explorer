@@ -4,6 +4,7 @@ import { upness } from './pave.mjs';
 
 export const OLD = /^(Terrain_LiDAR|North_terrain)/; // the old terrain's meshes
 export const TILES = /^(\w+_)?(t_-?\d+_-?\d+|context)\.glb$/; // the campus's tiles, with any prefix (\w takes underscores too)
+export const APRON = /^WS60_terrain_edge_apron/; // the slope that closed the old terrain's edge
 const LONG = 10, THIN = 0.5; // metres: a thread is longer and thinner than these
 const AIR = 1; // metres of air under a thread
 const OUT = 0.6; // metres out from a thread where ground at its own height is looked for
@@ -35,4 +36,18 @@ export function loose(a, b, c, ground) {
   const air = m => { const z = ground(m[0], m[1]).map(([h]) => h).filter(h => h < m[2] - 0.02); return z.length > 0 && m[2] - Math.max(...z) >= AIR; };
   const level = (m, s) => ground(m[0] + s * side[0], m[1] + s * side[1]).some(([h]) => Math.abs(h - m[2]) < AIR);
   return [mid, ...[0.25, 0.5, 0.75].map(k => p.map((v, j) => v + (q[j] - v) * k))].some(m => air(m) && !level(m, 1) && !level(m, -1)) ? 'thread' : null;
+}
+
+/** Whether triangle a, b, c of the old terrain's apron hangs over newer ground: other ground lies at every metre of it, and
+ *  somewhere that ground is lower. Taken out, it leaves no gap. `ground(x, y)` as above. */
+export function overhangs(a, b, c, ground) {
+  const n = Math.max(4, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]), Math.hypot(b[0] - c[0], b[1] - c[1]), Math.hypot(c[0] - a[0], c[1] - a[1]))));
+  let hangs = false;
+  for (let i = 0; i <= n; i++) for (let j = 0; j <= n - i; j++) {
+    const u = (i + 0.01) / (n + 0.03), v = (j + 0.01) / (n + 0.03), [x, y, z] = a.map((p, k) => p * u + b[k] * v + c[k] * (1 - u - v));
+    const other = ground(x, y).filter(([, name]) => !APRON.test(name)).map(([h]) => h);
+    if (!other.length) return false;
+    hangs ||= z - Math.max(...other) > UNDER;
+  }
+  return hangs;
 }
