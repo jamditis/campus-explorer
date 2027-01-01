@@ -22,7 +22,7 @@ import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } fro
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { INWARD, roomLightsOf, litShare } from './viewer/window-math.js';
 import { spread, worldOf } from './viewer/points-math.js';
-import { joinLamps } from './viewer/lamp-glsl.js';
+import { MIRRORED, joinLamps } from './viewer/lamp-glsl.js';
 import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
 import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
@@ -126,10 +126,12 @@ const WX = {
 const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new THREE.Color('#ffe4c4') }, map: { value: [new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType)] } };
 LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
 // who walks (viewer/avatar.js) and the light that it keeps off the ground (footing-glsl.js)
+// the lamps that wet ground mirrors (weather-glsl.js MAPS_TAIL): place and candela, and colour
+const WET = { at: { value: Array.from({ length: MIRRORED }, () => new THREE.Vector4()) }, rgb: { value: Array.from({ length: MIRRORED }, () => new THREE.Color()) } };
 const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
 joinFooting(THREE.ShaderChunk);
 for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk)]) console.warn('three.js changed, no place for', a);
-for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, footing: FOOT });
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, wetLamps: WET.at, wetRgb: WET.rgb, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
 /** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture, origin)` (viewer/pictures.js). */
@@ -778,6 +780,14 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
       l.intensity = n ? POOL_CD * lampK * n.w * to.k : 0;
       if (n) { l.position.fromArray(to.at); l.color.setRGB(...to.kind.rgb).multiply(POOL_RGB); }
     }
+  }
+  const MIRROR_K = 0.5, AHEAD = 30, MIRROR_REACH = 110, _ahead = new THREE.Vector3(); // K: UNVERIFIED, set by eye; metres: the lamps round a point before the eye, for a lamp down the street is mirrored near the eye
+  /** The lamps that wet ground shows. */
+  function mirrorLamps() {
+    const on = lampsOn() && wx.wet + wx.white > 0.02; WET.at.value[0].w = 0; if (!on) return;
+    camera.getWorldDirection(_ahead).setY(0).normalize().multiplyScalar(AHEAD).add(camera.position);
+    const near = nearestLamps(lampXyz, _ahead.x, _ahead.y, _ahead.z, MIRRORED, MIRROR_REACH, 15);
+    WET.at.value.forEach((v, i) => { const n = near[i], to = n && lights[n.i]; if (!n) { v.w = 0; return; } v.set(...to.at, MIRROR_K * LAMP_LUX * to.kind.h ** 2 * lampK * n.w * to.k); WET.rgb.value[i].setRGB(...to.kind.rgb).multiply(POOL_RGB); });
   }
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
   /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
@@ -1447,7 +1457,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
     focus.copy(target ?? camera.position);
-    placePools(focus); lightFooting();
+    placePools(focus); mirrorLamps(); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
     clear(); // after a draw that threw

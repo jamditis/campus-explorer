@@ -4,9 +4,13 @@
 
 import { LAMP_SHADE } from './footing-glsl.js';
 
+/** How many lamps wet ground mirrors at most. */
+export const MIRRORED = 8;
 const PARS = `#ifdef STANDARD
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
+uniform vec4 wetLamps[ ${MIRRORED} ]; // the lamps that wet ground mirrors, the brightest first: where they hang, and candela (0: no more of them)
+uniform vec3 wetRgb[ ${MIRRORED} ];
 uniform highp sampler2D lampMap[ 1 ]; // to the lamp x and z (m), its height (m), the light on level ground
 #endif
 `;
