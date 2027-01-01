@@ -135,8 +135,8 @@ export function createNav(app) {
     if (!r.again && !app.follow?.active && !player.busy && line.length > 1) player.faceToward(ahead[0], ahead[1]);
     build(); update(performance.now(), true);
   });
-  app.on('tile', () => { if (nav) build(); });
-  app.on('ground', () => { if (nav) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
+  app.on('tile', () => { if (nav && !arrived) build(); }); // (at the end the ribbon is gone)
+  app.on('ground', () => { if (nav && !arrived) { nav.wall = nav.goalOf = undefined; build(); } }); // a square of the town came in
 
   // A wall across the last stretch of an outdoor route (a path that meets a building where the model has no way
   // through): where along the line the walker must stop, the last open metre before it, or null for none. Looks once
