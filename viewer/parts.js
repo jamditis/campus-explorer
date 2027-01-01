@@ -114,13 +114,16 @@ export function createParts(renderer, scene) {
   function room(p) {
     gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = buffer(p.points.size * p.kind.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib;
   }
-  /** The work that brings the stowed page `p` back, in pieces of about PIECE bytes: its room, then its parts. The last piece takes all that is left, for parts can come and go in between. While the context is lost there are no buffers: then restore() brings the page (`back`). */
+  /**
+   * The work that brings the stowed page `p` back, in pieces of about PIECE bytes: its room, then its parts. The last piece takes all that is left, for parts can come and go in between. `p.back` is
+   * the list of this way back: a piece of an earlier one, which the page left half way, does nothing. While the context is lost there are no buffers: then restore() brings the page.
+   */
   function pieces(p) {
-    const size = bytesOf(p), n = Math.ceil(size / PIECE), here = () => p.stowed && p.kind.pages.includes(p), done = new Set();
-    return [{ bytes: PIECE, run() { if (!here()) return; p.back = true; if (!gl.isContextLost()) room(p); } }, ...Array.from({ length: n }, (_, i) => ({ bytes: PIECE, run() {
-      if (!here() || gl.isContextLost()) return; let left = i < n - 1 ? PIECE : Infinity;
+    const size = bytesOf(p), n = Math.ceil(size / PIECE), done = new Set();
+    return [{ bytes: PIECE, run() { if (!p.stowed || !p.kind.pages.includes(p)) return; p.back = done; if (!gl.isContextLost()) room(p); } }, ...Array.from({ length: n }, (_, i) => ({ bytes: PIECE, run() {
+      if (p.back !== done || !p.kind.pages.includes(p) || gl.isContextLost()) return; let left = i < n - 1 ? PIECE : Infinity;
       for (const part of p.parts) { if (left <= 0) return; if (done.has(part)) continue; done.add(part); write(part); left -= part.n * p.kind.layout.size + part.c * 2; }
-      p.stowed = p.back = false;
+      p.stowed = false; p.back = null;
     } }))];
   }
   function closePage(page) {
@@ -262,7 +265,7 @@ export function createParts(renderer, scene) {
     restore() {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
-        if (p.stowed && !p.back) continue; p.stowed = p.back = false; p.vb = p.ib = null; room(p); for (const part of p.parts) write(part); // one on its way back is here at once
+        if (p.stowed && !p.back) continue; p.stowed = false; p.back = null; p.vb = p.ib = null; room(p); for (const part of p.parts) write(part); // one on its way back is here at once
       }
     },
     /**
@@ -272,7 +275,7 @@ export function createParts(renderer, scene) {
     stow(roots) {
       const own = new Set(roots.flatMap(r => [...byRoot.get(r) ?? []])), out = [];
       const can = p => (!p.stowed || p.back) && p.kind.pages.includes(p) && p.parts.every(({ o }) => own.has(o) && staysHere(o.geometry)); // asked again at its turn: a part can have come in between
-      for (const k of kinds.values()) for (const p of k.pages) if (can(p)) out.push({ bytes: bytesOf(p), run() { if (!can(p)) return; p.stowed = true; p.back = false; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
+      for (const k of kinds.values()) for (const p of k.pages) if (can(p)) out.push({ bytes: bytesOf(p), run() { if (!can(p)) return; p.stowed = true; p.back = null; p.mesh.geometry.dispose(); gl.deleteBuffer(p.vb); gl.deleteBuffer(p.ib); p.vb = p.ib = null; } });
       return out;
     },
     unstow() { return [...kinds.values()].flatMap(k => k.pages.filter(p => p.stowed).flatMap(pieces)); },

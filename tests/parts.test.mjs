@@ -120,6 +120,7 @@ test('a page on its way back: a lost context brings it at once, and one that lea
   run(s.parts.stow([root])); const some = s.parts.unstow(); assert.ok(some.length > 3, `${some.length} pieces`); run(some.slice(0, 2)); for (const b of s.gl.all) b.data = null; s.parts.restore(); run(some.slice(2)); assert.deepEqual(draw(s), was);
   run(s.parts.stow([root])); s.gl.lost = true; run(s.parts.unstow()); s.gl.lost = false; s.parts.restore(); assert.deepEqual(draw(s), was, 'all of the way back while the context was lost');
   run(s.parts.stow([root])); run(s.parts.unstow().slice(0, 2)); run(s.parts.stow([root])); assert.equal(s.gl.all.size, buffers, 'two are left here of the context that was lost, and the page has none'); run(s.parts.unstow()); assert.deepEqual(draw(s), was);
+  run(s.parts.stow([root])); const old = s.parts.unstow(); run(old.slice(0, 2)); run(s.parts.stow([root])); const again = s.parts.unstow(); run(old.slice(2, 3)); run(again.slice(0, 2)); run(old.slice(3)); run(again.slice(2)); assert.deepEqual(draw(s), was, 'pieces of the way back that was given up come late and write nothing');
 });
 
 test('a level that stands in whole numbers under a scale and a place lies where it stood', () => {
