@@ -118,6 +118,10 @@ test('risers: ground that ends over something lower gets a face down to it, unle
   assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'it faces away from the ground, to the north');
   risers(edges, low, (p, q) => { assert.ok(p[1] > 2 && q[1] < 2 && p[2] === -0.2 && q[2] === -0.2); return true; });
   assert.equal(risers(edges, low, () => true).length, 0);
+  const part = joined(risers(edges, (x, y) => (y > 2 ? (x > 1.33 ? 0 : -0.4) : null), () => false)); // from 1.33 on something level lies there
+  assert.equal(part.length, 1);
+  assert.ok(Math.abs(Math.max(...part[0].map(p => p[0])) - 1.33) < 0.011, 'the face ends where the other surface starts');
+  assert.equal(risers(edges, (x, y) => (y > 2.05 ? -0.4 : undefined), () => false).length > 0, true, 'a wall that starts 5 cm off');
   assert.equal(risers(edges, (x, y) => (y > 2 ? -0.01 : null), () => false).length, 0);
 });
 

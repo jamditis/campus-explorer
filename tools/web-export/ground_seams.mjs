@@ -123,14 +123,19 @@ for (const q of quads) { ground.add(q[0], q[1], q[2], q.label); ground.add(q[0],
 const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
 const under = most => (x, y, z) => {
   const h = [...ground.all(x, y), ...built.all(x, y)].map(([z]) => z).filter(h => h < z + HEAD), top = Math.max(...h);
-  return h.length && top < z && z - top <= most ? top : null;
+  return !h.length ? undefined : top < z && z - top <= most ? top : null;
 };
 const shut = (p, q) => {
   const look = { from: p, dir: q.map((v, k) => v - p[k]) }, cells = new Set([0, 0.25, 0.5, 0.75, 1].map(t => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
   return [...cells].some(k => (near.get(k) ?? []).some(T => { const d = meetsLook(look, ...T); return d !== null && d <= 1; }));
 };
-const ends = [...edges, ...quads.flatMap(q => [[q[0], q[1]], [q[1], q[2]], [q[2], q[3]]])]; // two pieces beside each other may end at different depths
-const faces = keep(joined(risers(ends, under(STEP), shut)), ([a, , , b]) => { // the ground stands on the face's left
+const below = under(STEP), down = risers([...edges, ...quads.map(q => [q[1], q[2]])], below, shut);
+for (const q of quads) { // two pieces beside each other may end at different depths: a side goes down as far as the piece's end, where nothing lies under it
+  const [p, r] = [q[1], q[2]], l = Math.hypot(r[0] - p[0], r[1] - p[1]), x = (p[0] + r[0]) / 2 + (r[1] - p[1]) / l * 0.02, y = (p[1] + r[1]) / 2 - (r[0] - p[0]) / l * 0.02;
+  const foot = l > 1e-6 ? below(x, y, (p[2] + r[2]) / 2) ?? null : null;
+  if (foot !== null) down.push(...risers([[q[0], q[1]], [q[2], q[3]]].filter(([a, b]) => Math.hypot(b[0] - a[0], b[1] - a[1]) > 1e-6), (x, y, z) => { const h = below(x, y, z); return h === undefined ? foot : h; }, shut));
+}
+const faces = keep(joined(down), ([a, , , b]) => { // the ground stands on the face's left
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
   return [0, 0.03].map(d => [m[0] - (b[1] - a[1]) / l * d, m[1] + (b[0] - a[0]) / l * d]);
 });

@@ -121,22 +121,36 @@ export function lips(edges, least = 0.01) {
 }
 
 const OFF = 0.02; // metres beside an edge where what lies lower is looked for; a lower step is not seen
+const BY = [OFF, 0.07, 0.12]; // and further out while nothing lies there: a wall may start a little off
 /**
  * Faces [a, b, c, d] down from the edges [a, b] of lying ground (on their left) that end over something lower with nothing upright between the two:
- * a visitor beside it looks in under the ground. `under(x, y, z)`: the height of what lies there below z, null where something reaches z or nothing
- * lies near enough; `shut(p, q)`: whether something stands between p, beside the edge, and q, a metre in under the ground.
+ * a visitor beside it looks in under the ground. `under(x, y, z)`: the height of what lies there below z, null where something reaches z or
+ * lies too low, undefined where nothing lies at all; `shut(p, q)`: whether something stands between p, beside the edge, and q, a metre in under the ground.
  */
 export function risers(edges, under, shut) {
   const out = [];
   for (const [a, b] of edges) {
-    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / (2 * ALONG)), u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
-    for (let i = 0; i < n; i++) {
-      const at = t => a.map((v, k) => v + (b[k] - v) * t), m = at((i + 0.5) / n), low = under(m[0] + u[0] * OFF, m[1] + u[1] * OFF, m[2]);
-      if (low === null || m[2] - low < OFF) continue;
-      const half = (m[2] + low) / 2, [p, q] = [OFF, -1].map(d => [m[0] + u[0] * d, m[1] + u[1] * d, half]);
-      if (shut(p, q)) continue;
-      const [c, d] = [at(i / n), at((i + 1) / n)], foot = e => [e[0], e[1], e[2] - (m[2] - low) - DEEP];
-      out.push([c, foot(c), foot(d), d]);
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(l / (2 * ALONG))), u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], end = Math.min(0.5, 1e-3 / l);
+    /** The face's line down at share t of the edge, or null where nothing is open. */
+    const line = t => {
+      const m = a.map((v, k) => v + (b[k] - v) * t);
+      let low;
+      for (const d of BY) if ((low = under(m[0] + u[0] * d, m[1] + u[1] * d, m[2])) !== undefined) break;
+      if (low === null || low === undefined || m[2] - low < OFF) return null;
+      const [p, q] = [OFF, -1].map(d => [m[0] + u[0] * d, m[1] + u[1] * d, (m[2] + low) / 2]);
+      return shut(p, q) ? null : [m, [m[0], m[1], low - DEEP]];
+    };
+    let t = end, last = line(t);
+    for (let i = 1; i <= n; i++) {
+      const to = i === n ? 1 - end : i / n, next = line(to);
+      let [from, till] = [last, next];
+      if (!last !== !next) { // the face starts or ends between the two
+        let open = last ? t : to, no = last ? to : t, edge = last ?? next;
+        while (Math.abs(open - no) * l > 0.01) { const m = (open + no) / 2, at = line(m); if (at) { open = m; edge = at; } else no = m; }
+        if (last) till = edge; else from = edge;
+      }
+      if (from && till && from !== till) out.push([from[0], from[1], till[1], till[0]]);
+      t = to; last = next;
     }
   }
   return out;
