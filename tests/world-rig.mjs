@@ -50,7 +50,7 @@ export function plain(bytes) {
 }
 
 /** A renderer that draws nothing. */
-const noParts = { plan() {}, put() {}, release() {}, clear() {}, restore() {}, toCompile: root => root }; // the pages of parts.js want a chip: under blind() every mesh stands for itself
+const noParts = { plan() {}, put() {}, release() {}, clear() {}, restore() {}, toCompile: root => root, stow: () => [], unstow: () => [] }; // the pages of parts.js want a chip: under blind() every mesh stands for itself
 const blind = (blocks = false) => ({ compile: () => new Set(), getRenderTarget: () => null, setRenderTarget() {}, render() {}, initTexture() {}, info: { render: {}, programs: [] }, extensions: { has: () => blocks }, properties: { get: () => ({}) }, domElement: new EventTarget(), getContext: () => ({ isContextLost: () => false }) });
 
 /**

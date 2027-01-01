@@ -17,6 +17,7 @@ import { planTown, TOWN_STATIONS } from './town-trains.js';
 import { parseTracks } from './trains-math.js';
 
 const BASE = './models/bloomfield/', LINES = 4, TOGETHER = 4, IDLE_MS = 100; // LINES: files on their way at the same time
+const HOME_MS = 5, RUSH_MS = 50; // ms of work between two pictures for the campus on its way back: while the film plays, and behind the still picture at its end
 const HOLD_MS = 3000; // a trip waits no longer than this, all in all, for tiles of the campus
 
 /** `away`: another place in the campus's scene (away.js). */
@@ -25,7 +26,7 @@ export function createBloomfield(app, { away }) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   let meta = null, line = null, trip = 0, busy = false, back = null, halt = null, more = null; // more: fills the lines of the squares that are still to come; trip: a new number ends what still loads; back: the view that the visitor came from; halt: while the film home plays no more squares come in
 
-  const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16));
+  const urlOf = ({ file, sha256 }) => `${BASE}${file}?v=${sha256.slice(0, 12)}`, pause = () => new Promise(r => setTimeout(r, 16)), soon = () => new Promise(r => setTimeout(r));
   /** A wait for the next picture that gives the ms it took, and goes on until no tile of the campus whose bytes are here is being unpacked: the film's next scene needs them, and both at once hold a picture up. */
   const clearing = () => {
     let left = HOLD_MS;
@@ -130,6 +131,7 @@ export function createBloomfield(app, { away }) {
       for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
+      app.world.stow();
     } catch (e) {
       console.warn(e); app.toast('Bloomfield did not load. Try again.');
       if (app.away) home(); else load.drop();
@@ -145,9 +147,7 @@ export function createBloomfield(app, { away }) {
     });
     squares.onAsk(more);
   }
-  let queue = Promise.resolve(); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
-  const apart = job => { const mine = queue.then(turn).then(job); queue = mine.catch(() => {}); return mine; };
-  const turn = sharing(() => picture());
+  const apart = inOrder(sharing(() => picture())); // the work on the squares for a visitor who walks: one job after each picture, and small ones together
   /** The next picture, or IDLE_MS when none is drawn (a still view, a hidden tab). */
   const picture = () => new Promise(done => { const on = () => { clearTimeout(timer); app.off('drawn', on); done(); }, timer = setTimeout(on, IDLE_MS); app.on('drawn', on); });
   function home(stop = { ...back.at, face: { x: back.at.x, z: back.at.z - 1 } }) { trip++; more = null; [...plain.keys()].forEach(lift); fine.clear(); app.trains?.visit(null); away.leave(stop); }
@@ -155,14 +155,15 @@ export function createBloomfield(app, { away }) {
   async function leave(stop, stand = null, at = null, { scenes = !!stop } = {}) {
     if (busy || app.away !== 'bloomfield') return;
     busy = true; document.exitPointerLock?.(); const from = viewNow(), spot = stop ?? at; let resume;
-    const stay = () => { halt = null; resume?.(); more?.(); return restore(from); }; // the walker may stand where a square is still to come: the squares go on first
-    halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
+    const stay = () => { halt = null; resume?.(); more?.(); app.world.stow(); return restore(from); }; // the walker may stand where a square is still to come: the squares go on first
+    let rush = false; halt = new Promise(r => { resume = r; }); // the line and the page are for the way home: each square that comes in holds the picture, and the town goes when the film ends. "Go back" brings the rest
     try {
       film.ahead('Montclair');
-      const ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {});
+      const campus = app.world.unstow(inOrder(sharing(() => (rush ? soon() : pause()), () => (rush ? RUSH_MS : HOME_MS)))), ready = spot ? app.world.early(spot.x, spot.z) : Promise.resolve(), day = () => line.plan(line.service.timetables[0], {}); campus.catch(() => {}); // told below
       const went = await film.play({ shots: scenes ? HOME : [], more: ALONG.town, day, ready, name: 'Montclair' });
       film.hold(); if (!went) { await stay(); return; }
-      try { await ready; } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
+      rush = true; // the film is over, or the visitor has skipped it: what is left comes at once
+      try { await Promise.all([ready, campus]); } catch (e) { console.warn(e); app.toast('Montclair did not load. Try again.'); await stay(); return; }
       film.hold(); home(stop); await (stop ? away.land(stop) : stand ? stand() : restore(back));
       if (!stop) app.say('Montclair.'); // at a station its name is said (away.land)
     } finally { halt = null; resume?.(); busy = false; more?.(); await film.end(); }
