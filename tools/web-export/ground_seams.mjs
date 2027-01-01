@@ -26,6 +26,7 @@ const ACROSS = 3; // metres: ground again this near on the other side, or it is 
 const NARROW = 0.02; // metres: a thinner slit is under two pixels wide from 3 m off (a choice: UNVERIFIED)
 const SHORT = 0.2; // metres: the shortest slit closed
 const LOW = 0.02; // metres: a step's top this little over the ground is still level with it
+const CURB = 0.2; // metres: ground this little lower lies beside a curb, which has its own face (level_curbs.mjs)
 const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
 const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
 
@@ -57,23 +58,25 @@ for (const f of files) {
 }
 const CELL = 1, spots = new Set(), spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
 const WALK = 0.1; // metres between two looks across
-/** Whether one of a few points along edge [a, b] has nothing beside it and, going straight out to `far` metres, `other(x, y, z)` somewhere. */
+/** Whether one of a few points along edge [a, b] has no ground as high beside it and, going straight out to `far` metres, `other(x, y, z)` somewhere. */
 const beyond = ([a, b], far, other) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / CELL);
   if (l < 1e-6) return false;
   const u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], at = (t, d) => a.map((v, k) => v + (b[k] - v) * t + (u[k] ?? 0) * d);
   for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
-    if (ground.all(...at(t, NARROW)).length) continue;
+    const [x, y, z] = at(t, NARROW);
+    if (ground.all(x, y).some(([h]) => h > z - CURB)) continue;
     for (let d = WALK / 2; d <= far; d += WALK) if (other(...at(t, d))) return true;
   }
   return false;
 };
-const bare = all.filter(e => beyond(e, WALK, () => true)); // nothing right beside them
+const bare = all.filter(e => beyond(e, WALK, () => true)); // no ground as high right beside them
+all.length = 0; // over a million: their memory is needed below
 for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL); i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
 
 // 2. what is built at those edges, and the skirt there
-const built = new TopIndex(0), near = new Map(), far = new Map(); // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too
+const built = new TopIndex(0), near = new Map(), far = new Map(), faces9 = { at: new Float64Array(9 << 16), n: 0 }; // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too, by its place in `faces9`, nine numbers each
 const columns = new Map(); // x: the spots' y there
 for (const s of spots) { const [x, y] = s.split(' ').map(Number); columns.has(x) ? columns.get(x).push(y) : columns.set(x, [y]); }
 for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
@@ -87,9 +90,14 @@ for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
       if (list && y1 - y0 < list.length) { for (let y = y0; y <= y1; y++) if (spots.has(`${x} ${y}`)) here.push(`${x} ${y}`); }
       else if (list) for (const y of list) if (y >= y0 && y <= y1) here.push(`${x} ${y}`);
     }
-    const by = what === 'far' ? far : near;
-    for (const k of here) by.has(k) ? by.get(k).push(T) : by.set(k, [T]);
-    if (what === 'built' && here.length) built.add(...T);
+    if (!here.length) continue;
+    if (what !== 'far') {
+      if (9 * (faces9.n + 1) > faces9.at.length) { const more = new Float64Array(2 * faces9.at.length); more.set(faces9.at); faces9.at = more; }
+      faces9.at.set(T.flat(), 9 * faces9.n);
+    }
+    const [by, it] = what === 'far' ? [far, T.map(p => [...p])] : [near, faces9.n++];
+    for (const k of here) by.has(k) ? by.get(k).push(it) : by.set(k, [it]);
+    if (what === 'built') built.add(...T.map(p => [...p]));
   }
 }
 /** The height of triangle a, b, c at plan point (x, y), or null beside it. */
@@ -127,7 +135,7 @@ const under = most => (x, y, z) => {
 };
 const shut = (p, q) => {
   const look = { from: p, dir: q.map((v, k) => v - p[k]) }, cells = new Set([0, 0.25, 0.5, 0.75, 1].map(t => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
-  return [...cells].some(k => (near.get(k) ?? []).some(T => { const d = meetsLook(look, ...T); return d !== null && d <= 1; }));
+  return [...cells].some(k => (near.get(k) ?? []).some(i => { const d = meetsLook(look, ...[0, 3, 6].map(o => faces9.at.subarray(9 * i + o, 9 * i + o + 3))); return d !== null && d <= 1; }));
 };
 const below = under(STEP), down = risers([...edges, ...quads.map(q => [q[1], q[2]])], below, shut);
 for (const q of quads) { // two pieces beside each other may end at different depths: a side goes down as far as the piece's end, where nothing lies under it
@@ -167,7 +175,7 @@ if (docs.has('skirt.glb')) {
     const P = points();
     for (const i of ix) sheets.push(P[i]);
   }
-  steps.push(...lips(openEdges(sheets, Uint32Array.from(sheets, (_, i) => i))));
+  for (const q of joined(lips(openEdges(sheets, Uint32Array.from(sheets, (_, i) => i))))) steps.push(q);
   if (steps.length) { lay(doc, 'Context_skirt_seams_UNVERIFIED', like, steps); changed.add('skirt.glb'); }
 }
 for (const f of changed) {

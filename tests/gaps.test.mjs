@@ -140,6 +140,8 @@ test('lips: the higher of two sheets that meet in plan gets a face down past the
   assert.ok(a[1] === 2 && b[1] === 2 && a[2] === 0.04 && low[2] < 0);
   const u = low.map((v, k) => v - a[k]), v = under.map((w, k) => w - a[k]);
   assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'it faces the lower sheet, to the north');
+  const part = lips([slab(0, 0, 4, 2, 0.04), slab(1, 2, 2.5, 5)].flatMap(s => openEdges(s.P, s.ix)));
+  assert.deepEqual(part.map(q => [q[0][0], q[3][0]].sort()), [[1, 2.5]], 'only where the lower sheet lies');
   assert.equal(lips([slab(0, 0, 4, 2), slab(0, 2, 4, 5)].flatMap(s => openEdges(s.P, s.ix))).length, 0);
   assert.equal(lips([slab(0, 0, 4, 2, 0.04), slab(0, 2.5, 4, 5)].flatMap(s => openEdges(s.P, s.ix))).length, 0);
 });

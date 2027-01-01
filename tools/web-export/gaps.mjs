@@ -91,7 +91,7 @@ export const reaches = (ground, built) => (x, y, z) => {
 
 const BESIDE = 0.03, DEEP = 0.05; // metres in plan between two edges that face each other, and how far a lip goes under the lower one
 /**
- * Lips [a, b, c, d], facing away from the surface, down from each open edge that faces another one lower by more than `least`
+ * Lips [a, b, c, d], facing away from the surface, down from the parts of open edges that face another one lower by more than `least`
  * metres: two sheets of one surface that meet in plan and not in height show what is behind them through the step.
  */
 export function lips(edges, least = 0.01) {
@@ -102,20 +102,24 @@ export function lips(edges, least = 0.01) {
   };
   for (const e of edges) cells(e, k => at.has(k) ? at.get(k).push(e) : at.set(k, [e]));
   for (const e of edges) {
-    const [a, b] = e, u = line(e), l = Math.hypot(...u);
+    const [a, b] = e, l = Math.hypot(...line(e)), beside = new Set();
     if (l < 1e-3) continue;
-    let drop = 0;
-    for (const t of [0.02, 0.25, 0.5, 0.75, 0.98]) {
-      const p = a.map((v, k) => v + (b[k] - v) * t);
-      for (const o of at.get(`${Math.floor(p[0] / cell)} ${Math.floor(p[1] / cell)}`) ?? []) {
-        const w = line(o), m = Math.hypot(...w);
-        if (o === e || m < 1e-3 || u[0] * w[0] + u[1] * w[1] > -0.9 * l * m) continue; // it faces this one
-        const s = ((p[0] - o[0][0]) * w[0] + (p[1] - o[0][1]) * w[1]) / m ** 2;
-        if (s < 0 || s > 1 || Math.abs((p[0] - o[0][0]) * w[1] - (p[1] - o[0][1]) * w[0]) / m > BESIDE) continue;
-        drop = Math.max(drop, p[2] - (o[0][2] + (o[1][2] - o[0][2]) * s));
-      }
+    const u = line(e).map(v => v / l), parts = [];
+    cells(e, k => { for (const o of at.get(k) ?? []) if (o !== e) beside.add(o); });
+    for (const o of beside) {
+      const w = line(o), m = Math.hypot(...w);
+      if (m < 1e-3 || u[0] * w[0] + u[1] * w[1] > -0.9 * m) continue; // it does not face this one
+      // both ends of o as metres along e and beside it: between `from` and `to` the two face each other
+      const [p, q] = [o[1], o[0]].map(c => ({ s: (c[0] - a[0]) * u[0] + (c[1] - a[1]) * u[1], d: (c[0] - a[0]) * u[1] - (c[1] - a[1]) * u[0], z: c[2] })), k = (q.d - p.d) / (q.s - p.s);
+      let from = Math.max(0, p.s), to = Math.min(l, q.s);
+      if (Math.abs(k) > 1e-9) { const [x, y] = [-BESIDE, BESIDE].map(d => p.s + (d - p.d) / k).sort((x, y) => x - y); from = Math.max(from, x); to = Math.min(to, y); } else if (Math.abs(p.d) > BESIDE) continue;
+      if (to - from < 0.01) continue;
+      const [c, d] = [from, to].map(s => { const t = a.map((v, i) => v + (b[i] - v) * s / l); return { t, drop: t[2] - (p.z + (q.z - p.z) * (s - p.s) / (q.s - p.s)) }; });
+      if (Math.max(c.drop, d.drop) <= least) continue;
+      const foot = ({ t, drop }) => [t[0], t[1], t[2] - Math.max(0, drop) - DEEP];
+      parts.push([from, [c.t, foot(c), foot(d), d.t]]);
     }
-    if (drop > least) out.push([a, [a[0], a[1], a[2] - drop - DEEP], [b[0], b[1], b[2] - drop - DEEP], b]);
+    out.push(...parts.sort(([x], [y]) => x - y).map(([, q]) => q));
   }
   return out;
 }
