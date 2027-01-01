@@ -33,7 +33,8 @@ export function paintBack(canvas) { ticket(canvas, 1); return canvas; }
 /** Paints the front of `card`. `picture`: an image, or null while it is on its way; `sign`: the mark of its set, one path in a square of 24; `share`: of the full size. */
 export function paintCard(canvas, card, { picture = null, sign = '', share = 1 } = {}) {
   const ctx = ticket(canvas, share), foot = H - STUB, left = EDGE + 8, wide = W - 2 * left, top = 205; ctx.textBaseline = 'middle';
-  ctx.font = `40px ${TEXT}`; const lines = linesOf(ctx, card.what, wide - 44), high = 642 - 44 * lines.length; // the picture has what the sentence leaves
+  const k = Math.min(1.5, Math.max(1, parseFloat(getComputedStyle(document.documentElement).fontSize) / 16)), type = `${40 * k}px ${TEXT}`, step = 44 * k; // the sentence grows with the reader's own text size
+  ctx.font = type; const lines = linesOf(ctx, card.what, wide - 44), high = 642 - step * lines.length; // the picture has what it leaves
   ctx.font = `bold 36px ${TEXT}`; ctx.fillText(card.place, left + 24, 62); ctx.textAlign = 'right'; ctx.fillStyle = SECOND; ctx.fillText(`No. ${card.number}`, W - left - 24, 62);
   ctx.textAlign = 'center'; ctx.fillStyle = INK; fit(ctx, card.title, DISPLAY, 116, wide - 48); ctx.fillText(card.title, W / 2, 142);
   ctx.fillStyle = '#cdbf9c'; ctx.fillRect(left, top, wide, high);
@@ -42,7 +43,7 @@ export function paintCard(canvas, card, { picture = null, sign = '', share = 1 }
     ctx.drawImage(picture, (picture.width - w) / 2, (picture.height - h) / 2, w, h, left, top, wide, high);
   }
   ctx.fillStyle = INK; ctx.fillRect(left, top - 4, wide, 4); ctx.fillRect(left, top + high, wide, 4);
-  ctx.font = `40px ${TEXT}`; ctx.textAlign = 'left'; lines.forEach((line, i) => ctx.fillText(line, left + 22, top + high + 34 + i * 44)); ctx.textAlign = 'center';
+  ctx.font = type; ctx.textAlign = 'left'; lines.forEach((line, i) => ctx.fillText(line, left + 22, top + high + 12 + step * (i + 0.5))); ctx.textAlign = 'center';
   const kind = `${card.kind.name} · ${card.of}`, mid = foot - 46; fit(ctx, kind, TEXT, 32, wide - 120, 'bold '); const wideOf = ctx.measureText(kind).width; ctx.fillText(kind, W / 2 + 26, mid);
   const mark = (d, x, y, size) => { ctx.save(); ctx.translate(x, y - size / 2); ctx.scale(size / 24, size / 24); ctx.fill(new Path2D(d), 'evenodd'); ctx.restore(); };
   mark(card.kind.icon, W / 2 - wideOf / 2 - 30, mid, 34); if (sign) mark(sign, left + 20, (foot + H) / 2, 48);
