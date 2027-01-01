@@ -276,18 +276,18 @@ export function cardGeometry() {
 }
 
 /**
- * The pictures and the list of their rows, loaded once; a failed load is forgotten, so the next call tries again. The first view shows them, so they go with its tiles.
+ * The pictures (`pictures`: viewer/pictures.js lets them go once the GPU has them) and the list of their rows, loaded once; a failed load is forgotten, so the next call tries again. The first view shows them, so they go with its tiles.
  * `cover`: the share of a texel that the tree covers. `tone`: see TONE. `open`, at half the size: in its upper half the way the crown is open (x, y, z in the picture's axes), in its
  * lower half how open it is (red) and the share that is wood (green). See-through and size grow alike in small pictures: each has its own smaller ones.
  */
 let assets = null, wood = null;
-const url = f => new URL(f, import.meta.url).href, tex = (f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), true);
-export function loadCards() {
+const url = f => new URL(f, import.meta.url).href, tex = (pictures, f, format, anisotropy) => loadInto(Object.assign(new THREE.Texture(), { name: f, colorSpace: THREE.NoColorSpace, format, anisotropy, unpackAlignment: 1 }), url(f), { first: true, pictures, rgba: [0, 0, 0, 0] });
+export function loadCards(pictures) {
   if (assets) return assets;
-  assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tex('treecards.webp', THREE.RedFormat, 4), tex('treecards-tone.webp', THREE.RedFormat, 2), tex('treecards-n.webp', THREE.RGBAFormat, 1)])
+  assets = Promise.all([fetch(url('treecards.json')).then(r => r.json()), tex(pictures, 'treecards.webp', THREE.RedFormat, 4), tex(pictures, 'treecards-tone.webp', THREE.RedFormat, 2), tex(pictures, 'treecards-n.webp', THREE.RGBAFormat, 1)])
     .then(([meta, cover, tone, open]) => ({ meta, maps: { cover, tone, open } }))
     .catch(e => { assets = null; throw e; });
   return assets;
 }
 /** The picture of the same trees without leaves, asked for when the season or a snow takes them, and kept. Red: the share of a texel that the wood covers; green: that times how much of it is bark and not twig. */
-export function loadBare() { return wood ??= tex('treecards-bare.webp', THREE.RGFormat, 4).catch(e => { wood = null; throw e; }); }
+export function loadBare(pictures) { return wood ??= tex(pictures, 'treecards-bare.webp', THREE.RGFormat, 4).catch(e => { wood = null; throw e; }); }

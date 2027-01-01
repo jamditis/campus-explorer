@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { createLook } from './look.js';
 import { createHold } from './viewer/hold.js';
 import { createWorld } from './viewer/world.js';
+import { createPictures } from './viewer/pictures.js';
 import { createParts } from './viewer/parts.js';
 import { createScenery } from './viewer/scenery.js';
 import { createSky } from './viewer/sky.js';
@@ -130,7 +131,8 @@ const pace = createPace({ fixed: params.has('capture') }); // how often and how 
 const loop = createTicker({ pace, run, idle: idles });
 
 app.parts = createParts(renderer, scene);
-app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts);
+app.pictures = createPictures({ changed: () => app.invalidate(true) });
+app.look = createLook(renderer, scene, camera, lazy => app.invalidate(lazy), app.hold, app.parts, app.pictures);
 const nightSky = createSky(app);
 const scenery = createScenery(app);
 app.world = createWorld(app, scenery.prepare, root => { scenery.release(root); app.look.forget(root); app.doors.forget(root); app.clocks.forget(root); });

@@ -77,6 +77,17 @@ test('after a lost context every texture gets its picture back, and until then i
   c.dispose(); await p.restore(); assert.equal(p.stats.sent, 0); assert.equal(c.image.width, 1, 'one whose tile has left stays gone');
 });
 
+test('a surface shows what its origin says while its picture is gone, one that stands on its head comes back so, and one drawn in code is drawn again', async () => {
+  const asked = [], was = [globalThis.fetch, globalThis.createImageBitmap]; globalThis.fetch = async url => new Response(new Uint8Array([url.length])); globalThis.createImageBitmap = async (_, how) => { asked.push(how.imageOrientation); return new ImageBitmap(64, 64); };
+  try {
+    const p = createPictures(), [lawn, sheet] = [texture(new ImageBitmap(64, 64)), texture(new ImageBitmap(64, 64))]; let times = 0;
+    const make = async () => { times++; return { data: new Uint8Array(16), width: 2, height: 2, close() { this.data = null; this.width = this.height = 0; } }; }, bond = texture(await make());
+    await p.lend(new Map([[lawn, { url: 'lawn.webp', flip: true, rgba: [160, 160, 160, 128] }], [sheet, { url: 'sheet.webp', rgba: [0, 0, 0, 0] }], [bond, { make }]]));
+    for (const t of [lawn, sheet, bond]) draw(t); assert.deepEqual([...lawn.image.data], [160, 160, 160, 128]); assert.deepEqual([...sheet.image.data], [0, 0, 0, 0]); assert.equal(bond.image.width, 1); assert.equal(p.stats.sent, 3);
+    drawn = new WeakMap(); await p.restore(); assert.deepEqual(asked, ['flipY', undefined]); assert.equal(times, 2); assert.equal(bond.image.data.length, 16); for (const t of [lawn, sheet, bond]) draw(t); assert.equal(p.stats.sent, 3, 'and let go again');
+  } finally { [globalThis.fetch, globalThis.createImageBitmap] = was; }
+});
+
 test('a picture inside a tile is read from the tile again', async () => {
   const file = glb({ parts: [{ name: 'Wall', at: [0, 0, 0], size: [1, 1, 1] }], inside: [new Uint8Array([1, 2, 3, 4, 5]), new Uint8Array([9, 8, 7])] });
   const get = async url => new Response(url === 't.glb' ? file : new Uint8Array([7, 7]), { status: url === 'none' ? 404 : 200 }), bytes = async o => [...new Uint8Array(await (await pictureAt(o, get)).arrayBuffer())];

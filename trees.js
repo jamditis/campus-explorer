@@ -133,10 +133,10 @@ export function createTrees(app, onChange = () => {}) {
   // drawn; a failed load is tried again when a tile or a tree list arrives. `winter`: the materials that can lose their leaves,
   // once the picture of the trees without them is in (`bareIn`): with the first view when the season has taken leaves, else before the first snow
   let cards = null, winter = null, coming = null, dressed = false;
-  const bareIn = async () => { const bare = await loadBare(), { meta, maps } = await loadCards(); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
+  const bareIn = async () => { const bare = await loadBare(app.pictures), { meta, maps } = await loadCards(app.pictures); winter ??= { mat: cardMaterial(meta, maps, sun, { bare }), depth: cardMaterial(meta, maps, sun, { depth: true, bare }) }; };
   const fallen = () => (season?.most ?? 0) > 0; // the season has taken leaves
   const picturesIn = async () => { // the day may change meanwhile; without the picture of the bare trees all stand in summer green, and the day is asked for again (`day`)
-    const [a] = await Promise.all([loadCards(), fallen() && !winter && loadBare().then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
+    const [a] = await Promise.all([loadCards(app.pictures), fallen() && !winter && loadBare(app.pictures).then(bareIn, e => { console.warn('trees without leaves:', e); wanted = null; wearSeason(null); })]); return fallen() && !winter ? picturesIn() : a;
   };
   function cardsIn() {
     return coming ??= picturesIn().then(a => {
