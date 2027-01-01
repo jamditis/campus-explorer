@@ -70,7 +70,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |
 | `viewer/noise-math.js` | Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers: one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines |
 | `viewer/surfaces.js` | Pure. The kinds of surface, one row each: picture, tone, roughness, weather and wear, and which material is of which kind |
-| `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares |
+| `viewer/wear-math.js` | Shader text. What use and weather leave on large surfaces, from the place alone and without a picture: the patches of a lawn, the cracks, repairs and oil of a street, the tone of a walk's squares, the age and dirt of a flat roof |
 | `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
 | `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
 | `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |

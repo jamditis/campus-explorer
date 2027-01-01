@@ -15,7 +15,10 @@ test('boards lie level: whole boards to the tile, each with its shade under the 
   assert.ok(pix[3] > pix[Math.floor(px * board / size * 0.8) * px * 4 + 3], 'the foot stands out');
 });
 
-test('shingles have no seam where the picture repeats', () => {
-  const pix = shinglePixels(), { px } = SHINGLE, jump = (x, z) => { let s = 0; for (let y = 0; y < px; y++) s += Math.abs(pix[(y * px + x) * 4] - pix[(y * px + z) * 4]); return s / px; };
-  assert.ok(jump(px - 1, 0) < jump(100, 101) * 1.4);
+test('shingles lie in courses, whole ones to the tile, and every second one half a tab aside', () => {
+  const pix = shinglePixels(), { px, size, course, tab } = SHINGLE, rows = Math.round(size / course), high = px / rows, row = y => mean(pix.subarray(y * px * 4, (y + 1) * px * 4));
+  assert.equal(px % rows, 0); assert.equal(rows % 2, 0); assert.equal(Number.isInteger(size / tab) || Math.abs(size / tab - Math.round(size / tab)) < 1e-9, true);
+  for (let k = 0; k < rows; k++) assert.ok(row((k + 1) * high - 1) < row(k * high + high / 2) - 20, `course ${k} has shade under the next`);
+  const slot = k => { let best = 0, least = Infinity; for (let x = 0; x < px * tab / size; x++) { let s = 0; for (let y = 0; y < high - 4; y++) for (let t = x; t < px; t += px * tab / size) s += pix[((k * high + y) * px + Math.round(t)) * 4]; if (s < least) { least = s; best = x; } } return best; };
+  assert.ok(Math.abs(Math.abs(slot(0) - slot(1)) - px * tab / size / 2) <= 1, `slots at ${slot(0)} and ${slot(1)}`);
 });

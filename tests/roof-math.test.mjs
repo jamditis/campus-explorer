@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { TILE, tilePixels, tileNormals, slopes } from '../viewer/roof-math.js';
+import { TILE, tilePixels, tileNormals, slopes, flatRoofs } from '../viewer/roof-math.js';
 
 const lin = v => (v /= 255, v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
 /** Mean light of each column (axis 0) or row (axis 1) of the tile's picture. */
@@ -140,4 +140,16 @@ test('a tower turned a little against its hall keeps the direction of its own ro
   const hall = [0, 90, 180, 270].flatMap((w, i) => slope(14 + w, 20, { len: 30, deep: 10, at: [100 * i, 0] })), tower = [0, 90, 180, 270].flatMap((w, i) => slope(23 + w, 14, { len: 8, deep: 5, y0: 30, at: [100 * i, 200] }));
   const r = slopes(flat([...hall, ...tower]), null);
   for (let i = 0; i < 48; i += 6) assert.ok(Math.abs(uv(r, i)[1] - uv(r, i + 1)[1]) < 0.01, `${i < 24 ? 'the hall' : 'the tower'}: the eave is one course`);
+});
+
+test('the sheets of a flat roof lie along its longest edge, a slope is no flat roof, and each roof has one number of its own', () => {
+  const turn = (x, z, a) => [x * Math.cos(a) + z * Math.sin(a), -x * Math.sin(a) + z * Math.cos(a)], xyz = [], index = [];
+  const quad = (x, z, w, d, a, y = [9, 9, 9, 9]) => { // two triangles with corners of their own, as the tiles have them
+    const at = [[0, 0], [0, d], [w, d], [w, 0]].map(([u, v], i) => { const [p, q] = turn(u, v, a); return [x + p, y[i], z + q]; });
+    for (const i of [0, 1, 2, 0, 2, 3]) { index.push(xyz.length / 3); xyz.push(...at[i]); }
+  };
+  quad(0, 0, 20, 8, 30 * Math.PI / 180); quad(100, 40, 6, 15, 0); quad(200, 0, 10, 10, 0, [9, 12, 12, 9]);
+  const { way, seed } = flatRoofs(new Float32Array(xyz), index), of = i => [...new Set(way.slice(6 * i, 6 * i + 6))];
+  assert.deepEqual([of(0), of(1), of(2)], [[30], [90], [255]]);
+  assert.equal(new Set(seed.slice(0, 6)).size, 1); assert.equal(new Set(seed.slice(6, 12)).size, 1); assert.notEqual(seed[0], seed[6]);
 });

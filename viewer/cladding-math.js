@@ -5,8 +5,9 @@ import { hash2 } from './treecards-math.js';
 
 /** Boards 11 cm to the weather. Walls sample with v = world up, so the boards lie level on every wall. */
 export const SIDING = { size: 1.1, px: 256, board: 0.11, relief: 0.012 };
-/** Granules in blotches a tab wide, with no direction: a slope's courses do not follow the world's axes. */
-export const SHINGLE = { size: 2.4, px: 256, tab: 0.3, relief: 0.006 };
+/** Courses 15 cm to the weather of tabs 30 cm wide, each course half a tab aside. u runs along the eave, v up the slope.
+ *  The tabs are all alike here: the shader gives each its own tone (`tpTab`, triplanar-math.js), so that no group of them comes again. */
+export const SHINGLE = { size: 2.4, px: 256, tab: 0.3, course: 0.15, relief: 0.006 };
 
 /** RGBA pixels of one tile of boards, px x px, seamless (the tile holds whole boards). */
 export function sidingPixels({ size, px, board } = SIDING) {
@@ -22,18 +23,16 @@ export function sidingPixels({ size, px, board } = SIDING) {
   return out;
 }
 
-/** RGBA pixels of one tile of shingles, px x px, seamless. */
-export function shinglePixels({ size, px, tab } = SHINGLE) {
-  const n = Math.round(size / tab), out = new Uint8Array(px * px * 4);
-  const smooth = (x, y, k) => { // noise of k cells to the tile, which wraps
-    const u = x / px * k, v = y / px * k, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, s = a * a * (3 - 2 * a), t = b * b * (3 - 2 * b);
-    const at = (p, q) => hash2((p + k) % k + 31 * k, (q + k) % k);
-    return (at(i, j) * (1 - s) + at(i + 1, j) * s) * (1 - t) + (at(i, j + 1) * (1 - s) + at(i + 1, j + 1) * s) * t;
-  };
-  for (let y = 0; y < px; y++) for (let x = 0; x < px; x++) {
-    const i = (y * px + x) * 4, lot = smooth(x, y, n) - 0.5, wide = smooth(x, y, 3) - 0.5, grain = hash2(x, y + 977) - 0.5;
-    const tone = Math.round(160 + 34 * lot + 14 * wide + 38 * grain);
-    out[i] = out[i + 1] = out[i + 2] = tone; out[i + 3] = Math.round(140 + 60 * lot + 90 * grain);
+/** RGBA pixels of one tile of shingles, px x px, seamless (the tile holds whole tabs and an even number of courses). */
+export function shinglePixels({ size, px, tab, course } = SHINGLE) {
+  const tabs = Math.round(size / tab), rows = Math.round(size / course), out = new Uint8Array(px * px * 4);
+  for (let y = 0; y < px; y++) {
+    const at = (y + 0.5) / px * rows, row = Math.floor(at), f = at - row, lap = Math.min(1, (1 - f) / 0.16); // f: from the foot of a tab to its head, under the next course's edge
+    for (let x = 0; x < px; x++) {
+      const u = ((x + 0.5) / px * tabs + row % 2 / 2) % tabs, slot = Math.min(1, Math.abs(u - Math.round(u)) / 0.045), grain = hash2(x, y + 977) - 0.5;
+      const i = (y * px + x) * 4, tone = 171 - 46 * (1 - lap) - 30 * (1 - slot) + 30 * grain;
+      out[i] = out[i + 1] = out[i + 2] = Math.round(tone); out[i + 3] = Math.round((225 - 130 * f) * (0.55 + 0.45 * slot) + 24 * grain);
+    }
   }
   return out;
 }

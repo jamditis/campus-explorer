@@ -18,6 +18,9 @@
 // of       the row that gives all that this one does not say
 import { ASPHALT } from './tone.js';
 
+// A town's roof: where it lies flat, it has sheets of some metres, and narrow ones when it is dark (tar paper)
+const ROOF = { recipe: 'flatroof', dirt: 0.28, sheet: 3, narrow: 1, mends: 0.45 };
+
 const ROWS = {
   asphalt: { picture: 'asphalt', size: 3.5, k: 0.8, relief: 0.8, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
   road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45 } },
@@ -53,6 +56,11 @@ const ROWS = {
 
   rooftile: { picture: 'rooftile', drawn: true, k: 1, relief: 1, rough: 0.75, env: 0.5, weather: [0.70, 0.45, 2, 1] },
   shingle: { picture: 'shingle', drawn: true, k: 0.9, relief: 0.8, rough: 0.95, env: 0.2, weather: [0.60, 0.60, 2, 1] },
+  plaster_roof: { of: 'plaster', wear: ROOF },
+  concrete_roof: { of: 'concrete', wear: ROOF },
+  metal_roof: { of: 'metal', wear: ROOF },
+  ribbed_roof: { of: 'ribbed', wear: ROOF },
+  shingle_roof: { of: 'shingle', wear: ROOF },
 };
 
 /** Every kind with all its numbers: `base` is the category it belongs to, which shares its shader. */
@@ -67,6 +75,7 @@ const NAMES = [
   ['gravel', /river/i, 'river'],
   ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
   ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p|^fn_lot_/, 'lot'], ['asphalt', /^(?!.*roof)/i, 'road'],
+  ...['plaster', 'concrete', 'metal', 'ribbed', 'shingle'].map(category => [category, /^roof_/, `${category}_roof`]),
   ['concrete', /walk_squares/i, 'squares'], ['concrete', /^kerb/, 'kerb'],
 ];
 
