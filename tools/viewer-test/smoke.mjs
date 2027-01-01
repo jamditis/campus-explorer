@@ -624,13 +624,19 @@ try {
       // a first visit (a page of its own) opens on the welcome card, with the top bar hidden until a choice
       await comes(p, PHONE_S, 'phone profile: the welcome card did not show', shows, '#welcome');
       assert.equal(await p.isVisible('#top'), false, 'the top bar shows under the welcome card');
-      await p.tap('#welcome-above');
+      assert.ok(await p.evaluate(() => { // it closes only when there is a view behind it that answers
+        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
+        return (getComputedStyle(document.getElementById('welcome-close')).visibility === 'hidden') === up;
+      }), 'phone profile: the close button of the welcome card shows while the campus loads, or does not show after it');
+      await p.tap('#welcome-find');
       assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
         const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
         return l.hidden || l.classList.contains('lift') || !document.documentElement.classList.contains('poster') && bar;
       }), 'phone profile: nothing shows after the welcome tap that the campus still loads');
       await comes(p, PHONE_S, 'phone profile: the top bar did not show after the welcome tap', shows, '#top');
+      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
+      await p.evaluate(() => document.activeElement.blur());
       await p.tap('#walk');
       await comes(p, FOOT_S, inVain('the Walk tap did not reach walk mode with the walker placed'), () => window.__campus.app.state.mode === 'walk' && !window.__campus.app.player.busy);
       await p.touchscreen.tap(300, 420); // the first touch on the view brings up the touch controls

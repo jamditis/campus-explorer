@@ -109,5 +109,6 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/map-campus.json`, `viewer/map-bloomfield.json` | The small map's lines of each place: streets, walks, tracks, water, green and building outlines, built by `tools/places/build_map.py` from OpenStreetMap and Bloomfield's plan |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
+| `viewer/place-*.webp` | The two small pictures of the start card, one for each campus, shot from `tools/viewer-test/poses/places.json` |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |
 | `viewer/paths-bloomfield.json`, `viewer/paths-blocked-bloomfield.json` | The same two files for Bloomfield; the viewer does not load them yet |

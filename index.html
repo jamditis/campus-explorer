@@ -60,7 +60,7 @@ try {
     <div class="load-mark"><img src="./viewer/crest.svg" alt="" width="72" height="72" fetchpriority="high" onload="this.parentNode.classList.add('in')"></div>
     <h2 class="load-title">Montclair State University</h2>
     <progress id="load-bar" max="1" value="0" aria-label="Loading the campus"></progress>
-    <p id="load-text" role="status" aria-live="polite">Preparing campus…</p>
+    <p id="load-text" role="status" aria-live="polite" tabindex="-1">Preparing campus…</p>
   </div>
   <p class="load-credit">Map data © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a> · buildings © <a href="https://github.com/microsoft/GlobalMLBuildingFootprints" target="_blank" rel="noopener">Microsoft</a> · <a href="https://opendatacommons.org/licenses/odbl/" target="_blank" rel="noopener">ODbL</a></p>
 </div>
@@ -146,23 +146,33 @@ try {
   </div>
 </section>
 <section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
-  <img class="welcome-crest" src="./viewer/crest.svg" alt="" width="56" height="56">
-  <h2 id="welcome-title">Montclair State University</h2>
-  <p id="welcome-now"></p>
-  <div class="welcome-actions">
-    <button type="button" id="welcome-walk" class="primary">Walk around campus</button>
-    <button type="button" id="welcome-above">Look from above</button>
-    <button type="button" id="welcome-bloomfield">Bloomfield campus</button>
-    <button type="button" id="welcome-day" hidden>See it by day</button>
+  <div class="welcome-head">
+    <img src="./viewer/crest.svg" alt="" width="44" height="44">
+    <h2 id="welcome-title">Montclair State University</h2>
+    <p id="welcome-now"></p>
   </div>
+  <div class="welcome-places">
+    <button type="button" id="welcome-walk"><span><span class="sr-only">Walk in </span>Montclair</span></button>
+    <button type="button" id="welcome-bloomfield"><span><span class="sr-only">Walk in </span>Bloomfield</span></button>
+  </div>
+  <button type="button" id="welcome-find" class="welcome-row"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8.5 3a5.5 5.5 0 1 0 .01 0M12.6 12.6 17 17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Find a building or room</span></button>
+  <button type="button" id="welcome-day" class="welcome-row" hidden><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 6.5a3.5 3.5 0 1 0 .01 0M10 1.8v1.7M10 16.5v1.7M1.8 10h1.7M16.5 10h1.7M4.2 4.2l1.2 1.2M14.6 14.6l1.2 1.2M15.8 4.2l-1.2 1.2M5.4 14.6l-1.2 1.2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg><span>See it by day</span></button>
+  <button type="button" id="welcome-close" class="icon" aria-label="Close and look from above" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
 </section>
 <script>
-if (document.documentElement.classList.contains('poster')) {
-  document.getElementById('welcome').hidden = false;
-  // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
-  for (const way of ['walk', 'above']) document.getElementById(`welcome-${way}`).onclick = () => {
-    window.campusAsked = way; document.getElementById('welcome').hidden = true; document.documentElement.classList.remove('poster');
-  };
+{
+  const $ = id => document.getElementById(id), page = document.documentElement, load = $('load');
+  // the two small pictures are asked for when the large still is there, so they never hold it up
+  const still = new Image(); still.fetchPriority = 'high';
+  still.onload = still.onerror = () => page.classList.add('still'); // style.css names them
+  still.src = getComputedStyle(load).getPropertyValue('--still').trim().replace(/^url\(["']?|["']?\)$/g, '');
+  if (page.classList.contains('poster')) {
+    $('welcome').hidden = false;
+    // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
+    for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
+      window.campusAsked = way; $('welcome').hidden = true; page.classList.remove('poster'); $('load-text').focus();
+    };
+  }
 }
 </script>
 <section id="error" class="card" role="alert" hidden><h2 id="error-title">Couldn’t open the campus</h2><p id="error-text"></p><button type="button" id="retry">Try again</button></section>
