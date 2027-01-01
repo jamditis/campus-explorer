@@ -174,11 +174,6 @@ app.setLens = (deg, { near = 0.3, ease = false } = {}) => {
 };
 /** Trees, levels, grass and shadows for the camera as it is now, not at the next 250 ms refresh (a cut in the film). */
 app.refreshView = () => { camera.updateMatrixWorld(); scenery.refresh(performance.now()); };
-/** Draw the whole campus with another camera into `target` (the minimap). The main view's tree and size culling is undone for the picture. */
-app.renderPlain = (camera2, target) => { const landBack = app.world.wholeLand(); scenery.trees.showAll(); nightSky.setVisible(false); app.trains?.show(false); app.weather.show(false);
-  try { app.look.renderPlain(camera2, target); } finally { landBack(); app.trains?.show(true); app.weather.show(true); nightSky.setVisible(true); scenery.trees.update(true); } // or the trees would stay as the map has them
-};
-
 /** The weather (viewer/weather.js): clear until someone sets it. set(name, { seconds, by }), event 'weather'. */
 app.weather = createWeather(app, { trees: scenery.trees, sky: nightSky });
 createBeacons(app); // the red lamps of the TV tower flash

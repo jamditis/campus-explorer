@@ -160,8 +160,8 @@ in the viewer:
 
 1. `hand/NAME.py` draws the building with a hole in its wall (`doorway.hole` or `doorway.sides`) and hangs the door
    (`doorway.leaves(w, KEY, s, z, origin)`). `KEY` is the door's name.
-2. `rooms/NAME.py` has the same `KEY` and `room(p)`, which returns the `door`, the `ring` of the inside, the `outline` of the
-   building, `floor`, `ceiling` and `draw(m)`. It can import its building as `hand_NAME`. A part that moves is a node of its own:
+2. `rooms/NAME.py` has the same `KEY` and `room(p)`, which returns the `door`, the `ring` of the inside, `floor`, `ceiling` and
+   `draw(m)`. It can import its building as `hand_NAME`. A part that moves is a node of its own:
    `m.named("MOVE_...", {"move": {...}})` with a door's extras and `seconds` and `rest`.
 3. Build the town (below), then the rooms:
 

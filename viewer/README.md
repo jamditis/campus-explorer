@@ -13,7 +13,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees); heights on the detail levels without a collision tree |
 | `viewer/cladding-math.js` | Boards of house walls and shingles of roofs as pictures drawn in code (pure) |
 | `viewer/walk-math.js` | The joints of the town's concrete walks, drawn in the ground shader from one number a point (`_way`), no triangles (pure, tested) |
-| `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers, rays and the minimap keep the tile's own |
+| `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers and rays keep the tile's own |
 | `viewer/near-math.js` | Which tiles are in memory in full, on phones and computers: a ring round the visitor (on a computer as wide as the screen needs) and the way ahead, what the film shows next, under a cap in bytes (`tools/viewer-test/nearcount.mjs` counts what the caps come to on a built site) |
 | `viewer/upload.js` | Sends a new tile to the graphics chip in steps, before it joins the scene, so that no frame sends it all |
 | `viewer/parts.js`, `viewer/slots.js` | One draw for many parts: the plain solid meshes of all tiles lie in shared buffers, one set for each kind of material, and one draw shows what the camera sees of each; `slots.js` (pure, tested) hands out the room in a buffer |
@@ -43,7 +43,8 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/precip.js`, `viewer/weather-sound.js` | Falling rain, snow and splashes; rain and thunder from recordings; each loaded with the first weather that needs it |
 | `viewer/lamp-math.js`, `viewer/lamp-glsl.js`, `viewer/window-math.js` | The night: which glass is a lamp and one map of the light all lamps throw; the shader text that lights every material from it; which panes are one room and which rooms are lit |
 | `viewer/camera.js`, `viewer/tour.js`, `viewer/view-owner.js` | Eased camera moves; guided tour; the one owner of the view (tour, measure, film, follow me) |
-| `viewer/hud.js`, `viewer/map-picture.js`, `viewer/map-marks.js`, `viewer/labels.js` | Compass, scale bar, position readout, minimap (its picture is read back without holding up the view; `map-marks.js` marks the buildings with a room); place labels |
+| `viewer/hud.js`, `viewer/labels.js` | Compass, scale bar, position readout, the frame of the small map with its arrow and clicks; place labels |
+| `viewer/map-draw.js`, `viewer/map-math.js` (pure, tested) | The small round map, drawn from lines and turned with the view; its colours by day and night, its scale, turn and rim. Loaded when the map first shows |
 | `viewer/measure.js` | Measuring tool |
 | `viewer/cinema.js`, `viewer/film-shots.js`, `viewer/film-plan.js` | Film: the idle screensaver; the player, its library of shots as plain data (a new shot is one entry in `SHOTS`), and the planner that draws each film anew |
 | `viewer/sound.js`, `sound-levels.js`, `sound-bed.js`, `sound-life.js`, `sound-walk.js`, `sound-math.js` | Sound behind the speaker button: every sound as loud as it is in the world beside the others (one table, `sound-levels.js`); beds by season, hour and place, played in random passages so nothing repeats; single calls in real trees, the running trains and Cole Hall's bell on the hour; doors, walls that dull the outside. Real recordings only, but for Screech's jump call (`viewer/sound/`, `CREDITS.md`), cut by `tools/sound/cut.py` |
@@ -99,6 +100,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/rooms.json` | Room numbers and interior volumes, built in the site build by `tools/places/build_rooms.py` from `blender/scripted/<area>/interior.json`; not committed |
 | `viewer/indoor.json` | The walking graph inside each building with rooms (doors, corridors, stairs, lifts), built in the site build by `tools/places/build_indoor.py` from the same plans; not committed |
 | `viewer/places.json` | Place names from OpenStreetMap, built by `tools/places/build_places.py` |
+| `viewer/map-campus.json`, `viewer/map-bloomfield.json` | The small map's lines of each place: streets, walks, tracks, water, green and building outlines, built by `tools/places/build_map.py` from OpenStreetMap and Bloomfield's plan |
 | `viewer/paths.json` | Walkable path graph (OSM) with slopes (3DEP) and building entrances, built by `tools/places/build_paths.py` |
 | `tools/viewer-test/poster.mjs`, `viewer/poster-*.webp` | The opening posters: six stills of the settled opening view with the trees of summer, autumn and winter, wide and tall, rendered from a built site. Render them anew when the opening view looks different (AGENTS.md rule 9) |
 | `viewer/paths-blocked.json` | The path edges a walker cannot follow on the model (a bank, a gap), which no route takes; written by `tools/viewer-test/routecheck.mjs` |

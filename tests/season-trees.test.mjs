@@ -29,7 +29,3 @@ test('of several days asked for one after the other the last one stays', async (
   broken = false; const p = page(); await until(() => p.far()); p.trees.setSeason(december()); p.trees.setSeason(seasonAt(dayOf(6, 21))); await wait(40);
   assert.equal(p.down(), 0); assert.equal(p.trees.day, dayOf(6, 21)); assert.equal(woodsBare(p.look.woods), 0);
 });
-test('the map\'s picture has all its trees in summer green, the town\'s too, and the view after it has the day again', async () => {
-  broken = false; const p = page(); await until(() => p.far()); await p.trees.setSeason(december()); assert.ok(p.down() > 0.6);
-  p.trees.showAll(); assert.equal(p.down(), 0); p.trees.update(true); assert.ok(p.down() > 0.6); assert.equal(p.trees.day, dayOf(12, 23));
-});

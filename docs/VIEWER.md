@@ -42,7 +42,7 @@ heading, and some are a label or the first words of a paragraph in that file.
 - [trains.md](viewer/trains.md): "Trains"
 - [bloomfield.md](viewer/bloomfield.md): "Bloomfield", "Small rooms", "Cards", "What is saved", "Street kit"
 - [sound.md](viewer/sound.md): "Ambient sound", "The mix"
-- [walking.md](viewer/walking.md): "Moving to a place", "Walking character", "Follow me", "Finds"
+- [walking.md](viewer/walking.md): "Moving to a place", "Small map", "Walking character", "Follow me", "Finds"
 - [directions.md](viewer/directions.md): "Path network", "Walking directions", "Navigation HUD", "Directions to a room"
 - [interiors.md](viewer/interiors.md): "Interiors", "Interior light"
 - [testing.md](viewer/testing.md): "Testing"

@@ -157,11 +157,9 @@ export function createSky(app) {
   app.on('sun', place);
   app.on('camera', follow);
   app.on('quality', onResize); app.on('resize', onResize);
-  // renderPlain (the minimap) draws without the sky
   return {
     get stars() { return starCount; },
     get moon() { return moonNow; },
-    setVisible(on) { group.visible = on; },
     setVeil(v) { if (v !== veil) { veil = v; show(); } },
   };
 }

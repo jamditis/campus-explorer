@@ -2,8 +2,21 @@
 
 ## Moving to a place
 
-Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the minimap keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
+Search results, place labels and the guided tour fly to a place through `app.placePose` and `app.flyTo(pose, { land: true })`; the small map keeps the current camera offset and lands too. The first guess of the ground uses collision that is already built (it never stalls a frame), else the full lookup where the tiles are in, else the last detail level there, within 1 m (`world.roughGroundAt`), else the campus floor (`bounds.min.y + 20`; far-field ground wider than 1 km does not count toward `bounds`, `inCampusBox`: the north model's `BD_farfield_3DEP_ortho` reaches y -54 and had put that floor 150 m underground).
 That guess is often wrong: far from the view the collision is not built and the tiles may not be in, so without the landing step a camera framed on the floor fallback could end under a hill or a roof. On arrival the landing step waits for the tiles under the target and the camera, builds their collision, and applies `landPose` (`viewer/pose-math.js`): a target off the ground moves to the highest surface there and the camera moves with it; a camera less than `CLEARANCE` (3 m) above the highest surface under it is lifted. The landing is the last step of the move: user input on the view, a new move or a mode change stops it, and `flyTo` resolves after it. Permalinks, the overview and the top view are poses, not places: they are not landed.
+
+## Small map
+
+`viewer/hud.js` holds the frame, the arrow and the clicks; `viewer/map-draw.js` draws the ground from `viewer/map-<place>.json`. Both files come when the map first shows, one place at a time, so a phone that keeps the map closed fetches neither.
+
+- **Shape and turn.** The map is round. What the view looks at is at its top, and the visitor stands at 64 % of its height, so more of it shows what lies ahead. The N on the rim marks north. With reduced motion north stays up, the visitor is in the middle and the arrow turns: a map that turns moves the whole circle.
+- **Scale.** 200 m across on foot. In the air it grows with the height, from 260 m to at most 900 m (`SPAN`). A smaller map shows less ground at the same scale (`px` a metre), so names and streets keep their size on a phone. Houses, walks and service roads go when the map shows more ground.
+- **Signs.** The nearest station stands at the rim, in its own direction and with its distance, when it lies outside. A walker's street is named at the foot, and a building within 8 m on the building itself, when the name has room (`hallAt`, `streetAt`).
+- **Rooms.** A building with a room behind its door (`viewer/smallrooms.json`) has a cream outline and a warm light. The map finds the building's outline by the middle of the room, so a new room needs nothing here.
+- **Colours.** `COLOURS` in `viewer/map-math.js` has a set for the day and one for the night (sun more than 3 degrees down). `tests/map-math.test.mjs` holds the arrow, the buildings and the streets at 3 to 1 against the ground, and names at 4.5 to 1.
+- **Clicks and keys.** A click moves the view to the ground drawn there. The arrow keys move it 20 m up, down, left or right on the map as it is turned.
+
+To build the files again after a building or a street changes: `python tools/places/build_map.py CAMPUS_OSM.json BLOOMFIELD_OSM.json`; the script says where the two extracts come from.
 
 ## Walking character
 

@@ -19,7 +19,7 @@ function stage({ profile = 'full', precip = null, wood = async () => {} } = {}) 
     hushed: 0, said: [], toast(t) { a.said.push(t); }, redraw() { a.frames++; return true; }, invalidate() {}, sinceInput: () => a.idle,
     run(seconds) { const n = a.frames; for (let i = 0; i < Math.round(seconds * 60); i++) { a.t += 1000 / 60; a.idle += 1 / 60; a.emit('frame', { dt: 1 / 60, time: a.t }); a.emit('drawn'); } return (a.frames - n) / seconds; },
   };
-  const drops = { createPrecip: async () => ({ advance() {}, update(w, share) { a.share = share; }, show() {} }) };
+  const drops = { createPrecip: async () => ({ advance() {}, update(w, share) { a.share = share; } }) };
   a.weather = createWeather(a, {
     trees: { setBare(v, on) { a.cold = on; if (v !== (a.bare.at(-1) ?? 0)) a.bare.push(v); }, bareTrees: async () => { a.grown++; await wood(); return a.twigs = { busy: false, warm() { a.warmed++; } }; } },
     precip: precip ? async n => precip(n, drops) : async () => drops, sound: async () => ({ createWeatherSound: () => ({ update(level) { a.heard = level; }, thunder: b => a.thunder.push(b), hush() { a.hushed++; } }) }),

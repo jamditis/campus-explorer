@@ -337,7 +337,6 @@ export function createGrownTrees({ renderer, scene, look }, changed) {
       const here = new Set(list.map(t => t.key)); for (const [key, f] of forms) if (!here.has(key)) { for (const s of Object.values(f.sets)) if (s) drop(s); forms.delete(key); }
       renew();
     },
-    hide() { for (const s of all) for (const P of s.at) for (const o of P.meshes) o.visible = false; },
     reset() { for (const s of [...all]) drop(s); forms.clear(); },
     /** The bare wood of a tree in reach has not grown yet: what a snow waits for. */
     get busy() { return [...forms.values()].some(f => f.asked.bare < Infinity && !f.sets.bare?.on); },

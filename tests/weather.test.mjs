@@ -159,14 +159,6 @@ test('one key light at every hour: the sun, then the light of the night, turned 
   assert.deepEqual(W.keyDirection(at(30), 30, false).map(v => +v.toFixed(6)), at(30).map(v => +v.toFixed(6))); assert.ok(W.keyDirection(at(30), 30, true)[1] > 0.95); assert.ok(W.keyDirection(at(-9), -9, false)[1] > 0.5);
 });
 
-test('the small map gets the sky light of a clear afternoon at every hour and in every weather', () => {
-  const of = (name, el) => W.skyMissing(W.STATES[name], el);
-  assert.ok(of('clear', 42) < 0.01, 'nothing is missing on a clear afternoon');
-  assert.equal(of('clear', -20), 1, 'after dark all of it is'); assert.equal(of('storm', -20), 1);
-  assert.ok(of('clear', 5) > 0.4 && of('clear', 5) < of('clear', -4), 'a low sun leaves part of it');
-  assert.ok(of('storm', 42) > 0.8 && of('snow', 42) > 0.4 && of('snow', 42) < 0.6, 'a black sky gives almost none, a snow sky half');
-});
-
 test('the light on the ground only falls from sunset into the night: no dark gap after the sun has gone', () => {
   const of = (name, el) => { const L = W.light(W.STATES[name], el); return L.hemi + L.key; };
   for (const name of ['clear', 'cloudy']) for (let el = -4; el > -14; el -= 0.5) assert.ok(of(name, el - 0.5) <= of(name, el) + 1e-9, `${name} at ${el - 0.5}`);

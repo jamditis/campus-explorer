@@ -48,6 +48,5 @@ export async function createPrecip(app) {
         p.u.uShift.value.fromArray(shiftOf(way ?? v.map(a => a * run.clock), ahead.clone().add(c.position).toArray(), box)); p.u.uVel.value.fromArray(v); p.u.uSize.value.z = px;
       }
     },
-    show(on) { for (const p of all) { if (!on) p.was = p.m.visible; p.m.visible = on && p.was; } },
   };
 }

@@ -153,7 +153,7 @@ try {
     assert.equal(await app(() => window.__campus.app.season), true, 'by the date as the page opens');
     await down(false); await date('2026-12-21'); await down(true);
     await app(() => { document.getElementById('sky').open = true; }); await page.click('#trees-summer'); await down(false);
-    assert.equal(await app(() => { window.__campus.app.renderPlain(window.__campus.app.camera, null); return localStorage.getItem('campus-trees'); }), 'summer', 'kept for the next visit');
+    assert.equal(await app(() => localStorage.getItem('campus-trees')), 'summer', 'kept for the next visit');
     await page.click('#trees-date'); await down(true); await page.click('#sun-reset'); await down(false);
   });
   await beginPart(1);
