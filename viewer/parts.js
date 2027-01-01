@@ -124,7 +124,7 @@ export function createParts(renderer, scene) {
   /** Where `o` finds its pages: the lot of its kind. The campus's tiles share one; with `own` the meshes of one matrix have one of their own. null: it is no part. */
   function lotOf(o, own) {
     const m = o.material; if (!looks.has(m)) looks.set(m, lookOf(m, renderer, shared)); const look = looks.get(m); if (look === null) return null;
-    const a = o.geometry.attributes.position, mine = own && a.normalized && listOf(a) instanceof Int16Array, layout = layoutOf(o, mine), key = `${layout.key}|${look}`, place = mine ? o.matrixWorld.elements.join() : '';
+    const a = o.geometry.attributes.position, mine = own && a.normalized && listOf(a) instanceof Int16Array, layout = layoutOf(o, mine), key = `${layout.key}|${look}`, place = mine ? o.matrixWorld.elements.join() : own ? 'apart' : ''; // never on a page with the campus
     if (!kinds.has(key)) kinds.set(key, { key, layout, of: m, pages: [], tables: [], lots: new Map(), stand: standIn(m, o) });
     const kind = kinds.get(key); if (!kind.lots.has(place)) kind.lots.set(place, { key: place, kind, frame: mine ? o.matrixWorld.clone() : null, pages: [], points: 0, corners: 0, wait: 0, waitCorners: 0 }); // points, corners: those it has; wait: those still to come
     return kind.lots.get(place);

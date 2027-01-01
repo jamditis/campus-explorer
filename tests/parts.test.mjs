@@ -236,3 +236,8 @@ test("Bloomfield's squares keep the numbers of their files: each has pages of it
   assert.deepEqual([0, 3, 4].map(i => [0, 1, 2].map(k => f.getInt16(i * 12 + k * 2, true))), [[0, 0, -32768], [1, 0, -32768], [32767, 5, 7]]); assert.deepEqual([0, 3].map(i => f.getUint8(i * 12 + part.offset)), [0, 1]); assert.equal(f.getInt8(normal.offset + 2), 127);
   s.parts.release(a); assert.equal(s.parts.stats.pages, 1); s.parts.again(b); assert.equal(s.parts.stats.parts, 1); s.parts.release(b); assert.deepEqual([s.parts.stats.kinds, s.gl.all.size], [0, 0]);
 });
+
+test('what is planned apart never shares a page with the campus, in whole numbers or not', () => {
+  const s = setup(), o = mesh(0, 0, 0), town = new THREE.Group().add(o); tile(s.scene, s.parts, mesh(3, 0, 0)); s.parts.plan(town, { apart: true }); s.parts.put(o); s.scene.add(town);
+  assert.deepEqual([s.parts.stats.kinds, s.parts.stats.pages], [1, 2]); assert.equal(draw(s).length, 6);
+});
