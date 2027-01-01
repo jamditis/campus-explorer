@@ -305,7 +305,7 @@ export function createUI(app) {
     if (r.place === BLOOMFIELD) { app.toBloomfield(); return; }
     if (r.place === MONTCLAIR) { app.toMontclair(); return; }
     const walk = (app.state.mode === 'walk') !== other;
-    const routed = walk && !app.away && !r.map && !r.place.foot; // the campus's directions, which name the place themselves
+    const routed = walk && (r.map ?? null) === (app.away ?? null) && !r.place.foot; // directions, which name the place themselves
     if (!routed && !tools.labels?.visible) toast(r.place.name);
     if (routed) app.walkTo(r.place); else app.goToFound(r.place, { map: r.map, walk });
   }

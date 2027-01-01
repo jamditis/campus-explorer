@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parsePaths, snap, route, approach, goalsFor, walkMinutes, STEPS, STEEP, STREET } from '../viewer/route-math.js';
+import { parseIndex } from '../viewer/find.js';
+import { parsePaths, snap, route, approach, goalsFor, frontsOf, walkMinutes, STEPS, STEEP, STREET, CROSSING } from '../viewer/route-math.js';
 
 const near = (a, b, tol, msg) => assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`);
 
@@ -187,9 +188,27 @@ test('the graph of Bloomfield leads from the station to each of its entrances, m
   const from = places.find(p => p.name === 'Bloomfield station'), to = places.filter(p => p !== from && g.entrances.has(p.osm));
   assert.ok(to.length > 30, `${to.length} places with an entrance`);
   let all = 0, street = 0;
-  for (const p of to) { const r = route(g, from, p) ?? route(open, from, p); assert.ok(r, p.name); // (over a blocked edge where no other way is left, as route.js does)
+  const go = p => route(g, from, p, { goals: frontsOf(g, p) }) ?? route(open, from, p, { goals: frontsOf(open, p) }); // (over a blocked edge where no other way is left, as route.js does)
+  for (const p of to) { const r = go(p); assert.ok(r, p.name);
     all += r.length; street += r.street; }
   assert.ok(street < all * 0.1, `${Math.round(street)} of ${Math.round(all)} m along a street`);
+  const limit = json('bloomfield.json').limit, index = parseIndex(json('search.json'), [null, 'bloomfield']), lost = [];
+  for (const road of index.roads.filter(r => r.map === 'bloomfield')) for (const [number, , x, z, fx, fz] of road.numbers.filter((_, i) => i % 5 === 0)) {
+    if (x < limit.x0 || x > limit.x1 || z < limit.z0 || z > limit.z1) continue;
+    const r = go({ x, z, r: 8, foot: { x: fx, z: fz } }); if (!r || g.edges[r.goal.edge].flags & (STREET | CROSSING)) lost.push(`${number} ${road.name}`);
+  }
+  assert.deepEqual(lost, [], 'an address with no route, or with one that ends on a roadway');
+});
+
+test('a route to a place whose door is not known ends on the walk before it', () => {
+  // a street (z 0) with a walk on each side (z 6 and -6), and a path of 20 m from the near walk to a building at (50, 30)
+  const json = { nodes: [0, 0, 100, 0, 0, 6, 50, 6, 100, 6, 0, -6, 100, -6, 50, 26], edges: [[0, 1, STREET, 0], [2, 3, 0, 0], [3, 4, 0, 0], [5, 6, 0, 0], [3, 7, 0, 0], [2, 5, CROSSING, 0]] };
+  const hall = { osm: 'way/1', x: 50, z: 30, r: 5 }, at = (g, p) => frontsOf(g, p).map(o => [o.x, o.z]), guess = parsePaths({ ...json, entrances: [{ osm: 'way/1', node: 7, mapped: false }] });
+  assert.deepEqual(at(guess, hall), [[50, 18]], 'eight metres before the end of the path');
+  const known = parsePaths({ ...json, entrances: [{ osm: 'way/1', node: 7, mapped: true }] }); assert.deepEqual(frontsOf(known, hall), [{ node: 7, mapped: true }]);
+  // a house on a street: the walk on its side, also where the other one or the street is as near to its middle
+  assert.deepEqual(at(guess, { x: 80, z: -20, r: 8, foot: { x: 80, z: 0 } }), [[80, -6]]);
+  assert.deepEqual(at(guess, { x: 20, z: 0, r: 8, foot: { x: 20, z: 0 } }).map(([x, z]) => [x, Math.abs(z)]), [[20, 6]], 'a corner has a walk beside it');
 });
 
 test('a walk begins on the way to the door, eight metres before it, and looks at it', () => {

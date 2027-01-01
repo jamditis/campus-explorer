@@ -13,7 +13,7 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 
 ### The graph of a town
 
-`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer does not load it yet. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
+`python3 tools/places/build_paths.py --cache DIR --place bloomfield` builds `viewer/paths-bloomfield.json`, in the same format, for a town of `tools/town/`. The viewer loads it with the first walk to a place there. The same rules apply, and `tools/places/town_walks.py` adds what a town needs:
 
 - Every way ends at the town's limit (`limit` in `viewer/bloomfield.json`).
 - The model draws a strip of lawn between the curb and the walk, and the sidewalks of the map lie up to a few metres beside the drawn ones. A point of a walk that lies on lawn in `plan.json` goes to the drawn walk, up to 4 m away.
@@ -28,6 +28,12 @@ Ways marked indoor, corridors, ways on another level, and any stretch that runs 
 In walk mode "Go to a place" (under "Use my location") opens the same search as the main one (`app.finder`), over the campus alone. With an empty box it offers the last two places walked to and then the places most visitors look for (`suggestPlaces` in `places.js`), nearest first, each with its distance in a straight line; the arrow keys step through the list. The main search and the place labels lead there too: a pick is a walk in walk mode and a flight in the other modes (`app.pickPlace`), and the small button beside each result does the other of the two (Shift and Enter on the keyboard). `app.walkTo` starts a walk from any mode: at the campus's start when the view is a wide one or looks at the place itself, else where the view looks.
 Choosing a place routes from the walker: the GPS point when follow me is on (`player.guide`), else where they stand. `route-math.js` snaps the start onto the nearest usable edge within 120 m (part way along it; if that piece of path cannot reach the place, the next of the six nearest edges), then runs A* to the place's entrances from `paths.json` (a place with none, such as a lot or a field, ends at the nearest point on a path beside it). When the route starts more than 8 m from the walker, the card says how far. Streets count 1.25 times their length, so a footway is preferred where one runs alongside. The step-free box leaves out steps and steep edges; if nothing is left, it says there is no step-free route on the path map.
 The card gives the walk in metres and minutes at 1.3 m/s, and says "Entrance approximate" when the entrance is a guess from the path map (UNVERIFIED), and when the route has stairs or steep stretches. The graph is fetched the first time the picker opens (29 kB gzipped). Leaving walk mode clears the route. A room routes on inside the building (see "Directions to a room").
+
+### Directions in Bloomfield
+
+"Go to a place" works the same way in Bloomfield, on the paths of the town (`app.away` names the files: `paths-bloomfield.json`, `paths-blocked-bloomfield.json`). The picker looks through the names, shops, corners and addresses of the town alone. A trip between the two places ends the route.
+The doors of the town are guesses, so a route ends on the walk before the place, and the walker turns to face the building (`frontsOf` in `route-math.js`). A house, a shop or a corner (`foot` in `viewer/search.json`) has the walk on its side of the street. A path that ends at a building is left 8 m before its end. A mapped entrance is the end itself. The ribbon is laid again each time a square of the town comes in.
+"Use my location" does not work there yet, so its button is hidden.
 
 ### Navigation HUD
 

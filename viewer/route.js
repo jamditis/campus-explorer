@@ -1,10 +1,10 @@
-// Walking directions in walk mode: pick a building, place or room, get a route along the campus paths to its
-// entrance (viewer/paths.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
+// Walking directions in walk mode: pick a building, place or room, get a route along the paths of the place shown
+// (the campus, or Bloomfield) to its entrance (viewer/paths.json, paths-bloomfield.json, A* in route-math.js), and for a room on inside to the room (viewer/indoor.json,
 // indoor-math.js). Starts from the walker: the GPS position when follow me is on, else wherever they stand in
 // the model. viewer/nav.js draws the route and guides.
 import { suggestPlaces } from './places.js';
 import { roundDistance } from './nav-math.js';
-import { parsePaths, route as findRoute, walkMinutes } from './route-math.js';
+import { frontsOf, parsePaths, route as findRoute, walkMinutes } from './route-math.js';
 import { parseIndoor, roomRoute, STAIR, LIFT } from './indoor-math.js';
 import { volumeAt, floorAt, roomHere } from './rooms-math.js';
 
@@ -28,16 +28,22 @@ export function createRoute(app) {
   box.append(open, pick, card);
   const input = pick.querySelector('.route-search'), list = pick.querySelector('.route-results'), free = pick.querySelector('.route-stepfree');
 
-  let graph = null, unblocked = null, loading = null, indoor = null, indoorLoading = null, current = null, ask = 0;
+  const maps = new Map(); // the place shown (app.away) -> its paths: { graph, unblocked, loading }
+  const here = () => { const id = app.away ?? null; if (!maps.has(id)) maps.set(id, { graph: null, unblocked: null, loading: null }); return maps.get(id); };
+  let indoor = null, indoorLoading = null, current = null, ask = 0;
   // a failed fetch is not kept, so the next try fetches again
   // with the edges the walker cannot follow on the model (paths-blocked.json, tools/viewer-test/routecheck.mjs); a
   // missing list blocks nothing
-  const blocked = () => fetch('./viewer/paths-blocked.json').then(r => (r.ok ? r.json() : null)).catch(() => null);
-  const loadGraph = () => loading ??= Promise.all([fetch('./viewer/paths.json').then(r => r.json()), blocked()])
-    .then(([j, b]) => { unblocked = b ? parsePaths(j) : null; return (graph = parsePaths(j, b)); })
-    .catch(() => { loading = null; return (graph = null); });
+  const loadGraph = () => {
+    const map = here(), of = app.away ? `-${app.away}` : '', blocked = () => fetch(`./viewer/paths-blocked${of}.json`).then(r => (r.ok ? r.json() : null)).catch(() => null);
+    return map.loading ??= Promise.all([fetch(`./viewer/paths${of}.json`).then(r => r.json()), blocked()])
+      .then(([j, b]) => { map.unblocked = b ? parsePaths(j) : null; return (map.graph = parsePaths(j, b)); })
+      .catch(() => { map.loading = null; return (map.graph = null); });
+  };
   // a place every way to which crosses a blocked edge still gets a route, over it: better than none
-  const outdoor = (from, place, opts) => findRoute(graph, from, place, opts) ?? (unblocked && findRoute(unblocked, from, place, opts));
+  // (in the town the doors are guesses, so a walk ends on the sidewalk before the place)
+  const way = (g, from, place, opts) => findRoute(g, from, place, app.away ? { ...opts, goals: frontsOf(g, place, opts) } : opts);
+  const outdoor = (from, place, opts) => { const { graph, unblocked } = here(); return way(graph, from, place, opts) ?? (unblocked && way(unblocked, from, place, opts)); };
   // the indoor graphs, the first time a room is chosen
   const loadIndoor = () => indoorLoading ??= fetch('./viewer/indoor.json').then(r => r.json()).then(j => (indoor = parseIndoor(j)))
     .catch(() => { indoorLoading = null; return (indoor = null); });
@@ -49,10 +55,10 @@ export function createRoute(app) {
   open.onclick = () => showPick(pick.hidden);
   pick.querySelector('.route-close').onclick = () => showPick(false);
   // with nothing typed: where the last walks went, then the places most people look for, nearest first
-  const last = [];
+  let last = [];
   function offer() {
     const from = player.guide ?? player.position;
-    const asked = input.value.trim(), found = asked ? app.finder.find(asked, { limit: 6, only: null }) : { results: [], note: '' };
+    const asked = input.value.trim(), found = asked ? app.finder.find(asked, { limit: 6, only: app.away ?? null }) : { results: [], note: '' };
     const places = asked ? found.results.map(h => h.place) : suggestPlaces(app.places ?? [], from.x, from.z, last, 6);
     const note = text(found.note, 'route-none'); note.setAttribute('role', 'status');
     list.replaceChildren(...(found.note ? [note] : []), ...places.map(place => {
@@ -103,6 +109,7 @@ export function createRoute(app) {
     // the walker's position is stale until walk mode has put them on the ground
     while (!player.guide && (!player.placed || player.busy) && my === ask && app.state.mode === 'walk') await new Promise(r => setTimeout(r, 150));
     if (my !== ask) return null; // cleared, or left walk mode, while the map loaded or the walker landed
+    const { graph, unblocked } = here();
     if (!graph) { app.toast('Directions did not load'); return null; }
     const from = player.guide ?? player.position;
     let r = null;
@@ -142,7 +149,10 @@ export function createRoute(app) {
     ask++; current = null; card.hidden = true; card.replaceChildren(); app.emit('route', null);
   }
 
+  app.on('away', ({ place }) => { // the paths and the names there are others, and the town's search has no rooms
+    showPick(false); clear(); last = []; input.placeholder = place ? 'Address or place' : 'Address, building or room';
+  });
   app.on('mode', ({ mode }) => { if (mode !== 'walk') { showPick(false); clear(); } });
 
-  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, get graph() { return graph; }, loadGraph };
+  return { go, clear, pick: () => showPick(pick.hidden), get current() { return current; }, /** The paths of the place shown, or null until they are in. */ get graph() { return here().graph; }, loadGraph };
 }

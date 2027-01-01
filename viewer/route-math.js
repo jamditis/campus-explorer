@@ -111,6 +111,27 @@ export function approach(g, goals, place, from) {
   return { x: door.x + (back.x - door.x) * t, z: door.z + (back.z - door.z) * t, face: door };
 }
 
+const FRONT_M = 6, HOUSE_R = 20; // metres from the middle of a street to its walk, about; a place wider than this is no house
+
+/**
+ * Where a route to a place may end when its door is not known: on the walk before it, as goals for `route`. What stands on
+ * a street (`foot`: the point of the street nearest to it, viewer/search.json) has the walk on its side of that street. A
+ * path that ends at the building is left BEFORE_M from its end. A mapped entrance stays the goal.
+ */
+export function frontsOf(g, place, { stepFree = false } = {}) {
+  const ends = goalsFor(g, place, { stepFree }); if (ends.some(o => o.mapped)) return ends;
+  const walk = (x, z, reach) => { const s = snaps(g, x, z, { stepFree, reach, limit: Infinity }).find(s => !(g.edges[s.edge].flags & (STEPS | STREET | CROSSING))); return s ? [{ edge: s.edge, t: s.t, x: s.x, z: s.z, mapped: false }] : null; };
+  const { foot, x, z, r = 0 } = place, far = foot ? Math.hypot(x - foot.x, z - foot.z) : 0;
+  const k = far ? Math.min(FRONT_M, far) / far : 0;
+  if (foot && r <= HOUSE_R) return walk(foot.x + (x - foot.x) * k, foot.z + (z - foot.z) * k, SNAP_M) ?? ends;
+  if (!g.entrances.get(place.osm)?.length) return walk(x, z, r + SNAP_M) ?? ends;
+  return ends.map(o => {
+    if (g.adj[o.node].length !== 1) return o;
+    const edge = g.adj[o.node][0], e = g.edges[edge], back = Math.min(1, BEFORE_M / e.length), t = e.a === o.node ? back : 1 - back;
+    return { edge, t, x: g.x[e.a] + (g.x[e.b] - g.x[e.a]) * t, z: g.z[e.a] + (g.z[e.b] - g.z[e.a]) * t, mapped: false };
+  });
+}
+
 // a small binary heap of [priority, value]
 function heap() {
   const h = [];
