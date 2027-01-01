@@ -199,7 +199,7 @@ class Crossings(unittest.TestCase):
         sys.path.insert(0, str(ROOT / "tools" / "town" / "bloomfield"))
         import streetscape
 
-        line = LineString(streetscape.AVENUE[2])  # between Ward Street and the six corners
+        line = LineString(streetscape.AVENUE[2])  # between Ward Street and Six Points
         mid, on = line.interpolate(0.35, normalized=True), line.interpolate(0.36, normalized=True)
         d = math.dist(mid.coords[0], on.coords[0])
         way = ((on.x - mid.x) / d, (on.y - mid.y) / d)

@@ -34,6 +34,10 @@ class Names(unittest.TestCase):
         self.assertEqual((got[0]["x"], got[0]["z"]), (5.0, 7033.0))
         self.assertEqual((got[0]["floor"], got[2]["floor"]), (40.0, 41.5))
         self.assertAlmostEqual(got[2]["r"], 8.0, delta=0.1)
+        (got,) = kit.places([], [], (0.0, -7040.0), [("Six Points", -21.0, -355.0, 38.1)])
+        self.assertEqual(
+            (got["name"], got["kind"], got["z"]), ("Six Points", "intersection", 7395.0)
+        )
 
 
 if __name__ == "__main__":

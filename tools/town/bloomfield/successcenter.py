@@ -302,7 +302,7 @@ def entrance(f, ground):
     f.solid(a + 0.7, b - 0.7, n1 - 0.05, 31.0, LOW, LANDING, STEPS)
     low = ground(*f.at((a + b) / 2, far + 0.3))
     count = 8
-    for k in range(1, count):
+    for k in range(1, count + 1):  # the last one lies level with the walk
         n = 31.0 + 0.34 * (k - 1)
         f.solid(a + 0.7, b - 0.7, n - 0.02, n + 0.34, LOW, LANDING - (LANDING - low) * k / count,
                 STEPS)  # fmt: skip
