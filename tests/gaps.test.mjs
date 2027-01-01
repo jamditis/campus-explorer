@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { TopIndex } from '../tools/web-export/pave.mjs';
-import { openEdges, gapQuads, joined, lips, looks, meetsLook, reaches, WIDE } from '../tools/web-export/gaps.mjs';
+import { openEdges, gapQuads, joined, lips, looks, meetsLook, reaches, risers, WIDE } from '../tools/web-export/gaps.mjs';
 
 /** A flat rectangle as points and triangles, counter-clockwise seen from above. */
 const slab = (x0, y0, x1, y1, z = 0) => ({ P: [[x0, y0, z], [x1, y0, z], [x1, y1, z], [x0, y1, z]], ix: [0, 1, 2, 0, 2, 3] });
@@ -102,6 +102,23 @@ test('reaches: a slope to ground up to a metre off in height, level under ground
   assert.ok(near.some(q => Math.max(...q.map(p => p[2])) > 0.5));
   const far = seams([slab(0, 0, 4, 2), slab(0, 2.3, 4, 5, 3)]);
   assert.ok(far.length && far.flat().every(p => p[2] < 0 || p[2] > 2.9), 'no face from one to the other');
+});
+
+test('reaches: a floor far below the ground does not count as the fill of a slit at its top', () => {
+  const both = [slab(0, 0, 4, 2, -2), slab(0, 2.3, 4, 5)], wall = (x, y) => y > 1.9 && y < 2.15; // the last step of a stair, over the cellar's floor
+  for (const slabs of [both, [...both].reverse()]) assert.ok(seams(slabs, wall).some(q => q.every(p => p[2] > -0.1)), 'the upper ground runs on to the step');
+});
+
+test('risers: ground that ends over something lower gets a face down to it, unless something upright stands there', () => {
+  const { P, ix } = slab(0, 0, 4, 2), edges = openEdges(P, ix), low = (x, y) => (y > 2 ? -0.4 : null), faces = joined(risers(edges, low, () => false));
+  assert.equal(faces.length, 1);
+  const [a, c, d, b] = faces[0];
+  assert.ok([a, b, c, d].every(p => p[1] === 2) && a[2] === 0 && b[2] === 0 && c[2] < -0.4 && d[2] < -0.4);
+  const u = c.map((v, k) => v - a[k]), v = d.map((w, k) => w - a[k]);
+  assert.ok(u[2] * v[0] - u[0] * v[2] > 0, 'it faces away from the ground, to the north');
+  risers(edges, low, (p, q) => { assert.ok(p[1] > 2 && q[1] < 2 && p[2] === -0.2 && q[2] === -0.2); return true; });
+  assert.equal(risers(edges, low, () => true).length, 0);
+  assert.equal(risers(edges, (x, y) => (y > 2 ? -0.01 : null), () => false).length, 0);
 });
 
 test('joined: pieces in one plane become one, a bend stays', () => {

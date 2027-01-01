@@ -120,6 +120,28 @@ export function lips(edges, least = 0.01) {
   return out;
 }
 
+const OFF = 0.02; // metres beside an edge where what lies lower is looked for; a lower step is not seen
+/**
+ * Faces [a, b, c, d] down from the edges [a, b] of lying ground (on their left) that end over something lower with nothing upright between the two:
+ * a visitor beside it looks in under the ground. `under(x, y, z)`: the height of what lies there below z, null where something reaches z or nothing
+ * lies near enough; `shut(p, q)`: whether something stands between p, beside the edge, and q, a metre in under the ground.
+ */
+export function risers(edges, under, shut) {
+  const out = [];
+  for (const [a, b] of edges) {
+    const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / (2 * ALONG)), u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
+    for (let i = 0; i < n; i++) {
+      const at = t => a.map((v, k) => v + (b[k] - v) * t), m = at((i + 0.5) / n), low = under(m[0] + u[0] * OFF, m[1] + u[1] * OFF, m[2]);
+      if (low === null || m[2] - low < OFF) continue;
+      const half = (m[2] + low) / 2, [p, q] = [OFF, -1].map(d => [m[0] + u[0] * d, m[1] + u[1] * d, half]);
+      if (shut(p, q)) continue;
+      const [c, d] = [at(i / n), at((i + 1) / n)], foot = e => [e[0], e[1], e[2] - (m[2] - low) - DEEP];
+      out.push([c, foot(c), foot(d), d]);
+    }
+  }
+  return out;
+}
+
 export const EYE = 1.65; // metres: a visitor's eye over the ground
 const BACK = 3, TURNS = [-0.6, -0.3, 0, 0.3, 0.6]; // metres from a gap; the looks from each side, in radians
 /** The looks { from, dir } of a visitor into an open place at (x, y, z), from both sides of it across (nx, ny); `dir` ends at the place. */
@@ -139,7 +161,7 @@ export function meetsLook({ from, dir }, a, b, c) {
   return u >= 0 && v >= 0 && u + v <= 1 && t > 1e-6 ? t : null;
 }
 
-/** The fills so far: whether one laid from the other side (its look the opposite way) covers a point. */
+/** The fills so far: whether one laid from the other side (its look the opposite way) covers a point, at its height: a cellar's floor fills nothing at the top of its stairs. */
 function covers() {
   const cell = 0.5, at = new Map(), k = (x, y) => `${Math.floor(x / cell)} ${Math.floor(y / cell)}`;
   return {
@@ -148,7 +170,7 @@ function covers() {
       for (const x of [Math.min(...xs), (Math.min(...xs) + Math.max(...xs)) / 2, Math.max(...xs)]) for (const y of [Math.min(...ys), (Math.min(...ys) + Math.max(...ys)) / 2, Math.max(...ys)]) seen.add(k(x, y));
       for (const s of seen) at.has(s) ? at.get(s).push([q, look]) : at.set(s, [[q, look]]);
     },
-    has: ([x, y], look) => (at.get(k(x, y)) ?? []).some(([q, l]) => l[0] * look[0] + l[1] * look[1] < 0 && q.every((a, i) => {
+    has: ([x, y, z], look) => (at.get(k(x, y)) ?? []).some(([q, l]) => l[0] * look[0] + l[1] * look[1] < 0 && q.some(p => z < p[2] + LEVEL) && q.some(p => z > p[2] - LEVEL) && q.every((a, i) => {
       const b = q[(i + 1) % 4], d = Math.hypot(b[0] - a[0], b[1] - a[1]);
       return (b[0] - a[0]) * (y - a[1]) - (b[1] - a[1]) * (x - a[0]) >= -2e-3 * d; // on its edge counts as in it
     })),

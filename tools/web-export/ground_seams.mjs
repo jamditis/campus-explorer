@@ -2,7 +2,7 @@
 // outlines are not quite the same line), or the wall or flight of steps that an opening was cut for, a little wider than
 // what stands in it. Through the slit a visitor sees the sky, or the far land's skirt. In the site build (site.sh), after every
 // step that moves ground, each slit up to WIDE wide with nothing but the skirt in it is closed: the ground runs on in
-// its own material until it meets ground or something built (gaps.mjs). Then it lists each gap left open over 0.5 m long
+// its own material until it meets ground or something built (gaps.mjs), and gets a face down where that lies lower. Then it lists each gap left open over 0.5 m long
 // through which a visitor 3 m away sees the sky or the skirt. The skirt's own sheets get a lip where one meets another higher up.
 //   node ground_seams.mjs MODELS_DIR
 import { NodeIO } from '@gltf-transform/core';
@@ -10,7 +10,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { FLUSH, kind, TopIndex } from './pave.mjs';
-import { EYE, gapQuads, joined, lips, looks, meetsLook, openEdges, reaches } from './gaps.mjs';
+import { EYE, gapQuads, joined, lips, looks, meetsLook, openEdges, reaches, risers, STEP, WIDE } from './gaps.mjs';
 import { TILES } from './loose.mjs';
 import { toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
@@ -25,6 +25,7 @@ const LOOSE = /^(Tree|Shrub|Bush)|leaf|bark|(^|[_ ])(hand|guard)?rails?([_ ]|$)|
 const ACROSS = 3; // metres: ground again this near on the other side, or it is the edge of the ground beside a building or the land, no gap in it
 const NARROW = 0.02; // metres: a thinner slit is under two pixels wide from 3 m off (a choice: UNVERIFIED)
 const SHORT = 0.2; // metres: the shortest slit closed
+const LOW = 0.02; // metres: a step's top this little over the ground is still level with it
 const LYING = 0.05; // up part of a normal: steeper ground is a face, and its edge no edge of the ground
 const PLAIN = { asphalt: 'SW_asphalt_base', soft: 'SW_lawn_base', paving: 'SW_concrete_base' }; // for an edge with a picture on it
 
@@ -55,34 +56,40 @@ for (const f of files) {
   }
 }
 const CELL = 1, spots = new Set(), spot = (x, y) => `${Math.floor(x / CELL)} ${Math.floor(y / CELL)}`;
-const edges = all.filter(([a, b]) => {
+const WALK = 0.1; // metres between two looks across
+/** Whether one of a few points along edge [a, b] has nothing beside it and, going straight out to `far` metres, `other(x, y, z)` somewhere. */
+const beyond = ([a, b], far, other) => {
   const l = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.ceil(l / CELL);
   if (l < 1e-6) return false;
-  const u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l];
-  let open = false;
-  const at = (t, d) => ground.all(a[0] + (b[0] - a[0]) * t + u[0] * d, a[1] + (b[1] - a[1]) * t + u[1] * d).length > 0;
-  for (let i = 0; i < n && !open; i++) {
+  const u = [(b[1] - a[1]) / l, -(b[0] - a[0]) / l], at = (t, d) => a.map((v, k) => v + (b[k] - v) * t + (u[k] ?? 0) * d);
+  for (let i = 0; i < n; i++) {
     const t = (i + 0.5) / n;
-    if (!at(t, NARROW)) for (let d = 0.05; d <= ACROSS && !open; d += 0.1) open = at(t, d);
+    if (ground.all(...at(t, NARROW)).length) continue;
+    for (let d = WALK / 2; d <= far; d += WALK) if (other(...at(t, d))) return true;
   }
-  if (open) for (let i = 0; i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
-  return open;
-});
+  return false;
+};
+const bare = all.filter(e => beyond(e, WALK, () => true)); // nothing right beside them
+for (const [a, b] of bare) for (let i = 0, n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) / CELL); i <= n; i++) for (const dx of [-CELL, 0, CELL]) for (const dy of [-CELL, 0, CELL]) spots.add(spot(a[0] + (b[0] - a[0]) * i / n + dx, a[1] + (b[1] - a[1]) * i / n + dy));
 
 // 2. what is built at those edges, and the skirt there
-const built = new TopIndex(0), far = new Map(); // the skirt's faces by spot: the largest are wider than an index of all their cells can hold
-const places = [...spots].map(s => s.split(' ').map(Number));
+const built = new TopIndex(0), near = new Map(), far = new Map(); // the skirt's faces by spot: the largest are wider than an index of all their cells can hold; `near`: every face of the campus, upright ones too
+const columns = new Map(); // x: the spots' y there
+for (const s of spots) { const [x, y] = s.split(' ').map(Number); columns.has(x) ? columns.get(x).push(y) : columns.set(x, [y]); }
 for (const f of files) for (const { what, points, ix } of prims(docs.get(f))) {
-  if (what !== 'built' && what !== 'far') continue;
   const P = points();
   for (let t = 0; t < ix.length; t += 3) {
     const T = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], xs = T.map(p => p[0]), ys = T.map(p => p[1]);
     const x0 = Math.floor(Math.min(...xs) / CELL), x1 = Math.floor(Math.max(...xs) / CELL), y0 = Math.floor(Math.min(...ys) / CELL), y1 = Math.floor(Math.max(...ys) / CELL);
     const here = [];
-    if ((x1 - x0 + 1) * (y1 - y0 + 1) > places.length) for (const [x, y] of places) { if (x >= x0 && x <= x1 && y >= y0 && y <= y1) here.push(`${x} ${y}`); }
-    else for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) if (spots.has(`${x} ${y}`)) here.push(`${x} ${y}`);
-    if (what === 'far') for (const k of here) far.has(k) ? far.get(k).push(T) : far.set(k, [T]);
-    else if (here.length) built.add(...T);
+    for (const x of x1 - x0 < columns.size ? Array.from({ length: x1 - x0 + 1 }, (_, i) => x0 + i) : columns.keys()) {
+      const list = x >= x0 && x <= x1 && columns.get(x);
+      if (list && y1 - y0 < list.length) { for (let y = y0; y <= y1; y++) if (spots.has(`${x} ${y}`)) here.push(`${x} ${y}`); }
+      else if (list) for (const y of list) if (y >= y0 && y <= y1) here.push(`${x} ${y}`);
+    }
+    const by = what === 'far' ? far : near;
+    for (const k of here) by.has(k) ? by.get(k).push(T) : by.set(k, [T]);
+    if (what === 'built' && here.length) built.add(...T);
   }
 }
 /** The height of triangle a, b, c at plan point (x, y), or null beside it. */
@@ -91,22 +98,42 @@ function heightAt([a, b, c], x, y) {
   const u = ((b[1] - c[1]) * (x - c[0]) + (c[0] - b[0]) * (y - c[1])) / d, v = ((c[1] - a[1]) * (x - c[0]) + (a[0] - c[0]) * (y - c[1])) / d;
   return d && u >= 0 && v >= 0 && u + v <= 1 ? u * a[2] + v * b[2] + (1 - u - v) * c[2] : null;
 }
+// an edge with a slit beside it: ground again a little further on, or close by the top of a step or a low wall. Else the ground ends there beside a building, or the land does
+const edges = bare.filter(e => beyond(e, ACROSS, (x, y) => ground.all(x, y).length > 0) || beyond(e, WIDE, (x, y, z) => built.all(x, y).some(([h]) => h <= z + LOW && h >= z - STEP)));
 // where the skirt is as high as the edge it is the ground there, and nothing is open
 const skirtOver = (x, y, z) => (far.get(spot(x, y)) ?? []).some(T => { const h = heightAt(T, x, y); return h !== null && h > z - FLUSH; });
 const meets = reaches((x, y) => ground.all(x, y).map(([z]) => z), (x, y) => built.all(x, y).length > 0);
 const found = joined(gapQuads(edges, ground, skirtOver, { meets, least: NARROW, speck: SHORT }));
 
 // 3. each piece in the tile and the material of the ground it runs on from
-const into = new Map(), quads = []; // those that are laid
-for (const q of found) {
-  const z = (q[0][2] + q[3][2]) / 2, at = [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].flatMap(d => {
-    const p = q[i], o = q[j], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1;
-    return ground.all(p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d);
-  })).sort((a, b) => Math.abs(a[0] - z) - Math.abs(b[0] - z))[0];
-  if (!at) continue;
-  quads.push(q);
-  into.has(at[1]) ? into.get(at[1]).push(q) : into.set(at[1], [q]);
-}
+const into = new Map(); // those that are laid
+/** Keep the pieces that have ground to run on from; `places(q)`: points [x, y] of the piece where that ground may lie. */
+const keep = (list, places) => list.filter(q => {
+  const z = (q[0][2] + q[3][2]) / 2, at = places(q).flatMap(p => ground.all(...p)).sort((a, b) => Math.abs(a[0] - z) - Math.abs(b[0] - z))[0];
+  if (at) into.has(at[1]) ? into.get(at[1]).push(q) : into.set(at[1], [q]);
+  if (at) q.label = at[1];
+  return at;
+});
+const quads = keep(found, q => [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].map(d => {
+  const p = q[i], o = q[j], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1;
+  return [p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d];
+})));
+for (const q of quads) { ground.add(q[0], q[1], q[2], q.label); ground.add(q[0], q[2], q[3], q.label); }
+// where the ground, or a piece laid here, now ends over something lower with nothing upright between, it gets a face down to it
+const HEAD = 2; // metres: what is higher over the ground than this does not stand on it
+const under = most => (x, y, z) => {
+  const h = [...ground.all(x, y), ...built.all(x, y)].map(([z]) => z).filter(h => h < z + HEAD), top = Math.max(...h);
+  return h.length && top < z && z - top <= most ? top : null;
+};
+const shut = (p, q) => {
+  const look = { from: p, dir: q.map((v, k) => v - p[k]) }, cells = new Set([0, 0.25, 0.5, 0.75, 1].map(t => spot(p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t)));
+  return [...cells].some(k => (near.get(k) ?? []).some(T => { const d = meetsLook(look, ...T); return d !== null && d <= 1; }));
+};
+const ends = [...edges, ...quads.flatMap(q => [[q[0], q[1]], [q[1], q[2]], [q[2], q[3]]])]; // two pieces beside each other may end at different depths
+const faces = keep(joined(risers(ends, under(STEP), shut)), ([a, , , b]) => { // the ground stands on the face's left
+  const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+  return [0, 0.03].map(d => [m[0] - (b[1] - a[1]) / l * d, m[1] + (b[0] - a[0]) / l * d]);
+});
 const base = {}; // the plain materials as some tile has them
 for (const doc of docs.values()) for (const m of doc.getRoot().listMaterials()) if (Object.values(PLAIN).includes(m.getName())) base[m.getName()] ??= m;
 const changed = new Set();
@@ -144,10 +171,9 @@ for (const f of changed) {
   writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 }
 const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
-console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${found.length > quads.length ? `; ${found.length - quads.length} with no ground to run on from` : ''}; ${steps.length} steps in the skirt closed`);
+console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${found.length > quads.length ? `; ${found.length - quads.length} with no ground to run on from` : ''}; ${faces.length} faces down (${faces.reduce((s, [a, , , d]) => s + Math.hypot(d[0] - a[0], d[1] - a[1]), 0).toFixed(0)} m); ${steps.length} steps in the skirt closed`);
 
 // 4. what is still open: places along the edges with no ground, nothing built and no skirt at their height, grouped
-for (const q of quads) { ground.add(q[0], q[1], q[2]); ground.add(q[0], q[2], q[3]); }
 const LEFT = 0.5, EVERY = 0.25, LEVEL = 0.1, NEAR = 2; // metres: the shortest gap listed, between two samples, how far under the edge the skirt still is the ground, and between two samples of one gap
 const open = [];
 for (const [a, b] of edges) {
