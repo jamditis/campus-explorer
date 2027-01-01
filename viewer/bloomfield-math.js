@@ -64,9 +64,19 @@ export async function inLines(list, n, job) {
   }));
   if (failed) throw failed;
 }
+/** Whether a tile of the campus is being unpacked: its bytes are here and it does not stand yet. One that is still on the line holds nothing up. */
+export const unpacking = tiles => tiles.some(t => t.state === 'loading' && t.got >= t.bytes);
+
+/** `wait` for pieces of work that share its turn: it is waited for again only when `slice` ms have gone by since the last turn began. Small pieces follow each other at once, and a long one ends the turn. `slice(waited)`: from what `wait` gives, the ms that the last picture took. */
+export function sharing(wait, slice = () => 6, now = () => performance.now()) {
+  let began = -Infinity, ms = 0;
+  return async () => { if (now() - began < ms) return; ms = slice(await wait()); began = now(); };
+}
+
+const GONE = new Error('the town is not wanted any more');
 /**
  * The squares of a place that is shown already: `load`, `unpack`, `dress` and `add` one after the other for each, `lines` side by side, but the last two go through
- * `apart(job)`, which runs one job at a time, a picture between two; one that is dressed and not wanted any more is dropped (`drop`); one that fails is tried once more at
+ * `apart(job)`, which runs one job at a time, a picture between two: `dress(root, turn)` does each piece of its work in a `turn(job)`; one that is dressed and not wanted any more is dropped (`drop`); one that fails is tried once more at
  * the end. Before each step it waits for `held()` (a promise, or null), so that nothing is done behind a film, and it ends when they are not `wanted()` any more.
  */
 export async function bringRest(list, { lines, held, wanted, load, unpack, dress, add, drop, apart }) {
@@ -76,9 +86,10 @@ export async function bringRest(list, { lines, held, wanted, load, unpack, dress
     try {
       if (!await go()) return; const data = await load(f);
       if (!await go()) return; const root = await unpack(data, f);
-      await apart(async () => { if (await go()) { dressed = root; dress(root); } });
-      if (dressed) await apart(async () => { if (await go()) { dressed = null; add(root, f); } });
-    } catch (e) { console.warn(e); failed.push(f); } finally { if (dressed) drop(dressed); }
+      const turn = job => apart(async () => { if (!await go()) throw GONE; return job(); }); // one piece of the work, for one picture
+      dressed = root; if (!await go()) throw GONE; // `dress` begins with work outside a turn
+      await dress(root, turn); await turn(() => { dressed = null; add(root, f); });
+    } catch (e) { if (e !== GONE) { console.warn(e); failed.push(f); } } finally { if (dressed) drop(dressed); }
   };
   await inLines(list, lines, bring); await inLines(failed.splice(0), lines, bring);
 }

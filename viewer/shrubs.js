@@ -6,6 +6,7 @@ import { shrubPart, ownGreen } from './cat.js';
 import { leafGreen } from './farview-math.js';
 import { SURFACE } from './weather-math.js';
 import { cellDiceGLSL } from './noise-math.js';
+import { roundNormals, spread, worldOf } from './points-math.js';
 
 const LEAF = 0.022; // half the length of a leaf on a body, about, m (UNVERIFIED: box has 0.02, azalea 0.04 in all)
 const WINTER = 'diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))) * vec3(0.62, 0.66, 0.70), 0.7 * wxGround.y);'; // beside snow a green is dark and grey, as the needles' (leaves.js)
@@ -89,9 +90,9 @@ ${round ? `        if (leaf.z * leaf.w < near * (1.0 - 3.0 * abs(dot(normalize(v
 
 /** A body comes with a normal to each face: one to each place, so that it is round. */
 export function roundOff(geo) {
-  if (geo.userData.round) return geo; geo.userData.round = true;
-  const p = geo.attributes.position, n = geo.attributes.normal, at = new Map(), of = new Int32Array(p.count), sum = [];
-  for (let i = 0; i < p.count; i++) { const k = `${p.getX(i).toFixed(4)},${p.getY(i).toFixed(4)},${p.getZ(i).toFixed(4)}`; let j = at.get(k); if (j === undefined) { at.set(k, j = sum.length / 3); sum.push(0, 0, 0); } of[i] = j; sum[j * 3] += n.getX(i); sum[j * 3 + 1] += n.getY(i); sum[j * 3 + 2] += n.getZ(i); }
-  const out = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { const j = of[i] * 3, l = Math.hypot(sum[j], sum[j + 1], sum[j + 2]) || 1; for (let k = 0; k < 3; k++) out[i * 3 + k] = sum[j + k] / l; }
-  geo.setAttribute('normal', new THREE.BufferAttribute(out, 3)); return geo;
+  if (!geo.userData.round) layRound(geo, roundNormals(...flatOf(geo)));
+  return geo;
 }
+/** What roundNormals asks of `geo`, and its answer laid on it: between the two the work can be done beside the page. */
+export const flatOf = (geo, as = worldOf) => [geo.attributes.position, geo.attributes.normal].map(a => as(spread(a)));
+export function layRound(geo, normals) { geo.userData.round = true; geo.setAttribute('normal', new THREE.BufferAttribute(normals, 3)); }

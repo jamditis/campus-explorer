@@ -12,7 +12,7 @@ import { fixTone, finishMetal, fixClayRoofTone, CLAY_ROOF_TONE, takesPaintLayers
 import { loadInto } from './viewer/bitmap.js';
 import { crownLook } from './trees.js';
 import { fixCat, isSeeThroughSolid, isClearGlass, isDarkGlass, shrubPart } from './viewer/cat.js';
-import { shrubLeaf, shrubBody, roundOff } from './viewer/shrubs.js';
+import { shrubLeaf, shrubBody, roundOff, flatOf, layRound } from './viewer/shrubs.js';
 import { inVolume, nearVolumes, packVolumes, VOL_TEX_W, GLASS_GROW, SHELL_GRACE, ROOM_BLUE } from './viewer/rooms-math.js';
 import { twilight, broadDay, seenHorizon, nightShare, DAY_SKY_GLSL, NIGHT_SKY_GLSL, GOLD_SKY_GLSL } from './viewer/sky-math.js';
 import { acesFilmic, toSrgb, hazeColours, horizonAt, glslScreen, ACES_IN, ACES_OUT, invert3, glslMat3, HAZE_END, HAZE_RGB, exposureAt } from './viewer/haze-math.js';
@@ -21,6 +21,7 @@ import { createSkyline } from './viewer/skyline.js';
 import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } from './viewer/shadow-math.js';
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLightsOf, litShare } from './viewer/window-math.js';
+import { spread, worldOf } from './viewer/points-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
 import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
 import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
@@ -770,7 +771,8 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   const lamps = new Map(); let lampList = null;
   let guest = null; // the roots of another place, while it is shown (viewer/away.js)
   /** Only the lamps of `roots` shine: they are no tiles, so the site's list does not know them. null: the campus's again. */
-  function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r); showLamps(); }
+  function visit(roots) { const known = guest ?? []; guest = roots && [...roots]; for (const r of guest ?? []) if (!known.includes(r)) addLamps(r, ...(foundLamps.get(r) ?? [lampsIn(r, true)])); showLamps(); }
+  const foundLamps = new WeakMap(); // such a root -> its lamps and their bodies, found before it stands (decorateApart)
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
@@ -823,15 +825,11 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     }
   }
   const GLASS_LIT = 5; // how bright a lamp's own glass is at night: the brightest thing there is (UNVERIFIED, set by eye)
-  /** A mesh's vertices in the viewer's metres. */
-  function worldXyz(o) {
-    const a = o.geometry.attributes.position, p = new THREE.Vector3(), out = new Float32Array(a.count * 3);
-    for (let i = 0; i < a.count; i++) p.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld).toArray(out, 3 * i);
-    return out;
-  }
-  /** Light the lamps of a tile after dark: their glass, and with `heads` the light round each. */
-  function addLamps(root, heads = true) {
-    const listed = lampList && !guest?.includes(root);
+  /** A mesh's vertices in the viewer's metres: as numbers to be counted (points-math.js), and counted. */
+  const pointsOf = o => ({ at: spread(o.geometry.attributes.position, o.matrixWorld.elements), index: o.geometry.index?.array ?? null });
+  const worldXyz = o => worldOf(pointsOf(o).at);
+  /** The lamps of a tile: their glass, made ready to shine, and with `heads` what the light round each is found by. */
+  function lampsIn(root, heads, listed = lampList && !guest?.includes(root)) { // listed: the site's list has them
     const m = new THREE.Matrix4(), p = new THREE.Vector3(), found = [], glass = new Set();
     root.traverse(o => {
       if (o.isInstancedMesh && /^Lamp_/i.test(o.name)) {
@@ -855,9 +853,13 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         glass.add(mat);
       }
       // an instanced post's glass: its place comes from the post above
-      if (kind && heads && !listed && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (kind && heads && !listed && !o.isInstancedMesh) found.push({ name: o.name, glass: mat.name, ...pointsOf(o) });
     });
-    const l = lampsOf(found); if (!l.glows.length && !glass.size) return;
+    return { found, glass };
+  }
+  /** Light them after dark. `own`: the bodies of each mesh of glass, in the order of `found`. */
+  function addLamps(root, { found, glass }, own = null) {
+    let n = 0; const l = lampsOf(found.map(f => (!f.at ? f : own ? { ...f, own: own[n++] } : { ...f, xyz: worldOf(f.at) }))); if (!l.glows.length && !glass.size) return;
     lamps.set(root, { ...l, glass }); showLamps();
   }
   /** The site's list of all lamps (manifest `lamps`, tools/web-export/lamps.mjs), so that the lamps of tiles not in memory shine too; null: the lamps of each tile as it comes in. */
@@ -1862,6 +1864,24 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
    */
   function decorate(root, level = 0) {
     if (root.name === 'skyline' || root.name === 'plain') { skyline.dress(root); return; } // the city on the horizon: materials of its own
+    wear(root, level); const panes = panesOf(root); layRooms(panes, roomLightsOf(panes.map(g => ({ xyz: worldOf(g.at), index: g.index }))));
+    enlist(root, level); addLamps(root, lampsIn(root, !level));
+  }
+  /** decorate for a root of another place that does not stand yet, while pictures go on: what only counts is done beside the page (aside.js), the rest in pieces, each in a `turn(job)` of its own. */
+  async function decorateApart(root, turn) {
+    await roundApart(root);
+    await turn(() => wear(root, 0));
+    const panes = await turn(() => panesOf(root)), lights = panes.length ? await aside('rooms', { meshes: panes.map(({ at, index }) => ({ at, index })) }) : [];
+    const lit = await turn(() => { layRooms(panes, lights); enlist(root, 0); return lampsIn(root, true, false); }), glass = lit.found.filter(f => f.at);
+    const own = glass.length ? await aside('bodies', { meshes: glass.map(({ at, index }) => ({ at, index })) }) : []; foundLamps.set(root, [lit, own]); // they shine when the root stands (visit)
+  }
+  /** The normals of the round shrubs of `root`, counted beside the page. */
+  async function roundApart(root) {
+    const round = new Set(); root.traverse(o => { if (o.isMesh && !o.geometry.userData.round && [].concat(o.material).some(m => shrubPart(m?.name || '') === 'body')) round.add(o.geometry); });
+    if (round.size) { const normals = await aside('round', { bodies: [...round].map(g => flatOf(g, at => at)) }); [...round].forEach((g, i) => layRound(g, normals[i])); }
+  }
+  /** The materials of a root, each as its category asks. */
+  function wear(root, level) {
     if (!level) flags.dress(root);
     fixMaterials(root);
     liftSportSurfaces(root); // before texturing: a cloned material does not keep its shader hook
@@ -1908,18 +1928,19 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
         if (/^(far_houses|HouseProxy_)/i.test(m.name)) canopy(m, 'houses');
       }
     });
-    const panes = new Map(); // by geometry: the glass that asks window-math.js for the light behind it, all of the tile together
+  }
+  /** The glass of a tile that asks window-math.js for the light behind it, each geometry once, all of the tile together; its roofs get their slopes on the way. */
+  function panesOf(root) {
+    const panes = new Map();
     root.traverse(o => {
       if (!o.isMesh) return;
       if ([].concat(o.material).some(m => m?.userData.tp === 'rooftile')) laySlopes(o);
-      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { xyz: worldXyz(o), index: o.geometry.index?.array ?? null });
+      if (!o.isInstancedMesh && !o.geometry.attributes.room && !panes.has(o.geometry) && [].concat(o.material).some(m => m?.userData.gi)) panes.set(o.geometry, { geometry: o.geometry, ...pointsOf(o) });
     });
-    const lights = roomLightsOf([...panes.values()]);
-    [...panes.keys()].forEach((g, i) => g.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true)));
-    register(root);
-    if (!level) { decorated.add(root); claim(root); }
-    addLamps(root, !level);
+    return [...panes.values()];
   }
+  function layRooms(panes, lights) { panes.forEach(({ geometry }, i) => geometry.setAttribute('room', new THREE.BufferAttribute(lights[i], 4, true))); }
+  function enlist(root, level) { register(root); if (!level) { decorated.add(root); claim(root); } }
   /** Forget a tile that was dropped from memory. */
   function forget(root) {
     const stays = it => { if (it.root === root && it.on) throwsNow(it); return it.root !== root; };
@@ -1928,7 +1949,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
     setWalker,
-    applyQuality, update, render, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
+    applyQuality, update, render, decorate, decorateApart, roundApart, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)
     interiorUniforms: giUniforms, // tests: giN 0 switches the per-pixel volume tests off

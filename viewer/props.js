@@ -12,7 +12,6 @@ import { fetchBytes } from './fetching.js';
 import { upload } from './treecards.js';
 import { stillGroup } from './still.js';
 
-const SLICE_MS = 6; // of work on the kit between two pictures
 const STEP = 3; // metres the eye goes before the levels are picked again
 const GLASS = { lens: 'lamp_lens', globe: 'lamp_globe' }; // the kit's lamp glass as look.js knows it (lamp-math.js)
 const INK = { plate: [0.012, 0.018, 0.06], name: [0.9, 0.9, 0.88] }; // linear
@@ -24,17 +23,15 @@ export function createProps(app) {
   const held = new Map(); // a square's root -> its props
   let eye = null, all = [], boxes = null, words = null; // words: { sheet: the table of what stands where on it, mesh }
 
-  /** The kit, once. A place shows without it when it does not come; the next visit asks again. */
-  function load() {
+  /** The kit, once. A place shows without it when it does not come; the next visit asks again. `turn(job)` does a piece of the work when its turn comes. */
+  function load(turn = async job => job()) {
     return asked ??= (async () => {
       const meta = await (await fetch('./viewer/kit.json')).json(), got = await fetchBytes(`./models/kit/${meta.file}?v=${meta.sha256.slice(0, 12)}`);
-      const { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './');
-      scene.updateMatrixWorld(true); app.look.decorate(scene); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
+      const { scene } = await turn(() => new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(got, './'));
+      scene.updateMatrixWorld(true); await app.look.decorateApart(scene, turn); app.look.forget(scene); // its materials are dressed; the models stand nowhere, so their lamps are not in the light of any place
       const meshes = []; scene.traverse(o => { if (o.isMesh) meshes.push(o); });
-      let began = performance.now();
-      for (const o of meshes) {
-        if (performance.now() - began > SLICE_MS) { await new Promise(r => setTimeout(r, 16)); began = performance.now(); } // a film plays meanwhile
-        const name = [o.name, o.parent.name].map(n => n.match(/^(.+_[012])(_UNVERIFIED)?/)?.[1]).find(n => meta.kinds[n?.slice(0, -2)]); if (!name) continue;
+      for (const o of meshes) await turn(() => { // a film plays meanwhile
+        const name = [o.name, o.parent.name].map(n => n.match(/^(.+_[012])(_UNVERIFIED)?/)?.[1]).find(n => meta.kinds[n?.slice(0, -2)]); if (!name) return;
         o.geometry = o.geometry.clone(); // two props can share one
         const at = o.geometry.attributes.position, wide = new Float32Array(at.count * 3); // the packed numbers end at 1, the metres do not
         for (let i = 0; i < at.count; i++) { wide[i * 3] = at.getX(i); wide[i * 3 + 1] = at.getY(i); wide[i * 3 + 2] = at.getZ(i); }
@@ -42,7 +39,7 @@ export function createProps(app) {
         for (const [k, lamp] of Object.entries(GLASS)) if (o.material.name === lamp) glass[k] = o.material;
         if (!pools.has(name)) pools.set(name, []);
         pools.get(name).push(poolOf(o, name));
-      }
+      });
       kinds = meta.kinds; words = await writing().catch(e => { console.warn('words of the street:', e); return null; });
     })().catch(e => { asked = null; console.warn('street props:', e); });
   }

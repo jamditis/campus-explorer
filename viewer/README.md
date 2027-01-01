@@ -10,7 +10,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `look.js` | Sky, sun, shadows, textures, paint, culling, quality levels |
 | `viewer/world.js` | Streams tiles from `models/main/manifest.json`, brings the files of the detail levels; collision (BVH on demand), ray casts |
 | `viewer/levels.js`, `square-math.js`, `level-math.js` | The detail levels of the campus's squares: each cell of 80 m draws the coarsest version within half a pixel of the full tiles; which files come first, and which stay under the cap |
-| `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees); heights on the detail levels without a collision tree |
+| `viewer/aside.js`, `aside-worker.js`, `aside-jobs.js`, `aside-steps.js`; `drop.js` | Long jobs in workers beside the page (pictures drawn in code, their relief, smaller copies; the shapes of the trees; what a square of Bloomfield needs counted: the light behind its windows, its lamps, its trees, its round shrubs, from the plain numbers of `points-math.js`); heights on the detail levels without a collision tree |
 | `viewer/cladding-math.js` | Boards of house walls and shingles of roofs as pictures drawn in code (pure) |
 | `viewer/walk-math.js` | The joints of the town's concrete walks, drawn in the ground shader from one number a point (`_way`), no triangles (pure, tested) |
 | `viewer/land-levels.js` | The same for the ground round the campus, on the full profile: each piece is drawn as its tile has it or as a lighter level; walkers and rays keep the tile's own |

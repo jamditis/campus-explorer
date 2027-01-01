@@ -167,7 +167,7 @@ export function createTrees(app, onChange = () => {}) {
     place(t); if (season) dressTree(t); return t;
   }
   /** Take the trees out of a tile's scene before look.js decorates it. */
-  function prepare(root) { found.set(root, takeTrees(root)); }
+  function prepare(root, listed = null) { found.set(root, takeTrees(root, listed)); }
   const entry = key => tiles.get(key) ?? (tiles.set(key, { trees: [], full: null, listed: false, known: false }), tiles.get(key));
   /** The trees of a tile that has come. One that its list showed already stays the very tree it was, as long as the two say the same of it. Whether they are other trees than those that stood. */
   function bring(e, recs) {

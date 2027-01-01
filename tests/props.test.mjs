@@ -79,7 +79,7 @@ test('the kit leaves no lamp of its own behind: the lamps of the campus are as m
   t.after(() => { globalThis.fetch = old.fetch; console.warn = old.warn; delete globalThis.createImageBitmap; delete globalThis.document; });
   globalThis.createImageBitmap = async () => ({ width: 8, height: 8, close() {} }); globalThis.document = { createElement: () => ({ getContext: () => ({ drawImage() {} }) }) };
   globalThis.fetch = async url => file(read(String(url).replace(/^\.\//, '').replace(/\?.*/, ''))); console.warn = (...a) => seen.push(a.join(' '));
-  const app = { on() {}, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorate: r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
+  const app = { on() {}, invalidate() {}, world: {}, scene: { add() {} }, camera: { position: { distanceTo: () => 0 } }, look: { decorateApart: async r => lamps.add(r), forget: r => lamps.delete(r) } }; // look.js keeps the lamps by root (`lamps`)
   await createProps(app).load();
   assert.deepEqual(seen, [], 'the kit came'); assert.equal(lamps.size, 1);
 });

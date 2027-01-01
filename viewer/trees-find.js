@@ -21,10 +21,10 @@ const boxOf = o => { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(
 
 /**
  * Take the trees out of `root` (a tile's scene, before look.js decorates it) and return them as records. The plain ones' trunks
- * stay as solids that are not drawn. Shrubs and hedges stay as they are.
+ * stay as solids that are not drawn. Shrubs and hedges stay as they are. `listed`: the records of its list, when they are made already.
  */
-export function takeTrees(root) {
-  const out = root.userData.treeList ? rowTrees(root.userData.treeList) : [], sets = new Map(), leaves = [], solid = o => { o.material = SOLID; o.visible = false; o.userData.treeLod = true; }; root.updateWorldMatrix(true, true);
+export function takeTrees(root, listed = null) {
+  const out = listed ?? (root.userData.treeList ? rowTrees(root.userData.treeList) : []), sets = new Map(), leaves = [], solid = o => { o.material = SOLID; o.visible = false; o.userData.treeLod = true; }; root.updateWorldMatrix(true, true);
   root.traverse(o => {
     if (!o.isMesh) return;
     if (m0(o)?.name === SOLID.name) { solid(o); return; }

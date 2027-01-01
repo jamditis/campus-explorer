@@ -11,7 +11,7 @@ function node() {
   return { classes, on, hidden: false, style: {}, offsetWidth: 0, classList: { add: c => classes.add(c), remove: c => classes.delete(c) }, append() {}, setAttribute() {}, addEventListener(name, f) { on[name] = f; }, getContext: () => ({ drawImage() {} }) };
 }
 globalThis.document = { body: node(), createElement: () => node(), addEventListener() {} };
-globalThis.matchMedia = () => ({ matches: false });
+globalThis.matchMedia = () => ({ matches: false }); globalThis.requestAnimationFrame = f => setTimeout(f, 1);
 const { createRideFilm } = await import('../viewer/ride-film.js');
 const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url))), tracks = parseTracks(read('tracks')), plan = planDay(read('service').timetables[0], tracks);
 const [first, second] = SCENES.msu.map(s => s.seconds * 1000);
