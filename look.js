@@ -22,6 +22,8 @@ import { SLACK, atRest, flightBox, shadowBox, shadowHalf, stands, stepOver } fro
 import { beaconsUp, groundLit, lampKind, lampsOf, lampsUp, litSurface, nearestLamps, paintLamps, postHead, unpackLamps } from './viewer/lamp-math.js';
 import { roomLightsOf, litShare } from './viewer/window-math.js';
 import { joinLamps } from './viewer/lamp-glsl.js';
+import { FOOTING, joinFooting } from './viewer/footing-glsl.js';
+import { lampShadow, patchOnDirect, sunShadow } from './viewer/footing-math.js';
 import { beaconGlow } from './viewer/beacons.js';
 import { canvasTexture } from './viewer/canvas-texture.js';
 import { createHold } from './viewer/hold.js';
@@ -118,8 +120,11 @@ const WX = {
 // the light of the lamps after dark (lamp-glsl.js), shared the same way; the map is one texel until it is painted
 const LAMPS = { box: { value: { x: 0, y: 0, z: 0, w: 0 } }, rgb: { value: new THREE.Color('#ffe4c4') }, map: { value: [new THREE.DataTexture(new Uint16Array(4), 1, 1, THREE.RGBAFormat, THREE.HalfFloatType)] } };
 LAMPS.map.value[0].magFilter = LAMPS.map.value[0].minFilter = THREE.LinearFilter;
+// who walks (viewer/avatar.js) and the light that it keeps off the ground (footing-glsl.js)
+const FOOT = { value: Array.from({ length: FOOTING.size }, () => new THREE.Vector4()) };
+joinFooting(THREE.ShaderChunk);
 for (const a of [...WXG.joinChunks(THREE.ShaderChunk), ...joinLamps(THREE.ShaderChunk)]) console.warn('three.js changed, no place for', a);
-for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map });
+for (const lib of [THREE.ShaderLib.standard, THREE.ShaderLib.physical]) Object.assign(lib.uniforms, { wxGround: WX.ground, wxShade: WX.shade, wxBox: WX.box, wxCover: WX.cover, wxMat: { value: new THREE.Vector4(...SURFACE['']) }, lampBox: LAMPS.box, lampRgb: LAMPS.rgb, lampMap: LAMPS.map, footing: FOOT });
 for (const lib of Object.values(THREE.ShaderLib)) if (lib.uniforms?.fogColor) lib.uniforms.wxFog = WX.fog;
 
 /** Picture `name`, drawn in code (viewer/aside-jobs.js), as a repeating, mipmapped texture, or its `normals`: one tone, its mean, until it is drawn; then `done(texture)`. */
@@ -769,11 +774,12 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let floods = false; // the masts of the sports fields are on
   /** The floodlights of the sports fields, on after dark while a game is on: the film's (viewer/cinema.js) and a find's (viewer/finds-moments.js). */
   function setFloods(on) { if (on !== floods) { floods = on; showLamps(); onChange(); } }
-  let lights = [], lampXyz = []; // what the real lights can go to, and the places alone
+  let lights = [], lampXyz = [], mapped = []; // what the real lights can go to, the places alone, and what the map is painted from
   function showLamps() {
     const all = guest ? guest.map(r => lamps.get(r)).filter(Boolean) : [...lamps.values()], heads = all.flatMap(l => l.glows), lit = l => !l.kind.field || floods, glows = heads.filter(l => !l.kind.beacon && lit(l)), g = glow.geometry;
     beacons.set(heads.filter(l => l.kind.beacon).map(l => l.at));
     lights = all.flatMap(l => l.lights).filter(lit); lampXyz = lights.flatMap(l => l.at); lampDirty = true;
+    mapped = lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })); // the map holds one colour: a blue phone keeps its glow alone
     if (glows.length) {
       g.setAttribute('position', new THREE.Float32BufferAttribute(glows.flatMap(l => l.at), 3));
       g.setAttribute('color', new THREE.Float32BufferAttribute(glows.flatMap(l => l.kind.rgb), 3));
@@ -791,7 +797,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (lampAt && now - lampMs < 500) { lampTimer ||= setTimeout(() => { lampTimer = 0; if (lampsOn()) { paintLampMap(); onChange(true); } }, 500); return; } // tiles come in one after the other
     const t = LAMPS.map.value[0];
     if (t.image.width !== lampPx) { t.dispose(); t.image = { data: new Uint16Array(4 * lampPx * lampPx), width: lampPx, height: lampPx }; }
-    paintLamps(lights.filter(l => l.kind.rgb[2] <= 1).map(l => ({ at: l.at, k: l.k, h: l.kind.h })), { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat); // the map holds one colour: a blue phone keeps its glow alone
+    paintLamps(mapped, { x: c[0], z: c[1], size: lampM, px: lampPx }, t.image.data, THREE.DataUtils.toHalfFloat);
     t.needsUpdate = true; Object.assign(LAMPS.box.value, { x: c[0], y: c[1], z: 1 / lampM }); lampAt = c; lampDirty = false; lampMs = now;
   }
   // what falls shines in the light of the lamps nearest the view (precip.js): a place, a colour and candela each, no lights
@@ -1418,10 +1424,20 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
     if (thrown) { casters.children = thrown(this.getFrustum()); casters.visible = true; } // borrowed, not re-parented
   };
   const clear = scene.onAfterRender = () => { casters.visible = false; casters.children = none; };
+  // --- who walks: its bones come from viewer/avatar.js, what light it keeps off the ground from here ---
+  let walker = null;
+  /** `group` stands in the scene while someone walks there in third person; `write(points)` sets the places of its body (FOOTING). */
+  function setWalker(group, write) { walker = { group, write }; }
+  function lightFooting() {
+    const at = FOOT.value, on = !!walker?.group.visible && walker.write(at); at[FOOTING.hips].w = on ? 1 : 0; if (!on) return;
+    const { x, y, z } = walker.group.position, sky = { mapped: q.shadows > 0, grey: keyTop, sun: wx.s.sun, shadow: wx.s.shadow };
+    const lamp = lampsOn() ? lampShadow(mapped, x, y, z) : null; if (lamp) at[FOOTING.lamp].set(...lamp.to, lamp.dark); else at[FOOTING.lamp].w = 0;
+    at[FOOTING.heelL].w = patchOnDirect(elevation, sky); at[FOOTING.sun].set(keyDir.x, keyDir.y, keyDir.z, sunShadow(elevation, sky));
+  }
   /** Follow the view: shadow box, sky and culling. `settle` forces a cull (call it when the camera stops). */
   function update(target, settle = false) {
     focus.copy(target ?? camera.position);
-    placePools(focus);
+    placePools(focus); lightFooting();
     glowMat.size = zoomOf(camera.fov); // three.js sizes sprites by the distance alone
     const now = performance.now(), rests = atRest(eyeWas.distanceTo(camera.position), turnWas.angleTo(camera.quaternion), camera.position.distanceTo(focus)); eyeWas.copy(camera.position); turnWas.copy(camera.quaternion);
     clear(); // after a draw that threw
@@ -1909,6 +1925,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   }
   function reset() { items = []; wide = []; decorated.clear(); lamps.clear(); lampList = null; showLamps(); shadowDirty = true; }
   return {
+    setWalker,
     applyQuality, update, render, decorate, forget, visit, setPaint, setSun, setLapse, setWeather, setWoods, setMoon, setShadowHalf, setSway, setWind, flags, water, setFilm, setFloods, resize, reset, sun, setInteriors, canopy, setLand, setLamps, lawnGround, barkWood,
     get swaying() { return SWAY.k.value * SWAY.wind.value > 0; }, swayUniforms: SWAY, // tests: k 0 turns the sway off
     get pulses() { return skyline.pulses(camera); }, // New York's red lights: they pulse with the frames that are drawn (weather.js)

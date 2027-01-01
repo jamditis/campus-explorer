@@ -38,6 +38,16 @@ and the chosen character (`models/walkers/<id>.glb`, 125 to 165 KB), not the pag
 - **Curbs:** a step is up to 0.5 m. A steep face stops the walker, unless level ground lies within 0.32 m up its slope and at most one
   step over the last level ground (`overFace` in `player.js`): the sloped face of a curb, or a thin ridge.
 - **Shadow:** each file holds a second mesh, the same points in a third of the triangles or a little more; only the shadow map draws it.
+  The map exists on Medium and High alone, knows no lamp, and under a grey sky it is too coarse for a body. So every Standard material also works out
+  what the body keeps off it (`footing-glsl.js`, joined into three's chunks; `footing-math.js`), from a trunk and two legs as capsules and two soles, whose places
+  `avatar.js` gives each frame (`look.setWalker`). No map and no light is added, and outside 6 m round the body it costs a distance:
+  - *The patch under the feet*, at every hour: dark at each sole, wide and weak when it is lifted, with a soft one of the whole body round it. It lies on
+    what one stands on, so on slopes and steps, not on walls, and ends 1.4 to 2.2 m under the floor that the walker stands on or left in a jump, before the storey below. By day it takes the sky's light alone where the
+    map draws the sun's shadow; after dark, under a grey sky and on Low it takes direct light too (`patchOnDirect`).
+  - *The shadow of the lamps* (`lampShadow`): one, away from the middle of all lamps' light at the feet, as dark as that light agrees on a side. Between two
+    lamps it draws in, fades and comes out on the other side; no lamp takes over from another, so nothing jumps.
+  - *The sun's shadow on Low* (`sunShadow`), from the same capsules: Low, which phones start with, has no shadow map.
+  The character wears the define `WALKER` and takes none of it itself. UNVERIFIED looks, set by eye.
 - **Screech** (`viewer/screech.js`, loaded with him): a cyclops 1.1 m high, on a skeleton of his own without knees. His feet hang from the hips
   and move by themselves, and on a stair he stands between them. The eye goes first to where he looks and blinks while he moves; the mouth
   opens and the tongue comes out in a run and a jump. After a run of more than 4 m/s he wobbles for 1.15 s; he stumbles through a landing.

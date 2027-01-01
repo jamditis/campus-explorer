@@ -78,6 +78,7 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
 | `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
 | `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |
+| `viewer/footing-math.js` (pure), `viewer/footing-glsl.js` | What ties a walking character to the ground: the patch under its feet and the shadow that the lamps, and on Low the sun, throw of it; shader text in every Standard material, no map and no light |
 | `viewer/shadow-math.js` | Pure. Where the box of the shadow map lies, how wide it is, when it moves; what stands in the scene, when a view rests |
 | `viewer/treecards-math.js` | Pure. Which picture a card shows, which one a land-cover tree borrows, the green of each species |
 | `viewer/rooms-math.js` | Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places |

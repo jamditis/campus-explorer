@@ -4,6 +4,8 @@
 const WALKERS = ['hawk', 'hoodie', 'tee', 'screech'];
 /** m from the middle of each to its hands as it runs, or stands if that is more: so far from a wall it is drawn (`beside` in avatar.js). */
 export const GIRTH = { hawk: 0.55, hoodie: 0.45, tee: 0.45, screech: 0.65 };
+/** m: half the width of each one's trunk, for the shadow that lamps throw of it (footing-glsl.js). By eye. */
+export const TRUNK = { hawk: 0.24, hoodie: 0.21, tee: 0.2, screech: 0.3 };
 export const walkerOf = id => (WALKERS.includes(id) ? id : WALKERS[0]);
 
 export const smooth = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };

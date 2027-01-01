@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, statSync } from 'node:fs';
 import { register } from 'node:module';
+import { FOOTING } from '../viewer/footing-glsl.js';
 import { createReach, gait, solidity, walkerOf } from '../viewer/avatar-math.js';
 
 register('./three-hook.mjs', import.meta.url);
@@ -13,12 +14,12 @@ globalThis.fetch = async name => ({ ok: true, arrayBuffer: async () => { const b
 
 /** `ground(x, z)`: its height there. */
 async function stand(ground = () => 0, who = 'hawk', push = () => false) {
-  const group = new THREE.Group(), seen = { draws: 0, rays: 0 };
-  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {} }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
+  const group = new THREE.Group(), seen = { draws: 0, rays: 0 }; let footing = null;
+  const app = { invalidate() { seen.draws++; }, look: { invalidateShadows() {}, setWalker(g, write) { footing = write; } }, world: { pushOut: push, raycast(o) { seen.rays++; const y = ground(o.x, o.z); return { point: new THREE.Vector3(o.x, y, o.z), normal: new THREE.Vector3(0, 1, 0), distance: o.y - y }; } } };
   const avatar = createAvatar(app, group); await avatar.wear(who);
   const at = new THREE.Vector3(0, ground(0, 0), 0), bone = n => group.getObjectByName(n).getWorldPosition(new THREE.Vector3());
   avatar.step(0, { at, yaw: 0, grounded: true });
-  return { avatar, at, bone, group, seen, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
+  return { avatar, at, bone, group, seen, footing, go(dt, vx, vz) { at.x += vx * dt; at.z += vz * dt; at.y = ground(at.x, at.z); return avatar.step(dt, { at, yaw: 0, grounded: true }); } };
 }
 
 test('a cycle of the mixed clips covers the ground it goes over, at every speed', () => {
@@ -118,4 +119,12 @@ test('a wide body is drawn off a wall, in the middle of a narrow way, and rests 
   let shut = true; const by = await stand(undefined, 'screech', (...a) => between(9, shut ? 0.3 : 9)(...a)), idle = () => { for (let i = 0; i < 120; i++) by.avatar.step(1 / 60, { at: by.at, yaw: 0, grounded: true }); return by.group.position.x; };
   assert.ok(idle() < -0.3); shut = false; assert.equal(idle(), 0); shut = true; assert.ok(idle() < -0.3); by.seen.draws = 0; idle(); assert.equal(by.seen.draws, 0); // a door beside him while he stands
   for (let i = 0; i < 60; i++) one.go(1 / 60, 0, -2); let n = 0; while (one.avatar.step(1 / 60, { at: one.at, yaw: 0, grounded: true }) && n < 300) n++; assert.ok(n < 90, `${n} frames`);
+});
+
+test('the body that keeps light off the ground stands where the character does: soles on the ground, head over hips', async () => {
+  for (const who of ['hawk', 'hoodie', 'tee', 'screech']) {
+    const w = await stand(() => 5, who), at = Array.from({ length: FOOTING.size }, () => new THREE.Vector4()); assert.equal(w.footing(at), true);
+    for (const n of ['heelL', 'toeL', 'heelR', 'toeR']) assert.ok(Math.abs(at[FOOTING[n]].y - 5) < 0.05, `${who} ${n} at ${at[FOOTING[n]].y}`);
+    assert.ok(at[FOOTING.hips].y > 5.2 && at[FOOTING.head].y > at[FOOTING.hips].y + 0.2 && at[FOOTING.head].w > 0.1, who);
+  }
 });
