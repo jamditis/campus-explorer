@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { register } from 'node:module';
+import { FOUND_AT } from '../viewer/cards-math.js';
 import { ROW } from '../viewer/props-math.js';
 
 register('./three-hook.mjs', import.meta.url);
@@ -10,6 +11,7 @@ globalThis.self ??= globalThis;
 const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
 const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), json = f => JSON.parse(read(f));
 const rooms = json('viewer/smallrooms.json').rooms.filter(r => r.card), open = rooms.filter(r => r.open), squares = json('viewer/bloomfield.json').squares;
+const BODY = 0.3; // metres from a walker's middle to a wall (viewer/player.js)
 const SEATS = { bench: 0.45, shelter_bus: 0.47 }; // metres from the ground to the seats of the street kit (tools/kit/kinds/furniture.py)
 
 const loaded = new Map();
@@ -32,6 +34,22 @@ test('what lies under each card outdoors is there: a seat, a step or a ledge of 
       for (const hit of new THREE.Raycaster(new THREE.Vector3(x, y + 0.5, z), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);
     }
     const top = Math.max(...heights); if (!(Math.abs(top - y) < 0.03)) wrong.push(`${id}: the card at ${y}, what is under it at ${top.toFixed(3)}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('a walker can stand near each card outdoors: ground under both feet, room for the body, and the card in reach', async () => {
+  const wrong = [], ray = (from, to, far, scenes) => new THREE.Raycaster(new THREE.Vector3(...from), new THREE.Vector3(...to), 0, far).intersectObjects(scenes, true);
+  const ways = Array.from({ length: 12 }, (_, i) => [Math.cos(i * Math.PI / 6), Math.sin(i * Math.PI / 6)]);
+  for (const { id, card: { at: [x, y, z] } } of open) {
+    const scenes = []; for (const s of squares) if (Math.hypot(s.at[0] - x, s.at[1] - z) < 200) scenes.push((await square(s.file)).scene);
+    const stands = (a, c) => {
+      const ground = [[0, 0], [BODY, 0], [-BODY, 0], [0, BODY], [0, -BODY]].map(([e, f]) => ray([a + e, y + 0.6, c + f], [0, -1, 0], 2, scenes)[0]?.point.y);
+      if (ground.some(h => h === undefined || Math.abs(h - ground[0]) > 0.35)) return false;
+      if (Math.hypot(a - x, ground[0] + 1.65 - y, c - z) > FOUND_AT - 0.1) return false;
+      return [0.6, 1.2].every(h => ways.every(([e, f]) => !ray([a, ground[0] + h, c], [e, 0, f], BODY, scenes).length));
+    };
+    if (![0.6, 0.8, 1].some(d => ways.some(([e, f]) => stands(x + e * d, z + f * d)))) wrong.push(id);
   }
   assert.deepEqual(wrong, []);
 });
