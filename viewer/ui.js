@@ -41,7 +41,8 @@ export function createUI(app) {
   // poster: a visit by day with no shared view opens on a still of the opening view with the welcome over it (index.html
   // sets the class). A choice on the card while the campus loads ends it: the still goes behind the loading bar, and `asked`
   // ('walk', 'bloomfield' or 'find') comes as soon as the campus is there
-  let asked = window.campusAsked ?? null, poster = document.documentElement.classList.contains('poster');
+  // start: the card is there from the first paint, with the poster and on a first visit at any hour
+  let asked = window.campusAsked ?? null, [poster, start] = ['poster', 'start'].map(c => document.documentElement.classList.contains(c));
   const load = $('load'), STALL_MS = 15000, FADE_MS = poster ? 1000 : 450; // FADE_MS: the #load opacity transition in style.css (shorter with reduced motion)
   let lastBytes = -1, lastBytesAt = 0, stallTimer = 0, liftTimer = 0, waiting = false;
   // what the first view still waits for, reckoned ten times a second at the most: frames and bytes come far oftener, and it goes over every square
@@ -61,13 +62,13 @@ export function createUI(app) {
   // nothing is drawn under the overlay (app.covered), and what it hides takes no focus
   function cover(on) {
     app.covered = on;
-    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', poster ? 'welcome' : ''].includes(el.id)) el.inert = on;
+    for (const el of document.body.children) if (!['load', 'error', 'toast', 'say', start ? 'welcome' : ''].includes(el.id)) el.inert = on;
   }
   function uncover() { if (app.covered) { cover(false); app.invalidate(); } }
   function lift() {
     const find = asked === 'find'; waiting = false; asked = null; clearInterval(stallTimer);
     // a returning visitor: the card was the way in while the campus loaded. It stays for one who has pressed on it or whose focus is in it
-    if (poster && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) { endWelcome(); if (document.activeElement === document.body) canvas.focus({ preventScroll: true, focusVisible: false }); }
+    if (start && !welcomeDue() && !pressed && !welcome.contains(document.activeElement)) { endWelcome(); if (document.activeElement === document.body) canvas.focus({ preventScroll: true, focusVisible: false }); }
     if (greet) { const from = greet; greet = null; showWelcome(from); }
     if (find) toSearch(); else if (load.contains(document.activeElement)) canvas.focus({ focusVisible: viaKeys }); // the loading words or a credit link had focus
     load.classList.add('lift');
@@ -122,7 +123,7 @@ export function createUI(app) {
     // opened from the home screen with no shared view: straight into walking at the spawn (app.walkIn); a first visit
     // in the browser gets the welcome
     // the page guessed a visit with no view; a link the page could not tell apart, or a choice made, ends it
-    if (chose || start0 || installed()) { dropPoster(); asked = null; }
+    if (chose || start0 || installed()) { dropStart(); asked = null; }
     if (chose) applyView(start0, { pose: false });
     else if (start0?.place) { jump(app.overviewPose()); applyView(start0); } // the way back from there leads to the overview
     else if (!applyView(start0)) {
@@ -171,10 +172,9 @@ export function createUI(app) {
     return { position: target.clone().add(off), target: target.clone() };
   }
   function showWelcome(from) {
-    welcome.hidden = false;
+    if (welcome.hidden) { welcome.hidden = false; $('welcome-walk').focus({ preventScroll: true }); } // else it is there from the first paint
     // a slow settle (reduced motion: there at once, camera.js), unless something else has moved the view meanwhile
     if (camera.position.distanceTo(from.position) < 1) app.flyTo(app.arrivalPose(), { duration: 9, lift: 0 });
-    $('welcome-walk').focus({ preventScroll: true });
   }
   function keepWelcome() { try { localStorage.setItem(WELCOME, '1'); } catch { /* private mode */ } }
   function endWelcome() {
@@ -194,7 +194,7 @@ export function createUI(app) {
     $('welcome-day').hidden = !(live && app.sun.elevation < 0);
   }
   app.on('sun', welcomeNow); app.on('weather:now', welcomeNow);
-  $('welcome-day').onclick = () => { app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
+  $('welcome-day').onclick = () => { delete document.documentElement.dataset.dark; app.resetTime(); $('welcome-walk').focus({ preventScroll: true }); }; // the button has gone
   // Walk works once the start squares are in (scene:ready); a tap before that shows the loading bar and starts by itself
   function walkNow() {
     if (!waiting) { app.walkIn().finally(app.hold.open); return; }
@@ -204,7 +204,7 @@ export function createUI(app) {
   const toSearch = () => { box.focus(); box.select(); };
   function enter(way) {
     endWelcome();
-    if (app.covered) { asked = way; dropPoster(); $('load-text').focus({ preventScroll: true, focusVisible: false }); } // from here the bar is what the visitor sees
+    if (app.covered) { asked = way; dropStart(); $('load-text').focus({ preventScroll: true, focusVisible: false }); } // from here the bar is what the visitor sees
     if (way === 'bloomfield') app.toBloomfield();
     else if (way === 'walk') { if (!app.covered || app.state.ready) walkNow(); else app.world.startIn(); }
     else if (!app.covered) toSearch(); // else as the overlay lifts
@@ -215,10 +215,10 @@ export function createUI(app) {
   for (const b of ['welcome-bloomfield', 'campus-bloomfield']) for (const type of ['pointerenter', 'focus']) $(b).addEventListener(type, () => app.expectBloomfield(), { once: true });
   $('campus-montclair').onclick = () => app.toMontclair(); $('campus-bloomfield').onclick = () => app.toBloomfield();
   app.on('away', ({ place }) => { for (const id of ['montclair', 'bloomfield']) { const on = (place ?? 'montclair') === id, b = $(`campus-${id}`); b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); } });
-  function dropPoster() {
-    if (!poster) return;
-    poster = false; document.documentElement.classList.remove('poster');
-    welcome.hidden = true; // the page showed it early; this visit gets no welcome under the poster
+  function dropStart() {
+    if (!start) return;
+    poster = start = false; document.documentElement.classList.remove('poster', 'start');
+    welcome.hidden = true; // the page showed it early; this visit gets no welcome
     cover(app.covered);
   }
   if (asked) keepWelcome();
@@ -518,7 +518,7 @@ export function createUI(app) {
   return {
     tools,
     start() {
-      applyDay(start0);
+      applyDay(start0); if (window.campusDay) app.resetTime(); // See it by day, tapped before this script was in
       app.emit('mode', { mode: app.state.mode, view: app.state.view });
       if (!lightIn(start0).weather) app.openWeather({ seconds: 0 }); // asked for while the campus loads, so the first view has it
       app.load({ view: start0?.place ? null : start0 });
