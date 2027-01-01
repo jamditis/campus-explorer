@@ -280,8 +280,9 @@ def span(m):
     for k in range(1, 8):  # beams from girder to girder
         c = (b0 + b1) / 2
         at = along(-HALF + 2 * HALF * k / 8, c)
-        m.box(xy(at, c), (-TRACK[1], TRACK[0]), ((b1 - b0) / 2 - 0.12, 0.15), SEAT + 0.4 - FALL * at,
-              SEAT + 1.1 - FALL * at, UNDER, bottom=True)  # fmt: skip
+        low = SEAT + 0.4 - FALL * at
+        half = (b1 - b0) / 2 - 0.12, 0.15
+        m.box(xy(at, c), (-TRACK[1], TRACK[0]), half, low, low + 0.7, UNDER, bottom=True)
 
 
 def rails(m):
