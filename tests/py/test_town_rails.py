@@ -90,6 +90,15 @@ class TheTracks(unittest.TestCase):
                 if -57 < s < 60 and abs(v) < 40:
                     self.assertAlmostEqual(2.0, (v - glenridge.middle(s)) * way, delta=0.25)
 
+    def test_no_lawn_shows_between_glen_ridges_platforms(self):
+        import glenridge
+
+        f, ground = glenridge.frame(), glenridge.raised()
+        for s in [*range(-50, -6), *range(22, 59)]:  # the bridge is between them
+            for k in range(-35, 36, 5):
+                at = Point(*f.xy(s, glenridge.middle(s) + k / 10))
+                self.assertLess(ground.distance(at), 0.01, (s, k))
+
 
 if __name__ == "__main__":
     unittest.main()
