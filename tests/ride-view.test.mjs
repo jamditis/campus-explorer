@@ -17,14 +17,14 @@ globalThis.document = { body: node(), createElement: node, getElementById: () =>
 const { SCENES } = await import('../viewer/ride-scenes.js'), { createRide } = await import('../viewer/ride.js'), { createAway } = await import('../viewer/away.js'), { createBloomfield } = await import('../viewer/bloomfield.js'), { createPlayer } = await import('../viewer/player.js');
 
 const TOWN = JSON.parse(read('viewer/bloomfield.json')), START = TOWN.platform, clocks = { add() {}, forget() {} }, doors = { ...clocks, lock() {} };
-/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called. */
-async function visit(set, { slow = null, lost = false, late = false, near = false } = {}) {
+/** A visitor in walk mode on a campus of `files`, with the ride and Bloomfield (its platform under a roof, in one square) at hand. `slow`: a file that comes when open() is called; `lost`: Bloomfield's files do not come; `late`: they come when open() is called; `lack`: the one that fails at the first time. */
+async function visit(set, { slow = null, lost = false, late = false, near = false, lack = null } = {}) {
   const c = await campus(set), { app, world } = c, get = globalThis.fetch, said = [], told = [], asked = []; let open; const gate = new Promise(r => { open = r; });
   const file = name => ({ file: name, sha256: '0'.repeat(64) }), meta = { ...TOWN, far: file('bloomfield_far.glb'), squares: [{ ...file('bloomfield_-2_-3.glb'), at: [START.x, START.z], ...(near && { near: file('bloomfield_near_-2_-3.glb') }) }] };
   const square = glb({ parts: [{ name: 'Platform', at: [START.x, START.y - 0.5, START.z], size: [90, 1, 90] }, { name: 'Roof', at: [START.x, START.y + 3.6, START.z], size: [90, 0.2, 90] }] }), far = glb({ parts: [{ name: 'Far', at: [START.x, 0, START.z], size: [900, 1, 900] }] });
   globalThis.fetch = async url => {
     const f = String(url.url ?? url); if (/viewer\/bloomfield\.json$/.test(f)) return new Response(JSON.stringify(meta)); if (/smallrooms\.json$/.test(f)) return new Response('{"rooms":[]}'); if (/bloomfield-trains\.json$/.test(f)) return new Response(read('viewer/bloomfield-trains.json'));
-    asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; return lost ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square); }
+    asked.push(f); if (/models\/bloomfield\//.test(f)) { if (late) await gate; const first = asked.filter(a => a === f).length === 1; return lost || (lack && first && f.includes(lack)) ? new Response('', { status: 404 }) : new Response(/_far/.test(f) ? far : square); }
     if (slow && f.endsWith(slow)) await gate; return get(url);
   };
   Object.assign(app, { THREE, clocks, doors, cancelFly() {}, say: t => said.push(t), toast: t => told.push(t), limit: null, home: null, view: { owner: null, define() {}, take() {}, release() {} }, controls: { target: new THREE.Vector3(), update() {} }, off() {}, spawn: () => null, state: { mode: 'walk', view: 'first', ready: true }, renderer: Object.assign(app.renderer, { domElement: { width: 16, height: 10 } }), setLens() {}, refreshView() {}, look: { ...app.look, update() {}, render() {}, setFilm() {}, invalidateShadows() {}, decorate() {}, async decorateApart() {}, async roundApart() {}, visit() {}, forget() {} }, invalidate: () => setTimeout(() => app.emit('drawn')) });
@@ -70,6 +70,14 @@ test('a computer loads what only a near eye sees when the visitor comes near and
       await app.toMontclair(); assert.ok(!part(), 'it goes with the town');
     } finally { c.close(); }
   }
+});
+
+test('the trip goes on without a file that the visitor does not stand on, and the file comes after the arrival', async () => {
+  const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lawn', at: [0, 99, 0], size: [160, 2, 160] }] }) }, tiles = [{ file: 't_0_0.glb', center: [0, 0] }], c = await visit({ files, tiles, levels: levelsOf(tiles, files), profile: 'lite' }, { lack: 'bloomfield_far' }), { app, told, player } = c, warn = console.warn; console.warn = () => {};
+  try {
+    await app.toBloomfield({ arrive: true }); assert.equal(app.away, 'bloomfield'); assert.deepEqual(told, []); assert.ok(app.world.isReady(START.x, START.z)); assert.ok(player.placed);
+    await until(() => { app.emit('frame', { dt: 0.3, time: performance.now() }); return app.scene.getObjectByName('bloomfield_far'); }); assert.equal(c.asked.filter(f => /_far/.test(f)).length, 2);
+  } finally { console.warn = warn; c.close(); }
 });
 
 test('a train to Bloomfield that does not get there leaves the visitor on the platform, on the campus, and able to try again', async () => {

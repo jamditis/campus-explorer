@@ -31,6 +31,8 @@ export function createBloomfield(app, { away }) {
     let left = HOLD_MS;
     return async () => { for (let first = true; ; first = false) { const from = performance.now(); await pause(); const took = performance.now() - from; if (!first) left -= took; if (app.away || left <= 0 || !unpacking(app.world.tiles)) return took; } };
   };
+  /** Jobs behind a film, one by one, with their share of the time. */
+  const behind = () => inOrder(sharing(clearing(), sliceFor));
   async function unpack(data, { file }) { const { scene, parser } = await loader.parseAsync(data, BASE); await readLists(scene, parser); scene.name = file.replace('.glb', ''); return scene; }
 
   const lawnOf = root => { let lawn = null; root.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; }); return lawn; };
