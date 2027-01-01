@@ -17,6 +17,7 @@ if HAS_LIBS:
     import mesh
     import own
     import paving
+    import stallrows
     import treebeds
     from shapely.geometry import LineString, Point, Polygon, box
     from shapely.ops import unary_union
@@ -82,6 +83,8 @@ class Shapes(unittest.TestCase):
         self.assertEqual(len(paving.lone(unary_union([*row, box(50, 0, 50.1, 5)]))), 1)
         joined = unary_union([*row, box(0, 2.45, 10.7, 2.55)])
         self.assertEqual(paving.lone(joined), [])
+        rows = [Polygon(q) for r in stallrows.ROWS for q in stallrows.lines(r)]
+        self.assertEqual(paving.lone(unary_union(rows)), [])
 
     def test_a_centre_line_is_led_over_where_it_leaps(self):
         def pair(x0, x1, y):
