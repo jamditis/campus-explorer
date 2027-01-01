@@ -63,7 +63,7 @@ test('a walker sent to a building far off, whose tiles are not in yet, stands ou
 });
 
 test('back to the start: only the start itself has a known height, home and the middle take the ground that is there', async () => {
-  const { app, player } = await start('walk'); app.home = new THREE.Vector3(40, 0, 40); app.world.groundAt = (x, z, from) => (from === null || from >= 100 ? 100 : null); // ground at 100 m
+  const { app, player } = await start('walk'); app.home = { x: 40, z: 40 }; app.world.groundAt = (x, z, from) => (from === null || from >= 100 ? 100 : null); // ground at 100 m
   assert.equal(await player.respawn(), true); assert.deepEqual([player.position.x, Math.round(player.position.y), player.position.z], [40, 100, 40]);
   app.spawn = () => ({ x: 7, y: 100.3, z: 7, face: { x: 0, z: 0 } }); app.world.groundAt = (x, z, from) => (from === null ? 109 : 100); // a roof over the platform
   assert.equal(await player.respawn(), true); assert.equal(Math.round(player.position.y), 100);

@@ -5,7 +5,7 @@
 // every step runs on one page.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { comes, hides, open, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
+import { comes, hides, open as openPage, serve, shows, taps, viewTools, waitFor } from './lib.mjs';
 
 const args = process.argv.slice(2), flag = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args[i + 1]; };
 const part = flag('--part') ? +flag('--part') : null;
@@ -16,11 +16,15 @@ const base = flag('--url') ?? server.url;
 // (Kasser Theater, Cole Hall), where the steps below search, walk and measure.
 const START = '#v=1&m=orbit&c=-120.0,260.0,140.0&t=-200.0,130.0,80.0';
 const NO_TRAINS = '2026-12-20T12:00'; // a Sunday on the trains' clock, so a train passing by does not draw while a step waits for a still view
+// A wait with no limit of its own ends here, well before CI ends the part (30 minutes) without a word. The longest whole step took 514 s on CI.
+const open = (url, options) => openPage(url, { minutes: 10, ...options });
 const { browser, page, problems } = await open(`${base}?tiles=${flag('--tiles', 3)}&lite=0&quality=low&trainclock=${NO_TRAINS}${START}`);
 let at = 0; // the part the steps below belong to: 0, the page arriving, runs in every part
 const step = async (name, fn) => {
   if (part && at && at !== part) return;
-  const t = Date.now(); await fn(); console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
+  const t = Date.now();
+  try { await fn(); } catch (e) { console.error(`FAIL in the step: ${name}`); throw e; }
+  console.log(`ok   ${name} (${((Date.now() - t) / 1000).toFixed(1)} s)`);
 };
 const app = (fn, arg) => page.evaluate(fn, arg);
 const settle = (ms = 600) => page.waitForTimeout(ms);
@@ -380,7 +384,7 @@ try {
   });
   await beginPart(7);
   await step('Bloomfield: a link opens the view that made it, a reload and Back too; the search answers; no walk to a place begins on a roof', async () => {
-    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing });
+    const own = await open(`${base}?lite=0&quality=low&tiles=2#v=1&p=bloomfield&m=orbit&c=-34.7,90.4,6988.3&t=-60.5,48.4,7038.0&w=clear`, { width: 1000, height: 700, init: drawNothing, minutes: 3 }); // the whole step takes 146 s on CI
     try {
       const p = own.page, at = place => p.waitForFunction(w => { const a = window.__campus?.app; return a?.state.ready && !a.travelling && (a.away ?? null) === w && document.getElementById('load').hidden; }, place);
       const view = () => p.evaluate(() => { const { app: { state, away }, camera, controls } = window.__campus; return { away, mode: state.mode, at: [...camera.position.toArray(), ...controls.target.toArray()].map(v => Math.round(v * 10) / 10) }; });
@@ -407,10 +411,10 @@ try {
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
-      // an address of the town, typed on the campus: there, before the house, and no request carries what was typed
+      // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));
       await p.evaluate(() => window.__campus.app.finder.load()); await p.fill('#search', '55 park ave'); await p.waitForFunction(() => /^55 Park Avenue/.test(document.querySelector('#search-results li')?.textContent));
-      await p.click('#search-results li .result-other'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
+      await p.click('#search-results li'); await at('bloomfield'); await p.waitForFunction(() => window.__campus.app.state.mode === 'walk' && window.__campus.app.player.placed);
       assert.deepEqual(asked.filter(u => /55.?park/i.test(decodeURIComponent(u))), []);
       await p.waitForFunction(() => window.__campus.app.scene.getObjectByName('away')?.children.filter(o => /^bloomfield_-?\d/.test(o.name)).length > 70);
       const lost = await p.evaluate(async () => { // one address in twelve: on foot on the ground, at most 25 m from the wall, looking at it

@@ -20,7 +20,7 @@ app = {
   rooms, roomPlaces, // viewer/rooms.json parsed ({ volumes, rooms }), and its rooms as places (kind `room`); set before `places`
   state,             // { mode: 'orbit'|'fly'|'walk', view: 'first'|'third', ready, complete }
   bounds,            // THREE.Box3 around the campus tiles
-  home,              // Vector3 (x, z) where the first view is centred
+  home,              // { x, z }, with { y } where a roof lies over it: where loading began, or where a trip arrived
   sun, time,         // { azimuth, elevation } in degrees (true north), and { date, preset, live }
   live,              // the campus opens as it is in Montclair now; false with ?live=0. See "The campus as it is now"
   setTime(date), resetTime(), followTime(), putTime(time), // a moment, the default afternoon, the clock, an `app.time` from before. setTime(date, { step: true }): one of many small steps of a time lapse; `sun` carries it as detail.step
