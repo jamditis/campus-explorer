@@ -68,7 +68,7 @@ export function createSkyBar(app, { toast, home, opened = () => {} }) {
   function thaw({ month, day }) {
     if (bareOn(month, day)) return;
     if (app.weather.name === 'snow') app.weather.set('clear', { seconds: 0 });
-    else if (lies()) { if (app.weatherNow.on) app.weatherNow.follow({ seconds: 0 }); else app.weather.set(app.weather.name, { seconds: 0 }); }
+    else if (lies()) app.weather.set(app.weather.name, { seconds: 0 }); // chosen from here on: the actual weather would bring its snow back
   }
   const follow = () => { if (!app.season) app.setSeason(true); };
   function setDay(d) { follow(); app.setTime(zonedDate({ ...parts(), ...d })); thaw(d); }

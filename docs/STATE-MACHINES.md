@@ -507,7 +507,7 @@ What they do:
 |---|---|---|---|
 | Now | the clock's, and on with it | by the date | the actual one, and on with it |
 | The slider, `[` and `]`, the exact time | chosen; the date stays | stay | stays |
-| A season that does not show yet | that season's day (`SEASON_DAY`), same hour | by the date | stays; snow goes at once, ground and all, unless the season is winter |
+| A season that does not show yet | that season's day (`SEASON_DAY`), same hour | by the date | stays; snow goes at once, ground and all, unless the season is winter, and the weather is then a chosen one |
 | The season that shows already | stays | stay | stays (Winter that snow made, and Summer of a link with `s=1`: as the row above) |
 | The exact date | that day, same hour | by the date | as for a season |
 | A weather, `U` | stays | stay; snow takes the leaves | chosen |

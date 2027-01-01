@@ -85,9 +85,9 @@ export function createWeatherNow(app, { get = getReports, now = Date.now } = {})
     if (on) show();
     tell();
   }
-  /** Back to the actual weather: the report in hand now, a new one when that is old; with neither, a clear sky. `seconds` while it is on already: what is left of the weather before goes in so many. */
+  /** Back to the actual weather: the report in hand now, a new one when that is old; with neither, a clear sky. */
   function follow({ seconds } = {}) {
-    if (on && seconds === undefined) return; on = true;
+    if (on) return; on = true;
     const due = !asking && now() - askedAt >= ASK_MS;
     if (report || !(asking || due)) show(seconds); // an answer on its way takes the weather that was chosen away itself
     if (due) ask(); else tell();
