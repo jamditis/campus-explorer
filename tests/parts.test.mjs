@@ -5,16 +5,16 @@ const { canBePart, evenScale, createParts } = await import('../viewer/parts.js')
 
 // ---- a chip that only remembers: the buffers' bytes, and what each draw takes from them ----
 function chip({ many = true } = {}) {
-  const T = ['ARRAY_BUFFER', 'ELEMENT_ARRAY_BUFFER', 'COPY_WRITE_BUFFER', 'STATIC_DRAW', 'FLOAT', 'BYTE', 'UNSIGNED_BYTE', 'UNSIGNED_SHORT', 'TRIANGLES', 'VERTEX_ARRAY_BINDING', 'SHORT', 'COPY_READ_BUFFER'], gl = Object.fromEntries(T.map((k, i) => [k, i + 1])), bound = {}, draws = [];
+  const T = ['ARRAY_BUFFER', 'ELEMENT_ARRAY_BUFFER', 'COPY_WRITE_BUFFER', 'STATIC_DRAW', 'FLOAT', 'BYTE', 'UNSIGNED_BYTE', 'UNSIGNED_SHORT', 'TRIANGLES', 'VERTEX_ARRAY_BINDING', 'SHORT'], gl = Object.fromEntries(T.map((k, i) => [k, i + 1])), bound = {}, draws = [];
   const bytes = a => (ArrayBuffer.isView(a) ? new Uint8Array(a.buffer, a.byteOffset, a.byteLength) : new Uint8Array(a));
   const all = new Set();
   Object.assign(gl, {
     draws, all, createBuffer: () => { const b = { data: null, target: 0 }; all.add(b); return b; }, deleteBuffer: b => all.delete(b), getParameter: () => null, bindVertexArray() {},
     bindBuffer(t, b) { // WebGL: a buffer first bound for corners is never bound for points, and the other way round
-      if (b && t !== gl.COPY_WRITE_BUFFER && t !== gl.COPY_READ_BUFFER) { assert.ok(!b.target || b.target === t, 'a buffer changes what it is for'); b.target = t; } else if (b) assert.ok(b.target, 'a buffer is written before it has a use');
+      if (b && t !== gl.COPY_WRITE_BUFFER) { assert.ok(!b.target || b.target === t, 'a buffer changes what it is for'); b.target = t; } else if (b) assert.ok(b.target, 'a buffer is written before it has a use');
       bound[t] = b;
     },
-    bufferData(t, n) { bound[t].data = new Uint8Array(n); }, bufferSubData(t, at, a) { bound[t].data.set(bytes(a), at); }, copyBufferSubData(a, b, from, to, n) { bound[b].data.set(bound[a].data.subarray(from, from + n), to); },
+    bufferData(t, n) { bound[t].data = new Uint8Array(n); }, bufferSubData(t, at, a) { bound[t].data.set(bytes(a), at); },
     drawElements(m, n, t, at) { draws.push([at / 2, n]); }, getExtension: k => (many && k === 'WEBGL_multi_draw' ? { multiDrawElementsWEBGL(m, count, ci, t, at, ai, n) { for (let i = 0; i < n; i++) draws.push([at[ai + i] / 2, count[ci + i]]); } } : null),
   });
   return gl;
@@ -232,10 +232,10 @@ test("Bloomfield's squares keep the numbers of their files: each has pages of it
   s.parts.release(a); assert.equal(s.parts.stats.pages, 1); s.parts.again(b); assert.equal(s.parts.stats.parts, 1); s.parts.release(b); assert.deepEqual([s.parts.stats.kinds, s.gl.all.size], [0, 0]);
 });
 
-test('a part is drawn with the lightest of its lists whose error is under a pixel, and the chip gets a list when a picture first needs it; the shadow and the map from above take the full one', () => {
+test('a part is drawn with the lightest of its lists whose error is under a pixel, and the chip has the list that each was drawn with last; the shadow and the map from above take the full one', () => {
   const s = setup(), root = square(s, town(0, {}, undefined, [null, [0, 1, 2, 1, 3, 2], []]), town(400, {}, [0, 1, 2])), n = z => shown(s, at(z))[0].length, sent = () => s.parts.stats.bytes - 8 * 12;
   assert.equal(n(0.5 * SHARP + 1), 3, 'nothing of it is left, and the next part is'); assert.equal(sent(), 3 * 2);
-  assert.equal(n(0.25 * SHARP + 1), 6 + 3); assert.equal(sent(), 9 * 2); assert.equal(n(0.25 * SHARP - 1), 9 + 3, 'a level without a list of its own'); assert.equal(sent(), 18 * 2); assert.equal(n(10), 9 + 3); assert.equal(n(0.25 * SHARP + 1), 6 + 3); assert.equal(sent(), 18 * 2, 'what is there stays');
+  assert.equal(n(0.25 * SHARP + 1), 6 + 3); assert.equal(sent(), 9 * 2); assert.equal(n(0.25 * SHARP - 1), 9 + 3, 'a level without a list of its own'); assert.equal(sent(), 12 * 2, 'the list that it had before goes'); assert.equal(n(10), 9 + 3); assert.equal(n(0.25 * SHARP + 1), 6 + 3); assert.equal(sent(), 9 * 2);
   const map = new THREE.OrthographicCamera(-50, 50, 50, -50, 0.1, 1e5); map.position.z = 9000; map.updateMatrixWorld(); assert.equal(shown(s, map)[0].length, 9 + 3);
   s.scene.onBeforeRender(s.renderer, s.scene, at(0.25 * SHARP + 1), { height: 2000 }); assert.equal([...s.parts.kinds.values()][0].pages[0].view.count.slice(0, 2).reduce((a, b) => a + b), 12, 'twice as many pixels in the height, and the full list stays twice as far');
   const k = setup(); square(k, town(0, {}, undefined, [null, null, [0, 1, 2]])); shown(k, at(0.5 * SHARP + 1)); const page = [...k.parts.kinds.values()][0].pages[0], was = page.view.from[0];
@@ -244,7 +244,7 @@ test('a part is drawn with the lightest of its lists whose error is under a pixe
 });
 
 test('a square comes back to an empty chip with what the next picture needs', () => {
-  const s = setup(); square(s, town(0, {}, undefined, [null, null, [0, 1, 2]])); shown(s, at(10)); const far = shown(s, at(0.5 * SHARP + 1)); assert.equal(s.parts.stats.bytes, 4 * 12 + 12 * 2); s.gl.all.clear(); s.parts.restore(); assert.deepEqual(shown(s, at(0.5 * SHARP + 1)), far); assert.equal(s.parts.stats.bytes, 4 * 12 + 3 * 2);
+  const s = setup(); square(s, town(0, {}, undefined, [null, null, [0, 1, 2]])); shown(s, at(10)); const far = shown(s, at(0.5 * SHARP + 1)); assert.equal(s.parts.stats.bytes, 4 * 12 + 3 * 2); s.gl.all.clear(); s.parts.restore(); assert.deepEqual(shown(s, at(0.5 * SHARP + 1)), far); assert.equal(s.parts.stats.bytes, 4 * 12 + 3 * 2);
 });
 
 test('what is planned apart never shares a page with the campus, in whole numbers or not', () => {

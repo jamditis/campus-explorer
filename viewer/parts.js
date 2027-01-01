@@ -94,7 +94,7 @@ export function createParts(renderer, scene) {
     g.boundingSphere = new THREE.Sphere(new THREE.Vector3(), Infinity);
     const mesh = new THREE.Mesh(g, table.material); mesh.table = table; table.pages++; mesh.name = 'page'; mesh.frustumCulled = false; mesh.castShadow = mesh.receiveShadow = true; mesh.matrixAutoUpdate = false; mesh.userData.page = true; if (lot.frame) { mesh.matrix.copy(lot.frame); mesh.matrixWorld.copy(lot.frame); }
     const list = () => ({ from: new Int32Array(16), count: new Int32Array(16), n: 0 });
-    const page = { kind, lot, table, vb, ib, views, mesh, points: createSlots(points), corners: late ? null : createSlots(corners), filled: 0, asked: [], parts: [], balls: null, all: null, view: list(), shade: list() };
+    const page = { kind, lot, table, vb, ib, views, mesh, points: createSlots(points), corners: late ? null : createSlots(corners), filled: 0, lists: [], asked: [], parts: [], balls: null, all: null, view: list(), shade: list() };
     mesh.onBeforeRender = () => first(page, page.view); mesh.onAfterRender = () => rest(page.view); mesh.onBeforeShadow = () => first(page, page.shade); mesh.onAfterShadow = () => rest(page.shade);
     home.add(mesh); kind.pages.push(page); lot.pages.push(page); return page;
   }
@@ -154,16 +154,17 @@ export function createParts(renderer, scene) {
     if (!g.boundingBox) g.computeBoundingBox(); part.box = g.boundingBox.clone().applyMatrix4(part.o.matrixWorld); // how far it is, as far-lists.js reckons it
     part.lists = { full, by: (g.userData.lists ?? []).map(l => (l ? of(l) : full)) };
   }
-  /** Bring to the chip what a picture needs of a square's `page` and it does not have: the points of all its parts the first time, and the lists in `asked`, behind those that are there. So the chip has only what was in view, each shape with the lists that were drawn. */
-  function fill(page) {
-    const { rows, size } = page.kind.layout, all = page.points.size;
-    if (!page.vb) { page.vb = buffer(all * size); for (const v of page.views.values()) v.buffer = page.vb; for (const part of page.parts) writeOwn(part); }
-    const old = page.filled; for (const l of page.asked) { l.from = page.filled; page.filled += l.count; }
-    const ib = buffer(page.filled * 2, gl.ELEMENT_ARRAY_BUFFER), idx = new Uint16Array(page.filled - old);
-    for (const { part: { at }, array, count, from } of page.asked) for (let i = 0, j = from - old; i < count; i++) idx[j++] = at + (array ? array[i] : i);
-    gl.bindBuffer(gl.COPY_WRITE_BUFFER, ib); if (old) { gl.bindBuffer(gl.COPY_READ_BUFFER, page.ib); gl.copyBufferSubData(gl.COPY_READ_BUFFER, gl.COPY_WRITE_BUFFER, 0, 0, old * 2); gl.bindBuffer(gl.COPY_READ_BUFFER, null); }
-    gl.bufferSubData(gl.COPY_WRITE_BUFFER, old * 2, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
-    if (page.ib) gl.deleteBuffer(page.ib); page.ib = ib; page.mesh.geometry.setIndex(new THREE.GLBufferAttribute(ib, gl.UNSIGNED_SHORT, 1, 2, page.filled)); page.asked = [];
+  /**
+   * Bring to the chip what a picture needs of a square's `page` and it does not have: the points of all its parts the first time, and the lists in `asked`, behind those that
+   * are there. So the chip has only what was in view. `trim`: of each part the list that it was drawn with last stays, the others go; not for a shadow map, for the picture that waits knows where its lists lie.
+   */
+  function fill(page, trim) {
+    if (!page.vb) { page.vb = buffer(page.points.size * page.kind.layout.size); for (const v of page.views.values()) v.buffer = page.vb; for (const part of page.parts) writeOwn(part); }
+    if (trim) page.lists = page.lists.filter(l => l.part.now === l || (l.from = -1, false)); page.lists.push(...page.asked); page.asked = [];
+    page.filled = page.lists.reduce((sum, l) => sum + l.count, 0); const idx = new Uint16Array(page.filled); let n = 0;
+    for (const l of page.lists) { const { part: { at }, array, count } = l; l.from = n; for (let i = 0; i < count; i++) idx[n++] = at + (array ? array[i] : i); }
+    gl.deleteBuffer(page.ib); page.ib = buffer(page.filled * 2, gl.ELEMENT_ARRAY_BUFFER); gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.ib); gl.bufferSubData(gl.COPY_WRITE_BUFFER, 0, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
+    page.mesh.geometry.setIndex(new THREE.GLBufferAttribute(page.ib, gl.UNSIGNED_SHORT, 1, 2, page.filled));
   }
   /** Write the points of a part of a square: the numbers of the file as they lie, and the number of its colour beside the normal. */
   function writeOwn({ o, page, at, n, tone }) {
@@ -203,7 +204,7 @@ export function createParts(renderer, scene) {
   }
   function take(o) {
     const part = o.userData.part; if (!part) return; delete o.userData.part; if (o.layers instanceof Named) { const { mask } = o.layers; o.layers = new THREE.Layers(); o.layers.mask = mask; }
-    const { page, k } = part; if (!page) { k.wait -= part.n; k.waitCorners -= part.c; closeLot(k); return; }
+    const { page, k } = part; part.now = null; if (!page) { k.wait -= part.n; k.waitCorners -= part.c; closeLot(k); return; }
     page.points.give(part.at, part.n); page.corners?.give(part.cat, part.c); k.points -= part.n; k.corners -= part.c; page.parts.splice(page.parts.indexOf(part), 1); page.balls = null; if (!page.parts.length) closePage(page);
   }
   /**
@@ -240,12 +241,12 @@ export function createParts(renderer, scene) {
         const x = p.x - eye.x, y = p.y - eye.y, z = p.z - eye.z, d = x * x + y * y + z * z; if (d < near) near = d;
         if (sharp && p.lists?.by.length) { const k = levelAt(p.box.distanceToPoint(eye), sharp); if (k >= 0) own = p.lists.by[k]; } // the lightest list whose error is under a pixel
       }
-      if (own) { if (!own.count) continue; if (own.from < 0) { page.asked.push(own); continue; } ({ from, count } = own); } // no corners: nothing of it is left at that distance
+      if (own) { if (eye) p.now = own; if (!own.count) continue; if (own.from < 0) { page.asked.push(own); continue; } ({ from, count } = own); } // no corners: nothing of it is left at that distance
       if (from === end) { out.count[n - 1] += count; end += count; continue; }
       if (n === out.from.length) for (const k of ['from', 'count']) { const more = new Int32Array(n * 2); more.set(out[k]); out[k] = more; }
       out.from[n] = from; out.count[n++] = count; end = from + count;
     }
-    if (page.asked.length) { fill(page); list(page, out, { planes }, casts, eye, sharp); return; }
+    if (page.asked.length) { fill(page, !!eye); list(page, out, { planes }, casts, eye, sharp); return; }
     out.n = n; page.mesh.visible = n > 0; if (eye && n) { page.mesh.near = near; if (near >= CLOSE && near < page.table.near) page.table.near = near; }
   }
   const each = (f, name, casts, eye, sharp) => { up.clear(); for (const { pages, tables } of kinds.values()) { if (eye) for (const t of tables) t.near = Infinity; for (const page of pages) list(page, page[name], f, casts, eye, sharp); } };
@@ -290,7 +291,7 @@ export function createParts(renderer, scene) {
     restore() {
       many = gl.getExtension('WEBGL_multi_draw');
       for (const k of kinds.values()) for (const p of k.pages) {
-        if (p.lot.frame) { p.vb = p.ib = null; p.filled = 0; for (const { lists } of p.parts) for (const l of [lists.full, ...lists.by]) l.from = -1; continue; } // the next picture asks for what it needs
+        if (p.lot.frame) { p.vb = p.ib = null; p.filled = 0; for (const l of p.lists) l.from = -1; p.lists = []; continue; } // the next picture asks for what it needs
         p.vb = buffer(p.points.size * k.layout.size); p.ib = buffer(p.corners.size * 2, gl.ELEMENT_ARRAY_BUFFER); for (const v of p.views.values()) v.buffer = p.vb; p.mesh.geometry.index.buffer = p.ib; for (const part of p.parts) write(part);
       }
     },
