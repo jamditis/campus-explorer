@@ -861,7 +861,9 @@ def main(folder, out, window=None):
         stands = unary_union([own, *houses])  # a house across the plan's edge is the plan's
         rim = seam.Rim(m, p.d["box"], p.z) if far else None
         town = p.laid["road"], d["yellow"]
-        made, wild = outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [])
+        made, wild, things = (
+            outskirts.build(wide, p, far, lay, stands, rim, town) if far else (0, [], [])
+        )
     print(made, "far buildings,", len(wild), "far trees,", wide.triangles())
     print("all", m.triangles())
     split = seam.cracks(rim, wide) if far else []
@@ -887,7 +889,9 @@ def main(folder, out, window=None):
         far_trees = squared(tree_list(p, wild), None, None, m.cell, where["origin"])
         path = Path(out) / f"{where['name']}_far.glb"
         shifted = wide.square(None, None, where["origin"])
-        mesh_math.write_glb(shifted, path, {"treeList": far_trees}, about)
+        extras = {"treeList": far_trees}
+        extras |= {"propList": props.listed(things, where["origin"])} if things else {}
+        mesh_math.write_glb(shifted, path, extras, about)
     (Path(out) / "place.json").write_text(json.dumps(here))
     finish(free, astray, turned, split)
 
