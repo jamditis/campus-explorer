@@ -73,6 +73,12 @@ export function sharing(wait, slice = () => 6, now = () => performance.now()) {
   return async () => { if (now() - began < ms) return; ms = slice(await wait()); began = now(); };
 }
 
+/** One job after the other, each when `turn()` lets it: gives what the job gives, and one that fails holds up nothing. */
+export function inOrder(turn) {
+  let last = Promise.resolve();
+  return job => { const mine = last.then(turn).then(job); last = mine.catch(() => {}); return mine; };
+}
+
 const GONE = new Error('the town is not wanted any more');
 /**
  * The squares of a place that is shown already: `load`, `unpack`, `dress` and `add` one after the other for each, `lines` side by side, but the last two go through
