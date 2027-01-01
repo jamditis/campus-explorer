@@ -97,7 +97,7 @@ async function standInLine({ alone, dir, slots, holders, who }) {
       const go = await reading(tickets => {
         const { start, batch } = next(tickets, slots), put = (t, state) => renameSync(join(line, t.name), join(line, nameOf({ ...t, state })));
         const me = start.find(t => t.n === mine.n); if (!me) return false;
-        for (const t of batch) if (t !== me) put(t, 'batch');
+        for (const t of batch) if (t !== me) try { put(t, 'batch'); } catch (e) { if (e.code !== 'ENOENT') throw e; } // that run was stopped a moment ago
         put(me, 'run'); return true;
       });
       if (go) { eye.close(); return leave; }
