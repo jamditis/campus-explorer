@@ -301,7 +301,9 @@ def decks(m, p, streets, ways):
         over = cuttings.crossing(high, ways, shape, known)
         z, ramps = deck_heights(d["z"]), Polygon()
         if kind == "freeway":
-            z, ramps = cuttings.joined(z, ways, over, shape, p.z)
+            road = p.shape("road")
+            on = lambda x, y, by=0.3, r=road: p.z(x, y) - KERB * (r.distance(Point(x, y)) < by)  # noqa: E731
+            z, ramps = cuttings.joined(z, ways, over, shape, on)
         span(m, p, over, shape)
         both = streets.intersection(shape)
         under = [g for g in getattr(both, "geoms", [both])
@@ -324,11 +326,9 @@ def decks(m, p, streets, ways):
                 del r
             for a, b in edges(f):
                 side[(a, b)] = name
-        for (a, b), name in side.items():
-            other = side.get((b, a))
-            if other == name or (name == "gap" and other):
-                continue
-            za, zb = z(*a), z(*b)
+        rows = [(a, b, name, side.get((b, a)), z(*a), z(*b)) for (a, b), name in side.items()]
+        rows = [q for q in rows if q[3] != q[2] and not (q[2] == "gap" and q[3])]
+        for a, b, name, other, za, zb in cuttings.at_ramps(rows, ramps.buffer(0.3)):
             ga, gb = p.z(*a) - 0.3, p.z(*b) - 0.3
             if other == "gap":  # an abutment under the bridge
                 m.poly([(*a, ga), (*b, gb), (*b, zb - thick), (*a, za - thick)], DECK["wall"])
@@ -339,8 +339,17 @@ def decks(m, p, streets, ways):
             elif a[0] not in (p.x0, p.x1) or b[0] != a[0]:
                 top = 0.9 if kind == "freeway" else 0.25
                 mid = Point((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-                if raised.distance(mid) < 0.6 or ramps.distance(mid) < 0.3:
-                    continue  # a platform stands there, or a ramp goes on
+                if raised.distance(mid) < 0.6:
+                    continue  # a platform stands there
+                if ramps.distance(mid) < 0.3:  # a ramp goes on: only what closes the joint
+                    m.poly([(*a, za - 0.5), (*b, zb - 0.5), (*b, zb), (*a, za)], DECK[kind])
+                    n = math.ceil(math.dist(a, b) * 3)  # the street's edge bends over this one
+                    row = [(a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n)
+                           for k in range(n + 1)]  # fmt: skip
+                    row = [(*q, on(*q, 0.01)) for q in row]
+                    for (*c, zc), (*e, ze) in zip(row, row[1:], strict=False):
+                        m.poly([(*e, ze - 0.5), (*c, zc - 0.5), (*c, zc), (*e, ze)], DECK[kind])
+                    continue
                 # in a cutting the wall goes up to the ground, under a bridge to its underside
                 lip = 0.1 if over.distance(mid) < 0.1 else 0.4
                 ta, tb = max(za + top, ga + lip), max(zb + top, gb + lip)

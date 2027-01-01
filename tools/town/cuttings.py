@@ -4,7 +4,7 @@ on a bridge the scan sees the bridge: those points go down to the track's height
 import math
 import statistics
 
-from shapely.geometry import MultiPoint, Point
+from shapely.geometry import LineString, MultiPoint, Point
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 
@@ -52,6 +52,24 @@ def joined(z, ways, over, track, ground, reach=10.0):
         return z(x, y) * (1 - t) + ground(x, y) * t if t else z(x, y)
 
     return height, sides
+
+
+def at_ramps(rows, ramps):
+    """The edges of a track's surface, [(a, b, ..., height at a, height at b)], cut where a ramp
+    begins: one long edge can have a street on a part of it and a lawn on the rest."""
+    for row in rows:
+        a, b, *of, za, zb = row
+        line = LineString([a, b])
+        cuts = line.intersection(ramps.boundary) if not ramps.is_empty else ramps
+        at = {round(line.project(q), 3) for q in getattr(cuts, "geoms", [cuts])
+              if q.geom_type == "Point" and not q.is_empty}  # fmt: skip
+        at = [0.0, *sorted(s for s in at if 0.05 < s < line.length - 0.05), line.length]
+        spot = lambda s, a=a, b=b, n=line.length: (  # noqa: E731
+            a if s == 0 else b if s == n else (a[0] + (b[0] - a[0]) * s / n,
+                                               a[1] + (b[1] - a[1]) * s / n))  # fmt: skip
+        for s, t in zip(at, at[1:], strict=False):
+            high = [za + (zb - za) * k / line.length for k in (s, t)]
+            yield (spot(s), spot(t), *of, *high)
 
 
 def deck_heights(samples):

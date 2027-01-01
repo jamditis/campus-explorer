@@ -52,6 +52,13 @@ class Cuttings(unittest.TestCase):
         self.assertEqual(steps, sorted(steps, reverse=True))
         self.assertLess(max(a - b for a, b in zip(steps, steps[1:], strict=False)), 0.2)
 
+    def test_an_edge_is_cut_where_a_ramp_begins(self):
+        rows = [((0, 0), (10, 0), "bank", None, 30.0, 31.0), ((0, 5), (10, 5), "bank", None, 1, 1)]
+        cut = list(self.kit.at_ramps(rows, box(4, -2, 20, 2)))
+        self.assertEqual([(a[0], b[0]) for a, b, *_ in cut], [(0, 4), (4, 10), (0, 10)])
+        self.assertEqual([round(q, 3) for q in cut[1][-2:]], [30.4, 31.0])
+        self.assertEqual(list(self.kit.at_ramps(rows, box(0, 0, 0, 0).buffer(0).buffer(-1))), rows)
+
     def test_the_edge_of_a_mapped_building_is_no_house(self):
         path = KIT.with_name("shapes.py")
         spec = importlib.util.spec_from_file_location("town_shapes", path)
