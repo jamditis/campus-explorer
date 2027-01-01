@@ -1545,8 +1545,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   // vGi: across the room (-1 to 1), up it, where the blind ends, where the curtains begin. UNVERIFIED, set by eye.
   const PANE_ROOM = town => `
           bool giUp = abs(normalize(mat3(giM) * objectNormal).y) < 0.5, giOwn = giUp && room.w < 0.999; // an instanced pane has no room, only the dice of its place: nothing hangs in it, nor in a pane that lies flat, which has no light either
-          vec3 giAt3 = floor(vec3(giM[3]) + 0.5);
-          vec2 giDice = giOwn ? room.xy : fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345));
+          vec2 giDice = room.xy; if (!giOwn) { vec3 giAt3 = floor(vec3(giM[3]) + 0.5); giDice = fract(sin(vec2(dot(giAt3, vec3(12.9898, 78.233, 37.719)), dot(giAt3, vec3(39.346, 11.135, 83.155)))) * vec2(43758.5453, 24634.6345)); }
           float giK = giOwn ? floor(giDice.y * 3.984) : 3.0, giD = fract(giDice.y * 3.984);${town ? '' : ' if (giK < 1.5) giK += 2.0; // no homes and no shops on the campus: offices and lobbies'}
           bool giHome = giK < 0.5, giShop = abs(giK - 1.0) < 0.5;
           float giE = fract(giDice.x * 157.6 + giD * 7.3), giF = fract(giDice.x * 97.4 + giD * 19.7);
