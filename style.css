@@ -637,6 +637,6 @@ body.away :is(#load-rest,.follow,#tool-tour,#tool-cinema){display:none}
 }
 @media (max-width:759px) and (min-height:700px){#sky.drawn .sky-time{display:block}.sky-drawer{margin-bottom:8px}}
 @media (max-width:374px){#sky .sky-chevron{display:none}#sky-now svg{display:none}}
-@media (max-height:520px){#sky{left:max(232px,calc(50% - 280px));width:min(560px,calc(100vw - 332px));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}
+@media (max-height:520px){#sky{--from:calc(254px + env(safe-area-inset-left));left:max(var(--from),calc(50% - 280px));width:min(560px,calc(100vw - var(--from) - 100px - env(safe-area-inset-right)));bottom:max(8px,env(safe-area-inset-bottom),calc(var(--tour-top,0px) + 8px))}
   body:has(#sky:not([hidden])) #card-near{bottom:calc(188px + env(safe-area-inset-bottom))} /* over the bar, where the other prompts stand */
 }
