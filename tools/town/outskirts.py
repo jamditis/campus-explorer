@@ -270,7 +270,8 @@ def garden(rows, blocked, land, inner):
 
 
 def build(m, p, far, lay, drawn=None, rim=None, town=()):
-    """Returns the number of buildings and the trees: [x, y, height, radius, kind, ground].
+    """Returns the number of buildings, the trees: [x, y, height, radius, kind, ground], and the
+    kit's things out there (props.py `listed`).
     `drawn`: what the place's own modules cover; a body that they draw already stays out. `rim`:
     the town's ground along its edge, for the land to meet. `town`: its roadway and its yellow
     lines, which the streets that leave it go on from."""
@@ -335,7 +336,8 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
     shut += [o.footprint(23) for o in more]
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
-    return n, garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
+    trees = garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
+    return n, trees, [row for o in more for row in o.shrubs(land.z)]
 
 
 def bands(m, ring, z, tall):

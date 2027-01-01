@@ -11,6 +11,7 @@ Frame: `a` along the track to the south-east, `b` across it to the north-east, b
 `h` across the street to the east."""
 
 import math
+import zlib
 
 from shapely.geometry import LineString, Point, box
 from shapes import cdt
@@ -42,6 +43,8 @@ SECTION = ((-23.0, -8.9), (-18.0, -6.9), (-12.0, -3.9), (-8.0, -1.1), (-5.8, -0.
 # where the eastern bank begins on its north side, beside the street that comes in there: (b, a)
 CORNER = ((4.0, 12.6), (6.5, 17.0), (9.0, 19.0), (12.0, 22.5), (15.0, 28.0), (18.0, 31.0),
           (23.0, 36.0))  # fmt: skip
+# trees whose boughs hang over the ends of the deck, as seen in the street: (a, b, height)
+HANGING = ((-19, 7.5, 12), (-16, -9.5, 11), (-26, -9, 13), (21.5, -9, 12), (23, 8, 12), (29, 9, 13))
 # where a tree's top stands in the survey and how high it is: (x, y, height)
 TREES = (
     (131, 682, 23), (131, 675, 23), (124, 690, 22), (122, 676, 21), (114, 688, 21),
@@ -147,8 +150,30 @@ def lie(x, y, z):
 
 def trees(z):
     """[x, y, height, radius, kind, ground], as outskirts.py has them."""
+    over = [(*(round(v) for v in xy(a, b)), tall) for a, b, tall in HANGING]
     return [[x, y, tall, round(1.6 + 0.2 * tall, 1), (x * 7 + y * 3) % 4, round(lie(x, y, z), 2)]
-            for x, y, tall in TREES]  # fmt: skip
+            for x, y, tall in (*TREES, *over)]  # fmt: skip
+
+
+def shrubs(z):
+    """The growth that hides the banks beside the walls: the kit's loose shrubs, grown wild. That
+    it is dense is as seen in the street; where each stands is UNVERIFIED."""
+    out = []
+    for side in (-1, 1):
+        for i in range(21):
+            for j in range(-9, 10):
+                h = zlib.crc32(f"{side}/{i}/{j}".encode())
+                b = -1.25 + 2.5 * j + h % 97 / 60 - 0.8
+                a = start(side, b) + side * (1.5 + 2.5 * i + h // 97 % 89 / 60)
+                if SIDES[0] - 0.9 < b < SIDES[1] + 0.9 or not -22 < b < 20 or h % 11 < i / 3 - 2:
+                    continue
+                x, y = xy(a, b)
+                if y < 566:
+                    continue
+                kind = ("shrub_loose", "shrub_loose", "shrub_wide", "shrub_round")[h // 9000 % 4]
+                size = 2.1 + h // 500 % 100 / 70
+                out.append([kind, x, y, lie(x, y, z) - 0.25, h % 628 / 100, size, -1, 0.0, 0.0])
+    return out
 
 
 def build(m, z, road=None):

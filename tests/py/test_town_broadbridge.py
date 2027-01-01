@@ -60,6 +60,13 @@ class BroadBridge(unittest.TestCase):
         for x, y, *_ in bridge.trees(land):
             self.assertFalse(self.road.contains(Point(x, y)), (x, y))
 
+    def test_the_growth_stays_on_the_banks(self):
+        rows = bridge.shrubs(land)
+        self.assertGreater(len(rows), 200)
+        for _, x, y, z, *_ in rows:
+            self.assertGreater(abs(self.across(x, y)), bridge.HALF + 1, (x, y))
+            self.assertAlmostEqual(bridge.lie(x, y, land) - 0.25, z)
+
 
 if __name__ == "__main__":
     unittest.main()

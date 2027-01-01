@@ -155,26 +155,30 @@ class Props:
 
     def square(self, i, j, cell, origin):
         """The list of one square of the map, of all with i None, y up, as the viewer reads it."""
-        kinds, out, says = [], [], {}
-        for n, (kind, x, y, z, turn, scale, tint, pitch, roll) in enumerate(self.rows):
-            if i is not None and (math.floor(x / cell), math.floor(y / cell)) != (i, j):
-                continue
-            if kind not in kinds:
-                kinds.append(kind)
-            if n in self.says:
-                says[len(out) // ROW] = self.says[n]
-            out += [
-                kinds.index(kind),
-                round(x + origin[0], 2),
-                round(z, 3),
-                round(-y - origin[1], 2),
-                round(turn % math.tau, 3),
-                round(scale, 2),
-                tint,
-                round(pitch, 3),
-                round(roll, 3),
-            ]
-        return {"kinds": kinds, "rows": out} | ({"says": says} if says else {})
+        at = lambda row: (math.floor(row[1] / cell), math.floor(row[2] / cell))  # noqa: E731
+        own = [n for n, row in enumerate(self.rows) if i is None or at(row) == (i, j)]
+        says = {k: self.says[n] for k, n in enumerate(own) if n in self.says}
+        return listed([self.rows[n] for n in own], origin) | ({"says": says} if says else {})
+
+
+def listed(rows, origin):
+    """Rows of (kind, x, y, z, turn, scale, tint, pitch, roll) as the viewer reads them, y up."""
+    kinds, out = [], []
+    for kind, x, y, z, turn, scale, tint, pitch, roll in rows:
+        if kind not in kinds:
+            kinds.append(kind)
+        out += [
+            kinds.index(kind),
+            round(x + origin[0], 2),
+            round(z, 3),
+            round(-y - origin[1], 2),
+            round(turn % math.tau, 3),
+            round(scale, 2),
+            tint,
+            round(pitch, 3),
+            round(roll, 3),
+        ]
+    return {"kinds": kinds, "rows": out}
 
 
 class Curb:
