@@ -36,7 +36,8 @@
 // a visit with no shared view opens on a still of the finished opening view (viewer/poster-<trees>-wide.webp,
 // -tall.webp) with the welcome card over it, from the first paint; viewer/ui.js takes over from there. The still is of an afternoon and the campus opens at the hour it is in
 // Montclair. A shared view, the home screen and a sun lower than 12 degrees (a short form of viewer/sun.js) open on the same still, blurred
-// and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). Its trees
+// and dimmed behind the loading bar (style.css): the view that comes is not that picture. After sunset it is darker (data-dark). The card
+// is there from the first paint (`start`) over the sharp still, and on a first visit over the blurred one too. Its trees
 // are those of the day (viewer/season-math.js): green, coloured from 11 October, bare from 18 November to 25 April
 try {
   const sunHeight = t => {
@@ -49,7 +50,10 @@ try {
   const trees = summer ? 'summer' : day < 114 || day > 320 ? 'winter' : day > 282 ? 'autumn' : 'summer';
   const sun = still ? 90 : sunHeight(Date.now());
   page.dataset.trees = trees; if (sun < 0) page.dataset.dark = '';
-  if (!location.hash.slice(1) && sun > 12 && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true) page.classList.add('poster');
+  let first = false; try { first = localStorage.getItem('campus-welcome') !== '1'; } catch { /* storage is off: as on a later visit */ }
+  const plain = !location.hash.slice(1) && !matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches && navigator.standalone !== true;
+  if (plain && sun > 12) page.classList.add('poster');
+  if (plain && (sun > 12 || first)) page.classList.add('start');
 } catch { /* no still: the plain loading screen */ }
 </script>
 <script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/","three-mesh-bvh":"./vendor/three-mesh-bvh.module.js"}}</script>
@@ -145,7 +149,7 @@ try {
     <button type="button" id="sky-close" aria-label="Close sun and weather" title="Close (Esc)"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
   </div>
 </section>
-<section id="welcome" class="card" aria-labelledby="welcome-title" hidden>
+<section id="welcome" class="card" tabindex="-1" aria-labelledby="welcome-title" hidden>
   <div class="welcome-head">
     <img src="./viewer/crest.svg" alt="" width="44" height="44">
     <h2 id="welcome-title">Montclair State University</h2>
@@ -166,12 +170,13 @@ try {
   const still = new Image(); still.fetchPriority = 'high';
   still.onload = still.onerror = () => page.classList.add('still'); // style.css names them
   still.src = getComputedStyle(load).getPropertyValue('--still').trim().replace(/^url\(["']?|["']?\)$/g, '');
-  if (page.classList.contains('poster')) {
-    $('welcome').hidden = false;
+  if (page.classList.contains('start')) {
+    $('welcome').hidden = false; $('welcome-day').hidden = !('dark' in page.dataset);
     // a tap before the viewer's scripts are in: the loading bar shows at once, and ui.js finds what was asked for
     for (const way of ['walk', 'bloomfield', 'find']) $(`welcome-${way}`).onclick = () => {
-      window.campusAsked = way; $('welcome').hidden = true; page.classList.remove('poster'); $('load-text').focus();
+      window.campusAsked = way; $('welcome').hidden = true; page.classList.remove('poster', 'start'); $('load-text').focus();
     };
+    $('welcome-day').onclick = () => { window.campusDay = true; delete page.dataset.dark; $('welcome-day').hidden = true; $('welcome-walk').focus(); };
   }
 }
 </script>

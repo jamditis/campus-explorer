@@ -632,6 +632,10 @@ try {
         const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
         return (getComputedStyle(document.getElementById('welcome-close')).visibility === 'hidden') === up;
       }), 'phone profile: the close button of the welcome card shows while the campus loads, or does not show after it');
+      assert.ok(await p.evaluate(() => { // once the overlay has lifted, Tab leads into the card
+        const l = document.getElementById('load'), up = !l.hidden && !l.classList.contains('lift');
+        return up || document.activeElement.id === 'welcome';
+      }), 'phone profile: the welcome card does not have the focus after loading');
       await p.tap('#welcome-find');
       assert.ok(await p.evaluate(() => { // the campus is there, or the bar shows that it is on its way
         const l = document.getElementById('load'), bar = getComputedStyle(l.querySelector('.load-body')).visibility === 'visible';
