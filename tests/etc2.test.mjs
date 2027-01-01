@@ -60,6 +60,11 @@ test('a sheet of blocks goes from the page once the chip has it, and comes back 
   } finally { globalThis.fetch = was; }
 });
 
+test('a tile whose sheet does not arrive has failed, and is asked for again as any other', async () => {
+  const tile = glb({ parts: [{ name: 'Lot', at: [0, 0, 0], size: [160, 1, 160] }], materials: [{ name: 'SW_asphalt_painted_a', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }], images: ['tex/a.webp'] });
+  await assert.rejects(campus({ files: { 't_0_0.glb': tile }, tiles: [{ file: 't_0_0.glb', center: [0, 0], tex: ['tex/a.webp'] }], profile: 'lite', etc: { 'tex/a.webp': ['tex/b.etc', 100] }, blocks: true }), /a picture did not arrive/);
+});
+
 test('a phone that reads blocks asks for those and never for the webp; one that does not, and a computer, for the webp and never for the blocks', async () => {
   const files = { 't_0_0.glb': glb({ parts: [{ name: 'Lot', at: [0, 0, 0], size: [160, 1, 160] }], materials: [{ name: 'SW_asphalt_painted_a', pbrMetallicRoughness: { baseColorTexture: { index: 0 } } }], images: ['tex/a.webp'] }), 'tex/b.etc': blocks(64, 32), 'tex/a.webp': new Uint8Array(8) };
   for (const [profile, reads, want] of [['lite', true, 'tex/b.etc'], ['lite', false, 'tex/a.webp'], ['full', true, 'tex/a.webp']]) {

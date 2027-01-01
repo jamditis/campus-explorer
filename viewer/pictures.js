@@ -34,6 +34,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   const made = new WeakMap(); // picture -> { all: the textures made of it, left: those that the GPU has not got yet }
   const sent = new Set();    // the textures whose picture has gone
   const kept = new WeakSet(); // textures and pictures that stay as they are
+  const lacks = new Set();   // the tiles that came without one of their pictures
   let packed = new Map();    // file of a picture -> its file of blocks (blocks.js), which this device takes in its place
   const coming = new Map();  // texture source -> the promise that brings its picture, for all that wait for it
 
@@ -91,11 +92,11 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
         e.users.add(owner);
         return e.image.then(im => (gone(im) ? blank() : im));
       };
-      return { isImageBitmapLoader: true, load(url, ok, _, fail) { (/^(blob|data):/.test(url) ? load(url) : ask(url)).then(ok, fail); } };
+      return { isImageBitmapLoader: true, load(url, ok, _, fail) { (/^(blob|data):/.test(url) ? load(url) : ask(url)).then(ok, e => { lacks.add(owner); fail(e); }); } };
     },
-    /** What `a` holds, `b` holds from now on. */
-    hand(a, b) { for (const e of held.values()) if (e.users.delete(a)) e.users.add(b); },
-    release(owner) { for (const [key, e] of held) if (e.users.delete(owner) && !e.users.size) held.delete(key); },
+    /** What `a` holds, `b` holds from now on. Throws when a picture of `a` did not arrive: the parser says nothing of it, and a tile without its picture is one to ask for again. */
+    hand(a, b) { if (lacks.has(a)) throw new Error('a picture did not arrive'); for (const e of held.values()) if (e.users.delete(a)) e.users.add(b); },
+    release(owner) { lacks.delete(owner); for (const [key, e] of held) if (e.users.delete(owner) && !e.users.size) held.delete(key); },
     clear() { held.clear(); },
     /**
      * These textures are ready to draw: from now on each lets its picture go when the GPU has it. `origins`: texture -> where its picture can
