@@ -235,7 +235,7 @@ def homes(m, ring, foot, eaves, wall, roof):
 def panes(m, ring, z, eaves):
     """The windows of a house beside the plan, two rows of them, of the town's glass: some of
     them have light at night."""
-    floors = max(1, round((eaves - z) / 2.9))
+    floors = max(1, min(round((eaves - z) / 2.9), int((eaves - z) / 2.45)))  # the top row fits
     high = (eaves - z) / floors
     for (ax, ay), (bx, by) in zip(ring, [*ring[1:], ring[0]], strict=True):
         d = math.hypot(bx - ax, by - ay)

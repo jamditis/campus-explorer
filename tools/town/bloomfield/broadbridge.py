@@ -27,7 +27,7 @@ TO = -165.0  # how far west the bank goes
 CONCRETE = ("concrete", "bridge_concrete", "#8d8577")
 STAIN = ("concrete", "bridge_stain", "#7a7266")
 PALE = ("concrete", "bridge_pale", "#a29a8b")
-STEEL = ("metal", "bridge_steel", "#a7b3a4")
+STEEL = ("metal", "bridge_steel", "#94a595")
 RUST = ("metal", "bridge_rust", "#7c5f49")
 UNDER = ("", "bridge_under", "#33342f")
 PIPE = ("metal", "bridge_pipe", "#85898a")
@@ -280,7 +280,7 @@ def span(m):
     for k in range(1, 8):  # beams from girder to girder
         c = (b0 + b1) / 2
         at = along(-HALF + 2 * HALF * k / 8, c)
-        m.box(xy(at, c), (-TRACK[1], TRACK[0]), ((b1 - b0) / 2, 0.15), SEAT + 0.4 - FALL * at,
+        m.box(xy(at, c), (-TRACK[1], TRACK[0]), ((b1 - b0) / 2 - 0.12, 0.15), SEAT + 0.4 - FALL * at,
               SEAT + 1.1 - FALL * at, UNDER, bottom=True)  # fmt: skip
 
 

@@ -214,6 +214,15 @@ class Streets(unittest.TestCase):
             span = got.intersection(build.LineString([(0, y), (200, y)])).bounds
             self.assertEqual((a, b), (span[0], span[2]), y)
 
+    def test_no_window_reaches_over_its_wall(self):
+        ring = [(0, 0), (8, 0), (8, 8), (0, 8)]
+        for high, rows in ((2.5, 1), (4.5, 1), (5.0, 2), (7.5, 3), (11.0, 4)):
+            m = build.mesh_math.Mesh()
+            outskirts.panes(m, ring, 0, high)
+            points = [p for part in m.parts.values() for p in part[0]]
+            self.assertLess(max(z for *_, z in points), high, high)
+            self.assertEqual(rows, len({round(z, 3) for *_, z in points}) // 2, high)
+
     def test_a_motorway_has_no_walk(self):
         got = outskirts.streets([["motorway", [[100, 200], [100, 420]]]], self.core)
         self.assertTrue(got["walk"].is_empty and got["line"].is_empty)
