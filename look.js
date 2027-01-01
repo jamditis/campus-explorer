@@ -1564,7 +1564,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           float giCover = max(giEdge.x, giEdge.y);
           // a shop: goods on a low shelf, darker cases along the back wall, and a row of lamps under the ceiling
           float giX = vGi.x * 3.5 + vGiTone.r * 40.0, giHump = abs(fract(giX) - 0.5), giKind = fract(floor(giX) * 0.618);
-          float giGoods = vGiGlow.a * clamp((0.1 + 0.16 * giKind - 1.5 * max(giHump - 0.34, 0.0) - vGi.y) * 25.0, 0.0, 1.0);
+          float giGoods = vGiGlow.a * clamp((0.1 + 0.16 * giKind - 1.5 * max(giHump - 0.34, 0.0) - vGi.y) / max(0.04, 2.0 * giW.y), 0.0, 1.0);
           float giCase = vGiGlow.a * smoothstep(0.66, 0.6, vGi.y) * mix(0.6, 0.3 + 0.55 * fract(giKind * 5.0), clamp((0.5 - giHump) / (3.5 * giW.x), 0.0, 1.0));
           float giLamps = vGiGlow.a * clamp((0.035 - abs(vGi.y - 0.82)) / giW.y, 0.0, 1.0) * clamp((0.2 - giHump) / (3.5 * giW.x), 0.0, 1.0);`;
   // The mirrored ray meets a street: the road low down, fronts of uneven height, and over them the sky of the hour and the
@@ -1573,7 +1573,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
           vec3 giR = inverseTransformDirection(reflect(-geometryViewDir, geometryNormal), viewMatrix);
           radiance += textureCubeUV(envMap, envMapRotation * giR, material.roughness).rgb * envMapIntensity;
           if (!giIn) {
-            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = fract(giC * 0.618), giTop = (${roof} + 0.25 * giT - vGiTone.w) * 1.6 * saturate(dot(geometryNormal, geometryViewDir)); // along the street the fronts are far away and low
+            float giS = 5.0 * giR.x / (abs(giR.x) + abs(giR.z)), giC = floor(giS) + (giR.z > 0.0 ? 11.0 : 0.0), giT = mix(fract(giC * 0.618), fract(giC * 0.618 + 0.618), smoothstep(0.8, 1.0, fract(giS))), giTop = (${roof} + 0.25 * giT - vGiTone.w) * 1.6 * saturate(dot(geometryNormal, geometryViewDir)); // along the street the fronts are far away and low
             radiance = mix(iblIrradiance * RECIPROCAL_PI * mix(${road}, 0.5 + 0.5 * giT, smoothstep(-0.1, 0.02, giR.y)), radiance * MIRROR, smoothstep(-0.04, 0.04, giR.y - giTop));
           }`);
   function glassInterior(m, vol = 0) {
