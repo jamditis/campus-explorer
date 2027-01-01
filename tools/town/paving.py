@@ -248,8 +248,12 @@ def share_out(d, rows):
             unary_union([d[e] for e in sides if e != k])))  # fmt: skip
 
 
+WIDEST = 3.7  # metres between the lines of a stall
+
+
 def lone(stalls):
-    """The lines of stalls that stand alone or in twos: a row of stalls has more."""
+    """The lines of stalls that stand alone or in twos: a row of stalls has more, or is one large
+    shape where a line between the cars joins them."""
     parts = polygons(stalls)
     tree, seen, out = STRtree(parts), set(), []
     for i in range(len(parts)):
@@ -262,8 +266,8 @@ def lone(stalls):
                 continue
             seen.add(k)
             group.append(k)
-            todo += tree.query(parts[k], predicate="dwithin", distance=3.0).tolist()
-        if len(group) < 3:
+            todo += tree.query(parts[k], predicate="dwithin", distance=WIDEST).tolist()
+        if len(group) < 3 and all(parts[k].area < 1.5 for k in group):
             out += [parts[k] for k in group]
     return out
 

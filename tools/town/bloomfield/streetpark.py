@@ -2,8 +2,8 @@
 its ground with the bands of small pavers, State Street's stone setts beside it, the round bed
 with the iron fountain, the brick beds, three flagpoles, two signs, the bus shelter, trees and
 furniture; the terrace wall, the brick foot and the skylight of the grill across the street and the
-planted slope south of it. And the tall sign of the shops at the six corners (the walls and
-beds there: sixcorners.py).
+planted slope south of it. And the tall sign of the shops at Six Points (the walls and
+beds there: sixpoints.py).
 
 Seen in the street, October 2026; places in the park are read from the state's aerial of 2020,
 within a metre. The sign of the shops is from street-level photographs of 2018
@@ -366,7 +366,7 @@ def board(m, p, at, face, wide, foot, top, mats):
 
 
 def signs(m, p):
-    """The tall sign of the shops at the six corners: a dark head with a round top, white panels
+    """The tall sign of the shops at Six Points: a dark head with a round top, white panels
     between two black posts. UNVERIFIED: its back, whose small
     names are left out, and their order."""
     inks = {c: ("plaster", "sign_" + c[1:], c) for r in ROWS for _, c in r if c}

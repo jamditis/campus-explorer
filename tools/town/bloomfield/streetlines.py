@@ -198,7 +198,7 @@ BROAD = {
         ((481.1, 6.2), (476.7, -8.6), 2.2),
     ],
 }
-SQUARE = {  # Broad Street from the six corners to Washington Street
+SQUARE = {  # Broad Street from Six Points to Washington Street
     "part": 0,
     "clear": [(8, 111, 8.6)],
     "yellow": [[(16, -0.8), (27, -0.6), (40, 0), (60, 0.4), (113, 0.6)]],
@@ -255,7 +255,7 @@ GLENWOOD = {
         [(293.2, 6.6), (288.8, -9.2)],
     ],
 }
-WASHINGTON = {  # west of the six corners
+WASHINGTON = {  # west of Six Points
     "clear": [(391, 412.4, 5.6)],
     "bar": [
         [(392.6, 5.3), (392.6, -5.4)],
