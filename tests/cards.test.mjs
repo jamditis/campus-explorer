@@ -88,3 +88,9 @@ test('the type has every letter that the cards use, and the files are those of t
 test('a short name is large, a long one never smaller than the limit', () => {
   assert.equal(nameSize('Erie'), 3); assert.ok(nameSize('Morris Canal') < 3); assert.equal(nameSize('The Bloomfield Public Library and its readers'), 1.9);
 });
+
+test('beside a train, "Pick up" has its own place and its own key', () => {
+  const css = readFileSync(new URL('../style.css', import.meta.url), 'utf8'), js = readFileSync(new URL('../viewer/cards.js', import.meta.url), 'utf8'), at = 'body:has(#card-near:not([hidden])) ';
+  const lift = css.match(/body:has\(#card-near:not\(\[hidden\]\)\) #ride-next\{margin-bottom:(\d+)px\}/); assert.ok(+lift?.[1] >= 52 + 8, 'the line about the next train stands over the button, which is 52 px high on a phone');
+  assert.ok(css.includes(`${at}:is(#ride-board,#ride-near){display:none}`)); assert.match(js, /stopPropagation\(\); pick\(\); \} \}, \{ capture: true \}/);
+});

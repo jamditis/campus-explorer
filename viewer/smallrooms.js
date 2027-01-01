@@ -1,7 +1,8 @@
 // The rooms behind the doors of Bloomfield's buildings: each a small model of its own (models/rooms/, tools/town/rooms.py),
 // which comes when a walker is near its door and goes when they have left. Its door stays shut until the room stands
-// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors), and what is marked
-// to move in it (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
+// (doors.js free). While it stands, its volume has the light of an interior (look.js setInteriors).
+// A place outdoors with things on it, such as a bench (`open`), is one of them without a door and without that light. What is marked
+// to move in a room (nodes MOVE_* with extras `move`, a door's own and `seconds`, `rest`) does so for a walker inside.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -49,7 +50,7 @@ export function createSmallRooms(app, place, json) {
   }
   /** Before a visitor is put at `p` by a link or a reload: when that is in a room, the room stands first, or there is no floor for them. */
   async function wait(p) {
-    const room = app.away === place && rooms.find(r => inVolume(r, p.x, p.y, p.z)); if (!room) return;
+    const room = app.away === place && rooms.find(r => !r.open && inVolume(r, p.x, p.y, p.z)); if (!room) return;
     if (!here.has(room.id)) bring(room);
     await here.get(room.id).done;
   }
@@ -64,7 +65,7 @@ export function createSmallRooms(app, place, json) {
     root.traverse(o => { if (o.isMesh) { o.geometry.dispose(); for (const m of [].concat(o.material)) m.dispose(); } });
   }
   /** The rooms that stand have an interior's light, beside the campus's own. */
-  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root).map(e => e.room)]); }
+  function light() { app.look.setInteriors([...(app.rooms?.volumes ?? []), ...[...here.values()].filter(e => e.root && !e.room.open).map(e => e.room)]); }
 
   function moversOf(root) {
     const out = [];

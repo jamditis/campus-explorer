@@ -518,7 +518,8 @@ body.following .touch-jump{display:none}
 button.ride-board:hover{background:#181615;border-color:#fff}
 p.ride-board{display:block;min-height:0;margin:0;width:max-content;max-width:min(420px,calc(100vw - 32px));box-sizing:border-box;text-align:center;font-weight:400;font-size:14px;white-space:normal;pointer-events:none;cursor:default}
 .ride-board:focus-visible,.ride-button:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.ride-board[hidden]{display:none}
+.ride-board[hidden],body:has(#card-near:not([hidden])) :is(#ride-board,#ride-near){display:none} /* a card at hand comes before a train at the platform */
+body:has(#card-near:not([hidden])) #ride-next{margin-bottom:64px} /* when the next train comes stands over "Pick up" */
 @media (hover:none),(pointer:coarse){
   :is(.ride-board,#ride-near) kbd{display:none}
   button.ride-board{min-height:52px;padding:0 24px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-size:17px}

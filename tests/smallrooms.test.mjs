@@ -32,6 +32,6 @@ test("each room of the list has its file, and a door of its name in the place's 
   for (const r of rooms) {
     const bytes = read(`models/rooms/${r.file}`);
     assert.equal(bytes.length, r.bytes); assert.equal(createHash('sha256').update(bytes).digest('hex'), r.sha256);
-    assert.ok(names.includes(r.id), `${r.id}: no door`);
+    assert.equal(names.includes(r.id), !r.open, `${r.id}: a room has a door, a bench has none`);
   }
 });
