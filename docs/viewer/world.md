@@ -90,7 +90,7 @@ three.js sends a mesh and its pictures in the first frame that draws them. So th
 - A picture larger than 1024 x 1024 is more than a step and goes alone. Only the full profile has such pictures: 140, the largest 20 MB.
 - A part of a page (next section) is written into its page by the same line. It counts 4 kB at the least, another mesh 32 kB.
 
-**The campus leaves a phone's chip while Bloomfield is shown** (`stow`), @MB@ MB of 641 on Broad Street. Nothing of it may cost a download on the way back:
+**The campus leaves a phone's chip while Bloomfield is shown** (`stow`): 226 MB less than the 641 on Broad Street. Nothing of it may cost a download on the way back:
 
 - Pictures (`pictures.stow`): those of the tiles and levels. The paint sheets of `look.js` and the land and street maps stay (73 MB): some go up in one piece of more than 20 MB, which holds the film of the way home. The page reads the packed file of each first (`gather`), and only then does the picture leave the chip: one whose file does not come stays there.
 - Shapes: the pages of `viewer/parts.js` whose parts are all of the campus, and single meshes, where the page still has their numbers (`staysHere`). The numbers of a level have left the page (`lendShapes`), so a level stays on the chip.
