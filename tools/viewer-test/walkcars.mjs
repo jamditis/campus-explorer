@@ -1,7 +1,7 @@
 // Whether a walker can get into the parked cars and the other solid props of Bloomfield, and out again.
-//   node walkcars.mjs [--cars 24] [--lite] [--near x,z] [--picture out.png] URL
+//   node walkcars.mjs [--cars 24] [--lite] [--near x,z] URL
 // It walks, runs and jumps at each car from its four sides, at 60 and at 10 frames a second, and puts the walker into it as a link or a trip can.
-// `in`: the walker stood in a box at the end of a try; `stuck`: still there after a push of a second in each of eight directions. Exits 1 when any try ended in a box.
+// `in`: the walker stood in a box at the end of a try; `stuck`: still there after a push of a second in each of eight directions. A side with no ground to start from (a building stands there) is left out and told. Exits 1 when a try ended in a box, a walker was not placed, or a prop had no side to try.
 import { readFileSync, readdirSync } from 'node:fs';
 import { NodeIO } from '../web-export/node_modules/@gltf-transform/core/dist/index.js';
 import { ALL_EXTENSIONS } from '../web-export/node_modules/@gltf-transform/extensions/dist/index.js';
@@ -10,8 +10,8 @@ import { createBoxes, rowProps } from '../../viewer/props-math.js';
 import { ROOT, open } from './lib.mjs';
 
 const args = process.argv.slice(2), take = (n, d) => { const i = args.indexOf(n); return i < 0 ? d : args.splice(i, 2)[1]; }, lite = args.includes('--lite') && !!args.splice(args.indexOf('--lite'), 1);
-const many = Number(take('--cars', '24')), near = take('--near', '-43,7433').split(',').map(Number), picture = take('--picture', null), [url] = args;
-if (!/^https?:/.test(url ?? '')) { console.error('usage: node walkcars.mjs [--cars N] [--lite] [--near x,z] [--picture out.png] URL'); process.exit(2); }
+const many = Number(take('--cars', '24')), near = take('--near', '-43,7433').split(',').map(Number), [url] = args;
+if (!/^https?:/.test(url ?? '')) { console.error('usage: node walkcars.mjs [--cars N] [--lite] [--near x,z] URL'); process.exit(2); }
 
 const { kinds } = JSON.parse(readFileSync(`${ROOT}/viewer/kit.json`)), props = [];
 await MeshoptDecoder.ready; const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder }), dir = `${ROOT}/models/bloomfield`;
@@ -31,7 +31,7 @@ try {
     const rest = { moveX: 0, moveZ: 0, lookX: 0, lookY: 0, rise: 0, zoom: 0, run: false, jump: false };
     const at = () => [w.position.x, w.position.y, w.position.z], push = (yaw, s, dt, more = {}) => { w.yaw = yaw; for (let t = 0; t < s; t += dt) step(dt, { ...rest, moveZ: 1, ...more }); };
     window.__try = async ({ start, to, jumpAt, run, dt, y }) => {
-      if (await w.teleport(start[0], start[1], y) !== true) return null;
+      const stood = await w.teleport(start[0], start[1], y); if (stood !== true) return stood === false ? 'no ground' : 'not placed';
       if (to) {
         const yaw = Math.atan2(-(to[0] - start[0]), -(to[1] - start[1])); w.yaw = yaw; let left = jumpAt;
         for (let t = 0; t < 2.2; t += dt) { const d = Math.hypot(w.position.x - start[0], w.position.z - start[1]); const jump = left !== null && d >= left; if (jump) left = null; step(dt, { ...rest, moveZ: 1, run, jump }); }
@@ -50,16 +50,14 @@ try {
       tries.push(['walked at it', { start, to, jumpAt: null, run: false, dt: 1 / 60, y: c.y }], ['ran at it, slow frames', { start, to, jumpAt: null, run: true, dt: 0.1, y: c.y }]);
       for (const jumpAt of [0.3, 0.8, 1.3, 1.8]) tries.push(['ran and jumped', { start, to, jumpAt, run: true, dt: 1 / 60, y: c.y }], ['ran and jumped, slow frames', { start, to, jumpAt, run: true, dt: 0.1, y: c.y }], ['walked and jumped', { start, to, jumpAt, run: false, dt: 1 / 60, y: c.y }]);
     }
-    let ins = 0, held = 0;
+    let ins = 0, held = 0, lost = 0, bare = 0, ran = 0;
     for (const [how, t] of tries) {
-      const end = await page.evaluate(a => window.__try(a), t); if (!end) continue; count(how, 'tries'); if (!inside(end)) continue;
+      const end = await page.evaluate(a => window.__try(a), t); if (end === 'no ground') { bare++; continue; } if (end === 'not placed') { lost++; continue; } count(how, 'tries'); ran += t.to ? 1 : 0; if (!inside(end)) continue;
       count(how, 'in'); ins++;
-      if (picture && !bad && !held) { await page.evaluate(() => { const app = window.__campus.app; app.setView('third'); app.player.pitch = -0.35; app.player.refresh(); app.invalidate(); }); await page.waitForTimeout(6000); await page.screenshot({ path: picture }); }
       let last = end; for (let k = 0; k < 8 && inside(last); k++) [, last] = await page.evaluate(k => window.__push(k), k);
       if (inside(last)) { count(how, 'stuck'); held++; }
     }
-    bad += ins; console.log(`${n + 1} ${c.kind} at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}: ${tries.length} tries, ${ins} ended in it, ${held} stuck`);
-    if (picture && n === 0 && !ins) { await page.evaluate(t => window.__try(t), tries.at(-3)[1]); await page.evaluate(() => { const app = window.__campus.app; app.setView('third'); app.player.pitch = -0.35; app.player.refresh(); app.invalidate(); }); await page.waitForTimeout(6000); await page.screenshot({ path: picture }); }
+    bad += ins + lost + (ran ? 0 : 1); console.log(`${n + 1} ${c.kind} at ${c.x.toFixed(1)}, ${c.z.toFixed(1)}: ${tries.length - bare - lost} tries, ${ins} ended in it, ${held} stuck${bare ? `, ${bare} left out: no ground to start from` : ''}${lost ? `, ${lost} NOT PLACED` : ''}${ran ? '' : ', NO SIDE TRIED'}`);
   }
   console.table(tally);
 } finally { await browser.close(); }

@@ -10,7 +10,7 @@ their own index in [web-export/README.md](web-export/README.md). A new tool gets
 | `tools/web-export/` | The export from a `.blend` to the viewer's tiles (paths assume the modelling box layout) and the site build; index in [web-export/README.md](web-export/README.md) |
 | `tools/live-trains/` | Cloudflare Worker that gives the viewer NJ Transit's live delays; its [README](live-trains/README.md) has the deploy steps |
 | `tools/edge/` | Publishes the built site at Cloudflare (redhawk.world), with the page that forwards from the old address; its [README](edge/README.md) has the release steps |
-| `tools/viewer-test/` | Headless smoke test (`smoke.mjs`), the shared screenshot tool (`shots.mjs`), a quick view of raw town squares (`preview.mjs`), offline cache check (`offline.mjs`); its [README](viewer-test/README.md) has the rules |
+| `tools/viewer-test/` | Headless smoke test (`smoke.mjs`), the shared screenshot tool (`shots.mjs`), a walker that jumps at parked cars (`walkcars.mjs`), a quick view of raw town squares (`preview.mjs`), offline cache check (`offline.mjs`); its [README](viewer-test/README.md) has the rules |
 | `tools/ci/` | `repo_guard.py`, `check_viewer_refs.py`, `py_tests.py` (the Python tests on all cores), `phone_tiles.mjs` (built site: phones load every tile) |
 | `tools/treebake/` | Bakes the pictures of the trees' cards (`viewer/treecards*`) |
 | `tools/farview/` | Builds the far view's maps (`viewer/canopy.webp`, `viewer/farcover.webp`) from public land cover data |
