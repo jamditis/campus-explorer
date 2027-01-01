@@ -1,7 +1,7 @@
 // The browser slots of a machine (tools/viewer-test/slot.mjs)
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -44,6 +44,15 @@ test('the command line gives back the exit code and the slot', { skip: none }, t
   for (const alone of [[], ['--alone']]) {
     const r = spawnSync(process.execPath, [file, ...alone, 'sh', '-c', `flock -n -x ${dir} true && echo free; exit 7`], { env: { ...process.env, SHOTS_LOCK: dir }, encoding: 'utf8' });
     assert.deepEqual([r.status, r.stdout], [7, ''], r.stderr); assert.ok(allFree(dir));
+  }
+});
+
+test('a command that is stopped, or ends, leaves nothing running behind its slot', { skip: none }, async t => {
+  const dir = folder(t), file = fileURLToPath(new URL('../tools/viewer-test/slot.mjs', import.meta.url)), env = { ...process.env, SHOTS_LOCK: dir };
+  for (const [end, code] of [['wait', 143], ['exit 3', 3]]) {
+    const run = spawn(process.execPath, [file, 'sh', '-c', `sleep 300 & echo $!; ${end}`], { env, stdio: ['ignore', 'pipe', 'inherit'] }), left = Number(await new Promise(f => run.stdout.once('data', f)));
+    const ended = new Promise(f => run.once('exit', f)); if (end === 'wait') run.kill('SIGTERM');
+    assert.equal(await ended, code); assert.throws(() => process.kill(left, 0), { code: 'ESRCH' }, `after ${end}`); assert.ok(allFree(dir));
   }
 });
 

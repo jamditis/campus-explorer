@@ -63,12 +63,15 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   const args = process.argv.slice(2), alone = args[0] === '--alone'; if (alone) args.shift();
   if (!args.length) { console.error('usage: node tools/viewer-test/slot.mjs [--alone] COMMAND [ARGS...]'); process.exit(2); }
   const holders = [], say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SLOTS} browser slots`} (${LOCK})`), 1000);
-  let child = null;
+  let child = null; const group = sig => { try { return process.kill(-child.pid, sig); } catch { return false; } }; // the command and all that it started
   const leave = () => { for (const h of holders) try { process.kill(-h, 'SIGKILL'); } catch { /* already gone */ } };
   process.on('exit', leave);
-  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) child.kill(sig); else process.exit(128 + constants.signals[sig]); });
+  for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) group(sig); else process.exit(128 + constants.signals[sig]); });
   await takeSlot({ alone, holders }); clearTimeout(say);
-  child = spawn(args[0], args.slice(1), { stdio: 'inherit' });
+  child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true });
   child.on('error', e => { console.error(e.message); process.exit(127); });
-  child.on('exit', (code, sig) => process.exit(code ?? 128 + constants.signals[sig]));
+  child.on('exit', async (code, sig) => { // what the command left running goes before the slot does
+    group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100));
+    process.exit(code ?? 128 + constants.signals[sig]);
+  });
 }
