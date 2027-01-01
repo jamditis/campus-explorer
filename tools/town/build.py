@@ -210,7 +210,7 @@ def report(d, white):
         print("left:", len(at), name, *(f"{x:.0f},{y:.0f}" for x, y in at[:8]), flush=True)
 
 
-def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
+def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None, lines=()):
     """Streets, walks, lawns and yards (`d`: surfaces) as one net, the roadway a kerb's height under
     the rest; `square`: the side of the squares that get a file each; `laid`: {(kind, colour): the
     walks to doors that are of it}, where a look says so."""
@@ -255,7 +255,7 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
         side, whose, net = {}, {}, []
         plan = box(p.x0, p.y0, p.x1, p.y1)
         runs = [r for r in verges.runs(lower) if r.length > 6]
-        tree = STRtree(runs)
+        tree, rolled = STRtree(runs), paving.rolled(lines)
         for f, name in faces_of(shapes, p.window.bounds, CELL, creases):
             if name == "hole":
                 continue
@@ -267,6 +267,8 @@ def ground(m, p, d, holes, hidden, walks=None, square=0, laid=None):
             way = None
             if name == "pave" and look[name][1] == "walk_squares" and runs:
                 way = dips.joints(f, runs, tree)
+            if name == "white":
+                way = rolled(f)
             at = lay(m, f, look[name], level, p.up, net, way)
             for a, b in edges(f):
                 side[(a, b)] = name in low
@@ -821,7 +823,8 @@ def main(folder, out, window=None):
     if p.ramps:  # the street has its points where the ramp has them, so that they fit
         ends = cuttings.dense(ends, *p.ramps)
     laid = {k: unary_union(v) for k, v in laid.items()}
-    ground(m, p, d, holes, ends, walks, where["square"], laid)
+    lines = [s["line"] for s in read(folder, "streets").get("streets", ())]
+    ground(m, p, d, holes, ends, walks, where["square"], laid, lines)
     p.d["trees"] = [t for t in p.d["trees"] if not p.laid["road"].contains(Point(t[0], t[1]))]
     props.species(p.d, street.MIX)
     p.own.grown(p.d)  # trees whose kind somebody saw

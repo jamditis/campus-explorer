@@ -80,6 +80,29 @@ def field(g, spare=0.0):
                     for s, v in ((a, -w), (b, -w), (b, w), (a, w))])  # fmt: skip
 
 
+TRACKS, TIRE = (1.0, 2.6), 0.45  # metres from a street's line to where the wheels of its lane go
+
+
+def rolled(lines):
+    """at(face): how much traffic rolls over a bar of a crossing, 0 to 1, by its distance from the
+    line of the street that it lies along. UNVERIFIED: where the wheels go, seen nowhere."""
+    lines = [LineString(q) for q in lines]
+    tree = STRtree(lines)
+
+    def at(face):
+        if not lines or not 0.9 < face.area < 2.2:
+            return 0.0
+        c, across = face.centroid, props.thin(face)
+        line = lines[tree.nearest(c)]
+        s = line.project(c)
+        a, b = line.interpolate(max(s - 1, 0)), line.interpolate(s + 1)
+        if abs(across[0] * (b.x - a.x) + across[1] * (b.y - a.y)) > 0.5 * a.distance(b):
+            return 0.0  # it lies across the street: a line to stop at
+        return max(math.exp(-(((line.distance(c) - t) / TIRE) ** 2)) for t in TRACKS)
+
+    return at
+
+
 def crossed(white):
     """[(crossing, crossing)] whose paint lies in each other."""
     g = groups(white)
