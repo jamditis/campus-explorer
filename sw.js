@@ -37,7 +37,7 @@ const HASHED = /^models\/main\/(tex|geo)\//;
 const BROWSER_FILES = ['manifest.webmanifest', 'favicon.svg', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 // what the first paint shows: a browser with static routes takes these from the shell's cache itself, and they do not wait for the worker
 // to start or behind the scripts, which the page asks for at the same moment
-const FIRST = ['style.css', 'viewer/crest.svg', 'viewer/poster-*.webp'];
+const FIRST = ['style.css', 'viewer/crest.svg', 'viewer/poster-*.webp', 'viewer/place-*.webp'];
 const rel = url => (url.pathname.startsWith(scope.pathname) ? url.pathname.slice(scope.pathname.length) : null);
 
 // ---- the app shell ----

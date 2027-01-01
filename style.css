@@ -196,8 +196,8 @@ html.start #welcome{z-index:60}
 .welcome-places button{position:relative;flex:1 1 calc(50% - 5px);min-width:min-content;display:flex;align-items:flex-end;height:156px;padding:0;border:0;border-radius:9px;overflow:hidden;background:#565b60;color:#fff;text-align:left}
 .welcome-places button::before{content:"";position:absolute;inset:0;background:center/cover no-repeat;transition:scale .3s ease}
 .welcome-places button:hover::before{scale:1.04}
-html.still #welcome-walk::before{background-image:url(viewer/place-montclair.webp)} /* `still`: the large still is there (index.html) */
-html.still #welcome-bloomfield::before{background-image:url(viewer/place-bloomfield.webp)}
+#welcome-walk::before{background-image:url(viewer/place-montclair.webp)}
+#welcome-bloomfield::before{background-image:url(viewer/place-bloomfield.webp)}
 .welcome-places button>span{position:relative;flex:1;padding:36px 12px 10px;font-size:17px;font-weight:650;background:linear-gradient(transparent,rgba(0,0,0,.58) 34px,rgba(0,0,0,.74))} /* behind the words dark enough for 4.5:1 over a white picture */
 .welcome-row{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 14px;border-radius:9px;font-size:15px;text-align:left}
 .welcome-row svg{flex:none}
