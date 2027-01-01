@@ -94,17 +94,17 @@ function heightAt([a, b, c], x, y) {
 // where the skirt is as high as the edge it is the ground there, and nothing is open
 const skirtOver = (x, y, z) => (far.get(spot(x, y)) ?? []).some(T => { const h = heightAt(T, x, y); return h !== null && h > z - FLUSH; });
 const meets = reaches((x, y) => ground.all(x, y).map(([z]) => z), (x, y) => built.all(x, y).length > 0);
-const quads = joined(gapQuads(edges, ground, skirtOver, { meets, least: NARROW, speck: SHORT }));
+const found = joined(gapQuads(edges, ground, skirtOver, { meets, least: NARROW, speck: SHORT }));
 
 // 3. each piece in the tile and the material of the ground it runs on from
-const into = new Map();
-let lost = 0;
-for (const q of quads) {
+const into = new Map(), quads = []; // those that are laid
+for (const q of found) {
   const z = (q[0][2] + q[3][2]) / 2, at = [[0, 1], [3, 2], [1, 0], [2, 3]].flatMap(([i, j]) => [0, 0.03].flatMap(d => {
     const p = q[i], o = q[j], l = Math.hypot(p[0] - o[0], p[1] - o[1]) || 1;
     return ground.all(p[0] + (p[0] - o[0]) / l * d, p[1] + (p[1] - o[1]) / l * d);
   })).sort((a, b) => Math.abs(a[0] - z) - Math.abs(b[0] - z))[0];
-  if (!at) { lost++; continue; }
+  if (!at) continue;
+  quads.push(q);
   into.has(at[1]) ? into.get(at[1]).push(q) : into.set(at[1], [q]);
 }
 const base = {}; // the plain materials as some tile has them
@@ -136,7 +136,7 @@ if (docs.has('skirt.glb')) {
     for (const i of ix) sheets.push(P[i]);
   }
   steps.push(...lips(openEdges(sheets, Uint32Array.from(sheets, (_, i) => i))));
-  if (steps.length) { lay(doc, 'Context_skirt_seams', like, steps); changed.add('skirt.glb'); }
+  if (steps.length) { lay(doc, 'Context_skirt_seams_UNVERIFIED', like, steps); changed.add('skirt.glb'); }
 }
 for (const f of changed) {
   const doc = docs.get(f), path = `${dir}/${f}`;
@@ -144,7 +144,7 @@ for (const f of changed) {
   writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 }
 const area = q => Math.abs(q.reduce((s, p, i) => { const r = q[(i + 1) % 4]; return s + p[0] * r[1] - r[0] * p[1]; }, 0)) / 2;
-console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${lost ? `; ${lost} with no ground to run on from` : ''}; ${steps.length} steps in the skirt closed`);
+console.log(`ground seams: ${quads.length} pieces, ${quads.reduce((s, q) => s + area(q), 0).toFixed(1)} m2, in ${changed.size} tiles${found.length > quads.length ? `; ${found.length - quads.length} with no ground to run on from` : ''}; ${steps.length} steps in the skirt closed`);
 
 // 4. what is still open: places along the edges with no ground, nothing built and no skirt at their height, grouped
 for (const q of quads) { ground.add(q[0], q[1], q[2]); ground.add(q[0], q[2], q[3]); }
