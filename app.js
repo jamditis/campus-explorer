@@ -30,7 +30,7 @@ import { closedDoor, parseRooms, roomPlaces, walkStartY } from './viewer/rooms-m
 import { flightLimit, clampToLimit } from './viewer/flight-math.js';
 import { southWestOffset } from './viewer/labels-math.js';
 import { floorPose } from './viewer/pose-math.js';
-import { BUILT, FLAT, LAYER, SUNK, landIn, surfacesDown } from './viewer/ground-math.js';
+import { BUILT, LAYER, SUNK, landIn, surfacesDown, walkable } from './viewer/ground-math.js';
 import { createViewOwner } from './viewer/view-owner.js';
 import { startOffline } from './viewer/offline.js';
 import { startupProfile, softwareRendererHint } from './viewer/startup-profile.js';
@@ -521,8 +521,10 @@ function groundUnder(x, z, y) {
       let found = false;
       return surfacesDown(from => {
         const h = !found && w.raycast(_from.set(x, from, z), DOWN, from + 500); if (!h) return null;
-        const name = h.object.name, land = !BUILT.test(name); found = land && h.normal.y >= FLAT && h.point.y <= y + SUNK;
-        return { y: h.point.y, ny: land ? h.normal.y : 0, name };
+        const name = h.object.name, cat = [].concat(h.object.material)[0]?.userData.cat ?? ''; // bark is no land
+        const hit = { y: h.point.y, ny: BUILT.test(name) ? 0 : h.normal.y, name, cat };
+        found = walkable(hit) && hit.y <= y + SUNK;
+        return hit;
       }, top);
     };
     let near = sheets(y + SUNK + LAYER); // what stands higher over the point is not asked for
