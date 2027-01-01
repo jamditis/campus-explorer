@@ -51,7 +51,7 @@ Makes a part of a town from public data: ground, streets, walks, lots, trees and
 | `sides.py` | The openings of a building's sides as its look says them: kinds of windows and doors, casings, heads, sills (pure) |
 | `doorway.py` | A doorway that a walker goes through: the hole in the wall, and two leaves that the viewer opens (pure) |
 | `shaped.py` | Shapes in a frame that stands any way (boxes, beams, wheels, turned bodies, lofts), for machines, boats and furniture (pure) |
-| `things.py` | Things that somebody left on a bench outdoors, for the modules in `rooms/` |
+| `things.py` | Things that somebody left on a bench or a ledge outdoors, for the modules in `rooms/` |
 | `rooms.py` | The rooms of a place's `rooms/` to raw models, one for each |
 | `bloomfield/canalboat.py` | A boat of the Morris Canal in the car that carried it up an inclined plane, whole or as a model |
 | `bloomfield/noticeboard.py` | The notice board on the lawn at Broad Street with its drawn poster |
@@ -173,7 +173,7 @@ in the viewer:
 node tools/web-export/room_pack.mjs /tmp/rooms models/rooms viewer/smallrooms.json
 ```
 
-Things that somebody left on a bench outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the bench's
+Things that somebody left on a bench, a step or a ledge outdoors are a module in `rooms/` too: `room(p)` returns what `things.bench` makes of the seat's
 place, the height of its seat, `draw(q)` and `card(q)`. `things.py` has the cup, the newspaper and the other things.
 
 `room_pack.mjs` writes `models/rooms/` anew from the folder, so give it all rooms and not one. The parkhouse's room has 35,514

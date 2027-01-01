@@ -1,0 +1,41 @@
+// The cards that lie outdoors (viewer/cards.json, models/rooms/): each on something that stands in the town's published squares.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { register } from 'node:module';
+import { ROW } from '../viewer/props-math.js';
+
+register('./three-hook.mjs', import.meta.url);
+globalThis.self ??= globalThis;
+const THREE = await import('three'), { GLTFLoader } = await import('three/addons/loaders/GLTFLoader.js'), { MeshoptDecoder } = await import('three/addons/libs/meshopt_decoder.module.js');
+const read = f => readFileSync(new URL(`../${f}`, import.meta.url)), json = f => JSON.parse(read(f));
+const rooms = json('viewer/smallrooms.json').rooms.filter(r => r.card), open = rooms.filter(r => r.open), squares = json('viewer/bloomfield.json').squares;
+const SEATS = { bench: 0.45, shelter_bus: 0.47 }; // metres from the ground to the seats of the street kit (tools/kit/kinds/furniture.py)
+
+const loaded = new Map();
+async function square(file) {
+  if (loaded.has(file)) return loaded.get(file);
+  const b = read(`models/bloomfield/${file}`), { scene } = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength), './');
+  scene.updateMatrixWorld(true); scene.traverse(o => { for (const m of [].concat(o.material ?? [])) m.side = THREE.DoubleSide; });
+  const list = scene.userData.propList, benches = [];
+  for (let i = 0; i < (list?.rows.length ?? 0); i += ROW) { const seat = SEATS[list.kinds[list.rows[i]]], [x, y, z] = list.rows.slice(i + 1, i + 4); if (seat) benches.push([x, y + seat, z]); }
+  const out = { scene, benches }; loaded.set(file, out); return out;
+}
+
+test('what lies under each card outdoors is there: a seat, a step or a ledge of the town', async () => {
+  const wrong = [];
+  for (const { id, card: { at: [x, y, z] } } of open) {
+    const near = squares.filter(s => Math.hypot(s.at[0] - x, s.at[1] - z) < 200), heights = [];
+    for (const s of near) {
+      const { scene, benches } = await square(s.file);
+      for (const [a, b, c] of benches) if (Math.hypot(a - x, c - z) < 1) heights.push(b);
+      for (const hit of new THREE.Raycaster(new THREE.Vector3(x, y + 0.5, z), new THREE.Vector3(0, -1, 0), 0, 3).intersectObject(scene, true)) heights.push(hit.point.y);
+    }
+    const top = Math.max(...heights); if (!(Math.abs(top - y) < 0.03)) wrong.push(`${id}: the card at ${y}, what is under it at ${top.toFixed(3)}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('no card lies in sight of another', () => {
+  for (const [i, a] of rooms.entries()) for (const b of rooms.slice(i + 1)) { const d = Math.hypot(a.card.at[0] - b.card.at[0], a.card.at[2] - b.card.at[2]); assert.ok(d > 40, `${a.id} and ${b.id}: ${d.toFixed(0)} m`); }
+});
