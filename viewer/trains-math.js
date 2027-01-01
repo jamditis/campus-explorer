@@ -14,7 +14,7 @@ const HAND_OVER = 90; // ...and becomes that departure this long before it leave
 const CLEAR = 150; // seconds a platform face stays free between two trains
 const GAP = 60; // ...and at least, when trains are late
 // a westbound train's way to either side of the platform is the same until its middle is here, metres along its route
-export const FORK = 2770;
+export const FORK = 2780;
 const YARD_STAND = 240, YARD_EARLY = 300; // seconds at the platform before going to the yard, and after coming from it
 const YARD_END = 150; // the middle of a train stands this far from the end of the yard track
 const FADE_M = 60, FADE_S = 6; // a train appears and goes over this length at the line's ends, this time in the yard

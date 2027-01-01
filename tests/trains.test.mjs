@@ -256,7 +256,7 @@ test('one train at a time at each side of the platform, whichever is late, and b
   }
   // both ways to the platform are one until FORK, where a train may still take either
   const a = [], b = [], half = consist().length / 2;
-  for (let s = (FORK + half) % 20; s <= FORK + half; s += 20) { pointAt(tracks.routes.outMain, s, a); pointAt(tracks.routes.outYard, s, b); near(Math.hypot(a[0] - b[0], a[2] - b[2]), 0, 0.3, `${s} m`); }
+  for (let s = 0; s <= FORK + half; s += 20) { pointAt(tracks.routes.outMain, s, a); pointAt(tracks.routes.outYard, s, b); near(Math.hypot(a[0] - b[0], a[2] - b[2]), 0, 0.3, `${s} m`); }
 });
 
 test('a train that waits for a late departure stays, and so does one whose departure is cancelled, long enough to be seen to leave', () => {
