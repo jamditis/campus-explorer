@@ -821,6 +821,7 @@ export function createLook(renderer, scene, camera, onChange = () => {}, hold = 
   let composer = null, gtao = null;
   function buildComposer() {
     composer = new EffectComposer(renderer); composer.readBuffer.depthTexture = new THREE.DepthTexture(innerWidth, innerHeight); // the scene goes there; resize() sets the size
+    composer.readBuffer.samples = Math.min(4, renderer.capabilities.maxSamples); // as the canvas has without passes: else wires break into dashes and bare crowns into dots
     composer.addPass(new RenderPass(scene, camera));
     gtao = new GTAOPass(scene, camera, innerWidth, innerHeight);
     // the occlusion is multiplied over the finished picture and knows no fog: what the layer hides keeps none (at rest: exp(0) = 1)
