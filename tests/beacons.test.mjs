@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 
 register('./three-hook.mjs', import.meta.url);
-let reduced = false; globalThis.matchMedia = () => ({ get matches() { return reduced; } });
-const THREE = await import('three'), { beaconGlow, createBeacons } = await import('../viewer/beacons.js'), { FLASH_S, flashAt } = await import('../viewer/lamp-math.js');
+let reduced = false;
+const THREE = await import('three'), { beaconGlow, createBeacons } = await import('../viewer/beacons.js'), { FLASH_S, flashAt } = await import('../viewer/lamp-math.js'), { atRest } = await import('../viewer/pace.js');
 
 const MAST = [[-265, 206, 549], [-275, 206, 549], [-266, 249, 549], [-270, 292, 549], [-270, 320.5, 549]];
 const glow = () => { const scene = new THREE.Scene(), g = beaconGlow({ scene, map: new THREE.Texture(), dress: m => { m.onBeforeCompile = () => {}; return m; } }); g.set(MAST); return { scene, g }; };
@@ -12,7 +12,7 @@ const glow = () => { const scene = new THREE.Scene(), g = beaconGlow({ scene, ma
 function rig({ still = 0, lite = false, battery = false, owner = null, held = false, busy = () => false } = {}) {
   const { scene, g } = glow(), camera = new THREE.PerspectiveCamera(50, 1.6, 0.5, 33000), on = {}; let draws = 0, time = 0;
   camera.position.set(0, 160, 549); camera.lookAt(-270, 240, 549); camera.updateMatrixWorld();
-  const app = { camera, look: { beacons: g }, world: { profile: lite ? 'lite' : 'full' }, view: { owner }, batteryLow: battery, sinceInput: () => still + time / 1000,
+  const app = { camera, look: { beacons: g }, rests: () => atRest({ still: still + time / 1000, lite, battery, reduced, owner }),
     weather: { clock: now => (held ? null : now / 1000) }, on: (type, fn) => { on[type] = fn; }, redraw() { if (busy()) return false; draws++; return true; } };
   createBeacons(app);
   return { scene, g, camera, app, run(seconds) { const was = draws; for (let i = 0; i < seconds * 60; i++) { time += 1000 / 60; on.frame({ time }); } return draws - was; } };

@@ -52,7 +52,7 @@ export const KINDS = {
 };
 
 const kindOfCat = { ribbed: 'plaster', bark: 'wood' };
-const OWN = /lamp|globe|frost|opal|led/i; // look.js decorate: glass that keeps its own colour
+const OWN = /lamp|globe|frost|opal|led|^opening$/i; // look.js decorate: glass that keeps its own colour; and the way into a garage, one dark place from afar
 const POST = /lamp|acorn|lantern|bollard_light|light_pole|streetlight/i, MADE = /lamp_(globe|slot|bulb|blue|beacon)/i; // look.js LAMP_RE, OWN_GLASS
 const OPAL = [0.877, 0.838, 0.76]; // look.js opalFor: a lamp post whose glass is a window's gets this globe
 const CLUMP = /^SW_foliage_clump_/; // plants: a tuft of plain blades has no class of its own in the tiles
