@@ -9,7 +9,7 @@ const PASSES = 250, SETTLE = 30, PULL = 1.9; // the string is pulled this often,
 const TAUT = 0.75; // the share of the room that the string takes: its curves go a little farther out
 const ROUND_M = 2, ROUNDS = 2; // a corner is the mean of the line this far to either side, this often: no new bend comes from a mean
 const OVER_M = 0.02; // a curve this far past the room is still in it
-const KEEP_M = 0.03; // points nearer than this to a straight run go
+const KEEP_M = 0.01; // points nearer than this to a straight run go
 
 /**
  * `points` of a route as a taut string, its corners round. `room`: [right, left] for each leg (one fewer than the points),
