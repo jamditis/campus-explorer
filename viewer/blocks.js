@@ -1,7 +1,6 @@
 // The ground paint of a phone as its graphics chip reads it: ETC2, half a byte a pixel, with all its smaller sizes made ahead (tools/web-export/paint_etc.mjs). There is nothing to decode
 // but the gzip round it, which the browser does. A device that cannot read it, and a computer, which has the memory for every pixel, take the webp of the same sheet.
 import { RGBAFormat, RGB_ETC2_Format } from 'three';
-import { fetchBytes } from './fetching.js';
 
 /** Whether this device takes sheets as blocks. `renderer`: of three.js. */
 export const readsBlocks = renderer => renderer.extensions.has('WEBGL_compressed_texture_etc') && typeof DecompressionStream === 'function';
@@ -18,10 +17,8 @@ export class Blocks {
   /** As an ImageBitmap: it is gone from the page, and has no size. */
   close() { this.width = this.height = 0; this.levels = []; }
 }
-export async function fetchBlocks(url) {
-  const file = new Blob([await fetchBytes(url)]);
-  return new Blocks(await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
-}
+/** What is in an .etc file. */
+export const blocksIn = async file => new Blocks(await new Response(file.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 /** Show `im` in the texture `t`, which three.js sends as blocks or as pixels from now on. */
 export function wear(t, im) {
   if (im instanceof Blocks) Object.assign(t, { isCompressedTexture: true, format: RGB_ETC2_Format, mipmaps: im.levels, generateMipmaps: false });

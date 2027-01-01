@@ -14,7 +14,8 @@ import { withFullRange } from './treelod-math.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
-import { createUpload } from './upload.js';
+import { createUpload, STEP } from './upload.js';
+import { staysHere } from './parts.js';
 import { createSolids, groupTriangles, aheadOf } from './solids-math.js';
 import { fitImage, LITE_TEX } from './fit.js';
 import { readsBlocks } from './blocks.js';
@@ -35,6 +36,7 @@ const WARM_RADIUS = 250;     // metres round a still view whose collision is bui
 const AHEAD = 60, AHEAD_MS = 3; // metres before a walker, and time in a frame, for collision that is built while walking
 const SLICE_MS = 6;          // of collision in one task (warm)
 const PART_TRIS = 3000;      // a bigger mesh comes apart before its collision tree is built: no build is a long task
+const TURN = 16;             // shapes that go back to the chip together (unstow)
 const SPLIT_TRIS = 60000;    // one bigger than this does so when it arrives
 const MATERIAL_MAPS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 const idle = fn => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 500 }) : setTimeout(() => { const t = performance.now(); fn({ timeRemaining: () => 8 - (performance.now() - t) }); }, 60));
@@ -148,7 +150,7 @@ export function createWorld(app, prepare, release = () => {}) {
     scene.remove(group); group = stillGroup('campus'); scene.add(group);
     if (floor) { scene.remove(floor); floor.geometry.dispose(); floor.material.dispose(); floor = null; }
     floorWanted = viewing = hurried = false; bringStart = null; levels.stop(); land.stop();
-    tiles = []; solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
+    tiles = []; stowing++; shapes.clear(); solids = createSolids(); campusSolids = guest = null; campusHeld = false; parked = null; changes++; asked.clear(); pictureSizes.clear(); way = createWay(); crew = new Set(); near = begins = null; views = []; narrow = false; thinning = 0; paused = flowing = false; resume = null; profile = 'full'; small = false; complete = false;
     Object.assign(progress, { loaded: 0, total: 1, tiles: 0, count: 0 });
   }
 
@@ -951,6 +953,30 @@ export function createWorld(app, prepare, release = () => {}) {
     if (out && (paused || flowing)) pump(token);
   }
 
+  // ---- the campus leaves the graphics chip while another place is shown, on a phone, and is back before the way home ends ----
+  const under = o => { for (let p = o; p; p = p.parent) if (p === group) return true; return false; };
+  let stowing = 0; const shapes = new Set(); // stowing: a new number ends what still goes or comes; shapes: a mesh for each shape that has gone
+  /** In steps, as all that goes to the chip (upload.js): the pictures that only the campus wears, and the shapes whose numbers the page has. What only a download would bring back stays there. */
+  function stow() {
+    if (!small || !campusHeld) return;
+    const my = ++stowing, wanted = () => my === stowing, worn = new Set(), used = new Set(), work = parts.stow(group.children);
+    for (const o of scene.children) if (o !== group) { for (const t of texturesOf(o)) worn.add(t); o.traverse(p => { if (p.geometry) used.add(p.geometry); }); }
+    for (const t of [...app.look.campusPictures, ...texturesOf(group)]) if (!worn.has(t)) work.push({ bytes: STEP / 4, run: () => pictures.stow(t) });
+    group.traverse(o => {
+      const g = o.geometry; if (!o.isMesh || o.userData.part || used.has(g) || !staysHere(g)) return; used.add(g);
+      work.push({ bytes: STEP / 16, run() { g.dispose(); upload.gone(o); shapes.add(o); } });
+    });
+    return upload.pass(work, wanted).then(() => pictures.gather(wanted));
+  }
+  /** All of it goes to the chip again, in pieces: `inTurn(job)` does one when its turn comes. The promise is kept when it is there, or when the campus is stowed anew. */
+  async function unstow(inTurn) {
+    const my = ++stowing, wanted = () => my === stowing, pages = parts.unstow(), put = things => inTurn(() => upload.put(things)), bring = async () => {
+      for (const page of pages) { if (!wanted()) return; await put([page]); }
+      for (let some; wanted() && (some = [...shapes].slice(0, TURN)).length;) { for (const o of some) shapes.delete(o); await put(some.filter(under)); }
+    };
+    await Promise.all([pictures.unstow(t => put([t]), wanted), bring()]);
+  }
+
   /** Fetch and unpack the tiles over (x, z) while another place is shown, so that they stand at once after the way back. Fails when one does not come. */
   async function early(x, z) {
     const my = token;
@@ -1014,7 +1040,7 @@ export function createWorld(app, prepare, release = () => {}) {
     tileAt: (x, z) => guest ? true : tileAt(tiles, x, z),
     /** Whether every tile over (x, z) is in, not only settled after failing (see isLoaded). */
     isReady(x, z) { return guest ? true : tilesAt(x, z).every(t => t.state === 'ready'); },
-    early,
+    early, stow, unstow,
     /** For a camera at `position` that looks at `target`: a function that says whether something stands in all it sees, and asks for what is missing, also while the campus rests. */
     groundFor({ position, target, fov }) {
       const cam = new THREE.PerspectiveCamera(fov, camera.aspect, 0.5, camera.far); cam.position.set(...position); cam.lookAt(...target); const sees = seesFrom(cam);

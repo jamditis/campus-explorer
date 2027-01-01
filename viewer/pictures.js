@@ -6,9 +6,10 @@
 import { resolveUri } from './texshare.js';
 import { fitImage } from './fit.js';
 import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
-import { fetchBlocks, wear } from './blocks.js';
+import { blocksIn, wear } from './blocks.js';
 
 const PARALLEL = 4; // pictures that come back at once
+const ALL_HERE = 8; // the same when their files are here (unstow): 32 MB at the most wait for the GPU
 const blanks = new WeakSet();
 /** What a texture shows whose picture has gone: what its origin says (`rgba`), else a grey, or a level relief for one that holds no colours. Seen only after a lost context, till the picture is back. */
 function blank(t, rgba = t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [150, 150, 150, 255]) {
@@ -18,13 +19,14 @@ function blank(t, rgba = t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [
 const gone = im => !!im && (im.width === 0 || blanks.has(im)); // a closed ImageBitmap has no width
 
 /** The encoded picture of `origin`: { url } a file of its own (`flip`: it stands on its head there), { url, image } that image of a GLB. One that is drawn in code has { make } in place of a file: a function that draws it again. */
-export async function pictureAt({ url, image }, get = globalThis.fetch) {
-  const buf = await fetchBytes(url, { fetch: get }); if (image === undefined) return new Blob([buf], { type: `image/${url.split('.').pop().replace('jpg', 'jpeg')}` });
+export const pictureAt = async ({ url, image }, get) => (await picturesAt(url, [image], get))[0];
+/** The same for several `images` of the file `url`, which is read once. */
+export async function picturesAt(url, images, get = globalThis.fetch) {
+  const buf = await fetchBytes(url, { fetch: get }); if (images[0] === undefined) { const all = new Blob([buf], { type: `image/${url.split('.').pop().replace('jpg', 'jpeg')}` }); return images.map(() => all); }
   const n = new DataView(buf).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
-  const im = json.images[image], v = json.bufferViews[im.bufferView];
-  return new Blob([new Uint8Array(buf, 28 + n + (v.byteOffset ?? 0), v.byteLength)], { type: im.mimeType });
+  return images.map(i => { const im = json.images[i], v = json.bufferViews[im.bufferView]; return new Blob([new Uint8Array(buf, 28 + n + (v.byteOffset ?? 0), v.byteLength)], { type: im.mimeType }); });
 }
-const decodeAt = async origin => (origin.make ? origin.make() : createImageBitmap(await pictureAt(origin), { ...(origin.flip && { imageOrientation: 'flipY' }), premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); // as three.js ImageBitmapLoader does
+const decodeAt = async origin => (origin.make ? origin.make() : createImageBitmap(origin.blob ?? await pictureAt(origin), { ...(origin.flip && { imageOrientation: 'flipY' }), premultiplyAlpha: 'none', colorSpaceConversion: 'none' })); // as three.js ImageBitmapLoader does
 
 /** `changed()`: a picture is back, so the view must be drawn again. `decode` and `wait` are for the tests. */
 export function createPictures({ changed = () => {}, decode = decodeAt, wait = ms => new Promise(r => setTimeout(r, ms)) } = {}) {
@@ -32,12 +34,14 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   const from = new Map();    // texture -> its origin and the size limit it came with
   const made = new WeakMap(); // picture -> { all: the textures made of it, left: those that the GPU has not got yet }
   const sent = new Set();    // the textures whose picture has gone
+  const stowed = new Set();  // those that have left the GPU too, while another place is shown (stow)
   const kept = new WeakSet(); // textures and pictures that stay as they are
   const lacks = new Set();   // the tiles that came without one of their pictures
   let packed = new Map();    // file of a picture -> its file of blocks (blocks.js), which this device takes in its place
   const coming = new Map();  // texture source -> the promise that brings its picture, for all that wait for it
 
-  const read = origin => (packed.has(origin.url) ? fetchBlocks(packed.get(origin.url)) : decode(origin));
+  /** The picture of `origin`, from the encoded one (`blob`) when that is here. */
+  const read = async origin => (packed.has(origin.url) ? blocksIn(origin.blob ?? await pictureAt({ url: packed.get(origin.url) })) : decode(origin));
 
   function settle(im) {
     const e = made.get(im); if (!e || e.left.size || kept.has(im)) return;
@@ -45,7 +49,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
     for (const t of e.all) { wear(t, blank(t, from.get(t)?.rgba)); sent.add(t); }
   }
   function forget({ target: t }) {
-    t.removeEventListener('dispose', forget); t.onUpdate = null; from.delete(t); sent.delete(t);
+    t.removeEventListener('dispose', forget); t.onUpdate = null; from.delete(t); sent.delete(t); stowed.delete(t);
     const im = t.image, e = made.get(im); if (e) { e.all.delete(t); e.left.delete(t); settle(im); }
   }
   /** three.js calls `onUpdate` when it has sent a texture's picture. */
@@ -61,13 +65,14 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
     t.removeEventListener('dispose', forget); t.dispose(); wear(t, im); t.needsUpdate = true;
     return true;
   }
+  /** The same for `t` from where it came, tried again when it fails. True when it is back. */
   async function back(t) {
     for (let fails = 1; from.has(t); fails++) {
       try {
-        if (await bring(t, from.get(t), () => from.has(t))) { t.addEventListener('dispose', forget); watch(t); changed(); }
-        return;
+        if (await bring(t, from.get(t), () => from.has(t))) { t.addEventListener('dispose', forget); watch(t); changed(); return true; }
+        return false;
       } catch (e) {
-        if (fails >= SETTLE_FAILS) { sent.add(t); console.warn('a picture did not come back', from.get(t)?.url, e); return; }
+        if (fails >= SETTLE_FAILS) { sent.add(t); console.warn('a picture did not come back', from.get(t)?.url, e); return false; }
         await wait(retryWait(fails));
       }
     }
@@ -122,7 +127,21 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       for (const t of from.keys()) if (!gone(t.image)) watch(t);
       await Promise.all(Array.from({ length: PARALLEL }, async () => { for (let t; (t = list.shift());) await back(t); }));
     },
-    /** `files` in use, textures whose picture is still `here`, and those whose picture was `sent` and let go. */
-    get stats() { return { files: held.size, here: [...from.keys()].filter(t => !gone(t.image)).length, sent: sent.size }; },
+    /** Take `t` off the GPU until unstow(): nothing that is drawn meanwhile may wear it, for it would show the stand-in of a lost picture. One whose picture is still here, or cannot come back, stays. */
+    stow(t) {
+      if (!sent.delete(t)) return;
+      t.removeEventListener('dispose', forget); t.dispose(); t.addEventListener('dispose', forget); stowed.add(t);
+    },
+    /** Read the files of what is stowed, one after the other and each once, so that unstow() has only to decode: encoded, the pictures are few bytes. What does not come is read then. */
+    async gather(wanted = () => true) {
+      const files = new Map(); for (const t of stowed) { const o = from.get(t); if (o.url && !o.blob) files.set(o.url, [...files.get(o.url) ?? [], o]); }
+      for (const [url, list] of files) { if (!wanted()) return; try { (await picturesAt(packed.get(url) ?? url, list.map(o => o.image))).forEach((b, i) => { list[i].blob = b; }); } catch { /* unstow() tries again */ } }
+    },
+    /** Bring all that was stowed, or as much as `wanted()` lets through: `send(texture)` takes it to the GPU, and the next ones are read when it is there. */
+    async unstow(send, wanted = () => true) {
+      await Promise.all(Array.from({ length: ALL_HERE }, async () => { for (let t; ([t] = stowed, t) && wanted();) { stowed.delete(t); const o = from.get(t), came = await back(t); delete o.blob; if (came) await send(t); } }));
+    },
+    /** `files` in use, textures whose picture is still `here`, those whose picture was `sent` and let go, and those that are `stowed`. */
+    get stats() { return { files: held.size, here: [...from.keys()].filter(t => !gone(t.image)).length, sent: sent.size, stowed: stowed.size }; },
   };
 }
