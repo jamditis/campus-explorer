@@ -114,8 +114,9 @@ export function createLanding(app) {
   }
   /** Open ground round (x, z), without the paths: where one sees more than a wall and can walk away. */
   function open(x, z) {
+    const known = new Set();
     for (let r = STEP_M; r <= FAR_M; r += STEP_M) for (let i = 0; i < BEARINGS; i++) {
-      const a = i / BEARINGS * 2 * Math.PI, to = seen(x + Math.sin(a) * r, z - Math.cos(a) * r, x, z); if (to && !shutIn(to.x, world.groundAt(to.x, to.z), to.z, solid)) return to;
+      const a = i / BEARINGS * 2 * Math.PI, to = seen(x + Math.sin(a) * r, z - Math.cos(a) * r, x, z); if (to && !shutIn(to.x, world.groundAt(to.x, to.z), to.z, solid, { known })) return to;
     }
     return null;
   }
@@ -136,7 +137,7 @@ export function createLanding(app) {
   }
   /** Whether a walker can stand at (x, y, z), a spot with a height of its own (a link, a stop; null: the top there): on ground near that height, not shut in. */
   function stands(x, y, z) {
-    const floor = world.groundAt(x, z, y === null ? null : y + UNDER); return floor !== null && (inRoom(x, floor, z) || !shutIn(x, floor, z, solid, world.groundsAt(x, z)[0] > floor + 2 ? 2 : 1));
+    const floor = world.groundAt(x, z, y === null ? null : y + UNDER); return floor !== null && (inRoom(x, floor, z) || !shutIn(x, floor, z, solid, { wide: world.groundsAt(x, z)[0] > floor + 2 ? 2 : 1 }));
   }
   /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
   async function go(x, z) {
