@@ -410,6 +410,8 @@ try {
       // the switch plays the station's scenes each way; "Skip" shows once the place is ready, on the way back at once
       const back = async () => { await p.click('#campus-montclair'); await p.click('.ride-skip'); await at(null); };
       await back(); assert.equal(await p.inputValue('#search'), '', 'the text of the other place stays in the search');
+      const off = await p.evaluate(async () => { const { STOPS: { heights: s } } = await import('./viewer/ride-math.js'), q = window.__campus.app.player.position; return Math.hypot(q.x - s.x, q.y - s.y, q.z - s.z); });
+      assert.ok(off < 0.5, `the way back ends ${off} m from the platform of Montclair Heights`);
       await p.click('#campus-bloomfield'); await at('bloomfield'); await back();
       // an address of the town, typed on the campus by a walker (the way back ends on the platform): there, before the house, and no request carries what was typed
       const asked = []; p.on('request', r => asked.push(r.url() + (r.postData() ?? '')));

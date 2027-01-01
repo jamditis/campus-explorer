@@ -133,13 +133,13 @@ test('a train goes to Bloomfield, and from its platform home to the stop that wa
   } finally { c.close(); }
 });
 
-test('who asks only for the town or the campus gets off at its station; who asks for a place stands there', async () => {
-  const { x, y, z } = STOPS.msu, name = 't_-1_6.glb', start = 't_0_0.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }), [start]: glb({ parts: [{ name: 'Lawn', at: [0, y - 1, 0], size: [160, 2, 160] }] }) };
-  const c = await visit({ files, tiles: [{ file: name, center: [-80, -1040] }, { file: start, center: [0, 0] }], whole: true }), { player, app, town } = c, p = player.position, off = s => Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z);
+test('who asks only for the town gets off at its station, who asks only for the campus at Montclair Heights; who asks for a place stands there', async () => {
+  const { x, y, z } = STOPS.heights, name = 't_-3_-2.glb', start = 't_0_0.glb', files = { [name]: glb({ parts: [{ name: 'Platform', at: [x, y - 0.1, z], size: [60, 0.2, 60] }] }), [start]: glb({ parts: [{ name: 'Lawn', at: [0, y - 1, 0], size: [160, 2, 160] }] }) };
+  const c = await visit({ files, tiles: [{ file: name, center: [-400, 240] }, { file: start, center: [0, 0] }], whole: true }), { player, app, town } = c, p = player.position, off = s => Math.hypot(p.x - s.x, p.y - s.y, p.z - s.z);
   const to = spot => () => app.setMode('walk', { at: spot }), place = { x: START.x + 20, y: START.y, z: START.z + 5 }, lawn = { x: 10, y, z: 10 };
   try {
-    assert.ok(off(STOPS.msu) > 900, 'the visitor is far from the station');
-    await town.go(); assert.ok(off(START) < 0.05, `the town: ${p.toArray()}`); await town.leave(); assert.ok(off(STOPS.msu) < 0.05, `the campus: ${p.toArray()}`);
+    assert.ok(off(STOPS.heights) > 500, 'the visitor is far from the station');
+    await town.go(); assert.ok(off(START) < 0.05, `the town: ${p.toArray()}`); await town.leave(); assert.ok(off(STOPS.heights) < 0.05, `the campus: ${p.toArray()}`);
     await town.go({ at: place, stand: to(place) }); assert.ok(off(place) < 0.05, `a place in the town: ${p.toArray()}`);
     await town.leave(undefined, to(lawn), lawn); assert.ok(off(lawn) < 0.05, `a place on the campus: ${p.toArray()}`);
   } finally { c.close(); }
