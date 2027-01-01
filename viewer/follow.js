@@ -2,7 +2,7 @@
 // The position never leaves the device: nothing here sends it, and only the opt-in sensor log (?sensors=1) keeps it.
 import * as THREE from 'three';
 import { CAMPUS, convergenceDeg, latLonToLocal, formatDistance } from './geo.js';
-import { standY, outsideRoof, openGroundNear, keepAim, isDeck } from './rooms-math.js';
+import { standY } from './rooms-math.js';
 import { createSensorLog } from './sensorlog.js';
 import { DECLINATION, orientHeading, easeAngle, angleDiff, createCourseCheck, yawForBearing, createTrack, campusCheck, navd88, pickLevel } from './follow-math.js';
 
@@ -33,7 +33,8 @@ export function createFollow(app) {
 
   const track = createTrack();
   let course = createCourseCheck(), correction = 0; // #271: degrees taken off the compass, eased toward course.target
-  let active = false, starting = false, shown = false, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
+  const here = () => app.away ?? 'campus'; // `shown`: the place in which the view was at the visitor's own position, until it moves on there
+  let active = false, starting = false, shown = null, gen = 0, moveSeq = -1, watch = null, placing = false, placed = false, accuracy = 0;
   let heading = null, pitch = null, wantHeading = null, wantPitch = 0, offset = null, lastOrient = 0, altitude = null, altAccuracy = null;
   const orientEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
 
@@ -83,29 +84,26 @@ export function createFollow(app) {
     return low;
   }
 
-  // the point to stand at for a fix at (x, z): itself, or outside a building with no inside to stand in (y: standY).
+  // the point to stand at for a fix at (x, z): itself, or before a building with no inside to stand in (y: standY; landing.js aim).
   // A good altitude, or the walker's own level (`current`), on the top surface there keeps it: a parking deck's top
-  // level, not a roof; so does a parking deck's top. Once outside, the same side of the building (`prev.side`) while
-  // the other is not AIM_SLACK nearer (keepAim), the point moving along that side with the fix.
+  // level, not a roof.
   const aimAt = (x, z, y, current = null, prev = null) => {
-    const at = (px, pz) => app.world.groundsAt(px, pz), top = at(x, z)[0], lv = levelAt(x, z, current);
+    const top = app.world.groundsAt(x, z)[0], lv = levelAt(x, z, current);
     if (lv && top !== undefined && Math.abs(lv.y - top) < 0.3) return { x, z };
-    const out = outsideRoof(app.rooms.volumes, x, z, y, at, { deck: isDeck(app.world.topAt(x, z)) });
-    if (!out) return { x, z };
-    const kept = prev?.side !== undefined ? openGroundNear(x, z, at, { toward: prev.side }) : null;
-    return kept && keepAim(kept, out, x, z) === kept ? { ...kept, side: prev.side } : out;
+    return y === null ? app.landing.aim(x, z, prev) : { x, z };
   };
   let aim = null;
   const levelAt = (x, z, current = null) => pickLevel(app.world.groundsAt(x, z), { altitude, accuracy: altAccuracy, current });
 
   async function place(x, z) {
     const my = gen;
-    placing = true; shown = true; // the camera moves to the user's position from here on
+    placing = true; shown = here(); // the camera moves to the user's position from here on
     try {
       // a building with an interior: its ground floor (standY); elsewhere the lowest surface, not a roof
       const y = standY(app.rooms.volumes, x, z);
-      // a building with no inside to stand in: the open ground nearest outside it, never its roof (#584)
+      // a building with no inside to stand in: before it, never on its roof (#584)
       const fx = x, fz = z, outside = () => { const out = aimAt(fx, fz, y); return out.x === fx && out.z === fz ? null : out; };
+      await app.landing.bring(); if (my !== gen) return;
       let move = player.teleport(x, z, y, { outside }); moveSeq = player.moveSeq;
       let ok = await move;
       if (my !== gen) return;
@@ -171,7 +169,7 @@ export function createFollow(app) {
   button.onclick = () => (active || starting ? stop() : start());
   // a move to a place, the overview or a share link takes the view away from the user's position
   // (a move in another place does not: the way back can lead to that position)
-  app.on('fly', () => { if (!active && !app.away) shown = false; });
+  app.on('fly', () => { if (!active && shown === here()) shown = null; });
   // sit under the header, whose height changes with the screen width (it wraps on a phone)
   function placeBox() {
     const bottom = document.getElementById('top')?.getBoundingClientRect().bottom ?? 0;
@@ -205,7 +203,7 @@ export function createFollow(app) {
   return {
     start, stop, get active() { return active; },
     /** True from the first fix until the view moves to a place (a `fly` event): until then the view shows where the user is. */
-    get private() { return active || (shown && !app.away); },
+    get private() { return active || shown === here(); },
     /** Metres, the last fix's accuracy (0 when off). */
     get accuracy() { return active ? accuracy : 0; },
   };

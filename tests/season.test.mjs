@@ -62,7 +62,7 @@ const near = (a, b, e, m) => assert.ok(Math.abs(a - b) <= e, `${m ?? ''} ${a} is
 test('a crown that has lost a third of its leaves still hides most of what is behind it, and all leaves down is all bare', () => {
   assert.equal(gapsOf(0), 0); near(gapsOf(1), 1, 1e-9); assert.ok(gapsOf(0.33) < 0.16 && gapsOf(0.7) < 0.5); for (let d = 0; d < 1; d += 0.05) assert.ok(gapsOf(d + 0.05) > gapsOf(d));
 });
-test('the trees follow the date unless someone wants summer; the address goes over a link, and a link over what was chosen before', () => {
+test('the trees follow the date unless a link wants summer, and the address goes over a link', () => {
   assert.equal(followsDate(null, true), false, 'a link with s=1'); assert.equal(followsDate(null, false), true); assert.equal(followsDate('1', true), true); assert.equal(followsDate('0', false), false);
   assert.equal(followsDate(null), true); assert.equal(followsDate('0'), false); assert.equal(followsDate('x'), true);
 });

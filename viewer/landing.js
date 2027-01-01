@@ -1,10 +1,10 @@
-// Where a walk begins that comes down from a view above (app.setMode): on ground a person can walk to, never on a roof.
-// A place someone chose, or a building the view points at: the way to its entrance (viewer/paths.json, on the campus),
-// else the paving nearest it. A share link, a stop of the train or a room says its own spot and height and does not ask here.
+// Where a walker stands who is put down somewhere: by a press on the small map, by a search, by a view from above, by a link, by
+// follow me. One rule (`spot`) for all: open ground is taken as it is; a building without rooms leads to the public walk before
+// it, seen from there; a spot that is shut in by walls counts as a building. A place someone chose on the campus: the way to its entrance.
 import * as THREE from 'three';
-import { goalsFor, approach } from './route-math.js';
-import { inRing, isDeck, openGroundNear, roofed } from './rooms-math.js';
-import { nearestPlace } from './places.js';
+import { goalsFor, approach, parsePaths } from './route-math.js';
+import { glance, SEE_M, shutIn, WALKS_M, walksNear } from './landing-math.js';
+import { inRing, inVolume, isDeck, keepAim, openGroundNear, roofed, standY } from './rooms-math.js';
 
 const UNDER = 1.2; // metres over the camera's storey that still count as its floor (player.js teleport reads from there)
 const PAVED = /pav|walk|path|plaza|platform|terrace|steps/i; // materials of the campus and the town
@@ -12,13 +12,23 @@ const WALK = /walk|paver|terrace|^SW_concrete_(base|worn_base|[\da-f]{6})$/i; //
 const CLOSE_M = 40; // metres from its street: a house farther back has a drive of its own
 const BRIDGE = /road|asphalt|walk|lane|bridge|SW_coat/i, ROOF = /roof|rubber/i; // the top of a bridge is a way, not a roof (a roof can be of asphalt, or have a walkway's mats)
 const SEEN_M = 24; // metres: from no farther away than this
-const STEP_M = 2, FAR_M = 60, BEARINGS = 24, SEE_M = 3.5;
+const STEP_M = 2, FAR_M = 60, BEARINGS = 24;
+const LOOKED = 90; // spots on the walks that are looked at before the nearest open ground is taken
+const EYE = 1.65, LOW_M = 5; // metres: the eye over the ground; an awning or a porch no higher than this over it hides the view
+const FAN = 0.14; // radians to each side of the way one looks: a gap between two walls is no view
+const NUDGE = 0.05; // metres: a ray straight down on the line between two squares can miss both
 
 export function createLanding(app) {
   const { world, camera } = app;
   const _eye = new THREE.Vector3(), _to = new THREE.Vector3();
   let chosen = null; // the last place a move went to
-  app.on('place', ({ place }) => { chosen = place; if (!app.away) app.route.loadGraph(); }); // the paths are in by the end of the flight
+  let town = null, asked = null; // the walking paths of Bloomfield, and their file on its way
+  /** The walking paths of the place that is shown: in, or null. `bring` asks for them, and is done when they are in or did not come. */
+  const graph = () => (app.away ? town : app.route.graph);
+  const get = f => fetch(`./viewer/${f}.json`).then(r => { if (!r.ok) throw new Error(`${f}: ${r.status}`); return r.json(); });
+  const bring = () => (app.away ? asked ??= Promise.all([get(`paths-${app.away}`), get(`paths-blocked-${app.away}`).catch(() => null)]).then(([j, b]) => { town = parsePaths(j, b); }).catch(e => { asked = null; console.warn(e); }) : app.route.loadGraph());
+  app.on('place', ({ place }) => { chosen = place; bring(); }); // the paths are in by the end of the flight
+  app.on('mode', ({ mode }) => { if (mode === 'walk') bring(); });
   app.on('away', () => { chosen = null; });
   const volumes = () => app.away ? [] : app.rooms?.volumes ?? [];
 
@@ -28,7 +38,8 @@ export function createLanding(app) {
   function onRoof(x, z, y, { decks = true } = {}) {
     const top = world.topAt(x, z)?.mat ?? ''; if (decks && isDeck(world.topAt(x, z)) || BRIDGE.test(top) && !ROOF.test(top)) return false;
     const all = world.groundsAt(x, z), under = all.filter(h => y === null || h <= y + UNDER);
-    return roofed(under) && !(under.length < all.length && volumes().some(v => inRing(v.ring, x, z)));
+    const low = ROOF.test(top) && under.length === all.length; // a porch's or a shed's roof, no storey over the ground
+    return (roofed(under) || low) && !(under.length < all.length && volumes().some(v => inRing(v.ring, x, z)));
   }
   /**
    * The nearest spot round (x, z), ring by ring, with `clear` metres of open ground between it and the wall and nothing
@@ -70,17 +81,74 @@ export function createLanding(app) {
     }
     return edge ? { ...edge, face: { x, z } } : beside(x, z, floor);
   }
-  /**
-   * Where to stand for a walk that would begin at (x, z) under height `y`: { x, z, face }, or null: right there. Ask when
-   * the tiles there are in.
-   */
-  function spot(x, z, y) {
-    const { graph } = app.route, asked = here({ x, z }); if (asked?.foot) return before(asked);
-    const roof = onRoof(x, z, y, { decks: !asked });
-    const place = asked ?? (roof ? nearestPlace(app.places.filter(p => p.kind !== 'landmark'), x, z, 0)?.place : null);
-    if (!roof && place?.kind !== 'building') return null; // a lot, a field, a green, the open ground: in it
-    const way = place && graph && !app.away ? approach(graph, goalsFor(graph, place), place, camera.position) : null;
-    return way && !onRoof(way.x, way.z, null) ? way : roof ? beside(x, z, place?.floor) : null;
+  const ray = (x, y, z, dx, dz, far) => world.raycast(_eye.set(x, y, z), _to.set(dx, 0, dz).normalize(), far, { glass: true })?.distance ?? far; // a shop's window is as near as its wall
+  const solid = { ground: (x, z, from) => world.groundAt(x, z, from) ?? world.groundAt(x + NUDGE, z + NUDGE, from), wall: (x, y, z, dx, dz) => ray(x, y, z, dx, dz, 1.3) < 1.3 };
+  /** In a room one can go into: of the campus, or one of Bloomfield's that stands. */
+  const inRoom = (x, y, z) => volumes().some(v => inVolume(v, x, y + 1, z)) || !!app.smallRooms?.rooms.some(r => !r.open && inVolume(r, x, y + 1, z));
+  /** A spot at (x, z) with the building at (bx, bz) before it: { x, z, face }, or null where a walker sees a wall alone, or stands on or under something. */
+  function seen(x, z, bx, bz, want) {
+    const lies = world.groundsAt(x, z); if (!lies.length || roofed(lies) || onRoof(x, z, null) || world.raycast(_eye.set(x, lies[0] + EYE, z), _to.set(0, 1, 0), LOW_M)) return null;
+    const at = Math.atan2(bx - x, z - bz), { turn, clear } = glance(t => Math.min(...[-FAN, 0, FAN].map(f => ray(x, lies[0] + EYE, z, Math.sin(at + t + f), -Math.cos(at + t + f), 30))), want); if (clear < SEE_M) return null;
+    return { x, z, face: { x: x + 10 * Math.sin(at + turn), z: z - 10 * Math.cos(at + turn) } };
   }
-  return { here, spot };
+  /** Whether the first wall from (x, z) toward (bx, bz) is that of the building there: behind it is no more open ground. */
+  function first(x, z, bx, bz) {
+    const g = world.groundAt(x, z), far = Math.hypot(bx - x, bz - z), ux = (bx - x) / far, uz = (bz - z) / far;
+    for (let m = ray(x, g + EYE, z, ux, uz, far) + 1.5; m < far; m += 3) { const lies = world.groundsAt(x + ux * m, z + uz * m); if (lies.length && !roofed(lies) && !onRoof(x + ux * m, z + uz * m, null)) return false; }
+    return true;
+  }
+  /** The nearest spot on a public walk before the building at (x, z), looking at it; with none, open ground near it. `toward`: on this side of it alone. */
+  function front(x, z, { toward = null, reach = WALKS_M } = {}) {
+    let other = null, left = LOOKED;
+    for (const w of walksNear(graph(), x, z, { toward, reach })) {
+      if (!left--) break; let at = w;
+      if (w.road) { // the middle of a street: on to its edge
+        const g = world.groundAt(w.x, w.z); if (g === null) continue;
+        const ux = (x - w.x) / w.far, uz = (z - w.z) / w.far, on = Math.min(6, ray(w.x, g + EYE, w.z, ux, uz, 12) - SEE_M - 1); if (on > 0) at = { x: w.x + ux * on, z: w.z + uz * on };
+      }
+      const to = seen(at.x, at.z, x, z); if (!to) continue;
+      if (first(at.x, at.z, x, z)) return to;
+      other ??= to;
+    }
+    return other;
+  }
+  /** Open ground round (x, z), without the paths: where one sees more than a wall and can walk away. */
+  function open(x, z) {
+    for (let r = STEP_M; r <= FAR_M; r += STEP_M) for (let i = 0; i < BEARINGS; i++) {
+      const a = i / BEARINGS * 2 * Math.PI, to = seen(x + Math.sin(a) * r, z - Math.cos(a) * r, x, z); if (to && !shutIn(to.x, world.groundAt(to.x, to.z), to.z, solid)) return to;
+    }
+    return null;
+  }
+  const outside = (x, z) => { const at = openGroundNear(x, z, (px, pz) => world.groundsAt(px, pz)); return at && { x: at.x, z: at.z, face: { x, z } }; };
+  /**
+   * Where to stand for a walk that would begin at (x, z) under height `y` (null: under the sky): { x, z, face }, or null: right there. Ask when
+   * the tiles there are in (player.js teleport, `outside`).
+   */
+  function spot(x, z, y = null) {
+    let there = null; const from = y === null ? null : y + UNDER; if (world.groundAt(x, z, from) === null && world.groundAt(x + NUDGE, z + NUDGE, from) !== null) there = { x: x += NUDGE, z: z += NUDGE, face: null };
+    const wanted = here({ x, z }); if (wanted?.foot) { const to = before(wanted); if (to && !to.face) return to; const look = to && seen(to.x, to.z, to.face.x, to.face.z, SEE_M); if (look) return look; }
+    const floor = world.groundAt(x, z, from); if (floor !== null && inRoom(x, floor, z)) return there;
+    const roof = onRoof(x, z, y, { decks: !wanted });
+    if (wanted?.kind === 'building' && !app.away && graph()) { const way = approach(graph(), goalsFor(graph(), wanted), wanted, camera.position); if (way && !onRoof(way.x, way.z, null)) return way; }
+    if (!roof && floor !== null && wanted?.kind !== 'building' && !shutIn(x, floor, z, solid)) return there; // a lot, a field, a green, a deck, the open ground: in it
+    return front(x, z) ?? open(x, z) ?? front(x, z, { reach: 2 * WALKS_M }) ?? outside(x, z);
+  }
+  /** Whether a walker can stand at (x, y, z), a spot with a height of its own (a link, a stop; null: the top there): on ground near that height, not shut in. */
+  function stands(x, y, z) {
+    const floor = world.groundAt(x, z, y === null ? null : y + UNDER); return floor !== null && (inRoom(x, floor, z) || !shutIn(x, floor, z, solid, world.groundsAt(x, z)[0] > floor + 2 ? 2 : 1));
+  }
+  /** Put the walker down for (x, z), a spot somebody pointed at: on a building's own floor where it has one (rooms-math.js standY), else by the rule. Resolves as player.teleport. */
+  async function go(x, z) {
+    const { player } = app, floor = standY(volumes(), x, z, player.position); let to = null; await bring();
+    const ok = await player.teleport(x, z, floor, { outside: () => (to = floor === null ? spot(x, z) : null) });
+    if (ok && to?.face) player.faceToward(to.face.x, to.face.z);
+    return ok;
+  }
+  /** Where follow me stands for a fix at (x, z): right there, or before the building there, on the side taken before (`prev.side`) while the other is not much nearer (keepAim). */
+  function aim(x, z, prev = null) {
+    const next = spot(x, z); if (!next) return { x, z };
+    const kept = prev?.side === undefined ? null : front(x, z, { toward: prev.side }), at = keepAim(kept, next, x, z);
+    return { ...at, side: Math.atan2(at.x - x, z - at.z) };
+  }
+  return { here, spot, stands, go, aim, bring };
 }
