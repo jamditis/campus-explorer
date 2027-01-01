@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, room, iconOf } from '../viewer/map-math.js';
+import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, outlines, room, iconOf } from '../viewer/map-math.js';
 
 const near = (a, b, tol = 1e-6) => a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < tol, `${a} is not ${b}`));
 const D = Math.PI / 180, STAND = 0.64;
@@ -90,5 +90,23 @@ test('the arrow, the blocks, the streets, the names and the pictures stand out b
     assert.ok(contrast(C.own, C.campus) >= 3, `${name}: a building ${contrast(C.own, C.campus)}`);
     for (const g of [C.ground, C.campus]) assert.ok(Math.max(contrast(C.road, g), contrast(C.edge, g)) >= 3, `${name}: a street on ${g}`);
     assert.ok(contrast(C.text, C.halo) >= 4.5 && contrast(C.icon, C.iconInk) >= 4.5 && contrast(C.icon, C.halo) >= 3, `${name}: names and pictures`);
+  }
+});
+
+test('a building whose point is just outside its outline still has one, and no place takes the outline of another', () => {
+  const square = (x, z) => [[x, z], [x + 20, z], [x + 20, z + 20], [x, z + 20]], a = square(0, 0), b = square(24, 0);
+  const at = (name, x, z, kind = 'building') => ({ name, kind, x, z }), of = places => outlines(places, [a, b]).map(f => [f.p.name, f.ring === a ? 'a' : 'b']);
+  assert.deepEqual(of([at('in', 10, 10), at('beside', 22, 10)]), [['in', 'a'], ['beside', 'b']]);
+  assert.deepEqual(of([at('in', 10, 10), at('pumps', 10, 22)]), [['in', 'a']]);
+  assert.deepEqual(of([at('lawn', -3, 10, 'landmark'), at('far', 10, 40)]), []);
+});
+
+test('in the data, buildings with a point just outside their outline have their own', () => {
+  const read = f => JSON.parse(readFileSync(new URL(`../viewer/${f}.json`, import.meta.url)));
+  const rings = data => data.buildings.filter(([own]) => own).map(([, , line]) => { let x = 0, z = 0; const out = []; for (let i = 0; i < line.length; i += 2) out.push([(x += line[i]) / 4, (z += line[i + 1]) / 4]); return out; });
+  for (const [map, list, names] of [['map-campus', 'places', ['Machuga Heights']], ['map-bloomfield', 'bloomfield', ['Bloomfield Presbyterian Church', 'Ridgewood Avenue School']]]) {
+    const found = outlines(read(list).places, rings(read(map)));
+    for (const name of names) assert.ok(found.some(f => f.p.name === name), name);
+    assert.ok(!found.some(f => f.p.name === 'Fuel Pumps'));
   }
 });

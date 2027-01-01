@@ -1,7 +1,7 @@
 // The small map drawn from lines (viewer/map-campus.json, map-bloomfield.json): streets, footprints, water, tracks and signs
 // on a round map that turns with the view. What is too small to read at a scale is left out there, not shrunk. Canvas 2D
 // only, no three. hud.js loads it when the map first shows.
-import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, pieceAway, room, iconOf } from './map-math.js';
+import { COLOURS, drawnSpan, mapView, turnOf, atRim, inRound, middle, within, wallAway, pieceAway, outlines, room, iconOf } from './map-math.js';
 import { parseSmallRooms } from './smallrooms-math.js';
 
 const UNIT = 4, CELL = 240; // steps in a metre in the files; metres of a square of lines that are drawn or skipped together
@@ -212,7 +212,7 @@ export function createSmallMap(data, place, smallRooms) {
   /** The building that (x, z) is in or at the wall of, one of `places`, or null. */
   let of = null, known = [];
   function hallAt(places, x, z) {
-    if (of !== places) { of = places; known = places.filter(p => p.kind !== 'station' && p.kind !== 'parking').flatMap(p => { const ring = D.halls.find(r => wallAway(r, p.x, p.z) === 0); return ring ? [{ p, ring }] : []; }); }
+    if (of !== places) { of = places; known = outlines(places.filter(p => p.kind !== 'station' && p.kind !== 'parking'), D.halls); }
     let best = AT_WALL, hall = null;
     for (const { p, ring } of known) { const d = wallAway(ring, x, z); if (d < best) { best = d; hall = p; } }
     return hall;

@@ -53,6 +53,7 @@ GREEN = {
 }
 # the two boxes in the viewer's frame: what the map can show from anywhere a visitor can stand
 BOX = {"campus": (-1750, -1750, 1750, 1750), "bloomfield": (-1550, 5600, 1450, 8450)}
+BESIDE = 6  # metres from the point of a building to its outline
 TOWN = 7040  # the plan's own middle, south of the campus's
 
 
@@ -179,12 +180,25 @@ def draw(name, file, own_names):
 
     names = [(Point(p["x"], p["z"]), p) for p in own_names]
     tree = STRtree([g for g, _ in built])
-    named = {}
+    named, inside_one = {}, set()
     for point, place in names:
         if place["kind"] == "station":
             continue
         for i in tree.query(point, predicate="within"):
             named[int(i)] = place
+            inside_one.add(place["name"])
+    # a building's point can lie just outside its outline: the nearest one without a place is its
+    # own (`outlines` in viewer/map-math.js has the same rule)
+    for point, place in names:
+        if place["kind"] != "building" or place["name"] in inside_one:
+            continue
+        near = [
+            (built[i][0].distance(point), int(i))
+            for i in tree.query(point, predicate="dwithin", distance=BESIDE)
+            if int(i) not in named
+        ]
+        if near:
+            named[min(near)[1]] = place
     for i, (shape, own) in enumerate(built):
         if shape.area < 18 or not shape.intersects(frame):
             continue
