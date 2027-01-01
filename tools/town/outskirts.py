@@ -34,10 +34,12 @@ LINED = 390  # m round the town in which far.json has a line for each street (fa
 
 class Land:
     """Ground heights outside the plan: the elevation model, led over to the plan's at its edge.
-    `rim`: the heights of the ground as it is drawn there (seam.py)."""
+    `rim`: the heights of the ground as it is drawn there (seam.py). `more`: modules of the place
+    that stand outside its plan; `ground` of one puts the land right where the model is too coarse.
+    """
 
-    def __init__(self, p, far, rim=None):
-        self.p, self.f, self.rim = p, far, rim
+    def __init__(self, p, far, rim=None, more=()):
+        self.p, self.f, self.rim, self.more = p, far, rim, more
         self.x0, self.y0 = p.x0 - far["reach"], p.y0 - far["reach"]
         z, n = far["z"], far["nx"]
         low = min(v for v in z if v is not None)
@@ -54,6 +56,12 @@ class Land:
         return low * (1 - b) + (g[j + 1][i] * (1 - a) + g[j + 1][i + 1] * a) * b
 
     def z(self, x, y):
+        out = self.coarse(x, y)
+        for own in self.more:
+            out = own.ground(x, y, out)
+        return out
+
+    def coarse(self, x, y):
         p = self.p
         cx, cy = min(max(x, p.x0), p.x1), min(max(y, p.y0), p.y1)
         w = max(0.0, 1 - math.hypot(x - cx, y - cy) / BLEND)
@@ -248,28 +256,32 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
     lines, which the streets that leave it go on from."""
     own = getattr(p.own, "FAR", {})
     mats, walls = MATS | own.get("mats", {}), own.get("walls", WALLS)
-    land, core = Land(p, far, rim), box(p.x0, p.y0, p.x1, p.y1)
+    more = own.get("more", ())  # what stands out there and has a module of its own
+    land, core = Land(p, far, rim, more), box(p.x0, p.y0, p.x1, p.y1)
     reach, inner = far["reach"], core.buffer(-1.0, join_style="mitre")
     shapes = {"core": inner}
     for key in ("river", "road", "green"):
         shapes[key] = p.shape(key, far)
     if far.get("lanes"):
-        more = streets(far["lanes"], core, *town)
-        whole = roadway(shapes["road"], more["road"], core)
-        shapes |= {"line": more["line"].intersection(whole), "road": whole}
+        out = streets(far["lanes"], core, *town)
+        whole = roadway(shapes["road"], out["road"], core)
+        shapes |= {"line": out["line"].intersection(whole), "road": whole}
         order = ("core", "river", "line", "road", "walk", "green")
-        shapes["walk"] = more["walk"].difference(whole)
+        shapes["walk"] = out["walk"].difference(whole)
         shapes = {k: shapes[k] for k in order}
     old, m.cell = m.cell, 1500.0
     bounds = (p.x0 - reach, p.y0 - reach, p.x1 + reach, p.y1 + reach)
     disc = core.buffer(reach, quad_segs=6)
     shapes["out"] = box(*bounds).difference(disc)
-    creases = rim.creases(1.0) if rim else ()
+    creases = [*(rim.creases(1.0) if rim else ()), *(g for o in more for g in o.net())]
     for face, name in faces_of(shapes, bounds, far["step"], creases):
         if name not in ("core", "out"):
             drop = 1.2 if name == "river" else 0.0
             lay(m, face, mats[name or "town"], lambda x, y, d=drop: land.z(x, y) - d)
-    rail = unary_union([LineString(r) for r in p.d["rails"]]).buffer(12)
+    for o in more:
+        o.build(m, land.z, shapes["road"])
+    rail = unary_union([LineString(r).buffer(12) for r in p.d["rails"]]
+                       + [o.footprint() for o in more])  # fmt: skip
     n, near = 0, []
     for i, (ring, tall) in enumerate(far["buildings"]):
         poly = Polygon(ring)
@@ -301,8 +313,9 @@ def build(m, p, far, lay, drawn=None, rim=None, town=()):
             panes(m, ring, land.z(c.x, c.y), top)
     m.cell = old
     shut = [Polygon(r).buffer(2) for r, _ in far["buildings"]] if near else []
+    shut += [o.footprint(23) for o in more]
     blocked = unary_union([shapes["road"].buffer(1.5), shapes["river"], rail, *shut])
-    return n, garden(near, blocked, land, core)
+    return n, garden(near, blocked, land, core) + [t for o in more for t in o.trees(land.z)]
 
 
 def bands(m, ring, z, tall):

@@ -7,6 +7,7 @@ to know of it."""
 import json
 from pathlib import Path
 
+import broadbridge
 import broadstreet
 import brook
 import churchgreen
@@ -69,6 +70,7 @@ GROUND = {
 FAR = {
     "mats": {"town": ("grass", "far_lawn", "#4b5d2c")},
     "walls": ["#d8d5cc", "#c9c1ae", "#a9b0b2", "#8f9a95", "#beb49a", "#8a5f50", "#93705a"],
+    "more": (broadbridge,),
     "near": 160,  # metres from the plan's edge: paler houses with windows
     "pale": ["#d8d5cc", "#c9c1ae", "#b9bdbb", "#d3c8ae", "#a9b0b2", "#c4bca8", "#b9a58c"],
 }
