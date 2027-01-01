@@ -12,6 +12,14 @@ sys.path.insert(0, str(ROOT / "tools" / "places"))
 import build_tracks as bt  # noqa: E402
 
 
+def bends(line):
+    """The turn at each point of a line, degrees."""
+    at = [math.atan2(b[1] - a[1], b[0] - a[0]) for a, b in zip(line, line[1:], strict=False)]
+    return [
+        abs(math.degrees(math.remainder(b - a, math.tau))) for a, b in zip(at, at[1:], strict=False)
+    ]
+
+
 class Joining(unittest.TestCase):
     def test_ways_join_end_to_end_whatever_way_they_run(self):
         a, b, c = [(0, 0), (1, 0)], [(3, 0), (2, 0), (1, 0)], [(3, 0), (4, 0)]
@@ -37,6 +45,18 @@ class Shape(unittest.TestCase):
         self.assertEqual(r[0], p[0])
         self.assertAlmostEqual(r[5][1], 0, places=6)
         self.assertLess(max(math.dist(a, b) for a, b in zip(p, r, strict=True)), 0.6)
+
+    def test_the_corners_of_a_curve_go_and_a_held_part_stays(self):
+        # a circle of 500 m radius as the map draws it: a corner each 40 m
+        ring = [(500 * math.sin(a), 500 * math.cos(a)) for a in (i * 40 / 500 for i in range(12))]
+        p = bt.steps(ring, 4)
+        held = [i > len(p) * 0.7 for i in range(len(p))]
+        r = bt.curve(p, held)
+        self.assertLess(max(math.dist(a, b) for a, b in zip(p, r, strict=True)), 1)
+        self.assertLess(max(math.dist(a, b) for a, b, h in zip(p, r, held, strict=True) if h), 0.02)
+        free = r[2 : int(len(p) * 0.6)]
+        self.assertGreater(max(bends(p)), 4)
+        self.assertLess(max(bends(free)), 1)
 
     def test_thinning_stays_within_the_tolerance_in_height_too(self):
         pts = [(x, 0.0, 0.0 if x < 50 else (x - 50) * 0.02) for x in range(101)]
@@ -110,6 +130,14 @@ class Committed(unittest.TestCase):
                 turn = math.atan2(b[0] - a[0], b[2] - a[2]) - math.atan2(c[0] - b[0], c[2] - b[2])
                 turn = abs((turn + math.pi) % (2 * math.pi) - math.pi)
                 self.assertLess(math.degrees(turn), 4, f"{name} near {b}")
+
+    def test_the_line_bends_evenly_beyond_the_modelled_rails(self):
+        for name, r in self.data["routes"].items():
+            line = bt.steps([(p[0], p[2]) for p in self.points(name)], 12)
+            at = bt.lengths(line)
+            for d, turn in zip(at[1:], bends(line), strict=False):
+                if not r["rails"][0] - 12 < d < r["rails"][1] + 12:
+                    self.assertLess(turn, math.degrees(12 / 190), f"{name} at {d:.0f} m")
 
     def test_trains_pass_under_the_road_bridge(self):
         for name in self.data["routes"]:

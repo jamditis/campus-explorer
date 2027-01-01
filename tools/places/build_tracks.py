@@ -33,6 +33,8 @@ import statistics
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_paths as bpaths  # noqa: E402
 import build_places as bp  # noqa: E402
@@ -56,6 +58,8 @@ BRIDGES = [313715852, 274639153]  # rail over a road: the bare-earth DEM has the
 STATION, HEIGHTS_EAST, HEIGHTS_WEST = 758461321, 313715859, 313715860  # platforms
 STEP_M = 4.0  # sampling along a route
 EASE_M = 6.0  # a mapped corner becomes a bend over about twice this length
+STIFF = 1e4  # how much an even bend counts against the map beyond the modelled rails
+HOLD = 1e6  # how much a modelled rail counts there: the line stays on it
 THIN_M = 0.03  # how far a dropped point may be off
 RAIL_REACH_M = 1.0  # a modelled rail this near the centreline belongs to it (rails are 0.75 m off)
 BLEND_M = 150.0  # DEM heights ease onto the modelled rails' over this length
@@ -109,6 +113,18 @@ def ease(pts: list, step: float, reach: float) -> list:
         near = pts[i - m : i + m + 1]
         out.append(tuple(sum(p[j] for p in near) / len(near) for j in range(len(pts[0]))))
     return out
+
+
+def curve(pts: list, held: list[bool]) -> list:
+    """A line at even steps with its corners out: where it is not `held`, as near to the map as the
+    least change of its curvature lets it be. The map draws a curve as straight pieces of 40 m with
+    a corner of 3 to 7 degrees between them, and a train would turn at each.
+    """
+    w = np.where(held, HOLD, 1.0)
+    w[[0, -1]] = HOLD
+    d = np.diff(np.eye(len(pts)), 3, axis=0)
+    out = np.linalg.solve(np.diag(w) + STIFF * d.T @ d, w[:, None] * np.array(pts))
+    return [tuple(map(float, p)) for p in out]
 
 
 def thin(pts: list, tol: float) -> list[int]:
@@ -275,6 +291,8 @@ def main(argv: list[str] | None = None) -> int:
         s = lengths(line)
         ground = [v[0] for v in ease([(g,) for g in fill(ground)], STEP_M, SMOOTH_M)]
         found = rail_heights(line, rails)
+        first, last = rail_span(found, s, False)
+        line = curve(line, [first - 8 <= m <= last + 8 for m in s])
         top = rail_top(found, ground, s, BLEND_M)
         top = [v[0] for v in ease([(t,) for t in top], STEP_M, 8)]
         pts = [(x, y, h) for (x, y), h in zip(line, top, strict=True)]

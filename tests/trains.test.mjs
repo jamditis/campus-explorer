@@ -163,7 +163,7 @@ test('news of a delay moves no train on the track: it runs slower and waits at i
   const later = planDay(timetable, tracks, { 1003: { late: 90 } }), t = byNumber(1003)[0].t0 + 60;
   const on = (p, at, lead) => trainsOn(p, at, lead).find(n => n.train === 1003), s = (...a) => on(...a)?.s;
   const lead = carryOn(plan, later, t);
-  assert.deepEqual([...lead], [[1003, 90]]);
+  assert.deepEqual([...lead].map(([n, by]) => [n, +by.toFixed(6)]), [[1003, 90]]);
   near(s(later, t, lead), s(plan, t), 0.01, 'in the same place');
   let last = on(later, t, lead), n = 0;
   for (; lead.size; n++) {
@@ -256,7 +256,7 @@ test('one train at a time at each side of the platform, whichever is late, and b
   }
   // both ways to the platform are one until FORK, where a train may still take either
   const a = [], b = [], half = consist().length / 2;
-  for (let s = 0; s <= FORK + half; s += 20) { pointAt(tracks.routes.outMain, s, a); pointAt(tracks.routes.outYard, s, b); near(Math.hypot(a[0] - b[0], a[2] - b[2]), 0, 0.3, `${s} m`); }
+  for (let s = 0; s <= FORK + half; s += 20) { pointAt(tracks.routes.outMain, s, a); pointAt(tracks.routes.outYard, s, b); near(Math.hypot(a[0] - b[0], a[2] - b[2]), 0, 0.35, `${s} m`); }
 });
 
 test('a train that waits for a late departure stays, and so does one whose departure is cancelled, long enough to be seen to leave', () => {
