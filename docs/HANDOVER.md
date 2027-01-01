@@ -101,8 +101,6 @@ both sides), build and pack once, run all tests, take the same views before and 
 2. Walking directions in the town: they need its paths and entrances, as `tools/places/build_paths.py` makes them for the
    campus.
 3. The rest of the town: a larger `box` in `place.json`, and more squares.
-4. CI: part 3 of `viewer-smoke` takes 11 to over 21 minutes on the same code (the limit is 30), and its step with the phone's
-   profile is about half of it. Give that step a part of its own before the town grows more.
 
 **The squares of Bloomfield** (31 December 2026, train 14). A square is 160 m wide; `x_y` begins at x * 160 metres east and y * 160
 metres north of the plan's origin. A cell says how many buildings have a look or a module by hand, of how many. North is up.
