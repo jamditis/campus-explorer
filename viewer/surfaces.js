@@ -20,8 +20,10 @@ import { ASPHALT } from './tone.js';
 
 const ROWS = {
   asphalt: { picture: 'asphalt', size: 3.5, k: 0.8, relief: 0.8, warm: [...ASPHALT.warm, ASPHALT.desat], rough: 0.92, env: 0.22, weather: [0.45, 0.22, 0.660, 0.30] },
-  road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45, mends: 0.35 } },
+  road: { of: 'asphalt', wear: { recipe: 'ground', wide: 0.40, cracks: 0.45 } },
   lot: { of: 'road', wear: { drops: 0.25 } },
+  street: { of: 'road', wear: { mends: 0.35 } }, // in a town's grid: a mended place lies along its streets
+  yard: { of: 'street', wear: { drops: 0.25 } }, // where the cars of such a street stand
 
   concrete: { picture: 'concrete', size: 2.5, k: 0.7, first: true, relief: 0.7, warm: [1.05, 1.0, 0.92, 0.55], rough: 0.85, spec: 0.6, env: 0.28, weather: [0.52, 0.27, 0.704, 0.45] },
   squares: { of: 'concrete', wear: { recipe: 'squares', tone: 0.22 } }, // a walk whose points say where its joints are (walk-math.js)
@@ -63,7 +65,8 @@ export const SURFACES = Object.fromEntries(Object.keys(ROWS).map(kind => {
 const NAMES = [
   ['pavers', /herringbone/i, 'herringbone'], ['pavers', /flagstone/i, 'flagstone'], ['pavers', /octagon/i, 'octagon'], ['brick', /square_block/i, 'square_block'],
   ['gravel', /river/i, 'river'],
-  ['asphalt', /^drive_worn/, 'lot'], ['asphalt', /painted_bloomfield/, 'road'],
+  ['asphalt', /^drive_worn/, 'yard'], ['asphalt', /painted_bloomfield/, 'street'],
+  ['asphalt', /^SW_asphalt_painted_(\w*lot|dormlots)\d*_p/, 'lot'], ['asphalt', /^SW_asphalt_(base|painted_)/, 'road'],
   ['concrete', /walk_squares/i, 'squares'], ['concrete', /^kerb/, 'kerb'],
 ];
 
