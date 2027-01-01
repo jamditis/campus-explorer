@@ -5,8 +5,8 @@ import { aside } from './aside.js';
 import { stillGroup, freeze } from './still.js';
 import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
 
-// what stays in the scene while the campus is hidden; the trees (trees.js) show those of the place that is shown
-const KEEP = o => o.isLight || o.type === 'Sky' || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
+// what stays in the scene while the campus is hidden (three's Sky says isSky, its type is 'Mesh'); the trees (trees.js) show those of the place that is shown
+const KEEP = o => o.isLight || o.isSky || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
