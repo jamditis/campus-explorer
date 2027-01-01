@@ -1,0 +1,20 @@
+{
+ "fonts": [
+  {
+   "file": "card-text.woff2",
+   "bytes": 24044,
+   "sha256": "c65b903a1d936d4066f7c6ff6bf88faf10b8b18c4ff1b32f26c63d15a6a75c5c",
+   "family": "Card Text",
+   "weight": "400 700",
+   "letters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!\"#$%&'()*+,-./:;<=>?@[\\]^_`{|}~ ½é·–‘’“”"
+  },
+  {
+   "file": "card-display.woff2",
+   "bytes": 6456,
+   "sha256": "97eba63e4d4bcab6c8567c536afdc764b9d0371311c1a89d029afeadb8472695",
+   "family": "Card Display",
+   "weight": "400",
+   "letters": "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 &'(),-./:’é"
+  }
+ ]
+}
