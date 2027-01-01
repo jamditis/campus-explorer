@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { FINE, beginWith, bringRest, campusReady, eyeFrom, inLines, levelOf, plainGround, sharing, unpacking } from './bloomfield-math.js';
 import { compileGently, compileReady } from './compile.js';
+import { readLists } from './far-lists.js';
 import { fetchBytes } from './fetching.js';
 import { sliceFor } from './pace.js';
 import { createRideFilm } from './ride-film.js';
@@ -29,7 +30,7 @@ export function createBloomfield(app, { away }) {
     let left = HOLD_MS;
     return async () => { for (let first = true; ; first = false) { const from = performance.now(); await pause(); const took = performance.now() - from; if (!first) left -= took; if (app.away || left <= 0 || !unpacking(app.world.tiles)) return took; } };
   };
-  async function unpack(data, { file }) { const { scene } = await loader.parseAsync(data, BASE); scene.name = file.replace('.glb', ''); return scene; }
+  async function unpack(data, { file }) { const { scene, parser } = await loader.parseAsync(data, BASE); await readLists(scene, parser); scene.name = file.replace('.glb', ''); return scene; }
 
   const plain = new Map(); // square's file: the plain ground in its place, in the lawn of the far country
   function lay(square, lawn) {

@@ -2,6 +2,7 @@
 // campus's groups stay in it but hidden, and the campus's per-frame work pauses.
 
 import { aside } from './aside.js';
+import { drawFar, freeLists } from './far-lists.js';
 import { stillGroup, freeze } from './still.js';
 import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
 
@@ -47,7 +48,7 @@ export function createAway(app, { trees, props }) {
   function name(places, rooms) { app.places = places; app.roomPlaces = rooms; app.emit('places'); }
   function take(root) {
     root.visible = true; if (!root.parent) ground.add(root);
-    freeze(root); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
+    freeze(root); drawFar(root); app.world.addGuest(root); app.clocks.add(root); app.doors.add(root, { shut: true }); roots.push(root);
   }
   /** The trees and the lamps of all the roots, and a new shadow map. */
   function show() { app.look.visit(roots); trees.visit(roots); props.visit(roots); app.look.invalidateShadows(); app.invalidate(); }
@@ -94,7 +95,7 @@ export function createAway(app, { trees, props }) {
   function dispose(root) {
     app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
     const mats = new Set(), own = pictures.get(root);
-    root.traverse(o => { if (!o.isMesh) return; o.geometry?.dispose(); for (const m of [].concat(o.material)) if (m) mats.add(m); });
+    root.traverse(o => { if (!o.isMesh) return; freeLists(o.geometry); o.geometry.dispose(); for (const m of [].concat(o.material)) if (m) mats.add(m); });
     freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it
     root.removeFromParent();
   }
