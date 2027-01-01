@@ -204,6 +204,7 @@ export function viewTools() {
       const day = sunTimes(date ? new Date(`${date}T17:00:00Z`) : app.time.date, CAMPUS.lat, CAMPUS.lon), sun = { sunrise: +day.sunrise, sunset: +day.sunset };
       if (s.train !== undefined) await until(() => app.trains !== undefined); // they load after the campus
       const rail = s.train === undefined ? null : railFor(app.trains?.plan, montclairClock(day.sunset).minute * 60);
+      if (app.state.mode !== 'orbit') await app.setMode('orbit'); // on foot (a town comes that way) the walker keeps the camera
       polar ??= controls.maxPolarAngle; controls.maxPolarAngle = Math.PI - 0.01; // an eye-level shot may look up
       const [first, second] = [].concat(weather ?? s.air?.[0] ?? 'clear'), gone = k * s.seconds - turn[0];
       app.weather.set(first, { seconds: 0, after });
