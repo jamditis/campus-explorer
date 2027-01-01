@@ -21,6 +21,11 @@ test('with a reach only the squares round the visitor come, and those that someb
   assert.deepEqual([next(EYE, ROUND), next(EYE, ROUND), next(EYE, ROUND)], ['0', '1', undefined]); assert.equal(next({ x: 480, z: 0 }, ROUND), '3');
 });
 
+test('the far country comes before all but what somebody waits for, and no spot waits for it', () => {
+  const far = { file: 'far', wide: true }, s = createSquares([far, ...row(3)], () => 0); s.prioritize(320, 0); assert.equal(s.next(EYE, ROUND).file, '2'); s.came(s.next({ x: 320, z: 0 }, ROUND)); assert.deepEqual(s.left.map(f => f.file), ['0', '1', '2']);
+  const t = createSquares([far, ...row(1)], () => 0); t.came(t.next(EYE)); assert.ok(!t.isReady(0, 0)); t.came(t.next(EYE)); assert.ok(t.isReady(0, 0)); t.failed(far); assert.ok(t.isReady(0, 0));
+});
+
 test('a spot is ready when its squares stand; one that failed again and again counts as loaded, and is asked for after growing waits', () => {
   let t = 0; const [a] = row(1), s = createSquares([a], () => t); assert.ok(s.isReady(900, 0), 'no square there: nothing to wait for'); assert.ok(!s.isReady(0, 0)); assert.ok(!s.isLoaded(0, 0));
   for (let i = 1; i <= SETTLE_FAILS; i++) { assert.ok(!s.isLoaded(0, 0)); assert.equal(s.next(EYE), a, `try ${i}`); s.failed(a); assert.equal(s.next(EYE), null); t += 2 ** (i - 1) * 5000; }
