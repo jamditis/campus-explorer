@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { loose } from '../tools/web-export/loose.mjs';
+import { readdirSync } from 'node:fs';
+import { loose, TILES } from '../tools/web-export/loose.mjs';
 
 const flat = (z, name = 'Terrain_LiDAR_DTM_1m_pf') => () => [[z, name]];
 
@@ -25,4 +26,10 @@ test('a sheet that stands free goes, a bank with ground behind it stays', () => 
   const low = [[0, 0, 3.5], [2, 0, 3.5], [1, 0.02, 4]];
   assert.equal(loose(...low, flat(0)), 'sheet', 'half a metre high, but high over the ground');
   assert.equal(loose(...low, flat(3.45)), null, 'half a metre high, on the ground');
+});
+
+test('the ground of every tile counts: only the land outside the campus is left out', () => {
+  for (const f of ['t_0_0.glb', 'context.glb', 'sw_t_-2_9.glb', 'sw_eastbankpapa_t_0_0.glb', 'a_b_c_t_1_5.glb']) assert.ok(TILES.test(f), f);
+  const out = readdirSync(new URL('../models/main/', import.meta.url)).filter(f => f.endsWith('.glb') && !TILES.test(f));
+  assert.deepEqual(out.sort(), ['far_houses.glb', 'plain.glb', 'skirt.glb', 'skyline.glb']);
 });

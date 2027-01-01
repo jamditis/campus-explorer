@@ -3,6 +3,7 @@
 import { upness } from './pave.mjs';
 
 export const OLD = /^(Terrain_LiDAR|North_terrain)/; // the old terrain's meshes
+export const TILES = /^(\w+_)?(t_-?\d+_-?\d+|context)\.glb$/; // the campus's tiles, with any prefix (\w takes underscores too)
 const LONG = 10, THIN = 0.5; // metres: a thread is longer and thinner than these
 const AIR = 1; // metres of air under a thread
 const OUT = 0.6; // metres out from a thread where ground at its own height is looked for

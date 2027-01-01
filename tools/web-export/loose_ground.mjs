@@ -7,7 +7,7 @@ import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extension
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
 import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, TopIndex } from './pave.mjs';
-import { loose, OLD } from './loose.mjs';
+import { loose, OLD, TILES } from './loose.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
@@ -15,7 +15,7 @@ const dir = process.argv[2];
 if (!dir) { console.error('usage: node loose_ground.mjs MODELS_DIR'); process.exit(2); }
 await Promise.all([MeshoptEncoder.ready, MeshoptDecoder.ready]);
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder, 'meshopt.encoder': MeshoptEncoder });
-const files = readdirSync(dir).filter(f => /^(\w+_)?(t_-?\d+_-?\d+|context)\.glb$/.test(f)).sort();
+const files = readdirSync(dir).filter(f => TILES.test(f)).sort();
 const FAR = /skirt|farfield/i; // the land outside the campus
 function* grounds(doc) {
   for (const node of doc.getRoot().listNodes()) {
