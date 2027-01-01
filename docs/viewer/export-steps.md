@@ -109,8 +109,8 @@ sends them: full tiles 66.4 to 50.5 MB, light tiles 2.9 to 2.7 MB, land 7.1 to 6
 workers. The detail levels hold 16-bit positions already.
 
 `lines.mjs` guards the wires and rails. gltf-transform gives each mesh 2^14 steps over its whole length. The overhead line north of the
-campus station is one mesh of 1.3 km, so its step was 82 mm, and its wires are 14 mm thick: a third of their points fell together and
-the rest stood as blades. Such a mesh now keeps its exact points as floats, which `pos_grid.mjs` puts on its grid. In the export
+campus station is one mesh of 1.3 km, so its step was 82 mm, and its wires are 14 mm thick: over a quarter of their cross-sections fell
+together and the rest stood as blades. Such a mesh now keeps its exact points as floats, which `pos_grid.mjs` puts on its grid. In the export
 `put` takes them from the raw tile. The tiles that were published already got them from the model of 30 December 2026 (`line_source.py`).
 The site build runs `check` on every file and stops at a mesh whose step is over half the thickness of its parts.
 
