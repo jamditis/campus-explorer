@@ -6,8 +6,9 @@ import { drawFar, freeLists } from './far-lists.js';
 import { stillGroup, freeze } from './still.js';
 import { createMaterialShare, freeMaterials, shareMaterials } from './texshare.js';
 
-// what stays in the scene while the campus is hidden (three's Sky says isSky, its type is 'Mesh'); the trees (trees.js) show those of the place that is shown
-const KEEP = o => o.isLight || o.isSky || /^(night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
+// what stays in the scene while the campus is hidden (three's Sky says isSky, its type is 'Mesh'); the pages (parts.js) hold parts of both places and show those that stand; the trees (trees.js) show those of the place that is shown
+const KEEP = o => o.isLight || o.isSky || /^(pages$|night_sky|avatar|wx_|tree_impostors|grown_|far_trees|lamp_glow)/.test(o.name || '');
+const JOIN_MS = 4; // the parts that go to the chip in one turn: as many as this takes, and one at the least
 const PICTURES = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap', 'emissiveMap', 'alphaMap'];
 
 /** `trees`: the trees of the page (trees.js); `props`: the street kit's (props.js). */
@@ -21,7 +22,14 @@ export function createAway(app, { trees, props }) {
     note(root);
     root.updateMatrixWorld(true); const list = root.userData.treeList, [listed] = await Promise.all([list ? aside('trees', { list }) : null, app.look.roundApart(root)]);
     await turn(() => trees.prepare(root, listed)); await turn(() => props.dress(root)); await app.look.decorateApart(root, turn);
-    await turn(() => shareMaterials(root, materials));
+    await turn(() => shareMaterials(root, materials)); await join(root, turn);
+  }
+  /** The plain solid meshes of `root` share their draws with others of their kind (parts.js), which needs them on the chip first. What cannot be joined, or a root where that fails, is drawn mesh by mesh. */
+  async function join(root, turn) {
+    try {
+      const mine = []; await turn(() => { app.parts.plan(root); root.traverse(o => { if (o.userData.part) mine.push(o); }); });
+      while (mine.length) await turn(() => { const end = performance.now() + JOIN_MS; do app.parts.put(mine.pop()); while (mine.length && performance.now() < end); });
+    } catch (e) { app.parts.release(root); if (e?.name === 'AbortError') throw e; console.warn('a square is drawn mesh by mesh:', e); }
   }
 
   /** The campus goes, and `place` is there: { id, bounds, limit, spawn, places } (`places`: what its labels and the search name) with the `list` of its dressed roots; more can come later (add). `placed` runs before the visitor stands at `spawn`, or where `stand` puts them; `level(x, z)`: the height of its land. */
@@ -93,7 +101,7 @@ export function createAway(app, { trees, props }) {
     pictures.set(root, own);
   }
   function dispose(root) {
-    app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
+    app.parts.release(root); app.clocks.forget(root); app.doors.forget(root); app.look.forget(root);
     const mats = new Set(), own = pictures.get(root);
     root.traverse(o => { if (!o.isMesh) return; freeLists(o.geometry); o.geometry.dispose(); for (const m of [].concat(o.material)) if (m) mats.add(m); });
     freeMaterials(new Set([...mats, ...materials.release(root)]), PICTURES, { has: t => !own?.has(t) }); // a common material goes with the last root that wears it

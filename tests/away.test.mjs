@@ -12,7 +12,7 @@ function page() {
   globalThis.document = { body: { classList: { add: none, remove: none }, dataset: {} } };
   const app = {
     said, tools: { hud, labels }, places: ['campus'], roomPlaces: [], scene: { children: [], add: none, remove: none }, limit: 1, spawn: 2, home: 3, clocks: { add: none, forget: none }, doors: { add: none, forget: none },
-    bounds: { min: V(), max: V(), clone: none, copy: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
+    bounds: { min: V(), max: V(), clone: none, copy: none }, parts: { plan: none, put: none, release: none }, look: { visit: none, invalidateShadows: none, forget: none }, world: { holdCampus: none, useGuest: none, addGuest: none, clearGuest: none },
     camera: { position: V(), lookAt: none }, player: { faceToward: none, refresh: none }, setMode: async () => {}, invalidate: none, emit: (name, x) => name === 'ground' && said.push(x.fresh),
   };
   return { app, hud, labels, away: createAway(app, { trees: { visit: none, leave: none, prepare: none }, props: { dress: none, visit: none } }) };
@@ -49,4 +49,24 @@ test('the sky, the lights and the clouds of the weather stay there, the campus d
   await away.enter({ ...place, id: 'bloomfield', places: [] }, [root()]);
   assert.deepEqual([sky, sun, rain, campus].map(o => o.visible), [true, true, true, false]);
   away.leave(stop); assert.ok(campus.visible && sky.visible);
+});
+
+test("a square's meshes go to the pages in turns, before they are placed, and leave them with it; the pages stay in the scene", async () => {
+  const { app, away } = page(), log = [], pages = Object.assign(new THREE.Group(), { name: 'pages' }), r = new THREE.Group().add(...[1, 2, 3].map(() => new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial()))); app.scene.children.push(pages);
+  Object.assign(app.look, { roundApart: async () => {}, decorateApart: async () => {}, decorate() {} });
+  app.parts = { plan: x => x.traverse(o => { if (o.isMesh) o.userData.part = {}; }), put: o => log.push(o), release: x => { log.push('release'); x.traverse(o => { delete o.userData.part; }); } };
+  let turns = 0; await away.dress(r, async f => { turns++; return f(); }); assert.deepEqual(new Set(log), new Set(r.children)); assert.ok(turns >= 5);
+  await away.enter({ ...place, id: 'bloomfield', places: [] }, [r]); assert.ok(pages.visible); away.leave(stop); assert.equal(log.at(-1), 'release');
+});
+
+test('a square whose pages fail is drawn mesh by mesh; one that is called off says so', async () => {
+  const warn = console.warn, said = []; console.warn = (...a) => said.push(a); try {
+    for (const [name, fails] of [['Error', false], ['AbortError', true]]) {
+      const { app, away } = page(), r = new THREE.Group().add(new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial())); let free = 0;
+      Object.assign(app.look, { roundApart: async () => {}, decorateApart: async () => {}, decorate() {} });
+      app.parts = { plan: x => x.children.forEach(o => { o.userData.part = {}; }), put() { throw Object.assign(new Error('no room'), { name }); }, release: x => { free++; x.children.forEach(o => { delete o.userData.part; }); } };
+      if (fails) await assert.rejects(away.dress(r), { name }); else await away.dress(r);
+      assert.equal(free, 1); assert.equal(r.children[0].userData.part, undefined);
+    }
+  } finally { console.warn = warn; } assert.equal(said.length, 1);
 });

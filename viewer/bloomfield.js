@@ -91,7 +91,7 @@ export function createBloomfield(app, { away }) {
       await inLines(files, LINES, async f => {
         const file = await bytes(urlOf(f), how);
         await kit; const root = await alone(() => unpack(file, f)); load.roots.push(root); // the squares say where the kit's things stand
-        await away.dress(root, alone); await alone(() => compileGently(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
+        await away.dress(root, alone); await alone(() => compileGently(app.renderer, app.parts.toCompile(root), app.camera, app.scene, { into: app.look.drawTarget, known: compiled, pause: async () => { await pause(); stop.signal.throwIfAborted(); } }));
       });
     })();
     load.drop = () => { stop.abort(); return load.ready.catch(() => {}).then(() => load.roots.splice(0).forEach(away.drop)); };
@@ -112,7 +112,7 @@ export function createBloomfield(app, { away }) {
       await away.enter({ id: 'bloomfield', ...meta, spawn, level: (x, z) => levelOf(meta.ground, x, z), placed: () => app.trains?.visit(line), stand }, roots);
       let lawn; roots[0].parent.traverse(o => { if (o.material?.name === 'far_green') lawn = o.material; });
       for (const square of rest) lay(square, lawn);
-      for (const root of roots) await compileReady(app.renderer, root, app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
+      for (const root of roots) await compileReady(app.renderer, app.parts.toCompile(root), app.camera, app.scene, { into: app.look.drawTarget }); // for the town's lamps
       await away.props.ready();
       app.say('Bloomfield.');
       follow(rest, my);

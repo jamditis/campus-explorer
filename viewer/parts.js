@@ -4,6 +4,7 @@
 // on the campus: the shader does the same sums as before, and the picture is the same. The mesh of a part stays in its tile, for rays, collision, names, `visible`
 // (look.js cull) and layers (land-levels.js); no camera sees it (Named). docs/STATE-MACHINES.md "Parts and pages"
 import * as THREE from 'three';
+import { levelAt } from './far-lists.js';
 import { createSlots } from './slots.js';
 import { stands } from './shadow-math.js';
 
@@ -142,7 +143,16 @@ export function createParts(renderer, scene) {
     const points = Math.min(MOST, Math.max(FIRST, n, k.wait, k.points >> 2)), corners = Math.max(c, Math.ceil(1.05 * points * (k.corners + k.waitCorners) / (k.points + k.wait))); // so many corners a point as the kind has on the whole
     const table = k.tables.find(t => toneIn(t, m) >= 0) ?? newTable(k), page = newPage(k, table, points, corners); return { page, at: page.points.take(n), cat: page.corners.take(c), tone: toneIn(table, m) };
   }
-  const sizeOf = g => [g.attributes.position.count, g.index?.count ?? g.attributes.position.count], ball = new THREE.Sphere(), v = new THREE.Vector3();
+  /** The lists of corners of a shape: the full one, then its lighter ones for the distance (far-lists.js), each once. */
+  function cornersOf(g) {
+    const full = g.index?.array ?? Uint16Array.from({ length: g.attributes.position.count }, (_, i) => i); return [...new Set([full, ...(g.userData.lists ?? []).filter(l => l?.count).map(l => l.array)])];
+  }
+  /** Where the lists of a shape lie behind each other: by level { from, count }, the full one for a level without a list of its own; null without lighter lists. */
+  function farOf(g, full) {
+    const { lists } = g.userData; if (!lists?.some(Boolean)) return null; const at = new Map(); let end = full;
+    return lists.map(l => { if (!l) return { from: 0, count: full }; if (!l.count) return { from: 0, count: 0 }; if (!at.has(l)) { at.set(l, end); end += l.count; } return { from: at.get(l), count: l.count }; });
+  }
+  const sizeOf = g => { const full = g.index?.count ?? g.attributes.position.count, far = farOf(g, full); return { n: g.attributes.position.count, c: far ? Math.max(full, ...far.map(l => l.from + l.count)) : full, full, far }; }, ball = new THREE.Sphere(), v = new THREE.Vector3();
   /** Write the points and corners of `part` where it has room. Its matrix only scales and moves (evenScale), so the numbers are taken as they lie, without three.js's getters: a third less time. */
   function write({ o, page, at, cat, n, c, tone }) {
     const g = o.geometry, { rows, size } = page.kind.layout, block = new ArrayBuffer(n * size), e = o.matrixWorld.elements;
@@ -155,14 +165,15 @@ export function createParts(renderer, scene) {
         else for (let i = 0, j = j0 + q, l = off + q; i < n; i++, j += step, l += w) to[j] = list[l];
       }
     }
-    const idx = new Uint16Array(c), from = g.index?.array; for (let i = 0; i < c; i++) idx[i] = at + (from ? from[i] : i);
+    const idx = new Uint16Array(c); let i = 0; for (const from of cornersOf(g)) for (let j = 0; j < from.length; j++) idx[i++] = at + from[j];
     gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.vb); gl.bufferSubData(gl.COPY_WRITE_BUFFER, at * size, block); gl.bindBuffer(gl.COPY_WRITE_BUFFER, page.ib); gl.bufferSubData(gl.COPY_WRITE_BUFFER, cat * 2, idx); gl.bindBuffer(gl.COPY_WRITE_BUFFER, null);
   }
   /** Put the planned mesh `o` into a page of its kind. */
   function put(o) {
     const part = o.userData.part; if (!part || part.page) return; const { k, n, c } = part;
     const g = o.geometry; if (!g.boundingSphere) g.computeBoundingSphere(); ball.copy(g.boundingSphere).applyMatrix4(o.matrixWorld);
-    Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
+    Object.assign(part, roomIn(k, o.material, n, c), { x: ball.center.x, y: ball.center.y, z: ball.center.z, r: ball.radius }); if (part.far) { if (!g.boundingBox) g.computeBoundingBox(); part.box = g.boundingBox.clone().applyMatrix4(o.matrixWorld); } // how far it is, as far-lists.js reckons it
+    k.points += n; k.corners += c; k.wait -= n; k.waitCorners -= c;
     write(part); const l = part.page.parts; let i = l.length; while (i && l[i - 1].cat > part.cat) i--; l.splice(i, 0, part); part.page.balls = null;
     if (!(o.layers instanceof Named)) o.layers = new Named(o.layers);
     for (const a of [g.index, ...Object.values(g.attributes)]) if (a) (a.data ?? a).onUploadCallback?.(); // the chip has it: a level's own copy goes (world.js lendShapes)
@@ -177,7 +188,7 @@ export function createParts(renderer, scene) {
     const own = byRoot.get(root) ?? byRoot.set(root, new Set()).get(root);
     root.traverse(o => {
       if (o.userData.part || !canBePart(o)) return; const k = kindOf(o); if (!k) return;
-      const [n, c] = sizeOf(o.geometry); o.userData.part = { o, k, n, c, page: null }; k.wait += n; k.waitCorners += c; own.add(o);
+      const { n, c, full, far } = sizeOf(o.geometry); o.userData.part = { o, k, n, c, full, far, page: null }; k.wait += n; k.waitCorners += c; own.add(o); // c: the corners of all its lists; full: those of the full one
     });
   }
 
@@ -190,7 +201,7 @@ export function createParts(renderer, scene) {
     box.getBoundingSphere(all); page.balls = b; page.all = all;
   }
   /** The corners of `page` to draw, in as few runs as they lie: those of its parts that stand in `f`. */
-  function list(page, out, { planes }, casts, eye) {
+  function list(page, out, { planes }, casts, eye, sharp) {
     if (!page.balls) ballsOf(page);
     const { parts, balls, all } = page; let n = 0, end = -1, inside = true, near = Infinity; out.n = 0; page.mesh.visible = false;
     for (let i = 0; i < 6; i++) { const d = planes[i].distanceToPoint(all.center); if (d < -all.radius) return; if (d < all.radius) inside = false; }
@@ -198,14 +209,18 @@ export function createParts(renderer, scene) {
       if (!inside) { const x = balls[j], y = balls[j + 1], z = balls[j + 2], r = -balls[j + 3]; for (let i = 0; i < 6; i++) { const { normal: a, constant } = planes[i]; if (a.x * x + a.y * y + a.z * z + constant < r) continue next; } }
       const p = parts[q], { o } = p; if (!o.visible || (casts && !o.castShadow) || !(o.layers.mask & 1)) continue;
       let s = up.get(o.parent); if (s === undefined) up.set(o.parent, s = stands(o, scene)); if (!s) continue; // a tile stands or goes as one
-      if (eye) { const x = p.x - eye.x, y = p.y - eye.y, z = p.z - eye.z, d = x * x + y * y + z * z; if (d < near) near = d; }
-      if (p.cat === end) { out.count[n - 1] += p.c; end += p.c; continue; }
+      let from = p.cat, count = p.full;
+      if (eye) {
+        const x = p.x - eye.x, y = p.y - eye.y, z = p.z - eye.z, d = x * x + y * y + z * z; if (d < near) near = d;
+        if (p.far && sharp) { const k = levelAt(p.box.distanceToPoint(eye), sharp); if (k >= 0) { from += p.far[k].from; ({ count } = p.far[k]); if (!count) continue; } } // the lightest list whose error is under a pixel; none: nothing of it is left at that distance
+      }
+      if (from === end) { out.count[n - 1] += count; end += count; continue; }
       if (n === out.from.length) for (const k of ['from', 'count']) { const more = new Int32Array(n * 2); more.set(out[k]); out[k] = more; }
-      out.from[n] = p.cat; out.count[n++] = p.c; end = p.cat + p.c;
+      out.from[n] = from; out.count[n++] = count; end = from + count;
     }
     out.n = n; page.mesh.visible = n > 0; if (eye && n) { page.mesh.near = near; if (near >= CLOSE && near < page.table.near) page.table.near = near; }
   }
-  const each = (f, name, casts, eye) => { up.clear(); for (const { pages, tables } of kinds.values()) { if (eye) for (const t of tables) t.near = Infinity; for (const page of pages) list(page, page[name], f, casts, eye); } };
+  const each = (f, name, casts, eye, sharp) => { up.clear(); for (const { pages, tables } of kinds.values()) { if (eye) for (const t of tables) t.near = Infinity; for (const page of pages) list(page, page[name], f, casts, eye, sharp); } };
   // The pages first, by the nearest middle of their parts in the view, near to far: what stands behind is hidden then and its colour never reckoned. Beyond 80 m the
   // pages of one table come together, where the nearest of them stands, and their material is set once: 87 times in place of 213 on the quad, and no pixel is shaded more often for it (over the whole way it was 8 % more). In three.js's own
   // order, by material, the chip shaded each pixel of the plaza 2.2 times, with every mesh a draw of its own 1.6 times, and so 1.5 times (solid things only). The rest goes in three.js's order.
@@ -220,8 +235,10 @@ export function createParts(renderer, scene) {
     if (at) many.multiDrawElementsWEBGL(gl.TRIANGLES, count, 1, gl.UNSIGNED_SHORT, at, 1, n - 1);
     const r = renderer.info.render; r.calls += at ? 1 : n - 1; r.triangles += sum / 3;
   }
-  scene.onBeforeRender = (_, s, camera) => {
-    each(sight.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), 'view', false, eyeAt.setFromMatrixPosition(camera.matrixWorld));
+  const size = new THREE.Vector2();
+  scene.onBeforeRender = (_, s, camera, target) => {
+    const sharp = camera.isPerspectiveCamera ? camera.projectionMatrix.elements[5] * (target?.height ?? renderer.getDrawingBufferSize(size).y) / 2 : 0; // pixels that a metre fills at a metre; 0, as for the map from above: full lists
+    each(sight.setFromProjectionMatrix(matrix.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)), 'view', false, eyeAt.setFromMatrixPosition(camera.matrixWorld), sharp);
   };
 
   return {

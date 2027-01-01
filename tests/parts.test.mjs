@@ -19,7 +19,7 @@ function chip({ many = true } = {}) {
   });
   return gl;
 }
-const setup = opts => { const gl = chip(opts), scene = new THREE.Scene(), renderer = { getContext: () => gl, setOpaqueSort(f) { this.sort = f; }, info: { render: { calls: 0, triangles: 0 } } }; return { gl, scene, renderer, parts: createParts(renderer, scene) }; };
+const setup = opts => { const gl = chip(opts), scene = new THREE.Scene(), renderer = { getContext: () => gl, setOpaqueSort(f) { this.sort = f; }, getDrawingBufferSize: v => v.set(1000, 1000), info: { render: { calls: 0, triangles: 0 } } }; return { gl, scene, renderer, parts: createParts(renderer, scene) }; };
 /** A triangle at (x, y, z), 1 m wide. */
 function mesh(x, y, z, look = {}, name = 'wall') {
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([x, y, z, x + 1, y, z, x, y + 1, z]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array([0, 0, 127, 0, 0, 127, 0, 0, 127]), 3, true)); g.setIndex([0, 1, 2]);
@@ -204,4 +204,22 @@ test('instanced meshes stand together: the pass that draws the normals has one m
   const k = setup(), plain = [1, 3, 5].map(id => ({ object: mesh(0, 0, 0), id })), many = [2, 4, 6].map(id => ({ object: new THREE.InstancedMesh(plain[0].object.geometry, new THREE.MeshStandardMaterial(), 2), id }));
   const items = [plain[0], many[0], plain[1], many[1], plain[2], many[2]].map(({ object, id }) => ({ object, id, z: id, material: { id }, groupOrder: 0, renderOrder: 0 }));
   assert.deepEqual(items.sort(k.renderer.sort).map(i => i.id), [1, 3, 5, 2, 4, 6]);
+});
+
+test('a part is drawn with the lightest of its lists whose error is under a pixel, as far off as its box is; the shadow and the map from above take all of it', () => {
+  const s = setup(), o = mesh(0, 0, 0), g = o.geometry, light = (...a) => new THREE.BufferAttribute(new Uint16Array(a), 1);
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 1, 0]), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Int8Array(12).fill(127), 3, true)); g.setIndex([0, 1, 2, 1, 3, 2, 0, 1, 3]);
+  const two = light(0, 1, 2, 1, 3, 2), none = light(); g.userData.lists = [null, two, none]; const other = mesh(3, 0, 0); tile(s.scene, s.parts, o, other);
+  const { part } = o.userData, sharp = 500 / Math.tan(Math.PI / 6), at = z => { const c = camera(); c.position.z = z; c.far = 1e5; c.updateProjectionMatrix(); c.updateMatrixWorld(); return c; }, corners = z => draw(s, at(z)).length;
+  assert.equal(part.c, 15, 'a list that two levels share, and the full one, lie there once'); assert.equal(corners(10), 9 + 3); assert.equal(corners(0.12 * sharp + 1), 9 + 3, 'a level without a list of its own');
+  assert.equal(corners(0.25 * sharp - 1), 9 + 3); assert.equal(corners(0.25 * sharp + 1), 6 + 3); assert.equal(corners(0.5 * sharp + 1), 3, 'nothing of it is left, and the next part is');
+  const map = new THREE.OrthographicCamera(-50, 50, 50, -50, 0.1, 1e5); map.position.z = 9000; map.updateMatrixWorld(); assert.equal(draw(s, map).length, 9 + 3);
+  s.parts.forShadow(new THREE.Frustum().setFromProjectionMatrix(new THREE.Matrix4().multiplyMatrices(map.projectionMatrix, map.matrixWorldInverse))); assert.deepEqual([...[...s.parts.kinds.values()][0].pages[0].shade.count].slice(0, 2), [9, 3]);
+  s.scene.onBeforeRender(s.renderer, s.scene, at(0.25 * sharp + 1), { height: 2000 }); assert.equal([...s.parts.kinds.values()][0].pages[0].view.count[0], 9, 'twice as many pixels in the height, and the full list stays twice as far');
+});
+
+test('the lists of a part go with it, and come back to an empty chip', () => {
+  const s = setup(), o = mesh(0, 0, 0), far = camera(); o.geometry.userData.lists = [null, null, new THREE.BufferAttribute(new Uint16Array([2, 1, 0]), 1)]; const root = tile(s.scene, s.parts, o, mesh(3, 0, 0));
+  far.position.z = 900; far.updateMatrixWorld(); const before = draw(s, far); assert.equal(before.length, 6); s.gl.all.clear(); s.parts.restore(); assert.deepEqual(draw(s, far), before);
+  s.parts.release(root); assert.deepEqual([s.parts.stats.pages, s.parts.stats.used, s.gl.all.size], [0, 0, 0]);
 });

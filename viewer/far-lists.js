@@ -19,6 +19,7 @@ const _size = new THREE.Vector2(), _box = new THREE.Box3();
 /** The meshes of a dressed `root` that stands still are drawn with their lists. */
 export function drawFar(root) {
   root.traverse(o => {
+    if (o.userData.part) return; // a part of a page: parts.js chooses its list
     const lists = o.isMesh && !o.isInstancedMesh && !Array.isArray(o.material) && o.geometry.userData.lists; if (!lists) return;
     if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
     const box = _box.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld).clone(), before = o.onBeforeRender, after = o.onAfterRender; let full = null;
