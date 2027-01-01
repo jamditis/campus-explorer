@@ -5,7 +5,7 @@
 // Only ImageBitmaps: a browser whose loader makes <img> elements keeps them, as it did.
 import { resolveUri } from './texshare.js';
 import { fitImage } from './fit.js';
-import { retryWait, SETTLE_FAILS } from './fetching.js';
+import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
 import { fetchBlocks, wear } from './blocks.js';
 
 const PARALLEL = 4; // pictures that come back at once
@@ -18,10 +18,9 @@ function blank(t, rgba = t && t.colorSpace !== 'srgb' ? [128, 128, 255, 255] : [
 const gone = im => !!im && (im.width === 0 || blanks.has(im)); // a closed ImageBitmap has no width
 
 /** The encoded picture of `origin`: { url } a file of its own (`flip`: it stands on its head there), { url, image } that image of a GLB. One that is drawn in code has { make } in place of a file: a function that draws it again. */
-export async function pictureAt({ url, image }, get = fetch) {
-  const res = await get(url); if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
-  if (image === undefined) return res.blob();
-  const buf = await res.arrayBuffer(), n = new DataView(buf).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
+export async function pictureAt({ url, image }, get = globalThis.fetch) {
+  const buf = await fetchBytes(url, { fetch: get }); if (image === undefined) return new Blob([buf], { type: `image/${url.split('.').pop().replace('jpg', 'jpeg')}` });
+  const n = new DataView(buf).getUint32(12, true), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 20, n)));
   const im = json.images[image], v = json.bufferViews[im.bufferView];
   return new Blob([new Uint8Array(buf, 28 + n + (v.byteOffset ?? 0), v.byteLength)], { type: im.mimeType });
 }
@@ -37,6 +36,8 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   const lacks = new Set();   // the tiles that came without one of their pictures
   let packed = new Map();    // file of a picture -> its file of blocks (blocks.js), which this device takes in its place
   const coming = new Map();  // texture source -> the promise that brings its picture, for all that wait for it
+
+  const read = origin => (packed.has(origin.url) ? fetchBlocks(packed.get(origin.url)) : decode(origin));
 
   function settle(im) {
     const e = made.get(im); if (!e || e.left.size || kept.has(im)) return;
@@ -55,7 +56,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
   }
   /** Put the picture of `origin` into `t`. The storage on the GPU has the size of what was there, so it goes first. */
   async function bring(t, origin, still = () => true) {
-    const im = await fitImage(await (packed.has(origin.url) ? fetchBlocks(packed.get(origin.url)) : decode(origin)), origin.max);
+    const im = await fitImage(await read(origin), origin.max);
     if (!still()) { im.close(); return false; }
     t.removeEventListener('dispose', forget); t.dispose(); wear(t, im); t.needsUpdate = true;
     return true;
@@ -86,7 +87,7 @@ export function createPictures({ changed = () => {}, decode = decodeAt, wait = m
       const ask = url => {
         const file = resolveUri('', url), key = `${max} ${file}`; let e = held.get(key);
         if (!e) {
-          held.set(key, e = { users: new Set(), image: (packed.has(file) ? fetchBlocks(packed.get(file)) : load(url)).then(im => fitImage(im, max)) });
+          held.set(key, e = { users: new Set(), image: read({ url: file }).then(im => fitImage(im, max)) });
           e.image.catch(() => { if (held.get(key) === e) held.delete(key); });
         }
         e.users.add(owner);
