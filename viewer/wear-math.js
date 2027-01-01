@@ -40,8 +40,8 @@ export const LAWN_GLSL = `${NOISE_GLSL}
 /** How much of the winter's change of colour a lawn takes, [r, g, b], where it stays lush and where it goes to straw. UNVERIFIED, by eye. */
 export const WINTER_PATCH = { lush: [0.6, 0.6, 0.6], straw: [3.4, 0.92, 0.7] };
 /**
- * `wrWinter(c, lawn)`: the factor on the land's colour `c` in its season: `lawn` (season-math.js lawnOn) as far as `c` is green, so streets, water, built land
- * and straw keep their colour; uneven by the patch that `wrPatch` holds, as frost, feet and shade leave it.
+ * `wrWinter(c, lawn, dry)`: the factor on the land's colour `c` in its season: `lawn` (season-math.js lawnOn) as far as `c` is green, so streets, water, built
+ * land and straw keep their colour; uneven by `dry`, the patch at this pixel (`wrPatch`), as frost and feet leave it.
  */
 export const WINTER_GLSL = `
           vec3 wrWinter(vec3 c, vec3 lawn, float dry) {
