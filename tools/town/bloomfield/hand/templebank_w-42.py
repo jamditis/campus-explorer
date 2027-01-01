@@ -97,9 +97,9 @@ def door(w, z):
     w.slab(s - 1.16, s + 1.16, z(3.62), z(3.72), 0.32, "trim")
     w.slab(s - 1.26, s + 1.26, z(3.72), z(3.86), 0.44, "trim")
     w.flat(a, b, foot, head, "glass", 0.03)
-    w.flat(a, b, head, top, "sign", 0.05)
+    w.flat(a, b, head, top, "blue", 0.05)
     with w.m.inferred():
-        fill(w, a, b, head, top, "trim", 0.06, "BANK", 0.55)
+        fill(w, a, b, head, top, "trim", 0.06, "BANK OF AMERICA", 0.55)
     with w.m.inferred():
         for c in (a, s - 0.05, s + 0.01, b - 0.07):
             w.flat(c, c + 0.07, foot, head, "door", 0.06)

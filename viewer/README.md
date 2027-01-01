@@ -54,12 +54,38 @@ review checklist are in [docs/VIEWER.md](../docs/VIEWER.md). A new viewer file g
 | `viewer/bloomfield.js`, `bloomfield-math.js`, `town-trains.js` (pure), `bloomfield.json`, `bloomfield-trains.json`, `models/bloomfield/` | Bloomfield: from the switch in the panel, the start card or the search; squares of the map, those round the visitor first; NJ Transit's trains of the day at its two stations |
 | `viewer/smallrooms.js`, `smallrooms-math.js` (pure), `smallrooms.json`, `models/rooms/` | The rooms behind the doors of Bloomfield's buildings: a small model each, loaded for a walker near its door and dropped after; made by `tools/town/rooms.py` and `tools/web-export/room_pack.mjs` |
 | `viewer/props.js`, `props-math.js` (pure), `kit.json`, `models/kit/` | The street kit: lamps, benches, signs, parked cars, poles, bushes, drawn as instances where a square's `propList` says; made by `tools/kit/` |
-| `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves, Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
+| `viewer/ride.js`, `ride-film.js`, `ride-scenes.js` (pure), `ride-home.js`, `ride-math.js` (pure) | Hidden ride: board a standing train at the campus station or Montclair Heights, a film of the train that leaves (`ride-film.js` is the film of every trip between the places and its loading screen), Bloomfield station's platform; from there or from Glen Ridge ride back to the stop you choose with a train that stands there |
 | `viewer/route.js`, `viewer/nav.js` | Walking directions to a place's entrance over `paths.json`, and on inside to a room over `indoor.json`; the navigation HUD (route ribbon, arrow, next turn or floor change and the one after, arrival); `viewer/nav-marker.js` is the marker over the end of the way |
 | `viewer/landing.js` | Where a walk from a view above begins: on the ground on the way to the entrance, in both places, never on a roof |
 | `viewer/finder.js`, `find.js` (pure), `search.json` | The one search of both places: names, rooms, addresses, streets, corners, shops; it runs in the page, nothing typed leaves it. `search.json` comes from `tools/places/build_search.py` (NJOGIS address points, OpenStreetMap), loaded with the first search |
 | `viewer/ui.js` | Panel, search, sunlight controls, shortcuts, share link |
 | `sw.js`, `viewer/offline.js` | Offline cache: app shell per version, model files up to a budget; registered after the first view; each later start asks for a new version before it loads the campus |
+| `index.html`, `style.css` | The static page (canvas, panel, import map) and all styles (one file) |
+| `viewer/treecards.json`, `treecards*.webp` | The cards' pictures, made by `tools/treebake/bake.mjs` from the grown trees |
+| `viewer/doors.json` | One record per entrance door, merged by the site build from `models/main/doors/`; not committed |
+| `viewer/clocks-math.js` | Pure. Where a clock's hands stand at a moment, and how a hand turns about the middle of its dial |
+| `viewer/noise-math.js` | Pure. The random number of a cell for every value noise in the shaders (clouds, far crowns, roof clay, wet, snow), in whole numbers: one from a sine rounds another way on the two sides of a cell's edge on some phones, and shows as straight lines |
+| `viewer/haze-math.js` | Pure. Aerial perspective: how much colour survives a distance, the haze colour from the sky |
+| `viewer/triplanar-math.js` | Pure, with its GLSL. Which sides of a surface the ground and wall shader reads its pictures from |
+| `viewer/land-math.js` | Pure. How a piece of the land round the campus is drawn and hit: by the size of the whole mesh it is cut from |
+| `viewer/farview-math.js` | Pure. Where the far view's maps lie in the viewer frame, how a cover share becomes crowns, and the far ground's colours |
+| `viewer/crest.svg` | The university's crest: the icon file of montclair.edu, unchanged (README.md "Licence"). Never redrawn or recoloured |
+| `viewer/sky-math.js` | Pure. Sidereal time, star coordinates to the local horizon, the moon's position and phase, star colour |
+| `viewer/pose-math.js` | Pure. Where a move to a place ends: target on the ground, camera above the ground or roof under it |
+| `viewer/flight-math.js` | Pure. The soft flight limit around the campus |
+| `viewer/trees-math.js` | Pure. What a tile's file says of a tree as one record; far-field trees grouped in ground cells |
+| `viewer/pick-math.js` | Pure. How far past the edges of the picture a pick of trees looks, more the way the camera turns, and until when it holds |
+| `viewer/tuft-math.js` | Pure. The grass tufts near the camera: each at a place of its own in the world, what is known of the ground there |
+| `viewer/shadow-math.js` | Pure. Where the box of the shadow map lies, how wide it is, when it moves; what stands in the scene, when a view rests |
+| `viewer/treecards-math.js` | Pure. Which picture a card shows, which one a land-cover tree borrows, the green of each species |
+| `viewer/rooms-math.js` | Pure. Interior volumes, the camera's floor, which room labels show, rooms as search places |
+| `viewer/nav-math.js` | Pure. Progress along a route, its turns, their words and what stands by them, the arrow's angle, the marker's place |
+| `viewer/route-math.js` | Pure. The path graph, snapping to it, A* to a place's entrances, walking time |
+| `viewer/indoor-math.js` | Pure. The indoor graphs, the walk inside a building, the route to a room |
+| `viewer/ground-math.js` | Pure. What counts as walkable ground, and the scan down to it (world.groundAt) |
+| `viewer/follow-math.js` | Pure. Phone orientation to a view direction, GPS fixes to a smooth track, magnetic declination, the course check (#271) |
+| `viewer/cinema-math.js` | Pure. The film's shots made from the campus data, poses, the train, idle gate, restore |
+| `viewer/shot-math.js` | Pure. A planned camera move: splines walked by length, eased speed, lenses; the teaser uses it too |
 | `viewer/geo.js`, `sun.js`, `schedule.js`, `permalink.js`, `places.js`, `cat.js`, `tone.js`, `texshare.js`, `*-math.js` (`rooms`, `pose`, `flight`, `shot`, `house`, ...) | Pure logic, unit tested in `tests/` |
 | `viewer/fetching.js`, `hold.js` | Downloads of tiles (stall limit, retries); what waits until the first view is done on the lite profile |
 | `viewer/fit.js`, `bitmap.js`, `canvas-texture.js`, `compile.js` | Texture size limits for phones; images decoded before their first draw; small textures drawn on a canvas; shader compiles that always settle |

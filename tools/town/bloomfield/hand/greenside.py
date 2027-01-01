@@ -101,8 +101,8 @@ def sides(f, wide, deep, cuts, floors, mats, skip=()):
         boards(w, cuts[0], cuts[-1] - 0.05)
 
 
-def wing(f, rect, low, high, mats, roof, base):
-    """A plain wing behind a house, under a flat roof or a gable."""
+def wing(f, rect, low, high, mats, roof, base, reach=4.0):
+    """A plain wing behind a house, under a flat roof or a gable that goes `reach` into its roof."""
     a, b, c, d = rect
     top = low + high
     for p, q in (((b, c), (b, d)), ((b, d), (a, d)), ((a, d), (a, c))):
@@ -117,7 +117,7 @@ def wing(f, rect, low, high, mats, roof, base):
         f.solid(a - 0.15, b + 0.15, c, d + 0.15, top, top + 0.25, WHITE, True)
         f.flats([(a - 0.1, b + 0.1, c, d + 0.1)], top + 0.26, FLAT)
     else:
-        gabled(f, (a, b, c - 4, d), 0.25, top, base, SLATE, WHITE, "n", 0.18)
+        gabled(f, (a, b, c - reach, d), 0.25, top, base, SLATE, WHITE, "n", 0.18)
         gable(f, (b, d), (a, d), top, base, mats)
 
 
@@ -156,6 +156,7 @@ def cooke(m, ground):
     front_gable(f, mid, z)
     chimney(f, mid, 6.4, z(10.8), z(13.35), (0.55, 0.45))
     portico(f, z, ground)
+    front_yard(f, ground)
     with m.inferred():
         for e, n, r, h in ((1.1, -1.2, 0.75, 1.9), (2.0, -2.1, 0.6, 1.3),
                            (wide - 1.1, -1.2, 0.8, 2.0),
@@ -268,6 +269,31 @@ def portico(f, z, ground):
         rod(f, (e, -out + 0.1, z(1.98)), (e, foot + 0.2, base + 0.9), 0.02, IRON)
         for n0, h0, h1 in ((-out + 0.1, z(1.0), z(1.98)), (foot + 0.2, base - 0.1, base + 0.9)):
             f.solid(e - 0.02, e + 0.02, n0 - 0.02, n0 + 0.02, h0, h1, IRON)
+
+
+def front_yard(f, ground):
+    """A white picket fence along the sidewalk, open at the walk, and a black sign on two posts in
+    the garden, both as seen in October 2026; the words on it were not read."""
+    height = lambda s, n: ground(*f.at(s, n))  # noqa: E731
+    a, b, _ = PORCH[COOKE]
+    mid, n = (a + b) / 2, -9.6
+    with f.m.inferred():
+        for lo, hi in ((-2.5, mid - 1.0), (mid + 1.0, SIZE[COOKE][0] + 2.5)):
+            count = round((hi - lo) / 2.0)
+            for k in range(count):
+                p, q = lo + (hi - lo) * k / count, lo + (hi - lo) * (k + 1) / count
+                z = height((p + q) / 2, n)
+                f.solid(p - 0.05, p + 0.05, n - 0.05, n + 0.05, z - 0.2, z + 1.05, WHITE)
+                for low in (0.22, 0.72):
+                    f.solid(p, q, n + 0.01, n + 0.05, z + low, z + low + 0.08, WHITE)
+                for i in range(1, 13):
+                    t = p + (q - p) * i / 13
+                    f.solid(t - 0.035, t + 0.035, n - 0.02, n + 0.01, z + 0.08, z + 0.95, WHITE)
+        s, n = mid - 3.2, -7.4
+        z = height(s, n)
+        for e in (s - 0.7, s + 0.7):
+            f.solid(e - 0.05, e + 0.05, n - 0.05, n + 0.05, z - 0.2, z + 1.75, IRON)
+        f.solid(s - 0.65, s + 0.65, n - 0.03, n + 0.03, z + 0.75, z + 1.6, IRON, True)
 
 
 def greek(m, ground):
@@ -405,7 +431,7 @@ def bricks(m, ground):
             hole = (deep / 2 - 0.35, deep / 2 + 0.35, z(6.0), z(7.1))
             cased(gable(f, a, b, z(5.35), peak - 0.1, RED, hole=hole), hole, (2, 2), wide=0.08)
         r = WINGS[BRICKS][0]
-        wing(f, r[:4], low, r[4], RED, "gable", low + 5.7)
+        wing(f, r[:4], low, r[4], RED, "gable", low + 5.7, 0.0)
     gabled(f, (0, wide, 0, deep), 0.3, z(5.45), peak, SLATE, WHITE, "e", 0.18, 0.2)
     for e in (0.8, wide - 0.8):
         chimney(f, e, deep / 2, peak - 0.8, z(9.7), (0.35, 0.55))

@@ -281,6 +281,8 @@ class Spots:
 
 
 class House:
+    over = None  # while the windows of a gable are drawn: the height of the roof over its wall
+
     def __init__(self, m, row, mats, ground, street=None):
         self.m, self.mats, self.low = m, mats, row["low"]
         self.at, self.u = row["at"], row["turn"]
@@ -321,7 +323,7 @@ class House:
     def build(self, detail=2):
         main, self.fine = self.main, detail
         self.m.houses.append(self)
-        wings = self.look.get("wings")  # low parts at the street are rooms, no porches
+        wings = self.look.get("wings") or self.bare()  # low parts at the street are rooms
         porches = [p for p in self.parts if p is not main and not wings and self.is_porch(p, main)]
         rest = [p for p in self.parts if p not in porches]
         self.solids = rest
@@ -420,6 +422,9 @@ class House:
         for q in self.look.get("pents", []):
             with self.m.inferred(lambda mat: self.guesses("pents")), self.painted(q):
                 fore.pent(self, q)
+        for q in self.look.get("decks", []):
+            with self.m.inferred(lambda mat: self.guesses("decks")), self.painted(q):
+                fore.deck(self, q)
         for q in self.look.get("fences", []):
             with self.m.inferred(lambda mat: self.guesses("fences")):
                 fore.fence(self, q, self.side_named(q.get("side", "front")))
@@ -519,9 +524,14 @@ class House:
         return fore.fence_paint(colour, kind)
 
     def sill_steps(self, groups):
-        """A step under each front door that no porch and no stoop covers; none before a garage."""
+        """A step under each front door without a porch, stoop or deck; none before a garage."""
+        lo, hi = self.extent[self.head]
+        decks = [(lo + (hi - lo) * q.get("at", 0.5), q.get("wide", 3.5) / 2)
+                 for q in self.look.get("decks", [])
+                 if q.get("side", "front") == "front"]  # fmt: skip
         for t, half in groups if self.base > 0.3 else []:
-            lo, hi = self.extent[self.head]
+            if any(abs(t - c) < wide for c, wide in decks):
+                continue
             fore.stoop(self, {"at": (t - lo) / (hi - lo), "deep": 0.9, "wide": 2 * half}, self.head)
 
     def before(self, p):
@@ -698,6 +708,12 @@ class House:
             return self.street(*self.xy((ax + bx) / 2, (ay + by) / 2))
 
         return min(SIDES, key=off)
+
+    def bare(self):
+        """A building as low as a garage whose look says that it has no porch: the ground is cut
+        out under all its parts (build.footprint), so all of them are drawn."""
+        told = self.look.get("porches") or [{"kind": "open"}]
+        return max(p.low for p in self.parts) < 3.6 and all(q["kind"] == "none" for q in told)
 
     def is_porch(self, p, main):
         """A low, narrow roof on the street side: a porch, open between its posts."""
@@ -924,7 +940,10 @@ class House:
         for q in p.knees(a, b):
             line.append((*q, p.z(*q)))
         line.sort(key=lambda q: -math.dist(q[:2], a))
-        gable = [(*a, eaves), (*b, eaves), *(q for q in line if q[2] > eaves + 0.02)]
+        # up to the underside of the eaves: nearer to the slope, the wall shows through it in dots
+        drop = EDGE - 0.03 if p.over[s] > EDGE else 0.0
+        gable = [(*a, eaves), (*b, eaves)]
+        gable += [(x, y, h - drop) for x, y, h in line if h > eaves + 0.02 + drop]
         if len(gable) > 2:
             own = sides.wall_of(self.look, name, "gable") or sides.wall_of(
                 self.look, name, max(1, self.floors(p)))  # fmt: skip
@@ -979,7 +998,9 @@ class House:
                 if k + 1 >= beams.get("from", 99) and name in beams.get("sides", [name]) and detail:
                     self.timbers(w, z + z0, z + z1, row)
             w.mats, floor = self.mats, "attic"
+            self.over = lambda t: p.z(*(a[i] + (b[i] - a[i]) * t / w.len for i in (0, 1)))
             self.attic(w, name, t0, z, eaves, peak, s)
+            self.over = None
         if not n:
             w.flat(0, w.len, z + foot, z + eaves, "wall")
 
@@ -1033,14 +1054,17 @@ class House:
         return row
 
     def attic(self, w, name, t0, z, eaves, peak, s):
-        """The windows in a gable: the look's row 'attic' of the side, else one in its middle."""
+        """The windows in a gable: the look's row 'attic' of the side, else one in its middle. The
+        row is for all gables of the side: each has those that fit under its own roof (`over`), up
+        to a hand lower than the row says."""
+        top = self.over or (lambda t: math.inf)
         rows = (self.look.get("windows") or {}).get(name)
         row = rows.get("attic") if isinstance(rows, dict) else None
         if peak - eaves < 1.3 or w.len < 2.5:
             return
         lo, hi = self.extent[s]
         if row is None:
-            if peak - eaves > 2.6 and w.len > 5:
+            if peak - eaves > 2.6 and w.len > 5 and top(w.len / 2) > eaves + 1.7:
                 sides.flat_window(w, w.len / 2, z + eaves + 0.45, 0.8, 1.1, self.look)
             return
         for at, kind, more in sides.items(row):
@@ -1049,10 +1073,12 @@ class House:
             wide = wide or {"pair": 1.5, "triple": 2.2}.get(kind, own[0])
             tall = min(more.get("h", own[1]), peak - eaves - 0.5)
             m = lo + (hi - lo) * at - t0
-            if wide / 2 < m < w.len - wide / 2 and tall > 0.4:
-                sides.flat_window(
-                    w, m, z + eaves + more.get("sill", 0.4), wide, tall, self.look, kind, more=more
-                )
+            sill, roof = more.get("sill", 0.4), min(top(m - wide / 2), top(m + wide / 2)) - eaves
+            low = min(sill, roof + 0.1 - tall)
+            # a sill that a look puts under the eaves stays there
+            least = max(0.0, sill - 0.3) if sill > 0 else sill - 0.3
+            if wide / 2 < m < w.len - wide / 2 and tall > 0.4 and low > least:
+                sides.flat_window(w, m, z + eaves + low, wide, tall, self.look, kind, more=more)
 
     def dormer_windows(self, w, row, foot, head):
         """The windows of a dormer that its look places: shares of its own wall, their heads in one

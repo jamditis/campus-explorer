@@ -55,7 +55,8 @@
       {
        "sill": 0.6,
        "h": 2.4,
-       "light": 0.7
+       "light": 0.7,
+       "over": true
       }
      ],
      [
@@ -483,7 +484,11 @@
    [
     22,
     5.5,
-    11.4
+    11.4,
+    [
+     "brick",
+     "#b5a28d"
+    ]
    ],
    [
     21.4,
@@ -497,10 +502,6 @@
      [
       0.046,
       "tall"
-     ],
-     [
-      0.2,
-      "pair"
      ],
      [
       0.32,
@@ -528,15 +529,7 @@
       "tall"
      ],
      [
-      0.2,
-      "tall"
-     ],
-     [
-      0.288,
-      "tall"
-     ],
-     [
-      0.377,
+      0.35,
       "tall"
      ],
      [
@@ -695,6 +688,21 @@
     "out": 5.0,
     "high": 11.0
    }
+  ],
+  "bays": [
+   {
+    "side": "front",
+    "at": 0.235,
+    "wide": 2.0,
+    "deep": 0.7,
+    "floors": [
+     1,
+     2
+    ],
+    "shape": "canted",
+    "roof": "hip",
+    "windows": "sash"
+   }
   ]
  },
  "1289150659": {
@@ -795,7 +803,8 @@
      "roof": "#75553c",
      "trim": "#efeee8"
     },
-    "roof": "hip"
+    "roof": "hip",
+    "lattice": "#efeee8"
    }
   ],
   "wall": [
@@ -828,12 +837,12 @@
   ],
   "src": [
    "seen in the street, view of 2020",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen in the street, October 2026"
   ]
  },
  "1288467564": {
   "unverified": [
-   "chimneys",
    "windows.left",
    "windows.right",
    "windows.back"
@@ -868,18 +877,7 @@
     0.2
    ]
   ],
-  "chimneys": [
-   [
-    10.2,
-    10.8,
-    10.6
-   ],
-   [
-    13.2,
-    3.4,
-    10.7
-   ]
-  ],
+  "chimneys": [],
   "windows": {
    "front": {
     "1": [
@@ -954,7 +952,8 @@
       "concrete",
       "#9a9a97"
      ]
-    }
+    },
+    "lattice": "#efeee8"
    }
   ],
   "panes": [
@@ -974,7 +973,8 @@
    "Bloomfield Green nomination 1977",
    "seen in the street, view of 2020",
    "seen in the street and from the air, views of 2019 to 2026",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "shutters": "#232425",
   "roof": "#535c67",
@@ -1042,6 +1042,15 @@
     "flat",
     7.0,
     0
+   ],
+   [
+    0.3,
+    4.3,
+    -0.3,
+    3.75,
+    "ridge_y",
+    7.4,
+    0.8
    ]
   ],
   "chimneys": [
@@ -1073,7 +1082,7 @@
     "2": [
      [
       0.4,
-      "triple",
+      "pair",
       {
        "w": 2.1
       }
@@ -1111,6 +1120,16 @@
       "pair",
       {
        "w": 1.2
+      }
+     ]
+    ],
+    "attic": [
+     [
+      0.18,
+      "sash",
+      {
+       "w": 0.8,
+       "h": 1.1
       }
      ]
     ]
@@ -1241,6 +1260,15 @@
     "shed_w",
     3.1,
     0.3
+   ],
+   [
+    -0.12,
+    5.5,
+    4.7,
+    7.9,
+    "ridge_x",
+    5.75,
+    1.05
    ]
   ],
   "chimneys": [],
@@ -1364,7 +1392,9 @@
       0.82,
       "door",
       {
-       "light": 0.75
+       "light": 0.75,
+       "glass": "oval",
+       "sides": true
       }
      ]
     ],
@@ -1413,6 +1443,11 @@
       "concrete",
       "#9a9a97"
      ]
+    },
+    "door": {
+     "light": 0.75,
+     "glass": "oval",
+     "sides": true
     }
    }
   ],
@@ -1477,7 +1512,17 @@
     0
    ]
   ],
-  "chimneys": [],
+  "chimneys": [
+   [
+    9.0,
+    -0.25,
+    11.2,
+    [
+     "brick",
+     "#7d4f42"
+    ]
+   ]
+  ],
   "windows": {
    "front": {
     "1": [
@@ -1485,7 +1530,9 @@
       0.16,
       "door",
       {
-       "light": 0.7
+       "light": 0.7,
+       "sides": true,
+       "over": true
       }
      ],
      [
@@ -1520,7 +1567,7 @@
     "deep": 2.4,
     "wide": 7.8,
     "at": 0.515,
-    "bays": 2,
+    "bays": 3,
     "roof": "shed",
     "colors": {
      "roof": "#4b4d50",
@@ -1528,6 +1575,12 @@
       "concrete",
       "#9a9a97"
      ]
+    },
+    "lattice": "#4a4744",
+    "door": {
+     "light": 0.7,
+     "sides": true,
+     "over": true
     }
    }
   ],
@@ -1639,7 +1692,8 @@
       "wood",
       "#8b8174"
      ]
-    }
+    },
+    "lattice": "#efeee8"
    }
   ],
   "wall": [
@@ -1681,7 +1735,11 @@
    "concrete",
    "#c4c2ba"
   ],
-  "roof": "#5d554e"
+  "roof": "#5d554e",
+  "chimney": [
+   "brick",
+   "#4d4340"
+  ]
  },
  "1289150664": {
   "unverified": [
@@ -1769,7 +1827,9 @@
       "wood",
       "#8b8174"
      ]
-    }
+    },
+    "lattice": "#efeee8",
+    "glazing": "picture"
    }
   ],
   "wall": [
@@ -1782,7 +1842,8 @@
   "src": [
    "seen in the street, view of 2020",
    "seen in the street and from the air, views of 2019 to 2026",
-   "seen from the air, view of 2025"
+   "seen from the air, view of 2025",
+   "seen in the street, October 2026"
   ],
   "trim": "#efeee8",
   "base": [
@@ -2213,7 +2274,8 @@
     "colors": {
      "trim": "#f0efea",
      "roof": "#4b5a50"
-    }
+    },
+    "lattice": "#efeee8"
    }
   ],
   "wall": [
@@ -2254,7 +2316,8 @@
   "src": [
    "seen in the street, view of 2020",
    "New Jersey's aerial photograph of 2020 (roof)",
-   "seen in the street and from the air, views of 2019 to 2026"
+   "seen in the street and from the air, views of 2019 to 2026",
+   "seen in the street, October 2026"
   ],
   "bays": [
    {
@@ -2348,6 +2411,15 @@
     "ridge_y",
     5.3,
     0.45
+   ],
+   [
+    -1.4,
+    0,
+    0.4,
+    4.6,
+    "shed_e",
+    2.7,
+    0.3
    ]
   ],
   "chimneys": [],
@@ -2355,23 +2427,23 @@
    "front": {
     "1": [
      [
-      0.3,
+      0.399,
       "sash"
      ]
     ],
     "2": [
      [
-      0.237,
+      0.345,
       "sash"
      ],
      [
-      0.763,
+      0.797,
       "sash"
      ]
     ],
     "attic": [
      [
-      0.4,
+      0.485,
       "vent",
       {
        "w": 0.4,
@@ -2379,7 +2451,7 @@
       }
      ],
      [
-      0.6,
+      0.657,
       "vent",
       {
        "w": 0.4,
@@ -2445,7 +2517,8 @@
   "base": [
    "block",
    "#8f9191"
-  ]
+  ],
+  "rail": "#eeece6"
  },
  "s415_-208": {
   "unverified": [
@@ -2751,16 +2824,16 @@
     "attic": []
    },
    "left": {
+    "1": [],
+    "attic": []
+   },
+   "right": {
     "1": [
      [
       0.5,
       "pair"
      ]
     ]
-   },
-   "right": {
-    "1": [],
-    "attic": []
    },
    "back": {
     "1": [],
@@ -2939,9 +3012,13 @@
   ],
   "chimneys": [
    [
-    11.5,
-    4,
-    11.0
+    14.5,
+    1.2,
+    9.6,
+    [
+     "stucco",
+     "#4b4b4c"
+    ]
    ]
   ],
   "shutters": "#26282a",
@@ -3179,7 +3256,8 @@
       "wood",
       "#8b8174"
      ]
-    }
+    },
+    "lattice": "#e9e1cc"
    }
   ],
   "casing": "#cdb996",
@@ -3204,6 +3282,10 @@
      2
     ]
    }
+  ],
+  "chimney": [
+   "brick",
+   "#998b7b"
   ]
  },
  "786603386": {
@@ -3371,7 +3453,20 @@
     "at": 0.75,
     "wide": 3.2,
     "deep": 1.8,
-    "roof": "flat"
+    "roof": "flat",
+    "bays": 3,
+    "wall": [
+     "siding",
+     "#f0ede2"
+    ],
+    "door": {
+     "light": 0.75,
+     "grid": [
+      2,
+      4
+     ],
+     "color": "#f0ede2"
+    }
    }
   ],
   "src": [

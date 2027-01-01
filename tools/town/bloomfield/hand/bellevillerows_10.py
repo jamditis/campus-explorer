@@ -46,6 +46,7 @@ def porch(kind="open", **more):
     return [{"kind": kind, "deep": 2.4, "roof": "hip", "posts": "round"} | more]
 
 
+HIGH = lamp("hip", wide=2.8, high=2.1, back=0.4)
 BARE = {"1": [], "attic": []}
 
 
@@ -53,6 +54,14 @@ def garage(front):
     return {"windows": {"front": {"1": front, "attic": []}, "left": BARE, "right": BARE,
                         "back": BARE},
             "porches": [{"kind": "none"}], "dormers": []}  # fmt: skip
+
+
+SHOP = {
+    "wall": ["stucco", "#4d5560"], "door": "#4d5560", "trim": "#e6e5e0", "roof": "#dadad6",
+    "pents": [{"side": "front", "from": 0, "to": 1, "z": 2.55, "deep": 0.3, "rise": 1.0,
+               "colors": {"roof": "#2b2c2e"}}],
+    "seen": ("wall", "door", "pents", "windows"),
+}  # fmt: skip
 
 
 def square(back, **more):
@@ -68,19 +77,20 @@ HOUSES = {
     "s-69_444": [
         square([0.3, 7.3, -4.1, 0, "shed_n", 3.8, 0.17], at=[-64.95, 447.41],
                turn=[-0.89129, 0.45342], wall=["siding", "#dfe1da"], frame="#33564c",
-               roof="#a3a6a4", door="#5a2a26", dormers=[lamp("hip")],
+               shutters="#46564d", roof="#a3a6a4", door="#5a2a26", dormers=[HIGH],
                porches=porch(wide=8.4, posts="pier"), pier=["fieldstone", "#8d877c"],
                windows=rows([door(0.22), [0.68, "pair"]], [[0.25, "pair"], [0.75, "pair"]]),
                seen=ROW),
         square([2.3, 6.3, -4.6, 0, "shed_n", 3.2, 0.12], at=[-55.51, 442.56],
                turn=[-0.89521, 0.44562], wall=["siding", "#b4cddd"], roof="#9a9da0",
-               door="#5a2a26", shutters="#6e2f36", trim="#f1f0ec", dormers=[lamp("hip")],
+               door="#5a2a26", shutters="#6e2f36", trim="#f1f0ec", dormers=[HIGH],
                windows=rows([[0.3, "pair"], door(0.78)], [[0.25, "pair"], [0.75, "pair"]]),
+               porches=porch(wide=8.4, flight=1.7, colors={"steps": ["wood", "#c3a27a"]}),
                seen=(*ROW, "porches")),
         square([2, 8.5, -1.7, 0, "flat", 3.6, 0], at=[-45.9, 437.55],
                turn=[-0.89521, 0.44562], wall=["siding", "#7c2a30"], roof="#50545a",
-               door="#3b2d24", shutters="#f1f0ec", trim="#f4f3ef", dormers=[lamp("hip")],
-               porches=porch(wide=8.4, posts="square"),
+               door="#3b2d24", shutters="#f1f0ec", trim="#f4f3ef", dormers=[HIGH],
+               porches=porch(wide=8.4, posts="square", flight=1.5),
                windows=rows([[0.25, "pair", {"shutters": False}], door(0.6),
                              [0.82, "sash", {"shutters": False}]],
                             [[0.25, "pair"], [0.75, "pair"]])
@@ -101,9 +111,10 @@ HOUSES = {
         {"at": [-63.39, 402.58], "turn": [-0.40774, -0.9131], "front": "ne", "storeys": 2,
          "parts": [[0, 13.1, 0, 9.2, "hip", 6.4, 0.75]], "chimneys": [[8.3, 4.6, 11.2]],
          "wall": ["siding", "#ecdfbd"], "roof": "#7f8d99", "door": "#5a2a26", "trim": "#f2ecd8",
-         "frame": "#dfe3dc", "seen": ("wall", "trim", "frame", "dormers", "chimneys"),
-         "dormers": [lamp("hip"), lamp("hip", side="left", at=0.48, wide=3.2, high=1.7),
-                     lamp("hip", side="right", at=0.52, wide=3.2, high=1.7)],
+         "frame": "#dfe3dc", "seen": ("wall", "trim", "frame", "dormers", "chimneys", "bays"),
+         "dormers": [HIGH, HIGH | {"side": "left", "at": 0.48}, HIGH | {"side": "right"}],
+         "bays": [{"side": "left", "at": 0.35, "wide": 3.4, "deep": 0.6, "floors": [2],
+                   "shape": "square", "roof": "none"}],
          "windows": rows([door(0.22), [0.7, "pair"]], [[0.24, "sash"], [0.74, "pair"]], side=4)
          | {"left": {"1": [[0.24, "sash"], [0.4, "sash"], [0.7, "sash"], [0.88, "sash"]],
                      "2": [[0.07, "small"], [0.28, "sash"], [0.42, "sash"], [0.8, "sash"]]}},
@@ -166,29 +177,42 @@ HOUSES = {
     "s-14_458": [
         {"at": [-7.55, 462.75], "turn": [0.19611, 0.98058], "front": "w", "storeys": 2,
          "parts": [[0, 8.4, 0, 11, "ridge_x", 6.35, 0.78], [3, 8, -1.4, 0, "flat", 3.6, 0]],
-         "wall": ["shingles", "#8a7c68"], "roof": "#7c7672", "door": "#e4e0d4",
-         "trim": "#ece7da", "eaves": "rafters", "panes": [3, 1, 1, 1],
+         "wall": ["siding", "#ece3bd"], "roof": "#7c7672", "door": "#e4e0d4",
+         "trim": "#ece7da", "frame": "#4b7096", "shutters": "#4b7096", "eaves": "rafters",
+         "panes": [3, 1, 1, 1], "seen": ("wall", "frame", "shutters", "porches", "dormers"),
          "dormers": [lamp("shed", 3.6, 3, 1.7)], "chimneys": [[4.6, 5, 12]],
          "windows": rows([door(0.24), [0.68, "triple"]], [[0.24, "pair"], [0.76, "pair"]]),
-         "porches": porch(wide=7.8, roof="shed", posts="square", rail="wall")},
+         "porches": [{"kind": "stoop", "at": 0.24, "wide": 1.7},
+                     *porch("enclosed", at=0.7, wide=4.4, roof="shed", steps=False,
+                            wall=["siding", "#ece3bd"])]},
         {"at": [-9.74, 452.61], "turn": [0.21319, 0.97701], "front": "w", "storeys": 2,
          "parts": [[0, 8.4, 0, 10.4, "ridge_x", 6.45, 0.8], [0.3, 8, -2.6, 0, "flat", 3.7, 0]],
-         "wall": ["siding", "#dedbd0"], "roof": "#a2aaa4", "door": "#5a2a26",
+         "wall": ["siding", "#e2e3e0"], "walls": {"1": ["shingles", "#9da0a1"]},
+         "roof": "#a2aaa4", "door": "#d08f35",
+         "seen": ("wall", "walls", "door", "windows", "porches", "dormers", "fences"),
+         "fences": [{"kind": "picket", "side": "front", "out": 3.0, "high": 1.0, "gate": 0.26,
+                     "color": "#f2f1ec"}],
          "trim": "#f1eee6", "dormers": [lamp("shed", 4.2, 3, 1.8)], "chimneys": [[4.8, 2.6, 11.2]],
          "windows": rows([door(0.26), [0.68, "pair"]], [[0.27, "sash"], [0.73, "sash"]]),
-         "porches": porch("enclosed", wide=7.8, roof="shed", wall=["siding", "#dedbd0"])},
-        {"at": [-12.22, 443.44], "turn": [0.20466, 0.97883], "front": "w", "storeys": 2,
-         "parts": [[0, 8, 0, 9.7, "ridge_x", 5.6, 0.45], [0.2, 5.8, -2.6, 0, "flat", 3.8, 0]],
-         "wall": ["siding", "#c9bda0"], "roof": "#8e8072", "door": "#2f4236",
-         "trim": "#efeadc", "dormers": [], "chimneys": [[4.4, 4.6, 9.3]],
-         "windows": rows([door(0.74), [0.32, "pair"]], [[0.26, "sash"], [0.74, "sash"]]),
-         "porches": porch(at=0.62, wide=5.8, deep=2.1, roof="shed", posts="square")},
+         "porches": [{"kind": "stoop", "at": 0.26, "wide": 1.8, "flight": 1.3,
+                      "colors": {"steps": ["concrete", "#9a9a96"]}}]},
+        {"at": [-12.22, 443.44], "turn": [0.20466, 0.97883], "front": "w", "storeys": 1,
+         "parts": [[0, 8, 0, 9.7, "ridge_x", 4.0, 0.78], [0.2, 5.8, -2.6, 0, "flat", 3.8, 0]],
+         "wall": ["siding", "#e4e5e2"], "roof": "#54585c", "door": "#96302c",
+         "trim": "#efeadc", "chimneys": [[4.4, 4.6, 9.3]],
+         "seen": ("wall", "roof", "door", "dormers", "porches"),
+         "dormers": [lamp("shed", 5.6, 4, 1.6, back=0.6,
+                          colors={"wall": ["shingles", "#b3c7d3"]})],
+         "windows": rows([[0.32, "pair"], door(0.8)], []),
+         "porches": porch("enclosed", wide=7.4, deep=1.9, roof="shed", steps=0.8,
+                          door={"color": "#96302c"}, wall=["siding", "#e4e5e2"],
+                          colors={"steps": ["brick", "#8a4535"]})},
     ],
     "s-51_476": [
         {"at": [-44.16, 474.05], "turn": [0.24433, 0.96969], "front": "e", "storeys": 2,
          "parts": [[0, 10, 0, 8.4, "gambrel_x", 5.0, 1.1], [-4.4, 0, 0, 8, "flat", 3.7, 0],
                    [4.4, 9.2, 8.4, 11.8, "flat", 3.7, 0]],
-         "wall": ["siding", "#aac6d4"], "roof": "#8d9ba6", "door": "#33404a", "trim": "#f1efe7",
+         "wall": ["siding", "#d3e0e6"], "roof": "#8d9ba6", "door": "#33404a", "trim": "#f1efe7",
          "shutters": "#26282a", "seen": ("wall", "shutters", "dormers", "porches"),
          "dormers": [lamp(at=0.64, wide=6.4, windows=4, back=0.4, high=1.6, roof="shed")],
          "chimneys": [[0.8, 4, 10.6]],
@@ -207,17 +231,25 @@ HOUSES = {
     ],
     "s529_-178": [  # the first three: street, views of 2018 and 2020
         {"at": [529.56, -203.88], "turn": [-0.13121, 0.99135], "front": "w",
-         "parts": [[0, 11.3, 0, 7.8, "ridge_x", 4.35, 0.47]], "wall": ["siding", "#b3c6d3"],
-         "roof": "#a17c5c", "door": "#e9e6dd", "trim": "#efece2", "dormers": [],
-         "chimneys": [[5.6, 5.2, 7.2]], "seen": ("wall",),
-         "windows": rows([door(0.35), [0.75, "pair"]], [], side=2),
-         "porches": porch("enclosed", wide=6.5, deep=2.5, roof="shed",
-                          wall=["siding", "#b3c6d3"])},
+         "parts": [[5.0, 11.3, 0, 7.8, "ridge_x", 3.7, 0.65],
+                   [0, 5.0, 0, 8.0, "ridge_y", 5.0, 0.6]],
+         "wall": ["siding", "#e6e9ea"], "roof": "#a17c5c", "door": "#e9e6dd", "trim": "#efece2",
+         "sill": "#7c3a34", "base": ["concrete", "#c9ab9c"], "wings": True, "rail": "#eceae4",
+         "dormers": [{"side": "front", "at": 0.28, "wide": 2.2, "high": 1.4, "back": 0.6,
+                      "roof": "gable", "windows": 2}],
+         "chimneys": [[5.6, 5.2, 7.2]],
+         "seen": ("wall", "sill", "base", "dormers", "porches", "windows"),
+         "windows": rows([door(0.07), [0.24, "sash"], [0.42, "sash"], [0.67, "sash"],
+                          [0.88, "sash"]], [[0.67, "sash"], [0.88, "sash"]], side=2),
+         "porches": porch(at=0.27, wide=5.6, deep=2.2, roof="shed", posts="square", rail="wall",
+                          steps=0.12, height=2.7)},
         # two open balconies of wood, one over the other
         {"at": [538.41, -189.76], "turn": [-0.10521, 0.99445], "front": "w", "storeys": 2,
          "parts": [[0, 9.4, 0, 19.4, "flat", 7.5, 0]], "wall": ["siding", "#cdd0cd"],
          "roof": "#596267", "trim": "#e9e7e0", "frame": "#e9e7e0", "door": "#59493d",
-         "dormers": [], "chimneys": [], "seen": ("wall", "porches"),
+         "dormers": [], "chimneys": [], "seen": ("wall", "porches", "pents"),
+         "pents": [{"side": "front", "from": 0, "to": 1, "z": 6.45, "deep": 0.45, "rise": 1.0,
+                    "colors": {"roof": "#4b4a4c"}}],
          "porches": porch("two", wide=8.6, deep=1.8, height=6.3, roof="flat", posts="square",
                           colors={"trim": "#8a705a", "steps": ["wood", "#8a705a"]}),
          "windows": {"front": {"1": [[0.24, "pair"], door(0.5), [0.76, "pair"]],
@@ -233,14 +265,13 @@ HOUSES = {
                           colors={"trim": "#26272a"}),
          "windows": {"front": {"1": [[0.2, "pair"], [0.5, "double"], [0.8, "pair"]], "2": []},
                      "left": {"1": 3, "2": 5}, "right": {"1": 3, "2": 5}, "back": 2}},
-        garage([[0.5, "garage", {"w": 3.2, "h": 2.6}]]) | {
+        # the low shop behind its yard, no windows to the street, a steep black strip over the wall
+        garage([]) | SHOP | {
          "at": [544.65, -166.38], "turn": [-0.11389, 0.99349], "front": "w",
-         "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]], "wall": ["block", "#b9b5a9"],
-         "roof": "#dadad6", "garage": "#b9b6ac"},
-        garage([[0.25, "garage", {"w": 3.2, "h": 2.6}], [0.72, "garage", {"w": 3.2, "h": 2.6}]])
+         "parts": [[0, 7.5, 0, 17.5, "flat", 3.6, 0]]},
+        garage([[0.8, "door", {"light": 0, "panels": 0}]]) | SHOP
         | {"at": [542.7, -160.91], "turn": [-0.15711, 0.98758], "front": "w",
-           "parts": [[0, 12.7, 0, 7.8, "flat", 4.25, 0]], "wall": ["block", "#c4c0b4"],
-           "roof": "#dadad6", "garage": "#b9b6ac"},
+           "parts": [[0, 12.7, 0, 7.8, "flat", 4.25, 0]]},
     ],
 }  # fmt: skip
 IDS = set(HOUSES)

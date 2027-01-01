@@ -135,7 +135,7 @@
    [
     7.6,
     15.15,
-    2.75,
+    5.2,
     9.1,
     "hip_en",
     5.9,
@@ -413,18 +413,15 @@
     "deep": 2.3,
     "roof": "hip",
     "posts": "square",
-    "bays": 5,
+    "bays": 3,
     "colors": {
      "steps": [
       "concrete",
       "#dccbc4"
      ],
-     "roof": "#686462",
-     "base": [
-      "boards",
-      "#5e2226"
-     ]
-    }
+     "roof": "#686462"
+    },
+    "lattice": "#5e2226"
    }
   ],
   "walls": {
@@ -432,7 +429,8 @@
     "boards",
     "#ece4c9"
    ]
-  }
+  },
+  "base_high": 0.95
  },
  "s-427_19": {
   "unverified": [
@@ -492,7 +490,8 @@
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
   ],
-  "garage": "#f1f1ec"
+  "garage": "#f1f1ec",
+  "base_high": -0.03
  },
  "s-449_36": {
   "unverified": [
@@ -552,7 +551,8 @@
   "src": [
    "aerial 2020",
    "seen from above in Google Earth, by eye, December 2026"
-  ]
+  ],
+  "base_high": -0.03
  },
  "s-460_40": {
   "unverified": [
@@ -636,7 +636,8 @@
    {
     "roof": "#b9b6ac"
    }
-  ]
+  ],
+  "base_high": -0.17
  },
  "s-338_42": {
   "unverified": [
@@ -697,7 +698,8 @@
   },
   "src": [
    "aerial 2020"
-  ]
+  ],
+  "base_high": -0.1
  },
  "s-463_86": {
   "unverified": [
@@ -758,7 +760,8 @@
   "garage": "#e6c95e",
   "src": [
    "seen in the street, October 2026"
-  ]
+  ],
+  "base_high": 0.2
  },
  "s-451_108": {
   "unverified": [
@@ -908,13 +911,33 @@
     ]
    },
    "back": {
-    "1": 2
+    "1": [
+     [
+      0.25,
+      "square"
+     ],
+     [
+      0.75,
+      "square"
+     ]
+    ]
    }
   },
   "garage": "#f3f3ee",
   "src": [
    "seen in the street, October 2026",
    "seen from above in Google Earth, by eye, December 2026"
+  ],
+  "fences": [
+   {
+    "kind": "board",
+    "side": "left",
+    "out": 0.6,
+    "from": 1.0,
+    "to": 1.8,
+    "high": 1.5,
+    "color": "#dcdcd6"
+   }
   ]
  },
  "s-467_112": {
@@ -1072,7 +1095,7 @@
     "wide": 7.3,
     "deep": 2.6,
     "at": 0.0,
-    "roof": "hip",
+    "roof": "flat",
     "posts": "turned",
     "wrap": "right",
     "along": 4.4,
@@ -1091,7 +1114,8 @@
     "shingles",
     "#dfe2d2"
    ]
-  }
+  },
+  "base_high": 0.8
  },
  "s-395_145": {
   "src": [

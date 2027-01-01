@@ -18,7 +18,7 @@ from shapely.geometry import Point
 SWEPT, BLUE, PICKETS = "1289132281", "1289132298", "1289132300"
 IDS = {SWEPT, BLUE, PICKETS}
 BUSHES = {  # shares of the front, metres before the porch, radius, height
-    SWEPT: ((0.1, 0.27, 0.44, 0.61, 0.98), 0.9, 0.5, 1.5),
+    SWEPT: ((0.1, 0.27, 0.44, 0.82, 0.98), 0.9, 0.5, 1.5),
     PICKETS: ((0.08, 0.27, 0.46, 0.62), 0.8, 0.55, 1.0),
 }
 

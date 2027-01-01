@@ -10,7 +10,7 @@ import { MeshoptDecoder } from 'meshoptimizer';
 import { ageOf, habitOf } from '../../viewer/tree-grow-math.js';
 import { rowTrees } from '../../viewer/trees-math.js';
 import { rowProps } from '../../viewer/props-math.js';
-import { addTop, shareUnderRoof } from './sweep_geom.mjs';
+import { addTop, openSided, shareUnderRoof, wallOf } from './sweep_geom.mjs';
 
 const args = process.argv.slice(2), i = args.indexOf('--limit'), limit = i < 0 ? Infinity : Number(args.splice(i, 2)[1]), all = args.includes('--all');
 const dir = args.find(a => !a.startsWith('--')) ?? new URL('../../models/bloomfield', import.meta.url).pathname;
@@ -19,7 +19,7 @@ const HOUSE = /^(wall_|roof_|window|stone_|brick_)/, UP = 2; // what houses are 
 
 await MeshoptDecoder.ready;
 const io = new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({ 'meshopt.decoder': MeshoptDecoder });
-const top = new Map(), trees = [], props = [], named = new Set(), shapes = {};
+const top = new Map(), walls = [], trees = [], props = [], named = new Set(), shapes = {};
 for (const file of readdirSync(dir).filter(f => /_-?\d+_-?\d+\.glb$/.test(f))) {
   const doc = await io.read(`${dir}/${file}`), scene = doc.getRoot().listScenes()[0], { treeList, propList } = scene.getExtras();
   if (treeList) trees.push(...rowTrees(treeList));
@@ -27,7 +27,10 @@ for (const file of readdirSync(dir).filter(f => /_-?\d+_-?\d+\.glb$/.test(f))) {
   for (const node of doc.getRoot().listNodes()) for (const prim of node.getMesh()?.listPrimitives() ?? []) {
     if (!HOUSE.test(prim.getMaterial()?.getName() ?? '')) continue;
     const w = node.getWorldMatrix(), pos = prim.getAttribute('POSITION'), p = [], P = Array.from({ length: pos.getCount() }, (_, k) => { pos.getElement(k, p); return [w[0] * p[0] + w[12], -(w[10] * p[2] + w[14]), w[5] * p[1] + w[13]]; }), ix = prim.getIndices().getArray();
-    for (let t = 0; t < ix.length; t += 3) addTop(top, P[ix[t]], P[ix[t + 1]], P[ix[t + 2]], prim.getMaterial().getName());
+    for (let t = 0; t < ix.length; t += 3) {
+      const c = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]], wall = wallOf(c);
+      if (wall) walls.push(wall); else addTop(top, ...c, prim.getMaterial().getName());
+    }
   }
 }
 
@@ -68,7 +71,9 @@ for (const b of boxes) for (const o of near(b.p.x, -b.p.z)) if (o.n > b.n && !(R
 faults += say('props in each other', pairs);
 const trunk = t => { const [x, y, r] = [t.base[0], -t.base[2], 0.18]; return [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]]; };
 faults += say('trunks in props', trees.flatMap(t => near(t.base[0], -t.base[2]).filter(b => depth(b.ring, trunk(t)) > 0.04).map(b => `${t.kind} and ${b.p.kind} at ${spot(t.base[0], -t.base[2])}`)));
-faults += say('props in houses', boxes.filter(b => shareUnderRoof([...b.ring, [b.p.x, -b.p.z]].map(q => [...q, b.p.y + 0.3]), b.p.y + UP - 2.5, top).share > 0.5).map(b => `${b.p.kind} at ${spot(b.p.x, -b.p.z)}`));
+// a seat or a bin under a roof without walls, as on a station platform, stands where it should
+const SEAT = /^(bench|bin_town)$/, sheltered = p => SEAT.test(p.kind) && openSided(p.x, -p.z, p.y, walls);
+faults += say('props in houses', boxes.filter(b => !sheltered(b.p) && shareUnderRoof([...b.ring, [b.p.x, -b.p.z]].map(q => [...q, b.p.y + 0.3]), b.p.y + UP - 2.5, top).share > 0.5).map(b => `${b.p.kind} at ${spot(b.p.x, -b.p.z)}`));
 faults += say('street signs without their names', props.filter(p => p.kind === 'sign_street_name' && !(p.says?.own && p.says?.cross)).map(p => spot(p.x, -p.z)));
 for (const p of props) { const f = p.kind.replace(/^(shrub|car|lamp|utility|sign|meter|fence|hydrant|cart|signal|beacon).*/, '$1'); (shapes[f] ??= {})[p.kind] = (shapes[f][p.kind] ?? 0) + 1; }
 for (const t of trees) (shapes.tree ??= {})[t.kind] = (shapes.tree[t.kind] ?? 0) + 1;

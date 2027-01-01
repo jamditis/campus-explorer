@@ -618,7 +618,8 @@
   "roof": "#7a5146",
   "src": [
    "seen from the air, October 2026"
-  ]
+  ],
+  "base_high": -0.04
  },
  "s-654_35": {
   "front": 220,
@@ -767,7 +768,8 @@
   "src": [
    "seen from the air, October 2026",
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": -0.17
  },
  "s-640_52": {
   "front": 219,
@@ -907,7 +909,8 @@
   "roof": "#8a5a48",
   "src": [
    "aerial 2020 (roof)"
-  ]
+  ],
+  "base_high": -0.02
  },
  "s-641_71": {
   "front": 44,
@@ -2109,7 +2112,8 @@
    }
   ],
   "chimneys": [],
-  "dormers": []
+  "dormers": [],
+  "base_high": -0.06
  },
  "s-705_67": {
   "front": 40,
@@ -2164,6 +2168,7 @@
    }
   ],
   "chimneys": [],
-  "dormers": []
+  "dormers": [],
+  "base_high": 0.01
  }
 }

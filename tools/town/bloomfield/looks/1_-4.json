@@ -1557,10 +1557,16 @@
    {
     "kind": "wall",
     "side": "front",
-    "out": 8.0,
+    "out": 4.9,
     "high": 0.9,
     "color": "#74625a",
-    "over": 0
+    "over": 0,
+    "gaps": [
+     [
+      0.5,
+      1.8
+     ]
+    ]
    }
   ],
   "rail": "#e8e6df"

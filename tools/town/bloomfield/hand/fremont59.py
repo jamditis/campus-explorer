@@ -1,5 +1,5 @@
-"""59 Fremont Street (about 1895), one of the college's houses: two and a half floors of cream
-boards, one broad steep gable to the street, gables on both sides, and a porch on white
+"""59 Fremont Street (about 1895), one of the college's houses: two and a half floors of pale
+grey boards, one broad steep gable to the street, gables on both sides, and a porch on white
 posts across the front.
 
 Roofs and places are from the 2023 scan; the front and its porch are from the college's small
@@ -7,13 +7,15 @@ photograph and street-level imagery, October 2026, by eye. UNVERIFIED: the back,
 windows and doors.
 """
 
+import math
+
 import garden
 from houseparts import gabled, pitch, porch, turned, win
 from quad import Frame
 from woodhouse import House, area, clear, door, materials, rows
 
 ID = "1288467576"
-MATS, PORCH = materials("#e9e7d5", "#f3f2ea", "#5f6062", "#3a2c24", shut="#4c5a55")
+MATS, PORCH = materials("#dddfdd", "#f3f2ea", "#5f6062", "#3a2c24")
 FLOOR, EAVE, RIDGE = 41.0, 47.35, 53.05
 MAIN = (1.75, 13.7, 0.1, 10.6)
 WEST, EAST = (5.9, 9.4, 10.6, 11.2), (6.2, 9.9, -0.35, 0.1)
@@ -38,12 +40,16 @@ def building(m, ground):
     h = House(f, MATS, 38.9, 40.7, EAVE)
     mid = (MAIN[3] - MAIN[2]) / 2
     peak = [(mid, RIDGE - 0.15)]
-    wins = [win(s, 0.95, *UP, shut="lr") for s in (1.7, mid, 8.8)]
+    wins = [win(s, 0.95, *UP) for s in (1.4, 4.0, 6.5, 9.1)]
     wins += [win(mid + k, 0.8, 48.5, 49.9) for k in (-0.52, 0.52)]
-    wins += [win(mid + k, 0.42, 48.6, 49.3) for k in (-2.3, 2.3)]
     wins += [win(s, 1.0, *DOWN) for s in (1.8, 4.3, 8.9)]
     w = h.block(MAIN, {0: wins}, tops={0: peak}, skip=(1, 2, 3))[0]
     door(w, 6.4, FLOOR)
+    for s in (mid - 2.3, mid + 2.3):  # a small oval window at either side of the attic pair
+        for a, b, out, mat in ((0.33, 0.47, 0.05, "case"), (0.23, 0.37, 0.055, "glass")):
+            turns = [math.pi * k / 8 for k in range(16)]
+            ring = [w.at(s + a * math.cos(t), 48.95 + b * math.sin(t), out) for t in turns]
+            m.poly(ring, w.mats[mat])
     # the cornice at the foot of the gable, with a strip of roof on it
     f.solid(MAIN[0] - 0.5, MAIN[0], MAIN[2] - 0.45, MAIN[3] + 0.45, 47.1, 47.4, MATS["trim"], True)
     pitch(f, (MAIN[0] - 0.55, 47.4), (MAIN[0], 47.75), MAIN[2] - 0.4, MAIN[3] + 0.4, MATS["roof"],
@@ -58,8 +64,24 @@ def building(m, ground):
         f.solid(13.7, 15.6, 4.8, 8.4, 43.7, 43.87, MATS["trim"], True)
     gabled(f, MAIN, 0.5, EAVE, RIDGE, MATS["roof"], MATS["trim"], "e", 0.2, 0.55)
     f.solid(8.6, 9.3, 6.3, 7.0, 51.0, 54.1, ("brick", "wall_brick_7d4c3d", "#7d4c3d"))
-    porch(f, (-0.4, 1.75, 0.3, 11.2), FLOOR, 43.55, (0.55, 3.4, 5.2, 8.1, 10.95), PORCH, ground,
+    posts = (0.55, 3.4, 5.2, 8.1, 10.95)
+    porch(f, (-0.4, 1.75, 0.3, 11.2), FLOOR, 43.55, posts, PORCH, ground,
           (3.5, 5.1), 0.5, 0.35, 0.09)  # fmt: skip
+    for a, b in zip(posts, posts[1:], strict=False):
+        arch(f, a + 0.09, b - 0.09, 43.24, PORCH["white"])
+
+
+def arch(f, a, b, top, mat, high=0.6, count=10):
+    """A flat arch between two posts of the porch, under the beam at `top`."""
+    e, mid, half = -0.27, (a + b) / 2, (b - a) / 2
+    under = lambda n: top - high * (1 - math.sqrt(max(0, 1 - ((n - mid) / half) ** 2)))  # noqa: E731
+    marks = [a + (b - a) * k / count for k in range(count + 1)]
+    for p, q in zip(marks, marks[1:], strict=False):
+        for x, way in ((e - 0.04, -1), (e + 0.04, 1)):
+            f.face([(x, p, top), (x, q, top), (x, q, under(q)), (x, p, under(p))], mat,
+                   (way, 0, 0))  # fmt: skip
+        f.face([(e - 0.04, p, under(p)), (e - 0.04, q, under(q)), (e + 0.04, q, under(q)),
+                (e + 0.04, p, under(p))], mat, (0, 0, -1))  # fmt: skip
 
 
 def gables(f, h):

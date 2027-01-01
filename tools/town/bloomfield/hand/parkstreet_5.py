@@ -66,7 +66,7 @@ def grand(m, p, b, known, near, road, detail):
         "iron": ("metal", "trim_26282a", "#26282a"),
         "stone": looks.material("limestone", known["trim"]),
         "pale": looks.material(*known["base"]),
-        "hedge": ("grass", "fence_hedge_3f5230", "#3f5230"),
+        "hedge": ("grass", "SW_foliage_hedge_3f5230", "#3f5230"),
     }
     names = ("left", "front", "right")
     walls = {k: Face(m, ring[n], ring[n + 1], mats) for n, k in enumerate(names)}
@@ -78,6 +78,9 @@ def grand(m, p, b, known, near, road, detail):
         for s, e in gaps:  # the basement
             w.slab(s, e, low - 0.4, low + high, 0.07, "pale")
             w.slab(s, e, low + high, low + high + 0.2, 0.13, "stone")
+        for at, kind, _ in known["windows"]["front"]["1"] if name == "front" else []:
+            if kind not in sides.DOORS and abs(at * w.len - mid) > 2.6:  # its low windows
+                w.flat(at * w.len - 0.45, at * w.len + 0.45, low + 0.6, low + 1.15, "glass", 0.08)
         corner_stones(w, known["windows"][name], known["levels"], low)
     top = b["body"][0][1]
     for q in known["parapets"]:  # the raised ornaments of the parapet, of its stone

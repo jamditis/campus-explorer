@@ -1,4 +1,4 @@
-"""Eleven buildings west of the green with a part that no look can say (looks/-2_1.json): the
+"""Twelve buildings west of the green with a part that no look can say (looks/-2_1.json): the
 white rails of the steps at the side of the cream house and the balcony over them, and the two-
 family house whose porches, one over the other, have wide arches on paired white columns
 (both seen in the street, view of May 2018); the office house whose upper floor of bronze metal
@@ -49,7 +49,7 @@ from shapely.geometry import Point, Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE = (
+STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE, PARISH = (
     "s-187_167",
     "s-188_181",
     "1126027204",
@@ -61,8 +61,9 @@ STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE = 
     "s-179_201",
     "s-260_289",
     "s-272_248",
+    "s-289_251",
 )
-IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE)
+IDS = (STEPS, ARCHES, OFFICE, SHOP, DIAMONDS, COURT, ROOFS, STONES, ROW, PENT, GABLE, PARISH)
 LOOKS = Path(__file__).parent.parent / "looks"
 # the wing's corners: at the street beside the house, at its far end, behind, and under the house
 WING = [(-302.54, 192.91), (-295.4, 196.5), (-297.13, 199.65), (-304.27, 196.07)]
@@ -157,12 +158,24 @@ def arcade(h):
 def half_round(h):
     """The white half round over the pair of windows in the street gable."""
     a, b = (h.xy(*e) for e in h.main.side(h.head))
-    w, z = Wall(h.m, a, b, h.mats), h.low + h.main.low + 1.62
+    w, z = Wall(h.m, a, b, h.mats), h.low + h.main.low + 2.32
     turn = [math.pi * k / 12 for k in range(13)]
     for t, u in zip(turn, turn[1:], strict=False):
         line = [(w.len / 2 + q * math.cos(e), z + 0.7 * q * math.sin(e), 0.06)
                 for q, e in ((0.85, t), (1.0, t), (1.0, u), (0.85, u))]  # fmt: skip
         quad(w, "trim", *line)
+
+
+def lawn_sign(h):
+    """The blue and white sign of the school on two posts before the parish house, no words read."""
+    a, b = (h.xy(*e) for e in h.main.side(h.head))
+    w = Wall(h.m, a, b, {"white": looks.paint("#eeeeea"), "blue": looks.paint("#2f5f9e")})
+    s, out = w.len * 0.72, 4.2
+    z = h.ground(*w.at(s, 0, out)[:2])
+    for t in (s - 0.7, s + 0.7):
+        h.m.box(w.at(t, 0, out)[:2], w.u, (0.05, 0.05), z - 0.2, z + 1.5, w.mats["white"])
+    h.m.box(w.at(s, 0, out)[:2], w.u, (0.65, 0.03), z + 0.55, z + 1.4, w.mats["white"], bottom=True)
+    w.slab(s - 0.6, s + 0.6, z + 1.05, z + 1.35, out + 0.045, "blue", back=out + 0.03)
 
 
 def open_porches(h):
@@ -556,6 +569,7 @@ def build(m, p):
         (PENT, pent_ring),
         (GABLE, None),
         (ROOFS, None),
+        (PARISH, lawn_sign),
     ):
         if k not in rows:
             continue

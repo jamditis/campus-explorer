@@ -94,7 +94,7 @@ git config user.email "6799804+jamditis@users.noreply.github.com"
 ## Working on the viewer
 
 - Zero build step. Plain ES modules with an import map; libraries are vendored. Don't add a bundler or a CDN dependency.
-- Before changing the viewer, read from [docs/VIEWER.md](docs/VIEWER.md) the contract ("Rules", "Coordinates", "The `app` object", "`world`"), the "Review checklist" and the section of the part you change. `grep -n '^#' docs/VIEWER.md` lists the sections; don't read the whole file.
+- Before changing the viewer, read [docs/VIEWER.md](docs/VIEWER.md) (the contract and the review checklist) and the file in `docs/viewer/` for the part you change. The contract lists the sections of each file.
 - One campus, one scene. Do not add a scene switch. The viewer loads `models/main/manifest.json`; the export merges north campus into it as `n_` tiles at their real coordinates. The owner's exception ([PR #741](https://github.com/jamditis/campus-explorer/pull/741)) is Bloomfield, with the university's campus there: the same scene, squares of `models/bloomfield/` fetched only when the visitor goes there, Montclair's groups hidden until the way back.
 - `models/` is generated (campus tiles by `tools/web-export/build_web.sh`). Don't hand-edit tiles; regenerate them.
 - Take every screenshot, before/after pair and frame strip with `node tools/viewer-test/shots.mjs`, under the limits in [its README](tools/viewer-test/README.md). Do not write your own shoot script.

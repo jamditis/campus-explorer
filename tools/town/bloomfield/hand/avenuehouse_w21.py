@@ -45,7 +45,7 @@ def house(m, p, b, look):
     home = houses.House(m, row, mats, p.z, lambda x, y: road.distance(Point(x, y)))
     with m.inferred(looks.guessed(row, look).__contains__):
         home.build(2)
-    s, green = home.head, ("grass", "hedge_4d6b3c", "#4d6b3c")
+    s, green = home.head, ("grass", "SW_foliage_hedge_4d6b3c", "#4d6b3c")
     porch = next(q for q in home.parts if q not in home.solids)
     t, half = home.groups[0]
     railing(m, home, porch, s, t, half - 0.1)

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addTop, axisLow, clusters, gapSamples, humpOverGround, indexWalls, instanceLow, nearestWall, outside, partGap, passable, pointTriangle, shareUnderRoof, trench } from '../tools/web-export/sweep_geom.mjs';
+import { addTop, axisLow, clusters, gapSamples, humpOverGround, indexWalls, instanceLow, nearestWall, openSided, outside, partGap, passable, pointTriangle, shareUnderRoof, trench, wallOf } from '../tools/web-export/sweep_geom.mjs';
 
 test('clusters join diagonal neighbours and split at a gap, keeping points that share a cell', () => {
   const pts = [[0, 0], [0.1, 0.1], [0.5, 0.5], [1, 1], [3, 1], [3.5, 1]].map(([x, y]) => ({ x, y }));
@@ -112,6 +112,17 @@ test('a tree inside a building is found; one beside it, over it or with a branch
   assert.equal(shareUnderRoof(column(9.6, 5), 0, top).share, 0); // within 1 m of the roof's edge
   assert.equal(shareUnderRoof(column(20, 5), 0, top).share, 0);
   assert.equal(shareUnderRoof(column(5, 5).map(([x, y, h]) => [x, y, h + 8]), 8, top).share, 0); // stands on the roof
+});
+
+test('a place under a roof is open when no walls stand round it, and shut inside four walls', () => {
+  const ring = [[0, 0], [10, 0], [10, 10], [0, 10]], side = k => { const [p, q] = [ring[k], ring[(k + 1) % 4]]; return [[[...p, 0], [...q, 0], [...q, 3]], [[...p, 0], [...q, 3], [...p, 3]]]; };
+  const walls = ks => ks.flatMap(side).map(wallOf);
+  assert.deepEqual(wallOf(side(0)[0]), [0, 0, 10, 0, 0, 3]);
+  assert.equal(wallOf([[0, 0, 3], [10, 0, 3], [10, 10, 4]]), null); // a roof
+  assert.equal(openSided(5, 5, 0, walls([0, 1, 2, 3])), false);
+  assert.equal(openSided(5, 5, 0, walls([0])), true); // one wall at its back
+  assert.equal(openSided(5, 5, 0, []), true); // a platform's roof on posts
+  assert.equal(openSided(5, 5, 4, walls([0, 1, 2, 3])), true); // on the roof, over the walls
 });
 
 test('gapSamples: grid points over paving where a surface lies within a set depth under it (#307 tufts)', () => {

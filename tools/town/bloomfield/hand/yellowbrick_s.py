@@ -19,7 +19,7 @@ from letters import word, write
 
 ID = "1316392826"
 P0, P1 = (3.9, 393.26), (41.66, 373.67)
-STONE = ["limestone", "#b9aa8c"]
+STONE = ["limestone", "#cdc6b6"]
 COURTS = [(5.6, 8.2), (15.4, 18.0), (27.6, 30.2)]
 DEEP, CUT = 6.0, 28.9
 LONG = math.dist(P0, P1)

@@ -100,6 +100,10 @@ class Site:
         out = [self.xy(*q) for q in ring]
         base = self.low if foot is None else self.low + foot
         look = {"parapet": 0.0 if crown or bare else 0.5} | look
+        if "wall" in look:  # one brick down to the ground
+            look = {"base": look["wall"]} | look
+        if crown and self.simple:
+            look = {"cornices": []} | look
         if bare:
             look = {"cornices": []} | look
         elif not crown:
@@ -321,6 +325,7 @@ LONG = 62.0
 SOFFIT, EAVE, OVER, PITCH = 10.75, 11.0, 1.05, 0.55
 GYM = [(53, 11), (73.5, 10.9), (76.7, 14.3), (76.8, 27.6), (73.1, 30.3), (53, 30.3)]
 HALL = [(50.8, 63.9), (52.9, 48.6), (79.9, 53.3), (77.4, 69.6)]
+LINK_RING = [(58.2, 32.0), (72.4, 32.0), (72.4, 52.3), (58.2, 49.8)]
 FLAT = [  # the later parts: outline, height, windows by side
     ([(42.5, 12.2), (53, 12.2), (53, 30.8), (42.5, 30.8)], 8.2, {"front": rows(4)}),
     ([(3.6, 41.9), (12.5, 41.9), (12.5, 63.2), (3.6, 63.2)], 5.2, {"right": [], "back": rows(5)}),
@@ -1005,8 +1010,19 @@ def fence(m, p, a, b, high, mat, step=2.4):
 
 
 def link(s):
-    """One blank low wall of brick with a thin dark edge, between the two halls at High Street."""
-    ring = [(58.2, 31.0), (72.4, 31.0), (72.4, 47.6), (58.2, 45.0)]
+    """One blank low wall of brick with a thin dark edge, between the two halls at High Street: a
+    narrow recess with a dark door on its left, a second box a little higher behind its right end.
+    UNVERIFIED: how deep the recess is, how large the box."""
+    ring = LINK_RING
+    door = s.wall((70.2, 30.2), (70.2, 32.0))
+    door.flat(0, door.len, s.low - 1.5, s.low + 2.9, "wall")
+    sill = s.p.z(*door.at(0.85, 0, 0.3)[:2])
+    door.slab(0.35, 1.35, sill, sill + 2.1, 0.04, "iron")
+    s.block([(60.0, 44.0), (69.6, 44.0), (69.6, 50.6), (60.0, 49.0)], 4.3,
+            {"floors": 1, "wall": ["brick", CREAM], "parapet": 0.1,
+             "windows": {k: {"+": []} for k in SIDES}}, foot=3.0, bare=True)  # fmt: skip
+    s.m.poly([(*s.xy(*q), s.low + 4.3) for q in ((60.0, 44.0), (69.6, 44.0), (69.6, 50.6),
+                                                 (60.0, 49.0))], DECK)  # fmt: skip
     s.block(ring, 3.1, {"floors": 1, "wall": ["brick", CREAM], "parapet": 0.1,
                         "windows": {k: {"+": []} for k in SIDES}}, bare=True)  # fmt: skip
     top = [(*s.xy(*q), s.low + 3.1) for q in ring]
@@ -1265,7 +1281,7 @@ def street_wall(s):
     """High Street lies lower: a wall of brown concrete along its sidewalk, a long stair beside the
     folded screen, the drive between two high white walls with its paint."""
     m, p = s.m, s.p
-    brown = ("concrete", "stone_8d7a68", "#8d7a68")
+    brown = looks.material("concrete", "#b08672")
     line = LineString([(-410.4, 420.6), (-402.2, 436.6), (-392.6, 455.4), (-390.4, 459.6)])
     q = list(line.segmentize(4).coords)
     for a, b in zip(q, q[1:], strict=False):
@@ -1325,6 +1341,7 @@ def central(m, p):
     s = Site(m, p, C_AT, C_TURN, C_LOW, TILE[CENTRAL], BRICK2)
     s.mats |= {"white": SNOW, "oak": OAK, "edge": s.mats["edge"], "dark": looks.paint("#2f2c2a")}
     brown = {"frame": "#5a4636"}
+    s.mats["frame"] = looks.paint("#5a4636")
     # the ground falls away from High Street: there the lower floor lies in the earth but for the
     # south; a group of four arched windows is 5.4 m long
     long = WINGS[2][1] - WINGS[0][1]
@@ -1403,9 +1420,9 @@ def central(m, p):
     south_bay(s)
     for y in (37.0, 18.0):  # short square stacks at the ends of the middle roof
         q = s.xy(4.6, y)
-        m.box(q, s.u, (0.75, 0.75), C_LOW + 8.4, C_LOW + 13.4, s.mats["wall"])
+        m.box(q, s.u, (0.75, 0.75), C_LOW + 8.4, C_LOW + 12.3, s.mats["wall"])
         for k, e in enumerate((0.1, 0.2, 0.08)):
-            z = C_LOW + 13.4 + 0.18 * k
+            z = C_LOW + 12.3 + 0.18 * k
             m.box(q, s.u, (0.75 + e, 0.75 + e), z, z + 0.18, s.mats["wall"], bottom=True)
     grey, pale = looks.paint("#9a9d9c", "metal"), looks.paint("#d6d7d2", "metal")
     for x, y, a, b in ((12.6, 44.6, 1.0, 2.6), (12.2, 9.6, 1.0, 2.6)):
@@ -1635,8 +1652,8 @@ def shelter(m, p):
     in the street, October 2026; the two slopes and the ridge: seen from above in Google Earth, by
     eye, December 2026. UNVERIFIED: how many posts it has, which way the ridge runs."""
     at, u, long, deep, low, rise = (-411.27, 354.38), (0.91051, -0.41348), 8.2, 4.2, 2.55, 0.6
-    steel, rib = looks.paint("#24483a", "metal"), looks.paint("#25574b", "metal")
-    sheets = looks.material("boards", "#2b6457")
+    steel, rib = looks.paint("#24483a", "metal"), looks.paint("#1d4a3d", "metal")
+    sheets = looks.material("boards", "#255a48")
 
     def spot(x, y):
         return at[0] + u[0] * x - u[1] * y, at[1] + u[1] * x + u[0] * y
@@ -1652,6 +1669,7 @@ def shelter(m, p):
         for k in range(1, 20):
             a, b = long * k / 20 - 0.03, long * k / 20 + 0.03
             m.poly([pt(a, lo, 0.04), pt(b, lo, 0.04), pt(b, hi, 0.04), pt(a, hi, 0.04)], rib)
+    m.box(spot(long / 2, mid), u, (long / 2, 0.12), top(mid) - 0.02, top(mid) + 0.07, steel)
     rim = [pt(0, 0), pt(long, 0), pt(long, mid), pt(long, deep), pt(0, deep), pt(0, mid)]
     for a, b in zip(rim, [*rim[1:], rim[0]], strict=True):  # its edge
         m.poly([(*a[:2], a[2] - 0.2), (*b[:2], b[2] - 0.2), b, a], steel)
@@ -1743,7 +1761,7 @@ def footprint():
         box(4.2, 12.3, 31, 30.7).exterior.coords,
         box(0.2, 12.3, 4.3, 30.7).exterior.coords,
         box(-4.9, 43.7, 3.7, 79.7).exterior.coords,
-        [(58.3, 31.1), (72.3, 31.1), (72.3, 47.4), (58.3, 44.8)],
+        LINK_RING,
     ]
     more = [WINGS, box(1, 18.5, 12, 36.5).exterior.coords, box(11, 13, 23.6, 41.4).exterior.coords]
     return unary_union(
