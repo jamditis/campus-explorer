@@ -2,6 +2,8 @@
 // Strings only: no three import. look.js joins them into three's chunks once; by day the block is skipped.
 // UNVERIFIED looks, set by calculation and by eye.
 
+import { LAMP_SHADE } from './footing-glsl.js';
+
 const PARS = `#ifdef STANDARD
 uniform vec4 lampBox; // the map: middle x and z, 1 / size (1/m), strength (0 by day)
 uniform vec3 lampRgb;
@@ -20,9 +22,11 @@ if ( lampBox.w > 0.0 ) {
     e /= 1.0 + 0.8 * e * wxGround.y; // snow throws all light back: a camera closes for it, and the grain of the snow stays. Here, on what level ground gets, and not further down, where the lamp's angle is in it
     if ( e > 0.002 && up < 18.0 ) {
       vec3 to = normalize( vec3( l.x, up > 0.0 ? max( up, 0.6 * length( l.xy ) ) : up, l.y ) ); // never from lower than 30 degrees: a mast stands low in the map, and light from so low lays a white glaze on grass seen from the ground
+      #ifndef WALKER // a body before the eye gets what the ground does, or it shines beside the ground it stands on
       e /= max( abs( to.y ), 0.35 ); // the map holds what level ground gets: what faces the lamp gets more
+      #endif
       e /= 1.0 + max( - up, 0.0 ) * max( - up, 0.0 ) / 25.0; // crowns and upper floors, over the lamp
-      e *= 1.0 - smoothstep( 9.0, 18.0, up ); // a road below the terrace that the lamp stands on
+      e *= 1.0 - smoothstep( 9.0, 18.0, up ); // a road below the terrace that the lamp stands on${LAMP_SHADE}
       directLight.direction = normalize( ( viewMatrix * vec4( to, 0.0 ) ).xyz );
       directLight.color = lampRgb * e;
       directLight.visible = true;

@@ -3,7 +3,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { GIRTH, clamp, ease, gait, half, smooth } from './avatar-math.js';
+import { FOOTING } from './footing-glsl.js';
+import { GIRTH, TRUNK, clamp, ease, gait, half, smooth } from './avatar-math.js';
 
 const LOOPS = ['walk', 'jog', 'sprint'], SIDES = ['L', 'R'];
 const FEEL_UP = 0.55, FEEL_DOWN = 0.6; // m over and under the feet where a foot looks for its ground
@@ -24,7 +25,7 @@ export function createAvatar(app, group) {
   function thins(material) {
     const base = material.onBeforeCompile; material.customProgramCacheKey = () => 'walker';
     material.onBeforeCompile = (sh, r) => {
-      base.call(material, sh, r); sh.uniforms.wkFade = fade;
+      base.call(material, sh, r); sh.uniforms.wkFade = fade; sh.fragmentShader = `#define WALKER\n${sh.fragmentShader}`; // it throws no such shadow on itself
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nuniform float wkFade;')
         .replace('#include <alphatest_fragment>', '#include <alphatest_fragment>\n  if (wkFade < 1.0 && fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) >= wkFade) discard;');
     };
@@ -82,7 +83,7 @@ export function createAvatar(app, group) {
    */
   function step(dt, { at, yaw, grounded }) {
     const jump = !(dt > 0) || !had; had = true;
-    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); group.position.copy(at).add(aside);
+    const dx = at.x - last.x, dz = at.z - last.z, gone = jump ? 0 : Math.hypot(dx, dz), sprung = gone > 2; last.copy(at); floor = grounded || jump ? at.y : Math.min(floor, at.y); group.position.copy(at).add(aside);
     if (jump) { heading = yaw; pace = turning = lean = gaze = air = flown = sunk = 0; landing = 1; for (const s of SIDES) feet[s].h = 0; still = false; body?.own?.reset(); }
     const speed = jump || sprung ? 0 : gone / dt;
     if (still && speed === 0 && grounded && Math.abs(gazeOf(yaw) - gaze) < 0.01) {
@@ -163,7 +164,16 @@ export function createAvatar(app, group) {
     const fwd = _fwd.set(-Math.sin(heading), 0, -Math.cos(heading));
     for (const s of SIDES) leg(s, feet[s].h + feet[s].lift - sunk, feet[s].n, fwd);
   }
-  const _fwd = new THREE.Vector3();
+  const _fwd = new THREE.Vector3(); let floor = 0; // the height it stands on, or left in a jump
+
+  /** Where the body is now, for what it keeps off the ground (look.js `setWalker`). False while there is none. */
+  function footing(at) {
+    if (!body) return false; const { bone, id } = body, put = (name, b, down = 0) => { b.getWorldPosition(_v); _v.y -= down; const p = at[FOOTING[name]]; p.set(_v.x, _v.y, _v.z, p.w); };
+    put('hips', bone.hips); put('head', bone.head); at[FOOTING.head].w = TRUNK[id];
+    for (const s of SIDES) { put(`heel${s}`, bone[`foot${s}`], ANKLE); put(`toe${s}`, bone[`toe${s}`], BALL); }
+    at[FOOTING.toeL].w = floor; return true;
+  }
+  app.look.setWalker(group, footing);
 
   return { wear, step, set solid(v) { fade.value = v; inner.visible = v > 0; }, get still() { return still; }, get heading() { return heading; } };
 }

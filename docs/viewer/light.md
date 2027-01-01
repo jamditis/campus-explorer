@@ -103,7 +103,8 @@ following the camera; a still view is not redrawn.
   texel holds the way to its lamp, the lamp's height and the light on level ground; every Standard material makes one light
   of it. The map lies round the view, a kilometre wide, two from the air (1024 texels, 512 on a phone); it is painted on the
   CPU after dark only, when the view has moved an eighth of it or lamps came in with a tile. It has one colour, so a blue phone
-  keeps its glow alone, and no shadows: light reaches round a corner. Falling rain and snow shine in the lamps
+  keeps its glow alone, and knows no objects: light reaches round a corner, and only a walking character throws a shadow in it (see "Walking character" in [walking.md](walking.md)). What faces a lamp gets up to 2.9 times
+  the light of level ground there, a character never more than that ground (UNVERIFIED, by eye: with more it shone). Falling rain and snow shine in the lamps
   nearest the view (`nearestLamps`; 4 on Low, 6 on Medium, 8 on High, `QUALITY.lamps`). UNVERIFIED colours and strengths, set by eye.
   Inside an open parking deck the build names what the deck's own lamps light (`deck_lit_…`, `redhawkdeck/materials.py`): those
   walls, slabs and tubes glow in their own colour after dark (`litSurface`), so its floors stand lit behind the openings. The gas station on US 46 is
