@@ -2,7 +2,7 @@
 // paving) is lit as lying ground up to its edges (normals.mjs): a corner whose normal leans toward a steep face
 // beside it, or that a cut took from such a corner, showed as a dark line along the seams of the scripted areas.
 // Runs on the committed tiles' copies in _site; no committed tile changes.
-//   node ground_normals.mjs MODELS_DIR
+//   node ground_normals.mjs MODELS_DIR      (can be shared out, share.mjs)
 import { NodeIO } from '@gltf-transform/core';
 import { ALL_EXTENSIONS, EXTMeshoptCompression } from '@gltf-transform/extensions';
 import { MeshoptEncoder, MeshoptDecoder } from 'meshoptimizer';
@@ -11,6 +11,8 @@ import { kind, upness } from './pave.mjs';
 import { toModel } from './glbcut.mjs';
 import { Cells, Ground, UP } from './edges.mjs';
 import { ASTRAY, inOrder, probes, straighten, underSeam } from './normals.mjs';
+import { having } from './outline.mjs';
+import { mine, out as outOf } from './share.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const dir = process.argv[2];
@@ -53,18 +55,18 @@ function* grounds(doc) {
 }
 
 // the lying ground of every tile beside the standing faces: both sides of a seam may be in different tiles
-const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), beside = new Cells(), lying = new Ground();
+const files = readdirSync(dir).filter(f => f.endsWith('.glb')).sort(), todo = mine(dir, files), beside = new Cells(), lying = new Ground();
 const each = (P, tris, fn) => { for (let t = 0; t < tris.length; t += 3) fn(P[tris[t]], P[tris[t + 1]], P[tris[t + 2]]); };
-for (const f of files) if (!WIDE.test(f)) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
+for (const f of todo) if (!WIDE.test(f)) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
   each(P, tris, (a, b, c) => { if (Math.abs(upness(a, b, c)) < UP) for (const p of probes(a, b, c) ?? []) beside.add(...p); });
 }
-for (const f of files) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
+for (const f of having(dir, files, (_, [x0, y0, x1, y1]) => beside.meets([x0, y0], [x1, y1], [x0, y0]))) for (const { P, tris } of grounds(await io.read(`${dir}/${f}`))) {
   each(P, tris, (a, b, c) => { if (upness(a, b, c) >= UP && beside.meets(a, b, c)) lying.add(a, b, c); });
 }
 const hidden = (a, b, c) => underSeam(a, b, c, (x, y) => lying.all(x, y));
 
 let corners = 0, tiles = 0;
-for (const f of files.filter(f => f !== 'skirt.glb')) {
+for (const f of todo.filter(f => f !== 'skirt.glb')) {
   const doc = await io.read(`${dir}/${f}`);
   let here = 0;
   for (const { w, P, N, tris, parts } of grounds(doc)) {
@@ -105,6 +107,6 @@ for (const f of files.filter(f => f !== 'skirt.glb')) {
   tiles++;
   doc.getRoot().listExtensionsUsed().find(e => e.extensionName === 'EXT_meshopt_compression')?.setEncoderOptions({ method: EXTMeshoptCompression.EncoderMethod.FILTER });
   const path = `${dir}/${f}`;
-  writeFileSync(path, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
+  writeFileSync(`${outOf(dir)}/${f}`, keepShared(await io.writeBinary(doc), sharedRefs(doc.getRoot().listTextures().map(t => t.getURI()), path, path)));
 }
 console.log(`ground normals: ${corners} corners lit as the ground they lie in, in ${tiles} tiles`);

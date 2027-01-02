@@ -392,3 +392,15 @@ test('levels: a lattice tower keeps its braces as far as its legs, and a frame o
   const frame = { ...own, P: Float32Array.from([...ring(5, 8), ...ring(5.05, 7.95)]), I: Uint32Array.from(sides) };
   assert.ok(run([frame], 1).every(m => m.I.length === 0));
 });
+
+test('levels: a rule for a lamp counts for the squares that have that lamp', { skip }, async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'lamps-')); t.after(() => rmSync(dir, { recursive: true }));
+  const { Document, NodeIO } = need('@gltf-transform/core'), { lampsSaid } = await at('levels.mjs'), io = new NodeIO();
+  const write = async (f, material, object) => {
+    const doc = new Document(), buffer = doc.createBuffer(), pos = doc.createAccessor().setType('VEC3').setArray(new Float32Array(9)).setBuffer(buffer);
+    doc.createScene().addChild(doc.createNode(object).setMesh(doc.createMesh(object).addPrimitive(doc.createPrimitive().setAttribute('POSITION', pos).setMaterial(doc.createMaterial(material))))); await io.write(join(dir, f), doc);
+  };
+  await write('a.glb', 'SW_brick_base', 'wall'); await write('b.glb', 'deck_lit_tube', 'tube'); await write('c.glb', 'deck_lit_tube', 'tube'); await write('d.glb', 'deck_lit_exit', 'sign');
+  const said = (...files) => lampsSaid(dir, files), none = said();
+  assert.equal(said('a.glb'), none, 'no lamp, no question'); assert.notEqual(said('b.glb'), none); assert.equal(said('a.glb', 'b.glb'), said('c.glb')); assert.notEqual(said('d.glb'), said('b.glb'));
+});
