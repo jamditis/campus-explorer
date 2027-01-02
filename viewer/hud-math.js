@@ -40,6 +40,9 @@ export function formatElevation(y, rough = false) {
   return `${rough ? 'about ' : ''}${Math.round(y / FT)} ft · ${rough ? Math.round(y) : y.toFixed(1)} m NAVD88`;
 }
 
+/** The N of the small map stands this far inside its rim, in pixels. */
+export const NORTH_PX = 9;
+
 /**
  * Camera offset from the orbit target that looks due true north, keeping horizontal distance
  * `r`. Grid north (-Z) is `convDeg` east of true north, so true north is at grid bearing -convDeg.

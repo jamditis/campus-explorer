@@ -11,7 +11,7 @@ import { dirOf, resolveUri, imageIndex, imageUri, textureKey, createTextureShare
 import { nearFor, chooseTiles, loadOrder, nearness, pointsOf, bytesOf, contentsOf, guessContents, createAsks, createWay, ASK_M, KEEP } from './near-math.js';
 import { inCampusBox } from './pose-math.js';
 import { withFullRange } from './treelod-math.js';
-import { fetchBytes, retryWait, SETTLE_FAILS } from './fetching.js';
+import { bring, fetchBytes, fetchJson, retryWait, SETTLE_FAILS } from './fetching.js';
 import { scanDown, surfacesDown } from './ground-math.js';
 import { compileReady } from './compile.js';
 import { createUpload, STEP } from './upload.js';
@@ -106,6 +106,8 @@ export function createWorld(app, prepare, release = () => {}) {
   const nameOf = file => file.replace('.glb', '').split('/').pop();
   let tiles = [], solids = createSolids(), token = 0, abort = null, base = '', paused = false, resume = null;
   let campusHeld = false, campusSolids = null, guest = null; // another place (away.js) has solids of its own, the campus's wait here
+  let landAsked = false; // the net of heights for the land past the far land's edge (horizon.js): once, when the far land is in, tried until it is there (fetching.js)
+  const closeLand = () => { if (landAsked || !horizon.open) return; landAsked = true; bring(() => fetchJson('./viewer/horizon.json')).then(net => { horizon.close(net); app.invalidate(true); }).catch(e => console.error(e)); };
   let farWanted = false; // another place is in, and the far country that it shares with the campus is not: it comes now (bringHorizon)
   let resting = false, light = new AbortController(); // resting: another place loads, and has the whole line; light: the levels that are on their way
   let near = null, begins = null;        // { ring or byEye, cap, levels } (near-math.js), and where the walk begins, until the opening view is left. null: every tile stays
@@ -253,7 +255,8 @@ export function createWorld(app, prepare, release = () => {}) {
       const far = horizon.from(root), wanted = () => my === token && tile.state !== 'dropped';
       await toChip(root, wanted); if (far && far !== root) await toChip(far, wanted, { alone: true });
       if (!wanted()) { for (const o of new Set([root, far ?? root])) free(o); release(root); return; }
-      if (far) horizon.add(tile.far = far); if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
+      if (far && far !== root) collect(far, tile); // before a place cuts its box out of it: the tree for picks is of the whole land
+      if (far) { horizon.add(tile.far = far); closeLand(); } if (far !== root) group.add(root); tile.root = root; tile.state = 'ready'; tile.fails = 0; // still asked for: see letGo
       replaced(tile);
       if (tile.square || tile.levels) updateLevels(); // its square shows it once all of its tiles are in
       if (tile.stand) dropStand(tile);
@@ -814,7 +817,7 @@ export function createWorld(app, prepare, release = () => {}) {
     return guest ? null : scanDown(top => { const c = new THREE.Raycaster(_o.set(x, top, z), DOWN); c.layers.enableAll(); return told(onLevel(c, top + 500)); }, skyTop());
   }
 
-  const PICK_M = 8000, PICK_MS = 15000; // how far a pick sees; the longest that an exact one waits for the tiles of what it meets
+  const PICK_M = 8000; // how far a pick sees
   function rayAt(clientX, clientY) {
     const r = app.canvas.getBoundingClientRect(), caster = new THREE.Raycaster(); caster.firstHitOnly = true; caster.layers.enableAll(); // the parts of a page are met too (parts.js)
     caster.setFromCamera(new THREE.Vector2(((clientX - r.left) / r.width) * 2 - 1, -((clientY - r.top) / r.height) * 2 + 1), camera); return caster;
@@ -830,22 +833,6 @@ export function createWorld(app, prepare, release = () => {}) {
     return { point: low.point, normal, distance: low.distance, object: low.object, rough: true };
   }
   const pick = (clientX, clientY) => firstOn(rayAt(clientX, clientY));
-  /**
-   * The same on the full tiles: those over the place that the ray meets are asked for by name, and it is cast again when they are in, until all are in over
-   * what it meets: that place may lie in the next square, where a tile to come may stand before it. Where they do not come, `rough`, and null in a town.
-   */
-  async function pickExact(clientX, clientY) {
-    const caster = rayAt(clientX, clientY), end = performance.now() + PICK_MS, my = token, on = (f, hit) => f(hit.point.x, hit.point.z);
-    // the last level where all tiles over the spot are in: another tile of its square is still to come, none over this spot
-    const meet = () => { const hit = firstOn(caster); return hit?.rough && on(isReady, hit) ? raycast(caster.ray.origin, caster.ray.direction, PICK_M) : hit; };
-    let hit = meet();
-    while (hit && !on(isLoaded, hit) && performance.now() < end) {
-      on(prioritize, hit); while (!on(isLoaded, hit) && performance.now() < end) await sleep(50);
-      if (my !== token) return null;
-      hit = meet();
-    }
-    return !hit || on(isReady, hit) ? hit : guest ? null : { ...hit, rough: true }; // in a town only the plain ground stands there, and a roof may come over it
-  }
 
   // ---- capsule against walls (walk mode) ----
   const _seg = new THREE.Line3(), _box = new THREE.Box3(), _lbox = new THREE.Box3(), _inv = new THREE.Matrix4();
@@ -1033,7 +1020,7 @@ export function createWorld(app, prepare, release = () => {}) {
     load, loadAll, startIn,
     /** Bytes of the full versions that lite leaves out: `loadAll` brings them. */
     get fuller() { return tiles.reduce((s, t) => s + (t.full?.bytes ?? 0), 0); },
-    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pickExact, pushOut, warm, unbuiltOver,
+    foresee, foreseen, dispose, raycast, groundAt, groundsAt, roughGroundAt, topAt, pick, pushOut, warm, unbuiltOver,
     /**
      * The `ring` (m) and the `cap` (bytes), what the tiles in memory hold (`held`, bytes), the files that are asked for and not
      * in (`waiting`), and those within the ring that the cap leaves out (`cut`). null when every tile stays.
@@ -1090,7 +1077,7 @@ export function createWorld(app, prepare, release = () => {}) {
       retryLater(token); updateLevels();
     },
     /** Collision, picks and ground height use the guest's roots only (addGuest), until clearGuest. `level(x, z)`: the height of its land, also where a building stands; `squares`: answers isReady, isLoaded and prioritize there (town-squares.js). */
-    useGuest({ level = null, squares = null, land = null, net = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land, net); },
+    useGuest({ level = null, squares = null, land = null } = {}) { campusSolids ??= solids; solids = createSolids(); guest = { level, squares }; horizon.leaveOut(land); closeLand(); },
     addGuest(root) { collect(root); },
     /** The guest's own land is in: what is missing of the far country comes, and nothing else of the campus. */
     bringHorizon() { if (farWanted || !guest) return; farWanted = true; pump(token); },
