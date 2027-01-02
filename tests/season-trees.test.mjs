@@ -34,3 +34,8 @@ test('of several days asked for one after the other the last one stays', async (
   broken = false; const p = page(); await until(() => p.far()); p.trees.setSeason(december()); p.trees.setSeason(seasonAt(dayOf(6, 21))); await wait(40);
   assert.equal(p.down(), 0); assert.equal(p.trees.day, dayOf(6, 21)); assert.equal(woodsBare(p.look.woods), 0);
 });
+test('the trees are settled once they wear the day that was asked for, also when its picture does not come', async () => {
+  broken = false; const p = page(); await until(() => p.trees.cardsSettled && p.far()); assert.equal(p.trees.settled, true, 'in summer');
+  const worn = p.trees.setSeason(december()); assert.equal(p.trees.day, dayOf(12, 23), 'the day that was asked for'); assert.equal(p.trees.settled, false, 'and not worn yet'); assert.equal(p.down(), 0);
+  await worn; assert.equal(p.trees.settled, true); assert.ok(p.down() > 0.6);
+});

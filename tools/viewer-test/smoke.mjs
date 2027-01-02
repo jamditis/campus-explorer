@@ -687,6 +687,7 @@ try {
       await p.tap('#welcome-find');
       assert.ok(await p.evaluate(() => getComputedStyle(document.querySelector('.load-body')).visibility === 'visible' && document.getElementById('welcome').hidden), 'phone profile: nothing shows after the choice that the campus loads');
       await viewReady(p); await lighten(p, FAR.lite);
+      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search'); // before a press on another control takes it
       const sky = () => p.evaluate(() => { const { app: a } = window.__campus; return { live: a.time.live, late: Math.abs(Date.now() - a.time.date), weather: a.weather.name, now: a.weatherNow.on, hash: location.hash }; });
       let s = await sky();
       assert.deepEqual([s.live, s.late < 120000, s.weather, s.now], [true, true, 'fog', true], 'the campus does not open as it is now');
@@ -698,7 +699,6 @@ try {
       await p.evaluate(() => document.getElementById('sky-now').click()); s = await sky(); assert.equal(await p.getAttribute('#sky-now', 'aria-pressed'), 'true');
       await p.evaluate(() => document.getElementById('sky-close').click()); assert.deepEqual([s.weather, s.now, phone.asked], ['fog', true, 1]);
       assert.equal(await p.evaluate(() => window.__campus.app.world.near.ring), 120);
-      await comes(p, PHONE_S, 'phone profile: the search box does not have the cursor after Find on the card', () => document.activeElement?.id === 'search');
       assert.equal(await p.evaluate(() => localStorage.getItem('campus-welcome')), '1', 'the welcome card would come back');
       await p.evaluate(() => document.activeElement.blur());
       if (!await p.isVisible('#menu:not([hidden])')) await p.tap('#menu-call');
