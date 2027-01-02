@@ -12,6 +12,7 @@ const STICK_ZONE = 0.45; // left share of the canvas that spawns the move stick
 const PAD_DEAD = 0.15;
 const PAD_LOOK_RATE = 2.4; // rad/s at full deflection
 const PINCH_SCALE = 100; // px of pinch per unit of zoom
+const CLICK_PX = 4; // a press that moves the mouse farther than this is a drag, no click
 const WHEEL_SCALE = 100; // px of wheel per unit of zoom
 
 const USED_CODES = new Set([
@@ -135,7 +136,8 @@ export function createInput(canvas, overlay, options = {}) {
   let mode = 'fly';
   let kind = 'keyboard';
   let locked = false;
-  let lockFailed = false;
+  let asking = false; // a request for the mouse that the browser has not answered
+  let wanted = false; // a click asked for the mouse and was refused: the next moves ask again
   let touchSeen = false;
   let savedTouchAction = null;
 
@@ -144,7 +146,8 @@ export function createInput(canvas, overlay, options = {}) {
   let lookX = 0;
   let lookY = 0;
   let zoom = 0;
-  let mouseDrag = null; // pointerId of a primary-button fallback drag
+  let mouseDrag = null; // { id, x, y, far }: a drag with the primary button while the mouse is free; far: pixels so far
+  let dragged = false; // the click that comes now only ends a drag
   let buttonRise = 0;
   let padJumpWas = false;
 
@@ -286,24 +289,43 @@ export function createInput(canvas, overlay, options = {}) {
   // --- mouse ---
   const canLock = typeof canvas.requestPointerLock === 'function';
 
-  on(canvas, 'click', (e) => {
-    if (!enabled || !canLock || locked || e.pointerType === 'touch') return;
-    if (lockFailed) return;
+  /**
+   * Ask the browser for the mouse. A refusal counts for this request only. Chrome refuses (SecurityError) for a moment after
+   * Escape has freed the mouse, and sends no event when that moment is over.
+   */
+  function askForMouse() {
+    if (asking) return;
+    asking = true;
+    const over = () => { asking = false; };
     try {
       const p = canvas.requestPointerLock();
-      if (p && typeof p.catch === 'function') p.catch(() => { lockFailed = true; });
+      if (p && typeof p.then === 'function') p.then(over, over);
     } catch {
-      lockFailed = true;
+      asking = wanted = false;
     }
+  }
+  on(canvas, 'click', (e) => {
+    if (dragged) { // the view was turned: the mouse stays free, and nothing under it is picked
+      dragged = false;
+      e.stopImmediatePropagation();
+      return;
+    }
+    if (!enabled || !canLock || locked || e.pointerType === 'touch') return;
+    wanted = true;
+    askForMouse();
   });
+  // a press or a key for something else takes the click back
+  on(win, 'pointerdown', () => { wanted = dragged = false; }, { capture: true });
+  on(win, 'keydown', (e) => { if (!USED_CODES.has(e.code)) wanted = false; }, { capture: true });
   on(doc, 'pointerlockchange', () => {
     const now = doc.pointerLockElement === canvas;
     if (now === locked) return;
     locked = now;
+    asking = wanted = false;
     if (locked) setKind('keyboard');
     emitChange();
   });
-  on(doc, 'pointerlockerror', () => { lockFailed = true; });
+  on(doc, 'pointerlockerror', () => { asking = false; });
   on(doc, 'mousemove', (e) => {
     if (!enabled || !locked) return;
     lookX += e.movementX * mouseSensitivity;
@@ -340,9 +362,7 @@ export function createInput(canvas, overlay, options = {}) {
       return;
     }
     if (!enabled || e.pointerType !== 'mouse' || e.button !== 0 || locked) return;
-    // Drag-to-look only when pointer lock is not an option.
-    if (canLock && !lockFailed) return;
-    mouseDrag = { id: e.pointerId, x: e.clientX, y: e.clientY };
+    mouseDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, far: 0 };
     try { canvas.setPointerCapture(e.pointerId); } catch { /* moves still arrive over the canvas */ }
   });
 
@@ -381,8 +401,15 @@ export function createInput(canvas, overlay, options = {}) {
       }
       lookX += (e.clientX - mouseDrag.x) * mouseSensitivity;
       lookY -= (e.clientY - mouseDrag.y) * mouseSensitivity;
+      mouseDrag.far += Math.hypot(e.clientX - mouseDrag.x, e.clientY - mouseDrag.y);
+      dragged = mouseDrag.far > CLICK_PX;
       mouseDrag.x = e.clientX;
       mouseDrag.y = e.clientY;
+      return;
+    }
+    // the browser lets a click count for a while (userActivation): until then each move asks for what the click wanted
+    if (wanted && !locked && e.pointerType === 'mouse' && !e.buttons) {
+      if (enabled && win.navigator?.userActivation?.isActive) askForMouse(); else wanted = false;
     }
   });
 
@@ -413,6 +440,7 @@ export function createInput(canvas, overlay, options = {}) {
     lookTouches.clear();
     pinchDist = 0;
     mouseDrag = null;
+    wanted = dragged = false;
     lookX = 0;
     lookY = 0;
     zoom = 0;
