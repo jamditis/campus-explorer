@@ -215,8 +215,9 @@ app.openTime = () => { if (app.live) app.time.live || app.followTime(); else app
 app.openWeather = opts => { if (app.live) app.weatherNow.follow(opts); else if (app.weather.name !== 'clear' || app.weather.state.wet || app.weather.state.white) app.weather.set('clear', opts); };
 
 // ---- size and quality ----
+let tall = innerHeight; // kept: to read it in each picture makes the browser lay the page out first
 function resize() {
-  const w = innerWidth, h = innerHeight;
+  const w = innerWidth, h = tall = innerHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); app.look.resize();
   app.emit('resize', { width: w, height: h }); app.invalidate();
 }
@@ -589,19 +590,19 @@ navigator.getBattery?.().then(b => {
 }).catch(() => {});
 /** Seconds since the last input: what moves by itself rests after a while (viewer/weather.js). */
 app.sinceInput = () => (performance.now() - swayUntil + SWAY_IDLE_MS) / 1000;
-const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const calm = matchMedia('(prefers-reduced-motion: reduce)'); let reduced = calm.matches; calm.addEventListener('change', () => { reduced = calm.matches; }); // kept, as `tall` is
 /** Whether what moves by itself rests now (viewer/pace.js atRest). A view that moves counts as input: a thumb held still on the stick, or a gamepad, sends none.
  * `saving: false`: a low battery alone does not count. */
 /** Seconds since the last input or move of the camera: a stick that is held moves it without a new input. */
 app.stillFor = () => Math.min(app.sinceInput(), (performance.now() - lastMove) / 1000);
-app.rests = ({ saving = true } = {}) => atRest({ still: app.stillFor(), lite: lite(), reduced: calm.matches, battery: saving && app.batteryLow, owner: app.view.owner });
+app.rests = ({ saving = true } = {}) => atRest({ still: app.stillFor(), lite: lite(), reduced, battery: saving && app.batteryLow, owner: app.view.owner });
 /** Whether something solid stands between two points (only with what is ready for a ray: nothing is built for it). */
 const between = (from, to) => { const d = to.clone().sub(from), far = d.length() - 1; return far > 0 && !!app.world.raycast(from, d.normalize(), far, { builtOnly: true }); };
 /** Pictures a second for what the wind moves in a still view: the trees in a storm, and flags (viewer/flags.js) and water (viewer/water.js) near enough to see their waves (on the lite profile for 45 s after the last input, as the clouds; never on a device that is slow to draw, nor for a tool that takes stills). */
 function swayFps() {
   if (app.weather.stopped || document.hidden || app.batteryLow || performance.now() >= swayUntil) return 0;
   const { swaying, flags, water, swayUniforms: { k } } = app.look, trees = swaying ? (lite() ? 8 : 14) : 0;
-  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, innerHeight, lite(), between), water.rate(camera, innerHeight, lite(), between));
+  return !k.value || params.has('capture') || frameMs > SLOW_FRAME_MS || (lite() && app.sinceInput() > 45) ? trees : Math.max(trees, flags.rate(camera, tall, lite(), between), water.rate(camera, tall, lite(), between));
 }
 /** True while the idle sway loop runs (tests and the stats line). */
 app.swayIdle = () => swayFps() > 0;

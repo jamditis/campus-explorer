@@ -1,13 +1,14 @@
 // The start of the page on a phone, and the film of the train, in numbers (README.md, "The start on a phone").
-//   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--json FILE]
-// Visit 1 has an empty cache and chooses Montclair once nothing more comes; visit 2 has the cache of visit 1 and chooses as soon as the card shows. Each then
-// takes the train to Bloomfield and back, where there is a graphics card (halo): in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
+//   node tools/viewer-test/phonestart.mjs [--url https://redhawk.world/] [--cpu 5] [--mbps 5] [--visits 1,2] [--hour 13] [--place montclair|bloomfield] [--no-trip] [--json FILE]
+// Visit 1 has an empty cache and chooses the place once nothing more comes; visit 2 has the cache of visit 1 and chooses as soon as the card shows. From
+// Montclair each then takes the train to Bloomfield and back, where there is a graphics card (halo) and without --no-trip: in software the drawing itself takes longer than a frame may. Exit code 1: a limit of `faults` is passed.
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import { drawsOn, launch } from './lib.mjs';
 
-const { values: o } = parseArgs({ options: { url: { type: 'string', default: 'https://redhawk.world/' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
-  mbps: { type: 'string', default: '5' }, visits: { type: 'string', default: '1,2' }, hour: { type: 'string', default: '13' } } });
+const { values: o } = parseArgs({ allowNegative: true, options: { url: { type: 'string', default: 'https://redhawk.world/' }, json: { type: 'string' }, cpu: { type: 'string', default: '5' },
+  mbps: { type: 'string', default: '5' }, visits: { type: 'string', default: '1,2' }, hour: { type: 'string', default: '13' }, place: { type: 'string', default: 'montclair' }, trip: { type: 'boolean', default: true } } });
+if (!['montclair', 'bloomfield'].includes(o.place)) throw new Error(`--place is montclair or bloomfield, not ${o.place}`);
 const LONG = 50, LIMIT = 15 * 60; // ms of a long frame; seconds for one step
 const card = drawsOn();
 
@@ -20,6 +21,7 @@ function watch({ shift, LONG }) {
     if (e.tagName === 'IMG' && !(e.complete && e.naturalWidth)) return false;
     const b = e.getBoundingClientRect(), x = b.x + b.width / 2, y = b.y + b.height / 2;
     if (!b.width || !b.height || !e.checkVisibility({ visibilityProperty: true })) return false;
+    const over = e.closest('#load')?.querySelector('canvas.ride'); if (over && +getComputedStyle(over).opacity > 0.7) return false; // the train over the loading screen lets a touch through, so elementFromPoint does not find it
     let seen = 1; for (let p = e; p; p = p.parentElement) seen *= +getComputedStyle(p).opacity;
     if (seen < 0.3) return false;
     const top = document.elementFromPoint(x, y); return !!top && (e.contains(top) || top.contains(e));
@@ -83,14 +85,14 @@ async function visit(context, n) {
   }
   const before = models().map(f => ({ file: new URL(f.url).pathname, bytes: f.bytes }));
   const chose = Date.now();
-  await until('the button of Montclair', () => page.evaluate(() => { const b = document.getElementById('welcome-walk'); if (!b?.checkVisibility()) return !!window.campusAsked; b.click(); return true; }));
+  await until('the button of the place', () => page.evaluate(id => { const b = document.getElementById(id); if (!b?.checkVisibility()) return !!window.campusAsked; b.click(); return true; }, o.place === 'bloomfield' ? 'welcome-bloomfield' : 'welcome-walk'));
   await until('the walk', () => page.evaluate(() => { const a = window.__campus?.app, l = document.getElementById('load'); return !!a && a.state.mode === 'walk' && !a.covered && !a.gliding && (!l || getComputedStyle(l).opacity < 0.5); }));
   const walks = Date.now();
   await sleep(1500); // the crest of the top bar comes and goes within the fade
 
   const loading = card ? await page.evaluate(() => window.__campus.app.firstRide ?? null) : null; // the train over the loading screen: it draws in a worker, which counts its own frames (viewer/ride-run.js)
   const trips = {};
-  if (card) for (const [to, go] of [['Bloomfield', 'toBloomfield'], ['Montclair', 'toMontclair']]) {
+  if (card && o.trip && o.place === 'montclair') for (const [to, go] of [['Bloomfield', 'toBloomfield'], ['Montclair', 'toMontclair']]) {
     await page.evaluate(go => { const { app } = window.__campus; window.__ride = app.tripRide = null; app[go](); }, go);
     trips[to] = await until(`the end of the film to ${to}`, () => page.evaluate(() => !window.__campus.app.travelling && window.__ride && { ...window.__ride, drawn: window.__campus.app.tripRide }));
     await sleep(3000); // the visitor looks round before the way back
@@ -98,7 +100,7 @@ async function visit(context, n) {
   await page.close();
   const crests = notes.filter(e => e.at < walks + 1500 && /^(crest|page)/.test(e.what));
   return {
-    visit: n, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
+    visit: n, place: o.place, chooser: since(chooser), chose: since(chose), walk: +((walks - chose) / 1000).toFixed(2), reloads: notes.filter(e => e.what === 'page').length - 1,
     crest: crests.filter(e => e.what === 'crest').length, crests: crests.map(e => `${since(e.at)} s ${e.what}${e.where ? ` (${e.where})` : ''}`),
     before: { files: before.length, bytes: before.reduce((s, f) => s + f.bytes, 0), names: before.map(f => f.file) },
     loading, trains: Object.entries(trips).map(([to, { ms, frames, long, longest, drawn }]) => ({ to, seconds: +(ms / 1000).toFixed(1), worker: !!drawn, // drawn: the pictures of the train that a worker drew; else the page drew them
@@ -122,12 +124,12 @@ try {
     userAgent: `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${version.split('.')[0]}.0.0.0 Mobile Safari/537.36 EdgA/${version.split('.')[0]}.0.0.0` });
   for (const n of o.visits.split(',').map(Number)) {
     const r = await visit(context, n); results.push({ ...r, faults: faults(r) });
-    console.log(`\nvisit ${n} (${n === 1 ? 'empty cache' : 'cache of visit 1'}; ${card ? 'graphics card' : 'software'}, CPU ${o.cpu}x slower, ${o.mbps} Mbit/s)`);
+    console.log(`\n${o.place}, visit ${n} (${n === 1 ? 'empty cache' : 'cache of visit 1'}; ${card ? 'graphics card' : 'software'}, CPU ${o.cpu}x slower, ${o.mbps} Mbit/s)`);
     console.log(`  start card after ${r.chooser} s; from the choice to the walk ${r.walk} s`);
     console.log(`  the logo comes ${r.crest} times: ${r.crests.join(', ')}`);
     console.log(`  files of a campus before the choice: ${r.before.files} (${r.before.bytes} bytes) ${r.before.names.slice(0, 8).join(' ')}`);
-    if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms`);
-    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
+    if (r.loading) console.log(`  train over the loading screen: ${r.loading.frames} frames, ${r.loading.over50} over ${LONG} ms, longest ${r.loading.longest} ms (it draws in a worker, which the slower CPU does not slow: a phone can do worse)`);
+    for (const t of r.trains) console.log(`  train to ${t.to} (${t.worker ? 'a worker, which the slower CPU does not slow,' : 'the page'} draws): ${t.seconds} s, ${t.frames} frames, ${t.long} over ${LONG} ms, longest ${t.longest} ms; the page's own frames: ${t.page.long} over ${LONG} ms, longest ${t.page.longest} ms; [ms into the film, ms long] ${JSON.stringify(t.page.when)}`);
     for (const f of results.at(-1).faults) console.log(`  FAULT: ${f}`);
   }
 } finally { await browser.close(); }

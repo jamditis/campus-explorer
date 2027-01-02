@@ -17,6 +17,7 @@ import { appendFileSync, chmodSync, existsSync, mkdirSync, mkdtempSync, readdirS
 import { constants, cpus, tmpdir, totalmem } from 'node:os';
 import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { renderNode } from './lib.mjs';
 
 const COMMON = '/tmp/campus-shots';
 export const LOCK = (process.env.NODE_TEST_CONTEXT && process.env.SHOTS_LOCK) || COMMON;
@@ -24,10 +25,16 @@ export const LOCK = (process.env.NODE_TEST_CONTEXT && process.env.SHOTS_LOCK) ||
 export const slotsFor = (threads, bytes) => Math.max(1, Math.min(Math.floor(threads / 6), Math.floor(bytes / 8e9)));
 /** The same where Windows' Chrome draws on a graphics card: it takes less of the processor, and none of WSL's memory. Measured on a4000 (3) and Legion (5: each run takes 7 % longer than with 4; with 7 it takes 57 % longer, and the processors are full). */
 export const cardSlotsFor = threads => Math.max(1, Math.min(5, Math.floor(threads / 5)));
-/** For a browser that draws in software: inside WSL on such a machine, where WSL's memory is the limit. */
-const WINDOWS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), THREADS = cpus().length; // the machine's, also in a process that is held to a few of them: every run in the line must count the same slots
+/** The same where the local Chrome draws on a Linux machine's graphics chip. Measured on halo with 3 to 5 other runs beside: 5.1 runs a minute with 5 side by side, 7.1 with 8, 8.3 with 12, 7.0 with 16: its processors are full then, its chip two thirds busy. */
+export const chipSlotsFor = (threads, bytes) => Math.max(1, Math.min(12, Math.floor(threads / 2), Math.floor(bytes / 6e9)));
+/** For a browser that draws in software: inside WSL on a Windows machine, where WSL's memory is the limit. */
+const WINDOWS = existsSync('/proc/sys/fs/binfmt_misc/WSLInterop'), CHIP = !WINDOWS && renderNode({ env: {} }), THREADS = cpus().length; // the machine's, also in a process that is held to a few of them: every run in the line must count the same slots
 export const SOFT_SLOTS = slotsFor(THREADS, totalmem());
-export const SLOTS = WINDOWS ? cardSlotsFor(THREADS) : SOFT_SLOTS;
+export const SLOTS = WINDOWS ? cardSlotsFor(THREADS) : CHIP ? chipSlotsFor(THREADS, totalmem()) : SOFT_SLOTS;
+/** Whether a timed run starts at once, beside the others, and says what else worked here (load): with a graphics chip that many share, as on halo. Its numbers compare only within the run; a4000 gives the machine alone. */
+export const TIMED_BESIDE = CHIP && LOCK === COMMON;
+/** For a browser that starts on this side: inside WSL it draws in software. */
+const LOCAL_SLOTS = WINDOWS ? SOFT_SLOTS : SLOTS;
 /** How long a run works before it lets others past, in ms, and the exit code of a command that has more to do (EX_TEMPFAIL). */
 export const TURN = 60000 * (Number(process.env.SHOTS_TURN) || 5), MORE = 75;
 
@@ -156,12 +163,18 @@ export async function othersWait({ dir = LOCK, who = workerOf(), holders = [] } 
   try { await book.got; return (await living(join(dir, 'line'))).some(t => t.state !== 'run' && t.who !== who); } finally { book.drop(); }
 }
 
-/** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. Returns the function that gives it back. */
-export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf() } = {}) {
+/** A folder that is open to every user from the moment it exists. */
+function makeFolder(d) { const mask = process.umask(0); try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } finally { process.umask(mask); } }
+
+/** Wait for a slot, or for the machine alone. `endless`: nothing makes this run end its turn. `beside`: a run alone starts at once, beside the others: halo, where a timed run stopped a line of ten. Returns the function that gives it back. */
+export async function takeSlot({ alone = false, endless = false, dir = LOCK, slots = SLOTS, holders = [], who = workerOf(), beside = TIMED_BESIDE && dir === COMMON } = {}) {
+  if (alone && beside) { // no place, and nobody waits for it; what else worked here stands beside its numbers (load)
+    let open = true; const id = `t${process.pid}`, end = () => { if (!open) return; open = false; process.off('exit', end); note(dir, { event: 'end', n: id }); delete process.env.SHOTS_SLOT; };
+    makeFolder(dir); process.on('exit', end); process.env.SHOTS_SLOT = dir; note(dir, { event: 'start', n: id, who, place: 'timed', pid: process.pid, folder: process.cwd() }); return end;
+  }
   const gateDir = join(dir, 'gate'), names = Array.from({ length: slots }, (_, i) => join(dir, `slot-${i + 1}`)), mine = [];
-  // umask 0 for the mkdir, so the folders are open to every user from the moment they exist
-  const mask = process.umask(0);
-  try { for (const d of [dir, gateDir, join(dir, 'line'), join(dir, 'book'), ...names]) try { mkdirSync(d, { mode: 0o777 }); } catch (e) { if (e.code !== 'EEXIST') throw e; } } finally { process.umask(mask); }
+  for (const d of [dir, gateDir, join(dir, 'line'), join(dir, 'book'), ...names]) makeFolder(d);
+  try { const file = join(dir, 'places'); if (!existsSync(file) || readFileSync(file, 'utf8') !== String(SLOTS)) { writeFileSync(file, String(SLOTS)); chmodSync(file, 0o666); } } catch { /* another user's: remote.sh only reads it to choose a machine */ }
   const leave = await standInLine({ alone, endless, dir, slots, holders, who });
   const take = async (d, shared) => { const h = hold(d, { shared, holders }); mine.push(h); await h.got; return h; };
   let place = 'alone', open = false;
@@ -189,9 +202,10 @@ let own = null; // the slot that this process took for its browsers, and how man
 export async function slotForBrowser(options = {}) {
   if (!own) {
     const say = setTimeout(() => console.error(`waiting for a browser slot (${LOCK})`), 1000);
-    own = { open: 0, got: takeSlot({ endless: true, slots: SOFT_SLOTS, ...options }).finally(() => clearTimeout(say)) };
+    own = { open: 0, got: takeSlot({ endless: true, slots: LOCAL_SLOTS, ...options }).finally(() => clearTimeout(say)) };
+    own.got.then(() => { own.eye = watchStill({ onStill: () => { console.error(STOOD); process.exit(124); } }); }, () => {});
   }
-  const mine = own, done = back => { if (--mine.open === 0) { if (own === mine) own = null; back(); } };
+  const mine = own, done = back => { if (--mine.open === 0) { if (own === mine) own = null; mine.eye?.(); back(); } };
   mine.open++; let back; try { back = await mine.got; } catch (e) { own = null; throw e; }
   const busy = mayStart(); if (busy) { done(back); throw new Error(`no browser starts here now: ${busy}`); }
   let gone = false; return () => { if (!gone) { gone = true; done(back); } };
@@ -232,7 +246,39 @@ export function mayStart({ windows = WINDOWS, read = () => readFileSync(GUARD, '
 export function pressure(read = () => readFileSync('/proc/pressure/cpu', 'utf8')) {
   try { return Number(/^some avg10=([\d.]+)/m.exec(read())[1]); } catch { return null; }
 }
+/** What else works on this machine: percent that waits for a processor, percent that the graphics chip is busy (null: not known), and the browsers' runs. A run that measures time beside others writes it beside its numbers. */
+export function load(dir = LOCK) {
+  let chip = null; try { for (const c of readdirSync('/sys/class/drm')) if (/^card\d+$/.test(c)) try { chip = Math.max(chip ?? 0, Number(readFileSync(`/sys/class/drm/${c}/device/gpu_busy_percent`, 'utf8'))); } catch { /* it does not say */ } } catch { /* no card */ }
+  let runs = 0; try { runs = readdirSync(join(dir, 'line')).filter(f => ticketOf(f).state === 'run').length; } catch { /* no line */ }
+  return { cpu_waits: pressure(), chip_busy: chip, runs };
+}
 export const QUIET = 5; // percent: below this nothing else takes a processor from the run that measures
+
+// ---- a run that stands still ----
+/** Processor seconds of `pid` and all that it started, by process (Linux, /proc). */
+export function usedBy(pid) {
+  const parent = new Map(), used = new Map(), mine = new Map();
+  for (const d of readdirSync('/proc')) if (/^\d+$/.test(d)) try { const s = readFileSync(`/proc/${d}/stat`, 'utf8'), f = s.slice(s.lastIndexOf(')') + 2).split(' '); parent.set(Number(d), Number(f[1])); used.set(Number(d), (Number(f[11]) + Number(f[12])) / 100); } catch { /* it ended */ }
+  const kids = new Map(); for (const [p, up] of parent) kids.set(up, [...kids.get(up) ?? [], p]);
+  for (const todo = [pid]; todo.length;) { const p = todo.pop(); if (used.has(p)) mine.set(p, used.get(p)); todo.push(...kids.get(p) ?? []); }
+  return mine;
+}
+/**
+ * `onStill` once the run `pid` stood still for `still` ms while another run waits. To stand still is to use less than a fifth of one processor: of 40 runs on halo none that
+ * works used that little for more than 5 s (it takes 1 to 2 processors), and one that hung used a tenth of one. Returns what ends the watch. On Windows' side no process of the browser can be seen from here.
+ */
+export function watchStill({ pid = process.pid, onStill, every = 15000, still = 90000, least = 0.2, waits = someoneWaits, read = usedBy, seen = process.platform === 'linux' && !WINDOWS }) {
+  if (!seen) return () => {};
+  let before = read(pid), at = Date.now(), quiet = 0, over = false;
+  const eye = setInterval(() => {
+    const now = read(pid), t = Date.now(); let work = 0; for (const [p, s] of now) work += Math.max(0, s - (before.get(p) ?? 0));
+    quiet = work * 1000 < least * (t - at) ? quiet + t - at : 0; before = now; at = t;
+    if (quiet >= still && !over && waits()) { over = true; clearInterval(eye); onStill(); }
+  }, every); eye.unref();
+  return () => { over = true; clearInterval(eye); };
+}
+const someoneWaits = () => { try { return readdirSync(join(LOCK, 'line')).some(f => ticketOf(f).state === 'wait'); } catch { return false; } };
+const STOOD = 'this run used no processor for 90 s while others wait: ended, and its place goes to the next one';
 
 // For a command that works in rounds, started by this tool: `kept()` is what its turn before kept, or null; after each round `roundDone(state)` keeps `state` and ends the turn when it is over.
 export const kept = (file = process.env.SLOT_KEEP) => (file && existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : null);
@@ -254,12 +300,13 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
   process.on('exit', () => { leave(); rmSync(keep, { recursive: true, force: true }); });
   for (const sig of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(sig, () => { if (child) group(sig); else process.exit(128 + constants.signals[sig]); });
   for (;;) {
-    const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${SOFT_SLOTS} browser slots`} (${LOCK})`), 1000);
-    const back = await takeSlot({ alone, slots: SOFT_SLOTS, endless: !alone, holders }); clearTimeout(say);
+    const say = setTimeout(() => console.error(`waiting for ${alone ? 'the machine alone' : `one of ${LOCAL_SLOTS} browser slots`} (${LOCK})`), 1000);
+    const back = await takeSlot({ alone, slots: LOCAL_SLOTS, endless: !alone, holders }); clearTimeout(say);
     const busy = mayStart(); if (busy) { console.error(`not started: ${busy}`); process.exit(BUSY); }
     child = spawn(args[0], args.slice(1), { stdio: 'inherit', detached: true, env: { ...process.env, SLOT_KEEP: join(keep, 'state.json') } });
-    let ended = false, eye = null;
-    const late = alone ? setTimeout(async () => { // a ticket that comes is what ends it from now on
+    let ended = false, eye = null; const beside = alone && TIMED_BESIDE, says = when => { if (beside) console.error(`load ${when} the timed run: ${JSON.stringify(load())}`); }; says('before');
+    const awake = beside ? () => {} : watchStill({ pid: child.pid, onStill: () => { ended = true; console.error(STOOD); group('SIGTERM'); } });
+    const late = alone && !beside ? setTimeout(async () => { // a ticket that comes is what ends it from now on
       const look = async () => { if (!ended && await othersWait({ holders }) && !ended) { ended = true; console.error(`alone for ${2 * TURN / 60000} min while others wait: ended. Let the command work in rounds (roundDone)`); group('SIGTERM'); } };
       eye = watch(join(LOCK, 'line'), look); await look();
     }, 2 * TURN) : null;
@@ -267,7 +314,7 @@ if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) {
       child.on('error', e => { console.error(e.message); f(127); });
       child.on('exit', (c, sig) => f(c ?? 128 + constants.signals[sig]));
     });
-    clearTimeout(late); eye?.close();
+    clearTimeout(late); eye?.close(); awake(); says('after');
     group('SIGKILL'); for (let i = 0; i < 50 && group(0); i++) await new Promise(f => setTimeout(f, 100)); // what the command left running goes before the slot does
     if (code !== MORE || ended) process.exit(ended ? 124 : code);
     child = null; ended = true; back();
