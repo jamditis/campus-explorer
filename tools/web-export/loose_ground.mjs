@@ -9,6 +9,7 @@ import { readdirSync, writeFileSync } from 'node:fs';
 import { kind, TopIndex } from './pave.mjs';
 import { APRON, loose, OLD, overhangs, TILES } from './loose.mjs';
 import { boxMeets, rewrite, toModel } from './glbcut.mjs';
+import { having } from './outline.mjs';
 import { keepShared, sharedRefs } from './tex.mjs';
 
 const dir = process.argv[2];
@@ -32,12 +33,12 @@ function* grounds(doc) {
 
 // 1. where the old terrain lies, then the ground of every tile there
 const box = [Infinity, Infinity, -Infinity, -Infinity], old = new Set();
-for (const f of files) for (const { name, P } of grounds(await io.read(`${dir}/${f}`))) if (OLD.test(name) || APRON.test(name)) {
+for (const f of having(dir, files, (_, at, name) => OLD.test(name) || APRON.test(name))) for (const { name, P } of grounds(await io.read(`${dir}/${f}`))) if (OLD.test(name) || APRON.test(name)) {
   old.add(f);
   for (const [x, y] of P) { box[0] = Math.min(box[0], x); box[1] = Math.min(box[1], y); box[2] = Math.max(box[2], x); box[3] = Math.max(box[3], y); }
 }
 const top = new TopIndex(0.5);
-for (const f of files) for (const { name, P, ix } of grounds(await io.read(`${dir}/${f}`))) for (let t = 0; t < ix.length; t += 3) {
+for (const f of having(dir, files, (_, [x0, y0, x1, y1]) => boxMeets([x0, y0], [x1, y1], box))) for (const { name, P, ix } of grounds(await io.read(`${dir}/${f}`))) for (let t = 0; t < ix.length; t += 3) {
   const [a, b, c] = [P[ix[t]], P[ix[t + 1]], P[ix[t + 2]]];
   if (boxMeets([Math.min(a[0], b[0], c[0]), Math.min(a[1], b[1], c[1])], [Math.max(a[0], b[0], c[0]), Math.max(a[1], b[1], c[1])], box)) top.add(a, b, c, name);
 }
