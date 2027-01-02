@@ -5,6 +5,7 @@ import {
   layerGains, roadDistance, streetSegments, loopBounds, smoothstep, season, indoorGains, muffled, throughWalls, roomSize,
   CALLS, callsNow, pickCall, callGap, INDOORS, LAYERS, PONDS, pondDistance, loudestTrain, breath, passage, rainMix, waver,
 } from '../viewer/sound-math.js';
+import { parsePaths } from '../viewer/route-math.js';
 
 const near = (a, b, eps = 1e-6) => assert.ok(Math.abs(a - b) <= eps, `${a} != ${b}`);
 
@@ -131,8 +132,7 @@ test('traffic rises near a street and is quieter at night', () => {
 });
 
 test('street segments and distance to them', () => {
-  const paths = { nodes: [0, 0, 10, 0, 0, 50], edges: [[0, 1, 4, 0], [0, 2, 0, 0]], flags: { street: 4 } };
-  const segs = streetSegments(paths);
+  const segs = streetSegments(parsePaths({ nodes: [0, 0, 10, 0, 0, 50], edges: [[0, 1, 4, 0], [0, 2, 0, 0]] })); assert.equal(streetSegments(null).length, 0);
   assert.deepEqual([...segs], [0, 0, 10, 0]);
   near(roadDistance(5, 3, segs), 3); near(roadDistance(13, 4, segs), 5);
   assert.equal(roadDistance(0, 0, new Float32Array(0)), Infinity);

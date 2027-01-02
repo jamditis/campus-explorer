@@ -1,6 +1,7 @@
 // Pure. The ambient sound: which loops are heard and how loud, by season, sun, height and place; the single calls; what
 // walls do to the sound outside. viewer/sound.js, sound-life.js and sound-walk.js play it;
 // docs/VIEWER.md "Ambient sound" explains the mix.
+import { STREET } from './route-math.js';
 import { zonedParts } from './sun.js';
 import { LEVELS, bedGain, fromAfar, together } from './sound-levels.js';
 
@@ -17,16 +18,10 @@ export function smoothstep(a, b, x) {
   return t * t * (3 - 2 * t);
 }
 
-/**
- * The street segments of viewer/paths.json (edges with the `street` flag) as a flat [x1, z1, x2, z2, ...] list.
- * @param {{ nodes: number[], edges: number[][], flags: { street: number } }} paths
- */
-export function streetSegments(paths) {
-  const { nodes, edges } = paths, bit = paths.flags?.street ?? 4, out = [];
-  for (const [a, b, flags] of edges) {
-    if (flags & bit) out.push(nodes[a * 2], nodes[a * 2 + 1], nodes[b * 2], nodes[b * 2 + 1]);
-  }
-  return Float32Array.from(out);
+/** The streets among the walking paths `graph` (route-math.js parsePaths; null: none) as a flat [x1, z1, x2, z2, ...] list. */
+export function streetSegments(graph) {
+  const { x, z, edges } = graph ?? { edges: [] };
+  return Float32Array.from(edges.filter(e => e.flags & STREET).flatMap(({ a, b }) => [x[a], z[a], x[b], z[b]]));
 }
 
 /** Horizontal distance in metres from (x, z) to the nearest segment; Infinity with no segments. */

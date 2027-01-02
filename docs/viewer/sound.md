@@ -72,7 +72,7 @@ a recording that comes more than 5 s after the hour is not played. The stroke is
 when it comes more than 0.2 s late. It is the one sound that is made in code (`tools/sound/screech.py`), stored as a file like the others.
 
 **The walker** (`viewer/sound-walk.js`): in walk mode, rays to the ceiling and the walls give the room's size every
-0.4 s. In a building with rooms (`viewer/rooms.json`) the outside is dull and quiet (`throughWalls`), less so near an open
+0.4 s. In a building with rooms (`app.interiors`: `viewer/rooms.json`, and the rooms that stand in Bloomfield) the outside is dull and quiet (`throughWalls`), less so near an open
 door; a deck or a canopy counts by how closed its sides are. Entrance doors are heard as they open and shut (the `door` event of `viewer/doors.js`).
 
 **For other modules** the sound gives its recordings: `clip(name)`, the takes of a single sound, and `loop(name, out)`, a loop
